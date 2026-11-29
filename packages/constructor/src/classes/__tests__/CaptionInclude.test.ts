@@ -127,5 +127,11 @@ describe('CaptionInclude', () => {
     expect(nodes.length).toBe(1)
     expect(nodes[0].children).toContain('Hello')
     expect(nodes[0].children).toContain('extra content')
+
+    const includeOnlyExtra = new CaptionInclude({}, new DesignName('my.class'))
+    const extraNodes = includeOnlyExtra.render(['only extra'])
+    expect(extraNodes.length).toBe(1)
+    expect(extraNodes[0].children).toEqual(['only extra'])
+    expect(includeOnlyExtra.render([])).toEqual([])
   })
 })

@@ -113,10 +113,6 @@ export class CaptionInclude {
     slotsChildren?: VNodeArrayChildren,
     props: ConstrBind = {}
   ): VNode[] {
-    if (!this.is) {
-      return []
-    }
-
     const children: VNodeArrayChildren = []
     const caption = this.getProps().caption
 

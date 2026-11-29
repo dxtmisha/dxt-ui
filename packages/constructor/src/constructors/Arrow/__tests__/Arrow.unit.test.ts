@@ -325,6 +325,7 @@ describe('Arrow (Unit)', () => {
 
       expect(arrow.instantiatedItems.event).toBeDefined()
 
+      arrow.triggerUnmounted()
       scope.stop()
     })
 
@@ -345,6 +346,7 @@ describe('Arrow (Unit)', () => {
       expect(arrow.styles).toBeDefined()
       expect(arrow.instantiatedItems.position).toBeDefined()
 
+      arrow.triggerUnmounted()
       scope.stop()
     })
   })
