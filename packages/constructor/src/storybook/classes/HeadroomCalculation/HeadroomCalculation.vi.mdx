@@ -1,0 +1,121 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/HeadroomCalculation - Trình tính toán cuộn và độ lệch phản hồi'/>
+
+# Lớp HeadroomCalculation
+
+Lớp `HeadroomCalculation` là **lớp trợ giúp tính toán phản hồi** trong `@dxtmisha/constructor`, được sử dụng bởi `HeadroomInclude` để theo dõi vị trí và độ chênh lệch cuộn, suy ra trạng thái bám dính (`isSticky`), các chỉ số biến đổi đã chuẩn hóa (`transformValue`, `transformPercent`), và tính toán độ lệch đỉnh dọc bị giới hạn cho chế độ ẩn `disappears`.
+
+## Các tính năng chính
+
+- **Trạng thái cuộn phản hồi** — cung cấp các `ref` và `computed` của Vue (`value`, `disappearsValue`, `isSticky`, `transformValue`, `transformPercent`), tự động cập nhật theo vị trí cuộn và `props` phản hồi.
+- **Chỉ số biến đổi chuẩn hóa** — chuẩn hóa `transformThreshold` thành số hữu hạn không âm, giới hạn `transformValue` trong `[0, transformThreshold]` và tính `transformPercent` chính xác trong `[0, 1]` bằng phép chia trực tiếp (`transformValue / transformThreshold`).
+- **Độ lệch ẩn mượt mà `disappears`** — tính toán độ lệch ẩn/hiện mượt mà bị giới hạn giữa `0`, `-value` và `-(height + 64)` (`DISAPPEARS_OFFSET_BUFFER`), trì hoãn việc ẩn cho đến khi đạt ngưỡng `transformThreshold`.
+- **Tránh reflow dư thừa và an toàn overscroll** — trả về `0` ngay trước khi gọi `element.getPosition()` khi thiếu phần tử đích, chưa bám dính (`scroll <= 0`, bao gồm overscroll đàn hồi trên iOS/macOS) hoặc chưa đạt `transformThreshold`; luôn đảm bảo `+0` (không bao giờ `-0`).
+- **Bản chụp sự kiện bất biến** — getter `eventItem` trả về đối tượng `HeadroomEventItem` tách biệt giúp bên tiêu thụ không làm biến đổi trạng thái nội bộ.
+- **Chuỗi gọi phương thức và khả năng mở rộng** — `update()`, `updateValue()`, `updateDisappears()` và `reset()` đều trả về `this`, trong khi `protected getDisappearsOffset()`, `valuePrevious` và `valueDifference` cho phép mở rộng ở lớp con.
+- **Đẳng cấu SSR** — không gọi trực tiếp API trình duyệt, ủy thác toàn bộ thao tác đọc DOM cho `HeadroomElement`.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo trạng thái phản hồi cho cuộn, biến đổi và ẩn dần gắn với thuộc tính headroom và trình trợ giúp DOM.
+
+**Tham số:**
+- `props: Readonly<HeadroomPropsInclude>` — Thuộc tính cấu hình headroom đầu vào (`scrollElement`, `disappears`, `transformThreshold`).
+- `element: HeadroomElement` — Trình trợ giúp phần tử DOM headroom cung cấp vị trí cuộn và hình học phần tử.
+
+**Trả về:** `HeadroomCalculation` — Thực thể tính toán phản hồi đã khởi tạo.
+
+```typescript
+import { ref } from 'vue'
+import { DesignName } from '@dxtmisha/functional'
+import { HeadroomCalculation, HeadroomElement } from '@dxtmisha/constructor'
+
+const props = { disappears: true, transformThreshold: 100 }
+const element = ref<HTMLElement>()
+const headroomElement = new HeadroomElement(props, element, new DesignName('d1.headroom'))
+const calculation = new HeadroomCalculation(props, headroomElement)
+```
+
+### Thuộc tính phản hồi công khai và Getter
+
+- `readonly value: Ref<number>` — Vị trí cuộn dọc hiện tại theo pixel (giá trị khởi đầu `0`).
+- `readonly disappearsValue: Ref<number>` — Độ lệch đỉnh dọc đã tính theo pixel cho chế độ `disappears` (`<= 0`, giá trị khởi đầu `0`).
+- `readonly isSticky: ComputedRef<boolean>` — Cờ phản hồi cho biết `value.value > 0` hay không.
+- `readonly transformValue: ComputedRef<number>` — Độ lệch biến đổi theo pixel được giới hạn trong khoảng từ `0` đến `transformThreshold`.
+- `readonly transformPercent: ComputedRef<number>` — Tỷ lệ tiến trình biến đổi đã chuẩn hóa trong `[0, 1]` (`transformValue / transformThreshold` khi `transformThreshold > 0`, ngược lại là `0`).
+- `get eventItem(): HeadroomEventItem` — Trả về đối tượng bản chụp chứa đầy đủ `value`, `disappearsValue`, `isSticky`, `transformThreshold`, `transformValue`, `transformPercent` và `valueDifference`.
+- `get transformThreshold(): number` — Trả về `props.transformThreshold` đã chuẩn hóa thành số hữu hạn không âm (`0` khi bỏ trống, `<= 0`, `NaN` hoặc `±Infinity`).
+
+### Cập nhật và đặt lại trạng thái
+
+#### `update`
+
+Cập nhật tuần tự vị trí cuộn hiện tại (`updateValue()`) và tính lại độ lệch ẩn dần (`updateDisappears()`).
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể `HeadroomCalculation` hiện tại để nối chuỗi lệnh.
+
+```typescript
+calculation.update()
+console.log(calculation.eventItem)
+```
+
+#### `updateDisappears`
+
+Tính lại `disappearsValue` bằng `getDisappearsOffset()` khi phần tử đích tồn tại và `props.disappears` được bật; ngược lại đặt `disappearsValue` về `0`.
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể `HeadroomCalculation` hiện tại để nối chuỗi lệnh.
+
+```typescript
+calculation.updateDisappears()
+```
+
+#### `updateValue`
+
+Lưu giá trị `value` trước đó vào `valuePrevious` và đọc vị trí cuộn mới nhất từ `element.getScroll()`. Hữu ích khi gọi trước `update()` lúc gắn kết (mount) để đồng bộ trang đã cuộn sẵn với `valueDifference === 0`.
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể `HeadroomCalculation` hiện tại để nối chuỗi lệnh.
+
+```typescript
+calculation.updateValue().update()
+```
+
+#### `reset`
+
+Đặt lại `value`, `valuePrevious` và `disappearsValue` về `0` (tự động đặt lại các giá trị suy dẫn `isSticky`, `transformValue`, `transformPercent` và `valueDifference`).
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể `HeadroomCalculation` hiện tại để nối chuỗi lệnh.
+
+```typescript
+calculation.reset()
+```
+
+### Thành viên được bảo vệ và khả năng mở rộng
+
+- `protected readonly valuePrevious: Ref<number>` — Vị trí cuộn trước đó theo pixel được lưu ở lần gọi `updateValue()` gần nhất.
+- `protected readonly valueDifference: ComputedRef<number>` — Độ chênh lệch cuộn được tính bằng `valuePrevious.value - value.value` (âm khi cuộn xuống, dương khi cuộn lên).
+- `protected getDisappearsOffset(): number` — Tính độ lệch ẩn dọc bị giới hạn theo pixel; trả về `0` sớm mà không đọc hình học phần tử khi phần tử chưa gắn kết, `isSticky` là `false` hoặc chưa đạt ngưỡng `transformThreshold`.
+
+## Kiểu dữ liệu
+
+### HeadroomEventItem
+
+- `value: number` — Vị trí cuộn hiện tại theo pixel.
+- `disappearsValue: number` — Độ lệch đỉnh ẩn dần đã tính theo pixel.
+- `isSticky: boolean` — Vị trí cuộn có lớn hơn `0` hay không.
+- `transformThreshold: number` — Ngưỡng biến đổi không âm đã chuẩn hóa theo pixel.
+- `transformValue: number` — Giá trị cuộn biến đổi đã giới hạn theo pixel.
+- `transformPercent: number` — Tỷ lệ biến đổi chuẩn hóa từ `0` đến `1`.
+- `valueDifference: number` — Độ chênh lệch giữa vị trí cuộn trước đó và hiện tại theo pixel.

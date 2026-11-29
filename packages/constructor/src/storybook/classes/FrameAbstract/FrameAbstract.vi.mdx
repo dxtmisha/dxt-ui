@@ -1,0 +1,70 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/FrameAbstract - Quản lý khung hình hoạt ảnh và vòng đời'/>
+
+# Lớp FrameAbstract
+
+Lớp `FrameAbstract` là **lớp cơ sở trừu tượng** kế thừa `DesignLifecycleAbstract` trong `@dxtmisha/constructor`, được thiết kế để lập lịch, hợp nhất và hủy các hàm gọi lại `requestAnimationFrame` kèm cơ chế tự động dọn dẹp khi thành phần bị hủy gắn kết.
+
+## Các tính năng chính
+
+- **Hợp nhất khung hình đơn** — tự động hủy khung hình đang chờ trước đó mỗi khi gọi `startFrame()`, đảm bảo chỉ hàm gọi lại mới nhất được thực thi khi sự kiện xảy ra liên tục.
+- **Tự động dọn dẹp khi hủy gắn kết** — triển khai `onUnmounted` từ `DesignLifecycleAbstract` dưới dạng thuộc tính hàm mũi tên đã ràng buộc để hủy các khung hình đang chờ khi thành phần bị gỡ bỏ.
+- **An toàn tái nhập (Re-Entrancy)** — xóa `frameId` ngay trước khi thực thi hàm gọi lại, cho phép hàm gọi lại lập lịch đệ quy khung hình tiếp theo mà không ghi đè `frameId` mới hoặc hủy nhầm khung hình vừa chạy.
+- **An toàn biên ID bằng `0`** — kiểm tra chặt `frameId !== undefined`, xử lý chính xác mã khung hình `0` mà không mắc lỗi kiểm tra falsy.
+- **Đẳng cấu SSR** — kiểm tra `isDomRuntime()` trước khi gọi `requestAnimationFrame` hoặc `cancelAnimationFrame`, tránh lỗi biến toàn cục trình duyệt khi kết xuất phía máy chủ.
+
+## Phương thức
+
+### Vòng đời
+
+- `override readonly onUnmounted: () => void` — Hàm xử lý vòng đời được gọi sau khi hủy gắn kết thành phần, hủy khung hình đang chờ thông qua `this.stopFrame()`. Các lớp con ghi đè `onUnmounted` phải gọi `this.stopFrame()`.
+
+### Lập lịch khung hình
+
+#### `startFrame`
+
+Lập lịch một hàm gọi lại khung hình hoạt ảnh sau khi hủy khung hình đang chờ trước đó. Bỏ qua an toàn trong môi trường SSR khi `isDomRuntime()` trả về `false`.
+
+**Tham số:**
+- `callback: FrameRequestCallback` — Hàm được gọi ở khung hình hoạt ảnh tiếp theo, nhận tham số thời gian `DOMHighResTimeStamp`.
+
+**Trả về:** `void`
+
+```typescript
+import { FrameAbstract } from '@dxtmisha/constructor'
+
+export class ScrollTracker extends FrameAbstract {
+  scheduleMeasure(onMeasure: (timestamp: number) => void): void {
+    this.startFrame((time) => {
+      onMeasure(time)
+    })
+  }
+}
+```
+
+#### `stopFrame`
+
+Hủy hàm gọi lại khung hình hoạt ảnh đang chờ hiện tại thông qua `cancelAnimationFrame` (khi `isDomRuntime()` là `true`) và đặt lại `frameId` về `undefined`. An toàn khi gọi nhiều lần lúc không có khung hình nào đang chờ.
+
+**Tham số:** Không có
+
+**Trả về:** `void`
+
+```typescript
+import { FrameAbstract } from '@dxtmisha/constructor'
+
+export class FieldMeasurement extends FrameAbstract {
+  override readonly onUnmounted = (): void => {
+    this.stopFrame()
+  }
+}
+```
+
+## Kiến trúc và kế thừa
+
+`FrameAbstract` cung cấp trường được bảo vệ `frameId?: number` và phối hợp trực tiếp với bộ điều phối vòng đời `DesignLogicAbstract`:
+
+1. **Tự động giải phóng**: các lớp con không ghi đè `onUnmounted` (như `ControlAbstract`) tự động kế thừa `FrameAbstract.onUnmounted` để hủy các khung hình đang chờ khi hủy thành phần.
+2. **Dọn dẹp bổ sung ở lớp con**: các lớp con ghi đè `onUnmounted` để gỡ trình lắng nghe hoặc trình theo dõi bổ sung (như `FieldSize`) bắt buộc phải gọi `this.stopFrame()` bên trong hàm `onUnmounted` của mình.
+3. **Vòng lặp khung hình đệ quy**: do `frameId` được xóa trước khi `callback(time)` chạy, lớp con có thể gọi an toàn `this.startFrame(...)` bên trong hàm gọi lại để ổn định bố cục qua nhiều khung hình.

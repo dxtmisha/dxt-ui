@@ -1,10 +1,20 @@
 import { computed, type VNode } from 'vue'
-import { type ConstrClass, type DesignName, getExp, isFilled, isFilledOrNumber } from '@dxtmisha/functional'
+import {
+  type ConstrClass,
+  type DesignName,
+  getExp,
+  isFilled,
+  isFilledOrNumber,
+  type RefOrNormalOrFunction
+} from '@dxtmisha/functional'
 
 import { LabelInclude } from './LabelInclude'
-import { SkeletonInclude, type SkeletonPropsInclude } from '../constructors/Skeleton'
+import type { SkeletonInclude, SkeletonPropsInclude } from '../constructors/Skeleton'
 
 import type { LabelHighlightProps, LabelHighlightSlots } from '../types/labelTypes'
+
+/** Default minimum highlight query length / Минимальная длина строки поиска для подсветки по умолчанию */
+const DEFAULT_HIGHLIGHT_LENGTH_START = 2
 
 /**
  * The LabelHighlightInclude class extends LabelInclude to add support for highlighting parts of text.
@@ -13,7 +23,7 @@ import type { LabelHighlightProps, LabelHighlightSlots } from '../types/labelTyp
  * Класс LabelHighlightInclude расширяет LabelInclude и добавляет поддержку выделения частей текста.
  * Используется для отображения метки с возможностью выделения определённых частей.
  */
-export class LabelHighlightInclude extends LabelInclude {
+export class LabelHighlightInclude extends LabelInclude<LabelHighlightProps & SkeletonPropsInclude> {
   /**
    * Constructor for the LabelHighlightInclude class.
    *
@@ -23,15 +33,15 @@ export class LabelHighlightInclude extends LabelInclude {
    * @param classesExtra additional classes / дополнительные классы
    * @param slots object for working with slots / объект для работы со слотами
    * @param elementsExtra additional elements / дополнительные элементы
-   * @param skeleton callback returning optional skeleton for loading state / функция обратного вызова, возвращающая необязательный скелетон для состояния загрузки
+   * @param skeleton optional skeleton for loading state / необязательный скелетон для состояния загрузки
    */
   constructor(
-    protected readonly props: Readonly<LabelHighlightProps & SkeletonPropsInclude>,
-    protected readonly naming: DesignName,
-    protected readonly classesExtra?: ConstrClass,
-    protected readonly slots?: LabelHighlightSlots,
-    protected readonly elementsExtra?: () => VNode[],
-    protected readonly skeleton?: () => SkeletonInclude | undefined
+    props: RefOrNormalOrFunction<LabelHighlightProps & SkeletonPropsInclude>,
+    naming: DesignName,
+    classesExtra?: ConstrClass,
+    slots?: LabelHighlightSlots,
+    elementsExtra?: () => VNode[],
+    skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>
   ) {
     super(
       props,
@@ -52,12 +62,10 @@ export class LabelHighlightInclude extends LabelInclude {
    * @returns true if item matches highlight or highlighting is inactive / true, если элемент совпадает или подсветка неактивна
    */
   isHighlight(): boolean {
-    const props = this.props
+    const props = this.getProps()
+    const highlight = this.getHighlight(props)
 
-    if (
-      !props.highlight
-      || props.highlight.length < this.getLengthStart()
-    ) {
+    if (!highlight) {
       return true
     }
 
@@ -66,12 +74,9 @@ export class LabelHighlightInclude extends LabelInclude {
     }
 
     const label = String(props.label)
-    const expression = getExp(props.highlight, 'i')
+    const expression = getExp(highlight, 'i')
 
-    return Boolean(
-      label.match(expression)
-      || this.isSearchMatch(expression)
-    )
+    return expression.test(label) || this.isSearchMatch(expression)
   }
 
   /**
@@ -82,41 +87,61 @@ export class LabelHighlightInclude extends LabelInclude {
    * @returns true if value or search matches / true, если значение или поиск совпадает
    */
   protected isSearchMatch(expression: RegExp): boolean {
-    const props = this.props
+    const props = this.getProps()
 
     return Boolean(
       (
         isFilledOrNumber(props.value)
-        && props.value.toString().match(expression)
+        && expression.test(String(props.value))
       )
       || (
         isFilled(props.search)
-        && props.search.match(expression)
+        && expression.test(props.search)
       )
     )
   }
 
   /**
-   * Returns a string with highlighted parts.
-   * If highlighting is not required, returns the original string.
+   * Returns the trimmed highlight query if it meets the minimum length requirement.
    *
-   * Возвращает строку с выделенными частями.
-   * Если выделение не требуется, возвращает исходную строку.
-   * @returns highlighted HTML string or undefined / подсвеченная HTML-строка или undefined
+   * Возвращает очищенный от пробелов запрос подсветки, если он достигает минимальной длины.
+   * @param props resolved highlight label properties / разрешённые свойства метки с подсветкой
+   * @returns normalized highlight string or undefined / нормализованная строка подсветки или undefined
    */
-  protected getLabel = (): string | undefined => {
-    const props = this.props
+  protected getHighlight(props: LabelHighlightProps): string | undefined {
+    const highlight = props.highlight?.trim()
 
     if (
-      props.highlight
-      && props.highlight.length >= this.getLengthStart()
+      highlight
+      && highlight.length >= this.getLengthStart()
+    ) {
+      return highlight
+    }
+
+    return undefined
+  }
+
+  /**
+   * Returns a string with highlighted parts.
+   * If highlighting is not required, returns undefined.
+   *
+   * Возвращает строку с выделенными частями.
+   * Если выделение не требуется, возвращает undefined.
+   * @returns highlighted HTML string or undefined / подсвеченная HTML-строка или undefined
+   */
+  protected getLabel(): string | undefined {
+    const props = this.getProps()
+    const highlight = this.getHighlight(props)
+
+    if (
+      highlight
       && isFilledOrNumber(props.label)
     ) {
       const className = this.naming.getSubClass('highlight')
       const label = String(props.label)
-      const expression = getExp(props.highlight, 'i')
+      const expression = getExp(highlight, 'i')
 
-      if (label.match(expression)) {
+      if (expression.test(label)) {
         return label.replace(expression, text => `<span class="${className}">${text}</span>`)
       }
 
@@ -135,6 +160,6 @@ export class LabelHighlightInclude extends LabelInclude {
    * @returns minimum highlight length / минимальная длина для подсветки
    */
   protected getLengthStart(): number {
-    return this.props.highlightLengthStart ?? 2
+    return this.getProps().highlightLengthStart ?? DEFAULT_HIGHLIGHT_LENGTH_START
   }
 }

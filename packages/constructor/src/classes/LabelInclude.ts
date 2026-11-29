@@ -6,6 +6,7 @@ import {
   executeFunctionRef,
   getElementId,
   isFilledOrNumber,
+  isFunction,
   type RefOrNormalOrFunction,
   render
 } from '@dxtmisha/functional'
@@ -20,8 +21,11 @@ import type { LabelAlternativeSlots, LabelProps, LabelSlots } from '../types/lab
  *
  * Утилитарный класс для подключения и рендеринга элементов меток.
  * Управляет состояниями меток, слотами, динамическими переводами и скелетонами загрузки.
+ * @template Props label properties type / тип свойств метки
  */
-export class LabelInclude {
+export class LabelInclude<
+  Props extends LabelProps & SkeletonPropsInclude = LabelProps & SkeletonPropsInclude
+> {
   /**
    * Checks whether a label or slot content is specified.
    *
@@ -36,7 +40,13 @@ export class LabelInclude {
   ): boolean {
     return Boolean(
       isFilledOrNumber(props?.label)
-      || (slots && ('default' in slots || 'label' in slots))
+      || (
+        slots
+        && (
+          ('default' in slots && isFunction(slots.default))
+          || ('label' in slots && isFunction(slots.label))
+        )
+      )
     )
   }
 
@@ -59,7 +69,7 @@ export class LabelInclude {
    * @param ignoreLabelIfSlot flag to ignore props.label if slot is provided / флаг игнорирования props.label, если передан слот
    */
   constructor(
-    protected readonly props: RefOrNormalOrFunction<LabelProps & SkeletonPropsInclude>,
+    protected readonly props: RefOrNormalOrFunction<Props>,
     protected readonly naming: DesignName,
     protected readonly classesExtra?: ConstrClass,
     protected readonly slots?: LabelSlots | LabelAlternativeSlots,
@@ -117,42 +127,42 @@ export class LabelInclude {
     slotsChildren?: VNodeArrayChildren,
     props: ConstrBind = {}
   ): VNode[] {
-    const elements: VNode[] = []
-
-    if (this.is) {
-      const children: VNodeArrayChildren = [
-        ...this.initLabel(),
-        ...this.initLabelReplacing(),
-        ...this.initSlot()
-      ]
-
-      if (this.elementsExtra) {
-        children.push(...this.elementsExtra())
-      }
-
-      if (slotsChildren) {
-        children.push(...slotsChildren)
-      }
-
-      if (children.length > 0) {
-        elements.push(
-          render(
-            executeFunctionRef(this.tag) ?? 'span',
-            mergeProps(
-              {
-                id: this.id,
-                class: this.getClassName()
-              },
-              props
-            ),
-            children,
-            'label'
-          )
-        )
-      }
+    if (!this.is) {
+      return []
     }
 
-    return elements
+    const children: VNodeArrayChildren = [
+      ...this.initLabel(),
+      ...this.initLabelReplacing(),
+      ...this.initSlot()
+    ]
+
+    if (this.elementsExtra) {
+      children.push(...this.elementsExtra())
+    }
+
+    if (slotsChildren) {
+      children.push(...slotsChildren)
+    }
+
+    if (children.length > 0) {
+      return [
+        render(
+          executeFunctionRef(this.tag) || 'span',
+          mergeProps(
+            {
+              id: this.id,
+              class: this.getClassName()
+            },
+            props
+          ),
+          children,
+          'label'
+        )
+      ]
+    }
+
+    return []
   }
 
   /**
@@ -164,23 +174,13 @@ export class LabelInclude {
   protected hasSlot(): boolean {
     if (this.slots) {
       if (this.alternativeSlots) {
-        return 'label' in this.slots
+        return 'label' in this.slots && isFunction(this.slots.label)
       }
 
-      return 'default' in this.slots
+      return 'default' in this.slots && isFunction(this.slots.default)
     }
 
     return false
-  }
-
-  /**
-   * Returns properties resolving functions if needed.
-   *
-   * Возвращает свойства, разрешая функции при необходимости.
-   * @returns resolved label properties / разрешенные свойства метки
-   */
-  protected getProps(): LabelProps & SkeletonPropsInclude {
-    return executeFunctionRef(this.props)
   }
 
   /**
@@ -202,6 +202,16 @@ export class LabelInclude {
     }
 
     return classes
+  }
+
+  /**
+   * Returns properties resolving functions if needed.
+   *
+   * Возвращает свойства, разрешая функции при необходимости.
+   * @returns resolved label properties / разрешенные свойства метки
+   */
+  protected getProps(): Props {
+    return executeFunctionRef(this.props)
   }
 
   /**
@@ -251,6 +261,13 @@ export class LabelInclude {
    * @returns array with virtual span node / массив с виртуальным узлом span
    */
   protected initLabelReplacing(): VNodeArrayChildren {
+    if (
+      this.ignoreLabelIfSlot
+      && this.hasSlot()
+    ) {
+      return []
+    }
+
     if (isFilledOrNumber(this.labelReplacing?.value)) {
       return [
         render(
@@ -274,11 +291,11 @@ export class LabelInclude {
   protected initSlot(): VNodeArrayChildren {
     if (this.slots) {
       if (this.alternativeSlots) {
-        if ('label' in this.slots) {
-          return [this.slots.label?.({})]
+        if ('label' in this.slots && isFunction(this.slots.label)) {
+          return [this.slots.label({})]
         }
-      } else if ('default' in this.slots) {
-        return [this.slots.default?.({})]
+      } else if ('default' in this.slots && isFunction(this.slots.default)) {
+        return [this.slots.default({})]
       }
     }
 

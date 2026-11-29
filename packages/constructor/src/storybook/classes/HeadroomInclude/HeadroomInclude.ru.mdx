@@ -1,0 +1,135 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/HeadroomInclude - Оркестратор жизненного цикла и прокрутки Headroom'/>
+
+# Класс HeadroomInclude
+
+Класс `HeadroomInclude` — это **класс логики жизненного цикла** (наследующий `DesignLifecycleAbstract`) в пакете `@dxtmisha/constructor`, используемый конструктором компонента `Headroom` для координации прослушивания прокрутки через `EventItem`, реактивных вычислений в `HeadroomCalculation`, синхронизации DOM-атрибутов и пользовательских CSS-свойств через `HeadroomElement`, а также генерации событий `headroomScroll` и `headroomSticky`.
+
+## Ключевые особенности
+
+- **Ленивый предикат активации** — `HeadroomInclude.is(props)` определяет, требуется ли отслеживание прокрутки (включён `disappears` или задан конечный положительный `transformThreshold`), позволяя `DesignLogicAbstract` вообще не создавать экземпляр для статичных sticky-шапок.
+- **Чистый жизненный цикл** — конструктор выполняется без побочных эффектов; `onMounted()` регистрирует реактивные watchers и запускает пассивный слушатель прокрутки, а `onUnmounted()` полностью останавливает watchers и отписывается от событий.
+- **Пассивный управляемый слушатель** — подключает `{ passive: true }` слушатель прокрутки через `EventItem`, переиспользуя активный слушатель при изменении `disappears` или `transformThreshold` на той же цели и корректно переключаясь при смене `scrollElement`.
+- **Синхронизация на прокрученной странице** — синхронизирует начальное состояние через `calculation.updateValue()` и `update()`, благодаря чему шапка при монтировании на уже прокрученной странице сразу получает `sticky`-состояние без ложного скрытия.
+- **Полная очистка DOM-состояния** — отключение режима останавливает прослушивание, сбрасывает `HeadroomCalculation` и возвращает атрибуты `data-headroom*` и CSS-переменные в исходное состояние через `updateElement()`.
+- **API `expose` и событий** — предоставляет `{ isSticky, getValues, update }` через геттер `expose` и генерирует `headroomScroll` при прокрутке и `headroomSticky` при изменении состояния прилипания.
+- **SSR-изоморфизм** — безопасен при создании и вызове на сервере без доступа к `window` и без навешивания слушателей.
+
+## Методы
+
+### Инициализация и статические проверки
+
+#### `HeadroomInclude.is`
+
+Статический предикат, проверяющий необходимость активации отслеживания прокрутки для переданных свойств (`disappears` истинен или `transformThreshold` является конечным положительным числом).
+
+**Параметры:**
+- `props?: Readonly<HeadroomPropsInclude>` — Необязательные свойства конфигурации headroom.
+
+**Возвращает:** `boolean` — `true`, если отслеживание headroom активно.
+
+```typescript
+import { HeadroomInclude } from '@dxtmisha/constructor'
+
+HeadroomInclude.is({ disappears: true }) // true
+HeadroomInclude.is({ transformThreshold: 100 }) // true
+HeadroomInclude.is({ disappears: false, transformThreshold: 0 }) // false
+```
+
+#### `constructor`
+
+Инициализирует оркестратор `HeadroomInclude` вместе с внутренними помощниками `HeadroomElement` и `HeadroomCalculation` без запуска DOM-слушателей и watchers.
+
+**Параметры:**
+- `props: Readonly<HeadroomPropsInclude>` — Входные свойства конфигурации headroom (`scrollElement`, `disappears`, `transformThreshold`).
+- `element: Ref<HTMLElement | undefined>` — Реактивная ссылка Vue на целевой HTML-элемент headroom.
+- `naming: DesignName` — Помощник именования БЭМ-классов и CSS-переменных компонента.
+- `emits?: ConstrEmit<HeadroomEmitsInclude>` — Необязательная функция генерации событий `headroomScroll` и `headroomSticky`.
+
+**Возвращает:** `HeadroomInclude` — Инициализированный экземпляр логики headroom.
+
+```typescript
+import { ref } from 'vue'
+import { DesignName } from '@dxtmisha/functional'
+import { HeadroomInclude } from '@dxtmisha/constructor'
+
+const element = ref<HTMLElement>()
+const headroom = new HeadroomInclude(
+  { disappears: true, transformThreshold: 100 },
+  element,
+  new DesignName('d1.headroom')
+)
+```
+
+### Публичные свойства и геттеры
+
+- `get expose(): HeadroomExposeInclude` — Возвращает объект `expose` компонента: `{ isSticky: () => boolean, getValues: () => HeadroomEventItem, update: () => void }`.
+- `getCalculation(): HeadroomCalculation` — Возвращает внутренний экземпляр реактивного калькулятора `HeadroomCalculation`.
+- `getElement(): HeadroomElement` — Возвращает внутренний экземпляр DOM-помощника `HeadroomElement`.
+
+### Жизненный цикл и ручная синхронизация
+
+#### `update`
+
+Пересчитывает метрики прокрутки через `calculation.update()` и синхронизирует `data-headroom*`-атрибуты и CSS-переменные целевого элемента через `updateElement()`.
+
+**Параметры:** Нет.
+
+**Возвращает:** `void`
+
+```typescript
+headroom.update()
+```
+
+#### `onMounted`
+
+Переопределяет `DesignLifecycleAbstract.onMounted`. Останавливает прежние watchers, регистрирует наблюдатели для `calculation.isSticky` (генерация `headroomSticky`) и `[props.disappears, props.transformThreshold, props.scrollElement]` (немедленный вызов `toggle()`).
+
+**Параметры:** Нет.
+
+**Возвращает:** `void`
+
+```typescript
+headroom.onMounted()
+```
+
+#### `onUnmounted`
+
+Переопределяет `DesignLifecycleAbstract.onUnmounted`. Останавливает все зарегистрированные Vue watchers (`stopWatchers()`) и отключает активный слушатель прокрутки (`stop()`).
+
+**Параметры:** Нет.
+
+**Возвращает:** `void`
+
+```typescript
+headroom.onUnmounted()
+```
+
+### Защищённые методы жизненного цикла и расширяемости
+
+- `protected updateElement(): this` — Считывает `calculation.eventItem` и применяет `updateData()`, `updateTransform()` и `updateDisappears()` на `headroomElement`.
+- `protected readonly onScroll = (): this` — Вызывает `update()` и генерирует событие `'headroomScroll'` с актуальным `calculation.eventItem`.
+- `protected start(): this` — Запускает пассивный слушатель `'scroll'` через `EventItem` на `headroomElement.eventElement`, переиспользуя уже активный слушатель, если целевой элемент не изменился.
+- `protected stop(): this` — Останавливает и очищает активный экземпляр `EventItem`.
+- `protected stopWatchers(): this` — Останавливает и очищает все зарегистрированные `WatchStopHandle`.
+- `protected toggle(): this` — Активирует отслеживание (`calculation.updateValue()`, `update()`, `start()`), если `HeadroomInclude.is(this.props)` возвращает `true`; иначе останавливает прослушивание, сбрасывает расчётное состояние и синхронизирует DOM через `updateElement()`.
+
+## Типы
+
+### HeadroomPropsInclude
+
+- `scrollElement?: ElementOrWindow | string` — Целевой контейнер прокрутки, `window` или CSS-селектор.
+- `disappears?: boolean` — Включает скрытие элемента при прокрутке вниз и показ при прокрутке вверх.
+- `transformThreshold?: number` — Порог трансформации в пикселях.
+
+### HeadroomEmitsInclude
+
+- `headroomScroll: [event: HeadroomEventItem]` — Генерируется при каждом отслеживаемом событии прокрутки с актуальными метриками.
+- `headroomSticky: [event: HeadroomEventItem]` — Генерируется при изменении состояния `isSticky`.
+
+### HeadroomExposeInclude
+
+- `isSticky: () => boolean` — Возвращает текущее состояние прилипания элемента.
+- `getValues: () => HeadroomEventItem` — Возвращает снимок текущих метрик headroom.
+- `update: () => void` — Выполняет принудительный пересчёт и синхронизацию DOM.

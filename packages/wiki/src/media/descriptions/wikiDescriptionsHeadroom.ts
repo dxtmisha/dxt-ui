@@ -267,7 +267,7 @@ await step('Scroll back to top to trigger headroomSticky exit', async () => {
 
       const syncExpose = (): void => {
         headroomReference.value?.update()
-        stickyStatus.value = Boolean(headroomReference.value?.isSticky)
+        stickyStatus.value = Boolean(headroomReference.value?.isSticky())
         exposedValues.value = headroomReference.value?.getValues() ?? null
         exposedTagName.value = headroomReference.value?.elementHtml?.tagName.toLowerCase() ?? ''
       }

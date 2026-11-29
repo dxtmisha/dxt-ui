@@ -1,0 +1,126 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/HeadroomElement - DOM & Scroll Geometry Manager'/>
+
+# HeadroomElement Class
+
+The `HeadroomElement` class is a **DOM Helper Class** in `@dxtmisha/constructor` used by `HeadroomInclude` and `HeadroomCalculation` to resolve the scroll target element or `window`, measure element geometry relative to the scroll container, and perform change-checked updates of `data-headroom*` attributes and CSS custom properties.
+
+## Key Features
+
+- **Flexible Scroll Target Resolution** — resolves `scrollElement` from a non-empty CSS selector string, `HTMLElement`, `Window`, or falls back to `window` when omitted, empty/whitespace-only, or unmatched in the DOM.
+- **Relative Geometry Calculation** — computes element `height` and `top` relative to the active scroll container by subtracting `getScrollElementTop()`.
+- **Change-Checked DOM Updates** — skips redundant `dataset` writes via `setElementItemDataset` and skips unchanged CSS variable writes/removals via `getPropertyValue` checks across scroll frames.
+- **Design Token CSS Variables** — updates component-scoped CSS custom properties (`--<name>-sys-top`, `--<name>-sys-threshold`, `--<name>-sys-value`, `--<name>-sys-percent`, `--<name>-sys-difference`) via `DesignName`.
+- **State Dataset Attributes** — synchronizes `data-headroom` (`'sticky' | 'none'`), `data-headroom-direction` (`'down' | 'up' | 'none'`), and `data-headroom-transform` (positive threshold or removal) on the target element.
+- **Fluent Method Chaining & Extensibility** — update methods return `this` for concise sequential DOM updates, while `protected getDirection()` and `protected getSticky()` provide override hooks for subclasses.
+- **SSR Isomorphism** — checks `isDomRuntime()` before falling back to `window` or reading scroll container geometry, returning `undefined` or zeroed metrics on the server.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the DOM helper for Headroom geometry measurements and element updates.
+
+**Parameters:**
+- `props: Readonly<HeadroomPropsInclude>` — Input headroom configuration properties (`scrollElement`, `disappears`, `transformThreshold`).
+- `element: Ref<HTMLElement | undefined>` — Vue reactive reference to the target headroom HTML element.
+- `naming: DesignName` — Component BEM and CSS variable naming helper.
+
+**Returns:** `HeadroomElement` — Initialized DOM helper instance.
+
+```typescript
+import { ref } from 'vue'
+import { DesignName } from '@dxtmisha/functional'
+import { HeadroomElement } from '@dxtmisha/constructor'
+
+const element = ref<HTMLElement>()
+const naming = new DesignName('d1.headroom')
+const headroomElement = new HeadroomElement(
+  { disappears: true, transformThreshold: 100 },
+  element,
+  naming
+)
+```
+
+### Public Properties
+
+- `get eventElement(): ElementOrWindow | undefined` — Resolves and returns the scroll listening target (`Element` or `Window`) via `getElementOrWindow` when `scrollElement` is provided and is not an empty or whitespace-only string; falls back to `window` in a DOM runtime when unset or unmatched; returns `undefined` outside a DOM runtime.
+
+### Element & Geometry Reading
+
+- `get(): HTMLElement | undefined` — Returns the current target HTML element from `element.value`.
+- `getPosition(): HeadroomElementRect` — Returns `{ height, top }` for the target element relative to the scroll container, or `{ height: 0, top: 0 }` when the target element is `undefined`.
+- `getScroll(): number` — Returns the current vertical scroll offset (`scrollY` for `Window`, `scrollTop` for `Element`), or `0` when unavailable.
+- `getScrollElementTop(): number` — Returns the top viewport offset of a custom scroll container element in pixels, or `0` when scrolling `window`, with targets lacking `getBoundingClientRect`, or outside a DOM runtime.
+
+### DOM & Style Updates
+
+#### `updateData`
+
+Updates `data-headroom` (`'sticky' | 'none'`), `data-headroom-direction` (`'down' | 'up' | 'none'`), and `data-headroom-transform` (positive `transformThreshold`, or removed when `<= 0` or `NaN`) on the target HTML element via `setElementItemDataset`, skipping DOM writes when values have not changed.
+
+**Parameters:**
+- `item: Readonly<HeadroomEventItem>` — Calculated headroom scroll and transform metrics.
+
+**Returns:** `this` — Current `HeadroomElement` instance for chaining.
+
+```typescript
+headroomElement.updateData({
+  value: 120,
+  disappearsValue: -40,
+  isSticky: true,
+  transformThreshold: 100,
+  transformValue: 100,
+  transformPercent: 1,
+  valueDifference: -20
+})
+```
+
+#### `updateDisappears`
+
+Sets or removes the `--<name>-sys-top` CSS custom property depending on whether `props.disappears` is enabled, skipping redundant writes and removals when the inline style property has not changed.
+
+**Parameters:**
+- `disappearsValue: number` — Calculated top offset in pixels.
+
+**Returns:** `this` — Current `HeadroomElement` instance for chaining.
+
+```typescript
+headroomElement.updateDisappears(-48)
+```
+
+#### `updateTransform`
+
+Writes `--<name>-sys-threshold`, `--<name>-sys-value`, `--<name>-sys-percent`, and `--<name>-sys-difference` CSS custom properties onto the target element only when their values change.
+
+**Parameters:**
+- `item: Readonly<HeadroomEventItem>` — Calculated headroom scroll and transform metrics.
+
+**Returns:** `this` — Current `HeadroomElement` instance for chaining.
+
+```typescript
+headroomElement.updateTransform({
+  value: 50,
+  disappearsValue: 0,
+  isSticky: true,
+  transformThreshold: 100,
+  transformValue: 50,
+  transformPercent: 0.5,
+  valueDifference: -50
+})
+```
+
+### Protected Helper Methods
+
+- `protected getDirection(valueDifference: number): 'down' | 'up' | 'none'` — Maps the scroll offset difference to `'down'` (`< 0`), `'up'` (`> 0`), or `'none'` (`0` / `NaN`).
+- `protected getSticky(isSticky: boolean): 'sticky' | 'none'` — Maps the sticky boolean flag to `'sticky'` or `'none'`.
+
+## Types
+
+### HeadroomElementRect
+
+- `height: number` — Element height in pixels.
+- `top: number` — Element top offset relative to the scroll container in pixels.

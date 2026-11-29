@@ -1,0 +1,129 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/LabelInclude - Label Rendering Helper'/>
+
+# LabelInclude Class
+
+The `LabelInclude` class is a **Utility Inclusion Class** in `@dxtmisha/constructor` designed to check label availability, resolve stable element identifiers for accessibility bindings (`aria-labelledby`), apply loading skeleton classes, and render the label VNode from props, slots, reactive replacements, and extra children.
+
+## Key Features
+
+- **Static Presence Predicate** — provides `LabelInclude.is(props, slots)` for lazy instantiation (`canCreate`) in `DesignLogicAbstract` orchestrators without allocating unused instances.
+- **Extensible Generic Props** — supports `Props extends LabelProps & SkeletonPropsInclude` so specialized subclasses (`LabelHighlightInclude`, `LabelNumberInclude`) inherit typed `this.getProps()` without manual casting.
+- **Flexible Reactive Inputs** — accepts plain objects, Vue `Ref` objects, or getter functions via `RefOrNormalOrFunction` for `props`, `skeleton`, and `tag`.
+- **Zero-Boundary Preservation** — uses `isFilledOrNumber` so numeric `0` and string `'0'` render as valid labels while empty or whitespace-only strings are omitted.
+- **Slot Modes & Priority Control** — supports standard (`default`) and alternative (`label`) slot names via `alternativeSlots`, plus `ignoreLabelIfSlot` to suppress prop and replacement text when a slot is provided.
+- **Skeleton & SSR Integration** — lazily queries `skeleton` only when `SkeletonInclude.is(props)` is active and uses isomorphic `getElementId()` fallbacks.
+
+## Methods
+
+### Static Predicates
+
+- `static is(props?: LabelProps, slots?: LabelSlots | LabelAlternativeSlots): boolean` — Checks whether `props?.label` is filled (including numeric `0`) or a callable `default` / `label` slot function is present in `slots`.
+
+### Initialization
+
+#### `constructor`
+
+Initializes the label helper with reactive or getter-based properties, component naming, optional extra classes, slot dictionary, extra VNode callback, reactive replacement text, slot mode flag, skeleton resolver, wrapping tag, and slot priority flag.
+
+**Parameters:**
+- `props: RefOrNormalOrFunction<Props>` — Component properties (plain object, `Ref`, or getter function).
+- `naming: DesignName` — Component naming helper used to resolve the `__label` subclass.
+- `classesExtra?: ConstrClass` — Additional CSS classes applied to the rendered label element.
+- `slots?: LabelSlots | LabelAlternativeSlots` — Optional Vue slots object containing `default` or `label`.
+- `elementsExtra?: () => VNode[]` — Optional callback returning extra VNode elements appended after slot content.
+- `labelReplacing?: Ref<string | number | undefined>` — Reactive reference replacing `props.label` when filled.
+- `alternativeSlots?: boolean` — Flag switching slot lookup from `default` to `label`.
+- `skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>` — Optional loading skeleton include or resolver.
+- `tag?: RefOrNormalOrFunction<string | undefined>` — Optional HTML tag, `Ref`, or getter for the wrapping element (defaults to `'span'`).
+- `ignoreLabelIfSlot?: boolean` — Flag suppressing `props.label` and `labelReplacing` when the active slot is present.
+
+**Returns:** `LabelInclude<Props>` — Initialized label helper instance.
+
+```typescript
+import { DesignName } from '@dxtmisha/functional'
+import { LabelInclude } from '@dxtmisha/constructor'
+
+const label = new LabelInclude(
+  props,
+  new DesignName('d1.button'),
+  undefined,
+  slots,
+  undefined,
+  undefined,
+  false,
+  () => skeletonInstance,
+  () => props.tag
+)
+```
+
+### Public Properties
+
+- `get is(): boolean` — Returns `true` if the active slot function exists, `props.label` is filled (including `0`), or `labelReplacing?.value` is filled.
+- `get id(): string` — Returns `this.getProps().labelId` or falls back to the per-instance `elementIdDefault`.
+
+### Rendering
+
+#### `render`
+
+Checks `this.is`, collects children from `props.label`, `labelReplacing`, active slot, `elementsExtra`, and `slotsChildren`, and renders the wrapping VNode if any children exist.
+
+**Parameters:**
+- `slotsChildren?: VNodeArrayChildren` — Additional child nodes appended at the end of the label element.
+- `props: ConstrBind = {}` — Additional HTML attributes or event listeners merged via Vue `mergeProps`.
+
+**Returns:** `VNode[]` — Array containing the rendered label VNode, or `[]` when inactive or empty.
+
+```typescript
+const nodes = label.render(undefined, { 'data-testid': 'button-label' })
+```
+
+## Types
+
+### LabelProps
+
+- `label?: NumberOrString` — Label text or numeric value.
+- `labelId?: string` — Custom identifier for the rendered label element.
+
+### LabelSlots & LabelAlternativeSlots
+
+- `default?(props: any): any` — Default slot for custom label markup (`LabelSlots`).
+- `label?(props: any): any` — Alternative named slot used when `alternativeSlots` is `true` (`LabelAlternativeSlots`).
+
+## Orchestrator Integration Architecture
+
+`LabelInclude` pairs with `DesignLogicAbstract` lazy dependency instantiation (`canCreate` + `callInstance`) and `AriaStaticInclude.labelledby`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { AriaStaticInclude, LabelInclude } from '@dxtmisha/constructor'
+
+export class CustomBlock extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    label: {
+      item: LabelInclude,
+      canCreate: () => LabelInclude.is(this.props, this.slots),
+      parameters: () => [
+        this.props,
+        this.naming,
+        undefined,
+        this.slots,
+        undefined,
+        undefined,
+        undefined,
+        () => this.callInstance('skeleton', item => item),
+        () => this.props.tag
+      ]
+    }
+  }
+
+  get aria() {
+    return {
+      ...AriaStaticInclude.labelledby(
+        this.callInstance('label', item => (item.is ? item.id : undefined))
+      )
+    }
+  }
+}
+```

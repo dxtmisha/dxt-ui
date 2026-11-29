@@ -1,0 +1,121 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/HeadroomCalculation - Реактивный калькулятор прокрутки и смещений'/>
+
+# Класс HeadroomCalculation
+
+Класс `HeadroomCalculation` — это **реактивный вычислительный класс** в пакете `@dxtmisha/constructor`, используемый в `HeadroomInclude` для отслеживания позиции и дельты прокрутки, вычисления состояния прилипания (`isSticky`), нормализованных метрик трансформации (`transformValue`, `transformPercent`) и ограниченного вертикального смещения для режима скрытия `disappears`.
+
+## Ключевые особенности
+
+- **Реактивное состояние прокрутки** — предоставляет примитивы Vue `ref` и `computed` (`value`, `disappearsValue`, `isSticky`, `transformValue`, `transformPercent`), автоматически обновляющиеся при прокрутке и изменении реактивных `props`.
+- **Нормализованные метрики трансформации** — нормализует `transformThreshold` к конечному неотрицательному числу, ограничивает `transformValue` диапазоном `[0, transformThreshold]` и вычисляет точный `transformPercent` в `[0, 1]` прямым делением (`transformValue / transformThreshold`).
+- **Плавное смещение `disappears`** — рассчитывает плавное скрытие и появление элемента с ограничением между `0`, `-value` и `-(height + 64)` (`DISAPPEARS_OFFSET_BUFFER`), откладывая скрытие до достижения порога `transformThreshold`.
+- **Защита от лишних reflow и overscroll** — возвращает `0` до вызова `element.getPosition()`, если элемент отсутствует, прокрутка не превышает `0` (включая отрицательный эластичный overscroll в iOS/macOS) или порог `transformThreshold` ещё не достигнут; гарантирует `+0` (без `-0`).
+- **Иммутабельные снимки событий** — геттер `eventItem` возвращает независимый объект `HeadroomEventItem`, защищая внутреннее состояние от внешних мутаций.
+- **Цепочки вызовов и расширяемость** — методы `update()`, `updateValue()`, `updateDisappears()` и `reset()` возвращают `this`, а `protected getDisappearsOffset()`, `valuePrevious` и `valueDifference` позволяют переопределять логику в наследниках.
+- **SSR-изоморфизм** — не содержит прямых обращений к браузерным API, делегируя чтение DOM классу `HeadroomElement`.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует реактивные состояния прокрутки, трансформации и скрытия, привязанные к свойствам headroom и DOM-помощнику.
+
+**Параметры:**
+- `props: Readonly<HeadroomPropsInclude>` — Входные свойства конфигурации headroom (`scrollElement`, `disappears`, `transformThreshold`).
+- `element: HeadroomElement` — Помощник работы с DOM-элементом headroom, предоставляющий позицию прокрутки и геометрию элемента.
+
+**Возвращает:** `HeadroomCalculation` — Инициализированный экземпляр реактивного калькулятора.
+
+```typescript
+import { ref } from 'vue'
+import { DesignName } from '@dxtmisha/functional'
+import { HeadroomCalculation, HeadroomElement } from '@dxtmisha/constructor'
+
+const props = { disappears: true, transformThreshold: 100 }
+const element = ref<HTMLElement>()
+const headroomElement = new HeadroomElement(props, element, new DesignName('d1.headroom'))
+const calculation = new HeadroomCalculation(props, headroomElement)
+```
+
+### Публичные реактивные свойства и геттеры
+
+- `readonly value: Ref<number>` — Текущая вертикальная позиция прокрутки в пикселях (начальное значение `0`).
+- `readonly disappearsValue: Ref<number>` — Вычисленное верхнее смещение скрытия в пикселях для режима `disappears` (`<= 0`, начальное значение `0`).
+- `readonly isSticky: ComputedRef<boolean>` — Реактивный флаг, указывающий, что `value.value > 0`.
+- `readonly transformValue: ComputedRef<number>` — Смещение трансформации в пикселях, ограниченное диапазоном от `0` до `transformThreshold`.
+- `readonly transformPercent: ComputedRef<number>` — Нормализованный коэффициент прогресса трансформации в `[0, 1]` (`transformValue / transformThreshold` при `transformThreshold > 0`, иначе `0`).
+- `get eventItem(): HeadroomEventItem` — Возвращает плоский объект-снимок со всеми метриками: `value`, `disappearsValue`, `isSticky`, `transformThreshold`, `transformValue`, `transformPercent` и `valueDifference`.
+- `get transformThreshold(): number` — Возвращает `props.transformThreshold`, нормализованный к конечному неотрицательному числу (`0`, если значение не задано, `<= 0`, `NaN` или `±Infinity`).
+
+### Обновление и сброс состояния
+
+#### `update`
+
+Последовательно обновляет текущую позицию прокрутки (`updateValue()`) и пересчитывает смещение скрытия (`updateDisappears()`).
+
+**Параметры:** Нет.
+
+**Возвращает:** `this` — Текущий экземпляр `HeadroomCalculation` для цепочки вызовов.
+
+```typescript
+calculation.update()
+console.log(calculation.eventItem)
+```
+
+#### `updateDisappears`
+
+Пересчитывает `disappearsValue` через `getDisappearsOffset()`, если целевой элемент существует и включён режим `props.disappears`; иначе сбрасывает `disappearsValue` в `0`.
+
+**Параметры:** Нет.
+
+**Возвращает:** `this` — Текущий экземпляр `HeadroomCalculation` для цепочки вызовов.
+
+```typescript
+calculation.updateDisappears()
+```
+
+#### `updateValue`
+
+Сохраняет предыдущее значение `value` в `valuePrevious` и считывает актуальную позицию прокрутки из `element.getScroll()`. Полезно вызывать перед `update()` при монтировании для синхронизации уже прокрученной страницы с `valueDifference === 0`.
+
+**Параметры:** Нет.
+
+**Возвращает:** `this` — Текущий экземпляр `HeadroomCalculation` для цепочки вызовов.
+
+```typescript
+calculation.updateValue().update()
+```
+
+#### `reset`
+
+Сбрасывает `value`, `valuePrevious` и `disappearsValue` в `0` (автоматически сбрасывая вычисляемые `isSticky`, `transformValue`, `transformPercent` и `valueDifference`).
+
+**Параметры:** Нет.
+
+**Возвращает:** `this` — Текущий экземпляр `HeadroomCalculation` для цепочки вызовов.
+
+```typescript
+calculation.reset()
+```
+
+### Защищённые члены и расширяемость
+
+- `protected readonly valuePrevious: Ref<number>` — Предыдущая позиция прокрутки в пикселях, сохранённая при последнем вызове `updateValue()`.
+- `protected readonly valueDifference: ComputedRef<number>` — Разница прокрутки, вычисляемая как `valuePrevious.value - value.value` (отрицательная при прокрутке вниз, положительная при прокрутке вверх).
+- `protected getDisappearsOffset(): number` — Вычисляет ограниченное вертикальное смещение скрытия в пикселях; выполняет ранний выход с возвратом `0` без чтения геометрии элемента, если элемент не смонтирован, `isSticky` равен `false` либо не достигнут `transformThreshold`.
+
+## Типы
+
+### HeadroomEventItem
+
+- `value: number` — Текущая позиция прокрутки в пикселях.
+- `disappearsValue: number` — Вычисленное верхнее смещение скрытия в пикселях.
+- `isSticky: boolean` — Превышает ли позиция прокрутки `0`.
+- `transformThreshold: number` — Нормализованный неотрицательный порог трансформации в пикселях.
+- `transformValue: number` — Ограниченное значение прокрутки для трансформации в пикселях.
+- `transformPercent: number` — Нормализованный коэффициент трансформации от `0` до `1`.
+- `valueDifference: number` — Разница между предыдущей и текущей позициями прокрутки в пикселях.

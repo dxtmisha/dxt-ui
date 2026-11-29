@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, reactive, ref, type EffectScope } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
-import { HeadroomInclude } from '../../../classes/HeadroomInclude'
+import { HeadroomInclude } from '../../../classes/Headroom/HeadroomInclude'
 import { Headroom, type HeadroomConstructors } from '../Headroom'
 import type { HeadroomProps } from '../props'
 
@@ -44,7 +44,7 @@ describe('Headroom (Unit)', () => {
 
     const exposed = headroom.expose
     expect(headroom.hasInstance('headroom')).toBe(true)
-    expect(exposed.isSticky.value).toBe(false)
+    expect(exposed.isSticky()).toBe(false)
     expect(typeof exposed.getValues).toBe('function')
     expect(typeof exposed.update).toBe('function')
   })

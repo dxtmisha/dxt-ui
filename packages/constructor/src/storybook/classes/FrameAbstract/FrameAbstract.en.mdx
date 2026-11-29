@@ -1,0 +1,70 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/FrameAbstract - Animation Frame & Lifecycle Management'/>
+
+# FrameAbstract Class
+
+The `FrameAbstract` class is an **Abstract Base Class** extending `DesignLifecycleAbstract` in `@dxtmisha/constructor` designed to schedule, coalesce, and cancel `requestAnimationFrame` callbacks with automatic cleanup when a component unmounts.
+
+## Key Features
+
+- **Single-Frame Coalescing** — automatically cancels any previously pending animation frame whenever `startFrame()` is invoked, ensuring only the latest callback executes on rapid events.
+- **Automatic Unmount Cleanup** — implements `onUnmounted` from `DesignLifecycleAbstract` as a bound arrow property so pending frames are cancelled when the component unmounts.
+- **Re-Entrancy Safe** — clears `frameId` immediately before executing the scheduled callback, allowing callbacks to recursively schedule the next frame without clobbering the new `frameId` or cancelling the already-fired frame.
+- **Zero-ID Boundary Safety** — compares `frameId !== undefined`, handling numeric frame ID `0` accurately without falsy-check bugs.
+- **SSR Isomorphism** — checks `isDomRuntime()` before calling `requestAnimationFrame` or `cancelAnimationFrame`, preventing browser global errors during server-side rendering.
+
+## Methods
+
+### Lifecycle
+
+- `override readonly onUnmounted: () => void` — Bound lifecycle callback invoked after component unmounting that cancels any pending animation frame via `this.stopFrame()`. Subclasses overriding `onUnmounted` must call `this.stopFrame()`.
+
+### Frame Scheduling
+
+#### `startFrame`
+
+Schedules an animation frame callback after canceling any previously pending frame. No-ops safely during SSR when `isDomRuntime()` returns `false`.
+
+**Parameters:**
+- `callback: FrameRequestCallback` — Function invoked on the next animation frame, receiving the `DOMHighResTimeStamp` time argument.
+
+**Returns:** `void`
+
+```typescript
+import { FrameAbstract } from '@dxtmisha/constructor'
+
+export class ScrollTracker extends FrameAbstract {
+  scheduleMeasure(onMeasure: (timestamp: number) => void): void {
+    this.startFrame((time) => {
+      onMeasure(time)
+    })
+  }
+}
+```
+
+#### `stopFrame`
+
+Cancels any currently pending animation frame callback via `cancelAnimationFrame` (when `isDomRuntime()` is `true`) and resets `frameId` to `undefined`. Safe to call multiple times when no frame is pending.
+
+**Parameters:** None
+
+**Returns:** `void`
+
+```typescript
+import { FrameAbstract } from '@dxtmisha/constructor'
+
+export class FieldMeasurement extends FrameAbstract {
+  override readonly onUnmounted = (): void => {
+    this.stopFrame()
+  }
+}
+```
+
+## Architecture & Subclassing
+
+`FrameAbstract` provides the protected `frameId?: number` field and pairs directly with `DesignLogicAbstract` lifecycle orchestration:
+
+1. **Automatic Disposal**: Subclasses that do not override `onUnmounted` (such as `ControlAbstract`) automatically inherit `FrameAbstract.onUnmounted`, which cancels pending frames upon component teardown.
+2. **Custom Cleanup in Subclasses**: Subclasses that override `onUnmounted` to clean up extra listeners or watchers (such as `FieldSize`) must invoke `this.stopFrame()` inside their `onUnmounted` handler.
+3. **Recursive Frame Loops**: Because `frameId` is cleared before `callback(time)` runs, subclasses can safely call `this.startFrame(...)` inside the callback for multi-frame layout stabilization.

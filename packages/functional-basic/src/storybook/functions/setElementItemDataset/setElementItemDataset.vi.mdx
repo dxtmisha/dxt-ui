@@ -1,0 +1,48 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional-basic/Functions/DOM & Phần tử/setElementItemDataset - Thiết lập thuộc tính dataset cho phần tử'/>
+
+# `setElementItemDataset`
+
+Thiết lập, cập nhật hoặc xóa một khóa `dataset` cụ thể (thuộc tính `data-*`) trên phần tử DOM được tìm thấy theo bộ chọn hoặc truyền trực tiếp, bỏ qua thao tác ghi DOM nếu giá trị hiện tại không thay đổi.
+
+**Tham số:**
+- `element?: ElementOrString<E> | null` — Phần tử DOM đích, đối tượng `window` (trỏ tới `document.body`) hoặc bộ chọn CSS (`E extends ElementOrWindow = HTMLElement`).
+- `key?: string | null` — Khóa `dataset` ở dạng `camelCase`, `kebab-case`, `snake_case` hoặc `dot.case` (tự động chuẩn hóa qua `toCamelCase`).
+- `value?: unknown` — Giá trị `dataset` (chuyển thành chuỗi qua `anyToString` với `isBooleanString: true` và `trim: false`), `null`/`undefined` để xóa, hoặc hàm factory trả về giá trị.
+
+**Trả về:**
+`void`
+
+## Cách thức hoạt động
+
+Hàm quản lý các thuộc tính `data-*` một cách an toàn thông qua `targetElement.dataset`:
+
+**Đặc điểm:**
+- **Bỏ qua ghi DOM dư thừa** — So sánh giá trị đã chuẩn hóa (hoặc sự tồn tại trước khi `delete`) với `dataset[datasetKey]` và không thực hiện ghi DOM nếu giá trị không đổi.
+- **Tự động chuẩn hóa khóa** — Chuyển đổi khóa sang `camelCase` bằng `toCamelCase` (`headroom-direction` -> `headroomDirection` -> `data-headroom-direction`) và bỏ qua các khóa rỗng hoặc không hợp lệ.
+- **Chuyển đổi giá trị linh hoạt** — Chuyển đổi số (bao gồm `0`, số âm, số thực, `NaN`, `Infinity`), `BigInt`, boolean (`'true'` / `'false'`), mảng, đối tượng, symbol và chuỗi mà không cắt khoảng trắng.
+- **Xóa khóa gọn gàng** — Truyền `null` hoặc `undefined` (hoặc hàm trả về chúng) sẽ xóa khóa qua `delete dataset[datasetKey]` chỉ khi khóa đó đang tồn tại.
+- **Hỗ trợ hàm Factory** — Các hàm getter được tính toán thông qua `executeFunction` chỉ sau khi xác thực phần tử và khóa thành công.
+- **Bảo vệ SSR & Chống Prototype Pollution** — Thoát an toàn khi thiếu `dataset` (bao gồm SSR và phần tử không có `dataset`) và chặn các khóa `__proto__`, `constructor`, `prototype` cả trước và sau khi chuẩn hóa.
+
+## Ví dụ
+
+```typescript
+import { setElementItemDataset } from '@dxtmisha/functional-basic'
+
+// 1. Thiết lập và cập nhật khóa dataset (camelCase hoặc kebab-case)
+setElementItemDataset('#header', 'headroom', 'sticky') // data-headroom="sticky"
+setElementItemDataset('#header', 'headroom-direction', 'down') // data-headroom-direction="down"
+
+// 2. Giá trị số, boolean và đối tượng
+setElementItemDataset(document.body, 'index', 0) // data-index="0"
+setElementItemDataset('#card', 'active', true) // data-active="true"
+setElementItemDataset('#card', 'meta', { id: 1 }) // data-meta='{"id":1}'
+
+// 3. Xóa khóa bằng null / undefined
+setElementItemDataset('#header', 'headroom', null)
+
+// 4. Sử dụng hàm factory
+setElementItemDataset('#counter', 'updatedAt', () => Date.now())
+```

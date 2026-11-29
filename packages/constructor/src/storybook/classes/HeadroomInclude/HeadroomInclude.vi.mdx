@@ -1,0 +1,135 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/HeadroomInclude - Trình điều phối vòng đời và cuộn Headroom'/>
+
+# Lớp HeadroomInclude
+
+Lớp `HeadroomInclude` là **lớp logic vòng đời** (kế thừa `DesignLifecycleAbstract`) trong `@dxtmisha/constructor`, được bộ khởi tạo thành phần `Headroom` sử dụng để điều phối lắng nghe sự kiện cuộn qua `EventItem`, tính toán cuộn và độ lệch phản hồi qua `HeadroomCalculation`, đồng bộ thuộc tính DOM và biến CSS tùy chỉnh qua `HeadroomElement`, cũng như phát sự kiện `headroomScroll` và `headroomSticky`.
+
+## Các tính năng chính
+
+- **Vị từ kích hoạt lười** — `HeadroomInclude.is(props)` xác định xem có cần theo dõi cuộn hay không (bật `disappears` hoặc có `transformThreshold` dương hữu hạn), cho phép `DesignLogicAbstract` bỏ qua hoàn toàn việc khởi tạo đối với thanh tiêu đề bám dính tĩnh.
+- **Quản lý vòng đời sạch** — hàm khởi tạo không tạo tác dụng phụ; `onMounted()` đăng ký các Vue watcher phản hồi và bắt đầu lắng nghe cuộn thụ động, còn `onUnmounted()` dừng toàn bộ watcher và gỡ bỏ trình lắng nghe cuộn sạch sẽ.
+- **Trình lắng nghe cuộn thụ động được quản lý** — gắn trình lắng nghe `{ passive: true }` thông qua `EventItem`, tái sử dụng trình lắng nghe đang hoạt động khi chỉ đổi `disappears` hoặc `transformThreshold` trên cùng đích cuộn và chuyển đổi gọn gàng khi thay đổi `scrollElement`.
+- **Đồng bộ trang đã cuộn sẵn** — đồng bộ trạng thái ban đầu bằng `calculation.updateValue()` theo sau bởi `update()`, giúp thanh tiêu đề gắn kết trên trang đã cuộn sẵn nhận trạng thái `sticky` mà không bị ẩn nhầm.
+- **Dọn dẹp hoàn toàn trạng thái DOM** — khi tắt chế độ headroom, lớp dừng lắng nghe, đặt lại `HeadroomCalculation` và đồng bộ lại các thuộc tính `data-headroom*` cùng biến CSS tùy chỉnh về trạng thái mặc định qua `updateElement()`.
+- **API `expose` và sự kiện** — cung cấp `{ isSticky, getValues, update }` qua getter `expose`, phát `headroomScroll` theo từng sự kiện cuộn và `headroomSticky` mỗi khi trạng thái bám dính thay đổi.
+- **Đẳng cấu SSR** — an toàn khi khởi tạo và gọi trong môi trường máy chủ không có DOM mà không truy cập `window` hay gắn trình lắng nghe.
+
+## Phương thức
+
+### Khởi tạo và kiểm tra tĩnh
+
+#### `HeadroomInclude.is`
+
+Vị từ tĩnh kiểm tra xem việc theo dõi cuộn headroom có nên được kích hoạt với các thuộc tính đã truyền hay không (`disappears` là truthy hoặc `transformThreshold` là số dương hữu hạn).
+
+**Tham số:**
+- `props?: Readonly<HeadroomPropsInclude>` — Thuộc tính cấu hình headroom tùy chọn.
+
+**Trả về:** `boolean` — `true` nếu việc theo dõi headroom được bật.
+
+```typescript
+import { HeadroomInclude } from '@dxtmisha/constructor'
+
+HeadroomInclude.is({ disappears: true }) // true
+HeadroomInclude.is({ transformThreshold: 100 }) // true
+HeadroomInclude.is({ disappears: false, transformThreshold: 0 }) // false
+```
+
+#### `constructor`
+
+Khởi tạo trình điều phối `HeadroomInclude` cùng các trình trợ giúp nội bộ `HeadroomElement` và `HeadroomCalculation` mà không khởi chạy trình lắng nghe DOM hay watcher.
+
+**Tham số:**
+- `props: Readonly<HeadroomPropsInclude>` — Thuộc tính cấu hình headroom đầu vào (`scrollElement`, `disappears`, `transformThreshold`).
+- `element: Ref<HTMLElement | undefined>` — Tham chiếu phản hồi Vue tới phần tử HTML headroom đích.
+- `naming: DesignName` — Trình trợ giúp đặt tên BEM và biến CSS của thành phần.
+- `emits?: ConstrEmit<HeadroomEmitsInclude>` — Hàm phát sự kiện tùy chọn cho `headroomScroll` và `headroomSticky`.
+
+**Trả về:** `HeadroomInclude` — Thực thể logic headroom đã khởi tạo.
+
+```typescript
+import { ref } from 'vue'
+import { DesignName } from '@dxtmisha/functional'
+import { HeadroomInclude } from '@dxtmisha/constructor'
+
+const element = ref<HTMLElement>()
+const headroom = new HeadroomInclude(
+  { disappears: true, transformThreshold: 100 },
+  element,
+  new DesignName('d1.headroom')
+)
+```
+
+### Thuộc tính công khai và phương thức truy cập
+
+- `get expose(): HeadroomExposeInclude` — Trả về đối tượng `expose` của thành phần: `{ isSticky: () => boolean, getValues: () => HeadroomEventItem, update: () => void }`.
+- `getCalculation(): HeadroomCalculation` — Trả về thực thể trình tính toán phản hồi nội bộ `HeadroomCalculation`.
+- `getElement(): HeadroomElement` — Trả về thực thể trình trợ giúp DOM nội bộ `HeadroomElement`.
+
+### Vòng đời và đồng bộ thủ công
+
+#### `update`
+
+Tính lại các chỉ số cuộn qua `calculation.update()` và đồng bộ các thuộc tính `data-headroom*` cùng biến CSS tùy chỉnh của phần tử đích qua `updateElement()`.
+
+**Tham số:** Không có.
+
+**Trả về:** `void`
+
+```typescript
+headroom.update()
+```
+
+#### `onMounted`
+
+Ghi đè `DesignLifecycleAbstract.onMounted`. Dừng mọi watcher trước đó, đăng ký watcher phản hồi cho `calculation.isSticky` (phát `headroomSticky`) và `[props.disappears, props.transformThreshold, props.scrollElement]` (gọi `toggle()` ngay lập tức).
+
+**Tham số:** Không có.
+
+**Trả về:** `void`
+
+```typescript
+headroom.onMounted()
+```
+
+#### `onUnmounted`
+
+Ghi đè `DesignLifecycleAbstract.onUnmounted`. Dừng toàn bộ Vue watcher đã đăng ký (`stopWatchers()`) và gỡ trình lắng nghe cuộn đang hoạt động (`stop()`).
+
+**Tham số:** Không có.
+
+**Trả về:** `void`
+
+```typescript
+headroom.onUnmounted()
+```
+
+### Phương thức vòng đời được bảo vệ và mở rộng
+
+- `protected updateElement(): this` — Đọc `calculation.eventItem` và áp dụng `updateData()`, `updateTransform()` cùng `updateDisappears()` lên `headroomElement`.
+- `protected readonly onScroll = (): this` — Gọi `update()` và phát sự kiện `'headroomScroll'` kèm `calculation.eventItem` mới nhất.
+- `protected start(): this` — Khởi chạy `EventItem` cho sự kiện `'scroll'` thụ động trên `headroomElement.eventElement`, tái sử dụng trình lắng nghe đang hoạt động nếu phần tử đích không đổi.
+- `protected stop(): this` — Dừng và xóa thực thể `EventItem` đang lắng nghe cuộn.
+- `protected stopWatchers(): this` — Dừng và xóa toàn bộ các `WatchStopHandle` đã đăng ký.
+- `protected toggle(): this` — Kích hoạt theo dõi (`calculation.updateValue()`, `update()`, `start()`) khi `HeadroomInclude.is(this.props)` là `true`; ngược lại dừng lắng nghe, đặt lại trạng thái tính toán và đồng bộ DOM qua `updateElement()`.
+
+## Kiểu dữ liệu
+
+### HeadroomPropsInclude
+
+- `scrollElement?: ElementOrWindow | string` — Vùng chứa cuộn đích, `window` hoặc bộ chọn CSS.
+- `disappears?: boolean` — Bật chế độ ẩn phần tử khi cuộn xuống và hiện lại khi cuộn lên.
+- `transformThreshold?: number` — Ngưỡng biến đổi theo pixel.
+
+### HeadroomEmitsInclude
+
+- `headroomScroll: [event: HeadroomEventItem]` — Phát ra trên mỗi sự kiện cuộn được theo dõi kèm chỉ số hiện tại.
+- `headroomSticky: [event: HeadroomEventItem]` — Phát ra mỗi khi trạng thái `isSticky` thay đổi.
+
+### HeadroomExposeInclude
+
+- `isSticky: () => boolean` — Trả về trạng thái bám dính hiện tại của phần tử.
+- `getValues: () => HeadroomEventItem` — Trả về bản chụp các chỉ số headroom hiện tại.
+- `update: () => void` — Thực thi tính toán lại và đồng bộ DOM ngay lập tức.

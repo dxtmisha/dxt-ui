@@ -1,152 +1,226 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createSSRApp, defineComponent, h, reactive, ref, type VNode } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import { DesignName } from '@dxtmisha/functional'
-import { SkeletonInclude } from '../../constructors/Skeleton'
+
 import { LabelHighlightInclude } from '../LabelHighlightInclude'
+import { SkeletonInclude } from '../../constructors/Skeleton'
+import type { LabelHighlightProps } from '../../types/labelTypes'
+
+const getFirstChild = (nodes: VNode[]): VNode | undefined =>
+  Array.isArray(nodes[0]?.children) ? nodes[0].children[0] as VNode : undefined
 
 describe('LabelHighlightInclude', () => {
-  it('should determine if highlight is required', () => {
-    const includeNoHighlight = new LabelHighlightInclude({ label: 'Hello World' }, new DesignName('prefix'))
-    expect(includeNoHighlight.isHighlight()).toBe(true)
-
-    const includeShortHighlight = new LabelHighlightInclude({ label: 'Hello World', highlight: 'h' }, new DesignName('prefix'))
-    expect(includeShortHighlight.isHighlight()).toBe(true)
-
-    const includeWithHighlight = new LabelHighlightInclude({ label: 'Hello World', highlight: 'hello' }, new DesignName('prefix'))
-    expect(includeWithHighlight.isHighlight()).toBe(true)
-
-    const includeNoMatch = new LabelHighlightInclude({ label: 'Hello World', highlight: 'missing' }, new DesignName('prefix'))
-    expect(includeNoMatch.isHighlight()).toBe(false)
-
-    const includeNoLabel = new LabelHighlightInclude({ highlight: 'missing' }, new DesignName('prefix'))
-    expect(includeNoLabel.isHighlight()).toBe(false)
+  afterEach(() => {
+    vi.restoreAllMocks()
   })
 
-  it('should respect custom highlightLengthStart', () => {
-    const includeTooShort = new LabelHighlightInclude(
-      { label: 'Hello World', highlight: 'he', highlightLengthStart: 3 },
-      new DesignName('prefix')
-    )
-    expect(includeTooShort.isHighlight()).toBe(true)
-    expect((includeTooShort.render()[0]?.children as unknown[])[0]).toBe('Hello World')
+  describe('Highlight matching predicate (isHighlight)', () => {
+    it('should return true when highlight is omitted, whitespace-only, or shorter than highlightLengthStart', () => {
+      const naming = new DesignName('prefix')
 
-    const includeLongEnough = new LabelHighlightInclude(
-      { label: 'Hello World', highlight: 'hel', highlightLengthStart: 3 },
-      new DesignName('prefix')
-    )
-    expect(includeLongEnough.isHighlight()).toBe(true)
-    const highlightNode = (includeLongEnough.render()[0]?.children as unknown as { props: { innerHTML: string } }[])[0]
-    expect(highlightNode.props.innerHTML).toBe('<span class="prefix__highlight">Hel</span>lo World')
+      expect(new LabelHighlightInclude({ label: 'Hello World' }, naming).isHighlight()).toBe(true)
+      expect(new LabelHighlightInclude({ label: 'Hello World', highlight: '' }, naming).isHighlight()).toBe(true)
+      expect(new LabelHighlightInclude({ label: 'Hello World', highlight: '   \t\n  ' }, naming).isHighlight()).toBe(true)
+      expect(new LabelHighlightInclude({ label: 'Hello World', highlight: 'h' }, naming).isHighlight()).toBe(true)
+      expect(new LabelHighlightInclude({ label: 'Hello World', highlight: '  h  ' }, naming).isHighlight()).toBe(true)
+      expect(new LabelHighlightInclude({ label: 'Hello World', highlight: 'he', highlightLengthStart: 3 }, naming).isHighlight()).toBe(true)
+    })
+
+    it('should match label, value, and search metadata case-insensitively and reject missing label or mismatches', () => {
+      const naming = new DesignName('prefix')
+
+      expect(new LabelHighlightInclude({ label: 'Hello World', highlight: 'WORLD' }, naming).isHighlight()).toBe(true)
+      expect(new LabelHighlightInclude({ label: 'Hello World', highlight: '  world  ' }, naming).isHighlight()).toBe(true)
+      expect(new LabelHighlightInclude({ label: 'Title', value: 'custom-val', highlight: 'val' }, naming).isHighlight()).toBe(true)
+      expect(new LabelHighlightInclude({ label: 'Vietnam', search: 'Việt Nam +84', highlight: '+84' }, naming).isHighlight()).toBe(true)
+      expect(new LabelHighlightInclude({ label: 'Hello World', highlight: 'missing' }, naming).isHighlight()).toBe(false)
+      expect(new LabelHighlightInclude({ highlight: 'missing' }, naming).isHighlight()).toBe(false)
+    })
+
+    it('should react to Vue refs and getter functions via inherited getProps', () => {
+      const naming = new DesignName('prefix')
+      const propsRef = ref<LabelHighlightProps>({ label: 'Alpha', highlight: 'be' })
+      const includeRef = new LabelHighlightInclude(propsRef, naming)
+
+      expect(includeRef.isHighlight()).toBe(false)
+      propsRef.value = { label: 'Beta', highlight: 'be' }
+      expect(includeRef.isHighlight()).toBe(true)
+
+      const state = reactive({ query: 'zz' })
+      const includeGetter = new LabelHighlightInclude(() => ({ label: 'Gamma', highlight: state.query }), naming)
+      expect(includeGetter.isHighlight()).toBe(false)
+      state.query = 'am'
+      expect(includeGetter.isHighlight()).toBe(true)
+    })
   })
 
-  it('should highlight label text when matching including regex metacharacters and Unicode', () => {
-    const include = new LabelHighlightInclude({ label: 'Hello World', highlight: 'world' }, new DesignName('prefix'))
-    const nodes = include.render()
-    expect(nodes.length).toBe(1)
+  describe('Highlight rendering and custom highlightLengthStart', () => {
+    it('should render plain text when highlight is inactive or whitespace-only and highlight when threshold is met', () => {
+      const naming = new DesignName('prefix')
 
-    const highlightNode = (nodes[0].children as unknown as { type: string, props: { innerHTML: string } }[])[0]
-    expect(highlightNode.type).toBe('span')
-    expect(highlightNode.props.innerHTML).toBe('Hello <span class="prefix__highlight">World</span>')
+      const includeTooShort = new LabelHighlightInclude(
+        { label: 'Hello World', highlight: 'he', highlightLengthStart: 3 },
+        naming
+      )
+      expect(includeTooShort.isHighlight()).toBe(true)
+      expect(includeTooShort.render()[0]?.children).toEqual(['Hello World'])
 
-    const includeRegex = new LabelHighlightInclude({ label: 'Learn C++ $10', highlight: 'c++' }, new DesignName('prefix'))
-    const regexNode = (includeRegex.render()[0]?.children as unknown as { props: { innerHTML: string } }[])[0]
-    expect(regexNode.props.innerHTML).toBe('Learn <span class="prefix__highlight">C++</span> $10')
+      const includeWhitespace = new LabelHighlightInclude(
+        { label: 'Hello World', highlight: '    ' },
+        naming
+      )
+      expect(includeWhitespace.isHighlight()).toBe(true)
+      expect(includeWhitespace.render()[0]?.children).toEqual(['Hello World'])
 
-    const includeUnicode = new LabelHighlightInclude({ label: 'Tiếng Việt', highlight: 'việt' }, new DesignName('prefix'))
-    const unicodeNode = (includeUnicode.render()[0]?.children as unknown as { props: { innerHTML: string } }[])[0]
-    expect(unicodeNode.props.innerHTML).toBe('Tiếng <span class="prefix__highlight">Việt</span>')
+      const includeLongEnough = new LabelHighlightInclude(
+        { label: 'Hello World', highlight: '  hel  ', highlightLengthStart: 3 },
+        naming
+      )
+      expect(includeLongEnough.isHighlight()).toBe(true)
+      const highlightNode = getFirstChild(includeLongEnough.render())
+      expect(highlightNode?.type).toBe('span')
+      expect(highlightNode?.props?.innerHTML).toBe('<span class="prefix__highlight">Hel</span>lo World')
+    })
+
+    it('should highlight label text when matching including regex metacharacters', () => {
+      const naming = new DesignName('prefix')
+
+      const include = new LabelHighlightInclude({ label: 'Hello World', highlight: 'world' }, naming)
+      const nodes = include.render()
+      expect(nodes).toHaveLength(1)
+      const highlightNode = getFirstChild(nodes)
+      expect(highlightNode?.type).toBe('span')
+      expect(highlightNode?.props?.innerHTML).toBe('Hello <span class="prefix__highlight">World</span>')
+
+      const includeRegex = new LabelHighlightInclude({ label: 'Learn C++ $10', highlight: 'c++' }, naming)
+      expect(getFirstChild(includeRegex.render())?.props?.innerHTML).toBe('Learn <span class="prefix__highlight">C++</span> $10')
+
+      const includeDot = new LabelHighlightInclude({ label: 'axb', highlight: 'a.b' }, naming)
+      expect(includeDot.isHighlight()).toBe(false)
+      expect(includeDot.render()[0]?.children).toEqual(['axb'])
+    })
+
+    it('should highlight entire label when value or search property matches', () => {
+      const naming = new DesignName('prefix')
+
+      const includeValue = new LabelHighlightInclude({ label: 'Title', value: 'val', highlight: 'val' }, naming)
+      expect(getFirstChild(includeValue.render())?.props?.innerHTML).toBe('<span class="prefix__highlight">Title</span>')
+
+      const includeCode = new LabelHighlightInclude(
+        {
+          label: 'Vietnam',
+          value: 'VN',
+          search: 'Vietnam Việt Nam VN +84 84',
+          highlight: '+84',
+          highlightLengthStart: 1
+        },
+        naming
+      )
+      expect(includeCode.isHighlight()).toBe(true)
+      expect(getFirstChild(includeCode.render())?.props?.innerHTML).toBe('<span class="prefix__highlight">Vietnam</span>')
+
+      const includeMismatch = new LabelHighlightInclude(
+        {
+          label: 'Russia',
+          value: 'RU',
+          search: 'Russia Россия RU +7 7',
+          highlight: '+84',
+          highlightLengthStart: 1
+        },
+        naming
+      )
+      expect(includeMismatch.isHighlight()).toBe(false)
+    })
   })
 
-  it('should fallback to highlight entire label if value matches', () => {
-    const include = new LabelHighlightInclude({ label: 'Title', value: 'val', highlight: 'val' }, new DesignName('prefix'))
-    const nodes = include.render()
-    expect(nodes.length).toBe(1)
+  describe('Boundary values, numeric zero, and skeleton integration', () => {
+    it('should handle numeric 0 in label and value without falsy traps', () => {
+      const naming = new DesignName('prefix')
 
-    const highlightNode = (nodes[0].children as unknown as { props: { innerHTML: string } }[])[0]
-    expect(highlightNode.props.innerHTML).toBe('<span class="prefix__highlight">Title</span>')
+      const includeZeroValue = new LabelHighlightInclude({ label: 'Zero', value: 0, highlight: '0', highlightLengthStart: 1 }, naming)
+      expect(includeZeroValue.isHighlight()).toBe(true)
+      expect(getFirstChild(includeZeroValue.render())?.props?.innerHTML).toBe('<span class="prefix__highlight">Zero</span>')
 
-    const includeZeroValue = new LabelHighlightInclude({ label: 'Zero', value: 0, highlight: '0', highlightLengthStart: 1 }, new DesignName('prefix'))
-    expect(includeZeroValue.isHighlight()).toBe(true)
-    const zeroNode = (includeZeroValue.render()[0]?.children as unknown as { props: { innerHTML: string } }[])[0]
-    expect(zeroNode.props.innerHTML).toBe('<span class="prefix__highlight">Zero</span>')
+      const includeZeroLabel = new LabelHighlightInclude({ label: 0, highlight: '0', highlightLengthStart: 1 }, naming)
+      expect(includeZeroLabel.isHighlight()).toBe(true)
+      expect(getFirstChild(includeZeroLabel.render())?.props?.innerHTML).toBe('<span class="prefix__highlight">0</span>')
 
-    const includeZeroLabel = new LabelHighlightInclude({ label: 0, highlight: '0', highlightLengthStart: 1 }, new DesignName('prefix'))
-    expect(includeZeroLabel.isHighlight()).toBe(true)
-    const zeroLabelNode = (includeZeroLabel.render()[0]?.children as unknown as { props: { innerHTML: string } }[])[0]
-    expect(zeroLabelNode.props.innerHTML).toBe('<span class="prefix__highlight">0</span>')
+      const includeZeroLabelMismatch = new LabelHighlightInclude({ label: 0, highlight: '9', highlightLengthStart: 1 }, naming)
+      expect(includeZeroLabelMismatch.isHighlight()).toBe(false)
+    })
 
-    const includeZeroLabelMismatch = new LabelHighlightInclude({ label: 0, highlight: '9', highlightLengthStart: 1 }, new DesignName('prefix'))
-    expect(includeZeroLabelMismatch.isHighlight()).toBe(false)
+    it('should apply skeleton classes lazily via getter callback', () => {
+      const skeleton = new SkeletonInclude({ isSkeleton: true }, new DesignName('d1.listItem'), ['classTextVariant'])
+      const skeletonGetter = vi.fn(() => skeleton)
+
+      const includeInactive = new LabelHighlightInclude(
+        { label: 'Item' },
+        new DesignName('d1.listItem'),
+        undefined,
+        undefined,
+        undefined,
+        skeletonGetter
+      )
+      const inactiveNodes = includeInactive.render()
+      expect(inactiveNodes[0]?.props?.class).not.toContain('d1-skeleton__textVariant')
+      expect(skeletonGetter).not.toHaveBeenCalled()
+
+      const include = new LabelHighlightInclude(
+        { label: 'Item', isSkeleton: true },
+        new DesignName('d1.listItem'),
+        undefined,
+        undefined,
+        undefined,
+        skeletonGetter
+      )
+      const nodes = include.render()
+      expect(nodes[0]?.props?.class).toContain('d1-skeleton__textVariant')
+      expect(skeletonGetter).toHaveBeenCalledTimes(1)
+    })
   })
 
-  it('should match and highlight entire label when search property matches', () => {
-    const includeCode = new LabelHighlightInclude(
-      {
-        label: 'Vietnam',
-        value: 'VN',
-        search: 'Vietnam Việt Nam VN +84 84',
-        highlight: '+84',
-        highlightLengthStart: 1
-      },
-      new DesignName('prefix')
-    )
-    expect(includeCode.isHighlight()).toBe(true)
-    const codeNode = (includeCode.render()[0]?.children as unknown as { props: { innerHTML: string } }[])[0]
-    expect(codeNode.props.innerHTML).toBe('<span class="prefix__highlight">Vietnam</span>')
+  describe('Multilingual, Unicode, and SSR isomorphism', () => {
+    it('should highlight Cyrillic, Vietnamese diacritics, CJK, and Emoji accurately', () => {
+      const naming = new DesignName('prefix')
 
-    const includeNational = new LabelHighlightInclude(
-      {
-        label: 'Russia',
-        value: 'RU',
-        search: 'Russia Россия RU +7 7',
-        highlight: 'росс',
-        highlightLengthStart: 1
-      },
-      new DesignName('prefix')
-    )
-    expect(includeNational.isHighlight()).toBe(true)
-    const nationalNode = (includeNational.render()[0]?.children as unknown as { props: { innerHTML: string } }[])[0]
-    expect(nationalNode.props.innerHTML).toBe('<span class="prefix__highlight">Russia</span>')
+      const includeUnicode = new LabelHighlightInclude({ label: 'Tiếng Việt 🇻🇳', highlight: 'việt' }, naming)
+      expect(getFirstChild(includeUnicode.render())?.props?.innerHTML).toBe('Tiếng <span class="prefix__highlight">Việt</span> 🇻🇳')
 
-    const includeMismatch = new LabelHighlightInclude(
-      {
-        label: 'Russia',
-        value: 'RU',
-        search: 'Russia Россия RU +7 7',
-        highlight: '+84',
-        highlightLengthStart: 1
-      },
-      new DesignName('prefix')
-    )
-    expect(includeMismatch.isHighlight()).toBe(false)
-  })
+      const includeNational = new LabelHighlightInclude(
+        {
+          label: 'Russia',
+          value: 'RU',
+          search: 'Russia Россия RU +7 7',
+          highlight: 'росс',
+          highlightLengthStart: 1
+        },
+        naming
+      )
+      expect(includeNational.isHighlight()).toBe(true)
+      expect(getFirstChild(includeNational.render())?.props?.innerHTML).toBe('<span class="prefix__highlight">Russia</span>')
 
-  it('should apply skeleton classes lazily via getter callback', () => {
-    const skeleton = new SkeletonInclude({ isSkeleton: true }, new DesignName('d1.listItem'), ['classTextVariant'])
-    const skeletonGetter = vi.fn(() => skeleton)
+      const includeCjk = new LabelHighlightInclude({ label: '你好 世界 🚀', highlight: '世界' }, naming)
+      expect(getFirstChild(includeCjk.render())?.props?.innerHTML).toBe('你好 <span class="prefix__highlight">世界</span> 🚀')
+    })
 
-    const includeInactive = new LabelHighlightInclude(
-      { label: 'Item' },
-      new DesignName('d1.listItem'),
-      undefined,
-      undefined,
-      undefined,
-      skeletonGetter
-    )
-    const inactiveNodes = includeInactive.render()
-    expect(inactiveNodes[0]?.props?.class).not.toContain('d1-skeleton__textVariant')
-    expect(skeletonGetter).not.toHaveBeenCalled()
+    it('should render deterministic highlighted markup via SSR renderToString', async () => {
+      const SsrHighlightComponent = defineComponent({
+        setup() {
+          const include = new LabelHighlightInclude(
+            { label: 'Hello World', highlight: 'world', labelId: 'ssr-highlight-id' },
+            new DesignName('d1.listItem')
+          )
 
-    const include = new LabelHighlightInclude(
-      { label: 'Item', isSkeleton: true },
-      new DesignName('d1.listItem'),
-      undefined,
-      undefined,
-      undefined,
-      skeletonGetter
-    )
-    const nodes = include.render()
-    expect(nodes[0]?.props?.class).toContain('d1-skeleton__textVariant')
-    expect(skeletonGetter).toHaveBeenCalledTimes(1)
+          return () => h('div', { class: 'wrapper' }, include.render())
+        }
+      })
+
+      const html = await renderToString(createSSRApp(SsrHighlightComponent))
+      expect(html).toBe(
+        '<div class="wrapper"><span id="ssr-highlight-id" class="d1-listItem__label"><span>Hello <span class="d1-listItem__highlight">World</span></span></span></div>'
+      )
+    })
   })
 })

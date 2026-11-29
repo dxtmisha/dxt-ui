@@ -1,4 +1,3 @@
-import type { ComputedRef } from 'vue'
 import type { ElementOrWindow } from '@dxtmisha/functional-basic'
 
 /**
@@ -46,7 +45,18 @@ export type HeadroomEmitsInclude = {
  * Интерфейс, представляющий экспонируемые методы и свойства HeadroomInclude.
  */
 export type HeadroomExposeInclude = {
-  isSticky: ComputedRef<boolean>
+  isSticky: () => boolean
   getValues: () => HeadroomEventItem
   update: () => void
+}
+
+/**
+ * Element bounding metrics relative to the scroll container /
+ * Метрики границ элемента относительно контейнера прокрутки
+ */
+export type HeadroomElementRect = {
+  /** Element height in pixels / Высота элемента в пикселях */
+  height: number
+  /** Element top offset relative to scroll container in pixels / Верхнее смещение элемента относительно контейнера прокрутки в пикселях */
+  top: number
 }

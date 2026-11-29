@@ -7,7 +7,7 @@ import {
   DesignLogicAbstract
 } from '@dxtmisha/functional'
 
-import { HeadroomInclude } from '../../classes/HeadroomInclude'
+import { HeadroomInclude } from '../../classes/Headroom/HeadroomInclude'
 
 import type { HeadroomProps } from './props'
 import type {

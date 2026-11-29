@@ -1,0 +1,129 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/LabelInclude - Trợ giúp kết xuất nhãn'/>
+
+# Lớp LabelInclude
+
+Lớp `LabelInclude` là **lớp tiện ích tích hợp (Inclusion Class)** trong `@dxtmisha/constructor`, dùng để kiểm tra sự tồn tại của nhãn, xác định mã định danh phần tử ổn định cho thuộc tính trợ năng (`aria-labelledby`), áp dụng lớp CSS của skeleton khi đang tải và kết xuất VNode nhãn từ props, slot, nội dung thay thế phản hồi và các phần tử con bổ sung.
+
+## Các tính năng chính
+
+- **Vị từ kiểm tra tĩnh** — cung cấp `LabelInclude.is(props, slots)` cho cơ chế khởi tạo lười (`canCreate`) trong các lớp điều phối `DesignLogicAbstract` mà không cấp phát thực thể thừa.
+- **Kiểu tổng quát mở rộng cho Props** — hỗ trợ `Props extends LabelProps & SkeletonPropsInclude` giúp các lớp con (`LabelHighlightInclude`, `LabelNumberInclude`) kế thừa `this.getProps()` có kiểu chặt chẽ mà không cần ép kiểu thủ công.
+- **Đầu vào phản hồi linh hoạt** — chấp nhận đối tượng thường, Vue `Ref` hoặc hàm getter thông qua `RefOrNormalOrFunction` cho `props`, `skeleton` và `tag`.
+- **Bảo toàn giá trị số `0`** — sử dụng `isFilledOrNumber` để số `0` và chuỗi `'0'` được kết xuất hợp lệ, đồng thời bỏ qua chuỗi rỗng hoặc chỉ chứa khoảng trắng.
+- **Chế độ Slot và ưu tiên hiển thị** — hỗ trợ slot mặc định (`default`) và slot thay thế (`label`) qua `alternativeSlots`, cùng cờ `ignoreLabelIfSlot` để bỏ qua `props.label` và `labelReplacing` khi có slot.
+- **Tích hợp Skeleton và SSR** — chỉ gọi `skeleton` khi `SkeletonInclude.is(props)` đang bật và dùng `getElementId()` đẳng cấu cho SSR.
+
+## Phương thức
+
+### Vị từ tĩnh
+
+- `static is(props?: LabelProps, slots?: LabelSlots | LabelAlternativeSlots): boolean` — Kiểm tra xem `props?.label` có giá trị hợp lệ (bao gồm số `0`) hoặc có hàm slot `default` / `label` trong `slots` hay không.
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo lớp trợ giúp nhãn với thuộc tính phản hồi hoặc hàm getter, trình đặt tên thành phần, lớp CSS bổ sung, danh sách slot, hàm trả về VNode bổ sung, tham chiếu thay thế văn bản, cờ slot thay thế, skeleton, thẻ HTML bao bọc và cờ ưu tiên slot.
+
+**Tham số:**
+- `props: RefOrNormalOrFunction<Props>` — Thuộc tính đầu vào của thành phần (đối tượng thường, `Ref` hoặc hàm getter).
+- `naming: DesignName` — Trình hỗ trợ đặt tên thành phần để tạo lớp con `__label`.
+- `classesExtra?: ConstrClass` — Các lớp CSS bổ sung áp dụng cho phần tử nhãn.
+- `slots?: LabelSlots | LabelAlternativeSlots` — Đối tượng slot Vue tùy chọn chứa `default` hoặc `label`.
+- `elementsExtra?: () => VNode[]` — Hàm gọi lại tùy chọn trả về các VNode bổ sung chèn sau nội dung slot.
+- `labelReplacing?: Ref<string | number | undefined>` — Tham chiếu phản hồi thay thế `props.label` khi có giá trị.
+- `alternativeSlots?: boolean` — Cờ chuyển tra cứu slot từ `default` sang `label`.
+- `skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>` — Thực thể hoặc hàm lấy skeleton tùy chọn cho trạng thái tải.
+- `tag?: RefOrNormalOrFunction<string | undefined>` — Thẻ HTML, `Ref` hoặc hàm getter cho phần tử bao bọc (mặc định là `'span'`).
+- `ignoreLabelIfSlot?: boolean` — Cờ bỏ qua `props.label` và `labelReplacing` khi slot đang hoạt động được cung cấp.
+
+**Trả về:** `LabelInclude<Props>` — Thực thể trợ giúp nhãn đã khởi tạo.
+
+```typescript
+import { DesignName } from '@dxtmisha/functional'
+import { LabelInclude } from '@dxtmisha/constructor'
+
+const label = new LabelInclude(
+  props,
+  new DesignName('d1.button'),
+  undefined,
+  slots,
+  undefined,
+  undefined,
+  false,
+  () => skeletonInstance,
+  () => props.tag
+)
+```
+
+### Thuộc tính công khai
+
+- `get is(): boolean` — Trả về `true` nếu có hàm slot đang hoạt động, `props.label` có giá trị (bao gồm `0`) hoặc `labelReplacing?.value` có giá trị.
+- `get id(): string` — Trả về `this.getProps().labelId` hoặc giá trị dự phòng `elementIdDefault` theo từng thực thể.
+
+### Kết xuất
+
+#### `render`
+
+Kiểm tra `this.is`, thu thập phần tử con từ `props.label`, `labelReplacing`, slot đang hoạt động, `elementsExtra` và `slotsChildren`, sau đó kết xuất VNode bao bọc nếu có nội dung.
+
+**Tham số:**
+- `slotsChildren?: VNodeArrayChildren` — Các phần tử con bổ sung được chèn vào cuối phần tử nhãn.
+- `props: ConstrBind = {}` — Các thuộc tính HTML hoặc trình lắng nghe sự kiện bổ sung được hợp nhất qua `mergeProps`.
+
+**Trả về:** `VNode[]` — Mảng chứa VNode nhãn đã kết xuất, hoặc `[]` khi không hoạt động hoặc rỗng.
+
+```typescript
+const nodes = label.render(undefined, { 'data-testid': 'button-label' })
+```
+
+## Kiểu dữ liệu
+
+### LabelProps
+
+- `label?: NumberOrString` — Văn bản hoặc giá trị số của nhãn.
+- `labelId?: string` — Mã định danh tùy chỉnh cho phần tử nhãn được kết xuất.
+
+### LabelSlots & LabelAlternativeSlots
+
+- `default?(props: any): any` — Slot mặc định cho nội dung HTML tùy chỉnh của nhãn (`LabelSlots`).
+- `label?(props: any): any` — Slot thay thế có tên được dùng khi `alternativeSlots` là `true` (`LabelAlternativeSlots`).
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`LabelInclude` kết hợp với cơ chế khởi tạo lười của `DesignLogicAbstract` (`canCreate` + `callInstance`) và `AriaStaticInclude.labelledby`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { AriaStaticInclude, LabelInclude } from '@dxtmisha/constructor'
+
+export class CustomBlock extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    label: {
+      item: LabelInclude,
+      canCreate: () => LabelInclude.is(this.props, this.slots),
+      parameters: () => [
+        this.props,
+        this.naming,
+        undefined,
+        this.slots,
+        undefined,
+        undefined,
+        undefined,
+        () => this.callInstance('skeleton', item => item),
+        () => this.props.tag
+      ]
+    }
+  }
+
+  get aria() {
+    return {
+      ...AriaStaticInclude.labelledby(
+        this.callInstance('label', item => (item.is ? item.id : undefined))
+      )
+    }
+  }
+}
+```

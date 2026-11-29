@@ -1,0 +1,126 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/HeadroomElement - Trình quản lý DOM và hình học cuộn'/>
+
+# Lớp HeadroomElement
+
+Lớp `HeadroomElement` là **lớp trợ giúp DOM** trong `@dxtmisha/constructor`, được sử dụng bởi `HeadroomInclude` và `HeadroomCalculation` để phân giải phần tử đích cuộn hoặc `window`, đo lường hình học phần tử tương đối với vùng chứa cuộn, cũng như cập nhật tối ưu có kiểm tra thay đổi đối với các thuộc tính `data-headroom*` và biến CSS tùy chỉnh.
+
+## Các tính năng chính
+
+- **Phân giải đích cuộn linh hoạt** — phân giải `scrollElement` từ chuỗi bộ chọn CSS không rỗng, `HTMLElement`, `Window` hoặc dự phòng về `window` khi bỏ trống, là chuỗi rỗng/chỉ chứa khoảng trắng hoặc không tìm thấy trong DOM.
+- **Tính toán hình học tương đối** — tính `height` và `top` của phần tử tương đối với vùng chứa cuộn đang hoạt động bằng cách trừ đi `getScrollElementTop()`.
+- **Cập nhật DOM có kiểm tra thay đổi** — bỏ qua các ghi `dataset` dư thừa qua `setElementItemDataset` và bỏ qua việc ghi/xóa biến CSS không đổi qua kiểm tra `getPropertyValue` trên các khung hình cuộn.
+- **Biến CSS Design Token** — cập nhật các thuộc tính CSS tùy chỉnh theo tên thành phần (`--<name>-sys-top`, `--<name>-sys-threshold`, `--<name>-sys-value`, `--<name>-sys-percent`, `--<name>-sys-difference`) thông qua `DesignName`.
+- **Đồng bộ thuộc tính dữ liệu** — quản lý các thuộc tính `data-headroom` (`'sticky' | 'none'`), `data-headroom-direction` (`'down' | 'up' | 'none'`) và `data-headroom-transform` (ngưỡng dương hoặc xóa bỏ) trên phần tử đích.
+- **Chuỗi gọi phương thức và khả năng mở rộng** — các phương thức cập nhật trả về `this` để nối chuỗi thao tác DOM, còn `protected getDirection()` và `protected getSticky()` cung cấp điểm ghi đè cho lớp con.
+- **Đẳng cấu SSR** — kiểm tra `isDomRuntime()` trước khi dự phòng về `window` hoặc đọc hình học vùng chứa cuộn, trả về `undefined` hoặc các chỉ số bằng `0` trên máy chủ.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo trình trợ giúp DOM cho việc đo lường hình học Headroom và cập nhật phần tử.
+
+**Tham số:**
+- `props: Readonly<HeadroomPropsInclude>` — Thuộc tính cấu hình headroom đầu vào (`scrollElement`, `disappears`, `transformThreshold`).
+- `element: Ref<HTMLElement | undefined>` — Tham chiếu phản hồi Vue tới phần tử HTML headroom đích.
+- `naming: DesignName` — Trình trợ giúp đặt tên BEM và biến CSS của thành phần.
+
+**Trả về:** `HeadroomElement` — Thực thể trình trợ giúp DOM đã khởi tạo.
+
+```typescript
+import { ref } from 'vue'
+import { DesignName } from '@dxtmisha/functional'
+import { HeadroomElement } from '@dxtmisha/constructor'
+
+const element = ref<HTMLElement>()
+const naming = new DesignName('d1.headroom')
+const headroomElement = new HeadroomElement(
+  { disappears: true, transformThreshold: 100 },
+  element,
+  naming
+)
+```
+
+### Thuộc tính công khai
+
+- `get eventElement(): ElementOrWindow | undefined` — Phân giải và trả về đích lắng nghe sự kiện cuộn (`Element` hoặc `Window`) qua `getElementOrWindow` khi `scrollElement` được cung cấp và không phải chuỗi rỗng/chỉ chứa khoảng trắng; dự phòng về `window` trong môi trường DOM khi chưa đặt hoặc không tìm thấy; trả về `undefined` ngoài môi trường DOM.
+
+### Đọc phần tử và hình học
+
+- `get(): HTMLElement | undefined` — Trả về phần tử HTML đích hiện tại từ `element.value`.
+- `getPosition(): HeadroomElementRect` — Trả về `{ height, top }` của phần tử đích tương đối với vùng chứa cuộn, hoặc `{ height: 0, top: 0 }` khi phần tử đích là `undefined`.
+- `getScroll(): number` — Trả về vị trí cuộn dọc hiện tại (`scrollY` cho `Window`, `scrollTop` cho `Element`), hoặc `0` khi không khả dụng.
+- `getScrollElementTop(): number` — Trả về tọa độ đỉnh của vùng chứa cuộn tùy chỉnh theo pixel, hoặc `0` khi cuộn `window`, với đích không có `getBoundingClientRect` hay ngoài môi trường DOM.
+
+### Cập nhật DOM và kiểu dáng
+
+#### `updateData`
+
+Cập nhật các thuộc tính `data-headroom` (`'sticky' | 'none'`), `data-headroom-direction` (`'down' | 'up' | 'none'`) và `data-headroom-transform` (`transformThreshold` dương, hoặc xóa khi `<= 0` hay `NaN`) trên phần tử HTML đích qua `setElementItemDataset`, bỏ qua ghi DOM khi giá trị không đổi.
+
+**Tham số:**
+- `item: Readonly<HeadroomEventItem>` — Các chỉ số cuộn và biến đổi headroom đã tính toán.
+
+**Trả về:** `this` — Thực thể `HeadroomElement` hiện tại để nối chuỗi lệnh.
+
+```typescript
+headroomElement.updateData({
+  value: 120,
+  disappearsValue: -40,
+  isSticky: true,
+  transformThreshold: 100,
+  transformValue: 100,
+  transformPercent: 1,
+  valueDifference: -20
+})
+```
+
+#### `updateDisappears`
+
+Thiết lập hoặc xóa thuộc tính CSS tùy chỉnh `--<name>-sys-top` tùy theo chế độ `props.disappears` có được bật hay không, bỏ qua thao tác ghi và xóa dư thừa khi thuộc tính kiểu nội tuyến không thay đổi.
+
+**Tham số:**
+- `disappearsValue: number` — Độ lệch đỉnh đã tính toán theo pixel.
+
+**Trả về:** `this` — Thực thể `HeadroomElement` hiện tại để nối chuỗi lệnh.
+
+```typescript
+headroomElement.updateDisappears(-48)
+```
+
+#### `updateTransform`
+
+Ghi các thuộc tính CSS tùy chỉnh `--<name>-sys-threshold`, `--<name>-sys-value`, `--<name>-sys-percent` và `--<name>-sys-difference` vào kiểu dáng của phần tử đích chỉ khi giá trị thay đổi.
+
+**Tham số:**
+- `item: Readonly<HeadroomEventItem>` — Các chỉ số cuộn và biến đổi headroom đã tính toán.
+
+**Trả về:** `this` — Thực thể `HeadroomElement` hiện tại để nối chuỗi lệnh.
+
+```typescript
+headroomElement.updateTransform({
+  value: 50,
+  disappearsValue: 0,
+  isSticky: true,
+  transformThreshold: 100,
+  transformValue: 50,
+  transformPercent: 0.5,
+  valueDifference: -50
+})
+```
+
+### Phương thức trợ giúp được bảo vệ
+
+- `protected getDirection(valueDifference: number): 'down' | 'up' | 'none'` — Ánh xạ độ chênh lệch cuộn thành `'down'` (`< 0`), `'up'` (`> 0`) hoặc `'none'` (`0` / `NaN`).
+- `protected getSticky(isSticky: boolean): 'sticky' | 'none'` — Ánh xạ cờ boolean bám dính thành `'sticky'` hoặc `'none'`.
+
+## Kiểu dữ liệu
+
+### HeadroomElementRect
+
+- `height: number` — Chiều cao phần tử theo pixel.
+- `top: number` — Độ lệch đỉnh phần tử tương đối với vùng chứa cuộn theo pixel.

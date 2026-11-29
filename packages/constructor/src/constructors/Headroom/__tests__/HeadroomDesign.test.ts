@@ -139,7 +139,7 @@ describe('HeadroomDesign', () => {
     })
 
     expect(exposedRef).toBeDefined()
-    expect(exposedRef?.isSticky.value).toBe(false)
+    expect(exposedRef?.isSticky()).toBe(false)
     expect(exposedRef?.elementHtml?.value).toBe(element)
     expect(exposedRef?.getValues()).toEqual(
       expect.objectContaining({

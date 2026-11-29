@@ -1,0 +1,121 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/HeadroomCalculation - Reactive Scroll & Offset Calculator'/>
+
+# HeadroomCalculation Class
+
+The `HeadroomCalculation` class is a **Reactive Calculation Helper Class** in `@dxtmisha/constructor` used by `HeadroomInclude` to track scroll position and delta, derive sticky state and normalized transformation metrics (`transformValue`, `transformPercent`), and compute clamped vertical top offsets for the `disappears` scroll mode.
+
+## Key Features
+
+- **Reactive Scroll State** — exposes Vue `ref` and `computed` primitives (`value`, `disappearsValue`, `isSticky`, `transformValue`, `transformPercent`) that update automatically with scroll changes and reactive `props`.
+- **Normalized Transform Metrics** — normalizes `transformThreshold` to a finite non-negative number, clamps `transformValue` to `[0, transformThreshold]`, and computes exact `transformPercent` in `[0, 1]` via direct division (`transformValue / transformThreshold`).
+- **Progressive Disappears Offset** — calculates smooth hide/reveal vertical offsets clamped between `0`, `-value`, and `-(height + 64)` (`DISAPPEARS_OFFSET_BUFFER`), delaying hiding until `transformThreshold` is reached.
+- **Reflow Avoidance & Overscroll Safety** — returns `0` immediately before calling `element.getPosition()` when the element is absent, not sticky (`scroll <= 0`, including iOS/macOS elastic overscroll), or within `transformThreshold`, and guarantees `+0` (never `-0`).
+- **Immutable Event Snapshots** — provides a detached `HeadroomEventItem` snapshot through `eventItem` so consumers cannot mutate internal calculation state.
+- **Fluent Chaining & Extensibility** — `update()`, `updateValue()`, `updateDisappears()`, and `reset()` return `this`, while `protected getDisappearsOffset()`, `valuePrevious`, and `valueDifference` allow customization in subclasses.
+- **SSR Isomorphism** — performs zero direct browser API calls, delegating all DOM reads to `HeadroomElement`.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes reactive scroll, transform, and disappears state bound to headroom properties and the DOM element helper.
+
+**Parameters:**
+- `props: Readonly<HeadroomPropsInclude>` — Input headroom configuration properties (`scrollElement`, `disappears`, `transformThreshold`).
+- `element: HeadroomElement` — Headroom DOM element helper providing scroll offset and element geometry.
+
+**Returns:** `HeadroomCalculation` — Initialized reactive calculation instance.
+
+```typescript
+import { ref } from 'vue'
+import { DesignName } from '@dxtmisha/functional'
+import { HeadroomCalculation, HeadroomElement } from '@dxtmisha/constructor'
+
+const props = { disappears: true, transformThreshold: 100 }
+const element = ref<HTMLElement>()
+const headroomElement = new HeadroomElement(props, element, new DesignName('d1.headroom'))
+const calculation = new HeadroomCalculation(props, headroomElement)
+```
+
+### Public Reactive Properties & Getters
+
+- `readonly value: Ref<number>` — Current vertical scroll position in pixels (initial value `0`).
+- `readonly disappearsValue: Ref<number>` — Calculated vertical top offset in pixels for `disappears` mode (`<= 0`, initial value `0`).
+- `readonly isSticky: ComputedRef<boolean>` — Reactive flag indicating whether `value.value > 0`.
+- `readonly transformValue: ComputedRef<number>` — Scroll transformation offset in pixels clamped between `0` and `transformThreshold`.
+- `readonly transformPercent: ComputedRef<number>` — Normalized transformation progress ratio in `[0, 1]` (`transformValue / transformThreshold` when `transformThreshold > 0`, otherwise `0`).
+- `get eventItem(): HeadroomEventItem` — Returns a plain snapshot object combining `value`, `disappearsValue`, `isSticky`, `transformThreshold`, `transformValue`, `transformPercent`, and `valueDifference`.
+- `get transformThreshold(): number` — Returns `props.transformThreshold` normalized to a finite non-negative number (`0` when omitted, `<= 0`, `NaN`, or `±Infinity`).
+
+### State Updates & Reset
+
+#### `update`
+
+Recalculates the current scroll position (`updateValue()`) and recomputes the disappears offset (`updateDisappears()`) in sequence.
+
+**Parameters:** None.
+
+**Returns:** `this` — Current `HeadroomCalculation` instance for chaining.
+
+```typescript
+calculation.update()
+console.log(calculation.eventItem)
+```
+
+#### `updateDisappears`
+
+Recomputes `disappearsValue` using `getDisappearsOffset()` when the target element exists and `props.disappears` is enabled; otherwise resets `disappearsValue` to `0`.
+
+**Parameters:** None.
+
+**Returns:** `this` — Current `HeadroomCalculation` instance for chaining.
+
+```typescript
+calculation.updateDisappears()
+```
+
+#### `updateValue`
+
+Stores the previous `value` into `valuePrevious` and reads the latest scroll position from `element.getScroll()`. Useful to call before `update()` on mount to sync an already-scrolled page with `valueDifference === 0`.
+
+**Parameters:** None.
+
+**Returns:** `this` — Current `HeadroomCalculation` instance for chaining.
+
+```typescript
+calculation.updateValue().update()
+```
+
+#### `reset`
+
+Resets `value`, `valuePrevious`, and `disappearsValue` back to `0` (automatically resetting derived `isSticky`, `transformValue`, `transformPercent`, and `valueDifference`).
+
+**Parameters:** None.
+
+**Returns:** `this` — Current `HeadroomCalculation` instance for chaining.
+
+```typescript
+calculation.reset()
+```
+
+### Protected Members & Extensibility
+
+- `protected readonly valuePrevious: Ref<number>` — Previous scroll position in pixels stored on the last `updateValue()` call.
+- `protected readonly valueDifference: ComputedRef<number>` — Scroll delta computed as `valuePrevious.value - value.value` (negative when scrolling down, positive when scrolling up).
+- `protected getDisappearsOffset(): number` — Computes the clamped vertical disappears offset in pixels, returning `0` early without reading element geometry when no element is mounted, `isSticky` is `false`, or `transformThreshold` has not yet been reached.
+
+## Types
+
+### HeadroomEventItem
+
+- `value: number` — Current scroll position in pixels.
+- `disappearsValue: number` — Calculated disappears top offset in pixels.
+- `isSticky: boolean` — Whether the scroll position is greater than `0`.
+- `transformThreshold: number` — Normalized non-negative transform threshold in pixels.
+- `transformValue: number` — Clamped transform scroll value in pixels.
+- `transformPercent: number` — Normalized transform ratio from `0` to `1`.
+- `valueDifference: number` — Difference between previous and current scroll positions in pixels.

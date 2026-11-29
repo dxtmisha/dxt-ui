@@ -130,7 +130,7 @@ describe('TableHeaderItem (Logic Orchestrator)', () => {
           {
             chip: CustomChipInclude,
             description: CustomDescriptionInclude,
-            label: CustomLabelInclude,
+            label: CustomLabelInclude as unknown as typeof LabelInclude,
             skeleton: CustomSkeletonInclude,
             sort: CustomSort,
             tooltip: CustomTooltipInclude

@@ -135,7 +135,7 @@ describe('Dialog (unit)', () => {
         {
           description: CustomDescriptionInclude,
           icon: CustomIconInclude,
-          label: CustomLabelInclude,
+          label: CustomLabelInclude as unknown as typeof LabelInclude,
           text: CustomTextInclude,
           windowClasses: CustomWindowClassesInclude
         }

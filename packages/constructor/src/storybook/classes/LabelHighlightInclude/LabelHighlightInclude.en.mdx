@@ -1,0 +1,117 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/LabelHighlightInclude - Highlighted Label Rendering Helper'/>
+
+# LabelHighlightInclude Class
+
+The `LabelHighlightInclude` class extends `LabelInclude` in `@dxtmisha/constructor` to provide case-insensitive substring matching, search metadata matching (`value` and `search`), filter visibility checks (`isHighlight`), and reactive highlighted label rendering.
+
+## Key Features
+
+- **Inherits Full `LabelInclude` Capabilities** — retains static presence checks (`is`), stable `id`, slot rendering, extra elements, lazy `skeleton` integration, and SSR isomorphism.
+- **Trimmed Threshold Guard** — normalizes `props.highlight` with `.trim()` and activates filtering/highlighting only when the trimmed query reaches `highlightLengthStart` (default `2`), preventing whitespace-only queries from hiding items.
+- **Safe Regex Escaping** — builds case-insensitive expressions via `getExp(highlight, 'i')`, safely escaping regex metacharacters (`C++`, `$10`, `a.b`, `+84`).
+- **Metadata Fallback Highlighting** — matches against `props.label`, and falls back to highlighting the entire label when `props.value` (including numeric `0`) or `props.search` matches the query.
+- **Reactive `RefOrNormalOrFunction` Support** — resolves plain objects, Vue `Ref`, or getter functions seamlessly via inherited generic `LabelInclude<LabelHighlightProps & SkeletonPropsInclude>`.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the highlighted label helper and wires a reactive `computed(() => this.getLabel())` replacement ref into the parent `LabelInclude` constructor.
+
+**Parameters:**
+- `props: RefOrNormalOrFunction<LabelHighlightProps & SkeletonPropsInclude>` — Component properties (plain object, `Ref`, or getter function).
+- `naming: DesignName` — Component naming helper used to resolve the `__label` and `__highlight` subclasses.
+- `classesExtra?: ConstrClass` — Additional CSS classes applied to the label wrapper.
+- `slots?: LabelHighlightSlots` — Optional Vue slots object containing the `default` slot.
+- `elementsExtra?: () => VNode[]` — Optional callback returning extra VNode elements.
+- `skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>` — Optional loading skeleton include or resolver.
+
+**Returns:** `LabelHighlightInclude` — Initialized highlighted label helper instance.
+
+```typescript
+import { DesignName } from '@dxtmisha/functional'
+import { LabelHighlightInclude } from '@dxtmisha/constructor'
+
+const label = new LabelHighlightInclude(
+  props,
+  new DesignName('d1.listItem'),
+  undefined,
+  slots,
+  undefined,
+  () => skeletonInstance
+)
+```
+
+### Matching & Filtering
+
+#### `isHighlight`
+
+Determines whether the item matches the active highlight query (or whether highlighting is inactive because the trimmed query is empty or shorter than `highlightLengthStart`).
+
+**Parameters:** None.
+
+**Returns:** `boolean` — `true` if highlighting is inactive or if `props.label`, `props.value`, or `props.search` matches; `false` otherwise.
+
+```typescript
+const visibleInFilter = label.isHighlight()
+```
+
+### Inherited API (`LabelInclude`)
+
+- `static is(props?: LabelProps, slots?: LabelSlots | LabelAlternativeSlots): boolean` — Checks whether label or slot content is present.
+- `get is(): boolean` — Checks active label visibility.
+- `get id(): string` — Returns `props.labelId` or the generated fallback ID.
+- `render(slotsChildren?: VNodeArrayChildren, props?: ConstrBind): VNode[]` — Renders the label wrapper containing either the highlighted span or plain label text.
+
+## Types
+
+### LabelHighlightProps
+
+- `label?: NumberOrString` — Label text or numeric value (inherited from `LabelProps`).
+- `labelId?: string` — Custom identifier for the label element (inherited from `LabelProps`).
+- `highlight?: string` — Search query string to match and highlight.
+- `highlightLengthStart?: number` — Minimum trimmed query length to activate highlighting (defaults to `2`).
+- `value?: any` — Associated item value checked when `label` itself does not match.
+- `search?: string` — Additional searchable metadata string (e.g., aliases, country codes, localized names).
+
+### LabelHighlightSlots
+
+- `default?(props: any): any` — Default slot for custom label markup (extends `LabelSlots`).
+
+## Orchestrator Integration Architecture
+
+`LabelHighlightInclude` is integrated into `ListItem` (and derived `NavigationItem`) to combine visual match highlighting with `filterMode` item visibility:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { LabelHighlightInclude } from '@dxtmisha/constructor'
+
+export class CustomListItem extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    label: {
+      item: LabelHighlightInclude,
+      canCreate: () => LabelHighlightInclude.is(this.props, this.slots),
+      parameters: () => [
+        this.props,
+        this.naming,
+        undefined,
+        this.slots,
+        undefined,
+        () => this.callInstance('skeleton', item => item)
+      ]
+    }
+  }
+
+  isRender(): boolean {
+    if (!this.props.filterMode) {
+      return true
+    }
+
+    return this.callInstance('label', item => item.isHighlight(), true)
+  }
+}
+```

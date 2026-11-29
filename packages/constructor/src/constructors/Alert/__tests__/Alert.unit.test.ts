@@ -251,7 +251,7 @@ describe('Alert (Unit)', () => {
           event: CustomEvent,
           hide: CustomHide,
           icon: CustomIcon as unknown as typeof IconTrailingInclude,
-          label: CustomLabel,
+          label: CustomLabel as unknown as typeof LabelInclude,
           link: CustomLink as unknown as typeof AlertLinkInclude,
           text: CustomText
         }

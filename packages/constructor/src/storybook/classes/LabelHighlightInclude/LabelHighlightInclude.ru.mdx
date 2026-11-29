@@ -1,0 +1,117 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/LabelHighlightInclude - Помощник рендеринга метки с подсветкой'/>
+
+# Класс LabelHighlightInclude
+
+Класс `LabelHighlightInclude` расширяет `LabelInclude` в пакете `@dxtmisha/constructor`, добавляя регистронезависимый поиск подстроки, сопоставление с поисковыми метаданными (`value` и `search`), проверку видимости при фильтрации (`isHighlight`) и реактивный рендеринг подсвеченной метки.
+
+## Ключевые особенности
+
+- **Полное наследование возможностей `LabelInclude`** — сохраняет статический предикат `is`, стабильный `id`, рендеринг слотов, дополнительные элементы, ленивую интеграцию со скелетоном и SSR-изоморфизм.
+- **Защита от пробельных запросов и порог длины** — нормализует `props.highlight` через `.trim()` и активирует фильтрацию/подсветку только при достижении длины `highlightLengthStart` (по умолчанию `2`), предотвращая скрытие элементов при вводе одних пробелов.
+- **Безопасное экранирование RegExp** — создаёт выражения через `getExp(highlight, 'i')`, корректно обрабатывая метасимволы регулярных выражений (`C++`, `$10`, `a.b`, `+84`).
+- **Резервная подсветка по метаданным** — ищет совпадение в `props.label`, а при совпадении по `props.value` (включая число `0`) или `props.search` подсвечивает всю метку целиком.
+- **Поддержка `RefOrNormalOrFunction`** — прозрачно работает с обычными объектами, Vue `Ref` и функциями-геттерами за счёт наследования от дженерика `LabelInclude<LabelHighlightProps & SkeletonPropsInclude>`.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует помощник метки с подсветкой и передаёт реактивную ссылку `computed(() => this.getLabel())` в конструктор родительского `LabelInclude`.
+
+**Параметры:**
+- `props: RefOrNormalOrFunction<LabelHighlightProps & SkeletonPropsInclude>` — Свойства компонента (обычный объект, `Ref` или функция-геттер).
+- `naming: DesignName` — Помощник именования компонента для формирования подклассов `__label` и `__highlight`.
+- `classesExtra?: ConstrClass` — Дополнительные CSS-классы для обёртки метки.
+- `slots?: LabelHighlightSlots` — Необязательный объект слотов Vue со слотом `default`.
+- `elementsExtra?: () => VNode[]` — Необязательный коллбэк для дополнительных VNode-элементов.
+- `skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>` — Необязательный скелетон загрузки или его резолвер.
+
+**Возвращает:** `LabelHighlightInclude` — Инициализированный экземпляр помощника метки с подсветкой.
+
+```typescript
+import { DesignName } from '@dxtmisha/functional'
+import { LabelHighlightInclude } from '@dxtmisha/constructor'
+
+const label = new LabelHighlightInclude(
+  props,
+  new DesignName('d1.listItem'),
+  undefined,
+  slots,
+  undefined,
+  () => skeletonInstance
+)
+```
+
+### Сопоставление и фильтрация
+
+#### `isHighlight`
+
+Определяет, соответствует ли элемент активному запросу подсветки (или должна ли подсветка считаться неактивной, если очищенный от пробелов запрос пуст либо короче `highlightLengthStart`).
+
+**Параметры:** Нет.
+
+**Возвращает:** `boolean` — `true`, если подсветка неактивна либо найдено совпадение в `props.label`, `props.value` или `props.search`; иначе `false`.
+
+```typescript
+const visibleInFilter = label.isHighlight()
+```
+
+### Унаследованный API (`LabelInclude`)
+
+- `static is(props?: LabelProps, slots?: LabelSlots | LabelAlternativeSlots): boolean` — Проверяет наличие текста метки или слота.
+- `get is(): boolean` — Проверяет активность отображения метки.
+- `get id(): string` — Возвращает `props.labelId` или сгенерированный резервный ID.
+- `render(slotsChildren?: VNodeArrayChildren, props?: ConstrBind): VNode[]` — Рендерит обёртку метки с подсвеченным содержимым или обычным текстом.
+
+## Типы
+
+### LabelHighlightProps
+
+- `label?: NumberOrString` — Текст или числовое значение метки (унаследовано из `LabelProps`).
+- `labelId?: string` — Пользовательский идентификатор элемента метки (унаследовано из `LabelProps`).
+- `highlight?: string` — Строка поискового запроса для сопоставления и подсветки.
+- `highlightLengthStart?: number` — Минимальная длина очищенного запроса для активации подсветки (по умолчанию `2`).
+- `value?: any` — Связанное значение элемента, проверяемое при отсутствии совпадения в `label`.
+- `search?: string` — Дополнительная строка поисковых метаданных (алиасы, коды стран, локализованные названия).
+
+### LabelHighlightSlots
+
+- `default?(props: any): any` — Слот по умолчанию для пользовательской разметки метки (расширяет `LabelSlots`).
+
+## Архитектура интеграции с оркестратором
+
+`LabelHighlightInclude` используется в `ListItem` (и производном `NavigationItem`) для совмещения визуальной подсветки совпадений с фильтрацией элементов в режиме `filterMode`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { LabelHighlightInclude } from '@dxtmisha/constructor'
+
+export class CustomListItem extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    label: {
+      item: LabelHighlightInclude,
+      canCreate: () => LabelHighlightInclude.is(this.props, this.slots),
+      parameters: () => [
+        this.props,
+        this.naming,
+        undefined,
+        this.slots,
+        undefined,
+        () => this.callInstance('skeleton', item => item)
+      ]
+    }
+  }
+
+  isRender(): boolean {
+    if (!this.props.filterMode) {
+      return true
+    }
+
+    return this.callInstance('label', item => item.isHighlight(), true)
+  }
+}
+```

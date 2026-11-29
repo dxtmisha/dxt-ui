@@ -287,6 +287,42 @@ export type ApiPreparationEnd = {
 }
 
 /**
+ * Default response key for API response emulator /
+ * Ключ ответа по умолчанию для эмулятора ответов API
+ */
+export const API_RESPONSE_EMULATOR_DEFAULT = 'default'
+
+/**
+ * Map of available named mock responses for an API emulator /
+ * Словарь доступных именованных мок-ответов для эмулятора API
+ */
+export type ApiResponseEmulatorResponses
+  = Record<string, ApiResponseItem['response']>
+    & {
+      /** Default response used when no active response code is selected / Ответ по умолчанию, используемый если активный код ответа не выбран */
+      [API_RESPONSE_EMULATOR_DEFAULT]?: ApiResponseItem['response']
+    }
+
+/**
+ * API response emulator configuration item /
+ * Элемент конфигурации эмулятора ответов API
+ */
+export type ApiResponseEmulatorItem = {
+  /** Unique identifier of the emulator / Уникальный идентификатор эмулятора */
+  id: string
+  /** Emulator request configuration without response / Конфигурация запроса эмулятора без ответа */
+  emulator: Omit<ApiResponseItem, 'response'>
+  /** Map of available named responses / Словарь доступных именованных ответов */
+  responses: ApiResponseEmulatorResponses
+}
+
+/**
+ * List of API response emulator items /
+ * Список элементов эмуляторов ответов API
+ */
+export type ApiResponseEmulatorList = ApiResponseEmulatorItem[]
+
+/**
  * Mock API response descriptor/ Описание мок-ответа API
  */
 export type ApiResponseItem = {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, unref } from 'vue'
+import { computed, ref } from 'vue'
 import type { HeadroomExpose } from '@dxtmisha/constructor/Headroom'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 
@@ -76,7 +76,7 @@ const exposeIsSticky = computed<boolean>(() => {
     return false
   }
 
-  return Boolean(unref(exposeHeadroomRef.value.isSticky))
+  return exposeHeadroomRef.value.isSticky()
 })
 
 const scrollContainerTo = (element: HTMLElement | null | undefined, top: number): void => {

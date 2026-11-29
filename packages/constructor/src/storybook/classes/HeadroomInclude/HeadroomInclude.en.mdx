@@ -1,0 +1,135 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/HeadroomInclude - Headroom Lifecycle & Scroll Orchestrator'/>
+
+# HeadroomInclude Class
+
+The `HeadroomInclude` class is a **Lifecycle Logic Include Class** (extending `DesignLifecycleAbstract`) in `@dxtmisha/constructor` used by the `Headroom` component constructor to orchestrate scroll listening via `EventItem`, reactive scroll and offset calculations via `HeadroomCalculation`, DOM attribute and CSS custom property synchronization via `HeadroomElement`, and `headroomScroll` / `headroomSticky` event emissions.
+
+## Key Features
+
+- **Lazy Activation Predicate** — `HeadroomInclude.is(props)` determines whether headroom tracking is needed (`disappears` enabled or finite positive `transformThreshold`), allowing `DesignLogicAbstract` to skip instantiation completely for static sticky headers.
+- **Clean Lifecycle Management** — constructor runs with zero side effects; `onMounted()` registers reactive Vue watchers and starts passive scroll tracking, while `onUnmounted()` stops all watchers and detaches scroll listeners cleanly.
+- **Passive Managed Scroll Listener** — binds `{ passive: true }` scroll listeners via `EventItem`, reusing the active listener when `disappears` or `transformThreshold` changes on the same scroll target and cleanly switching targets when `scrollElement` changes.
+- **Pre-Scrolled Page Synchronization** — synchronizes initial scroll state via `calculation.updateValue()` followed by `update()` so headers mounted on an already-scrolled page reflect sticky state without falsely hiding on mount.
+- **Complete DOM State Cleanup** — disabling headroom stops listening, resets `HeadroomCalculation`, and synchronizes `data-headroom*` attributes and CSS custom properties back to their default state via `updateElement()`.
+- **Component Expose & Emits API** — exposes `{ isSticky, getValues, update }` through the `expose` getter and emits `headroomScroll` on scroll ticks and `headroomSticky` whenever sticky state transitions.
+- **SSR Isomorphism** — safe to instantiate and invoke in non-DOM server runtimes without accessing `window` or attaching listeners.
+
+## Methods
+
+### Initialization & Static Checks
+
+#### `HeadroomInclude.is`
+
+Static predicate checking whether headroom scroll tracking should be active for the given properties (`disappears` is truthy or `transformThreshold` is a finite positive number).
+
+**Parameters:**
+- `props?: Readonly<HeadroomPropsInclude>` — Optional headroom configuration properties.
+
+**Returns:** `boolean` — `true` if headroom tracking is enabled.
+
+```typescript
+import { HeadroomInclude } from '@dxtmisha/constructor'
+
+HeadroomInclude.is({ disappears: true }) // true
+HeadroomInclude.is({ transformThreshold: 100 }) // true
+HeadroomInclude.is({ disappears: false, transformThreshold: 0 }) // false
+```
+
+#### `constructor`
+
+Initializes the `HeadroomInclude` orchestrator along with its internal `HeadroomElement` and `HeadroomCalculation` helpers without starting DOM listeners or watchers.
+
+**Parameters:**
+- `props: Readonly<HeadroomPropsInclude>` — Input headroom configuration properties (`scrollElement`, `disappears`, `transformThreshold`).
+- `element: Ref<HTMLElement | undefined>` — Vue reactive reference to the target headroom HTML element.
+- `naming: DesignName` — Component BEM and CSS variable naming helper.
+- `emits?: ConstrEmit<HeadroomEmitsInclude>` — Optional event emitter callback for `headroomScroll` and `headroomSticky`.
+
+**Returns:** `HeadroomInclude` — Initialized headroom include instance.
+
+```typescript
+import { ref } from 'vue'
+import { DesignName } from '@dxtmisha/functional'
+import { HeadroomInclude } from '@dxtmisha/constructor'
+
+const element = ref<HTMLElement>()
+const headroom = new HeadroomInclude(
+  { disappears: true, transformThreshold: 100 },
+  element,
+  new DesignName('d1.headroom')
+)
+```
+
+### Public Properties & Accessors
+
+- `get expose(): HeadroomExposeInclude` — Returns the component expose object `{ isSticky: () => boolean, getValues: () => HeadroomEventItem, update: () => void }`.
+- `getCalculation(): HeadroomCalculation` — Returns the internal `HeadroomCalculation` reactive metrics helper instance.
+- `getElement(): HeadroomElement` — Returns the internal `HeadroomElement` DOM and geometry helper instance.
+
+### Lifecycle & Manual Synchronization
+
+#### `update`
+
+Recalculates scroll metrics via `calculation.update()` and synchronizes the target element's `data-headroom*` attributes and CSS custom properties via `updateElement()`.
+
+**Parameters:** None.
+
+**Returns:** `void`
+
+```typescript
+headroom.update()
+```
+
+#### `onMounted`
+
+Overrides `DesignLifecycleAbstract.onMounted`. Stops any prior watchers, registers reactive watchers for `calculation.isSticky` (emitting `headroomSticky`) and `[props.disappears, props.transformThreshold, props.scrollElement]` (invoking `toggle()` immediately).
+
+**Parameters:** None.
+
+**Returns:** `void`
+
+```typescript
+headroom.onMounted()
+```
+
+#### `onUnmounted`
+
+Overrides `DesignLifecycleAbstract.onUnmounted`. Stops all registered Vue watchers (`stopWatchers()`) and detaches the active scroll event listener (`stop()`).
+
+**Parameters:** None.
+
+**Returns:** `void`
+
+```typescript
+headroom.onUnmounted()
+```
+
+### Protected Lifecycle & Extensibility Hooks
+
+- `protected updateElement(): this` — Reads `calculation.eventItem` and applies `updateData()`, `updateTransform()`, and `updateDisappears()` to `headroomElement`.
+- `protected readonly onScroll = (): this` — Runs `update()` and emits `'headroomScroll'` with the latest `calculation.eventItem`.
+- `protected start(): this` — Starts a passive `scroll` `EventItem` on `headroomElement.eventElement`, reusing the existing active listener if the target element has not changed.
+- `protected stop(): this` — Stops and clears the active `EventItem` scroll listener.
+- `protected stopWatchers(): this` — Stops and clears all registered `WatchStopHandle` entries.
+- `protected toggle(): this` — Activates tracking (`calculation.updateValue()`, `update()`, `start()`) when `HeadroomInclude.is(this.props)` is `true`; otherwise stops listening, resets calculation state, and synchronizes DOM state via `updateElement()`.
+
+## Types
+
+### HeadroomPropsInclude
+
+- `scrollElement?: ElementOrWindow | string` — Target scroll container element, `window`, or CSS selector.
+- `disappears?: boolean` — Enables hiding the element on scroll down and revealing on scroll up.
+- `transformThreshold?: number` — Threshold in pixels for transformation calculations.
+
+### HeadroomEmitsInclude
+
+- `headroomScroll: [event: HeadroomEventItem]` — Emitted on each tracked scroll event with current metrics.
+- `headroomSticky: [event: HeadroomEventItem]` — Emitted when `isSticky` changes.
+
+### HeadroomExposeInclude
+
+- `isSticky: () => boolean` — Returns whether the element is currently in sticky scroll state.
+- `getValues: () => HeadroomEventItem` — Returns a snapshot of current headroom metrics.
+- `update: () => void` — Forces immediate recalculation and DOM synchronization.

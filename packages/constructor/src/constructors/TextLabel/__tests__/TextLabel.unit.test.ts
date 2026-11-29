@@ -91,7 +91,7 @@ describe('TextLabel (isolated class)', () => {
         undefined,
         undefined,
         undefined,
-        { label: CustomLabelInclude }
+        { label: CustomLabelInclude as unknown as typeof LabelInclude }
       ))
 
       const nodes = instance.callInstance('label', item => item.render(), [])

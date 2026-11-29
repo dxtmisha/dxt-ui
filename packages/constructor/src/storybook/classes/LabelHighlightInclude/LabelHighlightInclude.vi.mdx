@@ -1,0 +1,117 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/LabelHighlightInclude - Trợ giúp kết xuất nhãn có làm nổi bật'/>
+
+# Lớp LabelHighlightInclude
+
+Lớp `LabelHighlightInclude` kế thừa `LabelInclude` trong `@dxtmisha/constructor`, bổ sung khả năng khớp chuỗi con không phân biệt chữ hoa/thường, đối chiếu siêu dữ liệu tìm kiếm (`value` và `search`), kiểm tra hiển thị khi lọc (`isHighlight`) và kết xuất nhãn được làm nổi bật theo cơ chế phản hồi.
+
+## Các tính năng chính
+
+- **Kế thừa đầy đủ tính năng của `LabelInclude`** — giữ nguyên vị từ tĩnh `is`, mã định danh ổn định `id`, kết xuất slot, phần tử bổ sung, tích hợp lười với `skeleton` và đẳng cấu SSR.
+- **Bảo vệ chuỗi khoảng trắng và ngưỡng độ dài** — chuẩn hóa `props.highlight` bằng `.trim()` và chỉ kích hoạt lọc/làm nổi bật khi chuỗi sau khi cắt khoảng trắng đạt `highlightLengthStart` (mặc định `2`), tránh ẩn toàn bộ mục khi người dùng chỉ nhập dấu cách.
+- **Thoát ký tự RegExp an toàn** — tạo biểu thức chính quy qua `getExp(highlight, 'i')`, xử lý an toàn các ký tự đặc biệt (`C++`, `$10`, `a.b`, `+84`).
+- **Làm nổi bật dự phòng theo siêu dữ liệu** — ưu tiên khớp trong `props.label`, và làm nổi bật toàn bộ nhãn nếu `props.value` (bao gồm số `0`) hoặc `props.search` khớp với từ khóa.
+- **Hỗ trợ `RefOrNormalOrFunction`** — hoạt động linh hoạt với đối tượng thường, Vue `Ref` hoặc hàm getter thông qua kế thừa `LabelInclude<LabelHighlightProps & SkeletonPropsInclude>`.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo lớp trợ giúp nhãn có làm nổi bật và truyền tham chiếu phản hồi `computed(() => this.getLabel())` vào hàm khởi tạo của lớp cha `LabelInclude`.
+
+**Tham số:**
+- `props: RefOrNormalOrFunction<LabelHighlightProps & SkeletonPropsInclude>` — Thuộc tính thành phần (đối tượng thường, `Ref` hoặc hàm getter).
+- `naming: DesignName` — Trình hỗ trợ đặt tên thành phần để tạo lớp con `__label` và `__highlight`.
+- `classesExtra?: ConstrClass` — Các lớp CSS bổ sung áp dụng cho phần tử bao bọc nhãn.
+- `slots?: LabelHighlightSlots` — Đối tượng slot Vue tùy chọn chứa slot `default`.
+- `elementsExtra?: () => VNode[]` — Hàm gọi lại tùy chọn trả về các phần tử VNode bổ sung.
+- `skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>` — Thực thể hoặc hàm lấy skeleton tùy chọn cho trạng thái tải.
+
+**Trả về:** `LabelHighlightInclude` — Thực thể trợ giúp nhãn có làm nổi bật đã khởi tạo.
+
+```typescript
+import { DesignName } from '@dxtmisha/functional'
+import { LabelHighlightInclude } from '@dxtmisha/constructor'
+
+const label = new LabelHighlightInclude(
+  props,
+  new DesignName('d1.listItem'),
+  undefined,
+  slots,
+  undefined,
+  () => skeletonInstance
+)
+```
+
+### Khớp và lọc
+
+#### `isHighlight`
+
+Xác định xem mục có khớp với truy vấn làm nổi bật đang hoạt động hay không (hoặc chế độ làm nổi bật chưa kích hoạt do chuỗi sau khi cắt khoảng trắng bị rỗng hoặc ngắn hơn `highlightLengthStart`).
+
+**Tham số:** Không có.
+
+**Trả về:** `boolean` — `true` nếu làm nổi bật không hoạt động hoặc có khớp trong `props.label`, `props.value`, hay `props.search`; ngược lại là `false`.
+
+```typescript
+const visibleInFilter = label.isHighlight()
+```
+
+### API kế thừa (`LabelInclude`)
+
+- `static is(props?: LabelProps, slots?: LabelSlots | LabelAlternativeSlots): boolean` — Kiểm tra xem nhãn hoặc slot có nội dung hay không.
+- `get is(): boolean` — Kiểm tra trạng thái hiển thị của nhãn.
+- `get id(): string` — Trả về `props.labelId` hoặc mã định danh dự phòng được tạo.
+- `render(slotsChildren?: VNodeArrayChildren, props?: ConstrBind): VNode[]` — Kết xuất phần tử bao bọc nhãn với đoạn văn bản được làm nổi bật hoặc văn bản thuần.
+
+## Kiểu dữ liệu
+
+### LabelHighlightProps
+
+- `label?: NumberOrString` — Văn bản hoặc giá trị số của nhãn (kế thừa từ `LabelProps`).
+- `labelId?: string` — Mã định danh tùy chỉnh cho phần tử nhãn (kế thừa từ `LabelProps`).
+- `highlight?: string` — Chuỗi từ khóa tìm kiếm cần đối chiếu và làm nổi bật.
+- `highlightLengthStart?: number` — Độ dài tối thiểu của chuỗi tìm kiếm đã cắt khoảng trắng để kích hoạt làm nổi bật (mặc định `2`).
+- `value?: any` — Giá trị liên kết của mục được kiểm tra khi `label` không khớp trực tiếp.
+- `search?: string` — Chuỗi siêu dữ liệu tìm kiếm bổ sung (bí danh, mã quốc gia, tên bản địa hóa).
+
+### LabelHighlightSlots
+
+- `default?(props: any): any` — Slot mặc định cho nội dung HTML tùy chỉnh của nhãn (mở rộng `LabelSlots`).
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`LabelHighlightInclude` được tích hợp trong `ListItem` (và lớp con `NavigationItem`) để kết hợp làm nổi bật trực quan với khả năng lọc hiển thị `filterMode`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { LabelHighlightInclude } from '@dxtmisha/constructor'
+
+export class CustomListItem extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    label: {
+      item: LabelHighlightInclude,
+      canCreate: () => LabelHighlightInclude.is(this.props, this.slots),
+      parameters: () => [
+        this.props,
+        this.naming,
+        undefined,
+        this.slots,
+        undefined,
+        () => this.callInstance('skeleton', item => item)
+      ]
+    }
+  }
+
+  isRender(): boolean {
+    if (!this.props.filterMode) {
+      return true
+    }
+
+    return this.callInstance('label', item => item.isHighlight(), true)
+  }
+}
+```

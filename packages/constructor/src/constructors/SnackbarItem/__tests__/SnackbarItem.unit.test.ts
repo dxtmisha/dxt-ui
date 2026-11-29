@@ -306,7 +306,7 @@ describe('SnackbarItem (Unit)', () => {
           description: CustomDescription,
           event: CustomEvent,
           icon: CustomIcon as unknown as typeof IconTrailingInclude,
-          label: CustomLabel,
+          label: CustomLabel as unknown as typeof LabelInclude,
           text: CustomText
         }
       )

@@ -309,7 +309,7 @@ describe('CollageBar (unit)', () => {
             button: CustomButtonInclude,
             description: CustomDescriptionInclude,
             event: CustomEventClickInclude,
-            label: CustomLabelInclude
+            label: CustomLabelInclude as unknown as typeof LabelInclude
           }
         }
       )

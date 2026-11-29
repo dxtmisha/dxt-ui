@@ -330,7 +330,7 @@ describe('NavigationRailItem (unit)', () => {
             enabled: CustomEnabled,
             event: CustomEvent,
             icon: CustomIcon,
-            label: CustomLabel,
+            label: CustomLabel as unknown as typeof LabelInclude,
             progress: CustomProgress,
             ripple: CustomRipple,
             skeleton: CustomSkeleton

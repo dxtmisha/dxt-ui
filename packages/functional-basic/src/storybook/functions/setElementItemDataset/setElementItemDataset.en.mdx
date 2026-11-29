@@ -1,0 +1,48 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Functions/DOM & Elements/setElementItemDataset - Setting dataset entries on an element'/>
+
+# `setElementItemDataset`
+
+Sets, updates, or removes a specific `dataset` entry (`data-*` attribute) on a DOM element resolved by selector or passed directly, skipping DOM writes when the current value has not changed.
+
+**Parameters:**
+- `element?: ElementOrString<E> | null` — Target DOM element, `window` (resolves to `document.body`), or CSS selector (`E extends ElementOrWindow = HTMLElement`).
+- `key?: string | null` — Dataset key in `camelCase`, `kebab-case`, `snake_case`, or `dot.case` (automatically normalized via `toCamelCase`).
+- `value?: unknown` — Dataset value (converted to string via `anyToString` with `isBooleanString: true` and `trim: false`), `null`/`undefined` for removal, or a factory function returning a value.
+
+**Returns:**
+`void`
+
+## How it works
+
+The function manages `data-*` attributes safely through `targetElement.dataset`:
+
+**Features:**
+- **Diff-Checked DOM Updates** — Compares the normalized value (or presence before `delete`) with `dataset[datasetKey]` and skips redundant DOM mutations when unchanged.
+- **Automatic Key Normalization** — Normalizes incoming keys to `camelCase` via `toCamelCase` (`headroom-direction` -> `headroomDirection` -> `data-headroom-direction`), while ignoring empty or invalid keys.
+- **Flexible Value Serialization** — Converts numbers (including `0`, negative numbers, floats, `NaN`, `Infinity`), `BigInt`, booleans (`'true'` / `'false'`), arrays, objects, symbols, and strings without trimming whitespace.
+- **Clean Key Removal** — Passing `null` or `undefined` (or a factory function returning them) removes the entry via `delete dataset[datasetKey]` only if it currently exists.
+- **Factory Functions** — Values wrapped in getter functions are lazily resolved via `executeFunction` only after element and key validation succeeds.
+- **SSR & Prototype Pollution Defense** — Guards against missing `dataset` (including SSR and non-HTML/SVG elements) and rejects `__proto__`, `constructor`, and `prototype` keys both before and after normalization.
+
+## Examples
+
+```typescript
+import { setElementItemDataset } from '@dxtmisha/functional-basic'
+
+// 1. Setting and updating dataset entries (camelCase or kebab-case)
+setElementItemDataset('#header', 'headroom', 'sticky') // data-headroom="sticky"
+setElementItemDataset('#header', 'headroom-direction', 'down') // data-headroom-direction="down"
+
+// 2. Numeric, boolean, and object values
+setElementItemDataset(document.body, 'index', 0) // data-index="0"
+setElementItemDataset('#card', 'active', true) // data-active="true"
+setElementItemDataset('#card', 'meta', { id: 1 }) // data-meta='{"id":1}'
+
+// 3. Removing a dataset entry via null / undefined
+setElementItemDataset('#header', 'headroom', null)
+
+// 4. Using a factory function
+setElementItemDataset('#counter', 'updatedAt', () => Date.now())
+```

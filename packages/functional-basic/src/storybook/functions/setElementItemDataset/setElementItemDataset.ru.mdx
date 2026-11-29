@@ -1,0 +1,48 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional-basic/Functions/DOM и элементы/setElementItemDataset - Установка dataset-атрибутов на элементе'/>
+
+# `setElementItemDataset`
+
+Устанавливает, обновляет или удаляет конкретный ключ `dataset` (`data-*` атрибут) на DOM-элементе, найденном по селектору или переданном напрямую, пропуская запись в DOM, если текущее значение не изменилось.
+
+**Параметры:**
+- `element?: ElementOrString<E> | null` — Целевой DOM-элемент, объект `window` (разрешается в `document.body`) или CSS-селектор (`E extends ElementOrWindow = HTMLElement`).
+- `key?: string | null` — Ключ `dataset` в формате `camelCase`, `kebab-case`, `snake_case` или `dot.case` (автоматически нормализуется через `toCamelCase`).
+- `value?: unknown` — Значение `dataset` (преобразуется в строку через `anyToString` с `isBooleanString: true` и `trim: false`), `null`/`undefined` для удаления, либо функция-фабрика.
+
+**Возвращает:**
+`void`
+
+## Как это работает
+
+Функция безопасно управляет `data-*` атрибутами через `targetElement.dataset`:
+
+**Особенности:**
+- **Пропуск избыточных записей в DOM** — Сравнивает вычисленное строковое значение (или наличие ключа перед `delete`) с `dataset[datasetKey]` и не выполняет мутацию DOM, если значение не изменилось.
+- **Автоматическая нормализация ключа** — Приводит ключ к `camelCase` с помощью `toCamelCase` (`headroom-direction` -> `headroomDirection` -> `data-headroom-direction`), отбрасывая пустые и некорректные ключи.
+- **Гибкая сериализация значений** — Преобразует числа (включая `0`, отрицательные числа, дробные значения, `NaN`, `Infinity`), `BigInt`, булевы значения (`'true'` / `'false'`), массивы, объекты, символы и строки без обрезки пробелов.
+- **Аккуратное удаление ключа** — Передача `null` или `undefined` (либо функции, возвращающей их) удаляет ключ через `delete dataset[datasetKey]` только при его наличии.
+- **Поддержка функций-фабрик** — Функции-геттеры вычисляются через `executeFunction` только после успешной проверки элемента и ключа.
+- **SSR-безопасность и защита от Prototype Pollution** — Безопасно завершается при отсутствии `dataset` (включая SSR и элементы без `dataset`) и блокирует ключи `__proto__`, `constructor` и `prototype` как до, так и после нормализации.
+
+## Примеры
+
+```typescript
+import { setElementItemDataset } from '@dxtmisha/functional-basic'
+
+// 1. Установка и обновление ключей dataset (camelCase или kebab-case)
+setElementItemDataset('#header', 'headroom', 'sticky') // data-headroom="sticky"
+setElementItemDataset('#header', 'headroom-direction', 'down') // data-headroom-direction="down"
+
+// 2. Числа, булевы значения и объекты
+setElementItemDataset(document.body, 'index', 0) // data-index="0"
+setElementItemDataset('#card', 'active', true) // data-active="true"
+setElementItemDataset('#card', 'meta', { id: 1 }) // data-meta='{"id":1}'
+
+// 3. Удаление ключа через null / undefined
+setElementItemDataset('#header', 'headroom', null)
+
+// 4. Использование функции-фабрики
+setElementItemDataset('#counter', 'updatedAt', () => Date.now())
+```

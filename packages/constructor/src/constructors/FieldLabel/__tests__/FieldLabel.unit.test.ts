@@ -171,7 +171,7 @@ describe('FieldLabel (unit)', () => {
         undefined,
         undefined,
         {
-          label: CustomLabelInclude,
+          label: CustomLabelInclude as unknown as typeof LabelInclude,
           skeleton: CustomSkeletonInclude
         }
       )

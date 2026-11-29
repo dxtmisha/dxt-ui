@@ -164,7 +164,7 @@ describe('Placeholder (isolated class)', () => {
           actions: CustomActions,
           description: CustomDescription,
           image: CustomImage,
-          label: CustomLabel
+          label: CustomLabel as unknown as typeof LabelInclude
         }
       )
 

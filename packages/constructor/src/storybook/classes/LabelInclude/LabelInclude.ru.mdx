@@ -1,0 +1,129 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/LabelInclude - Помощник рендеринга метки'/>
+
+# Класс LabelInclude
+
+Класс `LabelInclude` — это **утилитарный класс подключения** в пакете `@dxtmisha/constructor`, предназначенный для проверки наличия метки, разрешения стабильного идентификатора элемента для связывания доступности (`aria-labelledby`), применения классов скелетона загрузки и рендеринга VNode метки из входных свойств, слотов, реактивных замен и дополнительных дочерних узлов.
+
+## Ключевые особенности
+
+- **Статический предикат наличия** — предоставляет `LabelInclude.is(props, slots)` для ленивой инициализации (`canCreate`) в оркестраторах `DesignLogicAbstract` без выделения памяти под неиспользуемые экземпляры.
+- **Расширяемый дженерик свойств** — поддерживает `Props extends LabelProps & SkeletonPropsInclude`, позволяя наследникам (`LabelHighlightInclude`, `LabelNumberInclude`) получать строго типизированный `this.getProps()` без ручных приведений типов.
+- **Гибкие реактивные входные данные** — принимает обычные объекты, Vue `Ref` или функции-геттеры через `RefOrNormalOrFunction` для `props`, `skeleton` и `tag`.
+- **Сохранение нулевых значений** — использует `isFilledOrNumber`, благодаря чему числовой `0` и строка `'0'` отображаются корректно, а пустые и пробельные строки игнорируются.
+- **Режимы слотов и приоритет** — поддерживает стандартный (`default`) и альтернативный (`label`) слоты через `alternativeSlots`, а также флаг `ignoreLabelIfSlot` для подавления `props.label` и `labelReplacing` при наличии слота.
+- **Интеграция со скелетоном и SSR** — лениво запрашивает `skeleton` только при активном `SkeletonInclude.is(props)` и использует изоморфный `getElementId()`.
+
+## Методы
+
+### Статические предикаты
+
+- `static is(props?: LabelProps, slots?: LabelSlots | LabelAlternativeSlots): boolean` — Проверяет, заполнено ли свойство `props?.label` (включая число `0`) либо присутствует ли вызываемая функция слота `default` / `label` в `slots`.
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует помощник метки реактивными или функциональными свойствами, помощником именования компонента, дополнительными классами, словарём слотов, коллбэком дополнительных VNode, реактивной заменой текста, режимом альтернативного слота, скелетоном, тегом обёртки и флагом приоритета слота.
+
+**Параметры:**
+- `props: RefOrNormalOrFunction<Props>` — Свойства компонента (обычный объект, `Ref` или функция-геттер).
+- `naming: DesignName` — Помощник именования компонента для формирования подкласса `__label`.
+- `classesExtra?: ConstrClass` — Дополнительные CSS-классы для элемента метки.
+- `slots?: LabelSlots | LabelAlternativeSlots` — Необязательный объект слотов Vue со слотом `default` или `label`.
+- `elementsExtra?: () => VNode[]` — Необязательный коллбэк дополнительных VNode-элементов, добавляемых после слота.
+- `labelReplacing?: Ref<string | number | undefined>` — Реактивная ссылка, заменяющая `props.label` при заполненном значении.
+- `alternativeSlots?: boolean` — Флаг переключения поиска слота с `default` на `label`.
+- `skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>` — Необязательный экземпляр или резолвер скелетона загрузки.
+- `tag?: RefOrNormalOrFunction<string | undefined>` — Необязательный HTML-тег, `Ref` или геттер оборачивающего элемента (по умолчанию `'span'`).
+- `ignoreLabelIfSlot?: boolean` — Флаг подавления `props.label` и `labelReplacing` при наличии активного слота.
+
+**Возвращает:** `LabelInclude<Props>` — Инициализированный экземпляр помощника метки.
+
+```typescript
+import { DesignName } from '@dxtmisha/functional'
+import { LabelInclude } from '@dxtmisha/constructor'
+
+const label = new LabelInclude(
+  props,
+  new DesignName('d1.button'),
+  undefined,
+  slots,
+  undefined,
+  undefined,
+  false,
+  () => skeletonInstance,
+  () => props.tag
+)
+```
+
+### Публичные свойства
+
+- `get is(): boolean` — Возвращает `true`, если присутствует активная функция слота, заполнено `props.label` (включая `0`) или заполнено `labelReplacing?.value`.
+- `get id(): string` — Возвращает `this.getProps().labelId` либо сгенерированный на уровне экземпляра `elementIdDefault`.
+
+### Рендеринг
+
+#### `render`
+
+Проверяет `this.is`, собирает дочерние узлы из `props.label`, `labelReplacing`, активного слота, `elementsExtra` и `slotsChildren` и рендерит оборачивающий VNode при наличии содержимого.
+
+**Параметры:**
+- `slotsChildren?: VNodeArrayChildren` — Дополнительные дочерние элементы, добавляемые в конец элемента метки.
+- `props: ConstrBind = {}` — Дополнительные HTML-атрибуты и обработчики событий, объединяемые через `mergeProps`.
+
+**Возвращает:** `VNode[]` — Массив с отрендеренным VNode метки или `[]`, если метка неактивна либо пуста.
+
+```typescript
+const nodes = label.render(undefined, { 'data-testid': 'button-label' })
+```
+
+## Типы
+
+### LabelProps
+
+- `label?: NumberOrString` — Текст или числовое значение метки.
+- `labelId?: string` — Пользовательский идентификатор элемента метки.
+
+### LabelSlots и LabelAlternativeSlots
+
+- `default?(props: any): any` — Слот по умолчанию для пользовательской разметки метки (`LabelSlots`).
+- `label?(props: any): any` — Альтернативный именованный слот при `alternativeSlots = true` (`LabelAlternativeSlots`).
+
+## Архитектура интеграции с оркестратором
+
+`LabelInclude` спроектирован для совместной работы с ленивым созданием зависимостей `DesignLogicAbstract` (`canCreate` + `callInstance`) и `AriaStaticInclude.labelledby`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { AriaStaticInclude, LabelInclude } from '@dxtmisha/constructor'
+
+export class CustomBlock extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    label: {
+      item: LabelInclude,
+      canCreate: () => LabelInclude.is(this.props, this.slots),
+      parameters: () => [
+        this.props,
+        this.naming,
+        undefined,
+        this.slots,
+        undefined,
+        undefined,
+        undefined,
+        () => this.callInstance('skeleton', item => item),
+        () => this.props.tag
+      ]
+    }
+  }
+
+  get aria() {
+    return {
+      ...AriaStaticInclude.labelledby(
+        this.callInstance('label', item => (item.is ? item.id : undefined))
+      )
+    }
+  }
+}
+```

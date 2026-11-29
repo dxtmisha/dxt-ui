@@ -1,0 +1,70 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/FrameAbstract - Управление кадрами анимации и жизненным циклом'/>
+
+# Класс FrameAbstract
+
+Класс `FrameAbstract` — это **абстрактный базовый класс**, расширяющий `DesignLifecycleAbstract` в пакете `@dxtmisha/constructor`, предназначенный для планирования, коалесцирования и отмены вызовов `requestAnimationFrame` с автоматической очисткой при размонтировании компонента.
+
+## Ключевые особенности
+
+- **Коалесцирование кадров** — автоматически отменяет предыдущий ожидающий кадр при каждом вызове `startFrame()`, гарантируя выполнение только последнего колбэка при частых событиях.
+- **Автоматическая очистка при размонтировании** — реализует `onUnmounted` из `DesignLifecycleAbstract` в виде привязанного стрелочного свойства для отмены ожидающего кадра при размонтировании.
+- **Безопасность при рекурсивном вызове** — сбрасывает `frameId` непосредственно перед вызовом колбэка, позволяя планировать следующий кадр изнутри самого колбэка без затирания нового `frameId` и лишней отмены.
+- **Корректная обработка нулевого ID** — использует строгую проверку `frameId !== undefined`, исключая ошибки при возврате `0` из `requestAnimationFrame`.
+- **SSR-изоморфизм** — проверяет `isDomRuntime()` перед вызовом `requestAnimationFrame` и `cancelAnimationFrame`, исключая обращения к браузерным API при серверном рендеринге.
+
+## Методы
+
+### Жизненный цикл
+
+- `override readonly onUnmounted: () => void` — Привязанный обработчик жизненного цикла после размонтирования компонента, отменяющий ожидающий кадр через `this.stopFrame()`. Подклассы, переопределяющие `onUnmounted`, должны вызывать `this.stopFrame()`.
+
+### Планирование кадров
+
+#### `startFrame`
+
+Планирует вызов кадра анимации, предварительно отменяя предыдущий ожидающий кадр. Безопасно пропускает выполнение при SSR, если `isDomRuntime()` возвращает `false`.
+
+**Параметры:**
+- `callback: FrameRequestCallback` — Функция, вызываемая на следующем кадре анимации и получающая временную метку `DOMHighResTimeStamp`.
+
+**Возвращает:** `void`
+
+```typescript
+import { FrameAbstract } from '@dxtmisha/constructor'
+
+export class ScrollTracker extends FrameAbstract {
+  scheduleMeasure(onMeasure: (timestamp: number) => void): void {
+    this.startFrame((time) => {
+      onMeasure(time)
+    })
+  }
+}
+```
+
+#### `stopFrame`
+
+Отменяет текущий ожидающий вызов кадра анимации через `cancelAnimationFrame` (при `isDomRuntime() === true`) и сбрасывает `frameId` в `undefined`. Безопасен для повторных вызовов при отсутствии активного кадра.
+
+**Параметры:** Отсутствуют
+
+**Возвращает:** `void`
+
+```typescript
+import { FrameAbstract } from '@dxtmisha/constructor'
+
+export class FieldMeasurement extends FrameAbstract {
+  override readonly onUnmounted = (): void => {
+    this.stopFrame()
+  }
+}
+```
+
+## Архитектура и наследование
+
+`FrameAbstract` предоставляет защищённое поле `frameId?: number` и напрямую интегрируется с оркестрацией жизненного цикла `DesignLogicAbstract`:
+
+1. **Автоматическое освобождение**: подклассы, не переопределяющие `onUnmounted` (например, `ControlAbstract`), автоматически наследуют `FrameAbstract.onUnmounted` для отмены кадров при размонтировании.
+2. **Дополнительная очистка в подклассах**: подклассы, переопределяющие `onUnmounted` для снятия слушателей или наблюдателей (например, `FieldSize`), обязаны вызывать `this.stopFrame()` внутри своего обработчика `onUnmounted`.
+3. **Рекурсивные циклы кадров**: поскольку `frameId` сбрасывается до вызова `callback(time)`, подклассы могут безопасно вызывать `this.startFrame(...)` внутри колбэка для поэтапного выравнивания раскладки.

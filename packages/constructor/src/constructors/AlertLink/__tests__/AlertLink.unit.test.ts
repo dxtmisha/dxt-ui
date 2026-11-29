@@ -190,7 +190,7 @@ describe('AlertLink (Unit)', () => {
         undefined,
         {
           event: CustomEvent,
-          label: CustomLabel
+          label: CustomLabel as unknown as typeof LabelInclude
         }
       )
 

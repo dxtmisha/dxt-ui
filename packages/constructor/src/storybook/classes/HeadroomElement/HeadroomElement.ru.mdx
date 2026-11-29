@@ -1,0 +1,126 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/HeadroomElement - Менеджер DOM и геометрии прокрутки'/>
+
+# Класс HeadroomElement
+
+Класс `HeadroomElement` — это **вспомогательный DOM-класс** в пакете `@dxtmisha/constructor`, используемый классами `HeadroomInclude` и `HeadroomCalculation` для определения цели прокрутки (элемент или `window`), измерения геометрии элемента относительно контейнера прокрутки, а также оптимизированного обновления атрибутов `data-headroom*` и пользовательских CSS-свойств с проверкой изменений.
+
+## Ключевые особенности
+
+- **Гибкое определение цели прокрутки** — разрешает `scrollElement` из непустой строки CSS-селектора, `HTMLElement`, `Window` или откатывается к `window`, если значение не задано, является пустой/пробельной строкой или не найдено в DOM.
+- **Расчёт относительной геометрии** — вычисляет `height` и `top` элемента относительно активного контейнера прокрутки путём вычитания `getScrollElementTop()`.
+- **Обновление DOM с проверкой изменений** — пропускает избыточные записи в `dataset` через `setElementItemDataset` и пропускает запись/удаление неизменившихся CSS-переменных с помощью проверки `getPropertyValue` на каждом кадре прокрутки.
+- **CSS-переменные дизайн-токенов** — обновляет пользовательские CSS-свойства с префиксом компонента (`--<name>-sys-top`, `--<name>-sys-threshold`, `--<name>-sys-value`, `--<name>-sys-percent`, `--<name>-sys-difference`) через `DesignName`.
+- **Синхронизация data-атрибутов** — управляет атрибутами `data-headroom` (`'sticky' | 'none'`), `data-headroom-direction` (`'down' | 'up' | 'none'`) и `data-headroom-transform` (положительный порог или удаление) на целевом элементе.
+- **Цепочки вызовов и расширяемость** — методы обновления возвращают `this` для последовательных DOM-обновлений, а `protected getDirection()` и `protected getSticky()` предоставляют точки переопределения для подклассов.
+- **SSR-изоморфизм** — проверяет `isDomRuntime()` перед откатом к `window` и чтением геометрии контейнера прокрутки, возвращая `undefined` или нулевые метрики при серверном рендеринге.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует DOM-помощник для измерения геометрии Headroom и обновления элемента.
+
+**Параметры:**
+- `props: Readonly<HeadroomPropsInclude>` — Входные свойства конфигурации headroom (`scrollElement`, `disappears`, `transformThreshold`).
+- `element: Ref<HTMLElement | undefined>` — Реактивная ссылка Vue на целевой HTML-элемент headroom.
+- `naming: DesignName` — Помощник именования БЭМ-классов и CSS-переменных компонента.
+
+**Возвращает:** `HeadroomElement` — Инициализированный экземпляр DOM-помощника.
+
+```typescript
+import { ref } from 'vue'
+import { DesignName } from '@dxtmisha/functional'
+import { HeadroomElement } from '@dxtmisha/constructor'
+
+const element = ref<HTMLElement>()
+const naming = new DesignName('d1.headroom')
+const headroomElement = new HeadroomElement(
+  { disappears: true, transformThreshold: 100 },
+  element,
+  naming
+)
+```
+
+### Публичные свойства
+
+- `get eventElement(): ElementOrWindow | undefined` — Разрешает и возвращает цель прослушивания прокрутки (`Element` или `Window`) через `getElementOrWindow`, если `scrollElement` задан и не является пустой или пробельной строкой; откатывается к `window` в DOM-среде, если значение не задано или не найдено; возвращает `undefined` вне DOM-среды.
+
+### Получение элемента и геометрии
+
+- `get(): HTMLElement | undefined` — Возвращает текущий целевой HTML-элемент из `element.value`.
+- `getPosition(): HeadroomElementRect` — Возвращает `{ height, top }` для целевого элемента относительно контейнера прокрутки или `{ height: 0, top: 0 }`, если целевой элемент равен `undefined`.
+- `getScroll(): number` — Возвращает текущее вертикальное смещение прокрутки (`scrollY` для `Window`, `scrollTop` для `Element`) или `0`, если цель недоступна.
+- `getScrollElementTop(): number` — Возвращает верхнюю координату пользовательского контейнера прокрутки в пикселях или `0` при прокрутке `window`, для целей без `getBoundingClientRect` либо вне DOM-среды.
+
+### Обновление DOM и стилей
+
+#### `updateData`
+
+Обновляет атрибуты `data-headroom` (`'sticky' | 'none'`), `data-headroom-direction` (`'down' | 'up' | 'none'`) и `data-headroom-transform` (положительный `transformThreshold` или удаление при `<= 0` либо `NaN`) на целевом HTML-элементе через `setElementItemDataset`, пропуская запись в DOM при неизменных значениях.
+
+**Параметры:**
+- `item: Readonly<HeadroomEventItem>` — Вычисленные метрики прокрутки и трансформации headroom.
+
+**Возвращает:** `this` — Текущий экземпляр `HeadroomElement` для цепочки вызовов.
+
+```typescript
+headroomElement.updateData({
+  value: 120,
+  disappearsValue: -40,
+  isSticky: true,
+  transformThreshold: 100,
+  transformValue: 100,
+  transformPercent: 1,
+  valueDifference: -20
+})
+```
+
+#### `updateDisappears`
+
+Устанавливает или удаляет пользовательское CSS-свойство `--<name>-sys-top` в зависимости от того, включён ли режим `props.disappears`, пропуская избыточную запись и удаление, если значение встроенного стиля не изменилось.
+
+**Параметры:**
+- `disappearsValue: number` — Вычисленное верхнее смещение в пикселях.
+
+**Возвращает:** `this` — Текущий экземпляр `HeadroomElement` для цепочки вызовов.
+
+```typescript
+headroomElement.updateDisappears(-48)
+```
+
+#### `updateTransform`
+
+Записывает пользовательские CSS-свойства `--<name>-sys-threshold`, `--<name>-sys-value`, `--<name>-sys-percent` и `--<name>-sys-difference` в стили целевого элемента только при изменении их значений.
+
+**Параметры:**
+- `item: Readonly<HeadroomEventItem>` — Вычисленные метрики прокрутки и трансформации headroom.
+
+**Возвращает:** `this` — Текущий экземпляр `HeadroomElement` для цепочки вызовов.
+
+```typescript
+headroomElement.updateTransform({
+  value: 50,
+  disappearsValue: 0,
+  isSticky: true,
+  transformThreshold: 100,
+  transformValue: 50,
+  transformPercent: 0.5,
+  valueDifference: -50
+})
+```
+
+### Защищённые вспомогательные методы
+
+- `protected getDirection(valueDifference: number): 'down' | 'up' | 'none'` — Преобразует разницу смещения прокрутки в `'down'` (`< 0`), `'up'` (`> 0`) или `'none'` (`0` / `NaN`).
+- `protected getSticky(isSticky: boolean): 'sticky' | 'none'` — Преобразует булев флаг прилипания в `'sticky'` или `'none'`.
+
+## Типы
+
+### HeadroomElementRect
+
+- `height: number` — Высота элемента в пикселях.
+- `top: number` — Верхнее смещение элемента относительно контейнера прокрутки в пикселях.
