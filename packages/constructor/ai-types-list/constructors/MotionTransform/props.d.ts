@@ -1,30 +1,34 @@
-// md5:17a4a343b8efca0eb5516a3dea5b2a8f true
+// md5:18016bb815b6ec47a0380ed91a1968d4 true
 export type MotionTransformPropsToken = {
     section?: boolean;
     animationHeadPosition?: 'top' | 'toBottom';
     adaptive?: 'planeAlways';
 };
+
+/** MotionTransform basic configuration properties. @keywords motion, transform, props */
 export type MotionTransformPropsBasic = AriaByPropsInclude & ModelPropsOpen & {
     /** Current transformation state (v-model:open). */
     open?: boolean;
-    /** If true, ensures the body content is rendered in the DOM regardless of the open state. */
+    /** Ensures the body content is rendered in the DOM regardless of open state. */
     inDom?: boolean;
-    /** Element or identifier to be excluded from auto-close logic. */
+    /** Element or identifier excluded from auto-close logic. */
     ignore?: HTMLElement | string;
     /** CSS selector for elements ignored by auto-close triggers. */
     ignoreSelector?: string;
     /** Enables toggling transformation state on head element click. */
     clickOpen?: boolean;
-    /** Enables automatic state reset on outside click or Escape key press. */
+    /** Enables automatic state reset when clicking outside or pressing Escape. */
     autoClose?: boolean;
-    /** Enables transition animations for state changes. */
+    /** Enables transition animations for smooth state changes. */
     animationShow?: boolean;
     /** HTML tag for the body element. */
     tagBody?: string;
 };
-/** Motion transform component properties. @keywords motion, transform, props */
+
+/** Complete properties for the MotionTransform component. @keywords motion, transform, props */
 export type MotionTransformProps = MotionTransformPropsBasic & MotionTransformPropsToken;
-/** Default property values for motion transform component. @keywords defaults, motion, transform */
+
+/** Default values for MotionTransform component properties. @keywords motion, transform, defaults */
 export declare const defaultsMotionTransform: {
     animationHeadPosition: string;
     clickOpen: boolean;

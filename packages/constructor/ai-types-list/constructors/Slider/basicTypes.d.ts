@@ -1,41 +1,52 @@
-// md5:9dfebecd80b0bd8f5a31debe5a354571 true
-import type { NumberOrString, NumberOrStringOrBoolean } from '@dxtmisha/functional';
-/** Slider focus handle type. @keywords slider, focus, handle */
+// md5:a3370e171820a2b39e5268830956d1cd true
+import type { ConstrStyles, NumberOrString, NumberOrStringOrBoolean } from '@dxtmisha/functional';
+
+/** Slider handle focus type. @keywords slider, focus, handle */
 export declare enum SliderFocusType {
     min = "min",
     max = "max"
 }
+
 export type SliderValueType = number | [number, number];
+
 export type SliderValueProp = NumberOrString | [NumberOrString, NumberOrString];
+
 export type SliderMarkItemValue = NumberOrStringOrBoolean | undefined;
-/** Mark item configuration. @keywords slider, mark, item */
+
+/** Single slider mark item configuration. @keywords slider, mark, config */
 export type SliderMarkItem = {
     mark: number;
     value?: SliderMarkItemValue;
     label: string;
-    style?: Record<string, any>;
+    style?: ConstrStyles;
 };
+
 export type SliderMarkList = SliderMarkItem[];
-/** Slider thumb label slot data. @keywords slider, thumb, slot */
+
+/** Slider thumb label slot payload. @keywords slider, thumb, slot */
 export type SliderThumbSlot = {
     value: number;
     item: SliderMarkItem;
 };
-/** Slider mark slot data. @keywords slider, mark, slot */
+
+/** Slider mark slot payload. @keywords slider, mark, slot */
 export type SliderMarkSlot = {
     item: SliderMarkItem;
 };
-/** Detail data emitted on slider changes. @keywords slider, event, detail */
+
+/** Slider change event detail payload. @keywords slider, event, detail */
 export type SliderEventDetail = {
     mark: SliderValueType;
     item: SliderMarkItem | [SliderMarkItem, SliderMarkItem];
     value?: SliderMarkItemValue | [SliderMarkItemValue, SliderMarkItemValue];
 };
-/** Connected component configuration for Slider. @keywords slider, component, include */
+
+/** Slider subcomponent inclusion configuration. @keywords slider, component, include */
 export type SliderComponentInclude = {
     slider?: object;
 };
-/** Properties inclusion interface for Slider. @keywords slider, props, include */
+
+/** Slider property injection contract. @keywords slider, props, include */
 export type SliderPropsInclude<Slider extends SliderPropsBasic = SliderPropsBasic> = SliderPropsBasic & {
     sliderAttrs?: Slider;
 };

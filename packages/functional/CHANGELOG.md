@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.4.0] - 2026-11-30
+
+### Added
+- **`useMountedRef`**: Added SSR-safe Vue 3 composable (`src/composables/ref/useMountedRef.ts`, exported in `src/library.ts`) that returns a `ShallowRef<boolean>` tracking whether the current component instance is mounted on the client, with unit tests in `useMountedRef.test.ts`.
+
+### Changed
+- **`DesignComponents`**: Switched prop merging in `getModification` (`src/classes/design/DesignComponents.ts`) from `toBinds` to Vue's `mergeProps`.
+- **`DesignLogicAbstract`**: Guarded `callInstance` (`src/classes/design/DesignLogicAbstract.ts`) against missing or stopped dependency instances before invoking callbacks and expanded unit tests in `DesignLogicAbstract.test.ts`.
+- **`DesignConstructorAbstract`**: Standardized protected abstract method ordering (`initClasses`, `initExpose`, `initStyles`).
+- **`getInjectNearest`**: Replaced loose `== null` check with `isNull` and added SSR multi-level `Symbol` `InjectionKey` ancestor traversal test coverage.
+- **Documentation & Types**: Updated trilingual Storybook MDX documentation for `DesignLifecycleAbstract` and `DesignLogicAbstract`, regenerated AI type definitions, and normalized `src/library.ts` line endings.
+- **Dependencies**: Updated `@dxtmisha/functional-basic` (`>=2.2.0`) and `@dxtmisha/media` (`>=1.2.0`) version ranges.
+
 ## [2.3.1] - 2026-11-17
 
 ### Changed

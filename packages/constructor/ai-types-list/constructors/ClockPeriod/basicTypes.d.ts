@@ -1,27 +1,13 @@
-// md5:67b08edad56c2fcf86a4d42ea2366f93 true
+// md5:8efa641821eb0353b035dfe734012dcf true
 import type { ConstrBind } from '@dxtmisha/functional';
-
-/** Clock period types (AM / PM). @keywords clock, period, am, pm */
 export declare enum ClockPeriodType {
     am = "am",
     pm = "pm"
 }
-
-export type ClockPeriodItem = {
-    value: ClockPeriodType;
-    label: string;
-    selected: boolean;
-    disabled: boolean;
-};
-
-export type ClockPeriodSlotData = {
-    item: ClockPeriodItem;
-};
-
 export type ClockPeriodComponentInclude = {
     clockPeriod?: object;
 };
-
+/** Props for embedding ClockPeriod attributes into another component. @keywords clock, period, props */
 export type ClockPeriodPropsInclude<ClockPeriod extends ClockPeriodPropsBasic = ClockPeriodPropsBasic> = {
     disabled?: boolean;
     clockPeriodAttrs?: ConstrBind<ClockPeriod>;

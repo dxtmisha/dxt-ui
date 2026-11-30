@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.0] - 2026-11-30
+
+### Removed
+- **`ClientOnlyInclude` (Breaking)**: Removed `ClientOnlyInclude` from public exports (`src/library.ts`) in favor of `useMountedRef` and unified include rendering.
+
+### Added
+- **Core Base & Helper Infrastructure**:
+  - Added `FrameAbstract` (`src/classes/FrameAbstract.ts`), `ControlAbstract.is()`, and `escapeAttributeValue` (`src/functions/escapeAttributeValue.ts`).
+  - Modularized `FocusDirection` (`FocusDirectionActive`, `FocusDirectionCoordinates`, `FocusDirectionInclude`) and `Headroom` (`HeadroomCalculation`, `HeadroomElement`, `HeadroomInclude`).
+- **Component Constructor Enhancements**:
+  - Added formatted phone modes, `e164`/`digits` v-models, autofill handling, `autocomplete` prop, and `FieldBasicExpose.isChanged` across `InputPhone`, `InputPhoneDialCode`, and `MenuCountry` (with grouped alternative dial codes).
+  - Added `Icon` `noPointerEvents` modifier, `Button` leading icon support, `Field` warning state, `Tooltip` programmatic `toggle` expose, `InputFileDropzone` reject event, and `ListItemLazyHeight`.
+
+### Changed
+- **Include Class Contracts (Breaking)**:
+  - Reordered constructor parameters in `RippleInclude` (`naming`, `enabled`, `components`) and standardized include class constructor signatures, `ComponentIncludeAbstract`, `renderLazy`, and skeleton resolution callbacks across include classes.
+- **Library-Wide `DesignLogicAbstract` Migration & Audit Cycles**:
+  - Migrated component constructors across the library (`Accordion` through `Window`) to the `DesignLogicAbstract` lifecycle architecture with lazy dependency instantiation, replaced `toBinds` with Vue's `mergeProps`, standardized typed `InjectionKey` usage in `AreaInclude`, and expanded unit, SSR, hydration, and visual test suites.
+- **Types**: Regenerated `src/library.ts`, constructor definitions, build output, and AI type definitions (`ai-types-list/`).
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.4.0`), `@dxtmisha/functional-basic` (`>=2.2.0`), `@dxtmisha/media` (`>=1.2.0`), `@dxtmisha/styles` (`>=1.1.0`), `magic-string` (`>=1.4.5`), `rollup` (`>=4.68.3`), `vue` (`>=3.5.45`), and `vue-router` (`>=5.5.1`).
+
+### Fixed
+- Resolved TS2883 portable type errors across component constructors and normalized generated file line endings to LF.
+- Fixed overflow handling, `CaptionInclude.render` with `slotsChildren`, `barsBack` emission on `value='back'`, Vue `Boolean` prop defaults in `Checkbox`, `Ripple` root attribute forwarding, and `Menu`/`Window` accessibility and `inert` behavior.
+
 ## [1.4.6] - 2026-11-09
 
 ### Changed

@@ -1,16 +1,19 @@
-// md5:7eb33d8536ed6a2f14cd8f7d13b18578 true
+// md5:008f452186fa4df536219b84bef288b1 true
 import type { ConstrClass } from '@dxtmisha/functional';
 
 export type CollageBarComponents = ButtonComponentInclude;
 export type CollageBarEmits = EventClickEmits;
 export interface CollageBarExpose extends EventClickExpose {}
+
 export interface CollageBarSlots extends LabelSlots, DescriptionSlots {
-  /** Slot for the body content. @keywords body, content */
+  /** Slot for body content. @keywords slot, body */
   body?(props: any): any;
-  /** Slot for the trailing element. @keywords trailing, element */
+  /** Slot for trailing element. @keywords slot, trailing */
   trailing?(props: any): any;
 }
+
 export type CollageBarClasses = {
+  /** Root element class. */
   main: ConstrClass;
   context: string;
   label: string;

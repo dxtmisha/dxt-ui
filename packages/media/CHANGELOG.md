@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.0] - 2026-11-30
+
+### Added
+- **Kosovo (`XK`) Flag & Geographical Data**:
+  - Added `XK.svg` (`src/assets/flags/XK.svg`), exported `XkSvg` in `src/flags.ts`, updated the `flags.webp` sprite sheet and `src/styles/flags.css` coordinates.
+  - Added the `XK` country, language, timezone, dial code (`+383`), and phone mask entry in `src/media/geo.json`.
+
+### Changed
+- **Phone Masks & Shared-Prefix Territories (`src/media/geo.json`)**:
+  - Expanded phone number mask definitions for `AT`, `DE`, `FI`, `IE`, `IT`, `LU`, and `SE`.
+  - Added `"phoneWithinSkip": true` for shared-prefix territories (`AX`, `BQ`, `GG`, `IM`, `JE`, `KZ`).
+- **Review Registry**: Renamed `temp.md` to `ai-review.md`.
+
 ## [1.1.2] - 2026-11-08
 
 ### Added

@@ -1,4 +1,5 @@
-// md5:f19bae6f0c2d8103dd233299a532b6a7 true
+// md5:227a99b55a0a1445da4b36240d711d89 true
+/** Token properties for Chip component styling and state. @keywords chip, token, props */
 export type ChipPropsToken = {
     focus?: boolean;
     disabled?: boolean;
@@ -11,9 +12,8 @@ export type ChipPropsToken = {
     textAlign?: 'left' | 'center' | 'right';
 };
 export type ChipPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic> = ButtonPropsBasic<Icon, Progress>;
-/** Properties for the Chip component. @keywords chip, props */
 export type ChipProps = ChipPropsBasic & ChipPropsToken;
-/** Default values for Chip component properties. @keywords chip, defaults */
+/** Default property values for Chip. @keywords chip, defaults */
 export declare const defaultsChip: {
     tag: string;
 };

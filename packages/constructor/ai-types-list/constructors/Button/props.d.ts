@@ -1,6 +1,6 @@
-// md5:a7bef9bc1037e57464590fdcede9de31 true
+// md5:fa03236f6bb696e7a3105f7eebf36a91 true
 import type { ConstrHrefProps } from '@dxtmisha/functional';
-
+/** Button design token properties. @keywords button, tokens */
 export type ButtonPropsToken = {
     focus?: boolean;
     disabled?: boolean;
@@ -12,13 +12,14 @@ export type ButtonPropsToken = {
     grid?: boolean;
     textAlign?: 'left' | 'center' | 'right';
 };
+/** Base properties for the Button component. @keywords button, props, basic */
 export type ButtonPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic> = LabelProps & EnabledProps & IconTrailingPropsInclude<Icon> & ProgressPropsInclude<Progress> & SkeletonPropsInclude & EventClickProps & ConstrHrefProps & AriaLabelPropsInclude & {
-    /** HTML tag for the button container. @keywords button, tag */
+    /** HTML tag for the button container. */
     tag?: 'button' | 'a' | 'span' | string;
-    /** HTML type for the button element. @keywords button, type */
+    /** HTML type for the button element. */
     type?: 'button' | 'submit' | 'reset' | string;
 };
-/** Properties for the Button component. @keywords button, props */
+/** Complete Button component properties. @keywords button, props */
 export type ButtonProps = ButtonPropsBasic & ButtonPropsToken;
-/** Default property values for Button component. @keywords button, defaults */
+/** Default property values for the Button component. @keywords button, defaults */
 export declare const defaultsButton: {};

@@ -1,130 +1,93 @@
-// md5:104c32a6aefdc8bc4547fd700612e027 true
+// md5:5a5b76c440eb854735599153d1a908e5 true
 export type GeoDate = 'full' | 'datetime' | 'date' | 'year-month' | 'year' | 'month' | 'day' | 'day-month' | 'time' | 'hour-minute' | 'hour' | 'minute' | 'second';
-/** First day of week code: 0 (Sunday), 1 (Monday), 5 (Friday), 6 (Saturday). @keywords geo, firstDay, week */
+/** First day of week code (0 = Sunday, 1 = Monday, 5 = Friday, 6 = Saturday). @keywords first_day weekday */
 export type GeoFirstDay = 1 | 6 | 5 | 0;
-/** Default first day of the week ('Mo' = Monday). @keywords geo, firstDay, default */
+/** Default first day of the week ('Mo' = Monday). @keywords first_day default */
 export declare const GEO_DEFAULT_FIRST_DAY = "Mo";
 export type GeoHours = '12' | '24';
 export type GeoTimeZoneStyle = 'minute' | 'hour' | 'ISO8601' | 'RFC';
-/** Geographic item configuration for country, language, locale, and units. @keywords geo, country, language, locale, units */
+/** Geographic item interface for country, language, and locale formatting. @keywords geo country language locale */
 export interface GeoItem {
-  /** Country code. */
-  country: string;
-  /** Alternative country codes. */
-  countryAlternative?: string[];
-  /** Language code. */
-  language: string;
-  /** Alternative language codes. */
-  languageAlternative?: string[];
-  /** First day of week identifier. */
-  firstDay?: string | null;
-  /** Timezone identifier. */
-  zone?: string | null;
-  /** Phone country calling code. */
-  phoneCode?: string;
-  /** Phone prefix for domestic calls. */
-  phoneWithin?: string;
-  /** Phone number formatting mask or array of masks. */
-  phoneMask?: string | string[];
-  /** Name format pattern. */
-  nameFormat?: 'fl' | 'fsl' | 'lf' | 'lsf' | string;
-  /** Units of measurement configuration. */
-  unit?: {
-    'millimeter'?: string;
-    'centimeter'?: string;
-    'meter'?: string;
-    'kilometer'?: string;
-    'square-meter'?: string;
-    'hectare'?: string;
-    'gram'?: string;
-    'kilogram'?: string;
-    'tonne'?: string;
-    'milliliter'?: string;
-    'liter'?: string;
-    'celsius'?: string;
-    'kilometer-per-hour'?: string;
-  };
+    country: string;
+    countryAlternative?: string[];
+    language: string;
+    languageAlternative?: string[];
+    firstDay?: string | null;
+    zone?: string | null;
+    phoneCode?: string;
+    phoneWithin?: string;
+    phoneWithinSkip?: boolean;
+    phoneMask?: string | string[];
+    nameFormat?: 'fl' | 'fsl' | 'lf' | 'lsf' | string;
+    unit?: {
+        'millimeter'?: string;
+        'centimeter'?: string;
+        'meter'?: string;
+        'kilometer'?: string;
+        'square-meter'?: string;
+        'hectare'?: string;
+        'gram'?: string;
+        'kilogram'?: string;
+        'tonne'?: string;
+        'milliliter'?: string;
+        'liter'?: string;
+        'celsius'?: string;
+        'kilometer-per-hour'?: string;
+    };
 }
-/** Extended geographic item with required locale and location fields. @keywords geo, locale, location */
+/** Extended geographic item with required fields. @keywords geo full location */
 export interface GeoItemFull extends Omit<GeoItem, 'firstDay'> {
-  /** Standard locale code. */
-  standard: string;
-  /** First day of week identifier. */
-  firstDay: string;
-  /** Current location string. */
-  location: string;
-  /** Resolved country code from location. */
-  locationCountry: string;
-  /** Resolved language code from location. */
-  locationLanguage: string;
+    standard: string;
+    firstDay: string;
+    location: string;
+    locationCountry: string;
+    locationLanguage: string;
 }
-/** Geographic flag item for country flag selection and display. @keywords flag, country, language, selector */
+/** Geographic flag item for country flag display. @keywords geo flag country */
 export interface GeoFlagItem {
-  /** Language display name. */
-  language: string;
-  /** Language code. */
-  languageCode: string;
-  /** Country display name. */
-  country: string;
-  /** Country code. */
-  countryCode: string;
-  /** Standard locale code. */
-  standard: string;
-  /** Flag icon identifier. */
-  icon?: string;
-  /** Display label. */
-  label: string;
-  /** Item value for selection. */
-  value: string;
-  /** Phone country calling code. */
-  phoneCode?: string;
+    language: string;
+    languageCode: string;
+    country: string;
+    countryCode: string;
+    standard: string;
+    icon?: string;
+    label: string;
+    value: string;
+    phoneCode?: string;
 }
-/** Extended geographic flag item with native language information. @keywords flag, national language, native */
+/** Extended geographic flag item with national language information. @keywords geo flag national */
 export interface GeoFlagNational extends GeoFlagItem {
-  /** Description in national language. */
-  description: string;
-  /** Language name in national language. */
-  nationalLanguage: string;
-  /** Country name in national language. */
-  nationalCountry: string;
+    description: string;
+    nationalLanguage: string;
+    nationalCountry: string;
 }
-/** Phone configuration metadata for a country. @keywords phone, country code, mask, dialing */
+/** Phone configuration metadata for a country. @keywords phone metadata country mask */
 export interface GeoPhoneValue {
-  /** Phone country code digits. */
-  phone: number;
-  /** Internal domestic dialing rule code. */
-  within?: string;
-  /** Array of phone mask patterns assigned to the country. */
-  mask: string[];
-  /** ISO 3166 country identifier. */
-  value: string;
+    phone: number;
+    within?: string;
+    withinSkip?: boolean;
+    mask: string[];
+    value: string;
 }
-/** Node in the internal phone prefix tree (Trie). @keywords phone, trie, prefix tree, phone map */
+/** Node in the internal phone prefix tree (Trie). @keywords phone trie prefix map */
 export interface GeoPhoneMap {
-  /** List of all items available in this tree branch. */
-  items: GeoPhoneValue[];
-  /** Phone metadata if the current node is a complete code. */
-  info: GeoPhoneValue | undefined;
-  /** Country identifier for this node. */
-  value: string | undefined;
-  /** Array of masks with substituted internal symbols. */
-  mask: string[];
-  /** Full masks including the international code. */
-  maskFull: string[];
-  /** Pointers to subsequent digits in the search tree. */
-  next: Record<string, GeoPhoneMap>;
+    items: GeoPhoneValue[];
+    info: GeoPhoneValue | undefined;
+    value: string | undefined;
+    mask: string[];
+    maskFull: string[];
+    next: Record<string, GeoPhoneMap>;
 }
-/** Result of searching a country by phone number prefix. @keywords phone search, lookup, phone map */
+/** Result of searching a country by phone number. @keywords phone search lookup */
 export interface GeoPhoneMapInfo {
-  /** Matched tree node with country and mask information. */
-  item?: GeoPhoneMap;
-  /** Remaining part of the number after separating the country code. */
-  phone?: string;
+    item?: GeoPhoneMap;
+    phone?: string;
 }
-/** Extended phone search result with normalized digits and formatted number. @keywords phone search, phone format, formatted phone */
+/** Extended result of searching a country by phone number with formatted variants. @keywords phone lookup formatted */
 export interface GeoPhoneMapInfoFull extends GeoPhoneMapInfo {
-  /** Full phone number with digits only. */
-  full: string;
-  /** Formatted phone number according to the mask. */
-  format: string;
+    full: string;
+    format: string;
+    mask: string;
+    e164: string;
+    digits: string;
 }

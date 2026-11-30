@@ -1,3 +1,3 @@
-// md5:7a6c71262aceb64216201d1ff94b0e58 true
-/** Stops event propagation and prevents its default action. @keywords event, stopPropagation, preventDefault */
+// md5:67386d0d147887187fd1daa620096aa3 true
+/** Stops event propagation, prevents default action, and marks the event as stopped. @keywords event, stopPropagation, preventDefault, stop event */
 export declare function eventStopPropagation(event?: Event | null): void;

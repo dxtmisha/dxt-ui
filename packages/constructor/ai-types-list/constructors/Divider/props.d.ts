@@ -1,7 +1,6 @@
-// md5:19590353da82425c86ad48e006a0315c true
+// md5:cde0891d9ca6181d01b43d6d5b83957c true
 type DividerPropsToken = {};
 export type DividerPropsBasic = {};
-/** Divider component props. @keywords divider, properties */
 export type DividerProps = DividerPropsBasic & DividerPropsToken;
-/** Default properties for Divider component. @keywords divider, defaults */
+/** Default property values for Divider. @keywords divider, defaults */
 export declare const defaultsDivider: {};

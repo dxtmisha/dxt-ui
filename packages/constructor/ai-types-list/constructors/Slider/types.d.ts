@@ -1,41 +1,40 @@
-// md5:12373b695bf8382f62f890f2418cf5c9 true
+// md5:ce782471ecdc29e292a67879a30233c5 true
 import type { ConstrClass } from '@dxtmisha/functional';
 
 export type SliderComponents = RippleComponentInclude;
 
 export type SliderEmits = ModelEmits<SliderValueType> & {
-    /** Emitted on slider value input @keywords slider, input, event */
+    /** Emitted on slider value input. @keywords input, change */
     input: [detail: SliderEventDetail];
-    /** Emitted on slider value input lite version @keywords slider, input, lite */
+    /** Emitted on slider value input with raw value. @keywords input, lite */
     inputLite: [value: SliderValueType];
-    /** Emitted on slider value change commit @keywords slider, change, event */
+    /** Emitted on slider value commit. @keywords change, commit */
     change: [detail: SliderEventDetail];
-    /** Emitted on slider value change commit lite version @keywords slider, change, lite */
+    /** Emitted on slider value commit with raw value. @keywords change, lite */
     changeLite: [value: SliderValueType];
 };
 
 export interface SliderExpose {
-    /** Gets current slider value @keywords slider, get, value */
-    getValue: () => SliderValueType;
-    /** Sets slider value programmatically @keywords slider, set, value */
+    /** Gets current slider value. @keywords get, value */
+    getValue: () => SliderValueType | undefined;
+    /** Sets slider value programmatically. @keywords set, value */
     setValue: (value: SliderValueType) => void;
-    /** Increases current value by step @keywords slider, increase, step */
+    /** Increases current value by step. @keywords increase, increment, step */
     increase: () => void;
-    /** Decreases current value by step @keywords slider, decrease, step */
+    /** Decreases current value by step. @keywords decrease, decrement, step */
     decrease: () => void;
 }
 
 export interface SliderSlots {
-    /** Custom mark rendering slot @keywords slider, slot, mark */
+    /** Custom rendering for slider mark elements. @keywords slot, mark */
     mark?: (props: SliderMarkSlot) => any;
-    /** Min thumb label slot @keywords slider, slot, min-label */
+    /** Custom label for the minimum thumb. @keywords slot, thumb, min, label */
     minLabel?: (props: SliderThumbSlot) => any;
-    /** Max thumb label slot @keywords slider, slot, max-label */
+    /** Custom label for the maximum thumb. @keywords slot, thumb, max, label */
     maxLabel?: (props: SliderThumbSlot) => any;
 }
 
 export type SliderClasses = {
-    /** Main CSS class @keywords slider, class, main */
     main: ConstrClass;
     rail: string;
     thumb: string;

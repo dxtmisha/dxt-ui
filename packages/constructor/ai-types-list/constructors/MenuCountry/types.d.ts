@@ -1,17 +1,18 @@
-// md5:0093e2e1f5b23fcb35df127ecb42bdc9 true
+// md5:a42acc0db91539b6e5ef106ab463e663 true
 import type { ConstrClass, NumberOrStringOrBoolean } from '@dxtmisha/functional';
 
 export type MenuCountryComponents = MenuComponentInclude;
 
-export type MenuCountryEmits = ModelEmitsSelected & EventClickEmits & {
-  /** Event triggered when the selected value updates. */
+/** Supported events for country menu component @keywords events, emits */
+export type MenuCountryEmits = ModelEmitsSelected & EventClickEmits & WindowEmitsInclude & {
+  /** Value update event @keywords event, update */
   updateValue: [value?: NumberOrStringOrBoolean];
 };
 
 export interface MenuCountryExpose extends MenuExposeInclude {}
 
 export interface MenuCountrySlots extends MenuSlotInclude {
-  /** Control slot for menu trigger and window management. */
+  /** Control slot for window management @keywords slot, control */
   control?(props: MenuControlItem): any;
 }
 

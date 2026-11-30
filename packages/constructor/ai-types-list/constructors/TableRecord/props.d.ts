@@ -1,18 +1,15 @@
-// md5:8920bd48769973ef91b448d0e809b894 true
+// md5:9fb8172c1e4d94dea8185b6bd2566286 true
 type TableRecordPropsToken = {
     disabled?: boolean;
     selected?: boolean;
 };
+/** Basic table record properties. @keywords table, record, row, props */
 export type TableRecordPropsBasic<TableItem extends TableItemPropsBasic = TableItemPropsBasic, TableHeaderItem extends TableHeaderItemPropsBasic = TableHeaderItemPropsBasic> = TableItemPropsInclude<TableItem> & {
-    /** Row data */
     item?: Record<string, TableRecordValue<TableItem | TableHeaderItem> | any>;
-    /** Column indexes */
-    columns?: string[];
-    /** Whether the row represents a table header */
+    columns?: readonly string[];
     isHeader?: boolean;
-    /** Unique rendering key */
+    isFoot?: boolean;
     index?: string;
 };
 export type TableRecordProps = TableRecordPropsBasic & TableRecordPropsToken;
-/** Default properties for TableRecord component @keywords table, record, defaults */
 export declare const defaultsTableRecord: {};

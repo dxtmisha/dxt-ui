@@ -1,19 +1,23 @@
-// md5:e45cc3495268f60522d5c5b93568d750 true
+// md5:bc2de622671893bf3214fcf26d261b6b true
+import type { VNode } from 'vue';
 import type { ConstrClass } from '@dxtmisha/functional';
 
 export type BlockComponents = HeaderComponentInclude;
 export type BlockEmits = {};
 export interface BlockExpose {}
+
 export interface BlockSlots extends HeaderSlotsInclude, DescriptionSlots {
-    /** Headline slot. @keywords headline, title */
-    headline?(props: any): any;
-    /** Default content slot. @keywords default, body */
-    default?(props: any): any;
+  /** Slot for rendering headline element @keywords headline, slot */
+  headline?(props?: Record<string, unknown>): VNode[];
+  /** Default slot for content @keywords default, slot */
+  default?(props?: Record<string, unknown>): VNode[];
 }
+
 export type BlockClasses = {
-    main: ConstrClass;
-    headline: string;
-    header: string;
-    description: string;
-    body: string;
+  /** Root element class */
+  main: ConstrClass;
+  headline: string;
+  header: string;
+  description: string;
+  body: string;
 };

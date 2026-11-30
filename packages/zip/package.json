@@ -1,7 +1,7 @@
 {
   "name": "@dxtmisha/zip",
   "private": false,
-  "version": "0.1.5",
+  "version": "0.1.6",
   "type": "module",
   "description": "Library for creating and managing ZIP archives in the browser and Node.js environments.",
   "keywords": [
@@ -59,7 +59,7 @@
     "./ai-screenshot/*": "./ai-screenshot/*"
   },
   "dependencies": {
-    "@dxtmisha/functional-basic": ">=1.11.0",
+    "@dxtmisha/functional-basic": ">=2.2.0",
     "fflate": ">=0.8.3"
   },
   "devDependencies": {},

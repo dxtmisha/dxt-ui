@@ -1,6 +1,10 @@
-// md5:17013833230571bfda4ed52da3d9ff15 true
+// md5:a0d703d40528d2751e6f02cf15384d85 true
+import type { InjectionKey } from 'vue';
+import type { RefOrNormal } from '@dxtmisha/functional';
+
 export type AreaPropsInclude = {
     area?: string;
 };
-/** Area property name identifier constant. @keywords area, property, name */
-export declare const AREA_PROP_NAME = "UI_AREA_VALUE";
+
+/** Injection key for the area property. @keywords area, injection key */
+export declare const AREA_PROP_NAME: InjectionKey<RefOrNormal<string | undefined>>;

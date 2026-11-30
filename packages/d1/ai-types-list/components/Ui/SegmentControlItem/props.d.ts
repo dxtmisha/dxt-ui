@@ -1,7 +1,6 @@
-// md5:bbd23b9f82ff0d3853646f22df368198 true
+// md5:498250410279a47a4c587eb7993c5907 true
 import { type SegmentControlItemPropsBasic } from '@dxtmisha/constructor/SegmentControlItem';
 
-/** Allowed property values for segment control item @keywords segment_control item props values */
 export declare const propsValues: {
     adaptive: string[];
     container: string[];
@@ -19,8 +18,8 @@ type PropsToken = {
     palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
 };
 
-/** Incoming properties for segment control item @keywords segment_control item props */
-export type SegmentControlItemProps = SegmentControlItemPropsBasic<IconProps, BadgeProps> & PropsToken;
+/** Segment control item component properties. @keywords segment, control, item, props */
+export type SegmentControlItemProps = SegmentControlItemPropsBasic<IconProps, BadgeProps, ProgressProps> & PropsToken;
 
-/** Default property values for segment control item @keywords defaults segment_control item */
+/** Default values for segment control item properties. @keywords defaults, segment, control */
 export declare const defaults: object;

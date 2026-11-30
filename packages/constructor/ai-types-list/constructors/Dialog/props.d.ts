@@ -1,14 +1,22 @@
-// md5:536ae61ad06dee71a35f14187cec212e true
+// md5:06daa4fd63a83cf55b70202bcfccc056 true
 import type { ConstrBind } from '@dxtmisha/functional';
+
 export type DialogPropsToken = {
     success?: boolean;
     error?: boolean;
     imagePosition?: 'top' | 'left';
 };
-export type DialogPropsBasic<Window extends WindowPropsBasic = WindowPropsBasic, Bars extends BarsPropsBasic = BarsPropsBasic, Icon extends IconPropsBasic = IconPropsBasic, Image extends ImagePropsBasic = ImagePropsBasic, Button extends ButtonPropsBasic = ButtonPropsBasic, Actions extends ActionsPropsBasic = ActionsPropsBasic> = WindowPropsInclude<Window> & BarsPropsInclude<Bars> & ActionsPropsInclude<Actions> & ImagePropsInclude<Image> & LabelProps & DescriptionProps & TextClosePropsInclude & TextOkPropsInclude & {
-    /** Whether the dialog is open */
-    open?: boolean;
-    /** Icon for the dialog */
+
+/** Basic properties for Dialog component @keywords dialog, modal, window, props */
+export type DialogPropsBasic<
+    Window extends WindowPropsBasic = WindowPropsBasic,
+    Bars extends BarsPropsBasic = BarsPropsBasic,
+    Icon extends IconPropsBasic = IconPropsBasic,
+    Image extends ImagePropsBasic = ImagePropsBasic,
+    Button extends ButtonPropsBasic = ButtonPropsBasic,
+    Actions extends ActionsPropsBasic = ActionsPropsBasic
+> = ModalPropsBasic<Window, Bars, Actions, Image> & LabelProps & DescriptionProps & TextClosePropsInclude & TextOkPropsInclude & {
+    /** Dialog icon */
     icon?: IconValue<Icon>;
     /** Positive action button properties */
     buttonOk?: string | ConstrBind<Button> | null;
@@ -18,16 +26,18 @@ export type DialogPropsBasic<Window extends WindowPropsBasic = WindowPropsBasic,
     closeButton?: boolean;
     /** Whether to close the dialog upon clicking the OK button */
     clickOkAndClose?: boolean;
-    /** Icon for the success state */
+    /** Success state icon */
     iconSuccess?: IconValue<Icon>;
-    /** Icon for the error state */
+    /** Error state icon */
     iconError?: IconValue<Icon>;
     /** Additional attributes for the icon component */
     iconAttrs?: ConstrBind<Icon>;
 };
-/** Dialog component incoming properties @keywords dialog, props */
+
+/** Dialog component properties @keywords dialog, props */
 export type DialogProps = DialogPropsBasic & DialogPropsToken;
-/** Default property values for the dialog component @keywords dialog, defaults */
+
+/** Default property values for Dialog component @keywords dialog, defaults */
 export declare const defaultsDialog: {
     imagePosition: string;
     barsBackHide: boolean;

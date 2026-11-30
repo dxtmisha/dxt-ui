@@ -1,24 +1,19 @@
-// md5:45a87eee404dba5a3c0df20a705b645a true
+// md5:adf3307a7a4445a2896d9b87bfeaa4fe true
 /** CSS class names for Cell sub-elements. @keywords cell, classes, sub-elements */
 export type CellClassesSub = {
-    /** Label element class. */
     label: string;
-    /** Description element class. */
     description: string;
-    /** Caption element class. */
     caption: string;
-    /** Trailing element class. */
     trailing: string;
 };
 /** Component map for including Cell. @keywords cell, component, include */
 export type CellComponentInclude = {
-    /** Cell component key. */
     cell?: object;
 };
-/** Slot definitions for Cell component. @keywords cell, slots, include */
+/** Slot definitions for Cell component. @keywords cell, slots */
 export interface CellSlotsInclude extends LabelAlternativeSlots, DescriptionSlots, CaptionSlots {
-    /** Slot for elements on the right. */
+    /** Trailing content slot. @keywords cell, trailing, slot */
     trailing?(props: CellClassesSub): any;
-    /** Slot for the main body content. */
+    /** Main body content slot. @keywords cell, body, slot */
     body?(props: CellClassesSub): any;
 }

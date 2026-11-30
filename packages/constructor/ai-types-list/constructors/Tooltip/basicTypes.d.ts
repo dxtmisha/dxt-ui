@@ -1,32 +1,34 @@
-// md5:035b425a4655da968774dc4ec7b4437a true
+// md5:6fc34768c393721eccb7051ac443c091 true
 import type { Ref } from 'vue';
 import type { ConstrBind } from '@dxtmisha/functional';
 
-/** Control element bindings and event handlers for tooltip trigger. @keywords tooltip, control, binds, events */
+/** Tooltip trigger element bindings and event handlers. @keywords tooltip, binds, events */
 export type TooltipControlBinds = AriaList & {
     class: string;
+    /** Click event handler. @keywords click, handler */
     onClick: () => void;
+    /** Mouse over event handler. @keywords mouseover, hover */
     onMouseover: (event: MouseEvent) => void;
+    /** Mouse out event handler. @keywords mouseout, leave */
     onMouseout: (event: MouseEvent) => void;
 };
 
-/** Reactive control state and bindings for tooltip instance. @keywords tooltip, control, state */
+/** Tooltip control state and bindings. @keywords tooltip, control, state */
 export type TooltipControl = TooltipControlBinds & {
     open: Ref<boolean>;
-    binds: Record<string, any>;
+    binds: TooltipControlBinds;
 };
 
-/** Component inclusion map for Tooltip. @keywords tooltip, component, include */
 export type TooltipComponentInclude = {
     tooltip?: object;
 };
 
-/** Slot definitions for Tooltip component integration. @keywords tooltip, slots */
 export type TooltipSlotsInclude = {
+    /** Slot for the tooltip body content. @keywords slot, tooltip */
     tooltip?(): any;
 };
 
-/** Props for including and configuring Tooltip subcomponent. @keywords tooltip, props, include */
+/** Props for including and configuring the Tooltip component. @keywords tooltip, props */
 export type TooltipPropsInclude<Tooltip extends TooltipProps = TooltipProps> = {
     tooltipLabel?: string;
     tooltipDescription?: string;

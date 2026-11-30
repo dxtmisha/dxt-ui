@@ -1,12 +1,8 @@
-// md5:974e3cf3f199a94e98d55468a8538149 true
+// md5:7abe2e5e5dbef9e423269eb4173d4312 true
 import { type BulletPropsBasic } from '@dxtmisha/constructor/Bullet';
-
 export declare const propsValues: {};
-
 type PropsToken = {};
-
-/** Bullet component properties. @keywords bullet, props */
-export type BulletProps = BulletPropsBasic & PropsToken;
-
-/** Default properties for the Bullet component. @keywords bullet, defaults */
+/** Incoming properties for bullet component. @keywords bullet, props */
+export type BulletProps = BulletPropsBasic<BulletItemProps> & PropsToken;
+/** Default values for properties. @keywords bullet, defaults */
 export declare const defaults: object;

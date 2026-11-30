@@ -1,11 +1,12 @@
-// md5:b505a170499ddacdb309c1e9ffde25dd true
+// md5:8d292f157d5761540d106d45d1d46204 true
 import { type IconPropsBasic } from '@dxtmisha/constructor/Icon';
-import type { ImageProps } from '../Image';
+
 export declare const propsValues: {
     animationType: string[];
     size: string[];
     rounded: string[];
 };
+
 type PropsToken = {
     turn?: boolean;
     disabled?: boolean;
@@ -14,6 +15,7 @@ type PropsToken = {
     dir?: boolean;
     overlay?: boolean;
     dynamic?: boolean;
+    noPointerEvents?: boolean;
     start?: boolean;
     end?: boolean;
     high?: boolean;
@@ -28,7 +30,9 @@ type PropsToken = {
     error?: boolean;
     rounded?: 'auto' | 'sm' | 'md' | 'lg' | 'xl' | 'full';
 };
-/** Properties for the Icon component. @keywords icon, props */
+
+/** Icon component properties. @keywords icon, properties, props */
 export type IconProps = IconPropsBasic<ImageProps> & PropsToken;
-/** Default property values for the Icon component. @keywords defaults, icon */
+
+/** Default property values. @keywords default, values */
 export declare const defaults: object;

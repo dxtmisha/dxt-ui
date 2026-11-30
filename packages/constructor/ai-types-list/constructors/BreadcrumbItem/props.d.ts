@@ -1,16 +1,17 @@
-// md5:1d5def48abea07af412ac1014b034480 true
-type BreadcrumbItemPropsToken = {
+// md5:99141635983ccc69032ea38c57a528b5 true
+export type BreadcrumbItemPropsToken = {
     disabled?: boolean;
     readonly?: boolean;
     back?: boolean;
 };
+/** Base properties for BreadcrumbItem component. @keywords breadcrumb, item, navigation */
 export type BreadcrumbItemPropsBasic<Icon extends IconPropsBasic = IconPropsBasic> = LabelProps & IconLitePropsInclude<Icon> & EnabledProps & EventClickProps & SkeletonPropsInclude & {
-    /** Left arrow icon */
+    /** Left arrow icon. */
     iconArrowLeft?: string;
-    /** Right arrow icon */
+    /** Right arrow icon. */
     iconArrowRight?: string;
 };
-/** Breadcrumb item component properties. @keywords breadcrumb, item, props */
+/** Properties for BreadcrumbItem component. @keywords breadcrumb, item, props */
 export type BreadcrumbItemProps = BreadcrumbItemPropsBasic & BreadcrumbItemPropsToken;
-/** Default values for breadcrumb item properties. @keywords breadcrumb, item, defaults */
-export declare const defaultsBreadcrumbItem: {};
+/** Default values for BreadcrumbItem properties. @keywords defaults, breadcrumb */
+export declare const defaultsBreadcrumbItem: BreadcrumbItemProps;

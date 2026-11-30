@@ -1,13 +1,13 @@
-// md5:d2c0423b8a3a8a5e74215c0d5409b838 true
+// md5:9b61c56161ffdd236d2134b83af18edc true
 import type { ConstrBind } from '@dxtmisha/functional';
 
-/** Configuration for including the TextareaAutosize component. @keywords textarea, autosize, component, include */
+/** Components required for TextareaAutosize inclusion. @keywords textarea, autosize, component */
 export type TextareaAutosizeComponentInclude = {
     /** TextareaAutosize component configuration. */
     textareaAutosize?: object;
 };
 
-/** Properties for integrating TextareaAutosize functionality. @keywords textarea, autosize, props, include */
+/** Properties required for TextareaAutosize inclusion. @keywords textarea, autosize, props */
 export type TextareaAutosizePropsInclude<TextareaAutosize extends TextareaAutosizePropsBasic = TextareaAutosizePropsBasic> = {
     /** Bound attributes passed directly to the textarea element. */
     textareaAttrs?: ConstrBind<TextareaAutosize>;

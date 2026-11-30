@@ -1,6 +1,4 @@
-// md5:b8b1f7f136bcee2904dfd4cd57815eef true
-/** Configuration of components to include for NavigationItem. @keywords navigation, item, include, component */
+// md5:0e382ade7cbcefd063837a4cda39a5bc true
 export type NavigationItemComponentInclude = {
-    /** Navigation item component configuration. */
     navigationItem?: object;
 };

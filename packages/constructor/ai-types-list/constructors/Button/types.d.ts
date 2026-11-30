@@ -1,12 +1,11 @@
-// md5:cc2a821efed70ecd0abb410b4347f48c true
+// md5:8280a74f64a6bfe6afe3d437d0713ab6 true
 import type { ConstrClass } from '@dxtmisha/functional';
 
-/** Component dependencies required for button functionality. @keywords button, components */
 export type ButtonComponents = IconComponentInclude & ProgressComponentInclude & RippleComponentInclude;
 export type ButtonEmits = EventClickEmits;
 export interface ButtonExpose extends EventClickExpose {}
 export interface ButtonSlots extends LabelSlots {}
-/** CSS class names for button sub-elements. @keywords button, classes, styling */
+/** Element class name map for button component parts @keywords button, classes, styling */
 export type ButtonClasses = {
     main: ConstrClass;
     label: string;

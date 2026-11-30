@@ -1,16 +1,16 @@
-// md5:f215b6df70c79fedf2d5a92285f8012d true
+// md5:6de4879ff5c1b4f4c3047ee54f2ccfd1 true
+import type { ConstrBind } from '@dxtmisha/functional';
 export type TextareaAutosizePropsToken = {
     autosize?: boolean;
 };
 export type TextareaAutosizePropsBasic = {
-    /** Current text value */
+    /** Current text value. */
     value?: string;
-    /** Additional attributes for the textarea element */
-    inputAttrs?: Record<string, any>;
+    /** Additional attributes for the textarea element. */
+    inputAttrs?: ConstrBind;
 };
-/** Properties for the textarea autosize component @keywords textarea, autosize, props */
 export type TextareaAutosizeProps = TextareaAutosizePropsBasic & TextareaAutosizePropsToken;
-/** Default properties for the textarea autosize component @keywords textarea, autosize, defaults */
+/** Default property values for TextareaAutosize. @keywords defaults, textarea, autosize */
 export declare const defaultsTextareaAutosize: {
     autosize: boolean;
 };

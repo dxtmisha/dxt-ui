@@ -1,6 +1,4 @@
-// md5:ea062041cf34b71d079256272f67ceab true
-/** Configuration specifying components required for Input functionality. @keywords input component include */
+// md5:d131e188d7f75e9987f8b58f68183864 true
 export type InputComponentInclude = {
-    /** Input component configuration. */
     input?: object;
 };

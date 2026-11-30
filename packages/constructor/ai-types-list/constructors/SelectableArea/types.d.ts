@@ -1,24 +1,23 @@
-// md5:4d014e21a705122b8859b98c71fa73fa true
+// md5:1a9e54219e4c488bc40261311f09eabb true
 import type { ConstrClass } from '@dxtmisha/functional';
 
 export type SelectableAreaComponents = {};
 
-export type SelectableAreaEmits = ModelEmitsSelected & {
-    /** Event triggered when items are selected @keywords selected, emit */
-    selected: [
-        parameters: SelectableAreaEventParameters
-    ];
+/** Events emitted by the selectable area component @keywords events, emits, select */
+export type SelectableAreaEmits = ModelEmitsSelected<string[]> & {
+    /** Triggered when items are selected @keywords event, selected */
+    selected: [parameters: SelectableAreaEventParameters];
 };
 
 export interface SelectableAreaExpose {
-    /** Resets the selection state @keywords reset, clear */
+    /** Resets the selection state @keywords reset, clear, selection */
     reset: () => void;
-    /** Selects items programmatically @keywords set-selected, select */
-    setSelected: (value: string | string[]) => void;
+    /** Programmatically sets the selected item keys @keywords select, setSelected */
+    setSelected: (value: string | readonly string[]) => void;
 }
 
 export interface SelectableAreaSlots {
-    /** Default slot containing selectable elements @keywords slot, default */
+    /** Default slot for selectable children @keywords slot, default, children */
     default?(props: SelectableAreaControl): any;
 }
 

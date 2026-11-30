@@ -1,4 +1,4 @@
-// md5:8c2436c79dd0a0deb3ce5ea4e7223de5 true
+// md5:703fccaf4ab90206fc79c7faaf84e311 true
 import { type TablePropsBasic } from '@dxtmisha/constructor/Table';
 
 export declare const propsValues: {};
@@ -9,8 +9,8 @@ type PropsToken = {
     bleed?: boolean;
 };
 
-/** Table component properties. @keywords table, props, properties */
-export type TableProps = TablePropsBasic<TableItemProps, TableRecordProps> & PropsToken;
+/** Table component properties combining base table options with layout tokens. @keywords table, props, configuration */
+export type TableProps = TablePropsBasic<TableItemProps, TableHeaderItemProps, TableRecordProps> & PropsToken;
 
-/** Default property values for Table component. @keywords table, defaults */
+/** Default property values for table configuration. @keywords table, defaults */
 export declare const defaults: object;

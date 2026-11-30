@@ -1,14 +1,10 @@
-// md5:6991e0665335484bfba46f816c8f9a18 true
+// md5:3772d2809f14de15568ff86af6197b1a true
 import { type SegmentControlPropsBasic } from '@dxtmisha/constructor/SegmentControl';
-
 export declare const propsValues: {};
-
 type PropsToken = {
     divider?: boolean;
 };
-
-/** Segment control component properties. @keywords segment, control, props */
-export type SegmentControlProps = SegmentControlPropsBasic<SegmentControlItemProps> & PropsToken;
-
-/** Default property values for the segment control component. @keywords defaults, segment, control */
+/** SegmentControl component properties. @keywords segment control, properties, props */
+export type SegmentControlProps = SegmentControlPropsBasic<SegmentControlItemProps, HorizontalScrollProps> & PropsToken;
+/** Default property values. @keywords defaults */
 export declare const defaults: object;

@@ -1,6 +1,5 @@
-// md5:445c9f73458f1d18223d5c6a06cf3372 true
-/** Component inclusion options for TabItem. @keywords tabItem, include, components */
+// md5:d71462c19a2cf929503a8a55f4b28c48 true
+/** Defines components to include for TabItem integration. @keywords tabItem, include, component */
 export type TabItemComponentInclude = {
-    /** TabItem component configuration. */
     tabItem?: object;
 };

@@ -1,18 +1,18 @@
-// md5:ffdcbc24c5198f4063a61996514397b8 true
+// md5:80a1aa00e8a1c90fc8afe0af1a15c6e8 true
 export type FieldCounterPropsToken = {};
 export type FieldCounterPropsBasic = TextCharacterLimitPropsInclude & TextCharacterRemainingPropsInclude & {
-    /** Current counter value. @keywords counter, value */
-    counter?: string | number;
-    /** Maximum allowed character length. @keywords maxlength, limit */
-    maxlength?: string | number;
-    /** Remaining character threshold when screen reader starts announcing. @keywords screen reader, accessibility */
-    maxlengthOnce?: string | number;
-    /** Template for formatting the counter display. @keywords template, format */
-    template?: string;
-    /** Unique identifier for the element. @keywords id, identifier */
-    id?: string;
+  /** Current counter value. */
+  counter?: string | number;
+  /** Maximum allowed length. */
+  maxlength?: string | number;
+  /** Remaining character count threshold for screen reader announcement. */
+  maxlengthOnce?: string | number;
+  /** Template for formatting counter display. */
+  template?: string;
+  /** Unique element identifier. */
+  id?: string;
 };
-/** Properties for the field counter component. @keywords field counter, props */
+/** Properties for the field counter component. @keywords field, counter, limit, character */
 export type FieldCounterProps = FieldCounterPropsBasic & FieldCounterPropsToken;
-/** Default values for field counter properties. @keywords defaults, field counter */
+/** Default property values for field counter. @keywords field, counter, defaults */
 export declare const defaultsFieldCounter: {};

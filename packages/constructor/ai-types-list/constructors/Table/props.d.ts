@@ -1,14 +1,15 @@
-// md5:ec87083092edb984ac8ceb20b9667d9e true
+// md5:e804cdef5996ec5ee4f3b26005d59613 true
 type TablePropsToken = {
     headerTop?: boolean;
     captionBottom?: boolean;
     bleed?: boolean;
 };
-/** Basic table component properties @keywords table, props, basic */
+
+/** Basic table properties configuration. @keywords table, props, columns, header, list */
 export type TablePropsBasic<TableItem extends TableItemPropsBasic = TableItemPropsBasic, TableHeaderItem extends TableHeaderItemPropsBasic = TableHeaderItemPropsBasic, TableRecord extends TableRecordPropsBasic<TableItem, TableHeaderItem> = TableRecordPropsBasic<TableItem, TableHeaderItem>> = CaptionProps & SearchPropsInclude<TableItem> & SortPropsInclude<TableItem> & PaginationPropsInclude<TableItem> & StickyScrollBottomPropsInclude & TableRecordPropsInclude<TableItem, TableRecord> & {
     /** Column index names */
     columns?: string[];
-    /** Column widths for colgroup */
+    /** Widths of columns via colgroup */
     columnsWidth?: Record<string, string | number>;
     /** Table header data */
     header?: TableHeader<TableHeaderItem> | TableHeaders<TableHeaderItem>;
@@ -16,14 +17,11 @@ export type TablePropsBasic<TableItem extends TableItemPropsBasic = TableItemPro
     foot?: TableHeader<TableHeaderItem> | TableHeaders<TableHeaderItem>;
     /** List of row records */
     list?: TableList<TableItem>;
-    /** Current active page */
-    page?: number | string;
-    /** Number of records per page */
-    rows?: number | string;
 };
-/** Table component properties combining base configuration and style tokens @keywords table, props */
+
 export type TableProps = TablePropsBasic & TablePropsToken;
-/** Default property values for the table component @keywords table, defaults */
+
+/** Default values for table properties. @keywords defaults, table */
 export declare const defaultsTable: {
     lazy: boolean;
     page: number;

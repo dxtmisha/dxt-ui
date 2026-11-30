@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2.0] - 2026-11-30
+
+### Added
+- **`ApiResponseEmulator` & `ApiResponse.remove()`**: Added `ApiResponseEmulator` (`src/classes/ApiResponseEmulator.ts`) for global API response emulation across runtime environments and `ApiResponse.remove()` for removing cached dev-mode responses.
+- **Error Center Throw & Error Classes**: Added `ErrorCenterError`, `ErrorCenterThrow`, `ErrorCenterThrowInstance`, and static `ErrorCenter.assign()` for structured error throwing, handling, and cause merging, along with unit tests and trilingual Storybook MDX documentation.
+- **Utility Functions**: Added and exported `isArrow`, `isAutofillElement`, `isAutofillEvent`, `isEventStopped`, `isFilledOrNumber`, `isPositiveInteger`, `isRtl`, `setElementItemDataset`, `toLimit`, `toOffset`, and `toOptionalText` with full unit test suites.
+- **Stopped Events Registry**: Added `eventStoppedList` (`src/media/eventStoppedList.ts`) used by `eventStopPropagation` and `isEventStopped`.
+- **`GeoFlag` & `GeoPhone`**: Added Kosovo (`XK`) flag mapping in `GeoFlag`, partial phone number formatting (`isPartial`) and alternative subcode mask aggregation in `GeoPhone`.
+
+### Changed
+- **`ErrorCenterInstance`**: Made `assign()` public with generic data typing and filtered out `undefined` cause properties via `getObjectNoUndefined` during priority-based cause merging.
+- **`eventStopPropagation`**: Marked stopped DOM events in `eventStoppedList` for downstream inspection via `isEventStopped`.
+- **`GeoFlag`**: Accepted `readonly string[]` code lists and resolved national country/language names via `GeoIntl.getInstance()`.
+- **Types & Metadata**: Regenerated `src/library.ts`, `dist/`, and AI type definitions (`ai-types-list/`), and refreshed `package.json` description/keywords.
+- **Dependencies**: Updated `@dxtmisha/media` dependency to `>=1.2.0`.
+
 ## [2.1.4] - 2026-11-08
 
 ### Changed

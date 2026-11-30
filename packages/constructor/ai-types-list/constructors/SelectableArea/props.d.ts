@@ -1,20 +1,20 @@
-// md5:18f033c42f9f7e526738117027d26aef true
+// md5:91cfcd6247e64f77fc465c4405206f90 true
 type SelectableAreaPropsToken = {};
 
-export type SelectableAreaPropsBasic = ModelPropsSelected & {
-    /** Disables selection functionality */
-    disabled?: boolean;
-    /** Active status for continuous selection */
-    active?: boolean;
-    /** Array or string of currently selected values */
-    selected?: string | string[];
-    /** HTML tag of the wrapper element */
-    tag?: string;
+export type SelectableAreaPropsBasic = ModelPropsSelected<string | string[]> & {
+  /** Disables selection functionality. */
+  disabled?: boolean;
+  /** Active status for continuous selection. */
+  active?: boolean;
+  /** Currently selected value or values. */
+  selected?: string | string[];
+  /** HTML tag of the wrapper element. */
+  tag?: string;
 };
 
 export type SelectableAreaProps = SelectableAreaPropsBasic & SelectableAreaPropsToken;
 
-/** Default property values for SelectableArea @keywords selectable-area, defaults */
+/** Default property values for selectable area. @keywords defaults, selectable-area */
 export declare const defaultsSelectableArea: {
-    tag: string;
+  tag: string;
 };

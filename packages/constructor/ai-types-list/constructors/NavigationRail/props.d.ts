@@ -1,47 +1,45 @@
-// md5:29bdf5f17f3ad68269e73485da69bbf2 true
+// md5:941b2fe5428097fdb521b2098fa2c307 true
 import type { ConstrBind, ListRecord, ListSelectedItem, ListSelectedList } from '@dxtmisha/functional';
+
 type NavigationRailPropsToken = {
     divider?: boolean;
 };
+
+/** Basic props interface for the NavigationRail component. @keywords navigation rail props basic */
 export type NavigationRailPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, NavigationItem extends NavigationItemPropsBasic = NavigationItemPropsBasic, NavigationRailItem extends NavigationRailItemPropsBasic = NavigationRailItemPropsBasic> = AriaRolePropsInclude & AriaMultiselectablePropsInclude & {
-    /** Currently focused item */
+    /** Currently focused item. */
     focus?: ListSelectedItem;
-    /** List of selected items */
+    /** List of selected items. */
     selected?: ListSelectedList;
-    /** Whether the list is disabled */
+    /** Whether the list is disabled. */
     disabled?: boolean;
-    /** Data list */
+    /** Data list. */
     list?: ListRecord<NavigationRailItem | NavigationItem>;
-    /** Key for the label in the data object */
+    /** Key for the label in the data object. */
     keyLabel?: string;
-    /** Key for the value in the data object */
+    /** Key for the value in the data object. */
     keyValue?: string;
-    /** HTML tag for the list */
+    /** HTML tag for the list. */
     tag?: 'div' | 'button' | 'a' | 'span' | string;
-    /** Whether to show dividers between items */
+    /** Whether to show dividers between items. */
     divider?: boolean;
-    /** Additional attributes for list items */
+    /** Additional attributes for list items. */
     itemAttrs?: ConstrBind<NavigationRailItem | NavigationItem>;
-    /** Attributes for the item management component */
+    /** Attributes for the item management component. */
     itemManagementAttrs?: ConstrBind<NavigationRailItem | NavigationItem>;
-    /** Attributes for the item menu component */
+    /** Attributes for the item menu component. */
     itemMenuAttrs?: ConstrBind<NavigationRailItem | NavigationItem>;
-    /** Icon for the right arrow */
+    /** Icon for the right arrow. */
     iconArrowRight?: IconValue<Icon>;
-    /** ARIA role for items */
+    /** ARIA role for items. */
     roleItem?: RoleType;
-    /** Tab index for keyboard navigation */
+    /** Tab index for keyboard navigation. */
     tabindex?: string | number;
-    /** Whether to enable external control */
+    /** Whether to enable external control. */
     control?: boolean;
 };
-/** Navigation rail component properties. @keywords navigation, rail, props */
+
 export type NavigationRailProps = NavigationRailPropsBasic & NavigationRailPropsToken;
-/** Default property values for navigation rail. @keywords navigation, rail, defaults */
-export declare const defaultsNavigationRail: {
-    keyLabel: string;
-    keyValue: string;
-    tag: string;
-    role: string;
-    tabindex: number;
-};
+
+/** Default property values for the NavigationRail component. @keywords navigation rail defaults */
+export declare const defaultsNavigationRail: NavigationRailProps;

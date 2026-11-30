@@ -1,19 +1,14 @@
-// md5:9c11df12844ede0af559e7ea319b2345 true
+// md5:07f53b8d0ddc74af17378efe9c79369a true
 export type ModalPropsToken = {
     imagePosition?: 'top' | 'left';
 };
-export type ModalPropsBasic<
-    Window extends WindowPropsBasic = WindowPropsBasic,
-    Bars extends BarsPropsBasic = BarsPropsBasic,
-    Actions extends ActionsPropsBasic = ActionsPropsBasic,
-    Image extends ImagePropsBasic = ImagePropsBasic
-> = WindowPropsInclude<Window> & BarsPropsInclude<Bars> & ActionsPropsInclude<Actions> & ImagePropsInclude<Image> & ModelPropsOpen & {
-    /** Whether the modal is open. @keywords modal, open, status */
+/** Base properties for Modal component combining window, bars, actions, image, and open state @keywords modal, props, basic */
+export type ModalPropsBasic<Window extends WindowPropsBasic = WindowPropsBasic, Bars extends BarsPropsBasic = BarsPropsBasic, Actions extends ActionsPropsBasic = ActionsPropsBasic, Image extends ImagePropsBasic = ImagePropsBasic> = WindowPropsInclude<Window> & BarsPropsInclude<Bars> & ActionsPropsInclude<Actions> & ImagePropsInclude<Image> & ModelPropsOpen & {
+    /** Whether the modal is open */
     open?: boolean;
 };
-/** Modal component props. @keywords modal, props */
 export type ModalProps = ModalPropsBasic & ModalPropsToken;
-/** Default values for modal component properties. @keywords modal, defaults */
+/** Default property values for Modal component @keywords modal, defaults */
 export declare const defaultsModal: {
     imagePosition: string;
     barsBackHide: boolean;

@@ -60,9 +60,9 @@
     "./ai-screenshot/*": "./ai-screenshot/*"
   },
   "dependencies": {
-    "@dxtmisha/figma": ">=0.1.4",
-    "@dxtmisha/functional-basic": ">=1.11.0",
-    "@dxtmisha/scripts": ">=1.2.1",
+    "@dxtmisha/figma": ">=0.1.5",
+    "@dxtmisha/functional-basic": ">=2.2.0",
+    "@dxtmisha/scripts": ">=1.7.5",
     "@figma/plugin-typings": ">=1.142.0"
   },
   "devDependencies": {},

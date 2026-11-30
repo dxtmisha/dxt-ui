@@ -1,8 +1,9 @@
-// md5:e1bd294449e91e385045575467c0f5ee true
+// md5:f6af93254c94e154707e94a89f06d05e true
 import type { NumberOrString } from '@dxtmisha/functional';
 
 type FormattedNumberPropsToken = {};
 
+/** Basic properties for FormattedNumber. @keywords formatted-number, props */
 export type FormattedNumberPropsBasic = {
     /** Value to format. */
     value?: NumberOrString;
@@ -16,10 +17,10 @@ export type FormattedNumberPropsBasic = {
     language?: string;
 };
 
-/** Properties for the formatted number component. @keywords formatted number, props */
+/** FormattedNumber component properties. @keywords formatted-number, props */
 export type FormattedNumberProps = FormattedNumberPropsBasic & FormattedNumberPropsToken;
 
-/** Default property values for formatted number. @keywords defaults, formatted number */
+/** Default values for FormattedNumber properties. @keywords formatted-number, defaults */
 export declare const defaultsFormattedNumber: {
     formatting: boolean;
 };

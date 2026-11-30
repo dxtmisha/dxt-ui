@@ -1,17 +1,15 @@
-// md5:51e541528958dd2819b5664a8ca37c32 true
+// md5:0d671a7771ae65dbc5f212e2bf92263f true
+import type { VNode } from 'vue';
 import type { ConstrClass } from '@dxtmisha/functional';
 
 export type DummyComponents = {};
-
 export type DummyEmits = {};
-
 export interface DummyExpose {}
-
 export interface DummySlots {
-  /** Default slot for the component. @keywords slot, default, template */
-  default?(props: any): any;
+    /** Default component slot. @keywords slot, default */
+    default?(props?: Record<string, unknown>): VNode[];
 }
-
 export type DummyClasses = {
-  main: ConstrClass;
+    /** Root element classes. @keywords root, class */
+    main: ConstrClass;
 };

@@ -45,7 +45,7 @@
   },
   "dependencies": {
     "@dxtmisha/cms-api": ">=0.0.0",
-    "@dxtmisha/functional-basic": ">=2.1.4",
+    "@dxtmisha/functional-basic": ">=2.2.0",
     "nitro": ">=3.0.261103-rc"
   },
   "devDependencies": {},

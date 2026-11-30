@@ -1,8 +1,6 @@
-// md5:3869002fa5d1937d2e0aab3b201257ae true
+// md5:970a7b77a01c40816b833f4e03fe142f true
 import type { Ref } from 'vue';
 import type { ConstrBind } from '@dxtmisha/functional';
-
-/** Window lifecycle status states @keywords window, status, lifecycle */
 export declare enum WindowStatusItem {
     display = "display",
     preparation = "preparation",
@@ -11,8 +9,6 @@ export declare enum WindowStatusItem {
     hide = "hide",
     close = "close"
 }
-
-/** Window behavior and appearance control items @keywords window, control, status */
 export declare enum WindowStatusControlItem {
     block = "block",
     blockChildren = "blockChildren",
@@ -24,14 +20,12 @@ export declare enum WindowStatusControlItem {
     controlActive = "controlActive",
     persistent = "persistent"
 }
-
 export type WindowEmitOptions = {
     id: string;
     element: HTMLDivElement;
     control: HTMLElement;
     open: boolean;
 };
-
 export type WindowClassesList = {
     block: string;
     blockChildren: string;
@@ -45,15 +39,11 @@ export type WindowClassesList = {
     controlActive: string;
     persistent: string;
 };
-
 export type WindowEventClickType = KeyboardEvent | MouseEvent | TouchEvent;
-
 export type WindowEventClick = (event: WindowEventClickType) => Promise<void>;
-
 export type WindowControlBasic = {
     classesWindow: WindowClassesList;
 };
-
 export type WindowControlItem = WindowControlBasic & {
     class: string;
     open: Ref<boolean>;
@@ -67,24 +57,20 @@ export type WindowControlItem = WindowControlBasic & {
         onContextmenu: WindowEventClick;
     };
 };
-
 export type WindowComponentInclude = {
     window?: object;
 };
-
 export type WindowEmitsInclude = {
     window: [options: WindowEmitOptions];
 };
-
 export interface WindowExposeInclude extends WindowExpose {
-    /** Returns reference to the window element @keywords window, element, expose */
+    /** Returns reference to the window element. @keywords window, element, expose */
     getWindowElement(): ConstrBind<WindowExpose> | undefined;
 }
-
 export type WindowPropsInclude<Window extends WindowPropsBasic = WindowPropsBasic> = {
     disabled?: boolean;
     autoClose?: boolean;
+    disableFocusReturn?: boolean;
     windowAttrs?: ConstrBind<Window>;
 };
-
 export declare const __WINDOW_TYPE_BODY_NAME = "--sys-type-body";

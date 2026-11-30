@@ -1,18 +1,15 @@
-// md5:7fcf2d70149014f6a9e68f66c6169178 true
-import type { ComputedRef } from 'vue';
+// md5:364dd8caa3afbfc4b59621cf77977dd4 true
 import type { ElementOrWindow } from '@dxtmisha/functional-basic';
-
-/** Headroom component incoming properties @keywords headroom, scroll, sticky, props */
+/** Configuration options for Headroom component. @keywords headroom, props, options */
 export type HeadroomPropsInclude = {
-    /** Target scrolling element or window selector */
+    /** Target scrolling element or selector. */
     scrollElement?: ElementOrWindow | string;
-    /** Hide element on scroll down and reveal on scroll up */
+    /** Hide element on scroll down and reveal on scroll up. */
     disappears?: boolean;
-    /** Transform threshold in pixels for transformation calculations */
+    /** Transformation threshold in pixels. */
     transformThreshold?: number;
 };
-
-/** Headroom scroll and state event payload @keywords headroom, event, payload, scroll */
+/** Scroll state and transformation metrics emitted by Headroom. @keywords headroom, event, payload, metrics */
 export type HeadroomEventItem = {
     value: number;
     disappearsValue: number;
@@ -22,18 +19,24 @@ export type HeadroomEventItem = {
     transformPercent: number;
     valueDifference: number;
 };
-
-/** Headroom component emitted events @keywords headroom, emits, events */
+/** Event emission signatures for Headroom. @keywords headroom, emits, events */
 export type HeadroomEmitsInclude = {
     headroomScroll: [event: HeadroomEventItem];
     headroomSticky: [event: HeadroomEventItem];
 };
-
-/** Exposed methods and properties for Headroom @keywords headroom, expose, api */
+/** Exposed methods and properties for Headroom. @keywords headroom, expose, api */
 export type HeadroomExposeInclude = {
-    isSticky: ComputedRef<boolean>;
-    /** Returns current headroom calculation state and values */
+    /** Returns whether the element is currently sticky. @keywords sticky, state */
+    isSticky: () => boolean;
+    /** Returns current scroll and transform metrics. @keywords metrics, values */
     getValues: () => HeadroomEventItem;
-    /** Triggers recalculation and updates headroom state */
+    /** Recalculates and updates headroom positioning. @keywords update, recalculate */
     update: () => void;
+};
+/** Element bounding metrics relative to the scroll container. @keywords headroom, rect, bounds */
+export type HeadroomElementRect = {
+    /** Element height in pixels. */
+    height: number;
+    /** Element top offset relative to scroll container in pixels. */
+    top: number;
 };

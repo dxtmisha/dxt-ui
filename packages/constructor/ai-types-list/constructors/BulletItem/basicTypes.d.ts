@@ -1,13 +1,11 @@
-// md5:1bd2133e9b394e1eb87ab8dc0b8c696f true
-import type { ConstrBind } from '@dxtmisha/functional';
-
-/** Components configuration for nested bullet items. @keywords bullet item, component include */
+// md5:18e9d0248a98e7f2108ab3ef021567ae true
+import type { ConstrBind, NumberOrString } from '@dxtmisha/functional';
+/** Components for nested bullet items. @keywords bullet, item, component */
 export type BulletItemComponentInclude = {
-    bulletItem?: object;
+  bulletItem?: object;
 };
-
-/** Properties configuration for nested bullet items. @keywords bullet item, props include */
+/** Properties for nested bullet items. @keywords bullet, item, props */
 export type BulletItemPropsInclude<BulletItemProps extends BulletItemPropsBasic = BulletItemPropsBasic> = {
-    list?: string[];
-    itemAttrs?: ConstrBind<BulletItemProps>;
+  list?: readonly NumberOrString[];
+  itemAttrs?: ConstrBind<BulletItemProps>;
 };

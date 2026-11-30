@@ -1,4 +1,4 @@
-// md5:8d5db1c07fef4303d7f75d84bd2f0bef true
+// md5:43ad17e8813ed170b58446787ec38b38 true
 type CropAreaPropsToken = {
     readonly?: boolean;
     disabled?: boolean;
@@ -7,18 +7,17 @@ type CropAreaPropsToken = {
     disabledBottom?: boolean;
     disabledLeft?: boolean;
 };
-/** Basic properties for crop area component. @keywords crop, area, properties */
-export type CropAreaPropsBasic = ModelProps<any> & FieldStepProps & {
-    /** Initial coordinate values [top, right, bottom, left]. */
+export type CropAreaPropsBasic = ModelProps<CropAreaCoordinator> & FieldStepProps & {
+    /** Initial coordinate values [top, right, bottom, left] @keywords coordinates */
     value?: CropAreaCoordinator;
-    /** Tab index order. */
+    /** Tab index order @keywords tabindex, accessibility */
     tabindex?: number | string;
-    /** HTML tag of the wrapper element. */
+    /** HTML tag of the wrapper element @keywords tag, element */
     tag?: string;
 };
-/** Incoming properties for crop area component. @keywords crop, area, props */
+/** Crop area component properties @keywords crop, area, properties */
 export type CropAreaProps = CropAreaPropsBasic & CropAreaPropsToken;
-/** Default property values for crop area component. @keywords crop, defaults */
+/** Default property values for crop area @keywords defaults, crop */
 export declare const defaultsCropArea: {
     min: number;
     step: number;

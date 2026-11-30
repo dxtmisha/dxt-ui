@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.6] - 2026-11-30
+
+### Changed
+- **Types**: Regenerated library exports (`src/library.ts`), build artifacts, and AI type declarations.
+- **Dependencies**: Updated `@dxtmisha/functional-basic` dependency to `>=2.2.0`.
+
 ## [0.1.5] - 2026-09-07
 
 ### Changed

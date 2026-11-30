@@ -1,20 +1,18 @@
-// md5:12b8f6f1a96197b237099d65ca316e23 true
+// md5:35a8f886cc5374ce31dd623e7bbdae40 true
+import type { VNode } from 'vue';
 import type { ConstrClass } from '@dxtmisha/functional';
 
 export type PlaceholderComponents = ImageComponentInclude & ActionsComponentInclude;
-
 export type PlaceholderEmits = ImageEmitsInclude & ActionsEmitsInclude;
-
 export interface PlaceholderExpose {}
-
 export interface PlaceholderSlots extends LabelSlots, DescriptionSlots {
-    context?(props: any): any;
+  /** Context slot inserted between description and actions @keywords slot, context */
+  context?(props?: Record<string, unknown>): VNode[];
 }
-
 export type PlaceholderClasses = {
-    main: ConstrClass;
-    image: string;
-    label: string;
-    description: string;
-    actions: string;
+  main: ConstrClass;
+  image: string;
+  label: string;
+  description: string;
+  actions: string;
 };

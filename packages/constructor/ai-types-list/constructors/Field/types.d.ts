@@ -1,21 +1,24 @@
-// md5:fff2f2bfd16b11a03ec97bec7429db26 true
+// md5:75e6c80c35072ea8fe1921d056bb6dba true
 import type { ConstrClass } from '@dxtmisha/functional';
 
+/** Required subcomponent dependencies for Field. @keywords field components */
 export type FieldComponents = IconComponentInclude & FieldLabelComponentInclude & FieldMessageComponentInclude & ProgressComponentInclude;
 
 export type FieldEmits = EventClickEmits;
 
 export interface FieldExpose {}
 
+/** Template slot definitions for Field. @keywords field slots */
 export interface FieldSlots extends CaptionSlots, PrefixSlots, SuffixSlots, FieldLabelSlotsInclude {
-  /** Slot for displaying content before the input area. @keywords leading, before */
+  /** Renders content preceding the input area. @keywords leading slot */
   leading?(props: FieldControl): any;
-  /** Slot for displaying content after the input area. @keywords trailing, after */
+  /** Renders content following the input area. @keywords trailing slot */
   trailing?(props: FieldControl): any;
-  /** Default slot for the input element. @keywords default, input */
+  /** Main slot for custom input elements. @keywords default slot */
   default?(props: FieldControl): any;
 }
 
+/** Class mapping for Field component elements. @keywords field classes */
 export type FieldClasses = {
   main: ConstrClass;
   body: string;

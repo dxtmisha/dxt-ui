@@ -1,18 +1,19 @@
-// md5:ab966ebcb49ac795c87ea4f846212ecc true
+// md5:4a80f78d906cfc77804dc55c64219cb6 true
 import type { ConstrBind } from '@dxtmisha/functional';
-export type AlertPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, AlertLink extends AlertLinkPropsBasic = AlertLinkPropsBasic, Actions extends ActionsPropsBasic = ActionsPropsBasic, Button extends ButtonPropsBasic = ButtonPropsBasic> = LabelProps & DescriptionProps & IconTrailingPropsInclude<Icon> & AlertLinkPropsInclude<AlertLink> & ActionsPropsInclude<Actions> & AriaRolePropsInclude & AriaLivePropsInclude & TextClosePropsInclude & {
-    /** Close button value or binding @keywords button, close */
-    button?: string | number | ConstrBind<Button>;
-    /** Close button icon name @keywords icon, close */
-    iconClose?: string;
-    /** Toggles close button visibility @keywords close, button */
-    closeButton?: boolean;
-};
-/** Properties for Alert component @keywords alert, props */
-export type AlertProps = AlertPropsBasic & {
+type AlertPropsToken = {
     itemCenter?: boolean;
 };
-/** Default property values for Alert @keywords alert, defaults */
+/** Base properties for Alert component @keywords alert, props */
+export type AlertPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, AlertLink extends AlertLinkPropsBasic = AlertLinkPropsBasic, Actions extends ActionsPropsBasic = ActionsPropsBasic, Button extends ButtonPropsBasic = ButtonPropsBasic> = LabelProps & DescriptionProps & IconTrailingPropsInclude<Icon> & AlertLinkPropsInclude<AlertLink> & ActionsPropsInclude<Actions> & AriaRolePropsInclude & AriaLivePropsInclude & TextClosePropsInclude & {
+    /** Trailing button value */
+    button?: string | number | ConstrBind<Button>;
+    /** Close button icon name */
+    iconClose?: string;
+    /** Shows the close button */
+    closeButton?: boolean;
+};
+export type AlertProps = AlertPropsBasic & AlertPropsToken;
+/** Default values for Alert properties @keywords alert, defaults */
 export declare const defaultsAlert: {
     itemCenter: boolean;
     role: string;

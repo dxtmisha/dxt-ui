@@ -1,37 +1,38 @@
-// md5:08eedaf7cacfe6d2d05d59950be17c9e true
+// md5:190c2e25646b45963594a2722f6e94b0 true
 import { type ConstrClass } from '@dxtmisha/functional';
 
-/** Sub-components required for Alert @keywords alert components */
+/** Components required for alert functionality. @keywords alert, components */
 export type AlertComponents = IconComponentInclude & ButtonComponentInclude & ActionsComponentInclude & AlertLinkComponentInclude;
 
-/** Event emits supported by Alert @keywords alert emits events */
+/** Alert event emissions. @keywords alert, emits, events */
 export type AlertEmits = AlertLinkEmitsInclude & ActionsEmitsInclude & EventClickEmits & {
-    close: [];
+  /** Triggered after close transition finishes. @keywords close, transition */
+  close: [];
 };
 
-/** Exposed instance interface for Alert @keywords alert expose */
-export interface AlertExpose {
-}
+export interface AlertExpose {}
 
-/** Available slots for Alert @keywords alert slots */
+/** Available alert template slots. @keywords alert, slots */
 export interface AlertSlots extends LabelSlots, DescriptionSlots {
-    trailing?(props: any): any;
-    body?(props: any): any;
+  /** Trailing content slot. @keywords trailing, slot */
+  trailing?(props: any): any;
+  /** Body content slot. @keywords body, slot */
+  body?(props: any): any;
 }
 
-/** CSS class names structure for Alert elements @keywords alert classes */
+/** CSS class names for alert sub-elements. @keywords alert, classes, styling */
 export type AlertClasses = {
-    main: ConstrClass;
-    icon: string;
-    trailing: string;
-    context: string;
-    label: string;
-    description: string;
-    body: string;
-    button: string;
-    buttons: string;
-    buttonClose: string;
-    links: string;
-    linksItem: string;
-    actions: string;
+  main: ConstrClass;
+  icon: string;
+  trailing: string;
+  context: string;
+  label: string;
+  description: string;
+  body: string;
+  button: string;
+  buttons: string;
+  buttonClose: string;
+  links: string;
+  linksItem: string;
+  actions: string;
 };

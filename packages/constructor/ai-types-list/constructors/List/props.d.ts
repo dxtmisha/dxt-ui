@@ -1,70 +1,71 @@
-// md5:18a1fcb1a5c522dd2be1f8d52fc2567f true
+// md5:4873dd5ae0cb8047e7bb749dde87fc34 true
 import type { ConstrBind, ListRecord, ListSelectedItem, ListSelectedList } from '@dxtmisha/functional';
 export type ListPropsToken = {
     axis?: 'x' | 'y';
     divider?: boolean;
 };
-export type ListPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, ListItem extends ListItemPropsBasic = ListItemPropsBasic, Input extends InputPropsBasic = InputPropsBasic> = AriaRolePropsInclude & AriaMultiselectablePropsInclude & TextNotFoundPropsInclude & {
-    /** Currently focused item @keywords focus, active */
+/** Basic properties for list components @keywords list, props */
+export type ListPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, ListItem extends ListItemPropsBasic = ListItemPropsBasic, Input extends InputPropsBasic = InputPropsBasic> = AriaRolePropsInclude & AriaMultiselectablePropsInclude & TextNotFoundPropsInclude & ListItemLazyPropsInclude & {
+    /** Currently focused item */
     focus?: ListSelectedItem;
-    /** List of selected items @keywords selected, selection */
+    /** List of selected items */
     selected?: ListSelectedList;
-    /** Whether the list is disabled @keywords disabled */
+    /** Whether the list is disabled */
     disabled?: boolean;
-    /** Whether to use simplified list rendering mode @keywords lite, performance */
+    /** Whether to use the simplified list mode */
     lite?: boolean;
-    /** Data list records @keywords data, items */
+    /** Data list */
     list?: ListRecord<ListItem>;
-    /** Threshold item count for enabling lite mode @keywords threshold, optimization */
+    /** Threshold for enabling lite mode */
     liteThreshold?: number;
-    /** Search query string to highlight matching text @keywords highlight, search */
+    /** Search string for highlighting */
     highlight?: string;
-    /** Minimum search length to trigger highlighting @keywords highlight, threshold */
+    /** Starting length for search highlighting */
     highlightLengthStart?: number;
-    /** Whether to display the search input @keywords search, filter */
+    /** Whether to show the search input */
     showSearch?: boolean;
-    /** Whether client-side filtering mode is enabled @keywords filter */
+    /** Whether to enable filtering mode */
     filterMode?: boolean;
-    /** Property key for item labels @keywords key, label */
+    /** Key for the label in the data object */
     keyLabel?: string;
-    /** Property key for item values @keywords key, value */
+    /** Key for the value in the data object */
     keyValue?: string;
-    /** Maximum number of items to display @keywords max, limit */
+    /** Maximum number of items */
     max?: string | number;
-    /** HTML tag for the container element @keywords tag, html */
+    /** HTML tag for the list */
     tag?: 'div' | 'button' | 'a' | 'span' | string;
-    /** Layout direction axis @keywords axis, layout, direction */
+    /** Layout axis */
     axis?: 'x' | 'y';
-    /** Whether to render dividers between items @keywords divider, separator */
+    /** Whether to show dividers between items */
     divider?: boolean;
-    /** Visual selection style @keywords style, selection */
+    /** Selection style */
     selectionStyle?: ListItem['selectionStyle'];
-    /** Additional attributes for list items @keywords attrs, item */
+    /** Additional attributes for list items */
     itemAttrs?: ConstrBind<ListItem>;
-    /** Additional attributes for item management component @keywords management, attrs */
+    /** Attributes for the item management component */
     itemManagementAttrs?: ConstrBind<ListItem>;
-    /** Additional attributes for item group component @keywords group, attrs */
+    /** Attributes for the item group component */
     itemGroupAttrs?: ConstrBind<ListItem>;
-    /** Additional attributes for item menu component @keywords menu, attrs */
+    /** Attributes for the item menu component */
     itemMenuAttrs?: ConstrBind<ListItem>;
-    /** Additional attributes for search input component @keywords search, input, attrs */
+    /** Additional attributes for the search input */
     inputSearchAttrs?: ConstrBind<Input>;
-    /** Icon for the down arrow indicator @keywords icon, arrow */
+    /** Icon for the down arrow */
     iconArrowDown?: IconValue<Icon>;
-    /** Icon for the right arrow indicator @keywords icon, arrow */
+    /** Icon for the right arrow */
     iconArrowRight?: IconValue<Icon>;
-    /** Icon for the search field @keywords icon, search */
+    /** Icon for the search */
     iconSearch?: IconValue<Icon>;
-    /** ARIA role for list items @keywords aria, role, a11y */
+    /** ARIA role for items */
     roleItem?: RoleType;
-    /** HTML tabindex attribute for keyboard navigation @keywords tabindex, focus, a11y */
+    /** Tab index for keyboard navigation */
     tabindex?: string | number;
-    /** Whether component is externally controlled @keywords control */
+    /** Whether to enable external control */
     control?: boolean;
 };
-/** Complete list component properties @keywords list, props */
+/** Component property definitions for lists @keywords list, props */
 export type ListProps = ListPropsBasic & ListPropsToken;
-/** Default configuration values for list component @keywords defaults, list */
+/** Default property values for the list component @keywords defaults, list */
 export declare const defaultsList: {
     axis: string;
     keyLabel: string;
@@ -72,4 +73,5 @@ export declare const defaultsList: {
     tag: string;
     role: string;
     tabindex: number;
+    lazyCacheHeight: boolean;
 };

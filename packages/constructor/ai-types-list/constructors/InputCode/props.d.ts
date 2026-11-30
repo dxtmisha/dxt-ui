@@ -1,23 +1,30 @@
-// md5:e6e2e36a1519d038cebc7d9894b678a9 true
+// md5:93580df6cb61670519bbbeaad1bfe917 true
 type InputCodePropsToken = {
     validation?: boolean;
 };
-/** Basic properties contract for the InputCode component. @keywords input-code, verification-code, otp, props */
+
+/** Basic properties for the InputCode component. @keywords input, code, otp, pin, verification */
 export type InputCodePropsBasic<InputCodeItem extends InputCodeItemPropsBasic = InputCodeItemPropsBasic, FieldLabel extends FieldLabelPropsBasic = FieldLabelPropsBasic, FieldMessage extends FieldMessagePropsBasic = FieldMessagePropsBasic> = InputCodeItemPropsInclude<InputCodeItem> & Omit<FieldLabelPropsInclude<FieldLabel>, 'counter' | 'counterShow' | 'counterTemplate' | 'counterId' | 'maxlength' | 'fieldCounterAttrs' | 'required'> & Omit<FieldMessagePropsInclude<FieldMessage>, 'counter' | 'counterShow' | 'counterTemplate' | 'counterId' | 'maxlength' | 'fieldCounterAttrs'> & ModelProps & {
-    /** Successful input status flag. */
+    /** Flag for successful input status. */
     success?: boolean;
-    /** Loading status flag. */
+    /** Flag for loading status. */
     loading?: boolean;
     /** Input code value. */
     value?: string;
     /** Code length. */
     length?: number;
 };
+
 export type InputCodeProps = InputCodePropsToken & InputCodePropsBasic;
-/** Default properties for the InputCode component. @keywords input-code, defaults, otp-config */
+
+/** Default configuration and property values for InputCode. @keywords defaults, input-code */
 export declare const defaultsInputCode: {
+    /** Default code length. */
     length: number;
+    /** Validation regular expression. */
     match: RegExp;
+    /** Autocomplete mode. */
     autocomplete: string;
+    /** Input mode hint for virtual keyboards. */
     inputMode: string;
 };

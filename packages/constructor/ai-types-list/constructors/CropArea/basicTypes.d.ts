@@ -1,34 +1,27 @@
-// md5:f1cfdcd4735f4ab3b8c74d1ca8b4c84c true
+// md5:b69e6094c8e31034d0ce1db95338d0e3 true
 import type { ConstrBind } from '@dxtmisha/functional';
-
-/** Coordinate array format [top, right, bottom, left] in percentages @keywords crop, coordinator, bounds */
+/** Coordinate array format [top, right, bottom, left] in percentages. @keywords crop, coordinator, bounds */
 export type CropAreaCoordinator = [number, number, number, number];
-
 export type CropAreaDirectionSingle = 'top' | 'right' | 'bottom' | 'left';
-
 export type CropAreaDirection = CropAreaDirectionSingle | 'right-top' | 'right-bottom' | 'left-top' | 'left-bottom' | 'center';
-
 export type CropAreaPositionItem = {
-    index: number;
-    opposite: number;
+  index: number;
+  opposite: number;
 };
-
 export type CropAreaPositionMap = Record<CropAreaDirectionSingle, CropAreaPositionItem>;
-
-/** Event parameters for crop area manipulation @keywords crop, event, direction, coordinator */
+/** Event payload for crop area resize and move interactions. @keywords crop, event, resize */
 export interface CropAreaEventParameters {
-    direction: CropAreaDirection;
-    value: number;
-    coordinator: CropAreaCoordinator;
+  direction: CropAreaDirection;
+  value: number;
+  coordinator: CropAreaCoordinator;
 }
-
 export type CropAreaComponentInclude = {
-    cropArea?: object;
+  cropArea?: object;
 };
-
-/** Props for embedding CropArea inside another component @keywords crop, props, include */
+/** Props for embedding CropArea inside parent components. @keywords crop, props, include */
 export type CropAreaPropsInclude<CropArea extends CropAreaPropsBasic = CropAreaPropsBasic> = {
-    cropAreaAttrs?: ConstrBind<CropArea>;
+  cropAreaAttrs?: ConstrBind<CropArea>;
 };
-
-export type CropAreaEmitsInclude = CropAreaEmits;
+export type CropAreaEmitsInclude = {
+  resize: [parameters: CropAreaEventParameters];
+};

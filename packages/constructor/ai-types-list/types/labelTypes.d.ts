@@ -1,4 +1,4 @@
-// md5:fa7ed89ed53c24c1229ac756d9c465b0 true
+// md5:de6e314a67b9912f343106a992df43b8 true
 import type { NumberOrString } from '@dxtmisha/functional';
 
 export interface LabelSlots {
@@ -18,14 +18,17 @@ export type LabelProps = {
     labelId?: string;
 };
 
+/** Numeric label configuration with optional localization and formatting. @keywords label, number, formatting */
 export type LabelNumberProps = LabelProps & {
     labelMax?: NumberOrString;
     formatting?: boolean;
     language?: string;
 };
 
+/** Highlighted label configuration with pattern matching and search capabilities. @keywords label, highlight, search */
 export type LabelHighlightProps = LabelProps & {
     highlight?: string;
     highlightLengthStart?: number;
     value?: any;
+    search?: string;
 };

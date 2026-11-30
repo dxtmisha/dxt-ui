@@ -1,7 +1,8 @@
-// md5:978b01324a9d6e3441df26ce03f4e3d6 true
+// md5:8181253891963dbc411cf6ffdb422df6 true
 type PlaceholderPropsToken = {};
+/** Basic properties for the Placeholder component. @keywords placeholder, props, basic */
 export type PlaceholderPropsBasic<Image extends ImagePropsBasic = ImagePropsBasic, Actions extends ActionsPropsBasic = ActionsPropsBasic> = ImagePropsInclude<Image> & LabelProps & DescriptionProps & ActionsPropsInclude<Actions>;
-/** Placeholder component properties. @keywords placeholder, props */
+/** Incoming properties for the Placeholder component. @keywords placeholder, props */
 export type PlaceholderProps = PlaceholderPropsBasic & PlaceholderPropsToken;
-/** Default properties for Placeholder component. @keywords placeholder, defaults */
+/** Default property values for Placeholder. @keywords placeholder, defaults */
 export declare const defaultsPlaceholder: {};

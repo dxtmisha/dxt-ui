@@ -1,16 +1,15 @@
-// md5:512a85859bf7fd555439aa5f195c303e true
+// md5:39508f38738b69a00fff7bbd5d07d23b true
 import type { ConstrClass } from '@dxtmisha/functional';
 
 export type SectionComponents = BlockComponents;
 export type SectionEmits = BlockEmits;
 export interface SectionExpose extends BlockExpose {}
 export interface SectionSlots extends BlockSlots {}
-
-/** CSS class list for the section component structure. @keywords section classes */
+/** CSS class names for Section component sub-elements. @keywords section classes styling */
 export type SectionClasses = {
-  main: ConstrClass;
-  headline: string;
-  header: string;
-  description: string;
-  body: string;
+    main: ConstrClass;
+    headline: string;
+    header: string;
+    description: string;
+    body: string;
 };

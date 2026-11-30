@@ -1,7 +1,7 @@
 {
   "name": "@dxtmisha/styles",
   "private": false,
-  "version": "1.0.14",
+  "version": "1.1.0",
   "type": "module",
   "description": "SCSS styles and utilities for DXT UI design system",
   "keywords": [
@@ -60,7 +60,7 @@
     "node": ">=20.0.0"
   },
   "peerDependencies": {
-    "sass": ">=1.105.1"
+    "sass": ">=1.108.2"
   },
   "peerDependenciesMeta": {
     "sass": {

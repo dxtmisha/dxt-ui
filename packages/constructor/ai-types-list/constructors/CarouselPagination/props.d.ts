@@ -1,9 +1,10 @@
-// md5:1f8b43fef588a02a184c9f80b878fbf3 true
+// md5:f8deea6b0ecea6b8f3f4cff95735ad45 true
 type CarouselPaginationPropsToken = {
     type?: 'bullets' | 'dots' | 'lines' | 'fraction' | 'progressbar';
     vertical?: boolean;
     dynamic?: boolean;
 };
+/** Basic incoming properties for CarouselPagination. @keywords carousel, pagination, props */
 export type CarouselPaginationPropsBasic = ModelPropsSelected<number | string> & TextPaginationPropsInclude & ControlProps & {
     /** Current active slide. */
     selected?: number | string;
@@ -18,9 +19,8 @@ export type CarouselPaginationPropsBasic = ModelPropsSelected<number | string> &
     /** Template for formatting fraction display (e.g. '[active] / [total]'). */
     template?: string;
 };
-/** Carousel pagination component properties. @keywords carousel, pagination, props */
 export type CarouselPaginationProps = CarouselPaginationPropsBasic & CarouselPaginationPropsToken;
-/** Default property values for carousel pagination. @keywords carousel, pagination, defaults */
+/** Default property values for CarouselPagination. @keywords carousel, pagination, defaults */
 export declare const defaultsCarouselPagination: {
     type: string;
     tag: string;

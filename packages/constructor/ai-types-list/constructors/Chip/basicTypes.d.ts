@@ -1,14 +1,11 @@
-// md5:c7febdb8c9a2cb236c60249d89604bd4 true
+// md5:ecec38603374bf9d9a4bde6240786e09 true
 import type { ConstrBind } from '@dxtmisha/functional';
 
-/** Component map for including the Chip component. @keywords chip, component, include */
 export type ChipComponentInclude = {
-    /** Chip component configuration. */
-    chip?: object;
+  chip?: object;
 };
 
-/** Props used to include and configure the Chip component. @keywords chip, props, include, attributes */
+/** Properties for embedding a Chip component with bound attributes. @keywords chip props include embed attrs */
 export type ChipPropsInclude<Chip extends ChipPropsBasic = ChipPropsBasic> = {
-    /** Additional attributes for the Chip component. */
-    chipAttrs?: ConstrBind<Chip>;
+  chipAttrs?: ConstrBind<Chip>;
 };

@@ -1,35 +1,29 @@
-// md5:95603fd8efd8fc728af58ede005858b6 true
-import type { ConstrClass, ListList, ListNames } from '@dxtmisha/functional';
-
+// md5:e82cef3893a65922b7275f1e4ae86ae2 true
+import type { ConstrClass, ListDataItem, ListList, ListNames } from '@dxtmisha/functional';
 export type ListComponents = ListItemComponentInclude & ListGroupComponentInclude & ListMenuComponentInclude & InputComponentInclude;
-
 export type ListEmits = EventClickEmits & {
-    close: [];
+  close: [];
 };
-
-/** List component expose methods. @keywords list, expose, api */
 export interface ListExpose {
-    /** Checks whether at least one item is selected. @keywords isSelected, selection, check */
-    isSelected(): boolean;
-    /** Returns list of selected elements. @keywords getSelectedList, selected, items */
-    getSelectedList(): ListList;
-    /** Returns names of selected elements. @keywords getSelectedNames, names, labels */
-    getSelectedNames(): ListNames;
-    /** Returns values of selected elements. @keywords getSelectedValues, values */
-    getSelectedValues(): any[];
+  /** Checks if at least one item is selected. @keywords selected, check, state */
+  isSelected(): boolean;
+  /** Retrieves the list of selected elements. @keywords selected, list, items */
+  getSelectedList(): ListList;
+  /** Retrieves the names of selected elements. @keywords selected, names, labels */
+  getSelectedNames(): ListNames;
+  /** Retrieves the values of selected elements. @keywords selected, values, data */
+  getSelectedValues(): ListDataItem['value'][];
 }
-
 export type ListSlots = Record<string, (props: any) => any>;
-
 export type ListClasses = {
-    main: ConstrClass;
-    space: string;
-    line: string;
-    subtitle: string;
-    html: string;
-    management: string;
-    group: string;
-    menu: string;
-    filterInput: string;
-    none: string;
+  main: ConstrClass;
+  space: string;
+  line: string;
+  subtitle: string;
+  html: string;
+  management: string;
+  group: string;
+  menu: string;
+  filterInput: string;
+  none: string;
 };

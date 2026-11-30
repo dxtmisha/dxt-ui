@@ -1,12 +1,11 @@
-// md5:34ad6d833f8f7eba3cdc56b2dc9aadb3 true
+// md5:bdb67354c8a1b7a063af3bad65bdbf3e true
 type TextLabelPropsToken = {};
 export type TextLabelPropsBasic = LabelProps & {
-  /** HTML tag used to wrap the text. @keywords html tag, wrapper */
-  tag?: string;
+    /** HTML tag for wrapping the text. @keywords html, tag, wrapper */
+    tag?: string;
 };
-/** Properties for the TextLabel component. @keywords text label, props */
 export type TextLabelProps = TextLabelPropsBasic & TextLabelPropsToken;
-/** Default property values for TextLabel. @keywords defaults, text label */
+/** Default properties for TextLabel. @keywords default, text label */
 export declare const defaultsTextLabel: {
-  tag: string;
+    tag: string;
 };

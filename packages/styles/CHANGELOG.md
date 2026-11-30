@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0] - 2026-11-30
+
+### Added
+- **`mediaForcedColors` Mixin**: Added `@mixin mediaForcedColors()` (`src/styles/media.scss`) wrapping `@media (forced-colors: active)` for Windows High Contrast / forced colors support and documented it in `ai-resources/mixins.md`.
+
+### Changed
+- **`initDir` Mixin (`src/styles/dir.scss`)**: Extended direction custom property selectors from `html` / `html[dir="rtl"]` to also match nested `[dir="ltr"]`, `.dir-ltr`, `[dir="rtl"]`, and `.dir-rtl` subtrees.
+- **Types**: Updated AI prompt metadata (`ai-types-list/resources/mixins.json`).
+- **Dependencies**: Updated `peerDependencies` `sass` (`>=1.108.2`).
+
 ## [1.0.14] - 2026-10-19
 
 ### Added

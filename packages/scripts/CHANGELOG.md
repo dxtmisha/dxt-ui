@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.7.5] - 2026-11-30
+
+### Fixed
+- **`LibraryList.getRegName`**: Replaced `.replace('-', '-?')` with `.replace(/-/g, '-?')` (`src/classes/Library/LibraryList.ts`) so multi-word component names (e.g., `input-phone-dial-code`) generate complete auto-import regular expressions, with regression test coverage in `LibraryList.test.ts`.
+
+### Changed
+- **LF Line Ending Normalization**: Normalized generated file line endings from CRLF (`\r\n`) to LF (`\n`) in `PropertiesFile.writeByPath`, `StylesTool.join`, `PropertiesScss`, `Styles`, `StylesRoot`, `DesignComponent`, `DesignConstructor`, `DesignConstructors`, `DesignReplace`, `DesignWiki`, `LibraryAiWiki`, `LibraryExport`, `LibraryItems`, `LibraryList`, and `LibraryTypes`, with updated unit tests.
+- **AI Prompt Templates**: Clarified mandatory per-task `ai-resources/*.md` re-study rules in `src/media/templates/prompts/aiPromptAgents.en.md` and `aiPromptAgents.ru.md`.
+- **Dependencies**:
+  - Updated `dependencies`: `@dxtmisha/functional` (`>=2.4.0`), `@dxtmisha/functional-basic` (`>=2.2.0`), `@dxtmisha/media` (`>=1.2.0`).
+  - Updated `peerDependencies`: `@dxtmisha/wiki` (`>=1.3.0`), `@ai-sdk/xai` (`>=5.0.46`), `@anthropic-ai/claude-agent-sdk` (`>=0.3.325`), `@anthropic-ai/sdk` (`>=1.8.0`), `@google/genai` (`>=3.3.0`), `@napi-rs/canvas` (`>=1.1.1`), `ai` (`>=7.0.173`), and `openai` (`>=7.57.0`).
+
 ## [1.7.4] - 2026-11-15
 
 ### Changed

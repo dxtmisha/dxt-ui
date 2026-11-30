@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.23] - 2026-11-30
+
+### Fixed
+- **`uiIdClient` & `uiIdServer`**: Called `resetGetElementId()` before `initGetElementId()` in `src/functions/uiIdClient.ts` and `src/functions/uiIdServer.ts` to ensure deterministic element ID generator re-initialization.
+
+### Changed
+- **Documentation & Types**: Updated client entry import paths in `README.md` and setup MDX guides (`setup.en.mdx`, `setup.ru.mdx`, `setup.vi.mdx`) to `@dxtmisha/nitro-basic/client`, and updated AI type declarations (`ai-types-list/functions/uiCookieStorage.d.ts`).
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.4.0`), `@dxtmisha/functional-basic` (`>=2.2.0`), `nitro` (`>=3.0.261103-rc`), `vue` (`>=3.5.45`), and `vue-router` (`>=5.5.1`).
+
 ## [0.1.22] - 2026-11-09
 
 ### Added

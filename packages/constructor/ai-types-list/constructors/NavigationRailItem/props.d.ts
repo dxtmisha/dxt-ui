@@ -1,4 +1,5 @@
-// md5:127e3c1df6cb93633a8287962637719a true
+// md5:47c5230849df29bd656d79a44a3fea82 true
+/** Token properties for NavigationRailItem. @keywords navigation-rail, token, state */
 export type NavigationRailItemPropsToken = {
     focus?: boolean;
     open?: boolean;
@@ -7,21 +8,28 @@ export type NavigationRailItemPropsToken = {
     disabled?: boolean;
     divider?: boolean;
 };
-/** Navigation rail item base properties. @keywords navigation, rail, item, props */
+/** Base properties for NavigationRailItem component. @keywords navigation-rail, item, props */
 export type NavigationRailItemPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Badge extends BadgePropsBasic = BadgePropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic> = LabelProps & IconPropsInclude<Icon> & BadgePropsInclude<Badge> & ProgressPropsInclude<Progress> & SkeletonPropsInclude & EnabledProps & EventClickProps & AriaRolePropsInclude & {
-    index?: any;
+    /** Target URL for link navigation. */
     href?: string;
+    /** HTML tag used to render the item element. */
     tag?: 'button' | 'a' | 'span' | 'li' | 'div' | string;
+    /** Whether to render a divider. */
     divider?: boolean;
+    /** Selection indicator style. */
     selectionStyle?: 'radio' | 'checkbox' | 'checkmark' | 'none';
+    /** Tab index for keyboard navigation. */
     tabindex?: number | string;
+    /** Item type identifier. */
     type?: string;
+    /** Parent item identifier. */
     parent?: string;
+    /** Identifier of the parent list. */
     listId?: number;
 };
-/** Combined navigation rail item properties. @keywords navigation, rail, item, props */
+/** Complete properties for NavigationRailItem component. @keywords navigation-rail, item, props */
 export type NavigationRailItemProps = NavigationRailItemPropsBasic & NavigationRailItemPropsToken;
-/** Default properties for navigation rail item. @keywords navigation, rail, item, defaults */
+/** Default property values for NavigationRailItem. @keywords navigation-rail, defaults */
 export declare const defaultsNavigationRailItem: {
     tabindex: string;
     role: string;

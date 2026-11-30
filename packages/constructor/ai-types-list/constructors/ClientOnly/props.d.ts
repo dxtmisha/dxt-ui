@@ -1,9 +1,8 @@
-// md5:0a0a40ac547ed890536f7ee0cda1e0fb true
+// md5:e241d4c7744cd8fab22e980bf771674a true
 type ClientOnlyPropsToken = {};
 export type ClientOnlyPropsBasic = ClientOnlyPropsInclude;
-/** Properties for client-only rendering. @keywords client only props */
 export type ClientOnlyProps = ClientOnlyPropsBasic & ClientOnlyPropsToken;
-/** Default values for client-only properties. @keywords defaults client only */
+/** Default properties for the ClientOnly component. @keywords clientOnly, defaults */
 export declare const defaultsClientOnly: {
     clientOnly: boolean;
 };

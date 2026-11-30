@@ -1,16 +1,16 @@
-// md5:65c59733bcd3bf1774991883a3356f0e true
+// md5:5082d051aa07835a2f6f898c5f26c0bc true
 type ImageCropPropsToken = {
     disabled?: boolean;
     readonly?: boolean;
 };
-/** Base properties for image cropping component @keywords image, crop, coordinates */
-export type ImageCropPropsBasic<Image extends ImagePropsBasic = ImagePropsBasic, CropArea extends CropAreaPropsBasic = CropAreaPropsBasic> = CropAreaPropsInclude<CropArea> & ImagePropsInclude<Image> & ModelProps<any> & {
-    /** Initial or current crop coordinates [top, right, bottom, left] */
+/** Image crop component basic properties. @keywords image, crop, properties */
+export type ImageCropPropsBasic<Image extends ImagePropsBasic = ImagePropsBasic, CropArea extends CropAreaPropsBasic = CropAreaPropsBasic> = CropAreaPropsInclude<CropArea> & ImagePropsInclude<Image> & ModelProps<CropAreaCoordinator> & {
+    /** Initial or current crop coordinates [top, right, bottom, left]. */
     value?: CropAreaCoordinator;
-    /** Alternative text for image */
+    /** Alternative text for the image. */
     alt?: string;
 };
-/** Image crop component properties @keywords image, crop, props */
+/** Image crop component properties. @keywords image, crop, props */
 export type ImageCropProps = ImageCropPropsBasic & ImageCropPropsToken;
-/** Default properties for image crop component @keywords defaults, image, crop */
+/** Default property values for image crop. @keywords image, crop, defaults */
 export declare const defaultsImageCrop: {};

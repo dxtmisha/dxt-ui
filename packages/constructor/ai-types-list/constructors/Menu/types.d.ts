@@ -1,4 +1,4 @@
-// md5:717419afd5f0117262791aa7a45b5250 true
+// md5:46dd4999c6c18945573740630c4d233d true
 import type { ConstrClass, NumberOrStringOrBoolean } from '@dxtmisha/functional';
 
 /** Components required for menu operation. @keywords menu, components, include */
@@ -6,33 +6,33 @@ export type MenuComponents = ListComponentInclude & BarsComponentInclude & Windo
 
 /** Available menu events. @keywords menu, emits, events */
 export type MenuEmits = BarsEmitsInclude & EventClickEmits & WindowEmitsInclude & ModelEmitsSelected & {
-    /** Emitted on value update. @keywords update, value, change */
+    /** Event emitted when the value is updated. @keywords update, value */
     updateValue: [
         value?: NumberOrStringOrBoolean
     ];
-    /** Emitted on slot click. @keywords click, slot, trigger */
+    /** Event emitted on slot click. @keywords click, slot */
     clickSlot: [
         value?: string
     ];
 };
 
-/** Public methods and properties exposed by the menu component. @keywords menu, expose, methods */
+/** Exposed methods and properties for menu component. @keywords menu, expose, api */
 export interface MenuExpose extends WindowExposeInclude, ListExpose {
-    /** Returns the loading state of the menu. @keywords loading, state, status */
+    /** Checks whether data is currently loading. @keywords loading, status, state */
     loading(): boolean;
-    /** Switches to the previous menu item. @keywords previous, navigate, back */
+    /** Switches to the previous item. @keywords previous, navigate, item */
     previous(): NumberOrStringOrBoolean | undefined;
-    /** Switches to the next menu item. @keywords next, navigate, forward */
+    /** Switches to the next item. @keywords next, navigate, item */
     next(): NumberOrStringOrBoolean | undefined;
 }
 
-/** Available menu slot templates. @keywords menu, slots */
+/** Available menu slots. @keywords menu, slots */
 export type MenuSlots = ListSlots & MenuSlotInclude & {
-    /** Window management control slot. @keywords control, slot, window */
+    /** Control slot for window management. @keywords control, slot, window */
     control?(props: MenuControlItem): any;
 };
 
-/** CSS classes for menu sub-elements. @keywords menu, classes, style */
+/** Menu subclass style mappings. @keywords menu, classes, styles */
 export type MenuClasses = {
     main: ConstrClass;
     bars: string;

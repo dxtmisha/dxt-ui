@@ -1,23 +1,15 @@
-// md5:735d741213d45c1c173925d4c101a965 true
+// md5:410252b3201a6accee11a147f4ca2704 true
 import type { ConstrBind, ListRecord, NumberOrString } from '@dxtmisha/functional';
 
 export type TabsNavigationIdsList = Record<NumberOrString, string>;
 
-/** Type for including the TabsNavigation component. */
 export type TabsNavigationComponentInclude = {
-  /** TabsNavigation component. */
-  tabsNavigation?: object;
+    tabsNavigation?: object;
 };
 
-/** Type for including TabsNavigation properties. */
-export type TabsNavigationPropsInclude<
-  TabItem extends TabItemPropsBasic = TabItemPropsBasic,
-  TabsNavigation extends TabsNavigationPropsBasic = TabsNavigationPropsBasic
-> = {
-  /** Tabs list or TabsNavigation properties. */
-  tabs?: ListRecord<TabItem> | ConstrBind<TabsNavigation>;
-  /** Attributes for tabs. */
-  tabItemAttrs?: ConstrBind<TabItem>;
-  /** Attributes for TabsNavigation. */
-  tabsNavigationAttrs?: ConstrBind<TabsNavigation>;
+/** Properties for integrating TabsNavigation component. @keywords tabs, navigation, props */
+export type TabsNavigationPropsInclude<TabItem extends TabItemPropsBasic = TabItemPropsBasic, TabsNavigation extends TabsNavigationPropsBasic = TabsNavigationPropsBasic> = {
+    tabs?: ListRecord<TabItem> | ConstrBind<TabsNavigation>;
+    tabItemAttrs?: ConstrBind<TabItem>;
+    tabsNavigationAttrs?: ConstrBind<TabsNavigation>;
 };

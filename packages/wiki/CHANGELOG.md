@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.0] - 2026-11-30
+
+### Added
+- **Bilingual MDX Documentation**: Added English and Russian MDX documentation pages for `FieldCounter` (`accessibility`), `Icon` (`dynamic`), `InputFileDropzone` (`event.reject`), `InputPhone` (`countryReadonly`), `ListMenu` (`slots`), `TableFlexRecord` (`lazy`), `TableRecord` (`isFoot`), and `Tooltip` (`expose.toggle`).
+- **Interactive Storybook Test Stories**: Expanded interactive stories and automated `play` interaction tests across audited UI components.
+
+### Changed
+- **Component Descriptions & Property Controls**: Updated wiki property metadata, descriptions, and MDX documentation across the full component catalog (`Accordion` through `Window`) to stay in sync with `@dxtmisha/constructor` and `@dxtmisha/d1`.
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.4.0`), `@dxtmisha/functional-basic` (`>=2.2.0`), `@dxtmisha/styles` (`>=1.1.0`), `@storybook/addon-docs` (`>=10.6.7`), and `vue` (`>=3.5.45`).
+
 ## [1.2.0] - 2026-11-09
 
 ### Added

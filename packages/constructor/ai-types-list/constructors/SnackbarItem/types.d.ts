@@ -1,37 +1,35 @@
-// md5:f4cf3e69cafe3a3d32cb6d85d9cd9e51 true
+// md5:add2a51e7d6d89ca258e0297cf29d660 true
 import type { ConstrClass } from '@dxtmisha/functional';
 
-/** Component dependencies required for snackbar item @keywords snackbar, components */
+/** Component dependencies for snackbar item. @keywords snackbar, components */
 export type SnackbarItemComponents = IconComponentInclude & ButtonComponentInclude & ActionsComponentInclude;
 
-/** Event definitions for snackbar item @keywords events, emits, close */
+/** Emitted events for snackbar item. @keywords snackbar, events, emits */
 export type SnackbarItemEmits = ActionsEmitsInclude & EventClickEmits & {
-    /** Triggered when the notification is closed */
-    close: [
-        value: string | undefined
-    ];
+  /** Event triggered when notification is closed. @keywords close, dismiss */
+  close: [value: string | undefined];
 };
 
-export interface SnackbarItemExpose {
-}
+export interface SnackbarItemExpose {}
 
-/** Slot definitions for snackbar item @keywords slots */
+/** Available template slots for snackbar item. @keywords snackbar, slots */
 export interface SnackbarItemSlots extends LabelSlots, DescriptionSlots {
-    /** Notification body content slot */
-    body?(props: any): any;
+  /** Notification body content slot. @keywords body, content */
+  body?(props: any): any;
 }
 
-/** CSS class map for snackbar item sub-elements @keywords classes, styles */
+/** CSS class names structure for snackbar item elements. @keywords snackbar, classes, styles */
 export type SnackbarItemClasses = {
-    main: ConstrClass;
-    tool: string;
-    icon: string;
-    trailing: string;
-    context: string;
-    label: string;
-    description: string;
-    body: string;
-    button: string;
-    close: string;
-    actions: string;
+  /** Main root element classes. @keywords root, main */
+  main: ConstrClass;
+  tool: string;
+  icon: string;
+  trailing: string;
+  context: string;
+  label: string;
+  description: string;
+  body: string;
+  button: string;
+  close: string;
+  actions: string;
 };

@@ -1,4 +1,4 @@
-// md5:d0ca156d19c2e9bbcd2f75441aea7922 true
+// md5:e249dda1d7e539e0471bfb4ff94fc551 true
 type NavigationItemPropsToken = {
     focus?: boolean;
     open?: boolean;
@@ -11,16 +11,9 @@ type NavigationItemPropsToken = {
     fill?: string | 'custom';
     divider?: boolean;
 };
-/** Basic properties for the NavigationItem component. @keywords navigation, item, props */
+/** Basic properties for NavigationItem component. @keywords navigation, item, props */
 export type NavigationItemPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Badge extends BadgePropsBasic = BadgePropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic, Checkbox extends CheckboxPropsBasic = CheckboxPropsBasic, Radio extends RadioPropsBasic = RadioPropsBasic> = ListItemPropsBasic<Icon, Badge, Progress, Checkbox, Radio>;
-/** NavigationItem component properties. @keywords navigation, item, properties */
+/** Incoming properties for NavigationItem component. @keywords navigation, item, props */
 export type NavigationItemProps = NavigationItemPropsBasic & NavigationItemPropsToken;
-/** Default property values for the NavigationItem component. @keywords defaults, navigation, item */
-export declare const defaultsNavigationItem: {
-    iconAlign: string;
-    controlPosition: string;
-    tag: string;
-    tabindex: string;
-    role: string;
-    selectionStyle: string;
-};
+/** Default property values for NavigationItem. @keywords navigation, item, defaults */
+export declare const defaultsNavigationItem: NavigationItemProps;

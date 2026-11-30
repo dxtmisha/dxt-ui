@@ -1,10 +1,10 @@
-// md5:643bf2ad53096b84f5f8629d27e64f3b true
-/** Static facade dispatching errors via ErrorCenter and throwing ErrorCenterError using request-isolated instances. @keywords error center throw static facade */
+// md5:690b973a78176c921e5fd6efb55368e2 true
+/** Static facade for dispatching errors through ErrorCenter and throwing ErrorCenterError. @keywords error facade, error dispatch, error center */
 export declare class ErrorCenterThrow {
-    /** Returns the ErrorCenterThrowInstance for the active storage context. @keywords error center throw instance context */
+    /** Returns the ErrorCenterThrowInstance for the active storage context. @keywords get instance, context, error throw instance */
     static getItem(): ErrorCenterThrowInstance;
-    /** Triggers ErrorCenter error handling for a group and throws an ErrorCenterError. @keywords throw error center cause dispatch */
-    static on<D = unknown>(cause: ErrorCenterCauseItem<D>, options?: ErrorOptions): never;
-    /** Handles a caught error and throws an ErrorCenterError without double-reporting existing instances. @keywords handle caught error center throw */
+    /** Handles a caught error without double-reporting ErrorCenterError instances, preserving cause. @keywords handle error, catch error, rethrow */
     static handle<D = unknown>(cause: ErrorCenterCauseItem<D>, error?: unknown, options?: ErrorOptions): never;
+    /** Triggers error handling in ErrorCenter and throws an ErrorCenterError. @keywords dispatch error, trigger error, throw */
+    static on<D = unknown>(cause: ErrorCenterCauseItem<D>, options?: ErrorOptions): never;
 }

@@ -1,19 +1,16 @@
-// md5:e3ccda16d10e7cd8a45807727724c003 true
+// md5:1e623a1c6742c0afc7b287ba3d117c79 true
 import type { ConstrClass } from '@dxtmisha/functional';
 
 export type CropAreaComponents = {};
 
-export type CropAreaEmits = ModelEmits<any> & {
-    /** Event emitted during resizing or moving. @keywords resize, move, event */
-    resize: [parameters: CropAreaEventParameters];
-};
+export type CropAreaEmits = ModelEmits<CropAreaCoordinator> & CropAreaEmitsInclude;
 
 export interface CropAreaExpose {
-    /** Gets current coordinator array [top, right, bottom, left]. @keywords coordinator, get */
+    /** Returns current coordinator array [top, right, bottom, left] @keywords get, coordinator, coordinates */
     get: () => CropAreaCoordinator;
-    /** Sets coordinator values. @keywords coordinator, set */
+    /** Sets coordinator values @keywords set, coordinator, coordinates */
     set: (coordinator: CropAreaCoordinator) => void;
-    /** Resets coordinator values to defaults. @keywords reset, default */
+    /** Resets coordinator values to defaults @keywords reset, coordinator, defaults */
     reset: () => void;
 }
 

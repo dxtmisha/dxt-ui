@@ -1,13 +1,14 @@
-// md5:314691c53f050e6e4a3339d721b1cbc4 true
+// md5:c5b0c7525dad34f22c2377d8a2f97736 true
+import type { VNode } from 'vue';
 import type { ConstrBind } from '@dxtmisha/functional';
 
-/** Components required for Header integration. @keywords header, component, include */
+/** Connected components required for Header. @keywords header, component */
 export type HeaderComponentInclude = {
   /** Header component. */
   header?: object;
 };
 
-/** Inclusion props for Header configuration. @keywords header, props, include */
+/** Props configuration for Header integration. @keywords header, props */
 export type HeaderPropsInclude<Icon extends IconPropsBasic = IconPropsBasic, Header extends HeaderPropsBasic = HeaderPropsBasic> = LabelProps & CaptionProps & IconPropsInclude<Icon> & {
   /** HTML tag for the header section. */
   tagHeader?: string;
@@ -15,8 +16,8 @@ export type HeaderPropsInclude<Icon extends IconPropsBasic = IconPropsBasic, Hea
   headerAttrs?: ConstrBind<Header>;
 };
 
-/** Slots configuration for Header component. @keywords header, slots, include */
+/** Slot definitions for Header integration. @keywords header, slots */
 export interface HeaderSlotsInclude extends LabelAlternativeSlots, CaptionSlots {
-  /** Slot for trailing content. */
-  trailing?(props: any): any;
+  /** Slot for trailing content. @keywords slot, trailing */
+  trailing?(props?: Record<string, unknown>): VNode[];
 }

@@ -1,12 +1,12 @@
-// md5:2da741697be7846870d919f1266acd14 true
+// md5:75cea469fa320900a13ea110cc8d7767 true
 type SegmentControlPropsToken = {
     divider?: boolean;
 };
-export type SegmentControlPropsBasic<TabItem extends TabItemPropsBasic = TabItemPropsBasic> = TabsNavigationPropsBasic<TabItem>;
-/** Segment control component properties. @keywords segment, control, props */
+/** Base properties for SegmentControl. @keywords segment, control, tabs, navigation, props */
+export type SegmentControlPropsBasic<SegmentControlItem extends SegmentControlItemPropsBasic = SegmentControlItemPropsBasic, HorizontalScroll extends HorizontalScrollPropsBasic = HorizontalScrollPropsBasic> = TabsNavigationPropsBasic<SegmentControlItem, HorizontalScroll>;
 export type SegmentControlProps = SegmentControlPropsBasic & SegmentControlPropsToken;
-/** Default properties for segment control component. @keywords segment, control, defaults */
+/** Default property values for SegmentControl. @keywords segment, control, defaults */
 export declare const defaultsSegmentControl: {
-    horizontalScrollAlign: boolean;
+    horizontalScrollAlign: "block";
     horizontalScrollBleed: boolean;
 };

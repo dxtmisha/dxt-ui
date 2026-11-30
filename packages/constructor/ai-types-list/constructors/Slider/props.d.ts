@@ -1,15 +1,20 @@
-// md5:a78691aa49d2e79d7a13c30f28a30930 true
+// md5:b3d72fe4826bedf4b3bf609a45881795 true
 import type { ListRecord, NumberOrString } from '@dxtmisha/functional';
+
 type SliderPropsToken = {
     selected?: boolean;
     disabled?: boolean;
     vertical?: boolean;
 };
-/** Basic properties for the Slider component. @keywords slider, props, basic */
-export type SliderPropsBasic = ModelProps & FieldStepProps & EnabledProps & SkeletonPropsInclude & {
+
+/** Base properties for the Slider component. @keywords slider, props, input, range */
+export type SliderPropsBasic = ModelProps<number | string | [
+    number | string,
+    number | string
+]> & FieldStepProps & EnabledProps & SkeletonPropsInclude & {
     /** Input field name. */
     name?: string;
-    /** Current value or range. */
+    /** Current slider value or range tuple. */
     value?: SliderValueProp;
     /** List of marks or tick values. */
     marks?: ListRecord<SliderMarkItem> | number[];
@@ -19,11 +24,11 @@ export type SliderPropsBasic = ModelProps & FieldStepProps & EnabledProps & Skel
     keyLabel?: string;
     /** Property key for value. */
     keyValue?: string;
-    /** Required input state. */
+    /** Required state indicator. */
     required?: boolean;
-    /** Dual-thumb range selection mode. */
+    /** Range selection mode with two thumbs. */
     multiple?: boolean;
-    /** Minimum distance between thumbs in range mode. */
+    /** Minimum required distance between thumbs in range mode. */
     minimumDistance?: NumberOrString;
     /** Vertical layout orientation. */
     vertical?: boolean;
@@ -32,9 +37,11 @@ export type SliderPropsBasic = ModelProps & FieldStepProps & EnabledProps & Skel
     /** Additional attributes for the input element. */
     inputAttrs?: Partial<HTMLInputElement>;
 };
-/** Incoming properties for the Slider component. @keywords slider, props */
+
+/** Combined incoming properties for the Slider component. @keywords slider, props */
 export type SliderProps = SliderPropsBasic & SliderPropsToken;
-/** Default property values for the Slider component. @keywords slider, defaults */
+
+/** Default property values for the Slider component. @keywords slider, defaults, configuration */
 export declare const defaultsSlider: {
     keyLabel: string;
     keyValue: string;

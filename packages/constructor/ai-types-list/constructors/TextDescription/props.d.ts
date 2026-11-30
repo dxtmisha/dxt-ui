@@ -1,12 +1,12 @@
-// md5:fe30ba1501f5b8f11285cf3457d075af true
+// md5:bfd11226481b30bbefbc010dce70525b true
 type TextDescriptionPropsToken = {};
 export type TextDescriptionPropsBasic = DescriptionProps & {
-    /** HTML tag for wrapping the description @keywords tag, wrapper */
-    tag?: string;
+  /** HTML tag for wrapping the description. */
+  tag?: string;
 };
-/** Incoming properties for the text description component. @keywords text, description, props */
+/** Properties for the TextDescription component. @keywords text, description, props */
 export type TextDescriptionProps = TextDescriptionPropsBasic & TextDescriptionPropsToken;
-/** Default properties for text description. @keywords defaults, text, description */
+/** Default values for TextDescription properties. @keywords text, description, defaults */
 export declare const defaultsTextDescription: {
-    tag: string;
+  tag: string;
 };

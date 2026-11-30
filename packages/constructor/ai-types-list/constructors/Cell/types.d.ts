@@ -1,4 +1,4 @@
-// md5:49b2eb4bebe97b69fddfc3ef5975588a true
+// md5:3ed4d44af7975479d10789b4ac8cac00 true
 import type { ConstrClass } from '@dxtmisha/functional';
 
 export type CellComponents = IconComponentInclude & ProgressComponentInclude & RippleComponentInclude;
@@ -7,14 +7,15 @@ export type CellEmits = EventClickEmits;
 
 export interface CellExpose extends EventClickExpose {}
 
+/** Available slots for the Cell component. @keywords cell slots */
 export interface CellSlots extends LabelSlots, DescriptionSlots, CaptionSlots {
-  /** Slot for displaying additional content on the right side of the cell @keywords trailing, right, end */
+  /** Additional content slot on the right side. @keywords trailing slot */
   trailing?(props: CellClassesSub): any;
-  /** Slot for displaying the main body content of the cell @keywords body, main, content */
+  /** Main body content slot. @keywords body slot */
   body?(props: CellClassesSub): any;
 }
 
-/** CSS class mapping for cell sub-elements @keywords classes, styling, bem */
+/** CSS class list mapping for Cell component sub-elements. @keywords cell classes */
 export type CellClasses = {
   main: ConstrClass;
   context: string;

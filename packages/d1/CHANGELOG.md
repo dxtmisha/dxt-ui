@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.119.0] - 2026-11-30
+
+### Added
+- **New UI Components & Package Exports**:
+  - Added `D1CarouselItem`, `D1ClockPeriod`, `D1ComponentOutlet`, `D1InputFileDropzone`, `D1InputFileItem`, and `D1InputSearch` components under `src/components/Ui/` along with their AI wiki views (`*AiWiki.vue`), stories, MDX docs, and package export entrypoints (`./D1CarouselItem`, `./D1ClockPeriod`, `./D1ComponentOutlet`, `./D1InputFileDropzone`, `./D1InputFileItem`, `./D1InputSearch`).
+- **Design Tokens & Styles**:
+  - Updated generated design token lists and properties (`src/styles/Ui/list.json`, `src/styles/Ui/properties.scss`, `src/styles/Ui/icon.css`) across new and audited components.
+
+### Changed
+- **Library-Wide Component Synchronization**:
+  - Regenerated and updated D1 components, props, style tokens, wiki metadata, and Storybook stories across the full component catalog following `@dxtmisha/constructor` audit cycles.
+  - Updated `scripts.ui` in `package.json` from `dxt-ui --name CarouselPagination` to `dxt-ui` and normalized generated component/style files to LF line endings.
+  - Regenerated build output and AI type declarations (`ai-types-list/`).
+- **Dependencies**: Updated `@dxtmisha/constructor` (`>=2.0.0`), `@dxtmisha/functional` (`>=2.4.0`), `@dxtmisha/functional-basic` (`>=2.2.0`), `@dxtmisha/media` (`>=1.2.0`), `@dxtmisha/styles` (`>=1.1.0`), and `vue` (`>=3.5.45`).
+
+### Fixed
+- Resolved TS2883 portable type errors, component overflow styles, and button label min-width / `MenuCountry` / `InputPhone` / `Modal` / `ActionSheet` UI issues across audited components.
+
 ## [0.118.0] - 2026-09-21
 
 ### Added

@@ -1,8 +1,9 @@
-// md5:b6d2df9a5f109b3923169beda62401fb true
+// md5:89978ef1732bdb51748e6b06b57c3b47 true
 export type TooltipPropsToken = {
     interactive?: boolean;
     embedded?: boolean;
 };
+/** Base properties contract for the tooltip component. @keywords tooltip, props, options */
 export type TooltipPropsBasic<Arrow extends ArrowProps = ArrowProps> = LabelProps & DescriptionProps & ArrowPropsInclude<Arrow> & {
     /** Whether the tooltip is open. */
     open?: boolean;
@@ -10,20 +11,19 @@ export type TooltipPropsBasic<Arrow extends ArrowProps = ArrowProps> = LabelProp
     disabled?: boolean;
     /** Whether the tooltip should always remain in the DOM. */
     inDom?: boolean;
-    /** Whether to position the tooltip at the top by default. */
+    /** Whether to display the tooltip at the top by default. */
     top?: boolean;
-    /** Indent offset from the control element. */
+    /** Indent offset from the target control element. */
     indent?: number;
-    /** Delay before showing the tooltip. */
+    /** Delay in milliseconds before showing the tooltip. */
     delay?: number;
-    /** Delay before hiding the tooltip. */
+    /** Delay in milliseconds before hiding the tooltip. */
     delayHide?: number;
-    /** Whether the window is displayed inside the current parent element. */
+    /** Whether the tooltip window is rendered inside the current parent element. */
     embedded?: boolean;
 };
-/** Tooltip component properties. @keywords tooltip, props */
 export type TooltipProps = TooltipPropsBasic & TooltipPropsToken;
-/** Default property values for the tooltip. @keywords tooltip, defaults */
+/** Default property values for the tooltip component. @keywords tooltip, defaults */
 export declare const defaultsTooltip: {
     interactive: boolean;
     indent: number;

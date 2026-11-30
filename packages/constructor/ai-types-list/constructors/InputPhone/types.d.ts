@@ -1,15 +1,17 @@
-// md5:8c332153e7b5721abe1b854acb093f90 true
+// md5:2ac0b00002eade6156745fc7468a16c4 true
 import type { ConstrClass } from '@dxtmisha/functional';
 
-/** Component dependencies for InputPhone. @keywords components, dependencies */
 export type InputPhoneComponents = FieldComponentInclude & MaskComponentInclude & InputPhoneDialCodeComponentInclude;
 
-export type InputPhoneEmits = FieldBasicEmits;
+export type InputPhoneEmits = FieldBasicEmits & ModelEmitsCountry & ModelEmitsDigits & ModelEmitsE164;
 
-export interface InputPhoneExpose extends FieldBasicExpose {}
+export interface InputPhoneExpose extends FieldBasicExpose {
+    /** Returns current phone metadata context. @keywords phone, metadata, detail */
+    getDetail: () => InputPhoneDetail;
+}
 
 export interface InputPhoneSlots extends FieldSlotsInclude {}
 
 export type InputPhoneClasses = {
-  main: ConstrClass;
+    main: ConstrClass;
 };

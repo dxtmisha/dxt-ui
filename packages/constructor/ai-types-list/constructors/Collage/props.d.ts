@@ -1,14 +1,16 @@
-// md5:c3e88702a541c161fe9bb35ab5de2f5f true
+// md5:e23453765dbb2569e02430fb4d5a0339 true
 import type { ListRecord, ListSelectedList } from '@dxtmisha/functional';
+
 export type CollagePropsToken = {
     columns?: '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12';
     variant?: 'standard' | 'quilted' | 'woven' | 'masonryHorizontal' | 'masonryVertical';
 };
-/** Base properties configuration for collage components. @keywords collage, properties */
+
+/** Basic configuration properties for Collage component. @keywords collage, layout, props */
 export type CollagePropsBasic<CollageItem extends CollageItemPropsBasic = CollageItemPropsBasic> = CollageItemPropsInclude<CollageItem> & ModelPropsSelected<ListSelectedList> & {
     /** List of collage images. */
     images?: ListRecord<CollageItem>;
-    /** Selected item identifiers. */
+    /** List of selected item identifiers. */
     selected?: ListSelectedList;
     /** Key for the item value in data object. */
     keyValue?: string;
@@ -16,12 +18,13 @@ export type CollagePropsBasic<CollageItem extends CollageItemPropsBasic = Collag
     keyLabel?: string;
     /** Base cell size. */
     cellSize?: string | number;
-    /** Whether control mode is enabled. */
+    /** Whether to enable control mode. */
     control?: boolean;
 };
-/** Complete collage properties combining basic and design token configurations. @keywords collage, props */
+
 export type CollageProps = CollagePropsBasic & CollagePropsToken;
-/** Default property values for collage. @keywords defaults, collage */
+
+/** Default property values for Collage component. @keywords collage, defaults */
 export declare const defaultsCollage: {
     columns: string;
     variant: string;

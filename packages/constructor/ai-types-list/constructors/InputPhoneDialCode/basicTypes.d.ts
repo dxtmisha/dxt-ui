@@ -1,14 +1,20 @@
-// md5:d6afe39ee1c42189c8170dff48cbd309 true
+// md5:5c6dee9d5392eafcfc0d5d7d3c1388e2 true
 import type { ConstrBind } from '@dxtmisha/functional';
-/** Component inclusion configuration for InputPhoneDialCode. @keywords phone, dial-code, include */
+
+/** Components required for InputPhoneDialCode functionality. @keywords phone, dial, code, component */
 export type InputPhoneDialCodeComponentInclude = {
-    /** InputPhoneDialCode component configuration. */
+    /** InputPhoneDialCode component configuration */
     inputPhoneDialCode?: object;
 };
-/** Include properties for InputPhoneDialCode component. @keywords phone, dial-code, props */
+
+/** Inclusion properties for the input phone dial code component. @keywords phone, dial, code, props */
 export type InputPhoneDialCodePropsInclude<InputPhoneDialCode extends InputPhoneDialCodePropsBasic = InputPhoneDialCodePropsBasic> = {
-    /** Whether the input phone dial code is disabled. */
+    /** Whether the input phone dial code is disabled */
     disabled?: boolean;
-    /** Additional attributes for the InputPhoneDialCode component. */
+    /** Whether the input phone dial code is read-only */
+    readonly?: boolean;
+    /** Allowed list of country codes (ISO 3166-1 alpha-2) */
+    countryList?: string[];
+    /** Additional attributes for the InputPhoneDialCode component */
     inputPhoneDialCodeAttrs?: ConstrBind<InputPhoneDialCode>;
 };

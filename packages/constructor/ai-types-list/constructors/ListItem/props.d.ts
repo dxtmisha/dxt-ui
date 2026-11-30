@@ -1,4 +1,4 @@
-// md5:6c6a3dd4ece35df0bc252cfa0ac0e052 true
+// md5:5e87f3cc5e409f952358108409955a2c true
 import type { ConstrBind } from '@dxtmisha/functional';
 
 export type ListItemPropsToken = {
@@ -14,50 +14,43 @@ export type ListItemPropsToken = {
     divider?: boolean;
 };
 
-export type ListItemPropsBasic<
-    Icon extends IconPropsBasic = IconPropsBasic,
-    Badge extends BadgePropsBasic = BadgePropsBasic,
-    Progress extends ProgressPropsBasic = ProgressPropsBasic,
-    Checkbox extends CheckboxPropsBasic = CheckboxPropsBasic,
-    Radio extends RadioPropsBasic = RadioPropsBasic
-> = LabelHighlightProps & DescriptionProps & PrefixProps & CaptionProps & SuffixProps & IconTrailingPropsInclude<Icon> & BadgePropsInclude<Badge> & ProgressPropsInclude<Progress> & SkeletonPropsInclude & EnabledProps & EventClickProps & AriaRolePropsInclude & {
-    /** Item index. @keywords index */
-    index?: any;
-    /** URL address for link navigation. @keywords href, link */
+/** List item base properties configuration. @keywords list, item, props, config */
+export type ListItemPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Badge extends BadgePropsBasic = BadgePropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic, Checkbox extends CheckboxPropsBasic = CheckboxPropsBasic, Radio extends RadioPropsBasic = RadioPropsBasic> = LabelHighlightProps & DescriptionProps & PrefixProps & CaptionProps & SuffixProps & IconTrailingPropsInclude<Icon> & BadgePropsInclude<Badge> & ProgressPropsInclude<Progress> & SkeletonPropsInclude & EnabledProps & EventClickProps & AriaRolePropsInclude & ListItemLazyPropsInclude & {
+    /** Target URL address for link navigation. */
     href?: string;
-    /** HTML tag for the list item element. @keywords tag, html */
+    /** Rendered HTML element tag. */
     tag?: 'button' | 'a' | 'span' | 'li' | 'div' | string;
-    /** Whether filtering mode is enabled. @keywords filter */
+    /** Enables list item filtering mode. */
     filterMode?: boolean;
-    /** Whether to display a divider line. @keywords divider, separator */
+    /** Displays a divider after the item. */
     divider?: boolean;
-    /** Visual selection indicator style. @keywords selection, style */
+    /** Visual selection indicator style. */
     selectionStyle?: 'radio' | 'checkbox' | 'checkmark' | 'none';
-    /** Tab index for keyboard navigation. @keywords tabindex, focus */
+    /** Tab index for keyboard focus management. */
     tabindex?: number | string;
-    /** Custom attributes for checkbox component. @keywords checkbox, attributes */
+    /** Attributes forwarded to the checkbox component. */
     checkboxAttrs?: ConstrBind<Checkbox>;
-    /** Custom attributes for radio component. @keywords radio, attributes */
+    /** Attributes forwarded to the radio button component. */
     radioAttrs?: ConstrBind<Radio>;
-    /** Custom icon identifier for checkbox. @keywords icon, checkbox */
+    /** Custom icon identifier for the checkbox. */
     iconCheckbox?: IconValue<Icon>;
-    /** Item type identifier. @keywords type */
+    /** List item variant or categorization type. */
     type?: string;
-    /** Parent element identifier in nested lists. @keywords parent, hierarchy */
+    /** Identifier of the parent item in hierarchical lists. */
     parent?: string;
-    /** Identifier of the parent list container. @keywords listId */
+    /** Parent list identifier. */
     listId?: number;
-    /** Search query string for text highlighting. @keywords search, highlight */
-    search?: string;
 };
 
+/** Combined list item properties including base and token definitions. @keywords list, item, props */
 export type ListItemProps = ListItemPropsBasic & ListItemPropsToken;
 
-/** Default property values for list item components. @keywords list item, defaults */
+/** Default property values for the list item component. @keywords list, item, defaults */
 export declare const defaultsListItem: {
     iconAlign: string;
     controlPosition: string;
     tabindex: string;
     role: string;
     selectionStyle: string;
+    lazyCacheHeight: boolean;
 };

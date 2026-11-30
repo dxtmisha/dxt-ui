@@ -1,17 +1,13 @@
-// md5:891f0fe86d799148b5f33361b04a91a3 true
+// md5:e4e224cfd50a777831e63fb7d822b371 true
+import type { VNode } from 'vue';
 import type { ConstrClass } from '@dxtmisha/functional';
-
 export type GridItemComponents = {};
-
 export type GridItemEmits = {};
-
 export interface GridItemExpose {}
-
 export interface GridItemSlots {
-  /** Default slot for grid item content. @keywords grid item slot default */
-  default?(props: any): any;
+    /** Default slot for grid item content. @keywords slot, content */
+    default?(props?: Record<string, unknown>): VNode[];
 }
-
 export type GridItemClasses = {
-  main: ConstrClass;
+    main: ConstrClass;
 };

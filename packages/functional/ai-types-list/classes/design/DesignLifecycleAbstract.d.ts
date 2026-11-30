@@ -1,8 +1,9 @@
-// md5:2336b15c563d2f2a5e12090c1aab679a true
-/** Abstract base class for dependencies with synchronous component lifecycle callbacks. @keywords lifecycle, mount, unmount, hook */
+// md5:3da04cacc88b6cd902eb9110b607173a true
+import type { EffectScope } from 'vue';
+/** Abstract base class for dependencies with synchronous component lifecycle callbacks. @keywords lifecycle, design, mount, unmount */
 export declare abstract class DesignLifecycleAbstract {
-    /** Optional synchronous mount callback. @keywords lifecycle, mount, hook */
-    readonly onMounted?: () => void;
-    /** Optional synchronous cleanup callback. @keywords lifecycle, unmount, cleanup */
-    readonly onUnmounted?: () => void;
+    /** Optional synchronous mount callback receiving the active Vue effect scope. @keywords onMounted, mount, effect-scope */
+    readonly onMounted?: (scope?: EffectScope) => void;
+    /** Optional synchronous cleanup callback receiving the Vue effect scope. @keywords onUnmounted, unmount, cleanup, effect-scope */
+    readonly onUnmounted?: (scope?: EffectScope) => void;
 }

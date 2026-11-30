@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.1] - 2026-11-30
+
+### Changed
+- **Build & Tooling**: Simplified `vite.config.ts` to use the `@dxtmisha/configuration/viteBasic` preset and updated `.gitignore` to exclude generated AI cache artifacts (`ai-types.md`, `ai-description.md`, `ai-mcp-resources.json`).
+- **Types**: Regenerated library exports, build artifacts, and `ai-types-list/` AI type declarations with updated `@keywords` metadata.
+- **Dependencies**: Migrated wildcard dependency constraints to explicit semver ranges (`@dxtmisha/functional-basic` `>=2.2.0`, `@modelcontextprotocol/sdk` `>=1.32.2`).
+
 ## [0.1.0] - 2026-08-21
 
 ### Added

@@ -1,4 +1,4 @@
-// md5:1c9fa7d777ff5c167070595307f38087 true
+// md5:5cf5a8f047db1813effa33fb24a70e8f true
 type SwitchPropsToken = {
     block?: boolean;
     adaptive?: 'rightAlways';
@@ -8,12 +8,18 @@ type SwitchPropsToken = {
     focus?: boolean;
     disabled?: boolean;
 };
+
+/** Basic properties for the Switch component. @keywords switch, props, basic */
 export type SwitchPropsBasic<Image extends ImagePropsBasic = ImagePropsBasic, FieldMessage extends FieldMessagePropsBasic = FieldMessagePropsBasic, FieldCounter extends FieldCounterPropsBasic = FieldCounterPropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic> = CheckboxPropsBasic<Image, FieldMessage, FieldCounter, Progress>;
-/** Switch component properties. @keywords switch, props */
+
+/** Switch component input properties. @keywords switch, props */
 export type SwitchProps = SwitchPropsBasic & SwitchPropsToken;
-/** Default property values for Switch component. @keywords switch, defaults */
+
+/** Default property values for the Switch component. @keywords switch, defaults */
 export declare const defaultsSwitch: {
     block: boolean;
     itemCenter: boolean;
+    modelValue: undefined;
+    valueVariant: undefined;
     valueVariantHide: string;
 };

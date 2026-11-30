@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.0] - 2026-11-30
+
+### Added
+- **`viteBasicBase`**: Added framework-agnostic base Vite configuration factory (`viteconfig/viteBasicBase.config.js` / `.d.ts`) supporting custom `plugins`, Lightning CSS, `vite-plugin-dts`, Rollup options, and CSS asset plugins, exported as `./viteBasicBase`.
+- **`viteBasicReact`**: Added React Vite configuration factory (`viteconfig/viteBasicReact.config.js` / `.d.ts`) built on top of `viteBasicBase` with `@vitejs/plugin-react`, exported as `./viteBasicReact`.
+- **React TypeScript Config (`tsconfig/tsconfig.react.json`)**: Added base TypeScript configuration preset for React applications and libraries (`jsx: react-jsx`, `jsxImportSource: react`, strict type-checking, DOM lib, and Vite client types).
+
+### Changed
+- **`viteBasicFunction`**: Refactored Vue functional library Vite preset to delegate shared build configuration to `viteBasicBase` while automatically including `@vitejs/plugin-vue`.
+- **Documentation & Metadata**: Updated `README.md`, `llms.txt`, and `package.json` description/keywords to reflect Vue, React, and framework-agnostic Vite/TypeScript presets.
+- **Dependencies**:
+  - Updated `dependencies` (`@microsoft/api-extractor`, `browserslist`, `vite`, `vite-plugin-dts`, `vite-plugin-singlefile`).
+  - Updated `optionalDependencies` (`@vitejs/plugin-react`, `@vitejs/plugin-vue`, `@vue/tsconfig`, `purgecss`) and `peerDependencies` (`@vitejs/plugin-react`, `@vitejs/plugin-vue`, `purgecss`, `rollup`) with optional peer metadata.
+
 ## [1.2.0] - 2026-10-08
 
 ### Added

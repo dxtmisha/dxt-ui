@@ -1,17 +1,17 @@
-// md5:842f5cf0d60f3b2faaa84023c00f1462 true
+// md5:951881a78e392959db6902130161ab54 true
 import type { ConstrClass } from '@dxtmisha/functional';
 
 export type CollageItemComponents = ImageComponentInclude & IconComponentInclude & CollageBarComponentInclude;
 
 export type CollageItemEmits = EventClickEmits & {
-  /** Triggered when the image is loaded. @keywords collage item load */
+  /** Triggered when the image is loaded. @keywords load, image */
   load: [image: ImageEventData];
 };
 
 export interface CollageItemExpose extends EventClickExpose {
-  /** Gets computed height factor. @keywords collage item height */
+  /** Gets computed height factor. @keywords height, factor */
   getHeight?(): number | undefined;
-  /** Gets computed width factor. @keywords collage item width */
+  /** Gets computed width factor. @keywords width, factor */
   getWidth?(): number | undefined;
 }
 

@@ -1,6 +1,4 @@
-// md5:24d0d5a496c0d2a883a211db2e384424 true
-/** Components required for NavigationRailItem @keywords navigation, rail, item, include */
+// md5:e50616b6e3bd72ab88e5d79b9a4da0eb true
 export type NavigationRailItemComponentInclude = {
-    /** Navigation rail item component configuration */
     navigationRailItem?: object;
 };

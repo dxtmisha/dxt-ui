@@ -1,11 +1,10 @@
-// md5:b582e71415d767e165f47dc7c97d3a51 true
+// md5:3725643fc9d499c4aec62a71568b65c2 true
 import { type TabsNavigationPropsBasic } from '@dxtmisha/constructor/TabsNavigation';
-
 export declare const propsValues: {};
 type PropsToken = {
     divider?: boolean;
 };
-/** Properties for the tabs navigation component. @keywords tabs, navigation, props */
-export type TabsNavigationProps = TabsNavigationPropsBasic<TabItemProps> & PropsToken;
-/** Default property values for tabs navigation. @keywords tabs, navigation, defaults */
+/** Tabs navigation component properties contract. @keywords tabs, navigation, props */
+export type TabsNavigationProps = TabsNavigationPropsBasic<TabItemProps, HorizontalScrollProps> & PropsToken;
+/** Default property values for tabs navigation. @keywords defaults, values, configuration */
 export declare const defaults: object;

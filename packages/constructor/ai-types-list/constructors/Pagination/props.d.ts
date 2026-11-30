@@ -1,4 +1,4 @@
-// md5:179817c8099a03ed31fd8009d0d70191 true
+// md5:3af5cb2db83331378fae0dbd6bf293ac true
 import type { ConstrBind } from '@dxtmisha/functional';
 
 type PaginationPropsToken = {
@@ -7,72 +7,72 @@ type PaginationPropsToken = {
     adaptiveMorePrev?: 'lineAlways';
 };
 
-/** Pagination component basic properties interface @keywords pagination, props */
-export type PaginationPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Button extends ButtonPropsBasic = ButtonPropsBasic, Menu extends MenuPropsBasic = MenuPropsBasic> = TextFirstPropsInclude & TextLastPropsInclude & TextMorePropsInclude & TextMorePrevPropsInclude & TextRowsPerPagePropsInclude & TextInfoPropsInclude & TextPreviousPropsInclude & TextNextPropsInclude & AreaPropsInclude & ModelProps<number | string> & {
-    /** Current active page number or identifier */
-    'value'?: number | string;
-    /** Total item count across all pages */
-    'count'?: number | string;
-    /** Number of rows or items per page */
-    'rows'?: number | string;
-    /** Select options list for rows per page count */
-    'menuRows'?: number[];
-    /** Number of visible page links */
-    'visible'?: number;
-    /** Number of buttons for the first and last pages */
-    'ends'?: number;
-    /** Ellipsis separator text */
-    'ellipsis'?: string;
-    /** Hide pagination if only one page exists */
-    'hideIfOne'?: boolean;
-    /** Display the page navigation buttons */
-    'showPagination'?: boolean;
-    /** Display the previous and next arrow buttons */
-    'showArrows'?: boolean;
-    /** Display the first and last page buttons */
-    'showFirstLast'?: boolean;
-    /** Display first and last page numbers with ellipsis between */
-    'showEnds'?: boolean;
-    /** Display the "Show more" button */
-    'showMore'?: boolean;
-    /** Display the "Show previous" button */
-    'showMorePrev'?: boolean;
-    /** Display page range information label */
-    'showInfo'?: boolean;
-    /** Display the rows-per-page text label */
-    'showRowsPerPageLabel'?: boolean;
-    /** Icon configuration for the down arrow */
-    'iconArrowDown'?: IconValue<Icon>;
-    /** Icon configuration for the first page arrow */
-    'iconArrowFirst'?: IconValue<Icon>;
-    /** Icon configuration for the last page arrow */
-    'iconArrowLast'?: IconValue<Icon>;
-    /** Icon configuration for the left/previous arrow */
-    'iconArrowLeft'?: IconValue<Icon>;
-    /** Icon configuration for the right/next arrow */
-    'iconArrowRight'?: IconValue<Icon>;
-    /** Custom attributes bound to button components */
-    'buttonAttrs'?: ConstrBind<Button>;
-    /** Custom attributes bound to the more button component */
-    'buttonMoreAttrs'?: ConstrBind<Button>;
-    /** Custom attributes bound to the previous more button component */
-    'buttonMorePrevAttrs'?: ConstrBind<Button>;
-    /** Custom attributes bound to the menu trigger button */
-    'buttonMenuAttrs'?: ConstrBind<Button>;
-    /** Custom attributes bound to the menu component */
-    'menuAttrs'?: ConstrBind<Menu>;
-    /** Model binding for rows count */
-    'modelRows'?: number | string;
-    /** Callback triggered when rows count updates */
+/** Basic properties for Pagination component. @keywords pagination, props */
+export type PaginationPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Button extends ButtonPropsBasic = ButtonPropsBasic, Menu extends MenuPropsBasic = MenuPropsBasic> = TextFirstPropsInclude & TextInfoPropsInclude & TextLastPropsInclude & TextMorePrevPropsInclude & TextMorePropsInclude & TextNextPropsInclude & TextPagePropsInclude & TextPaginationPropsInclude & TextPreviousPropsInclude & TextRowsPerPagePropsInclude & AreaPropsInclude & ModelProps<number | string> & {
+    /** Current page. */
+    value?: number | string;
+    /** Total item count. */
+    count?: number | string;
+    /** Number of rows per page. */
+    rows?: number | string;
+    /** Option list for rows count select. */
+    menuRows?: number[];
+    /** Number of visible page links. */
+    visible?: number;
+    /** Number of buttons for the first and last pages. */
+    ends?: number;
+    /** Ellipsis text separator. */
+    ellipsis?: string;
+    /** Whether to hide pagination if only one page exists. */
+    hideIfOne?: boolean;
+    /** Whether to show the page navigation buttons. */
+    showPagination?: boolean;
+    /** Whether to show next and back buttons. */
+    showArrows?: boolean;
+    /** Whether to show first and last page buttons. */
+    showFirstLast?: boolean;
+    /** Whether to show first and last page buttons with ellipsis. */
+    showEnds?: boolean;
+    /** Whether to show "Show more" button. */
+    showMore?: boolean;
+    /** Whether to show "Show previous" button. */
+    showMorePrev?: boolean;
+    /** Whether to show page range information. */
+    showInfo?: boolean;
+    /** Whether to show rows per page label. */
+    showRowsPerPageLabel?: boolean;
+    /** Icon for down arrow. */
+    iconArrowDown?: IconValue<Icon>;
+    /** Icon for the first arrow. */
+    iconArrowFirst?: IconValue<Icon>;
+    /** Icon for the last arrow. */
+    iconArrowLast?: IconValue<Icon>;
+    /** Icon for the left arrow. */
+    iconArrowLeft?: IconValue<Icon>;
+    /** Icon for the right arrow. */
+    iconArrowRight?: IconValue<Icon>;
+    /** Custom attributes for button components. */
+    buttonAttrs?: ConstrBind<Button>;
+    /** Custom attributes for "Show more" button component. */
+    buttonMoreAttrs?: ConstrBind<Button>;
+    /** Custom attributes for "Show previous" button component. */
+    buttonMorePrevAttrs?: ConstrBind<Button>;
+    /** Custom attributes for menu button component. */
+    buttonMenuAttrs?: ConstrBind<Button>;
+    /** Custom attributes for menu component. */
+    menuAttrs?: ConstrBind<Menu>;
+    /** Model rows prop. */
+    modelRows?: number | string;
+    /** Update rows handler. */
     'onUpdate:rows'?: (value: number | string) => void;
-    /** Callback triggered when model rows count updates */
+    /** Update model rows handler. */
     'onUpdate:modelRows'?: (value: number | string) => void;
 };
 
-/** Properties for the pagination component @keywords pagination, props */
+/** Incoming properties for Pagination component. @keywords pagination, props */
 export type PaginationProps = PaginationPropsBasic & PaginationPropsToken;
 
-/** Default property values for pagination @keywords pagination, defaults */
+/** Default property values for pagination. @keywords pagination, defaults */
 export declare const defaultsPagination: {
     value: number;
     visible: number;

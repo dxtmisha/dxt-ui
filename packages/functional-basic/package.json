@@ -3,7 +3,7 @@
   "private": false,
   "version": "2.2.0",
   "type": "module",
-  "description": "Foundational isomorphic utility library for modern web and SSR development — HTTP client, state storage, i18n localization, SEO metadata, DOM events, formatting, and data utilities. Framework-agnostic, TypeScript-first.",
+  "description": "Foundational isomorphic utility library for modern web and SSR development — HTTP client, centralized error handling, state storage, i18n localization, SEO metadata, DOM events, formatting, and data utilities. Framework-agnostic, TypeScript-first.",
   "keywords": [
     "typescript",
     "utilities",
@@ -16,6 +16,7 @@
     "http-client",
     "fetch",
     "hydration",
+    "error-handling",
     "geo",
     "geolocation",
     "i18n",
@@ -99,7 +100,7 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "@dxtmisha/media": ">=1.1.2"
+    "@dxtmisha/media": ">=1.2.0"
   },
   "sideEffects": false,
   "ui-priority": 100

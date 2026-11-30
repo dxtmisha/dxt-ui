@@ -61,9 +61,9 @@
     "./ai-screenshot/*": "./ai-screenshot/*"
   },
   "dependencies": {
-    "@dxtmisha/figma": ">=0.1.4",
-    "@dxtmisha/functional": ">=1.15.16",
-    "@dxtmisha/functional-basic": ">=1.11.0",
+    "@dxtmisha/figma": ">=0.1.5",
+    "@dxtmisha/functional": ">=2.4.0",
+    "@dxtmisha/functional-basic": ">=2.2.0",
     "@figma/plugin-typings": ">=1.142.0",
     "vue": ">=3.5.45"
   },

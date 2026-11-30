@@ -1,12 +1,12 @@
-// md5:3e6120a685613d63c02b7757ff93972d true
+// md5:3e22eacd8f74828fc44bc02df54fa369 true
 import type { ConstrClass } from '@dxtmisha/functional';
 
 export type DialogComponents = ModalComponents & IconComponentInclude;
 
 export type DialogEmits = ModalEmits & {
-  /** Event emitted on OK button click @keywords ok, confirm */
+  /** Confirmation button click event. @keywords dialog ok confirm */
   ok: [];
-  /** Event emitted on close button click @keywords close, cancel */
+  /** Close button click event. @keywords dialog close dismiss */
   close: [];
 };
 
@@ -14,6 +14,7 @@ export interface DialogExpose extends ModalExpose {}
 
 export interface DialogSlots extends ModalSlots, LabelAlternativeSlots, DescriptionSlots {}
 
+/** CSS class names for dialog sub-elements. @keywords dialog classes styling */
 export type DialogClasses = {
   main: ConstrClass;
   title: string;

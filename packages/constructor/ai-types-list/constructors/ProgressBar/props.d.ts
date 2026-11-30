@@ -1,7 +1,8 @@
-// md5:3cd30caa98e740c1204fb274663cba36 true
+// md5:19428a0de46145ee386ab1b65011a16f true
 type ProgressBarPropsToken = {
     overlay?: boolean;
 };
+/** Basic properties for ProgressBar component @keywords progress-bar, props */
 export type ProgressBarPropsBasic = SkeletonPropsInclude & {
     /** Focus item index */
     focus?: string;
@@ -16,7 +17,7 @@ export type ProgressBarPropsBasic = SkeletonPropsInclude & {
     /** Show label status */
     showLabel?: boolean;
 };
-/** Progress bar component properties @keywords progress, bar, props */
+/** Complete properties for ProgressBar component @keywords progress-bar, props */
 export type ProgressBarProps = ProgressBarPropsBasic & ProgressBarPropsToken;
-/** Default properties for the progress bar component @keywords progress, bar, defaults */
+/** Default properties for ProgressBar component @keywords progress-bar, defaults */
 export declare const defaultsProgressBar: {};
