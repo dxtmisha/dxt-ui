@@ -293,6 +293,12 @@ export type ApiPreparationEnd = {
 export const API_RESPONSE_EMULATOR_DEFAULT = 'default'
 
 /**
+ * Default window property key for API response emulator controls /
+ * Ключ свойства window по умолчанию для управления эмулятором ответов API
+ */
+export const API_RESPONSE_EMULATOR_WINDOW_KEY = '__apiResponseEmulator'
+
+/**
  * Map of available named mock responses for an API emulator /
  * Словарь доступных именованных мок-ответов для эмулятора API
  */
@@ -304,12 +310,39 @@ export type ApiResponseEmulatorResponses
     }
 
 /**
+ * Map of emulator identifiers to active response codes (undefined resets to default) /
+ * Словарь идентификаторов эмуляторов и активных кодов ответа (undefined сбрасывает к значению по умолчанию)
+ */
+export type ApiResponseEmulatorActiveMap = Record<string, string | undefined>
+
+/**
+ * Serializable summary of a registered API response emulator for inspection /
+ * Сериализуемая сводка зарегистрированного эмулятора ответов API для инспекции
+ */
+export type ApiResponseEmulatorInfo = {
+  /** Unique identifier of the emulator / Уникальный идентификатор эмулятора */
+  id: string
+  /** Human-readable description of the emulator / Описание эмулятора */
+  description?: string
+  /** Path string or serialized RegExp / Строка пути или сериализованный RegExp */
+  path: string
+  /** Expected HTTP method / Ожидаемый HTTP-метод */
+  method: ApiMethod
+  /** Currently active response code / Текущий активный код ответа */
+  activeCode: string
+  /** List of available response codes / Список доступных кодов ответа */
+  codes: string[]
+}
+
+/**
  * API response emulator configuration item /
  * Элемент конфигурации эмулятора ответов API
  */
 export type ApiResponseEmulatorItem = {
   /** Unique identifier of the emulator / Уникальный идентификатор эмулятора */
   id: string
+  /** Human-readable description of the emulator / Описание эмулятора */
+  description?: string
   /** Emulator request configuration without response / Конфигурация запроса эмулятора без ответа */
   emulator: Omit<ApiResponseItem, 'response'>
   /** Map of available named responses / Словарь доступных именованных ответов */
@@ -317,10 +350,40 @@ export type ApiResponseEmulatorItem = {
 }
 
 /**
+ * Stored API response emulator item with prepared API response descriptor /
+ * Сохранённый элемент эмулятора ответов API с подготовленным описанием ответа API
+ */
+export type ApiResponseEmulatorStorageItem = Omit<ApiResponseEmulatorItem, 'emulator'> & {
+  /** Prepared API response item registered in ApiResponse / Подготовленный элемент ответа API, зарегистрированный в ApiResponse */
+  emulator: ApiResponseItem
+}
+
+/**
  * List of API response emulator items /
  * Список элементов эмуляторов ответов API
  */
 export type ApiResponseEmulatorList = ApiResponseEmulatorItem[]
+
+/**
+ * Window helper interface for controlling API response emulators /
+ * Интерфейс помощника в window для управления эмуляторами ответов API
+ */
+export type ApiResponseEmulatorWindow = {
+  /** Returns serializable summary of a registered emulator / Возвращает сериализуемую сводку зарегистрированного эмулятора */
+  getInfo: (id: string) => ApiResponseEmulatorInfo | undefined
+  /** Returns serializable summaries of all registered emulators / Возвращает сериализуемые сводки всех зарегистрированных эмуляторов */
+  getInfoList: () => ApiResponseEmulatorInfo[]
+  /** Selects the active response code for an emulator / Выбирает активный код ответа для эмулятора */
+  setResponse: (id: string, code?: string) => boolean
+  /** Selects active response codes for multiple emulators / Выбирает активные коды ответов для нескольких эмуляторов */
+  setResponses: (responses: ApiResponseEmulatorActiveMap) => boolean
+  /** Adds a single named response for an emulator and activates it / Добавляет один именованный ответ для эмулятора и активирует его */
+  addResponse: (id: string, code: string, response: ApiResponseItem['response']) => boolean
+  /** Adds or overrides named responses for an emulator / Добавляет или перезаписывает именованные ответы для эмулятора */
+  addResponses: (id: string, responses: ApiResponseEmulatorResponses) => boolean
+  /** Resets all active response code overrides / Сбрасывает все переопределения активных кодов ответов */
+  resetActive: () => void
+}
 
 /**
  * Mock API response descriptor/ Описание мок-ответа API
@@ -340,8 +403,8 @@ export type ApiResponseItem = {
   disable?: any
   /** Mark as global mock/ Мок для глобального использования */
   isForGlobal?: boolean
-  /** Simulate network lag/ Имитировать задержку */
-  lag?: any
+  /** Simulate network lag (true for random delay, number for fixed delay in ms) / Имитировать задержку сети (true для случайной задержки, число для фиксированной задержки в мс) */
+  lag?: boolean | number
 }
 
 export type ApiStatusItem = {

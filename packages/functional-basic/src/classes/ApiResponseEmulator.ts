@@ -1,10 +1,23 @@
+import { executeFunction } from '../functions/executeFunction'
+import { forOwn } from '../functions/forOwn'
 import { hasKey } from '../functions/hasKey'
+import { isDomRuntime } from '../functions/isDomRuntime'
 import { toArray } from '../functions/toArray'
+
+import { Api } from './Api'
+import { ErrorCenter } from './ErrorCenter'
 
 import {
   API_RESPONSE_EMULATOR_DEFAULT,
+  API_RESPONSE_EMULATOR_WINDOW_KEY,
+  type ApiFetch,
+  type ApiResponseEmulatorActiveMap,
+  type ApiResponseEmulatorInfo,
   type ApiResponseEmulatorItem,
   type ApiResponseEmulatorList,
+  type ApiResponseEmulatorResponses,
+  type ApiResponseEmulatorStorageItem,
+  type ApiResponseEmulatorWindow,
   type ApiResponseItem
 } from '../types/apiTypes'
 
@@ -17,7 +30,7 @@ import {
  */
 export class ApiResponseEmulator {
   /** Storage of registered API response emulators keyed by unique identifier / Хранилище зарегистрированных эмуляторов ответов API по уникальному идентификатору */
-  protected static items: Map<string, ApiResponseEmulatorItem> = /* #__PURE__ */ new Map()
+  protected static items: Map<string, ApiResponseEmulatorStorageItem> = /* #__PURE__ */ new Map()
 
   /** Active response codes keyed by emulator identifier / Активные коды ответов по идентификатору эмулятора */
   protected static active: Map<string, string> = /* #__PURE__ */ new Map()
@@ -65,69 +78,116 @@ export class ApiResponseEmulator {
   }
 
   /**
-   * Returns the active API response item for the given emulator identifier,
-   * using the default response key when no active code is set.
+   * Returns a JSON-serializable summary of a registered emulator by its unique identifier.
    *
-   * Возвращает активный элемент ответа API для указанного идентификатора эмулятора,
-   * используя ключ ответа по умолчанию, если активный код не задан.
+   * Возвращает JSON-сериализуемую сводку зарегистрированного эмулятора по его уникальному идентификатору.
    * @param id unique emulator identifier / уникальный идентификатор эмулятора
-   * @returns active API response item or undefined / активный элемент ответа API или undefined
+   * @returns emulator summary or undefined / сводка эмулятора или undefined
    */
-  static getResponse(id: string): ApiResponseItem | undefined {
+  static getInfo(id: string): ApiResponseEmulatorInfo | undefined {
     const item = this.items.get(id)
-    const code = this.getResponseCode(id)
 
-    if (
-      item
-      && hasKey(item.responses, code)
-    ) {
-      return {
-        ...item.emulator,
-        response: item.responses[code]
-      }
-    }
-
-    return undefined
+    return item ? this.toInfo(item) : undefined
   }
 
   /**
-   * Returns the list of all currently active API response items,
-   * including emulators with a default response configured.
+   * Returns JSON-serializable summaries of all registered emulators,
+   * including their identifiers, descriptions, endpoints, active codes, and available response codes.
    *
-   * Возвращает список всех текущих активных элементов ответов API,
-   * включая эмуляторы с заданным ответом по умолчанию.
-   * @returns list of active API response items / список активных элементов ответов API
+   * Возвращает JSON-сериализуемые сводки всех зарегистрированных эмуляторов,
+   * включая идентификаторы, описания, пути, активные коды и доступные коды ответов.
+   * @returns list of emulator summaries / список сводок эмуляторов
+   */
+  static getInfoList(): ApiResponseEmulatorInfo[] {
+    return Array.from(this.items.values(), item => this.toInfo(item))
+  }
+
+  /**
+   * Returns the API response item for the given emulator identifier,
+   * with a lazy response function that resolves the active or default response code.
+   *
+   * Возвращает элемент ответа API для указанного идентификатора эмулятора
+   * с функцией ответа, вычисляющей активный код ответа или код по умолчанию.
+   * @param id unique emulator identifier / уникальный идентификатор эмулятора
+   * @returns API response item or undefined / элемент ответа API или undefined
+   */
+  static getResponse(id: string): ApiResponseItem | undefined {
+    return this.items.get(id)?.emulator
+  }
+
+  /**
+   * Returns the list of all registered API response items.
+   *
+   * Возвращает список всех зарегистрированных элементов ответов API.
+   * @returns list of API response items / список элементов ответов API
    */
   static getResponseList(): ApiResponseItem[] {
-    const list: ApiResponseItem[] = []
-
-    this.items.forEach((_, id) => {
-      const responseItem = this.getResponse(id)
-
-      if (responseItem) {
-        list.push(responseItem)
-      }
-    })
-
-    return list
+    return Array.from(this.items.values(), item => item.emulator)
   }
 
   /**
    * Selects the active response by emulator identifier and response code.
    * Passing undefined clears the active response override for the given identifier.
+   * Reports an error via ErrorCenter and returns false if the emulator or response code does not exist.
    *
    * Выбирает активный ответ по идентификатору эмулятора и коду ответа.
    * Передача undefined сбрасывает переопределение активного ответа для указанного идентификатора.
+   * Сообщает об ошибке через ErrorCenter и возвращает false, если эмулятор или код ответа не найдены.
    * @param id unique emulator identifier / уникальный идентификатор эмулятора
    * @param code response key from responses map / ключ ответа из словаря responses
-   * @returns void / ничего не возвращает
+   * @returns true if active response was updated / true, если активный ответ был обновлён
    */
-  static setResponse(id: string, code?: string): void {
+  static setResponse(id: string, code?: string): boolean {
+    const item = this.items.get(id)
+
+    if (!item) {
+      this.reportError(
+        'emulatorNotFound',
+        `Response emulator "${id}" is not registered`,
+        { id, code }
+      )
+      return false
+    }
+
     if (code === undefined) {
       this.active.delete(id)
-    } else {
-      this.active.set(id, code)
+      return true
     }
+
+    if (!hasKey(item.responses, code)) {
+      const codes = Object.keys(item.responses)
+
+      this.reportError(
+        'codeNotFound',
+        `Response code "${code}" is not found in emulator "${id}". Available codes: ${codes.join(', ')}`,
+        { id, code, codes }
+      )
+      return false
+    }
+
+    this.active.set(id, code)
+    return true
+  }
+
+  /**
+   * Selects active response codes for multiple emulators at once.
+   * Passing undefined as a value resets the active override for that emulator.
+   *
+   * Выбирает активные коды ответов сразу для нескольких эмуляторов.
+   * Передача undefined в качестве значения сбрасывает переопределение для соответствующего эмулятора.
+   * @param responses map of emulator identifiers to response codes / словарь идентификаторов эмуляторов и кодов ответов
+   * @returns true if all entries were updated successfully / true, если все записи успешно обновлены
+   */
+  static setResponses(responses: ApiResponseEmulatorActiveMap): boolean {
+    let success = true
+
+    forOwn(responses, (code, id) => {
+      if (!this.setResponse(id, code)) {
+        success = false
+      }
+    })
+
+    return success
   }
 
   /**
@@ -143,8 +203,66 @@ export class ApiResponseEmulator {
     item: ApiResponseEmulatorItem | ApiResponseEmulatorList
   ): void {
     toArray(item).forEach((emulatorItem) => {
-      this.items.set(emulatorItem.id, emulatorItem)
+      this.addItem(emulatorItem)
     })
+  }
+
+  /**
+   * Adds or overrides a single named response for an existing emulator
+   * and immediately sets it as the active response code.
+   * Reports an error via ErrorCenter and returns false if the emulator does not exist.
+   *
+   * Добавляет или перезаписывает один именованный ответ для существующего эмулятора
+   * и сразу устанавливает его в качестве активного кода ответа.
+   * Сообщает об ошибке через ErrorCenter и возвращает false, если эмулятор не найден.
+   * @param id unique emulator identifier / уникальный идентификатор эмулятора
+   * @param code response key to add and activate / ключ ответа для добавления и активации
+   * @param response static response or factory function / статический ответ или функция-фабрика
+   * @returns true if response was added and activated / true, если ответ добавлен и активирован
+   */
+  static addResponse(
+    id: string,
+    code: string,
+    response: ApiResponseItem['response']
+  ): boolean {
+    if (this.addResponses(id, { [code]: response })) {
+      return this.setResponse(id, code)
+    }
+
+    return false
+  }
+
+  /**
+   * Adds or overrides named responses for an existing emulator by its unique identifier.
+   * Reports an error via ErrorCenter and returns false if the emulator does not exist.
+   *
+   * Добавляет или перезаписывает именованные ответы для существующего эмулятора по его уникальному идентификатору.
+   * Сообщает об ошибке через ErrorCenter и возвращает false, если эмулятор не найден.
+   * @param id unique emulator identifier / уникальный идентификатор эмулятора
+   * @param responses map of named responses to add / словарь именованных ответов для добавления
+   * @returns true if responses were added / true, если ответы были добавлены
+   */
+  static addResponses(
+    id: string,
+    responses: ApiResponseEmulatorResponses
+  ): boolean {
+    const item = this.items.get(id)
+
+    if (!item) {
+      this.reportError(
+        'emulatorNotFound',
+        `Response emulator "${id}" is not registered`,
+        { id }
+      )
+      return false
+    }
+
+    item.responses = {
+      ...item.responses,
+      ...responses
+    }
+
+    return true
   }
 
   /**
@@ -152,11 +270,20 @@ export class ApiResponseEmulator {
    *
    * Удаляет эмулятор и его выбранный активный ответ из реестра по уникальному идентификатору.
    * @param id unique emulator identifier / уникальный идентификатор эмулятора
-   * @returns void / ничего не возвращает
+   * @returns true if emulator existed and was removed / true, если эмулятор существовал и был удалён
    */
-  static remove(id: string): void {
-    this.items.delete(id)
+  static remove(id: string): boolean {
+    const item = this.items.get(id)
+
     this.active.delete(id)
+
+    if (item) {
+      Api.getResponse().remove(item.emulator)
+      this.items.delete(id)
+      return true
+    }
+
+    return false
   }
 
   /**
@@ -166,8 +293,57 @@ export class ApiResponseEmulator {
    * @returns void / ничего не возвращает
    */
   static reset(): void {
-    this.items.clear()
+    if (this.items.size > 0) {
+      Api.getResponse().remove(this.getResponseList())
+      this.items.clear()
+    }
+
     this.active.clear()
+  }
+
+  /**
+   * Clears all active response code overrides while keeping registered emulators intact.
+   *
+   * Сбрасывает все переопределения активных кодов ответов, сохраняя зарегистрированные эмуляторы.
+   * @returns void / ничего не возвращает
+   */
+  static resetActive(): void {
+    this.active.clear()
+  }
+
+  /**
+   * Registers emulator control methods on the global window object in DOM runtimes.
+   *
+   * Регистрирует методы управления эмулятором в глобальном объекте window в DOM-среде.
+   * @param key property name on window / имя свойства в объекте window
+   * @returns void / ничего не возвращает
+   */
+  static registerWindow(
+    key: string = API_RESPONSE_EMULATOR_WINDOW_KEY
+  ): void {
+    if (
+      isDomRuntime()
+      && key
+    ) {
+      const windowRecord = window as unknown as Record<string, ApiResponseEmulatorWindow>
+
+      windowRecord[key] = {
+        getInfo: (id: string) => this.getInfo(id),
+        getInfoList: () => this.getInfoList(),
+        setResponse: (id: string, code?: string) => this.setResponse(id, code),
+        setResponses: (responses: ApiResponseEmulatorActiveMap) => this.setResponses(responses),
+        addResponse: (
+          id: string,
+          code: string,
+          response: ApiResponseItem['response']
+        ) => this.addResponse(id, code, response),
+        addResponses: (
+          id: string,
+          responses: ApiResponseEmulatorResponses
+        ) => this.addResponses(id, responses),
+        resetActive: () => this.resetActive()
+      }
+    }
   }
 
   /**
@@ -182,5 +358,123 @@ export class ApiResponseEmulator {
    */
   protected static getResponseCode(id: string): string {
     return this.active.get(id) ?? API_RESPONSE_EMULATOR_DEFAULT
+  }
+
+  /**
+   * Returns the evaluated response value for the given emulator item
+   * using its active response code or the default key.
+   * Returns an error response object if the response code is not defined.
+   *
+   * Возвращает вычисленное значение ответа для указанного элемента эмулятора
+   * по его активному коду ответа или ключу по умолчанию.
+   * Возвращает объект ответа с ошибкой, если код ответа не задан.
+   * @param item emulator item / элемент эмулятора
+   * @param request request data / данные запроса
+   * @protected
+   * @returns response value or error response / значение ответа или ответ с ошибкой
+   */
+  protected static getResponseValue(
+    item: ApiResponseEmulatorItem,
+    request?: ApiFetch['request']
+  ): ApiResponseItem['response'] {
+    const code = this.getResponseCode(item.id)
+
+    if (hasKey(item.responses, code)) {
+      return executeFunction(item.responses[code], request)
+    }
+
+    const message = `Response emulator "${item.id}" does not have response code "${code}"`
+
+    return {
+      success: false,
+      status: 'error',
+      code,
+      message,
+      error: {
+        code,
+        message
+      }
+    }
+  }
+
+  /**
+   * Adds a single API response emulator to the registry and registers it in ApiResponse.
+   * Always enables devMode on ApiResponse so repeated and mutating requests are intercepted.
+   * If an emulator with the same identifier already exists, it is replaced.
+   *
+   * Добавляет один эмулятор ответов API в реестр и регистрирует его в ApiResponse.
+   * Всегда включает devMode у ApiResponse для перехвата повторных и изменяющих запросов.
+   * Если эмулятор с таким же идентификатором уже существует, он заменяется.
+   * @param item emulator item / элемент эмулятора
+   * @protected
+   * @returns void / ничего не возвращает
+   */
+  protected static addItem(item: ApiResponseEmulatorItem): void {
+    const apiResponse = Api.getResponse()
+    const previous = this.items.get(item.id)
+
+    apiResponse.setDevMode(true)
+
+    if (previous) {
+      apiResponse.remove(previous.emulator)
+    }
+
+    const storageItem: ApiResponseEmulatorStorageItem = {
+      ...item,
+      responses: {
+        ...item.responses
+      },
+      emulator: {
+        ...item.emulator,
+        response: (request?: ApiFetch['request']) => this.getResponseValue(storageItem, request)
+      }
+    }
+
+    this.items.set(item.id, storageItem)
+    apiResponse.add(storageItem.emulator)
+  }
+
+  /**
+   * Reports an emulator configuration or lookup error through ErrorCenter.
+   *
+   * Сообщает об ошибке конфигурации или поиска эмулятора через ErrorCenter.
+   * @param code error code / код ошибки
+   * @param message descriptive error message / описательное сообщение об ошибке
+   * @param details additional error context / дополнительный контекст ошибки
+   * @protected
+   * @returns void / ничего не возвращает
+   */
+  protected static reportError(
+    code: string,
+    message: string,
+    details?: unknown
+  ): void {
+    ErrorCenter.on({
+      group: 'api-response-emulator',
+      code,
+      message,
+      details
+    })
+  }
+
+  /**
+   * Converts a stored emulator item into a JSON-serializable summary object.
+   *
+   * Преобразует сохранённый элемент эмулятора в JSON-сериализуемую сводку.
+   * @param item stored emulator item / сохранённый элемент эмулятора
+   * @protected
+   * @returns serializable emulator summary / сериализуемая сводка эмулятора
+   */
+  protected static toInfo(item: ApiResponseEmulatorStorageItem): ApiResponseEmulatorInfo {
+    return {
+      id: item.id,
+      ...(item.description !== undefined ? { description: item.description } : {}),
+      path: item.emulator.path instanceof RegExp
+        ? item.emulator.path.toString()
+        : item.emulator.path,
+      method: item.emulator.method,
+      activeCode: this.getResponseCode(item.id),
+      codes: Object.keys(item.responses)
+    }
   }
 }

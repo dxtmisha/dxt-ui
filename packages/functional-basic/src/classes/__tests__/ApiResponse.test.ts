@@ -176,6 +176,38 @@ describe('ApiResponse', () => {
     expect(document.body.classList.contains('d-response-loading')).toBe(false)
   })
 
+  it('should emulate fetch with a fixed numeric lag in milliseconds', async () => {
+    const loadingShowSpy = vi.spyOn(Loading, 'show')
+    const loadingHideSpy = vi.spyOn(Loading, 'hide')
+    let resolved = false
+
+    apiResponse.add({
+      path: 'fixed-lag-test',
+      method: ApiMethodItem.get,
+      response: { fixed: true },
+      lag: 500
+    })
+
+    const promise = apiResponse.emulator<{ fixed: boolean }>({
+      path: 'fixed-lag-test',
+      method: ApiMethodItem.get,
+      global: true
+    }).then((value) => {
+      resolved = true
+      return value
+    })
+
+    await vi.advanceTimersByTimeAsync(499)
+    expect(resolved).toBe(false)
+    expect(loadingShowSpy).toHaveBeenCalledOnce()
+    expect(loadingHideSpy).not.toHaveBeenCalled()
+
+    await vi.advanceTimersByTimeAsync(1)
+    expect(resolved).toBe(true)
+    await expect(promise).resolves.toEqual({ fixed: true })
+    expect(loadingHideSpy).toHaveBeenCalledOnce()
+  })
+
   it('should execute response factory function with request payload and log in devMode', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
 

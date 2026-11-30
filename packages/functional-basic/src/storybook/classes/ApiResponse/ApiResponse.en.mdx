@@ -71,7 +71,7 @@ An object defining a mock response configuration.
 - `response: any | ((request?: any) => any)` — The mock data or a function returning it.
 - `request?: ApiFetch['request'] | '*any'` — Optional request payload to match against.
 - `toData?: boolean` — Optional response unwrapping mode for matching.
-- `lag?: boolean` — Whether to simulate network latency.
+- `lag?: boolean | number` — Simulates network latency (`true` for random 0–2000ms delay, or a number for fixed delay in ms).
 - `disable?: any` — Condition to disable the mock (boolean or function).
 - `isForGlobal?: boolean` — Mark as global mock (hidden from getList).
 
@@ -83,5 +83,5 @@ The following rules and conditions define how the emulation system intercepts an
 - **Matching Criteria** — a mock is triggered only if the path (string or RegExp), HTTP method, and request body all match the configuration.
 - **Body Wildcards** — using `*any` as the request value allows the mock to match any payload, bypassing deep object comparison.
 - **Dynamic Data** — the `response` property can be a function, allowing you to generate dynamic mock data based on the incoming request parameters.
-- **Latency Simulation** — setting `lag: true` adds a random delay (0-2000ms) and triggers the common loading state (`d-response-loading` class on body).
+- **Latency Simulation** — setting `lag: true` adds a random delay (0-2000ms), while passing a number (e.g. `lag: 500`) uses a fixed delay in milliseconds; both trigger the common loading state (`d-response-loading` class on body).
 - **Match Persistence** — by default, an emulator configuration matches only once unless `devMode` is enabled, preventing duplicate mock triggers for the same state.

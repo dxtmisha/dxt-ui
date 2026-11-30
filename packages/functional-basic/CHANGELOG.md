@@ -5,13 +5,15 @@ All notable changes to this project will be documented in this file.
 ## [2.2.0] - 2026-11-30
 
 ### Added
-- **`ApiResponseEmulator` & `ApiResponse.remove()`**: Added `ApiResponseEmulator` (`src/classes/ApiResponseEmulator.ts`) for global API response emulation across runtime environments and `ApiResponse.remove()` for removing cached dev-mode responses.
+- **`ApiResponseEmulator` & `ApiResponse.remove()`**: Added `ApiResponseEmulator` (`src/classes/ApiResponseEmulator.ts`) for global API response emulation across runtime environments — including discovery (`getInfo()`, `getInfoList()`, optional `description`), batch and single response management (`addResponse()`, `addResponses()`, `setResponses()`, `resetActive()`), `window.__apiResponseEmulator` registration (`registerWindow()`, `API_RESPONSE_EMULATOR_WINDOW_KEY`, `ApiResponseEmulatorInfo`, `ApiResponseEmulatorActiveMap`, `ApiResponseEmulatorWindow`), AI testing guidelines (`ai-resources/api-response-emulator.md`), and `ApiResponse.remove()` for removing cached dev-mode responses.
 - **Error Center Throw & Error Classes**: Added `ErrorCenterError`, `ErrorCenterThrow`, `ErrorCenterThrowInstance`, and static `ErrorCenter.assign()` for structured error throwing, handling, and cause merging, along with unit tests and trilingual Storybook MDX documentation.
 - **Utility Functions**: Added and exported `isArrow`, `isAutofillElement`, `isAutofillEvent`, `isEventStopped`, `isFilledOrNumber`, `isPositiveInteger`, `isRtl`, `setElementItemDataset`, `toLimit`, `toOffset`, and `toOptionalText` with full unit test suites.
 - **Stopped Events Registry**: Added `eventStoppedList` (`src/media/eventStoppedList.ts`) used by `eventStopPropagation` and `isEventStopped`.
 - **`GeoFlag` & `GeoPhone`**: Added Kosovo (`XK`) flag mapping in `GeoFlag`, partial phone number formatting (`isPartial`) and alternative subcode mask aggregation in `GeoPhone`.
 
 ### Changed
+- **`ApiResponse` & `ApiResponseItem`**: Decoupled `ApiResponse` from direct `ApiResponseEmulator` lookups (delegating registration to `Api.getResponse().add()`/`remove()`), refined `ApiResponseItem.lag` to `boolean | number` so `ApiResponse.fetch()` supports deterministic fixed millisecond delays in addition to random delays, and updated unit tests and trilingual Storybook MDX documentation.
+- **`ApiResponseEmulator`**: Always enables `devMode` on `Api.getResponse()` when registering emulators, returns `boolean` with `ErrorCenter` diagnostics (`api-response-emulator` group) for missing emulator IDs or response codes, and shallow-clones `responses` so dynamic updates take effect immediately.
 - **`ErrorCenterInstance`**: Made `assign()` public with generic data typing and filtered out `undefined` cause properties via `getObjectNoUndefined` during priority-based cause merging.
 - **`eventStopPropagation`**: Marked stopped DOM events in `eventStoppedList` for downstream inspection via `isEventStopped`.
 - **`GeoFlag`**: Accepted `readonly string[]` code lists and resolved national country/language names via `GeoIntl.getInstance()`.

@@ -71,7 +71,7 @@ Một đối tượng định nghĩa cấu hình phản hồi mock.
 - `response: any | ((request?: any) => any)` — Dữ liệu mock hoặc hàm trả về dữ liệu đó.
 - `request?: ApiFetch['request'] | '*any'` — Dữ liệu yêu cầu tùy chọn để khớp.
 - `toData?: boolean` — Chế độ tách trường `data` tùy chọn dùng để khớp phản hồi.
-- `lag?: boolean` — Có mô phỏng độ trễ mạng hay không.
+- `lag?: boolean | number` — Mô phỏng độ trễ mạng (`true` cho độ trễ ngẫu nhiên 0–2000ms, hoặc một số cho độ trễ cố định theo ms).
 - `disable?: any` — Điều kiện để vô hiệu hóa mock (boolean hoặc hàm).
 - `isForGlobal?: boolean` — Đánh dấu là mock toàn cục (ẩn khỏi getList).
 
@@ -83,5 +83,5 @@ Các quy tắc và điều kiện sau đây xác định cách hệ thống gi�
 - **Tiêu chí khớp** — một mock chỉ được kích hoạt nếu đường dẫn (chuỗi hoặc RegExp), phương thức HTTP và nội dung yêu cầu đều khớp với cấu hình.
 - **Ký tự đại diện cho Body** — sử dụng `*any` làm giá trị yêu cầu cho phép mock khớp với bất kỳ payload nào, bỏ qua việc so sánh đối tượng chuyên sâu.
 - **Dữ liệu động** — thuộc tính `response` có thể là một hàm, cho phép bạn tạo dữ liệu mock động dựa trên các tham số yêu cầu đầu vào.
-- **Mô phỏng độ trễ** — thiết lập `lag: true` sẽ thêm một khoảng trễ ngẫu nhiên (0-2000ms) và kích hoạt trạng thái tải chung (lớp `d-response-loading` trên body).
+- **Mô phỏng độ trễ** — thiết lập `lag: true` sẽ thêm một khoảng trễ ngẫu nhiên (0-2000ms), còn truyền một số (ví dụ `lag: 500`) sẽ sử dụng độ trễ cố định theo mili-giây; cả hai đều kích hoạt trạng thái tải chung (lớp `d-response-loading` trên body).
 - **Tính duy trì của khớp** — theo mặc định, một cấu hình giả lập chỉ khớp một lần trừ khi `devMode` được bật, điều này ngăn chặn việc kích hoạt mock trùng lặp cho cùng một trạng thái.

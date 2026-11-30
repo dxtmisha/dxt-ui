@@ -6,12 +6,12 @@ import { inArray } from '../functions/inArray'
 import { isDomRuntime } from '../functions/isDomRuntime'
 import { isFilled } from '../functions/isFilled'
 import { isFunction } from '../functions/isFunction'
+import { isNumber } from '../functions/isNumber'
 import { isObjectNotArray } from '../functions/isObjectNotArray'
 import { random } from '../functions/random'
 import { toArray } from '../functions/toArray'
 
 import { type ApiDefault } from './ApiDefault'
-import { ApiResponseEmulator } from './ApiResponseEmulator'
 import { Loading } from './Loading'
 
 import {
@@ -79,8 +79,34 @@ export class ApiResponse {
     toData?: boolean,
     staticOnly: boolean = false
   ): ApiResponseItem | undefined {
-    return this.getEmulator(path, method, request, devMode, toData, staticOnly)
-      ?? this.getByResponse(path, method, request, devMode, toData, staticOnly)
+    const item = this.response.find(item =>
+      !this.isDisable(item)
+      && this.isPath(item, path)
+      && method === item.method
+      && (
+        toData === undefined
+        || item.toData === undefined
+        || item.toData === toData
+      )
+      && this.isFirst(item, devMode)
+      && this.isResponse(item, request))
+
+    if (
+      !item
+      || (
+        staticOnly
+        && isFunction(item.response)
+      )
+    ) {
+      return undefined
+    }
+
+    if (this.isDevMode(devMode)) {
+      console.warn(`Response type: ${item.path}`)
+    }
+
+    this.first.push(item)
+    return item
   }
 
   /**
@@ -286,103 +312,6 @@ export class ApiResponse {
   }
 
   /**
-   * Finds a matching item from the internal response list and marks it as used.
-   *
-   * Находит подходящий элемент из внутреннего списка ответов и отмечает его как использованный.
-   * @param path link to the request / ссылка на запрос
-   * @param method request method / метод запроса
-   * @param request data for the request / данные для запроса
-   * @param devMode optional developer mode flag / необязательный флаг режима разработчика
-   * @param toData response unwrapping mode / режим разворачивания ответа
-   * @param staticOnly leave a matching response factory for asynchronous execution / оставить найденную фабрику ответа для асинхронного выполнения
-   * @returns matched response item or undefined / найденный элемент ответа или undefined
-   */
-  protected getByResponse(
-    path: string = '',
-    method: ApiMethod,
-    request?: ApiFetch['request'],
-    devMode?: boolean,
-    toData?: boolean,
-    staticOnly: boolean = false
-  ): ApiResponseItem | undefined {
-    const item = this.findItem(
-      this.response,
-      path,
-      method,
-      request,
-      toData,
-      true,
-      devMode
-    )
-
-    if (
-      !item
-      || (
-        staticOnly
-        && isFunction(item.response)
-      )
-    ) {
-      return undefined
-    }
-
-    if (this.isDevMode(devMode)) {
-      console.warn(`Response type: ${item.path}`)
-    }
-
-    this.first.push(item)
-    return item
-  }
-
-  /**
-   * Finds a matching active response item from ApiResponseEmulator.
-   *
-   * Находит подходящий активный элемент ответа из ApiResponseEmulator.
-   * @param path link to the request / ссылка на запрос
-   * @param method request method / метод запроса
-   * @param request data for the request / данные для запроса
-   * @param devMode optional developer mode flag / необязательный флаг режима разработчика
-   * @param toData response unwrapping mode / режим разворачивания ответа
-   * @param staticOnly leave a matching response factory for asynchronous execution / оставить найденную фабрику ответа для асинхронного выполнения
-   * @returns matched emulator response item or undefined / найденный элемент ответа эмулятора или undefined
-   */
-  protected getEmulator(
-    path: string = '',
-    method: ApiMethod,
-    request?: ApiFetch['request'],
-    devMode?: boolean,
-    toData?: boolean,
-    staticOnly: boolean = false
-  ): ApiResponseItem | undefined {
-    if (!ApiResponseEmulator.isActive()) {
-      return undefined
-    }
-
-    const item = this.findItem(
-      ApiResponseEmulator.getResponseList(),
-      path,
-      method,
-      request,
-      toData
-    )
-
-    if (
-      !item
-      || (
-        staticOnly
-        && isFunction(item.response)
-      )
-    ) {
-      return undefined
-    }
-
-    if (this.isDevMode(devMode)) {
-      console.warn(`Response type: ${item.path}`)
-    }
-
-    return item
-  }
-
-  /**
    * Emulates an execution request (internal fetch).
    *
    * Эмулирует запрос выполнения (внутренний fetch).
@@ -409,12 +338,17 @@ export class ApiResponse {
         if (response.lag) {
           Loading.show()
 
-          setTimeout(() => {
-            this.stopResponseLoading()
+          setTimeout(
+            () => {
+              this.stopResponseLoading()
 
-            resolve(data)
-            Loading.hide()
-          }, random(0, MAX_EMULATOR_LAG))
+              resolve(data)
+              Loading.hide()
+            },
+            isNumber(response.lag)
+              ? Math.max(0, response.lag)
+              : random(0, MAX_EMULATOR_LAG)
+          )
         } else {
           this.stopResponseLoading()
           resolve(data)
@@ -438,41 +372,6 @@ export class ApiResponse {
   }
 
   /**
-   * Finds the first matching response item in the provided list.
-   *
-   * Находит первый подходящий элемент ответа в переданном списке.
-   * @param list list of response items to search / список элементов ответов для поиска
-   * @param path link to the request / ссылка на запрос
-   * @param method request method / метод запроса
-   * @param request data for the request / данные для запроса
-   * @param toData response unwrapping mode / режим разворачивания ответа
-   * @param checkFirst whether to check single-use first-request tracking / проверять ли однократное использование запроса
-   * @param devMode optional developer mode flag / необязательный флаг режима разработчика
-   * @returns matched response item or undefined / найденный элемент ответа или undefined
-   */
-  protected findItem(
-    list: ApiResponseItem[],
-    path: string,
-    method: ApiMethod,
-    request?: ApiFetch['request'],
-    toData?: boolean,
-    checkFirst: boolean = false,
-    devMode?: boolean
-  ): ApiResponseItem | undefined {
-    return list.find(item =>
-      !this.isDisable(item)
-      && this.isPath(item, path)
-      && method === item.method
-      && (
-        toData === undefined
-        || item.toData === undefined
-        || item.toData === toData
-      )
-      && (!checkFirst || this.isFirst(item, devMode))
-      && this.isResponse(item, request))
-  }
-
-  /**
    * Reads cached data configuration.
    *
    * Считывает конфигурацию кешированных данных.
@@ -484,12 +383,7 @@ export class ApiResponse {
     response: ApiResponseItem
     request: ApiFetch['request']
   } | undefined {
-    const isEmulatorActive = ApiResponseEmulator.isActive()
-
-    if (
-      !isEmulatorActive
-      && !isDomRuntime()
-    ) {
+    if (!isDomRuntime()) {
       return undefined
     }
 
@@ -500,27 +394,13 @@ export class ApiResponse {
       toData = true,
       devMode = false
     } = apiFetch
-    const request: ApiFetch['request'] = this.requestDefault.request(apiFetch.request)
-
-    if (isEmulatorActive) {
-      const response = this.getEmulator(path, method, request, devMode, toData, staticOnly)
-
-      if (response) {
-        return {
-          response,
-          request
-        }
-      }
-    }
 
     if (
-      isDomRuntime()
-      && (
-        global
-        || this.isDevMode(devMode)
-      )
+      global
+      || this.isDevMode(devMode)
     ) {
-      const response = this.getByResponse(path, method, request, devMode, toData, staticOnly)
+      const request: ApiFetch['request'] = this.requestDefault.request(apiFetch.request)
+      const response = this.get(path, method, request, devMode, toData, staticOnly)
 
       if (response) {
         return {
