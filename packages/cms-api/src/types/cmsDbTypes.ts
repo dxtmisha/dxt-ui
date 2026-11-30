@@ -1,5 +1,7 @@
-import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
+import type { SQL } from 'drizzle-orm'
+import type { PgColumn, PgTable, SelectedFields } from 'drizzle-orm/pg-core'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
+import type { Sql } from 'postgres'
 import type {
   cmsSchema,
   createdOrigins,
@@ -235,10 +237,25 @@ export type CmsUserRole = typeof userRoles.$inferSelect
 export type CmsNewUserRole = typeof userRoles.$inferInsert
 
 /** Typed Drizzle database instance for CMS / Типизированный экземпляр базы данных Drizzle для CMS */
-export type CmsDb = PostgresJsDatabase<typeof cmsSchema>
+export type CmsDb = PostgresJsDatabase<typeof cmsSchema> & {
+  /** Underlying postgres.js client instance / Базовый экземпляр клиента postgres.js */
+  $client?: Sql
+}
 
 /** Database or transaction executor for CMS queries / Исполнитель запросов БД или транзакции для CMS */
 export type CmsDbExecutor = CmsDb | Parameters<Parameters<CmsDb['transaction']>[0]>[0]
+
+/** Options for querying multiple records from a CMS table / Опции выборки нескольких записей из таблицы CMS */
+export interface CmsDbFindOptions {
+  /** Optional selected columns map / Необязательный набор выбираемых колонок */
+  select?: SelectedFields
+  /** SQL order-by expression or list; defaults to ascending table ID / SQL-выражение сортировки; по умолчанию по возрастанию ID таблицы */
+  orderBy?: SQL | readonly SQL[]
+  /** Maximum number of records to return / Максимальное количество возвращаемых записей */
+  limit?: number
+  /** Number of records to skip / Количество пропускаемых записей */
+  offset?: number
+}
 
 /** Options for seeding default or custom CMS records / Опции инициализации стандартных или пользовательских записей CMS */
 export interface CmsSeedOptions {

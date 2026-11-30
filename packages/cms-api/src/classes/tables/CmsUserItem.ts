@@ -16,14 +16,13 @@ import {
   uniqueArray
 } from '@dxtmisha/functional-basic'
 
-import { findOneRecord } from '../../functions/db/findOneRecord'
-import { hasRecord } from '../../functions/db/hasRecord'
 import { toIds } from '../../functions/to/toIds'
 import { CMS_USER_ERROR_GROUP } from '../../media/errors/cmsUserErrorCauseList'
 import { roles } from '../../media/schema/roles'
 import { userRoles } from '../../media/schema/userRoles'
 import { users } from '../../media/schema/users'
 import { CmsDbItemAbstract } from '../abstract/temp/CmsDbItemAbstract'
+import { CmsDbQuery } from '../CmsDbQuery'
 import { CmsPermissionItem } from './CmsPermissionItem'
 import { CmsRoleItem } from './CmsRoleItem'
 import { CmsVerification } from '../CmsVerification'
@@ -167,7 +166,7 @@ export class CmsUserItem extends CmsDbItemAbstract<typeof users, CmsUserWithRole
    * @returns True if user record exists in the database / True, если запись пользователя существует в базе данных
    */
   override async exists(includeDeleted: boolean = false): Promise<boolean> {
-    return hasRecord(
+    return CmsDbQuery.has(
       this.databaseInstance.get(),
       users,
       CmsUserItem.getByIdCondition(this.data.id, includeDeleted)
@@ -450,7 +449,7 @@ export class CmsUserItem extends CmsDbItemAbstract<typeof users, CmsUserWithRole
 
     try {
       const updatedRecord = await this.databaseInstance.get().transaction(async (transaction) => {
-        const existingUser = await findOneRecord<CmsUserPublic>(
+        const existingUser = await CmsDbQuery.findOne<CmsUserPublic>(
           transaction,
           users,
           and(eq(users.id, userId), CmsUserItem.getNotDeletedCondition()),
@@ -519,7 +518,7 @@ export class CmsUserItem extends CmsDbItemAbstract<typeof users, CmsUserWithRole
       }
 
       return await database.transaction(async (transaction) => {
-        const existingUser = await findOneRecord<{
+        const existingUser = await CmsDbQuery.findOne<{
           id: number
           metadata: CmsUserMetadata
         }>(
@@ -593,7 +592,7 @@ export class CmsUserItem extends CmsDbItemAbstract<typeof users, CmsUserWithRole
 
     try {
       const restoredRecord = await this.databaseInstance.get().transaction(async (transaction) => {
-        const existingUser = await findOneRecord<CmsUserPublic>(
+        const existingUser = await CmsDbQuery.findOne<CmsUserPublic>(
           transaction,
           users,
           eq(users.id, userId),
@@ -1002,7 +1001,7 @@ export class CmsUserItem extends CmsDbItemAbstract<typeof users, CmsUserWithRole
     executor: CmsDbExecutor,
     whereCondition: SQL | undefined
   ): Promise<CmsUserWithRoles | undefined> {
-    const userRecord = await findOneRecord<CmsUserPublic>(
+    const userRecord = await CmsDbQuery.findOne<CmsUserPublic>(
       executor,
       users,
       whereCondition,
@@ -1039,7 +1038,7 @@ export class CmsUserItem extends CmsDbItemAbstract<typeof users, CmsUserWithRole
       })
     }
 
-    const foundUser = await findOneRecord<{ id: number }>(
+    const foundUser = await CmsDbQuery.findOne<{ id: number }>(
       executor,
       users,
       and(eq(users.id, userId), CmsUserItem.getNotDeletedCondition()),

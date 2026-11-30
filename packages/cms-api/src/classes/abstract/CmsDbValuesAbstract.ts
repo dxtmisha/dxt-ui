@@ -1,5 +1,10 @@
 import { getTableColumns } from 'drizzle-orm'
-import { hasKey } from '@dxtmisha/functional-basic'
+import {
+  hasKey,
+  isFunction,
+  isObject,
+  isPrototypeKey
+} from '@dxtmisha/functional-basic'
 
 import { CmsDbAbstract } from './CmsDbAbstract'
 import type {
@@ -19,11 +24,11 @@ export abstract class CmsDbValuesAbstract<
    * Builds, validates, and post-processes database insert payload from create input by checking table columns, skipping forbidden columns, and applying registered validators.
    *
    * Формирует, валидирует и выполняет постобработку объекта создания записи в базе данных, проверяя колонки таблицы, исключая запрещённые поля и применяя валидаторы.
-   * @param input Entity creation payload / Данные для создания записи
+   * @param input Optional entity creation payload / Необязательные данные для создания записи
    * @returns Validated Drizzle insert payload / Валидированные поля для вставки
    */
   buildCreateValues<TInput extends object = Partial<TTable['$inferInsert']>>(
-    input: TInput
+    input?: TInput
   ): Partial<TTable['$inferInsert']> {
     return this.processCreateValues(
       this.resolveValues(
@@ -39,11 +44,11 @@ export abstract class CmsDbValuesAbstract<
    * Builds, validates, and post-processes database update payload from partial update input by checking table columns, skipping forbidden columns, and applying registered validators.
    *
    * Формирует, валидирует и выполняет постобработку объекта обновления в базе данных из входных данных, проверяя колонки таблицы, исключая запрещённые поля и применяя валидаторы.
-   * @param input Partial entity update payload / Частичные данные для обновления записи
+   * @param input Optional partial entity update payload / Необязательные частичные данные для обновления записи
    * @returns Validated partial Drizzle update payload / Валидированные поля для обновления
    */
   buildUpdateValues<TInput extends object = Partial<TTable['$inferInsert']>>(
-    input: TInput
+    input?: TInput
   ): Partial<TTable['$inferInsert']> {
     return this.processUpdateValues(
       this.resolveValues(
@@ -53,6 +58,26 @@ export abstract class CmsDbValuesAbstract<
         this.getUpdateValidators()
       ) as Partial<TTable['$inferInsert']>
     )
+  }
+
+  /**
+   * Returns a map of column value validators and normalizers used during record creation.
+   *
+   * Возвращает карту валидаторов и нормализаторов значений по имени колонки для создания записи.
+   * @returns Column validator map / Карта валидаторов по имени колонки
+   */
+  protected getCreateValidators(): Record<string, CmsDbUpdateValidator> {
+    return {}
+  }
+
+  /**
+   * Returns a map of column value validators and normalizers used during record update.
+   *
+   * Возвращает карту валидаторов и нормализаторов значений по имени колонки для обновления записи.
+   * @returns Column validator map / Карта валидаторов по имени колонки
+   */
+  protected getUpdateValidators(): Record<string, CmsDbUpdateValidator> {
+    return this.getCreateValidators()
   }
 
   /**
@@ -75,26 +100,6 @@ export abstract class CmsDbValuesAbstract<
    */
   protected getForbiddenUpdateColumns(): readonly string[] {
     return this.getForbiddenCreateColumns()
-  }
-
-  /**
-   * Returns a map of column value validators and normalizers used during record creation.
-   *
-   * Возвращает карту валидаторов и нормализаторов значений по имени колонки для создания записи.
-   * @returns Column validator map / Карта валидаторов по имени колонки
-   */
-  protected getCreateValidators(): Record<string, CmsDbUpdateValidator> {
-    return {}
-  }
-
-  /**
-   * Returns a map of column value validators and normalizers used during record update.
-   *
-   * Возвращает карту валидаторов и нормализаторов значений по имени колонки для обновления записи.
-   * @returns Column validator map / Карта валидаторов по имени колонки
-   */
-  protected getUpdateValidators(): Record<string, CmsDbUpdateValidator> {
-    return this.getCreateValidators()
   }
 
   /**
@@ -127,32 +132,46 @@ export abstract class CmsDbValuesAbstract<
    * Filters input entries against table columns and forbidden columns, applying registered validators.
    *
    * Фильтрует поля входного объекта по колонкам таблицы и запрещённым полям, применяя зарегистрированные валидаторы.
-   * @param input Entity payload / Входные данные записи
+   * @param input Optional entity payload / Необязательные входные данные записи
    * @param tableColumns Table column definitions / Определения колонок таблицы
    * @param forbiddenColumns List of forbidden column names / Список запрещённых имён колонок
    * @param validators Column validator map / Карта валидаторов по имени колонки
    * @returns Filtered and validated column values / Отфильтрованные и провалидированные значения колонок
    */
   protected resolveValues<TInput extends object>(
-    input: TInput,
+    input: TInput | undefined,
     tableColumns: Record<string, unknown>,
     forbiddenColumns: readonly string[],
     validators: Record<string, CmsDbUpdateValidator>
   ): Record<string, unknown> {
     const values: Record<string, unknown> = {}
+
+    if (!isObject(input)) {
+      return values
+    }
+
+    const entries = Object.entries(input)
+    if (entries.length === 0) {
+      return values
+    }
+
     const forbiddenColumnSet = new Set(forbiddenColumns)
 
-    for (const [key, value] of Object.entries(input)) {
+    for (const [key, value] of entries) {
       if (
         value === undefined
+        || isPrototypeKey(key)
         || forbiddenColumnSet.has(key)
         || !hasKey(tableColumns, key)
       ) {
         continue
       }
 
-      const resolvedValue = hasKey(validators, key)
-        ? validators[key](value)
+      const validator = hasKey(validators, key)
+        ? validators[key]
+        : undefined
+      const resolvedValue = isFunction(validator)
+        ? validator(value)
         : value
 
       if (resolvedValue !== undefined) {

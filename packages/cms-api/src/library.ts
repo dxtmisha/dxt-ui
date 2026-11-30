@@ -1,5 +1,6 @@
 // Classes
 export * from './classes/CmsDbInstance'
+export * from './classes/CmsDbQuery'
 export * from './classes/CmsDbResolver'
 export * from './classes/CmsDbSystemStatus'
 export * from './classes/CmsDbTimestamp'
@@ -22,14 +23,6 @@ export * from './classes/tables/CmsUserManager'
 export * from './composables/useCmsDb'
 
 // Functions
-export * from './functions/db/countRecords'
-export * from './functions/db/createDb'
-export * from './functions/db/deleteRecord'
-export * from './functions/db/findOneRecord'
-export * from './functions/db/findRecords'
-export * from './functions/db/hasRecord'
-export * from './functions/db/insertRecord'
-export * from './functions/db/updateRecord'
 export * from './functions/escapeCmsSearchPattern'
 export * from './functions/registerCmsErrorCauses'
 export * from './functions/schema/getCmsBaseColumns'

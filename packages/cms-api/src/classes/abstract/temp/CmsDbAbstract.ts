@@ -6,12 +6,8 @@ import {
 } from 'drizzle-orm'
 import { ErrorCenterThrow } from '@dxtmisha/functional-basic'
 
-import { countRecords } from '../../../functions/db/countRecords'
-import { deleteRecord } from '../../../functions/db/deleteRecord'
-import { findOneRecord } from '../../../functions/db/findOneRecord'
-import { hasRecord } from '../../../functions/db/hasRecord'
-import { updateRecord } from '../../../functions/db/updateRecord'
 import { CmsDbValuesAbstract } from './CmsDbValuesAbstract'
+import { CmsDbQuery } from '../../CmsDbQuery'
 import { CmsVerification } from '../../CmsVerification'
 import type { CmsIdTable } from '../../../types/cmsDbTypes'
 
@@ -40,7 +36,7 @@ export abstract class CmsDbAbstract<
     }
 
     const baseTable = this.getBaseTable()
-    return hasRecord(
+    return CmsDbQuery.has(
       this.databaseInstance.get(),
       baseTable,
       eq(baseTable.id, id)
@@ -55,7 +51,7 @@ export abstract class CmsDbAbstract<
    * @returns Number of matching records / Количество найденных записей
    */
   async countRecords(whereCondition?: SQL): Promise<number> {
-    return countRecords(
+    return CmsDbQuery.count(
       this.databaseInstance.get(),
       this.getBaseTable(),
       whereCondition
@@ -87,7 +83,7 @@ export abstract class CmsDbAbstract<
     CmsVerification.isPositiveInteger(id)
 
     const baseTable = this.getBaseTable()
-    return Boolean(await updateRecord(
+    return Boolean(await CmsDbQuery.update(
       this.databaseInstance.get(),
       baseTable,
       eq(baseTable.id, id),
@@ -106,7 +102,7 @@ export abstract class CmsDbAbstract<
     CmsVerification.isPositiveInteger(id)
 
     const baseTable = this.getBaseTable()
-    return deleteRecord(
+    return CmsDbQuery.delete(
       this.databaseInstance.get(),
       baseTable,
       eq(baseTable.id, id)
@@ -128,7 +124,7 @@ export abstract class CmsDbAbstract<
     }
 
     const baseTable = this.getBaseTable()
-    return findOneRecord<TData>(
+    return CmsDbQuery.findOne<TData>(
       this.databaseInstance.get(),
       baseTable,
       eq(baseTable.id, id)

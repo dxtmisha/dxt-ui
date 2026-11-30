@@ -12,7 +12,6 @@ import {
   uniqueArray
 } from '@dxtmisha/functional-basic'
 
-import { findOneRecord } from '../../functions/db/findOneRecord'
 import { toIds } from '../../functions/to/toIds'
 import { CMS_ROLE_ERROR_GROUP } from '../../media/errors/cmsRoleErrorCauseList'
 import { permissions } from '../../media/schema/permissions'
@@ -20,6 +19,7 @@ import { rolePermissions } from '../../media/schema/rolePermissions'
 import { roles } from '../../media/schema/roles'
 import { userRoles } from '../../media/schema/userRoles'
 import { CmsDbCodeCreatedOriginItemAbstract } from '../abstract/temp/CmsDbCodeCreatedOriginItemAbstract'
+import { CmsDbQuery } from '../CmsDbQuery'
 import { CmsPermissionItem } from './CmsPermissionItem'
 import { CmsVerification } from '../CmsVerification'
 import type { CmsDbInstance } from '../CmsDbInstance'
@@ -226,7 +226,7 @@ export class CmsRoleItem extends CmsDbCodeCreatedOriginItemAbstract<
 
     try {
       const updatedRecord = await this.databaseInstance.get().transaction(async (transaction) => {
-        const existingRole = await findOneRecord<CmsRole>(
+        const existingRole = await CmsDbQuery.findOne<CmsRole>(
           transaction,
           roles,
           eq(roles.id, roleId)
@@ -453,7 +453,7 @@ export class CmsRoleItem extends CmsDbCodeCreatedOriginItemAbstract<
     executor: CmsDbExecutor,
     whereCondition: SQL | undefined
   ): Promise<CmsRoleWithPermissions | undefined> {
-    const roleRecord = await findOneRecord<CmsRole>(
+    const roleRecord = await CmsDbQuery.findOne<CmsRole>(
       executor,
       roles,
       whereCondition
@@ -577,7 +577,7 @@ export class CmsRoleItem extends CmsDbCodeCreatedOriginItemAbstract<
       })
     }
 
-    const foundRole = await findOneRecord<{ id: number }>(
+    const foundRole = await CmsDbQuery.findOne<{ id: number }>(
       executor,
       roles,
       eq(roles.id, roleId),

@@ -12,10 +12,9 @@ import {
   toOffset
 } from '@dxtmisha/functional-basic'
 
-import { findOneRecord } from '../../../functions/db/findOneRecord'
-import { findRecords } from '../../../functions/db/findRecords'
 import { toIds } from '../../../functions/to/toIds'
 import { CmsDbAbstract } from './CmsDbAbstract'
+import { CmsDbQuery } from '../../CmsDbQuery'
 import { CmsVerification } from '../../CmsVerification'
 import type { CmsDbItemAbstract } from './CmsDbItemAbstract'
 import type {
@@ -51,7 +50,7 @@ export abstract class CmsDbManagerAbstract<
     const limit = toLimit(options.limit)
     const offset = toOffset(options.offset)
     const whereCondition = this.getListWhereCondition(options)
-    const nextRows = await findRecords<{ id: number }>(
+    const nextRows = await CmsDbQuery.find<{ id: number }>(
       this.databaseInstance.get(),
       baseTable,
       whereCondition,
@@ -239,7 +238,7 @@ export abstract class CmsDbManagerAbstract<
    * @returns Fetched entity record or undefined / Найденная запись сущности или undefined
    */
   protected async fetchOneRecord(whereCondition: SQL): Promise<TData | undefined> {
-    return findOneRecord<TData>(
+    return CmsDbQuery.findOne<TData>(
       this.databaseInstance.get(),
       this.getBaseTable(),
       whereCondition
@@ -258,7 +257,7 @@ export abstract class CmsDbManagerAbstract<
   protected async selectByIdsRows(validIds: readonly number[]): Promise<TListRow[]> {
     const baseTable = this.getBaseTable()
 
-    return findRecords<TListRow>(
+    return CmsDbQuery.find<TListRow>(
       this.databaseInstance.get(),
       baseTable,
       inArray(baseTable.id, validIds)
@@ -281,7 +280,7 @@ export abstract class CmsDbManagerAbstract<
     limit: number,
     offset: number
   ): Promise<TListRow[]> {
-    return findRecords<TListRow>(
+    return CmsDbQuery.find<TListRow>(
       this.databaseInstance.get(),
       this.getBaseTable(),
       whereCondition,

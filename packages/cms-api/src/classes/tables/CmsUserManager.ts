@@ -16,8 +16,6 @@ import {
 } from '@dxtmisha/functional-basic'
 
 import { escapeCmsSearchPattern } from '../../functions/escapeCmsSearchPattern'
-import { findRecords } from '../../functions/db/findRecords'
-import { hasRecord } from '../../functions/db/hasRecord'
 import { CMS_USER_ERROR_GROUP } from '../../media/errors/cmsUserErrorCauseList'
 import { permissions } from '../../media/schema/permissions'
 import { rolePermissions } from '../../media/schema/rolePermissions'
@@ -25,6 +23,7 @@ import { roles } from '../../media/schema/roles'
 import { userRoles } from '../../media/schema/userRoles'
 import { users } from '../../media/schema/users'
 import { CmsDbManagerAbstract } from '../abstract/temp/CmsDbManagerAbstract'
+import { CmsDbQuery } from '../CmsDbQuery'
 import { CmsPermissionManager } from './CmsPermissionManager'
 import { CmsRoleItem } from './CmsRoleItem'
 import { CmsRoleManager } from './CmsRoleManager'
@@ -92,7 +91,7 @@ export class CmsUserManager extends CmsDbManagerAbstract<
     id: number,
     includeDeleted: boolean = false
   ): Promise<boolean> {
-    return hasRecord(
+    return CmsDbQuery.has(
       this.databaseInstance.get(),
       users,
       CmsUserItem.getByIdCondition(id, includeDeleted)
@@ -121,7 +120,7 @@ export class CmsUserManager extends CmsDbManagerAbstract<
       conditions.push(CmsUserItem.getNotDeletedCondition())
     }
 
-    return hasRecord(
+    return CmsDbQuery.has(
       this.databaseInstance.get(),
       users,
       and(...conditions)
@@ -321,7 +320,7 @@ export class CmsUserManager extends CmsDbManagerAbstract<
    * @returns Public user rows without password hashes / Публичные записи пользователей без хэша пароля
    */
   protected override async selectByIdsRows(validIds: readonly number[]): Promise<CmsUserPublic[]> {
-    return findRecords<CmsUserPublic>(
+    return CmsDbQuery.find<CmsUserPublic>(
       this.databaseInstance.get(),
       users,
       and(inArray(users.id, validIds), CmsUserItem.getNotDeletedCondition()),
@@ -343,7 +342,7 @@ export class CmsUserManager extends CmsDbManagerAbstract<
     limit: number,
     offset: number
   ): Promise<CmsUserPublic[]> {
-    return findRecords<CmsUserPublic>(
+    return CmsDbQuery.find<CmsUserPublic>(
       this.databaseInstance.get(),
       users,
       whereCondition,

@@ -4,15 +4,13 @@ import {
 } from 'drizzle-orm'
 import {
   ErrorCenterThrow,
-  isFilled
+  hasKeys,
+  isObjectNotArray,
+  isPrototypeKey
 } from '@dxtmisha/functional-basic'
 
-import { deleteRecord } from '../../functions/db/deleteRecord'
-import { findOneRecord } from '../../functions/db/findOneRecord'
-import { hasRecord } from '../../functions/db/hasRecord'
-import { insertRecord } from '../../functions/db/insertRecord'
-import { updateRecord } from '../../functions/db/updateRecord'
 import { CmsDbValuesAbstract } from './CmsDbValuesAbstract'
+import { CmsDbQuery } from '../CmsDbQuery'
 import { CmsVerification } from '../CmsVerification'
 import type { CmsDbInstance } from '../CmsDbInstance'
 import type {
@@ -33,12 +31,17 @@ export abstract class CmsDbItemAbstract<
   /** Local entity record snapshot / Локальный снимок записи сущности */
   protected data?: TData
 
+  /** Unsaved field changes recorded via `setData()` / Несохранённые изменения полей, внесённые через `setData()` */
+  protected changedData?: Partial<TData>
+
   /**
-   * Initializes an entity item wrapper with its table schema, optional record snapshot, and optional database instance manager.
+   * Initializes an entity item wrapper with its table schema, optional trusted record snapshot, and optional database instance manager.
+   * Initial `data` is treated as a trusted snapshot (e.g. loaded from the database) and assigned directly without filtering; use `setData()` for untrusted or partial updates.
    *
-   * Инициализирует обёртку записи сущности со схемой таблицы, необязательными данными записи и необязательным менеджером БД.
+   * Инициализирует обёртку записи сущности со схемой таблицы, необязательным доверенным снимком записи и необязательным менеджером БД.
+   * Исходные `data` считаются безопасными (например, загруженными из БД) и присваиваются напрямую без проверки и фильтрации; для внешних или частичных обновлений используйте `setData()`.
    * @param table Drizzle PostgreSQL table schema / Схема таблицы Drizzle PostgreSQL
-   * @param data Optional partial or full entity record snapshot / Необязательные частичные или полные данные записи сущности
+   * @param data Optional trusted partial or full entity record snapshot / Необязательный доверенный частичный или полный снимок записи сущности
    * @param databaseInstance CMS database instance manager / Менеджер экземпляра базы данных CMS
    */
   constructor(
@@ -48,27 +51,9 @@ export abstract class CmsDbItemAbstract<
   ) {
     super(table, databaseInstance)
 
-    if (data) {
-      this.setData(data)
+    if (isObjectNotArray(data) && hasKeys<TData>(data)) {
+      this.data = { ...data } as TData
     }
-  }
-
-  /**
-   * Checks whether this entity record exists in the database.
-   *
-   * Проверяет наличие этой записи в базе данных.
-   * @returns True if record exists in the database / True, если запись существует в базе данных
-   */
-  async existsInDatabase(): Promise<boolean> {
-    if (!this.hasId()) {
-      return false
-    }
-
-    return hasRecord(
-      this.databaseInstance.get(),
-      this.getBaseTable(),
-      this.getWhereId()
-    )
   }
 
   /**
@@ -83,18 +68,6 @@ export abstract class CmsDbItemAbstract<
   } & TFilled & this {
     return this.hasData()
       && CmsVerification.isPositiveInteger(this.getId(), false)
-  }
-
-  /**
-   * Checks whether the local record snapshot exists and contains at least one field.
-   *
-   * Проверяет, существует ли локальный снимок записи и содержит ли он данные.
-   * @returns True if record snapshot is present and non-empty / True, если снимок записи существует и не пуст
-   */
-  hasData(): this is {
-    getData(): TData
-  } & TFilled & this {
-    return isFilled(this.data)
   }
 
   /**
@@ -114,61 +87,77 @@ export abstract class CmsDbItemAbstract<
    * @returns Entity record snapshot or undefined / Копия записи сущности или undefined
    */
   getData(): TData | undefined {
-    return this.data ? { ...this.data } : undefined
+    return hasKeys<TData>(this.data) ? { ...this.data } : undefined
   }
 
   /**
-   * Updates the local record snapshot by merging partial fields or storing them when no snapshot exists.
+   * Updates the local record snapshot by merging allowed partial fields or storing them when no snapshot exists, ignoring forbidden columns and tracking modified fields for partial updates.
    *
-   * Обновляет локальный снимок записи, объединяя переданные поля с текущими данными или сохраняя их при отсутствии снимка.
-   * @param data Partial or full entity record data / Частичные или полные данные записи сущности
+   * Обновляет локальный снимок записи, объединяя разрешённые переданные поля с текущими данными или сохраняя их при отсутствии снимка, игнорируя запрещённые колонки и фиксируя изменённые поля для частичного обновления.
+   * @param data Optional partial or full entity record data / Необязательные частичные или полные данные записи сущности
    * @returns Current item instance / Текущий экземпляр сущности
    */
-  setData(data: Partial<TData>): this {
-    this.data = this.data
-      ? { ...this.data, ...data }
-      : { ...data } as TData
+  setData(data?: Partial<TData>): this {
+    const allowedData = this.filterAllowedData(data)
+
+    if (hasKeys(allowedData)) {
+      this.data = this.data
+        ? { ...this.data, ...allowedData }
+        : allowedData as TData
+      this.changedData = this.changedData
+        ? { ...this.changedData, ...allowedData }
+        : { ...allowedData }
+    }
 
     return this
   }
 
   /**
-   * Updates this entity's fields in the database using the local record snapshot.
+   * Updates modified fields of this entity in the database using unsaved changes recorded via `setData()`.
+   * Skips the database query when the item has no valid ID or no unsaved changes.
    *
-   * Обновляет поля этой записи в базе данных на основе локального снимка данных.
+   * Обновляет изменённые поля этой записи в базе данных на основе несохранённых изменений из `setData()`.
+   * Пропускает запрос к БД, если у записи нет корректного ID или отсутствуют несохранённые изменения.
    * @returns Current item instance / Текущий экземпляр сущности
    */
   async update(): Promise<this> {
-    if (!this.hasId()) {
+    if (!this.hasId() || !this.hasChanges()) {
       return this
     }
 
-    const updatedRecord = await updateRecord<TData>(
-      this.databaseInstance.get(),
-      this.getBaseTable(),
-      this.getWhereId(),
-      this.buildUpdateValues(this.getData()) as Partial<CmsIdTable['$inferInsert']>
-    )
+    const values = this.buildUpdateValues(this.getChangedData())
+    const updatedRecord = hasKeys(values)
+      ? await CmsDbQuery.update<TData, TTable>(
+          this.databaseInstance.get(),
+          this.table,
+          this.getWhereId(),
+          values,
+          this.errorGroup
+        )
+      : undefined
 
     if (!updatedRecord) {
       ErrorCenterThrow.on({
         group: this.errorGroup,
-        code: 'update'
+        code: 'update',
+        details: { id: this.getId() }
       })
     }
 
     this.data = updatedRecord
+    this.changedData = undefined
     return this
   }
 
   /**
-   * Resets the local record snapshot to undefined.
+   * Resets the local record snapshot and unsaved field changes to undefined.
    *
-   * Сбрасывает локальный снимок записи в undefined.
+   * Сбрасывает локальный снимок записи и несохранённые изменения полей в undefined.
    * @returns Current item instance / Текущий экземпляр сущности
    */
   reset(): this {
     this.data = undefined
+    this.changedData = undefined
 
     return this
   }
@@ -183,15 +172,17 @@ export abstract class CmsDbItemAbstract<
     if (await this.existsInDatabase()) {
       ErrorCenterThrow.on({
         group: this.errorGroup,
-        code: 'create'
+        code: 'create',
+        details: { id: this.getId() }
       })
     }
 
-    const values = this.buildCreateValues(this.getData() ?? {})
-    const createdRecord = await insertRecord<TData>(
+    const values = this.buildCreateValues(this.getData())
+    const createdRecord = await CmsDbQuery.insert<TData, TTable>(
       this.databaseInstance.get(),
-      this.getBaseTable(),
-      values as Partial<CmsIdTable['$inferInsert']>
+      this.table,
+      values,
+      this.errorGroup
     )
 
     if (!createdRecord) {
@@ -202,6 +193,7 @@ export abstract class CmsDbItemAbstract<
     }
 
     this.data = createdRecord
+    this.changedData = undefined
 
     return this
   }
@@ -217,22 +209,41 @@ export abstract class CmsDbItemAbstract<
       return this
     }
 
-    const deleted = await deleteRecord(
+    const deleted = await CmsDbQuery.delete(
       this.databaseInstance.get(),
       this.getBaseTable(),
-      this.getWhereId()
+      this.getWhereId(),
+      this.errorGroup
     )
 
     if (!deleted) {
       ErrorCenterThrow.on({
         group: this.errorGroup,
-        code: 'delete'
+        code: 'delete',
+        details: { id: this.getId() }
       })
     }
 
-    this.data = undefined
+    return this.reset()
+  }
 
-    return this
+  /**
+   * Checks whether this entity record exists in the database.
+   *
+   * Проверяет наличие этой записи в базе данных.
+   * @returns True if record exists in the database / True, если запись существует в базе данных
+   */
+  async existsInDatabase(): Promise<boolean> {
+    if (!this.hasId()) {
+      return false
+    }
+
+    return CmsDbQuery.has(
+      this.databaseInstance.get(),
+      this.getBaseTable(),
+      this.getWhereId(),
+      this.errorGroup
+    )
   }
 
   /**
@@ -244,16 +255,17 @@ export abstract class CmsDbItemAbstract<
    */
   async load(id: number): Promise<this> {
     if (!CmsVerification.isPositiveInteger(id, false)) {
-      this.data = undefined
-      return this
+      return this.reset()
     }
 
-    const baseTable = this.getBaseTable()
-    this.data = await findOneRecord<TData>(
+    this.data = await CmsDbQuery.findOne<TData>(
       this.databaseInstance.get(),
-      baseTable,
-      eq(baseTable.id, id)
+      this.getBaseTable(),
+      this.getWhereId(id),
+      undefined,
+      this.errorGroup
     )
+    this.changedData = undefined
 
     return this
   }
@@ -266,8 +278,7 @@ export abstract class CmsDbItemAbstract<
    */
   async reload(): Promise<this> {
     if (!this.hasId()) {
-      this.data = undefined
-      return this
+      return this.reset()
     }
 
     return this.load(this.getId())
@@ -308,15 +319,95 @@ export abstract class CmsDbItemAbstract<
   }
 
   /**
-   * Builds a Drizzle equality predicate matching the current item ID on the bound table.
+   * Checks whether the local record snapshot has unsaved field changes recorded via `setData()`.
    *
-   * Формирует SQL-условие равенства по идентификатору текущего элемента в привязанной таблице.
+   * Проверяет, содержит ли локальный снимок записи несохранённые изменения полей, внесённые через `setData()`.
+   * @returns True if there are unsaved changes / True, если есть несохранённые изменения
+   */
+  protected hasChanges(): boolean {
+    return hasKeys(this.changedData)
+  }
+
+  /**
+   * Checks whether the local record snapshot exists and contains at least one field.
+   *
+   * Проверяет, существует ли локальный снимок записи и содержит ли он хотя бы одно поле.
+   * @returns True if record snapshot is present and non-empty / True, если снимок записи существует и не пуст
+   */
+  protected hasData(): this is {
+    getData(): TData
+  } & TFilled & this {
+    return hasKeys(this.data)
+  }
+
+  /**
+   * Returns a shallow cloned snapshot of unsaved fields modified via `setData()`.
+   *
+   * Возвращает неглубокую копию несохранённых полей, изменённых через `setData()`.
+   * @returns Modified fields snapshot or undefined / Копия изменённых полей или undefined
+   */
+  protected getChangedData(): Partial<TData> | undefined {
+    return hasKeys<Partial<TData>>(this.changedData) ? { ...this.changedData } : undefined
+  }
+
+  /**
+   * Returns the list of column names forbidden for modification in the current record state.
+   *
+   * Возвращает список имён колонок, запрещённых к изменению для текущего состояния записи.
+   * @returns List of forbidden column names / Список запрещённых имён колонок
+   */
+  protected getForbiddenColumns(): readonly string[] {
+    return this.hasId()
+      ? this.getForbiddenUpdateColumns()
+      : this.getForbiddenCreateColumns()
+  }
+
+  /**
+   * Builds a Drizzle equality predicate matching the specified or current item ID on the bound table.
+   *
+   * Формирует SQL-условие равенства по указанному или текущему идентификатору элемента в привязанной таблице.
+   * @param id Record identifier; defaults to the current item ID / Идентификатор записи; по умолчанию текущий ID элемента
    * @returns SQL equality predicate / SQL-условие равенства по ID
    */
-  protected getWhereId(): SQL {
-    const id = this.getId() ?? 0
+  protected getWhereId(id: number = this.getId() ?? 0): SQL {
     CmsVerification.isPositiveInteger(id)
 
     return eq(this.getBaseTable().id, id)
+  }
+
+  /**
+   * Filters out forbidden columns, prototype pollution keys, and undefined values from partial record data before updating the local snapshot.
+   *
+   * Исключает запрещённые колонки, ключи прототипа и значения undefined из частичных данных записи перед обновлением локального снимка.
+   * @param data Optional partial or full entity record data / Необязательные частичные или полные данные записи сущности
+   * @returns Filtered partial entity record data / Отфильтрованные частичные данные записи сущности
+   */
+  private filterAllowedData(data?: Partial<TData>): Partial<TData> {
+    const allowedData: Record<string, unknown> = {}
+
+    if (!isObjectNotArray(data)) {
+      return allowedData as Partial<TData>
+    }
+
+    const entries = Object.entries(data)
+    if (entries.length === 0) {
+      return allowedData as Partial<TData>
+    }
+
+    const forbiddenColumnSet = new Set(this.getForbiddenColumns())
+
+    for (const [key, value] of entries) {
+      if (
+        value === undefined
+        || isPrototypeKey(key)
+        || forbiddenColumnSet.has(key)
+      ) {
+        continue
+      }
+
+      allowedData[key] = value
+    }
+
+    return allowedData as Partial<TData>
   }
 }

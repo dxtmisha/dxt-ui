@@ -1,3 +1,4 @@
+import { getTableColumns } from 'drizzle-orm'
 import {
   ErrorCenterThrow,
   hasKey
@@ -36,7 +37,7 @@ export abstract class CmsDbAbstract<TTable extends CmsIdTable = CmsIdTable> {
    * @returns True if the column exists on the table / True, если колонка существует в таблице
    */
   protected hasColumn(name: string): boolean {
-    return hasKey(this.getBaseTable(), name)
+    return hasKey(getTableColumns(this.table), name)
   }
 
   /**

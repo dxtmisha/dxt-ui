@@ -2,8 +2,7 @@ import { eq } from 'drizzle-orm'
 import type { SelectedFields } from 'drizzle-orm/pg-core'
 
 import { useCmsDb } from '../composables/useCmsDb'
-import { findOneRecord } from '../functions/db/findOneRecord'
-import { updateRecord } from '../functions/db/updateRecord'
+import { CmsDbQuery } from './CmsDbQuery'
 import { CmsVerification } from './CmsVerification'
 import type { CmsDbInstance } from './CmsDbInstance'
 import type {
@@ -56,7 +55,7 @@ export class CmsDbTimestamp<TTable extends CmsIdTable = CmsIdTable> {
       return undefined
     }
 
-    return findOneRecord<Omit<CmsDbTimestampData, 'id'>>(
+    return CmsDbQuery.findOne<Omit<CmsDbTimestampData, 'id'>>(
       this.databaseInstance.get(),
       baseTable,
       eq(baseTable.id, id),
@@ -113,7 +112,7 @@ export class CmsDbTimestamp<TTable extends CmsIdTable = CmsIdTable> {
       return false
     }
 
-    return Boolean(await updateRecord(
+    return Boolean(await CmsDbQuery.update(
       this.databaseInstance.get(),
       baseTable,
       eq(baseTable.id, id),

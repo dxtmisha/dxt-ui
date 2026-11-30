@@ -1,3 +1,4 @@
+import { pgTable, serial, text } from 'drizzle-orm/pg-core'
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { ErrorCenter, ErrorCenterError } from '@dxtmisha/functional-basic'
 
@@ -9,8 +10,26 @@ import { CmsDbInstance } from '../../CmsDbInstance'
 import { CmsDbAbstract } from '../CmsDbAbstract'
 import type { CmsIdTable } from '../../../types/cmsDbTypes'
 
-class TestCmsDb extends CmsDbAbstract<typeof permissions> {
-  protected readonly errorGroup = CMS_VERIFICATION_ERROR_GROUP
+const minimalTable = pgTable('minimal_cms_entities', {
+  id: serial('id').primaryKey(),
+  systemStatus: text('system_status').notNull()
+})
+
+class TestCmsDb<TTable extends CmsIdTable = typeof permissions> extends CmsDbAbstract<TTable> {
+  protected readonly errorGroup: string
+
+  constructor(
+    table: TTable,
+    databaseInstance?: CmsDbInstance,
+    errorGroup: string = CMS_VERIFICATION_ERROR_GROUP
+  ) {
+    super(table, databaseInstance)
+    this.errorGroup = errorGroup
+  }
+
+  checkColumn(name: string): boolean {
+    return this.hasColumn(name)
+  }
 
   getTable(): CmsIdTable {
     return this.getBaseTable()
@@ -40,6 +59,7 @@ describe('CmsDbAbstract', () => {
       expect(entity.getTable()).toBe(permissions)
       expect(entity.getDatabaseInstance()).toBe(dbInstance)
       expectTypeOf(entity.getTable()).toEqualTypeOf<CmsIdTable>()
+      expectTypeOf(entity.checkColumn('id')).toEqualTypeOf<boolean>()
     })
 
     it('falls back to default useCmsDb().cmsDbInstance when databaseInstance is omitted', () => {
@@ -58,10 +78,60 @@ describe('CmsDbAbstract', () => {
       expect(secondEntity.getDatabaseInstance()).toBe(secondDbInstance)
       expect(firstEntity.getDatabaseInstance()).not.toBe(secondEntity.getDatabaseInstance())
     })
+
+    it('detects defined columns on the bound table via hasColumn', () => {
+      const fullEntity = new TestCmsDb(permissions, new CmsDbInstance())
+      const minimalEntity = new TestCmsDb(minimalTable, new CmsDbInstance())
+
+      expect(fullEntity.checkColumn('id')).toBe(true)
+      expect(fullEntity.checkColumn('systemStatus')).toBe(true)
+      expect(fullEntity.checkColumn('code')).toBe(true)
+      expect(fullEntity.checkColumn('createdAt')).toBe(true)
+      expect(fullEntity.checkColumn('updatedAt')).toBe(true)
+      expect(fullEntity.checkColumn('createdOrigin')).toBe(true)
+
+      expect(minimalEntity.checkColumn('id')).toBe(true)
+      expect(minimalEntity.checkColumn('systemStatus')).toBe(true)
+      expect(minimalEntity.checkColumn('createdAt')).toBe(false)
+      expect(minimalEntity.checkColumn('updatedAt')).toBe(false)
+      expect(minimalEntity.checkColumn('code')).toBe(false)
+    })
+  })
+
+  describe('Boundary values, Drizzle internals, and prototype integrity', () => {
+    it('returns false for non-column Drizzle table methods and metadata properties', () => {
+      const entity = new TestCmsDb(permissions, new CmsDbInstance())
+
+      expect(entity.checkColumn('enableRLS')).toBe(false)
+      expect(entity.checkColumn('getSQL')).toBe(false)
+      expect(entity.checkColumn('$inferSelect')).toBe(false)
+      expect(entity.checkColumn('$inferInsert')).toBe(false)
+    })
+
+    it('returns false for empty, whitespace-only, unknown, and case-mismatched column names', () => {
+      const entity = new TestCmsDb(permissions, new CmsDbInstance())
+
+      expect(entity.checkColumn('')).toBe(false)
+      expect(entity.checkColumn('   ')).toBe(false)
+      expect(entity.checkColumn('ID')).toBe(false)
+      expect(entity.checkColumn('system_status')).toBe(false)
+      expect(entity.checkColumn('nonExistentColumn')).toBe(false)
+    })
+
+    it('safely returns false for Object.prototype and prototype-pollution keys', () => {
+      const entity = new TestCmsDb(permissions, new CmsDbInstance())
+
+      expect(entity.checkColumn('__proto__')).toBe(false)
+      expect(entity.checkColumn('constructor')).toBe(false)
+      expect(entity.checkColumn('prototype')).toBe(false)
+      expect(entity.checkColumn('toString')).toBe(false)
+      expect(entity.checkColumn('valueOf')).toBe(false)
+      expect(entity.checkColumn('hasOwnProperty')).toBe(false)
+    })
   })
 
   describe('Error handling via ErrorCenterThrow', () => {
-    it('wraps raw Error instances and routes them through ErrorCenter using errorGroup', () => {
+    it('wraps raw Error instances and non-Error values through ErrorCenter using errorGroup', () => {
       ErrorCenter.setIsConsole(false)
       registerCmsErrorCauses()
       const capturedErrors: Array<{ group?: string, code: string }> = []
@@ -73,18 +143,36 @@ describe('CmsDbAbstract', () => {
       })
 
       const entity = new TestCmsDb(permissions, new CmsDbInstance())
+      const rawError = new Error('raw failure')
 
-      expect(() => entity.rethrowError('invalidId', new Error('raw failure'))).toThrow(ErrorCenterError)
+      let thrownFromError: unknown
+      try {
+        entity.rethrowError('invalidId', rawError)
+      } catch (error) {
+        thrownFromError = error
+      }
+
+      expect(thrownFromError).toBeInstanceOf(ErrorCenterError)
+      expect((thrownFromError as ErrorCenterError).cause).toBe(rawError)
+
       expect(() => entity.rethrowError('invalidId', 'string failure')).toThrow('Valid positive integer record ID is required.')
+      expect(() => entity.rethrowError('invalidId', null)).toThrow(ErrorCenterError)
+      expect(() => entity.rethrowError('invalidId', undefined)).toThrow(ErrorCenterError)
+
       expect(capturedErrors).toEqual([
+        { group: CMS_VERIFICATION_ERROR_GROUP, code: 'invalidId' },
+        { group: CMS_VERIFICATION_ERROR_GROUP, code: 'invalidId' },
         { group: CMS_VERIFICATION_ERROR_GROUP, code: 'invalidId' },
         { group: CMS_VERIFICATION_ERROR_GROUP, code: 'invalidId' }
       ])
     })
 
-    it('rethrows existing ErrorCenterError without double-wrapping', () => {
+    it('rethrows existing ErrorCenterError without double-wrapping or duplicate reporting', () => {
       ErrorCenter.setIsConsole(false)
       registerCmsErrorCauses()
+      const callback = vi.fn()
+      ErrorCenter.addCallback(callback)
+
       const originalError = new ErrorCenterError({
         group: CMS_VERIFICATION_ERROR_GROUP,
         code: 'invalidCode',
@@ -94,6 +182,23 @@ describe('CmsDbAbstract', () => {
       const entity = new TestCmsDb(permissions, new CmsDbInstance())
 
       expect(() => entity.rethrowError('invalidId', originalError)).toThrow(originalError)
+      expect(callback).not.toHaveBeenCalled()
+    })
+
+    it('isolates custom errorGroup values across different subclass instances', () => {
+      ErrorCenter.setIsConsole(false)
+      const capturedGroups: Array<string | undefined> = []
+      ErrorCenter.addCallback((cause) => {
+        capturedGroups.push(cause.group)
+      })
+
+      const firstEntity = new TestCmsDb(permissions, new CmsDbInstance(), 'cms-custom-a')
+      const secondEntity = new TestCmsDb(permissions, new CmsDbInstance(), 'cms-custom-b')
+
+      expect(() => firstEntity.rethrowError('create', new Error('a'))).toThrow(ErrorCenterError)
+      expect(() => secondEntity.rethrowError('update', new Error('b'))).toThrow(ErrorCenterError)
+
+      expect(capturedGroups).toEqual(['cms-custom-a', 'cms-custom-b'])
     })
   })
 })

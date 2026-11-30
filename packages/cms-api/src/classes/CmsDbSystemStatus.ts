@@ -2,8 +2,7 @@ import { eq } from 'drizzle-orm'
 import { hasKey } from '@dxtmisha/functional-basic'
 
 import { useCmsDb } from '../composables/useCmsDb'
-import { findOneRecord } from '../functions/db/findOneRecord'
-import { updateRecord } from '../functions/db/updateRecord'
+import { CmsDbQuery } from './CmsDbQuery'
 import { CmsVerification } from './CmsVerification'
 import type { CmsDbInstance } from './CmsDbInstance'
 import type { CmsDbTimestamp } from './CmsDbTimestamp'
@@ -45,7 +44,7 @@ export class CmsDbSystemStatus<TTable extends CmsIdTable = CmsIdTable> {
     }
 
     const baseTable = this.getBaseTable()
-    const row = await findOneRecord<{ systemStatus: CmsSystemStatus }>(
+    const row = await CmsDbQuery.findOne<{ systemStatus: CmsSystemStatus }>(
       this.databaseInstance.get(),
       baseTable,
       eq(baseTable.id, id),
@@ -70,7 +69,7 @@ export class CmsDbSystemStatus<TTable extends CmsIdTable = CmsIdTable> {
     CmsVerification.isPositiveInteger(id)
 
     const baseTable = this.getBaseTable()
-    return Boolean(await updateRecord(
+    return Boolean(await CmsDbQuery.update(
       this.databaseInstance.get(),
       baseTable,
       eq(baseTable.id, id),

@@ -10,10 +10,9 @@ import {
 import { isString } from '@dxtmisha/functional-basic'
 
 import { escapeCmsSearchPattern } from '../../../functions/escapeCmsSearchPattern'
-import { findRecords } from '../../../functions/db/findRecords'
-import { hasRecord } from '../../../functions/db/hasRecord'
 import { toCodes } from '../../../functions/to/toCodes'
 import { CmsDbManagerAbstract } from './CmsDbManagerAbstract'
+import { CmsDbQuery } from '../../CmsDbQuery'
 import { CmsVerification } from '../../CmsVerification'
 import type { CmsDbCodeItemAbstract } from './CmsDbCodeItemAbstract'
 import type {
@@ -58,7 +57,7 @@ export abstract class CmsDbCodeManagerAbstract<
       return false
     }
 
-    return hasRecord(
+    return CmsDbQuery.has(
       this.databaseInstance.get(),
       this.getCodeTable(),
       whereCondition
@@ -104,7 +103,7 @@ export abstract class CmsDbCodeManagerAbstract<
     const codeTable = this.getCodeTable()
 
     return this.wrapItems(
-      await findRecords<TTable['$inferSelect']>(
+      await CmsDbQuery.find<TTable['$inferSelect']>(
         this.databaseInstance.get(),
         codeTable,
         inArray(codeTable.code, validCodes)
