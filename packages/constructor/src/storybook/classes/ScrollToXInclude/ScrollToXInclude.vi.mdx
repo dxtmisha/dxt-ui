@@ -1,0 +1,87 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/ScrollToXInclude - Trợ giúp cuộn ngang bằng con lăn chuột'/>
+
+# Lớp ScrollToXInclude
+
+Lớp `ScrollToXInclude` trong `@dxtmisha/constructor` chuyển đổi thao tác cuộn dọc bằng con lăn chuột (`deltaY`) thành chuyển động ngang `scrollLeft` trên phần tử chứa mục tiêu, đồng thời tôn trọng CSS `scroll-snap-type: x mandatory` và cơ chế gắn sự kiện khai báo của Vue.
+
+## Các tính năng chính
+
+- **Liên kết `onWheel` khai báo không thụ động** — cung cấp `{ onWheel: this.onScrollToX }` qua `binds` để Vue tự động gắn và gỡ trình lắng nghe mà không rò rỉ bộ nhớ, đồng thời cho phép gọi `event.preventDefault()`.
+- **Bảo vệ cử chỉ bàn di chuột và thu phóng** — tự động bỏ qua cử chỉ chụm thu phóng (`event.ctrlKey`) và thao tác vuốt ngang tự nhiên (`event.deltaX !== 0`) để không cản trở zoom trình duyệt và cuộn 2D gốc.
+- **Giải phóng cuộn dọc tại biên** — kiểm tra tràn ngang (`scrollWidth > clientWidth`) và các biên cuộn (`0` và `scrollWidth - clientWidth`) để cuộn dọc của phần tử cha hoạt động mượt mà khi chạm biên.
+- **Tương thích `scroll-snap`** — kiểm tra `scrollSnapType` qua `getComputedStyle` dưới lớp bảo vệ `isDomRuntime()` và bỏ qua can thiệp khi `'x mandatory'` đang hoạt động.
+- **Mục tiêu phần tử linh hoạt (`RefOrNormalOrFunction`)** — chấp nhận Vue `Ref<HTMLElement | undefined>`, đối tượng `HTMLElement` trực tiếp hoặc hàm getter qua `executeFunctionRef`.
+- **Trình xử lý gắn ngữ cảnh ổn định** — khai báo `onScrollToX` dưới dạng thuộc tính hàm mũi tên `readonly` nhằm duy trì độ ổn định tham chiếu giữa các lần kết xuất.
+- **Đẳng cấu SSR** — không gọi bất kỳ API trình duyệt nào trong quá trình kết xuất phía máy chủ.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo cơ chế cuộn ngang bằng con lăn chuột cho phần tử chứa mục tiêu.
+
+**Tham số:**
+- `element: RefOrNormalOrFunction<HTMLElement | undefined>` — Phần tử `HTMLElement` có thể cuộn, Vue `Ref`, hoặc hàm getter.
+
+**Trả về:** `ScrollToXInclude` — Thực thể trợ giúp cuộn ngang đã khởi tạo.
+
+```typescript
+import { ref } from 'vue'
+import { ScrollToXInclude } from '@dxtmisha/constructor'
+
+const container = ref<HTMLElement>()
+const scrollToX = new ScrollToXInclude(container)
+```
+
+### Liên kết và xử lý sự kiện
+
+#### `binds`
+
+Getter trả về đối tượng liên kết sự kiện VNode để gắn trình lắng nghe `onWheel` không thụ động vào phần tử cuộn.
+
+**Tham số:** Không có.
+
+**Trả về:** `ConstrBind` — Đối tượng `{ onWheel: this.onScrollToX }`.
+
+```typescript
+const binds = scrollToX.binds
+```
+
+#### `onScrollToX`
+
+Hàm xử lý sự kiện `wheel` gắn sẵn ngữ cảnh `this`. Khi phần tử tồn tại, `event.ctrlKey` là `false`, `event.deltaX === 0`, `event.deltaY !== 0`, `scrollSnapType !== 'x mandatory'` và chưa chạm biên cuộn, hàm gọi `event.preventDefault()` và cộng `Number(event.deltaY)` vào `element.scrollLeft`.
+
+**Tham số:**
+- `event: WheelEvent` — Sự kiện con lăn chuột gốc của trình duyệt.
+
+**Trả về:** `void`
+
+```typescript
+scrollToX.onScrollToX(wheelEvent)
+```
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`ScrollToXInclude` được tích hợp trong `HorizontalScroll` thông qua `DesignLogicAbstract.constructorItems`:
+
+```typescript
+import { type ConstrBind, type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { ScrollToXInclude } from '@dxtmisha/constructor'
+
+export class CustomHorizontalScroll extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    scroll: {
+      item: ScrollToXInclude,
+      parameters: () => [this.element]
+    }
+  }
+
+  get binds(): ConstrBind {
+    return this.i('scroll').binds
+  }
+}
+```

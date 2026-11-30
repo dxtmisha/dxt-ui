@@ -1,0 +1,87 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/ScrollToXInclude - Помощник горизонтальной прокрутки колесом мыши'/>
+
+# Класс ScrollToXInclude
+
+Класс `ScrollToXInclude` в пакете `@dxtmisha/constructor` преобразует вертикальную прокрутку колесом мыши (`deltaY`) в горизонтальное смещение `scrollLeft` целевого контейнера, учитывая CSS-свойство `scroll-snap-type: x mandatory` и декларативную привязку событий Vue.
+
+## Ключевые особенности
+
+- **Декларативная непассивная привязка `onWheel`** — возвращает `{ onWheel: this.onScrollToX }` через `binds`, благодаря чему Vue автоматически управляет добавлением и снятием слушателя без утечек памяти и с поддержкой `event.preventDefault()`.
+- **Защита жестов тачпада и масштабирования** — автоматически пропускает жест pinch-to-zoom (`event.ctrlKey`) и нативный горизонтальный скролл тачпада (`event.deltaX !== 0`), не мешая масштабированию страницы и нативному 2D-скроллу.
+- **Освобождение вертикального скролла на границах** — проверяет наличие горизонтального переполнения (`scrollWidth > clientWidth`) и границы (`0` и `scrollWidth - clientWidth`), передавая вертикальную прокрутку родителю на краях контейнера.
+- **Совместимость со `scroll-snap`** — проверяет вычисленный `scrollSnapType` через `getComputedStyle` под защитой `isDomRuntime()` и отключает перехват при `'x mandatory'`.
+- **Гибкая передача элемента (`RefOrNormalOrFunction`)** — поддерживает Vue `Ref<HTMLElement | undefined>`, прямой `HTMLElement` и функцию-геттер через `executeFunctionRef`.
+- **Стабильный привязанный обработчик** — объявляет `onScrollToX` как `readonly` стрелочную функцию, сохраняя стабильность ссылки между рендерами.
+- **SSR-изоморфизм** — не вызывает браузерные API во время серверного рендеринга.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует горизонтальную прокрутку колесом мыши для целевого прокручиваемого контейнера.
+
+**Параметры:**
+- `element: RefOrNormalOrFunction<HTMLElement | undefined>` — Целевой прокручиваемый `HTMLElement`, Vue `Ref` или функция-геттер.
+
+**Возвращает:** `ScrollToXInclude` — Инициализированный экземпляр помощника горизонтальной прокрутки.
+
+```typescript
+import { ref } from 'vue'
+import { ScrollToXInclude } from '@dxtmisha/constructor'
+
+const container = ref<HTMLElement>()
+const scrollToX = new ScrollToXInclude(container)
+```
+
+### Привязка и обработка событий
+
+#### `binds`
+
+Геттер, возвращающий объект VNode-привязок для подключения непассивного обработчика `onWheel` к прокручиваемому контейнеру.
+
+**Параметры:** Нет.
+
+**Возвращает:** `ConstrBind` — Объект `{ onWheel: this.onScrollToX }`.
+
+```typescript
+const binds = scrollToX.binds
+```
+
+#### `onScrollToX`
+
+Привязанный обработчик события `wheel`. Когда элемент доступен, `event.ctrlKey === false`, `event.deltaX === 0`, `event.deltaY !== 0`, `scrollSnapType !== 'x mandatory'` и контейнер не упёрся в границу, вызывает `event.preventDefault()` и увеличивает `element.scrollLeft` на `Number(event.deltaY)`.
+
+**Параметры:**
+- `event: WheelEvent` — Нативное событие колеса мыши браузера.
+
+**Возвращает:** `void`
+
+```typescript
+scrollToX.onScrollToX(wheelEvent)
+```
+
+## Архитектура интеграции с оркестратором
+
+`ScrollToXInclude` подключается в конструкторе `HorizontalScroll` через `DesignLogicAbstract.constructorItems`:
+
+```typescript
+import { type ConstrBind, type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { ScrollToXInclude } from '@dxtmisha/constructor'
+
+export class CustomHorizontalScroll extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    scroll: {
+      item: ScrollToXInclude,
+      parameters: () => [this.element]
+    }
+  }
+
+  get binds(): ConstrBind {
+    return this.i('scroll').binds
+  }
+}
+```

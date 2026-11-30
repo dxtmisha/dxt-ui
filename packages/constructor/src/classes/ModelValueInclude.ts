@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue'
+import { isRef, ref, type Ref, watch, type WatchStopHandle } from 'vue'
 import {
   executeFunctionRef,
   type RefOrNormalOrFunction,
@@ -6,9 +6,9 @@ import {
   setValues
 } from '@dxtmisha/functional'
 
-import { EventClickInclude } from './EventClickInclude'
 import { ModelInclude } from './ModelInclude'
 
+import type { EventClickInclude } from './EventClickInclude'
 import type { EventClickValue } from '../types/eventClickTypes'
 
 /**
@@ -19,15 +19,19 @@ import type { EventClickValue } from '../types/eventClickTypes'
  * Класс для управления значением модели с реактивной ссылкой и обработкой клика.
  * Синхронизирует состояние с помощью ModelInclude и отслеживает обновления входного значения.
  * Поддерживает режимы одиночного и множественного выбора, а также учитывает флаг readonly.
+ * @template [Value=unknown] model value type / тип значения модели
  */
-export class ModelValueInclude<Value = any> {
-  /** Reactive reference to the model value / Реактивная ссылка на значение модели */
-  readonly value = ref<Value>()
+export class ModelValueInclude<Value = unknown> {
+  /** Model synchronization helper instance / Экземпляр помощника синхронизации модели */
+  protected readonly model: ModelInclude<Value | undefined>
+
+  /** Stop handle for the reactive inputValue watcher / Функция остановки реактивного наблюдателя inputValue */
+  protected stopWatch?: WatchStopHandle
 
   /**
-   * Constructor.
+   * Constructor for initializing model value synchronization and click handling.
    *
-   * Конструктор.
+   * Конструктор для инициализации синхронизации значения модели и обработки клика.
    * @param index unique identifier for the model emit / уникальный идентификатор для эмита модели
    * @param emits emit function for triggering events / функция эмитов для вызова событий
    * @param event click event handling class / класс для обработки событий клика
@@ -37,23 +41,26 @@ export class ModelValueInclude<Value = any> {
    */
   constructor(
     protected readonly index: string,
-    protected readonly emits?: any,
+    protected readonly emits?: (...args: never[]) => unknown,
     protected readonly event?: EventClickInclude,
-    protected readonly inputValue?: RefType<any>,
+    protected readonly inputValue?: RefType<unknown> | Readonly<Ref<unknown>>,
     protected readonly readonly?: RefOrNormalOrFunction<boolean | undefined>,
     protected readonly multiple?: RefOrNormalOrFunction<boolean | undefined>
   ) {
-    if (this.inputValue) {
-      this.value.value = this.inputValue.value
+    if (isRef(this.inputValue)) {
+      this.value.value = this.inputValue.value as Value | undefined
 
-      watch(
+      this.stopWatch = watch(
         this.inputValue,
         this.update
       )
     }
 
-    new ModelInclude(this.index, this.emits, this.value)
+    this.model = new ModelInclude<Value | undefined>(this.index, this.emits, this.value)
   }
+
+  /** Reactive reference to the model value / Реактивная ссылка на значение модели */
+  readonly value = ref<Value>() as Ref<Value | undefined>
 
   /**
    * Checks if multiple selection is enabled.
@@ -93,6 +100,17 @@ export class ModelValueInclude<Value = any> {
    */
   readonly set = (value?: Value): void => {
     this.value.value = value
+  }
+
+  /**
+   * Stops reactive watchers and releases model synchronization resources.
+   *
+   * Останавливает реактивные наблюдатели и освобождает ресурсы синхронизации модели.
+   */
+  destroy(): void {
+    this.stopWatch?.()
+    this.stopWatch = undefined
+    this.model.destroy()
   }
 
   /**
@@ -139,6 +157,6 @@ export class ModelValueInclude<Value = any> {
    * Обновляет внутреннее значение модели из ссылки на входное значение.
    */
   protected readonly update = (): void => {
-    this.value.value = this.inputValue?.value
+    this.value.value = this.inputValue?.value as Value | undefined
   }
 }

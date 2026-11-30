@@ -61,7 +61,7 @@
     "./ai-screenshot/*": "./ai-screenshot/*"
   },
   "dependencies": {
-    "@dxtmisha/functional-basic": ">=2.2.0",
+    "@dxtmisha/functional-basic": ">=2.2.1",
     "@figma/plugin-typings": ">=1.142.0"
   },
   "devDependencies": {},

@@ -1,0 +1,115 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/SortInclude - Reactive Multi-Column List Sorting Helper'/>
+
+# SortInclude Class
+
+The `SortInclude<T = unknown>` class in `@dxtmisha/constructor` wraps `sortList` from `@dxtmisha/functional` inside Vue `computed` properties to provide reactive single- and multi-column sorting with prefix notation (`-column` / `+column`), object direction maps, nested property paths, custom comparators, and priority constructor overrides.
+
+## Key Features
+
+- **Flexible Multi-Column Specifications** — supports a single column key (`'age'`), prefix notation (`'-age'`, `'+name'`), arrays or `readonly` tuples (`['-category', '+name'] as const`), and direction maps (`{ category: 'asc', age: 'desc' }`).
+- **Priority Constructor Overrides** — constructor `sort` and `sortDir` parameters (plain values, `Ref`, `ComputedRef`, or getter callbacks) take priority over `props.sort` and `props.sortDir`, while an explicit empty string `''` clears active sorting without snapping back to `props.sort` (enabling 3-state `asc -> desc -> none` cycles).
+- **Pipeline-Ready `targetList` Chaining** — accepts a static array, reactive `Ref`/`ComputedRef`, or getter callback (e.g., `() => search.list`), preserving empty filtered arrays (`[]`) instead of falling back to unfiltered `props.list`.
+- **Memoized Reference Stability & Non-Mutation** — caches both normalized `columns` and `sortedList` in Vue `computed` properties; never mutates the caller's source array.
+- **Natural & SSR-Safe Sorting** — delegates comparison to `sortList` (`Intl.Collator` natural sorting, numeric/boolean/Date handling, nullish-last ordering, and prototype-pollution path protection) with deterministic SSR execution and zero browser globals.
+
+## Properties
+
+- `readonly columns: ComputedRef<SortColumnItem[]>` — Normalized list of active `{ column, dir }` sorting specifications.
+- `readonly sortedList: ComputedRef<T[]>` — Cached sorted (or shallow-copied original) list of items.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes reactive sorting state over `targetList` (or `props.list`), resolving active columns and direction from priority constructor arguments or component `props`.
+
+**Parameters:**
+- `props: Readonly<SortPropsInclude<T>>` — Component sort properties (`list`, `sort`, `sortDir`, `sortFunction`).
+- `targetList?: SortIncludeList<T>` — Optional overriding list array, reactive `Ref`/`ComputedRef`, or getter callback returning the source list.
+- `sort?: SortIncludeSort` — Optional priority target column(s), reactive `Ref`/`ComputedRef`, or getter callback overriding `props.sort`.
+- `sortDir?: SortIncludeSortDir` — Optional priority sort direction (`'asc' | 'desc'`), reactive `Ref`/`ComputedRef`, or getter callback overriding `props.sortDir`.
+
+**Returns:** `SortInclude<T>` — Initialized sorting helper instance.
+
+```typescript
+import { ref } from 'vue'
+import { SortInclude } from '@dxtmisha/constructor'
+
+const activeColumn = ref<string | undefined>('age')
+const activeDir = ref<'asc' | 'desc' | undefined>('desc')
+
+const sort = new SortInclude(
+  props,
+  () => search.list,
+  activeColumn,
+  activeDir
+)
+```
+
+### Reactive State & Getters
+
+- `get column(): string | undefined` — Returns the primary active sort column key (`columns.value[0]?.column`), or `undefined` when sorting is inactive.
+- `get dir(): SortDir` — Returns the primary active sort direction (`'asc'` or `'desc'`), defaulting to `'asc'`.
+- `isSort(): boolean` — Returns `true` when at least one valid sort column specification is active.
+- `getList(): T[]` — Returns the memoized `sortedList.value` array (sorted when active, or a non-mutated copy of the source list).
+
+## Types
+
+### SortColumn
+
+- `string | readonly string[] | Record<string, SortDir>` — Single column key (with optional `-`/`+` prefix), list/tuple of column keys, or object map of column keys to directions.
+
+### SortIncludeList
+
+- `readonly T[] | Readonly<Ref<readonly T[] | undefined>> | (() => readonly T[] | Readonly<Ref<readonly T[] | undefined>> | undefined)` — Source list accepted by the `targetList` constructor parameter.
+
+### SortIncludeSort
+
+- `SortColumn | Readonly<Ref<SortColumn | undefined>> | (() => SortColumn | Readonly<Ref<SortColumn | undefined>> | undefined)` — Priority column specification accepted by the `sort` constructor parameter.
+
+### SortIncludeSortDir
+
+- `SortDir | Readonly<Ref<SortDir | undefined>> | (() => SortDir | Readonly<Ref<SortDir | undefined>> | undefined)` — Priority sort direction accepted by the `sortDir` constructor parameter.
+
+### SortPropsInclude
+
+- `list?: T[]` — Input array of items used when `targetList` is omitted or resolves to `undefined`.
+- `sort?: SortColumn` — Column(s) or property path(s) to sort by.
+- `sortDir?: SortDir` — Default sorting direction (`'asc'` or `'desc'`) applied to columns without an explicit `-`/`+` prefix.
+- `sortFunction?: SortFunction<T>` — Optional custom comparator `(a, b, column?, dir?) => number`.
+
+## Orchestrator Integration Architecture
+
+`SortInclude` serves as the base sorting engine in `Table` (extended by `TableSort`) and sits in the middle of the reactive data pipeline (`SearchInclude -> TableSort -> PaginationInclude`):
+
+```typescript
+import { ref } from 'vue'
+import { SortInclude, type SortPropsInclude, type SortColumn } from '@dxtmisha/constructor'
+import type { SortColumnItem, SortDir } from '@dxtmisha/functional'
+
+export class CustomTableSort<T = unknown> extends SortInclude<T> {
+  readonly sortColumn = ref<SortColumn | undefined>()
+  readonly sortDirection = ref<SortDir | undefined>()
+
+  constructor(
+    props: Readonly<SortPropsInclude<T>>,
+    targetList?: () => readonly T[] | undefined
+  ) {
+    super(
+      props,
+      targetList,
+      () => this.sortColumn.value,
+      () => this.sortDirection.value
+    )
+  }
+
+  readonly onSort = (item: SortColumnItem): void => {
+    this.sortColumn.value = item.column ?? ''
+    this.sortDirection.value = item.dir
+  }
+}
+```

@@ -1,7 +1,8 @@
-import { computed, unref, type Ref } from 'vue'
+import { computed, isRef, type Ref } from 'vue'
 import {
   executeFunction,
   isObjectNotArray,
+  isString,
   sortList,
   toArray,
   type SortColumnItem,
@@ -9,6 +10,7 @@ import {
 } from '@dxtmisha/functional'
 
 import type {
+  SortIncludeList,
   SortIncludeSort,
   SortIncludeSortDir,
   SortPropsInclude
@@ -16,24 +18,25 @@ import type {
 
 /**
  * Class representing sorting logic across components.
- * Manages multi-column sorting a list by column/property key(s), direction(s), or custom compare function.
+ * Manages multi-column sorting of a list by column/property key(s), direction(s), or custom compare function.
  *
  * Класс для управления логикой сортировки в компонентах.
  * Управляет мультиколоночной сортировкой списка по ключам колонок, направлениям или пользовательской функции сравнения.
+ * @template [T=unknown] list item type / тип элемента списка
  */
-export class SortInclude<T = any> {
+export class SortInclude<T = unknown> {
   /**
    * Constructor for SortInclude.
    *
    * Конструктор для SortInclude.
    * @param props input sort properties / входные свойства сортировки
-   * @param targetList target list array or callback function returning list / целевой массив списка или функция обратного вызова, возвращающая список
-   * @param sort fallback target column(s), reactive ref, or callback function returning column(s) / резервная целевая колонка (колонки), реактивный реф или функция обратного вызова
-   * @param sortDir fallback sorting direction, reactive ref, or callback function returning direction / резервное направление сортировки, реактивный реф или функция обратного вызова
+   * @param targetList target list array, reactive ref, or callback function returning list / целевой массив списка, реактивный реф или функция обратного вызова, возвращающая список
+   * @param sort priority target column(s), reactive ref, or callback function returning column(s) / приоритетная целевая колонка (колонки), реактивный реф или функция обратного вызова
+   * @param sortDir priority sorting direction, reactive ref, or callback function returning direction / приоритетное направление сортировки, реактивный реф или функция обратного вызова
    */
   constructor(
     protected readonly props: Readonly<SortPropsInclude<T>>,
-    protected readonly targetList?: readonly T[] | (() => readonly T[] | undefined),
+    protected readonly targetList?: SortIncludeList<T>,
     protected readonly sort?: SortIncludeSort,
     protected readonly sortDir?: SortIncludeSortDir
   ) { }
@@ -47,24 +50,36 @@ export class SortInclude<T = any> {
     }
 
     if (isObjectNotArray(sort)) {
-      return Object.entries(sort)
-        .filter(([column]) => Boolean(column))
-        .map(([column, dir]) => ({
-          column,
-          dir: dir === 'desc' ? 'desc' : 'asc'
-        }))
+      const result: SortColumnItem[] = []
+
+      for (const [column, dir] of Object.entries(sort)) {
+        if (column.trim()) {
+          result.push({
+            column,
+            dir: dir === 'desc' ? 'desc' : 'asc'
+          })
+        }
+      }
+
+      return result
     }
 
-    const sortColumns = toArray(sort) as string[]
+    const sortColumns = toArray(sort)
+
+    if (sortColumns.length === 0) {
+      return []
+    }
+
+    const defaultDir = this.getDefaultDir()
     const result: SortColumnItem[] = []
 
-    sortColumns.forEach((columnName) => {
-      const columnItem = this.getColumnItem(columnName)
+    for (const columnName of sortColumns) {
+      const columnItem = this.getColumnItem(columnName, defaultDir)
 
-      if (columnItem.column) {
+      if (columnItem.column && columnItem.column.trim()) {
         result.push(columnItem)
       }
-    })
+    }
 
     return result
   })
@@ -123,34 +138,60 @@ export class SortInclude<T = any> {
    *
    * Возвращает нормализованный элемент колонки сортировки для заданного ключа или строки с префиксом.
    * @param columnName column name string or prefix / имя колонки или строка с префиксом
+   * @param defaultDir pre-resolved default sorting direction / предварительно разрешённое направление сортировки по умолчанию
    * @returns normalized sort column item / нормализованный элемент колонки сортировки
    */
-  protected getColumnItem(columnName: string): SortColumnItem {
-    let column = columnName
-    let dir: SortDir = 'asc'
-    const sortDir = this.getValue(this.sortDir) ?? this.props.sortDir
-
-    if (columnName.startsWith('-')) {
-      column = columnName.slice(1)
-      dir = 'desc'
-    } else if (columnName.startsWith('+')) {
-      column = columnName.slice(1)
-      dir = 'asc'
-    } else if (sortDir) {
-      dir = sortDir === 'desc' ? 'desc' : 'asc'
+  protected getColumnItem(
+    columnName: string,
+    defaultDir?: SortDir
+  ): SortColumnItem {
+    if (!isString(columnName)) {
+      return {
+        column: '',
+        dir: 'asc'
+      }
     }
 
-    return { column, dir }
+    if (columnName.startsWith('-')) {
+      return {
+        column: columnName.slice(1),
+        dir: 'desc'
+      }
+    }
+
+    if (columnName.startsWith('+')) {
+      return {
+        column: columnName.slice(1),
+        dir: 'asc'
+      }
+    }
+
+    return {
+      column: columnName,
+      dir: defaultDir ?? this.getDefaultDir()
+    }
   }
 
   /**
-   * Returns original source list from targetList callback or props list.
+   * Resolves the normalized default sort direction from priority sortDir or props.sortDir.
    *
-   * Возвращает исходный список элементов из функции обратного вызова targetList или props list.
+   * Разрешает нормализованное направление сортировки по умолчанию из приоритетного sortDir или props.sortDir.
+   * @returns normalized sort direction ('asc' or 'desc') / нормализованное направление сортировки ('asc' или 'desc')
+   */
+  protected getDefaultDir(): SortDir {
+    const sortDir = this.getValue(this.sortDir) ?? this.props.sortDir
+
+    return sortDir === 'desc' ? 'desc' : 'asc'
+  }
+
+  /**
+   * Returns original source list from targetList or props.list.
+   *
+   * Возвращает исходный список элементов из targetList или props.list.
    * @returns array of source items / массив исходных элементов
    */
   protected getSourceList(): T[] {
-    return (executeFunction(this.targetList) ?? this.props.list ?? []) as T[]
+    return (this.getValue(this.targetList) ?? this.props.list ?? []) as T[]
   }
 
   /**
@@ -160,7 +201,11 @@ export class SortInclude<T = any> {
    * @param value raw value, reactive ref, or getter function / значение, реактивный реф или функция-геттер
    * @returns unwrapped value / развернутое значение
    */
-  protected getValue<V>(value: V | Ref<V> | (() => V)): V {
-    return executeFunction(unref(value))
+  protected getValue<V>(
+    value: V | Readonly<Ref<V>> | (() => V | Readonly<Ref<V>>)
+  ): V {
+    const resolved = executeFunction(value)
+
+    return isRef(resolved) ? resolved.value : resolved
   }
 }

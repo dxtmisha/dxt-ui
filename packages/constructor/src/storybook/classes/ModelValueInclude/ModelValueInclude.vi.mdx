@@ -1,0 +1,125 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/ModelValueInclude - Trợ giúp giá trị mô hình phản hồi và lựa chọn'/>
+
+# Lớp ModelValueInclude
+
+Lớp `ModelValueInclude<Value = unknown>` trong `@dxtmisha/constructor` quản lý trạng thái giá trị và lựa chọn phản hồi của thành phần, đồng bộ tham chiếu đầu vào bên ngoài (`inputValue`) với trạng thái cục bộ (`value`), phát sự kiện cập nhật `v-model` hai chiều qua `ModelInclude` và xử lý chọn đơn hoặc chọn nhiều khi nhấp chuột với cơ chế bảo vệ `readonly`.
+
+## Các tính năng chính
+
+- **Trạng thái kiểm soát và cục bộ thống nhất** — khởi tạo đồng bộ `value` từ `inputValue` và theo dõi các thay đổi tiếp theo mà không phát sự kiện sớm ngay khi khởi tạo.
+- **Tích hợp sẵn `ModelInclude`** — ủy quyền phát các sự kiện `update:<name>` và `update:model<Name>` cho thực thể `ModelInclude` nội bộ.
+- **Chọn đơn và chọn nhiều qua `setValues`** — xử lý thao tác nhấp chuột mà không làm biến đổi mảng gốc, hỗ trợ cờ `multiple` và `readonly` động dưới dạng giá trị nguyên thủy, Vue `Ref` hoặc hàm getter (`RefOrNormalOrFunction`).
+- **Hàm gọi lại gắn sẵn ngữ cảnh** — khai báo tất cả các phương thức truy cập và xử lý (`isMultiple`, `isReadonly`, `get`, `set`, `onClick`, `onUpdate`) dưới dạng hàm mũi tên `readonly` an toàn khi truyền trực tiếp làm callback.
+- **Dọn dẹp tài nguyên sạch sẽ và an toàn SSR** — tự động hủy cả hai bộ theo dõi (`inputValue` và `ModelInclude` nội bộ) qua `effectScope()` hoặc gọi `destroy()` tường minh, không gọi API trình duyệt trong SSR.
+
+## Thuộc tính
+
+- `readonly value: Ref<Value | undefined>` — Tham chiếu phản hồi nội bộ lưu giữ giá trị hiện tại của mô hình.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo tham chiếu phản hồi `value` từ `inputValue` (khi được truyền dưới dạng `Ref`), đăng ký bộ theo dõi giá trị đầu vào và kết nối thực thể `ModelInclude` nội bộ để phát sự kiện `v-model`.
+
+**Tham số:**
+- `index: string` — Khóa thuộc tính duy nhất dùng cho các sự kiện `update:*` được phát (ví dụ: `'selected'`, `'value'`).
+- `emits?: (...args: never[]) => unknown` — Hàm phát sự kiện tùy chọn của thành phần Vue (`ConstrEmit<...>`).
+- `event?: EventClickInclude` — Lớp trợ giúp xử lý sự kiện nhấp chuột tùy chọn được ủy quyền từ `onClick`.
+- `inputValue?: RefType<unknown> | Readonly<Ref<unknown>>` — Tham chiếu phản hồi bên ngoài tùy chọn (`Ref`, `ComputedRef`, hoặc `Readonly<Ref>`) để đồng bộ.
+- `readonly?: RefOrNormalOrFunction<boolean | undefined>` — Cờ, `Ref` hoặc hàm getter tùy chọn cho trạng thái chỉ đọc, ngăn cập nhật giá trị trong `onClick`.
+- `multiple?: RefOrNormalOrFunction<boolean | undefined>` — Cờ, `Ref` hoặc hàm getter tùy chọn cho chế độ chọn nhiều, truyền vào `setValues`.
+
+**Trả về:** `ModelValueInclude<Value>` — Thực thể trợ giúp giá trị mô hình đã khởi tạo.
+
+```typescript
+import { computed } from 'vue'
+import { ModelValueInclude } from '@dxtmisha/constructor'
+
+const model = new ModelValueInclude<string | string[] | undefined>(
+  'selected',
+  emits,
+  eventClick,
+  computed(() => props.modelSelected ?? props.selected),
+  () => props.readonly,
+  () => props.multiple
+)
+```
+
+### Kiểm tra trạng thái và truy cập
+
+- `isMultiple(): boolean` — Xác định chế độ chọn nhiều hiện có đang bật hay không.
+- `isReadonly(): boolean` — Xác định trạng thái chỉ đọc hiện có đang bật hay không.
+- `get(): Value | undefined` — Trả về giá trị hiện tại `value.value`.
+- `set(value?: Value): void` — Gán giá trị mới cho `value.value`.
+
+### Tương tác và vòng đời
+
+#### `onClick`
+
+Xử lý sự kiện nhấp chuột từ các mục con có thể chọn. Khi `options` có khóa `value` và `isReadonly()` là `false`, cập nhật `value.value` thông qua `setValues` (tuân theo `isMultiple()`), sau đó chuyển tiếp sự kiện tới `event?.onClick(event, options)`.
+
+**Tham số:**
+- `event: MouseEvent` — Sự kiện nhấp chuột gốc của trình duyệt.
+- `options?: EventClickValue` — Dữ liệu nhấp chuột chứa `value` của mục và siêu dữ liệu đi kèm.
+
+**Trả về:** `void`
+
+```typescript
+model.onClick(mouseEvent, { type: 'item', value: 'option-a', detail: undefined })
+```
+
+#### `onUpdate`
+
+Cập nhật trực tiếp `value.value` bằng giá trị được truyền vào (tiện dùng làm callback cho `onUpdate:*`).
+
+**Tham số:**
+- `value: Value` — Giá trị mới của mô hình.
+
+**Trả về:** `void`
+
+```typescript
+model.onUpdate('option-b')
+```
+
+#### `destroy`
+
+Dừng bộ theo dõi phản hồi trên `inputValue` và giải phóng thực thể `ModelInclude` nội bộ. An toàn khi gọi nhiều lần.
+
+**Tham số:** Không có.
+
+**Trả về:** `void`
+
+```typescript
+model.destroy()
+```
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`ModelValueInclude` được sử dụng trong các lớp khởi tạo tương tác như `ChipGroup`, `ClockDial`, `Collage`, `InputPhoneDialCode` và `Slider`:
+
+```typescript
+import { computed } from 'vue'
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { ModelValueInclude, type ListSelectedList } from '@dxtmisha/constructor'
+
+export class CustomChipGroup extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    model: {
+      item: ModelValueInclude<ListSelectedList | undefined>,
+      parameters: () => [
+        'selected',
+        this.emits,
+        undefined,
+        computed(() => this.props.modelSelected ?? this.props.selected),
+        () => this.props.readonly,
+        () => this.props.multiple
+      ]
+    }
+  }
+}
+```

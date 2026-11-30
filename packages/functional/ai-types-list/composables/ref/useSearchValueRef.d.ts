@@ -1,6 +1,6 @@
-// md5:5a6e66172e043a7a365a59253fcc462b true
+// md5:f3971d690f713ea47b11d56aef6e0829 true
 import { type Ref } from 'vue';
-import { SearchList, type SearchColumns, type SearchItem } from '@dxtmisha/functional-basic';
+import { SearchList, type SearchColumns, type SearchItem, type SearchOptions } from '@dxtmisha/functional-basic';
 
 export interface UseSearchValueRef {
     search: Ref<string>;
@@ -8,5 +8,5 @@ export interface UseSearchValueRef {
     loading: Ref<boolean>;
 }
 
-/** Manages search input state, loading status, and debounced query delay. @keywords search, query, debounce, delay, filter */
-export declare function useSearchValueRef<T extends SearchItem, K extends SearchColumns<T>>(item: SearchList<T, K>, value?: Ref<string>): UseSearchValueRef;
+/** Manages search input state, debounce delays, and delay loading status. @keywords search, debounce, delay, query, state */
+export declare function useSearchValueRef<T extends SearchItem, K extends SearchColumns<T>>(item: SearchList<T, K>, value?: Ref<string>, getOptions?: () => SearchOptions | undefined): UseSearchValueRef;

@@ -22,6 +22,8 @@ const DEFAULT_HIGHLIGHT_LENGTH_START = 2
  *
  * Класс LabelHighlightInclude расширяет LabelInclude и добавляет поддержку выделения частей текста.
  * Используется для отображения метки с возможностью выделения определённых частей.
+ * @warning When highlighting is active, `props.label` is injected directly into raw HTML (`innerHTML`) without automatic escaping or sanitization. The developer must independently validate and sanitize untrusted input before passing it to prevent XSS vulnerabilities. /
+ * При активной подсветке значение `props.label` вставляется напрямую в сырой HTML (`innerHTML`) без автоматического экранирования и санитизации. Разработчик должен самостоятельно проверять и санитизировать недоверенные данные перед передачей для предотвращения XSS-уязвимостей.
  */
 export class LabelHighlightInclude extends LabelInclude<LabelHighlightProps & SkeletonPropsInclude> {
   /**
@@ -128,6 +130,8 @@ export class LabelHighlightInclude extends LabelInclude<LabelHighlightProps & Sk
    * Возвращает строку с выделенными частями.
    * Если выделение не требуется, возвращает undefined.
    * @returns highlighted HTML string or undefined / подсвеченная HTML-строка или undefined
+   * @warning The returned string interpolates `props.label` directly as raw HTML without escaping or sanitization and is rendered via `innerHTML` by `LabelInclude`. The developer is responsible for validating and sanitizing untrusted label content before passing it to prevent XSS. /
+   * Возвращаемая строка вставляет `props.label` напрямую как сырой HTML без экранирования и санитизации и рендерится через `innerHTML` в `LabelInclude`. Разработчик несёт ответственность за проверку и санитизацию недоверенного содержимого метки перед передачей для предотвращения XSS.
    */
   protected getLabel(): string | undefined {
     const props = this.getProps()

@@ -1,0 +1,87 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/ScrollToXInclude - Horizontal Wheel Scroll Helper'/>
+
+# ScrollToXInclude Class
+
+The `ScrollToXInclude` class in `@dxtmisha/constructor` converts vertical mouse-wheel scrolling (`deltaY`) into smooth horizontal `scrollLeft` movement on target container elements while respecting CSS `scroll-snap-type: x mandatory` and Vue declarative event binding.
+
+## Key Features
+
+- **Declarative Non-Passive `onWheel` Binding** — exposes `{ onWheel: this.onScrollToX }` through `binds` so Vue automatically manages listener attachment and teardown with zero memory leaks while allowing `event.preventDefault()`.
+- **Trackpad & Zoom Gesture Protection** — automatically ignores pinch-to-zoom (`event.ctrlKey`) and native horizontal trackpad swipes (`event.deltaX !== 0`) so browser zoom and native 2D scrolling remain unobstructed.
+- **Scroll-Boundary Release** — checks horizontal overflow (`scrollWidth > clientWidth`) and edges (`0` and `scrollWidth - clientWidth`) so parent vertical scrolling resumes smoothly once a boundary is reached.
+- **Scroll-Snap Awareness** — checks computed `scrollSnapType` via `getComputedStyle` under an `isDomRuntime()` guard and skips interception when `'x mandatory'` is active.
+- **Flexible `RefOrNormalOrFunction` Element Target** — accepts a Vue `Ref<HTMLElement | undefined>`, a direct `HTMLElement`, or a getter callback via `executeFunctionRef`.
+- **Stable Bound Handler** — defines `onScrollToX` as a `readonly` arrow-function property, keeping reference stability across re-renders.
+- **SSR Isomorphism** — performs zero browser API calls during server-side rendering.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes horizontal wheel scrolling for the target scrollable container element.
+
+**Parameters:**
+- `element: RefOrNormalOrFunction<HTMLElement | undefined>` — Target scrollable `HTMLElement`, Vue `Ref`, or getter callback.
+
+**Returns:** `ScrollToXInclude` — Initialized horizontal scroll helper instance.
+
+```typescript
+import { ref } from 'vue'
+import { ScrollToXInclude } from '@dxtmisha/constructor'
+
+const container = ref<HTMLElement>()
+const scrollToX = new ScrollToXInclude(container)
+```
+
+### Event Binding & Handling
+
+#### `binds`
+
+Getter returning the VNode event binding map for attaching the non-passive wheel listener to the scrollable container.
+
+**Parameters:** None.
+
+**Returns:** `ConstrBind` — Object `{ onWheel: this.onScrollToX }`.
+
+```typescript
+const binds = scrollToX.binds
+```
+
+#### `onScrollToX`
+
+Bound `wheel` event handler. When the resolved element exists, `event.ctrlKey` is `false`, `event.deltaX === 0`, `event.deltaY !== 0`, CSS `scrollSnapType !== 'x mandatory'`, and horizontal scroll has not reached its boundary, calls `event.preventDefault()` and increments `element.scrollLeft` by `Number(event.deltaY)`.
+
+**Parameters:**
+- `event: WheelEvent` — Native browser wheel event.
+
+**Returns:** `void`
+
+```typescript
+scrollToX.onScrollToX(wheelEvent)
+```
+
+## Orchestrator Integration Architecture
+
+`ScrollToXInclude` is wired into `HorizontalScroll` through `DesignLogicAbstract.constructorItems`:
+
+```typescript
+import { type ConstrBind, type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { ScrollToXInclude } from '@dxtmisha/constructor'
+
+export class CustomHorizontalScroll extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    scroll: {
+      item: ScrollToXInclude,
+      parameters: () => [this.element]
+    }
+  }
+
+  get binds(): ConstrBind {
+    return this.i('scroll').binds
+  }
+}
+```

@@ -1,0 +1,75 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/PaginationInclude - Trợ giúp phân trang danh sách phía máy khách'/>
+
+# Lớp PaginationInclude
+
+Lớp `PaginationInclude<T = unknown>` trong `@dxtmisha/constructor` đóng gói logic phân trang phản hồi phía máy khách — tính toán giới hạn số dòng nguyên (`rows`), tổng số trang (`max`), trang hiện tại được kẹp trong giới hạn (`page`) và lát cắt danh sách được ghi nhớ (`list`) từ `props.list` hoặc nguồn `targetList` nối tiếp.
+
+## Các tính năng chính
+
+- **Kết nối chuỗi dữ liệu qua `targetList`** — chấp nhận mảng tĩnh hoặc hàm gọi lại phản hồi (ví dụ: `() => sort.getList()` hoặc `() => search.list`), giữ nguyên mảng rỗng (`[]`) khi lọc không có kết quả thay vì quay lại `props.list` chưa lọc.
+- **Ghi nhớ lát cắt và ổn định tham chiếu** — lưu đệm lát cắt trang trong Vue `computed` (`listComputed`), tránh gọi `.slice()` dư thừa và đảm bảo tham chiếu mảng ổn định qua nhiều lần đọc khi dữ liệu đầu vào không đổi.
+- **Chuẩn hóa biên số nguyên an toàn** — phân tích `page` và `rows` dạng số hoặc chuỗi bằng `toNumberPositive` kết hợp `Math.floor`, kẹp `page` trong `[1, max]` và tắt phân trang sạch sẽ khi `rows` bằng `0`, âm, `NaN`, hoặc `Infinity`.
+- **Hỗ trợ thuộc tính linh hoạt `RefOrNormalOrFunction`** — chấp nhận đối tượng thường/phản hồi, Vue `Ref` hoặc hàm getter mà không phá vỡ khả năng tương thích ngược.
+- **Bất biến dữ liệu và đẳng cấu SSR** — không bao giờ làm thay đổi mảng nguồn của bên gọi và thực thi tất định trong kết xuất phía máy chủ mà không dùng biến toàn cục của trình duyệt.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo trạng thái phân trang phản hồi gắn với `props` và nguồn danh sách ghi đè `targetList` tùy chọn.
+
+**Tham số:**
+- `props: RefOrNormalOrFunction<Readonly<PaginationPropsInclude<T>>>` — Thuộc tính phân trang (đối tượng thường/phản hồi, `Ref` hoặc hàm getter).
+- `targetList?: T[] | (() => T[] | undefined)` — Mảng danh sách ghi đè hoặc hàm getter phản hồi tùy chọn (ví dụ: đầu ra đã lọc/sắp xếp).
+
+**Trả về:** `PaginationInclude<T>` — Thực thể trợ giúp phân trang đã khởi tạo.
+
+```typescript
+import { PaginationInclude } from '@dxtmisha/constructor'
+
+const pagination = new PaginationInclude(
+  props,
+  () => sort.getList()
+)
+```
+
+### Các getter phản hồi
+
+- `get list(): T[]` — Trả về lát cắt trang đã ghi nhớ cho `page` và `rows` hiện tại, hoặc toàn bộ danh sách nguồn khi `rows === 0` hoặc `sourceList.length <= rows`.
+- `get max(): number` — Trả về tổng số trang khả dụng (`Math.ceil(sourceList.length / rows)` khi `rows > 0` và danh sách không rỗng; ngược lại là `1`).
+- `get page(): number` — Trả về số trang hiện tại dạng số nguyên nằm trong đoạn `[1, max]`.
+- `get rows(): number` — Trả về số dòng nguyên trên mỗi trang, hoặc `0` khi tắt phân trang.
+
+## Kiểu dữ liệu
+
+### PaginationPropsInclude
+
+- `list?: T[]` — Mảng phần tử đầu vào được dùng khi không truyền `targetList` hoặc khi `targetList` trả về `undefined`.
+- `page?: number | string` — Số trang yêu cầu tính từ 1 (mặc định `1`, làm tròn xuống và kẹp trong `[1, max]`).
+- `rows?: number | string` — Số lượng phần tử yêu cầu trên mỗi trang (`0` hoặc giá trị không dương sẽ hiển thị toàn bộ danh sách).
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`PaginationInclude` được nối ở bước cuối của chuỗi xử lý dữ liệu phản hồi trong `Table` (`SearchInclude -> TableSort -> PaginationInclude`):
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract, isFilled } from '@dxtmisha/functional'
+import { PaginationInclude, type TableRowItem } from '@dxtmisha/constructor'
+
+export class CustomTable extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    pagination: {
+      item: PaginationInclude,
+      canCreate: () => isFilled(this.props.list),
+      parameters: () => [
+        this.props,
+        () => this.i('sort').getList()
+      ]
+    }
+  }
+}
+```

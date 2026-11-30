@@ -115,6 +115,8 @@ describe('HorizontalScroll (Integration)', () => {
     const goScrollToSpy = vi.spyOn(functional, 'goScrollTo').mockImplementation(() => undefined)
     const { rootElement, exposed } = mountHorizontalScroll()
 
+    Object.defineProperty(rootElement, 'scrollWidth', { value: 400, configurable: true })
+    Object.defineProperty(rootElement, 'clientWidth', { value: 200, configurable: true })
     rootElement.scrollLeft = 0
     rootElement.dispatchEvent(new WheelEvent('wheel', { deltaY: 64, cancelable: true }))
     await nextTick()

@@ -3,7 +3,8 @@ import {
   isDomRuntime,
   SearchList,
   type SearchColumns,
-  type SearchItem
+  type SearchItem,
+  type SearchOptions
 } from '@dxtmisha/functional-basic'
 
 /**
@@ -29,6 +30,7 @@ export interface UseSearchValueRef {
  * @template K search columns type / тип колонок поиска
  * @param item search list instance / экземпляр поиска `SearchList`
  * @param value reactive search string / реактивная строка поиска (опционально)
+ * @param getOptions optional callback resolving current search options / необязательный коллбэк для получения актуальных настроек поиска
  * @returns reactive search value state and delay status / реактивное состояние значения поиска и статус задержки
  */
 export function useSearchValueRef<
@@ -36,7 +38,8 @@ export function useSearchValueRef<
   K extends SearchColumns<T>
 >(
   item: SearchList<T, K>,
-  value?: Ref<string>
+  value?: Ref<string>,
+  getOptions?: () => SearchOptions | undefined
 ): UseSearchValueRef {
   /** Reactive search string / Реактивная строка поиска */
   const search = value ?? ref('')
@@ -51,6 +54,10 @@ export function useSearchValueRef<
   let timeout: ReturnType<typeof setTimeout> | undefined
 
   watch(search, (_, __, onCleanup) => {
+    if (getOptions) {
+      item.setOptions(getOptions())
+    }
+
     const delay = item.getOptions().getDelay()
 
     if (delay && isDomRuntime()) {

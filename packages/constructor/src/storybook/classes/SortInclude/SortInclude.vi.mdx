@@ -1,0 +1,115 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/SortInclude - Trợ giúp sắp xếp danh sách đa cột phản hồi'/>
+
+# Lớp SortInclude
+
+Lớp `SortInclude<T = unknown>` trong `@dxtmisha/constructor` bao bọc `sortList` từ `@dxtmisha/functional` bằng các thuộc tính `computed` của Vue để cung cấp sắp xếp phản hồi một cột và đa cột với ký hiệu tiền tố (`-column` / `+column`), bản đồ hướng theo đối tượng, đường dẫn thuộc tính lồng nhau, hàm so sánh tùy chỉnh và cơ chế ghi đè ưu tiên qua hàm khởi tạo.
+
+## Các tính năng chính
+
+- **Đặc tả sắp xếp đa cột linh hoạt** — hỗ trợ khóa cột đơn (`'age'`), ký hiệu tiền tố (`'-age'`, `'+name'`), mảng hoặc tuple `readonly` (`['-category', '+name'] as const`) và bản đồ hướng (`{ category: 'asc', age: 'desc' }`).
+- **Ghi đè ưu tiên từ hàm khởi tạo** — các tham số `sort` và `sortDir` của hàm khởi tạo (giá trị thường, `Ref`, `ComputedRef` hoặc hàm getter) được ưu tiên cao hơn `props.sort` và `props.sortDir`, trong khi chuỗi rỗng tường minh `''` sẽ xóa trạng thái sắp xếp mà không quay về `props.sort` (hỗ trợ chu trình 3 trạng thái `asc -> desc -> none`).
+- **Sẵn sàng nối chuỗi xử lý (`targetList`)** — chấp nhận mảng tĩnh, `Ref`/`ComputedRef` phản hồi hoặc hàm getter (ví dụ `() => search.list`), giữ nguyên mảng rỗng sau lọc (`[]`) thay vì quay về `props.list` chưa lọc.
+- **Ổn định tham chiếu và bất biến dữ liệu** — ghi nhớ cả `columns` đã chuẩn hóa và `sortedList` trong Vue `computed`; không bao giờ làm thay đổi mảng gốc của bên gọi.
+- **Sắp xếp tự nhiên và an toàn SSR** — ủy quyền phép so sánh cho `sortList` (`Intl.Collator`, xử lý số, boolean, `Date`, đẩy giá trị nullish xuống cuối và bảo vệ đường dẫn khỏi prototype pollution) với đầu ra SSR xác định và không dùng biến toàn cục của trình duyệt.
+
+## Thuộc tính
+
+- `readonly columns: ComputedRef<SortColumnItem[]>` — Danh sách đã chuẩn hóa các đặc tả sắp xếp `{ column, dir }` đang hoạt động.
+- `readonly sortedList: ComputedRef<T[]>` — Danh sách phần tử đã sắp xếp (hoặc bản sao nông của danh sách gốc) được lưu đệm.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo trạng thái sắp xếp phản hồi trên `targetList` (hoặc `props.list`), xác định các cột và hướng sắp xếp từ tham số ưu tiên của hàm khởi tạo hoặc `props` của thành phần.
+
+**Tham số:**
+- `props: Readonly<SortPropsInclude<T>>` — Thuộc tính sắp xếp của thành phần (`list`, `sort`, `sortDir`, `sortFunction`).
+- `targetList?: SortIncludeList<T>` — Mảng danh sách ưu tiên tùy chọn, `Ref`/`ComputedRef` phản hồi hoặc hàm getter trả về danh sách nguồn.
+- `sort?: SortIncludeSort` — Cột mục tiêu ưu tiên tùy chọn, `Ref`/`ComputedRef` phản hồi hoặc hàm getter ghi đè `props.sort`.
+- `sortDir?: SortIncludeSortDir` — Hướng sắp xếp ưu tiên tùy chọn (`'asc' | 'desc'`), `Ref`/`ComputedRef` phản hồi hoặc hàm getter ghi đè `props.sortDir`.
+
+**Trả về:** `SortInclude<T>` — Thực thể trợ giúp sắp xếp đã khởi tạo.
+
+```typescript
+import { ref } from 'vue'
+import { SortInclude } from '@dxtmisha/constructor'
+
+const activeColumn = ref<string | undefined>('age')
+const activeDir = ref<'asc' | 'desc' | undefined>('desc')
+
+const sort = new SortInclude(
+  props,
+  () => search.list,
+  activeColumn,
+  activeDir
+)
+```
+
+### Trạng thái phản hồi và getter
+
+- `get column(): string | undefined` — Trả về khóa cột sắp xếp chính đang hoạt động (`columns.value[0]?.column`) hoặc `undefined` khi không sắp xếp.
+- `get dir(): SortDir` — Trả về hướng sắp xếp chính đang hoạt động (`'asc'` hoặc `'desc'`), mặc định là `'asc'`.
+- `isSort(): boolean` — Trả về `true` khi có ít nhất một đặc tả cột sắp xếp hợp lệ đang hoạt động.
+- `getList(): T[]` — Trả về mảng `sortedList.value` đã lưu đệm (đã sắp xếp khi đang bật, hoặc bản sao bất biến của danh sách nguồn).
+
+## Kiểu dữ liệu
+
+### SortColumn
+
+- `string | readonly string[] | Record<string, SortDir>` — Khóa cột đơn (có thể kèm tiền tố `-`/`+`), mảng/tuple các khóa cột hoặc bản đồ đối tượng ánh xạ khóa cột tới hướng sắp xếp.
+
+### SortIncludeList
+
+- `readonly T[] | Readonly<Ref<readonly T[] | undefined>> | (() => readonly T[] | Readonly<Ref<readonly T[] | undefined>> | undefined)` — Kiểu danh sách nguồn được chấp nhận bởi tham số `targetList` của hàm khởi tạo.
+
+### SortIncludeSort
+
+- `SortColumn | Readonly<Ref<SortColumn | undefined>> | (() => SortColumn | Readonly<Ref<SortColumn | undefined>> | undefined)` — Kiểu đặc tả cột ưu tiên được chấp nhận bởi tham số `sort` của hàm khởi tạo.
+
+### SortIncludeSortDir
+
+- `SortDir | Readonly<Ref<SortDir | undefined>> | (() => SortDir | Readonly<Ref<SortDir | undefined>> | undefined)` — Kiểu hướng sắp xếp ưu tiên được chấp nhận bởi tham số `sortDir` của hàm khởi tạo.
+
+### SortPropsInclude
+
+- `list?: T[]` — Mảng phần tử đầu vào dùng khi `targetList` không được truyền hoặc trả về `undefined`.
+- `sort?: SortColumn` — Cột hoặc đường dẫn thuộc tính dùng để sắp xếp.
+- `sortDir?: SortDir` — Hướng sắp xếp mặc định (`'asc'` hoặc `'desc'`) áp dụng cho các cột không có tiền tố `-`/`+`.
+- `sortFunction?: SortFunction<T>` — Hàm so sánh tùy chỉnh `(a, b, column?, dir?) => number`.
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`SortInclude` là lõi sắp xếp nền tảng trong `Table` (được kế thừa bởi `TableSort`) và nằm ở giai đoạn giữa trong chuỗi xử lý dữ liệu phản hồi (`SearchInclude -> TableSort -> PaginationInclude`):
+
+```typescript
+import { ref } from 'vue'
+import { SortInclude, type SortPropsInclude, type SortColumn } from '@dxtmisha/constructor'
+import type { SortColumnItem, SortDir } from '@dxtmisha/functional'
+
+export class CustomTableSort<T = unknown> extends SortInclude<T> {
+  readonly sortColumn = ref<SortColumn | undefined>()
+  readonly sortDirection = ref<SortDir | undefined>()
+
+  constructor(
+    props: Readonly<SortPropsInclude<T>>,
+    targetList?: () => readonly T[] | undefined
+  ) {
+    super(
+      props,
+      targetList,
+      () => this.sortColumn.value,
+      () => this.sortDirection.value
+    )
+  }
+
+  readonly onSort = (item: SortColumnItem): void => {
+    this.sortColumn.value = item.column ?? ''
+    this.sortDirection.value = item.dir
+  }
+}
+```

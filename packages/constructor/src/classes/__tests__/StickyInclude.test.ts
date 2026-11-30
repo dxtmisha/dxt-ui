@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { createApp, defineComponent, h, nextTick, reactive, ref, type App, type Ref } from 'vue'
-import { DesignName } from '@dxtmisha/functional'
+import { describe, it, expect, expectTypeOf, beforeEach, afterEach, vi } from 'vitest'
+import { effectScope, nextTick, reactive, ref, type Ref } from 'vue'
+import * as functional from '@dxtmisha/functional'
+import { DesignLifecycleAbstract, DesignName } from '@dxtmisha/functional'
 import { StickyInclude } from '../StickyInclude'
 import type { StickyPropsInclude } from '../../types/stickyTypes'
 
@@ -20,39 +21,31 @@ const createRect = (top: number, height: number = 500): DOMRect => ({
 describe('StickyInclude', () => {
   let parentElement: HTMLElement
   let stickyElement: HTMLElement
-  const mountedApps: { app: App, container: HTMLElement }[] = []
+  const unmountCallbacks: (() => void)[] = []
 
   const mountSticky = (
     props: Readonly<StickyPropsInclude> | (() => Readonly<StickyPropsInclude>),
     elementRef: Ref<HTMLElement | undefined> = ref(stickyElement),
     parentRef: Ref<HTMLElement | undefined> = ref(parentElement)
   ): { sticky: StickyInclude, wrapper: { unmount: () => void } } => {
+    const scope = effectScope()
     let sticky!: StickyInclude
 
-    const TestComponent = defineComponent({
-      setup() {
-        sticky = new StickyInclude(props, new DesignName('dxt.sticky'), elementRef, parentRef)
-        return () => h('div')
-      }
+    scope.run(() => {
+      sticky = new StickyInclude(props, new DesignName('dxt.sticky'), elementRef, parentRef)
+      sticky.onMounted()
     })
-
-    const container = document.createElement('div')
-    document.body.appendChild(container)
-    const app = createApp(TestComponent)
-    app.mount(container)
 
     let unmounted = false
     const unmount = (): void => {
       if (!unmounted) {
         unmounted = true
-        app.unmount()
-        if (container.parentNode === document.body) {
-          document.body.removeChild(container)
-        }
+        sticky.onUnmounted()
+        scope.stop()
       }
     }
 
-    mountedApps.push({ app, container })
+    unmountCallbacks.push(unmount)
 
     return { sticky, wrapper: { unmount } }
   }
@@ -65,14 +58,9 @@ describe('StickyInclude', () => {
   })
 
   afterEach(() => {
-    while (mountedApps.length > 0) {
-      const entry = mountedApps.pop()
-      if (entry) {
-        entry.app.unmount()
-        if (entry.container.parentNode === document.body) {
-          document.body.removeChild(entry.container)
-        }
-      }
+    while (unmountCallbacks.length > 0) {
+      const unmount = unmountCallbacks.pop()
+      unmount?.()
     }
 
     if (parentElement.parentNode === document.body) {
@@ -81,6 +69,29 @@ describe('StickyInclude', () => {
 
     vi.restoreAllMocks()
     vi.useRealTimers()
+  })
+
+  describe('Static predicate StickyInclude.is', () => {
+    it.each([
+      undefined,
+      {},
+      { stickyScrollBottom: false },
+      { stickyScrollBottom: false, stickyEnable: true },
+      { stickyScrollBottom: true, stickyEnable: false },
+      { stickyScrollBottom: true, stickyEnable: ref(false) },
+      () => ({ stickyScrollBottom: false, stickyEnable: true }),
+      () => ({ stickyScrollBottom: true, stickyEnable: false })
+    ])('should return false when sticky tracking is disabled (%o)', (props) => {
+      expect(StickyInclude.is(props)).toBe(false)
+    })
+
+    it('should return true when stickyScrollBottom is enabled and stickyEnable is omitted or true', () => {
+      expect(StickyInclude.is({ stickyScrollBottom: true })).toBe(true)
+      expect(StickyInclude.is({ stickyScrollBottom: true, stickyEnable: true })).toBe(true)
+      expect(StickyInclude.is({ stickyScrollBottom: true, stickyEnable: ref(true) })).toBe(true)
+      expect(StickyInclude.is(() => ({ stickyScrollBottom: true }))).toBe(true)
+      expect(StickyInclude.is(() => ({ stickyScrollBottom: true, stickyEnable: ref(true) }))).toBe(true)
+    })
   })
 
   describe('Standard functional requirements (Positioning & Clamping)', () => {
@@ -153,9 +164,51 @@ describe('StickyInclude', () => {
 
       expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('110px')
     })
+
+    it('should preserve exact public method types', () => {
+      const sticky = new StickyInclude(
+        { stickyScrollBottom: true },
+        new DesignName('dxt.sticky'),
+        ref(stickyElement),
+        ref(parentElement)
+      )
+
+      expectTypeOf(sticky.updatePosition).toEqualTypeOf<() => void>()
+      expectTypeOf(sticky.onMounted).toEqualTypeOf<() => void>()
+      expectTypeOf(sticky.onUnmounted).toEqualTypeOf<() => void>()
+      expectTypeOf(sticky.onScroll).toEqualTypeOf<() => void>()
+    })
   })
 
   describe('Enablement, falsy boundaries, and reactive Ref unwrapping', () => {
+    it('should handle numeric boundary values for stickyTop including 0, negative, and non-finite inputs', () => {
+      vi.spyOn(parentElement, 'getBoundingClientRect').mockReturnValue(createRect(-100, 500))
+      vi.spyOn(stickyElement, 'offsetHeight', 'get').mockReturnValue(50)
+
+      const props = reactive<StickyPropsInclude>({
+        stickyScrollBottom: true,
+        stickyTop: 0
+      })
+      const { sticky } = mountSticky(props)
+
+      expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('100px')
+
+      props.stickyTop = -25
+      sticky.updatePosition()
+      expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('75px')
+
+      props.stickyTop = Number.NaN
+      sticky.updatePosition()
+      expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('100px')
+
+      props.stickyTop = Number.POSITIVE_INFINITY
+      sticky.updatePosition()
+      expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('100px')
+
+      props.stickyTop = Number.NEGATIVE_INFINITY
+      sticky.updatePosition()
+      expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('100px')
+    })
     it('should not track position when stickyEnable is false or stickyScrollBottom is false', () => {
       vi.spyOn(parentElement, 'getBoundingClientRect').mockReturnValue(createRect(-100, 500))
       vi.spyOn(stickyElement, 'offsetHeight', 'get').mockReturnValue(50)
@@ -253,6 +306,46 @@ describe('StickyInclude', () => {
       document.body.removeChild(customContainer)
     })
 
+    it('should support custom stickyScrollContainer as selector string, window, and reactive switch', async () => {
+      const selectorContainer = document.createElement('div')
+      selectorContainer.className = 'custom-sticky-scroll-container'
+      selectorContainer.scrollTop = 120
+      document.body.appendChild(selectorContainer)
+
+      vi.spyOn(selectorContainer, 'getBoundingClientRect').mockReturnValue(createRect(60, 400))
+      vi.spyOn(parentElement, 'getBoundingClientRect').mockReturnValue(createRect(-40, 500))
+      vi.spyOn(stickyElement, 'offsetHeight', 'get').mockReturnValue(50)
+
+      const props = reactive<StickyPropsInclude>({
+        stickyScrollBottom: true,
+        stickyScrollContainer: '.custom-sticky-scroll-container',
+        stickyTop: 10
+      })
+
+      const { sticky } = mountSticky(props)
+
+      // (boundaryTop 60 + topOffset 10) - parentTop (-40) = 110px
+      expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('110px')
+
+      sticky.onScroll()
+      expect(stickyElement.dataset.stickyScroll).toBe('active')
+
+      // Switch to window container
+      props.stickyScrollContainer = window
+      await nextTick()
+
+      // (boundaryTop 0 + topOffset 10) - parentTop (-40) = 50px
+      expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('50px')
+
+      // Switch to non-matching selector falls back to ancestor discovery + window
+      props.stickyScrollContainer = '.non-existent-scroll-container'
+      await nextTick()
+
+      expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('50px')
+
+      document.body.removeChild(selectorContainer)
+    })
+
     it('should toggle stickyScroll dataset during scroll and clear after 64ms via fake timers', () => {
       vi.useFakeTimers()
       vi.spyOn(parentElement, 'getBoundingClientRect').mockReturnValue(createRect(-100, 500))
@@ -264,16 +357,28 @@ describe('StickyInclude', () => {
       getScrollTopSpy.mockReturnValue(30)
       sticky.onScroll()
       expect(stickyElement.dataset.stickyScroll).toBeUndefined()
+      expect(vi.getTimerCount()).toBe(0)
 
       getScrollTopSpy.mockReturnValue(100)
       sticky.onScroll()
       expect(stickyElement.dataset.stickyScroll).toBe('active')
+      expect(vi.getTimerCount()).toBe(1)
 
       vi.advanceTimersByTime(63)
       expect(stickyElement.dataset.stickyScroll).toBe('active')
 
       vi.advanceTimersByTime(1)
       expect(stickyElement.dataset.stickyScroll).toBeUndefined()
+
+      // Scrolling back above threshold cancels pending timeout without scheduling a new one
+      getScrollTopSpy.mockReturnValue(100)
+      sticky.onScroll()
+      expect(vi.getTimerCount()).toBe(1)
+
+      getScrollTopSpy.mockReturnValue(10)
+      sticky.onScroll()
+      expect(stickyElement.dataset.stickyScroll).toBeUndefined()
+      expect(vi.getTimerCount()).toBe(0)
     })
   })
 
@@ -345,8 +450,11 @@ describe('StickyInclude', () => {
       expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('')
     })
 
-    it('should not emit Vue lifecycle warnings when instantiated outside a component instance', () => {
+    it('should extend DesignLifecycleAbstract and stay side-effect-free until onMounted', () => {
       const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const addWindowListenerSpy = vi.spyOn(window, 'addEventListener')
+      vi.spyOn(parentElement, 'getBoundingClientRect').mockReturnValue(createRect(-100, 500))
+      vi.spyOn(stickyElement, 'offsetHeight', 'get').mockReturnValue(50)
 
       const sticky = new StickyInclude(
         { stickyScrollBottom: true },
@@ -356,7 +464,117 @@ describe('StickyInclude', () => {
       )
 
       expect(sticky).toBeInstanceOf(StickyInclude)
+      expect(sticky).toBeInstanceOf(DesignLifecycleAbstract)
       expect(warnSpy).not.toHaveBeenCalled()
+      expect(addWindowListenerSpy).not.toHaveBeenCalled()
+      expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('')
+    })
+
+    it('should clean up previous watchers and listeners when onMounted is called repeatedly', async () => {
+      vi.spyOn(parentElement, 'getBoundingClientRect').mockReturnValue(createRect(-100, 500))
+      vi.spyOn(stickyElement, 'offsetHeight', 'get').mockReturnValue(50)
+
+      const addWindowListenerSpy = vi.spyOn(window, 'addEventListener')
+      const removeWindowListenerSpy = vi.spyOn(window, 'removeEventListener')
+      const { sticky, wrapper } = mountSticky(reactive({ stickyScrollBottom: true, stickyEnable: true }))
+
+      const internal = sticky as unknown as {
+        eventScroll: unknown[]
+        watchStops: unknown[]
+      }
+
+      expect(internal.eventScroll).toHaveLength(1)
+      expect(internal.watchStops).toHaveLength(2)
+
+      sticky.onMounted()
+
+      expect(internal.eventScroll).toHaveLength(1)
+      expect(internal.watchStops).toHaveLength(2)
+      expect(removeWindowListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), { passive: true })
+      expect(addWindowListenerSpy.mock.calls.filter(([type]) => type === 'scroll')).toHaveLength(2)
+
+      wrapper.unmount()
+      expect(removeWindowListenerSpy.mock.calls.filter(([type]) => type === 'scroll')).toHaveLength(2)
+    })
+
+    it('should observe element and parent with ResizeObserver and disconnect both on unmount', () => {
+      const observeSpy = vi.fn()
+      const disconnectSpy = vi.fn()
+
+      class MockResizeObserver {
+        observe = observeSpy
+        unobserve = vi.fn()
+        disconnect = disconnectSpy
+      }
+
+      vi.stubGlobal('ResizeObserver', MockResizeObserver)
+
+      try {
+        vi.spyOn(parentElement, 'getBoundingClientRect').mockReturnValue(createRect(-100, 500))
+        vi.spyOn(stickyElement, 'offsetHeight', 'get').mockReturnValue(50)
+
+        const { wrapper } = mountSticky(reactive({ stickyScrollBottom: true }))
+
+        expect(observeSpy).toHaveBeenCalledWith(parentElement)
+        expect(observeSpy).toHaveBeenCalledWith(stickyElement)
+        expect(observeSpy).toHaveBeenCalledTimes(2)
+
+        wrapper.unmount()
+        expect(disconnectSpy).toHaveBeenCalledTimes(2)
+      } finally {
+        vi.unstubAllGlobals()
+      }
+    })
+
+    it('should isolate state between multiple instances and never mutate frozen props', () => {
+      const parentSecond = document.createElement('div')
+      const stickySecond = document.createElement('div')
+      parentSecond.appendChild(stickySecond)
+      document.body.appendChild(parentSecond)
+
+      vi.spyOn(parentElement, 'getBoundingClientRect').mockReturnValue(createRect(-80, 500))
+      vi.spyOn(stickyElement, 'offsetHeight', 'get').mockReturnValue(40)
+      vi.spyOn(parentSecond, 'getBoundingClientRect').mockReturnValue(createRect(-200, 500))
+      vi.spyOn(stickySecond, 'offsetHeight', 'get').mockReturnValue(60)
+
+      const propsFirst: Readonly<StickyPropsInclude> = Object.freeze({
+        stickyScrollBottom: true,
+        stickyTop: 10
+      })
+      const propsSecond: Readonly<StickyPropsInclude> = Object.freeze({
+        stickyScrollBottom: true,
+        stickyTop: 30
+      })
+
+      const { wrapper: wrapperFirst } = mountSticky(propsFirst, ref(stickyElement), ref(parentElement))
+      mountSticky(propsSecond, ref(stickySecond), ref(parentSecond))
+
+      expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('90px')
+      expect(stickySecond.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('230px')
+
+      wrapperFirst.unmount()
+      expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('')
+      expect(stickySecond.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('230px')
+
+      document.body.removeChild(parentSecond)
+    })
+
+    it('should execute safely in non-DOM SSR environments without accessing window or attaching listeners', () => {
+      vi.spyOn(functional, 'isDomRuntime').mockReturnValue(false)
+      const addWindowListenerSpy = vi.spyOn(window, 'addEventListener')
+
+      const sticky = new StickyInclude(
+        { stickyScrollBottom: true, stickyEnable: true },
+        new DesignName('dxt.sticky'),
+        ref<HTMLElement | undefined>(undefined),
+        ref<HTMLElement | undefined>(undefined)
+      )
+
+      expect(() => sticky.onMounted()).not.toThrow()
+      expect(() => sticky.updatePosition()).not.toThrow()
+      expect(() => sticky.onScroll()).not.toThrow()
+      expect(addWindowListenerSpy).not.toHaveBeenCalled()
+      expect(() => sticky.onUnmounted()).not.toThrow()
     })
   })
 })

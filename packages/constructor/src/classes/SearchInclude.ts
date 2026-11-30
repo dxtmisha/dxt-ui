@@ -15,8 +15,9 @@ import type { SearchPropsInclude } from '../types/searchTypes'
  *
  * Класс для управления логикой поиска в компонентах.
  * Оборачивает useSearchRef для фильтрации реактивных списков по запросу и колонкам.
+ * @template [T=SearchItem] search item type / тип элемента поиска
  */
-export class SearchInclude<T extends SearchItem = any> {
+export class SearchInclude<T extends SearchItem = SearchItem> {
   /** Search composable instance / Экземпляр композабла поиска */
   readonly item: ReturnType<typeof useSearchRef<T, SearchColumns<T>>>
 
@@ -37,7 +38,7 @@ export class SearchInclude<T extends SearchItem = any> {
       () => this.props.list,
       () => this.getSearchColumns(),
       search,
-      this.props.searchOptions
+      () => this.props.searchOptions
     )
   }
 

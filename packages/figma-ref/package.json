@@ -62,8 +62,8 @@
   },
   "dependencies": {
     "@dxtmisha/figma": ">=0.1.5",
-    "@dxtmisha/functional": ">=2.4.0",
-    "@dxtmisha/functional-basic": ">=2.2.0",
+    "@dxtmisha/functional": ">=2.5.0",
+    "@dxtmisha/functional-basic": ">=2.2.1",
     "@figma/plugin-typings": ">=1.142.0",
     "vue": ">=3.5.45"
   },

@@ -1,0 +1,80 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/SearchInclude - Trợ giúp tìm kiếm danh sách phản hồi'/>
+
+# Lớp SearchInclude
+
+Lớp `SearchInclude<T extends SearchItem = SearchItem>` trong `@dxtmisha/constructor` bao bọc `useSearchRef` từ `@dxtmisha/functional` để cung cấp lọc danh sách phản hồi phía máy khách, xác định cột tìm kiếm (`props.searchColumns` kèm dự phòng `columns`), độ trễ tìm kiếm tùy chọn (`searchOptions`) và kết quả đã định dạng (`SearchFormatList`).
+
+## Các tính năng chính
+
+- **Xây dựng trên `useSearchRef`** — ủy quyền việc thoát ký tự RegExp, debounce (`delay`), ngưỡng độ dài tối thiểu (`limit`) và định dạng kết quả mà không lặp lại logic tìm kiếm.
+- **Theo dõi phản hồi bằng `toRef`** — gắn `toRef(props, 'search', '')` giúp chuỗi tìm kiếm luôn phản hồi ngay cả khi khóa `search` chưa tồn tại lúc đầu, đồng thời hỗ trợ an toàn các đối tượng đóng băng (frozen) mà không phát sinh cảnh báo Vue.
+- **Ưu tiên xác định cột tìm kiếm** — ưu tiên `props.searchColumns` khi không rỗng và tự động quay về mảng hoặc callback `columns` (`() => SearchColumns<T>`) truyền vào hàm khởi tạo.
+- **Bất biến dữ liệu và an toàn SSR** — không bao giờ làm thay đổi mảng `props.list` gốc; bộ đếm thời gian debounce bị bỏ qua trong SSR (`isDomRuntime()`) và tự động dọn dẹp khi `effectScope` kết thúc.
+- **Sẵn sàng nối chuỗi xử lý** — được thiết kế để kết nối trực tiếp tới sắp xếp (`TableSort`) và phân trang (`PaginationInclude`).
+
+## Thuộc tính
+
+- `readonly item: ReturnType<typeof useSearchRef<T, SearchColumns<T>>>` — Thực thể composable phản hồi bên dưới do `useSearchRef` trả về.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo trạng thái tìm kiếm phản hồi trên `props.list`, xác định cột tìm kiếm từ `props.searchColumns` hoặc tham số dự phòng `columns`.
+
+**Tham số:**
+- `props: Readonly<SearchPropsInclude<T>>` — Thuộc tính tìm kiếm của thành phần (`list`, `search`, `searchColumns`, `searchOptions`).
+- `columns?: SearchColumns<T> | (() => SearchColumns<T>)` — Mảng cột dự phòng hoặc hàm gọi lại trả về danh sách khóa trường cần tìm kiếm.
+
+**Trả về:** `SearchInclude<T>` — Thực thể trợ giúp tìm kiếm đã khởi tạo.
+
+```typescript
+import { SearchInclude } from '@dxtmisha/constructor'
+
+const search = new SearchInclude(
+  props,
+  () => columns.list
+)
+```
+
+### Trạng thái phản hồi và getter
+
+- `get length(): number` — Trả về số lượng phần tử khớp trong `list`.
+- `get list(): SearchFormatList<T, SearchColumns<T>>` — Trả về danh sách phần tử đã lọc (và định dạng khi tìm kiếm đang hoạt động).
+- `get loading(): boolean` — Trả về `true` khi đang chờ độ trễ debounce tìm kiếm.
+- `get search(): string` — Trả về chuỗi truy vấn tìm kiếm hiện tại (`''` khi chưa đặt).
+- `isSearch(): boolean` — Trả về `true` khi tìm kiếm đang hoạt động (truy vấn đạt ngưỡng tối thiểu).
+
+## Kiểu dữ liệu
+
+### SearchPropsInclude
+
+- `list?: T[]` — Mảng phần tử đầu vào cần lọc.
+- `search?: string` — Chuỗi từ khóa tìm kiếm.
+- `searchColumns?: string[]` — Danh sách tên cột/thuộc tính cụ thể để tìm kiếm (ghi đè `columns` dự phòng khi không rỗng).
+- `searchOptions?: SearchOptions` — Tùy chọn tìm kiếm bổ sung (`limit`, `delay`, v.v.).
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`SearchInclude` là bước đầu tiên trong chuỗi xử lý dữ liệu phản hồi của `Table` (`SearchInclude -> TableSort -> PaginationInclude`):
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { SearchInclude } from '@dxtmisha/constructor'
+
+export class CustomTable extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    search: {
+      item: SearchInclude,
+      parameters: () => [
+        this.props,
+        () => this.callInstanceArray('columns', item => item.list)
+      ]
+    }
+  }
+}
+```

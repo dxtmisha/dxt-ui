@@ -48,7 +48,7 @@ describe('Table (Unit)', () => {
     scope.stop()
   })
 
-  it('should eagerly initialize sort and sticky while keeping caption, columns, pagination, search, and tableRecord lazy', () => {
+  it('should eagerly initialize sort while keeping caption, columns, pagination, search, sticky, and tableRecord lazy', () => {
     const scope = effectScope()
     const element = ref<HTMLElement>()
 
@@ -56,7 +56,7 @@ describe('Table (Unit)', () => {
       const table = new Table({}, element, naming)
 
       expect(table.hasInstance('sort')).toBe(true)
-      expect(table.hasInstance('sticky')).toBe(true)
+      expect(table.hasInstance('sticky')).toBe(false)
       expect(table.hasInstance('caption')).toBe(false)
       expect(table.hasInstance('columns')).toBe(false)
       expect(table.hasInstance('pagination')).toBe(false)
@@ -136,7 +136,7 @@ describe('Table (Unit)', () => {
     }
 
     scope.run(() => {
-      new Table(
+      const table = new Table(
         props,
         element,
         naming,
@@ -145,6 +145,10 @@ describe('Table (Unit)', () => {
         undefined,
         { sticky: SpySticky as unknown as typeof StickyInclude }
       )
+
+      expect(table.hasInstance('sticky')).toBe(false)
+      table.i('sticky')
+      expect(table.hasInstance('sticky')).toBe(true)
 
       expect(receivedStickyProps).toBeTypeOf('function')
       expect(receivedStickyProps?.()).toEqual({
@@ -184,7 +188,7 @@ describe('Table (Unit)', () => {
 
     class CustomCaption extends CaptionInclude {}
     class CustomColumns extends TableColumns {}
-    class CustomPagination extends PaginationInclude {}
+    class CustomPagination<T> extends PaginationInclude<T> {}
     class CustomSearch extends SearchInclude {}
     class CustomSort extends TableSort {}
     class CustomSticky extends StickyInclude {}

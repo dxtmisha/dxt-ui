@@ -17,3 +17,12 @@ src/classes/Headroom/HeadroomCalculation.ts
 src/classes/Headroom/HeadroomInclude.ts
 src/classes/LabelInclude.ts
 src/classes/LabelHighlightInclude.ts
+src/classes/LabelNumberInclude.ts
+src/classes/ModelInclude.ts
+src/classes/ModelValueInclude.ts
+src/classes/PaginationInclude.ts
+src/classes/PrefixInclude.ts
+src/classes/ScrollToXInclude.ts
+src/classes/SearchInclude.ts
+src/classes/SortInclude.ts
+src/classes/StickyInclude.ts

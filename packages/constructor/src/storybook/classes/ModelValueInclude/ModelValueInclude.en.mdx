@@ -1,0 +1,125 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/ModelValueInclude - Reactive Model Value & Selection Helper'/>
+
+# ModelValueInclude Class
+
+The `ModelValueInclude<Value = unknown>` class in `@dxtmisha/constructor` manages reactive component selection/model state, synchronizes external input refs (`inputValue`) with local state (`value`), emits two-way `v-model` updates via `ModelInclude`, and handles single or multiple click selection with `readonly` protection.
+
+## Key Features
+
+- **Unified Controlled & Local State** — synchronously initializes `value` from `inputValue` and watches subsequent changes without triggering premature initial emits.
+- **Built-in `ModelInclude` Synchronization** — delegates outgoing `update:<name>` and `update:model<Name>` events to an internal `ModelInclude` instance.
+- **Single & Multiple Selection via `setValues`** — handles item clicks non-destructively (never mutating source arrays) and supports dynamic `multiple` and `readonly` flags passed as primitives, Vue `Ref`, or getter functions (`RefOrNormalOrFunction`).
+- **Bound Event Callbacks** — exposes all accessors and handlers (`isMultiple`, `isReadonly`, `get`, `set`, `onClick`, `onUpdate`) as `readonly` arrow functions safe to pass directly as callbacks.
+- **Clean Resource Disposal & SSR Safety** — disposes both the `inputValue` watcher and the internal `ModelInclude` watcher via Vue `effectScope()` or explicit idempotent `destroy()`, with zero browser API calls during SSR.
+
+## Properties
+
+- `readonly value: Ref<Value | undefined>` — Internal reactive reference storing the current model value.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the internal reactive `value` from `inputValue` (when provided as a `Ref`), registers the input watcher, and wires an internal `ModelInclude` instance for outgoing `v-model` emits.
+
+**Parameters:**
+- `index: string` — Unique property key used for emitted `update:*` events (e.g., `'selected'`, `'value'`).
+- `emits?: (...args: never[]) => unknown` — Optional Vue component emit function (`ConstrEmit<...>`).
+- `event?: EventClickInclude` — Optional click event helper delegated to from `onClick`.
+- `inputValue?: RefType<unknown> | Readonly<Ref<unknown>>` — Optional external reactive reference (`Ref`, `ComputedRef`, or `Readonly<Ref>`) to sync from.
+- `readonly?: RefOrNormalOrFunction<boolean | undefined>` — Optional readonly flag, `Ref`, or getter blocking value mutations in `onClick`.
+- `multiple?: RefOrNormalOrFunction<boolean | undefined>` — Optional multiple-selection flag, `Ref`, or getter forwarded to `setValues`.
+
+**Returns:** `ModelValueInclude<Value>` — Initialized model value helper instance.
+
+```typescript
+import { computed } from 'vue'
+import { ModelValueInclude } from '@dxtmisha/constructor'
+
+const model = new ModelValueInclude<string | string[] | undefined>(
+  'selected',
+  emits,
+  eventClick,
+  computed(() => props.modelSelected ?? props.selected),
+  () => props.readonly,
+  () => props.multiple
+)
+```
+
+### State Checks & Accessors
+
+- `isMultiple(): boolean` — Resolves whether multiple-selection mode is currently active.
+- `isReadonly(): boolean` — Resolves whether readonly mode is currently active.
+- `get(): Value | undefined` — Returns the current `value.value`.
+- `set(value?: Value): void` — Assigns a new value to `value.value`.
+
+### Interaction & Lifecycle
+
+#### `onClick`
+
+Handles click events from selectable child items. When `options` contains a `value` key and `isReadonly()` is `false`, updates `value.value` using `setValues` (respecting `isMultiple()`), then delegates the click to `event?.onClick(event, options)`.
+
+**Parameters:**
+- `event: MouseEvent` — Native mouse click event.
+- `options?: EventClickValue` — Click payload carrying the clicked item's `value` and metadata.
+
+**Returns:** `void`
+
+```typescript
+model.onClick(mouseEvent, { type: 'item', value: 'option-a', detail: undefined })
+```
+
+#### `onUpdate`
+
+Directly replaces `value.value` with the given value (useful as an `onUpdate:*` callback).
+
+**Parameters:**
+- `value: Value` — New model value.
+
+**Returns:** `void`
+
+```typescript
+model.onUpdate('option-b')
+```
+
+#### `destroy`
+
+Stops the reactive `inputValue` watcher and destroys the internal `ModelInclude` instance. Safe to invoke multiple times.
+
+**Parameters:** None.
+
+**Returns:** `void`
+
+```typescript
+model.destroy()
+```
+
+## Orchestrator Integration Architecture
+
+`ModelValueInclude` is used inside interactive constructors such as `ChipGroup`, `ClockDial`, `Collage`, `InputPhoneDialCode`, and `Slider`:
+
+```typescript
+import { computed } from 'vue'
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { ModelValueInclude, type ListSelectedList } from '@dxtmisha/constructor'
+
+export class CustomChipGroup extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    model: {
+      item: ModelValueInclude<ListSelectedList | undefined>,
+      parameters: () => [
+        'selected',
+        this.emits,
+        undefined,
+        computed(() => this.props.modelSelected ?? this.props.selected),
+        () => this.props.readonly,
+        () => this.props.multiple
+      ]
+    }
+  }
+}
+```

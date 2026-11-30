@@ -1,0 +1,92 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/LabelNumberInclude - Numeric Label Formatting & Capping Helper'/>
+
+# LabelNumberInclude Class
+
+The `LabelNumberInclude` class extends `LabelInclude` in `@dxtmisha/constructor` to convert, cap (`labelMax`), and optionally locale-format numeric labels while preserving full plain-text fallback for non-numeric values.
+
+## Key Features
+
+- **Inherits Full `LabelInclude` Capabilities** — retains static presence checks (`is`), stable `id`, slot rendering, extra VNode elements, lazy `skeleton` integration, and SSR isomorphism.
+- **Maximum Threshold Capping** — converts finite numbers and numeric strings (including `0` and `'0'`) through `toNumberByMax`, capping values exceeding `labelMax` with a `+` suffix (e.g., `99+`, `0+`).
+- **Locale-Aware Formatting with Lazy `GeoRef`** — applies localized number formatting via `GeoIntl` when `formatting` is enabled, falling back to the reactive `GeoRef.getLanguage()` locale without querying `GeoRef` when formatting is disabled.
+- **Safe Non-Numeric Fallback** — bypasses `toNumberByMax` for non-numeric labels (including non-finite values and arbitrary text), letting `LabelInclude` render them safely as standard escaped Vue text nodes.
+- **Reactive `RefOrNormalOrFunction` Support** — resolves plain objects, Vue `Ref`, or getter functions seamlessly via inherited `LabelInclude<LabelNumberProps & SkeletonPropsInclude>`.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the numeric label helper and wires a reactive `computed(() => this.getNumber())` replacement ref into the parent `LabelInclude` constructor.
+
+**Parameters:**
+- `props: RefOrNormalOrFunction<LabelNumberProps & SkeletonPropsInclude>` — Component properties (plain object, `Ref`, or getter function).
+- `naming: DesignName` — Component naming helper used to resolve the `__label` subclass.
+- `classesExtra?: ConstrClass` — Additional CSS classes applied to the label wrapper.
+- `slots?: LabelNumberSlots` — Optional Vue slots object containing the `default` slot.
+- `elementsExtra?: () => VNode[]` — Optional callback returning extra VNode elements.
+- `skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>` — Optional loading skeleton include or resolver.
+
+**Returns:** `LabelNumberInclude` — Initialized numeric label helper instance.
+
+```typescript
+import { DesignName } from '@dxtmisha/functional'
+import { LabelNumberInclude } from '@dxtmisha/constructor'
+
+const label = new LabelNumberInclude(
+  props,
+  new DesignName('d1.badge'),
+  undefined,
+  slots,
+  undefined,
+  () => skeletonInstance
+)
+```
+
+### Inherited API (`LabelInclude`)
+
+- `static is(props?: LabelProps, slots?: LabelSlots | LabelAlternativeSlots): boolean` — Checks whether label or slot content is present.
+- `get is(): boolean` — Checks active label visibility.
+- `get id(): string` — Returns `props.labelId` or the generated fallback ID.
+- `render(slotsChildren?: VNodeArrayChildren, props?: ConstrBind): VNode[]` — Renders the label wrapper containing the capped/formatted number or plain fallback text.
+
+## Types
+
+### LabelNumberProps
+
+- `label?: NumberOrString` — Label text or numeric value (inherited from `LabelProps`).
+- `labelId?: string` — Custom identifier for the label element (inherited from `LabelProps`).
+- `labelMax?: NumberOrString` — Maximum numeric threshold above which the label renders as `<labelMax>+`.
+- `formatting?: boolean` — Enables locale-aware number formatting via `GeoIntl`.
+- `language?: string` — Explicit locale/language code for formatting (falls back to `GeoRef.getLanguage().value` when `formatting` is enabled).
+
+### LabelNumberSlots
+
+- `default?(props: any): any` — Default slot for custom label markup (extends `LabelSlots`).
+
+## Orchestrator Integration Architecture
+
+`LabelNumberInclude` is integrated into `Badge` to render numeric counters with overflow capping (`99+`) alongside icon and auto-hide logic:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { LabelNumberInclude } from '@dxtmisha/constructor'
+
+export class CustomBadge extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    label: {
+      item: LabelNumberInclude,
+      canCreate: () => LabelNumberInclude.is(this.props, this.slots),
+      parameters: () => [
+        this.props,
+        this.naming,
+        undefined,
+        this.slots
+      ]
+    }
+  }
+}
+```

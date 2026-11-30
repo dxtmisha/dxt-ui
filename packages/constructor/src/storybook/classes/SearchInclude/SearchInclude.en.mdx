@@ -1,0 +1,80 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/SearchInclude - Reactive List Search Helper'/>
+
+# SearchInclude Class
+
+The `SearchInclude<T extends SearchItem = SearchItem>` class in `@dxtmisha/constructor` wraps `useSearchRef` from `@dxtmisha/functional` to provide reactive client-side list filtering, column resolution (`props.searchColumns` with fallback `columns`), optional debounced search (`searchOptions`), and formatted match output (`SearchFormatList`).
+
+## Key Features
+
+- **Powered by `useSearchRef`** — delegates regex escaping, debounce (`delay`), minimum query threshold (`limit`), and result formatting cleanly without duplicating search logic.
+- **Reactive `toRef` Tracking** — binds `toRef(props, 'search', '')` so queries remain reactive even when `search` is initially omitted from reactive props, and safely handles frozen plain objects with zero Vue warnings.
+- **Priority Column Resolution** — prefers non-empty `props.searchColumns` and falls back to the constructor's `columns` array or reactive callback (`() => SearchColumns<T>`).
+- **Non-Mutating & SSR-Safe** — never mutates the caller's source `props.list` array; debounce timers are skipped in non-DOM SSR runtimes (`isDomRuntime()`) and automatically cleaned up on `effectScope` disposal.
+- **Pipeline-Ready** — designed to feed directly into downstream sorting (`TableSort`) and pagination (`PaginationInclude`).
+
+## Properties
+
+- `readonly item: ReturnType<typeof useSearchRef<T, SearchColumns<T>>>` — Underlying reactive composable instance returned by `useSearchRef`.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes reactive search state over `props.list`, resolving search columns from `props.searchColumns` or the fallback `columns` parameter.
+
+**Parameters:**
+- `props: Readonly<SearchPropsInclude<T>>` — Component search properties (`list`, `search`, `searchColumns`, `searchOptions`).
+- `columns?: SearchColumns<T> | (() => SearchColumns<T>)` — Optional fallback columns array or callback returning searchable field keys.
+
+**Returns:** `SearchInclude<T>` — Initialized search helper instance.
+
+```typescript
+import { SearchInclude } from '@dxtmisha/constructor'
+
+const search = new SearchInclude(
+  props,
+  () => columns.list
+)
+```
+
+### Reactive State & Getters
+
+- `get length(): number` — Returns the number of matching items in `list`.
+- `get list(): SearchFormatList<T, SearchColumns<T>>` — Returns the filtered (and formatted when active) list of items.
+- `get loading(): boolean` — Returns `true` while a debounced search delay is pending.
+- `get search(): string` — Returns the current search query string (`''` when unset).
+- `isSearch(): boolean` — Returns `true` when search is actively filtering (query meets minimum threshold).
+
+## Types
+
+### SearchPropsInclude
+
+- `list?: T[]` — Input array of items to filter.
+- `search?: string` — Search query string.
+- `searchColumns?: string[]` — Explicit column/property names to search in (overrides constructor fallback `columns` when non-empty).
+- `searchOptions?: SearchOptions` — Additional search configuration (`limit`, `delay`, etc.).
+
+## Orchestrator Integration Architecture
+
+`SearchInclude` is the first stage of the reactive data pipeline in `Table` (`SearchInclude -> TableSort -> PaginationInclude`):
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { SearchInclude } from '@dxtmisha/constructor'
+
+export class CustomTable extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    search: {
+      item: SearchInclude,
+      parameters: () => [
+        this.props,
+        () => this.callInstanceArray('columns', item => item.list)
+      ]
+    }
+  }
+}
+```

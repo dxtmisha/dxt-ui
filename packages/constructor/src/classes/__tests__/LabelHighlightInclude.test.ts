@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { createSSRApp, defineComponent, h, reactive, ref, type VNode } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { DesignName } from '@dxtmisha/functional'
@@ -149,6 +149,62 @@ describe('LabelHighlightInclude', () => {
 
       const includeZeroLabelMismatch = new LabelHighlightInclude({ label: 0, highlight: '9', highlightLengthStart: 1 }, naming)
       expect(includeZeroLabelMismatch.isHighlight()).toBe(false)
+    })
+
+    it('should respect highlightLengthStart of 0 without falling back to default and preserve return types', () => {
+      const naming = new DesignName('prefix')
+
+      const includeZeroStart = new LabelHighlightInclude(
+        { label: 'Alpha', highlight: 'a', highlightLengthStart: 0 },
+        naming
+      )
+      expect(includeZeroStart.isHighlight()).toBe(true)
+      expect(getFirstChild(includeZeroStart.render())?.props?.innerHTML).toBe(
+        '<span class="prefix__highlight">A</span>lpha'
+      )
+
+      const includeZeroStartEmpty = new LabelHighlightInclude(
+        { label: 'Alpha', highlight: '   ', highlightLengthStart: 0 },
+        naming
+      )
+      expect(includeZeroStartEmpty.isHighlight()).toBe(true)
+      expect(includeZeroStartEmpty.render()[0]?.children).toEqual(['Alpha'])
+
+      expectTypeOf(includeZeroStart.isHighlight()).toEqualTypeOf<boolean>()
+      expectTypeOf(includeZeroStart.render()).toEqualTypeOf<VNode[]>()
+    })
+
+    it('should pass label through as raw HTML when highlighting is active and render plain text when inactive', () => {
+      const naming = new DesignName('prefix')
+      const props = ref<LabelHighlightProps>({
+        label: '<b>Hello</b> World',
+        highlight: 'world'
+      })
+      const include = new LabelHighlightInclude(props, naming)
+
+      expect(getFirstChild(include.render())?.props?.innerHTML).toBe(
+        '<b>Hello</b> <span class="prefix__highlight">World</span>'
+      )
+
+      props.value = {
+        label: '<b>Hello</b> World',
+        highlight: ''
+      }
+      expect(include.render()[0]?.children).toEqual(['<b>Hello</b> World'])
+    })
+
+    it('should isolate state and rendered markup across independent instances', () => {
+      const naming = new DesignName('prefix')
+      const firstInstance = new LabelHighlightInclude({ label: 'First Item', highlight: 'first' }, naming)
+      const secondInstance = new LabelHighlightInclude({ label: 'Second Item', highlight: 'first' }, naming)
+
+      expect(firstInstance.id).not.toBe(secondInstance.id)
+      expect(firstInstance.isHighlight()).toBe(true)
+      expect(secondInstance.isHighlight()).toBe(false)
+      expect(getFirstChild(firstInstance.render())?.props?.innerHTML).toBe(
+        '<span class="prefix__highlight">First</span> Item'
+      )
+      expect(secondInstance.render()[0]?.children).toEqual(['Second Item'])
     })
 
     it('should apply skeleton classes lazily via getter callback', () => {

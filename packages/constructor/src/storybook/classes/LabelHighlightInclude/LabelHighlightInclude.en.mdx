@@ -6,6 +6,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 The `LabelHighlightInclude` class extends `LabelInclude` in `@dxtmisha/constructor` to provide case-insensitive substring matching, search metadata matching (`value` and `search`), filter visibility checks (`isHighlight`), and reactive highlighted label rendering.
 
+> **Warning (Raw HTML & XSS):** When highlighting is active, `props.label` is interpolated directly into raw HTML and rendered via `innerHTML` (through `LabelInclude`) without automatic escaping or sanitization. The developer must independently validate and sanitize untrusted input before passing it to prevent XSS vulnerabilities.
+
 ## Key Features
 
 - **Inherits Full `LabelInclude` Capabilities** — retains static presence checks (`is`), stable `id`, slot rendering, extra elements, lazy `skeleton` integration, and SSR isomorphism.
@@ -71,7 +73,7 @@ const visibleInFilter = label.isHighlight()
 
 ### LabelHighlightProps
 
-- `label?: NumberOrString` — Label text or numeric value (inherited from `LabelProps`).
+- `label?: NumberOrString` — Label text or numeric value (inherited from `LabelProps`). Rendered directly as raw HTML via `innerHTML` when highlighting is active — caller must sanitize untrusted input.
 - `labelId?: string` — Custom identifier for the label element (inherited from `LabelProps`).
 - `highlight?: string` — Search query string to match and highlight.
 - `highlightLengthStart?: number` — Minimum trimmed query length to activate highlighting (defaults to `2`).

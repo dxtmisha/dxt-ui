@@ -6,6 +6,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 Lớp `LabelHighlightInclude` kế thừa `LabelInclude` trong `@dxtmisha/constructor`, bổ sung khả năng khớp chuỗi con không phân biệt chữ hoa/thường, đối chiếu siêu dữ liệu tìm kiếm (`value` và `search`), kiểm tra hiển thị khi lọc (`isHighlight`) và kết xuất nhãn được làm nổi bật theo cơ chế phản hồi.
 
+> **Cảnh báo (HTML thô & XSS):** Khi chế độ làm nổi bật được kích hoạt, giá trị `props.label` được chèn trực tiếp vào chuỗi HTML thô và kết xuất qua `innerHTML` (thông qua `LabelInclude`) mà không tự động thoát ký tự hay làm sạch (sanitize). Nhà phát triển phải tự kiểm tra và làm sạch dữ liệu không đáng tin cậy trước khi truyền vào để ngăn ngừa lỗ hổng XSS.
+
 ## Các tính năng chính
 
 - **Kế thừa đầy đủ tính năng của `LabelInclude`** — giữ nguyên vị từ tĩnh `is`, mã định danh ổn định `id`, kết xuất slot, phần tử bổ sung, tích hợp lười với `skeleton` và đẳng cấu SSR.
@@ -71,7 +73,7 @@ const visibleInFilter = label.isHighlight()
 
 ### LabelHighlightProps
 
-- `label?: NumberOrString` — Văn bản hoặc giá trị số của nhãn (kế thừa từ `LabelProps`).
+- `label?: NumberOrString` — Văn bản hoặc giá trị số của nhãn (kế thừa từ `LabelProps`). Được kết xuất trực tiếp dưới dạng HTML thô qua `innerHTML` khi chế độ làm nổi bật kích hoạt — bên gọi phải tự làm sạch dữ liệu không đáng tin cậy.
 - `labelId?: string` — Mã định danh tùy chỉnh cho phần tử nhãn (kế thừa từ `LabelProps`).
 - `highlight?: string` — Chuỗi từ khóa tìm kiếm cần đối chiếu và làm nổi bật.
 - `highlightLengthStart?: number` — Độ dài tối thiểu của chuỗi tìm kiếm đã cắt khoảng trắng để kích hoạt làm nổi bật (mặc định `2`).

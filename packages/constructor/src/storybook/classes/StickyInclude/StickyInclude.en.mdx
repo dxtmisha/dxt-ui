@@ -1,0 +1,156 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/StickyInclude - Sticky Position & Scroll Lifecycle Helper'/>
+
+# StickyInclude Class
+
+The `StickyInclude` class is a **Lifecycle Logic Include Class** (extending `DesignLifecycleAbstract`) in `@dxtmisha/constructor` that manages sticky vertical positioning of an element (such as a table header) within the visible boundaries of its parent container. It automatically discovers scrollable ancestors or tracks a custom scroll container, observes element and parent resize events via `EventItem`, and synchronizes CSS custom properties and `dataset` attributes during scrolling.
+
+## Key Features
+
+- **Lazy Activation Predicate (`StickyInclude.is`)** — static predicate checking `stickyScrollBottom` and unwrapped `stickyEnable` (defaulting to `true`), allowing `DesignLogicAbstract` orchestrators (such as `Table`) to defer instantiation via `conditions` until sticky tracking is enabled.
+- **Coordinated Lifecycle (`DesignLifecycleAbstract`)** — constructor executes with zero side effects; `onMounted()` registers reactive Vue watchers and starts tracking via `reset()`, while `onUnmounted()` stops all watchers, removes scroll/resize listeners, cancels timers, and restores DOM styles.
+- **Clamped Offset Calculation** — calculates the vertical offset relative to the primary scroll container and parent bounding box, clamping it strictly within `[0, parentHeight - elementHeight]` and falling back to `0` for non-finite `stickyTop` values.
+- **Multi-Container Scroll Discovery** — automatically walks DOM ancestors for `overflow` / `overflowY` (`auto` or `scroll`) plus `window` as fallback, or binds directly to a custom `stickyScrollContainer` (`string | HTMLElement | Window`) with `{ passive: true }` listeners.
+- **Resize Tracking** — attaches managed `EventItem` `'resize'` listeners (`ResizeObserver`) on both the target element and parent container to keep position and height CSS variables synchronized when layout dimensions change.
+- **Active Scroll Dataset Debounce** — sets `data-sticky="active"` when offset is greater than `0`, and toggles `data-sticky-scroll="active"` during scroll when `scrollTop > element.offsetHeight`, clearing it after `64ms` of scroll inactivity without scheduling timers below the threshold.
+- **Flexible Reactive Props** — accepts either a readonly props object or a getter callback `() => Readonly<StickyPropsInclude>`, unwrapping `Ref` values for `stickyTop` and `stickyEnable`.
+- **SSR Isomorphism** — guards DOM and `window` access via `isDomRuntime()` and `isWindow()`, ensuring safe execution on the server without throwing `ReferenceError`.
+
+## Methods
+
+### Initialization & Static Checks
+
+#### `StickyInclude.is`
+
+Static predicate checking whether sticky positioning is enabled for the given properties or getter callback (`stickyScrollBottom` is truthy and unwrapped `stickyEnable` is not `false`).
+
+**Parameters:**
+- `props?: Readonly<StickyPropsInclude> | (() => Readonly<StickyPropsInclude>)` — Optional sticky configuration properties or getter callback.
+
+**Returns:** `boolean` — `true` if sticky tracking is enabled.
+
+```typescript
+import { StickyInclude } from '@dxtmisha/constructor'
+
+StickyInclude.is({ stickyScrollBottom: true }) // true
+StickyInclude.is({ stickyScrollBottom: true, stickyEnable: false }) // false
+StickyInclude.is(() => ({ stickyScrollBottom: true, stickyEnable: true })) // true
+```
+
+#### `constructor`
+
+Initializes the `StickyInclude` controller with reactive properties, naming helper, and element/parent references without attaching DOM listeners or watchers.
+
+**Parameters:**
+- `props: Readonly<StickyPropsInclude> | (() => Readonly<StickyPropsInclude>)` — Input sticky configuration properties or getter callback.
+- `naming: DesignName` — Component naming helper used to resolve CSS custom property names (`sticky-fix`, `sticky-height`).
+- `element: Ref<HTMLElement | undefined>` — Vue reactive reference to the target sticky element.
+- `parent: Ref<HTMLElement | undefined>` — Vue reactive reference to the bounding parent container element.
+
+**Returns:** `StickyInclude` — Initialized sticky controller instance.
+
+```typescript
+import { ref } from 'vue'
+import { DesignName } from '@dxtmisha/functional'
+import { StickyInclude } from '@dxtmisha/constructor'
+
+const headerElement = ref<HTMLElement>()
+const tableElement = ref<HTMLElement>()
+
+const sticky = new StickyInclude(
+  () => ({
+    stickyScrollBottom: true,
+    stickyEnable: true,
+    stickyTop: 16
+  }),
+  new DesignName('d1.table'),
+  headerElement,
+  tableElement
+)
+```
+
+### Lifecycle & Scroll Positioning
+
+#### `updatePosition`
+
+Computes the clamped top offset and updates the target element's CSS custom properties (`--<prefix>-sys-sticky-fix` and `--<prefix>-sys-sticky-height`) and `data-sticky="active"` attribute.
+
+**Parameters:** None.
+
+**Returns:** `void`
+
+```typescript
+sticky.updatePosition()
+```
+
+#### `onMounted`
+
+Overrides `DesignLifecycleAbstract.onMounted`. Stops any previously registered watchers, registers reactive watchers for `[element, parent, isEnabled, stickyScrollContainer]` (triggering `reset()`) and `stickyTop` (triggering `updatePosition()` when enabled), and starts tracking cleanly via `reset()`.
+
+**Parameters:** None.
+
+**Returns:** `void`
+
+```typescript
+sticky.onMounted()
+```
+
+#### `onUnmounted`
+
+Overrides `DesignLifecycleAbstract.onUnmounted`. Stops all registered Vue watchers (`stopWatchers()`), detaches all scroll and resize `EventItem` listeners, clears pending timeouts, and removes applied inline CSS custom properties and dataset attributes (`stop()`).
+
+**Parameters:** None.
+
+**Returns:** `void`
+
+```typescript
+sticky.onUnmounted()
+```
+
+#### `onScroll`
+
+Passive scroll event handler. Runs `updatePosition()`, cancels any pending scroll-end timeout, and sets `data-sticky-scroll="active"` when `scrollTop > element.offsetHeight` with a `64ms` cleanup timer (or removes `data-sticky-scroll` immediately otherwise).
+
+**Parameters:** None.
+
+**Returns:** `void`
+
+```typescript
+sticky.onScroll()
+```
+
+### Protected Calculation & Lifecycle Hooks
+
+- `protected isEnabled(): boolean` — Returns `true` when `stickyScrollBottom` is truthy and unwrapped `stickyEnable` is not `false`.
+- `protected getClampedTop(): number | undefined` — Computes the vertical sticky offset clamped between `0` and `parentRect.height - element.offsetHeight`, relative to the primary scroll container and finite `stickyTop`.
+- `protected getCustomProperty(): string` — Returns the CSS custom property name for top offset via `this.naming.getStyle('sticky-fix')`.
+- `protected getCustomPropertyHeight(): string` — Returns the CSS custom property name for element height via `this.naming.getStyle('sticky-height')`.
+- `protected getDatasetProperty(): string` — Returns the dataset key `'sticky'`.
+- `protected getDatasetScrollProperty(): string` — Returns the dataset key `'stickyScroll'`.
+- `protected getProps(): Readonly<StickyPropsInclude>` — Resolves the current configuration object via `executeFunction(this.props)`.
+- `protected getScrollContainer(): (HTMLElement | Window)[]` — Discovers all vertically scrollable ancestor elements (`overflow` / `overflowY` set to `'auto'` or `'scroll'`) plus `window` under an `isDomRuntime()` guard.
+- `protected getScrollTop(): number` — Returns the current vertical scroll position of the primary scroll container (`window.scrollY || document.documentElement.scrollTop` or `container.scrollTop`).
+- `protected removeDatasetScroll(element?: HTMLElement): void` — Deletes the active scroll dataset attribute from the specified or tracked element.
+- `protected reset(): void` — Calls `stop()` followed by `start()` to cleanly rebind listeners and recalculate styles.
+- `protected initEventResizeElement(): this` — Starts an `EventItem` `'resize'` observer on `this.element.value`.
+- `protected initEventResizeParent(): this` — Starts an `EventItem` `'resize'` observer on `this.parent.value`.
+- `protected initEventScroll(): this` — Attaches passive `'scroll'` `EventItem` listeners to every container in `this.scrollContainer`.
+- `protected initScrollContainer(): this` — Resolves `stickyScrollContainer` via `getElementOrWindow` or falls back to `getScrollContainer()`.
+- `protected start(): void` — Starts scroll/resize tracking and performs initial positioning when enabled and both DOM refs exist.
+- `protected stop(): void` — Stops all scroll/resize listeners, clears `scrollTimeout`, removes inline CSS variables and dataset attributes, and clears `activeElement`.
+- `protected stopWatchers(): void` — Stops and clears all registered `WatchStopHandle` entries.
+
+## Types
+
+### StickyScrollBottomPropsInclude
+
+- `stickyScrollBottom?: boolean` — Enables bottom sticky scrollbar and sticky tracking mode.
+
+### StickyPropsInclude
+
+Extends `StickyScrollBottomPropsInclude`:
+
+- `stickyTop?: number | RefOrNormal<number>` — Top offset in pixels from the visible top boundary of the scroll container.
+- `stickyScrollContainer?: string | HTMLElement | Window` — Custom scroll container CSS selector, `HTMLElement`, or `Window`. Defaults to scrollable ancestors and `window`.
+- `stickyEnable?: boolean | RefOrNormal<boolean>` — Enables or disables active sticky tracking (defaults to `true` when `stickyScrollBottom` is enabled).

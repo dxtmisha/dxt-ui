@@ -1,17 +1,16 @@
 import {
-  getCurrentInstance,
-  onMounted,
-  onUnmounted,
   unref,
   watch,
   type Ref,
   type WatchStopHandle
 } from 'vue'
 import {
+  DesignLifecycleAbstract,
   EventItem,
   executeFunction,
   getElementOrWindow,
   isDomRuntime,
+  isWindow,
   type DesignName
 } from '@dxtmisha/functional'
 
@@ -27,7 +26,24 @@ const SCROLL_END_DELAY = 64
  * Класс для управления липким позиционированием элемента относительно видимой области его родителя.
  * Отслеживает действия прокрутки и изменения размера для вычисления и обновления визуального смещения.
  */
-export class StickyInclude {
+export class StickyInclude extends DesignLifecycleAbstract {
+  /**
+   * Checks whether sticky positioning is enabled for the given properties.
+   *
+   * Проверяет, включено ли липкое позиционирование для переданных свойств.
+   * @param props input sticky properties or getter / входные свойства липкого позиционирования или геттер
+   * @returns true if sticky tracking is enabled / true, если отслеживание липкого позиционирования включено
+   */
+  static is(
+    props?: Readonly<StickyPropsInclude> | (() => Readonly<StickyPropsInclude>)
+  ): boolean {
+    const value = executeFunction(props)
+
+    return Boolean(
+      value?.stickyScrollBottom && (unref(value.stickyEnable) ?? true)
+    )
+  }
+
   /** Currently tracked sticky element / Текущий отслеживаемый липкий элемент */
   protected activeElement?: HTMLElement
 
@@ -64,45 +80,13 @@ export class StickyInclude {
     protected readonly element: Ref<HTMLElement | undefined>,
     protected readonly parent: Ref<HTMLElement | undefined>
   ) {
-    if (getCurrentInstance()) {
-      onMounted(() => {
-        this.stopWatchers()
-
-        this.watchStops.push(
-          watch(
-            [
-              this.element,
-              this.parent,
-              () => this.isEnabled(),
-              () => this.getProps().stickyScrollContainer
-            ],
-            () => this.reset()
-          ),
-          watch(
-            () => unref(this.getProps().stickyTop),
-            () => {
-              if (this.isEnabled()) {
-                this.updatePosition()
-              }
-            }
-          )
-        )
-
-        this.start()
-      })
-
-      onUnmounted(() => {
-        this.stopWatchers()
-        this.stop()
-      })
-    }
+    super()
   }
 
   /**
    * Computes position and updates element style positioning.
    *
    * Вычисляет положение и обновляет стили позиционирования элемента.
-   * @returns void
    */
   readonly updatePosition = (): void => {
     const element = this.element.value
@@ -124,12 +108,52 @@ export class StickyInclude {
   }
 
   /**
+   * Registers reactive watchers and starts sticky position tracking on mount.
+   *
+   * Регистрирует реактивные наблюдатели и запускает отслеживание липкого позиционирования при монтировании.
+   */
+  override readonly onMounted = (): void => {
+    this.stopWatchers()
+
+    this.watchStops.push(
+      watch(
+        [
+          this.element,
+          this.parent,
+          () => this.isEnabled(),
+          () => this.getProps().stickyScrollContainer
+        ],
+        () => this.reset()
+      ),
+      watch(
+        () => unref(this.getProps().stickyTop),
+        () => {
+          if (this.isEnabled()) {
+            this.updatePosition()
+          }
+        }
+      )
+    )
+
+    this.reset()
+  }
+
+  /**
+   * Stops watchers, removes event listeners, and cleans up styles on unmount.
+   *
+   * Останавливает наблюдатели, удаляет слушатели событий и очищает стили при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.stopWatchers()
+    this.stop()
+  }
+
+  /**
    * Event handler for scrolling.
    * Updates position and manages the active scroll dataset attribute.
    *
    * Обработчик события прокрутки.
    * Обновляет положение и управляет активным атрибутом dataset для прокрутки.
-   * @returns void
    */
   readonly onScroll = (): void => {
     this.updatePosition()
@@ -139,20 +163,21 @@ export class StickyInclude {
     if (element) {
       const scrollTop = this.getScrollTop()
 
+      if (this.scrollTimeout !== undefined) {
+        clearTimeout(this.scrollTimeout)
+        this.scrollTimeout = undefined
+      }
+
       if (scrollTop > element.offsetHeight) {
         element.dataset[this.getDatasetScrollProperty()] = 'active'
+
+        this.scrollTimeout = setTimeout(() => {
+          this.scrollTimeout = undefined
+          this.removeDatasetScroll()
+        }, SCROLL_END_DELAY)
       } else {
         this.removeDatasetScroll(element)
       }
-
-      if (this.scrollTimeout !== undefined) {
-        clearTimeout(this.scrollTimeout)
-      }
-
-      this.scrollTimeout = setTimeout(() => {
-        this.scrollTimeout = undefined
-        this.removeDatasetScroll()
-      }, SCROLL_END_DELAY)
     }
   }
 
@@ -163,11 +188,7 @@ export class StickyInclude {
    * @returns true if sticky is enabled / true, если липкое позиционирование включено
    */
   protected isEnabled(): boolean {
-    const props = this.getProps()
-
-    return Boolean(
-      props.stickyScrollBottom && (unref(props.stickyEnable) ?? true)
-    )
+    return StickyInclude.is(this.props)
   }
 
   /**
@@ -189,14 +210,15 @@ export class StickyInclude {
 
     const parentRect = parent.getBoundingClientRect()
     const elementHeight = element.offsetHeight
-    const topOffset = unref(this.getProps().stickyTop) ?? 0
+    const rawTopOffset = unref(this.getProps().stickyTop) ?? 0
+    const topOffset = Number.isFinite(rawTopOffset) ? rawTopOffset : 0
     let boundaryTop = 0
 
     const firstContainer = this.scrollContainer[0]
 
     if (
       firstContainer
-      && (!isDomRuntime() || firstContainer !== window)
+      && !isWindow(firstContainer)
       && 'getBoundingClientRect' in firstContainer
     ) {
       const containerRect = firstContainer.getBoundingClientRect()
@@ -306,11 +328,11 @@ export class StickyInclude {
       return 0
     }
 
-    if (isDomRuntime() && container === window) {
+    if (isWindow(container)) {
       return window.scrollY || document.documentElement.scrollTop
     }
 
-    return (container as HTMLElement).scrollTop
+    return container.scrollTop
   }
 
   /**
@@ -318,7 +340,6 @@ export class StickyInclude {
    *
    * Удаляет активный атрибут dataset для прокрутки с элемента.
    * @param element target element to clean up / целевой элемент для очистки
-   * @returns void
    */
   protected removeDatasetScroll(
     element: HTMLElement | undefined = this.activeElement ?? this.element.value
@@ -332,7 +353,6 @@ export class StickyInclude {
    * Resets active listeners and starts tracking.
    *
    * Сбрасывает активные слушатели и начинает отслеживание.
-   * @returns void
    */
   protected reset(): void {
     this.stop()
@@ -425,7 +445,6 @@ export class StickyInclude {
    * Starts tracking position and listening to events.
    *
    * Начинает отслеживание положения и прослушивание событий.
-   * @returns void
    */
   protected start(): void {
     if (!this.isEnabled()) {
@@ -454,7 +473,6 @@ export class StickyInclude {
    * Stops tracking position and removes all event listeners.
    *
    * Останавливает отслеживание положения и удаляет все слушатели событий.
-   * @returns void
    */
   protected stop(): void {
     this.eventScroll.forEach(event => event.stop())
@@ -492,7 +510,6 @@ export class StickyInclude {
    * Stops all registered reactive watchers.
    *
    * Останавливает все зарегистрированные реактивные наблюдатели.
-   * @returns void
    */
   protected stopWatchers(): void {
     this.watchStops.forEach(stop => stop())

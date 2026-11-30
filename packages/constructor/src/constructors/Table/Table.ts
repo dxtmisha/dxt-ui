@@ -107,6 +107,10 @@ export class Table extends DesignLogicAbstract<
     },
     sticky: {
       item: StickyInclude,
+      conditions: () => StickyInclude.is({
+        stickyScrollBottom: this.props.stickyScrollBottom,
+        stickyEnable: Boolean(this.props.headerTop)
+      }),
       parameters: () => [
         () => ({
           stickyScrollBottom: this.props.stickyScrollBottom,
@@ -132,10 +136,10 @@ export class Table extends DesignLogicAbstract<
 
   /**
    * Constructor for Table.
-   * Eagerly initializes `sort` (for Vue `provide()` inside `setup()`) and `sticky` (for Vue lifecycle registration inside `setup()`).
+   * Eagerly initializes `sort` (for Vue `provide()` inside `setup()`).
    *
    * Конструктор для Table.
-   * Немедленно инициализирует `sort` (для Vue `provide()` внутри `setup()`) и `sticky` (для регистрации хуков жизненного цикла Vue внутри `setup()`).
+   * Немедленно инициализирует `sort` (для Vue `provide()` внутри `setup()`).
    * @param props input properties / входные свойства
    * @param element target HTML element / целевой HTML-элемент
    * @param naming component naming helper / помощник именования компонента
@@ -167,7 +171,6 @@ export class Table extends DesignLogicAbstract<
     )
 
     this.i('sort')
-    this.i('sticky')
   }
 
   /**

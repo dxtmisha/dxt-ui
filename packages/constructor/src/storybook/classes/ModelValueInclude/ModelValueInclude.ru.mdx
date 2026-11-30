@@ -1,0 +1,125 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/ModelValueInclude - Помощник реактивного значения модели и выбора'/>
+
+# Класс ModelValueInclude
+
+Класс `ModelValueInclude<Value = unknown>` в пакете `@dxtmisha/constructor` управляет реактивным состоянием значения и выбора компонента, синхронизирует внешнюю входную ссылку (`inputValue`) с локальным состоянием (`value`), отправляет двусторонние обновления `v-model` через `ModelInclude` и обрабатывает одиночный или множественный выбор по клику с учётом флага `readonly`.
+
+## Ключевые особенности
+
+- **Единое контролируемое и локальное состояние** — синхронно инициализирует `value` из `inputValue` и отслеживает последующие изменения без преждевременного стартового эмита.
+- **Встроенная синхронизация `ModelInclude`** — делегирует исходящие события `update:<name>` и `update:model<Name>` внутреннему экземпляру `ModelInclude`.
+- **Одиночный и множественный выбор через `setValues`** — обрабатывает клики по элементам без мутации исходных массивов и поддерживает динамические флаги `multiple` и `readonly` в виде примитивов, Vue `Ref` или функций-геттеров (`RefOrNormalOrFunction`).
+- **Привязанные обработчики** — объявляет все методы доступа и обработчики (`isMultiple`, `isReadonly`, `get`, `set`, `onClick`, `onUpdate`) как `readonly` стрелочные функции, безопасные для прямой передачи в качестве коллбэков.
+- **Надёжная очистка ресурсов и SSR-изоморфизм** — останавливает оба наблюдателя (`inputValue` и внутреннего `ModelInclude`) при завершении `effectScope()` или при явном вызове идемпотентного `destroy()`, не обращаясь к браузерным API при SSR.
+
+## Свойства
+
+- `readonly value: Ref<Value | undefined>` — Внутренняя реактивная ссылка, хранящая текущее значение модели.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует внутреннюю реактивную ссылку `value` из `inputValue` (если передан `Ref`), регистрирует наблюдатель за входным значением и создаёт внутренний экземпляр `ModelInclude` для исходящих эмитов `v-model`.
+
+**Параметры:**
+- `index: string` — Уникальный ключ свойства для генерируемых событий `update:*` (например, `'selected'`, `'value'`).
+- `emits?: (...args: never[]) => unknown` — Необязательная функция испускания событий компонента Vue (`ConstrEmit<...>`).
+- `event?: EventClickInclude` — Необязательный помощник обработки кликов, в который делегируется вызов из `onClick`.
+- `inputValue?: RefType<unknown> | Readonly<Ref<unknown>>` — Необязательная внешняя реактивная ссылка (`Ref`, `ComputedRef` или `Readonly<Ref>`) для синхронизации.
+- `readonly?: RefOrNormalOrFunction<boolean | undefined>` — Необязательный флаг, `Ref` или геттер режима «только для чтения», блокирующий изменение значения в `onClick`.
+- `multiple?: RefOrNormalOrFunction<boolean | undefined>` — Необязательный флаг, `Ref` или геттер режима множественного выбора, передаваемый в `setValues`.
+
+**Возвращает:** `ModelValueInclude<Value>` — Инициализированный экземпляр помощника значения модели.
+
+```typescript
+import { computed } from 'vue'
+import { ModelValueInclude } from '@dxtmisha/constructor'
+
+const model = new ModelValueInclude<string | string[] | undefined>(
+  'selected',
+  emits,
+  eventClick,
+  computed(() => props.modelSelected ?? props.selected),
+  () => props.readonly,
+  () => props.multiple
+)
+```
+
+### Проверки состояния и методы доступа
+
+- `isMultiple(): boolean` — Определяет, включён ли в данный момент режим множественного выбора.
+- `isReadonly(): boolean` — Определяет, активен ли в данный момент режим «только для чтения».
+- `get(): Value | undefined` — Возвращает текущее значение `value.value`.
+- `set(value?: Value): void` — Записывает новое значение в `value.value`.
+
+### Взаимодействие и жизненный цикл
+
+#### `onClick`
+
+Обрабатывает клики по выбираемым дочерним элементам. Если объект `options` содержит ключ `value` и `isReadonly()` возвращает `false`, обновляет `value.value` с помощью `setValues` (с учётом `isMultiple()`), после чего делегирует событие в `event?.onClick(event, options)`.
+
+**Параметры:**
+- `event: MouseEvent` — Нативное событие клика мыши.
+- `options?: EventClickValue` — Данные клика, содержащие `value` элемента и метаданные.
+
+**Возвращает:** `void`
+
+```typescript
+model.onClick(mouseEvent, { type: 'item', value: 'option-a', detail: undefined })
+```
+
+#### `onUpdate`
+
+Напрямую записывает переданное значение в `value.value` (удобно использовать в качестве коллбэка `onUpdate:*`).
+
+**Параметры:**
+- `value: Value` — Новое значение модели.
+
+**Возвращает:** `void`
+
+```typescript
+model.onUpdate('option-b')
+```
+
+#### `destroy`
+
+Останавливает реактивный наблюдатель за `inputValue` и освобождает внутренний экземпляр `ModelInclude`. Безопасен при повторных вызовах.
+
+**Параметры:** Нет.
+
+**Возвращает:** `void`
+
+```typescript
+model.destroy()
+```
+
+## Архитектура интеграции с оркестратором
+
+`ModelValueInclude` используется в интерактивных конструкторах `ChipGroup`, `ClockDial`, `Collage`, `InputPhoneDialCode` и `Slider`:
+
+```typescript
+import { computed } from 'vue'
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { ModelValueInclude, type ListSelectedList } from '@dxtmisha/constructor'
+
+export class CustomChipGroup extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    model: {
+      item: ModelValueInclude<ListSelectedList | undefined>,
+      parameters: () => [
+        'selected',
+        this.emits,
+        undefined,
+        computed(() => this.props.modelSelected ?? this.props.selected),
+        () => this.props.readonly,
+        () => this.props.multiple
+      ]
+    }
+  }
+}
+```

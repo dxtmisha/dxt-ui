@@ -1,0 +1,115 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/SortInclude - Помощник реактивной мультиколоночной сортировки списка'/>
+
+# Класс SortInclude
+
+Класс `SortInclude<T = unknown>` в пакете `@dxtmisha/constructor` оборачивает `sortList` из `@dxtmisha/functional` в Vue `computed`-свойства, обеспечивая реактивную одно- и мультиколоночную сортировку с поддержкой префиксов (`-column` / `+column`), объектных карт направлений, вложенных путей, пользовательских компараторов и приоритетных переопределений через конструктор.
+
+## Ключевые особенности
+
+- **Гибкая спецификация мультиколоночной сортировки** — поддерживает одиночный ключ колонки (`'age'`), префиксную нотацию (`'-age'`, `'+name'`), массивы или `readonly`-кортежи (`['-category', '+name'] as const`), а также карты направлений (`{ category: 'asc', age: 'desc' }`).
+- **Приоритетные переопределения в конструкторе** — параметры `sort` и `sortDir` (обычные значения, `Ref`, `ComputedRef` или функции-геттеры) имеют приоритет над `props.sort` и `props.sortDir`, при этом явная пустая строка `''` отключает сортировку без отката к `props.sort` (поддерживая 3-состоятельный цикл `asc -> desc -> none`).
+- **Готовность к конвейеру (`targetList`)** — принимает статический массив, реактивный `Ref`/`ComputedRef` или функцию-геттер (например, `() => search.list`), сохраняя пустой отфильтрованный массив (`[]`) вместо возврата к неотфильтрованному `props.list`.
+- **Мемоизация ссылок и неизменяемость данных** — кэширует нормализованный список `columns` и результат `sortedList` в Vue `computed`; никогда не мутирует исходный массив вызывающей стороны.
+- **Естественная и SSR-безопасная сортировка** — делегирует сравнение `sortList` (`Intl.Collator`, обработка чисел, булевых значений, `Date`, размещение `null`/`undefined` в конце и защита путей от prototype pollution) с детерминированным выполнением в SSR без обращения к браузерным глобалам.
+
+## Свойства
+
+- `readonly columns: ComputedRef<SortColumnItem[]>` — Нормализованный список активных спецификаций сортировки `{ column, dir }`.
+- `readonly sortedList: ComputedRef<T[]>` — Кэшированный отсортированный (или поверхностно скопированный исходный) список элементов.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует реактивное состояние сортировки для `targetList` (или `props.list`), разрешая активные колонки и направление из приоритетных аргументов конструктора или свойств `props`.
+
+**Параметры:**
+- `props: Readonly<SortPropsInclude<T>>` — Свойства сортировки компонента (`list`, `sort`, `sortDir`, `sortFunction`).
+- `targetList?: SortIncludeList<T>` — Необязательный приоритетный массив списка, реактивный `Ref`/`ComputedRef` или функция-геттер, возвращающая исходный список.
+- `sort?: SortIncludeSort` — Необязательная приоритетная целевая колонка (колонки), реактивный `Ref`/`ComputedRef` или функция-геттер, переопределяющая `props.sort`.
+- `sortDir?: SortIncludeSortDir` — Необязательное приоритетное направление сортировки (`'asc' | 'desc'`), реактивный `Ref`/`ComputedRef` или функция-геттер, переопределяющая `props.sortDir`.
+
+**Возвращает:** `SortInclude<T>` — Инициализированный экземпляр помощника сортировки.
+
+```typescript
+import { ref } from 'vue'
+import { SortInclude } from '@dxtmisha/constructor'
+
+const activeColumn = ref<string | undefined>('age')
+const activeDir = ref<'asc' | 'desc' | undefined>('desc')
+
+const sort = new SortInclude(
+  props,
+  () => search.list,
+  activeColumn,
+  activeDir
+)
+```
+
+### Реактивное состояние и геттеры
+
+- `get column(): string | undefined` — Возвращает основной активный ключ колонки сортировки (`columns.value[0]?.column`) или `undefined`, если сортировка неактивна.
+- `get dir(): SortDir` — Возвращает основное активное направление сортировки (`'asc'` или `'desc'`), по умолчанию `'asc'`.
+- `isSort(): boolean` — Возвращает `true`, если активна хотя бы одна валидная спецификация сортировки.
+- `getList(): T[]` — Возвращает мемоизированный массив `sortedList.value` (отсортированный при активной сортировке или неизменённую копию исходного списка).
+
+## Типы
+
+### SortColumn
+
+- `string | readonly string[] | Record<string, SortDir>` — Одиночный ключ колонки (с необязательным префиксом `-`/`+`), массив/кортеж ключей колонок или объект-карта соответствия ключей направлениям.
+
+### SortIncludeList
+
+- `readonly T[] | Readonly<Ref<readonly T[] | undefined>> | (() => readonly T[] | Readonly<Ref<readonly T[] | undefined>> | undefined)` — Тип исходного списка, принимаемого параметром конструктора `targetList`.
+
+### SortIncludeSort
+
+- `SortColumn | Readonly<Ref<SortColumn | undefined>> | (() => SortColumn | Readonly<Ref<SortColumn | undefined>> | undefined)` — Тип приоритетной спецификации колонок, принимаемой параметром конструктора `sort`.
+
+### SortIncludeSortDir
+
+- `SortDir | Readonly<Ref<SortDir | undefined>> | (() => SortDir | Readonly<Ref<SortDir | undefined>> | undefined)` — Тип приоритетного направления сортировки, принимаемого параметром конструктора `sortDir`.
+
+### SortPropsInclude
+
+- `list?: T[]` — Входной массив элементов, используемый когда `targetList` не передан или возвращает `undefined`.
+- `sort?: SortColumn` — Колонка (колонки) или путь к свойству для сортировки.
+- `sortDir?: SortDir` — Направление сортировки по умолчанию (`'asc'` или `'desc'`) для колонок без явного префикса `-`/`+`.
+- `sortFunction?: SortFunction<T>` — Необязательная пользовательская функция сравнения `(a, b, column?, dir?) => number`.
+
+## Архитектура интеграции с оркестратором
+
+`SortInclude` служит базовым движком сортировки в `Table` (наследуется классом `TableSort`) и занимает центральный этап реактивного конвейера данных (`SearchInclude -> TableSort -> PaginationInclude`):
+
+```typescript
+import { ref } from 'vue'
+import { SortInclude, type SortPropsInclude, type SortColumn } from '@dxtmisha/constructor'
+import type { SortColumnItem, SortDir } from '@dxtmisha/functional'
+
+export class CustomTableSort<T = unknown> extends SortInclude<T> {
+  readonly sortColumn = ref<SortColumn | undefined>()
+  readonly sortDirection = ref<SortDir | undefined>()
+
+  constructor(
+    props: Readonly<SortPropsInclude<T>>,
+    targetList?: () => readonly T[] | undefined
+  ) {
+    super(
+      props,
+      targetList,
+      () => this.sortColumn.value,
+      () => this.sortDirection.value
+    )
+  }
+
+  readonly onSort = (item: SortColumnItem): void => {
+    this.sortColumn.value = item.column ?? ''
+    this.sortDirection.value = item.dir
+  }
+}
+```

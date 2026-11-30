@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.1] - 2026-11-30
+
+### Changed
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.5.0`) and `@dxtmisha/functional-basic` (`>=2.2.1`).
+
 ## [1.3.0] - 2026-11-30
 
 ### Added

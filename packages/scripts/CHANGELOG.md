@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.7.6] - 2026-11-30
+
+### Changed
+- **Dependencies**:
+  - Updated `dependencies`: `@dxtmisha/functional` (`>=2.5.0`), `@dxtmisha/functional-basic` (`>=2.2.1`).
+  - Updated `peerDependencies`: `@dxtmisha/wiki` (`>=1.3.1`).
+
 ## [1.7.5] - 2026-11-30
 
 ### Fixed

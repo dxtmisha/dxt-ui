@@ -10,7 +10,7 @@ Một composable để triển khai logic tìm kiếm và lọc trên danh sách
 - `list: SearchListInput<T>` — danh sách dữ liệu nguồn (Mảng, Ref hoặc một hàm trả về mảng/Ref).
 - `columns?: SearchColumnsInput<T, K>` — danh sách các cột (key của đối tượng) để tìm kiếm (Mảng, Ref hoặc một hàm trả về mảng/Ref).
 - `value?: Ref<string>` — ref chuỗi tìm kiếm phản ứng từ bên ngoài. Sẽ được tạo nội bộ nếu không được cung cấp.
-- `options?: SearchOptions` — cài đặt tìm kiếm:
+- `options?: SearchOptionsInput` — cài đặt tìm kiếm (Đối tượng, Ref hoặc hàm trả về cài đặt/Ref):
     - `limit?: number` — giới hạn ký tự tối thiểu để kích hoạt tìm kiếm. Mặc định: `2`.
     - `delay?: number` — thời gian chờ (debounce) trước khi tìm kiếm tính bằng ms. Mặc định: `0`.
     - `findExactMatch?: boolean` — nếu là `true`, thực hiện khớp theo cụm từ chính xác. Nếu là `false` (mặc định), tìm kiếm các mục chứa tất cả các từ theo bất kỳ thứ tự nào.

@@ -1,0 +1,92 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/LabelNumberInclude - Помощник форматирования и ограничения числовых меток'/>
+
+# Класс LabelNumberInclude
+
+Класс `LabelNumberInclude` расширяет `LabelInclude` в пакете `@dxtmisha/constructor`, обеспечивая преобразование, ограничение по максимуму (`labelMax`) и опциональное локализованное форматирование числовых меток с полным сохранением обычного текстового отображения для нечисловых значений.
+
+## Ключевые особенности
+
+- **Полное наследование возможностей `LabelInclude`** — сохраняет статический предикат `is`, стабильный `id`, рендеринг слотов, дополнительные VNode-элементы, ленивую интеграцию со скелетоном и SSR-изоморфизм.
+- **Ограничение максимального значения** — обрабатывает конечные числа и числовые строки (включая `0` и `'0'`) через `toNumberByMax`, заменяя значения выше `labelMax` на запись с суффиксом `+` (например, `99+`, `0+`).
+- **Локализованное форматирование с ленивым `GeoRef`** — применяет форматирование чисел через `GeoIntl` при включённом `formatting`, используя `props.language` или реактивный `GeoRef.getLanguage()`, и не обращается к `GeoRef`, когда форматирование выключено.
+- **Безопасный резервный вывод текста** — пропускает `toNumberByMax` для нечисловых меток (включая не-конечные значения и произвольные строки), передавая их базовому `LabelInclude` для рендеринга в виде экранированных текстовых узлов Vue.
+- **Поддержка `RefOrNormalOrFunction`** — прозрачно работает с обычными объектами, Vue `Ref` и функциями-геттерами благодаря наследованию от `LabelInclude<LabelNumberProps & SkeletonPropsInclude>`.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует помощник числовой метки и передаёт реактивную ссылку `computed(() => this.getNumber())` в конструктор родительского `LabelInclude`.
+
+**Параметры:**
+- `props: RefOrNormalOrFunction<LabelNumberProps & SkeletonPropsInclude>` — Свойства компонента (обычный объект, `Ref` или функция-геттер).
+- `naming: DesignName` — Помощник именования компонента для формирования подкласса `__label`.
+- `classesExtra?: ConstrClass` — Дополнительные CSS-классы для обёртки метки.
+- `slots?: LabelNumberSlots` — Необязательный объект слотов Vue со слотом `default`.
+- `elementsExtra?: () => VNode[]` — Необязательный коллбэк для дополнительных VNode-элементов.
+- `skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>` — Необязательный скелетон загрузки или его резолвер.
+
+**Возвращает:** `LabelNumberInclude` — Инициализированный экземпляр помощника числовой метки.
+
+```typescript
+import { DesignName } from '@dxtmisha/functional'
+import { LabelNumberInclude } from '@dxtmisha/constructor'
+
+const label = new LabelNumberInclude(
+  props,
+  new DesignName('d1.badge'),
+  undefined,
+  slots,
+  undefined,
+  () => skeletonInstance
+)
+```
+
+### Унаследованный API (`LabelInclude`)
+
+- `static is(props?: LabelProps, slots?: LabelSlots | LabelAlternativeSlots): boolean` — Проверяет наличие текста метки или слота.
+- `get is(): boolean` — Проверяет активность отображения метки.
+- `get id(): string` — Возвращает `props.labelId` или сгенерированный резервный ID.
+- `render(slotsChildren?: VNodeArrayChildren, props?: ConstrBind): VNode[]` — Рендерит обёртку метки с ограниченным/отформатированным числом или обычным текстом.
+
+## Типы
+
+### LabelNumberProps
+
+- `label?: NumberOrString` — Текст или числовое значение метки (унаследовано из `LabelProps`).
+- `labelId?: string` — Пользовательский идентификатор элемента метки (унаследовано из `LabelProps`).
+- `labelMax?: NumberOrString` — Максимальный числовой порог, при превышении которого метка выводится в формате `<labelMax>+`.
+- `formatting?: boolean` — Включает локализованное форматирование чисел через `GeoIntl`.
+- `language?: string` — Явный код локали/языка для форматирования (при активном `formatting` по умолчанию используется `GeoRef.getLanguage().value`).
+
+### LabelNumberSlots
+
+- `default?(props: any): any` — Слот по умолчанию для пользовательской разметки метки (расширяет `LabelSlots`).
+
+## Архитектура интеграции с оркестратором
+
+`LabelNumberInclude` используется в `Badge` для отображения числовых счётчиков с ограничением переполнения (`99+`) совместно с иконкой и логикой авто-скрытия:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { LabelNumberInclude } from '@dxtmisha/constructor'
+
+export class CustomBadge extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    label: {
+      item: LabelNumberInclude,
+      canCreate: () => LabelNumberInclude.is(this.props, this.slots),
+      parameters: () => [
+        this.props,
+        this.naming,
+        undefined,
+        this.slots
+      ]
+    }
+  }
+}
+```

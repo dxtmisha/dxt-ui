@@ -1,0 +1,92 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/LabelNumberInclude - Trợ giúp định dạng và giới hạn nhãn số'/>
+
+# Lớp LabelNumberInclude
+
+Lớp `LabelNumberInclude` kế thừa `LabelInclude` trong `@dxtmisha/constructor`, cung cấp khả năng chuyển đổi, giới hạn giá trị tối đa (`labelMax`) và tùy chọn định dạng số theo ngôn ngữ/khu vực trong khi vẫn giữ nguyên cơ chế hiển thị văn bản thuần cho các giá trị không phải số.
+
+## Các tính năng chính
+
+- **Kế thừa đầy đủ tính năng của `LabelInclude`** — giữ nguyên vị từ tĩnh `is`, mã định danh ổn định `id`, kết xuất slot, phần tử VNode bổ sung, tích hợp lười với `skeleton` và đẳng cấu SSR.
+- **Giới hạn ngưỡng tối đa** — xử lý các số hữu hạn và chuỗi số (bao gồm `0` và `'0'`) thông qua `toNumberByMax`, tự động giới hạn giá trị vượt quá `labelMax` kèm hậu tố `+` (ví dụ: `99+`, `0+`).
+- **Định dạng theo ngôn ngữ với `GeoRef` lười** — áp dụng định dạng số theo khu vực qua `GeoIntl` khi bật `formatting`, tự động dùng `GeoRef.getLanguage()` khi không truyền `language`, và không truy vấn `GeoRef` khi tắt định dạng.
+- **Dự phòng văn bản thuần an toàn** — bỏ qua `toNumberByMax` đối với nhãn không phải số (bao gồm giá trị không hữu hạn và văn bản thông thường), để `LabelInclude` kết xuất an toàn dưới dạng nút văn bản Vue đã thoát ký tự.
+- **Hỗ trợ `RefOrNormalOrFunction`** — hoạt động linh hoạt với đối tượng thường, Vue `Ref` hoặc hàm getter thông qua kế thừa `LabelInclude<LabelNumberProps & SkeletonPropsInclude>`.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo lớp trợ giúp nhãn số và truyền tham chiếu phản hồi `computed(() => this.getNumber())` vào hàm khởi tạo của lớp cha `LabelInclude`.
+
+**Tham số:**
+- `props: RefOrNormalOrFunction<LabelNumberProps & SkeletonPropsInclude>` — Thuộc tính thành phần (đối tượng thường, `Ref` hoặc hàm getter).
+- `naming: DesignName` — Trình hỗ trợ đặt tên thành phần để tạo lớp con `__label`.
+- `classesExtra?: ConstrClass` — Các lớp CSS bổ sung áp dụng cho phần tử bao bọc nhãn.
+- `slots?: LabelNumberSlots` — Đối tượng slot Vue tùy chọn chứa slot `default`.
+- `elementsExtra?: () => VNode[]` — Hàm gọi lại tùy chọn trả về các phần tử VNode bổ sung.
+- `skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>` — Thực thể hoặc hàm lấy skeleton tùy chọn cho trạng thái tải.
+
+**Trả về:** `LabelNumberInclude` — Thực thể trợ giúp nhãn số đã khởi tạo.
+
+```typescript
+import { DesignName } from '@dxtmisha/functional'
+import { LabelNumberInclude } from '@dxtmisha/constructor'
+
+const label = new LabelNumberInclude(
+  props,
+  new DesignName('d1.badge'),
+  undefined,
+  slots,
+  undefined,
+  () => skeletonInstance
+)
+```
+
+### API kế thừa (`LabelInclude`)
+
+- `static is(props?: LabelProps, slots?: LabelSlots | LabelAlternativeSlots): boolean` — Kiểm tra xem nhãn hoặc slot có nội dung hay không.
+- `get is(): boolean` — Kiểm tra trạng thái hiển thị của nhãn.
+- `get id(): string` — Trả về `props.labelId` hoặc mã định danh dự phòng được tạo.
+- `render(slotsChildren?: VNodeArrayChildren, props?: ConstrBind): VNode[]` — Kết xuất phần tử bao bọc nhãn với số đã giới hạn/định dạng hoặc văn bản thuần dự phòng.
+
+## Kiểu dữ liệu
+
+### LabelNumberProps
+
+- `label?: NumberOrString` — Văn bản hoặc giá trị số của nhãn (kế thừa từ `LabelProps`).
+- `labelId?: string` — Mã định danh tùy chỉnh cho phần tử nhãn (kế thừa từ `LabelProps`).
+- `labelMax?: NumberOrString` — Ngưỡng số tối đa; khi vượt quá, nhãn được hiển thị theo dạng `<labelMax>+`.
+- `formatting?: boolean` — Bật chế độ định dạng số theo khu vực bằng `GeoIntl`.
+- `language?: string` — Mã ngôn ngữ/khu vực cụ thể để định dạng (khi `formatting` bật, mặc định dùng `GeoRef.getLanguage().value`).
+
+### LabelNumberSlots
+
+- `default?(props: any): any` — Slot mặc định cho nội dung HTML tùy chỉnh của nhãn (mở rộng `LabelSlots`).
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`LabelNumberInclude` được tích hợp trong `Badge` để kết xuất bộ đếm số có giới hạn tràn (`99+`) cùng với biểu tượng và cơ chế tự động ẩn:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { LabelNumberInclude } from '@dxtmisha/constructor'
+
+export class CustomBadge extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    label: {
+      item: LabelNumberInclude,
+      canCreate: () => LabelNumberInclude.is(this.props, this.slots),
+      parameters: () => [
+        this.props,
+        this.naming,
+        undefined,
+        this.slots
+      ]
+    }
+  }
+}
+```

@@ -1,0 +1,136 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/ModelInclude - Помощник двусторонней синхронизации v-model'/>
+
+# Класс ModelInclude
+
+Класс `ModelInclude<Value = string>` в пакете `@dxtmisha/constructor` обеспечивает реактивную двустороннюю синхронизацию `v-model`, генерацию событий обновления (`update:<name>` и `update:model<Name>`) и формирование привязок для конструкторов компонентов.
+
+## Ключевые особенности
+
+- **Двойное соглашение имён событий** — однократно нормализует индекс модели в конструкторе и отправляет оба события `update:<camelCase>` и `update:model<PascalCase>` для полной совместимости с `v-model:<name>` и `v-model:model<Name>`.
+- **Разделение изменяемых и `readonly`-ссылок** — использует `isRef` и `isReadonly` внутри `isValue()`, разрешая запись и генерацию привязок `v-model` только для изменяемых `Ref` и writable `ComputedRef`, при этом сохраняя отслеживание изменений `readonly(ref(...))` и read-only `computed()`.
+- **Стабильный привязанный обработчик** — объявляет `update` как `readonly` стрелочную функцию, гарантируя сохранение контекста `this` и стабильность ссылки при передаче `getBinds()` в VNode.
+- **Безопасная очистка ресурсов** — автоматически останавливает наблюдатель при завершении `effectScope()` / `DesignLogicAbstract`, а также предоставляет идемпотентный метод `destroy()` для автономного использования.
+- **SSR-изоморфизм** — регистрирует наблюдатель без `{ immediate: true }` и не обращается к API браузера при серверном рендеринге.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует синхронизацию модели для указанного индекса, заранее вычисляет имена свойств и событий в `camelCase` и подписывает реактивный наблюдатель, если `syncValue` является Vue `Ref`.
+
+**Параметры:**
+- `index: string` — Ключ свойства модели (например, `'value'`, `'open'`, `'user-name'`).
+- `emits?: (...args: never[]) => unknown` — Необязательная функция испускания событий компонента Vue (`ConstrEmit<...>`).
+- `syncValue?: RefType<Value> | Readonly<Ref<Value>>` — Необязательная реактивная ссылка (`Ref`, `ComputedRef` или `Readonly<Ref>`) для отслеживания и синхронизации.
+
+**Возвращает:** `ModelInclude<Value>` — Инициализированный экземпляр помощника синхронизации модели.
+
+```typescript
+import { ref } from 'vue'
+import { ModelInclude } from '@dxtmisha/constructor'
+
+const open = ref(false)
+const model = new ModelInclude<boolean>('open', emits, open)
+```
+
+### Состояние и привязки
+
+#### `isValue`
+
+Предикат типа (type guard), проверяющий, является ли `syncValue` изменяемым Vue `Ref` (`isRef(this.syncValue) && !isReadonly(this.syncValue)`).
+
+**Параметры:** Нет.
+
+**Возвращает:** `this is { syncValue: Ref<Value> }` — `true`, если `syncValue` можно безопасно изменять; `false` для `undefined`, `readonly(ref(...))` или read-only `computed()`.
+
+```typescript
+if (model.isValue()) {
+  console.log(model.syncValue.value)
+}
+```
+
+#### `getBinds`
+
+Формирует объект привязок (`model<Name>`, `onUpdate:<name>`, `onUpdate:model<Name>`) для проброса двусторонней связи `v-model` в дочерние компоненты.
+
+**Параметры:** Нет.
+
+**Возвращает:** `ConstrBind` — Объект привязок, если `isValue()` возвращает `true`; иначе пустой объект `{}`.
+
+```typescript
+const binds = model.getBinds()
+// { modelOpen: false, 'onUpdate:open': model.update, 'onUpdate:modelOpen': model.update }
+```
+
+### Синхронизация и жизненный цикл
+
+#### `update`
+
+Привязанный к контексту стрелочный метод, обновляющий `syncValue.value`, если `isValue()` возвращает `true`.
+
+**Параметры:**
+- `value: Value` — Новое значение для записи в синхронизируемый `Ref`.
+
+**Возвращает:** `void`
+
+```typescript
+model.update(true)
+```
+
+#### `emit`
+
+Отправляет оба события `update:<camelCase>` и `update:model<PascalCase>`, если `emits` является функцией.
+
+**Параметры:**
+- `value: Value` — Передаваемое значение события.
+
+**Возвращает:** `void`
+
+```typescript
+model.emit(true)
+```
+
+#### `destroy`
+
+Останавливает внутренний реактивный наблюдатель за `syncValue` и освобождает `WatchStopHandle`. Безопасен при повторных вызовах.
+
+**Параметры:** Нет.
+
+**Возвращает:** `void`
+
+```typescript
+model.destroy()
+```
+
+## Архитектура интеграции с оркестратором
+
+`ModelInclude` подключается внутри наследников `DesignLogicAbstract` (таких как `Accordion`, `Bars`, `Checkbox`, `ModalAbstract`, `Pagination`, `Tabs`, `Window`), благодаря чему его наблюдатель автоматически привязывается к сохранённой области `effectScope` компонента:
+
+```typescript
+import { ref } from 'vue'
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { ModelInclude } from '@dxtmisha/constructor'
+
+export class CustomAccordion extends DesignLogicAbstract<...> {
+  readonly open = ref(false)
+
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    model: {
+      item: ModelInclude<boolean>,
+      parameters: () => [
+        'open',
+        this.emits,
+        this.open
+      ]
+    }
+  }
+
+  get modelBinds() {
+    return this.i('model').getBinds()
+  }
+}
+```

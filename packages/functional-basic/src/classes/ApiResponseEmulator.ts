@@ -400,10 +400,12 @@ export class ApiResponseEmulator {
   /**
    * Adds a single API response emulator to the registry and registers it in ApiResponse.
    * Always enables devMode on ApiResponse so repeated and mutating requests are intercepted.
+   * Defaults `emulator.request` to `'*any'` when omitted so requests with any parameters are matched.
    * If an emulator with the same identifier already exists, it is replaced.
    *
    * Добавляет один эмулятор ответов API в реестр и регистрирует его в ApiResponse.
    * Всегда включает devMode у ApiResponse для перехвата повторных и изменяющих запросов.
+   * Устанавливает `emulator.request` по умолчанию в `'*any'`, если оно не указано, чтобы перехватывать запросы с любыми параметрами.
    * Если эмулятор с таким же идентификатором уже существует, он заменяется.
    * @param item emulator item / элемент эмулятора
    * @protected
@@ -426,6 +428,7 @@ export class ApiResponseEmulator {
       },
       emulator: {
         ...item.emulator,
+        request: item.emulator.request ?? '*any',
         response: (request?: ApiFetch['request']) => this.getResponseValue(storageItem, request)
       }
     }

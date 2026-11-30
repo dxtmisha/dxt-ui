@@ -1,10 +1,10 @@
-// md5:b50983c4a178989d6437a118fb49d215 true
-/** Pagination properties for component inclusion @keywords pagination page rows list */
-export type PaginationPropsInclude<T = any> = {
+// md5:667c1bbc5c8db44b0ff241292104b147 true
+/** Pagination properties for list components @keywords pagination, page, rows, list */
+export type PaginationPropsInclude<T = unknown> = {
     /** Input items list */
     list?: T[];
     /** Current page */
     page?: number | string;
-    /** Number of records to display per page */
+    /** Number of records displayed per page */
     rows?: number | string;
 };

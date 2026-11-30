@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.5.0] - 2026-11-30
+
+### Added
+- **`useSearchRef` & `SearchOptionsInput`**: Added exported `SearchOptionsInput` type (`RefOrNormalOrFunction<SearchOptions | undefined>`) in `src/types/searchTypes.ts` and enabled passing reactive `Ref` or getter functions as `options` to `useSearchRef` and `useSearchValueRef`, dynamically reacting to `limit`, `returnEverything`, `findExactMatch`, and `delay` changes.
+
+### Changed
+- **Tests, Documentation & Types**: Expanded unit tests in `useSearchRef.test.ts`, updated trilingual Storybook MDX documentation (`useSearchRef.{en,ru,vi}.mdx`), and regenerated `src/library.ts`, build artifacts, and AI type definitions (`ai-types-list/`).
+- **Dependencies**: Updated `@dxtmisha/functional-basic` dependency to `>=2.2.1`.
+
 ## [2.4.0] - 2026-11-30
 
 ### Added

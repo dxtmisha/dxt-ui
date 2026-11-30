@@ -2,8 +2,9 @@
  * Type representing pagination properties for components and PaginationInclude.
  *
  * Тип, описывающий свойства пагинации для компонентов и PaginationInclude.
+ * @template [T=unknown] list item type / тип элемента списка
  */
-export type PaginationPropsInclude<T = any> = {
+export type PaginationPropsInclude<T = unknown> = {
   /** Input items list / Входной список элементов */
   list?: T[]
 

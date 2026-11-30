@@ -1,0 +1,156 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/StickyInclude - Trình trợ giúp định vị bám dính và cuộn'/>
+
+# Lớp StickyInclude
+
+Lớp `StickyInclude` là **lớp logic vòng đời** (kế thừa `DesignLifecycleAbstract`) trong `@dxtmisha/constructor`, quản lý vị trí bám dính theo chiều dọc của một phần tử (ví dụ tiêu đề bảng) trong phạm vi hiển thị của phần tử cha. Lớp tự động phát hiện các phần tử cha có thanh cuộn hoặc theo dõi vùng chứa cuộn tùy chỉnh, giám sát sự kiện thay đổi kích thước của phần tử và phần tử cha qua `EventItem`, đồng thời đồng bộ các biến CSS tùy chỉnh và thuộc tính `dataset` khi cuộn.
+
+## Các tính năng chính
+
+- **Vị từ kích hoạt lười (`StickyInclude.is`)** — vị từ tĩnh kiểm tra `stickyScrollBottom` và giá trị giải gói của `stickyEnable` (mặc định là `true`), cho phép các bộ điều phối `DesignLogicAbstract` (như `Table`) trì hoãn khởi tạo qua `conditions` cho tới khi chế độ bám dính được bật.
+- **Vòng đời được điều phối (`DesignLifecycleAbstract`)** — hàm khởi tạo không tạo tác dụng phụ; `onMounted()` đăng ký các Vue watcher phản hồi và bắt đầu theo dõi qua `reset()`, còn `onUnmounted()` dừng toàn bộ watcher, gỡ trình lắng nghe cuộn/thay đổi kích thước, hủy bộ hẹn giờ và dọn sạch kiểu DOM.
+- **Tính toán độ lệch có giới hạn** — tính khoảng lệch dọc so với vùng chứa cuộn chính và khung giới hạn của phần tử cha, giới hạn chặt trong khoảng `[0, parentHeight - elementHeight]` và tự động đưa về `0` với các giá trị `stickyTop` không hữu hạn.
+- **Tự động phát hiện vùng chứa cuộn** — duyệt ngược các phần tử tổ tiên DOM có `overflow` / `overflowY` là `auto` hoặc `scroll` kèm `window` dự phòng, hoặc gắn trực tiếp vào `stickyScrollContainer` tùy chỉnh (`string | HTMLElement | Window`) với tùy chọn `{ passive: true }`.
+- **Theo dõi thay đổi kích thước** — gắn các trình lắng nghe `EventItem` `'resize'` (`ResizeObserver`) trên cả phần tử đích và phần tử cha để giữ các biến CSS vị trí và chiều cao luôn đồng bộ khi bố cục thay đổi.
+- **Khử dội thuộc tính cuộn đang hoạt động** — thiết lập `data-sticky="active"` khi độ lệch lớn hơn `0` và bật `data-sticky-scroll="active"` khi `scrollTop > element.offsetHeight`, tự xóa sau `64ms` ngừng cuộn mà không tạo bộ hẹn giờ thừa dưới ngưỡng.
+- **Thuộc tính phản hồi linh hoạt** — chấp nhận cả đối tượng thuộc tính chỉ đọc lẫn hàm getter `() => Readonly<StickyPropsInclude>`, tự giải gói `Ref` cho `stickyTop` và `stickyEnable`.
+- **Đẳng cấu SSR** — bảo vệ truy cập DOM và `window` qua `isDomRuntime()` và `isWindow()`, đảm bảo thực thi an toàn trên máy chủ mà không ném `ReferenceError`.
+
+## Phương thức
+
+### Khởi tạo và kiểm tra tĩnh
+
+#### `StickyInclude.is`
+
+Vị từ tĩnh kiểm tra xem định vị bám dính có được bật cho các thuộc tính hoặc hàm getter đã truyền hay không (`stickyScrollBottom` là truthy và giá trị giải gói của `stickyEnable` khác `false`).
+
+**Tham số:**
+- `props?: Readonly<StickyPropsInclude> | (() => Readonly<StickyPropsInclude>)` — Thuộc tính cấu hình bám dính tùy chọn hoặc hàm getter.
+
+**Trả về:** `boolean` — `true` nếu việc theo dõi bám dính đang được bật.
+
+```typescript
+import { StickyInclude } from '@dxtmisha/constructor'
+
+StickyInclude.is({ stickyScrollBottom: true }) // true
+StickyInclude.is({ stickyScrollBottom: true, stickyEnable: false }) // false
+StickyInclude.is(() => ({ stickyScrollBottom: true, stickyEnable: true })) // true
+```
+
+#### `constructor`
+
+Khởi tạo trình điều khiển `StickyInclude` với các thuộc tính phản hồi, trình trợ giúp đặt tên và tham chiếu tới phần tử đích cùng phần tử cha mà không gắn trình lắng nghe DOM hay watcher.
+
+**Tham số:**
+- `props: Readonly<StickyPropsInclude> | (() => Readonly<StickyPropsInclude>)` — Thuộc tính cấu hình bám dính đầu vào hoặc hàm getter.
+- `naming: DesignName` — Trình trợ giúp đặt tên thành phần dùng để tạo tên biến CSS tùy chỉnh (`sticky-fix`, `sticky-height`).
+- `element: Ref<HTMLElement | undefined>` — Tham chiếu phản hồi Vue tới phần tử bám dính đích.
+- `parent: Ref<HTMLElement | undefined>` — Tham chiếu phản hồi Vue tới phần tử cha giới hạn.
+
+**Trả về:** `StickyInclude` — Thực thể trình điều khiển bám dính đã khởi tạo.
+
+```typescript
+import { ref } from 'vue'
+import { DesignName } from '@dxtmisha/functional'
+import { StickyInclude } from '@dxtmisha/constructor'
+
+const headerElement = ref<HTMLElement>()
+const tableElement = ref<HTMLElement>()
+
+const sticky = new StickyInclude(
+  () => ({
+    stickyScrollBottom: true,
+    stickyEnable: true,
+    stickyTop: 16
+  }),
+  new DesignName('d1.table'),
+  headerElement,
+  tableElement
+)
+```
+
+### Vòng đời và định vị khi cuộn
+
+#### `updatePosition`
+
+Tính toán độ lệch trên đã giới hạn và cập nhật các biến CSS tùy chỉnh của phần tử đích (`--<prefix>-sys-sticky-fix` và `--<prefix>-sys-sticky-height`) cùng thuộc tính `data-sticky="active"`.
+
+**Tham số:** Không có.
+
+**Trả về:** `void`
+
+```typescript
+sticky.updatePosition()
+```
+
+#### `onMounted`
+
+Ghi đè `DesignLifecycleAbstract.onMounted`. Dừng mọi watcher đã đăng ký trước đó, đăng ký watcher phản hồi cho `[element, parent, isEnabled, stickyScrollContainer]` (gọi `reset()`) và `stickyTop` (gọi `updatePosition()` khi đang bật), đồng thời khởi chạy theo dõi sạch sẽ qua `reset()`.
+
+**Tham số:** Không có.
+
+**Trả về:** `void`
+
+```typescript
+sticky.onMounted()
+```
+
+#### `onUnmounted`
+
+Ghi đè `DesignLifecycleAbstract.onUnmounted`. Dừng toàn bộ Vue watcher đã đăng ký (`stopWatchers()`), gỡ mọi trình lắng nghe cuộn và thay đổi kích thước `EventItem`, hủy bộ hẹn giờ đang chờ và xóa các biến CSS nội tuyến cùng thuộc tính `dataset` đã áp dụng (`stop()`).
+
+**Tham số:** Không có.
+
+**Trả về:** `void`
+
+```typescript
+sticky.onUnmounted()
+```
+
+#### `onScroll`
+
+Trình xử lý sự kiện cuộn thụ động. Thực thi `updatePosition()`, hủy bộ hẹn giờ kết thúc cuộn đang chờ và bật `data-sticky-scroll="active"` khi `scrollTop > element.offsetHeight` kèm bộ hẹn giờ dọn dẹp `64ms` (hoặc xóa ngay `data-sticky-scroll` nếu chưa vượt ngưỡng).
+
+**Tham số:** Không có.
+
+**Trả về:** `void`
+
+```typescript
+sticky.onScroll()
+```
+
+### Phương thức tính toán và vòng đời được bảo vệ
+
+- `protected isEnabled(): boolean` — Trả về `true` khi `stickyScrollBottom` là truthy và giá trị giải gói của `stickyEnable` khác `false`.
+- `protected getClampedTop(): number | undefined` — Tính độ lệch bám dính theo chiều dọc giới hạn trong `[0, parentRect.height - element.offsetHeight]` theo vùng chứa cuộn chính và `stickyTop` hữu hạn.
+- `protected getCustomProperty(): string` — Trả về tên biến CSS cho độ lệch trên qua `this.naming.getStyle('sticky-fix')`.
+- `protected getCustomPropertyHeight(): string` — Trả về tên biến CSS cho chiều cao phần tử qua `this.naming.getStyle('sticky-height')`.
+- `protected getDatasetProperty(): string` — Trả về khóa `dataset` `'sticky'`.
+- `protected getDatasetScrollProperty(): string` — Trả về khóa `dataset` `'stickyScroll'`.
+- `protected getProps(): Readonly<StickyPropsInclude>` — Trả về đối tượng cấu hình hiện tại thông qua `executeFunction(this.props)`.
+- `protected getScrollContainer(): (HTMLElement | Window)[]` — Phát hiện tất cả các phần tử tổ tiên cuộn được theo chiều dọc (`overflow` / `overflowY` là `'auto'` hoặc `'scroll'`) cùng `window` dưới điều kiện `isDomRuntime()`.
+- `protected getScrollTop(): number` — Trả về vị trí cuộn dọc hiện tại của vùng chứa cuộn chính (`window.scrollY || document.documentElement.scrollTop` hoặc `container.scrollTop`).
+- `protected removeDatasetScroll(element?: HTMLElement): void` — Xóa thuộc tính `dataset` trạng thái cuộn khỏi phần tử được chỉ định hoặc đang theo dõi.
+- `protected reset(): void` — Gọi `stop()` rồi `start()` để gắn lại trình lắng nghe và tính lại kiểu sạch sẽ.
+- `protected initEventResizeElement(): this` — Khởi chạy trình theo dõi `EventItem` `'resize'` trên `this.element.value`.
+- `protected initEventResizeParent(): this` — Khởi chạy trình theo dõi `EventItem` `'resize'` trên `this.parent.value`.
+- `protected initEventScroll(): this` — Gắn các trình lắng nghe `'scroll'` thụ động qua `EventItem` cho mọi vùng chứa trong `this.scrollContainer`.
+- `protected initScrollContainer(): this` — Xác định `stickyScrollContainer` qua `getElementOrWindow` hoặc quay về `getScrollContainer()`.
+- `protected start(): void` — Bắt đầu theo dõi cuộn/kích thước và định vị ban đầu khi đang bật và cả hai tham chiếu DOM đều tồn tại.
+- `protected stop(): void` — Dừng toàn bộ trình lắng nghe cuộn/kích thước, xóa `scrollTimeout`, gỡ biến CSS nội tuyến cùng thuộc tính `dataset` và xóa `activeElement`.
+- `protected stopWatchers(): void` — Dừng và xóa toàn bộ các `WatchStopHandle` đã đăng ký.
+
+## Kiểu dữ liệu
+
+### StickyScrollBottomPropsInclude
+
+- `stickyScrollBottom?: boolean` — Bật thanh cuộn bám dính phía dưới và chế độ theo dõi bám dính.
+
+### StickyPropsInclude
+
+Mở rộng `StickyScrollBottomPropsInclude`:
+
+- `stickyTop?: number | RefOrNormal<number>` — Khoảng lệch trên tính bằng pixel từ mép trên hiển thị của vùng chứa cuộn.
+- `stickyScrollContainer?: string | HTMLElement | Window` — Bộ chọn CSS, `HTMLElement` hoặc `Window` của vùng chứa cuộn tùy chỉnh. Mặc định sử dụng các phần tử tổ tiên có thể cuộn và `window`.
+- `stickyEnable?: boolean | RefOrNormal<boolean>` — Bật hoặc tắt trạng thái theo dõi chủ động (mặc định là `true` khi `stickyScrollBottom` được bật).

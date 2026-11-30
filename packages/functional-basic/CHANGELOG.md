@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2.1] - 2026-11-30
+
+### Changed
+- **`ApiResponseEmulator`**: Defaulted `emulator.request` to `'*any'` inside `addItem()` when omitted so registered emulators match requests with any parameters automatically unless an explicit `request` filter is provided.
+- **Documentation & Types**: Added prepared scenario design guidelines (full state coverage, list cardinality matrix, request-aware search/filter/mutation handling, realistic deterministic fixtures, and naming conventions) to `ai-resources/api-response-emulator.md`, and regenerated build artifacts and AI type definitions (`ai-types-list/`).
+
 ## [2.2.0] - 2026-11-30
 
 ### Added

@@ -1,0 +1,75 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/PaginationInclude - Client-Side List Pagination Helper'/>
+
+# PaginationInclude Class
+
+The `PaginationInclude<T = unknown>` class in `@dxtmisha/constructor` encapsulates reactive client-side pagination logic — computing integer row limits, total pages (`max`), clamped current page (`page`), and a memoized sliced list (`list`) from either `props.list` or a chained `targetList` provider.
+
+## Key Features
+
+- **Pipeline-Ready `targetList` Chaining** — accepts a static array or a reactive callback (e.g., `() => sort.getList()` or `() => search.list`), preserving empty filtered arrays (`[]`) instead of falling back to unfiltered `props.list`.
+- **Memoized Slice Reference Stability** — caches the paginated slice inside a Vue `computed` (`listComputed`), preventing redundant `.slice()` allocations and ensuring stable array references across repeated reads when inputs do not change.
+- **Safe Integer Boundary Clamping** — parses string or numeric `page` and `rows` with `toNumberPositive` and floors fractional values via `Math.floor`, clamping `page` to `[1, max]` and disabling slicing cleanly when `rows` is `0`, negative, `NaN`, or `Infinity`.
+- **Flexible `RefOrNormalOrFunction` Props** — accepts plain/reactive objects, Vue `Ref`, or getter functions without breaking existing callers.
+- **Zero Mutation & SSR Isomorphism** — never mutates the caller's source array and executes deterministically in server-side rendering without browser globals.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes reactive pagination state bound to `props` and an optional `targetList` override.
+
+**Parameters:**
+- `props: RefOrNormalOrFunction<Readonly<PaginationPropsInclude<T>>>` — Pagination properties (plain/reactive object, `Ref`, or getter function).
+- `targetList?: T[] | (() => T[] | undefined)` — Optional overriding list array or reactive getter (e.g., filtered/sorted output).
+
+**Returns:** `PaginationInclude<T>` — Initialized pagination helper instance.
+
+```typescript
+import { PaginationInclude } from '@dxtmisha/constructor'
+
+const pagination = new PaginationInclude(
+  props,
+  () => sort.getList()
+)
+```
+
+### Reactive Getters
+
+- `get list(): T[]` — Returns the memoized paginated slice for the current `page` and `rows`, or the full source list when `rows === 0` or `sourceList.length <= rows`.
+- `get max(): number` — Returns the total number of available pages (`Math.ceil(sourceList.length / rows)` when `rows > 0` and list is non-empty; otherwise `1`).
+- `get page(): number` — Returns the current integer page number clamped between `1` and `max`.
+- `get rows(): number` — Returns the integer number of rows per page, or `0` when pagination is disabled.
+
+## Types
+
+### PaginationPropsInclude
+
+- `list?: T[]` — Input items array used when `targetList` is omitted or returns `undefined`.
+- `page?: number | string` — Requested 1-based page number (defaults to `1`, floored and clamped to `[1, max]`).
+- `rows?: number | string` — Requested number of items per page (`0` or non-positive values display the full list).
+
+## Orchestrator Integration Architecture
+
+`PaginationInclude` is chained at the end of the reactive data pipeline in `Table` (`SearchInclude -> TableSort -> PaginationInclude`):
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract, isFilled } from '@dxtmisha/functional'
+import { PaginationInclude, type TableRowItem } from '@dxtmisha/constructor'
+
+export class CustomTable extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    pagination: {
+      item: PaginationInclude,
+      canCreate: () => isFilled(this.props.list),
+      parameters: () => [
+        this.props,
+        () => this.i('sort').getList()
+      ]
+    }
+  }
+}
+```

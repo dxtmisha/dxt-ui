@@ -320,7 +320,7 @@ async function mountTable(
 }
 
 describe('Table (Integration)', () => {
-  it('should render empty table with merged attrs and keep optional dependencies lazy while initializing sort and sticky in setup', async () => {
+  it('should render empty table with merged attrs and keep optional dependencies including sticky lazy while initializing sort in setup', async () => {
     const onClick = vi.fn()
     const { host, logic } = await mountTable(
       {},
@@ -351,7 +351,7 @@ describe('Table (Integration)', () => {
     expect(table.querySelector('tfoot')).toBeNull()
 
     expect(logic.hasInstance('sort')).toBe(true)
-    expect(logic.hasInstance('sticky')).toBe(true)
+    expect(logic.hasInstance('sticky')).toBe(false)
     expect(logic.hasInstance('caption')).toBe(false)
     expect(logic.hasInstance('columns')).toBe(false)
     expect(logic.hasInstance('pagination')).toBe(false)
@@ -671,13 +671,14 @@ describe('Table (Integration)', () => {
     const addSpy = vi.spyOn(window, 'addEventListener')
     const removeSpy = vi.spyOn(window, 'removeEventListener')
 
-    const { host, props, unmount } = await mountTable({
+    const { host, props, logic, unmount } = await mountTable({
       stickyScrollBottom: true,
       headerTop: false,
       header: { id: 'ID', name: 'Name' },
       list: [{ id: 1, name: 'Alice' }]
     })
 
+    expect(logic.hasInstance('sticky')).toBe(false)
     const scrollAddsBefore = addSpy.mock.calls.filter(([type]) => type === 'scroll').length
     expect(scrollAddsBefore).toBe(0)
 
@@ -687,6 +688,8 @@ describe('Table (Integration)', () => {
 
     props.headerTop = true
     await nextTick()
+
+    expect(logic.hasInstance('sticky')).toBe(true)
 
     const scrollAddsAfter = addSpy.mock.calls.filter(([type]) => type === 'scroll').length
     expect(scrollAddsAfter).toBeGreaterThan(0)

@@ -153,4 +153,54 @@ describe('useSearchRef', () => {
     expect(isSearch1).toBe(isSearch2)
     expect(listSearch1).toBe(listSearch2)
   })
+
+  it('should react to options passed as a getter function or Ref', async () => {
+    vi.useFakeTimers()
+
+    const optionsRef = ref<{ limit?: number, returnEverything?: boolean, findExactMatch?: boolean, delay?: number } | undefined>({
+      limit: 5,
+      returnEverything: false,
+      delay: 0
+    })
+
+    const { search, isSearch, listSearch, loading } = useSearchRef(
+      listItems,
+      columns,
+      undefined,
+      () => optionsRef.value
+    )
+
+    search.value = 'App'
+    await tick()
+    expect(isSearch.value).toBe(false)
+    expect(listSearch.value).toHaveLength(3)
+
+    optionsRef.value = { limit: 2, returnEverything: false, delay: 0 }
+    await tick()
+    expect(isSearch.value).toBe(true)
+    expect(listSearch.value).toHaveLength(1)
+
+    optionsRef.value = { limit: 2, returnEverything: true, delay: 0 }
+    await tick()
+    expect(listSearch.value).toHaveLength(3)
+    expect(listSearch.value[0]?.searchActive).toBe(true)
+    expect(listSearch.value[1]?.searchActive).toBe(false)
+
+    optionsRef.value = { limit: 2, delay: 100 }
+    search.value = 'Ban'
+    await Promise.resolve()
+    expect(loading.value).toBe(true)
+    vi.advanceTimersByTime(100)
+    expect(loading.value).toBe(false)
+    expect(listSearch.value).toHaveLength(1)
+    expect(listSearch.value[0]?.name).toBe('Banana')
+
+    const directOptionsRef = ref({ limit: 4 })
+    const directResult = useSearchRef(listItems, columns, ref('App'), directOptionsRef)
+    expect(directResult.isSearch.value).toBe(false)
+    directOptionsRef.value = { limit: 2 }
+    expect(directResult.isSearch.value).toBe(true)
+
+    vi.useRealTimers()
+  })
 })

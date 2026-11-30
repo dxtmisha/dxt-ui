@@ -1,0 +1,99 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/PrefixInclude - Prefix Element Rendering Helper'/>
+
+# PrefixInclude Class
+
+The `PrefixInclude` class in `@dxtmisha/constructor` manages visibility checks, stable element identification (`id` and `describedby`), lazy `SkeletonInclude` integration, and virtual DOM rendering for component prefix elements (`prefix` prop and `#prefix` slot).
+
+## Key Features
+
+- **Unified Prop & Slot Presence Detection** — checks both `props.prefix` via `isFilledOrNumber` (supporting numeric `0` and `'0'`) and `#prefix` slot functions via `isFunction`.
+- **Stable ARIA Identification** — generates a deterministic SSR-safe fallback identifier via `getElementId()`, respects custom `props.prefixId`, and exposes `describedby` (`id` when active, `''` otherwise) for `aria-describedby` wiring.
+- **Lazy Skeleton Integration** — resolves `SkeletonInclude` only when `SkeletonInclude.is(props)` is active, avoiding unnecessary skeleton instantiation during normal rendering.
+- **Flexible `RefOrNormalOrFunction` Support** — accepts plain/reactive objects, Vue `Ref`, or getter callbacks for both `props` and `skeleton`.
+- **Safe Escaped Rendering & SSR Isomorphism** — renders `props.prefix` as standard escaped Vue text children with `data-event-type="prefix"` and zero browser API dependencies.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the prefix helper with reactive properties, component naming, optional slots, and optional lazy skeleton resolver.
+
+**Parameters:**
+- `props: RefOrNormalOrFunction<Readonly<PrefixProps & SkeletonPropsInclude>>` — Component properties (plain/reactive object, `Ref`, or getter function).
+- `naming: DesignName` — Component naming helper used to resolve the `__prefix` subclass.
+- `slots?: PrefixSlots` — Optional Vue slots object containing the `prefix` slot.
+- `skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>` — Optional loading skeleton include or resolver.
+
+**Returns:** `PrefixInclude` — Initialized prefix helper instance.
+
+```typescript
+import { DesignName } from '@dxtmisha/functional'
+import { PrefixInclude } from '@dxtmisha/constructor'
+
+const prefix = new PrefixInclude(
+  props,
+  new DesignName('d1.field'),
+  slots,
+  () => skeletonInstance
+)
+```
+
+### Static Checks & State Getters
+
+- `static is(props?: Readonly<PrefixProps>, slots?: PrefixSlots): boolean` — Checks whether `props.prefix` (including `0` and `'0'`) or a `#prefix` slot function is present.
+- `get is(): boolean` — Returns `true` when prefix content is active.
+- `get id(): string` — Returns `props.prefixId` or the generated fallback element ID.
+- `get describedby(): string` — Returns `id` when `is` is `true`, otherwise `''`.
+
+### Rendering
+
+#### `render`
+
+Renders the prefix `<div id="..." class="...__prefix" data-event-type="prefix">` VNode containing `props.prefix` and/or `#prefix` slot content (with skeleton classes when active), or returns `[]` when inactive.
+
+**Parameters:** None.
+
+**Returns:** `VNode[]` — Array with the rendered prefix VNode, or an empty array.
+
+```typescript
+const nodes = prefix.render()
+```
+
+## Types
+
+### PrefixProps
+
+- `prefix?: string | number` — Prefix text or numeric value (including `0` and `'0'`).
+- `prefixId?: string` — Custom identifier for the prefix element.
+
+### PrefixSlots
+
+- `prefix?(props: any): any` — Named `#prefix` slot for custom prefix markup.
+
+## Orchestrator Integration Architecture
+
+`PrefixInclude` is registered lazily in `Field` and `ListItem` via `DesignLogicAbstract.constructorItems`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { PrefixInclude } from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    prefix: {
+      item: PrefixInclude,
+      canCreate: () => PrefixInclude.is(this.props, this.slots),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.slots,
+        () => this.callInstance('skeleton', item => item)
+      ]
+    }
+  }
+}
+```

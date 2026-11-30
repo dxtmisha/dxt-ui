@@ -1,5 +1,13 @@
 import { type VNode, type VNodeArrayChildren } from 'vue'
-import { getElementId, type DesignName, isFilled, render } from '@dxtmisha/functional'
+import {
+  type DesignName,
+  executeFunctionRef,
+  getElementId,
+  isFilledOrNumber,
+  isFunction,
+  type RefOrNormalOrFunction,
+  render
+} from '@dxtmisha/functional'
 
 import { SkeletonInclude, type SkeletonPropsInclude } from '../constructors/Skeleton'
 
@@ -27,26 +35,26 @@ export class PrefixInclude {
     props?: Readonly<PrefixProps>,
     slots?: PrefixSlots
   ): boolean {
-    return isFilled(props?.prefix) || Boolean(slots?.prefix)
+    return isFilledOrNumber(props?.prefix) || isFunction(slots?.prefix)
   }
 
   /** Default element identifier / Идентификатор элемента по умолчанию */
   protected readonly elementIdDefault = getElementId()
 
   /**
-   * Constructor
+   * Constructor for initializing PrefixInclude properties.
    *
-   * Конструктор
+   * Конструктор для инициализации свойств PrefixInclude.
    * @param props input property / входное свойство
    * @param naming component naming helper / помощник именования компонента
    * @param slots object for working with slots / объект для работы со слотами
-   * @param skeleton callback returning optional skeleton for loading state / функция обратного вызова, возвращающая необязательный скелетон для состояния загрузки
+   * @param skeleton optional skeleton for loading state / необязательный скелетон для состояния загрузки
    */
   constructor(
-    protected readonly props: Readonly<PrefixProps & SkeletonPropsInclude>,
+    protected readonly props: RefOrNormalOrFunction<Readonly<PrefixProps & SkeletonPropsInclude>>,
     protected readonly naming: DesignName,
     protected readonly slots?: PrefixSlots,
-    protected readonly skeleton?: () => SkeletonInclude | undefined
+    protected readonly skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>
   ) {
   }
 
@@ -57,7 +65,7 @@ export class PrefixInclude {
    * @returns checking state / состояние проверки
    */
   get is(): boolean {
-    return PrefixInclude.is(this.props, this.slots)
+    return PrefixInclude.is(this.getProps(), this.slots)
   }
 
   /**
@@ -67,7 +75,7 @@ export class PrefixInclude {
    * @returns unique identifier string / строка уникального идентификатора
    */
   get id(): string {
-    return this.props.prefixId || this.elementIdDefault
+    return this.getProps().prefixId || this.elementIdDefault
   }
 
   /**
@@ -95,14 +103,15 @@ export class PrefixInclude {
       return []
     }
 
+    const props = this.getProps()
     const children: VNodeArrayChildren = []
 
-    if (isFilled(this.props.prefix)) {
-      children.push(this.props.prefix)
+    if (isFilledOrNumber(props.prefix)) {
+      children.push(props.prefix)
     }
 
-    if (this.slots?.prefix) {
-      children.push(this.slots.prefix?.({}))
+    if (isFunction(this.slots?.prefix)) {
+      children.push(this.slots.prefix({}))
     }
 
     if (children.length > 0) {
@@ -129,14 +138,24 @@ export class PrefixInclude {
   }
 
   /**
+   * Returns properties resolving functions or refs if needed.
+   *
+   * Возвращает свойства, разрешая функции или ссылки при необходимости.
+   * @returns resolved prefix properties / разрешённые свойства префикса
+   */
+  protected getProps(): Readonly<PrefixProps & SkeletonPropsInclude> {
+    return executeFunctionRef(this.props)
+  }
+
+  /**
    * Returns the skeleton instance if skeleton mode is active.
    *
    * Возвращает экземпляр скелетона, если режим скелетона активен.
    * @returns skeleton instance or undefined / экземпляр скелетона или undefined
    */
   protected getSkeleton(): SkeletonInclude | undefined {
-    if (SkeletonInclude.is(this.props)) {
-      return this.skeleton?.()
+    if (SkeletonInclude.is(this.getProps())) {
+      return executeFunctionRef(this.skeleton)
     }
 
     return undefined

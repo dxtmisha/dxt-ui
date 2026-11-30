@@ -10,7 +10,7 @@ import {
 import { getRef } from '../../functions/ref/getRef'
 
 import { useSearchValueRef } from './useSearchValueRef'
-import type { SearchColumnsInput, SearchListInput } from '../../types/searchTypes'
+import type { SearchColumnsInput, SearchListInput, SearchOptionsInput } from '../../types/searchTypes'
 
 /**
  * Return interface for `useSearchRef` composable /
@@ -53,7 +53,7 @@ export interface UseSearchRef<
  * @param list list of items to search / список элементов для поиска
  * @param columns columns to search in / колонки, по которым ведется поиск
  * @param value reactive search string / реактивная строка поиска
- * @param options search options / настройки поиска
+ * @param options search options (object, ref, or getter function) / настройки поиска (объект, ref или функция-геттер)
  * @returns reactive search state and formatted results / реактивное состояние поиска и отформатированные результаты
  */
 export function useSearchRef<
@@ -63,7 +63,7 @@ export function useSearchRef<
   list: SearchListInput<T>,
   columns?: SearchColumnsInput<T, K>,
   value?: Ref<string>,
-  options?: SearchOptions
+  options?: SearchOptionsInput
 ): UseSearchRef<T, K> {
   /**
    * Get columns to search in.
@@ -73,19 +73,27 @@ export function useSearchRef<
    */
   const getColumns = (): K | undefined => getRef(executeFunction(columns))
 
+  /**
+   * Get search options.
+   *
+   * Получить настройки поиска.
+   * @returns search options object or undefined / объект настроек поиска или undefined
+   */
+  const getOptions = (): SearchOptions | undefined => getRef(executeFunction(options))
+
   /** Search list instance / Экземпляр поиска */
   const item = new SearchList<T, K>(
     undefined,
     getColumns(),
     undefined,
-    options
+    getOptions()
   )
 
   const {
     search,
     searchDelay,
     loading
-  } = useSearchValueRef(item, value)
+  } = useSearchValueRef(item, value, getOptions)
 
   /**
    * Get list of items to search.
@@ -109,6 +117,7 @@ export function useSearchRef<
    */
   const isSearch = computed<boolean>(
     () => item
+      .setOptions(getOptions())
       .setColumns(getColumns())
       .setValue(searchDelay.value)
       .getItem()
@@ -121,6 +130,7 @@ export function useSearchRef<
    */
   const listSearch = computed<SearchFormatList<T, K>>(() => {
     return item
+      .setOptions(getOptions())
       .setList(getList())
       .setColumns(getColumns())
       .setValue(searchDelay.value)

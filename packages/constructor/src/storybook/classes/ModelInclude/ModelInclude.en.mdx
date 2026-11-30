@@ -1,0 +1,136 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/ModelInclude - Two-Way v-model Synchronization Helper'/>
+
+# ModelInclude Class
+
+The `ModelInclude<Value = string>` class in `@dxtmisha/constructor` provides reactive two-way `v-model` synchronization, event emission (`update:<name>` and `update:model<Name>`), and binding generation for component constructors.
+
+## Key Features
+
+- **Dual Event Naming Convention** — automatically normalizes the model index once in the constructor and emits both `update:<camelCase>` and `update:model<PascalCase>` events for seamless compatibility with `v-model:<name>` and `v-model:model<Name>`.
+- **Mutable vs Readonly Ref Detection** — uses Vue's `isRef` and `isReadonly` inside `isValue()` to allow writes and `v-model` bindings only on mutable `Ref` or writable `ComputedRef` sources while still observing `readonly(ref(...))` and read-only `computed()` changes.
+- **Stable Bound Handler** — exposes `update` as a `readonly` arrow-function property so passing `getBinds()` into VNodes preserves `this` context and reference stability.
+- **Safe Resource Cleanup** — automatically disposes its watcher inside Vue `effectScope()` / `DesignLogicAbstract`, and provides an explicit idempotent `destroy()` method for standalone usage.
+- **SSR Isomorphism** — registers its watcher without `{ immediate: true }` and performs zero browser API calls during server-side rendering.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes model synchronization for the specified index, precomputes camelCase event/prop names, and subscribes a reactive watcher when `syncValue` is a Vue `Ref`.
+
+**Parameters:**
+- `index: string` — Model property key (e.g., `'value'`, `'open'`, `'user-name'`).
+- `emits?: (...args: never[]) => unknown` — Optional Vue component emit function (`ConstrEmit<...>`).
+- `syncValue?: RefType<Value> | Readonly<Ref<Value>>` — Optional reactive reference (`Ref`, `ComputedRef`, or `Readonly<Ref>`) to watch and synchronize.
+
+**Returns:** `ModelInclude<Value>` — Initialized model synchronization helper instance.
+
+```typescript
+import { ref } from 'vue'
+import { ModelInclude } from '@dxtmisha/constructor'
+
+const open = ref(false)
+const model = new ModelInclude<boolean>('open', emits, open)
+```
+
+### State & Binding
+
+#### `isValue`
+
+Type guard that checks whether `syncValue` is a mutable Vue `Ref` (i.e., `isRef(this.syncValue) && !isReadonly(this.syncValue)`).
+
+**Parameters:** None.
+
+**Returns:** `this is { syncValue: Ref<Value> }` — `true` if `syncValue` can be mutated safely; `false` for `undefined`, `readonly(ref(...))`, or read-only `computed()`.
+
+```typescript
+if (model.isValue()) {
+  console.log(model.syncValue.value)
+}
+```
+
+#### `getBinds`
+
+Generates an attribute/listener binding map (`model<Name>`, `onUpdate:<name>`, `onUpdate:model<Name>`) for forwarding two-way `v-model` state to child components.
+
+**Parameters:** None.
+
+**Returns:** `ConstrBind` — Binding object when `isValue()` is `true`; otherwise an empty object `{}`.
+
+```typescript
+const binds = model.getBinds()
+// { modelOpen: false, 'onUpdate:open': model.update, 'onUpdate:modelOpen': model.update }
+```
+
+### Synchronization & Lifecycle
+
+#### `update`
+
+Bound arrow-function callback that updates `syncValue.value` when `isValue()` is `true`.
+
+**Parameters:**
+- `value: Value` — New value to assign to the synchronized `Ref`.
+
+**Returns:** `void`
+
+```typescript
+model.update(true)
+```
+
+#### `emit`
+
+Emits both `update:<camelCase>` and `update:model<PascalCase>` events when `emits` is a function.
+
+**Parameters:**
+- `value: Value` — Value payload to emit.
+
+**Returns:** `void`
+
+```typescript
+model.emit(true)
+```
+
+#### `destroy`
+
+Stops the internal reactive watcher on `syncValue` and releases the `WatchStopHandle`. Safe to call multiple times.
+
+**Parameters:** None.
+
+**Returns:** `void`
+
+```typescript
+model.destroy()
+```
+
+## Orchestrator Integration Architecture
+
+`ModelInclude` is registered inside `DesignLogicAbstract` subclasses (such as `Accordion`, `Bars`, `Checkbox`, `ModalAbstract`, `Pagination`, `Tabs`, and `Window`) so its watcher automatically binds to the component's captured `effectScope`:
+
+```typescript
+import { ref } from 'vue'
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { ModelInclude } from '@dxtmisha/constructor'
+
+export class CustomAccordion extends DesignLogicAbstract<...> {
+  readonly open = ref(false)
+
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    model: {
+      item: ModelInclude<boolean>,
+      parameters: () => [
+        'open',
+        this.emits,
+        this.open
+      ]
+    }
+  }
+
+  get modelBinds() {
+    return this.i('model').getBinds()
+  }
+}
+```

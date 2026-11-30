@@ -1,0 +1,99 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/PrefixInclude - Помощник рендеринга элемента префикса'/>
+
+# Класс PrefixInclude
+
+Класс `PrefixInclude` в пакете `@dxtmisha/constructor` управляет проверкой видимости, стабильной идентификацией (`id` и `describedby`), ленивой интеграцией с `SkeletonInclude` и рендерингом виртуального узла префикса компонента (свойство `prefix` и слот `#prefix`).
+
+## Ключевые особенности
+
+- **Единая проверка свойства и слота** — проверяет как `props.prefix` через `isFilledOrNumber` (поддерживая `0` и `'0'`), так и наличие функции слота `#prefix` через `isFunction`.
+- **Стабильная ARIA-идентификация** — генерирует детерминированный SSR-безопасный резервный идентификатор через `getElementId()`, учитывает пользовательский `props.prefixId` и предоставляет `describedby` (`id` при активности, иначе `''`) для связывания `aria-describedby`.
+- **Ленивая интеграция со скелетоном** — обращается к `SkeletonInclude` только при активном `SkeletonInclude.is(props)`, избегая лишнего создания экземпляра скелетона при обычном рендеринге.
+- **Поддержка `RefOrNormalOrFunction`** — принимает обычные/реактивные объекты, Vue `Ref` и функции-геттеры как для `props`, так и для `skeleton`.
+- **Безопасное экранирование и SSR-изоморфизм** — рендерит `props.prefix` как обычный экранированный текстовый узел Vue с атрибутом `data-event-type="prefix"` без обращений к браузерным API.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует помощник префикса реактивными свойствами, помощником именования компонента, необязательными слотами и ленивым резолвером скелетона.
+
+**Параметры:**
+- `props: RefOrNormalOrFunction<Readonly<PrefixProps & SkeletonPropsInclude>>` — Свойства компонента (обычный/реактивный объект, `Ref` или функция-геттер).
+- `naming: DesignName` — Помощник именования компонента для формирования подкласса `__prefix`.
+- `slots?: PrefixSlots` — Необязательный объект слотов Vue со слотом `prefix`.
+- `skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>` — Необязательный скелетон загрузки или его резолвер.
+
+**Возвращает:** `PrefixInclude` — Инициализированный экземпляр помощника префикса.
+
+```typescript
+import { DesignName } from '@dxtmisha/functional'
+import { PrefixInclude } from '@dxtmisha/constructor'
+
+const prefix = new PrefixInclude(
+  props,
+  new DesignName('d1.field'),
+  slots,
+  () => skeletonInstance
+)
+```
+
+### Статические проверки и геттеры состояния
+
+- `static is(props?: Readonly<PrefixProps>, slots?: PrefixSlots): boolean` — Проверяет наличие `props.prefix` (включая `0` и `'0'`) или функции слота `#prefix`.
+- `get is(): boolean` — Возвращает `true`, если содержимое префикса активно.
+- `get id(): string` — Возвращает `props.prefixId` или сгенерированный резервный ID элемента.
+- `get describedby(): string` — Возвращает `id`, если `is` равно `true`, иначе `''`.
+
+### Рендеринг
+
+#### `render`
+
+Рендерит VNode `<div id="..." class="...__prefix" data-event-type="prefix">` с содержимым `props.prefix` и/или слота `#prefix` (добавляя классы скелетона при его активности), либо возвращает `[]`, если префикс отсутствует.
+
+**Параметры:** Нет.
+
+**Возвращает:** `VNode[]` — Массив с отрендеренным VNode префикса или пустой массив.
+
+```typescript
+const nodes = prefix.render()
+```
+
+## Типы
+
+### PrefixProps
+
+- `prefix?: string | number` — Текст или числовое значение префикса (включая `0` и `'0'`).
+- `prefixId?: string` — Пользовательский идентификатор элемента префикса.
+
+### PrefixSlots
+
+- `prefix?(props: any): any` — Именованный слот `#prefix` для пользовательской разметки префикса.
+
+## Архитектура интеграции с оркестратором
+
+`PrefixInclude` подключается лениво в конструкторах `Field` и `ListItem` через `DesignLogicAbstract.constructorItems`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { PrefixInclude } from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    prefix: {
+      item: PrefixInclude,
+      canCreate: () => PrefixInclude.is(this.props, this.slots),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.slots,
+        () => this.callInstance('skeleton', item => item)
+      ]
+    }
+  }
+}
+```

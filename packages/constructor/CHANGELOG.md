@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.0] - 2026-11-30
+
+### Added
+- **`StickyInclude.is()` & Lifecycle Integration**: Added static `StickyInclude.is(props?)` predicate and migrated `StickyInclude` (`src/classes/StickyInclude.ts`) to extend `DesignLifecycleAbstract` with clean `onMounted`/`onUnmounted` lifecycle orchestration.
+- **Types**: Exported `SortIncludeList<T>` in `src/types/sortTypes.ts` with `Readonly<Ref<...>>` and `readonly T[]` support across `SortColumn`, `SortIncludeSort`, and `SortIncludeSortDir`.
+- **Storybook MDX Documentation**: Added trilingual (`en`, `ru`, `vi`) Storybook MDX documentation for `LabelNumberInclude`, `ModelInclude`, `ModelValueInclude`, `PaginationInclude`, `PrefixInclude`, `ScrollToXInclude`, `SearchInclude`, `SortInclude`, and `StickyInclude`.
+
+### Changed
+- **`Table`**: Switched `sticky` dependency in `Table` (`src/constructors/Table/Table.ts`) from eager constructor instantiation to lazy `conditions: () => StickyInclude.is(...)` activation.
+- **Include Class Audits & Refinements**: Completed full code review and refinements across `LabelHighlightInclude`, `LabelNumberInclude`, `ModelInclude`, `ModelValueInclude`, `PaginationInclude`, `PrefixInclude`, `ScrollToXInclude`, `SearchInclude`, `SortInclude`, and `StickyInclude` — tightening default generics from `any` to `unknown` (`PaginationPropsInclude`, `SearchPropsInclude`, `SortPropsInclude`), improving lifecycle idempotency, scroll timer cleanup, `Number.isFinite` offset guards, `isWindow()` usage, and expanding unit tests.
+- **`GridItem`**: Configured `_type: "state"` for `~col` in `src/constructors/GridItem/properties.json`.
+- **Types**: Regenerated `src/library.ts`, constructor definitions, build output, and AI type definitions (`ai-types-list/`).
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.5.0`) and `@dxtmisha/functional-basic` (`>=2.2.1`).
+
 ## [2.0.0] - 2026-11-30
 
 ### Removed

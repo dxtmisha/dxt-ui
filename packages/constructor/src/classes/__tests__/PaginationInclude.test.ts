@@ -1,7 +1,9 @@
-import { describe, it, expect, afterEach, vi } from 'vitest'
-import { reactive, ref } from 'vue'
+import { describe, it, expect, expectTypeOf, afterEach, vi } from 'vitest'
+import { createSSRApp, defineComponent, h, reactive, ref } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import { PaginationInclude } from '../PaginationInclude'
 import { SearchInclude } from '../SearchInclude'
+import type { PaginationPropsInclude } from '../../types/paginationTypes'
 
 interface SampleItem {
   id: number
@@ -162,6 +164,29 @@ describe('PaginationInclude', () => {
       expect(singleRowPagination.max).toBe(3)
       expect(singleRowPagination.list).toEqual([{ id: 2, name: 'Item 2' }])
     })
+
+    it('should floor fractional page and rows values so slices never collapse or misalign', () => {
+      const fractionalRowsSmall = new PaginationInclude({ list: sampleList.slice(0, 5), rows: 0.5, page: 1 })
+      expect(fractionalRowsSmall.rows).toBe(0)
+      expect(fractionalRowsSmall.max).toBe(1)
+      expect(fractionalRowsSmall.list).toHaveLength(5)
+
+      const fractionalRows = new PaginationInclude({ list: sampleList.slice(0, 7), rows: 2.9, page: 2.7 })
+      expect(fractionalRows.rows).toBe(2)
+      expect(fractionalRows.max).toBe(4)
+      expect(fractionalRows.page).toBe(2)
+      expect(fractionalRows.list).toEqual([
+        { id: 3, name: 'Item 3' },
+        { id: 4, name: 'Item 4' }
+      ])
+
+      const fractionalPageUnderOne = new PaginationInclude({ list: sampleList.slice(0, 5), rows: 2, page: 0.5 })
+      expect(fractionalPageUnderOne.page).toBe(1)
+      expect(fractionalPageUnderOne.list).toEqual([
+        { id: 1, name: 'Item 1' },
+        { id: 2, name: 'Item 2' }
+      ])
+    })
   })
 
   describe('Empty, nullish, and readonly inputs', () => {
@@ -218,6 +243,56 @@ describe('PaginationInclude', () => {
       expect(second.list).toHaveLength(5)
       expect(first.list[0].id).toBe(1)
       expect(second.list[0].id).toBe(21)
+    })
+
+    it('should keep list reference stable across repeated reads when inputs are unchanged and support Ref/getter props', () => {
+      const propsRef = ref<PaginationPropsInclude<SampleItem>>({ list: sampleList, rows: 5, page: 2 })
+      const paginationRef = new PaginationInclude(propsRef)
+
+      const firstRead = paginationRef.list
+      const secondRead = paginationRef.list
+      expect(firstRead).toBe(secondRead)
+      expect(firstRead).toHaveLength(5)
+      expect(firstRead[0].id).toBe(6)
+
+      expectTypeOf(paginationRef.list).toEqualTypeOf<SampleItem[]>()
+      expectTypeOf(paginationRef.max).toEqualTypeOf<number>()
+      expectTypeOf(paginationRef.page).toEqualTypeOf<number>()
+      expectTypeOf(paginationRef.rows).toEqualTypeOf<number>()
+
+      propsRef.value = { list: sampleList, rows: 5, page: 3 }
+      const thirdRead = paginationRef.list
+      expect(thirdRead).not.toBe(firstRead)
+      expect(thirdRead[0].id).toBe(11)
+
+      const state = reactive({ page: 1, rows: 4 })
+      const paginationGetter = new PaginationInclude(() => ({ list: sampleList, page: state.page, rows: state.rows }))
+      expect(paginationGetter.list[0].id).toBe(1)
+      state.page = 2
+      expect(paginationGetter.list[0].id).toBe(5)
+    })
+
+    it('should render deterministic paginated output via SSR renderToString', async () => {
+      const SsrPaginationComponent = defineComponent({
+        setup() {
+          const pagination = new PaginationInclude({
+            list: sampleList,
+            rows: 3,
+            page: 2
+          })
+
+          return () => h(
+            'ul',
+            { 'data-page': String(pagination.page), 'data-max': String(pagination.max) },
+            pagination.list.map(item => h('li', { key: item.id }, item.name))
+          )
+        }
+      })
+
+      const html = await renderToString(createSSRApp(SsrPaginationComponent))
+      expect(html).toBe(
+        '<ul data-page="2" data-max="9"><li>Item 4</li><li>Item 5</li><li>Item 6</li></ul>'
+      )
     })
   })
 })

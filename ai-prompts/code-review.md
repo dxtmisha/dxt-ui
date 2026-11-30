@@ -73,7 +73,7 @@ Execute these steps in strict order before and during the review:
      - Cache collection lengths before indexed loops (`const length = array.length`), add early exits for empty collections (`if (length === 0) return ...`), hoist loop invariants, extract magic numbers into named bilingually documented constants, and unify check styles within loops (avoid mixing `charCodeAt` and string literal indexing in the same iteration).
   6. **Class Structure & Method Ordering**: Reorder class members, properties, and methods in-place to strictly match Section 2.B.
 - **Strict Prohibition of Unsolicited Structural & Breaking Modifications (`P0`/`P1`)**:
-  - Large architectural refactorings, class or component rewrites, business logic modifications, entity deletions, or **breaking public API signature changes** (narrowing parameter types, removing parameters, changing argument order, or renaming public methods/props/exports) are **STRICTLY FORBIDDEN** without an explicit direct command from the developer. Document all structural proposals exclusively in **Section 6** of the artifact.
+  - Large architectural refactorings, class or component rewrites, business logic modifications, entity deletions, or **breaking public API signature changes** (narrowing parameter types, removing parameters, changing argument order, or renaming public methods/props/exports) are **STRICTLY FORBIDDEN** without an explicit direct command from the developer. Document any blocking `P0`/`P1` structural proposals inside **Section 3 (Detailed Findings & Bugs)** of the artifact (only add a dedicated Refactoring Proposals section if explicitly requested by the developer).
 
 ### 3. Dependency Graph, Blast Radius & Unit Test Audit
 - **Outbound Dependencies Audit (What it depends on)**: Inspect all imports, utilities, classes, and packages used by the target. Verify strict monorepo layer boundaries (`functional-basic` -> `functional` -> `constructor` -> `d1`), `package.json` synchronization (`>=` version constraints), tree-shakeability, and absence of circular or redundant dependencies.
@@ -103,7 +103,7 @@ Execute these steps in strict order before and during the review:
 - **Modern Vue 3.5+ & TypeScript 5.x Standards**:
   - *Vue 3.5+ Idioms*: Reactive props destructuring, `useTemplateRef()` for typed template refs, `onWatcherCleanup()` for watcher side-effect disposal, `defineModel()` where appropriate, and isomorphic SSR ID generation (`useId()` / project `getElementId` helpers) to prevent hydration mismatches on `id` / `aria-labelledby` / `aria-controls`.
   - *TypeScript 5.x Idioms*: `satisfies` for config/dictionary validation without widening literal types, `const` generic type parameters (`<const T>`), `as const` objects/tuples and union types over runtime-heavy `enum` declarations where appropriate, and conditional return type inference.
-- **Industry Benchmarking**: Compare against top-tier industry benchmarks (Radix UI, Headless UI, Ark UI, VueUse, Nuxt 3 core, TanStack) and utilization of modern Web APIs (Popover API, CSS container queries, subgrid, `IntersectionObserver`, `ResizeObserver`).
+- **Modern Web APIs & Optional Industry Benchmarking**: Favor modern Web APIs where appropriate (Popover API, CSS container queries, subgrid, `IntersectionObserver`, `ResizeObserver`). Only write an explicit comparison against external libraries (Radix UI, Headless UI, Ark UI, VueUse, Nuxt 3 core, TanStack) when explicitly requested by the developer.
 
 ---
 
@@ -190,7 +190,7 @@ Rigorously inspect six runtime areas:
 
 ## 6. AI Artifact Structure (`code_review_<target>.md`)
 
-Structure the artifact markdown document with the following six sections (translate all section titles, table headers, and prose into the developer's language per Pre-Review Step 1):
+By default, keep the artifact lean and structure it with **only the following three required sections** (translate all section titles, table headers, and prose into the developer's language per Pre-Review Step 1):
 
 ### 1. Executive Summary & Quality Score
 - **Overall Rating**: Grade (`A`: `90–100`, `B`: `80–89`, `C`: `70–79`, `D`: `60–69`, `F`: `< 60`) and Score (`0–100`). When in-place auto-fixes were applied during the review, report both initial and post-fix scores (e.g., `94 -> 100 (A)`).
@@ -223,26 +223,17 @@ Structure the artifact markdown document with the following six sections (transl
   - **Test Verification**: Unit test execution result (`vitest run: X passed`).
 - If no automated fixes were required, state explicitly: *"No automated fixes required (code is originally clean)"*.
 
-### 3. Deep Dive: Architectural & Design Quality
-- Analysis of decomposition, encapsulation, separation of concerns, scalability, modernity vs legacy practices, **Outbound Dependencies** (layer compliance, `package.json`, tree-shaking), and **Inbound Usages & Blast Radius** (call sites across the codebase, caller patterns, breaking change risks, and caller refactoring recommendations).
-
-### 4. Detailed Findings & Bugs (Categorized by Severity)
+### 3. Detailed Findings & Bugs (Categorized by Severity)
 - Categorize all findings into **Critical (`P0` / Blocker)**, **Major (`P1` / Architecture, Security & Breaking Flaws)**, **Minor (`P2` / Conventions & Typing — fixed immediately in-place and marked resolved)**, and **Nit / Suggestion (`P3`)**.
 - **Mandatory Proof-of-Defect / Call Trace for `P0` & `P1` Blockers (Zero False Positives)**: To classify any issue as `P0` or `P1`, you **MUST provide a deterministic reproduction trace**: `Concrete Input / Caller State -> Exact File:Line Execution Path -> Actual Broken Output / Exception vs Expected Contract`. Never halt a review on unverified suspicion.
 - Specify for each finding: File, line number, detailed explanation, reproduction trace (for `P0`/`P1`), and why it is problematic.
+- **When Frozen (`P0` or `P1` Blockers Present)**: Include concise Before/After fix diffs directly under each `P0`/`P1` blocker (keep workspace test files untouched until the developer confirms).
 
-### 5. Comparison with Industry Top Solutions
-- Compare the reviewed implementation with how leading open-source libraries (VueUse, Radix UI, Headless UI, Ark UI, Nuxt, TanStack) solve similar architectural problems.
-- **Mandatory Summary Conclusion (Обязательный вывод)**: Write a comprehensive, well-reasoned conclusion (`Вывод` / `Conclusion & Takeaways`) directly after the comparison that:
-  1. Explicitly states whether the reviewed solution matches, surpasses, or lags behind top industry counterparts.
-  2. Clearly defines its distinct competitive advantages within the project ecosystem (e.g., zero third-party dependencies, native SSR isomorphism, seamless design token integration, strict type safety, or minimal runtime overhead).
-  3. Formulates clear actionable takeaways: which high-value techniques from other tools are worth adopting, and what excessive abstractions or over-engineering should be intentionally avoided.
-
-### 6. Actionable Refactoring, Advisory Proposals & Unit Tests
-- **Advisory Refactoring Diffs**: Provide copy-paste-ready Before/After code diffs illustrating recommended architectural improvements (if any `P0`/`P1` issues or optional `P3` suggestions exist). Keep refactored code lean and proportional to real risks.
-- **Unit Test Suite (Rules in [`ai-prompts/test.md`](./test.md))**:
-  - **When Fast Track (Zero `P0` and Zero `P1` Blockers)**: Write/update `packages/<pkg>/src/**/__tests__/<Entity>.test.ts` directly (Finalization Step 2) strictly following [`ai-prompts/test.md`](./test.md), and write in this section only a concise summary of test scenarios and a clickable link to the test file (do NOT duplicate full test code inside the artifact).
-  - **When Frozen (`P0` or `P1` Blockers Present)**: Keep workspace test files untouched and place the proposed unit test suite (authored strictly per [`ai-prompts/test.md`](./test.md)) inside this section of the artifact until the developer confirms («готово»).
+### Optional Sections (Omit by Default — Include ONLY When Explicitly Requested by the Developer)
+**DO NOT generate** any of the following sections unless the developer explicitly asks for them in their prompt (e.g., *"with architectural deep dive"*, *"compare with industry"*, *"with refactoring recommendations"* / *«с глубоким анализом архитектуры»*, *«сравнить с аналогами»*, *«с рекомендациями по рефакторингу»*):
+- **Deep Dive: Architectural & Design Quality** *(optional)* — Detailed narrative analysis of decomposition, encapsulation, separation of concerns, scalability, modernity vs legacy practices, Outbound Dependencies, and Inbound Usages & Blast Radius.
+- **Comparison with Industry Top Solutions** *(optional)* — Benchmark comparison against leading open-source libraries (VueUse, Radix UI, Headless UI, Ark UI, Nuxt, TanStack) with a summary conclusion (`Вывод` / `Conclusion & Takeaways`).
+- **Actionable Refactoring, Advisory Proposals & Unit Tests** *(optional)* — Advisory Before/After refactoring diffs for non-blocking suggestions and unit test summary/proposals (in Fast Track, unit tests are still written/updated directly in `__tests__/<Entity>.test.ts` per Finalization Step 2 without duplicating a dedicated section in the artifact).
 
 ---
 

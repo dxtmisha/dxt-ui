@@ -1,0 +1,136 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/ModelInclude - Trợ giúp đồng bộ hóa v-model hai chiều'/>
+
+# Lớp ModelInclude
+
+Lớp `ModelInclude<Value = string>` trong `@dxtmisha/constructor` cung cấp cơ chế đồng bộ hóa `v-model` hai chiều theo phản hồi, phát sự kiện cập nhật (`update:<name>` và `update:model<Name>`) và tạo đối tượng liên kết (bindings) cho các lớp khởi tạo thành phần.
+
+## Các tính năng chính
+
+- **Quy ước phát sự kiện kép** — chuẩn hóa khóa chỉ mục mô hình một lần duy nhất trong hàm khởi tạo và phát đồng thời cả `update:<camelCase>` lẫn `update:model<PascalCase>` để tương thích hoàn toàn với `v-model:<name>` và `v-model:model<Name>`.
+- **Phân biệt `Ref` có thể ghi và chỉ đọc (`readonly`)** — sử dụng `isRef` và `isReadonly` trong `isValue()` để chỉ cho phép ghi và tạo bindings `v-model` trên `Ref` hoặc `ComputedRef` có setter, trong khi vẫn theo dõi được thay đổi từ `readonly(ref(...))` và `computed()` chỉ đọc.
+- **Trình xử lý gắn ngữ cảnh ổn định** — khai báo `update` dưới dạng thuộc tính hàm mũi tên `readonly` giúp giữ nguyên ngữ cảnh `this` và độ ổn định tham chiếu khi truyền `getBinds()` vào VNode.
+- **Dọn dẹp tài nguyên an toàn** — tự động hủy trình theo dõi khi `effectScope()` / `DesignLogicAbstract` kết thúc, đồng thời cung cấp phương thức `destroy()` an toàn khi gọi lặp lại cho trường hợp khởi tạo độc lập.
+- **Đẳng cấu SSR** — đăng ký `watch` không kèm `{ immediate: true }` và không gọi bất kỳ API trình duyệt nào trong quá trình kết xuất phía máy chủ.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo đồng bộ hóa mô hình cho khóa chỉ mục đã cho, tính trước tên thuộc tính và sự kiện dạng `camelCase`, đồng thời đăng ký bộ theo dõi phản hồi khi `syncValue` là một Vue `Ref`.
+
+**Tham số:**
+- `index: string` — Khóa thuộc tính mô hình (ví dụ: `'value'`, `'open'`, `'user-name'`).
+- `emits?: (...args: never[]) => unknown` — Hàm phát sự kiện tùy chọn của thành phần Vue (`ConstrEmit<...>`).
+- `syncValue?: RefType<Value> | Readonly<Ref<Value>>` — Tham chiếu phản hồi tùy chọn (`Ref`, `ComputedRef`, hoặc `Readonly<Ref>`) để theo dõi và đồng bộ hóa.
+
+**Trả về:** `ModelInclude<Value>` — Thực thể trợ giúp đồng bộ hóa mô hình đã khởi tạo.
+
+```typescript
+import { ref } from 'vue'
+import { ModelInclude } from '@dxtmisha/constructor'
+
+const open = ref(false)
+const model = new ModelInclude<boolean>('open', emits, open)
+```
+
+### Trạng thái và liên kết
+
+#### `isValue`
+
+Vị từ kiểm tra kiểu (type guard) xác định xem `syncValue` có phải là Vue `Ref` có thể thay đổi hay không (`isRef(this.syncValue) && !isReadonly(this.syncValue)`).
+
+**Tham số:** Không có.
+
+**Trả về:** `this is { syncValue: Ref<Value> }` — `true` nếu có thể ghi an toàn vào `syncValue`; `false` với `undefined`, `readonly(ref(...))`, hoặc `computed()` chỉ đọc.
+
+```typescript
+if (model.isValue()) {
+  console.log(model.syncValue.value)
+}
+```
+
+#### `getBinds`
+
+Tạo đối tượng thuộc tính và trình lắng nghe (`model<Name>`, `onUpdate:<name>`, `onUpdate:model<Name>`) để truyền trạng thái `v-model` hai chiều xuống thành phần con.
+
+**Tham số:** Không có.
+
+**Trả về:** `ConstrBind` — Đối tượng liên kết khi `isValue()` là `true`; ngược lại là đối tượng rỗng `{}`.
+
+```typescript
+const binds = model.getBinds()
+// { modelOpen: false, 'onUpdate:open': model.update, 'onUpdate:modelOpen': model.update }
+```
+
+### Đồng bộ hóa và vòng đời
+
+#### `update`
+
+Hàm mũi tên gắn sẵn ngữ cảnh `this`, cập nhật `syncValue.value` khi `isValue()` trả về `true`.
+
+**Tham số:**
+- `value: Value` — Giá trị mới cần gán cho `Ref` đang đồng bộ.
+
+**Trả về:** `void`
+
+```typescript
+model.update(true)
+```
+
+#### `emit`
+
+Phát đồng thời hai sự kiện `update:<camelCase>` và `update:model<PascalCase>` khi `emits` là một hàm.
+
+**Tham số:**
+- `value: Value` — Dữ liệu giá trị cần phát kèm sự kiện.
+
+**Trả về:** `void`
+
+```typescript
+model.emit(true)
+```
+
+#### `destroy`
+
+Dừng trình theo dõi phản hồi trên `syncValue` và giải phóng `WatchStopHandle`. An toàn khi gọi nhiều lần.
+
+**Tham số:** Không có.
+
+**Trả về:** `void`
+
+```typescript
+model.destroy()
+```
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`ModelInclude` được đăng ký trong các lớp con của `DesignLogicAbstract` (như `Accordion`, `Bars`, `Checkbox`, `ModalAbstract`, `Pagination`, `Tabs`, `Window`) để bộ theo dõi tự động gắn với `effectScope` của thành phần:
+
+```typescript
+import { ref } from 'vue'
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { ModelInclude } from '@dxtmisha/constructor'
+
+export class CustomAccordion extends DesignLogicAbstract<...> {
+  readonly open = ref(false)
+
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    model: {
+      item: ModelInclude<boolean>,
+      parameters: () => [
+        'open',
+        this.emits,
+        this.open
+      ]
+    }
+  }
+
+  get modelBinds() {
+    return this.i('model').getBinds()
+  }
+}
+```

@@ -164,7 +164,7 @@ describe('Table (SSR)', () => {
       const table = new Table(props, element, naming)
 
       expect(table.hasInstance('sort')).toBe(true)
-      expect(table.hasInstance('sticky')).toBe(true)
+      expect(table.hasInstance('sticky')).toBe(false)
       expect(table.hasInstance('caption')).toBe(false)
       expect(table.hasInstance('columns')).toBe(false)
       expect(table.hasInstance('pagination')).toBe(false)

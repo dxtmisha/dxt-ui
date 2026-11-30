@@ -1,4 +1,4 @@
-import { isReadonly, isRef, type Ref, watch } from 'vue'
+import { isReadonly, isRef, type Ref, watch, type WatchStopHandle } from 'vue'
 import {
   type ConstrBind,
   isFunction,
@@ -13,23 +13,36 @@ import {
  *
  * Класс для управления синхронизацией модели и испусканием событий.
  * Обрабатывает двустороннюю привязку данных с реактивными значениями и испускает события обновления.
+ * @template [Value=string] model value type / тип значения модели
  */
 export class ModelInclude<Value = string> {
+  /** Normalized camelCase model index name / Нормализованное имя индекса модели в camelCase */
+  protected readonly nameCamelCase: string
+
+  /** Model prop name with `model` prefix in camelCase / Имя свойства модели с префиксом `model` в camelCase */
+  protected readonly nameModel: string
+
+  /** Stop handle for the reactive syncValue watcher / Функция остановки реактивного наблюдателя syncValue */
+  protected stopWatch?: WatchStopHandle
+
   /**
-   * Constructor
+   * Constructor for initializing model synchronization and event emission.
    *
-   * Конструктор
-   * @param index The index key for the model property / Ключ индекса для свойства модели
-   * @param emits Function to emit events / Функция для испускания событий
-   * @param syncValue Reactive value to synchronize / Реактивное значение для синхронизации
+   * Конструктор для инициализации синхронизации модели и испускания событий.
+   * @param index the index key for the model property / ключ индекса для свойства модели
+   * @param emits function to emit events / функция для испускания событий
+   * @param syncValue reactive value to synchronize / реактивное значение для синхронизации
    */
   constructor(
     protected readonly index: string,
-    protected readonly emits?: any,
-    protected readonly syncValue?: RefType<Value>
+    protected readonly emits?: (...args: never[]) => unknown,
+    protected readonly syncValue?: RefType<Value> | Readonly<Ref<Value>>
   ) {
-    if (syncValue) {
-      watch(syncValue, (newValue: Value) => {
+    this.nameCamelCase = toCamelCase(index)
+    this.nameModel = `model${toCamelCaseFirst(index)}`
+
+    if (isRef(syncValue)) {
+      this.stopWatch = watch(syncValue, (newValue: Value) => {
         this.emit(newValue)
       })
     }
@@ -41,7 +54,7 @@ export class ModelInclude<Value = string> {
    *
    * Проверка типа, является ли syncValue изменяемым Ref.
    * Возвращает true, если syncValue является ссылкой и не readonly.
-   * @returns Type predicate indicating syncValue is a mutable Ref / Предикат типа, указывающий что syncValue - изменяемый Ref
+   * @returns type predicate indicating syncValue is a mutable Ref / предикат типа, указывающий, что syncValue — изменяемый Ref
    */
   isValue(): this is { syncValue: Ref<Value> } {
     return isRef(this.syncValue)
@@ -54,16 +67,14 @@ export class ModelInclude<Value = string> {
    *
    * Генерирует объект привязок для интеграции v-model.
    * Создает свойства для двусторонней привязки данных с обработчиками модели и обновления.
-   * @returns Object with model value and update handlers / Объект со значением модели и обработчиками обновления
+   * @returns object with model value and update handlers / объект со значением модели и обработчиками обновления
    */
   getBinds(): ConstrBind {
     if (this.isValue()) {
-      const name = toCamelCaseFirst(this.index)
-
       return {
-        [`model${name}`]: this.syncValue.value,
-        [`onUpdate:${toCamelCase(this.index)}`]: this.update,
-        [`onUpdate:model${name}`]: this.update
+        [this.nameModel]: this.syncValue.value,
+        [`onUpdate:${this.nameCamelCase}`]: this.update,
+        [`onUpdate:${this.nameModel}`]: this.update
       }
     }
 
@@ -76,7 +87,7 @@ export class ModelInclude<Value = string> {
    *
    * Обновляет синхронизированное значение.
    * Устанавливает значение реактивной ссылки, если это изменяемый Ref.
-   * @param value The new value to set / Новое значение для установки
+   * @param value the new value to set / новое значение для установки
    */
   readonly update = (value: Value): void => {
     if (this.isValue()) {
@@ -85,17 +96,29 @@ export class ModelInclude<Value = string> {
   }
 
   /**
+   * Stops the reactive watcher on syncValue and releases resources.
+   *
+   * Останавливает реактивный наблюдатель за syncValue и освобождает ресурсы.
+   */
+  destroy(): void {
+    this.stopWatch?.()
+    this.stopWatch = undefined
+  }
+
+  /**
    * Emits an event to update the model value.
    * Triggers the corresponding update event with the new value.
    *
    * Испускает событие для обновления значения модели.
    * Запускает соответствующее событие обновления с новым значением.
-   * @param value The new value to set / Новое значение для установки
+   * @param value the new value to set / новое значение для установки
    */
   emit(value: Value): void {
     if (isFunction(this.emits)) {
-      this.emits(`update:${toCamelCase(this.index)}`, value)
-      this.emits(`update:model${toCamelCaseFirst(this.index)}`, value)
+      const emits = this.emits as (event: string, value: Value) => void
+
+      emits(`update:${this.nameCamelCase}`, value)
+      emits(`update:${this.nameModel}`, value)
     }
   }
 }

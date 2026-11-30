@@ -1,0 +1,156 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/StickyInclude - Помощник липкого позиционирования и прокрутки'/>
+
+# Класс StickyInclude
+
+Класс `StickyInclude` — это **класс логики жизненного цикла** (наследующий `DesignLifecycleAbstract`) в пакете `@dxtmisha/constructor`, управляющий вертикальным липким позиционированием элемента (например, шапки таблицы) в пределах видимой области родительского контейнера. Класс автоматически находит прокручиваемых предков или использует пользовательский контейнер прокрутки, отслеживает изменение размеров элемента и родителя через `EventItem` и синхронизирует CSS-переменные и `data`-атрибуты во время скролла.
+
+## Ключевые особенности
+
+- **Ленивый предикат активации (`StickyInclude.is`)** — статический предикат проверки `stickyScrollBottom` и развёрнутого `stickyEnable` (по умолчанию `true`), позволяющий оркестраторам `DesignLogicAbstract` (например, `Table`) откладывать создание экземпляра через `conditions` до фактического включения липкого режима.
+- **Координируемый жизненный цикл (`DesignLifecycleAbstract`)** — конструктор выполняется без побочных эффектов; `onMounted()` регистрирует реактивные Vue watchers и запускает отслеживание через `reset()`, а `onUnmounted()` останавливает watchers, снимает слушатели прокрутки/размера, отменяет таймеры и очищает стили DOM.
+- **Ограниченный расчёт смещения** — вычисляет вертикальный отступ относительно основного контейнера прокрутки и границ родителя, ограничивая его диапазоном `[0, parentHeight - elementHeight]` и безопасно подставляя `0` для неконечных значений `stickyTop`.
+- **Поиск контейнеров прокрутки** — автоматически обходит предков DOM с `overflow` / `overflowY` (`auto` или `scroll`) с резервным `window`, либо привязывается к переданному `stickyScrollContainer` (`string | HTMLElement | Window`) с опцией `{ passive: true }`.
+- **Отслеживание изменения размеров** — подключает управляемые слушатели `EventItem` с типом `'resize'` (`ResizeObserver`) для целевого элемента и родителя, поддерживая актуальность CSS-переменных позиции и высоты при изменении геометрии.
+- **Дебаунс состояния активной прокрутки** — устанавливает `data-sticky="active"` при смещении больше `0` и выставляет `data-sticky-scroll="active"` при `scrollTop > element.offsetHeight`, очищая его через `64ms` после остановки скролла без создания лишних таймеров ниже порога.
+- **Гибкие реактивные свойства** — принимает как readonly-объект свойств, так и геттер `() => Readonly<StickyPropsInclude>`, автоматически разворачивая `Ref` для `stickyTop` и `stickyEnable`.
+- **SSR-изоморфизм** — защищает обращения к DOM и `window` через `isDomRuntime()` и `isWindow()`, гарантируя безопасное выполнение на сервере без `ReferenceError`.
+
+## Методы
+
+### Инициализация и статические проверки
+
+#### `StickyInclude.is`
+
+Статический предикат, проверяющий, включено ли липкое позиционирование для переданных свойств или функции-геттера (`stickyScrollBottom` истинен и развёрнутое значение `stickyEnable` не равно `false`).
+
+**Параметры:**
+- `props?: Readonly<StickyPropsInclude> | (() => Readonly<StickyPropsInclude>)` — Необязательные свойства конфигурации липкого элемента или функция-геттер.
+
+**Возвращает:** `boolean` — `true`, если отслеживание липкого позиционирования включено.
+
+```typescript
+import { StickyInclude } from '@dxtmisha/constructor'
+
+StickyInclude.is({ stickyScrollBottom: true }) // true
+StickyInclude.is({ stickyScrollBottom: true, stickyEnable: false }) // false
+StickyInclude.is(() => ({ stickyScrollBottom: true, stickyEnable: true })) // true
+```
+
+#### `constructor`
+
+Инициализирует контроллер `StickyInclude` с реактивными свойствами, помощником именования и ссылками на целевой и родительский элементы без подключения слушателей DOM и watchers.
+
+**Параметры:**
+- `props: Readonly<StickyPropsInclude> | (() => Readonly<StickyPropsInclude>)` — Входные свойства конфигурации липкого элемента или функция-геттер.
+- `naming: DesignName` — Помощник именования компонента для получения имён CSS-переменных (`sticky-fix`, `sticky-height`).
+- `element: Ref<HTMLElement | undefined>` — Реактивная ссылка Vue на целевой липкий элемент.
+- `parent: Ref<HTMLElement | undefined>` — Реактивная ссылка Vue на ограничивающий родительский элемент.
+
+**Возвращает:** `StickyInclude` — Инициализированный экземпляр контроллера липкого позиционирования.
+
+```typescript
+import { ref } from 'vue'
+import { DesignName } from '@dxtmisha/functional'
+import { StickyInclude } from '@dxtmisha/constructor'
+
+const headerElement = ref<HTMLElement>()
+const tableElement = ref<HTMLElement>()
+
+const sticky = new StickyInclude(
+  () => ({
+    stickyScrollBottom: true,
+    stickyEnable: true,
+    stickyTop: 16
+  }),
+  new DesignName('d1.table'),
+  headerElement,
+  tableElement
+)
+```
+
+### Жизненный цикл и позиционирование при прокрутке
+
+#### `updatePosition`
+
+Вычисляет ограниченное верхнее смещение и обновляет CSS-переменные целевого элемента (`--<prefix>-sys-sticky-fix` и `--<prefix>-sys-sticky-height`), а также атрибут `data-sticky="active"`.
+
+**Параметры:** Нет.
+
+**Возвращает:** `void`
+
+```typescript
+sticky.updatePosition()
+```
+
+#### `onMounted`
+
+Переопределяет `DesignLifecycleAbstract.onMounted`. Останавливает ранее зарегистрированные watchers, регистрирует реактивные наблюдатели за `[element, parent, isEnabled, stickyScrollContainer]` (с вызовом `reset()`) и `stickyTop` (с вызовом `updatePosition()` при активном состоянии) и запускает отслеживание через `reset()`.
+
+**Параметры:** Нет.
+
+**Возвращает:** `void`
+
+```typescript
+sticky.onMounted()
+```
+
+#### `onUnmounted`
+
+Переопределяет `DesignLifecycleAbstract.onUnmounted`. Останавливает все зарегистрированные Vue watchers (`stopWatchers()`), отключает все слушатели `EventItem` прокрутки и изменения размеров, отменяет активные таймеры и удаляет добавленные inline CSS-переменные и `data`-атрибуты (`stop()`).
+
+**Параметры:** Нет.
+
+**Возвращает:** `void`
+
+```typescript
+sticky.onUnmounted()
+```
+
+#### `onScroll`
+
+Пассивный обработчик события прокрутки. Вызывает `updatePosition()`, отменяет текущий таймер завершения прокрутки и устанавливает `data-sticky-scroll="active"` при `scrollTop > element.offsetHeight` с таймером очистки на `64ms` (либо сразу удаляет `data-sticky-scroll`, если порог не превышен).
+
+**Параметры:** Нет.
+
+**Возвращает:** `void`
+
+```typescript
+sticky.onScroll()
+```
+
+### Защищённые методы расчёта и жизненного цикла
+
+- `protected isEnabled(): boolean` — Возвращает `true`, если включён `stickyScrollBottom` и развёрнутое значение `stickyEnable` не равно `false`.
+- `protected getClampedTop(): number | undefined` — Вычисляет верхний отступ в диапазоне `[0, parentRect.height - element.offsetHeight]` с учётом основного контейнера прокрутки и конечного значения `stickyTop`.
+- `protected getCustomProperty(): string` — Возвращает имя CSS-переменной верхнего смещения через `this.naming.getStyle('sticky-fix')`.
+- `protected getCustomPropertyHeight(): string` — Возвращает имя CSS-переменной высоты элемента через `this.naming.getStyle('sticky-height')`.
+- `protected getDatasetProperty(): string` — Возвращает ключ `dataset` `'sticky'`.
+- `protected getDatasetScrollProperty(): string` — Возвращает ключ `dataset` `'stickyScroll'`.
+- `protected getProps(): Readonly<StickyPropsInclude>` — Возвращает актуальный объект свойств через `executeFunction(this.props)`.
+- `protected getScrollContainer(): (HTMLElement | Window)[]` — Находит всех вертикально прокручиваемых предков (`overflow` / `overflowY` равно `'auto'` или `'scroll'`) и добавляет `window` под защитой `isDomRuntime()`.
+- `protected getScrollTop(): number` — Возвращает текущую вертикальную прокрутку основного контейнера (`window.scrollY || document.documentElement.scrollTop` либо `container.scrollTop`).
+- `protected removeDatasetScroll(element?: HTMLElement): void` — Удаляет атрибут активной прокрутки `dataset` с указанного или отслеживаемого элемента.
+- `protected reset(): void` — Вызывает `stop()`, а затем `start()` для чистого перезапуска слушателей и пересчёта стилей.
+- `protected initEventResizeElement(): this` — Запускает `EventItem` `'resize'` на `this.element.value`.
+- `protected initEventResizeParent(): this` — Запускает `EventItem` `'resize'` на `this.parent.value`.
+- `protected initEventScroll(): this` — Подключает пассивные слушатели `'scroll'` через `EventItem` ко всем контейнерам в `this.scrollContainer`.
+- `protected initScrollContainer(): this` — Определяет пользовательский контейнер `stickyScrollContainer` через `getElementOrWindow` либо использует `getScrollContainer()`.
+- `protected start(): void` — Запускает отслеживание прокрутки/размера и выполняет первичный расчёт позиции при активном состоянии и наличии обоих DOM-элементов.
+- `protected stop(): void` — Останавливает все слушатели прокрутки и изменения размера, сбрасывает `scrollTimeout`, удаляет CSS-переменные и `data`-атрибуты и очищает `activeElement`.
+- `protected stopWatchers(): void` — Останавливает и очищает все зарегистрированные `WatchStopHandle`.
+
+## Типы
+
+### StickyScrollBottomPropsInclude
+
+- `stickyScrollBottom?: boolean` — Включает нижний прилипающий скроллбар и режим липкого позиционирования.
+
+### StickyPropsInclude
+
+Расширяет `StickyScrollBottomPropsInclude`:
+
+- `stickyTop?: number | RefOrNormal<number>` — Верхний отступ в пикселях от видимой верхней границы контейнера прокрутки.
+- `stickyScrollContainer?: string | HTMLElement | Window` — Пользовательский CSS-селектор, `HTMLElement` или `Window` контейнера прокрутки. По умолчанию используются прокручиваемые предки и `window`.
+- `stickyEnable?: boolean | RefOrNormal<boolean>` — Включает или отключает активное отслеживание (по умолчанию `true` при активном `stickyScrollBottom`).

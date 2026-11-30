@@ -1,0 +1,99 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/PrefixInclude - Trợ giúp kết xuất phần tử tiền tố'/>
+
+# Lớp PrefixInclude
+
+Lớp `PrefixInclude` trong `@dxtmisha/constructor` quản lý kiểm tra hiển thị, mã định danh ổn định (`id` và `describedby`), tích hợp lười với `SkeletonInclude` và kết xuất nút DOM ảo cho phần tử tiền tố của thành phần (thuộc tính `prefix` và slot `#prefix`).
+
+## Các tính năng chính
+
+- **Kiểm tra thống nhất thuộc tính và slot** — kiểm tra cả `props.prefix` bằng `isFilledOrNumber` (hỗ trợ cả `0` và `'0'`) lẫn hàm slot `#prefix` bằng `isFunction`.
+- **Định danh ARIA ổn định** — tạo mã định danh dự phòng an toàn SSR qua `getElementId()`, ưu tiên `props.prefixId` tùy chỉnh và cung cấp `describedby` (`id` khi hoạt động, `''` khi không) để kết nối `aria-describedby`.
+- **Tích hợp skeleton lười** — chỉ truy xuất `SkeletonInclude` khi `SkeletonInclude.is(props)` đang bật, tránh khởi tạo skeleton không cần thiết.
+- **Hỗ trợ linh hoạt `RefOrNormalOrFunction`** — chấp nhận đối tượng thường/phản hồi, Vue `Ref` hoặc hàm getter cho cả `props` và `skeleton`.
+- **Kết xuất thoát ký tự an toàn và đẳng cấu SSR** — kết xuất `props.prefix` dưới dạng nút văn bản Vue đã thoát ký tự kèm `data-event-type="prefix"` và không phụ thuộc API trình duyệt.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo lớp trợ giúp tiền tố với thuộc tính phản hồi, trình hỗ trợ đặt tên thành phần, danh sách slot tùy chọn và hàm lấy skeleton lười.
+
+**Tham số:**
+- `props: RefOrNormalOrFunction<Readonly<PrefixProps & SkeletonPropsInclude>>` — Thuộc tính thành phần (đối tượng thường/phản hồi, `Ref` hoặc hàm getter).
+- `naming: DesignName` — Trình hỗ trợ đặt tên thành phần để tạo lớp con `__prefix`.
+- `slots?: PrefixSlots` — Đối tượng slot Vue tùy chọn chứa slot `prefix`.
+- `skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>` — Thực thể hoặc hàm lấy skeleton tùy chọn cho trạng thái tải.
+
+**Trả về:** `PrefixInclude` — Thực thể trợ giúp tiền tố đã khởi tạo.
+
+```typescript
+import { DesignName } from '@dxtmisha/functional'
+import { PrefixInclude } from '@dxtmisha/constructor'
+
+const prefix = new PrefixInclude(
+  props,
+  new DesignName('d1.field'),
+  slots,
+  () => skeletonInstance
+)
+```
+
+### Kiểm tra tĩnh và getter trạng thái
+
+- `static is(props?: Readonly<PrefixProps>, slots?: PrefixSlots): boolean` — Kiểm tra xem `props.prefix` (bao gồm `0` và `'0'`) hoặc hàm slot `#prefix` có tồn tại hay không.
+- `get is(): boolean` — Trả về `true` khi nội dung tiền tố đang hiển thị.
+- `get id(): string` — Trả về `props.prefixId` hoặc mã định danh dự phòng được tạo.
+- `get describedby(): string` — Trả về `id` khi `is` là `true`, ngược lại là `''`.
+
+### Kết xuất
+
+#### `render`
+
+Kết xuất VNode `<div id="..." class="...__prefix" data-event-type="prefix">` chứa `props.prefix` và/hoặc nội dung slot `#prefix` (kèm lớp skeleton khi kích hoạt), hoặc trả về `[]` khi không có nội dung.
+
+**Tham số:** Không có.
+
+**Trả về:** `VNode[]` — Mảng chứa VNode tiền tố đã kết xuất, hoặc mảng rỗng.
+
+```typescript
+const nodes = prefix.render()
+```
+
+## Kiểu dữ liệu
+
+### PrefixProps
+
+- `prefix?: string | number` — Văn bản hoặc giá trị số của tiền tố (bao gồm `0` và `'0'`).
+- `prefixId?: string` — Mã định danh tùy chỉnh cho phần tử tiền tố.
+
+### PrefixSlots
+
+- `prefix?(props: any): any` — Slot có tên `#prefix` cho nội dung HTML tùy chỉnh của tiền tố.
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`PrefixInclude` được đăng ký lười trong `Field` và `ListItem` thông qua `DesignLogicAbstract.constructorItems`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { PrefixInclude } from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    prefix: {
+      item: PrefixInclude,
+      canCreate: () => PrefixInclude.is(this.props, this.slots),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.slots,
+        () => this.callInstance('skeleton', item => item)
+      ]
+    }
+  }
+}
+```

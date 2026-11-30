@@ -1,5 +1,6 @@
-import { describe, it, expect, afterEach, vi } from 'vitest'
-import { effectScope, nextTick, reactive } from 'vue'
+import { describe, it, expect, expectTypeOf, afterEach, vi } from 'vitest'
+import { createSSRApp, defineComponent, effectScope, h, nextTick, reactive } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import { SearchInclude } from '../SearchInclude'
 import type { SearchPropsInclude } from '../../types/searchTypes'
 
@@ -275,6 +276,69 @@ describe('SearchInclude', () => {
 
       scope.stop()
       expect(searchInclude.loading).toBe(false)
+    })
+
+    it('should reactively track props.searchOptions updates', async () => {
+      const props = reactive<SearchPropsInclude<UserRecord>>({
+        list: sampleList,
+        search: 'Ali',
+        searchOptions: { limit: 5 }
+      })
+
+      const searchInclude = new SearchInclude(props, ['name'])
+
+      expect(searchInclude.isSearch()).toBe(false)
+      expect(searchInclude.length).toBe(5)
+
+      props.searchOptions = { limit: 2 }
+      await nextTick()
+
+      expect(searchInclude.isSearch()).toBe(true)
+      expect(searchInclude.length).toBe(1)
+      expect(searchInclude.list[0].id).toBe(1)
+    })
+
+    it('should isolate state across instances, preserve return types, and render deterministically in SSR', async () => {
+      const firstProps = reactive<SearchPropsInclude<UserRecord>>({ list: sampleList, search: 'Alice' })
+      const secondProps = reactive<SearchPropsInclude<UserRecord>>({ list: sampleList, search: 'Bob' })
+
+      const firstSearch = new SearchInclude(firstProps, ['name'])
+      const secondSearch = new SearchInclude(secondProps, ['name'])
+
+      expect(firstSearch.length).toBe(1)
+      expect(secondSearch.length).toBe(1)
+      expect(firstSearch.list[0].id).toBe(1)
+      expect(secondSearch.list[0].id).toBe(2)
+
+      expectTypeOf(firstSearch.length).toEqualTypeOf<number>()
+      expectTypeOf(firstSearch.loading).toEqualTypeOf<boolean>()
+      expectTypeOf(firstSearch.search).toEqualTypeOf<string>()
+      expectTypeOf(firstSearch.isSearch()).toEqualTypeOf<boolean>()
+
+      const SsrSearchComponent = defineComponent({
+        setup() {
+          const searchInclude = new SearchInclude(
+            {
+              list: sampleList,
+              search: 'Smith',
+              searchOptions: { delay: 150 }
+            },
+            ['name']
+          )
+
+          return () => h(
+            'ul',
+            { 'data-count': String(searchInclude.length), 'data-active': String(searchInclude.isSearch()) },
+            searchInclude.list.map(item => h('li', { key: item.id }, item.name))
+          )
+        }
+      })
+
+      const html = await renderToString(createSSRApp(SsrSearchComponent))
+      expect(html).toContain('data-count="2"')
+      expect(html).toContain('data-active="true"')
+      expect(html).toContain('Alice')
+      expect(html).toContain('Eve')
     })
   })
 })

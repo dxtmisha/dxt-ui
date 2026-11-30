@@ -1,0 +1,75 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/PaginationInclude - Помощник клиентской пагинации списка'/>
+
+# Класс PaginationInclude
+
+Класс `PaginationInclude<T = unknown>` в пакете `@dxtmisha/constructor` инкапсулирует реактивную логику клиентской пагинации — вычисляет целочисленный лимит строк (`rows`), максимальное число страниц (`max`), текущую страницу в допустимых границах (`page`) и мемоизированный срез списка (`list`) из `props.list` или связанного источника `targetList`.
+
+## Ключевые особенности
+
+- **Цепочка обработки через `targetList`** — принимает статический массив или реактивный коллбэк (например, `() => sort.getList()` или `() => search.list`), сохраняя пустой отфильтрованный массив (`[]`) без ошибочного отката к исходному `props.list`.
+- **Мемоизация и стабильность ссылки среза** — кэширует результат нарезки в Vue `computed` (`listComputed`), исключая лишние вызовы `.slice()` и обеспечивая неизменность ссылки массива при повторных чтениях без изменения входных данных.
+- **Безопасная целочисленная нормализация границ** — разбирает числовые и строковые `page`/`rows` через `toNumberPositive` с отбрасыванием дробной части (`Math.floor`), ограничивает `page` диапазоном `[1, max]` и корректно отключает пагинацию при `rows <= 0`, `NaN` или `Infinity`.
+- **Гибкие пропсы `RefOrNormalOrFunction`** — поддерживает обычные/реактивные объекты, Vue `Ref` и функции-геттеры без нарушения обратной совместимости.
+- **Неизменяемость данных и SSR-изоморфизм** — не мутирует исходный массив вызывающей стороны и детерминированно работает при серверном рендеринге без обращения к API браузера.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует реактивное состояние пагинации, связанное с `props` и необязательным переопределяющим источником `targetList`.
+
+**Параметры:**
+- `props: RefOrNormalOrFunction<Readonly<PaginationPropsInclude<T>>>` — Свойства пагинации (обычный/реактивный объект, `Ref` или функция-геттер).
+- `targetList?: T[] | (() => T[] | undefined)` — Необязательный переопределяющий массив списка или реактивный геттер (например, результат поиска/сортировки).
+
+**Возвращает:** `PaginationInclude<T>` — Инициализированный экземпляр помощника пагинации.
+
+```typescript
+import { PaginationInclude } from '@dxtmisha/constructor'
+
+const pagination = new PaginationInclude(
+  props,
+  () => sort.getList()
+)
+```
+
+### Реактивные геттеры
+
+- `get list(): T[]` — Возвращает мемоизированный срез элементов для текущих `page` и `rows`, либо полный исходный список, если `rows === 0` или `sourceList.length <= rows`.
+- `get max(): number` — Возвращает общее число доступных страниц (`Math.ceil(sourceList.length / rows)` при `rows > 0` и непустом списке; иначе `1`).
+- `get page(): number` — Возвращает целочисленный номер текущей страницы, ограниченный диапазоном `[1, max]`.
+- `get rows(): number` — Возвращает целочисленное количество строк на странице или `0`, если пагинация отключена.
+
+## Типы
+
+### PaginationPropsInclude
+
+- `list?: T[]` — Входной массив элементов, используемый, если `targetList` не передан или возвращает `undefined`.
+- `page?: number | string` — Запрошенный номер страницы с 1 (по умолчанию `1`, округляется вниз и ограничивается `[1, max]`).
+- `rows?: number | string` — Запрошенное количество элементов на странице (`0` или неположительные значения отображают весь список).
+
+## Архитектура интеграции с оркестратором
+
+`PaginationInclude` подключается на финальном этапе реактивного конвейера данных в `Table` (`SearchInclude -> TableSort -> PaginationInclude`):
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract, isFilled } from '@dxtmisha/functional'
+import { PaginationInclude, type TableRowItem } from '@dxtmisha/constructor'
+
+export class CustomTable extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    pagination: {
+      item: PaginationInclude,
+      canCreate: () => isFilled(this.props.list),
+      parameters: () => [
+        this.props,
+        () => this.i('sort').getList()
+      ]
+    }
+  }
+}
+```

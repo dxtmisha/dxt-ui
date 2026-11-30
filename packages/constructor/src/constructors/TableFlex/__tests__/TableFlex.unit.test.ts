@@ -76,7 +76,7 @@ describe('TableFlex (Logic Orchestrator)', () => {
   })
 
   describe('Lazy instantiation, canCreate guards, and Dependency Injection', () => {
-    it('should eagerly initialize sort and sticky while keeping optional helpers lazy until needed', () => {
+    it('should eagerly initialize sort while keeping optional helpers including sticky lazy until needed', () => {
       const scope = effectScope()
       const element = ref<HTMLElement>()
       const props = reactive<TableFlexProps>({})
@@ -85,7 +85,7 @@ describe('TableFlex (Logic Orchestrator)', () => {
         const table = new InspectableTableFlex(props, element, naming)
 
         expect(table.hasInstance('sort')).toBe(true)
-        expect(table.hasInstance('sticky')).toBe(true)
+        expect(table.hasInstance('sticky')).toBe(false)
         expect(table.hasInstance('caption')).toBe(false)
         expect(table.hasInstance('columns')).toBe(false)
         expect(table.hasInstance('pagination')).toBe(false)
@@ -139,7 +139,7 @@ describe('TableFlex (Logic Orchestrator)', () => {
 
       class CustomCaptionInclude extends CaptionInclude {}
       class CustomTableColumns extends TableColumns {}
-      class CustomPaginationInclude extends PaginationInclude {}
+      class CustomPaginationInclude<T> extends PaginationInclude<T> {}
       class CustomSearchInclude extends SearchInclude {}
       class CustomTableSort extends TableSort {}
       class CustomStickyInclude extends StickyInclude {}

@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/api-response-emulator.md",
+  "md5": "2e07ae79c2bb69766bc8f87dc70e8058",
+  "name": "API Response Emulator Guide",
+  "description": "Rules and browser workflows for configuring and controlling mocked API response emulators during automated visual testing"
+}

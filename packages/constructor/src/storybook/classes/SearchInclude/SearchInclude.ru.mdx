@@ -1,0 +1,80 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/SearchInclude - Помощник реактивного поиска по списку'/>
+
+# Класс SearchInclude
+
+Класс `SearchInclude<T extends SearchItem = SearchItem>` в пакете `@dxtmisha/constructor` оборачивает `useSearchRef` из `@dxtmisha/functional` для реактивной клиентской фильтрации списков, выбора колонок поиска (`props.searchColumns` с резервным `columns`), опциональной задержки ввода (`searchOptions`) и форматирования совпадений (`SearchFormatList`).
+
+## Ключевые особенности
+
+- **На базе `useSearchRef`** — делегирует экранирование регулярных выражений, debounce (`delay`), порог длины (`limit`) и форматирование результатов без дублирования логики поиска.
+- **Реактивное отслеживание через `toRef`** — использует `toRef(props, 'search', '')`, благодаря чему запрос отслеживается даже если ключ `search` изначально отсутствовал в реактивном объекте, а замороженные plain-объекты читаются без предупреждений Vue.
+- **Приоритетное разрешение колонок** — отдаёт приоритет непустому `props.searchColumns`, а иначе использует переданный в конструктор массив или callback `columns` (`() => SearchColumns<T>`).
+- **Неизменяемость данных и SSR-изоморфизм** — не мутирует исходный массив `props.list`; таймеры debounce не запускаются в SSR (`isDomRuntime()`) и автоматически очищаются при завершении `effectScope`.
+- **Готовность к конвейеру** — спроектирован для связки с последующей сортировкой (`TableSort`) и пагинацией (`PaginationInclude`).
+
+## Свойства
+
+- `readonly item: ReturnType<typeof useSearchRef<T, SearchColumns<T>>>` — Внутренний реактивный экземпляр, возвращённый `useSearchRef`.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует реактивное состояние поиска по `props.list`, разрешая колонки из `props.searchColumns` или резервного параметра `columns`.
+
+**Параметры:**
+- `props: Readonly<SearchPropsInclude<T>>` — Свойства поиска компонента (`list`, `search`, `searchColumns`, `searchOptions`).
+- `columns?: SearchColumns<T> | (() => SearchColumns<T>)` — Необязательный резервный массив колонок или callback, возвращающий ключи полей для поиска.
+
+**Возвращает:** `SearchInclude<T>` — Инициализированный экземпляр помощника поиска.
+
+```typescript
+import { SearchInclude } from '@dxtmisha/constructor'
+
+const search = new SearchInclude(
+  props,
+  () => columns.list
+)
+```
+
+### Реактивное состояние и геттеры
+
+- `get length(): number` — Возвращает количество найденных элементов в `list`.
+- `get list(): SearchFormatList<T, SearchColumns<T>>` — Возвращает отфильтрованный (и отформатированный при активном поиске) список элементов.
+- `get loading(): boolean` — Возвращает `true`, пока активна задержка debounce-поиска.
+- `get search(): string` — Возвращает текущую строку поиска (`''`, если не задана).
+- `isSearch(): boolean` — Возвращает `true`, если поиск активен (запрос достиг минимальной длины).
+
+## Типы
+
+### SearchPropsInclude
+
+- `list?: T[]` — Входной массив элементов для фильтрации.
+- `search?: string` — Строка поискового запроса.
+- `searchColumns?: string[]` — Явный список колонок/полей для поиска (переопределяет резервный `columns`, если не пуст).
+- `searchOptions?: SearchOptions` — Дополнительные настройки поиска (`limit`, `delay` и т.д.).
+
+## Архитектура интеграции с оркестратором
+
+`SearchInclude` выступает первым этапом реактивного конвейера данных в `Table` (`SearchInclude -> TableSort -> PaginationInclude`):
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { SearchInclude } from '@dxtmisha/constructor'
+
+export class CustomTable extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    search: {
+      item: SearchInclude,
+      parameters: () => [
+        this.props,
+        () => this.callInstanceArray('columns', item => item.list)
+      ]
+    }
+  }
+}
+```

@@ -20,7 +20,7 @@ import type { LabelNumberProps, LabelNumberSlots } from '../types/labelTypes'
  * Класс LabelNumberInclude расширяет LabelInclude для работы с числовыми метками.
  * Позволяет преобразовывать и отображать числовые значения с учетом максимальных ограничений.
  */
-export class LabelNumberInclude extends LabelInclude {
+export class LabelNumberInclude extends LabelInclude<LabelNumberProps & SkeletonPropsInclude> {
   /**
    * Constructor for working with text that has maximum values.
    *
@@ -33,12 +33,12 @@ export class LabelNumberInclude extends LabelInclude {
    * @param skeleton optional skeleton for loading state / необязательный скелетон для состояния загрузки
    */
   constructor(
-    protected readonly props: RefOrNormalOrFunction<LabelNumberProps & SkeletonPropsInclude>,
-    protected readonly naming: DesignName,
-    protected readonly classesExtra?: ConstrClass,
-    protected readonly slots?: LabelNumberSlots,
-    protected readonly elementsExtra?: () => VNode[],
-    protected readonly skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>
+    props: RefOrNormalOrFunction<LabelNumberProps & SkeletonPropsInclude>,
+    naming: DesignName,
+    classesExtra?: ConstrClass,
+    slots?: LabelNumberSlots,
+    elementsExtra?: () => VNode[],
+    skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>
   ) {
     super(
       props,
@@ -59,14 +59,14 @@ export class LabelNumberInclude extends LabelInclude {
    * @returns formatted number string or undefined / отформатированная строка числа или undefined
    */
   protected getNumber(): string | undefined {
-    const props = this.getProps() as LabelNumberProps
+    const props = this.getProps()
 
     if (isNumber(props.label)) {
       return toNumberByMax(
         props.label,
         props.labelMax,
         props.formatting,
-        props.language || GeoRef.getLanguage().value
+        props.formatting ? (props.language || GeoRef.getLanguage().value) : undefined
       ).toString()
     }
 

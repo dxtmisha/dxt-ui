@@ -1,5 +1,9 @@
-import { type Ref } from 'vue'
-import { type ConstrBind, isDomRuntime } from '@dxtmisha/functional'
+import {
+  type ConstrBind,
+  executeFunctionRef,
+  isDomRuntime,
+  type RefOrNormalOrFunction
+} from '@dxtmisha/functional'
 
 /**
  * Class for managing horizontal scrolling mechanics using wheel interactions.
@@ -12,13 +16,13 @@ import { type ConstrBind, isDomRuntime } from '@dxtmisha/functional'
  */
 export class ScrollToXInclude {
   /**
-   * Constructor
+   * Constructor for initializing horizontal wheel scrolling.
    *
-   * Конструктор
-   * @param element target scrollable element reference / ссылка на целевой прокручиваемый элемент
+   * Конструктор для инициализации горизонтальной прокрутки колесом мыши.
+   * @param element target scrollable element, ref, or getter callback / целевой прокручиваемый элемент, ссылка или функция-геттер
    */
   constructor(
-    protected readonly element: Ref<HTMLElement | undefined>
+    protected readonly element: RefOrNormalOrFunction<HTMLElement | undefined>
   ) {
   }
 
@@ -41,13 +45,18 @@ export class ScrollToXInclude {
    * @param event wheel event / событие колеса мыши
    */
   readonly onScrollToX = (event: WheelEvent): void => {
+    const element = executeFunctionRef(this.element)
+
     if (
-      this.element.value
+      element
+      && !event.ctrlKey
+      && event.deltaX === 0
       && event.deltaY !== 0
       && this.isNotScrollSnap()
+      && this.isScrollable(element, event.deltaY)
     ) {
       event.preventDefault()
-      this.element.value.scrollLeft += Number(event.deltaY)
+      element.scrollLeft += Number(event.deltaY)
     }
   }
 
@@ -58,15 +67,40 @@ export class ScrollToXInclude {
    * @returns checking state / состояние проверки
    */
   protected isNotScrollSnap(): boolean {
+    const element = executeFunctionRef(this.element)
+
     if (
-      this.element.value
+      element
       && isDomRuntime()
     ) {
-      const styles = getComputedStyle(this.element.value)
+      const styles = getComputedStyle(element)
 
       return styles.scrollSnapType !== 'x mandatory'
     }
 
     return true
+  }
+
+  /**
+   * Checks whether the element can scroll horizontally in the requested direction.
+   *
+   * Проверяет, может ли элемент прокручиваться горизонтально в запрошенном направлении.
+   * @param element target scrollable element / целевой прокручиваемый элемент
+   * @param deltaY vertical wheel delta / вертикальное смещение колеса мыши
+   * @returns true if horizontal scrolling can advance / true, если горизонтальная прокрутка возможна
+   */
+  protected isScrollable(
+    element: HTMLElement,
+    deltaY: number
+  ): boolean {
+    const maxScrollLeft = element.scrollWidth - element.clientWidth
+
+    if (maxScrollLeft <= 0) {
+      return false
+    }
+
+    return deltaY > 0
+      ? element.scrollLeft < maxScrollLeft
+      : element.scrollLeft > 0
   }
 }
