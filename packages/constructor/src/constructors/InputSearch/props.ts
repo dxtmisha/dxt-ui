@@ -66,7 +66,6 @@ export const defaultsInputSearch = {
   spellcheck: false,
   enterKeyHint: 'search',
   inputMode: 'search',
-  cancel: true,
   icon: 'search',
   minQuery: 2,
   delay: 320,

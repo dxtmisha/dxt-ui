@@ -20,9 +20,9 @@ defineOptions({
     <!-- :component-render [!] System label / Системная метка -->
     <template #render="{ args, classDemo }">
     <div :class="classDemo.item">
-  <DesignComponent v-bind="args">
+  <D1Page v-bind="args">
     Main page content.
-  </DesignComponent>
+  </D1Page>
 </div>
     </template>
     <!-- :component-render [!] System label / Системная метка -->

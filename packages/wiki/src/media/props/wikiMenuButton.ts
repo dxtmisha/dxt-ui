@@ -1,3 +1,5 @@
+import { wikiInformation } from './wikiInformation'
+import { wikiList } from './wikiList'
 import { wikiSelect } from './wikiSelect'
 
 import {
@@ -41,5 +43,12 @@ export const wikiMenuButton: StorybookArgsToList = {
     }
   },
   'menuButton.inputSearchAttrs': wikiSelect['select.inputSearchAttrs'],
-  'menuButton.option': wikiSelect['select.option']
+  'menuButton.labelSeparator': {
+    ...wikiInformation.labelSeparator,
+    demoOptions: {
+      selected: 'task-management'
+    }
+  },
+  'menuButton.option': wikiSelect['select.option'],
+  'menuButton.selectionStyle': wikiList['list.selectionStyle']
 }

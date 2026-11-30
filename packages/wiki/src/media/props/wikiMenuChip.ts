@@ -11,5 +11,7 @@ export const wikiMenuChip: StorybookArgsToList = {
   'menuChip.hideLabelValue': wikiMenuButton['menuButton.hideLabelValue'],
   'menuChip.hideValueIcon': wikiMenuButton['menuButton.hideValueIcon'],
   'menuChip.inputSearchAttrs': wikiMenuButton['menuButton.inputSearchAttrs'],
-  'menuChip.option': wikiMenuButton['menuButton.option']
+  'menuChip.labelSeparator': wikiMenuButton['menuButton.labelSeparator'],
+  'menuChip.option': wikiMenuButton['menuButton.option'],
+  'menuChip.selectionStyle': wikiMenuButton['menuButton.selectionStyle']
 }

@@ -20,7 +20,7 @@ defineOptions({
     <!-- :component-render [!] System label / Системная метка -->
     <template #render="{ args, classDemo }">
     <div :class="classDemo.item">
-  <DesignComponent
+  <D1Breadcrumbs
     v-bind="args"
     :list="args.list ?? [
       { label: 'Home', icon: 'home', href: '#' },

@@ -74,5 +74,6 @@ export const wikiMenu: StorybookArgsToList = {
     ...(wikiList['list.selected'] as StorybookArgsToItem),
     isDemo: false,
     hide: true
-  }
+  },
+  'menu.selectionStyle': wikiList['list.selectionStyle'] as StorybookArgsToItem
 }

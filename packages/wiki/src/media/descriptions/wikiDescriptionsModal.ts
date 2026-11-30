@@ -856,7 +856,7 @@ await waitFor(async () => {
   ai: {
     render: `
 <div :class="classDemo.item">
-  <DesignComponent open v-bind="args">
+  <DesignComponent open v-bind="args" :window-attrs="{ ...args.windowAttrs, embedded: true }">
     <template #default>
       <p>This is a modal dialog.</p>
     </template>

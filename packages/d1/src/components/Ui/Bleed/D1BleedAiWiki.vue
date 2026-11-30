@@ -20,9 +20,9 @@ defineOptions({
     <!-- :component-render [!] System label / Системная метка -->
     <template #render="{ args, classDemo }">
     <div :class="classDemo.item">
-  <DesignComponent v-bind="args">
+  <D1Bleed v-bind="args">
     <p>The component allows content to expand beyond the boundaries of the parent container by applying negative horizontal margins.</p>
-  </DesignComponent>
+  </D1Bleed>
 </div>
     </template>
     <!-- :component-render [!] System label / Системная метка -->

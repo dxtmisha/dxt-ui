@@ -476,10 +476,7 @@ export const wikiStyle: StorybookArgsToList = {
         ru: 'Стиль выбора'
       }
     },
-    isDemo: true,
-    demoOptions: {
-      selected: 'task-management'
-    }
+    isDemo: true
   },
   size: {
     type: StorybookControl.select,

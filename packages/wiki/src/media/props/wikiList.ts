@@ -1,3 +1,5 @@
+import { wikiStyle } from './wikiStyle'
+
 import {
   type StorybookArgsToList,
   StorybookCategory,
@@ -291,5 +293,11 @@ export const wikiList: StorybookArgsToList = {
     },
     isDemo: true,
     demo: 'task-management'
+  },
+  'list.selectionStyle': {
+    ...wikiStyle.selectionStyle,
+    demoOptions: {
+      selected: 'task-management'
+    }
   }
 }

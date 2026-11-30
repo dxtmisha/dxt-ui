@@ -235,10 +235,7 @@ export const wikiInformation: StorybookArgsToList = {
       }
     },
     isDemo: true,
-    demo: ' - ',
-    demoOptions: {
-      selected: 'task-management'
-    }
+    demo: ' - '
   },
   links: {
     type: StorybookControl.object,

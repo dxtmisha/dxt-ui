@@ -259,6 +259,8 @@ export type StorybookComponentsDescriptionItem = {
 
   /** Prompts for AI documentation / Промпты для документации ИИ */
   ai?: {
+    /** Components used in the AI render example / Компоненты, используемые в примере рендеринга ИИ */
+    components?: string[]
     /** AI-generated render example / Пример рендеринга, сгенерированный ИИ */
     render?: string
     /** AI-generated import information / Информация об импорте, сгенерированная ИИ */

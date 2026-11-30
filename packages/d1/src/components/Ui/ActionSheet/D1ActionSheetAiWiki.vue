@@ -21,12 +21,12 @@ defineOptions({
     <!-- :component-render [!] System label / Системная метка -->
     <template #render="{ args, classDemo }">
     <div :class="classDemo.item">
-  <DesignComponent open v-bind="args">
+  <D1ActionSheet open v-bind="args" :window-attrs="{ ...args.windowAttrs, embedded: true }">
     <template #control="{ binds }">
       <DxtTestButton v-bind="binds">Open Menu</DxtTestButton>
     </template>
     <template #default>Content goes here...</template>
-  </DesignComponent>
+  </D1ActionSheet>
 </div>
     </template>
     <!-- :component-render [!] System label / Системная метка -->

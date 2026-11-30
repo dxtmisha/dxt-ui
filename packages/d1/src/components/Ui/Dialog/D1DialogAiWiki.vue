@@ -20,7 +20,7 @@ defineOptions({
     <!-- :component-render [!] System label / Системная метка -->
     <template #render="{ args, classDemo }">
     <div :class="classDemo.item">
-  <DesignComponent embedded open label="Dialog Title" description="This is a description text." v-bind="args"/>
+  <D1Dialog open label="Dialog Title" description="This is a description text." v-bind="args" :window-attrs="{ ...args.windowAttrs, embedded: true }"/>
 </div>
     </template>
     <!-- :component-render [!] System label / Системная метка -->

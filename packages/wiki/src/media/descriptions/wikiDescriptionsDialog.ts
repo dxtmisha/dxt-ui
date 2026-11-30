@@ -385,7 +385,7 @@ await step('Verify buttonOk=null and buttonClose=null omit default action button
   ai: {
     render: `
 <div :class="classDemo.item">
-  <DesignComponent embedded open label="Dialog Title" description="This is a description text." v-bind="args"/>
+  <DesignComponent open label="Dialog Title" description="This is a description text." v-bind="args" :window-attrs="{ ...args.windowAttrs, embedded: true }"/>
 </div>
     `,
     description: `

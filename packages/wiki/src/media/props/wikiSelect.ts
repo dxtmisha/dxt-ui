@@ -1,3 +1,5 @@
+import { wikiStyle } from './wikiStyle'
+
 import {
   type StorybookArgsToList,
   StorybookCategory,
@@ -60,5 +62,11 @@ export const wikiSelect: StorybookArgsToList = {
       ]
     },
     hide: true
+  },
+  'select.selectionStyle': {
+    ...wikiStyle.selectionStyle,
+    demoOptions: {
+      value: 'home'
+    }
   }
 }

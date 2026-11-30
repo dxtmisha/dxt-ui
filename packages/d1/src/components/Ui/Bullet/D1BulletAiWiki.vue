@@ -20,7 +20,7 @@ defineOptions({
     <!-- :component-render [!] System label / Системная метка -->
     <template #render="{ args, classDemo }">
     <div :class="classDemo.item">
-  <DesignComponent
+  <D1Bullet
     v-bind="args"
     :list="['Structured list item one', 'Structured list item two', 'Structured list item three']"
   />

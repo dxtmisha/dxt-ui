@@ -127,11 +127,12 @@ await expect(slotItem).toHaveTextContent('Custom Slot')
     `
   },
   ai: {
+    components: ['Skeleton'],
     render: `
 <div :class="classDemo.item">
-  <Skeleton :active="true">
-    <SkeletonItem v-bind="args" text/>
-  </Skeleton>
+  <DesignSkeleton :active="true">
+    <DesignComponent v-bind="args" text/>
+  </DesignSkeleton>
 </div>
     `,
     description: `

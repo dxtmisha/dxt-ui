@@ -214,6 +214,13 @@ export class DesignComponent extends DesignCommand {
     ) {
       const imports: string[] = []
 
+      if (item.ai.components) {
+        item.ai.components.forEach((component) => {
+          const name = `${design}${component}`
+          imports.push(`import { ${name} } from '../${component}'`)
+        })
+      }
+
       if (item.ai.render) {
         let render = replaceComponentName(
           item.ai.render,
@@ -221,17 +228,21 @@ export class DesignComponent extends DesignCommand {
           fullComponentName
         )
 
-        if (item.ai.render.includes('<button')) {
-          imports.push(`import { DxtTestButton } from '@dxtmisha/test'`)
-          render = replaceComponentName(render, 'button', 'DxtTestButton')
-        }
-
         if (render) {
-          sample.replaceMark('component-render', [
-            '<template #render="{ args, classDemo }">',
-            render,
-            '</template>'
-          ])
+          render = this.toComponentName(render)
+
+          if (item.ai.render.includes('<button')) {
+            imports.push(`import { DxtTestButton } from '@dxtmisha/test'`)
+            render = replaceComponentName(render, 'button', 'DxtTestButton')
+          }
+
+          if (render) {
+            sample.replaceMark('component-render', [
+              '<template #render="{ args, classDemo }">',
+              render,
+              '</template>'
+            ])
+          }
         }
       }
 

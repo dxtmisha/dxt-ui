@@ -17,5 +17,6 @@ export const wikiNavigationList: StorybookArgsToList = {
   'navigationList.list': wikiList['list.list'],
   'navigationList.lite': wikiList['list.lite'],
   'navigationList.liteThreshold': wikiList['list.liteThreshold'],
-  'navigationList.selected': wikiList['list.selected']
+  'navigationList.selected': wikiList['list.selected'],
+  'navigationList.selectionStyle': wikiList['list.selectionStyle']
 }

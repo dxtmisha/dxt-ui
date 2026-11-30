@@ -4,6 +4,7 @@ import { D1SkeletonItem } from './index'
 import { SkeletonItemWikiStorybook } from './wiki'
 
 // :component-import [!] System label / Системная метка
+import { D1Skeleton } from '../Skeleton'
 // :component-import [!] System label / Системная метка
 
 defineOptions({
@@ -20,9 +21,9 @@ defineOptions({
     <!-- :component-render [!] System label / Системная метка -->
     <template #render="{ args, classDemo }">
     <div :class="classDemo.item">
-  <Skeleton :active="true">
+  <D1Skeleton :active="true">
     <D1SkeletonItem v-bind="args" text/>
-  </Skeleton>
+  </D1Skeleton>
 </div>
     </template>
     <!-- :component-render [!] System label / Системная метка -->

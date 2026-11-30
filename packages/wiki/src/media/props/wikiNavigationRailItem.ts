@@ -12,5 +12,6 @@ export const wikiNavigationRailItem: StorybookArgsToList = {
   'navigationRailItem.open': wikiListItem['listItem.open'],
   'navigationRailItem.parent': wikiListItem['listItem.parent'],
   'navigationRailItem.selectedChild': wikiListItem['listItem.selectedChild'],
+  'navigationRailItem.selectionStyle': wikiListItem['listItem.selectionStyle'],
   'navigationRailItem.type': wikiListItem['listItem.type']
 }

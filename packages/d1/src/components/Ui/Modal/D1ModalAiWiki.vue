@@ -20,11 +20,11 @@ defineOptions({
     <!-- :component-render [!] System label / Системная метка -->
     <template #render="{ args, classDemo }">
     <div :class="classDemo.item">
-  <DesignComponent open v-bind="args">
+  <D1Modal open v-bind="args" :window-attrs="{ ...args.windowAttrs, embedded: true }">
     <template #default>
       <p>This is a modal dialog.</p>
     </template>
-  </DesignComponent>
+  </D1Modal>
 </div>
     </template>
     <!-- :component-render [!] System label / Системная метка -->
