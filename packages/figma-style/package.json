@@ -39,7 +39,7 @@
     "@dxtmisha/functional": ">=2.5.0",
     "@dxtmisha/functional-basic": ">=2.2.1",
     "@dxtmisha/zip": ">=0.1.7",
-    "vue": ">=3.5.45"
+    "vue": ">=3.5.46"
   },
   "devDependencies": {},
   "ui-test": true,

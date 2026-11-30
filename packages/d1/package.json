@@ -609,12 +609,12 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "@dxtmisha/constructor": ">=2.0.0",
-    "@dxtmisha/functional": ">=2.4.0",
-    "@dxtmisha/functional-basic": ">=2.2.0",
+    "@dxtmisha/constructor": ">=2.1.0",
+    "@dxtmisha/functional": ">=2.5.0",
+    "@dxtmisha/functional-basic": ">=2.2.1",
     "@dxtmisha/media": ">=1.2.0",
     "@dxtmisha/styles": ">=1.1.0",
-    "vue": ">=3.5.45"
+    "vue": ">=3.5.46"
   },
   "devDependencies": {},
   "sideEffects": [

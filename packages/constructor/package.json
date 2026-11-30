@@ -607,9 +607,9 @@
     "@dxtmisha/media": ">=1.2.0",
     "@dxtmisha/styles": ">=1.1.0",
     "magic-string": ">=1.4.5",
-    "rollup": ">=4.68.3",
-    "vue": ">=3.5.45",
-    "vue-router": ">=5.5.1"
+    "rollup": ">=4.69.1",
+    "vue": ">=3.5.46",
+    "vue-router": ">=5.6.0"
   },
   "sideEffects": false,
   "ui-priority": 300

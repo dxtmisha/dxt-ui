@@ -70,14 +70,14 @@
     "@dxtmisha/functional": ">=2.5.0",
     "@dxtmisha/functional-basic": ">=2.2.1",
     "@dxtmisha/styles": ">=1.1.0",
-    "@storybook/addon-docs": ">=10.6.7",
+    "@storybook/addon-docs": ">=10.6.9",
     "react": ">=19.3.1",
     "react-dom": ">=19.3.1",
-    "vue": ">=3.5.45"
+    "vue": ">=3.5.46"
   },
   "ui-priority": 400,
   "devDependencies": {
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0"
   }
 }

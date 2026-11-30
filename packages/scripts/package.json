@@ -104,10 +104,10 @@
     "sass": ">=1.108.2",
     "typescript": ">=6.0.3",
     "vite-node": ">=6.0.0",
-    "vue": ">=3.5.45"
+    "vue": ">=3.5.46"
   },
   "devDependencies": {
-    "puppeteer": ">=25.17.0"
+    "puppeteer": ">=25.19.0"
   },
   "peerDependencies": {
     "@ai-sdk/xai": ">=5.0.46",

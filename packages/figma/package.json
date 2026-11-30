@@ -62,7 +62,7 @@
   },
   "dependencies": {
     "@dxtmisha/functional-basic": ">=2.2.1",
-    "@figma/plugin-typings": ">=1.142.0"
+    "@figma/plugin-typings": ">=1.143.0"
   },
   "devDependencies": {},
   "sideEffects": false
