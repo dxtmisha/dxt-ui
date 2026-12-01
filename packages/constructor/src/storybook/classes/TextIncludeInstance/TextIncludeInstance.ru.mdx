@@ -1,0 +1,64 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/TextIncludeInstance - Изолированный реестр текстов'/>
+
+# Класс TextIncludeInstance
+
+Класс `TextIncludeInstance` в пакете `@dxtmisha/constructor` реализует изолированный в рамках запроса реактивный реестр (`shallowRef<TextList>`) стандартных UI-текстов компонентов, используемый внутри `TextInclude` через `ServerStorage` для исключения утечек локализации между запросами SSR.
+
+## Ключевые особенности
+
+- **Изолированный реактивный реестр** — хранит все 43 стандартных текста компонентов внутри `shallowRef<TextList>`, обеспечивая безопасную локализацию на каждый SSR-запрос.
+- **Динамические функции-резолверы** — поддерживает как статические строки, так и колбэки `() => string` через `executeFunction`.
+- **Недеструктивное обновление** — `initText()` объединяет частичные переопределения через `getObjectNoUndefined`, сохраняя существующие ключи при `undefined` и блокируя ключи загрязнения прототипа (`__proto__`, `constructor`, `prototype`).
+- **Безопасный поиск собственных свойств** — `getGlobalText()` проверяет наличие ключа через `hasKey()`, исключая чтение унаследованных свойств `Object.prototype`.
+
+## Методы
+
+### Чтение и обновление текстов
+
+#### `getGlobalText`
+
+Возвращает текстовое значение из реестра экземпляра по ключу `TextIndex`, динамически вызывая функции-резолверы.
+
+**Параметры:**
+- `index: TextIndex` — Ключ текста (например, `'cancel'`, `'loading'`, `'search'` или пользовательский ключ).
+
+**Возвращает:** `string | undefined` — Разрешённая строка текста или `undefined`, если ключ отсутствует либо пуст.
+
+```typescript
+import { TextIncludeInstance } from '@dxtmisha/constructor'
+
+const registry = new TextIncludeInstance()
+const cancelLabel = registry.getGlobalText('cancel') // 'Cancel'
+```
+
+#### `initText`
+
+Недеструктивно объединяет частичные переопределения текстов с `list.value` (сохраняя остальные значения по умолчанию и игнорируя `undefined`).
+
+**Параметры:**
+- `texts?: Readonly<Partial<TextList>>` — Частичный словарь статических строк или функций `() => string`.
+
+**Возвращает:** `void`
+
+```typescript
+registry.initText({
+  cancel: 'Отмена',
+  loading: () => 'Загрузка данных...'
+})
+```
+
+## Свойства
+
+- `readonly list: ShallowRef<TextList>` — Реактивная ссылка `shallowRef`, содержащая текущий словарь текстов.
+
+## Типы
+
+### TextValue
+
+- `string | (() => string) | undefined` — Статическая строка текста или динамическая функция-геттер.
+
+### TextList
+
+- `Record<TextIndex, TextValue>` — Словарь, сопоставляющий стандартные ключи `TextIndex` (и произвольные строки) со значениями `TextValue`.

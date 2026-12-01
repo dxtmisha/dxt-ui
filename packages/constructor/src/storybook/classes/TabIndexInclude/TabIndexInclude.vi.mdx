@@ -1,0 +1,115 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/TabIndexInclude - Quản lý tiêu điểm và bẫy Tab'/>
+
+# Lớp TabIndexInclude
+
+Lớp `TabIndexInclude` trong `@dxtmisha/constructor` kế thừa `DesignLifecycleAbstract` để quản lý bẫy tiêu điểm bàn phím chuẩn trợ năng (`Tab` / `Shift+Tab`), đặt tiêu điểm ban đầu và khôi phục tiêu điểm an toàn cho các lớp phủ như `Window` và `MotionTransform`.
+
+## Các tính năng chính
+
+- **Bẫy tiêu điểm chuẩn trợ năng và bảo vệ IME** — xoay vòng `Tab` và `Shift+Tab` giữa phần tử có thể nhận tiêu điểm đầu tiên và cuối cùng đang hiển thị trong vùng chứa, đồng thời bỏ qua phiên gõ `event.isComposing` và trạng thái không hoạt động.
+- **Khôi phục tiêu điểm hỗ trợ Shadow DOM** — lưu `document.activeElement` (bao gồm phần tử đang nhận tiêu điểm trong `ShadowRoot` mở) qua `updateOldElement()` và khôi phục bất đồng bộ qua `requestAnimationFrame` chỉ khi tiêu điểm bị mất về `document.body` hoặc nút đã tách khỏi DOM.
+- **Tiêu điểm dự phòng an toàn cho vùng chứa** — khi vùng chứa không có phần tử con nhận tiêu điểm, tạm thời gán `tabindex="-1"`, đặt tiêu điểm vào vùng chứa và đảm bảo khôi phục thuộc tính `tabindex` ban đầu ở khung hình tiếp theo, khi gọi `reset()`, `destroy()` hoặc đổi vùng chứa.
+- **Hỗ trợ linh hoạt `RefOrNormalOrFunction`** — chấp nhận Vue `Ref`, `ComputedRef`, hàm getter hoặc phần tử `HTMLElement` trực tiếp.
+- **Đẳng cấu SSR và dọn dẹp tự động** — bảo vệ mọi thao tác DOM bằng `isDomRuntime()` và tự động giải phóng trình lắng nghe, khung hình hoạt ảnh và thuộc tính tạm trong `onUnmounted()`.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo trình quản lý bẫy tiêu điểm với tham chiếu vùng chứa đích và các hàm điều kiện kích hoạt tùy chọn.
+
+**Tham số:**
+- `element: RefOrNormalOrFunction<E | undefined>` — Phần tử vùng chứa đích (`Ref`, `ComputedRef`, hàm getter hoặc `HTMLElement` trực tiếp).
+- `active?: () => boolean` — Hàm kiểm soát trạng thái hoạt động của quản lý tiêu điểm (mặc định `() => true`).
+- `activeOpen?: () => boolean` — Hàm kiểm soát việc chuyển tiêu điểm vào vùng chứa khi mở (mặc định `() => true`).
+- `activeClose?: () => boolean` — Hàm kiểm soát việc khôi phục tiêu điểm về `oldElement` khi đóng (mặc định `() => true`).
+
+**Trả về:** `TabIndexInclude<E>` — Thực thể quản lý tiêu điểm đã khởi tạo.
+
+```typescript
+import { ref } from 'vue'
+import { TabIndexInclude } from '@dxtmisha/constructor'
+
+const containerElement = ref<HTMLElement>()
+const tabIndex = new TabIndexInclude(
+  containerElement,
+  () => true,
+  () => true,
+  () => true
+)
+```
+
+### Điều khiển tiêu điểm
+
+#### `goTo`
+
+Hủy khung hình đặt lại tiêu điểm đang chờ (nếu có), chuyển tiêu điểm sang phần tử con nhận tiêu điểm đầu tiên (hoặc tạm thời đặt tiêu điểm lên chính vùng chứa) và kích hoạt trình lắng nghe `keydown` trên `document.body`.
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể `TabIndexInclude` hiện tại để gọi nối tiếp.
+
+```typescript
+tabIndex.updateOldElement()
+tabIndex.goTo()
+```
+
+#### `reset`
+
+Hủy các khung hình đang chờ, khôi phục thuộc tính `tabindex` tạm của vùng chứa, dừng trình lắng nghe `keydown` và lên lịch khôi phục tiêu điểm về `oldElement` qua `requestAnimationFrame` khi `active()` và `activeClose()` đều bật.
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể `TabIndexInclude` hiện tại để gọi nối tiếp.
+
+```typescript
+tabIndex.reset()
+```
+
+#### `toggle`
+
+Bật hoặc tắt quản lý tiêu điểm bằng cách gọi `goTo()` khi `status` là `true` hoặc `reset()` khi là `false`.
+
+**Tham số:**
+- `status: boolean` — Trạng thái kích hoạt mong muốn.
+
+**Trả về:** `this` — Thực thể `TabIndexInclude` hiện tại để gọi nối tiếp.
+
+```typescript
+tabIndex.toggle(isOpen.value)
+```
+
+### Truy vấn phần tử và vòng đời
+
+- `updateOldElement(): void` — Lưu phần tử đang nhận tiêu điểm hiện tại (bao gồm phần tử bên trong `ShadowRoot` mở) để khôi phục sau đó.
+- `findFirstElement(): HTMLElement | undefined` — Tìm phần tử nhận tiêu điểm đầu tiên đang hiển thị, không bị vô hiệu hóa và không nằm trong `[inert]` bên trong vùng chứa.
+- `findLastElement(): HTMLElement | undefined` — Tìm phần tử nhận tiêu điểm cuối cùng đang hiển thị, không bị vô hiệu hóa và không nằm trong `[inert]` bên trong vùng chứa.
+- `destroy(): this` — Hủy các khung hình hoạt ảnh đang chờ, khôi phục `tabindex` tạm, xóa `oldElement`, dừng và giải phóng trình lắng nghe `keydown` toàn cục.
+- `onUnmounted: () => void` — Hook của `DesignLifecycleAbstract` tự động gọi `destroy()` khi thành phần bị gỡ bỏ.
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`TabIndexInclude` được tích hợp trong `Window` và `MotionTransform` thông qua `DesignLogicAbstract.constructorItems`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { TabIndexInclude } from '@dxtmisha/constructor'
+
+export class CustomOverlay extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    tabIndex: {
+      item: TabIndexInclude,
+      parameters: () => [
+        () => this.i('element').getBody(),
+        undefined,
+        () => Boolean(this.props.autoTabIndex),
+        () => !this.props.disableFocusReturn
+      ]
+    }
+  }
+}
+```

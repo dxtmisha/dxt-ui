@@ -1,0 +1,79 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/TextInclude - Помощник текстов и локализации компонентов'/>
+
+# Класс TextInclude
+
+Класс `TextInclude` в пакете `@dxtmisha/constructor` разрешает локализованные UI-тексты компонентов с приоритетом локальных свойств компонента (обычные/реактивные объекты, `Ref` или геттеры) и откатом к изолированному в рамках SSR-запроса реестру `TextIncludeInstance` в `ServerStorage`.
+
+## Ключевые особенности
+
+- **Единая система текстов компонентов** — предоставляет 43 типизированных геттера (`actions`, `cancel`, `close`, `loading`, `search`, `max`, `min` и др.), связанных со свойствами `text*` и глобальными значениями по умолчанию.
+- **Изоляция SSR-запросов** — хранит глобальное состояние в `TextIncludeInstance` через `ServerStorage` (`__ui:text-include-instance__`), исключая утечку переводов между запросами.
+- **Поддержка `RefOrNormalOrFunction`** — принимает обычные/реактивные объекты свойств, Vue `Ref` и функции-геттеры, а также динамические значения `() => string`.
+- **Безопасное кэширование резолверов** — лениво кэширует функции-геттеры в `this.texts` с проверкой собственных свойств через `hasKey`, предотвращая коллизии с цепочкой прототипов.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует помощник текстов с необязательным объектом свойств компонента.
+
+**Параметры:**
+- `props?: RefOrNormalOrFunction<Readonly<TextAllPropsInclude> | undefined>` — Объект свойств компонента, `Ref` или функция-геттер.
+
+**Возвращает:** `TextInclude` — Инициализированный экземпляр помощника текстов.
+
+```typescript
+import { TextInclude } from '@dxtmisha/constructor'
+
+const text = new TextInclude(props)
+const cancelLabel = text.cancel
+```
+
+### Статическое управление реестром
+
+- `static get list(): ShallowRef<TextList>` — Возвращает реактивный `ShallowRef<TextList>` текущего экземпляра `TextIncludeInstance`.
+- `static getObject(): TextIncludeInstance` — Возвращает изолированный в рамках запроса экземпляр `TextIncludeInstance` из `ServerStorage`.
+- `static initText(texts?: Readonly<Partial<TextList>>): void` — Недеструктивно объединяет частичные глобальные переопределения текстов с реестром текущего запроса.
+
+### Динамическое разрешение
+
+#### `get`
+
+Возвращает текстовое значение по имени свойства `text*` (например, `'textCancel'`, `'textLoading'`), отдавая приоритет локальному значению и используя глобальный реестр как fallback.
+
+**Параметры:**
+- `name: keyof TextAllPropsInclude` — Имя текстового свойства компонента (`textActions`, `textCancel` и т.д.).
+
+**Возвращает:** `string | undefined` — Разрешённая строка текста или `undefined`.
+
+```typescript
+const label = text.get('textCancel')
+```
+
+### Стандартные геттеры текстов
+
+Все 43 стандартных текстовых свойства доступны как геттеры в алфавитном порядке (сопоставление `text<Name>` -> `<name>`):
+
+- `actions`, `am`, `breadcrumb`, `cancel`, `change`, `characterLimit`, `characterRemaining`, `close`, `copiedClipboard`, `crop`, `decrement`, `delete`, `deleteConfirm`, `dropzone`, `edit`, `entriesMatch`, `error`, `first`, `hide`, `increment`, `info`, `invalidPhone`, `last`, `loading`, `loadingFile`, `max`, `min`, `more`, `morePrev`, `next`, `notFound`, `notifications`, `ok`, `page`, `pagination`, `pm`, `previous`, `retry`, `rowsPerPage`, `search`, `show`, `symbol`, `uploadSuccess`
+
+## Архитектура интеграции с оркестратором
+
+Конструкторы подключают `TextInclude` через `DesignLogicAbstract.constructorItems` вместо прямого использования `useTranslate`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { TextInclude } from '@dxtmisha/constructor'
+
+export class CustomComponent extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    text: {
+      item: TextInclude,
+      parameters: () => [this.props]
+    }
+  }
+}
+```

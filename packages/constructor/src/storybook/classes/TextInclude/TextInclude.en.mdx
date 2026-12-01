@@ -1,0 +1,79 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/TextInclude - Component Text & Localization Helper'/>
+
+# TextInclude Class
+
+The `TextInclude` class in `@dxtmisha/constructor` resolves localized UI texts for components by prioritizing local component props (plain/reactive objects, `Ref`, or getter functions) and falling back to a request-isolated global `TextIncludeInstance` registry stored in `ServerStorage`.
+
+## Key Features
+
+- **Unified Component Text System** — exposes 43 typed getters (`actions`, `cancel`, `close`, `loading`, `search`, `max`, `min`, etc.) backed by `text*` component props and global defaults.
+- **Request-Isolated SSR Storage** — delegates global state to `TextIncludeInstance` via `ServerStorage` (`__ui:text-include-instance__`), preventing cross-request localization leaks in SSR.
+- **Flexible `RefOrNormalOrFunction` Props** — accepts plain/reactive props objects, Vue `Ref`, or getter functions, plus dynamic `() => string` text values.
+- **Cached Own-Property Lookup** — lazily caches per-property resolver closures inside `this.texts` using own-property checks (`hasKey`), preventing prototype-chain collisions.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the text helper with optional component text properties.
+
+**Parameters:**
+- `props?: RefOrNormalOrFunction<Readonly<TextAllPropsInclude> | undefined>` — Component properties object, `Ref`, or getter function.
+
+**Returns:** `TextInclude` — Initialized text helper instance.
+
+```typescript
+import { TextInclude } from '@dxtmisha/constructor'
+
+const text = new TextInclude(props)
+const cancelLabel = text.cancel
+```
+
+### Static Registry Management
+
+- `static get list(): ShallowRef<TextList>` — Returns the reactive `ShallowRef<TextList>` of the current request's `TextIncludeInstance`.
+- `static getObject(): TextIncludeInstance` — Returns the request-isolated `TextIncludeInstance` from `ServerStorage`.
+- `static initText(texts?: Readonly<Partial<TextList>>): void` — Merges partial global text overrides non-destructively into the active request's registry.
+
+### Dynamic Resolution
+
+#### `get`
+
+Resolves a text value by its `text*` prop key (e.g., `'textCancel'`, `'textLoading'`), prioritizing the local prop value and falling back to the global registry.
+
+**Parameters:**
+- `name: keyof TextAllPropsInclude` — Component text property name (`textActions`, `textCancel`, etc.).
+
+**Returns:** `string | undefined` — Resolved text string or `undefined`.
+
+```typescript
+const label = text.get('textCancel')
+```
+
+### Standard Text Getters
+
+All 43 standard text properties are exposed as readonly getters mapping `text<Name>` to `<name>` in alphabetical order:
+
+- `actions`, `am`, `breadcrumb`, `cancel`, `change`, `characterLimit`, `characterRemaining`, `close`, `copiedClipboard`, `crop`, `decrement`, `delete`, `deleteConfirm`, `dropzone`, `edit`, `entriesMatch`, `error`, `first`, `hide`, `increment`, `info`, `invalidPhone`, `last`, `loading`, `loadingFile`, `max`, `min`, `more`, `morePrev`, `next`, `notFound`, `notifications`, `ok`, `page`, `pagination`, `pm`, `previous`, `retry`, `rowsPerPage`, `search`, `show`, `symbol`, `uploadSuccess`
+
+## Orchestrator Integration Architecture
+
+Constructors register `TextInclude` via `DesignLogicAbstract.constructorItems` instead of calling `useTranslate` directly:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { TextInclude } from '@dxtmisha/constructor'
+
+export class CustomComponent extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    text: {
+      item: TextInclude,
+      parameters: () => [this.props]
+    }
+  }
+}
+```

@@ -1,10 +1,13 @@
-import { getCurrentInstance, h, inject, Teleport, type VNode, unref } from 'vue'
+import { getCurrentInstance, h, inject, Teleport, type VNode } from 'vue'
 import {
   type ConstrBind,
   domQuerySelector,
+  executeFunctionRef,
+  isArray,
+  isString,
   type RawChildren,
   type RawSlots,
-  type RefOrNormal
+  type RefOrNormalOrFunction
 } from '@dxtmisha/functional'
 
 /** Default teleport target name / Имя цели телепортации по умолчанию */
@@ -21,18 +24,18 @@ const TELEPORT_BODY_KEY = '__ui-teleport-ssr-body__'
  */
 export class TeleportInclude {
   /** SSR teleport target identifier / Идентификатор цели телепортации SSR */
-  protected toSsr: RefOrNormal<string> = getCurrentInstance()
-    ? inject<RefOrNormal<string>>(TELEPORT_BODY_KEY, TELEPORT_BODY_NAME)
+  protected readonly toSsr: RefOrNormalOrFunction<string | undefined> = getCurrentInstance()
+    ? inject<RefOrNormalOrFunction<string | undefined>>(TELEPORT_BODY_KEY, TELEPORT_BODY_NAME)
     : TELEPORT_BODY_NAME
 
   /**
-   * Constructor
+   * Constructor for initializing TeleportInclude properties.
    *
-   * Конструктор
-   * @param toDefault default teleport target / цель телепортации по умолчанию
+   * Конструктор для инициализации свойств TeleportInclude.
+   * @param toDefault default teleport target selector, ref, or getter / селектор, ref или геттер цели телепортации по умолчанию
    */
   constructor(
-    protected readonly toDefault: RefOrNormal<string> = TELEPORT_BODY_NAME
+    protected readonly toDefault: RefOrNormalOrFunction<string | undefined> = TELEPORT_BODY_NAME
   ) {
   }
 
@@ -43,10 +46,10 @@ export class TeleportInclude {
    * @returns teleport target selector / селектор цели телепортации
    */
   get to(): string {
-    const to = unref(this.toDefault)
+    const to = executeFunctionRef(this.toDefault)?.trim()
 
-    if (to === TELEPORT_BODY_NAME) {
-      return unref(this.toSsr)
+    if (!to || to === TELEPORT_BODY_NAME) {
+      return executeFunctionRef(this.toSsr)?.trim() || TELEPORT_BODY_NAME
     }
 
     return to
@@ -59,7 +62,11 @@ export class TeleportInclude {
    * @param element element to check / элемент для проверки
    * @returns true if the element is a teleport item, false otherwise / true, если элемент является элементом телепорта, иначе false
    */
-  isTeleportElement(element: HTMLElement): boolean {
+  isTeleportElement(element?: Element | null): boolean {
+    if (!element) {
+      return false
+    }
+
     return domQuerySelector(this.to) === element
   }
 
@@ -75,14 +82,24 @@ export class TeleportInclude {
     slotsChildren?: RawChildren | RawSlots,
     props: ConstrBind = {}
   ): VNode[] {
-    if (slotsChildren) {
+    if (
+      slotsChildren !== undefined
+      && slotsChildren !== null
+      && slotsChildren !== ''
+      && slotsChildren !== false
+      && (!isArray(slotsChildren) || slotsChildren.length > 0)
+    ) {
+      const to = isString(props.to)
+        ? props.to.trim()
+        : props.to
+
       return [
         h(
           Teleport,
           {
             ...props,
-            key: 'teleport',
-            to: this.to
+            key: props.key ?? 'teleport',
+            to: to || this.to
           },
           slotsChildren
         )

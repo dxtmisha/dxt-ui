@@ -1,0 +1,64 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/TextIncludeInstance - Request-Isolated Text Registry'/>
+
+# TextIncludeInstance Class
+
+The `TextIncludeInstance` class in `@dxtmisha/constructor` provides a request-isolated reactive registry (`shallowRef<TextList>`) of default component UI texts, used under the hood by `TextInclude` via `ServerStorage` to prevent cross-request SSR translation leaks.
+
+## Key Features
+
+- **Request-Isolated Reactive Registry** — stores all 43 default component labels inside a `shallowRef<TextList>`, enabling safe per-request localization in SSR environments.
+- **Dynamic Function Resolvers** — evaluates both static strings and `() => string` resolver callbacks via `executeFunction`.
+- **Non-Destructive Overrides** — `initText()` merges partial overrides through `getObjectNoUndefined`, ignoring `undefined` values and filtering prototype pollution keys (`__proto__`, `constructor`, `prototype`).
+- **Own-Property Lookup Safety** — `getGlobalText()` validates keys via `hasKey()`, preventing inherited `Object.prototype` properties from leaking or executing.
+
+## Methods
+
+### Reading & Updating Texts
+
+#### `getGlobalText`
+
+Resolves a text value from the instance's registry by its `TextIndex` key, executing function resolvers dynamically.
+
+**Parameters:**
+- `index: TextIndex` — Text key (e.g. `'cancel'`, `'loading'`, `'search'`, or a custom key).
+
+**Returns:** `string | undefined` — Resolved text string, or `undefined` if missing or empty.
+
+```typescript
+import { TextIncludeInstance } from '@dxtmisha/constructor'
+
+const registry = new TextIncludeInstance()
+const cancelLabel = registry.getGlobalText('cancel') // 'Cancel'
+```
+
+#### `initText`
+
+Merges partial text overrides into `list.value` non-destructively (preserving untouched defaults and ignoring `undefined` entries).
+
+**Parameters:**
+- `texts?: Readonly<Partial<TextList>>` — Partial dictionary of static strings or `() => string` callbacks.
+
+**Returns:** `void`
+
+```typescript
+registry.initText({
+  cancel: 'Abort',
+  loading: () => 'Loading data...'
+})
+```
+
+## Properties
+
+- `readonly list: ShallowRef<TextList>` — Reactive shallow reference holding the current text dictionary.
+
+## Types
+
+### TextValue
+
+- `string | (() => string) | undefined` — Static text string or dynamic getter function.
+
+### TextList
+
+- `Record<TextIndex, TextValue>` — Dictionary mapping standard `TextIndex` keys (and custom string keys) to `TextValue`.

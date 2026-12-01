@@ -1,0 +1,115 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/TabIndexInclude - Focus Trap & Tab Index Management'/>
+
+# TabIndexInclude Class
+
+The `TabIndexInclude` class in `@dxtmisha/constructor` extends `DesignLifecycleAbstract` to manage accessible keyboard focus trapping (`Tab` / `Shift+Tab`), initial focus placement, and safe focus restoration for overlays such as `Window` and `MotionTransform`.
+
+## Key Features
+
+- **Accessible Focus Trap & IME Safety** — wraps `Tab` and `Shift+Tab` cyclically between the first and last visible focusable elements inside a container while ignoring `event.isComposing` IME sessions and inactive states.
+- **Shadow DOM-Aware Focus Restoration** — captures `document.activeElement` (including open `ShadowRoot` active elements) via `updateOldElement()` and restores focus asynchronously via `requestAnimationFrame` only when focus is lost to `document.body` or a detached node.
+- **Safe Container Fallback Focus** — when a container has no focusable children, temporarily applies `tabindex="-1"`, focuses the container, and guarantees restoration of the original `tabindex` attribute on the next frame, `reset()`, `destroy()`, or container switch.
+- **Flexible `RefOrNormalOrFunction` Container Binding** — accepts Vue `Ref`, `ComputedRef`, getter callbacks, or direct `HTMLElement` instances.
+- **SSR Isomorphism & Automatic Teardown** — guards all browser DOM calls with `isDomRuntime()` and disposes listeners, pending animation frames, and temporary attributes automatically on `onUnmounted()`.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the focus trap manager with a target container reference and optional activation gates.
+
+**Parameters:**
+- `element: RefOrNormalOrFunction<E | undefined>` — Target container element (`Ref`, `ComputedRef`, getter callback, or direct `HTMLElement`).
+- `active?: () => boolean` — Callback controlling whether focus management is active (default `() => true`).
+- `activeOpen?: () => boolean` — Callback controlling whether focus is moved into the container on open (default `() => true`).
+- `activeClose?: () => boolean` — Callback controlling whether focus is restored to `oldElement` on close (default `() => true`).
+
+**Returns:** `TabIndexInclude<E>` — Initialized focus manager instance.
+
+```typescript
+import { ref } from 'vue'
+import { TabIndexInclude } from '@dxtmisha/constructor'
+
+const containerElement = ref<HTMLElement>()
+const tabIndex = new TabIndexInclude(
+  containerElement,
+  () => true,
+  () => true,
+  () => true
+)
+```
+
+### Focus Control
+
+#### `goTo`
+
+Cancels any pending focus reset frame, moves focus to the first focusable descendant (or temporarily focuses the container itself), and starts the `keydown` trap listener on `document.body`.
+
+**Parameters:** None.
+
+**Returns:** `this` — Current `TabIndexInclude` instance for chaining.
+
+```typescript
+tabIndex.updateOldElement()
+tabIndex.goTo()
+```
+
+#### `reset`
+
+Cancels pending frames, restores any temporary container `tabindex`, stops the `keydown` trap listener, and schedules focus restoration to `oldElement` via `requestAnimationFrame` when `active()` and `activeClose()` are enabled.
+
+**Parameters:** None.
+
+**Returns:** `this` — Current `TabIndexInclude` instance for chaining.
+
+```typescript
+tabIndex.reset()
+```
+
+#### `toggle`
+
+Activates or deactivates focus management by delegating to `goTo()` when `status` is `true` or `reset()` when `false`.
+
+**Parameters:**
+- `status: boolean` — Target activation state.
+
+**Returns:** `this` — Current `TabIndexInclude` instance for chaining.
+
+```typescript
+tabIndex.toggle(isOpen.value)
+```
+
+### Element Queries & Lifecycle
+
+- `updateOldElement(): void` — Captures the currently focused element (including active elements inside an open `ShadowRoot`) for later restoration.
+- `findFirstElement(): HTMLElement | undefined` — Finds the first visible, enabled, non-`inert` focusable element inside the container.
+- `findLastElement(): HTMLElement | undefined` — Finds the last visible, enabled, non-`inert` focusable element inside the container.
+- `destroy(): this` — Cancels pending animation frames, restores temporary `tabindex`, clears `oldElement`, and stops and releases the global `keydown` listener.
+- `onUnmounted: () => void` — `DesignLifecycleAbstract` hook that automatically calls `destroy()` on component unmount.
+
+## Orchestrator Integration Architecture
+
+`TabIndexInclude` is wired inside `Window` and `MotionTransform` via `DesignLogicAbstract.constructorItems`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { TabIndexInclude } from '@dxtmisha/constructor'
+
+export class CustomOverlay extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    tabIndex: {
+      item: TabIndexInclude,
+      parameters: () => [
+        () => this.i('element').getBody(),
+        undefined,
+        () => Boolean(this.props.autoTabIndex),
+        () => !this.props.disableFocusReturn
+      ]
+    }
+  }
+}
+```

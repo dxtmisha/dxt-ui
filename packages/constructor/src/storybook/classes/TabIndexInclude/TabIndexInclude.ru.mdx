@@ -1,0 +1,115 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/TabIndexInclude - Управление фокусом и ловушка Tab'/>
+
+# Класс TabIndexInclude
+
+Класс `TabIndexInclude` в пакете `@dxtmisha/constructor` наследует `DesignLifecycleAbstract` и обеспечивает доступное удержание клавиатурного фокуса (`Tab` / `Shift+Tab`), начальную установку фокуса и безопасный возврат фокуса для всплывающих слоёв (`Window`, `MotionTransform`).
+
+## Ключевые особенности
+
+- **Доступная ловушка фокуса и защита IME** — циклически переводит фокус по `Tab` и `Shift+Tab` между первым и последним видимым фокусируемым элементом контейнера, игнорируя сессии ввода `event.isComposing` и неактивное состояние.
+- **Возврат фокуса с поддержкой Shadow DOM** — сохраняет `document.activeElement` (включая активные элементы внутри открытого `ShadowRoot`) через `updateOldElement()` и возвращает фокус асинхронно в `requestAnimationFrame` только при потере фокуса в `document.body` или удалённый узел.
+- **Безопасный резервный фокус контейнера** — при отсутствии фокусируемых потомков временно выставляет `tabindex="-1"`, фокусирует контейнер и гарантированно восстанавливает исходный `tabindex` в следующем кадре, при `reset()`, `destroy()` или смене контейнера.
+- **Поддержка `RefOrNormalOrFunction`** — принимает `Ref`, `ComputedRef`, функции-геттеры и прямые DOM-элементы `HTMLElement`.
+- **SSR-изоморфизм и автоматическая очистка** — защищает обращения к DOM через `isDomRuntime()` и автоматически освобождает слушатели, кадры анимации и временные атрибуты в `onUnmounted()`.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует менеджер фокуса ссылкой на целевой контейнер и необязательными функциями-условиями активации.
+
+**Параметры:**
+- `element: RefOrNormalOrFunction<E | undefined>` — Целевой элемент-контейнер (`Ref`, `ComputedRef`, функция-геттер или прямой `HTMLElement`).
+- `active?: () => boolean` — Колбэк активности управления фокусом (по умолчанию `() => true`).
+- `activeOpen?: () => boolean` — Колбэк разрешения перевода фокуса при открытии (по умолчанию `() => true`).
+- `activeClose?: () => boolean` — Колбэк разрешения возврата фокуса на `oldElement` при закрытии (по умолчанию `() => true`).
+
+**Возвращает:** `TabIndexInclude<E>` — Инициализированный экземпляр менеджера фокуса.
+
+```typescript
+import { ref } from 'vue'
+import { TabIndexInclude } from '@dxtmisha/constructor'
+
+const containerElement = ref<HTMLElement>()
+const tabIndex = new TabIndexInclude(
+  containerElement,
+  () => true,
+  () => true,
+  () => true
+)
+```
+
+### Управление фокусом
+
+#### `goTo`
+
+Отменяет ожидающий кадр сброса фокуса, переводит фокус на первый фокусируемый потомок (или временно фокусирует сам контейнер) и запускает слушатель `keydown` на `document.body`.
+
+**Параметры:** Нет.
+
+**Возвращает:** `this` — Текущий экземпляр `TabIndexInclude` для цепочки вызовов.
+
+```typescript
+tabIndex.updateOldElement()
+tabIndex.goTo()
+```
+
+#### `reset`
+
+Отменяет ожидающие кадры анимации, восстанавливает временный `tabindex` контейнера, останавливает слушатель `keydown` и при активных `active()` и `activeClose()` планирует возврат фокуса на `oldElement` через `requestAnimationFrame`.
+
+**Параметры:** Нет.
+
+**Возвращает:** `this` — Текущий экземпляр `TabIndexInclude` для цепочки вызовов.
+
+```typescript
+tabIndex.reset()
+```
+
+#### `toggle`
+
+Включает или отключает управление фокусом, вызывая `goTo()` при `status === true` и `reset()` при `false`.
+
+**Параметры:**
+- `status: boolean` — Целевой статус активности.
+
+**Возвращает:** `this` — Текущий экземпляр `TabIndexInclude` для цепочки вызовов.
+
+```typescript
+tabIndex.toggle(isOpen.value)
+```
+
+### Поиск элементов и жизненный цикл
+
+- `updateOldElement(): void` — Сохраняет текущий сфокусированный элемент (включая активные элементы внутри открытого `ShadowRoot`) для последующего возврата фокуса.
+- `findFirstElement(): HTMLElement | undefined` — Возвращает первый видимый, активный и не находящийся в `[inert]` фокусируемый элемент внутри контейнера.
+- `findLastElement(): HTMLElement | undefined` — Возвращает последний видимый, активный и не находящийся в `[inert]` фокусируемый элемент внутри контейнера.
+- `destroy(): this` — Отменяет ожидающие кадры анимации, восстанавливает временный `tabindex`, очищает `oldElement`, останавливает и освобождает глобальный слушатель `keydown`.
+- `onUnmounted: () => void` — Хук `DesignLifecycleAbstract`, автоматически вызывающий `destroy()` при размонтировании компонента.
+
+## Архитектура интеграции с оркестратором
+
+`TabIndexInclude` подключается в конструкторах `Window` и `MotionTransform` через `DesignLogicAbstract.constructorItems`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { TabIndexInclude } from '@dxtmisha/constructor'
+
+export class CustomOverlay extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    tabIndex: {
+      item: TabIndexInclude,
+      parameters: () => [
+        () => this.i('element').getBody(),
+        undefined,
+        () => Boolean(this.props.autoTabIndex),
+        () => !this.props.disableFocusReturn
+      ]
+    }
+  }
+}
+```

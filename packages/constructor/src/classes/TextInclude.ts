@@ -1,5 +1,12 @@
 import { type ShallowRef } from 'vue'
-import { executeFunction, ServerStorage, toCamelCase } from '@dxtmisha/functional'
+import {
+  executeFunction,
+  executeFunctionRef,
+  hasKey,
+  type RefOrNormalOrFunction,
+  ServerStorage,
+  toCamelCase
+} from '@dxtmisha/functional'
 
 import { TextIncludeInstance } from './TextIncludeInstance'
 
@@ -37,7 +44,7 @@ export class TextInclude {
    * Инициализация глобальных текстов.
    * @param texts List of texts / Список текстов
    */
-  static initText(texts: Partial<TextList>): void {
+  static initText(texts?: Readonly<Partial<TextList>>): void {
     this.getObject().initText(texts)
   }
 
@@ -45,13 +52,13 @@ export class TextInclude {
   readonly texts: Record<string, () => (string | undefined)> = {}
 
   /**
-   * Constructor for TextInclude class.
+   * Constructor for initializing TextInclude properties.
    *
-   * Конструктор для класса TextInclude.
-   * @param props Component properties / Свойства компонента
+   * Конструктор для инициализации свойств TextInclude.
+   * @param props component properties, ref, or getter / свойства компонента, ref или геттер
    */
   constructor(
-    protected readonly props?: TextAllPropsInclude
+    protected readonly props?: RefOrNormalOrFunction<Readonly<TextAllPropsInclude> | undefined>
   ) {
   }
 
@@ -278,15 +285,30 @@ export class TextInclude {
    * @returns resolved text value / полученное текстовое значение
    */
   get(name: keyof TextAllPropsInclude): string | undefined {
-    if (!(name in this.texts)) {
+    let getter = hasKey(this.texts, name)
+      ? this.texts[name]
+      : undefined
+
+    if (!getter) {
       const code = toCamelCase(
         String(name).replace(/^text/, '')
       )
 
-      this.texts[name] = () => this.getText(code, this.props?.[name])
+      getter = () => this.getText(code, this.getProps()?.[name])
+      this.texts[name] = getter
     }
 
-    return this.texts[name]()
+    return getter()
+  }
+
+  /**
+   * Returns properties resolving functions or refs if needed.
+   *
+   * Возвращает свойства, разрешая функции или ссылки при необходимости.
+   * @returns resolved text properties / разрешённые текстовые свойства
+   */
+  protected getProps(): Readonly<TextAllPropsInclude> | undefined {
+    return executeFunctionRef(this.props)
   }
 
   /**

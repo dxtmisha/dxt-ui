@@ -1,0 +1,79 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/TouchEventInclude - Trình xử lý cử chỉ chạm và chuột'/>
+
+# Lớp TouchEventInclude
+
+Lớp `TouchEventInclude` trong `@dxtmisha/constructor` xử lý cử chỉ kéo chạm và chuột với phát hiện hướng vuốt đối xứng (ngưỡng `±80px`), đồng bộ hóa biến CSS (`--sys-touch-start-x/y`, `--sys-touch-move-x/y`), an toàn tránh xung đột bất đồng bộ và dọn dẹp bộ hẹn giờ sạch sẽ.
+
+## Các tính năng chính
+
+- **Bộ xử lý chạm và chuột thống nhất** — cung cấp các đối tượng `onTouch` (`onTouchstart`, `onTouchmove`, `onTouchend`, `onTouchcancel`) và `onMouse` (`onMousedown`, `onMousemove`, `onMouseup`) với kiểm tra thoát sớm khi di chuyển mà chưa nhấn.
+- **Phát hiện hướng đối xứng** — phân loại độ lệch ngang (`'left'` / `'right'` / `'none'`) và dọc (`'top'` / `'bottom'` / `'none'`) đối xứng tại ngưỡng `±80px`.
+- **Hỗ trợ đích HTML và SVG** — phân giải theo `Ref<HTMLElement | undefined>` hoặc phần tử tổ tiên `[data-touch]` gần nhất từ mọi `Element` (bao gồm biểu tượng `<svg>` / `<path>`), đồng thời lưu đệm phần tử đang hoạt động để đặt lại sạch khi thả tay ngoài `[data-touch]`.
+- **An toàn tranh chấp bất đồng bộ và đặt lại trễ** — hỗ trợ hàm gọi lại `move` / `end` đồng bộ và bất đồng bộ qua `executePromise` cùng bộ đếm chuỗi cử chỉ đơn điệu để loại bỏ kết quả cũ; trì hoãn xóa biến CSS `400ms` khi `end` trả về `false` sau khi di chuyển.
+- **Dọn dẹp tường minh (`destroy()`) và an toàn SSR** — bảo vệ kiểm tra DOM bằng `isDomRuntime()` và cung cấp `destroy()` để hủy bộ hẹn giờ, xóa trạng thái phản hồi và biến CSS ngay lập tức.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo trình xử lý cử chỉ chạm và chuột với các hàm gọi lại vòng đời và tham chiếu phần tử đích tùy chọn.
+
+**Tham số:**
+- `start?: (mouse: TouchEventClient, touche?: Touch) => void` — Hàm gọi lại tùy chọn khi bắt đầu cử chỉ.
+- `move?: TouchEventCallback` — Hàm gọi lại đồng bộ/bất đồng bộ tùy chọn khi di chuyển; trả về `false` sẽ bỏ qua cập nhật `--sys-touch-move-x/y`.
+- `end?: TouchEventCallback` — Hàm gọi lại đồng bộ/bất đồng bộ tùy chọn khi kết thúc cử chỉ; trả về `false` sẽ trì hoãn xóa biến CSS `400ms`.
+- `element?: Ref<HTMLElement | undefined>` — Tham chiếu phần tử đích tùy chọn (mặc định tìm phần tử tổ tiên `[data-touch]` gần nhất).
+
+**Trả về:** `TouchEventInclude` — Thực thể xử lý cử chỉ đã khởi tạo.
+
+```typescript
+import { TouchEventInclude } from '@dxtmisha/constructor'
+
+const touchEvent = new TouchEventInclude(
+  undefined,
+  (_typeX, _typeY, _clientX, clientY) => clientY >= 0,
+  (_typeX, typeY) => typeY !== 'bottom'
+)
+```
+
+### Vòng đời và dọn dẹp
+
+- `destroy(): this` — Tăng bộ đếm chuỗi cử chỉ, hủy bộ hẹn giờ đặt lại đang chờ, xóa tọa độ phản hồi và gỡ bỏ các thuộc tính CSS `--sys-touch-*` khỏi phần tử đang hoạt động.
+
+## Thuộc tính phản hồi và bộ xử lý
+
+- `readonly touche: Ref<Touch | undefined>` — Điểm chạm `Touch` ban đầu.
+- `readonly toucheMove: Ref<Touch | undefined>` — Điểm chạm `Touch` mới nhất khi đang kéo.
+- `readonly mouse: Ref<TouchEventClient | undefined>` — Tọa độ con trỏ ban đầu `{ x, y }`.
+- `readonly mouseMove: Ref<TouchEventClient | undefined>` — Tọa độ con trỏ mới nhất `{ x, y }` khi đang kéo.
+- `readonly onTouch` — Đối tượng chứa `onTouchstart`, `onTouchmove`, `onTouchend` và `onTouchcancel`.
+- `readonly onMouse` — Đối tượng chứa `onMousedown`, `onMousemove` và `onMouseup`.
+
+## Kiểu dữ liệu
+
+### TouchEventTypeX / TouchEventTypeY
+
+- `TouchEventTypeX`: `'left' | 'right' | 'none'`
+- `TouchEventTypeY`: `'top' | 'bottom' | 'none'`
+
+### TouchEventClient
+
+- `x: number` — Tọa độ hoặc độ lệch theo trục ngang.
+- `y: number` — Tọa độ hoặc độ lệch theo trục dọc.
+
+### TouchEventCallback
+
+- `(typeX: TouchEventTypeX, typeY: TouchEventTypeY, clientX: number, clientY: number, mouse?: TouchEventClient, mouseMove?: TouchEventClient, touche?: Touch, toucheMove?: Touch) => Promise<boolean> | boolean`
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`ActionSheet` khởi tạo lười `TouchEventInclude` khi bật `touchClose` và gắn `onTouch` lên thanh kéo vuốt trong vùng chứa có `data-touch="touch"`:
+
+```typescript
+const binds = touchEvent.onTouch
+// Gắn `{ ...binds }` lên phần tử thanh kéo bên trong vùng chứa `[data-touch]`
+```

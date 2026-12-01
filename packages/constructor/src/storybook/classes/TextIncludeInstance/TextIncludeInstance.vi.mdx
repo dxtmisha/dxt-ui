@@ -1,0 +1,64 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/TextIncludeInstance - Kho văn bản cách ly theo yêu cầu'/>
+
+# Lớp TextIncludeInstance
+
+Lớp `TextIncludeInstance` trong `@dxtmisha/constructor` cung cấp kho lưu trữ phản hồi cách ly theo yêu cầu (`shallowRef<TextList>`) cho các văn bản UI mặc định của thành phần, được `TextInclude` sử dụng thông qua `ServerStorage` để ngăn rò rỉ bản dịch giữa các yêu cầu SSR.
+
+## Các tính năng chính
+
+- **Kho phản hồi cách ly theo yêu cầu** — lưu toàn bộ 43 nhãn mặc định của thành phần trong `shallowRef<TextList>`, hỗ trợ bản địa hóa an toàn cho từng yêu cầu SSR.
+- **Hàm phân giải động** — hỗ trợ cả chuỗi tĩnh lẫn hàm `() => string` thông qua `executeFunction`.
+- **Cập nhật không phá hủy** — `initText()` hợp nhất ghi đè cục bộ qua `getObjectNoUndefined`, giữ nguyên khóa hiện có khi gặp `undefined` và chặn các khóa gây ô nhiễm prototype (`__proto__`, `constructor`, `prototype`).
+- **Tra cứu thuộc tính riêng an toàn** — `getGlobalText()` xác thực khóa qua `hasKey()`, ngăn truy cập các thuộc tính kế thừa từ `Object.prototype`.
+
+## Phương thức
+
+### Đọc và cập nhật văn bản
+
+#### `getGlobalText`
+
+Trả về chuỗi văn bản từ kho của thực thể theo khóa `TextIndex`, tự động gọi hàm phân giải nếu giá trị là hàm.
+
+**Tham số:**
+- `index: TextIndex` — Khóa văn bản (ví dụ `'cancel'`, `'loading'`, `'search'` hoặc khóa tùy chỉnh).
+
+**Trả về:** `string | undefined` — Chuỗi văn bản đã phân giải, hoặc `undefined` nếu không tồn tại hoặc rỗng.
+
+```typescript
+import { TextIncludeInstance } from '@dxtmisha/constructor'
+
+const registry = new TextIncludeInstance()
+const cancelLabel = registry.getGlobalText('cancel') // 'Cancel'
+```
+
+#### `initText`
+
+Hợp nhất các giá trị văn bản ghi đè vào `list.value` một cách không phá hủy (giữ nguyên mặc định khác và bỏ qua các mục `undefined`).
+
+**Tham số:**
+- `texts?: Readonly<Partial<TextList>>` — Từ điển cục bộ gồm chuỗi tĩnh hoặc hàm `() => string`.
+
+**Trả về:** `void`
+
+```typescript
+registry.initText({
+  cancel: 'Hủy',
+  loading: () => 'Đang tải dữ liệu...'
+})
+```
+
+## Thuộc tính
+
+- `readonly list: ShallowRef<TextList>` — Tham chiếu phản hồi `shallowRef` lưu từ điển văn bản hiện tại.
+
+## Kiểu dữ liệu
+
+### TextValue
+
+- `string | (() => string) | undefined` — Chuỗi văn bản tĩnh hoặc hàm getter động.
+
+### TextList
+
+- `Record<TextIndex, TextValue>` — Từ điển ánh xạ các khóa `TextIndex` tiêu chuẩn (và khóa chuỗi tùy chỉnh) tới `TextValue`.

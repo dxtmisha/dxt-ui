@@ -1,0 +1,99 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/SuffixInclude - Suffix Element Rendering Helper'/>
+
+# SuffixInclude Class
+
+The `SuffixInclude` class in `@dxtmisha/constructor` manages visibility checks, stable element identification (`id` and `describedby`), lazy `SkeletonInclude` integration, and virtual DOM rendering for component suffix elements (`suffix` prop and `#suffix` slot).
+
+## Key Features
+
+- **Unified Prop & Slot Presence Detection** — checks both `props.suffix` via `isFilledOrNumber` (supporting numeric `0` and `'0'`) and `#suffix` slot functions via `isFunction`.
+- **Stable ARIA Identification** — generates a deterministic SSR-safe fallback identifier via `getElementId()`, respects custom `props.suffixId`, and exposes `describedby` (`id` when active, `''` otherwise) for `aria-describedby` wiring.
+- **Lazy Skeleton Integration** — resolves `SkeletonInclude` only when `SkeletonInclude.is(props)` is active, avoiding unnecessary skeleton instantiation during normal rendering.
+- **Flexible `RefOrNormalOrFunction` Support** — accepts plain/reactive objects, Vue `Ref`, or getter callbacks for both `props` and `skeleton`.
+- **Safe Escaped Rendering & SSR Isomorphism** — renders `props.suffix` as standard escaped Vue text children with `data-event-type="suffix"` and zero browser API dependencies.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the suffix helper with reactive properties, component naming, optional slots, and optional lazy skeleton resolver.
+
+**Parameters:**
+- `props: RefOrNormalOrFunction<Readonly<SuffixProps & SkeletonPropsInclude>>` — Component properties (plain/reactive object, `Ref`, or getter function).
+- `naming: DesignName` — Component naming helper used to resolve the `__suffix` subclass.
+- `slots?: SuffixSlots` — Optional Vue slots object containing the `suffix` slot.
+- `skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>` — Optional loading skeleton include or resolver.
+
+**Returns:** `SuffixInclude` — Initialized suffix helper instance.
+
+```typescript
+import { DesignName } from '@dxtmisha/functional'
+import { SuffixInclude } from '@dxtmisha/constructor'
+
+const suffix = new SuffixInclude(
+  props,
+  new DesignName('d1.field'),
+  slots,
+  () => skeletonInstance
+)
+```
+
+### Static Checks & State Getters
+
+- `static is(props?: Readonly<SuffixProps>, slots?: SuffixSlots): boolean` — Checks whether `props.suffix` (including `0` and `'0'`) or a `#suffix` slot function is present.
+- `get is(): boolean` — Returns `true` when suffix content is active.
+- `get id(): string` — Returns `props.suffixId` or the generated fallback element ID.
+- `get describedby(): string` — Returns `id` when `is` is `true`, otherwise `''`.
+
+### Rendering
+
+#### `render`
+
+Renders the suffix `<div id="..." class="...__suffix" data-event-type="suffix">` VNode containing `props.suffix` and/or `#suffix` slot content (with skeleton classes when active), or returns `[]` when inactive.
+
+**Parameters:** None.
+
+**Returns:** `VNode[]` — Array with the rendered suffix VNode, or an empty array.
+
+```typescript
+const nodes = suffix.render()
+```
+
+## Types
+
+### SuffixProps
+
+- `suffix?: string | number` — Suffix text or numeric value (including `0` and `'0'`).
+- `suffixId?: string` — Custom identifier for the suffix element.
+
+### SuffixSlots
+
+- `suffix?(props: any): any` — Named `#suffix` slot for custom suffix markup.
+
+## Orchestrator Integration Architecture
+
+`SuffixInclude` is registered lazily in `Field` and `ListItem` via `DesignLogicAbstract.constructorItems`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { SuffixInclude } from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    suffix: {
+      item: SuffixInclude,
+      canCreate: () => SuffixInclude.is(this.props, this.slots),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.slots,
+        () => this.callInstance('skeleton', item => item)
+      ]
+    }
+  }
+}
+```

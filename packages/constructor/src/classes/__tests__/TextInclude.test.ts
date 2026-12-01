@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { reactive, ref } from 'vue'
 import { ServerStorage } from '@dxtmisha/functional'
+
 import { TextInclude } from '../TextInclude'
 import type { TextAllPropsInclude } from '../../types/textTypes'
 
@@ -18,7 +20,7 @@ describe('TextInclude', () => {
     vi.restoreAllMocks()
   })
 
-  describe('Standard functional requirements (Happy path & All 41 getters)', () => {
+  describe('Standard functional requirements (Happy path & All 43 getters)', () => {
     it.each<[keyof TextInclude, keyof TextAllPropsInclude, string]>([
       ['actions', 'textActions', 'Actions'],
       ['am', 'textAm', 'AM'],
@@ -45,6 +47,8 @@ describe('TextInclude', () => {
       ['last', 'textLast', 'Last'],
       ['loading', 'textLoading', 'Loading'],
       ['loadingFile', 'textLoadingFile', 'Uploading your file'],
+      ['max', 'textMax', 'Maximum'],
+      ['min', 'textMin', 'Minimum'],
       ['more', 'textMore', 'Show more'],
       ['morePrev', 'textMorePrev', 'Show previous'],
       ['next', 'textNext', 'Next'],
@@ -85,11 +89,35 @@ describe('TextInclude', () => {
       expectTypeOf(textInclude.ok).toEqualTypeOf<string | undefined>()
     })
 
+    it('should react to Vue ref and getter function props without mutating input objects', () => {
+      const sourceProps: TextAllPropsInclude = { textOk: 'Initial OK' }
+      const propsRef = ref<TextAllPropsInclude | undefined>(sourceProps)
+      const refInclude = new TextInclude(propsRef)
+
+      expect(refInclude.ok).toBe('Initial OK')
+      propsRef.value = { textOk: 'Updated OK' }
+      expect(refInclude.ok).toBe('Updated OK')
+      expect(sourceProps).toEqual({ textOk: 'Initial OK' })
+
+      propsRef.value = undefined
+      expect(refInclude.ok).toBe('OK')
+
+      const state = reactive({ label: 'Start' as string | undefined })
+      const getterInclude = new TextInclude(() => ({ textSearch: state.label }))
+      expect(getterInclude.search).toBe('Start')
+
+      state.label = undefined
+      expect(getterInclude.search).toBe('Search')
+    })
+
     it('should expose static list and initText to update request-scoped global texts', () => {
       expect(TextInclude.list.value.ok).toBe('OK')
 
-      TextInclude.initText({ ok: 'Globalized OK' })
+      TextInclude.initText({ ok: 'Globalized OK' } as const)
       const textInclude = new TextInclude({})
+      expect(textInclude.ok).toBe('Globalized OK')
+
+      TextInclude.initText(undefined)
       expect(textInclude.ok).toBe('Globalized OK')
     })
 
@@ -100,7 +128,7 @@ describe('TextInclude', () => {
     })
   })
 
-  describe('Boundary values, omitted props, and SSR request isolation', () => {
+  describe('Boundary values, prototype safety, omitted props, and SSR request isolation', () => {
     it('should safely handle omitted props in constructor and fall back to global text on empty string', () => {
       const withoutProps = new TextInclude()
       expect(withoutProps.loading).toBe('Loading')
@@ -109,16 +137,28 @@ describe('TextInclude', () => {
       expect(withEmptyString.loading).toBe('Loading')
     })
 
-    it('should isolate global text mutations across separate SSR request contexts', () => {
-      const requestA: Record<string, unknown> = {}
-      const requestB: Record<string, unknown> = {}
+    it('should ignore inherited prototype keys in get() safely', () => {
+      const textInclude = new TextInclude()
 
-      currentRequest = requestA
-      TextInclude.initText({ loading: 'Загрузка (Запрос А)' })
+      expect(textInclude.get('toString' as keyof TextAllPropsInclude)).toBeUndefined()
+      expect(textInclude.get('constructor' as keyof TextAllPropsInclude)).toBeUndefined()
+    })
+
+    it('should isolate global text mutations across separate SSR request contexts and support Unicode', () => {
+      const requestFirst: Record<string, unknown> = {}
+      const requestSecond: Record<string, unknown> = {}
+
+      currentRequest = requestFirst
+      TextInclude.initText({
+        loading: 'Загрузка (Запрос А)',
+        search: 'Tìm kiếm Tiếng Việt 🔍'
+      })
       expect(new TextInclude().loading).toBe('Загрузка (Запрос А)')
+      expect(new TextInclude().search).toBe('Tìm kiếm Tiếng Việt 🔍')
 
-      currentRequest = requestB
+      currentRequest = requestSecond
       expect(new TextInclude().loading).toBe('Loading')
+      expect(new TextInclude().search).toBe('Search')
     })
   })
 })

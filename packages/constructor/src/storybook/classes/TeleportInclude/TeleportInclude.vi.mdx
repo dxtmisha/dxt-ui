@@ -1,0 +1,75 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/TeleportInclude - Trợ giúp dịch chuyển DOM hỗ trợ SSR'/>
+
+# Lớp TeleportInclude
+
+Lớp `TeleportInclude` trong `@dxtmisha/constructor` quản lý việc xác định đích Vue `<Teleport>`, tiêm đích thân thiện SSR qua khóa `__ui-teleport-ssr-body__`, kiểm tra phần tử DOM đích và kết xuất nút ảo cho các thành phần lớp phủ (`Window`, `Tooltip`, `Snackbar`, `MotionTransform`).
+
+## Các tính năng chính
+
+- **Tiêm đích cho SSR** — đọc khóa `__ui-teleport-ssr-body__` khi được khởi tạo trong `setup` của thành phần Vue, định tuyến đích mặc định `'body'` tới vùng chứa SSR dùng chung (như `'#teleports'`).
+- **Dự phòng bộ chọn không rỗng an toàn** — cắt khoảng trắng thừa và tự động quay về `'body'` khi đích mặc định hoặc đích được tiêm bị rỗng, chỉ chứa khoảng trắng hoặc `undefined`.
+- **Hỗ trợ linh hoạt `RefOrNormalOrFunction`** — chấp nhận chuỗi bộ chọn CSS, Vue `Ref`/`ComputedRef` hoặc hàm getter cho cả đích mặc định và đích SSR.
+- **Kiểm tra phần tử đích an toàn SSR** — phương thức `isTeleportElement()` kiểm tra phần tử DOM khớp với `domQuerySelector(this.to)`, bảo vệ khỏi `null`/`undefined` và tránh kết quả sai trong SSR.
+- **Kết xuất `<Teleport>` không ghi đè phá hủy** — bọc nội dung không rỗng (bao gồm số `0`, `'0'` và `'false'`) trong VNode `<Teleport>`, đồng thời hỗ trợ ghi đè `key` và `to` qua `props` mà không để `undefined` hay chuỗi rỗng làm hỏng giá trị mặc định.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo lớp trợ giúp dịch chuyển với bộ chọn, `Ref` hoặc hàm getter đích mặc định tùy chọn và đọc đích SSR thông qua Vue `inject`.
+
+**Tham số:**
+- `toDefault?: RefOrNormalOrFunction<string | undefined>` — Bộ chọn, `Ref` hoặc hàm getter đích mặc định (mặc định là `'body'`).
+
+**Trả về:** `TeleportInclude` — Thực thể trợ giúp dịch chuyển đã khởi tạo.
+
+```typescript
+import { TeleportInclude } from '@dxtmisha/constructor'
+
+const teleport = new TeleportInclude('#modals')
+```
+
+### Xác định đích và kiểm tra
+
+- `get to(): string` — Trả về bộ chọn đích dịch chuyển hiện hành; khi `toDefault` là `'body'` hoặc rỗng, trả về đích SSR được tiêm (hoặc `'body'`).
+- `isTeleportElement(element?: Element | null): boolean` — Trả về `true` nếu `element` khác null/undefined và khớp với phần tử DOM từ `domQuerySelector(this.to)`.
+
+### Kết xuất
+
+#### `render`
+
+Kết xuất VNode Vue `<Teleport>` bọc `slotsChildren` khi có nội dung (`0`, chuỗi, VNode, mảng không rỗng hoặc đối tượng slot), hoặc trả về `[]` cho nội dung rỗng/nullish/false.
+
+**Tham số:**
+- `slotsChildren?: RawChildren | RawSlots` — Nội dung bên trong cần kết xuất trong `<Teleport>`.
+- `props?: ConstrBind` — Các thuộc tính bổ sung truyền cho `<Teleport>` (ví dụ `{ disabled: true }`, `key` tùy chỉnh hoặc ghi đè `to`). Mặc định là `{}`.
+
+**Trả về:** `VNode[]` — Mảng chứa VNode `<Teleport>`, hoặc mảng rỗng.
+
+```typescript
+const nodes = teleport.render(
+  h('div', { class: 'overlay' }, 'Content'),
+  { disabled: !isOpen.value }
+)
+```
+
+## Kiến trúc tiêm đích SSR
+
+Trong ứng dụng Nitro/SSR (`@dxtmisha/nitro-basic`), `uiCreateApp` cung cấp đích dịch chuyển SSR dùng chung qua `app.provide('__ui-teleport-ssr-body__', '#teleports')`. Các lớp điều phối lớp phủ đăng ký `TeleportInclude` trong `DesignLogicAbstract.constructorItems` (và khởi tạo sớm trong `setup()` khi cần để `inject()` nhận đúng ngữ cảnh ứng dụng):
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { TeleportInclude } from '@dxtmisha/constructor'
+
+export class CustomOverlay extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    teleport: {
+      item: TeleportInclude
+    }
+  }
+}
+```

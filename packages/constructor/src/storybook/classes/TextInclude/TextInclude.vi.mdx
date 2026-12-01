@@ -1,0 +1,79 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/TextInclude - Trợ giúp văn bản và bản địa hóa thành phần'/>
+
+# Lớp TextInclude
+
+Lớp `TextInclude` trong `@dxtmisha/constructor` phân giải các văn bản UI bản địa hóa cho thành phần bằng cách ưu tiên thuộc tính cục bộ của thành phần (đối tượng thường/phản hồi, `Ref` hoặc hàm getter) và dự phòng về kho `TextIncludeInstance` cách ly theo yêu cầu trong `ServerStorage`.
+
+## Các tính năng chính
+
+- **Hệ thống văn bản thống nhất** — cung cấp 43 getter có kiểu rõ ràng (`actions`, `cancel`, `close`, `loading`, `search`, `max`, `min`, v.v.) gắn với thuộc tính `text*` và giá trị mặc định toàn cục.
+- **Cách ly yêu cầu SSR** — ủy quyền trạng thái toàn cục cho `TextIncludeInstance` qua `ServerStorage` (`__ui:text-include-instance__`), ngăn rò rỉ bản dịch giữa các yêu cầu SSR.
+- **Hỗ trợ linh hoạt `RefOrNormalOrFunction`** — chấp nhận đối tượng thuộc tính thường/phản hồi, Vue `Ref` hoặc hàm getter, cùng giá trị văn bản động `() => string`.
+- **Bộ nhớ đệm tra cứu thuộc tính riêng** — lưu đệm lười các hàm phân giải trong `this.texts` bằng kiểm tra thuộc tính riêng (`hasKey`), tránh xung đột chuỗi prototype.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo lớp trợ giúp văn bản với đối tượng thuộc tính thành phần tùy chọn.
+
+**Tham số:**
+- `props?: RefOrNormalOrFunction<Readonly<TextAllPropsInclude> | undefined>` — Đối tượng thuộc tính thành phần, `Ref` hoặc hàm getter.
+
+**Trả về:** `TextInclude` — Thực thể trợ giúp văn bản đã khởi tạo.
+
+```typescript
+import { TextInclude } from '@dxtmisha/constructor'
+
+const text = new TextInclude(props)
+const cancelLabel = text.cancel
+```
+
+### Quản lý kho tĩnh
+
+- `static get list(): ShallowRef<TextList>` — Trả về `ShallowRef<TextList>` phản hồi của `TextIncludeInstance` thuộc yêu cầu hiện tại.
+- `static getObject(): TextIncludeInstance` — Trả về thực thể `TextIncludeInstance` cách ly theo yêu cầu từ `ServerStorage`.
+- `static initText(texts?: Readonly<Partial<TextList>>): void` — Hợp nhất không phá hủy các bản ghi đè văn bản cục bộ vào kho của yêu cầu hiện tại.
+
+### Phân giải động
+
+#### `get`
+
+Phân giải chuỗi văn bản theo tên thuộc tính `text*` (ví dụ `'textCancel'`, `'textLoading'`), ưu tiên giá trị thuộc tính cục bộ và dự phòng về kho toàn cục.
+
+**Tham số:**
+- `name: keyof TextAllPropsInclude` — Tên thuộc tính văn bản của thành phần (`textActions`, `textCancel`, v.v.).
+
+**Trả về:** `string | undefined` — Chuỗi văn bản đã phân giải hoặc `undefined`.
+
+```typescript
+const label = text.get('textCancel')
+```
+
+### Các getter văn bản tiêu chuẩn
+
+Toàn bộ 43 thuộc tính văn bản tiêu chuẩn được cung cấp dưới dạng getter chỉ đọc theo thứ tự bảng chữ cái (`text<Name>` -> `<name>`):
+
+- `actions`, `am`, `breadcrumb`, `cancel`, `change`, `characterLimit`, `characterRemaining`, `close`, `copiedClipboard`, `crop`, `decrement`, `delete`, `deleteConfirm`, `dropzone`, `edit`, `entriesMatch`, `error`, `first`, `hide`, `increment`, `info`, `invalidPhone`, `last`, `loading`, `loadingFile`, `max`, `min`, `more`, `morePrev`, `next`, `notFound`, `notifications`, `ok`, `page`, `pagination`, `pm`, `previous`, `retry`, `rowsPerPage`, `search`, `show`, `symbol`, `uploadSuccess`
+
+## Kiến trúc tích hợp với lớp điều phối
+
+Các lớp điều phối đăng ký `TextInclude` qua `DesignLogicAbstract.constructorItems` thay vì gọi `useTranslate` trực tiếp:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { TextInclude } from '@dxtmisha/constructor'
+
+export class CustomComponent extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    text: {
+      item: TextInclude,
+      parameters: () => [this.props]
+    }
+  }
+}
+```

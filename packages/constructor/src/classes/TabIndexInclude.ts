@@ -1,5 +1,13 @@
-import { type Ref, unref } from 'vue'
-import { DesignLifecycleAbstract, EventItem, isDomRuntime, isElementVisible, isFunction, isTab } from '@dxtmisha/functional'
+import {
+  DesignLifecycleAbstract,
+  EventItem,
+  executeFunctionRef,
+  isDomRuntime,
+  isElementVisible,
+  isFunction,
+  isTab,
+  type RefOrNormalOrFunction
+} from '@dxtmisha/functional'
 
 /**
  * CSS selector matching potentially focusable DOM elements /
@@ -36,17 +44,24 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
   /** Animation frame ID for temporary tabindex cleanup / Идентификатор кадра анимации для очистки временного tabindex */
   protected frameFocus?: number
 
+  /** Saved original tabindex metadata while temporary focus is active / Сохранённые метаданные исходного tabindex на время временного фокуса */
+  protected temporaryTabIndex?: {
+    element: E
+    hasAttribute: boolean
+    previousValue: string | null
+  }
+
   /**
-   * Constructor.
+   * Constructor for initializing TabIndexInclude properties.
    *
-   * Конструктор.
-   * @param element reference to the element / ссылка на элемент
+   * Конструктор для инициализации свойств TabIndexInclude.
+   * @param element target element reference, value, or getter / ссылка, значение или геттер целевого элемента
    * @param active whether focus management is active / активно ли управление фокусом
    * @param activeOpen is active when opening / активен при открытии
    * @param activeClose is active when closing / активен при закрытии
    */
   constructor(
-    protected readonly element: Ref<E | undefined> | (() => E | undefined),
+    protected readonly element: RefOrNormalOrFunction<E | undefined>,
     protected readonly active: () => boolean = () => true,
     protected readonly activeOpen: () => boolean = () => true,
     protected readonly activeClose: () => boolean = () => true
@@ -70,11 +85,15 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
    */
   updateOldElement(): void {
     if (isDomRuntime()) {
-      const shadowRoot = document.activeElement
-        ?.shadowRoot
-        ?.activeElement
+      this.cancelFrameReset()
 
-      this.oldElement = shadowRoot ?? document.activeElement
+      let activeElement = document.activeElement
+
+      while (activeElement?.shadowRoot?.activeElement) {
+        activeElement = activeElement.shadowRoot.activeElement
+      }
+
+      this.oldElement = activeElement
     }
   }
 
@@ -85,39 +104,35 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
    * @returns this instance / текущий экземпляр
    */
   reset(): this {
+    this.cancelFrameReset()
+    this.restoreTemporaryTabIndex()
+    this.stopEvent()
+
     if (
       this.active()
+      && this.activeClose()
       && isDomRuntime()
     ) {
-      if (this.frameReset !== undefined) {
-        cancelAnimationFrame(this.frameReset)
+      this.frameReset = requestAnimationFrame(() => {
         this.frameReset = undefined
-      }
 
-      if (this.activeClose()) {
-        this.frameReset = requestAnimationFrame(() => {
-          this.frameReset = undefined
+        if (
+          this.oldElement
+          && this.oldElement.isConnected
+          && 'focus' in this.oldElement
+          && isFunction((this.oldElement as HTMLElement).focus)
+          && (
+            !document.activeElement?.closest('body')
+            || document.activeElement === document.body
+          )
+        ) {
+          (this.oldElement as HTMLElement).focus()
+        }
 
-          if (
-            this.oldElement
-            && this.oldElement.isConnected
-            && 'focus' in this.oldElement
-            && isFunction((this.oldElement as HTMLElement).focus)
-            && (
-              !document.activeElement?.closest('body')
-              || document.activeElement === document.body
-            )
-          ) {
-            (this.oldElement as HTMLElement).focus()
-          }
-
-          this.oldElement = undefined
-        })
-      } else {
         this.oldElement = undefined
-      }
-
-      this.stopEvent()
+      })
+    } else {
+      this.oldElement = undefined
     }
 
     return this
@@ -130,15 +145,8 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
    * @returns this instance / текущий экземпляр
    */
   destroy(): this {
-    if (this.frameReset !== undefined) {
-      cancelAnimationFrame(this.frameReset)
-      this.frameReset = undefined
-    }
-
-    if (this.frameFocus !== undefined) {
-      cancelAnimationFrame(this.frameFocus)
-      this.frameFocus = undefined
-    }
+    this.cancelFrameReset()
+    this.restoreTemporaryTabIndex()
 
     this.oldElement = undefined
     this.stopEvent()
@@ -196,11 +204,12 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
    */
   goTo(): this {
     if (
-      this.isElement()
+      isDomRuntime()
       && this.active()
       && this.activeOpen()
-      && isDomRuntime()
+      && this.isElement()
     ) {
+      this.cancelFrameReset()
       this.toFocus()
       this.startEvent()
     }
@@ -231,7 +240,7 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
    * Проверяет, определен ли элемент.
    * @returns true if element is defined / true, если элемент определен
    */
-  protected isElement(): this is { element: Ref<E> } {
+  protected isElement(): boolean {
     return this.getElement() !== undefined
   }
 
@@ -269,11 +278,7 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
    * @returns element or undefined / элемент или undefined
    */
   protected getElement(): E | undefined {
-    if (isFunction(this.element)) {
-      return this.element()
-    }
-
-    return unref(this.element)
+    return executeFunctionRef(this.element)
   }
 
   /**
@@ -287,13 +292,37 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
   }
 
   /**
+   * Cancels pending temporary focus cleanup animation frame.
+   *
+   * Отменяет ожидающий кадр анимации очистки временного фокуса.
+   */
+  protected cancelFrameFocus(): void {
+    if (this.frameFocus !== undefined) {
+      cancelAnimationFrame(this.frameFocus)
+      this.frameFocus = undefined
+    }
+  }
+
+  /**
+   * Cancels pending focus reset animation frame.
+   *
+   * Отменяет ожидающий кадр анимации сброса фокуса.
+   */
+  protected cancelFrameReset(): void {
+    if (this.frameReset !== undefined) {
+      cancelAnimationFrame(this.frameReset)
+      this.frameReset = undefined
+    }
+  }
+
+  /**
    * Event listener for keyboard events.
    *
    * Слушатель событий для событий клавиатуры.
    * @param event keyboard event / событие клавиатуры
    */
   protected listenEvent = (event: KeyboardEvent): void => {
-    if (event.isComposing || !isTab(event)) {
+    if (!this.active() || event.isComposing || !isTab(event)) {
       return
     }
 
@@ -306,9 +335,14 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
     let targetElement: HTMLElement | undefined
 
     if (focusActive === document.body) {
-      targetElement = this.findFirstElement()
+      targetElement = this.isShift(event)
+        ? this.findLastElement()
+        : this.findFirstElement()
     } else if (this.isShift(event)) {
-      if (focusActive === this.findFirstElement()) {
+      if (
+        focusActive === this.getElement()
+        || focusActive === this.findFirstElement()
+      ) {
         targetElement = this.findLastElement()
       }
     } else if (focusActive === this.findLastElement()) {
@@ -318,6 +352,26 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
     if (targetElement) {
       targetElement.focus()
       event.preventDefault()
+    }
+  }
+
+  /**
+   * Restores the original tabindex attribute and cancels pending temporary focus cleanup.
+   *
+   * Восстанавливает исходный атрибут tabindex и отменяет ожидающую очистку временного фокуса.
+   */
+  protected restoreTemporaryTabIndex(): void {
+    this.cancelFrameFocus()
+
+    if (this.temporaryTabIndex) {
+      const { element, hasAttribute, previousValue } = this.temporaryTabIndex
+      this.temporaryTabIndex = undefined
+
+      if (hasAttribute && previousValue !== null) {
+        element.setAttribute('tabindex', previousValue)
+      } else {
+        element.removeAttribute('tabindex')
+      }
     }
   }
 
@@ -361,6 +415,7 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
     const firstElement = this.findFirstElement()
 
     if (firstElement) {
+      this.restoreTemporaryTabIndex()
       firstElement.focus()
       return this
     }
@@ -368,24 +423,26 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
     const element = this.getElement()
 
     if (element) {
-      const hasTabIndex = element.hasAttribute('tabindex')
-      const previousTabIndex = element.getAttribute('tabindex')
+      if (this.temporaryTabIndex && this.temporaryTabIndex.element !== element) {
+        this.restoreTemporaryTabIndex()
+      }
+
+      if (!this.temporaryTabIndex) {
+        this.temporaryTabIndex = {
+          element,
+          hasAttribute: element.hasAttribute('tabindex'),
+          previousValue: element.getAttribute('tabindex')
+        }
+      }
 
       element.setAttribute('tabindex', '-1')
       element.focus()
 
-      if (this.frameFocus !== undefined) {
-        cancelAnimationFrame(this.frameFocus)
-      }
+      this.cancelFrameFocus()
 
       this.frameFocus = requestAnimationFrame(() => {
         this.frameFocus = undefined
-
-        if (hasTabIndex && previousTabIndex !== null) {
-          element.setAttribute('tabindex', previousTabIndex)
-        } else {
-          element.removeAttribute('tabindex')
-        }
+        this.restoreTemporaryTabIndex()
       })
     }
 

@@ -1,0 +1,75 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/TeleportInclude - Помощник телепортации с поддержкой SSR'/>
+
+# Класс TeleportInclude
+
+Класс `TeleportInclude` в пакете `@dxtmisha/constructor` управляет определением цели Vue `<Teleport>`, SSR-инъекцией через ключ `__ui-teleport-ssr-body__`, проверкой целевого DOM-узла и рендерингом виртуального узла телепорта для всплывающих компонентов (`Window`, `Tooltip`, `Snackbar`, `MotionTransform`).
+
+## Ключевые особенности
+
+- **Инъекция цели для SSR** — считывает ключ `__ui-teleport-ssr-body__` при создании внутри `setup` компонента Vue, перенаправляя телепортацию по умолчанию (`'body'`) в общий SSR-контейнер (например, `'#teleports'`).
+- **Безопасный резервный селектор** — обрезает пробелы и автоматически откатывается к `'body'`, если целевой или внедрённый селектор пуст, состоит из пробелов или равен `undefined`.
+- **Поддержка `RefOrNormalOrFunction`** — принимает строки CSS-селекторов, Vue `Ref`/`ComputedRef` и функции-геттеры как для `toDefault`, так и для внедрённой SSR-цели.
+- **SSR-безопасная проверка DOM-элемента** — метод `isTeleportElement()` проверяет совпадение элемента с результатом `domQuerySelector(this.to)`, защищаясь от `null`/`undefined` и исключая ложные срабатывания в SSR.
+- **Недеструктивный рендеринг `<Teleport>`** — оборачивает непустое содержимое (включая `0`, `'0'` и `'false'`) в VNode `<Teleport>`, поддерживая переопределение `key` и `to` через `props` без затирания значений по умолчанию через `undefined` или пустые строки.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует помощник телепортации с необязательным селектором, `Ref` или геттером цели по умолчанию и считывает SSR-цель через Vue `inject`.
+
+**Параметры:**
+- `toDefault?: RefOrNormalOrFunction<string | undefined>` — Селектор, `Ref` или геттер цели телепортации по умолчанию (по умолчанию `'body'`).
+
+**Возвращает:** `TeleportInclude` — Инициализированный экземпляр помощника телепортации.
+
+```typescript
+import { TeleportInclude } from '@dxtmisha/constructor'
+
+const teleport = new TeleportInclude('#modals')
+```
+
+### Определение цели и проверки
+
+- `get to(): string` — Возвращает актуальный селектор цели телепортации; если `toDefault` равен `'body'` или пуст, возвращает внедрённую SSR-цель (или `'body'`).
+- `isTeleportElement(element?: Element | null): boolean` — Возвращает `true`, если `element` задан и совпадает с DOM-элементом, найденным по `domQuerySelector(this.to)`.
+
+### Рендеринг
+
+#### `render`
+
+Рендерит VNode Vue `<Teleport>` с содержимым `slotsChildren` при его наличии (`0`, строки, VNode, непустые массивы, объекты слотов), либо возвращает `[]` для пустого/`null`/`undefined`/`false` содержимого.
+
+**Параметры:**
+- `slotsChildren?: RawChildren | RawSlots` — Внутреннее содержимое для рендеринга внутри `<Teleport>`.
+- `props?: ConstrBind` — Дополнительные свойства для `<Teleport>` (например, `{ disabled: true }`, пользовательский `key` или переопределение `to`). По умолчанию `{}`.
+
+**Возвращает:** `VNode[]` — Массив с VNode `<Teleport>` или пустой массив.
+
+```typescript
+const nodes = teleport.render(
+  h('div', { class: 'overlay' }, 'Content'),
+  { disabled: !isOpen.value }
+)
+```
+
+## Архитектура SSR-инъекции
+
+В приложениях Nitro/SSR (`@dxtmisha/nitro-basic`) функция `uiCreateApp` регистрирует общую цель телепортации через `app.provide('__ui-teleport-ssr-body__', '#teleports')`. Конструкторы всплывающих компонентов подключают `TeleportInclude` в `DesignLogicAbstract.constructorItems` (и при необходимости инициализируют его в `setup()`, чтобы `inject()` захватил контекст приложения):
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { TeleportInclude } from '@dxtmisha/constructor'
+
+export class CustomOverlay extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    teleport: {
+      item: TeleportInclude
+    }
+  }
+}
+```

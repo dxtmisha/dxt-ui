@@ -1,0 +1,79 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/TouchEventInclude - Обработчик жестов касания и мыши'/>
+
+# Класс TouchEventInclude
+
+Класс `TouchEventInclude` в пакете `@dxtmisha/constructor` обрабатывает жесты перетаскивания для касания и мыши с определением направления свайпа (порог `±80px`), синхронизацией CSS-переменных (`--sys-touch-start-x/y`, `--sys-touch-move-x/y`), защитой от асинхронных гонок и чистой очисткой таймеров.
+
+## Ключевые особенности
+
+- **Единые обработчики касания и мыши** — предоставляет готовые объекты `onTouch` (`onTouchstart`, `onTouchmove`, `onTouchend`, `onTouchcancel`) и `onMouse` (`onMousedown`, `onMousemove`, `onMouseup`) с ранним выходом при движении без активного нажатия.
+- **Симметричное определение направления** — классифицирует горизонтальные (`'left'` / `'right'` / `'none'`) и вертикальные (`'top'` / `'bottom'` / `'none'`) смещения симметрично по порогу `±80px`.
+- **Поддержка HTML и SVG-целей** — использует переданный `Ref<HTMLElement | undefined>` или ближайшего предка `[data-touch]` от любого `Element` (включая `<svg>` / `<path>` иконки) и кэширует активный элемент для корректного сброса при отпускании вне `[data-touch]`.
+- **Защита от асинхронных гонок и отложенный сброс** — поддерживает синхронные и асинхронные колбэки `move` / `end` через `executePromise` с монотонным счётчиком жестов, отбрасывающим устаревшие промисы; при возврате `false` из `end` после движения откладывает очистку CSS-переменных на `400ms`.
+- **Явная очистка (`destroy()`) и SSR-безопасность** — защищает DOM-проверки через `isDomRuntime()` и предоставляет метод `destroy()` для мгновенной отмены таймеров, очистки реактивных `ref` и удаления CSS-переменных.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует обработчики жестов касания и мыши с необязательными колбэками жизненного цикла и ссылкой на целевой элемент.
+
+**Параметры:**
+- `start?: (mouse: TouchEventClient, touche?: Touch) => void` — Необязательный колбэк начала жеста.
+- `move?: TouchEventCallback` — Необязательный синхронный/асинхронный колбэк движения; возврат `false` отменяет обновление `--sys-touch-move-x/y`.
+- `end?: TouchEventCallback` — Необязательный синхронный/асинхронный колбэк завершения жеста; возврат `false` откладывает очистку CSS-переменных на `400ms`.
+- `element?: Ref<HTMLElement | undefined>` — Необязательная ссылка на целевой элемент (по умолчанию ищется ближайший предок `[data-touch]`).
+
+**Возвращает:** `TouchEventInclude` — Инициализированный экземпляр обработчика жестов.
+
+```typescript
+import { TouchEventInclude } from '@dxtmisha/constructor'
+
+const touchEvent = new TouchEventInclude(
+  undefined,
+  (_typeX, _typeY, _clientX, clientY) => clientY >= 0,
+  (_typeX, typeY) => typeY !== 'bottom'
+)
+```
+
+### Жизненный цикл и очистка
+
+- `destroy(): this` — Увеличивает счётчик жестов, отменяет отложенный таймер сброса, очищает реактивные координаты и удаляет CSS-переменные `--sys-touch-*` с активного элемента.
+
+## Реактивные свойства и обработчики
+
+- `readonly touche: Ref<Touch | undefined>` — Начальная точка касания `Touch`.
+- `readonly toucheMove: Ref<Touch | undefined>` — Текущая точка касания `Touch` во время движения.
+- `readonly mouse: Ref<TouchEventClient | undefined>` — Начальные координаты указателя `{ x, y }`.
+- `readonly mouseMove: Ref<TouchEventClient | undefined>` — Текущие координаты указателя `{ x, y }` во время движения.
+- `readonly onTouch` — Объект обработчиков `onTouchstart`, `onTouchmove`, `onTouchend`, `onTouchcancel`.
+- `readonly onMouse` — Объект обработчиков `onMousedown`, `onMousemove`, `onMouseup`.
+
+## Типы
+
+### TouchEventTypeX / TouchEventTypeY
+
+- `TouchEventTypeX`: `'left' | 'right' | 'none'`
+- `TouchEventTypeY`: `'top' | 'bottom' | 'none'`
+
+### TouchEventClient
+
+- `x: number` — Горизонтальная координата или смещение.
+- `y: number` — Вертикальная координата или смещение.
+
+### TouchEventCallback
+
+- `(typeX: TouchEventTypeX, typeY: TouchEventTypeY, clientX: number, clientY: number, mouse?: TouchEventClient, mouseMove?: TouchEventClient, touche?: Touch, toucheMove?: Touch) => Promise<boolean> | boolean`
+
+## Архитектура интеграции с оркестратором
+
+`ActionSheet` лениво создаёт `TouchEventInclude` при включённом `touchClose` и передаёт `onTouch` на элемент захвата свайпа, помечая контейнер атрибутом `data-touch="touch"`:
+
+```typescript
+const binds = touchEvent.onTouch
+// Передайте `{ ...binds }` на элемент заголовка свайпа внутри контейнера `[data-touch]`
+```

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+
 import { TextIncludeInstance } from '../TextIncludeInstance'
 import type { TextIndex } from '../../types/textTypes'
 
@@ -34,6 +35,8 @@ describe('TextIncludeInstance', () => {
       ['last', 'Last'],
       ['loading', 'Loading'],
       ['loadingFile', 'Uploading your file'],
+      ['max', 'Maximum'],
+      ['min', 'Minimum'],
       ['more', 'Show more'],
       ['morePrev', 'Show previous'],
       ['next', 'Next'],
@@ -58,12 +61,14 @@ describe('TextIncludeInstance', () => {
       expectTypeOf(result).toEqualTypeOf<string | undefined>()
     })
 
-    it('should merge partial text overrides via initText without losing existing keys', () => {
+    it('should merge partial and readonly text overrides via initText without losing existing keys', () => {
       const instance = new TextIncludeInstance()
-      instance.initText({
+      const readonlyOverrides = {
         cancel: 'Abort',
         customKey: 'Custom Label'
-      })
+      } as const
+
+      instance.initText(readonlyOverrides)
 
       expect(instance.getGlobalText('cancel')).toBe('Abort')
       expect(instance.getGlobalText('customKey')).toBe('Custom Label')
@@ -83,9 +88,14 @@ describe('TextIncludeInstance', () => {
     })
   })
 
-  describe('Boundary values, empty inputs, and instance isolation', () => {
-    it('should preserve existing texts when overrides are undefined', () => {
+  describe('Boundary values, prototype safety, empty inputs, and instance isolation', () => {
+    it('should preserve existing texts and list reference when initText receives undefined', () => {
       const instance = new TextIncludeInstance()
+      const initialList = instance.list.value
+
+      instance.initText(undefined)
+      expect(instance.list.value).toBe(initialList)
+
       instance.initText({ customKey: 'Custom Label' })
       instance.initText({ loading: undefined, customKey: undefined, cancel: 'Abort' })
 
@@ -94,7 +104,7 @@ describe('TextIncludeInstance', () => {
       expect(instance.getGlobalText('cancel')).toBe('Abort')
     })
 
-    it('should return undefined for non-existent or empty keys', () => {
+    it('should return undefined for non-existent, empty, and inherited prototype keys', () => {
       const instance = new TextIncludeInstance()
       instance.initText({
         emptyString: '',
@@ -104,16 +114,31 @@ describe('TextIncludeInstance', () => {
       expect(instance.getGlobalText('unknownKey')).toBeUndefined()
       expect(instance.getGlobalText('emptyString')).toBeUndefined()
       expect(instance.getGlobalText('undefinedValue')).toBeUndefined()
+      expect(instance.getGlobalText('toString')).toBeUndefined()
+      expect(instance.getGlobalText('constructor')).toBeUndefined()
+      expect(instance.getGlobalText('valueOf')).toBeUndefined()
+    })
+
+    it('should block prototype pollution keys in initText', () => {
+      const instance = new TextIncludeInstance()
+      const maliciousPayload = JSON.parse('{"__proto__":{"polluted":"yes"},"constructor":"bad","prototype":"bad","ok":"Safe OK"}')
+
+      instance.initText(maliciousPayload)
+
+      expect(instance.getGlobalText('ok')).toBe('Safe OK')
+      expect(instance.getGlobalText('constructor')).toBeUndefined()
+      expect(instance.getGlobalText('prototype')).toBeUndefined()
+      expect(({} as Record<string, unknown>).polluted).toBeUndefined()
     })
 
     it('should keep separate TextIncludeInstance instances completely isolated', () => {
-      const instanceA = new TextIncludeInstance()
-      const instanceB = new TextIncludeInstance()
+      const instanceFirst = new TextIncludeInstance()
+      const instanceSecond = new TextIncludeInstance()
 
-      instanceA.initText({ cancel: 'Отмена' })
+      instanceFirst.initText({ cancel: 'Отмена' })
 
-      expect(instanceA.getGlobalText('cancel')).toBe('Отмена')
-      expect(instanceB.getGlobalText('cancel')).toBe('Cancel')
+      expect(instanceFirst.getGlobalText('cancel')).toBe('Отмена')
+      expect(instanceSecond.getGlobalText('cancel')).toBe('Cancel')
     })
   })
 

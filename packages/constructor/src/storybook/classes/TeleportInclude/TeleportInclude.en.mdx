@@ -1,0 +1,75 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/TeleportInclude - SSR-Aware Teleport Rendering Helper'/>
+
+# TeleportInclude Class
+
+The `TeleportInclude` class in `@dxtmisha/constructor` manages Vue `<Teleport>` target resolution, SSR-friendly injection via `__ui-teleport-ssr-body__`, DOM target element matching, and virtual DOM rendering for overlay components (`Window`, `Tooltip`, `Snackbar`, `MotionTransform`).
+
+## Key Features
+
+- **SSR Target Injection** — reads the `__ui-teleport-ssr-body__` injection key when instantiated inside a Vue component setup, routing default `'body'` teleports to a shared SSR container (such as `'#teleports'`).
+- **Safe Non-Empty Selector Fallbacks** — trims resolved targets and falls back safely to `'body'` whenever a default or injected target is empty, whitespace-only, or `undefined`.
+- **Flexible `RefOrNormalOrFunction` Support** — accepts raw CSS selector strings, Vue `Ref`/`ComputedRef`, or getter functions for both default and injected targets.
+- **SSR-Safe Target Matching** — verifies whether a given DOM element matches the active teleport target via `isTeleportElement()`, guarding against nullish inputs and SSR `undefined` results.
+- **Non-Destructive Teleport Rendering** — wraps non-empty children (including numeric `0`, `'0'`, and `'false'`) in a Vue `<Teleport>` VNode while supporting explicit `key` and `to` prop overrides without allowing `undefined` or empty strings to clobber defaults.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the teleport helper with an optional default target selector, ref, or getter and captures any provided SSR target via Vue `inject`.
+
+**Parameters:**
+- `toDefault?: RefOrNormalOrFunction<string | undefined>` — Default teleport target selector, `Ref`, or getter (defaults to `'body'`).
+
+**Returns:** `TeleportInclude` — Initialized teleport helper instance.
+
+```typescript
+import { TeleportInclude } from '@dxtmisha/constructor'
+
+const teleport = new TeleportInclude('#modals')
+```
+
+### Target Resolution & Checks
+
+- `get to(): string` — Resolves the active teleport target selector; when `toDefault` resolves to `'body'` or empty, returns the injected SSR target (or `'body'`).
+- `isTeleportElement(element?: Element | null): boolean` — Returns `true` if `element` is non-null and matches the DOM element resolved by `domQuerySelector(this.to)`.
+
+### Rendering
+
+#### `render`
+
+Renders a Vue `<Teleport>` VNode wrapping `slotsChildren` when content is present (`0`, strings, VNodes, non-empty arrays, or slot objects), or returns `[]` for empty/nullish/false content.
+
+**Parameters:**
+- `slotsChildren?: RawChildren | RawSlots` — Inner content to render inside `<Teleport>`.
+- `props?: ConstrBind` — Additional props forwarded to `<Teleport>` (e.g., `{ disabled: true }`, custom `key`, or `to` override). Defaults to `{}`.
+
+**Returns:** `VNode[]` — Array containing the `<Teleport>` VNode, or an empty array.
+
+```typescript
+const nodes = teleport.render(
+  h('div', { class: 'overlay' }, 'Content'),
+  { disabled: !isOpen.value }
+)
+```
+
+## SSR Injection Architecture
+
+In Nitro/SSR applications (e.g., `@dxtmisha/nitro-basic`), `uiCreateApp` provides the shared SSR teleport target via `app.provide('__ui-teleport-ssr-body__', '#teleports')`. Overlay constructors register `TeleportInclude` in `DesignLogicAbstract.constructorItems` (and eagerly instantiate it during `setup()` when needed so Vue `inject()` captures the application context):
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { TeleportInclude } from '@dxtmisha/constructor'
+
+export class CustomOverlay extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    teleport: {
+      item: TeleportInclude
+    }
+  }
+}
+```

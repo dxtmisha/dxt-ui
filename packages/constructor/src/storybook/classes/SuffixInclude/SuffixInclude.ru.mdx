@@ -1,0 +1,99 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/SuffixInclude - Помощник рендеринга элемента суффикса'/>
+
+# Класс SuffixInclude
+
+Класс `SuffixInclude` в пакете `@dxtmisha/constructor` управляет проверкой видимости, стабильной идентификацией (`id` и `describedby`), ленивой интеграцией с `SkeletonInclude` и рендерингом виртуального узла суффикса компонента (свойство `suffix` и слот `#suffix`).
+
+## Ключевые особенности
+
+- **Единая проверка свойства и слота** — проверяет как `props.suffix` через `isFilledOrNumber` (поддерживая `0` и `'0'`), так и наличие функции слота `#suffix` через `isFunction`.
+- **Стабильная ARIA-идентификация** — генерирует детерминированный SSR-безопасный резервный идентификатор через `getElementId()`, учитывает пользовательский `props.suffixId` и предоставляет `describedby` (`id` при активности, иначе `''`) для связывания `aria-describedby`.
+- **Ленивая интеграция со скелетоном** — обращается к `SkeletonInclude` только при активном `SkeletonInclude.is(props)`, избегая лишнего создания экземпляра скелетона при обычном рендеринге.
+- **Поддержка `RefOrNormalOrFunction`** — принимает обычные/реактивные объекты, Vue `Ref` и функции-геттеры как для `props`, так и для `skeleton`.
+- **Безопасное экранирование и SSR-изоморфизм** — рендерит `props.suffix` как обычный экранированный текстовый узел Vue с атрибутом `data-event-type="suffix"` без обращений к браузерным API.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует помощник суффикса реактивными свойствами, помощником именования компонента, необязательными слотами и ленивым резолвером скелетона.
+
+**Параметры:**
+- `props: RefOrNormalOrFunction<Readonly<SuffixProps & SkeletonPropsInclude>>` — Свойства компонента (обычный/реактивный объект, `Ref` или функция-геттер).
+- `naming: DesignName` — Помощник именования компонента для формирования подкласса `__suffix`.
+- `slots?: SuffixSlots` — Необязательный объект слотов Vue со слотом `suffix`.
+- `skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>` — Необязательный скелетон загрузки или его резолвер.
+
+**Возвращает:** `SuffixInclude` — Инициализированный экземпляр помощника суффикса.
+
+```typescript
+import { DesignName } from '@dxtmisha/functional'
+import { SuffixInclude } from '@dxtmisha/constructor'
+
+const suffix = new SuffixInclude(
+  props,
+  new DesignName('d1.field'),
+  slots,
+  () => skeletonInstance
+)
+```
+
+### Статические проверки и геттеры состояния
+
+- `static is(props?: Readonly<SuffixProps>, slots?: SuffixSlots): boolean` — Проверяет наличие `props.suffix` (включая `0` и `'0'`) или функции слота `#suffix`.
+- `get is(): boolean` — Возвращает `true`, если содержимое суффикса активно.
+- `get id(): string` — Возвращает `props.suffixId` или сгенерированный резервный ID элемента.
+- `get describedby(): string` — Возвращает `id`, если `is` равно `true`, иначе `''`.
+
+### Рендеринг
+
+#### `render`
+
+Рендерит VNode `<div id="..." class="...__suffix" data-event-type="suffix">` с содержимым `props.suffix` и/или слота `#suffix` (добавляя классы скелетона при его активности), либо возвращает `[]`, если суффикс отсутствует.
+
+**Параметры:** Нет.
+
+**Возвращает:** `VNode[]` — Массив с отрендеренным VNode суффикса или пустой массив.
+
+```typescript
+const nodes = suffix.render()
+```
+
+## Типы
+
+### SuffixProps
+
+- `suffix?: string | number` — Текст или числовое значение суффикса (включая `0` и `'0'`).
+- `suffixId?: string` — Пользовательский идентификатор элемента суффикса.
+
+### SuffixSlots
+
+- `suffix?(props: any): any` — Именованный слот `#suffix` для пользовательской разметки суффикса.
+
+## Архитектура интеграции с оркестратором
+
+`SuffixInclude` подключается лениво в конструкторах `Field` и `ListItem` через `DesignLogicAbstract.constructorItems`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { SuffixInclude } from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    suffix: {
+      item: SuffixInclude,
+      canCreate: () => SuffixInclude.is(this.props, this.slots),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.slots,
+        () => this.callInstance('skeleton', item => item)
+      ]
+    }
+  }
+}
+```

@@ -1,0 +1,79 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/TouchEventInclude - Touch & Mouse Gesture Handler'/>
+
+# TouchEventInclude Class
+
+The `TouchEventInclude` class in `@dxtmisha/constructor` handles touch and mouse drag gestures with directional swipe detection (`±80px` threshold), CSS custom property synchronization (`--sys-touch-start-x/y`, `--sys-touch-move-x/y`), async race safety, and clean timer disposal.
+
+## Key Features
+
+- **Unified Touch & Mouse Event Maps** — exposes ready-to-bind `onTouch` (`onTouchstart`, `onTouchmove`, `onTouchend`, `onTouchcancel`) and `onMouse` (`onMousedown`, `onMousemove`, `onMouseup`) handler objects with idle move guards.
+- **Symmetrical Directional Detection** — classifies horizontal (`'left'` / `'right'` / `'none'`) and vertical (`'top'` / `'bottom'` / `'none'`) deltas symmetrically at `±80px`.
+- **HTML & SVG Target Resolution** — resolves either an explicit `Ref<HTMLElement | undefined>` or the closest `[data-touch]` ancestor from any `Element` (including `<svg>` / `<path>` icons), caching the active element so releases outside `[data-touch]` still reset cleanly.
+- **Async Race Safety & Delayed Reset** — supports synchronous and async `move` / `end` callbacks via `executePromise` with a monotonic gesture sequence counter that discards stale resolutions; delays CSS cleanup by `400ms` when `end` returns `false` after movement.
+- **Explicit Cleanup (`destroy()`) & SSR Safety** — guards DOM checks with `isDomRuntime()` and provides `destroy()` to cancel pending timers and clear reactive state and CSS variables immediately.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes touch and mouse gesture handlers with optional lifecycle callbacks and target element reference.
+
+**Parameters:**
+- `start?: (mouse: TouchEventClient, touche?: Touch) => void` — Optional callback invoked on gesture start.
+- `move?: TouchEventCallback` — Optional sync/async callback invoked on drag movement; returning `false` suppresses `--sys-touch-move-x/y` updates.
+- `end?: TouchEventCallback` — Optional sync/async callback invoked on gesture end; returning `false` delays CSS variable cleanup by `400ms`.
+- `element?: Ref<HTMLElement | undefined>` — Optional explicit target element reference (falls back to closest `[data-touch]` ancestor).
+
+**Returns:** `TouchEventInclude` — Initialized gesture handler instance.
+
+```typescript
+import { TouchEventInclude } from '@dxtmisha/constructor'
+
+const touchEvent = new TouchEventInclude(
+  undefined,
+  (_typeX, _typeY, _clientX, clientY) => clientY >= 0,
+  (_typeX, typeY) => typeY !== 'bottom'
+)
+```
+
+### Lifecycle & Cleanup
+
+- `destroy(): this` — Increments the gesture sequence counter, cancels any pending reset timer, clears reactive coordinates, and removes `--sys-touch-*` CSS properties from the active element.
+
+## Reactive Properties & Handlers
+
+- `readonly touche: Ref<Touch | undefined>` — Active initial `Touch` point.
+- `readonly toucheMove: Ref<Touch | undefined>` — Latest `Touch` point during drag.
+- `readonly mouse: Ref<TouchEventClient | undefined>` — Initial pointer coordinates `{ x, y }`.
+- `readonly mouseMove: Ref<TouchEventClient | undefined>` — Latest pointer coordinates `{ x, y }` during drag.
+- `readonly onTouch` — Object containing `onTouchstart`, `onTouchmove`, `onTouchend`, and `onTouchcancel` handlers.
+- `readonly onMouse` — Object containing `onMousedown`, `onMousemove`, and `onMouseup` handlers.
+
+## Types
+
+### TouchEventTypeX / TouchEventTypeY
+
+- `TouchEventTypeX`: `'left' | 'right' | 'none'`
+- `TouchEventTypeY`: `'top' | 'bottom' | 'none'`
+
+### TouchEventClient
+
+- `x: number` — Horizontal client coordinate or offset.
+- `y: number` — Vertical client coordinate or offset.
+
+### TouchEventCallback
+
+- `(typeX: TouchEventTypeX, typeY: TouchEventTypeY, clientX: number, clientY: number, mouse?: TouchEventClient, mouseMove?: TouchEventClient, touche?: Touch, toucheMove?: Touch) => Promise<boolean> | boolean`
+
+## Orchestrator Integration Architecture
+
+`ActionSheet` instantiates `TouchEventInclude` lazily when `touchClose` is enabled and spreads `onTouch` onto the swipe handle while marking the container with `data-touch="touch"`:
+
+```typescript
+const binds = touchEvent.onTouch
+// Bind `{ ...binds }` onto the swipe handle element inside a `[data-touch]` container
+```

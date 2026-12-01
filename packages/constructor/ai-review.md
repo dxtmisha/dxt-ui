@@ -26,3 +26,9 @@ src/classes/ScrollToXInclude.ts
 src/classes/SearchInclude.ts
 src/classes/SortInclude.ts
 src/classes/StickyInclude.ts
+src/classes/SuffixInclude.ts
+src/classes/TabIndexInclude.ts
+src/classes/TeleportInclude.ts
+src/classes/TextIncludeInstance.ts
+src/classes/TextInclude.ts
+src/classes/TouchEventInclude.ts

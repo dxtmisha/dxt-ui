@@ -1,5 +1,13 @@
 import { type VNode, type VNodeArrayChildren } from 'vue'
-import { getElementId, type DesignName, isFilled, render } from '@dxtmisha/functional'
+import {
+  type DesignName,
+  executeFunctionRef,
+  getElementId,
+  isFilledOrNumber,
+  isFunction,
+  type RefOrNormalOrFunction,
+  render
+} from '@dxtmisha/functional'
 
 import { SkeletonInclude, type SkeletonPropsInclude } from '../constructors/Skeleton'
 
@@ -27,26 +35,26 @@ export class SuffixInclude {
     props?: Readonly<SuffixProps>,
     slots?: SuffixSlots
   ): boolean {
-    return isFilled(props?.suffix) || Boolean(slots?.suffix)
+    return isFilledOrNumber(props?.suffix) || isFunction(slots?.suffix)
   }
 
   /** Default element identifier / Идентификатор элемента по умолчанию */
   protected readonly elementIdDefault = getElementId()
 
   /**
-   * Constructor
+   * Constructor for initializing SuffixInclude properties.
    *
-   * Конструктор
+   * Конструктор для инициализации свойств SuffixInclude.
    * @param props input property / входное свойство
    * @param naming component naming helper / помощник именования компонента
    * @param slots object for working with slots / объект для работы со слотами
-   * @param skeleton callback returning optional skeleton for loading state / функция обратного вызова, возвращающая необязательный скелетон для состояния загрузки
+   * @param skeleton optional skeleton for loading state / необязательный скелетон для состояния загрузки
    */
   constructor(
-    protected readonly props: Readonly<SuffixProps & SkeletonPropsInclude>,
+    protected readonly props: RefOrNormalOrFunction<Readonly<SuffixProps & SkeletonPropsInclude>>,
     protected readonly naming: DesignName,
     protected readonly slots?: SuffixSlots,
-    protected readonly skeleton?: () => SkeletonInclude | undefined
+    protected readonly skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>
   ) {
   }
 
@@ -57,7 +65,7 @@ export class SuffixInclude {
    * @returns checking state / состояние проверки
    */
   get is(): boolean {
-    return SuffixInclude.is(this.props, this.slots)
+    return SuffixInclude.is(this.getProps(), this.slots)
   }
 
   /**
@@ -67,7 +75,7 @@ export class SuffixInclude {
    * @returns unique identifier string / строка уникального идентификатора
    */
   get id(): string {
-    return this.props.suffixId || this.elementIdDefault
+    return this.getProps().suffixId || this.elementIdDefault
   }
 
   /**
@@ -95,14 +103,15 @@ export class SuffixInclude {
       return []
     }
 
+    const props = this.getProps()
     const children: VNodeArrayChildren = []
 
-    if (isFilled(this.props.suffix)) {
-      children.push(this.props.suffix)
+    if (isFilledOrNumber(props.suffix)) {
+      children.push(props.suffix)
     }
 
-    if (this.slots?.suffix) {
-      children.push(this.slots.suffix?.({}))
+    if (isFunction(this.slots?.suffix)) {
+      children.push(this.slots.suffix({}))
     }
 
     if (children.length > 0) {
@@ -129,14 +138,24 @@ export class SuffixInclude {
   }
 
   /**
+   * Returns properties resolving functions or refs if needed.
+   *
+   * Возвращает свойства, разрешая функции или ссылки при необходимости.
+   * @returns resolved suffix properties / разрешённые свойства суффикса
+   */
+  protected getProps(): Readonly<SuffixProps & SkeletonPropsInclude> {
+    return executeFunctionRef(this.props)
+  }
+
+  /**
    * Returns the skeleton instance if skeleton mode is active.
    *
    * Возвращает экземпляр скелетона, если режим скелетона активен.
    * @returns skeleton instance or undefined / экземпляр скелетона или undefined
    */
   protected getSkeleton(): SkeletonInclude | undefined {
-    if (SkeletonInclude.is(this.props)) {
-      return this.skeleton?.()
+    if (SkeletonInclude.is(this.getProps())) {
+      return executeFunctionRef(this.skeleton)
     }
 
     return undefined

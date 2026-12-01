@@ -1,5 +1,5 @@
 import { shallowRef } from 'vue'
-import { executeFunction, getObjectNoUndefined } from '@dxtmisha/functional'
+import { executeFunction, getObjectNoUndefined, hasKey } from '@dxtmisha/functional'
 import type { TextIndex, TextList } from '../types/textTypes'
 
 /**
@@ -65,7 +65,11 @@ export class TextIncludeInstance {
   getGlobalText(
     index: TextIndex
   ): string | undefined {
-    const value = this.list.value?.[index]
+    if (!hasKey(this.list.value, index)) {
+      return undefined
+    }
+
+    const value = this.list.value[index]
 
     if (value) {
       return executeFunction(value)
@@ -80,7 +84,11 @@ export class TextIncludeInstance {
    * Инициализация глобальных текстов.
    * @param texts List of texts / Список текстов
    */
-  initText(texts: Partial<TextList>): void {
+  initText(texts?: Readonly<Partial<TextList>>): void {
+    if (!texts) {
+      return
+    }
+
     this.list.value = {
       ...this.list.value,
       ...getObjectNoUndefined(texts)
