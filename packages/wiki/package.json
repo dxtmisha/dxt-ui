@@ -1,7 +1,7 @@
 {
   "name": "@dxtmisha/wiki",
   "private": false,
-  "version": "1.3.1",
+  "version": "1.4.0",
   "type": "module",
   "description": "Storybook documentation toolkit, component metadata registry, and MDX documentation system for DXT UI design system",
   "keywords": [

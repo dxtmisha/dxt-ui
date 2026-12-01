@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.1] - 2026-12-01
+
+### Changed
+- **Dependencies**:
+  - Updated `dependencies`: `@microsoft/api-extractor` (`^7.60.2`), `browserslist` (`>=4.29.6`), and `vite` (`>=8.4.0`).
+  - Updated `peerDependencies`: `rollup` (`>=4.69.1`).
+
 ## [1.3.0] - 2026-11-30
 
 ### Added

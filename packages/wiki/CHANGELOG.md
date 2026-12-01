@@ -2,10 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
-## [1.3.1] - 2026-11-30
+## [1.4.0] - 2026-12-01
+
+### Added
+- **`StorybookComponentsDescriptionItem`**: Added optional `ai.components?: string[]` field (`src/types/storybookTypes.ts`) to declare dependent design components required by AI wiki render templates.
+
+### Fixed
+- **Scoped Prop Demo Options**: Moved list-specific `demoOptions` (`selected: 'task-management'`) out of global `labelSeparator` (`wikiInformation.ts`) and `selectionStyle` (`wikiStyle.ts`) descriptors into component-scoped overrides (`wikiList`, `wikiListItem`, `wikiMenu`, `wikiMenuButton`, `wikiMenuChip`, `wikiNavigationItem`, `wikiNavigationList`, `wikiNavigationRailItem`, `wikiSelect`, and `wikiSliderField`) to prevent Vue prop validation warnings on unrelated components.
+- **AI Wiki Render Demos**: Configured `ai.components: ['Skeleton']` with `<DesignSkeleton>` and `<DesignComponent>` in `wikiDescriptionsSkeletonItem.ts`, and passed `:window-attrs="{ ...args.windowAttrs, embedded: true }"` in `wikiDescriptionsActionSheet.ts`, `wikiDescriptionsDialog.ts`, and `wikiDescriptionsModal.ts`.
 
 ### Changed
-- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.5.0`) and `@dxtmisha/functional-basic` (`>=2.2.1`).
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.5.0`), `@dxtmisha/functional-basic` (`>=2.2.1`), `@storybook/addon-docs` (`>=10.6.9`), and `vue` (`>=3.5.46`).
 
 ## [1.3.0] - 2026-11-30
 

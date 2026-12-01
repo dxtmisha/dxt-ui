@@ -2,10 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
-## [0.1.24] - 2026-11-30
+## [0.1.24] - 2026-12-01
 
 ### Changed
-- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.5.0`) and `@dxtmisha/functional-basic` (`>=2.2.1`).
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.5.0`), `@dxtmisha/functional-basic` (`>=2.2.1`), `vue` (`>=3.5.46`), and `vue-router` (`>=5.6.0`).
 
 ## [0.1.23] - 2026-11-30
 

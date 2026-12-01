@@ -2,14 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
-## [0.119.1] - 2026-11-30
+## [0.119.1] - 2026-12-01
 
 ### Fixed
 - **`D1Headroom` Story**: Fixed `HeadroomExpose` story (`src/components/Ui/Headroom/D1Headroom.stories.ts`) to invoke `isSticky()` as a method instead of reading the function reference.
 
 ### Changed
-- **Components & Types**: Synchronized generated UI components/stories and regenerated build output and AI type declarations (`ai-types-list/`).
-- **Dependencies**: Updated `@dxtmisha/constructor` (`>=2.1.0`), `@dxtmisha/functional` (`>=2.5.0`), and `@dxtmisha/functional-basic` (`>=2.2.1`).
+- **Components & Types**: Regenerated affected AI wiki views (`*AiWiki.vue` across `ActionSheet`, `Dialog`, `Modal`, `SkeletonItem`, and layout/navigation components), synchronized generated UI components/stories, and regenerated build output and AI type declarations (`ai-types-list/`).
+- **Dependencies**: Updated `@dxtmisha/constructor` (`>=2.1.0`), `@dxtmisha/functional` (`>=2.5.0`), `@dxtmisha/functional-basic` (`>=2.2.1`), and `vue` (`>=3.5.46`).
 
 ## [0.119.0] - 2026-11-30
 

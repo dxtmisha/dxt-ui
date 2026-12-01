@@ -62,7 +62,7 @@
   "dependencies": {
     "@dxtmisha/figma": ">=0.1.5",
     "@dxtmisha/functional-basic": ">=2.2.1",
-    "@dxtmisha/scripts": ">=1.7.6",
+    "@dxtmisha/scripts": ">=1.8.0",
     "@figma/plugin-typings": ">=1.143.0"
   },
   "devDependencies": {},

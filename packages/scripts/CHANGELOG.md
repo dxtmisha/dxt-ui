@@ -2,12 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
-## [1.7.6] - 2026-11-30
+## [1.8.0] - 2026-12-01
+
+### Added
+- **`DesignComponent.makeMainAi`**: Added `ai.components` support (`src/classes/Design/DesignComponent.ts`) to automatically import dependent design components in generated `*AiWiki.vue` templates.
+
+### Fixed
+- **AI Wiki Template Component Resolution**: Applied `toComponentName()` to `ai.render` templates in `DesignComponent.makeMainAi()` so `<DesignComponent>` and dependent `<Design*>` tags resolve properly.
 
 ### Changed
 - **Dependencies**:
-  - Updated `dependencies`: `@dxtmisha/functional` (`>=2.5.0`), `@dxtmisha/functional-basic` (`>=2.2.1`).
-  - Updated `peerDependencies`: `@dxtmisha/wiki` (`>=1.3.1`).
+  - Updated `dependencies`: `@dxtmisha/functional` (`>=2.5.0`), `@dxtmisha/functional-basic` (`>=2.2.1`), and `vue` (`>=3.5.46`).
+  - Updated `peerDependencies`: `@dxtmisha/wiki` (`>=1.4.0`), `@ai-sdk/xai` (`>=5.0.53`), `@anthropic-ai/claude-agent-sdk` (`>=0.3.332`), `@anthropic-ai/sdk` (`>=1.14.0`), `@google/genai` (`>=3.6.1`), `@napi-rs/canvas` (`>=1.2.1`), `ai` (`>=7.0.185`), `openai` (`>=7.65.0`), and `puppeteer` (`>=25.19.0`).
 
 ## [1.7.5] - 2026-11-30
 

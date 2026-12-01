@@ -71,7 +71,7 @@ Output:
    - `Package` (clickable link)
    - `Version` (`npm → local`)
    - Internal `@dxtmisha/*` dependencies
-3. Ordered publish commands per level (noting the actual script name if a package uses `public-to-npm` instead of `publish-to-npm`, or recommending the uniform workspace publish command).
+3. Ordered publish commands per level using each package's `publish-to-npm` script (e.g., `npm run publish-to-npm --workspace=<package-name>`, or `npm run public-to-npm --workspace=<package-name>` if a package uses `public-to-npm`; note any publishable package that lacks a publish script).
 
 ---
 
@@ -82,28 +82,30 @@ When the user explicitly asks to publish the unreleased packages:
    - Skip any package the user explicitly reports as already published or asks to omit.
    - Track progress by dependency level (Level 0 → Level N) so the developer has live visibility.
 
-2. **Separate Local Build (`prepublishOnly`) from Network Publish (`npm publish`)**:
+2. **Separate Local Build (`prepublishOnly`) from Network Publish (`publish-to-npm`)**:
    - **Build inside the sandbox first**: For each package that defines `scripts.prepublishOnly`, run its build locally before publishing:
      ```bash
      npm run prepublishOnly --workspace=<package-name>
      ```
-   - Skip `prepublishOnly` for packages that do not define it (e.g., `@dxtmisha/styles`).
+   - Skip `prepublishOnly` for packages that do not define it (e.g., `@dxtmisha/configuration`, `@dxtmisha/styles`).
    - **Avoid `dxt-types-save` race conditions**: Do **not** run multiple `prepublishOnly` scripts containing `dxt-types-save` concurrently; serialize packages that run `dxt-types-save` (or run them one at a time while non-`dxt-types-save` packages build in parallel).
    - **Strict build ordering**: Never start building a package until all of its internal workspace dependencies in the release batch have finished building.
    - If any build fails, **stop immediately** for that branch and report the exact error — never publish a broken or stale build.
 
-3. **Publish Uniformly with `--ignore-scripts`**:
-   - Once a package's `prepublishOnly` succeeds (or is not needed) AND all of its unreleased internal dependencies (`dependencies`, `peerDependencies`, and `optionalDependencies`) have been published, publish it with:
+3. **Publish via the Package's `publish-to-npm` Script**:
+   - Once a package's `prepublishOnly` succeeds (or is not needed) AND all of its unreleased internal dependencies (`dependencies`, `peerDependencies`, and `optionalDependencies`) have been published, publish it strictly through its `publish-to-npm` script (forwarding `--ignore-scripts` so the pre-built sandbox output is published without re-running `prepublishOnly`):
      ```bash
-     npm publish --workspace=<package-name> --access public --ignore-scripts
+     npm run publish-to-npm --workspace=<package-name> -- --ignore-scripts
      ```
-   - Using `--ignore-scripts` ensures:
+     (Use `npm run public-to-npm --workspace=<package-name> -- --ignore-scripts` if the package defines `public-to-npm` instead of `publish-to-npm`. When publishing directly without a separate `prepublishOnly` step, run `npm run publish-to-npm --workspace=<package-name>`.)
+   - If a package does not define a `publish-to-npm` (or `public-to-npm`) script, do **not** bypass it with raw `npm publish` — skip it and report it to the developer.
+   - Publishing via `npm run publish-to-npm --workspace=<package-name> -- --ignore-scripts` ensures:
+     - Every package is published through its declared `package.json` publish script (`"publish-to-npm": "npm publish --access public"`).
      - Builds stay inside the sandbox instead of re-running during the unsandboxed network call.
-     - Script name differences (`publish-to-npm` vs `public-to-npm`) do not cause failures.
-     - Every publish uses the same prefix-approvable `npm publish` command shape.
+     - Every publish uses a consistent, prefix-approvable `npm run publish-to-npm` command shape.
 
 4. **Handle npm 2FA Browser Authentication & Maximize Session Reuse**:
-   - When `npm publish` outputs:
+   - When `npm run publish-to-npm` outputs:
      ```text
      Authenticate your account at:
      https://www.npmjs.com/auth/cli/<id>

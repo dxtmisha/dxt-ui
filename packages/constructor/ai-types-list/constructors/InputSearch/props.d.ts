@@ -1,16 +1,16 @@
-// md5:26a38c56099f16975c7a24a704c301db true
+// md5:4979aa55a02f265d9a7c755989a7d9f3 true
 export type InputSearchPropsToken = {};
-/** Search input component basic properties contract. @keywords search input properties field */
+/** Base properties for search input component. @keywords input search props basic */
 export type InputSearchPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Field extends FieldPropsBasic = FieldPropsBasic, FieldLabel extends FieldLabelPropsBasic = FieldLabelPropsBasic, FieldMessage extends FieldMessagePropsBasic = FieldMessagePropsBasic, FieldCounter extends FieldCounterPropsBasic = FieldCounterPropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic> = FieldPropsInclude<Icon, Field, FieldLabel, FieldMessage, FieldCounter, Progress> & TextSearchPropsInclude & Omit<FieldBasicProps<string>, 'type'> & FieldLengthProps & FieldUxProps & {
-    /** HTML input type. @keywords type search text */
+    /** HTML input type. @keywords input type search */
     type?: 'search' | 'text';
-    /** Minimum character length to trigger search. @keywords minQuery threshold length */
+    /** Minimum number of characters to trigger search. @keywords min query search trigger */
     minQuery?: number;
-    /** Debounce delay in milliseconds before search execution. @keywords delay debounce timeout */
+    /** Debounce delay in milliseconds before search is triggered. @keywords debounce delay search */
     delay?: number;
 };
 export type InputSearchProps = InputSearchPropsBasic & InputSearchPropsToken;
-/** Default properties for the search input component. @keywords defaults input search */
+/** Default property values for search input component. @keywords defaults input search */
 export declare const defaultsInputSearch: {
     type: string;
     autocomplete: string;
@@ -19,7 +19,6 @@ export declare const defaultsInputSearch: {
     spellcheck: boolean;
     enterKeyHint: string;
     inputMode: string;
-    cancel: boolean;
     icon: string;
     minQuery: number;
     delay: number;
