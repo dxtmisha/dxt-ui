@@ -1,0 +1,130 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbCreatedOriginAbstract - Управление источником создания (Abstract)'/>
+
+# Класс CmsDbCreatedOriginAbstract
+
+Класс `CmsDbCreatedOriginAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbBasicInfoAbstract<TTable, TData, ...>` в `@dxtmisha/cms-api`. Он добавляет чтение поля `createdOrigin`, сужение типа через `TFilled`, кэшируемое получение связанного экземпляра `CmsCreatedOriginItem` и его снимка `CmsCreatedOrigin`, а также нормализацию этого поля при создании и обновлении записей.
+
+## Ключевые особенности
+
+- **Типобезопасный геттер источника создания** — предоставляет `getCreatedOrigin()`, автоматически сужая возвращаемый тип до `string | null` внутри проверок `if (item.hasId())` через `TFilled`.
+- **Изолированный кэш связанного источника** — кэширует загруженный `CmsCreatedOriginItem` на уровне экземпляра и автоматически сбрасывает кэш при изменении `createdOrigin`, пустом/невалидном коде, отсутствии записи в БД или вызове `reset()`.
+- **Раздельные методы для класса и записи** — предоставляет `getCreatedOriginItem()` для работы с экземпляром `CmsCreatedOriginItem` и `getCreatedOriginData()` для получения клонированного снимка записи `CmsCreatedOrigin`.
+- **Автоматическая нормализация payload** — регистрирует `CmsVerification.normalizeOptionalText` для `createdOrigin` в `getCreateValidators()`, преобразуя пробельные и нестроковые значения в `null` в `buildCreateValues()` и `buildUpdateValues()`.
+
+## Методы
+
+### Публичные методы
+
+#### `getCreatedOrigin`
+
+Возвращает код источника создания записи или `null` из локального снимка данных. Сужается до `string | null` при `hasId() === true`.
+
+**Параметры:** нет.
+
+**Возвращает:** `string | null | undefined` — код источника создания, `null` или `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const originCode: string | null = item.getCreatedOrigin()
+}
+```
+
+#### `getCreatedOriginData`
+
+Загружает (или берёт из кэша) и возвращает неглубокую копию записи `CmsCreatedOrigin`, соответствующей коду `createdOrigin` текущей сущности, либо `undefined`, если код не задан, некорректен или запись не найдена в БД.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<CmsCreatedOrigin | undefined>` — копия записи источника создания или `undefined`.
+
+```typescript
+const originData = await item.getCreatedOriginData()
+if (originData) {
+  console.log(originData.name)
+}
+```
+
+#### `getCreatedOriginItem`
+
+Загружает (или возвращает из кэша) связанный экземпляр `CmsCreatedOriginItem` по нормализованному коду `createdOrigin`. Возвращает `undefined` без обращения к БД при пустом, пробельном или некорректном коде, а также очищает кэш, если запись не найдена.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<CmsCreatedOriginItem | undefined>` — кэшированный или загруженный экземпляр `CmsCreatedOriginItem`, либо `undefined`.
+
+```typescript
+const originItem = await item.getCreatedOriginItem()
+if (originItem?.hasId()) {
+  console.log(originItem.getCode(), originItem.getName())
+}
+```
+
+#### `reset`
+
+Очищает кэшированный экземпляр `CmsCreatedOriginItem` и вызывает `super.reset()` для сброса локального снимка записи и несохранённых изменений.
+
+**Параметры:** нет.
+
+**Возвращает:** `this` — текущий экземпляр сущности.
+
+```typescript
+item.reset()
+```
+
+### Защищённые хуки
+
+#### `getCreatedOriginCode`
+
+Нормализует текущее значение `createdOrigin` через `CmsVerification.normalizeCode(..., false)` без выброса исключения, возвращая `undefined`, если значение пустое, нестроковое или содержит пробельные символы.
+
+**Параметры:** нет.
+
+**Возвращает:** `string | undefined` — нормализованный код источника создания или `undefined`.
+
+```typescript
+protected hasValidOriginCode(): boolean {
+  return this.getCreatedOriginCode() !== undefined
+}
+```
+
+#### `getCreateValidators`
+
+Дополняет `super.getCreateValidators()` валидатором `createdOrigin` (`CmsVerification.normalizeOptionalText`). Поскольку `CmsDbValuesAbstract.getUpdateValidators()` наследует валидаторы из `getCreateValidators()`, поле `createdOrigin` автоматически нормализуется при создании и обновлении записей.
+
+**Параметры:** нет.
+
+**Возвращает:** `Record<string, CmsDbUpdateValidator>` — карта валидаторов колонок, включая нормализацию `createdOrigin`.
+
+```typescript
+const values = item.buildCreateValues({
+  code: '  role:editor  ',
+  name: '  Editor  ',
+  createdOrigin: '  admin  '
+})
+// values.createdOrigin === 'admin'
+```
+
+## Типы
+
+### CmsCodeCreatedOriginTable
+
+- Расширяет `CmsCodeTable` (`id`, `systemStatus`, `createdAt?`, `updatedAt?`, `code`, `name`, `description`).
+- `createdOrigin: PgColumn` — колонка кода источника создания.
+
+### CmsDbCodeCreatedOriginItemData
+
+- Расширяет `CmsDbCodeItemData` (`id`, `systemStatus`, `createdAt`, `updatedAt`, `code`, `name`, `description`).
+- `createdOrigin: string | null` — код источника создания или `null`.
+
+## Иерархия наследования
+
+- `CmsDbAbstract<TTable>` — привязка таблицы (`getBaseTable`, `getTableColumns`), внедрение `CmsDbInstance` и обработка ошибок.
+- `CmsDbValuesAbstract<TTable>` — фильтрация, валидация и постобработка payload по схеме таблицы.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — локальный снимок, dirty-трекинг и CRUD-операции.
+- `CmsDbTimestampAbstract<TTable, TData, TFilled>` — автоматическое управление `createdAt` и `updatedAt`.
+- `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — геттер `systemStatus`, синхронные сеттеры (`activate`, `block`, `softDelete`) и валидация перечисления.
+- `CmsDbCodeAbstract<TTable, TData, TFilled>` — геттер уникального кода `code`, `loadByCode()`, `getWhereCode()` и нормализация/валидация `code`.
+- `CmsDbBasicInfoAbstract<TTable, TData, TFilled>` — геттеры `name` и `description` и их нормализация/валидация.
+- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — геттер `createdOrigin`, кэшируемое получение `CmsCreatedOriginItem` / `CmsCreatedOrigin` и нормализация payload.

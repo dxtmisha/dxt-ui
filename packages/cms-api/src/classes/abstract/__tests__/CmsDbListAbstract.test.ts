@@ -1,0 +1,289 @@
+import { eq } from 'drizzle-orm'
+import { pgTable, serial, text } from 'drizzle-orm/pg-core'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { ErrorCenter } from '@dxtmisha/functional-basic'
+
+import { registerCmsErrorCauses } from '../../../functions/registerCmsErrorCauses'
+import { CMS_PERMISSION_ERROR_GROUP } from '../../../media/errors/cmsPermissionErrorCauseList'
+import { CmsDbInstance } from '../../CmsDbInstance'
+import { CmsDbQuery } from '../../CmsDbQuery'
+import { CmsDbItemAbstract } from '../CmsDbItemAbstract'
+import { CmsDbListAbstract } from '../CmsDbListAbstract'
+import type {
+  CmsDb,
+  CmsDbIdData,
+  CmsSystemStatus
+} from '../../../types/cmsDbTypes'
+
+const listTestTable = pgTable('test_list_items', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  systemStatus: text('system_status').$type<CmsSystemStatus>().notNull()
+})
+
+interface ListTestRecord extends CmsDbIdData {
+  name: string
+  systemStatus: CmsSystemStatus
+}
+
+class TestListItem extends CmsDbItemAbstract<typeof listTestTable, ListTestRecord> {
+  protected readonly errorGroup = CMS_PERMISSION_ERROR_GROUP
+
+  constructor(
+    data?: Partial<ListTestRecord>,
+    databaseInstance?: CmsDbInstance
+  ) {
+    super(listTestTable, data, databaseInstance)
+  }
+
+  getName(): string | undefined {
+    return this.data?.name
+  }
+}
+
+class TestList extends CmsDbListAbstract<
+  typeof listTestTable,
+  ListTestRecord,
+  TestListItem
+> {
+  protected readonly errorGroup = CMS_PERMISSION_ERROR_GROUP
+
+  constructor(databaseInstance?: CmsDbInstance) {
+    super(listTestTable, databaseInstance)
+  }
+
+  protected wrapItem(record: ListTestRecord): TestListItem {
+    return new TestListItem(record, this.databaseInstance)
+  }
+}
+
+function makeRecord(overrides: Partial<ListTestRecord> = {}): ListTestRecord {
+  return {
+    id: 1,
+    name: 'Item A',
+    systemStatus: 'active' as CmsSystemStatus,
+    ...overrides
+  }
+}
+
+describe('CmsDbListAbstract', () => {
+  let mockDb: CmsDb
+  let dbInstance: CmsDbInstance
+
+  beforeEach(() => {
+    registerCmsErrorCauses()
+    ErrorCenter.setIsConsole(false)
+
+    mockDb = {} as CmsDb
+    dbInstance = new CmsDbInstance()
+    vi.spyOn(dbInstance, 'get').mockReturnValue(mockDb)
+  })
+
+  afterEach(() => {
+    ErrorCenter.reset()
+    ErrorCenter.setIsConsole(true)
+    vi.restoreAllMocks()
+  })
+
+  describe('Standard functional requirements (Defaults, chaining, queries)', () => {
+    it('initializes with default pagination/filter values and chains setters cleanly', () => {
+      const list = new TestList(dbInstance)
+
+      expect(list.getLimit()).toBe(20)
+      expect(list.getOffset()).toBe(0)
+      expect(list.getSelect()).toBeUndefined()
+      expect(list.getWhereCondition()).toBeUndefined()
+
+      const selectMap = { id: listTestTable.id, name: listTestTable.name }
+      const condOne = eq(listTestTable.name, 'Alpha')
+      const condTwo = eq(listTestTable.id, 1)
+
+      expect(list.setLimit(50)).toBe(list)
+      expect(list.setOffset(10)).toBe(list)
+      expect(list.setSelect(selectMap)).toBe(list)
+      expect(list.setWhereCondition(condOne)).toBe(list)
+      expect(list.addWhereCondition(condTwo)).toBe(list)
+
+      expect(list.getLimit()).toBe(50)
+      expect(list.getOffset()).toBe(10)
+      expect(list.getSelect()).toBe(selectMap)
+      expect(list.getWhereCondition()).toBeDefined()
+    })
+
+    it('queries paginated lists via getList(), counts via getTotal(), and probes next row via hasMore()', async () => {
+      const records = [makeRecord({ id: 1, name: 'First' }), makeRecord({ id: 2, name: 'Second' })]
+      const selectMap = { id: listTestTable.id, name: listTestTable.name }
+      const findSpy = vi.spyOn(CmsDbQuery, 'find')
+        .mockResolvedValueOnce(records)
+        .mockResolvedValueOnce([{ id: 3 }])
+        .mockResolvedValueOnce([])
+      const countSpy = vi.spyOn(CmsDbQuery, 'count').mockResolvedValueOnce(15)
+
+      const list = new TestList(dbInstance)
+        .setLimit(2)
+        .setOffset(4)
+        .setSelect(selectMap)
+        .setWhereCondition(eq(listTestTable.name, 'First'))
+
+      const items = await list.getList()
+      expectTypeOf(items).toEqualTypeOf<TestListItem[]>()
+      expect(items).toHaveLength(2)
+      expect(items[0]).toBeInstanceOf(TestListItem)
+      expect(items[0]?.getName()).toBe('First')
+      expect(findSpy).toHaveBeenNthCalledWith(
+        1,
+        mockDb,
+        listTestTable,
+        list.getWhereCondition(),
+        {
+          select: selectMap,
+          limit: 2,
+          offset: 4
+        },
+        CMS_PERMISSION_ERROR_GROUP
+      )
+
+      expect(await list.getTotal()).toBe(15)
+      expect(countSpy).toHaveBeenCalledWith(
+        mockDb,
+        listTestTable,
+        list.getWhereCondition(),
+        CMS_PERMISSION_ERROR_GROUP
+      )
+
+      expect(await list.hasMore()).toBe(true)
+      expect(findSpy).toHaveBeenNthCalledWith(
+        2,
+        mockDb,
+        listTestTable,
+        list.getWhereCondition(),
+        {
+          select: { id: listTestTable.id },
+          limit: 1,
+          offset: 6
+        },
+        CMS_PERMISSION_ERROR_GROUP
+      )
+
+      expect(await list.hasMore()).toBe(false)
+    })
+
+    it('loads items by deduplicated positive IDs via getByIds() and respects select projection', async () => {
+      const selectMap = { id: listTestTable.id, name: listTestTable.name }
+      const findSpy = vi.spyOn(CmsDbQuery, 'find').mockResolvedValueOnce([
+        makeRecord({ id: 5, name: 'Five' }),
+        makeRecord({ id: 8, name: 'Eight' })
+      ])
+      const list = new TestList(dbInstance).setSelect(selectMap)
+
+      const items = await list.getByIds([5, 8, 5, 0, -1, Number.NaN])
+      expect(items.map(item => item.getId())).toEqual([5, 8])
+      expect(findSpy).toHaveBeenCalledWith(
+        mockDb,
+        listTestTable,
+        expect.anything(),
+        { select: selectMap },
+        CMS_PERMISSION_ERROR_GROUP
+      )
+    })
+
+    it('serializes getList() results via toJSON() and toJSONString()', async () => {
+      const records = [makeRecord({ id: 1, name: 'First' }), makeRecord({ id: 2, name: 'Second' })]
+      vi.spyOn(CmsDbQuery, 'find')
+        .mockResolvedValueOnce(records)
+        .mockResolvedValueOnce(records)
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([])
+
+      const list = new TestList(dbInstance)
+
+      const json = await list.toJSON()
+      expectTypeOf(json).toEqualTypeOf<ListTestRecord[]>()
+      expect(json).toEqual(records)
+      expect(json[0]).not.toBe(records[0])
+
+      expect(await list.toJSONString()).toBe(JSON.stringify(records))
+      expect(await list.toJSON()).toEqual([])
+      expect(await list.toJSONString()).toBe('[]')
+    })
+  })
+
+  describe('Boundary values, immutability, and instance isolation', () => {
+    it('clamps boundary limit/offset values and skips DB query on empty or invalid getByIds()', async () => {
+      const unconfiguredDb = new CmsDbInstance()
+      const getDbSpy = vi.spyOn(unconfiguredDb, 'get')
+      const findSpy = vi.spyOn(CmsDbQuery, 'find')
+      const list = new TestList(unconfiguredDb)
+
+      list.setLimit(0)
+      expect(list.getLimit()).toBe(1)
+      list.setLimit(-10)
+      expect(list.getLimit()).toBe(1)
+      list.setLimit(999)
+      expect(list.getLimit()).toBe(200)
+      list.setLimit(Number.NaN)
+      expect(list.getLimit()).toBe(20)
+      list.setLimit(undefined)
+      expect(list.getLimit()).toBe(20)
+
+      list.setOffset(-5)
+      expect(list.getOffset()).toBe(0)
+      list.setOffset(Number.POSITIVE_INFINITY)
+      expect(list.getOffset()).toBe(0)
+      list.setOffset(12.9)
+      expect(list.getOffset()).toBe(12)
+      list.setOffset(undefined)
+      expect(list.getOffset()).toBe(0)
+
+      expect(await list.getByIds()).toEqual([])
+      expect(await list.getByIds([])).toEqual([])
+      expect(await list.getByIds([0, -3, 1.5, Number.NaN])).toEqual([])
+      expect(getDbSpy).not.toHaveBeenCalled()
+      expect(findSpy).not.toHaveBeenCalled()
+    })
+
+    it('handles undefined/array where conditions without mutating caller arrays and resets select/where', () => {
+      const condOne = eq(listTestTable.id, 1)
+      const condTwo = eq(listTestTable.name, 'Two')
+      const frozenConditions = Object.freeze([condOne, undefined])
+      const list = new TestList(dbInstance)
+
+      list.setWhereCondition(frozenConditions)
+      list.addWhereCondition(undefined)
+      list.addWhereCondition(condTwo)
+
+      expect(frozenConditions).toHaveLength(2)
+      expect(list.getWhereCondition()).toBeDefined()
+
+      list.setWhereCondition([undefined])
+      expect(list.getWhereCondition()).toBeUndefined()
+
+      list.setWhereCondition(condOne)
+      expect(list.getWhereCondition()).toBe(condOne)
+
+      list.setWhereCondition(undefined)
+      expect(list.getWhereCondition()).toBeUndefined()
+
+      list.setSelect({ id: listTestTable.id })
+      expect(list.getSelect()).toBeDefined()
+      list.setSelect(undefined)
+      expect(list.getSelect()).toBeUndefined()
+    })
+
+    it('isolates pagination, select, and filter state across independent instances', () => {
+      const first = new TestList(dbInstance)
+      const second = new TestList(dbInstance)
+
+      first
+        .setLimit(10)
+        .setOffset(30)
+        .setSelect({ id: listTestTable.id })
+        .addWhereCondition(eq(listTestTable.id, 1))
+
+      expect(second.getLimit()).toBe(20)
+      expect(second.getOffset()).toBe(0)
+      expect(second.getSelect()).toBeUndefined()
+      expect(second.getWhereCondition()).toBeUndefined()
+    })
+  })
+})

@@ -1,0 +1,130 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbCreatedOriginAbstract - Created Origin Management (Abstract)'/>
+
+# CmsDbCreatedOriginAbstract Class
+
+The `CmsDbCreatedOriginAbstract` class is an **Abstract Base Class** extending `CmsDbBasicInfoAbstract<TTable, TData, ...>` in `@dxtmisha/cms-api` that adds `createdOrigin` reading, type narrowing via `TFilled`, cached resolution of the related `CmsCreatedOriginItem` and its `CmsCreatedOrigin` snapshot, and payload normalization for create and update operations.
+
+## Key Features
+
+- **Type-Narrowed Origin Getter** — exposes `getCreatedOrigin()`, automatically narrowing its return type to `string | null` inside `if (item.hasId())` checks via `TFilled`.
+- **Instance-Scoped Related Origin Cache** — caches the loaded `CmsCreatedOriginItem` per instance and automatically invalidates it when `createdOrigin` changes, becomes empty/invalid, is missing in the database, or `reset()` is called.
+- **Separate Item & Record Accessors** — provides `getCreatedOriginItem()` to work with the full `CmsCreatedOriginItem` class instance and `getCreatedOriginData()` to retrieve a cloned `CmsCreatedOrigin` record snapshot.
+- **Automatic Payload Normalization** — registers `CmsVerification.normalizeOptionalText` for `createdOrigin` in `getCreateValidators()`, normalizing whitespace-only or non-string values to `null` in both `buildCreateValues()` and `buildUpdateValues()`.
+
+## Methods
+
+### Public Methods
+
+#### `getCreatedOrigin`
+
+Returns the creation origin code or `null` from the local snapshot. Narrowed to `string | null` when `hasId()` is `true`.
+
+**Parameters:** None.
+
+**Returns:** `string | null | undefined` — Creation origin code, `null`, or `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const originCode: string | null = item.getCreatedOrigin()
+}
+```
+
+#### `getCreatedOriginData`
+
+Loads (or reads from cache) and returns a shallow-cloned `CmsCreatedOrigin` record snapshot for the entity's `createdOrigin` code, or `undefined` when unset, invalid, or not found in the database.
+
+**Parameters:** None.
+
+**Returns:** `Promise<CmsCreatedOrigin | undefined>` — Cloned created origin record snapshot or `undefined`.
+
+```typescript
+const originData = await item.getCreatedOriginData()
+if (originData) {
+  console.log(originData.name)
+}
+```
+
+#### `getCreatedOriginItem`
+
+Loads (or returns from cache) the related `CmsCreatedOriginItem` instance matching this entity's normalized `createdOrigin` code. Returns `undefined` without querying the database when the code is missing, blank, or contains whitespace, and clears the cache if the record does not exist.
+
+**Parameters:** None.
+
+**Returns:** `Promise<CmsCreatedOriginItem | undefined>` — Cached or newly loaded `CmsCreatedOriginItem` instance, or `undefined`.
+
+```typescript
+const originItem = await item.getCreatedOriginItem()
+if (originItem?.hasId()) {
+  console.log(originItem.getCode(), originItem.getName())
+}
+```
+
+#### `reset`
+
+Clears the cached `CmsCreatedOriginItem` instance and delegates to `super.reset()` to reset the local record snapshot and unsaved changes.
+
+**Parameters:** None.
+
+**Returns:** `this` — Current item instance.
+
+```typescript
+item.reset()
+```
+
+### Protected Hooks
+
+#### `getCreatedOriginCode`
+
+Normalizes the current `createdOrigin` value via `CmsVerification.normalizeCode(..., false)` without throwing, returning `undefined` when the value is empty, blank, non-string, or contains whitespace.
+
+**Parameters:** None.
+
+**Returns:** `string | undefined` — Normalized creation origin code or `undefined`.
+
+```typescript
+protected hasValidOriginCode(): boolean {
+  return this.getCreatedOriginCode() !== undefined
+}
+```
+
+#### `getCreateValidators`
+
+Extends `super.getCreateValidators()` with `createdOrigin` (`CmsVerification.normalizeOptionalText`). Because `CmsDbValuesAbstract.getUpdateValidators()` inherits from `getCreateValidators()`, `createdOrigin` is automatically normalized in both create and update payloads.
+
+**Parameters:** None.
+
+**Returns:** `Record<string, CmsDbUpdateValidator>` — Column validator map including `createdOrigin` normalization.
+
+```typescript
+const values = item.buildCreateValues({
+  code: '  role:editor  ',
+  name: '  Editor  ',
+  createdOrigin: '  admin  '
+})
+// values.createdOrigin === 'admin'
+```
+
+## Types
+
+### CmsCodeCreatedOriginTable
+
+- Extends `CmsCodeTable` (`id`, `systemStatus`, `createdAt?`, `updatedAt?`, `code`, `name`, `description`).
+- `createdOrigin: PgColumn` — Creation origin code column.
+
+### CmsDbCodeCreatedOriginItemData
+
+- Extends `CmsDbCodeItemData` (`id`, `systemStatus`, `createdAt`, `updatedAt`, `code`, `name`, `description`).
+- `createdOrigin: string | null` — Creation origin code or `null`.
+
+## Inheritance Hierarchy
+
+- `CmsDbAbstract<TTable>` — Table binding (`getBaseTable`, `getTableColumns`), `CmsDbInstance` injection, and error handling.
+- `CmsDbValuesAbstract<TTable>` — Schema-driven payload filtering, validation, and post-processing.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — Local snapshot, dirty tracking, and CRUD methods.
+- `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Automatic `createdAt` and `updatedAt` management.
+- `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — `systemStatus` getter, synchronous setters (`activate`, `block`, `softDelete`), and enum validation.
+- `CmsDbCodeAbstract<TTable, TData, TFilled>` — Unique `code` getter, `loadByCode()`, `getWhereCode()`, and `code` normalization/validation.
+- `CmsDbBasicInfoAbstract<TTable, TData, TFilled>` — `name` and `description` getters and normalization/validation.
+- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — `createdOrigin` getter, cached `CmsCreatedOriginItem` / `CmsCreatedOrigin` lookup, and payload normalization.

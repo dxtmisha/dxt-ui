@@ -1,0 +1,56 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsCreatedOriginItem - Сущность источника создания записей'/>
+
+# Класс CmsCreatedOriginItem
+
+Класс `CmsCreatedOriginItem` представляет конкретный **источник создания записей CMS**, привязанный к схеме Drizzle `createdOrigins` в `@dxtmisha/cms-api`. Он наследует `CmsDbBasicInfoAbstract<typeof createdOrigins, CmsCreatedOrigin>` и маршрутизирует операционные ошибки в группу `ErrorCenter` `'cms-created-origin'` (`CMS_CREATED_ORIGIN_ERROR_GROUP`).
+
+## Ключевые особенности
+
+- **Поддержка черновиков и сохранённых записей** — может создаваться пустым (`new CmsCreatedOriginItem()`), с частичными полями или с полным снимком записи из БД.
+- **Полный жизненный цикл CRUD и поиска** — наследует `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `setData()`, `create()`, `update()`, `save()`, `delete()` и `reset()`.
+- **Валидация полей и управление статусом** — автоматически нормализует и проверяет `code`, `name`, `description`, `systemStatus`, а также временные метки `createdAt` / `updatedAt`; поддерживает синхронные цепочечные методы `activate()`, `block()` и `softDelete()`.
+- **Сужение типов геттеров** — внутри `if (item.hasId())` сужает возвращаемые типы `getId()`, `getCode()`, `getName()`, `getDescription()`, `getSystemStatus()`, `getCreatedAt()` и `getUpdatedAt()`.
+
+## Конструктор
+
+### `new CmsCreatedOriginItem`
+
+Инициализирует обёртку записи источника создания, привязанную к таблице `createdOrigins`.
+
+**Параметры:**
+- `data?: Partial<CmsCreatedOrigin>` — необязательный доверенный частичный или полный снимок записи источника создания.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра БД CMS (по умолчанию `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `CmsCreatedOriginItem` — экземпляр обёртки записи.
+
+```typescript
+import { CmsCreatedOriginItem } from '@dxtmisha/cms-api'
+
+// Создание нового источника
+const origin = new CmsCreatedOriginItem()
+await origin
+  .setData({
+    code: 'web-portal',
+    name: 'Web Portal',
+    description: 'Записи, созданные через веб-портал'
+  })
+  .save()
+
+// Загрузка по уникальному коду и блокировка
+const existing = new CmsCreatedOriginItem()
+await existing.loadByCode('web-portal')
+if (existing.hasId()) {
+  await existing.block().save()
+}
+```
+
+## Унаследованный API
+
+Все публичные геттеры, сеттеры и операции БД наследуются из абстрактной иерархии сущностей CMS:
+
+- **Геттеры**: `hasId()`, `getId()`, `getData()`, `getCode()`, `getName()`, `getDescription()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `toJSON()`, `toJSONString()`.
+- **Локальные изменения**: `setData(data?)`, `activate()`, `block()`, `softDelete()`, `reset()`.
+- **Операции с БД**: `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `create()`, `update()`, `save()`, `delete()`.
+- **Построители payload**: `buildCreateValues(input?)`, `buildUpdateValues(input?)`.

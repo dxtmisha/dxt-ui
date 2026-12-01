@@ -1,0 +1,92 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbListSystemStatusAbstract - Bộ lọc trạng thái hệ thống cho danh sách (Abstract)'/>
+
+# Lớp CmsDbListSystemStatusAbstract
+
+Lớp `CmsDbListSystemStatusAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbListAbstract<TTable, TData, TItem, TListRow>` trong `@dxtmisha/cms-api`, bổ sung tính năng lọc theo `systemStatus` cho các trình quản lý danh sách có phần tử kế thừa `CmsDbSystemStatusAbstract`.
+
+## Các tính năng chính
+
+- **Trạng thái bộ lọc độc lập** — lưu `systemStatus` tách biệt với `whereConditions`, giúp việc thay thế hoặc xóa điều kiện `WHERE` tùy chỉnh không làm mất bộ lọc trạng thái và việc đổi trạng thái không để lại biểu thức cũ.
+- **Tích hợp truy vấn tự động** — ghi đè `getWhereCondition()` bằng cách kết hợp `super.getWhereCondition()` với `getSystemStatusCondition()` qua `and(...)`, tự động áp dụng cho `getList()`, `getTotal()` và `hasMore()`.
+- **Xác thực trạng thái không cấp phát thừa (`isSystemStatus`)** — kiểm tra giá trị với độ phức tạp `O(1)` qua `Set` dựng sẵn các giá trị `CmsSystemStatus` (`'active'`, `'blocked'`, `'deleted'`), đặt lại về `undefined` một cách an toàn khi đầu vào không hợp lệ.
+
+## Các phương thức
+
+### Các phương thức công khai
+
+#### `getSystemStatus`
+
+Trả về bộ lọc `systemStatus` đang áp dụng cho các truy vấn danh sách, hoặc `undefined` khi không lọc theo trạng thái.
+
+**Tham số:** Không có.
+
+**Trả về:** `CmsSystemStatus | undefined` — Bộ lọc trạng thái hệ thống hoặc `undefined`.
+
+```typescript
+const status = list.getSystemStatus()
+```
+
+#### `getWhereCondition`
+
+Ghi đè `CmsDbListAbstract.getWhereCondition()` để kết hợp các `whereConditions` cơ sở với `eq(this.getBaseTable().systemStatus, this.systemStatus)` khi bộ lọc trạng thái được bật.
+
+**Tham số:** Không có.
+
+**Trả về:** `SQL | undefined` — Biểu thức SQL kết hợp hoặc `undefined`.
+
+```typescript
+const where = list.setSystemStatus(CmsSystemStatus.active).getWhereCondition()
+```
+
+#### `setSystemStatus`
+
+Thiết lập bộ lọc `systemStatus` khi giá trị thuộc `CmsSystemStatus` hợp lệ, hoặc xóa về `undefined` khi không truyền hoặc không hợp lệ.
+
+**Tham số:**
+- `systemStatus?: CmsSystemStatus` — Bộ lọc trạng thái hệ thống mục tiêu.
+
+**Trả về:** `this` — Thực thể danh sách hiện tại để hỗ trợ gọi nối chuỗi.
+
+```typescript
+const activeItems = await list
+  .setSystemStatus(CmsSystemStatus.active)
+  .setLimit(20)
+  .getList()
+```
+
+### Các hook bảo vệ (Protected)
+
+#### `isSystemStatus`
+
+Kiểm tra xem giá trị có thuộc `CmsSystemStatus` (`'active'`, `'blocked'` hoặc `'deleted'`) hay không. Hoạt động như một TypeScript type guard.
+
+**Tham số:**
+- `value: unknown` — Giá trị cần kiểm tra.
+
+**Trả về:** `value is CmsSystemStatus` — `true` nếu hợp lệ, ngược lại là `false`.
+
+```typescript
+if (this.isSystemStatus(rawStatus)) {
+  // rawStatus được thu hẹp thành CmsSystemStatus
+}
+```
+
+#### `getSystemStatusCondition`
+
+Tạo biểu thức Drizzle `eq(this.getBaseTable().systemStatus, this.systemStatus)` cho bộ lọc trạng thái hiện tại, hoặc trả về `undefined` khi chưa đặt bộ lọc.
+
+**Tham số:** Không có.
+
+**Trả về:** `SQL | undefined` — Biểu thức so sánh bằng SQL hoặc `undefined`.
+
+```typescript
+const statusPredicate = this.getSystemStatusCondition()
+```
+
+## Hệ thống phân cấp kế thừa
+
+- `CmsDbAbstract<TTable>` — Gắn bảng (`getBaseTable`, `getTableColumns`), tiêm `CmsDbInstance` và xử lý lỗi.
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Phân trang (`limit`, `offset`), chọn cột (`select`), bộ lọc `WHERE`, `getList()`, `getTotal()`, `hasMore()` và `getByIds()`.
+- `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — Trạng thái lọc `systemStatus` (`getSystemStatus`, `setSystemStatus`), xác thực (`isSystemStatus`) và tự động kết hợp `WHERE`.

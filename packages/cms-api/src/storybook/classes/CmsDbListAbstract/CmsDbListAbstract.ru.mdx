@@ -1,0 +1,117 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbListAbstract - Менеджер списка сущностей (Abstract)'/>
+
+# Класс CmsDbListAbstract
+
+Класс `CmsDbListAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbAbstract<TTable>` в `@dxtmisha/cms-api` для управления списками и коллекциями записей БД CMS. Он предоставляет цепочечную пагинацию (`limit`, `offset`), выборку колонок (`select`), композицию SQL-условий `WHERE` (`whereConditions`), выборку по ID (`getByIds`), получение страницы (`getList`), подсчёт записей (`getTotal`) и проверку следующей страницы (`hasMore`).
+
+## Ключевые особенности
+
+- **Цепочечное состояние запроса** — хранит `limit` (ограничивается через `toLimit`), `offset` (нормализуется через `toOffset`), `select` (`SelectedFields`) и `whereConditions` (`SQL[]`) на экземпляре списка.
+- **Композируемая фильтрация `WHERE`** — объединяет SQL-предикаты через Drizzle `and(...)`, безопасно отбрасывает `undefined` и позволяет наследникам добавлять доменные фильтры через переопределение `getWhereCondition()`.
+- **Единые операции чтения** — предоставляет `getList()`, `getTotal()`, `hasMore()` и `getByIds()` поверх `CmsDbQuery` с `this.getBaseTable()` и `this.errorGroup`.
+- **Гибкое оборачивание элементов** — требует реализации `wrapItem(record)` и предоставляет асинхронный хук `wrapItems(rows)` для пакетной подгрузки связей.
+
+## Методы
+
+### Методы выборки и подсчёта
+
+#### `hasMore`
+
+Проверяет, существует ли хотя бы одна подходящая запись за пределами текущей страницы (`offset + limit`). Запрашивает только колонку `id` с `limit: 1`.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<boolean>` — `true`, если есть ещё подходящие записи, иначе `false`.
+
+```typescript
+const hasNextPage = await list.setLimit(20).setOffset(0).hasMore()
+```
+
+#### `getByIds`
+
+Находит список записей в обёртках экземпляров сущности по массиву идентификаторов. Очищает и дедуплицирует ID через `toIds()`, возвращая `[]` без запроса к БД при отсутствии валидных ID, и учитывает активную проекцию `select`.
+
+**Параметры:**
+- `ids?: readonly number[]` — необязательный список идентификаторов записей.
+
+**Возвращает:** `Promise<TItem[]>` — список найденных экземпляров обёртки.
+
+```typescript
+const items = await list.getByIds([1, 2, 3])
+```
+
+#### `getList`
+
+Запрашивает постраничный отфильтрованный список строк с учётом активных `select`, `limit`, `offset` и `getWhereCondition()` и оборачивает строки через `wrapItems()`.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<TItem[]>` — список экземпляров обёртки записи.
+
+```typescript
+const items = await list.setLimit(25).setOffset(0).getList()
+```
+
+#### `getTotal`
+
+Подсчитывает общее количество записей, соответствующих текущему `getWhereCondition()`, через `CmsDbQuery.count()`.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<number>` — общее количество подходящих записей.
+
+```typescript
+const total = await list.getTotal()
+```
+
+### Геттеры и сеттеры состояния
+
+- `getLimit(): number` — возвращает текущий ограниченный лимит выборки (по умолчанию `20`).
+- `getOffset(): number` — возвращает текущее неотрицательное смещение выборки (по умолчанию `0`).
+- `getSelect(): SelectedFields | undefined` — возвращает карту выбираемых колонок или `undefined` при выборке всех колонок.
+- `getWhereCondition(): SQL | undefined` — объединяет активные `whereConditions` через `and(...)` или возвращает `undefined`, если список пуст.
+- `setLimit(limit?: number): this` — задаёт и ограничивает лимит через `toLimit()`.
+- `setOffset(offset?: number): this` — задаёт и нормализует смещение через `toOffset()`.
+- `setSelect(select?: SelectedFields): this` — задаёт или сбрасывает карту выбираемых колонок.
+- `setWhereCondition(whereCondition?: SQL | readonly (SQL | undefined)[]): this` — заменяет активные условия `WHERE` (отбрасывая `undefined`) или очищает их при `undefined`.
+- `addWhereCondition(whereCondition?: SQL): this` — добавляет заданный SQL-предикат к активным условиям `WHERE`.
+
+### Защищённые хуки расширения
+
+#### `wrapItem`
+
+Абстрактный фабричный метод для оборачивания одной записи сущности в экземпляр `TItem`.
+
+**Параметры:**
+- `record: TData` — запись сущности из базы данных.
+
+**Возвращает:** `TItem` — экземпляр обёртки сущности.
+
+```typescript
+protected wrapItem(record: CmsCreatedOrigin): CmsCreatedOriginItem {
+  return new CmsCreatedOriginItem(record, this.databaseInstance)
+}
+```
+
+#### `wrapItems`
+
+Преобразует выбранные строки БД в экземпляры обёртки. Подклассы со связанными таблицами могут переопределить этот асинхронный метод для пакетной загрузки связей.
+
+**Параметры:**
+- `rows: readonly TListRow[]` — выбранные строки таблицы.
+
+**Возвращает:** `Promise<TItem[]>` — список экземпляров обёртки сущности.
+
+```typescript
+protected override async wrapItems(rows: readonly TListRow[]): Promise<TItem[]> {
+  return rows.map(row => this.wrapItem(row as unknown as TData))
+}
+```
+
+## Иерархия наследования
+
+- `CmsDbAbstract<TTable>` — привязка таблицы (`getBaseTable`, `getTableColumns`), внедрение `CmsDbInstance` и обработка ошибок.
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — пагинация (`limit`, `offset`), проекция колонок (`select`), композиция фильтров `WHERE`, `getList()`, `getTotal()`, `hasMore()` и `getByIds()`.
+- `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — расширяет `CmsDbListAbstract` фильтрацией по `systemStatus`.

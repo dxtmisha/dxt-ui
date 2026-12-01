@@ -1,0 +1,92 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbListSystemStatusAbstract - Фильтрация списка по системному статусу (Abstract)'/>
+
+# Класс CmsDbListSystemStatusAbstract
+
+Класс `CmsDbListSystemStatusAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbListAbstract<TTable, TData, TItem, TListRow>` в `@dxtmisha/cms-api`. Он добавляет фильтрацию по системному статусу `systemStatus` для менеджеров списков, элементы которых наследуют `CmsDbSystemStatusAbstract`.
+
+## Ключевые особенности
+
+- **Независимое состояние фильтра статуса** — хранит `systemStatus` отдельно от `whereConditions`, поэтому замена или очистка пользовательских условий `WHERE` не сбрасывает фильтр статуса, а смена статуса не оставляет устаревших предикатов.
+- **Автоматическая интеграция с запросами** — переопределяет `getWhereCondition()`, объединяя `super.getWhereCondition()` и `getSystemStatusCondition()` через `and(...)`, что автоматически применяется в `getList()`, `getTotal()` и `hasMore()`.
+- **Проверка статуса без аллокаций (`isSystemStatus`)** — валидирует значения за `O(1)` по предвычисленному `Set` значений `CmsSystemStatus` (`'active'`, `'blocked'`, `'deleted'`), безопасно сбрасывая `undefined` или недопустимые значения.
+
+## Методы
+
+### Публичные методы
+
+#### `getSystemStatus`
+
+Возвращает активный фильтр `systemStatus` для запросов списка или `undefined`, если включены все статусы.
+
+**Параметры:** нет.
+
+**Возвращает:** `CmsSystemStatus | undefined` — активный фильтр системного статуса или `undefined`.
+
+```typescript
+const status = list.getSystemStatus()
+```
+
+#### `getWhereCondition`
+
+Переопределяет `CmsDbListAbstract.getWhereCondition()`, объединяя базовые `whereConditions` с `eq(this.getBaseTable().systemStatus, this.systemStatus)` при активном фильтре статуса.
+
+**Параметры:** нет.
+
+**Возвращает:** `SQL | undefined` — объединённый SQL-предикат или `undefined`.
+
+```typescript
+const where = list.setSystemStatus(CmsSystemStatus.active).getWhereCondition()
+```
+
+#### `setSystemStatus`
+
+Устанавливает активный фильтр `systemStatus` при валидном значении `CmsSystemStatus`, либо сбрасывает его в `undefined` при `undefined` или недопустимом значении.
+
+**Параметры:**
+- `systemStatus?: CmsSystemStatus` — целевой фильтр системного статуса.
+
+**Возвращает:** `this` — текущий экземпляр списка для цепочки вызовов.
+
+```typescript
+const activeItems = await list
+  .setSystemStatus(CmsSystemStatus.active)
+  .setLimit(20)
+  .getList()
+```
+
+### Защищённые хуки
+
+#### `isSystemStatus`
+
+Проверяет, является ли значение допустимым `CmsSystemStatus` (`'active'`, `'blocked'` или `'deleted'`). Работает как TypeScript type guard.
+
+**Параметры:**
+- `value: unknown` — проверяемое значение.
+
+**Возвращает:** `value is CmsSystemStatus` — `true`, если значение допустимо, иначе `false`.
+
+```typescript
+if (this.isSystemStatus(rawStatus)) {
+  // rawStatus сужен до CmsSystemStatus
+}
+```
+
+#### `getSystemStatusCondition`
+
+Формирует предикат Drizzle `eq(this.getBaseTable().systemStatus, this.systemStatus)` для активного фильтра статуса или возвращает `undefined`, если фильтр не задан.
+
+**Параметры:** нет.
+
+**Возвращает:** `SQL | undefined` — SQL-условие равенства или `undefined`.
+
+```typescript
+const statusPredicate = this.getSystemStatusCondition()
+```
+
+## Иерархия наследования
+
+- `CmsDbAbstract<TTable>` — привязка таблицы (`getBaseTable`, `getTableColumns`), внедрение `CmsDbInstance` и обработка ошибок.
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — пагинация (`limit`, `offset`), проекция колонок (`select`), композиция фильтров `WHERE`, `getList()`, `getTotal()`, `hasMore()` и `getByIds()`.
+- `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — фильтр по `systemStatus` (`getSystemStatus`, `setSystemStatus`), валидация (`isSystemStatus`) и автоматическая композиция `WHERE`.

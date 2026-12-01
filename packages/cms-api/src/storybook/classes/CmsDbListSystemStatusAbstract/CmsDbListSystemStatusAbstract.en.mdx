@@ -1,0 +1,92 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbListSystemStatusAbstract - System Status List Filter (Abstract)'/>
+
+# CmsDbListSystemStatusAbstract Class
+
+The `CmsDbListSystemStatusAbstract` class is an **Abstract Base Class** extending `CmsDbListAbstract<TTable, TData, TItem, TListRow>` in `@dxtmisha/cms-api` that adds `systemStatus` filtering for CMS entity list managers whose items extend `CmsDbSystemStatusAbstract`.
+
+## Key Features
+
+- **Independent Status Filter State** — stores `systemStatus` separately from `whereConditions`, so replacing or clearing custom `WHERE` conditions never drops the active status filter, and switching statuses never leaves stale predicates behind.
+- **Automatic Query Integration** — overrides `getWhereCondition()` by combining `super.getWhereCondition()` with `getSystemStatusCondition()` via `and(...)`, automatically applying the status filter to `getList()`, `getTotal()`, and `hasMore()`.
+- **Zero-Allocation Status Validation (`isSystemStatus`)** — validates status values in `O(1)` against a precomputed `Set` of `CmsSystemStatus` enum values (`'active'`, `'blocked'`, `'deleted'`), clearing invalid or `undefined` inputs safely.
+
+## Methods
+
+### Public Methods
+
+#### `getSystemStatus`
+
+Returns the active `systemStatus` filter for list queries, or `undefined` when all statuses are included.
+
+**Parameters:** None.
+
+**Returns:** `CmsSystemStatus | undefined` — Active system status filter or `undefined`.
+
+```typescript
+const status = list.getSystemStatus()
+```
+
+#### `getWhereCondition`
+
+Overrides `CmsDbListAbstract.getWhereCondition()` to combine base `whereConditions` with `eq(this.getBaseTable().systemStatus, this.systemStatus)` when a status filter is active.
+
+**Parameters:** None.
+
+**Returns:** `SQL | undefined` — Combined SQL predicate or `undefined`.
+
+```typescript
+const where = list.setSystemStatus(CmsSystemStatus.active).getWhereCondition()
+```
+
+#### `setSystemStatus`
+
+Sets the active `systemStatus` filter for list queries when the value is a valid `CmsSystemStatus`, or clears it to `undefined` when omitted or invalid.
+
+**Parameters:**
+- `systemStatus?: CmsSystemStatus` — Target system status filter.
+
+**Returns:** `this` — Current list instance for method chaining.
+
+```typescript
+const activeItems = await list
+  .setSystemStatus(CmsSystemStatus.active)
+  .setLimit(20)
+  .getList()
+```
+
+### Protected Hooks
+
+#### `isSystemStatus`
+
+Checks whether a value is a valid `CmsSystemStatus` (`'active'`, `'blocked'`, or `'deleted'`). Acts as a TypeScript type guard.
+
+**Parameters:**
+- `value: unknown` — Value to validate.
+
+**Returns:** `value is CmsSystemStatus` — `true` if valid, otherwise `false`.
+
+```typescript
+if (this.isSystemStatus(rawStatus)) {
+  // rawStatus is narrowed to CmsSystemStatus
+}
+```
+
+#### `getSystemStatusCondition`
+
+Builds a Drizzle `eq(this.getBaseTable().systemStatus, this.systemStatus)` predicate for the active status filter, or returns `undefined` when unfiltered.
+
+**Parameters:** None.
+
+**Returns:** `SQL | undefined` — SQL equality predicate or `undefined`.
+
+```typescript
+const statusPredicate = this.getSystemStatusCondition()
+```
+
+## Inheritance Hierarchy
+
+- `CmsDbAbstract<TTable>` — Table binding (`getBaseTable`, `getTableColumns`), `CmsDbInstance` injection, and error handling.
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Pagination (`limit`, `offset`), column projection (`select`), composable `WHERE` filters, `getList()`, `getTotal()`, `hasMore()`, and `getByIds()`.
+- `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — `systemStatus` filter state (`getSystemStatus`, `setSystemStatus`), validation (`isSystemStatus`), and automatic `WHERE` composition.

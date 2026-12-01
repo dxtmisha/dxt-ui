@@ -1,0 +1,117 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbListAbstract - Entity List Manager (Abstract)'/>
+
+# CmsDbListAbstract Class
+
+The `CmsDbListAbstract` class is an **Abstract Base Class** extending `CmsDbAbstract<TTable>` in `@dxtmisha/cms-api` for managing CMS database entity lists and collections. It provides chainable pagination (`limit`, `offset`), column projection (`select`), composable SQL `WHERE` filtering (`whereConditions`), batch lookup by IDs (`getByIds`), paginated querying (`getList`), total counting (`getTotal`), and next-page probing (`hasMore`).
+
+## Key Features
+
+- **Chainable Query State** — configures `limit` (clamped via `toLimit`), `offset` (normalized via `toOffset`), `select` (`SelectedFields`), and `whereConditions` (`SQL[]`) on the list instance.
+- **Composable `WHERE` Filtering** — combines multiple SQL predicates via Drizzle `and(...)`, safely ignoring `undefined` entries and allowing subclasses to layer domain filters by overriding `getWhereCondition()`.
+- **Unified Read Operations** — exposes `getList()`, `getTotal()`, `hasMore()`, and `getByIds()` routed through `CmsDbQuery` with `this.getBaseTable()` and `this.errorGroup`.
+- **Flexible Item Wrapping** — requires subclasses to implement `wrapItem(record)` while providing an overridable async `wrapItems(rows)` hook for batch-loading relations.
+
+## Methods
+
+### Query & Lookup Methods
+
+#### `hasMore`
+
+Checks whether at least one additional matching record exists beyond the current pagination window (`offset + limit`). Queries only the `id` column with `limit: 1`.
+
+**Parameters:** None.
+
+**Returns:** `Promise<boolean>` — `true` if another matching record exists, otherwise `false`.
+
+```typescript
+const hasNextPage = await list.setLimit(20).setOffset(0).hasMore()
+```
+
+#### `getByIds`
+
+Finds multiple entities wrapped in item instances by a list of identifiers. Filters and deduplicates IDs via `toIds()`, returning `[]` without querying the database when no valid positive IDs remain, and applies the active `select` projection.
+
+**Parameters:**
+- `ids?: readonly number[]` — Optional list of record identifiers.
+
+**Returns:** `Promise<TItem[]>` — List of wrapped entity items.
+
+```typescript
+const items = await list.getByIds([1, 2, 3])
+```
+
+#### `getList`
+
+Queries a paginated, filtered slice of rows using the active `select`, `limit`, `offset`, and `getWhereCondition()`, and wraps them through `wrapItems()`.
+
+**Parameters:** None.
+
+**Returns:** `Promise<TItem[]>` — List of wrapped entity items.
+
+```typescript
+const items = await list.setLimit(25).setOffset(0).getList()
+```
+
+#### `getTotal`
+
+Counts total matching records for the active `getWhereCondition()` via `CmsDbQuery.count()`.
+
+**Parameters:** None.
+
+**Returns:** `Promise<number>` — Total number of matching records.
+
+```typescript
+const total = await list.getTotal()
+```
+
+### State Getters & Setters
+
+- `getLimit(): number` — Returns the current clamped pagination limit (default `20`).
+- `getOffset(): number` — Returns the current non-negative pagination offset (default `0`).
+- `getSelect(): SelectedFields | undefined` — Returns the active column projection map, or `undefined` when selecting all columns.
+- `getWhereCondition(): SQL | undefined` — Combines active `whereConditions` via `and(...)`, or returns `undefined` when empty.
+- `setLimit(limit?: number): this` — Clamps and updates the pagination limit via `toLimit()`.
+- `setOffset(offset?: number): this` — Normalizes and updates the pagination offset via `toOffset()`.
+- `setSelect(select?: SelectedFields): this` — Sets or clears the selected columns map.
+- `setWhereCondition(whereCondition?: SQL | readonly (SQL | undefined)[]): this` — Replaces active `WHERE` conditions (ignoring `undefined` entries) or clears them when `undefined`.
+- `addWhereCondition(whereCondition?: SQL): this` — Appends a defined SQL predicate to active `WHERE` conditions.
+
+### Protected Extension Hooks
+
+#### `wrapItem`
+
+Abstract factory method converting a single entity record into a concrete `TItem` wrapper instance.
+
+**Parameters:**
+- `record: TData` — Entity database record.
+
+**Returns:** `TItem` — Wrapped entity item instance.
+
+```typescript
+protected wrapItem(record: CmsCreatedOrigin): CmsCreatedOriginItem {
+  return new CmsCreatedOriginItem(record, this.databaseInstance)
+}
+```
+
+#### `wrapItems`
+
+Converts selected database rows into wrapped entity item instances. Subclasses with related tables can override this async hook to batch-load and attach relations.
+
+**Parameters:**
+- `rows: readonly TListRow[]` — Selected table rows.
+
+**Returns:** `Promise<TItem[]>` — List of wrapped entity item instances.
+
+```typescript
+protected override async wrapItems(rows: readonly TListRow[]): Promise<TItem[]> {
+  return rows.map(row => this.wrapItem(row as unknown as TData))
+}
+```
+
+## Inheritance Hierarchy
+
+- `CmsDbAbstract<TTable>` — Table binding (`getBaseTable`, `getTableColumns`), `CmsDbInstance` injection, and error handling.
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Pagination (`limit`, `offset`), column projection (`select`), composable `WHERE` filters, `getList()`, `getTotal()`, `hasMore()`, and `getByIds()`.
+- `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — Extends `CmsDbListAbstract` with `systemStatus` filtering.

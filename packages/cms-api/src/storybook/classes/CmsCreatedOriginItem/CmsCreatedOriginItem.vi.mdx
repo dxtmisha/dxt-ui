@@ -1,0 +1,56 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsCreatedOriginItem - Thực thể nguồn tạo bản ghi'/>
+
+# Lớp CmsCreatedOriginItem
+
+Lớp `CmsCreatedOriginItem` đại diện cho một thực thể **Nguồn tạo bản ghi CMS** gắn với schema Drizzle `createdOrigins` trong `@dxtmisha/cms-api`. Lớp kế thừa `CmsDbBasicInfoAbstract<typeof createdOrigins, CmsCreatedOrigin>` và định tuyến lỗi vận hành qua nhóm `ErrorCenter` `'cms-created-origin'` (`CMS_CREATED_ORIGIN_ERROR_GROUP`).
+
+## Các tính năng chính
+
+- **Hỗ trợ bản nháp và bản ghi đã lưu** — có thể khởi tạo rỗng (`new CmsCreatedOriginItem()`), với dữ liệu một phần hoặc với bản chụp đầy đủ từ CSDL.
+- **Vòng đời CRUD và tìm kiếm đầy đủ** — kế thừa `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `setData()`, `create()`, `update()`, `save()`, `delete()` và `reset()`.
+- **Xác thực trường và chuyển đổi trạng thái** — tự động chuẩn hóa và xác thực `code`, `name`, `description`, `systemStatus`, cùng `createdAt` / `updatedAt`; hỗ trợ gọi nối chuỗi đồng bộ `activate()`, `block()` và `softDelete()`.
+- **Thu hẹp kiểu cho getter** — bên trong khối `if (item.hasId())`, tự động thu hẹp kiểu trả về của `getId()`, `getCode()`, `getName()`, `getDescription()`, `getSystemStatus()`, `getCreatedAt()` và `getUpdatedAt()`.
+
+## Hàm khởi tạo
+
+### `new CmsCreatedOriginItem`
+
+Khởi tạo lớp bọc thực thể nguồn tạo bản ghi gắn với bảng `createdOrigins`.
+
+**Tham số:**
+- `data?: Partial<CmsCreatedOrigin>` — Bản chụp một phần hoặc đầy đủ tùy chọn của bản ghi nguồn tạo.
+- `databaseInstance?: CmsDbInstance` — Trình quản lý thực thể CSDL CMS tùy chọn (mặc định `useCmsDb().cmsDbInstance`).
+
+**Trả về:** `CmsCreatedOriginItem` — Thực thể bọc bản ghi.
+
+```typescript
+import { CmsCreatedOriginItem } from '@dxtmisha/cms-api'
+
+// Tạo nguồn tạo mới
+const origin = new CmsCreatedOriginItem()
+await origin
+  .setData({
+    code: 'web-portal',
+    name: 'Web Portal',
+    description: 'Bản ghi tạo từ cổng web'
+  })
+  .save()
+
+// Tải theo mã duy nhất và khóa
+const existing = new CmsCreatedOriginItem()
+await existing.loadByCode('web-portal')
+if (existing.hasId()) {
+  await existing.block().save()
+}
+```
+
+## API kế thừa
+
+Toàn bộ getter, setter và thao tác CSDL công khai được kế thừa từ hệ thống lớp trừu tượng thực thể CMS:
+
+- **Getter**: `hasId()`, `getId()`, `getData()`, `getCode()`, `getName()`, `getDescription()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `toJSON()`, `toJSONString()`.
+- **Thay đổi cục bộ**: `setData(data?)`, `activate()`, `block()`, `softDelete()`, `reset()`.
+- **Thao tác CSDL**: `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `create()`, `update()`, `save()`, `delete()`.
+- **Xây dựng payload**: `buildCreateValues(input?)`, `buildUpdateValues(input?)`.

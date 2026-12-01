@@ -1,0 +1,281 @@
+import { pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { ErrorCenter } from '@dxtmisha/functional-basic'
+
+import { registerCmsErrorCauses } from '../../../functions/registerCmsErrorCauses'
+import { CMS_CREATED_ORIGIN_ERROR_GROUP } from '../../../media/errors/cmsCreatedOriginErrorCauseList'
+import { CMS_PERMISSION_ERROR_GROUP } from '../../../media/errors/cmsPermissionErrorCauseList'
+import { createdOrigins } from '../../../media/schema/createdOrigins'
+import { CmsDbInstance } from '../../CmsDbInstance'
+import { CmsDbQuery } from '../../CmsDbQuery'
+import { CmsCreatedOriginItem } from '../../tables/CmsCreatedOriginItem'
+import { CmsDbCreatedOriginAbstract } from '../CmsDbCreatedOriginAbstract'
+import {
+  type CmsCreatedOrigin,
+  type CmsDb,
+  type CmsDbCodeCreatedOriginItemData,
+  CmsSystemStatus
+} from '../../../types/cmsDbTypes'
+
+const createdOriginItemsTable = pgTable('test_created_origin_items', {
+  id: serial('id').primaryKey(),
+  code: text('code').notNull().unique(),
+  name: text('name').notNull(),
+  description: text('description'),
+  createdOrigin: text('created_origin'),
+  systemStatus: text('system_status').$type<CmsSystemStatus>().notNull().default(CmsSystemStatus.active),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow()
+})
+
+class TestCreatedOriginEntity extends CmsDbCreatedOriginAbstract<
+  typeof createdOriginItemsTable,
+  CmsDbCodeCreatedOriginItemData
+> {
+  protected readonly errorGroup = CMS_PERMISSION_ERROR_GROUP
+
+  constructor(
+    data?: Partial<CmsDbCodeCreatedOriginItemData>,
+    databaseInstance?: CmsDbInstance
+  ) {
+    super(createdOriginItemsTable, data, databaseInstance)
+  }
+}
+
+function makeRecord(
+  overrides: Partial<CmsDbCodeCreatedOriginItemData> = {}
+): CmsDbCodeCreatedOriginItemData {
+  const now = new Date('2026-06-15T08:30:00.000Z')
+  return {
+    id: 10,
+    code: 'item:read',
+    name: 'Read item',
+    description: 'Read description',
+    createdOrigin: 'admin',
+    systemStatus: CmsSystemStatus.active,
+    createdAt: now,
+    updatedAt: now,
+    ...overrides
+  }
+}
+
+function makeOriginRecord(overrides: Partial<CmsCreatedOrigin> = {}): CmsCreatedOrigin {
+  const now = new Date('2026-06-15T08:30:00.000Z')
+  return {
+    id: 3,
+    code: 'admin',
+    name: 'Admin',
+    description: 'Admin panel',
+    systemStatus: CmsSystemStatus.active,
+    createdAt: now,
+    updatedAt: now,
+    ...overrides
+  }
+}
+
+describe('CmsDbCreatedOriginAbstract', () => {
+  let mockDb: CmsDb
+  let dbInstance: CmsDbInstance
+
+  beforeEach(() => {
+    registerCmsErrorCauses()
+    ErrorCenter.setIsConsole(false)
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-06-15T08:30:00.000Z'))
+
+    mockDb = {} as CmsDb
+    dbInstance = new CmsDbInstance()
+    vi.spyOn(dbInstance, 'get').mockReturnValue(mockDb)
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    ErrorCenter.reset()
+    ErrorCenter.setIsConsole(true)
+    vi.restoreAllMocks()
+  })
+
+  describe('Standard functional requirements (Getters, type narrowing & related CmsCreatedOriginItem)', () => {
+    it('exposes createdOrigin getter and narrows it to string | null via hasId()', () => {
+      const emptyItem = new TestCreatedOriginEntity(undefined, dbInstance)
+      expect(emptyItem.getCreatedOrigin()).toBeUndefined()
+
+      const nullOrigin = new TestCreatedOriginEntity(makeRecord({ createdOrigin: null }), dbInstance)
+      expect(nullOrigin.getCreatedOrigin()).toBeNull()
+
+      const filledItem = new TestCreatedOriginEntity(makeRecord({ createdOrigin: 'system' }), dbInstance)
+      expect(filledItem.getCreatedOrigin()).toBe('system')
+
+      if (filledItem.hasId()) {
+        expectTypeOf(filledItem.getCreatedOrigin()).toEqualTypeOf<string | null>()
+        expectTypeOf(filledItem.getCode()).toEqualTypeOf<string>()
+        expectTypeOf(filledItem.getName()).toEqualTypeOf<string>()
+        expectTypeOf(filledItem.getDescription()).toEqualTypeOf<string | null>()
+      }
+    })
+
+    it('loads and caches related CmsCreatedOriginItem and record data, invalidating cache on code change or reset()', async () => {
+      const adminOrigin = makeOriginRecord({ id: 3, code: 'admin', name: 'Admin Panel' })
+      const apiOrigin = makeOriginRecord({ id: 4, code: 'api', name: 'API' })
+      const findOneSpy = vi.spyOn(CmsDbQuery, 'findOne')
+        .mockResolvedValueOnce(adminOrigin)
+        .mockResolvedValueOnce(apiOrigin)
+        .mockResolvedValueOnce(undefined)
+
+      const item = new TestCreatedOriginEntity(makeRecord({ createdOrigin: '  admin  ' }), dbInstance)
+      const firstOriginItem = await item.getCreatedOriginItem()
+      const cachedOriginItem = await item.getCreatedOriginItem()
+      const cachedOriginData = await item.getCreatedOriginData()
+
+      expect(firstOriginItem).toBeInstanceOf(CmsCreatedOriginItem)
+      expect(cachedOriginItem).toBe(firstOriginItem)
+      expect(cachedOriginData).toEqual(adminOrigin)
+      expect(findOneSpy).toHaveBeenCalledTimes(1)
+      expect(findOneSpy).toHaveBeenCalledWith(
+        mockDb,
+        createdOrigins,
+        expect.anything(),
+        undefined,
+        CMS_CREATED_ORIGIN_ERROR_GROUP
+      )
+
+      // Changing createdOrigin invalidates cache and fetches the new origin
+      item.setData({ createdOrigin: 'api' })
+      const nextOriginData = await item.getCreatedOriginData()
+      expect(nextOriginData).toEqual(apiOrigin)
+      expect(findOneSpy).toHaveBeenCalledTimes(2)
+
+      // Mutating getCreatedOriginData() snapshot does not mutate cached origin item
+      if (nextOriginData) {
+        nextOriginData.name = 'Mutated'
+      }
+      expect((await item.getCreatedOriginData())?.name).toBe('API')
+      expect(findOneSpy).toHaveBeenCalledTimes(2)
+
+      // Changing createdOrigin to blank or invalid code clears cache without DB lookup
+      item.setData({ createdOrigin: 'invalid code' })
+      expect(await item.getCreatedOriginItem()).toBeUndefined()
+      expect(await item.getCreatedOriginData()).toBeUndefined()
+      expect(findOneSpy).toHaveBeenCalledTimes(2)
+
+      // Reset clears cache and snapshot
+      item.setData({ createdOrigin: 'admin' })
+      item.reset()
+      expect(await item.getCreatedOriginItem()).toBeUndefined()
+      expect(await item.getCreatedOriginData()).toBeUndefined()
+      expect(findOneSpy).toHaveBeenCalledTimes(2)
+
+      // Missing origin in DB clears cache and returns undefined
+      item.setData({ createdOrigin: 'missing' })
+      expect(await item.getCreatedOriginItem()).toBeUndefined()
+      expect(findOneSpy).toHaveBeenCalledTimes(3)
+    })
+
+    it('returns undefined from getCreatedOriginItem() and getCreatedOriginData() without querying DB when createdOrigin is null, undefined, blank, or contains whitespace', async () => {
+      const unconfiguredDb = new CmsDbInstance()
+      const getDbSpy = vi.spyOn(unconfiguredDb, 'get')
+      const findOneSpy = vi.spyOn(CmsDbQuery, 'findOne')
+
+      const emptyItem = new TestCreatedOriginEntity(undefined, unconfiguredDb)
+      const nullItem = new TestCreatedOriginEntity(makeRecord({ createdOrigin: null }), unconfiguredDb)
+      const blankItem = new TestCreatedOriginEntity(makeRecord({ createdOrigin: '   \t\n  ' }), unconfiguredDb)
+      const invalidCodeItem = new TestCreatedOriginEntity(makeRecord({ createdOrigin: 'bad code' }), unconfiguredDb)
+
+      expect(await emptyItem.getCreatedOriginItem()).toBeUndefined()
+      expect(await emptyItem.getCreatedOriginData()).toBeUndefined()
+      expect(await nullItem.getCreatedOriginItem()).toBeUndefined()
+      expect(await nullItem.getCreatedOriginData()).toBeUndefined()
+      expect(await blankItem.getCreatedOriginItem()).toBeUndefined()
+      expect(await blankItem.getCreatedOriginData()).toBeUndefined()
+      expect(await invalidCodeItem.getCreatedOriginItem()).toBeUndefined()
+      expect(await invalidCodeItem.getCreatedOriginData()).toBeUndefined()
+      expect(getDbSpy).not.toHaveBeenCalled()
+      expect(findOneSpy).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('Validation, normalization, error routing, and isolation', () => {
+    it('normalizes createdOrigin in both create and update payloads while preserving inherited validators and Unicode values', () => {
+      const item = new TestCreatedOriginEntity(makeRecord(), dbInstance)
+
+      expect(item.buildCreateValues({
+        code: '  item:write  ',
+        name: '  Запись / Bản ghi  ',
+        description: '  Описание / Mô tả  ',
+        createdOrigin: '  admin  ',
+        systemStatus: 'invalid' as CmsSystemStatus
+      })).toStrictEqual({
+        code: 'item:write',
+        name: 'Запись / Bản ghi',
+        description: 'Описание / Mô tả',
+        createdOrigin: 'admin',
+        systemStatus: CmsSystemStatus.active,
+        createdAt: new Date('2026-06-15T08:30:00.000Z'),
+        updatedAt: new Date('2026-06-15T08:30:00.000Z')
+      })
+
+      expect(item.buildCreateValues({
+        code: 'item:list',
+        name: 'List items',
+        createdOrigin: '   '
+      })).toStrictEqual({
+        code: 'item:list',
+        name: 'List items',
+        createdOrigin: null,
+        createdAt: new Date('2026-06-15T08:30:00.000Z'),
+        updatedAt: new Date('2026-06-15T08:30:00.000Z')
+      })
+
+      expect(item.buildUpdateValues({
+        createdOrigin: '  api  ',
+        systemStatus: 'invalid' as CmsSystemStatus
+      })).toStrictEqual({
+        createdOrigin: 'api',
+        updatedAt: new Date('2026-06-15T08:30:00.000Z')
+      })
+
+      expect(item.buildUpdateValues({ createdOrigin: '   ' })).toStrictEqual({
+        createdOrigin: null,
+        updatedAt: new Date('2026-06-15T08:30:00.000Z')
+      })
+
+      expect(item.buildUpdateValues({ createdOrigin: null })).toStrictEqual({
+        createdOrigin: null,
+        updatedAt: new Date('2026-06-15T08:30:00.000Z')
+      })
+
+      expect(item.buildUpdateValues({ createdOrigin: 123 as unknown as string })).toStrictEqual({
+        createdOrigin: null,
+        updatedAt: new Date('2026-06-15T08:30:00.000Z')
+      })
+    })
+
+    it('isolates cached CmsCreatedOriginItem across instances and propagates DB errors without poisoning cache', async () => {
+      const adminOrigin = makeOriginRecord({ id: 3, code: 'admin', name: 'Admin' })
+      const apiOrigin = makeOriginRecord({ id: 4, code: 'api', name: 'API' })
+      const findOneSpy = vi.spyOn(CmsDbQuery, 'findOne')
+        .mockResolvedValueOnce(adminOrigin)
+        .mockRejectedValueOnce(new Error('DB failure'))
+        .mockResolvedValueOnce(apiOrigin)
+
+      const first = new TestCreatedOriginEntity(makeRecord({ createdOrigin: 'admin' }), dbInstance)
+      const second = new TestCreatedOriginEntity(makeRecord({ createdOrigin: 'api' }), dbInstance)
+
+      const firstOrigin = await first.getCreatedOriginItem()
+      expect(firstOrigin?.getCode()).toBe('admin')
+
+      await expect(second.getCreatedOriginItem()).rejects.toThrow('DB failure')
+
+      // Retrying after a DB failure queries DB again and caches the valid result
+      const secondOrigin = await second.getCreatedOriginItem()
+      expect(secondOrigin?.getCode()).toBe('api')
+      expect(secondOrigin).not.toBe(firstOrigin)
+      expect(findOneSpy).toHaveBeenCalledTimes(3)
+
+      // Resetting second instance does not affect first instance cache
+      second.reset()
+      expect(await first.getCreatedOriginItem()).toBe(firstOrigin)
+      expect(findOneSpy).toHaveBeenCalledTimes(3)
+    })
+  })
+})

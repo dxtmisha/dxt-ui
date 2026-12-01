@@ -1,0 +1,130 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbCreatedOriginAbstract - Quản lý nguồn tạo (Abstract)'/>
+
+# Lớp CmsDbCreatedOriginAbstract
+
+Lớp `CmsDbCreatedOriginAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbBasicInfoAbstract<TTable, TData, ...>` trong `@dxtmisha/cms-api`, bổ sung khả năng đọc trường `createdOrigin`, thu hẹp kiểu qua `TFilled`, truy xuất có bộ nhớ đệm đối tượng `CmsCreatedOriginItem` và bản chụp `CmsCreatedOrigin` liên quan, cùng chuẩn hóa dữ liệu khi tạo mới và cập nhật.
+
+## Các tính năng chính
+
+- **Getter nguồn tạo có thu hẹp kiểu** — cung cấp `getCreatedOrigin()`, tự động thu hẹp kiểu trả về thành `string | null` bên trong khối `if (item.hasId())` qua `TFilled`.
+- **Bộ nhớ đệm nguồn tạo theo từng thực thể** — lưu đệm `CmsCreatedOriginItem` đã tải trên từng thực thể và tự động hủy đệm khi `createdOrigin` thay đổi, rỗng/không hợp lệ, không tồn tại trong CSDL hoặc khi gọi `reset()`.
+- **Phương thức tách biệt cho lớp và bản ghi** — cung cấp `getCreatedOriginItem()` để thao tác với thực thể `CmsCreatedOriginItem` đầy đủ và `getCreatedOriginData()` để lấy bản sao bản ghi `CmsCreatedOrigin`.
+- **Tự động chuẩn hóa payload** — đăng ký `CmsVerification.normalizeOptionalText` cho `createdOrigin` trong `getCreateValidators()`, chuẩn hóa chuỗi chỉ gồm khoảng trắng hoặc không phải chuỗi thành `null` trong cả `buildCreateValues()` và `buildUpdateValues()`.
+
+## Các phương thức
+
+### Các phương thức công khai
+
+#### `getCreatedOrigin`
+
+Trả về mã nguồn tạo bản ghi hoặc `null` từ bản chụp cục bộ. Được thu hẹp về `string | null` khi `hasId()` là `true`.
+
+**Tham số:** Không có.
+
+**Trả về:** `string | null | undefined` — Mã nguồn tạo, `null` hoặc `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const originCode: string | null = item.getCreatedOrigin()
+}
+```
+
+#### `getCreatedOriginData`
+
+Tải (hoặc đọc từ bộ nhớ đệm) và trả về bản sao nông của bản ghi `CmsCreatedOrigin` tương ứng với mã `createdOrigin` của thực thể, hoặc `undefined` khi chưa thiết lập, không hợp lệ hoặc không tìm thấy trong CSDL.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<CmsCreatedOrigin | undefined>` — Bản sao bản ghi nguồn tạo hoặc `undefined`.
+
+```typescript
+const originData = await item.getCreatedOriginData()
+if (originData) {
+  console.log(originData.name)
+}
+```
+
+#### `getCreatedOriginItem`
+
+Tải (hoặc trả về từ bộ nhớ đệm) thực thể `CmsCreatedOriginItem` liên quan khớp với mã `createdOrigin` đã chuẩn hóa. Trả về `undefined` mà không truy vấn CSDL khi mã rỗng, chỉ chứa khoảng trắng hoặc không hợp lệ, và xóa bộ nhớ đệm nếu bản ghi không tồn tại.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<CmsCreatedOriginItem | undefined>` — Thực thể `CmsCreatedOriginItem` từ bộ nhớ đệm hoặc vừa tải, hoặc `undefined`.
+
+```typescript
+const originItem = await item.getCreatedOriginItem()
+if (originItem?.hasId()) {
+  console.log(originItem.getCode(), originItem.getName())
+}
+```
+
+#### `reset`
+
+Xóa thực thể `CmsCreatedOriginItem` đang được lưu đệm và gọi `super.reset()` để đặt lại bản chụp cục bộ cùng các thay đổi chưa lưu.
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể hiện tại.
+
+```typescript
+item.reset()
+```
+
+### Các hook bảo vệ (Protected)
+
+#### `getCreatedOriginCode`
+
+Chuẩn hóa giá trị `createdOrigin` hiện tại qua `CmsVerification.normalizeCode(..., false)` mà không ném lỗi, trả về `undefined` nếu giá trị rỗng, không phải chuỗi hoặc có chứa khoảng trắng.
+
+**Tham số:** Không có.
+
+**Trả về:** `string | undefined` — Mã nguồn tạo đã chuẩn hóa hoặc `undefined`.
+
+```typescript
+protected hasValidOriginCode(): boolean {
+  return this.getCreatedOriginCode() !== undefined
+}
+```
+
+#### `getCreateValidators`
+
+Mở rộng `super.getCreateValidators()` với bộ xác thực `createdOrigin` (`CmsVerification.normalizeOptionalText`). Do `CmsDbValuesAbstract.getUpdateValidators()` kế thừa từ `getCreateValidators()`, trường `createdOrigin` tự động được chuẩn hóa cho cả payload tạo mới và cập nhật.
+
+**Tham số:** Không có.
+
+**Trả về:** `Record<string, CmsDbUpdateValidator>` — Bản đồ bộ xác thực cột bao gồm chuẩn hóa `createdOrigin`.
+
+```typescript
+const values = item.buildCreateValues({
+  code: '  role:editor  ',
+  name: '  Editor  ',
+  createdOrigin: '  admin  '
+})
+// values.createdOrigin === 'admin'
+```
+
+## Các kiểu dữ liệu
+
+### CmsCodeCreatedOriginTable
+
+- Kế thừa `CmsCodeTable` (`id`, `systemStatus`, `createdAt?`, `updatedAt?`, `code`, `name`, `description`).
+- `createdOrigin: PgColumn` — Cột mã nguồn tạo.
+
+### CmsDbCodeCreatedOriginItemData
+
+- Kế thừa `CmsDbCodeItemData` (`id`, `systemStatus`, `createdAt`, `updatedAt`, `code`, `name`, `description`).
+- `createdOrigin: string | null` — Mã nguồn tạo hoặc `null`.
+
+## Hệ thống phân cấp kế thừa
+
+- `CmsDbAbstract<TTable>` — Gắn bảng (`getBaseTable`, `getTableColumns`), tiêm `CmsDbInstance` và xử lý lỗi.
+- `CmsDbValuesAbstract<TTable>` — Lọc, xác thực và hậu xử lý payload theo schema bảng.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — Bản chụp cục bộ, theo dõi thay đổi và các thao tác CRUD.
+- `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Quản lý tự động `createdAt` và `updatedAt`.
+- `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — Getter `systemStatus`, setter đồng bộ (`activate`, `block`, `softDelete`) và xác thực enum.
+- `CmsDbCodeAbstract<TTable, TData, TFilled>` — Getter mã `code`, `loadByCode()`, `getWhereCode()` và chuẩn hóa/xác thực `code`.
+- `CmsDbBasicInfoAbstract<TTable, TData, TFilled>` — Getter `name`, `description` và chuẩn hóa/xác thực.
+- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — Getter `createdOrigin`, truy xuất có đệm `CmsCreatedOriginItem` / `CmsCreatedOrigin` và chuẩn hóa payload.

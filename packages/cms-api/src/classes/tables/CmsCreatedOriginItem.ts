@@ -1,40 +1,32 @@
 import { CMS_CREATED_ORIGIN_ERROR_GROUP } from '../../media/errors/cmsCreatedOriginErrorCauseList'
 import { createdOrigins } from '../../media/schema/createdOrigins'
-import { CmsDbCodeItemAbstract } from '../abstract/temp/CmsDbCodeItemAbstract'
+import { CmsDbBasicInfoAbstract } from '../abstract/CmsDbBasicInfoAbstract'
 import type { CmsDbInstance } from '../CmsDbInstance'
 import type { CmsCreatedOrigin } from '../../types/cmsDbTypes'
-import type { CmsCreatedOriginUpdateInput } from '../../types/cmsCreatedOriginTypes'
 
 /**
- * Represents a single CMS created origin entity and provides instance-level methods for reading and editing.
+ * Represents a single CMS created origin entity and provides instance-level methods for reading, creating, editing, loading, and deleting records.
  *
- * Представляет конкретный источник создания записей CMS и предоставляет методы для чтения и редактирования полей.
+ * Представляет конкретный источник создания записей CMS и предоставляет методы для чтения, создания, редактирования, загрузки и удаления записей.
  */
-export class CmsCreatedOriginItem extends CmsDbCodeItemAbstract<
+export class CmsCreatedOriginItem extends CmsDbBasicInfoAbstract<
   typeof createdOrigins,
-  CmsCreatedOrigin,
-  CmsCreatedOriginUpdateInput
+  CmsCreatedOrigin
 > {
-  /** Table schema bound to created origin records / Схема таблицы источников создания записей */
-  static readonly table = createdOrigins
-
   /** ErrorCenter group name for created origin errors / Имя группы ошибок ErrorCenter для источников создания записей */
-  static readonly errorGroup = CMS_CREATED_ORIGIN_ERROR_GROUP
-
-  /** ErrorCenter group name for created origin errors / Имя группы ошибок ErrorCenter для источников создания записей */
-  protected readonly errorGroup = CmsCreatedOriginItem.errorGroup
+  protected readonly errorGroup = CMS_CREATED_ORIGIN_ERROR_GROUP
 
   /**
-   * Initializes a created origin entity wrapper with record data and database instance manager.
+   * Initializes a created origin entity wrapper with optional record data and database instance manager.
    *
-   * Инициализирует обёртку конкретного источника создания записей с его данными и менеджером БД.
-   * @param data Created origin record from database / Запись источника создания из базы данных
+   * Инициализирует обёртку конкретного источника создания записей с необязательными данными и менеджером БД.
+   * @param data Optional created origin record snapshot / Необязательный снимок записи источника создания
    * @param databaseInstance CMS database instance manager / Менеджер экземпляра базы данных CMS
    */
   constructor(
-    data: CmsCreatedOrigin,
+    data?: Partial<CmsCreatedOrigin>,
     databaseInstance?: CmsDbInstance
   ) {
-    super(CmsCreatedOriginItem.table, data, databaseInstance)
+    super(createdOrigins, data, databaseInstance)
   }
 }

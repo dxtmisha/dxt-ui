@@ -1,0 +1,117 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbListAbstract - Trình quản lý danh sách thực thể (Abstract)'/>
+
+# Lớp CmsDbListAbstract
+
+Lớp `CmsDbListAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbAbstract<TTable>` trong `@dxtmisha/cms-api` để quản lý danh sách và tập hợp bản ghi thực thể CSDL CMS. Lớp cung cấp phân trang nối chuỗi (`limit`, `offset`), chọn cột trả về (`select`), kết hợp điều kiện SQL `WHERE` (`whereConditions`), truy vấn theo danh sách ID (`getByIds`), lấy trang dữ liệu (`getList`), đếm tổng số bản ghi (`getTotal`) và kiểm tra trang tiếp theo (`hasMore`).
+
+## Các tính năng chính
+
+- **Trạng thái truy vấn nối chuỗi** — quản lý `limit` (giới hạn qua `toLimit`), `offset` (chuẩn hóa qua `toOffset`), `select` (`SelectedFields`) và `whereConditions` (`SQL[]`) trên thực thể danh sách.
+- **Bộ lọc `WHERE` có thể kết hợp** — gộp nhiều biểu thức SQL qua Drizzle `and(...)`, tự động bỏ qua phần tử `undefined` và cho phép lớp con bổ sung bộ lọc nghiệp vụ bằng cách ghi đè `getWhereCondition()`.
+- **Các thao tác đọc thống nhất** — cung cấp `getList()`, `getTotal()`, `hasMore()` và `getByIds()` thông qua `CmsDbQuery` với `this.getBaseTable()` và `this.errorGroup`.
+- **Bọc thực thể linh hoạt** — yêu cầu lớp con triển khai `wrapItem(record)` và cung cấp hook bất đồng bộ `wrapItems(rows)` để tải hàng loạt các quan hệ liên kết.
+
+## Các phương thức
+
+### Phương thức truy vấn và đếm
+
+#### `hasMore`
+
+Kiểm tra xem còn ít nhất một bản ghi phù hợp vượt quá cửa sổ phân trang hiện tại (`offset + limit`) hay không. Chỉ truy vấn cột `id` với `limit: 1`.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<boolean>` — `true` nếu còn bản ghi phù hợp tiếp theo, ngược lại là `false`.
+
+```typescript
+const hasNextPage = await list.setLimit(20).setOffset(0).hasMore()
+```
+
+#### `getByIds`
+
+Tìm nhiều thực thể được bọc trong lớp item theo danh sách ID. Lọc và loại trùng ID qua `toIds()`, trả về `[]` mà không truy vấn CSDL khi không có ID hợp lệ, và áp dụng cấu hình `select` hiện tại.
+
+**Tham số:**
+- `ids?: readonly number[]` — Danh sách ID bản ghi tùy chọn.
+
+**Trả về:** `Promise<TItem[]>` — Danh sách các thực thể đã được bọc.
+
+```typescript
+const items = await list.getByIds([1, 2, 3])
+```
+
+#### `getList`
+
+Truy vấn danh sách bản ghi đã phân trang và lọc theo `select`, `limit`, `offset` và `getWhereCondition()` hiện tại, sau đó bọc qua `wrapItems()`.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<TItem[]>` — Danh sách các thực thể đã được bọc.
+
+```typescript
+const items = await list.setLimit(25).setOffset(0).getList()
+```
+
+#### `getTotal`
+
+Đếm tổng số bản ghi phù hợp với `getWhereCondition()` hiện tại thông qua `CmsDbQuery.count()`.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<number>` — Tổng số bản ghi phù hợp.
+
+```typescript
+const total = await list.getTotal()
+```
+
+### Getter và Setter trạng thái
+
+- `getLimit(): number` — Trả về giới hạn phân trang hiện tại đã được chuẩn hóa (mặc định `20`).
+- `getOffset(): number` — Trả về độ lệch phân trang hiện tại không âm (mặc định `0`).
+- `getSelect(): SelectedFields | undefined` — Trả về bản đồ cột được chọn hoặc `undefined` khi chọn tất cả cột.
+- `getWhereCondition(): SQL | undefined` — Gộp các `whereConditions` hiện tại qua `and(...)`, hoặc trả về `undefined` khi rỗng.
+- `setLimit(limit?: number): this` — Giới hạn và cập nhật `limit` qua `toLimit()`.
+- `setOffset(offset?: number): this` — Chuẩn hóa và cập nhật `offset` qua `toOffset()`.
+- `setSelect(select?: SelectedFields): this` — Thiết lập hoặc xóa bản đồ cột được chọn.
+- `setWhereCondition(whereCondition?: SQL | readonly (SQL | undefined)[]): this` — Thay thế danh sách điều kiện `WHERE` (bỏ qua phần tử `undefined`) hoặc xóa sạch khi truyền `undefined`.
+- `addWhereCondition(whereCondition?: SQL): this` — Nối thêm một biểu thức SQL hợp lệ vào danh sách điều kiện `WHERE`.
+
+### Các hook mở rộng bảo vệ (Protected)
+
+#### `wrapItem`
+
+Phương thức nhà máy trừu tượng bọc một bản ghi thực thể thành thực thể `TItem` cụ thể.
+
+**Tham số:**
+- `record: TData` — Bản ghi thực thể từ CSDL.
+
+**Trả về:** `TItem` — Thực thể item đã được bọc.
+
+```typescript
+protected wrapItem(record: CmsCreatedOrigin): CmsCreatedOriginItem {
+  return new CmsCreatedOriginItem(record, this.databaseInstance)
+}
+```
+
+#### `wrapItems`
+
+Chuyển đổi các dòng truy vấn được từ CSDL thành danh sách thực thể đã bọc. Lớp con có bảng quan hệ có thể ghi đè phương thức bất đồng bộ này để tải hàng loạt dữ liệu liên quan.
+
+**Tham số:**
+- `rows: readonly TListRow[]` — Các dòng đã chọn từ bảng.
+
+**Trả về:** `Promise<TItem[]>` — Danh sách các thực thể đã được bọc.
+
+```typescript
+protected override async wrapItems(rows: readonly TListRow[]): Promise<TItem[]> {
+  return rows.map(row => this.wrapItem(row as unknown as TData))
+}
+```
+
+## Hệ thống phân cấp kế thừa
+
+- `CmsDbAbstract<TTable>` — Gắn bảng (`getBaseTable`, `getTableColumns`), tiêm `CmsDbInstance` và xử lý lỗi.
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Phân trang (`limit`, `offset`), chọn cột (`select`), bộ lọc `WHERE`, `getList()`, `getTotal()`, `hasMore()` và `getByIds()`.
+- `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — Kế thừa `CmsDbListAbstract` với bộ lọc `systemStatus`.

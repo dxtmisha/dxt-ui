@@ -1,94 +1,20 @@
+import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { ErrorCenter } from '@dxtmisha/functional-basic'
+
 import { useCmsDb } from '../../../composables/useCmsDb'
 import { registerCmsErrorCauses } from '../../../functions/registerCmsErrorCauses'
 import { CMS_CREATED_ORIGIN_ERROR_GROUP } from '../../../media/errors/cmsCreatedOriginErrorCauseList'
+import { createdOrigins } from '../../../media/schema/createdOrigins'
 import { CmsCreatedOriginItem } from '../CmsCreatedOriginItem'
 import { CmsCreatedOriginManager } from '../CmsCreatedOriginManager'
 import { CmsDbInstance } from '../../CmsDbInstance'
+import { CmsDbQuery } from '../../CmsDbQuery'
 import {
   type CmsCreatedOrigin,
   type CmsDb,
   CmsSystemStatus
 } from '../../../types/cmsDbTypes'
-import type { CmsCreatedOriginListResult } from '../../../types/cmsCreatedOriginTypes'
-
-interface MockQueryChain {
-  from: ReturnType<typeof vi.fn>
-  where: ReturnType<typeof vi.fn>
-  orderBy: ReturnType<typeof vi.fn>
-  limit: ReturnType<typeof vi.fn>
-  offset: ReturnType<typeof vi.fn>
-  values: ReturnType<typeof vi.fn>
-  set: ReturnType<typeof vi.fn>
-  returning: ReturnType<typeof vi.fn>
-  onConflictDoNothing: ReturnType<typeof vi.fn>
-  then: (onFulfilled: (value: unknown) => unknown, onRejected?: (reason: unknown) => unknown) => Promise<unknown>
-}
-
-interface MockDatabasePlan {
-  selectQueue?: unknown[][]
-  insertQueue?: unknown[][]
-  updateQueue?: unknown[][]
-  deleteQueue?: unknown[][]
-}
-
-function createChain(resolveNext: () => unknown): MockQueryChain {
-  let resolved = false
-  let cachedValue: unknown
-
-  const chain: MockQueryChain = {
-    from: vi.fn(() => chain),
-    where: vi.fn(() => chain),
-    orderBy: vi.fn(() => chain),
-    limit: vi.fn(() => chain),
-    offset: vi.fn(() => chain),
-    values: vi.fn(() => chain),
-    set: vi.fn(() => chain),
-    returning: vi.fn(() => chain),
-    onConflictDoNothing: vi.fn(() => chain),
-    then: (onFulfilled, onRejected) => {
-      if (!resolved) {
-        resolved = true
-        cachedValue = resolveNext()
-      }
-
-      return Promise.resolve(cachedValue).then(onFulfilled, onRejected)
-    }
-  }
-
-  return chain
-}
-
-function createMockDb(plan: MockDatabasePlan = {}) {
-  const selectQueue = [...(plan.selectQueue ?? [])]
-  const insertQueue = [...(plan.insertQueue ?? [])]
-  const updateQueue = [...(plan.updateQueue ?? [])]
-  const deleteQueue = [...(plan.deleteQueue ?? [])]
-
-  const insertChains: MockQueryChain[] = []
-
-  const db = {
-    select: vi.fn(() => createChain(() => selectQueue.shift() ?? [])),
-    insert: vi.fn(() => {
-      const chain = createChain(() => insertQueue.shift() ?? [])
-      insertChains.push(chain)
-      return chain
-    }),
-    update: vi.fn(() => createChain(() => updateQueue.shift() ?? [])),
-    delete: vi.fn(() => createChain(() => deleteQueue.shift() ?? []))
-  }
-
-  const dbInstance = new CmsDbInstance()
-  vi.spyOn(dbInstance, 'get').mockReturnValue(db as unknown as CmsDb)
-
-  return {
-    dbInstance,
-    db: db as unknown as CmsDb,
-    raw: db,
-    insertChains
-  }
-}
 
 function makeCreatedOrigin(overrides: Partial<CmsCreatedOrigin> = {}): CmsCreatedOrigin {
   const now = new Date('2026-11-19T10:00:00.000Z')
@@ -105,19 +31,16 @@ function makeCreatedOrigin(overrides: Partial<CmsCreatedOrigin> = {}): CmsCreate
 }
 
 describe('CmsCreatedOriginManager', () => {
-  let capturedErrors: Array<{ group?: string, code: string, message?: string }>
+  let mockDb: CmsDb
+  let dbInstance: CmsDbInstance
 
   beforeEach(() => {
     registerCmsErrorCauses()
     ErrorCenter.setIsConsole(false)
-    capturedErrors = []
-    ErrorCenter.addCallback((cause) => {
-      capturedErrors.push({
-        group: cause.group,
-        code: cause.code,
-        message: cause.message
-      })
-    })
+
+    mockDb = {} as CmsDb
+    dbInstance = new CmsDbInstance()
+    vi.spyOn(dbInstance, 'get').mockReturnValue(mockDb)
   })
 
   afterEach(() => {
@@ -127,173 +50,126 @@ describe('CmsCreatedOriginManager', () => {
   })
 
   it('defaults to useCmsDb().cmsDbInstance and accepts custom CmsDbInstance in constructor', async () => {
-    const defaultMock = createMockDb({ selectQueue: [[{ id: 1 }]] })
-    const defaultGetSpy = vi.spyOn(useCmsDb().cmsDbInstance, 'get').mockReturnValue(defaultMock.db)
+    const defaultDb = {} as CmsDb
+    const defaultGetSpy = vi.spyOn(useCmsDb().cmsDbInstance, 'get').mockReturnValue(defaultDb)
+    const countSpy = vi.spyOn(CmsDbQuery, 'count').mockResolvedValue(3)
+
     const defaultManager = new CmsCreatedOriginManager()
-
-    expect(await defaultManager.hasById(1)).toBe(true)
+    expect(await defaultManager.getTotal()).toBe(3)
     expect(defaultGetSpy).toHaveBeenCalled()
+    expect(countSpy).toHaveBeenCalledWith(defaultDb, createdOrigins, undefined, CMS_CREATED_ORIGIN_ERROR_GROUP)
 
-    const customMock = createMockDb({ selectQueue: [[{ id: 2 }]] })
-    const customManager = new CmsCreatedOriginManager(customMock.dbInstance)
-    expect(await customManager.hasById(2)).toBe(true)
+    const customManager = new CmsCreatedOriginManager(dbInstance)
+    expect(await customManager.getTotal()).toBe(3)
+    expect(countSpy).toHaveBeenLastCalledWith(mockDb, createdOrigins, undefined, CMS_CREATED_ORIGIN_ERROR_GROUP)
   })
 
-  it('creates a created origin, normalizes fields, and wraps in CmsCreatedOriginItem', async () => {
-    const created = makeCreatedOrigin({ id: 7, code: 'mobile', name: 'Mobile App', description: null })
-    const mock = createMockDb({
-      insertQueue: [[created]]
-    })
-    const manager = new CmsCreatedOriginManager(mock.dbInstance)
+  it('queries paginated lists, counts totals, and checks hasMore using limit, offset, select, and systemStatus', async () => {
+    const originOne = makeCreatedOrigin({ id: 1, code: 'system' })
+    const selectFields = { id: createdOrigins.id, code: createdOrigins.code }
+    const findSpy = vi.spyOn(CmsDbQuery, 'find')
+      .mockResolvedValueOnce([originOne])
+      .mockResolvedValueOnce([{ id: 2 }])
+      .mockResolvedValueOnce([])
+    const countSpy = vi.spyOn(CmsDbQuery, 'count').mockResolvedValueOnce(12)
 
-    const result = await manager.create({
-      code: '  mobile  ',
-      name: '  Mobile App  ',
-      description: '   '
-    })
+    const manager = new CmsCreatedOriginManager(dbInstance)
+      .setLimit(500)
+      .setOffset(-5)
+      .setSelect(selectFields)
+      .setSystemStatus(CmsSystemStatus.active)
+      .addWhereCondition(eq(createdOrigins.code, 'system'))
 
-    expectTypeOf(result).toEqualTypeOf<CmsCreatedOriginItem>()
-    expect(result).toBeInstanceOf(CmsCreatedOriginItem)
-    expect(result.getCode()).toBe('mobile')
-    expect(result.getDescription()).toBeNull()
-    expect(mock.insertChains[0]?.values).toHaveBeenCalledWith({
-      code: 'mobile',
-      name: 'Mobile App',
-      description: null
-    })
+    expect(manager.getLimit()).toBe(200)
+    expect(manager.getOffset()).toBe(0)
+    expect(manager.getSelect()).toBe(selectFields)
+    expect(manager.getSystemStatus()).toBe(CmsSystemStatus.active)
+    expect(manager.getWhereCondition()).toBeDefined()
+
+    const items = await manager.getList()
+    expectTypeOf(items).toEqualTypeOf<CmsCreatedOriginItem[]>()
+    expect(items).toHaveLength(1)
+    expect(items[0]).toBeInstanceOf(CmsCreatedOriginItem)
+    expect(items[0]?.getCode()).toBe('system')
+    expect(findSpy).toHaveBeenNthCalledWith(
+      1,
+      mockDb,
+      createdOrigins,
+      expect.anything(),
+      {
+        select: selectFields,
+        limit: 200,
+        offset: 0
+      },
+      CMS_CREATED_ORIGIN_ERROR_GROUP
+    )
+
+    expect(await manager.getTotal()).toBe(12)
+    expect(countSpy).toHaveBeenCalledWith(
+      mockDb,
+      createdOrigins,
+      expect.anything(),
+      CMS_CREATED_ORIGIN_ERROR_GROUP
+    )
+
+    expect(await manager.hasMore()).toBe(true)
+    expect(findSpy).toHaveBeenNthCalledWith(
+      2,
+      mockDb,
+      createdOrigins,
+      expect.anything(),
+      {
+        select: { id: createdOrigins.id },
+        limit: 1,
+        offset: 200
+      },
+      CMS_CREATED_ORIGIN_ERROR_GROUP
+    )
+
+    expect(await manager.hasMore()).toBe(false)
   })
 
-  it('rejects invalid code and name on create via ErrorCenter', async () => {
-    const mock = createMockDb()
-    const manager = new CmsCreatedOriginManager(mock.dbInstance)
-
-    await expect(manager.create({ code: '  ', name: 'Name' })).rejects.toThrow('Valid code is required.')
-    await expect(manager.create({ code: 'has space', name: 'Name' })).rejects.toThrow('Valid code is required.')
-    await expect(manager.create({ code: 'api', name: '  ' })).rejects.toThrow('Valid name is required.')
-
-    expect(capturedErrors.map(item => `${item.group}:${item.code}`)).toEqual([
-      'cms-verification:invalidCode',
-      'cms-verification:invalidCode',
-      'cms-verification:invalidName'
-    ])
-    expect(mock.raw.insert).not.toHaveBeenCalled()
-  })
-
-  it('handles hasById, hasByCode, getById, getByCode, getByIds, and getByCodes', async () => {
+  it('loads created origins by valid IDs and skips querying on empty/invalid IDs', async () => {
     const originOne = makeCreatedOrigin({ id: 1, code: 'system' })
     const originTwo = makeCreatedOrigin({ id: 2, code: 'api' })
-    const mock = createMockDb({
-      selectQueue: [
-        [{ id: 1 }],
-        [{ id: 1 }],
-        [originOne],
-        [originTwo],
-        [originOne, originTwo],
-        [originOne, originTwo]
-      ]
-    })
-    const manager = new CmsCreatedOriginManager(mock.dbInstance)
+    const findSpy = vi.spyOn(CmsDbQuery, 'find').mockResolvedValueOnce([originOne, originTwo])
+    const manager = new CmsCreatedOriginManager(dbInstance)
 
-    expect(await manager.hasById(0)).toBe(false)
-    expect(await manager.hasByCode('   ')).toBe(false)
-    expect(await manager.getById(-1)).toBeUndefined()
-    expect(await manager.getByCode('   ')).toBeUndefined()
     expect(await manager.getByIds([0, -2])).toEqual([])
-    expect(await manager.getByCodes(['  '])).toEqual([])
-    expect(mock.raw.select).not.toHaveBeenCalled()
+    expect(findSpy).not.toHaveBeenCalled()
 
-    expect(await manager.hasById(1)).toBe(true)
-    expect(await manager.hasByCode(' system ')).toBe(true)
+    const items = await manager.getByIds([1, 2, 1])
+    expect(items).toHaveLength(2)
+    expect(items[0]).toBeInstanceOf(CmsCreatedOriginItem)
+    expect(items.map(item => item.getId())).toEqual([1, 2])
+    expect(findSpy).toHaveBeenCalledWith(
+      mockDb,
+      createdOrigins,
+      expect.anything(),
+      { select: undefined },
+      CMS_CREATED_ORIGIN_ERROR_GROUP
+    )
 
-    const byId = await manager.getById(1)
-    const byCode = await manager.getByCode(' api ')
-    const byIds = await manager.getByIds([1, 2])
-    const byCodes = await manager.getByCodes([' system ', 'api'])
-
-    expect(byId?.getData()).toEqual(originOne)
-    expect(byCode?.getData()).toEqual(originTwo)
-    expect(byIds.map(item => item.getId())).toEqual([1, 2])
-    expect(byCodes.map(item => item.getCode())).toEqual(['system', 'api'])
+    // Wrapped items inherit the manager's injected CmsDbInstance
+    const hasSpy = vi.spyOn(CmsDbQuery, 'has').mockResolvedValueOnce(true)
+    expect(await items[0]?.existsInDatabase()).toBe(true)
+    expect(hasSpy).toHaveBeenCalledWith(
+      mockDb,
+      createdOrigins,
+      expect.anything(),
+      CMS_CREATED_ORIGIN_ERROR_GROUP
+    )
   })
 
-  it('lists paginated created origins with filters and clamps limit/offset', async () => {
-    const originOne = makeCreatedOrigin({ id: 1, code: 'admin' })
-    const mock = createMockDb({
-      selectQueue: [
-        [{ count: 1 }],
-        [originOne],
-        [{ count: 0 }]
-      ]
-    })
-    const manager = new CmsCreatedOriginManager(mock.dbInstance)
+  it('isolates filter and pagination state across independent manager instances', () => {
+    const first = new CmsCreatedOriginManager(dbInstance)
+    const second = new CmsCreatedOriginManager(dbInstance)
 
-    const result = await manager.getList({
-      search: 'admin',
-      systemStatus: CmsSystemStatus.active,
-      limit: 500,
-      offset: -5
-    })
+    first.setLimit(5).setOffset(10).setSystemStatus(CmsSystemStatus.blocked)
 
-    expectTypeOf(result).toEqualTypeOf<CmsCreatedOriginListResult>()
-    expect(result.total).toBe(1)
-    expect(result.limit).toBe(200)
-    expect(result.offset).toBe(0)
-    expect(result.items).toHaveLength(1)
-    expect(result.items[0]).toBeInstanceOf(CmsCreatedOriginItem)
-
-    const empty = await manager.getList({ limit: 0 })
-    expect(empty).toEqual({
-      items: [],
-      total: 0,
-      limit: 1,
-      offset: 0,
-      hasMore: false
-    })
-  })
-
-  it('seeds created origins and wraps persisted records in CmsCreatedOriginItem', async () => {
-    const seededOne = makeCreatedOrigin({ id: 1, code: 'system' })
-    const seededTwo = makeCreatedOrigin({ id: 2, code: 'admin' })
-    const mock = createMockDb({
-      insertQueue: [[]],
-      selectQueue: [[seededOne, seededTwo]]
-    })
-    const manager = new CmsCreatedOriginManager(mock.dbInstance)
-
-    const result = await manager.seed()
-    expect(result).toHaveLength(2)
-    expect(result[0]).toBeInstanceOf(CmsCreatedOriginItem)
-    expect(result.map(item => item.getCode())).toEqual(['system', 'admin'])
-  })
-
-  it('delegates update and delete by ID and routes DB failures through ErrorCenter', async () => {
-    const existing = makeCreatedOrigin({ id: 3, name: 'Old' })
-    const updated = makeCreatedOrigin({ id: 3, name: 'New' })
-    const mock = createMockDb({
-      selectQueue: [
-        [existing],
-        [updated],
-        [existing],
-        []
-      ],
-      updateQueue: [[{ id: 3 }]],
-      deleteQueue: [[{ id: 3 }]]
-    })
-    const manager = new CmsCreatedOriginManager(mock.dbInstance)
-
-    const updatedItem = await manager.update(3, { name: 'New' })
-    expect(updatedItem?.getName()).toBe('New')
-
-    expect(await manager.delete(3)).toBe(true)
-    expect(await manager.delete(999)).toBe(false)
-
-    vi.spyOn(mock.raw, 'insert').mockImplementation(() => {
-      throw new Error('Insert failed')
-    })
-    await expect(manager.create({ code: 'api', name: 'API' })).rejects.toThrow('Failed to create CMS created origin.')
-    expect(capturedErrors[0]).toMatchObject({
-      group: CMS_CREATED_ORIGIN_ERROR_GROUP,
-      code: 'create'
-    })
+    expect(second.getLimit()).toBe(20)
+    expect(second.getOffset()).toBe(0)
+    expect(second.getSystemStatus()).toBeUndefined()
+    expect(second.getWhereCondition()).toBeUndefined()
   })
 })

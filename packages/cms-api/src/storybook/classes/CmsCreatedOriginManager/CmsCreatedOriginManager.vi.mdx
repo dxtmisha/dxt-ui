@@ -1,0 +1,44 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsCreatedOriginManager - Trình quản lý danh sách nguồn tạo bản ghi'/>
+
+# Lớp CmsCreatedOriginManager
+
+Lớp `CmsCreatedOriginManager` quản lý tập hợp bản ghi **Nguồn tạo bản ghi CMS** gắn với schema Drizzle `createdOrigins` trong `@dxtmisha/cms-api`. Lớp kế thừa `CmsDbListSystemStatusAbstract<typeof createdOrigins, CmsCreatedOrigin, CmsCreatedOriginItem>`, bọc kết quả truy vấn thành các thực thể `CmsCreatedOriginItem` dùng chung `CmsDbInstance` của trình quản lý và định tuyến lỗi qua nhóm `'cms-created-origin'` (`CMS_CREATED_ORIGIN_ERROR_GROUP`).
+
+## Các tính năng chính
+
+- **Phân trang và lọc danh sách** — kế thừa các phương thức nối chuỗi `setLimit()`, `setOffset()`, `setSelect()`, `setSystemStatus()`, `setWhereCondition()` và `addWhereCondition()` cùng với `getList()`, `getTotal()`, `hasMore()` và `getByIds()`.
+- **Tự động bọc bản ghi** — chuyển đổi các dòng truy vấn được thành thực thể `CmsCreatedOriginItem` gắn với `CmsDbInstance` của trình quản lý.
+- **Tiêm CSDL an toàn cho SSR** — mặc định dùng `useCmsDb().cmsDbInstance` (`ServerStorage`) khi không truyền `CmsDbInstance` tùy chỉnh.
+
+## Hàm khởi tạo
+
+### `new CmsCreatedOriginManager`
+
+Khởi tạo trình quản lý danh sách nguồn tạo bản ghi gắn với bảng `createdOrigins`.
+
+**Tham số:**
+- `databaseInstance?: CmsDbInstance` — Trình quản lý thực thể CSDL CMS tùy chọn (mặc định `useCmsDb().cmsDbInstance`).
+
+**Trả về:** `CmsCreatedOriginManager` — Thực thể quản lý danh sách.
+
+```typescript
+import { CmsCreatedOriginManager, CmsSystemStatus } from '@dxtmisha/cms-api'
+
+const manager = new CmsCreatedOriginManager()
+const activeOrigins = await manager
+  .setSystemStatus(CmsSystemStatus.active)
+  .setLimit(20)
+  .setOffset(0)
+  .getList()
+
+const total = await manager.getTotal()
+const hasMore = await manager.hasMore()
+```
+
+## API kế thừa
+
+- **Phương thức truy vấn**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`.
+- **Getter cấu hình**: `getLimit()`, `getOffset()`, `getSelect()`, `getSystemStatus()`, `getWhereCondition()`.
+- **Setter cấu hình**: `setLimit(limit?)`, `setOffset(offset?)`, `setSelect(select?)`, `setSystemStatus(status?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`.

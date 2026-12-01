@@ -1,80 +1,18 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { ErrorCenter, ErrorCenterError } from '@dxtmisha/functional-basic'
+
+import { useCmsDb } from '../../../composables/useCmsDb'
 import { registerCmsErrorCauses } from '../../../functions/registerCmsErrorCauses'
 import { CMS_CREATED_ORIGIN_ERROR_GROUP } from '../../../media/errors/cmsCreatedOriginErrorCauseList'
+import { createdOrigins } from '../../../media/schema/createdOrigins'
 import { CmsCreatedOriginItem } from '../CmsCreatedOriginItem'
 import { CmsDbInstance } from '../../CmsDbInstance'
+import { CmsDbQuery } from '../../CmsDbQuery'
 import {
   type CmsCreatedOrigin,
   type CmsDb,
   CmsSystemStatus
 } from '../../../types/cmsDbTypes'
-
-interface MockQueryChain {
-  from: ReturnType<typeof vi.fn>
-  where: ReturnType<typeof vi.fn>
-  limit: ReturnType<typeof vi.fn>
-  set: ReturnType<typeof vi.fn>
-  returning: ReturnType<typeof vi.fn>
-  then: (onFulfilled: (value: unknown) => unknown, onRejected?: (reason: unknown) => unknown) => Promise<unknown>
-}
-
-interface MockDatabasePlan {
-  selectQueue?: unknown[][]
-  updateQueue?: unknown[][]
-  deleteQueue?: unknown[][]
-}
-
-function createChain(resolveNext: () => unknown): MockQueryChain {
-  let resolved = false
-  let cachedValue: unknown
-
-  const chain: MockQueryChain = {
-    from: vi.fn(() => chain),
-    where: vi.fn(() => chain),
-    limit: vi.fn(() => chain),
-    set: vi.fn(() => chain),
-    returning: vi.fn(() => chain),
-    then: (onFulfilled, onRejected) => {
-      if (!resolved) {
-        resolved = true
-        cachedValue = resolveNext()
-      }
-
-      return Promise.resolve(cachedValue).then(onFulfilled, onRejected)
-    }
-  }
-
-  return chain
-}
-
-function createMockDb(plan: MockDatabasePlan = {}) {
-  const selectQueue = [...(plan.selectQueue ?? [])]
-  const updateQueue = [...(plan.updateQueue ?? [])]
-  const deleteQueue = [...(plan.deleteQueue ?? [])]
-
-  const updateChains: MockQueryChain[] = []
-
-  const db = {
-    select: vi.fn(() => createChain(() => selectQueue.shift() ?? [])),
-    update: vi.fn(() => {
-      const chain = createChain(() => updateQueue.shift() ?? [])
-      updateChains.push(chain)
-      return chain
-    }),
-    delete: vi.fn(() => createChain(() => deleteQueue.shift() ?? []))
-  }
-
-  const dbInstance = new CmsDbInstance()
-  vi.spyOn(dbInstance, 'get').mockReturnValue(db as unknown as CmsDb)
-
-  return {
-    dbInstance,
-    db: db as unknown as CmsDb,
-    raw: db,
-    updateChains
-  }
-}
 
 function makeCreatedOrigin(overrides: Partial<CmsCreatedOrigin> = {}): CmsCreatedOrigin {
   const now = new Date('2026-11-19T10:00:00.000Z')
@@ -91,11 +29,20 @@ function makeCreatedOrigin(overrides: Partial<CmsCreatedOrigin> = {}): CmsCreate
 }
 
 describe('CmsCreatedOriginItem', () => {
+  let mockDb: CmsDb
+  let dbInstance: CmsDbInstance
   let capturedErrors: Array<{ group?: string, code: string, message?: string }>
 
   beforeEach(() => {
     registerCmsErrorCauses()
     ErrorCenter.setIsConsole(false)
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-01T12:00:00.000Z'))
+
+    mockDb = {} as CmsDb
+    dbInstance = new CmsDbInstance()
+    vi.spyOn(dbInstance, 'get').mockReturnValue(mockDb)
+
     capturedErrors = []
     ErrorCenter.addCallback((cause) => {
       capturedErrors.push({
@@ -107,147 +54,207 @@ describe('CmsCreatedOriginItem', () => {
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     ErrorCenter.reset()
     ErrorCenter.setIsConsole(true)
     vi.restoreAllMocks()
   })
 
-  describe('Getters & immutability', () => {
-    it('exposes all created origin fields and returns cloned snapshots', () => {
-      const data = makeCreatedOrigin()
-      const item = new CmsCreatedOriginItem(data)
+  describe('Getters, type narrowing & immutability', () => {
+    it('supports empty drafts and exposes cloned snapshots with hasId() type narrowing', () => {
+      const emptyItem = new CmsCreatedOriginItem(undefined, dbInstance)
+      expect(emptyItem.hasId()).toBe(false)
+      expect(emptyItem.getId()).toBeUndefined()
+      expect(emptyItem.getCode()).toBeUndefined()
+      expect(emptyItem.getName()).toBeUndefined()
+      expect(emptyItem.getDescription()).toBeUndefined()
+      expect(emptyItem.getSystemStatus()).toBeUndefined()
+      expect(emptyItem.getData()).toBeUndefined()
+      expect(emptyItem.toJSONString()).toBe('{}')
 
+      const data = makeCreatedOrigin()
+      const item = new CmsCreatedOriginItem(data, dbInstance)
+
+      expect(item.hasId()).toBe(true)
       expect(item.getId()).toBe(1)
       expect(item.getCode()).toBe('admin')
       expect(item.getName()).toBe('cms-created_origin-admin')
       expect(item.getDescription()).toBe('cms-created_origin-admin_description')
-      expect(item.getSystemStatus()).toBe('active')
+      expect(item.getSystemStatus()).toBe(CmsSystemStatus.active)
       expect(item.getCreatedAt()).toEqual(data.createdAt)
       expect(item.getUpdatedAt()).toEqual(data.updatedAt)
       expect(item.toJSONString()).toBe(JSON.stringify(data))
 
-      const snapshot = item.getData()
-      snapshot.name = 'Mutated'
-      expect(item.getName()).toBe('cms-created_origin-admin')
+      if (item.hasId()) {
+        expectTypeOf(item.getId()).toEqualTypeOf<number>()
+        expectTypeOf(item.getCode()).toEqualTypeOf<string>()
+        expectTypeOf(item.getName()).toEqualTypeOf<string>()
+        expectTypeOf(item.getDescription()).toEqualTypeOf<string | null>()
+        expectTypeOf(item.getSystemStatus()).toEqualTypeOf<CmsSystemStatus>()
+        expectTypeOf(item.getCreatedAt()).toEqualTypeOf<Date>()
+        expectTypeOf(item.getUpdatedAt()).toEqualTypeOf<Date>()
+
+        const snapshot = item.getData()
+        snapshot.name = 'Mutated'
+        expect(item.getName()).toBe('cms-created_origin-admin')
+      }
     })
   })
 
-  describe('Instance mutations (update, systemStatus, reload, delete)', () => {
-    it('normalizes fields, updates database record, and refreshes internal snapshot', async () => {
+  describe('CRUD lifecycle (create, update, save, load, loadByCode, reload, delete)', () => {
+    it('creates and updates created origin records with normalized fields and synchronous status transitions', async () => {
+      const createdRecord = makeCreatedOrigin({
+        id: 7,
+        code: 'api',
+        name: 'API Origin',
+        description: null,
+        systemStatus: CmsSystemStatus.active,
+        createdAt: new Date('2026-12-01T12:00:00.000Z'),
+        updatedAt: new Date('2026-12-01T12:00:00.000Z')
+      })
       const updatedRecord = makeCreatedOrigin({
+        id: 7,
         code: 'web-portal',
         name: 'Web Portal',
-        description: null,
-        systemStatus: CmsSystemStatus.blocked
+        description: 'Portal origin',
+        systemStatus: CmsSystemStatus.blocked,
+        createdAt: createdRecord.createdAt,
+        updatedAt: new Date('2026-12-01T13:00:00.000Z')
       })
-      const mock = createMockDb({
-        selectQueue: [[updatedRecord]],
-        updateQueue: [[{ id: 1 }]]
-      })
-      const item = new CmsCreatedOriginItem(makeCreatedOrigin(), mock.dbInstance)
+      const insertSpy = vi.spyOn(CmsDbQuery, 'insert').mockResolvedValue(createdRecord)
+      const updateSpy = vi.spyOn(CmsDbQuery, 'update').mockResolvedValue(updatedRecord)
 
-      const result = await item.update({
+      const item = new CmsCreatedOriginItem(undefined, dbInstance)
+      await item.setData({
+        code: '  api  ',
+        name: '  API Origin  ',
+        description: '   '
+      }).save()
+
+      expect(insertSpy).toHaveBeenCalledWith(
+        mockDb,
+        createdOrigins,
+        {
+          code: 'api',
+          name: 'API Origin',
+          description: null,
+          createdAt: new Date('2026-12-01T12:00:00.000Z'),
+          updatedAt: new Date('2026-12-01T12:00:00.000Z')
+        },
+        CMS_CREATED_ORIGIN_ERROR_GROUP
+      )
+      expect(item.getId()).toBe(7)
+      expect(item.getCode()).toBe('api')
+      expect(item.getDescription()).toBeNull()
+
+      vi.setSystemTime(new Date('2026-12-01T13:00:00.000Z'))
+      const result = await item.setData({
         code: '  web-portal  ',
         name: '  Web Portal  ',
-        description: '   ',
-        systemStatus: CmsSystemStatus.blocked
-      })
+        description: '  Portal origin  '
+      }).block().save()
 
       expect(result).toBe(item)
+      expect(updateSpy).toHaveBeenCalledWith(
+        mockDb,
+        createdOrigins,
+        expect.anything(),
+        {
+          code: 'web-portal',
+          name: 'Web Portal',
+          description: 'Portal origin',
+          systemStatus: CmsSystemStatus.blocked,
+          updatedAt: new Date('2026-12-01T13:00:00.000Z')
+        },
+        CMS_CREATED_ORIGIN_ERROR_GROUP
+      )
       expect(item.getCode()).toBe('web-portal')
       expect(item.getName()).toBe('Web Portal')
-      expect(item.getDescription()).toBeNull()
-      expect(item.getSystemStatus()).toBe('blocked')
-      expect(mock.updateChains[0]?.set).toHaveBeenCalledWith(expect.objectContaining({
-        code: 'web-portal',
-        name: 'Web Portal',
-        description: null,
-        systemStatus: 'blocked',
-        updatedAt: expect.any(Date)
-      }))
+      expect(item.getDescription()).toBe('Portal origin')
+      expect(item.getSystemStatus()).toBe(CmsSystemStatus.blocked)
     })
 
-    it('throws ErrorCenterError when updating an invalid ID and returns this when record is missing', async () => {
-      const mock = createMockDb({ updateQueue: [[]] })
-      const missingItem = new CmsCreatedOriginItem(makeCreatedOrigin({ id: 404 }), mock.dbInstance)
-      const invalidItem = new CmsCreatedOriginItem(makeCreatedOrigin({ id: 0 }), mock.dbInstance)
+    it('validates code and name via ErrorCenter before hitting the database', async () => {
+      const unconfiguredDb = new CmsDbInstance()
+      const getDbSpy = vi.spyOn(unconfiguredDb, 'get')
+      const item = new CmsCreatedOriginItem(makeCreatedOrigin(), unconfiguredDb)
 
-      await expect(invalidItem.update({ name: 'Test' })).rejects.toThrow(ErrorCenterError)
-      expect(await missingItem.update({ name: 'Test' })).toBe(missingItem)
-      expect(missingItem.getName()).toBe('cms-created_origin-admin')
-    })
+      item.setData({ code: 'bad code' })
+      await expect(item.update()).rejects.toThrow('Valid code is required.')
 
-    it('validates code and name on update via ErrorCenter', async () => {
-      const mock = createMockDb()
-      const item = new CmsCreatedOriginItem(makeCreatedOrigin(), mock.dbInstance)
+      item.setData({ code: 'valid-code', name: '   ' })
+      await expect(item.update()).rejects.toThrow('Valid name is required.')
 
-      await expect(item.update({ code: 'bad code' })).rejects.toThrow('Valid code is required.')
-      await expect(item.update({ name: '   ' })).rejects.toThrow('Valid name is required.')
+      expect(getDbSpy).not.toHaveBeenCalled()
       expect(capturedErrors.map(error => `${error.group}:${error.code}`)).toEqual([
         'cms-verification:invalidCode',
         'cms-verification:invalidName'
       ])
     })
 
-    it('updates systemStatus via activate, block, and softDelete', async () => {
-      const blocked = makeCreatedOrigin({ systemStatus: CmsSystemStatus.blocked })
-      const active = makeCreatedOrigin({ systemStatus: CmsSystemStatus.active })
-      const deleted = makeCreatedOrigin({ systemStatus: CmsSystemStatus.deleted })
-      const mock = createMockDb({
-        updateQueue: [[{ id: 1 }], [{ id: 1 }], [{ id: 1 }], []],
-        selectQueue: [[blocked], [active], [deleted]]
-      })
-      const item = new CmsCreatedOriginItem(makeCreatedOrigin(), mock.dbInstance)
+    it('loads by ID or code, reloads, checks existence, and deletes the created origin record', async () => {
+      const loaded = makeCreatedOrigin({ id: 5, code: 'cli', name: 'CLI Origin' })
+      const reloaded = makeCreatedOrigin({ id: 5, code: 'cli', name: 'Reloaded Origin' })
+      const findOneSpy = vi.spyOn(CmsDbQuery, 'findOne')
+        .mockResolvedValueOnce(loaded)
+        .mockResolvedValueOnce(reloaded)
+      const hasSpy = vi.spyOn(CmsDbQuery, 'has').mockResolvedValueOnce(true)
+      const deleteSpy = vi.spyOn(CmsDbQuery, 'delete').mockResolvedValueOnce(true)
 
-      expect((await item.block()).getSystemStatus()).toBe('blocked')
-      expect((await item.activate()).getSystemStatus()).toBe('active')
-      expect((await item.softDelete()).getSystemStatus()).toBe('deleted')
-      expect(await item.activate()).toBe(item)
-      expect(item.getSystemStatus()).toBe('deleted')
+      const item = new CmsCreatedOriginItem(undefined, dbInstance)
+      await item.loadByCode('  cli  ')
+      expect(findOneSpy).toHaveBeenCalledTimes(1)
+      expect(item.getId()).toBe(5)
+      expect(item.getCode()).toBe('cli')
+      expect(item.getName()).toBe('CLI Origin')
+
+      expect(await item.existsInDatabase()).toBe(true)
+      expect(hasSpy).toHaveBeenCalledTimes(1)
+
+      await item.reload()
+      expect(item.getName()).toBe('Reloaded Origin')
+
+      expect(await item.delete()).toBe(item)
+      expect(deleteSpy).toHaveBeenCalledTimes(1)
+      expect(item.hasId()).toBe(false)
+      expect(item.getData()).toBeUndefined()
     })
 
-    it('reloads and deletes the created origin record', async () => {
-      const reloaded = makeCreatedOrigin({ name: 'Reloaded origin' })
-      const mock = createMockDb({
-        selectQueue: [[reloaded], []],
-        deleteQueue: [[{ id: 1 }], []]
-      })
-      const item = new CmsCreatedOriginItem(makeCreatedOrigin(), mock.dbInstance)
+    it('throws ErrorCenterError when update or delete fails for a missing record', async () => {
+      vi.spyOn(CmsDbQuery, 'update').mockResolvedValueOnce(undefined)
+      vi.spyOn(CmsDbQuery, 'delete').mockResolvedValueOnce(false)
+      const missingItem = new CmsCreatedOriginItem(makeCreatedOrigin({ id: 404 }), dbInstance)
 
-      expect(await item.reload()).toBe(item)
-      expect(item.getName()).toBe('Reloaded origin')
-      expect(await item.reload()).toBe(item)
-      expect(item.getName()).toBe('Reloaded origin')
-
-      expect(await item.delete()).toBe(true)
-      expect(await item.delete()).toBe(false)
+      missingItem.setData({ name: 'Updated' })
+      await expect(missingItem.update()).rejects.toThrow(ErrorCenterError)
+      await expect(missingItem.delete()).rejects.toThrow(ErrorCenterError)
+      expect(capturedErrors.map(error => `${error.group}:${error.code}`)).toEqual([
+        `${CMS_CREATED_ORIGIN_ERROR_GROUP}:update`,
+        `${CMS_CREATED_ORIGIN_ERROR_GROUP}:delete`
+      ])
     })
-  })
 
-  describe('Static ID resolution', () => {
-    it('resolves created origin IDs and codes via CmsDbResolver', async () => {
-      const mock = createMockDb({
-        selectQueue: [
-          [{ id: 1 }],
-          [{ id: 2, code: 'api' }],
-          []
-        ]
-      })
+    it('defaults to useCmsDb().cmsDbInstance when databaseInstance is omitted and loads by ID', async () => {
+      const defaultDb = {} as CmsDb
+      const defaultGetSpy = vi.spyOn(useCmsDb().cmsDbInstance, 'get').mockReturnValue(defaultDb)
+      const record = makeCreatedOrigin({ id: 9, code: 'import', name: 'Import Origin' })
+      const findOneSpy = vi.spyOn(CmsDbQuery, 'findOne').mockResolvedValueOnce(record)
 
-      const resolved = await CmsCreatedOriginItem.resolveIds(
-        mock.db,
-        [1, 1],
-        [' api ', '']
+      const item = new CmsCreatedOriginItem()
+      await item.load(9)
+
+      expect(defaultGetSpy).toHaveBeenCalledTimes(1)
+      expect(findOneSpy).toHaveBeenCalledWith(
+        defaultDb,
+        createdOrigins,
+        expect.anything(),
+        undefined,
+        CMS_CREATED_ORIGIN_ERROR_GROUP
       )
-      expect(resolved).toEqual([1, 2])
-
-      await expect(
-        CmsCreatedOriginItem.resolveIds(mock.db, [999])
-      ).rejects.toThrow('Requested CMS created origin was not found.')
-      expect(capturedErrors[0]).toMatchObject({
-        group: CMS_CREATED_ORIGIN_ERROR_GROUP,
-        code: 'notFound'
-      })
+      expect(item.getId()).toBe(9)
+      expect(item.getCode()).toBe('import')
+      expect(item.activate().getSystemStatus()).toBe(CmsSystemStatus.active)
+      expect(item.softDelete().getSystemStatus()).toBe(CmsSystemStatus.deleted)
     })
   })
 })

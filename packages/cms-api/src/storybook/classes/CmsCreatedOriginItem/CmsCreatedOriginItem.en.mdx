@@ -1,0 +1,56 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsCreatedOriginItem - Created Origin Entity'/>
+
+# CmsCreatedOriginItem Class
+
+The `CmsCreatedOriginItem` class represents a single **CMS Created Origin** entity bound to the `createdOrigins` Drizzle schema in `@dxtmisha/cms-api`. It extends `CmsDbBasicInfoAbstract<typeof createdOrigins, CmsCreatedOrigin>` and routes operational errors through the `'cms-created-origin'` `ErrorCenter` group (`CMS_CREATED_ORIGIN_ERROR_GROUP`).
+
+## Key Features
+
+- **Draft & Persisted Record Support** — can be initialized empty (`new CmsCreatedOriginItem()`), with partial fields, or with a full database record snapshot.
+- **Full Inherited CRUD & Lookup Lifecycle** — inherits `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `setData()`, `create()`, `update()`, `save()`, `delete()`, and `reset()`.
+- **Validated Fields & Status Transitions** — automatically normalizes and validates `code`, `name`, `description`, `systemStatus`, and `createdAt` / `updatedAt`, and supports synchronous chainable `activate()`, `block()`, and `softDelete()` setters.
+- **Type-Narrowed Accessors** — narrows `getId()`, `getCode()`, `getName()`, `getDescription()`, `getSystemStatus()`, `getCreatedAt()`, and `getUpdatedAt()` inside `if (item.hasId())` checks.
+
+## Constructor
+
+### `new CmsCreatedOriginItem`
+
+Initializes a created origin entity wrapper bound to the `createdOrigins` table.
+
+**Parameters:**
+- `data?: Partial<CmsCreatedOrigin>` — Optional trusted partial or full created origin record snapshot.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to `useCmsDb().cmsDbInstance`).
+
+**Returns:** `CmsCreatedOriginItem` — Entity wrapper instance.
+
+```typescript
+import { CmsCreatedOriginItem } from '@dxtmisha/cms-api'
+
+// Create a new created origin
+const origin = new CmsCreatedOriginItem()
+await origin
+  .setData({
+    code: 'web-portal',
+    name: 'Web Portal',
+    description: 'Records created from web portal'
+  })
+  .save()
+
+// Load by unique code and block
+const existing = new CmsCreatedOriginItem()
+await existing.loadByCode('web-portal')
+if (existing.hasId()) {
+  await existing.block().save()
+}
+```
+
+## Inherited API
+
+All public getters, setters, and lifecycle methods are inherited from the CMS entity abstract hierarchy:
+
+- **Getters**: `hasId()`, `getId()`, `getData()`, `getCode()`, `getName()`, `getDescription()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `toJSON()`, `toJSONString()`.
+- **Local Mutations**: `setData(data?)`, `activate()`, `block()`, `softDelete()`, `reset()`.
+- **Database Operations**: `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `create()`, `update()`, `save()`, `delete()`.
+- **Payload Builders**: `buildCreateValues(input?)`, `buildUpdateValues(input?)`.

@@ -1,0 +1,44 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsCreatedOriginManager - Created Origin Collection Manager'/>
+
+# CmsCreatedOriginManager Class
+
+The `CmsCreatedOriginManager` class manages collections of **CMS Created Origin** records bound to the `createdOrigins` Drizzle schema in `@dxtmisha/cms-api`. It extends `CmsDbListSystemStatusAbstract<typeof createdOrigins, CmsCreatedOrigin, CmsCreatedOriginItem>`, wraps query results in `CmsCreatedOriginItem` instances sharing the manager's `CmsDbInstance`, and routes query errors through `'cms-created-origin'` (`CMS_CREATED_ORIGIN_ERROR_GROUP`).
+
+## Key Features
+
+- **Paginated & Filtered Lists** — inherits chainable `setLimit()`, `setOffset()`, `setSelect()`, `setSystemStatus()`, `setWhereCondition()`, and `addWhereCondition()` alongside `getList()`, `getTotal()`, `hasMore()`, and `getByIds()`.
+- **Automatic Item Wrapping** — converts selected rows into `CmsCreatedOriginItem` instances wired to the manager's `CmsDbInstance`.
+- **SSR-Safe Database Injection** — defaults to `useCmsDb().cmsDbInstance` (`ServerStorage`) when no custom `CmsDbInstance` is passed.
+
+## Constructor
+
+### `new CmsCreatedOriginManager`
+
+Initializes a created origin list manager bound to the `createdOrigins` table.
+
+**Parameters:**
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to `useCmsDb().cmsDbInstance`).
+
+**Returns:** `CmsCreatedOriginManager` — Collection manager instance.
+
+```typescript
+import { CmsCreatedOriginManager, CmsSystemStatus } from '@dxtmisha/cms-api'
+
+const manager = new CmsCreatedOriginManager()
+const activeOrigins = await manager
+  .setSystemStatus(CmsSystemStatus.active)
+  .setLimit(20)
+  .setOffset(0)
+  .getList()
+
+const total = await manager.getTotal()
+const hasMore = await manager.hasMore()
+```
+
+## Inherited API
+
+- **Query Methods**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`.
+- **Configuration Getters**: `getLimit()`, `getOffset()`, `getSelect()`, `getSystemStatus()`, `getWhereCondition()`.
+- **Configuration Setters**: `setLimit(limit?)`, `setOffset(offset?)`, `setSelect(select?)`, `setSystemStatus(status?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`.
