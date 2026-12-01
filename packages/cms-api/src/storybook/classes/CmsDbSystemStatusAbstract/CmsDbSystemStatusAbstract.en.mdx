@@ -1,0 +1,139 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbSystemStatusAbstract - System Status Management (Abstract)'/>
+
+# CmsDbSystemStatusAbstract Class
+
+The `CmsDbSystemStatusAbstract` class is an **Abstract Base Class** extending `CmsDbTimestampAbstract<TTable, TData, ...>` in `@dxtmisha/cms-api` that adds `systemStatus` accessors, type narrowing, synchronous chainable status setters (`activate`, `block`, `softDelete`), and status payload validation for create and update operations.
+
+## Key Features
+
+- **Type-Narrowed Status Getter** — exposes `getSystemStatus()` and narrows its return type to `CmsSystemStatus` inside `if (item.hasId())` checks via `TFilled`.
+- **Synchronous Chainable Transitions** — `activate()`, `block()`, and `softDelete()` update `systemStatus` locally via `setData()` without issuing implicit database queries, allowing batching multiple changes into a single `save()`, `update()`, or `create()` call.
+- **Zero-Allocation Status Guard (`isSystemStatus`)** — validates values in `O(1)` against a precomputed `Set` of `CmsSystemStatus` values (`'active'`, `'blocked'`, `'deleted'`).
+- **Create & Update Validation** — normalizes invalid `systemStatus` values to `CmsSystemStatus.active` on `create` and omits invalid `systemStatus` values on `update` (preventing corrupted status writes and integrating cleanly with empty-update guards).
+
+## Methods
+
+### Public Getters & Status Setters
+
+#### `getSystemStatus`
+
+Returns the `systemStatus` of the entity record from the local snapshot. Narrowed to `CmsSystemStatus` when `hasId()` is `true`.
+
+**Parameters:** None.
+
+**Returns:** `CmsSystemStatus | undefined` — System status or `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const status: CmsSystemStatus = item.getSystemStatus()
+}
+```
+
+#### `activate`
+
+Sets `systemStatus = CmsSystemStatus.active` in the local snapshot via `setData()`. Call `save()`, `update()`, or `create()` to persist the change to the database.
+
+**Parameters:** None.
+
+**Returns:** `this` — Current item instance for method chaining.
+
+```typescript
+await item.activate().save()
+```
+
+#### `block`
+
+Sets `systemStatus = CmsSystemStatus.blocked` in the local snapshot via `setData()`. Call `save()`, `update()`, or `create()` to persist the change to the database.
+
+**Parameters:** None.
+
+**Returns:** `this` — Current item instance for method chaining.
+
+```typescript
+await item.setData({ name: 'Suspended Account' }).block().save()
+```
+
+#### `softDelete`
+
+Sets `systemStatus = CmsSystemStatus.deleted` in the local snapshot via `setData()`. Call `save()`, `update()`, or `create()` to persist the change to the database.
+
+**Parameters:** None.
+
+**Returns:** `this` — Current item instance for method chaining.
+
+```typescript
+await item.softDelete().update()
+```
+
+### Protected Validation Hooks
+
+#### `isSystemStatus`
+
+Checks whether an arbitrary value belongs to `CmsSystemStatus` (`'active'`, `'blocked'`, or `'deleted'`). Acts as a TypeScript type guard.
+
+**Parameters:**
+- `value: unknown` — Value to validate.
+
+**Returns:** `value is CmsSystemStatus` — `true` if the value is a valid system status, otherwise `false`.
+
+```typescript
+if (this.isSystemStatus(rawStatus)) {
+  // rawStatus is narrowed to CmsSystemStatus
+}
+```
+
+#### `getCreateValidators`
+
+Extends `super.getCreateValidators()` with a `systemStatus` validator that preserves valid `CmsSystemStatus` values and falls back to `CmsSystemStatus.active` when an invalid value is explicitly passed.
+
+**Parameters:** None.
+
+**Returns:** `Record<string, CmsDbUpdateValidator>` — Column validator map for create payloads.
+
+```typescript
+const values = item.buildCreateValues({
+  name: 'New Record',
+  systemStatus: 'invalid' as CmsSystemStatus
+})
+// values.systemStatus === CmsSystemStatus.active
+```
+
+#### `getUpdateValidators`
+
+Extends `super.getUpdateValidators()` with a `systemStatus` validator that preserves valid `CmsSystemStatus` values and returns `undefined` (omitting the column) when an invalid value is passed.
+
+**Parameters:** None.
+
+**Returns:** `Record<string, CmsDbUpdateValidator>` — Column validator map for update payloads.
+
+```typescript
+const values = item.buildUpdateValues({
+  systemStatus: 'invalid' as CmsSystemStatus
+})
+// values === {} (invalid status omitted, updatedAt not injected)
+```
+
+## Types
+
+### CmsSystemStatus
+
+- `CmsSystemStatus.active = 'active'` — Active record status.
+- `CmsSystemStatus.blocked = 'blocked'` — Blocked record status.
+- `CmsSystemStatus.deleted = 'deleted'` — Soft-deleted record status.
+
+### CmsDbItemData
+
+- `id: number` — Primary record identifier.
+- `systemStatus: CmsSystemStatus` — System record status.
+- `createdAt: Date` — Creation timestamp.
+- `updatedAt: Date` — Last update timestamp.
+
+## Inheritance Hierarchy
+
+- `CmsDbAbstract<TTable>` — Table binding, `CmsDbInstance` injection, and error handling.
+- `CmsDbValuesAbstract<TTable>` — Schema-driven payload filtering, validation, and post-processing.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — Local snapshot, dirty tracking, and CRUD methods.
+- `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Automatic `createdAt` and `updatedAt` management.
+- `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — `systemStatus` getter, synchronous setters (`activate`, `block`, `softDelete`), and enum validation.

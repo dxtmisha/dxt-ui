@@ -1,0 +1,110 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbInstance - Database Instance Lifecycle'/>
+
+# CmsDbInstance Class
+
+The `CmsDbInstance` class manages a lazily created CMS Drizzle PostgreSQL database instance and its full connection lifecycle in `@dxtmisha/cms-api`. It creates the underlying `postgres` client via `CmsDbQuery.create()` on first access, caches the instance for subsequent queries, and safely shuts down connections when the connection URI changes or when `close()` is called.
+
+## Key Features
+
+- **Lazy Initialization** — defers opening the PostgreSQL connection until the first `get()` call, avoiding unused connections at module load time.
+- **Deferred Configuration** — accepts an optional `connectionString` in the constructor or later via chainable `setConnectionString()`.
+- **Safe URI Reconnection** — changing `connectionString` detaches and closes the previous client in the background (without unhandled promise rejections) and recreates a fresh instance on the next `get()`.
+- **Concurrent Close Barrier** — tracks in-flight shutdowns via an internal barrier promise so concurrent or sequential `close()` calls wait for all detached clients to finish closing cleanly.
+- **Credential-Safe Error Routing** — reports missing/blank connection strings and client shutdown errors through `ErrorCenterThrow` (`group: 'cms-db'`, `code: 'connection'`) without leaking credentials into error payloads.
+- **Instance Isolation** — stores state strictly per instance, allowing independent database managers in tests or multi-database setups.
+
+## Methods
+
+### Constructor
+
+#### `new CmsDbInstance`
+
+Creates a new CMS database instance manager without opening a network connection until `get()` is called.
+
+**Parameters:**
+- `connectionString?: string` — Optional PostgreSQL connection URI.
+
+**Returns:** `CmsDbInstance` — New database instance manager.
+
+```typescript
+import { CmsDbInstance } from '@dxtmisha/cms-api'
+
+const dbInstance = new CmsDbInstance('postgres://user:password@localhost:5432/cms')
+```
+
+### State & Access
+
+#### `has`
+
+Checks whether the managed Drizzle database instance has already been created and cached.
+
+**Parameters:** None.
+
+**Returns:** `boolean` — `true` if initialized and currently cached, otherwise `false`.
+
+```typescript
+if (!dbInstance.has()) {
+  console.log('Database connection has not been opened yet')
+}
+```
+
+#### `get`
+
+Returns the cached CMS Drizzle database instance, creating it lazily via `CmsDbQuery.create(connectionString)` on first access. Throws an `ErrorCenterError` (`group: 'cms-db'`, `code: 'connection'`) when `connectionString` is missing or blank (`!isFilled(connectionString)`).
+
+**Parameters:** None.
+
+**Returns:** `CmsDb` — Typed Drizzle PostgreSQL database instance.
+
+```typescript
+import { CmsDbInstance } from '@dxtmisha/cms-api'
+
+const dbInstance = new CmsDbInstance(process.env.DATABASE_URL)
+const database = dbInstance.get()
+```
+
+### Configuration & Lifecycle
+
+#### `setConnectionString`
+
+Updates the PostgreSQL connection URI. When the URI differs from the current value, detaches and closes any active cached instance in the background without throwing unhandled rejections. Calling with the exact same URI preserves the existing cached instance.
+
+**Parameters:**
+- `connectionString?: string` — New PostgreSQL connection URI, or `undefined` to clear configuration.
+
+**Returns:** `this` — Current `CmsDbInstance` instance for method chaining.
+
+```typescript
+const dbInstance = new CmsDbInstance()
+  .setConnectionString('postgres://user:password@localhost:5432/cms')
+
+const database = dbInstance.get()
+```
+
+#### `close`
+
+Closes the underlying PostgreSQL client (`$client.end()`) for the currently cached instance and waits for any in-flight background closes triggered earlier (e.g., via `setConnectionString()` or concurrent `close()` calls). Routes client shutdown failures through `ErrorCenterThrow.handle()` with `group: 'cms-db'`, `code: 'connection'`, and the original `Error.cause`.
+
+**Parameters:** None.
+
+**Returns:** `Promise<void>` — Resolves once the active and any previously detached client connections have finished closing.
+
+```typescript
+await dbInstance.close()
+```
+
+## Types
+
+### CmsDb
+
+- `PostgresJsDatabase<typeof cmsSchema> & { $client?: Sql }` — Typed Drizzle PostgreSQL database instance bound to `cmsSchema`, optionally exposing the underlying `postgres.js` client for graceful shutdown via `$client.end()`.
+
+## Connection Lifecycle & Concurrency
+
+`CmsDbInstance` guarantees deterministic shutdown semantics during rapid reconfigurations and concurrent teardown:
+
+1. **Immediate Detachment**: `close()` clears `this.instance = undefined` synchronously before awaiting `$client.end()`, so concurrent `close()` calls do not invoke `end()` twice on the same client.
+2. **Parallel Close & Drain Barrier**: If a previous client is still closing in the background after `setConnectionString()`, a new `close()` starts closing the newly created client immediately in parallel and tracks both via an internal settled barrier until every client has finished closing.
+3. **Failure Recovery**: If `CmsDbQuery.create()` throws during `get()`, no broken instance is cached, allowing immediate recovery after setting a valid connection URI.

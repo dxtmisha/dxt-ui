@@ -1,0 +1,132 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbTimestampAbstract - Quản lý dấu thời gian (Abstract)'/>
+
+# Lớp CmsDbTimestampAbstract
+
+Lớp `CmsDbTimestampAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbItemAbstract<TTable, TData, ...>` trong `@dxtmisha/cms-api`, bổ sung các getter dấu thời gian `createdAt` và `updatedAt`, thu hẹp kiểu, bảo vệ cột bị cấm và tự động điền giá trị khi tạo hoặc cập nhật bản ghi.
+
+## Các tính năng chính
+
+- **Getter dấu thời gian có thu hẹp kiểu** — cung cấp `getCreatedAt()` và `getUpdatedAt()`, tự động thu hẹp cả hai về `Date` bên trong khối `if (item.hasId())` thông qua `TFilled`.
+- **Chống giả mạo dấu thời gian** — thêm `'createdAt'` và `'updatedAt'` vào `getForbiddenCreateColumns()` (được kế thừa bởi `getForbiddenUpdateColumns()`), ngăn dữ liệu từ client hoặc `setData()` ghi đè thủ công dấu thời gian kiểm toán.
+- **Đồng bộ dấu thời gian khi tạo mới** — `processCreateValues()` dùng một thực thể `currentDate` duy nhất giúp `createdAt` và `updatedAt` khớp chính xác đến từng mili-giây khi tạo bản ghi, và bỏ qua chèn dấu thời gian khi payload rỗng (`!hasKeys(processedValues)`).
+- **An toàn với `UPDATE` rỗng** — `processUpdateValues()` chỉ bổ sung `updatedAt` khi có ít nhất một trường hợp lệ được cập nhật (`hasKeys(processedValues)`), tránh phát sinh truy vấn `UPDATE` thừa khi dữ liệu rỗng hoặc bị validator từ chối.
+- **Thích ứng theo schema bảng** — kiểm tra cột qua `this.hasColumn('createdAt')` và `this.hasColumn('updatedAt')`, hoạt động trơn tru ngay cả khi bảng chỉ có một hoặc không có cột dấu thời gian nào.
+
+## Các phương thức
+
+### Các getter công khai
+
+#### `getCreatedAt`
+
+Trả về thời điểm tạo bản ghi từ bản chụp cục bộ. Được thu hẹp về `Date` khi `hasId()` là `true`.
+
+**Tham số:** Không có.
+
+**Trả về:** `Date | undefined` — Dấu thời gian tạo hoặc `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const createdAt: Date = item.getCreatedAt()
+}
+```
+
+#### `getUpdatedAt`
+
+Trả về thời điểm cập nhật gần nhất của bản ghi từ bản chụp cục bộ. Được thu hẹp về `Date` khi `hasId()` là `true`.
+
+**Tham số:** Không có.
+
+**Trả về:** `Date | undefined` — Dấu thời gian cập nhật gần nhất hoặc `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const updatedAt: Date = item.getUpdatedAt()
+}
+```
+
+### Các hook dấu thời gian và quy trình bảo vệ (Protected)
+
+#### `getCreatedAtValue`
+
+Trả về `{ createdAt: date }` nếu bảng đã gắn định nghĩa cột `createdAt` (`this.hasColumn('createdAt')`), ngược lại trả về `{}`.
+
+**Tham số:**
+- `date: Date = new Date()` — Dấu thời gian tạo mục tiêu.
+
+**Trả về:** `Partial<TTable['$inferInsert']>` — Payload từng phần chứa `createdAt` hoặc đối tượng rỗng.
+
+```typescript
+const createdAtPatch = this.getCreatedAtValue(new Date())
+```
+
+#### `getUpdatedAtValue`
+
+Trả về `{ updatedAt: date }` nếu bảng đã gắn định nghĩa cột `updatedAt` (`this.hasColumn('updatedAt')`), ngược lại trả về `{}`.
+
+**Tham số:**
+- `date: Date = new Date()` — Dấu thời gian cập nhật mục tiêu.
+
+**Trả về:** `Partial<TTable['$inferInsert']>` — Payload từng phần chứa `updatedAt` hoặc đối tượng rỗng.
+
+```typescript
+const updatedAtPatch = this.getUpdatedAtValue(new Date())
+```
+
+#### `getForbiddenCreateColumns`
+
+Mở rộng `super.getForbiddenCreateColumns()` với `'createdAt'` và `'updatedAt'`. Vì `getForbiddenUpdateColumns()` mặc định kế thừa `getForbiddenCreateColumns()`, cả hai cột đều được bảo vệ khi tạo mới, cập nhật và trong `setData()`.
+
+**Tham số:** Không có.
+
+**Trả về:** `readonly string[]` — Danh sách tên cột bị cấm (mặc định `['id', 'createdAt', 'updatedAt']`).
+
+```typescript
+protected override getForbiddenCreateColumns(): readonly string[] {
+  return [
+    ...super.getForbiddenCreateColumns(),
+    'createdOrigin'
+  ]
+}
+```
+
+#### `processCreateValues`
+
+Hậu xử lý các giá trị chèn đã xác thực bằng cách hợp nhất `super.processCreateValues(values)` với `getCreatedAtValue(currentDate)` và `getUpdatedAtValue(currentDate)` từ cùng một đối tượng `Date`, chỉ khi `super.processCreateValues(values)` chứa ít nhất một khóa riêng (`hasKeys(processedValues)`). Trả về `{}` nguyên vẹn khi không có trường hợp lệ nào cần chèn.
+
+**Tham số:**
+- `values: Partial<TTable['$inferInsert']>` — Payload chèn Drizzle đã xác thực.
+
+**Trả về:** `Partial<TTable['$inferInsert']>` — Payload chèn cuối cùng kèm `createdAt` và `updatedAt` đồng bộ khi bảng có các cột này, hoặc `{}` khi rỗng.
+
+```typescript
+const insertValues = item.buildCreateValues({ name: 'New Record' })
+```
+
+#### `processUpdateValues`
+
+Hậu xử lý các giá trị cập nhật đã xác thực bằng cách bổ sung `getUpdatedAtValue()` chỉ khi bảng có cột `updatedAt` và `super.processUpdateValues(values)` có ít nhất một khóa riêng (`hasKeys(processedValues)`). Trả về `{}` nguyên vẹn khi không có trường hợp lệ nào cần cập nhật.
+
+**Tham số:**
+- `values: Partial<TTable['$inferInsert']>` — Payload cập nhật Drizzle đã xác thực.
+
+**Trả về:** `Partial<TTable['$inferInsert']>` — Payload cập nhật cuối cùng kèm `updatedAt`, hoặc `{}` khi rỗng.
+
+```typescript
+const updateValues = item.buildUpdateValues({ name: 'Renamed' })
+```
+
+## Các kiểu dữ liệu
+
+### CmsDbTimestampData
+
+- `id: number` — Định danh chính của bản ghi (kế thừa từ `CmsDbIdData`).
+- `createdAt: Date` — Thời điểm tạo bản ghi.
+- `updatedAt: Date` — Thời điểm cập nhật gần nhất của bản ghi.
+
+## Hệ thống phân cấp kế thừa
+
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — Bản chụp cục bộ, theo dõi thay đổi và các thao tác CRUD.
+- `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Bổ sung getter `createdAt` / `updatedAt`, thu hẹp kiểu, bảo vệ cột và các hook hậu xử lý.
+- `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — Kế thừa `CmsDbTimestampAbstract` với các chuyển đổi trạng thái vòng đời `systemStatus` (`activate`, `block`, `softDelete`).

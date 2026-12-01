@@ -1,0 +1,332 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbItemAbstract - Обёртка записи сущности (Abstract)'/>
+
+# Класс CmsDbItemAbstract
+
+Класс `CmsDbItemAbstract` — это **абстрактная обёртка записи сущности БД**, расширяющая `CmsDbValuesAbstract<TTable>` в `@dxtmisha/cms-api`. Он управляет локальным снимком записи (`data`), отслеживает несохранённые частичные изменения полей (`changedData`), фильтрует запрещённые колонки и ключи прототипа в `setData()`, предоставляет типобезопасное сужение (`hasId()`) и реализует полный жизненный цикл CRUD (`create`, `update`, `save`, `delete`, `load`, `reload`, `existsInDatabase`) поверх `CmsDbQuery`.
+
+## Ключевые особенности
+
+- **Чёткая граница доверия данных** — `constructor(table, data, databaseInstance)` считает исходные `data` доверенным снимком из БД (выполняя неглубокое клонирование без пометки изменений), тогда как `setData()` фильтрует `undefined`, ключи прототипа (`__proto__`, `constructor`, `prototype`) и запрещённые колонки для текущего состояния записи.
+- **Dirty-трекинг для минимальных `UPDATE`** — `setData()` накапливает изменённые поля в `changedData`, поэтому `update()` отправляет через `buildUpdateValues()` только реально изменённые колонки и пропускает запрос к БД при отсутствии изменений или корректного ID.
+- **Типобезопасное сужение (`TFilled`)** — `hasId()` сужает тип экземпляра до `{ getId(): number; getData(): TData } & TFilled & this`, позволяя наследникам (`CmsDbTimestampAbstract`, `CmsDbSystemStatusAbstract`) гарантировать не-`undefined` возвращаемые типы геттеров внутри веток `if (item.hasId())`.
+- **Целостность локального состояния** — `data` и `changedData` обновляются или сбрасываются строго после успешного ответа БД; при сбое запроса текущие данные и несохранённые правки сохраняются.
+- **Безопасная сериализация в JSON** — реализует `toJSON()` (возвращает копию снимка или `undefined`) и `toJSONString()` (всегда возвращает валидную JSON-строку, по умолчанию `'{}'` для пустой записи).
+- **Централизованная маршрутизация ошибок** — ошибки операций (`create`, `update`, `delete`) направляются через `ErrorCenterThrow` с `this.errorGroup`, а валидация ID выполняется через `CmsVerification.isPositiveInteger()`.
+
+## Свойства и конструктор
+
+### Защищённые свойства
+
+- `protected data?: TData` — локальный снимок записи сущности.
+- `protected changedData?: Partial<TData>` — несохранённые изменения полей, внесённые через `setData()`.
+
+### Конструктор
+
+#### `new CmsDbItemAbstract`
+
+Инициализирует обёртку записи сущности со схемой таблицы, необязательным доверенным снимком записи и необязательным `CmsDbInstance`. Необъектные значения, массивы и пустой `{}` безопасно игнорируются.
+
+**Параметры:**
+- `table: TTable` — схема таблицы Drizzle PostgreSQL (`TTable extends CmsIdTable`).
+- `data?: Partial<TData>` — необязательный доверенный частичный или полный снимок записи (например, загруженный из БД).
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра БД CMS (по умолчанию `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `CmsDbItemAbstract<TTable, TData, TFilled>` — экземпляр обёртки записи сущности (вызывается через `super(...)` в наследниках).
+
+```typescript
+import { CmsDbItemAbstract, type CmsDbInstance, type CmsDbIdData } from '@dxtmisha/cms-api'
+
+interface ItemRecord extends CmsDbIdData {
+  code: string
+  name: string
+}
+
+export class CustomItem extends CmsDbItemAbstract<typeof itemsTable, ItemRecord, { getName(): string }> {
+  protected readonly errorGroup = 'cms-custom'
+
+  constructor(data?: Partial<ItemRecord>, databaseInstance?: CmsDbInstance) {
+    super(itemsTable, data, databaseInstance)
+  }
+
+  getName(): string | undefined {
+    return this.data?.name
+  }
+}
+```
+
+## Методы
+
+### Инспекция и локальное состояние
+
+#### `hasId`
+
+Проверяет, существует ли локальный снимок записи и содержит ли он корректный положительный целочисленный `id`. Работает как TypeScript type guard, сужая `getId()`, `getData()` и геттеры наследников из `TFilled`.
+
+**Параметры:** нет.
+
+**Возвращает:** `this is { getId(): number; getData(): TData } & TFilled & this` — `true`, если у записи есть валидный ID.
+
+```typescript
+if (item.hasId()) {
+  const id: number = item.getId()
+  const record = item.getData()
+}
+```
+
+#### `getId`
+
+Возвращает идентификатор записи из локального снимка.
+
+**Параметры:** нет.
+
+**Возвращает:** `number | undefined` — идентификатор записи или `undefined`.
+
+```typescript
+const id = item.getId()
+```
+
+#### `getData`
+
+Возвращает неглубокую копию локального снимка записи для защиты внутреннего состояния от внешних мутаций верхнего уровня.
+
+**Параметры:** нет.
+
+**Возвращает:** `TData | undefined` — неглубокая копия записи сущности или `undefined`, если снимок пуст.
+
+```typescript
+const snapshot = item.getData()
+```
+
+#### `setData`
+
+Обновляет локальный снимок, объединяя разрешённые частичные поля (или сохраняя их при пустом снимке), отбрасывая `undefined`, ключи загрязнения прототипа и колонки из `getForbiddenColumns()`. Накапливает внесённые поля в `changedData` для частичного `update()`.
+
+**Параметры:**
+- `data?: Partial<TData>` — необязательные частичные или полные данные записи сущности.
+
+**Возвращает:** `this` — текущий экземпляр сущности для цепочки вызовов.
+
+```typescript
+item.setData({
+  name: 'Updated Name',
+  description: null
+})
+```
+
+#### `reset`
+
+Сбрасывает локальный снимок записи (`data`) и несохранённые изменения (`changedData`) в `undefined`.
+
+**Параметры:** нет.
+
+**Возвращает:** `this` — текущий экземпляр сущности для цепочки вызовов.
+
+```typescript
+item.reset()
+```
+
+### CRUD-операции и сохранение в БД
+
+#### `create`
+
+Создаёт новую запись в БД из локального снимка. Сначала проверяет отсутствие записи в БД (выбрасывает `this.errorGroup:create`, если запись уже существует), собирает валидированный payload через `buildCreateValues(this.getData())`, проверяет `hasKeys(values)` до обращения к `databaseInstance.get()`, вставляет строку через `CmsDbQuery.insert()`, сохраняет созданный снимок и очищает `changedData`. Выбрасывает `this.errorGroup:create`, если валидированный payload пуст или строка не была создана.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<this>` — текущий экземпляр с созданными данными записи.
+
+```typescript
+const item = new CustomItem()
+item.setData({ code: 'posts:read', name: 'Read Posts' })
+await item.create()
+```
+
+#### `update`
+
+Сохраняет в БД несохранённые изменения, записанные через `setData()`. Возвращает `this` без обращения к БД, если `!hasId()` или `!hasChanges()`. Собирает валидированные поля обновления из `getChangedData()`, проверяет `hasKeys(values)` до обращения к `databaseInstance.get()`, выполняет `CmsDbQuery.update()`, обновляет снимок и очищает `changedData`. Выбрасывает `this.errorGroup:update`, если ни одна строка не обновлена или валидированный payload пуст.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<this>` — текущий экземпляр с обновлёнными данными из БД.
+
+```typescript
+item.setData({ name: 'Renamed' })
+await item.update()
+```
+
+#### `save`
+
+Сохраняет текущую запись в БД: вызывает `update()` при наличии валидного ID (`hasId()`), иначе — `create()`.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<this>` — текущий экземпляр сущности.
+
+```typescript
+await item.save()
+```
+
+#### `delete`
+
+Безвозвратно удаляет запись из БД через `CmsDbQuery.delete()`. Если `!hasId()`, немедленно возвращает `this` без обращения к БД и без сброса локального черновика. Выбрасывает `this.errorGroup:delete`, если строка не была удалена; при успехе вызывает `reset()`.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<this>` — текущий экземпляр (сброшенный после успешного удаления).
+
+```typescript
+await item.delete()
+```
+
+#### `existsInDatabase`
+
+Проверяет наличие записи в БД через `CmsDbQuery.has()`. Возвращает `false` без запроса при `!hasId()`.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<boolean>` — `true`, если запись существует в БД, иначе `false`.
+
+```typescript
+const exists = await item.existsInDatabase()
+```
+
+#### `load`
+
+Загружает запись сущности по положительному целочисленному `id` из БД через `CmsDbQuery.findOne()`, заменяя `data` и очищая `changedData`. При невалидном `id` вызывает `reset()` без запроса к БД. При ошибке запроса текущие `data` и `changedData` сохраняются.
+
+**Параметры:**
+- `id: number` — положительный целочисленный идентификатор записи.
+
+**Возвращает:** `Promise<this>` — текущий экземпляр сущности.
+
+```typescript
+await item.load(42)
+```
+
+#### `reload`
+
+Перезагружает данные текущей записи из БД через `load(this.getId())`, отбрасывая несохранённые локальные изменения. При `!hasId()` вызывает `reset()`.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<this>` — текущий экземпляр сущности.
+
+```typescript
+await item.reload()
+```
+
+### Сериализация
+
+#### `toJSON`
+
+Возвращает обычный объект (неглубокую копию) для стандартной сериализации `JSON.stringify()` (делегирует в `getData()`).
+
+**Параметры:** нет.
+
+**Возвращает:** `TData | undefined` — копия записи сущности или `undefined`.
+
+```typescript
+const json = JSON.stringify(item)
+```
+
+#### `toJSONString`
+
+Сериализует запись сущности в JSON-строку, возвращая `'{}'` для пустого снимка.
+
+**Параметры:** нет.
+
+**Возвращает:** `string` — JSON-строка с данными записи.
+
+```typescript
+const serialized = item.toJSONString()
+```
+
+### Защищённые вспомогательные методы
+
+#### `hasChanges`
+
+Проверяет наличие несохранённых изменений полей в `this.changedData`, внесённых через `setData()`.
+
+**Параметры:** нет.
+
+**Возвращает:** `boolean` — `true`, если есть несохранённые изменения.
+
+```typescript
+if (this.hasChanges()) {
+  // Есть несохранённые изменения
+}
+```
+
+#### `hasData`
+
+Проверяет, существует ли локальный снимок `this.data` и содержит ли он хотя бы одно собственное перечисляемое свойство. Доступен наследникам как внутренний type guard.
+
+**Параметры:** нет.
+
+**Возвращает:** `this is { getData(): TData } & TFilled & this` — `true`, если локальный снимок не пуст.
+
+```typescript
+if (this.hasData()) {
+  const snapshot = this.getData()
+}
+```
+
+#### `getChangedData`
+
+Возвращает неглубокую копию несохранённых полей из `this.changedData` или `undefined` при отсутствии изменений.
+
+**Параметры:** нет.
+
+**Возвращает:** `Partial<TData> | undefined` — копия изменённых полей или `undefined`.
+
+```typescript
+const diff = this.getChangedData()
+```
+
+#### `getForbiddenColumns`
+
+Возвращает актуальный список запрещённых колонок для текущего состояния записи: `getForbiddenUpdateColumns()` при `hasId() === true`, иначе `getForbiddenCreateColumns()`.
+
+**Параметры:** нет.
+
+**Возвращает:** `readonly string[]` — список запрещённых имён колонок.
+
+```typescript
+const forbidden = this.getForbiddenColumns()
+```
+
+#### `getWhereId`
+
+Валидирует `id` через `CmsVerification.isPositiveInteger(id)` (выбрасывает `cms-verification:invalidId` при невалидном ID) и формирует параметризованный SQL-предикат `eq(this.getBaseTable().id, id)`.
+
+**Параметры:**
+- `id: number = this.getId() ?? 0` — целевой идентификатор записи; по умолчанию текущий ID элемента.
+
+**Возвращает:** `SQL` — параметризованное SQL-условие равенства Drizzle.
+
+```typescript
+const condition = this.getWhereId()
+```
+
+## Типы
+
+### CmsDbIdData
+
+- `id: number` — базовая структура записи CMS с первичным идентификатором.
+
+### CmsIdTable
+
+- `id: PgColumn` — обязательная колонка первичного идентификатора.
+- `systemStatus: PgColumn` — обязательная колонка системного статуса записи.
+- `createdAt?: PgColumn` — необязательная колонка даты создания.
+- `updatedAt?: PgColumn` — необязательная колонка даты последнего обновления.
+
+## Архитектура жизненного цикла и Dirty-трекинга
+
+`CmsDbItemAbstract` чётко разделяет доверенную гидратацию и внешние мутации:
+
+1. **Гидратация (`constructor` / `load`)**: заполняет `this.data` как чистый снимок (`hasChanges() === false`).
+2. **Изменение (`setData`)**: очищает входящие частичные поля (`filterAllowedData`) от `undefined`, ключей прототипа и запрещённых колонок текущей фазы, обновляя `this.data` и дельту `this.changedData`.
+3. **Сохранение (`save` / `create` / `update`)**: выбирает `create()` (полный валидированный снимок) при `!hasId()` или `update()` (минимальная валидированная дельта `changedData`) при `hasId()`, сбрасывая `changedData` только после подтверждения от PostgreSQL.

@@ -1,0 +1,124 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsVerification - Domain Validation (Static)'/>
+
+# CmsVerification Class
+
+The `CmsVerification` class is a **Static Utility Class** in `@dxtmisha/cms-api` for validating and normalizing CMS domain inputs (identifiers, entity codes, display names, optional text fields, and custom predicates) with centralized error reporting via `ErrorCenterThrow` under `CMS_VERIFICATION_ERROR_GROUP` (`'cms-verification'`).
+
+## Key Features
+
+- **Unified Throw-or-Check Mode (`isError`)** — every method supports throwing an `ErrorCenterError` when `isError = true` (default) or returning a safe fallback (`false`, `''`, or `null`) without side effects when `isError = false`.
+- **TypeScript Type Guard (`isPositiveInteger`)** — narrows `unknown` values to positive safe integers (`number`).
+- **Centralized Domain Error Codes** — reports standardized verification codes (`invalidId`, `invalidCode`, `invalidName`, `invalid`) with structured `details` payloads through `ErrorCenterThrow.on()`.
+- **Whitespace & Nullish Normalization** — consistently trims strings, blocks whitespace inside entity codes, and normalizes optional text values via `toOptionalText()`.
+
+## Methods
+
+### Validation & Normalization
+
+#### `CmsVerification.isPositiveInteger`
+
+Checks whether a value is a positive safe integer (`> 0` and `<= Number.MAX_SAFE_INTEGER`) and optionally reports a `cms-verification:invalidId` error on failure.
+
+**Parameters:**
+- `value?: unknown` — Value to validate.
+- `isError: boolean = true` — Whether to throw `ErrorCenterError` when validation fails.
+
+**Returns:** `value is number` — `true` if the value is a positive safe integer, otherwise `false`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.isPositiveInteger(42) // true
+CmsVerification.isPositiveInteger(0, false) // false (no error thrown)
+CmsVerification.isPositiveInteger(-1) // throws ErrorCenterError (cms-verification:invalidId)
+```
+
+#### `CmsVerification.normalizeCode`
+
+Trims and validates a non-empty unique entity code containing no whitespace characters. Reports `cms-verification:invalidCode` on failure when `isError` is `true`.
+
+**Parameters:**
+- `code?: unknown` — Raw entity code value.
+- `isError: boolean = true` — Whether to throw `ErrorCenterError` when validation fails.
+
+**Returns:** `string` — Trimmed valid code, or `''` when invalid and `isError` is `false`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeCode('  users:read  ') // 'users:read'
+CmsVerification.normalizeCode('bad code', false) // ''
+```
+
+#### `CmsVerification.normalizeName`
+
+Trims and validates an entity display name. When `isRequired` is `true`, rejects empty or non-string values and reports `cms-verification:invalidName` if `isError` is enabled.
+
+**Parameters:**
+- `name?: unknown` — Raw entity display name.
+- `isRequired: boolean = true` — Whether a non-empty name is required.
+- `isError: boolean = true` — Whether to throw `ErrorCenterError` when validation fails.
+
+**Returns:** `string` — Trimmed name, or `''` when empty and allowed or when `isError` is `false`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeName('  Admin Role  ') // 'Admin Role'
+CmsVerification.normalizeName('   ', false) // ''
+```
+
+#### `CmsVerification.normalizeOptionalText`
+
+Normalizes an optional CMS text field via `toOptionalText()`: preserves `undefined`, trims non-empty strings, and converts blank or non-string values to `null`. When `isRequired` is `true`, verifies that the normalized result is a non-empty string (reporting `cms-verification:invalid` if `isError` is `true`, or returning `null` if `isError` is `false`).
+
+**Parameters:**
+- `value?: unknown` — Raw optional text value.
+- `isRequired: boolean = false` — Whether a non-empty string is required.
+- `isError: boolean = true` — Whether to throw `ErrorCenterError` when validation fails.
+
+**Returns:** `string | null | undefined` — Trimmed string, `null`, or `undefined`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeOptionalText(undefined) // undefined
+CmsVerification.normalizeOptionalText('   ') // null
+CmsVerification.normalizeOptionalText('  Description  ') // 'Description'
+```
+
+#### `CmsVerification.verify`
+
+Evaluates a boolean value or predicate callback via `executeFunction()` and reports a `CMS_VERIFICATION_ERROR_GROUP` error via `ErrorCenterThrow.on()` when the result is `false` and `isError` is `true`.
+
+**Parameters:**
+- `isError: boolean = true` — Whether to throw `ErrorCenterError` on failure.
+- `callback: boolean | (() => boolean) = false` — Boolean expression or predicate callback to evaluate.
+- `options?: ErrorOptions` — Standard `Error` options (such as `{ cause }`).
+- `code: string = 'invalid'` — Error code within `CMS_VERIFICATION_ERROR_GROUP`.
+- `details?: D` — Optional structured details payload attached to the error cause.
+
+**Returns:** `boolean` — `true` if verification succeeds, otherwise `false`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.verify(
+  true,
+  () => record.code.length <= 64,
+  undefined,
+  'invalidCode',
+  { code: record.code }
+)
+```
+
+## Error Codes
+
+All errors reported by `CmsVerification` belong to `CMS_VERIFICATION_ERROR_GROUP` (`'cms-verification'`):
+
+- `'invalidId'` — Value is not a positive safe integer (`details: { id }`).
+- `'invalidCode'` — Entity code is empty or contains whitespace (`details: { code }`).
+- `'invalidName'` — Required entity display name is empty (`details: { name }`).
+- `'invalid'` — Generic verification failure (`details: { value }` or custom `details`).

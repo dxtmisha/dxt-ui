@@ -1,0 +1,203 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbValuesAbstract - Xác thực và lọc dữ liệu (Abstract)'/>
+
+# Lớp CmsDbValuesAbstract
+
+Lớp `CmsDbValuesAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbAbstract<TTable>` trong `@dxtmisha/cms-api`, đảm nhiệm việc xây dựng, lọc, xác thực và hậu xử lý dữ liệu chèn và cập nhật cho Drizzle PostgreSQL. Lớp cung cấp các hook có thể ghi đè cho danh sách cột bị cấm, bộ xác thực/chuẩn hóa theo từng cột và bước hậu xử lý payload.
+
+## Các tính năng chính
+
+- **Lọc cột theo schema bảng** — đối chiếu mọi khóa đầu vào với `getTableColumns(this.table)` qua `hasKey()`, tự động loại bỏ các trường không tồn tại, phương thức nội bộ của Drizzle (`enableRLS`, `getSQL`, `$inferSelect`) và các khóa kế thừa từ `Object.prototype`.
+- **Chống Prototype Pollution** — luôn từ chối `__proto__`, `constructor` và `prototype` bằng `isPrototypeKey()`, kể cả khi truyền bản đồ `tableColumns` tùy chỉnh vào `resolveValues()`.
+- **Quy tắc riêng cho tạo mới và cập nhật** — hỗ trợ danh sách cột bị cấm, bộ xác thực và hậu xử lý độc lập cho `create` và `update`, với cơ chế kế thừa mặc định hợp lý (`update` kế thừa quy tắc `create` nếu không ghi đè).
+- **An toàn với giá trị falsy** — bảo toàn các giá trị falsy hợp lệ (`0`, `false`, `''`, `null`) ở cả đầu vào thô lẫn giá trị trả về từ validator, đồng thời bỏ qua đầu vào `undefined` và loại bỏ cột khi validator trả về `undefined`.
+- **Quy trình bất biến** — không bao giờ làm thay đổi đối tượng đầu vào do bên gọi truyền vào và luôn trả về một đối tượng payload Drizzle mới.
+
+## Các phương thức
+
+### Trình tạo payload
+
+#### `buildCreateValues`
+
+Xây dựng, xác thực và hậu xử lý payload chèn Drizzle từ dữ liệu đầu vào tùy chọn: kiểm tra cột của bảng đã gắn, loại bỏ `getForbiddenCreateColumns()`, áp dụng `getCreateValidators()` và chạy qua `processCreateValues()`.
+
+**Tham số:**
+- `input?: TInput` — Dữ liệu tạo bản ghi tùy chọn (`TInput extends object = Partial<TTable['$inferInsert']>`).
+
+**Trả về:** `Partial<TTable['$inferInsert']>` — Payload chèn Drizzle đã được xác thực và hậu xử lý.
+
+```typescript
+const values = this.buildCreateValues({
+  id: 99, // tự động bị loại bỏ (mặc định bị cấm)
+  code: '  USERS:READ  ',
+  name: '  Users Read  '
+})
+```
+
+#### `buildUpdateValues`
+
+Xây dựng, xác thực và hậu xử lý payload cập nhật từng phần Drizzle từ dữ liệu đầu vào tùy chọn: kiểm tra cột của bảng đã gắn, loại bỏ `getForbiddenUpdateColumns()`, áp dụng `getUpdateValidators()` và chạy qua `processUpdateValues()`.
+
+**Tham số:**
+- `input?: TInput` — Dữ liệu cập nhật từng phần tùy chọn (`TInput extends object = Partial<TTable['$inferInsert']>`).
+
+**Trả về:** `Partial<TTable['$inferInsert']>` — Payload cập nhật Drizzle đã được xác thực và hậu xử lý.
+
+```typescript
+const values = this.buildUpdateValues({
+  id: 99, // tự động bị loại bỏ
+  name: '  Updated Name  ',
+  description: null
+})
+```
+
+### Các hook xác thực và cột bảo vệ (Protected)
+
+#### `getCreateValidators`
+
+Trả về bản đồ các hàm xác thực và chuẩn hóa giá trị theo tên cột dùng trong `buildCreateValues()`. Mặc định trả về `{}`. Validator có thể chuẩn hóa giá trị, trả về `undefined` để bỏ qua cột, hoặc ném lỗi xác thực nghiệp vụ (lỗi được truyền thẳng ra ngoài).
+
+**Tham số:** Không có.
+
+**Trả về:** `Record<string, CmsDbUpdateValidator>` — Bản đồ tên cột tới hàm xác thực/chuẩn hóa.
+
+```typescript
+protected override getCreateValidators(): Record<string, CmsDbUpdateValidator> {
+  return {
+    ...super.getCreateValidators(),
+    code: value => CmsVerification.normalizeCode(value),
+    name: value => CmsVerification.normalizeName(value)
+  }
+}
+```
+
+#### `getUpdateValidators`
+
+Trả về bản đồ các hàm xác thực và chuẩn hóa giá trị theo tên cột dùng trong `buildUpdateValues()`. Mặc định ủy quyền cho `this.getCreateValidators()`.
+
+**Tham số:** Không có.
+
+**Trả về:** `Record<string, CmsDbUpdateValidator>` — Bản đồ tên cột tới hàm xác thực/chuẩn hóa.
+
+```typescript
+protected override getUpdateValidators(): Record<string, CmsDbUpdateValidator> {
+  return {
+    ...super.getUpdateValidators(),
+    name: value => CmsVerification.normalizeName(value, false)
+  }
+}
+```
+
+#### `getForbiddenCreateColumns`
+
+Trả về danh sách tên cột bị cấm truyền thủ công khi tạo bản ghi. Mặc định trả về `['id']`.
+
+**Tham số:** Không có.
+
+**Trả về:** `readonly string[]` — Danh sách tên cột bị cấm khi tạo mới.
+
+```typescript
+protected override getForbiddenCreateColumns(): readonly string[] {
+  return [
+    ...super.getForbiddenCreateColumns(),
+    'createdAt',
+    'updatedAt'
+  ]
+}
+```
+
+#### `getForbiddenUpdateColumns`
+
+Trả về danh sách tên cột bị cấm chỉnh sửa khi cập nhật bản ghi. Mặc định ủy quyền cho `this.getForbiddenCreateColumns()`.
+
+**Tham số:** Không có.
+
+**Trả về:** `readonly string[]` — Danh sách tên cột bị cấm khi cập nhật.
+
+```typescript
+protected override getForbiddenUpdateColumns(): readonly string[] {
+  return [
+    ...super.getForbiddenUpdateColumns(),
+    'code'
+  ]
+}
+```
+
+### Các hook hậu xử lý và phân giải bảo vệ (Protected)
+
+#### `processCreateValues`
+
+Hậu xử lý các giá trị chèn đã xác thực trước khi `buildCreateValues()` trả về payload cuối cùng (ví dụ bổ sung dấu thời gian hoặc trạng thái mặc định). Luôn chạy kể cả khi `input` bị bỏ qua hoặc rỗng. Mặc định trả về `values` nguyên vẹn.
+
+**Tham số:**
+- `values: Partial<TTable['$inferInsert']>` — Payload chèn Drizzle đã xác thực.
+
+**Trả về:** `Partial<TTable['$inferInsert']>` — Payload chèn Drizzle cuối cùng.
+
+```typescript
+protected override processCreateValues(
+  values: Partial<TTable['$inferInsert']>
+): Partial<TTable['$inferInsert']> {
+  return {
+    ...super.processCreateValues(values),
+    createdAt: new Date()
+  }
+}
+```
+
+#### `processUpdateValues`
+
+Hậu xử lý các giá trị cập nhật đã xác thực trước khi `buildUpdateValues()` trả về payload cuối cùng (ví dụ cập nhật `updatedAt`). Luôn chạy kể cả khi `input` bị bỏ qua hoặc rỗng. Mặc định trả về `values` nguyên vẹn.
+
+**Tham số:**
+- `values: Partial<TTable['$inferInsert']>` — Payload cập nhật Drizzle đã xác thực.
+
+**Trả về:** `Partial<TTable['$inferInsert']>` — Payload cập nhật Drizzle cuối cùng.
+
+```typescript
+protected override processUpdateValues(
+  values: Partial<TTable['$inferInsert']>
+): Partial<TTable['$inferInsert']> {
+  return {
+    ...super.processUpdateValues(values),
+    updatedAt: new Date()
+  }
+}
+```
+
+#### `resolveValues`
+
+Bộ máy lọc và xác thực cốt lõi được dùng chung bởi `buildCreateValues()` và `buildUpdateValues()`. Bỏ qua đầu vào không phải đối tượng, đối tượng rỗng, giá trị `undefined`, khóa prototype pollution, cột bị cấm (tra cứu `O(1)` qua `Set`) và khóa không có trong `tableColumns`. Áp dụng hàm validator tương ứng và ghi mọi kết quả khác `undefined` vào một đối tượng mới.
+
+**Tham số:**
+- `input: TInput | undefined` — Dữ liệu đầu vào thô tùy chọn.
+- `tableColumns: Record<string, unknown>` — Bản đồ định nghĩa cột bảng Drizzle.
+- `forbiddenColumns: readonly string[]` — Danh sách tên cột bị cấm.
+- `validators: Record<string, CmsDbUpdateValidator>` — Bản đồ bộ xác thực/chuẩn hóa theo cột.
+
+**Trả về:** `Record<string, unknown>` — Các giá trị cột đã được lọc và xác thực.
+
+```typescript
+const resolved = this.resolveValues(
+  input,
+  getTableColumns(this.table),
+  this.getForbiddenUpdateColumns(),
+  this.getUpdateValidators()
+)
+```
+
+## Các kiểu dữ liệu
+
+### CmsDbUpdateValidator
+
+- `(value: unknown) => unknown` — Hàm xác thực và chuẩn hóa giá trị của một cột trước khi chèn hoặc cập nhật CSDL. Trả về `undefined` sẽ loại bỏ cột khỏi payload kết quả; ném ngoại lệ sẽ dừng quá trình tạo dữ liệu.
+
+## Kiến trúc quy trình xác thực
+
+Mỗi lần gọi `buildCreateValues()` hoặc `buildUpdateValues()` đi qua quy trình 4 bước chặt chẽ:
+
+1. **Kiểm tra đầu vào**: Đầu vào không phải đối tượng hoặc rỗng trả về `{}` ngay lập tức.
+2. **Lọc bảo mật & schema**: Loại bỏ `undefined`, khóa prototype (`isPrototypeKey`), cột bị cấm (`Set`) và khóa không nằm trong `getTableColumns(this.table)`.
+3. **Chuẩn hóa qua Validator**: Gọi hàm validator tương ứng (nếu đã đăng ký và gọi được) và chỉ lưu kết quả khác `undefined`.
+4. **Hậu xử lý**: Gọi `processCreateValues()` hoặc `processUpdateValues()` để các lớp con (như `CmsDbTimestampAbstract`) bổ sung đồng bộ các cột do hệ thống quản lý.

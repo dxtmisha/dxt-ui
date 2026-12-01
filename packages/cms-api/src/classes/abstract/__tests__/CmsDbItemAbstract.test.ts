@@ -479,6 +479,18 @@ describe('CmsDbItemAbstract', () => {
 
       await expect(invalidCreateItem.create()).rejects.toThrow('Validation failed')
       expect(getDbSpy).not.toHaveBeenCalled()
+
+      // Empty create payload throws errorGroup:create without calling databaseInstance.get() or CmsDbQuery.insert()
+      capturedErrors = []
+      insertSpy.mockClear()
+      const emptyCreateItem = new TestDbItem(undefined, unconfiguredDb)
+
+      await expect(emptyCreateItem.create()).rejects.toThrow(ErrorCenterError)
+      expect(getDbSpy).not.toHaveBeenCalled()
+      expect(insertSpy).not.toHaveBeenCalled()
+      expect(capturedErrors).toEqual([
+        { group: CMS_PERMISSION_ERROR_GROUP, code: 'create', details: undefined }
+      ])
     })
 
     it('validates update values before accessing databaseInstance.get(), skips clean updates, and throws errorGroup:update when payload is empty or no row is updated', async () => {

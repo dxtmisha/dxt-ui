@@ -37,17 +37,27 @@ export abstract class CmsDbAbstract<TTable extends CmsIdTable = CmsIdTable> {
    * @returns True if the column exists on the table / True, если колонка существует в таблице
    */
   protected hasColumn(name: string): boolean {
-    return hasKey(getTableColumns(this.table), name)
+    return hasKey(this.getTableColumns(), name)
   }
 
   /**
-   * Returns the bound table typed as CmsIdTable for shared base queries.
+   * Returns the bound table typed as TTable for shared and entity-specific queries.
    *
-   * Возвращает привязанную таблицу с типом CmsIdTable для общих базовых запросов.
-   * @returns Base CMS table schema / Базовая схема таблицы CMS
+   * Возвращает привязанную таблицу с типом TTable для общих и специфичных запросов сущности.
+   * @returns Bound CMS table schema / Привязанная схема таблицы CMS
    */
-  protected getBaseTable(): CmsIdTable {
+  protected getBaseTable(): TTable {
     return this.table
+  }
+
+  /**
+   * Returns the Drizzle column definitions map for the bound table.
+   *
+   * Возвращает карту определений колонок Drizzle для привязанной таблицы.
+   * @returns Table column definitions / Определения колонок таблицы
+   */
+  protected getTableColumns(): TTable['_']['columns'] {
+    return getTableColumns(this.getBaseTable())
   }
 
   /**

@@ -1,0 +1,264 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbQuery - Выполнение запросов к БД (Static)'/>
+
+# Класс CmsDbQuery
+
+Класс `CmsDbQuery` — это **основной статический вспомогательный класс** в `@dxtmisha/cms-api` для создания экземпляров Drizzle PostgreSQL и выполнения типизированных CRUD- и агрегатных запросов с централизованной обработкой ошибок через `ErrorCenterThrow`.
+
+## Ключевые особенности
+
+- **Единый статический интерфейс** — выполняет операции `create`, `execute`, `has`, `findOne`, `find`, `count`, `insert`, `update` и `delete` без ручного создания экземпляров класса.
+- **Поддержка транзакций** — все методы запросов принимают как корневой экземпляр `CmsDb`, так и исполнитель транзакции Drizzle (`CmsDbExecutor`).
+- **Централизованная маршрутизация ошибок** — перенаправляет исключения БД и драйвера через `ErrorCenterThrow.handle()` с доменными кодами (`connection`, `query`, `read`, `count`, `create`, `update`, `delete`) и настраиваемой группой ошибок `errorGroup` (по умолчанию `CMS_DB_ERROR_GROUP`).
+- **Защита от пустого условия `WHERE`** — `has()`, `findOne()`, `update()` и `delete()` безопасно завершаются без обращения к БД при `whereCondition === undefined`, предотвращая случайное изменение или сканирование всей таблицы.
+- **Проверка payload обновления** — `update()` пропускает запрос и возвращает `undefined`, если `values` не является обычным объектом или не содержит ни одного определённого собственного значения, при этом сохраняя корректные falsy-значения (`0`, `false`, `''`, `null`).
+- **Детерминированная сортировка и пагинация** — `find()` нормализует `orderBy` через `toOrderBy(table, options.orderBy)` (по умолчанию сортировка по возрастанию `table.id`) и поддерживает явные параметры `limit` и `offset`, включая `0`.
+
+## Методы
+
+### Подключение и выполнение
+
+#### `CmsDbQuery.create`
+
+Создаёт клиент `postgres` по переданной строке подключения PostgreSQL и оборачивает его в Drizzle ORM со схемой `cmsSchema`. Синхронные ошибки инициализации маршрутизируются через `ErrorCenterThrow` с `group: 'cms-db'` и `code: 'connection'`.
+
+**Параметры:**
+- `connectionString: string` — строка подключения (URI) к PostgreSQL.
+
+**Возвращает:** `CmsDb` — типизированный экземпляр базы данных Drizzle PostgreSQL со схемой CMS.
+
+```typescript
+import { CmsDbQuery } from '@dxtmisha/cms-api'
+
+const database = CmsDbQuery.create('postgres://user:password@localhost:5432/cms')
+```
+
+#### `CmsDbQuery.execute`
+
+Выполняет асинхронный колбэк запроса к БД (или `PromiseLike`-thenable) и передаёт любые выброшенные исключения в `ErrorCenterThrow.handle()`. Уже существующие экземпляры `ErrorCenterError` пробрасываются без повторной обёртки.
+
+**Параметры:**
+- `callback: () => PromiseLike<TResult>` — асинхронный колбэк операции с БД.
+- `code: string = 'query'` — код ошибки ErrorCenter при сбое.
+- `group: string = CMS_DB_ERROR_GROUP` — группа ошибок ErrorCenter при сбое (по умолчанию `'cms-db'`).
+
+**Возвращает:** `Promise<TResult>` — результат выполнения колбэка.
+
+```typescript
+import { CmsDbQuery } from '@dxtmisha/cms-api'
+
+const result = await CmsDbQuery.execute(
+  () => database.select().from(permissions),
+  'read',
+  'cms-permission'
+)
+```
+
+### Запросы чтения и подсчёта
+
+#### `CmsDbQuery.has`
+
+Проверяет существование хотя бы одной записи, удовлетворяющей SQL-предикату в указанной таблице. Выбирает только колонку `{ id: table.id }` через `findOne()` и возвращает `false` без запроса к БД, если `whereCondition` равен `undefined`.
+
+**Параметры:**
+- `executor: CmsDbExecutor` — исполнитель БД или транзакции.
+- `table: CmsIdTable` — схема таблицы Drizzle PostgreSQL с обязательной колонкой `id`.
+- `whereCondition: SQL | undefined` — SQL-условие фильтрации.
+- `errorGroup?: string` — необязательная группа ошибок ErrorCenter (по умолчанию `'cms-db'`, код ошибки `'read'`).
+
+**Возвращает:** `Promise<boolean>` — `true`, если подходящая запись найдена, иначе `false`.
+
+```typescript
+import { eq } from 'drizzle-orm'
+import { CmsDbQuery } from '@dxtmisha/cms-api'
+
+const exists = await CmsDbQuery.has(
+  database,
+  permissions,
+  eq(permissions.id, 10),
+  'cms-permission'
+)
+```
+
+#### `CmsDbQuery.findOne`
+
+Находит одну запись по SQL-предикату в указанной таблице с ограничением `.limit(1)`. Возвращает `undefined` без обращения к БД, если `whereCondition` равен `undefined`.
+
+**Параметры:**
+- `executor: CmsDbExecutor` — исполнитель БД или транзакции.
+- `table: CmsIdTable` — схема таблицы Drizzle PostgreSQL.
+- `whereCondition: SQL | undefined` — SQL-условие фильтрации.
+- `select?: SelectedFields` — необязательная карта выбираемых колонок Drizzle.
+- `errorGroup?: string` — необязательная группа ошибок ErrorCenter (по умолчанию `'cms-db'`, код ошибки `'read'`).
+
+**Возвращает:** `Promise<TRecord | undefined>` — найденная запись или `undefined`.
+
+```typescript
+import { eq } from 'drizzle-orm'
+import { CmsDbQuery, type CmsPermission } from '@dxtmisha/cms-api'
+
+const record = await CmsDbQuery.findOne<CmsPermission>(
+  database,
+  permissions,
+  eq(permissions.id, 10)
+)
+```
+
+#### `CmsDbQuery.find`
+
+Загружает список записей по необязательному SQL-предикату с поддержкой выбора колонок (`select`), сортировки (`toOrderBy`) и пагинации (`limit`, `offset`).
+
+**Параметры:**
+- `executor: CmsDbExecutor` — исполнитель БД или транзакции.
+- `table: CmsIdTable` — схема таблицы Drizzle PostgreSQL.
+- `whereCondition?: SQL` — необязательное SQL-условие фильтрации.
+- `options: CmsDbFindOptions = {}` — опции проекции колонок (`select`), сортировки (`orderBy`) и пагинации (`limit`, `offset`).
+- `errorGroup?: string` — необязательная группа ошибок ErrorCenter (по умолчанию `'cms-db'`, код ошибки `'read'`).
+
+**Возвращает:** `Promise<TRecord[]>` — список найденных записей.
+
+```typescript
+import { desc, eq } from 'drizzle-orm'
+import { CmsDbQuery, CmsSystemStatus, type CmsPermission } from '@dxtmisha/cms-api'
+
+const list = await CmsDbQuery.find<CmsPermission>(
+  database,
+  permissions,
+  eq(permissions.systemStatus, CmsSystemStatus.active),
+  {
+    orderBy: desc(permissions.id),
+    limit: 20,
+    offset: 0
+  }
+)
+```
+
+#### `CmsDbQuery.count`
+
+Подсчитывает количество записей в указанной таблице по необязательному SQL-предикату. Возвращает `0`, если выборка пуста.
+
+**Параметры:**
+- `executor: CmsDbExecutor` — исполнитель БД или транзакции.
+- `table: CmsIdTable` — схема таблицы Drizzle PostgreSQL.
+- `whereCondition?: SQL` — необязательное SQL-условие фильтрации.
+- `errorGroup?: string` — необязательная группа ошибок ErrorCenter (по умолчанию `'cms-db'`, код ошибки `'count'`).
+
+**Возвращает:** `Promise<number>` — количество найденных записей.
+
+```typescript
+import { eq } from 'drizzle-orm'
+import { CmsDbQuery, CmsSystemStatus } from '@dxtmisha/cms-api'
+
+const total = await CmsDbQuery.count(
+  database,
+  permissions,
+  eq(permissions.systemStatus, CmsSystemStatus.active)
+)
+```
+
+### Запросы записи и удаления
+
+#### `CmsDbQuery.insert`
+
+Вставляет новую запись в указанную таблицу и возвращает первую вставленную строку через `.returning()`.
+
+**Параметры:**
+- `executor: CmsDbExecutor` — исполнитель БД или транзакции.
+- `table: TTable` — схема таблицы Drizzle PostgreSQL (`TTable extends CmsIdTable`).
+- `values: Partial<TTable['$inferInsert']>` — значения колонок для вставки.
+- `errorGroup?: string` — необязательная группа ошибок ErrorCenter (по умолчанию `'cms-db'`, код ошибки `'create'`).
+
+**Возвращает:** `Promise<TRecord | undefined>` — вставленная запись или `undefined`.
+
+```typescript
+import { CmsDbQuery, type CmsPermission } from '@dxtmisha/cms-api'
+
+const created = await CmsDbQuery.insert<CmsPermission, typeof permissions>(
+  database,
+  permissions,
+  {
+    code: 'posts:read',
+    name: 'Read Posts'
+  },
+  'cms-permission'
+)
+```
+
+#### `CmsDbQuery.update`
+
+Обновляет записи по SQL-предикату и возвращает первую обновлённую строку через `.returning()`. Возвращает `undefined` без выполнения SQL-запроса, если `whereCondition` равен `undefined`, `values` не является обычным объектом или не содержит ни одного определённого значения свойства.
+
+**Параметры:**
+- `executor: CmsDbExecutor` — исполнитель БД или транзакции.
+- `table: TTable` — схема таблицы Drizzle PostgreSQL (`TTable extends CmsIdTable`).
+- `whereCondition: SQL | undefined` — SQL-условие фильтрации.
+- `values: Partial<TTable['$inferInsert']>` — частичные значения колонок для обновления.
+- `errorGroup?: string` — необязательная группа ошибок ErrorCenter (по умолчанию `'cms-db'`, код ошибки `'update'`).
+
+**Возвращает:** `Promise<TRecord | undefined>` — обновлённая запись или `undefined`.
+
+```typescript
+import { eq } from 'drizzle-orm'
+import { CmsDbQuery, type CmsPermission } from '@dxtmisha/cms-api'
+
+const updated = await CmsDbQuery.update<CmsPermission, typeof permissions>(
+  database,
+  permissions,
+  eq(permissions.id, 10),
+  { name: 'Updated Permission Name' },
+  'cms-permission'
+)
+```
+
+#### `CmsDbQuery.delete`
+
+Удаляет записи по SQL-предикату в указанной таблице и возвращает признак того, была ли удалена хотя бы одна строка. Возвращает `false` без обращения к БД при `whereCondition === undefined`.
+
+**Параметры:**
+- `executor: CmsDbExecutor` — исполнитель БД или транзакции.
+- `table: CmsIdTable` — схема таблицы Drizzle PostgreSQL.
+- `whereCondition: SQL | undefined` — SQL-условие фильтрации.
+- `errorGroup?: string` — необязательная группа ошибок ErrorCenter (по умолчанию `'cms-db'`, код ошибки `'delete'`).
+
+**Возвращает:** `Promise<boolean>` — `true`, если удалена хотя бы одна запись, иначе `false`.
+
+```typescript
+import { eq } from 'drizzle-orm'
+import { CmsDbQuery } from '@dxtmisha/cms-api'
+
+const deleted = await CmsDbQuery.delete(
+  database,
+  permissions,
+  eq(permissions.id, 10),
+  'cms-permission'
+)
+```
+
+## Типы
+
+### CmsDbFindOptions
+
+- `select?: SelectedFields` — необязательная карта выбираемых колонок.
+- `orderBy?: SQL | readonly SQL[]` — SQL-выражение или список выражений сортировки; при отсутствии или пустом массиве используется сортировка по возрастанию `id`.
+- `limit?: number` — максимальное количество возвращаемых записей.
+- `offset?: number` — количество пропускаемых записей.
+
+### CmsDbExecutor
+
+- `CmsDb | Parameters<Parameters<CmsDb['transaction']>[0]>[0]` — принимает как корневой экземпляр Drizzle `CmsDb`, так и транзакционный исполнитель внутри `database.transaction(...)`.
+
+### CmsIdTable
+
+- `id: PgColumn` — обязательная колонка первичного идентификатора.
+- `systemStatus: PgColumn` — обязательная колонка системного статуса записи.
+- `createdAt?: PgColumn` — необязательная колонка даты создания.
+- `updatedAt?: PgColumn` — необязательная колонка даты последнего обновления.
+
+## Архитектура обработки ошибок
+
+Все операции с БД в `CmsDbQuery` проходят через `CmsDbQuery.execute()` (или `ErrorCenterThrow.handle()` в `create()`):
+
+- **Группа по умолчанию**: `CMS_DB_ERROR_GROUP` (`'cms-db'`), с возможностью переопределения через параметр `errorGroup` для доменных сущностей (например, `'cms-permission'`, `'cms-role'`, `'cms-user'`).
+- **Стандартные коды ошибок**: `'connection'` (`create`), `'query'` (по умолчанию в `execute`), `'read'` (`has`, `findOne`, `find`), `'count'` (`count`), `'create'` (`insert`), `'update'` (`update`), `'delete'` (`delete`).
+- **Сохранение первопричины**: сырые ошибки драйвера БД прикрепляются через стандартное поле `Error.cause`, а существующие экземпляры `ErrorCenterError` пробрасываются без повторной регистрации.

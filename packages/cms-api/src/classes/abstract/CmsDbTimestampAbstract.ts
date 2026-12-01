@@ -1,3 +1,5 @@
+import { hasKeys } from '@dxtmisha/functional-basic'
+
 import { CmsDbItemAbstract } from './CmsDbItemAbstract'
 import type {
   CmsDbTimestampData,
@@ -86,36 +88,48 @@ export abstract class CmsDbTimestampAbstract<
   }
 
   /**
-   * Post-processes validated insert values by populating `createdAt` and `updatedAt` timestamps when defined on the table.
+   * Post-processes validated insert values by populating `createdAt` and `updatedAt` timestamps when defined on the table and at least one field is being inserted.
    *
-   * Выполняет постобработку провалидированных значений вставки, заполняя временные метки `createdAt` и `updatedAt` при их наличии в таблице.
+   * Выполняет постобработку провалидированных значений вставки, заполняя временные метки `createdAt` и `updatedAt` при их наличии в таблице и наличии хотя бы одного поля для вставки.
    * @param values Validated Drizzle insert payload / Провалидированные поля для вставки
    * @returns Final Drizzle insert payload with timestamps / Итоговые поля для вставки с временными метками
    */
   protected override processCreateValues(
     values: Partial<TTable['$inferInsert']>
   ): Partial<TTable['$inferInsert']> {
+    const processedValues = super.processCreateValues(values)
+
+    if (!hasKeys(processedValues)) {
+      return processedValues
+    }
+
     const currentDate = new Date()
 
     return {
-      ...super.processCreateValues(values),
+      ...processedValues,
       ...this.getCreatedAtValue(currentDate),
       ...this.getUpdatedAtValue(currentDate)
     }
   }
 
   /**
-   * Post-processes validated update values by populating `updatedAt` when defined on the table.
+   * Post-processes validated update values by populating `updatedAt` when defined on the table and at least one field is being updated.
    *
-   * Выполняет постобработку провалидированных значений обновления, заполняя временную метку `updatedAt` при её наличии в таблице.
+   * Выполняет постобработку провалидированных значений обновления, заполняя временную метку `updatedAt` при её наличии в таблице и наличии хотя бы одного обновляемого поля.
    * @param values Validated Drizzle update payload / Провалидированные поля для обновления
    * @returns Final Drizzle update payload with `updatedAt` / Итоговые поля для обновления с `updatedAt`
    */
   protected override processUpdateValues(
     values: Partial<TTable['$inferInsert']>
   ): Partial<TTable['$inferInsert']> {
+    const processedValues = super.processUpdateValues(values)
+
+    if (!hasKeys(processedValues)) {
+      return processedValues
+    }
+
     return {
-      ...super.processUpdateValues(values),
+      ...processedValues,
       ...this.getUpdatedAtValue()
     }
   }

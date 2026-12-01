@@ -46,6 +46,7 @@ const browserItem = new BrowserItem('http://localhost:5173', {
 - `height: number` — Высота области просмотра.
 - `quality: number` — Качество скриншота (0-100) для форматов JPEG/WebP.
 - `fullPage: boolean` — Флаг захвата всей страницы целиком.
+- `disableAnimations: boolean` — Флаг отключения CSS-анимаций и переходов на странице (по умолчанию `true`).
 - `extension: string` — Вычисляемое расширение файла (например, `".png"`, `".jpg"`).
 
 ---
@@ -134,3 +135,4 @@ const title = await browserItem.evaluate(() => document.title)
 - `height?: number` — Начальная высота области просмотра.
 - `quality?: number` — Качество сжатия изображения.
 - `fullPage?: boolean` — Флаг захвата полной страницы.
+- `disableAnimations?: boolean` — Отключать CSS-анимации и переходы через `evaluateOnNewDocument` (по умолчанию `true`).

@@ -1,0 +1,124 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbAbstract - Lớp xử lý CSDL cơ sở (Abstract)'/>
+
+# Lớp CmsDbAbstract
+
+Lớp `CmsDbAbstract` là **Lớp trừu tượng cơ sở nền tảng** trong `@dxtmisha/cms-api` cho tất cả các lớp xử lý CSDL gắn với bảng của CMS (`CmsDbValuesAbstract`, `CmsDbItemAbstract` và các lớp thực thể kế thừa). Lớp thống nhất việc gắn schema bảng Drizzle PostgreSQL, tiêm `CmsDbInstance` với mặc định dùng chung từ `useCmsDb()`, kiểm tra cột bảng an toàn và định tuyến lỗi tập trung qua `ErrorCenterThrow`.
+
+## Các tính năng chính
+
+- **Gắn bảng có kiểu chặt chẽ** — gắn bất kỳ bảng Drizzle PostgreSQL nào thỏa mãn `CmsIdTable` (`TTable extends CmsIdTable`) vào thuộc tính `protected readonly table`.
+- **Tiêm thực thể CSDL linh hoạt** — chấp nhận một `CmsDbInstance` riêng để cách ly kết nối/kiểm thử hoặc tự động dùng mặc định `useCmsDb().cmsDbInstance`.
+- **Kiểm tra cột an toàn (`hasColumn` / `getTableColumns`)** — lấy các cột thực tế của bảng thông qua `getTableColumns()` và `hasKey()`, luôn trả về `false` cho các phương thức nội bộ của Drizzle (`enableRLS`, `getSQL`, `$inferSelect`) và các khóa `Object.prototype` (`__proto__`, `constructor`, `toString`).
+- **Định tuyến lỗi nghiệp vụ tập trung (`handleError`)** — yêu cầu mỗi lớp con khai báo `errorGroup` trừu tượng và chuyển tiếp ngoại lệ qua `ErrorCenterThrow.handle()` mà không bọc trùng lặp `ErrorCenterError` sẵn có.
+
+## Thuộc tính và hàm khởi tạo
+
+### Thuộc tính bảo vệ (Protected Properties)
+
+- `protected abstract readonly errorGroup: string` — Tên nhóm lỗi ErrorCenter được định nghĩa bởi từng lớp con cụ thể (ví dụ `'cms-permission'`, `'cms-role'`, `'cms-user'`).
+- `protected readonly table: TTable` — Schema bảng Drizzle PostgreSQL đã gắn.
+- `protected readonly databaseInstance: CmsDbInstance` — Trình quản lý thực thể CSDL CMS được tiêm vào hoặc dùng chung.
+
+### Hàm khởi tạo
+
+#### `new CmsDbAbstract`
+
+Khởi tạo lớp xử lý CSDL CMS cơ sở với schema bảng Drizzle và `CmsDbInstance` tùy chọn.
+
+**Tham số:**
+- `table: TTable` — Schema bảng Drizzle PostgreSQL có cột `id` bắt buộc (`TTable extends CmsIdTable`).
+- `databaseInstance: CmsDbInstance = useCmsDb().cmsDbInstance` — Trình quản lý thực thể CSDL CMS tùy chọn.
+
+**Trả về:** `CmsDbAbstract<TTable>` — Thực thể lớp xử lý CSDL cơ sở (được gọi qua `super(...)` từ lớp con).
+
+```typescript
+import { CmsDbAbstract, type CmsDbInstance, type CmsIdTable } from '@dxtmisha/cms-api'
+
+export class CustomEntityHandler<TTable extends CmsIdTable> extends CmsDbAbstract<TTable> {
+  protected readonly errorGroup = 'cms-custom'
+
+  constructor(table: TTable, databaseInstance?: CmsDbInstance) {
+    super(table, databaseInstance)
+  }
+}
+```
+
+## Các phương thức
+
+### Phương thức hỗ trợ bảo vệ (Protected Helpers)
+
+#### `hasColumn`
+
+Kiểm tra xem bảng Drizzle đã gắn có định nghĩa cột với tên thuộc tính được chỉ định hay không. Sử dụng `hasKey(this.getTableColumns(), name)` để các thuộc tính nội bộ của bảng và khóa prototype luôn trả về `false`.
+
+**Tham số:**
+- `name: string` — Tên thuộc tính cột trong schema bảng Drizzle.
+
+**Trả về:** `boolean` — `true` nếu cột tồn tại trong bảng đã gắn, ngược lại là `false`.
+
+```typescript
+if (this.hasColumn('updatedAt')) {
+  // An toàn khi đưa updatedAt vào payload
+}
+```
+
+#### `getBaseTable`
+
+Trả về bảng đã gắn với kiểu `TTable` cho các truy vấn dùng chung và truy vấn đặc thù của thực thể (`CmsDbQuery.findOne`, `CmsDbQuery.has`, `CmsDbQuery.insert`, `CmsDbQuery.update`, `CmsDbQuery.delete`, v.v.).
+
+**Tham số:** Không có.
+
+**Trả về:** `TTable` — Tham chiếu schema bảng CMS đã gắn.
+
+```typescript
+const baseTable = this.getBaseTable()
+```
+
+#### `getTableColumns`
+
+Trả về bản đồ định nghĩa cột Drizzle của bảng đã gắn thông qua `getTableColumns(this.getBaseTable())`.
+
+**Tham số:** Không có.
+
+**Trả về:** `TTable['_']['columns']` — Bản đồ định nghĩa cột của bảng đã gắn.
+
+```typescript
+const columns = this.getTableColumns()
+```
+
+#### `handleError`
+
+Bọc và ném lỗi vận hành qua `ErrorCenterThrow.handle()` với `this.errorGroup` của lớp con và mã lỗi `code`. Các `ErrorCenterError` sẵn có được ném lại mà không ghi nhận trùng lặp, còn lỗi gốc được lưu trong `Error.cause`.
+
+**Tham số:**
+- `code: string` — Mã lỗi nghiệp vụ thuộc nhóm `this.errorGroup`.
+- `error: unknown` — Ngoại lệ hoặc giá trị lỗi bắt được.
+
+**Trả về:** `never` — Luôn ném ra `ErrorCenterError`.
+
+```typescript
+try {
+  // thực thi thao tác với CSDL
+} catch (error) {
+  return this.handleError('read', error)
+}
+```
+
+## Các kiểu dữ liệu
+
+### CmsIdTable
+
+- `id: PgColumn` — Cột định danh khóa chính bắt buộc.
+- `systemStatus: PgColumn` — Cột trạng thái hệ thống bắt buộc của bản ghi.
+- `createdAt?: PgColumn` — Cột thời gian tạo tùy chọn.
+- `updatedAt?: PgColumn` — Cột thời gian cập nhật gần nhất tùy chọn.
+
+## Hệ thống phân cấp kế thừa
+
+`CmsDbAbstract<TTable>` nằm ở gốc hệ thống phân cấp lớp CSDL của CMS:
+
+- `CmsDbAbstract<TTable>` — Gắn bảng, tiêm `CmsDbInstance`, `hasColumn()`, `getBaseTable()` và `handleError()`.
+- `CmsDbValuesAbstract<TTable>` — Kế thừa `CmsDbAbstract` với bộ xây dựng và xác thực dữ liệu tạo/cập nhật cùng lọc cột.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — Kế thừa `CmsDbValuesAbstract` với quản lý bản chụp cục bộ, theo dõi thay đổi và các phương thức CRUD.

@@ -1,0 +1,139 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbSystemStatusAbstract - Управление системным статусом (Abstract)'/>
+
+# Класс CmsDbSystemStatusAbstract
+
+Класс `CmsDbSystemStatusAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbTimestampAbstract<TTable, TData, ...>` в `@dxtmisha/cms-api`. Он добавляет геттер `systemStatus`, сужение его типа, синхронные цепочечные методы смены статуса (`activate`, `block`, `softDelete`) и валидацию статуса при создании и обновлении записей.
+
+## Ключевые особенности
+
+- **Типобезопасный геттер статуса** — предоставляет `getSystemStatus()` и автоматически сужает возвращаемый тип до `CmsSystemStatus` внутри проверок `if (item.hasId())` через `TFilled`.
+- **Синхронные цепочечные переходы** — `activate()`, `block()` и `softDelete()` обновляют `systemStatus` локально через `setData()` без скрытых запросов к БД, позволяя объединять несколько правок в один вызов `save()`, `update()` или `create()`.
+- **Проверка статуса без аллокаций (`isSystemStatus`)** — валидирует значения за `O(1)` по предвычисленному `Set` допустимых значений `CmsSystemStatus` (`'active'`, `'blocked'`, `'deleted'`).
+- **Валидация для `create` и `update`** — нормализует недопустимые значения `systemStatus` в `CmsSystemStatus.active` при создании и исключает недопустимые значения при обновлении (корректно работая в связке с защитой от пустого `UPDATE`).
+
+## Методы
+
+### Публичные геттеры и сеттеры статуса
+
+#### `getSystemStatus`
+
+Возвращает `systemStatus` записи сущности из локального снимка данных. Сужается до `CmsSystemStatus` при `hasId() === true`.
+
+**Параметры:** нет.
+
+**Возвращает:** `CmsSystemStatus | undefined` — системный статус или `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const status: CmsSystemStatus = item.getSystemStatus()
+}
+```
+
+#### `activate`
+
+Устанавливает `systemStatus = CmsSystemStatus.active` в локальном снимке через `setData()`. Вызовите `save()`, `update()` или `create()` для сохранения изменения в БД.
+
+**Параметры:** нет.
+
+**Возвращает:** `this` — текущий экземпляр сущности для цепочки вызовов.
+
+```typescript
+await item.activate().save()
+```
+
+#### `block`
+
+Устанавливает `systemStatus = CmsSystemStatus.blocked` в локальном снимке через `setData()`. Вызовите `save()`, `update()` или `create()` для сохранения изменения в БД.
+
+**Параметры:** нет.
+
+**Возвращает:** `this` — текущий экземпляр сущности для цепочки вызовов.
+
+```typescript
+await item.setData({ name: 'Suspended Account' }).block().save()
+```
+
+#### `softDelete`
+
+Устанавливает `systemStatus = CmsSystemStatus.deleted` в локальном снимке через `setData()`. Вызовите `save()`, `update()` или `create()` для сохранения изменения в БД.
+
+**Параметры:** нет.
+
+**Возвращает:** `this` — текущий экземпляр сущности для цепочки вызовов.
+
+```typescript
+await item.softDelete().update()
+```
+
+### Защищённые хуки валидации
+
+#### `isSystemStatus`
+
+Проверяет, принадлежит ли произвольное значение перечислению `CmsSystemStatus` (`'active'`, `'blocked'` или `'deleted'`). Работает как TypeScript type guard.
+
+**Параметры:**
+- `value: unknown` — проверяемое значение.
+
+**Возвращает:** `value is CmsSystemStatus` — `true`, если значение является допустимым системным статусом, иначе `false`.
+
+```typescript
+if (this.isSystemStatus(rawStatus)) {
+  // rawStatus сужен до CmsSystemStatus
+}
+```
+
+#### `getCreateValidators`
+
+Дополняет `super.getCreateValidators()` валидатором `systemStatus`, сохраняющим валидные значения `CmsSystemStatus` и подставляющим `CmsSystemStatus.active` при явной передаче недопустимого значения.
+
+**Параметры:** нет.
+
+**Возвращает:** `Record<string, CmsDbUpdateValidator>` — карта валидаторов колонок для создания записи.
+
+```typescript
+const values = item.buildCreateValues({
+  name: 'New Record',
+  systemStatus: 'invalid' as CmsSystemStatus
+})
+// values.systemStatus === CmsSystemStatus.active
+```
+
+#### `getUpdateValidators`
+
+Дополняет `super.getUpdateValidators()` валидатором `systemStatus`, сохраняющим валидные значения `CmsSystemStatus` и возвращающим `undefined` (исключая колонку) при передаче недопустимого значения.
+
+**Параметры:** нет.
+
+**Возвращает:** `Record<string, CmsDbUpdateValidator>` — карта валидаторов колонок для обновления записи.
+
+```typescript
+const values = item.buildUpdateValues({
+  systemStatus: 'invalid' as CmsSystemStatus
+})
+// values === {} (невалидный статус исключён, updatedAt не добавлен)
+```
+
+## Типы
+
+### CmsSystemStatus
+
+- `CmsSystemStatus.active = 'active'` — активный статус записи.
+- `CmsSystemStatus.blocked = 'blocked'` — заблокированный статус записи.
+- `CmsSystemStatus.deleted = 'deleted'` — мягко удалённый статус записи.
+
+### CmsDbItemData
+
+- `id: number` — первичный идентификатор записи.
+- `systemStatus: CmsSystemStatus` — системный статус записи.
+- `createdAt: Date` — дата создания записи.
+- `updatedAt: Date` — дата последнего обновления записи.
+
+## Иерархия наследования
+
+- `CmsDbAbstract<TTable>` — привязка таблицы, внедрение `CmsDbInstance` и обработка ошибок.
+- `CmsDbValuesAbstract<TTable>` — фильтрация, валидация и постобработка payload по схеме таблицы.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — локальный снимок, dirty-трекинг и CRUD-операции.
+- `CmsDbTimestampAbstract<TTable, TData, TFilled>` — автоматическое управление `createdAt` и `updatedAt`.
+- `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — геттер `systemStatus`, синхронные сеттеры (`activate`, `block`, `softDelete`) и валидация перечисления.

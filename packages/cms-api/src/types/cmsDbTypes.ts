@@ -34,10 +34,14 @@ export type CmsIdTable = PgTable & {
   updatedAt?: PgColumn
 }
 
-/** Drizzle PostgreSQL table constraint extending CmsIdTable with unique code, name, and description columns / Тип таблицы Drizzle PostgreSQL, расширяющий CmsIdTable колонками code, name и description */
-export type CmsCodeTable = CmsIdTable & {
+/** Drizzle PostgreSQL table constraint extending CmsIdTable with a unique code column / Тип таблицы Drizzle PostgreSQL, расширяющий CmsIdTable колонкой code */
+export type CmsDbCodeTable = CmsIdTable & {
   /** Unique record code column / Колонка уникального кода записи */
   code: PgColumn
+}
+
+/** Drizzle PostgreSQL table constraint extending CmsDbCodeTable with name and description columns / Тип таблицы Drizzle PostgreSQL, расширяющий CmsDbCodeTable колонками name и description */
+export type CmsCodeTable = CmsDbCodeTable & {
   /** Display name or translation key column / Колонка отображаемого названия или ключа перевода */
   name: PgColumn
   /** Optional description column / Колонка описания */
@@ -104,10 +108,14 @@ export interface CmsDbItemData {
   updatedAt: Date
 }
 
-/** Base CMS code entity record shape containing code, name, and description fields / Базовая структура записи сущности CMS с полями кода, названия и описания */
-export interface CmsDbCodeItemData extends CmsDbItemData {
+/** Base CMS entity record shape containing identifier, system status, timestamps, and unique code / Базовая структура записи сущности CMS с полями идентификатора, системного статуса, временных меток и уникального кода */
+export interface CmsDbCodeData extends CmsDbItemData {
   /** Unique record code / Уникальный код записи */
   code: string
+}
+
+/** Base CMS code entity record shape containing code, name, and description fields / Базовая структура записи сущности CMS с полями кода, названия и описания */
+export interface CmsDbCodeItemData extends CmsDbCodeData {
   /** Display name or translation key / Отображаемое название или ключ перевода */
   name: string
   /** Optional description / Необязательное описание */

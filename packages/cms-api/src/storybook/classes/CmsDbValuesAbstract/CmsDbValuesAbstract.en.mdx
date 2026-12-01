@@ -1,0 +1,203 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbValuesAbstract - Payload Validation & Filtering (Abstract)'/>
+
+# CmsDbValuesAbstract Class
+
+The `CmsDbValuesAbstract` class is an **Abstract Base Class** extending `CmsDbAbstract<TTable>` in `@dxtmisha/cms-api` that builds, filters, validates, and post-processes Drizzle PostgreSQL insert and update payloads. It provides overridable hooks for column allowlisting, forbidden-column lists, per-column validators/normalizers, and payload post-processors.
+
+## Key Features
+
+- **Schema-Driven Column Whitelisting** — validates every input key against `getTableColumns(this.table)` via `hasKey()`, automatically discarding unknown properties, Drizzle table internals (`enableRLS`, `getSQL`, `$inferSelect`), and inherited `Object.prototype` keys.
+- **Prototype Pollution Protection** — unconditionally rejects `__proto__`, `constructor`, and `prototype` via `isPrototypeKey()`, even when custom `tableColumns` maps are passed to `resolveValues()`.
+- **Separate Create & Update Rules** — supports independent forbidden columns, validators, and post-processors for `create` vs `update`, with sensible inheritance defaults (`update` inherits `create` rules unless overridden).
+- **Falsy Value Safety** — preserves valid falsy values (`0`, `false`, `''`, `null`) both on raw inputs and in validator return values, while skipping `undefined` inputs and omitting columns whose validator returns `undefined`.
+- **Non-Mutating Pipeline** — never mutates caller-passed input objects and always returns a fresh partial Drizzle insert/update payload.
+
+## Methods
+
+### Payload Builders
+
+#### `buildCreateValues`
+
+Builds, validates, and post-processes a Drizzle insert payload from optional create input by checking bound table columns, excluding `getForbiddenCreateColumns()`, running `getCreateValidators()`, and passing the result through `processCreateValues()`.
+
+**Parameters:**
+- `input?: TInput` — Optional entity creation payload (`TInput extends object = Partial<TTable['$inferInsert']>`).
+
+**Returns:** `Partial<TTable['$inferInsert']>` — Validated and post-processed Drizzle insert payload.
+
+```typescript
+const values = this.buildCreateValues({
+  id: 99, // stripped automatically (forbidden by default)
+  code: '  USERS:READ  ',
+  name: '  Users Read  '
+})
+```
+
+#### `buildUpdateValues`
+
+Builds, validates, and post-processes a partial Drizzle update payload from optional update input by checking bound table columns, excluding `getForbiddenUpdateColumns()`, running `getUpdateValidators()`, and passing the result through `processUpdateValues()`.
+
+**Parameters:**
+- `input?: TInput` — Optional partial entity update payload (`TInput extends object = Partial<TTable['$inferInsert']>`).
+
+**Returns:** `Partial<TTable['$inferInsert']>` — Validated and post-processed partial Drizzle update payload.
+
+```typescript
+const values = this.buildUpdateValues({
+  id: 99, // stripped automatically
+  name: '  Updated Name  ',
+  description: null
+})
+```
+
+### Protected Validation & Column Hooks
+
+#### `getCreateValidators`
+
+Returns a map of column value validators and normalizers executed during `buildCreateValues()`. Defaults to `{}`. Validators may normalize values, return `undefined` to omit a field, or throw domain validation errors (which propagate without being swallowed).
+
+**Parameters:** None.
+
+**Returns:** `Record<string, CmsDbUpdateValidator>` — Map of column names to validator/normalizer functions.
+
+```typescript
+protected override getCreateValidators(): Record<string, CmsDbUpdateValidator> {
+  return {
+    ...super.getCreateValidators(),
+    code: value => CmsVerification.normalizeCode(value),
+    name: value => CmsVerification.normalizeName(value)
+  }
+}
+```
+
+#### `getUpdateValidators`
+
+Returns a map of column value validators and normalizers executed during `buildUpdateValues()`. Defaults to `this.getCreateValidators()`.
+
+**Parameters:** None.
+
+**Returns:** `Record<string, CmsDbUpdateValidator>` — Map of column names to validator/normalizer functions.
+
+```typescript
+protected override getUpdateValidators(): Record<string, CmsDbUpdateValidator> {
+  return {
+    ...super.getUpdateValidators(),
+    name: value => CmsVerification.normalizeName(value, false)
+  }
+}
+```
+
+#### `getForbiddenCreateColumns`
+
+Returns the list of column names forbidden during record creation. Defaults to `['id']`.
+
+**Parameters:** None.
+
+**Returns:** `readonly string[]` — Forbidden column names for create payloads.
+
+```typescript
+protected override getForbiddenCreateColumns(): readonly string[] {
+  return [
+    ...super.getForbiddenCreateColumns(),
+    'createdAt',
+    'updatedAt'
+  ]
+}
+```
+
+#### `getForbiddenUpdateColumns`
+
+Returns the list of column names forbidden from modification during record updates. Defaults to `this.getForbiddenCreateColumns()`.
+
+**Parameters:** None.
+
+**Returns:** `readonly string[]` — Forbidden column names for update payloads.
+
+```typescript
+protected override getForbiddenUpdateColumns(): readonly string[] {
+  return [
+    ...super.getForbiddenUpdateColumns(),
+    'code'
+  ]
+}
+```
+
+### Protected Post-Processing & Resolution
+
+#### `processCreateValues`
+
+Post-processes validated insert values before `buildCreateValues()` returns the final payload (for example, injecting server-generated timestamps or default statuses). Always runs even when `input` is omitted or empty. Defaults to returning `values` unchanged.
+
+**Parameters:**
+- `values: Partial<TTable['$inferInsert']>` — Validated Drizzle insert payload.
+
+**Returns:** `Partial<TTable['$inferInsert']>` — Final Drizzle insert payload.
+
+```typescript
+protected override processCreateValues(
+  values: Partial<TTable['$inferInsert']>
+): Partial<TTable['$inferInsert']> {
+  return {
+    ...super.processCreateValues(values),
+    createdAt: new Date()
+  }
+}
+```
+
+#### `processUpdateValues`
+
+Post-processes validated update values before `buildUpdateValues()` returns the final payload (for example, refreshing `updatedAt`). Always runs even when `input` is omitted or empty. Defaults to returning `values` unchanged.
+
+**Parameters:**
+- `values: Partial<TTable['$inferInsert']>` — Validated Drizzle update payload.
+
+**Returns:** `Partial<TTable['$inferInsert']>` — Final Drizzle update payload.
+
+```typescript
+protected override processUpdateValues(
+  values: Partial<TTable['$inferInsert']>
+): Partial<TTable['$inferInsert']> {
+  return {
+    ...super.processUpdateValues(values),
+    updatedAt: new Date()
+  }
+}
+```
+
+#### `resolveValues`
+
+Core protected filtering and validation engine used by both `buildCreateValues()` and `buildUpdateValues()`. Skips non-object inputs, empty objects, `undefined` values, prototype pollution keys, forbidden columns (via `Set` lookup), and keys absent from `tableColumns`. Applies matching function validators and writes every non-`undefined` resolved value into a fresh object.
+
+**Parameters:**
+- `input: TInput | undefined` — Optional raw entity payload.
+- `tableColumns: Record<string, unknown>` — Drizzle table column definitions map.
+- `forbiddenColumns: readonly string[]` — List of forbidden column names.
+- `validators: Record<string, CmsDbUpdateValidator>` — Map of column validators/normalizers.
+
+**Returns:** `Record<string, unknown>` — Filtered and validated column values.
+
+```typescript
+const resolved = this.resolveValues(
+  input,
+  getTableColumns(this.table),
+  this.getForbiddenUpdateColumns(),
+  this.getUpdateValidators()
+)
+```
+
+## Types
+
+### CmsDbUpdateValidator
+
+- `(value: unknown) => unknown` — Validator and normalizer callback applied to a single column value before database insert or update. Returning `undefined` omits the column from the resulting payload; throwing aborts payload construction.
+
+## Validation Pipeline Architecture
+
+Every call to `buildCreateValues()` or `buildUpdateValues()` runs a strict 4-stage pipeline:
+
+1. **Input Guard**: Non-object or empty inputs return `{}` immediately before entering the loop.
+2. **Security & Schema Whitelist**: Rejects `undefined`, prototype keys (`isPrototypeKey`), forbidden columns (`Set`), and keys not present in `getTableColumns(this.table)`.
+3. **Validator Normalization**: Invokes the matching validator function (if registered and callable) and records the normalized result unless it evaluates to `undefined`.
+4. **Post-Processing**: Invokes `processCreateValues()` or `processUpdateValues()` so subclasses (such as `CmsDbTimestampAbstract`) can populate system-managed columns consistently.

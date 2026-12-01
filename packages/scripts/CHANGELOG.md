@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.8.1] - 2026-12-01
+
+### Added
+- **`BrowserItem` / `ScreenshotOptions`**: Added `disableAnimations?: boolean` option, `SCREENSHOT_DISABLE_ANIMATIONS` (`true`) default constant (`src/types/screenshotTypes.ts`), and `disableAnimations` getter in `BrowserItem` (`src/classes/BrowserItem.ts`), with unit tests in `BrowserItem.test.ts` and updated Storybook MDX documentation (`BrowserItem.{en,ru,vi}.mdx`).
+
+### Fixed
+- **Screenshot Navigation Timeouts (`BrowserItem`)**: Disabled CSS animations, transitions, and smooth scrolling before initial render via `page.evaluateOnNewDocument` (`data-dxt-disable-animations`) while excluding the injected stylesheet from `getStyles()`, capped the initial viewport height to `SCREENSHOT_HEIGHTS` (`1080px`) during `page.goto()`, awaited `document.fonts.ready`, and deferred tall viewport expansion (e.g., `12288px` in `DesignScreenshot`) until after navigation succeeds (`src/classes/BrowserItem.ts`).
+
 ## [1.8.0] - 2026-12-01
 
 ### Added

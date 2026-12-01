@@ -1,0 +1,332 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbItemAbstract - Entity Record Wrapper (Abstract)'/>
+
+# CmsDbItemAbstract Class
+
+The `CmsDbItemAbstract` class is an **Abstract Entity Item Wrapper** extending `CmsDbValuesAbstract<TTable>` in `@dxtmisha/cms-api`. It manages a local entity record snapshot (`data`), tracks unsaved partial field modifications (`changedData`), enforces forbidden column and prototype-pollution guards during `setData()`, provides type-narrowing predicates (`hasId()`), and implements full CRUD persistence (`create`, `update`, `save`, `delete`, `load`, `reload`, `existsInDatabase`) over `CmsDbQuery`.
+
+## Key Features
+
+- **Clear Trust Boundary** — `constructor(table, data, databaseInstance)` treats initial `data` as a trusted database snapshot (shallow-cloning non-empty objects directly without marking changes), whereas `setData()` filters out `undefined`, prototype keys (`__proto__`, `constructor`, `prototype`), and forbidden columns for the current record state.
+- **Dirty Tracking for Minimal Updates** — `setData()` accumulates modified fields in `changedData`, so `update()` sends only changed columns through `buildUpdateValues()` and skips database access completely when there are no unsaved changes or no valid ID.
+- **Type-Safe Narrowing (`TFilled`)** — `hasId()` narrows the instance type to `{ getId(): number; getData(): TData } & TFilled & this`, allowing subclasses (such as `CmsDbTimestampAbstract` and `CmsDbSystemStatusAbstract`) to expose non-`undefined` getter return types inside `if (item.hasId())` blocks.
+- **Atomic Local State Integrity** — local `data` and `changedData` are updated or cleared only after a database operation succeeds; failed queries preserve the current snapshot and pending changes for recovery.
+- **Safe JSON Serialization** — implements `toJSON()` (returning shallow-cloned data or `undefined`) and `toJSONString()` (always returning a valid JSON string, defaulting to `'{}'` when empty).
+- **Centralized Error Routing** — routes operational failures (`create`, `update`, `delete`) through `ErrorCenterThrow` under `this.errorGroup` and validates ID predicates via `CmsVerification.isPositiveInteger()`.
+
+## Properties & Constructor
+
+### Protected Properties
+
+- `protected data?: TData` — Local entity record snapshot.
+- `protected changedData?: Partial<TData>` — Unsaved field changes recorded via `setData()`.
+
+### Constructor
+
+#### `new CmsDbItemAbstract`
+
+Initializes an entity item wrapper with its table schema, optional trusted record snapshot, and optional `CmsDbInstance`. Non-object, array, or empty `{}` inputs are ignored safely.
+
+**Parameters:**
+- `table: TTable` — Drizzle PostgreSQL table schema (`TTable extends CmsIdTable`).
+- `data?: Partial<TData>` — Optional trusted partial or full record snapshot (e.g., loaded from the database).
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to `useCmsDb().cmsDbInstance`).
+
+**Returns:** `CmsDbItemAbstract<TTable, TData, TFilled>` — Entity item wrapper instance (invoked via `super(...)` in subclasses).
+
+```typescript
+import { CmsDbItemAbstract, type CmsDbInstance, type CmsDbIdData } from '@dxtmisha/cms-api'
+
+interface ItemRecord extends CmsDbIdData {
+  code: string
+  name: string
+}
+
+export class CustomItem extends CmsDbItemAbstract<typeof itemsTable, ItemRecord, { getName(): string }> {
+  protected readonly errorGroup = 'cms-custom'
+
+  constructor(data?: Partial<ItemRecord>, databaseInstance?: CmsDbInstance) {
+    super(itemsTable, data, databaseInstance)
+  }
+
+  getName(): string | undefined {
+    return this.data?.name
+  }
+}
+```
+
+## Methods
+
+### Inspection & Local State
+
+#### `hasId`
+
+Checks whether the local record snapshot exists and has a valid positive safe integer `id`. Acts as a TypeScript type guard narrowing `getId()`, `getData()`, and subclass `TFilled` getters.
+
+**Parameters:** None.
+
+**Returns:** `this is { getId(): number; getData(): TData } & TFilled & this` — `true` if a valid persisted record ID is present.
+
+```typescript
+if (item.hasId()) {
+  const id: number = item.getId()
+  const record = item.getData()
+}
+```
+
+#### `getId`
+
+Returns the current record identifier from the local snapshot.
+
+**Parameters:** None.
+
+**Returns:** `number | undefined` — Record identifier or `undefined`.
+
+```typescript
+const id = item.getId()
+```
+
+#### `getData`
+
+Returns a shallow cloned snapshot of the local entity record to isolate internal state from external top-level mutations.
+
+**Parameters:** None.
+
+**Returns:** `TData | undefined` — Shallow copy of the entity record, or `undefined` when empty.
+
+```typescript
+const snapshot = item.getData()
+```
+
+#### `setData`
+
+Updates the local snapshot by merging allowed partial fields (or storing them when empty), skipping `undefined` values, prototype pollution keys, and columns returned by `getForbiddenColumns()`. Also accumulates applied fields in `changedData` for subsequent partial `update()` calls.
+
+**Parameters:**
+- `data?: Partial<TData>` — Optional partial or full record data.
+
+**Returns:** `this` — Current item instance for method chaining.
+
+```typescript
+item.setData({
+  name: 'Updated Name',
+  description: null
+})
+```
+
+#### `reset`
+
+Resets both the local record snapshot (`data`) and unsaved changes (`changedData`) to `undefined`.
+
+**Parameters:** None.
+
+**Returns:** `this` — Current item instance for method chaining.
+
+```typescript
+item.reset()
+```
+
+### Database CRUD & Persistence
+
+#### `create`
+
+Creates a new record in the database from the local snapshot. First verifies the record does not already exist in the database (throwing `this.errorGroup:create` if it does), builds validated insert values via `buildCreateValues(this.getData())`, guards against empty payloads (`!hasKeys(values)`) before acquiring a DB connection, inserts via `CmsDbQuery.insert()`, stores the created record, and clears `changedData`. Throws `this.errorGroup:create` if the validated payload is empty or no row is returned.
+
+**Parameters:** None.
+
+**Returns:** `Promise<this>` — Current item instance populated with the created database record.
+
+```typescript
+const item = new CustomItem()
+item.setData({ code: 'posts:read', name: 'Read Posts' })
+await item.create()
+```
+
+#### `update`
+
+Persists unsaved changes recorded via `setData()` to the database. Returns immediately without touching the database if `!hasId()` or `!hasChanges()`. Builds validated partial update values from `getChangedData()`, guards against empty payloads (`!hasKeys(values)`) before acquiring a DB connection, executes `CmsDbQuery.update()`, stores the updated record, and clears `changedData`. Throws `this.errorGroup:update` if no row was updated or the validated payload is empty.
+
+**Parameters:** None.
+
+**Returns:** `Promise<this>` — Current item instance refreshed with the updated database record.
+
+```typescript
+item.setData({ name: 'Renamed' })
+await item.update()
+```
+
+#### `save`
+
+Persists the current item by delegating to `update()` when `hasId()` is `true`, or to `create()` otherwise.
+
+**Parameters:** None.
+
+**Returns:** `Promise<this>` — Current item instance.
+
+```typescript
+await item.save()
+```
+
+#### `delete`
+
+Permanently deletes the record from the database via `CmsDbQuery.delete()`. Returns immediately without touching the database or wiping local drafts when `!hasId()`. Throws `this.errorGroup:delete` if no row was deleted; otherwise calls `reset()` and returns `this`.
+
+**Parameters:** None.
+
+**Returns:** `Promise<this>` — Current item instance (reset after successful deletion).
+
+```typescript
+await item.delete()
+```
+
+#### `existsInDatabase`
+
+Checks whether the current record exists in the database via `CmsDbQuery.has()`. Returns `false` without querying when `!hasId()`.
+
+**Parameters:** None.
+
+**Returns:** `Promise<boolean>` — `true` if the record exists in the database, otherwise `false`.
+
+```typescript
+const exists = await item.existsInDatabase()
+```
+
+#### `load`
+
+Loads an entity record by positive integer `id` from the database via `CmsDbQuery.findOne()`, replacing `data` and clearing `changedData`. Resets the item without querying when `id` is not a valid positive integer. On query error, existing `data` and `changedData` remain intact.
+
+**Parameters:**
+- `id: number` — Positive integer record identifier.
+
+**Returns:** `Promise<this>` — Current item instance.
+
+```typescript
+await item.load(42)
+```
+
+#### `reload`
+
+Reloads the current record from the database by delegating to `load(this.getId())`, discarding any unsaved local changes. Calls `reset()` when `!hasId()`.
+
+**Parameters:** None.
+
+**Returns:** `Promise<this>` — Current item instance.
+
+```typescript
+await item.reload()
+```
+
+### Serialization
+
+#### `toJSON`
+
+Returns a plain shallow-cloned object for `JSON.stringify()` serialization (delegating to `getData()`).
+
+**Parameters:** None.
+
+**Returns:** `TData | undefined` — Record snapshot or `undefined`.
+
+```typescript
+const json = JSON.stringify(item)
+```
+
+#### `toJSONString`
+
+Serializes the entity record to a JSON string, defaulting to `'{}'` when the snapshot is empty.
+
+**Parameters:** None.
+
+**Returns:** `string` — Serialized JSON string.
+
+```typescript
+const serialized = item.toJSONString()
+```
+
+### Protected Helpers
+
+#### `hasChanges`
+
+Checks whether unsaved field changes recorded via `setData()` exist in `this.changedData`.
+
+**Parameters:** None.
+
+**Returns:** `boolean` — `true` if there are unsaved changes.
+
+```typescript
+if (this.hasChanges()) {
+  // Pending modifications exist
+}
+```
+
+#### `hasData`
+
+Checks whether the local snapshot `this.data` exists and contains at least one own enumerable key. Available internally to subclasses as a type guard.
+
+**Parameters:** None.
+
+**Returns:** `this is { getData(): TData } & TFilled & this` — `true` if local data is non-empty.
+
+```typescript
+if (this.hasData()) {
+  const snapshot = this.getData()
+}
+```
+
+#### `getChangedData`
+
+Returns a shallow cloned copy of unsaved fields stored in `this.changedData`, or `undefined` when clean.
+
+**Parameters:** None.
+
+**Returns:** `Partial<TData> | undefined` — Shallow copy of modified fields or `undefined`.
+
+```typescript
+const diff = this.getChangedData()
+```
+
+#### `getForbiddenColumns`
+
+Returns the active forbidden column list based on record state: `getForbiddenUpdateColumns()` when `hasId()` is `true`, otherwise `getForbiddenCreateColumns()`.
+
+**Parameters:** None.
+
+**Returns:** `readonly string[]` — Forbidden column names for the current record state.
+
+```typescript
+const forbidden = this.getForbiddenColumns()
+```
+
+#### `getWhereId`
+
+Validates `id` via `CmsVerification.isPositiveInteger(id)` (throwing `cms-verification:invalidId` if invalid) and builds a parameterized Drizzle equality predicate `eq(this.getBaseTable().id, id)`.
+
+**Parameters:**
+- `id: number = this.getId() ?? 0` — Target record identifier; defaults to the current item ID.
+
+**Returns:** `SQL` — Parameterized Drizzle SQL equality predicate.
+
+```typescript
+const condition = this.getWhereId()
+```
+
+## Types
+
+### CmsDbIdData
+
+- `id: number` — Base CMS record shape containing the primary identifier.
+
+### CmsIdTable
+
+- `id: PgColumn` — Required primary identifier column.
+- `systemStatus: PgColumn` — Required system record status column.
+- `createdAt?: PgColumn` — Optional creation timestamp column.
+- `updatedAt?: PgColumn` — Optional last update timestamp column.
+
+## Lifecycle & Dirty-Tracking Architecture
+
+`CmsDbItemAbstract` separates trusted hydration from untrusted mutation:
+
+1. **Hydration (`constructor` / `load`)**: Populates `this.data` directly as a clean snapshot (`hasChanges() === false`).
+2. **Mutation (`setData`)**: Sanitizes incoming partial fields (`filterAllowedData`) against `undefined`, prototype keys, and state-dependent forbidden columns, updating both `this.data` and the `this.changedData` delta.
+3. **Persistence (`save` / `create` / `update`)**: Routes to `create()` (full validated snapshot) when `!hasId()` or `update()` (minimal validated `changedData` delta) when `hasId()`, clearing `changedData` only after PostgreSQL confirms the mutation.

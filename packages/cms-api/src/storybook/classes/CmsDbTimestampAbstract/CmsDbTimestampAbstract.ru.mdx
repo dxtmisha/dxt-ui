@@ -1,0 +1,132 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbTimestampAbstract - Управление временными метками (Abstract)'/>
+
+# Класс CmsDbTimestampAbstract
+
+Класс `CmsDbTimestampAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbItemAbstract<TTable, TData, ...>` в `@dxtmisha/cms-api`. Он добавляет геттеры временных меток `createdAt` и `updatedAt`, сужение их типов, защиту от ручной перезаписи и автоматическое заполнение при создании и обновлении записей.
+
+## Ключевые особенности
+
+- **Типобезопасные геттеры временных меток** — предоставляет `getCreatedAt()` и `getUpdatedAt()`, автоматически сужая оба возвращаемых типа до `Date` внутри проверок `if (item.hasId())` через `TFilled`.
+- **Защита от подмены меток** — добавляет `'createdAt'` и `'updatedAt'` в `getForbiddenCreateColumns()` (наследуется в `getForbiddenUpdateColumns()`), не позволяя клиентскому payload или `setData()` вручную менять аудит-метки времени.
+- **Синхронизированные метки при создании** — `processCreateValues()` фиксирует единый экземпляр `currentDate`, благодаря чему `createdAt` и `updatedAt` совпадают до миллисекунды, и не добавляет метки при пустом payload (`!hasKeys(processedValues)`).
+- **Защита от пустого `UPDATE`** — `processUpdateValues()` добавляет `updatedAt` только если в обновляемом payload есть хотя бы одно валидное поле (`hasKeys(processedValues)`), предотвращая ложные SQL-запросы `UPDATE` при пустых или отклонённых валидаторами изменениях.
+- **Адаптация к схеме таблицы** — проверяет наличие колонок через `this.hasColumn('createdAt')` и `this.hasColumn('updatedAt')`, корректно работая с таблицами, содержащими только одну или ни одной из колонок.
+
+## Методы
+
+### Публичные геттеры
+
+#### `getCreatedAt`
+
+Возвращает дату создания записи из локального снимка данных. Сужается до `Date` при `hasId() === true`.
+
+**Параметры:** нет.
+
+**Возвращает:** `Date | undefined` — дата создания или `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const createdAt: Date = item.getCreatedAt()
+}
+```
+
+#### `getUpdatedAt`
+
+Возвращает дату последнего обновления записи из локального снимка данных. Сужается до `Date` при `hasId() === true`.
+
+**Параметры:** нет.
+
+**Возвращает:** `Date | undefined` — дата последнего обновления или `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const updatedAt: Date = item.getUpdatedAt()
+}
+```
+
+### Защищённые хуки временных меток и конвейера
+
+#### `getCreatedAtValue`
+
+Возвращает `{ createdAt: date }`, если в привязанной таблице определена колонка `createdAt` (`this.hasColumn('createdAt')`), иначе `{}`.
+
+**Параметры:**
+- `date: Date = new Date()` — целевая метка времени создания.
+
+**Возвращает:** `Partial<TTable['$inferInsert']>` — частичный payload с `createdAt` или пустой объект.
+
+```typescript
+const createdAtPatch = this.getCreatedAtValue(new Date())
+```
+
+#### `getUpdatedAtValue`
+
+Возвращает `{ updatedAt: date }`, если в привязанной таблице определена колонка `updatedAt` (`this.hasColumn('updatedAt')`), иначе `{}`.
+
+**Параметры:**
+- `date: Date = new Date()` — целевая метка времени обновления.
+
+**Возвращает:** `Partial<TTable['$inferInsert']>` — частичный payload с `updatedAt` или пустой объект.
+
+```typescript
+const updatedAtPatch = this.getUpdatedAtValue(new Date())
+```
+
+#### `getForbiddenCreateColumns`
+
+Дополняет `super.getForbiddenCreateColumns()` колонками `'createdAt'` и `'updatedAt'`. Поскольку `getForbiddenUpdateColumns()` по умолчанию наследует `getForbiddenCreateColumns()`, обе колонки защищены при создании, обновлении и в `setData()`.
+
+**Параметры:** нет.
+
+**Возвращает:** `readonly string[]` — список запрещённых колонок (по умолчанию `['id', 'createdAt', 'updatedAt']`).
+
+```typescript
+protected override getForbiddenCreateColumns(): readonly string[] {
+  return [
+    ...super.getForbiddenCreateColumns(),
+    'createdOrigin'
+  ]
+}
+```
+
+#### `processCreateValues`
+
+Выполняет постобработку провалидированных значений вставки, объединяя `super.processCreateValues(values)` с `getCreatedAtValue(currentDate)` и `getUpdatedAtValue(currentDate)` на базе одного экземпляра `Date`, только если `super.processCreateValues(values)` содержит хотя бы один собственный ключ (`hasKeys(processedValues)`). Возвращает `{}`, если полей для вставки нет.
+
+**Параметры:**
+- `values: Partial<TTable['$inferInsert']>` — провалидированные поля для вставки Drizzle.
+
+**Возвращает:** `Partial<TTable['$inferInsert']>` — итоговый payload вставки с совпадающими `createdAt` и `updatedAt` при их наличии в таблице, или `{}` при пустом наборе полей.
+
+```typescript
+const insertValues = item.buildCreateValues({ name: 'New Record' })
+```
+
+#### `processUpdateValues`
+
+Выполняет постобработку провалидированных значений обновления, добавляя `getUpdatedAtValue()` только при наличии колонки `updatedAt` в таблице и хотя бы одного собственного ключа в `super.processUpdateValues(values)` (`hasKeys(processedValues)`). Возвращает `{}`, если обновляемых полей нет.
+
+**Параметры:**
+- `values: Partial<TTable['$inferInsert']>` — провалидированные поля для обновления Drizzle.
+
+**Возвращает:** `Partial<TTable['$inferInsert']>` — итоговый payload обновления с `updatedAt` или `{}` при пустом наборе полей.
+
+```typescript
+const updateValues = item.buildUpdateValues({ name: 'Renamed' })
+```
+
+## Типы
+
+### CmsDbTimestampData
+
+- `id: number` — первичный идентификатор записи (наследуется от `CmsDbIdData`).
+- `createdAt: Date` — дата создания записи.
+- `updatedAt: Date` — дата последнего обновления записи.
+
+## Иерархия наследования
+
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — локальный снимок, dirty-трекинг и CRUD-операции.
+- `CmsDbTimestampAbstract<TTable, TData, TFilled>` — добавляет геттеры `createdAt` / `updatedAt`, сужение типов, защиту колонок и хуки постобработки.
+- `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — расширяет `CmsDbTimestampAbstract` переходами жизненного цикла `systemStatus` (`activate`, `block`, `softDelete`).

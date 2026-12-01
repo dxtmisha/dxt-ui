@@ -1,4 +1,3 @@
-import { getTableColumns } from 'drizzle-orm'
 import {
   hasKey,
   isFunction,
@@ -33,7 +32,7 @@ export abstract class CmsDbValuesAbstract<
     return this.processCreateValues(
       this.resolveValues(
         input,
-        getTableColumns(this.table),
+        this.getTableColumns(),
         this.getForbiddenCreateColumns(),
         this.getCreateValidators()
       ) as Partial<TTable['$inferInsert']>
@@ -53,7 +52,7 @@ export abstract class CmsDbValuesAbstract<
     return this.processUpdateValues(
       this.resolveValues(
         input,
-        getTableColumns(this.table),
+        this.getTableColumns(),
         this.getForbiddenUpdateColumns(),
         this.getUpdateValidators()
       ) as Partial<TTable['$inferInsert']>

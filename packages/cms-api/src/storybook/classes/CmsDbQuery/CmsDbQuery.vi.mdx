@@ -1,0 +1,264 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbQuery - Thực thi truy vấn CSDL (Static)'/>
+
+# Lớp CmsDbQuery
+
+Lớp `CmsDbQuery` là **Lớp tiện ích tĩnh chính** trong `@dxtmisha/cms-api` dùng để khởi tạo thực thể cơ sở dữ liệu Drizzle PostgreSQL và thực thi các truy vấn CRUD cũng như tổng hợp có kiểu dữ liệu chặt chẽ, tích hợp xử lý lỗi tập trung qua `ErrorCenterThrow`.
+
+## Các tính năng chính
+
+- **Giao diện tĩnh thống nhất** — thực thi các thao tác `create`, `execute`, `has`, `findOne`, `find`, `count`, `insert`, `update` và `delete` mà không cần khởi tạo đối tượng thủ công.
+- **Hỗ trợ giao dịch (Transaction)** — mọi phương thức truy vấn đều chấp nhận cả thực thể `CmsDb` gốc lẫn trình thực thi giao dịch Drizzle (`CmsDbExecutor`).
+- **Định tuyến lỗi tập trung** — chuyển tiếp mọi ngoại lệ của CSDL và driver thông qua `ErrorCenterThrow.handle()` với các mã lỗi theo nghiệp vụ (`connection`, `query`, `read`, `count`, `create`, `update`, `delete`) cùng nhóm lỗi `errorGroup` có thể tùy chỉnh (mặc định là `CMS_DB_ERROR_GROUP`).
+- **Bảo vệ khi điều kiện `WHERE` trống** — `has()`, `findOne()`, `update()` và `delete()` tự động dừng sớm mà không truy vấn CSDL khi `whereCondition` là `undefined`, tránh quét hoặc thay đổi nhầm toàn bộ bảng.
+- **Kiểm tra dữ liệu cập nhật an toàn** — `update()` bỏ qua truy vấn và trả về `undefined` khi `values` không phải đối tượng thuần hoặc không có thuộc tính riêng nào khác `undefined`, đồng thời vẫn giữ nguyên các giá trị falsy hợp lệ (`0`, `false`, `''`, `null`).
+- **Sắp xếp và phân trang nhất quán** — `find()` chuẩn hóa `orderBy` qua `toOrderBy(table, options.orderBy)` (mặc định sắp xếp tăng dần theo `table.id`) và hỗ trợ các tùy chọn `limit`, `offset`, bao gồm cả giá trị `0`.
+
+## Các phương thức
+
+### Kết nối và thực thi
+
+#### `CmsDbQuery.create`
+
+Khởi tạo client `postgres` từ chuỗi kết nối PostgreSQL và bọc bằng Drizzle ORM gắn với `cmsSchema`. Các lỗi khởi tạo đồng bộ được định tuyến qua `ErrorCenterThrow` với `group: 'cms-db'` và `code: 'connection'`.
+
+**Tham số:**
+- `connectionString: string` — Chuỗi kết nối (URI) tới PostgreSQL.
+
+**Trả về:** `CmsDb` — Thực thể cơ sở dữ liệu Drizzle PostgreSQL đã gắn kiểu và schema CMS.
+
+```typescript
+import { CmsDbQuery } from '@dxtmisha/cms-api'
+
+const database = CmsDbQuery.create('postgres://user:password@localhost:5432/cms')
+```
+
+#### `CmsDbQuery.execute`
+
+Thực thi một callback thao tác CSDL bất đồng bộ (hoặc `PromiseLike`) và định tuyến mọi ngoại lệ phát sinh qua `ErrorCenterThrow.handle()`. Các thực thể `ErrorCenterError` sẵn có được ném lại mà không bọc trùng lặp.
+
+**Tham số:**
+- `callback: () => PromiseLike<TResult>` — Callback thao tác CSDL bất đồng bộ.
+- `code: string = 'query'` — Mã lỗi ErrorCenter khi xảy ra sự cố.
+- `group: string = CMS_DB_ERROR_GROUP` — Nhóm lỗi ErrorCenter khi xảy ra sự cố (mặc định `'cms-db'`).
+
+**Trả về:** `Promise<TResult>` — Kết quả trả về của callback.
+
+```typescript
+import { CmsDbQuery } from '@dxtmisha/cms-api'
+
+const result = await CmsDbQuery.execute(
+  () => database.select().from(permissions),
+  'read',
+  'cms-permission'
+)
+```
+
+### Truy vấn đọc và đếm
+
+#### `CmsDbQuery.has`
+
+Kiểm tra xem có tồn tại ít nhất một bản ghi khớp với điều kiện SQL trong bảng được chỉ định hay không. Chỉ chọn cột `{ id: table.id }` thông qua `findOne()` và trả về `false` mà không truy vấn khi `whereCondition` là `undefined`.
+
+**Tham số:**
+- `executor: CmsDbExecutor` — Trình thực thi CSDL hoặc giao dịch.
+- `table: CmsIdTable` — Schema bảng Drizzle PostgreSQL có cột `id` bắt buộc.
+- `whereCondition: SQL | undefined` — Điều kiện lọc SQL.
+- `errorGroup?: string` — Nhóm lỗi ErrorCenter tùy chọn (mặc định `'cms-db'`, mã lỗi `'read'`).
+
+**Trả về:** `Promise<boolean>` — `true` nếu có bản ghi phù hợp, ngược lại là `false`.
+
+```typescript
+import { eq } from 'drizzle-orm'
+import { CmsDbQuery } from '@dxtmisha/cms-api'
+
+const exists = await CmsDbQuery.has(
+  database,
+  permissions,
+  eq(permissions.id, 10),
+  'cms-permission'
+)
+```
+
+#### `CmsDbQuery.findOne`
+
+Tìm một bản ghi duy nhất khớp với điều kiện SQL trong bảng được chỉ định bằng `.limit(1)`. Trả về `undefined` mà không truy vấn khi `whereCondition` là `undefined`.
+
+**Tham số:**
+- `executor: CmsDbExecutor` — Trình thực thi CSDL hoặc giao dịch.
+- `table: CmsIdTable` — Schema bảng Drizzle PostgreSQL.
+- `whereCondition: SQL | undefined` — Điều kiện lọc SQL.
+- `select?: SelectedFields` — Bản đồ chọn cột Drizzle tùy chọn.
+- `errorGroup?: string` — Nhóm lỗi ErrorCenter tùy chọn (mặc định `'cms-db'`, mã lỗi `'read'`).
+
+**Trả về:** `Promise<TRecord | undefined>` — Bản ghi tìm thấy hoặc `undefined`.
+
+```typescript
+import { eq } from 'drizzle-orm'
+import { CmsDbQuery, type CmsPermission } from '@dxtmisha/cms-api'
+
+const record = await CmsDbQuery.findOne<CmsPermission>(
+  database,
+  permissions,
+  eq(permissions.id, 10)
+)
+```
+
+#### `CmsDbQuery.find`
+
+Truy vấn danh sách bản ghi khớp với điều kiện SQL tùy chọn, hỗ trợ chọn cột (`select`), sắp xếp (`toOrderBy`) và phân trang (`limit`, `offset`).
+
+**Tham số:**
+- `executor: CmsDbExecutor` — Trình thực thi CSDL hoặc giao dịch.
+- `table: CmsIdTable` — Schema bảng Drizzle PostgreSQL.
+- `whereCondition?: SQL` — Điều kiện lọc SQL tùy chọn.
+- `options: CmsDbFindOptions = {}` — Tùy chọn chọn cột (`select`), sắp xếp (`orderBy`) và phân trang (`limit`, `offset`).
+- `errorGroup?: string` — Nhóm lỗi ErrorCenter tùy chọn (mặc định `'cms-db'`, mã lỗi `'read'`).
+
+**Trả về:** `Promise<TRecord[]>` — Danh sách các bản ghi phù hợp.
+
+```typescript
+import { desc, eq } from 'drizzle-orm'
+import { CmsDbQuery, CmsSystemStatus, type CmsPermission } from '@dxtmisha/cms-api'
+
+const list = await CmsDbQuery.find<CmsPermission>(
+  database,
+  permissions,
+  eq(permissions.systemStatus, CmsSystemStatus.active),
+  {
+    orderBy: desc(permissions.id),
+    limit: 20,
+    offset: 0
+  }
+)
+```
+
+#### `CmsDbQuery.count`
+
+Đếm số lượng bản ghi khớp với điều kiện SQL tùy chọn trong bảng được chỉ định. Trả về `0` khi không có dòng kết quả.
+
+**Tham số:**
+- `executor: CmsDbExecutor` — Trình thực thi CSDL hoặc giao dịch.
+- `table: CmsIdTable` — Schema bảng Drizzle PostgreSQL.
+- `whereCondition?: SQL` — Điều kiện lọc SQL tùy chọn.
+- `errorGroup?: string` — Nhóm lỗi ErrorCenter tùy chọn (mặc định `'cms-db'`, mã lỗi `'count'`).
+
+**Trả về:** `Promise<number>` — Số lượng bản ghi phù hợp.
+
+```typescript
+import { eq } from 'drizzle-orm'
+import { CmsDbQuery, CmsSystemStatus } from '@dxtmisha/cms-api'
+
+const total = await CmsDbQuery.count(
+  database,
+  permissions,
+  eq(permissions.systemStatus, CmsSystemStatus.active)
+)
+```
+
+### Truy vấn ghi và xóa
+
+#### `CmsDbQuery.insert`
+
+Chèn một bản ghi mới vào bảng được chỉ định và trả về dòng đầu tiên vừa chèn thông qua `.returning()`.
+
+**Tham số:**
+- `executor: CmsDbExecutor` — Trình thực thi CSDL hoặc giao dịch.
+- `table: TTable` — Schema bảng Drizzle PostgreSQL (`TTable extends CmsIdTable`).
+- `values: Partial<TTable['$inferInsert']>` — Giá trị các cột cần chèn.
+- `errorGroup?: string` — Nhóm lỗi ErrorCenter tùy chọn (mặc định `'cms-db'`, mã lỗi `'create'`).
+
+**Trả về:** `Promise<TRecord | undefined>` — Bản ghi vừa được chèn hoặc `undefined`.
+
+```typescript
+import { CmsDbQuery, type CmsPermission } from '@dxtmisha/cms-api'
+
+const created = await CmsDbQuery.insert<CmsPermission, typeof permissions>(
+  database,
+  permissions,
+  {
+    code: 'posts:read',
+    name: 'Read Posts'
+  },
+  'cms-permission'
+)
+```
+
+#### `CmsDbQuery.update`
+
+Cập nhật các bản ghi khớp với điều kiện SQL và trả về dòng đầu tiên được cập nhật thông qua `.returning()`. Trả về `undefined` mà không thực thi truy vấn nếu `whereCondition` là `undefined`, `values` không phải đối tượng thuần, hoặc `values` không có thuộc tính nào khác `undefined`.
+
+**Tham số:**
+- `executor: CmsDbExecutor` — Trình thực thi CSDL hoặc giao dịch.
+- `table: TTable` — Schema bảng Drizzle PostgreSQL (`TTable extends CmsIdTable`).
+- `whereCondition: SQL | undefined` — Điều kiện lọc SQL.
+- `values: Partial<TTable['$inferInsert']>` — Các giá trị cột cần cập nhật một phần.
+- `errorGroup?: string` — Nhóm lỗi ErrorCenter tùy chọn (mặc định `'cms-db'`, mã lỗi `'update'`).
+
+**Trả về:** `Promise<TRecord | undefined>` — Bản ghi đã được cập nhật hoặc `undefined`.
+
+```typescript
+import { eq } from 'drizzle-orm'
+import { CmsDbQuery, type CmsPermission } from '@dxtmisha/cms-api'
+
+const updated = await CmsDbQuery.update<CmsPermission, typeof permissions>(
+  database,
+  permissions,
+  eq(permissions.id, 10),
+  { name: 'Updated Permission Name' },
+  'cms-permission'
+)
+```
+
+#### `CmsDbQuery.delete`
+
+Xóa các bản ghi khớp với điều kiện SQL trong bảng được chỉ định và trả về kết quả cho biết có ít nhất một dòng bị xóa hay không. Trả về `false` mà không truy vấn khi `whereCondition` là `undefined`.
+
+**Tham số:**
+- `executor: CmsDbExecutor` — Trình thực thi CSDL hoặc giao dịch.
+- `table: CmsIdTable` — Schema bảng Drizzle PostgreSQL.
+- `whereCondition: SQL | undefined` — Điều kiện lọc SQL.
+- `errorGroup?: string` — Nhóm lỗi ErrorCenter tùy chọn (mặc định `'cms-db'`, mã lỗi `'delete'`).
+
+**Trả về:** `Promise<boolean>` — `true` nếu có ít nhất một bản ghi bị xóa, ngược lại là `false`.
+
+```typescript
+import { eq } from 'drizzle-orm'
+import { CmsDbQuery } from '@dxtmisha/cms-api'
+
+const deleted = await CmsDbQuery.delete(
+  database,
+  permissions,
+  eq(permissions.id, 10),
+  'cms-permission'
+)
+```
+
+## Các kiểu dữ liệu
+
+### CmsDbFindOptions
+
+- `select?: SelectedFields` — Bản đồ chọn cột tùy chọn.
+- `orderBy?: SQL | readonly SQL[]` — Biểu thức hoặc danh sách biểu thức sắp xếp SQL; mặc định sắp xếp tăng dần theo `id` khi bỏ qua hoặc rỗng.
+- `limit?: number` — Số lượng bản ghi tối đa trả về.
+- `offset?: number` — Số lượng bản ghi cần bỏ qua.
+
+### CmsDbExecutor
+
+- `CmsDb | Parameters<Parameters<CmsDb['transaction']>[0]>[0]` — Chấp nhận cả thực thể Drizzle `CmsDb` gốc lẫn trình thực thi giao dịch bên trong `database.transaction(...)`.
+
+### CmsIdTable
+
+- `id: PgColumn` — Cột định danh khóa chính bắt buộc.
+- `systemStatus: PgColumn` — Cột trạng thái hệ thống bắt buộc của bản ghi.
+- `createdAt?: PgColumn` — Cột thời gian tạo tùy chọn.
+- `updatedAt?: PgColumn` — Cột thời gian cập nhật gần nhất tùy chọn.
+
+## Kiến trúc xử lý lỗi
+
+Mọi thao tác CSDL trong `CmsDbQuery` đều đi qua `CmsDbQuery.execute()` (hoặc `ErrorCenterThrow.handle()` trong `create()`):
+
+- **Nhóm lỗi mặc định**: `CMS_DB_ERROR_GROUP` (`'cms-db'`), có thể ghi đè qua tham số `errorGroup` cho từng thực thể nghiệp vụ (ví dụ `'cms-permission'`, `'cms-role'`, `'cms-user'`).
+- **Mã lỗi chuẩn**: `'connection'` (`create`), `'query'` (mặc định trong `execute`), `'read'` (`has`, `findOne`, `find`), `'count'` (`count`), `'create'` (`insert`), `'update'` (`update`), `'delete'` (`delete`).
+- **Bảo toàn nguyên nhân gốc**: Ngoại lệ gốc từ driver CSDL được gắn qua chuỗi `Error.cause`, trong khi các `ErrorCenterError` sẵn có được truyền thẳng mà không ghi nhận trùng lặp.

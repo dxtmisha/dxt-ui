@@ -1,0 +1,203 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbValuesAbstract - Валидация и фильтрация данных (Abstract)'/>
+
+# Класс CmsDbValuesAbstract
+
+Класс `CmsDbValuesAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbAbstract<TTable>` в `@dxtmisha/cms-api` для формирования, фильтрации, валидации и постобработки данных вставки и обновления Drizzle PostgreSQL. Предоставляет переопределяемые хуки для списка запрещённых колонок, валидаторов/нормализаторов по колонкам и постобработки итогового payload.
+
+## Ключевые особенности
+
+- **Белый список колонок по схеме таблицы** — проверяет каждый ключ входного объекта по `getTableColumns(this.table)` через `hasKey()`, автоматически отбрасывая неизвестные поля, внутренние методы Drizzle (`enableRLS`, `getSQL`, `$inferSelect`) и унаследованные свойства `Object.prototype`.
+- **Защита от Prototype Pollution** — безусловно отклоняет `__proto__`, `constructor` и `prototype` через `isPrototypeKey()`, даже если в `resolveValues()` передана пользовательская карта `tableColumns`.
+- **Раздельные правила для создания и обновления** — поддерживает независимые списки запрещённых колонок, валидаторы и постобработчики для `create` и `update` с логичным наследованием по умолчанию (`update` наследует правила `create`, если не переопределён).
+- **Безопасная работа с falsy-значениями** — сохраняет валидные falsy-значения (`0`, `false`, `''`, `null`) как во входных данных, так и в результатах валидаторов, при этом пропуская входные `undefined` и исключая колонки, для которых валидатор вернул `undefined`.
+- **Иммутабельный конвейер** — никогда не мутирует переданный вызывающей стороной объект и всегда возвращает новый частичный payload Drizzle.
+
+## Методы
+
+### Построители payload
+
+#### `buildCreateValues`
+
+Формирует, валидирует и выполняет постобработку объекта вставки Drizzle из необязательных входных данных создания: проверяет колонки привязанной таблицы, исключает `getForbiddenCreateColumns()`, применяет `getCreateValidators()` и пропускает результат через `processCreateValues()`.
+
+**Параметры:**
+- `input?: TInput` — необязательные данные для создания записи (`TInput extends object = Partial<TTable['$inferInsert']>`).
+
+**Возвращает:** `Partial<TTable['$inferInsert']>` — провалидированные и постобработанные поля для вставки Drizzle.
+
+```typescript
+const values = this.buildCreateValues({
+  id: 99, // автоматически исключается (запрещено по умолчанию)
+  code: '  USERS:READ  ',
+  name: '  Users Read  '
+})
+```
+
+#### `buildUpdateValues`
+
+Формирует, валидирует и выполняет постобработку частичного объекта обновления Drizzle из входных данных: проверяет колонки привязанной таблицы, исключает `getForbiddenUpdateColumns()`, применяет `getUpdateValidators()` и пропускает результат через `processUpdateValues()`.
+
+**Параметры:**
+- `input?: TInput` — необязательные частичные данные для обновления записи (`TInput extends object = Partial<TTable['$inferInsert']>`).
+
+**Возвращает:** `Partial<TTable['$inferInsert']>` — провалидированные и постобработанные поля для обновления Drizzle.
+
+```typescript
+const values = this.buildUpdateValues({
+  id: 99, // автоматически исключается
+  name: '  Updated Name  ',
+  description: null
+})
+```
+
+### Защищённые хуки валидации и колонок
+
+#### `getCreateValidators`
+
+Возвращает карту валидаторов и нормализаторов значений по имени колонки для `buildCreateValues()`. По умолчанию возвращает `{}`. Валидатор может нормализовать значение, вернуть `undefined` для исключения поля или выбросить доменную ошибку валидации (ошибки не перехватываются).
+
+**Параметры:** нет.
+
+**Возвращает:** `Record<string, CmsDbUpdateValidator>` — карта функций валидации/нормализации по имени колонки.
+
+```typescript
+protected override getCreateValidators(): Record<string, CmsDbUpdateValidator> {
+  return {
+    ...super.getCreateValidators(),
+    code: value => CmsVerification.normalizeCode(value),
+    name: value => CmsVerification.normalizeName(value)
+  }
+}
+```
+
+#### `getUpdateValidators`
+
+Возвращает карту валидаторов и нормализаторов значений по имени колонки для `buildUpdateValues()`. По умолчанию делегирует в `this.getCreateValidators()`.
+
+**Параметры:** нет.
+
+**Возвращает:** `Record<string, CmsDbUpdateValidator>` — карта функций валидации/нормализации по имени колонки.
+
+```typescript
+protected override getUpdateValidators(): Record<string, CmsDbUpdateValidator> {
+  return {
+    ...super.getUpdateValidators(),
+    name: value => CmsVerification.normalizeName(value, false)
+  }
+}
+```
+
+#### `getForbiddenCreateColumns`
+
+Возвращает список имён колонок, запрещённых к ручной передаче при создании записи. По умолчанию возвращает `['id']`.
+
+**Параметры:** нет.
+
+**Возвращает:** `readonly string[]` — список запрещённых имён колонок при создании.
+
+```typescript
+protected override getForbiddenCreateColumns(): readonly string[] {
+  return [
+    ...super.getForbiddenCreateColumns(),
+    'createdAt',
+    'updatedAt'
+  ]
+}
+```
+
+#### `getForbiddenUpdateColumns`
+
+Возвращает список имён колонок, запрещённых к изменению при обновлении записи. По умолчанию делегирует в `this.getForbiddenCreateColumns()`.
+
+**Параметры:** нет.
+
+**Возвращает:** `readonly string[]` — список запрещённых имён колонок при обновлении.
+
+```typescript
+protected override getForbiddenUpdateColumns(): readonly string[] {
+  return [
+    ...super.getForbiddenUpdateColumns(),
+    'code'
+  ]
+}
+```
+
+### Защищённые хуки постобработки и разрешения значений
+
+#### `processCreateValues`
+
+Выполняет постобработку провалидированных значений перед возвратом из `buildCreateValues()` (например, заполнение серверных временных меток или статусов по умолчанию). Вызывается всегда, даже если `input` не передан или пуст. По умолчанию возвращает `values` без изменений.
+
+**Параметры:**
+- `values: Partial<TTable['$inferInsert']>` — провалидированные поля для вставки Drizzle.
+
+**Возвращает:** `Partial<TTable['$inferInsert']>` — итоговые поля для вставки Drizzle.
+
+```typescript
+protected override processCreateValues(
+  values: Partial<TTable['$inferInsert']>
+): Partial<TTable['$inferInsert']> {
+  return {
+    ...super.processCreateValues(values),
+    createdAt: new Date()
+  }
+}
+```
+
+#### `processUpdateValues`
+
+Выполняет постобработку провалидированных значений перед возвратом из `buildUpdateValues()` (например, обновление `updatedAt`). Вызывается всегда, даже если `input` не передан или пуст. По умолчанию возвращает `values` без изменений.
+
+**Параметры:**
+- `values: Partial<TTable['$inferInsert']>` — провалидированные поля для обновления Drizzle.
+
+**Возвращает:** `Partial<TTable['$inferInsert']>` — итоговые поля для обновления Drizzle.
+
+```typescript
+protected override processUpdateValues(
+  values: Partial<TTable['$inferInsert']>
+): Partial<TTable['$inferInsert']> {
+  return {
+    ...super.processUpdateValues(values),
+    updatedAt: new Date()
+  }
+}
+```
+
+#### `resolveValues`
+
+Базовый защищённый движок фильтрации и валидации, используемый в `buildCreateValues()` и `buildUpdateValues()`. Пропускает необъектные и пустые входы, значения `undefined`, ключи загрязнения прототипа, запрещённые колонки (поиск за `O(1)` через `Set`) и ключи, отсутствующие в `tableColumns`. Вызывает зарегистрированные функции-валидаторы и записывает в новый объект все результаты, отличные от `undefined`.
+
+**Параметры:**
+- `input: TInput | undefined` — необязательные сырые входные данные записи.
+- `tableColumns: Record<string, unknown>` — карта определений колонок таблицы Drizzle.
+- `forbiddenColumns: readonly string[]` — список запрещённых имён колонок.
+- `validators: Record<string, CmsDbUpdateValidator>` — карта валидаторов и нормализаторов колонок.
+
+**Возвращает:** `Record<string, unknown>` — отфильтрованные и провалидированные значения колонок.
+
+```typescript
+const resolved = this.resolveValues(
+  input,
+  getTableColumns(this.table),
+  this.getForbiddenUpdateColumns(),
+  this.getUpdateValidators()
+)
+```
+
+## Типы
+
+### CmsDbUpdateValidator
+
+- `(value: unknown) => unknown` — функция валидации и нормализации значения отдельной колонки перед вставкой или обновлением в БД. Возврат `undefined` исключает колонку из итогового payload; выброс исключения прерывает сборку данных.
+
+## Архитектура конвейера валидации
+
+Каждый вызов `buildCreateValues()` или `buildUpdateValues()` проходит строгий 4-этапный конвейер:
+
+1. **Защита входа**: необъектные или пустые входные данные сразу возвращают `{}` без итерации.
+2. **Фильтр безопасности и схемы**: отсеиваются `undefined`, ключи прототипа (`isPrototypeKey`), запрещённые колонки (`Set`) и ключи вне `getTableColumns(this.table)`.
+3. **Нормализация валидатором**: вызывается соответствующая функция-валидатор (если зарегистрирована и является функцией), а результат попадает в payload, если не равен `undefined`.
+4. **Постобработка**: вызывается `processCreateValues()` или `processUpdateValues()`, позволяя наследникам (например, `CmsDbTimestampAbstract`) единообразно заполнять системные колонки.

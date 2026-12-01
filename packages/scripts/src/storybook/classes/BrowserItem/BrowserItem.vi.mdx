@@ -46,6 +46,7 @@ const browserItem = new BrowserItem('http://localhost:5173', {
 - `height: number` — Chiều cao viewport.
 - `quality: number` — Chất lượng ảnh chụp (0-100) dành cho định dạng JPEG/WebP.
 - `fullPage: boolean` — Trạng thái chụp toàn bộ trang.
+- `disableAnimations: boolean` — Tắt hoạt ảnh và chuyển tiếp CSS trên trang (mặc định `true`).
 - `extension: string` — Phần mở rộng tệp tương ứng (ví dụ: `".png"`, `".jpg"`).
 
 ---
@@ -134,3 +135,4 @@ const title = await browserItem.evaluate(() => document.title)
 - `height?: number` — Chiều cao viewport ban đầu.
 - `quality?: number` — Chất lượng nén hình ảnh.
 - `fullPage?: boolean` — Chế độ chụp toàn trang.
+- `disableAnimations?: boolean` — Tắt hoạt ảnh và chuyển tiếp CSS qua `evaluateOnNewDocument` (mặc định `true`).

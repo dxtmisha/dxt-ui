@@ -1,0 +1,132 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbTimestampAbstract - Timestamp Management (Abstract)'/>
+
+# CmsDbTimestampAbstract Class
+
+The `CmsDbTimestampAbstract` class is an **Abstract Base Class** extending `CmsDbItemAbstract<TTable, TData, ...>` in `@dxtmisha/cms-api` that adds `createdAt` and `updatedAt` timestamp getters, type narrowing, forbidden-column protection, and automatic payload population during record creation and updates.
+
+## Key Features
+
+- **Type-Narrowed Timestamp Getters** — exposes `getCreatedAt()` and `getUpdatedAt()`, automatically narrowing both to `Date` inside `if (item.hasId())` checks via `TFilled`.
+- **Anti-Spoofing Protection** — appends `'createdAt'` and `'updatedAt'` to `getForbiddenCreateColumns()` (inherited by `getForbiddenUpdateColumns()`), preventing client payloads or `setData()` from manually overwriting audit timestamps.
+- **Synchronized Creation Timestamps** — `processCreateValues()` captures a single `currentDate` instance so `createdAt` and `updatedAt` match down to the millisecond on record creation, skipping timestamp injection when the payload is empty (`!hasKeys(processedValues)`).
+- **Empty-Update Safe Refresh** — `processUpdateValues()` injects `updatedAt` only when at least one valid column exists in the update payload (`hasKeys(processedValues)`), preventing spurious `UPDATE` queries on empty or validator-rejected updates.
+- **Schema-Aware Population** — uses `this.hasColumn('createdAt')` and `this.hasColumn('updatedAt')` so tables defining only one (or neither) timestamp column work seamlessly.
+
+## Methods
+
+### Public Getters
+
+#### `getCreatedAt`
+
+Returns the record creation timestamp from the local snapshot. Narrowed to `Date` when `hasId()` is `true`.
+
+**Parameters:** None.
+
+**Returns:** `Date | undefined` — Creation timestamp or `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const createdAt: Date = item.getCreatedAt()
+}
+```
+
+#### `getUpdatedAt`
+
+Returns the record last update timestamp from the local snapshot. Narrowed to `Date` when `hasId()` is `true`.
+
+**Parameters:** None.
+
+**Returns:** `Date | undefined` — Last update timestamp or `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const updatedAt: Date = item.getUpdatedAt()
+}
+```
+
+### Protected Timestamp & Pipeline Hooks
+
+#### `getCreatedAtValue`
+
+Returns `{ createdAt: date }` if the bound table defines a `createdAt` column (`this.hasColumn('createdAt')`), otherwise returns `{}`.
+
+**Parameters:**
+- `date: Date = new Date()` — Target creation timestamp.
+
+**Returns:** `Partial<TTable['$inferInsert']>` — Partial payload containing `createdAt` or an empty object.
+
+```typescript
+const createdAtPatch = this.getCreatedAtValue(new Date())
+```
+
+#### `getUpdatedAtValue`
+
+Returns `{ updatedAt: date }` if the bound table defines an `updatedAt` column (`this.hasColumn('updatedAt')`), otherwise returns `{}`.
+
+**Parameters:**
+- `date: Date = new Date()` — Target update timestamp.
+
+**Returns:** `Partial<TTable['$inferInsert']>` — Partial payload containing `updatedAt` or an empty object.
+
+```typescript
+const updatedAtPatch = this.getUpdatedAtValue(new Date())
+```
+
+#### `getForbiddenCreateColumns`
+
+Extends `super.getForbiddenCreateColumns()` with `'createdAt'` and `'updatedAt'`. Because `getForbiddenUpdateColumns()` inherits from `getForbiddenCreateColumns()` by default, both columns are protected during create, update, and `setData()`.
+
+**Parameters:** None.
+
+**Returns:** `readonly string[]` — Forbidden column names (`['id', 'createdAt', 'updatedAt']` by default).
+
+```typescript
+protected override getForbiddenCreateColumns(): readonly string[] {
+  return [
+    ...super.getForbiddenCreateColumns(),
+    'createdOrigin'
+  ]
+}
+```
+
+#### `processCreateValues`
+
+Post-processes validated insert values by merging `super.processCreateValues(values)` with `getCreatedAtValue(currentDate)` and `getUpdatedAtValue(currentDate)` using a single `Date` instance when `super.processCreateValues(values)` contains at least one own key (`hasKeys(processedValues)`). Returns `{}` unchanged when no valid fields are being inserted.
+
+**Parameters:**
+- `values: Partial<TTable['$inferInsert']>` — Validated Drizzle insert payload.
+
+**Returns:** `Partial<TTable['$inferInsert']>` — Final insert payload with matching `createdAt` and `updatedAt` timestamps when defined on the table, or `{}` when empty.
+
+```typescript
+const insertValues = item.buildCreateValues({ name: 'New Record' })
+```
+
+#### `processUpdateValues`
+
+Post-processes validated update values by appending `getUpdatedAtValue()` when the bound table defines `updatedAt` and `super.processUpdateValues(values)` contains at least one own key (`hasKeys(processedValues)`). Returns `{}` unchanged when no valid fields are being updated.
+
+**Parameters:**
+- `values: Partial<TTable['$inferInsert']>` — Validated Drizzle update payload.
+
+**Returns:** `Partial<TTable['$inferInsert']>` — Final update payload with `updatedAt`, or `{}` when empty.
+
+```typescript
+const updateValues = item.buildUpdateValues({ name: 'Renamed' })
+```
+
+## Types
+
+### CmsDbTimestampData
+
+- `id: number` — Primary record identifier (inherited from `CmsDbIdData`).
+- `createdAt: Date` — Record creation timestamp.
+- `updatedAt: Date` — Record last update timestamp.
+
+## Inheritance Hierarchy
+
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — Local snapshot, dirty tracking, and CRUD operations.
+- `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Adds `createdAt` / `updatedAt` getters, narrowing, forbidden-column protection, and payload hooks.
+- `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — Extends `CmsDbTimestampAbstract` with `systemStatus` lifecycle transitions (`activate`, `block`, `softDelete`).

@@ -1,0 +1,91 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbBasicInfoAbstract - Управление базовой информацией (Abstract)'/>
+
+# Класс CmsDbBasicInfoAbstract
+
+Класс `CmsDbBasicInfoAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbCodeAbstract<TTable, TData, ...>` в `@dxtmisha/cms-api`. Он добавляет геттеры `name` и `description`, сужение их типов через `TFilled` и нормализацию/валидацию этих полей при создании и обновлении записей.
+
+## Ключевые особенности
+
+- **Типобезопасные геттеры базовой информации** — предоставляет `getName()` и `getDescription()`, автоматически сужая возвращаемые типы до `string` и `string | null` внутри проверок `if (item.hasId())` через `TFilled`.
+- **Автоматическая нормализация `name` и `description`** — регистрирует `CmsVerification.normalizeName` и `CmsVerification.normalizeOptionalText` в `getCreateValidators()`, обеспечивая единую валидацию в `buildCreateValues()` и `buildUpdateValues()`.
+- **Явная очистка описания** — принимает пустые/пробельные строки или `null` для `description` и нормализует их в `null`, позволяя сбрасывать описание при обновлении, при этом отклоняя пустые или нестроковые `name` до обращения к БД.
+- **Полная композиция иерархии** — сохраняет унаследованные правила `code`, `systemStatus` и временных меток `createdAt` / `updatedAt`.
+
+## Методы
+
+### Публичные методы
+
+#### `getName`
+
+Возвращает отображаемое название или ключ перевода записи сущности из локального снимка данных. Сужается до `string` при `hasId() === true`.
+
+**Параметры:** нет.
+
+**Возвращает:** `string | undefined` — название записи или `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const name: string = item.getName()
+}
+```
+
+#### `getDescription`
+
+Возвращает необязательное описание записи или `null` из локального снимка данных. Сужается до `string | null` при `hasId() === true`.
+
+**Параметры:** нет.
+
+**Возвращает:** `string | null | undefined` — описание записи, `null` или `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const description: string | null = item.getDescription()
+}
+```
+
+### Защищённые хуки
+
+#### `getCreateValidators`
+
+Дополняет `super.getCreateValidators()` валидаторами `name` (`CmsVerification.normalizeName`) и `description` (`CmsVerification.normalizeOptionalText`). Поскольку `CmsDbValuesAbstract.getUpdateValidators()` наследует валидаторы из `getCreateValidators()`, оба валидатора автоматически применяются при создании и обновлении записей вместе с правилами `code` и `systemStatus`.
+
+**Параметры:** нет.
+
+**Возвращает:** `Record<string, CmsDbUpdateValidator>` — карта валидаторов колонок, включая нормализацию `name` и `description`.
+
+```typescript
+const values = item.buildCreateValues({
+  code: '  origin:api  ',
+  name: '  API Origin  ',
+  description: '   '
+})
+// values.code === 'origin:api'
+// values.name === 'API Origin'
+// values.description === null
+```
+
+## Типы
+
+### CmsCodeTable
+
+- Расширяет `CmsDbCodeTable` (`id`, `systemStatus`, `createdAt?`, `updatedAt?`, `code`).
+- `name: PgColumn` — колонка отображаемого названия или ключа перевода.
+- `description: PgColumn` — колонка необязательного описания.
+
+### CmsDbCodeItemData
+
+- Расширяет `CmsDbCodeData` (`id`, `systemStatus`, `createdAt`, `updatedAt`, `code`).
+- `name: string` — отображаемое название или ключ перевода.
+- `description: string | null` — необязательное описание или `null`.
+
+## Иерархия наследования
+
+- `CmsDbAbstract<TTable>` — привязка таблицы (`getBaseTable`, `getTableColumns`), внедрение `CmsDbInstance` и обработка ошибок.
+- `CmsDbValuesAbstract<TTable>` — фильтрация, валидация и постобработка payload по схеме таблицы.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — локальный снимок, dirty-трекинг и CRUD-операции.
+- `CmsDbTimestampAbstract<TTable, TData, TFilled>` — автоматическое управление `createdAt` и `updatedAt`.
+- `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — геттер `systemStatus`, синхронные сеттеры (`activate`, `block`, `softDelete`) и валидация перечисления.
+- `CmsDbCodeAbstract<TTable, TData, TFilled>` — геттер уникального кода `code`, `loadByCode()`, `getWhereCode()` и нормализация/валидация `code`.
+- `CmsDbBasicInfoAbstract<TTable, TData, TFilled>` — геттеры `name` и `description` и их нормализация/валидация.

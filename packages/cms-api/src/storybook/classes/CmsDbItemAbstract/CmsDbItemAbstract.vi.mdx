@@ -1,0 +1,332 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbItemAbstract - Lớp bọc bản ghi thực thể (Abstract)'/>
+
+# Lớp CmsDbItemAbstract
+
+Lớp `CmsDbItemAbstract` là **Lớp bọc bản ghi thực thể trừu tượng** kế thừa `CmsDbValuesAbstract<TTable>` trong `@dxtmisha/cms-api`. Lớp quản lý bản chụp bản ghi cục bộ (`data`), theo dõi các thay đổi từng phần chưa lưu (`changedData`), áp dụng bộ lọc cột bị cấm và chống prototype pollution trong `setData()`, cung cấp type guard (`hasId()`), và triển khai đầy đủ vòng đời CRUD (`create`, `update`, `save`, `delete`, `load`, `reload`, `existsInDatabase`) trên nền `CmsDbQuery`.
+
+## Các tính năng chính
+
+- **Ranh giới tin cậy rõ ràng** — `constructor(table, data, databaseInstance)` coi `data` ban đầu là bản chụp đáng tin cậy từ CSDL (sao chép nông trực tiếp mà không đánh dấu thay đổi), trong khi `setData()` lọc bỏ `undefined`, khóa prototype (`__proto__`, `constructor`, `prototype`) và các cột bị cấm theo trạng thái hiện tại của bản ghi.
+- **Theo dõi thay đổi (Dirty Tracking) cho `UPDATE` tối giản** — `setData()` tích lũy các trường bị thay đổi vào `changedData`, giúp `update()` chỉ gửi các cột đã thay đổi qua `buildUpdateValues()` và bỏ qua hoàn toàn truy vấn CSDL khi không có thay đổi hoặc không có ID hợp lệ.
+- **Thu hẹp kiểu an toàn (`TFilled`)** — `hasId()` thu hẹp kiểu thực thể thành `{ getId(): number; getData(): TData } & TFilled & this`, cho phép các lớp con (`CmsDbTimestampAbstract`, `CmsDbSystemStatusAbstract`) đảm bảo kiểu trả về không-`undefined` của các getter bên trong khối `if (item.hasId())`.
+- **Toàn vẹn trạng thái cục bộ** — `data` và `changedData` chỉ được cập nhật hoặc xóa sau khi thao tác CSDL thành công; khi truy vấn lỗi, bản chụp hiện tại và các thay đổi chưa lưu vẫn được giữ nguyên.
+- **Tuần tự hóa JSON an toàn** — cung cấp `toJSON()` (trả về bản sao nông hoặc `undefined`) và `toJSONString()` (luôn trả về chuỗi JSON hợp lệ, mặc định `'{}'` khi rỗng).
+- **Định tuyến lỗi tập trung** — báo lỗi vận hành (`create`, `update`, `delete`) qua `ErrorCenterThrow` với `this.errorGroup` và xác thực ID qua `CmsVerification.isPositiveInteger()`.
+
+## Thuộc tính và hàm khởi tạo
+
+### Thuộc tính bảo vệ (Protected Properties)
+
+- `protected data?: TData` — Bản chụp bản ghi thực thể cục bộ.
+- `protected changedData?: Partial<TData>` — Các thay đổi trường chưa lưu được ghi nhận qua `setData()`.
+
+### Hàm khởi tạo
+
+#### `new CmsDbItemAbstract`
+
+Khởi tạo lớp bọc bản ghi thực thể với schema bảng, bản chụp đáng tin cậy tùy chọn và `CmsDbInstance` tùy chọn. Các giá trị không phải đối tượng, mảng hoặc `{}` rỗng được bỏ qua an toàn.
+
+**Tham số:**
+- `table: TTable` — Schema bảng Drizzle PostgreSQL (`TTable extends CmsIdTable`).
+- `data?: Partial<TData>` — Bản chụp bản ghi đầy đủ hoặc từng phần đáng tin cậy tùy chọn (ví dụ tải từ CSDL).
+- `databaseInstance?: CmsDbInstance` — Trình quản lý thực thể CSDL CMS tùy chọn (mặc định `useCmsDb().cmsDbInstance`).
+
+**Trả về:** `CmsDbItemAbstract<TTable, TData, TFilled>` — Thực thể lớp bọc bản ghi (được gọi qua `super(...)` trong lớp con).
+
+```typescript
+import { CmsDbItemAbstract, type CmsDbInstance, type CmsDbIdData } from '@dxtmisha/cms-api'
+
+interface ItemRecord extends CmsDbIdData {
+  code: string
+  name: string
+}
+
+export class CustomItem extends CmsDbItemAbstract<typeof itemsTable, ItemRecord, { getName(): string }> {
+  protected readonly errorGroup = 'cms-custom'
+
+  constructor(data?: Partial<ItemRecord>, databaseInstance?: CmsDbInstance) {
+    super(itemsTable, data, databaseInstance)
+  }
+
+  getName(): string | undefined {
+    return this.data?.name
+  }
+}
+```
+
+## Các phương thức
+
+### Kiểm tra và trạng thái cục bộ
+
+#### `hasId`
+
+Kiểm tra xem bản chụp cục bộ có tồn tại và có `id` là số nguyên dương an toàn hợp lệ hay không. Đóng vai trò là TypeScript type guard thu hẹp `getId()`, `getData()` và các getter trong `TFilled`.
+
+**Tham số:** Không có.
+
+**Trả về:** `this is { getId(): number; getData(): TData } & TFilled & this` — `true` nếu có ID bản ghi hợp lệ.
+
+```typescript
+if (item.hasId()) {
+  const id: number = item.getId()
+  const record = item.getData()
+}
+```
+
+#### `getId`
+
+Trả về định danh bản ghi từ bản chụp cục bộ.
+
+**Tham số:** Không có.
+
+**Trả về:** `number | undefined` — Định danh bản ghi hoặc `undefined`.
+
+```typescript
+const id = item.getId()
+```
+
+#### `getData`
+
+Trả về bản sao nông của bản chụp bản ghi cục bộ nhằm cách ly trạng thái nội bộ khỏi các thay đổi ở cấp cao nhất từ bên ngoài.
+
+**Tham số:** Không có.
+
+**Trả về:** `TData | undefined` — Bản sao nông của bản ghi thực thể, hoặc `undefined` khi rỗng.
+
+```typescript
+const snapshot = item.getData()
+```
+
+#### `setData`
+
+Cập nhật bản chụp cục bộ bằng cách hợp nhất các trường hợp lệ (hoặc lưu mới khi chưa có bản chụp), bỏ qua giá trị `undefined`, khóa prototype pollution và các cột trả về từ `getForbiddenColumns()`. Đồng thời tích lũy các trường đã sửa vào `changedData` cho lệnh `update()` từng phần.
+
+**Tham số:**
+- `data?: Partial<TData>` — Dữ liệu bản ghi từng phần hoặc đầy đủ tùy chọn.
+
+**Trả về:** `this` — Thực thể hiện tại để hỗ trợ gọi nối chuỗi.
+
+```typescript
+item.setData({
+  name: 'Updated Name',
+  description: null
+})
+```
+
+#### `reset`
+
+Đặt lại cả bản chụp bản ghi cục bộ (`data`) và các thay đổi chưa lưu (`changedData`) về `undefined`.
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể hiện tại để hỗ trợ gọi nối chuỗi.
+
+```typescript
+item.reset()
+```
+
+### Thao tác CRUD và lưu trữ CSDL
+
+#### `create`
+
+Tạo bản ghi mới trong CSDL từ bản chụp cục bộ. Kiểm tra bản ghi chưa tồn tại trong CSDL trước (ném `this.errorGroup:create` nếu đã tồn tại), xây dựng payload chèn hợp lệ qua `buildCreateValues(this.getData())`, kiểm tra `hasKeys(values)` trước khi gọi `databaseInstance.get()`, chèn qua `CmsDbQuery.insert()`, lưu bản ghi mới tạo và xóa `changedData`. Ném `this.errorGroup:create` nếu payload rỗng hoặc không có dòng nào được trả về.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<this>` — Thực thể hiện tại với dữ liệu bản ghi vừa tạo.
+
+```typescript
+const item = new CustomItem()
+item.setData({ code: 'posts:read', name: 'Read Posts' })
+await item.create()
+```
+
+#### `update`
+
+Lưu các thay đổi chưa lưu được ghi nhận qua `setData()` xuống CSDL. Trả về ngay mà không chạm tới CSDL nếu `!hasId()` hoặc `!hasChanges()`. Xây dựng payload cập nhật từ `getChangedData()`, kiểm tra `hasKeys(values)` trước khi gọi `databaseInstance.get()`, thực thi `CmsDbQuery.update()`, cập nhật bản chụp và xóa `changedData`. Ném `this.errorGroup:update` nếu không có dòng nào được cập nhật hoặc payload rỗng.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<this>` — Thực thể hiện tại đã làm mới với dữ liệu từ CSDL.
+
+```typescript
+item.setData({ name: 'Renamed' })
+await item.update()
+```
+
+#### `save`
+
+Lưu bản ghi hiện tại xuống CSDL bằng cách gọi `update()` khi `hasId()` là `true`, ngược lại gọi `create()`.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<this>` — Thực thể hiện tại.
+
+```typescript
+await item.save()
+```
+
+#### `delete`
+
+Xóa vĩnh viễn bản ghi khỏi CSDL thông qua `CmsDbQuery.delete()`. Khi `!hasId()`, trả về `this` ngay mà không truy vấn CSDL và không xóa bản nháp cục bộ. Ném `this.errorGroup:delete` nếu không có dòng nào bị xóa; ngược lại gọi `reset()`.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<this>` — Thực thể hiện tại (đã được reset sau khi xóa thành công).
+
+```typescript
+await item.delete()
+```
+
+#### `existsInDatabase`
+
+Kiểm tra bản ghi hiện tại có tồn tại trong CSDL hay không thông qua `CmsDbQuery.has()`. Trả về `false` mà không truy vấn khi `!hasId()`.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<boolean>` — `true` nếu bản ghi tồn tại trong CSDL, ngược lại là `false`.
+
+```typescript
+const exists = await item.existsInDatabase()
+```
+
+#### `load`
+
+Tải bản ghi thực thể theo `id` nguyên dương từ CSDL qua `CmsDbQuery.findOne()`, thay thế `data` và xóa `changedData`. Gọi `reset()` không truy vấn khi `id` không hợp lệ. Khi truy vấn gặp lỗi, `data` và `changedData` hiện tại được giữ nguyên.
+
+**Tham số:**
+- `id: number` — Định danh bản ghi nguyên dương.
+
+**Trả về:** `Promise<this>` — Thực thể hiện tại.
+
+```typescript
+await item.load(42)
+```
+
+#### `reload`
+
+Tải lại dữ liệu bản ghi hiện tại từ CSDL thông qua `load(this.getId())`, hủy bỏ mọi thay đổi cục bộ chưa lưu. Gọi `reset()` khi `!hasId()`.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<this>` — Thực thể hiện tại.
+
+```typescript
+await item.reload()
+```
+
+### Tuần tự hóa
+
+#### `toJSON`
+
+Trả về đối tượng thuần (bản sao nông) cho `JSON.stringify()` (ủy quyền cho `getData()`).
+
+**Tham số:** Không có.
+
+**Trả về:** `TData | undefined` — Bản sao bản ghi thực thể hoặc `undefined`.
+
+```typescript
+const json = JSON.stringify(item)
+```
+
+#### `toJSONString`
+
+Tuần tự hóa bản ghi thực thể thành chuỗi JSON, mặc định `'{}'` khi bản chụp rỗng.
+
+**Tham số:** Không có.
+
+**Trả về:** `string` — Chuỗi JSON đã tuần tự hóa.
+
+```typescript
+const serialized = item.toJSONString()
+```
+
+### Các phương thức hỗ trợ bảo vệ (Protected Helpers)
+
+#### `hasChanges`
+
+Kiểm tra xem có thay đổi trường chưa lưu nào trong `this.changedData` được ghi nhận qua `setData()` hay không.
+
+**Tham số:** Không có.
+
+**Trả về:** `boolean` — `true` nếu có thay đổi chưa lưu.
+
+```typescript
+if (this.hasChanges()) {
+  // Có thay đổi đang chờ lưu
+}
+```
+
+#### `hasData`
+
+Kiểm tra xem bản chụp cục bộ `this.data` có tồn tại và chứa ít nhất một khóa riêng có thể liệt kê hay không. Dùng nội bộ trong lớp con như một type guard.
+
+**Tham số:** Không có.
+
+**Trả về:** `this is { getData(): TData } & TFilled & this` — `true` nếu bản chụp cục bộ không rỗng.
+
+```typescript
+if (this.hasData()) {
+  const snapshot = this.getData()
+}
+```
+
+#### `getChangedData`
+
+Trả về bản sao nông của các trường chưa lưu trong `this.changedData`, hoặc `undefined` khi không có thay đổi.
+
+**Tham số:** Không có.
+
+**Trả về:** `Partial<TData> | undefined` — Bản sao các trường đã sửa hoặc `undefined`.
+
+```typescript
+const diff = this.getChangedData()
+```
+
+#### `getForbiddenColumns`
+
+Trả về danh sách cột bị cấm hiện hành theo trạng thái bản ghi: `getForbiddenUpdateColumns()` khi `hasId()` là `true`, ngược lại là `getForbiddenCreateColumns()`.
+
+**Tham số:** Không có.
+
+**Trả về:** `readonly string[]` — Danh sách tên cột bị cấm cho trạng thái hiện tại.
+
+```typescript
+const forbidden = this.getForbiddenColumns()
+```
+
+#### `getWhereId`
+
+Xác thực `id` qua `CmsVerification.isPositiveInteger(id)` (ném `cms-verification:invalidId` nếu không hợp lệ) và tạo điều kiện so sánh SQL tham số hóa `eq(this.getBaseTable().id, id)`.
+
+**Tham số:**
+- `id: number = this.getId() ?? 0` — Định danh bản ghi mục tiêu; mặc định là ID hiện tại của thực thể.
+
+**Trả về:** `SQL` — Điều kiện so sánh bằng SQL của Drizzle.
+
+```typescript
+const condition = this.getWhereId()
+```
+
+## Các kiểu dữ liệu
+
+### CmsDbIdData
+
+- `id: number` — Cấu trúc bản ghi CMS cơ sở chứa khóa định danh chính.
+
+### CmsIdTable
+
+- `id: PgColumn` — Cột định danh khóa chính bắt buộc.
+- `systemStatus: PgColumn` — Cột trạng thái hệ thống bắt buộc của bản ghi.
+- `createdAt?: PgColumn` — Cột thời gian tạo tùy chọn.
+- `updatedAt?: PgColumn` — Cột thời gian cập nhật gần nhất tùy chọn.
+
+## Kiến trúc vòng đời và theo dõi thay đổi
+
+`CmsDbItemAbstract` tách bạch giữa nạp dữ liệu tin cậy và chỉnh sửa từ bên ngoài:
+
+1. **Nạp dữ liệu (`constructor` / `load`)**: Điền `this.data` như một bản chụp sạch (`hasChanges() === false`).
+2. **Chỉnh sửa (`setData`)**: Lọc sạch các trường đầu vào (`filterAllowedData`) khỏi `undefined`, khóa prototype và các cột bị cấm theo giai đoạn, đồng thời cập nhật `this.data` và phần chênh lệch `this.changedData`.
+3. **Lưu trữ (`save` / `create` / `update`)**: Định tuyến sang `create()` (toàn bộ bản chụp đã xác thực) khi `!hasId()` hoặc `update()` (chỉ phần chênh lệch `changedData` đã xác thực) khi `hasId()`, chỉ xóa `changedData` sau khi PostgreSQL xác nhận thành công.

@@ -1,0 +1,45 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Composables/useCmsDb - Shared Database Instance'/>
+
+# `useCmsDb`
+
+Composable that exposes database connection and lifecycle helpers backed by a lazily initialized shared `CmsDbInstance` singleton in `@dxtmisha/cms-api`. All calls to `useCmsDb()` within the same Node.js process return handlers bound to the exact same `CmsDbInstance`.
+
+## Key Features
+
+- **Shared Singleton Access** — lazily creates one `CmsDbInstance` on first invocation and shares it across all CMS database handlers (including the default `databaseInstance` parameter in `CmsDbAbstract`).
+- **Lazy Connection Lifecycle** — does not open a PostgreSQL connection until `getCmsDb()` or `cmsDbInstance.get()` is called.
+- **Unified Lifecycle Helpers** — provides direct functions to configure the connection URI (`setCmsDbConnectionString`), retrieve the Drizzle database (`getCmsDb`), and gracefully shut down the client (`closeCmsDb`).
+
+**Returns (`UseCmsDbReturn`):**
+- `cmsDbInstance: CmsDbInstance` — Managed shared `CmsDbInstance` class instance.
+- `getCmsDb: () => CmsDb` — Returns the managed Drizzle PostgreSQL database instance, creating it lazily when needed.
+- `setCmsDbConnectionString: (connectionString?: string) => void` — Updates the PostgreSQL connection URI on the shared `CmsDbInstance`, closing any previous active client in the background when changed.
+- `closeCmsDb: () => Promise<void>` — Gracefully closes the underlying PostgreSQL client connection and waits for any in-flight closes.
+
+## Usage Example
+
+```typescript
+import { useCmsDb } from '@dxtmisha/cms-api'
+
+const {
+  cmsDbInstance,
+  setCmsDbConnectionString,
+  getCmsDb,
+  closeCmsDb
+} = useCmsDb()
+
+// Configure PostgreSQL connection URI at server startup
+setCmsDbConnectionString(process.env.DATABASE_URL)
+
+// Lazily acquire the Drizzle database instance
+const database = getCmsDb()
+
+// Shut down cleanly on process exit
+await closeCmsDb()
+```
+
+## Architecture
+
+`useCmsDb` maintains a module-scoped `CmsDbInstance` reference created on first call. Base classes such as `CmsDbAbstract` default their `databaseInstance` constructor parameter to `useCmsDb().cmsDbInstance`, while still allowing callers and unit tests to inject isolated `new CmsDbInstance(...)` instances explicitly.

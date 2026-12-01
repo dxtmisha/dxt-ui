@@ -1,0 +1,91 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbBasicInfoAbstract - Quản lý thông tin cơ bản (Abstract)'/>
+
+# Lớp CmsDbBasicInfoAbstract
+
+Lớp `CmsDbBasicInfoAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbCodeAbstract<TTable, TData, ...>` trong `@dxtmisha/cms-api`, bổ sung các getter `name` và `description`, thu hẹp kiểu qua `TFilled` và chuẩn hóa/xác thực dữ liệu cho các thao tác tạo mới và cập nhật.
+
+## Các tính năng chính
+
+- **Getter thông tin cơ bản có thu hẹp kiểu** — cung cấp `getName()` và `getDescription()`, tự động thu hẹp kiểu trả về thành `string` và `string | null` bên trong khối `if (item.hasId())` qua `TFilled`.
+- **Tự động chuẩn hóa `name` và `description`** — đăng ký `CmsVerification.normalizeName` và `CmsVerification.normalizeOptionalText` trong `getCreateValidators()`, tự động xác thực và chuẩn hóa trong cả `buildCreateValues()` lẫn `buildUpdateValues()`.
+- **Xóa mô tả tường minh** — chấp nhận chuỗi rỗng/khoảng trắng hoặc `null` cho `description` và chuẩn hóa thành `null`, cho phép xóa mô tả hiện có khi cập nhật trong khi từ chối `name` rỗng hoặc không phải chuỗi trước khi truy vấn CSDL.
+- **Kế thừa trọn vẹn hệ thống phân cấp** — giữ nguyên toàn bộ quy tắc của `code`, `systemStatus` và dấu thời gian `createdAt` / `updatedAt`.
+
+## Các phương thức
+
+### Các phương thức công khai
+
+#### `getName`
+
+Trả về tên hiển thị hoặc khóa dịch của bản ghi thực thể từ bản chụp cục bộ. Được thu hẹp về `string` khi `hasId()` là `true`.
+
+**Tham số:** Không có.
+
+**Trả về:** `string | undefined` — Tên hiển thị của bản ghi hoặc `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const name: string = item.getName()
+}
+```
+
+#### `getDescription`
+
+Trả về mô tả tùy chọn hoặc `null` của bản ghi từ bản chụp cục bộ. Được thu hẹp về `string | null` khi `hasId()` là `true`.
+
+**Tham số:** Không có.
+
+**Trả về:** `string | null | undefined` — Mô tả bản ghi, `null` hoặc `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const description: string | null = item.getDescription()
+}
+```
+
+### Các hook bảo vệ (Protected)
+
+#### `getCreateValidators`
+
+Mở rộng `super.getCreateValidators()` với bộ xác thực `name` (`CmsVerification.normalizeName`) và `description` (`CmsVerification.normalizeOptionalText`). Do `CmsDbValuesAbstract.getUpdateValidators()` kế thừa từ `getCreateValidators()`, cả hai bộ xác thực đều tự động áp dụng cho payload tạo mới và cập nhật cùng với các quy tắc `code` và `systemStatus`.
+
+**Tham số:** Không có.
+
+**Trả về:** `Record<string, CmsDbUpdateValidator>` — Bản đồ bộ xác thực cột bao gồm chuẩn hóa `name` và `description`.
+
+```typescript
+const values = item.buildCreateValues({
+  code: '  origin:api  ',
+  name: '  API Origin  ',
+  description: '   '
+})
+// values.code === 'origin:api'
+// values.name === 'API Origin'
+// values.description === null
+```
+
+## Các kiểu dữ liệu
+
+### CmsCodeTable
+
+- Kế thừa `CmsDbCodeTable` (`id`, `systemStatus`, `createdAt?`, `updatedAt?`, `code`).
+- `name: PgColumn` — Cột tên hiển thị hoặc khóa dịch.
+- `description: PgColumn` — Cột mô tả tùy chọn.
+
+### CmsDbCodeItemData
+
+- Kế thừa `CmsDbCodeData` (`id`, `systemStatus`, `createdAt`, `updatedAt`, `code`).
+- `name: string` — Tên hiển thị hoặc khóa dịch.
+- `description: string | null` — Mô tả tùy chọn hoặc `null`.
+
+## Hệ thống phân cấp kế thừa
+
+- `CmsDbAbstract<TTable>` — Gắn bảng (`getBaseTable`, `getTableColumns`), tiêm `CmsDbInstance` và xử lý lỗi.
+- `CmsDbValuesAbstract<TTable>` — Lọc, xác thực và hậu xử lý payload theo schema bảng.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — Bản chụp cục bộ, theo dõi thay đổi và các thao tác CRUD.
+- `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Quản lý tự động `createdAt` và `updatedAt`.
+- `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — Getter `systemStatus`, setter đồng bộ (`activate`, `block`, `softDelete`) và xác thực enum.
+- `CmsDbCodeAbstract<TTable, TData, TFilled>` — Getter mã `code`, `loadByCode()`, `getWhereCode()` và chuẩn hóa/xác thực `code`.
+- `CmsDbBasicInfoAbstract<TTable, TData, TFilled>` — Getter `name`, `description` và chuẩn hóa/xác thực.

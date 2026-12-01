@@ -1,0 +1,124 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbAbstract - Base Database Handler (Abstract)'/>
+
+# CmsDbAbstract Class
+
+The `CmsDbAbstract` class is the **Foundational Abstract Base Class** in `@dxtmisha/cms-api` for all table-bound CMS database classes (`CmsDbValuesAbstract`, `CmsDbItemAbstract`, and derived entity classes). It unifies Drizzle PostgreSQL table binding, `CmsDbInstance` injection with a shared `useCmsDb()` default, safe table column introspection, and centralized `ErrorCenterThrow` error routing.
+
+## Key Features
+
+- **Generic Table Binding** — binds any Drizzle PostgreSQL table satisfying `CmsIdTable` (`TTable extends CmsIdTable`) as a `protected readonly table` property.
+- **Flexible Database Injection** — accepts a custom `CmsDbInstance` for isolated connections/tests or defaults automatically to `useCmsDb().cmsDbInstance`.
+- **Safe Column Introspection (`hasColumn` / `getTableColumns`)** — reads Drizzle table columns via `getTableColumns()` and `hasKey()`, safely returning `false` for Drizzle table methods (`enableRLS`, `getSQL`, `$inferSelect`) and `Object.prototype` keys (`__proto__`, `constructor`, `toString`).
+- **Centralized Domain Error Routing (`handleError`)** — enforces an abstract `errorGroup` per subclass and routes caught exceptions through `ErrorCenterThrow.handle()` without double-wrapping existing `ErrorCenterError` instances.
+
+## Properties & Constructor
+
+### Protected Properties
+
+- `protected abstract readonly errorGroup: string` — ErrorCenter error group identifier defined by each concrete entity subclass (e.g., `'cms-permission'`, `'cms-role'`, `'cms-user'`).
+- `protected readonly table: TTable` — Bound Drizzle PostgreSQL table schema.
+- `protected readonly databaseInstance: CmsDbInstance` — Injected or shared CMS database instance manager.
+
+### Constructor
+
+#### `new CmsDbAbstract`
+
+Initializes the base CMS database handler with its Drizzle table schema and optional `CmsDbInstance`.
+
+**Parameters:**
+- `table: TTable` — Drizzle PostgreSQL table schema with a required `id` column (`TTable extends CmsIdTable`).
+- `databaseInstance: CmsDbInstance = useCmsDb().cmsDbInstance` — Optional CMS database instance manager.
+
+**Returns:** `CmsDbAbstract<TTable>` — Base database handler instance (invoked via `super(...)` in subclasses).
+
+```typescript
+import { CmsDbAbstract, type CmsDbInstance, type CmsIdTable } from '@dxtmisha/cms-api'
+
+export class CustomEntityHandler<TTable extends CmsIdTable> extends CmsDbAbstract<TTable> {
+  protected readonly errorGroup = 'cms-custom'
+
+  constructor(table: TTable, databaseInstance?: CmsDbInstance) {
+    super(table, databaseInstance)
+  }
+}
+```
+
+## Methods
+
+### Protected Helpers
+
+#### `hasColumn`
+
+Checks whether the bound Drizzle table defines a column with the specified property name. Uses `hasKey(this.getTableColumns(), name)` so non-column table internals and prototype keys always evaluate to `false`.
+
+**Parameters:**
+- `name: string` — Column property name on the Drizzle table schema.
+
+**Returns:** `boolean` — `true` if the column exists on the bound table, otherwise `false`.
+
+```typescript
+if (this.hasColumn('updatedAt')) {
+  // Safe to include updatedAt in the payload
+}
+```
+
+#### `getBaseTable`
+
+Returns the bound table typed as `TTable` for shared and entity-specific query helpers (`CmsDbQuery.findOne`, `CmsDbQuery.has`, `CmsDbQuery.insert`, `CmsDbQuery.update`, `CmsDbQuery.delete`, etc.).
+
+**Parameters:** None.
+
+**Returns:** `TTable` — Bound CMS table schema reference.
+
+```typescript
+const baseTable = this.getBaseTable()
+```
+
+#### `getTableColumns`
+
+Returns the Drizzle column definitions map for the bound table via `getTableColumns(this.getBaseTable())`.
+
+**Parameters:** None.
+
+**Returns:** `TTable['_']['columns']` — Map of Drizzle column definitions for the bound table.
+
+```typescript
+const columns = this.getTableColumns()
+```
+
+#### `handleError`
+
+Wraps and throws an operational error through `ErrorCenterThrow.handle()` using the subclass's `this.errorGroup` and the provided `code`. Existing `ErrorCenterError` instances are rethrown without duplicate reporting, while raw errors are preserved in `Error.cause`.
+
+**Parameters:**
+- `code: string` — Domain error code within `this.errorGroup`.
+- `error: unknown` — Caught exception or failure value.
+
+**Returns:** `never` — Always throws an `ErrorCenterError`.
+
+```typescript
+try {
+  // perform database operation
+} catch (error) {
+  return this.handleError('read', error)
+}
+```
+
+## Types
+
+### CmsIdTable
+
+- `id: PgColumn` — Required primary identifier column.
+- `systemStatus: PgColumn` — Required system record status column.
+- `createdAt?: PgColumn` — Optional creation timestamp column.
+- `updatedAt?: PgColumn` — Optional last update timestamp column.
+
+## Inheritance Hierarchy
+
+`CmsDbAbstract<TTable>` sits at the root of the CMS database class hierarchy:
+
+- `CmsDbAbstract<TTable>` — Table binding, `CmsDbInstance` injection, `hasColumn()`, `getBaseTable()`, and `handleError()`.
+- `CmsDbValuesAbstract<TTable>` — Extends `CmsDbAbstract` with validated create/update payload builders and column whitelisting.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — Extends `CmsDbValuesAbstract` with entity snapshot management, dirty tracking, and CRUD lifecycle methods.

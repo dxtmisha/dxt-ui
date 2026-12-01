@@ -1,0 +1,124 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbAbstract - Базовый обработчик БД (Abstract)'/>
+
+# Класс CmsDbAbstract
+
+Класс `CmsDbAbstract` — это **фундаментальный абстрактный базовый класс** в `@dxtmisha/cms-api` для всех привязанных к таблицам классов работы с БД CMS (`CmsDbValuesAbstract`, `CmsDbItemAbstract` и производных классов сущностей). Он объединяет привязку схемы таблицы Drizzle PostgreSQL, внедрение `CmsDbInstance` со значением по умолчанию из `useCmsDb()`, безопасную проверку колонок таблицы и централизованную маршрутизацию ошибок через `ErrorCenterThrow`.
+
+## Ключевые особенности
+
+- **Типизированная привязка таблицы** — привязывает любую таблицу Drizzle PostgreSQL, удовлетворяющую `CmsIdTable` (`TTable extends CmsIdTable`), в свойстве `protected readonly table`.
+- **Гибкое внедрение БД** — принимает пользовательский `CmsDbInstance` для изолированных подключений и тестов или автоматически использует `useCmsDb().cmsDbInstance`.
+- **Безопасная проверка колонок (`hasColumn` / `getTableColumns`)** — получает реальные колонки таблицы через `getTableColumns()` и `hasKey()`, безопасно возвращая `false` для служебных методов Drizzle (`enableRLS`, `getSQL`, `$inferSelect`) и ключей `Object.prototype` (`__proto__`, `constructor`, `toString`).
+- **Централизованная маршрутизация доменных ошибок (`handleError`)** — требует объявления абстрактного `errorGroup` в каждом наследнике и перенаправляет исключения через `ErrorCenterThrow.handle()` без повторной обёртки уже существующих `ErrorCenterError`.
+
+## Свойства и конструктор
+
+### Защищённые свойства
+
+- `protected abstract readonly errorGroup: string` — идентификатор группы ошибок ErrorCenter, задаваемый в каждом конкретном наследнике (например, `'cms-permission'`, `'cms-role'`, `'cms-user'`).
+- `protected readonly table: TTable` — привязанная схема таблицы Drizzle PostgreSQL.
+- `protected readonly databaseInstance: CmsDbInstance` — внедрённый или общий менеджер экземпляра базы данных CMS.
+
+### Конструктор
+
+#### `new CmsDbAbstract`
+
+Инициализирует базовый обработчик БД CMS со схемой таблицы Drizzle и необязательным экземпляром `CmsDbInstance`.
+
+**Параметры:**
+- `table: TTable` — схема таблицы Drizzle PostgreSQL с обязательной колонкой `id` (`TTable extends CmsIdTable`).
+- `databaseInstance: CmsDbInstance = useCmsDb().cmsDbInstance` — необязательный менеджер экземпляра базы данных CMS.
+
+**Возвращает:** `CmsDbAbstract<TTable>` — экземпляр базового обработчика БД (вызывается через `super(...)` в классах-наследниках).
+
+```typescript
+import { CmsDbAbstract, type CmsDbInstance, type CmsIdTable } from '@dxtmisha/cms-api'
+
+export class CustomEntityHandler<TTable extends CmsIdTable> extends CmsDbAbstract<TTable> {
+  protected readonly errorGroup = 'cms-custom'
+
+  constructor(table: TTable, databaseInstance?: CmsDbInstance) {
+    super(table, databaseInstance)
+  }
+}
+```
+
+## Методы
+
+### Защищённые вспомогательные методы
+
+#### `hasColumn`
+
+Проверяет, определена ли в привязанной таблице Drizzle колонка с указанным именем свойства. Использует `hasKey(this.getTableColumns(), name)`, поэтому служебные свойства таблицы и ключи прототипа всегда возвращают `false`.
+
+**Параметры:**
+- `name: string` — имя свойства колонки в схеме таблицы Drizzle.
+
+**Возвращает:** `boolean` — `true`, если колонка существует в привязанной таблице, иначе `false`.
+
+```typescript
+if (this.hasColumn('updatedAt')) {
+  // Безопасно добавить updatedAt в payload
+}
+```
+
+#### `getBaseTable`
+
+Возвращает привязанную таблицу с типом `TTable` для общих и специфичных запросов сущности (`CmsDbQuery.findOne`, `CmsDbQuery.has`, `CmsDbQuery.insert`, `CmsDbQuery.update`, `CmsDbQuery.delete` и др.).
+
+**Параметры:** нет.
+
+**Возвращает:** `TTable` — ссылка на привязанную схему таблицы CMS.
+
+```typescript
+const baseTable = this.getBaseTable()
+```
+
+#### `getTableColumns`
+
+Возвращает карту определений колонок Drizzle для привязанной таблицы через `getTableColumns(this.getBaseTable())`.
+
+**Параметры:** нет.
+
+**Возвращает:** `TTable['_']['columns']` — карта определений колонок привязанной таблицы.
+
+```typescript
+const columns = this.getTableColumns()
+```
+
+#### `handleError`
+
+Оборачивает и выбрасывает операционную ошибку через `ErrorCenterThrow.handle()`, используя `this.errorGroup` наследника и переданный `code`. Существующие экземпляры `ErrorCenterError` пробрасываются без повторной регистрации, а сырые исключения сохраняются в `Error.cause`.
+
+**Параметры:**
+- `code: string` — доменный код ошибки внутри группы `this.errorGroup`.
+- `error: unknown` — перехваченное исключение или значение ошибки.
+
+**Возвращает:** `never` — всегда выбрасывает `ErrorCenterError`.
+
+```typescript
+try {
+  // выполнение операции с БД
+} catch (error) {
+  return this.handleError('read', error)
+}
+```
+
+## Типы
+
+### CmsIdTable
+
+- `id: PgColumn` — обязательная колонка первичного идентификатора.
+- `systemStatus: PgColumn` — обязательная колонка системного статуса записи.
+- `createdAt?: PgColumn` — необязательная колонка даты создания.
+- `updatedAt?: PgColumn` — необязательная колонка даты последнего обновления.
+
+## Иерархия наследования
+
+`CmsDbAbstract<TTable>` находится в корне иерархии классов работы с БД CMS:
+
+- `CmsDbAbstract<TTable>` — привязка таблицы, внедрение `CmsDbInstance`, `hasColumn()`, `getBaseTable()` и `handleError()`.
+- `CmsDbValuesAbstract<TTable>` — расширяет `CmsDbAbstract` построителями валидированных данных для создания/обновления и фильтрацией колонок.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — расширяет `CmsDbValuesAbstract` управлением локальным снимком записи, отслеживанием изменений и CRUD-методами.

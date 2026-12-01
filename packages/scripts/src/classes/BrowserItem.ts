@@ -11,6 +11,7 @@ import {
   type ScreenshotMetrics,
   type ScreenshotOptions,
   SCREENSHOT_ARGS,
+  SCREENSHOT_DISABLE_ANIMATIONS,
   SCREENSHOT_FORMAT,
   SCREENSHOT_HEIGHTS,
   SCREENSHOT_TIMEOUT,
@@ -18,6 +19,12 @@ import {
   SCREENSHOT_WAIT_UNTIL,
   SCREENSHOT_WIDTHS
 } from '../types/screenshotTypes'
+
+/** Attribute marking the injected style element that disables animations / Атрибут для маркировки внедрённого тега style, отключающего анимации */
+const DISABLE_ANIMATIONS_ATTRIBUTE = 'data-dxt-disable-animations'
+
+/** CSS rules disabling animations and transitions for deterministic screenshots / CSS-правила отключения анимаций и переходов для стабильных скриншотов */
+const DISABLE_ANIMATIONS_CSS = '*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }'
 
 /**
  * Class for managing browser instances and taking screenshots using Puppeteer.
@@ -93,6 +100,11 @@ export class BrowserItem {
     return this.options.fullPage ?? false
   }
 
+  /** Whether to disable CSS animations and transitions on the page / Отключать ли CSS-анимации и переходы на странице */
+  get disableAnimations(): boolean {
+    return this.options.disableAnimations ?? SCREENSHOT_DISABLE_ANIMATIONS
+  }
+
   /** File extension based on the selected format / Расширение файла на основе выбранного формата */
   get extension(): string {
     const format = this.format
@@ -132,9 +144,13 @@ export class BrowserItem {
     if (!this.page) {
       this.page = await (await this.getBrowser()).newPage()
 
+      if (this.disableAnimations) {
+        await this.applyDisableAnimations(this.page)
+      }
+
       await this.page.setViewport({
         width: this.width,
-        height: this.height
+        height: Math.min(this.height, SCREENSHOT_HEIGHTS)
       })
 
       this.page.on(
@@ -144,7 +160,7 @@ export class BrowserItem {
 
       this.page.on(
         'pageerror',
-        err => this.toConsole(`Error: ${(err as any)?.message}`)
+        error => this.toConsole(`Error: ${error instanceof Error ? error.message : String(error)}`)
       )
     }
 
@@ -159,7 +175,8 @@ export class BrowserItem {
    */
   async getResponse(): Promise<HTTPResponse | undefined> {
     if (!this.response) {
-      const response = await (await this.getPage()).goto(this.url, {
+      const page = await this.getPage()
+      const response = await page.goto(this.url, {
         waitUntil: this.waitUntil,
         timeout: this.timeout
       })
@@ -168,6 +185,17 @@ export class BrowserItem {
         response
         && response.ok()
       ) {
+        await page.evaluate(async () => {
+          await document.fonts?.ready
+        })
+
+        if (this.height > SCREENSHOT_HEIGHTS) {
+          await page.setViewport({
+            width: this.width,
+            height: this.height
+          })
+        }
+
         this.response = response
       } else {
         this.toConsole(
@@ -206,20 +234,27 @@ export class BrowserItem {
    * @returns CSS content string / CSS-содержимое
    */
   async getStyles(): Promise<string> {
-    return await this.evaluate(() => {
+    return await this.evaluate((attributeName: string) => {
       return Array.from(document.styleSheets)
+        .filter((sheet) => {
+          const ownerNode = sheet.ownerNode
+          return !(
+            ownerNode instanceof Element
+            && ownerNode.getAttribute(attributeName) === 'true'
+          )
+        })
         .map((sheet) => {
           try {
             return Array.from(sheet.cssRules)
               .map(rule => rule.cssText)
               .join('\n')
-          } catch (e) {
-            console.error('Error getting CSS rules:', e)
+          } catch (error) {
+            console.error('Error getting CSS rules:', error)
             return ''
           }
         })
         .join('\n')
-    }) ?? ''
+    }, DISABLE_ANIMATIONS_ATTRIBUTE) ?? ''
   }
 
   /**
@@ -328,6 +363,57 @@ export class BrowserItem {
     }
 
     return outputPath + `-${max}_${index}` + this.extension
+  }
+
+  /**
+   * Injects a style element on every new document to disable CSS animations and transitions for stable, timeout-free screenshots.
+   *
+   * Внедряет тег style при создании нового документа для отключения CSS-анимаций и переходов ради стабильных скриншотов без таймаутов.
+   * @param page Puppeteer page instance / Экземпляр страницы Puppeteer
+   */
+  protected async applyDisableAnimations(page: Page): Promise<void> {
+    await page.evaluateOnNewDocument((attributeName: string, cssText: string) => {
+      const attachStyle = (): boolean => {
+        const container = document.head ?? document.documentElement
+        if (!container) {
+          return false
+        }
+
+        if (container.querySelector(`style[${attributeName}="true"]`)) {
+          return true
+        }
+
+        const style = document.createElement('style')
+        style.setAttribute(attributeName, 'true')
+        style.textContent = cssText
+        container.appendChild(style)
+        return true
+      }
+
+      if (attachStyle()) {
+        return
+      }
+
+      const observer = new MutationObserver(() => {
+        if (attachStyle()) {
+          observer.disconnect()
+        }
+      })
+
+      observer.observe(document, {
+        childList: true,
+        subtree: true
+      })
+
+      document.addEventListener(
+        'DOMContentLoaded',
+        () => {
+          attachStyle()
+          observer.disconnect()
+        },
+        { once: true }
+      )
+    }, DISABLE_ANIMATIONS_ATTRIBUTE, DISABLE_ANIMATIONS_CSS)
   }
 
   /**

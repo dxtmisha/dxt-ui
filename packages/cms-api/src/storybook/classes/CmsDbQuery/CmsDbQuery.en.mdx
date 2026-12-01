@@ -1,0 +1,264 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbQuery - Database Query Execution (Static)'/>
+
+# CmsDbQuery Class
+
+The `CmsDbQuery` class is a **Primary Static Utility Class** in `@dxtmisha/cms-api` for creating Drizzle PostgreSQL database instances and executing typed CRUD and aggregation queries with centralized `ErrorCenterThrow` error handling.
+
+## Key Features
+
+- **Unified Static Interface** — executes `create`, `execute`, `has`, `findOne`, `find`, `count`, `insert`, `update`, and `delete` operations without manual class instantiation.
+- **Transaction-Ready Executor Support** — accepts either a root `CmsDb` instance or a Drizzle transaction executor (`CmsDbExecutor`) across all query methods.
+- **Centralized Error Routing** — wraps database and driver exceptions through `ErrorCenterThrow.handle()` using domain error codes (`connection`, `query`, `read`, `count`, `create`, `update`, `delete`) and a configurable `errorGroup` (defaulting to `CMS_DB_ERROR_GROUP`).
+- **Safe Empty-Condition Guards** — `has()`, `findOne()`, `update()`, and `delete()` short-circuit safely without touching the database when `whereCondition` is `undefined`, preventing accidental full-table mutations or scans.
+- **Safe Update Payload Validation** — `update()` skips execution and returns `undefined` when `values` is not a plain object or contains no defined own property values, while preserving valid falsy values (`0`, `false`, `''`, `null`).
+- **Deterministic Ordering & Pagination** — `find()` normalizes `orderBy` via `toOrderBy(table, options.orderBy)` (defaulting to ascending `table.id`) and supports explicit `limit` and `offset` clauses, including `0`.
+
+## Methods
+
+### Connection & Execution
+
+#### `CmsDbQuery.create`
+
+Creates a `postgres` client from the provided PostgreSQL connection string and wraps it with Drizzle ORM bound to `cmsSchema`. Routes synchronous initialization errors through `ErrorCenterThrow` with `group: 'cms-db'` and `code: 'connection'`.
+
+**Parameters:**
+- `connectionString: string` — PostgreSQL connection URI.
+
+**Returns:** `CmsDb` — Typed Drizzle PostgreSQL database instance with schema bindings.
+
+```typescript
+import { CmsDbQuery } from '@dxtmisha/cms-api'
+
+const database = CmsDbQuery.create('postgres://user:password@localhost:5432/cms')
+```
+
+#### `CmsDbQuery.execute`
+
+Executes an asynchronous database callback (or `PromiseLike` thenable) and routes any thrown exception through `ErrorCenterThrow.handle()`. Existing `ErrorCenterError` instances are rethrown without double-wrapping.
+
+**Parameters:**
+- `callback: () => PromiseLike<TResult>` — Async database operation callback.
+- `code: string = 'query'` — ErrorCenter error code reported on failure.
+- `group: string = CMS_DB_ERROR_GROUP` — ErrorCenter error group reported on failure (defaults to `'cms-db'`).
+
+**Returns:** `Promise<TResult>` — The resolved callback result.
+
+```typescript
+import { CmsDbQuery } from '@dxtmisha/cms-api'
+
+const result = await CmsDbQuery.execute(
+  () => database.select().from(permissions),
+  'read',
+  'cms-permission'
+)
+```
+
+### Read & Aggregation Queries
+
+#### `CmsDbQuery.has`
+
+Checks whether at least one record matching a SQL predicate exists in the specified table. Projects only `{ id: table.id }` via `findOne()` and returns `false` without querying when `whereCondition` is `undefined`.
+
+**Parameters:**
+- `executor: CmsDbExecutor` — Database or transaction executor.
+- `table: CmsIdTable` — Drizzle PostgreSQL table schema with a required `id` column.
+- `whereCondition: SQL | undefined` — SQL filter predicate.
+- `errorGroup?: string` — Optional ErrorCenter error group override (defaults to `'cms-db'`, error code `'read'`).
+
+**Returns:** `Promise<boolean>` — `true` if a matching record exists, otherwise `false`.
+
+```typescript
+import { eq } from 'drizzle-orm'
+import { CmsDbQuery } from '@dxtmisha/cms-api'
+
+const exists = await CmsDbQuery.has(
+  database,
+  permissions,
+  eq(permissions.id, 10),
+  'cms-permission'
+)
+```
+
+#### `CmsDbQuery.findOne`
+
+Finds a single record matching a SQL predicate in the specified table using `.limit(1)`. Returns `undefined` without querying when `whereCondition` is `undefined`.
+
+**Parameters:**
+- `executor: CmsDbExecutor` — Database or transaction executor.
+- `table: CmsIdTable` — Drizzle PostgreSQL table schema.
+- `whereCondition: SQL | undefined` — SQL filter predicate.
+- `select?: SelectedFields` — Optional Drizzle column projection map.
+- `errorGroup?: string` — Optional ErrorCenter error group override (defaults to `'cms-db'`, error code `'read'`).
+
+**Returns:** `Promise<TRecord | undefined>` — Found record or `undefined`.
+
+```typescript
+import { eq } from 'drizzle-orm'
+import { CmsDbQuery, type CmsPermission } from '@dxtmisha/cms-api'
+
+const record = await CmsDbQuery.findOne<CmsPermission>(
+  database,
+  permissions,
+  eq(permissions.id, 10)
+)
+```
+
+#### `CmsDbQuery.find`
+
+Queries multiple records matching an optional SQL predicate with optional column selection, ordering (`toOrderBy`), and `limit`/`offset` pagination.
+
+**Parameters:**
+- `executor: CmsDbExecutor` — Database or transaction executor.
+- `table: CmsIdTable` — Drizzle PostgreSQL table schema.
+- `whereCondition?: SQL` — Optional SQL filter predicate.
+- `options: CmsDbFindOptions = {}` — Projection (`select`), sorting (`orderBy`), and pagination (`limit`, `offset`) options.
+- `errorGroup?: string` — Optional ErrorCenter error group override (defaults to `'cms-db'`, error code `'read'`).
+
+**Returns:** `Promise<TRecord[]>` — List of matching records.
+
+```typescript
+import { desc, eq } from 'drizzle-orm'
+import { CmsDbQuery, CmsSystemStatus, type CmsPermission } from '@dxtmisha/cms-api'
+
+const list = await CmsDbQuery.find<CmsPermission>(
+  database,
+  permissions,
+  eq(permissions.systemStatus, CmsSystemStatus.active),
+  {
+    orderBy: desc(permissions.id),
+    limit: 20,
+    offset: 0
+  }
+)
+```
+
+#### `CmsDbQuery.count`
+
+Counts records matching an optional SQL predicate in the specified table. Returns `0` when the result set is empty.
+
+**Parameters:**
+- `executor: CmsDbExecutor` — Database or transaction executor.
+- `table: CmsIdTable` — Drizzle PostgreSQL table schema.
+- `whereCondition?: SQL` — Optional SQL filter predicate.
+- `errorGroup?: string` — Optional ErrorCenter error group override (defaults to `'cms-db'`, error code `'count'`).
+
+**Returns:** `Promise<number>` — Number of matching records.
+
+```typescript
+import { eq } from 'drizzle-orm'
+import { CmsDbQuery, CmsSystemStatus } from '@dxtmisha/cms-api'
+
+const total = await CmsDbQuery.count(
+  database,
+  permissions,
+  eq(permissions.systemStatus, CmsSystemStatus.active)
+)
+```
+
+### Write Queries
+
+#### `CmsDbQuery.insert`
+
+Inserts a new record into the specified table and returns the first inserted row via `.returning()`.
+
+**Parameters:**
+- `executor: CmsDbExecutor` — Database or transaction executor.
+- `table: TTable` — Drizzle PostgreSQL table schema (`TTable extends CmsIdTable`).
+- `values: Partial<TTable['$inferInsert']>` — Column values to insert.
+- `errorGroup?: string` — Optional ErrorCenter error group override (defaults to `'cms-db'`, error code `'create'`).
+
+**Returns:** `Promise<TRecord | undefined>` — Inserted record or `undefined`.
+
+```typescript
+import { CmsDbQuery, type CmsPermission } from '@dxtmisha/cms-api'
+
+const created = await CmsDbQuery.insert<CmsPermission, typeof permissions>(
+  database,
+  permissions,
+  {
+    code: 'posts:read',
+    name: 'Read Posts'
+  },
+  'cms-permission'
+)
+```
+
+#### `CmsDbQuery.update`
+
+Updates records matching a SQL predicate and returns the first updated row via `.returning()`. Returns `undefined` without executing a query if `whereCondition` is `undefined`, `values` is not a plain object, or `values` contains no defined property values.
+
+**Parameters:**
+- `executor: CmsDbExecutor` — Database or transaction executor.
+- `table: TTable` — Drizzle PostgreSQL table schema (`TTable extends CmsIdTable`).
+- `whereCondition: SQL | undefined` — SQL filter predicate.
+- `values: Partial<TTable['$inferInsert']>` — Partial column values to set.
+- `errorGroup?: string` — Optional ErrorCenter error group override (defaults to `'cms-db'`, error code `'update'`).
+
+**Returns:** `Promise<TRecord | undefined>` — Updated record or `undefined`.
+
+```typescript
+import { eq } from 'drizzle-orm'
+import { CmsDbQuery, type CmsPermission } from '@dxtmisha/cms-api'
+
+const updated = await CmsDbQuery.update<CmsPermission, typeof permissions>(
+  database,
+  permissions,
+  eq(permissions.id, 10),
+  { name: 'Updated Permission Name' },
+  'cms-permission'
+)
+```
+
+#### `CmsDbQuery.delete`
+
+Deletes records matching a SQL predicate in the specified table and returns whether at least one row was removed. Returns `false` without querying when `whereCondition` is `undefined`.
+
+**Parameters:**
+- `executor: CmsDbExecutor` — Database or transaction executor.
+- `table: CmsIdTable` — Drizzle PostgreSQL table schema.
+- `whereCondition: SQL | undefined` — SQL filter predicate.
+- `errorGroup?: string` — Optional ErrorCenter error group override (defaults to `'cms-db'`, error code `'delete'`).
+
+**Returns:** `Promise<boolean>` — `true` if at least one record was deleted, otherwise `false`.
+
+```typescript
+import { eq } from 'drizzle-orm'
+import { CmsDbQuery } from '@dxtmisha/cms-api'
+
+const deleted = await CmsDbQuery.delete(
+  database,
+  permissions,
+  eq(permissions.id, 10),
+  'cms-permission'
+)
+```
+
+## Types
+
+### CmsDbFindOptions
+
+- `select?: SelectedFields` — Optional selected columns projection map.
+- `orderBy?: SQL | readonly SQL[]` — SQL order-by expression or list; defaults to ascending table `id` when omitted or empty.
+- `limit?: number` — Maximum number of records to return.
+- `offset?: number` — Number of records to skip.
+
+### CmsDbExecutor
+
+- `CmsDb | Parameters<Parameters<CmsDb['transaction']>[0]>[0]` — Accepts either a root Drizzle `CmsDb` instance or a transaction executor inside `database.transaction(...)`.
+
+### CmsIdTable
+
+- `id: PgColumn` — Required primary identifier column.
+- `systemStatus: PgColumn` — Required system record status column.
+- `createdAt?: PgColumn` — Optional creation timestamp column.
+- `updatedAt?: PgColumn` — Optional last update timestamp column.
+
+## Error Handling Architecture
+
+Every database operation in `CmsDbQuery` is routed through `CmsDbQuery.execute()` (or `ErrorCenterThrow.handle()` in `create()`):
+
+- **Default Group**: `CMS_DB_ERROR_GROUP` (`'cms-db'`), overridable via the `errorGroup` parameter on entity-specific calls (e.g. `'cms-permission'`, `'cms-role'`, `'cms-user'`).
+- **Standard Error Codes**: `'connection'` (`create`), `'query'` (`execute` default), `'read'` (`has`, `findOne`, `find`), `'count'` (`count`), `'create'` (`insert`), `'update'` (`update`), `'delete'` (`delete`).
+- **Original Cause Preservation**: Raw database driver errors are attached via the standard `Error.cause` chain while existing `ErrorCenterError` instances pass through without duplicate reporting.

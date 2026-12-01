@@ -1,0 +1,99 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbCodeAbstract - Unique Code Management (Abstract)'/>
+
+# CmsDbCodeAbstract Class
+
+The `CmsDbCodeAbstract` class is an **Abstract Base Class** extending `CmsDbSystemStatusAbstract<TTable, TData, ...>` in `@dxtmisha/cms-api` that adds unique `code` reading, type narrowing, loading a record by code (`loadByCode`), SQL equality predicates (`getWhereCode`), and code normalization/validation for create and update payloads.
+
+## Key Features
+
+- **Type-Narrowed Code Getter** — exposes `getCode()` and narrows its return type to `string` inside `if (item.hasId())` checks via `TFilled`.
+- **Code-Based Record Loading (`loadByCode`)** — loads a record from the bound table by its unique `code` into the local snapshot, mirroring `load(id)` (resets snapshot on invalid or missing code without hitting the database on invalid input, and preserves local state if the database query rejects).
+- **Automatic Code Normalization & Validation** — registers `CmsVerification.normalizeCode` in `getCreateValidators()`, automatically trimming and validating `code` in both `buildCreateValues()` and `buildUpdateValues()` while preserving inherited `systemStatus` validation rules.
+- **Minimal Schema Constraint** — requires only a `code` column (`CmsDbCodeTable` / `CmsDbCodeData`) without coupling to `name` or `description` columns.
+
+## Methods
+
+### Public Methods
+
+#### `getCode`
+
+Returns the unique `code` of the entity record from the local snapshot. Narrowed to `string` when `hasId()` is `true`.
+
+**Parameters:** None.
+
+**Returns:** `string | undefined` — Unique entity code or `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const code: string = item.getCode()
+}
+```
+
+#### `loadByCode`
+
+Loads an entity record by unique `code` from the database into the local snapshot and clears unsaved changes (`changedData`). If the provided code is blank or contains whitespace, resets the local snapshot without querying the database.
+
+**Parameters:**
+- `code: string` — Unique entity code (trimmed automatically).
+
+**Returns:** `Promise<this>` — Current item instance with updated or reset snapshot.
+
+```typescript
+await item.loadByCode('  origin:system  ')
+if (item.hasId()) {
+  console.log(item.getCode()) // 'origin:system'
+}
+```
+
+### Protected Hooks
+
+#### `getCreateValidators`
+
+Extends `super.getCreateValidators()` with a `code` validator delegating to `CmsVerification.normalizeCode(value)`. Because `CmsDbValuesAbstract.getUpdateValidators()` inherits from `getCreateValidators()`, this validator automatically applies to both create and update payloads while preserving `CmsDbSystemStatusAbstract`'s separate `systemStatus` rules.
+
+**Parameters:** None.
+
+**Returns:** `Record<string, CmsDbUpdateValidator>` — Column validator map including `code` normalization.
+
+```typescript
+const values = item.buildCreateValues({
+  code: '  users:read  '
+})
+// values.code === 'users:read'
+```
+
+#### `getWhereCode`
+
+Builds a Drizzle `eq(this.getBaseTable().code, normalizedCode)` predicate matching the specified or current entity code. Throws an `ErrorCenterError` (`cms-verification:invalidCode`) if the code is blank or contains whitespace.
+
+**Parameters:**
+- `code: string = this.getCode() ?? ''` — Unique entity code; defaults to the current snapshot's code.
+
+**Returns:** `SQL` — Drizzle SQL equality predicate for the `code` column.
+
+```typescript
+const whereClause = this.getWhereCode('users:read')
+```
+
+## Types
+
+### CmsDbCodeTable
+
+- Extends `CmsIdTable`.
+- `code: PgColumn` — Unique record code column.
+
+### CmsDbCodeData
+
+- Extends `CmsDbItemData` (`id`, `systemStatus`, `createdAt`, `updatedAt`).
+- `code: string` — Unique record code.
+
+## Inheritance Hierarchy
+
+- `CmsDbAbstract<TTable>` — Table binding (`getBaseTable`, `getTableColumns`), `CmsDbInstance` injection, and error handling.
+- `CmsDbValuesAbstract<TTable>` — Schema-driven payload filtering, validation, and post-processing.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — Local snapshot, dirty tracking, and CRUD methods.
+- `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Automatic `createdAt` and `updatedAt` management.
+- `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — `systemStatus` getter, synchronous setters (`activate`, `block`, `softDelete`), and enum validation.
+- `CmsDbCodeAbstract<TTable, TData, TFilled>` — Unique `code` getter, `loadByCode()`, `getWhereCode()`, and `code` normalization/validation.

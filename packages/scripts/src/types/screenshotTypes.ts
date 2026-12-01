@@ -42,6 +42,9 @@ export interface ScreenshotOptions {
   /** Additional CLI flags for browser launch / Дополнительные CLI-флаги для запуска браузера */
   args?: string[]
 
+  /** Whether to disable CSS animations and transitions on the page / Отключать ли CSS-анимации и переходы на странице */
+  disableAnimations?: boolean
+
   /** Image output format / Формат сохранения изображения */
   format?: 'png' | 'jpeg' | 'webp'
 
@@ -70,6 +73,9 @@ export const SCREENSHOT_ARGS = [
   '--disable-setuid-sandbox',
   '--disable-dev-shm-usage'
 ]
+
+/** Default flag to disable CSS animations and transitions during screenshots / Флаг отключения CSS-анимаций и переходов при создании скриншотов по умолчанию */
+export const SCREENSHOT_DISABLE_ANIMATIONS = true
 
 /** Default image output format / Стандартный формат вывода скриншотов */
 export const SCREENSHOT_FORMAT = 'webp'

@@ -1,0 +1,99 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbCodeAbstract - Quản lý mã định danh duy nhất (Abstract)'/>
+
+# Lớp CmsDbCodeAbstract
+
+Lớp `CmsDbCodeAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbSystemStatusAbstract<TTable, TData, ...>` trong `@dxtmisha/cms-api`, bổ sung việc đọc mã định danh duy nhất `code`, thu hẹp kiểu, tải bản ghi theo mã (`loadByCode`), tạo biểu thức so sánh SQL (`getWhereCode`) và chuẩn hóa/xác thực `code` cho dữ liệu tạo mới và cập nhật.
+
+## Các tính năng chính
+
+- **Getter mã định danh có thu hẹp kiểu** — cung cấp `getCode()` và tự động thu hẹp kiểu trả về thành `string` bên trong khối `if (item.hasId())` qua `TFilled`.
+- **Tải bản ghi theo mã (`loadByCode`)** — tải bản ghi từ bảng đã gắn theo mã duy nhất `code` vào bản chụp cục bộ tương tự `load(id)` (đặt lại bản chụp mà không truy vấn CSDL khi mã không hợp lệ và giữ nguyên trạng thái cục bộ nếu truy vấn CSDL gặp lỗi).
+- **Tự động chuẩn hóa và xác thực `code`** — đăng ký `CmsVerification.normalizeCode` trong `getCreateValidators()`, giúp `code` tự động được loại bỏ khoảng trắng thừa và kiểm tra trong cả `buildCreateValues()` lẫn `buildUpdateValues()` mà vẫn giữ nguyên quy tắc xác thực `systemStatus`.
+- **Ràng buộc schema tối giản** — chỉ yêu cầu cột `code` (`CmsDbCodeTable` / `CmsDbCodeData`) mà không phụ thuộc vào cột `name` hay `description`.
+
+## Các phương thức
+
+### Các phương thức công khai
+
+#### `getCode`
+
+Trả về mã định danh duy nhất `code` của bản ghi thực thể từ bản chụp cục bộ. Được thu hẹp về `string` khi `hasId()` là `true`.
+
+**Tham số:** Không có.
+
+**Trả về:** `string | undefined` — Mã định danh duy nhất của bản ghi hoặc `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const code: string = item.getCode()
+}
+```
+
+#### `loadByCode`
+
+Tải bản ghi thực thể theo mã duy nhất `code` từ CSDL vào bản chụp cục bộ và xóa danh sách thay đổi chưa lưu (`changedData`). Nếu mã truyền vào rỗng hoặc chứa ký tự khoảng trắng, đặt lại bản chụp cục bộ mà không gọi truy vấn CSDL.
+
+**Tham số:**
+- `code: string` — Mã định danh duy nhất của bản ghi (tự động cắt khoảng trắng đầu/cuối).
+
+**Trả về:** `Promise<this>` — Thực thể hiện tại với bản chụp đã cập nhật hoặc đã đặt lại.
+
+```typescript
+await item.loadByCode('  origin:system  ')
+if (item.hasId()) {
+  console.log(item.getCode()) // 'origin:system'
+}
+```
+
+### Các hook bảo vệ (Protected)
+
+#### `getCreateValidators`
+
+Mở rộng `super.getCreateValidators()` với bộ xác thực `code` ủy quyền cho `CmsVerification.normalizeCode(value)`. Do `CmsDbValuesAbstract.getUpdateValidators()` kế thừa từ `getCreateValidators()`, bộ xác thực này tự động áp dụng cho cả payload tạo mới và cập nhật trong khi vẫn bảo toàn các quy tắc `systemStatus` riêng của `CmsDbSystemStatusAbstract`.
+
+**Tham số:** Không có.
+
+**Trả về:** `Record<string, CmsDbUpdateValidator>` — Bản đồ bộ xác thực cột bao gồm chuẩn hóa `code`.
+
+```typescript
+const values = item.buildCreateValues({
+  code: '  users:read  '
+})
+// values.code === 'users:read'
+```
+
+#### `getWhereCode`
+
+Tạo biểu thức Drizzle `eq(this.getBaseTable().code, normalizedCode)` khớp với mã chỉ định hoặc mã hiện tại của thực thể. Ném `ErrorCenterError` (`cms-verification:invalidCode`) nếu mã rỗng hoặc chứa khoảng trắng.
+
+**Tham số:**
+- `code: string = this.getCode() ?? ''` — Mã định danh duy nhất; mặc định là mã của bản chụp hiện tại.
+
+**Trả về:** `SQL` — Biểu thức so sánh bằng SQL của Drizzle cho cột `code`.
+
+```typescript
+const whereClause = this.getWhereCode('users:read')
+```
+
+## Các kiểu dữ liệu
+
+### CmsDbCodeTable
+
+- Kế thừa `CmsIdTable`.
+- `code: PgColumn` — Cột mã định danh duy nhất của bản ghi.
+
+### CmsDbCodeData
+
+- Kế thừa `CmsDbItemData` (`id`, `systemStatus`, `createdAt`, `updatedAt`).
+- `code: string` — Mã định danh duy nhất của bản ghi.
+
+## Hệ thống phân cấp kế thừa
+
+- `CmsDbAbstract<TTable>` — Gắn bảng (`getBaseTable`, `getTableColumns`), tiêm `CmsDbInstance` và xử lý lỗi.
+- `CmsDbValuesAbstract<TTable>` — Lọc, xác thực và hậu xử lý payload theo schema bảng.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — Bản chụp cục bộ, theo dõi thay đổi và các thao tác CRUD.
+- `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Quản lý tự động `createdAt` và `updatedAt`.
+- `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — Getter `systemStatus`, setter đồng bộ (`activate`, `block`, `softDelete`) và xác thực enum.
+- `CmsDbCodeAbstract<TTable, TData, TFilled>` — Getter mã `code`, `loadByCode()`, `getWhereCode()` và chuẩn hóa/xác thực `code`.

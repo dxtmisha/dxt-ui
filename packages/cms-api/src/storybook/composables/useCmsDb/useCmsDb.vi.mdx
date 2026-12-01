@@ -1,0 +1,45 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Composables/useCmsDb - Thực thể CSDL dùng chung'/>
+
+# `useCmsDb`
+
+Composable cung cấp các hàm quản lý kết nối và vòng đời cơ sở dữ liệu dựa trên một singleton `CmsDbInstance` dùng chung được khởi tạo lười trong `@dxtmisha/cms-api`. Mọi lời gọi `useCmsDb()` trong cùng tiến trình Node.js đều trả về các hàm gắn với cùng một thực thể `CmsDbInstance`.
+
+## Tính năng chính
+
+- **Truy cập Singleton dùng chung** — khởi tạo lười một `CmsDbInstance` duy nhất ở lần gọi đầu tiên và chia sẻ cho toàn bộ các lớp xử lý CSDL của CMS (bao gồm tham số mặc định `databaseInstance` trong `CmsDbAbstract`).
+- **Kết nối lười (Lazy Connection)** — không mở kết nối PostgreSQL cho đến khi `getCmsDb()` hoặc `cmsDbInstance.get()` được gọi.
+- **Các hàm vòng đời thống nhất** — cung cấp trực tiếp các hàm cấu hình chuỗi kết nối (`setCmsDbConnectionString`), lấy thực thể Drizzle (`getCmsDb`) và đóng client an toàn (`closeCmsDb`).
+
+**Trả về (`UseCmsDbReturn`):**
+- `cmsDbInstance: CmsDbInstance` — Thực thể `CmsDbInstance` dùng chung đang được quản lý.
+- `getCmsDb: () => CmsDb` — Trả về thực thể cơ sở dữ liệu Drizzle PostgreSQL, khởi tạo lười khi cần.
+- `setCmsDbConnectionString: (connectionString?: string) => void` — Cập nhật chuỗi kết nối PostgreSQL trên `CmsDbInstance` dùng chung, tự động đóng client cũ chạy nền khi URI thay đổi.
+- `closeCmsDb: () => Promise<void>` — Đóng kết nối client PostgreSQL nền một cách an toàn và chờ mọi tiến trình đóng đang chạy hoàn tất.
+
+## Ví dụ
+
+```typescript
+import { useCmsDb } from '@dxtmisha/cms-api'
+
+const {
+  cmsDbInstance,
+  setCmsDbConnectionString,
+  getCmsDb,
+  closeCmsDb
+} = useCmsDb()
+
+// Cấu hình chuỗi kết nối PostgreSQL khi khởi động máy chủ
+setCmsDbConnectionString(process.env.DATABASE_URL)
+
+// Khởi tạo lười và lấy thực thể cơ sở dữ liệu Drizzle
+const database = getCmsDb()
+
+// Đóng kết nối an toàn khi tắt tiến trình
+await closeCmsDb()
+```
+
+## Kiến trúc
+
+`useCmsDb` lưu giữ một tham chiếu `CmsDbInstance` duy nhất ở phạm vi module và tạo ra ở lần gọi đầu tiên. Các lớp cơ sở như `CmsDbAbstract` dùng `useCmsDb().cmsDbInstance` làm giá trị mặc định cho tham số `databaseInstance`, đồng thời vẫn cho phép truyền riêng `new CmsDbInstance(...)` để cách ly hoàn toàn trong ứng dụng hoặc kiểm thử đơn vị.

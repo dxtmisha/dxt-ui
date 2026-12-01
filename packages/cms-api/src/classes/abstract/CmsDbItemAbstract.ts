@@ -129,7 +129,7 @@ export abstract class CmsDbItemAbstract<
     const updatedRecord = hasKeys(values)
       ? await CmsDbQuery.update<TData, TTable>(
           this.databaseInstance.get(),
-          this.table,
+          this.getBaseTable(),
           this.getWhereId(),
           values,
           this.errorGroup
@@ -178,12 +178,14 @@ export abstract class CmsDbItemAbstract<
     }
 
     const values = this.buildCreateValues(this.getData())
-    const createdRecord = await CmsDbQuery.insert<TData, TTable>(
-      this.databaseInstance.get(),
-      this.table,
-      values,
-      this.errorGroup
-    )
+    const createdRecord = hasKeys(values)
+      ? await CmsDbQuery.insert<TData, TTable>(
+          this.databaseInstance.get(),
+          this.getBaseTable(),
+          values,
+          this.errorGroup
+        )
+      : undefined
 
     if (!createdRecord) {
       ErrorCenterThrow.on({

@@ -1,0 +1,91 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbBasicInfoAbstract - Basic Info Management (Abstract)'/>
+
+# CmsDbBasicInfoAbstract Class
+
+The `CmsDbBasicInfoAbstract` class is an **Abstract Base Class** extending `CmsDbCodeAbstract<TTable, TData, ...>` in `@dxtmisha/cms-api` that adds `name` and `description` getters, type narrowing via `TFilled`, and column normalization/validation for create and update payloads.
+
+## Key Features
+
+- **Type-Narrowed Basic Info Getters** — exposes `getName()` and `getDescription()`, narrowing their return types to `string` and `string | null` inside `if (item.hasId())` checks via `TFilled`.
+- **Automatic Name & Description Normalization** — registers `CmsVerification.normalizeName` and `CmsVerification.normalizeOptionalText` in `getCreateValidators()`, automatically validating and normalizing `name` and `description` in both `buildCreateValues()` and `buildUpdateValues()`.
+- **Explicit Description Clearing** — accepts blank strings or `null` for `description` and normalizes them to `null`, allowing callers to clear existing descriptions during updates while rejecting blank or non-string `name` values before querying the database.
+- **Full Hierarchy Composition** — preserves inherited `code`, `systemStatus`, and `createdAt` / `updatedAt` rules without overriding parent hooks.
+
+## Methods
+
+### Public Methods
+
+#### `getName`
+
+Returns the display name or translation key of the entity record from the local snapshot. Narrowed to `string` when `hasId()` is `true`.
+
+**Parameters:** None.
+
+**Returns:** `string | undefined` — Entity display name or `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const name: string = item.getName()
+}
+```
+
+#### `getDescription`
+
+Returns the optional entity description or `null` from the local snapshot. Narrowed to `string | null` when `hasId()` is `true`.
+
+**Parameters:** None.
+
+**Returns:** `string | null | undefined` — Entity description, `null`, or `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const description: string | null = item.getDescription()
+}
+```
+
+### Protected Hooks
+
+#### `getCreateValidators`
+
+Extends `super.getCreateValidators()` with `name` (`CmsVerification.normalizeName`) and `description` (`CmsVerification.normalizeOptionalText`) validators. Because `CmsDbValuesAbstract.getUpdateValidators()` inherits from `getCreateValidators()`, both validators automatically apply to create and update payloads alongside inherited `code` and `systemStatus` rules.
+
+**Parameters:** None.
+
+**Returns:** `Record<string, CmsDbUpdateValidator>` — Column validator map including `name` and `description` normalization.
+
+```typescript
+const values = item.buildCreateValues({
+  code: '  origin:api  ',
+  name: '  API Origin  ',
+  description: '   '
+})
+// values.code === 'origin:api'
+// values.name === 'API Origin'
+// values.description === null
+```
+
+## Types
+
+### CmsCodeTable
+
+- Extends `CmsDbCodeTable` (`id`, `systemStatus`, `createdAt?`, `updatedAt?`, `code`).
+- `name: PgColumn` — Display name or translation key column.
+- `description: PgColumn` — Optional description column.
+
+### CmsDbCodeItemData
+
+- Extends `CmsDbCodeData` (`id`, `systemStatus`, `createdAt`, `updatedAt`, `code`).
+- `name: string` — Display name or translation key.
+- `description: string | null` — Optional description or `null`.
+
+## Inheritance Hierarchy
+
+- `CmsDbAbstract<TTable>` — Table binding (`getBaseTable`, `getTableColumns`), `CmsDbInstance` injection, and error handling.
+- `CmsDbValuesAbstract<TTable>` — Schema-driven payload filtering, validation, and post-processing.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — Local snapshot, dirty tracking, and CRUD methods.
+- `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Automatic `createdAt` and `updatedAt` management.
+- `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — `systemStatus` getter, synchronous setters (`activate`, `block`, `softDelete`), and enum validation.
+- `CmsDbCodeAbstract<TTable, TData, TFilled>` — Unique `code` getter, `loadByCode()`, `getWhereCode()`, and `code` normalization/validation.
+- `CmsDbBasicInfoAbstract<TTable, TData, TFilled>` — `name` and `description` getters and normalization/validation.

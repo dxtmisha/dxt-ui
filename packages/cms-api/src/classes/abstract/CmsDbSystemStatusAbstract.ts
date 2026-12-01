@@ -6,10 +6,13 @@ import {
   CmsSystemStatus
 } from '../../types/cmsDbTypes'
 
+/** Set of valid CMS system statuses / Набор допустимых системных статусов CMS */
+const SYSTEM_STATUS_SET = /* #__PURE__ */ new Set<unknown>(/* #__PURE__ */ Object.values(CmsSystemStatus))
+
 /**
- * Abstract base class extending CmsDbTimestampAbstract with `systemStatus` management, lifecycle transitions, and default status population.
+ * Abstract base class extending CmsDbTimestampAbstract with `systemStatus` management, synchronous status setters, and status validation.
  *
- * Абстрактный базовый класс, расширяющий CmsDbTimestampAbstract управлением системным статусом `systemStatus`, переходами жизненного цикла и заполнением статуса по умолчанию.
+ * Абстрактный базовый класс, расширяющий CmsDbTimestampAbstract управлением системным статусом `systemStatus`, синхронными методами смены статуса и валидацией статуса.
  */
 export abstract class CmsDbSystemStatusAbstract<
   TTable extends CmsIdTable = CmsIdTable,
@@ -33,33 +36,39 @@ export abstract class CmsDbSystemStatusAbstract<
   }
 
   /**
-   * Marks this entity as active (`systemStatus = 'active'`).
+   * Marks this entity as active (`systemStatus = CmsSystemStatus.active`) in the local snapshot.
+   * Call `save()`, `update()`, or `create()` to persist the change to the database.
    *
-   * Переводит запись в активный системный статус (`systemStatus = 'active'`).
+   * Устанавливает активный системный статус (`systemStatus = CmsSystemStatus.active`) в локальном снимке.
+   * Вызовите `save()`, `update()` или `create()` для сохранения изменения в базе данных.
    * @returns Current item instance / Текущий экземпляр сущности
    */
-  async activate(): Promise<this> {
-    return this.updateSystemStatus(CmsSystemStatus.active)
+  activate(): this {
+    return this.setSystemStatus(CmsSystemStatus.active)
   }
 
   /**
-   * Marks this entity as blocked (`systemStatus = CmsSystemStatus.blocked`).
+   * Marks this entity as blocked (`systemStatus = CmsSystemStatus.blocked`) in the local snapshot.
+   * Call `save()`, `update()`, or `create()` to persist the change to the database.
    *
-   * Переводит запись в заблокированный системный статус (`systemStatus = CmsSystemStatus.blocked`).
+   * Устанавливает заблокированный системный статус (`systemStatus = CmsSystemStatus.blocked`) в локальном снимке.
+   * Вызовите `save()`, `update()` или `create()` для сохранения изменения в базе данных.
    * @returns Current item instance / Текущий экземпляр сущности
    */
-  async block(): Promise<this> {
-    return this.updateSystemStatus(CmsSystemStatus.blocked)
+  block(): this {
+    return this.setSystemStatus(CmsSystemStatus.blocked)
   }
 
   /**
-   * Marks this entity as soft-deleted (`systemStatus = CmsSystemStatus.deleted`).
+   * Marks this entity as soft-deleted (`systemStatus = CmsSystemStatus.deleted`) in the local snapshot.
+   * Call `save()`, `update()`, or `create()` to persist the change to the database.
    *
-   * Помечает запись как мягко удалённую (`systemStatus = CmsSystemStatus.deleted`).
+   * Помечает запись как мягко удалённую (`systemStatus = CmsSystemStatus.deleted`) в локальном снимке.
+   * Вызовите `save()`, `update()` или `create()` для сохранения изменения в базе данных.
    * @returns Current item instance / Текущий экземпляр сущности
    */
-  async softDelete(): Promise<this> {
-    return this.updateSystemStatus(CmsSystemStatus.deleted)
+  softDelete(): this {
+    return this.setSystemStatus(CmsSystemStatus.deleted)
   }
 
   /**
@@ -70,11 +79,11 @@ export abstract class CmsDbSystemStatusAbstract<
    * @returns True if the value is a valid system status / True, если значение является допустимым системным статусом
    */
   protected isSystemStatus(value: unknown): value is CmsSystemStatus {
-    return Object.values(CmsSystemStatus).includes(value as CmsSystemStatus)
+    return SYSTEM_STATUS_SET.has(value)
   }
 
   /**
-   * Returns column validators including `systemStatus` validation for create payloads, defaulting invalid values to `CmsSystemStatus.active`.
+   * Returns column validators including `systemStatus` validation for create payloads, falling back to `CmsSystemStatus.active` on invalid values.
    *
    * Возвращает валидаторы колонок для создания записи, подставляя `CmsSystemStatus.active` при недопустимом значении `systemStatus`.
    * @returns Column validator map / Карта валидаторов по имени колонки
@@ -100,16 +109,15 @@ export abstract class CmsDbSystemStatusAbstract<
   }
 
   /**
-   * Updates the `systemStatus` of this entity record in the database through `update()` and refreshes the local snapshot.
+   * Updates `systemStatus` in the local snapshot and tracks it as an unsaved change via `setData()`.
    *
-   * Обновляет `systemStatus` текущей записи в базе данных через метод `update()` и обновляет локальный снимок.
+   * Обновляет `systemStatus` в локальном снимке и фиксирует его как несохранённое изменение через `setData()`.
    * @param systemStatus Target system status / Целевой системный статус
    * @returns Current item instance / Текущий экземпляр сущности
    */
-  private async updateSystemStatus(
+  private setSystemStatus(
     systemStatus: CmsSystemStatus
-  ): Promise<this> {
+  ): this {
     return this.setData({ systemStatus } as Partial<TData>)
-      .update()
   }
 }

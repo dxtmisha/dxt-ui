@@ -1,0 +1,45 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Composables/useCmsDb - Общий экземпляр БД'/>
+
+# `useCmsDb`
+
+Композабл, предоставляющий методы управления подключением и жизненным циклом базы данных поверх лениво инициализируемого общего синглтона `CmsDbInstance` в `@dxtmisha/cms-api`. Все вызовы `useCmsDb()` в рамках одного процесса Node.js возвращают обработчики, привязанные к одному и тому же экземпляру `CmsDbInstance`.
+
+## Ключевые особенности
+
+- **Общий синглтон** — лениво создаёт единый `CmsDbInstance` при первом вызове и разделяет его между всеми обработчиками БД CMS (включая значение по умолчанию `databaseInstance` в `CmsDbAbstract`).
+- **Ленивое подключение** — не открывает соединение с PostgreSQL до первого вызова `getCmsDb()` или `cmsDbInstance.get()`.
+- **Единые хелперы жизненного цикла** — предоставляет прямые функции для установки строки подключения (`setCmsDbConnectionString`), получения экземпляра Drizzle (`getCmsDb`) и корректного закрытия клиента (`closeCmsDb`).
+
+**Возвращает (`UseCmsDbReturn`):**
+- `cmsDbInstance: CmsDbInstance` — управляемый общий экземпляр класса `CmsDbInstance`.
+- `getCmsDb: () => CmsDb` — возвращает управляемый экземпляр базы данных Drizzle PostgreSQL, лениво создавая его при необходимости.
+- `setCmsDbConnectionString: (connectionString?: string) => void` — обновляет строку подключения PostgreSQL в общем `CmsDbInstance`, закрывая предыдущий активный клиент в фоне при изменении URI.
+- `closeCmsDb: () => Promise<void>` — корректно закрывает базовое клиентское соединение PostgreSQL и дожидается завершения активных фоновых закрытий.
+
+## Пример
+
+```typescript
+import { useCmsDb } from '@dxtmisha/cms-api'
+
+const {
+  cmsDbInstance,
+  setCmsDbConnectionString,
+  getCmsDb,
+  closeCmsDb
+} = useCmsDb()
+
+// Настройка строки подключения PostgreSQL при старте сервера
+setCmsDbConnectionString(process.env.DATABASE_URL)
+
+// Ленивое получение экземпляра Drizzle БД
+const database = getCmsDb()
+
+// Корректное закрытие при завершении процесса
+await closeCmsDb()
+```
+
+## Архитектура
+
+`useCmsDb` хранит ссылку на единственный `CmsDbInstance` на уровне модуля, создавая его при первом обращении. Базовые классы, такие как `CmsDbAbstract`, используют `useCmsDb().cmsDbInstance` как значение по умолчанию для параметра `databaseInstance`, сохраняя при этом возможность явно передавать изолированные экземпляры `new CmsDbInstance(...)` в коде и тестах.

@@ -1,0 +1,110 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbInstance - Vòng đời thực thể CSDL'/>
+
+# Lớp CmsDbInstance
+
+Lớp `CmsDbInstance` quản lý thực thể cơ sở dữ liệu Drizzle PostgreSQL được khởi tạo lười (lazy) cho CMS cùng toàn bộ vòng đời kết nối trong `@dxtmisha/cms-api`. Lớp sẽ tạo client `postgres` nền thông qua `CmsDbQuery.create()` ở lần truy cập đầu tiên, lưu vào bộ nhớ đệm cho các truy vấn tiếp theo và đóng kết nối an toàn khi chuỗi kết nối thay đổi hoặc khi gọi `close()`.
+
+## Các tính năng chính
+
+- **Khởi tạo lười (Lazy Initialization)** — trì hoãn việc mở kết nối PostgreSQL cho đến lần gọi `get()` đầu tiên, tránh mở kết nối thừa khi nạp module.
+- **Cấu hình trì hoãn** — chấp nhận `connectionString` tùy chọn trong hàm khởi tạo hoặc cập nhật sau thông qua phương thức nối chuỗi `setConnectionString()`.
+- **Kết nối lại an toàn khi đổi URI** — khi thay đổi `connectionString`, client trước đó sẽ được tách ra và đóng chạy nền (không gây unhandled promise rejection) và một thực thể mới sẽ được tạo ở lần gọi `get()` kế tiếp.
+- **Rào chắn đóng đồng thời (Close Barrier)** — theo dõi các tiến trình đóng đang chạy thông qua promise nội bộ để các lần gọi `close()` đồng thời hoặc nối tiếp đều chờ toàn bộ client đã tách đóng hoàn tất.
+- **Định tuyến lỗi an toàn, không rò rỉ thông tin đăng nhập** — báo lỗi chuỗi kết nối thiếu/rỗng và lỗi đóng client qua `ErrorCenterThrow` (`group: 'cms-db'`, `code: 'connection'`) mà không làm lộ mật khẩu trong URI vào dữ liệu lỗi.
+- **Cách ly giữa các thực thể** — trạng thái được lưu hoàn toàn cục bộ trong từng thực thể, thuận tiện cho kiểm thử và môi trường đa cơ sở dữ liệu.
+
+## Các phương thức
+
+### Hàm khởi tạo
+
+#### `new CmsDbInstance`
+
+Tạo một trình quản lý thực thể cơ sở dữ liệu CMS mới mà chưa mở kết nối mạng cho đến khi `get()` được gọi.
+
+**Tham số:**
+- `connectionString?: string` — Chuỗi kết nối (URI) PostgreSQL tùy chọn.
+
+**Trả về:** `CmsDbInstance` — Trình quản lý thực thể cơ sở dữ liệu mới.
+
+```typescript
+import { CmsDbInstance } from '@dxtmisha/cms-api'
+
+const dbInstance = new CmsDbInstance('postgres://user:password@localhost:5432/cms')
+```
+
+### Trạng thái và truy cập
+
+#### `has`
+
+Kiểm tra xem thực thể cơ sở dữ liệu Drizzle được quản lý đã được khởi tạo và lưu đệm hay chưa.
+
+**Tham số:** Không có.
+
+**Trả về:** `boolean` — `true` nếu đã được khởi tạo và đang được lưu đệm, ngược lại là `false`.
+
+```typescript
+if (!dbInstance.has()) {
+  console.log('Kết nối cơ sở dữ liệu chưa được mở')
+}
+```
+
+#### `get`
+
+Trả về thực thể cơ sở dữ liệu Drizzle CMS đã lưu đệm, khởi tạo lười qua `CmsDbQuery.create(connectionString)` ở lần truy cập đầu tiên. Ném `ErrorCenterError` (`group: 'cms-db'`, `code: 'connection'`) khi `connectionString` bị thiếu hoặc rỗng (`!isFilled(connectionString)`).
+
+**Tham số:** Không có.
+
+**Trả về:** `CmsDb` — Thực thể cơ sở dữ liệu Drizzle PostgreSQL đã gắn kiểu.
+
+```typescript
+import { CmsDbInstance } from '@dxtmisha/cms-api'
+
+const dbInstance = new CmsDbInstance(process.env.DATABASE_URL)
+const database = dbInstance.get()
+```
+
+### Cấu hình và vòng đời
+
+#### `setConnectionString`
+
+Cập nhật chuỗi kết nối PostgreSQL. Khi URI mới khác với giá trị hiện tại, thực thể đang lưu đệm sẽ được tách ra và đóng chạy nền mà không gây lỗi rejection chưa được xử lý. Gọi lại với cùng một URI sẽ giữ nguyên thực thể đang lưu đệm.
+
+**Tham số:**
+- `connectionString?: string` — Chuỗi kết nối PostgreSQL mới, hoặc `undefined` để xóa cấu hình.
+
+**Trả về:** `this` — Thực thể `CmsDbInstance` hiện tại để hỗ trợ gọi nối chuỗi.
+
+```typescript
+const dbInstance = new CmsDbInstance()
+  .setConnectionString('postgres://user:password@localhost:5432/cms')
+
+const database = dbInstance.get()
+```
+
+#### `close`
+
+Đóng client PostgreSQL nền (`$client.end()`) của thực thể đang lưu đệm và chờ mọi tiến trình đóng chạy nền trước đó hoàn tất (ví dụ từ `setConnectionString()` hoặc các lần gọi `close()` đồng thời). Lỗi khi đóng client được định tuyến qua `ErrorCenterThrow.handle()` với `group: 'cms-db'`, `code: 'connection'` và giữ nguyên `Error.cause`.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<void>` — Hoàn tất sau khi kết nối hiện tại và mọi kết nối client đã tách trước đó đều đã đóng xong.
+
+```typescript
+await dbInstance.close()
+```
+
+## Các kiểu dữ liệu
+
+### CmsDb
+
+- `PostgresJsDatabase<typeof cmsSchema> & { $client?: Sql }` — Thực thể cơ sở dữ liệu Drizzle PostgreSQL gắn với `cmsSchema`, tùy chọn cung cấp client `postgres.js` nền để đóng kết nối an toàn qua `$client.end()`.
+
+## Vòng đời kết nối và xử lý đồng thời
+
+`CmsDbInstance` đảm bảo cơ chế đóng kết nối nhất quán khi cấu hình lại nhanh hoặc tắt đồng thời:
+
+1. **Tách thực thể tức thì**: `close()` xóa `this.instance = undefined` một cách đồng bộ trước khi `await $client.end()`, đảm bảo các lệnh `close()` đồng thời không gọi `end()` hai lần trên cùng một client.
+2. **Đóng song song và rào chắn chờ**: Nếu client trước đó vẫn đang đóng chạy nền sau `setConnectionString()`, lệnh `close()` mới sẽ bắt đầu đóng client mới song song ngay lập tức và giữ rào chắn nội bộ cho tới khi mọi client đóng xong.
+3. **Khôi phục sau lỗi**: Nếu `CmsDbQuery.create()` ném lỗi trong `get()`, trạng thái lỗi không bị lưu đệm, cho phép khôi phục ngay sau khi thiết lập lại URI hợp lệ.

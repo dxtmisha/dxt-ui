@@ -31,8 +31,12 @@ class TestCmsDb<TTable extends CmsIdTable = typeof permissions> extends CmsDbAbs
     return this.hasColumn(name)
   }
 
-  getTable(): CmsIdTable {
+  getTable(): TTable {
     return this.getBaseTable()
+  }
+
+  getColumns(): TTable['_']['columns'] {
+    return this.getTableColumns()
   }
 
   getDatabaseInstance(): CmsDbInstance {
@@ -58,7 +62,9 @@ describe('CmsDbAbstract', () => {
 
       expect(entity.getTable()).toBe(permissions)
       expect(entity.getDatabaseInstance()).toBe(dbInstance)
-      expectTypeOf(entity.getTable()).toEqualTypeOf<CmsIdTable>()
+      expect(Object.keys(entity.getColumns())).toContain('id')
+      expect(Object.keys(entity.getColumns())).toContain('code')
+      expectTypeOf(entity.getTable()).toEqualTypeOf<typeof permissions>()
       expectTypeOf(entity.checkColumn('id')).toEqualTypeOf<boolean>()
     })
 

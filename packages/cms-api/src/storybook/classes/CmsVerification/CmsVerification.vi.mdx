@@ -1,0 +1,124 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsVerification - Xác thực dữ liệu nghiệp vụ (Static)'/>
+
+# Lớp CmsVerification
+
+Lớp `CmsVerification` là **Lớp tiện ích tĩnh** trong `@dxtmisha/cms-api` dùng để xác thực và chuẩn hóa dữ liệu đầu vào nghiệp vụ của CMS (định danh, mã thực thể, tên hiển thị, trường văn bản tùy chọn và các biểu thức kiểm tra tùy chỉnh), tích hợp báo lỗi tập trung qua `ErrorCenterThrow` trong nhóm `CMS_VERIFICATION_ERROR_GROUP` (`'cms-verification'`).
+
+## Các tính năng chính
+
+- **Chế độ ném lỗi hoặc kiểm tra linh hoạt (`isError`)** — mọi phương thức đều hỗ trợ ném `ErrorCenterError` khi `isError = true` (mặc định) hoặc trả về giá trị dự phòng an toàn (`false`, `''`, `null`) không tác dụng phụ khi `isError = false`.
+- **TypeScript Type Guard (`isPositiveInteger`)** — thu hẹp kiểu `unknown` thành số nguyên dương an toàn (`number`).
+- **Mã lỗi nghiệp vụ chuẩn hóa** — báo cáo các mã lỗi thống nhất (`invalidId`, `invalidCode`, `invalidName`, `invalid`) kèm `details` có cấu trúc thông qua `ErrorCenterThrow.on()`.
+- **Chuẩn hóa khoảng trắng và giá trị nullish** — nhất quán cắt khoảng trắng đầu cuối, cấm khoảng trắng trong mã thực thể và chuẩn hóa văn bản tùy chọn qua `toOptionalText()`.
+
+## Các phương thức
+
+### Xác thực và chuẩn hóa
+
+#### `CmsVerification.isPositiveInteger`
+
+Kiểm tra xem giá trị có phải là số nguyên dương an toàn (`> 0` và `<= Number.MAX_SAFE_INTEGER`) hay không và tùy chọn báo lỗi `cms-verification:invalidId` khi không hợp lệ.
+
+**Tham số:**
+- `value?: unknown` — Giá trị cần kiểm tra.
+- `isError: boolean = true` — Có ném `ErrorCenterError` khi xác thực thất bại hay không.
+
+**Trả về:** `value is number` — `true` nếu là số nguyên dương an toàn, ngược lại là `false`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.isPositiveInteger(42) // true
+CmsVerification.isPositiveInteger(0, false) // false (không ném lỗi)
+CmsVerification.isPositiveInteger(-1) // ném ErrorCenterError (cms-verification:invalidId)
+```
+
+#### `CmsVerification.normalizeCode`
+
+Cắt khoảng trắng đầu cuối và xác thực mã thực thể duy nhất không rỗng và không chứa ký tự khoảng trắng. Báo lỗi `cms-verification:invalidCode` khi thất bại và `isError` là `true`.
+
+**Tham số:**
+- `code?: unknown` — Giá trị mã thực thể thô.
+- `isError: boolean = true` — Có ném `ErrorCenterError` khi xác thực thất bại hay không.
+
+**Trả về:** `string` — Mã hợp lệ đã cắt khoảng trắng, hoặc `''` khi không hợp lệ và `isError` là `false`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeCode('  users:read  ') // 'users:read'
+CmsVerification.normalizeCode('bad code', false) // ''
+```
+
+#### `CmsVerification.normalizeName`
+
+Cắt khoảng trắng đầu cuối và xác thực tên hiển thị của thực thể. Khi `isRequired` là `true`, từ chối giá trị rỗng hoặc không phải chuỗi và báo lỗi `cms-verification:invalidName` nếu `isError` được bật.
+
+**Tham số:**
+- `name?: unknown` — Tên hiển thị thô của thực thể.
+- `isRequired: boolean = true` — Có bắt buộc tên không rỗng hay không.
+- `isError: boolean = true` — Có ném `ErrorCenterError` khi xác thực thất bại hay không.
+
+**Trả về:** `string` — Tên đã chuẩn hóa, hoặc `''` khi rỗng và được phép hoặc khi `isError` là `false`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeName('  Admin Role  ') // 'Admin Role'
+CmsVerification.normalizeName('   ', false) // ''
+```
+
+#### `CmsVerification.normalizeOptionalText`
+
+Chuẩn hóa trường văn bản tùy chọn của CMS qua `toOptionalText()`: giữ nguyên `undefined`, cắt khoảng trắng chuỗi không rỗng và chuyển chuỗi trắng hoặc giá trị không phải chuỗi thành `null`. Khi `isRequired` là `true`, kiểm tra kết quả là chuỗi không rỗng (báo lỗi `cms-verification:invalid` nếu `isError` là `true`, hoặc trả về `null` nếu `isError` là `false`).
+
+**Tham số:**
+- `value?: unknown` — Giá trị văn bản tùy chọn thô.
+- `isRequired: boolean = false` — Có bắt buộc chuỗi không rỗng hay không.
+- `isError: boolean = true` — Có ném `ErrorCenterError` khi xác thực thất bại hay không.
+
+**Trả về:** `string | null | undefined` — Chuỗi đã cắt khoảng trắng, `null`, hoặc `undefined`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeOptionalText(undefined) // undefined
+CmsVerification.normalizeOptionalText('   ') // null
+CmsVerification.normalizeOptionalText('  Description  ') // 'Description'
+```
+
+#### `CmsVerification.verify`
+
+Đánh giá một giá trị boolean hoặc hàm predicate thông qua `executeFunction()` và báo lỗi thuộc nhóm `CMS_VERIFICATION_ERROR_GROUP` qua `ErrorCenterThrow.on()` khi kết quả là `false` và `isError` là `true`.
+
+**Tham số:**
+- `isError: boolean = true` — Có ném `ErrorCenterError` khi thất bại hay không.
+- `callback: boolean | (() => boolean) = false` — Biểu thức boolean hoặc hàm predicate cần kiểm tra.
+- `options?: ErrorOptions` — Tùy chọn chuẩn của `Error` (như `{ cause }`).
+- `code: string = 'invalid'` — Mã lỗi trong nhóm `CMS_VERIFICATION_ERROR_GROUP`.
+- `details?: D` — Dữ liệu chi tiết tùy chọn đính kèm lỗi.
+
+**Trả về:** `boolean` — `true` nếu xác thực thành công, ngược lại là `false`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.verify(
+  true,
+  () => record.code.length <= 64,
+  undefined,
+  'invalidCode',
+  { code: record.code }
+)
+```
+
+## Các mã lỗi
+
+Mọi lỗi do `CmsVerification` báo cáo đều thuộc nhóm `CMS_VERIFICATION_ERROR_GROUP` (`'cms-verification'`):
+
+- `'invalidId'` — Giá trị không phải số nguyên dương an toàn (`details: { id }`).
+- `'invalidCode'` — Mã thực thể bị rỗng hoặc chứa khoảng trắng (`details: { code }`).
+- `'invalidName'` — Tên hiển thị bắt buộc bị rỗng (`details: { name }`).
+- `'invalid'` — Lỗi xác thực chung (`details: { value }` hoặc `details` tùy chỉnh).

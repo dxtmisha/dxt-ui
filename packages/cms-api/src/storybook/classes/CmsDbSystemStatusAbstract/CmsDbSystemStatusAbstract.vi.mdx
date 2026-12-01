@@ -1,0 +1,139 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbSystemStatusAbstract - Quản lý trạng thái hệ thống (Abstract)'/>
+
+# Lớp CmsDbSystemStatusAbstract
+
+Lớp `CmsDbSystemStatusAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbTimestampAbstract<TTable, TData, ...>` trong `@dxtmisha/cms-api`, bổ sung getter `systemStatus`, thu hẹp kiểu, các phương thức đặt trạng thái đồng bộ có thể nối chuỗi (`activate`, `block`, `softDelete`) và xác thực trạng thái khi tạo mới hoặc cập nhật bản ghi.
+
+## Các tính năng chính
+
+- **Getter trạng thái có thu hẹp kiểu** — cung cấp `getSystemStatus()` và tự động thu hẹp kiểu trả về thành `CmsSystemStatus` bên trong khối `if (item.hasId())` qua `TFilled`.
+- **Chuyển trạng thái đồng bộ nối chuỗi** — `activate()`, `block()` và `softDelete()` cập nhật `systemStatus` cục bộ qua `setData()` mà không tự phát sinh truy vấn CSDL ngầm, cho phép gộp nhiều thay đổi vào một lần gọi `save()`, `update()` hoặc `create()` duy nhất.
+- **Kiểm tra trạng thái không cấp phát thừa (`isSystemStatus`)** — xác thực giá trị với độ phức tạp `O(1)` qua `Set` dựng sẵn các giá trị `CmsSystemStatus` (`'active'`, `'blocked'`, `'deleted'`).
+- **Xác thực cho `create` và `update`** — chuẩn hóa giá trị `systemStatus` không hợp lệ về `CmsSystemStatus.active` khi tạo mới và loại bỏ giá trị không hợp lệ khi cập nhật (phối hợp mượt mà với cơ chế chặn `UPDATE` rỗng).
+
+## Các phương thức
+
+### Các getter và setter trạng thái công khai
+
+#### `getSystemStatus`
+
+Trả về `systemStatus` của bản ghi thực thể từ bản chụp cục bộ. Được thu hẹp về `CmsSystemStatus` khi `hasId()` là `true`.
+
+**Tham số:** Không có.
+
+**Trả về:** `CmsSystemStatus | undefined` — Trạng thái hệ thống hoặc `undefined`.
+
+```typescript
+if (item.hasId()) {
+  const status: CmsSystemStatus = item.getSystemStatus()
+}
+```
+
+#### `activate`
+
+Đặt `systemStatus = CmsSystemStatus.active` trong bản chụp cục bộ qua `setData()`. Gọi `save()`, `update()` hoặc `create()` để lưu thay đổi xuống CSDL.
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể hiện tại để hỗ trợ gọi nối chuỗi.
+
+```typescript
+await item.activate().save()
+```
+
+#### `block`
+
+Đặt `systemStatus = CmsSystemStatus.blocked` trong bản chụp cục bộ qua `setData()`. Gọi `save()`, `update()` hoặc `create()` để lưu thay đổi xuống CSDL.
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể hiện tại để hỗ trợ gọi nối chuỗi.
+
+```typescript
+await item.setData({ name: 'Suspended Account' }).block().save()
+```
+
+#### `softDelete`
+
+Đặt `systemStatus = CmsSystemStatus.deleted` trong bản chụp cục bộ qua `setData()`. Gọi `save()`, `update()` hoặc `create()` để lưu thay đổi xuống CSDL.
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể hiện tại để hỗ trợ gọi nối chuỗi.
+
+```typescript
+await item.softDelete().update()
+```
+
+### Các hook xác thực bảo vệ (Protected)
+
+#### `isSystemStatus`
+
+Kiểm tra xem một giá trị bất kỳ có thuộc `CmsSystemStatus` (`'active'`, `'blocked'` hoặc `'deleted'`) hay không. Hoạt động như một TypeScript type guard.
+
+**Tham số:**
+- `value: unknown` — Giá trị cần kiểm tra.
+
+**Trả về:** `value is CmsSystemStatus` — `true` nếu là trạng thái hệ thống hợp lệ, ngược lại là `false`.
+
+```typescript
+if (this.isSystemStatus(rawStatus)) {
+  // rawStatus được thu hẹp thành CmsSystemStatus
+}
+```
+
+#### `getCreateValidators`
+
+Mở rộng `super.getCreateValidators()` với bộ xác thực `systemStatus`, giữ nguyên các giá trị `CmsSystemStatus` hợp lệ và tự động chuyển về `CmsSystemStatus.active` khi truyền giá trị không hợp lệ.
+
+**Tham số:** Không có.
+
+**Trả về:** `Record<string, CmsDbUpdateValidator>` — Bản đồ bộ xác thực cột cho payload tạo mới.
+
+```typescript
+const values = item.buildCreateValues({
+  name: 'New Record',
+  systemStatus: 'invalid' as CmsSystemStatus
+})
+// values.systemStatus === CmsSystemStatus.active
+```
+
+#### `getUpdateValidators`
+
+Mở rộng `super.getUpdateValidators()` với bộ xác thực `systemStatus`, giữ nguyên giá trị `CmsSystemStatus` hợp lệ và trả về `undefined` (bỏ qua cột) khi truyền giá trị không hợp lệ.
+
+**Tham số:** Không có.
+
+**Trả về:** `Record<string, CmsDbUpdateValidator>` — Bản đồ bộ xác thực cột cho payload cập nhật.
+
+```typescript
+const values = item.buildUpdateValues({
+  systemStatus: 'invalid' as CmsSystemStatus
+})
+// values === {} (trạng thái không hợp lệ bị loại bỏ, không chèn updatedAt)
+```
+
+## Các kiểu dữ liệu
+
+### CmsSystemStatus
+
+- `CmsSystemStatus.active = 'active'` — Trạng thái bản ghi đang hoạt động.
+- `CmsSystemStatus.blocked = 'blocked'` — Trạng thái bản ghi bị khóa.
+- `CmsSystemStatus.deleted = 'deleted'` — Trạng thái bản ghi đã xóa mềm.
+
+### CmsDbItemData
+
+- `id: number` — Khóa định danh chính của bản ghi.
+- `systemStatus: CmsSystemStatus` — Trạng thái hệ thống của bản ghi.
+- `createdAt: Date` — Thời điểm tạo bản ghi.
+- `updatedAt: Date` — Thời điểm cập nhật gần nhất.
+
+## Hệ thống phân cấp kế thừa
+
+- `CmsDbAbstract<TTable>` — Gắn bảng, tiêm `CmsDbInstance` và xử lý lỗi.
+- `CmsDbValuesAbstract<TTable>` — Lọc, xác thực và hậu xử lý payload theo schema bảng.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — Bản chụp cục bộ, theo dõi thay đổi và các thao tác CRUD.
+- `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Quản lý tự động `createdAt` và `updatedAt`.
+- `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — Getter `systemStatus`, setter đồng bộ (`activate`, `block`, `softDelete`) và xác thực enum.

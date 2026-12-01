@@ -1,0 +1,124 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsVerification - Валидация доменных данных (Static)'/>
+
+# Класс CmsVerification
+
+Класс `CmsVerification` — это **статический вспомогательный класс** в `@dxtmisha/cms-api` для валидации и нормализации доменных входных данных CMS (идентификаторов, кодов сущностей, названий, необязательных текстовых полей и пользовательских предикатов) с централизованной регистрацией ошибок через `ErrorCenterThrow` в группе `CMS_VERIFICATION_ERROR_GROUP` (`'cms-verification'`).
+
+## Ключевые особенности
+
+- **Единый режим «выбросить или проверить» (`isError`)** — каждый метод может либо выбрасывать `ErrorCenterError` при `isError = true` (по умолчанию), либо возвращать безопасное значение (`false`, `''` или `null`) без побочных эффектов при `isError = false`.
+- **TypeScript Type Guard (`isPositiveInteger`)** — сужает тип `unknown` до положительного безопасного целого числа (`number`).
+- **Стандартизированные коды ошибок** — регистрирует доменные коды (`invalidId`, `invalidCode`, `invalidName`, `invalid`) со структурированным полем `details` через `ErrorCenterThrow.on()`.
+- **Нормализация пробелов и nullish-значений** — единообразно очищает строки, запрещает пробелы внутри кодов сущностей и нормализует необязательный текст через `toOptionalText()`.
+
+## Методы
+
+### Валидация и нормализация
+
+#### `CmsVerification.isPositiveInteger`
+
+Проверяет, является ли значение положительным безопасным целым числом (`> 0` и `<= Number.MAX_SAFE_INTEGER`), и при неудаче регистрирует ошибку `cms-verification:invalidId` (если `isError = true`).
+
+**Параметры:**
+- `value?: unknown` — проверяемое значение.
+- `isError: boolean = true` — нужно ли выбрасывать `ErrorCenterError` при неудачной проверке.
+
+**Возвращает:** `value is number` — `true`, если значение является положительным безопасным целым числом, иначе `false`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.isPositiveInteger(42) // true
+CmsVerification.isPositiveInteger(0, false) // false (без выброса ошибки)
+CmsVerification.isPositiveInteger(-1) // выбрасывает ErrorCenterError (cms-verification:invalidId)
+```
+
+#### `CmsVerification.normalizeCode`
+
+Очищает по краям и проверяет непустой уникальный код сущности без пробельных символов. При ошибке и `isError = true` регистрирует `cms-verification:invalidCode`.
+
+**Параметры:**
+- `code?: unknown` — исходный код сущности.
+- `isError: boolean = true` — нужно ли выбрасывать `ErrorCenterError` при неудачной проверке.
+
+**Возвращает:** `string` — очищенный валидный код или `''` при ошибке и `isError = false`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeCode('  users:read  ') // 'users:read'
+CmsVerification.normalizeCode('bad code', false) // ''
+```
+
+#### `CmsVerification.normalizeName`
+
+Очищает по краям и проверяет отображаемое название сущности. При `isRequired = true` отклоняет пустые или нестроковые значения и регистрирует `cms-verification:invalidName`, если включён `isError`.
+
+**Параметры:**
+- `name?: unknown` — исходное название сущности.
+- `isRequired: boolean = true` — обязательно ли непустое название.
+- `isError: boolean = true` — нужно ли выбрасывать `ErrorCenterError` при неудачной проверке.
+
+**Возвращает:** `string` — очищенное название или `''`, если поле необязательно либо `isError = false`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeName('  Admin Role  ') // 'Admin Role'
+CmsVerification.normalizeName('   ', false) // ''
+```
+
+#### `CmsVerification.normalizeOptionalText`
+
+Нормализует необязательное текстовое поле CMS через `toOptionalText()`: сохраняет `undefined`, обрезает пробелы у непустых строк и преобразует пустые или нестроковые значения в `null`. При `isRequired = true` проверяет, что результат является непустой строкой (регистрирует `cms-verification:invalid` при `isError = true` либо возвращает `null` при `isError = false`).
+
+**Параметры:**
+- `value?: unknown` — исходное необязательное текстовое значение.
+- `isRequired: boolean = false` — обязательна ли непустая строка.
+- `isError: boolean = true` — нужно ли выбрасывать `ErrorCenterError` при неудачной проверке.
+
+**Возвращает:** `string | null | undefined` — очищенная строка, `null` или `undefined`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeOptionalText(undefined) // undefined
+CmsVerification.normalizeOptionalText('   ') // null
+CmsVerification.normalizeOptionalText('  Description  ') // 'Description'
+```
+
+#### `CmsVerification.verify`
+
+Вычисляет логическое значение или функцию-предикат через `executeFunction()` и регистрирует ошибку группы `CMS_VERIFICATION_ERROR_GROUP` через `ErrorCenterThrow.on()`, если результат равен `false` и `isError = true`.
+
+**Параметры:**
+- `isError: boolean = true` — нужно ли выбрасывать `ErrorCenterError` при неудачной проверке.
+- `callback: boolean | (() => boolean) = false` — логическое выражение или функция-предикат для проверки.
+- `options?: ErrorOptions` — стандартные опции `Error` (например, `{ cause }`).
+- `code: string = 'invalid'` — код ошибки в группе `CMS_VERIFICATION_ERROR_GROUP`.
+- `details?: D` — необязательные структурированные данные ошибки.
+
+**Возвращает:** `boolean` — `true`, если проверка прошла успешно, иначе `false`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.verify(
+  true,
+  () => record.code.length <= 64,
+  undefined,
+  'invalidCode',
+  { code: record.code }
+)
+```
+
+## Коды ошибок
+
+Все ошибки `CmsVerification` относятся к группе `CMS_VERIFICATION_ERROR_GROUP` (`'cms-verification'`):
+
+- `'invalidId'` — значение не является положительным безопасным целым числом (`details: { id }`).
+- `'invalidCode'` — код сущности пуст или содержит пробелы (`details: { code }`).
+- `'invalidName'` — обязательное название сущности пусто (`details: { name }`).
+- `'invalid'` — общая ошибка валидации (`details: { value }` или пользовательские `details`).

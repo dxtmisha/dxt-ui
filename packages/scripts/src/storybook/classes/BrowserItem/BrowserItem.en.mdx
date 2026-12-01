@@ -46,6 +46,7 @@ const browserItem = new BrowserItem('http://localhost:5173', {
 - `height: number` — Viewport height.
 - `quality: number` — Capture quality (0-100) for JPEG/WebP formats.
 - `fullPage: boolean` — Whether to capture the entire page as a single image.
+- `disableAnimations: boolean` — Whether CSS animations and transitions are disabled on the page (defaults to `true`).
 - `extension: string` — Derived file extension (e.g. `".png"`, `".jpg"`).
 
 ---
@@ -134,3 +135,4 @@ const title = await browserItem.evaluate(() => document.title)
 - `height?: number` — Initial viewport height.
 - `quality?: number` — Image quality scale.
 - `fullPage?: boolean` — Enable full page screenshot.
+- `disableAnimations?: boolean` — Disable CSS animations and transitions via `evaluateOnNewDocument` (defaults to `true`).
