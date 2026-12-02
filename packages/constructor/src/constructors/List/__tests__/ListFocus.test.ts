@@ -216,5 +216,75 @@ describe('ListFocus', () => {
       container.dispatchEvent(new Event('wheel'))
       expect(cancelSpy).toHaveBeenCalledWith(777)
     })
+
+    it('offsets scroll position below sticky filter input when revealing an upper item', () => {
+      const container = document.createElement('div')
+      container.setAttribute('data-window-body', '')
+      Object.defineProperty(container, 'clientHeight', { value: 200, configurable: true })
+      Object.defineProperty(container, 'scrollHeight', { value: 1000, configurable: true })
+
+      let scrollTopValue = 180
+      Object.defineProperty(container, 'scrollTop', {
+        get: () => scrollTopValue,
+        set: (value: number) => {
+          scrollTopValue = value
+        },
+        configurable: true
+      })
+
+      const filterInputNode = document.createElement('div')
+      filterInputNode.setAttribute('data-list-filter-input', '1')
+      container.appendChild(filterInputNode)
+
+      const itemNode = document.createElement('div')
+      itemNode.setAttribute('data-list-id', '71')
+      itemNode.setAttribute('data-value', 'upper')
+      container.appendChild(itemNode)
+      document.body.appendChild(container)
+
+      vi.spyOn(container, 'getBoundingClientRect').mockImplementation(() => ({
+        top: 0,
+        bottom: 200,
+        height: 200,
+        left: 0,
+        right: 100,
+        width: 100,
+        x: 0,
+        y: 0,
+        toJSON: () => {}
+      }))
+      vi.spyOn(filterInputNode, 'getBoundingClientRect').mockImplementation(() => ({
+        top: 0,
+        bottom: 48,
+        height: 48,
+        left: 0,
+        right: 100,
+        width: 100,
+        x: 0,
+        y: 0,
+        toJSON: () => {}
+      }))
+      vi.spyOn(itemNode, 'getBoundingClientRect').mockImplementation(() => {
+        const top = 120 - scrollTopValue
+        return {
+          top,
+          bottom: top + 40,
+          height: 40,
+          left: 0,
+          right: 100,
+          width: 100,
+          x: 0,
+          y: top,
+          toJSON: () => {}
+        }
+      })
+
+      const focus = new ListFocus({ control: true, showSearch: true }, ref(container), 71)
+      focus.toElementSelected('upper')
+
+      // Item at offset 120 should sit right below the 48px sticky filter input (scrollTop = 120 - 48 = 72)
+      expect(scrollTopValue).toBe(72)
+      focus.onUnmounted()
+    })
   })
 })

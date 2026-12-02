@@ -27,7 +27,10 @@
   },
   "#filterInput": {
     "paddingX": "{sys.spacing.sm}",
-    "paddingY": "{sys.spacing.xs}"
+    "paddingY": "{sys.spacing.xs}",
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.primary.high}",
+    "backdrop-filter": "{sys.blur.md}"
   },
   "focus-visible": {
     "outline": "{outline.md}"

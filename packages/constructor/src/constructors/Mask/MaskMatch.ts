@@ -7,6 +7,7 @@ import type { MaskSpecial } from './MaskSpecial'
 import type { MaskMatchItem } from './basicTypes'
 import type { MaskProps } from './props'
 
+/** Default character matching regular expression / Регулярное выражение сопоставления символов по умолчанию */
 const MATCH_DEFAULT = /[0-9]/
 
 /**

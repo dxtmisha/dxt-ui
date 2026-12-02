@@ -33,21 +33,23 @@ export class MaskData extends DesignLifecycleAbstract {
 
   /**
    * Constructor
-   * @param element input element ref/ ссылка на элемент ввода
-   * @param buffer object for managing cached input data/ объект управления кешированными вводимыми данными
-   * @param character object for managing entered characters/ объект для управления введёнными символами
-   * @param date object for working with date types/ объект для работы с типом даты
-   * @param emit object for handling callback events/ объект для работы с событиями
-   * @param focus object for handling input field focus/ объект для работы с фокусом поля ввода
-   * @param mask object for managing masks/ объект управления маской
-   * @param match object for managing the input character match logic/ объект для управления совпадением символов ввода
-   * @param rubber object for working with rubber types/ объект для работы с резиновыми типами
-   * @param rubberTransition object for managing the transition character/ объект для управления символом перехода
-   * @param selection object for managing caret position/ объект для управления положением курсора
-   * @param special object for working with special characters/ объект для работы со специальными символами
-   * @param type object for working with the mask type/ объект для работы с типом маски
-   * @param value object for working with transformed value/ объект для работы с преобразованным значением
-   * @param valueBasic object for working with base values/ объект для работы с базовыми значениями
+   *
+   * Конструктор
+   * @param element input element ref / ссылка на элемент ввода
+   * @param buffer object for managing cached input data / объект управления кешированными вводимыми данными
+   * @param character object for managing entered characters / объект для управления введёнными символами
+   * @param date object for working with date types / объект для работы с типом даты
+   * @param emit object for handling callback events / объект для работы с событиями
+   * @param focus object for handling input field focus / объект для работы с фокусом поля ввода
+   * @param mask object for managing masks / объект управления маской
+   * @param match object for managing the input character match logic / объект для управления совпадением символов ввода
+   * @param rubber object for working with rubber types / объект для работы с резиновыми типами
+   * @param rubberTransition object for managing the transition character / объект для управления символом перехода
+   * @param selection object for managing caret position / объект для управления положением курсора
+   * @param special object for working with special characters / объект для работы со специальными символами
+   * @param type object for working with the mask type / объект для работы с типом маски
+   * @param value object for working with transformed value / объект для работы с преобразованным значением
+   * @param valueBasic object for working with base values / объект для работы с базовыми значениями
    */
   constructor(
     protected readonly element: Ref<MaskElementInput>,
@@ -70,26 +72,13 @@ export class MaskData extends DesignLifecycleAbstract {
   }
 
   /**
-   * Cancels pending selection restoration frame on unmount.
-   *
-   * Отменяет ожидающий кадр восстановления курсора при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    if (this.animationFrame !== undefined) {
-      cancelAnimationFrame(this.animationFrame)
-      this.animationFrame = undefined
-    }
-    this.pendingUpdateBuffer = false
-  }
-
-  /**
    * Adds new characters entered by user
    *
    * Добавляет новые символы, вводимые пользователем
-   * @param selection selected key index/ индекс выделенного ключа
-   * @param chars list of characters (string or array)/ список вводимых символов
-   * @param focus is element focused/ элемент в фокусе ли
-   * @returns was value updated/ было ли обновлено значение
+   * @param selection selected key index / индекс выделенного ключа
+   * @param chars list of characters (string or array) / список вводимых символов
+   * @param focus is element focused / элемент в фокусе ли
+   * @returns was value updated / было ли обновлено значение
    */
   add(
     selection: number,
@@ -214,8 +203,7 @@ export class MaskData extends DesignLifecycleAbstract {
     let key = 0
 
     if (match) {
-      for (const index in list) {
-        const maskChar = list[index]
+      for (const maskChar of list) {
         if (maskChar) {
           if (this.special().isSpecial(maskChar)) {
             for (let indexChar = key; indexChar < data.length; indexChar++) {
@@ -262,10 +250,14 @@ export class MaskData extends DesignLifecycleAbstract {
    * Restores caret (selection) position
    *
    * Восстанавливает позицию курсора (выделения)
-   * @param updateBuffer update from buffer first/ сначала обновить из буфера
+   * @param updateBuffer update from buffer first / сначала обновить из буфера
+   * @returns current instance / текущий экземпляр
    */
   goSelection(updateBuffer = true): this {
-    if (this.focus().is()) {
+    if (
+      this.focus().is()
+      && typeof requestAnimationFrame !== 'undefined'
+    ) {
       this.pendingUpdateBuffer = this.pendingUpdateBuffer || updateBuffer
 
       if (this.animationFrame !== undefined) {
@@ -294,6 +286,19 @@ export class MaskData extends DesignLifecycleAbstract {
     }
 
     return this
+  }
+
+  /**
+   * Cancels pending selection restoration frame on unmount.
+   *
+   * Отменяет ожидающий кадр восстановления курсора при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    if (this.animationFrame !== undefined) {
+      cancelAnimationFrame(this.animationFrame)
+      this.animationFrame = undefined
+    }
+    this.pendingUpdateBuffer = false
   }
 
   /**

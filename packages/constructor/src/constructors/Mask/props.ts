@@ -7,6 +7,7 @@ import type {
   MaskTypeItem
 } from './basicTypes'
 
+/** Token properties for Mask / Токен-свойства для Mask */
 export type MaskPropsToken = {
   // :type [!] System label / Системная метка
   visible?: boolean
@@ -16,6 +17,7 @@ export type MaskPropsToken = {
   // :type [!] System label / Системная метка
 }
 
+/** Basic properties for Mask / Базовые свойства для Mask */
 export type MaskPropsBasic = {
   /** Value/ Значения */
   /** Field name/ Имя поля */

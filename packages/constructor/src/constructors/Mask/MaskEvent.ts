@@ -197,7 +197,11 @@ export class MaskEvent {
       .set('beforeinput', event)
       .go()
 
-    if (this.isKeydown && !this.unidentified) {
+    if (
+      !event.isComposing
+      && this.isKeydown
+      && !this.unidentified
+    ) {
       this.makeChange(event)
       eventStopPropagation(event)
     }
@@ -215,6 +219,10 @@ export class MaskEvent {
     if (isEventStopped(event)) {
       this.unidentified = undefined
       this.isKeydown = false
+      return
+    }
+
+    if (event.isComposing) {
       return
     }
 
@@ -294,6 +302,21 @@ export class MaskEvent {
           details: error
         })
       })
+  }
+
+  /**
+   * Intercept composition end event to apply finalized IME input.
+   *
+   * Перехват завершения IME-композиции для применения итогового ввода.
+   * @param event invoked event / вызываемое событие
+   */
+  readonly onCompositionend = (event: CompositionEvent): void => {
+    const target = event.target as HTMLInputElement
+
+    this.data().reset(target.value)
+    this.makeChange(event)
+    this.unidentified = undefined
+    this.isKeydown = false
   }
 
   /**
@@ -382,7 +405,12 @@ export class MaskEvent {
    * @returns true if key is identified / true, если клавиша определена
    */
   protected isKey(event: KeyboardEvent): boolean {
-    return Boolean(event.key && event.key !== 'Unidentified')
+    return Boolean(
+      !event.isComposing
+      && event.key
+      && event.key !== 'Unidentified'
+      && event.key !== 'Process'
+    )
   }
 
   /**

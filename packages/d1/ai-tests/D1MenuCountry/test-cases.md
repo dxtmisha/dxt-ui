@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/MenuCountry` (`packages/constructor/src/constructors/MenuCountry`, `packages/demo/src/pages/components/DemoMenuCountryPage.vue`)
 - **Целевой URL**: `http://localhost:3000/component-menu-country`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление**: `2026-12-02`
 - **Всего тест-кейсов**: `13`
 
 ---

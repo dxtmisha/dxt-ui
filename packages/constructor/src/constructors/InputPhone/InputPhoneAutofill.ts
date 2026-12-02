@@ -1,4 +1,4 @@
-import { GeoPhone, isAutofillEvent } from '@dxtmisha/functional'
+import { GeoPhone, isAutofillEvent, isString } from '@dxtmisha/functional'
 
 import type { FieldEventInclude } from '../../classes/Field/FieldEventInclude'
 import type { InputPhoneResolved } from './basicTypes'
@@ -91,7 +91,7 @@ export class InputPhoneAutofill {
       return true
     }
 
-    const inputType = 'inputType' in event && typeof event.inputType === 'string'
+    const inputType = 'inputType' in event && isString(event.inputType)
       ? event.inputType
       : ''
 
@@ -103,7 +103,7 @@ export class InputPhoneAutofill {
       inputType === 'insertText'
       || inputType === 'insertCompositionText'
     ) {
-      const data = 'data' in event && typeof event.data === 'string'
+      const data = 'data' in event && isString(event.data)
         ? event.data
         : ''
 
@@ -124,7 +124,7 @@ export class InputPhoneAutofill {
     event: Event,
     rawValue: string
   ): void {
-    const eventData = 'data' in event && typeof event.data === 'string'
+    const eventData = 'data' in event && isString(event.data)
       ? event.data
       : undefined
     const cleanEventData = eventData ? GeoPhone.cleanPhone(eventData) : ''

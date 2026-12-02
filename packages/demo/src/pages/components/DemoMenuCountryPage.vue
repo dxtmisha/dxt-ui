@@ -591,11 +591,11 @@ const checkExposeState = (): void => {
         <DemoFlex>
           <D1MenuCountry
             ref="menuCountryRef"
-            v-model:selected="selectedExpose"
+            :selected="selectedExpose"
             :list="['US', 'VN', 'GB', 'FR']"
             @click="onMenuClick"
             @click-lite="onMenuClickLite"
-            @update:selected="(value) => trackEvent('update:selected', value)"
+            @update:selected="(value) => { selectedExpose = value; trackEvent('update:selected', value) }"
             @update:model-selected="(value) => trackEvent('update:modelSelected', value)"
             @update-value="onMenuUpdateValue"
             @window="onWindowEvent"

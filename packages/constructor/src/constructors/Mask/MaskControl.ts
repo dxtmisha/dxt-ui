@@ -78,20 +78,25 @@ export class MaskControl extends DesignLifecycleAbstract {
    * @param value new value / новое значение
    * @returns true if value was reset / true, если значение было сброшено
    */
-  readonly set = (value: string): boolean => this.reset(value)
+  readonly set = (value: string): boolean => this.reset(value, true)
 
   /**
    * Resets all values or updates to the new one.
    *
    * Сбрасывает все значения или обновляется до нового.
    * @param value new values / новые значения
+   * @param force ignore default value guard / игнорировать проверку значения по умолчанию
    * @returns true if value was reset / true, если значение было сброшено
    */
-  reset(value?: string | number): boolean {
+  reset(
+    value?: string | number,
+    force: boolean = false
+  ): boolean {
     const newValue = anyToString(value)
 
     if (
-      isNull(this.props.valueDefault)
+      force
+      || isNull(this.props.valueDefault)
       || newValue !== anyToString(this.props.valueDefault)
     ) {
       if (

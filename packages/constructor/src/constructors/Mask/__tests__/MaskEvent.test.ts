@@ -231,4 +231,51 @@ describe('MaskEvent', () => {
     expect(mockBuffer.go).toHaveBeenCalledWith('7')
     expect(mockData.add).toHaveBeenCalledWith(1, '7')
   })
+
+  it('should not intercept IME composition events and should apply composed value on compositionend', () => {
+    inputElement.selectionStart = 1
+    inputElement.selectionEnd = 1
+
+    const processKeydown = new KeyboardEvent('keydown', { key: 'Process', isComposing: true })
+    Object.defineProperty(processKeydown, 'target', { value: inputElement })
+    maskEvent.onKeydown(processKeydown)
+
+    const composingCharKeydown = new KeyboardEvent('keydown', { key: 'a', isComposing: true })
+    Object.defineProperty(composingCharKeydown, 'target', { value: inputElement })
+    maskEvent.onKeydown(composingCharKeydown)
+
+    const composingBackspace = new KeyboardEvent('keydown', { key: 'Backspace', isComposing: true })
+    Object.defineProperty(composingBackspace, 'target', { value: inputElement })
+    maskEvent.onKeydown(composingBackspace)
+
+    const beforeInputEvent = new InputEvent('beforeinput', {
+      cancelable: true,
+      data: 'â',
+      inputType: 'insertCompositionText',
+      isComposing: true
+    })
+    Object.defineProperty(beforeInputEvent, 'target', { value: inputElement })
+    maskEvent.onBeforeinput(beforeInputEvent)
+
+    const composingInputEvent = new InputEvent('input', {
+      data: 'â',
+      inputType: 'insertCompositionText',
+      isComposing: true
+    })
+    Object.defineProperty(composingInputEvent, 'target', { value: inputElement })
+    maskEvent.onInput(composingInputEvent)
+
+    expect(beforeInputEvent.defaultPrevented).toBe(false)
+    expect(mockData.add).not.toHaveBeenCalled()
+    expect(mockData.pop).not.toHaveBeenCalled()
+    expect(mockData.reset).not.toHaveBeenCalled()
+
+    inputElement.value = 'việt'
+    const compositionEndEvent = new CompositionEvent('compositionend', { data: 'việt' })
+    Object.defineProperty(compositionEndEvent, 'target', { value: inputElement })
+    maskEvent.onCompositionend(compositionEndEvent)
+
+    expect(mockData.reset).toHaveBeenCalledWith('việt')
+    expect(mockEmit.set).toHaveBeenCalledWith('input', compositionEndEvent)
+  })
 })

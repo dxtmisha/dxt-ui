@@ -1,12 +1,13 @@
 // ai-none
 
-import { Datetime } from '@dxtmisha/functional'
+import { Datetime, isObjectNotArray } from '@dxtmisha/functional'
 
 import type { MaskType } from './MaskType'
 
 import type { FieldMasks, FieldPatternElement, FieldPatternList } from '../../types/fieldTypes'
 import type { MaskProps } from './props'
 
+/** Validation pattern rules for date and time groups / Правила шаблонов валидации для групп даты и времени */
 const PATTERN_FOR_DATE: FieldPatternList = {
   Y: '[0-9]{4}',
   M: {
@@ -15,7 +16,12 @@ const PATTERN_FOR_DATE: FieldPatternList = {
     max: '12'
   },
   D: (item?: FieldMasks): FieldPatternElement => {
-    const date = new Datetime(`${item?.Y?.value ?? '2000'}-${item?.M?.value ?? '01'}-01`)
+    const yearValue = item?.Y?.value || '2000'
+    const monthNumber = Number(item?.M?.value)
+    const monthValue = monthNumber >= 1 && monthNumber <= 12
+      ? String(monthNumber).padStart(2, '0')
+      : '01'
+    const date = new Datetime(`${yearValue}-${monthValue}-01`)
 
     return {
       type: 'number',
@@ -39,6 +45,7 @@ const PATTERN_FOR_DATE: FieldPatternList = {
     max: '59'
   }
 }
+/** Display placeholder characters for date and time groups / Символы-плейсхолдеры отображения для групп даты и времени */
 const VIEW_LIST: Record<string, string> = {
   Y: 'y',
   M: 'm',
@@ -56,8 +63,10 @@ const VIEW_LIST: Record<string, string> = {
 export class MaskDate {
   /**
    * Constructor
-   * @param props input data/ входные данные
-   * @param type mask type helper/ объект помощник типа маски
+   *
+   * Конструктор
+   * @param props input data / входные данные
+   * @param type mask type helper / объект помощник типа маски
    */
   constructor(
     protected readonly props: Readonly<MaskProps>,
@@ -83,17 +92,55 @@ export class MaskDate {
    * Returns base Datetime helper for given value (or default stub).
    *
    * Возвращает базовый помощник Datetime для значения (или дефолтный шаблон).
-   * @param date filled date string/ заполненная строка даты
+   * @param date filled date string / заполненная строка даты
+   * @returns Datetime instance / экземпляр Datetime
    */
   getDatetime(date?: string): Datetime {
     return new Datetime(date ?? '1987-12-18T10:20:30', this.type().getByDate(), this.props.language)
   }
 
   /**
+   * Returns validation patterns object for date/time parts.
+   *
+   * Возвращает объект паттернов валидации для частей даты/времени.
+   * @returns date and time validation patterns / паттерны валидации даты и времени
+   */
+  getPattern(): FieldPatternList {
+    const patterns: FieldPatternList = {}
+
+    for (const [key, value] of Object.entries(PATTERN_FOR_DATE)) {
+      patterns[key] = isObjectNotArray(value) ? { ...value } : value
+    }
+
+    return patterns
+  }
+
+  /**
+   * Returns list of date-only group symbols.
+   *
+   * Возвращает список символов для даты.
+   * @returns list of date symbols / список символов даты
+   */
+  getSpecialDate(): string[] {
+    return ['Y', 'M', 'D']
+  }
+
+  /**
+   * Returns list of full date-time group symbols.
+   *
+   * Возвращает список символов для даты и времени.
+   * @returns list of date and time symbols / список символов даты и времени
+   */
+  getSpecialFull(): string[] {
+    return [...this.getSpecialDate(), 'h', 'm', 's']
+  }
+
+  /**
    * Returns localized formatted date/time value.
    *
    * Возвращает локализованное форматированное значение даты/времени.
-   * @param date filled date string/ заполненная строка даты
+   * @param date filled date string / заполненная строка даты
+   * @returns localized date/time string / локализованная строка даты/времени
    */
   getValue(date?: string): string {
     return this.getDatetime(date).locale(undefined, '2-digit')
@@ -103,7 +150,8 @@ export class MaskDate {
    * Returns standardized (ISO-like) date/time value or empty if invalid.
    *
    * Возвращает стандартизированное (похоже на ISO) значение или пустую строку при невалидности.
-   * @param date masks data grouped by parts/ данные масок, сгруппированные по частям
+   * @param date masks data grouped by parts / данные масок, сгруппированные по частям
+   * @returns standardized date/time string / стандартизированная строка даты/времени
    */
   getValueStandard(date: FieldMasks): string {
     const value = this.getValueStandardFull(date)
@@ -114,43 +162,40 @@ export class MaskDate {
    * Returns full raw date/time string assembled from groups (or empty if invalid).
    *
    * Возвращает полную «сырую» строку даты/времени, собранную из групп (или пусто если невалидно).
-   * @param date masks data grouped by parts/ данные масок, сгруппированные по частям
+   * @param date masks data grouped by parts / данные масок, сгруппированные по частям
+   * @returns ISO-formatted raw date/time string or empty string / сырая ISO-строка даты/времени или пустая строка
    */
   getValueStandardFull(date: FieldMasks): string {
-    const value = `${date?.Y?.value || '2000'}`
-      + `-${date?.M?.value || '01'}`
-      + `-${date?.D?.value || '01'}`
-      + `T${date?.h?.value || '00'}`
-      + `:${date?.m?.value || '00'}`
-      + `:${date?.s?.value || '00'}`
+    const year = date?.Y?.value || '2000'
+    const month = date?.M?.value || '01'
+    const day = date?.D?.value || '01'
+    const hour = date?.h?.value || '00'
+    const minute = date?.m?.value || '00'
+    const second = date?.s?.value || '00'
+    const value = `${year}-${month}-${day}T${hour}:${minute}:${second}`
+    const parsed = new Date(`${value}Z`)
 
-    return isNaN(Date.parse(value)) ? '' : value
-  }
+    if (
+      isNaN(parsed.getTime())
+      || parsed.getUTCFullYear() !== Number(year)
+      || parsed.getUTCMonth() + 1 !== Number(month)
+      || parsed.getUTCDate() !== Number(day)
+      || parsed.getUTCHours() !== Number(hour)
+      || parsed.getUTCMinutes() !== Number(minute)
+      || parsed.getUTCSeconds() !== Number(second)
+    ) {
+      return ''
+    }
 
-  /**
-   * Returns validation patterns object for date/time parts.
-   *
-   * Возвращает объект паттернов валидации для частей даты/времени.
-   */
-  getPattern(): FieldPatternList {
-    return PATTERN_FOR_DATE
-  }
-
-  /** Returns list of date-only group symbols/ Возвращает список символов для даты */
-  getSpecialDate(): string[] {
-    return ['Y', 'M', 'D']
-  }
-
-  /** Returns list of full date-time group symbols/ Возвращает список символов для даты и времени */
-  getSpecialFull(): string[] {
-    return [...this.getSpecialDate(), 'h', 'm', 's']
+    return value
   }
 
   /**
    * Returns display symbol for group.
    *
    * Возвращает отображаемый символ для группы.
-   * @param groupName group name/ название группы
+   * @param groupName group name / название группы
+   * @returns display placeholder symbol or undefined / отображаемый символ-плейсхолдер или undefined
    */
   getView(groupName: string): string | undefined {
     return VIEW_LIST?.[groupName]

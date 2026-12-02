@@ -20,17 +20,20 @@ import type { MaskProps } from './props'
  * Класс для преобразования введенных данных в конечный результат.
  */
 export class MaskValue extends DesignLifecycleAbstract {
+  /** Cached previous group info for date locale updates / Кэшированная предыдущая информация о группах для смены локали даты */
   protected infoCache?: FieldMasks
 
   /**
    * Constructor
-   * @param props input data/ входные данные
-   * @param date object for working with date types/ объект для работы с типом даты
-   * @param format object for managing numeric mask types/ объект для управления числовыми типами масок
-   * @param mask object for managing masks/ объект управления маской
-   * @param special object for working with special characters/ объект для работы со специальными символами
-   * @param type object for working with the mask type/ объект для работы с типом маски
-   * @param valueBasic object for working with base values/ объект для работы с базовыми значениями
+   *
+   * Конструктор
+   * @param props input data / входные данные
+   * @param date object for working with date types / объект для работы с типом даты
+   * @param format object for managing numeric mask types / объект для управления числовыми типами масок
+   * @param mask object for managing masks / объект управления маской
+   * @param special object for working with special characters / объект для работы со специальными символами
+   * @param type object for working with the mask type / объект для работы с типом маски
+   * @param valueBasic object for working with base values / объект для работы с базовыми значениями
    */
   constructor(
     protected readonly props: Readonly<MaskProps>,
@@ -45,23 +48,7 @@ export class MaskValue extends DesignLifecycleAbstract {
   }
 
   /**
-   * Setup lifecycle watchers on mount.
-   *
-   * Инициализация наблюдателей при монтировании компонента.
-   */
-  override readonly onMounted = (): void => {
-    this.stopWatch()
-    this.registerWatch(
-      watch(this.info, (_, old) => {
-        if (this.type().isDate()) {
-          this.infoCache = old
-        }
-      })
-    )
-  }
-
-  /**
-   * Receiving a list with information about standard values/
+   * Receiving a list with information about standard values /
    * Получение списка с информацией о стандартных значениях
    */
   readonly info = computed<FieldMasks>(() => {
@@ -89,10 +76,10 @@ export class MaskValue extends DesignLifecycleAbstract {
     return data
   })
 
-  /** Final value (shortcut)/ Финальное значение (ярлык) */
-  readonly item = computed(() => this.getValue(this.info.value))
+  /** Final value (shortcut) / Финальное значение (ярлык) */
+  readonly item = computed<string>(() => this.getValue(this.info.value))
 
-  /** Checks if the mask is fully filled/ Проверяет, полностью ли заполнена маска */
+  /** Checks if the mask is fully filled / Проверяет, полностью ли заполнена маска */
   readonly isFull = computed<boolean>(() => {
     for (const item of Object.values(this.info.value)) {
       if (!item.full) {
@@ -103,7 +90,7 @@ export class MaskValue extends DesignLifecycleAbstract {
     return true
   })
 
-  /** Checks if the mask is fully filled by length/ Проверяет, полностью ли заполнена маска по длине */
+  /** Checks if the mask is fully filled by length / Проверяет, полностью ли заполнена маска по длине */
   readonly isEnd = computed<boolean>(() => {
     for (const item of Object.values(this.info.value)) {
       if (!item.end) {
@@ -118,6 +105,7 @@ export class MaskValue extends DesignLifecycleAbstract {
    * Returns old values.
    *
    * Возвращает старые значения.
+   * @returns cached or current formatted value / кэшированное или текущее отформатированное значение
    */
   getValueCache(): string {
     if (this.infoCache) {
@@ -131,6 +119,7 @@ export class MaskValue extends DesignLifecycleAbstract {
    * Getting full information for global verification.
    *
    * Получение полной информации для глобальной проверки.
+   * @returns global validation group item / элемент группы для глобальной проверки
    */
   getForCheck(): FieldMaskItem {
     const value = this.item.value
@@ -149,14 +138,31 @@ export class MaskValue extends DesignLifecycleAbstract {
    * Getting information for a specific group.
    *
    * Получение информации для конкретной группы.
-   * @param groupName group name/ название группы
+   * @param groupName group name / название группы
+   * @returns group mask item or undefined / элемент группы маски или undefined
    */
   getInfoItem(groupName: string): FieldMaskItem | undefined {
     return this.info.value?.[groupName]
   }
 
-  /** Returns the final form of the value/ Возвращает финальный вид значения */
-  protected readonly valueFinal = computed(() => {
+  /**
+   * Setup lifecycle watchers on mount.
+   *
+   * Инициализация наблюдателей при монтировании компонента.
+   */
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.registerWatch(
+      watch(this.info, (_, previousInfo) => {
+        if (this.type().isDate()) {
+          this.infoCache = previousInfo
+        }
+      })
+    )
+  }
+
+  /** Returns the final form of the value / Возвращает финальный вид значения */
+  protected readonly valueFinal = computed<string>(() => {
     const basic = this.valueBasic().item.value.split('')
     const mask = this.mask().item.value
     let data: string = ''
@@ -180,7 +186,8 @@ export class MaskValue extends DesignLifecycleAbstract {
    * Checks if there is a value by the key number in the basic values.
    *
    * Проверяет, есть ли значение по номеру ключа в базовых значениях.
-   * @param index key number/ номер ключа
+   * @param index key number / номер ключа
+   * @returns true if a basic character exists at index / true, если символ присутствует по индексу
    */
   protected isStandard(index: number): boolean {
     return Boolean(this.valueBasic().getChar(index))
@@ -190,9 +197,10 @@ export class MaskValue extends DesignLifecycleAbstract {
    * Returns values based on the specified data information structure.
    *
    * Возвращает значения по указанной структуре информации о данных.
-   * @param info data information/ информация о данных
+   * @param info data information / информация о данных
+   * @returns formatted output value / отформатированное итоговое значение
    */
-  protected getValue(info: FieldMasks) {
+  protected getValue(info: FieldMasks): string {
     if (this.type().isCurrencyOrNumber()) {
       return this.format().getValueStandard(info)
     }

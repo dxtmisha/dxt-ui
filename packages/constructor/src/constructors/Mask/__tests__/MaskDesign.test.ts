@@ -178,4 +178,33 @@ describe('MaskDesign', () => {
     expect(exposed.getValue()).toBe('(')
     expect(emitted.some(args => args[0] === 'reset')).toBe(true)
   })
+
+  it('should render non-breaking space as text and escape HTML payloads in view without innerHTML injection', async () => {
+    const xssPayload = '<img src=x onerror=alert(1)>'
+    const { container } = await mountMaskDesign({
+      mask: '+1 *',
+      view: xssPayload
+    })
+
+    const items = container.querySelectorAll('.d1-mask__character__item')
+    expect(items[2]?.textContent).toBe('\u00A0')
+    expect(items[3]?.textContent).toBe(xssPayload)
+    expect(container.querySelector('img')).toBeNull()
+
+    const emptyView = await mountMaskDesign({
+      mask: ''
+    })
+    const emptyCharacter = emptyView.container.querySelector('.d1-mask__character')
+    expect(emptyCharacter?.textContent).toBe('\u00A0')
+
+    const emojiMask = await mountMaskDesign({
+      type: 'text',
+      mask: '****',
+      match: '.',
+      value: 'A🚀B'
+    })
+    const emojiItems = Array.from(emojiMask.container.querySelectorAll('.d1-mask__character__item'))
+      .map(item => item.textContent)
+    expect(emojiItems).toEqual(['A', '\uFFFD', '\uFFFD', 'B'])
+  })
 })

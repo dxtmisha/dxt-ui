@@ -43,6 +43,11 @@
     &__filterInput {
       @include ui.paddingX(#{var(--d1-sys-spacing-sm)});
       @include ui.paddingY(#{var(--d1-sys-spacing-xs)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+      
+      backdrop-filter: var(--d1-sys-blur-md);
     }
     
     &__none {

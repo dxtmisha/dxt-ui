@@ -119,10 +119,13 @@
     }
   }
 
-  &--align {
+  &--end {
+    @include ui.initByCustom('sys.align', ui.dirRight());
+    @include ui.initByCustom('sys.align.flex', flex-end);
+  }
 
-    &--right,
-    &--end {
+  &--align {
+    &--right {
       @include ui.initByCustom('sys.align', ui.dirRight());
       @include ui.initByCustom('sys.align.flex', flex-end);
     }

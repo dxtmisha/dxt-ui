@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/Mask` (`packages/constructor/src/constructors/Mask`, `packages/demo/src/pages/components/DemoMaskPage.vue`)
 - **Целевой URL**: `http://localhost:3000/component-mask`
 - **Справочные материалы**: `None`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление**: `2026-12-02`
 - **Всего тест-кейсов**: `13`
 
 ---

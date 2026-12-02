@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { afterEach, describe, it, expect, vi, beforeEach } from 'vitest'
+import { ServerStorage } from '@dxtmisha/functional'
 import { MaskFormat } from '../MaskFormat'
 import type { MaskType } from '../MaskType'
 import type { MaskRubberItem } from '../MaskRubberItem'
@@ -12,6 +13,10 @@ describe('MaskFormat', () => {
   let maskFormat: MaskFormat
 
   beforeEach(() => {
+    ServerStorage.reset()
+    const request: Record<string, unknown> = {}
+    ServerStorage.init(() => request)
+
     mockProps = {
       fraction: 2,
       currency: 'USD',
@@ -30,6 +35,10 @@ describe('MaskFormat', () => {
     } as unknown as MaskRubberItem
 
     maskFormat = new MaskFormat(mockProps, () => mockRubberItem, () => mockType)
+  })
+
+  afterEach(() => {
+    ServerStorage.reset()
   })
 
   it('should provide special groups configuration', () => {

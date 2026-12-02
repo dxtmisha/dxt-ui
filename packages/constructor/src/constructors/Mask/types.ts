@@ -76,6 +76,7 @@ export interface MaskSlots {
  * Тип, описывающий подклассы.
  */
 export type MaskClasses = {
+  /** Root element class / Класс корневого элемента */
   main: ConstrClass
   // :classes [!] System label / Системная метка
   input: string

@@ -924,10 +924,10 @@ describe('InputPhone (Integration)', () => {
     })
 
     const fieldRoot = container.querySelector('.d1-field')
-    const messageEl = container.querySelector('.mock-field-message')
+    const messageElement = container.querySelector('.mock-field-message')
     expect(fieldRoot?.classList.contains('d1-field--warning')).toBe(true)
     expect(fieldRoot?.classList.contains('d1-field--validation')).toBe(false)
-    expect(messageEl?.textContent).toBe('Phone from legacy profile needs confirmation')
+    expect(messageElement?.textContent).toBe('Phone from legacy profile needs confirmation')
     expect(exposed.checkValidity()).toBe(true)
   })
 
@@ -996,8 +996,8 @@ describe('InputPhone (Integration)', () => {
     expect(exposed.getValue()).toBeUndefined()
 
     // Selecting country in DialCode emits update:country with 'DE'
-    const selectDeBtn = container.querySelector('.mock-select-de') as HTMLButtonElement
-    selectDeBtn.click()
+    const selectDeButton = container.querySelector('.mock-select-de') as HTMLButtonElement
+    selectDeButton.click()
     await nextTick()
     await nextTick()
 
@@ -1213,5 +1213,64 @@ describe('InputPhone (Integration)', () => {
     expect(exposed.getValue()).toBeUndefined()
     expect(props.modelE164).toBeUndefined()
     expect(props.modelDigits).toBeUndefined()
+  })
+
+  it('should preserve dial code digits rejected by the previous country within-mask when switching to Jamaica (+1-876) or Ukraine (+380)', async () => {
+    const { container, props, exposed } = await mountInputPhone({
+      country: 'RU'
+    })
+
+    const input = container.querySelector('.d1-mask input') as HTMLInputElement
+    expect(input.value).toBe('+7-')
+
+    // Switching from RU (within: '8', mask ~ rejects '8') to JM (+1-876) must preserve '8'
+    props.country = 'JM'
+    await nextTick()
+    await nextTick()
+    expect(input.value).toBe('+1-876-')
+
+    // Switching from DE (within: '0', mask = rejects '0') to UA (+380) must preserve '0'
+    props.country = 'DE'
+    await nextTick()
+    await nextTick()
+    expect(input.value).toBe('+49-')
+
+    props.country = 'UA'
+    await nextTick()
+    await nextTick()
+    expect(input.value).toBe('+380-')
+
+    // Imperative setValue back to the country's default prefix must also reset the mask
+    exposed.setValue('79001234567')
+    await nextTick()
+    await nextTick()
+    expect(input.value).toBe('+7-900-123-45-67')
+
+    exposed.setValue('7')
+    await nextTick()
+    expect(input.value).toBe('+7-')
+  })
+
+  it('should keep optional InputPhone valid without error when switching to an alternative dial subcode (DO +1-829)', async () => {
+    const { container, props, exposed } = await mountInputPhone({
+      countryDefault: 'VN',
+      value: '84912345678'
+    })
+
+    const input = container.querySelector('.d1-mask input') as HTMLInputElement
+    expect(input.value).toBe('+84-91-2345-678')
+
+    // Switch to Dominican Republic alternative subcode +1-829 (bare prefix)
+    props.country = 'DO'
+    await nextTick()
+    exposed.setValue('1829')
+    await nextTick()
+    await nextTick()
+
+    expect(input.value).toBe('+1-829-')
+    expect(exposed.getValue()).toBeUndefined()
+    expect(exposed.checkValidity()).toBe(true)
+    expect(exposed.getValidationMessage()).toBe('')
+    expect(container.querySelector('.d1-field')?.classList.contains('d1-field--validation')).toBe(false)
   })
 })

@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/InputPhoneDialCode` (`packages/constructor/src/constructors/InputPhoneDialCode`, `packages/demo/src/pages/components/DemoInputPhoneDialCodePage.vue`)
 - **Целевой URL**: `http://localhost:3000/component-input-phone-dial-code`
 - **Справочные материалы**: `None`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление**: `2026-12-02`
 - **Всего тест-кейсов**: `11`
 
 ---

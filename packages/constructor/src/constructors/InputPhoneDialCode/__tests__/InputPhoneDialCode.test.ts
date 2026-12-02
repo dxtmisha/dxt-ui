@@ -400,4 +400,116 @@ describe('InputPhoneDialCode (Integration)', () => {
     expect(menuElement.getAttribute('data-disabled')).toBe('false')
     expect(menuElement.getAttribute('data-disable-focus-return')).toBe('false')
   })
+
+  it('should render the country flag icon synchronously on initial mount from control slot selectedList', () => {
+    const MockButtonImmediate = defineComponent({
+      name: 'MockButtonImmediate',
+      inheritAttrs: false,
+      props: {
+        icon: String,
+        label: String
+      },
+      setup(props, { attrs }) {
+        return () => h(
+          'button',
+          {
+            'type': 'button',
+            'class': attrs.class,
+            'data-icon': props.icon ?? ''
+          },
+          props.label ?? ''
+        )
+      }
+    })
+
+    const MockMenuCountryImmediate = defineComponent({
+      name: 'MockMenuCountryImmediate',
+      inheritAttrs: false,
+      props: {
+        selected: [String, Number, Boolean, Array]
+      },
+      setup(props, { expose, slots }) {
+        const selectedList = computed(() => [
+          {
+            index: String(props.selected ?? 'US'),
+            type: 'item' as const,
+            icon: 'flag-us',
+            caption: '+1',
+            label: 'United States',
+            value: String(props.selected ?? 'US')
+          }
+        ])
+
+        expose({
+          getSelectedList: () => selectedList.value,
+          getOpen: () => false
+        })
+
+        const controlProps = computed<MenuControlItem>(() => ({
+          class: 'd1-window__control',
+          open: ref(false),
+          classesWindow: {} as MenuControlItem['classesWindow'],
+          loading: ref(false),
+          isSelected: computed(() => true),
+          selectedList,
+          selectedNames: computed(() => ['United States']),
+          selectedValues: computed(() => ['US']),
+          previous: () => undefined,
+          next: () => undefined,
+          onClick: async () => {},
+          onKeydown: async () => {},
+          onContextmenu: async () => {},
+          binds: {
+            'class': 'd1-window__control',
+            'aria-expanded': false,
+            'onClick': async () => {},
+            'onKeydown': async () => {},
+            'onContextmenu': async () => {}
+          }
+        }))
+
+        return () => h('div', { class: 'mock-menu-country' }, [
+          slots.control?.(controlProps.value)
+        ])
+      }
+    })
+
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+
+    const Wrapper = defineComponent({
+      setup() {
+        const design = new InputPhoneDialCodeDesign<
+          InputPhoneDialCodeComponents,
+          InputPhoneDialCodeExpose,
+          InputPhoneDialCodeClasses,
+          InputPhoneDialCodeProps
+        >(
+          'd1.inputPhoneDialCode',
+          reactive<InputPhoneDialCodeProps>({ value: 'US', labelType: 'code' }),
+          {
+            classes: computed(() => ({ main: { 'd1-inputPhoneDialCode': true } })),
+            components: {
+              button: MockButtonImmediate as unknown as InputPhoneDialCodeComponents['button'],
+              menuCountry: MockMenuCountryImmediate as unknown as InputPhoneDialCodeComponents['menuCountry']
+            }
+          }
+        )
+
+        return design.render()
+      }
+    })
+
+    const app = createApp(Wrapper)
+    app.mount(container)
+    mountedCleanups.push(() => {
+      app.unmount()
+      container.remove()
+    })
+
+    // Must already be present on the very first render without waiting for nextTick or exposed ref
+    const button = container.querySelector('button.d1-inputPhoneDialCode__button') as HTMLButtonElement
+    expect(button.getAttribute('data-icon')).toBe('flag-us')
+    expect(button.textContent).toBe('+1')
+  })
 })

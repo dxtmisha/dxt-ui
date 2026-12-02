@@ -6,7 +6,7 @@
   }
 
   &__list {
-    overflow: hidden;
+    overflow: clip;
   }
 
   &--hideList {

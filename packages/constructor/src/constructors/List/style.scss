@@ -4,6 +4,12 @@
   min-width: 0;
   max-width: 100%;
 
+  &__filterInput {
+    position: sticky;
+    top: ui.v('?sys.sticky.top', 0);
+    z-index: 20;
+  }
+
   &>*[data-item]~&__none {
     span {
       display: none;

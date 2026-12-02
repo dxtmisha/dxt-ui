@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { afterEach, describe, it, expect, vi, beforeEach } from 'vitest'
+import { ServerStorage } from '@dxtmisha/functional'
 import { MaskDate } from '../MaskDate'
 import type { MaskType } from '../MaskType'
 import type { MaskProps } from '../props'
@@ -10,6 +11,10 @@ describe('MaskDate', () => {
   let maskDate: MaskDate
 
   beforeEach(() => {
+    ServerStorage.reset()
+    const request: Record<string, unknown> = {}
+    ServerStorage.init(() => request)
+
     mockProps = {
       language: 'en-US'
     }
@@ -19,6 +24,10 @@ describe('MaskDate', () => {
     } as unknown as MaskType
 
     maskDate = new MaskDate(mockProps, () => mockType)
+  })
+
+  afterEach(() => {
+    ServerStorage.reset()
   })
 
   it('should return date special character groups', () => {
@@ -46,6 +55,18 @@ describe('MaskDate', () => {
     expect(typeof pattern.s).toBe('object')
   })
 
+  it('should return isolated cloned pattern objects across calls', () => {
+    const firstPattern = maskDate.getPattern()
+    const secondPattern = maskDate.getPattern()
+
+    expect(firstPattern).not.toBe(secondPattern)
+    expect(firstPattern.M).not.toBe(secondPattern.M)
+    expect(firstPattern.h).not.toBe(secondPattern.h)
+
+    ;(firstPattern.M as Record<string, string>).max = '99'
+    expect((secondPattern.M as Record<string, string>).max).toBe('12')
+  })
+
   it('should execute D pattern dynamic function to calculate max days', () => {
     const pattern = maskDate.getPattern()
     const dPatternFunc = pattern.D as (item: FieldMasks) => { type: string, min: string, max: string }
@@ -61,6 +82,18 @@ describe('MaskDate', () => {
       M: { value: '02' } as any
     })
     expect(nonLeapFeb.max).toBe('28')
+
+    const emptyYearFeb = dPatternFunc({
+      Y: { value: '' } as any,
+      M: { value: '02' } as any
+    })
+    expect(emptyYearFeb.max).toBe('29')
+
+    const invalidMonth = dPatternFunc({
+      Y: { value: '2023' } as any,
+      M: { value: '13' } as any
+    })
+    expect(invalidMonth.max).toBe('31')
   })
 
   it('should format full standard string via getValueStandardFull()', () => {
@@ -75,6 +108,38 @@ describe('MaskDate', () => {
 
     const full = maskDate.getValueStandardFull(masks)
     expect(full).toBe('2026-09-23T14:30:00')
+  })
+
+  it('should reject invalid calendar dates instead of silently rolling over', () => {
+    expect(maskDate.getValueStandardFull({
+      Y: { value: '2023' } as any,
+      M: { value: '02' } as any,
+      D: { value: '30' } as any
+    })).toBe('')
+
+    expect(maskDate.getValueStandardFull({
+      Y: { value: '2023' } as any,
+      M: { value: '02' } as any,
+      D: { value: '29' } as any
+    })).toBe('')
+
+    expect(maskDate.getValueStandardFull({
+      Y: { value: '2023' } as any,
+      M: { value: '04' } as any,
+      D: { value: '31' } as any
+    })).toBe('')
+
+    expect(maskDate.getValueStandardFull({
+      Y: { value: '2024' } as any,
+      M: { value: '02' } as any,
+      D: { value: '29' } as any
+    })).toBe('2024-02-29T00:00:00')
+
+    expect(maskDate.getValueStandard({
+      Y: { value: '2023' } as any,
+      M: { value: '02' } as any,
+      D: { value: '30' } as any
+    })).toBe('')
   })
 
   it('should return standard ISO-like string via getValueStandard()', () => {

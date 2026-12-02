@@ -100,6 +100,19 @@ export class InputPhoneData extends DesignLifecycleAbstract {
   })
 
   /**
+   * Checks whether a digits-only phone string equals any bare dial code prefix of the active country
+   * (including alternative subcodes such as DO `+1-829` or PR `+1-939`).
+   *
+   * Проверяет, совпадает ли строка из цифр с любым голым телефонным префиксом активной страны
+   * (включая альтернативные подкоды, такие как DO `+1-829` или PR `+1-939`).
+   * @param cleanValue digits-only phone string / строка телефона, содержащая только цифры
+   * @returns true if value equals a bare active country prefix / true, если значение равно голому префиксу активной страны
+   */
+  isBarePrefix(cleanValue: string): boolean {
+    return this.country().isPhonePrefix(cleanValue, this.country().active.value)
+  }
+
+  /**
    * Returns current phone metadata context preserving the `GeoPhoneMapInfoFull` structure (`item`, `phone`, `full`, `format`) plus `isFull`.
    *
    * Возвращает текущий контекст метаданных телефона в структуре `GeoPhoneMapInfoFull` (`item`, `phone`, `full`, `format`) с флагом `isFull`.
@@ -291,7 +304,7 @@ export class InputPhoneData extends DesignLifecycleAbstract {
 
     const cleanValue = GeoPhone.cleanPhone(currentValue)
 
-    if (cleanValue === this.valueDefault.value) {
+    if (this.isBarePrefix(cleanValue)) {
       this.value().setFull(false)
       return
     }

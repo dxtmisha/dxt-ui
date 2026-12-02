@@ -137,4 +137,17 @@ describe('Mask (SSR)', () => {
 
     expect(firstHtml).toBe(secondHtml)
   })
+
+  it('should escape HTML special characters in view and mask during SSR', async () => {
+    const html = await renderMaskSsr({
+      mask: '<*>&',
+      view: '<img src=x onerror=alert(1)>'
+    })
+
+    expect(html).not.toContain('<img')
+    expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;')
+    expect(html).toContain('&lt;')
+    expect(html).toContain('&gt;')
+    expect(html).toContain('&amp;')
+  })
 })

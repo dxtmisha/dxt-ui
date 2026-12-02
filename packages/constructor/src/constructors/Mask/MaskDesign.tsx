@@ -194,21 +194,23 @@ export class MaskDesign<
    */
   readonly renderView = (): VNode[] => {
     const view = this.item.i('view').item.value
-    const children: VNode[] = []
-    let innerHTML: string | undefined
+    const children: Array<VNode | string> = []
 
     if (view.length > 0) {
       view.forEach((character, key) => {
         children.push(
-          h('span', {
-            key,
-            class: character.className,
-            innerHTML: character.value === ' ' ? '&nbsp;' : character.value
-          })
+          h(
+            'span',
+            {
+              key,
+              class: character.className
+            },
+            this.toText(character.value)
+          )
         )
       })
     } else {
-      innerHTML = '&nbsp;'
+      children.push('\u00A0')
     }
 
     return [
@@ -218,11 +220,28 @@ export class MaskDesign<
           'ref': this.item.i('scroll').elementView,
           'class': this.classes?.value.character,
           'data-length': '1',
-          ...AriaStaticInclude.hidden(),
-          innerHTML
+          ...AriaStaticInclude.hidden()
         },
         children
       )
     ]
+  }
+
+  /**
+   * Normalizes a rendered mask character for safe DOM text and deterministic UTF-8 SSR hydration.
+   *
+   * Нормализует отображаемый символ маски для безопасного текста DOM и детерминированной UTF-8 гидратации SSR.
+   * @param value character value / значение символа
+   * @returns normalized text string / нормализованная текстовая строка
+   */
+  protected toText(value: string): string {
+    if (value === ' ') {
+      return '\u00A0'
+    }
+
+    return value.replace(
+      /([\uD800-\uDBFF](?![\uDC00-\uDFFF]))|((?<![\uD800-\uDBFF])[\uDC00-\uDFFF])/g,
+      '\uFFFD'
+    )
   }
 }

@@ -2,6 +2,7 @@ import type { Ref } from 'vue'
 import {
   anyToString,
   GeoPhone,
+  hasKey,
   isFunction,
   isObjectNotArray,
   isRegExp,
@@ -91,6 +92,86 @@ export class InputPhoneValidation extends FieldValidationInclude {
   }
 
   /**
+   * Checks whether the phone digits belong to a country permitted by the configured country list.
+   *
+   * Проверяет, принадлежит ли номер телефона стране из разрешённого списка стран.
+   * @param cleanValue digits-only phone string / строка телефона, содержащая только цифры
+   * @returns true if allowed / true, если страна разрешена
+   */
+  protected isAllowedByCountryList(cleanValue: string): boolean {
+    if (
+      this.props.countryBlock
+      || !this.countryList().item.value
+    ) {
+      return true
+    }
+
+    const phoneItem = GeoPhone.getByPhone(cleanValue)?.item
+
+    if (!phoneItem) {
+      return false
+    }
+
+    return Boolean(this.countryList().resolveAllowed(phoneItem))
+  }
+
+  /**
+   * Checks whether the cleaned phone value is just a bare dial prefix of the active country
+   * (including alternative subcodes such as DO `+1-829` or PR `+1-939`).
+   *
+   * Проверяет, является ли очищенное значение только голым префиксом активной страны
+   * (включая альтернативные подкоды, такие как DO `+1-829` или PR `+1-939`).
+   * @param cleanValue digits-only phone string / строка телефона, содержащая только цифры
+   * @returns true if value equals a bare active country prefix / true, если значение равно голому префиксу активной страны
+   */
+  protected isBareDefaultPrefix(cleanValue: string): boolean {
+    return !this.props.countryBlock
+      && this.data().isBarePrefix(cleanValue)
+  }
+
+  /**
+   * Resolves the applicable validation rule for the active country from `phoneMatch`.
+   *
+   * Находит применимое правило валидации для активной страны из `phoneMatch`.
+   * @param phoneMatch configured phoneMatch rule or country map / настроенное правило phoneMatch или карта стран
+   * @param country active ISO country code / активный ISO-код страны
+   * @returns matching rule or undefined / подходящее правило или undefined
+   */
+  protected getPhoneMatchRule(
+    phoneMatch: InputPhoneMatch,
+    country: string
+  ): InputPhoneMatchRule | undefined {
+    if (
+      isFunction(phoneMatch)
+      || isString(phoneMatch)
+      || isRegExp(phoneMatch)
+    ) {
+      return phoneMatch
+    }
+
+    if (
+      country
+      && isObjectNotArray(phoneMatch)
+    ) {
+      if (hasKey(phoneMatch, country)) {
+        return phoneMatch[country]
+      }
+
+      const upperCountry = country.toUpperCase()
+      if (hasKey(phoneMatch, upperCountry)) {
+        return phoneMatch[upperCountry]
+      }
+
+      const lowerCountry = country.toLowerCase()
+      if (hasKey(phoneMatch, lowerCountry)) {
+        return phoneMatch[lowerCountry]
+      }
+    }
+
+    return undefined
+  }
+
+  /**
    * Checks the value using hidden input element, normalizing bare default country prefix to empty string
    * and validating phone mask completeness for non-empty values.
    *
@@ -135,68 +216,23 @@ export class InputPhoneValidation extends FieldValidationInclude {
   }
 
   /**
-   * Checks whether the phone digits belong to a country permitted by the configured country list.
+   * Builds a failed validation result for an incomplete or invalid phone number.
    *
-   * Проверяет, принадлежит ли номер телефона стране из разрешённого списка стран.
-   * @param cleanValue digits-only phone string / строка телефона, содержащая только цифры
-   * @returns true if allowed / true, если страна разрешена
+   * Формирует результат ошибки валидации для неполного или некорректного номера телефона.
+   * @param value checked phone value / проверяемое значение телефона
+   * @param message optional custom error message / необязательное пользовательское сообщение об ошибке
+   * @returns validation item / элемент валидации
    */
-  protected isAllowedByCountryList(cleanValue: string): boolean {
-    if (
-      this.props.countryBlock
-      || !this.countryList().item.value
-    ) {
-      return true
+  protected checkIncomplete(
+    value: unknown,
+    message?: string
+  ): FieldValidationItem {
+    return {
+      group: FIELD_GROUP_DEFAULT,
+      status: false,
+      validationMessage: message ?? this.text?.().invalidPhone ?? '',
+      value
     }
-
-    const phoneItem = GeoPhone.getByPhone(cleanValue)?.item
-
-    if (!phoneItem) {
-      return false
-    }
-
-    return Boolean(this.countryList().resolveAllowed(phoneItem))
-  }
-
-  /**
-   * Checks whether the cleaned phone value is just the bare default country dial prefix.
-   *
-   * Проверяет, является ли очищенное значение только голым префиксом страны по умолчанию.
-   * @param cleanValue digits-only phone string / строка телефона, содержащая только цифры
-   * @returns true if value equals the bare default prefix / true, если значение равно голому префиксу по умолчанию
-   */
-  protected isBareDefaultPrefix(cleanValue: string): boolean {
-    return !this.props.countryBlock
-      && cleanValue === this.data().valueDefault.value
-  }
-
-  /**
-   * Resolves the applicable validation rule for the active country from `phoneMatch`.
-   *
-   * Находит применимое правило валидации для активной страны из `phoneMatch`.
-   * @param phoneMatch configured phoneMatch rule or country map / настроенное правило phoneMatch или карта стран
-   * @param country active ISO country code / активный ISO-код страны
-   * @returns matching rule or undefined / подходящее правило или undefined
-   */
-  protected getPhoneMatchRule(
-    phoneMatch: InputPhoneMatch,
-    country: string
-  ): InputPhoneMatchRule | undefined {
-    if (
-      isFunction(phoneMatch)
-      || isString(phoneMatch)
-      || isRegExp(phoneMatch)
-    ) {
-      return phoneMatch
-    }
-
-    if (isObjectNotArray(phoneMatch)) {
-      return phoneMatch[country]
-        ?? phoneMatch[country.toUpperCase()]
-        ?? phoneMatch[country.toLowerCase()]
-    }
-
-    return undefined
   }
 
   /**
@@ -281,25 +317,5 @@ export class InputPhoneValidation extends FieldValidationInclude {
     }
 
     return undefined
-  }
-
-  /**
-   * Builds a failed validation result for an incomplete or invalid phone number.
-   *
-   * Формирует результат ошибки валидации для неполного или некорректного номера телефона.
-   * @param value checked phone value / проверяемое значение телефона
-   * @param message optional custom error message / необязательное пользовательское сообщение об ошибке
-   * @returns validation item / элемент валидации
-   */
-  protected checkIncomplete(
-    value: unknown,
-    message?: string
-  ): FieldValidationItem {
-    return {
-      group: FIELD_GROUP_DEFAULT,
-      status: false,
-      validationMessage: message ?? this.text?.().invalidPhone ?? '',
-      value
-    }
   }
 }

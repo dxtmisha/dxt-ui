@@ -122,9 +122,9 @@ export class InputPhone extends DesignLogicAbstract<
       item: InputPhoneCountry,
       parameters: () => [
         this.props,
-        () => this.i('countryList'),
         () => this.i('data'),
         () => this.i('event'),
+        () => this.i('countryList'),
         () => this.i('value'),
         () => this.i('modelCountry')
       ]

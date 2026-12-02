@@ -156,6 +156,7 @@ describe('Mask (unit)', () => {
         onKeyup: vi.fn(),
         onBeforeinput: vi.fn(),
         onInput: vi.fn(),
+        onCompositionend: vi.fn(),
         onChange: vi.fn(),
         onPaste: vi.fn(),
         onClick: vi.fn(),

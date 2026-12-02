@@ -68,7 +68,7 @@ export const InputCodeVModel: Story = {
       await expect((inputs[3] as HTMLInputElement).value).toBe('4')
     })
     await step('Updates inputs when v-model changes externally', async () => {
-      await userEvent.click(canvas.getByRole('button', { name: 'Set \'4321\'' }))
+      await userEvent.click(canvas.getByRole('button', { name: "Set '4321'" }))
       await waitFor(async () => {
         await expect(canvas.getByTestId('ic-vmodel-value')).toHaveTextContent('Current value: 4321')
       })

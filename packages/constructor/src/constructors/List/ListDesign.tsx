@@ -239,10 +239,11 @@ export class ListDesign<
         h(
           'div',
           {
-            class: [
+            'class': [
               this.classes?.value.filterInput,
               this.item.i('windowClasses').get().static
-            ]
+            ],
+            'data-list-filter-input': '1'
           },
           this.components?.render(
             'input',

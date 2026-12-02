@@ -61,9 +61,9 @@ function createAutofill(
   const countryList = new InputPhoneCountryList(reactiveProps)
   const country: InputPhoneCountry = new InputPhoneCountry(
     reactiveProps,
-    () => countryList,
     () => data,
     () => mockEvent,
+    () => countryList,
     () => mockValue
   )
   const data: InputPhoneData = new InputPhoneData(

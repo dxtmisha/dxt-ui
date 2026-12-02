@@ -56,6 +56,15 @@ async function createValidation(
       const mockData = {
         valueDefault: valueDefaultRef,
         item: itemRef,
+        isBarePrefix: (cleanValue: string) => {
+          if (cleanValue === valueDefaultRef.value) {
+            return true
+          }
+
+          return GeoPhone.getCodes(countryRef.value).some(
+            code => GeoPhone.cleanPhone(code) === cleanValue
+          )
+        },
         getDetail: (rawValue?: unknown) => {
           const currentValue = rawValue === undefined ? anyToString(valueInclude.item.value) : anyToString(rawValue)
           const info = GeoPhone.getByPhoneFull(currentValue, true)
@@ -416,5 +425,77 @@ describe('InputPhoneValidation', () => {
     props.phoneMatch = '[invalid-regex'
     expect(() => validation.checkValidity()).not.toThrow()
     expect(validation.checkValidity()).toBe(false)
+  })
+
+  it('should resolve case-insensitive country map keys and ignore inherited Object.prototype keys in phoneMatch', async () => {
+    const { validation, valueInclude, changeInclude, props, valueDefaultRef, countryRef } = await createValidation(
+      {
+        required: false,
+        textInvalidPhone: 'Invalid format',
+        phoneMatch: {
+          lv: '^2'
+        }
+      },
+      '+371-21-234-567',
+      '371',
+      'LV'
+    )
+
+    changeInclude.to()
+    valueInclude.setFull(true)
+    expect(validation.checkValidity()).toBe(true)
+
+    valueInclude.set('+371-61-234-567')
+    expect(validation.checkValidity()).toBe(false)
+    expect(validation.message).toBe('Invalid format')
+
+    // Country key matching Object.prototype property (e.g. 'toString' / 'constructor') must not resolve as a rule
+    props.phoneMatch = {}
+    countryRef.value = 'toString'
+    valueDefaultRef.value = '1'
+    valueInclude.set('+999-12345')
+    expect(() => validation.checkValidity()).not.toThrow()
+    expect(validation.checkValidity()).toBe(true)
+  })
+
+  it('should treat bare alternative dial subcodes (e.g. DO +1-829, PR +1-939) as empty prefixes during validation', async () => {
+    const { validation, valueInclude, changeInclude, props, valueDefaultRef, countryRef } = await createValidation(
+      {
+        required: false,
+        textInvalidPhone: 'Enter full phone number',
+        validationCode: {
+          valueMissing: 'Phone is required'
+        }
+      },
+      '+1-829-',
+      '1809',
+      'DO'
+    )
+
+    valueInclude.setFull(false)
+    changeInclude.to()
+
+    // Optional field with bare alternative subcode +1-829- must remain valid without invalidPhone error
+    expect(validation.checkValidity()).toBe(true)
+    expect(validation.message).toBe('')
+
+    // Required field with bare alternative subcode +1-829- must report valueMissing rather than invalidPhone
+    props.required = true
+    expect(validation.checkValidity()).toBe(false)
+    expect(validation.item.value.validity?.valueMissing).toBe(true)
+    expect(validation.message).toBe('Phone is required')
+
+    // Partial subscriber digits after +1-829- still fail with invalidPhone
+    props.required = false
+    valueInclude.set('+1-829-555')
+    expect(validation.checkValidity()).toBe(false)
+    expect(validation.message).toBe('Enter full phone number')
+
+    // Puerto Rico alternative subcode +1-939- behaves identically
+    countryRef.value = 'PR'
+    valueDefaultRef.value = '1787'
+    valueInclude.set('+1-939-')
+    expect(validation.checkValidity()).toBe(true)
+    expect(validation.message).toBe('')
   })
 })

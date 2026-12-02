@@ -15,10 +15,12 @@ import type { MaskSpecial } from './MaskSpecial'
 export class MaskValueBasic {
   /**
    * Constructor
-   * @param character object for managing entered character/ объект для управления введённым символом
-   * @param mask object for managing masks/ объект управления маской
-   * @param rubberTransition object for managing the transition character/ объект для управления символом перехода
-   * @param special object for working with special characters/ объект для работы со специальными символами
+   *
+   * Конструктор
+   * @param character object for managing entered character / объект для управления введённым символом
+   * @param mask object for managing masks / объект управления маской
+   * @param rubberTransition object for managing the transition character / объект для управления символом перехода
+   * @param special object for working with special characters / объект для работы со специальными символами
    */
   constructor(
     protected readonly character: () => MaskCharacter,
@@ -33,10 +35,10 @@ export class MaskValueBasic {
    *
    * Получение базовых стандартных значений.
    */
-  readonly item = computed(() => {
+  readonly item = computed<string>(() => {
     const character = this.character().item.value
     const value: string[] = []
-    let key = 0 as number
+    let key = 0
 
     for (const char of this.mask().item.value) {
       if (!this.special().isSpecial(char)) {
@@ -63,6 +65,7 @@ export class MaskValueBasic {
    * Checks if the values are filled in.
    *
    * Проверяет, заполнены ли значения.
+   * @returns true if basic value is non-empty / true, если базовое значение не пустое
    */
   is(): boolean {
     return this.getLength() > 0
@@ -72,7 +75,8 @@ export class MaskValueBasic {
    * Getting the character from the basic standard values by its key number.
    *
    * Получение символа из базовых стандартных значений по его номеру ключа.
-   * @param index key number/ номер ключа
+   * @param index key number / номер ключа
+   * @returns character at index or undefined / символ по индексу или undefined
    */
   getChar(index: number): string | undefined {
     return this.item.value?.[index]
@@ -82,6 +86,7 @@ export class MaskValueBasic {
    * Getting the length of basic standard values.
    *
    * Получение длины базовых стандартных значений.
+   * @returns length of basic value / длина базового значения
    */
   getLength(): number {
     return this.item.value.length

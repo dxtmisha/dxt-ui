@@ -84,6 +84,15 @@ describe('MaskControl', () => {
     expect(dataReset).toHaveBeenCalledWith('99')
     expect(emitSet).toHaveBeenCalledWith('reset', expect.any(Object))
     expect(emitGo).toHaveBeenCalledTimes(1)
+
+    dataReset.mockClear()
+    emitSet.mockClear()
+    emitGo.mockClear()
+
+    expect(control.set('0')).toBe(true)
+    expect(dataReset).toHaveBeenCalledWith('0')
+    expect(emitSet).toHaveBeenCalledWith('reset', expect.any(Object))
+    expect(emitGo).toHaveBeenCalledTimes(1)
   })
 
   it('should clear to valueDefault, focus input and sync scroll in animation frame, and cancel on unmount', () => {

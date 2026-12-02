@@ -24,10 +24,12 @@ import type { MaskProps } from './props'
 export class MaskSpecial {
   /**
    * Constructor
-   * @param props input data/ входные данные
-   * @param date date mask helper/ объект помощник маски даты
-   * @param format numeric/currency mask helper/ объект помощник числовых масок
-   * @param type mask type helper/ объект помощник типа маски
+   *
+   * Конструктор
+   * @param props input data / входные данные
+   * @param date date mask helper / объект помощник маски даты
+   * @param format numeric/currency mask helper / объект помощник числовых масок
+   * @param type mask type helper / объект помощник типа маски
    */
   constructor(
     protected readonly props: Readonly<MaskProps>,
@@ -111,9 +113,10 @@ export class MaskSpecial {
    * Returns default value for group.
    *
    * Возвращает значение по умолчанию для группы.
-   * @param groupName group name/ название группы
+   * @param groupName group name / название группы
+   * @returns default group value or undefined / значение по умолчанию для группы или undefined
    */
-  getDefault(groupName: string): MaskMatchItem | undefined {
+  getDefault(groupName: string): string | undefined {
     return this.getSpecialItem(groupName)?.defaultValue
   }
 

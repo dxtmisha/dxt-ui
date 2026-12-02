@@ -6,8 +6,8 @@
 - **Исходный код:** [`MenuCountry`](../../src/components/Ui/MenuCountry) ([`constructor`](../../../constructor/src/constructors/MenuCountry), [`demo`](../../../demo/src/pages/components/DemoMenuCountryPage.vue))
 - **Демо / Целевой URL:** `http://localhost:3000/component-menu-country`
 - **Материалы:** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T08:22:37Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-02T12:23:43Z`
+- **Окружение:** `Headless Chrome (CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `13 / 13` (`100%`)
 - **Итог:** **13 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — компонент `D1MenuCountry` успешно прошёл все проверки рендеринга, слотов, интерактивности, граничных случаев (включая XSS, Unicode и узкий контейнер `240px`), адаптивности на всех разрешениях, доступности и чистоты runtime без единой ошибки консоли или сети.
 

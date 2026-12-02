@@ -289,13 +289,13 @@ const handleBlockedEvent = (): void => {
       <D1Group label="Events">
         <DemoFlex>
           <D1InputPhoneDialCode
-            v-model:model-selected="selectedEvents"
+            :model-selected="selectedEvents"
             label-type="code"
             :menu-country-attrs="{ list: ['US', 'VN', 'DE', 'GB', 'FR'] }"
             @click="onClickEvent"
             @click-lite="onClickLiteEvent"
             @update:selected="onUpdateSelectedEvent"
-            @update:model-selected="onUpdateModelSelectedEvent"
+            @update:model-selected="(nextValue) => { selectedEvents = nextValue; onUpdateModelSelectedEvent(nextValue) }"
             @update-value="onUpdateValueEvent"
             @window="onWindowEvent"
           />

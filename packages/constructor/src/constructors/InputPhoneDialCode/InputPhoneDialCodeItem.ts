@@ -1,6 +1,7 @@
 // ai-none
 
 import { computed } from 'vue'
+import type { ListDataItem, ListList } from '@dxtmisha/functional'
 
 import type { ButtonProps } from '../Button'
 import type { MenuCountryInclude } from '../MenuCountry'
@@ -50,9 +51,22 @@ export class InputPhoneDialCodeItem {
    * @returns icon and label bindings / привязки иконки и текста
    */
   get binds(): { icon?: ButtonProps['icon'], label?: string } {
+    return this.getBinds()
+  }
+
+  /**
+   * Returns resolved icon and label bindings for the trigger button using the provided list or mounted menu selection.
+   *
+   * Возвращает разрешённые привязки иконки и текста для кнопки-триггера на основе переданного списка или выбора смонтированного меню.
+   * @param list optional list of selected items / необязательный список выбранных элементов
+   * @returns icon and label bindings / привязки иконки и текста
+   */
+  getBinds(list?: ListList): { icon?: ButtonProps['icon'], label?: string } {
+    const item = list?.[0] ?? this.item.value
+
     return {
-      icon: this.getIcon(),
-      label: this.getLabel()
+      icon: this.getIcon(item),
+      label: this.getLabel(item)
     }
   }
 
@@ -60,11 +74,10 @@ export class InputPhoneDialCodeItem {
    * Resolves the icon identifier from the selected item or its nested detail.
    *
    * Определяет идентификатор иконки из выбранного элемента или его вложенного поля detail.
+   * @param item optional selected list item / необязательный выбранный элемент списка
    * @returns icon identifier or undefined / идентификатор иконки или undefined
    */
-  getIcon(): ButtonProps['icon'] {
-    const item = this.item.value
-
+  getIcon(item: ListDataItem | undefined = this.item.value): ButtonProps['icon'] {
     return item?.icon ?? item?.detail?.icon
   }
 
@@ -72,11 +85,10 @@ export class InputPhoneDialCodeItem {
    * Resolves the trigger button label according to the `labelType` setting.
    *
    * Определяет текст кнопки-триггера в соответствии с параметром `labelType`.
+   * @param item optional selected list item / необязательный выбранный элемент списка
    * @returns resolved label string or undefined / определённый текст метки или undefined
    */
-  getLabel(): string | undefined {
-    const item = this.item.value
-
+  getLabel(item: ListDataItem | undefined = this.item.value): string | undefined {
     if (item) {
       switch (this.props.labelType) {
         case 'code':

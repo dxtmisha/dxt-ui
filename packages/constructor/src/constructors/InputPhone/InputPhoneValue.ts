@@ -89,27 +89,6 @@ export class InputPhoneValue extends FieldValueInclude<string> {
   }
 
   /**
-   * Checks whether an external `e164` or `digits` prop update differs from the current formatted phone value.
-   *
-   * Проверяет, отличается ли внешнее обновление `e164` или `digits` от текущего значения телефона.
-   * @param format format mode (`e164` | `digits`) / режим формата (`e164` | `digits`)
-   * @param value incoming prop value / входящее значение пропса
-   * @returns true if value should be applied / true, если значение нужно применить
-   */
-  protected isExternalFormatEdit(
-    format: 'e164' | 'digits',
-    value?: string
-  ): boolean {
-    if (value === undefined) {
-      return false
-    }
-
-    const stringValue = anyToString(value)
-
-    return stringValue !== this.data().getDetail(this.string)[format]
-  }
-
-  /**
    * Checks if the prop value has actually been changed externally, ignoring round-trip `formatOutput` formatting differences.
    *
    * Проверяет, было ли значение пропса изменено извне, игнорируя обратное совпадение отформатированного значения `formatOutput`.
@@ -129,6 +108,27 @@ export class InputPhoneValue extends FieldValueInclude<string> {
     }
 
     return super.isEdit(value)
+  }
+
+  /**
+   * Checks whether an external `e164` or `digits` prop update differs from the current formatted phone value.
+   *
+   * Проверяет, отличается ли внешнее обновление `e164` или `digits` от текущего значения телефона.
+   * @param format format mode (`e164` | `digits`) / режим формата (`e164` | `digits`)
+   * @param value incoming prop value / входящее значение пропса
+   * @returns true if value should be applied / true, если значение нужно применить
+   */
+  protected isExternalFormatEdit(
+    format: 'e164' | 'digits',
+    value?: string
+  ): boolean {
+    if (value === undefined) {
+      return false
+    }
+
+    const stringValue = anyToString(value)
+
+    return stringValue !== this.data().getDetail(this.string)[format]
   }
 
   /**

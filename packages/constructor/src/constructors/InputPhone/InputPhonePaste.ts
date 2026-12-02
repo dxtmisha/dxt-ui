@@ -1,5 +1,5 @@
 import { nextTick } from 'vue'
-import { eventStopPropagation, GeoPhone, type GeoPhoneMapInfoFull } from '@dxtmisha/functional'
+import { eventStopPropagation, GeoPhone, type GeoPhoneMapInfoFull, isFunction } from '@dxtmisha/functional'
 
 import type { FieldElementInclude } from '../../classes/Field/FieldElementInclude'
 import type { FieldEventInclude } from '../../classes/Field/FieldEventInclude'
@@ -39,6 +39,26 @@ export class InputPhonePaste {
     protected readonly event: () => FieldEventInclude,
     protected readonly value: () => FieldValueInclude<string>
   ) { }
+
+  /**
+   * Stops event propagation and applies a resolved full phone if allowed by `countryBlock` and `countryList`.
+   *
+   * Останавливает всплытие события и применяет определённый полный номер при разрешении `countryBlock` и `countryList`.
+   * @param event DOM event / DOM-событие
+   * @param resolved resolved country and formatted phone / определённый код страны и отформатированный номер
+   */
+  applyResolved(
+    event: Event,
+    resolved?: InputPhoneResolved
+  ): void {
+    if (
+      resolved
+      && this.isAllowedPaste(resolved.country, resolved.format)
+    ) {
+      eventStopPropagation(event)
+      void this.applyFullPaste(resolved.country, resolved.format)
+    }
+  }
 
   /**
    * Handles paste event on the phone input element.
@@ -110,46 +130,6 @@ export class InputPhonePaste {
   }
 
   /**
-   * Stops event propagation and applies a resolved full phone if allowed by `countryBlock` and `countryList`.
-   *
-   * Останавливает всплытие события и применяет определённый полный номер при разрешении `countryBlock` и `countryList`.
-   * @param event DOM event / DOM-событие
-   * @param resolved resolved country and formatted phone / определённый код страны и отформатированный номер
-   */
-  applyResolved(
-    event: Event,
-    resolved?: InputPhoneResolved
-  ): void {
-    if (
-      resolved
-      && this.isAllowedPaste(resolved.country, resolved.format)
-    ) {
-      eventStopPropagation(event)
-      void this.applyFullPaste(resolved.country, resolved.format)
-    }
-  }
-
-  /**
-   * Validates whether a digit sequence matches a complete phone mask.
-   *
-   * Проверяет, соответствует ли последовательность цифр полной маске номера.
-   * @param phone digits string / строка из цифр
-   * @returns full phone info if complete, otherwise undefined / полная информация о номере или undefined
-   */
-  protected getFullInfo(phone: string): GeoPhoneMapInfoFull | undefined {
-    const info = GeoPhone.getByPhoneFull(phone)
-
-    if (
-      info.item?.value
-      && info.format !== phone
-    ) {
-      return info
-    }
-
-    return undefined
-  }
-
-  /**
    * Checks whether the resolved phone is allowed under the current `countryBlock` and `countryList` settings.
    *
    * Проверяет, разрешён ли определённый номер с учётом флага `countryBlock` и списка `countryList`.
@@ -189,6 +169,26 @@ export class InputPhonePaste {
   }
 
   /**
+   * Validates whether a digit sequence matches a complete phone mask.
+   *
+   * Проверяет, соответствует ли последовательность цифр полной маске номера.
+   * @param phone digits string / строка из цифр
+   * @returns full phone info if complete, otherwise undefined / полная информация о номере или undefined
+   */
+  protected getFullInfo(phone: string): GeoPhoneMapInfoFull | undefined {
+    const info = GeoPhone.getByPhoneFull(phone)
+
+    if (
+      info.item?.value
+      && info.format !== phone
+    ) {
+      return info
+    }
+
+    return undefined
+  }
+
+  /**
    * Applies a full phone number with its resolved country code.
    *
    * Применяет полный номер телефона с определённым кодом страны.
@@ -213,7 +213,7 @@ export class InputPhonePaste {
     if (
       element
       && 'setValue' in element
-      && typeof element.setValue === 'function'
+      && isFunction(element.setValue)
     ) {
       element.setValue(formattedPhone)
     }

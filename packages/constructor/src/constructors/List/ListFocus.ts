@@ -26,6 +26,9 @@ const LIST_SCROLL_POSITION_TOLERANCE = 1
 /** Window body scroll container selector / Селектор контейнера прокрутки тела окна */
 const LIST_WINDOW_BODY_SELECTOR = '*[data-window-body]'
 
+/** Sticky filter input wrapper selector / Селектор закреплённой обёртки поля поиска */
+const LIST_FILTER_INPUT_SELECTOR = '[data-list-filter-input]'
+
 /**
  * Class for working with element focus.
  *
@@ -244,9 +247,51 @@ export class ListFocus extends DesignLifecycleAbstract {
       element
       && container
     ) {
-      goScroll(LIST_WINDOW_BODY_SELECTOR, element)
+      this.scrollToElement(container, element)
       this.toFocus()
       this.watchScrollVisibility(container, element)
+    }
+  }
+
+  /**
+   * Returns the height of the sticky search filter header inside the list, if present.
+   *
+   * Возвращает высоту закреплённой шапки поля поиска внутри списка, если она отображается.
+   * @returns sticky top offset in pixels / верхнее смещение закреплённого элемента в пикселях
+   */
+  protected getStickyTopOffset(): number {
+    const filterInputElement = this.element.value?.querySelector<HTMLElement>(LIST_FILTER_INPUT_SELECTOR)
+
+    if (!filterInputElement) {
+      return 0
+    }
+
+    return filterInputElement.getBoundingClientRect().height || filterInputElement.offsetHeight || 0
+  }
+
+  /**
+   * Scrolls the container to reveal the target element while accounting for a sticky filter input header.
+   *
+   * Прокручивает контейнер до целевого элемента с учётом высоты закреплённого поля поиска.
+   * @param container scroll container element / элемент контейнера прокрутки
+   * @param element target item element / целевой элемент списка
+   */
+  protected scrollToElement(
+    container: HTMLElement,
+    element: HTMLElement
+  ): void {
+    goScroll(LIST_WINDOW_BODY_SELECTOR, element)
+
+    const stickyTopOffset = this.getStickyTopOffset()
+
+    if (stickyTopOffset > 0) {
+      const containerClientTop = container.getBoundingClientRect().top + (container.clientTop || 0)
+      const targetTop = element.getBoundingClientRect().top
+      const obscuredTop = (containerClientTop + stickyTopOffset) - targetTop
+
+      if (obscuredTop > LIST_SCROLL_POSITION_TOLERANCE) {
+        container.scrollTop = Math.max(0, container.scrollTop - obscuredTop)
+      }
     }
   }
 
@@ -323,11 +368,12 @@ export class ListFocus extends DesignLifecycleAbstract {
   ): number {
     const containerRect = container.getBoundingClientRect()
     const targetRect = element.getBoundingClientRect()
-    const isVisible = targetRect.top >= containerRect.top - LIST_SCROLL_POSITION_TOLERANCE
+    const stickyTopOffset = this.getStickyTopOffset()
+    const isVisible = targetRect.top >= containerRect.top + stickyTopOffset - LIST_SCROLL_POSITION_TOLERANCE
       && targetRect.bottom <= containerRect.bottom + LIST_SCROLL_POSITION_TOLERANCE
 
     if (!isVisible) {
-      goScroll(LIST_WINDOW_BODY_SELECTOR, element)
+      this.scrollToElement(container, element)
       return 0
     }
 

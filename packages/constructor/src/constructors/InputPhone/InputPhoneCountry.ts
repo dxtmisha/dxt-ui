@@ -34,17 +34,17 @@ export class InputPhoneCountry extends DesignLifecycleAbstract {
    *
    * Конструктор
    * @param props input data / входные данные
-   * @param list function returning country list manager / функция, возвращающая менеджер списка стран
    * @param data function returning phone data manager / функция, возвращающая менеджер данных телефона
    * @param event function returning field event manager / функция, возвращающая менеджер событий поля
+   * @param list function returning country list manager / функция, возвращающая менеджер списка стран
    * @param value function returning field value manager / функция, возвращающая менеджер значения поля
    * @param modelCountry function returning country model manager / функция, возвращающая менеджер модели страны
    */
   constructor(
     protected readonly props: Readonly<InputPhonePropsBasic>,
-    protected readonly list: () => InputPhoneCountryList,
     protected readonly data: () => InputPhoneData,
     protected readonly event: () => FieldEventInclude,
+    protected readonly list: () => InputPhoneCountryList,
     protected readonly value: () => FieldValueInclude<string>,
     protected readonly modelCountry?: () => ModelInclude<string>
   ) {
@@ -71,7 +71,9 @@ export class InputPhoneCountry extends DesignLifecycleAbstract {
       const currentValue = this.value().item.value
       const cleanValue = currentValue ? GeoPhone.cleanPhone(currentValue) : ''
 
-      for (let index = 1; index < codes.length; index++) {
+      const length = codes.length
+
+      for (let index = 1; index < length; index++) {
         const code = codes[index]
 
         if (
@@ -87,14 +89,26 @@ export class InputPhoneCountry extends DesignLifecycleAbstract {
   })
 
   /**
-   * Normalizes country code to a starting phone prefix.
+   * Checks whether a digits-only phone string equals any dial code prefix of the specified country,
+   * including alternative subcodes (e.g. DO `+1-809` / `+1-829` / `+1-849`).
    *
-   * Нормализует код страны в стартовый телефонный префикс.
+   * Проверяет, совпадает ли строка из цифр с любым телефонным префиксом указанной страны,
+   * включая альтернативные подкоды (например, DO `+1-809` / `+1-829` / `+1-849`).
+   * @param cleanValue digits-only phone string / строка телефона, содержащая только цифры
    * @param country country code / код страны
-   * @returns phone prefix / телефонный префикс
+   * @returns true if value matches a country dial prefix / true, если значение совпадает с префиксом страны
    */
-  toPhone(country: string = this.item.value): string {
-    return (GeoPhone.get(country)?.phone ?? 1).toString()
+  isPhonePrefix(
+    cleanValue: string,
+    country: string = this.item.value
+  ): boolean {
+    if (cleanValue === this.toPhone(country)) {
+      return true
+    }
+
+    return GeoPhone.getCodes(country).some(
+      code => GeoPhone.cleanPhone(code) === cleanValue
+    )
   }
 
   /**
@@ -183,25 +197,42 @@ export class InputPhoneCountry extends DesignLifecycleAbstract {
   }
 
   /**
-   * Initializes the selected country code from props and allowed list restrictions.
+   * Normalizes country code to a starting phone prefix.
    *
-   * Инициализирует выбранный код страны из пропсов с учётом ограничений списка разрешённых стран.
+   * Нормализует код страны в стартовый телефонный префикс.
+   * @param country country code / код страны
+   * @returns phone prefix / телефонный префикс
    */
-  protected initItem(): void {
-    const initialCountry = this.props.country ?? this.props.modelCountry ?? this.props.countryDefault
+  toPhone(country: string = this.item.value): string {
+    return (GeoPhone.get(country)?.phone ?? 1).toString()
+  }
 
-    if (
-      initialCountry
-      && this.list().isAllowed(initialCountry)
-    ) {
-      this.item.value = initialCountry
-    } else if (!this.list().isAllowed(this.item.value)) {
-      const firstAllowed = this.list().getFirst()
+  /**
+   * Checks whether the current phone value already belongs to the specified country.
+   *
+   * Проверяет, соответствует ли текущее значение номера телефона указанной стране.
+   * @param country country code / код страны
+   * @returns true if phone value matches country / true, если номер соответствует стране
+   */
+  protected isMatchingValue(country: string): boolean {
+    const currentValue = this.value().item.value
 
-      if (firstAllowed) {
-        this.item.value = firstAllowed
-      }
+    if (!currentValue) {
+      return false
     }
+
+    if (this.isPhonePrefix(GeoPhone.cleanPhone(currentValue), country)) {
+      return true
+    }
+
+    const phoneItem = GeoPhone.getByPhone(currentValue)?.item
+
+    if (!phoneItem) {
+      return false
+    }
+
+    return phoneItem.value === country
+      || phoneItem.items.some(item => item.value === country)
   }
 
   /**
@@ -224,36 +255,28 @@ export class InputPhoneCountry extends DesignLifecycleAbstract {
     const country = this.item.value
     const cleanValue = GeoPhone.cleanPhone(currentValue)
 
-    return cleanValue === this.toPhone(country)
+    return this.isPhonePrefix(cleanValue, country)
       || valueItem.items.some(item => item.value === country)
   }
 
   /**
-   * Checks whether the current phone value already belongs to the specified country.
+   * Updates country state when the allowed countries list changes and excludes the current country.
    *
-   * Проверяет, соответствует ли текущее значение номера телефона указанной стране.
-   * @param country country code / код страны
-   * @returns true if phone value matches country / true, если номер соответствует стране
+   * Обновляет состояние страны при изменении списка разрешённых стран, если текущая страна больше не входит в список.
    */
-  protected isMatchingValue(country: string): boolean {
-    const currentValue = this.value().item.value
+  protected updateByAllowed(): void {
+    if (!this.list().isAllowed(this.item.value)) {
+      const fallbackCountry = this.list().getFirst()
 
-    if (!currentValue) {
-      return false
+      if (fallbackCountry) {
+        this.item.value = fallbackCountry
+
+        if (!this.isMatchingValue(fallbackCountry)) {
+          this.value().setFull(false)
+          this.event().onValue(this.toPhone(fallbackCountry))
+        }
+      }
     }
-
-    if (GeoPhone.cleanPhone(currentValue) === this.toPhone(country)) {
-      return true
-    }
-
-    const phoneItem = GeoPhone.getByPhone(currentValue)?.item
-
-    if (!phoneItem) {
-      return false
-    }
-
-    return phoneItem.value === country
-      || phoneItem.items.some(item => item.value === country)
   }
 
   /**
@@ -278,26 +301,6 @@ export class InputPhoneCountry extends DesignLifecycleAbstract {
   }
 
   /**
-   * Updates country state when the allowed countries list changes and excludes the current country.
-   *
-   * Обновляет состояние страны при изменении списка разрешённых стран, если текущая страна больше не входит в список.
-   */
-  protected updateByAllowed(): void {
-    if (!this.list().isAllowed(this.item.value)) {
-      const fallbackCountry = this.list().getFirst()
-
-      if (fallbackCountry) {
-        this.item.value = fallbackCountry
-
-        if (!this.isMatchingValue(fallbackCountry)) {
-          this.value().setFull(false)
-          this.event().onValue(this.toPhone(fallbackCountry))
-        }
-      }
-    }
-  }
-
-  /**
    * Updates the country code when countryDefault changes and the country has not been modified yet.
    *
    * Обновляет код страны при изменении countryDefault, если страна ещё не была изменена.
@@ -316,6 +319,28 @@ export class InputPhoneCountry extends DesignLifecycleAbstract {
       this.item.value = countryDefault
       this.value().set(this.toPhone(countryDefault))
       this.value().setFull(false)
+    }
+  }
+
+  /**
+   * Initializes the selected country code from props and allowed list restrictions.
+   *
+   * Инициализирует выбранный код страны из пропсов с учётом ограничений списка разрешённых стран.
+   */
+  protected initItem(): void {
+    const initialCountry = this.props.country ?? this.props.modelCountry ?? this.props.countryDefault
+
+    if (
+      initialCountry
+      && this.list().isAllowed(initialCountry)
+    ) {
+      this.item.value = initialCountry
+    } else if (!this.list().isAllowed(this.item.value)) {
+      const firstAllowed = this.list().getFirst()
+
+      if (firstAllowed) {
+        this.item.value = firstAllowed
+      }
     }
   }
 }

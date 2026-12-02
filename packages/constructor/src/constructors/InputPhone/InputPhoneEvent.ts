@@ -83,17 +83,6 @@ export class InputPhoneEvent extends FieldEventInclude {
   }
 
   /**
-   * Emits updates for main model value as well as `v-model:e164` and `v-model:digits`.
-   *
-   * Испускает обновления основной модели, а также `v-model:e164` и `v-model:digits`.
-   */
-  protected override emitModel(): void {
-    super.emitModel()
-    this.modelE164?.().emit(this.data().e164.value)
-    this.modelDigits?.().emit(this.data().digits.value)
-  }
-
-  /**
    * Returns input data enriched with resolved phone metadata in `detail`.
    *
    * Возвращает данные ввода, обогащённые метаданными телефона в поле `detail`.
@@ -109,5 +98,16 @@ export class InputPhoneEvent extends FieldEventInclude {
         ...this.props.detail
       }
     }
+  }
+
+  /**
+   * Emits updates for main model value as well as `v-model:e164` and `v-model:digits`.
+   *
+   * Испускает обновления основной модели, а также `v-model:e164` и `v-model:digits`.
+   */
+  protected override emitModel(): void {
+    super.emitModel()
+    this.modelE164?.().emit(this.data().e164.value)
+    this.modelDigits?.().emit(this.data().digits.value)
   }
 }

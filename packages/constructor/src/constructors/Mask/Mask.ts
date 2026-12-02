@@ -231,7 +231,8 @@ export class Mask extends DesignLogicAbstract<
         this.props,
         () => this.i('date'),
         () => this.i('special'),
-        () => this.i('type')
+        () => this.i('type'),
+        () => this.i('value')
       ]
     },
     right: {
@@ -363,6 +364,50 @@ export class Mask extends DesignLogicAbstract<
   }
 
   /**
+   * Returns the properties for the input element.
+   *
+   * Возвращает свойства для элемента ввода.
+   * @returns input element bindings / привязки элемента ввода
+   */
+  get binds(): ConstrBind {
+    const event = this.i('event')
+
+    return mergeProps(
+      this.props.inputAttrs ?? {},
+      {
+        type: 'text',
+        placeholder: '',
+
+        onFocus: event.onFocus,
+        onBlur: event.onBlur,
+        onKeydown: event.onKeydown,
+        onKeyup: event.onKeyup,
+        onBeforeinput: event.onBeforeinput,
+        onInput: event.onInput,
+        onCompositionend: event.onCompositionend,
+        onChange: event.onChange,
+        onPaste: event.onPaste,
+        onClick: event.onClick,
+        onScroll: this.i('scroll').onScroll,
+        onAnimationstart: event.onAnimationstart
+      }
+    )
+  }
+
+  /**
+   * Values for CSS class.
+   *
+   * Значения для CSS-класса.
+   * @returns CSS class object / объект CSS-классов
+   */
+  get classes(): ConstrClassObject {
+    return {
+      [this.naming.getStatusClass('value')]: this.i('characterLength').is(),
+      [this.naming.getStatusClass('end')]: this.i('right').isEnd()
+    }
+  }
+
+  /**
    * Setup lifecycle watchers on mount.
    *
    * Инициализация наблюдателей при монтировании компонента.
@@ -373,7 +418,13 @@ export class Mask extends DesignLogicAbstract<
     const control = this.i('control')
 
     this.watchStops.push(
-      watch(() => this.props.value, () => control.reset(this.props.value)),
+      watch(
+        [
+          () => this.props.value,
+          () => anyToString(this.props.mask, { isArrayString: false, trim: false })
+        ],
+        ([value, mask], [, previousMask]) => control.reset(value, mask !== previousMask)
+      ),
       watch(control.basic, () => {
         this.i('data').goSelection(false)
         this.i('scroll').sync(true)
@@ -390,38 +441,5 @@ export class Mask extends DesignLogicAbstract<
   protected override readonly onUnmounted = (): void => {
     this.watchStops.forEach(stop => stop())
     this.watchStops = []
-  }
-
-  /** Returns the properties for the input element/ Возвращает свойства для элемента ввода */
-  get binds(): ConstrBind {
-    const event = this.i('event')
-
-    return mergeProps(
-      this.props.inputAttrs ?? {},
-      {
-        type: 'text',
-        placeholder: '',
-
-        onFocus: event.onFocus,
-        onBlur: event.onBlur,
-        onKeydown: event.onKeydown,
-        onKeyup: event.onKeyup,
-        onBeforeinput: event.onBeforeinput,
-        onInput: event.onInput,
-        onChange: event.onChange,
-        onPaste: event.onPaste,
-        onClick: event.onClick,
-        onScroll: this.i('scroll').onScroll,
-        onAnimationstart: event.onAnimationstart
-      }
-    )
-  }
-
-  /** Values for CSS class/ Значения для CSS-класса */
-  get classes(): ConstrClassObject {
-    return {
-      [this.naming.getStatusClass('value')]: this.i('characterLength').is(),
-      [this.naming.getStatusClass('end')]: this.i('right').isEnd()
-    }
   }
 }

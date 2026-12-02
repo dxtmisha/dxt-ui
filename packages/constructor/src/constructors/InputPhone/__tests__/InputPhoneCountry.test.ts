@@ -60,9 +60,9 @@ function createCountry(
   const countryList = new InputPhoneCountryList(reactiveProps)
   const country: InputPhoneCountry = new InputPhoneCountry(
     reactiveProps,
-    () => countryList,
     () => data,
     () => mockEvent,
+    () => countryList,
     () => mockValue,
     () => mockModelCountry
   )
@@ -139,6 +139,12 @@ describe('InputPhoneCountry', () => {
     valueRef.value = '18295550123'
     expect(country.active.value).toBe('DO')
     expect(country.activeDialCode.value).toBe('DO-1-829')
+    expect(country.isPhonePrefix('1809', 'DO')).toBe(true)
+    expect(country.isPhonePrefix('1829', 'DO')).toBe(true)
+    expect(country.isPhonePrefix('1849', 'DO')).toBe(true)
+    expect(country.isPhonePrefix('18295', 'DO')).toBe(false)
+    expect(country.isPhonePrefix('1939', 'PR')).toBe(true)
+    expect(country.isPhonePrefix('1658', 'JM')).toBe(true)
 
     country.stopWatch()
     data.stopWatch()

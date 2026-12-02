@@ -278,4 +278,81 @@ describe('Mask (integration)', () => {
 
     expect(character.scrollLeft).toBe(36)
   })
+
+  it('should force reset when mask changes even if value equals valueDefault, and ignore identical array mask references', async () => {
+    const { props, exposed } = await mountMask({
+      mask: ['+*-~**-***-**-**'],
+      special: {
+        '~': { match: /[123456790]/, pattern: '[123456790]+' },
+        '*': { match: /[0-9]/ }
+      },
+      value: '7',
+      valueDefault: '7'
+    })
+
+    expect(exposed.getValue()).toBe('+7-')
+
+    // Simulate imperative setValue with old mask still active (drops '8'), then mask and valueDefault update
+    exposed.setValue('1876')
+    expect(exposed.getValue()).toBe('+1-76')
+
+    props.value = '1876'
+    props.valueDefault = '1876'
+    props.mask = ['+*-***-***-****']
+    await nextTick()
+
+    expect(exposed.getValue()).toBe('+1-876-')
+
+    // Re-assigning a fresh array with identical mask patterns must not reset locally entered value
+    exposed.setValue('18765550199')
+    expect(exposed.getValue()).toBe('+1-876-555-0199')
+
+    props.mask = ['+*-***-***-****']
+    await nextTick()
+
+    expect(exposed.getValue()).toBe('+1-876-555-0199')
+  })
+
+  it('should dynamically validate calendar max day for date masks and reject invalid rollover dates', async () => {
+    vi.useFakeTimers()
+    const { container, exposed } = await mountMask({
+      type: 'date',
+      language: 'en-US'
+    })
+
+    const input = container.querySelector<HTMLInputElement>('input.d1-mask__input')!
+    const typeDigits = async (digits: string): Promise<void> => {
+      exposed.clear()
+      vi.runAllTimers()
+      await nextTick()
+      input.dispatchEvent(new FocusEvent('focus'))
+      input.setSelectionRange(0, 0)
+
+      for (const digit of digits) {
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: digit, bubbles: true }))
+        input.dispatchEvent(new InputEvent('beforeinput', { data: digit, bubbles: true }))
+        await nextTick()
+        vi.runAllTimers()
+      }
+
+      await nextTick()
+    }
+
+    await typeDigits('02302023')
+    expect(input.value).toBe('02/30/2023')
+    expect(container.querySelectorAll('.d1-mask__character__item--error').length).toBe(2)
+    expect(exposed.getValue()).toBe('')
+
+    await typeDigits('02292023')
+    expect(input.value).toBe('02/29/2023')
+    expect(container.querySelectorAll('.d1-mask__character__item--error').length).toBe(2)
+    expect(exposed.getValue()).toBe('')
+
+    await typeDigits('02292024')
+    expect(input.value).toBe('02/29/2024')
+    expect(container.querySelectorAll('.d1-mask__character__item--error').length).toBe(0)
+    expect(exposed.getValue()).toBe('2024-02-29')
+
+    vi.useRealTimers()
+  })
 })

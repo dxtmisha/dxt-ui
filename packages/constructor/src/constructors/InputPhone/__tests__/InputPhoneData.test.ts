@@ -62,9 +62,9 @@ function createData(
   const countryList = new InputPhoneCountryList(reactiveProps)
   const country: InputPhoneCountry = new InputPhoneCountry(
     reactiveProps,
-    () => countryList,
     () => data,
     () => mockEvent,
+    () => countryList,
     () => mockValue,
     () => mockModelCountry
   )
@@ -218,6 +218,18 @@ describe('InputPhoneData', () => {
 
       valueRef.value = '7'
       await nextTick()
+      expect(isFullRef.value).toBe(false)
+
+      // Alternative subcode bare prefix (DO +1-829) must also be treated as bare prefix and reset isFull to false
+      country.item.value = 'DO'
+      valueRef.value = '18295550123'
+      await nextTick()
+      expect(isFullRef.value).toBe(true)
+      expect(data.isBarePrefix('18295550123')).toBe(false)
+
+      valueRef.value = '1829'
+      await nextTick()
+      expect(data.isBarePrefix('1829')).toBe(true)
       expect(isFullRef.value).toBe(false)
 
       data.stopWatch()

@@ -25,9 +25,12 @@ export class MaskInclude<
   Props extends MaskPropsInclude = MaskPropsInclude,
   PropsExtra extends MaskProps = MaskProps
 > extends ComponentIncludeAbstract<Props, PropsExtra> {
+  /** Disables automatic element ref binding for the included mask / Отключает автоматическую привязку ссылки на элемент для встроенной маски */
   protected readonly hasInitElement: boolean = false
 
+  /** Included component key name / Имя ключа встроенного компонента */
   protected readonly name = 'mask'
+  /** Property name holding extra mask attributes / Имя свойства с дополнительными атрибутами маски */
   protected readonly propsAttrsName = 'maskAttrs'
 
   /**
@@ -84,6 +87,7 @@ export class MaskInclude<
    * Checks if the mask is active.
    *
    * Проверяет, активна ли маска.
+   * @returns true if mask is active / true, если маска активна
    */
   override get is(): boolean {
     return this.active.value
@@ -130,6 +134,7 @@ export class MaskInclude<
    * Combines input attributes with internal component bindings.
    *
    * Объединяет входные атрибуты со внутренними привязками компонента.
+   * @returns combined mask component bindings / объединённые привязки компонента маски
    */
   protected override toBinds(): Partial<ConstrBind<PropsExtra>> {
     const props = this.getProps()

@@ -6,10 +6,10 @@
 - **Исходный код:** [`InputPhoneDialCode`](packages/d1/src/components/Ui/InputPhoneDialCode) ([`constructor`](packages/constructor/src/constructors/InputPhoneDialCode), [`demo`](packages/demo/src/pages/components/DemoInputPhoneDialCodePage.vue))
 - **Демо / целевой URL:** `http://localhost:3000/component-input-phone-dial-code`
 - **Материалы:** `None`
-- **Дата тестирования (UTC):** `2026-11-25T06:23:56Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
+- **Дата тестирования (UTC):** `2026-12-02T12:23:43Z`
+- **Окружение:** `Headless Chrome (CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
 - **Покрытие тест-кейсов:** 11 / 11 (`100%`)
-- **Итог:** **11 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — компонент `D1InputPhoneDialCode` прошёл все 11 тест-кейсов (`VIS`, `INT`, `BND`, `RSP`, `A11Y`, `LOG`), подтвердив корректность SSR (`HTTP 200`), двусторонней привязки (`v-model:model-selected`, `v-model:selected`, `:value` + `@update:selected`), поиска и фильтрации, альтернативных кодов, узкого контейнера `240px`, жизненного цикла `v-if` и адаптивности до `320px` без ошибок в консоли.
+- **Итог:** **11 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — компонент `D1InputPhoneDialCode` прошёл все 11 тест-кейсов (`VIS`, `INT`, `BND`, `RSP`, `A11Y`, `LOG`), подтвердив синхронное отображение флага страны сразу на первом рендере без клика, SSR (`HTTP 200`), двустороннюю привязку (`v-model:model-selected`, `v-model:selected`, `:value` + `@update:selected`), поиск и фильтрацию, альтернативные коды, узкий контейнер `240px`, жизненный цикл `v-if` и адаптивность до `320px` при `0` ошибках и `0` `[Vue warn]`.
 
 ---
 

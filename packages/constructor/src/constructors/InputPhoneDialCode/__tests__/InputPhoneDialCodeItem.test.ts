@@ -80,6 +80,16 @@ describe('InputPhoneDialCodeItem', () => {
       expect(itemController.list.value).toBeUndefined()
       expect(itemController.item.value).toBeUndefined()
       expect(itemController.binds).toEqual({ icon: undefined, label: undefined })
+      expect(itemController.getBinds([
+        {
+          index: 'RU',
+          type: 'item',
+          icon: 'f-ru',
+          caption: '+7',
+          label: 'Russia',
+          value: 'RU'
+        }
+      ])).toEqual({ icon: 'f-ru', label: '+7' })
     })
 
     scope.stop()

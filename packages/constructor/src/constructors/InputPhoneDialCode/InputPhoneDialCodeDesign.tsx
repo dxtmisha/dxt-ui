@@ -142,10 +142,13 @@ export class InputPhoneDialCodeDesign<
    * @returns array of virtual nodes / массив виртуальных узлов
    */
   readonly renderControl = (props: MenuControlItem): VNode[] => {
+    const selectedList = props.selectedList?.value
+
     return this.item.i('button').render(
       {},
       mergeProps(
         props.binds,
+        selectedList?.length ? this.item.i('item').getBinds(selectedList) : {},
         { class: this.classes?.value.button }
       ) as Partial<ConstrBind<ButtonPropsBasic>>,
       () => true
