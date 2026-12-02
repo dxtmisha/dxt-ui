@@ -8,7 +8,6 @@ import {
   isString
 } from '@dxtmisha/functional'
 
-import { FieldInputCheckInclude } from '../../classes/Field/FieldInputCheckInclude'
 import { FieldValidationInclude } from '../../classes/Field/FieldValidationInclude'
 
 import type { FieldAttributesInclude } from '../../classes/Field/FieldAttributesInclude'
@@ -21,7 +20,7 @@ import type { InputPhoneMatch, InputPhoneMatchRule, InputPhoneValidationContext 
 import type { InputPhoneCountryList } from './InputPhoneCountryList'
 import type { InputPhoneData } from './InputPhoneData'
 
-import type { FieldAllProps, FieldValidationItem } from '../../types/fieldTypes'
+import { FIELD_GROUP_DEFAULT, type FieldAllProps, type FieldValidationItem } from '../../types/fieldTypes'
 import type { InputPhonePropsBasic } from './props'
 
 /**
@@ -297,7 +296,7 @@ export class InputPhoneValidation extends FieldValidationInclude {
     message?: string
   ): FieldValidationItem {
     return {
-      group: FieldInputCheckInclude.getGroupDefault(),
+      group: FIELD_GROUP_DEFAULT,
       status: false,
       validationMessage: message ?? this.text?.().invalidPhone ?? '',
       value

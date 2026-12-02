@@ -1,12 +1,16 @@
-import { isDomRuntime } from '@dxtmisha/functional'
-
 import { type Ref, unref } from 'vue'
+import { isDomRuntime, isFunction } from '@dxtmisha/functional'
+
 import type { FieldAllProps, FieldElementInput } from '../../types/fieldTypes'
 
 /**
- * Class for working with input elements.
+ * Class for resolving and interacting with the underlying input DOM element of a field component.
+ * Unwraps component exposes (`input` or `elementHtml` refs/nodes) and direct DOM elements,
+ * delegates `clear()` calls to wrapped inputs, and performs SSR-safe form/document lookup by name or selector.
  *
- * Класс для работы с элементами ввода.
+ * Класс для получения и взаимодействия с базовым DOM-элементом ввода компонента поля.
+ * Извлекает элемент из обёрток компонентов (`input` или `elementHtml` как ref/узел) и прямых DOM-элементов,
+ * делегирует вызов `clear()` обёрнутым элементам и выполняет SSR-безопасный поиск по имени в форме или по селектору.
  */
 export class FieldElementInclude {
   /**
@@ -17,7 +21,7 @@ export class FieldElementInclude {
    * @param element input element / элемент ввода
    */
   constructor(
-    protected readonly props: FieldAllProps,
+    protected readonly props: Readonly<FieldAllProps>,
     protected readonly element: Ref<FieldElementInput>
   ) {
   }
@@ -33,7 +37,7 @@ export class FieldElementInclude {
 
     if (element) {
       if ('input' in element) {
-        return element.input
+        return unref(element.input) as HTMLInputElement | undefined
       }
 
       if ('elementHtml' in element) {
@@ -68,8 +72,9 @@ export class FieldElementInclude {
     if (
       element
       && 'clear' in element
+      && isFunction(element.clear)
     ) {
-      element.clear?.()
+      element.clear()
     }
 
     return this
@@ -84,7 +89,7 @@ export class FieldElementInclude {
    * @returns input element or undefined / элемент ввода или undefined
    */
   findByName(
-    nameSelectors: string | HTMLInputElement,
+    nameSelectors?: string | HTMLInputElement,
     isGlobal: boolean = true
   ): HTMLInputElement | undefined {
     if (
@@ -138,10 +143,14 @@ export class FieldElementInclude {
    */
   protected querySelector(
     selectors: string,
-    element: ParentNode = document
+    element?: ParentNode
   ): HTMLInputElement | undefined {
+    if (!isDomRuntime()) {
+      return undefined
+    }
+
     try {
-      return element.querySelector<HTMLInputElement>(selectors) ?? undefined
+      return (element ?? document).querySelector<HTMLInputElement>(selectors) ?? undefined
     } catch {
       return undefined
     }

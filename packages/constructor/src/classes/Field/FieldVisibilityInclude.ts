@@ -1,18 +1,20 @@
 import { ref } from 'vue'
 
 /**
- * Class for working with data visualization. This is for working with the password type.
+ * Class for managing password input visibility state.
+ * Holds a reactive boolean flag toggled between hidden (`false`) and revealed (`true`) states.
  *
- * Класс для работы с визуализацией данных. Это для работы с типом пароля.
+ * Класс для управления состоянием видимости поля пароля.
+ * Хранит реактивный булев флаг, переключаемый между скрытым (`false`) и видимым (`true`) состояниями.
  */
 export class FieldVisibilityInclude {
   /** Visibility state flag / Флаг состояния видимости */
   readonly item = ref<boolean>(false)
 
   /**
-   * Toggles the values.
+   * Toggles the visibility state flag.
    *
-   * Переключает значения.
+   * Переключает флаг состояния видимости.
    * @returns current instance / текущий экземпляр
    */
   toggle(): this {

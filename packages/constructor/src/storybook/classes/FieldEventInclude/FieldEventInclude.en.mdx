@@ -1,0 +1,170 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/FieldEventInclude - Field Event Manager'/>
+
+# FieldEventInclude Class
+
+The `FieldEventInclude` class in `@dxtmisha/constructor` extends `DesignLifecycleAbstract` to coordinate all user interaction events for field components. It enforces `disabled`/`readonly` guards, delegates value updates to `FieldValueInclude`, synchronizes validation state via `FieldValidationInclude`, emits both full and lightweight (`*Lite`) events alongside `v-model` updates through `ModelInclude`, and propagates payload updates to an ancestor `FieldFormInclude`.
+
+## Key Features
+
+- **Unified Event & Model Pipeline** — emits `update:value` / `update:modelValue`, full DOM-paired events (`input`, `change`), lightweight events (`inputLite`, `changeLite`), and parent form updates (`form.updateData`) from a single `on()` dispatcher.
+- **Strict State Guards (`isEnabled()`)** — blocks value-mutating handlers (`onInput`, `onChange`, `onSelect`, `onChecked`, `onRadio`, `onClear`, `onValue`) when `disabled` or `readonly` is `true`, while preserving native HTML `focus`/`blur` delivery for `readonly` fields.
+- **Lazy Validation & Form Integration** — tolerates optional or `undefined`-returning `validation` and `form` getters safely without throwing.
+- **Lifecycle-Managed Watcher (`onMounted` / `stopWatch`)** — registers the `value().itemByFull` watcher on mount via `DesignLifecycleAbstract.registerWatch()` with automatic deduplication and automatic `stopWatch()` cleanup in `DesignLogicAbstract` on unmount for zero memory leaks and full SSR isomorphism.
+- **Extensible Protected Hooks** — exposes `isValue()`, `getData()`, `getValidation()`, and `emitModel()` so specialized subclasses (such as `InputPhoneEvent`) can enrich event payloads and synchronize additional models.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the field event manager with lazy dependency getters and an internal `ModelInclude` instance bound to `'value'`.
+
+**Parameters:**
+- `props: Readonly<FieldAllProps>` — Read-only field properties (`disabled`, `readonly`, `name`, `detail`).
+- `change: () => FieldChangeInclude` — Getter returning the field change state tracker.
+- `value: () => FieldValueInclude` — Getter returning the field value manager.
+- `validation?: () => FieldValidationInclude | undefined` — Optional getter returning the field validation manager.
+- `emits?: ConstrEmit<FieldBasicEmits>` — Vue emit dispatcher for field and model events.
+- `form?: () => FieldFormInclude | undefined` — Optional getter returning the parent form registration helper.
+
+**Returns:** `FieldEventInclude` — Initialized field event manager instance.
+
+```typescript
+import { FieldEventInclude } from '@dxtmisha/constructor'
+
+const eventItem = new FieldEventInclude(
+  props,
+  () => changeItem,
+  () => valueItem,
+  () => validationItem,
+  emits,
+  () => formItem
+)
+```
+
+### State Check
+
+- `isEnabled(): boolean` — Returns `true` when neither `props.disabled` nor `props.readonly` is strictly `true`.
+
+### Focus & Input Handlers
+
+- `onFocus(event?: FocusEvent): void` — Emits `'focus'` unless `props.disabled === true` (still emits in `readonly` mode).
+- `onBlur(event?: FocusEvent): void` — Marks the field as changed (`change().to()`) when `isEnabled()`, and emits `'blur'` unless `props.disabled === true`.
+- `onInput(event: InputEvent | Event, data?: Record<string, unknown>): void` — When enabled, updates validation (if already changed or custom `data` is provided), updates value via `value().setByEvent(data ?? event)`, and calls `on(event)`.
+- `onChange(event?: InputEvent | Event): void` — When enabled, updates validation when `event` is provided, marks `change().to()`, and calls `on(event, 'change')`.
+- `onSelect(event: Event, data?: Record<string, unknown>): void` — When enabled, updates value via `value().setByEvent(data ?? event)` and triggers `onAndChange(event)`.
+- `onChecked(event: Event): void` — When enabled, delegates to `value().setByChecked(event)` and triggers `onAndChange(event)`.
+- `onRadio(event: Event): void` — When enabled, delegates to `value().setByRadio(event)` and triggers `onAndChange(event)`.
+- `onClear(event?: MouseEvent): void` — When enabled, clears the value via `value().clear()` and triggers `onAndChange(event)`.
+- `onValue(value?: unknown): void` — When enabled, applies `value().set(value)` for any value other than `undefined` (including `0`, `''`, `false`, `null`) and triggers `onAndChange()`.
+
+### Core Event Emission
+
+#### `on`
+
+Dispatches model updates (for `'input'`), merges validation and value data, emits `<type>` and `<type>Lite`, and notifies `form().updateData()` when `props.name` is set.
+
+**Parameters:**
+- `event?: E` — Optional DOM event object passed to the full event listener and parent form.
+- `type: string & keyof FieldBasicEmits = 'input'` — Event name to emit (e.g., `'input'`, `'change'`).
+
+**Returns:** `this` — Current `FieldEventInclude` instance for method chaining.
+
+```typescript
+eventItem.on(inputEvent, 'input')
+```
+
+#### `onAndChange`
+
+When `isEnabled()` is `true`, sequentially emits both `'input'` (via `on(event)`) and `'change'` (via `onChange(event)`). Ignored when `disabled` or `readonly` is `true`.
+
+**Parameters:**
+- `event?: InputEvent | Event` — Optional DOM event object forwarded to both emissions.
+
+**Returns:** `this` — Current `FieldEventInclude` instance for method chaining.
+
+```typescript
+eventItem.onAndChange(changeEvent)
+```
+
+### Lifecycle Hooks
+
+- `onMounted(): void` — Stops any previous watcher and registers watching `value().itemByFull` via `registerWatch()` to emit model updates whenever the full value changes reactively.
+- `stopWatch(): this` — Inherited from `DesignLifecycleAbstract`; stops and clears the active `itemByFull` watcher (automatically invoked by `DesignLogicAbstract` on unmount).
+
+## Types
+
+### FieldBasicEmits
+
+- `update:value: [value: T]` — Emitted for explicit `:value` two-way binding.
+- `update:modelValue: [value: T]` — Emitted for Vue `v-model` synchronization.
+- `input: [event: InputEvent | Event, value: FieldValidationItem<T>]` — Emitted on every value input with event and payload.
+- `inputLite: [value: FieldValidationItem<T>]` — Lightweight input emission carrying only `FieldValidationItem`.
+- `change: [event: InputEvent | Event, value: FieldValidationItem<T>]` — Emitted on value commit/change.
+- `changeLite: [value: FieldValidationItem<T>]` — Lightweight change emission carrying only `FieldValidationItem`.
+- `focus: [event: FocusEvent]` — Emitted when the control receives focus.
+- `blur: [event: FocusEvent]` — Emitted when the control loses focus.
+
+### FieldValidationItem
+
+- `value: Value` — Current full value (`value().itemByFull.value`).
+- `valueInput?: Value` — Current raw input value (`value().item.value`).
+- `detail?: Record<string, any>` — Custom metadata from `props.detail` (or subclass enrichment).
+- `group?: string` — Validation group key (defaults to `'check'` when no `FieldValidationInclude` is attached).
+- `status?: boolean` — Validation pass status from `FieldValidationInclude`.
+- `validationMessage?: string` — Active validation error message, if any.
+
+## Orchestrator Integration Architecture
+
+`FieldEventInclude` is registered in `DesignLogicAbstract.constructorItems` across `Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Select`, `SelectAbstract`, `InputImage`, `InputPhone` (via `InputPhoneEvent` subclass), `InputSearch`, `InputSocial`, `MenuChip`, and `SliderField`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldChangeInclude,
+  FieldEventInclude,
+  FieldFormInclude,
+  FieldValidationInclude,
+  FieldValueInclude
+} from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    change: {
+      item: FieldChangeInclude,
+      parameters: () => [this.props]
+    },
+    event: {
+      item: FieldEventInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('change'),
+        () => this.i('value'),
+        () => this.i('validation'),
+        this.emits,
+        () => this.callInstance('form', item => item)
+      ]
+    },
+    form: {
+      item: FieldFormInclude,
+      canCreate: () => FieldFormInclude.is(this.props),
+      parameters: () => [
+        this.props,
+        () => this.i('value'),
+        () => this.i('validation')
+      ]
+    },
+    validation: {
+      item: FieldValidationInclude,
+      parameters: () => [/* ... */]
+    },
+    value: {
+      item: FieldValueInclude,
+      parameters: () => [this.props]
+    }
+  }
+}
+```

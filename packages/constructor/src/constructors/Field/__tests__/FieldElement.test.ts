@@ -43,7 +43,7 @@ describe('FieldElement', () => {
     await nextTick()
     expect(fieldElement.inputElement.value).toBe(nextInput)
 
-    fieldElement.onUnmounted()
+    fieldElement.stopWatch()
     labelRef.value = mockLabel
     await nextTick()
     expect(fieldElement.inputElement.value).toBe(nextInput)

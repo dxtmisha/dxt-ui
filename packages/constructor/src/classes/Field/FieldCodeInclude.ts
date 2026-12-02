@@ -1,11 +1,15 @@
-import { isObject, isString } from '@dxtmisha/functional'
+import { hasKey, isObject, isString } from '@dxtmisha/functional'
 
 import type { FieldAllProps } from '../../types/fieldTypes'
 
 /**
- * Class for processing standard error text.
+ * Class for resolving custom validation error messages from `props.validationCode`.
+ * Supports both a single global error string and a `ValidityState` key map, traversing
+ * native Web IDL `ValidityState` prototype getters to match the first configured active error flag.
  *
- * Класс для обработки стандартного текста ошибки.
+ * Класс для разрешения пользовательских текстов ошибок валидации из `props.validationCode`.
+ * Поддерживает как единую глобальную строку ошибки, так и карту ключей `ValidityState`,
+ * обходя геттеры прототипа нативного Web IDL `ValidityState` для поиска первого настроенного флага ошибки.
  */
 export class FieldCodeInclude {
   /**
@@ -15,7 +19,7 @@ export class FieldCodeInclude {
    * @param props input data / входные данные
    */
   constructor(
-    protected readonly props: FieldAllProps
+    protected readonly props: Readonly<FieldAllProps>
   ) {
   }
 
@@ -26,7 +30,7 @@ export class FieldCodeInclude {
    * @param state object with validity state / объект с данными валидности
    * @returns error text or undefined / текст ошибки или undefined
    */
-  get(state?: ValidityState): string | undefined {
+  get(state?: Readonly<Partial<ValidityState>>): string | undefined {
     const validationCode = this.props.validationCode
 
     if (
@@ -36,12 +40,14 @@ export class FieldCodeInclude {
     ) {
       if (isString(validationCode)) {
         return validationCode
-      } else {
+      }
+
+      if (isObject(validationCode)) {
         const index = this.getIndex(state)
 
         if (
           index
-          && index in validationCode
+          && hasKey(validationCode, index)
         ) {
           return validationCode[index]
         }
@@ -58,7 +64,7 @@ export class FieldCodeInclude {
    * @param state object with validity state / объект с данными валидности
    * @returns validation key or undefined / ключ валидации или undefined
    */
-  protected getIndex(state: ValidityState): keyof ValidityState | undefined {
+  protected getIndex(state: Readonly<Partial<ValidityState>>): keyof ValidityState | undefined {
     const validationCode = this.props.validationCode
     const isMap = isObject(validationCode)
 
@@ -67,8 +73,14 @@ export class FieldCodeInclude {
 
       if (
         index !== 'valid'
-        && state[index]
-        && (!isMap || index in validationCode)
+        && state[index] === true
+        && (
+          !isMap
+          || (
+            hasKey(validationCode, index)
+            && isString(validationCode[index])
+          )
+        )
       ) {
         return index
       }

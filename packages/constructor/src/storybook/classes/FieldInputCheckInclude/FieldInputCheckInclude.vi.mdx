@@ -1,0 +1,106 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/FieldInputCheckInclude - Trình xác thực input gốc'/>
+
+# Lớp FieldInputCheckInclude
+
+Lớp `FieldInputCheckInclude` trong `@dxtmisha/constructor` tạo một phần tử `<input>` ẩn được cấu hình mẫu và ràng buộc để thực thi HTML5 Constraint Validation gốc cho giá trị đầu vào. Lớp hỗ trợ các kiểu văn bản, số, `checkbox`/`radio` và tệp (bao gồm `File`, `FileList`, `FieldFileValue` và chuỗi URL sẵn có), ánh xạ cờ `ValidityState` sang thông báo tùy chỉnh qua `FieldCodeInclude`, định tuyến lỗi gán tệp qua `ErrorCenter` và tương thích hoàn toàn với SSR.
+
+## Tính năng chính
+
+- **Xác thực ràng buộc gốc (`check()` / `checkByInput()`)** — ủy quyền kiểm tra `pattern`, `required`, `min`, `max`, `step`, `minlength`, `maxlength` và kiểu trường cho `HTMLInputElement` tách rời.
+- **Bảo toàn kiểu giá trị** — giữ nguyên giá trị boolean cho `checkbox`/`radio` (tránh trả về `'on'` mặc định của HTML) và các giá trị số như `0`.
+- **Hỗ trợ tệp đầy đủ (`type="file"`)** — xác thực `FileList`, `File`, `File[]`, `FieldFileValue` (`{ file?: File, value?: string }`) và chuỗi URL, đồng bộ `DataTransfer` khi khả dụng và báo lỗi DOM qua `ErrorCenter`.
+- **Thông báo lỗi tùy chỉnh** — tích hợp tùy chọn với `FieldCodeInclude` (`code?: () => FieldCodeInclude | undefined`) để tạo `validityMessage`.
+- **Tương thích SSR** — sử dụng `createElement()`, trả về `input === undefined` trên máy chủ và fallback an toàn `{ group, status: true, value }`.
+
+## Phương thức
+
+### Tiện ích tĩnh
+
+- `FieldInputCheckInclude.getGroupDefault(): string` — Trả về tên nhóm xác thực mặc định (`'check'`).
+
+### Khởi tạo
+
+#### `constructor`
+
+Tạo phần tử `<input>` ẩn sử dụng các thuộc tính được phân giải từ `pattern` (chuỗi, `FieldPatternElement` hoặc hàm tạo).
+
+**Tham số:**
+- `pattern: FieldPatternItemOrFunction` — Chuỗi biểu thức mẫu, đối tượng thuộc tính `HTMLInputElement` một phần hoặc hàm tạo.
+- `group: string = FIELD_GROUP_DEFAULT` — Tên nhóm xác thực (mặc định `'check'`).
+- `code?: () => FieldCodeInclude | undefined` — Getter lười tùy chọn trả về bộ phân giải thông báo lỗi tùy chỉnh.
+
+**Trả về:** `FieldInputCheckInclude<Value>` — Thể hiện trình xác thực đã khởi tạo.
+
+```typescript
+import { FieldInputCheckInclude } from '@dxtmisha/constructor'
+
+const checker = new FieldInputCheckInclude(
+  { type: 'email', required: true },
+  'check',
+  () => codeInclude
+)
+```
+
+### Xác thực
+
+#### `check`
+
+Gán `value` vào `<input>` ẩn theo đúng kiểu (`checkbox`/`radio`, `file` hoặc chuyển đổi chuỗi chuẩn) và trả về `FieldValidationItem` đã chuẩn hóa.
+
+**Tham số:**
+- `value: Value` — Giá trị cần kiểm tra.
+
+**Trả về:** `FieldValidationItem` — Trạng thái hợp lệ, `validity` gốc, `validationMessage`, `validityMessage` tùy chọn và `value` đã kiểm tra.
+
+```typescript
+const result = checker.check('user@example.com')
+// { group: 'check', input, status: true, validationMessage: '', validity, ... }
+```
+
+#### `checkByInput`
+
+Thực thi trực tiếp `input.checkValidity()` trên bất kỳ `HTMLInputElement` hoặc `HTMLTextAreaElement` nào và tạo `FieldValidationItem`.
+
+**Tham số:**
+- `input: FieldElementDom` — Phần tử `<input>` hoặc `<textarea>` gốc cần kiểm tra.
+- `value?: Value` — Giá trị tường minh tùy chọn để ghi vào kết quả thay cho `input.value`.
+
+**Trả về:** `FieldValidationItem` — Kết quả xác thực được tạo từ `validity` gốc của phần tử.
+
+```typescript
+const result = checker.checkByInput(nativeInputElement)
+```
+
+## Kiểu dữ liệu
+
+### FieldInputCheckListInclude
+
+- `Record<string, FieldInputCheckInclude>` — Từ điển ánh xạ tên nhóm mặt nạ hoặc trường tới các thể hiện `FieldInputCheckInclude` (được dùng bởi `MaskPattern`).
+
+### FieldPatternItemOrFunction
+
+- `string | Partial<HTMLInputElement> | ((item?: FieldMasks) => string | Partial<HTMLInputElement>)` — Các dạng mẫu/thuộc tính được hỗ trợ bởi constructor.
+
+## Kiến trúc tích hợp trong bộ điều phối
+
+`FieldInputCheckInclude` được khởi tạo lười trên client bởi `FieldValidationInclude` (cho xác thực trường tiêu chuẩn) và `MaskPattern` (theo từng nhóm mặt nạ), trong khi `getGroupDefault()` cung cấp khóa nhóm `'check'` thống nhất trong `FieldValidationInclude`, `FieldMatchInclude`, `InputPhoneValidation`, `MaskValidation` và `MaskValue`:
+
+```typescript
+import { computed } from 'vue'
+import { isDomRuntime } from '@dxtmisha/functional'
+import { FieldInputCheckInclude } from '@dxtmisha/constructor'
+
+const inputChecker = computed(() => {
+  if (isDomRuntime()) {
+    return new FieldInputCheckInclude(
+      attributes.listForCheck,
+      FieldInputCheckInclude.getGroupDefault(),
+      () => codeInclude
+    )
+  }
+
+  return undefined
+})
+```

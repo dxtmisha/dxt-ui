@@ -1090,4 +1090,84 @@ describe('DesignLogicAbstract', () => {
     expect(logic.callInstanceBoolean('missing', () => true)).toBe(false)
     expect(stoppedCallback).not.toHaveBeenCalled()
   })
+
+  it('automatically calls stopWatch() on lifecycle dependencies during onUnmounted even when onUnmounted is omitted', () => {
+    const stopSpy = vi.fn()
+    const order: string[] = []
+
+    class WatchOnlyDependency extends DesignLifecycleAbstract {
+      override readonly onMounted = (): void => {
+        this.registerWatch(() => {
+          stopSpy()
+          order.push('stopWatch:watchOnly')
+        })
+      }
+    }
+
+    class WatchAndUnmountDependency extends DesignLifecycleAbstract {
+      override readonly onMounted = (): void => {
+        this.registerWatch(() => {
+          order.push('stopWatch:both')
+        })
+      }
+
+      override readonly onUnmounted = (): void => {
+        order.push('onUnmounted:both')
+      }
+    }
+
+    interface WatchConstructors {
+      watchOnly?: typeof WatchOnlyDependency
+      both?: typeof WatchAndUnmountDependency
+    }
+
+    class WatchLogic extends DesignLogicAbstract<
+      HTMLElement,
+      ConstrComponent,
+      ConstrItem,
+      ConstrItem,
+      ConstrItem,
+      WatchConstructors
+    > {
+      protected readonly constructorItems = {
+        watchOnly: {
+          item: WatchOnlyDependency
+        },
+        both: {
+          item: WatchAndUnmountDependency
+        }
+      }
+
+      constructor() {
+        super({}, ref<HTMLElement>(), new DesignName('d1.watch-test'), undefined, undefined, undefined, undefined, false)
+      }
+
+      mount(): void {
+        this.callLifecycle('onMounted')
+      }
+
+      unmount(): void {
+        this.callLifecycle('onUnmounted')
+      }
+    }
+
+    const scope = createScope()
+    const logic = scope.run(() => new WatchLogic())
+    assert(logic)
+
+    const watchOnly = logic.i('watchOnly')
+    const both = logic.i('both')
+    expect(watchOnly.onUnmounted).toBeUndefined()
+    expect(both.onUnmounted).toBeTypeOf('function')
+
+    logic.mount()
+    logic.unmount()
+
+    expect(stopSpy).toHaveBeenCalledTimes(1)
+    expect(order).toEqual([
+      'stopWatch:watchOnly',
+      'stopWatch:both',
+      'onUnmounted:both'
+    ])
+  })
 })

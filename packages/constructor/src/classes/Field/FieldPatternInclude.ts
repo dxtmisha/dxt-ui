@@ -1,8 +1,11 @@
-import type { FieldAllProps } from '../../types/fieldTypes'
+import { hasKey } from '@dxtmisha/functional'
 
-const PATTERNS: Record<string, string> = {
-  email: '[\\S]+@[\\S]{2,}\\.[\\w]{2,}',
-  password: '[0-9a-zA-Z\\-!@#$%^&*]+'
+import type { FieldAllProps, FieldType } from '../../types/fieldTypes'
+
+/** Default validation regex patterns by field type / Регулярные выражения валидации по умолчанию для типов полей */
+const PATTERNS: Readonly<Partial<Record<FieldType, string>>> = {
+  email: '[^@\\s]+@[^@\\s]{2,}\\.[\\w]{2,}',
+  password: '[^\\x00-\\x1F\\x7F]+'
 }
 
 /**
@@ -18,7 +21,7 @@ export class FieldPatternInclude {
    * @param props input data / входные данные
    */
   constructor(
-    protected readonly props: FieldAllProps
+    protected readonly props: Readonly<FieldAllProps>
   ) {
   }
 
@@ -33,7 +36,10 @@ export class FieldPatternInclude {
       return this.props.pattern
     }
 
-    if (this.props.type) {
+    if (
+      this.props.type
+      && hasKey(PATTERNS, this.props.type)
+    ) {
       return PATTERNS[this.props.type]
     }
 

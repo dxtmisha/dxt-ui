@@ -1,5 +1,10 @@
 import { mergeProps } from 'vue'
-import { executeFunction, type FunctionOr } from '@dxtmisha/functional'
+import {
+  executeFunctionRef,
+  getObjectNoUndefined,
+  isFilledOrNumber,
+  type RefOrNormalOrFunction
+} from '@dxtmisha/functional'
 
 import type { FieldTypeInclude } from './FieldTypeInclude'
 import type { FieldPatternInclude } from './FieldPatternInclude'
@@ -7,17 +12,79 @@ import type { FieldInputModeInclude } from './FieldInputModeInclude'
 
 import type { FieldAllProps } from '../../types/fieldTypes'
 
+/** Input types eligible for numeric range constraint checking / Типы ввода, для которых применима числовая проверка диапазона */
+const NUMERIC_CHECK_TYPES = /* #__PURE__ */ new Set([
+  'text',
+  'number',
+  'number-format',
+  'currency'
+])
+
+/** Base validation attributes / Базовые атрибуты валидации */
+const BASE_ATTRIBUTES: readonly (keyof FieldAllProps)[] = [
+  'type',
+  'name',
+  'required',
+  'multiple',
+
+  'step',
+  'min',
+  'max',
+
+  'minlength',
+  'maxlength',
+
+  'accept',
+  'pattern'
+]
+
+/** Input element attributes / Атрибуты элемента ввода */
+const INPUT_ATTRIBUTES: readonly (keyof FieldAllProps)[] = [
+  ...BASE_ATTRIBUTES,
+
+  // Input
+  'list',
+  'capture',
+
+  // Value
+  'placeholder',
+
+  // Basic
+  'readonly',
+  'disabled',
+  'autofocus',
+  'tabindex',
+  'form',
+
+  // UX
+  'autocomplete',
+  'autocapitalize',
+  'inputMode',
+  'enterKeyHint',
+  'spellcheck',
+  'autocorrect'
+]
+
+/** Textarea element attributes without `type` / Атрибуты элемента textarea без `type` */
+const TEXTAREA_ATTRIBUTES: readonly (keyof FieldAllProps)[] = /* #__PURE__ */ INPUT_ATTRIBUTES.filter(
+  attribute => attribute !== 'type'
+)
+
 /**
- * Class for working with input elements.
+ * Class for assembling HTML attributes for field input, textarea, checkbox, and native validation elements.
+ * Coordinates attribute extraction from field props with optional `FieldTypeInclude`,
+ * `FieldPatternInclude`, and `FieldInputModeInclude` helpers, and merges custom `inputAttrs`.
  *
- * Класс для работы с элементами ввода.
+ * Класс для формирования HTML-атрибутов элементов input, textarea, checkbox и нативной валидации поля.
+ * Координирует извлечение атрибутов из свойств поля с опциональными помощниками `FieldTypeInclude`,
+ * `FieldPatternInclude` и `FieldInputModeInclude`, а также объединяет пользовательские `inputAttrs`.
  */
 export class FieldAttributesInclude {
   /**
    * Constructor
    *
    * Конструктор
-   * @param props input data or function returning input data / входные данные или функция, возвращающая входные данные
+   * @param props input data, ref, or function returning input data / входные данные, ref или функция, возвращающая входные данные
    * @param type function returning object for working with input type / функция, возвращающая объект для работы с типом ввода
    * @param pattern function returning object for working with checks by regular expressions /
    * функция, возвращающая объект для работы с проверкой по регулярным выражениям
@@ -25,18 +92,18 @@ export class FieldAttributesInclude {
    * @param typeDefault default value for type / значение по умолчанию для типа
    */
   constructor(
-    protected readonly props: FunctionOr<FieldAllProps>,
-    protected readonly type?: () => FieldTypeInclude,
-    protected readonly pattern?: () => FieldPatternInclude,
-    protected readonly inputMode?: () => FieldInputModeInclude,
+    protected readonly props: RefOrNormalOrFunction<Readonly<FieldAllProps>>,
+    protected readonly type?: () => FieldTypeInclude | undefined,
+    protected readonly pattern?: () => FieldPatternInclude | undefined,
+    protected readonly inputMode?: () => FieldInputModeInclude | undefined,
     protected readonly typeDefault: string = 'text'
   ) {
   }
 
   /**
-   * Returns data for verification.
+   * Returns base validation attributes for the field.
    *
-   * Возвращает данные для проверки.
+   * Возвращает базовые атрибуты валидации для поля.
    * @returns data record / объект с данными
    */
   get list(): Record<string, any> {
@@ -44,19 +111,22 @@ export class FieldAttributesInclude {
   }
 
   /**
-   * Returns data for verification.
+   * Returns attributes prepared for native constraint validation check.
    *
-   * Возвращает данные для проверки.
+   * Возвращает атрибуты, подготовленные для нативной проверки ограничений валидации.
    * @returns data record / объект с данными
    */
   get listForCheck(): Record<string, any> {
-    const data = this.list
     const props = this.getProps()
+    const data = this.getData(this.getAttributes(), props)
 
     if (
-      props.min !== undefined
-      || props.max !== undefined
-      || props.step !== undefined
+      NUMERIC_CHECK_TYPES.has(String(data.type ?? ''))
+      && (
+        isFilledOrNumber(props.min)
+        || isFilledOrNumber(props.max)
+        || isFilledOrNumber(props.step)
+      )
     ) {
       return {
         ...data,
@@ -84,8 +154,9 @@ export class FieldAttributesInclude {
    * @returns data record / объект с данными
    */
   get listForCheckbox(): Record<string, any> {
-    const data = this.getData(this.getInputAttributes())
-    const value = this.getProps().valueVariant
+    const props = this.getProps()
+    const data = this.getData(this.getInputAttributes(), props)
+    const value = props.valueVariant
 
     if (value !== undefined) {
       return {
@@ -108,13 +179,13 @@ export class FieldAttributesInclude {
   }
 
   /**
-   * Returns properties.
+   * Returns properties resolving functions or refs if needed.
    *
-   * Возвращает свойства.
+   * Возвращает свойства, разрешая функции или ссылки при необходимости.
    * @returns properties object / объект свойств
    */
-  protected getProps(): FieldAllProps {
-    return executeFunction(this.props)
+  protected getProps(): Readonly<FieldAllProps> {
+    return executeFunctionRef(this.props)
   }
 
   /**
@@ -123,23 +194,8 @@ export class FieldAttributesInclude {
    * Возвращает список атрибутов, которые нужно установить на элемент ввода.
    * @returns array of attribute keys / массив ключей атрибутов
    */
-  protected getAttributes(): (keyof FieldAllProps)[] {
-    return [
-      'type',
-      'name',
-      'required',
-      'multiple',
-
-      'step',
-      'min',
-      'max',
-
-      'minlength',
-      'maxlength',
-
-      'accept',
-      'pattern'
-    ]
+  protected getAttributes(): readonly (keyof FieldAllProps)[] {
+    return BASE_ATTRIBUTES
   }
 
   /**
@@ -148,32 +204,8 @@ export class FieldAttributesInclude {
    * Возвращает список атрибутов, которые нужно установить на элемент ввода.
    * @returns array of input attribute keys / массив ключей атрибутов ввода
    */
-  protected getInputAttributes(): (keyof FieldAllProps)[] {
-    return [
-      ...this.getAttributes(),
-
-      // Input
-      'list',
-      'capture',
-
-      // Value
-      'placeholder',
-
-      // Basic
-      'readonly',
-      'disabled',
-      'autofocus',
-      'tabindex',
-      'form',
-
-      // UX
-      'autocomplete',
-      'autocapitalize',
-      'inputMode',
-      'enterKeyHint',
-      'spellcheck',
-      'autocorrect'
-    ]
+  protected getInputAttributes(): readonly (keyof FieldAllProps)[] {
+    return INPUT_ATTRIBUTES
   }
 
   /**
@@ -182,8 +214,8 @@ export class FieldAttributesInclude {
    * Возвращает список атрибутов, которые нужно установить на элемент textarea.
    * @returns array of textarea attribute keys / массив ключей атрибутов textarea
    */
-  protected getTextareaAttributes(): (keyof FieldAllProps)[] {
-    return this.getInputAttributes().filter(attribute => attribute !== 'type')
+  protected getTextareaAttributes(): readonly (keyof FieldAllProps)[] {
+    return TEXTAREA_ATTRIBUTES
   }
 
   /**
@@ -191,55 +223,69 @@ export class FieldAttributesInclude {
    *
    * Возвращает данные для указанных атрибутов.
    * @param attributes list of attributes / список атрибутов
+   * @param props pre-resolved properties object / предварительно разрешённый объект свойств
    * @returns attribute values map / объект значений атрибутов
    */
-  protected getData(attributes: (keyof FieldAllProps)[]): Record<string, any> {
+  protected getData(
+    attributes: readonly (keyof FieldAllProps)[],
+    props: Readonly<FieldAllProps> = this.getProps()
+  ): Record<string, any> {
     const data: Record<string, any> = {}
-    const props = this.getProps()
+    const length = attributes.length
+    let inputModeResolved = false
+    let inputModeInstance: FieldInputModeInclude | undefined
 
-    attributes.forEach((index) => {
-      let value: any = undefined
+    for (let index = 0; index < length; index++) {
+      const attribute = attributes[index]
 
-      switch (index) {
-        case 'type':
-          if (this.type) {
-            value = this.type().item
-          } else {
-            value = props.type ?? this.typeDefault
-          }
+      if (attribute === undefined) {
+        continue
+      }
+
+      let value: unknown
+
+      switch (attribute) {
+        case 'type': {
+          const typeInstance = this.type?.()
+          value = typeInstance ? typeInstance.item : (props.type || this.typeDefault)
           break
-        case 'pattern':
-          if (this.pattern) {
-            value = this.pattern().item
-          } else {
-            value = props.pattern
-          }
+        }
+        case 'pattern': {
+          const patternInstance = this.pattern?.()
+          value = patternInstance ? patternInstance.item : props.pattern
           break
-        case 'inputMode':
-          if (this.inputMode) {
-            value = this.inputMode().item
-          } else {
-            value = props.inputMode
+        }
+        case 'inputMode': {
+          if (!inputModeResolved) {
+            inputModeInstance = this.inputMode?.()
+            inputModeResolved = true
           }
+
+          value = inputModeInstance ? inputModeInstance.item : props.inputMode
           break
-        case 'autocomplete':
-          if (this.inputMode) {
-            value = this.inputMode().autocomplete
-          } else {
-            value = props.autocomplete
+        }
+        case 'autocomplete': {
+          if (!inputModeResolved) {
+            inputModeInstance = this.inputMode?.()
+            inputModeResolved = true
           }
+
+          value = inputModeInstance ? inputModeInstance.autocomplete : props.autocomplete
           break
+        }
         default:
-          if (index in props) {
-            value = props[index]
-          }
+          value = props[attribute]
       }
 
       if (value !== undefined) {
-        data[index] = value
+        data[attribute] = value
       }
-    })
+    }
 
-    return mergeProps(data, props.inputAttrs ?? {})
+    if (props.inputAttrs) {
+      return mergeProps(data, getObjectNoUndefined(props.inputAttrs))
+    }
+
+    return data
   }
 }

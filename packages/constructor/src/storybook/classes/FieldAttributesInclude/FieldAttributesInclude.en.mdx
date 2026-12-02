@@ -1,0 +1,109 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/FieldAttributesInclude - Field HTML Attributes Builder'/>
+
+# FieldAttributesInclude Class
+
+The `FieldAttributesInclude` class in `@dxtmisha/constructor` assembles normalized HTML attribute maps for `<input>`, `<textarea>`, checkbox/radio controls, and native HTML5 validation elements. It coordinates field props with optional `FieldTypeInclude`, `FieldPatternInclude`, and `FieldInputModeInclude` helpers and merges custom `inputAttrs` safely.
+
+## Key Features
+
+- **Specialized Attribute Sets** — exposes dedicated getters (`list`, `listForCheck`, `listForInput`, `listForCheckbox`, `listForTextarea`) tailored to validation, text inputs, checkboxes/switches, and textareas (omitting `type` on `<textarea>`).
+- **Safe Constraint-Check Normalization (`listForCheck`)** — forces `type: 'number'` for numeric/text field types (`'text'`, `'number'`, `'number-format'`, `'currency'`) when `min`, `max`, or `step` is filled (including `0`), while preserving temporal (`'date'`, `'time'`, `'datetime'`, `'year-month'`, `'hour-minute'`), `'email'`, `'file'`, and `'checkbox'` types and ignoring blank or `NaN` boundaries.
+- **Non-Destructive `inputAttrs` Merging** — strips `undefined` entries and prototype-pollution keys via `getObjectNoUndefined` before merging with Vue `mergeProps`, preventing accidental overrides of computed attributes.
+- **Flexible `RefOrNormalOrFunction` Props & Optional Helpers** — accepts plain/reactive objects, Vue `Ref`, or getter callbacks for `props`, and safely handles omitted or `undefined`-returning helper callbacks (`type`, `pattern`, `inputMode`).
+- **SSR Isomorphism & Extensibility** — contains zero browser DOM dependencies and exposes protected hooks (`getAttributes`, `getInputAttributes`, `getTextareaAttributes`, `getData`) for subclass customization.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the attributes builder with field properties, optional lazy helper getters, and a fallback default `type`.
+
+**Parameters:**
+- `props: RefOrNormalOrFunction<Readonly<FieldAllProps>>` — Field properties (plain/reactive object, `Ref`, or getter callback).
+- `type?: () => FieldTypeInclude | undefined` — Optional getter callback returning the `FieldTypeInclude` helper.
+- `pattern?: () => FieldPatternInclude | undefined` — Optional getter callback returning the `FieldPatternInclude` helper.
+- `inputMode?: () => FieldInputModeInclude | undefined` — Optional getter callback returning the `FieldInputModeInclude` helper.
+- `typeDefault: string = 'text'` — Fallback input `type` used when no `type` helper or non-empty `props.type` is provided.
+
+**Returns:** `FieldAttributesInclude` — Initialized attributes builder instance.
+
+```typescript
+import {
+  FieldAttributesInclude,
+  FieldInputModeInclude,
+  FieldPatternInclude,
+  FieldTypeInclude
+} from '@dxtmisha/constructor'
+
+const props = { type: 'email', name: 'contact', required: true } as const
+const type = new FieldTypeInclude(props)
+const pattern = new FieldPatternInclude(props)
+const inputMode = new FieldInputModeInclude(props)
+
+const attributes = new FieldAttributesInclude(
+  props,
+  () => type,
+  () => pattern,
+  () => inputMode
+)
+```
+
+### Attribute Set Getters
+
+- `get list(): Record<string, any>` — Returns core validation attributes (`type`, `name`, `required`, `multiple`, `step`, `min`, `max`, `minlength`, `maxlength`, `accept`, `pattern`) merged with sanitized `inputAttrs`.
+- `get listForCheck(): Record<string, any>` — Returns `list` prepared for native HTML5 constraint validation, switching `type` to `'number'` for `'text'`, `'number'`, `'number-format'`, and `'currency'` when `min`, `max`, or `step` is filled (`isFilledOrNumber`).
+- `get listForInput(): Record<string, any>` — Returns the full `<input>` attribute set (core attributes plus `list`, `capture`, `placeholder`, `readonly`, `disabled`, `autofocus`, `tabindex`, `form`, `autocomplete`, `autocapitalize`, `inputMode`, `enterKeyHint`, `spellcheck`, `autocorrect`) merged with sanitized `inputAttrs`.
+- `get listForCheckbox(): Record<string, any>` — Returns `listForInput` with `value: props.valueVariant` appended when `valueVariant` is defined (preserving falsy `0` and `false`).
+- `get listForTextarea(): Record<string, any>` — Returns `listForInput` without the `type` attribute, tailored for native `<textarea>` elements.
+
+## Types
+
+### FieldAllProps (Relevant Attribute Groups)
+
+- **Core & Validation** — `type`, `name`, `required`, `multiple`, `step`, `min`, `max`, `minlength`, `maxlength`, `accept`, `pattern`.
+- **Input & UX** — `list`, `capture`, `placeholder`, `readonly`, `disabled`, `autofocus`, `tabindex`, `form`, `autocomplete`, `autocapitalize`, `inputMode`, `enterKeyHint`, `spellcheck`, `autocorrect`.
+- **Checkbox & Overrides** — `valueVariant`, `inputAttrs`.
+
+## Orchestrator Integration Architecture
+
+`FieldAttributesInclude` is registered across `Input`, `Checkbox`, `Switch`, `Textarea`, `Select`, `SliderField`, and `InputImage` via `DesignLogicAbstract.constructorItems` and shared with `FieldValidationInclude`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldAttributesInclude,
+  FieldInputModeInclude,
+  FieldPatternInclude,
+  FieldTypeInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    type: {
+      item: FieldTypeInclude,
+      parameters: () => [this.props]
+    },
+    pattern: {
+      item: FieldPatternInclude,
+      parameters: () => [this.props]
+    },
+    inputMode: {
+      item: FieldInputModeInclude,
+      parameters: () => [this.props]
+    },
+    attributes: {
+      item: FieldAttributesInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('type'),
+        () => this.i('pattern'),
+        () => this.i('inputMode')
+      ]
+    }
+  }
+}
+```

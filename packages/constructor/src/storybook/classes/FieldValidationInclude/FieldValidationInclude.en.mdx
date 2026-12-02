@@ -1,0 +1,105 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/FieldValidationInclude - Field Validation Coordinator'/>
+
+# FieldValidationInclude Class
+
+The `FieldValidationInclude` class in `@dxtmisha/constructor` orchestrates reactive validation state for field components. It combines explicit `props.validationMessage` overrides, manual/native `set()` updates (such as live `minlength` checks), native HTML5 Constraint Validation across single or multiple values via `FieldInputCheckInclude`, cross-field matching via `FieldMatchInclude`, and localized error messages via `FieldCodeInclude`, while deferring DOM validation until client mount for hydration-safe SSR.
+
+## Key Features
+
+- **Priority Validation Pipeline (`item`)** — evaluates `props.validationMessage` / cached `set()` errors first, then per-item native checks (`checkItem()`, including empty array `[]` required checks for `multiple` fields), then `match?.()?.check()`, falling back to a valid state.
+- **Pristine Message Gating (`message`)** — suppresses validation error text until `change?.()?.is()` becomes `true` (unless an explicit `props.validationMessage` is provided).
+- **Non-Shadowing `minLength` Checks (`set()`)** — caches only failing native `minlength` checks so passing lengths never block `FieldMatchInclude` or subsequent reactive updates.
+- **SSR Hydration Safety (`isMounted`)** — defers hidden `<input>` creation and DOM match checks until `isMounted.value === true` (or `isDomRuntime()` when omitted).
+- **Extensible Architecture** — exposes `protected` hooks (`isClient`, `getValidationItemNone`, `checkByInput`, `checkGlobal`, `checkItem`) extended by specialized validators like `InputPhoneValidation`.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the validation coordinator with read-only field props and lazy dependency getters.
+
+**Parameters:**
+- `props: Readonly<FieldAllProps>` — Read-only field properties (reads `validationMessage`).
+- `attributes: () => FieldAttributesInclude` — Lazy getter providing `listForCheck` validation attributes.
+- `value: () => FieldValueInclude` — Lazy getter providing current value and `getToArray()`.
+- `change?: () => FieldChangeInclude | undefined` — Optional lazy getter tracking whether the field was touched/changed.
+- `code?: () => FieldCodeInclude | undefined` — Optional lazy getter resolving custom `ValidityState` error messages.
+- `match?: () => FieldMatchInclude | undefined` — Optional lazy getter for cross-field value match checks.
+- `isMounted?: Ref<boolean>` — Optional reactive mount flag preventing SSR hydration mismatches.
+
+**Returns:** `FieldValidationInclude` — Initialized field validation coordinator.
+
+```typescript
+import { ref } from 'vue'
+import { FieldValidationInclude } from '@dxtmisha/constructor'
+
+const validation = new FieldValidationInclude(
+  props,
+  () => attributesItem,
+  () => valueItem,
+  () => changeItem,
+  () => codeItem,
+  () => matchItem,
+  ref(true)
+)
+```
+
+### Reactive State & Getters
+
+- `readonly item: ComputedRef<FieldValidationItem>` — Computed active validation result combining global, native, and match checks.
+- `get message(): string` — Returns `props.validationMessage`, or the active `validityMessage` / `validationMessage` once `change?.()?.is()` is `true`, otherwise `''`.
+
+### Validation Actions & Expose
+
+- `isError(): boolean` — Returns `true` when `!item.value.status`.
+- `set(validation: Record<string, any> | FieldValidationItem): this` — Applies a manual `FieldValidationItem`, evaluates a native `minLength` `HTMLInputElement`/`HTMLTextAreaElement` target (caching only errors), or clears the cached state.
+- `checkValidity(): boolean` — Returns `!isError()`.
+- `expose(): Pick<FieldBasicExpose, 'checkValidity' | 'getValidationMessage' | 'isChanged'>` — Returns the standard validation methods for component `defineExpose` and `FieldFormInclude`.
+
+## Types
+
+### FieldValidationItem
+
+- `group?: string` — Validation group key (defaults to `'check'`).
+- `status?: boolean` — `true` when valid, `false` when invalid.
+- `validationMessage?: string` — Native or custom error message.
+- `validityMessage?: string` — Localized error message resolved by `FieldCodeInclude`.
+- `validity?: ValidityState` — Native DOM `ValidityState` snapshot.
+- `value: Value` — Validated value.
+
+## Orchestrator Integration Architecture
+
+`FieldValidationInclude` is registered in `DesignLogicAbstract.constructorItems` across `Input`, `Textarea`, `Checkbox`, `Select`, `SelectAbstract`, `InputImage`, `InputPhone` (via `InputPhoneValidation`), `InputSearch`, `InputSocial`, `MenuButton`, `MenuChip`, and `SliderField`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldAttributesInclude,
+  FieldChangeInclude,
+  FieldCodeInclude,
+  FieldMatchInclude,
+  FieldValidationInclude,
+  FieldValueInclude
+} from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    validation: {
+      item: FieldValidationInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('attributes'),
+        () => this.i('value'),
+        () => this.i('change'),
+        () => this.i('code'),
+        () => this.i('match'),
+        this.isMounted
+      ]
+    }
+  }
+}
+```

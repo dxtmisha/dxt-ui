@@ -1,0 +1,129 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/FieldMatchInclude - Field Value Match Validator'/>
+
+# FieldMatchInclude Class
+
+The `FieldMatchInclude` class in `@dxtmisha/constructor` validates that a field's current value matches another input element (such as password or email confirmation). It supports matching by field `name` / CSS selector, direct `HTMLInputElement` reference, or a `FieldMatchItem` configuration object with a custom validation message, falling back to localized text from `TextInclude`.
+
+## Key Features
+
+- **Flexible Match Targets (`FieldMatch`)** — accepts a `string` name/selector, a direct `HTMLInputElement` instance, or a `{ name, validationMessage }` configuration object (`FieldMatchItem`).
+- **Safe Element Discrimination** — distinguishes `FieldMatchItem` plain objects from `HTMLInputElement` DOM nodes so direct element references are never misinterpreted via `input.name` or native `input.validationMessage`.
+- **Localized Fallback Messages** — resolves custom `match.validationMessage` first, then falls back safely to `text?.()?.entriesMatch ?? ''`.
+- **SSR Isomorphic** — delegates DOM lookup to `FieldElementInclude.findByName()` and guards `Element` checks with `typeof Element === 'undefined'`.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the match validator with read-only field props and lazy getters for the element, value, and optional text helpers.
+
+**Parameters:**
+- `props: Readonly<FieldAllProps>` — Read-only field properties (reads `props.match`).
+- `element: () => FieldElementInclude` — Lazy getter returning the field DOM element manager.
+- `value: () => FieldValueInclude` — Lazy getter returning the field value manager.
+- `text?: () => TextInclude | undefined` — Optional lazy getter returning localized text strings (`entriesMatch`).
+
+**Returns:** `FieldMatchInclude` — Initialized field match validator instance.
+
+```typescript
+import { FieldMatchInclude } from '@dxtmisha/constructor'
+
+const match = new FieldMatchInclude(
+  { match: { name: 'password', validationMessage: 'Passwords must match' } },
+  () => elementItem,
+  () => valueItem,
+  () => textItem
+)
+```
+
+### State & Configuration
+
+- `is(): boolean` — Returns `true` when `props.match` is truthy.
+- `getSelectors(): string | HTMLInputElement | undefined` — Resolves the target `name`/selector or direct `HTMLInputElement` reference from `props.match`.
+- `getValidationMessage(): string` — Returns `match.validationMessage` (for `FieldMatchItem`), otherwise `text?.()?.entriesMatch ?? ''`.
+
+### Validation
+
+#### `check`
+
+Resolves the external target input via `element().findByName(selectors)` and compares `anyToString(input.value)` with `value().string`.
+
+**Parameters:**
+- None.
+
+**Returns:** `FieldValidationItem | undefined` — Returns an invalid `FieldValidationItem` (`status: false`, `group: 'check'`) when the values differ, or `undefined` when matching, disabled, or when the target element is absent.
+
+```typescript
+const error = match.check()
+if (error) {
+  console.log(error.validationMessage)
+}
+```
+
+## Types
+
+### FieldMatch
+
+- `string | HTMLInputElement | FieldMatchItem` — Supported match configuration formats.
+
+### FieldMatchItem
+
+- `name?: string | HTMLInputElement` — Target input `name`, CSS selector, or direct `HTMLInputElement`.
+- `validationMessage?: string` — Custom error message overriding `TextInclude.entriesMatch`.
+
+## Orchestrator Integration Architecture
+
+`FieldMatchInclude` is registered in `Input` via `DesignLogicAbstract.constructorItems` and consumed by `FieldValidationInclude` as a client-side validation check:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldElementInclude,
+  FieldMatchInclude,
+  FieldValidationInclude,
+  FieldValueInclude,
+  TextInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    elementItem: {
+      item: FieldElementInclude,
+      parameters: () => [this.props, this.element]
+    },
+    match: {
+      item: FieldMatchInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('elementItem'),
+        () => this.i('value'),
+        () => this.i('text')
+      ]
+    },
+    text: {
+      item: TextInclude,
+      parameters: () => [this.props]
+    },
+    validation: {
+      item: FieldValidationInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('attributes'),
+        () => this.i('value'),
+        () => this.i('change'),
+        () => this.i('code'),
+        () => this.i('match'),
+        this.isMounted
+      ]
+    },
+    value: {
+      item: FieldValueInclude,
+      parameters: () => [this.props]
+    }
+  }
+}
+```

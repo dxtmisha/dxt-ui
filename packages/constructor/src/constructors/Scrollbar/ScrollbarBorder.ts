@@ -48,9 +48,6 @@ export class ScrollbarBorder extends DesignLifecycleAbstract {
   /** Bottom boundary state / Состояние нижней границы */
   protected bottom?: boolean
 
-  /** Watcher stop handle / Функция остановки наблюдателя */
-  protected stopWatch?: () => void
-
   /**
    * Constructor for ScrollbarBorder class.
    *
@@ -71,19 +68,21 @@ export class ScrollbarBorder extends DesignLifecycleAbstract {
   override readonly onMounted = (): void => {
     this.reset()
 
-    this.stopWatch = watch([
-      this.element,
-      () => this.props.divider,
-      () => this.props.dividerTop,
-      () => this.props.dividerBottom
-    ], this.reset)
+    this.stopWatch()
+    this.registerWatch(
+      watch([
+        this.element,
+        () => this.props.divider,
+        () => this.props.dividerTop,
+        () => this.props.dividerBottom
+      ], this.reset)
+    )
   }
 
   /** Callback after component unmounting / Обработчик после демонтирования компонента */
   override readonly onUnmounted = (): void => {
     this.stop()
-    this.stopWatch?.()
-    this.stopWatch = undefined
+    this.stopWatch()
   }
 
   /**

@@ -124,7 +124,7 @@ describe('InputPhoneEvent', () => {
     expect(emitE164Spy).toHaveBeenCalledWith('+79001234567')
     expect(emitDigitsSpy).toHaveBeenCalledWith('79001234567')
 
-    phoneEvent.onUnmounted()
+    phoneEvent.stopWatch()
     scope.stop()
   })
 })

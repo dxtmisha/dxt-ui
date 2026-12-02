@@ -1,0 +1,87 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/FieldInputModeInclude - Резолвер inputmode и autocomplete'/>
+
+# Класс FieldInputModeInclude
+
+Класс `FieldInputModeInclude` в пакете `@dxtmisha/constructor` вычисляет значения HTML-атрибутов `inputmode` (тип виртуальной клавиатуры) и `autocomplete` на основе свойств поля и `FieldType`. Явно переданные свойства (`props.inputMode` и `props.autocomplete`) всегда имеют приоритет над значениями по умолчанию для типа поля.
+
+## Ключевые особенности
+
+- **Выбор виртуальной клавиатуры (`item`)** — автоматически сопоставляет `search`, числовые и временные типы (`numeric`), форматированные числа и валюту (`decimal`), `tel`, `url` и `email` со стандартными значениями `inputmode`.
+- **Разумные значения `autocomplete`** — включает подсказки браузера для `email`, `tel`, `url` и `password` (`'new-password'`) и отключает лишнее автозаполнение (`'off'`) для поиска, форматированных чисел, валюты и полей даты/времени.
+- **Приоритет пользовательских пропсов** — сохраняет любое непустое значение `props.inputMode` или `props.autocomplete`, переданное извне.
+- **Без состояния и SSR-изоморфен** — читает значения напрямую из реактивных `Readonly<FieldAllProps>` без обращений к DOM и побочных эффектов.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует резолвер входными свойствами поля только для чтения.
+
+**Параметры:**
+- `props: Readonly<FieldAllProps>` — Свойства поля с `type`, `inputMode` и `autocomplete`.
+
+**Возвращает:** `FieldInputModeInclude` — Инициализированный экземпляр резолвера режима ввода.
+
+```typescript
+import { FieldInputModeInclude } from '@dxtmisha/constructor'
+
+const inputMode = new FieldInputModeInclude({ type: 'currency' })
+// inputMode.item === 'decimal'
+// inputMode.autocomplete === 'off'
+```
+
+### Вычисляемые атрибуты
+
+- `get item(): string | undefined` — Возвращает `props.inputMode`, если он не пуст; иначе сопоставляет `props.type` со значениями `'search'`, `'numeric'`, `'decimal'`, `'tel'`, `'url'`, `'email'` или `undefined`.
+- `get autocomplete(): string | undefined` — Возвращает `props.autocomplete`, если он не пуст; иначе сопоставляет `props.type` со значениями `'off'`, `'email'`, `'new-password'`, `'tel'`, `'url'` или `undefined`.
+
+## Типы
+
+### FieldUxProps
+
+- `inputMode?: 'none' | 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url' | string` — Явное переопределение типа виртуальной клавиатуры.
+- `autocomplete?: string` — Явное переопределение подсказки автозаполнения браузера.
+
+## Архитектура интеграции в оркестраторах
+
+`FieldInputModeInclude` регистрируется в `Input` и `InputSearch` через `DesignLogicAbstract.constructorItems` и используется в `FieldAttributesInclude` при сборке атрибутов `<input>`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldAttributesInclude,
+  FieldInputModeInclude,
+  FieldPatternInclude,
+  FieldTypeInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    attributes: {
+      item: FieldAttributesInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('type'),
+        () => this.i('pattern'),
+        () => this.i('inputMode')
+      ]
+    },
+    inputMode: {
+      item: FieldInputModeInclude,
+      parameters: () => [this.props]
+    },
+    pattern: {
+      item: FieldPatternInclude,
+      parameters: () => [this.props]
+    },
+    type: {
+      item: FieldTypeInclude,
+      parameters: () => [this.props]
+    }
+  }
+}
+```

@@ -1,6 +1,6 @@
 // ai-none
 
-import { watch, type WatchStopHandle } from 'vue'
+import { watch } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 
 import type { MotionFlipAction } from './MotionFlipAction'
@@ -16,9 +16,6 @@ import type { MotionFlipProps } from './props'
 export class MotionFlipObserver extends DesignLifecycleAbstract {
   /** Mutation observer instance / Экземпляр наблюдателя за мутациями */
   protected observer?: MutationObserver
-
-  /** Reactive watcher stop handle / Обработчик остановки реактивного наблюдателя */
-  protected stopWatch?: WatchStopHandle
 
   /**
    * Constructor
@@ -55,14 +52,16 @@ export class MotionFlipObserver extends DesignLifecycleAbstract {
   override readonly onMounted = (): void => {
     this.update()
 
-    this.stopWatch?.()
-    this.stopWatch = watch(
-      [
-        () => this.props.auto,
-        () => this.props.disabled,
-        () => this.elementManager().getElement()
-      ],
-      this.update
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        [
+          () => this.props.auto,
+          () => this.props.disabled,
+          () => this.elementManager().getElement()
+        ],
+        this.update
+      )
     )
   }
 
@@ -72,8 +71,7 @@ export class MotionFlipObserver extends DesignLifecycleAbstract {
    * Отключает наблюдатель мутаций и останавливает наблюдатели при размонтировании компонента.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = undefined
+    this.stopWatch()
     this.stop()
   }
 

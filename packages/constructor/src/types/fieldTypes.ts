@@ -1,5 +1,6 @@
 import type { Ref } from 'vue'
 import type { ListRecord, NumberOrString, NumberOrStringOrBoolean } from '@dxtmisha/functional'
+import type { FieldInputCheckInclude } from '../classes/Field/FieldInputCheckInclude'
 import type { CropAreaCoordinator } from '../constructors/CropArea'
 import type { ListItemPropsBasic } from '../constructors/ListItem'
 import type { ModelEmits, ModelProps } from './modelTypes'
@@ -75,6 +76,9 @@ export type FieldMatchItem = {
 /** Match definition (string | element | object)/ Описание совпадения (строка | элемент | объект) */
 export type FieldMatch = string | HTMLInputElement | FieldMatchItem
 
+/** Default validation group name / Имя группы валидации по умолчанию */
+export const FIELD_GROUP_DEFAULT = 'check'
+
 /** Base data for validation check/ Базовые данные проверки */
 export type FieldCheckMain = {
   /** Group key/ Ключ группы */
@@ -93,6 +97,8 @@ export type FieldCheckItem<Value = any>
     }
 /** Map of check items/ Карта элементов проверки */
 export type FieldCheckList = Record<string, FieldCheckItem>
+/** List of input check classes / Список классов проверки ввода */
+export type FieldInputCheckListInclude = Record<string, FieldInputCheckInclude>
 
 /** Single validation result/ Результат одной проверки */
 export type FieldValidationItem<Value = any>

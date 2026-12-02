@@ -116,7 +116,7 @@ describe('CarouselPaginationSelected', () => {
       await nextTick()
       expect(selected.get()).toBe(2)
 
-      selected.onUnmounted()
+      selected.stopWatch()
     })
   })
 
@@ -167,7 +167,7 @@ describe('CarouselPaginationSelected', () => {
       await nextTick()
       expect(selected.get()).toBe(4)
 
-      selected.onUnmounted()
+      selected.stopWatch()
     })
 
     it('should clamp floating point and string indices correctly', () => {
@@ -205,7 +205,7 @@ describe('CarouselPaginationSelected', () => {
       expect(selected.get()).toBe(3)
 
       // Unmounting stops watcher cleanly
-      selected.onUnmounted()
+      selected.stopWatch()
 
       props.selected = 1
       await nextTick()

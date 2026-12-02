@@ -35,13 +35,16 @@ export class MotionAxisPrevious extends DesignLifecycleAbstract {
    * Регистрирует наблюдатель изменений предыдущего слайда при монтировании.
    */
   override readonly onMounted = (): void => {
-    watch(this.item, (value) => {
-      if (value) {
-        this.styles().add(value)
-      } else {
-        this.styles().remove()
-      }
-    })
+    this.stopWatch()
+    this.registerWatch(
+      watch(this.item, (value) => {
+        if (value) {
+          this.styles().add(value)
+        } else {
+          this.styles().remove()
+        }
+      })
+    )
   }
 
   /**

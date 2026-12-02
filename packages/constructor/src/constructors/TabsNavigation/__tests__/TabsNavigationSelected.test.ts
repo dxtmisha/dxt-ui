@@ -173,7 +173,7 @@ describe('TabsNavigationSelected', () => {
       expect(emit).not.toHaveBeenCalled()
 
       // After onUnmounted, watcher is disposed
-      selected.onUnmounted()
+      selected.stopWatch()
 
       props.modelSelected = 'tab-5'
       await nextTick()

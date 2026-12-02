@@ -1,0 +1,170 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/FieldEventInclude - Trình quản lý sự kiện trường'/>
+
+# Lớp FieldEventInclude
+
+Lớp `FieldEventInclude` trong `@dxtmisha/constructor` kế thừa `DesignLifecycleAbstract` để điều phối toàn bộ sự kiện tương tác người dùng cho các thành phần trường nhập liệu. Lớp kiểm tra trạng thái `disabled`/`readonly`, ủy quyền cập nhật giá trị cho `FieldValueInclude`, đồng bộ xác thực qua `FieldValidationInclude`, phát cả sự kiện đầy đủ lẫn rút gọn (`*Lite`) cùng cập nhật `v-model` thông qua `ModelInclude`, và chuyển tiếp dữ liệu tới biểu mẫu cha `FieldFormInclude`.
+
+## Tính năng chính
+
+- **Luồng sự kiện và mô hình thống nhất** — phát `update:value` / `update:modelValue`, sự kiện đầy đủ kèm DOM event (`input`, `change`), sự kiện rút gọn (`inputLite`, `changeLite`) và cập nhật biểu mẫu (`form.updateData`) từ một bộ điều phối `on()` duy nhất.
+- **Kiểm tra trạng thái chặt chẽ (`isEnabled()`)** — chặn các trình xử lý thay đổi giá trị (`onInput`, `onChange`, `onSelect`, `onChecked`, `onRadio`, `onClear`, `onValue`) khi `disabled` hoặc `readonly` là `true`, đồng thời vẫn giữ hành vi `focus`/`blur` chuẩn HTML cho trường `readonly`.
+- **Tích hợp xác thực và biểu mẫu an toàn** — xử lý an toàn các getter `validation` và `form` tùy chọn hoặc trả về `undefined` mà không gây lỗi runtime.
+- **Quản lý vòng đời Watcher (`onMounted` / `stopWatch`)** — đăng ký theo dõi `value().itemByFull` khi gắn kết qua `DesignLifecycleAbstract.registerWatch()` có chống trùng lặp và tự động dọn dẹp qua `stopWatch()` trong `DesignLogicAbstract` khi gỡ bỏ, đảm bảo không rò rỉ bộ nhớ và tương thích hoàn toàn với SSR.
+- **Điểm mở rộng cho lớp con** — cung cấp các phương thức `protected` (`isValue()`, `getData()`, `getValidation()`, `emitModel()`) để các lớp chuyên biệt (như `InputPhoneEvent`) bổ sung dữ liệu sự kiện và đồng bộ thêm model.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo trình quản lý sự kiện trường với các getter phụ thuộc lười (lazy) và một thể hiện `ModelInclude` nội bộ gắn với `'value'`.
+
+**Tham số:**
+- `props: Readonly<FieldAllProps>` — Thuộc tính đầu vào chỉ đọc của trường (`disabled`, `readonly`, `name`, `detail`).
+- `change: () => FieldChangeInclude` — Getter trả về đối tượng theo dõi trạng thái thay đổi của trường.
+- `value: () => FieldValueInclude` — Getter trả về trình quản lý giá trị của trường.
+- `validation?: () => FieldValidationInclude | undefined` — Getter tùy chọn trả về trình quản lý xác thực của trường.
+- `emits?: ConstrEmit<FieldBasicEmits>` — Hàm phát sự kiện Vue cho trường và model.
+- `form?: () => FieldFormInclude | undefined` — Getter tùy chọn trả về trình đăng ký với biểu mẫu cha.
+
+**Trả về:** `FieldEventInclude` — Thể hiện trình quản lý sự kiện trường đã khởi tạo.
+
+```typescript
+import { FieldEventInclude } from '@dxtmisha/constructor'
+
+const eventItem = new FieldEventInclude(
+  props,
+  () => changeItem,
+  () => valueItem,
+  () => validationItem,
+  emits,
+  () => formItem
+)
+```
+
+### Kiểm tra trạng thái
+
+- `isEnabled(): boolean` — Trả về `true` khi cả `props.disabled` và `props.readonly` đều không bằng `true`.
+
+### Trình xử lý tiêu điểm và nhập liệu
+
+- `onFocus(event?: FocusEvent): void` — Phát `'focus'` trừ khi `props.disabled === true` (vẫn phát ở chế độ `readonly`).
+- `onBlur(event?: FocusEvent): void` — Đánh dấu trường đã thay đổi (`change().to()`) khi `isEnabled()` và phát `'blur'` trừ khi `props.disabled === true`.
+- `onInput(event: InputEvent | Event, data?: Record<string, unknown>): void` — Khi được phép chỉnh sửa, cập nhật xác thực (nếu trường đã thay đổi hoặc có truyền `data` tùy chỉnh), cập nhật giá trị qua `value().setByEvent(data ?? event)` và gọi `on(event)`.
+- `onChange(event?: InputEvent | Event): void` — Khi được phép chỉnh sửa, cập nhật xác thực khi có `event`, gọi `change().to()` và `on(event, 'change')`.
+- `onSelect(event: Event, data?: Record<string, unknown>): void` — Khi được phép chỉnh sửa, cập nhật giá trị qua `value().setByEvent(data ?? event)` và gọi `onAndChange(event)`.
+- `onChecked(event: Event): void` — Khi được phép chỉnh sửa, ủy quyền cho `value().setByChecked(event)` và gọi `onAndChange(event)`.
+- `onRadio(event: Event): void` — Khi được phép chỉnh sửa, ủy quyền cho `value().setByRadio(event)` và gọi `onAndChange(event)`.
+- `onClear(event?: MouseEvent): void` — Khi được phép chỉnh sửa, xóa giá trị qua `value().clear()` và gọi `onAndChange(event)`.
+- `onValue(value?: unknown): void` — Khi được phép chỉnh sửa, gọi `value().set(value)` cho mọi giá trị khác `undefined` (bao gồm `0`, `''`, `false`, `null`) và gọi `onAndChange()`.
+
+### Phát sự kiện cốt lõi
+
+#### `on`
+
+Phát cập nhật model (với `'input'`), gộp dữ liệu xác thực và giá trị, phát `<type>` cùng `<type>Lite`, và gọi `form().updateData()` khi `props.name` được thiết lập.
+
+**Tham số:**
+- `event?: E` — Đối tượng sự kiện DOM tùy chọn truyền cho sự kiện đầy đủ và biểu mẫu cha.
+- `type: string & keyof FieldBasicEmits = 'input'` — Tên sự kiện cần phát (ví dụ: `'input'`, `'change'`).
+
+**Trả về:** `this` — Thể hiện `FieldEventInclude` hiện tại để hỗ trợ gọi nối tiếp.
+
+```typescript
+eventItem.on(inputEvent, 'input')
+```
+
+#### `onAndChange`
+
+Khi `isEnabled()` là `true`, lần lượt phát cả `'input'` (qua `on(event)`) và `'change'` (qua `onChange(event)`). Bị bỏ qua khi `disabled` hoặc `readonly` là `true`.
+
+**Tham số:**
+- `event?: InputEvent | Event` — Đối tượng sự kiện DOM tùy chọn truyền cho cả hai lần phát.
+
+**Trả về:** `this` — Thể hiện `FieldEventInclude` hiện tại để hỗ trợ gọi nối tiếp.
+
+```typescript
+eventItem.onAndChange(changeEvent)
+```
+
+### Hook vòng đời
+
+- `onMounted(): void` — Dừng watcher trước đó (nếu có) và đăng ký theo dõi `value().itemByFull` qua `registerWatch()` để phát cập nhật model theo phản ứng.
+- `stopWatch(): this` — Kế thừa từ `DesignLifecycleAbstract`; dừng và giải phóng watcher `itemByFull` đang hoạt động (tự động được gọi bởi `DesignLogicAbstract` khi hủy gắn kết).
+
+## Kiểu dữ liệu
+
+### FieldBasicEmits
+
+- `update:value: [value: T]` — Phát cho liên kết hai chiều `:value` tường minh.
+- `update:modelValue: [value: T]` — Phát để đồng bộ Vue `v-model`.
+- `input: [event: InputEvent | Event, value: FieldValidationItem<T>]` — Phát mỗi khi nhập liệu kèm sự kiện DOM và payload.
+- `inputLite: [value: FieldValidationItem<T>]` — Sự kiện nhập liệu rút gọn chỉ mang `FieldValidationItem`.
+- `change: [event: InputEvent | Event, value: FieldValidationItem<T>]` — Phát khi xác nhận thay đổi giá trị.
+- `changeLite: [value: FieldValidationItem<T>]` — Sự kiện xác nhận rút gọn chỉ mang `FieldValidationItem`.
+- `focus: [event: FocusEvent]` — Phát khi điều khiển nhận tiêu điểm.
+- `blur: [event: FocusEvent]` — Phát khi điều khiển mất tiêu điểm.
+
+### FieldValidationItem
+
+- `value: Value` — Giá trị đầy đủ hiện tại (`value().itemByFull.value`).
+- `valueInput?: Value` — Giá trị nhập thô hiện tại (`value().item.value`).
+- `detail?: Record<string, any>` — Siêu dữ liệu bổ sung từ `props.detail` (hoặc lớp con mở rộng).
+- `group?: string` — Khóa nhóm xác thực (mặc định `'check'` khi không có `FieldValidationInclude`).
+- `status?: boolean` — Trạng thái hợp lệ từ `FieldValidationInclude`.
+- `validationMessage?: string` — Thông báo lỗi xác thực hiện tại nếu có.
+
+## Kiến trúc tích hợp trong bộ điều phối
+
+`FieldEventInclude` được đăng ký trong `DesignLogicAbstract.constructorItems` trên `Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Select`, `SelectAbstract`, `InputImage`, `InputPhone` (qua lớp con `InputPhoneEvent`), `InputSearch`, `InputSocial`, `MenuChip` và `SliderField`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldChangeInclude,
+  FieldEventInclude,
+  FieldFormInclude,
+  FieldValidationInclude,
+  FieldValueInclude
+} from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    change: {
+      item: FieldChangeInclude,
+      parameters: () => [this.props]
+    },
+    event: {
+      item: FieldEventInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('change'),
+        () => this.i('value'),
+        () => this.i('validation'),
+        this.emits,
+        () => this.callInstance('form', item => item)
+      ]
+    },
+    form: {
+      item: FieldFormInclude,
+      canCreate: () => FieldFormInclude.is(this.props),
+      parameters: () => [
+        this.props,
+        () => this.i('value'),
+        () => this.i('validation')
+      ]
+    },
+    validation: {
+      item: FieldValidationInclude,
+      parameters: () => [/* ... */]
+    },
+    value: {
+      item: FieldValueInclude,
+      parameters: () => [this.props]
+    }
+  }
+}
+```

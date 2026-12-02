@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref, watch, type Ref, type WatchStopHandle } from 'vue'
+import { ref, watch, type Ref } from 'vue'
 import { DesignLifecycleAbstract, isArray } from '@dxtmisha/functional'
 
 import type { ModelInclude } from '../../classes/ModelInclude'
@@ -38,12 +38,6 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
   static is(props?: Readonly<CropAreaProps>): boolean {
     return !props?.readonly
   }
-
-  /** Stop handle for the root element ref watcher / Функция остановки наблюдателя ссылки на корневой элемент */
-  protected watchStopElement?: WatchStopHandle
-
-  /** Stop handle for the reactive value prop watcher / Функция остановки реактивного наблюдателя свойства value */
-  protected watchStopValue?: WatchStopHandle
 
   /**
    * Constructor.
@@ -311,33 +305,25 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
     this.stopWatch()
     this.style().set(this.item.value)
 
-    this.watchStopValue = watch(
-      () => this.props.modelValue ?? this.props.value,
-      (value) => {
-        if (value) {
-          this.updateFromValue(value)
+    this.registerWatch(
+      watch(
+        () => this.props.modelValue ?? this.props.value,
+        (value) => {
+          if (value) {
+            this.updateFromValue(value)
+          }
+        },
+        { deep: true }
+      ),
+      watch(
+        () => this.style().getElement(),
+        (element) => {
+          if (element) {
+            this.style().set(this.item.value)
+          }
         }
-      },
-      { deep: true }
+      )
     )
-
-    this.watchStopElement = watch(
-      () => this.style().getElement(),
-      (element) => {
-        if (element) {
-          this.style().set(this.item.value)
-        }
-      }
-    )
-  }
-
-  /**
-   * Stops all reactive watchers on component unmount.
-   *
-   * Останавливает все реактивные наблюдатели при размонтировании компонента.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch()
   }
 
   /**
@@ -405,19 +391,6 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
     const result = Math.round(value * 10) / 10
 
     return Object.is(result, -0) ? 0 : result
-  }
-
-  /**
-   * Stops active reactive watchers.
-   *
-   * Останавливает активные реактивные наблюдатели.
-   */
-  protected stopWatch(): void {
-    this.watchStopValue?.()
-    this.watchStopValue = undefined
-
-    this.watchStopElement?.()
-    this.watchStopElement = undefined
   }
 
   /**

@@ -1,0 +1,118 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/FieldFormInclude - Field Form Context Manager'/>
+
+# FieldFormInclude Class
+
+The `FieldFormInclude` class in `@dxtmisha/constructor` extends `DesignLifecycleAbstract` to connect a named field component with an ancestor `Form` via Vue `provide`/`inject` (`FORM_NAME_ELEMENT`). It generates an SSR-safe unique element ID, registers the field's exposed value and validation controls on creation, forwards live validation updates, and idempotently unregisters on scope disposal or component unmount.
+
+## Key Features
+
+- **Lazy Activation (`static is()`)** — allows orchestrators (`DesignLogicAbstract.constructorItems`) to instantiate `FieldFormInclude` only when `props.name` is non-empty.
+- **Zero-Cost Standalone Fallback** — skips `getElement()` assembly and `onScopeDispose` registration when no ancestor `Form` context is injected.
+- **Idempotent Lifecycle Cleanup** — automatically unregisters from the parent `Form` via both `onScopeDispose` and `onUnmounted` while preventing duplicate `unregister()` calls.
+- **SSR-Safe Unique Identification** — assigns `id` via `getElementId()` backed by `ServerStorage` / `useId()` for isolated server rendering.
+
+## Methods
+
+### Static Predicates
+
+- `FieldFormInclude.is(props?: Readonly<FieldAllProps>): boolean` — Returns `true` when `props?.name` is defined and non-empty.
+
+### Initialization
+
+#### `constructor`
+
+Injects the parent `FormElementRegistration` context (`FORM_NAME_ELEMENT`). When both context and `props.name` are present, registers the element descriptor and binds `onScopeDispose(this.unregister)`.
+
+**Parameters:**
+- `props: Readonly<FieldAllProps>` — Read-only field properties (uses `props.name`).
+- `value: () => FieldValueInclude` — Lazy getter returning the field value manager.
+- `validation: () => FieldValidationInclude` — Lazy getter returning the field validation manager.
+- `extra?: FunctionOr<Record<string, unknown>>` — Optional extra object or factory merged into the registered `FormElementItem`.
+
+**Returns:** `FieldFormInclude` — Initialized form integration instance.
+
+```typescript
+import { FieldFormInclude } from '@dxtmisha/constructor'
+
+const formItem = new FieldFormInclude(
+  props,
+  () => valueItem,
+  () => validationItem
+)
+```
+
+### Form Context Operations
+
+- `getElement(): FormElementItem | undefined` — Builds `{ id, name, data, ...value().expose(), ...validation().expose(), ...executeFunction(extra) }`, or returns `undefined` if `props.name` is absent.
+- `getValue<Value = unknown>(name: string): Value | undefined` — Queries the value of a registered sibling field in the parent `Form` by `name`.
+- `updateData(data?: FieldValidationItem, event?: InputEvent | Event): void` — Propagates updated validation and value payload to the parent `Form` using this element's `id`.
+- `unregister(): void` — Idempotently removes this element from the parent `Form` when registered.
+
+### Lifecycle Hooks
+
+- `onUnmounted(): void` — Delegates to `unregister()` when the host component unmounts.
+
+## Types
+
+### FormElementItem
+
+- `id?: string` — Unique registration identifier (`FieldFormInclude.id`).
+- `name: string` — Field `name` attribute used as the form data key.
+- `data?: FieldValidationItem<T>` — Latest validation and value payload.
+- `FieldBasicExpose<T>` — Inherited value and validation expose methods (`value`, `getValue`, `setValue`, `clear`, `isChanged`, `checkValidity`, `getValidationMessage`).
+
+### FormElementRegistration
+
+- `getValue: (name: string) => any` — Reads a registered child field's value by name.
+- `register: (element: FormElementItem<T>) => void` — Registers a child element descriptor.
+- `unregister?: (id: string) => void` — Optional callback removing a child element by `id`.
+- `updateData: (id: string, data?: FieldValidationItem<T>, event?: InputEvent) => void` — Updates a child element's validation state and triggers form input events.
+
+## Orchestrator Integration Architecture
+
+`FieldFormInclude` is registered lazily via `canCreate: () => FieldFormInclude.is(this.props)` in `Input`, `Textarea`, `Checkbox`, `Select`, `SelectAbstract`, `InputImage`, `InputPhone`, `InputSearch`, `InputSocial`, `MenuButton`, `MenuChip`, and `SliderField`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldEventInclude,
+  FieldFormInclude,
+  FieldValidationInclude,
+  FieldValueInclude
+} from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    event: {
+      item: FieldEventInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('change'),
+        () => this.i('value'),
+        () => this.i('validation'),
+        this.emits,
+        () => this.callInstance('form', item => item)
+      ]
+    },
+    form: {
+      item: FieldFormInclude,
+      canCreate: () => FieldFormInclude.is(this.props),
+      parameters: () => [
+        this.props,
+        () => this.i('value'),
+        () => this.i('validation')
+      ]
+    },
+    validation: {
+      item: FieldValidationInclude,
+      parameters: () => [/* ... */]
+    },
+    value: {
+      item: FieldValueInclude,
+      parameters: () => [this.props]
+    }
+  }
+}
+```

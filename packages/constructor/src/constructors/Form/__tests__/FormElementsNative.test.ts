@@ -36,7 +36,7 @@ describe('FormElementsNative', () => {
       await nextTick()
       expect(native.getValues()).toEqual({ username: 'alice' })
 
-      native.onUnmounted()
+      native.stopWatch()
 
       formRef.value = form1
       await nextTick()

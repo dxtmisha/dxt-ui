@@ -1,0 +1,87 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/FieldInputModeInclude - Bộ phân giải inputmode & autocomplete'/>
+
+# Lớp FieldInputModeInclude
+
+Lớp `FieldInputModeInclude` trong `@dxtmisha/constructor` xác định các thuộc tính HTML `inputmode` (gợi ý bàn phím ảo) và `autocomplete` phù hợp dựa trên thuộc tính trường và `FieldType`. Các props truyền tường minh (`props.inputMode` và `props.autocomplete`) luôn được ưu tiên hơn giá trị mặc định theo kiểu trường.
+
+## Tính năng chính
+
+- **Ánh xạ bàn phím ảo (`item`)** — tự động ánh xạ `search`, kiểu số và ngày/giờ (`numeric`), số định dạng và tiền tệ (`decimal`), `tel`, `url` và `email` sang gợi ý `inputmode` chuẩn HTML.
+- **Mặc định `autocomplete` hợp lý** — bật gợi ý tự động điền cho `email`, `tel`, `url`, `password` (`'new-password'`) và tắt gợi ý gây nhiễu (`'off'`) cho tìm kiếm, số định dạng, tiền tệ và ngày/giờ.
+- **Ưu tiên ghi đè qua Props** — giữ nguyên mọi giá trị `props.inputMode` hoặc `props.autocomplete` không rỗng do người dùng truyền vào.
+- **Không trạng thái & Tương thích SSR** — đọc trực tiếp từ `Readonly<FieldAllProps>` phản ứng, không truy cập DOM và không có tác dụng phụ.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo bộ phân giải với thuộc tính đầu vào chỉ đọc của trường.
+
+**Tham số:**
+- `props: Readonly<FieldAllProps>` — Thuộc tính trường chứa `type`, `inputMode` và `autocomplete`.
+
+**Trả về:** `FieldInputModeInclude` — Thể hiện bộ phân giải chế độ nhập đã khởi tạo.
+
+```typescript
+import { FieldInputModeInclude } from '@dxtmisha/constructor'
+
+const inputMode = new FieldInputModeInclude({ type: 'currency' })
+// inputMode.item === 'decimal'
+// inputMode.autocomplete === 'off'
+```
+
+### Thuộc tính được phân giải
+
+- `get item(): string | undefined` — Trả về `props.inputMode` nếu không rỗng; nếu không ánh xạ `props.type` sang `'search'`, `'numeric'`, `'decimal'`, `'tel'`, `'url'`, `'email'` hoặc `undefined`.
+- `get autocomplete(): string | undefined` — Trả về `props.autocomplete` nếu không rỗng; nếu không ánh xạ `props.type` sang `'off'`, `'email'`, `'new-password'`, `'tel'`, `'url'` hoặc `undefined`.
+
+## Kiểu dữ liệu
+
+### FieldUxProps
+
+- `inputMode?: 'none' | 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url' | string` — Ghi đè tường minh chế độ bàn phím ảo.
+- `autocomplete?: string` — Ghi đè tường minh gợi ý tự động điền của trình duyệt.
+
+## Kiến trúc tích hợp trong bộ điều phối
+
+`FieldInputModeInclude` được đăng ký trong `Input` và `InputSearch` qua `DesignLogicAbstract.constructorItems` và được `FieldAttributesInclude` sử dụng khi tạo thuộc tính `<input>`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldAttributesInclude,
+  FieldInputModeInclude,
+  FieldPatternInclude,
+  FieldTypeInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    attributes: {
+      item: FieldAttributesInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('type'),
+        () => this.i('pattern'),
+        () => this.i('inputMode')
+      ]
+    },
+    inputMode: {
+      item: FieldInputModeInclude,
+      parameters: () => [this.props]
+    },
+    pattern: {
+      item: FieldPatternInclude,
+      parameters: () => [this.props]
+    },
+    type: {
+      item: FieldTypeInclude,
+      parameters: () => [this.props]
+    }
+  }
+}
+```

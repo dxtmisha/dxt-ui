@@ -3,9 +3,13 @@ import type { FieldVisibilityInclude } from './FieldVisibilityInclude'
 import type { FieldAllProps, FieldType } from '../../types/fieldTypes'
 
 /**
- * Class for working with the input type.
+ * Class for resolving the effective input type of a field component.
+ * It reads `props.type`, reveals `password` fields as `text` when password visibility is active,
+ * and falls back to `text` for `checkbox`, `radio`, or empty/unset types.
  *
- * Класс для работы с типом ввода.
+ * Класс для вычисления фактического типа ввода компонента поля.
+ * Считывает `props.type`, переключает тип `password` на `text` при активной видимости пароля
+ * и возвращает `text` по умолчанию для `checkbox`, `radio`, а также пустых или не заданных типов.
  */
 export class FieldTypeInclude {
   /**
@@ -13,18 +17,18 @@ export class FieldTypeInclude {
    *
    * Конструктор
    * @param props input data / входные данные
-   * @param visibility function returning object for working with visualization / функция, возвращающая объект для работы с визуализацией
+   * @param visibility function returning object for working with password visibility / функция, возвращающая объект для работы с видимостью пароля
    */
   constructor(
-    protected readonly props: FieldAllProps,
-    protected readonly visibility?: () => FieldVisibilityInclude
+    protected readonly props: Readonly<FieldAllProps>,
+    protected readonly visibility?: () => FieldVisibilityInclude | undefined
   ) {
   }
 
   /**
-   * Returns the input type.
+   * Returns the resolved input type.
    *
-   * Возвращает тип ввода.
+   * Возвращает вычисленный тип ввода.
    * @returns type value / значение типа
    */
   get item(): FieldType {
@@ -33,7 +37,7 @@ export class FieldTypeInclude {
     if (
       (
         type === 'password'
-        && this.visibility?.().item.value
+        && this.visibility?.()?.item.value
       )
       || type === 'checkbox'
       || type === 'radio'
@@ -41,16 +45,6 @@ export class FieldTypeInclude {
       return 'text'
     }
 
-    return type ?? 'text'
-  }
-
-  /**
-   * Returns the input type.
-   *
-   * Возвращает тип ввода.
-   * @returns type value / значение типа
-   */
-  get(): FieldType {
-    return this.item
+    return type || 'text'
   }
 }

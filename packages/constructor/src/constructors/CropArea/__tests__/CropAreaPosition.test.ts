@@ -13,7 +13,7 @@ describe('CropAreaPosition', () => {
   const activePositions: CropAreaPosition[] = []
 
   afterEach(() => {
-    activePositions.splice(0).forEach(position => position.onUnmounted())
+    activePositions.splice(0).forEach(position => position.stopWatch())
     vi.restoreAllMocks()
   })
 
@@ -254,7 +254,7 @@ describe('CropAreaPosition', () => {
       expect(nextElement.style.getPropertyValue('--d1-cropArea-sys-crop-left')).toBe('20%')
 
       // Unmount stops watchers cleanly
-      position.onUnmounted()
+      position.stopWatch()
       props.value = [30, 30, 30, 30]
       await nextTick()
       expect(position.get()).toEqual([5, 10, 15, 20])

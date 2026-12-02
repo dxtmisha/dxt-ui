@@ -3,16 +3,18 @@
 import { computed, ref } from 'vue'
 import { DesignLifecycleAbstract, forEach, isObjectNotArray, isString } from '@dxtmisha/functional'
 
-import {
-  FieldInputCheckInclude,
-  type FieldInputCheckListInclude
-} from '../../classes/Field/FieldInputCheckInclude'
+import { FieldInputCheckInclude } from '../../classes/Field/FieldInputCheckInclude'
 
 import type { MaskDate } from './MaskDate'
 import type { MaskSpecial } from './MaskSpecial'
 import type { MaskType } from './MaskType'
 
-import type { FieldPatternItemOrFunction, FieldPatternList } from '../../types/fieldTypes'
+import {
+  FIELD_GROUP_DEFAULT,
+  type FieldInputCheckListInclude,
+  type FieldPatternItemOrFunction,
+  type FieldPatternList
+} from '../../types/fieldTypes'
 import type { MaskProps } from './props'
 
 /**
@@ -115,7 +117,7 @@ export class MaskPattern extends DesignLifecycleAbstract {
    * @param groupName group name (default: check)/ имя группы (по умолчанию: check)
    */
   getInput(
-    groupName: string = FieldInputCheckInclude.getGroupDefault()
+    groupName: string = FIELD_GROUP_DEFAULT
   ): FieldInputCheckInclude | undefined {
     return this.item.value?.[groupName]
   }

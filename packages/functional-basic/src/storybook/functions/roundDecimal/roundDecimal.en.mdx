@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Functions/Numbers & Math/roundDecimal - Rounding floating-point drift by reference precision'/>
+
+# `roundDecimal`
+
+Rounds a floating-point number according to the maximum decimal precision of reference operands to eliminate IEEE-754 arithmetic drift (such as `0.1 + 0.2 === 0.30000000000000004`). Supports scientific notation, normalizes `-0` to `0`, clamps decimal precision to 15 digits, and is safe for SSR environments.
+
+**Parameters:**
+- `value: number` — The numeric value to round.
+- `...referenceValues: readonly (number | undefined)[]` — Reference operands used to determine the target decimal precision (`undefined` and non-finite entries are ignored).
+
+**Returns:**
+`number` — The rounded finite number (with `-0` normalized to `0`), or the original value if non-finite.
+
+## Examples
+
+```typescript
+import { roundDecimal } from '@dxtmisha/functional-basic'
+
+roundDecimal(0.1 + 0.2, 0.1, 0.2) // 0.3
+roundDecimal(0.3 - 0.1, 0.3, 0.1) // 0.2
+roundDecimal(0.1 - 0.1, 0.1, 0.1) // 0
+roundDecimal(1.005 + 0.01, 1.005, 0.01) // 1.015
+roundDecimal(1e-7 + 1e-7, 1e-7, 1e-7) // 2e-7
+```

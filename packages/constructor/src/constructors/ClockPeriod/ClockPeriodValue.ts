@@ -1,4 +1,4 @@
-import { ref, watch, type Ref, type WatchStopHandle } from 'vue'
+import { ref, watch, type Ref } from 'vue'
 import { DesignLifecycleAbstract, isNumber, isString } from '@dxtmisha/functional'
 
 import type { ModelInclude } from '../../classes/ModelInclude'
@@ -14,9 +14,6 @@ import type { ClockPeriodProps } from './props'
  * Синхронизируется со значением модели и предоставляет методы для установки периода по значению или часу.
  */
 export class ClockPeriodValue extends DesignLifecycleAbstract {
-  /** Stop handle for the reactive props watcher / Функция остановки реактивного наблюдателя свойств */
-  protected stopWatch?: WatchStopHandle
-
   /**
    * Constructor for ClockPeriodValue.
    *
@@ -130,21 +127,13 @@ export class ClockPeriodValue extends DesignLifecycleAbstract {
    * Регистрирует реактивный наблюдатель для свойств modelValue и value при монтировании.
    */
   override readonly onMounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = watch(
-      () => this.props.modelValue ?? this.props.value,
-      this.update
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        () => this.props.modelValue ?? this.props.value,
+        this.update
+      )
     )
-  }
-
-  /**
-   * Stops registered reactive watcher on unmount.
-   *
-   * Останавливает зарегистрированный реактивный наблюдатель при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = undefined
   }
 
   /**

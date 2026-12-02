@@ -1,212 +1,319 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { effectScope, inject } from 'vue'
-import { DesignLifecycleAbstract } from '@dxtmisha/functional'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { createApp, createSSRApp, defineComponent, effectScope, h, provide, ref } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+import { DesignLifecycleAbstract, type FunctionOr } from '@dxtmisha/functional'
 
 import { FieldFormInclude } from '../FieldFormInclude'
 import type { FieldValidationInclude } from '../FieldValidationInclude'
 import type { FieldValueInclude } from '../FieldValueInclude'
-import type { FormElementRegistration } from '../../../constructors/Form/basicTypes'
 
-// Mocking only Vue's inject while keeping real effectScope/onScopeDispose behavior
-vi.mock('vue', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('vue')>()
-  return {
-    ...actual,
-    inject: vi.fn()
-  }
-})
+import {
+  FORM_NAME_ELEMENT,
+  type FormElementItem,
+  type FormElementRegistration
+} from '../../../constructors/Form/basicTypes'
+import type { FieldAllProps, FieldValidationItem } from '../../../types/fieldTypes'
 
 describe('FieldFormInclude', () => {
-  let mockContext: {
-    register: ReturnType<typeof vi.fn>
-    unregister: ReturnType<typeof vi.fn>
-    updateData: ReturnType<typeof vi.fn>
-    getValue: ReturnType<typeof vi.fn>
+  let registerSpy: ReturnType<typeof vi.fn<(element: FormElementItem) => void>>
+  let unregisterSpy: ReturnType<typeof vi.fn<(id: string) => void>>
+  let updateDataSpy: ReturnType<typeof vi.fn<(id: string, data?: FieldValidationItem, event?: InputEvent) => void>>
+  let getValueSpy: ReturnType<typeof vi.fn<(name: string) => unknown>>
+  let mockContext: FormElementRegistration
+
+  let valueGetterSpy: ReturnType<typeof vi.fn<() => FieldValueInclude>>
+  let validationGetterSpy: ReturnType<typeof vi.fn<() => FieldValidationInclude>>
+  let mockValue: FieldValueInclude
+  let mockValidation: FieldValidationInclude
+
+  const cleanups: Array<() => void> = []
+
+  const mountWithContext = (options: {
+    props?: Readonly<FieldAllProps>
+    context?: FormElementRegistration
+    extra?: FunctionOr<Record<string, unknown>>
+    useNestedScope?: boolean
+  }) => {
+    let instance!: FieldFormInclude
+    let nestedScope: ReturnType<typeof effectScope> | undefined
+
+    const Child = defineComponent({
+      setup() {
+        const create = () => new FieldFormInclude(
+          options.props ?? {},
+          valueGetterSpy,
+          validationGetterSpy,
+          options.extra
+        )
+
+        if (options.useNestedScope) {
+          nestedScope = effectScope()
+          nestedScope.run(() => {
+            instance = create()
+          })
+        } else {
+          instance = create()
+        }
+
+        return () => h('div')
+      }
+    })
+
+    const Parent = defineComponent({
+      setup() {
+        if (options.context) {
+          provide<FormElementRegistration>(FORM_NAME_ELEMENT, options.context)
+        }
+
+        return () => h(Child)
+      }
+    })
+
+    const container = document.createElement('div')
+    const app = createApp(Parent)
+    app.mount(container)
+
+    const unmount = () => {
+      app.unmount()
+    }
+    cleanups.push(unmount)
+
+    return {
+      instance,
+      nestedScope,
+      unmount
+    }
   }
-  let formInclude: FieldFormInclude
 
   beforeEach(() => {
-    vi.clearAllMocks()
-
+    registerSpy = vi.fn<(element: FormElementItem) => void>()
+    unregisterSpy = vi.fn<(id: string) => void>()
+    updateDataSpy = vi.fn<(id: string, data?: FieldValidationItem, event?: InputEvent) => void>()
+    getValueSpy = vi.fn<(name: string) => unknown>()
     mockContext = {
-      register: vi.fn(),
-      unregister: vi.fn(),
-      updateData: vi.fn(),
-      getValue: vi.fn()
+      register: registerSpy,
+      unregister: unregisterSpy,
+      updateData: updateDataSpy,
+      getValue: getValueSpy
     }
+
+    const valueRef = ref<string>('abc')
+    mockValue = {
+      expose: () => ({
+        value: valueRef,
+        getValue: () => valueRef.value,
+        setValue: vi.fn(),
+        clear: vi.fn()
+      })
+    } as unknown as FieldValueInclude
+
+    mockValidation = {
+      item: ref<FieldValidationItem>({
+        group: 'check',
+        status: true,
+        value: 'abc'
+      }),
+      expose: () => ({
+        isChanged: () => false,
+        checkValidity: () => true,
+        getValidationMessage: () => ''
+      })
+    } as unknown as FieldValidationInclude
+
+    valueGetterSpy = vi.fn(() => mockValue)
+    validationGetterSpy = vi.fn(() => mockValidation)
   })
 
   afterEach(() => {
+    while (cleanups.length > 0) {
+      cleanups.pop()?.()
+    }
     vi.restoreAllMocks()
   })
 
-  describe('static is()', () => {
-    it('should return true only when props.name is non-empty', () => {
+  describe('Standard functional requirements (Happy path & Usage scenarios)', () => {
+    it('should preserve public method signatures and generic getValue return types', () => {
+      const { instance } = mountWithContext({
+        props: { name: 'email' },
+        context: mockContext
+      })
+
+      expectTypeOf(FieldFormInclude.is).parameter(0).toEqualTypeOf<Readonly<FieldAllProps> | undefined>()
+      expectTypeOf(instance.getElement()).toEqualTypeOf<FormElementItem | undefined>()
+      expectTypeOf(instance.getValue('email')).toEqualTypeOf<unknown>()
+      expectTypeOf(instance.getValue<string>('email')).toEqualTypeOf<string | undefined>()
+      expectTypeOf(instance.updateData).parameter(1).toEqualTypeOf<InputEvent | Event | undefined>()
+    })
+
+    it('should evaluate static is() strictly based on non-empty props.name', () => {
       expect(FieldFormInclude.is({ name: 'username' })).toBe(true)
       expect(FieldFormInclude.is({ name: '' })).toBe(false)
       expect(FieldFormInclude.is({})).toBe(false)
       expect(FieldFormInclude.is(undefined)).toBe(false)
     })
-  })
 
-  describe('getElement', () => {
-    it('should return undefined if name is missing', () => {
-      const include = new FieldFormInclude(
-        {},
-        () => ({}) as unknown as FieldValueInclude,
-        () => ({}) as unknown as FieldValidationInclude
-      )
-      expect(include).toBeInstanceOf(DesignLifecycleAbstract)
-      expect(include.getElement()).toBeUndefined()
+    it('should build element record with extra function/object and register on construction', () => {
+      const { instance } = mountWithContext({
+        props: { name: 'email' },
+        context: mockContext,
+        extra: () => ({ customExtra: true })
+      })
+
+      expect(instance).toBeInstanceOf(DesignLifecycleAbstract)
+      expect(registerSpy).toHaveBeenCalledTimes(1)
+
+      const registered = registerSpy.mock.calls[0]?.[0]
+      expect(registered).toBeDefined()
+      expect(registered?.id).toBe(instance.id)
+      expect(registered?.name).toBe('email')
+      expect(registered?.data).toEqual({ group: 'check', status: true, value: 'abc' })
+      expect(registered?.getValue()).toBe('abc')
+      expect(registered?.checkValidity()).toBe(true)
+      expect((registered as Record<string, unknown>)?.customExtra).toBe(true)
+
+      const { instance: staticExtraInstance } = mountWithContext({
+        props: { name: 'phone' },
+        context: mockContext,
+        extra: { staticFlag: 42 }
+      })
+      const element = staticExtraInstance.getElement() as Record<string, unknown> | undefined
+      expect(element?.staticFlag).toBe(42)
+      expect(staticExtraInstance.id).not.toBe(instance.id)
     })
 
-    it('should return formatted element record with extra parameters and auto-register on construction', () => {
-      vi.mocked(inject).mockReturnValue(mockContext as unknown as FormElementRegistration)
-      const mockProps = { name: 'email' }
-      const mockValue = {
-        expose: () => ({ value: { value: 'abc' }, getValue: () => 'abc', setValue: vi.fn(), clear: vi.fn() })
-      } as unknown as FieldValueInclude
-      const mockValidation = {
-        item: { value: { status: true, value: 'abc' } },
-        expose: () => ({ checkValidity: () => true, getValidationMessage: () => '' })
-      } as unknown as FieldValidationInclude
+    it('should retrieve registered sibling values via context.getValue()', () => {
+      getValueSpy.mockReturnValue('testValue')
+      const { instance } = mountWithContext({
+        props: { name: 'confirmPassword' },
+        context: mockContext
+      })
 
-      const include = new FieldFormInclude(
-        mockProps,
-        () => mockValue,
-        () => mockValidation,
-        () => ({ customExtra: true })
-      )
-      const element = include.getElement()
+      const result = instance.getValue<string>('password')
 
-      expect(element).toBeDefined()
-      expect(element?.name).toBe('email')
-      expect(element?.data).toEqual({ status: true, value: 'abc' })
-      expect(element?.getValue?.()).toBe('abc')
-      expect(element?.checkValidity?.()).toBe(true)
-      expect((element as Record<string, unknown>)?.customExtra).toBe(true)
-      expect(mockContext.register).toHaveBeenCalledTimes(1)
-    })
-  })
-
-  describe('getValue', () => {
-    it('should call getValue on context and return its result if context exists', () => {
-      mockContext.getValue.mockReturnValue('testValue')
-      vi.mocked(inject).mockReturnValue(mockContext as unknown as FormElementRegistration)
-      formInclude = new FieldFormInclude(
-        {},
-        () => ({}) as unknown as FieldValueInclude,
-        () => ({}) as unknown as FieldValidationInclude
-      )
-
-      const result = formInclude.getValue('username')
-
-      expect(mockContext.getValue).toHaveBeenCalledWith('username')
-      expect(mockContext.getValue).toHaveBeenCalledTimes(1)
+      expect(getValueSpy).toHaveBeenCalledTimes(1)
+      expect(getValueSpy).toHaveBeenCalledWith('password')
       expect(result).toBe('testValue')
     })
 
-    it('should return undefined if context does not exist', () => {
-      vi.mocked(inject).mockReturnValue(undefined)
-      formInclude = new FieldFormInclude(
-        {},
-        () => ({}) as unknown as FieldValueInclude,
-        () => ({}) as unknown as FieldValidationInclude
-      )
+    it('should forward updateData calls with instance id, data, and InputEvent or Event', () => {
+      const { instance } = mountWithContext({
+        props: { name: 'username' },
+        context: mockContext
+      })
+      const validationData: FieldValidationItem = { value: 'updated', status: false }
+      const domEvent = new Event('input')
 
-      expect(formInclude.getValue('username')).toBeUndefined()
+      instance.updateData(validationData, domEvent)
+
+      expect(updateDataSpy).toHaveBeenCalledTimes(1)
+      expect(updateDataSpy).toHaveBeenCalledWith(instance.id, validationData, domEvent)
     })
   })
 
-  describe('updateData', () => {
-    const mockData = { value: 'updated', status: false }
-
-    it('should call updateData on context if context exists', () => {
-      vi.mocked(inject).mockReturnValue(mockContext as unknown as FormElementRegistration)
-      formInclude = new FieldFormInclude(
-        {},
-        () => ({}) as unknown as FieldValueInclude,
-        () => ({}) as unknown as FieldValidationInclude
-      )
-      const mockEvent = { type: 'input' } as unknown as InputEvent
-
-      formInclude.updateData(mockData, mockEvent)
-
-      expect(mockContext.updateData).toHaveBeenCalledWith(formInclude.id, mockData, mockEvent)
-      expect(mockContext.updateData).toHaveBeenCalledTimes(1)
-    })
-
-    it('should do nothing if context does not exist', () => {
-      vi.mocked(inject).mockReturnValue(undefined)
-      formInclude = new FieldFormInclude(
-        {},
-        () => ({}) as unknown as FieldValueInclude,
-        () => ({}) as unknown as FieldValidationInclude
-      )
-
-      expect(() => formInclude.updateData({ value: 'x', status: true })).not.toThrow()
-    })
-  })
-
-  describe('unregister & lifecycle cleanup', () => {
-    const createDeps = () => ({
-      value: {
-        expose: () => ({ value: { value: 'abc' }, getValue: () => 'abc', setValue: vi.fn(), clear: vi.fn() })
-      } as unknown as FieldValueInclude,
-      validation: {
-        item: { value: { status: true, value: 'abc' } },
-        expose: () => ({ checkValidity: () => true, getValidationMessage: () => '' })
-      } as unknown as FieldValidationInclude
-    })
-
-    it('should unregister on scope disposal and remain idempotent across onUnmounted and manual calls', () => {
-      vi.mocked(inject).mockReturnValue(mockContext as unknown as FormElementRegistration)
-      const { value, validation } = createDeps()
-      const scope = effectScope()
-      let include!: FieldFormInclude
-
-      scope.run(() => {
-        include = new FieldFormInclude({ name: 'username' }, () => value, () => validation)
+  describe('Boundary values, missing context, and omitted name', () => {
+    it('should return undefined from getElement and skip registration when props.name is missing', () => {
+      const { instance } = mountWithContext({
+        props: {},
+        context: mockContext
       })
 
-      expect(mockContext.register).toHaveBeenCalledTimes(1)
-      expect(mockContext.unregister).not.toHaveBeenCalled()
+      expect(instance.getElement()).toBeUndefined()
+      expect(registerSpy).not.toHaveBeenCalled()
 
-      scope.stop()
-
-      expect(mockContext.unregister).toHaveBeenCalledTimes(1)
-      expect(mockContext.unregister).toHaveBeenCalledWith(include.id)
-
-      include.onUnmounted()
-      include.unregister()
-
-      expect(mockContext.unregister).toHaveBeenCalledTimes(1)
+      instance.unregister()
+      instance.onUnmounted()
+      expect(unregisterSpy).not.toHaveBeenCalled()
     })
 
-    it('should unregister via onUnmounted when instantiated outside an effectScope', () => {
-      vi.mocked(inject).mockReturnValue(mockContext as unknown as FormElementRegistration)
-      const { value, validation } = createDeps()
-      const include = new FieldFormInclude({ name: 'email' }, () => value, () => validation)
+    it('should not eagerly evaluate value/validation or throw when no Form context is provided', () => {
+      const { instance } = mountWithContext({
+        props: { name: 'standalone' },
+        context: undefined
+      })
 
-      include.onUnmounted()
-
-      expect(mockContext.unregister).toHaveBeenCalledTimes(1)
-      expect(mockContext.unregister).toHaveBeenCalledWith(include.id)
+      expect(valueGetterSpy).not.toHaveBeenCalled()
+      expect(validationGetterSpy).not.toHaveBeenCalled()
+      expect(instance.getValue('other')).toBeUndefined()
+      expect(() => instance.updateData({ value: 'x', status: true })).not.toThrow()
+      expect(() => instance.unregister()).not.toThrow()
     })
 
-    it('should not call context.unregister when element was never registered', () => {
-      vi.mocked(inject).mockReturnValue(mockContext as unknown as FormElementRegistration)
-      const include = new FieldFormInclude(
-        {},
-        () => ({}) as unknown as FieldValueInclude,
-        () => ({}) as unknown as FieldValidationInclude
-      )
+    it('should tolerate form context without optional unregister callback', () => {
+      const contextWithoutUnregister: FormElementRegistration = {
+        register: registerSpy,
+        updateData: updateDataSpy,
+        getValue: getValueSpy
+      }
 
-      include.unregister()
-      include.onUnmounted()
+      const { instance } = mountWithContext({
+        props: { name: 'field' },
+        context: contextWithoutUnregister
+      })
 
-      expect(mockContext.unregister).not.toHaveBeenCalled()
+      expect(registerSpy).toHaveBeenCalledTimes(1)
+      expect(() => instance.unregister()).not.toThrow()
+      expect(() => instance.onUnmounted()).not.toThrow()
+    })
+  })
+
+  describe('Lifecycle cleanup, idempotency, and SSR isomorphism', () => {
+    it('should unregister on scope disposal and remain idempotent across onUnmounted and manual calls', () => {
+      const { instance, nestedScope } = mountWithContext({
+        props: { name: 'username' },
+        context: mockContext,
+        useNestedScope: true
+      })
+
+      expect(registerSpy).toHaveBeenCalledTimes(1)
+      expect(unregisterSpy).not.toHaveBeenCalled()
+
+      nestedScope?.stop()
+
+      expect(unregisterSpy).toHaveBeenCalledTimes(1)
+      expect(unregisterSpy).toHaveBeenCalledWith(instance.id)
+
+      instance.onUnmounted()
+      instance.unregister()
+
+      expect(unregisterSpy).toHaveBeenCalledTimes(1)
+    })
+
+    it('should unregister on component unmount', () => {
+      const { instance, unmount } = mountWithContext({
+        props: { name: 'email' },
+        context: mockContext
+      })
+
+      unmount()
+
+      expect(unregisterSpy).toHaveBeenCalledTimes(1)
+      expect(unregisterSpy).toHaveBeenCalledWith(instance.id)
+    })
+
+    it('should register and dispose cleanly during SSR rendering', async () => {
+      const Child = defineComponent({
+        setup() {
+          const form = new FieldFormInclude(
+            { name: 'ssrField' },
+            valueGetterSpy,
+            validationGetterSpy
+          )
+
+          return () => h('div', form.getElement()?.name ?? '')
+        }
+      })
+
+      const Parent = defineComponent({
+        setup() {
+          provide<FormElementRegistration>(FORM_NAME_ELEMENT, mockContext)
+          return () => h(Child)
+        }
+      })
+
+      const html = await renderToString(createSSRApp(Parent))
+      expect(html).toBe('<div>ssrField</div>')
+      expect(registerSpy).toHaveBeenCalledTimes(1)
     })
   })
 })

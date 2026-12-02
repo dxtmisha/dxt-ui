@@ -29,7 +29,6 @@ export class MaskInclude<
 
   protected readonly name = 'mask'
   protected readonly propsAttrsName = 'maskAttrs'
-  protected watchStop?: () => void
 
   /**
    * Constructor
@@ -60,7 +59,7 @@ export class MaskInclude<
   /** Reactive flag indicating whether the mask is active / Реактивный флаг, указывающий, активна ли маска */
   readonly active = computed(() => {
     const props = this.getProps()
-    const type = this.type?.().get()
+    const type = this.type?.().item
 
     return props.maskNone !== true
       && Boolean(
@@ -96,30 +95,21 @@ export class MaskInclude<
    * Настраивает реактивные наблюдатели после монтирования компонента.
    */
   override readonly onMounted = (): void => {
-    this.watchStop?.()
-    this.watchStop = undefined
+    this.stopWatch()
 
     const value = this.value
     if (value) {
-      this.watchStop = watch(
-        this.active,
-        (active) => {
-          if (!active) {
-            value().setFull(true)
+      this.registerWatch(
+        watch(
+          this.active,
+          (active) => {
+            if (!active) {
+              value().setFull(true)
+            }
           }
-        }
+        )
       )
     }
-  }
-
-  /**
-   * Cleans up reactive watchers on component unmounting.
-   *
-   * Очищает реактивные наблюдатели при размонтировании компонента.
-   */
-  override readonly onUnmounted = (): void => {
-    this.watchStop?.()
-    this.watchStop = undefined
   }
 
   /**
@@ -152,7 +142,7 @@ export class MaskInclude<
         currency: props.currency,
         currencyHide: props.currencyHide,
         fraction: props.fraction,
-        type: this.type?.().get(),
+        type: this.type?.().item,
         visible: props.maskVisible,
         value: props.modelValue ?? props.value
       }

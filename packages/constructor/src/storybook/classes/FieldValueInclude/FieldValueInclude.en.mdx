@@ -1,0 +1,121 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/FieldValueInclude - Field Value State Manager'/>
+
+# FieldValueInclude Class
+
+The `FieldValueInclude` class in `@dxtmisha/constructor` extends `DesignLifecycleAbstract` to manage reactive field value state across all input controls. It coordinates `props.value` and `props.modelValue` synchronization, tracks value completeness (`isFull`) and temporary edit state (`hasEdit`), supports single/multiple selection toggling via `setValues`, resolves `valueVariant` outputs for checkbox/radio controls, and cleanly disposes its prop watcher on unmount.
+
+## Key Features
+
+- **Reactive Value & Completeness State** — maintains `item` (`Ref<Value | undefined>`), `isFull` (`Ref<boolean>`), and computed `itemByFull` (supporting `isValueVariant` projection).
+- **Lossless Comparison & Multiple Toggling** — preserves leading/trailing whitespace, distinguishes `0`/`false` and `1`/`true`, and allows toggling the last remaining selected item off in `multiple` mode.
+- **Full External Prop Synchronization (`onMounted` / `stopWatch`)** — syncs external updates to `props.value` and `props.modelValue` (including clearing to `''` or `undefined`), deduplicates repeated mounts via `registerWatch()`, and cleans up automatically through `DesignLogicAbstract` calling `stopWatch()` on unmount.
+- **Type Conversions & Zero Control (`isZeroTrue`)** — exposes `number`, `string`, `boolean`, `length`, `is()`, `isValue()`, and `getToArray()`, with configurable handling of numeric `0` and `'0'`.
+- **Standard Expose API (`expose()`)** — returns `{ value, getValue, setValue, clear }` ready for component `defineExpose` and `FieldFormInclude`.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the reactive value manager from `props.value`, `props.modelValue`, or `original`.
+
+**Parameters:**
+- `props: Readonly<FieldValueProps<Value> & { valueVariant?: NumberOrStringOrBoolean }>` — Read-only field value properties.
+- `element?: () => FieldElementInclude | undefined` — Optional lazy getter for syncing wrapped component `setValue()` / `clear()`.
+- `original?: RefOrNormal<Value>` — Fallback default value used when both `value` and `modelValue` are `undefined`, or after `clear()`.
+- `isMultiple: RefOrNormalOrFunction<boolean | undefined> = true` — Enables `props.multiple` array toggling in `setValues()`.
+- `isValueVariant: RefOrNormalOrFunction<boolean | undefined> = false` — Projects truthy boolean values to `props.valueVariant` in `itemByFull` and delegates `expose().setValue()` to `setValueByRadio()`.
+- `isZeroTrue: RefOrNormalOrFunction<boolean | undefined> = false` — Treats numeric `0` and string `'0'` as filled in `boolean`, `is()`, and `isValue()`.
+
+**Returns:** `FieldValueInclude<Value>` — Initialized field value manager instance.
+
+```typescript
+import { FieldValueInclude } from '@dxtmisha/constructor'
+
+const valueItem = new FieldValueInclude<string>(
+  props,
+  () => elementItem,
+  undefined,
+  true,
+  false,
+  true
+)
+```
+
+### Reactive Properties & Getters
+
+- `readonly item: Ref<Value | undefined>` — Current raw reactive value.
+- `readonly isFull: Ref<boolean>` — Whether the current value is complete (used by masks and partial phone inputs).
+- `readonly itemByFull: ComputedRef<Value | undefined>` — Current value (or `props.valueVariant` when `isValueVariant` is enabled) if `isFull` is `true`, otherwise `undefined`.
+- `get number(): number` — Numeric conversion of the current value, or `0` when empty.
+- `get string(): string` — String representation via `anyToString(item.value)`.
+- `get boolean(): boolean` — Filled state respecting `isZeroTrue`.
+- `get length(): number` — Length of string/array/collection via `getLength(item.value)`.
+
+### State & Accessors
+
+- `is(): boolean` — Returns `true` when `hasEdit`, `boolean`, or `props.placeholder` is active.
+- `isValue(): boolean` — Returns `true` when `hasEdit` or `boolean` is active.
+- `get(): Value | undefined` — Returns `item.value`.
+- `getToArray(): Value[]` — Returns `item.value` wrapped as an array via `toArray()`.
+
+### Value Mutations & Actions
+
+- `set(value: unknown): this` — Updates `item.value` via `setValues()` (respecting `multiple` and `maxlength`) and forwards `setValue()` to wrapped element components.
+- `setByEvent(eventValue: unknown): this` — Applies value, `hasEdit`, and `isFull` from an event object, data payload, or primitive.
+- `setByTarget(target?: HTMLInputElement | null): this` — Sets `target.checked` for checkboxes or `target.value` for other inputs.
+- `setByChecked(event: Event): this` — Sets `input.checked` from `event.target`.
+- `setByRadio(event: Event): this` — Sets `input.value` when checked or `''` when unchecked.
+- `setValueByRadio(value: unknown): this` — Sets boolean `value === props.valueVariant`.
+- `setFull(isFull: boolean): void` — Updates `isFull.value`.
+- `setHasEdit(hasEdit: boolean): void` — Updates `hasEdit.value`.
+- `setToOriginal(): this` — Resets `item.value` to `getOriginal()`.
+- `clear(): this` — Resets `item.value` to `unref(original)`, calls `element?.()?.clear()`, and restores `hasEdit = false` and `isFull = true`.
+- `expose(): Pick<FieldBasicExpose<Value | undefined>, 'value' | 'getValue' | 'setValue' | 'clear'>` — Returns the standard field value expose interface.
+
+### Lifecycle Hooks
+
+- `onMounted(): void` — Deduplicates and starts watching `props.value` and `props.modelValue` via `registerWatch()` to sync external updates.
+- `stopWatch(): this` — Inherited from `DesignLifecycleAbstract`; stops and clears the active props watcher (automatically invoked by `DesignLogicAbstract` on unmount).
+
+## Types
+
+### FieldValueProps
+
+- `value?: Value` — Controlled value without `v-model`.
+- `modelValue?: Value` — Bound `v-model` value.
+- `placeholder?: string` — Placeholder hint affecting `is()`.
+- `multiple?: boolean` — Enables array toggling when `isMultiple` is enabled.
+- `maxlength?: NumberOrString` — Maximum selection count in `multiple` mode.
+
+## Orchestrator Integration Architecture
+
+`FieldValueInclude` is registered in `DesignLogicAbstract.constructorItems` across all field components (`Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Select`, `SelectAbstract`, `InputImage`, `InputPhone` via `InputPhoneValue`, `InputSearch`, `InputSocial`, `MenuButton`, `MenuChip`, and `SliderField`):
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract, type NumberOrString } from '@dxtmisha/functional'
+import { FieldElementInclude, FieldValueInclude } from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    elementItem: {
+      item: FieldElementInclude,
+      parameters: () => [this.props, this.element]
+    },
+    value: {
+      item: FieldValueInclude<NumberOrString>,
+      parameters: () => [
+        this.props,
+        () => this.i('elementItem'),
+        undefined,
+        true,
+        false,
+        true
+      ]
+    }
+  }
+}
+```

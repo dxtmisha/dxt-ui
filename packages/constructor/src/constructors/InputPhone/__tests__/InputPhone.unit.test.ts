@@ -208,17 +208,18 @@ describe('InputPhone (unit)', () => {
       const country = instance.i('country')
       const data = instance.i('data')
       const countryMountedSpy = vi.spyOn(country, 'onMounted')
-      const countryUnmountedSpy = vi.spyOn(country, 'onUnmounted')
       const onMountedSpy = vi.spyOn(data, 'onMounted')
-      const onUnmountedSpy = vi.spyOn(data, 'onUnmounted')
 
       instance.triggerMounted()
       expect(countryMountedSpy).toHaveBeenCalledTimes(1)
       expect(onMountedSpy).toHaveBeenCalledTimes(1)
 
+      const countryStopWatchSpy = vi.spyOn(country, 'stopWatch')
+      const dataStopWatchSpy = vi.spyOn(data, 'stopWatch')
+
       instance.triggerUnmounted()
-      expect(countryUnmountedSpy).toHaveBeenCalledTimes(1)
-      expect(onUnmountedSpy).toHaveBeenCalledTimes(1)
+      expect(countryStopWatchSpy).toHaveBeenCalledTimes(1)
+      expect(dataStopWatchSpy).toHaveBeenCalledTimes(1)
     })
 
     it('should focus input element when dialCode window closes', async () => {

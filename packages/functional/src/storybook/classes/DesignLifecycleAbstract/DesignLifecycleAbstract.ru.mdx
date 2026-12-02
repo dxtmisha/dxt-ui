@@ -4,12 +4,13 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс DesignLifecycleAbstract
 
-Абстрактный базовый класс зависимостей с синхронными обработчиками жизненного цикла. `DesignLogicAbstract` вызывает эти обработчики только у экземпляров, наследующих этот класс.
+Абстрактный базовый класс зависимостей с синхронными обработчиками жизненного цикла. `DesignLogicAbstract` вызывает эти обработчики только у экземпляров, наследующих этот класс. Также предоставляет ленивое управление наблюдателями (`protected registerWatch` и `public stopWatch`) без аллокации массива, пока наблюдатели не зарегистрированы.
 
 ## Ключевые особенности
 
-- **Необязательные обработчики** — любой обработчик можно не реализовывать.
-- **Синхронный контракт** — обработчики возвращают `void`.
+- **Необязательные обработчики** — любой из обработчиков (`onMounted` или `onUnmounted`) можно не реализовывать.
+- **Встроенные хелперы наблюдателей** — регистрируйте `WatchStopHandle` через `registerWatch()` и останавливайте их через `stopWatch()`.
+- **Синхронный контракт** — обработчики жизненного цикла возвращают `void`.
 - **Явный вызов** — создание зависимости не запускает обработчики.
 
 ## Инициализация
@@ -18,18 +19,25 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 ## Поведение и жизненный цикл
 
-У класса нет публичных методов. Подклассы реализуют readonly-свойства `onMounted?: (scope?: EffectScope) => void` и `onUnmounted?: (scope?: EffectScope) => void`, получающие активную область эффектов Vue `EffectScope`. Асинхронную работу и её очистку организует подкласс.
+Подклассы реализуют необязательные readonly-свойства `onMounted?: (scope?: EffectScope) => void` и `onUnmounted?: (scope?: EffectScope) => void`, получающие активную область эффектов Vue `EffectScope`. Подклассы, работающие с наблюдателями, регистрируют их через `registerWatch(...)`; `DesignLogicAbstract` автоматически вызывает `stopWatch()` у каждого экземпляра `DesignLifecycleAbstract` при размонтировании (до вызова `onUnmounted`, даже если `onUnmounted` не реализован).
 
 ## Использование
 
 ```typescript
+import { ref, watch } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
-import type { EffectScope } from 'vue'
 
 class Dependency extends DesignLifecycleAbstract {
-  mounted = false
-  override readonly onMounted = (_scope?: EffectScope): void => { this.mounted = true }
-  override readonly onUnmounted = (_scope?: EffectScope): void => { this.mounted = false }
+  readonly value = ref('')
+
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.registerWatch(
+      watch(this.value, (nextValue) => {
+        void nextValue
+      })
+    )
+  }
 }
 ```
 
@@ -40,4 +48,10 @@ class Dependency extends DesignLifecycleAbstract {
 
 ## Методы
 
-Публичных методов нет; используйте описанные выше свойства.
+### Публичные методы
+
+- `stopWatch(): this` — Немедленно останавливает и очищает все зарегистрированные наблюдатели (автоматически вызывается из `DesignLogicAbstract` при размонтировании).
+
+### Защищённые методы
+
+- `registerWatch(...stops: (WatchStopHandle | undefined)[]): this` — Регистрирует одну или несколько функций остановки наблюдателей для управляемой очистки.

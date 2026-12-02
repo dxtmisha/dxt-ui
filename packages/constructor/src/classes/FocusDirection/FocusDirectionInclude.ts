@@ -1,4 +1,4 @@
-import { watch, type WatchStopHandle } from 'vue'
+import { watch } from 'vue'
 import {
   type ConstrBind,
   DesignLifecycleAbstract,
@@ -27,9 +27,6 @@ export class FocusDirectionInclude<E extends HTMLElement = HTMLElement> extends 
 
   /** Spatial coordinates calculator / Калькулятор пространственных координат */
   protected readonly coordinates: FocusDirectionCoordinates<E>
-
-  /** Reactive control watcher stop handle / Функция остановки реактивного наблюдателя control */
-  protected controlWatch?: WatchStopHandle
 
   /** Event item for keydown event / Элемент события для события нажатия клавиши */
   protected keydownEvent?: EventItem<HTMLElement, KeyboardEvent>
@@ -259,14 +256,17 @@ export class FocusDirectionInclude<E extends HTMLElement = HTMLElement> extends 
       return
     }
 
-    this.controlWatch = watch(
-      () => this.is(),
-      (enabled) => {
-        if (!enabled) {
-          this.onBlur()
-        }
-      },
-      { flush: 'sync' }
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        () => this.is(),
+        (enabled) => {
+          if (!enabled) {
+            this.onBlur()
+          }
+        },
+        { flush: 'sync' }
+      )
     )
   }
 
@@ -289,15 +289,5 @@ export class FocusDirectionInclude<E extends HTMLElement = HTMLElement> extends 
   protected stopEvent(): void {
     this.keydownEvent?.stop()
     this.keydownEvent = undefined
-  }
-
-  /**
-   * Stops and clears the reactive control watcher.
-   *
-   * Останавливает и очищает реактивный наблюдатель свойства control.
-   */
-  protected stopWatch(): void {
-    this.controlWatch?.()
-    this.controlWatch = undefined
   }
 }

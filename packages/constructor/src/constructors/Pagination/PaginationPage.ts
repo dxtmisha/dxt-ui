@@ -1,6 +1,6 @@
 // ai-none
 
-import { computed, ref, watch, type WatchStopHandle } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 
 import type { TextInclude } from '../../classes/TextInclude'
@@ -23,12 +23,6 @@ const DEFAULT_ENDS = 1
  * Синхронизирует реактивное состояние страницы и строк с входными свойствами через хуки DesignLifecycleAbstract.
  */
 export class PaginationPage extends DesignLifecycleAbstract {
-  /** Stop handle for the reactive rows watcher / Функция остановки реактивного наблюдателя строк */
-  protected stopWatchRows?: WatchStopHandle
-
-  /** Stop handle for the reactive value watcher / Функция остановки реактивного наблюдателя страницы */
-  protected stopWatchValue?: WatchStopHandle
-
   /**
    * Constructor for PaginationPage.
    *
@@ -168,34 +162,26 @@ export class PaginationPage extends DesignLifecycleAbstract {
    * Регистрирует реактивные наблюдатели для свойств value и rows при монтировании.
    */
   override readonly onMounted = (): void => {
-    this.stopWatchers()
+    this.stopWatch()
     this.updateValue()
     this.updateRows()
 
-    this.stopWatchValue = watch(
-      [
-        () => this.props.value,
-        () => this.props.modelValue
-      ],
-      this.updateValue
+    this.registerWatch(
+      watch(
+        [
+          () => this.props.value,
+          () => this.props.modelValue
+        ],
+        this.updateValue
+      ),
+      watch(
+        [
+          () => this.props.rows,
+          () => this.props.modelRows
+        ],
+        this.updateRows
+      )
     )
-
-    this.stopWatchRows = watch(
-      [
-        () => this.props.rows,
-        () => this.props.modelRows
-      ],
-      this.updateRows
-    )
-  }
-
-  /**
-   * Stops registered reactive watchers on unmount.
-   *
-   * Останавливает зарегистрированные реактивные наблюдатели при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopWatchers()
   }
 
   /**
@@ -214,19 +200,6 @@ export class PaginationPage extends DesignLifecycleAbstract {
    */
   protected readonly updateValue = (): void => {
     this.setValue(this.props.modelValue ?? this.props.value)
-  }
-
-  /**
-   * Stops both active reactive watchers if registered.
-   *
-   * Останавливает оба активных реактивных наблюдателя, если они зарегистрированы.
-   */
-  protected stopWatchers(): void {
-    this.stopWatchValue?.()
-    this.stopWatchValue = undefined
-
-    this.stopWatchRows?.()
-    this.stopWatchRows = undefined
   }
 
   /**

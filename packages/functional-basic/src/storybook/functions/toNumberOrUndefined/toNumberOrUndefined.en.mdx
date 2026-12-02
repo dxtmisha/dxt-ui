@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Functions/Numbers & Math/toNumberOrUndefined - Converting to a finite number or undefined'/>
+
+# `toNumberOrUndefined`
+
+Converts the input value to a finite number (`number`), or returns `undefined` if the value is empty, whitespace-only, malformed, non-numeric, `NaN`, or infinite (including overflowing strings and `bigint`). Unlike `toNumber()`, it preserves the distinction between numeric `0` and missing/invalid values (`undefined`), making it ideal for optional numeric boundaries such as `min` and `max`. Safe for SSR environments.
+
+**Parameters:**
+- `value?: unknown` — The input value to convert (number, numeric/formatted string, or `bigint`).
+
+**Returns:**
+`number | undefined` — A finite number (with `-0` normalized to `0`), or `undefined` if conversion is not possible.
+
+## Examples
+
+```typescript
+import { toNumberOrUndefined } from '@dxtmisha/functional-basic'
+
+toNumberOrUndefined(0) // 0
+toNumberOrUndefined('0') // 0
+toNumberOrUndefined('-5.5') // -5.5
+toNumberOrUndefined('1 234,56') // 1234.56
+toNumberOrUndefined('') // undefined
+toNumberOrUndefined('   ') // undefined
+toNumberOrUndefined('abc') // undefined
+toNumberOrUndefined(NaN) // undefined
+toNumberOrUndefined(undefined) // undefined
+```

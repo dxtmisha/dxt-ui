@@ -1,4 +1,4 @@
-import { ref, watch, type WatchStopHandle } from 'vue'
+import { ref, watch } from 'vue'
 import {
   DesignLifecycleAbstract,
   getFirst,
@@ -17,9 +17,6 @@ import type { TabsNavigationProps } from './props'
  * Класс управления выделением для контроля, отслеживания и синхронизации выбранных состояний вкладок.
  */
 export class TabsNavigationSelected extends DesignLifecycleAbstract {
-  /** Stop handle for the reactive props watcher / Функция остановки реактивного наблюдателя свойств */
-  protected stopWatch?: WatchStopHandle
-
   /**
    * Constructor for initializing selection management helper.
    *
@@ -90,21 +87,13 @@ export class TabsNavigationSelected extends DesignLifecycleAbstract {
    * Регистрирует реактивный наблюдатель для свойств selected и modelSelected при монтировании.
    */
   override readonly onMounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = watch(
-      () => this.props.modelSelected ?? this.props.selected,
-      this.update
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        () => this.props.modelSelected ?? this.props.selected,
+        this.update
+      )
     )
-  }
-
-  /**
-   * Stops registered reactive watcher on unmount.
-   *
-   * Останавливает зарегистрированный реактивный наблюдатель при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = undefined
   }
 
   /**

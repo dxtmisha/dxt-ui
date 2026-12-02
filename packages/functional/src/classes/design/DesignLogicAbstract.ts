@@ -256,18 +256,24 @@ export abstract class DesignLogicAbstract<
 
   /**
    * Calls dependency lifecycle callbacks synchronously.
+   * On `'onUnmounted'`, automatically invokes `stopWatch()` on each lifecycle dependency before calling `onUnmounted`.
    *
    * Синхронно вызывает обработчики жизненного цикла зависимостей.
+   * При `'onUnmounted'` автоматически вызывает `stopWatch()` у каждой зависимости жизненного цикла перед `onUnmounted`.
    * @param name lifecycle callback name / имя обработчика жизненного цикла
    * @param instances dependency instances / экземпляры зависимостей
    * @returns no return value / нет возвращаемого значения
    */
   protected callLifecycle(
-    name: keyof DesignLifecycleAbstract,
+    name: 'onMounted' | 'onUnmounted',
     instances: unknown[] = Object.values(this.instances)
   ): void {
     forEach(instances, (instance) => {
       if (this.isLifecycle(instance)) {
+        if (name === 'onUnmounted') {
+          instance.stopWatch()
+        }
+
         instance[name]?.(this.scope)
       }
     })

@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional-basic/Functions/Числа и вычисления/toNumberOrUndefined - Преобразование в конечное число или undefined'/>
+
+# `toNumberOrUndefined`
+
+Преобразует входное значение в конечное число (`number`) или возвращает `undefined`, если значение пустое, состоит из пробелов, имеет некорректный формат, не является числом, равно `NaN` или бесконечности (включая переполняющие строки и `bigint`). В отличие от `toNumber()`, сохраняет различие между числом `0` и отсутствующим/некорректным значением (`undefined`), что удобно для опциональных числовых границ (`min`, `max`). Безопасна для SSR.
+
+**Параметры:**
+- `value?: unknown` — Входное значение для преобразования (число, числовая/форматированная строка или `bigint`).
+
+**Возвращает:**
+`number | undefined` — Конечное число (с нормализацией `-0` в `0`) или `undefined`, если преобразование невозможно.
+
+## Примеры
+
+```typescript
+import { toNumberOrUndefined } from '@dxtmisha/functional-basic'
+
+toNumberOrUndefined(0) // 0
+toNumberOrUndefined('0') // 0
+toNumberOrUndefined('-5.5') // -5.5
+toNumberOrUndefined('1 234,56') // 1234.56
+toNumberOrUndefined('') // undefined
+toNumberOrUndefined('   ') // undefined
+toNumberOrUndefined('abc') // undefined
+toNumberOrUndefined(NaN) // undefined
+toNumberOrUndefined(undefined) // undefined
+```

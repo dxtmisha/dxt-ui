@@ -1,0 +1,129 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/FieldMatchInclude - Валидатор совпадения значений полей'/>
+
+# Класс FieldMatchInclude
+
+Класс `FieldMatchInclude` в пакете `@dxtmisha/constructor` проверяет совпадение текущего значения поля со значением другого элемента ввода (например, подтверждение пароля или email). Поддерживает сравнение по имени `name` / CSS-селектору, прямой ссылке `HTMLInputElement` или объекту конфигурации `FieldMatchItem` с кастомным текстом ошибки и резервной локализацией из `TextInclude`.
+
+## Ключевые особенности
+
+- **Гибкие цели сравнения (`FieldMatch`)** — принимает строку `name`/селектора, прямой экземпляр `HTMLInputElement` или объект `{ name, validationMessage }` (`FieldMatchItem`).
+- **Корректное различение DOM-элементов** — отличает объект `FieldMatchItem` от DOM-узла `HTMLInputElement`, поэтому прямая ссылка на элемент не подменяется на `input.name` или нативное `input.validationMessage`.
+- **Локализованный текст ошибки** — в приоритете возвращает `match.validationMessage`, а при его отсутствии безопасно использует `text?.()?.entriesMatch ?? ''`.
+- **SSR-изоморфность** — делегирует поиск DOM-элемента в `FieldElementInclude.findByName()` и защищает проверку `Element` через `typeof Element === 'undefined'`.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует валидатор совпадения входными свойствами только для чтения и ленивыми геттерами элемента, значения и текстов.
+
+**Параметры:**
+- `props: Readonly<FieldAllProps>` — Входные свойства поля только для чтения (используется `props.match`).
+- `element: () => FieldElementInclude` — Ленивый геттер менеджера DOM-элемента поля.
+- `value: () => FieldValueInclude` — Ленивый геттер менеджера значения поля.
+- `text?: () => TextInclude | undefined` — Необязательный ленивый геттер локализованных текстов (`entriesMatch`).
+
+**Возвращает:** `FieldMatchInclude` — Инициализированный экземпляр валидатора совпадения.
+
+```typescript
+import { FieldMatchInclude } from '@dxtmisha/constructor'
+
+const match = new FieldMatchInclude(
+  { match: { name: 'password', validationMessage: 'Пароли должны совпадать' } },
+  () => elementItem,
+  () => valueItem,
+  () => textItem
+)
+```
+
+### Состояние и конфигурация
+
+- `is(): boolean` — Возвращает `true`, если `props.match` задан и не пуст.
+- `getSelectors(): string | HTMLInputElement | undefined` — Извлекает имя/селектор или прямую ссылку `HTMLInputElement` из `props.match`.
+- `getValidationMessage(): string` — Возвращает `match.validationMessage` (для `FieldMatchItem`), иначе `text?.()?.entriesMatch ?? ''`.
+
+### Валидация
+
+#### `check`
+
+Находит целевой элемент через `element().findByName(selectors)` и сравнивает `anyToString(input.value)` с `value().string`.
+
+**Параметры:**
+- Нет.
+
+**Возвращает:** `FieldValidationItem | undefined` — Возвращает невалидный `FieldValidationItem` (`status: false`, `group: 'check'`) при расхождении значений или `undefined`, если значения совпадают, проверка выключена или целевой элемент не найден.
+
+```typescript
+const error = match.check()
+if (error) {
+  console.log(error.validationMessage)
+}
+```
+
+## Типы
+
+### FieldMatch
+
+- `string | HTMLInputElement | FieldMatchItem` — Поддерживаемые форматы конфигурации совпадения.
+
+### FieldMatchItem
+
+- `name?: string | HTMLInputElement` — Имя целевого поля, CSS-селектор или прямой `HTMLInputElement`.
+- `validationMessage?: string` — Пользовательское сообщение об ошибке, перекрывающее `TextInclude.entriesMatch`.
+
+## Архитектура интеграции в оркестраторах
+
+`FieldMatchInclude` регистрируется в `Input` через `DesignLogicAbstract.constructorItems` и вызывается в `FieldValidationInclude` на клиенте:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldElementInclude,
+  FieldMatchInclude,
+  FieldValidationInclude,
+  FieldValueInclude,
+  TextInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    elementItem: {
+      item: FieldElementInclude,
+      parameters: () => [this.props, this.element]
+    },
+    match: {
+      item: FieldMatchInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('elementItem'),
+        () => this.i('value'),
+        () => this.i('text')
+      ]
+    },
+    text: {
+      item: TextInclude,
+      parameters: () => [this.props]
+    },
+    validation: {
+      item: FieldValidationInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('attributes'),
+        () => this.i('value'),
+        () => this.i('change'),
+        () => this.i('code'),
+        () => this.i('match'),
+        this.isMounted
+      ]
+    },
+    value: {
+      item: FieldValueInclude,
+      parameters: () => [this.props]
+    }
+  }
+}
+```

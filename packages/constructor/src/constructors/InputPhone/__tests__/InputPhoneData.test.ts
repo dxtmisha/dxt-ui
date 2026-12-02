@@ -138,8 +138,8 @@ describe('InputPhoneData', () => {
       await nextTick()
       expect(country.item.value).toBe('RU')
 
-      data.onUnmounted()
-      country.onUnmounted()
+      data.stopWatch()
+      country.stopWatch()
       valueRef.value = '4930123456'
       await nextTick()
       expect(country.item.value).toBe('RU')
@@ -153,8 +153,8 @@ describe('InputPhoneData', () => {
       expect(setSpy).not.toHaveBeenCalled()
       expect(country.item.value).toBe('RU')
 
-      data.onUnmounted()
-      country.onUnmounted()
+      data.stopWatch()
+      country.stopWatch()
     })
   })
 
@@ -220,8 +220,8 @@ describe('InputPhoneData', () => {
       await nextTick()
       expect(isFullRef.value).toBe(false)
 
-      data.onUnmounted()
-      country.onUnmounted()
+      data.stopWatch()
+      country.stopWatch()
     })
 
     it('should compute phone metadata detail using GeoPhoneMapInfoFull structure with isFull across modes', () => {

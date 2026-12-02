@@ -4,12 +4,13 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # DesignLifecycleAbstract Class
 
-Abstract marker class for dependencies with synchronous component lifecycle callbacks. `DesignLogicAbstract` invokes these callbacks only on instances derived from this class.
+Abstract marker class for dependencies with synchronous component lifecycle callbacks. `DesignLogicAbstract` invokes these callbacks only on instances derived from this class. It also provides lazy watcher management (`protected registerWatch` and `public stopWatch`) with zero array allocation when unused.
 
 ## Key Features
 
-- **Optional callbacks** — either callback may be omitted.
-- **Synchronous contract** — callbacks return `void`.
+- **Optional callbacks** — either `onMounted` or `onUnmounted` may be omitted.
+- **Built-in watcher helpers** — register Vue `WatchStopHandle` callbacks via `registerWatch()` and dispose them via `stopWatch()`.
+- **Synchronous contract** — lifecycle callbacks return `void`.
 - **Explicit invocation** — constructing a dependency does not run callbacks.
 
 ## Initialization
@@ -18,18 +19,25 @@ Extend this abstract class; do not instantiate it directly.
 
 ## Behavior and lifecycle
 
-This class has no public methods. Subclasses supply readonly `onMounted?: (scope?: EffectScope) => void` and `onUnmounted?: (scope?: EffectScope) => void` properties receiving the active Vue `EffectScope`. Asynchronous work and its cleanup belong to the subclass.
+Subclasses supply optional readonly `onMounted?: (scope?: EffectScope) => void` and `onUnmounted?: (scope?: EffectScope) => void` properties receiving the active Vue `EffectScope`. Subclasses managing watchers can register handles via `registerWatch(...)`; `DesignLogicAbstract` automatically calls `stopWatch()` on every `DesignLifecycleAbstract` instance during `onUnmounted` cleanup (before invoking `onUnmounted`, even if `onUnmounted` is omitted).
 
 ## Usage
 
 ```typescript
+import { ref, watch } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
-import type { EffectScope } from 'vue'
 
 class Dependency extends DesignLifecycleAbstract {
-  mounted = false
-  override readonly onMounted = (_scope?: EffectScope): void => { this.mounted = true }
-  override readonly onUnmounted = (_scope?: EffectScope): void => { this.mounted = false }
+  readonly value = ref('')
+
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.registerWatch(
+      watch(this.value, (nextValue) => {
+        void nextValue
+      })
+    )
+  }
 }
 ```
 
@@ -40,4 +48,10 @@ class Dependency extends DesignLifecycleAbstract {
 
 ## Methods
 
-No public methods; use the properties described above.
+### Public Methods
+
+- `stopWatch(): this` — Stops and clears all registered watchers immediately (automatically called by `DesignLogicAbstract` on unmount).
+
+### Protected Methods
+
+- `registerWatch(...stops: (WatchStopHandle | undefined)[]): this` — Registers one or more watcher stop handles for managed cleanup.

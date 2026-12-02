@@ -1,0 +1,109 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/FieldAttributesInclude - Trình tổng hợp thuộc tính HTML của trường'/>
+
+# Lớp FieldAttributesInclude
+
+Lớp `FieldAttributesInclude` trong `@dxtmisha/constructor` tổng hợp các bản đồ thuộc tính HTML chuẩn hóa cho `<input>`, `<textarea>`, điều khiển checkbox/radio và phần tử kiểm tra hợp lệ HTML5 gốc. Lớp này phối hợp thuộc tính trường với các lớp trợ giúp tùy chọn `FieldTypeInclude`, `FieldPatternInclude`, `FieldInputModeInclude` và gộp `inputAttrs` tùy chỉnh một cách an toàn.
+
+## Các tính năng chính
+
+- **Bộ thuộc tính chuyên biệt** — cung cấp các getter riêng (`list`, `listForCheck`, `listForInput`, `listForCheckbox`, `listForTextarea`) phù hợp cho xác thực, ô nhập liệu, checkbox/switch và textarea (loại bỏ `type` trên `<textarea>`).
+- **Chuẩn hóa kiểm tra ràng buộc an toàn (`listForCheck`)** — chuyển `type: 'number'` cho các kiểu số/văn bản (`'text'`, `'number'`, `'number-format'`, `'currency'`) khi `min`, `max` hoặc `step` có giá trị (bao gồm `0`), đồng thời giữ nguyên kiểu ngày/giờ (`'date'`, `'time'`, `'datetime'`, `'year-month'`, `'hour-minute'`), `'email'`, `'file'`, `'checkbox'` và bỏ qua biên rỗng hoặc `NaN`.
+- **Gộp `inputAttrs` không ghi đè phá hủy** — loại bỏ khóa `undefined` và khóa prototype pollution bằng `getObjectNoUndefined` trước khi gọi `mergeProps`, tránh ghi đè ngoài ý muốn lên các thuộc tính đã tính toán.
+- **Hỗ trợ `RefOrNormalOrFunction` và trợ giúp tùy chọn** — chấp nhận đối tượng thường/phản hồi, Vue `Ref` hoặc hàm getter cho `props`, đồng thời xử lý an toàn khi callback (`type`, `pattern`, `inputMode`) bị bỏ qua hoặc trả về `undefined`.
+- **Đẳng cấu SSR và dễ mở rộng** — không phụ thuộc DOM trình duyệt và cung cấp các phương thức `protected` (`getAttributes`, `getInputAttributes`, `getTextareaAttributes`, `getData`) để lớp con ghi đè.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo trình tổng hợp thuộc tính với thuộc tính trường, các hàm getter lười tùy chọn và kiểu `type` mặc định.
+
+**Tham số:**
+- `props: RefOrNormalOrFunction<Readonly<FieldAllProps>>` — Thuộc tính trường (đối tượng thường/phản hồi, `Ref` hoặc hàm getter).
+- `type?: () => FieldTypeInclude | undefined` — Callback getter tùy chọn trả về trợ giúp `FieldTypeInclude`.
+- `pattern?: () => FieldPatternInclude | undefined` — Callback getter tùy chọn trả về trợ giúp `FieldPatternInclude`.
+- `inputMode?: () => FieldInputModeInclude | undefined` — Callback getter tùy chọn trả về trợ giúp `FieldInputModeInclude`.
+- `typeDefault: string = 'text'` — Giá trị `type` dự phòng khi không có trợ giúp `type` và không có `props.type` hợp lệ.
+
+**Trả về:** `FieldAttributesInclude` — Thực thể trình tổng hợp thuộc tính đã khởi tạo.
+
+```typescript
+import {
+  FieldAttributesInclude,
+  FieldInputModeInclude,
+  FieldPatternInclude,
+  FieldTypeInclude
+} from '@dxtmisha/constructor'
+
+const props = { type: 'email', name: 'contact', required: true } as const
+const type = new FieldTypeInclude(props)
+const pattern = new FieldPatternInclude(props)
+const inputMode = new FieldInputModeInclude(props)
+
+const attributes = new FieldAttributesInclude(
+  props,
+  () => type,
+  () => pattern,
+  () => inputMode
+)
+```
+
+### Getter bộ thuộc tính
+
+- `get list(): Record<string, any>` — Trả về bộ thuộc tính xác thực cốt lõi (`type`, `name`, `required`, `multiple`, `step`, `min`, `max`, `minlength`, `maxlength`, `accept`, `pattern`) đã gộp với `inputAttrs` đã lọc.
+- `get listForCheck(): Record<string, any>` — Trả về `list` cho kiểm tra ràng buộc HTML5 gốc, chuyển `type` sang `'number'` với `'text'`, `'number'`, `'number-format'` và `'currency'` khi `min`, `max` hoặc `step` được điền (`isFilledOrNumber`).
+- `get listForInput(): Record<string, any>` — Trả về bộ thuộc tính `<input>` đầy đủ (cốt lõi cộng thêm `list`, `capture`, `placeholder`, `readonly`, `disabled`, `autofocus`, `tabindex`, `form`, `autocomplete`, `autocapitalize`, `inputMode`, `enterKeyHint`, `spellcheck`, `autocorrect`) đã gộp với `inputAttrs` đã lọc.
+- `get listForCheckbox(): Record<string, any>` — Trả về `listForInput` có bổ sung `value: props.valueVariant` khi `valueVariant` được định nghĩa (giữ nguyên `0` và `false`).
+- `get listForTextarea(): Record<string, any>` — Trả về `listForInput` không có thuộc tính `type`, dành cho phần tử `<textarea>` gốc.
+
+## Kiểu dữ liệu
+
+### FieldAllProps (Các nhóm thuộc tính liên quan)
+
+- **Cốt lõi và xác thực** — `type`, `name`, `required`, `multiple`, `step`, `min`, `max`, `minlength`, `maxlength`, `accept`, `pattern`.
+- **Nhập liệu và UX** — `list`, `capture`, `placeholder`, `readonly`, `disabled`, `autofocus`, `tabindex`, `form`, `autocomplete`, `autocapitalize`, `inputMode`, `enterKeyHint`, `spellcheck`, `autocorrect`.
+- **Checkbox và ghi đè** — `valueVariant`, `inputAttrs`.
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`FieldAttributesInclude` được đăng ký trong `Input`, `Checkbox`, `Switch`, `Textarea`, `Select`, `SliderField` và `InputImage` qua `DesignLogicAbstract.constructorItems` và chia sẻ cho `FieldValidationInclude`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldAttributesInclude,
+  FieldInputModeInclude,
+  FieldPatternInclude,
+  FieldTypeInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    type: {
+      item: FieldTypeInclude,
+      parameters: () => [this.props]
+    },
+    pattern: {
+      item: FieldPatternInclude,
+      parameters: () => [this.props]
+    },
+    inputMode: {
+      item: FieldInputModeInclude,
+      parameters: () => [this.props]
+    },
+    attributes: {
+      item: FieldAttributesInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('type'),
+        () => this.i('pattern'),
+        () => this.i('inputMode')
+      ]
+    }
+  }
+}
+```

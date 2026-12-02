@@ -1,0 +1,118 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/FieldFormInclude - Trình quản lý ngữ cảnh biểu mẫu trường'/>
+
+# Lớp FieldFormInclude
+
+Lớp `FieldFormInclude` trong `@dxtmisha/constructor` kế thừa `DesignLifecycleAbstract` để kết nối trường nhập liệu có tên (`name`) với biểu mẫu cha `Form` thông qua Vue `provide`/`inject` (`FORM_NAME_ELEMENT`). Lớp tạo mã định danh duy nhất an toàn cho SSR, đăng ký các phương thức giá trị và xác thực khi khởi tạo, chuyển tiếp dữ liệu xác thực trực tiếp và tự động hủy đăng ký lũy đẳng (idempotent) khi hủy phạm vi hoặc gỡ bỏ thành phần.
+
+## Tính năng chính
+
+- **Kích hoạt lười (`static is()`)** — cho phép bộ điều phối (`DesignLogicAbstract.constructorItems`) chỉ khởi tạo `FieldFormInclude` khi `props.name` không rỗng.
+- **Không tốn chi phí khi đứng độc lập** — bỏ qua việc tạo `getElement()` và đăng ký `onScopeDispose` khi không có ngữ cảnh `Form` cha được inject.
+- **Dọn dẹp vòng đời lũy đẳng** — tự động hủy đăng ký khỏi `Form` cha qua cả `onScopeDispose` và `onUnmounted`, ngăn chặn gọi trùng `unregister()`.
+- **Định danh duy nhất an toàn SSR** — gán `id` qua `getElementId()` dựa trên `ServerStorage` / `useId()` để cách ly giữa các yêu cầu SSR.
+
+## Phương thức
+
+### Vị từ tĩnh
+
+- `FieldFormInclude.is(props?: Readonly<FieldAllProps>): boolean` — Trả về `true` khi `props?.name` được khai báo và không rỗng.
+
+### Khởi tạo
+
+#### `constructor`
+
+Inject ngữ cảnh `FormElementRegistration` từ biểu mẫu cha (`FORM_NAME_ELEMENT`). Khi có cả ngữ cảnh lẫn `props.name`, đăng ký bản ghi phần tử và gắn `onScopeDispose(this.unregister)`.
+
+**Tham số:**
+- `props: Readonly<FieldAllProps>` — Thuộc tính đầu vào chỉ đọc của trường (sử dụng `props.name`).
+- `value: () => FieldValueInclude` — Getter lười trả về trình quản lý giá trị của trường.
+- `validation: () => FieldValidationInclude` — Getter lười trả về trình quản lý xác thực của trường.
+- `extra?: FunctionOr<Record<string, unknown>>` — Đối tượng hoặc hàm tùy chọn cung cấp thêm trường dữ liệu cho `FormElementItem`.
+
+**Trả về:** `FieldFormInclude` — Thể hiện tích hợp biểu mẫu đã khởi tạo.
+
+```typescript
+import { FieldFormInclude } from '@dxtmisha/constructor'
+
+const formItem = new FieldFormInclude(
+  props,
+  () => valueItem,
+  () => validationItem
+)
+```
+
+### Thao tác ngữ cảnh biểu mẫu
+
+- `getElement(): FormElementItem | undefined` — Tạo `{ id, name, data, ...value().expose(), ...validation().expose(), ...executeFunction(extra) }` hoặc trả về `undefined` nếu thiếu `props.name`.
+- `getValue<Value = unknown>(name: string): Value | undefined` — Truy vấn giá trị của một trường cùng cấp đã đăng ký trong `Form` cha theo `name`.
+- `updateData(data?: FieldValidationItem, event?: InputEvent | Event): void` — Gửi dữ liệu xác thực và nhập liệu mới nhất lên `Form` cha theo `id` của phần tử hiện tại.
+- `unregister(): void` — Hủy đăng ký phần tử khỏi `Form` cha một cách lũy đẳng nếu đang được đăng ký.
+
+### Hook vòng đời
+
+- `onUnmounted(): void` — Ủy quyền cho `unregister()` khi thành phần chủ bị gỡ bỏ.
+
+## Kiểu dữ liệu
+
+### FormElementItem
+
+- `id?: string` — Mã định danh đăng ký duy nhất (`FieldFormInclude.id`).
+- `name: string` — Thuộc tính `name` của trường dùng làm khóa dữ liệu biểu mẫu.
+- `data?: FieldValidationItem<T>` — Dữ liệu xác thực và giá trị gần nhất.
+- `FieldBasicExpose<T>` — Các phương thức expose giá trị và xác thực kế thừa (`value`, `getValue`, `setValue`, `clear`, `isChanged`, `checkValidity`, `getValidationMessage`).
+
+### FormElementRegistration
+
+- `getValue: (name: string) => any` — Đọc giá trị của trường con đã đăng ký theo tên.
+- `register: (element: FormElementItem<T>) => void` — Đăng ký mô tả phần tử con.
+- `unregister?: (id: string) => void` — Callback tùy chọn xóa phần tử con theo `id`.
+- `updateData: (id: string, data?: FieldValidationItem<T>, event?: InputEvent) => void` — Cập nhật trạng thái xác thực của phần tử con và kích hoạt sự kiện nhập của biểu mẫu.
+
+## Kiến trúc tích hợp trong bộ điều phối
+
+`FieldFormInclude` được đăng ký lười qua `canCreate: () => FieldFormInclude.is(this.props)` trong `Input`, `Textarea`, `Checkbox`, `Select`, `SelectAbstract`, `InputImage`, `InputPhone`, `InputSearch`, `InputSocial`, `MenuButton`, `MenuChip` và `SliderField`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldEventInclude,
+  FieldFormInclude,
+  FieldValidationInclude,
+  FieldValueInclude
+} from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    event: {
+      item: FieldEventInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('change'),
+        () => this.i('value'),
+        () => this.i('validation'),
+        this.emits,
+        () => this.callInstance('form', item => item)
+      ]
+    },
+    form: {
+      item: FieldFormInclude,
+      canCreate: () => FieldFormInclude.is(this.props),
+      parameters: () => [
+        this.props,
+        () => this.i('value'),
+        () => this.i('validation')
+      ]
+    },
+    validation: {
+      item: FieldValidationInclude,
+      parameters: () => [/* ... */]
+    },
+    value: {
+      item: FieldValueInclude,
+      parameters: () => [this.props]
+    }
+  }
+}
+```

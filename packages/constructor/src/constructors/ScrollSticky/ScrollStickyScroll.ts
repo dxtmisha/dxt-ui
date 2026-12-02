@@ -1,6 +1,6 @@
 // ai-none
 
-import { type Ref, type WatchStopHandle, watch } from 'vue'
+import { type Ref, watch } from 'vue'
 import {
   DesignLifecycleAbstract,
   type DesignName,
@@ -22,8 +22,6 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
   protected eventMain?: EventRef<HTMLDivElement, Event>
   /** Scrollbar element scroll event listener / Слушатель событий прокрутки элемента полосы прокрутки */
   protected eventScroll?: EventRef<HTMLDivElement, Event>
-  /** Stop handle for the reactive watcher / Функция остановки реактивного наблюдателя */
-  protected stopWatch?: WatchStopHandle
 
   /**
    * Constructor
@@ -51,14 +49,16 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
   override readonly onMounted = (): void => {
     this.update()
 
-    this.stopWatch?.()
-    this.stopWatch = watch(
-      [
-        this.element,
-        this.scrollElement,
-        () => this.width().width.value
-      ],
-      this.update
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        [
+          this.element,
+          this.scrollElement,
+          () => this.width().width.value
+        ],
+        this.update
+      )
     )
   }
 
@@ -68,8 +68,7 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
    * Очищает слушатели прокрутки и реактивные наблюдатели при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = undefined
+    this.stopWatch()
     this.stop()
   }
 

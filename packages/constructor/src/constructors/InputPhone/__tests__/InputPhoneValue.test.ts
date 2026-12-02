@@ -56,7 +56,7 @@ describe('InputPhoneValue', () => {
     })
 
     cleanups.push(() => {
-      valueInstance.onUnmounted()
+      valueInstance.stopWatch()
       scope.stop()
     })
 

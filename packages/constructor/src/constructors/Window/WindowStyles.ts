@@ -1,6 +1,6 @@
 // ai-none
 
-import { watch, type WatchStopHandle } from 'vue'
+import { watch } from 'vue'
 import { DesignLifecycleAbstract, type DesignName } from '@dxtmisha/functional'
 
 import { WindowElement } from './WindowElement'
@@ -14,8 +14,6 @@ import { WindowOrigin } from './WindowOrigin'
  * Класс управления стилями.
  */
 export class WindowStyles extends DesignLifecycleAbstract {
-  protected watchStop?: WatchStopHandle
-
   /**
    * Constructor.
    *
@@ -43,18 +41,8 @@ export class WindowStyles extends DesignLifecycleAbstract {
    */
   override readonly onMounted = (): void => {
     this.update()
-    this.watchStop?.()
-    this.watchStop = watch(this.element().getElement(), () => this.update())
-  }
-
-  /**
-   * Cleanup lifecycle listeners on unmount.
-   *
-   * Очистка слушателей жизненного цикла при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.watchStop?.()
-    this.watchStop = undefined
+    this.stopWatch()
+    this.registerWatch(watch(this.element().getElement(), () => this.update()))
   }
 
   /**

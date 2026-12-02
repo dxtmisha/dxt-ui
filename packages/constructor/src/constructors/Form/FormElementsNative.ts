@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref, watch, type Ref, type WatchStopHandle } from 'vue'
+import { ref, watch, type Ref } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 import { isFunction, isNull } from '@dxtmisha/functional-basic'
 
@@ -22,9 +22,6 @@ type NativeFormControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElem
 export class FormElementsNative extends DesignLifecycleAbstract {
   /** Reactive record of form elements validation data / Реактивный объект данных валидации элементов формы */
   readonly item = ref<FormElementsData>({})
-
-  /** Cleanup handle for form element ref watcher / Обработчик остановки наблюдателя за ссылкой на элемент формы */
-  protected stopWatch?: WatchStopHandle
 
   /**
    * Constructor for FormElementsNative.
@@ -217,20 +214,12 @@ export class FormElementsNative extends DesignLifecycleAbstract {
   override readonly onMounted = (): void => {
     this.update()
 
-    this.stopWatch?.()
-    this.stopWatch = watch(this.element, () => {
-      this.update()
-    })
-  }
-
-  /**
-   * Stops watching the form DOM reference on unmount.
-   *
-   * Останавливает наблюдение за DOM-ссылкой формы при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = undefined
+    this.stopWatch()
+    this.registerWatch(
+      watch(this.element, () => {
+        this.update()
+      })
+    )
   }
 
   /**

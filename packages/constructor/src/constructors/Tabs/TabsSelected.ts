@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref, watch, type WatchStopHandle } from 'vue'
+import { ref, watch } from 'vue'
 import {
   DesignLifecycleAbstract,
   getFirst,
@@ -25,9 +25,6 @@ import type { TabsProps } from './props'
  * Обрабатывает определение начального выбора, реактивное отслеживание свойств в жизненном цикле компонента и ленивую отправку событий модели.
  */
 export class TabsSelected extends DesignLifecycleAbstract {
-  /** Stop handle for the reactive props watcher / Функция остановки реактивного наблюдателя свойств */
-  protected stopWatch?: WatchStopHandle
-
   /**
    * Constructor for initializing selected tab state management.
    *
@@ -96,21 +93,13 @@ export class TabsSelected extends DesignLifecycleAbstract {
    * Регистрирует реактивный наблюдатель для свойств modelSelected и selected при монтировании.
    */
   override readonly onMounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = watch(
-      () => this.props.modelSelected ?? this.props.selected,
-      this.update
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        () => this.props.modelSelected ?? this.props.selected,
+        this.update
+      )
     )
-  }
-
-  /**
-   * Stops registered reactive watcher on unmount.
-   *
-   * Останавливает зарегистрированный реактивный наблюдатель при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = undefined
   }
 
   /**

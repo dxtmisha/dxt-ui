@@ -198,7 +198,7 @@ describe('CheckboxSelected', () => {
       expect(mockModel.emit).toHaveBeenCalledTimes(1)
       expect(mockModel.emit).toHaveBeenCalledWith('yes')
 
-      checkboxSelected.onUnmounted()
+      checkboxSelected.stopWatch()
       props.selected = 'no'
       valueItem.value = false
       await nextTick()

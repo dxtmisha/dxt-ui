@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional-basic/Functions/Số & Toán học/roundDecimal - Làm tròn sai số dấu phẩy động theo độ chính xác tham chiếu'/>
+
+# `roundDecimal`
+
+Làm tròn số dấu phẩy động theo độ chính xác thập phân tối đa của các toán hạng tham chiếu để loại bỏ sai số số học IEEE-754 (như `0.1 + 0.2 === 0.30000000000000004`). Hỗ trợ ký hiệu khoa học, chuẩn hóa `-0` thành `0`, giới hạn độ chính xác tối đa 15 chữ số và an toàn cho SSR.
+
+**Tham số:**
+- `value: number` — Giá trị số cần làm tròn.
+- `...referenceValues: readonly (number | undefined)[]` — Các toán hạng tham chiếu dùng để xác định số chữ số thập phân mục tiêu (bỏ qua `undefined` và giá trị không hữu hạn).
+
+**Trả về:**
+`number` — Số hữu hạn đã làm tròn (chuẩn hóa `-0` thành `0`), hoặc giá trị gốc nếu không hữu hạn.
+
+## Ví dụ
+
+```typescript
+import { roundDecimal } from '@dxtmisha/functional-basic'
+
+roundDecimal(0.1 + 0.2, 0.1, 0.2) // 0.3
+roundDecimal(0.3 - 0.1, 0.3, 0.1) // 0.2
+roundDecimal(0.1 - 0.1, 0.1, 0.1) // 0
+roundDecimal(1.005 + 0.01, 1.005, 0.01) // 1.015
+roundDecimal(1e-7 + 1e-7, 1e-7, 1e-7) // 2e-7
+```

@@ -1,0 +1,95 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/FieldCodeInclude - Custom Validation Code Resolver'/>
+
+# FieldCodeInclude Class
+
+The `FieldCodeInclude` class in `@dxtmisha/constructor` resolves custom validation error messages configured via `props.validationCode` from a browser `ValidityState` object. It supports both a single global error message string and a per-flag `ValidityState` lookup dictionary, traversing native Web IDL prototype getters reliably.
+
+## Key Features
+
+- **Global String & Per-Flag Map Support** — returns a string `validationCode` directly for any invalid state, or resolves the matching custom message from a `FieldValidityCodeItem` map (`valueMissing`, `typeMismatch`, `patternMismatch`, `tooShort`, `tooLong`, `rangeUnderflow`, `rangeOverflow`, `stepMismatch`, `badInput`, `customError`).
+- **Web IDL `ValidityState` Compatibility** — iterates `state` with `for...in` and strict `=== true` checks so prototype-defined getters on real `HTMLInputElement.validity` instances are read accurately.
+- **Multi-Flag Fallback & Prototype Safety** — skips `undefined` map entries so subsequent active flags still resolve, verifies own keys via `hasKey`, and guards against non-object runtime values.
+- **Ergonomic Partial State Typing** — accepts `Readonly<Partial<ValidityState>>`, supporting both native `HTMLInputElement.validity` objects and lightweight test/mock validity states without casts.
+- **SSR Isomorphism** — contains zero browser DOM dependencies and executes deterministically in Node.js SSR.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the validation message resolver with read-only field properties containing `validationCode`.
+
+**Parameters:**
+- `props: Readonly<FieldAllProps>` — Field properties holding the optional `validationCode` string or `ValidityState` map.
+
+**Returns:** `FieldCodeInclude` — Initialized validation code resolver instance.
+
+```typescript
+import { FieldCodeInclude } from '@dxtmisha/constructor'
+
+const codeInclude = new FieldCodeInclude({
+  validationCode: {
+    valueMissing: 'This field is required',
+    typeMismatch: 'Please enter a valid email'
+  }
+})
+```
+
+### Error Message Resolution
+
+#### `get`
+
+Resolves the custom validation message for an invalid `ValidityState`. Returns `undefined` when `state` is missing, `state.valid` is `true`, `props.validationCode` is absent, or no active flag matches a configured string message.
+
+**Parameters:**
+- `state?: Readonly<Partial<ValidityState>>` — Native `HTMLInputElement.validity` object or partial validity state.
+
+**Returns:** `string | undefined` — Custom error message string (including explicit empty string `''` overrides in map mode), or `undefined`.
+
+```typescript
+const message = codeInclude.get(inputElement.validity)
+```
+
+## Types
+
+### FieldValidityCodeItem
+
+- `[K in keyof ValidityState]?: string` — Map of `ValidityState` error flags to custom validation messages.
+
+### FieldValidityCode
+
+- `string | FieldValidityCodeItem` — Global custom error string or per-flag message map passed via `props.validationCode`.
+
+## Orchestrator Integration Architecture
+
+`FieldCodeInclude` is registered across field orchestrators (`Input`, `Textarea`, `Checkbox`, `Select`, `InputImage`, `InputPhone`, `SliderField`) via `DesignLogicAbstract.constructorItems` and consumed lazily by `FieldValidationInclude` and `FieldInputCheckInclude`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldCodeInclude,
+  FieldValidationInclude
+} from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    code: {
+      item: FieldCodeInclude,
+      parameters: () => [this.props]
+    },
+    validation: {
+      item: FieldValidationInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('attributes'),
+        () => this.i('value'),
+        () => this.i('change'),
+        () => this.i('code')
+      ]
+    }
+  }
+}
+```

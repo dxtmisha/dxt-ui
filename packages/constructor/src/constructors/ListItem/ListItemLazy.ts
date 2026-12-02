@@ -37,10 +37,7 @@ export class ListItemLazy extends DesignLifecycleAbstract {
   /** Lazy observer registration / Регистрация ленивого наблюдателя */
   protected lazyItem?: ReturnType<typeof useLazyItemByMarginRef>
 
-  /** Stop handle for props watcher / Функция остановки наблюдателя свойств */
-  protected stopPropsWatch?: WatchStopHandle
-
-  /** Stop handle for observer status watcher / Функция остановки наблюдателя статуса видимости */
+  /** Stop handle for observer status watcher (stopped independently on observer reset) / Функция остановки наблюдателя статуса видимости (останавливается независимо при сбросе наблюдателя) */
   protected stopStatusWatch?: WatchStopHandle
 
   /** Visibility state controlling child rendering / Состояние видимости, управляющее рендерингом дочерних узлов */
@@ -72,10 +69,12 @@ export class ListItemLazy extends DesignLifecycleAbstract {
    */
   override readonly onMounted = (): void => {
     this.onUnmounted()
-    this.stopPropsWatch = watch(
-      () => [this.props.lazy, this.props.lazyMargin],
-      () => this.update(),
-      { immediate: true }
+    this.registerWatch(
+      watch(
+        () => [this.props.lazy, this.props.lazyMargin],
+        () => this.update(),
+        { immediate: true }
+      )
     )
   }
 
@@ -85,8 +84,7 @@ export class ListItemLazy extends DesignLifecycleAbstract {
    * Хук размонтирования, освобождающий регистрацию наблюдателя и активные наблюдатели.
    */
   override readonly onUnmounted = (): void => {
-    this.stopPropsWatch?.()
-    this.stopPropsWatch = undefined
+    this.stopWatch()
     this.reset()
   }
 

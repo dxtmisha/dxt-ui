@@ -1,6 +1,6 @@
 // ai-none
 
-import { watch, type WatchStopHandle } from 'vue'
+import { watch } from 'vue'
 import {
   type ConstrEmit,
   DesignLifecycleAbstract
@@ -20,9 +20,6 @@ import type { SelectableAreaEmits } from './types'
 export class SelectableAreaEmit extends DesignLifecycleAbstract {
   /** Pending animation frame handle / Идентификатор ожидающего кадра анимации */
   protected frame?: number
-
-  /** Stop handle for the reactive item watcher / Функция остановки реактивного наблюдателя выбранных элементов */
-  protected stopWatch?: WatchStopHandle
 
   /**
    * Constructor.
@@ -46,8 +43,10 @@ export class SelectableAreaEmit extends DesignLifecycleAbstract {
    * Регистрирует реактивный наблюдатель изменений выбора при монтировании.
    */
   override readonly onMounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = watch(this.item().item, this.on)
+    this.stopWatch()
+    this.registerWatch(
+      watch(this.item().item, this.on)
+    )
   }
 
   /**
@@ -56,8 +55,7 @@ export class SelectableAreaEmit extends DesignLifecycleAbstract {
    * Останавливает реактивный наблюдатель и отменяет ожидающий кадр анимации при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = undefined
+    this.stopWatch()
     this.stop()
   }
 

@@ -40,15 +40,19 @@ export class ImageUint8Array extends DesignLifecycleAbstract {
 
   /** Callback after component mounting / Обработчик после монтирования компонента */
   override readonly onMounted = (): void => {
-    watch(() => this.props.value, (value) => {
-      if (!ImageUint8Array.is(value)) {
-        this.reset()
-      }
-    })
+    this.stopWatch()
+    this.registerWatch(
+      watch(() => this.props.value, (value) => {
+        if (!ImageUint8Array.is(value)) {
+          this.reset()
+        }
+      })
+    )
   }
 
   /** Callback after component unmounting / Обработчик после демонтирования компонента */
   override readonly onUnmounted = (): void => {
+    this.stopWatch()
     this.reset()
   }
 

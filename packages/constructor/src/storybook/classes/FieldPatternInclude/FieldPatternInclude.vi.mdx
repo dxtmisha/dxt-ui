@@ -1,0 +1,84 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/FieldPatternInclude - Bộ phân giải mẫu regex cho trường'/>
+
+# Lớp FieldPatternInclude
+
+Lớp `FieldPatternInclude` trong `@dxtmisha/constructor` xác định chuỗi biểu thức chính quy cho thuộc tính HTML `pattern` của trường nhập liệu. Lớp ưu tiên `props.pattern` do người dùng truyền vào, nếu không có sẽ dùng mẫu mặc định tích hợp sẵn cho các kiểu `email` và `password`.
+
+## Tính năng chính
+
+- **Ưu tiên mẫu tùy chỉnh** — trả về trực tiếp `props.pattern` khi có chuỗi mẫu không rỗng.
+- **Mẫu mặc định theo kiểu trường** — cung cấp mẫu HTML5 mặc định cho `type="email"` (`'[^@\s]+@[^@\s]{2,}\.[\w]{2,}'`) và `type="password"` (`'[^\x00-\x1F\x7F]+'`).
+- **Tra cứu an toàn nguyên mẫu (Prototype-Safe)** — kiểm tra khóa riêng qua `hasKey()` để chuỗi `type` tùy ý lúc runtime (như `'toString'` hoặc `'constructor'`) không bao giờ làm rò rỉ phương thức của `Object.prototype`.
+- **Không trạng thái & Tương thích SSR** — đọc phản ứng từ `Readonly<FieldAllProps>`, không truy cập DOM và không có tác dụng phụ.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo bộ phân giải mẫu với thuộc tính đầu vào chỉ đọc của trường.
+
+**Tham số:**
+- `props: Readonly<FieldAllProps>` — Thuộc tính trường cung cấp `pattern` và `type`.
+
+**Trả về:** `FieldPatternInclude` — Thể hiện bộ phân giải mẫu đã khởi tạo.
+
+```typescript
+import { FieldPatternInclude } from '@dxtmisha/constructor'
+
+const patternItem = new FieldPatternInclude({ type: 'email' })
+// patternItem.item === '[^@\\s]+@[^@\\s]{2,}\\.[\\w]{2,}'
+```
+
+### Mẫu được phân giải
+
+- `get item(): string | undefined` — Trả về `props.pattern` nếu không rỗng; ngược lại trả về mẫu tích hợp cho `props.type` (`'email'` hoặc `'password'`), hoặc `undefined`.
+
+## Kiểu dữ liệu
+
+### FieldPatternProps
+
+- `pattern?: string` — Chuỗi biểu thức chính quy tường minh cho xác thực HTML5.
+
+## Kiến trúc tích hợp trong bộ điều phối
+
+`FieldPatternInclude` được đăng ký trong `Input` qua `DesignLogicAbstract.constructorItems` và được `FieldAttributesInclude` sử dụng khi tạo thuộc tính `<input>` cùng kiểm tra hợp lệ gốc:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldAttributesInclude,
+  FieldInputModeInclude,
+  FieldPatternInclude,
+  FieldTypeInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    attributes: {
+      item: FieldAttributesInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('type'),
+        () => this.i('pattern'),
+        () => this.i('inputMode')
+      ]
+    },
+    inputMode: {
+      item: FieldInputModeInclude,
+      parameters: () => [this.props]
+    },
+    pattern: {
+      item: FieldPatternInclude,
+      parameters: () => [this.props]
+    },
+    type: {
+      item: FieldTypeInclude,
+      parameters: () => [this.props]
+    }
+  }
+}
+```

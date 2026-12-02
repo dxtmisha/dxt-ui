@@ -164,7 +164,7 @@ describe('ClockPeriodValue', () => {
       await nextTick()
       expect(periodValue.get()).toBe(ClockPeriodType.pm)
 
-      periodValue.onUnmounted()
+      periodValue.stopWatch()
 
       props.value = ClockPeriodType.am
       await nextTick()
@@ -184,7 +184,7 @@ describe('ClockPeriodValue', () => {
       await nextTick()
       expect(periodValue.get()).toBe(ClockPeriodType.am)
 
-      periodValue.onUnmounted()
+      periodValue.stopWatch()
     })
   })
 })

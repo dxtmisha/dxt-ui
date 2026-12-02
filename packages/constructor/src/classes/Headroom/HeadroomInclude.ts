@@ -1,4 +1,4 @@
-import { watch, type Ref, type WatchStopHandle } from 'vue'
+import { watch, type Ref } from 'vue'
 import {
   DesignLifecycleAbstract,
   EventItem,
@@ -48,9 +48,6 @@ export class HeadroomInclude extends DesignLifecycleAbstract {
 
   /** Scroll event listener instance / Экземпляр слушателя событий прокрутки */
   protected eventScroll?: EventItem<ElementOrWindow, Event>
-
-  /** Registered watcher stop handles / Зарегистрированные функции остановки наблюдателей */
-  protected watchStops: WatchStopHandle[] = []
 
   /**
    * Constructor for HeadroomInclude.
@@ -130,9 +127,8 @@ export class HeadroomInclude extends DesignLifecycleAbstract {
    * Регистрирует реактивные наблюдатели и запускает отслеживание прокрутки при монтировании.
    */
   override readonly onMounted = (): void => {
-    this.stopWatchers()
-
-    this.watchStops.push(
+    this.stopWatch()
+    this.registerWatch(
       watch(
         this.calculation.isSticky,
         () => this.emits?.('headroomSticky', this.calculation.eventItem)
@@ -155,7 +151,7 @@ export class HeadroomInclude extends DesignLifecycleAbstract {
    * Останавливает наблюдатели и слушатели прокрутки при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatchers()
+    this.stopWatch()
     this.stop()
   }
 
@@ -233,19 +229,6 @@ export class HeadroomInclude extends DesignLifecycleAbstract {
   protected stop(): this {
     this.eventScroll?.stop()
     this.eventScroll = undefined
-
-    return this
-  }
-
-  /**
-   * Stops all registered reactive watchers.
-   *
-   * Останавливает все зарегистрированные реактивные наблюдатели.
-   * @returns this instance / текущий экземпляр
-   */
-  protected stopWatchers(): this {
-    this.watchStops.forEach(stop => stop())
-    this.watchStops = []
 
     return this
   }

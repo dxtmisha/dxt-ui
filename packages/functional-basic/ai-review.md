@@ -215,3 +215,5 @@ toOffset
 toOptionalText
 setElementItemDataset
 setElementItemDataset
+roundDecimal
+toNumberOrUndefined

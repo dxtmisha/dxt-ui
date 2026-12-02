@@ -103,7 +103,7 @@ describe('MenuValue', () => {
       await nextTick()
       expect(menuValue.selected.value).toBe('second')
 
-      menuValue.onUnmounted()
+      menuValue.stopWatch()
       props.selected = 'third'
       await nextTick()
       expect(menuValue.selected.value).toBe('second')

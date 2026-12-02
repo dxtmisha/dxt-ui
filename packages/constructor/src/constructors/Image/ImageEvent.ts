@@ -48,7 +48,10 @@ export class ImageEvent extends DesignLifecycleAbstract {
 
   /** Callback after component mounting / Обработчик после монтирования компонента */
   override readonly onMounted = (): void => {
-    watch(this.data().image, this.onLoad, { immediate: true })
+    this.stopWatch()
+    this.registerWatch(
+      watch(this.data().image, this.onLoad, { immediate: true })
+    )
   }
 
   /**

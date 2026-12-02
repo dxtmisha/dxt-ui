@@ -31,7 +31,7 @@ export class FieldFormInclude extends DesignLifecycleAbstract {
    * @param props input data / входные данные
    * @returns true if name is defined / true, если имя задано
    */
-  static is(props?: FieldAllProps): boolean {
+  static is(props?: Readonly<FieldAllProps>): boolean {
     return Boolean(props?.name)
   }
 
@@ -54,33 +54,26 @@ export class FieldFormInclude extends DesignLifecycleAbstract {
    * @param extra additional parameters or function returning parameters / дополнительные параметры или функция, возвращающая параметры
    */
   constructor(
-    protected readonly props: FieldAllProps,
+    protected readonly props: Readonly<FieldAllProps>,
     protected readonly value: () => FieldValueInclude,
     protected readonly validation: () => FieldValidationInclude,
-    protected readonly extra?: FunctionOr<Record<string, any>>
+    protected readonly extra?: FunctionOr<Record<string, unknown>>
   ) {
     super()
 
     this.context = inject<FormElementRegistration | undefined>(FORM_NAME_ELEMENT, undefined)
 
-    const element = this.getElement()
+    if (this.context) {
+      const element = this.getElement()
 
-    if (element) {
-      this.register(element)
+      if (element) {
+        this.register(element)
+
+        if (getCurrentScope()) {
+          onScopeDispose(this.unregister)
+        }
+      }
     }
-
-    if (getCurrentScope()) {
-      onScopeDispose(this.unregister)
-    }
-  }
-
-  /**
-   * Lifecycle hook executed when the component is unmounted.
-   *
-   * Хук жизненного цикла, выполняемый при размонтировании компонента.
-   */
-  override readonly onUnmounted = (): void => {
-    this.unregister()
   }
 
   /**
@@ -108,11 +101,12 @@ export class FieldFormInclude extends DesignLifecycleAbstract {
    * Returns the value of a registered form child element by name.
    *
    * Возвращает значение зарегистрированного дочернего элемента формы по имени.
+   * @template Value expected value type / ожидаемый тип значения
    * @param name element name / имя элемента
    * @returns element value or undefined / значение элемента или undefined
    */
-  getValue(name: string): any {
-    return this.context?.getValue(name)
+  getValue<Value = unknown>(name: string): Value | undefined {
+    return this.context?.getValue(name) as Value | undefined
   }
 
   /**
@@ -124,9 +118,9 @@ export class FieldFormInclude extends DesignLifecycleAbstract {
    */
   updateData(
     data?: FieldValidationItem,
-    event?: InputEvent
+    event?: InputEvent | Event
   ): void {
-    this.context?.updateData(this.id, data, event)
+    this.context?.updateData(this.id, data, event as InputEvent | undefined)
   }
 
   /**
@@ -139,6 +133,15 @@ export class FieldFormInclude extends DesignLifecycleAbstract {
       this.isRegistered = false
       this.context?.unregister?.(this.id)
     }
+  }
+
+  /**
+   * Lifecycle hook executed when the component is unmounted.
+   *
+   * Хук жизненного цикла, выполняемый при размонтировании компонента.
+   */
+  override readonly onUnmounted = (): void => {
+    this.unregister()
   }
 
   /**

@@ -135,7 +135,7 @@ describe('BarsAction', () => {
     it('should stop watcher on unmount so subsequent prop mutations do not update action', async () => {
       const { barsAction, reactiveProperties } = createBarsAction({ action: false })
 
-      barsAction.onUnmounted()
+      barsAction.stopWatch()
       reactiveProperties.action = true
       reactiveProperties.modelAction = true
       await nextTick()

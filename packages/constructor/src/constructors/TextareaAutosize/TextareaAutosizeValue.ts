@@ -14,9 +14,6 @@ import type { TextareaAutosizeEmits } from './types'
  * Синхронизирует внутреннее состояние с входящим свойством `value` и генерирует события `input` при изменениях.
  */
 export class TextareaAutosizeValue extends DesignLifecycleAbstract {
-  /** Watcher stop handle / Функция остановки наблюдателя */
-  protected stopWatch?: () => void
-
   /**
    * Constructor for TextareaAutosizeValue.
    *
@@ -37,19 +34,15 @@ export class TextareaAutosizeValue extends DesignLifecycleAbstract {
 
   /** Callback after component mounting / Обработчик после монтирования компонента */
   override readonly onMounted = (): void => {
-    this.stopWatch?.()
+    this.stopWatch()
     this.set(this.props.value)
 
-    this.stopWatch = watch(
-      () => this.props.value,
-      () => this.set(this.props.value)
+    this.registerWatch(
+      watch(
+        () => this.props.value,
+        () => this.set(this.props.value)
+      )
     )
-  }
-
-  /** Callback after component unmounting / Обработчик после демонтирования компонента */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = undefined
   }
 
   /**

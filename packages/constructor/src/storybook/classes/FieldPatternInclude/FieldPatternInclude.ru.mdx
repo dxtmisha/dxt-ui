@@ -1,0 +1,84 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/FieldPatternInclude - Резолвер паттернов регулярных выражений'/>
+
+# Класс FieldPatternInclude
+
+Класс `FieldPatternInclude` в пакете `@dxtmisha/constructor` вычисляет строку регулярного выражения для HTML-атрибута `pattern` полей ввода. Он возвращает явно заданный `props.pattern`, а при его отсутствии подставляет встроенный шаблон по умолчанию для типов `email` и `password`.
+
+## Ключевые особенности
+
+- **Приоритет пользовательского паттерна** — возвращает `props.pattern` напрямую при наличии непустого пользовательского значения.
+- **Встроенные шаблоны по умолчанию** — предоставляет HTML5-паттерны для `type="email"` (`'[^@\s]+@[^@\s]{2,}\.[\w]{2,}'`) и `type="password"` (`'[^\x00-\x1F\x7F]+'`).
+- **Безопасный поиск без утечек прототипа** — проверяет собственные ключи словаря через `hasKey()`, исключая возврат методов `Object.prototype` (например, `'toString'` или `'constructor'`).
+- **Без состояния и SSR-изоморфен** — читает значения из реактивных `Readonly<FieldAllProps>` без обращений к DOM и побочных эффектов.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует резолвер паттернов входными свойствами поля только для чтения.
+
+**Параметры:**
+- `props: Readonly<FieldAllProps>` — Свойства поля с `pattern` и `type`.
+
+**Возвращает:** `FieldPatternInclude` — Инициализированный экземпляр резолвера паттернов.
+
+```typescript
+import { FieldPatternInclude } from '@dxtmisha/constructor'
+
+const patternItem = new FieldPatternInclude({ type: 'email' })
+// patternItem.item === '[^@\\s]+@[^@\\s]{2,}\\.[\\w]{2,}'
+```
+
+### Вычисляемый паттерн
+
+- `get item(): string | undefined` — Возвращает `props.pattern`, если он не пуст; иначе возвращает встроенный паттерн для `props.type` (`'email'` или `'password'`), либо `undefined`.
+
+## Типы
+
+### FieldPatternProps
+
+- `pattern?: string` — Явная строка регулярного выражения для HTML5-валидации.
+
+## Архитектура интеграции в оркестраторах
+
+`FieldPatternInclude` регистрируется в `Input` через `DesignLogicAbstract.constructorItems` и используется в `FieldAttributesInclude` при сборке атрибутов `<input>` и нативной валидации:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldAttributesInclude,
+  FieldInputModeInclude,
+  FieldPatternInclude,
+  FieldTypeInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    attributes: {
+      item: FieldAttributesInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('type'),
+        () => this.i('pattern'),
+        () => this.i('inputMode')
+      ]
+    },
+    inputMode: {
+      item: FieldInputModeInclude,
+      parameters: () => [this.props]
+    },
+    pattern: {
+      item: FieldPatternInclude,
+      parameters: () => [this.props]
+    },
+    type: {
+      item: FieldTypeInclude,
+      parameters: () => [this.props]
+    }
+  }
+}
+```

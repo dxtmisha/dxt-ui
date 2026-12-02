@@ -78,7 +78,7 @@ describe('CarouselPaginationItems', () => {
       props.template = 'Trang [active] / [total] 🚀'
       expect(items.fractionText).toBe('Trang 4 / 4 🚀')
 
-      selected.onUnmounted()
+      selected.stopWatch()
     })
 
     it('should generate full standard list of bullets with ARIA and binds', () => {

@@ -46,9 +46,6 @@ export class TextareaAutosizeResize extends DesignLifecycleAbstract {
   /** ResizeObserver instance tracking container width changes in fallback mode / Экземпляр ResizeObserver для отслеживания изменений ширины контейнера в fallback-режиме */
   protected resizeObserver?: ResizeObserver
 
-  /** Watcher stop handle / Функция остановки наблюдателя */
-  protected stopWatch?: () => void
-
   /**
    * Constructor for TextareaAutosizeResize.
    *
@@ -71,8 +68,8 @@ export class TextareaAutosizeResize extends DesignLifecycleAbstract {
   /** Callback after component mounting / Обработчик после монтирования компонента */
   override readonly onMounted = (): void => {
     this.mounted = true
-    this.stopWatch?.()
-    this.stopWatch = watch(this.value().item, this.on)
+    this.stopWatch()
+    this.registerWatch(watch(this.value().item, this.on))
 
     if (isDomRuntime()) {
       void nextTick(() => {
@@ -101,8 +98,7 @@ export class TextareaAutosizeResize extends DesignLifecycleAbstract {
   /** Callback after component unmounting / Обработчик после демонтирования компонента */
   override readonly onUnmounted = (): void => {
     this.mounted = false
-    this.stopWatch?.()
-    this.stopWatch = undefined
+    this.stopWatch()
     this.disconnectResizeObserver()
     this.cancelFrameMount()
     this.cancelFrameHeight()

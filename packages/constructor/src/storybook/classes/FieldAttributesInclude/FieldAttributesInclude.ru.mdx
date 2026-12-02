@@ -1,0 +1,109 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/FieldAttributesInclude - Сборка HTML-атрибутов поля'/>
+
+# Класс FieldAttributesInclude
+
+Класс `FieldAttributesInclude` в пакете `@dxtmisha/constructor` формирует нормализованные наборы HTML-атрибутов для `<input>`, `<textarea>`, элементов checkbox/radio и скрытого элемента нативной HTML5-валидации. Он координирует свойства поля с опциональными помощниками `FieldTypeInclude`, `FieldPatternInclude`, `FieldInputModeInclude` и безопасно объединяет пользовательские `inputAttrs`.
+
+## Ключевые особенности
+
+- **Специализированные наборы атрибутов** — предоставляет отдельные геттеры (`list`, `listForCheck`, `listForInput`, `listForCheckbox`, `listForTextarea`) для валидации, текстовых полей, чекбоксов/переключателей и многострочных полей (исключая `type` для `<textarea>`).
+- **Безопасная нормализация для валидации (`listForCheck`)** — выставляет `type: 'number'` для текстово-числовых типов (`'text'`, `'number'`, `'number-format'`, `'currency'`) при заполненных `min`, `max` или `step` (включая `0`), сохраняя типы даты/времени (`'date'`, `'time'`, `'datetime'`, `'year-month'`, `'hour-minute'`), `'email'`, `'file'`, `'checkbox'` и игнорируя пустые/пробельные/`NaN` границы.
+- **Неразрушающее слияние `inputAttrs`** — очищает `undefined`-ключи и ключи prototype pollution через `getObjectNoUndefined` перед `mergeProps`, исключая случайную перезапись вычисленных атрибутов.
+- **Поддержка `RefOrNormalOrFunction` и опциональных помощников** — принимает обычные/реактивные объекты, Vue `Ref` или функции-геттеры для `props`, а также безопасно обрабатывает отсутствующие или возвращающие `undefined` колбэки (`type`, `pattern`, `inputMode`).
+- **SSR-изоморфность и расширяемость** — не обращается к браузерному DOM и предоставляет `protected`-методы (`getAttributes`, `getInputAttributes`, `getTextareaAttributes`, `getData`) для переопределения в наследниках.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует сборщик атрибутов свойствами поля, опциональными ленивыми геттерами помощников и значением `type` по умолчанию.
+
+**Параметры:**
+- `props: RefOrNormalOrFunction<Readonly<FieldAllProps>>` — Свойства поля (обычный/реактивный объект, `Ref` или функция-геттер).
+- `type?: () => FieldTypeInclude | undefined` — Необязательный колбэк-геттер, возвращающий помощник `FieldTypeInclude`.
+- `pattern?: () => FieldPatternInclude | undefined` — Необязательный колбэк-геттер, возвращающий помощник `FieldPatternInclude`.
+- `inputMode?: () => FieldInputModeInclude | undefined` — Необязательный колбэк-геттер, возвращающий помощник `FieldInputModeInclude`.
+- `typeDefault: string = 'text'` — Значение `type` по умолчанию, используемое при отсутствии помощника `type` и непустого `props.type`.
+
+**Возвращает:** `FieldAttributesInclude` — Инициализированный экземпляр сборщика атрибутов.
+
+```typescript
+import {
+  FieldAttributesInclude,
+  FieldInputModeInclude,
+  FieldPatternInclude,
+  FieldTypeInclude
+} from '@dxtmisha/constructor'
+
+const props = { type: 'email', name: 'contact', required: true } as const
+const type = new FieldTypeInclude(props)
+const pattern = new FieldPatternInclude(props)
+const inputMode = new FieldInputModeInclude(props)
+
+const attributes = new FieldAttributesInclude(
+  props,
+  () => type,
+  () => pattern,
+  () => inputMode
+)
+```
+
+### Геттеры наборов атрибутов
+
+- `get list(): Record<string, any>` — Возвращает базовые атрибуты валидации (`type`, `name`, `required`, `multiple`, `step`, `min`, `max`, `minlength`, `maxlength`, `accept`, `pattern`), объединённые с очищенными `inputAttrs`.
+- `get listForCheck(): Record<string, any>` — Возвращает `list` для нативной проверки ограничений HTML5, переводя `type` в `'number'` для `'text'`, `'number'`, `'number-format'` и `'currency'` при заполненном `min`, `max` или `step` (`isFilledOrNumber`).
+- `get listForInput(): Record<string, any>` — Возвращает полный набор атрибутов `<input>` (базовые плюс `list`, `capture`, `placeholder`, `readonly`, `disabled`, `autofocus`, `tabindex`, `form`, `autocomplete`, `autocapitalize`, `inputMode`, `enterKeyHint`, `spellcheck`, `autocorrect`), объединённый с очищенными `inputAttrs`.
+- `get listForCheckbox(): Record<string, any>` — Возвращает `listForInput` с добавлением `value: props.valueVariant`, если `valueVariant` задан (сохраняя `0` и `false`).
+- `get listForTextarea(): Record<string, any>` — Возвращает `listForInput` без атрибута `type` для нативного элемента `<textarea>`.
+
+## Типы
+
+### FieldAllProps (используемые группы атрибутов)
+
+- **Базовые и валидация** — `type`, `name`, `required`, `multiple`, `step`, `min`, `max`, `minlength`, `maxlength`, `accept`, `pattern`.
+- **Ввод и UX** — `list`, `capture`, `placeholder`, `readonly`, `disabled`, `autofocus`, `tabindex`, `form`, `autocomplete`, `autocapitalize`, `inputMode`, `enterKeyHint`, `spellcheck`, `autocorrect`.
+- **Чекбокс и переопределения** — `valueVariant`, `inputAttrs`.
+
+## Архитектура интеграции с оркестратором
+
+`FieldAttributesInclude` регистрируется в `Input`, `Checkbox`, `Switch`, `Textarea`, `Select`, `SliderField` и `InputImage` через `DesignLogicAbstract.constructorItems` и передаётся в `FieldValidationInclude`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldAttributesInclude,
+  FieldInputModeInclude,
+  FieldPatternInclude,
+  FieldTypeInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    type: {
+      item: FieldTypeInclude,
+      parameters: () => [this.props]
+    },
+    pattern: {
+      item: FieldPatternInclude,
+      parameters: () => [this.props]
+    },
+    inputMode: {
+      item: FieldInputModeInclude,
+      parameters: () => [this.props]
+    },
+    attributes: {
+      item: FieldAttributesInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('type'),
+        () => this.i('pattern'),
+        () => this.i('inputMode')
+      ]
+    }
+  }
+}
+```

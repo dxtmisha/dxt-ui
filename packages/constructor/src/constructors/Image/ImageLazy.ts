@@ -59,19 +59,23 @@ export class ImageLazy extends DesignLifecycleAbstract {
 
   /** Callback after component mounting / Обработчик после монтирования компонента */
   override readonly onMounted = (): void => {
-    watch(
-      [
-        this.element,
-        () => this.props.lazy,
-        () => this.props.preloadOffset
-      ],
-      () => this.update(),
-      { immediate: true }
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        [
+          this.element,
+          () => this.props.lazy,
+          () => this.props.preloadOffset
+        ],
+        () => this.update(),
+        { immediate: true }
+      )
     )
   }
 
   /** Callback after component unmounting / Обработчик после демонтирования компонента */
   override readonly onUnmounted = (): void => {
+    this.stopWatch()
     this.reset()
   }
 

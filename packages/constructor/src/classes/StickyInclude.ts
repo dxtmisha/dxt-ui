@@ -1,8 +1,7 @@
 import {
   unref,
   watch,
-  type Ref,
-  type WatchStopHandle
+  type Ref
 } from 'vue'
 import {
   DesignLifecycleAbstract,
@@ -62,9 +61,6 @@ export class StickyInclude extends DesignLifecycleAbstract {
   /** Timeout for scroll end detection / Таймаут для обнаружения окончания прокрутки */
   protected scrollTimeout?: ReturnType<typeof setTimeout>
 
-  /** Registered watcher stop handles / Зарегистрированные функции остановки наблюдателей */
-  protected watchStops: WatchStopHandle[] = []
-
   /**
    * Constructor for StickyInclude.
    *
@@ -113,9 +109,8 @@ export class StickyInclude extends DesignLifecycleAbstract {
    * Регистрирует реактивные наблюдатели и запускает отслеживание липкого позиционирования при монтировании.
    */
   override readonly onMounted = (): void => {
-    this.stopWatchers()
-
-    this.watchStops.push(
+    this.stopWatch()
+    this.registerWatch(
       watch(
         [
           this.element,
@@ -144,7 +139,7 @@ export class StickyInclude extends DesignLifecycleAbstract {
    * Останавливает наблюдатели, удаляет слушатели событий и очищает стили при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatchers()
+    this.stopWatch()
     this.stop()
   }
 
@@ -504,15 +499,5 @@ export class StickyInclude extends DesignLifecycleAbstract {
     }
 
     this.activeElement = undefined
-  }
-
-  /**
-   * Stops all registered reactive watchers.
-   *
-   * Останавливает все зарегистрированные реактивные наблюдатели.
-   */
-  protected stopWatchers(): void {
-    this.watchStops.forEach(stop => stop())
-    this.watchStops = []
   }
 }

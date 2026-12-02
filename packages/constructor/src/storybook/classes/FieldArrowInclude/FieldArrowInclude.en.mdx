@@ -1,0 +1,153 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/FieldArrowInclude - Input Arrow Controls'/>
+
+# FieldArrowInclude Class
+
+The `FieldArrowInclude` class in `@dxtmisha/constructor` manages input arrow controls (`stepper` and `carousel`) for numeric and stepped fields. It resolves the effective arrow mode (`auto`, `stepper`, `carousel`, `none`), tracks `min`/`max` disabled states, and performs precision-safe step increments and decrements.
+
+## Key Features
+
+- **Automatic Mode Resolution** — resolves `arrow="auto"` to `'stepper'` when `FieldTypeInclude.item` is `'number'` or `'number-format'`, and keeps `is` disabled (`false`) for non-numeric input types.
+- **IEEE-754 Precision-Safe Stepping** — calculates decimal precision across both the current value and step delta (including scientific notation) so decimal increments (`0.1`, `0.01`, `0.05`) never drift to `'0.30000000000000004'`.
+- **Resilient Step & Boundary Parsing** — prioritizes `arrowStep` over `step` with a safe fallback to `1` when values are `'any'`, empty, non-positive, or non-finite; parses numeric and formatted string `min`/`max` boundaries while ignoring blank or invalid inputs.
+- **Clamped Bounds & Direct Jumps** — prevents overshooting `min`/`max` in `previous()`/`next()`, exposes `disabledPrevious`/`disabledNext` flags, and provides `toMin()`/`toMax()` helpers.
+- **SSR Isomorphism & Lazy DI** — consumes `FieldValueInclude` and `FieldTypeInclude` through lazy getter callbacks with zero DOM access and full Node.js SSR compatibility.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the arrow controller with read-only field properties and lazy getter callbacks for field value and optional input type.
+
+**Parameters:**
+- `props: Readonly<FieldAllProps>` — Field properties containing `arrow`, `arrowAlign`, `arrowStep`, `step`, `min`, and `max`.
+- `value: () => FieldValueInclude` — Getter callback returning the `FieldValueInclude` instance.
+- `type?: () => FieldTypeInclude | undefined` — Optional getter callback returning the `FieldTypeInclude` instance (used when `arrow === 'auto'`).
+
+**Returns:** `FieldArrowInclude` — Initialized arrow controller instance.
+
+```typescript
+import {
+  FieldArrowInclude,
+  FieldTypeInclude,
+  FieldValueInclude
+} from '@dxtmisha/constructor'
+
+const props = { type: 'number', arrow: 'auto', step: 0.1, min: 0, max: 10 } as const
+const value = new FieldValueInclude(props)
+const type = new FieldTypeInclude(props)
+const arrow = new FieldArrowInclude(props, () => value, () => type)
+```
+
+### State Getters & Mode Checks
+
+- `get is(): boolean` — Returns `true` when the resolved arrow mode is `'carousel'` or `'stepper'`.
+- `get disabledPrevious(): boolean` — Returns `true` when the current numeric value cannot be decreased below `min`.
+- `get disabledNext(): boolean` — Returns `true` when the current numeric value cannot be increased above `max`.
+- `isCarousel(): boolean` — Checks whether the resolved arrow mode is `'carousel'`.
+- `isStepper(): boolean` — Checks whether the resolved arrow mode is `'stepper'`.
+- `isPrevious(value: number): boolean` — Checks whether `value` is strictly greater than `min` (or `min` is unset).
+- `isNext(value: number): boolean` — Checks whether `value` is strictly less than `max` (or `max` is unset).
+- `get(): FieldArrowProps['arrow'] | undefined` — Resolves the effective arrow mode (`'stepper'` for `'auto'` on `'number'` / `'number-format'`, otherwise `props.arrow`).
+- `align(): FieldArrowProps['arrowAlign']` — Returns the configured `props.arrowAlign` value (`'center' | 'right' | 'left' | undefined`).
+
+### Stepping & Bounds Control
+
+#### `previous`
+
+Decreases the current numeric value by the resolved positive step (with floating-point precision normalization) or clamps to `min` via `toMin()` if the result reaches or falls below `min`.
+
+**Parameters:** None.
+
+**Returns:** `this` — Current `FieldArrowInclude` instance for chaining.
+
+```typescript
+arrow.previous()
+```
+
+#### `next`
+
+Increases the current numeric value by the resolved positive step (with floating-point precision normalization) or clamps to `max` via `toMax()` if the result reaches or exceeds `max`.
+
+**Parameters:** None.
+
+**Returns:** `this` — Current `FieldArrowInclude` instance for chaining.
+
+```typescript
+arrow.next()
+```
+
+#### `toMin`
+
+Sets the field value directly to `min` when `min` is defined and `disabledPrevious` is `false`.
+
+**Parameters:** None.
+
+**Returns:** `this` — Current `FieldArrowInclude` instance for chaining.
+
+```typescript
+arrow.toMin()
+```
+
+#### `toMax`
+
+Sets the field value directly to `max` when `max` is defined and `disabledNext` is `false`.
+
+**Parameters:** None.
+
+**Returns:** `this` — Current `FieldArrowInclude` instance for chaining.
+
+```typescript
+arrow.toMax()
+```
+
+## Types
+
+### FieldArrowProps
+
+- `arrow?: 'auto' | 'carousel' | 'stepper' | 'none'` — Arrow control display mode.
+- `arrowStep?: NumberOrString` — Dedicated step size for arrow controls (takes priority over `step`).
+- `arrowAlign?: 'center' | 'right' | 'left'` — Horizontal alignment of arrow controls.
+
+### FieldStepProps
+
+- `step?: NumberOrString` — Fallback step size used when `arrowStep` is omitted or invalid.
+- `min?: NumberOrString` — Lower numeric boundary.
+- `max?: NumberOrString` — Upper numeric boundary.
+
+## Orchestrator Integration Architecture
+
+`FieldArrowInclude` is registered inside `Input` via `DesignLogicAbstract.constructorItems` and consumed by `FieldInclude` to bind `arrowCarousel`, `arrowStepper`, `arrowAlign`, `disabledPrevious`, `disabledNext`, and arrow click actions:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldArrowInclude,
+  FieldTypeInclude,
+  FieldValueInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    value: {
+      item: FieldValueInclude,
+      parameters: () => [this.props]
+    },
+    type: {
+      item: FieldTypeInclude,
+      parameters: () => [this.props]
+    },
+    arrow: {
+      item: FieldArrowInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('value'),
+        () => this.i('type')
+      ]
+    }
+  }
+}
+```

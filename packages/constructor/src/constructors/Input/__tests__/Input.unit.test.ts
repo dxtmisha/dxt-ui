@@ -363,11 +363,11 @@ describe('Input (unit)', () => {
       })
       cleanups.push(stopCheckbox)
 
-      expect(checkboxInstance.i('type').get()).toBe('text')
+      expect(checkboxInstance.i('type').item).toBe('text')
       expect(checkboxInstance.binds.type).toBe('text')
 
       checkboxProps.type = 'radio'
-      expect(checkboxInstance.i('type').get()).toBe('text')
+      expect(checkboxInstance.i('type').item).toBe('text')
       expect(checkboxInstance.binds.type).toBe('text')
     })
   })

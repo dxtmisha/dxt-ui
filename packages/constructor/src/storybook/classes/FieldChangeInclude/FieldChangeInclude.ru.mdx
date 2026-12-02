@@ -1,0 +1,89 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/FieldChangeInclude - Отслеживание изменения поля'/>
+
+# Класс FieldChangeInclude
+
+Класс `FieldChangeInclude` в пакете `@dxtmisha/constructor` отслеживает, было ли значение поля изменено пользователем или изначально предзаполнено. Используется в `FieldValidationInclude` и `FieldEventInclude` для управления моментом отображения сообщений валидации, чтобы нетронутые поля не показывали ошибки `required` раньше времени.
+
+## Ключевые особенности
+
+- **Точное определение начального состояния** — проверяет `props?.value` и `props?.modelValue` через `isFilledOrNumber`: предзаполненные значения (включая `0`, `'0'`, `true` и непустые массивы/объекты) сразу помечаются как `true`, а пустые коллекции (`[]`, `{}`), пробельные строки, `false`, `''`, `null`, `undefined` и `NaN` остаются в состоянии `false`.
+- **Реактивное состояние Vue (`item`)** — хранит флаг в `Ref<boolean>`, обеспечивая автоматическое обновление `FieldValidationInclude` и шаблонов при изменении состояния.
+- **Идемпотентная фиксация (`to()`)** — переводит состояние в `true` только если оно ещё `false`, исключая лишние реактивные записи при повторных событиях blur или input.
+- **Опциональные неизменяемые свойства** — безопасно принимает `props?: Readonly<FieldAllProps>` без мутации входных данных.
+- **SSR-изоморфность** — опирается исключительно на реактивность Vue и `isFilledOrNumber` без обращений к браузерному DOM.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует трекер состояния изменения, устанавливая `item.value` в `true`, если `props?.value` или `props?.modelValue` заполнены по правилам `isFilledOrNumber`.
+
+**Параметры:**
+- `props?: Readonly<FieldAllProps>` — Необязательные неизменяемые свойства поля с начальными `value` или `modelValue`.
+
+**Возвращает:** `FieldChangeInclude` — Инициализированный экземпляр трекера изменения.
+
+```typescript
+import { FieldChangeInclude } from '@dxtmisha/constructor'
+
+const pristine = new FieldChangeInclude({ modelValue: [] })
+pristine.is() // false
+
+const prefilled = new FieldChangeInclude({ modelValue: 0 })
+prefilled.is() // true
+```
+
+### Управление состоянием
+
+- `is(): boolean` — Возвращает `true`, если поле помечено как изменённое, иначе `false`.
+- `set(change: boolean): void` — Явно устанавливает `item.value` в переданное булево состояние.
+- `to(): void` — Помечает поле как изменённое (`true`), если текущее значение `item.value` равно `false`.
+
+## Свойства
+
+- `readonly item: Ref<boolean>` — Реактивный Vue `Ref`, хранящий текущее состояние изменения.
+
+## Архитектура интеграции с оркестратором
+
+`FieldChangeInclude` регистрируется в оркестраторах полей (`Input`, `Textarea`, `Checkbox`, `Select`, `InputImage`, `InputPhone`, `SliderField`) через `DesignLogicAbstract.constructorItems` и передаётся в `FieldEventInclude` и `FieldValidationInclude`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldChangeInclude,
+  FieldEventInclude,
+  FieldValidationInclude
+} from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    change: {
+      item: FieldChangeInclude,
+      parameters: () => [this.props]
+    },
+    event: {
+      item: FieldEventInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('change'),
+        () => this.i('value'),
+        () => this.i('validation'),
+        this.emits
+      ]
+    },
+    validation: {
+      item: FieldValidationInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('attributes'),
+        () => this.i('value'),
+        () => this.i('change')
+      ]
+    }
+  }
+}
+```

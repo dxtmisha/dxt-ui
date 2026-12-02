@@ -1,6 +1,6 @@
 // ai-none
 
-import { type Ref, unref, type WatchStopHandle, watch } from 'vue'
+import { type Ref, unref, watch } from 'vue'
 import {
   DesignLifecycleAbstract,
   EventItem,
@@ -20,7 +20,6 @@ const activeEscStack: WindowEsc[] = []
 export class WindowEsc extends DesignLifecycleAbstract {
   /** Event handler instance / Экземпляр обработчика событий */
   protected event?: EventItem<HTMLElement, KeyboardEvent>
-  protected watchStop?: WatchStopHandle
 
   /**
    * Checks whether escape key handling should be active.
@@ -55,19 +54,21 @@ export class WindowEsc extends DesignLifecycleAbstract {
    * Настройка слушателей жизненного цикла и наблюдателей при монтировании.
    */
   override readonly onMounted = (): void => {
-    this.watchStop?.()
-    this.watchStop = watch(
-      this.open,
-      (value) => {
-        if (executeFunction(unref(this.active))) {
-          if (value) {
-            this.start()
-          } else {
-            this.stop()
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        this.open,
+        (value) => {
+          if (executeFunction(unref(this.active))) {
+            if (value) {
+              this.start()
+            } else {
+              this.stop()
+            }
           }
-        }
-      },
-      { immediate: true }
+        },
+        { immediate: true }
+      )
     )
   }
 
@@ -77,8 +78,7 @@ export class WindowEsc extends DesignLifecycleAbstract {
    * Очистка слушателей жизненного цикла при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.watchStop?.()
-    this.watchStop = undefined
+    this.stopWatch()
     this.stop()
   }
 

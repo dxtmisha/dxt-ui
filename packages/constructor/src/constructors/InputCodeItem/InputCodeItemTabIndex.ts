@@ -18,12 +18,15 @@ export class InputCodeItemTabIndex extends DesignLifecycleAbstract {
    * Синхронизирует реактивный tabindex при изменении props.tabindex после монтирования.
    */
   override readonly onMounted = (): void => {
-    watch(
-      () => this.props.tabindex,
-      (value) => {
-        this.tabindex.value = value
-      },
-      { immediate: true }
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        () => this.props.tabindex,
+        (value) => {
+          this.tabindex.value = value
+        },
+        { immediate: true }
+      )
     )
   }
 

@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref, watch, type WatchStopHandle } from 'vue'
+import { ref, watch } from 'vue'
 import { anyToString, DesignLifecycleAbstract } from '@dxtmisha/functional'
 
 import type { FieldValueInclude } from '../../classes/Field/FieldValueInclude'
@@ -24,9 +24,6 @@ export class CheckboxSelected extends DesignLifecycleAbstract {
   static is(props?: Readonly<CheckboxProps>): boolean {
     return props?.selected !== undefined || props?.valueVariant !== undefined
   }
-
-  /** Watchers cleanup handlers / Функции остановки наблюдателей */
-  protected watchStops: WatchStopHandle[] = []
 
   /**
    * Constructor
@@ -59,9 +56,8 @@ export class CheckboxSelected extends DesignLifecycleAbstract {
    * Регистрирует реактивные наблюдатели при монтировании компонента.
    */
   override readonly onMounted = (): void => {
-    this.stopWatchers()
-
-    this.watchStops.push(
+    this.stopWatch()
+    this.registerWatch(
       watch(
         () => this.props.selected,
         this.update
@@ -71,15 +67,6 @@ export class CheckboxSelected extends DesignLifecycleAbstract {
         this.model?.().emit(newValue)
       })
     )
-  }
-
-  /**
-   * Stops registered reactive watchers when the component unmounts.
-   *
-   * Останавливает зарегистрированные реактивные наблюдатели при размонтировании компонента.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopWatchers()
   }
 
   /**
@@ -113,15 +100,5 @@ export class CheckboxSelected extends DesignLifecycleAbstract {
       && this.props.selected === anyToString(this.props.valueVariant)
     )
     this.selected.value = this.props.selected
-  }
-
-  /**
-   * Stops and clears all active lifecycle watchers.
-   *
-   * Останавливает и очищает все активные наблюдатели жизненного цикла.
-   */
-  protected stopWatchers(): void {
-    this.watchStops.forEach(stop => stop())
-    this.watchStops = []
   }
 }

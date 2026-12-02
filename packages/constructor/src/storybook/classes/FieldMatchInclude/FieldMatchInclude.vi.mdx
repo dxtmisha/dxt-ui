@@ -1,0 +1,129 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/FieldMatchInclude - Trình kiểm tra khớp giá trị trường'/>
+
+# Lớp FieldMatchInclude
+
+Lớp `FieldMatchInclude` trong `@dxtmisha/constructor` kiểm tra xem giá trị hiện tại của trường có khớp với một phần tử nhập liệu khác hay không (ví dụ: xác nhận mật khẩu hoặc email). Lớp hỗ trợ so khớp theo `name` / bộ chọn CSS, tham chiếu `HTMLInputElement` trực tiếp hoặc đối tượng cấu hình `FieldMatchItem` kèm thông báo lỗi tùy chỉnh và bản dịch dự phòng từ `TextInclude`.
+
+## Tính năng chính
+
+- **Đích so khớp linh hoạt (`FieldMatch`)** — chấp nhận chuỗi `name`/bộ chọn, thể hiện `HTMLInputElement` trực tiếp hoặc đối tượng `{ name, validationMessage }` (`FieldMatchItem`).
+- **Phân biệt phần tử DOM an toàn** — phân biệt đối tượng thuần `FieldMatchItem` với nút DOM `HTMLInputElement`, tránh đọc nhầm `input.name` hoặc `input.validationMessage` gốc của phần tử đích.
+- **Thông báo lỗi bản địa hóa** — ưu tiên `match.validationMessage`, sau đó dự phòng an toàn bằng `text?.()?.entriesMatch ?? ''`.
+- **Tương thích SSR** — ủy quyền tìm kiếm DOM cho `FieldElementInclude.findByName()` và bảo vệ kiểm tra `Element` bằng `typeof Element === 'undefined'`.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo trình kiểm tra khớp với thuộc tính chỉ đọc của trường và các getter lười cho phần tử, giá trị và văn bản.
+
+**Tham số:**
+- `props: Readonly<FieldAllProps>` — Thuộc tính đầu vào chỉ đọc của trường (đọc `props.match`).
+- `element: () => FieldElementInclude` — Getter lười trả về trình quản lý phần tử DOM của trường.
+- `value: () => FieldValueInclude` — Getter lười trả về trình quản lý giá trị của trường.
+- `text?: () => TextInclude | undefined` — Getter lười tùy chọn trả về chuỗi văn bản bản địa hóa (`entriesMatch`).
+
+**Trả về:** `FieldMatchInclude` — Thể hiện trình kiểm tra khớp đã khởi tạo.
+
+```typescript
+import { FieldMatchInclude } from '@dxtmisha/constructor'
+
+const match = new FieldMatchInclude(
+  { match: { name: 'password', validationMessage: 'Mật khẩu phải khớp nhau' } },
+  () => elementItem,
+  () => valueItem,
+  () => textItem
+)
+```
+
+### Trạng thái & Cấu hình
+
+- `is(): boolean` — Trả về `true` khi `props.match` có giá trị.
+- `getSelectors(): string | HTMLInputElement | undefined` — Trả về `name`/bộ chọn đích hoặc tham chiếu `HTMLInputElement` trực tiếp từ `props.match`.
+- `getValidationMessage(): string` — Trả về `match.validationMessage` (đối với `FieldMatchItem`), ngược lại trả về `text?.()?.entriesMatch ?? ''`.
+
+### Xác thực
+
+#### `check`
+
+Tìm phần tử đích qua `element().findByName(selectors)` và so sánh `anyToString(input.value)` với `value().string`.
+
+**Tham số:**
+- Không có.
+
+**Trả về:** `FieldValidationItem | undefined` — Trả về `FieldValidationItem` không hợp lệ (`status: false`, `group: 'check'`) khi giá trị khác nhau, hoặc `undefined` khi khớp, bị tắt, hoặc không tìm thấy phần tử đích.
+
+```typescript
+const error = match.check()
+if (error) {
+  console.log(error.validationMessage)
+}
+```
+
+## Kiểu dữ liệu
+
+### FieldMatch
+
+- `string | HTMLInputElement | FieldMatchItem` — Các định dạng cấu hình so khớp được hỗ trợ.
+
+### FieldMatchItem
+
+- `name?: string | HTMLInputElement` — `name` của trường đích, bộ chọn CSS hoặc `HTMLInputElement` trực tiếp.
+- `validationMessage?: string` — Thông báo lỗi tùy chỉnh ghi đè `TextInclude.entriesMatch`.
+
+## Kiến trúc tích hợp trong bộ điều phối
+
+`FieldMatchInclude` được đăng ký trong `Input` thông qua `DesignLogicAbstract.constructorItems` và được `FieldValidationInclude` sử dụng cho bước xác thực phía client:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldElementInclude,
+  FieldMatchInclude,
+  FieldValidationInclude,
+  FieldValueInclude,
+  TextInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    elementItem: {
+      item: FieldElementInclude,
+      parameters: () => [this.props, this.element]
+    },
+    match: {
+      item: FieldMatchInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('elementItem'),
+        () => this.i('value'),
+        () => this.i('text')
+      ]
+    },
+    text: {
+      item: TextInclude,
+      parameters: () => [this.props]
+    },
+    validation: {
+      item: FieldValidationInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('attributes'),
+        () => this.i('value'),
+        () => this.i('change'),
+        () => this.i('code'),
+        () => this.i('match'),
+        this.isMounted
+      ]
+    },
+    value: {
+      item: FieldValueInclude,
+      parameters: () => [this.props]
+    }
+  }
+}
+```

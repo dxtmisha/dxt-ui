@@ -3,7 +3,6 @@
 import { computed, watch } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 
-import { FieldInputCheckInclude } from '../../classes/Field/FieldInputCheckInclude'
 import type { MaskDate } from './MaskDate'
 import type { MaskFormat } from './MaskFormat'
 import type { MaskItem } from './MaskItem'
@@ -11,7 +10,7 @@ import type { MaskSpecial } from './MaskSpecial'
 import type { MaskType } from './MaskType'
 import type { MaskValueBasic } from './MaskValueBasic'
 
-import type { FieldMaskItem, FieldMasks } from '../../types/fieldTypes'
+import { FIELD_GROUP_DEFAULT, type FieldMaskItem, type FieldMasks } from '../../types/fieldTypes'
 import { MASK_CHAR_DELETE } from './basicTypes'
 import type { MaskProps } from './props'
 
@@ -22,7 +21,6 @@ import type { MaskProps } from './props'
  */
 export class MaskValue extends DesignLifecycleAbstract {
   protected infoCache?: FieldMasks
-  protected watchStop?: () => void
 
   /**
    * Constructor
@@ -52,21 +50,14 @@ export class MaskValue extends DesignLifecycleAbstract {
    * Инициализация наблюдателей при монтировании компонента.
    */
   override readonly onMounted = (): void => {
-    this.watchStop = watch(this.info, (_, old) => {
-      if (this.type().isDate()) {
-        this.infoCache = old
-      }
-    })
-  }
-
-  /**
-   * Cleanup lifecycle watchers on unmount.
-   *
-   * Очистка наблюдателей при размонтировании компонента.
-   */
-  override readonly onUnmounted = (): void => {
-    this.watchStop?.()
-    this.watchStop = undefined
+    this.stopWatch()
+    this.registerWatch(
+      watch(this.info, (_, old) => {
+        if (this.type().isDate()) {
+          this.infoCache = old
+        }
+      })
+    )
   }
 
   /**
@@ -145,7 +136,7 @@ export class MaskValue extends DesignLifecycleAbstract {
     const value = this.item.value
 
     return {
-      group: FieldInputCheckInclude.getGroupDefault(),
+      group: FIELD_GROUP_DEFAULT,
       value,
       maxLength: value.length,
       full: this.isFull.value,

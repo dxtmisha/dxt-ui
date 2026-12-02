@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional-basic/Functions/Số & Toán học/toNumberOrUndefined - Chuyển đổi sang số hữu hạn hoặc undefined'/>
+
+# `toNumberOrUndefined`
+
+Chuyển đổi giá trị đầu vào thành một số hữu hạn (`number`) hoặc trả về `undefined` nếu giá trị rỗng, chỉ chứa khoảng trắng, sai định dạng, không phải số, là `NaN` hoặc vô cực (bao gồm chuỗi và `bigint` tràn giới hạn). Khác với `toNumber()`, hàm này giữ nguyên sự phân biệt giữa số `0` và giá trị bị thiếu/không hợp lệ (`undefined`), rất phù hợp cho các biên số tùy chọn như `min` và `max`. An toàn cho môi trường SSR.
+
+**Tham số:**
+- `value?: unknown` — Giá trị đầu vào cần chuyển đổi (số, chuỗi số/định dạng số hoặc `bigint`).
+
+**Trả về:**
+`number | undefined` — Một số hữu hạn (chuẩn hóa `-0` thành `0`) hoặc `undefined` nếu không thể chuyển đổi.
+
+## Ví dụ
+
+```typescript
+import { toNumberOrUndefined } from '@dxtmisha/functional-basic'
+
+toNumberOrUndefined(0) // 0
+toNumberOrUndefined('0') // 0
+toNumberOrUndefined('-5.5') // -5.5
+toNumberOrUndefined('1 234,56') // 1234.56
+toNumberOrUndefined('') // undefined
+toNumberOrUndefined('   ') // undefined
+toNumberOrUndefined('abc') // undefined
+toNumberOrUndefined(NaN) // undefined
+toNumberOrUndefined(undefined) // undefined
+```

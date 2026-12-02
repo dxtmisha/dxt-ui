@@ -41,12 +41,15 @@ export class ImageCropImage extends DesignLifecycleAbstract {
    * Сбрасывает соотношение сторон и состояние загрузки при смене исходного изображения.
    */
   override readonly onMounted = (): void => {
-    watch(
-      () => this.props.image,
-      () => {
-        this.aspectRatio.value = undefined
-        this.loading.value = false
-      }
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        () => this.props.image,
+        () => {
+          this.aspectRatio.value = undefined
+          this.loading.value = false
+        }
+      )
     )
   }
 

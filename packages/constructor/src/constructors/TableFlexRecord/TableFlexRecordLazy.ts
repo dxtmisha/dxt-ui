@@ -39,9 +39,6 @@ export class TableFlexRecordLazy extends DesignLifecycleAbstract {
   /** Lazy item tracking instance / Экземпляр отслеживания ленивого элемента */
   protected item?: ReturnType<typeof useLazyItemByMarginRef>
 
-  /** Watch handle for tracking mount inputs / Дескриптор наблюдения за входными параметрами после монтирования */
-  protected mountWatch?: WatchHandle
-
   /** Watch handle for tracking visibility status / Дескриптор наблюдения за статусом видимости */
   protected statusWatch?: WatchHandle
 
@@ -68,23 +65,24 @@ export class TableFlexRecordLazy extends DesignLifecycleAbstract {
 
   /** Callback after component mounting / Обработчик после монтирования компонента */
   override readonly onMounted = (): void => {
-    this.mountWatch?.stop()
-    this.mountWatch = watch(
-      [
-        this.element,
-        () => this.props.lazy,
-        () => this.props.isHeader,
-        () => this.props.isFoot
-      ],
-      () => this.update(),
-      { immediate: true }
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        [
+          this.element,
+          () => this.props.lazy,
+          () => this.props.isHeader,
+          () => this.props.isFoot
+        ],
+        () => this.update(),
+        { immediate: true }
+      )
     )
   }
 
   /** Callback after component unmounting / Обработчик после демонтирования компонента */
   override readonly onUnmounted = (): void => {
-    this.mountWatch?.stop()
-    this.mountWatch = undefined
+    this.stopWatch()
     this.reset()
   }
 

@@ -1,0 +1,84 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/FieldPatternInclude - Field Regex Pattern Resolver'/>
+
+# FieldPatternInclude Class
+
+The `FieldPatternInclude` class in `@dxtmisha/constructor` resolves the HTML `pattern` regular expression attribute for input fields. It prioritizes an explicitly provided `props.pattern` string and otherwise falls back to built-in default regex patterns for `email` and `password` field types.
+
+## Key Features
+
+- **Explicit Pattern Override** — returns `props.pattern` directly whenever a non-empty custom pattern is provided.
+- **Built-In Type Defaults** — provides default HTML5 regex patterns for `type="email"` (`'[^@\s]+@[^@\s]{2,}\.[\w]{2,}'`) and `type="password"` (`'[^\x00-\x1F\x7F]+'`).
+- **Prototype-Safe Lookup** — checks own keys via `hasKey()` so arbitrary runtime `type` strings (such as `'toString'` or `'constructor'`) never leak prototype methods.
+- **Stateless & SSR Isomorphic** — reads reactively from `Readonly<FieldAllProps>` with zero DOM access or side effects.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the pattern resolver with read-only field properties.
+
+**Parameters:**
+- `props: Readonly<FieldAllProps>` — Field properties providing `pattern` and `type`.
+
+**Returns:** `FieldPatternInclude` — Initialized pattern resolver instance.
+
+```typescript
+import { FieldPatternInclude } from '@dxtmisha/constructor'
+
+const patternItem = new FieldPatternInclude({ type: 'email' })
+// patternItem.item === '[^@\\s]+@[^@\\s]{2,}\\.[\\w]{2,}'
+```
+
+### Resolved Pattern
+
+- `get item(): string | undefined` — Returns `props.pattern` if non-empty; otherwise returns the built-in pattern for `props.type` (`'email'` or `'password'`), or `undefined`.
+
+## Types
+
+### FieldPatternProps
+
+- `pattern?: string` — Explicit HTML5 validation regular expression string.
+
+## Orchestrator Integration Architecture
+
+`FieldPatternInclude` is registered in `Input` via `DesignLogicAbstract.constructorItems` and consumed by `FieldAttributesInclude` when building `<input>` and native validation attributes:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldAttributesInclude,
+  FieldInputModeInclude,
+  FieldPatternInclude,
+  FieldTypeInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    attributes: {
+      item: FieldAttributesInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('type'),
+        () => this.i('pattern'),
+        () => this.i('inputMode')
+      ]
+    },
+    inputMode: {
+      item: FieldInputModeInclude,
+      parameters: () => [this.props]
+    },
+    pattern: {
+      item: FieldPatternInclude,
+      parameters: () => [this.props]
+    },
+    type: {
+      item: FieldTypeInclude,
+      parameters: () => [this.props]
+    }
+  }
+}
+```

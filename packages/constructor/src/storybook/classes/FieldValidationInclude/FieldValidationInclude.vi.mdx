@@ -1,0 +1,105 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/FieldValidationInclude - Trình điều phối xác thực trường'/>
+
+# Lớp FieldValidationInclude
+
+Lớp `FieldValidationInclude` trong `@dxtmisha/constructor` điều phối trạng thái xác thực phản ứng cho các thành phần trường nhập liệu. Lớp kết hợp ghi đè `props.validationMessage`, cập nhật thủ công/gốc qua `set()` (như kiểm tra `minlength` trực tiếp), HTML5 Constraint Validation cho giá trị đơn hoặc nhiều giá trị qua `FieldInputCheckInclude`, so khớp giữa các trường qua `FieldMatchInclude` và thông báo bản địa hóa qua `FieldCodeInclude`, đồng thời trì hoãn kiểm tra DOM đến khi gắn kết trên client để đảm bảo SSR không sai lệch hydration.
+
+## Tính năng chính
+
+- **Chuỗi ưu tiên xác thực (`item`)** — đánh giá `props.validationMessage` / lỗi lưu đệm từ `set()` trước, tiếp theo là kiểm tra gốc từng phần tử (`checkItem()`, bao gồm kiểm tra mảng rỗng `[]` cho trường `multiple` bắt buộc), sau đó là `match?.()?.check()`, cuối cùng trả về trạng thái hợp lệ mặc định.
+- **Ẩn lỗi khi chưa chỉnh sửa (`message`)** — ẩn thông báo lỗi cho đến khi `change?.()?.is()` là `true` (trừ khi truyền trực tiếp `props.validationMessage`).
+- **Kiểm tra `minLength` không che khuất (`set()`)** — chỉ lưu đệm kết quả `minlength` thất bại để độ dài hợp lệ không chặn `FieldMatchInclude` hay các cập nhật phản ứng tiếp theo.
+- **An toàn hydration SSR (`isMounted`)** — trì hoãn tạo `<input>` ẩn và kiểm tra so khớp DOM cho đến khi `isMounted.value === true` (hoặc `isDomRuntime()` khi không truyền).
+- **Kiến trúc dễ mở rộng** — cung cấp các phương thức `protected` (`isClient`, `getValidationItemNone`, `checkByInput`, `checkGlobal`, `checkItem`) cho các lớp con như `InputPhoneValidation`.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo trình điều phối xác thực với thuộc tính chỉ đọc của trường và các getter phụ thuộc lười.
+
+**Tham số:**
+- `props: Readonly<FieldAllProps>` — Thuộc tính đầu vào chỉ đọc của trường (đọc `validationMessage`).
+- `attributes: () => FieldAttributesInclude` — Getter lười cung cấp thuộc tính xác thực `listForCheck`.
+- `value: () => FieldValueInclude` — Getter lười cung cấp giá trị hiện tại và `getToArray()`.
+- `change?: () => FieldChangeInclude | undefined` — Getter lười tùy chọn theo dõi trạng thái đã thay đổi của trường.
+- `code?: () => FieldCodeInclude | undefined` — Getter lười tùy chọn phân giải thông báo lỗi tùy chỉnh từ `ValidityState`.
+- `match?: () => FieldMatchInclude | undefined` — Getter lười tùy chọn cho kiểm tra khớp giá trị giữa các trường.
+- `isMounted?: Ref<boolean>` — Cờ gắn kết phản ứng tùy chọn giúp tránh sai lệch hydration SSR.
+
+**Trả về:** `FieldValidationInclude` — Thể hiện trình điều phối xác thực trường đã khởi tạo.
+
+```typescript
+import { ref } from 'vue'
+import { FieldValidationInclude } from '@dxtmisha/constructor'
+
+const validation = new FieldValidationInclude(
+  props,
+  () => attributesItem,
+  () => valueItem,
+  () => changeItem,
+  () => codeItem,
+  () => matchItem,
+  ref(true)
+)
+```
+
+### Trạng thái phản ứng & Getter
+
+- `readonly item: ComputedRef<FieldValidationItem>` — Kết quả xác thực tính toán kết hợp kiểm tra toàn cục, gốc và so khớp.
+- `get message(): string` — Trả về `props.validationMessage`, hoặc `validityMessage` / `validationMessage` hiện tại khi `change?.()?.is()` là `true`, ngược lại là `''`.
+
+### Hành động xác thực & Expose
+
+- `isError(): boolean` — Trả về `true` khi `!item.value.status`.
+- `set(validation: Record<string, any> | FieldValidationItem): this` — Áp dụng `FieldValidationItem` thủ công, đánh giá `HTMLInputElement`/`HTMLTextAreaElement` có `minLength` (chỉ lưu đệm khi lỗi), hoặc xóa trạng thái lưu đệm.
+- `checkValidity(): boolean` — Trả về `!isError()`.
+- `expose(): Pick<FieldBasicExpose, 'checkValidity' | 'getValidationMessage' | 'isChanged'>` — Trả về các phương thức xác thực tiêu chuẩn cho `defineExpose` và `FieldFormInclude`.
+
+## Kiểu dữ liệu
+
+### FieldValidationItem
+
+- `group?: string` — Khóa nhóm xác thực (mặc định `'check'`).
+- `status?: boolean` — `true` khi hợp lệ, `false` khi không hợp lệ.
+- `validationMessage?: string` — Thông báo lỗi gốc hoặc tùy chỉnh.
+- `validityMessage?: string` — Thông báo lỗi bản địa hóa từ `FieldCodeInclude`.
+- `validity?: ValidityState` — Ảnh chụp `ValidityState` gốc của DOM.
+- `value: Value` — Giá trị được kiểm tra.
+
+## Kiến trúc tích hợp trong bộ điều phối
+
+`FieldValidationInclude` được đăng ký trong `DesignLogicAbstract.constructorItems` trên `Input`, `Textarea`, `Checkbox`, `Select`, `SelectAbstract`, `InputImage`, `InputPhone` (qua `InputPhoneValidation`), `InputSearch`, `InputSocial`, `MenuButton`, `MenuChip` và `SliderField`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldAttributesInclude,
+  FieldChangeInclude,
+  FieldCodeInclude,
+  FieldMatchInclude,
+  FieldValidationInclude,
+  FieldValueInclude
+} from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    validation: {
+      item: FieldValidationInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('attributes'),
+        () => this.i('value'),
+        () => this.i('change'),
+        () => this.i('code'),
+        () => this.i('match'),
+        this.isMounted
+      ]
+    }
+  }
+}
+```

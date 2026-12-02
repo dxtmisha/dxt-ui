@@ -1,163 +1,291 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from 'vitest'
-import { ref } from 'vue'
-import { FieldValidationInclude } from '../FieldValidationInclude'
+import { describe, expect, expectTypeOf, it } from 'vitest'
+import { createSSRApp, defineComponent, h, reactive, ref } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+
 import type { FieldAttributesInclude } from '../FieldAttributesInclude'
 import type { FieldChangeInclude } from '../FieldChangeInclude'
+import { FieldCodeInclude } from '../FieldCodeInclude'
 import type { FieldMatchInclude } from '../FieldMatchInclude'
+import { FieldValidationInclude } from '../FieldValidationInclude'
 import type { FieldValueInclude } from '../FieldValueInclude'
 
+import type { FieldAllProps, FieldBasicExpose, FieldValidationItem } from '../../../types/fieldTypes'
+
 describe('FieldValidationInclude', () => {
-  it('should initialize and return error status based on inputs check', () => {
-    const props = {}
-    const attributes = {
-      listForCheck: { required: true, type: 'text' }
-    } as unknown as FieldAttributesInclude
-    const value = {
-      getToArray: () => [''],
-      item: ref('')
-    } as unknown as FieldValueInclude
+  const createValueMock = (initial: unknown, arrayValues?: unknown[]) => {
+    const item = ref<unknown>(initial)
+    const list = ref<unknown[]>(arrayValues ?? [initial])
 
-    const validation = new FieldValidationInclude(props, () => attributes, () => value, undefined, undefined, undefined, ref(true))
+    return {
+      item,
+      list,
+      instance: {
+        item,
+        getToArray: () => list.value
+      } as unknown as FieldValueInclude
+    }
+  }
 
-    expect(validation.isError()).toBe(true)
-    expect(validation.checkValidity()).toBe(false)
-  })
+  describe('Standard functional requirements (Happy path & Usage scenarios)', () => {
+    it('should preserve public signatures and expose types', () => {
+      const attributes = { listForCheck: { type: 'text' } } as unknown as FieldAttributesInclude
+      const { instance: value } = createValueMock('ok')
+      const validation = new FieldValidationInclude({}, () => attributes, () => value, undefined, undefined, undefined, ref(true))
 
-  it('should defer native and match validation while isMounted is false and activate on mount', () => {
-    const attributes = {
-      listForCheck: { required: true, type: 'text' }
-    } as unknown as FieldAttributesInclude
-    const value = {
-      getToArray: () => [''],
-      item: ref('')
-    } as unknown as FieldValueInclude
-    const match = {
-      check: () => ({
-        group: 'check',
-        status: false,
-        validationMessage: 'Fields do not match',
-        value: ''
+      expectTypeOf(validation.item.value).toEqualTypeOf<FieldValidationItem>()
+      expectTypeOf(validation.message).toEqualTypeOf<string>()
+      expectTypeOf(validation.isError()).toEqualTypeOf<boolean>()
+      expectTypeOf(validation.checkValidity()).toEqualTypeOf<boolean>()
+      expectTypeOf(validation.expose()).toEqualTypeOf<Pick<FieldBasicExpose, 'checkValidity' | 'getValidationMessage' | 'isChanged'>>()
+    })
+
+    it('should validate required and valid text values via hidden input', () => {
+      const attributes = {
+        listForCheck: { required: true, type: 'text' }
+      } as unknown as FieldAttributesInclude
+      const { list, item, instance: value } = createValueMock('')
+
+      const validation = new FieldValidationInclude({}, () => attributes, () => value, undefined, undefined, undefined, ref(true))
+
+      expect(validation.isError()).toBe(true)
+      expect(validation.checkValidity()).toBe(false)
+      expect(validation.message).not.toBe('')
+
+      item.value = 'hello'
+      list.value = ['hello']
+
+      expect(validation.isError()).toBe(false)
+      expect(validation.checkValidity()).toBe(true)
+      expect(validation.message).toBe('')
+    })
+
+    it('should prioritize props.validationMessage over native and custom validation states', () => {
+      const props = reactive<FieldAllProps>({ validationMessage: 'Prop error message' })
+      const attributes = { listForCheck: {} } as unknown as FieldAttributesInclude
+      const { instance: value } = createValueMock('ok')
+
+      const validation = new FieldValidationInclude(props, () => attributes, () => value, undefined, undefined, undefined, ref(true))
+
+      expect(validation.message).toBe('Prop error message')
+      expect(validation.isError()).toBe(true)
+      expect(validation.checkValidity()).toBe(false)
+
+      props.validationMessage = undefined
+      expect(validation.message).toBe('')
+      expect(validation.isError()).toBe(false)
+    })
+
+    it('should resolve custom validityMessage via FieldCodeInclude when native check fails', () => {
+      const attributes = {
+        listForCheck: { required: true, type: 'text' }
+      } as unknown as FieldAttributesInclude
+      const { instance: value } = createValueMock('')
+      const code = new FieldCodeInclude({
+        validationCode: { valueMissing: 'Custom required text' }
       })
-    } as unknown as FieldMatchInclude
-    const isMounted = ref(false)
 
-    const validation = new FieldValidationInclude({}, () => attributes, () => value, undefined, undefined, () => match, isMounted)
+      const validation = new FieldValidationInclude({}, () => attributes, () => value, undefined, () => code, undefined, ref(true))
 
-    expect(validation.isError()).toBe(false)
-    expect(validation.checkValidity()).toBe(true)
-    expect(validation.message).toBe('')
+      expect(validation.isError()).toBe(true)
+      expect(validation.message).toBe('Custom required text')
+    })
 
-    isMounted.value = true
+    it('should suppress validation message while change.is() is false and reveal when true', () => {
+      const attributes = {
+        listForCheck: { required: true, type: 'text' }
+      } as unknown as FieldAttributesInclude
+      const { instance: value } = createValueMock('')
+      const isChanged = ref(false)
+      const change = {
+        is: () => isChanged.value
+      } as unknown as FieldChangeInclude
 
-    expect(validation.isError()).toBe(true)
-    expect(validation.checkValidity()).toBe(false)
-  })
+      const validation = new FieldValidationInclude({}, () => attributes, () => value, () => change, undefined, undefined, ref(true))
 
-  it('should return valid status for satisfying values', () => {
-    const props = {}
-    const attributes = {
-      listForCheck: { required: true, type: 'text' }
-    } as unknown as FieldAttributesInclude
-    const value = {
-      getToArray: () => ['hello'],
-      item: ref('hello')
-    } as unknown as FieldValueInclude
+      expect(validation.isError()).toBe(true)
+      expect(validation.message).toBe('')
 
-    const validation = new FieldValidationInclude(props, () => attributes, () => value, undefined, undefined, undefined, ref(true))
+      isChanged.value = true
+      expect(validation.message).not.toBe('')
+    })
 
-    expect(validation.isError()).toBe(false)
-    expect(validation.checkValidity()).toBe(true)
-  })
+    it('should support manual set() updates, reset, and match fallback', () => {
+      const attributes = { listForCheck: { type: 'text' } } as unknown as FieldAttributesInclude
+      const { instance: value } = createValueMock('abc')
+      const match = {
+        check: () => ({
+          group: 'check',
+          status: false,
+          validationMessage: 'Fields do not match',
+          value: 'abc'
+        })
+      } as unknown as FieldMatchInclude
 
-  it('should use validationMessage from props directly', () => {
-    const props = { validationMessage: 'Prop error message' }
-    const attributes = { listForCheck: {} } as unknown as FieldAttributesInclude
-    const value = {
-      getToArray: () => [],
-      item: ref('val')
-    } as unknown as FieldValueInclude
+      const validation = new FieldValidationInclude({}, () => attributes, () => value, undefined, undefined, () => match, ref(true))
+      expect(validation.isError()).toBe(true)
+      expect(validation.message).toBe('Fields do not match')
 
-    const validation = new FieldValidationInclude(props, () => attributes, () => value, undefined, undefined, undefined, ref(true))
-
-    expect(validation.message).toBe('Prop error message')
-    expect(validation.isError()).toBe(true)
-  })
-
-  it('should suppress error message when change.is() is false', () => {
-    const attributes = {
-      listForCheck: { required: true, type: 'text' }
-    } as unknown as FieldAttributesInclude
-    const value = {
-      getToArray: () => [''],
-      item: ref('')
-    } as unknown as FieldValueInclude
-    const isChanged = ref(false)
-    const change = {
-      is: () => isChanged.value
-    } as unknown as FieldChangeInclude
-
-    const validation = new FieldValidationInclude({}, () => attributes, () => value, () => change, undefined, undefined, ref(true))
-
-    expect(validation.isError()).toBe(true)
-    expect(validation.message).toBe('')
-
-    isChanged.value = true
-    expect(validation.message).not.toBe('')
-  })
-
-  it('should support manual validation updates via set() and match fallback', () => {
-    const attributes = { listForCheck: { type: 'text' } } as unknown as FieldAttributesInclude
-    const value = {
-      getToArray: () => ['abc'],
-      item: ref('abc')
-    } as unknown as FieldValueInclude
-    const match = {
-      check: () => ({
-        group: 'check',
+      validation.set({
         status: false,
-        validationMessage: 'Fields do not match',
+        validationMessage: 'Custom set error',
         value: 'abc'
       })
-    } as unknown as FieldMatchInclude
+      expect(validation.message).toBe('Custom set error')
 
-    const validation = new FieldValidationInclude({}, () => attributes, () => value, undefined, undefined, () => match, ref(true))
-    expect(validation.isError()).toBe(true)
-    expect(validation.message).toBe('Fields do not match')
-
-    validation.set({
-      status: false,
-      validationMessage: 'Custom set error',
-      value: 'abc'
+      validation.set({})
+      expect(validation.message).toBe('Fields do not match')
     })
-    expect(validation.message).toBe('Custom set error')
 
-    validation.set({})
-    expect(validation.message).toBe('Fields do not match')
+    it('should expose isChanged, checkValidity, and getValidationMessage', () => {
+      const props = { validationMessage: 'Explicit' }
+      const attributes = { listForCheck: {} } as unknown as FieldAttributesInclude
+      const { instance: value } = createValueMock('val', [])
+      const changed = ref(false)
+      const change = {
+        is: () => changed.value
+      } as unknown as FieldChangeInclude
+
+      const validationWithoutChange = new FieldValidationInclude(props, () => attributes, () => value, undefined, undefined, undefined, ref(true))
+      expect(validationWithoutChange.expose().isChanged()).toBe(false)
+
+      const validation = new FieldValidationInclude(props, () => attributes, () => value, () => change, undefined, undefined, ref(true))
+      const exposed = validation.expose()
+
+      expect(exposed.isChanged()).toBe(false)
+      changed.value = true
+      expect(exposed.isChanged()).toBe(true)
+      expect(exposed.checkValidity()).toBe(false)
+      expect(exposed.getValidationMessage()).toBe('Explicit')
+    })
   })
 
-  it('should expose isChanged, checkValidity, and getValidationMessage', () => {
-    const props = { validationMessage: 'Explicit' }
-    const attributes = { listForCheck: {} } as unknown as FieldAttributesInclude
-    const value = {
-      getToArray: () => [],
-      item: ref('val')
-    } as unknown as FieldValueInclude
-    const changed = ref(false)
-    const change = {
-      is: () => changed.value
-    } as unknown as FieldChangeInclude
+  describe('Boundary values, empty arrays, minLength + match, and optional getters', () => {
+    it('should fail required validation when getToArray() returns an empty array [] (multiple fields)', () => {
+      const requiredAttrs = {
+        listForCheck: { required: true, type: 'text' }
+      } as unknown as FieldAttributesInclude
+      const { list, instance: value } = createValueMock([], [])
 
-    const validationWithoutChange = new FieldValidationInclude(props, () => attributes, () => value, undefined, undefined, undefined, ref(true))
-    expect(validationWithoutChange.expose().isChanged()).toBe(false)
+      const requiredValidation = new FieldValidationInclude({}, () => requiredAttrs, () => value, undefined, undefined, undefined, ref(true))
 
-    const validation = new FieldValidationInclude(props, () => attributes, () => value, () => change, undefined, undefined, ref(true))
-    const exposed = validation.expose()
+      expect(requiredValidation.isError()).toBe(true)
+      expect(requiredValidation.checkValidity()).toBe(false)
 
-    expect(exposed.isChanged()).toBe(false)
-    changed.value = true
-    expect(exposed.isChanged()).toBe(true)
-    expect(exposed.checkValidity()).toBe(false)
-    expect(exposed.getValidationMessage()).toBe('Explicit')
+      list.value = ['option-1']
+      expect(requiredValidation.isError()).toBe(false)
+      expect(requiredValidation.checkValidity()).toBe(true)
+
+      // Optional (non-required) field with [] stays valid
+      const optionalAttrs = {
+        listForCheck: { type: 'text' }
+      } as unknown as FieldAttributesInclude
+      list.value = []
+      const optionalValidation = new FieldValidationInclude({}, () => optionalAttrs, () => value, undefined, undefined, undefined, ref(true))
+      expect(optionalValidation.isError()).toBe(false)
+      expect(optionalValidation.checkValidity()).toBe(true)
+    })
+
+    it('should store failing minLength native check and clear passing status so match.check() still runs', () => {
+      const attributes = {
+        listForCheck: { type: 'text', minlength: '5' }
+      } as unknown as FieldAttributesInclude
+      const { instance: value } = createValueMock('abcde')
+      const match = {
+        check: () => ({
+          group: 'check',
+          status: false,
+          validationMessage: 'Passwords do not match',
+          value: 'abcde'
+        })
+      } as unknown as FieldMatchInclude
+
+      const validation = new FieldValidationInclude({}, () => attributes, () => value, undefined, undefined, () => match, ref(true))
+
+      // Failing native minLength check on real input target is cached
+      const shortInput = document.createElement('input')
+      shortInput.minLength = 5
+      shortInput.value = 'ab'
+      Object.defineProperty(shortInput, 'checkValidity', { value: () => false })
+      Object.defineProperty(shortInput, 'validationMessage', { value: 'Too short' })
+
+      validation.set({ target: shortInput })
+      expect(validation.isError()).toBe(true)
+      expect(validation.message).toBe('Too short')
+
+      // Passing native minLength check clears cache so match.check() executes
+      const validLengthInput = document.createElement('input')
+      validLengthInput.minLength = 5
+      validLengthInput.value = 'abcde'
+
+      validation.set({ target: validLengthInput })
+      expect(validation.isError()).toBe(true)
+      expect(validation.message).toBe('Passwords do not match')
+    })
+
+    it('should tolerate undefined-returning optional change, code, and match getters', () => {
+      const attributes = {
+        listForCheck: { required: true, type: 'text' }
+      } as unknown as FieldAttributesInclude
+      const { instance: value } = createValueMock('')
+
+      const validation = new FieldValidationInclude(
+        {},
+        () => attributes,
+        () => value,
+        () => undefined,
+        () => undefined,
+        () => undefined,
+        ref(true)
+      )
+
+      expect(validation.isError()).toBe(true)
+      expect(validation.message).not.toBe('')
+      expect(validation.expose().isChanged()).toBe(false)
+    })
+  })
+
+  describe('Mount lifecycle & SSR isomorphism', () => {
+    it('should defer native and match validation while isMounted is false and activate on mount', () => {
+      const attributes = {
+        listForCheck: { required: true, type: 'text' }
+      } as unknown as FieldAttributesInclude
+      const { instance: value } = createValueMock('')
+      const match = {
+        check: () => ({
+          group: 'check',
+          status: false,
+          validationMessage: 'Fields do not match',
+          value: ''
+        })
+      } as unknown as FieldMatchInclude
+      const isMounted = ref(false)
+
+      const validation = new FieldValidationInclude({}, () => attributes, () => value, undefined, undefined, () => match, isMounted)
+
+      expect(validation.isError()).toBe(false)
+      expect(validation.checkValidity()).toBe(true)
+      expect(validation.message).toBe('')
+
+      isMounted.value = true
+
+      expect(validation.isError()).toBe(true)
+      expect(validation.checkValidity()).toBe(false)
+    })
+
+    it('should render deterministically during SSR when isMounted is false', async () => {
+      const TestComponent = defineComponent({
+        setup() {
+          const attributes = { listForCheck: { required: true, type: 'text' } } as unknown as FieldAttributesInclude
+          const { instance: value } = createValueMock('')
+          const validation = new FieldValidationInclude({}, () => attributes, () => value, undefined, undefined, undefined, ref(false))
+
+          return () => h('div', `${validation.checkValidity()}:${validation.message}`)
+        }
+      })
+
+      const html = await renderToString(createSSRApp(TestComponent))
+      expect(html).toBe('<div>true:</div>')
+    })
   })
 })

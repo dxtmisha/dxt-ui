@@ -51,8 +51,11 @@ export class ArrowParent extends DesignLifecycleAbstract {
    * Хук, выполняемый при монтировании компонента.
    */
   override readonly onMounted = (): void => {
+    this.stopWatch()
     this.make()
-    watch(this.element, this.make)
+    this.registerWatch(
+      watch(this.element, this.make)
+    )
   }
 
   /**
@@ -61,6 +64,7 @@ export class ArrowParent extends DesignLifecycleAbstract {
    * Хук, выполняемый при размонтировании компонента.
    */
   override readonly onUnmounted = (): void => {
+    this.stopWatch()
     this.unset()
   }
 

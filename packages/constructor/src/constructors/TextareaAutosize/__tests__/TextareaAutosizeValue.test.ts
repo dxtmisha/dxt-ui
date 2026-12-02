@@ -72,7 +72,7 @@ describe('TextareaAutosizeValue', () => {
 
       value.onMounted()
       expect(value.item.value).toBe('changed-before-mount')
-      value.onUnmounted()
+      value.stopWatch()
     })
   })
 
@@ -99,7 +99,7 @@ describe('TextareaAutosizeValue', () => {
       await nextTick()
       expect(value.item.value).toBe('')
 
-      value.onUnmounted()
+      value.stopWatch()
     })
 
     it('should stop watching props.value after onUnmounted', async () => {
@@ -110,7 +110,7 @@ describe('TextareaAutosizeValue', () => {
       await nextTick()
       expect(value.item.value).toBe('updated')
 
-      value.onUnmounted()
+      value.stopWatch()
 
       props.value = 'after-unmount'
       await nextTick()
@@ -131,7 +131,7 @@ describe('TextareaAutosizeValue', () => {
       expect(setSpy).toHaveBeenCalledTimes(1)
       expect(value.item.value).toBe('next')
 
-      value.onUnmounted()
+      value.stopWatch()
     })
   })
 

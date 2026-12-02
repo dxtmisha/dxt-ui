@@ -1,0 +1,89 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/FieldChangeInclude - Theo dõi trạng thái thay đổi của trường'/>
+
+# Lớp FieldChangeInclude
+
+Lớp `FieldChangeInclude` trong `@dxtmisha/constructor` theo dõi xem trường nhập liệu đã được người dùng tương tác hay được khởi tạo sẵn giá trị hay chưa. Lớp này được `FieldValidationInclude` và `FieldEventInclude` sử dụng để kiểm soát thời điểm hiển thị thông báo lỗi, giúp các trường chưa chạm tới không báo lỗi `required` quá sớm.
+
+## Các tính năng chính
+
+- **Phát hiện trạng thái ban đầu chính xác** — kiểm tra `props?.value` và `props?.modelValue` bằng `isFilledOrNumber`, đánh dấu `true` cho giá trị điền sẵn (bao gồm `0`, `'0'`, `true` và mảng/đối tượng không rỗng) trong khi giữ `false` cho tập hợp rỗng (`[]`, `{}`), chuỗi khoảng trắng, `false`, `''`, `null`, `undefined` và `NaN`.
+- **Trạng thái phản hồi Vue (`item`)** — lưu cờ trong Vue `Ref<boolean>` để `FieldValidationInclude` và giao diện tự động cập nhật khi trạng thái thay đổi.
+- **Đánh dấu lũy đẳng (`to()`)** — chỉ chuyển trạng thái sang `true` khi hiện tại là `false`, tránh ghi phản hồi dư thừa trong các sự kiện blur hoặc input lặp lại.
+- **Thuộc tính chỉ đọc tùy chọn** — chấp nhận an toàn `props?: Readonly<FieldAllProps>` mà không làm biến đổi dữ liệu đầu vào.
+- **Đẳng cấu SSR** — chỉ sử dụng phản hồi của Vue và `isFilledOrNumber`, không phụ thuộc DOM trình duyệt.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo bộ theo dõi trạng thái thay đổi, đặt `item.value` thành `true` khi `props?.value` hoặc `props?.modelValue` có giá trị theo `isFilledOrNumber`.
+
+**Tham số:**
+- `props?: Readonly<FieldAllProps>` — Thuộc tính trường chỉ đọc tùy chọn dùng để kiểm tra `value` hoặc `modelValue` ban đầu.
+
+**Trả về:** `FieldChangeInclude` — Thực thể theo dõi trạng thái thay đổi đã khởi tạo.
+
+```typescript
+import { FieldChangeInclude } from '@dxtmisha/constructor'
+
+const pristine = new FieldChangeInclude({ modelValue: [] })
+pristine.is() // false
+
+const prefilled = new FieldChangeInclude({ modelValue: 0 })
+prefilled.is() // true
+```
+
+### Điều khiển trạng thái
+
+- `is(): boolean` — Trả về `true` nếu trường đã được đánh dấu là thay đổi, ngược lại trả về `false`.
+- `set(change: boolean): void` — Cập nhật trực tiếp `item.value` theo giá trị boolean truyền vào.
+- `to(): void` — Đánh dấu trường đã thay đổi (`true`) nếu `item.value` hiện đang là `false`.
+
+## Thuộc tính
+
+- `readonly item: Ref<boolean>` — Vue `Ref` phản hồi lưu trạng thái thay đổi hiện tại.
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`FieldChangeInclude` được đăng ký trong các lớp điều phối trường (`Input`, `Textarea`, `Checkbox`, `Select`, `InputImage`, `InputPhone`, `SliderField`) qua `DesignLogicAbstract.constructorItems` và chia sẻ cho `FieldEventInclude` cùng `FieldValidationInclude`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldChangeInclude,
+  FieldEventInclude,
+  FieldValidationInclude
+} from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    change: {
+      item: FieldChangeInclude,
+      parameters: () => [this.props]
+    },
+    event: {
+      item: FieldEventInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('change'),
+        () => this.i('value'),
+        () => this.i('validation'),
+        this.emits
+      ]
+    },
+    validation: {
+      item: FieldValidationInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('attributes'),
+        () => this.i('value'),
+        () => this.i('change')
+      ]
+    }
+  }
+}
+```

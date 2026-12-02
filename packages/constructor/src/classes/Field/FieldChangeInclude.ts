@@ -1,10 +1,16 @@
 import { ref } from 'vue'
+import { isFilledOrNumber } from '@dxtmisha/functional'
+
 import type { FieldAllProps } from '../../types/fieldTypes'
 
 /**
- * The class tracks field value change state.
+ * Class for tracking whether a field value has been changed or initialized with data.
+ * Used by `FieldValidationInclude` and `FieldEventInclude` to control when validation messages
+ * become visible (typically after user interaction or when a pre-filled value is provided).
  *
- * Класс возвращает состояние изменения значения поля.
+ * Класс для отслеживания состояния изменения значения поля или наличия начального значения.
+ * Используется в `FieldValidationInclude` и `FieldEventInclude` для управления моментом показа
+ * сообщений валидации (после взаимодействия пользователя или при передаче предзаполненного значения).
  */
 export class FieldChangeInclude {
   /** Change state flag / Флаг состояния изменения */
@@ -16,12 +22,10 @@ export class FieldChangeInclude {
    * Конструктор
    * @param props input data / входные данные
    */
-  constructor(props: FieldAllProps) {
+  constructor(props?: Readonly<FieldAllProps>) {
     if (
-      props.value
-      || props.modelValue
-      || typeof props.value === 'number'
-      || typeof props.modelValue === 'number'
+      isFilledOrNumber(props?.value)
+      || isFilledOrNumber(props?.modelValue)
     ) {
       this.item.value = true
     }
@@ -34,7 +38,7 @@ export class FieldChangeInclude {
    * @returns true if changed / true, если изменено
    */
   is(): boolean {
-    return Boolean(this.item.value)
+    return this.item.value
   }
 
   /**

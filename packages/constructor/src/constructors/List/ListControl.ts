@@ -1,6 +1,6 @@
 // ai-none
 
-import { computed, nextTick, ref, watch, type Ref, type WatchStopHandle } from 'vue'
+import { computed, nextTick, ref, watch, type Ref } from 'vue'
 import {
   DesignLifecycleAbstract,
   EventItem,
@@ -29,9 +29,6 @@ export class ListControl extends DesignLifecycleAbstract {
 
   /** Event manager for tracking keyboard events / Менеджер событий для отслеживания событий клавиатуры */
   protected event?: EventItem<HTMLElement, KeyboardEvent>
-
-  /** Stop handle for the active state watcher / Функция остановки наблюдателя состояния активности */
-  protected stopWatch?: WatchStopHandle
 
   /** Pending animation frame ID for input focus / Идентификатор ожидающего кадра анимации фокуса ввода */
   protected focusFrameId?: number
@@ -71,15 +68,18 @@ export class ListControl extends DesignLifecycleAbstract {
 
   /** Mount lifecycle hook registering active-state watcher and starting listeners / Хук монтирования, регистрирующий наблюдатель и запускающий слушатели */
   override readonly onMounted = (): void => {
-    this.stopWatch = watch(
-      this.isActive,
-      (status) => {
-        if (status) {
-          this.start()
-        } else {
-          this.stop()
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        this.isActive,
+        (status) => {
+          if (status) {
+            this.start()
+          } else {
+            this.stop()
+          }
         }
-      }
+      )
     )
 
     if (this.isActive.value) {
@@ -90,8 +90,7 @@ export class ListControl extends DesignLifecycleAbstract {
   /** Cleanup lifecycle resources on unmount / Очистка ресурсов жизненного цикла при размонтировании */
   override readonly onUnmounted = (): void => {
     this.stop()
-    this.stopWatch?.()
-    this.stopWatch = undefined
+    this.stopWatch()
   }
 
   /**

@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref, watch, type WatchStopHandle } from 'vue'
+import { ref, watch } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 import { toArray } from '@dxtmisha/functional-basic'
 
@@ -16,12 +16,6 @@ import type { SelectableAreaProps } from './props'
 export class SelectableAreaItem extends DesignLifecycleAbstract {
   /** Reference to the last selected item / Ссылка на последний выбранный элемент */
   protected lastSelection: HTMLElement | undefined
-
-  /** Stop handle for the reactive props watcher / Функция остановки реактивного наблюдателя свойств */
-  protected stopWatchProps?: WatchStopHandle
-
-  /** Stop handle for the reactive item watcher / Функция остановки реактивного наблюдателя выбранных элементов */
-  protected stopWatchItem?: WatchStopHandle
 
   /**
    * Constructor.
@@ -48,22 +42,23 @@ export class SelectableAreaItem extends DesignLifecycleAbstract {
    * Регистрирует реактивные наблюдатели и синхронизирует начальные классы выбора при монтировании.
    */
   override readonly onMounted = (): void => {
-    this.stopWatchers()
+    this.stopWatch()
     this.updateSelection()
 
-    this.stopWatchProps = watch(
-      () => [this.props.selected, this.props.modelSelected],
-      () => {
-        this.updateItemByProps()
-        this.updateSelection()
-      },
-      { deep: true }
-    )
-
-    this.stopWatchItem = watch(
-      this.item,
-      () => this.updateSelection(),
-      { deep: true }
+    this.registerWatch(
+      watch(
+        () => [this.props.selected, this.props.modelSelected],
+        () => {
+          this.updateItemByProps()
+          this.updateSelection()
+        },
+        { deep: true }
+      ),
+      watch(
+        this.item,
+        () => this.updateSelection(),
+        { deep: true }
+      )
     )
   }
 
@@ -73,7 +68,7 @@ export class SelectableAreaItem extends DesignLifecycleAbstract {
    * Останавливает реактивные наблюдатели и освобождает кэшированные ссылки на DOM при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatchers()
+    this.stopWatch()
     this.lastSelection = undefined
   }
 
@@ -286,18 +281,5 @@ export class SelectableAreaItem extends DesignLifecycleAbstract {
     }
 
     return this
-  }
-
-  /**
-   * Stops active reactive watchers.
-   *
-   * Останавливает активные реактивные наблюдатели.
-   */
-  protected stopWatchers(): void {
-    this.stopWatchProps?.()
-    this.stopWatchProps = undefined
-
-    this.stopWatchItem?.()
-    this.stopWatchItem = undefined
   }
 }

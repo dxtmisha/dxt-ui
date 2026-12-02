@@ -37,9 +37,6 @@ export class FieldElement extends DesignLifecycleAbstract {
   /** Default unique element identifier / Идентификатор элемента по умолчанию */
   protected readonly elementIdDefault = getElementId()
 
-  /** Watcher stop handle / Функция остановки наблюдателя */
-  protected stopWatch?: () => void
-
   /**
    * Constructor for initializing FieldElement.
    *
@@ -56,19 +53,15 @@ export class FieldElement extends DesignLifecycleAbstract {
 
   /** Callback after component mounting / Обработчик после монтирования компонента */
   override readonly onMounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = watch(this.element, this.update)
+    this.stopWatch()
+    this.registerWatch(
+      watch(this.element, this.update)
+    )
     void nextTick().then(() => {
-      if (this.stopWatch) {
+      if (this.watchStops?.length) {
         this.update()
       }
     })
-  }
-
-  /** Callback after component unmounting / Обработчик после демонтирования компонента */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = undefined
   }
 
   /**

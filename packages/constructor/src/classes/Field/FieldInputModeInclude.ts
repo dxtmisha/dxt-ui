@@ -1,9 +1,43 @@
-import type { FieldAllProps } from '../../types/fieldTypes'
+import { hasKey } from '@dxtmisha/functional'
+
+import type { FieldAllProps, FieldType } from '../../types/fieldTypes'
+
+/** Default virtual keyboard (`inputMode`) hints by field type / Подсказки виртуальной клавиатуры (`inputMode`) по умолчанию по типам полей */
+const INPUT_MODES: Readonly<Partial<Record<FieldType, string>>> = {
+  'search': 'search',
+  'number': 'numeric',
+  'datetime': 'numeric',
+  'date': 'numeric',
+  'year-month': 'numeric',
+  'time': 'numeric',
+  'hour-minute': 'numeric',
+  'number-format': 'decimal',
+  'currency': 'decimal',
+  'tel': 'tel',
+  'url': 'url',
+  'email': 'email'
+}
+
+/** Default `autocomplete` hints by field type / Подсказки `autocomplete` по умолчанию по типам полей */
+const AUTOCOMPLETE_MODES: Readonly<Partial<Record<FieldType, string>>> = {
+  'search': 'off',
+  'number-format': 'off',
+  'currency': 'off',
+  'datetime': 'off',
+  'date': 'off',
+  'year-month': 'off',
+  'time': 'off',
+  'hour-minute': 'off',
+  'email': 'email',
+  'password': 'new-password',
+  'tel': 'tel',
+  'url': 'url'
+}
 
 /**
- * Class for getting the type of displayed keyboard.
+ * Class for resolving the virtual keyboard (`inputMode`) and browser `autocomplete` hints based on field type and props.
  *
- * Класс для получения типа отображаемой клавиатуры.
+ * Класс для определения типа отображаемой виртуальной клавиатуры (`inputMode`) и режима автозаполнения (`autocomplete`) на основе типа и свойств поля.
  */
 export class FieldInputModeInclude {
   /**
@@ -13,7 +47,7 @@ export class FieldInputModeInclude {
    * @param props input data / входные данные
    */
   constructor(
-    protected readonly props: FieldAllProps
+    protected readonly props: Readonly<FieldAllProps>
   ) {
   }
 
@@ -28,28 +62,14 @@ export class FieldInputModeInclude {
       return this.props.inputMode
     }
 
-    switch (this.props.type) {
-      case 'search':
-        return 'search'
-      case 'number':
-      case 'datetime':
-      case 'date':
-      case 'year-month':
-      case 'time':
-      case 'hour-minute':
-        return 'numeric'
-      case 'number-format':
-      case 'currency':
-        return 'decimal'
-      case 'tel':
-        return 'tel'
-      case 'url':
-        return 'url'
-      case 'email':
-        return 'email'
-      default:
-        return undefined
+    if (
+      this.props.type
+      && hasKey(INPUT_MODES, this.props.type)
+    ) {
+      return INPUT_MODES[this.props.type]
     }
+
+    return undefined
   }
 
   /**
@@ -63,24 +83,11 @@ export class FieldInputModeInclude {
       return this.props.autocomplete
     }
 
-    switch (this.props.type) {
-      case 'search':
-      case 'number-format':
-      case 'currency':
-      case 'datetime':
-      case 'date':
-      case 'year-month':
-      case 'time':
-      case 'hour-minute':
-        return 'off'
-      case 'email':
-        return 'email'
-      case 'password':
-        return 'new-password'
-      case 'tel':
-        return 'tel'
-      case 'url':
-        return 'url'
+    if (
+      this.props.type
+      && hasKey(AUTOCOMPLETE_MODES, this.props.type)
+    ) {
+      return AUTOCOMPLETE_MODES[this.props.type]
     }
 
     return undefined

@@ -61,7 +61,7 @@ src/functions/getInject.ts
 src/functions/ref/setRef.ts
 src/functions/ref/toShallowRefItem.ts
 src/classes/design/DesignConstructorAbstract.ts
-src/classes/design/DesignLifecycleAbstract.ts
-src/classes/design/DesignLogicAbstract.ts
 src/functions/computedAsync.ts
 src/functions/getInjectNearest.ts
+src/classes/design/DesignLifecycleAbstract.ts
+src/classes/design/DesignLogicAbstract.ts

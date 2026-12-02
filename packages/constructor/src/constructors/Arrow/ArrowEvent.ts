@@ -70,16 +70,19 @@ export class ArrowEvent extends DesignLifecycleAbstract {
    * Хук, выполняемый при монтировании компонента.
    */
   override readonly onMounted = (): void => {
+    this.stopWatch()
     this.initEvents()
 
-    watch(() => this.elementTarget().element.value, this.makeEvents)
-    watch(
-      [
-        this.element,
-        () => this.props.position,
-        () => this.props.elementTarget
-      ],
-      this.update
+    this.registerWatch(
+      watch(() => this.elementTarget().element.value, this.makeEvents),
+      watch(
+        [
+          this.element,
+          () => this.props.position,
+          () => this.props.elementTarget
+        ],
+        this.update
+      )
     )
 
     this.update()
@@ -91,6 +94,8 @@ export class ArrowEvent extends DesignLifecycleAbstract {
    * Хук, выполняемый при размонтировании компонента.
    */
   override readonly onUnmounted = (): void => {
+    this.stopWatch()
+
     if (this.frameId !== undefined) {
       cancelAnimationFrame(this.frameId)
       this.frameId = undefined

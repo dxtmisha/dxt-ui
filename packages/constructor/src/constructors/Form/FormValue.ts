@@ -1,6 +1,6 @@
 // ai-none
 
-import { watch, type WatchStopHandle } from 'vue'
+import { watch } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 
 import type { FormElements } from './FormElements'
@@ -30,12 +30,6 @@ export class FormValue extends DesignLifecycleAbstract {
 
   /** Cached initial form values / Закешированные исходные значения формы */
   protected cache: FormElementsValues = {}
-
-  /** Cleanup handle for modelValue prop watcher / Обработчик остановки наблюдателя за свойством modelValue */
-  protected stopWatchModelValue?: WatchStopHandle
-
-  /** Cleanup handle for value prop watcher / Обработчик остановки наблюдателя за свойством value */
-  protected stopWatchValue?: WatchStopHandle
 
   /**
    * Constructor for FormValue.
@@ -194,30 +188,18 @@ export class FormValue extends DesignLifecycleAbstract {
       this.setValues(this.cache)
     }
 
-    this.stopWatchValue?.()
-    this.stopWatchValue = watch(() => this.props.value, (value) => {
-      if (value) {
-        this.setValuesAll(value)
-      }
-    })
-
-    this.stopWatchModelValue?.()
-    this.stopWatchModelValue = watch(() => this.props.modelValue, (value) => {
-      if (value) {
-        this.setValuesAll(value)
-      }
-    })
-  }
-
-  /**
-   * Stops watching controlled value props on unmount.
-   *
-   * Останавливает наблюдение за контролируемыми свойствами значений при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopWatchValue?.()
-    this.stopWatchModelValue?.()
-    this.stopWatchValue = undefined
-    this.stopWatchModelValue = undefined
+    this.stopWatch()
+    this.registerWatch(
+      watch(() => this.props.value, (value) => {
+        if (value) {
+          this.setValuesAll(value)
+        }
+      }),
+      watch(() => this.props.modelValue, (value) => {
+        if (value) {
+          this.setValuesAll(value)
+        }
+      })
+    )
   }
 }

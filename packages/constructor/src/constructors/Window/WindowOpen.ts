@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref, watch, type Ref, type WatchStopHandle } from 'vue'
+import { ref, watch, type Ref } from 'vue'
 import { DesignLifecycleAbstract, frame, isDomRuntime } from '@dxtmisha/functional'
 
 import type { TabIndexInclude } from '../../classes/TabIndexInclude'
@@ -57,9 +57,6 @@ export class WindowOpen extends DesignLifecycleAbstract {
   /** Sequence counter to cancel stale async transitions / Счётчик последовательности для отмены устаревших асинхронных переходов */
   protected frameSequence: number = 0
 
-  /** Watcher handle for open prop / Дескриптор наблюдателя за свойством open */
-  protected watchStop?: WatchStopHandle
-
   /**
    * Constructor.
    *
@@ -102,8 +99,8 @@ export class WindowOpen extends DesignLifecycleAbstract {
    * Настройка слушателей жизненного цикла и наблюдателей при монтировании.
    */
   override readonly onMounted = (): void => {
-    this.watchStop?.()
-    this.watchStop = watch(() => this.props.open, () => this.set(this.props.open))
+    this.stopWatch()
+    this.registerWatch(watch(() => this.props.open, () => this.set(this.props.open)))
 
     if (this.props.open) {
       this.set(this.props.open)
@@ -116,8 +113,7 @@ export class WindowOpen extends DesignLifecycleAbstract {
    * Очистка слушателей жизненного цикла при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.watchStop?.()
-    this.watchStop = undefined
+    this.stopWatch()
     this.clearAsync()
     this.clearClicksTimeout()
   }

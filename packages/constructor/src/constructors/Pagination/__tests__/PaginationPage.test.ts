@@ -245,7 +245,7 @@ describe('PaginationPage', () => {
       expect(page.rows).toBe(25)
 
       // Unmounting stops both watchers cleanly
-      page.onUnmounted()
+      page.stopWatch()
 
       props.value = 1
       props.rows = 50
@@ -273,7 +273,7 @@ describe('PaginationPage', () => {
       expect(setValueSpy).toHaveBeenCalledTimes(1)
       expect(page.value).toBe(4)
 
-      page.onUnmounted()
+      page.stopWatch()
     })
   })
 })

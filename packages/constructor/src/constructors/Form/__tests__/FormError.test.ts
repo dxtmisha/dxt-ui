@@ -95,7 +95,7 @@ describe('FormError', () => {
       expect(formError.isError()).toBe(false)
       expect(formError.getErrors()).toEqual({})
 
-      formError.onUnmounted()
+      formError.stopWatch()
 
       input.value = ''
       native.update()
@@ -127,7 +127,7 @@ describe('FormError', () => {
       await nextTick()
       expect(formError.get()).toBe(true)
 
-      formError.onUnmounted()
+      formError.stopWatch()
     })
   })
 })

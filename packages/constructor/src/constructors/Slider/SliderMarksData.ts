@@ -7,15 +7,14 @@ import {
   isArray,
   isObject,
   isObjectNotArray,
+  roundDecimal,
   toNumber,
+  toNumberPositive,
   toPercentBy100
 } from '@dxtmisha/functional'
 
 import type { SliderMarkItemValue, SliderMarkList } from './basicTypes'
 import type { SliderPropsBasic } from './props'
-
-/** Maximum decimal places preserved during floating-point step rounding / Максимальное число знаков после запятой при округлении по шагу */
-const MAX_DECIMAL_PRECISION = 12
 
 /**
  * Class for computing and managing normalized slider mark items list.
@@ -102,8 +101,7 @@ export class SliderMarksData {
    * @returns step size / размер шага
    */
   get stepNumber(): number {
-    const step = toNumber(this.props.step ?? 1)
-    return step > 0 ? step : 1
+    return toNumberPositive(this.props.step, 1)
   }
 
   /**
@@ -134,18 +132,7 @@ export class SliderMarksData {
    * @returns rounded numeric value / округлённое числовое значение
    */
   roundValue(value: number): number {
-    const precision = Math.min(
-      MAX_DECIMAL_PRECISION,
-      Math.max(
-        this.getDecimalPrecision(this.stepNumber),
-        this.getDecimalPrecision(this.minNumber)
-      )
-    )
-    const rounded = precision > 0
-      ? Number(value.toFixed(precision))
-      : value
-
-    return rounded === 0 ? 0 : rounded
+    return roundDecimal(value, this.stepNumber, this.minNumber)
   }
 
   /**
@@ -209,33 +196,6 @@ export class SliderMarksData {
    */
   protected get keyValue(): string {
     return this.props.keyValue ?? 'value'
-  }
-
-  /**
-   * Calculates decimal precision for a numeric value.
-   *
-   * Вычисляет количество знаков после запятой для числового значения.
-   * @param value numeric value / числовое значение
-   * @returns number of fractional digits / количество дробных цифр
-   */
-  protected getDecimalPrecision(value: number): number {
-    if (
-      !Number.isFinite(value)
-      || Number.isInteger(value)
-    ) {
-      return 0
-    }
-
-    const stringValue = value.toString().toLowerCase()
-
-    if (stringValue.includes('e-')) {
-      const [mantissa, exponent] = stringValue.split('e-')
-      const mantissaDecimals = mantissa?.split('.')[1]?.length ?? 0
-
-      return mantissaDecimals + Number(exponent ?? 0)
-    }
-
-    return stringValue.split('.')[1]?.length ?? 0
   }
 
   /**

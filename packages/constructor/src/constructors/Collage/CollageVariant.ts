@@ -1,6 +1,6 @@
 // ai-none
 
-import { watch, type WatchStopHandle } from 'vue'
+import { watch } from 'vue'
 import {
   DesignLifecycleAbstract,
   EventItem,
@@ -42,9 +42,6 @@ export class CollageVariant extends DesignLifecycleAbstract {
 
   /** Container element resize event listener controller / Контроллер слушателя событий изменения размера элемента контейнера */
   protected eventResize?: EventItem<HTMLElement, Event>
-
-  /** Active reactive property watcher stop handle / Функция остановки активного наблюдателя реактивных свойств */
-  protected watchStop?: WatchStopHandle
 
   /**
    * Constructor for CollageVariant.
@@ -125,15 +122,16 @@ export class CollageVariant extends DesignLifecycleAbstract {
    */
   override readonly onMounted = (): void => {
     this.stopWatch()
-
-    this.watchStop = watch(
-      [
-        () => this.props.variant,
-        () => this.props.columns,
-        () => this.props.cellSize,
-        () => this.props.images
-      ],
-      this.update
+    this.registerWatch(
+      watch(
+        [
+          () => this.props.variant,
+          () => this.props.columns,
+          () => this.props.cellSize,
+          () => this.props.images
+        ],
+        this.update
+      )
     )
 
     this.update()
@@ -212,17 +210,5 @@ export class CollageVariant extends DesignLifecycleAbstract {
     this.masonryHorizontal()?.cancel()
     this.masonryVertical()?.cancel()
     this.grow()?.resetGrow()
-  }
-
-  /**
-   * Stops the active reactive property watcher if registered.
-   *
-   * Останавливает активный наблюдатель реактивных свойств, если он зарегистрирован.
-   */
-  protected stopWatch(): void {
-    if (this.watchStop) {
-      this.watchStop()
-      this.watchStop = undefined
-    }
   }
 }

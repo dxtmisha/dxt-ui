@@ -73,16 +73,19 @@ export class ArrowPosition extends DesignLifecycleAbstract {
    * Хук, выполняемый при монтировании компонента.
    */
   override readonly onMounted = (): void => {
+    this.stopWatch()
     this.update()
 
-    watch(() => this.props.position, this.update)
-    watch(
-      () => this.parent()?.borderWidth,
-      () => {
-        if (this.parent()?.isBorder?.()) {
-          this.update()
+    this.registerWatch(
+      watch(() => this.props.position, this.update),
+      watch(
+        () => this.parent()?.borderWidth,
+        () => {
+          if (this.parent()?.isBorder?.()) {
+            this.update()
+          }
         }
-      }
+      )
     )
 
     if (this.elementItem()?.element) {
@@ -97,6 +100,8 @@ export class ArrowPosition extends DesignLifecycleAbstract {
    * Хук, выполняемый при размонтировании компонента.
    */
   override readonly onUnmounted = (): void => {
+    this.stopWatch()
+
     if (this.frameId !== undefined) {
       cancelAnimationFrame(this.frameId)
       this.frameId = undefined

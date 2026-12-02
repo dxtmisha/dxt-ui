@@ -259,7 +259,7 @@ describe('TabsSelected', () => {
       expect(tabsSelected.getString()).toBe('0')
 
       // Dispose watcher on unmount
-      tabsSelected.onUnmounted()
+      tabsSelected.stopWatch()
 
       props.modelSelected = 'tab-5'
       await nextTick()

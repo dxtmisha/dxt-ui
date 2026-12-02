@@ -1,5 +1,5 @@
 import { computed, ref, type Ref } from 'vue'
-import { isDomRuntime } from '@dxtmisha/functional'
+import { isDomRuntime, isObject } from '@dxtmisha/functional'
 
 import { FieldInputCheckInclude } from './FieldInputCheckInclude'
 
@@ -9,7 +9,12 @@ import type { FieldValueInclude } from './FieldValueInclude'
 import type { FieldCodeInclude } from './FieldCodeInclude'
 import type { FieldMatchInclude } from './FieldMatchInclude'
 
-import type { FieldAllProps, FieldBasicExpose, FieldValidationItem } from '../../types/fieldTypes'
+import {
+  FIELD_GROUP_DEFAULT,
+  type FieldAllProps,
+  type FieldBasicExpose,
+  type FieldValidationItem
+} from '../../types/fieldTypes'
 
 /**
  * Class for working with validity.
@@ -33,12 +38,12 @@ export class FieldValidationInclude {
    * @param isMounted reactive mount status of the host component / реактивный статус монтирования компонента
    */
   constructor(
-    protected readonly props: FieldAllProps,
+    protected readonly props: Readonly<FieldAllProps>,
     protected readonly attributes: () => FieldAttributesInclude,
     protected readonly value: () => FieldValueInclude,
-    protected readonly change?: () => FieldChangeInclude,
-    protected readonly code?: () => FieldCodeInclude,
-    protected readonly match?: () => FieldMatchInclude,
+    protected readonly change?: () => FieldChangeInclude | undefined,
+    protected readonly code?: () => FieldCodeInclude | undefined,
+    protected readonly match?: () => FieldMatchInclude | undefined,
     protected readonly isMounted?: Ref<boolean>
   ) {
   }
@@ -56,7 +61,7 @@ export class FieldValidationInclude {
     }
 
     const check = this.checkItem()
-      ?? (this.isClient() ? this.match?.().check() : undefined)
+      ?? (this.isClient() ? this.match?.()?.check() : undefined)
 
     if (check) {
       return check
@@ -91,10 +96,7 @@ export class FieldValidationInclude {
       return this.props.validationMessage
     }
 
-    if (
-      !this.change
-      || this.change().is()
-    ) {
+    if (this.change?.()?.is() ?? true) {
       const data = this.item.value
 
       return data.validityMessage
@@ -123,6 +125,11 @@ export class FieldValidationInclude {
    * @returns current instance / текущий экземпляр
    */
   set(validation: Record<string, any> | FieldValidationItem): this {
+    if (!isObject(validation)) {
+      this.validation.value = undefined
+      return this
+    }
+
     if (
       'status' in validation
       && 'validationMessage' in validation
@@ -132,12 +139,22 @@ export class FieldValidationInclude {
     } else if (
       'target' in validation
       && (
-        validation.target instanceof HTMLInputElement
-        || validation.target instanceof HTMLTextAreaElement
+        (
+          typeof HTMLInputElement !== 'undefined'
+          && validation.target instanceof HTMLInputElement
+        )
+        || (
+          typeof HTMLTextAreaElement !== 'undefined'
+          && validation.target instanceof HTMLTextAreaElement
+        )
       )
       && Number(validation.target.minLength) > -1
     ) {
-      this.validation.value = this.input.value?.checkByInput(validation.target)
+      const check = this.input.value?.checkByInput(validation.target)
+
+      this.validation.value = check && !check.status
+        ? check
+        : undefined
     } else {
       this.validation.value = undefined
     }
@@ -163,7 +180,7 @@ export class FieldValidationInclude {
    */
   readonly expose = (): Pick<FieldBasicExpose, 'checkValidity' | 'getValidationMessage' | 'isChanged'> => {
     return {
-      isChanged: () => this.change?.().is() ?? false,
+      isChanged: () => this.change?.()?.is() ?? false,
       checkValidity: this.checkValidity,
       getValidationMessage: () => this.message
     }
@@ -187,7 +204,7 @@ export class FieldValidationInclude {
    */
   protected getValidationItemNone(): FieldValidationItem {
     return {
-      group: FieldInputCheckInclude.getGroupDefault(),
+      group: FIELD_GROUP_DEFAULT,
       status: true,
       value: undefined
     }
@@ -213,14 +230,14 @@ export class FieldValidationInclude {
   protected checkGlobal(): FieldValidationItem | undefined {
     if (this.props.validationMessage) {
       return {
-        group: FieldInputCheckInclude.getGroupDefault(),
+        group: FIELD_GROUP_DEFAULT,
         status: false,
         validationMessage: this.props.validationMessage,
         value: this.value().item.value
       }
     }
 
-    return this.validation.value ?? undefined
+    return this.validation.value
   }
 
   /**
@@ -230,7 +247,8 @@ export class FieldValidationInclude {
    * @returns validation item or undefined / элемент валидации или undefined
    */
   protected checkItem(): FieldValidationItem | undefined {
-    const values = this.value().getToArray()
+    const rawValues = this.value().getToArray()
+    const values = rawValues.length > 0 ? rawValues : ['']
 
     for (const value of values) {
       const check = this.checkByInput(value)

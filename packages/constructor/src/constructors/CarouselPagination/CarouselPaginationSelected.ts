@@ -1,6 +1,6 @@
 // ai-none
 
-import { computed, ref, watch, type ComputedRef, type Ref, type WatchStopHandle } from 'vue'
+import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
 import {
   type ConstrEmit,
   DesignLifecycleAbstract,
@@ -18,9 +18,6 @@ import type { CarouselPaginationEmits } from './types'
  * Класс для управления выбором слайда, общим количеством элементов, синхронизацией состояния и навигационными переходами.
  */
 export class CarouselPaginationSelected extends DesignLifecycleAbstract {
-  /** Stop handle for the reactive props watcher / Функция остановки реактивного наблюдателя свойств */
-  protected stopWatch?: WatchStopHandle
-
   /**
    * Constructor for CarouselPaginationSelected.
    *
@@ -100,26 +97,18 @@ export class CarouselPaginationSelected extends DesignLifecycleAbstract {
    * Регистрирует реактивные наблюдатели для свойств выбора и количества при монтировании.
    */
   override readonly onMounted = (): void => {
-    this.stopWatch?.()
+    this.stopWatch()
     this.update()
-    this.stopWatch = watch(
-      () => [
-        this.props.selected,
-        this.props.modelSelected,
-        this.props.count
-      ],
-      this.update
+    this.registerWatch(
+      watch(
+        () => [
+          this.props.selected,
+          this.props.modelSelected,
+          this.props.count
+        ],
+        this.update
+      )
     )
-  }
-
-  /**
-   * Stops registered reactive watchers on unmount.
-   *
-   * Останавливает зарегистрированные реактивные наблюдатели при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = undefined
   }
 
   /**

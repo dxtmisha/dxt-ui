@@ -1,0 +1,105 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/FieldValidationInclude - Координатор валидации поля'/>
+
+# Класс FieldValidationInclude
+
+Класс `FieldValidationInclude` в пакете `@dxtmisha/constructor` управляет реактивным состоянием валидации компонентов полей. Он объединяет явное свойство `props.validationMessage`, ручные и нативные обновления через `set()` (включая живую проверку `minlength`), нативную HTML5-валидацию одиночных и множественных значений через `FieldInputCheckInclude`, проверку совпадения через `FieldMatchInclude` и локализацию сообщений через `FieldCodeInclude`, откладывая DOM-проверки до монтирования на клиенте для безопасной гидратации SSR.
+
+## Ключевые особенности
+
+- **Приоритетный конвейер валидации (`item`)** — последовательно проверяет `props.validationMessage` / закэшированные ошибки `set()`, затем нативные проверки элементов (`checkItem()`, включая проверку пустого массива `[]` для обязательных `multiple`-полей), затем `match?.()?.check()`, возвращая валидное состояние по умолчанию.
+- **Скрытие ошибок до изменения (`message`)** — подавляет текст ошибки до тех пор, пока `change?.()?.is()` не станет `true` (если не задан явный `props.validationMessage`).
+- **Неблокирующая проверка `minLength` (`set()`)** — кэширует только проваленные нативные проверки `minlength`, чтобы успешное прохождение длины не перекрывало `FieldMatchInclude` и последующие реактивные обновления.
+- **Безопасность гидратации SSR (`isMounted`)** — откладывает создание скрытого `<input>` и DOM-проверку совпадений до `isMounted.value === true` (или `isDomRuntime()`, если флаг не передан).
+- **Расширяемая архитектура** — предоставляет `protected`-методы (`isClient`, `getValidationItemNone`, `checkByInput`, `checkGlobal`, `checkItem`), используемые специализированными подклассами, такими как `InputPhoneValidation`.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует координатор валидации входными свойствами только для чтения и ленивыми геттерами зависимостей.
+
+**Параметры:**
+- `props: Readonly<FieldAllProps>` — Входные свойства поля только для чтения (используется `validationMessage`).
+- `attributes: () => FieldAttributesInclude` — Ленивый геттер, возвращающий `listForCheck` с атрибутами валидации.
+- `value: () => FieldValueInclude` — Ленивый геттер текущего значения и `getToArray()`.
+- `change?: () => FieldChangeInclude | undefined` — Необязательный ленивый геттер трекера изменения поля.
+- `code?: () => FieldCodeInclude | undefined` — Необязательный ленивый геттер пользовательских сообщений по `ValidityState`.
+- `match?: () => FieldMatchInclude | undefined` — Необязательный ленивый геттер проверки совпадения значений полей.
+- `isMounted?: Ref<boolean>` — Необязательный реактивный флаг монтирования для предотвращения расхождений SSR.
+
+**Возвращает:** `FieldValidationInclude` — Инициализированный экземпляр координатора валидации.
+
+```typescript
+import { ref } from 'vue'
+import { FieldValidationInclude } from '@dxtmisha/constructor'
+
+const validation = new FieldValidationInclude(
+  props,
+  () => attributesItem,
+  () => valueItem,
+  () => changeItem,
+  () => codeItem,
+  () => matchItem,
+  ref(true)
+)
+```
+
+### Реактивное состояние и геттеры
+
+- `readonly item: ComputedRef<FieldValidationItem>` — Вычисляемый активный результат валидации с учётом глобальных, нативных и `match`-проверок.
+- `get message(): string` — Возвращает `props.validationMessage` либо активный `validityMessage` / `validationMessage` при `change?.()?.is() === true`, иначе `''`.
+
+### Методы валидации и экспонирование
+
+- `isError(): boolean` — Возвращает `true`, если `!item.value.status`.
+- `set(validation: Record<string, any> | FieldValidationItem): this` — Устанавливает ручной `FieldValidationItem`, проверяет нативный `HTMLInputElement`/`HTMLTextAreaElement` с `minLength` (кэшируя только ошибки) или сбрасывает кэш.
+- `checkValidity(): boolean` — Возвращает `!isError()`.
+- `expose(): Pick<FieldBasicExpose, 'checkValidity' | 'getValidationMessage' | 'isChanged'>` — Возвращает стандартные методы валидации для `defineExpose` компонента и `FieldFormInclude`.
+
+## Типы
+
+### FieldValidationItem
+
+- `group?: string` — Ключ группы валидации (по умолчанию `'check'`).
+- `status?: boolean` — `true`, если значение валидно, `false` при ошибке.
+- `validationMessage?: string` — Нативное или пользовательское сообщение об ошибке.
+- `validityMessage?: string` — Локализованное сообщение об ошибке от `FieldCodeInclude`.
+- `validity?: ValidityState` — Снимок нативного `ValidityState`.
+- `value: Value` — Проверяемое значение.
+
+## Архитектура интеграции в оркестраторах
+
+`FieldValidationInclude` регистрируется в `DesignLogicAbstract.constructorItems` в компонентах `Input`, `Textarea`, `Checkbox`, `Select`, `SelectAbstract`, `InputImage`, `InputPhone` (через `InputPhoneValidation`), `InputSearch`, `InputSocial`, `MenuButton`, `MenuChip` и `SliderField`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldAttributesInclude,
+  FieldChangeInclude,
+  FieldCodeInclude,
+  FieldMatchInclude,
+  FieldValidationInclude,
+  FieldValueInclude
+} from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    validation: {
+      item: FieldValidationInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('attributes'),
+        () => this.i('value'),
+        () => this.i('change'),
+        () => this.i('code'),
+        () => this.i('match'),
+        this.isMounted
+      ]
+    }
+  }
+}
+```

@@ -1,0 +1,118 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/FieldFormInclude - Менеджер контекста формы поля'/>
+
+# Класс FieldFormInclude
+
+Класс `FieldFormInclude` в пакете `@dxtmisha/constructor` наследует `DesignLifecycleAbstract` и связывает именованное поле с родительской формой `Form` через Vue `provide`/`inject` (`FORM_NAME_ELEMENT`). Он генерирует SSR-безопасный уникальный идентификатор элемента, регистрирует публичный API значения и валидации при создании, передаёт актуальные данные валидации в форму и идемпотентно снимает регистрацию при завершении области видимости или размонтировании компонента.
+
+## Ключевые особенности
+
+- **Ленивая активация (`static is()`)** — позволяет оркестраторам (`DesignLogicAbstract.constructorItems`) создавать `FieldFormInclude` только при непустом `props.name`.
+- **Отсутствие накладных расходов вне формы** — пропускает сборку `getElement()` и подписку `onScopeDispose`, если контекст родительской формы `Form` не предоставлен.
+- **Идемпотентная очистка жизненного цикла** — автоматически удаляет регистрацию из родительской формы через `onScopeDispose` и `onUnmounted`, исключая повторные вызовы `unregister()`.
+- **SSR-безопасная уникальная идентификация** — задаёт `id` через `getElementId()` на базе `ServerStorage` / `useId()` для изолированного серверного рендеринга.
+
+## Методы
+
+### Статические предикаты
+
+- `FieldFormInclude.is(props?: Readonly<FieldAllProps>): boolean` — Возвращает `true`, если `props?.name` задан и не пуст.
+
+### Инициализация
+
+#### `constructor`
+
+Получает контекст родительской формы `FormElementRegistration` (`FORM_NAME_ELEMENT`). При наличии контекста и `props.name` регистрирует дескриптор элемента и подписывает `onScopeDispose(this.unregister)`.
+
+**Параметры:**
+- `props: Readonly<FieldAllProps>` — Входные свойства поля только для чтения (используется `props.name`).
+- `value: () => FieldValueInclude` — Ленивый геттер менеджера значения поля.
+- `validation: () => FieldValidationInclude` — Ленивый геттер менеджера валидации поля.
+- `extra?: FunctionOr<Record<string, unknown>>` — Необязательный объект или фабрика дополнительных полей для записи `FormElementItem`.
+
+**Возвращает:** `FieldFormInclude` — Инициализированный экземпляр интеграции с формой.
+
+```typescript
+import { FieldFormInclude } from '@dxtmisha/constructor'
+
+const formItem = new FieldFormInclude(
+  props,
+  () => valueItem,
+  () => validationItem
+)
+```
+
+### Операции с контекстом формы
+
+- `getElement(): FormElementItem | undefined` — Формирует `{ id, name, data, ...value().expose(), ...validation().expose(), ...executeFunction(extra) }` или возвращает `undefined`, если `props.name` отсутствует.
+- `getValue<Value = unknown>(name: string): Value | undefined` — Возвращает значение зарегистрированного соседнего поля родительской формы по имени `name`.
+- `updateData(data?: FieldValidationItem, event?: InputEvent | Event): void` — Передаёт обновлённые данные валидации и ввода в родительскую форму по идентификатору `id` текущего элемента.
+- `unregister(): void` — Идемпотентно удаляет элемент из родительской формы, если он был зарегистрирован.
+
+### Хуки жизненного цикла
+
+- `onUnmounted(): void` — Вызывает `unregister()` при размонтировании компонента.
+
+## Типы
+
+### FormElementItem
+
+- `id?: string` — Уникальный идентификатор регистрации (`FieldFormInclude.id`).
+- `name: string` — Атрибут `name` поля, используемый как ключ данных формы.
+- `data?: FieldValidationItem<T>` — Актуальные данные валидации и значения.
+- `FieldBasicExpose<T>` — Унаследованные методы экспонирования значения и валидации (`value`, `getValue`, `setValue`, `clear`, `isChanged`, `checkValidity`, `getValidationMessage`).
+
+### FormElementRegistration
+
+- `getValue: (name: string) => any` — Возвращает значение зарегистрированного дочернего поля по имени.
+- `register: (element: FormElementItem<T>) => void` — Регистрирует дескриптор дочернего элемента.
+- `unregister?: (id: string) => void` — Опциональный коллбэк удаления дочернего элемента по `id`.
+- `updateData: (id: string, data?: FieldValidationItem<T>, event?: InputEvent) => void` — Обновляет состояние валидации дочернего элемента и инициирует событие ввода формы.
+
+## Архитектура интеграции в оркестраторах
+
+`FieldFormInclude` лениво регистрируется через `canCreate: () => FieldFormInclude.is(this.props)` в компонентах `Input`, `Textarea`, `Checkbox`, `Select`, `SelectAbstract`, `InputImage`, `InputPhone`, `InputSearch`, `InputSocial`, `MenuButton`, `MenuChip` и `SliderField`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldEventInclude,
+  FieldFormInclude,
+  FieldValidationInclude,
+  FieldValueInclude
+} from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    event: {
+      item: FieldEventInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('change'),
+        () => this.i('value'),
+        () => this.i('validation'),
+        this.emits,
+        () => this.callInstance('form', item => item)
+      ]
+    },
+    form: {
+      item: FieldFormInclude,
+      canCreate: () => FieldFormInclude.is(this.props),
+      parameters: () => [
+        this.props,
+        () => this.i('value'),
+        () => this.i('validation')
+      ]
+    },
+    validation: {
+      item: FieldValidationInclude,
+      parameters: () => [/* ... */]
+    },
+    value: {
+      item: FieldValueInclude,
+      parameters: () => [this.props]
+    }
+  }
+}
+```

@@ -7,7 +7,7 @@ import {
   getMouseClientY,
   isEnter
 } from '@dxtmisha/functional'
-import { watch, type WatchStopHandle } from 'vue'
+import { watch } from 'vue'
 
 import { TabIndexInclude } from '../../classes/TabIndexInclude'
 import { WindowClient } from './WindowClient'
@@ -26,7 +26,6 @@ import type { WindowProps } from './props'
  */
 export class WindowEvent extends DesignLifecycleAbstract {
   protected event?: EventItem<HTMLBodyElement, MouseEvent>
-  protected watchStop?: WatchStopHandle
 
   /**
    * Constructor.
@@ -65,13 +64,15 @@ export class WindowEvent extends DesignLifecycleAbstract {
     )
     this.toggle()
 
-    this.watchStop?.()
-    this.watchStop = watch(
-      [
-        this.open().item,
-        this.status().item
-      ],
-      () => this.toggle()
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        [
+          this.open().item,
+          this.status().item
+        ],
+        () => this.toggle()
+      )
     )
   }
 
@@ -81,8 +82,7 @@ export class WindowEvent extends DesignLifecycleAbstract {
    * Очистка слушателей жизненного цикла при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.watchStop?.()
-    this.watchStop = undefined
+    this.stopWatch()
     this.stop()
   }
 

@@ -1,0 +1,170 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/FieldEventInclude - Менеджер событий поля'/>
+
+# Класс FieldEventInclude
+
+Класс `FieldEventInclude` в пакете `@dxtmisha/constructor` наследует `DesignLifecycleAbstract` и координирует все события взаимодействия пользователя с компонентами полей. Он проверяет ограничения `disabled`/`readonly`, делегирует обновление значения в `FieldValueInclude`, синхронизирует состояние валидации через `FieldValidationInclude`, генерирует полные и облегчённые (`*Lite`) события вместе с обновлениями `v-model` через `ModelInclude`, а также передаёт обновлённые данные родительской форме `FieldFormInclude`.
+
+## Ключевые особенности
+
+- **Единый конвейер событий и модели** — испускает `update:value` / `update:modelValue`, полные события с DOM-объектом (`input`, `change`), облегчённые события (`inputLite`, `changeLite`) и обновления формы (`form.updateData`) из единого диспетчера `on()`.
+- **Строгие проверки доступности (`isEnabled()`)** — блокирует обработчики изменения значения (`onInput`, `onChange`, `onSelect`, `onChecked`, `onRadio`, `onClear`, `onValue`), когда `disabled` или `readonly` равно `true`, сохраняя стандартную отправку `focus`/`blur` для полей `readonly`.
+- **Безопасная интеграция с валидацией и формой** — корректно работает с необязательными или возвращающими `undefined` геттерами `validation` и `form` без исключений.
+- **Управляемый наблюдатель жизненного цикла (`onMounted` / `stopWatch`)** — регистрирует наблюдение за `value().itemByFull` при монтировании через `DesignLifecycleAbstract.registerWatch()` с дедупликацией повторных вызовов и автоматической очисткой через `stopWatch()` в `DesignLogicAbstract` при размонтировании, обеспечивая отсутствие утечек памяти и полную SSR-изоморфность.
+- **Точки расширения для наследников** — предоставляет `protected`-методы `isValue()`, `getData()`, `getValidation()` и `emitModel()`, позволяя подклассам (например, `InputPhoneEvent`) обогащать полезную нагрузку событий и синхронизировать дополнительные модели.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует менеджер событий поля с ленивыми геттерами зависимостей и внутренним экземпляром `ModelInclude`, привязанным к `'value'`.
+
+**Параметры:**
+- `props: Readonly<FieldAllProps>` — Входные свойства поля только для чтения (`disabled`, `readonly`, `name`, `detail`).
+- `change: () => FieldChangeInclude` — Геттер трекера состояния изменения поля.
+- `value: () => FieldValueInclude` — Геттер менеджера значения поля.
+- `validation?: () => FieldValidationInclude | undefined` — Необязательный геттер менеджера валидации поля.
+- `emits?: ConstrEmit<FieldBasicEmits>` — Функция испускания событий Vue для поля и модели.
+- `form?: () => FieldFormInclude | undefined` — Необязательный геттер интеграции с родительской формой.
+
+**Возвращает:** `FieldEventInclude` — Инициализированный экземпляр менеджера событий поля.
+
+```typescript
+import { FieldEventInclude } from '@dxtmisha/constructor'
+
+const eventItem = new FieldEventInclude(
+  props,
+  () => changeItem,
+  () => valueItem,
+  () => validationItem,
+  emits,
+  () => formItem
+)
+```
+
+### Проверка состояния
+
+- `isEnabled(): boolean` — Возвращает `true`, если ни `props.disabled`, ни `props.readonly` не равны `true`.
+
+### Обработчики фокуса и ввода
+
+- `onFocus(event?: FocusEvent): void` — Испускает `'focus'`, если `props.disabled !== true` (в режиме `readonly` событие отправляется).
+- `onBlur(event?: FocusEvent): void` — Помечает поле как изменённое (`change().to()`) при `isEnabled()` и испускает `'blur'`, если `props.disabled !== true`.
+- `onInput(event: InputEvent | Event, data?: Record<string, unknown>): void` — Когда поле доступно, обновляет валидацию (если поле уже изменялось или переданы пользовательские `data`), обновляет значение через `value().setByEvent(data ?? event)` и вызывает `on(event)`.
+- `onChange(event?: InputEvent | Event): void` — Когда поле доступно, обновляет валидацию при наличии `event`, вызывает `change().to()` и `on(event, 'change')`.
+- `onSelect(event: Event, data?: Record<string, unknown>): void` — Когда поле доступно, обновляет значение через `value().setByEvent(data ?? event)` и вызывает `onAndChange(event)`.
+- `onChecked(event: Event): void` — Когда поле доступно, делегирует обновление `value().setByChecked(event)` и вызывает `onAndChange(event)`.
+- `onRadio(event: Event): void` — Когда поле доступно, делегирует обновление `value().setByRadio(event)` и вызывает `onAndChange(event)`.
+- `onClear(event?: MouseEvent): void` — Когда поле доступно, очищает значение через `value().clear()` и вызывает `onAndChange(event)`.
+- `onValue(value?: unknown): void` — Когда поле доступно, передаёт `value().set(value)` для любого значения, кроме `undefined` (включая `0`, `''`, `false`, `null`), и вызывает `onAndChange()`.
+
+### Основная генерация событий
+
+#### `on`
+
+Испускает обновления модели (для `'input'`), объединяет данные валидации и значения, генерирует события `<type>` и `<type>Lite`, а при наличии `props.name` вызывает `form().updateData()`.
+
+**Параметры:**
+- `event?: E` — Необязательный объект DOM-события, передаваемый в полное событие и родительскую форму.
+- `type: string & keyof FieldBasicEmits = 'input'` — Имя испускаемого события (например, `'input'`, `'change'`).
+
+**Возвращает:** `this` — Текущий экземпляр `FieldEventInclude` для цепочки вызовов.
+
+```typescript
+eventItem.on(inputEvent, 'input')
+```
+
+#### `onAndChange`
+
+Когда `isEnabled()` возвращает `true`, последовательно испускает `'input'` (через `on(event)`) и `'change'` (через `onChange(event)`). Игнорируется при `disabled` или `readonly`, равном `true`.
+
+**Параметры:**
+- `event?: InputEvent | Event` — Необязательный объект DOM-события, передаваемый в оба вызова.
+
+**Возвращает:** `this` — Текущий экземпляр `FieldEventInclude` для цепочки вызовов.
+
+```typescript
+eventItem.onAndChange(changeEvent)
+```
+
+### Хуки жизненного цикла
+
+- `onMounted(): void` — Останавливает предыдущий наблюдатель и регистрирует наблюдение за `value().itemByFull` через `registerWatch()` для реактивной отправки обновлений модели.
+- `stopWatch(): this` — Наследуется от `DesignLifecycleAbstract`; останавливает и очищает активный наблюдатель `itemByFull` (автоматически вызывается из `DesignLogicAbstract` при размонтировании).
+
+## Типы
+
+### FieldBasicEmits
+
+- `update:value: [value: T]` — Испускается для явной двусторонней привязки `:value`.
+- `update:modelValue: [value: T]` — Испускается для синхронизации Vue `v-model`.
+- `input: [event: InputEvent | Event, value: FieldValidationItem<T>]` — Испускается при каждом вводе с DOM-событием и данными.
+- `inputLite: [value: FieldValidationItem<T>]` — Облегчённое событие ввода, передающее только `FieldValidationItem`.
+- `change: [event: InputEvent | Event, value: FieldValidationItem<T>]` — Испускается при подтверждении изменения значения.
+- `changeLite: [value: FieldValidationItem<T>]` — Облегчённое событие подтверждения, передающее только `FieldValidationItem`.
+- `focus: [event: FocusEvent]` — Испускается при получении фокуса элементом управления.
+- `blur: [event: FocusEvent]` — Испускается при потере фокуса элементом управления.
+
+### FieldValidationItem
+
+- `value: Value` — Текущее полное значение (`value().itemByFull.value`).
+- `valueInput?: Value` — Текущее сырое значение ввода (`value().item.value`).
+- `detail?: Record<string, any>` — Дополнительные метаданные из `props.detail` (или расширения подкласса).
+- `group?: string` — Ключ группы валидации (по умолчанию `'check'`, если `FieldValidationInclude` не подключён).
+- `status?: boolean` — Флаг успешности проверки из `FieldValidationInclude`.
+- `validationMessage?: string` — Активное сообщение об ошибке валидации, если есть.
+
+## Архитектура интеграции в оркестраторах
+
+`FieldEventInclude` регистрируется в `DesignLogicAbstract.constructorItems` в компонентах `Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Select`, `SelectAbstract`, `InputImage`, `InputPhone` (через наследник `InputPhoneEvent`), `InputSearch`, `InputSocial`, `MenuChip` и `SliderField`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldChangeInclude,
+  FieldEventInclude,
+  FieldFormInclude,
+  FieldValidationInclude,
+  FieldValueInclude
+} from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    change: {
+      item: FieldChangeInclude,
+      parameters: () => [this.props]
+    },
+    event: {
+      item: FieldEventInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('change'),
+        () => this.i('value'),
+        () => this.i('validation'),
+        this.emits,
+        () => this.callInstance('form', item => item)
+      ]
+    },
+    form: {
+      item: FieldFormInclude,
+      canCreate: () => FieldFormInclude.is(this.props),
+      parameters: () => [
+        this.props,
+        () => this.i('value'),
+        () => this.i('validation')
+      ]
+    },
+    validation: {
+      item: FieldValidationInclude,
+      parameters: () => [/* ... */]
+    },
+    value: {
+      item: FieldValueInclude,
+      parameters: () => [this.props]
+    }
+  }
+}
+```

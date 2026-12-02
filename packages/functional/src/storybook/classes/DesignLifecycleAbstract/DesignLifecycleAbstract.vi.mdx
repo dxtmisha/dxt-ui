@@ -4,12 +4,13 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp DesignLifecycleAbstract
 
-Lớp cơ sở trừu tượng cho phụ thuộc có callback vòng đời đồng bộ. `DesignLogicAbstract` chỉ gọi các callback này trên đối tượng kế thừa lớp này.
+Lớp cơ sở trừu tượng cho phụ thuộc có callback vòng đời đồng bộ. `DesignLogicAbstract` chỉ gọi các callback này trên đối tượng kế thừa lớp này. Lớp cũng cung cấp cơ chế quản lý watcher lười (`protected registerWatch` và `public stopWatch`) không cấp phát mảng khi chưa đăng ký watcher.
 
 ## Tính năng chính
 
-- **Callback tùy chọn** — có thể bỏ qua một hoặc cả hai callback.
-- **Hợp đồng đồng bộ** — callback trả về `void`.
+- **Callback tùy chọn** — có thể bỏ qua một hoặc cả hai (`onMounted`, `onUnmounted`).
+- **Trợ giúp watcher tích hợp** — đăng ký `WatchStopHandle` qua `registerWatch()` và dừng chúng qua `stopWatch()`.
+- **Hợp đồng đồng bộ** — callback vòng đời trả về `void`.
 - **Gọi tường minh** — khởi tạo phụ thuộc không tự chạy callback.
 
 ## Khởi tạo
@@ -18,18 +19,25 @@ Kế thừa lớp trừu tượng này; không khởi tạo trực tiếp.
 
 ## Hành vi và vòng đời
 
-Lớp không có phương thức công khai. Lớp con cung cấp các thuộc tính readonly `onMounted?: (scope?: EffectScope) => void` và `onUnmounted?: (scope?: EffectScope) => void` nhận phạm vi hiệu ứng Vue `EffectScope`. Lớp con quản lý tác vụ bất đồng bộ và dọn dẹp.
+Lớp con cung cấp các thuộc tính readonly tùy chọn `onMounted?: (scope?: EffectScope) => void` và `onUnmounted?: (scope?: EffectScope) => void` nhận phạm vi hiệu ứng Vue `EffectScope`. Các lớp con quản lý watcher đăng ký qua `registerWatch(...)`; `DesignLogicAbstract` tự động gọi `stopWatch()` trên mọi thực thể `DesignLifecycleAbstract` khi hủy gắn kết (trước khi gọi `onUnmounted`, ngay cả khi `onUnmounted` không được triển khai).
 
 ## Cách dùng
 
 ```typescript
+import { ref, watch } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
-import type { EffectScope } from 'vue'
 
 class Dependency extends DesignLifecycleAbstract {
-  mounted = false
-  override readonly onMounted = (_scope?: EffectScope): void => { this.mounted = true }
-  override readonly onUnmounted = (_scope?: EffectScope): void => { this.mounted = false }
+  readonly value = ref('')
+
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.registerWatch(
+      watch(this.value, (nextValue) => {
+        void nextValue
+      })
+    )
+  }
 }
 ```
 
@@ -40,4 +48,10 @@ class Dependency extends DesignLifecycleAbstract {
 
 ## Phương thức
 
-Không có phương thức công khai; sử dụng các thuộc tính được mô tả ở trên.
+### Phương thức công khai
+
+- `stopWatch(): this` — Dừng và xóa toàn bộ watcher đã đăng ký ngay lập tức (tự động được gọi bởi `DesignLogicAbstract` khi hủy gắn kết).
+
+### Phương thức được bảo vệ (`protected`)
+
+- `registerWatch(...stops: (WatchStopHandle | undefined)[]): this` — Đăng ký một hoặc nhiều hàm dừng watcher để dọn dẹp có quản lý.

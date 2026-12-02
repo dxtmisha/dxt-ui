@@ -1,0 +1,121 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/FieldValueInclude - Менеджер значения поля'/>
+
+# Класс FieldValueInclude
+
+Класс `FieldValueInclude` в пакете `@dxtmisha/constructor` наследует `DesignLifecycleAbstract` и управляет реактивным состоянием значения для всех компонентов полей ввода. Он координирует синхронизацию `props.value` и `props.modelValue`, отслеживает полноту значения (`isFull`) и временное состояние редактирования (`hasEdit`), поддерживает одиночный и множественный выбор через `setValues`, проецирует `valueVariant` для checkbox/radio и корректно останавливает наблюдатель пропсов при размонтировании.
+
+## Ключевые особенности
+
+- **Реактивное состояние значения и полноты** — хранит `item` (`Ref<Value | undefined>`), `isFull` (`Ref<boolean>`) и вычисляемый `itemByFull` (с поддержкой `isValueVariant`).
+- **Точное сравнение и переключение в `multiple`** — сохраняет начальные/конечные пробелы, различает `0`/`false` и `1`/`true` и позволяет снять выбор с последнего оставшегося элемента в режиме `multiple`.
+- **Полная синхронизация внешних пропсов (`onMounted` / `stopWatch`)** — синхронизирует внешние обновления `props.value` и `props.modelValue` (включая сброс в `''` и `undefined`), дедуплицирует повторные `onMounted()` через `registerWatch()` и автоматически очищается вызовом `stopWatch()` из `DesignLogicAbstract` при размонтировании.
+- **Преобразования типов и управление нулём (`isZeroTrue`)** — предоставляет геттеры `number`, `string`, `boolean`, `length`, `is()`, `isValue()` и `getToArray()` с настраиваемой трактовкой `0` и `'0'`.
+- **Стандартный интерфейс экспонирования (`expose()`)** — возвращает `{ value, getValue, setValue, clear }` для `defineExpose` компонента и `FieldFormInclude`.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует реактивный менеджер значения из `props.value`, `props.modelValue` или `original`.
+
+**Параметры:**
+- `props: Readonly<FieldValueProps<Value> & { valueVariant?: NumberOrStringOrBoolean }>` — Входные свойства значения поля только для чтения.
+- `element?: () => FieldElementInclude | undefined` — Необязательный ленивый геттер для синхронизации `setValue()` / `clear()` в обёрнутых компонентах.
+- `original?: RefOrNormal<Value>` — Резервное значение по умолчанию, когда `value` и `modelValue` равны `undefined`, а также после `clear()`.
+- `isMultiple: RefOrNormalOrFunction<boolean | undefined> = true` — Включает переключение массивов `props.multiple` в `setValues()`.
+- `isValueVariant: RefOrNormalOrFunction<boolean | undefined> = false` — Проецирует истинное булево значение в `props.valueVariant` в `itemByFull` и делегирует `expose().setValue()` в `setValueByRadio()`.
+- `isZeroTrue: RefOrNormalOrFunction<boolean | undefined> = false` — Позволяет считать числовой `0` и строку `'0'` заполненными значениями в `boolean`, `is()` и `isValue()`.
+
+**Возвращает:** `FieldValueInclude<Value>` — Инициализированный экземпляр менеджера значения поля.
+
+```typescript
+import { FieldValueInclude } from '@dxtmisha/constructor'
+
+const valueItem = new FieldValueInclude<string>(
+  props,
+  () => elementItem,
+  undefined,
+  true,
+  false,
+  true
+)
+```
+
+### Реактивные свойства и геттеры
+
+- `readonly item: Ref<Value | undefined>` — Текущее сырое реактивное значение.
+- `readonly isFull: Ref<boolean>` — Признак полноты введённого значения (используется масками и телефонными полями).
+- `readonly itemByFull: ComputedRef<Value | undefined>` — Текущее значение (или `props.valueVariant` при активном `isValueVariant`), если `isFull` равно `true`, иначе `undefined`.
+- `get number(): number` — Числовое представление текущего значения или `0`, если поле пустое.
+- `get string(): string` — Строковое представление через `anyToString(item.value)`.
+- `get boolean(): boolean` — Флаг заполненности с учётом `isZeroTrue`.
+- `get length(): number` — Длина строки/массива/коллекции через `getLength(item.value)`.
+
+### Состояние и доступ к значению
+
+- `is(): boolean` — Возвращает `true`, если активны `hasEdit`, `boolean` или `props.placeholder`.
+- `isValue(): boolean` — Возвращает `true`, если активны `hasEdit` или `boolean`.
+- `get(): Value | undefined` — Возвращает `item.value`.
+- `getToArray(): Value[]` — Возвращает `item.value` в виде массива через `toArray()`.
+
+### Изменение значения и действия
+
+- `set(value: unknown): this` — Обновляет `item.value` через `setValues()` (с учётом `multiple` и `maxlength`) и пробрасывает `setValue()` во вложенный элемент.
+- `setByEvent(eventValue: unknown): this` — Применяет значение, `hasEdit` и `isFull` из объекта события, объекта данных или примитива.
+- `setByTarget(target?: HTMLInputElement | null): this` — Устанавливает `target.checked` для checkbox или `target.value` для остальных инпутов.
+- `setByChecked(event: Event): this` — Устанавливает `input.checked` из `event.target`.
+- `setByRadio(event: Event): this` — Устанавливает `input.value` при выборе или `''` при снятии выбора.
+- `setValueByRadio(value: unknown): this` — Устанавливает булево `value === props.valueVariant`.
+- `setFull(isFull: boolean): void` — Обновляет `isFull.value`.
+- `setHasEdit(hasEdit: boolean): void` — Обновляет `hasEdit.value`.
+- `setToOriginal(): this` — Сбрасывает `item.value` к `getOriginal()`.
+- `clear(): this` — Сбрасывает `item.value` к `unref(original)`, вызывает `element?.()?.clear()` и восстанавливает `hasEdit = false` и `isFull = true`.
+- `expose(): Pick<FieldBasicExpose<Value | undefined>, 'value' | 'getValue' | 'setValue' | 'clear'>` — Возвращает стандартный интерфейс экспонирования значения поля.
+
+### Хуки жизненного цикла
+
+- `onMounted(): void` — Дедуплицирует и запускает наблюдение за `props.value` и `props.modelValue` через `registerWatch()` для синхронизации внешних обновлений.
+- `stopWatch(): this` — Наследуется от `DesignLifecycleAbstract`; останавливает и очищает активный наблюдатель пропсов (автоматически вызывается из `DesignLogicAbstract` при размонтировании).
+
+## Типы
+
+### FieldValueProps
+
+- `value?: Value` — Контролируемое значение без `v-model`.
+- `modelValue?: Value` — Значение привязки `v-model`.
+- `placeholder?: string` — Текст подсказки, влияющий на `is()`.
+- `multiple?: boolean` — Включает переключение элементов массива при активном `isMultiple`.
+- `maxlength?: NumberOrString` — Максимальное количество выбранных элементов в режиме `multiple`.
+
+## Архитектура интеграции в оркестраторах
+
+`FieldValueInclude` регистрируется в `DesignLogicAbstract.constructorItems` во всех компонентах полей (`Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Select`, `SelectAbstract`, `InputImage`, `InputPhone` через `InputPhoneValue`, `InputSearch`, `InputSocial`, `MenuButton`, `MenuChip` и `SliderField`):
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract, type NumberOrString } from '@dxtmisha/functional'
+import { FieldElementInclude, FieldValueInclude } from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    elementItem: {
+      item: FieldElementInclude,
+      parameters: () => [this.props, this.element]
+    },
+    value: {
+      item: FieldValueInclude<NumberOrString>,
+      parameters: () => [
+        this.props,
+        () => this.i('elementItem'),
+        undefined,
+        true,
+        false,
+        true
+      ]
+    }
+  }
+}
+```

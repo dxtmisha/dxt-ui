@@ -1,4 +1,4 @@
-import { isNull, toNumber } from '@dxtmisha/functional'
+import { roundDecimal, toNumberOrUndefined, toNumberPositive } from '@dxtmisha/functional'
 
 import type { FieldTypeInclude } from './FieldTypeInclude'
 import type { FieldValueInclude } from './FieldValueInclude'
@@ -6,9 +6,13 @@ import type { FieldValueInclude } from './FieldValueInclude'
 import type { FieldAllProps, FieldArrowProps } from '../../types/fieldTypes'
 
 /**
- * Class for working with input arrows.
+ * Class for working with input arrow controls (stepper and carousel).
+ * Resolves the effective arrow mode (`auto`, `stepper`, `carousel`, `none`), tracks `min`/`max`
+ * disabled states, and increments or decrements numeric field values by the configured step.
  *
- * Класс для работы со стрелками ввода.
+ * Класс для работы со стрелками управления вводом (stepper и carousel).
+ * Вычисляет фактический режим стрелок (`auto`, `stepper`, `carousel`, `none`), отслеживает
+ * граничные состояния `min`/`max` и увеличивает или уменьшает числовое значение поля с заданным шагом.
  */
 export class FieldArrowInclude {
   /**
@@ -20,9 +24,9 @@ export class FieldArrowInclude {
    * @param type function returning object for working with input type / функция, возвращающая объект для работы с типом ввода
    */
   constructor(
-    protected readonly props: FieldAllProps,
+    protected readonly props: Readonly<FieldAllProps>,
     protected readonly value: () => FieldValueInclude,
-    protected readonly type?: () => FieldTypeInclude
+    protected readonly type?: () => FieldTypeInclude | undefined
   ) {
   }
 
@@ -33,7 +37,8 @@ export class FieldArrowInclude {
    * @returns true if arrows are enabled / true, если стрелки включены
    */
   get is(): boolean {
-    return Boolean(this.props.arrow && this.props.arrow !== 'none')
+    const arrow = this.get()
+    return arrow === 'carousel' || arrow === 'stepper'
   }
 
   /**
@@ -109,7 +114,7 @@ export class FieldArrowInclude {
   get(): FieldArrowProps['arrow'] | undefined {
     switch (this.props.arrow) {
       case 'auto': {
-        const type = this.type?.().get()
+        const type = this.type?.()?.item
 
         if (
           type === 'number'
@@ -131,7 +136,7 @@ export class FieldArrowInclude {
    * Возвращает выравнивание стрелок.
    * @returns alignment string or undefined / строка выравнивания или undefined
    */
-  align(): string | undefined {
+  align(): FieldArrowProps['arrowAlign'] {
     return this.props.arrowAlign
   }
 
@@ -142,15 +147,7 @@ export class FieldArrowInclude {
    * @returns current instance / текущий экземпляр
    */
   previous(): this {
-    const value = this.value().number - this.step
-
-    if (this.isPrevious(value)) {
-      this.value().set(value.toString())
-    } else {
-      this.toMin()
-    }
-
-    return this
+    return this.stepBy(-1)
   }
 
   /**
@@ -160,15 +157,7 @@ export class FieldArrowInclude {
    * @returns current instance / текущий экземпляр
    */
   next(): this {
-    const value = this.value().number + this.step
-
-    if (this.isNext(value)) {
-      this.value().set(value.toString())
-    } else {
-      this.toMax()
-    }
-
-    return this
+    return this.stepBy(1)
   }
 
   /**
@@ -178,15 +167,7 @@ export class FieldArrowInclude {
    * @returns current instance / текущий экземпляр
    */
   toMin(): this {
-    if (!this.disabledPrevious) {
-      const min = this.min
-
-      if (min !== undefined) {
-        this.value().set(min.toString())
-      }
-    }
-
-    return this
+    return this.setLimit(this.min, this.disabledPrevious)
   }
 
   /**
@@ -196,33 +177,67 @@ export class FieldArrowInclude {
    * @returns current instance / текущий экземпляр
    */
   toMax(): this {
-    if (!this.disabledNext) {
-      const max = this.max
+    return this.setLimit(this.max, this.disabledNext)
+  }
 
-      if (max !== undefined) {
-        this.value().set(max.toString())
-      }
+  /** Change step / Шаг изменения */
+  protected get step(): number {
+    return toNumberPositive(this.props.arrowStep)
+      || toNumberPositive(this.props.step, 1)
+  }
+
+  /** Minimum value / Минимальное значение */
+  protected get min(): number | undefined {
+    return toNumberOrUndefined(this.props.min)
+  }
+
+  /** Maximum value / Максимальное значение */
+  protected get max(): number | undefined {
+    return toNumberOrUndefined(this.props.max)
+  }
+
+  /**
+   * Sets the value to the specified bound if the boundary action is not disabled.
+   *
+   * Устанавливает значение в указанную границу, если граничное действие не отключено.
+   * @param limit boundary value / граничное значение
+   * @param disabled whether the boundary transition is disabled / отключён ли переход к границе
+   * @returns current instance / текущий экземпляр
+   */
+  protected setLimit(
+    limit: number | undefined,
+    disabled: boolean
+  ): this {
+    if (
+      !disabled
+      && limit !== undefined
+    ) {
+      this.value().set(limit.toString())
     }
 
     return this
   }
 
-  /** Change step / Шаг изменения */
-  protected get step(): number {
-    return toNumber(this.props.arrowStep ?? this.props.step ?? 1)
-  }
+  /**
+   * Adjusts the current numeric value by one step in the given direction, clamping to min/max bounds.
+   *
+   * Изменяет текущее числовое значение на один шаг в указанном направлении с ограничением по min/max.
+   * @param direction step direction (-1 for previous, 1 for next) / направление шага (-1 для уменьшения, 1 для увеличения)
+   * @returns current instance / текущий экземпляр
+   */
+  protected stepBy(direction: -1 | 1): this {
+    const current = this.value().number
+    const step = this.step
+    const value = roundDecimal(current + step * direction, current, step)
 
-  /** Minimum value / Минимальное значение */
-  protected get min(): number | undefined {
-    return isNull(this.props.min) || this.props.min === ''
-      ? undefined
-      : toNumber(this.props.min)
-  }
+    if (direction < 0 ? this.isPrevious(value) : this.isNext(value)) {
+      this.value().set(value.toString())
+    } else if (direction < 0) {
+      this.toMin()
+    } else {
+      this.toMax()
+    }
 
-  /** Maximum value / Максимальное значение */
-  protected get max(): number | undefined {
-    return isNull(this.props.max) || this.props.max === ''
-      ? undefined
-      : toNumber(this.props.max)
+    return this
   }
 }

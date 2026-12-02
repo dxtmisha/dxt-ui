@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref, watch, type WatchStopHandle } from 'vue'
+import { ref, watch } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 
 import { WindowClassesData } from './WindowClassesData'
@@ -17,7 +17,6 @@ export class WindowPersistent extends DesignLifecycleAbstract {
   readonly item = ref<boolean>(false)
 
   protected elementListening?: HTMLDivElement
-  protected watchStop?: WatchStopHandle
 
   /**
    * Checks whether persistent functionality is active.
@@ -52,22 +51,24 @@ export class WindowPersistent extends DesignLifecycleAbstract {
    * Настройка слушателей жизненного цикла и наблюдателей при монтировании.
    */
   override readonly onMounted = (): void => {
-    this.watchStop?.()
-    this.watchStop = watch(this.item, (value) => {
-      const element = this.element()?.getMain()
+    this.stopWatch()
+    this.registerWatch(
+      watch(this.item, (value) => {
+        const element = this.element()?.getMain()
 
-      if (element) {
-        if (value) {
-          this.removeEvent()
+        if (element) {
+          if (value) {
+            this.removeEvent()
 
-          element.classList.add(this.classes().list.persistent)
-          element.addEventListener('animationend', this.onTransitionend)
-          this.elementListening = element
-        } else {
-          element.classList.remove(this.classes().list.persistent)
+            element.classList.add(this.classes().list.persistent)
+            element.addEventListener('animationend', this.onTransitionend)
+            this.elementListening = element
+          } else {
+            element.classList.remove(this.classes().list.persistent)
+          }
         }
-      }
-    })
+      })
+    )
   }
 
   /**
@@ -76,8 +77,7 @@ export class WindowPersistent extends DesignLifecycleAbstract {
    * Очистка слушателей жизненного цикла при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.watchStop?.()
-    this.watchStop = undefined
+    this.stopWatch()
     this.removeEvent()
   }
 

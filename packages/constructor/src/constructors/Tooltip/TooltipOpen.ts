@@ -1,6 +1,6 @@
 // ai-none
 
-import { nextTick, watch, type WatchStopHandle } from 'vue'
+import { nextTick, watch } from 'vue'
 import { type ConstrEmit, DesignLifecycleAbstract, EventItem } from '@dxtmisha/functional'
 
 import type { TooltipPosition } from './TooltipPosition'
@@ -40,8 +40,6 @@ export class TooltipOpen extends DesignLifecycleAbstract {
   protected frameSequence: number = 0
   /** Unmounted flag to prevent post-unmount transitions / Флаг размонтирования для предотвращения переходов после размонтирования */
   protected unmounted: boolean = false
-  /** Watcher handle for open prop / Дескриптор наблюдателя за свойством open */
-  protected watchStop?: WatchStopHandle
 
   /** Scroll-sync event listener / Слушатель событий синхронизации скролла */
   protected event?: EventItem<Window, Event>
@@ -77,10 +75,12 @@ export class TooltipOpen extends DesignLifecycleAbstract {
     this.event = new EventItem(window, ['scroll-sync'], this.onScroll)
     this.eventBody = new EventItem(document.body, ['mouseleave'], this.onScroll)
 
-    this.watchStop?.()
-    this.watchStop = watch(() => this.props.open, () => {
-      this.toggle(Boolean(this.props.open)).then()
-    })
+    this.stopWatch()
+    this.registerWatch(
+      watch(() => this.props.open, () => {
+        this.toggle(Boolean(this.props.open)).then()
+      })
+    )
 
     if (this.props.open) {
       this.toggle(true).then()
@@ -94,8 +94,7 @@ export class TooltipOpen extends DesignLifecycleAbstract {
    */
   override readonly onUnmounted = (): void => {
     this.unmounted = true
-    this.watchStop?.()
-    this.watchStop = undefined
+    this.stopWatch()
     this.clearAsync()
     this.eventStop()
   }

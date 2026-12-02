@@ -1,4 +1,4 @@
-import { nextTick, watch, type WatchStopHandle } from 'vue'
+import { nextTick, watch } from 'vue'
 import {
   DesignLifecycleAbstract,
   type DesignName,
@@ -34,9 +34,6 @@ export class TabsNavigationIndicator extends DesignLifecycleAbstract {
   /** Active cleanup timers indexed by tab item element / Активные таймеры очистки, индексированные по элементу вкладки */
   protected readonly resetTimers = new Map<HTMLElement, ReturnType<typeof setTimeout>>()
 
-  /** Stop handle for selection change watcher / Функция остановки наблюдателя изменения выбора */
-  protected stopWatch?: WatchStopHandle
-
   /**
    * Constructor for initializing selection animation indicator tracker.
    *
@@ -61,12 +58,14 @@ export class TabsNavigationIndicator extends DesignLifecycleAbstract {
   override readonly onMounted = (): void => {
     this.isUnmounted = false
 
-    this.stopWatch?.()
-    this.stopWatch = watch(
-      () => this.selected().item.value,
-      (newValue, oldValue) => {
-        void this.go(newValue, oldValue)
-      }
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        () => this.selected().item.value,
+        (newValue, oldValue) => {
+          void this.go(newValue, oldValue)
+        }
+      )
     )
 
     if (isDomRuntime()) {
@@ -93,8 +92,7 @@ export class TabsNavigationIndicator extends DesignLifecycleAbstract {
   override readonly onUnmounted = (): void => {
     this.isUnmounted = true
 
-    this.stopWatch?.()
-    this.stopWatch = undefined
+    this.stopWatch()
 
     this.cancelFrame(this.mountFrameId)
     this.mountFrameId = undefined

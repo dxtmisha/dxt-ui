@@ -1,0 +1,90 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/FieldTypeInclude - Xác định kiểu nhập liệu của trường'/>
+
+# Lớp FieldTypeInclude
+
+Lớp `FieldTypeInclude` trong `@dxtmisha/constructor` xác định kiểu nhập liệu thực tế (`FieldType`) từ thuộc tính của trường: chuyển `password` sang `text` khi trạng thái hiển thị mật khẩu được bật và chuẩn hóa các kiểu không hỗ trợ hoặc chưa thiết lập về `text`.
+
+## Các tính năng chính
+
+- **Chuyển đổi hiển thị mật khẩu** — tự động chuyển `type="password"` thành `'text'` khi trạng thái `FieldVisibilityInclude` được kích hoạt và khôi phục lại `'password'` khi ẩn.
+- **Truy xuất lười ngắn mạch** — chỉ gọi hàm callback tùy chọn `visibility` khi `props.type === 'password'`, tránh khởi tạo phụ thuộc không cần thiết cho mọi kiểu trường khác.
+- **Chuẩn hóa và giá trị dự phòng an toàn** — ánh xạ `'checkbox'`, `'radio'`, `undefined` và chuỗi rỗng về `'text'` để các lớp dựng trường văn bản không kết xuất điều khiển gốc không tương thích.
+- **Getter phản hồi gọn nhẹ** — đọc trực tiếp `props.type` và `visibility?.()?.item.value` trong getter TypeScript tiêu chuẩn, tích hợp mượt mà với hệ thống phản hồi Vue mà không tốn chi phí `computed`.
+- **Không phụ thuộc runtime và đẳng cấu SSR** — chỉ dùng `import type`, không truy cập DOM trình duyệt, đảm bảo thực thi nhất quán trong Node.js SSR và tối ưu tree-shaking.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo lớp xác định kiểu nhập liệu với thuộc tính trường chỉ đọc và hàm getter tùy chọn cho trạng thái hiển thị mật khẩu.
+
+**Tham số:**
+- `props: Readonly<FieldAllProps>` — Thuộc tính của trường chứa giá trị `type` đã cấu hình.
+- `visibility?: () => FieldVisibilityInclude | undefined` — Hàm callback getter tùy chọn trả về thực thể `FieldVisibilityInclude` (hoặc `undefined`).
+
+**Trả về:** `FieldTypeInclude` — Thực thể xác định kiểu nhập liệu đã khởi tạo.
+
+```typescript
+import { FieldTypeInclude, FieldVisibilityInclude } from '@dxtmisha/constructor'
+
+const visibility = new FieldVisibilityInclude()
+const fieldType = new FieldTypeInclude(
+  { type: 'password' },
+  () => visibility
+)
+```
+
+### Xác định kiểu
+
+- `get item(): FieldType` — Trả về `FieldType` đã xác định: `'text'` khi `props.type` là `'checkbox'`, `'radio'`, rỗng/chưa đặt hoặc `'password'` đang bật hiển thị; ngược lại trả về `props.type`.
+
+## Kiểu dữ liệu
+
+### FieldType
+
+Kiểu hợp của các kiểu trường được hỗ trợ xuất từ `@dxtmisha/constructor`:
+
+- `'text' | 'search' | 'number' | 'number-format' | 'currency' | 'email' | 'password' | 'datetime' | 'date' | 'year-month' | 'time' | 'hour-minute' | 'tel' | 'url' | 'checkbox' | 'radio'`
+
+### FieldAllProps (Thuộc tính liên quan)
+
+- `type?: FieldType` — Kiểu nhập liệu được cấu hình truyền vào lớp dựng trường.
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`FieldTypeInclude` được đăng ký trong `Input` thông qua `DesignLogicAbstract.constructorItems` và được sử dụng lười bởi `FieldAttributesInclude`, `FieldArrowInclude` và `MaskInclude`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldAttributesInclude,
+  FieldTypeInclude,
+  FieldVisibilityInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    visibility: {
+      item: FieldVisibilityInclude
+    },
+    type: {
+      item: FieldTypeInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('visibility')
+      ]
+    },
+    attributes: {
+      item: FieldAttributesInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('type')
+      ]
+    }
+  }
+}
+```

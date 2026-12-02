@@ -19,9 +19,6 @@ export class InputImageSize extends DesignLifecycleAbstract {
   /** Reactive current image size (max dimension) / Реактивный текущий размер изображения (максимальное измерение) */
   readonly item = ref<number | undefined>()
 
-  /** Cleanup function for reactive watcher / Функция очистки реактивного наблюдателя */
-  protected watchStop?: () => void
-
   /** Monotonic token to prevent stale async size updates / Монотонный токен для защиты от устаревших асинхронных обновлений размера */
   private updateToken = 0
 
@@ -45,13 +42,15 @@ export class InputImageSize extends DesignLifecycleAbstract {
    * Настраивает реактивные наблюдатели и запускает начальное вычисление размера после монтирования.
    */
   override readonly onMounted = (): void => {
-    this.watchStop?.()
-    this.watchStop = watch(
-      [
-        () => this.files().src,
-        () => this.files().file.value
-      ],
-      this.update
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        [
+          () => this.files().src,
+          () => this.files().file.value
+        ],
+        this.update
+      )
     )
     void this.update()
   }
@@ -62,8 +61,7 @@ export class InputImageSize extends DesignLifecycleAbstract {
    * Останавливает реактивные наблюдатели и отменяет ожидающие асинхронные обновления при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.watchStop?.()
-    this.watchStop = undefined
+    this.stopWatch()
     this.updateToken += 1
   }
 

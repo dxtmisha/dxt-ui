@@ -1,0 +1,105 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/FieldElementInclude - Quản lý phần tử DOM của trường'/>
+
+# Lớp FieldElementInclude
+
+Lớp `FieldElementInclude` trong `@dxtmisha/constructor` giải quyết và quản lý quyền truy cập vào phần tử DOM `<input>` / `<textarea>` gốc của thành phần trường. Lớp tự động mở gói các đối tượng expose của thành phần (`input` hoặc `elementHtml` dưới dạng nút gốc hoặc Vue `Ref`), ủy quyền gọi `clear()` an toàn và hỗ trợ tìm kiếm phần tử liên quan trong `<form>` cha hoặc toàn tài liệu an toàn cho SSR.
+
+## Các tính năng chính
+
+- **Mở gói phần tử thống nhất (`get()`)** — trích xuất `HTMLInputElement` gốc từ phần tử DOM trực tiếp hoặc từ đối tượng bao chứa thuộc tính `input` hoặc `elementHtml` (tự động mở gói Vue `Ref` qua `unref`).
+- **Xóa giá trị an toàn trên lớp bao (`clear()`)** — kiểm tra `isFunction(element.clear)` trước khi gọi `clear()` trên thành phần bao (như `Mask`), bỏ qua an toàn với phần tử gốc hoặc thuộc tính không phải hàm.
+- **Tìm kiếm ưu tiên trong biểu mẫu và toàn cục (`findByName()`)** — chấp nhận `HTMLInputElement` trực tiếp, thuộc tính `name` hoặc bộ chọn CSS; ưu tiên tìm trong `<form>` cha trước khi tìm toàn cục trên `document` khi `isGlobal` là `true`.
+- **Chống ngoại lệ và đẳng cấu SSR** — bảo vệ mọi truy vấn DOM bằng `isDomRuntime()` và bắt an toàn lỗi `DOMException` khi bộ chọn CSS không hợp lệ.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo trình quản lý phần tử với thuộc tính trường chỉ đọc và Vue `Ref` trỏ đến phần tử nhập liệu hoặc thực thể thành phần bao.
+
+**Tham số:**
+- `props: Readonly<FieldAllProps>` — Thuộc tính của trường.
+- `element: Ref<FieldElementInput>` — Template ref phản hồi trỏ đến `HTMLInputElement`, `HTMLTextAreaElement`, đối tượng expose của thành phần bao hoặc `undefined`.
+
+**Trả về:** `FieldElementInclude` — Thực thể quản lý phần tử trường đã khởi tạo.
+
+```typescript
+import { ref } from 'vue'
+import { FieldElementInclude, type FieldElementInput } from '@dxtmisha/constructor'
+
+const inputRef = ref<FieldElementInput>()
+const elementItem = new FieldElementInclude({ name: 'password' }, inputRef)
+```
+
+### Truy cập phần tử và hành động
+
+- `get(): HTMLInputElement | undefined` — Trả về `HTMLInputElement` gốc được mở gói từ `element.input`, `element.elementHtml` hoặc nút DOM trực tiếp, hoặc `undefined` khi chưa gắn kết.
+- `getElement(): Ref<FieldElementInput>` — Trả về Vue `Ref<FieldElementInput>` ban đầu.
+- `clear(): this` — Gọi `element.clear()` khi ref được bao cung cấp hàm `clear` và trả về `this` để gọi nối tiếp.
+
+### Tìm kiếm phần tử
+
+#### `findByName`
+
+Tìm `HTMLInputElement` đích bằng cách trả về trực tiếp `Element` được truyền vào, tìm `[name="..."]` trong `<form>` cha của phần tử hiện tại và tùy chọn tìm dự phòng bằng `document.querySelector` toàn cục.
+
+**Tham số:**
+- `nameSelectors?: string | HTMLInputElement` — Tên trường (`name`), bộ chọn CSS hoặc thực thể `HTMLInputElement` trực tiếp.
+- `isGlobal: boolean = true` — Có tìm kiếm toàn cục trên `document` khi không tìm thấy trong `<form>` cha hay không.
+
+**Trả về:** `HTMLInputElement | undefined` — Phần tử nhập liệu khớp hoặc `undefined` (bao gồm trong SSR hoặc khi bộ chọn không hợp lệ).
+
+```typescript
+const passwordField = elementItem.findByName('password')
+const formOnlyMatch = elementItem.findByName('confirmPassword', false)
+```
+
+## Kiểu dữ liệu
+
+### FieldElementInput
+
+- `HTMLInputElement | HTMLTextAreaElement | HTMLElement | Record<string, any> | undefined` — Phần tử DOM hoặc đối tượng expose thành phần được lưu trong Vue `Ref`.
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`FieldElementInclude` được đăng ký trong `Input`, `Textarea`, `Checkbox`, `Select`, `InputImage`, `InputPhone`, `InputSearch`, `InputSocial`, `MenuButton` và `MenuChip` qua `DesignLogicAbstract.constructorItems` và chia sẻ cho `FieldValueInclude` cùng `FieldMatchInclude`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldElementInclude,
+  FieldMatchInclude,
+  FieldValueInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    elementItem: {
+      item: FieldElementInclude,
+      parameters: () => [
+        this.props,
+        this.element
+      ]
+    },
+    value: {
+      item: FieldValueInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('elementItem')
+      ]
+    },
+    match: {
+      item: FieldMatchInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('elementItem'),
+        () => this.i('value')
+      ]
+    }
+  }
+}
+```

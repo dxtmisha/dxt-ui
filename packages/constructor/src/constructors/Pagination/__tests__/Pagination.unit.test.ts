@@ -236,7 +236,7 @@ describe('Pagination (unit)', () => {
       // Lazily instantiated after mount -> DesignLogicAbstract triggers onMounted immediately
       const page = pagination.i('page')
       const focusDirection = pagination.i('focusDirection')
-      const pageUnmountSpy = vi.spyOn(page, 'onUnmounted')
+      const pageStopWatchSpy = vi.spyOn(page, 'stopWatch')
       const focusUnmountSpy = vi.spyOn(focusDirection, 'onUnmounted')
 
       props.value = 4
@@ -244,7 +244,7 @@ describe('Pagination (unit)', () => {
       expect(page.value).toBe(4)
 
       unmount()
-      expect(pageUnmountSpy).toHaveBeenCalledTimes(1)
+      expect(pageStopWatchSpy).toHaveBeenCalledTimes(1)
       expect(focusUnmountSpy).toHaveBeenCalledTimes(1)
 
       props.value = 1

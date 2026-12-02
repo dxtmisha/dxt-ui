@@ -1,7 +1,6 @@
 // ai-none
 
 import { watch } from 'vue'
-import type { WatchStopHandle } from 'vue'
 import { DesignLifecycleAbstract, isInput } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -20,7 +19,6 @@ const elementBlockCount = /* #__PURE__ */ new WeakMap<HTMLElement, number>()
  * Класс для управления скрытием элементов вне окна при его открытии.
  */
 export class WindowHidden extends DesignLifecycleAbstract {
-  protected watchOpenEnd?: WatchStopHandle
   protected hidden: boolean = false
   protected blockedElements: HTMLElement[] = []
 
@@ -61,13 +59,15 @@ export class WindowHidden extends DesignLifecycleAbstract {
    * Настройка слушателей жизненного цикла и наблюдателей при монтировании.
    */
   override readonly onMounted = (): void => {
-    this.watchOpenEnd?.()
-    this.watchOpenEnd = watch(
-      [
-        this.open().openEnd,
-        () => Boolean(this.open().isMenu?.value)
-      ],
-      this.update
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        [
+          this.open().openEnd,
+          () => Boolean(this.open().isMenu?.value)
+        ],
+        this.update
+      )
     )
     this.update()
   }
@@ -78,8 +78,7 @@ export class WindowHidden extends DesignLifecycleAbstract {
    * Очистка слушателей жизненного цикла при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.watchOpenEnd?.()
-    this.watchOpenEnd = undefined
+    this.stopWatch()
     this.toShow()
   }
 

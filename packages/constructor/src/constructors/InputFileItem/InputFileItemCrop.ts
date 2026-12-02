@@ -19,9 +19,6 @@ export class InputFileItemCrop extends DesignLifecycleAbstract {
   /** Saved crop coordinates / Сохраненные координаты кадрирования */
   protected readonly value = ref<CropAreaCoordinator | undefined>()
 
-  /** Stop handle for crop prop watcher / Функция остановки наблюдателя за свойством crop */
-  protected stopWatch?: () => void
-
   /**
    * Constructor.
    *
@@ -119,21 +116,13 @@ export class InputFileItemCrop extends DesignLifecycleAbstract {
   override readonly onMounted = (): void => {
     this.updateCoordinator(this.props.value?.crop)
 
-    this.stopWatch?.()
-    this.stopWatch = watch(
-      () => this.props.value?.crop,
-      crop => this.updateCoordinator(crop)
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        () => this.props.value?.crop,
+        crop => this.updateCoordinator(crop)
+      )
     )
-  }
-
-  /**
-   * Cleans up reactive watcher on unmount.
-   *
-   * Очищает реактивный наблюдатель при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = undefined
   }
 
   /**

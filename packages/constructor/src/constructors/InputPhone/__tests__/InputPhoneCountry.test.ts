@@ -140,8 +140,8 @@ describe('InputPhoneCountry', () => {
     expect(country.active.value).toBe('DO')
     expect(country.activeDialCode.value).toBe('DO-1-829')
 
-    country.onUnmounted()
-    data.onUnmounted()
+    country.stopWatch()
+    data.stopWatch()
   })
 
   it('should preserve shared country selection (CA, KZ, BV) on bare prefix and switch on mismatching full number', async () => {
@@ -178,8 +178,8 @@ describe('InputPhoneCountry', () => {
     expect(country.item.value).toBe('BV')
     expect(country.active.value).toBe('BV')
 
-    country.onUnmounted()
-    data.onUnmounted()
+    country.stopWatch()
+    data.stopWatch()
   })
 
   it('should sync countryDefault and country props reactively and clean up on unmount', async () => {
@@ -197,8 +197,8 @@ describe('InputPhoneCountry', () => {
     expect(valueRef.value).toBe(targetPrefix)
     expect(setSpy).toHaveBeenLastCalledWith(targetPrefix)
 
-    country.onUnmounted()
-    data.onUnmounted()
+    country.stopWatch()
+    data.stopWatch()
 
     const { country: propCountry, data: propData, props: propState, valueRef: propValue, onValueSpy, emitCountrySpy } = createCountry(
       { country: 'US' },
@@ -220,8 +220,8 @@ describe('InputPhoneCountry', () => {
     expect(propCountry.item.value).toBe('DE')
     expect(onValueSpy).toHaveBeenCalledTimes(1)
 
-    propCountry.onUnmounted()
-    propData.onUnmounted()
+    propCountry.stopWatch()
+    propData.stopWatch()
   })
 
   it('should enforce countryList restrictions across initialization, selection, prop updates, and shared prefixes', async () => {
@@ -256,8 +256,8 @@ describe('InputPhoneCountry', () => {
     expect(country.item.value).toBe('KZ')
     expect(onValueSpy).toHaveBeenLastCalledWith('7')
 
-    country.onUnmounted()
-    data.onUnmounted()
+    country.stopWatch()
+    data.stopWatch()
 
     const { country: sjCountry, countryList: sjCountryList, data: sjData } = createCountry({ countryList: ['SJ'] }, '4740123456')
     expect(sjCountry.item.value).toBe('SJ')

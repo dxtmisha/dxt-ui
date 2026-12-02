@@ -1,0 +1,106 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/FieldInputCheckInclude - Native Input Validation Helper'/>
+
+# FieldInputCheckInclude Class
+
+The `FieldInputCheckInclude` class in `@dxtmisha/constructor` creates a detached `<input>` element configured with pattern and constraint attributes and runs native HTML5 Constraint Validation against incoming values. It supports text, numeric, checkbox/radio, and file inputs (including `File`, `FileList`, `FieldFileValue`, and pre-populated URLs), maps native `ValidityState` flags to custom messages via `FieldCodeInclude`, routes file assignment errors through `ErrorCenter`, and degrades gracefully in SSR.
+
+## Key Features
+
+- **Native Constraint Validation (`check()` / `checkByInput()`)** — delegates pattern, `required`, `min`, `max`, `step`, `minlength`, `maxlength`, and type validation to a detached `HTMLInputElement`.
+- **Type-Preserving Results** — preserves checked boolean values for `checkbox`/`radio` (preventing HTML's default `'on'` value leak) and numeric values such as `0`.
+- **Rich File Support (`type="file"`)** — validates `FileList`, `File`, `File[]`, `FieldFileValue` (`{ file?: File, value?: string }`), and existing URL strings, synchronizing `DataTransfer` when available and routing DOM errors via `ErrorCenter`.
+- **Custom Error Localization** — integrates optionally with `FieldCodeInclude` (`code?: () => FieldCodeInclude | undefined`) to produce `validityMessage`.
+- **SSR Isomorphism** — relies on `createElement()`, returning `input === undefined` on the server and falling back to `{ group, status: true, value }` without throwing.
+
+## Methods
+
+### Static Utilities
+
+- `FieldInputCheckInclude.getGroupDefault(): string` — Returns the default validation group name (`'check'`).
+
+### Initialization
+
+#### `constructor`
+
+Creates a detached `<input>` element using attributes resolved from `pattern` (string, `FieldPatternElement`, or factory function).
+
+**Parameters:**
+- `pattern: FieldPatternItemOrFunction` — Validation pattern string, partial `HTMLInputElement` attribute map, or factory function.
+- `group: string = FIELD_GROUP_DEFAULT` — Validation group identifier (defaults to `'check'`).
+- `code?: () => FieldCodeInclude | undefined` — Optional lazy getter returning custom error code message resolver.
+
+**Returns:** `FieldInputCheckInclude<Value>` — Initialized validation helper instance.
+
+```typescript
+import { FieldInputCheckInclude } from '@dxtmisha/constructor'
+
+const checker = new FieldInputCheckInclude(
+  { type: 'email', required: true },
+  'check',
+  () => codeInclude
+)
+```
+
+### Validation
+
+#### `check`
+
+Applies `value` to the detached `<input>` according to its type (`checkbox`/`radio`, `file`, or standard string coercion) and returns the normalized `FieldValidationItem`.
+
+**Parameters:**
+- `value: Value` — Value to validate.
+
+**Returns:** `FieldValidationItem` — Validation status, native `validity`, `validationMessage`, optional `validityMessage`, and checked `value`.
+
+```typescript
+const result = checker.check('user@example.com')
+// { group: 'check', input, status: true, validationMessage: '', validity, ... }
+```
+
+#### `checkByInput`
+
+Evaluates `input.checkValidity()` directly on any `HTMLInputElement` or `HTMLTextAreaElement` and builds a `FieldValidationItem`.
+
+**Parameters:**
+- `input: FieldElementDom` — Native `<input>` or `<textarea>` element to validate.
+- `value?: Value` — Optional explicit value to record in the result instead of `input.value`.
+
+**Returns:** `FieldValidationItem` — Validation result built from the element's native `validity`.
+
+```typescript
+const result = checker.checkByInput(nativeInputElement)
+```
+
+## Types
+
+### FieldInputCheckListInclude
+
+- `Record<string, FieldInputCheckInclude>` — Dictionary mapping mask or field group names to `FieldInputCheckInclude` instances (used by `MaskPattern`).
+
+### FieldPatternItemOrFunction
+
+- `string | Partial<HTMLInputElement> | ((item?: FieldMasks) => string | Partial<HTMLInputElement>)` — Supported pattern/attribute source accepted by the constructor.
+
+## Orchestrator Integration Architecture
+
+`FieldInputCheckInclude` is created lazily on the client by `FieldValidationInclude` (for standard field validation) and `MaskPattern` (per mask group), while its static `getGroupDefault()` provides the canonical `'check'` group key across `FieldValidationInclude`, `FieldMatchInclude`, `InputPhoneValidation`, `MaskValidation`, and `MaskValue`:
+
+```typescript
+import { computed } from 'vue'
+import { isDomRuntime } from '@dxtmisha/functional'
+import { FieldInputCheckInclude } from '@dxtmisha/constructor'
+
+const inputChecker = computed(() => {
+  if (isDomRuntime()) {
+    return new FieldInputCheckInclude(
+      attributes.listForCheck,
+      FieldInputCheckInclude.getGroupDefault(),
+      () => codeInclude
+    )
+  }
+
+  return undefined
+})
+```

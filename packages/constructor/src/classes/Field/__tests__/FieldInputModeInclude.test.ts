@@ -1,70 +1,123 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
+import { createSSRApp, defineComponent, h, reactive } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+
 import { FieldInputModeInclude } from '../FieldInputModeInclude'
+import type { FieldAllProps, FieldType } from '../../../types/fieldTypes'
 
 describe('FieldInputModeInclude', () => {
-  it('should return inputMode from props if provided', () => {
-    const inputMode = new FieldInputModeInclude({ type: 'number', inputMode: 'text' })
+  describe('Standard functional requirements (Happy path & Exhaustive FieldType mapping)', () => {
+    it('should preserve constructor and getter types', () => {
+      const inputMode = new FieldInputModeInclude({ type: 'email' })
 
-    expect(inputMode.item).toBe('text')
-  })
-
-  it('should resolve default inputMode based on type', () => {
-    const inputModeSearch = new FieldInputModeInclude({ type: 'search' })
-    expect(inputModeSearch.item).toBe('search')
-
-    const inputModeNumber = new FieldInputModeInclude({ type: 'number' })
-    expect(inputModeNumber.item).toBe('numeric')
-
-    const inputModeCurrency = new FieldInputModeInclude({ type: 'currency' })
-    expect(inputModeCurrency.item).toBe('decimal')
-
-    const inputModeTel = new FieldInputModeInclude({ type: 'tel' })
-    expect(inputModeTel.item).toBe('tel')
-
-    const inputModeUrl = new FieldInputModeInclude({ type: 'url' })
-    expect(inputModeUrl.item).toBe('url')
-
-    const inputModeEmail = new FieldInputModeInclude({ type: 'email' })
-    expect(inputModeEmail.item).toBe('email')
-
-    const inputModeText = new FieldInputModeInclude({ type: 'text' })
-    expect(inputModeText.item).toBeUndefined()
-  })
-
-  it('should return autocomplete from props if provided', () => {
-    const inputMode = new FieldInputModeInclude({ type: 'email', autocomplete: 'username' })
-
-    expect(inputMode.autocomplete).toBe('username')
-  })
-
-  it('should resolve default autocomplete based on type', () => {
-    const autocompleteSearch = new FieldInputModeInclude({ type: 'search' })
-    expect(autocompleteSearch.autocomplete).toBe('off')
-
-    const autocompleteDate = new FieldInputModeInclude({ type: 'date' })
-    expect(autocompleteDate.autocomplete).toBe('off')
-
-    const autocompleteCurrency = new FieldInputModeInclude({ type: 'currency' })
-    expect(autocompleteCurrency.autocomplete).toBe('off')
-
-    const autocompletePassword = new FieldInputModeInclude({ type: 'password' })
-    expect(autocompletePassword.autocomplete).toBe('new-password')
-
-    const autocompleteText = new FieldInputModeInclude({ type: 'text' })
-    expect(autocompleteText.autocomplete).toBeUndefined()
-  })
-
-  it('should handle empty props when type is not provided', () => {
-    const inputMode = new FieldInputModeInclude({})
-    expect(inputMode.item).toBeUndefined()
-    expect(inputMode.autocomplete).toBeUndefined()
-
-    const inputModeWithProps = new FieldInputModeInclude({
-      inputMode: 'search',
-      autocomplete: 'off'
+      expectTypeOf(inputMode.item).toEqualTypeOf<string | undefined>()
+      expectTypeOf(inputMode.autocomplete).toEqualTypeOf<string | undefined>()
     })
-    expect(inputModeWithProps.item).toBe('search')
-    expect(inputModeWithProps.autocomplete).toBe('off')
+
+    it.each<[FieldType, string | undefined, string | undefined]>([
+      ['text', undefined, undefined],
+      ['search', 'search', 'off'],
+      ['number', 'numeric', undefined],
+      ['number-format', 'decimal', 'off'],
+      ['currency', 'decimal', 'off'],
+      ['email', 'email', 'email'],
+      ['password', undefined, 'new-password'],
+      ['datetime', 'numeric', 'off'],
+      ['date', 'numeric', 'off'],
+      ['year-month', 'numeric', 'off'],
+      ['time', 'numeric', 'off'],
+      ['hour-minute', 'numeric', 'off'],
+      ['tel', 'tel', 'tel'],
+      ['url', 'url', 'url'],
+      ['checkbox', undefined, undefined],
+      ['radio', undefined, undefined]
+    ])('should resolve defaults for type="%s" -> inputMode=%s, autocomplete=%s', (type, expectedInputMode, expectedAutocomplete) => {
+      const instance = new FieldInputModeInclude({ type })
+
+      expect(instance.item).toBe(expectedInputMode)
+      expect(instance.autocomplete).toBe(expectedAutocomplete)
+    })
+
+    it('should prioritize explicit inputMode and autocomplete props over type defaults', () => {
+      const instance = new FieldInputModeInclude({
+        type: 'number',
+        inputMode: 'decimal',
+        autocomplete: 'postal-code'
+      })
+
+      expect(instance.item).toBe('decimal')
+      expect(instance.autocomplete).toBe('postal-code')
+
+      const noneInstance = new FieldInputModeInclude({
+        type: 'email',
+        inputMode: 'none',
+        autocomplete: 'username'
+      })
+
+      expect(noneInstance.item).toBe('none')
+      expect(noneInstance.autocomplete).toBe('username')
+    })
+
+    it('should reflect reactive prop changes dynamically', () => {
+      const props = reactive<FieldAllProps>({ type: 'text' })
+      const instance = new FieldInputModeInclude(props)
+
+      expect(instance.item).toBeUndefined()
+      expect(instance.autocomplete).toBeUndefined()
+
+      props.type = 'password'
+      expect(instance.item).toBeUndefined()
+      expect(instance.autocomplete).toBe('new-password')
+
+      props.autocomplete = 'current-password'
+      expect(instance.autocomplete).toBe('current-password')
+
+      props.inputMode = 'numeric'
+      expect(instance.item).toBe('numeric')
+    })
+  })
+
+  describe('Boundary values and empty inputs', () => {
+    it('should handle empty props and fall back to type defaults on empty override strings', () => {
+      const emptyInstance = new FieldInputModeInclude({})
+      expect(emptyInstance.item).toBeUndefined()
+      expect(emptyInstance.autocomplete).toBeUndefined()
+
+      const emptyOverride = new FieldInputModeInclude({
+        type: 'email',
+        inputMode: '',
+        autocomplete: ''
+      })
+      expect(emptyOverride.item).toBe('email')
+      expect(emptyOverride.autocomplete).toBe('email')
+    })
+
+    it('should respect explicit overrides even when type is omitted', () => {
+      const instance = new FieldInputModeInclude({
+        inputMode: 'search',
+        autocomplete: 'off'
+      })
+
+      expect(instance.item).toBe('search')
+      expect(instance.autocomplete).toBe('off')
+    })
+  })
+
+  describe('SSR isomorphism', () => {
+    it('should resolve inputMode and autocomplete deterministically during SSR', async () => {
+      const TestComponent = defineComponent({
+        setup() {
+          const instance = new FieldInputModeInclude({ type: 'tel' })
+          return () => h('input', {
+            inputmode: instance.item,
+            autocomplete: instance.autocomplete
+          })
+        }
+      })
+
+      const html = await renderToString(createSSRApp(TestComponent))
+      expect(html).toBe('<input inputmode="tel" autocomplete="tel">')
+    })
   })
 })

@@ -22,13 +22,6 @@ import type { FieldAllProps, FieldBasicEmits, FieldValidationItem } from '../../
  * и синхронизируя отдельные модели `v-model:e164` и `v-model:digits`.
  */
 export class InputPhoneEvent extends FieldEventInclude {
-  /** Cleanup function for main value model watcher / Функция очистки наблюдателя основной модели */
-  protected watchValueStop?: () => void
-  /** Cleanup function for e164 model watcher / Функция очистки наблюдателя модели e164 */
-  protected watchE164Stop?: () => void
-  /** Cleanup function for digits model watcher / Функция очистки наблюдателя модели digits */
-  protected watchDigitsStop?: () => void
-
   /**
    * Constructor
    *
@@ -66,33 +59,27 @@ export class InputPhoneEvent extends FieldEventInclude {
 
   /** Callback after component mounting / Обработчик после монтирования компонента */
   override readonly onMounted = (): void => {
-    this.resetWatch()
-
-    this.watchValueStop = watch(
-      this.value().itemByFull,
-      (newValue) => {
-        this.model.emit(newValue)
-      }
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        this.value().itemByFull,
+        (newValue) => {
+          this.model.emit(newValue)
+        }
+      ),
+      watch(
+        this.data().e164,
+        (newValue) => {
+          this.modelE164?.().emit(newValue)
+        }
+      ),
+      watch(
+        this.data().digits,
+        (newValue) => {
+          this.modelDigits?.().emit(newValue)
+        }
+      )
     )
-
-    this.watchE164Stop = watch(
-      this.data().e164,
-      (newValue) => {
-        this.modelE164?.().emit(newValue)
-      }
-    )
-
-    this.watchDigitsStop = watch(
-      this.data().digits,
-      (newValue) => {
-        this.modelDigits?.().emit(newValue)
-      }
-    )
-  }
-
-  /** Callback after component unmounting / Обработчик после размонтирования компонента */
-  override readonly onUnmounted = (): void => {
-    this.resetWatch()
   }
 
   /**
@@ -122,19 +109,5 @@ export class InputPhoneEvent extends FieldEventInclude {
         ...this.props.detail
       }
     }
-  }
-
-  /**
-   * Stops active model watchers.
-   *
-   * Останавливает активные наблюдатели моделей.
-   */
-  protected resetWatch(): void {
-    this.watchValueStop?.()
-    this.watchValueStop = undefined
-    this.watchE164Stop?.()
-    this.watchE164Stop = undefined
-    this.watchDigitsStop?.()
-    this.watchDigitsStop = undefined
   }
 }

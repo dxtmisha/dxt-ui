@@ -1,0 +1,68 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/FieldVisibilityInclude - Password Visibility Manager'/>
+
+# FieldVisibilityInclude Class
+
+The `FieldVisibilityInclude` class in `@dxtmisha/constructor` manages the reactive password visibility state for input field components. It provides an isolated boolean flag (`item`) initialized to `false` (hidden by default) and a chainable `toggle()` action used by `InputPassword` and `FieldTypeInclude` to reveal or mask password values.
+
+## Key Features
+
+- **Fail-Closed Default State** — initializes `item` (`Ref<boolean>`) to `false`, keeping password inputs masked until explicitly toggled.
+- **Vue 3 Reactivity** — exposes `readonly item` as a Vue `Ref<boolean>` so computed properties such as `FieldTypeInclude.item` and `InputPassword.icon` react automatically.
+- **Chainable Action API** — `toggle()` flips the visibility flag and returns `this` for fluent chaining.
+- **SSR-Safe & Isolated** — stores no module-level shared state and accesses no browser globals, ensuring clean per-request isolation during SSR.
+
+## Methods
+
+### Properties
+
+- `readonly item: Ref<boolean>` — Reactive visibility flag (`false` = hidden/masked, `true` = visible/revealed).
+
+### `toggle`
+
+Toggles the password visibility state between `false` and `true`.
+
+**Parameters:**
+None.
+
+**Returns:** `this` — The current `FieldVisibilityInclude` instance for method chaining.
+
+```typescript
+import { FieldTypeInclude, FieldVisibilityInclude } from '@dxtmisha/constructor'
+
+const visibility = new FieldVisibilityInclude()
+const fieldType = new FieldTypeInclude({ type: 'password' }, () => visibility)
+
+fieldType.item // 'password'
+
+visibility.toggle()
+fieldType.item // 'text'
+
+visibility.toggle()
+fieldType.item // 'password'
+```
+
+## Integration Architecture
+
+In `Input` and custom field orchestrators, `FieldVisibilityInclude` is registered in `constructorItems` and injected into both `FieldTypeInclude` (to switch the `<input>` type between `'password'` and `'text'`) and `InputPassword` (to render the toggle icon and handle click actions):
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { FieldTypeInclude, FieldVisibilityInclude } from '@dxtmisha/constructor'
+
+export class CustomPasswordInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    type: {
+      item: FieldTypeInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('visibility')
+      ]
+    },
+    visibility: {
+      item: FieldVisibilityInclude
+    }
+  }
+}
+```

@@ -1,0 +1,95 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/FieldCodeInclude - Phân giải mã lỗi xác thực'/>
+
+# Lớp FieldCodeInclude
+
+Lớp `FieldCodeInclude` trong `@dxtmisha/constructor` phân giải thông báo lỗi xác thực tùy chỉnh được cấu hình qua `props.validationCode` từ đối tượng `ValidityState` của trình duyệt. Lớp hỗ trợ cả chuỗi lỗi toàn cục duy nhất lẫn bản đồ ánh xạ theo từng cờ `ValidityState`, duyệt chính xác các getter trên prototype của Web IDL `ValidityState`.
+
+## Các tính năng chính
+
+- **Hỗ trợ chuỗi toàn cục và bản đồ cờ lỗi** — trả về trực tiếp chuỗi `validationCode` cho mọi trạng thái không hợp lệ, hoặc tra cứu thông báo tương ứng trong `FieldValidityCodeItem` (`valueMissing`, `typeMismatch`, `patternMismatch`, `tooShort`, `tooLong`, `rangeUnderflow`, `rangeOverflow`, `stepMismatch`, `badInput`, `customError`).
+- **Tương thích Web IDL `ValidityState`** — duyệt `state` bằng `for...in` kết hợp kiểm tra chặt `=== true` để đọc chính xác các getter khai báo trên prototype của `HTMLInputElement.validity` thực tế.
+- **Xử lý nhiều cờ đồng thời và an toàn prototype** — bỏ qua mục `undefined` trong bản đồ để khớp cờ hoạt động tiếp theo, kiểm tra khóa riêng bằng `hasKey` và bảo vệ trước giá trị runtime không phải đối tượng.
+- **Kiểu trạng thái một phần linh hoạt** — chấp nhận `Readonly<Partial<ValidityState>>`, hỗ trợ cả `HTMLInputElement.validity` gốc lẫn đối tượng kiểm thử nhẹ mà không cần ép kiểu.
+- **Đẳng cấu SSR** — không phụ thuộc DOM trình duyệt và thực thi nhất quán trong Node.js SSR.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo trình phân giải thông báo lỗi với thuộc tính trường chỉ đọc chứa `validationCode`.
+
+**Tham số:**
+- `props: Readonly<FieldAllProps>` — Thuộc tính trường chứa chuỗi hoặc bản đồ `validationCode` tùy chọn.
+
+**Trả về:** `FieldCodeInclude` — Thực thể phân giải mã lỗi đã khởi tạo.
+
+```typescript
+import { FieldCodeInclude } from '@dxtmisha/constructor'
+
+const codeInclude = new FieldCodeInclude({
+  validationCode: {
+    valueMissing: 'Trường này là bắt buộc',
+    typeMismatch: 'Vui lòng nhập email hợp lệ'
+  }
+})
+```
+
+### Phân giải thông báo lỗi
+
+#### `get`
+
+Phân giải thông báo lỗi tùy chỉnh cho `ValidityState` không hợp lệ. Trả về `undefined` khi thiếu `state`, `state.valid` là `true`, không có `props.validationCode` hoặc không có cờ hoạt động nào khớp với thông báo chuỗi đã cấu hình.
+
+**Tham số:**
+- `state?: Readonly<Partial<ValidityState>>` — Đối tượng `HTMLInputElement.validity` gốc hoặc trạng thái hợp lệ một phần.
+
+**Trả về:** `string | undefined` — Chuỗi thông báo lỗi tùy chỉnh (bao gồm cả chuỗi rỗng `''` tường minh trong chế độ bản đồ) hoặc `undefined`.
+
+```typescript
+const message = codeInclude.get(inputElement.validity)
+```
+
+## Kiểu dữ liệu
+
+### FieldValidityCodeItem
+
+- `[K in keyof ValidityState]?: string` — Bản đồ ánh xạ các cờ lỗi `ValidityState` sang thông báo tùy chỉnh.
+
+### FieldValidityCode
+
+- `string | FieldValidityCodeItem` — Chuỗi lỗi toàn cục hoặc bản đồ thông báo theo cờ truyền qua `props.validationCode`.
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`FieldCodeInclude` được đăng ký trong các lớp điều phối trường (`Input`, `Textarea`, `Checkbox`, `Select`, `InputImage`, `InputPhone`, `SliderField`) qua `DesignLogicAbstract.constructorItems` và được sử dụng lười bởi `FieldValidationInclude` cùng `FieldInputCheckInclude`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldCodeInclude,
+  FieldValidationInclude
+} from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    code: {
+      item: FieldCodeInclude,
+      parameters: () => [this.props]
+    },
+    validation: {
+      item: FieldValidationInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('attributes'),
+        () => this.i('value'),
+        () => this.i('change'),
+        () => this.i('code')
+      ]
+    }
+  }
+}
+```

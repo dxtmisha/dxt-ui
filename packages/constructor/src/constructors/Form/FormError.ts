@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref, watch, type WatchStopHandle } from 'vue'
+import { ref, watch } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 import { isFunction } from '@dxtmisha/functional-basic'
 
@@ -21,9 +21,6 @@ export class FormError extends DesignLifecycleAbstract {
 
   /** Reactive map of error messages by field name / Реактивная карта сообщений об ошибках по именам полей */
   readonly errors = ref<Record<string, string>>({})
-
-  /** Cleanup handle for reactive elements watcher / Обработчик остановки реактивного наблюдателя элементов */
-  protected stopWatch?: WatchStopHandle
 
   /**
    * Constructor for FormError.
@@ -118,29 +115,21 @@ export class FormError extends DesignLifecycleAbstract {
   override readonly onMounted = (): void => {
     this.update()
 
-    this.stopWatch?.()
-    this.stopWatch = watch(
-      [
-        () => this.props.native,
-        () => this.props.native
-          ? this.native().item.value
-          : this.elements().item.value
-      ],
-      () => {
-        this.update()
-      },
-      { deep: true }
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        [
+          () => this.props.native,
+          () => this.props.native
+            ? this.native().item.value
+            : this.elements().item.value
+        ],
+        () => {
+          this.update()
+        },
+        { deep: true }
+      )
     )
-  }
-
-  /**
-   * Stops watching active element lists on unmount.
-   *
-   * Останавливает наблюдение за активными списками элементов при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = undefined
   }
 
   /**

@@ -1,0 +1,90 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/FieldTypeInclude - Определение типа ввода поля'/>
+
+# Класс FieldTypeInclude
+
+Класс `FieldTypeInclude` в пакете `@dxtmisha/constructor` вычисляет фактический тип ввода (`FieldType`) на основе свойств поля: переключает `password` на `text` при активной видимости пароля и нормализует неподдерживаемые или не заданные типы к `text`.
+
+## Ключевые особенности
+
+- **Переключение видимости пароля** — динамически преобразует `type="password"` в `'text'` при активном состоянии `FieldVisibilityInclude` и возвращает `'password'` при скрытии.
+- **Ленивое обращение по короткой схеме** — вызывает необязательный колбэк `visibility` только при `props.type === 'password'`, не инициируя лишних зависимостей для остальных типов полей.
+- **Безопасная нормализация и фолбэк** — приводит `'checkbox'`, `'radio'`, `undefined` и пустые строки к `'text'`, защищая текстовые конструкторы полей от некорректных нативных элементов.
+- **Лёгкий реактивный геттер** — напрямую считывает `props.type` и `visibility?.()?.item.value` внутри стандартного TypeScript-геттера, бесшовно интегрируясь с реактивностью Vue без накладных расходов `computed`.
+- **Отсутствие runtime-зависимостей и SSR-изоморфность** — использует исключительно `import type`, не обращается к браузерному DOM, гарантирует детерминированность в Node.js SSR и полный tree-shaking.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует класс вычисления типа ввода с неизменяемыми свойствами поля и необязательным ленивым колбэком для получения состояния видимости пароля.
+
+**Параметры:**
+- `props: Readonly<FieldAllProps>` — Свойства поля с настроенным значением `type`.
+- `visibility?: () => FieldVisibilityInclude | undefined` — Необязательный колбэк-геттер, возвращающий экземпляр `FieldVisibilityInclude` (или `undefined`).
+
+**Возвращает:** `FieldTypeInclude` — Инициализированный экземпляр класса определения типа ввода.
+
+```typescript
+import { FieldTypeInclude, FieldVisibilityInclude } from '@dxtmisha/constructor'
+
+const visibility = new FieldVisibilityInclude()
+const fieldType = new FieldTypeInclude(
+  { type: 'password' },
+  () => visibility
+)
+```
+
+### Определение типа
+
+- `get item(): FieldType` — Возвращает вычисленный `FieldType`: `'text'`, если `props.type` равен `'checkbox'`, `'radio'`, пуст/не задан или равен `'password'` при активной видимости; иначе возвращает `props.type`.
+
+## Типы
+
+### FieldType
+
+Объединение поддерживаемых типов поля, экспортируемое из `@dxtmisha/constructor`:
+
+- `'text' | 'search' | 'number' | 'number-format' | 'currency' | 'email' | 'password' | 'datetime' | 'date' | 'year-month' | 'time' | 'hour-minute' | 'tel' | 'url' | 'checkbox' | 'radio'`
+
+### FieldAllProps (используемое свойство)
+
+- `type?: FieldType` — Заданный тип ввода, переданный в конструктор поля.
+
+## Архитектура интеграции с оркестратором
+
+`FieldTypeInclude` регистрируется в `Input` через `DesignLogicAbstract.constructorItems` и лениво используется в `FieldAttributesInclude`, `FieldArrowInclude` и `MaskInclude`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldAttributesInclude,
+  FieldTypeInclude,
+  FieldVisibilityInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    visibility: {
+      item: FieldVisibilityInclude
+    },
+    type: {
+      item: FieldTypeInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('visibility')
+      ]
+    },
+    attributes: {
+      item: FieldAttributesInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('type')
+      ]
+    }
+  }
+}
+```

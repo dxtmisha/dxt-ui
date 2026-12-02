@@ -29,15 +29,6 @@ export class InputPhoneCountry extends DesignLifecycleAbstract {
   /** Selected country code ref / Ссылка на выбранный код страны */
   readonly item = ref<string>(Geo.getCountry())
 
-  /** Cleanup function for active country watcher / Функция очистки наблюдателя active */
-  protected watchActiveStop?: () => void
-  /** Cleanup function for country prop watcher / Функция очистки наблюдателя свойства country */
-  protected watchPropStop?: () => void
-  /** Cleanup function for countryDefault watcher / Функция очистки наблюдателя countryDefault */
-  protected watchDefaultStop?: () => void
-  /** Cleanup function for allowed country list watcher / Функция очистки наблюдателя разрешённых стран */
-  protected watchAllowedStop?: () => void
-
   /**
    * Constructor
    *
@@ -158,7 +149,7 @@ export class InputPhoneCountry extends DesignLifecycleAbstract {
 
   /** Callback after component mounting / Обработчик после монтирования компонента */
   override readonly onMounted = (): void => {
-    this.resetWatch()
+    this.stopWatch()
     this.updateDefault()
     this.update()
 
@@ -171,27 +162,24 @@ export class InputPhoneCountry extends DesignLifecycleAbstract {
       this.modelCountry?.().emit(this.active.value)
     }
 
-    this.watchActiveStop = watch(
-      this.active,
-      country => this.modelCountry?.().emit(country)
+    this.registerWatch(
+      watch(
+        this.active,
+        country => this.modelCountry?.().emit(country)
+      ),
+      watch(
+        () => this.props.country ?? this.props.modelCountry,
+        country => this.updateByProp(country)
+      ),
+      watch(
+        () => this.props.countryDefault,
+        () => this.updateDefault()
+      ),
+      watch(
+        this.list().item,
+        () => this.updateByAllowed()
+      )
     )
-    this.watchPropStop = watch(
-      () => this.props.country ?? this.props.modelCountry,
-      country => this.updateByProp(country)
-    )
-    this.watchDefaultStop = watch(
-      () => this.props.countryDefault,
-      () => this.updateDefault()
-    )
-    this.watchAllowedStop = watch(
-      this.list().item,
-      () => this.updateByAllowed()
-    )
-  }
-
-  /** Callback after component unmounting / Обработчик после размонтирования компонента */
-  override readonly onUnmounted = (): void => {
-    this.resetWatch()
   }
 
   /**
@@ -329,21 +317,5 @@ export class InputPhoneCountry extends DesignLifecycleAbstract {
       this.value().set(this.toPhone(countryDefault))
       this.value().setFull(false)
     }
-  }
-
-  /**
-   * Stops and resets active country watchers.
-   *
-   * Останавливает и сбрасывает активные наблюдатели страны.
-   */
-  protected resetWatch(): void {
-    this.watchActiveStop?.()
-    this.watchActiveStop = undefined
-    this.watchPropStop?.()
-    this.watchPropStop = undefined
-    this.watchDefaultStop?.()
-    this.watchDefaultStop = undefined
-    this.watchAllowedStop?.()
-    this.watchAllowedStop = undefined
   }
 }

@@ -5,6 +5,7 @@ import {
   executeFunctionRef,
   getLength,
   isFilled,
+  isFunction,
   type NumberOrStringOrBoolean,
   type RefOrNormal,
   type RefOrNormalOrFunction,
@@ -48,8 +49,8 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
    * @param isZeroTrue flag or function treating numeric 0 and string '0' as filled values / флаг или функция, позволяющая считать числовой 0 и строку '0' заполненными значениями
    */
   constructor(
-    protected readonly props: FieldValueProps<Value> & { valueVariant?: NumberOrStringOrBoolean },
-    protected readonly element?: () => FieldElementInclude,
+    protected readonly props: Readonly<FieldValueProps<Value> & { valueVariant?: NumberOrStringOrBoolean }>,
+    protected readonly element?: () => FieldElementInclude | undefined,
     protected readonly original?: RefOrNormal<Value>,
     protected readonly isMultiple: RefOrNormalOrFunction<boolean | undefined> = true,
     protected readonly isValueVariant: RefOrNormalOrFunction<boolean | undefined> = false,
@@ -169,23 +170,29 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
    * @param value changeable value / изменяемое значение
    * @returns current instance / текущий экземпляр
    */
-  set(value: any): this {
-    if (this.isDifference(value)) {
+  set(value: unknown): this {
+    const multiple = Boolean(executeFunctionRef(this.isMultiple) && this.props.multiple)
+
+    if (
+      multiple
+      || this.isDifference(value)
+    ) {
       this.item.value = setValues(
         this.item.value,
-        value,
+        value as Value,
         {
-          multiple: executeFunctionRef(this.isMultiple) ? this.props.multiple : false,
+          multiple,
           maxlength: toNumber(this.props.maxlength)
         }
       ) as Value
 
-      const element = this.element?.().getElement()
+      const element = this.element?.()?.getElement()
 
       if (
         element
         && element.value
         && 'setValue' in element.value
+        && isFunction(element.value.setValue)
       ) {
         element.value.setValue(this.item.value)
       }
@@ -201,25 +208,33 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
    * @param eventValue event object or values / объект события или значения
    * @returns current instance / текущий экземпляр
    */
-  setByEvent(eventValue: Event | Record<string, any> | any): this {
+  setByEvent(eventValue: unknown): this {
     switch (typeof eventValue) {
       case 'object':
         if (eventValue) {
+          const data = eventValue as Record<string, unknown>
+
           if (
-            'value' in eventValue
-            && eventValue.value !== undefined
+            'value' in data
+            && data.value !== undefined
           ) {
-            this.set(eventValue.value)
-          } else if ('target' in eventValue) {
-            this.setByTarget(eventValue.target as HTMLInputElement)
+            this.set(data.value)
+          } else if ('target' in data) {
+            this.setByTarget(data.target as HTMLInputElement | null | undefined)
           }
 
-          if ('hasEdit' in eventValue) {
-            this.setHasEdit(eventValue.hasEdit)
+          if (
+            'hasEdit' in data
+            && data.hasEdit !== undefined
+          ) {
+            this.setHasEdit(Boolean(data.hasEdit))
           }
 
-          if ('isFull' in eventValue) {
-            this.setFull(eventValue.isFull)
+          if (
+            'isFull' in data
+            && data.isFull !== undefined
+          ) {
+            this.setFull(Boolean(data.isFull))
           }
         }
 
@@ -239,12 +254,16 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
    * @param target selected element / выбранный элемент
    * @returns current instance / текущий экземпляр
    */
-  setByTarget(target: HTMLInputElement): this {
-    return this.set(
-      this.isCheckbox(target)
-        ? target.checked
-        : target.value
-    )
+  setByTarget(target?: HTMLInputElement | null): this {
+    if (target) {
+      return this.set(
+        this.isCheckbox(target)
+          ? target.checked
+          : target.value
+      )
+    }
+
+    return this
   }
 
   /**
@@ -255,9 +274,13 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
    * @returns current instance / текущий экземпляр
    */
   setByChecked(event: Event): this {
-    const input = event.target as HTMLInputElement
+    const input = event.target as HTMLInputElement | null
 
-    return this.set(input.checked)
+    if (input) {
+      return this.set(input.checked)
+    }
+
+    return this
   }
 
   /**
@@ -268,10 +291,15 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
    * @returns current instance / текущий экземпляр
    */
   setByRadio(event: Event): this {
-    const input = event.target as HTMLInputElement
-    const value = input.checked ? input.value : ''
+    const input = event.target as HTMLInputElement | null
 
-    return this.set(value)
+    if (input) {
+      const value = input.checked ? input.value : ''
+
+      return this.set(value)
+    }
+
+    return this
   }
 
   /**
@@ -282,7 +310,7 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
    * @returns current instance / текущий экземпляр
    */
   readonly setValueByRadio = (
-    value: any
+    value: unknown
   ): this => {
     return this.set(value === this.props.valueVariant)
   }
@@ -321,12 +349,12 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
   /**
    * Clear all values to the original ones.
    *
-   * Очисти все значения до оригинальных.
+   * Очищает все значения до оригинальных.
    * @returns current instance / текущий экземпляр
    */
   clear(): this {
     this.item.value = unref(this.original)
-    this.element?.().clear()
+    this.element?.()?.clear()
 
     this.hasEdit.value = false
     this.isFull.value = true
@@ -359,12 +387,21 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
     }
   }
 
-  /** Callback after component mounting / Обработчик после монтирования компонента */
+  /**
+   * Lifecycle hook executed after component mounting.
+   * Starts watching external value/modelValue props for synchronization.
+   *
+   * Хук жизненного цикла, выполняемый после монтирования компонента.
+   * Запускает наблюдение за внешними пропсами value/modelValue для синхронизации.
+   */
   override readonly onMounted = (): void => {
-    watch([
-      () => this.props.value,
-      () => this.props.modelValue
-    ], this.update)
+    this.stopWatch()
+    this.registerWatch(
+      watch([
+        () => this.props.value,
+        () => this.props.modelValue
+      ], this.update)
+    )
   }
 
   /**
@@ -386,9 +423,9 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
    * @returns true if there is difference / true, если значения различаются
    */
   protected isDifference(
-    value: any = this.getOriginal()
+    value: unknown = this.getOriginal()
   ): boolean {
-    return this.string !== anyToString(value)
+    return this.toCompareString(this.item.value) !== this.toCompareString(value)
   }
 
   /**
@@ -399,7 +436,20 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
    * @returns true if value is edited / true, если значение редактируется
    */
   protected isEdit(value?: Value): boolean {
-    return value !== undefined && anyToString(value) !== this.string
+    return value !== undefined && this.isDifference(value)
+  }
+
+  /**
+   * Checks whether a prop value is explicitly provided (truthy, numeric including 0, or boolean including false).
+   *
+   * Проверяет, задано ли значение пропса явно (истинное, числовое включая 0 или булево включая false).
+   * @param value value to check / проверяемое значение
+   * @returns true if value should be used as original / true, если значение следует использовать как исходное
+   */
+  protected isOriginalValue(value: unknown): boolean {
+    return Boolean(value)
+      || typeof value === 'number'
+      || typeof value === 'boolean'
   }
 
   /**
@@ -408,20 +458,12 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
    * Возвращает оригинальное значение.
    * @returns original value / оригинальное значение
    */
-  protected getOriginal(): any {
-    if (
-      this.props.value
-      || typeof this.props.value === 'number'
-      || typeof this.props.value === 'boolean'
-    ) {
+  protected getOriginal(): Value | undefined {
+    if (this.isOriginalValue(this.props.value)) {
       return this.props.value
     }
 
-    if (
-      this.props.modelValue
-      || typeof this.props.modelValue === 'number'
-      || typeof this.props.modelValue === 'boolean'
-    ) {
+    if (this.isOriginalValue(this.props.modelValue)) {
       return this.props.modelValue
     }
 
@@ -439,6 +481,34 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
       || this.isEdit(this.props.modelValue)
     ) {
       this.setToOriginal()
+      return
     }
+
+    if (
+      this.props.value === undefined
+      && this.props.modelValue === undefined
+      && this.isFull.value
+    ) {
+      const original = this.getOriginal()
+
+      if (this.isDifference(original)) {
+        this.item.value = original
+      }
+    }
+  }
+
+  /**
+   * Converts a value to a lossless comparison string preserving whitespace, arrays, and booleans.
+   *
+   * Преобразует значение в точную строку сравнения с сохранением пробелов, массивов и булевых значений.
+   * @param value value to convert / значение для преобразования
+   * @returns comparison string / строка сравнения
+   */
+  protected toCompareString(value: unknown): string {
+    return anyToString(value, {
+      isArrayString: false,
+      isBooleanString: true,
+      trim: false
+    })
   }
 }

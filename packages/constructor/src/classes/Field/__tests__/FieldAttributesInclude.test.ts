@@ -1,130 +1,259 @@
-// @vitest-environment jsdom
-import { describe, it, expect } from 'vitest'
+// @vitest-environment node
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { createSSRApp, defineComponent, h, reactive, ref } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+
 import { FieldAttributesInclude } from '../FieldAttributesInclude'
 import { FieldTypeInclude } from '../FieldTypeInclude'
 import { FieldPatternInclude } from '../FieldPatternInclude'
 import { FieldInputModeInclude } from '../FieldInputModeInclude'
+import type { FieldAllProps, FieldType } from '../../../types/fieldTypes'
 
 describe('FieldAttributesInclude', () => {
-  it('should compile basic validation attributes list even without explicit undefined keys in props', () => {
-    const type = new FieldTypeInclude({ type: 'email' })
-    const pattern = new FieldPatternInclude({ pattern: '[a-z]+' })
-    const attrs = new FieldAttributesInclude(
-      { name: 'my-input', required: true },
-      () => type,
-      () => pattern
-    )
-
-    expect(attrs.list.type).toBe('email')
-    expect(attrs.list.name).toBe('my-input')
-    expect(attrs.list.required).toBe(true)
-    expect(attrs.list.pattern).toBe('[a-z]+')
+  afterEach(() => {
+    vi.restoreAllMocks()
   })
 
-  it('should fallback to raw props and typeDefault when type, pattern, and inputMode helpers are omitted', () => {
-    const attrs = new FieldAttributesInclude({
-      type: 'tel',
-      pattern: '\\d+',
-      inputMode: 'numeric',
-      autocomplete: 'tel',
-      capture: 'environment'
+  describe('Standard functional requirements (Happy path & Usage scenarios)', () => {
+    it('should compile basic validation attributes list even without explicit undefined keys in props', () => {
+      const type = new FieldTypeInclude({ type: 'email' })
+      const pattern = new FieldPatternInclude({ pattern: '[a-z]+' })
+      const attributes = new FieldAttributesInclude(
+        { name: 'my-input', required: true },
+        () => type,
+        () => pattern
+      )
+
+      expect(attributes.list.type).toBe('email')
+      expect(attributes.list.name).toBe('my-input')
+      expect(attributes.list.required).toBe(true)
+      expect(attributes.list.pattern).toBe('[a-z]+')
+      expectTypeOf(attributes.list).toEqualTypeOf<Record<string, any>>()
+      expectTypeOf(attributes.listForCheck).toEqualTypeOf<Record<string, any>>()
+      expectTypeOf(attributes.listForInput).toEqualTypeOf<Record<string, any>>()
+      expectTypeOf(attributes.listForCheckbox).toEqualTypeOf<Record<string, any>>()
+      expectTypeOf(attributes.listForTextarea).toEqualTypeOf<Record<string, any>>()
     })
 
-    expect(attrs.listForInput.type).toBe('tel')
-    expect(attrs.listForInput.pattern).toBe('\\d+')
-    expect(attrs.listForInput.inputMode).toBe('numeric')
-    expect(attrs.listForInput.autocomplete).toBe('tel')
-    expect(attrs.listForInput.capture).toBe('environment')
+    it('should fallback to raw props and typeDefault when helper callbacks are omitted or return undefined', () => {
+      const attributes = new FieldAttributesInclude({
+        type: 'tel',
+        pattern: '\\d+',
+        inputMode: 'numeric',
+        autocomplete: 'tel',
+        capture: 'environment'
+      })
 
-    const attrsDefaultType = new FieldAttributesInclude({}, undefined, undefined, undefined, 'file')
-    expect(attrsDefaultType.listForInput.type).toBe('file')
+      expect(attributes.listForInput.type).toBe('tel')
+      expect(attributes.listForInput.pattern).toBe('\\d+')
+      expect(attributes.listForInput.inputMode).toBe('numeric')
+      expect(attributes.listForInput.autocomplete).toBe('tel')
+      expect(attributes.listForInput.capture).toBe('environment')
+
+      const attributesDefaultType = new FieldAttributesInclude({}, undefined, undefined, undefined, 'file')
+      expect(attributesDefaultType.listForInput.type).toBe('file')
+
+      const attributesUndefinedHelpers = new FieldAttributesInclude(
+        {
+          type: '' as FieldType,
+          pattern: '[0-9]+',
+          inputMode: 'decimal',
+          autocomplete: 'off'
+        },
+        () => undefined,
+        () => undefined,
+        () => undefined,
+        'checkbox'
+      )
+      expect(attributesUndefinedHelpers.listForInput.type).toBe('checkbox')
+      expect(attributesUndefinedHelpers.listForInput.pattern).toBe('[0-9]+')
+      expect(attributesUndefinedHelpers.listForInput.inputMode).toBe('decimal')
+      expect(attributesUndefinedHelpers.listForInput.autocomplete).toBe('off')
+    })
+
+    it('should extract extra input attributes and merge inputAttrs in listForInput', () => {
+      const type = new FieldTypeInclude({ type: 'password' })
+      const inputMode = new FieldInputModeInclude({ type: 'password', inputMode: 'text' })
+      const attributes = new FieldAttributesInclude(
+        {
+          readonly: true,
+          disabled: false,
+          placeholder: 'Enter password',
+          tabindex: 0,
+          inputAttrs: { 'data-testid': 'pwd-input' }
+        },
+        () => type,
+        undefined,
+        () => inputMode
+      )
+
+      const list = attributes.listForInput
+      expect(list.type).toBe('password')
+      expect(list.readonly).toBe(true)
+      expect(list.disabled).toBe(false)
+      expect(list.placeholder).toBe('Enter password')
+      expect(list.tabindex).toBe(0)
+      expect(list.inputMode).toBe('text')
+      expect(list.autocomplete).toBe('new-password')
+      expect(list['data-testid']).toBe('pwd-input')
+    })
+
+    it('should append valueVariant to checkbox attributes only when defined (including falsy 0 and false)', () => {
+      const attributesString = new FieldAttributesInclude({ valueVariant: 'checked-state' })
+      expect(attributesString.listForCheckbox.value).toBe('checked-state')
+
+      const attributesZero = new FieldAttributesInclude({ valueVariant: 0 })
+      expect(attributesZero.listForCheckbox.value).toBe(0)
+
+      const attributesFalse = new FieldAttributesInclude({ valueVariant: false })
+      expect(attributesFalse.listForCheckbox.value).toBe(false)
+
+      const attributesFromInputAttrs = new FieldAttributesInclude({ inputAttrs: { value: 'custom-val' } })
+      expect(attributesFromInputAttrs.listForCheckbox.value).toBe('custom-val')
+    })
+
+    it('should omit type attribute in listForTextarea while preserving other attributes and listForCheck type', () => {
+      const type = new FieldTypeInclude({ type: 'text' })
+      const attributes = new FieldAttributesInclude(
+        {
+          name: 'comment',
+          required: true,
+          placeholder: 'Write comment',
+          maxlength: 500,
+          readonly: false,
+          disabled: false,
+          inputAttrs: { 'data-testid': 'comment-textarea' }
+        },
+        () => type
+      )
+
+      const textareaList = attributes.listForTextarea
+      expect('type' in textareaList).toBe(false)
+      expect(textareaList.name).toBe('comment')
+      expect(textareaList.required).toBe(true)
+      expect(textareaList.placeholder).toBe('Write comment')
+      expect(textareaList.maxlength).toBe(500)
+      expect(textareaList.readonly).toBe(false)
+      expect(textareaList.disabled).toBe(false)
+      expect(textareaList['data-testid']).toBe('comment-textarea')
+
+      expect(attributes.list.type).toBe('text')
+      expect(attributes.listForCheck.type).toBe('text')
+    })
   })
 
-  it('should force type to number in listForCheck if min, max or step properties are present (including 0)', () => {
-    const type = new FieldTypeInclude({ type: 'text' })
-    const attrsMinZero = new FieldAttributesInclude({ min: 0 }, () => type)
-    const attrsMax = new FieldAttributesInclude({ max: 10 }, () => type)
-    const attrsStep = new FieldAttributesInclude({ step: 2 }, () => type)
+  describe('Constraint check resolution (listForCheck) and numeric boundary guards', () => {
+    it.each<FieldType>(['text', 'number', 'number-format', 'currency'])(
+      'should force type to number in listForCheck for type="%s" when min, max, or step is filled (including 0)',
+      (fieldType) => {
+        const type = new FieldTypeInclude({ type: fieldType })
+        const attributesMinZero = new FieldAttributesInclude({ min: 0 }, () => type)
+        const attributesMax = new FieldAttributesInclude({ max: 10 }, () => type)
+        const attributesStep = new FieldAttributesInclude({ step: 2 }, () => type)
 
-    expect(attrsMinZero.list.type).toBe('text')
-    expect(attrsMinZero.listForCheck.type).toBe('number')
-    expect(attrsMax.listForCheck.type).toBe('number')
-    expect(attrsStep.listForCheck.type).toBe('number')
-  })
-
-  it('should extract extra input attributes and merge inputAttrs in listForInput', () => {
-    const type = new FieldTypeInclude({ type: 'password' })
-    const inputMode = new FieldInputModeInclude({ type: 'password', inputMode: 'text' })
-    const attrs = new FieldAttributesInclude(
-      {
-        readonly: true,
-        disabled: false,
-        placeholder: 'Enter password',
-        inputAttrs: { 'data-testid': 'pwd-input' }
-      },
-      () => type,
-      undefined,
-      () => inputMode
+        expect(attributesMinZero.list.type).toBe(fieldType)
+        expect(attributesMinZero.listForCheck.type).toBe('number')
+        expect(attributesMax.listForCheck.type).toBe('number')
+        expect(attributesStep.listForCheck.type).toBe('number')
+      }
     )
 
-    const list = attrs.listForInput
-    expect(list.type).toBe('password')
-    expect(list.readonly).toBe(true)
-    expect(list.disabled).toBe(false)
-    expect(list.placeholder).toBe('Enter password')
-    expect(list.inputMode).toBe('text')
-    expect(list.autocomplete).toBe('new-password')
-    expect(list['data-testid']).toBe('pwd-input')
+    it.each<FieldType>(['date', 'time', 'datetime', 'year-month', 'hour-minute', 'email', 'tel', 'url'])(
+      'should preserve type="%s" in listForCheck even when min, max, or step is provided',
+      (fieldType) => {
+        const type = new FieldTypeInclude({ type: fieldType })
+        const attributes = new FieldAttributesInclude(
+          { type: fieldType, min: '2026-01-01', max: '2026-12-31', step: 1 },
+          () => type
+        )
+
+        expect(attributes.listForCheck.type).toBe(fieldType)
+      }
+    )
+
+    it('should preserve checkbox and file typeDefault in listForCheck even when min/max is provided', () => {
+      const fileAttributes = new FieldAttributesInclude({ max: 5 }, undefined, undefined, undefined, 'file')
+      expect(fileAttributes.listForCheck.type).toBe('file')
+
+      const checkboxAttributes = new FieldAttributesInclude({ min: 0 }, undefined, undefined, undefined, 'checkbox')
+      expect(checkboxAttributes.listForCheck.type).toBe('checkbox')
+    })
+
+    it('should not force type to number in listForCheck when min, max, or step is empty, whitespace, or NaN', () => {
+      const type = new FieldTypeInclude({ type: 'text' })
+      const emptyBounds = new FieldAttributesInclude({ min: '', max: '   ', step: Number.NaN }, () => type)
+
+      expect(emptyBounds.listForCheck.type).toBe('text')
+    })
   })
 
-  it('should append valueVariant to checkbox attributes only when defined', () => {
-    const attrs = new FieldAttributesInclude({ valueVariant: 'checked-state' })
-    expect(attrs.listForCheckbox.value).toBe('checked-state')
-
-    const attrsFromInputAttrs = new FieldAttributesInclude({ inputAttrs: { value: 'custom-val' } })
-    expect(attrsFromInputAttrs.listForCheckbox.value).toBe('custom-val')
-  })
-
-  it('should omit type attribute in listForTextarea while preserving other attributes and listForCheck type', () => {
-    const type = new FieldTypeInclude({ type: 'text' })
-    const attrs = new FieldAttributesInclude(
-      {
-        name: 'comment',
+  describe('Non-destructive merging, security, reactivity, and SSR isomorphism', () => {
+    it('should not overwrite resolved attributes with undefined from inputAttrs and filter prototype keys', () => {
+      const pollutedAttrs = JSON.parse('{"__proto__":{"polluted":true},"data-safe":"ok"}') as Record<string, unknown>
+      const attributes = new FieldAttributesInclude({
+        type: 'email',
         required: true,
-        placeholder: 'Write comment',
-        maxlength: 500,
-        readonly: false,
-        disabled: false,
-        inputAttrs: { 'data-testid': 'comment-textarea' }
-      },
-      () => type
-    )
+        inputAttrs: {
+          ...pollutedAttrs,
+          type: undefined,
+          required: undefined
+        }
+      })
 
-    const textareaList = attrs.listForTextarea
-    expect('type' in textareaList).toBe(false)
-    expect(textareaList.name).toBe('comment')
-    expect(textareaList.required).toBe(true)
-    expect(textareaList.placeholder).toBe('Write comment')
-    expect(textareaList.maxlength).toBe(500)
-    expect(textareaList.readonly).toBe(false)
-    expect(textareaList.disabled).toBe(false)
-    expect(textareaList['data-testid']).toBe('comment-textarea')
+      const result = attributes.listForInput
+      expect(result.type).toBe('email')
+      expect(result.required).toBe(true)
+      expect(result['data-safe']).toBe('ok')
+      expect(({} as Record<string, unknown>).polluted).toBeUndefined()
+    })
 
-    expect(attrs.list.type).toBe('text')
-    expect(attrs.listForCheck.type).toBe('text')
-  })
+    it('should react to function props, Vue ref props, and reactive objects without mutating caller input', () => {
+      const frozenProps = Object.freeze({ name: 'frozen', required: true } as const)
+      const frozenAttributes = new FieldAttributesInclude(frozenProps)
+      expect(frozenAttributes.list.name).toBe('frozen')
+      expect(frozenProps).toEqual({ name: 'frozen', required: true })
 
-  it('should accept props as a function', () => {
-    let required = false
-    const attrs = new FieldAttributesInclude(() => ({
-      name: 'dynamic-input',
-      required
-    }))
+      let required = false
+      const fnAttributes = new FieldAttributesInclude(() => ({
+        name: 'dynamic-input',
+        required
+      }))
+      expect(fnAttributes.list.required).toBe(false)
+      required = true
+      expect(fnAttributes.list.required).toBe(true)
 
-    expect(attrs.list.name).toBe('dynamic-input')
-    expect(attrs.list.required).toBe(false)
+      const propsRef = ref<FieldAllProps>({ name: 'ref-input', placeholder: 'Initial' })
+      const refAttributes = new FieldAttributesInclude(propsRef)
+      expect(refAttributes.listForInput.placeholder).toBe('Initial')
+      propsRef.value = { name: 'ref-input', placeholder: 'Updated' }
+      expect(refAttributes.listForInput.placeholder).toBe('Updated')
 
-    required = true
-    expect(attrs.list.required).toBe(true)
+      const reactiveProps = reactive<FieldAllProps>({ name: 'reactive-input', disabled: false })
+      const reactiveAttributes = new FieldAttributesInclude(reactiveProps)
+      expect(reactiveAttributes.listForInput.disabled).toBe(false)
+      reactiveProps.disabled = true
+      expect(reactiveAttributes.listForInput.disabled).toBe(true)
+    })
+
+    it('should render deterministically during SSR without browser DOM globals', async () => {
+      const SsrFieldAttributesComponent = defineComponent({
+        setup() {
+          const props: FieldAllProps = {
+            type: 'email',
+            name: 'user-email',
+            required: true,
+            placeholder: 'name@example.com'
+          }
+          const type = new FieldTypeInclude(props)
+          const inputMode = new FieldInputModeInclude(props)
+          const attributes = new FieldAttributesInclude(props, () => type, undefined, () => inputMode)
+
+          return () => h('input', attributes.listForInput)
+        }
+      })
+
+      const html = await renderToString(createSSRApp(SsrFieldAttributesComponent))
+      expect(html).toBe('<input type="email" name="user-email" required placeholder="name@example.com" autocomplete="email" inputmode="email">')
+    })
   })
 })

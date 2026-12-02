@@ -7,19 +7,23 @@ import type { FieldValidationInclude } from './FieldValidationInclude'
 import type { FieldValueInclude } from './FieldValueInclude'
 import { ModelInclude } from '../ModelInclude'
 
-import type { FieldAllProps, FieldBasicEmits, FieldValidationItem } from '../../types/fieldTypes'
+import {
+  FIELD_GROUP_DEFAULT,
+  type FieldAllProps,
+  type FieldBasicEmits,
+  type FieldValidationItem
+} from '../../types/fieldTypes'
 
 /**
- * Class for working with events.
+ * Class for working with field events.
+ * Coordinates focus, blur, input, change, selection, clear, value, model synchronization, and form updates.
  *
- * Класс для работы с событиями.
+ * Класс для работы с событиями поля.
+ * Координирует обработку фокуса, потери фокуса, ввода, изменения, выбора, очистки, установки значения, синхронизации модели и обновления формы.
  */
 export class FieldEventInclude extends DesignLifecycleAbstract {
   /** Model inclusion instance / Экземпляр включения модели */
   protected readonly model: ModelInclude
-
-  /** Cleanup function for value watcher / Функция очистки наблюдателя значения */
-  protected watchStop?: () => void
 
   /**
    * Constructor
@@ -33,12 +37,12 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
    * @param form function returning object for working with the form element context / функция, возвращающая объект для работы с контекстом элемента формы
    */
   constructor(
-    protected readonly props: FieldAllProps,
+    protected readonly props: Readonly<FieldAllProps>,
     protected readonly change: () => FieldChangeInclude,
     protected readonly value: () => FieldValueInclude,
-    protected readonly validation?: () => FieldValidationInclude,
+    protected readonly validation?: () => FieldValidationInclude | undefined,
     protected readonly emits?: ConstrEmit<FieldBasicEmits>,
-    protected readonly form?: () => FieldFormInclude
+    protected readonly form?: () => FieldFormInclude | undefined
   ) {
     super()
 
@@ -46,20 +50,6 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
       'value',
       this.emits
     )
-  }
-
-  /** Callback after component mounting / Обработчик после монтирования компонента */
-  override readonly onMounted = (): void => {
-    this.watchStop?.()
-    this.watchStop = watch(this.value().itemByFull, (newValue) => {
-      this.model.emit(newValue)
-    })
-  }
-
-  /** Callback after component unmounting / Обработчик после размонтирования компонента */
-  override readonly onUnmounted = (): void => {
-    this.watchStop?.()
-    this.watchStop = undefined
   }
 
   /**
@@ -109,8 +99,8 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
    * @param data object with data / объект с данными
    */
   readonly onInput = (
-    event: InputEvent,
-    data?: Record<string, any>
+    event: InputEvent | Event,
+    data?: Record<string, unknown>
   ): void => {
     if (this.isEnabled()) {
       const newData = data ?? event
@@ -119,7 +109,7 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
         this.change().is()
         || data
       ) {
-        this.validation?.().set(newData)
+        this.validation?.()?.set(newData)
       }
 
       this.value().setByEvent(newData)
@@ -136,7 +126,7 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
   readonly onChange = (event?: InputEvent | Event): void => {
     if (this.isEnabled()) {
       if (event) {
-        this.validation?.().set(event)
+        this.validation?.()?.set(event)
       }
 
       this.change().to()
@@ -147,13 +137,13 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
   /**
    * Triggering the event for select change.
    *
-   * Вызов события для изменения селект.
+   * Вызов события изменения выбора (select).
    * @param event event object / объект события
    * @param data object with data / объект с данными
    */
   readonly onSelect = (
     event: Event,
-    data?: Record<string, any>
+    data?: Record<string, unknown>
   ): void => {
     if (this.isEnabled()) {
       this.value().setByEvent(data ?? event)
@@ -206,7 +196,7 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
    * Вызов события для установки конкретного значения.
    * @param value new value / новое значение
    */
-  readonly onValue = (value?: any): void => {
+  readonly onValue = (value?: unknown): void => {
     if (this.isEnabled()) {
       if (value !== undefined) {
         this.value().set(value)
@@ -241,7 +231,7 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
     this.emits?.(`${type}Lite` as 'inputLite', data)
 
     if (this.props.name) {
-      this.form?.().updateData(data, event as InputEvent)
+      this.form?.()?.updateData(data, event as InputEvent)
     }
 
     return this
@@ -255,19 +245,28 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
    * @returns current instance / текущий экземпляр
    */
   readonly onAndChange = (event?: InputEvent | Event): this => {
-    this.on(event)
-      .onChange(event)
+    if (this.isEnabled()) {
+      this.on(event)
+        .onChange(event)
+    }
 
     return this
   }
 
   /**
-   * Emits model update value on input events.
+   * Lifecycle hook executed after component mounting.
+   * Starts watching the full value to synchronize model updates.
    *
-   * Испускает обновление значения модели при событиях ввода.
+   * Хук жизненного цикла, выполняемый после монтирования компонента.
+   * Запускает наблюдение за полным значением для синхронизации обновлений модели.
    */
-  protected emitModel(): void {
-    this.model.emit(this.value().itemByFull.value)
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.registerWatch(
+      watch(this.value().itemByFull, (newValue) => {
+        this.model.emit(newValue)
+      })
+    )
   }
 
   /**
@@ -280,13 +279,13 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
   protected isValue(
     type: string & keyof FieldBasicEmits
   ): boolean {
-    return Boolean(type && ['input', 'change'].indexOf(type) >= 0)
+    return type === 'input' || type === 'change'
   }
 
   /**
    * Returns input data.
    *
-   * Возвращает данные об вводе.
+   * Возвращает данные ввода.
    * @returns validation item data / данные элемента валидации
    */
   protected getData(): FieldValidationItem {
@@ -310,16 +309,27 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
     type: string & keyof FieldBasicEmits
   ): FieldValidationItem {
     if (this.isValue(type)) {
-      if (this.validation) {
-        return this.validation().item.value
+      const validation = this.validation?.()
+
+      if (validation) {
+        return validation.item.value
       }
 
       return {
-        group: 'check',
+        group: FIELD_GROUP_DEFAULT,
         value: this.value().item.value
       }
     }
 
     return {} as FieldValidationItem
+  }
+
+  /**
+   * Emits model update value on input events.
+   *
+   * Испускает обновление значения модели при событиях ввода.
+   */
+  protected emitModel(): void {
+    this.model.emit(this.value().itemByFull.value)
   }
 }

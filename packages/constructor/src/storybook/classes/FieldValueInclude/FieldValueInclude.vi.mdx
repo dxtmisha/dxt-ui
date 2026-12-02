@@ -1,0 +1,121 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/FieldValueInclude - Trình quản lý giá trị trường'/>
+
+# Lớp FieldValueInclude
+
+Lớp `FieldValueInclude` trong `@dxtmisha/constructor` kế thừa `DesignLifecycleAbstract` để quản lý trạng thái giá trị phản ứng cho mọi điều khiển trường nhập liệu. Lớp đồng bộ `props.value` và `props.modelValue`, theo dõi độ đầy đủ (`isFull`) và trạng thái chỉnh sửa tạm thời (`hasEdit`), hỗ trợ chọn đơn/đa qua `setValues`, ánh xạ `valueVariant` cho checkbox/radio và dọn dẹp watcher theo vòng đời khi gỡ bỏ thành phần.
+
+## Tính năng chính
+
+- **Trạng thái giá trị & độ đầy đủ phản ứng** — duy trì `item` (`Ref<Value | undefined>`), `isFull` (`Ref<boolean>`) và `itemByFull` tính toán (hỗ trợ `isValueVariant`).
+- **So sánh không mất dữ liệu & chuyển đổi `multiple`** — giữ nguyên khoảng trắng đầu/cuối, phân biệt `0`/`false` và `1`/`true`, cho phép bỏ chọn phần tử cuối cùng trong chế độ `multiple`.
+- **Đồng bộ props bên ngoài đầy đủ (`onMounted` / `stopWatch`)** — đồng bộ thay đổi từ `props.value` và `props.modelValue` (bao gồm xóa về `''` hoặc `undefined`), chống trùng lặp khi gắn lại qua `registerWatch()` và tự động dọn dẹp qua `stopWatch()` được `DesignLogicAbstract` gọi khi hủy gắn kết.
+- **Chuyển đổi kiểu & xử lý số 0 (`isZeroTrue`)** — cung cấp `number`, `string`, `boolean`, `length`, `is()`, `isValue()` và `getToArray()`, hỗ trợ cấu hình coi `0` và `'0'` là có dữ liệu.
+- **API Expose tiêu chuẩn (`expose()`)** — trả về `{ value, getValue, setValue, clear }` sẵn sàng cho `defineExpose` và `FieldFormInclude`.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo trình quản lý giá trị phản ứng từ `props.value`, `props.modelValue` hoặc `original`.
+
+**Tham số:**
+- `props: Readonly<FieldValueProps<Value> & { valueVariant?: NumberOrStringOrBoolean }>` — Thuộc tính giá trị đầu vào chỉ đọc của trường.
+- `element?: () => FieldElementInclude | undefined` — Getter lười tùy chọn để đồng bộ `setValue()` / `clear()` tới thành phần con bọc bên trong.
+- `original?: RefOrNormal<Value>` — Giá trị mặc định dự phòng khi cả `value` và `modelValue` là `undefined`, hoặc sau khi gọi `clear()`.
+- `isMultiple: RefOrNormalOrFunction<boolean | undefined> = true` — Bật chế độ mảng `props.multiple` trong `setValues()`.
+- `isValueVariant: RefOrNormalOrFunction<boolean | undefined> = false` — Chuyển đổi giá trị boolean đúng thành `props.valueVariant` trong `itemByFull` và ủy quyền `expose().setValue()` cho `setValueByRadio()`.
+- `isZeroTrue: RefOrNormalOrFunction<boolean | undefined> = false` — Coi số `0` và chuỗi `'0'` là giá trị đã điền trong `boolean`, `is()` và `isValue()`.
+
+**Trả về:** `FieldValueInclude<Value>` — Thể hiện trình quản lý giá trị trường đã khởi tạo.
+
+```typescript
+import { FieldValueInclude } from '@dxtmisha/constructor'
+
+const valueItem = new FieldValueInclude<string>(
+  props,
+  () => elementItem,
+  undefined,
+  true,
+  false,
+  true
+)
+```
+
+### Thuộc tính phản ứng & Getter
+
+- `readonly item: Ref<Value | undefined>` — Giá trị phản ứng thô hiện tại.
+- `readonly isFull: Ref<boolean>` — Cho biết giá trị hiện tại đã hoàn chỉnh hay chưa (dùng cho mặt nạ và số điện thoại).
+- `readonly itemByFull: ComputedRef<Value | undefined>` — Giá trị hiện tại (hoặc `props.valueVariant` khi bật `isValueVariant`) nếu `isFull` là `true`, ngược lại là `undefined`.
+- `get number(): number` — Giá trị chuyển đổi sang số, hoặc `0` khi rỗng.
+- `get string(): string` — Biểu diễn chuỗi qua `anyToString(item.value)`.
+- `get boolean(): boolean` — Trạng thái có dữ liệu có xét `isZeroTrue`.
+- `get length(): number` — Độ dài chuỗi/mảng/tập hợp qua `getLength(item.value)`.
+
+### Trạng thái & Truy xuất
+
+- `is(): boolean` — Trả về `true` khi `hasEdit`, `boolean` hoặc `props.placeholder` có hiệu lực.
+- `isValue(): boolean` — Trả về `true` khi `hasEdit` hoặc `boolean` có hiệu lực.
+- `get(): Value | undefined` — Trả về `item.value`.
+- `getToArray(): Value[]` — Trả về `item.value` dưới dạng mảng qua `toArray()`.
+
+### Thay đổi giá trị & Hành động
+
+- `set(value: unknown): this` — Cập nhật `item.value` qua `setValues()` (tuân thủ `multiple` và `maxlength`) và chuyển tiếp `setValue()` cho thành phần bọc ngoài.
+- `setByEvent(eventValue: unknown): this` — Áp dụng giá trị, `hasEdit` và `isFull` từ đối tượng sự kiện, payload dữ liệu hoặc giá trị nguyên thủy.
+- `setByTarget(target?: HTMLInputElement | null): this` — Gán `target.checked` cho checkbox hoặc `target.value` cho các input khác.
+- `setByChecked(event: Event): this` — Gán `input.checked` từ `event.target`.
+- `setByRadio(event: Event): this` — Gán `input.value` khi được chọn hoặc `''` khi bỏ chọn.
+- `setValueByRadio(value: unknown): this` — Gán giá trị boolean `value === props.valueVariant`.
+- `setFull(isFull: boolean): void` — Cập nhật `isFull.value`.
+- `setHasEdit(hasEdit: boolean): void` — Cập nhật `hasEdit.value`.
+- `setToOriginal(): this` — Khôi phục `item.value` về `getOriginal()`.
+- `clear(): this` — Đặt lại `item.value` về `unref(original)`, gọi `element?.()?.clear()`, đặt `hasEdit = false` và `isFull = true`.
+- `expose(): Pick<FieldBasicExpose<Value | undefined>, 'value' | 'getValue' | 'setValue' | 'clear'>` — Trả về giao diện expose giá trị tiêu chuẩn.
+
+### Hook vòng đời
+
+- `onMounted(): void` — Chống trùng lặp và bắt đầu theo dõi `props.value` cùng `props.modelValue` qua `registerWatch()` để đồng bộ cập nhật từ bên ngoài.
+- `stopWatch(): this` — Kế thừa từ `DesignLifecycleAbstract`; dừng và giải phóng watcher props đang hoạt động (tự động được gọi bởi `DesignLogicAbstract` khi hủy gắn kết).
+
+## Kiểu dữ liệu
+
+### FieldValueProps
+
+- `value?: Value` — Giá trị được kiểm soát không dùng `v-model`.
+- `modelValue?: Value` — Giá trị liên kết `v-model`.
+- `placeholder?: string` — Văn bản gợi ý ảnh hưởng đến `is()`.
+- `multiple?: boolean` — Bật chế độ chọn nhiều phần tử mảng khi `isMultiple` được kích hoạt.
+- `maxlength?: NumberOrString` — Số lượng phần tử tối đa trong chế độ `multiple`.
+
+## Kiến trúc tích hợp trong bộ điều phối
+
+`FieldValueInclude` được đăng ký trong `DesignLogicAbstract.constructorItems` trên tất cả thành phần trường (`Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Select`, `SelectAbstract`, `InputImage`, `InputPhone` qua `InputPhoneValue`, `InputSearch`, `InputSocial`, `MenuButton`, `MenuChip` và `SliderField`):
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract, type NumberOrString } from '@dxtmisha/functional'
+import { FieldElementInclude, FieldValueInclude } from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    elementItem: {
+      item: FieldElementInclude,
+      parameters: () => [this.props, this.element]
+    },
+    value: {
+      item: FieldValueInclude<NumberOrString>,
+      parameters: () => [
+        this.props,
+        () => this.i('elementItem'),
+        undefined,
+        true,
+        false,
+        true
+      ]
+    }
+  }
+}
+```

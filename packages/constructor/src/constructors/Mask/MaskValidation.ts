@@ -2,11 +2,10 @@
 
 import { computed } from 'vue'
 
-import { FieldInputCheckInclude } from '../../classes/Field/FieldInputCheckInclude'
 import type { MaskPattern } from './MaskPattern'
 import type { MaskValue } from './MaskValue'
 
-import type { FieldValidationItem } from '../../types/fieldTypes'
+import { FIELD_GROUP_DEFAULT, type FieldValidationItem } from '../../types/fieldTypes'
 
 /**
  * Class for working with the validity of entered data.
@@ -57,7 +56,7 @@ export class MaskValidation {
     return Boolean(
       groupError && (
         groupError === groupName
-        || groupError === FieldInputCheckInclude.getGroupDefault()
+        || groupError === FIELD_GROUP_DEFAULT
       )
     )
   }

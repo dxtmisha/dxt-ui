@@ -82,7 +82,7 @@ describe('FormValue', () => {
         await nextTick()
         expect(setValuesAllSpy).toHaveBeenLastCalledWith({ title: 'second' })
 
-        formValue.onUnmounted()
+        formValue.stopWatch()
         props[property] = { title: 'after-unmount' }
         await nextTick()
         expect(setValuesAllSpy).toHaveBeenCalledTimes(2)

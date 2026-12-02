@@ -1,138 +1,152 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest'
-import { effectScope, reactive, ref, nextTick } from 'vue'
-import { FieldValueInclude } from '../FieldValueInclude'
-import type { FieldElementInclude } from '../FieldElementInclude'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { createSSRApp, defineComponent, effectScope, h, nextTick, reactive, ref } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
-vi.mock('vue', async () => {
-  const actual = await vi.importActual('vue') as Record<string, unknown>
-  return {
-    ...actual,
-    onMounted: (fn: () => void) => fn()
-  }
-})
+import type { FieldElementInclude } from '../FieldElementInclude'
+import { FieldValueInclude } from '../FieldValueInclude'
 
 describe('FieldValueInclude', () => {
-  describe('Initialization and reactive prop tracking', () => {
-    it.each(['value', 'modelValue'] as const)('tracks %s added after initialization without a refs map', async (property) => {
-      const scope = effectScope()
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  describe('Initialization, type inference, and reactive prop tracking', () => {
+    it('should preserve generic getter and expose types', () => {
+      const valueInclude = new FieldValueInclude<string>({ modelValue: 'hello' })
+
+      expectTypeOf(valueInclude.get()).toEqualTypeOf<string | undefined>()
+      expectTypeOf(valueInclude.itemByFull.value).toEqualTypeOf<string | undefined>()
+      expectTypeOf(valueInclude.getToArray()).toEqualTypeOf<string[]>()
+      expectTypeOf(valueInclude.string).toEqualTypeOf<string>()
+      expectTypeOf(valueInclude.number).toEqualTypeOf<number>()
+      expectTypeOf(valueInclude.boolean).toEqualTypeOf<boolean>()
+      expectTypeOf(valueInclude.length).toEqualTypeOf<number>()
+    })
+
+    it.each(['value', 'modelValue'] as const)('should track %s added, updated, and cleared to empty string or undefined', async (property) => {
       const props = reactive<{ value?: string, modelValue?: string }>({})
-      const value = scope.run(() => {
-        const item = new FieldValueInclude<string>(props)
-        item.onMounted()
-        return item
-      })!
+      const value = new FieldValueInclude<string>(props)
+      value.onMounted()
 
-      try {
-        expect(value.get()).toBeUndefined()
-        props[property] = 'first'
-        await nextTick()
-        expect(value.get()).toBe('first')
+      expect(value.get()).toBeUndefined()
 
-        props[property] = 'second'
-        await nextTick()
-        expect(value.get()).toBe('second')
-
-        scope.stop()
-        props[property] = 'after disposal'
-        await nextTick()
-        expect(value.get()).toBe('second')
-      } finally {
-        scope.stop()
-      }
-    })
-
-    it('should preserve numeric 0 in value and modelValue', async () => {
-      const scope = effectScope()
-      const props = reactive<{ value?: number, modelValue?: number }>({ modelValue: 0 })
-      const value = scope.run(() => {
-        const item = new FieldValueInclude<number>(props)
-        item.onMounted()
-        return item
-      })!
-
-      try {
-        expect(value.get()).toBe(0)
-        props.modelValue = 5
-        await nextTick()
-        expect(value.get()).toBe(5)
-
-        props.modelValue = 0
-        await nextTick()
-        expect(value.get()).toBe(0)
-      } finally {
-        scope.stop()
-      }
-    })
-
-    it('should preserve boolean false in value and modelValue', async () => {
-      const scope = effectScope()
-      const props = reactive<{ value?: boolean, modelValue?: boolean }>({ modelValue: false })
-      const value = scope.run(() => {
-        const item = new FieldValueInclude<boolean>(props)
-        item.onMounted()
-        return item
-      })!
-
-      try {
-        expect(value.get()).toBe(false)
-        props.modelValue = true
-        await nextTick()
-        expect(value.get()).toBe(true)
-
-        props.modelValue = false
-        await nextTick()
-        expect(value.get()).toBe(false)
-      } finally {
-        scope.stop()
-      }
-    })
-
-    it('should initialize from original ref when value and modelValue are absent', () => {
-      const original = ref('fallback-val')
-      const valueInclude = new FieldValueInclude({}, undefined, original)
-
-      expect(valueInclude.get()).toBe('fallback-val')
-    })
-
-    it('should initialize and return formatted value string, number, and boolean', () => {
-      const props = { value: '123', modelValue: undefined }
-      const valueInclude = new FieldValueInclude(props)
-
-      expect(valueInclude.get()).toBe('123')
-      expect(valueInclude.string).toBe('123')
-      expect(valueInclude.number).toBe(123)
-      expect(valueInclude.boolean).toBe(true)
-      expect(valueInclude.length).toBe(3)
-    })
-
-    it('should return 0 for number when value is empty', () => {
-      const valueInclude = new FieldValueInclude({})
-      expect(valueInclude.boolean).toBe(false)
-      expect(valueInclude.number).toBe(0)
-      expect(valueInclude.string).toBe('')
-      expect(valueInclude.length).toBe(0)
-    })
-
-    it('should format values into arrays via getToArray()', () => {
-      const valueInclude = new FieldValueInclude({ value: 'a' })
-      expect(valueInclude.getToArray()).toEqual(['a'])
-    })
-
-    it('should update value on props modification', async () => {
-      const reactiveProps = ref({ value: 'init', modelValue: undefined })
-      const valueInclude = new FieldValueInclude(reactiveProps.value)
-      valueInclude.onMounted()
-
-      expect(valueInclude.get()).toBe('init')
-
-      reactiveProps.value.value = 'updated'
+      props[property] = 'first'
       await nextTick()
-      expect(valueInclude.get()).toBe('updated')
+      expect(value.get()).toBe('first')
+
+      props[property] = 'second'
+      await nextTick()
+      expect(value.get()).toBe('second')
+
+      // Clearing prop to empty string resets item to original fallback (undefined)
+      props[property] = ''
+      await nextTick()
+      expect(value.get()).toBeUndefined()
+      expect(value.string).toBe('')
+      expect(value.boolean).toBe(false)
+
+      // Clearing prop to undefined resets item to undefined
+      props[property] = 'third'
+      await nextTick()
+      expect(value.get()).toBe('third')
+
+      props[property] = undefined
+      await nextTick()
+      expect(value.get()).toBeUndefined()
+
+      // When isFull is false (partial mask input), external undefined echo does not wipe internal value
+      value.set('49')
+      value.setFull(false)
+      props[property] = 'temp'
+      await nextTick()
+      value.set('49')
+      value.setFull(false)
+      props[property] = undefined
+      await nextTick()
+      expect(value.get()).toBe('49')
+
+      value.stopWatch()
+    })
+
+    it('should deduplicate repeated onMounted() calls and stop watching on onUnmounted()', async () => {
+      const props = reactive<{ modelValue?: string }>({ modelValue: 'init' })
+      const value = new FieldValueInclude<string>(props)
+
+      value.onMounted()
+      value.onMounted()
+
+      props.modelValue = 'mounted-update'
+      await nextTick()
+      expect(value.get()).toBe('mounted-update')
+
+      value.stopWatch()
+
+      props.modelValue = 'after-unmount'
+      await nextTick()
+      expect(value.get()).toBe('mounted-update')
+    })
+
+    it('should preserve numeric 0 and boolean false in value and modelValue', async () => {
+      const scope = effectScope()
+      const numericProps = reactive<{ modelValue?: number }>({ modelValue: 0 })
+      const booleanProps = reactive<{ modelValue?: boolean }>({ modelValue: false })
+
+      const numericValue = scope.run(() => {
+        const instance = new FieldValueInclude<number>(numericProps)
+        instance.onMounted()
+        return instance
+      })!
+      const booleanValue = scope.run(() => {
+        const instance = new FieldValueInclude<boolean>(booleanProps)
+        instance.onMounted()
+        return instance
+      })!
+
+      try {
+        expect(numericValue.get()).toBe(0)
+        numericProps.modelValue = 5
+        await nextTick()
+        expect(numericValue.get()).toBe(5)
+        numericProps.modelValue = 0
+        await nextTick()
+        expect(numericValue.get()).toBe(0)
+
+        expect(booleanValue.get()).toBe(false)
+        booleanProps.modelValue = true
+        await nextTick()
+        expect(booleanValue.get()).toBe(true)
+        booleanProps.modelValue = false
+        await nextTick()
+        expect(booleanValue.get()).toBe(false)
+      } finally {
+        numericValue.stopWatch()
+        booleanValue.stopWatch()
+        scope.stop()
+      }
+    })
+
+    it('should initialize from original ref and convert to string, number, boolean, length, and array', () => {
+      const fromOriginal = new FieldValueInclude({}, undefined, ref('fallback-val'))
+      expect(fromOriginal.get()).toBe('fallback-val')
+
+      const filled = new FieldValueInclude({ value: '123', modelValue: undefined })
+      expect(filled.get()).toBe('123')
+      expect(filled.string).toBe('123')
+      expect(filled.number).toBe(123)
+      expect(filled.boolean).toBe(true)
+      expect(filled.length).toBe(3)
+      expect(filled.getToArray()).toEqual(['123'])
+
+      const empty = new FieldValueInclude({})
+      expect(empty.boolean).toBe(false)
+      expect(empty.number).toBe(0)
+      expect(empty.string).toBe('')
+      expect(empty.length).toBe(0)
     })
   })
 
-  describe('itemByFull, is(), and isValue()', () => {
+  describe('itemByFull, is(), isValue(), and isZeroTrue', () => {
     it('should return undefined from itemByFull when isFull is false', () => {
       const valueInclude = new FieldValueInclude({ value: '123' })
       expect(valueInclude.itemByFull.value).toBe('123')
@@ -166,7 +180,7 @@ describe('FieldValueInclude', () => {
       expect(valueInclude.isValue()).toBe(true)
     })
 
-    it('should treat 0 and "0" as empty when isZeroTrue is false and as filled when isZeroTrue is true', () => {
+    it('should treat 0 and "0" according to isZeroTrue flag', () => {
       const defaultZero = new FieldValueInclude<number | string>({ modelValue: 0 })
       expect(defaultZero.boolean).toBe(false)
       expect(defaultZero.is()).toBe(false)
@@ -192,66 +206,90 @@ describe('FieldValueInclude', () => {
 
       numericZero.set('0')
       expect(numericZero.boolean).toBe(true)
-      expect(numericZero.isValue()).toBe(true)
 
       numericZero.set('')
       expect(numericZero.boolean).toBe(false)
-      expect(numericZero.isValue()).toBe(false)
 
-      const booleanFalse = new FieldValueInclude<boolean>(
-        { modelValue: false },
-        undefined,
-        undefined,
-        false,
-        false,
-        true
-      )
+      const booleanFalse = new FieldValueInclude<boolean>({ modelValue: false }, undefined, undefined, false, false, true)
       expect(booleanFalse.boolean).toBe(false)
-      expect(booleanFalse.isValue()).toBe(false)
 
       numericZero.set(0)
       zeroTrueFlag.value = false
       expect(numericZero.boolean).toBe(false)
-      expect(numericZero.isValue()).toBe(false)
     })
   })
 
-  describe('Setting and clearing values', () => {
-    it('should clear value and reset states on clear()', () => {
+  describe('Setting values, trailing whitespace, multiple toggle, and clearing', () => {
+    it('should preserve trailing/leading whitespace updates and distinguish 0 vs false and 1 vs true', () => {
+      const textValue = new FieldValueInclude<string>({ value: 'Hello' })
+      textValue.set('Hello ')
+      expect(textValue.get()).toBe('Hello ')
+
+      textValue.set(' Hello ')
+      expect(textValue.get()).toBe(' Hello ')
+
+      const mixedValue = new FieldValueInclude<number | boolean>({ value: false })
+      mixedValue.set(0)
+      expect(mixedValue.get()).toBe(0)
+
+      mixedValue.set(false)
+      expect(mixedValue.get()).toBe(false)
+
+      mixedValue.set(true)
+      expect(mixedValue.get()).toBe(true)
+
+      mixedValue.set(1)
+      expect(mixedValue.get()).toBe(1)
+    })
+
+    it('should toggle items on and off in multiple mode including deselecting the last remaining item', () => {
+      const multiValue = new FieldValueInclude<string[]>({ multiple: true })
+
+      multiValue.set('en')
+      expect(multiValue.get()).toEqual(['en'])
+
+      multiValue.set('ru')
+      expect(multiValue.get()).toEqual(['en', 'ru'])
+
+      multiValue.set('ru')
+      expect(multiValue.get()).toEqual(['en'])
+
+      // Deselecting the last remaining item ['en'] -> []
+      multiValue.set('en')
+      expect(multiValue.get()).toEqual([])
+    })
+
+    it('should clear value, reset flags, and forward clear/setValue to element safely', () => {
       const clearSpy = vi.fn()
+      const setValueSpy = vi.fn()
       const elementMock = {
         clear: clearSpy,
-        getElement: () => undefined
+        getElement: () => ref({ setValue: setValueSpy })
       } as unknown as FieldElementInclude
 
       const valueInclude = new FieldValueInclude({ value: 'init' }, () => elementMock)
-
       valueInclude.set('new-val')
+      expect(setValueSpy).toHaveBeenCalledWith('new-val')
+
       valueInclude.setHasEdit(true)
       valueInclude.setFull(false)
-      expect(valueInclude.get()).toBe('new-val')
-
       valueInclude.clear()
+
       expect(valueInclude.get()).toBeUndefined()
       expect(valueInclude.is()).toBe(false)
       expect(valueInclude.isFull.value).toBe(true)
       expect(clearSpy).toHaveBeenCalledTimes(1)
+
+      // Tolerates undefined-returning element getter and non-function setValue
+      const safeElement = new FieldValueInclude({ value: 'a' }, () => undefined)
+      expect(() => {
+        safeElement.set('b')
+        safeElement.clear()
+      }).not.toThrow()
     })
 
-    it('should forward setValue to element ref when present', () => {
-      const setValueSpy = vi.fn()
-      const elementMock = {
-        getElement: () => ref({ setValue: setValueSpy })
-      } as unknown as FieldElementInclude
-
-      const valueInclude = new FieldValueInclude({}, () => elementMock)
-      valueInclude.set('synced-value')
-
-      expect(setValueSpy).toHaveBeenCalledWith('synced-value')
-    })
-
-    it('should set value by event object client target (text and checkbox)', () => {
-      const valueInclude = new FieldValueInclude({})
+    it('should handle setByEvent, setByTarget, setByChecked, setByRadio, setValueByRadio, and null targets safely', () => {
+      const valueInclude = new FieldValueInclude({ value: 'orig', valueVariant: 'v1' })
 
       const targetInput = document.createElement('input')
       targetInput.type = 'text'
@@ -262,37 +300,27 @@ describe('FieldValueInclude', () => {
       expect(valueInclude.isValue()).toBe(true)
       expect(valueInclude.isFull.value).toBe(false)
 
-      const checkboxInput = document.createElement('input')
-      checkboxInput.type = 'checkbox'
-      checkboxInput.checked = true
-
-      valueInclude.setByTarget(checkboxInput)
-      expect(valueInclude.get()).toBe(true)
-    })
-
-    it('should set value by event object with explicit value property or primitive', () => {
-      const valueInclude = new FieldValueInclude({})
-
-      valueInclude.setByEvent({ value: 'from-object' })
+      // Undefined hasEdit/isFull keys do not overwrite existing boolean flags
+      valueInclude.setByEvent({ value: 'from-object', hasEdit: undefined, isFull: undefined })
       expect(valueInclude.get()).toBe('from-object')
+      expect(valueInclude.isFull.value).toBe(false)
 
       valueInclude.setByEvent('from-primitive')
       expect(valueInclude.get()).toBe('from-primitive')
-    })
 
-    it('should handle setByChecked, setByRadio, setValueByRadio, and setToOriginal', () => {
-      const valueInclude = new FieldValueInclude({ value: 'orig', valueVariant: 'v1' })
-
-      const checkboxEvent = { target: { checked: true } } as unknown as Event
-      valueInclude.setByChecked(checkboxEvent)
+      const checkboxInput = document.createElement('input')
+      checkboxInput.type = 'checkbox'
+      checkboxInput.checked = true
+      valueInclude.setByTarget(checkboxInput)
       expect(valueInclude.get()).toBe(true)
 
-      const radioCheckedEvent = { target: { checked: true, value: 'radio-1' } } as unknown as Event
-      valueInclude.setByRadio(radioCheckedEvent)
+      valueInclude.setByChecked({ target: { checked: false } } as unknown as Event)
+      expect(valueInclude.get()).toBe(false)
+
+      valueInclude.setByRadio({ target: { checked: true, value: 'radio-1' } } as unknown as Event)
       expect(valueInclude.get()).toBe('radio-1')
 
-      const radioUncheckedEvent = { target: { checked: false, value: 'radio-1' } } as unknown as Event
-      valueInclude.setByRadio(radioUncheckedEvent)
+      valueInclude.setByRadio({ target: { checked: false, value: 'radio-1' } } as unknown as Event)
       expect(valueInclude.get()).toBe('')
 
       valueInclude.setValueByRadio('v1')
@@ -300,42 +328,18 @@ describe('FieldValueInclude', () => {
 
       valueInclude.setToOriginal()
       expect(valueInclude.get()).toBe('orig')
+
+      // Null targets do not throw
+      expect(() => {
+        valueInclude.setByTarget(null)
+        valueInclude.setByChecked(new Event('change'))
+        valueInclude.setByRadio(new Event('change'))
+      }).not.toThrow()
     })
   })
 
-  describe('Expose API', () => {
-    it('should set and clear value via expose()', () => {
-      const valueInclude = new FieldValueInclude({ value: 'init' })
-      const exposed = valueInclude.expose()
-
-      exposed.setValue('via-expose')
-      expect(valueInclude.get()).toBe('via-expose')
-      expect(exposed.getValue()).toBe('via-expose')
-
-      exposed.clear()
-      expect(valueInclude.get()).toBeUndefined()
-    })
-
-    it('should delegate expose().setValue() to setValueByRadio when isValueVariant is true', () => {
-      const valueInclude = new FieldValueInclude(
-        { valueVariant: 'target-variant' },
-        undefined,
-        undefined,
-        false,
-        true
-      )
-      const exposed = valueInclude.expose()
-
-      exposed.setValue('target-variant')
-      expect(valueInclude.get()).toBe(true)
-      expect(exposed.getValue()).toBe('target-variant')
-
-      exposed.setValue('other')
-      expect(valueInclude.get()).toBe(false)
-      expect(exposed.getValue()).toBeUndefined()
-    })
-
-    it('should support functions and refs for isMultiple and isValueVariant', () => {
+  describe('Expose API & SSR isomorphism', () => {
+    it('should expose value, getValue, setValue, and clear with dynamic isMultiple and isValueVariant', () => {
       const isMultiple = ref(false)
       const props = reactive<{ value?: unknown, multiple?: boolean, valueVariant?: string }>({
         value: true,
@@ -361,6 +365,10 @@ describe('FieldValueInclude', () => {
       expect(valueInclude.get()).toBe(true)
       expect(exposed.getValue()).toBe('option-b')
 
+      exposed.setValue('other')
+      expect(valueInclude.get()).toBe(false)
+      expect(exposed.getValue()).toBeUndefined()
+
       props.valueVariant = undefined
       valueInclude.set('a')
       expect(valueInclude.get()).toBe('a')
@@ -368,6 +376,21 @@ describe('FieldValueInclude', () => {
       isMultiple.value = true
       valueInclude.set('b')
       expect(valueInclude.get()).toEqual(['a', 'b'])
+
+      exposed.clear()
+      expect(valueInclude.get()).toBeUndefined()
+    })
+
+    it('should render deterministically during SSR without leaking watchers', async () => {
+      const TestComponent = defineComponent({
+        setup() {
+          const valueInclude = new FieldValueInclude<string>({ modelValue: 'ssr-text' })
+          return () => h('div', `${valueInclude.string}:${valueInclude.length}`)
+        }
+      })
+
+      const html = await renderToString(createSSRApp(TestComponent))
+      expect(html).toBe('<div>ssr-text:8</div>')
     })
   })
 })

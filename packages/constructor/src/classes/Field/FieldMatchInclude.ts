@@ -1,12 +1,17 @@
-import { anyToString, isObject } from '@dxtmisha/functional'
+import { anyToString, isObjectNotArray } from '@dxtmisha/functional'
 
 import type { TextInclude } from '../TextInclude'
 
 import type { FieldElementInclude } from './FieldElementInclude'
 import type { FieldValueInclude } from './FieldValueInclude'
-import { FieldInputCheckInclude } from './FieldInputCheckInclude'
 
-import type { FieldAllProps, FieldValidationItem } from '../../types/fieldTypes'
+import {
+  FIELD_GROUP_DEFAULT,
+  type FieldAllProps,
+  type FieldMatch,
+  type FieldMatchItem,
+  type FieldValidationItem
+} from '../../types/fieldTypes'
 
 /**
  * Class for checking input value matching with another element.
@@ -24,10 +29,10 @@ export class FieldMatchInclude {
    * @param text function returning object for working with texts / функция, возвращающая объект для работы с текстами
    */
   constructor(
-    protected readonly props: FieldAllProps,
+    protected readonly props: Readonly<FieldAllProps>,
     protected readonly element: () => FieldElementInclude,
     protected readonly value: () => FieldValueInclude,
-    protected readonly text?: () => TextInclude
+    protected readonly text?: () => TextInclude | undefined
   ) {
   }
 
@@ -38,7 +43,7 @@ export class FieldMatchInclude {
    * @returns true if matching is enabled / true, если проверка включена
    */
   is(): boolean {
-    return Boolean(this.props.match)
+    return Boolean(this.getSelectors())
   }
 
   /**
@@ -48,12 +53,14 @@ export class FieldMatchInclude {
    * @returns selector or undefined / селектор или undefined
    */
   getSelectors(): string | HTMLInputElement | undefined {
-    if (this.is()) {
-      if (isObject(this.props.match)) {
-        return this.props.match.name
+    const match = this.props.match
+
+    if (match) {
+      if (this.isMatchItem(match)) {
+        return match.name || undefined
       }
 
-      return this.props.match
+      return match
     }
 
     return undefined
@@ -68,15 +75,13 @@ export class FieldMatchInclude {
   getValidationMessage(): string {
     if (this.is()) {
       if (
-        isObject(this.props.match)
+        this.isMatchItem(this.props.match)
         && this.props.match.validationMessage
       ) {
         return this.props.match.validationMessage
       }
 
-      if (this.text) {
-        return this.text().entriesMatch ?? ''
-      }
+      return this.text?.()?.entriesMatch ?? ''
     }
 
     return ''
@@ -94,21 +99,34 @@ export class FieldMatchInclude {
     if (selectors) {
       const element = this.element()
       const input = element.findByName(selectors)
+      const value = this.value()
 
       if (
         input
-        && anyToString(input.value) !== this.value().string
+        && anyToString(input.value) !== value.string
       ) {
         return {
-          group: FieldInputCheckInclude.getGroupDefault(),
+          group: FIELD_GROUP_DEFAULT,
           status: false,
           input: element.get(),
           validationMessage: this.getValidationMessage(),
-          value: this.value().item.value
+          value: value.item.value
         }
       }
     }
 
     return undefined
+  }
+
+  /**
+   * Checks whether the match configuration is a plain FieldMatchItem object rather than a DOM Element.
+   *
+   * Проверяет, является ли конфигурация match объектом FieldMatchItem, а не DOM-элементом.
+   * @param match match configuration value / значение конфигурации match
+   * @returns true if match is FieldMatchItem / true, если match является FieldMatchItem
+   */
+  protected isMatchItem(match?: FieldMatch): match is FieldMatchItem {
+    return isObjectNotArray(match)
+      && (typeof Element === 'undefined' || !(match instanceof Element))
   }
 }

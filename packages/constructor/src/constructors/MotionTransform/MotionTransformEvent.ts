@@ -1,4 +1,4 @@
-import { watch, type WatchStopHandle } from 'vue'
+import { watch } from 'vue'
 import {
   type ConstrEmit,
   DesignLifecycleAbstract,
@@ -20,8 +20,6 @@ import type { MotionTransformProps } from './props'
 export class MotionTransformEvent extends DesignLifecycleAbstract {
   /** Pointer click event item listener instance / Экземпляр слушателя событий клика указателя (pointer click) */
   protected item?: EventItem<HTMLElement, PointerEvent>
-  /** Stop handle for the open state watcher / Функция остановки наблюдателя состояния открытия */
-  protected watchStop?: WatchStopHandle
 
   /**
    * Constructor for creating a MotionTransformEvent instance.
@@ -51,10 +49,12 @@ export class MotionTransformEvent extends DesignLifecycleAbstract {
     this.item = new EventItem(document.body, 'click', this.listener)
     this.item.toggle(this.state().open.value)
 
-    this.watchStop?.()
-    this.watchStop = watch(
-      this.state().open,
-      () => this.item?.toggle(this.state().open.value)
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        this.state().open,
+        () => this.item?.toggle(this.state().open.value)
+      )
     )
   }
 
@@ -64,8 +64,7 @@ export class MotionTransformEvent extends DesignLifecycleAbstract {
    * Очистка слушателей жизненного цикла при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.watchStop?.()
-    this.watchStop = undefined
+    this.stopWatch()
     this.stop()
     this.item = undefined
   }

@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref, watch, type WatchStopHandle } from 'vue'
+import { ref, watch } from 'vue'
 import { DesignLifecycleAbstract, EventItem, setRef } from '@dxtmisha/functional'
 
 import { WindowElement } from './WindowElement'
@@ -18,7 +18,6 @@ export class WindowStatic extends DesignLifecycleAbstract {
 
   protected event?: EventItem<Window, Event>
   protected frameId?: number
-  protected watchStop?: WatchStopHandle
 
   /**
    * Checks whether static mode is enabled.
@@ -58,8 +57,8 @@ export class WindowStatic extends DesignLifecycleAbstract {
       })
     }
 
-    this.watchStop?.()
-    this.watchStop = watch(() => this.props.staticMode, this.make)
+    this.stopWatch()
+    this.registerWatch(watch(() => this.props.staticMode, this.make))
   }
 
   /**
@@ -68,8 +67,7 @@ export class WindowStatic extends DesignLifecycleAbstract {
    * Очистка слушателей жизненного цикла при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.watchStop?.()
-    this.watchStop = undefined
+    this.stopWatch()
     if (this.frameId !== undefined && typeof cancelAnimationFrame !== 'undefined') {
       cancelAnimationFrame(this.frameId)
       this.frameId = undefined

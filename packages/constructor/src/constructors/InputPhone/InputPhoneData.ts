@@ -24,9 +24,6 @@ import type { InputPhonePropsBasic } from './props'
  * Отвечает за определение карты телефонной маски, префикс по умолчанию, синхронизацию полноты номера и фокус поля.
  */
 export class InputPhoneData extends DesignLifecycleAbstract {
-  /** Cleanup function for valueItem watcher / Функция очистки наблюдателя valueItem */
-  protected watchStop?: () => void
-
   /**
    * Constructor
    *
@@ -136,26 +133,23 @@ export class InputPhoneData extends DesignLifecycleAbstract {
 
   /** Callback after component mounting / Обработчик после монтирования компонента */
   override readonly onMounted = (): void => {
-    this.resetWatch()
+    this.stopWatch()
 
     if (!this.value().boolean) {
       this.value().set(this.valueDefault.value)
       this.value().setFull(false)
     }
 
-    this.watchStop = watch(
-      [this.valueItem, () => this.value().item.value],
-      () => {
-        this.country().update()
-        this.syncFullState()
-      },
-      { flush: 'sync' }
+    this.registerWatch(
+      watch(
+        [this.valueItem, () => this.value().item.value],
+        () => {
+          this.country().update()
+          this.syncFullState()
+        },
+        { flush: 'sync' }
+      )
     )
-  }
-
-  /** Callback after component unmounting / Обработчик после размонтирования компонента */
-  override readonly onUnmounted = (): void => {
-    this.resetWatch()
   }
 
   /**
@@ -277,16 +271,6 @@ export class InputPhoneData extends DesignLifecycleAbstract {
     }
 
     return matchedItem
-  }
-
-  /**
-   * Stops and resets active watchers.
-   *
-   * Останавливает и сбрасывает активные наблюдатели.
-   */
-  protected resetWatch(): void {
-    this.watchStop?.()
-    this.watchStop = undefined
   }
 
   /**

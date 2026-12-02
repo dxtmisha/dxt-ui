@@ -1,0 +1,68 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/FieldVisibilityInclude - Менеджер видимости пароля'/>
+
+# Класс FieldVisibilityInclude
+
+Класс `FieldVisibilityInclude` в пакете `@dxtmisha/constructor` управляет реактивным состоянием видимости пароля для компонентов полей ввода. Он хранит изолированный булев флаг (`item`), инициализируемый значением `false` (скрыто по умолчанию), и предоставляет метод `toggle()` с поддержкой цепочки вызовов, который используется в `InputPassword` и `FieldTypeInclude` для показа и скрытия пароля.
+
+## Ключевые особенности
+
+- **Безопасное состояние по умолчанию** — инициализирует `item` (`Ref<boolean>`) значением `false`, сохраняя ввод пароля замаскированным до явного переключения.
+- **Реактивность Vue 3** — предоставляет `readonly item` как `Ref<boolean>`, благодаря чему вычисляемые свойства (`FieldTypeInclude.item`, `InputPassword.icon`) обновляются автоматически.
+- **Поддержка цепочки вызовов** — `toggle()` инвертирует флаг видимости и возвращает `this`.
+- **Изоляция и безопасность в SSR** — не использует глобальное состояние модуля и браузерные API, обеспечивая полную изоляцию между запросами SSR.
+
+## Методы
+
+### Свойства
+
+- `readonly item: Ref<boolean>` — Реактивный флаг видимости (`false` — скрыто, `true` — отображается).
+
+### `toggle`
+
+Переключает состояние видимости пароля между `false` и `true`.
+
+**Параметры:**
+Нет.
+
+**Возвращает:** `this` — Текущий экземпляр `FieldVisibilityInclude` для цепочки вызовов.
+
+```typescript
+import { FieldTypeInclude, FieldVisibilityInclude } from '@dxtmisha/constructor'
+
+const visibility = new FieldVisibilityInclude()
+const fieldType = new FieldTypeInclude({ type: 'password' }, () => visibility)
+
+fieldType.item // 'password'
+
+visibility.toggle()
+fieldType.item // 'text'
+
+visibility.toggle()
+fieldType.item // 'password'
+```
+
+## Архитектура интеграции
+
+В `Input` и пользовательских оркестраторах полей `FieldVisibilityInclude` регистрируется в `constructorItems` и передаётся одновременно в `FieldTypeInclude` (для переключения атрибута `type` между `'password'` и `'text'`) и в `InputPassword` (для отображения иконки и обработки нажатий):
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { FieldTypeInclude, FieldVisibilityInclude } from '@dxtmisha/constructor'
+
+export class CustomPasswordInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    type: {
+      item: FieldTypeInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('visibility')
+      ]
+    },
+    visibility: {
+      item: FieldVisibilityInclude
+    }
+  }
+}
+```

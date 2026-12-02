@@ -1,6 +1,6 @@
 // ai-none
 
-import { computed, ref, watch, type WatchStopHandle } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   type ConstrEmit,
   DesignLifecycleAbstract,
@@ -22,9 +22,6 @@ import type { MenuProps } from './props'
 export class MenuValue extends DesignLifecycleAbstract {
   /** Reactive selected value / Реактивное выбранное значение */
   readonly value = ref<ListSelectedList>()
-
-  /** Stop handle for the selected prop watcher / Функция остановки наблюдателя свойства selected */
-  protected stopWatch?: WatchStopHandle
 
   /**
    * Constructor
@@ -65,24 +62,17 @@ export class MenuValue extends DesignLifecycleAbstract {
    * Хук монтирования, регистрирующий наблюдатель свойства selected.
    */
   override readonly onMounted = (): void => {
-    this.stopWatch = watch(
-      () => [this.props.isSelectedByValue, this.props.selected],
-      () => {
-        if (this.props.isSelectedByValue) {
-          this.value.value = this.props.selected
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        () => [this.props.isSelectedByValue, this.props.selected],
+        () => {
+          if (this.props.isSelectedByValue) {
+            this.value.value = this.props.selected
+          }
         }
-      }
+      )
     )
-  }
-
-  /**
-   * Cleanup lifecycle resources on unmount.
-   *
-   * Очистка ресурсов жизненного цикла при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = undefined
   }
 
   /**

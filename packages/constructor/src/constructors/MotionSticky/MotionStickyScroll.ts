@@ -1,6 +1,6 @@
 // ai-none
 
-import { type WatchStopHandle, watch } from 'vue'
+import { watch } from 'vue'
 import {
   DesignLifecycleAbstract,
   EventItem,
@@ -23,9 +23,6 @@ export class MotionStickyScroll extends DesignLifecycleAbstract {
   /** Active requestAnimationFrame identifier / Идентификатор активного requestAnimationFrame */
   protected animationFrame?: number
 
-  /** Stop handle for the reactive watcher / Функция остановки реактивного наблюдателя */
-  protected stopWatch?: WatchStopHandle
-
   /**
    * Constructor
    * @param props input data / входные данные
@@ -46,13 +43,15 @@ export class MotionStickyScroll extends DesignLifecycleAbstract {
   override readonly onMounted = (): void => {
     this.update()
 
-    this.stopWatch?.()
-    this.stopWatch = watch(
-      [
-        () => this.stickyElement().element.value,
-        () => this.stickyElement().eventElement
-      ],
-      this.update
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        [
+          () => this.stickyElement().element.value,
+          () => this.stickyElement().eventElement
+        ],
+        this.update
+      )
     )
   }
 
@@ -62,8 +61,7 @@ export class MotionStickyScroll extends DesignLifecycleAbstract {
    * Очищает слушатели прокрутки, наблюдатели и ожидающие кадры анимации при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = undefined
+    this.stopWatch()
     this.stop()
   }
 

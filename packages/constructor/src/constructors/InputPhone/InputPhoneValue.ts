@@ -16,13 +16,6 @@ import type { InputPhonePropsBasic } from './props'
  * Расширяет FieldValueInclude, добавляя поддержку `formatOutput` ('mask' | 'e164' | 'digits') и реактивную синхронизацию пропсов `e164` / `digits`.
  */
 export class InputPhoneValue extends FieldValueInclude<string> {
-  /** Cleanup function for value/modelValue prop watcher / Функция очистки наблюдателя пропсов value и modelValue */
-  protected watchPropStop?: () => void
-  /** Cleanup function for e164 prop watcher / Функция очистки наблюдателя свойства e164 */
-  protected watchE164Stop?: () => void
-  /** Cleanup function for digits prop watcher / Функция очистки наблюдателя свойства digits */
-  protected watchDigitsStop?: () => void
-
   /**
    * Constructor
    *
@@ -70,35 +63,29 @@ export class InputPhoneValue extends FieldValueInclude<string> {
 
   /** Callback after component mounting / Обработчик после монтирования компонента */
   override readonly onMounted = (): void => {
-    this.resetWatch()
-
-    this.watchPropStop = watch([
-      () => this.props.value,
-      () => this.props.modelValue
-    ], this.update)
-
-    this.watchE164Stop = watch(
-      () => this.props.e164 ?? this.props.modelE164,
-      (nextValue) => {
-        if (this.isExternalFormatEdit('e164', nextValue)) {
-          this.set(nextValue)
+    this.stopWatch()
+    this.registerWatch(
+      watch([
+        () => this.props.value,
+        () => this.props.modelValue
+      ], this.update),
+      watch(
+        () => this.props.e164 ?? this.props.modelE164,
+        (nextValue) => {
+          if (this.isExternalFormatEdit('e164', nextValue)) {
+            this.set(nextValue)
+          }
         }
-      }
-    )
-
-    this.watchDigitsStop = watch(
-      () => this.props.digits ?? this.props.modelDigits,
-      (nextValue) => {
-        if (this.isExternalFormatEdit('digits', nextValue)) {
-          this.set(nextValue)
+      ),
+      watch(
+        () => this.props.digits ?? this.props.modelDigits,
+        (nextValue) => {
+          if (this.isExternalFormatEdit('digits', nextValue)) {
+            this.set(nextValue)
+          }
         }
-      }
+      )
     )
-  }
-
-  /** Callback after component unmounting / Обработчик после размонтирования компонента */
-  override readonly onUnmounted = (): void => {
-    this.resetWatch()
   }
 
   /**
@@ -162,19 +149,5 @@ export class InputPhoneValue extends FieldValueInclude<string> {
       ?? this.props.digits
       ?? this.props.modelDigits
       ?? original
-  }
-
-  /**
-   * Stops active prop watchers.
-   *
-   * Останавливает активные наблюдатели пропсов.
-   */
-  protected resetWatch(): void {
-    this.watchPropStop?.()
-    this.watchPropStop = undefined
-    this.watchE164Stop?.()
-    this.watchE164Stop = undefined
-    this.watchDigitsStop?.()
-    this.watchDigitsStop = undefined
   }
 }

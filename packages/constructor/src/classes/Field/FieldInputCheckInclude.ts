@@ -3,8 +3,8 @@ import {
   createElement,
   ErrorCenter,
   executeFunction,
-  isArray,
   isFilled,
+  isObjectNotArray,
   isString,
   toArray
 } from '@dxtmisha/functional'
@@ -13,11 +13,12 @@ import { CONSTRUCTOR_ERROR_GROUP } from '../../types/errorTypes'
 
 import type { FieldCodeInclude } from './FieldCodeInclude'
 
-import type {
-  FieldElementDom,
-  FieldPatternElement,
-  FieldPatternItemOrFunction,
-  FieldValidationItem
+import {
+  FIELD_GROUP_DEFAULT,
+  type FieldElementDom,
+  type FieldPatternElement,
+  type FieldPatternItemOrFunction,
+  type FieldValidationItem
 } from '../../types/fieldTypes'
 
 /**
@@ -25,7 +26,7 @@ import type {
  *
  * Класс создаёт скрытый input и выполняет нативную валидацию по паттерну.
  */
-export class FieldInputCheckInclude<Value = any> {
+export class FieldInputCheckInclude<Value = unknown> {
   /**
    * Returns the default group name.
    *
@@ -33,7 +34,7 @@ export class FieldInputCheckInclude<Value = any> {
    * @returns group name / название группы
    */
   static getGroupDefault(): string {
-    return 'check'
+    return FIELD_GROUP_DEFAULT
   }
 
   /** Hidden input element for native validation / Скрытый input для нативной валидации */
@@ -49,8 +50,8 @@ export class FieldInputCheckInclude<Value = any> {
    */
   constructor(
     readonly pattern: FieldPatternItemOrFunction,
-    readonly group: string = FieldInputCheckInclude.getGroupDefault(),
-    protected readonly code?: () => FieldCodeInclude
+    readonly group: string = FIELD_GROUP_DEFAULT,
+    protected readonly code?: () => FieldCodeInclude | undefined
   ) {
     this.input = createElement<HTMLInputElement>(
       undefined,
@@ -70,18 +71,17 @@ export class FieldInputCheckInclude<Value = any> {
     const input = this.input
 
     if (input) {
-      if (
-        input.type === 'checkbox'
-        || input.type === 'radio'
-      ) {
+      if (this.isCheckable(input)) {
         input.checked = Boolean(value)
-      } else if (input.type === 'file') {
-        return this.checkFile(input, value)
-      } else {
-        input.value = anyToString(value)
+        return this.checkByInput(input, value)
       }
 
-      return this.checkByInput(input)
+      if (input.type === 'file') {
+        return this.checkFile(input, value)
+      }
+
+      input.value = anyToString(value)
+      return this.checkByInput(input, value)
     }
 
     return {
@@ -109,11 +109,67 @@ export class FieldInputCheckInclude<Value = any> {
       status: input.checkValidity(),
       validationMessage: input.validationMessage,
       validity: input.validity,
-      validityMessage: this.code?.().get(input.validity),
+      validityMessage: this.code?.()?.get(input.validity),
       required: input.required,
       pattern: this.pattern,
-      value: value ?? input.value
+      value: value ?? (this.isCheckable(input) ? input.checked : input.value)
     }
+  }
+
+  /**
+   * Checks whether the input element uses the `checked` property (checkbox or radio).
+   *
+   * Проверяет, использует ли элемент ввода свойство `checked` (checkbox или radio).
+   * @param input input element / элемент инпута
+   * @returns true if input is checkbox or radio / true, если элемент — checkbox или radio
+   */
+  protected isCheckable(input: FieldElementDom): input is HTMLInputElement & { type: 'checkbox' | 'radio' } {
+    return 'checked' in input
+      && (
+        input.type === 'checkbox'
+        || input.type === 'radio'
+      )
+  }
+
+  /**
+   * Checks whether the value represents a non-empty file, URL string, or FieldFileValue reference.
+   *
+   * Проверяет, содержит ли значение непустой файл, URL-строку или объект FieldFileValue.
+   * @param value checked value / проверяемое значение
+   * @param files extracted File instances / извлечённые экземпляры File
+   * @returns true if a file or non-empty reference is present / true, если файл или непустая ссылка присутствует
+   */
+  protected hasFileValue(
+    value: Value,
+    files: readonly File[]
+  ): boolean {
+    if (files.length > 0) {
+      return true
+    }
+
+    if (!value) {
+      return false
+    }
+
+    for (const item of toArray(value)) {
+      if (
+        isString(item)
+        && isFilled(item)
+      ) {
+        return true
+      }
+
+      if (
+        isObjectNotArray(item)
+        && 'value' in item
+        && isString(item.value)
+        && isFilled(item.value)
+      ) {
+        return true
+      }
+    }
+
+    return false
   }
 
   /**
@@ -125,10 +181,10 @@ export class FieldInputCheckInclude<Value = any> {
   protected getAttributes(): FieldPatternElement {
     const pattern = this.pattern
 
-    if (isFilled(pattern)) {
-      const attributes: FieldPatternElement = executeFunction(pattern)
+    if (isFilled(pattern, true)) {
+      const attributes = executeFunction(pattern)
 
-      if (isFilled(attributes)) {
+      if (isFilled(attributes, true)) {
         if (isString(attributes)) {
           return { pattern: attributes }
         }
@@ -152,22 +208,32 @@ export class FieldInputCheckInclude<Value = any> {
     input: HTMLInputElement,
     value: Value
   ): FieldValidationItem {
+    let hasReference = false
+
     try {
-      if (value instanceof FileList) {
-        input.files = value
-      } else if (
-        (value instanceof File || isArray(value))
-        && typeof DataTransfer !== 'undefined'
+      if (
+        typeof FileList !== 'undefined'
+        && value instanceof FileList
       ) {
-        const dataTransfer = new DataTransfer()
-        toArray(value).forEach((file) => {
-          if (file instanceof File) {
-            dataTransfer.items.add(file)
-          }
-        })
-        input.files = dataTransfer.files
+        input.files = value
       } else {
-        input.value = ''
+        const files = this.extractFiles(value)
+
+        if (
+          files.length > 0
+          && typeof DataTransfer !== 'undefined'
+        ) {
+          const dataTransfer = new DataTransfer()
+
+          files.forEach((file) => {
+            dataTransfer.items.add(file)
+          })
+
+          input.files = dataTransfer.files
+        } else {
+          input.value = ''
+          hasReference = this.hasFileValue(value, files)
+        }
       }
     } catch {
       ErrorCenter.on({
@@ -176,9 +242,52 @@ export class FieldInputCheckInclude<Value = any> {
       })
     }
 
-    return this.checkByInput(input, value)
+    const result = this.checkByInput(input, value)
+
+    if (
+      hasReference
+      && result.validity?.valueMissing
+    ) {
+      return {
+        ...result,
+        status: true,
+        validationMessage: '',
+        validityMessage: undefined
+      }
+    }
+
+    return result
+  }
+
+  /**
+   * Extracts native File instances from File, FieldFileValue, or array values.
+   *
+   * Извлекает нативные экземпляры File из File, FieldFileValue или массивов.
+   * @param value checked value / проверяемое значение
+   * @returns extracted File instances / извлечённые экземпляры File
+   */
+  protected extractFiles(value: Value): File[] {
+    if (
+      !value
+      || typeof File === 'undefined'
+    ) {
+      return []
+    }
+
+    const files: File[] = []
+
+    for (const item of toArray(value)) {
+      if (item instanceof File) {
+        files.push(item)
+      } else if (
+        isObjectNotArray(item)
+        && 'file' in item
+        && item.file instanceof File
+      ) {
+        files.push(item.file)
+      }
+    }
+
+    return files
   }
 }
-
-/** List of input check classes / Список классов проверки ввода */
-export type FieldInputCheckListInclude = Record<string, FieldInputCheckInclude>

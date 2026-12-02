@@ -30,7 +30,9 @@ describe('MaskInclude', () => {
 
     mockTypeValue = ref<FieldType | undefined>('text')
     mockType = {
-      get: () => mockTypeValue.value
+      get item() {
+        return mockTypeValue.value
+      }
     } as unknown as FieldTypeInclude
 
     maskInclude = new MaskInclude(
@@ -47,7 +49,7 @@ describe('MaskInclude', () => {
   })
 
   afterEach(() => {
-    maskInclude.onUnmounted()
+    maskInclude.stopWatch()
     vi.restoreAllMocks()
   })
 
@@ -116,7 +118,7 @@ describe('MaskInclude', () => {
     expect(mockValue.setFull).toHaveBeenCalledTimes(1)
     expect(mockValue.setFull).toHaveBeenCalledWith(true)
 
-    maskInclude.onUnmounted()
+    maskInclude.stopWatch()
 
     mockPropsRef.value = {
       ...mockPropsRef.value,

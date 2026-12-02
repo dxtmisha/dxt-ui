@@ -1,0 +1,153 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/1. UI/Classes/FieldArrowInclude - Управление стрелками поля'/>
+
+# Класс FieldArrowInclude
+
+Класс `FieldArrowInclude` в пакете `@dxtmisha/constructor` управляет стрелками ввода (`stepper` и `carousel`) для числовых и пошаговых полей. Он вычисляет фактический режим стрелок (`auto`, `stepper`, `carousel`, `none`), отслеживает состояния блокировки границ `min`/`max` и выполняет точное пошаговое изменение значения.
+
+## Ключевые особенности
+
+- **Автоматическое определение режима** — переводит `arrow="auto"` в `'stepper'`, когда `FieldTypeInclude.item` равен `'number'` или `'number-format'`, и оставляет `is` равным `false` для нечисловых типов ввода.
+- **Точная арифметика без дрейфа IEEE-754** — учитывает десятичную точность текущего значения и шага (включая научную нотацию), благодаря чему дробные шаги (`0.1`, `0.01`, `0.05`) не приводят к артефактам вроде `'0.30000000000000004'`.
+- **Устойчивый парсинг шага и границ** — отдаёт приоритет `arrowStep` над `step` с безопасным откатом к `1` при `'any'`, пустых, неположительных или нечисловых значениях; корректно парсит числовые и форматированные строковые `min`/`max`, игнорируя пустые и некорректные значения.
+- **Контроль границ и прямые переходы** — предотвращает выход за `min`/`max` в `previous()`/`next()`, предоставляет флаги `disabledPrevious`/`disabledNext` и методы `toMin()`/`toMax()`.
+- **SSR-изоморфность и ленивое DI** — получает `FieldValueInclude` и `FieldTypeInclude` через функции-геттеры, не обращается к DOM и полностью детерминирован в Node.js SSR.
+
+## Методы
+
+### Инициализация
+
+#### `constructor`
+
+Инициализирует контроллер стрелок с неизменяемыми свойствами поля и ленивыми колбэками для значения и необязательного типа ввода.
+
+**Параметры:**
+- `props: Readonly<FieldAllProps>` — Свойства поля с параметрами `arrow`, `arrowAlign`, `arrowStep`, `step`, `min` и `max`.
+- `value: () => FieldValueInclude` — Колбэк-геттер, возвращающий экземпляр `FieldValueInclude`.
+- `type?: () => FieldTypeInclude | undefined` — Необязательный колбэк-геттер, возвращающий экземпляр `FieldTypeInclude` (используется при `arrow === 'auto'`).
+
+**Возвращает:** `FieldArrowInclude` — Инициализированный экземпляр контроллера стрелок.
+
+```typescript
+import {
+  FieldArrowInclude,
+  FieldTypeInclude,
+  FieldValueInclude
+} from '@dxtmisha/constructor'
+
+const props = { type: 'number', arrow: 'auto', step: 0.1, min: 0, max: 10 } as const
+const value = new FieldValueInclude(props)
+const type = new FieldTypeInclude(props)
+const arrow = new FieldArrowInclude(props, () => value, () => type)
+```
+
+### Геттеры состояния и проверки режима
+
+- `get is(): boolean` — Возвращает `true`, если вычисленный режим стрелок равен `'carousel'` или `'stepper'`.
+- `get disabledPrevious(): boolean` — Возвращает `true`, если текущее числовое значение нельзя уменьшить ниже `min`.
+- `get disabledNext(): boolean` — Возвращает `true`, если текущее числовое значение нельзя увеличить выше `max`.
+- `isCarousel(): boolean` — Проверяет, является ли вычисленный режим стрелок `'carousel'`.
+- `isStepper(): boolean` — Проверяет, является ли вычисленный режим стрелок `'stepper'`.
+- `isPrevious(value: number): boolean` — Проверяет, что `value` строго больше `min` (или `min` не задан).
+- `isNext(value: number): boolean` — Проверяет, что `value` строго меньше `max` (или `max` не задан).
+- `get(): FieldArrowProps['arrow'] | undefined` — Возвращает вычисленный режим стрелок (`'stepper'` при `'auto'` для `'number'` / `'number-format'`, иначе `props.arrow`).
+- `align(): FieldArrowProps['arrowAlign']` — Возвращает заданное значение `props.arrowAlign` (`'center' | 'right' | 'left' | undefined`).
+
+### Пошаговое изменение и управление границами
+
+#### `previous`
+
+Уменьшает текущее числовое значение на вычисленный положительный шаг (с нормализацией погрешности плавающей запятой) либо ограничивает его значением `min` через `toMin()` при достижении или превышении нижней границы.
+
+**Параметры:** Нет.
+
+**Возвращает:** `this` — Текущий экземпляр `FieldArrowInclude` для цепочки вызовов.
+
+```typescript
+arrow.previous()
+```
+
+#### `next`
+
+Увеличивает текущее числовое значение на вычисленный положительный шаг (с нормализацией погрешности плавающей запятой) либо ограничивает его значением `max` через `toMax()` при достижении или превышении верхней границы.
+
+**Параметры:** Нет.
+
+**Возвращает:** `this` — Текущий экземпляр `FieldArrowInclude` для цепочки вызовов.
+
+```typescript
+arrow.next()
+```
+
+#### `toMin`
+
+Устанавливает значение поля равным `min`, если граница `min` задана и `disabledPrevious` равно `false`.
+
+**Параметры:** Нет.
+
+**Возвращает:** `this` — Текущий экземпляр `FieldArrowInclude` для цепочки вызовов.
+
+```typescript
+arrow.toMin()
+```
+
+#### `toMax`
+
+Устанавливает значение поля равным `max`, если граница `max` задана и `disabledNext` равно `false`.
+
+**Параметры:** Нет.
+
+**Возвращает:** `this` — Текущий экземпляр `FieldArrowInclude` для цепочки вызовов.
+
+```typescript
+arrow.toMax()
+```
+
+## Типы
+
+### FieldArrowProps
+
+- `arrow?: 'auto' | 'carousel' | 'stepper' | 'none'` — Режим отображения стрелок управления.
+- `arrowStep?: NumberOrString` — Отдельный шаг изменения для стрелок (имеет приоритет над `step`).
+- `arrowAlign?: 'center' | 'right' | 'left'` — Горизонтальное выравнивание стрелок.
+
+### FieldStepProps
+
+- `step?: NumberOrString` — Резервный шаг изменения, используемый при отсутствии или некорректности `arrowStep`.
+- `min?: NumberOrString` — Нижняя числовая граница.
+- `max?: NumberOrString` — Верхняя числовая граница.
+
+## Архитектура интеграции с оркестратором
+
+`FieldArrowInclude` регистрируется в `Input` через `DesignLogicAbstract.constructorItems` и используется в `FieldInclude` для привязки `arrowCarousel`, `arrowStepper`, `arrowAlign`, `disabledPrevious`, `disabledNext` и обработчиков нажатий на стрелки:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldArrowInclude,
+  FieldTypeInclude,
+  FieldValueInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    value: {
+      item: FieldValueInclude,
+      parameters: () => [this.props]
+    },
+    type: {
+      item: FieldTypeInclude,
+      parameters: () => [this.props]
+    },
+    arrow: {
+      item: FieldArrowInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('value'),
+        () => this.i('type')
+      ]
+    }
+  }
+}
+```

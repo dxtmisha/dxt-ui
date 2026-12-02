@@ -1,192 +1,463 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { nextTick, ref } from 'vue'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { createSSRApp, defineComponent, h, nextTick, reactive, ref } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+import type { ConstrEmit } from '@dxtmisha/functional'
+
+import type { FieldChangeInclude } from '../FieldChangeInclude'
+import type { FieldFormInclude } from '../FieldFormInclude'
+import type { FieldValidationInclude } from '../FieldValidationInclude'
+import type { FieldValueInclude } from '../FieldValueInclude'
 import { FieldEventInclude } from '../FieldEventInclude'
 
-vi.mock('vue', async () => {
-  const actual = await vi.importActual('vue') as any
-  return {
-    ...actual,
-    onMounted: (fn: () => void) => fn()
-  }
-})
+import type {
+  FieldAllProps,
+  FieldBasicEmits,
+  FieldValidationItem
+} from '../../../types/fieldTypes'
 
 describe('FieldEventInclude', () => {
-  let mockChange: any
-  let mockValue: any
-  let mockValidation: any
-  let emitsSpy: any
+  let changeToSpy: ReturnType<typeof vi.fn<() => FieldChangeInclude>>
+  let changeIsSpy: ReturnType<typeof vi.fn<() => boolean>>
+  let mockChange: FieldChangeInclude
+
+  let itemRef: ReturnType<typeof ref<unknown>>
+  let itemByFullRef: ReturnType<typeof ref<unknown>>
+  let setByEventSpy: ReturnType<typeof vi.fn<(eventValue: unknown) => FieldValueInclude>>
+  let setByCheckedSpy: ReturnType<typeof vi.fn<(event: Event) => FieldValueInclude>>
+  let setByRadioSpy: ReturnType<typeof vi.fn<(event: Event) => FieldValueInclude>>
+  let clearSpy: ReturnType<typeof vi.fn<() => FieldValueInclude>>
+  let setSpy: ReturnType<typeof vi.fn<(value: unknown) => FieldValueInclude>>
+  let mockValue: FieldValueInclude
+
+  let validationItemRef: ReturnType<typeof ref<FieldValidationItem>>
+  let validationSetSpy: ReturnType<typeof vi.fn<(validation: Record<string, unknown> | FieldValidationItem) => FieldValidationInclude>>
+  let mockValidation: FieldValidationInclude
+
+  let formUpdateDataSpy: ReturnType<typeof vi.fn<(data?: FieldValidationItem, event?: InputEvent) => void>>
+  let mockForm: FieldFormInclude
+
+  let emitsCalls: Array<{ event: string, args: unknown[] }>
+  let emitsSpy: ConstrEmit<FieldBasicEmits>
+
+  const createInstance = (
+    props: Readonly<FieldAllProps> = {},
+    options?: {
+      validation?: () => FieldValidationInclude | undefined
+      emits?: ConstrEmit<FieldBasicEmits>
+      form?: () => FieldFormInclude | undefined
+    }
+  ): FieldEventInclude => {
+    const validationGetter = options && 'validation' in options
+      ? options.validation
+      : () => mockValidation
+    const emitsHandler = options && 'emits' in options
+      ? options.emits
+      : emitsSpy
+    const formGetter = options && 'form' in options
+      ? options.form
+      : () => mockForm
+
+    return new FieldEventInclude(
+      props,
+      () => mockChange,
+      () => mockValue,
+      validationGetter,
+      emitsHandler,
+      formGetter
+    )
+  }
 
   beforeEach(() => {
+    changeToSpy = vi.fn<() => FieldChangeInclude>()
+    changeIsSpy = vi.fn<() => boolean>(() => true)
     mockChange = {
-      to: vi.fn(),
-      is: vi.fn().mockReturnValue(true)
-    }
+      to: changeToSpy,
+      is: changeIsSpy
+    } as unknown as FieldChangeInclude
+
+    itemRef = ref<unknown>('raw-value')
+    itemByFullRef = ref<unknown>('full-value')
+    setByEventSpy = vi.fn<(eventValue: unknown) => FieldValueInclude>()
+    setByCheckedSpy = vi.fn<(event: Event) => FieldValueInclude>()
+    setByRadioSpy = vi.fn<(event: Event) => FieldValueInclude>()
+    clearSpy = vi.fn<() => FieldValueInclude>()
+    setSpy = vi.fn<(value: unknown) => FieldValueInclude>()
     mockValue = {
-      itemByFull: ref('current-value'),
-      item: ref('current-value'),
-      setByEvent: vi.fn(),
-      setByChecked: vi.fn(),
-      setByRadio: vi.fn(),
-      clear: vi.fn(),
-      set: vi.fn()
-    }
+      item: itemRef,
+      itemByFull: itemByFullRef,
+      setByEvent: setByEventSpy,
+      setByChecked: setByCheckedSpy,
+      setByRadio: setByRadioSpy,
+      clear: clearSpy,
+      set: setSpy
+    } as unknown as FieldValueInclude
+
+    validationItemRef = ref<FieldValidationItem>({
+      group: 'check',
+      status: true,
+      validationMessage: '',
+      value: 'validated-value'
+    })
+    validationSetSpy = vi.fn<(validation: Record<string, unknown> | FieldValidationItem) => FieldValidationInclude>()
     mockValidation = {
-      item: ref({ status: true }),
-      set: vi.fn()
-    }
-    emitsSpy = vi.fn()
-  })
+      item: validationItemRef,
+      set: validationSetSpy
+    } as unknown as FieldValidationInclude
 
-  it('should emit focus event on onFocus unless disabled', () => {
-    const eventInclude = new FieldEventInclude({}, () => mockChange, () => mockValue, () => mockValidation, emitsSpy)
-    const mockFocusEvent = new FocusEvent('focus')
+    formUpdateDataSpy = vi.fn<(data?: FieldValidationItem, event?: InputEvent) => void>()
+    mockForm = {
+      updateData: formUpdateDataSpy
+    } as unknown as FieldFormInclude
 
-    eventInclude.onFocus(mockFocusEvent)
-    expect(emitsSpy).toHaveBeenCalledWith('focus', mockFocusEvent)
-
-    emitsSpy.mockClear()
-    const readonlyEventInclude = new FieldEventInclude({ readonly: true }, () => mockChange, () => mockValue, () => mockValidation, emitsSpy)
-    readonlyEventInclude.onFocus(mockFocusEvent)
-    expect(emitsSpy).toHaveBeenCalledWith('focus', mockFocusEvent)
-
-    emitsSpy.mockClear()
-    const disabledEventInclude = new FieldEventInclude({ disabled: true }, () => mockChange, () => mockValue, () => mockValidation, emitsSpy)
-    disabledEventInclude.onFocus(mockFocusEvent)
-    expect(emitsSpy).not.toHaveBeenCalled()
-  })
-
-  it('should mark change to true and emit blur event on onBlur', () => {
-    const eventInclude = new FieldEventInclude({}, () => mockChange, () => mockValue, () => mockValidation, emitsSpy)
-    const mockBlurEvent = new FocusEvent('blur')
-    eventInclude.onBlur(mockBlurEvent)
-
-    expect(mockChange.to).toHaveBeenCalled()
-    expect(emitsSpy).toHaveBeenCalledWith('blur', mockBlurEvent)
-  })
-
-  it('should not mark change to true on onBlur when readonly, while still emitting blur', () => {
-    const eventInclude = new FieldEventInclude({ readonly: true }, () => mockChange, () => mockValue, () => mockValidation, emitsSpy)
-    const mockBlurEvent = new FocusEvent('blur')
-    eventInclude.onBlur(mockBlurEvent)
-
-    expect(mockChange.to).not.toHaveBeenCalled()
-    expect(emitsSpy).toHaveBeenCalledWith('blur', mockBlurEvent)
-  })
-
-  it('should not mark change or emit blur on onBlur when disabled', () => {
-    const eventInclude = new FieldEventInclude({ disabled: true }, () => mockChange, () => mockValue, () => mockValidation, emitsSpy)
-    const mockBlurEvent = new FocusEvent('blur')
-    eventInclude.onBlur(mockBlurEvent)
-
-    expect(mockChange.to).not.toHaveBeenCalled()
-    expect(emitsSpy).not.toHaveBeenCalled()
-  })
-
-  it('should update validation, set value, and emit input events on onInput', () => {
-    const eventInclude = new FieldEventInclude({}, () => mockChange, () => mockValue, () => mockValidation, emitsSpy)
-    const mockEvent = { target: {} } as any
-
-    eventInclude.onInput(mockEvent)
-
-    expect(mockValidation.set).toHaveBeenCalledWith(mockEvent)
-    expect(mockValue.setByEvent).toHaveBeenCalledWith(mockEvent)
-    expect(emitsSpy).toHaveBeenCalledWith('input', mockEvent, expect.any(Object))
-  })
-
-  it('should trigger update on onChange', () => {
-    const eventInclude = new FieldEventInclude({}, () => mockChange, () => mockValue, () => mockValidation, emitsSpy)
-    const mockEvent = { target: {} } as any
-
-    eventInclude.onChange(mockEvent)
-
-    expect(mockValidation.set).toHaveBeenCalledWith(mockEvent)
-    expect(mockChange.to).toHaveBeenCalled()
-    expect(emitsSpy).toHaveBeenCalledWith('change', mockEvent, expect.any(Object))
-  })
-
-  it('should handle onChecked event by delegation', () => {
-    const eventInclude = new FieldEventInclude({}, () => mockChange, () => mockValue, () => mockValidation, emitsSpy)
-    const mockEvent = { target: { checked: true } } as any
-
-    eventInclude.onChecked(mockEvent)
-
-    expect(mockValue.setByChecked).toHaveBeenCalledWith(mockEvent)
-    expect(emitsSpy).toHaveBeenCalledWith('input', mockEvent, expect.any(Object))
-  })
-
-  it('should handle onRadio event by delegation', () => {
-    const eventInclude = new FieldEventInclude({}, () => mockChange, () => mockValue, () => mockValidation, emitsSpy)
-    const mockEvent = { target: { checked: true, value: 'radio-val' } } as any
-
-    eventInclude.onRadio(mockEvent)
-
-    expect(mockValue.setByRadio).toHaveBeenCalledWith(mockEvent)
-    expect(emitsSpy).toHaveBeenCalledWith('input', mockEvent, expect.any(Object))
-  })
-
-  it('should handle onClear event and delegate to value.clear()', () => {
-    const eventInclude = new FieldEventInclude({}, () => mockChange, () => mockValue, () => mockValidation, emitsSpy)
-    const mockEvent = {} as any
-
-    eventInclude.onClear(mockEvent)
-
-    expect(mockValue.clear).toHaveBeenCalled()
-    expect(emitsSpy).toHaveBeenCalledWith('input', mockEvent, expect.any(Object))
-  })
-
-  it('should handle onValue event with and without value', () => {
-    const eventInclude = new FieldEventInclude({}, () => mockChange, () => mockValue, () => mockValidation, emitsSpy)
-
-    eventInclude.onValue('custom-value')
-    expect(mockValue.set).toHaveBeenCalledWith('custom-value')
-    expect(emitsSpy).toHaveBeenCalledWith('input', undefined, expect.any(Object))
-
-    mockValue.set.mockClear()
-    eventInclude.onValue()
-    expect(mockValue.set).not.toHaveBeenCalled()
+    emitsCalls = []
+    emitsSpy = ((event: string, ...args: unknown[]) => {
+      emitsCalls.push({ event, args })
+    }) as unknown as ConstrEmit<FieldBasicEmits>
   })
 
   afterEach(() => {
     vi.restoreAllMocks()
   })
 
-  it('should watch itemByFull after onMounted, deduplicate repeated mounts, and stop on onUnmounted', async () => {
-    const eventInclude = new FieldEventInclude({}, () => mockChange, () => mockValue, () => mockValidation, emitsSpy)
+  describe('Standard functional requirements (Happy path & Usage scenarios)', () => {
+    it('should preserve public method signatures and return types', () => {
+      const eventInclude = createInstance()
 
-    eventInclude.onMounted()
-    eventInclude.onMounted()
+      expectTypeOf(eventInclude.isEnabled()).toEqualTypeOf<boolean>()
+      expectTypeOf(eventInclude.on(new Event('input'))).toEqualTypeOf<FieldEventInclude>()
+      expectTypeOf(eventInclude.onAndChange(new Event('input'))).toEqualTypeOf<FieldEventInclude>()
+      expectTypeOf(eventInclude.onInput).parameter(0).toEqualTypeOf<InputEvent | Event>()
+      expectTypeOf(eventInclude.onValue).parameter(0).toEqualTypeOf<unknown>()
+    })
 
-    mockValue.itemByFull.value = 'updated-1'
-    await nextTick()
+    it('should report enabled state based on disabled and readonly flags', () => {
+      const props = reactive<FieldAllProps>({})
+      const eventInclude = createInstance(props)
 
-    expect(emitsSpy).toHaveBeenCalledTimes(2)
-    expect(emitsSpy).toHaveBeenCalledWith('update:value', 'updated-1')
-    expect(emitsSpy).toHaveBeenCalledWith('update:modelValue', 'updated-1')
+      expect(eventInclude.isEnabled()).toBe(true)
 
-    emitsSpy.mockClear()
-    eventInclude.onUnmounted()
+      props.readonly = true
+      expect(eventInclude.isEnabled()).toBe(false)
 
-    mockValue.itemByFull.value = 'updated-2'
-    await nextTick()
+      props.readonly = false
+      props.disabled = true
+      expect(eventInclude.isEnabled()).toBe(false)
 
-    expect(emitsSpy).not.toHaveBeenCalled()
+      props.disabled = false
+      expect(eventInclude.isEnabled()).toBe(true)
+    })
+
+    it('should emit focus and blur events according to disabled and readonly rules', () => {
+      const focusEvent = new FocusEvent('focus')
+      const blurEvent = new FocusEvent('blur')
+
+      const active = createInstance()
+      active.onFocus(focusEvent)
+      active.onBlur(blurEvent)
+
+      expect(changeToSpy).toHaveBeenCalledTimes(1)
+      expect(emitsCalls).toEqual([
+        { event: 'focus', args: [focusEvent] },
+        { event: 'blur', args: [blurEvent] }
+      ])
+
+      emitsCalls.length = 0
+      changeToSpy.mockClear()
+
+      const readonlyInstance = createInstance({ readonly: true })
+      readonlyInstance.onFocus(focusEvent)
+      readonlyInstance.onBlur(blurEvent)
+
+      expect(changeToSpy).not.toHaveBeenCalled()
+      expect(emitsCalls).toEqual([
+        { event: 'focus', args: [focusEvent] },
+        { event: 'blur', args: [blurEvent] }
+      ])
+
+      emitsCalls.length = 0
+      changeToSpy.mockClear()
+
+      const disabledInstance = createInstance({ disabled: true })
+      disabledInstance.onFocus(focusEvent)
+      disabledInstance.onBlur(blurEvent)
+
+      expect(changeToSpy).not.toHaveBeenCalled()
+      expect(emitsCalls).toEqual([])
+    })
+
+    it('should handle onInput with native Event, InputEvent, and custom data payload', () => {
+      const eventInclude = createInstance({ detail: { source: 'form' } })
+      const inputEvent = new InputEvent('input')
+
+      eventInclude.onInput(inputEvent)
+
+      expect(validationSetSpy).toHaveBeenCalledWith(inputEvent)
+      expect(setByEventSpy).toHaveBeenCalledWith(inputEvent)
+
+      const expectedPayload: FieldValidationItem = {
+        group: 'check',
+        status: true,
+        validationMessage: '',
+        value: 'full-value',
+        valueInput: 'raw-value',
+        detail: { source: 'form' }
+      }
+
+      expect(emitsCalls).toEqual([
+        { event: 'update:value', args: ['full-value'] },
+        { event: 'update:modelValue', args: ['full-value'] },
+        { event: 'input', args: [inputEvent, expectedPayload] },
+        { event: 'inputLite', args: [expectedPayload] }
+      ])
+
+      validationSetSpy.mockClear()
+      setByEventSpy.mockClear()
+      emitsCalls.length = 0
+
+      // When field is not yet marked changed, native input without custom data skips eager validation.set
+      changeIsSpy.mockReturnValue(false)
+      const plainEvent = new Event('input')
+      eventInclude.onInput(plainEvent)
+
+      expect(validationSetSpy).not.toHaveBeenCalled()
+      expect(setByEventSpy).toHaveBeenCalledWith(plainEvent)
+
+      // Custom data payload still triggers validation.set even before first blur
+      const customData = { value: 'typed', isFull: true }
+      eventInclude.onInput(plainEvent, customData)
+
+      expect(validationSetSpy).toHaveBeenCalledWith(customData)
+      expect(setByEventSpy).toHaveBeenCalledWith(customData)
+    })
+
+    it('should handle onChange with and without event argument', () => {
+      const eventInclude = createInstance()
+      const changeEvent = new Event('change')
+
+      eventInclude.onChange(changeEvent)
+
+      expect(validationSetSpy).toHaveBeenCalledWith(changeEvent)
+      expect(changeToSpy).toHaveBeenCalledTimes(1)
+      expect(emitsCalls.map(entry => entry.event)).toEqual(['change', 'changeLite'])
+      expect(emitsCalls[0]?.args[0]).toBe(changeEvent)
+
+      validationSetSpy.mockClear()
+      changeToSpy.mockClear()
+      emitsCalls.length = 0
+
+      eventInclude.onChange()
+
+      expect(validationSetSpy).not.toHaveBeenCalled()
+      expect(changeToSpy).toHaveBeenCalledTimes(1)
+      expect(emitsCalls.map(entry => entry.event)).toEqual(['change', 'changeLite'])
+    })
+
+    it('should handle onSelect, onChecked, onRadio, and onClear by delegating to FieldValueInclude and emitting input + change', () => {
+      const eventInclude = createInstance()
+
+      const selectEvent = new Event('input')
+      const selectData = { value: 'option-a' }
+      eventInclude.onSelect(selectEvent, selectData)
+      expect(setByEventSpy).toHaveBeenCalledWith(selectData)
+      expect(emitsCalls.map(entry => entry.event)).toEqual([
+        'update:value',
+        'update:modelValue',
+        'input',
+        'inputLite',
+        'change',
+        'changeLite'
+      ])
+
+      setByEventSpy.mockClear()
+      emitsCalls.length = 0
+      eventInclude.onSelect(selectEvent)
+      expect(setByEventSpy).toHaveBeenCalledWith(selectEvent)
+
+      emitsCalls.length = 0
+      const checkboxEvent = new Event('change')
+      eventInclude.onChecked(checkboxEvent)
+      expect(setByCheckedSpy).toHaveBeenCalledWith(checkboxEvent)
+      expect(emitsCalls.map(entry => entry.event)).toContain('input')
+      expect(emitsCalls.map(entry => entry.event)).toContain('change')
+
+      emitsCalls.length = 0
+      const radioEvent = new Event('change')
+      eventInclude.onRadio(radioEvent)
+      expect(setByRadioSpy).toHaveBeenCalledWith(radioEvent)
+      expect(emitsCalls.map(entry => entry.event)).toContain('input')
+      expect(emitsCalls.map(entry => entry.event)).toContain('change')
+
+      emitsCalls.length = 0
+      const clearEvent = new MouseEvent('click')
+      eventInclude.onClear(clearEvent)
+      expect(clearSpy).toHaveBeenCalledTimes(1)
+      expect(emitsCalls.map(entry => entry.event)).toEqual([
+        'update:value',
+        'update:modelValue',
+        'input',
+        'inputLite',
+        'change',
+        'changeLite'
+      ])
+    })
+
+    it('should update form data only when props.name is defined and form exists', () => {
+      const named = createInstance({ name: 'email' })
+      const inputEvent = new InputEvent('input')
+
+      named.on(inputEvent)
+
+      expect(formUpdateDataSpy).toHaveBeenCalledTimes(1)
+      expect(formUpdateDataSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ value: 'full-value', valueInput: 'raw-value' }),
+        inputEvent
+      )
+
+      formUpdateDataSpy.mockClear()
+
+      const unnamed = createInstance({})
+      unnamed.on(inputEvent)
+      expect(formUpdateDataSpy).not.toHaveBeenCalled()
+    })
   })
 
-  it('should call form.updateData on event when form and props.name are provided', () => {
-    const mockForm = { updateData: vi.fn() } as any
-    const eventInclude = new FieldEventInclude(
-      { name: 'username' },
-      () => mockChange,
-      () => mockValue,
-      () => mockValidation,
-      emitsSpy,
-      () => mockForm
-    )
+  describe('Boundary values, falsy traps, and disabled/readonly guards', () => {
+    it('should accept falsy values (0, empty string, false, null) in onValue and skip set only for undefined', () => {
+      const eventInclude = createInstance()
 
-    const mockEvent = new InputEvent('input')
-    eventInclude.on(mockEvent)
+      for (const value of [0, '', false, null]) {
+        setSpy.mockClear()
+        eventInclude.onValue(value)
+        expect(setSpy).toHaveBeenCalledWith(value)
+      }
 
-    expect(mockForm.updateData).toHaveBeenCalledWith(expect.any(Object), mockEvent)
+      setSpy.mockClear()
+      emitsCalls.length = 0
+      eventInclude.onValue(undefined)
+      expect(setSpy).not.toHaveBeenCalled()
+      expect(emitsCalls.map(entry => entry.event)).toEqual([
+        'update:value',
+        'update:modelValue',
+        'input',
+        'inputLite',
+        'change',
+        'changeLite'
+      ])
+    })
+
+    it('should ignore mutating handlers when disabled or readonly is true', () => {
+      for (const props of [{ disabled: true }, { readonly: true }] as const) {
+        const eventInclude = createInstance(props)
+        const event = new InputEvent('input')
+
+        eventInclude.onInput(event, { value: 'blocked' })
+        eventInclude.onChange(event)
+        eventInclude.onSelect(event, { value: 'blocked' })
+        eventInclude.onChecked(event)
+        eventInclude.onRadio(event)
+        eventInclude.onClear(new MouseEvent('click'))
+        eventInclude.onValue('blocked')
+        expect(eventInclude.onAndChange(event)).toBe(eventInclude)
+
+        expect(validationSetSpy).not.toHaveBeenCalled()
+        expect(setByEventSpy).not.toHaveBeenCalled()
+        expect(setByCheckedSpy).not.toHaveBeenCalled()
+        expect(setByRadioSpy).not.toHaveBeenCalled()
+        expect(clearSpy).not.toHaveBeenCalled()
+        expect(setSpy).not.toHaveBeenCalled()
+        expect(changeToSpy).not.toHaveBeenCalled()
+        expect(emitsCalls).toEqual([])
+      }
+    })
+
+    it('should handle omitted or undefined-returning validation, form, and emits safely', () => {
+      const noDeps = createInstance(
+        { name: 'fieldName' },
+        {
+          validation: undefined,
+          emits: undefined,
+          form: undefined
+        }
+      )
+
+      expect(() => {
+        noDeps.onInput(new InputEvent('input'))
+        noDeps.onChange(new Event('change'))
+        noDeps.onFocus(new FocusEvent('focus'))
+        noDeps.onBlur(new FocusEvent('blur'))
+      }).not.toThrow()
+
+      const undefinedGetters = createInstance(
+        { name: 'fieldName' },
+        {
+          validation: () => undefined,
+          form: () => undefined
+        }
+      )
+
+      undefinedGetters.onInput(new InputEvent('input'))
+      undefinedGetters.onChange(new Event('change'))
+
+      const inputLite = emitsCalls.find(entry => entry.event === 'inputLite')?.args[0] as FieldValidationItem
+      expect(inputLite).toEqual({
+        group: 'check',
+        value: 'full-value',
+        valueInput: 'raw-value',
+        detail: undefined
+      })
+    })
+
+    it('should omit validation payload for non-input/non-change event types in on()', () => {
+      const eventInclude = createInstance()
+      const customEvent = new FocusEvent('focus')
+
+      eventInclude.on(customEvent, 'focus')
+
+      const emittedData = emitsCalls[0]?.args[1] as FieldValidationItem
+      expect(emittedData).toEqual({
+        value: 'full-value',
+        valueInput: 'raw-value',
+        detail: undefined
+      })
+      expect(emitsCalls.map(entry => entry.event)).toEqual(['focus', 'focusLite'])
+    })
+  })
+
+  describe('Lifecycle, watcher deduplication, and SSR safety', () => {
+    it('should watch itemByFull after onMounted, deduplicate repeated mounts, and clean up on onUnmounted', async () => {
+      const eventInclude = createInstance()
+
+      eventInclude.onMounted()
+      eventInclude.onMounted()
+
+      itemByFullRef.value = 'updated-1'
+      await nextTick()
+
+      expect(emitsCalls).toEqual([
+        { event: 'update:value', args: ['updated-1'] },
+        { event: 'update:modelValue', args: ['updated-1'] }
+      ])
+
+      emitsCalls.length = 0
+      eventInclude.stopWatch()
+
+      itemByFullRef.value = 'updated-2'
+      await nextTick()
+
+      expect(emitsCalls).toEqual([])
+    })
+
+    it('should render safely during SSR without throwing or leaking watchers', async () => {
+      const TestComponent = defineComponent({
+        setup() {
+          const eventInclude = createInstance({ name: 'ssrField' })
+          return () => h('div', String(eventInclude.isEnabled()))
+        }
+      })
+
+      const html = await renderToString(createSSRApp(TestComponent))
+      expect(html).toBe('<div>true</div>')
+    })
   })
 })

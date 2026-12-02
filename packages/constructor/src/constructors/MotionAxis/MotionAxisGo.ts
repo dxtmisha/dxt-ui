@@ -47,8 +47,11 @@ export class MotionAxisGo extends DesignLifecycleAbstract {
    * Регистрирует реактивные наблюдатели для свойств axis и direction при монтировании.
    */
   override readonly onMounted = (): void => {
-    watch(() => this.props.axis, () => this.setAxis(this.props.axis))
-    watch(() => this.props.direction, () => this.setDirection(this.props.direction))
+    this.stopWatch()
+    this.registerWatch(
+      watch(() => this.props.axis, () => this.setAxis(this.props.axis)),
+      watch(() => this.props.direction, () => this.setDirection(this.props.direction))
+    )
   }
 
   /**

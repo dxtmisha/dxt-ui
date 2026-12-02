@@ -1,0 +1,153 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/FieldArrowInclude - Điều khiển mũi tên của trường'/>
+
+# Lớp FieldArrowInclude
+
+Lớp `FieldArrowInclude` trong `@dxtmisha/constructor` quản lý các nút mũi tên nhập liệu (`stepper` và `carousel`) cho các trường số và trường tăng giảm theo bước. Lớp này xác định chế độ mũi tên thực tế (`auto`, `stepper`, `carousel`, `none`), theo dõi trạng thái vô hiệu hóa tại biên `min`/`max` và thực hiện tăng giảm giá trị chính xác.
+
+## Các tính năng chính
+
+- **Tự động xác định chế độ** — chuyển `arrow="auto"` sang `'stepper'` khi `FieldTypeInclude.item` là `'number'` hoặc `'number-format'`, và giữ `is` là `false` cho các kiểu nhập không phải số.
+- **Tăng giảm chính xác không sai số IEEE-754** — tính toán số chữ số thập phân của cả giá trị hiện tại và bước nhảy (bao gồm ký hiệu khoa học) để các bước thập phân (`0.1`, `0.01`, `0.05`) không bị lệch thành `'0.30000000000000004'`.
+- **Phân tích bước nhảy và biên an toàn** — ưu tiên `arrowStep` hơn `step` và tự động quay về `1` khi gặp `'any'`, chuỗi rỗng, giá trị không dương hoặc không hữu hạn; phân tích biên số và chuỗi định dạng `min`/`max` đồng thời bỏ qua giá trị trống hoặc không hợp lệ.
+- **Giới hạn biên và nhảy trực tiếp** — ngăn vượt quá `min`/`max` trong `previous()`/`next()`, cung cấp cờ `disabledPrevious`/`disabledNext` và các phương thức `toMin()`/`toMax()`.
+- **Đẳng cấu SSR và DI lười** — nhận `FieldValueInclude` và `FieldTypeInclude` qua hàm getter, không truy cập DOM và thực thi nhất quán trong Node.js SSR.
+
+## Phương thức
+
+### Khởi tạo
+
+#### `constructor`
+
+Khởi tạo bộ điều khiển mũi tên với thuộc tính trường chỉ đọc và các hàm getter lười cho giá trị trường cùng kiểu nhập tùy chọn.
+
+**Tham số:**
+- `props: Readonly<FieldAllProps>` — Thuộc tính trường chứa `arrow`, `arrowAlign`, `arrowStep`, `step`, `min` và `max`.
+- `value: () => FieldValueInclude` — Hàm getter trả về thực thể `FieldValueInclude`.
+- `type?: () => FieldTypeInclude | undefined` — Hàm getter tùy chọn trả về thực thể `FieldTypeInclude` (dùng khi `arrow === 'auto'`).
+
+**Trả về:** `FieldArrowInclude` — Thực thể điều khiển mũi tên đã khởi tạo.
+
+```typescript
+import {
+  FieldArrowInclude,
+  FieldTypeInclude,
+  FieldValueInclude
+} from '@dxtmisha/constructor'
+
+const props = { type: 'number', arrow: 'auto', step: 0.1, min: 0, max: 10 } as const
+const value = new FieldValueInclude(props)
+const type = new FieldTypeInclude(props)
+const arrow = new FieldArrowInclude(props, () => value, () => type)
+```
+
+### Getter trạng thái và kiểm tra chế độ
+
+- `get is(): boolean` — Trả về `true` khi chế độ mũi tên đã xác định là `'carousel'` hoặc `'stepper'`.
+- `get disabledPrevious(): boolean` — Trả về `true` khi giá trị số hiện tại không thể giảm thấp hơn `min`.
+- `get disabledNext(): boolean` — Trả về `true` khi giá trị số hiện tại không thể tăng cao hơn `max`.
+- `isCarousel(): boolean` — Kiểm tra chế độ mũi tên đã xác định có phải `'carousel'` hay không.
+- `isStepper(): boolean` — Kiểm tra chế độ mũi tên đã xác định có phải `'stepper'` hay không.
+- `isPrevious(value: number): boolean` — Kiểm tra `value` có lớn hơn hẳn `min` (hoặc `min` chưa đặt) hay không.
+- `isNext(value: number): boolean` — Kiểm tra `value` có nhỏ hơn hẳn `max` (hoặc `max` chưa đặt) hay không.
+- `get(): FieldArrowProps['arrow'] | undefined` — Xác định chế độ mũi tên thực tế (`'stepper'` cho `'auto'` với `'number'` / `'number-format'`, ngược lại là `props.arrow`).
+- `align(): FieldArrowProps['arrowAlign']` — Trả về giá trị `props.arrowAlign` đã cấu hình (`'center' | 'right' | 'left' | undefined`).
+
+### Tăng giảm theo bước và điều khiển biên
+
+#### `previous`
+
+Giảm giá trị số hiện tại theo bước dương đã xác định (có chuẩn hóa sai số dấu phẩy động) hoặc kẹp về `min` qua `toMin()` nếu kết quả chạm hoặc thấp hơn `min`.
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể `FieldArrowInclude` hiện tại để gọi nối tiếp.
+
+```typescript
+arrow.previous()
+```
+
+#### `next`
+
+Tăng giá trị số hiện tại theo bước dương đã xác định (có chuẩn hóa sai số dấu phẩy động) hoặc kẹp về `max` qua `toMax()` nếu kết quả chạm hoặc vượt quá `max`.
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể `FieldArrowInclude` hiện tại để gọi nối tiếp.
+
+```typescript
+arrow.next()
+```
+
+#### `toMin`
+
+Đặt trực tiếp giá trị trường về `min` khi `min` đã được định nghĩa và `disabledPrevious` là `false`.
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể `FieldArrowInclude` hiện tại để gọi nối tiếp.
+
+```typescript
+arrow.toMin()
+```
+
+#### `toMax`
+
+Đặt trực tiếp giá trị trường về `max` khi `max` đã được định nghĩa và `disabledNext` là `false`.
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể `FieldArrowInclude` hiện tại để gọi nối tiếp.
+
+```typescript
+arrow.toMax()
+```
+
+## Kiểu dữ liệu
+
+### FieldArrowProps
+
+- `arrow?: 'auto' | 'carousel' | 'stepper' | 'none'` — Chế độ hiển thị của nút mũi tên.
+- `arrowStep?: NumberOrString` — Bước nhảy riêng cho nút mũi tên (ưu tiên hơn `step`).
+- `arrowAlign?: 'center' | 'right' | 'left'` — Căn chỉnh ngang của nút mũi tên.
+
+### FieldStepProps
+
+- `step?: NumberOrString` — Bước nhảy dự phòng khi `arrowStep` không đặt hoặc không hợp lệ.
+- `min?: NumberOrString` — Biên dưới dạng số.
+- `max?: NumberOrString` — Biên trên dạng số.
+
+## Kiến trúc tích hợp với lớp điều phối
+
+`FieldArrowInclude` được đăng ký trong `Input` thông qua `DesignLogicAbstract.constructorItems` và được `FieldInclude` sử dụng để gắn `arrowCarousel`, `arrowStepper`, `arrowAlign`, `disabledPrevious`, `disabledNext` cùng các thao tác nhấn mũi tên:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldArrowInclude,
+  FieldTypeInclude,
+  FieldValueInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    value: {
+      item: FieldValueInclude,
+      parameters: () => [this.props]
+    },
+    type: {
+      item: FieldTypeInclude,
+      parameters: () => [this.props]
+    },
+    arrow: {
+      item: FieldArrowInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('value'),
+        () => this.i('type')
+      ]
+    }
+  }
+}
+```

@@ -1,0 +1,90 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/FieldTypeInclude - Input Type Resolver'/>
+
+# FieldTypeInclude Class
+
+The `FieldTypeInclude` class in `@dxtmisha/constructor` resolves the effective HTML/component input type (`FieldType`) from field properties, switching `password` inputs to `text` when password visibility is enabled and normalizing unsupported or unset types to `text`.
+
+## Key Features
+
+- **Password Visibility Switching** — dynamically converts `type="password"` to `'text'` when the injected `FieldVisibilityInclude` state is active, and restores `'password'` when hidden.
+- **Lazy Short-Circuit Lookup** — invokes the optional `visibility` getter callback only when `props.type === 'password'`, avoiding unnecessary dependency instantiation for all other field types.
+- **Safe Type Normalization & Fallback** — maps `'checkbox'`, `'radio'`, `undefined`, and empty string values to `'text'` so text-based field constructors never render incompatible native controls.
+- **Lightweight Reactive Getter** — reads `props.type` and `visibility?.()?.item.value` directly inside a standard TypeScript getter, integrating seamlessly with Vue reactivity without extra `computed` overhead.
+- **Zero Runtime Dependencies & SSR Isomorphism** — relies strictly on TypeScript type imports with zero browser DOM access, ensuring deterministic execution in Node.js SSR and full tree-shaking.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the input type resolver with read-only field properties and an optional lazy getter for password visibility state.
+
+**Parameters:**
+- `props: Readonly<FieldAllProps>` — Field properties containing the configured `type`.
+- `visibility?: () => FieldVisibilityInclude | undefined` — Optional getter callback returning the `FieldVisibilityInclude` instance (or `undefined`).
+
+**Returns:** `FieldTypeInclude` — Initialized input type resolver instance.
+
+```typescript
+import { FieldTypeInclude, FieldVisibilityInclude } from '@dxtmisha/constructor'
+
+const visibility = new FieldVisibilityInclude()
+const fieldType = new FieldTypeInclude(
+  { type: 'password' },
+  () => visibility
+)
+```
+
+### Type Resolution
+
+- `get item(): FieldType` — Returns the resolved `FieldType`: `'text'` when `props.type` is `'checkbox'`, `'radio'`, unset/empty, or `'password'` with active visibility; otherwise returns `props.type`.
+
+## Types
+
+### FieldType
+
+Supported field type union exported from `@dxtmisha/constructor`:
+
+- `'text' | 'search' | 'number' | 'number-format' | 'currency' | 'email' | 'password' | 'datetime' | 'date' | 'year-month' | 'time' | 'hour-minute' | 'tel' | 'url' | 'checkbox' | 'radio'`
+
+### FieldAllProps (Relevant Property)
+
+- `type?: FieldType` — Configured input type passed to the field constructor.
+
+## Orchestrator Integration Architecture
+
+`FieldTypeInclude` is registered inside `Input` via `DesignLogicAbstract.constructorItems` and consumed lazily by `FieldAttributesInclude`, `FieldArrowInclude`, and `MaskInclude`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldAttributesInclude,
+  FieldTypeInclude,
+  FieldVisibilityInclude
+} from '@dxtmisha/constructor'
+
+export class CustomInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    visibility: {
+      item: FieldVisibilityInclude
+    },
+    type: {
+      item: FieldTypeInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('visibility')
+      ]
+    },
+    attributes: {
+      item: FieldAttributesInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('type')
+      ]
+    }
+  }
+}
+```

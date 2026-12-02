@@ -1,0 +1,68 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/1. UI/Classes/FieldVisibilityInclude - Quản lý hiển thị mật khẩu'/>
+
+# Lớp FieldVisibilityInclude
+
+Lớp `FieldVisibilityInclude` trong gói `@dxtmisha/constructor` quản lý trạng thái hiển thị mật khẩu phản ứng cho các thành phần trường nhập liệu. Lớp cung cấp một cờ boolean cô lập (`item`) được khởi tạo là `false` (ẩn theo mặc định) và phương thức `toggle()` có thể gọi nối chuỗi, được dùng bởi `InputPassword` và `FieldTypeInclude` để hiện hoặc ẩn giá trị mật khẩu.
+
+## Tính năng chính
+
+- **Trạng thái mặc định an toàn** — khởi tạo `item` (`Ref<boolean>`) bằng `false`, giữ trường mật khẩu luôn được che cho tới khi chuyển đổi rõ ràng.
+- **Phản ứng Vue 3** — cung cấp `readonly item` dưới dạng `Ref<boolean>` để các thuộc tính tính toán như `FieldTypeInclude.item` và `InputPassword.icon` tự động cập nhật.
+- **API nối chuỗi** — `toggle()` đảo ngược cờ hiển thị và trả về `this`.
+- **An toàn & Cô lập SSR** — không lưu trạng thái dùng chung ở cấp mô-đun và không truy cập API trình duyệt, đảm bảo cô lập hoàn toàn giữa các yêu cầu SSR.
+
+## Phương thức
+
+### Thuộc tính
+
+- `readonly item: Ref<boolean>` — Cờ trạng thái hiển thị phản ứng (`false` = ẩn/che, `true` = hiển thị).
+
+### `toggle`
+
+Chuyển đổi trạng thái hiển thị mật khẩu giữa `false` và `true`.
+
+**Tham số:**
+Không có.
+
+**Trả về:** `this` — Thực thể `FieldVisibilityInclude` hiện tại để gọi nối chuỗi.
+
+```typescript
+import { FieldTypeInclude, FieldVisibilityInclude } from '@dxtmisha/constructor'
+
+const visibility = new FieldVisibilityInclude()
+const fieldType = new FieldTypeInclude({ type: 'password' }, () => visibility)
+
+fieldType.item // 'password'
+
+visibility.toggle()
+fieldType.item // 'text'
+
+visibility.toggle()
+fieldType.item // 'password'
+```
+
+## Kiến trúc tích hợp
+
+Trong `Input` và các lớp điều phối trường tùy chỉnh, `FieldVisibilityInclude` được đăng ký trong `constructorItems` và truyền vào cả `FieldTypeInclude` (để chuyển đổi thuộc tính `type` giữa `'password'` và `'text'`) lẫn `InputPassword` (để hiển thị biểu tượng và xử lý sự kiện nhấp):
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import { FieldTypeInclude, FieldVisibilityInclude } from '@dxtmisha/constructor'
+
+export class CustomPasswordInput extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    type: {
+      item: FieldTypeInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('visibility')
+      ]
+    },
+    visibility: {
+      item: FieldVisibilityInclude
+    }
+  }
+}
+```

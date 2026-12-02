@@ -1,0 +1,89 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/1. UI/Classes/FieldChangeInclude - Field Change State Tracker'/>
+
+# FieldChangeInclude Class
+
+The `FieldChangeInclude` class in `@dxtmisha/constructor` tracks whether a field has been modified by user interaction or initialized with a non-empty value. It is used by `FieldValidationInclude` and `FieldEventInclude` to control when validation messages become visible so pristine fields do not display `required` errors prematurely.
+
+## Key Features
+
+- **Smart Initial State Detection** — evaluates `props?.value` and `props?.modelValue` via `isFilledOrNumber`, marking pre-filled values (including `0`, `'0'`, `true`, and non-empty arrays/objects) as changed (`true`) while keeping empty collections (`[]`, `{}`), whitespace strings, `false`, `''`, `null`, `undefined`, and `NaN` pristine (`false`).
+- **Reactive Vue State (`item`)** — stores the flag in a Vue `Ref<boolean>` so `FieldValidationInclude` and template bindings react automatically to state transitions.
+- **Idempotent Marking (`to()`)** — marks the field as changed only if it is not already `true`, preventing redundant reactive writes during repeated blur or input events.
+- **Optional Read-Only Props** — accepts `props?: Readonly<FieldAllProps>` safely without mutating caller inputs.
+- **SSR Isomorphism** — relies strictly on Vue reactivity and `isFilledOrNumber` with zero browser DOM dependencies.
+
+## Methods
+
+### Initialization
+
+#### `constructor`
+
+Initializes the change state tracker, setting `item.value` to `true` when `props?.value` or `props?.modelValue` is filled according to `isFilledOrNumber`.
+
+**Parameters:**
+- `props?: Readonly<FieldAllProps>` — Optional read-only field properties inspected for initial `value` or `modelValue`.
+
+**Returns:** `FieldChangeInclude` — Initialized change state tracker instance.
+
+```typescript
+import { FieldChangeInclude } from '@dxtmisha/constructor'
+
+const pristine = new FieldChangeInclude({ modelValue: [] })
+pristine.is() // false
+
+const prefilled = new FieldChangeInclude({ modelValue: 0 })
+prefilled.is() // true
+```
+
+### State Control
+
+- `is(): boolean` — Returns `true` if the field is marked as changed, otherwise `false`.
+- `set(change: boolean): void` — Explicitly updates `item.value` to the given boolean state.
+- `to(): void` — Marks the field as changed (`true`) if `item.value` is currently `false`.
+
+## Properties
+
+- `readonly item: Ref<boolean>` — Reactive Vue ref storing the current change state.
+
+## Orchestrator Integration Architecture
+
+`FieldChangeInclude` is registered across field orchestrators (`Input`, `Textarea`, `Checkbox`, `Select`, `InputImage`, `InputPhone`, `SliderField`) via `DesignLogicAbstract.constructorItems` and shared with `FieldEventInclude` and `FieldValidationInclude`:
+
+```typescript
+import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'
+import {
+  FieldChangeInclude,
+  FieldEventInclude,
+  FieldValidationInclude
+} from '@dxtmisha/constructor'
+
+export class CustomField extends DesignLogicAbstract<...> {
+  protected override readonly constructorItems: ConstrItems<CustomConstructors> = {
+    change: {
+      item: FieldChangeInclude,
+      parameters: () => [this.props]
+    },
+    event: {
+      item: FieldEventInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('change'),
+        () => this.i('value'),
+        () => this.i('validation'),
+        this.emits
+      ]
+    },
+    validation: {
+      item: FieldValidationInclude,
+      parameters: () => [
+        this.props,
+        () => this.i('attributes'),
+        () => this.i('value'),
+        () => this.i('change')
+      ]
+    }
+  }
+}
+```
