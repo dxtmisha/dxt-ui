@@ -26,6 +26,18 @@ const DISABLE_ANIMATIONS_ATTRIBUTE = 'data-dxt-disable-animations'
 /** CSS rules disabling animations and transitions for deterministic screenshots / CSS-правила отключения анимаций и переходов для стабильных скриншотов */
 const DISABLE_ANIMATIONS_CSS = '*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }'
 
+/** Pattern matching embedded base64 data URIs / Паттерн для поиска встроенных base64 data URI */
+const BASE64_DATA_URI_PATTERN = /data:([^;,"'\s)]+);base64,[A-Za-z0-9+/=%_-]+/gi
+
+/** Pattern matching non-visual tags in HTML body / Паттерн для поиска невизуальных тегов в теле HTML */
+const HTML_NON_VISUAL_TAGS_PATTERN = /<(script|noscript|style)\b[^>]*>[\s\S]*?<\/\1>/gi
+
+/** Pattern matching HTML comments / Паттерн для поиска HTML-комментариев */
+const HTML_COMMENTS_PATTERN = /<!--[\s\S]*?-->/g
+
+/** Pattern matching CSS comments / Паттерн для поиска CSS-комментариев */
+const CSS_COMMENTS_PATTERN = /\/\*[\s\S]*?\*\//g
+
 /**
  * Class for managing browser instances and taking screenshots using Puppeteer.
  *
@@ -218,24 +230,28 @@ export class BrowserItem {
   }
 
   /**
-   * Retrieves the HTML content of the body.
+   * Retrieves and compresses the HTML content of the body.
    *
-   * Извлекает HTML-содержимое тела (body) страницы.
-   * @returns body html content string / HTML-содержимое body
+   * Извлекает и сжимает HTML-содержимое тела (body) страницы.
+   * @returns compressed body html content string / сжатое HTML-содержимое body
    */
   async getBody(): Promise<string> {
-    return await this.evaluate(() => document.body.innerHTML) ?? ''
+    const html = await this.evaluate(() => document.body.innerHTML) ?? ''
+
+    return this.compressHtml(html)
   }
 
   /**
-   * Retrieves all CSS styles from the page.
+   * Retrieves, deduplicates, and minifies all CSS styles from the page.
    *
-   * Извлекает все CSS-стили со страницы.
-   * @returns CSS content string / CSS-содержимое
+   * Извлекает, дедуплицирует и минифицирует все CSS-стили со страницы.
+   * @returns compressed CSS content string / сжатое CSS-содержимое
    */
   async getStyles(): Promise<string> {
-    return await this.evaluate((attributeName: string) => {
-      return Array.from(document.styleSheets)
+    const styles = await this.evaluate((attributeName: string) => {
+      const uniqueRules = new Set<string>()
+
+      Array.from(document.styleSheets)
         .filter((sheet) => {
           const ownerNode = sheet.ownerNode
           return !(
@@ -243,18 +259,26 @@ export class BrowserItem {
             && ownerNode.getAttribute(attributeName) === 'true'
           )
         })
-        .map((sheet) => {
+        .forEach((sheet) => {
           try {
-            return Array.from(sheet.cssRules)
-              .map(rule => rule.cssText)
-              .join('\n')
+            Array.from(sheet.cssRules).forEach((rule) => {
+              const normalizedRule = rule.cssText
+                .replace(/\s+/g, ' ')
+                .trim()
+
+              if (normalizedRule) {
+                uniqueRules.add(normalizedRule)
+              }
+            })
           } catch (error) {
             console.error('Error getting CSS rules:', error)
-            return ''
           }
         })
-        .join('\n')
+
+      return Array.from(uniqueRules).join('\n')
     }, DISABLE_ANIMATIONS_ATTRIBUTE) ?? ''
+
+    return this.compressStyles(styles)
   }
 
   /**
@@ -417,6 +441,46 @@ export class BrowserItem {
   }
 
   /**
+   * Compresses HTML markup by removing non-visual tags, comments, base64 payloads, and redundant whitespace.
+   *
+   * Сжимает HTML-разметку, удаляя невизуальные теги, комментарии, встроенные base64-данные и лишние пробелы.
+   * @param html raw HTML content / исходное HTML-содержимое
+   * @returns compressed HTML string / сжатая строка HTML
+   */
+  protected compressHtml(html: string): string {
+    return html
+      .replace(HTML_NON_VISUAL_TAGS_PATTERN, '')
+      .replace(HTML_COMMENTS_PATTERN, '')
+      .replace(BASE64_DATA_URI_PATTERN, 'data:$1;base64,...')
+      .replace(/[ \t]+/g, ' ')
+      .replace(/\r?\n\s*/g, '\n')
+      .replace(/>\s+</g, '><')
+      .trim()
+  }
+
+  /**
+   * Compresses CSS styles by removing comments, base64 payloads, and redundant whitespace while keeping one rule per line.
+   *
+   * Сжимает CSS-стили, удаляя комментарии, встроенные base64-данные и лишние пробелы, сохраняя по одному правилу на строку.
+   * @param styles raw CSS content / исходное CSS-содержимое
+   * @returns compressed CSS string / сжатая строка CSS
+   */
+  protected compressStyles(styles: string): string {
+    return styles
+      .replace(CSS_COMMENTS_PATTERN, '')
+      .replace(BASE64_DATA_URI_PATTERN, 'data:$1;base64,...')
+      .split('\n')
+      .map(line => line
+        .replace(/[ \t]+/g, ' ')
+        .replace(/\s*([{},;])\s*/g, '$1')
+        .replace(/:\s+/g, ':')
+        .replace(/;}/g, '}')
+        .trim())
+      .filter(Boolean)
+      .join('\n')
+  }
+
+  /**
    * Internal wrapper for Puppeteer's screenshot method.
    *
    * Внутренняя обертка для метода скриншота Puppeteer.
@@ -431,7 +495,8 @@ export class BrowserItem {
       path,
       type,
       quality,
-      fullPage: this.fullPage
+      fullPage: this.fullPage,
+      optimizeForSpeed: false
     })
 
     return this

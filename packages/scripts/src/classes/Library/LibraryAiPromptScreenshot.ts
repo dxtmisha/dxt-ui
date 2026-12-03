@@ -7,8 +7,10 @@ import {
   UI_DIR_AI_PROMPT_SCREENSHOT,
   UI_DIR_AI_TYPES,
   UI_FILE_AI_PROMPT_SCREENSHOT_CODE,
+  UI_FILE_AI_PROMPT_SCREENSHOT_CODE_GZ,
   UI_FILE_AI_PROMPT_SCREENSHOT_JSON,
-  UI_FILE_AI_PROMPT_SCREENSHOT_STYLES
+  UI_FILE_AI_PROMPT_SCREENSHOT_STYLES,
+  UI_FILE_AI_PROMPT_SCREENSHOT_STYLES_GZ
 } from '../../config'
 
 /**
@@ -74,29 +76,21 @@ export class LibraryAiPromptScreenshot {
         }
       })
 
-      if (list.includes(UI_FILE_AI_PROMPT_SCREENSHOT_CODE)) {
-        const targetPath = this.copyScreenshotFile(UI_FILE_AI_PROMPT_SCREENSHOT_CODE)
-        const description = descriptionsMap.get(UI_FILE_AI_PROMPT_SCREENSHOT_CODE)
-        const path = `'${targetPath.join('/')}'`
+      this.appendArtifactLine(
+        lines,
+        list,
+        descriptionsMap,
+        UI_FILE_AI_PROMPT_SCREENSHOT_CODE,
+        UI_FILE_AI_PROMPT_SCREENSHOT_CODE_GZ
+      )
 
-        if (description) {
-          lines.push(`- ${path}: ${description}`)
-        } else {
-          lines.push(`- ${path}`)
-        }
-      }
-
-      if (list.includes(UI_FILE_AI_PROMPT_SCREENSHOT_STYLES)) {
-        const targetPath = this.copyScreenshotFile(UI_FILE_AI_PROMPT_SCREENSHOT_STYLES)
-        const description = descriptionsMap.get(UI_FILE_AI_PROMPT_SCREENSHOT_STYLES)
-        const path = `'${targetPath.join('/')}'`
-
-        if (description) {
-          lines.push(`- ${path}: ${description}`)
-        } else {
-          lines.push(`- ${path}`)
-        }
-      }
+      this.appendArtifactLine(
+        lines,
+        list,
+        descriptionsMap,
+        UI_FILE_AI_PROMPT_SCREENSHOT_STYLES,
+        UI_FILE_AI_PROMPT_SCREENSHOT_STYLES_GZ
+      )
 
       if (lines.length > 0) {
         return `## Component Visual References (Screenshots)
@@ -119,7 +113,9 @@ ${lines.join('\n')}
   protected isImageFile(fileName: string): boolean {
     return fileName !== UI_FILE_AI_PROMPT_SCREENSHOT_JSON
       && fileName !== UI_FILE_AI_PROMPT_SCREENSHOT_CODE
+      && fileName !== UI_FILE_AI_PROMPT_SCREENSHOT_CODE_GZ
       && fileName !== UI_FILE_AI_PROMPT_SCREENSHOT_STYLES
+      && fileName !== UI_FILE_AI_PROMPT_SCREENSHOT_STYLES_GZ
   }
 
   /**
@@ -243,21 +239,71 @@ ${lines.join('\n')}
   }
 
   /**
-   * Copies a screenshot artifact file to the target destination in the root types directory.
+   * Copies or decompresses a screenshot artifact (HTML/CSS) and appends its markdown reference line.
    *
-   * Копирует файл артефакта скриншота в целевое назначение в корневой директории типов.
-   * @param fileName file name to copy / имя файла для копирования
+   * Копирует или распаковывает артефакт скриншота (HTML/CSS) и добавляет его markdown-ссылку в список строк.
+   * @param lines output prompt lines / результирующие строки промпта
+   * @param list available files in screenshot directory / доступные файлы в директории скриншотов
+   * @param descriptionsMap map of descriptions / карта описаний
+   * @param targetFileName uncompressed target file name / имя целевого распакованного файла
+   * @param gzipFileName compressed gzip source file name / имя сжатого gzip-файла
+   * @protected
+   */
+  protected appendArtifactLine(
+    lines: string[],
+    list: string[],
+    descriptionsMap: Map<string, string>,
+    targetFileName: string,
+    gzipFileName: string
+  ): void {
+    let sourceFileName: string | undefined
+
+    if (list.includes(gzipFileName)) {
+      sourceFileName = gzipFileName
+    } else if (list.includes(targetFileName)) {
+      sourceFileName = targetFileName
+    }
+
+    if (sourceFileName) {
+      const targetPath = this.copyScreenshotFile(targetFileName, sourceFileName)
+      const description = descriptionsMap.get(targetFileName) ?? descriptionsMap.get(gzipFileName)
+      const path = `'${targetPath.join('/')}'`
+
+      if (description) {
+        lines.push(`- ${path}: ${description}`)
+      } else {
+        lines.push(`- ${path}`)
+      }
+    }
+  }
+
+  /**
+   * Copies or decompresses a screenshot artifact file to the target destination in the root types directory.
+   *
+   * Копирует или распаковывает файл артефакта скриншота в целевое назначение в корневой директории типов.
+   * @param targetFileName destination file name / имя целевого файла
+   * @param sourceFileName source file name (may be gzipped) / имя исходного файла (может быть сжато в gzip)
    * @returns target path segments / сегменты целевого пути
    * @protected
    */
-  protected copyScreenshotFile(fileName: string): string[] {
-    const targetPath = this.getTypesPath(fileName)
-    const sourcePath = this.getScreenshotPath(fileName)
+  protected copyScreenshotFile(
+    targetFileName: string,
+    sourceFileName: string = targetFileName
+  ): string[] {
+    const targetPath = this.getTypesPath(targetFileName)
+    const sourcePath = this.getScreenshotPath(sourceFileName)
 
     try {
-      PropertiesFile.copy(targetPath, sourcePath)
+      if (
+        sourceFileName !== targetFileName
+        && sourceFileName.endsWith('.gz')
+      ) {
+        PropertiesFile.copyGunzip(targetPath, sourcePath)
+      } else {
+        PropertiesFile.copy(targetPath, sourcePath)
+      }
     } catch (error) {
-      console.warn(`LibraryAiPromptScreenshot: failed to copy ${fileName} to ${targetPath.join('/')}`, error)
+      console.warn(`LibraryAiPromptScreenshot: failed to copy ${sourceFileName} to ${targetPath.join('/')}`, error)
     }
 
     return targetPath

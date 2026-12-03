@@ -2,13 +2,20 @@ import { describe, it, expect } from 'vitest'
 import { PluginCode } from '../PluginCode'
 
 describe('PluginCode', () => {
-  it('should identify Vue and SCSS files', () => {
+  it('should identify Vue, CSS, and SCSS files', () => {
     const vueCode = new PluginCode('/project/src/App.vue', 'vue content')
     expect(vueCode.isVue()).toBe(true)
+    expect(vueCode.isCss()).toBe(false)
     expect(vueCode.isScss()).toBe(false)
+
+    const cssCode = new PluginCode('/project/src/style.css', 'css content')
+    expect(cssCode.isVue()).toBe(false)
+    expect(cssCode.isCss()).toBe(true)
+    expect(cssCode.isScss()).toBe(false)
 
     const scssCode = new PluginCode('/project/src/style.scss', 'scss content')
     expect(scssCode.isVue()).toBe(false)
+    expect(scssCode.isCss()).toBe(true)
     expect(scssCode.isScss()).toBe(true)
   })
 

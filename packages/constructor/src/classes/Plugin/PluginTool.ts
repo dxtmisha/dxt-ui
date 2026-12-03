@@ -12,7 +12,7 @@ export class PluginTool {
    * @returns true if file is a user style file / true, если файл является пользовательским файлом стилей
    */
   static isCss(id: string): boolean {
-    return this.isSrc(id) && /\.(css|sass|scss)/.test(id)
+    return this.isSrc(id) && /\.(css|sass|scss)(?:$|[?&])/.test(id)
   }
 
   /**
@@ -35,6 +35,17 @@ export class PluginTool {
    */
   static isJs(id: string): boolean {
     return this.isSrc(id) && /\.ts|js|tsx/.test(id)
+  }
+
+  /**
+   * Checks if the id is a SCSS/SASS user’s file.
+   *
+   * Проверяет, является ли id файлом SCSS/SASS пользователя.
+   * @param id file identification / идентификация файла
+   * @returns true if file is a user SCSS/SASS file / true, если файл является пользовательским файлом SCSS/SASS
+   */
+  static isScss(id: string): boolean {
+    return this.isSrc(id) && /\.(sass|scss)(?:$|[?&])/.test(id)
   }
 
   /**

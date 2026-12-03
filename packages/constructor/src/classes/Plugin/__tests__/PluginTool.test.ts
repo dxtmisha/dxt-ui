@@ -37,9 +37,24 @@ describe('PluginTool', () => {
       expect(PluginTool.isCss('/project/src/style.css')).toBe(true)
       expect(PluginTool.isCss('/project/src/style.scss')).toBe(true)
       expect(PluginTool.isCss('/project/src/style.sass')).toBe(true)
+      expect(PluginTool.isCss('/project/src/App.vue?vue&type=style&index=0&lang.css')).toBe(true)
       expect(PluginTool.isCss('/project/src/App.vue?vue&type=style&index=0&lang.scss')).toBe(true)
+      expect(PluginTool.isCss('/project/src/style.css.ts')).toBe(false)
       expect(PluginTool.isCss('/project/src/style.ts')).toBe(false)
       expect(PluginTool.isCss('/project/node_modules/pkg/src/style.scss')).toBe(false)
+    })
+  })
+
+  describe('isScss', () => {
+    it('should identify only user SASS/SCSS files and SCSS virtual style blocks', () => {
+      expect(PluginTool.isScss('/project/src/style.scss')).toBe(true)
+      expect(PluginTool.isScss('/project/src/style.sass')).toBe(true)
+      expect(PluginTool.isScss('/project/src/style.scss?inline')).toBe(true)
+      expect(PluginTool.isScss('/project/src/App.vue?vue&type=style&index=0&lang.scss')).toBe(true)
+      expect(PluginTool.isScss('/project/src/style.css')).toBe(false)
+      expect(PluginTool.isScss('/project/src/App.vue?vue&type=style&index=0&lang.css')).toBe(false)
+      expect(PluginTool.isScss('/project/src/style.scss.ts')).toBe(false)
+      expect(PluginTool.isScss('/project/node_modules/pkg/src/style.scss')).toBe(false)
     })
   })
 

@@ -24,6 +24,16 @@ export class PluginCode {
   }
 
   /**
+   * Checks if the file is a CSS/SASS/SCSS style file.
+   *
+   * Проверяет, является ли файл файлом стилей CSS/SASS/SCSS.
+   * @returns true if file is a style file / true, если файл является файлом стилей
+   */
+  isCss(): boolean {
+    return PluginTool.isCss(this.id)
+  }
+
+  /**
    * Checks if the code has been modified compared to the original.
    *
    * Проверяет, был ли код изменен по сравнению с оригиналом.
@@ -34,13 +44,13 @@ export class PluginCode {
   }
 
   /**
-   * Checks if the file is a SCSS file.
+   * Checks if the file is a SCSS/SASS file.
    *
-   * Проверяет, является ли файл SCSS.
-   * @returns true if file is a SCSS file / true, если файл является SCSS
+   * Проверяет, является ли файл SCSS/SASS.
+   * @returns true if file is a SCSS/SASS file / true, если файл является SCSS/SASS
    */
   isScss(): boolean {
-    return PluginTool.isCss(this.id)
+    return PluginTool.isScss(this.id)
   }
 
   /**

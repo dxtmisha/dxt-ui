@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PropertiesFile } from '../PropertiesFile'
 import requireFs from 'node:fs'
+import requireZlib from 'node:zlib'
 
 describe('PropertiesFile', () => {
   afterEach(() => {
@@ -86,5 +87,44 @@ describe('PropertiesFile', () => {
   it('converts path to file URL via toUrl', () => {
     const url = PropertiesFile.toUrl(['src', 'components', 'wikiData.ts'])
     expect(url).toMatch(/^file:\/\/\/.+src\/components\/wikiData\.ts$/)
+  })
+
+  it('writes Buffer values directly without JSON serialization in writeByPath', () => {
+    vi.spyOn(requireFs, 'existsSync').mockReturnValue(true)
+    vi.spyOn(requireFs, 'statSync').mockReturnValue({
+      isDirectory: () => true
+    } as unknown as requireFs.Stats)
+    const writeSpy = vi.spyOn(requireFs, 'writeFileSync').mockImplementation(() => {})
+    const rawBuffer = Buffer.from('binary-data')
+
+    PropertiesFile.writeByPath('dist/data.bin', rawBuffer)
+    expect(writeSpy).toHaveBeenCalledWith(
+      expect.stringContaining('data.bin'),
+      rawBuffer
+    )
+  })
+
+  it('compresses with writeGzip and decompresses with copyGunzip', () => {
+    vi.spyOn(requireFs, 'existsSync').mockReturnValue(true)
+    vi.spyOn(requireFs, 'statSync').mockReturnValue({
+      isDirectory: () => true
+    } as unknown as requireFs.Stats)
+    let writtenBuffer: Buffer | undefined
+    vi.spyOn(requireFs, 'writeFileSync').mockImplementation((_path, data) => {
+      writtenBuffer = data as Buffer
+    })
+
+    PropertiesFile.writeGzip('dist/test.html.gz', '<div>hello</div>\r\n')
+    expect(Buffer.isBuffer(writtenBuffer)).toBe(true)
+    expect(requireZlib.gunzipSync(writtenBuffer as Buffer).toString('utf8')).toBe('<div>hello</div>\n')
+
+    vi.spyOn(requireFs, 'readFileSync').mockReturnValue(writtenBuffer as Buffer)
+    let unpackedBuffer: Buffer | undefined
+    vi.spyOn(requireFs, 'writeFileSync').mockImplementation((_path, data) => {
+      unpackedBuffer = data as Buffer
+    })
+
+    PropertiesFile.copyGunzip('out/test.html', 'dist/test.html.gz')
+    expect(unpackedBuffer?.toString('utf8')).toBe('<div>hello</div>\n')
   })
 })

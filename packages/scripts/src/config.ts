@@ -116,8 +116,12 @@ export const UI_FILE_AI_PROMPT_DEVELOPER = 'ai-developer.md'
 export const UI_FILE_AI_PROMPT_SCREENSHOT_JSON = 'screenshot.json'
 /** AI prompt screenshot code file name / Название файла с HTML кодом скриншота AI */
 export const UI_FILE_AI_PROMPT_SCREENSHOT_CODE = 'screenshot-code.html'
+/** AI prompt screenshot gzipped code file name / Название сжатого файла с HTML кодом скриншота AI */
+export const UI_FILE_AI_PROMPT_SCREENSHOT_CODE_GZ = `${UI_FILE_AI_PROMPT_SCREENSHOT_CODE}.gz`
 /** AI prompt screenshot styles file name / Название файла со стилями скриншота AI */
 export const UI_FILE_AI_PROMPT_SCREENSHOT_STYLES = 'screenshot-styles.css'
+/** AI prompt screenshot gzipped styles file name / Название сжатого файла со стилями скриншота AI */
+export const UI_FILE_AI_PROMPT_SCREENSHOT_STYLES_GZ = `${UI_FILE_AI_PROMPT_SCREENSHOT_STYLES}.gz`
 
 /** File name for storing the list of flags/ Название файла для хранения списка флагов */
 export const UI_FILE_NAME_FLAGS = 'flags'

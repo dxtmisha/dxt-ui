@@ -32,10 +32,16 @@ export class PluginStyle {
    */
   make(): this {
     if (this.is()) {
-      this.importDesign()
-        .makeColors()
+      if (this.code.isScss()) {
+        this.importDesign()
+      }
+
+      this.makeColors()
         .makeVars()
-        .makeProperties()
+
+      if (this.code.isScss()) {
+        this.makeProperties()
+      }
     }
 
     return this
@@ -48,7 +54,7 @@ export class PluginStyle {
    * @returns true if file should be transformed / true, если файл нужно преобразовать
    */
   protected is(): boolean {
-    return this.code.isScss()
+    return this.code.isCss()
       && isFilled(this.code.getCode())
       && !this.code.has(this.getIgnoreComment())
   }

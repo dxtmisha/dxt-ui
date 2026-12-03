@@ -1,5 +1,6 @@
 import requireFs from 'node:fs'
 import requirePath from 'node:path'
+import requireZlib from 'node:zlib'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { Datetime, forEach, toArray, toKebabCase, transformation } from '@dxtmisha/functional-basic'
 
@@ -487,11 +488,37 @@ export class PropertiesFile {
 
     const content = typeof value === 'string'
       ? value.replace(/\r\n/g, '\n')
-      : (transform && typeof value === 'object' ? JSON.stringify(value, undefined, 2) : value)
+      : (transform && typeof value === 'object' && !Buffer.isBuffer(value) ? JSON.stringify(value, undefined, 2) : value)
 
     requireFs.writeFileSync(
       this.joinPath(path),
       content as any
+    )
+  }
+
+  /**
+   * Compresses string or Buffer data using gzip and writes it to the specified path.
+   *
+   * Сжимает строковые данные или Buffer с помощью gzip и записывает результат по указанному пути.
+   * @param path path to the target gzip file / путь к целевому gzip-файлу
+   * @param value string or buffer content to compress / строковое содержимое или буфер для сжатия
+   * @param level gzip compression level (0-9, default 9) / уровень сжатия gzip (0-9, по умолчанию 9)
+   */
+  static writeGzip(
+    path: PropertiesFilePath,
+    value: string | Buffer,
+    level: number = requireZlib.constants.Z_BEST_COMPRESSION
+  ): void {
+    this.createDir(path)
+
+    const source = typeof value === 'string'
+      ? value.replace(/\r\n/g, '\n')
+      : value
+    const compressed = requireZlib.gzipSync(source, { level })
+
+    requireFs.writeFileSync(
+      this.joinPath(path),
+      compressed
     )
   }
 
@@ -511,6 +538,28 @@ export class PropertiesFile {
     requireFs.copyFileSync(
       this.joinPath(pathsSrc),
       this.joinPath(path)
+    )
+  }
+
+  /**
+   * Decompresses a gzip file from the source path and writes the unpacked contents to the destination path.
+   *
+   * Распаковывает gzip-файл из исходного пути и записывает распакованное содержимое по целевому пути.
+   * @param path destination path for the unpacked file / целевой путь для распакованного файла
+   * @param pathsSrc source gzip file path / исходный путь к gzip-файлу
+   */
+  static copyGunzip(
+    path: PropertiesFilePath,
+    pathsSrc: PropertiesFilePath
+  ): void {
+    this.createDir(path)
+
+    const compressed = requireFs.readFileSync(this.joinPath(pathsSrc))
+    const decompressed = requireZlib.gunzipSync(compressed)
+
+    requireFs.writeFileSync(
+      this.joinPath(path),
+      decompressed
     )
   }
 

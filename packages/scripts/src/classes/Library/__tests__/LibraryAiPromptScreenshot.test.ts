@@ -53,7 +53,9 @@ describe('LibraryAiPromptScreenshot', () => {
     expect(screenshot.testIsImageFile('test.png')).toBe(true)
     expect(screenshot.testIsImageFile('screenshot.json')).toBe(false)
     expect(screenshot.testIsImageFile('screenshot-code.html')).toBe(false)
+    expect(screenshot.testIsImageFile('screenshot-code.html.gz')).toBe(false)
     expect(screenshot.testIsImageFile('screenshot-styles.css')).toBe(false)
+    expect(screenshot.testIsImageFile('screenshot-styles.css.gz')).toBe(false)
   })
 
   it('reads descriptions map from screenshot.json', () => {
@@ -106,6 +108,37 @@ describe('LibraryAiPromptScreenshot', () => {
     expect(copySpy).toHaveBeenCalledWith(
       ['ai-packages-types', 'dxtmisha-d1', 'screenshot-styles.css'],
       ['packages', 'd1', 'ai-screenshot', 'screenshot-styles.css']
+    )
+  })
+
+  it('decompresses gzipped HTML/CSS artifacts into uncompressed files in types directory', () => {
+    const screenshot = new LibraryAiPromptScreenshot(['packages', 'd1'], '@dxtmisha/d1')
+
+    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
+    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue([
+      'screenshot-8_1.webp',
+      'screenshot-code.html.gz',
+      'screenshot-styles.css.gz',
+      'screenshot.json'
+    ])
+    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue([])
+    const gunzipSpy = vi.spyOn(PropertiesFile, 'copyGunzip').mockImplementation(() => {})
+    const copySpy = vi.spyOn(PropertiesFile, 'copy').mockImplementation(() => {})
+
+    const result = screenshot.make()
+    expect(result).toBeDefined()
+    expect(result).not.toContain('.gz')
+    expect(result).toContain('- \'ai-packages-types/dxtmisha-d1/screenshot-code.html\'')
+    expect(result).toContain('- \'ai-packages-types/dxtmisha-d1/screenshot-styles.css\'')
+
+    expect(copySpy).not.toHaveBeenCalled()
+    expect(gunzipSpy).toHaveBeenCalledWith(
+      ['ai-packages-types', 'dxtmisha-d1', 'screenshot-code.html'],
+      ['packages', 'd1', 'ai-screenshot', 'screenshot-code.html.gz']
+    )
+    expect(gunzipSpy).toHaveBeenCalledWith(
+      ['ai-packages-types', 'dxtmisha-d1', 'screenshot-styles.css'],
+      ['packages', 'd1', 'ai-screenshot', 'screenshot-styles.css.gz']
     )
   })
 

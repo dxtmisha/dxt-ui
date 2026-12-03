@@ -75,15 +75,19 @@ export class DesignScreenshot {
 
       console.info('URL', this.url)
 
-      const browser = new BrowserItem(this.url, { height: 1024 * 12 })
+      const browser = new BrowserItem(this.url, {
+        width: 1080,
+        height: 1024 * 12,
+        quality: 60
+      })
       await browser.screenshot(this.file)
 
-      PropertiesFile.writeByPath(
-        `${this.file}-code.html`,
+      PropertiesFile.writeGzip(
+        `${this.file}-code.html.gz`,
         await browser.getBody()
       )
-      PropertiesFile.writeByPath(
-        `${this.file}-styles.css`,
+      PropertiesFile.writeGzip(
+        `${this.file}-styles.css.gz`,
         await browser.getStyles()
       )
 

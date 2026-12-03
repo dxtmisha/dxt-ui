@@ -67,6 +67,30 @@ describe('PluginStyle', () => {
     expect(pluginCode.get()).not.toContain('@use \'pkg-a/ui-properties\'')
   })
 
+  it('should not inject SCSS @use or @include into plain CSS files', () => {
+    const plainCss = new PluginCode(
+      '/project/src/style.css',
+      '.my-class {\n  color: red;\n  width: 100px;\n}'
+    )
+    const cssWithVars = new PluginCode(
+      '/project/src/App.vue?vue&type=style&index=0&lang.css',
+      '.my-class {\n  background-color: var(--sys-color-primary, #ffffff);\n  width: 100px;\n}'
+    )
+    const pluginData = new PluginData('DesignA', 'pkg-a', componentsReg, styleVarsReg, componentsList)
+
+    new PluginStyle(plainCss, pluginData, 'ui').make()
+    new PluginStyle(cssWithVars, pluginData, 'ui').make()
+
+    expect(plainCss.isModified()).toBe(false)
+    expect(plainCss.get()).not.toContain('@use')
+    expect(plainCss.get()).not.toContain('@include')
+
+    expect(cssWithVars.get()).not.toContain('@use')
+    expect(cssWithVars.get()).not.toContain('@include')
+    expect(cssWithVars.get()).toContain('background-color: var(DesignA-sys-color-primary);')
+    expect(cssWithVars.get()).toContain('width: 100px;')
+  })
+
   it('should skip empty SCSS files and non-SCSS files', () => {
     const emptyScss = new PluginCode('/project/src/empty.scss', '')
     const tsFile = new PluginCode('/project/src/main.ts', 'const width = 10;')

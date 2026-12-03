@@ -11,6 +11,10 @@ class TestBrowserItem extends BrowserItem {
     return this.getOutputPath(outputPath, index, max)
   }
 
+  public testSaveScreenshot(path: string) {
+    return this.saveScreenshot(path)
+  }
+
   public testToConsole(text: string) {
     this.toConsole(text)
   }
@@ -28,7 +32,8 @@ function createMockPage(options: { ok?: boolean, status?: number } = {}) {
     setViewport: vi.fn().mockResolvedValue(undefined),
     on: vi.fn(),
     goto: vi.fn().mockResolvedValue(response),
-    evaluate: vi.fn().mockResolvedValue(undefined)
+    evaluate: vi.fn().mockResolvedValue(undefined),
+    screenshot: vi.fn().mockResolvedValue(undefined)
   } as unknown as Page
 
   const browser = {
@@ -146,18 +151,54 @@ describe('BrowserItem', () => {
     })
   })
 
-  it('passes the disable-animations marker attribute to getStyles() so synthetic rules are excluded', async () => {
+  it('passes the disable-animations marker attribute to getStyles() and compresses CSS output', async () => {
     const { browser, page } = createMockPage()
-    vi.mocked(page.evaluate).mockResolvedValueOnce('.app { color: red; }')
+    vi.mocked(page.evaluate).mockResolvedValueOnce(
+      '/* comment */ .app { color: red; width: calc(100% + 4px); background: url("data:image/webp;base64,UklGRhTR=="); }\n.parent :hover { opacity: 0.5; }'
+    )
     const item = new TestBrowserItem('http://localhost:5173')
     item.setMockBrowser(browser)
 
     const styles = await item.getStyles()
 
-    expect(styles).toBe('.app { color: red; }')
+    expect(styles).toBe(
+      '.app{color:red;width:calc(100% + 4px);background:url("data:image/webp;base64,...")}\n.parent :hover{opacity:0.5}'
+    )
     expect(page.evaluate).toHaveBeenCalledWith(
       expect.any(Function),
       'data-dxt-disable-animations'
     )
+  })
+
+  it('compresses HTML body output by stripping non-visual tags, comments, base64 payloads, and redundant whitespace', async () => {
+    const { browser, page } = createMockPage()
+    vi.mocked(page.evaluate).mockResolvedValueOnce(
+      '  <div>  <!-- vue --> <script>alert(1)</script><style>.x{}</style><img src="data:image/png;base64,AAAA==">  <span>  Hello   world  </span>  </div>  '
+    )
+    const item = new TestBrowserItem('http://localhost:5173')
+    item.setMockBrowser(browser)
+
+    const body = await item.getBody()
+
+    expect(body).toBe('<div><img src="data:image/png;base64,..."><span> Hello world </span></div>')
+  })
+
+  it('passes optimizeForSpeed: false when saving screenshots', async () => {
+    const { browser, page } = createMockPage()
+    const item = new TestBrowserItem('http://localhost:5173', {
+      format: 'webp',
+      quality: 60
+    })
+    item.setMockBrowser(browser)
+
+    await item.testSaveScreenshot('out/shot.webp')
+
+    expect(page.screenshot).toHaveBeenCalledWith({
+      path: 'out/shot.webp',
+      type: 'webp',
+      quality: 60,
+      fullPage: false,
+      optimizeForSpeed: false
+    })
   })
 })
