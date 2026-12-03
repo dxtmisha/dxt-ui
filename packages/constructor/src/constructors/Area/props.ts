@@ -1,3 +1,4 @@
+/** Token properties for Area / Свойства токенов для Area */
 type AreaPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка

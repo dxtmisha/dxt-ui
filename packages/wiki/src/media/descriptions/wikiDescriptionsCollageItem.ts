@@ -274,7 +274,7 @@ await expect(canvas.getByTestId('collage-item-test-click')).toHaveTextContent('i
     `,
     events: `
 <StorybookDescriptions componentName={'Event'} type={'click'}/>
-<StorybookDescriptions componentName={'CollageItem'} type={'load'}/>
+<StorybookDescriptions componentName={'Image'} type={'event.load'}/>
     `,
     slots: `
 <StorybookDescriptions componentName={'Slot'} type={'bar'}/>

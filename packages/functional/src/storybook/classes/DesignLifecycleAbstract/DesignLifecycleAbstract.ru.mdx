@@ -4,12 +4,15 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс DesignLifecycleAbstract
 
-Абстрактный базовый класс зависимостей с синхронными обработчиками жизненного цикла. `DesignLogicAbstract` вызывает эти обработчики только у экземпляров, наследующих этот класс. Также предоставляет ленивое управление наблюдателями (`protected registerWatch` и `public stopWatch`) без аллокации массива, пока наблюдатели не зарегистрированы.
+Абстрактный базовый класс зависимостей с синхронными обработчиками жизненного цикла. `DesignLogicAbstract` вызывает эти обработчики только у экземпляров, наследующих этот класс. Также предоставляет привязку области эффектов Vue (`public setScope`), ленивое управление наблюдателями (`protected registerWatch`, `public stopWatch`), SSR-безопасное управление кадрами анимации (`protected registerAnimationFrame`, `protected startAnimationFrame`, `public stopAnimationFrame`), ленивое управление слушателями событий (`protected hasEventItem`, `protected getEventItem`, `protected registerEventItem`, `protected startEventItem`, `protected resetEventItem`, `protected removeEventItem`, `public stopEventAll`, `public stopEventItem`) и единый сброс всех ресурсов (`public stopAll`) без аллокации структур, пока ресурсы не зарегистрированы.
 
 ## Ключевые особенности
 
 - **Необязательные обработчики** — любой из обработчиков (`onMounted` или `onUnmounted`) можно не реализовывать.
+- **Привязанная область эффектов** — прикрепляйте `EffectScope` Vue через `setScope()` (выполняется автоматически из `DesignLogicAbstract`), чтобы ленивые фабрики событий запускались внутри этой области даже из асинхронных колбэков.
 - **Встроенные хелперы наблюдателей** — регистрируйте `WatchStopHandle` через `registerWatch()` и останавливайте их через `stopWatch()`.
+- **Встроенные хелперы кадров анимации** — планируйте кадры с автоотменой предыдущих через `startAnimationFrame()`, регистрируйте ID вручную через `registerAnimationFrame()` и отменяйте через `stopAnimationFrame()`.
+- **Встроенные ленивые хелперы событий** — регистрируйте фабрики `EventItem` / `EventRef` по идентификатору через `registerEventItem()`, получайте и кэшируйте экземпляры по требованию через `getEventItem()`, управляйте ими через `startEventItem()` / `stopEventItem()` (при вызове без имён действуют на все записи), сбрасывайте кэшированные `item` через `resetEventItem()`, удаляйте записи через `removeEventItem()` и очищайте все через `stopEventAll()` (автоматически вызывается при размонтировании).
 - **Синхронный контракт** — обработчики жизненного цикла возвращают `void`.
 - **Явный вызов** — создание зависимости не запускает обработчики.
 
@@ -19,24 +22,25 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 ## Поведение и жизненный цикл
 
-Подклассы реализуют необязательные readonly-свойства `onMounted?: (scope?: EffectScope) => void` и `onUnmounted?: (scope?: EffectScope) => void`, получающие активную область эффектов Vue `EffectScope`. Подклассы, работающие с наблюдателями, регистрируют их через `registerWatch(...)`; `DesignLogicAbstract` автоматически вызывает `stopWatch()` у каждого экземпляра `DesignLifecycleAbstract` при размонтировании (до вызова `onUnmounted`, даже если `onUnmounted` не реализован).
+Подклассы реализуют необязательные readonly-свойства `onMounted?: (scope?: EffectScope) => void` и `onUnmounted?: (scope?: EffectScope) => void`, получающие активную область эффектов Vue `EffectScope`. `DesignLogicAbstract` автоматически передаёт сохранённую область через `setScope()` при инициализации зависимости. Подклассы, работающие с наблюдателями, кадрами анимации или событиями, регистрируют их через `registerWatch(...)`, `registerAnimationFrame(...)`, `startAnimationFrame(...)` или `registerEventItem(...)`. Фабрики событий, переданные в `registerEventItem()`, сохраняются без немедленного вызова до первого обращения к `getEventItem()` или `startEventItem()` (либо при `isStart = true`), а повторная регистрация уже существующего ключа пропускается без перезаписи. Если область задана через `setScope()`, `getEventItem()` вызывает фабрику внутри `scope.run(...)`, пока область активна, и пропускает создание (возвращая `undefined`), если область остановлена. Вызов `startEventItem()`, `stopEventItem()`, `resetEventItem()` или `removeEventItem()` без аргументов применяется ко всем зарегистрированным записям событий. `DesignLogicAbstract` автоматически вызывает `stopAll()` (`stopWatch()`, `stopAnimationFrame()` и `stopEventAll()`) у каждого экземпляра `DesignLifecycleAbstract` при размонтировании (до вызова `onUnmounted`, даже если `onUnmounted` не реализован).
 
 ## Использование
 
 ```typescript
 import { ref, watch } from 'vue'
-import { DesignLifecycleAbstract } from '@dxtmisha/functional'
+import { DesignLifecycleAbstract, EventRef } from '@dxtmisha/functional'
 
 class Dependency extends DesignLifecycleAbstract {
-  readonly value = ref('')
+  readonly element = ref<HTMLElement>()
 
   override readonly onMounted = (): void => {
     this.stopWatch()
-    this.registerWatch(
-      watch(this.value, (nextValue) => {
-        void nextValue
-      })
-    )
+    this
+      .registerEventItem('resize', () => new EventRef(this.element, undefined, 'resize', () => {
+        this.startAnimationFrame(() => {})
+      }))
+      .startEventItem()
+    this.registerWatch(watch(this.element, () => this.startEventItem()))
   }
 }
 ```
@@ -50,8 +54,31 @@ class Dependency extends DesignLifecycleAbstract {
 
 ### Публичные методы
 
-- `stopWatch(): this` — Немедленно останавливает и очищает все зарегистрированные наблюдатели (автоматически вызывается из `DesignLogicAbstract` при размонтировании).
+- `setScope(scope?: EffectScope): this` — Устанавливает область эффектов Vue `EffectScope`, связанную с экземпляром, чтобы ленивые фабрики событий выполнялись внутри неё.
+- `stopAll(): this` — Немедленно останавливает и очищает все зарегистрированные наблюдатели, кадры анимации и экземпляры событий (автоматически вызывается из `DesignLogicAbstract` при размонтировании).
+- `stopAnimationFrame(): this` — Немедленно отменяет и очищает все зарегистрированные кадры анимации.
+- `stopEventAll(): this` — Немедленно останавливает все созданные экземпляры событий и очищает карту зарегистрированных записей.
+- `stopEventItem(...names: string[]): this` — Останавливает уже созданные экземпляры событий по одному или нескольким идентификаторам без удаления из карты; если идентификаторы не переданы, останавливает все созданные события.
+- `stopWatch(): this` — Немедленно останавливает и очищает все зарегистрированные наблюдатели.
 
 ### Защищённые методы
 
+- `hasEventItem(name: string): boolean` — Проверяет, зарегистрирована ли запись события с указанным идентификатором.
+- `getEventItem<E extends ElementOrWindow = ElementOrWindow, O extends Event = Event, D extends Record<string, unknown> = Record<string, unknown>>(name: string): EventItem<E, O, D> | undefined` — Возвращает экземпляр события для `name`, при первом обращении лениво вызывая фабрику и кэшируя результат (внутри активной привязанной `EffectScope`, если она задана; пропускает создание и возвращает `undefined`, если привязанная область неактивна или ключ не зарегистрирован).
+- `removeAnimationFrame(frame?: number): void` — Удаляет завершённый идентификатор кадра анимации из списка отслеживания.
+- `removeEventItem(...names: string[]): this` — Останавливает (если был создан) и удаляет зарегистрированные записи событий из карты по одному или нескольким идентификаторам; если идентификаторы не переданы, удаляет все записи.
+- `resetEventItem(...names: string[]): this` — Останавливает и очищает кэшированные экземпляры событий (`item`), сохраняя зарегистрированные фабрики для последующего ленивого пересоздания; если идентификаторы не переданы, сбрасывает все записи.
+- `registerAnimationFrame(...frames: (number | undefined)[]): this` — Регистрирует один или несколько числовых идентификаторов кадров анимации для управляемой отмены.
+- `registerEventItem<E extends ElementOrWindow = ElementOrWindow, O extends Event = Event, D extends Record<string, unknown> = Record<string, unknown>>(name: string, callback: () => EventItem<E, O, D>, isStart?: boolean): this` — Регистрирует ленивую фабрику `EventItem` (или `EventRef`) под идентификатором `name`, если записи с таким ключом ещё нет, сразу создаёт и запускает событие при `isStart = true` и возвращает `this` для чейнинга.
 - `registerWatch(...stops: (WatchStopHandle | undefined)[]): this` — Регистрирует одну или несколько функций остановки наблюдателей для управляемой очистки.
+- `startAnimationFrame(callback: FrameRequestCallback, isSsr?: boolean): this` — Отменяет ранее зарегистрированные ожидающие кадры и планирует новый SSR-безопасный вызов `requestAnimationFrame`; если `isSsr` равен `true`, вызывает `callback(0)` сразу в SSR-среде.
+- `startEventItem(...names: string[]): this` — Запускает зарегистрированные экземпляры событий по одному или нескольким идентификаторам, лениво создавая их при необходимости; если идентификаторы не переданы, запускает все зарегистрированные записи.
+
+## Типы
+
+### DesignLifecycleEventItem
+
+`DesignLifecycleEventItem<E extends ElementOrWindow = ElementOrWindow, O extends Event = Event, D extends Record<string, unknown> = Record<string, unknown>>`
+
+- `callback: () => EventItem<E, O, D>` — Фабричная функция, создающая экземпляр события.
+- `item?: EventItem<E, O, D>` — Лениво созданный и кэшированный экземпляр события.

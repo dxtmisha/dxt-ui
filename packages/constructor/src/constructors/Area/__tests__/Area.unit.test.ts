@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { createApp, defineComponent, effectScope, h, nextTick, reactive, ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 
@@ -8,15 +8,33 @@ import { Area } from '../Area'
 import type { AreaProps } from '../props'
 
 const cleanups: Array<() => void> = []
+let warnings: unknown[][] = []
+let errors: unknown[][] = []
+
+beforeEach(() => {
+  warnings = []
+  errors = []
+  vi.spyOn(console, 'warn').mockImplementation((...values: unknown[]) => {
+    warnings.push(values)
+  })
+  vi.spyOn(console, 'error').mockImplementation((...values: unknown[]) => {
+    errors.push(values)
+  })
+})
 
 afterEach(() => {
   cleanups.splice(0).reverse().forEach(cleanup => cleanup())
-  vi.restoreAllMocks()
+  try {
+    expect(warnings, 'Unexpected Vue warnings').toEqual([])
+    expect(errors, 'Unexpected Vue errors').toEqual([])
+  } finally {
+    vi.restoreAllMocks()
+  }
 })
 
 describe('Area (isolated class)', () => {
   describe('Standard functional requirements (Happy path & Usage scenarios)', () => {
-    it('should return undefined when neither injected area nor areaDefault is provided', () => {
+    it('should return undefined when neither injected area nor areaDefault is provided and preserve exact type', () => {
       const scope = effectScope()
       cleanups.push(() => scope.stop())
 
@@ -26,6 +44,7 @@ describe('Area (isolated class)', () => {
         const naming = new DesignName('d1.area')
         const instance = new Area(props, element, naming)
 
+        expectTypeOf(instance.area).toEqualTypeOf<string | undefined>()
         expect(instance.area).toBeUndefined()
       })
     })
@@ -82,6 +101,43 @@ describe('Area (isolated class)', () => {
       injectedArea.value = undefined
       await nextTick()
       expect(host.textContent).toBe('fallback')
+    })
+
+    it('should inherit nearest higher ancestor when intermediate provider supplies undefined', () => {
+      let resolved: string | undefined
+
+      const Leaf = defineComponent({
+        setup() {
+          const props = reactive<AreaProps>({ areaDefault: 'fallback' })
+          const element = ref<HTMLDivElement | undefined>(undefined)
+          const naming = new DesignName('d1.area')
+          const instance = new Area(props, element, naming)
+          resolved = instance.area
+
+          return () => h('div')
+        }
+      })
+
+      const Middle = defineComponent({
+        setup() {
+          setAreaValue(ref(undefined))
+          return () => h(Leaf)
+        }
+      })
+
+      const Root = defineComponent({
+        setup() {
+          setAreaValue('root-zone')
+          return () => h(Middle)
+        }
+      })
+
+      const host = document.createElement('div')
+      const app = createApp(Root)
+      app.mount(host)
+      cleanups.push(() => app.unmount())
+
+      expect(resolved).toBe('root-zone')
     })
   })
 

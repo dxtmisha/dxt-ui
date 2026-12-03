@@ -434,6 +434,9 @@ await waitFor(() => {
     `,
     events: `
 <StorybookDescriptions componentName={'Scrollbar'} type={'emits'}/>
+    `,
+    slots: `
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
     `
   },
   ai: {

@@ -35,7 +35,6 @@ import {RadioWikiStorybook} from './wiki'
 ## Events
 
 <StorybookDescriptions componentName={'Event'} type={'input'}/>
-<StorybookDescriptions componentName={'Event'} type={'change'}/>
 <StorybookDescriptions componentName={'Event'} type={'focus'}/>
     
 [//]: # (:documentation-events [!] System label / Системная метка)
@@ -43,7 +42,11 @@ import {RadioWikiStorybook} from './wiki'
 [//]: # (:documentation-expose [!] System label / Системная метка)
 ## Expose
 
+<StorybookDescriptions componentName={'Expose'} type={'value'}/>
 <StorybookDescriptions componentName={'Expose'} type={'getValue'}/>
+<StorybookDescriptions componentName={'Expose'} type={'setValue'}/>
+<StorybookDescriptions componentName={'Expose'} type={'clear'}/>
+<StorybookDescriptions componentName={'Expose'} type={'isChanged'}/>
 <StorybookDescriptions componentName={'Expose'} type={'checkValidity'}/>
 <StorybookDescriptions componentName={'Expose'} type={'getValidationMessage'}/>
     
@@ -53,6 +56,7 @@ import {RadioWikiStorybook} from './wiki'
 ## Slots
 
 <Canvas of={Radio.RadioSlots}/>
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
 <StorybookDescriptions componentName={'Slot'} type={'label'}/>
 <StorybookDescriptions componentName={'Slot'} type={'description'}/>
     

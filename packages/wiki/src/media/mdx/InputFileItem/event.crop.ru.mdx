@@ -1,0 +1,26 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `crop`
+
+Событие срабатывает при подтверждении кадрирования изображения для элемента файла.
+
+**Параметры:**
+- `file?: FieldFileValue` — Объект с данными файла и обновлёнными координатами кадрирования `crop`.
+
+<Source
+    code={`
+<script setup>
+const onCrop = (file) => {
+  console.log('Кадрирование сохранено:', file?.crop)
+}
+</script>
+
+<template>
+  <InputFileItem
+    :value="{ name: 'photo.jpg', thumbnail: '/photo.jpg' }"
+    @crop="onCrop"
+  />
+</template>
+  `}
+    language="html"
+/>

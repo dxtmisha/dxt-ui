@@ -216,6 +216,7 @@ await expect(canvasElement.querySelector('#avatar-custom-id')).toBeInTheDocument
     `,
     events: `
 <StorybookDescriptions componentName={'Event'} type={'click'}/>
+<StorybookDescriptions componentName={'Image'} type={'event.load'}/>
 <Canvas of={Component.AvatarEvents}/>
     `,
     expose: `

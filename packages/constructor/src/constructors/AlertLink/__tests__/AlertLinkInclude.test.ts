@@ -170,6 +170,71 @@ describe('AlertLinkInclude', () => {
       expect(emitSpy).toHaveBeenCalledWith('link', mouseEvent, payload)
       expect(emitSpy).toHaveBeenCalledWith('linkLite', payload)
     })
+
+    it('should preserve linksAttrs defaults when link items contain undefined properties and handle custom isShow with empty links', async () => {
+      const capturedProps: Array<Record<string, unknown>> = []
+      const MockAlertLink = defineComponent({
+        name: 'MockAlertLink',
+        inheritAttrs: false,
+        props: {
+          label: [String, Number],
+          href: String,
+          divider: {
+            type: Boolean,
+            default: undefined
+          },
+          class: [String, Array, Object]
+        },
+        setup(props, { attrs }) {
+          capturedProps.push({ ...props, ...attrs })
+          return () => h('a', { class: props.class, href: props.href }, props.label)
+        }
+      })
+
+      const host = document.createElement('div')
+      document.body.appendChild(host)
+      cleanups.push(() => host.remove())
+
+      const components = new DesignComponents<AlertLinkComponentInclude, AlertLinkPropsInclude>({
+        alertLink: MockAlertLink
+      })
+
+      const emptyWithForcedShow = new AlertLinkInclude({ links: [] }, naming, components)
+      expect(emptyWithForcedShow.render(undefined, undefined, () => true)).toEqual([])
+
+      const props = reactive<AlertLinkPropsInclude>({
+        linksAttrs: {
+          divider: false,
+          href: '#default'
+        },
+        links: [
+          {
+            label: 'Học tiếng Việt & Подробнее',
+            divider: undefined,
+            href: undefined
+          }
+        ]
+      })
+
+      const include = new AlertLinkInclude(props, naming, components)
+      const Host = defineComponent({
+        setup() {
+          return () => h('div', include.render(undefined, { class: undefined } as unknown as Record<string, unknown>))
+        }
+      })
+
+      const app = createApp(Host)
+      app.mount(host)
+      cleanups.push(() => app.unmount())
+      await nextTick()
+
+      const wrapper = host.querySelector('.d1-alert__links') as HTMLElement
+      expect(wrapper).not.toBeNull()
+      expect(capturedProps).toHaveLength(1)
+      expect(capturedProps[0]?.divider).toBe(false)
+      expect(capturedProps[0]?.href).toBe('#default')
+      expect(capturedProps[0]?.label).toBe('Học tiếng Việt & Подробнее')
+    })
   })
 
   describe('Event forwarding (onLink)', () => {

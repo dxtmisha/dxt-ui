@@ -3,6 +3,7 @@
 import { type Ref } from 'vue'
 import {
   type DesignName,
+  isDomRuntime,
   toNumber
 } from '@dxtmisha/functional'
 
@@ -18,7 +19,7 @@ export class ArrowElement {
    * Constructor.
    *
    * Конструктор.
-   * @param element input element / элемент ввода
+   * @param element arrow element / элемент стрелки
    * @param naming component naming helper / помощник именования компонента
    */
   constructor(
@@ -34,7 +35,7 @@ export class ArrowElement {
    * @returns arrow width in pixels / ширина стрелки в пикселях
    */
   get width(): number {
-    const size = this.getStyleArrowWidth()
+    const size = this.getStyleProperty(this.nameArrowWidth)
 
     if (size) {
       return toNumber(size)
@@ -50,7 +51,7 @@ export class ArrowElement {
    * @returns arrow height in pixels / высота стрелки в пикселях
    */
   get height(): number {
-    const size = this.getStyleArrowHeight()
+    const size = this.getStyleProperty(this.nameArrowHeight)
 
     if (size) {
       return toNumber(size)
@@ -114,30 +115,19 @@ export class ArrowElement {
   }
 
   /**
-   * Gets the width of the arrow from styles.
+   * Gets a CSS property value from the element's computed styles.
    *
-   * Получает ширину стрелки из стилей.
-   * @returns width value or undefined / значение ширины или undefined
+   * Получает значение CSS-свойства из вычисленных стилей элемента.
+   * @param propertyName CSS property name / имя CSS-свойства
+   * @returns CSS property value or undefined / значение CSS-свойства или undefined
    */
-  protected getStyleArrowWidth(): string | undefined {
-    if (this.is()) {
+  protected getStyleProperty(propertyName: string): string | undefined {
+    if (
+      this.is()
+      && isDomRuntime()
+    ) {
       return getComputedStyle(this.element.value)
-        .getPropertyValue(this.nameArrowWidth)
-    }
-
-    return undefined
-  }
-
-  /**
-   * Gets the size of the arrow from styles.
-   *
-   * Получает размер стрелки из стилей.
-   * @returns height value or undefined / значение высоты или undefined
-   */
-  protected getStyleArrowHeight(): string | undefined {
-    if (this.is()) {
-      return getComputedStyle(this.element.value)
-        .getPropertyValue(this.nameArrowHeight)
+        .getPropertyValue(propertyName)
     }
 
     return undefined

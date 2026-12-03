@@ -216,7 +216,7 @@ await step('Invoke exposed clear()', async () => {
     `,
     events: `
 <StorybookDescriptions componentName={'Event'} type={'input'}/>
-<StorybookDescriptions componentName={'Event'} type={'change'}/>
+<StorybookDescriptions componentName={'Event'} type={'focus'}/>
     `,
     expose: `
 <StorybookDescriptions componentName={'Expose'} type={'open'}/>

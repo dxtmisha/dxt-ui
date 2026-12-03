@@ -1,5 +1,5 @@
-import type { LabelProps } from '../../types/labelTypes'
 import type { EventClickProps } from '../../types/eventClickTypes'
+import type { LabelProps } from '../../types/labelTypes'
 
 /** Type describing tokens of incoming properties / Тип, описывающий токены входящих свойств */
 type AlertLinkPropsToken = {

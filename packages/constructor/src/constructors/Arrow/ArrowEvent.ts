@@ -11,8 +11,8 @@ import {
 } from '@dxtmisha/functional'
 
 import { ArrowElementTarget } from './ArrowElementTarget'
-import { ArrowPosition } from './ArrowPosition'
 
+import type { ArrowPosition } from './ArrowPosition'
 import type { ArrowProps } from './props'
 
 /**
@@ -23,29 +23,6 @@ import type { ArrowProps } from './props'
  * Обрабатывает изменение размеров элементов, прокрутку и соответствующим образом обновляет положение стрелки.
  */
 export class ArrowEvent extends DesignLifecycleAbstract {
-  /** Event for the arrow element / Событие для элемента стрелки */
-  protected eventItem?: EventRef<HTMLElement, Event>
-
-  /** Event for the target element / Событие для целевого элемента */
-  protected eventTarget?: EventRef<HTMLElement, Event>
-
-  /** Event for the window (scrolling and resizing) / Событие для окна (прокрутка и изменение размера) */
-  protected eventBody?: EventItem<Window, Event>
-
-  /** Pending animation frame ID / Идентификатор ожидающего кадра анимации */
-  protected frameId?: number
-
-  /**
-   * Checks whether event tracking is required.
-   *
-   * Проверяет, требуется ли отслеживание событий.
-   * @param props properties / свойства
-   * @returns true if event tracking is active / true, если отслеживание событий активно
-   */
-  static is(props?: Readonly<ArrowProps>): boolean {
-    return ArrowElementTarget.isAuto(props)
-  }
-
   /**
    * Constructor.
    *
@@ -71,10 +48,8 @@ export class ArrowEvent extends DesignLifecycleAbstract {
    */
   override readonly onMounted = (): void => {
     this.stopWatch()
-    this.initEvents()
 
     this.registerWatch(
-      watch(() => this.elementTarget().element.value, this.makeEvents),
       watch(
         [
           this.element,
@@ -94,14 +69,7 @@ export class ArrowEvent extends DesignLifecycleAbstract {
    * Хук, выполняемый при размонтировании компонента.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatch()
-
-    if (this.frameId !== undefined) {
-      cancelAnimationFrame(this.frameId)
-      this.frameId = undefined
-    }
-
-    this.stopEvents()
+    this.stopAll()
   }
 
   /**
@@ -110,13 +78,7 @@ export class ArrowEvent extends DesignLifecycleAbstract {
    * Обновить все реактивные элементы.
    */
   readonly update = (): void => {
-    if (this.frameId !== undefined) {
-      cancelAnimationFrame(this.frameId)
-    }
-
-    this.frameId = requestAnimationFrame(() => {
-      this.frameId = undefined
-
+    this.startAnimationFrame(() => {
       if (ArrowElementTarget.isAuto(this.props)) {
         this.elementTarget().update()
       }
@@ -133,19 +95,19 @@ export class ArrowEvent extends DesignLifecycleAbstract {
    * @returns current class instance / текущий экземпляр класса
    */
   protected initEvents(): this {
-    if (!this.eventItem) {
-      this.eventItem = new EventRef(this.element, undefined, 'resize', this.update)
-    }
-
-    if (!this.eventTarget) {
-      this.eventTarget = new EventRef(this.elementTarget().element, undefined, 'resize', this.update)
-    }
-
-    if (!this.eventBody) {
-      this.eventBody = new EventItem(window, ['scroll', 'resize'], this.update)
-    }
-
     return this
+      .registerEventItem(
+        'item',
+        () => new EventRef(this.element, undefined, 'resize', this.update)
+      )
+      .registerEventItem(
+        'target',
+        () => new EventRef(this.elementTarget().element, undefined, 'resize', this.update)
+      )
+      .registerEventItem(
+        'body',
+        () => new EventItem(window, ['scroll', 'resize'], this.update)
+      )
   }
 
   /**
@@ -153,43 +115,15 @@ export class ArrowEvent extends DesignLifecycleAbstract {
    *
    * Создать события.
    */
-  protected makeEvents = (): void => {
+  protected makeEvents(): void {
     if (
-      ArrowEvent.is(this.props)
+      ArrowElementTarget.isAuto(this.props)
       && this.elementTarget().is()
     ) {
       this.initEvents()
-        .startEvents()
+        .startEventItem()
     } else {
-      this.stopEvents()
+      this.stopEventItem()
     }
-  }
-
-  /**
-   * Start events.
-   *
-   * Запустить события.
-   * @returns current class instance / текущий экземпляр класса
-   */
-  protected startEvents(): this {
-    this.eventItem?.start()
-    this.eventTarget?.start()
-    this.eventBody?.start()
-
-    return this
-  }
-
-  /**
-   * Stop events.
-   *
-   * Остановить события.
-   * @returns current class instance / текущий экземпляр класса
-   */
-  protected stopEvents(): this {
-    this.eventItem?.stop()
-    this.eventTarget?.stop()
-    this.eventBody?.stop()
-
-    return this
   }
 }

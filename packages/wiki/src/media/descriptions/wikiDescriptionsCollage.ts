@@ -273,6 +273,8 @@ await expect(canvas.getByTestId('collage-test-click')).toHaveTextContent('0')
     `,
     expose: `
 <StorybookDescriptions componentName={'Collage'} type={'expose.update'}/>
+<StorybookDescriptions componentName={'Expose'} type={'getValue'}/>
+<StorybookDescriptions componentName={'Expose'} type={'getDetail'}/>
     `,
     slots: `
 <StorybookDescriptions componentName={'Slot'} type={'default'}/>

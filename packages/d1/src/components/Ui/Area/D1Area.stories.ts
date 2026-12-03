@@ -4,7 +4,7 @@ import D1Area from './D1Area.vue'
 import { AreaWikiStorybook } from './wiki'
 
 // :story-import [!] System label / Системная метка
-import { ref } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 import { setAreaValue } from '@dxtmisha/constructor'
 import { expect, within, userEvent } from 'storybook/test'
 // :story-import [!] System label / Системная метка
@@ -55,9 +55,9 @@ export const AreaDefaultFallback: Story = {
     components: { D1Area },
     template: `
         
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--auto">
-            <div class="wiki-storybook-item__label">areaDefault="header"</div>
+        <div class="wiki-storybook-flex-column">
+          <div class="wiki-storybook-flex-align-center">
+            <strong>areaDefault="header":</strong>
             <D1Area area-default="header">
               <template #header>
                 <span>Header Slot Rendered</span>
@@ -67,8 +67,8 @@ export const AreaDefaultFallback: Story = {
               </template>
             </D1Area>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--auto">
-            <div class="wiki-storybook-item__label">areaDefault="unknown"</div>
+          <div class="wiki-storybook-flex-align-center">
+            <strong>areaDefault="unknown":</strong>
             <D1Area area-default="unknown">
               <template #header>
                 <span>Header Slot Rendered</span>
@@ -108,7 +108,7 @@ export const AreaDynamicContext: Story = {
             <button class="wiki-storybook-button" @click="selectArea('sidebar')">Sidebar</button>
             <button class="wiki-storybook-button" @click="selectArea(undefined)">Fallback</button>
           </div>
-          <div class="wiki-storybook-card">
+          <div>
             <D1Area area-default="fallback">
               <template #header><span>Active Area: Header</span></template>
               <template #sidebar><span>Active Area: Sidebar</span></template>
@@ -136,22 +136,68 @@ export const AreaDynamicContext: Story = {
   }
 }
 export const AreaTestBoundaries: Story = {
-  name: 'Тест: Защита от ключей прототипа и пустой fallback',
+  name: 'Тест: Защита от ключей прототипа, пустая строка, вложенное наследование и пустой fallback',
   render: () => ({
     components: { D1Area },
+    setup() {
+      const AreaProvider = defineComponent({
+        props: {
+          value: {
+            type: String,
+            default: undefined
+          }
+        },
+        setup(providerProps, { slots }) {
+          setAreaValue(providerProps.value)
+          return () => h('div', slots.default?.())
+        }
+      })
+      return { AreaProvider }
+    },
     template: `
         
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--auto">
-            <div class="wiki-storybook-item__label">prototype key</div>
+        <div class="wiki-storybook-flex-column">
+          <div data-testid="area-proto-tostring">
             <D1Area area-default="toString">
               <template #default>
-                <span>Safe Prototype Fallback</span>
+                <span>Safe Prototype Fallback (toString)</span>
               </template>
             </D1Area>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--auto" data-testid="area-empty">
-            <div class="wiki-storybook-item__label">no matching slots</div>
+          <div data-testid="area-proto-constructor">
+            <D1Area area-default="constructor">
+              <template #default>
+                <span>Safe Prototype Fallback (constructor)</span>
+              </template>
+            </D1Area>
+          </div>
+          <div data-testid="area-empty-string">
+            <component :is="AreaProvider" value="">
+              <D1Area area-default="fallback">
+                <template #fallback>
+                  <span>Unexpected AreaDefault</span>
+                </template>
+                <template #default>
+                  <span>Empty String Default Fallback</span>
+                </template>
+              </D1Area>
+            </component>
+          </div>
+          <div data-testid="area-nested">
+            <component :is="AreaProvider" value="outer">
+              <component :is="AreaProvider">
+                <D1Area area-default="fallback">
+                  <template #outer>
+                    <span>Inherited Outer Slot</span>
+                  </template>
+                  <template #default>
+                    <span>Default Fallback</span>
+                  </template>
+                </D1Area>
+              </component>
+            </component>
+          </div>
+          <div data-testid="area-empty">
             <D1Area area-default="missing"/>
           </div>
         </div>
@@ -160,9 +206,13 @@ export const AreaTestBoundaries: Story = {
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(canvas.getByText('Safe Prototype Fallback')).toBeInTheDocument()
+    await expect(canvas.getByText('Safe Prototype Fallback (toString)')).toBeInTheDocument()
+    await expect(canvas.getByText('Safe Prototype Fallback (constructor)')).toBeInTheDocument()
+    await expect(canvas.getByText('Empty String Default Fallback')).toBeInTheDocument()
+    await expect(canvas.getByText('Inherited Outer Slot')).toBeInTheDocument()
     const emptyContainer = canvasElement.querySelector('[data-testid="area-empty"]')
     await expect(emptyContainer).toBeInTheDocument()
+    await expect(emptyContainer?.textContent?.trim()).toBe('')
   }
 }
 // :story-items [!] System label / Системная метка

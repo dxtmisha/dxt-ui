@@ -374,9 +374,11 @@ await step('Verify buttonOk=null and buttonClose=null omit default action button
     `,
     expose: `
 <StorybookDescriptions componentName={'Window'} type={'expose'}/>
+<StorybookDescriptions componentName={'Window'} type={'getWindowElement'}/>
     `,
     slots: `
 <Canvas of={Component.DialogAllSlots}/>
+<StorybookDescriptions componentName={'Slot'} type={'header'}/>
 <StorybookDescriptions componentName={'Slot'} type={'label'}/>
 <StorybookDescriptions componentName={'Slot'} type={'description'}/>
 <StorybookDescriptions componentName={'Window'} type={'slots'}/>

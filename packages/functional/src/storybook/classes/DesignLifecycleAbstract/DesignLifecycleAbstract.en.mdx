@@ -4,12 +4,15 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # DesignLifecycleAbstract Class
 
-Abstract marker class for dependencies with synchronous component lifecycle callbacks. `DesignLogicAbstract` invokes these callbacks only on instances derived from this class. It also provides lazy watcher management (`protected registerWatch` and `public stopWatch`) with zero array allocation when unused.
+Abstract marker class for dependencies with synchronous component lifecycle callbacks. `DesignLogicAbstract` invokes these callbacks only on instances derived from this class. It also provides Vue `EffectScope` binding (`public setScope`), lazy watcher management (`protected registerWatch`, `public stopWatch`), SSR-safe animation frame management (`protected registerAnimationFrame`, `protected startAnimationFrame`, `public stopAnimationFrame`), lazy event item management (`protected hasEventItem`, `protected getEventItem`, `protected registerEventItem`, `protected startEventItem`, `protected resetEventItem`, `protected removeEventItem`, `public stopEventAll`, `public stopEventItem`), and unified cleanup (`public stopAll`) with zero allocation when unused.
 
 ## Key Features
 
 - **Optional callbacks** — either `onMounted` or `onUnmounted` may be omitted.
+- **Bound effect scope** — attach an owning Vue `EffectScope` via `setScope()` (done automatically by `DesignLogicAbstract`) so lazily instantiated event factories run inside that scope even from asynchronous callbacks.
 - **Built-in watcher helpers** — register Vue `WatchStopHandle` callbacks via `registerWatch()` and dispose them via `stopWatch()`.
+- **Built-in animation frame helpers** — schedule coalesced frames via `startAnimationFrame()`, register manual IDs via `registerAnimationFrame()`, and cancel them via `stopAnimationFrame()`.
+- **Built-in lazy event helpers** — register `EventItem` / `EventRef` factories by identifier via `registerEventItem()`, retrieve and cache instances on demand via `getEventItem()`, toggle them via `startEventItem()` / `stopEventItem()` (targeting all entries when no names are passed), reset cached `item` instances via `resetEventItem()`, remove entries via `removeEventItem()`, and clear all via `stopEventAll()` (auto-called on unmount).
 - **Synchronous contract** — lifecycle callbacks return `void`.
 - **Explicit invocation** — constructing a dependency does not run callbacks.
 
@@ -19,24 +22,25 @@ Extend this abstract class; do not instantiate it directly.
 
 ## Behavior and lifecycle
 
-Subclasses supply optional readonly `onMounted?: (scope?: EffectScope) => void` and `onUnmounted?: (scope?: EffectScope) => void` properties receiving the active Vue `EffectScope`. Subclasses managing watchers can register handles via `registerWatch(...)`; `DesignLogicAbstract` automatically calls `stopWatch()` on every `DesignLifecycleAbstract` instance during `onUnmounted` cleanup (before invoking `onUnmounted`, even if `onUnmounted` is omitted).
+Subclasses supply optional readonly `onMounted?: (scope?: EffectScope) => void` and `onUnmounted?: (scope?: EffectScope) => void` properties receiving the active Vue `EffectScope`. `DesignLogicAbstract` automatically binds its captured scope via `setScope()` during dependency initialization. Subclasses managing watchers, animation frames, or event listeners can register them via `registerWatch(...)`, `registerAnimationFrame(...)`, `startAnimationFrame(...)`, or `registerEventItem(...)`. Event factories registered with `registerEventItem()` are stored without invoking them until `getEventItem()` or `startEventItem()` is called (or `isStart = true`), and duplicate keys are skipped without overwriting existing entries. When a scope is bound via `setScope()`, `getEventItem()` executes the factory inside `scope.run(...)` while active and skips instantiation (returning `undefined`) if the scope has stopped. Calling `startEventItem()`, `stopEventItem()`, `resetEventItem()`, or `removeEventItem()` without arguments applies the operation to all registered event entries. `DesignLogicAbstract` automatically calls `stopAll()` (`stopWatch()`, `stopAnimationFrame()`, and `stopEventAll()`) on every `DesignLifecycleAbstract` instance during `onUnmounted` cleanup (before invoking `onUnmounted`, even if `onUnmounted` is omitted).
 
 ## Usage
 
 ```typescript
 import { ref, watch } from 'vue'
-import { DesignLifecycleAbstract } from '@dxtmisha/functional'
+import { DesignLifecycleAbstract, EventRef } from '@dxtmisha/functional'
 
 class Dependency extends DesignLifecycleAbstract {
-  readonly value = ref('')
+  readonly element = ref<HTMLElement>()
 
   override readonly onMounted = (): void => {
     this.stopWatch()
-    this.registerWatch(
-      watch(this.value, (nextValue) => {
-        void nextValue
-      })
-    )
+    this
+      .registerEventItem('resize', () => new EventRef(this.element, undefined, 'resize', () => {
+        this.startAnimationFrame(() => {})
+      }))
+      .startEventItem()
+    this.registerWatch(watch(this.element, () => this.startEventItem()))
   }
 }
 ```
@@ -50,8 +54,31 @@ class Dependency extends DesignLifecycleAbstract {
 
 ### Public Methods
 
-- `stopWatch(): this` — Stops and clears all registered watchers immediately (automatically called by `DesignLogicAbstract` on unmount).
+- `setScope(scope?: EffectScope): this` — Sets the Vue `EffectScope` associated with this instance so lazily created event items run inside it.
+- `stopAll(): this` — Stops and clears all registered watchers, animation frames, and event instances immediately (automatically called by `DesignLogicAbstract` on unmount).
+- `stopAnimationFrame(): this` — Cancels and clears all registered animation frames immediately.
+- `stopEventAll(): this` — Stops all instantiated event instances and clears all registered event entries immediately.
+- `stopEventItem(...names: string[]): this` — Stops already-instantiated event instances by one or more identifiers without removing them from the map; stops all instantiated events when no identifiers are provided.
+- `stopWatch(): this` — Stops and clears all registered watchers immediately.
 
 ### Protected Methods
 
+- `hasEventItem(name: string): boolean` — Checks whether an event entry with the given identifier has been registered.
+- `getEventItem<E extends ElementOrWindow = ElementOrWindow, O extends Event = Event, D extends Record<string, unknown> = Record<string, unknown>>(name: string): EventItem<E, O, D> | undefined` — Returns the event instance for `name`, lazily invoking and caching its factory on first access (inside the bound active `EffectScope` when set; skips instantiation and returns `undefined` if the bound scope is inactive or `name` is not registered).
+- `removeAnimationFrame(frame?: number): void` — Removes a completed animation frame ID from the active tracking list.
+- `removeEventItem(...names: string[]): this` — Stops (if instantiated) and removes registered event entries from the map by one or more identifiers; removes all entries when no identifiers are provided.
+- `resetEventItem(...names: string[]): this` — Stops and clears cached event instances (`item`) while keeping their registered factories for future lazy re-creation; resets all entries when no identifiers are provided.
+- `registerAnimationFrame(...frames: (number | undefined)[]): this` — Registers one or more numeric animation frame IDs for managed cancellation.
+- `registerEventItem<E extends ElementOrWindow = ElementOrWindow, O extends Event = Event, D extends Record<string, unknown> = Record<string, unknown>>(name: string, callback: () => EventItem<E, O, D>, isStart?: boolean): this` — Registers a lazy `EventItem` (or `EventRef`) factory under `name` if no entry exists for that identifier, instantiates and starts it immediately when `isStart` is `true`, and returns `this` for chaining.
 - `registerWatch(...stops: (WatchStopHandle | undefined)[]): this` — Registers one or more watcher stop handles for managed cleanup.
+- `startAnimationFrame(callback: FrameRequestCallback, isSsr?: boolean): this` — Cancels any previously registered pending frames and schedules a new SSR-safe `requestAnimationFrame` callback; when `isSsr` is `true`, invokes `callback(0)` immediately in SSR environments.
+- `startEventItem(...names: string[]): this` — Starts registered event instances by one or more identifiers, lazily instantiating them if needed; starts all registered entries when no identifiers are provided.
+
+## Types
+
+### DesignLifecycleEventItem
+
+`DesignLifecycleEventItem<E extends ElementOrWindow = ElementOrWindow, O extends Event = Event, D extends Record<string, unknown> = Record<string, unknown>>`
+
+- `callback: () => EventItem<E, O, D>` — Factory function creating the event instance.
+- `item?: EventItem<E, O, D>` — Lazily instantiated and cached event item.

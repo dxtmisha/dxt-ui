@@ -153,6 +153,7 @@ await expect(readonlyComponent?.querySelector('.design-component__cropArea')).to
 <StorybookDescriptions componentName={'Slot'} type={'default'}/>
     `,
     events: `
+<StorybookDescriptions componentName={'CropArea'} type={'event.resize'}/>
 <StorybookDescriptions componentName={'Image'} type={'event.load'}/>
     `
   },

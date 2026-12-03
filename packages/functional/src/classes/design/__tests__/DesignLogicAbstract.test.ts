@@ -16,6 +16,7 @@ import {
   type Ref
 } from 'vue'
 import { renderToString } from 'vue/server-renderer'
+import { EventItem } from '@dxtmisha/functional-basic'
 
 import { DesignLogicAbstract } from '../DesignLogicAbstract'
 import { DesignLifecycleAbstract } from '../DesignLifecycleAbstract'
@@ -1091,9 +1092,16 @@ describe('DesignLogicAbstract', () => {
     expect(stoppedCallback).not.toHaveBeenCalled()
   })
 
-  it('automatically calls stopWatch() on lifecycle dependencies during onUnmounted even when onUnmounted is omitted', () => {
+  it('automatically calls stopAll() (stopWatch(), stopAnimationFrame(), and stopEventAll()) on lifecycle dependencies during onUnmounted even when onUnmounted is omitted', () => {
     const stopSpy = vi.fn()
+    const cancelSpy = vi.fn()
+    const eventStopSpy = vi.fn()
     const order: string[] = []
+
+    vi.stubGlobal('cancelAnimationFrame', (frameId: number) => {
+      cancelSpy(frameId)
+      order.push(`stopAnimationFrame:${frameId}`)
+    })
 
     class WatchOnlyDependency extends DesignLifecycleAbstract {
       override readonly onMounted = (): void => {
@@ -1101,6 +1109,15 @@ describe('DesignLogicAbstract', () => {
           stopSpy()
           order.push('stopWatch:watchOnly')
         })
+        this.registerAnimationFrame(101)
+
+        const eventItem = new EventItem(window, 'click')
+        vi.spyOn(eventItem, 'stop').mockImplementation(() => {
+          eventStopSpy('watchOnly')
+          order.push('stopEventItem:watchOnly')
+          return eventItem
+        })
+        this.registerEventItem('watchOnly', () => eventItem, true)
       }
     }
 
@@ -1109,6 +1126,15 @@ describe('DesignLogicAbstract', () => {
         this.registerWatch(() => {
           order.push('stopWatch:both')
         })
+        this.registerAnimationFrame(202)
+
+        const eventItem = new EventItem(window, 'click')
+        vi.spyOn(eventItem, 'stop').mockImplementation(() => {
+          eventStopSpy('both')
+          order.push('stopEventItem:both')
+          return eventItem
+        })
+        this.registerEventItem('both', () => eventItem, true)
       }
 
       override readonly onUnmounted = (): void => {
@@ -1162,12 +1188,84 @@ describe('DesignLogicAbstract', () => {
 
     logic.mount()
     logic.unmount()
+    vi.unstubAllGlobals()
 
     expect(stopSpy).toHaveBeenCalledTimes(1)
+    expect(cancelSpy).toHaveBeenNthCalledWith(1, 101)
+    expect(cancelSpy).toHaveBeenNthCalledWith(2, 202)
+    expect(eventStopSpy).toHaveBeenNthCalledWith(1, 'watchOnly')
+    expect(eventStopSpy).toHaveBeenNthCalledWith(2, 'both')
     expect(order).toEqual([
       'stopWatch:watchOnly',
+      'stopAnimationFrame:101',
+      'stopEventItem:watchOnly',
       'stopWatch:both',
+      'stopAnimationFrame:202',
+      'stopEventItem:both',
       'onUnmounted:both'
     ])
+  })
+
+  it('passes captured EffectScope via setScope() to DesignLifecycleAbstract dependencies on initialization', () => {
+    const disposeSpy = vi.fn()
+    let factoryScope: EffectScope | undefined
+
+    class ScopedEventDependency extends DesignLifecycleAbstract {
+      registerScopedEvent(): this {
+        return this.registerEventItem('resize', () => {
+          factoryScope = getCurrentScope()
+          onScopeDispose(disposeSpy)
+          return new EventItem(undefined, 'resize')
+        })
+      }
+
+      readScopedEvent(): EventItem | undefined {
+        return this.getEventItem('resize')
+      }
+    }
+
+    class PlainDependency {
+      readonly created = true
+    }
+
+    interface ScopedConstructors {
+      scoped?: typeof ScopedEventDependency
+      plain?: typeof PlainDependency
+    }
+
+    class ScopedLogic extends DesignLogicAbstract<
+      HTMLElement,
+      ConstrComponent,
+      ConstrItem,
+      ConstrItem,
+      ConstrItem,
+      ScopedConstructors
+    > {
+      protected readonly constructorItems = {
+        scoped: { item: ScopedEventDependency },
+        plain: { item: PlainDependency }
+      }
+
+      constructor() {
+        super({}, ref<HTMLElement>(), new DesignName('d1.scope-test'), undefined, undefined, undefined, undefined, false)
+      }
+    }
+
+    const scope = createScope()
+    const logic = scope.run(() => new ScopedLogic())
+    assert(logic)
+
+    const scopedDependency = logic.i('scoped')
+    const plainDependency = logic.i('plain')
+    expect(plainDependency.created).toBe(true)
+
+    // Register and lazily instantiate outside scope.run() (simulating async rAF/event callback)
+    scopedDependency.registerScopedEvent()
+    expect(getCurrentScope()).toBeUndefined()
+    expect(scopedDependency.readScopedEvent()).toBeInstanceOf(EventItem)
+    expect(factoryScope).toBe(scope)
+
+    scope.stop()
+    expect(disposeSpy).toHaveBeenCalledTimes(1)
   })
 })

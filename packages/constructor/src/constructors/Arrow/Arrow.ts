@@ -68,7 +68,7 @@ export class Arrow extends DesignLogicAbstract<
     },
     event: {
       item: ArrowEvent,
-      conditions: () => ArrowEvent.is(this.props),
+      conditions: () => ArrowElementTarget.isAuto(this.props),
       parameters: () => [
         this.props,
         this.element,

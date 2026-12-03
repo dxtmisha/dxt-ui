@@ -51,21 +51,15 @@ export const wikiDescriptionsAlertLink: StorybookComponentsDescriptionItem = {
       },
       propsName: ['divider', 'href', 'label'],
       template: `
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">divider: true (default)</div>
-            <div class="wiki-storybook-flex">
-              <DesignComponent label="First link" href="#first"/>
-              <DesignComponent label="Second link" href="#second"/>
-              <DesignComponent label="Third link" href="#third"/>
-            </div>
+        <div class="wiki-storybook-flex-column">
+          <div class="wiki-storybook-flex">
+            <DesignComponent label="First link" href="#first"/>
+            <DesignComponent label="Second link" href="#second"/>
+            <DesignComponent label="Third link" href="#third"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">divider: false</div>
-            <div class="wiki-storybook-flex">
-              <DesignComponent label="Link A" href="#a" :divider="false"/>
-              <DesignComponent label="Link B" href="#b" :divider="false"/>
-            </div>
+          <div class="wiki-storybook-flex">
+            <DesignComponent label="Link A" href="#a" :divider="false"/>
+            <DesignComponent label="Link B" href="#b" :divider="false"/>
           </div>
         </div>
       `,
@@ -110,7 +104,7 @@ export const wikiDescriptionsAlertLink: StorybookComponentsDescriptionItem = {
               @click-lite="onClickLite"
             />
           </div>
-          <div class="wiki-storybook-card" data-testid="event-output">{{ lastEvent }}</div>
+          <div data-testid="event-output">{{ lastEvent }}</div>
         </div>
       `,
       play: `
@@ -151,7 +145,7 @@ export const wikiDescriptionsAlertLink: StorybookComponentsDescriptionItem = {
             />
             <button type="button" class="wiki-storybook-button" @click="onInspect">Read Expose</button>
           </div>
-          <div class="wiki-storybook-card" data-testid="expose-output">{{ inspectedResult }}</div>
+          <div data-testid="expose-output">{{ inspectedResult }}</div>
         </div>
       `,
       play: `
@@ -171,14 +165,9 @@ export const wikiDescriptionsAlertLink: StorybookComponentsDescriptionItem = {
         ru: 'Настройка слота default'
       },
       template: `
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">#default slot</div>
-            <DesignComponent>
-              <strong data-testid="custom-slot">Custom slotted link</strong>
-            </DesignComponent>
-          </div>
-        </div>
+        <DesignComponent>
+          <strong data-testid="custom-slot">Custom slotted link</strong>
+        </DesignComponent>
       `,
       play: `
         const canvas = within(canvasElement)
@@ -195,34 +184,34 @@ export const wikiDescriptionsAlertLink: StorybookComponentsDescriptionItem = {
     {
       id: 'AlertLinkTestProps',
       name: {
-        en: 'Test: Constructor props, numeric 0 label, ARIA and index fallback',
-        ru: 'Тест: Свойства конструктора, числовая метка 0, ARIA и fallback index'
+        en: 'Test: Constructor props, numeric 0 label, to, ARIA, Enter and index fallback',
+        ru: 'Тест: Свойства конструктора, числовая метка 0, to, ARIA, Enter и fallback index'
       },
-      propsName: ['label', 'labelId', 'href', 'divider', 'index'],
+      propsName: ['label', 'labelId', 'href', 'to', 'divider', 'index'],
       setup: `
       const lastIndexValue = ref('none')
+      const triggerCount = ref(0)
       const onClickLite = (payload: EventClickValue) => {
-        lastIndexValue.value = String(payload.value)
+        triggerCount.value += 1
+        lastIndexValue.value = String(payload.value) + '#' + String(triggerCount.value)
       }
       return { lastIndexValue, onClickLite }
       `,
       template: `
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">Numeric 0 & custom labelId</div>
-            <div class="wiki-storybook-flex">
-              <DesignComponent :label="0" labelId="alert-link-zero-id" index="zero-index" @click-lite="onClickLite"/>
-              <DesignComponent label="Native href link" href="#native" :divider="false"/>
-              <DesignComponent/>
-            </div>
-            <div class="wiki-storybook-card" data-testid="index-output">{{ lastIndexValue }}</div>
+        <div class="wiki-storybook-flex-column">
+          <div class="wiki-storybook-flex">
+            <DesignComponent :label="0" labelId="alert-link-zero-id" index="zero-index" @click-lite="onClickLite"/>
+            <DesignComponent label="Native href link" href="#native" :divider="false"/>
+            <DesignComponent label="Router to link" to="/guide"/>
+            <DesignComponent/>
           </div>
+          <div data-testid="index-output">{{ lastIndexValue }}</div>
         </div>
       `,
       play: `
         const canvas = within(canvasElement)
         const links = canvasElement.querySelectorAll('.design-component')
-        await expect(links.length).toBe(3)
+        await expect(links.length).toBe(4)
 
         const zeroLink = links[0] as HTMLElement
         const zeroLabel = zeroLink.querySelector('.design-component__label')
@@ -237,12 +226,20 @@ export const wikiDescriptionsAlertLink: StorybookComponentsDescriptionItem = {
         await expect(hrefLink).not.toHaveAttribute('role')
         await expect(hrefLink).not.toHaveClass('design-component--divider')
 
-        const emptyLink = links[2] as HTMLElement
+        const routerLink = links[2] as HTMLElement
+        await expect(routerLink).not.toHaveAttribute('tabindex')
+        await expect(routerLink).not.toHaveAttribute('role')
+
+        const emptyLink = links[3] as HTMLElement
         await expect(emptyLink.querySelector('.design-component__label')).toBeNull()
 
-        await step('Trigger index fallback click on numeric 0 link', async () => {
+        await step('Trigger index fallback click and Enter activation on numeric 0 link', async () => {
           await userEvent.click(zeroLink)
-          await expect(canvas.getByTestId('index-output').textContent).toBe('zero-index')
+          await expect(canvas.getByTestId('index-output').textContent).toBe('zero-index#1')
+
+          zeroLink.focus()
+          await userEvent.keyboard('{Enter}')
+          await expect(canvas.getByTestId('index-output').textContent).toBe('zero-index#2')
         })
       `
     }
@@ -258,6 +255,8 @@ export const wikiDescriptionsAlertLink: StorybookComponentsDescriptionItem = {
     `,
     expose: `
 <Canvas of={Component.AlertLinkExposeMethods}/>
+<StorybookDescriptions componentName={'Expose'} type={'getValue'}/>
+<StorybookDescriptions componentName={'Expose'} type={'getDetail'}/>
     `,
     slots: `
 <Canvas of={Component.AlertLinkSlotDefault}/>

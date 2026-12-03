@@ -738,7 +738,6 @@ await expect(canvasElement.querySelector('[data-testid="event-tracker"]')).toHav
     `,
     events: `
 <StorybookDescriptions componentName={'Event'} type={'input'}/>
-<StorybookDescriptions componentName={'Event'} type={'change'}/>
 <StorybookDescriptions componentName={'Event'} type={'focus'}/>
     `,
     expose: `
@@ -746,14 +745,17 @@ await expect(canvasElement.querySelector('[data-testid="event-tracker"]')).toHav
 <StorybookDescriptions componentName={'Expose'} type={'getValue'}/>
 <StorybookDescriptions componentName={'Expose'} type={'setValue'}/>
 <StorybookDescriptions componentName={'Expose'} type={'clear'}/>
+<StorybookDescriptions componentName={'Expose'} type={'isChanged'}/>
 <StorybookDescriptions componentName={'Expose'} type={'checkValidity'}/>
 <StorybookDescriptions componentName={'Expose'} type={'getValidationMessage'}/>
+<StorybookDescriptions componentName={'Expose'} type={'getDetail'}/>
 <Canvas of={Component.InputPhoneExpose}/>
     `,
     slots: `
 <StorybookDescriptions componentName={'Slot'} type={'label'}/>
 <StorybookDescriptions componentName={'Slot'} type={'prefix'}/>
 <StorybookDescriptions componentName={'Slot'} type={'suffix'}/>
+<StorybookDescriptions componentName={'Slot'} type={'caption'}/>
 <StorybookDescriptions componentName={'Slot'} type={'leading'}/>
 <StorybookDescriptions componentName={'Slot'} type={'trailing'}/>
     `

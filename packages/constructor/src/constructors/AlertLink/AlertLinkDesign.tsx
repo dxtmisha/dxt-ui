@@ -43,7 +43,9 @@ export class AlertLinkDesign<
   protected readonly item: AlertLink
 
   /**
-   * Constructor
+   * Constructor for initializing AlertLinkDesign.
+   *
+   * Конструктор для инициализации AlertLinkDesign.
    * @param name class name / название класса
    * @param props properties / свойства
    * @param options list of additional parameters / список дополнительных параметров

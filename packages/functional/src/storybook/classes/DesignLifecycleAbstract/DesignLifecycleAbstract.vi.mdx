@@ -4,12 +4,15 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp DesignLifecycleAbstract
 
-Lớp cơ sở trừu tượng cho phụ thuộc có callback vòng đời đồng bộ. `DesignLogicAbstract` chỉ gọi các callback này trên đối tượng kế thừa lớp này. Lớp cũng cung cấp cơ chế quản lý watcher lười (`protected registerWatch` và `public stopWatch`) không cấp phát mảng khi chưa đăng ký watcher.
+Lớp cơ sở trừu tượng cho phụ thuộc có callback vòng đời đồng bộ. `DesignLogicAbstract` chỉ gọi các callback này trên đối tượng kế thừa lớp này. Lớp cũng cung cấp cơ chế gắn phạm vi hiệu ứng Vue (`public setScope`), quản lý watcher lười (`protected registerWatch`, `public stopWatch`), quản lý khung hình hoạt ảnh an toàn cho SSR (`protected registerAnimationFrame`, `protected startAnimationFrame`, `public stopAnimationFrame`), quản lý sự kiện lười (`protected hasEventItem`, `protected getEventItem`, `protected registerEventItem`, `protected startEventItem`, `protected resetEventItem`, `protected removeEventItem`, `public stopEventAll`, `public stopEventItem`), và dọn dẹp thống nhất (`public stopAll`) mà không cấp phát bộ nhớ khi chưa sử dụng.
 
 ## Tính năng chính
 
 - **Callback tùy chọn** — có thể bỏ qua một hoặc cả hai (`onMounted`, `onUnmounted`).
+- **Gắn phạm vi hiệu ứng** — gắn `EffectScope` Vue qua `setScope()` (tự động thực hiện bởi `DesignLogicAbstract`) để các hàm tạo sự kiện lười chạy bên trong phạm vi đó ngay cả khi gọi từ callback bất đồng bộ.
 - **Trợ giúp watcher tích hợp** — đăng ký `WatchStopHandle` qua `registerWatch()` và dừng chúng qua `stopWatch()`.
+- **Trợ giúp khung hình hoạt ảnh tích hợp** — lập lịch khung hình hợp nhất qua `startAnimationFrame()`, đăng ký ID thủ công qua `registerAnimationFrame()` và hủy qua `stopAnimationFrame()`.
+- **Trợ giúp sự kiện lười tích hợp** — đăng ký hàm tạo `EventItem` / `EventRef` theo định danh qua `registerEventItem()`, lấy và lưu đệm thực thể theo nhu cầu qua `getEventItem()`, bật/tắt qua `startEventItem()` / `stopEventItem()` (áp dụng cho toàn bộ mục khi không truyền tên), xóa `item` lưu đệm qua `resetEventItem()`, xóa mục qua `removeEventItem()` và dừng xóa toàn bộ qua `stopEventAll()` (tự động gọi khi hủy gắn kết).
 - **Hợp đồng đồng bộ** — callback vòng đời trả về `void`.
 - **Gọi tường minh** — khởi tạo phụ thuộc không tự chạy callback.
 
@@ -19,24 +22,25 @@ Kế thừa lớp trừu tượng này; không khởi tạo trực tiếp.
 
 ## Hành vi và vòng đời
 
-Lớp con cung cấp các thuộc tính readonly tùy chọn `onMounted?: (scope?: EffectScope) => void` và `onUnmounted?: (scope?: EffectScope) => void` nhận phạm vi hiệu ứng Vue `EffectScope`. Các lớp con quản lý watcher đăng ký qua `registerWatch(...)`; `DesignLogicAbstract` tự động gọi `stopWatch()` trên mọi thực thể `DesignLifecycleAbstract` khi hủy gắn kết (trước khi gọi `onUnmounted`, ngay cả khi `onUnmounted` không được triển khai).
+Lớp con cung cấp các thuộc tính readonly tùy chọn `onMounted?: (scope?: EffectScope) => void` và `onUnmounted?: (scope?: EffectScope) => void` nhận phạm vi hiệu ứng Vue `EffectScope`. `DesignLogicAbstract` tự động gắn phạm vi đã lưu qua `setScope()` khi khởi tạo phụ thuộc. Các lớp con quản lý watcher, khung hình hoạt ảnh hoặc sự kiện có thể đăng ký qua `registerWatch(...)`, `registerAnimationFrame(...)`, `startAnimationFrame(...)` hoặc `registerEventItem(...)`. Hàm tạo sự kiện đăng ký qua `registerEventItem()` được lưu mà chưa gọi cho đến lần đầu gọi `getEventItem()` hoặc `startEventItem()` (hoặc `isStart = true`), và khóa trùng lặp sẽ được bỏ qua mà không ghi đè mục hiện có. Khi phạm vi được gắn qua `setScope()`, `getEventItem()` thực thi hàm tạo trong `scope.run(...)` khi phạm vi còn hoạt động và bỏ qua khởi tạo (trả về `undefined`) nếu phạm vi đã dừng. Khi gọi `startEventItem()`, `stopEventItem()`, `resetEventItem()` hoặc `removeEventItem()` không truyền tham số, thao tác sẽ áp dụng cho toàn bộ mục sự kiện đã đăng ký. `DesignLogicAbstract` tự động gọi `stopAll()` (`stopWatch()`, `stopAnimationFrame()` và `stopEventAll()`) trên mọi thực thể `DesignLifecycleAbstract` khi hủy gắn kết (trước khi gọi `onUnmounted`, ngay cả khi `onUnmounted` không được triển khai).
 
 ## Cách dùng
 
 ```typescript
 import { ref, watch } from 'vue'
-import { DesignLifecycleAbstract } from '@dxtmisha/functional'
+import { DesignLifecycleAbstract, EventRef } from '@dxtmisha/functional'
 
 class Dependency extends DesignLifecycleAbstract {
-  readonly value = ref('')
+  readonly element = ref<HTMLElement>()
 
   override readonly onMounted = (): void => {
     this.stopWatch()
-    this.registerWatch(
-      watch(this.value, (nextValue) => {
-        void nextValue
-      })
-    )
+    this
+      .registerEventItem('resize', () => new EventRef(this.element, undefined, 'resize', () => {
+        this.startAnimationFrame(() => {})
+      }))
+      .startEventItem()
+    this.registerWatch(watch(this.element, () => this.startEventItem()))
   }
 }
 ```
@@ -50,8 +54,31 @@ class Dependency extends DesignLifecycleAbstract {
 
 ### Phương thức công khai
 
-- `stopWatch(): this` — Dừng và xóa toàn bộ watcher đã đăng ký ngay lập tức (tự động được gọi bởi `DesignLogicAbstract` khi hủy gắn kết).
+- `setScope(scope?: EffectScope): this` — Thiết lập phạm vi hiệu ứng Vue `EffectScope` gắn với thực thể để các hàm tạo sự kiện lười chạy bên trong phạm vi đó.
+- `stopAll(): this` — Dừng và xóa toàn bộ watcher, khung hình hoạt ảnh và thực thể sự kiện đã đăng ký ngay lập tức (tự động được gọi bởi `DesignLogicAbstract` khi hủy gắn kết).
+- `stopAnimationFrame(): this` — Hủy và xóa toàn bộ khung hình hoạt ảnh đã đăng ký ngay lập tức.
+- `stopEventAll(): this` — Dừng tất cả thực thể sự kiện đã khởi tạo và xóa toàn bộ bản đồ sự kiện ngay lập tức.
+- `stopEventItem(...names: string[]): this` — Dừng thực thể sự kiện đã khởi tạo theo một hoặc nhiều định danh mà không xóa khỏi bản đồ; dừng toàn bộ sự kiện đã khởi tạo nếu không truyền định danh.
+- `stopWatch(): this` — Dừng và xóa toàn bộ watcher đã đăng ký ngay lập tức.
 
 ### Phương thức được bảo vệ (`protected`)
 
+- `hasEventItem(name: string): boolean` — Kiểm tra xem mục sự kiện với định danh đã cho được đăng ký hay chưa.
+- `getEventItem<E extends ElementOrWindow = ElementOrWindow, O extends Event = Event, D extends Record<string, unknown> = Record<string, unknown>>(name: string): EventItem<E, O, D> | undefined` — Trả về thực thể sự kiện cho `name`, gọi lười hàm tạo và lưu đệm ở lần truy cập đầu tiên (bên trong `EffectScope` đang hoạt động đã gắn nếu có; bỏ qua khởi tạo và trả về `undefined` nếu phạm vi đã ngừng hoạt động hoặc chưa đăng ký).
+- `removeAnimationFrame(frame?: number): void` — Xóa một ID khung hình đã thực thi khỏi danh sách theo dõi.
+- `removeEventItem(...names: string[]): this` — Dừng (nếu đã khởi tạo) và xóa mục sự kiện khỏi bản đồ theo một hoặc nhiều định danh; xóa toàn bộ mục nếu không truyền định danh.
+- `resetEventItem(...names: string[]): this` — Dừng và xóa các thực thể sự kiện đã lưu đệm (`item`) trong khi giữ nguyên hàm tạo để khởi tạo lười lại sau này; đặt lại toàn bộ mục nếu không truyền định danh.
+- `registerAnimationFrame(...frames: (number | undefined)[]): this` — Đăng ký một hoặc nhiều ID khung hình hoạt ảnh dạng số để hủy có kiểm soát.
+- `registerEventItem<E extends ElementOrWindow = ElementOrWindow, O extends Event = Event, D extends Record<string, unknown> = Record<string, unknown>>(name: string, callback: () => EventItem<E, O, D>, isStart?: boolean): this` — Đăng ký hàm tạo `EventItem` (hoặc `EventRef`) lười theo `name` nếu khóa chưa tồn tại, khởi tạo và chạy ngay khi `isStart` là `true`, và trả về `this` để gọi nối tiếp.
 - `registerWatch(...stops: (WatchStopHandle | undefined)[]): this` — Đăng ký một hoặc nhiều hàm dừng watcher để dọn dẹp có quản lý.
+- `startAnimationFrame(callback: FrameRequestCallback, isSsr?: boolean): this` — Hủy các khung hình đang chờ đã đăng ký trước đó và lên lịch callback `requestAnimationFrame` an toàn cho SSR; khi `isSsr` là `true`, gọi ngay `callback(0)` trong môi trường SSR.
+- `startEventItem(...names: string[]): this` — Bắt đầu thực thể sự kiện đã đăng ký theo một hoặc nhiều định danh, tự động khởi tạo lười nếu cần; bắt đầu toàn bộ mục đã đăng ký nếu không truyền định danh.
+
+## Kiểu dữ liệu
+
+### DesignLifecycleEventItem
+
+`DesignLifecycleEventItem<E extends ElementOrWindow = ElementOrWindow, O extends Event = Event, D extends Record<string, unknown> = Record<string, unknown>>`
+
+- `callback: () => EventItem<E, O, D>` — Hàm tạo khởi tạo thực thể sự kiện.
+- `item?: EventItem<E, O, D>` — Thực thể sự kiện được khởi tạo lười và lưu đệm.

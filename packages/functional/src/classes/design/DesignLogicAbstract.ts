@@ -116,8 +116,10 @@ export abstract class DesignLogicAbstract<
 
   /**
    * Returns a cached dependency or creates it inside the captured active scope. Constructor arguments come from the optional `parameters()` factory. A failed constructor is not cached and can be retried.
+   * Automatically binds the captured `EffectScope` via `setScope()` on `DesignLifecycleAbstract` instances upon initialization.
    *
    * Возвращает кэшированную зависимость или создаёт её в сохранённой активной области. Аргументы берутся из необязательной фабрики `parameters()`. Ошибка конструктора не кэшируется и допускает повторную попытку.
+   * Автоматически передаёт сохранённую `EffectScope` через `setScope()` экземплярам `DesignLifecycleAbstract` при инициализации.
    * @param name String key of a dependency constructor. / Строковый ключ конструктора зависимости.
    * @returns Cached or newly created dependency instance. / Кэшированный либо созданный экземпляр зависимости.
    */
@@ -136,11 +138,12 @@ export abstract class DesignLogicAbstract<
           instance = new Constructor(...(parameters as ConstrParameters<CONSTRUCTORS, K>))
           this.instances[name] = instance
 
-          if (
-            this.isMounted.value
-            && this.isLifecycle(instance)
-          ) {
-            this.callLifecycle('onMounted', [instance])
+          if (this.isLifecycle(instance)) {
+            instance.setScope(this.scope)
+
+            if (this.isMounted.value) {
+              this.callLifecycle('onMounted', [instance])
+            }
           }
         })
       }
@@ -256,10 +259,10 @@ export abstract class DesignLogicAbstract<
 
   /**
    * Calls dependency lifecycle callbacks synchronously.
-   * On `'onUnmounted'`, automatically invokes `stopWatch()` on each lifecycle dependency before calling `onUnmounted`.
+   * On `'onUnmounted'`, automatically invokes `stopAll()` (`stopWatch()`, `stopAnimationFrame()`, and `stopEventAll()`) on each lifecycle dependency before calling `onUnmounted`.
    *
    * Синхронно вызывает обработчики жизненного цикла зависимостей.
-   * При `'onUnmounted'` автоматически вызывает `stopWatch()` у каждой зависимости жизненного цикла перед `onUnmounted`.
+   * При `'onUnmounted'` автоматически вызывает `stopAll()` (`stopWatch()`, `stopAnimationFrame()` и `stopEventAll()`) у каждой зависимости жизненного цикла перед `onUnmounted`.
    * @param name lifecycle callback name / имя обработчика жизненного цикла
    * @param instances dependency instances / экземпляры зависимостей
    * @returns no return value / нет возвращаемого значения
@@ -271,7 +274,7 @@ export abstract class DesignLogicAbstract<
     forEach(instances, (instance) => {
       if (this.isLifecycle(instance)) {
         if (name === 'onUnmounted') {
-          instance.stopWatch()
+          instance.stopAll()
         }
 
         instance[name]?.(this.scope)

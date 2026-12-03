@@ -1,5 +1,7 @@
 import type { StorybookComponentsMdxItem } from '../../../types/storybookTypes'
 
+import exposeGetElementEn from './expose.getElement.en.mdx'
+import exposeGetElementRu from './expose.getElement.ru.mdx'
 import exposeToSelectedEn from './expose.toSelected.en.mdx'
 import exposeToSelectedRu from './expose.toSelected.ru.mdx'
 import horizontalScrollEn from './horizontalScroll.en.mdx'
@@ -15,6 +17,10 @@ import selectedRu from './selected.ru.mdx'
 export const wikiMdxHorizontalScroll: StorybookComponentsMdxItem = {
   name: 'HorizontalScroll',
   descriptions: {
+    'expose.getElement': {
+      en: exposeGetElementEn,
+      ru: exposeGetElementRu
+    },
     'expose.toSelected': {
       en: exposeToSelectedEn,
       ru: exposeToSelectedRu

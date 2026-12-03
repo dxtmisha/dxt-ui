@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref } from 'vue'
+import { shallowRef } from 'vue'
 import {
   getElement,
   isFilled,
@@ -17,9 +17,6 @@ import type { ArrowProps } from './props'
  * Управляет поиском и получением координат элемента, на который указывает стрелка.
  */
 export class ArrowElementTarget {
-  /** Target element / Целевой элемент */
-  readonly element = ref<HTMLElement | undefined>()
-
   /**
    * Checks whether target tracking is required.
    *
@@ -28,12 +25,17 @@ export class ArrowElementTarget {
    * @returns true if target tracking is active / true, если отслеживание целевого элемента активно
    */
   static is(props?: Readonly<ArrowProps>): boolean {
+    if (!ArrowElementTarget.isAuto(props)) {
+      return false
+    }
+
     const target = props?.elementTarget
 
-    return Boolean(
-      ArrowElementTarget.isAuto(props)
-      && (isString(target) ? isFilled(target) : Boolean(target))
-    )
+    if (isString(target)) {
+      return isFilled(target)
+    }
+
+    return Boolean(target)
   }
 
   /**
@@ -57,6 +59,9 @@ export class ArrowElementTarget {
     protected readonly props: Readonly<ArrowProps>
   ) {
   }
+
+  /** Target element / Целевой элемент */
+  readonly element = shallowRef<HTMLElement | undefined>()
 
   /**
    * Checks that the element exists.

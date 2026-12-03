@@ -6,6 +6,7 @@ import {
   type ConstrEmit,
   type DesignComponents,
   type DesignName,
+  getObjectNoUndefined,
   isFilled
 } from '@dxtmisha/functional'
 
@@ -48,13 +49,17 @@ export class AlertLinkInclude<
     return isFilled(props?.links)
   }
 
+  /** Prevents binding all rendered list items to a single shared element ref / Предотвращает привязку всех элементов списка к одному общему ref */
+  protected override readonly hasInitElement: boolean = false
   /** Sub-component name / Название субкомпонента */
   protected override readonly name = 'alertLink'
   /** Name of the property containing component attributes / Название свойства, содержащего атрибуты компонента */
   protected override readonly propsAttrsName = 'linksAttrs'
 
   /**
-   * Constructor
+   * Constructor for initializing AlertLinkInclude.
+   *
+   * Конструктор для инициализации AlertLinkInclude.
    * @param props input parameter / входной параметр
    * @param naming component naming helper / помощник именования компонента
    * @param components object for working with components / объект для работы с компонентами
@@ -83,7 +88,7 @@ export class AlertLinkInclude<
    * Handles link click events and emits the custom event.
    *
    * Обрабатывает событие клика по ссылке и генерирует пользовательское событие.
-   * @param event native mouse event / native событие мыши
+   * @param event native mouse event / нативное событие мыши
    * @param value payload with event details / данные события с подробностями
    */
   readonly onLink = (event: MouseEvent, value: EventClickValue): void => {
@@ -109,35 +114,42 @@ export class AlertLinkInclude<
       this.components
       && isShow()
     ) {
+      const links = this.getProps().links
+      const length = links?.length ?? 0
+
+      if (length === 0) {
+        return []
+      }
+
       const listElement: VNode[] = []
-      const propsAttrs = (this.getPropsAttrs() ?? {}) as Record<string, unknown>
+      const propsAttrs = getObjectNoUndefined((this.getPropsAttrs() ?? {}) as Record<string, unknown>)
 
-      this.getProps()
-        .links?.forEach((link, index) => {
-          const indexSlot = `alertLink-${index}-${link.href ?? link.label ?? ''}`
+      for (let index = 0; index < length; index++) {
+        const link = links![index]!
+        const indexSlot = `alertLink-${index}-${link.href ?? link.label ?? ''}`
 
-          this.components?.renderAdd(
-            listElement,
-            this.name,
-            mergeProps(
-              {
-                class: this.naming.getSubClass('links', 'item'),
-                onClick: this.onLink
-              },
-              propsAttrs,
-              link
-            ),
-            undefined,
-            indexSlot
-          )
-        })
+        this.components.renderAdd(
+          listElement,
+          this.name,
+          mergeProps(
+            {
+              class: this.naming.getSubClass('links', 'item'),
+              onClick: this.onLink
+            },
+            propsAttrs,
+            getObjectNoUndefined(link as Record<string, unknown>)
+          ),
+          undefined,
+          indexSlot
+        )
+      }
 
       if (listElement.length > 0) {
         return [h(
           'div',
           mergeProps(
             { class: this.naming.getSubClass('links') },
-            (attrs ?? {}) as Record<string, unknown>
+            getObjectNoUndefined((attrs ?? {}) as Record<string, unknown>)
           ),
           listElement
         )]

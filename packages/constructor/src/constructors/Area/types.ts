@@ -36,6 +36,7 @@ export type AreaSlots = Record<string, (props?: Record<string, unknown>) => VNod
  * Тип, описывающий подклассы.
  */
 export type AreaClasses = {
+  /** Main class / Главный класс */
   main: ConstrClass
   // :classes [!] System label / Системная метка
   // :classes [!] System label / Системная метка

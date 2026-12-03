@@ -52,21 +52,15 @@ export const AlertLinkBasic: Story = {
     components: { D1AlertLink },
     template: `
         
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">divider: true (default)</div>
-            <div class="wiki-storybook-flex">
-              <D1AlertLink label="First link" href="#first"/>
-              <D1AlertLink label="Second link" href="#second"/>
-              <D1AlertLink label="Third link" href="#third"/>
-            </div>
+        <div class="wiki-storybook-flex-column">
+          <div class="wiki-storybook-flex">
+            <D1AlertLink label="First link" href="#first"/>
+            <D1AlertLink label="Second link" href="#second"/>
+            <D1AlertLink label="Third link" href="#third"/>
           </div>
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">divider: false</div>
-            <div class="wiki-storybook-flex">
-              <D1AlertLink label="Link A" href="#a" :divider="false"/>
-              <D1AlertLink label="Link B" href="#b" :divider="false"/>
-            </div>
+          <div class="wiki-storybook-flex">
+            <D1AlertLink label="Link A" href="#a" :divider="false"/>
+            <D1AlertLink label="Link B" href="#b" :divider="false"/>
           </div>
         </div>
       
@@ -111,7 +105,7 @@ export const AlertLinkEventClick: Story = {
               @click-lite="onClickLite"
             />
           </div>
-          <div class="wiki-storybook-card" data-testid="event-output">{{ lastEvent }}</div>
+          <div data-testid="event-output">{{ lastEvent }}</div>
         </div>
       
     `
@@ -152,7 +146,7 @@ export const AlertLinkExposeMethods: Story = {
             />
             <button type="button" class="wiki-storybook-button" @click="onInspect">Read Expose</button>
           </div>
-          <div class="wiki-storybook-card" data-testid="expose-output">{{ inspectedResult }}</div>
+          <div data-testid="expose-output">{{ inspectedResult }}</div>
         </div>
       
     `
@@ -173,14 +167,9 @@ export const AlertLinkSlotDefault: Story = {
     components: { D1AlertLink },
     template: `
         
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">#default slot</div>
-            <D1AlertLink>
-              <strong data-testid="custom-slot">Custom slotted link</strong>
-            </D1AlertLink>
-          </div>
-        </div>
+        <D1AlertLink>
+          <strong data-testid="custom-slot">Custom slotted link</strong>
+        </D1AlertLink>
       
     `
   }),
@@ -192,28 +181,28 @@ export const AlertLinkSlotDefault: Story = {
   }
 }
 export const AlertLinkTestProps: Story = {
-  name: 'Тест: Свойства конструктора, числовая метка 0, ARIA и fallback index',
+  name: 'Тест: Свойства конструктора, числовая метка 0, to, ARIA, Enter и fallback index',
   render: () => ({
     components: { D1AlertLink },
     setup() {
       const lastIndexValue = ref('none')
+      const triggerCount = ref(0)
       const onClickLite = (payload: EventClickValue) => {
-        lastIndexValue.value = String(payload.value)
+        triggerCount.value += 1
+        lastIndexValue.value = String(payload.value) + '#' + String(triggerCount.value)
       }
       return { lastIndexValue, onClickLite }
     },
     template: `
         
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">Numeric 0 & custom labelId</div>
-            <div class="wiki-storybook-flex">
-              <D1AlertLink :label="0" labelId="alert-link-zero-id" index="zero-index" @click-lite="onClickLite"/>
-              <D1AlertLink label="Native href link" href="#native" :divider="false"/>
-              <D1AlertLink/>
-            </div>
-            <div class="wiki-storybook-card" data-testid="index-output">{{ lastIndexValue }}</div>
+        <div class="wiki-storybook-flex-column">
+          <div class="wiki-storybook-flex">
+            <D1AlertLink :label="0" labelId="alert-link-zero-id" index="zero-index" @click-lite="onClickLite"/>
+            <D1AlertLink label="Native href link" href="#native" :divider="false"/>
+            <D1AlertLink label="Router to link" to="/guide"/>
+            <D1AlertLink/>
           </div>
+          <div data-testid="index-output">{{ lastIndexValue }}</div>
         </div>
       
     `
@@ -221,7 +210,7 @@ export const AlertLinkTestProps: Story = {
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement)
     const links = canvasElement.querySelectorAll('.d1-alertLink')
-    await expect(links.length).toBe(3)
+    await expect(links.length).toBe(4)
 
     const zeroLink = links[0] as HTMLElement
     const zeroLabel = zeroLink.querySelector('.d1-alertLink__label')
@@ -236,12 +225,20 @@ export const AlertLinkTestProps: Story = {
     await expect(hrefLink).not.toHaveAttribute('role')
     await expect(hrefLink).not.toHaveClass('d1-alertLink--divider')
 
-    const emptyLink = links[2] as HTMLElement
+    const routerLink = links[2] as HTMLElement
+    await expect(routerLink).not.toHaveAttribute('tabindex')
+    await expect(routerLink).not.toHaveAttribute('role')
+
+    const emptyLink = links[3] as HTMLElement
     await expect(emptyLink.querySelector('.d1-alertLink__label')).toBeNull()
 
-    await step('Trigger index fallback click on numeric 0 link', async () => {
+    await step('Trigger index fallback click and Enter activation on numeric 0 link', async () => {
       await userEvent.click(zeroLink)
-      await expect(canvas.getByTestId('index-output').textContent).toBe('zero-index')
+      await expect(canvas.getByTestId('index-output').textContent).toBe('zero-index#1')
+
+      zeroLink.focus()
+      await userEvent.keyboard('{Enter}')
+      await expect(canvas.getByTestId('index-output').textContent).toBe('zero-index#2')
     })
   }
 }

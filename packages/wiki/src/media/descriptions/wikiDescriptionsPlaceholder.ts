@@ -173,6 +173,10 @@ export const wikiDescriptionsPlaceholder: StorybookComponentsDescriptionItem = {
 <StorybookDescriptions componentName={'Placeholder'} type={'placeholder'}/>
 <Canvas of={Component.PlaceholderBasic}/>
     `,
+    events: `
+<StorybookDescriptions componentName={'Image'} type={'event.load'}/>
+<StorybookDescriptions componentName={'Event'} type={'actions'}/>
+    `,
     slots: `
 <Canvas of={Component.PlaceholderSlots}/>
 <StorybookDescriptions componentName={'Slot'} type={'default'}/>

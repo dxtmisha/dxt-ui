@@ -185,6 +185,10 @@ await expect(canvas.getByTestId('collage-bar-test-click')).toHaveTextContent('ba
     events: `
 <StorybookDescriptions componentName={'Event'} type={'click'}/>
     `,
+    expose: `
+<StorybookDescriptions componentName={'Expose'} type={'getValue'}/>
+<StorybookDescriptions componentName={'Expose'} type={'getDetail'}/>
+    `,
     slots: `
 <Canvas of={Component.CollageBarSlots}/>
 <StorybookDescriptions componentName={'Slot'} type={'default'}/>

@@ -20,6 +20,8 @@ import exposeGetWidthEn from './expose.getWidth.en.mdx'
 import exposeGetWidthRu from './expose.getWidth.ru.mdx'
 import exposeIdEn from './expose.id.en.mdx'
 import exposeIdRu from './expose.id.ru.mdx'
+import exposeIsChangedEn from './expose.isChanged.en.mdx'
+import exposeIsChangedRu from './expose.isChanged.ru.mdx'
 import exposeIsSelectedEn from './expose.isSelected.en.mdx'
 import exposeIsSelectedRu from './expose.isSelected.ru.mdx'
 import exposeLabelIdEn from './expose.labelId.en.mdx'
@@ -36,6 +38,8 @@ import exposeSelectedEn from './expose.selected.en.mdx'
 import exposeSelectedRu from './expose.selected.ru.mdx'
 import exposeSetEn from './expose.set.en.mdx'
 import exposeSetRu from './expose.set.ru.mdx'
+import exposeSetValueEn from './expose.setValue.en.mdx'
+import exposeSetValueRu from './expose.setValue.ru.mdx'
 import exposeGetValidationMessageEn from './expose.getValidationMessage.en.mdx'
 import exposeGetValidationMessageRu from './expose.getValidationMessage.ru.mdx'
 import exposeValueEn from './expose.value.en.mdx'
@@ -84,6 +88,10 @@ export const wikiMdxExpose: StorybookComponentsMdxItem = {
       en: exposeIdEn,
       ru: exposeIdRu
     },
+    isChanged: {
+      en: exposeIsChangedEn,
+      ru: exposeIsChangedRu
+    },
     isSelected: {
       en: exposeIsSelectedEn,
       ru: exposeIsSelectedRu
@@ -115,6 +123,10 @@ export const wikiMdxExpose: StorybookComponentsMdxItem = {
     set: {
       en: exposeSetEn,
       ru: exposeSetRu
+    },
+    setValue: {
+      en: exposeSetValueEn,
+      ru: exposeSetValueRu
     },
     getValidationMessage: {
       en: exposeGetValidationMessageEn,

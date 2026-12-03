@@ -6,6 +6,8 @@ import eventUpdateValueEn from './event.updateValue.en.mdx'
 import eventUpdateValueRu from './event.updateValue.ru.mdx'
 import exposeNavigationEn from './expose.navigation.en.mdx'
 import exposeNavigationRu from './expose.navigation.ru.mdx'
+import getMenuElementEn from './getMenuElement.en.mdx'
+import getMenuElementRu from './getMenuElement.ru.mdx'
 import menuEn from './menu.en.mdx'
 import menuRu from './menu.ru.mdx'
 import navigationEn from './navigation.en.mdx'
@@ -30,6 +32,10 @@ export const wikiMdxMenu: StorybookComponentsMdxItem = {
     'expose.navigation': {
       en: exposeNavigationEn,
       ru: exposeNavigationRu
+    },
+    'getMenuElement': {
+      en: getMenuElementEn,
+      ru: getMenuElementRu
     },
     'menu': {
       en: menuEn,

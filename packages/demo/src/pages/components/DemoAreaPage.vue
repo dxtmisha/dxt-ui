@@ -8,7 +8,6 @@ import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const activeArea = ref<string | undefined>('header')
-const dynamicDefaultArea = ref<string>('fallback')
 const nestedArea = ref<string | undefined>('inner')
 const isAreaMounted = ref<boolean>(true)
 const isProviderMounted = ref<boolean>(true)
@@ -26,12 +25,6 @@ const DemoAreaProvider = defineComponent({
     return () => h('div', slots.default?.())
   }
 })
-
-const onToggleDefaultArea = (): void => {
-  dynamicDefaultArea.value = dynamicDefaultArea.value === 'fallback'
-    ? 'secondary-fallback'
-    : 'fallback'
-}
 
 const onToggleAreaMounted = (): void => {
   isAreaMounted.value = !isAreaMounted.value
@@ -52,16 +45,14 @@ const onToggleProviderMounted = (): void => {
           <D1Button label="sidebar" size="sm" @click="activeArea = 'sidebar'"/>
           <D1Button label="content" size="sm" @click="activeArea = 'content'"/>
           <D1Button label="unknown (fallback)" size="sm" outline @click="activeArea = 'unknown'"/>
-          <D1Button label="undefined (areaDefault)" size="sm" outline @click="activeArea = undefined"/>
-          <D1Button label="Switch areaDefault" size="sm" secondary @click="onToggleDefaultArea"/>
+          <D1Button label="undefined (inherit #group)" size="sm" outline @click="activeArea = undefined"/>
         </DemoFlex>
         <DemoFlex>
           <DemoValue label="activeArea" :value="activeArea"/>
-          <DemoValue label="areaDefault" :value="dynamicDefaultArea"/>
         </DemoFlex>
         <DemoBox>
           <DemoAreaProvider :value="activeArea">
-            <D1Area :area-default="dynamicDefaultArea">
+            <D1Area area-default="fallback">
               <template #header="slotProps">
                 <span>Rendered slot: #header (scoped: {{ slotProps }})</span>
               </template>
@@ -71,11 +62,11 @@ const onToggleProviderMounted = (): void => {
               <template #content>
                 <span>Rendered slot: #content</span>
               </template>
+              <template #group>
+                <span>Rendered slot: #group (inherited from D1Group when provider is undefined)</span>
+              </template>
               <template #fallback>
                 <span>Rendered slot: #fallback (from areaDefault)</span>
-              </template>
-              <template #secondary-fallback>
-                <span>Rendered slot: #secondary-fallback (updated areaDefault)</span>
               </template>
               <template #default="slotProps">
                 <span>Rendered slot: #default (scoped: {{ slotProps }})</span>
@@ -85,9 +76,12 @@ const onToggleProviderMounted = (): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group label="Default Prop Without Provider (SSR & Standalone)">
+      <D1Group label="Container Context Inheritance & Fallbacks">
         <DemoBox>
           <D1Area area-default="summary">
+            <template #group>
+              <span>Inherited layout context from enclosing D1Group (#group)</span>
+            </template>
             <template #summary>
               <span>Standalone area resolved via area-default="summary"</span>
             </template>
@@ -99,7 +93,7 @@ const onToggleProviderMounted = (): void => {
         <DemoBox>
           <D1Area area-default="nonexistent">
             <template #default>
-              <span>Fallback to #default slot when areaDefault has no matching named slot</span>
+              <span>Fallback to #default slot when no matching named slot exists</span>
             </template>
           </D1Area>
         </DemoBox>
@@ -112,6 +106,7 @@ const onToggleProviderMounted = (): void => {
         <DemoFlex>
           <D1Button label="Use inner" size="sm" @click="nestedArea = 'inner'"/>
           <D1Button label="Clear inner (inherit outer)" size="sm" outline @click="nestedArea = undefined"/>
+          <D1Button label="Unknown (default)" size="sm" outline @click="nestedArea = 'missing'"/>
           <DemoValue label="nestedArea" :value="nestedArea"/>
         </DemoFlex>
         <DemoBox>
@@ -135,72 +130,91 @@ const onToggleProviderMounted = (): void => {
 
       <D1Group label="Accessibility (Semantic Landmarks)">
         <DemoBox>
-          <D1Area area-default="navigation">
-            <template #navigation>
-              <nav aria-label="Area landmark navigation" role="region" aria-live="polite">
-                Accessible landmark slot rendered without extra wrapper nodes
-              </nav>
-            </template>
-          </D1Area>
+          <DemoAreaProvider value="navigation">
+            <D1Area area-default="navigation">
+              <template #navigation>
+                <nav aria-label="Area landmark navigation" role="region" aria-live="polite">
+                  Accessible landmark slot rendered without extra wrapper nodes
+                </nav>
+              </template>
+            </D1Area>
+          </DemoAreaProvider>
         </DemoBox>
       </D1Group>
 
       <D1Group label="Boundary, Prototype Guard & Edge Cases">
         <DemoFlex direction="column">
           <DemoBox>
-            <D1Area area-default="">
-              <template #default>
-                <span>Fallback when area-default is empty string ""</span>
-              </template>
-            </D1Area>
+            <DemoAreaProvider value="">
+              <D1Area area-default="fallback">
+                <template #fallback>
+                  <span>Should not match areaDefault for empty string</span>
+                </template>
+                <template #default>
+                  <span>Fallback when injected area is empty string ""</span>
+                </template>
+              </D1Area>
+            </DemoAreaProvider>
           </DemoBox>
           <DemoBox>
-            <D1Area area-default="   ">
-              <template #default>
-                <span>Fallback when area-default is whitespace "   "</span>
-              </template>
-            </D1Area>
+            <DemoAreaProvider value="   ">
+              <D1Area area-default="fallback">
+                <template #default>
+                  <span>Fallback when injected area is whitespace "   "</span>
+                </template>
+              </D1Area>
+            </DemoAreaProvider>
           </DemoBox>
           <DemoBox>
-            <D1Area area-default="0">
-              <template #0>
-                <span>Matched slot #0 for area-default="0"</span>
-              </template>
-              <template #default>
-                <span>Default fallback</span>
-              </template>
-            </D1Area>
+            <DemoAreaProvider value="0">
+              <D1Area area-default="0">
+                <template #0>
+                  <span>Matched slot #0 for area="0"</span>
+                </template>
+                <template #default>
+                  <span>Default fallback</span>
+                </template>
+              </D1Area>
+            </DemoAreaProvider>
           </DemoBox>
           <DemoBox>
-            <D1Area area-default="toString">
-              <template #default>
-                <span>Safe #default fallback for Object.prototype key "toString"</span>
-              </template>
-            </D1Area>
+            <DemoAreaProvider value="toString">
+              <D1Area area-default="toString">
+                <template #default>
+                  <span>Safe #default fallback for Object.prototype key "toString"</span>
+                </template>
+              </D1Area>
+            </DemoAreaProvider>
           </DemoBox>
           <DemoBox>
-            <D1Area area-default="constructor">
-              <template #default>
-                <span>Safe #default fallback for Object.prototype key "constructor"</span>
-              </template>
-            </D1Area>
+            <DemoAreaProvider value="constructor">
+              <D1Area area-default="constructor">
+                <template #default>
+                  <span>Safe #default fallback for Object.prototype key "constructor"</span>
+                </template>
+              </D1Area>
+            </DemoAreaProvider>
           </DemoBox>
           <DemoBox>
-            <D1Area area-default="__proto__">
-              <template #default>
-                <span>Safe #default fallback for "__proto__"</span>
-              </template>
-            </D1Area>
+            <DemoAreaProvider value="__proto__">
+              <D1Area area-default="__proto__">
+                <template #default>
+                  <span>Safe #default fallback for "__proto__"</span>
+                </template>
+              </D1Area>
+            </DemoAreaProvider>
           </DemoBox>
           <DemoBox class="demo-area-page__narrow">
-            <D1Area area-default="unicode">
-              <template #unicode>
-                <span>
-                  SupercalifragilisticexpialidociousUnbrokenAreaTextWithoutSpaces
-                  Привет / Học tiếng Việt / 🚀 &lt;img src=x onerror=alert(1)&gt;
-                </span>
-              </template>
-            </D1Area>
+            <DemoAreaProvider value="unicode">
+              <D1Area area-default="unicode">
+                <template #unicode>
+                  <span>
+                    SupercalifragilisticexpialidociousUnbrokenAreaTextWithoutSpaces
+                    Привет / Học tiếng Việt / 🚀 &lt;img src=x onerror=alert(1)&gt;
+                  </span>
+                </template>
+              </D1Area>
+            </DemoAreaProvider>
           </DemoBox>
         </DemoFlex>
       </D1Group>
@@ -227,12 +241,18 @@ const onToggleProviderMounted = (): void => {
               <template #live>
                 <span>Active injected slot: #live</span>
               </template>
+              <template #group>
+                <span>Provider unmounted fallback: inherited #group</span>
+              </template>
               <template #standalone>
                 <span>Provider unmounted fallback: #standalone</span>
               </template>
             </D1Area>
           </DemoAreaProvider>
           <D1Area v-else area-default="standalone">
+            <template #group>
+              <span>Provider unmounted fallback: inherited #group</span>
+            </template>
             <template #standalone>
               <span>Provider unmounted fallback: #standalone</span>
             </template>

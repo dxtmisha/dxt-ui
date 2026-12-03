@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `position`
+
+Событие срабатывает при завершении перетаскивания на позицию сортировки.
+
+**Параметры:**
+- `parameters: DraggableWrapperEventParameters` — Объект с перетаскиваемыми элементами и целевой позицией сортировки для переупорядочивания списка.
+
+<Source
+    code={`
+<script setup>
+const onPosition = (parameters) => {
+  items.value = wrapperRef.value?.toNewPosition(items.value, parameters) ?? items.value
+}
+</script>
+
+<template>
+  <DraggableWrapper ref="wrapperRef" @position="onPosition">
+    <!-- сортируемые элементы -->
+  </DraggableWrapper>
+</template>
+  `}
+    language="html"
+/>

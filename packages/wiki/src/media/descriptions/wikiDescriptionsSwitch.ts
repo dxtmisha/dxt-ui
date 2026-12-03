@@ -525,13 +525,17 @@ await expect(indeterminateInput?.checked).toBe(true)
     `,
     expose: `
 <Canvas of={Component.SwitchEventsAndExpose}/>
+<StorybookDescriptions componentName={'Expose'} type={'value'}/>
 <StorybookDescriptions componentName={'Expose'} type={'getValue'}/>
+<StorybookDescriptions componentName={'Expose'} type={'setValue'}/>
 <StorybookDescriptions componentName={'Expose'} type={'clear'}/>
+<StorybookDescriptions componentName={'Expose'} type={'isChanged'}/>
 <StorybookDescriptions componentName={'Expose'} type={'checkValidity'}/>
 <StorybookDescriptions componentName={'Expose'} type={'getValidationMessage'}/>
     `,
     slots: `
 <Canvas of={Component.SwitchSlots}/>
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
 <StorybookDescriptions componentName={'Slot'} type={'label'}/>
 <StorybookDescriptions componentName={'Slot'} type={'description'}/>
     `

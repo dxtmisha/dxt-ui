@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createSSRApp, defineComponent, h } from 'vue'
 import { renderToString } from '@vue/server-renderer'
 import { ServerStorage } from '@dxtmisha/functional'
@@ -9,7 +9,19 @@ import { AreaDesign } from '../AreaDesign'
 import type { AreaPropsBasic } from '../props'
 import type { AreaClasses, AreaComponents, AreaExpose } from '../types'
 
+let warnings: unknown[][] = []
+let errors: unknown[][] = []
+
 beforeEach(() => {
+  warnings = []
+  errors = []
+  vi.spyOn(console, 'warn').mockImplementation((...values: unknown[]) => {
+    warnings.push(values)
+  })
+  vi.spyOn(console, 'error').mockImplementation((...values: unknown[]) => {
+    errors.push(values)
+  })
+
   ServerStorage.reset()
   const request: Record<string, unknown> = {}
   ServerStorage.init(() => request)
@@ -17,6 +29,12 @@ beforeEach(() => {
 
 afterEach(() => {
   ServerStorage.reset()
+  try {
+    expect(warnings, 'Unexpected SSR warnings').toEqual([])
+    expect(errors, 'Unexpected SSR errors').toEqual([])
+  } finally {
+    vi.restoreAllMocks()
+  }
 })
 
 const TestAreaSsr = defineComponent({
@@ -84,5 +102,45 @@ describe('Area (SSR)', () => {
 
     expect(htmlAlpha).toContain('<div>Alpha</div>')
     expect(htmlBeta).toContain('<div>Beta</div>')
+  })
+
+  it('should handle empty string fallback, missing slots, and Unicode names in Node SSR', async () => {
+    const appEmptyString = createSSRApp(defineComponent({
+      setup() {
+        setAreaValue('')
+        return () => h(TestAreaSsr, { areaDefault: 'fallback' }, {
+          fallback: () => h('div', 'Fallback'),
+          default: () => h('p', 'Empty Fallback SSR')
+        })
+      }
+    }))
+
+    const appNoSlots = createSSRApp(defineComponent({
+      setup() {
+        setAreaValue('missing')
+        return () => h(TestAreaSsr, {}, {
+          header: () => h('header', 'Unused')
+        })
+      }
+    }))
+
+    const appUnicode = createSSRApp(defineComponent({
+      setup() {
+        setAreaValue('khu_vực_🔥')
+        return () => h(TestAreaSsr, {}, {
+          'khu_vực_🔥': () => h('article', 'Tiếng Việt / Привет')
+        })
+      }
+    }))
+
+    const [htmlEmptyString, htmlNoSlots, htmlUnicode] = await Promise.all([
+      renderToString(appEmptyString),
+      renderToString(appNoSlots),
+      renderToString(appUnicode)
+    ])
+
+    expect(htmlEmptyString).toContain('<p>Empty Fallback SSR</p>')
+    expect(htmlNoSlots).toBe('<!---->')
+    expect(htmlUnicode).toContain('<article>Tiếng Việt / Привет</article>')
   })
 })

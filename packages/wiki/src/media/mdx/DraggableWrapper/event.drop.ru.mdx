@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `drop`
+
+Событие срабатывает при завершении перетаскивания на целевой элемент сброса.
+
+**Параметры:**
+- `parameters: DraggableWrapperEventParameters` — Объект с информацией о перетаскиваемых элементах, целевом элементе сброса и контексте перетаскивания.
+
+<Source
+    code={`
+<script setup>
+const onDrop = (parameters) => {
+  console.log('Сброс:', parameters)
+}
+</script>
+
+<template>
+  <DraggableWrapper @drop="onDrop">
+    <!-- перетаскиваемые элементы -->
+  </DraggableWrapper>
+</template>
+  `}
+    language="html"
+/>

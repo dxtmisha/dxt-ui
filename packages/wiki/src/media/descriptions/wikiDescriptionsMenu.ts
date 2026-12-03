@@ -712,6 +712,7 @@ await waitFor(async () => {
     `,
     expose: `
 <StorybookDescriptions componentName={'Window'} type={'expose'}/>
+<StorybookDescriptions componentName={'Window'} type={'getWindowElement'}/>
 <StorybookDescriptions componentName={'Expose'} type={'selected'}/>
 <StorybookDescriptions componentName={'Expose'} type={'loading'}/>
 <StorybookDescriptions componentName={'Menu'} type={'expose.navigation'}/>

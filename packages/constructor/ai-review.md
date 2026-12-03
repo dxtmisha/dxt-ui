@@ -98,3 +98,13 @@ src/constructors/InputPhone/InputPhoneValidation.ts
 src/constructors/InputPhone/InputPhoneValue.ts
 src/constructors/InputPhone/InputPhone.ts
 src/constructors/InputPhone/InputPhoneDesign.tsx
+src/functions/getClassTagAStatic.ts
+src/constructors/AlertLink/AlertLink.ts
+src/constructors/AlertLink/AlertLinkDesign.tsx
+src/constructors/AlertLink/AlertLinkInclude.ts
+src/functions/getAreaValue.ts
+src/constructors/Area/Area.ts
+src/constructors/Area/AreaDesign.tsx
+src/constructors/Arrow/ArrowElement.ts
+src/constructors/Arrow/ArrowElementTarget.ts
+src/constructors/Arrow/ArrowEvent.ts

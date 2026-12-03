@@ -270,11 +270,15 @@ await expect(canvas.getByTestId('ifi-test-event')).toHaveTextContent('delete')
 <Canvas of={Component.InputFileItemSkeleton}/>
     `,
     events: `
+<StorybookDescriptions componentName={'InputFileItem'} type={'event.crop'}/>
 <StorybookDescriptions componentName={'InputFileItem'} type={'event.delete'}/>
 <StorybookDescriptions componentName={'InputFileItem'} type={'event.retry'}/>
     `,
     expose: `
 <StorybookDescriptions componentName={'InputFileItem'} type={'expose'}/>
+    `,
+    slots: `
+<StorybookDescriptions componentName={'InputFileItem'} type={'slots'}/>
     `
   },
   ai: {

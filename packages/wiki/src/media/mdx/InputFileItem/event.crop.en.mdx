@@ -1,0 +1,26 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `crop`
+
+Event emitted when image cropping is confirmed for the file item.
+
+**Parameters:**
+- `file?: FieldFileValue` — Data object containing the file metadata and updated `crop` coordinates.
+
+<Source
+    code={`
+<script setup>
+const onCrop = (file) => {
+  console.log('File cropped:', file?.crop)
+}
+</script>
+
+<template>
+  <InputFileItem
+    :value="{ name: 'photo.jpg', thumbnail: '/photo.jpg' }"
+    @crop="onCrop"
+  />
+</template>
+  `}
+    language="html"
+/>

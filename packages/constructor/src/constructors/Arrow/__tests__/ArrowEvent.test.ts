@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { effectScope, nextTick, reactive, ref } from 'vue'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { effectScope, nextTick, reactive, ref, type EffectScope } from 'vue'
+import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 import { ArrowEvent } from '../ArrowEvent'
 import type { ArrowElementTarget } from '../ArrowElementTarget'
 import type { ArrowPosition } from '../ArrowPosition'
@@ -16,8 +17,33 @@ describe('ArrowEvent', () => {
   let mockPosition: {
     update: ReturnType<typeof vi.fn>
   }
+  let nextFrameId: number
+  let pendingFrames: Map<number, FrameRequestCallback>
+  let cancelFrameSpy: ReturnType<typeof vi.fn>
+
+  const flushAnimationFrames = (time = 16): void => {
+    const callbacks = Array.from(pendingFrames.values())
+    pendingFrames.clear()
+
+    for (const callback of callbacks) {
+      callback(time)
+    }
+  }
 
   beforeEach(() => {
+    nextFrameId = 0
+    pendingFrames = new Map()
+    cancelFrameSpy = vi.fn((frameId: number) => {
+      pendingFrames.delete(frameId)
+    })
+
+    vi.stubGlobal('requestAnimationFrame', vi.fn((callback: FrameRequestCallback) => {
+      const id = ++nextFrameId
+      pendingFrames.set(id, callback)
+      return id
+    }))
+    vi.stubGlobal('cancelAnimationFrame', cancelFrameSpy)
+
     mockElementTarget = {
       element: ref(undefined),
       update: vi.fn(),
@@ -30,97 +56,226 @@ describe('ArrowEvent', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
-  it('should call elementTarget.update and position.update on update()', async () => {
-    const elementRef = ref(document.createElement('div'))
-    const event = new ArrowEvent(
-      { position: 'auto' },
-      elementRef,
-      () => mockElementTarget as unknown as ArrowElementTarget,
-      () => mockPosition as unknown as ArrowPosition
-    )
+  describe('Initialization, inheritance, and frame coalescing', () => {
+    it('extends DesignLifecycleAbstract and preserves expected callback signatures', () => {
+      const elementRef = ref<HTMLElement | undefined>(document.createElement('div'))
+      const event = new ArrowEvent(
+        { position: 'auto' },
+        elementRef,
+        () => mockElementTarget as unknown as ArrowElementTarget,
+        () => mockPosition as unknown as ArrowPosition
+      )
 
-    event.update()
+      expect(event).toBeInstanceOf(DesignLifecycleAbstract)
+      expectTypeOf(event.onMounted).toEqualTypeOf<() => void>()
+      expectTypeOf(event.onUnmounted).toEqualTypeOf<() => void>()
+      expectTypeOf(event.update).toEqualTypeOf<() => void>()
+    })
 
-    await new Promise(resolve => requestAnimationFrame(resolve))
+    it('coalesces repeated update() calls into a single animation frame and updates target and position', () => {
+      const elementRef = ref<HTMLElement | undefined>(document.createElement('div'))
+      const event = new ArrowEvent(
+        { position: 'auto' },
+        elementRef,
+        () => mockElementTarget as unknown as ArrowElementTarget,
+        () => mockPosition as unknown as ArrowPosition
+      )
 
-    expect(mockElementTarget.update).toHaveBeenCalled()
-    expect(mockPosition.update).toHaveBeenCalled()
+      event.update()
+      event.update()
+      event.update()
+
+      expect(cancelFrameSpy).toHaveBeenCalledTimes(2)
+      expect(pendingFrames.size).toBe(1)
+
+      flushAnimationFrames()
+
+      expect(mockElementTarget.update).toHaveBeenCalledTimes(1)
+      expect(mockPosition.update).toHaveBeenCalledTimes(1)
+    })
+
+    it('skips elementTarget.update() when position is not auto', () => {
+      const elementRef = ref<HTMLElement | undefined>(document.createElement('div'))
+      const event = new ArrowEvent(
+        { position: 'top' },
+        elementRef,
+        () => mockElementTarget as unknown as ArrowElementTarget,
+        () => mockPosition as unknown as ArrowPosition
+      )
+
+      event.update()
+      flushAnimationFrames()
+
+      expect(mockElementTarget.update).not.toHaveBeenCalled()
+      expect(mockPosition.update).toHaveBeenCalledTimes(1)
+    })
   })
 
-  it('should evaluate static is() properly', () => {
-    expect(ArrowEvent.is({ position: 'auto' })).toBe(true)
-    expect(ArrowEvent.is({ position: 'auto', elementTarget: '#target' })).toBe(true)
-    expect(ArrowEvent.is({ position: 'bottom', elementTarget: '#target' })).toBe(false)
-    expect(ArrowEvent.is({ position: 'bottom' })).toBe(false)
-    expect(ArrowEvent.is(undefined)).toBe(false)
+  describe('Lifecycle, reactive transitions, and listener management', () => {
+    it('starts listeners on auto, pauses on static position, and resumes cleanly when returning to auto', async () => {
+      const scope = effectScope()
+      const targetDom = document.createElement('div')
+      const arrowDom = document.createElement('div')
+      document.body.append(targetDom, arrowDom)
+
+      mockElementTarget.is.mockReturnValue(true)
+      mockElementTarget.element.value = targetDom
+
+      const addListenerSpy = vi.spyOn(window, 'addEventListener')
+      const removeListenerSpy = vi.spyOn(window, 'removeEventListener')
+
+      const elementRef = ref<HTMLElement | undefined>(arrowDom)
+      const props = reactive<ArrowProps>({ position: 'auto', elementTarget: targetDom })
+
+      const event = scope.run(() => new ArrowEvent(
+        props,
+        elementRef,
+        () => mockElementTarget as unknown as ArrowElementTarget,
+        () => mockPosition as unknown as ArrowPosition
+      ))!
+
+      event.onMounted()
+      flushAnimationFrames()
+
+      expect(mockElementTarget.update).toHaveBeenCalledTimes(1)
+      expect(mockPosition.update).toHaveBeenCalledTimes(1)
+      expect(addListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), undefined)
+      expect(addListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function), undefined)
+
+      // Switch to static position -> listeners stop and elementTarget.update() is skipped
+      mockPosition.update.mockClear()
+      mockElementTarget.update.mockClear()
+      addListenerSpy.mockClear()
+      props.position = 'bottom'
+      await nextTick()
+      flushAnimationFrames()
+
+      expect(mockPosition.update).toHaveBeenCalledTimes(1)
+      expect(mockElementTarget.update).not.toHaveBeenCalled()
+      expect(removeListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), undefined)
+      expect(removeListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function), undefined)
+
+      // Switch back to auto -> cached listeners restart cleanly
+      props.position = 'auto'
+      await nextTick()
+      flushAnimationFrames()
+
+      expect(mockElementTarget.update).toHaveBeenCalledTimes(1)
+      expect(addListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), undefined)
+      expect(addListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function), undefined)
+
+      // Losing resolved target while position remains auto stops listeners
+      removeListenerSpy.mockClear()
+      mockElementTarget.is.mockReturnValue(false)
+      props.elementTarget = undefined
+      await nextTick()
+      flushAnimationFrames()
+
+      expect(removeListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), undefined)
+
+      event.onUnmounted()
+      scope.stop()
+      targetDom.remove()
+      arrowDom.remove()
+    })
+
+    it('reacts to element ref changes and deduplicates watchers across repeated onMounted() calls', async () => {
+      const scope = effectScope()
+      const firstDom = document.createElement('div')
+      const secondDom = document.createElement('div')
+      const elementRef = ref<HTMLElement | undefined>(firstDom)
+      const props = reactive<ArrowProps>({ position: 'auto' })
+
+      const event = scope.run(() => new ArrowEvent(
+        props,
+        elementRef,
+        () => mockElementTarget as unknown as ArrowElementTarget,
+        () => mockPosition as unknown as ArrowPosition
+      ))!
+
+      event.onMounted()
+      event.onMounted()
+      flushAnimationFrames()
+
+      mockPosition.update.mockClear()
+      const rafSpy = vi.mocked(window.requestAnimationFrame)
+      rafSpy.mockClear()
+
+      elementRef.value = secondDom
+      await nextTick()
+
+      // Only a single watcher fired -> exactly one animation frame scheduled
+      expect(rafSpy).toHaveBeenCalledTimes(1)
+
+      flushAnimationFrames()
+      expect(mockPosition.update).toHaveBeenCalledTimes(1)
+
+      event.onUnmounted()
+      scope.stop()
+    })
+
+    it('cleans up active listeners, scoped EventRef effects, and pending animation frames on unmount and scope stop', () => {
+      const scope: EffectScope = effectScope()
+      const targetDom = document.createElement('div')
+      const arrowDom = document.createElement('div')
+      document.body.append(targetDom, arrowDom)
+
+      mockElementTarget.is.mockReturnValue(true)
+      mockElementTarget.element.value = targetDom
+
+      const removeListenerSpy = vi.spyOn(window, 'removeEventListener')
+      const elementRef = ref<HTMLElement | undefined>(arrowDom)
+      const props = reactive<ArrowProps>({ position: 'auto' })
+
+      const event = scope.run(() => new ArrowEvent(
+        props,
+        elementRef,
+        () => mockElementTarget as unknown as ArrowElementTarget,
+        () => mockPosition as unknown as ArrowPosition
+      ))!
+
+      event.onMounted()
+      flushAnimationFrames()
+
+      // Schedule a pending frame and unmount before it runs
+      event.update()
+      expect(pendingFrames.size).toBe(1)
+
+      event.onUnmounted()
+      expect(cancelFrameSpy).toHaveBeenCalledTimes(1)
+      expect(pendingFrames.size).toBe(0)
+      expect(removeListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), undefined)
+      expect(removeListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function), undefined)
+
+      scope.stop()
+      targetDom.remove()
+      arrowDom.remove()
+    })
   })
 
-  it('should update on initialization and stop events when switching away from auto', async () => {
-    const scope = effectScope()
-    const targetDom = document.createElement('div')
-    document.body.appendChild(targetDom)
-    mockElementTarget.is.mockReturnValue(true)
-    mockElementTarget.element.value = targetDom
+  describe('SSR isomorphism', () => {
+    it('does not schedule animation frames or access window listeners when running outside DOM runtime', () => {
+      const rafSpy = vi.mocked(window.requestAnimationFrame)
+      vi.stubGlobal('window', undefined)
+      vi.stubGlobal('document', undefined)
 
-    const addListenerSpy = vi.spyOn(window, 'addEventListener')
-    const removeListenerSpy = vi.spyOn(window, 'removeEventListener')
+      const elementRef = ref<HTMLElement | undefined>(undefined)
+      const event = new ArrowEvent(
+        { position: 'auto' },
+        elementRef,
+        () => mockElementTarget as unknown as ArrowElementTarget,
+        () => mockPosition as unknown as ArrowPosition
+      )
 
-    const elementRef = ref(document.createElement('div'))
-    const props = reactive<ArrowProps>({ position: 'auto' })
-
-    const event = scope.run(() => new ArrowEvent(
-      props,
-      elementRef,
-      () => mockElementTarget as unknown as ArrowElementTarget,
-      () => mockPosition as unknown as ArrowPosition
-    ))!
-
-    event.onMounted()
-
-    await nextTick()
-    await nextTick()
-    await new Promise(resolve => requestAnimationFrame(resolve))
-
-    expect(mockPosition.update).toHaveBeenCalled()
-    expect(addListenerSpy).toHaveBeenCalled()
-
-    mockPosition.update.mockClear()
-    mockElementTarget.update.mockClear()
-    props.position = 'bottom'
-    await nextTick()
-    await new Promise(resolve => requestAnimationFrame(resolve))
-
-    expect(mockPosition.update).toHaveBeenCalledTimes(1)
-    expect(mockElementTarget.update).not.toHaveBeenCalled()
-    expect(removeListenerSpy).toHaveBeenCalled()
-
-    event.onUnmounted()
-    scope.stop()
-    targetDom.remove()
-  })
-
-  it('should clean up listeners and cancel pending animation frame on onUnmounted()', () => {
-    const scope = effectScope()
-    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame')
-    mockElementTarget.is.mockReturnValue(true)
-    mockElementTarget.element.value = document.createElement('div')
-
-    const elementRef = ref(document.createElement('div'))
-    const props = reactive<ArrowProps>({ position: 'auto' })
-    const event = scope.run(() => new ArrowEvent(
-      props,
-      elementRef,
-      () => mockElementTarget as unknown as ArrowElementTarget,
-      () => mockPosition as unknown as ArrowPosition
-    ))!
-
-    event.onMounted()
-    event.update()
-    event.onUnmounted()
-
-    expect(cancelSpy).toHaveBeenCalled()
-    scope.stop()
+      expect(() => event.update()).not.toThrow()
+      expect(() => event.onUnmounted()).not.toThrow()
+      expect(rafSpy).not.toHaveBeenCalled()
+      expect(cancelFrameSpy).not.toHaveBeenCalled()
+      expect(mockElementTarget.update).not.toHaveBeenCalled()
+      expect(mockPosition.update).not.toHaveBeenCalled()
+    })
   })
 })

@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `drop`
+
+Event triggered when dragging completes on a target drop element.
+
+**Parameters:**
+- `parameters: DraggableWrapperEventParameters` — Object describing the dragged items, target drop element, and drag context.
+
+<Source
+    code={`
+<script setup>
+const onDrop = (parameters) => {
+  console.log('Dropped:', parameters)
+}
+</script>
+
+<template>
+  <DraggableWrapper @drop="onDrop">
+    <!-- draggable items -->
+  </DraggableWrapper>
+</template>
+  `}
+    language="html"
+/>

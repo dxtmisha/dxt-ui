@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1AlertLink`](../../src/components/Ui/AlertLink), [`AlertLink`](../../../constructor/src/constructors/AlertLink), [`DemoAlertLinkPage.vue`](../../../demo/src/pages/components/DemoAlertLinkPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-alert-link`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T04:03:54Z`
+- **Дата тестирования (UTC):** `2026-12-02T16:36:58Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `14 / 14` (`100%`)
 - **Итог:** **14 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все визуальные, интерактивные, граничные, адаптивные, A11y и runtime-сценарии `D1AlertLink` (включая все типы `value`, составное использование внутри `D1Alert`, `nextTick`-обновление `expose` и `v-if` жизненный цикл) пройдены без ошибок и предупреждений (`consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`, `networkErrors: []`).
@@ -20,9 +20,9 @@
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
 | `TC-VIS-001` | Базовый рендеринг `label`, `0`, `-3.14`, `labelId` и пустого компонента | ✅ | В группе `9` экземпляров `.d1-alertLink`; `#demo-alert-link-custom-id` присутствует, `0` и `-3.14` отображаются корректно. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
-| `TC-VIS-002` | Разделители между соседними ссылками (`divider`) и интеграция в `D1Alert` | ✅ | В группе `Divider` `6` ссылок с `--divider`; внутри `D1Alert` (`Compound Usage Inside Alert`) отрендерены `3` ссылки с унаследованным отступом `--d1-alert-linkGap`. | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
+| `TC-VIS-002` | Разделители между соседними ссылками (`divider`) и интеграция в `D1Alert` | ✅ | В группе `Divider` `6` ссылок с `--divider` (`::before` = `"•"`, при `:divider="false"` — `"none"`); внутри `D1Alert` (`Compound Usage Inside Alert`) отрендерены `3` ссылки с унаследованным отступом `--d1-alert-linkGap: .5rem`. | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
 | `TC-VIS-003` | Навигация (`href`, `target`, `to` объект и строка) и слот `#default` | ✅ | `hrefs` в группе `Navigation`: `["#demo-alert-link-section", "https://example.com", "/", null]` (`to="/"` разрешён роутером); слоты отрендерены корректно. | ![TC-VIS-003](./screenshots/TC-VIS-003.png) |
-| `TC-VIS-004` | Состояние наведения (`hover`) на ссылку | ✅ | При наведении на `Default Link`: `textDecorationLine: "underline"`, `textDecorationStyle: "dashed"`. | ![TC-VIS-004](./screenshots/TC-VIS-004.png) |
+| `TC-VIS-004` | Состояние наведения (`hover`) на ссылку | ✅ | При наведении на `Default Link`: `cursor: "pointer"`, `textDecorationLine: "underline"`, `textDecorationStyle: "dashed"`. | ![TC-VIS-004](./screenshots/TC-VIS-004.png) |
 
 ### 2.2 Интерактивность и управление состоянием (`INT`)
 

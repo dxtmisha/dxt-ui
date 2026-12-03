@@ -472,6 +472,7 @@ await expect(autoCloseTrigger).toHaveTextContent('AutoClose=false (open)')
     `,
     expose: `
 <StorybookDescriptions componentName={'Window'} type={'expose'}/>
+<StorybookDescriptions componentName={'Window'} type={'getWindowElement'}/>
 <Canvas of={Component.ListMenuExposed}/>
     `,
     slots: `

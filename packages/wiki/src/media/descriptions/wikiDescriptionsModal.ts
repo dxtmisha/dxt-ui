@@ -850,6 +850,7 @@ await waitFor(async () => {
     `,
     slots: `
 <Canvas of={Component.ModalAllSlots}/>
+<StorybookDescriptions componentName={'Slot'} type={'header'}/>
 <StorybookDescriptions componentName={'Window'} type={'slots'}/>
     `
   },

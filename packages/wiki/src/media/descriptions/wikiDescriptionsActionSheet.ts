@@ -759,6 +759,7 @@ await waitFor(async () => {
     `,
     slots: `
 <Canvas of={Component.ActionSheetAllSlots}/>
+<StorybookDescriptions componentName={'Slot'} type={'header'}/>
 <StorybookDescriptions componentName={'Window'} type={'slots'}/>
     `
   },

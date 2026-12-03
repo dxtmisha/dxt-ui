@@ -221,6 +221,13 @@ await step('Invoke exposed toNewPosition helper', async () => {
 <StorybookDescriptions componentName={'DraggableWrapper'} type={'classesSquare'}/>
 <Canvas of={Component.DraggableWrapperDisabled}/>
     `,
+    events: `
+<StorybookDescriptions componentName={'DraggableWrapper'} type={'event.drop'}/>
+<StorybookDescriptions componentName={'DraggableWrapper'} type={'event.position'}/>
+    `,
+    expose: `
+<StorybookDescriptions componentName={'DraggableWrapper'} type={'expose'}/>
+    `,
     slots: `
 <StorybookDescriptions componentName={'Slot'} type={'default'}/>
     `

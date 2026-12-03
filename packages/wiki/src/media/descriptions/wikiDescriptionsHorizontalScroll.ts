@@ -160,7 +160,11 @@ await step('Call expose toSelected and getElement via button', async () => {
 <Canvas of={Component.HorizontalScrollBasic}/>
     `,
     expose: `
+<StorybookDescriptions componentName={'HorizontalScroll'} type={'expose.getElement'}/>
 <StorybookDescriptions componentName={'HorizontalScroll'} type={'expose.toSelected'}/>
+    `,
+    slots: `
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
     `
   },
   ai: {
