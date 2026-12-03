@@ -4,7 +4,7 @@ import { registerCmsErrorCauses } from '../../../functions/registerCmsErrorCause
 import { CMS_USER_ERROR_GROUP } from '../../../media/errors/cmsUserErrorCauseList'
 import { CmsDbInstance } from '../../CmsDbInstance'
 import { CmsPermissionItem } from '../CmsPermissionItem'
-import { CmsRoleItem } from '../CmsRoleItem'
+import { CmsRoleItem } from '../temp/CmsRoleItem'
 import { CmsUserItem } from '../CmsUserItem'
 import {
   type CmsDb,

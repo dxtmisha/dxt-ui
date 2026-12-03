@@ -1,0 +1,41 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional-basic/Functions/Đối tượng/getObjectWithoutKeys - Lấy object loại trừ các khóa'/>
+
+# `getObjectWithoutKeys`
+
+Tạo và trả về một đối tượng sao chép nông mới loại trừ các thuộc tính có khóa khớp với bất kỳ phần tử nào trong `keys` ở định dạng **`camelCase`** hoặc **`kebab-case`**. Mỗi khóa trong `keys` được chuyển đổi một lần qua `toCamelCase` và `toKebabCase` rồi đưa vào `Set` để tra cứu `O(1)` khi sao chép các thuộc tính riêng có thể duyệt từ `data`.
+
+Khi `data` không phải là đối tượng thuần (`null`, `undefined`, mảng hoặc kiểu nguyên thủy), hàm trả về `{}`. Khi `keys` bị bỏ qua, là `null` hoặc rỗng, hàm trả về ngay bản sao nông `{ ...data }`. Trong quá trình lọc, các khóa gây ô nhiễm prototype (`__proto__`, `constructor`, `prototype`) bị loại bỏ qua `isPrototypeKey`, trong khi các giá trị falsy hợp lệ (`undefined`, `null`, `0`, `false`, `''`, `NaN`) trên các thuộc tính còn lại và tham chiếu lồng nhau vẫn được giữ nguyên.
+
+**Tham số:**
+- `data?: (T extends readonly unknown[] ? never : T) | null` — Đối tượng nguồn chứa các thuộc tính ban đầu.
+- `keys?: readonly (string | number)[] | null` — Danh sách khóa cần loại trừ; mỗi phần tử được chuyển sang chuỗi và khớp theo cả `camelCase` và `kebab-case`.
+
+### Ràng buộc Generic (Generic Constraints)
+- `T extends object = Record<string, unknown>` — Kiểu của đối tượng nguồn (hỗ trợ cả `Record` lẫn `interface` trong TypeScript không có index signature; mảng bị loại trừ ở mức kiểu).
+
+**Trả về:**
+`Partial<T>` — Một đối tượng nông mới chứa các thuộc tính riêng có thể duyệt từ `data` ngoại trừ các khóa bị loại trừ và khóa prototype.
+
+## Ví dụ
+
+```typescript
+import { getObjectWithoutKeys } from '@dxtmisha/functional-basic'
+
+const attrs = {
+  'input-attrs': { maxlength: 10 },
+  inputAttrs: { placeholder: 'Name' },
+  'field-attrs': { class: 'field' },
+  fieldAttrs: { id: 'field-id' },
+  id: 'root-id',
+  class: 'root-class'
+}
+
+const rootAttrs = getObjectWithoutKeys(attrs, ['inputAttrs', 'fieldAttrs'])
+console.log(rootAttrs) // { id: 'root-id', class: 'root-class' }
+
+// Hoạt động tương tự với khóa đầu vào ở định dạng kebab-case hoặc snake_case
+const sameResult = getObjectWithoutKeys(attrs, ['input-attrs', 'field_attrs'])
+console.log(sameResult) // { id: 'root-id', class: 'root-class' }
+```

@@ -1,8 +1,9 @@
 import {
   count,
+  eq,
   type SQL
 } from 'drizzle-orm'
-import type { SelectedFields } from 'drizzle-orm/pg-core'
+import type { PgTable, SelectedFields } from 'drizzle-orm/pg-core'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import postgres from 'postgres'
 import {
@@ -13,10 +14,12 @@ import {
 import { toOrderBy } from '../functions/to/toOrderBy'
 import { CMS_DB_ERROR_GROUP } from '../media/errors/cmsDbErrorCauseList'
 import { cmsSchema } from '../media/schema/cmsSchema'
+import { CmsVerification } from './CmsVerification'
 import type {
   CmsDb,
   CmsDbExecutor,
   CmsDbFindOptions,
+  CmsDbRelationFindOptions,
   CmsIdTable
 } from '../types/cmsDbTypes'
 
@@ -252,6 +255,50 @@ export class CmsDbQuery {
           this.applyLimit(baseQuery, options.limit),
           options.offset
         ) as TRecord[]
+      },
+      'read',
+      errorGroup
+    )
+  }
+
+  /**
+   * Queries target table records linked to a source entity through a junction relation table.
+   * Routes database exceptions through ErrorCenterThrow.
+   *
+   * Загружает записи целевой таблицы, связанные с исходной сущностью через связующую таблицу.
+   * Перенаправляет исключения БД через ErrorCenterThrow.
+   * @param executor Database or transaction executor / Исполнитель БД или транзакции
+   * @param options Junction relation query options / Параметры запроса через связующую таблицу
+   * @param errorGroup Optional ErrorCenter error group / Необязательная группа ошибок ErrorCenter
+   * @returns List of related target table records / Список связанных записей целевой таблицы
+   */
+  static async findByRelation<
+    TTargetTable extends CmsIdTable = CmsIdTable,
+    TRecord = TTargetTable['$inferSelect']
+  >(
+    executor: CmsDbExecutor,
+    options: CmsDbRelationFindOptions<TTargetTable>,
+    errorGroup?: string
+  ): Promise<TRecord[]> {
+    if (!CmsVerification.isPositiveInteger(options.sourceId, false)) {
+      return []
+    }
+
+    return this.execute(
+      async () => {
+        const targetTable: PgTable = options.targetTable
+        const orderByList = toOrderBy(options.targetTable, options.orderBy)
+        const rows = await executor
+          .select({ record: targetTable })
+          .from(options.relationTable)
+          .innerJoin(
+            targetTable,
+            eq(options.targetColumn, options.targetTable.id)
+          )
+          .where(eq(options.sourceColumn, options.sourceId))
+          .orderBy(...orderByList)
+
+        return rows.map(row => row.record as TRecord)
       },
       'read',
       errorGroup

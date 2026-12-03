@@ -4,13 +4,14 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # CmsDbListAbstract Class
 
-The `CmsDbListAbstract` class is an **Abstract Base Class** extending `CmsDbAbstract<TTable>` in `@dxtmisha/cms-api` for managing CMS database entity lists and collections. It provides chainable pagination (`limit`, `offset`), column projection (`select`), composable SQL `WHERE` filtering (`whereConditions`), batch lookup by IDs (`getByIds`), paginated querying (`getList`), total counting (`getTotal`), and next-page probing (`hasMore`).
+The `CmsDbListAbstract` class is an **Abstract Base Class** extending `CmsDbAbstract<TTable>` in `@dxtmisha/cms-api` for managing CMS database entity lists and collections. It provides chainable pagination (`limit`, `offset`), column projection (`select`), composable SQL `WHERE` filtering (`whereConditions`), batch lookup by IDs (`getByIds`), paginated querying (`getList`), total counting (`getTotal`), next-page probing (`hasMore`), and JSON serialization (`toJSON`, `toJSONByIds`, `toJSONString`, `toJSONStringByIds`).
 
 ## Key Features
 
 - **Chainable Query State** — configures `limit` (clamped via `toLimit`), `offset` (normalized via `toOffset`), `select` (`SelectedFields`), and `whereConditions` (`SQL[]`) on the list instance.
 - **Composable `WHERE` Filtering** — combines multiple SQL predicates via Drizzle `and(...)`, safely ignoring `undefined` entries and allowing subclasses to layer domain filters by overriding `getWhereCondition()`.
 - **Unified Read Operations** — exposes `getList()`, `getTotal()`, `hasMore()`, and `getByIds()` routed through `CmsDbQuery` with `this.getBaseTable()` and `this.errorGroup`.
+- **JSON Serialization** — provides `toJSON()`, `toJSONByIds()`, `toJSONString()`, and `toJSONStringByIds()` backed by the reusable `toListJSON()` helper.
 - **Flexible Item Wrapping** — requires subclasses to implement `wrapItem(record)` while providing an overridable async `wrapItems(rows)` hook for batch-loading relations.
 
 ## Methods
@@ -78,7 +79,29 @@ const total = await list.getTotal()
 - `setWhereCondition(whereCondition?: SQL | readonly (SQL | undefined)[]): this` — Replaces active `WHERE` conditions (ignoring `undefined` entries) or clears them when `undefined`.
 - `addWhereCondition(whereCondition?: SQL): this` — Appends a defined SQL predicate to active `WHERE` conditions.
 
+### Serialization Methods
+
+- `toJSON(): Promise<CmsDbItemJson<TItem>[]>` — Returns plain cloned record snapshots for items fetched via `getList()`.
+- `toJSONByIds(ids?: readonly number[]): Promise<CmsDbItemJson<TItem>[]>` — Returns plain cloned record snapshots for items fetched via `getByIds(ids)`.
+- `toJSONString(): Promise<string>` — Returns a JSON string representation of the records returned by `toJSON()`.
+- `toJSONStringByIds(ids?: readonly number[]): Promise<string>` — Returns a JSON string representation of the records returned by `toJSONByIds(ids)`.
+
 ### Protected Extension Hooks
+
+#### `toListJSON`
+
+Asynchronously converts a list of wrapped `TItem` instances into plain cloned `CmsDbItemJson<TItem>[]` objects via `Promise.all(list.map(item => item.toJSON()))`, omitting any items whose `toJSON()` resolves to `undefined`.
+
+**Parameters:**
+- `list: readonly TItem[]` — List of wrapped entity items.
+
+**Returns:** `Promise<CmsDbItemJson<TItem>[]>` — List of entity record snapshots.
+
+```typescript
+protected async toJSONByCustomQuery(): Promise<CmsDbItemJson<TItem>[]> {
+  return this.toListJSON(await this.getList())
+}
+```
 
 #### `wrapItem`
 
@@ -113,5 +136,5 @@ protected override async wrapItems(rows: readonly TListRow[]): Promise<TItem[]> 
 ## Inheritance Hierarchy
 
 - `CmsDbAbstract<TTable>` — Table binding (`getBaseTable`, `getTableColumns`), `CmsDbInstance` injection, and error handling.
-- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Pagination (`limit`, `offset`), column projection (`select`), composable `WHERE` filters, `getList()`, `getTotal()`, `hasMore()`, and `getByIds()`.
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Pagination (`limit`, `offset`), column projection (`select`), composable `WHERE` filters, `getList()`, `getTotal()`, `hasMore()`, `getByIds()`, and JSON serialization (`toJSON()`, `toJSONByIds()`, `toJSONString()`, `toJSONStringByIds()`).
 - `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — Extends `CmsDbListAbstract` with `systemStatus` filtering.

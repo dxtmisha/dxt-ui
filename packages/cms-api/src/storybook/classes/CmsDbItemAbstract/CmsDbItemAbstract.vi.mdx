@@ -221,26 +221,26 @@ await item.reload()
 
 #### `toJSON`
 
-Trả về đối tượng thuần (bản sao nông) cho `JSON.stringify()` (ủy quyền cho `getData()`).
+Trả về đối tượng thuần (bản sao nông) cho việc tuần tự hóa JSON (ủy quyền cho `getData()`). Các lớp con có thể ghi đè phương thức bất đồng bộ này để đính kèm dữ liệu liên quan.
 
 **Tham số:** Không có.
 
-**Trả về:** `TData | undefined` — Bản sao bản ghi thực thể hoặc `undefined`.
+**Trả về:** `Promise<TData | undefined>` — Bản sao bản ghi thực thể hoặc `undefined`.
 
 ```typescript
-const json = JSON.stringify(item)
+const json = await item.toJSON()
 ```
 
 #### `toJSONString`
 
-Tuần tự hóa bản ghi thực thể thành chuỗi JSON, mặc định `'{}'` khi bản chụp rỗng.
+Tuần tự hóa bản ghi thực thể thành chuỗi JSON thông qua `await this.toJSON()`, mặc định `'{}'` khi bản chụp rỗng.
 
 **Tham số:** Không có.
 
-**Trả về:** `string` — Chuỗi JSON đã tuần tự hóa.
+**Trả về:** `Promise<string>` — Chuỗi JSON đã tuần tự hóa.
 
 ```typescript
-const serialized = item.toJSONString()
+const serialized = await item.toJSONString()
 ```
 
 ### Các phương thức hỗ trợ bảo vệ (Protected Helpers)

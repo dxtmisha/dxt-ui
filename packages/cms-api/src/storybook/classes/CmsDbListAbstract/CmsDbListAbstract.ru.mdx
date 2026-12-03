@@ -4,13 +4,14 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс CmsDbListAbstract
 
-Класс `CmsDbListAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbAbstract<TTable>` в `@dxtmisha/cms-api` для управления списками и коллекциями записей БД CMS. Он предоставляет цепочечную пагинацию (`limit`, `offset`), выборку колонок (`select`), композицию SQL-условий `WHERE` (`whereConditions`), выборку по ID (`getByIds`), получение страницы (`getList`), подсчёт записей (`getTotal`) и проверку следующей страницы (`hasMore`).
+Класс `CmsDbListAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbAbstract<TTable>` в `@dxtmisha/cms-api` для управления списками и коллекциями записей БД CMS. Он предоставляет цепочечную пагинацию (`limit`, `offset`), выборку колонок (`select`), композицию SQL-условий `WHERE` (`whereConditions`), выборку по ID (`getByIds`), получение страницы (`getList`), подсчёт записей (`getTotal`), проверку следующей страницы (`hasMore`) и сериализацию в JSON (`toJSON`, `toJSONByIds`, `toJSONString`, `toJSONStringByIds`).
 
 ## Ключевые особенности
 
 - **Цепочечное состояние запроса** — хранит `limit` (ограничивается через `toLimit`), `offset` (нормализуется через `toOffset`), `select` (`SelectedFields`) и `whereConditions` (`SQL[]`) на экземпляре списка.
 - **Композируемая фильтрация `WHERE`** — объединяет SQL-предикаты через Drizzle `and(...)`, безопасно отбрасывает `undefined` и позволяет наследникам добавлять доменные фильтры через переопределение `getWhereCondition()`.
 - **Единые операции чтения** — предоставляет `getList()`, `getTotal()`, `hasMore()` и `getByIds()` поверх `CmsDbQuery` с `this.getBaseTable()` и `this.errorGroup`.
+- **Сериализация в JSON** — предоставляет `toJSON()`, `toJSONByIds()`, `toJSONString()` и `toJSONStringByIds()` на основе переиспользуемого хелпера `toListJSON()`.
 - **Гибкое оборачивание элементов** — требует реализации `wrapItem(record)` и предоставляет асинхронный хук `wrapItems(rows)` для пакетной подгрузки связей.
 
 ## Методы
@@ -78,7 +79,29 @@ const total = await list.getTotal()
 - `setWhereCondition(whereCondition?: SQL | readonly (SQL | undefined)[]): this` — заменяет активные условия `WHERE` (отбрасывая `undefined`) или очищает их при `undefined`.
 - `addWhereCondition(whereCondition?: SQL): this` — добавляет заданный SQL-предикат к активным условиям `WHERE`.
 
+### Методы сериализации
+
+- `toJSON(): Promise<CmsDbItemJson<TItem>[]>` — возвращает массив копий записей для элементов, полученных через `getList()`.
+- `toJSONByIds(ids?: readonly number[]): Promise<CmsDbItemJson<TItem>[]>` — возвращает массив копий записей для элементов, полученных через `getByIds(ids)`.
+- `toJSONString(): Promise<string>` — возвращает JSON-строку со списком записей из `toJSON()`.
+- `toJSONStringByIds(ids?: readonly number[]): Promise<string>` — возвращает JSON-строку со списком записей из `toJSONByIds(ids)`.
+
 ### Защищённые хуки расширения
+
+#### `toListJSON`
+
+Асинхронно преобразует список обёрнутых экземпляров `TItem` в массив копий записей `CmsDbItemJson<TItem>[]` через `Promise.all(list.map(item => item.toJSON()))`, пропуская элементы, у которых `toJSON()` возвращает `undefined`.
+
+**Параметры:**
+- `list: readonly TItem[]` — список экземпляров обёртки сущности.
+
+**Возвращает:** `Promise<CmsDbItemJson<TItem>[]>` — список копий записей сущности.
+
+```typescript
+protected async toJSONByCustomQuery(): Promise<CmsDbItemJson<TItem>[]> {
+  return this.toListJSON(await this.getList())
+}
+```
 
 #### `wrapItem`
 
@@ -113,5 +136,5 @@ protected override async wrapItems(rows: readonly TListRow[]): Promise<TItem[]> 
 ## Иерархия наследования
 
 - `CmsDbAbstract<TTable>` — привязка таблицы (`getBaseTable`, `getTableColumns`), внедрение `CmsDbInstance` и обработка ошибок.
-- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — пагинация (`limit`, `offset`), проекция колонок (`select`), композиция фильтров `WHERE`, `getList()`, `getTotal()`, `hasMore()` и `getByIds()`.
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — пагинация (`limit`, `offset`), проекция колонок (`select`), композиция фильтров `WHERE`, `getList()`, `getTotal()`, `hasMore()`, `getByIds()` и JSON-сериализация (`toJSON()`, `toJSONByIds()`, `toJSONString()`, `toJSONStringByIds()`).
 - `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — расширяет `CmsDbListAbstract` фильтрацией по `systemStatus`.

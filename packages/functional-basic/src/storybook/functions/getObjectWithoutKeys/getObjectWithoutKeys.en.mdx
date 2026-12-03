@@ -1,0 +1,41 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Functions/Objects/getObjectWithoutKeys - Object without specified keys'/>
+
+# `getObjectWithoutKeys`
+
+Creates and returns a new shallow object excluding properties whose keys match any entry in `keys` in either **`camelCase`** or **`kebab-case`** format. Each key in `keys` is converted once via `toCamelCase` and `toKebabCase` into a `Set` for `O(1)` lookup while copying own enumerable properties from `data`.
+
+When `data` is not a plain object (`null`, `undefined`, array, or primitive), `{}` is returned. When `keys` is omitted, `null`, or empty, a shallow copy `{ ...data }` is returned immediately. During filtering, prototype pollution keys (`__proto__`, `constructor`, `prototype`) are excluded via `isPrototypeKey`, while valid falsy values (`undefined`, `null`, `0`, `false`, `''`, `NaN`) on remaining properties are preserved and nested references stay untouched.
+
+**Parameters:**
+- `data?: (T extends readonly unknown[] ? never : T) | null` — The source object containing the initial properties.
+- `keys?: readonly (string | number)[] | null` — A list of keys to exclude; each entry is coerced to a string and matched in both `camelCase` and `kebab-case`.
+
+### Generic Constraints
+- `T extends object = Record<string, unknown>` — Source object type (supports both `Record` types and TypeScript `interface` declarations without index signatures; arrays are rejected at the type level).
+
+**Returns:**
+`Partial<T>` — A new shallow object containing own enumerable properties from `data` except excluded and prototype keys.
+
+## Examples
+
+```typescript
+import { getObjectWithoutKeys } from '@dxtmisha/functional-basic'
+
+const attrs = {
+  'input-attrs': { maxlength: 10 },
+  inputAttrs: { placeholder: 'Name' },
+  'field-attrs': { class: 'field' },
+  fieldAttrs: { id: 'field-id' },
+  id: 'root-id',
+  class: 'root-class'
+}
+
+const rootAttrs = getObjectWithoutKeys(attrs, ['inputAttrs', 'fieldAttrs'])
+console.log(rootAttrs) // { id: 'root-id', class: 'root-class' }
+
+// Works identically with kebab-case or snake_case input keys
+const sameResult = getObjectWithoutKeys(attrs, ['input-attrs', 'field_attrs'])
+console.log(sameResult) // { id: 'root-id', class: 'root-class' }
+```

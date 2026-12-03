@@ -11,6 +11,7 @@ The `CmsDbCreatedOriginAbstract` class is an **Abstract Base Class** extending `
 - **Type-Narrowed Origin Getter** — exposes `getCreatedOrigin()`, automatically narrowing its return type to `string | null` inside `if (item.hasId())` checks via `TFilled`.
 - **Instance-Scoped Related Origin Cache** — caches the loaded `CmsCreatedOriginItem` per instance and automatically invalidates it when `createdOrigin` changes, becomes empty/invalid, is missing in the database, or `reset()` is called.
 - **Separate Item & Record Accessors** — provides `getCreatedOriginItem()` to work with the full `CmsCreatedOriginItem` class instance and `getCreatedOriginData()` to retrieve a cloned `CmsCreatedOrigin` record snapshot.
+- **Enriched Async JSON Serialization** — overrides `toJSON()` to resolve `getCreatedOriginData()` and attach `createdOriginData` to the serialized record snapshot when available.
 - **Automatic Payload Normalization** — registers `CmsVerification.normalizeOptionalText` for `createdOrigin` in `getCreateValidators()`, normalizing whitespace-only or non-string values to `null` in both `buildCreateValues()` and `buildUpdateValues()`.
 
 ## Methods
@@ -73,6 +74,19 @@ Clears the cached `CmsCreatedOriginItem` instance and delegates to `super.reset(
 item.reset()
 ```
 
+#### `toJSON`
+
+Returns a shallow-cloned record snapshot including the resolved `createdOriginData` (`CmsCreatedOrigin`) property when the related origin exists, or `undefined` when the local snapshot is empty.
+
+**Parameters:** None.
+
+**Returns:** `Promise<CmsDbCreatedOriginJson<TData> | undefined>` — Record snapshot with optional `createdOriginData` or `undefined`.
+
+```typescript
+const json = await item.toJSON()
+// { ...record, createdOriginData?: CmsCreatedOrigin }
+```
+
 ### Protected Hooks
 
 #### `getCreatedOriginCode`
@@ -117,6 +131,11 @@ const values = item.buildCreateValues({
 
 - Extends `CmsDbCodeItemData` (`id`, `systemStatus`, `createdAt`, `updatedAt`, `code`, `name`, `description`).
 - `createdOrigin: string | null` — Creation origin code or `null`.
+
+### CmsDbCreatedOriginJson
+
+- Extends `TData` (defaulting to `CmsDbCodeCreatedOriginItemData`).
+- `createdOriginData?: CmsCreatedOrigin` — Optional resolved created origin record snapshot.
 
 ## Inheritance Hierarchy
 

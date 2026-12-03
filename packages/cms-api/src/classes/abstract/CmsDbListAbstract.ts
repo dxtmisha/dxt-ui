@@ -16,6 +16,7 @@ import { CmsDbQuery } from '../CmsDbQuery'
 import type { CmsDbItemAbstract } from './CmsDbItemAbstract'
 import type {
   CmsDbIdData,
+  CmsDbItemJson,
   CmsIdTable
 } from '../../types/cmsDbTypes'
 
@@ -259,12 +260,19 @@ export abstract class CmsDbListAbstract<
    * Возвращает массив объектов с данными записей сущности, полученных через `getList()`, для сериализации в JSON.
    * @returns List of entity record snapshots / Список копий записей сущности
    */
-  async toJSON(): Promise<TData[]> {
-    const list = await this.getList()
+  async toJSON(): Promise<CmsDbItemJson<TItem>[]> {
+    return this.toListJSON(await this.getList())
+  }
 
-    return list
-      .map(item => item.toJSON())
-      .filter((item): item is TData => item !== undefined)
+  /**
+   * Returns plain object representations of the entity records returned by `getByIds()` for JSON serialization.
+   *
+   * Возвращает массив объектов с данными записей сущности, полученных через `getByIds()`, для сериализации в JSON.
+   * @param ids Optional record identifiers / Необязательные идентификаторы записей
+   * @returns List of entity record snapshots / Список копий записей сущности
+   */
+  async toJSONByIds(ids?: readonly number[]): Promise<CmsDbItemJson<TItem>[]> {
+    return this.toListJSON(await this.getByIds(ids))
   }
 
   /**
@@ -275,6 +283,41 @@ export abstract class CmsDbListAbstract<
    */
   async toJSONString(): Promise<string> {
     return JSON.stringify(await this.toJSON())
+  }
+
+  /**
+   * Returns a JSON string representation of the entity records returned by `getByIds()`.
+   *
+   * Возвращает JSON-строку со списком данных записей сущности, полученных через `getByIds()`.
+   * @param ids Optional record identifiers / Необязательные идентификаторы записей
+   * @returns Serialized list of entity records / Сериализованный список записей сущности
+   */
+  async toJSONStringByIds(ids?: readonly number[]): Promise<string> {
+    return JSON.stringify(await this.toJSONByIds(ids))
+  }
+
+  /**
+   * Converts wrapped entity item instances into plain object representations for JSON serialization.
+   *
+   * Преобразует обёрнутые экземпляры сущности в массив объектов с данными для сериализации в JSON.
+   * @param list List of wrapped entity items / Список экземпляров обёртки сущности
+   * @returns List of entity record snapshots / Список копий записей сущности
+   */
+  protected async toListJSON(list: readonly TItem[]): Promise<CmsDbItemJson<TItem>[]> {
+    if (list.length === 0) {
+      return []
+    }
+
+    const records = await Promise.all(list.map(item => item.toJSON()))
+    const result: CmsDbItemJson<TItem>[] = []
+
+    for (const record of records) {
+      if (record !== undefined) {
+        result.push(record as CmsDbItemJson<TItem>)
+      }
+    }
+
+    return result
   }
 
   /**

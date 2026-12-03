@@ -11,6 +11,7 @@ import {
 
 import { CmsDbValuesAbstract } from './CmsDbValuesAbstract'
 import { CmsDbQuery } from '../CmsDbQuery'
+import { CmsDbRelation } from '../CmsDbRelation'
 import { CmsVerification } from '../CmsVerification'
 import type { CmsDbInstance } from '../CmsDbInstance'
 import type {
@@ -33,6 +34,9 @@ export abstract class CmsDbItemAbstract<
 
   /** Unsaved field changes recorded via `setData()` / Несохранённые изменения полей, внесённые через `setData()` */
   protected changedData?: Partial<TData>
+
+  /** Lazily initialized relation loader and cache helper / Лениво инициализируемый помощник загрузки и кэширования связей */
+  protected relation?: CmsDbRelation
 
   /**
    * Initializes an entity item wrapper with its table schema, optional trusted record snapshot, and optional database instance manager.
@@ -150,14 +154,15 @@ export abstract class CmsDbItemAbstract<
   }
 
   /**
-   * Resets the local record snapshot and unsaved field changes to undefined.
+   * Resets the local record snapshot, unsaved field changes, and cached relation lists.
    *
-   * Сбрасывает локальный снимок записи и несохранённые изменения полей в undefined.
+   * Сбрасывает локальный снимок записи, несохранённые изменения полей и кэшированные списки связей.
    * @returns Current item instance / Текущий экземпляр сущности
    */
   reset(): this {
     this.data = undefined
     this.changedData = undefined
+    this.relation?.reset()
 
     return this
   }
@@ -260,6 +265,7 @@ export abstract class CmsDbItemAbstract<
       return this.reset()
     }
 
+    this.relation?.reset()
     this.data = await CmsDbQuery.findOne<TData>(
       this.databaseInstance.get(),
       this.getBaseTable(),
@@ -306,7 +312,7 @@ export abstract class CmsDbItemAbstract<
    * Возвращает объект с данными записи сущности для сериализации в JSON.
    * @returns Entity record snapshot or undefined / Копия записи сущности или undefined
    */
-  toJSON(): TData | undefined {
+  async toJSON(): Promise<TData | undefined> {
     return this.getData()
   }
 
@@ -316,8 +322,8 @@ export abstract class CmsDbItemAbstract<
    * Возвращает JSON-строку с данными записи сущности.
    * @returns Serialized entity record / Сериализованная запись сущности
    */
-  toJSONString(): string {
-    return JSON.stringify(this.toJSON() ?? {})
+  async toJSONString(): Promise<string> {
+    return JSON.stringify(await this.toJSON() ?? {})
   }
 
   /**
@@ -362,6 +368,24 @@ export abstract class CmsDbItemAbstract<
     return this.hasId()
       ? this.getForbiddenUpdateColumns()
       : this.getForbiddenCreateColumns()
+  }
+
+  /**
+   * Returns the lazily initialized CmsDbRelation helper for loading and caching related entity items.
+   *
+   * Возвращает лениво инициализируемый экземпляр CmsDbRelation для загрузки и кэширования связанных сущностей.
+   * @returns CmsDbRelation helper instance / Экземпляр CmsDbRelation
+   */
+  protected getRelation(): CmsDbRelation {
+    if (!this.relation) {
+      this.relation = new CmsDbRelation(
+        () => this.getId(),
+        this.databaseInstance,
+        this.errorGroup
+      )
+    }
+
+    return this.relation
   }
 
   /**

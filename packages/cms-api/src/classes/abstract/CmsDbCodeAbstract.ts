@@ -51,6 +51,7 @@ export abstract class CmsDbCodeAbstract<
       return this.reset()
     }
 
+    this.relation?.reset()
     this.data = await CmsDbQuery.findOne<TData>(
       this.databaseInstance.get(),
       this.getBaseTable(),

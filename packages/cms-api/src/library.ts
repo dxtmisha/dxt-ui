@@ -1,6 +1,7 @@
 // Classes
 export * from './classes/CmsDbInstance'
 export * from './classes/CmsDbQuery'
+export * from './classes/CmsDbRelation'
 export * from './classes/CmsDbResolver'
 export * from './classes/CmsDbSystemStatus'
 export * from './classes/CmsDbTimestamp'

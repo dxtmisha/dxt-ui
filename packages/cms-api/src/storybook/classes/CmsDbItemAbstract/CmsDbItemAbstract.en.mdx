@@ -221,26 +221,26 @@ await item.reload()
 
 #### `toJSON`
 
-Returns a plain shallow-cloned object for `JSON.stringify()` serialization (delegating to `getData()`).
+Returns a plain shallow-cloned object for JSON serialization (delegating to `getData()`). Subclasses may override this async method to attach related snapshots.
 
 **Parameters:** None.
 
-**Returns:** `TData | undefined` — Record snapshot or `undefined`.
+**Returns:** `Promise<TData | undefined>` — Record snapshot or `undefined`.
 
 ```typescript
-const json = JSON.stringify(item)
+const json = await item.toJSON()
 ```
 
 #### `toJSONString`
 
-Serializes the entity record to a JSON string, defaulting to `'{}'` when the snapshot is empty.
+Serializes the entity record to a JSON string using `await this.toJSON()`, defaulting to `'{}'` when the snapshot is empty.
 
 **Parameters:** None.
 
-**Returns:** `string` — Serialized JSON string.
+**Returns:** `Promise<string>` — Serialized JSON string.
 
 ```typescript
-const serialized = item.toJSONString()
+const serialized = await item.toJSONString()
 ```
 
 ### Protected Helpers

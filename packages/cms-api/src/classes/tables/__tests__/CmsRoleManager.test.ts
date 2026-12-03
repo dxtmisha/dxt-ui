@@ -4,15 +4,15 @@ import { useCmsDb } from '../../../composables/useCmsDb'
 import { registerCmsErrorCauses } from '../../../functions/registerCmsErrorCauses'
 import { CmsDbInstance } from '../../CmsDbInstance'
 import { CmsPermissionManager } from '../CmsPermissionManager'
-import { CmsRoleItem } from '../CmsRoleItem'
+import { CmsRoleItem } from '../temp/CmsRoleItem'
 import { CmsRoleManager } from '../CmsRoleManager'
 import {
   type CmsDb,
+  type CmsListResult,
   type CmsPermission,
   type CmsRole,
   CmsSystemStatus
 } from '../../../types/cmsDbTypes'
-import type { CmsRoleListResult } from '../../../types/cmsRoleTypes'
 
 interface MockQueryChain {
   from: ReturnType<typeof vi.fn>
@@ -176,7 +176,7 @@ describe('CmsRoleManager', () => {
     const permissionManager = manager.getPermissionManager()
     expect(permissionManager).toBeInstanceOf(CmsPermissionManager)
     expect(manager.getPermissionManager()).toBe(permissionManager)
-    expect(await permissionManager.hasById(2)).toBe(true)
+    expect(await permissionManager.hasMore()).toBe(true)
     expect(mock.dbInstance.get).toHaveBeenCalledTimes(1)
   })
 
@@ -313,7 +313,7 @@ describe('CmsRoleManager', () => {
       offset: -10
     })
 
-    expectTypeOf(listResult).toEqualTypeOf<CmsRoleListResult>()
+    expectTypeOf(listResult).toEqualTypeOf<CmsListResult<CmsRoleItem>>()
     expect(listResult.total).toBe(1)
     expect(listResult.limit).toBe(200)
     expect(listResult.offset).toBe(0)

@@ -221,26 +221,26 @@ await item.reload()
 
 #### `toJSON`
 
-Возвращает обычный объект (неглубокую копию) для стандартной сериализации `JSON.stringify()` (делегирует в `getData()`).
+Возвращает обычный объект (неглубокую копию) для сериализации в JSON (делегирует в `getData()`). Подклассы могут переопределять этот асинхронный метод для добавления связанных данных.
 
 **Параметры:** нет.
 
-**Возвращает:** `TData | undefined` — копия записи сущности или `undefined`.
+**Возвращает:** `Promise<TData | undefined>` — копия записи сущности или `undefined`.
 
 ```typescript
-const json = JSON.stringify(item)
+const json = await item.toJSON()
 ```
 
 #### `toJSONString`
 
-Сериализует запись сущности в JSON-строку, возвращая `'{}'` для пустого снимка.
+Сериализует запись сущности в JSON-строку через `await this.toJSON()`, возвращая `'{}'` для пустого снимка.
 
 **Параметры:** нет.
 
-**Возвращает:** `string` — JSON-строка с данными записи.
+**Возвращает:** `Promise<string>` — JSON-строка с данными записи.
 
 ```typescript
-const serialized = item.toJSONString()
+const serialized = await item.toJSONString()
 ```
 
 ### Защищённые вспомогательные методы

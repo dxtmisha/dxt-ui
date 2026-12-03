@@ -4,13 +4,14 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp CmsDbListAbstract
 
-Lớp `CmsDbListAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbAbstract<TTable>` trong `@dxtmisha/cms-api` để quản lý danh sách và tập hợp bản ghi thực thể CSDL CMS. Lớp cung cấp phân trang nối chuỗi (`limit`, `offset`), chọn cột trả về (`select`), kết hợp điều kiện SQL `WHERE` (`whereConditions`), truy vấn theo danh sách ID (`getByIds`), lấy trang dữ liệu (`getList`), đếm tổng số bản ghi (`getTotal`) và kiểm tra trang tiếp theo (`hasMore`).
+Lớp `CmsDbListAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbAbstract<TTable>` trong `@dxtmisha/cms-api` để quản lý danh sách và tập hợp bản ghi thực thể CSDL CMS. Lớp cung cấp phân trang nối chuỗi (`limit`, `offset`), chọn cột trả về (`select`), kết hợp điều kiện SQL `WHERE` (`whereConditions`), truy vấn theo danh sách ID (`getByIds`), lấy trang dữ liệu (`getList`), đếm tổng số bản ghi (`getTotal`), kiểm tra trang tiếp theo (`hasMore`) và tuần tự hóa JSON (`toJSON`, `toJSONByIds`, `toJSONString`, `toJSONStringByIds`).
 
 ## Các tính năng chính
 
 - **Trạng thái truy vấn nối chuỗi** — quản lý `limit` (giới hạn qua `toLimit`), `offset` (chuẩn hóa qua `toOffset`), `select` (`SelectedFields`) và `whereConditions` (`SQL[]`) trên thực thể danh sách.
 - **Bộ lọc `WHERE` có thể kết hợp** — gộp nhiều biểu thức SQL qua Drizzle `and(...)`, tự động bỏ qua phần tử `undefined` và cho phép lớp con bổ sung bộ lọc nghiệp vụ bằng cách ghi đè `getWhereCondition()`.
 - **Các thao tác đọc thống nhất** — cung cấp `getList()`, `getTotal()`, `hasMore()` và `getByIds()` thông qua `CmsDbQuery` với `this.getBaseTable()` và `this.errorGroup`.
+- **Tuần tự hóa JSON** — cung cấp `toJSON()`, `toJSONByIds()`, `toJSONString()` và `toJSONStringByIds()` dựa trên hàm hỗ trợ dùng lại `toListJSON()`.
 - **Bọc thực thể linh hoạt** — yêu cầu lớp con triển khai `wrapItem(record)` và cung cấp hook bất đồng bộ `wrapItems(rows)` để tải hàng loạt các quan hệ liên kết.
 
 ## Các phương thức
@@ -78,7 +79,29 @@ const total = await list.getTotal()
 - `setWhereCondition(whereCondition?: SQL | readonly (SQL | undefined)[]): this` — Thay thế danh sách điều kiện `WHERE` (bỏ qua phần tử `undefined`) hoặc xóa sạch khi truyền `undefined`.
 - `addWhereCondition(whereCondition?: SQL): this` — Nối thêm một biểu thức SQL hợp lệ vào danh sách điều kiện `WHERE`.
 
+### Phương thức tuần tự hóa (Serialization)
+
+- `toJSON(): Promise<CmsDbItemJson<TItem>[]>` — Trả về danh sách bản sao bản ghi thuần cho các mục lấy qua `getList()`.
+- `toJSONByIds(ids?: readonly number[]): Promise<CmsDbItemJson<TItem>[]>` — Trả về danh sách bản sao bản ghi thuần cho các mục lấy qua `getByIds(ids)`.
+- `toJSONString(): Promise<string>` — Trả về chuỗi JSON của danh sách bản ghi từ `toJSON()`.
+- `toJSONStringByIds(ids?: readonly number[]): Promise<string>` — Trả về chuỗi JSON của danh sách bản ghi từ `toJSONByIds(ids)`.
+
 ### Các hook mở rộng bảo vệ (Protected)
+
+#### `toListJSON`
+
+Chuyển đổi bất đồng bộ danh sách thực thể `TItem` đã bọc thành mảng bản sao bản ghi thuần `CmsDbItemJson<TItem>[]` qua `Promise.all(list.map(item => item.toJSON()))`, bỏ qua các mục có `toJSON()` trả về `undefined`.
+
+**Tham số:**
+- `list: readonly TItem[]` — Danh sách các thực thể đã được bọc.
+
+**Trả về:** `Promise<CmsDbItemJson<TItem>[]>` — Danh sách bản sao bản ghi thực thể.
+
+```typescript
+protected async toJSONByCustomQuery(): Promise<CmsDbItemJson<TItem>[]> {
+  return this.toListJSON(await this.getList())
+}
+```
 
 #### `wrapItem`
 
@@ -113,5 +136,5 @@ protected override async wrapItems(rows: readonly TListRow[]): Promise<TItem[]> 
 ## Hệ thống phân cấp kế thừa
 
 - `CmsDbAbstract<TTable>` — Gắn bảng (`getBaseTable`, `getTableColumns`), tiêm `CmsDbInstance` và xử lý lỗi.
-- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Phân trang (`limit`, `offset`), chọn cột (`select`), bộ lọc `WHERE`, `getList()`, `getTotal()`, `hasMore()` và `getByIds()`.
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Phân trang (`limit`, `offset`), chọn cột (`select`), bộ lọc `WHERE`, `getList()`, `getTotal()`, `hasMore()`, `getByIds()` và tuần tự hóa JSON (`toJSON()`, `toJSONByIds()`, `toJSONString()`, `toJSONStringByIds()`).
 - `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — Kế thừa `CmsDbListAbstract` với bộ lọc `systemStatus`.

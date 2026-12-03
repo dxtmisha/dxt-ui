@@ -3,6 +3,7 @@ import { pgTable, serial, text } from 'drizzle-orm/pg-core'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { ErrorCenter } from '@dxtmisha/functional-basic'
 
+import { useCmsDb } from '../../../composables/useCmsDb'
 import { registerCmsErrorCauses } from '../../../functions/registerCmsErrorCauses'
 import { CMS_PERMISSION_ERROR_GROUP } from '../../../media/errors/cmsPermissionErrorCauseList'
 import { CmsDbInstance } from '../../CmsDbInstance'
@@ -187,13 +188,15 @@ describe('CmsDbListAbstract', () => {
       )
     })
 
-    it('serializes getList() results via toJSON() and toJSONString()', async () => {
+    it('serializes getList() and getByIds() results via toJSON/toJSONByIds and toJSONString/toJSONStringByIds', async () => {
       const records = [makeRecord({ id: 1, name: 'First' }), makeRecord({ id: 2, name: 'Second' })]
       vi.spyOn(CmsDbQuery, 'find')
         .mockResolvedValueOnce(records)
         .mockResolvedValueOnce(records)
         .mockResolvedValueOnce([])
         .mockResolvedValueOnce([])
+        .mockResolvedValueOnce(records)
+        .mockResolvedValueOnce(records)
 
       const list = new TestList(dbInstance)
 
@@ -205,6 +208,67 @@ describe('CmsDbListAbstract', () => {
       expect(await list.toJSONString()).toBe(JSON.stringify(records))
       expect(await list.toJSON()).toEqual([])
       expect(await list.toJSONString()).toBe('[]')
+
+      const byIdsJson = await list.toJSONByIds([1, 2, 1])
+      expectTypeOf(byIdsJson).toEqualTypeOf<ListTestRecord[]>()
+      expect(byIdsJson).toEqual(records)
+      expect(byIdsJson[0]).not.toBe(records[0])
+
+      expect(await list.toJSONStringByIds([1, 2])).toBe(JSON.stringify(records))
+    })
+
+    it('omits items with undefined snapshots and preserves Unicode values and custom wrapItems() hydration during JSON serialization', async () => {
+      class CustomHydratedList extends TestList {
+        protected override async wrapItems(rows: readonly ListTestRecord[]): Promise<TestListItem[]> {
+          return [
+            ...rows.map(row => this.wrapItem({
+              ...row,
+              name: `${row.name} (hydrated)`
+            })),
+            new TestListItem(undefined, this.databaseInstance)
+          ]
+        }
+      }
+
+      const unicodeRecord = makeRecord({ id: 7, name: 'Привет / Tiếng Việt / 你好 🚀' })
+      const selectMap = { id: listTestTable.id, name: listTestTable.name }
+      const findSpy = vi.spyOn(CmsDbQuery, 'find')
+        .mockResolvedValueOnce([unicodeRecord])
+        .mockResolvedValueOnce([unicodeRecord])
+
+      const readonlyIds = [7, 7] as const
+      const list = new CustomHydratedList(dbInstance).setSelect(selectMap)
+
+      const fromList = await list.toJSON()
+      const fromByIds = await list.toJSONByIds(readonlyIds)
+
+      expect(fromList).toEqual([{ ...unicodeRecord, name: 'Привет / Tiếng Việt / 你好 🚀 (hydrated)' }])
+      expect(fromByIds).toEqual([{ ...unicodeRecord, name: 'Привет / Tiếng Việt / 你好 🚀 (hydrated)' }])
+      expect(readonlyIds).toEqual([7, 7])
+      expect(findSpy).toHaveBeenNthCalledWith(
+        2,
+        mockDb,
+        listTestTable,
+        expect.anything(),
+        { select: selectMap },
+        CMS_PERMISSION_ERROR_GROUP
+      )
+    })
+
+    it('propagates query failures from CmsDbQuery across list, lookup, count, and serialization methods', async () => {
+      vi.spyOn(CmsDbQuery, 'find').mockRejectedValue(new Error('Query failed'))
+      vi.spyOn(CmsDbQuery, 'count').mockRejectedValue(new Error('Count failed'))
+
+      const list = new TestList(dbInstance)
+
+      await expect(list.getList()).rejects.toThrow('Query failed')
+      await expect(list.getByIds([1])).rejects.toThrow('Query failed')
+      await expect(list.hasMore()).rejects.toThrow('Query failed')
+      await expect(list.toJSON()).rejects.toThrow('Query failed')
+      await expect(list.toJSONByIds([1])).rejects.toThrow('Query failed')
+      await expect(list.toJSONString()).rejects.toThrow('Query failed')
+      await expect(list.toJSONStringByIds([1])).rejects.toThrow('Query failed')
+      await expect(list.getTotal()).rejects.toThrow('Count failed')
     })
   })
 
@@ -238,6 +302,10 @@ describe('CmsDbListAbstract', () => {
       expect(await list.getByIds()).toEqual([])
       expect(await list.getByIds([])).toEqual([])
       expect(await list.getByIds([0, -3, 1.5, Number.NaN])).toEqual([])
+      expect(await list.toJSONByIds()).toEqual([])
+      expect(await list.toJSONByIds([0, -3])).toEqual([])
+      expect(await list.toJSONStringByIds()).toBe('[]')
+      expect(await list.toJSONStringByIds([])).toBe('[]')
       expect(getDbSpy).not.toHaveBeenCalled()
       expect(findSpy).not.toHaveBeenCalled()
     })
@@ -284,6 +352,25 @@ describe('CmsDbListAbstract', () => {
       expect(second.getOffset()).toBe(0)
       expect(second.getSelect()).toBeUndefined()
       expect(second.getWhereCondition()).toBeUndefined()
+    })
+
+    it('defaults to useCmsDb().cmsDbInstance when databaseInstance is omitted', async () => {
+      const defaultDb = {} as CmsDb
+      const defaultGetSpy = vi.spyOn(useCmsDb().cmsDbInstance, 'get').mockReturnValue(defaultDb)
+      const findSpy = vi.spyOn(CmsDbQuery, 'find').mockResolvedValueOnce([makeRecord({ id: 3 })])
+
+      const list = new TestList()
+      const json = await list.toJSONByIds([3])
+
+      expect(defaultGetSpy).toHaveBeenCalledTimes(1)
+      expect(findSpy).toHaveBeenCalledWith(
+        defaultDb,
+        listTestTable,
+        expect.anything(),
+        { select: undefined },
+        CMS_PERMISSION_ERROR_GROUP
+      )
+      expect(json).toEqual([makeRecord({ id: 3 })])
     })
   })
 })

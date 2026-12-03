@@ -11,6 +11,7 @@ Lớp `CmsDbCreatedOriginAbstract` là **Lớp trừu tượng cơ sở** kế t
 - **Getter nguồn tạo có thu hẹp kiểu** — cung cấp `getCreatedOrigin()`, tự động thu hẹp kiểu trả về thành `string | null` bên trong khối `if (item.hasId())` qua `TFilled`.
 - **Bộ nhớ đệm nguồn tạo theo từng thực thể** — lưu đệm `CmsCreatedOriginItem` đã tải trên từng thực thể và tự động hủy đệm khi `createdOrigin` thay đổi, rỗng/không hợp lệ, không tồn tại trong CSDL hoặc khi gọi `reset()`.
 - **Phương thức tách biệt cho lớp và bản ghi** — cung cấp `getCreatedOriginItem()` để thao tác với thực thể `CmsCreatedOriginItem` đầy đủ và `getCreatedOriginData()` để lấy bản sao bản ghi `CmsCreatedOrigin`.
+- **Tuần tự hóa JSON bất đồng bộ mở rộng** — ghi đè `toJSON()` để tải `getCreatedOriginData()` và gắn thêm thuộc tính `createdOriginData` vào bản sao bản ghi khi tồn tại.
 - **Tự động chuẩn hóa payload** — đăng ký `CmsVerification.normalizeOptionalText` cho `createdOrigin` trong `getCreateValidators()`, chuẩn hóa chuỗi chỉ gồm khoảng trắng hoặc không phải chuỗi thành `null` trong cả `buildCreateValues()` và `buildUpdateValues()`.
 
 ## Các phương thức
@@ -73,6 +74,19 @@ Xóa thực thể `CmsCreatedOriginItem` đang được lưu đệm và gọi `s
 item.reset()
 ```
 
+#### `toJSON`
+
+Trả về bản sao nông của bản ghi thực thể kèm theo thuộc tính `createdOriginData` (`CmsCreatedOrigin`) khi tìm thấy nguồn tạo liên quan, hoặc `undefined` khi bản chụp cục bộ rỗng.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<CmsDbCreatedOriginJson<TData> | undefined>` — Bản sao bản ghi thực thể kèm `createdOriginData` tùy chọn hoặc `undefined`.
+
+```typescript
+const json = await item.toJSON()
+// { ...record, createdOriginData?: CmsCreatedOrigin }
+```
+
 ### Các hook bảo vệ (Protected)
 
 #### `getCreatedOriginCode`
@@ -117,6 +131,11 @@ const values = item.buildCreateValues({
 
 - Kế thừa `CmsDbCodeItemData` (`id`, `systemStatus`, `createdAt`, `updatedAt`, `code`, `name`, `description`).
 - `createdOrigin: string | null` — Mã nguồn tạo hoặc `null`.
+
+### CmsDbCreatedOriginJson
+
+- Kế thừa `TData` (mặc định `CmsDbCodeCreatedOriginItemData`).
+- `createdOriginData?: CmsCreatedOrigin` — Bản chụp bản ghi nguồn tạo liên quan tùy chọn.
 
 ## Hệ thống phân cấp kế thừa
 

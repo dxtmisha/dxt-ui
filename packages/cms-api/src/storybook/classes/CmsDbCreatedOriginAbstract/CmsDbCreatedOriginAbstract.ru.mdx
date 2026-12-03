@@ -11,6 +11,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - **Типобезопасный геттер источника создания** — предоставляет `getCreatedOrigin()`, автоматически сужая возвращаемый тип до `string | null` внутри проверок `if (item.hasId())` через `TFilled`.
 - **Изолированный кэш связанного источника** — кэширует загруженный `CmsCreatedOriginItem` на уровне экземпляра и автоматически сбрасывает кэш при изменении `createdOrigin`, пустом/невалидном коде, отсутствии записи в БД или вызове `reset()`.
 - **Раздельные методы для класса и записи** — предоставляет `getCreatedOriginItem()` для работы с экземпляром `CmsCreatedOriginItem` и `getCreatedOriginData()` для получения клонированного снимка записи `CmsCreatedOrigin`.
+- **Обогащённая асинхронная JSON-сериализация** — переопределяет `toJSON()` для загрузки `getCreatedOriginData()` и добавления поля `createdOriginData` к снимку записи при его наличии.
 - **Автоматическая нормализация payload** — регистрирует `CmsVerification.normalizeOptionalText` для `createdOrigin` в `getCreateValidators()`, преобразуя пробельные и нестроковые значения в `null` в `buildCreateValues()` и `buildUpdateValues()`.
 
 ## Методы
@@ -73,6 +74,19 @@ if (originItem?.hasId()) {
 item.reset()
 ```
 
+#### `toJSON`
+
+Возвращает неглубокую копию записи сущности с загруженным полем `createdOriginData` (`CmsCreatedOrigin`) при наличии связанного источника создания или `undefined`, если локальный снимок пуст.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<CmsDbCreatedOriginJson<TData> | undefined>` — копия записи сущности с необязательным `createdOriginData` или `undefined`.
+
+```typescript
+const json = await item.toJSON()
+// { ...record, createdOriginData?: CmsCreatedOrigin }
+```
+
 ### Защищённые хуки
 
 #### `getCreatedOriginCode`
@@ -117,6 +131,11 @@ const values = item.buildCreateValues({
 
 - Расширяет `CmsDbCodeItemData` (`id`, `systemStatus`, `createdAt`, `updatedAt`, `code`, `name`, `description`).
 - `createdOrigin: string | null` — код источника создания или `null`.
+
+### CmsDbCreatedOriginJson
+
+- Расширяет `TData` (по умолчанию `CmsDbCodeCreatedOriginItemData`).
+- `createdOriginData?: CmsCreatedOrigin` — необязательный снимок связанной записи источника создания.
 
 ## Иерархия наследования
 

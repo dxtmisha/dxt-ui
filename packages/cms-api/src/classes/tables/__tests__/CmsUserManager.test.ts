@@ -225,7 +225,7 @@ describe('CmsUserManager', () => {
 
       expect(await manager.hasById(2)).toBe(true)
       expect(await roleManager.hasById(3)).toBe(true)
-      expect(await permissionManager.hasById(4)).toBe(true)
+      expect(await permissionManager.hasMore()).toBe(true)
       expect(mock.dbInstance.get).toHaveBeenCalledTimes(3)
     })
   })

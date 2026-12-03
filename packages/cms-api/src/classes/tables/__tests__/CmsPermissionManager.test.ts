@@ -1,113 +1,22 @@
+import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { ErrorCenter } from '@dxtmisha/functional-basic'
+
 import { useCmsDb } from '../../../composables/useCmsDb'
 import { registerCmsErrorCauses } from '../../../functions/registerCmsErrorCauses'
 import { CMS_PERMISSION_ERROR_GROUP } from '../../../media/errors/cmsPermissionErrorCauseList'
+import { permissions } from '../../../media/schema/permissions'
 import { CmsDbInstance } from '../../CmsDbInstance'
+import { CmsDbQuery } from '../../CmsDbQuery'
 import { CmsPermissionItem } from '../CmsPermissionItem'
 import { CmsPermissionManager } from '../CmsPermissionManager'
 import {
+  type CmsCreatedOrigin,
   type CmsDb,
+  type CmsDbCreatedOriginJson,
   type CmsPermission,
   CmsSystemStatus
 } from '../../../types/cmsDbTypes'
-import type { CmsPermissionListResult } from '../../../types/cmsPermissionTypes'
-
-interface MockQueryChain {
-  from: ReturnType<typeof vi.fn>
-  innerJoin: ReturnType<typeof vi.fn>
-  where: ReturnType<typeof vi.fn>
-  orderBy: ReturnType<typeof vi.fn>
-  limit: ReturnType<typeof vi.fn>
-  offset: ReturnType<typeof vi.fn>
-  values: ReturnType<typeof vi.fn>
-  set: ReturnType<typeof vi.fn>
-  returning: ReturnType<typeof vi.fn>
-  then: (onFulfilled: (value: unknown) => unknown, onRejected?: (reason: unknown) => unknown) => Promise<unknown>
-}
-
-interface MockDatabasePlan {
-  selectQueue?: unknown[][]
-  insertQueue?: unknown[][]
-  updateQueue?: unknown[][]
-  deleteQueue?: unknown[][]
-}
-
-function createChain(resolveNext: () => unknown): MockQueryChain {
-  let resolved = false
-  let cachedValue: unknown
-
-  const chain: MockQueryChain = {
-    from: vi.fn(() => chain),
-    innerJoin: vi.fn(() => chain),
-    where: vi.fn(() => chain),
-    orderBy: vi.fn(() => chain),
-    limit: vi.fn(() => chain),
-    offset: vi.fn(() => chain),
-    values: vi.fn(() => chain),
-    set: vi.fn(() => chain),
-    returning: vi.fn(() => chain),
-    then: (onFulfilled, onRejected) => {
-      if (!resolved) {
-        resolved = true
-        cachedValue = resolveNext()
-      }
-
-      return Promise.resolve(cachedValue).then(onFulfilled, onRejected)
-    }
-  }
-
-  return chain
-}
-
-function createMockDb(plan: MockDatabasePlan = {}) {
-  const selectQueue = [...(plan.selectQueue ?? [])]
-  const insertQueue = [...(plan.insertQueue ?? [])]
-  const updateQueue = [...(plan.updateQueue ?? [])]
-  const deleteQueue = [...(plan.deleteQueue ?? [])]
-
-  const selectChains: MockQueryChain[] = []
-  const insertChains: MockQueryChain[] = []
-  const updateChains: MockQueryChain[] = []
-  const deleteChains: MockQueryChain[] = []
-
-  const db = {
-    select: vi.fn(() => {
-      const chain = createChain(() => selectQueue.shift() ?? [])
-      selectChains.push(chain)
-      return chain
-    }),
-    insert: vi.fn(() => {
-      const chain = createChain(() => insertQueue.shift() ?? [])
-      insertChains.push(chain)
-      return chain
-    }),
-    update: vi.fn(() => {
-      const chain = createChain(() => updateQueue.shift() ?? [])
-      updateChains.push(chain)
-      return chain
-    }),
-    delete: vi.fn(() => {
-      const chain = createChain(() => deleteQueue.shift() ?? [])
-      deleteChains.push(chain)
-      return chain
-    }),
-    transaction: vi.fn(async (callback: (transaction: unknown) => Promise<unknown>) => callback(db))
-  }
-
-  const dbInstance = new CmsDbInstance()
-  vi.spyOn(dbInstance, 'get').mockReturnValue(db as unknown as CmsDb)
-
-  return {
-    dbInstance,
-    db: db as unknown as CmsDb,
-    raw: db,
-    selectChains,
-    insertChains,
-    updateChains,
-    deleteChains
-  }
-}
 
 function makePermission(overrides: Partial<CmsPermission> = {}): CmsPermission {
   const now = new Date('2026-11-16T10:00:00.000Z')
@@ -124,20 +33,31 @@ function makePermission(overrides: Partial<CmsPermission> = {}): CmsPermission {
   }
 }
 
+function makeCreatedOrigin(overrides: Partial<CmsCreatedOrigin> = {}): CmsCreatedOrigin {
+  const now = new Date('2026-11-16T10:00:00.000Z')
+  return {
+    id: 3,
+    code: 'admin',
+    name: 'Admin',
+    description: 'Admin panel',
+    systemStatus: CmsSystemStatus.active,
+    createdAt: now,
+    updatedAt: now,
+    ...overrides
+  }
+}
+
 describe('CmsPermissionManager', () => {
-  let capturedErrors: Array<{ group?: string, code: string, message?: string }>
+  let mockDb: CmsDb
+  let dbInstance: CmsDbInstance
 
   beforeEach(() => {
     registerCmsErrorCauses()
     ErrorCenter.setIsConsole(false)
-    capturedErrors = []
-    ErrorCenter.addCallback((cause) => {
-      capturedErrors.push({
-        group: cause.group,
-        code: cause.code,
-        message: cause.message
-      })
-    })
+
+    mockDb = {} as CmsDb
+    dbInstance = new CmsDbInstance()
+    vi.spyOn(dbInstance, 'get').mockReturnValue(mockDb)
   })
 
   afterEach(() => {
@@ -147,159 +67,141 @@ describe('CmsPermissionManager', () => {
   })
 
   it('defaults to useCmsDb().cmsDbInstance and accepts custom CmsDbInstance in constructor', async () => {
-    const defaultMock = createMockDb({ selectQueue: [[{ id: 1 }]] })
-    const defaultGetSpy = vi.spyOn(useCmsDb().cmsDbInstance, 'get').mockReturnValue(defaultMock.db)
+    const defaultDb = {} as CmsDb
+    const defaultGetSpy = vi.spyOn(useCmsDb().cmsDbInstance, 'get').mockReturnValue(defaultDb)
+    const countSpy = vi.spyOn(CmsDbQuery, 'count').mockResolvedValue(4)
+
     const defaultManager = new CmsPermissionManager()
+    expect(await defaultManager.getTotal()).toBe(4)
+    expect(defaultGetSpy).toHaveBeenCalled()
+    expect(countSpy).toHaveBeenCalledWith(defaultDb, permissions, undefined, CMS_PERMISSION_ERROR_GROUP)
 
-    expect(await defaultManager.hasById(1)).toBe(true)
-    expect(defaultGetSpy).toHaveBeenCalledTimes(1)
-
-    const mock = createMockDb({ selectQueue: [[{ id: 2 }]] })
-    const customManager = new CmsPermissionManager(mock.dbInstance)
-
-    expect(await customManager.hasById(2)).toBe(true)
-    expect(mock.dbInstance.get).toHaveBeenCalledTimes(1)
+    const customManager = new CmsPermissionManager(dbInstance)
+    expect(await customManager.getTotal()).toBe(4)
+    expect(countSpy).toHaveBeenLastCalledWith(mockDb, permissions, undefined, CMS_PERMISSION_ERROR_GROUP)
   })
 
-  it('creates a permission, normalizes fields, and wraps in CmsPermissionItem', async () => {
-    const created = makePermission({ id: 7, code: 'content:publish', name: 'Publish content', description: null })
-    const mock = createMockDb({
-      insertQueue: [[created]]
-    })
-    const manager = new CmsPermissionManager(mock.dbInstance)
-
-    const result = await manager.create({
-      code: '  content:publish  ',
-      name: '  Publish content  ',
-      description: '   '
-    })
-
-    expectTypeOf(result).toEqualTypeOf<CmsPermissionItem>()
-    expect(result).toBeInstanceOf(CmsPermissionItem)
-    expect(result.getCode()).toBe('content:publish')
-    expect(result.getDescription()).toBeNull()
-    expect(mock.insertChains[0]?.values).toHaveBeenCalledWith({
-      code: 'content:publish',
-      name: 'Publish content',
-      description: null
-    })
-  })
-
-  it('rejects invalid code and name on create via ErrorCenter', async () => {
-    const mock = createMockDb()
-    const manager = new CmsPermissionManager(mock.dbInstance)
-
-    await expect(manager.create({ code: '  ', name: 'Name' })).rejects.toThrow('Valid code is required.')
-    await expect(manager.create({ code: 'has space', name: 'Name' })).rejects.toThrow('Valid code is required.')
-    await expect(manager.create({ code: 'users:read', name: '  ' })).rejects.toThrow('Valid name is required.')
-
-    expect(capturedErrors.map(item => `${item.group}:${item.code}`)).toEqual([
-      'cms-verification:invalidCode',
-      'cms-verification:invalidCode',
-      'cms-verification:invalidName'
-    ])
-    expect(mock.raw.insert).not.toHaveBeenCalled()
-  })
-
-  it('handles hasById, hasByCode, getById, getByCode, getByIds, and getByCodes', async () => {
+  it('queries paginated lists, counts totals, and checks hasMore using limit, offset, select, and systemStatus', async () => {
     const permOne = makePermission({ id: 1, code: 'users:read' })
-    const permTwo = makePermission({ id: 2, code: 'users:create' })
-    const mock = createMockDb({
-      selectQueue: [
-        [{ id: 1 }],
-        [{ id: 1 }],
-        [permOne],
-        [permTwo],
-        [permOne, permTwo],
-        [permOne, permTwo]
-      ]
-    })
-    const manager = new CmsPermissionManager(mock.dbInstance)
+    const selectFields = { id: permissions.id, code: permissions.code }
+    const findSpy = vi.spyOn(CmsDbQuery, 'find')
+      .mockResolvedValueOnce([permOne])
+      .mockResolvedValueOnce([{ id: 2 }])
+      .mockResolvedValueOnce([])
+    const countSpy = vi.spyOn(CmsDbQuery, 'count').mockResolvedValueOnce(12)
 
-    expect(await manager.hasById(0)).toBe(false)
-    expect(await manager.hasByCode('   ')).toBe(false)
-    expect(await manager.getById(-1)).toBeUndefined()
-    expect(await manager.getByCode('   ')).toBeUndefined()
+    const manager = new CmsPermissionManager(dbInstance)
+      .setLimit(500)
+      .setOffset(-5)
+      .setSelect(selectFields)
+      .setSystemStatus(CmsSystemStatus.active)
+      .addWhereCondition(eq(permissions.code, 'users:read'))
+
+    expect(manager.getLimit()).toBe(200)
+    expect(manager.getOffset()).toBe(0)
+    expect(manager.getSelect()).toBe(selectFields)
+    expect(manager.getSystemStatus()).toBe(CmsSystemStatus.active)
+    expect(manager.getWhereCondition()).toBeDefined()
+
+    const items = await manager.getList()
+    expectTypeOf(items).toEqualTypeOf<CmsPermissionItem[]>()
+    expect(items).toHaveLength(1)
+    expect(items[0]).toBeInstanceOf(CmsPermissionItem)
+    expect(items[0]?.getCode()).toBe('users:read')
+    expect(findSpy).toHaveBeenNthCalledWith(
+      1,
+      mockDb,
+      permissions,
+      expect.anything(),
+      {
+        select: selectFields,
+        limit: 200,
+        offset: 0
+      },
+      CMS_PERMISSION_ERROR_GROUP
+    )
+
+    expect(await manager.getTotal()).toBe(12)
+    expect(countSpy).toHaveBeenCalledWith(
+      mockDb,
+      permissions,
+      expect.anything(),
+      CMS_PERMISSION_ERROR_GROUP
+    )
+
+    expect(await manager.hasMore()).toBe(true)
+    expect(findSpy).toHaveBeenNthCalledWith(
+      2,
+      mockDb,
+      permissions,
+      expect.anything(),
+      {
+        select: { id: permissions.id },
+        limit: 1,
+        offset: 200
+      },
+      CMS_PERMISSION_ERROR_GROUP
+    )
+
+    expect(await manager.hasMore()).toBe(false)
+  })
+
+  it('loads permissions by valid IDs, serializes with createdOriginData, and skips querying on empty/invalid IDs', async () => {
+    const permOne = makePermission({ id: 1, code: 'users:read', createdOrigin: 'admin' })
+    const permTwo = makePermission({ id: 2, code: 'users:create', createdOrigin: null })
+    const adminOrigin = makeCreatedOrigin({ id: 3, code: 'admin', name: 'Admin Panel' })
+    const findSpy = vi.spyOn(CmsDbQuery, 'find')
+      .mockResolvedValueOnce([permOne, permTwo])
+      .mockResolvedValueOnce([permOne, permTwo])
+    vi.spyOn(CmsDbQuery, 'findOne').mockResolvedValueOnce(adminOrigin)
+    const manager = new CmsPermissionManager(dbInstance)
+
     expect(await manager.getByIds([0, -2])).toEqual([])
-    expect(await manager.getByCodes(['  '])).toEqual([])
-    expect(mock.raw.select).not.toHaveBeenCalled()
+    expect(findSpy).not.toHaveBeenCalled()
 
-    expect(await manager.hasById(1)).toBe(true)
-    expect(await manager.hasByCode(' users:read ')).toBe(true)
+    const items = await manager.getByIds([1, 2, 1])
+    expect(items).toHaveLength(2)
+    expect(items[0]).toBeInstanceOf(CmsPermissionItem)
+    expect(items.map(item => item.getId())).toEqual([1, 2])
+    expect(findSpy).toHaveBeenCalledWith(
+      mockDb,
+      permissions,
+      expect.anything(),
+      { select: undefined },
+      CMS_PERMISSION_ERROR_GROUP
+    )
 
-    const byId = await manager.getById(1)
-    const byCode = await manager.getByCode(' users:create ')
-    const byIds = await manager.getByIds([1, 2])
-    const byCodes = await manager.getByCodes([' users:read ', 'users:create'])
+    // Wrapped items inherit the manager's injected CmsDbInstance
+    const hasSpy = vi.spyOn(CmsDbQuery, 'has').mockResolvedValueOnce(true)
+    expect(await items[0]?.existsInDatabase()).toBe(true)
+    expect(hasSpy).toHaveBeenCalledWith(
+      mockDb,
+      permissions,
+      expect.anything(),
+      CMS_PERMISSION_ERROR_GROUP
+    )
 
-    expect(byId?.getData()).toEqual(permOne)
-    expect(byCode?.getData()).toEqual(permTwo)
-    expect(byIds.map(item => item.getId())).toEqual([1, 2])
-    expect(byCodes.map(item => item.getCode())).toEqual(['users:read', 'users:create'])
+    // toJSONByIds preserves CmsDbCreatedOriginJson type and includes createdOriginData
+    const json = await manager.toJSONByIds([1, 2])
+    expectTypeOf(json).toEqualTypeOf<CmsDbCreatedOriginJson<CmsPermission>[]>()
+    expect(json).toEqual([
+      {
+        ...permOne,
+        createdOriginData: adminOrigin
+      },
+      permTwo
+    ])
   })
 
-  it('lists paginated permissions with filters and clamps limit/offset', async () => {
-    const permOne = makePermission({ id: 1, code: 'users:read' })
-    const mock = createMockDb({
-      selectQueue: [
-        [{ count: 1 }],
-        [permOne],
-        [{ count: 0 }]
-      ]
-    })
-    const manager = new CmsPermissionManager(mock.dbInstance)
+  it('isolates filter and pagination state across independent manager instances', () => {
+    const first = new CmsPermissionManager(dbInstance)
+    const second = new CmsPermissionManager(dbInstance)
 
-    const result = await manager.getList({
-      search: 'users',
-      roleCode: 'admin',
-      limit: 500,
-      offset: -5
-    })
+    first.setLimit(5).setOffset(10).setSystemStatus(CmsSystemStatus.blocked)
 
-    expectTypeOf(result).toEqualTypeOf<CmsPermissionListResult>()
-    expect(result.total).toBe(1)
-    expect(result.limit).toBe(200)
-    expect(result.offset).toBe(0)
-    expect(result.items).toHaveLength(1)
-    expect(result.items[0]).toBeInstanceOf(CmsPermissionItem)
-
-    const empty = await manager.getList({ limit: 0 })
-    expect(empty).toEqual({
-      items: [],
-      total: 0,
-      limit: 1,
-      offset: 0,
-      hasMore: false
-    })
-  })
-
-  it('delegates update and delete by ID and routes DB failures through ErrorCenter', async () => {
-    const existing = makePermission({ id: 3, name: 'Old' })
-    const updated = makePermission({ id: 3, name: 'New' })
-    const mock = createMockDb({
-      selectQueue: [
-        [existing],
-        [updated],
-        [existing],
-        []
-      ],
-      updateQueue: [[{ id: 3 }]],
-      deleteQueue: [[{ id: 3 }]]
-    })
-    const manager = new CmsPermissionManager(mock.dbInstance)
-
-    const updatedItem = await manager.update(3, { name: 'New' })
-    expect(updatedItem?.getName()).toBe('New')
-    expect(await manager.delete(3)).toBe(true)
-    expect(await manager.delete(999)).toBe(false)
-
-    vi.spyOn(mock.raw, 'insert').mockImplementation(() => {
-      throw new Error('Insert failed')
-    })
-    await expect(manager.create({ code: 'a:b', name: 'AB' })).rejects.toThrow('Failed to create CMS permission.')
-    expect(capturedErrors[0]).toMatchObject({
-      group: CMS_PERMISSION_ERROR_GROUP,
-      code: 'create'
-    })
+    expect(second.getLimit()).toBe(20)
+    expect(second.getOffset()).toBe(0)
+    expect(second.getSystemStatus()).toBeUndefined()
+    expect(second.getWhereCondition()).toBeUndefined()
   })
 })

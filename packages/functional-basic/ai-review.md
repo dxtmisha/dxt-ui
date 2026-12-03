@@ -217,3 +217,4 @@ setElementItemDataset
 setElementItemDataset
 roundDecimal
 toNumberOrUndefined
+getObjectWithoutKeys

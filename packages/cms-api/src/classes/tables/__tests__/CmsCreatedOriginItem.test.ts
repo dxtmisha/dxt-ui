@@ -61,7 +61,7 @@ describe('CmsCreatedOriginItem', () => {
   })
 
   describe('Getters, type narrowing & immutability', () => {
-    it('supports empty drafts and exposes cloned snapshots with hasId() type narrowing', () => {
+    it('supports empty drafts and exposes cloned snapshots with hasId() type narrowing', async () => {
       const emptyItem = new CmsCreatedOriginItem(undefined, dbInstance)
       expect(emptyItem.hasId()).toBe(false)
       expect(emptyItem.getId()).toBeUndefined()
@@ -70,7 +70,7 @@ describe('CmsCreatedOriginItem', () => {
       expect(emptyItem.getDescription()).toBeUndefined()
       expect(emptyItem.getSystemStatus()).toBeUndefined()
       expect(emptyItem.getData()).toBeUndefined()
-      expect(emptyItem.toJSONString()).toBe('{}')
+      expect(await emptyItem.toJSONString()).toBe('{}')
 
       const data = makeCreatedOrigin()
       const item = new CmsCreatedOriginItem(data, dbInstance)
@@ -83,7 +83,7 @@ describe('CmsCreatedOriginItem', () => {
       expect(item.getSystemStatus()).toBe(CmsSystemStatus.active)
       expect(item.getCreatedAt()).toEqual(data.createdAt)
       expect(item.getUpdatedAt()).toEqual(data.updatedAt)
-      expect(item.toJSONString()).toBe(JSON.stringify(data))
+      expect(await item.toJSONString()).toBe(JSON.stringify(data))
 
       if (item.hasId()) {
         expectTypeOf(item.getId()).toEqualTypeOf<number>()

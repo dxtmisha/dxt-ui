@@ -8,6 +8,7 @@ import { CMS_DB_ERROR_GROUP } from '../../media/errors/cmsDbErrorCauseList'
 import { CMS_PERMISSION_ERROR_GROUP } from '../../media/errors/cmsPermissionErrorCauseList'
 import { cmsSchema } from '../../media/schema/cmsSchema'
 import { permissions } from '../../media/schema/permissions'
+import { rolePermissions } from '../../media/schema/rolePermissions'
 import type { CmsDbExecutor } from '../../types/cmsDbTypes'
 
 const { drizzleMock, postgresMock } = vi.hoisted(() => ({
@@ -638,6 +639,93 @@ describe('CmsDbQuery', () => {
       expect(capturedErrors).toEqual([
         { group: CMS_DB_ERROR_GROUP, code: 'delete' },
         { group: CMS_PERMISSION_ERROR_GROUP, code: 'delete' }
+      ])
+    })
+  })
+
+  describe('findByRelation', () => {
+    it('returns empty array without querying DB when sourceId is not a positive integer', async () => {
+      const selectMock = vi.fn()
+      const executor = { select: selectMock } as unknown as CmsDbExecutor
+
+      for (const invalidSourceId of [0, -5, 1.5, Number.NaN]) {
+        expect(await CmsDbQuery.findByRelation(executor, {
+          relationTable: rolePermissions,
+          sourceColumn: rolePermissions.roleId,
+          sourceId: invalidSourceId,
+          targetColumn: rolePermissions.permissionId,
+          targetTable: permissions
+        })).toEqual([])
+      }
+
+      expect(selectMock).not.toHaveBeenCalled()
+    })
+
+    it('joins relationTable with targetTable, supports default and custom orderBy, and unwraps records', async () => {
+      const firstRecord = { id: 10, code: 'users:read' }
+      const secondRecord = { id: 11, code: 'users:create' }
+      const orderByMock = vi.fn()
+        .mockResolvedValueOnce([{ record: firstRecord }, { record: secondRecord }])
+        .mockResolvedValueOnce([{ record: secondRecord }])
+      const whereMock = vi.fn(() => ({ orderBy: orderByMock }))
+      const innerJoinMock = vi.fn(() => ({ where: whereMock }))
+      const fromMock = vi.fn(() => ({ innerJoin: innerJoinMock }))
+      const selectMock = vi.fn(() => ({ from: fromMock }))
+      const executor = { select: selectMock } as unknown as CmsDbExecutor
+
+      const defaultList = await CmsDbQuery.findByRelation(executor, {
+        relationTable: rolePermissions,
+        sourceColumn: rolePermissions.roleId,
+        sourceId: 2,
+        targetColumn: rolePermissions.permissionId,
+        targetTable: permissions
+      })
+
+      expect(defaultList).toEqual([firstRecord, secondRecord])
+      expect(selectMock).toHaveBeenCalledWith({ record: permissions })
+      expect(fromMock).toHaveBeenCalledWith(rolePermissions)
+      expect(innerJoinMock).toHaveBeenCalledWith(permissions, expect.anything())
+      expect(whereMock).toHaveBeenCalledWith(expect.anything())
+      expect(orderByMock).toHaveBeenCalledTimes(1)
+
+      const customOrder = desc(permissions.code)
+      const orderedList = await CmsDbQuery.findByRelation(executor, {
+        relationTable: rolePermissions,
+        sourceColumn: rolePermissions.roleId,
+        sourceId: 2,
+        targetColumn: rolePermissions.permissionId,
+        targetTable: permissions,
+        orderBy: customOrder
+      })
+
+      expect(orderedList).toEqual([secondRecord])
+      expect(orderByMock).toHaveBeenNthCalledWith(2, customOrder)
+    })
+
+    it('routes findByRelation query failures through ErrorCenterThrow with default and custom error groups', async () => {
+      const orderByMock = vi.fn().mockRejectedValue(new Error('relation read failed'))
+      const whereMock = vi.fn(() => ({ orderBy: orderByMock }))
+      const innerJoinMock = vi.fn(() => ({ where: whereMock }))
+      const fromMock = vi.fn(() => ({ innerJoin: innerJoinMock }))
+      const selectMock = vi.fn(() => ({ from: fromMock }))
+      const executor = { select: selectMock } as unknown as CmsDbExecutor
+
+      const options = {
+        relationTable: rolePermissions,
+        sourceColumn: rolePermissions.roleId,
+        sourceId: 2,
+        targetColumn: rolePermissions.permissionId,
+        targetTable: permissions
+      }
+
+      await expect(CmsDbQuery.findByRelation(executor, options)).rejects.toThrow(ErrorCenterError)
+      await expect(
+        CmsDbQuery.findByRelation(executor, options, CMS_PERMISSION_ERROR_GROUP)
+      ).rejects.toThrow(ErrorCenterError)
+
+      expect(capturedErrors).toEqual([
+        { group: CMS_DB_ERROR_GROUP, code: 'read' },
+        { group: CMS_PERMISSION_ERROR_GROUP, code: 'read' }
       ])
     })
   })

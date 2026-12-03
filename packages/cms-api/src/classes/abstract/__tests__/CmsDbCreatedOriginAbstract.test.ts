@@ -14,6 +14,7 @@ import {
   type CmsCreatedOrigin,
   type CmsDb,
   type CmsDbCodeCreatedOriginItemData,
+  type CmsDbCreatedOriginJson,
   CmsSystemStatus
 } from '../../../types/cmsDbTypes'
 
@@ -191,6 +192,56 @@ describe('CmsDbCreatedOriginAbstract', () => {
       expect(await invalidCodeItem.getCreatedOriginData()).toBeUndefined()
       expect(getDbSpy).not.toHaveBeenCalled()
       expect(findOneSpy).not.toHaveBeenCalled()
+    })
+
+    it('includes resolved createdOriginData in toJSON() and toJSONString() and omits it when empty or unresolved', async () => {
+      const adminOrigin = makeOriginRecord({ id: 3, code: 'admin', name: 'Admin Panel' })
+      const findOneSpy = vi.spyOn(CmsDbQuery, 'findOne')
+        .mockResolvedValueOnce(adminOrigin)
+        .mockResolvedValueOnce(undefined)
+
+      const emptyItem = new TestCreatedOriginEntity(undefined, dbInstance)
+      expect(await emptyItem.toJSON()).toBeUndefined()
+      expect(await emptyItem.toJSONString()).toBe('{}')
+      expect(findOneSpy).not.toHaveBeenCalled()
+
+      const record = makeRecord({ createdOrigin: 'admin' })
+      const item = new TestCreatedOriginEntity(record, dbInstance)
+      const json = await item.toJSON()
+
+      expectTypeOf(json).toEqualTypeOf<CmsDbCreatedOriginJson<CmsDbCodeCreatedOriginItemData> | undefined>()
+      expect(json).toEqual({
+        ...record,
+        createdOriginData: adminOrigin
+      })
+      expect(await item.toJSONString()).toBe(JSON.stringify({
+        ...record,
+        createdOriginData: adminOrigin
+      }))
+      expect(findOneSpy).toHaveBeenCalledTimes(1)
+
+      // Mutating createdOriginData snapshot does not mutate cached origin item
+      if (json?.createdOriginData) {
+        json.createdOriginData.name = 'Mutated'
+      }
+      expect((await item.toJSON())?.createdOriginData?.name).toBe('Admin Panel')
+      expect(findOneSpy).toHaveBeenCalledTimes(1)
+
+      // Null createdOrigin omits createdOriginData without hitting DB
+      const nullRecord = makeRecord({ createdOrigin: null })
+      const nullItem = new TestCreatedOriginEntity(nullRecord, dbInstance)
+      const nullJson = await nullItem.toJSON()
+      expect(nullJson).toEqual(nullRecord)
+      expect(nullJson && 'createdOriginData' in nullJson).toBe(false)
+      expect(findOneSpy).toHaveBeenCalledTimes(1)
+
+      // Missing createdOrigin in DB omits createdOriginData
+      const missingRecord = makeRecord({ createdOrigin: 'missing' })
+      const missingItem = new TestCreatedOriginEntity(missingRecord, dbInstance)
+      const missingJson = await missingItem.toJSON()
+      expect(missingJson).toEqual(missingRecord)
+      expect(missingJson && 'createdOriginData' in missingJson).toBe(false)
+      expect(findOneSpy).toHaveBeenCalledTimes(2)
     })
   })
 

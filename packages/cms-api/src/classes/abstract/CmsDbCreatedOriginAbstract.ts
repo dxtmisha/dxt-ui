@@ -5,6 +5,7 @@ import type {
   CmsCodeCreatedOriginTable,
   CmsCreatedOrigin,
   CmsDbCodeCreatedOriginItemData,
+  CmsDbCreatedOriginJson,
   CmsDbUpdateValidator
 } from '../../types/cmsDbTypes'
 
@@ -81,6 +82,31 @@ export abstract class CmsDbCreatedOriginAbstract<
     this.createdOriginItem = undefined
 
     return super.reset()
+  }
+
+  /**
+   * Returns a plain object representation of the entity record including the resolved `createdOriginData` snapshot when available.
+   *
+   * Возвращает объект с данными записи сущности, включая загруженный снимок `createdOriginData` при его наличии.
+   * @returns Entity record snapshot with optional `createdOriginData` or undefined / Копия записи сущности с необязательным `createdOriginData` или undefined
+   */
+  override async toJSON(): Promise<CmsDbCreatedOriginJson<TData> | undefined> {
+    const data = await super.toJSON()
+
+    if (!data) {
+      return undefined
+    }
+
+    const createdOriginData = await this.getCreatedOriginData()
+
+    if (createdOriginData !== undefined) {
+      return {
+        ...data,
+        createdOriginData
+      }
+    }
+
+    return data
   }
 
   /**

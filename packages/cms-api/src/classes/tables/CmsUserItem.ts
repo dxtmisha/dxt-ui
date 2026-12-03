@@ -24,7 +24,7 @@ import { users } from '../../media/schema/users'
 import { CmsDbItemAbstract } from '../abstract/temp/CmsDbItemAbstract'
 import { CmsDbQuery } from '../CmsDbQuery'
 import { CmsPermissionItem } from './CmsPermissionItem'
-import { CmsRoleItem } from './CmsRoleItem'
+import { CmsRoleItem } from './temp/CmsRoleItem'
 import { CmsVerification } from '../CmsVerification'
 import type { CmsDbInstance } from '../CmsDbInstance'
 import type {

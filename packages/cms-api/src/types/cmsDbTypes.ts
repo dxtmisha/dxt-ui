@@ -2,6 +2,7 @@ import type { SQL } from 'drizzle-orm'
 import type { PgColumn, PgTable, SelectedFields } from 'drizzle-orm/pg-core'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import type { Sql } from 'postgres'
+import type { CmsDbInstance } from '../classes/CmsDbInstance'
 import type {
   cmsSchema,
   createdOrigins,
@@ -126,6 +127,19 @@ export interface CmsDbCodeItemData extends CmsDbCodeData {
 export interface CmsDbCodeCreatedOriginItemData extends CmsDbCodeItemData {
   /** Creation origin code or null / Код источника создания или null */
   createdOrigin: string | null
+}
+
+/** Plain JSON object type produced by a CMS entity item's `toJSON()` method / Тип JSON-объекта, возвращаемого методом `toJSON()` экземпляра сущности CMS */
+export type CmsDbItemJson<
+  TItem extends { toJSON(): Promise<unknown> }
+> = NonNullable<Awaited<ReturnType<TItem['toJSON']>>>
+
+/** JSON representation of a CMS created-origin entity including optional related origin record / JSON-представление сущности CMS с источником создания и необязательной записью связанного источника */
+export type CmsDbCreatedOriginJson<
+  TData extends CmsDbCodeCreatedOriginItemData = CmsDbCodeCreatedOriginItemData
+> = TData & {
+  /** Related created origin record snapshot / Копия записи связанного источника создания */
+  createdOriginData?: CmsCreatedOrigin
 }
 
 /** Base input payload for creating a CMS code entity / Базовые входные данные для создания сущности CMS с кодом */
@@ -263,6 +277,62 @@ export interface CmsDbFindOptions {
   limit?: number
   /** Number of records to skip / Количество пропускаемых записей */
   offset?: number
+}
+
+/** Options for querying target table records through a junction relation table / Параметры выборки записей целевой таблицы через связующую таблицу */
+export interface CmsDbRelationFindOptions<
+  TTargetTable extends CmsIdTable = CmsIdTable
+> {
+  /** Junction relation table schema / Схема связующей таблицы */
+  relationTable: PgTable
+  /** Source identifier column on the junction table / Колонка идентификатора исходной сущности в связующей таблице */
+  sourceColumn: PgColumn
+  /** Source entity identifier value / Значение идентификатора исходной сущности */
+  sourceId: number
+  /** Target identifier column on the junction table / Колонка идентификатора целевой сущности в связующей таблице */
+  targetColumn: PgColumn
+  /** Target table schema / Схема целевой таблицы */
+  targetTable: TTargetTable
+  /** Optional SQL order-by expression or list; defaults to ascending target table ID / Необязательное SQL-выражение сортировки; по умолчанию по возрастанию ID целевой таблицы */
+  orderBy?: SQL | readonly SQL[]
+}
+
+/** Constructor signature for CMS entity item wrappers / Сигнатура конструктора обёртки записи сущности CMS */
+export type CmsDbItemConstructor<
+  TRecord extends CmsDbIdData,
+  TItem
+> = new (
+  data?: Partial<TRecord>,
+  databaseInstance?: CmsDbInstance
+) => TItem
+
+/** Options for loading and caching related entity items through a junction table / Параметры загрузки и кэширования связанных экземпляров сущностей через связующую таблицу */
+export interface CmsDbRelationItemsOptions<
+  TTargetTable extends CmsIdTable,
+  TItem
+> {
+  /** Cache key identifying the relation on this item / Ключ кэша для идентификации связи в экземпляре */
+  key: string
+  /** Junction relation table schema / Схема связующей таблицы */
+  relationTable: PgTable
+  /** Source identifier column on the junction table / Колонка идентификатора исходной сущности в связующей таблице */
+  sourceColumn: PgColumn
+  /** Target identifier column on the junction table / Колонка идентификатора целевой сущности в связующей таблице */
+  targetColumn: PgColumn
+  /** Target table schema / Схема целевой таблицы */
+  targetTable: TTargetTable
+  /** Entity item constructor used to wrap each target record / Конструктор обёртки сущности для каждой целевой записи */
+  ItemClass: CmsDbItemConstructor<TTargetTable['$inferSelect'] & CmsDbIdData, TItem>
+  /** Optional SQL order-by expression or list; defaults to ascending target table ID / Необязательное SQL-выражение сортировки; по умолчанию по возрастанию ID целевой таблицы */
+  orderBy?: SQL | readonly SQL[]
+}
+
+/** Cached related items entry scoped to an entity identifier / Запись кэша связанных элементов, привязанная к идентификатору сущности */
+export interface CmsDbRelationCacheEntry<TItem = unknown> {
+  /** Entity identifier for which the relation was loaded / Идентификатор сущности, для которой была загружена связь */
+  id: number
+  /** Cached list of related item instances / Кэшированный список связанных экземпляров */
+  items: TItem[]
 }
 
 /** Options for seeding default or custom CMS records / Опции инициализации стандартных или пользовательских записей CMS */

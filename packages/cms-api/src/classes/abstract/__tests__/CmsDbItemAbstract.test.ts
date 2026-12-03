@@ -8,10 +8,12 @@ import { CMS_PERMISSION_ERROR_GROUP } from '../../../media/errors/cmsPermissionE
 import { CMS_VERIFICATION_ERROR_GROUP } from '../../../media/errors/cmsVerificationErrorCauseList'
 import { CmsDbInstance } from '../../CmsDbInstance'
 import { CmsDbQuery } from '../../CmsDbQuery'
+import { CmsDbRelation } from '../../CmsDbRelation'
 import { CmsDbItemAbstract } from '../CmsDbItemAbstract'
 import {
   type CmsDb,
   type CmsDbIdData,
+  type CmsDbRelationItemsOptions,
   type CmsDbUpdateValidator,
   CmsSystemStatus
 } from '../../../types/cmsDbTypes'
@@ -24,6 +26,11 @@ const testItemsTable = pgTable('test_items', {
   sortOrder: integer('sort_order').notNull().default(0),
   isEnabled: boolean('is_enabled').notNull().default(true),
   systemStatus: text('system_status').$type<CmsSystemStatus>().notNull().default(CmsSystemStatus.active)
+})
+
+const testRelationTable = pgTable('test_item_links', {
+  sourceId: integer('source_id').notNull(),
+  targetId: integer('target_id').notNull()
 })
 
 interface TestItemRecord extends CmsDbIdData {
@@ -77,6 +84,14 @@ class TestDbItem extends CmsDbItemAbstract<
 
   exposeWhereId(id?: number): SQL {
     return this.getWhereId(id)
+  }
+
+  exposeRelationInstance(): CmsDbRelation | undefined {
+    return this.relation
+  }
+
+  exposeGetRelation(): CmsDbRelation {
+    return this.getRelation()
   }
 
   protected override getCreateValidators(): Record<string, CmsDbUpdateValidator> {
@@ -149,7 +164,7 @@ describe('CmsDbItemAbstract', () => {
   })
 
   describe('Standard functional requirements (Happy path, lifecycle & type narrowing)', () => {
-    it('initializes empty or populated snapshots and narrows types via hasData() and hasId()', () => {
+    it('initializes empty or populated snapshots and narrows types via hasData() and hasId()', async () => {
       const emptyItem = new TestDbItem(undefined, dbInstance)
       expect(emptyItem.exposeHasData()).toBe(false)
       expect(emptyItem.hasId()).toBe(false)
@@ -157,10 +172,8 @@ describe('CmsDbItemAbstract', () => {
       expect(emptyItem.getId()).toBeUndefined()
       expect(emptyItem.getData()).toBeUndefined()
       expect(emptyItem.exposeChangedData()).toBeUndefined()
-      expect(emptyItem.toJSON()).toBeUndefined()
-      expect(emptyItem.toJSONString()).toBe('{}')
-      expect(JSON.stringify({ item: emptyItem })).toBe('{}')
-      expect(JSON.stringify([emptyItem])).toBe('[null]')
+      expect(await emptyItem.toJSON()).toBeUndefined()
+      expect(await emptyItem.toJSONString()).toBe('{}')
 
       const record = makeRecord()
       const filledItem = new TestDbItem(record, dbInstance)
@@ -171,10 +184,8 @@ describe('CmsDbItemAbstract', () => {
       expect(filledItem.getData()).toEqual(record)
       expect(filledItem.getData()).not.toBe(record)
       expect(filledItem.exposeChangedData()).toBeUndefined()
-      expect(filledItem.toJSON()).toEqual(record)
-      expect(filledItem.toJSONString()).toBe(JSON.stringify(record))
-      expect(JSON.stringify(filledItem)).toBe(JSON.stringify(record))
-      expect(JSON.stringify({ item: filledItem })).toBe(JSON.stringify({ item: record }))
+      expect(await filledItem.toJSON()).toEqual(record)
+      expect(await filledItem.toJSONString()).toBe(JSON.stringify(record))
 
       if (filledItem.exposeHasData()) {
         expectTypeOf(filledItem.getData()).toEqualTypeOf<TestItemRecord>()
@@ -588,7 +599,7 @@ describe('CmsDbItemAbstract', () => {
   })
 
   describe('Immutability, security boundaries, multilingual data, and instance isolation', () => {
-    it('strips prototype pollution keys in setData() without polluting Object.prototype', () => {
+    it('strips prototype pollution keys in setData() without polluting Object.prototype', async () => {
       const item = new TestDbItem({ id: 10, name: 'Safe Initial' }, dbInstance)
       const maliciousUpdate = JSON.parse(
         '{"__proto__":{"polluted":true},"constructor":{"prototype":{"polluted":true}},"prototype":{"polluted":true},"name":"Safe Update"}'
@@ -596,7 +607,7 @@ describe('CmsDbItemAbstract', () => {
 
       item.setData(maliciousUpdate)
       expect(item.getData()).toStrictEqual({ id: 10, name: 'Safe Update' })
-      expect(item.toJSONString()).toBe('{"id":10,"name":"Safe Update"}')
+      expect(await item.toJSONString()).toBe('{"id":10,"name":"Safe Update"}')
       expect(({} as Record<string, unknown>).polluted).toBeUndefined()
     })
 
@@ -625,7 +636,7 @@ describe('CmsDbItemAbstract', () => {
       expect(patch.name).toBe('Patched')
     })
 
-    it('preserves Cyrillic, Vietnamese diacritics, CJK, and Emoji values accurately', () => {
+    it('preserves Cyrillic, Vietnamese diacritics, CJK, and Emoji values accurately', async () => {
       const item = new TestDbItem(undefined, dbInstance)
       item.setData({
         code: 'vn_role',
@@ -638,7 +649,7 @@ describe('CmsDbItemAbstract', () => {
         name: 'Nguyễn Привет 你好 🚀',
         description: 'Học tiếng Việt 👨‍👩‍👧‍👦'
       })
-      expect(JSON.parse(item.toJSONString())).toEqual(item.getData())
+      expect(JSON.parse(await item.toJSONString())).toEqual(item.getData())
     })
 
     it('keeps state completely isolated across independent item instances and works safely with default SSR databaseInstance', () => {
@@ -656,6 +667,60 @@ describe('CmsDbItemAbstract', () => {
       expect(defaultInstanceItem.hasId()).toBe(true)
       expect(defaultInstanceItem.getId()).toBe(3)
       expect(defaultInstanceItem.getName()).toBe('SSR Default')
+    })
+
+    it('lazily initializes CmsDbRelation on first getRelation() call and resets its cache on load()/reload()/reset()', async () => {
+      const childOne = makeRecord({ id: 101, name: 'Child One' })
+      const childTwo = makeRecord({ id: 102, name: 'Child Two' })
+      const childThree = makeRecord({ id: 103, name: 'Child Three' })
+      const findByRelationSpy = vi.spyOn(CmsDbQuery, 'findByRelation')
+        .mockResolvedValueOnce([childOne, childTwo])
+        .mockResolvedValueOnce([childThree])
+      vi.spyOn(CmsDbQuery, 'findOne').mockResolvedValueOnce(makeRecord({ id: 10, name: 'Reloaded' }))
+
+      const relationOptions: CmsDbRelationItemsOptions<typeof testItemsTable, TestDbItem> = {
+        key: 'children',
+        relationTable: testRelationTable,
+        sourceColumn: testRelationTable.sourceId,
+        targetColumn: testRelationTable.targetId,
+        targetTable: testItemsTable,
+        ItemClass: TestDbItem
+      }
+
+      // Relation helper is NOT initialized on construction or reset()
+      const parentItem = new TestDbItem(makeRecord({ id: 10 }), dbInstance)
+      expect(parentItem.exposeRelationInstance()).toBeUndefined()
+      parentItem.reset()
+      expect(parentItem.exposeRelationInstance()).toBeUndefined()
+
+      // Loading does not eagerly initialize relation helper either
+      await parentItem.load(10)
+      expect(parentItem.exposeRelationInstance()).toBeUndefined()
+
+      // First getRelation() initializes and memoizes a single CmsDbRelation instance
+      const relation = parentItem.exposeGetRelation()
+      expect(relation).toBeInstanceOf(CmsDbRelation)
+      expect(parentItem.exposeGetRelation()).toBe(relation)
+
+      const firstResult = await relation.getItems(relationOptions)
+      expect(firstResult.map(child => child.getId())).toEqual([101, 102])
+      expect(relation.has('children')).toBe(true)
+      expect(findByRelationSpy).toHaveBeenCalledTimes(1)
+
+      // reload() clears relation cache via relation.reset()
+      vi.spyOn(CmsDbQuery, 'findOne').mockResolvedValueOnce(makeRecord({ id: 10, name: 'Reloaded Again' }))
+      await parentItem.reload()
+      expect(relation.has('children')).toBe(false)
+
+      const reloadedResult = await relation.getItems(relationOptions)
+      expect(reloadedResult.map(child => child.getId())).toEqual([103])
+      expect(findByRelationSpy).toHaveBeenCalledTimes(2)
+
+      // reset() clears relation cache
+      parentItem.reset()
+      expect(relation.has('children')).toBe(false)
+      expect(await relation.getItems(relationOptions)).toEqual([])
+      expect(findByRelationSpy).toHaveBeenCalledTimes(2)
     })
   })
 })
