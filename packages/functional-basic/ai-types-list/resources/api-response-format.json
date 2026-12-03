@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/api-response-format.md",
+  "md5": "1c6af84951da09671ff85d2a3f98fdff",
+  "name": "API Format and Error Specification",
+  "description": "Standards for API requests, response unwrapping, error envelopes, and success checks across backend contracts and client mocks."
+}

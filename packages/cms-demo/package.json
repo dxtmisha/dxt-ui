@@ -30,5 +30,6 @@
     "nitropack": "*",
     "vue": "*",
     "vue-router": "*"
-  }
+  },
+  "ui-priority": 700
 }

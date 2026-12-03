@@ -32,13 +32,13 @@
     "./types/**/*.d.ts": "./dist/**/*.d.ts"
   },
   "dependencies": {
-    "@dxtmisha/constructor": ">=2.1.0",
-    "@dxtmisha/d1": ">=0.119.1",
+    "@dxtmisha/constructor": ">=2.2.0",
+    "@dxtmisha/d1": ">=0.119.2",
     "@dxtmisha/figma": ">=0.1.5",
     "@dxtmisha/figma-code": ">=0.1.5",
     "@dxtmisha/figma-ref": ">=0.1.4",
-    "@dxtmisha/functional": ">=2.5.0",
-    "@dxtmisha/functional-basic": ">=2.2.1",
+    "@dxtmisha/functional": ">=2.6.0",
+    "@dxtmisha/functional-basic": ">=2.3.0",
     "vue": ">=3.5.46"
   },
   "devDependencies": {},

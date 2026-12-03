@@ -1,10 +1,11 @@
-// md5:344583478c1d2cc481180746b9d10b5b true
+// md5:0e12cbd7618ad2ff38dfedfadf64078c true
 export type MaskPropsToken = {
     visible?: boolean;
     visiblePartly?: boolean;
     align?: 'center' | 'left' | 'right';
     dir?: 'ltr' | 'rtl';
 };
+/** Basic properties for Mask @keywords mask props formatting validation */
 export type MaskPropsBasic = {
     /** Field name */
     name?: string;
@@ -14,21 +15,21 @@ export type MaskPropsBasic = {
     valueDefault?: string | number;
     /** Currency code */
     currency?: string;
-    /** Whether to hide currency symbol */
+    /** Whether to hide the currency symbol */
     currencyHide?: boolean;
-    /** Allow only complete mask values */
+    /** Whether only full values are allowed */
     fullOnly?: boolean;
-    /** Mask string or list of mask formats */
+    /** Mask string or list of masks */
     mask?: MaskList;
     /** Special mask properties */
     special?: MaskSpecialProp;
-    /** Mask matching rules */
+    /** Matching rules */
     match?: MaskMatchItem;
-    /** Retain group formatting in value */
+    /** Whether to save the group */
     groupSave?: boolean;
     /** Validation pattern */
     pattern?: FieldPatternItemOrFunction;
-    /** Additional validation function or pattern */
+    /** Additional check function */
     check?: FieldPatternItemOrFunction;
     /** Fraction part settings */
     fraction?: MaskFractionItem;
@@ -36,14 +37,13 @@ export type MaskPropsBasic = {
     type?: MaskTypeItem;
     /** Representation view */
     view?: string;
-    /** Additional attributes for the input element */
+    /** Additional input element attributes */
     inputAttrs?: Partial<HTMLInputElement>;
     /** Representation language */
     language?: string;
 };
-/** Input mask configuration properties. @keywords mask, input, props */
 export type MaskProps = MaskPropsBasic & MaskPropsToken;
-/** Default configuration values for input mask. @keywords mask, defaults, options */
+/** Default property values for Mask @keywords mask defaults */
 export declare const defaultsMask: {
     visible: boolean;
     special: string;

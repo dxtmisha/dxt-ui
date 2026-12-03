@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.6.0] - 2026-12-03
+
+### Added
+- **Lifecycle Resource Management (`DesignLifecycleAbstract`)**:
+  - Added `DesignLifecycleEventItem` interface and built-in Vue `EffectScope` binding (`setScope`), watcher management (`registerWatch`, `stopWatch`), SSR-safe animation frame scheduling (`registerAnimationFrame`, `startAnimationFrame`, `stopAnimationFrame`, `removeAnimationFrame`), lazy event item management (`hasEventItem`, `getEventItem`, `registerEventItem`, `startEventItem`, `stopEventItem`, `stopEventAll`, `resetEventItem`, `removeEventItem`), and unified cleanup (`stopAll`) in `src/classes/design/DesignLifecycleAbstract.ts`.
+
+### Changed
+- **`DesignLogicAbstract`**: Wired `setScope(this.scope)` into dependency initialization for `DesignLifecycleAbstract` instances, invoked `stopAll()` automatically before `onUnmounted` cleanup, and narrowed `callLifecycle` to `'onMounted' | 'onUnmounted'` (`src/classes/design/DesignLogicAbstract.ts`).
+- **Tests, Documentation & Types**: Expanded unit tests (`DesignLifecycleAbstract.test.ts`, `DesignLogicAbstract.test.ts`), updated trilingual (`en`, `ru`, `vi`) Storybook MDX documentation, and regenerated `src/library.ts`, build artifacts, and AI type definitions (`ai-types-list/`).
+- **Dependencies**: Updated `@dxtmisha/functional-basic` (`>=2.3.0`).
+
 ## [2.5.0] - 2026-12-01
 
 ### Added

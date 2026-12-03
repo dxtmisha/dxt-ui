@@ -1,7 +1,7 @@
 {
   "name": "@dxtmisha/scripts",
   "private": false,
-  "version": "1.8.1",
+  "version": "1.8.2",
   "type": "module",
   "description": "CLI tools, AI integration scripts, and automation utilities for DXT UI — automated component scaffolding, Figma layout generation, library packaging, documentation building, screenshot captures, and AI prompt processing.",
   "keywords": [
@@ -98,8 +98,8 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "@dxtmisha/functional": ">=2.5.0",
-    "@dxtmisha/functional-basic": ">=2.2.1",
+    "@dxtmisha/functional": ">=2.6.0",
+    "@dxtmisha/functional-basic": ">=2.3.0",
     "@dxtmisha/media": ">=1.2.0",
     "sass": ">=1.108.2",
     "typescript": ">=6.0.3",
@@ -113,7 +113,7 @@
     "@ai-sdk/xai": ">=5.0.53",
     "@anthropic-ai/claude-agent-sdk": ">=0.3.332",
     "@anthropic-ai/sdk": ">=1.14.0",
-    "@dxtmisha/wiki": ">=1.4.0",
+    "@dxtmisha/wiki": ">=1.5.0",
     "@google/genai": ">=3.6.1",
     "@napi-rs/canvas": ">=1.2.1",
     "ai": ">=7.0.185",
@@ -149,5 +149,6 @@
       "optional": true
     }
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "ui-priority": 450
 }

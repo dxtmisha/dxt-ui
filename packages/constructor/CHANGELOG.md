@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2.0] - 2026-12-03
+
+### Added
+- **Sticky List Search Filter**: Made `List` filter input sticky (`position: sticky`, `top: ui.v('?sys.sticky.top', 0)`, `z-index: 20` in `src/constructors/List/style.scss`), added `data-list-filter-input="1"` in `ListDesign.tsx`, refined `ListFocus` keyboard navigation, and switched `Menu` list container overflow to `overflow: clip` (`src/constructors/Menu/style.scss`).
+- **Field Types**: Exported `FIELD_GROUP_DEFAULT` and `FieldInputCheckListInclude` in `src/types/fieldTypes.ts`.
+- **Touch Gesture Lifecycle (`TouchEventInclude`)**: Added active gesture state tracking, `gestureSequence` counter, `destroy()`, SVG `Element` support, symmetrical `+-80px` thresholds, idle move guards, and active element cleanup on target switch or outside release (`src/classes/TouchEventInclude.ts`).
+- **Storybook MDX Documentation**: Added trilingual (`en`, `ru`, `vi`) Storybook MDX documentation for `SuffixInclude`, `TabIndexInclude`, `TeleportInclude`, `TextInclude`, `TextIncludeInstance`, `TouchEventInclude`, and all 15 `Field*Include` classes (`FieldArrowInclude` through `FieldVisibilityInclude`).
+
+### Changed
+- **Lifecycle Watcher & Resource Migration**: Migrated constructor classes across `Arrow`, `Bars`, `CarouselPagination`, `Checkbox`, `ClockPeriod`, `Collage`, `CropArea`, `Field`, `Form`, `Image`, `ImageCrop`, `InputCodeItem`, `InputFileItem`, `InputImage`, `InputPhone`, `List`, `ListItem`, `Mask`, `Menu`, `Motion*`, `Pagination`, `ScrollSticky`, `Scrollbar`, `SelectableArea`, `Slider`, `TableFlexRecord`, `Tabs`, `TabsNavigation`, `TextareaAutosize`, `Tooltip`, and `Window` to `DesignLifecycleAbstract` managed watchers, animation frames, and lazy event items.
+- **Include & Constructor Audits**:
+  - Refined `SuffixInclude`, `TabIndexInclude`, `TeleportInclude`, `TextInclude`, `TextIncludeInstance`, and all `Field*Include` classes with widened `RefOrNormalOrFunction` inputs, `isFilledOrNumber` numeric `0` handling, `hasKey()` prototype guards, nested Shadow DOM / `Shift+Tab` support, decimal step rounding, and expanded unit test suites.
+  - Audited and refined `AlertLink` (`AlertLinkInclude` `hasInitElement = false` and `getObjectNoUndefined` prop filtering), `Area`, `Arrow` (`ArrowElement`, `ArrowElementTarget`, `ArrowEvent`), `InputPhone`, `InputPhoneDialCode`, `Mask`, `MenuCountry`, and `getClassTagAStatic`, expanding unit test coverage.
+- **Types**: Regenerated `src/library.ts`, constructor definitions, build output, and AI type definitions (`ai-types-list/`).
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.6.0`) and `@dxtmisha/functional-basic` (`>=2.3.0`).
+
+### Fixed
+- **`TabIndexInclude`**: Fixed keydown listener leak when `active()` becomes `false` and canceled pending `frameReset` on `goTo()` / `updateOldElement()`.
+- **`MenuCountry`**: Handled explicit `modelSelected: false` safely when resolving selected country bindings (`src/constructors/MenuCountry/MenuCountry.ts`).
+
 ## [2.1.0] - 2026-12-01
 
 ### Added

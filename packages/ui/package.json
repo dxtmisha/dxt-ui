@@ -50,13 +50,13 @@
     }
   },
   "dependencies": {
-    "@dxtmisha/functional": ">=2.5.0",
-    "@dxtmisha/constructor": ">=2.1.0",
+    "@dxtmisha/functional": ">=2.6.0",
+    "@dxtmisha/constructor": ">=2.2.0",
     "@dxtmisha/styles": ">=1.1.0",
     "@dxtmisha/media": ">=1.2.0",
-    "@dxtmisha/wiki": ">=1.4.0",
+    "@dxtmisha/wiki": ">=1.5.0",
     "@dxtmisha/configuration": ">=1.3.1",
-    "@dxtmisha/scripts": ">=1.8.0"
+    "@dxtmisha/scripts": ">=1.8.2"
   },
   "devDependencies": {},
   "ui-test": true

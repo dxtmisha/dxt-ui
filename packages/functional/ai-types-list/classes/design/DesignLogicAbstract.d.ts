@@ -1,26 +1,21 @@
-// md5:a3920195ae4da2d228562da1c48d4ca7 true
+// md5:b1726486dade8e2706e4ff4f4037858b true
 import { type Ref } from 'vue';
-import { DesignLifecycleAbstract } from './DesignLifecycleAbstract';
-import type { DesignComponents } from './DesignComponents';
-import type { DesignName } from './DesignName';
-import type { ConstrComponent, ConstrConstructor, ConstrConstructors, ConstrEmit, ConstrInstance, ConstrItem, ConstrItems } from '../../types/constructorTypes';
-
-/** Abstract orchestrator for component logic dependencies, managing lazy initialization and caching in Vue effect scope. @keywords orchestrator, dependency, logic, cache */
+/** Abstract orchestrator for component logic dependencies; captures Vue effect scope and lazily creates/caches instances by key. @keywords logic, dependency, container, scope, cache */
 export declare abstract class DesignLogicAbstract<E extends Element = Element, COMP extends ConstrComponent = ConstrComponent, EMITS extends ConstrItem = ConstrItem, SLOTS extends ConstrItem = ConstrItem, P extends ConstrItem = ConstrItem, CONSTRUCTORS extends ConstrConstructors<CONSTRUCTORS> = object> {
-    /** Initializes DesignLogicAbstract with props, element, naming, and dependency configuration. @keywords constructor, init, lifecycle */
+    /** Initializes orchestrator with component config, refs, dependencies, and optional lifecycle registration (default true). @keywords init, constructor, setup, lifecycle */
     constructor(props: Readonly<P>, element: Ref<E | undefined>, naming: DesignName, components?: DesignComponents<COMP, P> | undefined, slots?: SLOTS | undefined, emits?: ConstrEmit<EMITS> | undefined, constructors?: Partial<CONSTRUCTORS> | undefined, hasLifecycle?: boolean);
-    /** Indicates whether the component mount lifecycle hook has executed. @keywords mounted, lifecycle, state */
+    /** Indicates whether the component mount hook has executed. @keywords mounted, lifecycle, state */
     readonly isMounted: Ref<boolean, boolean>;
-    /** Checks whether a dependency instance has been created and cached. @keywords hasInstance, check, dependency, cache */
+    /** Checks if a dependency instance for the given key is already cached. @keywords has, cached, check, instance */
     hasInstance<K extends keyof CONSTRUCTORS & string>(name: K): boolean;
-    /** Returns or lazily creates a cached dependency instance inside the active effect scope. @keywords getInstance, dependency, factory, lazy */
+    /** Returns cached dependency or creates it in the captured EffectScope (binding scope to DesignLifecycleAbstract; skips caching on error). @keywords get, create, lazy, cache, scope */
     getInstance<K extends keyof CONSTRUCTORS & string>(name: K): ConstrInstance<CONSTRUCTORS, K>;
-    /** Executes a callback with the dependency instance if available or allowed by canCreate guard. @keywords callInstance, execute, callback, guard */
+    /** Invokes callback with dependency if cached or creatable via canCreate(), otherwise returns defaultValue or undefined. @keywords call, invoke, guard, fallback */
     callInstance<K extends keyof CONSTRUCTORS & string, R = void, D = undefined>(name: K, callback: (instance: ConstrInstance<CONSTRUCTORS, K>) => R, defaultValue?: D | (() => D)): R | D;
-    /** Executes a callback returning an array with the dependency instance, or returns an empty array. @keywords callInstanceArray, array, fallback */
+    /** Invokes callback with dependency if allowed, returning its array result or an empty array. @keywords call, array, guard, fallback */
     callInstanceArray<K extends keyof CONSTRUCTORS & string, T = unknown>(name: K, callback: (instance: ConstrInstance<CONSTRUCTORS, K>) => T[]): T[];
-    /** Executes a callback returning a boolean with the dependency instance, or returns false. @keywords callInstanceBoolean, boolean, condition */
+    /** Invokes callback with dependency if allowed, returning its boolean result or false. @keywords call, boolean, guard, fallback */
     callInstanceBoolean<K extends keyof CONSTRUCTORS & string>(name: K, callback: (instance: ConstrInstance<CONSTRUCTORS, K>) => boolean): boolean;
-    /** Shorthand alias delegating directly to getInstance. @keywords i, alias, getInstance */
+    /** Shorthand alias for getInstance(). @keywords alias, get, instance */
     i<K extends keyof CONSTRUCTORS & string>(name: K): ConstrInstance<CONSTRUCTORS, K>;
 }

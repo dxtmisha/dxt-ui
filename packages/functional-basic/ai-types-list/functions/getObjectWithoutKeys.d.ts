@@ -1,0 +1,3 @@
+// md5:a3d81c67ef57fe0b85a9955aeb486f7e true
+/** Returns a shallow copy of `data` excluding properties matching `keys` in camelCase or kebab-case (and prototype-pollution keys). @keywords omit, exclude, keys, camelCase, kebab-case, shallow copy, object, filter */
+export declare function getObjectWithoutKeys<T extends object = Record<string, unknown>>(data?: (T extends readonly unknown[] ? never : T) | null, keys?: readonly (string | number)[] | null): Partial<T>;

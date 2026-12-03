@@ -1,7 +1,7 @@
 {
   "name": "@dxtmisha/d1",
   "private": false,
-  "version": "0.119.1",
+  "version": "0.119.2",
   "type": "module",
   "description": "Vue 3 design system component library (DXT-UI D1) with comprehensive UI components, design tokens, SCSS mixins, and Vite plugin",
   "keywords": [
@@ -609,9 +609,9 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "@dxtmisha/constructor": ">=2.1.0",
-    "@dxtmisha/functional": ">=2.5.0",
-    "@dxtmisha/functional-basic": ">=2.2.1",
+    "@dxtmisha/constructor": ">=2.2.0",
+    "@dxtmisha/functional": ">=2.6.0",
+    "@dxtmisha/functional-basic": ">=2.3.0",
     "@dxtmisha/media": ">=1.2.0",
     "@dxtmisha/styles": ">=1.1.0",
     "vue": ">=3.5.46"
@@ -623,5 +623,6 @@
     "**/*.css",
     "**/*.scss"
   ],
-  "web-types": "./dist/web-types.json"
+  "web-types": "./dist/web-types.json",
+  "ui-priority": 500
 }

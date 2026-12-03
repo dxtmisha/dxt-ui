@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.0] - 2026-12-03
+
+### Added
+- **Bilingual MDX Documentation**: Added English and Russian MDX documentation pages for `DraggableWrapper` (`event.drop`, `event.position`, `expose`), `HorizontalScroll` (`expose.getElement`), `InputFileItem` (`event.crop`, `slots`), `Menu` (`getMenuElement`), and shared `expose` (`expose.isChanged`, `expose.setValue`).
+
+### Changed
+- **Component Descriptions & MDX Synchronization**: Updated component wiki descriptions (`wikiDescriptions*.ts` across 33 components from `ActionSheet` through `Textarea`) and refreshed `InputFileItem` (`expose`) and `InputPhone` (`countryReadonly`, `inputPhone`) MDX pages to stay in sync with `@dxtmisha/constructor` and `@dxtmisha/d1`.
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.6.0`) and `@dxtmisha/functional-basic` (`>=2.3.0`).
+
 ## [1.4.0] - 2026-12-01
 
 ### Added

@@ -48,5 +48,6 @@
   "sideEffects": [
     "*.css",
     "**/*.css"
-  ]
+  ],
+  "ui-priority": 500
 }

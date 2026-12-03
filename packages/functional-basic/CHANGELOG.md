@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.3.0] - 2026-12-03
+
+### Added
+- **Utility Functions**:
+  - Added and exported `getObjectWithoutKeys` (`src/functions/getObjectWithoutKeys.ts`) to return a shallow object excluding specified keys in both `camelCase` and `kebab-case` while filtering prototype pollution keys.
+  - Added and exported `roundDecimal` (`src/functions/roundDecimal.ts`) to round floating-point numbers to the maximum decimal precision of reference operands and eliminate IEEE-754 drift.
+  - Added and exported `toNumberOrUndefined` (`src/functions/toNumberOrUndefined.ts`) to parse finite numeric inputs while distinguishing numeric `0` from empty or non-numeric values (`undefined`).
+- **Tests & Documentation**: Added unit test suites and trilingual (`en`, `ru`, `vi`) Storybook MDX documentation for `getObjectWithoutKeys`, `roundDecimal`, and `toNumberOrUndefined`.
+
+### Changed
+- **Types**: Regenerated `src/library.ts`, build artifacts, and AI type definitions (`ai-types-list/`).
+
 ## [2.2.1] - 2026-11-30
 
 ### Changed

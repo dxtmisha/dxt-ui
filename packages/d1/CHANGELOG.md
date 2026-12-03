@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.119.2] - 2026-12-03
+
+### Changed
+- **Sticky Filter Input Styling (`D1List`, `D1NavigationList`)**: Added surface background, opacity, and backdrop blur tokens (`{sys.palette.surface}`, `{sys.opacity.primary.high}`, `{sys.blur.md}`) to `#filterInput` in `src/components/Ui/List/properties.json` and synchronized `List/styleToken.scss` and `NavigationList/styleToken.scss`.
+- **Documentation, Stories & Visual Tests**: Synchronized component MDX documentation and Storybook stories (`D1AlertLink`, `D1Area`, `D1Input`, `D1InputCode`, and audited UI components), refreshed visual test reports and screenshots (`D1AlertLink`, `D1Area`, `D1InputPhone`, `D1InputPhoneDialCode`, `D1Mask`, `D1MenuCountry`), added `"ui-priority": 500` in `package.json`, and regenerated UI build output and AI type definitions.
+- **Dependencies**: Updated `@dxtmisha/constructor` (`>=2.2.0`), `@dxtmisha/functional` (`>=2.6.0`), and `@dxtmisha/functional-basic` (`>=2.3.0`).
+
 ## [0.119.1] - 2026-12-01
 
 ### Fixed

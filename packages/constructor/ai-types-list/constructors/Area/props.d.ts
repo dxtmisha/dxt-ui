@@ -1,9 +1,9 @@
-// md5:9cd3c4261315155f35facd064cd0a57a true
+// md5:b7c6d31132a0c9d7de81c40e973c73da true
 type AreaPropsToken = {};
 export type AreaPropsBasic = {
-  /** Default area slot name when no area is injected. @keywords area, slot, default */
-  areaDefault?: string;
+    /** Default area slot name when no area is injected */
+    areaDefault?: string;
 };
 export type AreaProps = AreaPropsBasic & AreaPropsToken;
-/** Default values for Area component properties. @keywords area, defaults */
+/** Default property values for Area @keywords area, defaults */
 export declare const defaultsArea: {};

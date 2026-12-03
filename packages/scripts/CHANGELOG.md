@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.8.2] - 2026-12-03
+
+### Changed
+- **Package Metadata**: Added `"ui-priority": 450` in `package.json`.
+- **Dependencies**:
+  - Updated `dependencies`: `@dxtmisha/functional` (`>=2.6.0`) and `@dxtmisha/functional-basic` (`>=2.3.0`).
+  - Updated `peerDependencies`: `@dxtmisha/wiki` (`>=1.5.0`).
+
 ## [1.8.1] - 2026-12-01
 
 ### Added

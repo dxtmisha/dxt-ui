@@ -61,9 +61,10 @@
     "./ai-screenshot/*": "./ai-screenshot/*"
   },
   "dependencies": {
-    "@dxtmisha/functional-basic": ">=2.2.1",
+    "@dxtmisha/functional-basic": ">=2.3.0",
     "@figma/plugin-typings": ">=1.143.0"
   },
   "devDependencies": {},
-  "sideEffects": false
+  "sideEffects": false,
+  "ui-priority": 500
 }

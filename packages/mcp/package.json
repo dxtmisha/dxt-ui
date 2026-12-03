@@ -1,7 +1,7 @@
 {
   "name": "@dxtmisha/mcp",
   "private": false,
-  "version": "0.1.2",
+  "version": "0.1.3",
   "type": "module",
   "description": "A lightweight and modular TypeScript library for building Model Context Protocol (MCP) servers with structured prompts, tools, and dynamic resources. Built on top of @modelcontextprotocol/sdk.",
   "keywords": [
@@ -70,7 +70,7 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "@dxtmisha/functional-basic": ">=2.2.1",
+    "@dxtmisha/functional-basic": ">=2.3.0",
     "@modelcontextprotocol/sdk": ">=1.32.2"
   },
   "devDependencies": {},
