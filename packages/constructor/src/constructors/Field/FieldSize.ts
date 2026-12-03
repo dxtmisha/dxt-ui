@@ -4,6 +4,9 @@ import { type Ref, watch } from 'vue'
 import { EventItem, type DesignName } from '@dxtmisha/functional'
 import { FrameAbstract } from '../../classes/FrameAbstract'
 
+/** Default recursion limit for layout measurement frames / Лимит рекурсии по умолчанию для кадров расчёта разметки */
+const UPDATE_LIMIT = 128
+
 /**
  * Class for managing dynamic margins and padding of the input field based on accessory elements (prefix, suffix, space).
  * It calculates values reactively and sets CSS custom variables on the field element.
@@ -21,9 +24,6 @@ export class FieldSize extends FrameAbstract {
   /** Title offset position value / Значение позиции смещения заголовка */
   protected title: number = 0
 
-  /** Window resize listener event / Событие слушателя изменения размеров окна */
-  protected event?: EventItem<Window, Event>
-
   /**
    * Constructor for initializing FieldSize.
    *
@@ -40,21 +40,22 @@ export class FieldSize extends FrameAbstract {
 
   /** Callback after component mounting / Обработчик после монтирования компонента */
   override readonly onMounted = (): void => {
-    this.stopWatch()
-    this.event?.stop()
+    this.stopAll()
 
     this.registerWatch(
       watch(this.element, () => this.update())
     )
-    this.event = new EventItem(window, 'resize', () => this.update()).start()
+    this.registerEventItem(
+      'resize',
+      () => new EventItem(window, 'resize', () => this.update()),
+      true
+    )
     this.update()
   }
 
   /** Callback after component unmounting / Обработчик после демонтирования компонента */
   override readonly onUnmounted = (): void => {
-    this.stopWatch()
-    this.event?.stop()
-    this.event = undefined
+    this.stopAll()
     this.stopFrame()
   }
 
@@ -64,7 +65,7 @@ export class FieldSize extends FrameAbstract {
    * Обновление отступов поля.
    * @param limit recursion limit to prevent infinite loops / лимит рекурсии для предотвращения бесконечных циклов
    */
-  readonly update = (limit: number = 128): void => {
+  readonly update = (limit: number = UPDATE_LIMIT): void => {
     if (limit <= 0) {
       return
     }
@@ -89,16 +90,6 @@ export class FieldSize extends FrameAbstract {
   }
 
   /**
-   * Returns the space separator element.
-   *
-   * Возвращает элемент-разделитель (пробел).
-   * @returns space DOM element / элемент DOM разделителя
-   */
-  protected getElementSpace(): HTMLDivElement | undefined {
-    return this.element.value?.querySelector(`.${this.naming.getSubClass('body', 'scoreboard', 'space')}`) ?? undefined
-  }
-
-  /**
    * Returns the prefix element.
    *
    * Возвращает элемент с префиксом.
@@ -106,6 +97,16 @@ export class FieldSize extends FrameAbstract {
    */
   protected getElementPrefix(): HTMLDivElement | undefined {
     return this.element.value?.querySelector(`.${this.naming.getSubClass('prefix')}`) ?? undefined
+  }
+
+  /**
+   * Returns the space separator element.
+   *
+   * Возвращает элемент-разделитель (пробел).
+   * @returns space DOM element / элемент DOM разделителя
+   */
+  protected getElementSpace(): HTMLDivElement | undefined {
+    return this.element.value?.querySelector(`.${this.naming.getSubClass('body', 'scoreboard', 'space')}`) ?? undefined
   }
 
   /**

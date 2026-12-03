@@ -39,7 +39,7 @@ export class MotionAxisInclude<
 > extends ComponentIncludeAbstract<
     Props,
     PropsExtra,
-    Record<string, any>,
+    Record<string, unknown>,
     MotionAxisSlots
   > {
   /** Component sub-name / Дополнительное имя компонента */
@@ -90,10 +90,27 @@ export class MotionAxisInclude<
   protected override getAttrs(
     attrs?: Partial<ConstrBind<PropsExtra>>
   ): Partial<ConstrBind<PropsExtra>> {
-    return {
-      ...super.getAttrs(attrs),
-      selected: this.selectedItem
+    const baseAttrs = super.getAttrs(attrs)
+    const selected = this.selectedItem
+
+    if (selected !== undefined) {
+      return {
+        ...baseAttrs,
+        selected
+      }
     }
+
+    return baseAttrs
+  }
+
+  /**
+   * Emits 'motionAxis' event upward.
+   *
+   * Поднимает событие 'motionAxis' наверх.
+   * @param options event payload / параметры события
+   */
+  protected readonly onMotionAxis = (options: MotionAxisEmitOptions): void => {
+    this.emits?.('motionAxis', options)
   }
 
   /**
@@ -109,15 +126,5 @@ export class MotionAxisInclude<
         onMotionAxis: this.onMotionAxis
       }
     ) as Partial<ConstrBind<PropsExtra>>
-  }
-
-  /**
-   * Emits 'motionAxis' event upward.
-   *
-   * Поднимает событие 'motionAxis' наверх.
-   * @param options event payload / параметры события
-   */
-  protected readonly onMotionAxis = (options: MotionAxisEmitOptions): void => {
-    this.emits?.('motionAxis', options)
   }
 }

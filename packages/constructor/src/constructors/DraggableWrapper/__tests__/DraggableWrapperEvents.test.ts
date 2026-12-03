@@ -145,6 +145,56 @@ describe('DraggableWrapperEvents', () => {
       vi.useRealTimers()
     })
 
+    it('should schedule a new animation frame on subsequent mousemove after the prior frame completes', () => {
+      vi.useFakeTimers()
+      const targetItem = document.createElement('div')
+      const { events, mockClient, mockPosition } = createMockDeps({
+        clickItem: targetItem,
+        hasActive: true
+      })
+
+      events.onMousedown(new MouseEvent('mousedown', { cancelable: true, button: 0, clientX: 10, clientY: 10 }))
+
+      window.dispatchEvent(new MouseEvent('mousemove', { buttons: 1, clientX: 25, clientY: 35 }))
+      vi.advanceTimersByTime(16)
+      expect(mockClient.move).toHaveBeenCalledTimes(1)
+      expect(mockClient.move).toHaveBeenLastCalledWith({ x: 25, y: 35 })
+
+      window.dispatchEvent(new MouseEvent('mousemove', { buttons: 1, clientX: 80, clientY: 90 }))
+      expect(mockClient.move).toHaveBeenCalledTimes(1)
+
+      vi.advanceTimersByTime(16)
+      expect(mockClient.move).toHaveBeenCalledTimes(2)
+      expect(mockClient.move).toHaveBeenLastCalledWith({ x: 80, y: 90 })
+      expect(mockPosition.update).toHaveBeenCalledTimes(2)
+
+      events.onUnmounted()
+      vi.useRealTimers()
+    })
+
+    it('should flush mousemove synchronously when requestAnimationFrame is unavailable', () => {
+      vi.stubGlobal('requestAnimationFrame', undefined)
+
+      try {
+        const targetItem = document.createElement('div')
+        const { events, mockClient, mockPosition } = createMockDeps({
+          clickItem: targetItem,
+          hasActive: true
+        })
+
+        events.onMousedown(new MouseEvent('mousedown', { cancelable: true, button: 0, clientX: 5, clientY: 5 }))
+        window.dispatchEvent(new MouseEvent('mousemove', { buttons: 1, clientX: 45, clientY: 55 }))
+
+        expect(mockClient.move).toHaveBeenCalledTimes(1)
+        expect(mockClient.move).toHaveBeenCalledWith({ x: 45, y: 55 })
+        expect(mockPosition.update).toHaveBeenCalledTimes(1)
+
+        events.onUnmounted()
+      } finally {
+        vi.unstubAllGlobals()
+      }
+    })
+
     it('should reset position on onTransitionend for transform and left properties', () => {
       const { events, mockPosition } = createMockDeps()
 
@@ -185,16 +235,26 @@ describe('DraggableWrapperEvents', () => {
   })
 
   describe('Lifecycle and cleanup', () => {
-    it('should abort drag, cancel rAF, clean up window listeners, and avoid position.stop() on onUnmounted when active', () => {
+    it('should abort drag, cancel pending DesignLifecycleAbstract rAF, clean up window listeners, and avoid position.stop() on onUnmounted when active', () => {
+      vi.useFakeTimers()
       const targetItem = document.createElement('div')
       const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener')
-      const { events, mockDelay, mockPosition, mockSelection } = createMockDeps({ clickItem: targetItem })
+      const cancelRafSpy = vi.spyOn(window, 'cancelAnimationFrame')
+      const { events, mockClient, mockDelay, mockPosition, mockSelection } = createMockDeps({
+        clickItem: targetItem,
+        hasActive: true
+      })
 
-      // Start drag to attach listeners
+      // Start drag and queue a move frame via DesignLifecycleAbstract.startAnimationFrame
       events.onMousedown(new MouseEvent('mousedown', { cancelable: true, button: 0 }))
+      window.dispatchEvent(new MouseEvent('mousemove', { buttons: 1, clientX: 30, clientY: 40 }))
 
       events.onUnmounted()
+      vi.advanceTimersByTime(32)
 
+      expect(cancelRafSpy).toHaveBeenCalledTimes(1)
+      expect(mockClient.move).not.toHaveBeenCalled()
+      expect(mockPosition.update).not.toHaveBeenCalled()
       expect(removeEventListenerSpy).toHaveBeenCalledWith('mousemove', expect.any(Function))
       expect(removeEventListenerSpy).toHaveBeenCalledWith('blur', expect.any(Function))
       expect(removeEventListenerSpy).toHaveBeenCalledWith('contextmenu', expect.any(Function))
@@ -203,7 +263,9 @@ describe('DraggableWrapperEvents', () => {
       expect(mockPosition.abort).toHaveBeenCalledTimes(1)
       expect(mockPosition.stop).not.toHaveBeenCalled()
 
+      cancelRafSpy.mockRestore()
       removeEventListenerSpy.mockRestore()
+      vi.useRealTimers()
     })
 
     it('should also abort pending return transition when unmounted after mouseup before transitionend', () => {

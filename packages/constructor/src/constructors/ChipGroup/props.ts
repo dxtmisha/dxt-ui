@@ -56,6 +56,8 @@ export type ChipGroupProps = ChipGroupPropsBasic & ChipGroupPropsToken
  * Значение по умолчанию для свойства.
  */
 export const defaultsChipGroup = {
+  modelSelected: undefined,
+  selected: undefined,
   readonly: true,
   ...{
     // :default [!] System label / Системная метка

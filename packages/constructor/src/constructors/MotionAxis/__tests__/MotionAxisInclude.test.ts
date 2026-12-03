@@ -51,6 +51,19 @@ describe('MotionAxisInclude', () => {
     expect(emptyInclude.selectedItem).toBeUndefined()
   })
 
+  it('should not overwrite motionAxisAttrs.selected with undefined when selectedItem is undefined', () => {
+    const naming = new DesignName('d1.tabs')
+    const props: MotionAxisPropsInclude = {
+      motionAxisAttrs: {
+        selected: 'from-attrs'
+      }
+    }
+
+    const include = new MotionAxisInclude(props, naming)
+    const attrs = (include as unknown as { getAttrs: () => Record<string, unknown> }).getAttrs()
+    expect(attrs.selected).toBe('from-attrs')
+  })
+
   it('should compose onMotionAxis handlers via mergeProps without overwriting motionAxisAttrs.onMotionAxis', () => {
     const naming = new DesignName('d1.tabs')
     const userHandler = vi.fn()

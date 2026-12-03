@@ -41,9 +41,6 @@ export class ListFocus extends DesignLifecycleAbstract {
   /** Pending focus retry timeout / Ожидающий тайм-аут повторной попытки фокуса */
   protected focusTimeout?: ReturnType<typeof setTimeout>
 
-  /** Active scroll stabilization animation frame identifier / Идентификатор кадра активной стабилизации прокрутки */
-  protected scrollFrameId?: number
-
   /** Container monitored for user interaction during scroll tracking / Контейнер, отслеживаемый на действия пользователя при прокрутке */
   protected scrollContainer?: HTMLElement
 
@@ -233,27 +230,6 @@ export class ListFocus extends DesignLifecycleAbstract {
   }
 
   /**
-   * Scrolls to the desired element.
-   *
-   * Скроллирует к нужному элементу.
-   * @param element the element to scroll to / элемент, до которого надо проскроллить
-   */
-  protected toElement(element?: HTMLElement): void {
-    const container = element?.closest<HTMLElement>(LIST_WINDOW_BODY_SELECTOR)
-
-    this.clearScroll()
-
-    if (
-      element
-      && container
-    ) {
-      this.scrollToElement(container, element)
-      this.toFocus()
-      this.watchScrollVisibility(container, element)
-    }
-  }
-
-  /**
    * Returns the height of the sticky search filter header inside the list, if present.
    *
    * Возвращает высоту закреплённой шапки поля поиска внутри списка, если она отображается.
@@ -267,89 +243,6 @@ export class ListFocus extends DesignLifecycleAbstract {
     }
 
     return filterInputElement.getBoundingClientRect().height || filterInputElement.offsetHeight || 0
-  }
-
-  /**
-   * Scrolls the container to reveal the target element while accounting for a sticky filter input header.
-   *
-   * Прокручивает контейнер до целевого элемента с учётом высоты закреплённого поля поиска.
-   * @param container scroll container element / элемент контейнера прокрутки
-   * @param element target item element / целевой элемент списка
-   */
-  protected scrollToElement(
-    container: HTMLElement,
-    element: HTMLElement
-  ): void {
-    goScroll(LIST_WINDOW_BODY_SELECTOR, element)
-
-    const stickyTopOffset = this.getStickyTopOffset()
-
-    if (stickyTopOffset > 0) {
-      const containerClientTop = container.getBoundingClientRect().top + (container.clientTop || 0)
-      const targetTop = element.getBoundingClientRect().top
-      const obscuredTop = (containerClientTop + stickyTopOffset) - targetTop
-
-      if (obscuredTop > LIST_SCROLL_POSITION_TOLERANCE) {
-        container.scrollTop = Math.max(0, container.scrollTop - obscuredTop)
-      }
-    }
-  }
-
-  /**
-   * Re-runs scroll via goScroll in requestAnimationFrame until element stays visible or user interacts.
-   *
-   * Повторяет прокрутку через goScroll в requestAnimationFrame, пока элемент не станет видим или пользователь не начнёт действие.
-   * @param container scroll container element / элемент контейнера прокрутки
-   * @param element target item element / целевой элемент списка
-   */
-  protected watchScrollVisibility(
-    container: HTMLElement,
-    element: HTMLElement
-  ): void {
-    this.scrollContainer = container
-    container.addEventListener('wheel', this.onScrollAbort, { passive: true, once: true })
-    container.addEventListener('touchstart', this.onScrollAbort, { passive: true, once: true })
-    container.addEventListener('pointerdown', this.onScrollAbort, { passive: true, once: true })
-
-    this.stepScrollVisibility(container, element)
-  }
-
-  /**
-   * Checks element visibility on the next animation frame and re-scrolls if needed.
-   *
-   * Проверяет видимость элемента на следующем кадре анимации и при необходимости повторяет прокрутку.
-   * @param container scroll container element / элемент контейнера прокрутки
-   * @param element target item element / целевой элемент списка
-   * @param idleFrames consecutive visible frames count / количество последовательных видимых кадров
-   * @param attempts total check attempts / общее количество попыток проверки
-   */
-  protected stepScrollVisibility(
-    container: HTMLElement,
-    element: HTMLElement,
-    idleFrames: number = 0,
-    attempts: number = 0
-  ): void {
-    this.scrollFrameId = requestAnimationFrame(() => {
-      this.scrollFrameId = undefined
-
-      if (!element.isConnected) {
-        this.clearScroll()
-        return
-      }
-
-      idleFrames = this.updateScrollVisibility(container, element, idleFrames)
-      attempts++
-
-      if (
-        idleFrames >= LIST_SCROLL_IDLE_FRAMES
-        || attempts >= LIST_MAX_EXPECTATIONS_FOCUS
-      ) {
-        this.clearScroll()
-        return
-      }
-
-      this.stepScrollVisibility(container, element, idleFrames, attempts)
-    })
   }
 
   /**
@@ -381,6 +274,34 @@ export class ListFocus extends DesignLifecycleAbstract {
   }
 
   /**
+   * Clears active scroll tracking frame and interaction listeners.
+   *
+   * Очищает активный кадр отслеживания прокрутки и слушатели событий.
+   */
+  protected clearScroll(): void {
+    this.stopAnimationFrame()
+
+    if (this.scrollContainer) {
+      this.scrollContainer.removeEventListener('wheel', this.onScrollAbort)
+      this.scrollContainer.removeEventListener('touchstart', this.onScrollAbort)
+      this.scrollContainer.removeEventListener('pointerdown', this.onScrollAbort)
+      this.scrollContainer = undefined
+    }
+  }
+
+  /**
+   * Clears any pending focus retry timer.
+   *
+   * Очищает активный таймер повторной попытки фокусировки.
+   */
+  protected clearTimeout(): void {
+    if (this.focusTimeout !== undefined) {
+      clearTimeout(this.focusTimeout)
+      this.focusTimeout = undefined
+    }
+  }
+
+  /**
    * Aborts active scroll tracking when the user begins interacting with the container.
    *
    * Прерывает активное отслеживание прокрутки при начале взаимодействия пользователя с контейнером.
@@ -390,21 +311,85 @@ export class ListFocus extends DesignLifecycleAbstract {
   }
 
   /**
-   * Clears active scroll tracking frame and interaction listeners.
+   * Scrolls the container to reveal the target element while accounting for a sticky filter input header.
    *
-   * Очищает активный кадр отслеживания прокрутки и слушатели событий.
+   * Прокручивает контейнер до целевого элемента с учётом высоты закреплённого поля поиска.
+   * @param container scroll container element / элемент контейнера прокрутки
+   * @param element target item element / целевой элемент списка
    */
-  protected clearScroll(): void {
-    if (this.scrollFrameId !== undefined) {
-      cancelAnimationFrame(this.scrollFrameId)
-      this.scrollFrameId = undefined
-    }
+  protected scrollToElement(
+    container: HTMLElement,
+    element: HTMLElement
+  ): void {
+    goScroll(LIST_WINDOW_BODY_SELECTOR, element)
 
-    if (this.scrollContainer) {
-      this.scrollContainer.removeEventListener('wheel', this.onScrollAbort)
-      this.scrollContainer.removeEventListener('touchstart', this.onScrollAbort)
-      this.scrollContainer.removeEventListener('pointerdown', this.onScrollAbort)
-      this.scrollContainer = undefined
+    const stickyTopOffset = this.getStickyTopOffset()
+
+    if (stickyTopOffset > 0) {
+      const containerClientTop = container.getBoundingClientRect().top + (container.clientTop || 0)
+      const targetTop = element.getBoundingClientRect().top
+      const obscuredTop = (containerClientTop + stickyTopOffset) - targetTop
+
+      if (obscuredTop > LIST_SCROLL_POSITION_TOLERANCE) {
+        container.scrollTop = Math.max(0, container.scrollTop - obscuredTop)
+      }
+    }
+  }
+
+  /**
+   * Checks element visibility on the next animation frame and re-scrolls if needed.
+   *
+   * Проверяет видимость элемента на следующем кадре анимации и при необходимости повторяет прокрутку.
+   * @param container scroll container element / элемент контейнера прокрутки
+   * @param element target item element / целевой элемент списка
+   * @param idleFrames consecutive visible frames count / количество последовательных видимых кадров
+   * @param attempts total check attempts / общее количество попыток проверки
+   */
+  protected stepScrollVisibility(
+    container: HTMLElement,
+    element: HTMLElement,
+    idleFrames: number = 0,
+    attempts: number = 0
+  ): void {
+    this.startAnimationFrame(() => {
+      if (!element.isConnected) {
+        this.clearScroll()
+        return
+      }
+
+      idleFrames = this.updateScrollVisibility(container, element, idleFrames)
+      attempts++
+
+      if (
+        idleFrames >= LIST_SCROLL_IDLE_FRAMES
+        || attempts >= LIST_MAX_EXPECTATIONS_FOCUS
+      ) {
+        this.clearScroll()
+        return
+      }
+
+      this.stepScrollVisibility(container, element, idleFrames, attempts)
+    })
+  }
+
+  /**
+   * Scrolls to the desired element.
+   *
+   * Скроллирует к нужному элементу.
+   * @param element the element to scroll to / элемент, до которого надо проскроллить
+   */
+  protected toElement(element?: HTMLElement): void {
+    const container = element?.closest<HTMLElement>(LIST_WINDOW_BODY_SELECTOR)
+
+    this.clearScroll()
+
+    if (
+      element
+      && container
+    ) {
+      this.scrollToElement(container, element)
+      this.toFocus()
+      this.watchScrollVisibility(container, element)
     }
   }
 
@@ -438,14 +423,21 @@ export class ListFocus extends DesignLifecycleAbstract {
   }
 
   /**
-   * Clears any pending focus retry timer.
+   * Re-runs scroll via goScroll in requestAnimationFrame until element stays visible or user interacts.
    *
-   * Очищает активный таймер повторной попытки фокусировки.
+   * Повторяет прокрутку через goScroll в requestAnimationFrame, пока элемент не станет видим или пользователь не начнёт действие.
+   * @param container scroll container element / элемент контейнера прокрутки
+   * @param element target item element / целевой элемент списка
    */
-  protected clearTimeout(): void {
-    if (this.focusTimeout !== undefined) {
-      clearTimeout(this.focusTimeout)
-      this.focusTimeout = undefined
-    }
+  protected watchScrollVisibility(
+    container: HTMLElement,
+    element: HTMLElement
+  ): void {
+    this.scrollContainer = container
+    container.addEventListener('wheel', this.onScrollAbort, { passive: true, once: true })
+    container.addEventListener('touchstart', this.onScrollAbort, { passive: true, once: true })
+    container.addEventListener('pointerdown', this.onScrollAbort, { passive: true, once: true })
+
+    this.stepScrollVisibility(container, element)
   }
 }

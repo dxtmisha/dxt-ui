@@ -76,81 +76,6 @@ export class MotionTransformDesign<
   }
 
   /**
-   * Initializes exposed interface for the transform component.
-   *
-   * Инициализирует экспортируемые свойства для компонента трансформации.
-   * @returns exposed object / экспортируемый объект
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      getOpen: () => this.item.i('state').open.value,
-      isShow: () => this.item.i('state').isShow(),
-
-      setOpen: (open: boolean) => this.item.i('go').to(open),
-      toOpen: () => this.item.i('go').open(),
-      toClose: () => this.item.i('go').close(),
-      toggle: () => this.item.i('go').toggle()
-    } as EXPOSE
-  }
-
-  /**
-   * Initializes classes for elements in the transform component.
-   *
-   * Инициализирует классы для элементов компонента трансформации.
-   * @returns object with classes / объект с классами
-   */
-  protected initClasses(): Partial<CLASSES> {
-    return {
-      main: {},
-      ...{
-        // :classes [!] System label / Системная метка
-        context: this.naming.getSubClass('context'),
-        head: this.naming.getSubClass('head'),
-        body: this.naming.getSubClass('body'),
-        backdrop: this.naming.getSubClass('backdrop'),
-        scrim: this.naming.getSubClass('scrim'),
-        clickNone: this.naming.getSubClass('clickNone')
-        // :classes [!] System label / Системная метка
-      }
-    } as Partial<CLASSES>
-  }
-
-  /**
-   * Initializes styles for the transform component.
-   *
-   * Инициализирует стили для компонента трансформации.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
-  }
-
-  /**
-   * Main render function for the transform component.
-   *
-   * Основная функция рендеринга для компонента трансформации.
-   * @returns virtual node (VNode) / виртуальный узел (VNode)
-   */
-  protected initRender(): VNode {
-    const children: VNode[] = [
-      ...this.renderMain(),
-      ...this.renderScrim()
-    ]
-
-    return h(
-      'div',
-      {
-        ref: this.elementContext,
-        class: this.classes?.value.context
-      },
-      this.item.i('teleport').render(
-        children,
-        { disabled: !this.item.i('state').teleport.value }
-      )
-    )
-  }
-
-  /**
    * Rendering the main element.
    *
    * Рендеринг главного элемента.
@@ -237,5 +162,80 @@ export class MotionTransformDesign<
     }
 
     return []
+  }
+
+  /**
+   * Initializes exposed interface for the transform component.
+   *
+   * Инициализирует экспортируемые свойства для компонента трансформации.
+   * @returns exposed object / экспортируемый объект
+   */
+  protected initExpose(): EXPOSE {
+    return {
+      getOpen: () => this.item.i('state').open.value,
+      isShow: () => this.item.i('state').isShow(),
+
+      setOpen: (open: boolean) => this.item.i('go').to(open),
+      toOpen: () => this.item.i('go').open(),
+      toClose: () => this.item.i('go').close(),
+      toggle: () => this.item.i('go').toggle()
+    } as EXPOSE
+  }
+
+  /**
+   * Initializes classes for elements in the transform component.
+   *
+   * Инициализирует классы для элементов компонента трансформации.
+   * @returns object with classes / объект с классами
+   */
+  protected initClasses(): Partial<CLASSES> {
+    return {
+      main: {},
+      ...{
+        // :classes [!] System label / Системная метка
+        context: this.naming.getSubClass('context'),
+        head: this.naming.getSubClass('head'),
+        body: this.naming.getSubClass('body'),
+        backdrop: this.naming.getSubClass('backdrop'),
+        scrim: this.naming.getSubClass('scrim'),
+        clickNone: this.naming.getSubClass('clickNone')
+        // :classes [!] System label / Системная метка
+      }
+    } as Partial<CLASSES>
+  }
+
+  /**
+   * Initializes styles for the transform component.
+   *
+   * Инициализирует стили для компонента трансформации.
+   * @returns styles object / объект стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
+  }
+
+  /**
+   * Main render function for the transform component.
+   *
+   * Основная функция рендеринга для компонента трансформации.
+   * @returns virtual node (VNode) / виртуальный узел (VNode)
+   */
+  protected initRender(): VNode {
+    const children: VNode[] = [
+      ...this.renderMain(),
+      ...this.renderScrim()
+    ]
+
+    return h(
+      'div',
+      {
+        ref: this.elementContext,
+        class: this.classes?.value.context
+      },
+      this.item.i('teleport').render(
+        children,
+        { disabled: !this.item.i('state').teleport.value }
+      )
+    )
   }
 }

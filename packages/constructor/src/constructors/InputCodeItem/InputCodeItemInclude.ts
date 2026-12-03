@@ -1,6 +1,6 @@
 // ai-none
 
-import { type Reactive, ref, type VNode } from 'vue'
+import { mergeProps, type Reactive, ref, type VNode } from 'vue'
 import {
   type ConstrBind,
   type DesignComponents,
@@ -31,13 +31,15 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
   InputCodeItemExpose,
   InputCodeItemSlots
 > {
+  /** List of child component exposed states / Список экспортируемых состояний дочерних компонентов */
+  readonly items = ref<Reactive<InputCodeItemExpose>[]>([])
+
+  /** Determines whether to initialize the single element ref / Определяет, нужно ли инициализировать одиночную ссылку элемента */
+  protected override readonly hasInitElement: boolean = false
   /** Component sub-name identifier / Идентификатор имени субкомпонента */
   protected override readonly name = 'inputCodeItem'
   /** Property name containing raw attributes to pass / Имя свойства, содержащего сырые атрибуты для передачи */
   protected override readonly propsAttrsName = 'itemAttrs'
-
-  /** List of child component exposed states / Список экспортируемых состояний дочерних компонентов */
-  readonly items = ref<Reactive<InputCodeItemExpose>[]>([])
 
   /**
    * Constructor
@@ -68,7 +70,7 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
    * @param text raw input text / исходный текст ввода
    * @returns array of validated characters / массив проверенных символов
    */
-  readonly getValue = (text: string): string[] => {
+  readonly getValue = (text?: string): string[] => {
     const match = this.getProps().match
 
     if (match) {
@@ -86,26 +88,6 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
   }
 
   /**
-   * Focuses on the first empty or the last input code item.
-   *
-   * Фокусируется на первом пустом или на последнем элементе ввода кода.
-   */
-  readonly focus = (): void => {
-    const itemsLength = this.items.value.length
-
-    if (itemsLength > 0) {
-      for (const item of this.items.value) {
-        if (!isFilled(item.getValue(), true)) {
-          item.focusInput?.()
-          return
-        }
-      }
-
-      this.items.value[itemsLength - 1]?.focusInput?.()
-    }
-  }
-
-  /**
    * Bulk updates the value of the items.
    *
    * Групповое обновление значений элементов.
@@ -114,7 +96,7 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
   readonly update = (value: string): void => {
     const values = this.getValue(value)
 
-    this.items.value.forEach((item, index) => item.set(values?.[index] ?? ''))
+    this.items.value.forEach((item, index) => item.set(values[index] ?? ''))
 
     this.updateTabindex()
     this.focus()
@@ -161,23 +143,23 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
   }
 
   /**
-   * Input event handler. Collects full code value and calls update event.
+   * Focuses on the first empty or the last input code item.
    *
-   * Обработчик события ввода. Собирает полное значение кода и вызывает событие обновления.
+   * Фокусируется на первом пустом или на последнем элементе ввода кода.
    */
-  readonly onInput = (): void => {
-    let value = ''
+  readonly focus = (): void => {
+    const itemsLength = this.items.value.length
 
-    for (const item of this.items.value) {
-      if (!isFilled(item.getValue(), true)) {
-        break
+    if (itemsLength > 0) {
+      for (const item of this.items.value) {
+        if (!isFilled(item.getValue(), true)) {
+          item.focusInput?.()
+          return
+        }
       }
 
-      value += item.getValue()
+      this.items.value[itemsLength - 1]?.focusInput?.()
     }
-
-    this.updateTabindex()
-    this.onUpdate?.(value)
   }
 
   /**
@@ -197,6 +179,30 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
         item.set(this.items.value[index + 1]?.getValue() || '')
       }
     })
+
+    if (isCleared) {
+      this.onInput()
+    }
+  }
+
+  /**
+   * Input event handler. Collects full code value and calls update event.
+   *
+   * Обработчик события ввода. Собирает полное значение кода и вызывает событие обновления.
+   */
+  readonly onInput = (): void => {
+    let value = ''
+
+    for (const item of this.items.value) {
+      if (!isFilled(item.getValue(), true)) {
+        break
+      }
+
+      value += item.getValue()
+    }
+
+    this.updateTabindex()
+    this.onUpdate?.(value)
   }
 
   /**
@@ -223,7 +229,7 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
         )
       ) {
         isMatched = true
-        item.set(values?.[valueIndex++] ?? '')
+        item.set(values[valueIndex++] ?? '')
       }
     })
 
@@ -270,9 +276,9 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
     const props = this.getProps()
     const binds = super.toBinds()
 
-    return {
-      ...binds,
-      ...getObjectNoUndefined({
+    return mergeProps(
+      binds,
+      getObjectNoUndefined({
         disabled: props.disabled,
         hide: props.hide,
         isSkeleton: props.isSkeleton,
@@ -282,16 +288,17 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
         inputMode: props.inputMode,
         placeholder: props.placeholder
       }),
+      {
+        ref: (item: unknown) => {
+          if (isObject(item)) {
+            this.items.value.push(item as Reactive<InputCodeItemExpose>)
+          }
+        },
 
-      ref: (item: unknown) => {
-        if (isObject(item)) {
-          this.items.value.push(item as Reactive<InputCodeItemExpose>)
-        }
-      },
-
-      onInput: this.onInput,
-      onPaste: this.onPaste,
-      onBackspace: this.onBackspace
-    }
+        onInput: this.onInput,
+        onPaste: this.onPaste,
+        onBackspace: this.onBackspace
+      }
+    ) as Partial<ConstrBind<InputCodeItemPropsBasic>>
   }
 }

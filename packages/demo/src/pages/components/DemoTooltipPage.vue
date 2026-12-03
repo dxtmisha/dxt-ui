@@ -21,6 +21,7 @@ const { eventName, onEvent } = useDemoEvent()
 const eventPayload = ref<string>('No events triggered yet')
 
 const isControlledOpen = ref<boolean>(false)
+const isEmbeddedOpen = ref<boolean>(true)
 const isDynamicDisabled = ref<boolean>(false)
 const isDynamicTop = ref<boolean>(false)
 const isLifecycleMounted = ref<boolean>(true)
@@ -33,6 +34,10 @@ const longSentenceText = 'This tooltip displays an extended multi-sentence expla
 
 const onToggleControlled = (): void => {
   isControlledOpen.value = !isControlledOpen.value
+}
+
+const onToggleEmbeddedOpen = (): void => {
+  isEmbeddedOpen.value = !isEmbeddedOpen.value
 }
 
 const onToggleDynamicDisabled = (): void => {
@@ -55,6 +60,16 @@ const onExposeOpen = async (): Promise<void> => {
 const onExposeClose = async (): Promise<void> => {
   await tooltipReference.value?.toggle(false, true)
   exposeStateText.value = 'toggle(false, true) called'
+}
+
+const onExposeOpenDelayed = async (): Promise<void> => {
+  await tooltipReference.value?.toggle(true)
+  exposeStateText.value = 'toggle(true) called'
+}
+
+const onExposeCloseDelayed = async (): Promise<void> => {
+  await tooltipReference.value?.toggle(false)
+  exposeStateText.value = 'toggle(false) called'
 }
 
 const handleTooltipEvent = (isOpen: boolean): void => {
@@ -233,6 +248,8 @@ const handleTooltipEvent = (isOpen: boolean): void => {
         <DemoFlex align="center">
           <D1Button label="Expose Open (flash)" @click="onExposeOpen"/>
           <D1Button label="Expose Close (flash)" @click="onExposeClose"/>
+          <D1Button label="Expose Open (default)" outline @click="onExposeOpenDelayed"/>
+          <D1Button label="Expose Close (default)" outline @click="onExposeCloseDelayed"/>
           <D1Tooltip
             ref="tooltipReference"
             label="Opened via ref.toggle()"
@@ -261,12 +278,16 @@ const handleTooltipEvent = (isOpen: boolean): void => {
 
         <DemoFlex>
           <DemoBox>
+            <DemoFlex align="center">
+              <D1Button label="Toggle Embedded Open" size="sm" outline @click="onToggleEmbeddedOpen"/>
+              <DemoValue label="Embedded Open" :value="isEmbeddedOpen"/>
+            </DemoFlex>
             <D1Tooltip
               label="Embedded & inDom Tooltip"
               description="Rendered inline inside parent without Teleport (SSR-friendly)."
               in-dom
               embedded
-              open
+              :open="isEmbeddedOpen"
             >
               <template #control="{ binds }">
                 <D1Button v-bind="binds" label="Embedded Control"/>
@@ -423,29 +444,24 @@ const handleTooltipEvent = (isOpen: boolean): void => {
 </template>
 
 <style lang="scss">
+@use '@dxtmisha/d1/ui-properties' as ui;
+
 .demo-tooltip-page {
   &__custom-body {
-    padding: 8px;
+    padding: ui.v('?sys.spacing.xs');
 
     h4 {
-      margin: 0 0 4px;
-      font-size: 14px;
-      font-weight: 600;
+      margin: 0 0 ui.v('?sys.spacing.x');
     }
 
     p {
       margin: 0;
-      font-size: 12px;
-      opacity: 0.8;
     }
   }
 
   &__narrow {
     max-width: 240px;
-
-    .d1-tooltip__description {
-      overflow-wrap: anywhere;
-    }
+    overflow-wrap: anywhere;
   }
 }
 </style>

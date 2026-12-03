@@ -75,84 +75,136 @@ export class SliderDesign<
   }
 
   /**
-   * Initialization of exposed properties.
+   * Renders hidden input element.
    *
-   * Инициализация экспонируемых свойств.
-   * @returns expose object / объект экспорта
+   * Рендерит скрытый элемент input.
+   * @returns VNode array / массив элементов VNode
    */
-  protected initExpose(): EXPOSE {
-    return {
-      getValue: () => this.item.i('model').get(),
-      setValue: (value: SliderValueType) => this.item.i('value').set(value),
-      increase: () => this.item.i('go').increase(),
-      decrease: () => this.item.i('go').decrease()
-    } as EXPOSE
-  }
-
-  /**
-   * Improvement of the obtained list of classes.
-   *
-   * Доработка полученного списка классов.
-   * @returns classes partial / список классов
-   */
-  protected initClasses(): Partial<CLASSES> {
-    return {
-      main: this.item.classes,
-      ...{
-        // :classes [!] System label / Системная метка
-        rail: this.naming.getSubClass('rail'),
-        thumb: this.naming.getSubClass('thumb'),
-        thumbMin: this.naming.getSubClass('thumbMin'),
-        thumbMax: this.naming.getSubClass('thumbMax'),
-        track: this.naming.getSubClass('track'),
-        marks: this.naming.getSubClass('marks'),
-        mark: this.naming.getSubClass('mark'),
-        label: this.naming.getSubClass('label'),
-        select: this.naming.getSubClass('select')
-        // :classes [!] System label / Системная метка
-      }
-    } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns custom styles / пользовательские стили
-   */
-  protected initStyles(): ConstrStyles {
-    return this.item.styles
-  }
-
-  /**
-   * A method for rendering main DOM tree.
-   *
-   * Метод для рендеринга главного DOM-дерева.
-   * @returns root VNode / корневой VNode
-   */
-  protected initRender(): VNode {
-    const children: VNode[] = [
-      ...this.renderRail(),
-      ...this.renderTrack(),
-      ...this.renderThumbMin(),
-      ...this.renderThumbMax(),
-      ...this.renderMarks(),
-      ...this.renderSelect(),
-      ...this.renderInput()
+  readonly renderInput = (): VNode[] => {
+    return [
+      h(
+        'input',
+        mergeProps(
+          {
+            name: this.props.name,
+            type: 'hidden',
+            value: this.item.i('value').get() ?? '',
+            required: this.props.required
+          },
+          (this.props.inputAttrs ?? {}) as ConstrBind
+        )
+      )
     ]
+  }
 
+  /**
+   * Renders single mark element.
+   *
+   * Рендерит отдельный элемент метки.
+   * @param markItem mark item configuration / конфигурация элемента метки
+   * @param index optional item index for unique key / опциональный индекс элемента для уникального ключа
+   * @returns VNode / VNode метки
+   */
+  readonly renderMarkItem = (
+    markItem: SliderMarkItem,
+    index?: number
+  ): VNode => {
     return h(
-      'div',
-      mergeProps(
-        this.getAttrs(),
-        {
-          ref: this.element,
-          class: this.classes?.value.main,
-          style: this.styles?.value
-        }
-      ),
-      children
+      'span',
+      {
+        'key': index !== undefined ? `${markItem.mark}-${index}` : markItem.mark,
+        'class': this.classes?.value.mark,
+        'data-label': markItem.label,
+        'data-value': markItem.value,
+        'style': markItem.style
+      },
+      this.initSlot('mark', undefined, { item: markItem })
     )
+  }
+
+  /**
+   * Renders tick marks container and items.
+   *
+   * Рендерит контейнер и элементы делений/меток.
+   * @returns VNode array / массив VNode
+   */
+  readonly renderMarks = (): VNode[] => {
+    const marksList = this.item.i('marksData').get()
+
+    if (marksList) {
+      const children = marksList.map(this.renderMarkItem)
+
+      return [
+        h('div', {
+          class: this.classes?.value.marks,
+          ...AriaStaticInclude.hidden()
+        }, children)
+      ]
+    }
+
+    return []
+  }
+
+  /**
+   * Renders slider background rail element.
+   *
+   * Рендерит элемент рельса заднего плана слайдера.
+   * @returns VNode array / массив VNode рельса
+   */
+  readonly renderRail = (): VNode[] => {
+    return [
+      h('div', {
+        class: [
+          this.classes?.value.rail,
+          this.getSkeletonClass('classBackground')
+        ],
+        ...AriaStaticInclude.hidden()
+      })
+    ]
+  }
+
+  /**
+   * Renders clickable/touchable interactive selection area.
+   *
+   * Рендерит кликабельную/интерактивную область выбора.
+   * @returns VNode array / массив VNode области выбора
+   */
+  readonly renderSelect = (): VNode[] => {
+    return [
+      h('div', {
+        class: this.classes?.value.select,
+        ...AriaStaticInclude.hidden(),
+        onMousedown: this.item.onMousedown,
+        onTouchstart: this.item.onMousedown
+      })
+    ]
+  }
+
+  /**
+   * Renders inner elements of thumb button (label element and ripple effect).
+   *
+   * Рендерит внутренние элементы кнопки ползунка (элемент метки и эффект волны).
+   * @param label label content / содержимое метки
+   * @returns VNode array / массив элементов VNode
+   */
+  readonly renderThumbContent = (label?: string | VNode | VNode[]): VNode[] => {
+    const children: VNode[] = []
+
+    if (this.props.showThumbLabel) {
+      children.push(
+        h(
+          'span',
+          this.getKeyClass('label'),
+          label
+        )
+      )
+    }
+
+    if (!this.props.isSkeleton) {
+      children.push(...this.item.callInstance('ripple', item => item.render(), []))
+    }
+
+    return children
   }
 
   /**
@@ -235,51 +287,6 @@ export class SliderDesign<
   }
 
   /**
-   * Renders inner elements of thumb button (label element and ripple effect).
-   *
-   * Рендерит внутренние элементы кнопки ползунка (элемент метки и эффект волны).
-   * @param label label content / содержимое метки
-   * @returns VNode array / массив элементов VNode
-   */
-  readonly renderThumbContent = (label?: string | VNode | VNode[]): VNode[] => {
-    const children: VNode[] = []
-
-    if (this.props.showThumbLabel) {
-      children.push(
-        h(
-          'span',
-          this.getKeyClass('label'),
-          label
-        )
-      )
-    }
-
-    if (!this.props.isSkeleton) {
-      children.push(...this.item.callInstance('ripple', item => item.render(), []))
-    }
-
-    return children
-  }
-
-  /**
-   * Renders slider background rail element.
-   *
-   * Рендерит элемент рельса заднего плана слайдера.
-   * @returns VNode array / массив VNode рельса
-   */
-  readonly renderRail = (): VNode[] => {
-    return [
-      h('div', {
-        class: [
-          this.classes?.value.rail,
-          this.getSkeletonClass('classBackground')
-        ],
-        ...AriaStaticInclude.hidden()
-      })
-    ]
-  }
-
-  /**
    * Renders active track element.
    *
    * Рендерит элемент активной дорожки слайдера.
@@ -295,91 +302,84 @@ export class SliderDesign<
   }
 
   /**
-   * Renders tick marks container and items.
+   * Initialization of exposed properties.
    *
-   * Рендерит контейнер и элементы делений/меток.
-   * @returns VNode array / массив VNode
+   * Инициализация экспонируемых свойств.
+   * @returns expose object / объект экспорта
    */
-  readonly renderMarks = (): VNode[] => {
-    const marksList = this.item.i('marksData').get()
-
-    if (marksList) {
-      const children = marksList.map(this.renderMarkItem)
-
-      return [
-        h('div', {
-          class: this.classes?.value.marks,
-          ...AriaStaticInclude.hidden()
-        }, children)
-      ]
-    }
-
-    return []
+  protected initExpose(): EXPOSE {
+    return {
+      getValue: () => this.item.i('model').get(),
+      setValue: (value: SliderValueType) => this.item.i('value').set(value),
+      increase: () => this.item.i('go').increase(),
+      decrease: () => this.item.i('go').decrease()
+    } as EXPOSE
   }
 
   /**
-   * Renders single mark element.
+   * Improvement of the obtained list of classes.
    *
-   * Рендерит отдельный элемент метки.
-   * @param markItem mark item configuration / конфигурация элемента метки
-   * @param index optional item index for unique key / опциональный индекс элемента для уникального ключа
-   * @returns VNode / VNode метки
+   * Доработка полученного списка классов.
+   * @returns classes partial / список классов
    */
-  readonly renderMarkItem = (
-    markItem: SliderMarkItem,
-    index?: number
-  ): VNode => {
+  protected initClasses(): Partial<CLASSES> {
+    return {
+      main: this.item.classes,
+      ...{
+        // :classes [!] System label / Системная метка
+        rail: this.naming.getSubClass('rail'),
+        thumb: this.naming.getSubClass('thumb'),
+        thumbMin: this.naming.getSubClass('thumbMin'),
+        thumbMax: this.naming.getSubClass('thumbMax'),
+        track: this.naming.getSubClass('track'),
+        marks: this.naming.getSubClass('marks'),
+        mark: this.naming.getSubClass('mark'),
+        label: this.naming.getSubClass('label'),
+        select: this.naming.getSubClass('select')
+        // :classes [!] System label / Системная метка
+      }
+    } as Partial<CLASSES>
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns custom styles / пользовательские стили
+   */
+  protected initStyles(): ConstrStyles {
+    return this.item.styles
+  }
+
+  /**
+   * A method for rendering main DOM tree.
+   *
+   * Метод для рендеринга главного DOM-дерева.
+   * @returns root VNode / корневой VNode
+   */
+  protected initRender(): VNode {
+    const children: VNode[] = [
+      ...this.renderRail(),
+      ...this.renderTrack(),
+      ...this.renderThumbMin(),
+      ...this.renderThumbMax(),
+      ...this.renderMarks(),
+      ...this.renderSelect(),
+      ...this.renderInput()
+    ]
+
     return h(
-      'span',
-      {
-        'key': index !== undefined ? `${markItem.mark}-${index}` : markItem.mark,
-        'class': this.classes?.value.mark,
-        'data-label': markItem.label,
-        'data-value': markItem.value,
-        'style': markItem.style
-      },
-      this.initSlot('mark', undefined, { item: markItem })
+      'div',
+      mergeProps(
+        this.getAttrs(),
+        {
+          ref: this.element,
+          class: this.classes?.value.main,
+          style: this.styles?.value
+        }
+      ),
+      children
     )
-  }
-
-  /**
-   * Renders clickable/touchable interactive selection area.
-   *
-   * Рендерит кликабельную/интерактивную область выбора.
-   * @returns VNode array / массив VNode области выбора
-   */
-  readonly renderSelect = (): VNode[] => {
-    return [
-      h('div', {
-        class: this.classes?.value.select,
-        ...AriaStaticInclude.hidden(),
-        onMousedown: this.item.onMousedown,
-        onTouchstart: this.item.onMousedown
-      })
-    ]
-  }
-
-  /**
-   * Renders hidden input element.
-   *
-   * Рендерит скрытый элемент input.
-   * @returns VNode array / массив элементов VNode
-   */
-  readonly renderInput = (): VNode[] => {
-    return [
-      h(
-        'input',
-        mergeProps(
-          {
-            name: this.props.name,
-            type: 'hidden',
-            value: this.item.i('value').get() ?? '',
-            required: this.props.required
-          },
-          (this.props.inputAttrs ?? {}) as ConstrBind
-        )
-      )
-    ]
   }
 
   /**

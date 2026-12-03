@@ -40,14 +40,17 @@ export class WindowDesign<
     CLASSES,
     P
   > {
+  /** Window logic controller instance / Экземпляр контроллера логики окна */
   protected readonly item: Window
 
   /**
-   * Constructor
-   * @param name class name/ название класса
-   * @param props properties/ свойства
-   * @param options list of additional parameters/ список дополнительных параметров
-   * @param ItemConstructor window item class/ класс элемента окна
+   * Constructor.
+   *
+   * Конструктор.
+   * @param name class name / название класса
+   * @param props properties / свойства
+   * @param options list of additional parameters / список дополнительных параметров
+   * @param ItemConstructor window item class / класс элемента окна
    */
   constructor(
     name: string,
@@ -72,7 +75,132 @@ export class WindowDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work
+   * Render body element.
+   *
+   * Рендер элемента тела.
+   * @returns body virtual node / виртуальный узел тела
+   */
+  readonly renderBody = (): VNode => {
+    return h(
+      'div',
+      mergeProps(
+        this.getAttrs(),
+        {
+          key: 'body',
+          class: this.classes?.value.body
+        }
+      ),
+      [
+        ...this.item.callInstance('image', item => item.render(), []),
+        ...this.renderBodyClose(),
+        ...this.renderBodyGroup()
+      ]
+    )
+  }
+
+  /**
+   * Generates an element to display the close button.
+   *
+   * Генерирует элемент для вывода кнопки закрытия.
+   * @returns array of close button nodes / массив узлов кнопки закрытия
+   */
+  readonly renderBodyClose = (): VNode[] => {
+    if (this.props.closeButton) {
+      return this.components?.render(
+        'button',
+        {
+          key: 'button-close',
+          class: [
+            this.classes?.value.close,
+            this.item.i('classesData').list.close
+          ],
+          icon: this.props.iconClose,
+          ...AriaStaticInclude.label(this.item.i('text').close)
+        }
+      ) ?? []
+    }
+
+    return []
+  }
+
+  /**
+   * Render context element.
+   *
+   * Рендер элемента контекста.
+   * @returns array of context nodes / массив узлов контекста
+   */
+  readonly renderBodyContext = (): VNode[] => {
+    const binds = {
+      'key': 'bodyContext',
+      'class': this.classes?.value.bodyContext,
+      'divider': this.props.divider,
+      'data-window-body': '1'
+    }
+
+    return this.item.callInstance(
+      'scrollbar',
+      item => item.render(this.renderDefault, binds),
+      () => [
+        h(
+          'div',
+          binds,
+          this.renderDefault()
+        )
+      ]
+    )
+  }
+
+  /**
+   * Generates an element to group the displayed data.
+   *
+   * Генерирует элемент для группировки выводимых данных.
+   * @returns array of body group nodes / массив узлов группы тела
+   */
+  readonly renderBodyGroup = (): VNode[] => {
+    const children: VNode[] = []
+
+    this.initSlot('title', children, this.item.slotData)
+    children.push(...this.renderBodyContext())
+    this.initSlot('footer', children, this.item.slotData)
+
+    return [
+      h('div', this.getKeyClass('bodyGroup'), children)
+    ]
+  }
+
+  /**
+   * Render default slot content.
+   *
+   * Рендер содержимого слота по умолчанию.
+   * @returns default slot virtual node or undefined / виртуальный узел слота по умолчанию или undefined
+   */
+  readonly renderDefault = (): VNode | undefined => {
+    return this.initSlot('default', undefined, this.item.slotData)
+  }
+
+  /**
+   * Render main window element.
+   *
+   * Рендер главного элемента окна.
+   * @returns main window virtual node / виртуальный узел главного окна
+   */
+  readonly renderMain = (): VNode => {
+    return h(
+      'div',
+      mergeProps(
+        this.item.binds,
+        {
+          ref: this.element,
+          class: this.classes?.value.main,
+          style: this.styles?.value
+        }
+      ),
+      this.renderBody()
+    )
+  }
+
+  /**
+   * Initialization of all the necessary properties for work.
    *
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed methods and properties / экспонированные методы и свойства
@@ -160,130 +288,5 @@ export class WindowDesign<
     }
 
     return main
-  }
-
-  /**
-   * Render main window element.
-   *
-   * Рендер главного элемента окна.
-   * @returns main window virtual node / виртуальный узел главного окна
-   */
-  readonly renderMain = (): VNode => {
-    return h(
-      'div',
-      mergeProps(
-        this.item.binds,
-        {
-          ref: this.element,
-          class: this.classes?.value.main,
-          style: this.styles?.value
-        }
-      ),
-      this.renderBody()
-    )
-  }
-
-  /**
-   * Render body element.
-   *
-   * Рендер элемента тела.
-   * @returns body virtual node / виртуальный узел тела
-   */
-  readonly renderBody = (): VNode => {
-    return h(
-      'div',
-      mergeProps(
-        this.getAttrs(),
-        {
-          key: 'body',
-          class: this.classes?.value.body
-        }
-      ),
-      [
-        ...this.item.callInstance('image', item => item.render(), []),
-        ...this.renderBodyClose(),
-        ...this.renderBodyGroup()
-      ]
-    )
-  }
-
-  /**
-   * Generates an element to group the displayed data.
-   *
-   * Генерирует элемент для группировки выводимых данных.
-   * @returns array of body group nodes / массив узлов группы тела
-   */
-  readonly renderBodyGroup = (): VNode[] => {
-    const children: VNode[] = []
-
-    this.initSlot('title', children, this.item.slotData)
-    children.push(...this.renderBodyContext())
-    this.initSlot('footer', children, this.item.slotData)
-
-    return [
-      h('div', this.getKeyClass('bodyGroup'), children)
-    ]
-  }
-
-  /**
-   * Render context element.
-   *
-   * Рендер элемента контекста.
-   * @returns array of context nodes / массив узлов контекста
-   */
-  readonly renderBodyContext = (): VNode[] => {
-    const binds = {
-      'key': 'bodyContext',
-      'class': this.classes?.value.bodyContext,
-      'divider': this.props.divider,
-      'data-window-body': '1'
-    }
-
-    return this.item.callInstance(
-      'scrollbar',
-      item => item.render(this.renderDefault, binds),
-      () => [
-        h(
-          'div',
-          binds,
-          this.renderDefault()
-        )
-      ]
-    )
-  }
-
-  /**
-   * Render default slot content.
-   *
-   * Рендер содержимого слота по умолчанию.
-   * @returns default slot virtual node or undefined / виртуальный узел слота по умолчанию или undefined
-   */
-  readonly renderDefault = (): VNode | undefined => {
-    return this.initSlot('default', undefined, this.item.slotData)
-  }
-
-  /**
-   * Generates an element to display the close button.
-   *
-   * Генерирует элемент для вывода кнопки закрытия.
-   * @returns array of close button nodes / массив узлов кнопки закрытия
-   */
-  readonly renderBodyClose = (): VNode[] => {
-    if (this.props.closeButton) {
-      return this.components?.render(
-        'button',
-        {
-          key: 'button-close',
-          class: [
-            this.classes?.value.close,
-            this.item.i('classesData').list.close
-          ],
-          icon: this.props.iconClose,
-          ...AriaStaticInclude.label(this.item.i('text').close)
-        }
-      ) ?? []
-    }
-
-    return []
   }
 }

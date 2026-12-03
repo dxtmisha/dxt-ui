@@ -13,9 +13,6 @@ import type { MotionAxisProps } from './props'
  * Инкапсулирует реактивное состояние выбранного слайда и предоставляет вспомогательные методы.
  */
 export class MotionAxisSelected {
-  /** Reactive reference to currently selected slide ID / Реактивная ссылка на ID текущего выбранного слайда */
-  readonly item = ref<MotionAxisSelectedValue>()
-
   /**
    * Constructor for initializing selection managers.
    *
@@ -27,6 +24,9 @@ export class MotionAxisSelected {
   ) {
     this.item.value = props.selected
   }
+
+  /** Reactive reference to currently selected slide ID / Реактивная ссылка на ID текущего выбранного слайда */
+  readonly item = ref<MotionAxisSelectedValue>()
 
   /**
    * Checks if the current active value corresponds to the provided slide.

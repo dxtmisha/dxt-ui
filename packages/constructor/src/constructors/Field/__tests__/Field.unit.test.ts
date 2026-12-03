@@ -181,6 +181,9 @@ describe('Field (unit)', () => {
       expect(instance.hasInstance('prefix')).toBe(true)
       expect(instance.hasInstance('suffix')).toBe(true)
       expect(instance.hasInstance('fieldLabel')).toBe(true)
+
+      props.classic = false
+      expect(instance.describedby).toBe('pref-vn suf-kg')
     })
 
     it('should avoid instantiating progress from enabled when loading is falsy', () => {

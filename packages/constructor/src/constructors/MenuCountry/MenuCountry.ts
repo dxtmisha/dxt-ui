@@ -104,9 +104,7 @@ export class MenuCountry extends DesignLogicAbstract<
    * @returns menu component bindings / привязки компонента меню
    */
   get binds(): ConstrBind<MenuProps> {
-    const modelSelected = this.props.modelSelected !== false ? this.props.modelSelected : undefined
-    const propSelected = this.props.selected !== false ? this.props.selected : undefined
-    const selected = modelSelected ?? propSelected
+    const selected = this.props.modelSelected ?? this.props.selected
 
     return {
       list: this.i('list').items.value,

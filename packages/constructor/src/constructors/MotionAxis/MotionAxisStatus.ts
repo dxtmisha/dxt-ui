@@ -23,15 +23,6 @@ const EXPECTATION_FRAME_LIMIT = 64
  * Обрабатывает последовательность: запуск, подготовка, обновление активных слайдов, блокировка прокрутки и отправка событий.
  */
 export class MotionAxisStatus extends DesignLifecycleAbstract {
-  /** Element preparation status / Статус подготовки элемента */
-  readonly preparation = ref<MotionAxisSelectedValue>()
-
-  /** Active element status / Статус активного элемента */
-  readonly active = ref<MotionAxisSelectedValue>()
-
-  /** Pending requestAnimationFrame identifier / Идентификатор ожидающего requestAnimationFrame */
-  protected animationFrameId?: number
-
   /** Indicates whether the instance has been unmounted / Указывает, был ли экземпляр размонтирован */
   protected isDestroyed = false
 
@@ -58,23 +49,21 @@ export class MotionAxisStatus extends DesignLifecycleAbstract {
     this.active.value = props.selected
   }
 
-  /**
-   * Resets destroyed flag on mount.
-   *
-   * Сбрасывает флаг уничтожения при монтировании.
-   */
-  override readonly onMounted = (): void => {
-    this.isDestroyed = false
-  }
+  /** Element preparation status / Статус подготовки элемента */
+  readonly preparation = ref<MotionAxisSelectedValue>()
+
+  /** Active element status / Статус активного элемента */
+  readonly active = ref<MotionAxisSelectedValue>()
 
   /**
-   * Cancels pending animation frames on unmount.
+   * Checks if the element is active.
    *
-   * Отменяет ожидающие кадры анимации при размонтировании.
+   * Проверяет, активен ли элемент.
+   * @param key element key / ключ элемента
+   * @returns true if active / true если активен
    */
-  override readonly onUnmounted = (): void => {
-    this.isDestroyed = true
-    this.cancelExpectation()
+  isActive(key: string): boolean {
+    return this.active.value === key
   }
 
   /**
@@ -86,17 +75,6 @@ export class MotionAxisStatus extends DesignLifecycleAbstract {
    */
   isPreparation(key: string): boolean {
     return this.preparation.value === key
-  }
-
-  /**
-   * Checks if the element is active.
-   *
-   * Проверяет, активен ли элемент.
-   * @param key element key / ключ элемента
-   * @returns true if active / true если активен
-   */
-  isActive(key: string): boolean {
-    return this.active.value === key
   }
 
   /**
@@ -142,12 +120,31 @@ export class MotionAxisStatus extends DesignLifecycleAbstract {
   }
 
   /**
+   * Resets destroyed flag on mount.
+   *
+   * Сбрасывает флаг уничтожения при монтировании.
+   */
+  override readonly onMounted = (): void => {
+    this.isDestroyed = false
+  }
+
+  /**
+   * Cancels pending animation frames on unmount.
+   *
+   * Отменяет ожидающие кадры анимации при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.isDestroyed = true
+    this.stopAnimationFrame()
+  }
+
+  /**
    * Beginning of transition activation. Sets previous and preparation states.
    *
    * Начало активации.
    */
   start(): void {
-    this.cancelExpectation()
+    this.stopAnimationFrame()
     this.element().toStart()
 
     this.previous().set(this.active.value)
@@ -155,83 +152,6 @@ export class MotionAxisStatus extends DesignLifecycleAbstract {
 
     this.element().blockScroll()
     this.expectation()
-  }
-
-  /**
-   * Waiting for element preparation and triggering transition layout events.
-   *
-   * Ожидание подготовки элемента.
-   * @param limit limit of checks / лимит проверок
-   */
-  protected expectation(limit: number = EXPECTATION_FRAME_LIMIT): void {
-    if (limit <= 0 || this.isDestroyed) {
-      return
-    }
-
-    this.cancelExpectation()
-    this.animationFrameId = requestAnimationFrame(() => {
-      this.animationFrameId = undefined
-
-      if (this.isDestroyed) {
-        return
-      }
-
-      const element = this.element()
-      const preparation = element.getElementPreparation()
-
-      if (!element.get()) {
-        return
-      }
-
-      if (
-        preparation
-        && preparation.offsetHeight > 0
-      ) {
-        this.styles().addNext()
-
-        this.animationFrameId = requestAnimationFrame(() => {
-          this.animationFrameId = undefined
-
-          if (this.isDestroyed) {
-            return
-          }
-
-          element.toEnd()
-          element.toMove()
-
-          element.initEvent(this.end)
-          this.active.value = this.selected().item.value
-          this.emit('start')
-        })
-      } else {
-        this.expectation(limit - 1)
-      }
-    })
-  }
-
-  /**
-   * Cancels any scheduled animation frame callback.
-   *
-   * Отменяет запланированный обратный вызов кадра анимации.
-   */
-  protected cancelExpectation(): void {
-    if (this.animationFrameId !== undefined && typeof cancelAnimationFrame === 'function') {
-      cancelAnimationFrame(this.animationFrameId)
-      this.animationFrameId = undefined
-    }
-  }
-
-  /**
-   * Transition animation end sequence. Resets tracking states and scroll lock.
-   *
-   * Остановка и удаление всех данных.
-   */
-  protected readonly end = (): void => {
-    this.previous().set(undefined)
-    this.preparation.value = undefined
-
-    this.emit('end')
-    this.element().returnScroll()
   }
 
   /**
@@ -261,5 +181,65 @@ export class MotionAxisStatus extends DesignLifecycleAbstract {
         active: this.active.value
       })
     }
+  }
+
+  /**
+   * Transition animation end sequence. Resets tracking states and scroll lock.
+   *
+   * Остановка и удаление всех данных.
+   */
+  protected readonly end = (): void => {
+    this.previous().set(undefined)
+    this.preparation.value = undefined
+
+    this.emit('end')
+    this.element().returnScroll()
+  }
+
+  /**
+   * Waiting for element preparation and triggering transition layout events.
+   *
+   * Ожидание подготовки элемента.
+   * @param limit limit of checks / лимит проверок
+   */
+  protected expectation(limit: number = EXPECTATION_FRAME_LIMIT): void {
+    if (limit <= 0 || this.isDestroyed) {
+      return
+    }
+
+    this.startAnimationFrame(() => {
+      if (this.isDestroyed) {
+        return
+      }
+
+      const element = this.element()
+      const preparation = element.getElementPreparation()
+
+      if (!element.get()) {
+        return
+      }
+
+      if (
+        preparation
+        && preparation.offsetHeight > 0
+      ) {
+        this.styles().addNext()
+
+        this.startAnimationFrame(() => {
+          if (this.isDestroyed) {
+            return
+          }
+
+          element.toEnd()
+          element.toMove()
+
+          element.initEvent(this.end)
+          this.active.value = this.selected().item.value
+          this.emit('start')
+        })
+      } else {
+        this.expectation(limit - 1)
+      }
+    })
   }
 }

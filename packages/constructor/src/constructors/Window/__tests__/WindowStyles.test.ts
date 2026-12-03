@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 import { WindowStyles } from '../WindowStyles'
 
@@ -23,6 +23,7 @@ describe('WindowStyles', () => {
 
     mockElement = {
       element: elementRef,
+      getElement: vi.fn().mockReturnValue(elementRef),
       getMain: vi.fn().mockReturnValue(mainElement)
     }
     mockCoordinates = {
@@ -84,5 +85,33 @@ describe('WindowStyles', () => {
 
     expect(mainElement.dataset.windowMenu).toBe('modal')
     expect(parentElement.dataset.windowMenu).toBe('modal')
+  })
+
+  it('should react to element ref changes after onMounted and stop watching on stopAll()', async () => {
+    const styles = new WindowStyles(
+      new DesignName('d1.window'),
+      () => mockCoordinates,
+      () => mockElement,
+      () => mockOrigin,
+      () => mockPosition
+    )
+
+    styles.onMounted()
+    expect(mainElement.style.getPropertyValue('--d1-window-sys-inset-x')).toBe('30px')
+
+    const nextElement = document.createElement('div')
+    mockElement.getMain.mockReturnValue(nextElement)
+    elementRef.value = nextElement
+    await nextTick()
+
+    expect(nextElement.style.getPropertyValue('--d1-window-sys-inset-x')).toBe('30px')
+
+    styles.stopAll()
+    const thirdElement = document.createElement('div')
+    mockElement.getMain.mockReturnValue(thirdElement)
+    elementRef.value = thirdElement
+    await nextTick()
+
+    expect(thirdElement.style.getPropertyValue('--d1-window-sys-inset-x')).toBe('')
   })
 })

@@ -13,6 +13,19 @@ export class InputCodeItemTabIndex extends DesignLifecycleAbstract {
   readonly tabindex = ref<number | string | undefined>(undefined)
 
   /**
+   * Constructor
+   *
+   * Конструктор
+   * @param props input property / входное свойство
+   */
+  constructor(
+    protected readonly props: Readonly<{ tabindex?: number | string }>
+  ) {
+    super()
+    this.tabindex.value = props.tabindex
+  }
+
+  /**
    * Synchronizes reactive tabindex when props.tabindex changes after mount.
    *
    * Синхронизирует реактивный tabindex при изменении props.tabindex после монтирования.
@@ -28,19 +41,6 @@ export class InputCodeItemTabIndex extends DesignLifecycleAbstract {
         { immediate: true }
       )
     )
-  }
-
-  /**
-   * Constructor
-   *
-   * Конструктор
-   * @param props input property / входное свойство
-   */
-  constructor(
-    protected readonly props: Readonly<{ tabindex?: number | string }>
-  ) {
-    super()
-    this.tabindex.value = props.tabindex
   }
 
   /**

@@ -106,4 +106,35 @@ describe('TabsNavigationSize', () => {
     vi.advanceTimersByTime(100)
     expect(() => size.onUnmounted()).not.toThrow()
   })
+
+  it('should replace previous resize EventItem on repeated onMounted and disconnect via stopAll()', async () => {
+    const disconnect = vi.fn()
+    const observe = vi.fn()
+
+    class MockResizeObserver {
+      observe = observe
+      disconnect = disconnect
+      unobserve = vi.fn()
+    }
+
+    vi.stubGlobal('ResizeObserver', MockResizeObserver)
+
+    const element = document.createElement('div')
+    document.body.appendChild(element)
+
+    const size = new TabsNavigationSize(() => ({ elementHtml: element }) as unknown as HorizontalScrollInclude)
+
+    await size.onMounted()
+    expect(observe).toHaveBeenCalledTimes(1)
+
+    await size.onMounted()
+    expect(disconnect).toHaveBeenCalledTimes(1)
+    expect(observe).toHaveBeenCalledTimes(2)
+
+    size.stopAll()
+    expect(disconnect).toHaveBeenCalledTimes(2)
+
+    size.onUnmounted()
+    element.remove()
+  })
 })

@@ -4,7 +4,6 @@ import {
   type DesignName,
   executeFunctionRef,
   isArray,
-  isDomRuntime,
   isNull,
   type ListSelectedList,
   type RefOrNormalOrFunction
@@ -24,12 +23,6 @@ const INDICATOR_RESET_DELAY = 384
 export class TabsNavigationIndicator extends DesignLifecycleAbstract {
   /** Whether the component has been unmounted / Был ли компонент размонтирован */
   protected isUnmounted = false
-
-  /** Scheduled animation frame ID for initial mount scroll / Идентификатор запланированного кадра анимации для начальной прокрутки при монтировании */
-  protected mountFrameId?: number
-
-  /** Scheduled animation frame ID for actual selection update / Идентификатор запланированного кадра анимации для обновления фактического выбора */
-  protected goFrameId?: number
 
   /** Active cleanup timers indexed by tab item element / Активные таймеры очистки, индексированные по элементу вкладки */
   protected readonly resetTimers = new Map<HTMLElement, ReturnType<typeof setTimeout>>()
@@ -51,57 +44,25 @@ export class TabsNavigationIndicator extends DesignLifecycleAbstract {
   }
 
   /**
-   * Registers selection watcher and schedules initial scroll positioning on mount.
+   * Resets temporary transition inline styles after transition finishes.
    *
-   * Регистрирует наблюдатель выбора и планирует начальное позиционирование прокрутки при монтировании.
+   * Сбрасывает временные инлайновые стили перехода после завершения анимации.
+   * @param item HTML element of the tab / HTML-элемент вкладки
    */
-  override readonly onMounted = (): void => {
-    this.isUnmounted = false
+  readonly reset = (item: HTMLElement): void => {
+    const existingTimer = this.resetTimers.get(item)
 
-    this.stopWatch()
-    this.registerWatch(
-      watch(
-        () => this.selected().item.value,
-        (newValue, oldValue) => {
-          void this.go(newValue, oldValue)
-        }
-      )
-    )
-
-    if (isDomRuntime()) {
-      this.cancelFrame(this.mountFrameId)
-      this.mountFrameId = requestAnimationFrame(() => {
-        this.mountFrameId = undefined
-
-        if (!this.isUnmounted) {
-          const element = this.getElement()
-
-          if (element) {
-            element.scrollLeft = this.getItem(this.selected().item.value)?.offsetLeft ?? 0
-          }
-        }
-      })
+    if (existingTimer !== undefined) {
+      clearTimeout(existingTimer)
     }
-  }
 
-  /**
-   * Cleans up watchers, animation frames, and reset timers on unmount.
-   *
-   * Очищает наблюдатели, кадры анимации и таймеры сброса при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.isUnmounted = true
+    const timer = setTimeout(() => {
+      this.resetTimers.delete(item)
+      item.style.removeProperty(this.getStyleLeft())
+      item.style.removeProperty(this.getStyleWidth())
+    }, INDICATOR_RESET_DELAY)
 
-    this.stopWatch()
-
-    this.cancelFrame(this.mountFrameId)
-    this.mountFrameId = undefined
-
-    this.cancelFrame(this.goFrameId)
-    this.goFrameId = undefined
-
-    this.resetTimers.forEach(timer => clearTimeout(timer))
-    this.resetTimers.clear()
+    this.resetTimers.set(item, timer)
   }
 
   /**
@@ -140,40 +101,53 @@ export class TabsNavigationIndicator extends DesignLifecycleAbstract {
       this.reset(newItem)
     }
 
-    if (isDomRuntime()) {
-      this.cancelFrame(this.goFrameId)
-      this.goFrameId = requestAnimationFrame(() => {
-        this.goFrameId = undefined
-
-        if (!this.isUnmounted) {
-          this.selected().setActual(newSelected)
-        }
-      })
-    } else {
-      this.selected().setActual(newSelected)
-    }
+    this.startAnimationFrame(() => {
+      if (!this.isUnmounted) {
+        this.selected().setActual(newSelected)
+      }
+    }, true)
   }
 
   /**
-   * Resets temporary transition inline styles after transition finishes.
+   * Registers selection watcher and schedules initial scroll positioning on mount.
    *
-   * Сбрасывает временные инлайновые стили перехода после завершения анимации.
-   * @param item HTML element of the tab / HTML-элемент вкладки
+   * Регистрирует наблюдатель выбора и планирует начальное позиционирование прокрутки при монтировании.
    */
-  readonly reset = (item: HTMLElement): void => {
-    const existingTimer = this.resetTimers.get(item)
+  override readonly onMounted = (): void => {
+    this.isUnmounted = false
 
-    if (existingTimer !== undefined) {
-      clearTimeout(existingTimer)
-    }
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        () => this.selected().item.value,
+        (newValue, oldValue) => {
+          void this.go(newValue, oldValue)
+        }
+      )
+    )
 
-    const timer = setTimeout(() => {
-      this.resetTimers.delete(item)
-      item.style.removeProperty(this.getStyleLeft())
-      item.style.removeProperty(this.getStyleWidth())
-    }, INDICATOR_RESET_DELAY)
+    this.startAnimationFrame(() => {
+      if (!this.isUnmounted) {
+        const element = this.getElement()
 
-    this.resetTimers.set(item, timer)
+        if (element) {
+          element.scrollLeft = this.getItem(this.selected().item.value)?.offsetLeft ?? 0
+        }
+      }
+    })
+  }
+
+  /**
+   * Cleans up watchers, animation frames, and reset timers on unmount.
+   *
+   * Очищает наблюдатели, кадры анимации и таймеры сброса при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.isUnmounted = true
+    this.stopAll()
+
+    this.resetTimers.forEach(timer => clearTimeout(timer))
+    this.resetTimers.clear()
   }
 
   /**
@@ -233,20 +207,5 @@ export class TabsNavigationIndicator extends DesignLifecycleAbstract {
    */
   protected getStyleWidth(): string {
     return `--${this.getItemClassName()}-sys-width`
-  }
-
-  /**
-   * Safely cancels a scheduled animation frame when running in DOM runtime.
-   *
-   * Безопасно отменяет запланированный кадр анимации в браузерном окружении.
-   * @param frameId animation frame identifier / идентификатор кадра анимации
-   */
-  protected cancelFrame(frameId?: number): void {
-    if (
-      frameId !== undefined
-      && isDomRuntime()
-    ) {
-      cancelAnimationFrame(frameId)
-    }
   }
 }

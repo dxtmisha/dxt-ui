@@ -4,7 +4,9 @@ import {
   type ConstrOptions,
   type ConstrStyles,
   DesignConstructorAbstract,
+  hasKey,
   isObject,
+  isString,
   type ListDataItem,
   type ListList,
   type ListType
@@ -370,7 +372,8 @@ export class ListDesign<
 
     if (
       this.slots
-      && item.value in this.slots
+      && isString(item.value)
+      && hasKey(this.slots, item.value)
     ) {
       return h('div', props, this.initSlot(item.value))
     }

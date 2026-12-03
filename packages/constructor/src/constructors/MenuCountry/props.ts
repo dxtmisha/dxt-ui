@@ -64,6 +64,8 @@ export type MenuCountryProps = MenuCountryPropsBasic & MenuCountryPropsToken
  * Значение по умолчанию для свойства.
  */
 export const defaultsMenuCountry = {
+  modelSelected: undefined,
+  selected: undefined,
   isSelectedByValue: true,
   highlightLengthStart: 1,
   showSearch: true,

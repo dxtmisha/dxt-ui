@@ -39,14 +39,14 @@ export class CollageInclude<
     )
   }
 
+  /** Determines whether to initialize the element reference during binding / Определяет, нужно ли инициализировать ссылку на элемент при привязке */
+  protected override readonly hasInitElement: boolean = false
+
   /** Name of the component for style prefixing and resolution / Имя компонента для префикса стилей и разрешения */
   protected override readonly name = 'collage'
 
   /** Key name for passing additional attributes / Имя ключа для передачи дополнительных атрибутов */
   protected override readonly propsAttrsName = 'collageAttrs'
-
-  /** Determines whether to initialize the element reference during binding / Определяет, нужно ли инициализировать ссылку на элемент при привязке */
-  protected override readonly hasInitElement: boolean = false
 
   /**
    * Checks whether the collage should be displayed.

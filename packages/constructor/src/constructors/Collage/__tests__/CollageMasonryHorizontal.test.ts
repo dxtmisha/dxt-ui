@@ -12,6 +12,7 @@ import {
 describe('CollageMasonryHorizontal', () => {
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
   describe('Constants and static predicate', () => {
@@ -224,6 +225,24 @@ describe('CollageMasonryHorizontal', () => {
 
       masonryHorizontal.onUnmounted()
       expect(cancelSpy).toHaveBeenCalledTimes(3)
+    })
+
+    it('should safely skip animation frames in SSR runtime without window or document', () => {
+      const rafSpy = vi.spyOn(window, 'requestAnimationFrame')
+      const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame')
+
+      vi.stubGlobal('window', undefined)
+      vi.stubGlobal('document', undefined)
+
+      const elementItem = new CollageElement(ref<HTMLElement | undefined>(undefined))
+      const grow = new CollageGrow(new DesignName('d.collage'), () => elementItem)
+      const masonryHorizontal = new CollageMasonryHorizontal(() => elementItem, () => grow)
+
+      expect(() => masonryHorizontal.resize()).not.toThrow()
+      expect(() => masonryHorizontal.cancel()).not.toThrow()
+      expect(() => masonryHorizontal.onUnmounted()).not.toThrow()
+      expect(rafSpy).not.toHaveBeenCalled()
+      expect(cancelSpy).not.toHaveBeenCalled()
     })
   })
 })

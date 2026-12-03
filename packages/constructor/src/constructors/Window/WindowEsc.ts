@@ -5,6 +5,7 @@ import {
   DesignLifecycleAbstract,
   EventItem,
   executeFunction,
+  isDomRuntime,
   type RefOrNormal
 } from '@dxtmisha/functional'
 
@@ -18,9 +19,6 @@ const activeEscStack: WindowEsc[] = []
  * Класс для обработки нажатия клавиши Escape для закрытия окон.
  */
 export class WindowEsc extends DesignLifecycleAbstract {
-  /** Event handler instance / Экземпляр обработчика событий */
-  protected event?: EventItem<HTMLElement, KeyboardEvent>
-
   /**
    * Checks whether escape key handling should be active.
    *
@@ -59,12 +57,10 @@ export class WindowEsc extends DesignLifecycleAbstract {
       watch(
         this.open,
         (value) => {
-          if (executeFunction(unref(this.active))) {
-            if (value) {
-              this.start()
-            } else {
-              this.stop()
-            }
+          if (value && executeFunction(unref(this.active))) {
+            this.start()
+          } else {
+            this.stop()
           }
         },
         { immediate: true }
@@ -78,8 +74,8 @@ export class WindowEsc extends DesignLifecycleAbstract {
    * Очистка слушателей жизненного цикла при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatch()
     this.stop()
+    this.stopAll()
   }
 
   /**
@@ -89,8 +85,17 @@ export class WindowEsc extends DesignLifecycleAbstract {
    * @returns this instance / текущий экземпляр
    */
   start(): this {
-    this.make()
-    this.event?.start()
+    if (isDomRuntime()) {
+      this.registerEventItem(
+        'keydown',
+        () => new EventItem<HTMLElement, KeyboardEvent>(
+          document.body,
+          'keydown',
+          this.listener
+        ),
+        true
+      )
+    }
 
     if (!activeEscStack.includes(this)) {
       activeEscStack.push(this)
@@ -111,10 +116,7 @@ export class WindowEsc extends DesignLifecycleAbstract {
       activeEscStack.splice(index, 1)
     }
 
-    if (this.event) {
-      this.event.stop()
-      this.event = undefined
-    }
+    this.stopEventAll()
 
     return this
   }
@@ -162,21 +164,6 @@ export class WindowEsc extends DesignLifecycleAbstract {
       }
 
       this.stop()
-    }
-  }
-
-  /**
-   * Create and initialize the event handler.
-   *
-   * Создать и инициализировать обработчик событий.
-   */
-  protected make(): void {
-    if (!this.event) {
-      this.event = new EventItem<HTMLElement, KeyboardEvent>(
-        document.body,
-        'keydown',
-        this.listener
-      )
     }
   }
 }

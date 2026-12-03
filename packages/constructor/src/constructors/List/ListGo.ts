@@ -4,7 +4,6 @@ import type { Ref } from 'vue'
 import {
   type ConstrEmit,
   DesignLifecycleAbstract,
-  isDomRuntime,
   isSelected,
   type ListDataRef
 } from '@dxtmisha/functional'
@@ -23,11 +22,10 @@ export class ListGo extends DesignLifecycleAbstract {
   /** Current item index in the map / Текущий индекс элемента в карте */
   protected index: number = -1
 
-  /** Pending animation frame identifier for selected preparation / Идентификатор ожидающего кадра анимации для подготовки выбранного элемента */
-  protected preparationFrameId?: number
-
   /**
-   * Constructor
+   * Constructor.
+   *
+   * Конструктор.
    * @param props input data / входные данные
    * @param element input element / элемент ввода
    * @param data getter returning list data manager / функция, возвращающая менеджер данных списка
@@ -46,7 +44,7 @@ export class ListGo extends DesignLifecycleAbstract {
 
   /** Cleanup lifecycle resources on unmount / Очистка ресурсов жизненного цикла при размонтировании */
   override readonly onUnmounted = (): void => {
-    this.clearFrame()
+    this.stopAnimationFrame()
   }
 
   /**
@@ -71,6 +69,16 @@ export class ListGo extends DesignLifecycleAbstract {
   }
 
   /**
+   * Reset all records to the initial state.
+   *
+   * Сброс всех записей до начального состояния.
+   */
+  reset(): void {
+    this.index = -1
+    this.focus().reset()
+  }
+
+  /**
    * Changes the selected element.
    *
    * Изменяет выбранный элемент.
@@ -85,7 +93,7 @@ export class ListGo extends DesignLifecycleAbstract {
     if (index >= 0) {
       this.index = index
 
-      if (map?.[index]) {
+      if (map[index]) {
         this.focus().toElementSelected(map[index].index)
       }
     }
@@ -97,13 +105,8 @@ export class ListGo extends DesignLifecycleAbstract {
    * Прокрутить элемент до выбранного элемента.
    */
   preparationBySelected(): void {
-    if (
-      this.props.selected !== undefined
-      && isDomRuntime()
-    ) {
-      this.clearFrame()
-      this.preparationFrameId = requestAnimationFrame(() => {
-        this.preparationFrameId = undefined
+    if (this.props.selected !== undefined) {
+      this.startAnimationFrame(() => {
         this.preparation(this.props.selected)
       })
     }
@@ -190,16 +193,6 @@ export class ListGo extends DesignLifecycleAbstract {
   }
 
   /**
-   * Reset all records to the initial state.
-   *
-   * Сброс всех записей до начального состояния.
-   */
-  reset(): void {
-    this.index = -1
-    this.focus().reset()
-  }
-
-  /**
    * Opens the window if the element is in it.
    *
    * Открывает окно, если элемент в нем.
@@ -248,7 +241,7 @@ export class ListGo extends DesignLifecycleAbstract {
    * Останавливает событие.
    */
   stop(): void {
-    this.clearFrame()
+    this.stopAnimationFrame()
     this.focus().reset()
   }
 
@@ -414,21 +407,6 @@ export class ListGo extends DesignLifecycleAbstract {
       ) {
         return
       }
-    }
-  }
-
-  /**
-   * Cancels any pending animation frame for selection preparation.
-   *
-   * Отменяет ожидающий кадр анимации подготовки выбора.
-   */
-  protected clearFrame(): void {
-    if (
-      this.preparationFrameId !== undefined
-      && isDomRuntime()
-    ) {
-      cancelAnimationFrame(this.preparationFrameId)
-      this.preparationFrameId = undefined
     }
   }
 }

@@ -122,7 +122,9 @@ describe('DraggableWrapperClassesData', () => {
       // Case 3: outside element and non-Element targets
       const outsideElement = document.createElement('div')
       expect(classes.findClick(outsideElement)).toBeUndefined()
-      expect(classes.findClick(document.createTextNode('text') as unknown as HTMLElement)).toBeUndefined()
+      expect(classes.findClick(document.createTextNode('text'))).toBeUndefined()
+      expect(classes.findClick(null)).toBeUndefined()
+      expect(classes.findClick(undefined)).toBeUndefined()
     })
 
     it('should find all child items and selections inside the wrapper', () => {

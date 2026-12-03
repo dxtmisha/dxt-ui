@@ -8,38 +8,20 @@ import { getElementId, type DesignName, isDomRuntime } from '@dxtmisha/functiona
  * Класс для работы с названиями классов.
  */
 export class TooltipClassesData {
-  /** Identification of the current window / Идентификация текущего окна */
+  /** Identification of the current tooltip / Идентификация текущего тултипа */
   protected readonly id = `tooltip--${getElementId()}`
   /** Identification of the current item / Идентификация текущего элемента */
   protected readonly idItem = `tooltip--${getElementId()}-item`
 
   /**
-   * Constructor
+   * Constructor.
+   *
+   * Конструктор.
    * @param naming component naming helper / помощник именования компонента
    */
   constructor(
     protected readonly naming: DesignName
   ) {
-  }
-
-  /**
-   * Returns the identifier of the current window.
-   *
-   * Возвращает идентификатор текущего окна.
-   * @returns identifier of the window / идентификатор окна
-   */
-  getId(): string {
-    return this.id
-  }
-
-  /**
-   * Returns the identifier of the current item.
-   *
-   * Возвращает идентификатор текущего элемента.
-   * @returns identifier of the item / идентификатор элемента
-   */
-  getIdItem(): string {
-    return this.idItem
   }
 
   /**
@@ -53,13 +35,33 @@ export class TooltipClassesData {
   }
 
   /**
-   * Returns a class for control.
+   * Returns a full class string for control.
    *
-   * Возвращает класс для контроля.
+   * Возвращает полную строку классов для контроля.
    * @returns full control class / полный класс контроля
    */
   getControl(): string {
     return `${this.getClassControl()} ${this.getId()}`
+  }
+
+  /**
+   * Returns the identifier of the current tooltip.
+   *
+   * Возвращает идентификатор текущего тултипа.
+   * @returns identifier of the tooltip / идентификатор тултипа
+   */
+  getId(): string {
+    return this.id
+  }
+
+  /**
+   * Returns the identifier of the current item.
+   *
+   * Возвращает идентификатор текущего элемента.
+   * @returns identifier of the item / идентификатор элемента
+   */
+  getIdItem(): string {
+    return this.idItem
   }
 
   /**

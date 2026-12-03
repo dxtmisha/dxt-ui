@@ -175,4 +175,29 @@ describe('ListDesign', () => {
     expect(host.querySelectorAll('.mock-list-group')).toHaveLength(1)
     expect(host.querySelectorAll('.mock-list-menu')).toHaveLength(0)
   })
+
+  it('ignores inherited Object.prototype keys when matching html item slots', () => {
+    ServerStorage.init(() => ({}))
+    const Host = defineComponent({
+      setup() {
+        const design = new ListDesign<ListComponents, ListExpose, ListClasses, ListPropsBasic>(
+          'd1.list',
+          {
+            list: [
+              { type: 'html', value: 'toString', label: '<span class="safe-fallback">Fallback</span>' }
+            ]
+          }
+        )
+        return design.render()
+      }
+    })
+
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const application = createApp(Host)
+    applications.push(application)
+    application.mount(host)
+
+    expect(host.querySelector('.d1-list__html .safe-fallback')?.textContent).toBe('Fallback')
+  })
 })

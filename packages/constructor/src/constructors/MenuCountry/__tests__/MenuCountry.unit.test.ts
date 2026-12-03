@@ -215,19 +215,20 @@ describe('MenuCountry (Logic Orchestrator)', () => {
         expect(binds.showSearch).toBe(false)
         expect(binds.filterMode).toBe(false)
 
-        // Vue casts omitted Boolean-union props (selected, modelSelected) to false
-        props.selected = false
-        expect(menuCountry.binds.selected).toBe('VN')
-
-        props.modelSelected = false
-        expect('selected' in menuCountry.binds).toBe(false)
-
+        // Explicit false values are preserved when defaultsMenuCountry sets modelSelected/selected to undefined
         props.selected = 'US'
-        expect(menuCountry.binds.selected).toBe('US')
+        expect(menuCountry.binds.selected).toBe('VN')
 
         props.modelSelected = undefined
         expect(menuCountry.binds.selected).toBe('US')
 
+        props.selected = false
+        expect(menuCountry.binds.selected).toBe(false)
+
+        props.modelSelected = false
+        expect(menuCountry.binds.selected).toBe(false)
+
+        props.modelSelected = undefined
         props.selected = undefined
         props.isSelectedByValue = undefined
         props.highlightLengthStart = undefined

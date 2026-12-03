@@ -11,12 +11,6 @@ import type { MaskElementInput } from './basicTypes'
  * Поддерживает синхронное горизонтальное смещение визуального слоя символов и нативного поля ввода.
  */
 export class MaskScroll extends DesignLifecycleAbstract {
-  /** Reference to the mask character view container / Ссылка на контейнер отображения символов маски */
-  readonly elementView = ref<HTMLElement | undefined>(undefined)
-
-  /** Pending animation frame ID for horizontal scroll synchronization / Идентификатор ожидающего кадра анимации для синхронизации горизонтальной прокрутки */
-  protected animationFrame?: number
-
   /**
    * Constructor
    *
@@ -29,6 +23,9 @@ export class MaskScroll extends DesignLifecycleAbstract {
     super()
   }
 
+  /** Reference to the mask character view container / Ссылка на контейнер отображения символов маски */
+  readonly elementView = ref<HTMLElement | undefined>(undefined)
+
   /**
    * Synchronizes scroll offset after component mount.
    *
@@ -39,24 +36,21 @@ export class MaskScroll extends DesignLifecycleAbstract {
   }
 
   /**
-   * Cancels pending scroll synchronization animation frame on unmount.
-   *
-   * Отменяет ожидающий кадр анимации синхронизации прокрутки при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    if (this.animationFrame !== undefined) {
-      cancelAnimationFrame(this.animationFrame)
-      this.animationFrame = undefined
-    }
-  }
-
-  /**
    * Handles native input scroll event and aligns the character overlay scroll offset.
    *
    * Обрабатывает нативное событие прокрутки поля ввода и выравнивает смещение отображения маски.
    */
   readonly onScroll = (): void => {
     this.sync()
+  }
+
+  /**
+   * Cancels pending scroll synchronization animation frame on unmount.
+   *
+   * Отменяет ожидающий кадр анимации синхронизации прокрутки при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.stopAnimationFrame()
   }
 
   /**
@@ -81,14 +75,7 @@ export class MaskScroll extends DesignLifecycleAbstract {
       withFrame
       && typeof requestAnimationFrame !== 'undefined'
     ) {
-      if (this.animationFrame !== undefined) {
-        cancelAnimationFrame(this.animationFrame)
-      }
-
-      this.animationFrame = requestAnimationFrame(() => {
-        this.animationFrame = undefined
-        applyScroll()
-      })
+      this.startAnimationFrame(applyScroll)
     }
   }
 }

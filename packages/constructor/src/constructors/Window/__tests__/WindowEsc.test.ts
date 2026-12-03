@@ -116,4 +116,40 @@ describe('WindowEsc', () => {
     outerEsc.onUnmounted()
     innerEsc.onUnmounted()
   })
+
+  it('should stop keydown listener and clear active stack when closing after active becomes false and on unmount', async () => {
+    const outerCallback = vi.fn()
+    const innerCallback = vi.fn()
+    const outerOpen = ref(true)
+    const innerOpen = ref(true)
+    const innerActive = ref(true)
+
+    const outerEsc = new WindowEsc(outerOpen, outerCallback, true)
+    const innerEsc = new WindowEsc(innerOpen, innerCallback, () => innerActive.value)
+    outerEsc.onMounted()
+    innerEsc.onMounted()
+
+    // Active turns false while inner is still open, then inner closes
+    innerActive.value = false
+    innerOpen.value = false
+    await nextTick()
+
+    // Outer window must now receive Escape (inner was removed from activeEscStack)
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(innerCallback).not.toHaveBeenCalled()
+    expect(outerCallback).toHaveBeenCalledTimes(1)
+
+    // Unmount stops watchers and EventItem via stopAll()
+    outerEsc.onUnmounted()
+    innerEsc.onUnmounted()
+    outerCallback.mockClear()
+
+    outerOpen.value = false
+    await nextTick()
+    outerOpen.value = true
+    await nextTick()
+
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(outerCallback).not.toHaveBeenCalled()
+  })
 })

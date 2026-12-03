@@ -16,6 +16,8 @@ export class MotionFlipItems {
 
   /**
    * Constructor
+   *
+   * Конструктор
    * @param elementManager main element manager getter / геттер главного менеджера элемента
    */
   constructor(

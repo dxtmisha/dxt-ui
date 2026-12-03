@@ -11,6 +11,13 @@ describe('ArrowInclude', () => {
     vi.restoreAllMocks()
   })
 
+  it('should evaluate static ArrowInclude.is() predicate', () => {
+    expect(ArrowInclude.is({ arrowShow: true })).toBe(true)
+    expect(ArrowInclude.is({ arrowShow: false })).toBe(false)
+    expect(ArrowInclude.is({})).toBe(false)
+    expect(ArrowInclude.is(undefined)).toBe(false)
+  })
+
   it('should return correct display presence (is)', () => {
     const arrowShow = new ArrowInclude({ arrowShow: true }, new DesignName('my.class'))
     expect(arrowShow.is).toBe(true)

@@ -18,9 +18,6 @@ import type { SliderProps } from './props'
  * Класс для управления глобальными событиями перетаскивания и перемещения указателя слайдера.
  */
 export class SliderDragEvent extends DesignLifecycleAbstract {
-  /** Pending animation frame identifier for move coalescing / Идентификатор ожидающего кадра анимации для коалесцирования перемещений */
-  protected moveFrame?: number
-
   /** Latest queued pointer coordinate for the next animation frame / Последняя координата указателя в очереди на следующий кадр анимации */
   protected pendingCoordinate: number | undefined = undefined
 
@@ -135,14 +132,7 @@ export class SliderDragEvent extends DesignLifecycleAbstract {
    * Отменяет ожидающий кадр анимации без применения накопленных координат.
    */
   protected cancelMoveFrame(): void {
-    if (this.moveFrame !== undefined) {
-      if (typeof cancelAnimationFrame === 'function') {
-        cancelAnimationFrame(this.moveFrame)
-      }
-
-      this.moveFrame = undefined
-    }
-
+    this.stopAnimationFrame()
     this.pendingCoordinate = undefined
   }
 
@@ -152,7 +142,6 @@ export class SliderDragEvent extends DesignLifecycleAbstract {
    * Применяет отложенную координату указателя к помощнику навигации слайдера.
    */
   protected readonly flushMove = (): void => {
-    this.moveFrame = undefined
     const coordinate = this.pendingCoordinate
     this.pendingCoordinate = undefined
 
@@ -171,11 +160,8 @@ export class SliderDragEvent extends DesignLifecycleAbstract {
    * Отменяет ожидающий кадр анимации и синхронно применяет последнюю накопленную координату.
    */
   protected flushPendingMove(): void {
-    if (this.moveFrame !== undefined) {
-      if (typeof cancelAnimationFrame === 'function') {
-        cancelAnimationFrame(this.moveFrame)
-      }
-
+    if (this.animationFrameStops?.length) {
+      this.stopAnimationFrame()
       this.flushMove()
     }
   }
@@ -189,9 +175,9 @@ export class SliderDragEvent extends DesignLifecycleAbstract {
   protected scheduleMove(coordinate: number): void {
     this.pendingCoordinate = coordinate
 
-    if (this.moveFrame === undefined) {
+    if (!this.animationFrameStops?.length) {
       if (typeof requestAnimationFrame === 'function') {
-        this.moveFrame = requestAnimationFrame(this.flushMove)
+        this.startAnimationFrame(this.flushMove, true)
       } else {
         this.flushMove()
       }

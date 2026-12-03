@@ -51,9 +51,6 @@ export class ArrowDesign<
   /** Arrow logic instance / Экземпляр логики стрелки */
   protected readonly item: Arrow
 
-  /** Reactive string for SVG points / Реактивная строка для точек SVG */
-  protected readonly points = ref<string>('')
-
   /**
    * Constructor.
    *
@@ -121,85 +118,8 @@ export class ArrowDesign<
     )
   }
 
-  /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns expose object / объект expose
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      update: this.item.update
-    } as EXPOSE
-  }
-
-  /**
-   * Improvement of the obtained list of classes.
-   *
-   * Доработка полученного списка классов.
-   * @returns classes object / объект классов
-   */
-  protected initClasses(): Partial<CLASSES> {
-    return {
-      main: this.item.classes,
-      ...{
-        // :classes [!] System label / Системная метка
-        mask: this.naming.getSubClass('mask'),
-        arrow: this.naming.getSubClass('arrow'),
-        arrowLine: this.naming.getSubClass('arrowLine'),
-        arrowArea: this.naming.getSubClass('arrowArea'),
-        border: this.naming.getSubClass('border'),
-        borderHidden: this.naming.getSubClass('borderHidden')
-        // :classes [!] System label / Системная метка
-      }
-    } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {
-      ...this.item.styles
-    }
-  }
-
-  /**
-   * A method for rendering.
-   *
-   * Метод для рендеринга.
-   * @returns VNode or undefined / VNode или undefined
-   */
-  protected initRender(): VNode | undefined {
-    if (!this.item.isMounted.value) {
-      return undefined
-    }
-
-    const children: VNode[] = [
-      ...this.renderArrow()
-    ]
-
-    if (this.item.i('parent').isBorder()) {
-      children.push(...this.renderBorder())
-    }
-
-    return h(
-      'div',
-      mergeProps(
-        this.getAttrs(),
-        this.item.binds,
-        {
-          ref: this.element,
-          class: this.classes?.value.main,
-          style: this.styles?.value
-        }
-      ),
-      children
-    )
-  }
+  /** Reactive string for SVG points / Реактивная строка для точек SVG */
+  protected readonly points = ref<string>('')
 
   /**
    * Method for rendering an arrow.
@@ -247,5 +167,83 @@ export class ArrowDesign<
     return [
       h('div', this.getKeyClass('border'))
     ]
+  }
+
+  /**
+   * Initialization of all the necessary properties for work.
+   *
+   * Инициализация всех необходимых свойств для работы.
+   * @returns expose object / объект expose
+   */
+  protected initExpose(): EXPOSE {
+    return {
+      update: this.item.update
+    } as EXPOSE
+  }
+
+  /**
+   * Improvement of the obtained list of classes.
+   *
+   * Доработка полученного списка классов.
+   * @returns classes object / объект классов
+   */
+  protected initClasses(): Partial<CLASSES> {
+    return {
+      main: this.item.classes,
+      ...{
+        // :classes [!] System label / Системная метка
+        mask: this.naming.getSubClass('mask'),
+        arrow: this.naming.getSubClass('arrow'),
+        arrowLine: this.naming.getSubClass('arrowLine'),
+        arrowArea: this.naming.getSubClass('arrowArea'),
+        border: this.naming.getSubClass('border'),
+        borderHidden: this.naming.getSubClass('borderHidden')
+        // :classes [!] System label / Системная метка
+      }
+    } as Partial<CLASSES>
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns styles object / объект стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return this.item.styles
+  }
+
+  /**
+   * A method for rendering.
+   *
+   * Метод для рендеринга.
+   * @returns VNode or undefined / VNode или undefined
+   */
+  protected initRender(): VNode | undefined {
+    if (!this.item.isMounted.value) {
+      return undefined
+    }
+
+    const children: VNode[] = [
+      ...this.renderArrow()
+    ]
+
+    if (this.item.i('parent').isBorder()) {
+      children.push(...this.renderBorder())
+    }
+
+    return h(
+      'div',
+      mergeProps(
+        this.getAttrs(),
+        this.item.binds,
+        {
+          ref: this.element,
+          class: this.classes?.value.main,
+          style: this.styles?.value
+        }
+      ),
+      children
+    )
   }
 }

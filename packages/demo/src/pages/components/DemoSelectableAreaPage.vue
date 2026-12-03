@@ -15,9 +15,11 @@ import DemoSectionSelectableAreaList from '../../components/Section/SelectableAr
 const { eventName, onEvent } = useDemoEvent()
 
 const selectedBasic = ref<string[]>(['item-2'])
+const selectedModelSelected = ref<string[]>(['item-1'])
 const selectedActive = ref<string[]>([])
 const selectedDisabled = ref<string[]>(['item-1'])
 const selectedSingleProp = ref<string>('item-3')
+const selectedAccessible = ref<string[]>(['option-1'])
 const selectedEvents = ref<string[]>([])
 const selectedBoundary = ref<string[]>([])
 const isLifecycleMounted = ref<boolean>(true)
@@ -25,6 +27,13 @@ const isDynamicDisabled = ref<boolean>(true)
 
 const selectableAreaRef = ref<SelectableAreaExpose | null>(null)
 const eventDetail = ref<string>('No selection event yet')
+
+const accessibleItems = [
+  { id: 'option-1', label: 'Option 1' },
+  { id: 'option-2', label: 'Option 2' },
+  { id: 'option-3', label: 'Option 3' },
+  { id: 'option-4', label: 'Option 4' }
+] as const
 
 const specialValues = [
   { id: '0', label: '0 (Numeric Zero)' },
@@ -39,12 +48,21 @@ const onSelected = (parameters: SelectableAreaEventParameters): void => {
   eventDetail.value = `selected: ${JSON.stringify(parameters.selected)} | focus: ${String(parameters.focus)} | count: ${parameters.items.length}`
 }
 
+const onUpdateModelEvent = (name: string, values: string[]): void => {
+  onEvent(name, values)
+  eventDetail.value = `${name}: ${JSON.stringify(values)}`
+}
+
 const resetExpose = (): void => {
   selectableAreaRef.value?.reset()
 }
 
 const setSelectedExpose = (): void => {
   selectableAreaRef.value?.setSelected(['item-1', 'item-3', 'item-5'])
+}
+
+const setSingleSelectedExpose = (): void => {
+  selectableAreaRef.value?.setSelected('item-2')
 }
 
 const setModelValue = (values: string[]): void => {
@@ -71,6 +89,21 @@ const setModelValue = (values: string[]): void => {
           </template>
         </D1SelectableArea>
         <DemoValue label="v-model:selected" :value="selectedBasic"/>
+
+        <DemoFlex align="center">
+          <D1Button label="Set modelSelected [2, 6]" outline @click="selectedModelSelected = ['item-2', 'item-6']"/>
+          <D1Button label="Clear modelSelected" outline @click="selectedModelSelected = []"/>
+        </DemoFlex>
+        <D1SelectableArea v-model:model-selected="selectedModelSelected">
+          <template #default="{ className, classClick, onClick }">
+            <DemoSectionSelectableAreaList
+              :class-name="className"
+              :class-click="classClick"
+              :on-click="onClick"
+            />
+          </template>
+        </D1SelectableArea>
+        <DemoValue label="v-model:model-selected" :value="selectedModelSelected"/>
       </D1Group>
 
       <D1Group label="Active Mode (Continuous Selection Without Modifiers)">
@@ -124,15 +157,48 @@ const setModelValue = (values: string[]): void => {
         <DemoValue label="Initial String Selected" :value="selectedSingleProp"/>
       </D1Group>
 
+      <D1Group label="Accessibility (Keyboard Selection, ARIA & Full Scoped Slot)">
+        <D1SelectableArea
+          v-model:selected="selectedAccessible"
+          role="listbox"
+          aria-multiselectable="true"
+          aria-label="Selectable options list"
+        >
+          <template #default="{ className, classClick, classSelection, onClick, onKeydown, selected }">
+            <DemoFlex>
+              <DemoBox
+                v-for="item in accessibleItems"
+                :key="item.id"
+                center
+                size="sm"
+                role="option"
+                tabindex="0"
+                :aria-selected="selected.includes(item.id)"
+                :class="[className, classClick, selected.includes(item.id) && classSelection]"
+                :data-value="item.id"
+                @click="onClick"
+                @keydown="onKeydown"
+              >
+                {{ item.label }}
+              </DemoBox>
+            </DemoFlex>
+            <DemoValue label="Slot selected" :value="selected"/>
+          </template>
+        </D1SelectableArea>
+      </D1Group>
+
       <D1Group label="Events & Programmatic Expose (reset, setSelected)">
         <DemoFlex align="center">
-          <D1Button label="Select 1, 3, 5 (expose)" @click="setSelectedExpose"/>
+          <D1Button label="Select 1, 3, 5 (array)" @click="setSelectedExpose"/>
+          <D1Button label="Select item-2 (string)" outline @click="setSingleSelectedExpose"/>
           <D1Button label="Reset (expose)" @click="resetExpose"/>
         </DemoFlex>
         <D1SelectableArea
           ref="selectableAreaRef"
-          v-model:selected="selectedEvents"
+          :selected="selectedEvents"
           @selected="onSelected"
+          @update:selected="(values) => { selectedEvents = values; onUpdateModelEvent('update:selected', values) }"
+          @update:model-selected="(values) => onUpdateModelEvent('update:modelSelected', values)"
         >
           <template #default="{ className, classClick, onClick }">
             <DemoSectionSelectableAreaList
@@ -147,7 +213,7 @@ const setModelValue = (values: string[]): void => {
         <DemoValue label="Selected Model" :value="selectedEvents"/>
       </D1Group>
 
-      <D1Group label="Boundary Values, Special data-value, Narrow Container & Lifecycle">
+      <D1Group label="Boundary Values, Empty Area, Special data-value, Narrow Container & Lifecycle">
         <DemoFlex align="center">
           <D1Button label="Toggle Mount" @click="isLifecycleMounted = !isLifecycleMounted"/>
           <DemoValue label="Mounted" :value="isLifecycleMounted"/>
@@ -172,6 +238,9 @@ const setModelValue = (values: string[]): void => {
               </DemoFlex>
             </template>
           </D1SelectableArea>
+        </DemoBox>
+        <DemoBox size="sm" class="demo-selectable-area-page__narrow">
+          <D1SelectableArea aria-label="Empty selectable area"/>
         </DemoBox>
         <DemoValue label="Boundary Selected" :value="selectedBoundary"/>
       </D1Group>

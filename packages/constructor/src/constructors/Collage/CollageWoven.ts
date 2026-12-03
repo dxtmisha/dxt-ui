@@ -2,8 +2,7 @@
 
 import {
   DesignLifecycleAbstract,
-  type DesignName,
-  isDomRuntime
+  type DesignName
 } from '@dxtmisha/functional'
 
 import type { CollageElement } from './CollageElement'
@@ -28,9 +27,6 @@ export class CollageWoven extends DesignLifecycleAbstract {
 
   /** Class name for compact items in woven variant / Имя класса для компактных элементов в woven режиме */
   readonly classCompact: string
-
-  /** Pending animation frame identifier / Идентификатор ожидающего кадра анимации */
-  protected animationFrameId?: number
 
   /**
    * Constructor for CollageWoven.
@@ -66,13 +62,7 @@ export class CollageWoven extends DesignLifecycleAbstract {
    * Отменяет ожидающий кадр анимации, запланированный вызовом resize.
    */
   cancel(): void {
-    if (
-      this.animationFrameId !== undefined
-      && isDomRuntime()
-    ) {
-      cancelAnimationFrame(this.animationFrameId)
-      this.animationFrameId = undefined
-    }
+    this.stopAnimationFrame()
   }
 
   /**
@@ -90,15 +80,7 @@ export class CollageWoven extends DesignLifecycleAbstract {
    * Пересчитывает макет woven, чередуя элементы.
    */
   resize(): void {
-    if (!isDomRuntime()) {
-      return
-    }
-
-    this.cancel()
-
-    this.animationFrameId = requestAnimationFrame(() => {
-      this.animationFrameId = undefined
-
+    this.startAnimationFrame(() => {
       const elementItem = this.elementItem()
 
       if (!elementItem.is()) {

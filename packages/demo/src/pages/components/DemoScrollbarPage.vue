@@ -9,12 +9,27 @@ import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paragraphs = [
-  'In the grand tapestry of the cosmos, our home planet is but a tiny, fragile speck of dust drifting in the vast, silent ocean of space. The observable universe spans an unimaginable ninety-three billion light-years, housing trillions of galaxies, each holding hundreds of billions of stars and countless worlds.',
-  'For millennia, humanity gazed up at the night sky, weaving myths and stories about the luminous points of light that moved across the heavens. It was only with the advent of modern astronomy that we began to understand the true nature of these stellar bodies, realizing the immense scale of existence.',
-  'Stars are born in deep, dense clouds of interstellar gas and dust known as nebulae. Over millions of years, gravity pulls these materials together, raising pressure and temperature until nuclear fusion ignites in the core, giving birth to a brilliant, glowing star that will shine for billions of years.',
-  'As stars reach the end of their lifecycles, they undergo spectacular transformations. A medium star like our Sun will expand into a red giant before shedding its outer layers to leave behind a quiet white dwarf. Massive stars, however, end their lives in colossal supernova explosions, leaving behind incredibly dense neutron stars or black holes.',
-  'The exploration of space represents the ultimate boundary of human curiosity. From the earliest telescopes to the Voyager probes traversing interstellar space, our quest to understand the universe continues to reveal new wonders, showing us both the fragility and the uniqueness of our place in the cosmic expanse.'
-]
+  {
+    id: 'cosmos',
+    text: 'In the grand tapestry of the cosmos, our home planet is but a tiny, fragile speck of dust drifting in the vast, silent ocean of space. The observable universe spans an unimaginable ninety-three billion light-years, housing trillions of galaxies, each holding hundreds of billions of stars and countless worlds.'
+  },
+  {
+    id: 'astronomy',
+    text: 'For millennia, humanity gazed up at the night sky, weaving myths and stories about the luminous points of light that moved across the heavens. It was only with the advent of modern astronomy that we began to understand the true nature of these stellar bodies, realizing the immense scale of existence.'
+  },
+  {
+    id: 'nebulae',
+    text: 'Stars are born in deep, dense clouds of interstellar gas and dust known as nebulae. Over millions of years, gravity pulls these materials together, raising pressure and temperature until nuclear fusion ignites in the core, giving birth to a brilliant, glowing star that will shine for billions of years.'
+  },
+  {
+    id: 'supernova',
+    text: 'As stars reach the end of their lifecycles, they undergo spectacular transformations. A medium star like our Sun will expand into a red giant before shedding its outer layers to leave behind a quiet white dwarf. Massive stars, however, end their lives in colossal supernova explosions, leaving behind incredibly dense neutron stars or black holes.'
+  },
+  {
+    id: 'exploration',
+    text: 'The exploration of space represents the ultimate boundary of human curiosity. From the earliest telescopes to the Voyager probes traversing interstellar space, our quest to understand the universe continues to reveal new wonders, showing us both the fragility and the uniqueness of our place in the cosmic expanse.'
+  }
+] as const
 
 const { eventName, onEvent } = useDemoEvent()
 const eventPayload = ref<string>('No events triggered yet')
@@ -95,36 +110,36 @@ const scrollToBottom = (): void => {
     <D1Section>
       <D1Group label="Basic Usage">
         <D1Scrollbar class="demo-scrollbar-page__scrollbar">
-          <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
+          <p v-for="paragraph in paragraphs" :key="paragraph.id">{{ paragraph.text }}</p>
         </D1Scrollbar>
       </D1Group>
 
       <D1Group label="Always Visible Content (visible)">
         <D1Scrollbar class="demo-scrollbar-page__scrollbar" visible>
           <p>The visible prop disables overflow clipping and sets height to auto so all content renders without scrolling.</p>
-          <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
+          <p v-for="paragraph in paragraphs" :key="paragraph.id">{{ paragraph.text }}</p>
         </D1Scrollbar>
       </D1Group>
 
       <D1Group label="Dynamic Dividers (dividerTop & dividerBottom)">
         <D1Scrollbar class="demo-scrollbar-page__scrollbar" divider-top divider-bottom>
           <p>Scroll down to see the top border appear, and scroll to the bottom to see the bottom border disappear.</p>
-          <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
+          <p v-for="paragraph in paragraphs" :key="paragraph.id">{{ paragraph.text }}</p>
         </D1Scrollbar>
       </D1Group>
 
       <D1Group label="Individual Dividers (dividerTop vs dividerBottom)">
         <DemoFlex>
           <div class="demo-scrollbar-page__column">
-            <h4>Top Divider Only</h4>
+            <h4 class="d1-font--titleSmall">Top Divider Only</h4>
             <D1Scrollbar class="demo-scrollbar-page__scrollbar" divider-top>
-              <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
+              <p v-for="paragraph in paragraphs" :key="paragraph.id">{{ paragraph.text }}</p>
             </D1Scrollbar>
           </div>
           <div class="demo-scrollbar-page__column">
-            <h4>Bottom Divider Only</h4>
+            <h4 class="d1-font--titleSmall">Bottom Divider Only</h4>
             <D1Scrollbar class="demo-scrollbar-page__scrollbar" divider-bottom>
-              <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
+              <p v-for="paragraph in paragraphs" :key="paragraph.id">{{ paragraph.text }}</p>
             </D1Scrollbar>
           </div>
         </DemoFlex>
@@ -133,36 +148,36 @@ const scrollToBottom = (): void => {
       <D1Group label="Dynamic Dividers (inverse)">
         <D1Scrollbar class="demo-scrollbar-page__scrollbar" divider-top divider-bottom inverse>
           <p>Inverts the boundary logic: shows borders at starting edges and hides them when scrolled inside.</p>
-          <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
+          <p v-for="paragraph in paragraphs" :key="paragraph.id">{{ paragraph.text }}</p>
         </D1Scrollbar>
       </D1Group>
 
       <D1Group label="Hidden Dividers (dividerHide)">
         <D1Scrollbar class="demo-scrollbar-page__scrollbar" divider divider-hide>
           <p>Suppresses all divider borders completely even though divider monitoring is active.</p>
-          <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
+          <p v-for="paragraph in paragraphs" :key="paragraph.id">{{ paragraph.text }}</p>
         </D1Scrollbar>
       </D1Group>
 
       <D1Group label="Native Browser Engine (standard)">
         <D1Scrollbar class="demo-scrollbar-page__scrollbar" standard>
           <p>Preserves native browser scrollbar rendering without custom overlay styling.</p>
-          <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
+          <p v-for="paragraph in paragraphs" :key="paragraph.id">{{ paragraph.text }}</p>
         </D1Scrollbar>
       </D1Group>
 
       <D1Group label="Custom Container Tag (tag)">
         <DemoFlex>
           <div class="demo-scrollbar-page__column">
-            <h4>Rendered as &lt;section&gt;</h4>
+            <h4 class="d1-font--titleSmall">Rendered as &lt;section&gt;</h4>
             <D1Scrollbar class="demo-scrollbar-page__scrollbar" tag="section" divider>
-              <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
+              <p v-for="paragraph in paragraphs" :key="paragraph.id">{{ paragraph.text }}</p>
             </D1Scrollbar>
           </div>
           <div class="demo-scrollbar-page__column">
-            <h4>Rendered as &lt;article&gt;</h4>
+            <h4 class="d1-font--titleSmall">Rendered as &lt;article&gt;</h4>
             <D1Scrollbar class="demo-scrollbar-page__scrollbar" tag="article" divider>
-              <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
+              <p v-for="paragraph in paragraphs" :key="paragraph.id">{{ paragraph.text }}</p>
             </D1Scrollbar>
           </div>
         </DemoFlex>
@@ -188,7 +203,7 @@ const scrollToBottom = (): void => {
           :visible="isDynamicVisible"
           :standard="isDynamicStandard"
         >
-          <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
+          <p v-for="paragraph in paragraphs" :key="paragraph.id">{{ paragraph.text }}</p>
         </D1Scrollbar>
         <DemoValue
           label="Active Flags"
@@ -223,7 +238,7 @@ const scrollToBottom = (): void => {
           @top="handleTopEvent"
         >
           <p>Scroll or use the control buttons above to trigger boundary events.</p>
-          <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
+          <p v-for="paragraph in paragraphs" :key="paragraph.id">{{ paragraph.text }}</p>
         </D1Scrollbar>
         <DemoValue label="Scroll Position" :value="scrollPositionLabel"/>
         <DemoValue label="Event Name" :value="eventName"/>
@@ -240,18 +255,18 @@ const scrollToBottom = (): void => {
           divider
         >
           <p>Focus this scrollable region with Tab and use ArrowDown, ArrowUp, PageDown, or PageUp keys.</p>
-          <p v-for="(paragraph, index) in paragraphs" :key="index">{{ paragraph }}</p>
+          <p v-for="paragraph in paragraphs" :key="paragraph.id">{{ paragraph.text }}</p>
         </D1Scrollbar>
       </D1Group>
 
       <D1Group label="Boundary & Edge Cases">
         <DemoFlex>
           <div class="demo-scrollbar-page__column">
-            <h4>Empty Content</h4>
+            <h4 class="d1-font--titleSmall">Empty Content</h4>
             <D1Scrollbar class="demo-scrollbar-page__scrollbar" divider/>
           </div>
           <div class="demo-scrollbar-page__column">
-            <h4>Short Content (No Overflow)</h4>
+            <h4 class="d1-font--titleSmall">Short Content (No Overflow)</h4>
             <D1Scrollbar class="demo-scrollbar-page__scrollbar" divider>
               <p>Single short line without vertical overflow.</p>
             </D1Scrollbar>
@@ -263,7 +278,7 @@ const scrollToBottom = (): void => {
             <p>Tiếng Việt / Кириллица / 🚀 &amp; &lt;&gt;</p>
             <p>&lt;img src=x onerror=alert(1)&gt;</p>
             <p class="demo-scrollbar-page__unbroken">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</p>
-            <p v-for="(paragraph, index) in paragraphs" :key="`narrow-${index}`">{{ paragraph }}</p>
+            <p v-for="paragraph in paragraphs" :key="paragraph.id">{{ paragraph.text }}</p>
           </D1Scrollbar>
         </DemoBox>
       </D1Group>
@@ -282,7 +297,7 @@ const scrollToBottom = (): void => {
           class="demo-scrollbar-page__scrollbar"
           divider
         >
-          <p v-for="(paragraph, index) in paragraphs" :key="`mounted-${index}`">{{ paragraph }}</p>
+          <p v-for="paragraph in paragraphs" :key="paragraph.id">{{ paragraph.text }}</p>
         </D1Scrollbar>
         <DemoValue label="Mounted" :value="isLifecycleMounted"/>
       </D1Group>
@@ -299,13 +314,6 @@ const scrollToBottom = (): void => {
   &__column {
     flex: 1;
     min-width: 0;
-
-    h4 {
-      margin-top: 0;
-      margin-bottom: 8px;
-      font-size: 14px;
-      font-weight: 600;
-    }
   }
 
   &__narrow {

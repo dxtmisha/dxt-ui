@@ -14,9 +14,6 @@ import type { MotionAxisSelectedValue } from './basicTypes'
  * Координирует работу с `MotionAxisStyles` для применения или очистки CSS-стилей ранее активного слайда.
  */
 export class MotionAxisPrevious extends DesignLifecycleAbstract {
-  /** Identifier of the previous slide / Идентификатор предыдущего слайда */
-  readonly item = ref<MotionAxisSelectedValue>()
-
   /**
    * Constructor for initializing previous slide trackers.
    *
@@ -29,23 +26,8 @@ export class MotionAxisPrevious extends DesignLifecycleAbstract {
     super()
   }
 
-  /**
-   * Registers watcher for previous slide changes on mount.
-   *
-   * Регистрирует наблюдатель изменений предыдущего слайда при монтировании.
-   */
-  override readonly onMounted = (): void => {
-    this.stopWatch()
-    this.registerWatch(
-      watch(this.item, (value) => {
-        if (value) {
-          this.styles().add(value)
-        } else {
-          this.styles().remove()
-        }
-      })
-    )
-  }
+  /** Identifier of the previous slide / Идентификатор предыдущего слайда */
+  readonly item = ref<MotionAxisSelectedValue>()
 
   /**
    * Checks if the value matches the previous slide.
@@ -78,5 +60,23 @@ export class MotionAxisPrevious extends DesignLifecycleAbstract {
   set(value?: MotionAxisSelectedValue): this {
     this.item.value = value
     return this
+  }
+
+  /**
+   * Registers watcher for previous slide changes on mount.
+   *
+   * Регистрирует наблюдатель изменений предыдущего слайда при монтировании.
+   */
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.registerWatch(
+      watch(this.item, (value) => {
+        if (value) {
+          this.styles().add(value)
+        } else {
+          this.styles().remove()
+        }
+      })
+    )
   }
 }

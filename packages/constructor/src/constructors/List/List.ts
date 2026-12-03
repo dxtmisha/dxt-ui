@@ -84,7 +84,7 @@ export class List extends DesignLogicAbstract<
   protected override readonly constructorItems: ConstrItems<ListConstructors> = {
     control: {
       item: ListControl,
-      conditions: () => Boolean(this.props.control),
+      conditions: () => ListControl.is(this.props),
       parameters: () => [
         this.props,
         this.element,
@@ -149,6 +149,26 @@ export class List extends DesignLogicAbstract<
     }
   }
 
+  /** Computed binding properties for list items / Вычисляемые привязочные свойства для элементов списка */
+  protected readonly itemBinds = computed<ConstrBind<ListDataItem>>(() => {
+    return mergeProps(
+      {
+        tag: this.props.tag,
+        divider: this.props.divider,
+        selectionStyle: this.props.selectionStyle,
+        highlightLengthStart: this.props.highlightLengthStart,
+        lazy: this.props.lazy,
+        lazyMargin: this.props.lazyMargin,
+        lazyCacheHeight: this.props.lazyCacheHeight,
+        onClick: this.i('event').onClick
+      },
+      this.props.itemAttrs ?? {},
+      {
+        listId: this.id
+      }
+    ) as ConstrBind<ListDataItem>
+  })
+
   /**
    * Computed list data.
    *
@@ -178,69 +198,6 @@ export class List extends DesignLogicAbstract<
       [this.naming.getStatusClass('highlightActive')]: isFilterMode && this.i('data').isHighlight(),
       [this.naming.getStatusClass('searchActive')]: isFilterMode && this.i('search').is()
     }
-  }
-
-  /** Computed binding properties for list items / Вычисляемые привязочные свойства для элементов списка */
-  protected readonly itemBinds = computed<ConstrBind<ListDataItem>>(() => {
-    return mergeProps(
-      {
-        tag: this.props.tag,
-        divider: this.props.divider,
-        selectionStyle: this.props.selectionStyle,
-        highlightLengthStart: this.props.highlightLengthStart,
-        lazy: this.props.lazy,
-        lazyMargin: this.props.lazyMargin,
-        lazyCacheHeight: this.props.lazyCacheHeight,
-        onClick: this.i('event').onClick
-      },
-      this.props.itemAttrs ?? {},
-      {
-        listId: this.id
-      }
-    ) as ConstrBind<ListDataItem>
-  })
-
-  /** Mount lifecycle hook registering search highlight watcher and preparing selected item / Хук монтирования для наблюдателя поиска и подготовки выбранного элемента */
-  protected override readonly onMounted = async (): Promise<void> => {
-    this.stopSearchWatch = watch(
-      () => (this.props.control ? this.i('search').item.value : undefined),
-      () => {
-        if (this.props.control && !this.isDestroyed) {
-          this.i('go').toHighlight()
-        }
-      },
-      { flush: 'post' }
-    )
-
-    this.stopLiteWatch = watch(
-      () => this.props.lite,
-      async (lite, oldLite) => {
-        if (oldLite && !lite && this.props.control) {
-          await nextTick()
-
-          if (!this.isDestroyed) {
-            this.i('go').preparationBySelected()
-          }
-        }
-      }
-    )
-
-    if (this.props.control) {
-      await nextTick()
-
-      if (!this.isDestroyed) {
-        this.i('go').preparationBySelected()
-      }
-    }
-  }
-
-  /** Cleanup lifecycle resources on unmount / Очистка ресурсов жизненного цикла при размонтировании */
-  protected override readonly onUnmounted = (): void => {
-    this.isDestroyed = true
-    this.stopSearchWatch?.()
-    this.stopSearchWatch = undefined
-    this.stopLiteWatch?.()
-    this.stopLiteWatch = undefined
   }
 
   /**
@@ -417,5 +374,48 @@ export class List extends DesignLogicAbstract<
         'selectionStyle': 'none'
       }
     ) as ConstrBind<ListDataItem>
+  }
+
+  /** Mount lifecycle hook registering search highlight watcher and preparing selected item / Хук монтирования для наблюдателя поиска и подготовки выбранного элемента */
+  protected override readonly onMounted = async (): Promise<void> => {
+    this.stopSearchWatch = watch(
+      () => (this.props.control ? this.i('search').item.value : undefined),
+      () => {
+        if (this.props.control && !this.isDestroyed) {
+          this.i('go').toHighlight()
+        }
+      },
+      { flush: 'post' }
+    )
+
+    this.stopLiteWatch = watch(
+      () => this.props.lite,
+      async (lite, oldLite) => {
+        if (oldLite && !lite && this.props.control) {
+          await nextTick()
+
+          if (!this.isDestroyed) {
+            this.i('go').preparationBySelected()
+          }
+        }
+      }
+    )
+
+    if (this.props.control) {
+      await nextTick()
+
+      if (!this.isDestroyed) {
+        this.i('go').preparationBySelected()
+      }
+    }
+  }
+
+  /** Cleanup lifecycle resources on unmount / Очистка ресурсов жизненного цикла при размонтировании */
+  protected override readonly onUnmounted = (): void => {
+    this.isDestroyed = true
+    this.stopSearchWatch?.()
+    this.stopSearchWatch = undefined
+    this.stopLiteWatch?.()
+    this.stopLiteWatch = undefined
   }
 }

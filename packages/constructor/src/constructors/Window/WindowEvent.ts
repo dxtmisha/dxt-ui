@@ -9,12 +9,12 @@ import {
 } from '@dxtmisha/functional'
 import { watch } from 'vue'
 
-import { TabIndexInclude } from '../../classes/TabIndexInclude'
-import { WindowClient } from './WindowClient'
-import { WindowFlash } from './WindowFlash'
-import { WindowOpen } from './WindowOpen'
-import { WindowStatus } from './WindowStatus'
-import { WindowVerification } from './WindowVerification'
+import type { TabIndexInclude } from '../../classes/TabIndexInclude'
+import type { WindowClient } from './WindowClient'
+import type { WindowFlash } from './WindowFlash'
+import type { WindowOpen } from './WindowOpen'
+import type { WindowStatus } from './WindowStatus'
+import type { WindowVerification } from './WindowVerification'
 
 import type { WindowEventClickType } from './basicTypes'
 import type { WindowProps } from './props'
@@ -25,8 +25,6 @@ import type { WindowProps } from './props'
  * Класс для работы с событиями.
  */
 export class WindowEvent extends DesignLifecycleAbstract {
-  protected event?: EventItem<HTMLBodyElement, MouseEvent>
-
   /**
    * Constructor.
    *
@@ -57,14 +55,17 @@ export class WindowEvent extends DesignLifecycleAbstract {
    * Настройка слушателей жизненного цикла и наблюдателей при монтировании.
    */
   override readonly onMounted = (): void => {
-    this.event = new EventItem<HTMLBodyElement, MouseEvent>(
-      'body',
-      ['click', 'contextmenu'],
-      this.onGlobal
+    this.stopAll()
+    this.registerEventItem(
+      'global',
+      () => new EventItem<HTMLBodyElement, MouseEvent>(
+        'body',
+        ['click', 'contextmenu'],
+        this.onGlobal
+      )
     )
     this.toggle()
 
-    this.stopWatch()
     this.registerWatch(
       watch(
         [
@@ -82,8 +83,7 @@ export class WindowEvent extends DesignLifecycleAbstract {
    * Очистка слушателей жизненного цикла при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatch()
-    this.stop()
+    this.stopAll()
   }
 
   /**
@@ -95,6 +95,20 @@ export class WindowEvent extends DesignLifecycleAbstract {
    */
   readonly onClick = async (event: WindowEventClickType): Promise<void> => {
     if (!this.props.contextmenu) {
+      await this.on(event)
+    }
+  }
+
+  /**
+   * Events of pressing the right mouse button on a control element.
+   *
+   * События нажатия на правую кнопку мыши на элемент управления.
+   * @param event event object / объект события
+   * @returns promise that resolves after handling context menu / промис, завершающийся после обработки контекстного меню
+   */
+  readonly onContextmenu = async (event: WindowEventClickType): Promise<void> => {
+    if (this.props.contextmenu) {
+      event.preventDefault()
       await this.on(event)
     }
   }
@@ -129,20 +143,6 @@ export class WindowEvent extends DesignLifecycleAbstract {
   }
 
   /**
-   * Events of pressing the right mouse button on a control element.
-   *
-   * События нажатия на правую кнопку мыши на элемент управления.
-   * @param event event object / объект события
-   * @returns promise that resolves after handling context menu / промис, завершающийся после обработки контекстного меню
-   */
-  readonly onContextmenu = async (event: WindowEventClickType): Promise<void> => {
-    if (this.props.contextmenu) {
-      event.preventDefault()
-      await this.on(event)
-    }
-  }
-
-  /**
    * Event of animation end when closing the window.
    *
    * Событие окончания анимации при закрытии окна.
@@ -156,8 +156,8 @@ export class WindowEvent extends DesignLifecycleAbstract {
    * @returns this instance / текущий экземпляр
    */
   start(): this {
-    if (!this.props.embedded && this.event) {
-      this.event.start()
+    if (!this.props.embedded && this.hasEventItem('global')) {
+      this.startEventItem('global')
     }
 
     return this
@@ -170,9 +170,7 @@ export class WindowEvent extends DesignLifecycleAbstract {
    * @returns this instance / текущий экземпляр
    */
   stop(): this {
-    if (this.event) {
-      this.event.stop()
-    }
+    this.stopEventItem('global')
 
     return this
   }
@@ -184,7 +182,7 @@ export class WindowEvent extends DesignLifecycleAbstract {
    * @returns this instance / текущий экземпляр
    */
   toggle(): this {
-    if (this.event) {
+    if (this.hasEventItem('global')) {
       if (
         this.open().item.value
         && this.status().isOpen()
@@ -266,8 +264,8 @@ export class WindowEvent extends DesignLifecycleAbstract {
       if (this.open().item.value) {
         this.flash().setControl(event?.target as HTMLElement)
         await this.verification().update(event?.target as HTMLElement)
-      } else if (this.event) {
-        this.event.stop()
+      } else {
+        this.stopEventItem('global')
       }
     }
   }

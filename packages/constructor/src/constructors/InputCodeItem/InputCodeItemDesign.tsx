@@ -143,7 +143,7 @@ export class InputCodeItemDesign<
    * Render of the input element.
    *
    * Рендер элемента ввода.
-   * @returns virtual node / виртуальная нода
+   * @returns array of virtual nodes / массив виртуальных нод
    */
   readonly renderInput = (): VNode[] => {
     return [h('input', this.item.inputBinds)]
@@ -153,7 +153,7 @@ export class InputCodeItemDesign<
    * Render of the hidden block (mask/placeholder) element.
    *
    * Рендер скрытого блока (маски/плейсхолдера).
-   * @returns virtual node or undefined / виртуальная нода или undefined
+   * @returns array of virtual nodes / массив виртуальных нод
    */
   readonly renderSub = (): VNode[] => {
     if (this.props.hide) {

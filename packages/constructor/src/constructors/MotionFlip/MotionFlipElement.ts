@@ -11,6 +11,8 @@ import type { DesignName } from '@dxtmisha/functional'
 export class MotionFlipElement {
   /**
    * Constructor
+   *
+   * Конструктор
    * @param element main HTML element container / главный контейнер HTML-элемента
    * @param naming component naming helper / помощник именования компонента
    */

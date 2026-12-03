@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { ref, type Ref } from 'vue'
 import { MaskData } from '../MaskData'
 import type { MaskType } from '../MaskType'
@@ -140,6 +140,11 @@ describe('MaskData', () => {
     )
   })
 
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
   it('should add characters and trigger character.add() when matched', () => {
     const updated = maskData.add(0, '5', true)
 
@@ -195,16 +200,64 @@ describe('MaskData', () => {
     expect(result).toEqual(['1', '2'])
   })
 
-  it('should restore selection in goSelection() via requestAnimationFrame', async () => {
+  it('should restore selection in goSelection() via DesignLifecycleAbstract animation frame', () => {
+    let queuedCallback: FrameRequestCallback | undefined
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      queuedCallback = callback
+      return 401
+    })
+    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
+
     inputElement.value = '12345'
     vi.mocked(mockSelection.getShift).mockReturnValue(2)
     vi.mocked(mockValueBasic.getLength).mockReturnValue(5)
 
     maskData.goSelection(false)
+    expect(rafSpy).toHaveBeenCalledTimes(1)
 
-    await new Promise(resolve => requestAnimationFrame(resolve))
+    queuedCallback?.(16)
 
     expect(inputElement.selectionStart).toBe(2)
     expect(inputElement.selectionEnd).toBe(2)
+    expect(cancelSpy).not.toHaveBeenCalled()
+  })
+
+  it('should cancel previous animation frame, coalesce pendingUpdateBuffer, and clean up on onUnmounted', () => {
+    let queuedCallback: FrameRequestCallback | undefined
+    let frameCounter = 100
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      queuedCallback = callback
+      return ++frameCounter
+    })
+    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
+
+    // First call requests buffer flush, second call disables it before frame runs -> coalesced to true
+    maskData.goSelection(true)
+    maskData.goSelection(false)
+    expect(cancelSpy).toHaveBeenCalledWith(101)
+
+    vi.mocked(mockBuffer.is).mockReturnValue(true)
+    vi.mocked(mockBuffer.get).mockReturnValue(['7'])
+    queuedCallback?.(16)
+    expect(mockBuffer.resetChars).toHaveBeenCalledTimes(1)
+
+    // Unmount cancels pending frame and resets pendingUpdateBuffer flag
+    vi.mocked(mockBuffer.is).mockReturnValue(false)
+    vi.mocked(mockEmit.go).mockClear()
+    maskData.goSelection(true)
+    maskData.onUnmounted()
+    expect(cancelSpy).toHaveBeenCalledWith(103)
+
+    // Subsequent goSelection(false) should not carry over stale pendingUpdateBuffer=true
+    maskData.goSelection(false)
+    queuedCallback?.(32)
+    expect(mockEmit.go).not.toHaveBeenCalled()
+  })
+
+  it('should skip animation frame scheduling when requestAnimationFrame is unavailable (SSR)', () => {
+    vi.stubGlobal('requestAnimationFrame', undefined)
+
+    expect(() => maskData.goSelection(true)).not.toThrow()
+    expect(() => maskData.onUnmounted()).not.toThrow()
   })
 })

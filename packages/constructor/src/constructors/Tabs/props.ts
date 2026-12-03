@@ -37,6 +37,8 @@ export type TabsProps = TabsPropsBasic & TabsPropsToken
  * Значение по умолчанию для свойства.
  */
 export const defaultsTabs = {
+  modelSelected: undefined,
+  selected: undefined,
   ...{
     // :default [!] System label / Системная метка
     // :default [!] System label / Системная метка

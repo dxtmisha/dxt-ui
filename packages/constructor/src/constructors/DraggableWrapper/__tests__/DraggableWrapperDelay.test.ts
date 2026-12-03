@@ -59,9 +59,10 @@ describe('DraggableWrapperDelay', () => {
       expect(new DraggableWrapperDelay({ delay: '0' }).delay).toBe(0)
     })
 
-    it('should fall back to 640 when delay is undefined, empty string, negative, or non-finite', () => {
+    it('should fall back to 640 when delay is undefined, empty or whitespace string, negative, or non-finite', () => {
       expect(new DraggableWrapperDelay({ delay: undefined }).delay).toBe(640)
       expect(new DraggableWrapperDelay({ delay: '' }).delay).toBe(640)
+      expect(new DraggableWrapperDelay({ delay: '   ' }).delay).toBe(640)
       expect(new DraggableWrapperDelay({ delay: -50 }).delay).toBe(640)
       expect(new DraggableWrapperDelay({ delay: 'invalid' }).delay).toBe(640)
       expect(new DraggableWrapperDelay({ delay: Number.POSITIVE_INFINITY }).delay).toBe(640)

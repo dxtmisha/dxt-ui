@@ -34,6 +34,17 @@ export class ArrowInclude<
     ArrowExpose,
     ArrowSlots
   > {
+  /**
+   * Checks whether the arrow is enabled in the provided properties.
+   *
+   * Проверяет, включена ли стрелка в переданных свойствах.
+   * @param props input properties / входные свойства
+   * @returns true if arrow should be created or displayed / true, если стрелка должна создаваться или отображаться
+   */
+  static is(props?: Readonly<ArrowPropsInclude>): boolean {
+    return Boolean(props?.arrowShow)
+  }
+
   /** Determines whether to initialize the element reference during binding / Определяет, нужно ли инициализировать ссылку на элемент при привязке */
   protected override readonly hasInitElement: boolean = false
   /** Component name / Имя компонента */
@@ -42,9 +53,9 @@ export class ArrowInclude<
   protected override readonly propsAttrsName = 'arrowAttrs'
 
   /**
-   * Constructor for ArrowInclude
+   * Constructor for ArrowInclude.
    *
-   * Конструктор для ArrowInclude
+   * Конструктор для ArrowInclude.
    * @param props input parameter / входной параметр
    * @param naming component naming helper / помощник именования компонента
    * @param components object for working with components / объект для работы с компонентами
@@ -64,12 +75,13 @@ export class ArrowInclude<
   }
 
   /**
-   * Checks whether arrow should be displayed /
-   * Проверяет, нужно ли отображать стрелку
+   * Checks whether arrow should be displayed.
+   *
+   * Проверяет, нужно ли отображать стрелку.
    * @returns true if arrow should be shown / true, если стрелка должна отображаться
    */
   override get is(): boolean {
-    return Boolean(this.getProps().arrowShow)
+    return ArrowInclude.is(this.getProps())
   }
 
   /**

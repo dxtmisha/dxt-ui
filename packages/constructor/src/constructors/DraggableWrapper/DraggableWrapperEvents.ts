@@ -17,6 +17,15 @@ import type { DraggableWrapperSquare } from './DraggableWrapperSquare'
 
 import type { DraggableWrapperProps } from './props'
 
+/** Event types that terminate an active drag gesture / Типы событий, завершающие активный жест перетаскивания */
+const END_EVENTS = /* #__PURE__ */ new Set([
+  'mouseup',
+  'contextmenu',
+  'blur',
+  'touchend',
+  'touchcancel'
+])
+
 /**
  * Class managing draggable event validation and filters.
  *
@@ -28,9 +37,6 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
 
   /** Active drag or return transition flag / Флаг активного перетаскивания или перехода возврата */
   protected hasActiveDrag = false
-
-  /** Pending animation frame identifier for move updates / Идентификатор ожидающего кадра анимации для обновлений перемещения */
-  protected moveFrame?: number
 
   /** Latest pointer coordinates queued for the next animation frame / Последние координаты указателя в очереди на следующий кадр анимации */
   protected pendingClient?: ImageCoordinator
@@ -122,7 +128,7 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
    * @returns check result / результат проверки
    */
   isEnd(event: Event): boolean {
-    return ['mouseup', 'contextmenu', 'blur', 'touchend', 'touchcancel'].includes(event.type)
+    return END_EVENTS.has(event.type)
   }
 
   /**
@@ -152,7 +158,7 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
       return
     }
 
-    const item = this.classes().findClick(event.target as HTMLElement)
+    const item = this.classes().findClick(event.target)
 
     if (!item) {
       return
@@ -238,11 +244,7 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
    * Отменяет ожидающий кадр анимации без применения накопленных координат.
    */
   protected cancelMoveFrame(): void {
-    if (this.moveFrame !== undefined) {
-      cancelAnimationFrame(this.moveFrame)
-      this.moveFrame = undefined
-    }
-
+    this.stopAnimationFrame()
     this.pendingClient = undefined
   }
 
@@ -252,7 +254,6 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
    * Применяет отложенные координаты указателя к помощникам клиента и позиционирования.
    */
   protected readonly flushMove = (): void => {
-    this.moveFrame = undefined
     const client = this.pendingClient
     this.pendingClient = undefined
 
@@ -271,8 +272,8 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
    * Отменяет ожидающий кадр анимации и синхронно применяет последние накопленные координаты.
    */
   protected flushPendingMove(): void {
-    if (this.moveFrame !== undefined) {
-      cancelAnimationFrame(this.moveFrame)
+    if (this.animationFrameStops?.length) {
+      this.stopAnimationFrame()
       this.flushMove()
     }
   }
@@ -298,7 +299,7 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
       event.stopPropagation()
       this.scheduleMove(getMouseClient(event as MouseEvent | TouchEvent))
     } else {
-      const item = this.classes().findClick(event.target as HTMLElement)
+      const item = this.classes().findClick(event.target)
 
       if (
         !item
@@ -318,9 +319,9 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
   protected scheduleMove(client: ImageCoordinator): void {
     this.pendingClient = client
 
-    if (this.moveFrame === undefined) {
+    if (!this.animationFrameStops?.length) {
       if (typeof requestAnimationFrame === 'function') {
-        this.moveFrame = requestAnimationFrame(this.flushMove)
+        this.startAnimationFrame(this.flushMove, true)
       } else {
         this.flushMove()
       }

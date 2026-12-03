@@ -5,7 +5,7 @@ import {
   DesignLifecycleAbstract,
   type DesignName,
   EventRef,
-  ScrollbarWidthRef
+  type ScrollbarWidthRef
 } from '@dxtmisha/functional'
 
 import type { ScrollStickyProps } from './props'
@@ -18,13 +18,21 @@ import type { ScrollStickyProps } from './props'
  * обновлениями размеров и реактивными наблюдателями элементов в течение жизненного цикла компонента.
  */
 export class ScrollStickyScroll extends DesignLifecycleAbstract {
-  /** Main element scroll event listener / Слушатель событий прокрутки основного элемента */
-  protected eventMain?: EventRef<HTMLDivElement, Event>
-  /** Scrollbar element scroll event listener / Слушатель событий прокрутки элемента полосы прокрутки */
-  protected eventScroll?: EventRef<HTMLDivElement, Event>
+  /**
+   * Checks whether sticky scroll synchronization should be active.
+   *
+   * Проверяет, должна ли быть активна синхронизация липкой прокрутки.
+   * @param props component properties / свойства компонента
+   * @returns true when sticky scrollbar is visible / true, когда липкая полоса прокрутки видима
+   */
+  static is(props?: Readonly<ScrollStickyProps>): boolean {
+    return props?.visible !== false
+  }
 
   /**
-   * Constructor
+   * Constructor.
+   *
+   * Конструктор.
    * @param props input data / входные данные
    * @param element main context element reference / ссылка на основной элемент контекста
    * @param naming component naming helper / помощник именования компонента
@@ -68,8 +76,7 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
    * Очищает слушатели прокрутки и реактивные наблюдатели при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatch()
-    this.stop()
+    this.stopAll()
   }
 
   /**
@@ -80,7 +87,18 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
   readonly update = (): void => {
     this.on()
     this.onMain()
+  }
+
+  /**
+   * Synchronizes the scrollbar's horizontal position with the main element's scroll position.
+   *
+   * Синхронизирует горизонтальное положение полосы прокрутки с положением прокрутки основного элемента.
+   */
+  readonly onMain = (): void => {
     this.onResize()
+    this.checkScroll((element, scrollElement) => {
+      scrollElement.scrollLeft = element.scrollLeft
+    })
   }
 
   /**
@@ -102,18 +120,6 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
   }
 
   /**
-   * Synchronizes the scrollbar's horizontal position with the main element's scroll position.
-   *
-   * Синхронизирует горизонтальное положение полосы прокрутки с положением прокрутки основного элемента.
-   */
-  readonly onMain = (): void => {
-    this.onResize()
-    this.checkScroll((element, scrollElement) => {
-      scrollElement.scrollLeft = element.scrollLeft
-    })
-  }
-
-  /**
    * Synchronizes the main element's scroll position with the scrollbar's horizontal position.
    *
    * Синхронизирует положение прокрутки основного элемента с горизонтальным положением полосы прокрутки.
@@ -122,57 +128,6 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
     this.checkScroll((element, scrollElement) => {
       element.scrollLeft = scrollElement.scrollLeft
     })
-  }
-
-  /**
-   * Activates event listeners if both elements are available, otherwise stops them.
-   *
-   * Активирует слушатели событий, если доступны оба элемента, иначе останавливает их.
-   */
-  protected readonly on = (): void => {
-    if (this.checkScroll()) {
-      this.start()
-    } else {
-      this.stop()
-    }
-  }
-
-  /**
-   * Returns or initializes the scroll event listener for the main element.
-   *
-   * Возвращает или инициализирует слушатель событий прокрутки для основного элемента.
-   * @returns scroll event instance / экземпляр события прокрутки
-   */
-  protected getEvent(): EventRef<HTMLDivElement, Event> {
-    if (!this.eventMain) {
-      this.eventMain = new EventRef(
-        this.element,
-        undefined,
-        this.getEventTypes(),
-        this.onMain
-      )
-    }
-
-    return this.eventMain
-  }
-
-  /**
-   * Returns or initializes the scroll event listener for the scroll element.
-   *
-   * Возвращает или инициализирует слушатель событий прокрутки для элемента прокрутки.
-   * @returns scroll event instance / экземпляр события прокрутки
-   */
-  protected getEventScroll(): EventRef<HTMLDivElement, Event> {
-    if (!this.eventScroll) {
-      this.eventScroll = new EventRef(
-        this.scrollElement,
-        undefined,
-        this.getEventTypes(),
-        this.onScroll
-      )
-    }
-
-    return this.eventScroll
   }
 
   /**
@@ -216,13 +171,54 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
   }
 
   /**
+   * Registers scroll event listeners for both main and scroll elements.
+   *
+   * Регистрирует слушатели событий прокрутки для основного элемента и элемента полосы прокрутки.
+   * @returns current instance / текущий экземпляр
+   */
+  protected initEvents(): this {
+    return this
+      .registerEventItem(
+        'main',
+        () => new EventRef(
+          this.element,
+          undefined,
+          this.getEventTypes(),
+          this.onMain
+        )
+      )
+      .registerEventItem(
+        'scroll',
+        () => new EventRef(
+          this.scrollElement,
+          undefined,
+          this.getEventTypes(),
+          this.onScroll
+        )
+      )
+  }
+
+  /**
+   * Activates event listeners if both elements are available, otherwise stops them.
+   *
+   * Активирует слушатели событий, если доступны оба элемента, иначе останавливает их.
+   */
+  protected readonly on = (): void => {
+    if (this.checkScroll()) {
+      this.start()
+    } else {
+      this.stop()
+    }
+  }
+
+  /**
    * Starts listening to scroll events on both elements.
    *
    * Начинает прослушивание событий прокрутки на обоих элементах.
    */
   protected start(): void {
-    this.getEvent().start()
-    this.getEventScroll().start()
+    this.initEvents()
+      .startEventItem()
   }
 
   /**
@@ -231,14 +227,6 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
    * Останавливает прослушивание событий прокрутки на обоих элементах.
    */
   protected stop(): void {
-    if (this.eventMain) {
-      this.eventMain.stop()
-      this.eventMain = undefined
-    }
-
-    if (this.eventScroll) {
-      this.eventScroll.stop()
-      this.eventScroll = undefined
-    }
+    this.stopEventItem()
   }
 }

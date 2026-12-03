@@ -145,12 +145,13 @@ describe('SelectableAreaClassesData', () => {
       expect(data.findSelection()).toEqual([])
       expect(data.findByValue('1')).toBeUndefined()
 
-      const textNode = document.createTextNode('text') as unknown as HTMLElement
+      const textNode = document.createTextNode('text')
       expect(data.isMain(textNode)).toBe(false)
       expect(data.findClick(textNode)).toBeUndefined()
       expect(data.findItem(textNode)).toBeUndefined()
-      expect(data.isMain(null as unknown as HTMLElement)).toBe(false)
-      expect(data.findClick(undefined as unknown as HTMLElement)).toBeUndefined()
+      expect(data.isMain(null)).toBe(false)
+      expect(data.findClick(undefined)).toBeUndefined()
+      expect(data.findItem(undefined)).toBeUndefined()
     })
 
     it('should skip document.body mutation in setBlockSelection when isDomRuntime returns false', () => {

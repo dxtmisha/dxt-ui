@@ -224,4 +224,24 @@ describe('TabsNavigationControl', () => {
 
     control.onUnmounted()
   })
+
+  it('should dispose registered keydown EventItem via stopAll() and allow re-registration on subsequent focus', () => {
+    const removeSpy = vi.spyOn(document.body, 'removeEventListener')
+    const { control, setFocus } = createFixture()
+
+    control.onFocus()
+    control.stopAll()
+    expect(removeSpy).toHaveBeenCalledWith('keydown', expect.any(Function), undefined)
+
+    // Keydown after stopAll must have no effect
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight', cancelable: true }))
+    expect(setFocus).not.toHaveBeenCalled()
+
+    // Re-focusing re-registers and activates the keydown listener
+    control.onFocus()
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight', cancelable: true }))
+    expect(setFocus).toHaveBeenLastCalledWith('tab-2')
+
+    control.onUnmounted()
+  })
 })

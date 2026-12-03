@@ -78,6 +78,7 @@ const eventPayload = ref<string>('No events triggered yet')
 
 const isOpenControlled = ref<boolean>(false)
 const isWindowHidden = ref<boolean>(false)
+const isStaticMode = ref<boolean>(false)
 const isCloseAllowed = ref<boolean>(true)
 const isLifecycleMounted = ref<boolean>(true)
 const hookHistory = ref<string>('Idle')
@@ -112,8 +113,28 @@ const handleScrollbarEdge = (
   trackEvent('scrollbarEdge', { isTop, isBottom, edge })
 }
 
+const handleScrollbarTop = (isTop: boolean): void => {
+  trackEvent('scrollbarTop', { isTop })
+}
+
+const handleScrollbarReachTop = (): void => {
+  trackEvent('scrollbarReachTop', { reached: true })
+}
+
+const handleScrollbarLeaveTop = (): void => {
+  trackEvent('scrollbarLeaveTop', { left: true })
+}
+
+const handleScrollbarBottom = (isBottom: boolean): void => {
+  trackEvent('scrollbarBottom', { isBottom })
+}
+
 const handleScrollbarReachBottom = (): void => {
   trackEvent('scrollbarReachBottom', { reached: true })
+}
+
+const handleScrollbarLeaveBottom = (): void => {
+  trackEvent('scrollbarLeaveBottom', { left: true })
 }
 
 const getTextCloseLabel = (): string => 'Dismiss via Function'
@@ -927,6 +948,31 @@ const exposeStatus = computed<string>(() => {
           </D1Window>
         </DemoFlex>
 
+        <DemoFlex align="center">
+          <D1Button
+            :label="isStaticMode ? 'Switch to Overlay (staticMode: false)' : 'Switch to Inline (staticMode: true)'"
+            primary
+            @click="isStaticMode = !isStaticMode"
+          />
+          <DemoValue label="staticMode" :value="isStaticMode"/>
+        </DemoFlex>
+        <D1Window :static-mode="isStaticMode" adaptive="static">
+          <template #control="{ binds }">
+            <D1Button label="Open Window (When staticMode is false)" secondary v-bind="binds"/>
+          </template>
+          <template #title>
+            <h3 class="demo-window-page__title">Reactive Static Mode Window</h3>
+          </template>
+          <div class="demo-window-page__content">
+            <p>Toggle <strong>staticMode</strong> to switch live between modal overlay and inline static flow (current: {{ isStaticMode }}).</p>
+          </div>
+          <template #footer="{ classesWindow }">
+            <div class="demo-window-page__footer">
+              <D1Button label="Close" primary :class="classesWindow.close"/>
+            </div>
+          </template>
+        </D1Window>
+
         <D1Window :static-mode="true" adaptive="static">
           <template #title>
             <h3 class="demo-window-page__title">Static Window (Inline Flow)</h3>
@@ -1079,8 +1125,13 @@ const exposeStatus = computed<string>(() => {
             @window="handleWindowEmit"
             @update:open="handleUpdateOpen"
             @load="handleImageLoad"
-            @scrollbar-edge="handleScrollbarEdge"
+            @scrollbar-top="handleScrollbarTop"
+            @scrollbar-reach-top="handleScrollbarReachTop"
+            @scrollbar-leave-top="handleScrollbarLeaveTop"
+            @scrollbar-bottom="handleScrollbarBottom"
             @scrollbar-reach-bottom="handleScrollbarReachBottom"
+            @scrollbar-leave-bottom="handleScrollbarLeaveBottom"
+            @scrollbar-edge="handleScrollbarEdge"
           >
             <template #control="{ binds }">
               <D1Button label="Trigger Window Events" secondary v-bind="binds"/>
@@ -1132,9 +1183,9 @@ const exposeStatus = computed<string>(() => {
   }
 
   &__target {
-    padding: 8px 12px;
+    padding: ui.v('?sys.spacing.xs') ui.v('?sys.spacing.sm');
     background: ui.v('?sys.background.3');
-    border-radius: 4px;
+    border-radius: ui.v('?sys.rounded.sm');
     font-weight: 600;
   }
 

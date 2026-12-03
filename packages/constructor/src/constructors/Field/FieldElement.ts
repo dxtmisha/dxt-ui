@@ -31,9 +31,6 @@ export class FieldElement extends DesignLifecycleAbstract {
     )
   }
 
-  /** Reactive reference to the input element / Реактивная ссылка на элемент ввода */
-  readonly inputElement = ref<HTMLInputElement | undefined>()
-
   /** Default unique element identifier / Идентификатор элемента по умолчанию */
   protected readonly elementIdDefault = getElementId()
 
@@ -51,6 +48,9 @@ export class FieldElement extends DesignLifecycleAbstract {
     super()
   }
 
+  /** Reactive reference to the input element / Реактивная ссылка на элемент ввода */
+  readonly inputElement = ref<HTMLInputElement | undefined>()
+
   /** Callback after component mounting / Обработчик после монтирования компонента */
   override readonly onMounted = (): void => {
     this.stopWatch()
@@ -62,6 +62,16 @@ export class FieldElement extends DesignLifecycleAbstract {
         this.update()
       }
     })
+  }
+
+  /**
+   * Returns the value for the 'for' attribute of the label.
+   *
+   * Возвращает значение для атрибута 'for' метки.
+   * @returns element ID or undefined / идентификатор элемента или undefined
+   */
+  get forId(): string | undefined {
+    return FieldElement.isClassic(this.props) ? undefined : this.id
   }
 
   /**
@@ -82,16 +92,6 @@ export class FieldElement extends DesignLifecycleAbstract {
    */
   get tag(): 'div' | 'label' {
     return FieldElement.isClassic(this.props) ? 'div' : 'label'
-  }
-
-  /**
-   * Returns the value for the 'for' attribute of the label.
-   *
-   * Возвращает значение для атрибута 'for' метки.
-   * @returns element ID or undefined / идентификатор элемента или undefined
-   */
-  get forId(): string | undefined {
-    return FieldElement.isClassic(this.props) ? undefined : this.id
   }
 
   /**

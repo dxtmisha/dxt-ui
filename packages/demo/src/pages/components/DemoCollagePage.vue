@@ -297,7 +297,7 @@ const onCollageClick = (mouseEvent: MouseEvent, clickValue: EventClickValue): vo
           />
         </DemoFlex>
         <D1Collage
-          v-model:selected="selectedItems"
+          :selected="selectedItems"
           data-testid="demo-collage-control"
           :control="controlEnabled"
           variant="standard"
@@ -306,7 +306,7 @@ const onCollageClick = (mouseEvent: MouseEvent, clickValue: EventClickValue): vo
           aria-label="Selectable collage gallery"
           :images="standardImages"
           :collage-item-attrs="{ collageBarAttrs: { position: 'bottom' } }"
-          @update:selected="(value) => recordEvent('update:selected', value)"
+          @update:selected="(value) => { selectedItems = value; recordEvent('update:selected', value) }"
           @update:model-selected="(value) => recordEvent('update:modelSelected', value)"
         />
         <DemoValue data-testid="demo-collage-selected-output" label="Selected" :value="selectedItems"/>

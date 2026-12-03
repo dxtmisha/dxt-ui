@@ -39,7 +39,7 @@ export class SelectableAreaClassesData {
    * @param target target element / целевой элемент
    * @returns check result / результат проверки
    */
-  isMain(target: HTMLElement): boolean {
+  isMain(target?: EventTarget | null): boolean {
     if (!(target instanceof Element)) {
       return false
     }
@@ -126,7 +126,7 @@ export class SelectableAreaClassesData {
    * @param target search start target element / целевой элемент начала поиска
    * @returns trigger element or undefined / элемент-триггер или undefined
    */
-  findClick(target: HTMLElement): HTMLElement | undefined {
+  findClick(target?: EventTarget | null): HTMLElement | undefined {
     if (!(target instanceof Element)) {
       return undefined
     }
@@ -141,7 +141,7 @@ export class SelectableAreaClassesData {
    * @param target search start target element / целевой элемент начала поиска
    * @returns item element or undefined / элемент или undefined
    */
-  findItem(target: HTMLElement): HTMLElement | undefined {
+  findItem(target?: EventTarget | null): HTMLElement | undefined {
     if (!(target instanceof Element)) {
       return undefined
     }

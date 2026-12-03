@@ -1,7 +1,7 @@
 // ai-none
 
 import { watch } from 'vue'
-import { DesignLifecycleAbstract, isInput } from '@dxtmisha/functional'
+import { DesignLifecycleAbstract, isDomRuntime, isInput } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import type { TeleportInclude } from '../../classes/TeleportInclude'
@@ -19,7 +19,9 @@ const elementBlockCount = /* #__PURE__ */ new WeakMap<HTMLElement, number>()
  * Класс для управления скрытием элементов вне окна при его открытии.
  */
 export class WindowHidden extends DesignLifecycleAbstract {
+  /** Whether background elements are currently hidden / Скрыты ли сейчас фоновые элементы */
   protected hidden: boolean = false
+  /** List of elements currently blocked by this window / Список элементов, заблокированных текущим окном */
   protected blockedElements: HTMLElement[] = []
 
   /**
@@ -47,7 +49,7 @@ export class WindowHidden extends DesignLifecycleAbstract {
     protected readonly props: Readonly<WindowProps>,
     protected readonly classes: () => WindowClassesData,
     protected readonly open: () => WindowOpen,
-    protected readonly staticMode: () => WindowStatic,
+    protected readonly staticMode: () => WindowStatic | undefined,
     protected readonly teleport: () => TeleportInclude
   ) {
     super()
@@ -90,7 +92,7 @@ export class WindowHidden extends DesignLifecycleAbstract {
   readonly update = (): void => {
     if (
       !WindowHidden.is(this.props)
-      || this.staticMode().item.value
+      || this.staticMode()?.item.value
       || this.open().isMenu?.value
     ) {
       this.toShow()
@@ -143,6 +145,7 @@ export class WindowHidden extends DesignLifecycleAbstract {
     if (
       this.hidden
       || !this.props.autoTabIndex
+      || !isDomRuntime()
       || isInput(document.activeElement)
     ) {
       return

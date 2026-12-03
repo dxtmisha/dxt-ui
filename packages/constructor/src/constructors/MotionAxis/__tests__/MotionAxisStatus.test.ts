@@ -219,4 +219,32 @@ describe('MotionAxisStatus', () => {
     rafQueue.shift()!(0)
     expect(deps.mockStyles.addNext).not.toHaveBeenCalled()
   })
+
+  it('should cancel previous pending animation frame on rapid start() and via DesignLifecycleAbstract.stopAll()', () => {
+    let nextId = 10
+    const rafSpy = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(() => ++nextId)
+    const cancelSpy = vi.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(() => {})
+
+    const deps = createDependencies('slide-1')
+    const status = new MotionAxisStatus(
+      { selected: 'slide-1' },
+      () => deps.mockElement,
+      () => deps.mockPrevious,
+      () => deps.mockSelected,
+      () => deps.mockStyles,
+      deps.emits
+    )
+
+    status.start()
+    expect(rafSpy).toHaveBeenCalledTimes(1)
+
+    // Second start() cancels frame 11 before scheduling frame 12
+    status.start()
+    expect(cancelSpy).toHaveBeenCalledWith(11)
+    expect(rafSpy).toHaveBeenCalledTimes(2)
+
+    // stopAll() cancels frame 12 cleanly
+    status.stopAll()
+    expect(cancelSpy).toHaveBeenCalledWith(12)
+  })
 })

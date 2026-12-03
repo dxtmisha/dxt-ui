@@ -23,9 +23,6 @@ import type { MaskProps } from './props'
  * Класс для управления состоянием ввода маски, базовым отображаемым значением, сбросом и очисткой.
  */
 export class MaskControl extends DesignLifecycleAbstract {
-  /** Pending animation frame ID for clear focus / Идентификатор ожидающего кадра анимации для фокуса при очистке */
-  protected animationFrame?: number
-
   /**
    * Constructor
    *
@@ -128,20 +125,16 @@ export class MaskControl extends DesignLifecycleAbstract {
     if (this.element.value) {
       this.element.value.value = this.basic.value
 
-      if (this.animationFrame !== undefined) {
-        cancelAnimationFrame(this.animationFrame)
-        this.animationFrame = undefined
-      }
-
       if (typeof requestAnimationFrame !== 'undefined') {
-        this.animationFrame = requestAnimationFrame(() => {
-          this.animationFrame = undefined
+        this.startAnimationFrame(() => {
           if (this.element.value) {
             this.element.value.value = this.basic.value
             this.element.value.focus()
             this.scroll().sync()
           }
         })
+      } else {
+        this.stopAnimationFrame()
       }
     }
 
@@ -154,9 +147,6 @@ export class MaskControl extends DesignLifecycleAbstract {
    * Отменяет ожидающий кадр анимации при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    if (this.animationFrame !== undefined) {
-      cancelAnimationFrame(this.animationFrame)
-      this.animationFrame = undefined
-    }
+    this.stopAnimationFrame()
   }
 }

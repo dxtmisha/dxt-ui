@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest'
-import { effectScope, nextTick, reactive, ref } from 'vue'
-import { DesignName, ScrollbarWidthRef } from '@dxtmisha/functional'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createApp, defineComponent, effectScope, h, nextTick, reactive, ref } from 'vue'
+import { type ConstrClasses, type ConstrEmit, DesignName, ScrollbarWidthRef } from '@dxtmisha/functional'
 
 import { Scrollbar, type ScrollbarConstructors } from '../Scrollbar'
 import { ScrollbarBorder } from '../ScrollbarBorder'
+import { ScrollbarDesign } from '../ScrollbarDesign'
 import type { ScrollbarProps } from '../props'
+import type { ScrollbarClasses, ScrollbarComponents, ScrollbarEmits, ScrollbarExpose } from '../types'
 
 /**
  * Inspectable subclass exposing instances map and lifecycle triggers for verification.
@@ -248,6 +250,104 @@ describe('Scrollbar', () => {
       expect((scrollbar.i('width') as CustomWidth).isCustomWidth).toBe(true)
 
       scope.stop()
+    })
+  })
+
+  describe('Full component integration (ScrollbarDesign + Scrollbar + ScrollbarBorder)', () => {
+    const mountedApps: Array<{ unmount: () => void, container: HTMLElement }> = []
+
+    afterEach(() => {
+      while (mountedApps.length > 0) {
+        const entry = mountedApps.pop()!
+        entry.unmount()
+        entry.container.remove()
+      }
+
+      vi.restoreAllMocks()
+    })
+
+    it('should render ScrollbarDesign, keep border lazy without dividers, activate on divider toggle, and clean up on unmount', async () => {
+      const props = reactive<ScrollbarProps>({ tag: '' })
+      const classes = ref<ConstrClasses>({
+        main: { 'd1-scrollbar': true }
+      })
+      const emits = vi.fn()
+      let orchestrator!: Scrollbar
+
+      class InspectableDesign extends ScrollbarDesign<
+        ScrollbarComponents,
+        ScrollbarExpose,
+        ScrollbarClasses,
+        ScrollbarProps
+      > {
+        getOrchestrator(): Scrollbar {
+          return this.item
+        }
+      }
+
+      const InnerComponent = defineComponent({
+        setup() {
+          const design = new InspectableDesign(
+            'd1.scrollbar',
+            props,
+            {
+              emits: emits as unknown as ConstrEmit<ScrollbarEmits>,
+              classes
+            }
+          )
+
+          orchestrator = design.getOrchestrator()
+          return design.render()
+        }
+      })
+
+      const RootComponent = defineComponent({
+        setup() {
+          return () => h(
+            InnerComponent,
+            { 'data-testid': 'scrollbar-integration', 'class': 'extra-scroll' },
+            {
+              default: () => h('div', { class: 'scroll-body' }, 'Scrollable body')
+            }
+          )
+        }
+      })
+
+      const container = document.createElement('div')
+      document.body.appendChild(container)
+      const app = createApp(RootComponent)
+      app.mount(container)
+      mountedApps.push({ unmount: () => app.unmount(), container })
+
+      const rootElement = container.querySelector<HTMLElement>('[data-testid="scrollbar-integration"]')!
+      expect(rootElement).not.toBeNull()
+      expect(rootElement.tagName).toBe('DIV')
+      expect(rootElement.classList.contains('d1-scrollbar')).toBe(true)
+      expect(rootElement.classList.contains('extra-scroll')).toBe(true)
+      expect(orchestrator.hasInstance('border')).toBe(false)
+
+      // Configure scrollable metrics and enable divider dynamically
+      Object.defineProperty(rootElement, 'scrollTop', { value: 20, writable: true, configurable: true })
+      Object.defineProperty(rootElement, 'scrollHeight', { value: 200, writable: true, configurable: true })
+      Object.defineProperty(rootElement, 'clientHeight', { value: 50, writable: true, configurable: true })
+
+      props.divider = true
+      await nextTick()
+
+      expect(orchestrator.hasInstance('border')).toBe(true)
+      expect(rootElement.dataset.top).toBe('top')
+      expect(rootElement.dataset.bottom).toBe('bottom')
+      expect(rootElement.dataset.scrollbarDivider).toBe('divider')
+      expect(emits).toHaveBeenCalledWith('top', false)
+      expect(emits).toHaveBeenCalledWith('bottom', false)
+
+      // Unmount cleans up dataset and stops ScrollbarBorder
+      const stopSpy = vi.spyOn(orchestrator.i('border'), 'stop')
+      app.unmount()
+      container.remove()
+      mountedApps.pop()
+
+      expect(stopSpy).toHaveBeenCalled()
     })
   })
 })

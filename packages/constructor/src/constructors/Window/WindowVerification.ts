@@ -4,10 +4,10 @@ import type { Ref } from 'vue'
 import { DesignLifecycleAbstract, isDomRuntime } from '@dxtmisha/functional'
 
 import { WindowPersistent } from './WindowPersistent'
-import { WindowClassesData } from './WindowClassesData'
-import { WindowElement } from './WindowElement'
 import { WindowStatic } from './WindowStatic'
-import { WindowOpen } from './WindowOpen'
+import type { WindowClassesData } from './WindowClassesData'
+import type { WindowElement } from './WindowElement'
+import type { WindowOpen } from './WindowOpen'
 
 import { __WINDOW_TYPE_BODY_NAME } from './basicTypes'
 import type { WindowProps } from './props'
@@ -26,9 +26,6 @@ export class WindowVerification extends DesignLifecycleAbstract {
 
   /** Timeout ID for delayed child window check / Идентификатор таймера для отложенной проверки дочернего окна */
   protected timeoutId?: ReturnType<typeof setTimeout>
-
-  /** Animation frame ID for delayed child window check / Идентификатор кадра анимации для отложенной проверки дочернего окна */
-  protected frameId?: number
 
   /**
    * Constructor.
@@ -121,8 +118,7 @@ export class WindowVerification extends DesignLifecycleAbstract {
             const focusElement = this.focus
             this.timeoutId = setTimeout(() => {
               this.timeoutId = undefined
-              this.frameId = requestAnimationFrame(async () => {
-                this.frameId = undefined
+              this.startAnimationFrame(async () => {
                 if (
                   this.isMounted.value
                   && this.open().item.value
@@ -377,9 +373,6 @@ export class WindowVerification extends DesignLifecycleAbstract {
       this.timeoutId = undefined
     }
 
-    if (this.frameId !== undefined && typeof cancelAnimationFrame !== 'undefined') {
-      cancelAnimationFrame(this.frameId)
-      this.frameId = undefined
-    }
+    this.stopAnimationFrame()
   }
 }

@@ -1,7 +1,7 @@
 // ai-none
 
 import { computed, ref } from 'vue'
-import { DesignLifecycleAbstract, isFilled, isString } from '@dxtmisha/functional'
+import { DesignLifecycleAbstract, isString } from '@dxtmisha/functional'
 
 import type { ListProps } from './props'
 
@@ -21,7 +21,9 @@ export class ListSearch extends DesignLifecycleAbstract {
   protected timeout?: ReturnType<typeof setTimeout>
 
   /**
-   * Constructor
+   * Constructor.
+   *
+   * Конструктор.
    * @param props input data / входные данные
    */
   constructor(
@@ -54,7 +56,7 @@ export class ListSearch extends DesignLifecycleAbstract {
    * Устанавливает строку поиска.
    * @param value new value / новое значение
    */
-  set(value?: string): void {
+  set(value?: unknown): void {
     const data = this.getValue(value)
 
     if (this.item.value !== data) {
@@ -92,11 +94,11 @@ export class ListSearch extends DesignLifecycleAbstract {
    * @param value source value / исходное значение
    * @returns processed value or undefined / обработанное значение или undefined
    */
-  protected getValue(value?: string): string | undefined {
+  protected getValue(value?: unknown): string | undefined {
     if (isString(value)) {
       const trimmed = value.trim()
 
-      if (isFilled(trimmed)) {
+      if (trimmed.length > 0) {
         return trimmed
       }
     }
@@ -125,6 +127,18 @@ export class ListSearch extends DesignLifecycleAbstract {
   }
 
   /**
+   * Clears the active search reset timeout.
+   *
+   * Очищает активный тайм-аут сброса поиска.
+   */
+  protected clearTimeout(): void {
+    if (this.timeout !== undefined) {
+      clearTimeout(this.timeout)
+      this.timeout = undefined
+    }
+  }
+
+  /**
    * Schedules reset to the initial state after a delay.
    *
    * Планирует сброс к исходному состоянию после задержки.
@@ -141,17 +155,5 @@ export class ListSearch extends DesignLifecycleAbstract {
     )
 
     return this
-  }
-
-  /**
-   * Clears the active search reset timeout.
-   *
-   * Очищает активный тайм-аут сброса поиска.
-   */
-  protected clearTimeout(): void {
-    if (this.timeout !== undefined) {
-      clearTimeout(this.timeout)
-      this.timeout = undefined
-    }
   }
 }

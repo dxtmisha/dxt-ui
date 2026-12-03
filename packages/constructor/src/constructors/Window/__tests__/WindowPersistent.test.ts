@@ -63,7 +63,7 @@ describe('WindowPersistent', () => {
     expect(addEventListenerSpy).toHaveBeenCalledWith('animationend', expect.any(Function))
   })
 
-  it('should disable persistent animation and remove class', async () => {
+  it('should disable persistent animation, remove class, and clean up listener', async () => {
     mockProps.persistent = true
     const persistent = new WindowPersistent(mockProps as WindowProps, () => mockClasses, () => mockElement)
     persistent.onMounted()
@@ -71,11 +71,15 @@ describe('WindowPersistent', () => {
     persistent.on()
     await nextTick()
 
+    const removeEventListenerSpy = vi.spyOn(mainElement, 'removeEventListener')
     persistent.disabled()
     await nextTick()
 
     expect(persistent.item.value).toBe(false)
     expect(mainElement.classList.contains('d1-window--persistent')).toBe(false)
+    expect(removeEventListenerSpy).toHaveBeenCalledWith('animationend', expect.any(Function))
+
+    persistent.onUnmounted()
   })
 
   it('should clean up event listener on animationend', async () => {

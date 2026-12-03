@@ -15,7 +15,9 @@ import type { TooltipProps } from './props'
  */
 export class TooltipPosition {
   /**
-   * Constructor
+   * Constructor.
+   *
+   * Конструктор.
    * @param props input data / входные данные
    * @param element instance of the element itself / экземпляр самого элемента
    * @param classesData function returning class names manager / функция, возвращающая менеджер имен классов

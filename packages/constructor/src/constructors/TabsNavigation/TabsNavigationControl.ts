@@ -19,9 +19,6 @@ import type { TabsNavigationSelected } from './TabsNavigationSelected'
  * Класс для управления контролем клавиатурной навигации вкладок и обработчиками клавиатурных событий.
  */
 export class TabsNavigationControl extends DesignLifecycleAbstract {
-  /** Reference to the keydown EventItem wrapper / Ссылка на обертку события EventItem для нажатия клавиш */
-  protected event?: EventItem<HTMLElement, KeyboardEvent>
-
   /**
    * Constructor for initializing keyboard control components.
    *
@@ -217,16 +214,17 @@ export class TabsNavigationControl extends DesignLifecycleAbstract {
    */
   protected start(): void {
     if (isDomRuntime()) {
-      if (!this.event) {
-        this.event = new EventItem<HTMLElement, KeyboardEvent>(
+      this.registerEventItem(
+        'keydown',
+        () => new EventItem<HTMLElement, KeyboardEvent>(
           document.body,
           ['keydown'],
           this.on
         )
-      }
+      )
 
       this.focus().position()
-      this.event.start()
+      this.startEventItem('keydown')
     }
   }
 
@@ -236,9 +234,8 @@ export class TabsNavigationControl extends DesignLifecycleAbstract {
    * Останавливает прослушивание события keydown на клавиатуре и сбрасывает состояние фокуса.
    */
   protected stop(): void {
-    if (this.event) {
-      this.event.stop()
-      this.event = undefined
+    if (this.hasEventItem('keydown')) {
+      this.stopEventAll()
       this.focus().reset()
     }
   }

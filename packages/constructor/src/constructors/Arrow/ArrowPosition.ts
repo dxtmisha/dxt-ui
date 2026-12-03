@@ -7,10 +7,10 @@ import {
   isFilled
 } from '@dxtmisha/functional'
 
-import { ArrowElement } from './ArrowElement'
 import { ArrowElementTarget } from './ArrowElementTarget'
-import { ArrowParent } from './ArrowParent'
 
+import type { ArrowElement } from './ArrowElement'
+import type { ArrowParent } from './ArrowParent'
 import { type ArrowBorder, ArrowDirection } from './basicTypes'
 import type { ArrowProps } from './props'
 
@@ -20,24 +20,6 @@ import type { ArrowProps } from './props'
  * Класс для вычисления позиции элемента стрелки относительно целевого элемента.
  */
 export class ArrowPosition extends DesignLifecycleAbstract {
-  /** Border between item and target elements / Граница между элементами item и target */
-  readonly border = ref<ArrowBorder>()
-
-  /** Direction of the arrow / Направление стрелки */
-  readonly direction = ref<ArrowDirection>()
-
-  /** Shift of the arrow / Смещение стрелки */
-  readonly shift = ref<string>()
-
-  /** Clip path for the arrow / Область обрезки для стрелки */
-  readonly clipPath = ref<string>()
-
-  /** Pending animation frame ID / Идентификатор ожидающего кадра анимации */
-  protected frameId?: number
-
-  /** Resize event for the arrow element / Событие изменения размера для элемента стрелки */
-  protected eventResize?: EventRef<HTMLElement, Event>
-
   /**
    * Checks whether the arrow has a defined position.
    *
@@ -67,48 +49,17 @@ export class ArrowPosition extends DesignLifecycleAbstract {
     super()
   }
 
-  /**
-   * Hook executed when component mounts.
-   *
-   * Хук, выполняемый при монтировании компонента.
-   */
-  override readonly onMounted = (): void => {
-    this.stopWatch()
-    this.update()
+  /** Border between item and target elements / Граница между элементами item и target */
+  readonly border = ref<ArrowBorder>()
 
-    this.registerWatch(
-      watch(() => this.props.position, this.update),
-      watch(
-        () => this.parent()?.borderWidth,
-        () => {
-          if (this.parent()?.isBorder?.()) {
-            this.update()
-          }
-        }
-      )
-    )
+  /** Clip path for the arrow / Область обрезки для стрелки */
+  readonly clipPath = ref<string>()
 
-    if (this.elementItem()?.element) {
-      this.eventResize = new EventRef(this.elementItem().element, undefined, 'resize', this.update)
-      this.eventResize.start()
-    }
-  }
+  /** Direction of the arrow / Направление стрелки */
+  readonly direction = ref<ArrowDirection>()
 
-  /**
-   * Hook executed when component unmounts.
-   *
-   * Хук, выполняемый при размонтировании компонента.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch()
-
-    if (this.frameId !== undefined) {
-      cancelAnimationFrame(this.frameId)
-      this.frameId = undefined
-    }
-
-    this.eventResize?.stop()
-  }
+  /** Shift of the arrow / Смещение стрелки */
+  readonly shift = ref<string>()
 
   /**
    * Checks if the arrow is in the X direction.
@@ -134,14 +85,48 @@ export class ArrowPosition extends DesignLifecycleAbstract {
     this.direction.value = this.initDirection(elementItemRect, elementTargetRect)
     this.shift.value = this.initShift(elementItemRect)
 
-    if (this.frameId !== undefined) {
-      cancelAnimationFrame(this.frameId)
-    }
-
-    this.frameId = requestAnimationFrame(() => {
-      this.frameId = undefined
+    this.startAnimationFrame(() => {
       this.clipPath.value = this.initClipPath()
     })
+  }
+
+  /**
+   * Hook executed when component mounts.
+   *
+   * Хук, выполняемый при монтировании компонента.
+   */
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.update()
+
+    this.registerWatch(
+      watch(() => this.props.position, this.update),
+      watch(
+        () => this.parent()?.borderWidth,
+        () => {
+          if (this.parent()?.isBorder?.()) {
+            this.update()
+          }
+        }
+      )
+    )
+
+    if (this.elementItem()?.element) {
+      this.registerEventItem(
+        'resize',
+        () => new EventRef(this.elementItem().element, undefined, 'resize', this.update),
+        true
+      )
+    }
+  }
+
+  /**
+   * Hook executed when component unmounts.
+   *
+   * Хук, выполняемый при размонтировании компонента.
+   */
+  override readonly onUnmounted = (): void => {
+    this.stopAll()
   }
 
   /**

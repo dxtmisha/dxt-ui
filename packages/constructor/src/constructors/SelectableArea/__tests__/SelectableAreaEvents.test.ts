@@ -68,6 +68,7 @@ describe('SelectableAreaEvents', () => {
       expect(events.isEnd(new Event('blur'))).toBe(true)
       expect(events.isEnd(new Event('touchend'))).toBe(true)
       expect(events.isEnd(new Event('touchcancel'))).toBe(true)
+      expect(events.isEnd(new Event('pointercancel'))).toBe(true)
       expect(events.isEnd(new Event('mousemove'))).toBe(false)
 
       expect(events.isNoButtons(new MouseEvent('mousemove', { buttons: 0 }))).toBe(true)
@@ -173,6 +174,7 @@ describe('SelectableAreaEvents', () => {
       expect(addEventSpy).toHaveBeenCalledWith('mouseup', events.onMousemove)
       expect(addEventSpy).toHaveBeenCalledWith('contextmenu', events.onMousemove)
       expect(addEventSpy).toHaveBeenCalledWith('blur', events.onMousemove)
+      expect(addEventSpy).toHaveBeenCalledWith('pointercancel', events.onMousemove)
       expect(addEventSpy).toHaveBeenCalledWith('touchmove', events.onMousemove, { passive: false })
 
       events.onUnmounted()
@@ -239,7 +241,8 @@ describe('SelectableAreaEvents', () => {
       events.onUnmounted()
     })
 
-    it('should cleanly cancel active drag on window blur without console warnings on non-cancelable event', () => {
+    it('should cleanly cancel active drag on window blur and pointercancel without console warnings on non-cancelable event', () => {
+      const removeEventSpy = vi.spyOn(window, 'removeEventListener')
       const { events, mockClasses, mockSquare } = createDeps()
       const element = document.createElement('div')
 
@@ -251,6 +254,14 @@ describe('SelectableAreaEvents', () => {
 
       expect(mockSquare.end).toHaveBeenCalledTimes(1)
       expect(mockClasses.setBlockSelection).toHaveBeenCalledWith(false)
+      expect(removeEventSpy).toHaveBeenCalledWith('pointercancel', events.onMousemove)
+
+      // Restart drag and cancel via pointercancel
+      events.onMousedown(startEvent)
+      window.dispatchEvent(new Event('pointercancel', { cancelable: false }))
+
+      expect(mockSquare.end).toHaveBeenCalledTimes(2)
+      expect(mockClasses.setBlockSelection).toHaveBeenLastCalledWith(false)
     })
 
     it('should abort active drag, cancel rAF, remove listeners, and unlock body on onUnmounted', () => {

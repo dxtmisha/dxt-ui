@@ -87,6 +87,8 @@ export type NavigationRailProps = NavigationRailPropsBasic & NavigationRailProps
  * Значение по умолчанию для свойства.
  */
 export const defaultsNavigationRail: NavigationRailProps = {
+  focus: undefined,
+  selected: undefined,
   keyLabel: 'label',
   keyValue: 'value',
   tag: 'div',

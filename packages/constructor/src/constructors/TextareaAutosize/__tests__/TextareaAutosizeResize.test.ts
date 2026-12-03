@@ -350,6 +350,27 @@ describe('TextareaAutosizeResize', () => {
       resize.onUnmounted()
       expect(cancelFrameSpy).not.toHaveBeenCalled()
     })
+
+    it('should cancel pending animation frames and stop registered watchers via stopAll()', async () => {
+      const { textareaElement, cloneElement } = createDomPair(160, 84)
+      const element = ref<HTMLTextAreaElement | undefined>(textareaElement)
+      const { resize, value } = createTextareaAutosizeResize({ autosize: true }, element)
+
+      resize.clone.value = cloneElement
+      resize.onMounted()
+      await nextTick()
+      expect(scheduledFrames.size).toBe(1)
+
+      resize.stopAll()
+      expect(cancelFrameSpy).toHaveBeenCalledTimes(1)
+      expect(scheduledFrames.size).toBe(0)
+
+      value.set('after stopAll')
+      await nextTick()
+      expect(scheduledFrames.size).toBe(0)
+
+      resize.onUnmounted()
+    })
   })
 
   describe('ResizeObserver container width tracking', () => {

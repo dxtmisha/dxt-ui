@@ -21,15 +21,6 @@ export class InputCodeItemGo extends DesignLifecycleAbstract {
   protected selectionTimer?: ReturnType<typeof setTimeout>
 
   /**
-   * Clears pending selection timer on unmount.
-   *
-   * Очищает активный таймер выделения при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.clearSelectionTimer()
-  }
-
-  /**
    * Constructor
    *
    * Конструктор
@@ -41,6 +32,15 @@ export class InputCodeItemGo extends DesignLifecycleAbstract {
     protected readonly element: Ref<HTMLElement | undefined>
   ) {
     super()
+  }
+
+  /**
+   * Clears pending selection timer on unmount.
+   *
+   * Очищает активный таймер выделения при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.clearSelectionTimer()
   }
 
   /**
@@ -229,6 +229,18 @@ export class InputCodeItemGo extends DesignLifecycleAbstract {
   }
 
   /**
+   * Clears the pending selection timer if active.
+   *
+   * Очищает активный таймер выделения, если он запущен.
+   */
+  protected clearSelectionTimer(): void {
+    if (this.selectionTimer !== undefined) {
+      clearTimeout(this.selectionTimer)
+      this.selectionTimer = undefined
+    }
+  }
+
+  /**
    * Set the element to focused state.
    *
    * Переводим элемент в состояние фокуса.
@@ -242,18 +254,6 @@ export class InputCodeItemGo extends DesignLifecycleAbstract {
         input.focus()
         this.selection(element)
       }
-    }
-  }
-
-  /**
-   * Clears the pending selection timer if active.
-   *
-   * Очищает активный таймер выделения, если он запущен.
-   */
-  protected clearSelectionTimer(): void {
-    if (this.selectionTimer !== undefined) {
-      clearTimeout(this.selectionTimer)
-      this.selectionTimer = undefined
     }
   }
 }

@@ -2,9 +2,9 @@
 
 import { getElement, isDomRuntime } from '@dxtmisha/functional'
 
-import { WindowClient } from './WindowClient'
-import { WindowElement } from './WindowElement'
-import { WindowCoordinates } from './WindowCoordinates'
+import type { WindowClient } from './WindowClient'
+import type { WindowCoordinates } from './WindowCoordinates'
+import type { WindowElement } from './WindowElement'
 
 import type { WindowProps } from './props'
 
@@ -14,7 +14,9 @@ import type { WindowProps } from './props'
  * Класс для работы с позицией.
  */
 export class WindowPosition {
+  /** Calculated X position in pixels / Вычисленная позиция X в пикселях */
   protected x: number = 0
+  /** Calculated Y position in pixels / Вычисленная позиция Y в пикселях */
   protected y: number = 0
 
   /**
@@ -32,6 +34,16 @@ export class WindowPosition {
     protected readonly coordinates: () => WindowCoordinates,
     protected readonly element: () => WindowElement
   ) {
+  }
+
+  /**
+   * Checks if the alignment type is above the element.
+   *
+   * Проверяет, является ли тип выравнивания над элементом.
+   * @returns true if axis is 'on' / true, если axis равен 'on'
+   */
+  isOver(): boolean {
+    return this.props.axis === 'on'
   }
 
   /**
@@ -72,16 +84,6 @@ export class WindowPosition {
    */
   getStyleY(): string {
     return `${this.y}px`
-  }
-
-  /**
-   * Checks if the alignment type is above the element.
-   *
-   * Проверяет, является ли тип выравнивания над элементом.
-   * @returns true if axis is 'on' / true, если axis равен 'on'
-   */
-  isOver(): boolean {
-    return this.props.axis === 'on'
   }
 
   /**
@@ -173,7 +175,7 @@ export class WindowPosition {
    * @returns resolved axis / вычисленная ось выравнивания
    */
   protected getAxis(): WindowProps['axis'] {
-    return this.isOver() ? 'y' : (this.props?.axis ?? 'y')
+    return this.isOver() ? 'y' : (this.props.axis ?? 'y')
   }
 
   /**

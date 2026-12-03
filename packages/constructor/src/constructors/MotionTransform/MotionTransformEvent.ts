@@ -18,9 +18,6 @@ import type { MotionTransformProps } from './props'
  * Класс для управления событиями в системе MotionTransform.
  */
 export class MotionTransformEvent extends DesignLifecycleAbstract {
-  /** Pointer click event item listener instance / Экземпляр слушателя событий клика указателя (pointer click) */
-  protected item?: EventItem<HTMLElement, PointerEvent>
-
   /**
    * Constructor for creating a MotionTransformEvent instance.
    *
@@ -45,15 +42,23 @@ export class MotionTransformEvent extends DesignLifecycleAbstract {
    * Настройка слушателей жизненного цикла и наблюдателей при монтировании.
    */
   override readonly onMounted = (): void => {
-    this.stop()
-    this.item = new EventItem(document.body, 'click', this.listener)
-    this.item.toggle(this.state().open.value)
+    this.stopAll()
+    this.registerEventItem(
+      'click',
+      () => new EventItem<HTMLElement, PointerEvent>(document.body, 'click', this.listener),
+      this.state().open.value
+    )
 
-    this.stopWatch()
     this.registerWatch(
       watch(
         this.state().open,
-        () => this.item?.toggle(this.state().open.value)
+        (open) => {
+          if (open) {
+            this.startEventItem('click')
+          } else {
+            this.stopEventItem('click')
+          }
+        }
       )
     )
   }
@@ -64,20 +69,7 @@ export class MotionTransformEvent extends DesignLifecycleAbstract {
    * Очистка слушателей жизненного цикла при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatch()
-    this.stop()
-    this.item = undefined
-  }
-
-  /**
-   * Stops listening to the document click events.
-   *
-   * Останавливает прослушивание событий клика по документу.
-   * @returns current instance / текущий экземпляр
-   */
-  stop(): this {
-    this.item?.stop()
-    return this
+    this.stopAll()
   }
 
   /**
@@ -149,6 +141,17 @@ export class MotionTransformEvent extends DesignLifecycleAbstract {
     ) {
       this.state().reset()
     }
+  }
+
+  /**
+   * Stops listening to the document click events.
+   *
+   * Останавливает прослушивание событий клика по документу.
+   * @returns current instance / текущий экземпляр
+   */
+  stop(): this {
+    this.stopEventItem('click')
+    return this
   }
 
   /**

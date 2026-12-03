@@ -148,4 +148,27 @@ describe('WindowEvent', () => {
     expect(composingEvent.preventDefault).not.toHaveBeenCalled()
     expect(mockVerification.update).not.toHaveBeenCalled()
   })
+
+  it('should stop managed global EventItem and watchers via stopAll() on unmount', async () => {
+    mockOpen.item.value = true
+    mockStatus.isOpen.mockReturnValue(true)
+    windowEvent.toggle()
+
+    // Global body click triggers verification while mounted and open
+    const target = document.createElement('div')
+    document.body.appendChild(target)
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await Promise.resolve()
+    expect(mockVerification.update).toHaveBeenCalled()
+
+    mockVerification.update.mockClear()
+    windowEvent.onUnmounted()
+
+    // After unmount, body click must no longer invoke onGlobal
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await Promise.resolve()
+    expect(mockVerification.update).not.toHaveBeenCalled()
+
+    target.remove()
+  })
 })

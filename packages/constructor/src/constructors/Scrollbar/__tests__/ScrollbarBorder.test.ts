@@ -286,26 +286,26 @@ describe('ScrollbarBorder', () => {
       const border = scope.run(() => new ScrollbarBorder(props, elementRef))!
       border.onMounted()
 
-      // @ts-expect-error checking protected property
-      expect(border.event).toBeDefined()
-      // @ts-expect-error checking protected property
-      expect(border.eventResize).toBeDefined()
+      // @ts-expect-error checking protected method
+      expect(border.hasEventItem('scroll')).toBe(true)
+      // @ts-expect-error checking protected method
+      expect(border.hasEventItem('resize')).toBe(true)
 
       // Switch to another element that also has an HTMLElement firstChild (reuses event & eventResize)
       elementRef.value = elementWithSecondChild
       await nextTick()
 
-      // @ts-expect-error checking protected property
-      expect(border.event).toBeDefined()
-      // @ts-expect-error checking protected property
-      expect(border.eventResize).toBeDefined()
+      // @ts-expect-error checking protected method
+      expect(border.hasEventItem('scroll')).toBe(true)
+      // @ts-expect-error checking protected method
+      expect(border.hasEventItem('resize')).toBe(true)
 
       // Switch to an element without a child (stops and clears eventResize)
       elementRef.value = elementWithoutChild
       await nextTick()
 
-      // @ts-expect-error checking protected property
-      expect(border.eventResize).toBeUndefined()
+      // @ts-expect-error checking protected method
+      expect(border.hasEventItem('resize')).toBe(false)
 
       scope.stop()
     })

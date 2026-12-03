@@ -79,6 +79,32 @@ describe('FieldInclude', () => {
     expect(binds.maxlength).toBe(20)
   })
 
+  it('should preserve attrs and extra fields in getAttrs without undefined overwrites when value and arrow factories are omitted', () => {
+    const fieldInclude = new FieldInclude(
+      { label: 'Slider' },
+      new DesignName('field.class'),
+      undefined,
+      () => ({
+        isValue: true,
+        value: '42',
+        counter: 2,
+        disabledPrevious: true,
+        disabledNext: false
+      })
+    )
+
+    const attrs = (fieldInclude as unknown as {
+      getAttrs: (input?: Record<string, unknown>) => Record<string, unknown>
+    }).getAttrs({ cancelShow: true })
+
+    expect(attrs.isValue).toBe(true)
+    expect(attrs.value).toBe('42')
+    expect(attrs.cancelShow).toBe(true)
+    expect(attrs.counter).toBe(2)
+    expect(attrs.disabledPrevious).toBe(true)
+    expect(attrs.disabledNext).toBe(false)
+  })
+
   it('should forward warning, ID, HTML, captionDecorative, and textCancel properties from FieldPropsInclude', () => {
     const fieldInclude = new FieldInclude(
       {

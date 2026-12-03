@@ -35,6 +35,7 @@ describe('ArrowParent', () => {
   afterEach(() => {
     parentElement.remove()
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
   it('should initialize parent parameters and set styling variables on make()', async () => {
@@ -150,5 +151,69 @@ describe('ArrowParent', () => {
     expect(cancelSpy).toHaveBeenCalled()
     expect(parentElement.classList.contains('my-arrow__parent')).toBe(false)
     scope.stop()
+  })
+
+  it('should coalesce repeated animation frames, avoid duplicate watchers on repeated onMounted, and stop watchers on unmount', async () => {
+    const scope = effectScope()
+    const elementRef = ref<HTMLElement | undefined>(element)
+    let nextId = 0
+    const pendingCallbacks = new Map<number, FrameRequestCallback>()
+    const rafSpy = vi.fn((callback: FrameRequestCallback) => {
+      const id = ++nextId
+      pendingCallbacks.set(id, callback)
+      return id
+    })
+    const cancelSpy = vi.fn((id: number) => {
+      pendingCallbacks.delete(id)
+    })
+
+    vi.stubGlobal('requestAnimationFrame', rafSpy)
+    vi.stubGlobal('cancelAnimationFrame', cancelSpy)
+
+    const parent = scope.run(() => new ArrowParent(elementRef, new DesignName('my.arrow'), () => mockElementItem))!
+
+    parent.onMounted()
+    parent.onMounted()
+
+    expect(cancelSpy).toHaveBeenCalledWith(1)
+    expect(pendingCallbacks.size).toBe(1)
+
+    Array.from(pendingCallbacks.values()).forEach(callback => callback(16))
+    pendingCallbacks.clear()
+    rafSpy.mockClear()
+
+    // Single watcher fires once on element change
+    const secondElement = document.createElement('div')
+    parentElement.appendChild(secondElement)
+    elementRef.value = secondElement
+    await nextTick()
+    expect(rafSpy).toHaveBeenCalledTimes(1)
+
+    parent.onUnmounted()
+    expect(cancelSpy).toHaveBeenCalledTimes(2)
+    expect(pendingCallbacks.size).toBe(0)
+
+    // After stopAll() on unmount, element changes no longer schedule frames
+    rafSpy.mockClear()
+    elementRef.value = element
+    await nextTick()
+    expect(rafSpy).not.toHaveBeenCalled()
+
+    scope.stop()
+  })
+
+  it('should not schedule animation frames or access DOM globals in SSR runtime', () => {
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame')
+    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame')
+
+    vi.stubGlobal('window', undefined)
+    vi.stubGlobal('document', undefined)
+
+    const parent = new ArrowParent(ref<HTMLElement | undefined>(undefined), new DesignName('my.arrow'), () => mockElementItem)
+
+    expect(() => parent.onMounted()).not.toThrow()
+    expect(() => parent.onUnmounted()).not.toThrow()
+    expect(rafSpy).not.toHaveBeenCalled()
+    expect(cancelSpy).not.toHaveBeenCalled()
   })
 })

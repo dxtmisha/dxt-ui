@@ -47,5 +47,11 @@ describe('MotionAxisPrevious', () => {
     expect(previous.get()).toBeUndefined()
     await nextTick()
     expect(mockStyles.remove).toHaveBeenCalledTimes(1)
+
+    // DesignLifecycleAbstract.stopAll() stops registered watcher cleanly
+    previous.stopAll()
+    previous.set('slide-after-stop')
+    await nextTick()
+    expect(mockStyles.add).toHaveBeenCalledTimes(1)
   })
 })

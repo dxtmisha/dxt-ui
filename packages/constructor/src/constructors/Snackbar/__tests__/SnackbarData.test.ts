@@ -464,5 +464,64 @@ describe('SnackbarData', () => {
       expect(data.isItem()).toBe(true)
       data.onUnmounted()
     })
+
+    it('should cancel pending animation frames via stopAll(), ignore completed sync frames, and handle missing cancelAnimationFrame', () => {
+      const container = document.createElement('div')
+      const { eventGetter } = createEventFixture()
+      const data = new SnackbarData(
+        {},
+        ref(container),
+        new DesignName('d1.snackbar'),
+        eventGetter
+      )
+
+      data.add({ value: 'tracked-1', delay: -1 })
+      data.stopAll()
+      expect(cancelAnimationFrame).toHaveBeenCalledTimes(2)
+
+      // Synchronous rAF should remove its frame ID immediately without leaving stale IDs
+      vi.mocked(cancelAnimationFrame).mockClear()
+      vi.stubGlobal('requestAnimationFrame', vi.fn((callback: FrameRequestCallback) => {
+        callback(0)
+        return 99
+      }))
+
+      data.add({ value: 'sync-1', delay: -1 })
+      data.onUnmounted()
+      expect(cancelAnimationFrame).not.toHaveBeenCalled()
+
+      // Missing cancelAnimationFrame on unmount should not throw
+      data.onMounted()
+      vi.stubGlobal('requestAnimationFrame', vi.fn(() => 101))
+      vi.stubGlobal('cancelAnimationFrame', undefined)
+      data.add({ value: 'no-cancel', delay: -1 })
+      expect(() => data.onUnmounted()).not.toThrow()
+    })
+
+    it('should not emit show when remove() is called before the initial display animation frame fires', () => {
+      const container = document.createElement('div')
+      const { emits, eventGetter } = createEventFixture()
+      const data = new SnackbarData(
+        { delay: 2000 },
+        ref(container),
+        new DesignName('d1.snackbar'),
+        eventGetter
+      )
+
+      const itemElement = document.createElement('div')
+      itemElement.setAttribute('data-snackbar-item', 'early-dismiss')
+      container.appendChild(itemElement)
+
+      data.add({ value: 'early-dismiss', delay: 1000 })
+      data.remove('early-dismiss')
+
+      // Flush queued rAF while item is already hiding
+      vi.advanceTimersByTime(0)
+      expect(emits).not.toHaveBeenCalledWith('show', expect.anything(), expect.anything())
+
+      itemElement.dispatchEvent(new Event('transitionend'))
+      expect(emits).toHaveBeenCalledTimes(1)
+      expect(emits).toHaveBeenCalledWith('hide', 'early-dismiss', expect.objectContaining({ value: 'early-dismiss' }))
+    })
   })
 })

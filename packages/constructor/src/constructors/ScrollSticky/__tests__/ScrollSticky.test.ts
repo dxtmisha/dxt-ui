@@ -71,5 +71,11 @@ describe('ScrollSticky (integrated component)', () => {
     state.visible = false
     await nextTick()
     expect(container.querySelector('.d1-scrollSticky__scroll')).toBeNull()
+
+    state.visible = true
+    await nextTick()
+    const restoredScrollElement = container.querySelector('.d1-scrollSticky__scroll') as HTMLDivElement
+    expect(restoredScrollElement).not.toBeNull()
+    expect(restoredScrollElement.style.getPropertyValue('--d1-scrollSticky-sys-width')).toBe('1200px')
   })
 })

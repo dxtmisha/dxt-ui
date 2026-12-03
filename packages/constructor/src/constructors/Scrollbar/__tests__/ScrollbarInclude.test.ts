@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
-import { h } from 'vue'
-import { DesignComponents, DesignName } from '@dxtmisha/functional'
+import { h, type VNode } from 'vue'
+import { type ConstrEmit, DesignComponents, DesignName } from '@dxtmisha/functional'
 
 import { ScrollbarInclude } from '../ScrollbarInclude'
-import type { ScrollbarComponentInclude, ScrollbarPropsInclude } from '../basicTypes'
+import type { ScrollbarComponentInclude, ScrollbarEmitsInclude, ScrollbarPropsInclude } from '../basicTypes'
 
 describe('ScrollbarInclude', () => {
   describe('Standard functional requirements (Happy path)', () => {
@@ -16,20 +16,20 @@ describe('ScrollbarInclude', () => {
           standard: true
         }
       }
-      const emits = vi.fn() as any
+      const emits = vi.fn() as unknown as ConstrEmit<ScrollbarEmitsInclude>
       const components = new DesignComponents<ScrollbarComponentInclude, ScrollbarPropsInclude>(
         {
           scrollbar: {
             name: 'StubScrollbar',
-            setup(componentProps: Record<string, unknown>, { slots }: { slots: { default?: () => unknown } }) {
-              return () => h('div', componentProps, slots.default?.() as any)
+            setup(componentProps: Record<string, unknown>, { slots }: { slots: { default?: () => VNode[] } }) {
+              return () => h('div', componentProps, slots.default?.())
             }
           }
         },
         props
       )
 
-      const include = new ScrollbarInclude<ScrollbarPropsInclude>(props, naming, components as any, emits)
+      const include = new ScrollbarInclude<ScrollbarPropsInclude>(props, naming, components, emits)
       const vnodes = include.render(
         () => [h('p', 'Body content')],
         { key: 'bodyContext', class: 'd1-window__body__context' },
@@ -98,6 +98,23 @@ describe('ScrollbarInclude', () => {
       expect(vnodes[0]?.type).toBe('article')
       expect(vnodes[0]?.props).toEqual({ id: 'fallback-article' })
       expect(vnodes[0]?.children).toBe('Plain text child')
+    })
+
+    it('should unwrap RawSlots default slot and fallback empty tag string to div on native fallback', () => {
+      const naming = new DesignName('d1.window')
+      const props: ScrollbarPropsInclude = {}
+      const include = new ScrollbarInclude(props, naming)
+
+      const vnodes = include.render(
+        { default: () => [h('span', 'Slot fallback child')] },
+        { id: 'slot-fallback' },
+        ''
+      )
+
+      expect(vnodes).toHaveLength(1)
+      expect(vnodes[0]?.type).toBe('div')
+      expect(vnodes[0]?.props).toEqual({ id: 'slot-fallback' })
+      expect(Array.isArray(vnodes[0]?.children)).toBe(true)
     })
   })
 })

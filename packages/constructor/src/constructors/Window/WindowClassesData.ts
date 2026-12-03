@@ -18,10 +18,13 @@ export class WindowClassesData {
    * Идентификация текущего окна. Используется для поиска текущего компонента и его контроля.
    */
   protected readonly id = `window--${getElementId()}`
+  /** Identification of the current control / Идентификация текущего элемента управления */
   protected readonly controlId = `${this.id}-control`
 
   /**
-   * Constructor
+   * Constructor.
+   *
+   * Конструктор.
    * @param naming component naming helper / помощник именования компонента
    */
   constructor(
@@ -176,8 +179,8 @@ export class WindowClassesData {
    * @returns control element or undefined / элемент управления или undefined
    */
   findControlByElement(element?: HTMLElement): HTMLElement | undefined {
-    if (element) {
-      return domQuerySelector<HTMLElement>(`.${this.list.control}.${element.dataset?.window}`)
+    if (element?.dataset?.window) {
+      return domQuerySelector<HTMLElement>(`.${this.list.control}.${element.dataset.window}`)
     }
 
     return undefined

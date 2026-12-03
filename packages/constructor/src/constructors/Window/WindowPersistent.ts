@@ -3,8 +3,8 @@
 import { ref, watch } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 
-import { WindowClassesData } from './WindowClassesData'
-import { WindowElement } from './WindowElement'
+import type { WindowClassesData } from './WindowClassesData'
+import type { WindowElement } from './WindowElement'
 
 import type { WindowProps } from './props'
 
@@ -14,8 +14,7 @@ import type { WindowProps } from './props'
  * Класс управления выводом анимации перед закрытием окна.
  */
 export class WindowPersistent extends DesignLifecycleAbstract {
-  readonly item = ref<boolean>(false)
-
+  /** Element currently subscribed to animationend / Элемент, подписанный на событие animationend */
   protected elementListening?: HTMLDivElement
 
   /**
@@ -45,6 +44,9 @@ export class WindowPersistent extends DesignLifecycleAbstract {
     super()
   }
 
+  /** Reactive persistent animation flag / Реактивный флаг анимации постоянного окна */
+  readonly item = ref<boolean>(false)
+
   /**
    * Setup lifecycle listeners and watchers on mount.
    *
@@ -54,7 +56,7 @@ export class WindowPersistent extends DesignLifecycleAbstract {
     this.stopWatch()
     this.registerWatch(
       watch(this.item, (value) => {
-        const element = this.element()?.getMain()
+        const element = this.element().getMain()
 
         if (element) {
           if (value) {
@@ -64,6 +66,7 @@ export class WindowPersistent extends DesignLifecycleAbstract {
             element.addEventListener('animationend', this.onTransitionend)
             this.elementListening = element
           } else {
+            this.removeEvent()
             element.classList.remove(this.classes().list.persistent)
           }
         }

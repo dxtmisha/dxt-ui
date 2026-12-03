@@ -17,11 +17,6 @@ import type { MotionAxisProps } from './props'
  * Управляет переходами в трехмерных осях (X, Y, Z) и направлениях (back, next, auto).
  */
 export class MotionAxisGo extends DesignLifecycleAbstract {
-  /** Active transition axis / Активная ось перехода */
-  readonly axis = ref<MotionAxisProps['axis']>()
-  /** Active transition direction / Активное направление перехода */
-  readonly direction = ref<MotionAxisProps['direction']>()
-
   /**
    * Constructor for initializing slide navigation controls.
    *
@@ -41,17 +36,29 @@ export class MotionAxisGo extends DesignLifecycleAbstract {
     this.direction.value = props.direction
   }
 
+  /** Active transition axis / Активная ось перехода */
+  readonly axis = ref<MotionAxisProps['axis']>()
+  /** Active transition direction / Активное направление перехода */
+  readonly direction = ref<MotionAxisProps['direction']>()
+
   /**
-   * Registers reactive watchers for axis and direction props on mount.
+   * Sets the active transition axis explicitly.
    *
-   * Регистрирует реактивные наблюдатели для свойств axis и direction при монтировании.
+   * Изменяет ось.
+   * @param axis axis name / название оси
    */
-  override readonly onMounted = (): void => {
-    this.stopWatch()
-    this.registerWatch(
-      watch(() => this.props.axis, () => this.setAxis(this.props.axis)),
-      watch(() => this.props.direction, () => this.setDirection(this.props.direction))
-    )
+  readonly setAxis = (axis: MotionAxisProps['axis']): void => {
+    this.axis.value = axis
+  }
+
+  /**
+   * Sets the active transition direction explicitly.
+   *
+   * Изменяет направление.
+   * @param direction direction name / название направления
+   */
+  readonly setDirection = (direction: MotionAxisProps['direction']): void => {
+    this.direction.value = direction
   }
 
   /**
@@ -72,6 +79,91 @@ export class MotionAxisGo extends DesignLifecycleAbstract {
   readonly next = (): void => {
     this.direction.value = 'next'
     this.status().set(this.slides().getByIndex(+1))
+  }
+
+  /**
+   * Navigates downwards (moves slide up or moves view down on Y-axis).
+   *
+   * Переместите на нижний слайд.
+   * @param selected selected item / выбранный элемент
+   */
+  readonly bottom = (selected: MotionAxisProps['selected']): void => {
+    this.axis.value = 'y'
+    this.direction.value = 'next'
+    this.status().set(selected)
+  }
+
+  /**
+   * Navigates upwards (moves slide down or moves view up on Y-axis).
+   *
+   * Переместите на верхний слайд.
+   * @param selected selected item / выбранный элемент
+   */
+  readonly top = (selected: MotionAxisProps['selected']): void => {
+    this.axis.value = 'y'
+    this.direction.value = 'back'
+    this.status().set(selected)
+  }
+
+  /**
+   * Navigates backward/deeper in 3D depth (Z-axis, down/far).
+   *
+   * Переместите на задний слайд.
+   * @param selected selected item / выбранный элемент
+   */
+  readonly down = (selected: MotionAxisProps['selected']): void => {
+    this.axis.value = 'z'
+    this.direction.value = 'back'
+    this.status().set(selected)
+  }
+
+  /**
+   * Navigates forward/closer in 3D depth (Z-axis, up/near).
+   *
+   * Переместите на передний слайд.
+   * @param selected selected item / выбранный элемент
+   */
+  readonly up = (selected: MotionAxisProps['selected']): void => {
+    this.axis.value = 'z'
+    this.direction.value = 'next'
+    this.status().set(selected)
+  }
+
+  /**
+   * Navigates leftwards (moves slide right or moves view left on X-axis).
+   *
+   * Переместите на левый слайд.
+   * @param selected selected item / выбранный элемент
+   */
+  readonly left = (selected: MotionAxisProps['selected']): void => {
+    this.axis.value = 'x'
+    this.direction.value = 'back'
+    this.status().set(selected)
+  }
+
+  /**
+   * Navigates rightwards (moves slide left or moves view right on X-axis).
+   *
+   * Переместите на правый слайд.
+   * @param selected selected item / выбранный элемент
+   */
+  readonly right = (selected: MotionAxisProps['selected']): void => {
+    this.axis.value = 'x'
+    this.direction.value = 'next'
+    this.status().set(selected)
+  }
+
+  /**
+   * Registers reactive watchers for axis and direction props on mount.
+   *
+   * Регистрирует реактивные наблюдатели для свойств axis и direction при монтировании.
+   */
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.registerWatch(
+      watch(() => this.props.axis, () => this.setAxis(this.props.axis)),
+      watch(() => this.props.direction, () => this.setDirection(this.props.direction))
+    )
   }
 
   /**
@@ -103,97 +195,5 @@ export class MotionAxisGo extends DesignLifecycleAbstract {
 
       status.set(selected)
     }
-  }
-
-  /**
-   * Navigates upwards (moves slide down or moves view up on Y-axis).
-   *
-   * Переместите на верхний слайд.
-   * @param selected selected item / выбранный элемент
-   */
-  readonly top = (selected: MotionAxisProps['selected']): void => {
-    this.axis.value = 'y'
-    this.direction.value = 'back'
-    this.status().set(selected)
-  }
-
-  /**
-   * Navigates rightwards (moves slide left or moves view right on X-axis).
-   *
-   * Переместите на правый слайд.
-   * @param selected selected item / выбранный элемент
-   */
-  readonly right = (selected: MotionAxisProps['selected']): void => {
-    this.axis.value = 'x'
-    this.direction.value = 'next'
-    this.status().set(selected)
-  }
-
-  /**
-   * Navigates downwards (moves slide up or moves view down on Y-axis).
-   *
-   * Переместите на нижний слайд.
-   * @param selected selected item / выбранный элемент
-   */
-  readonly bottom = (selected: MotionAxisProps['selected']): void => {
-    this.axis.value = 'y'
-    this.direction.value = 'next'
-    this.status().set(selected)
-  }
-
-  /**
-   * Navigates leftwards (moves slide right or moves view left on X-axis).
-   *
-   * Переместите на левый слайд.
-   * @param selected selected item / выбранный элемент
-   */
-  readonly left = (selected: MotionAxisProps['selected']): void => {
-    this.axis.value = 'x'
-    this.direction.value = 'back'
-    this.status().set(selected)
-  }
-
-  /**
-   * Navigates backward/deeper in 3D depth (Z-axis, down/far).
-   *
-   * Переместите на задний слайд.
-   * @param selected selected item / выбранный элемент
-   */
-  readonly down = (selected: MotionAxisProps['selected']): void => {
-    this.axis.value = 'z'
-    this.direction.value = 'back'
-    this.status().set(selected)
-  }
-
-  /**
-   * Navigates forward/closer in 3D depth (Z-axis, up/near).
-   *
-   * Переместите на передний слайд.
-   * @param selected selected item / выбранный элемент
-   */
-  readonly up = (selected: MotionAxisProps['selected']): void => {
-    this.axis.value = 'z'
-    this.direction.value = 'next'
-    this.status().set(selected)
-  }
-
-  /**
-   * Sets the active transition axis explicitly.
-   *
-   * Изменяет ось.
-   * @param axis axis name / название оси
-   */
-  readonly setAxis = (axis: MotionAxisProps['axis']): void => {
-    this.axis.value = axis
-  }
-
-  /**
-   * Sets the active transition direction explicitly.
-   *
-   * Изменяет направление.
-   * @param direction direction name / название направления
-   */
-  readonly setDirection = (direction: MotionAxisProps['direction']): void => {
-    this.direction.value = direction
   }
 }

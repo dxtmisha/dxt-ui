@@ -56,6 +56,8 @@ export type CollageProps = CollagePropsBasic & CollagePropsToken
  * Значение по умолчанию для свойства.
  */
 export const defaultsCollage = {
+  modelSelected: undefined,
+  selected: undefined,
   ...{
     // :default [!] System label / Системная метка
     columns: '4',

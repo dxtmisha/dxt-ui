@@ -23,9 +23,11 @@ const formStatus = ref<string>('Not submitted')
 const formDataSummary = ref<string>('None')
 const exposedValue = ref<string>('')
 const exposedBasicValue = ref<string>('')
+const exposedActionResult = ref<string>('None')
 const isLifecycleMounted = ref<boolean>(true)
 
 const maskReference = ref<MaskExpose | undefined>()
+const eventsMaskReference = ref<MaskExpose | undefined>()
 const formReference = ref<HTMLFormElement | null>(null)
 
 const xssPayload = '<img src=x onerror=alert(1)>'
@@ -66,18 +68,29 @@ const onUpdateExposed = (): void => {
 }
 
 const onSetExposed = (): void => {
-  maskReference.value?.setValue('987654')
+  const result = maskReference.value?.setValue('987654')
+  exposedActionResult.value = `setValue('987654') -> ${String(result)}`
   onUpdateExposed()
 }
 
 const onSetEmptyExposed = (): void => {
-  maskReference.value?.setValue('')
+  const result = maskReference.value?.setValue('')
+  exposedActionResult.value = `setValue('') -> ${String(result)}`
   onUpdateExposed()
 }
 
 const onClearExposed = (): void => {
-  maskReference.value?.clear()
+  const result = maskReference.value?.clear()
+  exposedActionResult.value = `clear() -> ${String(result)}`
   onUpdateExposed()
+}
+
+const onTriggerEventsReset = (): void => {
+  eventsMaskReference.value?.clear()
+}
+
+const onTriggerEventsSet = (): void => {
+  eventsMaskReference.value?.setValue('12345678')
 }
 
 const onPhoneInput = (validation: FieldValidationItem): void => {
@@ -382,19 +395,19 @@ const trackEvent = (name: string, payload?: unknown): void => {
         <DemoFlex direction="column">
           <DemoBox>
             <DemoFlex>
-              <D1Mask type="full"/>
-              <D1Mask type="datetime"/>
-              <D1Mask type="date" language="en-US"/>
-              <D1Mask type="year-month"/>
-              <D1Mask type="year"/>
-              <D1Mask type="month"/>
-              <D1Mask type="day"/>
-              <D1Mask type="day-month"/>
-              <D1Mask type="time"/>
-              <D1Mask type="hour-minute"/>
-              <D1Mask type="hour"/>
-              <D1Mask type="minute"/>
-              <D1Mask type="second"/>
+              <D1Mask type="full" :input-attrs="{ 'aria-label': 'Full datetime mask' }"/>
+              <D1Mask type="datetime" :input-attrs="{ 'aria-label': 'Datetime mask' }"/>
+              <D1Mask type="date" language="en-US" :input-attrs="{ 'aria-label': 'Date mask' }"/>
+              <D1Mask type="year-month" :input-attrs="{ 'aria-label': 'Year and month mask' }"/>
+              <D1Mask type="year" :input-attrs="{ 'aria-label': 'Year mask' }"/>
+              <D1Mask type="month" :input-attrs="{ 'aria-label': 'Month mask' }"/>
+              <D1Mask type="day" :input-attrs="{ 'aria-label': 'Day mask' }"/>
+              <D1Mask type="day-month" :input-attrs="{ 'aria-label': 'Day and month mask' }"/>
+              <D1Mask type="time" :input-attrs="{ 'aria-label': 'Time mask' }"/>
+              <D1Mask type="hour-minute" :input-attrs="{ 'aria-label': 'Hour and minute mask' }"/>
+              <D1Mask type="hour" :input-attrs="{ 'aria-label': 'Hour mask' }"/>
+              <D1Mask type="minute" :input-attrs="{ 'aria-label': 'Minute mask' }"/>
+              <D1Mask type="second" :input-attrs="{ 'aria-label': 'Second mask' }"/>
             </DemoFlex>
           </DemoBox>
           <DemoBox>
@@ -414,11 +427,11 @@ const trackEvent = (name: string, payload?: unknown): void => {
         <DemoFlex direction="column">
           <DemoBox>
             <DemoFlex>
-              <D1Mask type="number" :fraction="2"/>
-              <D1Mask type="number-format" fraction="3" language="en-US"/>
-              <D1Mask type="number-format" :fraction="true" language="en-US"/>
-              <D1Mask type="currency" currency="USD" language="en-US"/>
-              <D1Mask type="currency" currency="USD" :currency-hide="true" language="en-US"/>
+              <D1Mask type="number" :fraction="2" :input-attrs="{ 'aria-label': 'Number with 2 decimals mask' }"/>
+              <D1Mask type="number-format" fraction="3" language="en-US" :input-attrs="{ 'aria-label': 'Formatted number with 3 decimals mask' }"/>
+              <D1Mask type="number-format" :fraction="true" language="en-US" :input-attrs="{ 'aria-label': 'Formatted number with dynamic decimals mask' }"/>
+              <D1Mask type="currency" currency="USD" language="en-US" :input-attrs="{ 'aria-label': 'USD currency mask' }"/>
+              <D1Mask type="currency" currency="USD" :currency-hide="true" language="en-US" :input-attrs="{ 'aria-label': 'USD currency hidden symbol mask' }"/>
             </DemoFlex>
           </DemoBox>
           <DemoBox>
@@ -492,11 +505,13 @@ const trackEvent = (name: string, payload?: unknown): void => {
           </DemoFlex>
           <DemoValue label="getValue" :value="exposedValue"/>
           <DemoValue label="getValueBasic" :value="exposedBasicValue"/>
+          <DemoValue label="lastActionResult" :value="exposedActionResult"/>
         </DemoFlex>
       </D1Group>
 
       <D1Group label="Events">
         <D1Mask
+          ref="eventsMaskReference"
           mask="****-****"
           :input-attrs="{ 'aria-label': 'Events tracker mask' }"
           @focus="(event) => trackEvent('focus', event)"
@@ -511,6 +526,10 @@ const trackEvent = (name: string, payload?: unknown): void => {
           @paste="(event) => trackEvent('paste', event)"
           @reset="(event) => trackEvent('reset', event)"
         />
+        <DemoFlex>
+          <D1Button label="Set Sample Value" size="sm" @click="onTriggerEventsSet"/>
+          <D1Button label="Trigger Reset" size="sm" outline @click="onTriggerEventsReset"/>
+        </DemoFlex>
         <DemoValue label="event" :value="eventName"/>
         <DemoValue label="payload" :value="eventPayload"/>
       </D1Group>

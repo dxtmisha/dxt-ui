@@ -1,7 +1,7 @@
 // ai-none
 
 import type { VNode } from 'vue'
-import type { ConstrBind, DesignComponents, DesignName } from '@dxtmisha/functional'
+import { type ConstrBind, type DesignComponents, type DesignName, isFilledOrNumber } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
 import type { ComponentIncludeExtra, ComponentIncludeProps } from '../../types/componentInclude'
@@ -42,8 +42,8 @@ export class TooltipInclude extends ComponentIncludeAbstract<
     return Boolean(
       props?.tooltipLabel
       || props?.tooltipDescription
-      || extra?.label
-      || extra?.description
+      || isFilledOrNumber(extra?.label)
+      || isFilledOrNumber(extra?.description)
       || slots?.tooltip
     )
   }
@@ -157,13 +157,17 @@ export class TooltipInclude extends ComponentIncludeAbstract<
    * @returns resolved bindings / разрешенные привязки
    */
   protected override toBinds(): Partial<ConstrBind<TooltipProps>> {
-    const extra = this.getExtra()
+    const binds = super.toBinds()
     const props = this.getProps()
 
-    return {
-      ...super.toBinds(),
-      label: props.tooltipLabel ?? extra?.label,
-      description: props.tooltipDescription ?? extra?.description
+    if (props.tooltipLabel !== undefined) {
+      binds.label = props.tooltipLabel
     }
+
+    if (props.tooltipDescription !== undefined) {
+      binds.description = props.tooltipDescription
+    }
+
+    return binds
   }
 }

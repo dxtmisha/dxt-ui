@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1MotionTransform`](../../src/components/Ui/MotionTransform) ([`MotionTransform`](../../../constructor/src/constructors/MotionTransform), [`DemoMotionTransformPage.vue`](../../../demo/src/pages/components/DemoMotionTransformPage.vue))
 - **Демо / Целевой URL:** `http://localhost:3000/component-motion-transform`
 - **Материалы:** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T08:22:37Z`
+- **Дата тестирования (UTC):** `2026-12-03T15:16:54Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `18 / 18` (`100%`)
 - **Итог:** **18 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — после устранения переполнения длинной метки кнопки в демо-примере `D1MotionTransform` проходит все 18 сценариев на `1440×900`, `768×1024`, `375×812` и `320×568` без горизонтального скролла, с корректной работой анимаций, зон исключения, слотов, `v-model`, `defineExpose`, SSR/v-if и нулевым числом ошибок в консоли.

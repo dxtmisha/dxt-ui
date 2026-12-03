@@ -1,6 +1,6 @@
 // ai-none
 
-import { type Ref } from 'vue'
+import type { Ref } from 'vue'
 import type { DesignName } from '@dxtmisha/functional'
 
 /**
@@ -10,7 +10,9 @@ import type { DesignName } from '@dxtmisha/functional'
  */
 export class TooltipStyle {
   /**
-   * Constructor
+   * Constructor.
+   *
+   * Конструктор.
    * @param element instance of the element itself / экземпляр самого элемента
    * @param naming component naming helper / помощник именования компонента
    */

@@ -122,4 +122,41 @@ describe('FieldSize', () => {
 
     expect(rafSpy).toHaveBeenCalledTimes(1)
   })
+
+  it('should trigger update on window resize while mounted and stop reacting after unmount', () => {
+    const rafSpy = vi.fn(() => 1)
+    window.requestAnimationFrame = rafSpy
+    window.cancelAnimationFrame = vi.fn()
+
+    const label = document.createElement('label')
+    const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
+
+    fieldSize.onMounted()
+    expect(rafSpy).toHaveBeenCalledTimes(1)
+
+    window.dispatchEvent(new Event('resize'))
+    expect(rafSpy).toHaveBeenCalledTimes(2)
+
+    fieldSize.onUnmounted()
+    window.dispatchEvent(new Event('resize'))
+    expect(rafSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('should clean up prior listeners and watchers via stopAll when onMounted is invoked repeatedly', () => {
+    const rafSpy = vi.fn(() => 1)
+    window.requestAnimationFrame = rafSpy
+    window.cancelAnimationFrame = vi.fn()
+
+    const label = document.createElement('label')
+    const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
+
+    fieldSize.onMounted()
+    fieldSize.onMounted()
+    expect(rafSpy).toHaveBeenCalledTimes(2)
+
+    window.dispatchEvent(new Event('resize'))
+    expect(rafSpy).toHaveBeenCalledTimes(3)
+
+    fieldSize.onUnmounted()
+  })
 })

@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1InputCodeItem`](../../src/components/Ui/InputCodeItem), [`InputCodeItem`](../../../constructor/src/constructors/InputCodeItem), [`DemoInputCodeItemPage.vue`](../../../demo/src/pages/components/DemoInputCodeItemPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-input-code-item`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T11:15:51Z`
+- **Дата тестирования (UTC):** `2026-12-03T15:16:54Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `10 / 10` (`100%`)
 - **Итог:** **10 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 10 тест-кейсов пройдены успешно: подтверждены все 4 размера (`sm`, `md`, `lg`, `display`), состояния (`hide`, `success`, `error`, `disabled`, `isSkeleton`), автопереход фокуса при вводе, навигация `ArrowLeft`, методы `defineExpose`, интерполяция `aria-label`, узкий контейнер (`238 === 238`), адаптивность и 0 ошибок консоли.
@@ -62,3 +62,4 @@
 1. **Изоляция таймеров и IME:** Перевод `InputCodeItemGo` и `InputCodeItemEvent` на `DesignLifecycleAbstract` с очисткой `setTimeout` и `requestAnimationFrame` в `onUnmounted`, а также добавление защиты `event.isComposing` исключили утечки таймеров и ложные срабатывания при IME-вводе.
 2. **Точность ARIA-атрибутов:** Исправлена передача `Boolean(this.props.error)` и `Boolean(this.props.disabled)` в `AriaStaticInclude` — теперь обычные ячейки без ошибок не получают `aria-invalid="true"` по умолчанию.
 3. **Адаптивность и консоль:** Все 4 вьюпорта (`1440px`, `768px`, `375px`, `320px`) прошли без горизонтального переполнения и без единого предупреждения в консоли.
+4. **Повторная регрессионная проверка (`2026-12-03T15:16:54Z`, `DesignLifecycleAbstract` + P1):** В Headless Chrome подтверждён алфавитно-цифровой ввод `match=/[a-zA-Z0-9]/` (`A`, `B`), удаление по `Backspace` и переход фокуса по `ArrowLeft` (`activeIndex: 0`), цикл `v-if` (`Unmount`/`Mount`), 4 вьюпорта (`overflowX: false`) и чистая консоль (`0` ошибок/предупреждений Vue).

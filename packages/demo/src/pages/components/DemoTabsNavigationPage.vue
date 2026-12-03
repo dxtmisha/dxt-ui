@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import type { ListSelectedList } from '@dxtmisha/functional'
 import type { EventClickValue } from '@dxtmisha/constructor'
 import type { TabsNavigationExpose } from '@dxtmisha/constructor/TabsNavigation'
+import type { TabsNavigationProps } from '@dxtmisha/d1/D1TabsNavigation'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
@@ -11,12 +13,16 @@ import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
 
-const selectedBasic = ref<string>('analytics')
+const selectedBasic = ref<ListSelectedList | undefined>('analytics')
 const selectedCustomKeys = ref<number>(0)
-const selectedLong = ref<string>('tab-1')
+const selectedRecord = ref<string>('beta')
+const selectedScroll = ref<string>('tab-1')
+const scrollAlign = ref<NonNullable<TabsNavigationProps['horizontalScrollAlign']>>('left')
+const scrollBleed = ref<boolean>(true)
 const selectedSlots = ref<string>('overview')
-const selectedEvents = ref<string>('first')
-const eventPayload = ref<string>('No click yet')
+const selectedEvents = ref<ListSelectedList | undefined>('first')
+const selectedA11y = ref<string>('general')
+const eventPayload = ref<string>('No events triggered yet')
 const exposeIdsOutput = ref<string>('Not read yet')
 const isMountedDemo = ref<boolean>(true)
 
@@ -36,22 +42,43 @@ const customKeyTabs = [
   { id: 2, title: 'Second Option' }
 ]
 
+const recordTabs: Record<string, string> = {
+  alpha: 'Alpha Record',
+  beta: 'Beta Record',
+  gamma: 'Gamma Record'
+}
+
 const longTabs = Array.from({ length: 14 }, (_, index) => ({
   value: `tab-${index + 1}`,
   label: `Section ${index + 1}`,
   icon: index % 2 === 0 ? 'folder' : 'star'
 }))
 
+const a11yTabs = [
+  { value: 'general', label: 'General', icon: 'tune' },
+  { value: 'security', label: 'Security', icon: 'shield' },
+  { value: 'notifications', label: 'Notifications', icon: 'notifications' },
+  { value: 'billing', label: 'Billing', icon: 'credit_card', disabled: true }
+]
+
 const boundaryTabs = [
+  { value: 'empty', label: '' },
+  { value: 'whitespace', label: '   ' },
   { value: '0', label: '0' },
   { value: 'quoted "val"', label: 'Quoted value' },
   { value: 'unicode', label: 'Привет · Học tiếng Việt · 🚀' },
-  { value: 'xss', label: '<img src=x onerror=alert(1)>' }
+  { value: 'xss', label: '<img src=x onerror=alert(1)>' },
+  { value: 'long', label: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' }
 ]
 
 const onTabClick = (_event: MouseEvent, value: EventClickValue): void => {
   onEvent('click', value)
-  eventPayload.value = JSON.stringify({ value: value.value })
+  eventPayload.value = JSON.stringify({ event: 'click', value: value.value })
+}
+
+const onUpdateSelected = (value: ListSelectedList | undefined): void => {
+  onEvent('update:selected', value)
+  eventPayload.value = JSON.stringify({ event: 'update:selected', selected: value })
 }
 
 const readExposeIds = (): void => {
@@ -63,21 +90,22 @@ const readExposeIds = (): void => {
   <DemoLinkBlack/>
   <D1Page label="TabsNavigation">
     <D1Section>
-      <D1Group label="Basic, Divider & v-model:selected">
+      <D1Group label="Basic, Divider, Disabled State & v-model:selected">
         <DemoFlex align="center">
-          <D1Button label="Select Overview" @click="selectedBasic = 'overview'"/>
-          <D1Button label="Select Reports" @click="selectedBasic = 'reports'"/>
-          <D1Button label="Select Settings" @click="selectedBasic = 'settings'"/>
+          <D1Button label="Select Overview" size="sm" @click="selectedBasic = 'overview'"/>
+          <D1Button label="Select Reports" size="sm" @click="selectedBasic = 'reports'"/>
+          <D1Button label="Select Settings" size="sm" @click="selectedBasic = 'settings'"/>
+          <D1Button label="Clear Selection" size="sm" outline @click="selectedBasic = undefined"/>
         </DemoFlex>
         <D1TabsNavigation
           v-model:selected="selectedBasic"
           :list="basicTabs"
           aria-label="Primary tabs navigation"
         />
-        <DemoValue label="Selected Basic" :value="selectedBasic"/>
+        <DemoValue label="Selected Basic" :value="selectedBasic ?? 'undefined'"/>
       </D1Group>
 
-      <D1Group label="Without Divider & Custom Keys (Numeric 0)">
+      <D1Group label="Without Divider, Custom Keys (Numeric 0) & Record Map Format">
         <D1TabsNavigation
           v-model:selected="selectedCustomKeys"
           :list="customKeyTabs"
@@ -87,19 +115,60 @@ const readExposeIds = (): void => {
           aria-label="Custom key tabs"
         />
         <DemoValue label="Selected Custom Key" :value="selectedCustomKeys"/>
+
+        <D1TabsNavigation
+          v-model:selected="selectedRecord"
+          :list="recordTabs"
+          aria-label="Record object tabs"
+        />
+        <DemoValue label="Selected Record Key" :value="selectedRecord"/>
       </D1Group>
 
-      <D1Group label="Horizontal Scroll & Alignment (block / left)">
+      <D1Group label="Horizontal Scroll (Align: left/block, Bleed & horizontalScrollAttrs)">
+        <DemoFlex align="center">
+          <D1Button
+            label="Align: left"
+            size="sm"
+            :primary="scrollAlign === 'left'"
+            :outline="scrollAlign !== 'left'"
+            @click="scrollAlign = 'left'"
+          />
+          <D1Button
+            label="Align: block"
+            size="sm"
+            :primary="scrollAlign === 'block'"
+            :outline="scrollAlign !== 'block'"
+            @click="scrollAlign = 'block'"
+          />
+          <D1Button
+            :label="`Bleed: ${scrollBleed}`"
+            size="sm"
+            :primary="scrollBleed"
+            :outline="!scrollBleed"
+            @click="scrollBleed = !scrollBleed"
+          />
+          <D1Button
+            label="Jump to Section 10"
+            size="sm"
+            outline
+            @click="selectedScroll = 'tab-10'"
+          />
+        </DemoFlex>
         <D1TabsNavigation
-          v-model:selected="selectedLong"
+          v-model:selected="selectedScroll"
           :list="longTabs"
-          horizontal-scroll-align="block"
+          :horizontal-scroll-align="scrollAlign"
+          :horizontal-scroll-bleed="scrollBleed"
+          :horizontal-scroll-attrs="{ 'data-scroll-tabs': 'true' }"
           aria-label="Scrollable tabs"
         />
-        <DemoValue label="Selected Scroll Tab" :value="selectedLong"/>
+        <DemoValue
+          label="Scroll State"
+          :value="{ selected: selectedScroll, align: scrollAlign, bleed: scrollBleed }"
+        />
       </D1Group>
 
-      <D1Group label="Slots (#leading, #trailing) & itemAttrs / tag">
+      <D1Group label="Slots (#leading, #trailing), tag & itemAttrs">
         <D1TabsNavigation
           v-model:selected="selectedSlots"
           :list="basicTabs"
@@ -117,13 +186,13 @@ const readExposeIds = (): void => {
         <DemoValue label="Slotted Selected" :value="selectedSlots"/>
       </D1Group>
 
-      <D1Group label="Events & Programmatic Expose (ids)">
+      <D1Group label="Events (@click, @update:selected) & Programmatic Expose (ids)">
         <DemoFlex align="center">
-          <D1Button label="Read Expose ids()" @click="readExposeIds"/>
+          <D1Button label="Read Expose ids()" size="sm" @click="readExposeIds"/>
         </DemoFlex>
         <D1TabsNavigation
           ref="tabsNavigationRef"
-          v-model:selected="selectedEvents"
+          :selected="selectedEvents"
           :list="[
             { value: 'first', label: 'First' },
             { value: 'second', label: 'Second' },
@@ -131,15 +200,28 @@ const readExposeIds = (): void => {
           ]"
           aria-label="Event tracked tabs"
           @click="onTabClick"
+          @update:selected="(value) => { selectedEvents = value; onUpdateSelected(value) }"
         />
         <DemoValue label="Last Event" :value="eventName"/>
         <DemoValue label="Event Payload" :value="eventPayload"/>
         <DemoValue label="Expose ids()" :value="exposeIdsOutput"/>
       </D1Group>
 
-      <D1Group label="Boundary Values, Narrow Container & Lifecycle">
+      <D1Group label="Accessibility (WAI-ARIA Tablist & Keyboard Navigation)">
+        <p id="demo-tabs-a11y-heading" class="d1-font--bodyMedium">
+          Focus the tablist and use ArrowLeft, ArrowRight, Home, End, Enter, or Space to navigate tabs.
+        </p>
+        <D1TabsNavigation
+          v-model:selected="selectedA11y"
+          :list="a11yTabs"
+          aria-labelledby="demo-tabs-a11y-heading"
+        />
+        <DemoValue label="Accessible Selected" :value="selectedA11y"/>
+      </D1Group>
+
+      <D1Group label="Boundary Values, Empty Lists, Narrow Container & Lifecycle">
         <DemoFlex align="center">
-          <D1Button label="Toggle Mount" @click="isMountedDemo = !isMountedDemo"/>
+          <D1Button label="Toggle Mount" size="sm" outline @click="isMountedDemo = !isMountedDemo"/>
           <DemoValue label="Mounted" :value="isMountedDemo"/>
         </DemoFlex>
         <DemoBox size="sm" class="demo-tabs-navigation-page__narrow">
@@ -149,6 +231,20 @@ const readExposeIds = (): void => {
             aria-label="Boundary tabs"
           />
         </DemoBox>
+        <DemoFlex>
+          <DemoBox size="sm">
+            <D1TabsNavigation
+              :list="[]"
+              aria-label="Empty array tabs"
+            />
+          </DemoBox>
+          <DemoBox size="sm">
+            <D1TabsNavigation
+              :list="undefined"
+              aria-label="Undefined list tabs"
+            />
+          </DemoBox>
+        </DemoFlex>
       </D1Group>
     </D1Section>
   </D1Page>

@@ -10,17 +10,29 @@ import type { WindowElement } from './WindowElement'
  * Класс для работы с координатами.
  */
 export class WindowCoordinates {
+  /** Top coordinate of control / Верхняя координата элемента управления */
   protected top: number = 0
+  /** Right coordinate of control / Правая координата элемента управления */
   protected right: number = 0
+  /** Bottom coordinate of control / Нижняя координата элемента управления */
   protected bottom: number = 0
+  /** Left coordinate of control / Левая координата элемента управления */
   protected left: number = 0
+  /** Width of window element / Ширина элемента окна */
   protected width: number = 0
+  /** Height of window element / Высота элемента окна */
   protected height: number = 0
+  /** Viewport inner width / Внутренняя ширина окна браузера */
   protected innerWidth: number = 0
+  /** Viewport inner height / Внутренняя высота окна браузера */
   protected innerHeight: number = 0
+  /** Width of control element / Ширина элемента управления */
   protected controlWidth: number = 0
+  /** Height of control element / Высота элемента управления */
   protected controlHeight: number = 0
+  /** Computed vertical padding / Вычисленный вертикальный отступ */
   protected padding: number = 0
+  /** Calculated vertical location string / Вычисленная строка вертикального положения */
   protected location: string = ''
 
   /**
@@ -40,6 +52,7 @@ export class WindowCoordinates {
    * Returns the distance from the top point.
    *
    * Возвращает расстояние от верхней точки.
+   * @returns top coordinate / верхняя координата
    */
   getTop(): number {
     return this.top
@@ -49,6 +62,7 @@ export class WindowCoordinates {
    * Returns the distance from the right point.
    *
    * Возвращает расстояние от правой точки.
+   * @returns right coordinate / правая координата
    */
   getRight(): number {
     return this.right
@@ -58,6 +72,7 @@ export class WindowCoordinates {
    * Returns the distance from the lower point.
    *
    * Возвращает расстояние от нижней точки.
+   * @returns bottom coordinate / нижняя координата
    */
   getBottom(): number {
     return this.bottom
@@ -67,6 +82,7 @@ export class WindowCoordinates {
    * Returns the distance from the left point.
    *
    * Возвращает расстояние от левой точки.
+   * @returns left coordinate / левая координата
    */
   getLeft(): number {
     return this.left
@@ -76,6 +92,7 @@ export class WindowCoordinates {
    * Returns the width of the element.
    *
    * Возвращает ширину элемента.
+   * @returns element width / ширина элемента
    */
   getWidth(): number {
     return this.width
@@ -85,6 +102,7 @@ export class WindowCoordinates {
    * Returns the height of the element.
    *
    * Возвращает высоту элемента.
+   * @returns element height / высота элемента
    */
   getHeight(): number {
     return this.height
@@ -94,6 +112,7 @@ export class WindowCoordinates {
    * Returns the width of the window.
    *
    * Возвращает ширину окна.
+   * @returns viewport inner width / внутренняя ширина окна браузера
    */
   getInnerWidth(): number {
     return this.innerWidth
@@ -103,6 +122,7 @@ export class WindowCoordinates {
    * Returns the height of the window.
    *
    * Возвращает высоту окна.
+   * @returns viewport inner height / внутренняя высота окна браузера
    */
   getInnerHeight(): number {
     return this.innerHeight
@@ -112,6 +132,7 @@ export class WindowCoordinates {
    * Returns the width of the control element.
    *
    * Возвращает ширину элемента управления.
+   * @returns control width / ширина элемента управления
    */
   getControlWidth(): number {
     return this.controlWidth
@@ -121,6 +142,7 @@ export class WindowCoordinates {
    * Returns the height of the control element.
    *
    * Возвращает высоту элемента управления.
+   * @returns control height / высота элемента управления
    */
   getControlHeight(): number {
     return this.controlHeight
@@ -130,6 +152,7 @@ export class WindowCoordinates {
    * Returns the margins of the element.
    *
    * Возвращает отступы у элемента.
+   * @returns padding value in pixels / значение отступа в пикселях
    */
   getPadding(): number {
     return this.padding
@@ -139,6 +162,7 @@ export class WindowCoordinates {
    * Returns the values of the element's position.
    *
    * Возвращает значения положения элемента.
+   * @returns position location string / строка положения элемента
    */
   getLocation(): string {
     return this.location
@@ -148,6 +172,7 @@ export class WindowCoordinates {
    * Returns the maximum height of the body.
    *
    * Возвращает максимальную высоту у body.
+   * @returns maximum height in pixels / максимальная высота в пикселях
    */
   getMaxHeight(): number {
     return (isDomRuntime() ? window.innerHeight : 0) - (this.padding * 2)
@@ -157,14 +182,15 @@ export class WindowCoordinates {
    * Data updates.
    *
    * Обновления данных.
+   * @returns true if coordinates changed / true, если координаты изменились
    */
   update(): boolean {
-    const element = this.element().getMain()
-    const rect = this.element().getControlRect()
-
     if (!isDomRuntime()) {
       return false
     }
+
+    const element = this.element().getMain()
+    const rect = this.element().getControlRect()
 
     if (
       element
@@ -226,6 +252,7 @@ export class WindowCoordinates {
    * Initializes padding value from computed styles.
    *
    * Инициализирует значение отступов из вычисленных стилей.
+   * @returns padding value in pixels / значение отступа в пикселях
    */
   protected initPadding(): number {
     const element = this.element().getMain()
@@ -247,6 +274,7 @@ export class WindowCoordinates {
    *
    * Вычисляет значения положения контроля.
    * @param top position of an element / положение элемента
+   * @returns CSS pixel value for location / CSS-значение положения в пикселях
    */
   protected initLocation(
     top: number

@@ -46,6 +46,8 @@ describe('TooltipInclude', () => {
     expect(TooltipInclude.is({}, { tooltip: () => [] })).toBe(true)
     expect(TooltipInclude.is({}, undefined, { label: 'Extra' })).toBe(true)
     expect(TooltipInclude.is({}, undefined, { description: 'Extra desc' })).toBe(true)
+    expect(TooltipInclude.is({}, undefined, { label: 0 })).toBe(true)
+    expect(TooltipInclude.is({}, undefined, { description: 0 })).toBe(true)
   })
 
   it('should delegate open(), close(), and toggle(open, flash)', () => {
@@ -102,5 +104,21 @@ describe('TooltipInclude', () => {
 
     const passedSlots = mockRender.mock.calls[0]?.[2] as Record<string, unknown>
     expect(passedSlots.body).toBe(tooltipSlot)
+  })
+
+  it('should preserve tooltipAttrs label and description when tooltipLabel/tooltipDescription are omitted', () => {
+    const attrsInclude = new TooltipInclude(
+      () => ({
+        tooltipAttrs: {
+          label: 'attrs label',
+          description: 'attrs description'
+        }
+      }),
+      new DesignName('d1.button'),
+      components
+    )
+
+    expect(attrsInclude.binds.value.label).toBe('attrs label')
+    expect(attrsInclude.binds.value.description).toBe('attrs description')
   })
 })

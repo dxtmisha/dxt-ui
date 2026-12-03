@@ -214,14 +214,14 @@ describe('MenuLanguage (Logic Orchestrator)', () => {
         expect(binds.showSearch).toBe(false)
         expect(binds.filterMode).toBe(false)
 
-        props.selected = false
+        props.selected = 'en'
         expect(menuLanguage.binds.selected).toBe('vi')
 
         props.modelSelected = undefined
-        expect('selected' in menuLanguage.binds).toBe(false)
-
-        props.selected = 'en'
         expect(menuLanguage.binds.selected).toBe('en')
+
+        props.selected = false
+        expect(menuLanguage.binds.selected).toBe(false)
 
         props.selected = undefined
         props.isSelectedByValue = undefined

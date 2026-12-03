@@ -171,6 +171,7 @@ const { eventName, onEvent } = useDemoEvent()
 const eventPayload = ref<string>('No events triggered yet')
 const isKeyboardControlActive = ref<boolean>(false)
 const keyboardSelected = ref<string>('play')
+const keyboardCloseCount = ref<number>(0)
 
 const readExposeState = (): void => {
   if (!listExposeRef.value) {
@@ -202,9 +203,19 @@ const handleExposeListClickLite = (clickValue: EventClickValue): void => {
   trackEvent('clickLite', { value: clickValue.value, type: clickValue.type })
 }
 
-const handleCloseEvent = (): void => {
-  isKeyboardControlActive.value = false
+const handleExposeCloseEvent = (): void => {
   trackEvent('close', { closed: true })
+}
+
+const handleKeyboardSelect = (clickValue: EventClickValue): void => {
+  if (typeof clickValue.value === 'string') {
+    keyboardSelected.value = clickValue.value
+  }
+}
+
+const handleKeyboardCloseEvent = (): void => {
+  isKeyboardControlActive.value = false
+  keyboardCloseCount.value += 1
 }
 
 // 9. Boundary & Lifecycle State
@@ -469,6 +480,7 @@ const isLifecycleMounted = ref<boolean>(true)
             :selected="exposeSelected"
             @click="handleExposeListClick"
             @click-lite="handleExposeListClickLite"
+            @close="handleExposeCloseEvent"
           />
         </DemoBox>
       </D1Group>
@@ -484,6 +496,7 @@ const isLifecycleMounted = ref<boolean>(true)
         </DemoFlex>
         <DemoValue label="control" :value="isKeyboardControlActive"/>
         <DemoValue label="keyboardSelected" :value="keyboardSelected"/>
+        <DemoValue label="closeCount" :value="keyboardCloseCount"/>
         <DemoBox>
           <D1List
             :list="basicItems"
@@ -493,8 +506,8 @@ const isLifecycleMounted = ref<boolean>(true)
             role-item="option"
             :tabindex="0"
             aria-label="Accessible action list"
-            @click-lite="(clickValue) => { if (typeof clickValue.value === 'string') keyboardSelected = clickValue.value }"
-            @close="handleCloseEvent"
+            @click-lite="handleKeyboardSelect"
+            @close="handleKeyboardCloseEvent"
           />
         </DemoBox>
       </D1Group>

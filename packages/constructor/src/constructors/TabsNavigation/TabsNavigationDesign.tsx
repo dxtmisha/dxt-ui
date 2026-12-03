@@ -85,6 +85,71 @@ export class TabsNavigationDesign<
   }
 
   /**
+   * Helper method for rendering a single tab item with appropriate bindings and selection classes.
+   *
+   * Вспомогательный метод для рендеринга отдельного элемента вкладки с соответствующими привязками и классами выбора.
+   * @param props horizontal scroll control parameters / параметры контроля горизонтальной прокрутки
+   * @param item single full tab list item state data / данные состояния одного элемента списка вкладок
+   * @returns VNode of single rendered tab item / VNode одного отрендеренного элемента вкладки
+   */
+  readonly renderItem = (
+    props: HorizontalScrollControlItem,
+    item: ListDataFullItem<TabItemPropsBasic>
+  ): VNode | undefined => {
+    const isSelected = this.item.i('selected').isSelected(item.index)
+    const itemClass = this.classes?.value.item
+    const tagBind = this.props.tag !== undefined
+      ? { tag: this.props.tag }
+      : {}
+
+    return this.components?.renderOne(
+      this.itemComponent as never,
+      mergeProps(
+        this.props.itemAttrs ?? {},
+        item,
+        props.binds,
+        tagBind,
+        {
+          key: item.index,
+          id: this.item.i('ids').getIdByValue(item.value),
+          onClick: this.item.onClick,
+          class: [
+            itemClass,
+            isSelected ? props.classItemSelected : undefined
+          ]
+        }
+      )
+    )
+  }
+
+  /**
+   * Helper method for rendering the list of tab items inside the scrollable container.
+   *
+   * Вспомогательный метод для рендеринга списка вкладок внутри прокручиваемого контейнера.
+   * @param props horizontal scroll control parameters / параметры контроля горизонтальной прокрутки
+   * @returns array of VNodes containing leading slot, list items, and trailing slot / массив VNode, содержащий ведущий слот, элементы списка и замыкающий слот
+   */
+  readonly renderList = (
+    props: HorizontalScrollControlItem
+  ): VNode[] => {
+    const children: VNode[] = []
+
+    this.initSlot('leading', children)
+
+    this.item.i('data').fullData.value.forEach((item) => {
+      const node = this.renderItem(props, item)
+
+      if (node) {
+        children.push(node)
+      }
+    })
+
+    this.initSlot('trailing', children)
+
+    return children
+  }
+
+  /**
    * Initializes exposed API methods to the parent template or context.
    *
    * Инициализирует методы API, экспортируемые в родительский шаблон или контекст.
@@ -136,71 +201,6 @@ export class TabsNavigationDesign<
         {
           class: this.classes?.value.main,
           style: this.styles?.value
-        }
-      )
-    )
-  }
-
-  /**
-   * Helper method for rendering the list of tab items inside the scrollable container.
-   *
-   * Вспомогательный метод для рендеринга списка вкладок внутри прокручиваемого контейнера.
-   * @param props horizontal scroll control parameters / параметры контроля горизонтальной прокрутки
-   * @returns array of VNodes containing leading slot, list items, and trailing slot / массив VNode, содержащий ведущий слот, элементы списка и замыкающий слот
-   */
-  readonly renderList = (
-    props: HorizontalScrollControlItem
-  ): VNode[] => {
-    const children: VNode[] = []
-
-    this.initSlot('leading', children)
-
-    this.item.i('data').fullData.value.forEach((item) => {
-      const node = this.renderItem(props, item)
-
-      if (node) {
-        children.push(node)
-      }
-    })
-
-    this.initSlot('trailing', children)
-
-    return children
-  }
-
-  /**
-   * Helper method for rendering a single tab item with appropriate bindings and selection classes.
-   *
-   * Вспомогательный метод для рендеринга отдельного элемента вкладки с соответствующими привязками и классами выбора.
-   * @param props horizontal scroll control parameters / параметры контроля горизонтальной прокрутки
-   * @param item single full tab list item state data / данные состояния одного элемента списка вкладок
-   * @returns VNode of single rendered tab item / VNode одного отрендеренного элемента вкладки
-   */
-  readonly renderItem = (
-    props: HorizontalScrollControlItem,
-    item: ListDataFullItem<TabItemPropsBasic>
-  ): VNode | undefined => {
-    const isSelected = this.item.i('selected').isSelected(item.index)
-    const itemClass = this.classes?.value.item
-    const tagBind = this.props.tag !== undefined
-      ? { tag: this.props.tag }
-      : {}
-
-    return this.components?.renderOne(
-      this.itemComponent as never,
-      mergeProps(
-        this.props.itemAttrs ?? {},
-        item,
-        props.binds,
-        tagBind,
-        {
-          key: item.index,
-          id: this.item.i('ids').getIdByValue(item.value),
-          onClick: this.item.onClick,
-          class: [
-            itemClass,
-            isSelected ? props.classItemSelected : undefined
-          ]
         }
       )
     )

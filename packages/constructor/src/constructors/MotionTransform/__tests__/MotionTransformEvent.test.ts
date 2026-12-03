@@ -191,4 +191,93 @@ describe('MotionTransformEvent', () => {
     mainElement.remove()
     outsideElement.remove()
   })
+
+  it('should register document.body click listener lazily, pause via stop(), and restart on reopen', async () => {
+    const addListenerSpy = vi.spyOn(document.body, 'addEventListener')
+    const removeListenerSpy = vi.spyOn(document.body, 'removeEventListener')
+    const mainElement = document.createElement('div')
+    const outsideElement = document.createElement('button')
+    document.body.append(mainElement, outsideElement)
+
+    const stateMock = {
+      open: ref(false),
+      set: vi.fn(),
+      toggle: vi.fn(),
+      reset: vi.fn()
+    } as unknown as MotionTransformState
+
+    const elementMock = {
+      getElement: () => mainElement,
+      isClick: vi.fn().mockReturnValue(true),
+      isClickGlobal: vi.fn().mockReturnValue(true),
+      isClose: vi.fn().mockReturnValue(false),
+      isOutside: vi.fn().mockReturnValue(true),
+      isIgnore: vi.fn().mockReturnValue(true)
+    } as unknown as MotionTransformElement
+
+    const eventHandler = new MotionTransformEvent(
+      { clickOpen: true, autoClose: true },
+      () => elementMock,
+      () => stateMock
+    )
+
+    eventHandler.onMounted()
+    expect(addListenerSpy).not.toHaveBeenCalled()
+
+    stateMock.open.value = true
+    await nextTick()
+    expect(addListenerSpy).toHaveBeenCalledTimes(1)
+
+    eventHandler.stop()
+    expect(removeListenerSpy).toHaveBeenCalledTimes(1)
+    outsideElement.click()
+    expect(stateMock.set).not.toHaveBeenCalled()
+
+    stateMock.open.value = false
+    await nextTick()
+    stateMock.open.value = true
+    await nextTick()
+    outsideElement.click()
+    expect(stateMock.set).toHaveBeenCalledWith(false)
+
+    eventHandler.stopAll()
+    mainElement.remove()
+    outsideElement.remove()
+  })
+
+  it('should start document.body click listener immediately on mount when state.open is already true', () => {
+    const mainElement = document.createElement('div')
+    const outsideElement = document.createElement('button')
+    document.body.append(mainElement, outsideElement)
+
+    const stateMock = {
+      open: ref(true),
+      set: vi.fn(),
+      toggle: vi.fn(),
+      reset: vi.fn()
+    } as unknown as MotionTransformState
+
+    const elementMock = {
+      getElement: () => mainElement,
+      isClick: vi.fn().mockReturnValue(true),
+      isClickGlobal: vi.fn().mockReturnValue(true),
+      isClose: vi.fn().mockReturnValue(false),
+      isOutside: vi.fn().mockReturnValue(true),
+      isIgnore: vi.fn().mockReturnValue(true)
+    } as unknown as MotionTransformElement
+
+    const eventHandler = new MotionTransformEvent(
+      { clickOpen: true, autoClose: true },
+      () => elementMock,
+      () => stateMock
+    )
+
+    eventHandler.onMounted()
+    outsideElement.click()
+    expect(stateMock.set).toHaveBeenCalledWith(false)
+
+    eventHandler.onUnmounted()
+    mainElement.remove()
+    outsideElement.remove()
+  })
 })

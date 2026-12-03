@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1DraggableWrapper`](../../src/components/Ui/DraggableWrapper), [`DraggableWrapper`](../../../constructor/src/constructors/DraggableWrapper), [`DemoDraggableWrapperPage.vue`](../../../demo/src/pages/components/DemoDraggableWrapperPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-draggable-wrapper`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T05:47:16Z`
+- **Дата тестирования (UTC):** `2026-12-03T15:16:54Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `21 / 21` (`100%`)
 - **Итог:** **21 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — `D1DraggableWrapper` успешно прошёл все визуальные, интерактивные, граничные, адаптивные, A11y и runtime-проверки (SSR `HTTP 200`, drag & drop и `expose.toNewPosition()` -> `Beta, Gamma, Delta, Alpha`, `0` переполнений на `320px`–`1440px` и в узких карточках `218 === 218`, `0` ошибок консоли).

@@ -34,20 +34,15 @@ export class TooltipOpen extends DesignLifecycleAbstract {
   /** Timeout for close delay / Таймаут задержки закрытия */
   protected timeoutTo?: ReturnType<typeof setTimeout>
 
-  /** Animation frame ID for transition staging / Идентификатор кадра анимации для поэтапного перехода */
-  protected frameId?: number
   /** Sequence counter to cancel stale async transitions / Счётчик последовательности для отмены устаревших асинхронных переходов */
   protected frameSequence: number = 0
   /** Unmounted flag to prevent post-unmount transitions / Флаг размонтирования для предотвращения переходов после размонтирования */
   protected unmounted: boolean = false
 
-  /** Scroll-sync event listener / Слушатель событий синхронизации скролла */
-  protected event?: EventItem<Window, Event>
-  /** Document body mouseleave event listener / Слушатель событий ухода мыши с body документа */
-  protected eventBody?: EventItem<HTMLElement, Event>
-
   /**
-   * Constructor
+   * Constructor.
+   *
+   * Конструктор.
    * @param props input data / входные данные
    * @param position function returning position manager / функция, возвращающая менеджер положения элемента
    * @param status function returning status manager / функция, возвращающая менеджер статусов
@@ -71,11 +66,17 @@ export class TooltipOpen extends DesignLifecycleAbstract {
    */
   override readonly onMounted = (): void => {
     this.unmounted = false
-    this.eventStop()
-    this.event = new EventItem(window, ['scroll-sync'], this.onScroll)
-    this.eventBody = new EventItem(document.body, ['mouseleave'], this.onScroll)
+    this.stopAll()
+    this
+      .registerEventItem(
+        'scroll',
+        () => new EventItem(window, ['scroll-sync'], this.onScroll)
+      )
+      .registerEventItem(
+        'body',
+        () => new EventItem(document.body, ['mouseleave'], this.onScroll)
+      )
 
-    this.stopWatch()
     this.registerWatch(
       watch(() => this.props.open, () => {
         this.toggle(Boolean(this.props.open)).then()
@@ -94,9 +95,8 @@ export class TooltipOpen extends DesignLifecycleAbstract {
    */
   override readonly onUnmounted = (): void => {
     this.unmounted = true
-    this.stopWatch()
     this.clearAsync()
-    this.eventStop()
+    this.stopAll()
   }
 
   /**
@@ -106,8 +106,7 @@ export class TooltipOpen extends DesignLifecycleAbstract {
    */
   eventStart(): void {
     if (!this.props.embedded) {
-      this.event?.start()
-      this.eventBody?.start()
+      this.startEventItem()
     }
   }
 
@@ -117,8 +116,7 @@ export class TooltipOpen extends DesignLifecycleAbstract {
    * Остановка прослушивания событий скролла и ухода мыши.
    */
   eventStop(): void {
-    this.event?.stop()
-    this.eventBody?.stop()
+    this.stopEventItem()
   }
 
   /**
@@ -149,6 +147,10 @@ export class TooltipOpen extends DesignLifecycleAbstract {
       return
     }
 
+    if (open) {
+      this.noHide()
+    }
+
     const status = this.status()
 
     if (
@@ -175,8 +177,7 @@ export class TooltipOpen extends DesignLifecycleAbstract {
           return
         }
 
-        this.frameId = requestAnimationFrame(() => {
-          this.frameId = undefined
+        this.startAnimationFrame(() => {
           if (sequence !== this.frameSequence || this.unmounted) {
             return
           }
@@ -188,8 +189,7 @@ export class TooltipOpen extends DesignLifecycleAbstract {
               return
             }
 
-            this.frameId = requestAnimationFrame(() => {
-              this.frameId = undefined
+            this.startAnimationFrame(() => {
               if (sequence !== this.frameSequence || this.unmounted) {
                 return
               }
@@ -252,11 +252,7 @@ export class TooltipOpen extends DesignLifecycleAbstract {
     }
 
     this.noHide()
-
-    if (this.frameId !== undefined && typeof cancelAnimationFrame !== 'undefined') {
-      cancelAnimationFrame(this.frameId)
-      this.frameId = undefined
-    }
+    this.stopAnimationFrame()
   }
 
   /**

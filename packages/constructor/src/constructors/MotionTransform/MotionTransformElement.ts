@@ -97,6 +97,19 @@ export class MotionTransformElement {
   }
 
   /**
+   * Checks if slide animations are enabled for the element.
+   *
+   * Проверяет, включена ли анимация смены слайдов для элемента.
+   * @returns true if slide animation is enabled / true, если анимация включена
+   */
+  isAnimation(): boolean {
+    return Boolean(
+      this.elementContext?.value
+      && this.props.animationShow
+    )
+  }
+
+  /**
    * Checks if click interaction is allowed on the target element.
    *
    * Проверяет, разрешено ли взаимодействие по клику на целевом элементе.
@@ -133,17 +146,6 @@ export class MotionTransformElement {
   }
 
   /**
-   * Checks if the target is located outside the body element.
-   *
-   * Проверяет, находится ли цель за пределами элемента тела.
-   * @param target target element to inspect / целевой элемент для проверки
-   * @returns true if target is outside / true, если цель находится снаружи
-   */
-  isOutside(target: HTMLElement): boolean {
-    return !target.closest(this.idSelector)
-  }
-
-  /**
    * Checks if the target matches any elements configured to be ignored.
    *
    * Проверяет, соответствует ли цель элементам, настроенным на игнорирование.
@@ -156,16 +158,24 @@ export class MotionTransformElement {
   }
 
   /**
-   * Checks if slide animations are enabled for the element.
+   * Checks if the target is located outside the body element.
    *
-   * Проверяет, включена ли анимация смены слайдов для элемента.
-   * @returns true if slide animation is enabled / true, если анимация включена
+   * Проверяет, находится ли цель за пределами элемента тела.
+   * @param target target element to inspect / целевой элемент для проверки
+   * @returns true if target is outside / true, если цель находится снаружи
    */
-  isAnimation(): boolean {
-    return Boolean(
-      this.elementContext?.value
-      && this.props.animationShow
-    )
+  isOutside(target: HTMLElement): boolean {
+    return !target.closest(this.idSelector)
+  }
+
+  /**
+   * Checks if section mode is active.
+   *
+   * Проверяет, активен ли режим секции.
+   * @returns true if section mode is enabled / true, если режим секции включен
+   */
+  isSection(): boolean {
+    return Boolean(this.props.section)
   }
 
   /**
@@ -181,16 +191,6 @@ export class MotionTransformElement {
       && getComputedStyle(this.element.value)
         .getPropertyValue(__MOTION_TRANSFORM_TYPE_BODY_NAME) === '"--WINDOW--"'
     )
-  }
-
-  /**
-   * Checks if section mode is active.
-   *
-   * Проверяет, активен ли режим секции.
-   * @returns true if section mode is enabled / true, если режим секции включен
-   */
-  isSection(): boolean {
-    return Boolean(this.props.section)
   }
 
   /**
@@ -234,7 +234,7 @@ export class MotionTransformElement {
   }
 
   /**
-   * Generates a classes map using a design system system token.
+   * Generates a classes map using a design system token.
    *
    * Генерирует карту классов по системному префиксу дизайна.
    * @param design design prefix / префикс дизайна

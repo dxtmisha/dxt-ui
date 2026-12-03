@@ -112,17 +112,6 @@ export class MotionFlip extends DesignLogicAbstract<
   }
 
   /**
-   * Stops active FLIP animation and clears animation state.
-   *
-   * Останавливает активную FLIP-анимацию и сбрасывает состояние анимации.
-   */
-  readonly stop = (): void => {
-    if (this.hasInstance('action')) {
-      this.i('action').stop()
-    }
-  }
-
-  /**
    * Handle transition end event to clear animation state.
    *
    * Обрабатывает событие окончания перехода для сброса состояния анимации.
@@ -131,6 +120,17 @@ export class MotionFlip extends DesignLogicAbstract<
   readonly onTransition = (event: TransitionEvent): void => {
     if (this.hasInstance('action')) {
       this.i('action').onTransition(event)
+    }
+  }
+
+  /**
+   * Stops active FLIP animation and clears animation state.
+   *
+   * Останавливает активную FLIP-анимацию и сбрасывает состояние анимации.
+   */
+  readonly stop = (): void => {
+    if (this.hasInstance('action')) {
+      this.i('action').stop()
     }
   }
 }

@@ -178,4 +178,21 @@ describe('TabsNavigationIndicator', () => {
     await goPromise
     expect(frameQueue.size).toBe(0)
   })
+
+  it('should stop registered watchers and pending animation frames via stopAll()', async () => {
+    const { selectedInstance, setActual, indicator } = createFixture('tab-1')
+
+    indicator.onMounted()
+    expect(frameQueue.size).toBe(1)
+
+    indicator.stopAll()
+    expect(cancelAnimationFrame).toHaveBeenCalled()
+    expect(frameQueue.size).toBe(0)
+
+    selectedInstance.item.value = 'tab-2'
+    await nextTick()
+    await nextTick()
+    flushAnimationFrames()
+    expect(setActual).not.toHaveBeenCalled()
+  })
 })

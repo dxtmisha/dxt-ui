@@ -1,6 +1,6 @@
 // ai-none
 
-import { DesignLifecycleAbstract } from '@dxtmisha/functional'
+import { DesignLifecycleAbstract, isDomRuntime } from '@dxtmisha/functional'
 
 import type { TooltipClassesData } from './TooltipClassesData'
 import type { TooltipOpen } from './TooltipOpen'
@@ -29,7 +29,9 @@ export class TooltipEvent extends DesignLifecycleAbstract {
   protected unmounted: boolean = false
 
   /**
-   * Constructor
+   * Constructor.
+   *
+   * Конструктор.
    * @param props input data / входные данные
    * @param classesData function returning class names manager / функция, возвращающая менеджер имен классов
    * @param open function returning open state manager / функция, возвращающая менеджер открытия
@@ -71,14 +73,23 @@ export class TooltipEvent extends DesignLifecycleAbstract {
    * События при клике на элементе в мобильном приложении.
    */
   readonly onClick = (): void => {
-    if (this.isNotEmbedded() && !this.unmounted) {
+    if (this.isNotEmbedded() && !this.unmounted && isDomRuntime()) {
       const sequence = this.frameSequence
 
       if (this.frameIdClick !== undefined && typeof cancelAnimationFrame !== 'undefined') {
         cancelAnimationFrame(this.frameIdClick)
+        this.removeAnimationFrame(this.frameIdClick)
+        this.frameIdClick = undefined
       }
 
-      this.frameIdClick = requestAnimationFrame(async () => {
+      let frameId: number | undefined
+      let isCompleted = false
+      frameId = requestAnimationFrame(async () => {
+        isCompleted = true
+        if (frameId !== undefined) {
+          this.removeAnimationFrame(frameId)
+          frameId = undefined
+        }
         this.frameIdClick = undefined
         if (sequence !== this.frameSequence || this.unmounted) {
           return
@@ -92,6 +103,11 @@ export class TooltipEvent extends DesignLifecycleAbstract {
           }
         }
       })
+
+      if (!isCompleted) {
+        this.frameIdClick = frameId
+        this.registerAnimationFrame(frameId)
+      }
     }
   }
 
@@ -120,7 +136,7 @@ export class TooltipEvent extends DesignLifecycleAbstract {
    * @param event mouse event / событие мыши
    */
   readonly onMouseover = ({ target }: MouseEvent): void => {
-    if (this.isNotEmbedded() && !this.unmounted) {
+    if (this.isNotEmbedded() && !this.unmounted && isDomRuntime()) {
       this.clearTimeout()
       this.next = true
 
@@ -128,9 +144,18 @@ export class TooltipEvent extends DesignLifecycleAbstract {
 
       if (this.frameIdMouseover !== undefined && typeof cancelAnimationFrame !== 'undefined') {
         cancelAnimationFrame(this.frameIdMouseover)
+        this.removeAnimationFrame(this.frameIdMouseover)
+        this.frameIdMouseover = undefined
       }
 
-      this.frameIdMouseover = requestAnimationFrame(async () => {
+      let frameId: number | undefined
+      let isCompleted = false
+      frameId = requestAnimationFrame(async () => {
+        isCompleted = true
+        if (frameId !== undefined) {
+          this.removeAnimationFrame(frameId)
+          frameId = undefined
+        }
         this.frameIdMouseover = undefined
         if (sequence !== this.frameSequence || this.unmounted) {
           return
@@ -149,6 +174,11 @@ export class TooltipEvent extends DesignLifecycleAbstract {
           this.next = false
         }, 640)
       })
+
+      if (!isCompleted) {
+        this.frameIdMouseover = frameId
+        this.registerAnimationFrame(frameId)
+      }
     }
   }
 
@@ -189,18 +219,6 @@ export class TooltipEvent extends DesignLifecycleAbstract {
   }
 
   /**
-   * Clears the pending focus reset timeout.
-   *
-   * Очищает ожидающий таймаут сброса фокуса.
-   */
-  protected clearTimeout(): void {
-    if (this.timeout !== undefined) {
-      clearTimeout(this.timeout)
-      this.timeout = undefined
-    }
-  }
-
-  /**
    * Cancels all pending animation frames and timeouts.
    *
    * Отменяет все ожидающие кадры анимации и таймауты.
@@ -210,14 +228,20 @@ export class TooltipEvent extends DesignLifecycleAbstract {
     this.next = false
     this.clearTimeout()
 
-    if (this.frameIdClick !== undefined && typeof cancelAnimationFrame !== 'undefined') {
-      cancelAnimationFrame(this.frameIdClick)
-      this.frameIdClick = undefined
-    }
+    this.stopAnimationFrame()
+    this.frameIdClick = undefined
+    this.frameIdMouseover = undefined
+  }
 
-    if (this.frameIdMouseover !== undefined && typeof cancelAnimationFrame !== 'undefined') {
-      cancelAnimationFrame(this.frameIdMouseover)
-      this.frameIdMouseover = undefined
+  /**
+   * Clears the pending focus reset timeout.
+   *
+   * Очищает ожидающий таймаут сброса фокуса.
+   */
+  protected clearTimeout(): void {
+    if (this.timeout !== undefined) {
+      clearTimeout(this.timeout)
+      this.timeout = undefined
     }
   }
 }

@@ -28,9 +28,11 @@ const createMockItem = (
 }
 
 describe('InputCodeItemInclude', () => {
-  it('should filter values against match regex', () => {
+  it('should filter values against match regex and handle undefined input safely', () => {
     const include = new InputCodeItemInclude({ match: /^[0-9]$/ }, new DesignName('base.class'))
     expect(include.getValue('1a2b3')).toEqual(['1', '2', '3'])
+    expect(include.getValue('0')).toEqual(['0'])
+    expect(include.getValue(undefined)).toEqual([])
   })
 
   it('should update tab indices of items correctly', () => {
@@ -74,17 +76,24 @@ describe('InputCodeItemInclude', () => {
     expect(item1.set).toHaveBeenCalledWith('8')
     expect(item2.set).toHaveBeenCalledWith('9')
     expect(item3.set).toHaveBeenCalledWith('')
+    expect(onUpdate).toHaveBeenLastCalledWith('89')
+    expect(item1.setTabindex).toHaveBeenLastCalledWith(undefined)
+    expect(item2.setTabindex).toHaveBeenLastCalledWith(undefined)
+    expect(item3.setTabindex).toHaveBeenLastCalledWith(undefined)
 
     include.resetValue()
     expect(onUpdate).toHaveBeenLastCalledWith('')
   })
 
-  it('should preserve itemAttrs when parent props are undefined', () => {
+  it('should preserve itemAttrs and compose event handlers and classes via mergeProps', () => {
+    const externalOnInput = vi.fn()
     const include = new InputCodeItemInclude(
       {
         itemAttrs: {
           placeholder: '_',
-          hide: true
+          hide: true,
+          class: 'custom-code-item',
+          onInput: externalOnInput
         }
       },
       new DesignName('base.class')
@@ -92,6 +101,11 @@ describe('InputCodeItemInclude', () => {
 
     expect(include.binds.value.placeholder).toBe('_')
     expect(include.binds.value.hide).toBe(true)
+    expect(include.binds.value.class).toContain('custom-code-item')
+    expect(include.binds.value.class).toContain('base-class__inputCodeItem')
+    expect(Array.isArray(include.binds.value.onInput)).toBe(true)
+    expect(include.binds.value.onInput).toContain(externalOnInput)
+    expect(include.binds.value.onInput).toContain(include.onInput)
   })
 
   it('should focus first empty item or last item when all are filled', () => {

@@ -60,6 +60,12 @@ describe('SliderMarksData', () => {
     const decimalData = createSliderMarksData({ min: 0, max: 1, step: 0.1 })
     expect(decimalData.toValue(30)).toBe(0.3)
     expect(decimalData.roundValue(-0)).toBe(0)
+
+    const degenerateData = createSliderMarksData({ min: 50, max: 50, step: 5 })
+    expect(degenerateData.toValue(75)).toBe(50)
+
+    const invertedData = createSliderMarksData({ min: 80, max: 20, step: 5 })
+    expect(invertedData.toValue(50)).toBe(80)
   })
 
   it('should compute sorted normalized marks list without mutating caller input array', () => {

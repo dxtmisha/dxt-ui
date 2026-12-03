@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 import './testWarnings'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { effectScope } from 'vue'
+import { effectScope, nextTick, reactive, ref } from 'vue'
+import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 import { ArrowPosition } from '../ArrowPosition'
 import { ArrowDirection } from '../basicTypes'
 import type { ArrowElement } from '../ArrowElement'
 import type { ArrowElementTarget } from '../ArrowElementTarget'
 import type { ArrowParent } from '../ArrowParent'
+import type { ArrowProps } from '../props'
 
 describe('ArrowPosition', () => {
   let mockElementItem: {
@@ -39,6 +41,7 @@ describe('ArrowPosition', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
   it('should resolve direction and shift statically if position is not auto', () => {
@@ -207,5 +210,125 @@ describe('ArrowPosition', () => {
 
     expect(cancelSpy).toHaveBeenCalled()
     scope.stop()
+  })
+
+  it('should coalesce repeated update() animation frames via startAnimationFrame', () => {
+    let nextId = 0
+    const pending = new Map<number, FrameRequestCallback>()
+    const cancelSpy = vi.fn((id: number) => {
+      pending.delete(id)
+    })
+
+    vi.stubGlobal('requestAnimationFrame', vi.fn((callback: FrameRequestCallback) => {
+      const id = ++nextId
+      pending.set(id, callback)
+      return id
+    }))
+    vi.stubGlobal('cancelAnimationFrame', cancelSpy)
+
+    const position = new ArrowPosition(
+      { position: 'top' },
+      () => mockElementItem as unknown as ArrowElement,
+      () => mockElementTarget as unknown as ArrowElementTarget,
+      () => mockParent as unknown as ArrowParent
+    )
+
+    expect(position).toBeInstanceOf(DesignLifecycleAbstract)
+
+    position.update()
+    position.update()
+    position.update()
+
+    expect(cancelSpy).toHaveBeenCalledTimes(2)
+    expect(pending.size).toBe(1)
+
+    Array.from(pending.values()).forEach(callback => callback(16))
+    pending.clear()
+    expect(position.clipPath.value).toContain('path(')
+  })
+
+  it('should register resize event item and reactive watchers on mount and clean up via stopAll on unmount', async () => {
+    const scope = effectScope()
+    const observeSpy = vi.fn()
+    const disconnectSpy = vi.fn()
+
+    class MockResizeObserver {
+      observe = observeSpy
+      unobserve = vi.fn()
+      disconnect = disconnectSpy
+    }
+
+    vi.stubGlobal('ResizeObserver', MockResizeObserver)
+
+    const arrowDom = document.createElement('div')
+    document.body.appendChild(arrowDom)
+
+    const props = reactive<ArrowProps>({ position: 'top' })
+    const borderWidth = ref('0px')
+    const elementItemWithRef = {
+      ...mockElementItem,
+      element: ref<HTMLElement | undefined>(arrowDom)
+    }
+    const parentWithBorder = {
+      borderRadiusNumber: 8,
+      get borderWidth() {
+        return borderWidth.value
+      },
+      isBorder: () => borderWidth.value !== '0px'
+    }
+
+    const position = scope.run(() => new ArrowPosition(
+      props,
+      () => elementItemWithRef as unknown as ArrowElement,
+      () => mockElementTarget as unknown as ArrowElementTarget,
+      () => parentWithBorder as unknown as ArrowParent
+    ))!
+
+    const updateSpy = vi.spyOn(position, 'update')
+
+    position.onMounted()
+    expect(observeSpy).toHaveBeenCalledWith(arrowDom)
+
+    props.position = 'bottom'
+    await nextTick()
+    expect(position.direction.value).toBe(ArrowDirection.BOTTOM)
+
+    updateSpy.mockClear()
+    borderWidth.value = '2px'
+    await nextTick()
+    expect(updateSpy).toHaveBeenCalledTimes(1)
+
+    position.onUnmounted()
+    expect(disconnectSpy).toHaveBeenCalledTimes(1)
+
+    updateSpy.mockClear()
+    props.position = 'left'
+    borderWidth.value = '4px'
+    await nextTick()
+    expect(updateSpy).not.toHaveBeenCalled()
+
+    scope.stop()
+    arrowDom.remove()
+  })
+
+  it('should execute safely in SSR runtime without scheduling animation frames', () => {
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame')
+    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame')
+
+    vi.stubGlobal('window', undefined)
+    vi.stubGlobal('document', undefined)
+
+    const position = new ArrowPosition(
+      { position: 'top' },
+      () => mockElementItem as unknown as ArrowElement,
+      () => mockElementTarget as unknown as ArrowElementTarget,
+      () => mockParent as unknown as ArrowParent
+    )
+
+    expect(() => position.onMounted()).not.toThrow()
+    expect(() => position.update()).not.toThrow()
+    expect(() => position.onUnmounted()).not.toThrow()
+    expect(rafSpy).not.toHaveBeenCalled()
+    expect(cancelSpy).not.toHaveBeenCalled()
   })
 })

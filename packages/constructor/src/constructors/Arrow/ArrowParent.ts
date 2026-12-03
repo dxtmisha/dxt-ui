@@ -7,7 +7,7 @@ import {
   toNumber
 } from '@dxtmisha/functional'
 
-import { ArrowElement } from './ArrowElement'
+import type { ArrowElement } from './ArrowElement'
 
 /**
  * Class for working with the parent element.
@@ -17,23 +17,14 @@ import { ArrowElement } from './ArrowElement'
  * Управляет отслеживанием стилей и синхронизацией координат с элементом, в котором находится стрелка.
  */
 export class ArrowParent extends DesignLifecycleAbstract {
-  /** Computed styles of the parent element / Вычисленные стили родительского элемента */
-  protected readonly styles = ref<CSSStyleDeclaration>()
-
-  /** Border color of the parent element / Цвет границы родительского элемента */
-  protected readonly borderColorParent = ref<string>()
-
   /** Saved reference to the modified parent element for cleanup / Сохранённая ссылка на модифицированный родительский элемент для очистки */
   protected currentParent?: HTMLElement
-
-  /** Pending animation frame ID / Идентификатор ожидающего кадра анимации */
-  protected frameId?: number
 
   /**
    * Constructor.
    *
    * Конструктор.
-   * @param element input element / элемент ввода
+   * @param element arrow element / элемент стрелки
    * @param naming component naming helper / помощник именования компонента
    * @param elementItem function returning arrow element / функция, возвращающая элемент стрелки
    */
@@ -43,6 +34,82 @@ export class ArrowParent extends DesignLifecycleAbstract {
     protected readonly elementItem: () => ArrowElement
   ) {
     super()
+  }
+
+  /** Border color of the parent element / Цвет границы родительского элемента */
+  protected readonly borderColorParent = ref<string>()
+
+  /** Computed styles of the parent element / Вычисленные стили родительского элемента */
+  protected readonly styles = ref<CSSStyleDeclaration>()
+
+  /**
+   * Background color of the parent element.
+   *
+   * Цвет фона родительского элемента.
+   * @returns parent background color / цвет фона родительского элемента
+   */
+  get background(): string {
+    return this.styles.value?.backgroundColor ?? 'transparent'
+  }
+
+  /**
+   * Border color of the parent element.
+   *
+   * Цвет границы родительского элемента.
+   * @returns parent border color / цвет границы родительского элемента
+   */
+  get borderColor(): string {
+    return this.borderColorParent.value ?? 'transparent'
+  }
+
+  /**
+   * Border radius of the parent element.
+   *
+   * Радиус границы родительского элемента.
+   * @returns parent border radius / радиус границы родительского элемента
+   */
+  get borderRadius(): string {
+    return this.styles.value?.borderRadius ?? '0px'
+  }
+
+  /**
+   * Border radius of the parent element as a number.
+   *
+   * Радиус границы родительского элемента в виде числа.
+   * @returns parent border radius in pixels / радиус границы в пикселях
+   */
+  get borderRadiusNumber(): number {
+    return toNumber(this.borderRadius)
+  }
+
+  /**
+   * Border width of the parent element.
+   *
+   * Ширина границы родительского элемента.
+   * @returns parent border width / ширина границы родительского элемента
+   */
+  get borderWidth(): string {
+    return this.styles.value?.borderWidth ?? '0px'
+  }
+
+  /**
+   * Parent element.
+   *
+   * Родительский элемент.
+   * @returns parent HTML element or undefined / родительский HTML-элемент или undefined
+   */
+  get elementParent(): HTMLElement | undefined {
+    return this.element.value?.parentElement ?? this.currentParent
+  }
+
+  /**
+   * Checks if the parent element has a border.
+   *
+   * Проверяет, есть ли у родительского элемента граница.
+   * @returns border presence status / статус наличия границы
+   */
+  isBorder(): boolean {
+    return Boolean(this.borderWidth && this.borderWidth !== '0px')
   }
 
   /**
@@ -64,48 +131,8 @@ export class ArrowParent extends DesignLifecycleAbstract {
    * Хук, выполняемый при размонтировании компонента.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatch()
+    this.stopAll()
     this.unset()
-  }
-
-  /** Parent element / Родительский элемент */
-  get elementParent(): HTMLElement | undefined {
-    return (this.element.value?.parentElement as HTMLElement | undefined) ?? this.currentParent
-  }
-
-  /** Background color of the parent element / Цвет фона родительского элемента */
-  get background(): string {
-    return this.styles.value?.backgroundColor ?? 'transparent'
-  }
-
-  /** Border width of the parent element / Ширина границы родительского элемента */
-  get borderWidth(): string {
-    return this.styles.value?.borderWidth ?? '0px'
-  }
-
-  /** Border color of the parent element / Цвет границы родительского элемента */
-  get borderColor(): string {
-    return this.borderColorParent.value ?? 'transparent'
-  }
-
-  /** Border radius of the parent element / Радиус границы родительского элемента */
-  get borderRadius(): string {
-    return this.styles.value?.borderRadius ?? '0px'
-  }
-
-  /** Get border radius as number / Получить радиус границы в виде числа */
-  get borderRadiusNumber(): number {
-    return toNumber(this.borderRadius)
-  }
-
-  /**
-   * Checks if the parent element has a border.
-   *
-   * Проверяет, есть ли у родительского элемента граница.
-   * @returns border presence status / статус наличия границы
-   */
-  isBorder(): boolean {
-    return Boolean(this.borderWidth && this.borderWidth !== '0px')
   }
 
   /**
@@ -114,13 +141,8 @@ export class ArrowParent extends DesignLifecycleAbstract {
    * Метод для создания стилей для родительского элемента.
    */
   protected readonly make = (): void => {
-    if (this.frameId !== undefined) {
-      cancelAnimationFrame(this.frameId)
-    }
-
-    this.frameId = requestAnimationFrame(() => {
-      this.frameId = undefined
-      const nextParent = this.element.value?.parentElement as HTMLElement | undefined
+    this.startAnimationFrame(() => {
+      const nextParent = this.element.value?.parentElement ?? undefined
 
       if (this.currentParent && this.currentParent !== nextParent) {
         this.unset()
@@ -149,12 +171,9 @@ export class ArrowParent extends DesignLifecycleAbstract {
    * Сброс стилей для родительского элемента.
    */
   protected readonly unset = (): void => {
-    if (this.frameId !== undefined) {
-      cancelAnimationFrame(this.frameId)
-      this.frameId = undefined
-    }
+    this.stopAnimationFrame()
 
-    const elementParent = this.currentParent ?? (this.element.value?.parentElement as HTMLElement | undefined)
+    const elementParent = this.currentParent ?? this.element.value?.parentElement ?? undefined
 
     if (elementParent) {
       elementParent.classList.remove(this.naming.getSubClass('parent'))

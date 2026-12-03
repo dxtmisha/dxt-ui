@@ -20,12 +20,6 @@ const MOTION_FLIP_RESET_TIMEOUT_MS = 1024
  * Класс для управления действиями и обновлениями FLIP анимации.
  */
 export class MotionFlipAction extends DesignLifecycleAbstract {
-  /** Animation frame ID / ID кадра анимации */
-  protected frameId?: number
-
-  /** Reset animation frame ID / ID кадра сброса анимации */
-  protected resetFrameId?: number
-
   /** Timeout timer ID for fallback animation cleanup / ID таймера ожидания для запасного завершения анимации */
   protected timerId?: ReturnType<typeof setTimeout>
 
@@ -34,6 +28,8 @@ export class MotionFlipAction extends DesignLifecycleAbstract {
 
   /**
    * Constructor
+   *
+   * Конструктор
    * @param props input data / входные данные
    * @param elementManager element manager getter / геттер менеджера элемента
    * @param items item list controller getter / геттер контроллера списка элементов
@@ -65,7 +61,10 @@ export class MotionFlipAction extends DesignLifecycleAbstract {
     if (this.isEnable()) {
       this.items().init()
       await callback()
-      this.go()
+
+      if (this.isEnable()) {
+        this.go()
+      }
 
       return
     }
@@ -82,8 +81,7 @@ export class MotionFlipAction extends DesignLifecycleAbstract {
     if (!this.isTransitioning) {
       this.isTransitioning = true
 
-      this.resetFrameId = requestAnimationFrame(() => {
-        this.resetFrameId = undefined
+      this.startAnimationFrame(() => {
         this.stop()
 
         if (this.props.auto) {
@@ -101,13 +99,12 @@ export class MotionFlipAction extends DesignLifecycleAbstract {
   readonly go = (): void => {
     this.stop()
 
-    this.frameId = requestAnimationFrame(() => {
+    this.startAnimationFrame(() => {
       this.items().update()
       this.elementManager().addClassFreeze()
 
-      this.frameId = requestAnimationFrame(() => {
+      this.startAnimationFrame(() => {
         this.elementManager().addClassGo()
-        this.frameId = undefined
 
         this.timerId = setTimeout(() => this.reset(), MOTION_FLIP_RESET_TIMEOUT_MS)
       })
@@ -141,15 +138,7 @@ export class MotionFlipAction extends DesignLifecycleAbstract {
    * Останавливает активную FLIP-анимацию и очищает таймеры кадров анимации.
    */
   readonly stop = (): void => {
-    if (this.frameId !== undefined) {
-      cancelAnimationFrame(this.frameId)
-      this.frameId = undefined
-    }
-
-    if (this.resetFrameId !== undefined) {
-      cancelAnimationFrame(this.resetFrameId)
-      this.resetFrameId = undefined
-    }
+    this.stopAnimationFrame()
 
     if (this.timerId !== undefined) {
       clearTimeout(this.timerId)

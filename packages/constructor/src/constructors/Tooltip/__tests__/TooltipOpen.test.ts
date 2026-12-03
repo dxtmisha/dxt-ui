@@ -156,6 +156,26 @@ describe('TooltipOpen', () => {
     tooltipOpen.onUnmounted()
   })
 
+  it('should cancel pending delayed close when toggle(true) is called before timeoutTo fires', async () => {
+    const { tooltipOpen } = createTooltipOpen()
+    tooltipOpen.onMounted()
+
+    await tooltipOpen.toggle(true)
+    vi.advanceTimersByTime(64)
+    vi.clearAllMocks()
+
+    await tooltipOpen.toggle(false)
+    vi.advanceTimersByTime(200)
+    await tooltipOpen.toggle(true)
+    vi.advanceTimersByTime(500)
+
+    expect(status.open.value).toBe(true)
+    expect(status.show.value).toBe(true)
+    expect(mockEmits).not.toHaveBeenCalledWith('tooltip', false)
+
+    tooltipOpen.onUnmounted()
+  })
+
   it('should react to props.open changes when mounted and stop watching on unmount', async () => {
     const scope = effectScope()
     const { tooltipOpen, props } = createTooltipOpen({ open: false })
@@ -195,5 +215,82 @@ describe('TooltipOpen', () => {
 
     expect(mockStyle.setShow).not.toHaveBeenCalled()
     expect(mockEmits).not.toHaveBeenCalled()
+  })
+
+  it('should cancel deferred animation frames via stopAnimationFrame() on unmount', async () => {
+    const queuedFrames = new Map<number, FrameRequestCallback>()
+    let nextFrameId = 20
+
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      const id = nextFrameId++
+      queuedFrames.set(id, callback)
+      return id
+    })
+    const cancelFrameSpy = vi.fn((id: number) => {
+      queuedFrames.delete(id)
+    })
+    vi.stubGlobal('cancelAnimationFrame', cancelFrameSpy)
+
+    const { tooltipOpen } = createTooltipOpen({ delay: 64 })
+    tooltipOpen.onMounted()
+
+    await tooltipOpen.toggle(true)
+    expect(queuedFrames.size).toBe(1)
+
+    tooltipOpen.onUnmounted()
+    expect(cancelFrameSpy).toHaveBeenCalledWith(20)
+    expect(queuedFrames.size).toBe(0)
+  })
+
+  it('should manage scroll-sync and body mouseleave EventItems via DesignLifecycleAbstract', async () => {
+    const { tooltipOpen } = createTooltipOpen({ embedded: false })
+    tooltipOpen.onMounted()
+
+    // Open tooltip so eventStart() activates managed EventItems
+    await tooltipOpen.toggle(true)
+    vi.advanceTimersByTime(64)
+    expect(status.open.value).toBe(true)
+
+    // window scroll (handled via EventItem scroll-sync) closes tooltip immediately (flash = true -> 48ms)
+    window.dispatchEvent(new Event('scroll'))
+    vi.advanceTimersByTime(48)
+    expect(status.open.value).toBe(false)
+    vi.advanceTimersByTime(128)
+
+    // Reopen and verify document.body mouseleave closes tooltip
+    await tooltipOpen.toggle(true)
+    vi.advanceTimersByTime(64)
+    expect(status.open.value).toBe(true)
+
+    document.body.dispatchEvent(new MouseEvent('mouseleave'))
+    vi.advanceTimersByTime(48)
+    expect(status.open.value).toBe(false)
+    vi.advanceTimersByTime(128)
+
+    // After unmount, managed EventItems are stopped and cleared via stopAll()
+    await tooltipOpen.toggle(true)
+    vi.advanceTimersByTime(64)
+    const toggleSpy = vi.spyOn(tooltipOpen, 'toggle')
+    tooltipOpen.onUnmounted()
+
+    window.dispatchEvent(new Event('scroll'))
+    document.body.dispatchEvent(new MouseEvent('mouseleave'))
+    expect(toggleSpy).not.toHaveBeenCalled()
+  })
+
+  it('should skip starting scroll/body EventItems when embedded is true', async () => {
+    const { tooltipOpen } = createTooltipOpen({ embedded: true })
+    tooltipOpen.onMounted()
+
+    await tooltipOpen.toggle(true)
+    vi.advanceTimersByTime(64)
+    expect(status.open.value).toBe(true)
+
+    const toggleSpy = vi.spyOn(tooltipOpen, 'toggle')
+    window.dispatchEvent(new Event('scroll'))
+    document.body.dispatchEvent(new MouseEvent('mouseleave'))
+    expect(toggleSpy).not.toHaveBeenCalled()
+
+    tooltipOpen.onUnmounted()
   })
 })

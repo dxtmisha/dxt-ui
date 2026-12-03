@@ -44,6 +44,7 @@ export class WindowEmit {
    *
    * Возвращает объект для вызова обработчика события.
    * @param open current state of the window / текущее состояние окна
+   * @returns window emit options / параметры события окна
    */
   protected getEmitOptions(open: boolean): WindowEmitOptions {
     return {

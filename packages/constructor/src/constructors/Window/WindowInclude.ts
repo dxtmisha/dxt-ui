@@ -43,6 +43,7 @@ export class WindowInclude<
     WindowExposeInclude,
     WindowSlots
   > {
+  /** List of exposed methods from the Window sub-component / Список экспортируемых методов субкомпонента Window */
   protected override readonly exposeItems: ComponentIncludeExposeItem[] | undefined = [
     { name: 'getId' },
     { name: 'getOpen', type: 'boolean' },
@@ -54,7 +55,9 @@ export class WindowInclude<
     { name: 'toggle' }
   ]
 
+  /** Component sub-name / Дополнительное имя компонента */
   protected override readonly name = 'window'
+  /** Property name for attributes / Имя свойства для атрибутов */
   protected override readonly propsAttrsName = 'windowAttrs'
 
   /**

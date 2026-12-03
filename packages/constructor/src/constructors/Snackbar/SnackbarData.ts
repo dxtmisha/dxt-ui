@@ -40,8 +40,6 @@ export class SnackbarData extends DesignLifecycleAbstract {
   protected itemNumber: number = 0
   /** Flag indicating whether the component has been unmounted / Флаг, указывающий на размонтирование компонента */
   protected isUnmounted: boolean = false
-  /** Active requestAnimationFrame identifiers / Активные идентификаторы requestAnimationFrame */
-  protected readonly animationFrames: Set<number> = new Set()
   /** Active display retry timeouts keyed by item value / Активные таймауты повторной проверки видимости по ключу элемента */
   protected readonly displayTimers: Map<string, ReturnType<typeof setTimeout>> = new Map()
   /** Active hide fallback timeouts keyed by item value / Активные резервные таймауты скрытия по ключу элемента */
@@ -69,46 +67,6 @@ export class SnackbarData extends DesignLifecycleAbstract {
 
   /** Reactive shallow list of active notifications / Реактивный плоский список активных уведомлений */
   readonly item = shallowRef<SnackbarList>([])
-
-  /**
-   * Resets unmount flag when the component mounts.
-   *
-   * Сбрасывает флаг размонтирования при монтировании компонента.
-   */
-  override readonly onMounted = (): void => {
-    this.isUnmounted = false
-  }
-
-  /**
-   * Cleans up all active timers, animation frames, and DOM transition listeners on unmount.
-   *
-   * Очищает все активные таймеры, кадры анимации и DOM-слушатели переходов при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.isUnmounted = true
-
-    if (
-      isDomRuntime()
-      && typeof cancelAnimationFrame === 'function'
-    ) {
-      this.animationFrames.forEach(frameId => cancelAnimationFrame(frameId))
-    }
-
-    this.animationFrames.clear()
-
-    this.displayTimers.forEach(timer => clearTimeout(timer))
-    this.displayTimers.clear()
-
-    this.hideTimers.forEach(timer => clearTimeout(timer))
-    this.hideTimers.clear()
-
-    this.hideListeners.forEach(({ element, listener }) => {
-      element.removeEventListener('transitionend', listener)
-    })
-    this.hideListeners.clear()
-
-    this.item.value.forEach(currentItem => currentItem.resumableTimer?.clear())
-  }
 
   /**
    * Checks if there is at least one active notification in the queue.
@@ -190,6 +148,7 @@ export class SnackbarData extends DesignLifecycleAbstract {
       this.getItemByValue(value)
       && !this.hideTimers.has(value)
     ) {
+      this.clearDisplayTimer(value)
       const element = this.getElementItem(value)
 
       if (element) {
@@ -218,6 +177,43 @@ export class SnackbarData extends DesignLifecycleAbstract {
         this.remove(currentItem.value)
       }
     })
+  }
+
+  /**
+   * Resets unmount flag when the component mounts.
+   *
+   * Сбрасывает флаг размонтирования при монтировании компонента.
+   */
+  override readonly onMounted = (): void => {
+    this.isUnmounted = false
+  }
+
+  /**
+   * Cleans up all active timers, animation frames, and DOM transition listeners on unmount.
+   *
+   * Очищает все активные таймеры, кадры анимации и DOM-слушатели переходов при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.isUnmounted = true
+
+    if (typeof cancelAnimationFrame === 'function') {
+      this.stopAnimationFrame()
+    } else {
+      this.animationFrameStops = undefined
+    }
+
+    this.displayTimers.forEach(timer => clearTimeout(timer))
+    this.displayTimers.clear()
+
+    this.hideTimers.forEach(timer => clearTimeout(timer))
+    this.hideTimers.clear()
+
+    this.hideListeners.forEach(({ element, listener }) => {
+      element.removeEventListener('transitionend', listener)
+    })
+    this.hideListeners.clear()
+
+    this.item.value.forEach(currentItem => currentItem.resumableTimer?.clear())
   }
 
   /**
@@ -270,6 +266,17 @@ export class SnackbarData extends DesignLifecycleAbstract {
   }
 
   /**
+   * Resolves the auto-close delay in milliseconds for a notification item.
+   *
+   * Определяет задержку автоматического закрытия в миллисекундах для элемента уведомления.
+   * @param item notification item / элемент уведомления
+   * @returns delay in milliseconds / задержка в миллисекундах
+   */
+  protected getItemDelay(item: SnackbarValue): number {
+    return item.delay ?? this.props.delay ?? DEFAULT_DELAY
+  }
+
+  /**
    * Resolves a unique non-empty identifier for a notification item.
    *
    * Определяет уникальный непустой идентификатор для элемента уведомления.
@@ -280,17 +287,6 @@ export class SnackbarData extends DesignLifecycleAbstract {
     return isFilled(item.value)
       ? item.value
       : `snackbar-item-${++this.itemNumber}`
-  }
-
-  /**
-   * Resolves the auto-close delay in milliseconds for a notification item.
-   *
-   * Определяет задержку автоматического закрытия в миллисекундах для элемента уведомления.
-   * @param item notification item / элемент уведомления
-   * @returns delay in milliseconds / задержка в миллисекундах
-   */
-  protected getItemDelay(item: SnackbarValue): number {
-    return item.delay ?? this.props.delay ?? DEFAULT_DELAY
   }
 
   /**
@@ -322,6 +318,29 @@ export class SnackbarData extends DesignLifecycleAbstract {
   }
 
   /**
+   * Resets active timers, hide transition listeners, and hide class for an existing item before updating it.
+   *
+   * Сбрасывает активные таймеры, слушатели перехода скрытия и класс скрытия существующей записи перед её обновлением.
+   * @param value element identification / идентификатор элемента
+   * @param existingItem existing notification record / существующая запись уведомления
+   */
+  protected resetItemLifecycle(
+    value: string,
+    existingItem: SnackbarValue
+  ): void {
+    this.clearDisplayTimer(value)
+    this.clearHideTimer(value)
+    this.clearHideListener(value)
+    existingItem.resumableTimer?.clear()
+
+    const element = this.getElementItem(value)
+
+    if (element) {
+      element.classList.remove(this.naming.getStatusClass('hide'))
+    }
+  }
+
+  /**
    * Clears a pending display retry timer for the specified item identifier.
    *
    * Очищает ожидающий таймер повторной проверки видимости для указанного идентификатора элемента.
@@ -337,21 +356,6 @@ export class SnackbarData extends DesignLifecycleAbstract {
   }
 
   /**
-   * Clears a pending hide fallback timer for the specified item identifier.
-   *
-   * Очищает ожидающий резервный таймер скрытия для указанного идентификатора элемента.
-   * @param value element identification / идентификатор элемента
-   */
-  protected clearHideTimer(value: string): void {
-    const timer = this.hideTimers.get(value)
-
-    if (timer !== undefined) {
-      clearTimeout(timer)
-      this.hideTimers.delete(value)
-    }
-  }
-
-  /**
    * Removes an active hide transitionend listener for the specified item identifier.
    *
    * Удаляет активный слушатель transitionend скрытия для указанного идентификатора элемента.
@@ -363,6 +367,21 @@ export class SnackbarData extends DesignLifecycleAbstract {
     if (entry) {
       entry.element.removeEventListener('transitionend', entry.listener)
       this.hideListeners.delete(value)
+    }
+  }
+
+  /**
+   * Clears a pending hide fallback timer for the specified item identifier.
+   *
+   * Очищает ожидающий резервный таймер скрытия для указанного идентификатора элемента.
+   * @param value element identification / идентификатор элемента
+   */
+  protected clearHideTimer(value: string): void {
+    const timer = this.hideTimers.get(value)
+
+    if (timer !== undefined) {
+      clearTimeout(timer)
+      this.hideTimers.delete(value)
     }
   }
 
@@ -389,7 +408,10 @@ export class SnackbarData extends DesignLifecycleAbstract {
     this.scheduleAnimationFrame(() => {
       const item = this.getItemByValue(value)
 
-      if (!item) {
+      if (
+        !item
+        || this.hideTimers.has(value)
+      ) {
         return
       }
 
@@ -416,29 +438,6 @@ export class SnackbarData extends DesignLifecycleAbstract {
         this.displayTimers.set(value, timer)
       }
     })
-  }
-
-  /**
-   * Resets active timers, hide transition listeners, and hide class for an existing item before updating it.
-   *
-   * Сбрасывает активные таймеры, слушатели перехода скрытия и класс скрытия существующей записи перед её обновлением.
-   * @param value element identification / идентификатор элемента
-   * @param existingItem existing notification record / существующая запись уведомления
-   */
-  protected resetItemLifecycle(
-    value: string,
-    existingItem: SnackbarValue
-  ): void {
-    this.clearDisplayTimer(value)
-    this.clearHideTimer(value)
-    this.clearHideListener(value)
-    existingItem.resumableTimer?.clear()
-
-    const element = this.getElementItem(value)
-
-    if (element) {
-      element.classList.remove(this.naming.getStatusClass('hide'))
-    }
   }
 
   /**
@@ -483,7 +482,7 @@ export class SnackbarData extends DesignLifecycleAbstract {
       executed = true
 
       if (frameHolder.id !== undefined) {
-        this.animationFrames.delete(frameHolder.id)
+        this.removeAnimationFrame(frameHolder.id)
       }
 
       if (!this.isUnmounted) {
@@ -495,7 +494,7 @@ export class SnackbarData extends DesignLifecycleAbstract {
       !executed
       && frameHolder.id !== undefined
     ) {
-      this.animationFrames.add(frameHolder.id)
+      this.registerAnimationFrame(frameHolder.id)
     }
   }
 

@@ -8,6 +8,7 @@ import { CollageWoven } from '../CollageWoven'
 describe('CollageWoven', () => {
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
   describe('Static activation predicate (static is)', () => {
@@ -251,6 +252,24 @@ describe('CollageWoven', () => {
 
       element.value = document.createElement('div')
       expect(() => collageWoven.resize()).not.toThrow()
+    })
+
+    it('should safely skip animation frames in SSR runtime without window or document', () => {
+      const rafSpy = vi.spyOn(window, 'requestAnimationFrame')
+      const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame')
+
+      vi.stubGlobal('window', undefined)
+      vi.stubGlobal('document', undefined)
+
+      const elementItem = new CollageElement(ref<HTMLElement | undefined>(undefined))
+      const collageWoven = new CollageWoven(new DesignName('d.collage'), () => elementItem)
+
+      expect(() => collageWoven.resize()).not.toThrow()
+      expect(() => collageWoven.cancel()).not.toThrow()
+      expect(() => collageWoven.reset()).not.toThrow()
+      expect(() => collageWoven.onUnmounted()).not.toThrow()
+      expect(rafSpy).not.toHaveBeenCalled()
+      expect(cancelSpy).not.toHaveBeenCalled()
     })
   })
 })

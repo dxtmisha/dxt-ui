@@ -19,6 +19,8 @@ export class MotionFlipObserver extends DesignLifecycleAbstract {
 
   /**
    * Constructor
+   *
+   * Конструктор
    * @param props input data / входные данные
    * @param action action controller getter / геттер контроллера действий
    * @param elementManager element manager getter / геттер менеджера элемента

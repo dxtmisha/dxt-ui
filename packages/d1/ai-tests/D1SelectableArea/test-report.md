@@ -6,7 +6,7 @@
 - **Исходный код:** [`SelectableArea`](../../../constructor/src/constructors/SelectableArea), [`D1SelectableArea`](../../src/components/Ui/SelectableArea)
 - **URL демо:** `http://localhost:3000/component-selectable-area`
 - **Материалы:** Нет
-- **Дата тестирования (UTC):** `2026-11-26T09:16:59Z`
+- **Дата тестирования (UTC):** `2026-12-03T15:16:54Z`
 - **Окружение:** `Headless Chrome (puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
 - **Покрытие тест-кейсов:** 6 / 6 (`100%`)
 - **Итог:** **6 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — `D1SelectableArea` стабильно работает во всех режимах выделения (`basic`, `active`, `disabled`, кастомный `<section>`, `expose`), безопасно обрабатывает спецсимволы в `data-value` и не вызывает переполнения или ошибок консоли.

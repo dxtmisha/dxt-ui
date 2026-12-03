@@ -1,6 +1,6 @@
 // ai-none
 
-import { isArray } from '@dxtmisha/functional'
+import { isArray, isString } from '@dxtmisha/functional'
 
 import type { ModelValueInclude } from '../../classes/ModelValueInclude'
 
@@ -157,7 +157,7 @@ export class SliderValue {
     }
 
     if (
-      typeof value === 'string'
+      isString(value)
       && value.trim() !== ''
     ) {
       const parsed = Number(value)

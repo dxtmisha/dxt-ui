@@ -5,6 +5,8 @@ import { ref, nextTick } from 'vue'
 import { WindowStatic } from '../WindowStatic'
 import type { WindowProps } from '../props'
 
+const instances: WindowStatic[] = []
+
 function createWindowStatic(
   initialProperties: Partial<WindowProps>,
   mockElement: any
@@ -19,6 +21,7 @@ function createWindowStatic(
     () => mockElement
   )
   windowStatic.onMounted()
+  instances.push(windowStatic)
   return { windowStatic, reactiveProperties }
 }
 
@@ -36,6 +39,7 @@ describe('WindowStatic', () => {
   })
 
   afterEach(() => {
+    instances.splice(0).forEach(instance => instance.onUnmounted())
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
@@ -84,5 +88,60 @@ describe('WindowStatic', () => {
     window.dispatchEvent(resizeEvent)
 
     expect(windowStatic.item.value).toBe(true)
+  })
+
+  it('should cancel deferred animation frame and stop resize EventItem on unmount', async () => {
+    const queuedFrames = new Map<number, FrameRequestCallback>()
+    let nextFrameId = 30
+
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      const id = nextFrameId++
+      queuedFrames.set(id, callback)
+      return id
+    })
+    const cancelFrameSpy = vi.fn((id: number) => {
+      queuedFrames.delete(id)
+    })
+    vi.stubGlobal('cancelAnimationFrame', cancelFrameSpy)
+
+    const { windowStatic, reactiveProperties } = createWindowStatic({ staticMode: true }, mockElement)
+    expect(queuedFrames.size).toBe(1)
+
+    // Toggle false -> true to start managed resize EventItem
+    reactiveProperties.value.staticMode = false
+    await nextTick()
+    reactiveProperties.value.staticMode = true
+    await nextTick()
+
+    windowStatic.onUnmounted()
+    expect(cancelFrameSpy).toHaveBeenCalledWith(30)
+    expect(queuedFrames.size).toBe(0)
+
+    const getComputedStyleSpy = vi.spyOn(window, 'getComputedStyle')
+    window.dispatchEvent(new Event('resize'))
+    expect(getComputedStyleSpy).not.toHaveBeenCalled()
+  })
+
+  it('should attach resize listener immediately on mount when staticMode is true and reset item.value when disabled', async () => {
+    let typeBodyValue = ''
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((() => ({
+      getPropertyValue: (property: string) => property === '--sys-type-body' ? typeBodyValue : ''
+    })) as unknown as typeof window.getComputedStyle)
+
+    const { windowStatic, reactiveProperties } = createWindowStatic({ staticMode: true }, mockElement)
+    expect(windowStatic.item.value).toBe(false)
+
+    // Responsive breakpoint change on resize updates item.value without prop toggle
+    typeBodyValue = '--STATIC--'
+    window.dispatchEvent(new Event('resize'))
+    expect(windowStatic.item.value).toBe(true)
+
+    // Disabling staticMode resets item.value to false and stops listening to resize
+    reactiveProperties.value.staticMode = false
+    await nextTick()
+    expect(windowStatic.item.value).toBe(false)
+
+    window.dispatchEvent(new Event('resize'))
+    expect(windowStatic.item.value).toBe(false)
   })
 })

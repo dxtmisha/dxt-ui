@@ -24,6 +24,9 @@ const exposeRef = ref<TextareaAutosizeExpose | null>(null)
 const valueExpose = ref<string>('Initial exposed text')
 const exposeOutput = ref<string>('Not read yet')
 
+const valueForm = ref<string>('')
+const formStatus = ref<string>('Not submitted yet')
+
 const isLifecycleMounted = ref<boolean>(true)
 const multilineBoundaryValue = 'Line 1\nLine 2\nLine 3\nLine 4\nLine 5\nLine 6'
 const lifecycleValue = 'Mounted textarea autosize\nVerifies resize observer and frame cleanup on unmount.'
@@ -61,6 +64,24 @@ const handleSetMultiline = (): void => {
 
 const handleClearExpose = (): void => {
   valueExpose.value = ''
+}
+
+const handleFormInput = (event: InputEvent): void => {
+  const target = event.target as HTMLTextAreaElement | null
+  valueForm.value = target?.value ?? ''
+}
+
+const handleFormSubmit = (event: Event): void => {
+  const form = event.target as HTMLFormElement | null
+  const isValid = form?.checkValidity() ?? false
+  formStatus.value = isValid
+    ? `Submitted: "${valueForm.value}"`
+    : 'Validation failed'
+}
+
+const handleFormReset = (): void => {
+  valueForm.value = ''
+  formStatus.value = 'Form reset'
 }
 </script>
 
@@ -277,6 +298,47 @@ const handleClearExpose = (): void => {
         <DemoValue label="Expose Output" :value="exposeOutput"/>
       </D1Group>
 
+      <D1Group label="Form Integration & Native Validation">
+        <form @submit.prevent="handleFormSubmit" @reset="handleFormReset">
+          <DemoBox>
+            <D1TextareaAutosize
+              class="demo-textarea-autosize-page__field"
+              name="feedback"
+              required
+              :minlength="5"
+              :maxlength="120"
+              :value="valueForm"
+              placeholder="Enter at least 5 characters..."
+              aria-label="Required feedback textarea"
+              @input="handleFormInput"
+            />
+          </DemoBox>
+          <DemoFlex align="center">
+            <D1Button label="Submit Form" type="submit" size="sm"/>
+            <D1Button label="Fill Valid Text" size="sm" outline @click="valueForm = 'Valid feedback message'"/>
+            <D1Button label="Reset Form" type="reset" size="sm" outline/>
+          </DemoFlex>
+        </form>
+        <DemoValue label="Form Status" :value="formStatus"/>
+      </D1Group>
+
+      <D1Group label="Accessibility (ARIA Associations & Validation State)">
+        <DemoBox>
+          <p id="demo-textarea-a11y-label" class="d1-font--titleSmall">Project Summary</p>
+          <D1TextareaAutosize
+            class="demo-textarea-autosize-page__field"
+            value="Accessible autosize description"
+            aria-labelledby="demo-textarea-a11y-label"
+            aria-describedby="demo-textarea-a11y-hint"
+            aria-required="true"
+            aria-invalid="false"
+          />
+          <p id="demo-textarea-a11y-hint" class="d1-font--bodySmall">
+            Associated via aria-labelledby and aria-describedby; hidden measurement clone uses aria-hidden="true".
+          </p>
+        </DemoBox>
+      </D1Group>
+
       <D1Group label="Boundary Values, Unicode, XSS & Narrow Container">
         <DemoFlex>
           <DemoBox>
@@ -285,6 +347,14 @@ const handleClearExpose = (): void => {
               value=""
               placeholder="Empty string value"
               aria-label="Empty string textarea autosize"
+            />
+          </DemoBox>
+          <DemoBox>
+            <D1TextareaAutosize
+              class="demo-textarea-autosize-page__field"
+              :value="undefined"
+              placeholder="Undefined value"
+              aria-label="Undefined value textarea autosize"
             />
           </DemoBox>
           <DemoBox>

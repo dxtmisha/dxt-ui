@@ -178,7 +178,7 @@ export class DraggableWrapperClassesData {
    * @param target search start target element / целевой элемент начала поиска
    * @returns draggable item element or undefined / перетаскиваемый элемент или undefined
    */
-  findClick(target: HTMLElement): HTMLElement | undefined {
+  findClick(target?: EventTarget | null): HTMLElement | undefined {
     if (!(target instanceof Element)) {
       return undefined
     }

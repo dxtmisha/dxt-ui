@@ -11,7 +11,9 @@ import type { WindowClassesList } from './basicTypes'
  */
 export class WindowClassesInclude {
   /**
-   * Constructor
+   * Constructor.
+   *
+   * Конструктор.
    * @param design design name / название дизайна
    */
   constructor(
@@ -23,6 +25,7 @@ export class WindowClassesInclude {
    * Returns list of window classes for the specified design.
    *
    * Возвращает список классов окна для указанного дизайна.
+   * @returns list of window classes / список классов окна
    */
   get(): WindowClassesList {
     return WindowClassesData.getClassesListByDesign(this.design)
@@ -32,6 +35,7 @@ export class WindowClassesInclude {
    * Returns an object with window classes under classesWindow key.
    *
    * Возвращает объект с классами окна под ключом classesWindow.
+   * @returns object with classesWindow property / объект со свойством classesWindow
    */
   getObject(): { classesWindow: WindowClassesList } {
     return {

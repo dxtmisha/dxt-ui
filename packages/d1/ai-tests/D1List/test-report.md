@@ -6,7 +6,7 @@
 - **Исходный код:** [`List`](packages/d1/src/components/Ui/List) ([`constructor`](packages/constructor/src/constructors/List), [`demo`](packages/demo/src/pages/components/DemoListPage.vue))
 - **Демо / целевой URL:** `http://localhost:3000/component-list`
 - **Материалы:** `None`
-- **Дата тестирования (UTC):** `2026-11-25T07:53:35Z`
+- **Дата тестирования (UTC):** `2026-12-03T15:16:54Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
 - **Покрытие тест-кейсов:** 12 / 12 (`100%`)
 - **Итог:** **12 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — вся функциональность `D1List` (SSR `HTTP 200`, все структурные типы, `v-model`, `expose`, поиск, `lazy`, WAI-ARIA, клавиатурный `control`, узкий контейнер `240px`, горизонтальный список `axis="x"` и мобильные вьюпорты `375×812` / `320×568`, `v-if` и чистота консоли) пройдена полностью.

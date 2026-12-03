@@ -106,6 +106,8 @@ export type MenuProps = MenuPropsBasic & MenuPropsToken
  * Значение по умолчанию для свойства.
  */
 export const defaultsMenu = {
+  modelSelected: undefined,
+  selected: undefined,
   liteThreshold: 40,
   barsHide: true,
   barsBackHide: true,

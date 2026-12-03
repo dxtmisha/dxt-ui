@@ -29,7 +29,7 @@ describe('ScrollbarDesign', () => {
             'd1.scrollbar',
             props,
             {
-              classes: classes as any,
+              classes: classes as never,
               styles
             }
           )

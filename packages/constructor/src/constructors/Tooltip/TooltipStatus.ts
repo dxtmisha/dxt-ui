@@ -12,15 +12,10 @@ import type { TooltipProps } from './props'
  * Класс для работы со статусами отображения.
  */
 export class TooltipStatus {
-  /** Reactive state for open / Реактивное состояние открытия */
-  readonly open = ref(false)
-  /** Reactive state for display / Реактивное состояние показа */
-  readonly show = ref(false)
-  /** Reactive state for preparation / Реактивное состояние подготовки */
-  readonly preparation = ref(false)
-
   /**
-   * Constructor
+   * Constructor.
+   *
+   * Конструктор.
    * @param props input data / входные данные
    * @param slots object for working with slots / объект для работы со слотами
    */
@@ -29,6 +24,13 @@ export class TooltipStatus {
     protected readonly slots?: TooltipSlots
   ) {
   }
+
+  /** Reactive state for open / Реактивное состояние открытия */
+  readonly open = ref(false)
+  /** Reactive state for display / Реактивное состояние показа */
+  readonly show = ref(false)
+  /** Reactive state for preparation / Реактивное состояние подготовки */
+  readonly preparation = ref(false)
 
   /**
    * Checks if the arrow needs to be displayed.

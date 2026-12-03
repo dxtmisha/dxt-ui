@@ -27,18 +27,12 @@ export class TextareaAutosizeResize extends DesignLifecycleAbstract {
    * @param props component properties / свойства компонента
    * @returns true if autosize is enabled / true, если авторазмер включён
    */
-  static is(props?: TextareaAutosizeProps): boolean {
+  static is(props?: Readonly<TextareaAutosizeProps>): boolean {
     return Boolean(props?.autosize)
   }
 
   /** Whether the instance is currently mounted / Смонтирован ли текущий экземпляр */
   protected mounted: boolean = false
-
-  /** Active requestAnimationFrame identifier for mount synchronization / Идентификатор активного requestAnimationFrame для синхронизации при монтировании */
-  protected frameMount?: number
-
-  /** Active requestAnimationFrame identifier for height updates / Идентификатор активного requestAnimationFrame для обновления высоты */
-  protected frameHeight?: number
 
   /** Last measured textarea width in pixels to guard against height-only resize loops / Последняя измеренная ширина textarea в пикселях для защиты от циклов при изменении только высоты */
   protected lastWidth?: number
@@ -64,45 +58,6 @@ export class TextareaAutosizeResize extends DesignLifecycleAbstract {
 
   /** Reference to the hidden clone element / Ссылка на скрытый элемент-клон */
   readonly clone = ref<HTMLDivElement>()
-
-  /** Callback after component mounting / Обработчик после монтирования компонента */
-  override readonly onMounted = (): void => {
-    this.mounted = true
-    this.stopWatch()
-    this.registerWatch(watch(this.value().item, this.on))
-
-    if (isDomRuntime()) {
-      void nextTick(() => {
-        if (this.mounted) {
-          this.initResizeObserver()
-          this.cancelFrameMount()
-
-          let completed = false
-          const frameId = requestAnimationFrame(() => {
-            completed = true
-            this.frameMount = undefined
-
-            if (this.mounted) {
-              this.on()
-            }
-          })
-
-          if (!completed) {
-            this.frameMount = frameId
-          }
-        }
-      })
-    }
-  }
-
-  /** Callback after component unmounting / Обработчик после демонтирования компонента */
-  override readonly onUnmounted = (): void => {
-    this.mounted = false
-    this.stopWatch()
-    this.disconnectResizeObserver()
-    this.cancelFrameMount()
-    this.cancelFrameHeight()
-  }
 
   /**
    * Synchronizes clone width and paddings with the textarea element.
@@ -146,6 +101,41 @@ export class TextareaAutosizeResize extends DesignLifecycleAbstract {
   }
 
   /**
+   * Callback after component mounting.
+   *
+   * Обработчик после монтирования компонента.
+   */
+  override readonly onMounted = (): void => {
+    this.mounted = true
+    this.stopWatch()
+    this.registerWatch(watch(this.value().item, this.on))
+
+    if (isDomRuntime()) {
+      void nextTick(() => {
+        if (this.mounted) {
+          this.initResizeObserver()
+          this.startAnimationFrame(() => {
+            if (this.mounted) {
+              this.on()
+            }
+          })
+        }
+      })
+    }
+  }
+
+  /**
+   * Callback after component unmounting.
+   *
+   * Обработчик после демонтирования компонента.
+   */
+  override readonly onUnmounted = (): void => {
+    this.mounted = false
+    this.stopAll()
+    this.disconnectResizeObserver()
+  }
+
+  /**
    * Checks whether DOM elements are attached and JS autosize fallback mode is active.
    *
    * Проверяет, привязаны ли DOM-элементы и активен ли fallback-режим JS-авторазмера.
@@ -167,29 +157,6 @@ export class TextareaAutosizeResize extends DesignLifecycleAbstract {
   }
 
   /**
-   * Updates the content of the clone element and schedules height adjustment.
-   *
-   * Обновляет содержимое элемента-клона и планирует корректировку высоты.
-   */
-  protected updateValue(): void {
-    if (this.isElements()) {
-      this.clone.value.innerText = `${this.value().item.value} --`
-      this.cancelFrameHeight()
-
-      let completed = false
-      const frameId = requestAnimationFrame(() => {
-        completed = true
-        this.frameHeight = undefined
-        this.updateHeight()
-      })
-
-      if (!completed) {
-        this.frameHeight = frameId
-      }
-    }
-  }
-
-  /**
    * Updates the height of the textarea element from the clone element height.
    *
    * Обновляет высоту элемента textarea на основе высоты элемента-клона.
@@ -201,26 +168,16 @@ export class TextareaAutosizeResize extends DesignLifecycleAbstract {
   }
 
   /**
-   * Cancels a pending mount animation frame if scheduled.
+   * Updates the content of the clone element and schedules height adjustment.
    *
-   * Отменяет запланированный кадр анимации монтирования, если он активен.
+   * Обновляет содержимое элемента-клона и планирует корректировку высоты.
    */
-  protected cancelFrameMount(): void {
-    if (this.frameMount !== undefined) {
-      cancelAnimationFrame(this.frameMount)
-      this.frameMount = undefined
-    }
-  }
-
-  /**
-   * Cancels a pending height update animation frame if scheduled.
-   *
-   * Отменяет запланированный кадр анимации обновления высоты, если он активен.
-   */
-  protected cancelFrameHeight(): void {
-    if (this.frameHeight !== undefined) {
-      cancelAnimationFrame(this.frameHeight)
-      this.frameHeight = undefined
+  protected updateValue(): void {
+    if (this.isElements()) {
+      this.clone.value.innerText = `${this.value().item.value} --`
+      this.startAnimationFrame(() => {
+        this.updateHeight()
+      })
     }
   }
 

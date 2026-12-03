@@ -192,4 +192,35 @@ describe('MotionAxis (unit)', () => {
       expect(CustomGoConstructor).toHaveBeenCalledTimes(1)
     })
   })
+
+  it('should not activate empty axis/direction classes when undefined and avoid duplicate watchers on repeated mount', async () => {
+    const scope = effectScope()
+    cleanups.push(() => scope.stop())
+
+    const element = ref<HTMLDivElement>()
+    const props = reactive<MotionAxisProps>({})
+    const emits = vi.fn()
+
+    await scope.run(async () => {
+      const axis = new InspectableMotionAxis(
+        props,
+        element,
+        naming,
+        undefined,
+        { 'slide-1': () => null, 'slide-2': () => null },
+        emits
+      )
+
+      expect(axis.classes['d1-motionAxis--axis--']).toBe(false)
+      expect(axis.classes['d1-motionAxis--direction--']).toBe(false)
+
+      axis.triggerMount()
+      axis.triggerMount()
+
+      props.selected = 'slide-1'
+      await nextTick()
+
+      expect(emits.mock.calls.filter(call => call[0] === 'update:selected')).toHaveLength(1)
+    })
+  })
 })

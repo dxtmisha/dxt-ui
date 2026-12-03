@@ -18,9 +18,6 @@ import type { SelectableAreaEmits } from './types'
  * Класс для обработки отправки событий выделяемой области.
  */
 export class SelectableAreaEmit extends DesignLifecycleAbstract {
-  /** Pending animation frame handle / Идентификатор ожидающего кадра анимации */
-  protected frame?: number
-
   /**
    * Constructor.
    *
@@ -55,8 +52,7 @@ export class SelectableAreaEmit extends DesignLifecycleAbstract {
    * Останавливает реактивный наблюдатель и отменяет ожидающий кадр анимации при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatch()
-    this.stop()
+    this.stopAll()
   }
 
   /**
@@ -72,10 +68,9 @@ export class SelectableAreaEmit extends DesignLifecycleAbstract {
     this.stop()
 
     if (typeof requestAnimationFrame === 'function') {
-      this.frame = requestAnimationFrame(() => {
-        this.frame = undefined
+      this.startAnimationFrame(() => {
         this.emitSelected()
-      })
+      }, true)
     } else {
       this.emitSelected()
     }
@@ -87,10 +82,7 @@ export class SelectableAreaEmit extends DesignLifecycleAbstract {
    * Отменяет ожидающий запланированный кадр анимации.
    */
   stop(): void {
-    if (this.frame !== undefined) {
-      cancelAnimationFrame(this.frame)
-      this.frame = undefined
-    }
+    this.stopAnimationFrame()
   }
 
   /**

@@ -137,8 +137,12 @@ export class InputCodeItem extends DesignLogicAbstract<
    */
   get aria(): AriaList {
     const symbol = this.callInstance('text', item => item.symbol)
+    const numericIndex = Number(this.props.index)
+    const labelIndex = Number.isNaN(numericIndex)
+      ? String(this.props.index)
+      : String(numericIndex + 1)
     const label = this.props.index !== undefined && symbol
-      ? symbol.replace('[index]', (Number(this.props.index) + 1).toString())
+      ? symbol.replace('[index]', labelIndex)
       : undefined
 
     return {
@@ -207,15 +211,6 @@ export class InputCodeItem extends DesignLogicAbstract<
   }
 
   /**
-   * Set the element to focused state.
-   *
-   * Переводим элемент в состояние фокуса.
-   */
-  readonly focus = (): void => {
-    this.element.value?.querySelector('input')?.focus()
-  }
-
-  /**
    * Returns the name of the input element.
    *
    * Возвращает имя элемента ввода.
@@ -231,5 +226,14 @@ export class InputCodeItem extends DesignLogicAbstract<
     }
 
     return undefined
+  }
+
+  /**
+   * Set the element to focused state.
+   *
+   * Переводим элемент в состояние фокуса.
+   */
+  readonly focus = (): void => {
+    this.element.value?.querySelector('input')?.focus()
   }
 }

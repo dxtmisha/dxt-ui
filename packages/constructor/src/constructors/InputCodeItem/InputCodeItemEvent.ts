@@ -5,7 +5,6 @@ import {
   DesignLifecycleAbstract,
   eventStopPropagation,
   getClipboardData,
-  isDomRuntime,
   isMetaKey
 } from '@dxtmisha/functional'
 
@@ -21,18 +20,6 @@ import type { InputCodeItemProps } from './props'
  * Класс для работы с событиями.
  */
 export class InputCodeItemEvent extends DesignLifecycleAbstract {
-  /** Scheduled animation frame identifier for backspace event / Идентификатор кадра анимации для события backspace */
-  protected backspaceFrameId?: number
-
-  /**
-   * Cancels any scheduled backspace animation frame on unmount.
-   *
-   * Отменяет запланированный кадр анимации backspace при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.clearBackspaceFrame()
-  }
-
   /**
    * Constructor
    *
@@ -49,6 +36,15 @@ export class InputCodeItemEvent extends DesignLifecycleAbstract {
     protected readonly emits?: ConstrEmit<InputCodeItemEmits>
   ) {
     super()
+  }
+
+  /**
+   * Cancels any scheduled backspace animation frame on unmount.
+   *
+   * Отменяет запланированный кадр анимации backspace при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.stopAnimationFrame()
   }
 
   /**
@@ -71,13 +67,9 @@ export class InputCodeItemEvent extends DesignLifecycleAbstract {
    * @param event invoked event / вызываемое событие
    */
   readonly onKeydown = (event: KeyboardEvent): void => {
-    if (event.isComposing) {
-      return
-    }
-
     if (
-      isMetaKey(event)
-      || this.isMatch(event.key)
+      event.isComposing
+      || isMetaKey(event)
     ) {
       return
     }
@@ -96,6 +88,10 @@ export class InputCodeItemEvent extends DesignLifecycleAbstract {
         this.go().focusToNext()
         event.preventDefault()
         return
+    }
+
+    if (this.isMatch(event.key)) {
+      return
     }
 
     eventStopPropagation(event)
@@ -162,7 +158,9 @@ export class InputCodeItemEvent extends DesignLifecycleAbstract {
   protected isMatch(key?: string): boolean {
     return Boolean(
       this.props.match
-      && key?.match(this.props.match)
+      && key
+      && key.length === 1
+      && key.match(this.props.match)
     )
   }
 
@@ -182,32 +180,12 @@ export class InputCodeItemEvent extends DesignLifecycleAbstract {
    * Удаление значения.
    */
   protected backspace(): void {
-    if (
-      this.value().is()
-      && isDomRuntime()
-    ) {
-      this.clearBackspaceFrame()
-      this.backspaceFrameId = requestAnimationFrame(() => {
-        this.backspaceFrameId = undefined
+    if (this.value().is()) {
+      this.startAnimationFrame(() => {
         this.emits?.('backspace', this.getIndex())
       })
     }
 
     this.go().back()
-  }
-
-  /**
-   * Cancels the scheduled backspace animation frame if active.
-   *
-   * Отменяет запланированный кадр анимации backspace, если он активен.
-   */
-  protected clearBackspaceFrame(): void {
-    if (
-      this.backspaceFrameId !== undefined
-      && isDomRuntime()
-    ) {
-      cancelAnimationFrame(this.backspaceFrameId)
-      this.backspaceFrameId = undefined
-    }
   }
 }

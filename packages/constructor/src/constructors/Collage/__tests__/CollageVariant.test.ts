@@ -55,6 +55,7 @@ function createVariantContext(
 describe('CollageVariant', () => {
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
     vi.useRealTimers()
   })
 
@@ -250,18 +251,67 @@ describe('CollageVariant', () => {
       expect(resizeHorizontalSpy).toHaveBeenCalledTimes(1)
     })
 
-    it('should replace resize event listener cleanly when container element changes', () => {
+    it('should replace resize event listener cleanly when container element changes and disconnect on stop/unmount', () => {
+      const observeSpy = vi.fn()
+      const disconnectSpy = vi.fn()
+
+      class MockResizeObserver {
+        observe = observeSpy
+        unobserve = vi.fn()
+        disconnect = disconnectSpy
+      }
+
+      vi.stubGlobal('ResizeObserver', MockResizeObserver)
+
       const firstContainer = document.createElement('div')
       const secondContainer = document.createElement('div')
-      const { element, woven, variant } = createVariantContext({ variant: 'woven' }, firstContainer)
+      const { props, element, woven, variant } = createVariantContext({ variant: 'woven' }, firstContainer)
 
       vi.spyOn(woven, 'resize').mockImplementation(() => undefined)
 
       variant.update()
+      expect(observeSpy).toHaveBeenCalledTimes(1)
+      expect(observeSpy).toHaveBeenLastCalledWith(firstContainer)
+
+      // Calling update with the same container reuses registered resize event item
+      variant.update()
+      expect(observeSpy).toHaveBeenCalledTimes(1)
+      expect(disconnectSpy).not.toHaveBeenCalled()
+
+      // Replacing container removes previous event item and observes the new element
       element.value = secondContainer
-      expect(() => variant.update()).not.toThrow()
+      variant.update()
+      expect(disconnectSpy).toHaveBeenCalledTimes(1)
+      expect(observeSpy).toHaveBeenCalledTimes(2)
+      expect(observeSpy).toHaveBeenLastCalledWith(secondContainer)
+
+      // Switching to static variant stops and removes the resize event item
+      props.variant = 'standard'
+      variant.update()
+      expect(disconnectSpy).toHaveBeenCalledTimes(2)
+
+      // Re-enabling dynamic variant re-registers observer, then onUnmounted() stops all
+      props.variant = 'woven'
+      variant.update()
+      expect(observeSpy).toHaveBeenCalledTimes(3)
 
       variant.onUnmounted()
+      expect(disconnectSpy).toHaveBeenCalledTimes(3)
+    })
+
+    it('should execute safely in SSR runtime without DOM globals or timers', () => {
+      const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout')
+
+      vi.stubGlobal('window', undefined)
+      vi.stubGlobal('document', undefined)
+
+      const { variant } = createVariantContext({ variant: 'woven' }, undefined)
+
+      expect(() => variant.onMounted()).not.toThrow()
+      expect(() => variant.update()).not.toThrow()
+      expect(() => variant.updateByTime()).not.toThrow()
+      expect(() => variant.onUnmounted()).not.toThrow()
+      expect(setTimeoutSpy).not.toHaveBeenCalled()
     })
   })
 })

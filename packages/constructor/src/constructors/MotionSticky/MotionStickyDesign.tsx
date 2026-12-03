@@ -41,7 +41,9 @@ export class MotionStickyDesign<
   protected readonly item: MotionSticky
 
   /**
-   * Constructor
+   * Constructor.
+   *
+   * Конструктор.
    * @param name component name / название компонента
    * @param props properties / свойства
    * @param options list of additional parameters / список дополнительных параметров

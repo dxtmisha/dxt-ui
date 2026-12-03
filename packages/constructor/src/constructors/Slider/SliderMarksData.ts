@@ -170,8 +170,12 @@ export class SliderMarksData {
   toValue(percent: number): number {
     const min = this.minNumber
     const max = this.maxNumber
-    const step = this.stepNumber
 
+    if (max <= min) {
+      return min
+    }
+
+    const step = this.stepNumber
     const rawValue = ((max - min) / 100) * percent + min
     const stepValue = this.roundValue(Math.round((rawValue - min) / step) * step + min)
 

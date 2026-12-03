@@ -1,9 +1,6 @@
 // ai-none
 
-import {
-  DesignLifecycleAbstract,
-  isDomRuntime
-} from '@dxtmisha/functional'
+import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 
 import type { CollageElement } from './CollageElement'
 import type { CollageGrow } from './CollageGrow'
@@ -29,9 +26,6 @@ export class CollageMasonryVertical extends DesignLifecycleAbstract {
     return props?.variant === 'masonryVertical'
   }
 
-  /** Pending animation frame identifier / Идентификатор ожидающего кадра анимации */
-  protected animationFrameId?: number
-
   /**
    * Constructor for CollageMasonryVertical.
    *
@@ -52,13 +46,7 @@ export class CollageMasonryVertical extends DesignLifecycleAbstract {
    * Отменяет ожидающий кадр анимации, запланированный вызовом resize.
    */
   cancel(): void {
-    if (
-      this.animationFrameId !== undefined
-      && isDomRuntime()
-    ) {
-      cancelAnimationFrame(this.animationFrameId)
-      this.animationFrameId = undefined
-    }
+    this.stopAnimationFrame()
   }
 
   /**
@@ -76,15 +64,7 @@ export class CollageMasonryVertical extends DesignLifecycleAbstract {
    * Пересчитывает вертикальный плиточный макет, устанавливая коэффициенты роста по высоте содержимого элементов.
    */
   resize(): void {
-    if (!isDomRuntime()) {
-      return
-    }
-
-    this.cancel()
-
-    this.animationFrameId = requestAnimationFrame(() => {
-      this.animationFrameId = undefined
-
+    this.startAnimationFrame(() => {
       const elementItem = this.elementItem()
 
       if (!elementItem.is()) {

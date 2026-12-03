@@ -17,6 +17,7 @@ import { WindowStatusItem } from './basicTypes'
  * открытые окна.
  */
 export class WindowFlash {
+  /** Whether the clicked control belongs to this window / Принадлежит ли нажатый элемент управления этому окну */
   protected control: boolean = false
 
   /**

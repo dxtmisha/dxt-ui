@@ -26,8 +26,6 @@ import type { MaskElementInput } from './basicTypes'
  * Класс для работы с поведением при вводе данных
  */
 export class MaskData extends DesignLifecycleAbstract {
-  /** Pending animation frame ID for selection restoration / Идентификатор ожидающего кадра анимации для восстановления курсора */
-  protected animationFrame?: number
   /** Accumulated flag indicating whether buffered characters must be processed on next frame / Накопленный флаг необходимости обработки буфера на следующем кадре */
   protected pendingUpdateBuffer: boolean = false
 
@@ -128,50 +126,11 @@ export class MaskData extends DesignLifecycleAbstract {
   }
 
   /**
-   * Removes (deletes) selected input characters
-   *
-   * Удаляет выделенные символы ввода
-   * @param start start selection index/ индекс начала выделения
-   * @param end end selection index/ индекс конца выделения
-   * @param focus is element focused/ элемент в фокусе ли
-   */
-  pop(
-    start: number,
-    end: number = start,
-    focus = true
-  ): this {
-    if (
-      start >= 0
-      && end <= this.mask().maxLength.value
-    ) {
-      let quantity = this.mask().getQuantity(start, end)
-
-      if (focus) {
-        this.selection().setByMask(end)
-      }
-
-      while (quantity--) {
-        this.rubberTransition().reset()
-
-        this.character().pop()
-        this.character().shift(0)
-
-        this.selection().setShift(
-          this.rubber().pop(this.character().getFocus())
-        )
-      }
-
-      this.goSelection()
-    }
-
-    return this
-  }
-
-  /**
    * Resets all values or applies provided value
    *
    * Сбрасывает все значения или применяет переданное
-   * @param value new raw value to apply/ новое значение для применения
+   * @param value new raw value to apply / новое значение для применения
+   * @returns current instance / текущий экземпляр
    */
   reset(value = ''): this {
     this.character().reset()
@@ -189,11 +148,12 @@ export class MaskData extends DesignLifecycleAbstract {
    * Removes redundant characters for paste operation
    *
    * Удаляет лишние символы при вставке
-   * @param chars characters to insert/ вставляемые символы
+   * @param chars characters to insert / вставляемые символы
+   * @returns filtered characters / отфильтрованные символы
    */
-  extra(chars: string[]): string[] {
+  extra(chars: readonly string[]): string[] {
     if (this.character().is()) {
-      return chars
+      return [...chars]
     }
 
     const list = this.mask().item.value
@@ -209,7 +169,7 @@ export class MaskData extends DesignLifecycleAbstract {
             for (let indexChar = key; indexChar < data.length; indexChar++) {
               key++
 
-              if (data?.[indexChar]?.match(match)) {
+              if (data[indexChar]?.match(match)) {
                 break
               }
             }
@@ -260,13 +220,8 @@ export class MaskData extends DesignLifecycleAbstract {
     ) {
       this.pendingUpdateBuffer = this.pendingUpdateBuffer || updateBuffer
 
-      if (this.animationFrame !== undefined) {
-        cancelAnimationFrame(this.animationFrame)
-      }
-
-      this.animationFrame = requestAnimationFrame(() => {
+      this.startAnimationFrame(() => {
         const shouldUpdateBuffer = this.pendingUpdateBuffer
-        this.animationFrame = undefined
         this.pendingUpdateBuffer = false
 
         if (
@@ -294,18 +249,56 @@ export class MaskData extends DesignLifecycleAbstract {
    * Отменяет ожидающий кадр восстановления курсора при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    if (this.animationFrame !== undefined) {
-      cancelAnimationFrame(this.animationFrame)
-      this.animationFrame = undefined
-    }
+    this.stopAnimationFrame()
     this.pendingUpdateBuffer = false
+  }
+
+  /**
+   * Removes (deletes) selected input characters
+   *
+   * Удаляет выделенные символы ввода
+   * @param start start selection index / индекс начала выделения
+   * @param end end selection index / индекс конца выделения
+   * @param focus is element focused / элемент в фокусе ли
+   * @returns current instance / текущий экземпляр
+   */
+  pop(
+    start: number,
+    end: number = start,
+    focus = true
+  ): this {
+    if (
+      start >= 0
+      && end <= this.mask().maxLength.value
+    ) {
+      let quantity = this.mask().getQuantity(start, end)
+
+      if (focus) {
+        this.selection().setByMask(end)
+      }
+
+      while (quantity--) {
+        this.rubberTransition().reset()
+
+        this.character().pop()
+        this.character().shift(0)
+
+        this.selection().setShift(
+          this.rubber().pop(this.character().getFocus())
+        )
+      }
+
+      this.goSelection()
+    }
+
+    return this
   }
 
   /**
    * Processes buffered data if present and emits events
    *
    * Обрабатывает данные из буфера (если есть) и вызывает события
-   * @returns was buffer consumed/ был ли использован буфер
+   * @returns was buffer consumed / был ли использован буфер
    */
   protected goBuffer(): boolean {
     if (this.buffer().is()) {

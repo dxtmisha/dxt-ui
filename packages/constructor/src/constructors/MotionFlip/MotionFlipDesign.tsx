@@ -40,6 +40,8 @@ export class MotionFlipDesign<
 
   /**
    * Constructor
+   *
+   * Конструктор
    * @param name class name / название класса
    * @param props properties / свойства
    * @param options list of additional parameters / список дополнительных параметров

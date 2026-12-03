@@ -123,4 +123,42 @@ describe('InputCodeItemEvent', () => {
     await Promise.resolve()
     expect(emits).toHaveBeenCalledWith('paste', 0, '9876')
   })
+
+  it('should handle Backspace, ArrowLeft, ArrowRight, and ignore multi-character keys like F1 under alphanumeric match', () => {
+    const { mockValue, mockGo } = createMocks(true)
+    const emits = vi.fn()
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 88)
+
+    const eventHandler = new InputCodeItemEvent(
+      { index: 1, match: /[a-zA-Z0-9]/ },
+      () => mockGo,
+      () => mockValue,
+      emits
+    )
+
+    eventHandler.onKeydown(new KeyboardEvent('keydown', { key: 'Backspace' }))
+    expect(mockGo.back).toHaveBeenCalledTimes(1)
+
+    const leftEvent = new KeyboardEvent('keydown', { key: 'ArrowLeft' })
+    const leftPreventSpy = vi.spyOn(leftEvent, 'preventDefault')
+    eventHandler.onKeydown(leftEvent)
+    expect(mockGo.focusToPrevious).toHaveBeenCalledTimes(1)
+    expect(leftPreventSpy).toHaveBeenCalledTimes(1)
+
+    const rightEvent = new KeyboardEvent('keydown', { key: 'ArrowRight' })
+    const rightPreventSpy = vi.spyOn(rightEvent, 'preventDefault')
+    eventHandler.onKeydown(rightEvent)
+    expect(mockGo.focusToNext).toHaveBeenCalledTimes(1)
+    expect(rightPreventSpy).toHaveBeenCalledTimes(1)
+
+    const f1Event = new KeyboardEvent('keydown', { key: 'F1', cancelable: true })
+    const f1PreventSpy = vi.spyOn(f1Event, 'preventDefault')
+    eventHandler.onKeydown(f1Event)
+    expect(f1PreventSpy).toHaveBeenCalledTimes(1)
+
+    const validCharEvent = new KeyboardEvent('keydown', { key: 'A', cancelable: true })
+    const validCharPreventSpy = vi.spyOn(validCharEvent, 'preventDefault')
+    eventHandler.onKeydown(validCharEvent)
+    expect(validCharPreventSpy).not.toHaveBeenCalled()
+  })
 })

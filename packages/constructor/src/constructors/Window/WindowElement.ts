@@ -2,7 +2,7 @@
 
 import type { Ref } from 'vue'
 
-import { WindowClassesData } from './WindowClassesData'
+import type { WindowClassesData } from './WindowClassesData'
 
 /**
  * A class for working with elements.

@@ -58,6 +58,8 @@ export type TabsNavigationProps = TabsNavigationPropsBasic & TabsNavigationProps
  * Значение по умолчанию для свойства.
  */
 export const defaultsTabsNavigation = {
+  modelSelected: undefined,
+  selected: undefined,
   horizontalScrollBleed: true,
   horizontalScrollAlign: 'left' as const,
   ...{

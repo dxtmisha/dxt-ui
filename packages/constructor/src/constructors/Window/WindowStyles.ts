@@ -3,10 +3,10 @@
 import { watch } from 'vue'
 import { DesignLifecycleAbstract, type DesignName } from '@dxtmisha/functional'
 
-import { WindowElement } from './WindowElement'
-import { WindowCoordinates } from './WindowCoordinates'
-import { WindowPosition } from './WindowPosition'
-import { WindowOrigin } from './WindowOrigin'
+import type { WindowCoordinates } from './WindowCoordinates'
+import type { WindowElement } from './WindowElement'
+import type { WindowOrigin } from './WindowOrigin'
+import type { WindowPosition } from './WindowPosition'
 
 /**
  * Style management class.

@@ -1,12 +1,14 @@
 // ai-none
 
-import { h, mergeProps, type VNode } from 'vue'
+import { h, isVNode, mergeProps, type VNode } from 'vue'
 import {
   type ConstrBind,
   type ConstrEmit,
   type DesignComponents,
   type DesignName,
   executeFunction,
+  isFunction,
+  isObjectNotArray,
   type RawChildren,
   type RawSlots
 } from '@dxtmisha/functional'
@@ -82,12 +84,14 @@ export class ScrollbarInclude<Props extends ScrollbarPropsInclude = ScrollbarPro
     attrs: ConstrBind = {},
     tag: string = 'div'
   ): VNode[] {
+    const targetTag = tag || 'div'
+
     if (this.components) {
       const scrollbar = this.components.renderOne(
         'scrollbar',
         mergeProps(
           {
-            tag,
+            tag: targetTag,
             class: this.naming.getSubClass('scrollbar'),
             ...this.scrollbarEvents
           },
@@ -102,6 +106,26 @@ export class ScrollbarInclude<Props extends ScrollbarPropsInclude = ScrollbarPro
       }
     }
 
-    return [h(tag, attrs, executeFunction(slotsChildren) as RawChildren)]
+    return [h(targetTag, attrs, this.getFallbackChildren(slotsChildren))]
+  }
+
+  /**
+   * Resolves children for native HTML fallback element, unwrapping default slot when RawSlots is provided.
+   *
+   * Разрешает дочерние узлы для нативного запасного HTML-элемента, извлекая слот default при передаче RawSlots.
+   * @param slotsChildren sub-component slots or child nodes / слоты субкомпонента или дочерние узлы
+   * @returns normalized children for native element / нормализованные дочерние узлы для нативного элемента
+   */
+  protected getFallbackChildren(slotsChildren?: RawChildren | RawSlots): RawChildren {
+    if (
+      isObjectNotArray(slotsChildren)
+      && !isVNode(slotsChildren)
+      && 'default' in slotsChildren
+      && isFunction(slotsChildren.default)
+    ) {
+      return slotsChildren.default() as RawChildren
+    }
+
+    return executeFunction(slotsChildren) as RawChildren
   }
 }

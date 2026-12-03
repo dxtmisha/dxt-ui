@@ -178,4 +178,67 @@ describe('MotionTransformState', () => {
     expect(state.open.value).toBe(false)
     expect(element.dataset.open).toBe('none')
   })
+
+  it('should cancel pending fallback reset timer when reset() is called early (e.g. on transitionend)', () => {
+    vi.useFakeTimers()
+    const div = document.createElement('div')
+    const head = document.createElement('div')
+    head.focus = vi.fn()
+    document.body.append(div, head)
+
+    const mockElement = createElementMock({ element: div, head, animation: true })
+    const sizeMock = { update: vi.fn(), reset: vi.fn() } as unknown as MotionTransformSize
+    const tabIndexMock = { updateOldElement: vi.fn(), toggle: vi.fn() } as unknown as TabIndexInclude
+
+    const state = new MotionTransformState(
+      { open: false, clickOpen: true, animationShow: true },
+      () => mockElement,
+      () => sizeMock,
+      () => tabIndexMock
+    )
+
+    state.onMounted()
+    state.set(true, false)
+    state.set(false, true)
+    vi.advanceTimersToNextFrame()
+    vi.advanceTimersToNextFrame()
+
+    // Early transitionend invokes reset()
+    state.reset()
+    vi.advanceTimersToNextFrame()
+    expect(head.focus).toHaveBeenCalledTimes(1)
+
+    // Advancing past the 480ms fallback delay should not trigger reset() or focus() again
+    vi.advanceTimersByTime(600)
+    vi.advanceTimersToNextFrame()
+    expect(head.focus).toHaveBeenCalledTimes(1)
+
+    state.onUnmounted()
+    div.remove()
+    head.remove()
+  })
+
+  it('should cancel initial mount animation frame and nested transition frames via stopAll on unmount', () => {
+    vi.useFakeTimers()
+    const cancelFrameSpy = vi.spyOn(window, 'cancelAnimationFrame')
+    const element = document.createElement('div')
+    const mockElement = createElementMock({ element, animation: true })
+    const sizeMock = { update: vi.fn(), reset: vi.fn() } as unknown as MotionTransformSize
+    const tabIndexMock = { updateOldElement: vi.fn(), toggle: vi.fn() } as unknown as TabIndexInclude
+
+    const state = new MotionTransformState(
+      { open: true, animationShow: true },
+      () => mockElement,
+      () => sizeMock,
+      () => tabIndexMock
+    )
+
+    state.onMounted()
+    state.onUnmounted()
+
+    expect(cancelFrameSpy).toHaveBeenCalled()
+    vi.runAllTimers()
+    expect(state.open.value).toBe(false)
+    expect(sizeMock.update).not.toHaveBeenCalled()
+  })
 })

@@ -46,15 +46,12 @@ export class ScrollSticky extends DesignLogicAbstract<
   ScrollStickyProps,
   ScrollStickyConstructors
 > {
-  /** Scroll element reference / Ссылка на элемент прокрутки */
-  readonly scrollElement = ref<HTMLDivElement>()
-
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<ScrollStickyConstructors> = {
     scroll: {
       item: ScrollStickyScroll,
-      conditions: () => this.props.visible !== false,
-      canCreate: () => this.props.visible !== false,
+      conditions: () => ScrollStickyScroll.is(this.props),
+      canCreate: () => ScrollStickyScroll.is(this.props),
       parameters: () => [
         this.props,
         this.element,
@@ -69,7 +66,9 @@ export class ScrollSticky extends DesignLogicAbstract<
   }
 
   /**
-   * Constructor
+   * Constructor.
+   *
+   * Конструктор.
    * @param props input data / входные данные
    * @param element input element / элемент ввода
    * @param naming component naming helper / помощник именования компонента
@@ -101,12 +100,18 @@ export class ScrollSticky extends DesignLogicAbstract<
       onUpdated(async () => {
         await nextTick()
 
-        if (this.isMounted.value) {
+        if (
+          this.isMounted.value
+          && this.scope?.active
+        ) {
           this.onResize()
         }
       })
     }
   }
+
+  /** Scroll element reference / Ссылка на элемент прокрутки */
+  readonly scrollElement = ref<HTMLDivElement>()
 
   /**
    * Recalculates the scroll width via the active scroll coordinator.

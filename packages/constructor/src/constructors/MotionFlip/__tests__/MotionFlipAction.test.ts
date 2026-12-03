@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { MotionFlipAction } from '../MotionFlipAction'
 import type { MotionFlipElement } from '../MotionFlipElement'
@@ -182,5 +183,34 @@ describe('MotionFlipAction', () => {
     expect(rafCallbacks.size).toBe(0)
     expect(elementManager.resetStatus).toHaveBeenCalledTimes(2)
     expect(items.reset).toHaveBeenCalledTimes(2)
+  })
+
+  it('should cancel pending animation frame on consecutive go() calls and via DesignLifecycleAbstract.stopAll()', () => {
+    const { action } = createDependencies({ auto: false }, true)
+
+    action.go()
+    expect(rafCallbacks.size).toBe(1)
+
+    // Calling go() again cancels the first pending frame before scheduling a new one
+    action.go()
+    expect(rafCallbacks.size).toBe(1)
+    expect(globalThis.cancelAnimationFrame).toHaveBeenCalledWith(1)
+
+    // stopAll() cancels active frame directly through DesignLifecycleAbstract
+    action.stopAll()
+    expect(rafCallbacks.size).toBe(0)
+    expect(globalThis.cancelAnimationFrame).toHaveBeenCalledWith(2)
+  })
+
+  it('should skip starting FLIP animation if component becomes disabled or unmounted during async update callback', async () => {
+    const props: MotionFlipProps = { auto: false, disabled: false }
+    const { action, items } = createDependencies(props, true)
+
+    await action.update(async () => {
+      props.disabled = true
+    })
+
+    expect(items.init).toHaveBeenCalledTimes(1)
+    expect(rafCallbacks.size).toBe(0)
   })
 })

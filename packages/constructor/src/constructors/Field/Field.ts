@@ -258,20 +258,20 @@ export class Field extends DesignLogicAbstract<
   }
 
   /**
-   * Get ARIA describedby attribute.
+   * Values for the CSS classes.
    *
-   * Получить атрибут ARIA describedby.
-   * @returns describedby string / строка describedby
+   * Значения для CSS-классов.
+   * @returns object with CSS classes / объект с CSS-классами
    */
-  get describedby(): string {
-    const list: string[] = [
-      this.callInstance('prefix', item => item.describedby, ''),
-      this.callInstance('suffix', item => item.describedby, ''),
-      this.callInstance('fieldLabel', item => item.id, ''),
-      this.i('fieldMessage').id
-    ]
+  get classes(): ConstrClassObject {
+    const fieldElement = this.i('fieldElement')
 
-    return list.filter(Boolean).join(' ')
+    return {
+      [this.naming.getStatusClass('cancel')]: FieldIcons.isCancel(this.props),
+      [this.naming.getStatusClass('suffix')]: SuffixInclude.is(this.props, this.slots),
+      [this.naming.getStatusClass('warning')]: fieldElement.isWarning(),
+      [this.naming.getStatusClass('validation')]: fieldElement.isValidation()
+    }
   }
 
   /**
@@ -308,19 +308,21 @@ export class Field extends DesignLogicAbstract<
   }
 
   /**
-   * Values for the CSS classes.
+   * Get ARIA describedby attribute.
    *
-   * Значения для CSS-классов.
-   * @returns object with CSS classes / объект с CSS-классами
+   * Получить атрибут ARIA describedby.
+   * @returns describedby string / строка describedby
    */
-  get classes(): ConstrClassObject {
-    const fieldElement = this.i('fieldElement')
+  get describedby(): string {
+    const list: string[] = [
+      this.callInstance('prefix', item => item.describedby, ''),
+      this.callInstance('suffix', item => item.describedby, ''),
+      FieldElement.isClassic(this.props)
+        ? this.callInstance('fieldLabel', item => item.id, '')
+        : '',
+      this.i('fieldMessage').id
+    ]
 
-    return {
-      [this.naming.getStatusClass('cancel')]: FieldIcons.isCancel(this.props),
-      [this.naming.getStatusClass('suffix')]: SuffixInclude.is(this.props, this.slots),
-      [this.naming.getStatusClass('warning')]: fieldElement.isWarning(),
-      [this.naming.getStatusClass('validation')]: fieldElement.isValidation()
-    }
+    return list.filter(Boolean).join(' ')
   }
 }

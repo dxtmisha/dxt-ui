@@ -13,6 +13,7 @@ const cleanups: Array<() => void> = []
 afterEach(() => {
   cleanups.splice(0).reverse().forEach(unmount => unmount())
   vi.restoreAllMocks()
+  vi.useRealTimers()
 })
 
 const RippleStub = defineComponent({
@@ -136,6 +137,7 @@ describe('Slider (Full Component Integration)', () => {
   })
 
   it('supports pointer dragging, pointercancel/blur cancellation, and unmount listener cleanup', async () => {
+    vi.useFakeTimers()
     const removeListenerSpy = vi.spyOn(window, 'removeEventListener')
     const { container, emitsSpy, exposed, unmount } = mountSlider({
       min: 0,
@@ -169,7 +171,7 @@ describe('Slider (Full Component Integration)', () => {
 
     // Move to 75% (clientX = 150 -> value = 75) coalesced via requestAnimationFrame
     window.dispatchEvent(new MouseEvent('mousemove', { clientX: 150 }))
-    await new Promise(resolve => requestAnimationFrame(resolve))
+    vi.advanceTimersByTime(16)
     await nextTick()
     expect(exposed.getValue()).toBe(75)
 

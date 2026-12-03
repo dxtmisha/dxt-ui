@@ -90,10 +90,11 @@ export class SliderMarks {
       this.props.magnet
       && data
     ) {
+      const length = data.length
       let nearestMark = targetValue
       let minimumDifference = Infinity
 
-      for (let index = 0; index < data.length; index++) {
+      for (let index = 0; index < length; index++) {
         const markItem = data[index]
 
         if (markItem) {

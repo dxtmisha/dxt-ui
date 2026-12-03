@@ -93,12 +93,14 @@ export class DraggableWrapperPosition {
 
       this.square().prepare()
 
+      const list = classes.getList()
+
       for (const element of item.get()) {
         element.classList.remove(
-          classes.getList().active,
-          classes.getList().selection,
-          classes.getList().selectionMore,
-          classes.getList().return
+          list.active,
+          list.selection,
+          list.selectionMore,
+          list.return
         )
       }
 
@@ -119,12 +121,14 @@ export class DraggableWrapperPosition {
     this.resetDrop()
     this.square()?.reset()
 
+    const list = classes.getList()
+
     for (const element of item?.get() ?? []) {
       element.classList.remove(
-        classes.getList().active,
-        classes.getList().selection,
-        classes.getList().selectionMore,
-        classes.getList().return
+        list.active,
+        list.selection,
+        list.selectionMore,
+        list.return
       )
     }
 

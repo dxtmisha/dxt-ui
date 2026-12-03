@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1Window`](../../src/components/Ui/Window), [`Window`](../../../constructor/src/constructors/Window)
 - **Демо / Целевой URL:** `http://localhost:3000/component-window`
 - **Материалы:** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T08:44:42Z`
+- **Дата тестирования (UTC):** `2026-12-03T15:16:54Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
 - **Покрытие тест-кейсов:** 27 / 27 (`100%`)
 - **Итог:** **27 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — после добавления `min-width: 0` и `max-width: 100%` в `Window/style.scss` все 27 сценариев рендеринга, интерактивности, оверлеев (`modal`/`menu`/`widthMatch`), вложенных стеков LIFO, граничных случаев, адаптивности на всех разрешениях, доступности и событийного трекинга пройдены полностью (`ssrStatus: 200`, `0` ошибок консоли, `overflowX: false`).
@@ -79,3 +79,4 @@
 1. **Ограничение ширины `--staticMode` и flex-элементов в `Window/style.scss`:** Добавление `min-width: 0; max-width: 100%;` на модификатор `&--staticMode` и `min-width: 0` на `&__body`, `&__group`, `&__context` устранило горизонтальное переполнение на `768×1024`, `375×812` и `320×568` (`overflowX: false`, `offenders: []`), при этом сохранив пресеты ширины десктопных модальных окон (`768px`) и `widthMatch` (`614px`).
 2. **Устойчивость жизненного цикла, событий и SSR (`TC-INT-006`, `TC-LOG-001`):** Цикл `v-if` (`beforeLen: 328` -> `unmountedLen: 303` -> `remountedLen: 328`) полностью восстанавливает DOM без остаточного `inert` и утечек, `ssrStatus: 200` и событийный трекинг (`id: window--ui-10227, open: true`) работают стабильно.
 3. **Безопасность и чистота рантайма (`TC-BND-007`, `TC-LOG-001`):** При прогоне не зафиксировано ни одной ошибки или предупреждения (`consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`, `networkErrors: []`, `dialogs: []`, `badImgs: 0`). Примечание: в статическом XSS-снимке `hasEscapedPayloadText: false`, так как XSS-строка рендерится внутри открываемого по кнопке окна `Long, Unicode & XSS Content Window` (`TC-BND-007`).
+4. **Повторная регрессионная проверка (`2026-12-03T15:16:54Z`, `DesignLifecycleAbstract` + P1):** В Headless Chrome подтверждены оба исправления `WindowStatic` — динамическое переключение `staticMode` (`false -> true` + `resize` -> `false`, `.d1-window--staticMode`: `5 -> 6 -> 5`) и открытие/закрытие модального окна по `Escape` (`data-status="open"`: `5 -> 6 -> 5`), 4 вьюпорта (`overflowX: false`) и чистая консоль (`0` ошибок/предупреждений Vue).

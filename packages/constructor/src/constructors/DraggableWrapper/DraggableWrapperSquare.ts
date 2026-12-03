@@ -1,7 +1,7 @@
 // ai-none
 
 import { ref } from 'vue'
-import type { DesignName } from '@dxtmisha/functional'
+import { type DesignName, isArray, isString } from '@dxtmisha/functional'
 
 import type { DraggableWrapperClassesData } from './DraggableWrapperClassesData'
 import type { DraggableWrapperProps } from './props'
@@ -202,11 +202,11 @@ export class DraggableWrapperSquare {
 
     if (classes) {
       if (
-        Array.isArray(classes)
+        isArray(classes)
         && classes.length > 0
       ) {
         return classes
-      } else if (typeof classes === 'string') {
+      } else if (isString(classes)) {
         return classes.trim().split(/\s+/)
       }
     }

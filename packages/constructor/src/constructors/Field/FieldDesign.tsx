@@ -76,88 +76,6 @@ export class FieldDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties object / объект экспонируемых свойств
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
-   * Improvement of the obtained list of classes.
-   *
-   * Доработка полученного списка классов.
-   * @returns partial classes map / частичная карта классов
-   */
-  protected initClasses(): Partial<CLASSES> {
-    return {
-      main: this.item.classes,
-      ...{
-        // :classes [!] System label / Системная метка
-        body: this.naming.getSubClass('body'),
-        bodyInput: this.naming.getSubClass('body__input'),
-        bodyTitle: this.naming.getSubClass('body__title'),
-        bodyTitleLabel: this.naming.getSubClass('body__title__label'),
-        bodyTitleLabelText: this.naming.getSubClass('body__title__label__text'),
-        bodyScoreboard: this.naming.getSubClass('body__scoreboard'),
-        bodyScoreboardLeft: this.naming.getSubClass('body__scoreboard__left'),
-        bodyScoreboardRight: this.naming.getSubClass('body__scoreboard__right'),
-        bodyScoreboardSpace: this.naming.getSubClass('body__scoreboard__space'),
-        bodyScoreboardInput: this.naming.getSubClass('body__scoreboard__input'),
-        bodyBorder: this.naming.getSubClass('body__border'),
-        required: this.naming.getSubClass('required')
-        // :classes [!] System label / Системная метка
-      }
-    } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles map / карта стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
-  }
-
-  /**
-   * A method for rendering the core Field element.
-   *
-   * Метод для рендеринга основного элемента Field.
-   * @returns virtual node for rendering / виртуальный узел для рендеринга
-   */
-  protected initRender(): VNode {
-    const fieldElement = this.item.i('fieldElement')
-    const children: VNode[] = []
-
-    if (FieldElement.isClassic(this.props)) {
-      children.push(...this.item.callInstance('fieldLabel', item => item.render(this.slots), []))
-    }
-
-    children.push(
-      ...this.renderBody(),
-      ...this.item.i('fieldMessage').render()
-    )
-
-    return h(
-      fieldElement.tag,
-      mergeProps(
-        this.getAttrs(),
-        {
-          ref: this.element,
-          class: this.classes?.value.main,
-          style: this.styles?.value,
-          for: fieldElement.forId
-        }
-      ),
-      children
-    )
-  }
-
-  /**
    * Generates body element as VNode array.
    *
    * Генерирует тело элемента в виде массива VNode.
@@ -363,5 +281,87 @@ export class FieldDesign<
    */
   readonly renderBodyBorder = (): VNode => {
     return h('span', this.getKeyClass('bodyBorder'))
+  }
+
+  /**
+   * Initialization of all the necessary properties for work.
+   *
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed properties object / объект экспонируемых свойств
+   */
+  protected initExpose(): EXPOSE {
+    return {} as EXPOSE
+  }
+
+  /**
+   * Improvement of the obtained list of classes.
+   *
+   * Доработка полученного списка классов.
+   * @returns partial classes map / частичная карта классов
+   */
+  protected initClasses(): Partial<CLASSES> {
+    return {
+      main: this.item.classes,
+      ...{
+        // :classes [!] System label / Системная метка
+        body: this.naming.getSubClass('body'),
+        bodyInput: this.naming.getSubClass('body__input'),
+        bodyTitle: this.naming.getSubClass('body__title'),
+        bodyTitleLabel: this.naming.getSubClass('body__title__label'),
+        bodyTitleLabelText: this.naming.getSubClass('body__title__label__text'),
+        bodyScoreboard: this.naming.getSubClass('body__scoreboard'),
+        bodyScoreboardLeft: this.naming.getSubClass('body__scoreboard__left'),
+        bodyScoreboardRight: this.naming.getSubClass('body__scoreboard__right'),
+        bodyScoreboardSpace: this.naming.getSubClass('body__scoreboard__space'),
+        bodyScoreboardInput: this.naming.getSubClass('body__scoreboard__input'),
+        bodyBorder: this.naming.getSubClass('body__border'),
+        required: this.naming.getSubClass('required')
+        // :classes [!] System label / Системная метка
+      }
+    } as Partial<CLASSES>
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns styles map / карта стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
+  }
+
+  /**
+   * A method for rendering the core Field element.
+   *
+   * Метод для рендеринга основного элемента Field.
+   * @returns virtual node for rendering / виртуальный узел для рендеринга
+   */
+  protected initRender(): VNode {
+    const fieldElement = this.item.i('fieldElement')
+    const children: VNode[] = []
+
+    if (FieldElement.isClassic(this.props)) {
+      children.push(...this.item.callInstance('fieldLabel', item => item.render(this.slots), []))
+    }
+
+    children.push(
+      ...this.renderBody(),
+      ...this.item.i('fieldMessage').render()
+    )
+
+    return h(
+      fieldElement.tag,
+      mergeProps(
+        this.getAttrs(),
+        {
+          ref: this.element,
+          class: this.classes?.value.main,
+          style: this.styles?.value,
+          for: fieldElement.forId
+        }
+      ),
+      children
+    )
   }
 }

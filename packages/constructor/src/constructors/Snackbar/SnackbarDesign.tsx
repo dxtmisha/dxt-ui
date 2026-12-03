@@ -2,7 +2,8 @@ import { h, mergeProps, toRaw, type VNode } from 'vue'
 import {
   type ConstrOptions,
   type ConstrStyles,
-  DesignConstructorAbstract
+  DesignConstructorAbstract,
+  isString
 } from '@dxtmisha/functional'
 
 import { Snackbar } from './Snackbar'
@@ -75,6 +76,79 @@ export class SnackbarDesign<
   }
 
   /**
+   * Renders the list of notification wrapper elements.
+   *
+   * Рендерит список элементов-обёрток уведомлений.
+   * @returns list of virtual nodes / список виртуальных узлов
+   */
+  readonly renderData = (): VNode[] => {
+    const children: VNode[] = []
+
+    this.item.i('data').item.value.forEach(
+      item => children.push(h(
+        item.highPriority ? 'aside' : 'div',
+        {
+          'key': item.value,
+          'class': {
+            [this.classes?.value.item ?? 'item']: true,
+            [this.classes?.value.priority ?? 'priority']: Boolean(item.highPriority)
+          },
+          'data-snackbar-item': item.value
+        },
+        this.renderItem(item)
+      ))
+    )
+
+    return children
+  }
+
+  /**
+   * Renders an individual notification item using a custom component or the connected `snackbarItem` component.
+   *
+   * Рендерит отдельный элемент уведомления через пользовательский компонент или подключённый компонент `snackbarItem`.
+   * @param item notification configuration object / объект конфигурации уведомления
+   * @returns virtual node or undefined / виртуальный узел или undefined
+   */
+  readonly renderItem = (item: SnackbarValue): VNode | undefined => {
+    const props = mergeProps(
+      item.data ?? {},
+      {
+        value: item.value,
+        onClose: this.item.onClose
+      }
+    )
+
+    if (item.component) {
+      return isString(item.component)
+        ? h(item.component, props)
+        : h(toRaw(item.component), props)
+    }
+
+    return this.components?.renderOne(
+      'snackbarItem',
+      props,
+      undefined,
+      item.value
+    )
+  }
+
+  /**
+   * Renders the priority separator element when at least one high-priority item exists.
+   *
+   * Рендерит элемент-разделитель по приоритету при наличии хотя бы одного приоритетного уведомления.
+   * @returns list of virtual nodes / список виртуальных узлов
+   */
+  readonly renderSpace = (): VNode[] => {
+    if (this.item.i('data').isPriority()) {
+      return [
+        h('div', this.getKeyClass('space'))
+      ]
+    }
+
+    return []
+  }
+
+  /**
    * Initialization of all the necessary properties for work.
    *
    * Инициализация всех необходимых свойств для работы.
@@ -144,79 +218,6 @@ export class SnackbarDesign<
           ]
         )
       )
-    }
-
-    return []
-  }
-
-  /**
-   * Renders the list of notification wrapper elements.
-   *
-   * Рендерит список элементов-обёрток уведомлений.
-   * @returns list of virtual nodes / список виртуальных узлов
-   */
-  readonly renderData = (): VNode[] => {
-    const children: VNode[] = []
-
-    this.item.i('data').item.value.forEach(
-      item => children.push(h(
-        item.highPriority ? 'aside' : 'div',
-        {
-          'key': item.value,
-          'class': {
-            [this.classes?.value.item ?? 'item']: true,
-            [this.classes?.value.priority ?? 'priority']: Boolean(item.highPriority)
-          },
-          'data-snackbar-item': item.value
-        },
-        this.renderItem(item)
-      ))
-    )
-
-    return children
-  }
-
-  /**
-   * Renders an individual notification item using a custom component or the connected `snackbarItem` component.
-   *
-   * Рендерит отдельный элемент уведомления через пользовательский компонент или подключённый компонент `snackbarItem`.
-   * @param item notification configuration object / объект конфигурации уведомления
-   * @returns virtual node or undefined / виртуальный узел или undefined
-   */
-  readonly renderItem = (item: SnackbarValue): VNode | undefined => {
-    const props = mergeProps(
-      item.data ?? {},
-      {
-        value: item.value,
-        onClose: this.item.onClose
-      }
-    )
-
-    if (item.component) {
-      return typeof item.component === 'string'
-        ? h(item.component, props)
-        : h(toRaw(item.component), props)
-    }
-
-    return this.components?.renderOne(
-      'snackbarItem',
-      props,
-      undefined,
-      item.value
-    )
-  }
-
-  /**
-   * Renders the priority separator element when at least one high-priority item exists.
-   *
-   * Рендерит элемент-разделитель по приоритету при наличии хотя бы одного приоритетного уведомления.
-   * @returns list of virtual nodes / список виртуальных узлов
-   */
-  readonly renderSpace = (): VNode[] => {
-    if (this.item.i('data').isPriority()) {
-      return [
-        h('div', this.getKeyClass('space'))
-      ]
     }
 
     return []

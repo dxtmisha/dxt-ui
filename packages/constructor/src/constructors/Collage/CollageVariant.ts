@@ -40,9 +40,6 @@ export class CollageVariant extends DesignLifecycleAbstract {
   /** Timeout identifier for debounced layout updates / Идентификатор таймера для отложенных обновлений макета */
   protected timeoutResize?: ReturnType<typeof setTimeout>
 
-  /** Container element resize event listener controller / Контроллер слушателя событий изменения размера элемента контейнера */
-  protected eventResize?: EventItem<HTMLElement, Event>
-
   /**
    * Constructor for CollageVariant.
    *
@@ -81,17 +78,17 @@ export class CollageVariant extends DesignLifecycleAbstract {
 
       if (element) {
         if (
-          this.eventResize
-          && this.eventResize.getElement() !== element
+          this.hasEventItem('resize')
+          && this.getEventItem('resize')?.getElement() !== element
         ) {
-          this.eventResize.stop()
-          this.eventResize = undefined
+          this.removeEventItem('resize')
         }
 
-        if (!this.eventResize) {
-          this.eventResize = new EventItem(element, ['resize'], this.updateByTime)
-          this.eventResize.start()
-        }
+        this.registerEventItem(
+          'resize',
+          () => new EventItem(element, ['resize'], this.updateByTime),
+          true
+        )
       }
 
       this.resize()
@@ -143,7 +140,7 @@ export class CollageVariant extends DesignLifecycleAbstract {
    * Останавливает наблюдатели, слушатели изменения размера, таймеры и эффекты макета при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatch()
+    this.stopAll()
     this.stopEvents()
   }
 
@@ -200,10 +197,7 @@ export class CollageVariant extends DesignLifecycleAbstract {
    * Останавливает слушатели событий, очищает активные таймеры и сбрасывает модификации макета вариантов.
    */
   protected stopEvents(): void {
-    if (this.eventResize) {
-      this.eventResize.stop()
-      this.eventResize = undefined
-    }
+    this.removeEventItem('resize')
 
     this.clearTimeoutResize()
     this.woven()?.reset()

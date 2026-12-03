@@ -18,10 +18,6 @@ const TRANSITION_END_TIMEOUT_MS = 1024
 export class MotionAxisElement extends DesignLifecycleAbstract {
   /** Map of standard slide CSS class names for different states / Карта стандартных имён CSS-классов слайдов для различных состояний */
   protected readonly classStatus: MotionAxisClassStatus
-  /** Reactive state indicating if start of transition has occurred / Реактивное состояние, указывающее, произошел ли старт перехода */
-  protected readonly start = ref<boolean>(false)
-  /** Reactive state indicating if active transition motion is running / Реактивное состояние, указывающее, запущено ли движение перехода */
-  protected readonly move = ref<boolean>(false)
 
   /** Active fallback timeout identifier / Идентификатор активного резервного таймаута */
   protected timeoutId?: ReturnType<typeof setTimeout>
@@ -49,14 +45,10 @@ export class MotionAxisElement extends DesignLifecycleAbstract {
     }
   }
 
-  /**
-   * Cleans up pending transition listeners and timers on unmount.
-   *
-   * Очищает ожидающие слушатели переходов и таймеры при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.clearEvent()
-  }
+  /** Reactive state indicating if start of transition has occurred / Реактивное состояние, указывающее, произошел ли старт перехода */
+  protected readonly start = ref<boolean>(false)
+  /** Reactive state indicating if active transition motion is running / Реактивное состояние, указывающее, запущено ли движение перехода */
+  protected readonly move = ref<boolean>(false)
 
   /**
    * Checks if the element is an active slide.
@@ -80,26 +72,6 @@ export class MotionAxisElement extends DesignLifecycleAbstract {
   }
 
   /**
-   * Returns the start state.
-   *
-   * Возвращает состояние старта.
-   * @returns start activation status / статус активации старта
-   */
-  getStart(): boolean {
-    return this.start.value
-  }
-
-  /**
-   * Returns the move state.
-   *
-   * Возвращает состояние движения.
-   * @returns move activation status / статус активации движения
-   */
-  getMove(): boolean {
-    return this.move.value
-  }
-
-  /**
    * Returns a list of all classes by status.
    *
    * Возвращает список всех классов по статусу.
@@ -118,6 +90,26 @@ export class MotionAxisElement extends DesignLifecycleAbstract {
   getElementPreparation(): HTMLDivElement | null | undefined {
     return this.element.value
       ?.querySelector<HTMLDivElement>(`.${this.classStatus.preparation}`)
+  }
+
+  /**
+   * Returns the move state.
+   *
+   * Возвращает состояние движения.
+   * @returns move activation status / статус активации движения
+   */
+  getMove(): boolean {
+    return this.move.value
+  }
+
+  /**
+   * Returns the start state.
+   *
+   * Возвращает состояние старта.
+   * @returns start activation status / статус активации старта
+   */
+  getStart(): boolean {
+    return this.start.value
   }
 
   /**
@@ -144,6 +136,66 @@ export class MotionAxisElement extends DesignLifecycleAbstract {
     if (scrollElement) {
       scrollElement.classList.remove(this.getClassScrollHidden())
     }
+  }
+
+  /**
+   * Clears active transitionend listener and fallback timeout.
+   *
+   * Очищает активный слушатель transitionend и резервный таймаут.
+   */
+  clearEvent(): void {
+    if (this.timeoutId !== undefined) {
+      clearTimeout(this.timeoutId)
+      this.timeoutId = undefined
+    }
+
+    if (this.stopListener) {
+      this.stopListener()
+      this.stopListener = undefined
+    }
+  }
+
+  /**
+   * Activates event listeners for animation end.
+   *
+   * Активизирует события прослушивания окончания анимации.
+   * @param callback event listener / прослушивать события
+   */
+  initEvent(callback: () => void): void {
+    const element = this.element.value
+
+    this.clearEvent()
+
+    if (element) {
+      const go = (): void => {
+        if (this.move.value) {
+          this.clearEvent()
+          this.toStop()
+          callback()
+        }
+      }
+      const listener = (event: TransitionEvent): void => {
+        if (this.isTransitionend(event)) {
+          go()
+        }
+      }
+
+      this.timeoutId = setTimeout(go, TRANSITION_END_TIMEOUT_MS)
+      this.stopListener = () => {
+        element.removeEventListener('transitionend', listener)
+      }
+
+      element.addEventListener('transitionend', listener)
+    }
+  }
+
+  /**
+   * Cleans up pending transition listeners and timers on unmount.
+   *
+   * Очищает ожидающие слушатели переходов и таймеры при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.clearEvent()
   }
 
   /**
@@ -183,57 +235,6 @@ export class MotionAxisElement extends DesignLifecycleAbstract {
   }
 
   /**
-   * Activates event listeners for animation end.
-   *
-   * Активизирует события прослушивания окончания анимации.
-   * @param callback event listener / прослушивать события
-   */
-  initEvent(callback: () => void): void {
-    const element = this.element.value
-
-    this.clearEvent()
-
-    if (element) {
-      const go = (): void => {
-        if (this.move.value) {
-          this.clearEvent()
-          this.toStop()
-          callback()
-        }
-      }
-      const listener = (event: TransitionEvent): void => {
-        if (this.isTransitionend(event)) {
-          go()
-        }
-      }
-
-      this.timeoutId = setTimeout(go, TRANSITION_END_TIMEOUT_MS)
-      this.stopListener = () => {
-        element.removeEventListener('transitionend', listener)
-      }
-
-      element.addEventListener('transitionend', listener)
-    }
-  }
-
-  /**
-   * Clears active transitionend listener and fallback timeout.
-   *
-   * Очищает активный слушатель transitionend и резервный таймаут.
-   */
-  clearEvent(): void {
-    if (this.timeoutId !== undefined) {
-      clearTimeout(this.timeoutId)
-      this.timeoutId = undefined
-    }
-
-    if (this.stopListener) {
-      this.stopListener()
-      this.stopListener = undefined
-    }
-  }
-
-  /**
    * Checks if the current transitionend event matches key axis transformation.
    *
    * Проверка соответствия события transitionend ключевому преобразованию осей.
@@ -243,17 +244,6 @@ export class MotionAxisElement extends DesignLifecycleAbstract {
   protected isTransitionend(event: TransitionEvent): boolean {
     return ['transform', 'translate', 'scale'].indexOf(event.propertyName) !== -1
       && this.isActive(event.target as HTMLElement | null)
-  }
-
-  /**
-   * Returns class names by status.
-   *
-   * Возвращает названия классов по статусу.
-   * @param status status name / название статуса
-   * @returns formatted CSS class string / строка отформатированного CSS-класса
-   */
-  protected getClassStatusItem(status?: string): string {
-    return this.naming.getSubClass(`slide${status ? `--${status}` : ''}`)
   }
 
   /**
@@ -274,6 +264,17 @@ export class MotionAxisElement extends DesignLifecycleAbstract {
    */
   protected getClassScrollHidden(): string {
     return this.naming.getSubClass('scroll--hidden')
+  }
+
+  /**
+   * Returns class names by status.
+   *
+   * Возвращает названия классов по статусу.
+   * @param status status name / название статуса
+   * @returns formatted CSS class string / строка отформатированного CSS-класса
+   */
+  protected getClassStatusItem(status?: string): string {
+    return this.naming.getSubClass(`slide${status ? `--${status}` : ''}`)
   }
 
   /**

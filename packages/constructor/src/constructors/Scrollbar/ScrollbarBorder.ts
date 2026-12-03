@@ -28,19 +28,13 @@ export class ScrollbarBorder extends DesignLifecycleAbstract {
    * @param props properties / свойства
    * @returns true if border tracking is active / true, если отслеживание границ активно
    */
-  static is(props?: ScrollbarProps): boolean {
+  static is(props?: Readonly<ScrollbarProps>): boolean {
     return Boolean(
       props?.divider
       || props?.dividerTop
       || props?.dividerBottom
     )
   }
-
-  /** Event item for scroll synchronization / Элемент события для синхронизации скролла */
-  protected event?: EventItem<HTMLElement, Event>
-
-  /** Event item for resize monitoring / Элемент события для отслеживания изменения размера */
-  protected eventResize?: EventItem<HTMLElement, Event>
 
   /** Top boundary state / Состояние верхней границы */
   protected top?: boolean
@@ -53,7 +47,7 @@ export class ScrollbarBorder extends DesignLifecycleAbstract {
    *
    * Конструктор класса ScrollbarBorder.
    * @param props properties / свойства
-   * @param element input element / элемент ввода
+   * @param element scrollable container element / элемент контейнера скролла
    * @param emits the function is called when an event is triggered / функция вызывается, когда срабатывает событие
    */
   constructor(
@@ -82,7 +76,7 @@ export class ScrollbarBorder extends DesignLifecycleAbstract {
   /** Callback after component unmounting / Обработчик после демонтирования компонента */
   override readonly onUnmounted = (): void => {
     this.stop()
-    this.stopWatch()
+    this.stopAll()
   }
 
   /**
@@ -110,21 +104,27 @@ export class ScrollbarBorder extends DesignLifecycleAbstract {
       return
     }
 
-    if (this.event) {
-      this.event.setElement(element).start()
+    if (this.hasEventItem('scroll')) {
+      this.getEventItem<HTMLElement, Event>('scroll')?.setElement(element).start()
     } else {
-      this.event = new EventItem<HTMLElement, Event>(element, ['scroll-sync', 'resize'], this.on)
-        .start()
+      this.registerEventItem(
+        'scroll',
+        () => new EventItem<HTMLElement, Event>(element, ['scroll-sync', 'resize'], this.on),
+        true
+      )
     }
 
     const firstChild = element.children?.[0]
 
     if (firstChild instanceof HTMLElement) {
-      if (this.eventResize) {
-        this.eventResize.setElement(firstChild).start()
+      if (this.hasEventItem('resize')) {
+        this.getEventItem<HTMLElement, Event>('resize')?.setElement(firstChild).start()
       } else {
-        this.eventResize = new EventItem<HTMLElement, Event>(firstChild, ['resize'], this.on)
-          .start()
+        this.registerEventItem(
+          'resize',
+          () => new EventItem<HTMLElement, Event>(firstChild, ['resize'], this.on),
+          true
+        )
       }
     } else {
       this.stopResize()
@@ -139,12 +139,7 @@ export class ScrollbarBorder extends DesignLifecycleAbstract {
    * Остановка слежения за изменениями скролла.
    */
   stop(): void {
-    if (this.event) {
-      this.event.stop()
-      this.event = undefined
-    }
-
-    this.stopResize()
+    this.stopEventAll()
 
     if (
       this.top !== undefined
@@ -289,9 +284,6 @@ export class ScrollbarBorder extends DesignLifecycleAbstract {
    * Остановка слежения за изменениями размера.
    */
   protected stopResize(): void {
-    if (this.eventResize) {
-      this.eventResize.stop()
-      this.eventResize = undefined
-    }
+    this.removeEventItem('resize')
   }
 }

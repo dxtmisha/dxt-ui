@@ -92,94 +92,17 @@ export class FieldInclude extends ComponentIncludeAbstract<
 
     return {
       ...super.getAttrs(attrs),
+      ...getObjectNoUndefined({
+        isValue: value?.is(),
+        value: value?.item.value,
+        cancelShow: value?.boolean,
 
-      isValue: value?.is(),
-      value: value?.item.value,
-      cancelShow: value?.boolean,
+        counter: value?.length,
 
-      counter: value?.length,
-
-      disabledPrevious: arrow?.disabledPrevious,
-      disabledNext: arrow?.disabledNext
+        disabledPrevious: arrow?.disabledPrevious,
+        disabledNext: arrow?.disabledNext
+      })
     }
-  }
-
-  /**
-   * Translates internal component states into direct HTML/VNode bindings.
-   *
-   * Преобразует внутренние состояния компонента в прямые привязки HTML/VNode.
-   * @returns merged binding attributes / объединенные атрибуты привязки
-   */
-  protected override toBinds(): Partial<ConstrBind<FieldPropsBasic>> {
-    const props = this.getProps()
-
-    return mergeProps(
-      getObjectNoUndefined({
-        // Status
-        focus: props.focus,
-        selected: props.selected,
-        readonly: props.readonly,
-        disabled: props.disabled,
-        warning: props.warning,
-
-        loading: props.loading,
-        forceShowMessage: props.forceShowMessage,
-        hasHtmlCode: props.hasHtmlCode,
-
-        // Value
-        id: props.id,
-        label: props.label,
-        labelId: props.labelId,
-        prefix: props.prefix,
-        prefixId: props.prefixId,
-        suffix: props.suffix,
-        suffixId: props.suffixId,
-        caption: props.caption,
-        captionDecorative: props.captionDecorative,
-        helperMessage: props.helperMessage,
-        helperId: props.helperId,
-        warningMessage: props.warningMessage,
-        warningId: props.warningId,
-        validationId: props.validationId,
-        counterId: props.counterId,
-
-        required: props.required,
-
-        detail: props.detail,
-
-        // Style
-        cancel: props.cancel,
-        counterShow: props.counterShow,
-
-        icon: props.icon,
-        iconTurn: props.iconTurn,
-        iconHide: props.iconHide,
-        iconDir: props.iconDir,
-        iconPalette: props.iconPalette,
-        iconTrailing: props.iconTrailing,
-        iconTrailingTurnOnly: props.iconTrailingTurnOnly,
-        iconTrailingDirOnly: props.iconTrailingDirOnly,
-        iconTrailingPalette: props.iconTrailingPalette,
-        iconAttrs: props.iconAttrs,
-
-        align: props.align,
-
-        arrowCarousel: this.arrow?.().isCarousel() ?? props.arrow === 'carousel',
-        arrowStepper: this.arrow?.().isStepper() ?? props.arrow === 'stepper',
-        arrowAlign: this.arrow?.().align() ?? props.arrowAlign,
-
-        isSkeleton: props.isSkeleton,
-        textCancel: props.textCancel,
-
-        fieldLabelAttrs: props.fieldLabelAttrs,
-        fieldMessageAttrs: props.fieldMessageAttrs,
-        fieldCounterAttrs: props.fieldCounterAttrs,
-
-        onClick: this.on,
-        onKeydown: this.onKeydown
-      }),
-      super.toBinds()
-    ) as Partial<ConstrBind<FieldPropsBasic>>
   }
 
   /**
@@ -264,5 +187,84 @@ export class FieldInclude extends ComponentIncludeAbstract<
       this.on(event as unknown as MouseEvent, options ?? {} as EventClickValue)
       event.preventDefault()
     }
+  }
+
+  /**
+   * Translates internal component states into direct HTML/VNode bindings.
+   *
+   * Преобразует внутренние состояния компонента в прямые привязки HTML/VNode.
+   * @returns merged binding attributes / объединенные атрибуты привязки
+   */
+  protected override toBinds(): Partial<ConstrBind<FieldPropsBasic>> {
+    const props = this.getProps()
+    const arrow = this.arrow?.()
+
+    return mergeProps(
+      getObjectNoUndefined({
+        // Status
+        focus: props.focus,
+        selected: props.selected,
+        readonly: props.readonly,
+        disabled: props.disabled,
+        warning: props.warning,
+
+        loading: props.loading,
+        forceShowMessage: props.forceShowMessage,
+        hasHtmlCode: props.hasHtmlCode,
+
+        // Value
+        id: props.id,
+        label: props.label,
+        labelId: props.labelId,
+        prefix: props.prefix,
+        prefixId: props.prefixId,
+        suffix: props.suffix,
+        suffixId: props.suffixId,
+        caption: props.caption,
+        captionDecorative: props.captionDecorative,
+        helperMessage: props.helperMessage,
+        helperId: props.helperId,
+        warningMessage: props.warningMessage,
+        warningId: props.warningId,
+        validationId: props.validationId,
+        counterId: props.counterId,
+
+        required: props.required,
+
+        detail: props.detail,
+
+        // Style
+        cancel: props.cancel,
+        counterShow: props.counterShow,
+
+        icon: props.icon,
+        iconTurn: props.iconTurn,
+        iconHide: props.iconHide,
+        iconDir: props.iconDir,
+        iconPalette: props.iconPalette,
+        iconTrailing: props.iconTrailing,
+        iconTrailingTurnOnly: props.iconTrailingTurnOnly,
+        iconTrailingDirOnly: props.iconTrailingDirOnly,
+        iconTrailingPalette: props.iconTrailingPalette,
+        iconAttrs: props.iconAttrs,
+
+        align: props.align,
+
+        arrowCarousel: arrow?.isCarousel() ?? props.arrow === 'carousel',
+        arrowStepper: arrow?.isStepper() ?? props.arrow === 'stepper',
+        arrowAlign: arrow?.align() ?? props.arrowAlign,
+
+        isSkeleton: props.isSkeleton,
+        textCancel: props.textCancel,
+
+        fieldLabelAttrs: props.fieldLabelAttrs,
+        fieldMessageAttrs: props.fieldMessageAttrs,
+        fieldCounterAttrs: props.fieldCounterAttrs,
+
+        onClick: this.on,
+        onKeydown: this.onKeydown
+      }),
+      super.toBinds()
+    ) as Partial<ConstrBind<FieldPropsBasic>>
   }
 }

@@ -14,6 +14,16 @@ import type { SelectableAreaSquare } from './SelectableAreaSquare'
 
 import type { SelectableAreaProps } from './props'
 
+/** Set of DOM event types that terminate an active square drag / Набор типов DOM-событий, завершающих активное перетаскивание квадрата */
+const DRAG_END_EVENTS: ReadonlySet<string> = /* #__PURE__ */ new Set([
+  'mouseup',
+  'contextmenu',
+  'blur',
+  'touchend',
+  'touchcancel',
+  'pointercancel'
+])
+
 /**
  * Class managing selectable area event bindings.
  *
@@ -22,9 +32,6 @@ import type { SelectableAreaProps } from './props'
 export class SelectableAreaEvents extends DesignLifecycleAbstract {
   /** Active listener flag / Флаг активности слушателей */
   protected isListeners = false
-
-  /** Pending animation frame identifier for move updates / Идентификатор ожидающего кадра анимации для обновлений перемещения */
-  protected moveFrame?: number
 
   /** Latest pointer coordinates queued for the next animation frame / Последние координаты указателя в очереди на следующий кадр анимации */
   protected pendingClient?: ImageCoordinator
@@ -84,7 +91,7 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
    * @returns check result / результат проверки
    */
   isEnd(event: Event): boolean {
-    return ['mouseup', 'contextmenu', 'blur', 'touchend', 'touchcancel'].includes(event.type)
+    return DRAG_END_EVENTS.has(event.type)
   }
 
   /**
@@ -109,7 +116,7 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
       return
     }
 
-    const target = event.target as HTMLElement
+    const target = event.target
     const classesData = this.classes()
     const click = classesData.findClick(target)
 
@@ -163,7 +170,7 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
       || key === ' '
       || key === 'Space'
     ) {
-      const target = event.target as HTMLElement
+      const target = event.target
       const classesData = this.classes()
       const item = classesData.findItem(target)
       const value = item?.dataset?.value
@@ -204,7 +211,7 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
 
     const classesData = this.classes()
 
-    if (!classesData.isMain(event.target as HTMLElement)) {
+    if (!classesData.isMain(event.target)) {
       return
     }
 
@@ -285,6 +292,7 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
     window.addEventListener('touchmove', this.onMousemove, { passive: false })
     window.addEventListener('touchend', this.onMousemove, { passive: false })
     window.addEventListener('touchcancel', this.onMousemove, { passive: false })
+    window.addEventListener('pointercancel', this.onMousemove)
   }
 
   /**
@@ -306,6 +314,7 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
     window.removeEventListener('touchmove', this.onMousemove)
     window.removeEventListener('touchend', this.onMousemove)
     window.removeEventListener('touchcancel', this.onMousemove)
+    window.removeEventListener('pointercancel', this.onMousemove)
   }
 
   /**
@@ -314,11 +323,7 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
    * Отменяет ожидающий кадр анимации без применения накопленных координат.
    */
   protected cancelMoveFrame(): void {
-    if (this.moveFrame !== undefined) {
-      cancelAnimationFrame(this.moveFrame)
-      this.moveFrame = undefined
-    }
-
+    this.stopAnimationFrame()
     this.pendingClient = undefined
   }
 
@@ -328,7 +333,6 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
    * Применяет отложенные координаты указателя к помощникам квадрата и выбора элементов.
    */
   protected readonly flushMove = (): void => {
-    this.moveFrame = undefined
     const client = this.pendingClient
     this.pendingClient = undefined
 
@@ -357,9 +361,27 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
    * Отменяет ожидающий кадр анимации и синхронно применяет последние накопленные координаты.
    */
   protected flushPendingMove(): void {
-    if (this.moveFrame !== undefined) {
-      cancelAnimationFrame(this.moveFrame)
+    if (this.animationFrameStops?.length) {
+      this.stopAnimationFrame()
       this.flushMove()
+    }
+  }
+
+  /**
+   * Queues pointer coordinates update for the next animation frame.
+   *
+   * Ставит обновление координат указателя в очередь на следующий кадр анимации.
+   * @param client pointer coordinates / координаты указателя
+   */
+  protected scheduleMove(client: ImageCoordinator): void {
+    this.pendingClient = client
+
+    if (!this.animationFrameStops?.length) {
+      if (typeof requestAnimationFrame === 'function') {
+        this.startAnimationFrame(this.flushMove, true)
+      } else {
+        this.flushMove()
+      }
     }
   }
 
@@ -382,24 +404,6 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
       this.item().selectionByMeta(value)
     } else {
       this.item().selectionByClick(value)
-    }
-  }
-
-  /**
-   * Queues pointer coordinates update for the next animation frame.
-   *
-   * Ставит обновление координат указателя в очередь на следующий кадр анимации.
-   * @param client pointer coordinates / координаты указателя
-   */
-  protected scheduleMove(client: ImageCoordinator): void {
-    this.pendingClient = client
-
-    if (this.moveFrame === undefined) {
-      if (typeof requestAnimationFrame === 'function') {
-        this.moveFrame = requestAnimationFrame(this.flushMove)
-      } else {
-        this.flushMove()
-      }
     }
   }
 }

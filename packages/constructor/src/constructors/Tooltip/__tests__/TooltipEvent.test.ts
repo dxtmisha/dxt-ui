@@ -168,5 +168,36 @@ describe('TooltipEvent', () => {
       expect(mockOpen.toggle).not.toHaveBeenCalled()
       expect(mockOpen.noHide).not.toHaveBeenCalled()
     })
+    it('should cancel pending deferred animation frames on unmount and per-channel replacement', () => {
+      const queuedFrames = new Map<number, FrameRequestCallback>()
+      let nextFrameId = 10
+
+      vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+        const id = nextFrameId++
+        queuedFrames.set(id, callback)
+        return id
+      })
+      const cancelFrameSpy = vi.fn((id: number) => {
+        queuedFrames.delete(id)
+      })
+      vi.stubGlobal('cancelAnimationFrame', cancelFrameSpy)
+
+      // Rapid double click cancels only the first click frame
+      tooltipEvent.onClick()
+      tooltipEvent.onClick()
+      expect(cancelFrameSpy).toHaveBeenCalledWith(10)
+
+      // Mouseover schedules an independent frame without cancelling the pending click frame
+      const control = document.createElement('div')
+      mockClasses.findControlByTarget.mockReturnValue(control)
+      tooltipEvent.onMouseover({ target: control } as unknown as MouseEvent)
+      expect(cancelFrameSpy).not.toHaveBeenCalledWith(11)
+
+      // Unmount cancels all remaining registered frames via stopAnimationFrame()
+      tooltipEvent.onUnmounted()
+      expect(cancelFrameSpy).toHaveBeenCalledWith(11)
+      expect(cancelFrameSpy).toHaveBeenCalledWith(12)
+      expect(queuedFrames.size).toBe(0)
+    })
   })
 })

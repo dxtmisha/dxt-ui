@@ -42,6 +42,40 @@ const handleMotionAxisEvent = (options: MotionAxisEmitOptions): void => {
   recordEvent('motionAxis', options)
 }
 
+const standardSlides = [
+  { value: 'slide1', label: 'Slide 1' },
+  { value: 'slide2', label: 'Slide 2' },
+  { value: 'slide3', label: 'Slide 3' }
+] as const
+
+const heightSlides = [
+  { value: 'short', label: 'Short Slide' },
+  { value: 'medium', label: 'Medium Slide' },
+  { value: 'tall', label: 'Tall Slide' }
+] as const
+
+const accessibleSlides = [
+  { value: 'step1', label: 'Step 1: Overview' },
+  { value: 'step2', label: 'Step 2: Details' }
+] as const
+
+const numericSlides = [
+  { value: '0', label: 'Key 0' },
+  { value: '1', label: 'Key 1' },
+  { value: '2', label: 'Key 2' }
+] as const
+
+const boundaryContentSlides = [
+  { value: 'empty', label: 'Empty Slide' },
+  { value: 'whitespace', label: 'Whitespace Slide' },
+  { value: 'unicode', label: 'Unicode & Escaped Text' }
+] as const
+
+const narrowSlides = [
+  { value: 'long', label: 'Long & Unbroken Text' },
+  { value: 'compact', label: 'Compact Text' }
+] as const
+
 const selectedAxisX = ref<string>('slide1')
 const selectedAxisY = ref<string>('slide1')
 const selectedAxisZ = ref<string>('slide1')
@@ -85,12 +119,6 @@ const initialDynamicSlides: DemoDynamicSlide[] = [
 const dynamicSlides = ref<DemoDynamicSlide[]>([...initialDynamicSlides])
 const selectedDynamic = ref<MotionAxisSelectedValue>('alpha')
 const dynamicCounter = ref<number>(3)
-
-const dynamicSlideChips = computed(() =>
-  dynamicSlides.value.map(slide => ({
-    value: slide.key,
-    label: slide.label
-  })))
 
 const dynamicSlideKeys = computed<string[]>(() =>
   dynamicSlides.value.map(slide => slide.key))
@@ -146,17 +174,19 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
 <template>
   <DemoLinkBlack/>
   <D1Page label="Motion Axis">
-    <D1Section>
+    <D1Section class="demo-motion-axis-page">
       <D1Group label="Axis X (Horizontal Slide - Default)">
-        <D1ChipGroup
-          v-model:selected="selectedAxisX"
-          :readonly="false"
-          :list="[
-            { value: 'slide1', label: 'Slide 1' },
-            { value: 'slide2', label: 'Slide 2' },
-            { value: 'slide3', label: 'Slide 3' }
-          ]"
-        />
+        <DemoFlex>
+          <D1Button
+            v-for="slide in standardSlides"
+            :key="slide.value"
+            :label="slide.label"
+            :primary="selectedAxisX === slide.value"
+            :outline="selectedAxisX !== slide.value"
+            size="sm"
+            @click="selectedAxisX = slide.value"
+          />
+        </DemoFlex>
         <D1MotionAxis :selected="selectedAxisX" axis="x">
           <template #slide1>
             <span>Slide 1 Content: Standard horizontal layout.</span>
@@ -172,15 +202,17 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
       </D1Group>
 
       <D1Group label="Axis Y (Vertical Slide)">
-        <D1ChipGroup
-          v-model:selected="selectedAxisY"
-          :readonly="false"
-          :list="[
-            { value: 'slide1', label: 'Slide 1' },
-            { value: 'slide2', label: 'Slide 2' },
-            { value: 'slide3', label: 'Slide 3' }
-          ]"
-        />
+        <DemoFlex>
+          <D1Button
+            v-for="slide in standardSlides"
+            :key="slide.value"
+            :label="slide.label"
+            :primary="selectedAxisY === slide.value"
+            :outline="selectedAxisY !== slide.value"
+            size="sm"
+            @click="selectedAxisY = slide.value"
+          />
+        </DemoFlex>
         <D1MotionAxis :selected="selectedAxisY" axis="y">
           <template #slide1>
             <span>Slide 1 (Vertical Y-axis transition)</span>
@@ -196,15 +228,17 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
       </D1Group>
 
       <D1Group label="Axis Z (Depth Fade / Scale)">
-        <D1ChipGroup
-          v-model:selected="selectedAxisZ"
-          :readonly="false"
-          :list="[
-            { value: 'slide1', label: 'Slide 1' },
-            { value: 'slide2', label: 'Slide 2' },
-            { value: 'slide3', label: 'Slide 3' }
-          ]"
-        />
+        <DemoFlex>
+          <D1Button
+            v-for="slide in standardSlides"
+            :key="slide.value"
+            :label="slide.label"
+            :primary="selectedAxisZ === slide.value"
+            :outline="selectedAxisZ !== slide.value"
+            size="sm"
+            @click="selectedAxisZ = slide.value"
+          />
+        </DemoFlex>
         <D1MotionAxis :selected="selectedAxisZ" axis="z">
           <template #slide1>
             <span>Slide 1 (Z-axis scale and fade transition)</span>
@@ -264,15 +298,17 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
             @click="dynamicDirection = 'back'"
           />
         </DemoFlex>
-        <D1ChipGroup
-          v-model:selected="selectedDirectionDynamic"
-          :readonly="false"
-          :list="[
-            { value: 'slide1', label: 'Slide 1' },
-            { value: 'slide2', label: 'Slide 2' },
-            { value: 'slide3', label: 'Slide 3' }
-          ]"
-        />
+        <DemoFlex>
+          <D1Button
+            v-for="slide in standardSlides"
+            :key="slide.value"
+            :label="slide.label"
+            :primary="selectedDirectionDynamic === slide.value"
+            :outline="selectedDirectionDynamic !== slide.value"
+            size="sm"
+            @click="selectedDirectionDynamic = slide.value"
+          />
+        </DemoFlex>
         <D1MotionAxis
           :selected="selectedDirectionDynamic"
           :axis="dynamicAxis"
@@ -290,15 +326,17 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
         </D1MotionAxis>
         <DemoValue label="Config" :value="`${dynamicAxis} / ${dynamicDirection} / ${selectedDirectionDynamic}`"/>
 
-        <D1ChipGroup
-          v-model:selected="selectedDirectionNext"
-          :readonly="false"
-          :list="[
-            { value: 'slide1', label: 'Next: Slide 1' },
-            { value: 'slide2', label: 'Next: Slide 2' },
-            { value: 'slide3', label: 'Next: Slide 3' }
-          ]"
-        />
+        <DemoFlex>
+          <D1Button
+            v-for="slide in standardSlides"
+            :key="slide.value"
+            :label="`Next: ${slide.label}`"
+            :primary="selectedDirectionNext === slide.value"
+            :outline="selectedDirectionNext !== slide.value"
+            size="sm"
+            @click="selectedDirectionNext = slide.value"
+          />
+        </DemoFlex>
         <D1MotionAxis :selected="selectedDirectionNext" direction="next">
           <template #slide1>
             <span>Fixed direction="next" — Slide 1</span>
@@ -311,15 +349,17 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
           </template>
         </D1MotionAxis>
 
-        <D1ChipGroup
-          v-model:selected="selectedDirectionBack"
-          :readonly="false"
-          :list="[
-            { value: 'slide1', label: 'Back: Slide 1' },
-            { value: 'slide2', label: 'Back: Slide 2' },
-            { value: 'slide3', label: 'Back: Slide 3' }
-          ]"
-        />
+        <DemoFlex>
+          <D1Button
+            v-for="slide in standardSlides"
+            :key="slide.value"
+            :label="`Back: ${slide.label}`"
+            :primary="selectedDirectionBack === slide.value"
+            :outline="selectedDirectionBack !== slide.value"
+            size="sm"
+            @click="selectedDirectionBack = slide.value"
+          />
+        </DemoFlex>
         <D1MotionAxis :selected="selectedDirectionBack" direction="back">
           <template #slide1>
             <span>Fixed direction="back" — Slide 1</span>
@@ -334,15 +374,17 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
       </D1Group>
 
       <D1Group label="Animation Height">
-        <D1ChipGroup
-          v-model:selected="selectedHeight"
-          :readonly="false"
-          :list="[
-            { value: 'short', label: 'Short Slide' },
-            { value: 'medium', label: 'Medium Slide' },
-            { value: 'tall', label: 'Tall Slide' }
-          ]"
-        />
+        <DemoFlex>
+          <D1Button
+            v-for="slide in heightSlides"
+            :key="slide.value"
+            :label="slide.label"
+            :primary="selectedHeight === slide.value"
+            :outline="selectedHeight !== slide.value"
+            size="sm"
+            @click="selectedHeight = slide.value"
+          />
+        </DemoFlex>
         <D1MotionAxis :selected="selectedHeight" animation-height>
           <template #short>
             <p>Short content. Only a single line.</p>
@@ -366,15 +408,17 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
       </D1Group>
 
       <D1Group label="In DOM Rendering (inDom)">
-        <D1ChipGroup
-          v-model:selected="selectedInDom"
-          :readonly="false"
-          :list="[
-            { value: 'slide1', label: 'Slide 1' },
-            { value: 'slide2', label: 'Slide 2' },
-            { value: 'slide3', label: 'Slide 3' }
-          ]"
-        />
+        <DemoFlex>
+          <D1Button
+            v-for="slide in standardSlides"
+            :key="slide.value"
+            :label="slide.label"
+            :primary="selectedInDom === slide.value"
+            :outline="selectedInDom !== slide.value"
+            size="sm"
+            @click="selectedInDom = slide.value"
+          />
+        </DemoFlex>
         <D1MotionAxis :selected="selectedInDom" in-dom>
           <template #slide1>
             <span>Slide 1 (Always rendered in DOM)</span>
@@ -410,15 +454,17 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
             @click="toggleInDomSlide('slide3')"
           />
         </DemoFlex>
-        <D1ChipGroup
-          v-model:selected="selectedInDomSlide"
-          :readonly="false"
-          :list="[
-            { value: 'slide1', label: 'Slide 1' },
-            { value: 'slide2', label: 'Slide 2' },
-            { value: 'slide3', label: 'Slide 3' }
-          ]"
-        />
+        <DemoFlex>
+          <D1Button
+            v-for="slide in standardSlides"
+            :key="slide.value"
+            :label="slide.label"
+            :primary="selectedInDomSlide === slide.value"
+            :outline="selectedInDomSlide !== slide.value"
+            size="sm"
+            @click="selectedInDomSlide = slide.value"
+          />
+        </DemoFlex>
         <D1MotionAxis :selected="selectedInDomSlide" :in-dom-slide="inDomSlideList">
           <template #slide1>
             <span>Selective Slide 1</span>
@@ -555,11 +601,17 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
             @click="resetDynamicSlides"
           />
         </DemoFlex>
-        <D1ChipGroup
-          v-model:selected="selectedDynamic"
-          :readonly="false"
-          :list="dynamicSlideChips"
-        />
+        <DemoFlex>
+          <D1Button
+            v-for="slide in dynamicSlides"
+            :key="slide.key"
+            :label="slide.label"
+            :primary="selectedDynamic === slide.key"
+            :outline="selectedDynamic !== slide.key"
+            size="sm"
+            @click="selectedDynamic = slide.key"
+          />
+        </DemoFlex>
         <D1MotionAxis v-model:selected="selectedDynamic">
           <template
             v-for="slide in dynamicSlides"
@@ -577,15 +629,18 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
       </D1Group>
 
       <D1Group label="Accessibility & Live Region">
-        <D1ChipGroup
-          v-model:selected="selectedAccessible"
-          :readonly="false"
-          aria-label="Accessible step selector"
-          :list="[
-            { value: 'step1', label: 'Step 1: Overview' },
-            { value: 'step2', label: 'Step 2: Details' }
-          ]"
-        />
+        <DemoFlex role="group" aria-label="Accessible step selector">
+          <D1Button
+            v-for="slide in accessibleSlides"
+            :key="slide.value"
+            :label="slide.label"
+            :primary="selectedAccessible === slide.value"
+            :outline="selectedAccessible !== slide.value"
+            :aria-pressed="selectedAccessible === slide.value"
+            size="sm"
+            @click="selectedAccessible = slide.value"
+          />
+        </DemoFlex>
         <D1MotionAxis
           :selected="selectedAccessible"
           role="region"
@@ -638,15 +693,17 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
         </D1MotionAxis>
         <DemoValue label="Missing/Empty Selected" :value="selectedBoundaryMissing"/>
 
-        <D1ChipGroup
-          v-model:selected="selectedNumericKey"
-          :readonly="false"
-          :list="[
-            { value: '0', label: 'Key 0' },
-            { value: '1', label: 'Key 1' },
-            { value: '2', label: 'Key 2' }
-          ]"
-        />
+        <DemoFlex>
+          <D1Button
+            v-for="slide in numericSlides"
+            :key="slide.value"
+            :label="slide.label"
+            :primary="selectedNumericKey === slide.value"
+            :outline="selectedNumericKey !== slide.value"
+            size="sm"
+            @click="selectedNumericKey = slide.value"
+          />
+        </DemoFlex>
         <D1MotionAxis v-model:selected="selectedNumericKey">
           <template #0>
             <span>Slide key "0" with numeric zero content: 0</span>
@@ -660,15 +717,17 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
         </D1MotionAxis>
         <DemoValue label="Numeric Key" :value="selectedNumericKey"/>
 
-        <D1ChipGroup
-          v-model:selected="selectedBoundaryContent"
-          :readonly="false"
-          :list="[
-            { value: 'empty', label: 'Empty Slide' },
-            { value: 'whitespace', label: 'Whitespace Slide' },
-            { value: 'unicode', label: 'Unicode & Escaped Text' }
-          ]"
-        />
+        <DemoFlex>
+          <D1Button
+            v-for="slide in boundaryContentSlides"
+            :key="slide.value"
+            :label="slide.label"
+            :primary="selectedBoundaryContent === slide.value"
+            :outline="selectedBoundaryContent !== slide.value"
+            size="sm"
+            @click="selectedBoundaryContent = slide.value"
+          />
+        </DemoFlex>
         <D1MotionAxis :selected="selectedBoundaryContent">
           <template #empty/>
           <template #whitespace>
@@ -679,14 +738,17 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
           </template>
         </D1MotionAxis>
 
-        <D1ChipGroup
-          v-model:selected="selectedNarrow"
-          :readonly="false"
-          :list="[
-            { value: 'long', label: 'Long & Unbroken Text' },
-            { value: 'compact', label: 'Compact Text' }
-          ]"
-        />
+        <DemoFlex>
+          <D1Button
+            v-for="slide in narrowSlides"
+            :key="slide.value"
+            :label="slide.label"
+            :primary="selectedNarrow === slide.value"
+            :outline="selectedNarrow !== slide.value"
+            size="sm"
+            @click="selectedNarrow = slide.value"
+          />
+        </DemoFlex>
         <DemoBox class="demo-motion-axis-page__narrow-box">
           <D1MotionAxis :selected="selectedNarrow" animation-height>
             <template #long>
@@ -743,15 +805,17 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
       </D1Group>
 
       <D1Group label="Events">
-        <D1ChipGroup
-          v-model:selected="selectedEvents"
-          :readonly="false"
-          :list="[
-            { value: 'slide1', label: 'Slide 1' },
-            { value: 'slide2', label: 'Slide 2' },
-            { value: 'slide3', label: 'Slide 3' }
-          ]"
-        />
+        <DemoFlex>
+          <D1Button
+            v-for="slide in standardSlides"
+            :key="slide.value"
+            :label="slide.label"
+            :primary="selectedEvents === slide.value"
+            :outline="selectedEvents !== slide.value"
+            size="sm"
+            @click="selectedEvents = slide.value"
+          />
+        </DemoFlex>
         <D1MotionAxis
           :selected="selectedEvents"
           @update:selected="(value) => recordEvent('update:selected', value)"

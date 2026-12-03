@@ -61,14 +61,25 @@ describe('ListSearch', () => {
       expect(search.highlight.value).toBe('fallback')
     })
 
-    it('handles undefined and non-string runtime inputs safely without throwing', () => {
+    it('handles undefined, numeric 0/false/null strings, and non-string runtime inputs safely', () => {
       const search = new ListSearch({})
 
       search.set(undefined)
       expect(search.item.value).toBeUndefined()
 
-      search.set(123 as unknown as string)
+      search.set(123)
       expect(search.item.value).toBeUndefined()
+
+      search.set('0')
+      expect(search.item.value).toBe('0')
+      expect(search.highlight.value).toBe('0')
+      expect(search.is()).toBe(true)
+
+      search.set('false')
+      expect(search.item.value).toBe('false')
+
+      search.set('null')
+      expect(search.item.value).toBe('null')
     })
 
     it('preserves Unicode, Cyrillic, Vietnamese diacritics, and special regex characters', () => {

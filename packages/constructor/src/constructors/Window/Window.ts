@@ -5,8 +5,8 @@ import {
   type ConstrEmit,
   type ConstrItems,
   type DesignComp,
-  type DesignName,
-  DesignLogicAbstract
+  DesignLogicAbstract,
+  type DesignName
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -177,7 +177,7 @@ export class Window extends DesignLogicAbstract<
         this.props,
         () => this.i('classesData'),
         () => this.i('open'),
-        () => this.i('staticMode'),
+        () => this.callInstance('staticMode', item => item),
         () => this.i('teleport')
       ]
     },
@@ -374,6 +374,20 @@ export class Window extends DesignLogicAbstract<
   }
 
   /**
+   * Returns the list of available classes.
+   *
+   * Возвращает список доступных классов.
+   * @returns classes object / объект классов
+   */
+  get classes(): ConstrClassObject {
+    return {
+      [this.i('classesData').getId()]: true,
+      [this.naming.getStatusClass('staticMode')]: this.callInstance('staticMode', item => item.item.value, false),
+      [this.naming.getStatusClass('embedded')]: Boolean(this.props.embedded)
+    }
+  }
+
+  /**
    * Returns data for managing slot data.
    *
    * Возвращает данные для управления данными слотами.
@@ -403,20 +417,6 @@ export class Window extends DesignLogicAbstract<
           open.item.value
         )
       }
-    }
-  }
-
-  /**
-   * Returns the list of available classes.
-   *
-   * Возвращает список доступных классов.
-   * @returns classes object / объект классов
-   */
-  get classes(): ConstrClassObject {
-    return {
-      [this.i('classesData').getId()]: true,
-      [this.naming.getStatusClass('staticMode')]: this.callInstance('staticMode', item => item.item.value, false),
-      [this.naming.getStatusClass('embedded')]: Boolean(this.props.embedded)
     }
   }
 

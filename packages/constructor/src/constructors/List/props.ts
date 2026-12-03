@@ -115,6 +115,8 @@ export type ListProps = ListPropsBasic & ListPropsToken
  * Значение по умолчанию для свойства.
  */
 export const defaultsList = {
+  focus: undefined,
+  selected: undefined,
   keyLabel: 'label',
   keyValue: 'value',
   tag: 'div',

@@ -15,9 +15,6 @@ import type { MotionAxisSelectedValue } from './basicTypes'
  * Предоставляет инструменты для последовательной навигации и поиска ключей слайдов.
  */
 export class MotionAxisSlides {
-  /** Reactive list of slide keys / Реактивный список ключей слайдов */
-  readonly item = ref<string[]>([])
-
   /**
    * Constructor for initializing slide list managers.
    *
@@ -31,6 +28,9 @@ export class MotionAxisSlides {
   ) {
     this.update()
   }
+
+  /** Reactive list of slide keys / Реактивный список ключей слайдов */
+  readonly item = ref<string[]>([])
 
   /**
    * Returns reactive slide keys list reference.
@@ -71,19 +71,6 @@ export class MotionAxisSlides {
   }
 
   /**
-   * Finds index of a slide key in the slide key list.
-   *
-   * Находит индекс ключа слайда в списке ключей слайдов.
-   * @param selected selected item key / ключ выбранного элемента
-   * @returns slide index or -1 if not found / индекс слайда или -1, если не найден
-   */
-  findIndex(
-    selected: MotionAxisSelectedValue = this.status().get()
-  ): number {
-    return this.item.value.findIndex(item => item === selected)
-  }
-
-  /**
    * Manually adds a slide key to the list.
    *
    * Вручную добавляет ключ слайда в список.
@@ -91,15 +78,6 @@ export class MotionAxisSlides {
    */
   add(key: string): void {
     this.item.value.push(key)
-  }
-
-  /**
-   * Resets and clears the slide list.
-   *
-   * Сбрасывает и очищает список слайдов.
-   */
-  reset(): void {
-    this.item.value = []
   }
 
   /**
@@ -113,5 +91,27 @@ export class MotionAxisSlides {
     } else {
       this.item.value = []
     }
+  }
+
+  /**
+   * Resets and clears the slide list.
+   *
+   * Сбрасывает и очищает список слайдов.
+   */
+  reset(): void {
+    this.item.value = []
+  }
+
+  /**
+   * Finds index of a slide key in the slide key list.
+   *
+   * Находит индекс ключа слайда в списке ключей слайдов.
+   * @param selected selected item key / ключ выбранного элемента
+   * @returns slide index or -1 if not found / индекс слайда или -1, если не найден
+   */
+  findIndex(
+    selected: MotionAxisSelectedValue = this.status().get()
+  ): number {
+    return this.item.value.findIndex(item => item === selected)
   }
 }

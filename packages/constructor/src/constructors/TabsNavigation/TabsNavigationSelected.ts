@@ -115,6 +115,16 @@ export class TabsNavigationSelected extends DesignLifecycleAbstract {
   }
 
   /**
+   * Synchronizes internal selection from props without triggering feedback model emits.
+   *
+   * Синхронизирует внутренний выбор из свойств без генерации обратных событий модели.
+   * @param selected incoming selected prop value / входящее значение свойства selected
+   */
+  protected readonly update = (selected?: ListSelectedList): void => {
+    this.item.value = selected
+  }
+
+  /**
    * Resolves the initial selected value from props or the first list entry.
    *
    * Определяет начальное выбранное значение из свойств или первого элемента списка.
@@ -124,15 +134,5 @@ export class TabsNavigationSelected extends DesignLifecycleAbstract {
     return this.props.modelSelected
       ?? this.props.selected
       ?? this.getFirstValue()
-  }
-
-  /**
-   * Synchronizes internal selection from props without triggering feedback model emits.
-   *
-   * Синхронизирует внутренний выбор из свойств без генерации обратных событий модели.
-   * @param selected incoming selected prop value / входящее значение свойства selected
-   */
-  protected readonly update = (selected?: ListSelectedList): void => {
-    this.item.value = selected
   }
 }

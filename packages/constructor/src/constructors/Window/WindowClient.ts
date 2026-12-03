@@ -21,7 +21,9 @@ const WINDOW_NULL_VALUE = -1
  * когда элемент появляется от точки нажатия. А также для события contextmenu.
  */
 export class WindowClient {
+  /** Client X coordinate / Клиентская координата X */
   protected x: number = WINDOW_NULL_VALUE
+  /** Client Y coordinate / Клиентская координата Y */
   protected y: number = WINDOW_NULL_VALUE
 
   /**
@@ -39,6 +41,7 @@ export class WindowClient {
    * Checks if the button was pressed.
    *
    * Проверяет, было ли нажатие на кнопку.
+   * @returns true if coordinates are set / true, если координаты заданы
    */
   is(): boolean {
     return this.x !== WINDOW_NULL_VALUE && this.y !== WINDOW_NULL_VALUE
@@ -48,6 +51,7 @@ export class WindowClient {
    * Checks if the coordinates are at the origin (0,0).
    *
    * Проверяет, находятся ли координаты в начале координат (0,0).
+   * @returns true if coordinates are (0, 0) / true, если координаты равны (0, 0)
    */
   isZero(): boolean {
     return this.x === 0 && this.y === 0
@@ -57,6 +61,7 @@ export class WindowClient {
    * Returns the X coordinate.
    *
    * Возвращает координату X.
+   * @returns X coordinate / координата X
    */
   getX(): number {
     return this.x
@@ -66,6 +71,7 @@ export class WindowClient {
    * Returns the Y coordinate.
    *
    * Возвращает координату Y.
+   * @returns Y coordinate / координата Y
    */
   getY(): number {
     return this.y
@@ -75,6 +81,8 @@ export class WindowClient {
    * Returns the shift along the X coordinate.
    *
    * Возвращает сдвиг по координате X.
+   * @param value reference X position / опорная позиция X
+   * @returns shift along X / сдвиг по оси X
    */
   getShiftX(value: number): number {
     return this.x - value
@@ -84,6 +92,8 @@ export class WindowClient {
    * Returns the shift along the Y coordinate.
    *
    * Возвращает сдвиг по координате Y.
+   * @param value reference Y position / опорная позиция Y
+   * @returns shift along Y / сдвиг по оси Y
    */
   getShiftY(value: number): number {
     return this.y - value
@@ -95,6 +105,7 @@ export class WindowClient {
    * Изменяет координаты.
    * @param x value of X / значение X
    * @param y value of Y / значение Y
+   * @returns this instance / текущий экземпляр
    */
   set(x: number, y: number): this {
     this.x = x
@@ -107,6 +118,7 @@ export class WindowClient {
    * The method updates the current position.
    *
    * Метод обновляет текущее положение.
+   * @returns this instance / текущий экземпляр
    */
   update(): this {
     if (
@@ -130,6 +142,7 @@ export class WindowClient {
    * Resets all data to initial values.
    *
    * Сбрасывает все данные к начальным значениям.
+   * @returns this instance / текущий экземпляр
    */
   reset(): this {
     this.x = WINDOW_NULL_VALUE

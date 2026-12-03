@@ -2,7 +2,7 @@
 
 import { ref } from 'vue'
 
-import { WindowElement } from './WindowElement'
+import type { WindowElement } from './WindowElement'
 
 import { WindowStatusItem } from './basicTypes'
 
@@ -14,8 +14,6 @@ import { WindowStatusItem } from './basicTypes'
  * с анимацией и поведением элемента при открытии/закрытии.
  */
 export class WindowStatus {
-  readonly item = ref<WindowStatusItem>(WindowStatusItem.close)
-
   /**
    * Constructor.
    *
@@ -26,6 +24,9 @@ export class WindowStatus {
     protected readonly element: () => WindowElement
   ) {
   }
+
+  /** Reactive current window status / Реактивный текущий статус окна */
+  readonly item = ref<WindowStatusItem>(WindowStatusItem.close)
 
   /**
    * Checks if the current status is closed (hide).
@@ -59,6 +60,28 @@ export class WindowStatus {
     this.update()
 
     return this
+  }
+
+  /**
+   * Updates the data-status attribute on the main element and teleport element.
+   *
+   * Обновляет атрибут data-status на основном элементе и элементе телепорта.
+   */
+  update(): void {
+    const element = this.element().getMain()
+
+    if (element) {
+      const teleportElement = element.parentElement
+
+      element.dataset.status = this.item.value
+
+      if (
+        teleportElement
+        && teleportElement.dataset.windowTeleport
+      ) {
+        teleportElement.dataset.status = this.item.value
+      }
+    }
   }
 
   /**
@@ -125,27 +148,5 @@ export class WindowStatus {
   toClose(): this {
     this.set(WindowStatusItem.close)
     return this
-  }
-
-  /**
-   * Updates the data-status attribute on the main element and teleport element.
-   *
-   * Обновляет атрибут data-status на основном элементе и элементе телепорта.
-   */
-  update(): void {
-    const element = this.element().getMain()
-
-    if (element) {
-      const teleportElement = element.parentElement
-
-      element.dataset.status = this.item.value
-
-      if (
-        teleportElement
-        && teleportElement.dataset.windowTeleport
-      ) {
-        teleportElement.dataset.status = this.item.value
-      }
-    }
   }
 }

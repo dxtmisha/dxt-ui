@@ -74,4 +74,61 @@ describe('ScrollStickyScroll (isolated class)', () => {
     expect(removeMainSpy).toHaveBeenCalled()
     expect(removeScrollSpy).toHaveBeenCalled()
   })
+
+  it('evaluates static is() predicate for visible prop', () => {
+    expect(ScrollStickyScroll.is(undefined)).toBe(true)
+    expect(ScrollStickyScroll.is({})).toBe(true)
+    expect(ScrollStickyScroll.is({ visible: true })).toBe(true)
+    expect(ScrollStickyScroll.is({ visible: false })).toBe(false)
+  })
+
+  it('pauses events when scrollElement becomes undefined and resumes on a new element without redundant resize calls', async () => {
+    const element = ref<HTMLDivElement | undefined>()
+    const scrollElement = ref<HTMLDivElement | undefined>()
+    const naming = new DesignName('d1.scrollSticky')
+    const widthRef = new ScrollbarWidthRef()
+    widthRef.width.value = 16
+
+    const mainElement = document.createElement('div')
+    Object.defineProperty(mainElement, 'scrollWidth', { value: 800, configurable: true })
+    const scrollElementFirst = document.createElement('div')
+    const scrollElementSecond = document.createElement('div')
+
+    const removeFirstSpy = vi.spyOn(scrollElementFirst, 'removeEventListener')
+    const addSecondSpy = vi.spyOn(scrollElementSecond, 'addEventListener')
+
+    const helper = new ScrollStickyScroll(
+      { visible: true },
+      element,
+      naming,
+      () => widthRef,
+      scrollElement
+    )
+
+    const onResizeSpy = vi.spyOn(helper, 'onResize')
+    element.value = mainElement
+    scrollElement.value = scrollElementFirst
+
+    const scope = effectScope()
+    scope.run(() => {
+      helper.onMounted()
+    })
+
+    // update() should call onResize once via onMain(), not twice
+    expect(onResizeSpy).toHaveBeenCalledTimes(1)
+
+    // Hide scrollbar: stops listeners without losing registered factories
+    scrollElement.value = undefined
+    await nextTick()
+    expect(removeFirstSpy).toHaveBeenCalled()
+
+    // Re-show scrollbar with a fresh DOM node: restarts listeners and reapplies CSS vars
+    scrollElement.value = scrollElementSecond
+    await nextTick()
+    expect(addSecondSpy).toHaveBeenCalled()
+    expect(scrollElementSecond.style.getPropertyValue('--d1-scrollSticky-sys-width')).toBe('800px')
+
+    helper.stopAll()
+    scope.stop()
+  })
 })

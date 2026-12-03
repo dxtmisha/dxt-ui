@@ -8,6 +8,7 @@ import {
 
 import { MotionAxis } from './MotionAxis'
 
+import type { MotionAxisClassStatus } from './basicTypes'
 import {
   type MotionAxisPropsBasic
 } from './props'
@@ -50,6 +51,8 @@ export class MotionAxisDesign<
 
   /**
    * Constructor
+   *
+   * Конструктор
    * @param name class name / название класса
    * @param props properties / свойства
    * @param options list of additional parameters / список дополнительных параметров
@@ -158,9 +161,11 @@ export class MotionAxisDesign<
     const children: VNode[] = []
 
     if (this.slots) {
+      let classStatus: MotionAxisClassStatus | undefined
+
       forEach(this.slots, (slot, key) => {
         if (this.item.isInDom(key)) {
-          const classStatus = this.item.i('element').getClassStatus()
+          classStatus ??= this.item.i('element').getClassStatus()
 
           children.push(h(
             'div',

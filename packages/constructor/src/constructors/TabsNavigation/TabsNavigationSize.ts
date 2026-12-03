@@ -15,9 +15,6 @@ const SIZE_UPDATE_DELAY = 64
  * Динамически устанавливает пользовательские свойства CSS для контроля ширины прокрутки.
  */
 export class TabsNavigationSize extends DesignLifecycleAbstract {
-  /** Event item instance wrapping the resize event / Экземпляр EventItem, оборачивающий событие изменения размера */
-  protected event?: EventItem<HTMLElement, Event>
-
   /** Whether the component has been unmounted / Был ли компонент размонтирован */
   protected isUnmounted = false
 
@@ -66,9 +63,12 @@ export class TabsNavigationSize extends DesignLifecycleAbstract {
     const element = this.scroll().elementHtml
 
     if (element) {
-      this.event?.stop()
-      this.event = new EventItem<HTMLElement, Event>(element, 'resize', this.listener)
-      this.event.start()
+      this.stopEventAll()
+      this.registerEventItem(
+        'resize',
+        () => new EventItem<HTMLElement, Event>(element, 'resize', this.listener),
+        true
+      )
     }
 
     this.listener()
@@ -87,8 +87,29 @@ export class TabsNavigationSize extends DesignLifecycleAbstract {
       this.timer = undefined
     }
 
-    this.event?.stop()
-    this.event = undefined
+    this.stopAll()
+  }
+
+  /**
+   * Updates the custom CSS property on the container element to the new scroll width.
+   *
+   * Обновляет пользовательское CSS-свойство на элементе контейнера до новой ширины прокрутки.
+   */
+  protected readonly update = (): void => {
+    this.timer = undefined
+
+    if (this.isUnmounted) {
+      return
+    }
+
+    const element = this.scroll().elementHtml
+
+    if (element) {
+      element.style.setProperty(
+        '--sys-scroll-width',
+        `${this.width}px`
+      )
+    }
   }
 
   /**
@@ -112,28 +133,6 @@ export class TabsNavigationSize extends DesignLifecycleAbstract {
       element.style.removeProperty('--sys-scroll-width')
 
       this.timer = setTimeout(this.update, SIZE_UPDATE_DELAY)
-    }
-  }
-
-  /**
-   * Updates the custom CSS property on the container element to the new scroll width.
-   *
-   * Обновляет пользовательское CSS-свойство на элементе контейнера до новой ширины прокрутки.
-   */
-  protected readonly update = (): void => {
-    this.timer = undefined
-
-    if (this.isUnmounted) {
-      return
-    }
-
-    const element = this.scroll().elementHtml
-
-    if (element) {
-      element.style.setProperty(
-        '--sys-scroll-width',
-        `${this.width}px`
-      )
     }
   }
 }

@@ -19,7 +19,9 @@ import type { MotionStickyEmits } from './types'
  */
 export class MotionStickyElement {
   /**
-   * Constructor
+   * Constructor.
+   *
+   * Конструктор.
    * @param props input data / входные данные
    * @param element input element / элемент ввода
    * @param emits the function is called when an event is triggered / функция вызывается, когда срабатывает событие
@@ -34,6 +36,7 @@ export class MotionStickyElement {
    * Element for event management.
    *
    * Элемент для управления событием.
+   * @returns scroll container element or window / элемент контейнера прокрутки или window
    */
   get eventElement(): HTMLElement | Window | undefined {
     if (isDomRuntime()) {
@@ -51,6 +54,7 @@ export class MotionStickyElement {
    * Element for control management.
    *
    * Элемент для контроля управления.
+   * @returns scroll container or document scrolling element / контейнер прокрутки или элемент прокрутки документа
    */
   get focusElement(): HTMLElement | Element | undefined {
     if (isDomRuntime()) {
@@ -164,23 +168,6 @@ export class MotionStickyElement {
   }
 
   /**
-   * Parses computed CSS offset value into finite pixels or undefined for auto/invalid values.
-   *
-   * Преобразует вычисленное CSS-значение смещения в число пикселей или undefined для auto/некорректных значений.
-   * @param value computed style offset value / вычисленное CSS-значение смещения
-   * @returns numeric offset in pixels or undefined / числовое смещение в пикселях или undefined
-   */
-  protected parsePositionOffset(value: string): number | undefined {
-    const parsed = Number.parseFloat(value)
-
-    if (Number.isFinite(parsed)) {
-      return parsed
-    }
-
-    return undefined
-  }
-
-  /**
    * Returns the current scroll state value.
    *
    * Возвращает текущее значение состояния прокрутки.
@@ -248,5 +235,22 @@ export class MotionStickyElement {
     }
 
     return false
+  }
+
+  /**
+   * Parses computed CSS offset value into finite pixels or undefined for auto/invalid values.
+   *
+   * Преобразует вычисленное CSS-значение смещения в число пикселей или undefined для auto/некорректных значений.
+   * @param value computed style offset value / вычисленное CSS-значение смещения
+   * @returns numeric offset in pixels or undefined / числовое смещение в пикселях или undefined
+   */
+  protected parsePositionOffset(value: string): number | undefined {
+    const parsed = Number.parseFloat(value)
+
+    if (Number.isFinite(parsed)) {
+      return parsed
+    }
+
+    return undefined
   }
 }

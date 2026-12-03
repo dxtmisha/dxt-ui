@@ -15,6 +15,13 @@ describe('ListControl', () => {
   })
 
   describe('Standard functional requirements (Happy path & Usage scenarios)', () => {
+    it('evaluates static is predicate for control activation', () => {
+      expect(ListControl.is(undefined)).toBe(false)
+      expect(ListControl.is({})).toBe(false)
+      expect(ListControl.is({ control: false })).toBe(false)
+      expect(ListControl.is({ control: true })).toBe(true)
+    })
+
     it('toggles active status, starts/stops on focus/blur, and delegates input search', () => {
       const searchMock = { set: vi.fn(), add: vi.fn() } as unknown as ListSearch
       const dataMock = { getLength: () => 2 } as unknown as ListDataRef

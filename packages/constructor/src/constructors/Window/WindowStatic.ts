@@ -1,9 +1,9 @@
 // ai-none
 
 import { ref, watch } from 'vue'
-import { DesignLifecycleAbstract, EventItem, setRef } from '@dxtmisha/functional'
+import { DesignLifecycleAbstract, EventItem, isDomRuntime, setRef } from '@dxtmisha/functional'
 
-import { WindowElement } from './WindowElement'
+import type { WindowElement } from './WindowElement'
 
 import { __WINDOW_TYPE_BODY_NAME } from './basicTypes'
 import type { WindowProps } from './props'
@@ -14,11 +14,6 @@ import type { WindowProps } from './props'
  * Класс для работы со статичным окном.
  */
 export class WindowStatic extends DesignLifecycleAbstract {
-  readonly item = ref<boolean>(false)
-
-  protected event?: EventItem<Window, Event>
-  protected frameId?: number
-
   /**
    * Checks whether static mode is enabled.
    *
@@ -44,6 +39,9 @@ export class WindowStatic extends DesignLifecycleAbstract {
     super()
   }
 
+  /** Reactive static mode status / Реактивный статус статического режима */
+  readonly item = ref<boolean>(false)
+
   /**
    * Setup lifecycle listeners and watchers on mount.
    *
@@ -51,8 +49,8 @@ export class WindowStatic extends DesignLifecycleAbstract {
    */
   override readonly onMounted = (): void => {
     if (this.is()) {
-      this.frameId = requestAnimationFrame(() => {
-        this.frameId = undefined
+      this.start()
+      this.startAnimationFrame(() => {
         this.listener()
       })
     }
@@ -67,12 +65,7 @@ export class WindowStatic extends DesignLifecycleAbstract {
    * Очистка слушателей жизненного цикла при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatch()
-    if (this.frameId !== undefined && typeof cancelAnimationFrame !== 'undefined') {
-      cancelAnimationFrame(this.frameId)
-      this.frameId = undefined
-    }
-    this.stop()
+    this.stopAll()
   }
 
   /**
@@ -91,11 +84,11 @@ export class WindowStatic extends DesignLifecycleAbstract {
    * Стартует событие слежения за статусами.
    */
   start(): void {
-    if (!this.event) {
-      this.event = new EventItem(window, ['resize'], this.listener)
-    }
-
-    this.event.start()
+    this.registerEventItem(
+      'resize',
+      () => new EventItem(window, ['resize'], this.listener),
+      true
+    )
   }
 
   /**
@@ -104,10 +97,9 @@ export class WindowStatic extends DesignLifecycleAbstract {
    * Восстанавливает данные в прежнее состояние.
    */
   stop(): void {
-    if (this.event?.isActive()) {
-      this.event.stop()
-      this.event = undefined
-    }
+    this.stopAnimationFrame()
+    this.stopEventAll()
+    setRef(this.item, false)
   }
 
   /**
@@ -120,7 +112,8 @@ export class WindowStatic extends DesignLifecycleAbstract {
     const element = this.element().getMain()
 
     return Boolean(
-      element
+      isDomRuntime()
+      && element
       && getComputedStyle(element)
         .getPropertyValue(__WINDOW_TYPE_BODY_NAME)
         .includes('--STATIC--')
@@ -144,6 +137,7 @@ export class WindowStatic extends DesignLifecycleAbstract {
   protected readonly make = (): void => {
     if (this.is()) {
       this.start()
+      this.listener()
     } else {
       this.stop()
     }

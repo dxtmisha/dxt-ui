@@ -2,9 +2,9 @@
 
 import { isDomRuntime } from '@dxtmisha/functional'
 
-import { WindowClient } from './WindowClient'
-import { WindowElement } from './WindowElement'
-import { WindowPosition } from './WindowPosition'
+import type { WindowClient } from './WindowClient'
+import type { WindowElement } from './WindowElement'
+import type { WindowPosition } from './WindowPosition'
 
 import { __WINDOW_TYPE_BODY_NAME } from './basicTypes'
 
@@ -14,7 +14,9 @@ import { __WINDOW_TYPE_BODY_NAME } from './basicTypes'
  * Класс для определения начального положения для анимации.
  */
 export class WindowOrigin {
+  /** Initial X offset for opening animation / Начальное смещение X для анимации открытия */
   protected x: number | null = null
+  /** Initial Y offset for opening animation / Начальное смещение Y для анимации открытия */
   protected y: number | null = null
 
   /**

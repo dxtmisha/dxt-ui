@@ -3,11 +3,10 @@
 import { watch } from 'vue'
 import {
   DesignLifecycleAbstract,
-  EventItem,
-  isDomRuntime
+  EventItem
 } from '@dxtmisha/functional'
 
-import { MotionStickyElement } from './MotionStickyElement'
+import type { MotionStickyElement } from './MotionStickyElement'
 
 import type { MotionStickyProps } from './props'
 
@@ -17,14 +16,10 @@ import type { MotionStickyProps } from './props'
  * Класс для работы с привязкой событий прокрутки липкого элемента.
  */
 export class MotionStickyScroll extends DesignLifecycleAbstract {
-  /** Reference to the scroll event item listener / Ссылка на слушатель событий прокрутки */
-  protected event?: EventItem<HTMLElement | Window, Event>
-
-  /** Active requestAnimationFrame identifier / Идентификатор активного requestAnimationFrame */
-  protected animationFrame?: number
-
   /**
-   * Constructor
+   * Constructor.
+   *
+   * Конструктор.
    * @param props input data / входные данные
    * @param stickyElement helper class getter for sticky element calculations / геттер вспомогательного класса для вычислений липкого элемента
    */
@@ -61,8 +56,7 @@ export class MotionStickyScroll extends DesignLifecycleAbstract {
    * Очищает слушатели прокрутки, наблюдатели и ожидающие кадры анимации при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatch()
-    this.stop()
+    this.stopAll()
   }
 
   /**
@@ -72,11 +66,7 @@ export class MotionStickyScroll extends DesignLifecycleAbstract {
    */
   readonly update = (): void => {
     this.make()
-
-    if (isDomRuntime()) {
-      this.cancelAnimationFrame()
-      this.animationFrame = requestAnimationFrame(this.onScroll)
-    }
+    this.startAnimationFrame(this.onScroll)
   }
 
   /**
@@ -85,8 +75,6 @@ export class MotionStickyScroll extends DesignLifecycleAbstract {
    * События для прослушивания события скролла.
    */
   protected readonly onScroll = (): void => {
-    this.animationFrame = undefined
-
     const stickyElement = this.stickyElement()
     const positionStyle = stickyElement.getPositionStyle()
     const positionElement = stickyElement.getPositionElement()
@@ -125,13 +113,16 @@ export class MotionStickyScroll extends DesignLifecycleAbstract {
     const element = this.stickyElement().eventElement
 
     if (element) {
-      this.event = new EventItem(
-        element,
+      this.registerEventItem(
         'scroll',
-        this.onScroll,
-        { passive: true }
+        () => new EventItem(
+          element,
+          'scroll',
+          this.onScroll,
+          { passive: true }
+        ),
+        true
       )
-      this.event.start()
     }
   }
 
@@ -141,23 +132,7 @@ export class MotionStickyScroll extends DesignLifecycleAbstract {
    * Останавливает слушатель событий прокрутки и отменяет ожидающий кадр анимации.
    */
   protected stop(): void {
-    this.cancelAnimationFrame()
-    this.event?.stop()
-    this.event = undefined
-  }
-
-  /**
-   * Cancels the scheduled animation frame if active.
-   *
-   * Отменяет запланированный кадр анимации, если он активен.
-   */
-  protected cancelAnimationFrame(): void {
-    if (
-      this.animationFrame !== undefined
-      && isDomRuntime()
-    ) {
-      cancelAnimationFrame(this.animationFrame)
-      this.animationFrame = undefined
-    }
+    this.stopAnimationFrame()
+    this.stopEventAll()
   }
 }

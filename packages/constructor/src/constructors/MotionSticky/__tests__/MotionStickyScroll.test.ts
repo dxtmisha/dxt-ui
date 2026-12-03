@@ -168,4 +168,52 @@ describe('MotionStickyScroll', () => {
 
     expect(() => scroll.update()).not.toThrow()
   })
+
+  it('should coalesce repeated update calls by canceling previous animation frames via DesignLifecycleAbstract', () => {
+    const container = document.createElement('div')
+    const target = document.createElement('div')
+    document.body.appendChild(container)
+
+    const cancelFrameSpy = vi.spyOn(window, 'cancelAnimationFrame')
+    const stickyElement = new MotionStickyElement({ elementScroll: container }, ref(target))
+    vi.spyOn(stickyElement, 'getPositionStyle').mockReturnValue({ top: 0, bottom: 0 })
+    vi.spyOn(stickyElement, 'getPositionElement').mockReturnValue({ top: 0, bottom: 100 })
+    const setStatusSpy = vi.spyOn(stickyElement, 'setStatus')
+
+    const scroll = new MotionStickyScroll({}, () => stickyElement)
+    scroll.update()
+    scroll.update()
+
+    expect(cancelFrameSpy).toHaveBeenCalled()
+
+    vi.runAllTimers()
+    expect(setStatusSpy).toHaveBeenCalledTimes(1)
+
+    scroll.stopAll()
+  })
+
+  it('should cleanly replace listeners and watchers on repeated onMounted and stop everything via stopAll', async () => {
+    const container = document.createElement('div')
+    const target = document.createElement('div')
+    document.body.appendChild(container)
+
+    const removeSpy = vi.spyOn(container, 'removeEventListener')
+    const elementRef = ref<HTMLElement | undefined>(target)
+    const stickyElement = new MotionStickyElement({ elementScroll: container }, elementRef)
+
+    const scroll = new MotionStickyScroll({}, () => stickyElement)
+    scroll.onMounted()
+    scroll.onMounted()
+
+    expect(removeSpy).toHaveBeenCalledTimes(1)
+
+    removeSpy.mockClear()
+    scroll.stopAll()
+    expect(removeSpy).toHaveBeenCalledTimes(1)
+
+    const addSpyAfterStop = vi.spyOn(container, 'addEventListener')
+    elementRef.value = document.createElement('div')
+    await nextTick()
+    expect(addSpyAfterStop).not.toHaveBeenCalled()
+  })
 })

@@ -1,4 +1,4 @@
-import { getCurrentInstance, onUpdated, type Ref, watch } from 'vue'
+import { getCurrentInstance, onUpdated, type Ref, watch, type WatchStopHandle } from 'vue'
 import {
   type ConstrClassObject,
   type ConstrEmit,
@@ -56,6 +56,9 @@ export class MotionAxis extends DesignLogicAbstract<
   MotionAxisProps,
   MotionAxisConstructors
 > {
+  /** Active selected prop watcher stop handle / Функция остановки активного наблюдателя свойства selected */
+  protected watchStop?: WatchStopHandle
+
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<MotionAxisConstructors> = {
     element: {
@@ -164,16 +167,6 @@ export class MotionAxis extends DesignLogicAbstract<
   }
 
   /**
-   * Synchronizes selected state on mount and starts watching prop changes.
-   *
-   * Синхронизирует выбранное состояние при монтировании и запускает отслеживание изменений свойств.
-   */
-  protected override readonly onMounted = (): void => {
-    this.updateSelected()
-    watch(() => this.props.selected, this.updateSelected)
-  }
-
-  /**
    * Returns a list of available CSS classes based on the motion configuration.
    *
    * Возвращает список доступных CSS-классов на основе конфигурации движения.
@@ -183,8 +176,8 @@ export class MotionAxis extends DesignLogicAbstract<
     const go = this.i('go')
 
     return {
-      [this.naming.getStatusClass('axis', go.axis.value)]: true,
-      [this.naming.getStatusClass('direction', go.direction.value)]: true,
+      [this.naming.getStatusClass('axis', go.axis.value)]: Boolean(go.axis.value),
+      [this.naming.getStatusClass('direction', go.direction.value)]: Boolean(go.direction.value),
       [this.naming.getStatusClass('start')]: Boolean(this.props.animationHeight) && this.i('element').getStart(),
       [this.naming.getStatusClass('move')]: Boolean(this.props.animationHeight) && this.i('element').getMove()
     }
@@ -237,5 +230,26 @@ export class MotionAxis extends DesignLogicAbstract<
 
       this.i('status').set(selected)
     }
+  }
+
+  /**
+   * Synchronizes selected state on mount and starts watching prop changes.
+   *
+   * Синхронизирует выбранное состояние при монтировании и запускает отслеживание изменений свойств.
+   */
+  protected override readonly onMounted = (): void => {
+    this.onUnmounted()
+    this.updateSelected()
+    this.watchStop = watch(() => this.props.selected, this.updateSelected)
+  }
+
+  /**
+   * Stops active watcher on unmount.
+   *
+   * Останавливает активный наблюдатель при размонтировании.
+   */
+  protected override readonly onUnmounted = (): void => {
+    this.watchStop?.()
+    this.watchStop = undefined
   }
 }

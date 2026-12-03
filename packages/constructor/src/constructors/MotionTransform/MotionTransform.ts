@@ -220,7 +220,7 @@ export class MotionTransform extends DesignLogicAbstract<
   /**
    * Returns data for managing slot data.
    *
-   * Возвращает данные для управления данными слотами.
+   * Возвращает данные для управления данными слотов.
    * @returns slot data object / объект данных слотов
    */
   get slotData(): MotionTransformControlItem {

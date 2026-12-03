@@ -152,5 +152,13 @@ describe('MotionAxisGo', () => {
     await nextTick()
     expect(go.axis.value).toBe('z')
     expect(go.direction.value).toBe('back')
+
+    // Stopping registered watchers via DesignLifecycleAbstract.stopAll() prevents further syncing
+    go.stopAll()
+    props.axis = 'x'
+    props.direction = 'next'
+    await nextTick()
+    expect(go.axis.value).toBe('z')
+    expect(go.direction.value).toBe('back')
   })
 })

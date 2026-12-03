@@ -32,19 +32,6 @@ export class TextareaAutosizeValue extends DesignLifecycleAbstract {
   /** Reactive current text value / Реактивное текущее текстовое значение */
   readonly item = ref<string>('')
 
-  /** Callback after component mounting / Обработчик после монтирования компонента */
-  override readonly onMounted = (): void => {
-    this.stopWatch()
-    this.set(this.props.value)
-
-    this.registerWatch(
-      watch(
-        () => this.props.value,
-        () => this.set(this.props.value)
-      )
-    )
-  }
-
   /**
    * Updates the stored text value if it differs from the current one.
    *
@@ -76,6 +63,23 @@ export class TextareaAutosizeValue extends DesignLifecycleAbstract {
     ) {
       this.emits?.('input', event)
     }
+  }
+
+  /**
+   * Callback after component mounting.
+   *
+   * Обработчик после монтирования компонента.
+   */
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.set(this.props.value)
+
+    this.registerWatch(
+      watch(
+        () => this.props.value,
+        () => this.set(this.props.value)
+      )
+    )
   }
 
   /**

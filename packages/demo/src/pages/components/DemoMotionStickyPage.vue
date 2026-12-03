@@ -164,7 +164,7 @@ const toggleEventsScroll = (): void => {
             Sticky Header Area
           </D1MotionSticky>
           <div class="demo-motion-sticky-page__content">
-            <p v-for="(paragraph, index) in fillerParagraphs" :key="`basic-${index}`">
+            <p v-for="paragraph in fillerParagraphs" :key="paragraph">
               {{ paragraph }}
             </p>
           </div>
@@ -211,7 +211,7 @@ const toggleEventsScroll = (): void => {
             CSS Selector Target: #demo-motion-sticky-selector-scroller
           </D1MotionSticky>
           <div class="demo-motion-sticky-page__content">
-            <p v-for="(paragraph, index) in fillerParagraphs" :key="`selector-${index}`">
+            <p v-for="paragraph in fillerParagraphs" :key="paragraph">
               {{ paragraph }}
             </p>
           </div>
@@ -255,7 +255,7 @@ const toggleEventsScroll = (): void => {
             HTMLElement Ref Target
           </D1MotionSticky>
           <div class="demo-motion-sticky-page__content">
-            <p v-for="(paragraph, index) in fillerParagraphs" :key="`ref-${index}`">
+            <p v-for="paragraph in fillerParagraphs" :key="paragraph">
               {{ paragraph }}
             </p>
           </div>
@@ -365,7 +365,7 @@ const toggleEventsScroll = (): void => {
             Dynamic classActivity: {{ activeClassActivity ?? 'undefined' }}
           </D1MotionSticky>
           <div class="demo-motion-sticky-page__content">
-            <p v-for="(paragraph, index) in fillerParagraphs" :key="`class-${index}`">
+            <p v-for="paragraph in fillerParagraphs" :key="paragraph">
               {{ paragraph }}
             </p>
           </div>
@@ -458,7 +458,7 @@ const toggleEventsScroll = (): void => {
             Reactive Tag: &lt;{{ activeTag }}&gt;
           </D1MotionSticky>
           <div class="demo-motion-sticky-page__content">
-            <p v-for="(paragraph, index) in fillerParagraphs" :key="`tag-${index}`">
+            <p v-for="paragraph in fillerParagraphs" :key="paragraph">
               {{ paragraph }}
             </p>
           </div>
@@ -534,7 +534,7 @@ const toggleEventsScroll = (): void => {
             </DemoFlex>
           </D1MotionSticky>
           <div class="demo-motion-sticky-page__content">
-            <p v-for="(paragraph, index) in fillerParagraphs" :key="`slot-${index}`">
+            <p v-for="paragraph in fillerParagraphs" :key="paragraph">
               {{ paragraph }}
             </p>
           </div>
@@ -588,7 +588,7 @@ const toggleEventsScroll = (): void => {
             Event Tracking Sticky Bar
           </D1MotionSticky>
           <div class="demo-motion-sticky-page__content">
-            <p v-for="(paragraph, index) in fillerParagraphs" :key="`events-${index}`">
+            <p v-for="paragraph in fillerParagraphs" :key="paragraph">
               {{ paragraph }}
             </p>
           </div>
@@ -669,7 +669,7 @@ const toggleEventsScroll = (): void => {
             </DemoFlex>
           </D1MotionSticky>
           <div class="demo-motion-sticky-page__content">
-            <p v-for="(paragraph, index) in fillerParagraphs" :key="`a11y-${index}`">
+            <p v-for="paragraph in fillerParagraphs" :key="paragraph">
               {{ paragraph }}
             </p>
           </div>
@@ -738,7 +738,7 @@ const toggleEventsScroll = (): void => {
             element-scroll="#demo-motion-sticky-empty-scroller"
           >A</D1MotionSticky>
           <div class="demo-motion-sticky-page__content">
-            <p v-for="(paragraph, index) in fillerParagraphs" :key="`empty-${index}`">
+            <p v-for="paragraph in fillerParagraphs" :key="paragraph">
               {{ paragraph }}
             </p>
           </div>
@@ -779,7 +779,7 @@ const toggleEventsScroll = (): void => {
           <div class="demo-motion-sticky-page__content demo-motion-sticky-page__unbroken">
             <p>{{ unbrokenText }}</p>
             <p>{{ unicodePayload }} | {{ xssPayload }}</p>
-            <p v-for="(paragraph, index) in fillerParagraphs" :key="`long-${index}`">
+            <p v-for="paragraph in fillerParagraphs" :key="paragraph">
               {{ paragraph }}
             </p>
           </div>
@@ -820,7 +820,7 @@ const toggleEventsScroll = (): void => {
               {{ unbrokenText }}
             </D1MotionSticky>
             <div class="demo-motion-sticky-page__content demo-motion-sticky-page__unbroken">
-              <p v-for="(paragraph, index) in fillerParagraphs" :key="`narrow-${index}`">
+              <p v-for="paragraph in fillerParagraphs" :key="paragraph">
                 {{ paragraph }}
               </p>
             </div>
@@ -894,7 +894,7 @@ const toggleEventsScroll = (): void => {
             Conditionally Mounted MotionSticky (v-if)
           </D1MotionSticky>
           <div class="demo-motion-sticky-page__content">
-            <p v-for="(paragraph, index) in fillerParagraphs" :key="`lifecycle-${index}`">
+            <p v-for="paragraph in fillerParagraphs" :key="paragraph">
               {{ paragraph }}
             </p>
           </div>

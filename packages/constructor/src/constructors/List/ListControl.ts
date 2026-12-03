@@ -24,17 +24,19 @@ import type { ListProps } from './props'
  * Предоставляет клавиатурные сокращения, функциональность поиска и элементы управления навигацией.
  */
 export class ListControl extends DesignLifecycleAbstract {
+  /**
+   * Checks if keyboard control mode is enabled in component properties.
+   *
+   * Проверяет, включён ли режим клавиатурного управления в свойствах компонента.
+   * @param props component properties / свойства компонента
+   * @returns true if control mode is enabled / true, если режим управления включён
+   */
+  static is(props?: Readonly<ListProps>): boolean {
+    return Boolean(props?.control)
+  }
+
   /** Reference to the input element / Ссылка на элемент ввода */
   readonly inputElement = ref<Record<string, unknown>>()
-
-  /** Event manager for tracking keyboard events / Менеджер событий для отслеживания событий клавиатуры */
-  protected event?: EventItem<HTMLElement, KeyboardEvent>
-
-  /** Pending animation frame ID for input focus / Идентификатор ожидающего кадра анимации фокуса ввода */
-  protected focusFrameId?: number
-
-  /** Pending animation frame ID for search update / Идентификатор ожидающего кадра анимации обновления поиска */
-  protected searchFrameId?: number
 
   /**
    * Creates an instance of ListControl for managing keyboard navigation and events.
@@ -90,7 +92,7 @@ export class ListControl extends DesignLifecycleAbstract {
   /** Cleanup lifecycle resources on unmount / Очистка ресурсов жизненного цикла при размонтировании */
   override readonly onUnmounted = (): void => {
     this.stop()
-    this.stopWatch()
+    this.stopAll()
   }
 
   /**
@@ -122,7 +124,7 @@ export class ListControl extends DesignLifecycleAbstract {
    * @param data field validation data / данные валидации поля
    */
   readonly onInput = (data: FieldValidationItem): void => {
-    this.search?.().set(data.value as string | undefined)
+    this.search?.().set(data.value)
   }
 
   /**
@@ -198,30 +200,31 @@ export class ListControl extends DesignLifecycleAbstract {
       return
     }
 
-    if (!this.event) {
-      this.event = new EventItem<HTMLElement, KeyboardEvent>(
+    this.registerEventItem(
+      'keydown',
+      () => new EventItem<HTMLElement, KeyboardEvent>(
         document.body,
         ['keydown', 'keypress'],
         this.on
       )
-    }
+    )
 
-    if (!this.event.isActive()) {
+    const event = this.getEventItem<HTMLElement, KeyboardEvent>('keydown')
+
+    if (event && !event.isActive()) {
       this.go().reset()
-      this.event.start()
+      event.start()
 
       if (this.props.control) {
         nextTick().then(() => {
           if (
-            !this.event?.isActive()
+            !this.getEventItem('keydown')?.isActive()
             || !isDomRuntime()
           ) {
             return
           }
 
-          this.clearFocusFrame()
-          this.focusFrameId = requestAnimationFrame(() => {
-            this.focusFrameId = undefined
+          this.startAnimationFrame(() => {
             const element = this.element.value?.querySelector<HTMLInputElement>('[data-menu-control="1"]')
 
             if (element) {
@@ -239,12 +242,10 @@ export class ListControl extends DesignLifecycleAbstract {
    * Останавливает событие.
    */
   protected stop(): void {
-    this.clearFocusFrame()
-    this.clearSearchFrame()
+    this.stopAnimationFrame()
 
-    if (this.event) {
-      this.event.stop()
-      this.event = undefined
+    if (this.hasEventItem('keydown')) {
+      this.stopEventAll()
       this.go().stop()
     }
   }
@@ -259,13 +260,8 @@ export class ListControl extends DesignLifecycleAbstract {
   protected updateSearch(event: KeyboardEvent, isAdd: boolean = true): void {
     const element = this.getActiveElement()
 
-    if (
-      element
-      && isDomRuntime()
-    ) {
-      this.clearSearchFrame()
-      this.searchFrameId = requestAnimationFrame(() => {
-        this.searchFrameId = undefined
+    if (element) {
+      this.startAnimationFrame(() => {
         this.search?.().set(element.value)
       })
     } else if (isAdd) {
@@ -372,36 +368,6 @@ export class ListControl extends DesignLifecycleAbstract {
       }
     } else {
       this.updateSearch(event, isKeypress)
-    }
-  }
-
-  /**
-   * Cancels pending focus animation frame.
-   *
-   * Отменяет ожидающий кадр анимации фокуса.
-   */
-  protected clearFocusFrame(): void {
-    if (
-      this.focusFrameId !== undefined
-      && isDomRuntime()
-    ) {
-      cancelAnimationFrame(this.focusFrameId)
-      this.focusFrameId = undefined
-    }
-  }
-
-  /**
-   * Cancels pending search animation frame.
-   *
-   * Отменяет ожидающий кадр анимации обновления поиска.
-   */
-  protected clearSearchFrame(): void {
-    if (
-      this.searchFrameId !== undefined
-      && isDomRuntime()
-    ) {
-      cancelAnimationFrame(this.searchFrameId)
-      this.searchFrameId = undefined
     }
   }
 }

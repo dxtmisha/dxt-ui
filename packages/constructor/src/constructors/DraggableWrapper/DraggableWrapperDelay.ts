@@ -1,6 +1,6 @@
 // ai-none
 
-import { DesignLifecycleAbstract } from '@dxtmisha/functional'
+import { DesignLifecycleAbstract, isString } from '@dxtmisha/functional'
 import type { DraggableWrapperProps } from './props'
 
 /** Default drag start delay in milliseconds / Задержка начала перетаскивания по умолчанию в миллисекундах */
@@ -43,7 +43,7 @@ export class DraggableWrapperDelay extends DesignLifecycleAbstract {
 
     if (
       value === undefined
-      || value === ''
+      || (isString(value) && value.trim() === '')
     ) {
       return DEFAULT_DELAY
     }
@@ -83,7 +83,7 @@ export class DraggableWrapperDelay extends DesignLifecycleAbstract {
    * @returns true if an active timer was stopped / true, если активный таймер был остановлен
    */
   stop(): boolean {
-    if (this.timeout) {
+    if (this.timeout !== undefined) {
       clearTimeout(this.timeout)
       this.timeout = undefined
 

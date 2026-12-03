@@ -41,7 +41,9 @@ export class TooltipDesign<
   protected readonly item: Tooltip
 
   /**
-   * Constructor
+   * Constructor.
+   *
+   * Конструктор.
    * @param name class name / название класса
    * @param props properties / свойства
    * @param options list of additional parameters / список дополнительных параметров
@@ -70,57 +72,24 @@ export class TooltipDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
+   * Rendering of the body slot.
    *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed API object / объект экспортируемого API
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      toggle: (open: boolean, flash?: boolean) => this.item.i('open').toggle(open, flash)
-    } as EXPOSE
-  }
-
-  /**
-   * Improvement of the obtained list of classes.
-   *
-   * Доработка полученного списка классов.
-   * @returns partial classes object / частичный объект классов
-   */
-  protected initClasses(): Partial<CLASSES> {
-    return {
-      main: {},
-      ...{
-        // :classes [!] System label / Системная метка
-        label: this.naming.getSubClass('label'),
-        description: this.naming.getSubClass('description'),
-        body: this.naming.getSubClass('body')
-        // :classes [!] System label / Системная метка
-      }
-    } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
-  }
-
-  /**
-   * A method for rendering.
-   *
-   * Метод для рендеринга.
+   * Рендеринг слота тела.
    * @returns array of VNodes / массив VNode
    */
-  protected initRender(): VNode[] {
-    return [
-      ...this.renderControl(),
-      ...this.renderTooltip()
-    ]
+  readonly renderBody = (): VNode[] => {
+    if (
+      this.slots
+      && 'body' in this.slots
+    ) {
+      const body = this.initSlot('body')
+
+      if (body) {
+        return [body]
+      }
+    }
+
+    return []
   }
 
   /**
@@ -183,23 +152,56 @@ export class TooltipDesign<
   }
 
   /**
-   * Rendering of the body slot.
+   * Initialization of all the necessary properties for work.
    *
-   * Рендеринг слота тела.
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed API object / объект экспортируемого API
+   */
+  protected initExpose(): EXPOSE {
+    return {
+      toggle: (open: boolean, flash?: boolean) => this.item.i('open').toggle(open, flash)
+    } as EXPOSE
+  }
+
+  /**
+   * Improvement of the obtained list of classes.
+   *
+   * Доработка полученного списка классов.
+   * @returns partial classes object / частичный объект классов
+   */
+  protected initClasses(): Partial<CLASSES> {
+    return {
+      main: {},
+      ...{
+        // :classes [!] System label / Системная метка
+        label: this.naming.getSubClass('label'),
+        description: this.naming.getSubClass('description'),
+        body: this.naming.getSubClass('body')
+        // :classes [!] System label / Системная метка
+      }
+    } as Partial<CLASSES>
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns styles object / объект стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
+  }
+
+  /**
+   * A method for rendering.
+   *
+   * Метод для рендеринга.
    * @returns array of VNodes / массив VNode
    */
-  readonly renderBody = (): VNode[] => {
-    if (
-      this.slots
-      && 'body' in this.slots
-    ) {
-      const body = this.initSlot('body')
-
-      if (body) {
-        return [body]
-      }
-    }
-
-    return []
+  protected initRender(): VNode[] {
+    return [
+      ...this.renderControl(),
+      ...this.renderTooltip()
+    ]
   }
 }

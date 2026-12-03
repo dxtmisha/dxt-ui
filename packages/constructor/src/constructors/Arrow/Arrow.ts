@@ -1,6 +1,6 @@
 import {
+  type ConstrBind,
   type ConstrClassObject,
-  type ConstrItem,
   type ConstrItems,
   type ConstrStyles,
   DesignLogicAbstract
@@ -13,6 +13,7 @@ import { ArrowEvent } from './ArrowEvent'
 import { ArrowParent } from './ArrowParent'
 import { ArrowPosition } from './ArrowPosition'
 
+import type { AriaList } from '../../types/ariaTypes'
 import { ArrowDirection } from './basicTypes'
 import type { ArrowProps } from './props'
 import type {
@@ -101,7 +102,7 @@ export class Arrow extends DesignLogicAbstract<
    * ARIA-атрибуты для элемента стрелки.
    * @returns ARIA attributes object / объект ARIA-атрибутов
    */
-  get aria(): ConstrItem {
+  get aria(): AriaList {
     return AriaStaticInclude.hidden()
   }
 
@@ -111,7 +112,7 @@ export class Arrow extends DesignLogicAbstract<
    * Привязки корневого элемента.
    * @returns bindings object / объект привязок
    */
-  get binds(): ConstrItem {
+  get binds(): ConstrBind {
     return {
       ...this.aria
     }

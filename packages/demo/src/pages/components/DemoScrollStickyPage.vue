@@ -84,12 +84,29 @@ const toggleWidth = (): void => {
         </D1ScrollSticky>
       </D1Group>
 
-      <D1Group label="Boundary Cases (No Overflow & Narrow Container)">
+      <D1Group label="Accessibility (Keyboard Scroll Region)">
+        <D1ScrollSticky class="demo-scroll-sticky-page__container">
+          <template #context="{ binds }">
+            <div
+              v-bind="binds"
+              tabindex="0"
+              role="region"
+              aria-label="Horizontally scrollable release table"
+            >
+              <div class="demo-scroll-sticky-page__wide-content">
+                Focus this scrollable region with Tab and press ArrowLeft / ArrowRight to scroll horizontally.
+              </div>
+            </div>
+          </template>
+        </D1ScrollSticky>
+      </D1Group>
+
+      <D1Group label="Boundary Cases (Empty, Special Content, No Overflow & Narrow Container)">
         <DemoFlex>
           <DemoBox class="demo-scroll-sticky-page__narrow">
             <D1ScrollSticky data-testid="demo-scroll-sticky-narrow">
               <div class="demo-scroll-sticky-page__wide-content">
-                Wide content inside a 260px narrow container (Tiếng Việt / Кириллица 🚀)
+                Wide content inside a 260px narrow container (0 | Tiếng Việt / Кириллица 🚀 | &lt;img src=x onerror=alert(1)&gt; | AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA)
               </div>
             </D1ScrollSticky>
           </DemoBox>
@@ -97,6 +114,9 @@ const toggleWidth = (): void => {
             <D1ScrollSticky data-testid="demo-scroll-sticky-fit">
               <div>Fits within container without horizontal overflow.</div>
             </D1ScrollSticky>
+          </DemoBox>
+          <DemoBox class="demo-scroll-sticky-page__narrow">
+            <D1ScrollSticky/>
           </DemoBox>
         </DemoFlex>
       </D1Group>
@@ -124,26 +144,30 @@ const toggleWidth = (): void => {
 </template>
 
 <style lang="scss">
+@use '@dxtmisha/d1/ui-properties' as ui;
+
 .demo-scroll-sticky-page {
   &__spacer-top {
     height: 40vh;
     display: flex;
     align-items: flex-end;
-    padding-bottom: 16px;
-    color: var(--d1-sys-palette-outline);
+    padding-bottom: ui.v('?ref.spacing.4');
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 
   &__spacer-bottom {
     height: 40vh;
-    padding-top: 16px;
-    color: var(--d1-sys-palette-outline);
+    padding-top: ui.v('?ref.spacing.4');
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 
   &__container {
     max-width: 480px;
-    border: 1px solid var(--d1-sys-border);
-    border-radius: var(--d1-sys-rounded-lg);
-    padding: var(--d1-ref-spacing-4);
+    border-style: solid;
+    border-width: ui.v('?sys.spacing.outline');
+    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.outline'));
+    border-radius: ui.v('?sys.rounded.lg');
+    padding: ui.v('?ref.spacing.4');
   }
 
   &__wide-content {
@@ -156,13 +180,13 @@ const toggleWidth = (): void => {
 
   &__banner {
     height: 220px;
-    background: linear-gradient(135deg, var(--d1-sys-palette-primaryVariant), var(--d1-sys-palette-secondaryVariant));
-    margin-top: var(--d1-ref-spacing-4);
-    border-radius: var(--d1-sys-rounded-md);
+    @include ui.backgroundColor(ui.v('?sys.palette.primary'), ui.v('?sys.opacity.overlay'));
+    margin-top: ui.v('?ref.spacing.4');
+    border-radius: ui.v('?sys.rounded.md');
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.high'));
   }
 
   &__narrow {

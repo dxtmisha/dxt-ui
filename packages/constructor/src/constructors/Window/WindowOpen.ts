@@ -5,17 +5,15 @@ import { DesignLifecycleAbstract, frame, isDomRuntime } from '@dxtmisha/function
 
 import type { TabIndexInclude } from '../../classes/TabIndexInclude'
 
-import type { WindowStatus } from './WindowStatus'
 import type { WindowClient } from './WindowClient'
-import type { WindowHook } from './WindowHook'
-
-import type { WindowElement } from './WindowElement'
-
-import type { WindowFlash } from './WindowFlash'
 import type { WindowCoordinates } from './WindowCoordinates'
-import type { WindowPosition } from './WindowPosition'
-import type { WindowOrigin } from './WindowOrigin'
+import type { WindowElement } from './WindowElement'
 import type { WindowEmit } from './WindowEmit'
+import type { WindowFlash } from './WindowFlash'
+import type { WindowHook } from './WindowHook'
+import type { WindowOrigin } from './WindowOrigin'
+import type { WindowPosition } from './WindowPosition'
+import type { WindowStatus } from './WindowStatus'
 import type { WindowStyles } from './WindowStyles'
 
 import { __WINDOW_TYPE_BODY_NAME } from './basicTypes'
@@ -27,18 +25,6 @@ import type { WindowProps } from './props'
  * Класс для управления статусом открытого окна.
  */
 export class WindowOpen extends DesignLifecycleAbstract {
-  /** Reactive state of window open status / Реактивное состояние статуса открытия окна */
-  readonly item = ref<boolean>(false)
-
-  /** Reactive state indicating when opening transition has fully ended / Реактивное состояние, указывающее на полное завершение перехода открытия */
-  readonly openEnd = ref<boolean>(false)
-
-  /** Reactive state indicating whether the window is in floating menu mode (--MENU--) / Реактивное состояние, указывающее, находится ли окно в режиме всплывающего меню (--MENU--) */
-  readonly isMenu = ref<boolean>(false)
-
-  /** Reactive state indicating if the window has been opened at least once / Реактивное состояние, указывающее, открывалось ли окно хотя бы раз */
-  protected readonly first = ref<boolean>(false)
-
   /** Count of consecutive open/toggle click attempts / Количество последовательных попыток клика открытия/переключения */
   protected clicks: number = 0
 
@@ -50,9 +36,6 @@ export class WindowOpen extends DesignLifecycleAbstract {
 
   /** Timeout ID for resetting consecutive clicks / Идентификатор таймера для сброса последовательных кликов */
   protected timeoutClicks?: ReturnType<typeof setTimeout>
-
-  /** Animation frame ID for transition staging / Идентификатор кадра анимации для поэтапного перехода */
-  protected frameId?: number
 
   /** Sequence counter to cancel stale async transitions / Счётчик последовательности для отмены устаревших асинхронных переходов */
   protected frameSequence: number = 0
@@ -93,6 +76,18 @@ export class WindowOpen extends DesignLifecycleAbstract {
     super()
   }
 
+  /** Reactive state of window open status / Реактивное состояние статуса открытия окна */
+  readonly item = ref<boolean>(false)
+
+  /** Reactive state indicating when opening transition has fully ended / Реактивное состояние, указывающее на полное завершение перехода открытия */
+  readonly openEnd = ref<boolean>(false)
+
+  /** Reactive state indicating whether the window is in floating menu mode (--MENU--) / Реактивное состояние, указывающее, находится ли окно в режиме всплывающего меню (--MENU--) */
+  readonly isMenu = ref<boolean>(false)
+
+  /** Reactive state indicating if the window has been opened at least once / Реактивное состояние, указывающее, открывалось ли окно хотя бы раз */
+  protected readonly first = ref<boolean>(false)
+
   /**
    * Setup lifecycle listeners and watchers on mount.
    *
@@ -113,7 +108,7 @@ export class WindowOpen extends DesignLifecycleAbstract {
    * Очистка слушателей жизненного цикла при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.stopWatch()
+    this.stopAll()
     this.clearAsync()
     this.clearClicksTimeout()
   }
@@ -155,6 +150,7 @@ export class WindowOpen extends DesignLifecycleAbstract {
     if (this.item.value) {
       if (
         !main
+        || !isDomRuntime()
         || !document.body.contains(main)
       ) {
         this.clearTimer()
@@ -226,8 +222,7 @@ export class WindowOpen extends DesignLifecycleAbstract {
           return
         }
 
-        this.frameId = requestAnimationFrame(async () => {
-          this.frameId = undefined
+        this.startAnimationFrame(async () => {
           if (sequence !== this.frameSequence || !this.isMounted.value) {
             return
           }
@@ -245,8 +240,7 @@ export class WindowOpen extends DesignLifecycleAbstract {
 
           this.styles().updateType(true)
 
-          this.frameId = requestAnimationFrame(async () => {
-            this.frameId = undefined
+          this.startAnimationFrame(async () => {
             if (sequence !== this.frameSequence || !this.isMounted.value) {
               return
             }
@@ -254,8 +248,7 @@ export class WindowOpen extends DesignLifecycleAbstract {
             this.position().updateScroll()
             this.status().toPreparation()
 
-            this.frameId = requestAnimationFrame(async () => {
-              this.frameId = undefined
+            this.startAnimationFrame(async () => {
               if (sequence !== this.frameSequence || !this.isMounted.value) {
                 return
               }
@@ -266,8 +259,7 @@ export class WindowOpen extends DesignLifecycleAbstract {
                 this.status().toOpen()
               }
 
-              this.frameId = requestAnimationFrame(() => {
-                this.frameId = undefined
+              this.startAnimationFrame(() => {
                 if (sequence !== this.frameSequence || !this.isMounted.value) {
                   return
                 }
@@ -293,8 +285,7 @@ export class WindowOpen extends DesignLifecycleAbstract {
         if (this.flash().isOpen()) {
           this.toClose()
         } else {
-          this.frameId = requestAnimationFrame(() => {
-            this.frameId = undefined
+          this.startAnimationFrame(() => {
             if (sequence !== this.frameSequence || !this.isMounted.value) {
               return
             }
@@ -536,9 +527,6 @@ export class WindowOpen extends DesignLifecycleAbstract {
       this.timeoutClose = undefined
     }
 
-    if (this.frameId !== undefined && typeof cancelAnimationFrame !== 'undefined') {
-      cancelAnimationFrame(this.frameId)
-      this.frameId = undefined
-    }
+    this.stopAnimationFrame()
   }
 }

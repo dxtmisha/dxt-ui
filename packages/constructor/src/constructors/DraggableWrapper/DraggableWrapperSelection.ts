@@ -98,6 +98,8 @@ export class DraggableWrapperSelection {
     const classes = this.classes()
 
     if (selection) {
+      const list = classes.getList()
+
       selection.forEach((item) => {
         if (item === active) {
           return
@@ -108,9 +110,9 @@ export class DraggableWrapperSelection {
         item.style.removeProperty(this.property.rotate)
 
         item.classList.remove(
-          classes.getList().active,
-          classes.getList().selection,
-          classes.getList().selectionMore
+          list.active,
+          list.selection,
+          list.selectionMore
         )
       })
     }
