@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2.1] - 2026-12-04
+
+### Changed
+- **Lifecycle Helper Migration**: Migrated 20 constructors (`Arrow`, `Collage`, `DraggableWrapper`, `Field`, `InputCodeItem`, `List`, `Mask`, `MotionAxis`, `MotionFlip`, `MotionSticky`, `MotionTransform`, `ScrollSticky`, `Scrollbar`, `SelectableArea`, `Slider`, `Snackbar`, `TabsNavigation`, `TextareaAutosize`, `Tooltip`, and `Window`) to `DesignLifecycleAbstract` lifecycle resource helpers and expanded unit test coverage.
+
+### Fixed
+- **Boolean Prop Coercion (`Checkbox`, `Radio`, `Switch`)**: Added explicit `value: undefined` default in `defaultsCheckbox`, `defaultsRadio`, and `defaultsSwitch` (`src/constructors/Checkbox/props.ts`, `src/constructors/Radio/props.ts`, `src/constructors/Switch/props.ts`) so Vue SFC `Boolean` prop coercion does not turn an omitted `value` prop into `false` and override `v-model` (`modelValue`) in `FieldValueInclude`.
+- **Boolean-Union Prop Defaults (`selected`, `modelSelected`, `focus`)**: Explicitly defaulted `selected` and `modelSelected` to `undefined` in `ChipGroup`, `Collage`, `InputPhoneDialCode`, `Menu`, `MenuCountry`, `Tabs`, and `TabsNavigation`, and defaulted `focus` and `selected` to `undefined` in `List` and `NavigationRail`, preventing Vue SFC Boolean-union coercion to `false`.
+- **Plain CSS SCSS Injection (`PluginStyle`, `PluginCode`, `PluginTool`)**: Restricted SCSS `@use` and `@include` injection in `PluginStyle` strictly to `.scss`/`.sass` files (via `PluginTool.isScss` / `PluginCode.isScss`) to prevent LightningCSS `Unknown at rule @use` warnings on plain CSS files.
+
 ## [2.2.0] - 2026-12-03
 
 ### Added

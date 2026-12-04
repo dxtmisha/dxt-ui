@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional/Functions/setRefChanged - Cập nhật giá trị kèm trạng thái thay đổi'/>
+
+# `setRefChanged`
+
+Một hàm tiện ích cập nhật giá trị của một biến phản ứng `Ref` chỉ khi giá trị mới khác với giá trị hiện tại, đồng thời trả về một **giá trị boolean** cho biết việc cập nhật có thực sự xảy ra hay không. Điều này giúp ngăn chặn các kích hoạt phản ứng không cần thiết và dễ dàng kiểm soát các tác vụ phụ (như phát sự kiện hoặc đồng bộ mô hình) chỉ khi trạng thái thay đổi.
+
+**Tham số:**
+- `item: Ref<T>` — Phần tử `Ref` phản ứng cần được cập nhật.
+- `value: T` — Giá trị mới để gán cho `Ref`.
+
+**Trả về:**
+`boolean` — `true` nếu giá trị của `Ref` đã được cập nhật, hoặc `false` nếu giá trị mới bằng nghiêm ngặt (`===`) với giá trị hiện tại.
+
+## Ví dụ
+
+```typescript
+import { ref } from 'vue'
+import { setRefChanged } from '@dxtmisha/functional'
+
+const activeSlide = ref(1)
+
+// Cập nhật giá trị thành 2 và trả về true
+if (setRefChanged(activeSlide, 2)) {
+  // Chỉ phát sự kiện khi giá trị thực sự thay đổi
+}
+
+// Trả về false mà không kích hoạt phản ứng vì giá trị đã là 2
+setRefChanged(activeSlide, 2)
+```

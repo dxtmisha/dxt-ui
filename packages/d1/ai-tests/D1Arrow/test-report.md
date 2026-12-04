@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1Arrow`](../../src/components/Ui/Arrow), [`Arrow`](../../../constructor/src/constructors/Arrow), [`DemoArrowPage.vue`](../../../demo/src/pages/components/DemoArrowPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-arrow`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-12-03T15:16:54Z`
+- **Дата тестирования (UTC):** `2026-12-04T14:45:08Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1920×1080 / 1440×900, Tablet 1024×768 / 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `14 / 14` (`100%`)
 - **Итог:** **14 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 14 сценариев `D1Arrow` пройдены успешно без ошибок: статические позиции, размеры `sm`/`md`/`lg`, наследование поверхности/рамки/скругления, тёмная тема (`TC-VIS-005`), автопозиционирование и `expose.update()`, адаптивность без переполнения на всех вьюпортах после правок `.demo-arrow-page__auto-row` и `.demo-arrow-page__arena`, SSR `HTTP 200` и `0` ошибок консоли, Vue и сети.
@@ -29,8 +29,8 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-INT-001` | Интерактивное перемещение цели по пресетам и клику по арене | ✅ | Переключение пресетов (`Top Left`, `Top Right`, `Bottom Center`) и клик по арене обновляют положение цели (`Target Coordinates: x=220px, y=16px`) и синхронно переориентируют стрелку. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
-| `TC-INT-002` | Ручной вызов exposed-метода `update()` и переключение `elementTarget` | ✅ | Кнопки `Force update()` и `Switch Target & update()` корректно пересчитывают позицию (`update() calls: 3`, `Event: update`, `Payload: {"source":"switch-target","left":220,"top":16,"targetSelector":"#demo-arrow-switch-target-second"}`). | — |
+| `TC-INT-001` | Интерактивное перемещение цели по пресетам и клику по арене | ✅ | Переключение пресетов (`Top Right` → `--direction--top`, `Bottom Center` → `--direction--bottom`) и клик по левому нижнему краю арены (`Target Coordinates: x=8px, y=151px`, `--d1-arrow-sys-shift: 43.125px`) синхронно переориентируют стрелку. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
+| `TC-INT-002` | Ручной вызов exposed-метода `update()` и переключение `elementTarget` | ✅ | Кнопки `Force update()` и `Switch Target & update()` корректно пересчитывают позицию (`dynamicDirection: d1-arrow--direction--right`, `update() calls: 5`, `Event: update`, `Payload: {"source":"switch-target","left":8,"top":151,"targetSelector":"#demo-arrow-switch-target-second"}`). | — |
 | `TC-INT-003` | Динамическое переключение пропса `position` | ✅ | Последовательное переключение `top` -> `bottom` -> `left` -> `right` -> `auto` синхронно меняет класс `.d1-arrow--position--*` и геометрию в карточке `Mode: auto`. | ![TC-INT-003](./screenshots/TC-INT-003.png) |
 | `TC-INT-004` | Жизненный цикл монтирования и размонтирования (`v-if`) | ✅ | После `Unmount Arrow` отображается `Mounted: false` и `.d1-arrow` удаляется из DOM; после `Mount Arrow` отображается `Mounted: true` и `Mounted Arrow` с корректным SVG-рендером без утечек. | — |
 
@@ -45,7 +45,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-RSP-001` | Адаптивное поведение на всех ключевых разрешениях экрана | ✅ | Переполнение отсутствует на всех 4 проверенных вьюпортах прогона: `1440×900` (`scrollWidth: 1440 === 1440`, `overflowX: false`), `768×1024` (`scrollWidth: 768 === 768`, `overflowX: false`), `375×812` (`scrollWidth: 375 === 375`, `overflowX: false`) и `320×568` (`scrollWidth: 320 === 320`, `overflowX: false`) после добавления `flex-wrap: wrap` для `.demo-arrow-page__auto-row` и адаптивных ограничений `.demo-arrow-page__arena`. | ![TC-RSP-001-mobile](./screenshots/TC-RSP-001-mobile.png) |
+| `TC-RSP-001` | Адаптивное поведение на всех ключевых разрешениях экрана | ✅ | Переполнение отсутствует на всех 6 проверенных вьюпортах: `1920×1080`, `1440×900`, `1024×768`, `768×1024`, `375×812` и `320×568` (`overflowX: false` на каждом разрешении). | ![TC-RSP-001-mobile](./screenshots/TC-RSP-001-mobile.png) |
 
 ### 2.5 Доступность (`A11Y`)
 

@@ -48,6 +48,7 @@ export type RadioProps = RadioPropsBasic & RadioPropsToken
  */
 export const defaultsRadio = {
   modelValue: undefined,
+  value: undefined,
   valueVariant: undefined,
   valueVariantHide: '0',
   ...{

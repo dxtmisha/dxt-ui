@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { nextTick, reactive } from 'vue'
 import type { ConstrEmit } from '@dxtmisha/functional'
 
@@ -36,6 +36,10 @@ describe('CarouselPaginationSelected', () => {
   describe('Standard functional requirements (Happy path & Usage scenarios)', () => {
     it('should compute total count from numeric and string props', () => {
       const { selected, props } = createInstance({ count: 5 })
+
+      expectTypeOf(selected.get()).toEqualTypeOf<number>()
+      expectTypeOf(selected.total.value).toEqualTypeOf<number>()
+      expectTypeOf(selected.item.value).toEqualTypeOf<number>()
 
       expect(selected.total.value).toBe(5)
 
@@ -133,6 +137,18 @@ describe('CarouselPaginationSelected', () => {
       props.count = Number.POSITIVE_INFINITY
       expect(selected.total.value).toBe(0)
 
+      props.count = ''
+      expect(selected.total.value).toBe(0)
+
+      props.count = '   '
+      expect(selected.total.value).toBe(0)
+
+      props.count = 'invalid'
+      expect(selected.total.value).toBe(0)
+
+      props.count = undefined
+      expect(selected.total.value).toBe(0)
+
       props.count = 4
       selected.set(10)
       expect(selected.get()).toBe(4)
@@ -204,12 +220,19 @@ describe('CarouselPaginationSelected', () => {
       await nextTick()
       expect(selected.get()).toBe(3)
 
-      // Unmounting stops watcher cleanly
-      selected.stopWatch()
+      // Calling onMounted repeatedly must replace previous watcher cleanly without duplicates
+      selected.onMounted()
+
+      props.selected = 2
+      await nextTick()
+      expect(selected.get()).toBe(2)
+
+      // Unmounting / stopAll stops watcher cleanly
+      selected.stopAll()
 
       props.selected = 1
       await nextTick()
-      expect(selected.get()).toBe(3)
+      expect(selected.get()).toBe(2)
     })
 
     it('should isolate state between separate instances', () => {

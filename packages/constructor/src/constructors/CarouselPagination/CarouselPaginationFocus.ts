@@ -62,16 +62,6 @@ export class CarouselPaginationFocus extends ControlAbstract {
   }
 
   /**
-   * Returns maximum available slide count.
-   *
-   * Возвращает максимальное количество доступных слайдов.
-   * @returns total slide count / общее количество слайдов
-   */
-  protected override getMax(): number {
-    return this.selected().total.value
-  }
-
-  /**
    * Returns minimum slide index.
    *
    * Возвращает минимальный индекс слайда.
@@ -79,6 +69,16 @@ export class CarouselPaginationFocus extends ControlAbstract {
    */
   protected override getMin(): number {
     return 1
+  }
+
+  /**
+   * Returns maximum available slide count.
+   *
+   * Возвращает максимальное количество доступных слайдов.
+   * @returns total slide count / общее количество слайдов
+   */
+  protected override getMax(): number {
+    return this.selected().total.value
   }
 
   /**

@@ -267,6 +267,11 @@ export class TextInclude {
     return this.get('textShow')
   }
 
+  /** Slide text / Текст слайда */
+  get slide(): string | undefined {
+    return this.get('textSlide')
+  }
+
   /** Symbol text / Текст символа */
   get symbol(): string | undefined {
     return this.get('textSymbol')

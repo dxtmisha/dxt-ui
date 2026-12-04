@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { computed, createApp, defineComponent, h, nextTick, provide, reactive } from 'vue'
+import { type ComponentObjectPropsOptions, computed, createApp, defineComponent, h, nextTick, provide, reactive, ref } from 'vue'
 import type { ConstrClasses } from '@dxtmisha/functional'
 
 import { FieldMessageDesign } from '../../FieldMessage/FieldMessageDesign'
@@ -433,5 +433,91 @@ describe('Checkbox (integration)', () => {
 
     expect(emitted.some(([name]) => name === 'focus')).toBe(true)
     expect(emitted.some(([name]) => name === 'blur')).toBe(true)
+  })
+
+  it('should render checked when mounted with Vue Boolean props and initial modelValue: true without value prop', async () => {
+    const model = ref<boolean>(true)
+    let exposed!: CheckboxExpose
+
+    const propDefinitions: ComponentObjectPropsOptions = {
+      label: { type: [String, Number] },
+      modelValue: { type: Boolean },
+      value: { type: Boolean },
+      valueVariant: { type: [Number, String, Boolean] },
+      valueVariantHide: { type: [Number, String, Boolean] },
+      block: { type: Boolean },
+      itemCenter: { type: Boolean }
+    }
+
+    for (const [key, defaultValue] of Object.entries(defaultsCheckbox)) {
+      const existing = propDefinitions[key]
+
+      if (existing && typeof existing === 'object' && !Array.isArray(existing)) {
+        propDefinitions[key] = {
+          ...existing,
+          default: defaultValue
+        }
+      }
+    }
+
+    const SfcLikeCheckbox = defineComponent({
+      name: 'SfcLikeCheckbox',
+      props: propDefinitions,
+      setup(componentProps) {
+        const design = new CheckboxDesign<
+          CheckboxComponents,
+          CheckboxExpose,
+          CheckboxClasses,
+          CheckboxProps
+        >(
+          'd1.checkbox',
+          componentProps as CheckboxProps,
+          {
+            classes: computed<ConstrClasses>(() => ({
+              main: { 'd1-checkbox': true }
+            })),
+            components: {
+              image: MockImage,
+              fieldMessage: RealFieldMessage,
+              progress: RealProgress,
+              ripple: RealRipple
+            }
+          }
+        )
+
+        exposed = design.expose()
+        return design.render()
+      }
+    })
+
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const app = createApp(defineComponent({
+      setup() {
+        return () => h(SfcLikeCheckbox, {
+          label: 'Auto-checked',
+          modelValue: model.value
+        })
+      }
+    }))
+    app.mount(container)
+    mountedCleanups.push(() => {
+      app.unmount()
+      container.remove()
+    })
+
+    const input = container.querySelector('input[type="checkbox"]') as HTMLInputElement
+    expect(input.checked).toBe(true)
+    expect(exposed.getValue()).toBe(true)
+
+    model.value = false
+    await nextTick()
+    expect(input.checked).toBe(false)
+    expect(exposed.getValue()).toBe(false)
+
+    model.value = true
+    await nextTick()
+    expect(input.checked).toBe(true)
+    expect(exposed.getValue()).toBe(true)
   })
 })

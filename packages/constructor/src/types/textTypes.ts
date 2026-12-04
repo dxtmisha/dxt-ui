@@ -43,6 +43,7 @@ export type TextIndex = 'actions'
   | 'rowsPerPage'
   | 'search'
   | 'show'
+  | 'slide'
   | 'symbol'
   | 'uploadSuccess'
   | string
@@ -296,6 +297,12 @@ export type TextShowPropsInclude = {
   textShow?: TextValue
 }
 
+/** Interface for including slide text/ Интерфейс для включения текста слайда */
+export type TextSlidePropsInclude = {
+  /** Slide text/ Текст слайда */
+  textSlide?: TextValue
+}
+
 /** Interface for including symbol text/ Интерфейс для включения текста символа */
 export type TextSymbolPropsInclude = {
   /** Symbol text/ Текст символа */
@@ -350,5 +357,6 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextRowsPerPagePropsInclude
   & TextSearchPropsInclude
   & TextShowPropsInclude
+  & TextSlidePropsInclude
   & TextSymbolPropsInclude
   & TextUploadSuccessPropsInclude

@@ -51,6 +51,7 @@ export class TextIncludeInstance {
     rowsPerPage: 'Rows per page',
     search: 'Search',
     show: 'Show',
+    slide: 'Slide [index]',
     symbol: 'Symbol [index]',
     uploadSuccess: 'File uploaded successfully'
   })

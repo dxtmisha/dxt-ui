@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { computed, createApp, defineComponent, h, nextTick, provide, reactive, ref } from 'vue'
+import { type ComponentObjectPropsOptions, computed, createApp, defineComponent, h, nextTick, provide, reactive, ref } from 'vue'
 import type { ConstrClasses } from '@dxtmisha/functional'
 
 import { FieldMessageDesign } from '../../FieldMessage/FieldMessageDesign'
@@ -529,5 +529,91 @@ describe('Radio (integration)', () => {
     props.selected = '0'
     await nextTick()
     expect(input.checked).toBe(true)
+  })
+
+  it('should render checked when mounted with Vue Boolean props and initial modelValue: true without value prop', async () => {
+    const model = ref<boolean>(true)
+    let exposed!: RadioExpose
+
+    const propDefinitions: ComponentObjectPropsOptions = {
+      label: { type: [String, Number] },
+      modelValue: { type: Boolean },
+      value: { type: Boolean },
+      valueVariant: { type: [Number, String, Boolean] },
+      valueVariantHide: { type: [Number, String, Boolean] },
+      block: { type: Boolean },
+      itemCenter: { type: Boolean }
+    }
+
+    for (const [key, defaultValue] of Object.entries(defaultsRadio)) {
+      const existing = propDefinitions[key]
+
+      if (existing && typeof existing === 'object' && !Array.isArray(existing)) {
+        propDefinitions[key] = {
+          ...existing,
+          default: defaultValue
+        }
+      }
+    }
+
+    const SfcLikeRadio = defineComponent({
+      name: 'SfcLikeRadio',
+      props: propDefinitions,
+      setup(componentProps) {
+        const design = new RadioDesign<
+          RadioComponents,
+          RadioExpose,
+          RadioClasses,
+          RadioProps
+        >(
+          'd1.radio',
+          componentProps as RadioProps,
+          {
+            classes: computed<ConstrClasses>(() => ({
+              main: { 'd1-radio': true }
+            })),
+            components: {
+              image: MockImage,
+              fieldMessage: RealFieldMessage,
+              progress: RealProgress,
+              ripple: RealRipple
+            }
+          }
+        )
+
+        exposed = design.expose()
+        return design.render()
+      }
+    })
+
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const app = createApp(defineComponent({
+      setup() {
+        return () => h(SfcLikeRadio, {
+          label: 'Auto-selected',
+          modelValue: model.value
+        })
+      }
+    }))
+    app.mount(container)
+    mountedCleanups.push(() => {
+      app.unmount()
+      container.remove()
+    })
+
+    const input = container.querySelector('input[type="radio"]') as HTMLInputElement
+    expect(input.checked).toBe(true)
+    expect(exposed.getValue()).toBe(true)
+
+    model.value = false
+    await nextTick()
+    expect(input.checked).toBe(false)
+    expect(exposed.getValue()).toBe(false)
+
+    model.value = true
+    await nextTick()
+    expect(input.checked).toBe(true)
+    expect(exposed.getValue()).toBe(true)
   })
 })

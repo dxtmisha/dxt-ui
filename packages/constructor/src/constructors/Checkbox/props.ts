@@ -75,6 +75,7 @@ export type CheckboxProps = CheckboxPropsBasic & CheckboxPropsToken
  */
 export const defaultsCheckbox = {
   modelValue: undefined,
+  value: undefined,
   valueVariant: undefined,
   valueVariantHide: '0',
   ...{

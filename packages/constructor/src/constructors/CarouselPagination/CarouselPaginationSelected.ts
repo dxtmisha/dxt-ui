@@ -4,7 +4,10 @@ import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
 import {
   type ConstrEmit,
   DesignLifecycleAbstract,
-  toNumber
+  setRef,
+  setRefChanged,
+  toNumber,
+  toNumberPositive
 } from '@dxtmisha/functional'
 
 import type { ModelInclude } from '../../classes/ModelInclude'
@@ -40,11 +43,9 @@ export class CarouselPaginationSelected extends DesignLifecycleAbstract {
   readonly item: Ref<number> = ref<number>(1)
 
   /** Total item count / Общее количество элементов */
-  readonly total: ComputedRef<number> = computed(() => {
-    const count = toNumber(this.props.count)
-
-    return Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0
-  })
+  readonly total: ComputedRef<number> = computed(
+    () => Math.floor(toNumberPositive(this.props.count))
+  )
 
   /**
    * Returns the current active slide index.
@@ -63,7 +64,7 @@ export class CarouselPaginationSelected extends DesignLifecycleAbstract {
   readonly set = (index: number): void => {
     const normalizedIndex = this.toIndex(index)
 
-    if (this.setItem(normalizedIndex)) {
+    if (setRefChanged(this.item, normalizedIndex)) {
       this.emits?.('change', normalizedIndex)
       this.model?.().emit(normalizedIndex)
     }
@@ -112,19 +113,15 @@ export class CarouselPaginationSelected extends DesignLifecycleAbstract {
   }
 
   /**
-   * Sets the internal slide index if it differs from current value.
+   * Returns the normalized slide index resolved from props or current state.
    *
-   * Устанавливает внутренний индекс слайда, если он отличается от текущего значения.
-   * @param index new slide index / новый индекс слайда
-   * @returns true if value was changed / true, если значение изменилось
+   * Возвращает нормализованный индекс слайда из свойств или текущего состояния.
+   * @returns normalized slide index / нормализованный индекс слайда
    */
-  protected setItem(index: number): boolean {
-    if (this.item.value !== index) {
-      this.item.value = index
-      return true
-    }
-
-    return false
+  protected getSelected(): number {
+    return this.toIndex(
+      this.props.selected ?? this.props.modelSelected ?? this.item.value
+    )
   }
 
   /**
@@ -133,9 +130,7 @@ export class CarouselPaginationSelected extends DesignLifecycleAbstract {
    * Обновляет внутренний выбранный элемент из свойств с ограничением по total.
    */
   protected readonly update = (): void => {
-    this.setItem(
-      this.toIndex(this.props.selected ?? this.props.modelSelected ?? this.item.value)
-    )
+    setRef(this.item, this.getSelected())
   }
 
   /**

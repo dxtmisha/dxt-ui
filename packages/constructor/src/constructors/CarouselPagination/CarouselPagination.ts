@@ -10,6 +10,7 @@ import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { ModelInclude } from '../../classes/ModelInclude'
 import { TextInclude } from '../../classes/TextInclude'
 
+import { CarouselPaginationDynamic } from './CarouselPaginationDynamic'
 import { CarouselPaginationFocus } from './CarouselPaginationFocus'
 import { CarouselPaginationItems } from './CarouselPaginationItems'
 import { CarouselPaginationSelected } from './CarouselPaginationSelected'
@@ -24,6 +25,8 @@ import type {
 
 /** CarouselPagination dependency constructors type / Тип конструкторов зависимостей CarouselPagination */
 export type CarouselPaginationConstructors = {
+  /** Dynamic bullet window and scaling constructor / Конструктор динамического окна и масштабирования буллетов */
+  dynamic: typeof CarouselPaginationDynamic
   /** Focus management and keyboard navigation constructor / Конструктор управления фокусом и клавиатурной навигацией */
   focus: typeof CarouselPaginationFocus
   /** Pagination items calculation constructor / Конструктор расчетов элементов пагинации */
@@ -53,6 +56,14 @@ export class CarouselPagination extends DesignLogicAbstract<
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<CarouselPaginationConstructors> = {
+    dynamic: {
+      item: CarouselPaginationDynamic,
+      canCreate: () => CarouselPaginationDynamic.is(this.props),
+      parameters: () => [
+        this.props,
+        () => this.i('selected')
+      ]
+    },
     focus: {
       item: CarouselPaginationFocus,
       canCreate: () => CarouselPaginationFocus.is(this.props),
@@ -67,7 +78,9 @@ export class CarouselPagination extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         () => this.i('selected'),
-        this.emits
+        () => this.i('text'),
+        this.emits,
+        () => this.callInstance('dynamic', item => item)
       ]
     },
     model: {

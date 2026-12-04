@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { reactive } from 'vue'
 import type { ConstrEmit } from '@dxtmisha/functional'
 
+import { TextInclude } from '../../../classes/TextInclude'
+import { CarouselPaginationDynamic } from '../CarouselPaginationDynamic'
 import { CarouselPaginationItems } from '../CarouselPaginationItems'
 import { CarouselPaginationSelected } from '../CarouselPaginationSelected'
 import type { CarouselPaginationProps } from '../props'
@@ -24,13 +26,19 @@ describe('CarouselPaginationItems', () => {
       emits as unknown as ConstrEmit<CarouselPaginationEmits>
     )
     const selectedGetter = vi.fn(() => selected)
+    const text = new TextInclude(props)
+    const textGetter = vi.fn(() => text)
+    const dynamic = new CarouselPaginationDynamic(props, selectedGetter)
+    const dynamicGetter = vi.fn(() => (CarouselPaginationDynamic.is(props) ? dynamic : undefined))
     const items = new CarouselPaginationItems(
       props,
       selectedGetter,
-      emits as unknown as ConstrEmit<CarouselPaginationEmits>
+      textGetter,
+      emits as unknown as ConstrEmit<CarouselPaginationEmits>,
+      dynamicGetter
     )
 
-    return { items, selected, selectedGetter, props, emits }
+    return { items, selected, selectedGetter, text, textGetter, dynamic, dynamicGetter, props, emits }
   }
 
   describe('Standard functional requirements (Happy path & Usage scenarios)', () => {
@@ -123,6 +131,8 @@ describe('CarouselPaginationItems', () => {
           'tabindex': 0
         }
       })
+      expect(list[0]?.binds?.onClick).toBe(items.onClick)
+      expect(list[1]?.binds?.onClick).toBe(items.onClick)
       expect(list[2]).toMatchObject({
         index: 3,
         selected: false,
@@ -131,22 +141,47 @@ describe('CarouselPaginationItems', () => {
       })
     })
 
-    it('should handle onClick and emit change, click, and clickLite when control is enabled', () => {
+    it('should handle onClick via data-index and emit change, click, and clickLite when control is enabled', () => {
       const { items, selected, props, emits } = createInstance({ count: 5, control: true })
-      const event = new MouseEvent('click')
 
-      items.onClick(event, 3)
+      const button = document.createElement('button')
+      button.dataset.index = '3'
+      const event = new MouseEvent('click')
+      Object.defineProperty(event, 'currentTarget', { value: button })
+
+      items.onClick(event)
 
       expect(selected.get()).toBe(3)
       expect(emits).toHaveBeenCalledWith('change', 3)
       expect(emits).toHaveBeenCalledWith('click', event, 3)
       expect(emits).toHaveBeenCalledWith('clickLite', 3)
 
+      // Nested child click resolves ancestor [data-index] via closest()
+      emits.mockClear()
+      const wrapperButton = document.createElement('button')
+      wrapperButton.dataset.index = '4'
+      const nestedSpan = document.createElement('span')
+      wrapperButton.appendChild(nestedSpan)
+      const nestedEvent = new MouseEvent('click')
+      Object.defineProperty(nestedEvent, 'target', { value: nestedSpan })
+
+      items.onClick(nestedEvent)
+      expect(selected.get()).toBe(4)
+      expect(emits).toHaveBeenCalledWith('clickLite', 4)
+
+      // Missing or invalid data-index safely no-ops
+      emits.mockClear()
+      items.onClick(new MouseEvent('click'))
+      expect(emits).not.toHaveBeenCalled()
+
+      // Disabled control ignores clicks
       emits.mockClear()
       props.control = false
-      items.onClick(event, 1)
+      const disabledEvent = new MouseEvent('click')
+      Object.defineProperty(disabledEvent, 'currentTarget', { value: button })
+      items.onClick(disabledEvent)
 
-      expect(selected.get()).toBe(3)
+      expect(selected.get()).toBe(4)
       expect(emits).not.toHaveBeenCalled()
     })
   })
@@ -262,6 +297,15 @@ describe('CarouselPaginationItems', () => {
         'aria-label': 'Slide 1',
         'tabindex': 0
       })
+
+      props.textSlide = 'Слайд [index]'
+      expect(items.getAria(3, false)).toEqual({
+        'role': 'tab',
+        'aria-selected': 'false',
+        'aria-label': 'Слайд 3',
+        'tabindex': -1
+      })
+      props.textSlide = undefined
 
       const binds = items.getBinds(2, true, 0.5)
       expect(binds).toEqual({

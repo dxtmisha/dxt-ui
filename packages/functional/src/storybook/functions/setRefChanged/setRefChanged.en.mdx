@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional/Functions/setRefChanged - Value Update with Change Status'/>
+
+# `setRefChanged`
+
+A utility function that updates the value of a reactive `Ref` only when the new value differs from the current one, and returns a **boolean** indicating whether an update actually occurred. This prevents unnecessary reactivity triggers while making it easy to guard follow-up side effects (such as emitting events or syncing models).
+
+**Parameters:**
+- `item: Ref<T>` — The reactive `Ref` element to be updated.
+- `value: T` — The new value to assign to the `Ref`.
+
+**Returns:**
+`boolean` — `true` if the `Ref` value was updated, or `false` if the new value was strictly equal (`===`) to the current value.
+
+## Examples
+
+```typescript
+import { ref } from 'vue'
+import { setRefChanged } from '@dxtmisha/functional'
+
+const activeSlide = ref(1)
+
+// Updates the value to 2 and returns true
+if (setRefChanged(activeSlide, 2)) {
+  // Emit event only when the value actually changed
+}
+
+// Returns false without triggering reactivity because the value is already 2
+setRefChanged(activeSlide, 2)
+```

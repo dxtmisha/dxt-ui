@@ -6,6 +6,7 @@ import { type ConstrEmit, DesignName } from '@dxtmisha/functional'
 import { ModelInclude } from '../../../classes/ModelInclude'
 import { TextInclude } from '../../../classes/TextInclude'
 import { CarouselPagination, type CarouselPaginationConstructors } from '../CarouselPagination'
+import { CarouselPaginationDynamic } from '../CarouselPaginationDynamic'
 import { CarouselPaginationFocus } from '../CarouselPaginationFocus'
 import { CarouselPaginationItems } from '../CarouselPaginationItems'
 import { CarouselPaginationSelected } from '../CarouselPaginationSelected'
@@ -55,11 +56,23 @@ describe('CarouselPagination (orchestrator unit)', () => {
     it('should not instantiate any subordinate helpers eagerly in constructor', () => {
       const { instance } = createInstance()
 
+      expect(instance.hasInstance('dynamic')).toBe(false)
       expect(instance.hasInstance('focus')).toBe(false)
       expect(instance.hasInstance('items')).toBe(false)
       expect(instance.hasInstance('model')).toBe(false)
       expect(instance.hasInstance('selected')).toBe(false)
       expect(instance.hasInstance('text')).toBe(false)
+    })
+
+    it('should lazily instantiate dynamic only when dynamic prop is enabled', () => {
+      const { instance: standard } = createInstance({ count: 10, dynamic: false })
+      expect(standard.i('items').list.value).toHaveLength(10)
+      expect(standard.hasInstance('dynamic')).toBe(false)
+
+      const { instance: dynamicInstance } = createInstance({ count: 10, dynamic: true, visible: 5 })
+      expect(dynamicInstance.hasInstance('dynamic')).toBe(false)
+      expect(dynamicInstance.i('items').list.value).toHaveLength(5)
+      expect(dynamicInstance.hasInstance('dynamic')).toBe(true)
     })
 
     it('should lazily instantiate focus when focusable and skip allocation when disabled or non-bullet type', () => {
@@ -144,6 +157,7 @@ describe('CarouselPagination (orchestrator unit)', () => {
 
   describe('Dependency injection overrides', () => {
     it('should allow overriding subordinate constructors via constructors map', () => {
+      class CustomDynamic extends CarouselPaginationDynamic {}
       class CustomFocus extends CarouselPaginationFocus {}
       class CustomItems extends CarouselPaginationItems {}
       class CustomModel extends ModelInclude<number> {}
@@ -151,8 +165,9 @@ describe('CarouselPagination (orchestrator unit)', () => {
       class CustomText extends TextInclude {}
 
       const { instance } = createInstance(
-        { count: 5, selected: 1 },
+        { count: 5, selected: 1, dynamic: true },
         {
+          dynamic: CustomDynamic,
           focus: CustomFocus,
           items: CustomItems,
           model: CustomModel,
@@ -161,6 +176,7 @@ describe('CarouselPagination (orchestrator unit)', () => {
         }
       )
 
+      expect(instance.i('dynamic')).toBeInstanceOf(CustomDynamic)
       expect(instance.i('focus')).toBeInstanceOf(CustomFocus)
       expect(instance.i('items')).toBeInstanceOf(CustomItems)
       expect(instance.i('model')).toBeInstanceOf(CustomModel)

@@ -10,6 +10,7 @@
 
     position: absolute;
     z-index: 4;
+    flex-shrink: 0;
     opacity: 1;
 
     mask-repeat: no-repeat;
@@ -33,7 +34,7 @@
 
     &--dot {
       @include ui.aspectRatio(#{1/1});
-      @include ui.height(#{ui.v('??dotSize', ui.v('??dotFactor', calc(100% / 3))) !important});
+      @include ui.height(#{ui.v('??dotSize', ui.v('??dotFactor', calc(100% / 3)))} !important);
 
       @include ui.subclass('label') {
         display: none;

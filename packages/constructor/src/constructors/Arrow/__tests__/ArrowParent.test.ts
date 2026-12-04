@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { effectScope, nextTick, ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 import { ArrowParent } from '../ArrowParent'
@@ -72,20 +72,130 @@ describe('ArrowParent', () => {
     parentElement.dataset.arrow = 'border'
     vi.spyOn(window, 'getComputedStyle').mockImplementation(() => {
       return {
-        backgroundColor: 'transparent',
+        backgroundColor: '',
         borderWidth: '',
-        borderColor: 'transparent',
-        borderRadius: '0px'
+        borderColor: '',
+        borderRadius: ''
       } as CSSStyleDeclaration
     })
 
     parent.onMounted()
     await new Promise(resolve => requestAnimationFrame(resolve))
 
+    expect(parent.background).toBe('transparent')
+    expect(parent.borderColor).toBe('transparent')
+    expect(parent.borderRadius).toBe('0px')
+    expect(parent.borderRadiusNumber).toBe(0)
+    expect(parent.borderWidth).toBe('0px')
     expect(parent.isBorder()).toBe(false)
     expect(parentElement.dataset.arrow).toBeUndefined()
 
     parent.onUnmounted()
+    scope.stop()
+  })
+
+  it('should return safe CSS fallback defaults before mount, preserve getter types, and support height 0', async () => {
+    const scope = effectScope()
+    const zeroHeightElement = { height: 0 } as ArrowElement
+    const parent = scope.run(() => new ArrowParent(ref<HTMLElement | undefined>(undefined), new DesignName('my.arrow'), () => zeroHeightElement))!
+
+    expectTypeOf(parent.background).toEqualTypeOf<string>()
+    expectTypeOf(parent.borderColor).toEqualTypeOf<string>()
+    expectTypeOf(parent.borderRadius).toEqualTypeOf<string>()
+    expectTypeOf(parent.borderRadiusNumber).toEqualTypeOf<number>()
+    expectTypeOf(parent.borderWidth).toEqualTypeOf<string>()
+    expectTypeOf(parent.elementParent).toEqualTypeOf<HTMLElement | undefined>()
+    expectTypeOf(parent.isBorder()).toEqualTypeOf<boolean>()
+
+    expect(parent.background).toBe('transparent')
+    expect(parent.borderColor).toBe('transparent')
+    expect(parent.borderRadius).toBe('0px')
+    expect(parent.borderRadiusNumber).toBe(0)
+    expect(parent.borderWidth).toBe('0px')
+    expect(parent.elementParent).toBeUndefined()
+    expect(parent.isBorder()).toBe(false)
+
+    const mountedParent = scope.run(() => new ArrowParent(ref(element), new DesignName('my.arrow'), () => zeroHeightElement))!
+    mountedParent.onMounted()
+    await new Promise(resolve => requestAnimationFrame(resolve))
+
+    expect(parentElement.style.getPropertyValue('--my-arrow-sys-height')).toBe('0')
+
+    mountedParent.onUnmounted()
+    scope.stop()
+  })
+
+  it('should clean up old parent and reset styles when element ref becomes undefined while mounted', async () => {
+    const scope = effectScope()
+    const elementRef = ref<HTMLElement | undefined>(element)
+    const parent = scope.run(() => new ArrowParent(elementRef, new DesignName('my.arrow'), () => mockElementItem))!
+
+    parent.onMounted()
+    await new Promise(resolve => requestAnimationFrame(resolve))
+
+    expect(parentElement.classList.contains('my-arrow__parent')).toBe(true)
+    expect(parent.background).toBe('rgb(255, 0, 0)')
+
+    elementRef.value = undefined
+    await nextTick()
+    await new Promise(resolve => requestAnimationFrame(resolve))
+
+    expect(parentElement.classList.contains('my-arrow__parent')).toBe(false)
+    expect(parentElement.style.getPropertyValue('--my-arrow-sys-height')).toBe('')
+    expect(parentElement.dataset.arrow).toBeUndefined()
+    expect(parent.elementParent).toBeUndefined()
+    expect(parent.background).toBe('transparent')
+    expect(parent.borderColor).toBe('transparent')
+    expect(parent.borderRadius).toBe('0px')
+    expect(parent.borderWidth).toBe('0px')
+
+    parent.onUnmounted()
+    scope.stop()
+  })
+
+  it('should isolate state and cleanup across multiple ArrowParent instances', async () => {
+    const scope = effectScope()
+    const otherParent = document.createElement('div')
+    const otherElement = document.createElement('div')
+    otherParent.appendChild(otherElement)
+    document.body.appendChild(otherParent)
+
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((targetElement: Element) => {
+      if (targetElement === otherParent) {
+        return {
+          backgroundColor: 'rgb(0, 0, 255)',
+          borderWidth: '0px',
+          borderColor: 'rgb(0, 0, 0)',
+          borderRadius: '4px'
+        } as CSSStyleDeclaration
+      }
+      return {
+        backgroundColor: 'rgb(255, 0, 0)',
+        borderWidth: '2px',
+        borderColor: 'rgb(0, 255, 0)',
+        borderRadius: '8px'
+      } as CSSStyleDeclaration
+    })
+
+    const firstInstance = scope.run(() => new ArrowParent(ref(element), new DesignName('my.arrow'), () => mockElementItem))!
+    const secondInstance = scope.run(() => new ArrowParent(ref(otherElement), new DesignName('my.arrow'), () => mockElementItem))!
+
+    firstInstance.onMounted()
+    secondInstance.onMounted()
+    await new Promise(resolve => requestAnimationFrame(resolve))
+
+    expect(firstInstance.background).toBe('rgb(255, 0, 0)')
+    expect(firstInstance.isBorder()).toBe(true)
+    expect(secondInstance.background).toBe('rgb(0, 0, 255)')
+    expect(secondInstance.isBorder()).toBe(false)
+
+    firstInstance.onUnmounted()
+    expect(parentElement.classList.contains('my-arrow__parent')).toBe(false)
+    expect(otherParent.classList.contains('my-arrow__parent')).toBe(true)
+    expect(secondInstance.background).toBe('rgb(0, 0, 255)')
+
+    secondInstance.onUnmounted()
+    otherParent.remove()
     scope.stop()
   })
 
@@ -140,16 +250,22 @@ describe('ArrowParent', () => {
     scope.stop()
   })
 
-  it('should cancel pending animation frame if unmounted before make() executes', () => {
+  it('should cancel pending animation frame and fall back to element parent if unmounted before make() executes', () => {
     const scope = effectScope()
     const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame')
     const parent = scope.run(() => new ArrowParent(ref(element), new DesignName('my.arrow'), () => mockElementItem))!
+
+    parentElement.classList.add('my-arrow__parent')
+    parentElement.style.setProperty('--my-arrow-sys-height', '16')
+    parentElement.dataset.arrow = 'border'
 
     parent.onMounted()
     parent.onUnmounted()
 
     expect(cancelSpy).toHaveBeenCalled()
     expect(parentElement.classList.contains('my-arrow__parent')).toBe(false)
+    expect(parentElement.style.getPropertyValue('--my-arrow-sys-height')).toBe('')
+    expect(parentElement.dataset.arrow).toBeUndefined()
     scope.stop()
   })
 

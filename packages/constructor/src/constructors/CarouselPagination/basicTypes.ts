@@ -9,6 +9,18 @@ import type { AriaList } from '../../types/ariaTypes'
 import type { CarouselPaginationPropsBasic } from './props'
 
 /**
+ * Visible window boundaries for dynamic pagination bullets.
+ *
+ * Границы видимого окна для динамических буллетов пагинации.
+ */
+export type CarouselPaginationWindow = {
+  /** Start index of the visible window (1-based) / Начальный индекс видимого окна (начиная с 1) */
+  windowStart: number
+  /** End index of the visible window (1-based) / Конечный индекс видимого окна (начиная с 1) */
+  windowEnd: number
+}
+
+/**
  * Interface describing each pagination item/bullet.
  *
  * Интерфейс, описывающий отдельный элемент/буллет пагинации.

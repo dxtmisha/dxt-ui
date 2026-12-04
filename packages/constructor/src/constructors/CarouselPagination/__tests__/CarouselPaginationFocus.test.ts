@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { reactive, ref } from 'vue'
 
 import { CarouselPaginationFocus } from '../CarouselPaginationFocus'
@@ -50,7 +50,9 @@ describe('CarouselPaginationFocus', () => {
     })
 
     it('should evaluate static is(undefined) as true', () => {
-      expect(CarouselPaginationFocus.is(undefined)).toBe(true)
+      const result = CarouselPaginationFocus.is(undefined)
+      expectTypeOf(result).toEqualTypeOf<boolean>()
+      expect(result).toBe(true)
     })
 
     it('should not invoke selected getter eagerly in constructor', () => {
@@ -143,6 +145,58 @@ describe('CarouselPaginationFocus', () => {
       expect(preventDefaultTab).not.toHaveBeenCalled()
       expect(selected.get()).toBe(2)
     })
+
+    it('should ignore keydown events during IME composition (isComposing = true)', () => {
+      const { instance, selected } = createInstance({ control: true, selected: 2, count: 5 })
+      const onKeydown = instance.binds.onKeydown as (event: KeyboardEvent) => void
+
+      const event = new KeyboardEvent('keydown', { key: 'ArrowRight', isComposing: true })
+      const preventDefaultSpy = vi.spyOn(event, 'preventDefault')
+      onKeydown(event)
+
+      expect(preventDefaultSpy).not.toHaveBeenCalled()
+      expect(selected.get()).toBe(2)
+    })
+
+    it('should reverse ArrowRight and ArrowLeft navigation in RTL containers', () => {
+      const { instance, selected, element } = createInstance({ control: true, selected: 2, count: 5 })
+      const onKeydown = instance.binds.onKeydown as (event: KeyboardEvent) => void
+
+      const container = document.createElement('div')
+      container.setAttribute('dir', 'rtl')
+      container.style.direction = 'rtl'
+      document.body.appendChild(container)
+      element.value = container
+
+      onKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+      expect(selected.get()).toBe(1)
+
+      onKeydown(new KeyboardEvent('keydown', { key: 'ArrowLeft' }))
+      expect(selected.get()).toBe(2)
+    })
+
+    it('should safely no-op navigation when count is 0 or focusability is dynamically disabled', () => {
+      const { instance: emptyInstance, selected: emptySelected } = createInstance({ control: true, count: 0 })
+      const emptyKeydown = emptyInstance.binds.onKeydown as (event: KeyboardEvent) => void
+      const setSpy = vi.spyOn(emptySelected, 'set')
+
+      emptyKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+      emptyKeydown(new KeyboardEvent('keydown', { key: 'Home' }))
+      emptyKeydown(new KeyboardEvent('keydown', { key: 'End' }))
+      expect(setSpy).not.toHaveBeenCalled()
+
+      const { instance, props, selected } = createInstance({ control: true, type: 'bullets', selected: 2, count: 5 })
+      const cachedKeydown = instance.binds.onKeydown as (event: KeyboardEvent) => void
+
+      props.type = 'fraction'
+      cachedKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+      expect(selected.get()).toBe(2)
+
+      props.type = 'bullets'
+      props.control = false
+      cachedKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+      expect(selected.get()).toBe(2)
+    })
   })
 
   describe('DOM focus delegation', () => {
@@ -178,6 +232,26 @@ describe('CarouselPaginationFocus', () => {
         onKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
         vi.runAllTimers()
       }).not.toThrow()
+    })
+
+    it('should cancel pending focus frame when onUnmounted is invoked before animation frame executes', () => {
+      vi.useFakeTimers()
+      const { instance, element } = createInstance({ control: true, selected: 1, count: 3 })
+      const onKeydown = instance.binds.onKeydown as (event: KeyboardEvent) => void
+
+      const container = document.createElement('div')
+      const button2 = document.createElement('button')
+      button2.setAttribute('data-index', '2')
+      container.appendChild(button2)
+      document.body.appendChild(container)
+      element.value = container
+
+      const focusSpy = vi.spyOn(button2, 'focus')
+      onKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+      instance.onUnmounted()
+
+      vi.runAllTimers()
+      expect(focusSpy).not.toHaveBeenCalled()
     })
   })
 })

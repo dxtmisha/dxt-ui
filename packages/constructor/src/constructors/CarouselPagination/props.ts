@@ -1,6 +1,9 @@
 import type { ControlProps } from '../../types/controlTypes'
 import type { ModelPropsSelected } from '../../types/modelTypes'
-import type { TextPaginationPropsInclude } from '../../types/textTypes'
+import type {
+  TextPaginationPropsInclude,
+  TextSlidePropsInclude
+} from '../../types/textTypes'
 
 /** Token-driven component properties / Свойства компонента из токенов */
 type CarouselPaginationPropsToken = {
@@ -18,6 +21,7 @@ type CarouselPaginationPropsToken = {
  */
 export type CarouselPaginationPropsBasic = ModelPropsSelected<number | string>
   & TextPaginationPropsInclude
+  & TextSlidePropsInclude
   & ControlProps
   & {
     /** Current active slide / Текущий активный слайд */

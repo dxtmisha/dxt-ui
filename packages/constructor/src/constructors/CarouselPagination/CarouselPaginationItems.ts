@@ -5,36 +5,27 @@ import {
   applyTemplate,
   type ConstrEmit,
   type ConstrStyles,
-  toNumber
+  toNumberPositive
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 
+import type { TextInclude } from '../../classes/TextInclude'
 import type { AriaList } from '../../types/ariaTypes'
 import type {
   CarouselPaginationItem,
-  CarouselPaginationItemBinds
+  CarouselPaginationItemBinds,
+  CarouselPaginationWindow
 } from './basicTypes'
+import type { CarouselPaginationDynamic } from './CarouselPaginationDynamic'
 import type { CarouselPaginationSelected } from './CarouselPaginationSelected'
 import type { CarouselPaginationProps } from './props'
 import type { CarouselPaginationEmits } from './types'
 
-/** Minimum number of visible bullets in dynamic mode / Минимальное количество видимых буллетов в динамическом режиме */
-const DYNAMIC_VISIBLE_MIN = 3
-
-/** Default number of visible bullets in dynamic mode / Количество видимых буллетов по умолчанию в динамическом режиме */
-const DYNAMIC_VISIBLE_DEFAULT = 5
-
-/** Scale factor for outer edge bullets in dynamic mode / Коэффициент масштаба для крайних буллетов в динамическом режиме */
-const DYNAMIC_EDGE_SCALE = 0.5
-
-/** Scale factor for secondary edge bullets in dynamic mode / Коэффициент масштаба для предкрайних буллетов в динамическом режиме */
-const DYNAMIC_SECONDARY_SCALE = 0.75
-
 /**
- * Helper class for managing calculations of items, dynamic bullets, fraction, and progress.
+ * Helper class for managing calculations of pagination items, fraction, and progress.
  *
- * Вспомогательный класс для управления расчетами элементов, динамических буллетов, дроби и прогресса.
+ * Вспомогательный класс для управления расчетами элементов пагинации, дроби и прогресса.
  */
 export class CarouselPaginationItems {
   /**
@@ -43,12 +34,16 @@ export class CarouselPaginationItems {
    * Конструктор для CarouselPaginationItems.
    * @param props input reactive properties / входные реактивные свойства
    * @param selected getter returning slide selection manager instance / функция, возвращающая экземпляр менеджера выбора слайдов
+   * @param text getter returning localized text manager instance / функция, возвращающая экземпляр менеджера локализованного текста
    * @param emits event emitter callback / функция обратного вызова для генерации событий
+   * @param dynamic getter returning dynamic window and scaling helper instance / функция, возвращающая экземпляр помощника динамического окна и масштабирования
    */
   constructor(
     protected readonly props: Readonly<CarouselPaginationProps>,
     protected readonly selected: () => CarouselPaginationSelected,
-    protected readonly emits?: ConstrEmit<CarouselPaginationEmits>
+    protected readonly text: () => TextInclude,
+    protected readonly emits?: ConstrEmit<CarouselPaginationEmits>,
+    protected readonly dynamic?: () => CarouselPaginationDynamic | undefined
   ) {}
 
   /** List of pagination items / Список элементов пагинации */
@@ -61,29 +56,23 @@ export class CarouselPaginationItems {
     }
 
     const activeIndex = selectedInstance.item.value
-    const isDynamic = this.isDynamic()
-    const { windowStart, windowEnd } = this.getWindow()
+    const { windowStart, windowEnd } = this.getWindow(totalCount)
 
     const items: CarouselPaginationItem[] = []
 
-    for (let current = 1; current <= totalCount; current += 1) {
+    for (let current = windowStart; current <= windowEnd; current += 1) {
       const isSelected = current === activeIndex
       const scale = this.getScale(current, windowStart, windowEnd)
 
-      if (
-        !isDynamic
-        || scale > 0
-      ) {
-        items.push({
-          index: current,
-          selected: isSelected,
-          scale,
-          style: this.getStyle(scale),
-          tabindex: this.getTabindex(isSelected),
-          aria: this.getAria(current, isSelected),
-          binds: this.getBinds(current, isSelected, scale)
-        })
-      }
+      items.push({
+        index: current,
+        selected: isSelected,
+        scale,
+        style: this.getStyle(scale),
+        tabindex: this.getTabindex(isSelected),
+        aria: this.getAria(current, isSelected),
+        binds: this.getBinds(current, isSelected, scale)
+      })
     }
 
     return items
@@ -132,16 +121,6 @@ export class CarouselPaginationItems {
   }
 
   /**
-   * Checks whether dynamic bullet scaling is enabled.
-   *
-   * Проверяет, включено ли динамическое масштабирование буллетов.
-   * @returns true if dynamic mode is enabled / true, если включен динамический режим
-   */
-  isDynamic(): boolean {
-    return Boolean(this.props.dynamic)
-  }
-
-  /**
    * Checks whether the pagination should be hidden.
    *
    * Проверяет, должна ли пагинация быть скрыта.
@@ -160,10 +139,15 @@ export class CarouselPaginationItems {
    * @returns ARIA attributes / ARIA-атрибуты
    */
   getAria(index: number, selected: boolean): AriaList {
+    const slideText = this.text().slide
+    const label = slideText
+      ? applyTemplate(slideText, { index })
+      : undefined
+
     return {
       ...AriaStaticInclude.role('tab'),
       ...AriaStaticInclude.selected(selected),
-      ...AriaStaticInclude.label(`Slide ${index}`),
+      ...AriaStaticInclude.label(label),
       tabindex: this.getTabindex(selected)
     }
   }
@@ -188,7 +172,7 @@ export class CarouselPaginationItems {
       'data-index': index,
       'style': this.getStyle(scale),
       ...this.getAria(index, selected),
-      'onClick': (event: MouseEvent) => this.onClick(event, index)
+      'onClick': this.onClick
     }
   }
 
@@ -228,118 +212,69 @@ export class CarouselPaginationItems {
   }
 
   /**
-   * Handles click on an indicator/bullet.
+   * Handles click on an indicator/bullet using its `data-index` attribute.
    *
-   * Обрабатывает клик по индикатору/буллету.
+   * Обрабатывает клик по индикатору/буллету с использованием его атрибута `data-index`.
    * @param event native mouse event / нативное событие мыши
-   * @param index slide index / индекс слайда
    */
-  readonly onClick = (event: MouseEvent, index: number): void => {
+  readonly onClick = (event: MouseEvent): void => {
     if (this.props.control !== false) {
-      this.selected().set(index)
-      this.emits?.('click', event, index)
-      this.emits?.('clickLite', index)
+      const index = this.getEventIndex(event)
+
+      if (index !== undefined) {
+        this.selected().set(index)
+        this.emits?.('click', event, index)
+        this.emits?.('clickLite', index)
+      }
     }
   }
 
   /**
-   * Calculates the scale factor for an item in dynamic mode.
+   * Extracts the slide index from the click event target `data-index` attribute.
    *
-   * Вычисляет коэффициент масштаба для элемента в динамическом режиме.
+   * Извлекает индекс слайда из атрибута `data-index` целевого элемента события клика.
+   * @param event native mouse event / нативное событие мыши
+   * @returns parsed positive slide index or undefined / распарсенный положительный индекс слайда или undefined
+   */
+  protected getEventIndex(event: MouseEvent): number | undefined {
+    const currentTarget = event.currentTarget as HTMLElement | null
+    const target = event.target as HTMLElement | null
+    const rawIndex = currentTarget?.dataset?.index
+      ?? target?.dataset?.index
+      ?? target?.closest?.<HTMLElement>('[data-index]')?.dataset?.index
+    const index = toNumberPositive(rawIndex)
+
+    return index > 0 ? Math.floor(index) : undefined
+  }
+
+  /**
+   * Returns scale factor for a pagination item.
+   *
+   * Возвращает коэффициент масштаба для элемента пагинации.
    * @param current current item index / текущий индекс элемента
    * @param windowStart start index of visible window / начальный индекс видимого окна
    * @param windowEnd end index of visible window / конечный индекс видимого окна
-   * @returns scale factor between 0 and 1 / коэффициент масштаба от 0 до 1
+   * @returns scale factor / коэффициент масштаба
    */
   protected getScale(
     current: number,
     windowStart: number,
     windowEnd: number
   ): number {
-    if (!this.isDynamic()) {
-      return 1
-    }
-
-    if (
-      current < windowStart
-      || current > windowEnd
-    ) {
-      return 0
-    }
-
-    const totalCount = this.selected().total.value
-
-    if (current === windowStart && windowStart > 1) {
-      return DYNAMIC_EDGE_SCALE
-    }
-
-    if (current === windowEnd && windowEnd < totalCount) {
-      return DYNAMIC_EDGE_SCALE
-    }
-
-    if (current === windowStart + 1 && windowStart > 1) {
-      return DYNAMIC_SECONDARY_SCALE
-    }
-
-    if (current === windowEnd - 1 && windowEnd < totalCount) {
-      return DYNAMIC_SECONDARY_SCALE
-    }
-
-    return 1
+    return this.dynamic?.()?.getScale(current, windowStart, windowEnd) ?? 1
   }
 
   /**
-   * Calculates the number of visible dynamic bullets.
+   * Returns visible window boundaries for pagination items.
    *
-   * Вычисляет количество видимых динамических буллетов.
-   * @returns number of visible items (minimum 3, default 5) / количество видимых элементов (минимум 3, по умолчанию 5)
+   * Возвращает границы видимого окна для элементов пагинации.
+   * @param totalCount total item count / общее количество элементов
+   * @returns visible window boundaries / границы видимого окна
    */
-  protected getVisible(): number {
-    const rawVisible = toNumber(this.props.visible)
-
-    if (Number.isFinite(rawVisible) && rawVisible !== 0) {
-      return Math.max(DYNAMIC_VISIBLE_MIN, Math.floor(rawVisible))
-    }
-
-    return DYNAMIC_VISIBLE_DEFAULT
-  }
-
-  /**
-   * Calculates visible window boundaries for dynamic bullets.
-   *
-   * Вычисляет границы видимого окна для динамических буллетов.
-   * @returns window start and end boundaries / границы начала и конца окна
-   */
-  protected getWindow(): { windowStart: number, windowEnd: number } {
-    const selectedInstance = this.selected()
-    const totalCount = selectedInstance.total.value
-    const visibleCount = this.getVisible()
-
-    if (
-      !this.isDynamic()
-      || totalCount <= visibleCount
-    ) {
-      return {
-        windowStart: 1,
-        windowEnd: totalCount
-      }
-    }
-
-    const half = Math.floor(visibleCount / 2)
-    let windowStart = selectedInstance.item.value - half
-    let windowEnd = windowStart + visibleCount - 1
-
-    if (windowStart < 1) {
-      windowStart = 1
-      windowEnd = visibleCount
-    } else if (windowEnd > totalCount) {
-      windowEnd = totalCount
-      windowStart = totalCount - visibleCount + 1
-    }
-
-    return {
-      windowStart,
-      windowEnd
+  protected getWindow(totalCount: number): CarouselPaginationWindow {
+    return this.dynamic?.()?.getWindow() ?? {
+      windowStart: 1,
+      windowEnd: totalCount
     }
   }
 }

@@ -47,6 +47,7 @@ export type SwitchProps = SwitchPropsBasic & SwitchPropsToken
  */
 export const defaultsSwitch = {
   modelValue: undefined,
+  value: undefined,
   valueVariant: undefined,
   valueVariantHide: '0',
   ...{

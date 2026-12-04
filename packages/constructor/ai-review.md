@@ -105,7 +105,6 @@ src/constructors/Area/AreaDesign.tsx
 src/constructors/Arrow/ArrowElement.ts
 src/constructors/Arrow/ArrowElementTarget.ts
 src/constructors/Arrow/ArrowEvent.ts
-src/constructors/Arrow/ArrowParent.ts
 src/constructors/Arrow/ArrowPosition.ts
 src/constructors/Arrow/Arrow.ts
 src/constructors/Arrow/ArrowDesign.tsx
@@ -263,3 +262,9 @@ src/constructors/Window/WindowEvent.ts
 src/constructors/Window/Window.ts
 src/constructors/Window/WindowDesign.tsx
 src/constructors/Window/WindowInclude.ts
+src/constructors/Arrow/ArrowParent.ts
+src/constructors/Bleed/Bleed.ts
+src/constructors/Bleed/BleedDesign.tsx
+src/constructors/CarouselPagination/CarouselPaginationSelected.ts
+src/constructors/CarouselPagination/CarouselPaginationFocus.ts
+src/constructors/CarouselPagination/CarouselPaginationDynamic.ts

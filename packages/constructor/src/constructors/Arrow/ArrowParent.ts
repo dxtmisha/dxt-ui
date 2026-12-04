@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref, type Ref, watch } from 'vue'
+import { ref, type Ref, shallowRef, watch } from 'vue'
 import {
   type DesignName,
   DesignLifecycleAbstract,
@@ -40,7 +40,7 @@ export class ArrowParent extends DesignLifecycleAbstract {
   protected readonly borderColorParent = ref<string>()
 
   /** Computed styles of the parent element / Вычисленные стили родительского элемента */
-  protected readonly styles = ref<CSSStyleDeclaration>()
+  protected readonly styles = shallowRef<CSSStyleDeclaration>()
 
   /**
    * Background color of the parent element.
@@ -49,7 +49,7 @@ export class ArrowParent extends DesignLifecycleAbstract {
    * @returns parent background color / цвет фона родительского элемента
    */
   get background(): string {
-    return this.styles.value?.backgroundColor ?? 'transparent'
+    return this.styles.value?.backgroundColor || 'transparent'
   }
 
   /**
@@ -59,7 +59,7 @@ export class ArrowParent extends DesignLifecycleAbstract {
    * @returns parent border color / цвет границы родительского элемента
    */
   get borderColor(): string {
-    return this.borderColorParent.value ?? 'transparent'
+    return this.borderColorParent.value || 'transparent'
   }
 
   /**
@@ -69,7 +69,7 @@ export class ArrowParent extends DesignLifecycleAbstract {
    * @returns parent border radius / радиус границы родительского элемента
    */
   get borderRadius(): string {
-    return this.styles.value?.borderRadius ?? '0px'
+    return this.styles.value?.borderRadius || '0px'
   }
 
   /**
@@ -89,7 +89,7 @@ export class ArrowParent extends DesignLifecycleAbstract {
    * @returns parent border width / ширина границы родительского элемента
    */
   get borderWidth(): string {
-    return this.styles.value?.borderWidth ?? '0px'
+    return this.styles.value?.borderWidth || '0px'
   }
 
   /**
@@ -136,6 +136,16 @@ export class ArrowParent extends DesignLifecycleAbstract {
   }
 
   /**
+   * Returns the parent element targeted for style cleanup.
+   *
+   * Возвращает родительский элемент для очистки стилей.
+   * @returns parent HTML element or undefined / родительский HTML-элемент или undefined
+   */
+  protected getElementParentForUnset(): HTMLElement | undefined {
+    return this.currentParent ?? this.element.value?.parentElement ?? undefined
+  }
+
+  /**
    * Method for creating styles for the parent element.
    *
    * Метод для создания стилей для родительского элемента.
@@ -171,9 +181,7 @@ export class ArrowParent extends DesignLifecycleAbstract {
    * Сброс стилей для родительского элемента.
    */
   protected readonly unset = (): void => {
-    this.stopAnimationFrame()
-
-    const elementParent = this.currentParent ?? this.element.value?.parentElement ?? undefined
+    const elementParent = this.getElementParentForUnset()
 
     if (elementParent) {
       elementParent.classList.remove(this.naming.getSubClass('parent'))
