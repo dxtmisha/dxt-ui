@@ -60,6 +60,7 @@ export const wikiInformation: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'Caption text'
   },
   component: {
@@ -145,6 +146,7 @@ export const wikiInformation: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'Headline text'
   },
   helperMessage: {
@@ -183,7 +185,7 @@ export const wikiInformation: StorybookArgsToList = {
       }
     },
     isDemo: true,
-    demo: 'https://drscdn.500px.org/photo/294267357/q%3D90_m%3D2048/v2?sig=adb52b9add18ad21ab4a86b99695377f2a18821c609d42149b3426dfb99cf924'
+    demo: 'https://picsum.photos/800/600?random=1'
   },
   label: {
     type: StorybookControl.string,
@@ -209,6 +211,7 @@ export const wikiInformation: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'Leading'
   },
   labelTrailing: {
@@ -222,6 +225,7 @@ export const wikiInformation: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'Trailing'
   },
   labelSeparator: {
@@ -235,6 +239,7 @@ export const wikiInformation: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: ' - '
   },
   links: {
@@ -259,6 +264,7 @@ export const wikiInformation: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'Placeholder text'
   },
   prefix: {
@@ -272,6 +278,7 @@ export const wikiInformation: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'Prefix text'
   },
   suffix: {
@@ -285,6 +292,7 @@ export const wikiInformation: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'Suffix text',
     demoOptions: {
       value: 'Value'
@@ -323,6 +331,7 @@ export const wikiInformation: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'Validation message'
   },
   warningMessage: {
@@ -336,6 +345,7 @@ export const wikiInformation: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'Warning message'
   }
 }

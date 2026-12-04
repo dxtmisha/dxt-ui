@@ -33,7 +33,8 @@ export const wikiValue: StorybookArgsToList = {
         ru: 'Отображать значок как точечный индикатор'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   color: {
     type: StorybookControl.string,
@@ -46,6 +47,7 @@ export const wikiValue: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'oklch(53.2% 0.157 131.589)'
   },
   columns: {
@@ -71,6 +73,7 @@ export const wikiValue: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'USD',
     demoOptions: {
       type: 'currency'
@@ -218,6 +221,7 @@ export const wikiValue: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'abe'
   },
   highlightLengthStart: {
@@ -242,6 +246,7 @@ export const wikiValue: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 10,
     demoOptions: {
       clock: true
@@ -269,6 +274,7 @@ export const wikiValue: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       value: true
     }
@@ -283,6 +289,7 @@ export const wikiValue: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 25,
     demoOptions: {
       clock: true
@@ -322,6 +329,7 @@ export const wikiValue: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 45,
     demoOptions: {
       clock: true
@@ -338,6 +346,7 @@ export const wikiValue: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: '1'
   },
   tabs: {
@@ -375,6 +384,7 @@ export const wikiValue: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: '3'
   },
   unit: {
@@ -388,6 +398,7 @@ export const wikiValue: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'kilometer'
   },
   value: {

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { forEach } from '@dxtmisha/functional'
 import { useWikiItemFocus } from '../../composables/useWikiItemFocus'
+import { useWikiPropsHide } from '../../composables/useWikiPropsHide'
 
 defineOptions({
   name: 'DxtTestWikiAnchor'
@@ -12,12 +13,19 @@ const props = defineProps<{
 }>()
 
 const { setFocus } = useWikiItemFocus()
+const { hide: hideProps, isHiddenComponent } = useWikiPropsHide()
 
 const anchorList = computed(() => {
-  return forEach(
+  const list = forEach(
     props.list,
     item => item.name.replace(/AiWiki$/, '')
   ).sort()
+
+  if (hideProps.value) {
+    return list.filter(item => !isHiddenComponent(item))
+  }
+
+  return list
 })
 </script>
 

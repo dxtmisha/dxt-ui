@@ -69,6 +69,7 @@ export const wikiOption: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       value: 'Value'
     }
@@ -172,6 +173,7 @@ export const wikiOption: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       currency: 'USD',
       type: 'currency'
@@ -303,6 +305,7 @@ export const wikiOption: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       label: 1234567
     }
@@ -374,6 +377,7 @@ export const wikiOption: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       overlap: 'rectangular'
     }
@@ -433,6 +437,7 @@ export const wikiOption: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       itemCenter: false,
       description: 'Additional text to demonstrate alignment with multiple lines of content'
@@ -484,6 +489,7 @@ export const wikiOption: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 1000,
     demoOptions: {
       label: 1234567
@@ -602,7 +608,8 @@ export const wikiOption: StorybookArgsToList = {
         ru: 'Работает с нативными элементами, если true, иначе с кастомными элементами компонентов'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   orientation: {
     type: StorybookControl.select,
@@ -627,7 +634,8 @@ export const wikiOption: StorybookArgsToList = {
         ru: 'Определяет расположение элемента относительно других элементов'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   phoneMatch: {
     type: StorybookControl.object,
@@ -651,6 +659,7 @@ export const wikiOption: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       label: 'John Doe'
     }
@@ -743,6 +752,7 @@ export const wikiOption: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       clock: true,
       hour: 10,
@@ -769,7 +779,8 @@ export const wikiOption: StorybookArgsToList = {
         ru: 'Показывать значение в заголовке метки'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   stickyEnable: {
     type: StorybookControl.boolean,
@@ -922,6 +933,7 @@ export const wikiOption: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       overlap: 'rectangular'
     }

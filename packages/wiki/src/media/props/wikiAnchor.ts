@@ -63,7 +63,8 @@ export const wikiAnchor: StorybookArgsToList = {
         ru: 'Включает функцию копирования в буфер обмена'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   'anchor.name': {
     type: StorybookControl.text,

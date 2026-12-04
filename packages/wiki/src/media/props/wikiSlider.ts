@@ -1,3 +1,5 @@
+import { wikiForm } from './wikiForm'
+
 import {
   type StorybookArgsToList,
   StorybookCategory,
@@ -22,6 +24,10 @@ export const wikiSlider: StorybookArgsToList = {
     },
     isDemo: true,
     demo: [0, 25, 50, 75, 100]
+  },
+  'slider.multiple': {
+    ...wikiForm.multiple,
+    hide: false
   },
   'slider.vertical': {
     type: StorybookControl.boolean,

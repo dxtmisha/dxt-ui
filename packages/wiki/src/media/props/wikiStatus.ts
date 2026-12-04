@@ -41,7 +41,8 @@ export const wikiStatus: StorybookArgsToList = {
         ru: 'Переводит элемент в неактивное состояние'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   error: {
     type: StorybookControl.boolean,
@@ -63,7 +64,8 @@ export const wikiStatus: StorybookArgsToList = {
         ru: 'Визуальное состояние фокуса'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   forceShow: {
     type: StorybookControl.boolean,
@@ -107,7 +109,8 @@ export const wikiStatus: StorybookArgsToList = {
         ru: 'Переводит элемент в состояние загрузки. Поддерживает boolean или объект ProgressProps; при передаче объекта обязательно указывайте `visible: true` (например, `{ visible: true, circular: true }`)'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   open: {
     type: StorybookControl.boolean,
@@ -140,7 +143,8 @@ export const wikiStatus: StorybookArgsToList = {
         ru: 'Состояние выбора элемента'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   status: {
     type: StorybookControl.select,
@@ -175,7 +179,8 @@ export const wikiStatus: StorybookArgsToList = {
         ru: 'Поворачивает элемент на 180 градусов'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   validation: {
     type: StorybookControl.boolean,
@@ -208,6 +213,7 @@ export const wikiStatus: StorybookArgsToList = {
         ru: 'Переводит элемент в состояние предупреждения без блокировки валидации формы'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   }
 }

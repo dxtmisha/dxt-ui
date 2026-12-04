@@ -20,6 +20,7 @@ export const wikiInputCodeItem: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       value: '123456'
     }

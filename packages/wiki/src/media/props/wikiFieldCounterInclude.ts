@@ -32,7 +32,8 @@ export const wikiFieldCounterInclude: StorybookArgsToList = {
         ru: 'Показывает элемент счетчика'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   counterType: {
     type: StorybookControl.select,
@@ -46,6 +47,7 @@ export const wikiFieldCounterInclude: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       counterShow: true
     }
@@ -73,6 +75,7 @@ export const wikiFieldCounterInclude: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'counter: [c], max: [m]',
     demoOptions: {
       counterShow: true
@@ -88,6 +91,7 @@ export const wikiFieldCounterInclude: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       counterShow: true
     }

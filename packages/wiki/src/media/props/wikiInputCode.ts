@@ -24,6 +24,7 @@ export const wikiInputCode: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 4
   },
   'inputCode.match': wikiInputCodeItem['inputCodeItem.match']

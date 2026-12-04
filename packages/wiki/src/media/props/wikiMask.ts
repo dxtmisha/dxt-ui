@@ -106,6 +106,7 @@ export const wikiMask: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: '_'
   },
   'mask.visible': {
@@ -130,6 +131,7 @@ export const wikiMask: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       value: '123'
     }

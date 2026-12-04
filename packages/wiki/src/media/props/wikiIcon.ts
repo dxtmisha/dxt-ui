@@ -20,7 +20,8 @@ export const wikiIcon: StorybookArgsToList = {
         ru: 'Переводит иконку в активное состояние'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
 
   // Values

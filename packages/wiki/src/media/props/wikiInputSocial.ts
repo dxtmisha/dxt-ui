@@ -53,6 +53,7 @@ export const wikiInputSocial: StorybookArgsToList = {
       value: 'telegram'
     },
     isDemo: true,
+    hide: true,
     demo: 'youtube'
   }
 }

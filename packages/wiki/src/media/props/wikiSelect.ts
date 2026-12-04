@@ -1,3 +1,4 @@
+import { wikiForm } from './wikiForm'
 import { wikiStyle } from './wikiStyle'
 
 import {
@@ -12,6 +13,10 @@ import {
  * Объект wikiSelect содержит свойства для компонента Select
  */
 export const wikiSelect: StorybookArgsToList = {
+  'select.arrow': {
+    ...wikiForm.arrow,
+    hide: true
+  },
   'select.editValue': {
     type: StorybookControl.boolean,
     options: {
@@ -22,6 +27,7 @@ export const wikiSelect: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       value: 'home'
     }

@@ -38,6 +38,7 @@ export const wikiIconInclude: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       description: 'Additional text to demonstrate alignment with multiple lines of content'
     }
@@ -390,6 +391,7 @@ export const wikiIconInclude: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       description: 'Additional text to demonstrate alignment with multiple lines of content'
     }
@@ -405,6 +407,7 @@ export const wikiIconInclude: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'settings'
   },
   iconTrailingDirOnly: {
@@ -452,7 +455,8 @@ export const wikiIconInclude: StorybookArgsToList = {
         ru: 'Поворачивает иконку'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   iconUpload: {
     type: StorybookControl.string,
@@ -508,6 +512,7 @@ export const wikiIconInclude: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       selected: 'apple'
     }

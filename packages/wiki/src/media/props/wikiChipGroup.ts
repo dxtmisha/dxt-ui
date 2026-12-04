@@ -37,6 +37,7 @@ export const wikiChipGroup: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'apple'
   }
 }

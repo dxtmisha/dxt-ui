@@ -66,7 +66,8 @@ export const wikiProgress: StorybookArgsToList = {
         ru: 'Позиция индикатора прогресса'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   'progress.visible': {
     type: StorybookControl.boolean,

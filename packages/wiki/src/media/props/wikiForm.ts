@@ -50,6 +50,7 @@ export const wikiForm: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       arrow: 'carousel',
       arrowCarousel: true
@@ -322,7 +323,8 @@ export const wikiForm: StorybookArgsToList = {
         ru: 'Включает режим множественного выбора'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   name: {
     type: StorybookControl.string,
@@ -358,7 +360,8 @@ export const wikiForm: StorybookArgsToList = {
         ru: 'Помечает поле как обязательное и показывает индикатор обязательности'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   rows: {
     type: StorybookControl.number,

@@ -24,6 +24,7 @@ export const wikiMenuButton: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       selected: 'task-management'
     }
@@ -38,6 +39,7 @@ export const wikiMenuButton: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       selected: 'task-management'
     }

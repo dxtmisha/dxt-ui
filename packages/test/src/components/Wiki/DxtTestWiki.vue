@@ -27,9 +27,13 @@ defineSlots<{
 }>()
 
 const { focus } = useWikiItemFocus()
-const { hide: hideProps } = useWikiPropsHide()
+const { hide: hideProps, addHiddenComponent } = useWikiPropsHide()
 
 const name = computed(() => `${props.design}${props.wiki.getName()}`)
+
+if (props.wiki.getAiHide()) {
+  addHiddenComponent(name.value)
+}
 const propsName = computed(() => `type ${props.wiki.getName()}Props`)
 const emitsName = computed(() => `type ${props.wiki.getName()}Emits`)
 const exposeName = computed(() => `interface ${props.wiki.getName()}Expose`)
@@ -73,8 +77,7 @@ const aiShow = computed(() =>
   && (
     focus.value === 'all'
     || focus.value === name.value
-  )
-)
+  ))
 
 provide('name', name)
 provide('component', props.component)
@@ -111,29 +114,33 @@ provide('values', values)
     <DxtTestWikiTitle :type="slotsName" label="Slots"/>
     <DxtTestWikiTitle :type="propsName" label="Props"/>
 
-    <div class="dxt-test-wiki__description">
-      Enumeration of some properties
-    </div>
+    <template v-if="list.length > 0">
+      <div class="dxt-test-wiki__description">
+        Enumeration of some properties
+      </div>
 
-    <div class="dxt-test-wiki__props">
-      <DxtTestWikiPropItem
-        v-for="(item, key) of list"
-        :key="key"
-        :item="item"
-        class="dxt-test-wiki__props__item"
-      >
-        <template v-if="item.name in $slots" #[item.name]="slotProps">
-          <slot :name="item.name" v-bind="slotProps"/>
-        </template>
-        <template v-else-if="('render' in $slots)" #render="binds">
-          <slot name="render" v-bind="binds"/>
-        </template>
-      </DxtTestWikiPropItem>
-    </div>
+      <div class="dxt-test-wiki__props">
+        <DxtTestWikiPropItem
+          v-for="(item, key) of list"
+          :key="key"
+          :item="item"
+          class="dxt-test-wiki__props__item"
+        >
+          <template v-if="item.name in $slots" #[item.name]="slotProps">
+            <slot :name="item.name" v-bind="slotProps"/>
+          </template>
+          <template v-else-if="('render' in $slots)" #render="binds">
+            <slot name="render" v-bind="binds"/>
+          </template>
+        </DxtTestWikiPropItem>
+      </div>
+    </template>
   </DxtTestBlock>
 </template>
 
 <style lang="scss">
+@use "@dxtmisha/styles" as dxt;
+
 .dxt-test-wiki {
   padding: 8px;
 
@@ -157,13 +164,12 @@ provide('values', values)
   }
 
   &__props {
-    display: flex;
-    flex-wrap: wrap;
+    @include dxt.flexStretchY;
     border: 1px solid oklch(92.8% 0.006 264.531);
 
     &__item {
-      flex-grow: 1;
-      width: fit-content;
+      box-sizing: border-box;
+      width: 100%;
     }
   }
 }

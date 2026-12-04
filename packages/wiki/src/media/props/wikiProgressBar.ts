@@ -21,6 +21,7 @@ export const wikiProgressBar: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: '2'
   },
   'progressBar.value': {

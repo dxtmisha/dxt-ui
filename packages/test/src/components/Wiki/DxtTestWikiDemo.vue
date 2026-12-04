@@ -99,7 +99,7 @@ ${propsCode.join('')}
 
   &--compact {
     flex-grow: 1;
-    width: min-content;
+    width: max-content;
   }
 }
 </style>

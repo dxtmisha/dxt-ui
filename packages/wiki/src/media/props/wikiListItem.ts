@@ -93,6 +93,7 @@ export const wikiListItem: StorybookArgsToList = {
   },
   'listItem.selectionStyle': {
     ...wikiStyle.selectionStyle,
+    hide: false,
     demoOptions: {
       selected: true
     }

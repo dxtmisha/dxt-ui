@@ -26,6 +26,7 @@ export const wikiTable: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       caption: 'Table caption'
     }
@@ -73,6 +74,7 @@ export const wikiTable: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: {
       id: 'Total',
       name: '12 records'

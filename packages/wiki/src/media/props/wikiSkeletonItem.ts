@@ -30,7 +30,8 @@ export const wikiSkeletonItem: StorybookArgsToList = {
         ru: 'Включает стиль токена скелетона для фонового варианта'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   'skeletonItem.border': {
     type: StorybookControl.boolean,
@@ -52,7 +53,8 @@ export const wikiSkeletonItem: StorybookArgsToList = {
         ru: 'Включает стиль токена скелетона для варианта рамки'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   'skeletonItem.length': {
     type: StorybookControl.number,
@@ -65,6 +67,7 @@ export const wikiSkeletonItem: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 3,
     demoOptions: {
       text: true,
@@ -91,6 +94,7 @@ export const wikiSkeletonItem: StorybookArgsToList = {
         ru: 'Включает стиль токена скелетона для варианта текста'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   }
 }

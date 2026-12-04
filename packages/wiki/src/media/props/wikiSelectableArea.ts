@@ -19,7 +19,8 @@ export const wikiSelectableArea: StorybookArgsToList = {
         ru: 'Активный статус для непрерывного выделения'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   'selectableArea.selected': {
     type: StorybookControl.string,

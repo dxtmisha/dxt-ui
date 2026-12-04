@@ -48,23 +48,15 @@ const demoOptions = computed(() => props.item.getDemoOptions())
     >
       default value: {{ defaultValue }}
     </div>
-    <div class="dxt-test-wiki-prop-item__demo">
-      <template v-if="isDemo">
-        <template v-if="options">
-          <DxtTestWikiDemo
-            v-for="option in options"
-            :key="option"
-            :args="{[name]: option, ...demoOptions}"
-            compact
-          >
-            <template v-if="('render' in $slots)" #render="binds">
-              <slot name="render" v-bind="binds"/>
-            </template>
-          </DxtTestWikiDemo>
-        </template>
+    <div
+      v-if="isDemo"
+      class="dxt-test-wiki-prop-item__demo"
+    >
+      <template v-if="options">
         <DxtTestWikiDemo
-          v-else-if="demo"
-          :args="{[name]: demo, ...demoOptions}"
+          v-for="option in options"
+          :key="option"
+          :args="{[name]: option, ...demoOptions}"
           compact
         >
           <template v-if="('render' in $slots)" #render="binds">
@@ -72,6 +64,15 @@ const demoOptions = computed(() => props.item.getDemoOptions())
           </template>
         </DxtTestWikiDemo>
       </template>
+      <DxtTestWikiDemo
+        v-else-if="demo"
+        :args="{[name]: demo, ...demoOptions}"
+        compact
+      >
+        <template v-if="('render' in $slots)" #render="binds">
+          <slot name="render" v-bind="binds"/>
+        </template>
+      </DxtTestWikiDemo>
     </div>
   </div>
 </template>

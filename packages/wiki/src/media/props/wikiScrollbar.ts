@@ -32,7 +32,8 @@ export const wikiScrollbar: StorybookArgsToList = {
         ru: 'Показывать разделительную линию снизу'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   'scrollbar.dividerHide': {
     type: StorybookControl.boolean,
@@ -56,7 +57,8 @@ export const wikiScrollbar: StorybookArgsToList = {
         ru: 'Показывать разделительную линию сверху'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   'scrollbar.inverse': {
     type: StorybookControl.boolean,

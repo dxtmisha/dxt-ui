@@ -132,6 +132,7 @@ export const wikiWindow: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       staticMode: true,
       adaptive: 'static'
@@ -192,10 +193,11 @@ export const wikiWindow: StorybookArgsToList = {
       options: ['half', 'lg', 'md', 'quarter', 'sm']
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       staticMode: true,
       adaptive: 'static',
-      image: 'https://drscdn.500px.org/photo/294267357/q%3D90_m%3D2048/v2?sig=adb52b9add18ad21ab4a86b99695377f2a18821c609d42149b3426dfb99cf924',
+      image: 'https://picsum.photos/800/600?random=1',
       imagePosition: 'left'
     }
   },
@@ -298,6 +300,7 @@ export const wikiWindow: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       adaptive: 'static'
     }

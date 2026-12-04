@@ -34,7 +34,8 @@ export const wikiStyle: StorybookArgsToList = {
         ru: 'Общее выравнивание в зависимости от семантики компонента'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   alignVertical: {
     type: StorybookControl.select,
@@ -47,7 +48,8 @@ export const wikiStyle: StorybookArgsToList = {
         ru: 'Вертикальное выравнивание в зависимости от семантики компонента'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   appearance: {
     type: StorybookControl.select,
@@ -105,7 +107,8 @@ export const wikiStyle: StorybookArgsToList = {
         ru: 'Показывает кнопку закрытия в заголовке'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   collageBarPosition: {
     type: StorybookControl.select,
@@ -118,7 +121,8 @@ export const wikiStyle: StorybookArgsToList = {
         ru: 'Положение панели CollageBar'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   compact: {
     type: StorybookControl.boolean,
@@ -129,7 +133,8 @@ export const wikiStyle: StorybookArgsToList = {
         ru: 'Включает компактный размер компонента'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   container: {
     type: StorybookControl.select,
@@ -155,7 +160,8 @@ export const wikiStyle: StorybookArgsToList = {
         ru: 'Положение элемента управления'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   defaultHeight: {
     type: StorybookControl.string,
@@ -178,7 +184,8 @@ export const wikiStyle: StorybookArgsToList = {
         ru: 'Включает компактный вариант отображения'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   divider: {
     type: StorybookControl.boolean,
@@ -190,7 +197,8 @@ export const wikiStyle: StorybookArgsToList = {
         ru: 'Включает визуальный разделитель между элементами'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   dividerLabel: {
     type: StorybookControl.select,
@@ -249,6 +257,7 @@ export const wikiStyle: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'oklch(53.2% 0.157 131.589)',
     demoOptions: {
       fill: 'oklch(53.2% 0.157 131.589)'
@@ -347,7 +356,8 @@ export const wikiStyle: StorybookArgsToList = {
         ru: 'Задает внешние отступы вокруг компонента'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   maxWidth: {
     type: StorybookControl.select,
@@ -385,6 +395,7 @@ export const wikiStyle: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       paddingByIndent: false
     }
@@ -411,7 +422,8 @@ export const wikiStyle: StorybookArgsToList = {
         ru: 'Задает цветовую палитру для элемента'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   position: {
     type: StorybookControl.select,
@@ -424,7 +436,8 @@ export const wikiStyle: StorybookArgsToList = {
         ru: 'Задает метод позиционирования элемента'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   primary: {
     type: StorybookControl.boolean,
@@ -449,6 +462,7 @@ export const wikiStyle: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       overlay: true
     }
@@ -476,7 +490,8 @@ export const wikiStyle: StorybookArgsToList = {
         ru: 'Стиль выбора'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   size: {
     type: StorybookControl.select,
@@ -489,7 +504,8 @@ export const wikiStyle: StorybookArgsToList = {
         ru: 'Задает размер компонента'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   snap: {
     type: StorybookControl.select,
@@ -503,6 +519,7 @@ export const wikiStyle: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'start'
   },
   textAlign: {
@@ -517,6 +534,7 @@ export const wikiStyle: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       adaptive: 'block'
     }
@@ -557,6 +575,7 @@ export const wikiStyle: StorybookArgsToList = {
         ru: 'Управляет поведением переноса текста'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   }
 }

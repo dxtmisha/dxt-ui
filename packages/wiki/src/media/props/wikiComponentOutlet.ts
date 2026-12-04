@@ -19,7 +19,8 @@ export const wikiComponentOutlet: StorybookArgsToList = {
         en: 'Registered component name in ComponentStorage to resolve and render',
         ru: 'Название зарегистрированного в ComponentStorage компонента для разрешения и рендеринга'
       }
-    }
+    },
+    hide: true
   },
   'componentOutlet.props': {
     type: StorybookControl.object,
@@ -29,6 +30,7 @@ export const wikiComponentOutlet: StorybookArgsToList = {
         en: 'Additional properties merged with the registered default properties of the resolved component',
         ru: 'Дополнительные свойства, объединяемые со свойствами по умолчанию разрешённого компонента'
       }
-    }
+    },
+    hide: true
   }
 }

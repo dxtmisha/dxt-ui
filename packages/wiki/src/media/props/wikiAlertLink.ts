@@ -20,6 +20,7 @@ export const wikiAlertLink: StorybookArgsToList = {
       },
       defaultValue: true
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   }
 }

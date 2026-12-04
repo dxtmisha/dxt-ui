@@ -19,7 +19,8 @@ export const wikiPagination: StorybookArgsToList = {
         ru: 'Включить ли адаптивный режим для кнопки "Показать еще"'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   'pagination.adaptiveMorePrev': {
     type: StorybookControl.boolean,
@@ -31,6 +32,7 @@ export const wikiPagination: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       showMorePrev: true
     }
@@ -58,6 +60,7 @@ export const wikiPagination: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: '***',
     demoOptions: {
       showPagination: true
@@ -121,7 +124,8 @@ export const wikiPagination: StorybookArgsToList = {
         ru: 'Показывать ли кнопки «Назад» и «Вперед»'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   'pagination.showEnds': {
     type: StorybookControl.boolean,
@@ -144,7 +148,8 @@ export const wikiPagination: StorybookArgsToList = {
         ru: 'Показывать ли кнопки перехода к первой и последней страницам'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   'pagination.showInfo': {
     type: StorybookControl.boolean,
@@ -179,7 +184,8 @@ export const wikiPagination: StorybookArgsToList = {
         ru: 'Показывать ли кнопку "Показать предыдущие"'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   'pagination.showPagination': {
     type: StorybookControl.boolean,
@@ -201,7 +207,8 @@ export const wikiPagination: StorybookArgsToList = {
         ru: 'Показывать ли текст количества строк на странице'
       }
     },
-    isDemo: true
+    isDemo: true,
+    hide: true
   },
   'pagination.value': {
     type: StorybookControl.string,

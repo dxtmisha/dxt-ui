@@ -267,6 +267,7 @@ export const wikiList: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demoOptions: {
       liteThreshold: 4
     }
@@ -292,6 +293,7 @@ export const wikiList: StorybookArgsToList = {
       }
     },
     isDemo: true,
+    hide: true,
     demo: 'task-management'
   },
   'list.selectionStyle': {
