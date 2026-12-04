@@ -4,12 +4,12 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp CmsDbCreatedOriginAbstract
 
-Lớp `CmsDbCreatedOriginAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbBasicInfoAbstract<TTable, TData, ...>` trong `@dxtmisha/cms-api`, bổ sung khả năng đọc trường `createdOrigin`, thu hẹp kiểu qua `TFilled`, truy xuất có bộ nhớ đệm đối tượng `CmsCreatedOriginItem` và bản chụp `CmsCreatedOrigin` liên quan, cùng chuẩn hóa dữ liệu khi tạo mới và cập nhật.
+Lớp `CmsDbCreatedOriginAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbSystemStatusAbstract<TTable, TData, ...>` trong `@dxtmisha/cms-api`, bổ sung khả năng đọc trường `createdOrigin`, thu hẹp kiểu có điều kiện qua `TFilled`, truy xuất có bộ nhớ đệm đối tượng `CmsCreatedOriginItem` và bản chụp `CmsCreatedOrigin` liên quan, cùng chuẩn hóa dữ liệu khi tạo mới và cập nhật.
 
 ## Các tính năng chính
 
-- **Getter nguồn tạo có thu hẹp kiểu** — cung cấp `getCreatedOrigin()`, tự động thu hẹp kiểu trả về thành `string | null` bên trong khối `if (item.hasId())` qua `TFilled`.
-- **Bộ nhớ đệm nguồn tạo theo từng thực thể** — lưu đệm `CmsCreatedOriginItem` đã tải trên từng thực thể và tự động hủy đệm khi `createdOrigin` thay đổi, rỗng/không hợp lệ, không tồn tại trong CSDL hoặc khi gọi `reset()`.
+- **Getter nguồn tạo có thu hẹp kiểu** — cung cấp `getCreatedOrigin()`, tự động thu hẹp kiểu trả về bên trong khối `if (item.hasId())` thành `string | null` cho các thực thể có cột `createdOrigin` (và `undefined` với bảng không có cột này).
+- **Bộ nhớ đệm nguồn tạo theo từng thực thể** — nhập động và lưu đệm `CmsCreatedOriginItem` đã tải trên từng thực thể (tránh vòng lặp khởi tạo ESM), đồng thời tự động hủy đệm và chống ghi đè bởi kết quả đang chờ khi `createdOrigin` thay đổi, rỗng/không hợp lệ, không tồn tại trong CSDL hoặc khi gọi `reset()`.
 - **Phương thức tách biệt cho lớp và bản ghi** — cung cấp `getCreatedOriginItem()` để thao tác với thực thể `CmsCreatedOriginItem` đầy đủ và `getCreatedOriginData()` để lấy bản sao bản ghi `CmsCreatedOrigin`.
 - **Tuần tự hóa JSON bất đồng bộ mở rộng** — ghi đè `toJSON()` để tải `getCreatedOriginData()` và gắn thêm thuộc tính `createdOriginData` vào bản sao bản ghi khi tồn tại.
 - **Tự động chuẩn hóa payload** — đăng ký `CmsVerification.normalizeOptionalText` cho `createdOrigin` trong `getCreateValidators()`, chuẩn hóa chuỗi chỉ gồm khoảng trắng hoặc không phải chuỗi thành `null` trong cả `buildCreateValues()` và `buildUpdateValues()`.
@@ -113,8 +113,6 @@ Mở rộng `super.getCreateValidators()` với bộ xác thực `createdOrigin`
 
 ```typescript
 const values = item.buildCreateValues({
-  code: '  role:editor  ',
-  name: '  Editor  ',
   createdOrigin: '  admin  '
 })
 // values.createdOrigin === 'admin'
@@ -122,28 +120,29 @@ const values = item.buildCreateValues({
 
 ## Các kiểu dữ liệu
 
-### CmsCodeCreatedOriginTable
+### CmsIdTable
 
-- Kế thừa `CmsCodeTable` (`id`, `systemStatus`, `createdAt?`, `updatedAt?`, `code`, `name`, `description`).
-- `createdOrigin: PgColumn` — Cột mã nguồn tạo.
+- `id: PgColumn` — Cột định danh khóa chính bắt buộc.
+- `systemStatus: PgColumn` — Cột trạng thái hệ thống bắt buộc của bản ghi.
+- `createdAt?: PgColumn` — Cột thời gian tạo tùy chọn.
+- `updatedAt?: PgColumn` — Cột thời gian cập nhật gần nhất tùy chọn.
+- `createdOrigin?: PgColumn` — Cột mã nguồn tạo tùy chọn.
 
-### CmsDbCodeCreatedOriginItemData
+### CmsDbCreatedOriginData
 
-- Kế thừa `CmsDbCodeItemData` (`id`, `systemStatus`, `createdAt`, `updatedAt`, `code`, `name`, `description`).
-- `createdOrigin: string | null` — Mã nguồn tạo hoặc `null`.
+- Kế thừa `CmsDbItemData` (`id`, `systemStatus`, `createdAt`, `updatedAt`).
+- `createdOrigin?: string | null` — Mã nguồn tạo tùy chọn hoặc `null`.
 
 ### CmsDbCreatedOriginJson
 
-- Kế thừa `TData` (mặc định `CmsDbCodeCreatedOriginItemData`).
+- Kế thừa `TData` (mặc định `CmsDbCreatedOriginData`).
 - `createdOriginData?: CmsCreatedOrigin` — Bản chụp bản ghi nguồn tạo liên quan tùy chọn.
 
 ## Hệ thống phân cấp kế thừa
 
 - `CmsDbAbstract<TTable>` — Gắn bảng (`getBaseTable`, `getTableColumns`), tiêm `CmsDbInstance` và xử lý lỗi.
 - `CmsDbValuesAbstract<TTable>` — Lọc, xác thực và hậu xử lý payload theo schema bảng.
-- `CmsDbItemAbstract<TTable, TData, TFilled>` — Bản chụp cục bộ, theo dõi thay đổi và các thao tác CRUD.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — Bản chụp cục bộ, theo dõi thay đổi, `CmsDbRelation` khởi tạo lười và các thao tác CRUD.
 - `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Quản lý tự động `createdAt` và `updatedAt`.
 - `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — Getter `systemStatus`, setter đồng bộ (`activate`, `block`, `softDelete`) và xác thực enum.
-- `CmsDbCodeAbstract<TTable, TData, TFilled>` — Getter mã `code`, `loadByCode()`, `getWhereCode()` và chuẩn hóa/xác thực `code`.
-- `CmsDbBasicInfoAbstract<TTable, TData, TFilled>` — Getter `name`, `description` và chuẩn hóa/xác thực.
-- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — Getter `createdOrigin`, truy xuất có đệm `CmsCreatedOriginItem` / `CmsCreatedOrigin` và chuẩn hóa payload.
+- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — Getter `createdOrigin`, truy xuất có đệm `CmsCreatedOriginItem` / `CmsCreatedOrigin`, `toJSON()` bất đồng bộ và chuẩn hóa payload.

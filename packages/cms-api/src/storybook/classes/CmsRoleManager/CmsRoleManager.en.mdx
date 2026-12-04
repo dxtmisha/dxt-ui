@@ -1,0 +1,47 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsRoleManager - Role Collection Manager'/>
+
+# CmsRoleManager Class
+
+The `CmsRoleManager` class manages collections of **CMS Role** records bound to the `roles` Drizzle schema in `@dxtmisha/cms-api`. It extends `CmsDbListSystemStatusAbstract<typeof roles, CmsRole, CmsRoleItem>`, wraps query results in `CmsRoleItem` instances sharing the manager's `CmsDbInstance`, and routes query errors through `'cms-role'` (`CMS_ROLE_ERROR_GROUP`).
+
+## Key Features
+
+- **Paginated & Filtered Lists** — inherits chainable `setLimit()`, `setOffset()`, `setSelect()`, `setSystemStatus()`, `setWhereCondition()`, and `addWhereCondition()` alongside `getList()`, `getTotal()`, `hasMore()`, and `getByIds()`.
+- **Automatic Item Wrapping** — converts selected rows into `CmsRoleItem` instances wired to the manager's `CmsDbInstance`.
+- **Enriched Async JSON Serialization** — inherits `toJSON()`, `toJSONString()`, `toJSONByIds()`, and `toJSONStringByIds()`, resolving each `CmsRoleItem`'s optional `createdOriginData` and assigned `permissions` (`CmsRoleJson[]`).
+- **SSR-Safe Database Injection** — defaults to `useCmsDb().cmsDbInstance` (`ServerStorage`) when no custom `CmsDbInstance` is passed.
+
+## Constructor
+
+### `new CmsRoleManager`
+
+Initializes a role list manager bound to the `roles` table.
+
+**Parameters:**
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to `useCmsDb().cmsDbInstance`).
+
+**Returns:** `CmsRoleManager` — Collection manager instance.
+
+```typescript
+import { CmsRoleManager, CmsSystemStatus } from '@dxtmisha/cms-api'
+
+const manager = new CmsRoleManager()
+const activeRoles = await manager
+  .setSystemStatus(CmsSystemStatus.active)
+  .setLimit(20)
+  .setOffset(0)
+  .getList()
+
+const total = await manager.getTotal()
+const hasMore = await manager.hasMore()
+const json = await manager.toJSONByIds([2, 3])
+```
+
+## Inherited API
+
+- **Query Methods**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`.
+- **Serialization Methods**: `toJSON()`, `toJSONString()`, `toJSONByIds(ids?)`, `toJSONStringByIds(ids?)`.
+- **Configuration Getters**: `getLimit()`, `getOffset()`, `getSelect()`, `getSystemStatus()`, `getWhereCondition()`.
+- **Configuration Setters**: `setLimit(limit?)`, `setOffset(offset?)`, `setSelect(select?)`, `setSystemStatus(status?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`.

@@ -8,7 +8,7 @@ The `CmsDbQuery` class is a **Primary Static Utility Class** in `@dxtmisha/cms-a
 
 ## Key Features
 
-- **Unified Static Interface** — executes `create`, `execute`, `has`, `findOne`, `find`, `count`, `insert`, `update`, and `delete` operations without manual class instantiation.
+- **Unified Static Interface** — executes `create`, `execute`, `has`, `findOne`, `find`, `findByRelation`, `count`, `insert`, `update`, and `delete` operations without manual class instantiation.
 - **Transaction-Ready Executor Support** — accepts either a root `CmsDb` instance or a Drizzle transaction executor (`CmsDbExecutor`) across all query methods.
 - **Centralized Error Routing** — wraps database and driver exceptions through `ErrorCenterThrow.handle()` using domain error codes (`connection`, `query`, `read`, `count`, `create`, `update`, `delete`) and a configurable `errorGroup` (defaulting to `CMS_DB_ERROR_GROUP`).
 - **Safe Empty-Condition Guards** — `has()`, `findOne()`, `update()`, and `delete()` short-circuit safely without touching the database when `whereCondition` is `undefined`, preventing accidental full-table mutations or scans.
@@ -134,6 +134,33 @@ const list = await CmsDbQuery.find<CmsPermission>(
 )
 ```
 
+#### `CmsDbQuery.findByRelation`
+
+Queries target table records linked to a source entity through a junction relation table (`INNER JOIN`), normalizing ordering via `toOrderBy(options.targetTable, options.orderBy)`. Returns an empty array without hitting the database when `options.sourceId` is not a valid positive integer.
+
+**Parameters:**
+- `executor: CmsDbExecutor` — Database or transaction executor.
+- `options: CmsDbRelationFindOptions<TTargetTable>` — Junction relation table, source/target join columns, `sourceId`, `targetTable`, and optional `orderBy`.
+- `errorGroup?: string` — Optional ErrorCenter error group override (defaults to `'cms-db'`, error code `'read'`).
+
+**Returns:** `Promise<TRecord[]>` — List of related target table records (defaults to `TTargetTable['$inferSelect']`).
+
+```typescript
+import { CmsDbQuery } from '@dxtmisha/cms-api'
+
+const assignedPermissions = await CmsDbQuery.findByRelation(
+  database,
+  {
+    relationTable: rolePermissions,
+    sourceColumn: rolePermissions.roleId,
+    sourceId: 2,
+    targetColumn: rolePermissions.permissionId,
+    targetTable: permissions
+  },
+  'cms-role'
+)
+```
+
 #### `CmsDbQuery.count`
 
 Counts records matching an optional SQL predicate in the specified table. Returns `0` when the result set is empty.
@@ -244,6 +271,15 @@ const deleted = await CmsDbQuery.delete(
 - `limit?: number` — Maximum number of records to return.
 - `offset?: number` — Number of records to skip.
 
+### CmsDbRelationFindOptions
+
+- `relationTable: PgTable` — Junction relation table schema.
+- `sourceColumn: PgColumn` — Source identifier column on the junction table.
+- `sourceId: number` — Source entity identifier value.
+- `targetColumn: PgColumn` — Target identifier column on the junction table.
+- `targetTable: TTargetTable` — Target table schema (`TTargetTable extends CmsIdTable`).
+- `orderBy?: SQL | readonly SQL[]` — Optional SQL order-by expression or list; defaults to ascending target table `id`.
+
 ### CmsDbExecutor
 
 - `CmsDb | Parameters<Parameters<CmsDb['transaction']>[0]>[0]` — Accepts either a root Drizzle `CmsDb` instance or a transaction executor inside `database.transaction(...)`.
@@ -260,5 +296,5 @@ const deleted = await CmsDbQuery.delete(
 Every database operation in `CmsDbQuery` is routed through `CmsDbQuery.execute()` (or `ErrorCenterThrow.handle()` in `create()`):
 
 - **Default Group**: `CMS_DB_ERROR_GROUP` (`'cms-db'`), overridable via the `errorGroup` parameter on entity-specific calls (e.g. `'cms-permission'`, `'cms-role'`, `'cms-user'`).
-- **Standard Error Codes**: `'connection'` (`create`), `'query'` (`execute` default), `'read'` (`has`, `findOne`, `find`), `'count'` (`count`), `'create'` (`insert`), `'update'` (`update`), `'delete'` (`delete`).
+- **Standard Error Codes**: `'connection'` (`create`), `'query'` (`execute` default), `'read'` (`has`, `findOne`, `find`, `findByRelation`), `'count'` (`count`), `'create'` (`insert`), `'update'` (`update`), `'delete'` (`delete`).
 - **Original Cause Preservation**: Raw database driver errors are attached via the standard `Error.cause` chain while existing `ErrorCenterError` instances pass through without duplicate reporting.

@@ -4,7 +4,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # CmsDbCodeAbstract Class
 
-The `CmsDbCodeAbstract` class is an **Abstract Base Class** extending `CmsDbSystemStatusAbstract<TTable, TData, ...>` in `@dxtmisha/cms-api` that adds unique `code` reading, type narrowing, loading a record by code (`loadByCode`), SQL equality predicates (`getWhereCode`), and code normalization/validation for create and update payloads.
+The `CmsDbCodeAbstract` class is an **Abstract Base Class** extending `CmsDbCreatedOriginAbstract<TTable, TData, ...>` in `@dxtmisha/cms-api` that adds unique `code` reading, type narrowing, loading a record by code (`loadByCode`), SQL equality predicates (`getWhereCode`), and code normalization/validation for create and update payloads.
 
 ## Key Features
 
@@ -33,7 +33,7 @@ if (item.hasId()) {
 
 #### `loadByCode`
 
-Loads an entity record by unique `code` from the database into the local snapshot and clears unsaved changes (`changedData`). If the provided code is blank or contains whitespace, resets the local snapshot without querying the database.
+Loads an entity record by unique `code` from the database into the local snapshot, clears unsaved changes (`changedData`), and resets cached relation lists (`this.relation?.reset()`). If the provided code is blank or contains whitespace, resets the local snapshot without querying the database. If the database query rejects, local state and cached relations remain intact.
 
 **Parameters:**
 - `code: string` — Unique entity code (trimmed automatically).
@@ -86,14 +86,15 @@ const whereClause = this.getWhereCode('users:read')
 
 ### CmsDbCodeData
 
-- Extends `CmsDbItemData` (`id`, `systemStatus`, `createdAt`, `updatedAt`).
+- Extends `CmsDbCreatedOriginData` (`id`, `systemStatus`, `createdAt`, `updatedAt`, `createdOrigin?`).
 - `code: string` — Unique record code.
 
 ## Inheritance Hierarchy
 
 - `CmsDbAbstract<TTable>` — Table binding (`getBaseTable`, `getTableColumns`), `CmsDbInstance` injection, and error handling.
 - `CmsDbValuesAbstract<TTable>` — Schema-driven payload filtering, validation, and post-processing.
-- `CmsDbItemAbstract<TTable, TData, TFilled>` — Local snapshot, dirty tracking, and CRUD methods.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — Local snapshot, dirty tracking, lazy `CmsDbRelation`, and CRUD methods.
 - `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Automatic `createdAt` and `updatedAt` management.
 - `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — `systemStatus` getter, synchronous setters (`activate`, `block`, `softDelete`), and enum validation.
+- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — `createdOrigin` getter, cached `CmsCreatedOriginItem` / `CmsCreatedOrigin` lookup, enriched async `toJSON()`, and payload normalization.
 - `CmsDbCodeAbstract<TTable, TData, TFilled>` — Unique `code` getter, `loadByCode()`, `getWhereCode()`, and `code` normalization/validation.

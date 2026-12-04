@@ -1,0 +1,140 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbRelation - Загрузка и кэширование связей (Junction)'/>
+
+# Класс CmsDbRelation
+
+Класс `CmsDbRelation` управляет **ленивой загрузкой, оборачиванием записей и кэшированием на уровне сущности** для списков связанных сущностей CMS, выбираемых через связующие таблицы PostgreSQL с помощью `CmsDbQuery.findByRelation()`.
+
+## Ключевые особенности
+
+- **Инвалидация кэша по ID источника** — хранит идентификатор исходной сущности для каждого ключа связи и автоматически перезагружает данные при изменении `getSourceId()`, либо удаляет ключ при невалидном ID.
+- **Защита от асинхронных гонок** — не сохраняет устаревший результат выполнявшегося запроса в кэш, если `getSourceId()` изменился до завершения запроса к БД.
+- **Изоляция возвращаемых массивов** — возвращает неглубокую копию (`[...items]`) при каждом вызове `getItems()`, защищая внутренний кэш от внешних мутаций массива.
+- **Точечный и полный сброс кэша** — поддерживает очистку одного ключа через `reset(key)` (включая пустую строку `''`) или полную очистку всех связей через `reset()`.
+- **SSR-безопасный экземпляр БД по умолчанию** — при отсутствии `databaseInstance` использует `useCmsDb().cmsDbInstance` (с изоляцией по запросу через `ServerStorage`).
+
+## Конструктор
+
+### `new CmsDbRelation`
+
+Инициализирует помощник загрузки и кэширования связей с колбэком получения текущего ID исходной сущности, менеджером БД и необязательной группой ошибок `ErrorCenter`.
+
+**Параметры:**
+- `getSourceId: () => number | undefined` — функция, возвращающая текущий идентификатор исходной сущности.
+- `databaseInstance: CmsDbInstance = useCmsDb().cmsDbInstance` — необязательный менеджер экземпляра БД CMS.
+- `errorGroup?: string` — необязательная группа ошибок `ErrorCenter`, передаваемая в `CmsDbQuery.findByRelation()`.
+
+**Возвращает:** `CmsDbRelation` — экземпляр помощника загрузки и кэширования связей.
+
+```typescript
+import { CmsDbRelation } from '@dxtmisha/cms-api'
+
+const relation = new CmsDbRelation(
+  () => role.getId(),
+  databaseInstance,
+  'cms-role'
+)
+```
+
+## Методы
+
+### Проверка кэша и загрузка
+
+#### `has`
+
+Проверяет, существует ли кэшированная запись для указанного ключа связи.
+
+**Параметры:**
+- `key: string` — ключ кэша связи.
+
+**Возвращает:** `boolean` — `true`, если ключ связи присутствует в кэше, иначе `false`.
+
+```typescript
+if (relation.has('permissions')) {
+  // Список связей уже в кэше
+}
+```
+
+#### `getItems`
+
+Загружает (или возвращает из кэша) связанные экземпляры сущностей через связующую таблицу для текущей исходной сущности. Возвращает пустой массив без обращения к БД и очищает `options.key`, если `getSourceId()` не является положительным целым числом.
+
+**Параметры:**
+- `options: CmsDbRelationItemsOptions<TTargetTable, TItem>` — ключ связи, связующая таблица, колонки соединения, целевая таблица, конструктор `ItemClass` и необязательный `orderBy`.
+
+**Возвращает:** `Promise<TItem[]>` — копия списка обёрнутых экземпляров связанных сущностей.
+
+```typescript
+import { CmsPermissionItem } from '@dxtmisha/cms-api'
+
+const permissionItems = await relation.getItems({
+  key: 'permissions',
+  relationTable: rolePermissions,
+  sourceColumn: rolePermissions.roleId,
+  targetColumn: rolePermissions.permissionId,
+  targetTable: permissions,
+  ItemClass: CmsPermissionItem
+})
+```
+
+#### `reset`
+
+Очищает кэшированные элементы для конкретного ключа связи при `key !== undefined`, либо полностью очищает весь кэш связей при отсутствии аргумента.
+
+**Параметры:**
+- `key?: string` — необязательный ключ кэша связи для очистки.
+
+**Возвращает:** `this` — текущий экземпляр помощника связей для цепочки вызовов.
+
+```typescript
+relation.reset('permissions')
+relation.reset()
+```
+
+### Защищённые хуки
+
+#### `getRecords`
+
+Загружает сырые записи целевой таблицы из PostgreSQL для указанного `sourceId` через `CmsDbQuery.findByRelation()`.
+
+**Параметры:**
+- `sourceId: number` — проверенный положительный целочисленный идентификатор исходной сущности.
+- `options: CmsDbRelationItemsOptions<TTargetTable, TItem>` — параметры запроса через связующую таблицу.
+
+**Возвращает:** `Promise<TTargetTable['$inferSelect'][]>` — сырые записи целевой таблицы.
+
+```typescript
+const records = await this.getRecords(2, options)
+```
+
+#### `wrapItems`
+
+Оборачивает сырые записи целевой таблицы в экземпляры сущностей с помощью `options.ItemClass` и текущего `databaseInstance`.
+
+**Параметры:**
+- `records: readonly TTargetTable['$inferSelect'][]` — список записей целевой таблицы.
+- `options: CmsDbRelationItemsOptions<TTargetTable, TItem>` — параметры связи с конструктором `ItemClass`.
+
+**Возвращает:** `TItem[]` — список обёрнутых экземпляров сущностей.
+
+```typescript
+const items = this.wrapItems(records, options)
+```
+
+## Типы
+
+### CmsDbRelationItemsOptions
+
+- `key: string` — ключ кэша, идентифицирующий связь в помощнике.
+- `relationTable: PgTable` — схема связующей таблицы.
+- `sourceColumn: PgColumn` — колонка идентификатора исходной сущности в связующей таблице.
+- `targetColumn: PgColumn` — колонка идентификатора целевой сущности в связующей таблице.
+- `targetTable: TTargetTable` — схема целевой таблицы (`TTargetTable extends CmsIdTable`).
+- `ItemClass: CmsDbItemConstructor<TTargetTable['$inferSelect'] & CmsDbIdData, TItem>` — конструктор обёртки сущности для каждой целевой записи.
+- `orderBy?: SQL | readonly SQL[]` — необязательное SQL-выражение или список выражений сортировки; по умолчанию по возрастанию `id` целевой таблицы.
+
+### CmsDbRelationCacheEntry
+
+- `id: number` — идентификатор исходной сущности, для которой была загружена связь.
+- `items: TItem[]` — кэшированный список связанных экземпляров.

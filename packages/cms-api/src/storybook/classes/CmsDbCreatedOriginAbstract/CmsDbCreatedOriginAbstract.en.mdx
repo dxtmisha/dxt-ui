@@ -4,12 +4,12 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # CmsDbCreatedOriginAbstract Class
 
-The `CmsDbCreatedOriginAbstract` class is an **Abstract Base Class** extending `CmsDbBasicInfoAbstract<TTable, TData, ...>` in `@dxtmisha/cms-api` that adds `createdOrigin` reading, type narrowing via `TFilled`, cached resolution of the related `CmsCreatedOriginItem` and its `CmsCreatedOrigin` snapshot, and payload normalization for create and update operations.
+The `CmsDbCreatedOriginAbstract` class is an **Abstract Base Class** extending `CmsDbSystemStatusAbstract<TTable, TData, ...>` in `@dxtmisha/cms-api` that adds `createdOrigin` reading, conditional type narrowing via `TFilled`, cached resolution of the related `CmsCreatedOriginItem` and its `CmsCreatedOrigin` snapshot, and payload normalization for create and update operations.
 
 ## Key Features
 
-- **Type-Narrowed Origin Getter** — exposes `getCreatedOrigin()`, automatically narrowing its return type to `string | null` inside `if (item.hasId())` checks via `TFilled`.
-- **Instance-Scoped Related Origin Cache** — caches the loaded `CmsCreatedOriginItem` per instance and automatically invalidates it when `createdOrigin` changes, becomes empty/invalid, is missing in the database, or `reset()` is called.
+- **Type-Narrowed Origin Getter** — exposes `getCreatedOrigin()`, automatically narrowing its return type inside `if (item.hasId())` checks to `string | null` for entities with a `createdOrigin` column (and `undefined` for tables without it).
+- **Instance-Scoped Related Origin Cache** — lazily imports and caches the loaded `CmsCreatedOriginItem` per instance (avoiding circular ESM initialization) and automatically invalidates or guards it against stale in-flight responses when `createdOrigin` changes, becomes empty/invalid, is missing in the database, or `reset()` is called.
 - **Separate Item & Record Accessors** — provides `getCreatedOriginItem()` to work with the full `CmsCreatedOriginItem` class instance and `getCreatedOriginData()` to retrieve a cloned `CmsCreatedOrigin` record snapshot.
 - **Enriched Async JSON Serialization** — overrides `toJSON()` to resolve `getCreatedOriginData()` and attach `createdOriginData` to the serialized record snapshot when available.
 - **Automatic Payload Normalization** — registers `CmsVerification.normalizeOptionalText` for `createdOrigin` in `getCreateValidators()`, normalizing whitespace-only or non-string values to `null` in both `buildCreateValues()` and `buildUpdateValues()`.
@@ -113,8 +113,6 @@ Extends `super.getCreateValidators()` with `createdOrigin` (`CmsVerification.nor
 
 ```typescript
 const values = item.buildCreateValues({
-  code: '  role:editor  ',
-  name: '  Editor  ',
   createdOrigin: '  admin  '
 })
 // values.createdOrigin === 'admin'
@@ -122,28 +120,29 @@ const values = item.buildCreateValues({
 
 ## Types
 
-### CmsCodeCreatedOriginTable
+### CmsIdTable
 
-- Extends `CmsCodeTable` (`id`, `systemStatus`, `createdAt?`, `updatedAt?`, `code`, `name`, `description`).
-- `createdOrigin: PgColumn` — Creation origin code column.
+- `id: PgColumn` — Required primary identifier column.
+- `systemStatus: PgColumn` — Required system record status column.
+- `createdAt?: PgColumn` — Optional creation timestamp column.
+- `updatedAt?: PgColumn` — Optional last update timestamp column.
+- `createdOrigin?: PgColumn` — Optional creation origin code column.
 
-### CmsDbCodeCreatedOriginItemData
+### CmsDbCreatedOriginData
 
-- Extends `CmsDbCodeItemData` (`id`, `systemStatus`, `createdAt`, `updatedAt`, `code`, `name`, `description`).
-- `createdOrigin: string | null` — Creation origin code or `null`.
+- Extends `CmsDbItemData` (`id`, `systemStatus`, `createdAt`, `updatedAt`).
+- `createdOrigin?: string | null` — Optional creation origin code or `null`.
 
 ### CmsDbCreatedOriginJson
 
-- Extends `TData` (defaulting to `CmsDbCodeCreatedOriginItemData`).
+- Extends `TData` (defaulting to `CmsDbCreatedOriginData`).
 - `createdOriginData?: CmsCreatedOrigin` — Optional resolved created origin record snapshot.
 
 ## Inheritance Hierarchy
 
 - `CmsDbAbstract<TTable>` — Table binding (`getBaseTable`, `getTableColumns`), `CmsDbInstance` injection, and error handling.
 - `CmsDbValuesAbstract<TTable>` — Schema-driven payload filtering, validation, and post-processing.
-- `CmsDbItemAbstract<TTable, TData, TFilled>` — Local snapshot, dirty tracking, and CRUD methods.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — Local snapshot, dirty tracking, lazy `CmsDbRelation`, and CRUD methods.
 - `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Automatic `createdAt` and `updatedAt` management.
 - `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — `systemStatus` getter, synchronous setters (`activate`, `block`, `softDelete`), and enum validation.
-- `CmsDbCodeAbstract<TTable, TData, TFilled>` — Unique `code` getter, `loadByCode()`, `getWhereCode()`, and `code` normalization/validation.
-- `CmsDbBasicInfoAbstract<TTable, TData, TFilled>` — `name` and `description` getters and normalization/validation.
-- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — `createdOrigin` getter, cached `CmsCreatedOriginItem` / `CmsCreatedOrigin` lookup, and payload normalization.
+- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — `createdOrigin` getter, cached `CmsCreatedOriginItem` / `CmsCreatedOrigin` lookup, enriched async `toJSON()`, and payload normalization.

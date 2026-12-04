@@ -465,4 +465,69 @@ describe('CmsRoleItem', () => {
       expect(select).toHaveBeenCalledTimes(2)
     })
   })
+
+  describe('Security boundaries, Unicode, nullish JSON & instance isolation', () => {
+    it('omits createdOriginData in toJSON() when createdOrigin is null, preserves Unicode, and blocks prototype pollution in setData()', async () => {
+      const findOneSpy = vi.spyOn(CmsDbQuery, 'findOne')
+      vi.spyOn(CmsDbQuery, 'findByRelation').mockResolvedValueOnce([])
+
+      const roleRecord = Object.freeze(makeRole({
+        id: 15,
+        code: 'editor',
+        name: 'Редактор / Biên tập viên 🚀',
+        description: 'Học tiếng Việt & кириллица',
+        createdOrigin: null
+      }))
+
+      const item = new CmsRoleItem(roleRecord, databaseInstance)
+      const json = await item.toJSON()
+      expect(json).toEqual({
+        ...roleRecord,
+        permissions: []
+      })
+      expect(json && 'createdOriginData' in json).toBe(false)
+      expect(findOneSpy).not.toHaveBeenCalled()
+
+      const maliciousPatch = JSON.parse(
+        '{"__proto__":{"polluted":true},"constructor":{"prototype":{"polluted":true}},"prototype":{"polluted":true},"id":999,"name":"Новое имя / Tên mới"}'
+      ) as Partial<CmsRole>
+
+      item.setData(maliciousPatch)
+      expect(item.getId()).toBe(15)
+      expect(item.getName()).toBe('Новое имя / Tên mới')
+      expect(({} as Record<string, unknown>).polluted).toBeUndefined()
+      expect(roleRecord.name).toBe('Редактор / Biên tập viên 🚀')
+    })
+
+    it('isolates permission caches across instances and propagates custom databaseInstance to wrapped CmsPermissionItem', async () => {
+      const adminPermission = makePermission({ id: 10, code: 'users:manage' })
+      const viewerPermission = makePermission({ id: 11, code: 'users:read' })
+      vi.spyOn(CmsDbQuery, 'findByRelation')
+        .mockResolvedValueOnce([adminPermission])
+        .mockResolvedValueOnce([viewerPermission])
+      const hasSpy = vi.spyOn(CmsDbQuery, 'has').mockResolvedValueOnce(true)
+
+      const first = new CmsRoleItem(makeRole({ id: 1, code: 'admin' }), databaseInstance)
+      const second = new CmsRoleItem(makeRole({ id: 2, code: 'viewer' }), databaseInstance)
+
+      const firstPermissions = await first.getPermissionItems()
+      expect(await first.hasPermission('users:manage')).toBe(true)
+      expect(await second.hasPermission('users:read')).toBe(true)
+      expect(await second.hasPermission('users:manage')).toBe(false)
+
+      // Wrapped CmsPermissionItem inherits the role's injected CmsDbInstance
+      expect(await firstPermissions[0]?.existsInDatabase()).toBe(true)
+      expect(hasSpy).toHaveBeenCalledWith(
+        mockDb,
+        permissions,
+        expect.anything(),
+        'cms-permission'
+      )
+
+      // Resetting second role does not affect first role's cached permissions
+      second.reset()
+      expect(await first.hasPermission('users:manage')).toBe(true)
+      expect(await second.getPermissionItems()).toEqual([])
+    })
+  })
 })

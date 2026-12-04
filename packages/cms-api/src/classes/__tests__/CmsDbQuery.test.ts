@@ -9,7 +9,7 @@ import { CMS_PERMISSION_ERROR_GROUP } from '../../media/errors/cmsPermissionErro
 import { cmsSchema } from '../../media/schema/cmsSchema'
 import { permissions } from '../../media/schema/permissions'
 import { rolePermissions } from '../../media/schema/rolePermissions'
-import type { CmsDbExecutor } from '../../types/cmsDbTypes'
+import type { CmsDbExecutor, CmsPermission } from '../../types/cmsDbTypes'
 
 const { drizzleMock, postgresMock } = vi.hoisted(() => ({
   drizzleMock: vi.fn(),
@@ -648,7 +648,7 @@ describe('CmsDbQuery', () => {
       const selectMock = vi.fn()
       const executor = { select: selectMock } as unknown as CmsDbExecutor
 
-      for (const invalidSourceId of [0, -5, 1.5, Number.NaN]) {
+      for (const invalidSourceId of [0, -5, 1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1]) {
         expect(await CmsDbQuery.findByRelation(executor, {
           relationTable: rolePermissions,
           sourceColumn: rolePermissions.roleId,
@@ -661,12 +661,14 @@ describe('CmsDbQuery', () => {
       expect(selectMock).not.toHaveBeenCalled()
     })
 
-    it('joins relationTable with targetTable, supports default and custom orderBy, and unwraps records', async () => {
+    it('joins relationTable with targetTable, supports default/custom/multi-column/empty orderBy, infers record type, and unwraps records', async () => {
       const firstRecord = { id: 10, code: 'users:read' }
       const secondRecord = { id: 11, code: 'users:create' }
       const orderByMock = vi.fn()
         .mockResolvedValueOnce([{ record: firstRecord }, { record: secondRecord }])
         .mockResolvedValueOnce([{ record: secondRecord }])
+        .mockResolvedValueOnce([{ record: firstRecord }])
+        .mockResolvedValueOnce([])
       const whereMock = vi.fn(() => ({ orderBy: orderByMock }))
       const innerJoinMock = vi.fn(() => ({ where: whereMock }))
       const fromMock = vi.fn(() => ({ innerJoin: innerJoinMock }))
@@ -681,6 +683,7 @@ describe('CmsDbQuery', () => {
         targetTable: permissions
       })
 
+      expectTypeOf(defaultList).toEqualTypeOf<CmsPermission[]>()
       expect(defaultList).toEqual([firstRecord, secondRecord])
       expect(selectMock).toHaveBeenCalledWith({ record: permissions })
       expect(fromMock).toHaveBeenCalledWith(rolePermissions)
@@ -700,6 +703,31 @@ describe('CmsDbQuery', () => {
 
       expect(orderedList).toEqual([secondRecord])
       expect(orderByMock).toHaveBeenNthCalledWith(2, customOrder)
+
+      const multiOrder = [desc(permissions.code), asc(permissions.id)] as const
+      const multiOrderedList = await CmsDbQuery.findByRelation(executor, {
+        relationTable: rolePermissions,
+        sourceColumn: rolePermissions.roleId,
+        sourceId: 2,
+        targetColumn: rolePermissions.permissionId,
+        targetTable: permissions,
+        orderBy: multiOrder
+      })
+
+      expect(multiOrderedList).toEqual([firstRecord])
+      expect(orderByMock).toHaveBeenNthCalledWith(3, multiOrder[0], multiOrder[1])
+
+      const emptyList = await CmsDbQuery.findByRelation(executor, {
+        relationTable: rolePermissions,
+        sourceColumn: rolePermissions.roleId,
+        sourceId: 2,
+        targetColumn: rolePermissions.permissionId,
+        targetTable: permissions,
+        orderBy: []
+      })
+
+      expect(emptyList).toEqual([])
+      expect(orderByMock).toHaveBeenNthCalledWith(4, asc(permissions.id))
     })
 
     it('routes findByRelation query failures through ErrorCenterThrow with default and custom error groups', async () => {

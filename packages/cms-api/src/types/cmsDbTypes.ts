@@ -33,6 +33,8 @@ export type CmsIdTable = PgTable & {
   createdAt?: PgColumn
   /** Optional last update timestamp column / Необязательная колонка даты последнего обновления */
   updatedAt?: PgColumn
+  /** Optional creation origin code column / Необязательная колонка кода источника создания */
+  createdOrigin?: PgColumn
 }
 
 /** Drizzle PostgreSQL table constraint extending CmsIdTable with a unique code column / Тип таблицы Drizzle PostgreSQL, расширяющий CmsIdTable колонкой code */
@@ -109,8 +111,14 @@ export interface CmsDbItemData {
   updatedAt: Date
 }
 
+/** Base CMS entity record shape containing identifier, system status, timestamps, and optional creation origin / Базовая структура записи сущности CMS с полями идентификатора, системного статуса, временных меток и необязательного источника создания */
+export interface CmsDbCreatedOriginData extends CmsDbItemData {
+  /** Optional creation origin code or null / Необязательный код источника создания или null */
+  createdOrigin?: string | null
+}
+
 /** Base CMS entity record shape containing identifier, system status, timestamps, and unique code / Базовая структура записи сущности CMS с полями идентификатора, системного статуса, временных меток и уникального кода */
-export interface CmsDbCodeData extends CmsDbItemData {
+export interface CmsDbCodeData extends CmsDbCreatedOriginData {
   /** Unique record code / Уникальный код записи */
   code: string
 }
@@ -136,7 +144,7 @@ export type CmsDbItemJson<
 
 /** JSON representation of a CMS created-origin entity including optional related origin record / JSON-представление сущности CMS с источником создания и необязательной записью связанного источника */
 export type CmsDbCreatedOriginJson<
-  TData extends CmsDbCodeCreatedOriginItemData = CmsDbCodeCreatedOriginItemData
+  TData extends CmsDbCreatedOriginData = CmsDbCreatedOriginData
 > = TData & {
   /** Related created origin record snapshot / Копия записи связанного источника создания */
   createdOriginData?: CmsCreatedOrigin

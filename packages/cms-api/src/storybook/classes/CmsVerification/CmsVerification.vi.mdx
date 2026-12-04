@@ -8,7 +8,7 @@ Lớp `CmsVerification` là **Lớp tiện ích tĩnh** trong `@dxtmisha/cms-api
 
 ## Các tính năng chính
 
-- **Chế độ ném lỗi hoặc kiểm tra linh hoạt (`isError`)** — mọi phương thức đều hỗ trợ ném `ErrorCenterError` khi `isError = true` (mặc định) hoặc trả về giá trị dự phòng an toàn (`false`, `''`, `null`) không tác dụng phụ khi `isError = false`.
+- **Chế độ ném lỗi hoặc kiểm tra linh hoạt (`isError`)** — mọi phương thức đều hỗ trợ ném `ErrorCenterError` khi `isError = true` (mặc định) hoặc trả về giá trị dự phòng an toàn (`false`, `''`, `[]`, `null`) không tác dụng phụ khi `isError = false`.
 - **TypeScript Type Guard (`isPositiveInteger`)** — thu hẹp kiểu `unknown` thành số nguyên dương an toàn (`number`).
 - **Mã lỗi nghiệp vụ chuẩn hóa** — báo cáo các mã lỗi thống nhất (`invalidId`, `invalidCode`, `invalidName`, `invalid`) kèm `details` có cấu trúc thông qua `ErrorCenterThrow.on()`.
 - **Chuẩn hóa khoảng trắng và giá trị nullish** — nhất quán cắt khoảng trắng đầu cuối, cấm khoảng trắng trong mã thực thể và chuẩn hóa văn bản tùy chọn qua `toOptionalText()`.
@@ -50,6 +50,25 @@ import { CmsVerification } from '@dxtmisha/cms-api'
 
 CmsVerification.normalizeCode('  users:read  ') // 'users:read'
 CmsVerification.normalizeCode('bad code', false) // ''
+```
+
+#### `CmsVerification.normalizeCodes`
+
+Chuẩn hóa và xác thực danh sách các mã thực thể duy nhất không rỗng và không chứa khoảng trắng. Khi `codes` không phải là mảng hoặc có phần tử không hợp lệ, phương thức báo lỗi `cms-verification:invalidCode` nếu `isError` là `true`, hoặc trả về `[]` / phần tử `''` nếu `isError` là `false`. Truyền `filterEmpty = true` để loại bỏ các phần tử rỗng không hợp lệ khỏi mảng kết quả.
+
+**Tham số:**
+- `codes?: unknown` — Danh sách mã thực thể thô.
+- `isError: boolean = true` — Có ném `ErrorCenterError` khi danh sách hoặc mã bất kỳ không hợp lệ hay không.
+- `filterEmpty: boolean = false` — Có lọc bỏ các mã rỗng không hợp lệ khi `isError` là `false` hay không.
+
+**Trả về:** `string[]` — Mảng các mã thực thể đã chuẩn hóa.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeCodes(['  users:read  ', 'roles:write']) // ['users:read', 'roles:write']
+CmsVerification.normalizeCodes(['users:read', 'bad code'], false) // ['users:read', '']
+CmsVerification.normalizeCodes(['users:read', 'bad code'], false, true) // ['users:read']
 ```
 
 #### `CmsVerification.normalizeName`

@@ -1,0 +1,140 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbRelation - Tải và lưu đệm liên kết (Junction)'/>
+
+# Lớp CmsDbRelation
+
+Lớp `CmsDbRelation` quản lý việc **tải lười (lazy loading), bọc thực thể và lưu đệm theo từng thực thể** cho danh sách thực thể CMS liên quan được truy vấn qua bảng trung gian PostgreSQL bằng `CmsDbQuery.findByRelation()`.
+
+## Các tính năng chính
+
+- **Hủy bộ nhớ đệm theo ID thực thể nguồn** — lưu định danh thực thể nguồn cho từng khóa liên kết và tự động tải lại khi `getSourceId()` thay đổi hoặc xóa khóa đệm khi `getSourceId()` không hợp lệ.
+- **Bảo vệ chống xung đột bất đồng bộ (Race Condition)** — bỏ qua việc ghi đệm kết quả truy vấn cũ nếu `getSourceId()` đã thay đổi trong lúc truy vấn CSDL đang chờ phản hồi.
+- **Cách ly mảng trả về** — trả về bản sao nông (`[...items]`) ở mỗi lần gọi `getItems()` để thao tác thay đổi mảng bên ngoài không làm hỏng bộ nhớ đệm nội bộ.
+- **Đặt lại bộ nhớ đệm cục bộ hoặc toàn bộ** — hỗ trợ xóa một khóa liên kết cụ thể qua `reset(key)` (kể cả chuỗi rỗng `''`) hoặc xóa toàn bộ bộ nhớ đệm qua `reset()`.
+- **Mặc định an toàn cho SSR** — tự động dùng `useCmsDb().cmsDbInstance` (cách ly theo request qua `ServerStorage`) khi không truyền `databaseInstance`.
+
+## Hàm khởi tạo
+
+### `new CmsDbRelation`
+
+Khởi tạo trình hỗ trợ tải và lưu đệm liên kết gắn với callback lấy ID nguồn, trình quản lý thực thể CSDL và nhóm lỗi `ErrorCenter` tùy chọn.
+
+**Tham số:**
+- `getSourceId: () => number | undefined` — Callback trả về định danh hiện tại của thực thể nguồn.
+- `databaseInstance: CmsDbInstance = useCmsDb().cmsDbInstance` — Trình quản lý thực thể CSDL CMS tùy chọn.
+- `errorGroup?: string` — Nhóm lỗi `ErrorCenter` tùy chọn được chuyển tiếp cho `CmsDbQuery.findByRelation()`.
+
+**Trả về:** `CmsDbRelation` — Thực thể trình hỗ trợ tải và lưu đệm liên kết.
+
+```typescript
+import { CmsDbRelation } from '@dxtmisha/cms-api'
+
+const relation = new CmsDbRelation(
+  () => role.getId(),
+  databaseInstance,
+  'cms-role'
+)
+```
+
+## Các phương thức
+
+### Kiểm tra bộ nhớ đệm và tải dữ liệu
+
+#### `has`
+
+Kiểm tra xem đã có mục lưu đệm cho khóa liên kết được chỉ định hay chưa.
+
+**Tham số:**
+- `key: string` — Khóa bộ nhớ đệm của liên kết.
+
+**Trả về:** `boolean` — `true` nếu khóa liên kết đang có trong bộ nhớ đệm, ngược lại là `false`.
+
+```typescript
+if (relation.has('permissions')) {
+  // Danh sách liên kết đã được lưu đệm
+}
+```
+
+#### `getItems`
+
+Tải (hoặc trả về từ bộ nhớ đệm) các thực thể liên quan gắn với thực thể nguồn hiện tại thông qua bảng trung gian. Trả về mảng rỗng mà không truy vấn CSDL và xóa khóa `options.key` khi `getSourceId()` không phải số nguyên dương hợp lệ.
+
+**Tham số:**
+- `options: CmsDbRelationItemsOptions<TTargetTable, TItem>` — Khóa liên kết, bảng trung gian, cột nối nguồn/đích, bảng đích, hàm khởi tạo `ItemClass` và `orderBy` tùy chọn.
+
+**Trả về:** `Promise<TItem[]>` — Bản sao nông danh sách các thực thể liên quan đã được bọc.
+
+```typescript
+import { CmsPermissionItem } from '@dxtmisha/cms-api'
+
+const permissionItems = await relation.getItems({
+  key: 'permissions',
+  relationTable: rolePermissions,
+  sourceColumn: rolePermissions.roleId,
+  targetColumn: rolePermissions.permissionId,
+  targetTable: permissions,
+  ItemClass: CmsPermissionItem
+})
+```
+
+#### `reset`
+
+Xóa các mục liên kết đã lưu đệm cho một khóa cụ thể khi `key !== undefined`, hoặc xóa toàn bộ bộ nhớ đệm liên kết khi không truyền khóa.
+
+**Tham số:**
+- `key?: string` — Khóa bộ nhớ đệm tùy chọn cần xóa.
+
+**Trả về:** `this` — Thực thể hiện tại để hỗ trợ gọi nối chuỗi.
+
+```typescript
+relation.reset('permissions')
+relation.reset()
+```
+
+### Các hook bảo vệ (Protected)
+
+#### `getRecords`
+
+Truy vấn các bản ghi thô của bảng đích từ PostgreSQL cho `sourceId` thông qua `CmsDbQuery.findByRelation()`.
+
+**Tham số:**
+- `sourceId: number` — Định danh số nguyên dương hợp lệ của thực thể nguồn.
+- `options: CmsDbRelationItemsOptions<TTargetTable, TItem>` — Tùy chọn truy vấn bảng trung gian.
+
+**Trả về:** `Promise<TTargetTable['$inferSelect'][]>` — Danh sách bản ghi thô của bảng đích.
+
+```typescript
+const records = await this.getRecords(2, options)
+```
+
+#### `wrapItems`
+
+Bọc các bản ghi thô của bảng đích thành các thực thể bằng `options.ItemClass` và `databaseInstance` hiện tại.
+
+**Tham số:**
+- `records: readonly TTargetTable['$inferSelect'][]` — Danh sách bản ghi của bảng đích.
+- `options: CmsDbRelationItemsOptions<TTargetTable, TItem>` — Tùy chọn liên kết chứa hàm khởi tạo `ItemClass`.
+
+**Trả về:** `TItem[]` — Danh sách các thực thể đã được bọc.
+
+```typescript
+const items = this.wrapItems(records, options)
+```
+
+## Các kiểu dữ liệu
+
+### CmsDbRelationItemsOptions
+
+- `key: string` — Khóa bộ nhớ đệm định danh mối liên kết.
+- `relationTable: PgTable` — Schema bảng trung gian.
+- `sourceColumn: PgColumn` — Cột định danh thực thể nguồn trong bảng trung gian.
+- `targetColumn: PgColumn` — Cột định danh thực thể đích trong bảng trung gian.
+- `targetTable: TTargetTable` — Schema bảng đích (`TTargetTable extends CmsIdTable`).
+- `ItemClass: CmsDbItemConstructor<TTargetTable['$inferSelect'] & CmsDbIdData, TItem>` — Hàm khởi tạo lớp bọc thực thể cho mỗi bản ghi đích.
+- `orderBy?: SQL | readonly SQL[]` — Biểu thức hoặc danh sách biểu thức sắp xếp SQL tùy chọn; mặc định sắp xếp tăng dần theo `id` bảng đích.
+
+### CmsDbRelationCacheEntry
+
+- `id: number` — Định danh thực thể nguồn mà liên kết đã được tải cho.
+- `items: TItem[]` — Danh sách các thực thể liên quan đang được lưu đệm.

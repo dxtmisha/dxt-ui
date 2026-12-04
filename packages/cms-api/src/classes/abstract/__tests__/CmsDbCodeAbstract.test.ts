@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core'
+import { integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core'
 import { ErrorCenter, ErrorCenterError } from '@dxtmisha/functional-basic'
 
 import { registerCmsErrorCauses } from '../../../functions/registerCmsErrorCauses'
@@ -20,6 +20,11 @@ const codeTable = pgTable('test_code_only_items', {
   systemStatus: text('system_status').$type<CmsSystemStatus>().notNull().default(CmsSystemStatus.active),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow()
+})
+
+const codeRelationTable = pgTable('test_code_only_links', {
+  sourceId: integer('source_id').notNull(),
+  targetId: integer('target_id').notNull()
 })
 
 interface CodeItemRecord extends CmsDbCodeData {
@@ -54,6 +59,10 @@ class TestCodeItem extends CmsDbCodeAbstract<
 
   exposeWhereCode(code?: string) {
     return this.getWhereCode(code)
+  }
+
+  exposeGetRelation() {
+    return this.getRelation()
   }
 }
 
@@ -307,6 +316,40 @@ describe('CmsDbCodeAbstract', () => {
       const emptyItem = new TestCodeItem(undefined, dbInstance)
       expect(() => emptyItem.exposeWhereCode()).toThrow(ErrorCenterError)
       expect(() => item.exposeWhereCode('bad code')).toThrow(ErrorCenterError)
+    })
+
+    it('resets relation cache after successful loadByCode() and preserves cached relations on DB failure', async () => {
+      const childRecord = makeRecord({ id: 99, code: 'child:read' })
+      const loadedRecord = makeRecord({ id: 20, code: 'next:code' })
+      vi.spyOn(CmsDbQuery, 'findByRelation').mockResolvedValueOnce([childRecord])
+      const findOneSpy = vi.spyOn(CmsDbQuery, 'findOne')
+        .mockRejectedValueOnce(new Error('DB timeout'))
+        .mockResolvedValueOnce(loadedRecord)
+
+      const item = new TestCodeItem(makeRecord({ id: 10, code: 'first:code' }), dbInstance)
+      const relation = item.exposeGetRelation()
+
+      await relation.getItems({
+        key: 'children',
+        relationTable: codeRelationTable,
+        sourceColumn: codeRelationTable.sourceId,
+        targetColumn: codeRelationTable.targetId,
+        targetTable: codeTable,
+        ItemClass: TestCodeItem
+      })
+      expect(relation.has('children')).toBe(true)
+
+      // Failed loadByCode() preserves cached relation atomically
+      await expect(item.loadByCode('next:code')).rejects.toThrow('DB timeout')
+      expect(relation.has('children')).toBe(true)
+      expect(item.getCode()).toBe('first:code')
+
+      // Successful loadByCode() clears relation cache and updates snapshot
+      await item.loadByCode('next:code')
+      expect(relation.has('children')).toBe(false)
+      expect(item.getId()).toBe(20)
+      expect(item.getCode()).toBe('next:code')
+      expect(findOneSpy).toHaveBeenCalledTimes(2)
     })
 
     it('keeps state isolated between independent instances and does not mutate frozen inputs', () => {

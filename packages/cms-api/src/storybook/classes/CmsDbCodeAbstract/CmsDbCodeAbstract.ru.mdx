@@ -4,7 +4,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс CmsDbCodeAbstract
 
-Класс `CmsDbCodeAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbSystemStatusAbstract<TTable, TData, ...>` в `@dxtmisha/cms-api`. Он добавляет чтение уникального кода `code`, сужение его типа, загрузку записи по коду (`loadByCode`), формирование SQL-условия равенства (`getWhereCode`) и нормализацию/валидацию `code` при создании и обновлении записей.
+Класс `CmsDbCodeAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbCreatedOriginAbstract<TTable, TData, ...>` в `@dxtmisha/cms-api`. Он добавляет чтение уникального кода `code`, сужение его типа, загрузку записи по коду (`loadByCode`), формирование SQL-условия равенства (`getWhereCode`) и нормализацию/валидацию `code` при создании и обновлении записей.
 
 ## Ключевые особенности
 
@@ -33,7 +33,7 @@ if (item.hasId()) {
 
 #### `loadByCode`
 
-Загружает запись сущности по уникальному `code` из базы данных в локальный снимок и очищает несохранённые изменения (`changedData`). Если переданный код пустой или содержит пробельные символы, сбрасывает локальный снимок без обращения к БД.
+Загружает запись сущности по уникальному `code` из базы данных в локальный снимок, очищает несохранённые изменения (`changedData`) и сбрасывает кэшированные списки связей (`this.relation?.reset()`). Если переданный код пустой или содержит пробельные символы, сбрасывает локальный снимок без обращения к БД. При ошибке запроса к БД текущее состояние и кэш связей сохраняются.
 
 **Параметры:**
 - `code: string` — уникальный код записи (автоматически очищается от крайних пробелов).
@@ -86,14 +86,15 @@ const whereClause = this.getWhereCode('users:read')
 
 ### CmsDbCodeData
 
-- Расширяет `CmsDbItemData` (`id`, `systemStatus`, `createdAt`, `updatedAt`).
+- Расширяет `CmsDbCreatedOriginData` (`id`, `systemStatus`, `createdAt`, `updatedAt`, `createdOrigin?`).
 - `code: string` — уникальный код записи.
 
 ## Иерархия наследования
 
 - `CmsDbAbstract<TTable>` — привязка таблицы (`getBaseTable`, `getTableColumns`), внедрение `CmsDbInstance` и обработка ошибок.
 - `CmsDbValuesAbstract<TTable>` — фильтрация, валидация и постобработка payload по схеме таблицы.
-- `CmsDbItemAbstract<TTable, TData, TFilled>` — локальный снимок, dirty-трекинг и CRUD-операции.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — локальный снимок, dirty-трекинг, ленивый `CmsDbRelation` и CRUD-операции.
 - `CmsDbTimestampAbstract<TTable, TData, TFilled>` — автоматическое управление `createdAt` и `updatedAt`.
 - `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — геттер `systemStatus`, синхронные сеттеры (`activate`, `block`, `softDelete`) и валидация перечисления.
+- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — геттер `createdOrigin`, кэшируемое получение `CmsCreatedOriginItem` / `CmsCreatedOrigin`, асинхронный `toJSON()` и нормализация payload.
 - `CmsDbCodeAbstract<TTable, TData, TFilled>` — геттер уникального кода `code`, `loadByCode()`, `getWhereCode()` и нормализация/валидация `code`.

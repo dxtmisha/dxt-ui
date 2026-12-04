@@ -1,0 +1,108 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsRoleItem - Thực thể vai trò'/>
+
+# Lớp CmsRoleItem
+
+Lớp `CmsRoleItem` đại diện cho một thực thể **Vai trò CMS** gắn với schema Drizzle `roles` trong `@dxtmisha/cms-api`. Lớp kế thừa `CmsDbCreatedOriginAbstract<typeof roles, CmsRole>`, định tuyến lỗi vận hành qua nhóm `ErrorCenter` `'cms-role'` (`CMS_ROLE_ERROR_GROUP`), và bổ sung khả năng tải lười có lưu đệm danh sách quyền truy cập (`getPermissionItems`, `getPermissionData`, `hasPermission`) thông qua bảng trung gian `rolePermissions`.
+
+## Các tính năng chính
+
+- **Hỗ trợ bản nháp và bản ghi đã lưu** — có thể khởi tạo rỗng (`new CmsRoleItem()`), với dữ liệu một phần hoặc với bản chụp đầy đủ từ CSDL.
+- **Vòng đời CRUD đầy đủ & nguồn tạo** — kế thừa `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `setData()`, `create()`, `update()`, `save()`, `delete()`, `reset()`, các setter trạng thái đồng bộ (`activate()`, `block()`, `softDelete()`) cùng `getCreatedOriginItem()` / `getCreatedOriginData()` có bộ nhớ đệm.
+- **Liên kết quyền truy cập tải lười có lưu đệm** — truy vấn các quyền được gán qua `rolePermissions` bằng `CmsDbRelation`, bọc thành các thực thể `CmsPermissionItem` dùng chung `this.databaseInstance`, và tự động hủy bộ nhớ đệm khi gọi `load()`, `loadByCode()`, `reload()`, `reset()` và `delete()`.
+- **Tuần tự hóa JSON bất đồng bộ mở rộng** — ghi đè `toJSON()` để trả về `CmsRoleJson` gồm bản chụp vai trò, `createdOriginData` tùy chọn và mảng bản sao `permissions`.
+- **Thu hẹp kiểu cho getter** — bên trong khối `if (item.hasId())`, tự động thu hẹp kiểu trả về của `getId()`, `getCode()`, `getName()`, `getDescription()`, `getCreatedOrigin()`, `getSystemStatus()`, `getCreatedAt()` và `getUpdatedAt()`.
+
+## Hàm khởi tạo
+
+### `new CmsRoleItem`
+
+Khởi tạo lớp bọc thực thể vai trò gắn với bảng `roles`.
+
+**Tham số:**
+- `data?: Partial<CmsRole>` — Bản chụp một phần hoặc đầy đủ tùy chọn của bản ghi vai trò.
+- `databaseInstance?: CmsDbInstance` — Trình quản lý thực thể CSDL CMS tùy chọn (mặc định `useCmsDb().cmsDbInstance`).
+
+**Trả về:** `CmsRoleItem` — Thực thể bọc bản ghi.
+
+```typescript
+import { CmsRoleItem } from '@dxtmisha/cms-api'
+
+// Tải vai trò theo mã và kiểm tra quyền được gán
+const role = new CmsRoleItem()
+await role.loadByCode('admin')
+
+if (role.hasId()) {
+  const canManageUsers = await role.hasPermission('users:manage')
+  const json = await role.toJSON()
+}
+```
+
+## Các phương thức
+
+### Quyền truy cập được gán và tuần tự hóa
+
+#### `hasPermission`
+
+Kiểm tra xem vai trò có được gán quyền truy cập khớp với `permissionCode` đã chuẩn hóa hay không. Trả về `false` mà không truy vấn CSDL khi `permissionCode` rỗng, chỉ chứa khoảng trắng, không hợp lệ hoặc khi vai trò chưa có `id` hợp lệ.
+
+**Tham số:**
+- `permissionCode: string` — Mã quyền truy cập cần kiểm tra (tự động cắt khoảng trắng đầu/cuối).
+
+**Trả về:** `Promise<boolean>` — `true` nếu quyền được gán cho vai trò, ngược lại là `false`.
+
+```typescript
+const canEdit = await role.hasPermission('  posts:edit  ')
+```
+
+#### `getPermissionData`
+
+Tải (hoặc đọc từ bộ nhớ đệm) và trả về danh sách bản sao nông `CmsPermission` cho toàn bộ quyền truy cập được gán cho vai trò này.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<CmsPermission[]>` — Danh sách bản sao bản ghi quyền truy cập được gán.
+
+```typescript
+const permissionsData = await role.getPermissionData()
+```
+
+#### `getPermissionItems`
+
+Tải (hoặc trả về từ bộ nhớ đệm) danh sách các thực thể `CmsPermissionItem` được gán cho vai trò thông qua bảng trung gian `rolePermissions` bằng `this.getRelation().getItems(...)`.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<CmsPermissionItem[]>` — Bản sao nông danh sách các thực thể `CmsPermissionItem`.
+
+```typescript
+const permissionItems = await role.getPermissionItems()
+```
+
+#### `toJSON`
+
+Trả về đối tượng thuần (`CmsRoleJson`) biểu diễn bản ghi vai trò bao gồm `createdOriginData` tùy chọn và mảng `permissions` được gán, hoặc `undefined` khi bản chụp cục bộ rỗng.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<CmsRoleJson | undefined>` — Bản chụp JSON của vai trò hoặc `undefined`.
+
+```typescript
+const json = await role.toJSON()
+// { ...roleRecord, createdOriginData?: CmsCreatedOrigin, permissions: CmsPermission[] }
+```
+
+## Các kiểu dữ liệu
+
+### CmsRoleJson
+
+- Kế thừa `CmsDbCreatedOriginJson<CmsRole>` (`CmsRole` + `createdOriginData?: CmsCreatedOrigin` tùy chọn).
+- `permissions: CmsPermission[]` — Danh sách bản sao bản ghi quyền truy cập CMS được gán.
+
+## API kế thừa
+
+- **Getter**: `hasId()`, `getId()`, `getData()`, `getCode()`, `getName()`, `getDescription()`, `getCreatedOrigin()`, `getCreatedOriginItem()`, `getCreatedOriginData()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `toJSONString()`.
+- **Thay đổi cục bộ**: `setData(data?)`, `activate()`, `block()`, `softDelete()`, `reset()`.
+- **Thao tác CSDL**: `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `create()`, `update()`, `save()`, `delete()`.
+- **Xây dựng payload**: `buildCreateValues(input?)`, `buildUpdateValues(input?)`.

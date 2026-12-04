@@ -1,0 +1,59 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsPermissionItem - Thực thể quyền truy cập'/>
+
+# Lớp CmsPermissionItem
+
+Lớp `CmsPermissionItem` đại diện cho một thực thể **Quyền truy cập CMS** gắn với schema Drizzle `permissions` trong `@dxtmisha/cms-api`. Lớp kế thừa `CmsDbCreatedOriginAbstract<typeof permissions, CmsPermission>` và định tuyến lỗi vận hành qua nhóm `ErrorCenter` `'cms-permission'` (`CMS_PERMISSION_ERROR_GROUP`).
+
+## Các tính năng chính
+
+- **Hỗ trợ bản nháp và bản ghi đã lưu** — có thể khởi tạo rỗng (`new CmsPermissionItem()`), với dữ liệu một phần hoặc với bản chụp đầy đủ từ CSDL.
+- **Vòng đời CRUD và tìm kiếm đầy đủ** — kế thừa `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `setData()`, `create()`, `update()`, `save()`, `delete()` và `reset()`.
+- **Xác thực trường và chuyển đổi trạng thái** — tự động chuẩn hóa và xác thực `code`, `name`, `description`, `createdOrigin`, `systemStatus`, cùng `createdAt` / `updatedAt`; hỗ trợ gọi nối chuỗi đồng bộ `activate()`, `block()` và `softDelete()`.
+- **Truy xuất nguồn tạo liên quan & JSON bất đồng bộ** — kế thừa `getCreatedOriginItem()` / `getCreatedOriginData()` có bộ nhớ đệm và tuần tự hóa bất đồng bộ `toJSON()` / `toJSONString()` kèm `createdOriginData` tùy chọn.
+- **Thu hẹp kiểu cho getter** — bên trong khối `if (item.hasId())`, tự động thu hẹp kiểu trả về của `getId()`, `getCode()`, `getName()`, `getDescription()`, `getCreatedOrigin()`, `getSystemStatus()`, `getCreatedAt()` và `getUpdatedAt()`.
+
+## Hàm khởi tạo
+
+### `new CmsPermissionItem`
+
+Khởi tạo lớp bọc thực thể quyền truy cập gắn với bảng `permissions`.
+
+**Tham số:**
+- `data?: Partial<CmsPermission>` — Bản chụp một phần hoặc đầy đủ tùy chọn của bản ghi quyền truy cập.
+- `databaseInstance?: CmsDbInstance` — Trình quản lý thực thể CSDL CMS tùy chọn (mặc định `useCmsDb().cmsDbInstance`).
+
+**Trả về:** `CmsPermissionItem` — Thực thể bọc bản ghi.
+
+```typescript
+import { CmsPermissionItem } from '@dxtmisha/cms-api'
+
+// Tạo quyền truy cập mới
+const permission = new CmsPermissionItem()
+await permission
+  .setData({
+    code: 'posts:publish',
+    name: 'Publish Posts',
+    description: 'Cho phép xuất bản bài viết CMS',
+    createdOrigin: 'admin'
+  })
+  .save()
+
+// Tải theo mã duy nhất, đọc nguồn tạo và khóa
+const existing = new CmsPermissionItem()
+await existing.loadByCode('posts:publish')
+if (existing.hasId()) {
+  const originData = await existing.getCreatedOriginData()
+  await existing.block().save()
+}
+```
+
+## API kế thừa
+
+Toàn bộ getter, setter và thao tác CSDL công khai được kế thừa từ `CmsDbCreatedOriginAbstract` và hệ thống lớp trừu tượng thực thể CMS:
+
+- **Getter**: `hasId()`, `getId()`, `getData()`, `getCode()`, `getName()`, `getDescription()`, `getCreatedOrigin()`, `getCreatedOriginItem()`, `getCreatedOriginData()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `toJSON()`, `toJSONString()`.
+- **Thay đổi cục bộ**: `setData(data?)`, `activate()`, `block()`, `softDelete()`, `reset()`.
+- **Thao tác CSDL**: `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `create()`, `update()`, `save()`, `delete()`.
+- **Xây dựng payload**: `buildCreateValues(input?)`, `buildUpdateValues(input?)`.

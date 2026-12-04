@@ -1,0 +1,47 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsPermissionManager - Permission Collection Manager'/>
+
+# CmsPermissionManager Class
+
+The `CmsPermissionManager` class manages collections of **CMS Permission** records bound to the `permissions` Drizzle schema in `@dxtmisha/cms-api`. It extends `CmsDbListSystemStatusAbstract<typeof permissions, CmsPermission, CmsPermissionItem>`, wraps query results in `CmsPermissionItem` instances sharing the manager's `CmsDbInstance`, and routes query errors through `'cms-permission'` (`CMS_PERMISSION_ERROR_GROUP`).
+
+## Key Features
+
+- **Paginated & Filtered Lists** — inherits chainable `setLimit()`, `setOffset()`, `setSelect()`, `setSystemStatus()`, `setWhereCondition()`, and `addWhereCondition()` alongside `getList()`, `getTotal()`, `hasMore()`, and `getByIds()`.
+- **Automatic Item Wrapping** — converts selected rows into `CmsPermissionItem` instances wired to the manager's `CmsDbInstance`.
+- **Enriched Async JSON Serialization** — inherits `toJSON()`, `toJSONString()`, `toJSONByIds()`, and `toJSONStringByIds()`, resolving each `CmsPermissionItem`'s optional `createdOriginData` snapshot (`CmsDbCreatedOriginJson<CmsPermission>[]`).
+- **SSR-Safe Database Injection** — defaults to `useCmsDb().cmsDbInstance` (`ServerStorage`) when no custom `CmsDbInstance` is passed.
+
+## Constructor
+
+### `new CmsPermissionManager`
+
+Initializes a permission list manager bound to the `permissions` table.
+
+**Parameters:**
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to `useCmsDb().cmsDbInstance`).
+
+**Returns:** `CmsPermissionManager` — Collection manager instance.
+
+```typescript
+import { CmsPermissionManager, CmsSystemStatus } from '@dxtmisha/cms-api'
+
+const manager = new CmsPermissionManager()
+const activePermissions = await manager
+  .setSystemStatus(CmsSystemStatus.active)
+  .setLimit(20)
+  .setOffset(0)
+  .getList()
+
+const total = await manager.getTotal()
+const hasMore = await manager.hasMore()
+const json = await manager.toJSONByIds([1, 2])
+```
+
+## Inherited API
+
+- **Query Methods**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`.
+- **Serialization Methods**: `toJSON()`, `toJSONString()`, `toJSONByIds(ids?)`, `toJSONStringByIds(ids?)`.
+- **Configuration Getters**: `getLimit()`, `getOffset()`, `getSelect()`, `getSystemStatus()`, `getWhereCondition()`.
+- **Configuration Setters**: `setLimit(limit?)`, `setOffset(offset?)`, `setSelect(select?)`, `setSystemStatus(status?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`.

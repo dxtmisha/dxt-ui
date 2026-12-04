@@ -27,7 +27,7 @@ import { CmsDbQuery } from '../CmsDbQuery'
 import { CmsPermissionManager } from './CmsPermissionManager'
 import { CmsRoleItem } from './temp/CmsRoleItem'
 import { CmsRoleManager } from './CmsRoleManager'
-import { CmsUserItem } from './CmsUserItem'
+import { CmsUserItem } from './temp/CmsUserItem'
 import { CmsVerification } from '../CmsVerification'
 import type { CmsDbInstance } from '../CmsDbInstance'
 import type {

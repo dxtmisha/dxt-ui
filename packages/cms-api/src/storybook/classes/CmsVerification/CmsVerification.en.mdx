@@ -8,7 +8,7 @@ The `CmsVerification` class is a **Static Utility Class** in `@dxtmisha/cms-api`
 
 ## Key Features
 
-- **Unified Throw-or-Check Mode (`isError`)** — every method supports throwing an `ErrorCenterError` when `isError = true` (default) or returning a safe fallback (`false`, `''`, or `null`) without side effects when `isError = false`.
+- **Unified Throw-or-Check Mode (`isError`)** — every method supports throwing an `ErrorCenterError` when `isError = true` (default) or returning a safe fallback (`false`, `''`, `[]`, or `null`) without side effects when `isError = false`.
 - **TypeScript Type Guard (`isPositiveInteger`)** — narrows `unknown` values to positive safe integers (`number`).
 - **Centralized Domain Error Codes** — reports standardized verification codes (`invalidId`, `invalidCode`, `invalidName`, `invalid`) with structured `details` payloads through `ErrorCenterThrow.on()`.
 - **Whitespace & Nullish Normalization** — consistently trims strings, blocks whitespace inside entity codes, and normalizes optional text values via `toOptionalText()`.
@@ -50,6 +50,25 @@ import { CmsVerification } from '@dxtmisha/cms-api'
 
 CmsVerification.normalizeCode('  users:read  ') // 'users:read'
 CmsVerification.normalizeCode('bad code', false) // ''
+```
+
+#### `CmsVerification.normalizeCodes`
+
+Normalizes and validates a list of non-empty unique entity codes without whitespace. When `codes` is not an array or any element is invalid, reports `cms-verification:invalidCode` if `isError` is `true`, or returns `[]` / `''` slots when `isError` is `false`. Passing `filterEmpty = true` removes invalid empty slots from the resulting array.
+
+**Parameters:**
+- `codes?: unknown` — Raw list of entity codes.
+- `isError: boolean = true` — Whether to throw `ErrorCenterError` when the list or any code is invalid.
+- `filterEmpty: boolean = false` — Whether to filter out empty invalid codes when `isError` is `false`.
+
+**Returns:** `string[]` — Array of normalized entity codes.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeCodes(['  users:read  ', 'roles:write']) // ['users:read', 'roles:write']
+CmsVerification.normalizeCodes(['users:read', 'bad code'], false) // ['users:read', '']
+CmsVerification.normalizeCodes(['users:read', 'bad code'], false, true) // ['users:read']
 ```
 
 #### `CmsVerification.normalizeName`

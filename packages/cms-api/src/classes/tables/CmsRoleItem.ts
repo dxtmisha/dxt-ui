@@ -2,7 +2,7 @@ import { CMS_ROLE_ERROR_GROUP } from '../../media/errors/cmsRoleErrorCauseList'
 import { permissions } from '../../media/schema/permissions'
 import { rolePermissions } from '../../media/schema/rolePermissions'
 import { roles } from '../../media/schema/roles'
-import { CmsDbCreatedOriginAbstract } from '../abstract/CmsDbCreatedOriginAbstract'
+import { CmsDbBasicInfoAbstract } from '../abstract/CmsDbBasicInfoAbstract'
 import { CmsVerification } from '../CmsVerification'
 import { CmsPermissionItem } from './CmsPermissionItem'
 import type { CmsDbInstance } from '../CmsDbInstance'
@@ -17,7 +17,7 @@ import type { CmsRoleJson } from '../../types/cmsRoleTypes'
  *
  * Представляет конкретную роль CMS и предоставляет методы для чтения, создания, редактирования, загрузки, удаления записей и проверки назначенных прав доступа.
  */
-export class CmsRoleItem extends CmsDbCreatedOriginAbstract<
+export class CmsRoleItem extends CmsDbBasicInfoAbstract<
   typeof roles,
   CmsRole
 > {

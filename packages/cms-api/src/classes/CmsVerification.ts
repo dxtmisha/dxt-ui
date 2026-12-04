@@ -1,6 +1,7 @@
 import {
   ErrorCenterThrow,
   executeFunction,
+  isArray,
   isPositiveInteger,
   isString,
   toOptionalText
@@ -56,6 +57,51 @@ export class CmsVerification {
     )
 
     return isValid ? normalized : ''
+  }
+
+  /**
+   * Normalizes and validates a list of non-empty unique entity codes without whitespace.
+   *
+   * Нормализует и проверяет список непустых уникальных кодов сущностей без пробельных символов.
+   * @param codes Raw list of entity codes / Исходный список кодов сущностей
+   * @param isError Whether to throw an error when the list or any code is invalid / Нужно ли выбрасывать ошибку при некорректном списке или коде
+   * @param filterEmpty Whether to filter out invalid (empty) normalized codes when `isError` is false / Нужно ли отфильтровывать некорректные (пустые) нормализованные коды при `isError = false`
+   * @returns Array of normalized entity codes / Массив нормализованных кодов сущностей
+   */
+  static normalizeCodes(
+    codes?: unknown,
+    isError: boolean = true,
+    filterEmpty: boolean = false
+  ): string[] {
+    if (!isArray(codes)) {
+      this.verify(
+        isError,
+        false,
+        undefined,
+        'invalidCode',
+        { code: codes }
+      )
+
+      return []
+    }
+
+    const length = codes.length
+
+    if (length === 0) {
+      return []
+    }
+
+    const normalized: string[] = []
+
+    for (let index = 0; index < length; index++) {
+      const code = this.normalizeCode(codes[index], isError)
+
+      if (!filterEmpty || code.length > 0) {
+        normalized.push(code)
+      }
+    }
+
+    return normalized
   }
 
   /**

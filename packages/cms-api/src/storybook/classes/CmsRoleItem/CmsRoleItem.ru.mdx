@@ -1,0 +1,108 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsRoleItem - Сущность роли'/>
+
+# Класс CmsRoleItem
+
+Класс `CmsRoleItem` представляет конкретную **роль CMS**, привязанную к схеме Drizzle `roles` в `@dxtmisha/cms-api`. Он наследует `CmsDbCreatedOriginAbstract<typeof roles, CmsRole>`, маршрутизирует операционные ошибки в группу `ErrorCenter` `'cms-role'` (`CMS_ROLE_ERROR_GROUP`) и добавляет ленивую кэшируемую загрузку прав доступа (`getPermissionItems`, `getPermissionData`, `hasPermission`) через связующую таблицу `rolePermissions`.
+
+## Ключевые особенности
+
+- **Поддержка черновиков и сохранённых записей** — может создаваться пустым (`new CmsRoleItem()`), с частичными полями или с полным снимком записи из БД.
+- **Полный жизненный цикл CRUD и источник создания** — наследует `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `setData()`, `create()`, `update()`, `save()`, `delete()`, `reset()`, синхронные сеттеры статуса (`activate()`, `block()`, `softDelete()`) и кэшируемые `getCreatedOriginItem()` / `getCreatedOriginData()`.
+- **Ленивое кэширование связей прав доступа** — загружает назначенные права через `rolePermissions` с помощью `CmsDbRelation`, оборачивает их в экземпляры `CmsPermissionItem` с общим `this.databaseInstance` и автоматически сбрасывает кэш при `load()`, `loadByCode()`, `reload()`, `reset()` и `delete()`.
+- **Обогащённая асинхронная JSON-сериализация** — переопределяет `toJSON()` с возвратом `CmsRoleJson`, содержащего данные роли, необязательный `createdOriginData` и клонированный массив `permissions`.
+- **Сужение типов геттеров** — внутри `if (item.hasId())` сужает возвращаемые типы `getId()`, `getCode()`, `getName()`, `getDescription()`, `getCreatedOrigin()`, `getSystemStatus()`, `getCreatedAt()` и `getUpdatedAt()`.
+
+## Конструктор
+
+### `new CmsRoleItem`
+
+Инициализирует обёртку записи роли, привязанную к таблице `roles`.
+
+**Параметры:**
+- `data?: Partial<CmsRole>` — необязательный доверенный частичный или полный снимок записи роли.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра БД CMS (по умолчанию `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `CmsRoleItem` — экземпляр обёртки записи.
+
+```typescript
+import { CmsRoleItem } from '@dxtmisha/cms-api'
+
+// Загрузка роли по коду и проверка назначенного права доступа
+const role = new CmsRoleItem()
+await role.loadByCode('admin')
+
+if (role.hasId()) {
+  const canManageUsers = await role.hasPermission('users:manage')
+  const json = await role.toJSON()
+}
+```
+
+## Методы
+
+### Назначенные права доступа и сериализация
+
+#### `hasPermission`
+
+Проверяет, назначено ли роли право доступа с нормализованным кодом `permissionCode`. Возвращает `false` без обращения к БД при пустом, пробельном или некорректном `permissionCode`, либо при отсутствии валидного `id` роли.
+
+**Параметры:**
+- `permissionCode: string` — проверяемый код права доступа (автоматически очищается от крайних пробелов).
+
+**Возвращает:** `Promise<boolean>` — `true`, если право назначено роли, иначе `false`.
+
+```typescript
+const canEdit = await role.hasPermission('  posts:edit  ')
+```
+
+#### `getPermissionData`
+
+Загружает (или берёт из кэша) и возвращает неглубокие копии записей `CmsPermission` для всех прав доступа, назначенных этой роли.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<CmsPermission[]>` — список копий записей назначенных прав доступа.
+
+```typescript
+const permissionsData = await role.getPermissionData()
+```
+
+#### `getPermissionItems`
+
+Загружает (или возвращает из кэша) список экземпляров `CmsPermissionItem`, назначенных этой роли через связующую таблицу `rolePermissions` с помощью `this.getRelation().getItems(...)`.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<CmsPermissionItem[]>` — копия списка экземпляров `CmsPermissionItem`.
+
+```typescript
+const permissionItems = await role.getPermissionItems()
+```
+
+#### `toJSON`
+
+Возвращает объектное представление (`CmsRoleJson`) записи роли, включая необязательное поле `createdOriginData` и назначенные права `permissions`, либо `undefined`, если локальный снимок пуст.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<CmsRoleJson | undefined>` — JSON-снимок роли или `undefined`.
+
+```typescript
+const json = await role.toJSON()
+// { ...roleRecord, createdOriginData?: CmsCreatedOrigin, permissions: CmsPermission[] }
+```
+
+## Типы
+
+### CmsRoleJson
+
+- Расширяет `CmsDbCreatedOriginJson<CmsRole>` (`CmsRole` + необязательный `createdOriginData?: CmsCreatedOrigin`).
+- `permissions: CmsPermission[]` — копии записей назначенных прав доступа CMS.
+
+## Унаследованный API
+
+- **Геттеры**: `hasId()`, `getId()`, `getData()`, `getCode()`, `getName()`, `getDescription()`, `getCreatedOrigin()`, `getCreatedOriginItem()`, `getCreatedOriginData()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `toJSONString()`.
+- **Локальные изменения**: `setData(data?)`, `activate()`, `block()`, `softDelete()`, `reset()`.
+- **Операции с БД**: `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `create()`, `update()`, `save()`, `delete()`.
+- **Построители payload**: `buildCreateValues(input?)`, `buildUpdateValues(input?)`.

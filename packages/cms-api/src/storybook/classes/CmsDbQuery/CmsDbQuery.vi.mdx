@@ -8,7 +8,7 @@ Lớp `CmsDbQuery` là **Lớp tiện ích tĩnh chính** trong `@dxtmisha/cms-a
 
 ## Các tính năng chính
 
-- **Giao diện tĩnh thống nhất** — thực thi các thao tác `create`, `execute`, `has`, `findOne`, `find`, `count`, `insert`, `update` và `delete` mà không cần khởi tạo đối tượng thủ công.
+- **Giao diện tĩnh thống nhất** — thực thi các thao tác `create`, `execute`, `has`, `findOne`, `find`, `findByRelation`, `count`, `insert`, `update` và `delete` mà không cần khởi tạo đối tượng thủ công.
 - **Hỗ trợ giao dịch (Transaction)** — mọi phương thức truy vấn đều chấp nhận cả thực thể `CmsDb` gốc lẫn trình thực thi giao dịch Drizzle (`CmsDbExecutor`).
 - **Định tuyến lỗi tập trung** — chuyển tiếp mọi ngoại lệ của CSDL và driver thông qua `ErrorCenterThrow.handle()` với các mã lỗi theo nghiệp vụ (`connection`, `query`, `read`, `count`, `create`, `update`, `delete`) cùng nhóm lỗi `errorGroup` có thể tùy chỉnh (mặc định là `CMS_DB_ERROR_GROUP`).
 - **Bảo vệ khi điều kiện `WHERE` trống** — `has()`, `findOne()`, `update()` và `delete()` tự động dừng sớm mà không truy vấn CSDL khi `whereCondition` là `undefined`, tránh quét hoặc thay đổi nhầm toàn bộ bảng.
@@ -134,6 +134,33 @@ const list = await CmsDbQuery.find<CmsPermission>(
 )
 ```
 
+#### `CmsDbQuery.findByRelation`
+
+Truy vấn các bản ghi của bảng đích liên kết với thực thể nguồn thông qua bảng trung gian (`INNER JOIN`), chuẩn hóa sắp xếp qua `toOrderBy(options.targetTable, options.orderBy)`. Trả về mảng rỗng mà không truy vấn CSDL khi `options.sourceId` không phải số nguyên dương hợp lệ.
+
+**Tham số:**
+- `executor: CmsDbExecutor` — Trình thực thi CSDL hoặc giao dịch.
+- `options: CmsDbRelationFindOptions<TTargetTable>` — Bảng trung gian, các cột nối nguồn/đích, `sourceId`, `targetTable` và `orderBy` tùy chọn.
+- `errorGroup?: string` — Nhóm lỗi ErrorCenter tùy chọn (mặc định `'cms-db'`, mã lỗi `'read'`).
+
+**Trả về:** `Promise<TRecord[]>` — Danh sách các bản ghi liên quan của bảng đích (mặc định `TTargetTable['$inferSelect']`).
+
+```typescript
+import { CmsDbQuery } from '@dxtmisha/cms-api'
+
+const assignedPermissions = await CmsDbQuery.findByRelation(
+  database,
+  {
+    relationTable: rolePermissions,
+    sourceColumn: rolePermissions.roleId,
+    sourceId: 2,
+    targetColumn: rolePermissions.permissionId,
+    targetTable: permissions
+  },
+  'cms-role'
+)
+```
+
 #### `CmsDbQuery.count`
 
 Đếm số lượng bản ghi khớp với điều kiện SQL tùy chọn trong bảng được chỉ định. Trả về `0` khi không có dòng kết quả.
@@ -244,6 +271,15 @@ const deleted = await CmsDbQuery.delete(
 - `limit?: number` — Số lượng bản ghi tối đa trả về.
 - `offset?: number` — Số lượng bản ghi cần bỏ qua.
 
+### CmsDbRelationFindOptions
+
+- `relationTable: PgTable` — Schema bảng trung gian.
+- `sourceColumn: PgColumn` — Cột định danh thực thể nguồn trong bảng trung gian.
+- `sourceId: number` — Giá trị định danh thực thể nguồn.
+- `targetColumn: PgColumn` — Cột định danh thực thể đích trong bảng trung gian.
+- `targetTable: TTargetTable` — Schema bảng đích (`TTargetTable extends CmsIdTable`).
+- `orderBy?: SQL | readonly SQL[]` — Biểu thức hoặc danh sách biểu thức sắp xếp SQL tùy chọn; mặc định sắp xếp tăng dần theo `id` bảng đích.
+
 ### CmsDbExecutor
 
 - `CmsDb | Parameters<Parameters<CmsDb['transaction']>[0]>[0]` — Chấp nhận cả thực thể Drizzle `CmsDb` gốc lẫn trình thực thi giao dịch bên trong `database.transaction(...)`.
@@ -260,5 +296,5 @@ const deleted = await CmsDbQuery.delete(
 Mọi thao tác CSDL trong `CmsDbQuery` đều đi qua `CmsDbQuery.execute()` (hoặc `ErrorCenterThrow.handle()` trong `create()`):
 
 - **Nhóm lỗi mặc định**: `CMS_DB_ERROR_GROUP` (`'cms-db'`), có thể ghi đè qua tham số `errorGroup` cho từng thực thể nghiệp vụ (ví dụ `'cms-permission'`, `'cms-role'`, `'cms-user'`).
-- **Mã lỗi chuẩn**: `'connection'` (`create`), `'query'` (mặc định trong `execute`), `'read'` (`has`, `findOne`, `find`), `'count'` (`count`), `'create'` (`insert`), `'update'` (`update`), `'delete'` (`delete`).
+- **Mã lỗi chuẩn**: `'connection'` (`create`), `'query'` (mặc định trong `execute`), `'read'` (`has`, `findOne`, `find`, `findByRelation`), `'count'` (`count`), `'create'` (`insert`), `'update'` (`update`), `'delete'` (`delete`).
 - **Bảo toàn nguyên nhân gốc**: Ngoại lệ gốc từ driver CSDL được gắn qua chuỗi `Error.cause`, trong khi các `ErrorCenterError` sẵn có được truyền thẳng mà không ghi nhận trùng lặp.

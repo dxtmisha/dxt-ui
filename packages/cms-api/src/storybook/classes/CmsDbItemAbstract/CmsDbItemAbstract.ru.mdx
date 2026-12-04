@@ -21,6 +21,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 - `protected data?: TData` — локальный снимок записи сущности.
 - `protected changedData?: Partial<TData>` — несохранённые изменения полей, внесённые через `setData()`.
+- `protected relation?: CmsDbRelation` — лениво инициализируемый помощник загрузки и кэширования связей.
 
 ### Конструктор
 
@@ -117,7 +118,7 @@ item.setData({
 
 #### `reset`
 
-Сбрасывает локальный снимок записи (`data`) и несохранённые изменения (`changedData`) в `undefined`.
+Сбрасывает локальный снимок записи (`data`), несохранённые изменения (`changedData`) и кэшированные списки связей (`this.relation?.reset()`).
 
 **Параметры:** нет.
 
@@ -194,7 +195,7 @@ const exists = await item.existsInDatabase()
 
 #### `load`
 
-Загружает запись сущности по положительному целочисленному `id` из БД через `CmsDbQuery.findOne()`, заменяя `data` и очищая `changedData`. При невалидном `id` вызывает `reset()` без запроса к БД. При ошибке запроса текущие `data` и `changedData` сохраняются.
+Загружает запись сущности по положительному целочисленному `id` из БД через `CmsDbQuery.findOne()`, заменяя `data`, очищая `changedData` и сбрасывая кэшированные списки связей (`this.relation?.reset()`). При невалидном `id` вызывает `reset()` без запроса к БД. При ошибке запроса текущие `data`, `changedData` и кэш связей сохраняются.
 
 **Параметры:**
 - `id: number` — положительный целочисленный идентификатор записи.
@@ -295,6 +296,25 @@ const diff = this.getChangedData()
 
 ```typescript
 const forbidden = this.getForbiddenColumns()
+```
+
+#### `getRelation`
+
+Возвращает лениво инициализируемый помощник `CmsDbRelation`, привязанный к `() => this.getId()`, `this.databaseInstance` и `this.errorGroup`, для загрузки и кэширования связанных сущностей через связующие таблицы.
+
+**Параметры:** нет.
+
+**Возвращает:** `CmsDbRelation` — лениво инициализируемый экземпляр помощника связей.
+
+```typescript
+const relatedItems = await this.getRelation().getItems({
+  key: 'permissions',
+  relationTable: rolePermissions,
+  sourceColumn: rolePermissions.roleId,
+  targetColumn: rolePermissions.permissionId,
+  targetTable: permissions,
+  ItemClass: CmsPermissionItem
+})
 ```
 
 #### `getWhereId`

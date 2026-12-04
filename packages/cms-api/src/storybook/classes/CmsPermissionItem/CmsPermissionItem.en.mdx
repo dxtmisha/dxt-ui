@@ -1,0 +1,59 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsPermissionItem - Permission Entity'/>
+
+# CmsPermissionItem Class
+
+The `CmsPermissionItem` class represents a single **CMS Permission** entity bound to the `permissions` Drizzle schema in `@dxtmisha/cms-api`. It extends `CmsDbCreatedOriginAbstract<typeof permissions, CmsPermission>` and routes operational errors through the `'cms-permission'` `ErrorCenter` group (`CMS_PERMISSION_ERROR_GROUP`).
+
+## Key Features
+
+- **Draft & Persisted Record Support** — can be initialized empty (`new CmsPermissionItem()`), with partial fields, or with a full database record snapshot.
+- **Full Inherited CRUD & Lookup Lifecycle** — inherits `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `setData()`, `create()`, `update()`, `save()`, `delete()`, and `reset()`.
+- **Validated Fields & Status Transitions** — automatically normalizes and validates `code`, `name`, `description`, `createdOrigin`, `systemStatus`, and `createdAt` / `updatedAt`, and supports synchronous chainable `activate()`, `block()`, and `softDelete()` setters.
+- **Related Created Origin Resolution & Async JSON** — inherits cached `getCreatedOriginItem()` / `getCreatedOriginData()` lookup and async `toJSON()` / `toJSONString()` serialization enriched with optional `createdOriginData`.
+- **Type-Narrowed Accessors** — narrows `getId()`, `getCode()`, `getName()`, `getDescription()`, `getCreatedOrigin()`, `getSystemStatus()`, `getCreatedAt()`, and `getUpdatedAt()` inside `if (item.hasId())` checks.
+
+## Constructor
+
+### `new CmsPermissionItem`
+
+Initializes a permission entity wrapper bound to the `permissions` table.
+
+**Parameters:**
+- `data?: Partial<CmsPermission>` — Optional trusted partial or full permission record snapshot.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to `useCmsDb().cmsDbInstance`).
+
+**Returns:** `CmsPermissionItem` — Entity wrapper instance.
+
+```typescript
+import { CmsPermissionItem } from '@dxtmisha/cms-api'
+
+// Create a new permission
+const permission = new CmsPermissionItem()
+await permission
+  .setData({
+    code: 'posts:publish',
+    name: 'Publish Posts',
+    description: 'Allows publishing CMS articles',
+    createdOrigin: 'admin'
+  })
+  .save()
+
+// Load by unique code, inspect origin, and block
+const existing = new CmsPermissionItem()
+await existing.loadByCode('posts:publish')
+if (existing.hasId()) {
+  const originData = await existing.getCreatedOriginData()
+  await existing.block().save()
+}
+```
+
+## Inherited API
+
+All public getters, setters, and lifecycle methods are inherited from `CmsDbCreatedOriginAbstract` and the CMS entity abstract hierarchy:
+
+- **Getters**: `hasId()`, `getId()`, `getData()`, `getCode()`, `getName()`, `getDescription()`, `getCreatedOrigin()`, `getCreatedOriginItem()`, `getCreatedOriginData()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `toJSON()`, `toJSONString()`.
+- **Local Mutations**: `setData(data?)`, `activate()`, `block()`, `softDelete()`, `reset()`.
+- **Database Operations**: `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `create()`, `update()`, `save()`, `delete()`.
+- **Payload Builders**: `buildCreateValues(input?)`, `buildUpdateValues(input?)`.

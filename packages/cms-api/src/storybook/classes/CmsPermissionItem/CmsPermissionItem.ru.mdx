@@ -1,0 +1,59 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsPermissionItem - Сущность права доступа'/>
+
+# Класс CmsPermissionItem
+
+Класс `CmsPermissionItem` представляет конкретное **право доступа CMS**, привязанное к схеме Drizzle `permissions` в `@dxtmisha/cms-api`. Он наследует `CmsDbCreatedOriginAbstract<typeof permissions, CmsPermission>` и маршрутизирует операционные ошибки в группу `ErrorCenter` `'cms-permission'` (`CMS_PERMISSION_ERROR_GROUP`).
+
+## Ключевые особенности
+
+- **Поддержка черновиков и сохранённых записей** — может создаваться пустым (`new CmsPermissionItem()`), с частичными полями или с полным снимком записи из БД.
+- **Полный жизненный цикл CRUD и поиска** — наследует `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `setData()`, `create()`, `update()`, `save()`, `delete()` и `reset()`.
+- **Валидация полей и управление статусом** — автоматически нормализует и проверяет `code`, `name`, `description`, `createdOrigin`, `systemStatus`, а также временные метки `createdAt` / `updatedAt`; поддерживает синхронные цепочечные методы `activate()`, `block()` и `softDelete()`.
+- **Связанный источник создания и асинхронный JSON** — наследует кэшируемое получение `getCreatedOriginItem()` / `getCreatedOriginData()` и асинхронную сериализацию `toJSON()` / `toJSONString()` с необязательным полем `createdOriginData`.
+- **Сужение типов геттеров** — внутри `if (item.hasId())` сужает возвращаемые типы `getId()`, `getCode()`, `getName()`, `getDescription()`, `getCreatedOrigin()`, `getSystemStatus()`, `getCreatedAt()` и `getUpdatedAt()`.
+
+## Конструктор
+
+### `new CmsPermissionItem`
+
+Инициализирует обёртку записи права доступа, привязанную к таблице `permissions`.
+
+**Параметры:**
+- `data?: Partial<CmsPermission>` — необязательный доверенный частичный или полный снимок записи права доступа.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра БД CMS (по умолчанию `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `CmsPermissionItem` — экземпляр обёртки записи.
+
+```typescript
+import { CmsPermissionItem } from '@dxtmisha/cms-api'
+
+// Создание нового права доступа
+const permission = new CmsPermissionItem()
+await permission
+  .setData({
+    code: 'posts:publish',
+    name: 'Publish Posts',
+    description: 'Разрешает публикацию материалов CMS',
+    createdOrigin: 'admin'
+  })
+  .save()
+
+// Загрузка по уникальному коду, чтение источника и блокировка
+const existing = new CmsPermissionItem()
+await existing.loadByCode('posts:publish')
+if (existing.hasId()) {
+  const originData = await existing.getCreatedOriginData()
+  await existing.block().save()
+}
+```
+
+## Унаследованный API
+
+Все публичные геттеры, сеттеры и операции БД наследуются из `CmsDbCreatedOriginAbstract` и абстрактной иерархии сущностей CMS:
+
+- **Геттеры**: `hasId()`, `getId()`, `getData()`, `getCode()`, `getName()`, `getDescription()`, `getCreatedOrigin()`, `getCreatedOriginItem()`, `getCreatedOriginData()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `toJSON()`, `toJSONString()`.
+- **Локальные изменения**: `setData(data?)`, `activate()`, `block()`, `softDelete()`, `reset()`.
+- **Операции с БД**: `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `create()`, `update()`, `save()`, `delete()`.
+- **Построители payload**: `buildCreateValues(input?)`, `buildUpdateValues(input?)`.

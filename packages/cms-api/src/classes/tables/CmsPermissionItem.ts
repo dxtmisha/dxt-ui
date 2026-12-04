@@ -1,6 +1,6 @@
 import { CMS_PERMISSION_ERROR_GROUP } from '../../media/errors/cmsPermissionErrorCauseList'
 import { permissions } from '../../media/schema/permissions'
-import { CmsDbCreatedOriginAbstract } from '../abstract/CmsDbCreatedOriginAbstract'
+import { CmsDbBasicInfoAbstract } from '../abstract/CmsDbBasicInfoAbstract'
 import type { CmsDbInstance } from '../CmsDbInstance'
 import type { CmsPermission } from '../../types/cmsDbTypes'
 
@@ -9,7 +9,7 @@ import type { CmsPermission } from '../../types/cmsDbTypes'
  *
  * Представляет конкретное право доступа CMS и предоставляет методы для чтения, создания, редактирования, загрузки и удаления записей.
  */
-export class CmsPermissionItem extends CmsDbCreatedOriginAbstract<
+export class CmsPermissionItem extends CmsDbBasicInfoAbstract<
   typeof permissions,
   CmsPermission
 > {

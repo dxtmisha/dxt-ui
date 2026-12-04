@@ -8,7 +8,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 ## Ключевые особенности
 
-- **Единый режим «выбросить или проверить» (`isError`)** — каждый метод может либо выбрасывать `ErrorCenterError` при `isError = true` (по умолчанию), либо возвращать безопасное значение (`false`, `''` или `null`) без побочных эффектов при `isError = false`.
+- **Единый режим «выбросить или проверить» (`isError`)** — каждый метод может либо выбрасывать `ErrorCenterError` при `isError = true` (по умолчанию), либо возвращать безопасное значение (`false`, `''`, `[]` или `null`) без побочных эффектов при `isError = false`.
 - **TypeScript Type Guard (`isPositiveInteger`)** — сужает тип `unknown` до положительного безопасного целого числа (`number`).
 - **Стандартизированные коды ошибок** — регистрирует доменные коды (`invalidId`, `invalidCode`, `invalidName`, `invalid`) со структурированным полем `details` через `ErrorCenterThrow.on()`.
 - **Нормализация пробелов и nullish-значений** — единообразно очищает строки, запрещает пробелы внутри кодов сущностей и нормализует необязательный текст через `toOptionalText()`.
@@ -50,6 +50,25 @@ import { CmsVerification } from '@dxtmisha/cms-api'
 
 CmsVerification.normalizeCode('  users:read  ') // 'users:read'
 CmsVerification.normalizeCode('bad code', false) // ''
+```
+
+#### `CmsVerification.normalizeCodes`
+
+Нормализует и проверяет список непустых уникальных кодов сущностей без пробельных символов. Если `codes` не является массивом или содержит некорректный элемент, регистрирует `cms-verification:invalidCode` при `isError = true` либо возвращает `[]` / элементы `''` при `isError = false`. При передаче `filterEmpty = true` пустые некорректные элементы удаляются из итогового массива.
+
+**Параметры:**
+- `codes?: unknown` — исходный список кодов сущностей.
+- `isError: boolean = true` — нужно ли выбрасывать `ErrorCenterError` при некорректном списке или коде.
+- `filterEmpty: boolean = false` — нужно ли отфильтровывать пустые некорректные коды при `isError = false`.
+
+**Возвращает:** `string[]` — массив нормализованных кодов сущностей.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeCodes(['  users:read  ', 'roles:write']) // ['users:read', 'roles:write']
+CmsVerification.normalizeCodes(['users:read', 'bad code'], false) // ['users:read', '']
+CmsVerification.normalizeCodes(['users:read', 'bad code'], false, true) // ['users:read']
 ```
 
 #### `CmsVerification.normalizeName`

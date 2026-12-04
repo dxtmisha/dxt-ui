@@ -1,0 +1,108 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsRoleItem - Role Entity'/>
+
+# CmsRoleItem Class
+
+The `CmsRoleItem` class represents a single **CMS Role** entity bound to the `roles` Drizzle schema in `@dxtmisha/cms-api`. It extends `CmsDbCreatedOriginAbstract<typeof roles, CmsRole>`, routes operational errors through the `'cms-role'` `ErrorCenter` group (`CMS_ROLE_ERROR_GROUP`), and adds lazy, cached permission loading (`getPermissionItems`, `getPermissionData`, `hasPermission`) via the `rolePermissions` junction table.
+
+## Key Features
+
+- **Draft & Persisted Record Support** — can be initialized empty (`new CmsRoleItem()`), with partial fields, or with a full database record snapshot.
+- **Full Inherited CRUD & Origin Resolution** — inherits `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `setData()`, `create()`, `update()`, `save()`, `delete()`, `reset()`, synchronous status setters (`activate()`, `block()`, `softDelete()`), and cached `getCreatedOriginItem()` / `getCreatedOriginData()`.
+- **Lazy Cached Permission Relations** — queries assigned permissions through `rolePermissions` via `CmsDbRelation`, wraps them into `CmsPermissionItem` instances sharing `this.databaseInstance`, and automatically invalidates the cache on `load()`, `loadByCode()`, `reload()`, `reset()`, and `delete()`.
+- **Enriched Async JSON Serialization** — overrides `toJSON()` to return `CmsRoleJson` containing the role snapshot, optional `createdOriginData`, and cloned `permissions` array.
+- **Type-Narrowed Accessors** — narrows `getId()`, `getCode()`, `getName()`, `getDescription()`, `getCreatedOrigin()`, `getSystemStatus()`, `getCreatedAt()`, and `getUpdatedAt()` inside `if (item.hasId())` checks.
+
+## Constructor
+
+### `new CmsRoleItem`
+
+Initializes a role entity wrapper bound to the `roles` table.
+
+**Parameters:**
+- `data?: Partial<CmsRole>` — Optional trusted partial or full role record snapshot.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to `useCmsDb().cmsDbInstance`).
+
+**Returns:** `CmsRoleItem` — Entity wrapper instance.
+
+```typescript
+import { CmsRoleItem } from '@dxtmisha/cms-api'
+
+// Load a role by code and check an assigned permission
+const role = new CmsRoleItem()
+await role.loadByCode('admin')
+
+if (role.hasId()) {
+  const canManageUsers = await role.hasPermission('users:manage')
+  const json = await role.toJSON()
+}
+```
+
+## Methods
+
+### Assigned Permissions & Serialization
+
+#### `hasPermission`
+
+Checks whether the role includes an assigned permission matching the normalized `permissionCode`. Returns `false` without querying the database when `permissionCode` is empty, whitespace-only, or invalid, or when the role has no valid `id`.
+
+**Parameters:**
+- `permissionCode: string` — Permission code to check (trimmed automatically).
+
+**Returns:** `Promise<boolean>` — `true` if the permission is assigned to the role, otherwise `false`.
+
+```typescript
+const canEdit = await role.hasPermission('  posts:edit  ')
+```
+
+#### `getPermissionData`
+
+Loads (or reads from cache) and returns shallow-cloned `CmsPermission` record snapshots for all permissions assigned to this role.
+
+**Parameters:** None.
+
+**Returns:** `Promise<CmsPermission[]>` — List of cloned assigned permission record snapshots.
+
+```typescript
+const permissionsData = await role.getPermissionData()
+```
+
+#### `getPermissionItems`
+
+Loads (or returns from cache) the list of `CmsPermissionItem` instances assigned to this role through the `rolePermissions` junction table via `this.getRelation().getItems(...)`.
+
+**Parameters:** None.
+
+**Returns:** `Promise<CmsPermissionItem[]>` — Shallow-copied list of wrapped `CmsPermissionItem` instances.
+
+```typescript
+const permissionItems = await role.getPermissionItems()
+```
+
+#### `toJSON`
+
+Returns a plain object representation (`CmsRoleJson`) of the role record including optional `createdOriginData` and assigned `permissions`, or `undefined` when the local snapshot is empty.
+
+**Parameters:** None.
+
+**Returns:** `Promise<CmsRoleJson | undefined>` — Role JSON snapshot or `undefined`.
+
+```typescript
+const json = await role.toJSON()
+// { ...roleRecord, createdOriginData?: CmsCreatedOrigin, permissions: CmsPermission[] }
+```
+
+## Types
+
+### CmsRoleJson
+
+- Extends `CmsDbCreatedOriginJson<CmsRole>` (`CmsRole` + optional `createdOriginData?: CmsCreatedOrigin`).
+- `permissions: CmsPermission[]` — Assigned CMS permission record snapshots.
+
+## Inherited API
+
+- **Getters**: `hasId()`, `getId()`, `getData()`, `getCode()`, `getName()`, `getDescription()`, `getCreatedOrigin()`, `getCreatedOriginItem()`, `getCreatedOriginData()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `toJSONString()`.
+- **Local Mutations**: `setData(data?)`, `activate()`, `block()`, `softDelete()`, `reset()`.
+- **Database Operations**: `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `create()`, `update()`, `save()`, `delete()`.
+- **Payload Builders**: `buildCreateValues(input?)`, `buildUpdateValues(input?)`.

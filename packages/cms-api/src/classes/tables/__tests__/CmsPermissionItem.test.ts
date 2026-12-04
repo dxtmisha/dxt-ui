@@ -14,6 +14,7 @@ import { CmsPermissionItem } from '../CmsPermissionItem'
 import {
   type CmsCreatedOrigin,
   type CmsDb,
+  type CmsDbCreatedOriginJson,
   type CmsPermission,
   CmsSystemStatus
 } from '../../../types/cmsDbTypes'
@@ -107,7 +108,9 @@ describe('CmsPermissionItem', () => {
       expect(item.getSystemStatus()).toBe(CmsSystemStatus.active)
       expect(item.getCreatedAt()).toEqual(data.createdAt)
       expect(item.getUpdatedAt()).toEqual(data.updatedAt)
-      expect(await item.toJSON()).toEqual({
+      const json = await item.toJSON()
+      expectTypeOf(json).toEqualTypeOf<CmsDbCreatedOriginJson<CmsPermission> | undefined>()
+      expect(json).toEqual({
         ...data,
         createdOriginData: originRecord
       })
@@ -311,6 +314,57 @@ describe('CmsPermissionItem', () => {
       expect(item.getCode()).toBe('settings:edit')
       expect(item.activate().getSystemStatus()).toBe(CmsSystemStatus.active)
       expect(item.softDelete().getSystemStatus()).toBe(CmsSystemStatus.deleted)
+    })
+  })
+
+  describe('Security boundaries, Unicode, immutability & instance isolation', () => {
+    it('omits createdOriginData in toJSON() when createdOrigin is null and strips forbidden/prototype keys in setData()', async () => {
+      const findOneSpy = vi.spyOn(CmsDbQuery, 'findOne')
+      const record = Object.freeze(makePermission({
+        id: 15,
+        code: 'posts:publish',
+        name: 'Публикация / Xuất bản 🚀',
+        description: 'Học tiếng Việt & кириллица',
+        createdOrigin: null
+      }))
+
+      const item = new CmsPermissionItem(record, dbInstance)
+      const json = await item.toJSON()
+      expect(json).toEqual(record)
+      expect(json && 'createdOriginData' in json).toBe(false)
+      expect(findOneSpy).not.toHaveBeenCalled()
+
+      const maliciousPatch = JSON.parse(
+        '{"__proto__":{"polluted":true},"constructor":{"prototype":{"polluted":true}},"prototype":{"polluted":true},"id":999,"name":"Обновлённое право / Quyền mới"}'
+      ) as Partial<CmsPermission>
+
+      item.setData(maliciousPatch)
+      expect(item.getId()).toBe(15)
+      expect(item.getName()).toBe('Обновлённое право / Quyền mới')
+      expect(({} as Record<string, unknown>).polluted).toBeUndefined()
+      expect(record.name).toBe('Публикация / Xuất bản 🚀')
+    })
+
+    it('keeps state and createdOrigin cache completely isolated across instances', async () => {
+      const adminOrigin = makeCreatedOrigin({ id: 3, code: 'admin', name: 'Admin' })
+      const apiOrigin = makeCreatedOrigin({ id: 4, code: 'api', name: 'API' })
+      vi.spyOn(CmsDbQuery, 'findOne')
+        .mockResolvedValueOnce(adminOrigin)
+        .mockResolvedValueOnce(apiOrigin)
+
+      const first = new CmsPermissionItem(makePermission({ id: 1, code: 'a:read', createdOrigin: 'admin' }), dbInstance)
+      const second = new CmsPermissionItem(makePermission({ id: 2, code: 'b:read', createdOrigin: 'api' }), dbInstance)
+
+      expect((await first.getCreatedOriginData())?.name).toBe('Admin')
+      expect((await second.getCreatedOriginData())?.name).toBe('API')
+
+      first.setData({ name: 'First Edited' })
+      second.reset()
+
+      expect(first.getName()).toBe('First Edited')
+      expect((await first.getCreatedOriginData())?.name).toBe('Admin')
+      expect(second.hasId()).toBe(false)
+      expect(await second.getCreatedOriginData()).toBeUndefined()
     })
   })
 })

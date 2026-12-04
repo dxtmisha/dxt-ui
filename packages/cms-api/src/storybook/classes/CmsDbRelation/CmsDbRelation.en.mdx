@@ -1,0 +1,140 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbRelation - Junction Relation Loader & Cache'/>
+
+# CmsDbRelation Class
+
+The `CmsDbRelation` class manages **lazy loading, item wrapping, and per-entity caching** of related CMS entity lists queried through PostgreSQL junction tables via `CmsDbQuery.findByRelation()`.
+
+## Key Features
+
+- **Source-Scoped Cache Invalidation** — tracks the source entity ID for each cached relation key and automatically reloads when `getSourceId()` changes or evicts the key when `getSourceId()` becomes invalid.
+- **Async Race-Condition Protection** — skips caching stale in-flight query results if `getSourceId()` changes while the database query is pending.
+- **Immutable Returned Lists** — returns shallow copies (`[...items]`) on every `getItems()` call so external array mutations cannot corrupt the internal cache.
+- **Granular & Full Cache Reset** — supports resetting a single relation key via `reset(key)` (including falsy empty-string keys) or clearing all cached relations via `reset()`.
+- **SSR-Safe Default Database Resolution** — defaults `databaseInstance` to `useCmsDb().cmsDbInstance` (request-isolated via `ServerStorage`) when omitted.
+
+## Constructor
+
+### `new CmsDbRelation`
+
+Initializes a relation loader and cache helper bound to a dynamic source ID callback, database instance manager, and optional `ErrorCenter` error group.
+
+**Parameters:**
+- `getSourceId: () => number | undefined` — Callback returning the current source entity identifier.
+- `databaseInstance: CmsDbInstance = useCmsDb().cmsDbInstance` — Optional CMS database instance manager.
+- `errorGroup?: string` — Optional `ErrorCenter` error group forwarded to `CmsDbQuery.findByRelation()`.
+
+**Returns:** `CmsDbRelation` — Relation loader and cache helper instance.
+
+```typescript
+import { CmsDbRelation } from '@dxtmisha/cms-api'
+
+const relation = new CmsDbRelation(
+  () => role.getId(),
+  databaseInstance,
+  'cms-role'
+)
+```
+
+## Methods
+
+### Cache Inspection & Loading
+
+#### `has`
+
+Checks whether a cached entry exists for the specified relation key.
+
+**Parameters:**
+- `key: string` — Relation cache key.
+
+**Returns:** `boolean` — `true` if the relation key is currently cached, otherwise `false`.
+
+```typescript
+if (relation.has('permissions')) {
+  // Relation list is already cached
+}
+```
+
+#### `getItems`
+
+Loads (or returns from cache) related entity items linked to the current source entity through a junction table. Returns an empty array without querying the database and evicts `options.key` when `getSourceId()` is not a valid positive integer.
+
+**Parameters:**
+- `options: CmsDbRelationItemsOptions<TTargetTable, TItem>` — Relation key, junction table, source/target join columns, target table, `ItemClass` constructor, and optional `orderBy`.
+
+**Returns:** `Promise<TItem[]>` — Shallow-copied list of wrapped related entity item instances.
+
+```typescript
+import { CmsPermissionItem } from '@dxtmisha/cms-api'
+
+const permissionItems = await relation.getItems({
+  key: 'permissions',
+  relationTable: rolePermissions,
+  sourceColumn: rolePermissions.roleId,
+  targetColumn: rolePermissions.permissionId,
+  targetTable: permissions,
+  ItemClass: CmsPermissionItem
+})
+```
+
+#### `reset`
+
+Clears cached relation items for a specific relation key when `key !== undefined`, or clears the entire relation cache when `key` is omitted.
+
+**Parameters:**
+- `key?: string` — Optional relation cache key to clear.
+
+**Returns:** `this` — Current relation helper instance for method chaining.
+
+```typescript
+relation.reset('permissions')
+relation.reset()
+```
+
+### Protected Hooks
+
+#### `getRecords`
+
+Queries raw target table records from PostgreSQL for the given `sourceId` via `CmsDbQuery.findByRelation()`.
+
+**Parameters:**
+- `sourceId: number` — Validated positive integer source entity identifier.
+- `options: CmsDbRelationItemsOptions<TTargetTable, TItem>` — Junction relation query options.
+
+**Returns:** `Promise<TTargetTable['$inferSelect'][]>` — Raw related target table records.
+
+```typescript
+const records = await this.getRecords(2, options)
+```
+
+#### `wrapItems`
+
+Wraps raw target table records into entity item instances using `options.ItemClass` and the helper's `databaseInstance`.
+
+**Parameters:**
+- `records: readonly TTargetTable['$inferSelect'][]` — List of target table records.
+- `options: CmsDbRelationItemsOptions<TTargetTable, TItem>` — Junction relation options providing `ItemClass`.
+
+**Returns:** `TItem[]` — List of wrapped entity item instances.
+
+```typescript
+const items = this.wrapItems(records, options)
+```
+
+## Types
+
+### CmsDbRelationItemsOptions
+
+- `key: string` — Cache key identifying the relation on this helper.
+- `relationTable: PgTable` — Junction relation table schema.
+- `sourceColumn: PgColumn` — Source identifier column on the junction table.
+- `targetColumn: PgColumn` — Target identifier column on the junction table.
+- `targetTable: TTargetTable` — Target table schema (`TTargetTable extends CmsIdTable`).
+- `ItemClass: CmsDbItemConstructor<TTargetTable['$inferSelect'] & CmsDbIdData, TItem>` — Entity item constructor used to wrap each target record.
+- `orderBy?: SQL | readonly SQL[]` — Optional SQL order-by expression or list; defaults to ascending target table `id`.
+
+### CmsDbRelationCacheEntry
+
+- `id: number` — Source entity identifier for which the relation was loaded.
+- `items: TItem[]` — Cached list of related item instances.

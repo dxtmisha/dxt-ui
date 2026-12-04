@@ -1,15 +1,25 @@
 import type { CmsUserItem } from '../classes/tables/CmsUserItem'
 import type {
+  CmsDbCreatedOriginJson,
   CmsListOptions,
   CmsListResult,
   CmsNewUser,
   CmsUser,
   CmsUserStatus
 } from './cmsDbTypes'
-import type { CmsRoleWithPermissions } from './cmsRoleTypes'
+import type {
+  CmsRoleJson,
+  CmsRoleWithPermissions
+} from './cmsRoleTypes'
 
 /** Public user record without password hash / Публичная запись пользователя без хэша пароля */
 export type CmsUserPublic = Omit<CmsUser, 'passwordHash'>
+
+/** JSON representation of a CMS user entity including optional created origin and assigned roles / JSON-представление пользователя CMS с необязательным источником создания и назначенными ролями */
+export type CmsUserJson = CmsDbCreatedOriginJson<CmsUserPublic> & {
+  /** Assigned CMS roles with their permissions / Назначенные роли CMS с их правами доступа */
+  roles: CmsRoleJson[]
+}
 
 /** Public user record with assigned CMS roles and their permissions / Публичная запись пользователя с назначенными ролями CMS и их правами доступа */
 export interface CmsUserWithRoles extends CmsUserPublic {

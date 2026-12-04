@@ -4,7 +4,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp CmsDbCodeAbstract
 
-Lớp `CmsDbCodeAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbSystemStatusAbstract<TTable, TData, ...>` trong `@dxtmisha/cms-api`, bổ sung việc đọc mã định danh duy nhất `code`, thu hẹp kiểu, tải bản ghi theo mã (`loadByCode`), tạo biểu thức so sánh SQL (`getWhereCode`) và chuẩn hóa/xác thực `code` cho dữ liệu tạo mới và cập nhật.
+Lớp `CmsDbCodeAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbCreatedOriginAbstract<TTable, TData, ...>` trong `@dxtmisha/cms-api`, bổ sung việc đọc mã định danh duy nhất `code`, thu hẹp kiểu, tải bản ghi theo mã (`loadByCode`), tạo biểu thức so sánh SQL (`getWhereCode`) và chuẩn hóa/xác thực `code` cho dữ liệu tạo mới và cập nhật.
 
 ## Các tính năng chính
 
@@ -33,7 +33,7 @@ if (item.hasId()) {
 
 #### `loadByCode`
 
-Tải bản ghi thực thể theo mã duy nhất `code` từ CSDL vào bản chụp cục bộ và xóa danh sách thay đổi chưa lưu (`changedData`). Nếu mã truyền vào rỗng hoặc chứa ký tự khoảng trắng, đặt lại bản chụp cục bộ mà không gọi truy vấn CSDL.
+Tải bản ghi thực thể theo mã duy nhất `code` từ CSDL vào bản chụp cục bộ, xóa danh sách thay đổi chưa lưu (`changedData`) và đặt lại bộ nhớ đệm danh sách liên kết (`this.relation?.reset()`). Nếu mã truyền vào rỗng hoặc chứa ký tự khoảng trắng, đặt lại bản chụp cục bộ mà không gọi truy vấn CSDL. Nếu truy vấn CSDL gặp lỗi, trạng thái cục bộ và bộ nhớ đệm liên kết vẫn được giữ nguyên.
 
 **Tham số:**
 - `code: string` — Mã định danh duy nhất của bản ghi (tự động cắt khoảng trắng đầu/cuối).
@@ -86,14 +86,15 @@ const whereClause = this.getWhereCode('users:read')
 
 ### CmsDbCodeData
 
-- Kế thừa `CmsDbItemData` (`id`, `systemStatus`, `createdAt`, `updatedAt`).
+- Kế thừa `CmsDbCreatedOriginData` (`id`, `systemStatus`, `createdAt`, `updatedAt`, `createdOrigin?`).
 - `code: string` — Mã định danh duy nhất của bản ghi.
 
 ## Hệ thống phân cấp kế thừa
 
 - `CmsDbAbstract<TTable>` — Gắn bảng (`getBaseTable`, `getTableColumns`), tiêm `CmsDbInstance` và xử lý lỗi.
 - `CmsDbValuesAbstract<TTable>` — Lọc, xác thực và hậu xử lý payload theo schema bảng.
-- `CmsDbItemAbstract<TTable, TData, TFilled>` — Bản chụp cục bộ, theo dõi thay đổi và các thao tác CRUD.
+- `CmsDbItemAbstract<TTable, TData, TFilled>` — Bản chụp cục bộ, theo dõi thay đổi, `CmsDbRelation` khởi tạo lười và các thao tác CRUD.
 - `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Quản lý tự động `createdAt` và `updatedAt`.
 - `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — Getter `systemStatus`, setter đồng bộ (`activate`, `block`, `softDelete`) và xác thực enum.
+- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — Getter `createdOrigin`, truy xuất có đệm `CmsCreatedOriginItem` / `CmsCreatedOrigin`, `toJSON()` bất đồng bộ và chuẩn hóa payload.
 - `CmsDbCodeAbstract<TTable, TData, TFilled>` — Getter mã `code`, `loadByCode()`, `getWhereCode()` và chuẩn hóa/xác thực `code`.

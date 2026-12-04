@@ -21,6 +21,7 @@ The `CmsDbItemAbstract` class is an **Abstract Entity Item Wrapper** extending `
 
 - `protected data?: TData` — Local entity record snapshot.
 - `protected changedData?: Partial<TData>` — Unsaved field changes recorded via `setData()`.
+- `protected relation?: CmsDbRelation` — Lazily initialized relation loader and cache helper.
 
 ### Constructor
 
@@ -117,7 +118,7 @@ item.setData({
 
 #### `reset`
 
-Resets both the local record snapshot (`data`) and unsaved changes (`changedData`) to `undefined`.
+Resets the local record snapshot (`data`), unsaved changes (`changedData`), and cached relation lists (`this.relation?.reset()`).
 
 **Parameters:** None.
 
@@ -194,7 +195,7 @@ const exists = await item.existsInDatabase()
 
 #### `load`
 
-Loads an entity record by positive integer `id` from the database via `CmsDbQuery.findOne()`, replacing `data` and clearing `changedData`. Resets the item without querying when `id` is not a valid positive integer. On query error, existing `data` and `changedData` remain intact.
+Loads an entity record by positive integer `id` from the database via `CmsDbQuery.findOne()`, replacing `data`, clearing `changedData`, and resetting cached relation lists (`this.relation?.reset()`). Resets the item without querying when `id` is not a valid positive integer. On query error, existing `data`, `changedData`, and cached relations remain intact.
 
 **Parameters:**
 - `id: number` — Positive integer record identifier.
@@ -295,6 +296,25 @@ Returns the active forbidden column list based on record state: `getForbiddenUpd
 
 ```typescript
 const forbidden = this.getForbiddenColumns()
+```
+
+#### `getRelation`
+
+Returns the lazily initialized `CmsDbRelation` helper bound to `() => this.getId()`, `this.databaseInstance`, and `this.errorGroup` for loading and caching related entity items through junction tables.
+
+**Parameters:** None.
+
+**Returns:** `CmsDbRelation` — Lazily initialized relation helper instance.
+
+```typescript
+const relatedItems = await this.getRelation().getItems({
+  key: 'permissions',
+  relationTable: rolePermissions,
+  sourceColumn: rolePermissions.roleId,
+  targetColumn: rolePermissions.permissionId,
+  targetTable: permissions,
+  ItemClass: CmsPermissionItem
+})
 ```
 
 #### `getWhereId`

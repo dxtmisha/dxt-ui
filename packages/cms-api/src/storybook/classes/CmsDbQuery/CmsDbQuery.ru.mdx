@@ -8,7 +8,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 ## Ключевые особенности
 
-- **Единый статический интерфейс** — выполняет операции `create`, `execute`, `has`, `findOne`, `find`, `count`, `insert`, `update` и `delete` без ручного создания экземпляров класса.
+- **Единый статический интерфейс** — выполняет операции `create`, `execute`, `has`, `findOne`, `find`, `findByRelation`, `count`, `insert`, `update` и `delete` без ручного создания экземпляров класса.
 - **Поддержка транзакций** — все методы запросов принимают как корневой экземпляр `CmsDb`, так и исполнитель транзакции Drizzle (`CmsDbExecutor`).
 - **Централизованная маршрутизация ошибок** — перенаправляет исключения БД и драйвера через `ErrorCenterThrow.handle()` с доменными кодами (`connection`, `query`, `read`, `count`, `create`, `update`, `delete`) и настраиваемой группой ошибок `errorGroup` (по умолчанию `CMS_DB_ERROR_GROUP`).
 - **Защита от пустого условия `WHERE`** — `has()`, `findOne()`, `update()` и `delete()` безопасно завершаются без обращения к БД при `whereCondition === undefined`, предотвращая случайное изменение или сканирование всей таблицы.
@@ -134,6 +134,33 @@ const list = await CmsDbQuery.find<CmsPermission>(
 )
 ```
 
+#### `CmsDbQuery.findByRelation`
+
+Загружает записи целевой таблицы, связанные с исходной сущностью через связующую таблицу (`INNER JOIN`), нормализуя сортировку через `toOrderBy(options.targetTable, options.orderBy)`. Возвращает пустой массив без обращения к БД, если `options.sourceId` не является положительным целым числом.
+
+**Параметры:**
+- `executor: CmsDbExecutor` — исполнитель БД или транзакции.
+- `options: CmsDbRelationFindOptions<TTargetTable>` — связующая таблица, колонки соединения, `sourceId`, `targetTable` и необязательный `orderBy`.
+- `errorGroup?: string` — необязательная группа ошибок ErrorCenter (по умолчанию `'cms-db'`, код ошибки `'read'`).
+
+**Возвращает:** `Promise<TRecord[]>` — список связанных записей целевой таблицы (по умолчанию `TTargetTable['$inferSelect']`).
+
+```typescript
+import { CmsDbQuery } from '@dxtmisha/cms-api'
+
+const assignedPermissions = await CmsDbQuery.findByRelation(
+  database,
+  {
+    relationTable: rolePermissions,
+    sourceColumn: rolePermissions.roleId,
+    sourceId: 2,
+    targetColumn: rolePermissions.permissionId,
+    targetTable: permissions
+  },
+  'cms-role'
+)
+```
+
 #### `CmsDbQuery.count`
 
 Подсчитывает количество записей в указанной таблице по необязательному SQL-предикату. Возвращает `0`, если выборка пуста.
@@ -244,6 +271,15 @@ const deleted = await CmsDbQuery.delete(
 - `limit?: number` — максимальное количество возвращаемых записей.
 - `offset?: number` — количество пропускаемых записей.
 
+### CmsDbRelationFindOptions
+
+- `relationTable: PgTable` — схема связующей таблицы.
+- `sourceColumn: PgColumn` — колонка идентификатора исходной сущности в связующей таблице.
+- `sourceId: number` — значение идентификатора исходной сущности.
+- `targetColumn: PgColumn` — колонка идентификатора целевой сущности в связующей таблице.
+- `targetTable: TTargetTable` — схема целевой таблицы (`TTargetTable extends CmsIdTable`).
+- `orderBy?: SQL | readonly SQL[]` — необязательное SQL-выражение или список выражений сортировки; по умолчанию по возрастанию `id` целевой таблицы.
+
 ### CmsDbExecutor
 
 - `CmsDb | Parameters<Parameters<CmsDb['transaction']>[0]>[0]` — принимает как корневой экземпляр Drizzle `CmsDb`, так и транзакционный исполнитель внутри `database.transaction(...)`.
@@ -260,5 +296,5 @@ const deleted = await CmsDbQuery.delete(
 Все операции с БД в `CmsDbQuery` проходят через `CmsDbQuery.execute()` (или `ErrorCenterThrow.handle()` в `create()`):
 
 - **Группа по умолчанию**: `CMS_DB_ERROR_GROUP` (`'cms-db'`), с возможностью переопределения через параметр `errorGroup` для доменных сущностей (например, `'cms-permission'`, `'cms-role'`, `'cms-user'`).
-- **Стандартные коды ошибок**: `'connection'` (`create`), `'query'` (по умолчанию в `execute`), `'read'` (`has`, `findOne`, `find`), `'count'` (`count`), `'create'` (`insert`), `'update'` (`update`), `'delete'` (`delete`).
+- **Стандартные коды ошибок**: `'connection'` (`create`), `'query'` (по умолчанию в `execute`), `'read'` (`has`, `findOne`, `find`, `findByRelation`), `'count'` (`count`), `'create'` (`insert`), `'update'` (`update`), `'delete'` (`delete`).
 - **Сохранение первопричины**: сырые ошибки драйвера БД прикрепляются через стандартное поле `Error.cause`, а существующие экземпляры `ErrorCenterError` пробрасываются без повторной регистрации.

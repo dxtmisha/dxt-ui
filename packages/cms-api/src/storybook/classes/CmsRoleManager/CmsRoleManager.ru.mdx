@@ -1,0 +1,47 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsRoleManager - Менеджер списка ролей'/>
+
+# Класс CmsRoleManager
+
+Класс `CmsRoleManager` управляет коллекциями записей **ролей CMS**, привязанными к схеме Drizzle `roles` в `@dxtmisha/cms-api`. Он наследует `CmsDbListSystemStatusAbstract<typeof roles, CmsRole, CmsRoleItem>`, оборачивает результаты выборки в экземпляры `CmsRoleItem` с тем же `CmsDbInstance` и маршрутизирует ошибки запросов в группу `'cms-role'` (`CMS_ROLE_ERROR_GROUP`).
+
+## Ключевые особенности
+
+- **Пагинация и фильтрация списков** — наследует цепочечные `setLimit()`, `setOffset()`, `setSelect()`, `setSystemStatus()`, `setWhereCondition()` и `addWhereCondition()`, а также `getList()`, `getTotal()`, `hasMore()` и `getByIds()`.
+- **Автоматическое оборачивание записей** — преобразует выбранные строки в экземпляры `CmsRoleItem`, привязанные к `CmsDbInstance` менеджера.
+- **Обогащённая асинхронная JSON-сериализация** — наследует `toJSON()`, `toJSONString()`, `toJSONByIds()` и `toJSONStringByIds()`, включая необязательный `createdOriginData` и назначенные права `permissions` каждого `CmsRoleItem` (`CmsRoleJson[]`).
+- **SSR-безопасное внедрение БД** — по умолчанию использует `useCmsDb().cmsDbInstance` (`ServerStorage`), если пользовательский `CmsDbInstance` не передан.
+
+## Конструктор
+
+### `new CmsRoleManager`
+
+Инициализирует менеджер списка ролей, привязанный к таблице `roles`.
+
+**Параметры:**
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра БД CMS (по умолчанию `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `CmsRoleManager` — экземпляр менеджера коллекции.
+
+```typescript
+import { CmsRoleManager, CmsSystemStatus } from '@dxtmisha/cms-api'
+
+const manager = new CmsRoleManager()
+const activeRoles = await manager
+  .setSystemStatus(CmsSystemStatus.active)
+  .setLimit(20)
+  .setOffset(0)
+  .getList()
+
+const total = await manager.getTotal()
+const hasMore = await manager.hasMore()
+const json = await manager.toJSONByIds([2, 3])
+```
+
+## Унаследованный API
+
+- **Методы выборки**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`.
+- **Методы сериализации**: `toJSON()`, `toJSONString()`, `toJSONByIds(ids?)`, `toJSONStringByIds(ids?)`.
+- **Геттеры конфигурации**: `getLimit()`, `getOffset()`, `getSelect()`, `getSystemStatus()`, `getWhereCondition()`.
+- **Сеттеры конфигурации**: `setLimit(limit?)`, `setOffset(offset?)`, `setSelect(select?)`, `setSystemStatus(status?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`.

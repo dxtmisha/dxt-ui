@@ -3,7 +3,7 @@ import {
   type SQL
 } from 'drizzle-orm'
 
-import { CmsDbSystemStatusAbstract } from './CmsDbSystemStatusAbstract'
+import { CmsDbCreatedOriginAbstract } from './CmsDbCreatedOriginAbstract'
 import { CmsDbQuery } from '../CmsDbQuery'
 import { CmsVerification } from '../CmsVerification'
 import type {
@@ -13,15 +13,15 @@ import type {
 } from '../../types/cmsDbTypes'
 
 /**
- * Abstract base class extending CmsDbSystemStatusAbstract with unique `code` reading, loading by code, and code validation.
+ * Abstract base class extending CmsDbCreatedOriginAbstract with unique `code` reading, loading by code, and code validation.
  *
- * Абстрактный базовый класс, расширяющий CmsDbSystemStatusAbstract чтением уникального кода `code`, загрузкой записи по коду и валидацией кода.
+ * Абстрактный базовый класс, расширяющий CmsDbCreatedOriginAbstract чтением уникального кода `code`, загрузкой записи по коду и валидацией кода.
  */
 export abstract class CmsDbCodeAbstract<
   TTable extends CmsDbCodeTable = CmsDbCodeTable,
   TData extends CmsDbCodeData = CmsDbCodeData,
   TFilled extends object = object
-> extends CmsDbSystemStatusAbstract<
+> extends CmsDbCreatedOriginAbstract<
     TTable,
     TData,
     {
@@ -51,7 +51,6 @@ export abstract class CmsDbCodeAbstract<
       return this.reset()
     }
 
-    this.relation?.reset()
     this.data = await CmsDbQuery.findOne<TData>(
       this.databaseInstance.get(),
       this.getBaseTable(),
@@ -60,6 +59,7 @@ export abstract class CmsDbCodeAbstract<
       this.errorGroup
     )
     this.changedData = undefined
+    this.relation?.reset()
 
     return this
   }

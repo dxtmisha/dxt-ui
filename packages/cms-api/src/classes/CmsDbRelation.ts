@@ -78,10 +78,12 @@ export class CmsDbRelation {
       options
     )
 
-    this.cache.set(options.key, {
-      id: sourceId,
-      items
-    })
+    if (this.getSourceId() === sourceId) {
+      this.cache.set(options.key, {
+        id: sourceId,
+        items
+      })
+    }
 
     return [...items]
   }

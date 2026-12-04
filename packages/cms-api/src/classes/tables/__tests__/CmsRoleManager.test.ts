@@ -1,114 +1,50 @@
+import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { ErrorCenter } from '@dxtmisha/functional-basic'
+import { ErrorCenter, ErrorCenterError } from '@dxtmisha/functional-basic'
+
 import { useCmsDb } from '../../../composables/useCmsDb'
 import { registerCmsErrorCauses } from '../../../functions/registerCmsErrorCauses'
+import { CMS_ROLE_ERROR_GROUP } from '../../../media/errors/cmsRoleErrorCauseList'
+import { roles } from '../../../media/schema/roles'
 import { CmsDbInstance } from '../../CmsDbInstance'
-import { CmsPermissionManager } from '../CmsPermissionManager'
-import { CmsRoleItem } from '../temp/CmsRoleItem'
+import { CmsDbQuery } from '../../CmsDbQuery'
+import { CmsRoleItem } from '../CmsRoleItem'
 import { CmsRoleManager } from '../CmsRoleManager'
 import {
+  type CmsCreatedOrigin,
   type CmsDb,
-  type CmsListResult,
   type CmsPermission,
   type CmsRole,
   CmsSystemStatus
 } from '../../../types/cmsDbTypes'
+import type { CmsRoleJson } from '../../../types/cmsRoleTypes'
 
-interface MockQueryChain {
-  from: ReturnType<typeof vi.fn>
-  innerJoin: ReturnType<typeof vi.fn>
-  where: ReturnType<typeof vi.fn>
-  orderBy: ReturnType<typeof vi.fn>
-  limit: ReturnType<typeof vi.fn>
-  offset: ReturnType<typeof vi.fn>
-  values: ReturnType<typeof vi.fn>
-  set: ReturnType<typeof vi.fn>
-  returning: ReturnType<typeof vi.fn>
-  onConflictDoNothing: ReturnType<typeof vi.fn>
-  then: (onFulfilled: (value: unknown) => unknown, onRejected?: (reason: unknown) => unknown) => Promise<unknown>
-}
-
-interface MockDatabasePlan {
-  selectQueue?: unknown[][]
-  insertQueue?: unknown[][]
-  updateQueue?: unknown[][]
-  deleteQueue?: unknown[][]
-}
-
-function createChain(resolveNext: () => unknown): MockQueryChain {
-  let resolved = false
-  let cachedValue: unknown
-
-  const chain: MockQueryChain = {
-    from: vi.fn(() => chain),
-    innerJoin: vi.fn(() => chain),
-    where: vi.fn(() => chain),
-    orderBy: vi.fn(() => chain),
-    limit: vi.fn(() => chain),
-    offset: vi.fn(() => chain),
-    values: vi.fn(() => chain),
-    set: vi.fn(() => chain),
-    returning: vi.fn(() => chain),
-    onConflictDoNothing: vi.fn(() => chain),
-    then: (onFulfilled, onRejected) => {
-      if (!resolved) {
-        resolved = true
-        cachedValue = resolveNext()
-      }
-
-      return Promise.resolve(cachedValue).then(onFulfilled, onRejected)
-    }
-  }
-
-  return chain
-}
-
-function createMockDb(plan: MockDatabasePlan = {}) {
-  const selectQueue = [...(plan.selectQueue ?? [])]
-  const insertQueue = [...(plan.insertQueue ?? [])]
-  const updateQueue = [...(plan.updateQueue ?? [])]
-  const deleteQueue = [...(plan.deleteQueue ?? [])]
-
-  const selectChains: MockQueryChain[] = []
-  const insertChains: MockQueryChain[] = []
-  const updateChains: MockQueryChain[] = []
-  const deleteChains: MockQueryChain[] = []
-
-  const db = {
-    select: vi.fn(() => {
-      const chain = createChain(() => selectQueue.shift() ?? [])
-      selectChains.push(chain)
-      return chain
-    }),
-    insert: vi.fn(() => {
-      const chain = createChain(() => insertQueue.shift() ?? [])
-      insertChains.push(chain)
-      return chain
-    }),
-    update: vi.fn(() => {
-      const chain = createChain(() => updateQueue.shift() ?? [])
-      updateChains.push(chain)
-      return chain
-    }),
-    delete: vi.fn(() => {
-      const chain = createChain(() => deleteQueue.shift() ?? [])
-      deleteChains.push(chain)
-      return chain
-    }),
-    transaction: vi.fn(async (callback: (transaction: unknown) => Promise<unknown>) => callback(db))
-  }
-
-  const dbInstance = new CmsDbInstance()
-  vi.spyOn(dbInstance, 'get').mockReturnValue(db as unknown as CmsDb)
-
+function makeRole(overrides: Partial<CmsRole> = {}): CmsRole {
+  const now = new Date('2026-11-16T10:00:00.000Z')
   return {
-    dbInstance,
-    db: db as unknown as CmsDb,
-    raw: db,
-    selectChains,
-    insertChains,
-    updateChains,
-    deleteChains
+    id: 2,
+    code: 'admin',
+    name: 'Administrator',
+    description: 'Admin role',
+    systemStatus: CmsSystemStatus.active,
+    createdOrigin: null,
+    createdAt: now,
+    updatedAt: now,
+    ...overrides
+  }
+}
+
+function makeCreatedOrigin(overrides: Partial<CmsCreatedOrigin> = {}): CmsCreatedOrigin {
+  const now = new Date('2026-11-16T10:00:00.000Z')
+  return {
+    id: 3,
+    code: 'admin',
+    name: 'Admin',
+    description: 'Admin panel',
+    systemStatus: CmsSystemStatus.active,
+    createdAt: now,
+    updatedAt: now,
+    ...overrides
   }
 }
 
@@ -127,23 +63,10 @@ function makePermission(overrides: Partial<CmsPermission> = {}): CmsPermission {
   }
 }
 
-function makeRole(overrides: Partial<CmsRole> = {}): CmsRole {
-  const now = new Date('2026-11-16T10:00:00.000Z')
-  return {
-    id: 2,
-    code: 'admin',
-    name: 'Administrator',
-    description: 'Admin role',
-    systemStatus: CmsSystemStatus.active,
-    createdOrigin: null,
-    createdAt: now,
-    updatedAt: now,
-    ...overrides
-  }
-}
-
 describe('CmsRoleManager', () => {
-  let capturedErrors: Array<{ group?: string, code: string, message?: string }>
+  let mockDb: CmsDb
+  let databaseInstance: CmsDbInstance
+  let capturedErrors: Array<{ group?: string, code: string }>
 
   beforeEach(() => {
     registerCmsErrorCauses()
@@ -152,10 +75,13 @@ describe('CmsRoleManager', () => {
     ErrorCenter.addCallback((cause) => {
       capturedErrors.push({
         group: cause.group,
-        code: cause.code,
-        message: cause.message
+        code: cause.code
       })
     })
+
+    mockDb = {} as CmsDb
+    databaseInstance = new CmsDbInstance()
+    vi.spyOn(databaseInstance, 'get').mockReturnValue(mockDb)
   })
 
   afterEach(() => {
@@ -164,172 +90,234 @@ describe('CmsRoleManager', () => {
     vi.restoreAllMocks()
   })
 
-  it('provides a synchronized CmsPermissionManager with the configured database instance', async () => {
-    const defaultMock = createMockDb({ selectQueue: [[{ id: 1 }]] })
-    const defaultGetSpy = vi.spyOn(useCmsDb().cmsDbInstance, 'get').mockReturnValue(defaultMock.db)
-    expect(await new CmsRoleManager().hasById(1)).toBe(true)
-    expect(defaultGetSpy).toHaveBeenCalledTimes(1)
+  describe('Standard functional requirements (Constructor, pagination, filtering & wrapping)', () => {
+    it('defaults to useCmsDb().cmsDbInstance and accepts custom CmsDbInstance in constructor', async () => {
+      const defaultDb = {} as CmsDb
+      const defaultGetSpy = vi.spyOn(useCmsDb().cmsDbInstance, 'get').mockReturnValue(defaultDb)
+      const countSpy = vi.spyOn(CmsDbQuery, 'count').mockResolvedValue(4)
 
-    const mock = createMockDb({ selectQueue: [[{ id: 2 }]] })
-    const manager = new CmsRoleManager(mock.dbInstance)
+      const defaultManager = new CmsRoleManager()
+      expect(await defaultManager.getTotal()).toBe(4)
+      expect(defaultGetSpy).toHaveBeenCalled()
+      expect(countSpy).toHaveBeenCalledWith(defaultDb, roles, undefined, CMS_ROLE_ERROR_GROUP)
 
-    const permissionManager = manager.getPermissionManager()
-    expect(permissionManager).toBeInstanceOf(CmsPermissionManager)
-    expect(manager.getPermissionManager()).toBe(permissionManager)
-    expect(await permissionManager.hasMore()).toBe(true)
-    expect(mock.dbInstance.get).toHaveBeenCalledTimes(1)
+      const customManager = new CmsRoleManager(databaseInstance)
+      expect(await customManager.getTotal()).toBe(4)
+      expect(countSpy).toHaveBeenLastCalledWith(mockDb, roles, undefined, CMS_ROLE_ERROR_GROUP)
+    })
+
+    it('queries paginated lists, counts totals, and checks hasMore using limit, offset, select, and systemStatus', async () => {
+      const roleOne = makeRole({ id: 2, code: 'admin' })
+      const selectFields = { id: roles.id, code: roles.code }
+      const findSpy = vi.spyOn(CmsDbQuery, 'find')
+        .mockResolvedValueOnce([roleOne])
+        .mockResolvedValueOnce([{ id: 3 }])
+        .mockResolvedValueOnce([])
+      const countSpy = vi.spyOn(CmsDbQuery, 'count').mockResolvedValueOnce(12)
+
+      const manager = new CmsRoleManager(databaseInstance)
+        .setLimit(500)
+        .setOffset(-5)
+        .setSelect(selectFields)
+        .setSystemStatus(CmsSystemStatus.active)
+        .addWhereCondition(eq(roles.code, 'admin'))
+
+      expect(manager.getLimit()).toBe(200)
+      expect(manager.getOffset()).toBe(0)
+      expect(manager.getSelect()).toBe(selectFields)
+      expect(manager.getSystemStatus()).toBe(CmsSystemStatus.active)
+      expect(manager.getWhereCondition()).toBeDefined()
+
+      const items = await manager.getList()
+      expectTypeOf(items).toEqualTypeOf<CmsRoleItem[]>()
+      expect(items).toHaveLength(1)
+      expect(items[0]).toBeInstanceOf(CmsRoleItem)
+      expect(items[0]?.getCode()).toBe('admin')
+      expect(findSpy).toHaveBeenNthCalledWith(
+        1,
+        mockDb,
+        roles,
+        expect.anything(),
+        {
+          select: selectFields,
+          limit: 200,
+          offset: 0
+        },
+        CMS_ROLE_ERROR_GROUP
+      )
+
+      expect(await manager.getTotal()).toBe(12)
+      expect(countSpy).toHaveBeenCalledWith(
+        mockDb,
+        roles,
+        expect.anything(),
+        CMS_ROLE_ERROR_GROUP
+      )
+
+      expect(await manager.hasMore()).toBe(true)
+      expect(findSpy).toHaveBeenNthCalledWith(
+        2,
+        mockDb,
+        roles,
+        expect.anything(),
+        {
+          select: { id: roles.id },
+          limit: 1,
+          offset: 200
+        },
+        CMS_ROLE_ERROR_GROUP
+      )
+
+      expect(await manager.hasMore()).toBe(false)
+    })
   })
 
-  it('creates a role with permissions in a transaction and wraps it in CmsRoleItem', async () => {
-    const createdRole = makeRole({ id: 5, code: 'moderator', name: 'Moderator', description: null })
-    const permOne = makePermission({ id: 10, code: 'users:read' })
-    const permTwo = makePermission({ id: 11, code: 'content:update' })
+  describe('Lookup by IDs & async JSON serialization', () => {
+    it('loads roles by valid IDs, propagates CmsDbInstance, and serializes with createdOriginData and permissions', async () => {
+      const roleOne = makeRole({ id: 2, code: 'admin', createdOrigin: 'admin' })
+      const roleTwo = makeRole({ id: 3, code: 'viewer', createdOrigin: null })
+      const adminOrigin = makeCreatedOrigin({ id: 3, code: 'admin', name: 'Admin Panel' })
+      const readPermission = makePermission({ id: 10, code: 'users:read' })
+      const findSpy = vi.spyOn(CmsDbQuery, 'find')
+        .mockResolvedValueOnce([roleOne, roleTwo])
+        .mockResolvedValueOnce([roleOne, roleTwo])
+        .mockResolvedValueOnce([roleOne, roleTwo])
+      vi.spyOn(CmsDbQuery, 'findOne')
+        .mockResolvedValueOnce(adminOrigin)
+        .mockResolvedValueOnce(adminOrigin)
+      vi.spyOn(CmsDbQuery, 'findByRelation')
+        .mockImplementation(async (_executor, options) => (
+          options.sourceId === 2 ? [readPermission] : []
+        ))
+      const manager = new CmsRoleManager(databaseInstance)
 
-    const mock = createMockDb({
-      insertQueue: [
-        [createdRole],
-        []
-      ],
-      selectQueue: [
-        [{ id: 10 }],
-        [{ id: 11, code: 'content:update' }],
-        [{ permission: permOne }, { permission: permTwo }]
+      expect(await manager.getByIds(undefined)).toEqual([])
+      expect(await manager.getByIds([])).toEqual([])
+      expect(await manager.getByIds([0, -2])).toEqual([])
+      expect(await manager.toJSONStringByIds([0, -2])).toBe('[]')
+      expect(findSpy).not.toHaveBeenCalled()
+
+      const items = await manager.getByIds([2, 3, 2])
+      expect(items).toHaveLength(2)
+      expect(items[0]).toBeInstanceOf(CmsRoleItem)
+      expect(items.map(item => item.getId())).toEqual([2, 3])
+      expect(findSpy).toHaveBeenCalledWith(
+        mockDb,
+        roles,
+        expect.anything(),
+        { select: undefined },
+        CMS_ROLE_ERROR_GROUP
+      )
+
+      // Wrapped items inherit the manager's injected CmsDbInstance
+      const hasSpy = vi.spyOn(CmsDbQuery, 'has').mockResolvedValueOnce(true)
+      expect(await items[0]?.existsInDatabase()).toBe(true)
+      expect(hasSpy).toHaveBeenCalledWith(
+        mockDb,
+        roles,
+        expect.anything(),
+        CMS_ROLE_ERROR_GROUP
+      )
+
+      // toJSONByIds and toJSONStringByIds preserve CmsRoleJson type and include createdOriginData and permissions
+      const expectedJson: CmsRoleJson[] = [
+        {
+          ...roleOne,
+          createdOriginData: adminOrigin,
+          permissions: [readPermission]
+        },
+        {
+          ...roleTwo,
+          permissions: []
+        }
       ]
-    })
-    const manager = new CmsRoleManager(mock.dbInstance)
-
-    const result = await manager.create({
-      code: '  moderator  ',
-      name: '  Moderator  ',
-      description: '   ',
-      permissionIds: [10],
-      permissionCodes: [' content:update ']
+      const json = await manager.toJSONByIds([2, 3])
+      expectTypeOf(json).toEqualTypeOf<CmsRoleJson[]>()
+      expect(json).toEqual(expectedJson)
+      expect(await manager.toJSONStringByIds([2, 3])).toBe(JSON.stringify(expectedJson))
     })
 
-    expectTypeOf(result).toEqualTypeOf<CmsRoleItem>()
-    expect(result).toBeInstanceOf(CmsRoleItem)
-    expect(result.getCode()).toBe('moderator')
-    expect(result.hasPermission('content:update')).toBe(true)
-    expect(result.getPermissions()).toEqual([permOne, permTwo])
-    expect(mock.insertChains[1]?.values).toHaveBeenCalledWith([
-      { roleId: 5, permissionId: 10 },
-      { roleId: 5, permissionId: 11 }
-    ])
+    it('serializes paginated lists via toJSON() and toJSONString(), preserving Unicode and handling empty results', async () => {
+      const unicodeRole = makeRole({
+        id: 7,
+        code: 'editor',
+        name: 'Редактор / Biên tập viên 🚀',
+        description: 'Học tiếng Việt & кириллица',
+        createdOrigin: 'admin'
+      })
+      const adminOrigin = makeCreatedOrigin({ id: 3, code: 'admin', name: 'Admin' })
+      const readPermission = makePermission({ id: 10, code: 'posts:edit' })
+      vi.spyOn(CmsDbQuery, 'find')
+        .mockResolvedValueOnce([unicodeRole])
+        .mockResolvedValueOnce([unicodeRole])
+        .mockResolvedValueOnce([])
+      vi.spyOn(CmsDbQuery, 'findOne')
+        .mockResolvedValueOnce(adminOrigin)
+        .mockResolvedValueOnce(adminOrigin)
+      vi.spyOn(CmsDbQuery, 'findByRelation')
+        .mockResolvedValueOnce([readPermission])
+        .mockResolvedValueOnce([readPermission])
+
+      const manager = new CmsRoleManager(databaseInstance)
+      const expected: CmsRoleJson[] = [{
+        ...unicodeRole,
+        createdOriginData: adminOrigin,
+        permissions: [readPermission]
+      }]
+
+      const listJson = await manager.toJSON()
+      expectTypeOf(listJson).toEqualTypeOf<CmsRoleJson[]>()
+      expect(listJson).toEqual(expected)
+      expect(await manager.toJSONString()).toBe(JSON.stringify(expected))
+      expect(await manager.toJSONString()).toBe('[]')
+    })
   })
 
-  it('validates role code/name and reports permissionNotFound on unknown permissions', async () => {
-    const createdRole = makeRole({ id: 8 })
-    const mock = createMockDb({
-      insertQueue: [[createdRole]],
-      selectQueue: [[]]
-    })
-    const manager = new CmsRoleManager(mock.dbInstance)
+  describe('Boundary values, filter resets, error routing & instance isolation', () => {
+    it('resets filters safely on undefined or invalid values and preserves zero offset', () => {
+      const manager = new CmsRoleManager(databaseInstance)
+        .setLimit(0)
+        .setOffset(0)
+        .setSystemStatus(CmsSystemStatus.blocked)
+        .setWhereCondition([undefined, eq(roles.code, 'admin')])
 
-    await expect(manager.create({ code: '  ', name: 'Role' })).rejects.toThrow('Valid code is required.')
-    await expect(manager.create({ code: 'mod', name: '  ' })).rejects.toThrow('Valid name is required.')
-    await expect(manager.create({
-      code: 'mod',
-      name: 'Mod',
-      permissionIds: [999]
-    })).rejects.toThrow('Requested CMS permissions were not found.')
+      expect(manager.getLimit()).toBeGreaterThan(0)
+      expect(manager.getOffset()).toBe(0)
+      expect(manager.getSystemStatus()).toBe(CmsSystemStatus.blocked)
+      expect(manager.getWhereCondition()).toBeDefined()
 
-    expect(capturedErrors.map(item => `${item.group}:${item.code}`)).toEqual([
-      'cms-verification:invalidCode',
-      'cms-verification:invalidName',
-      'cms-permission:notFound'
-    ])
-  })
+      manager
+        .setSystemStatus('invalid' as CmsSystemStatus)
+        .setWhereCondition(undefined)
 
-  it('reads single and batch roles wrapped in CmsRoleItem with permissions', async () => {
-    const adminRole = makeRole({ id: 2, code: 'admin' })
-    const editorRole = makeRole({ id: 3, code: 'editor' })
-    const perm = makePermission({ id: 10, code: 'users:read' })
-
-    const mock = createMockDb({
-      selectQueue: [
-        [{ id: 2 }],
-        [{ id: 2 }],
-        [adminRole],
-        [{ permission: perm }],
-        [editorRole],
-        [],
-        [adminRole, editorRole],
-        [{ roleId: 2, permission: perm }]
-      ]
-    })
-    const manager = new CmsRoleManager(mock.dbInstance)
-
-    expect(await manager.hasById(0)).toBe(false)
-    expect(await manager.hasByCode('   ')).toBe(false)
-    expect(await manager.getById(0)).toBeUndefined()
-    expect(await manager.getByCode('   ')).toBeUndefined()
-    expect(await manager.getByIds([-1])).toEqual([])
-    expect(await manager.getByCodes([''])).toEqual([])
-    expect(mock.raw.select).not.toHaveBeenCalled()
-
-    expect(await manager.hasById(2)).toBe(true)
-    expect(await manager.hasByCode(' admin ')).toBe(true)
-
-    const byId = await manager.getById(2)
-    const byCode = await manager.getByCode(' editor ')
-    const byIds = await manager.getByIds([2, 3])
-
-    expect(byId?.getPermissions()).toEqual([perm])
-    expect(byCode?.getPermissions()).toEqual([])
-    expect(byIds).toHaveLength(2)
-    expect(byIds[0]?.hasPermission('users:read')).toBe(true)
-  })
-
-  it('lists paginated roles with filters and delegates update/delete', async () => {
-    const adminRole = makeRole({ id: 2, code: 'admin' })
-    const perm = makePermission({ id: 10, code: 'users:read' })
-    const updatedRole = makeRole({ id: 2, name: 'Super Admin' })
-
-    const mock = createMockDb({
-      selectQueue: [
-        [{ count: 1 }],
-        [adminRole],
-        [{ roleId: 2, permission: perm }],
-        [{ count: 0 }],
-        // update(2, ...)
-        [adminRole],
-        [{ permission: perm }],
-        [adminRole],
-        [{ permission: perm }],
-        // delete(2)
-        [adminRole],
-        []
-      ],
-      updateQueue: [[updatedRole]],
-      deleteQueue: [[{ id: 2 }]]
-    })
-    const manager = new CmsRoleManager(mock.dbInstance)
-
-    const listResult = await manager.getList({
-      search: 'admin',
-      permissionCode: 'users:read',
-      userId: 1,
-      limit: 500,
-      offset: -10
+      expect(manager.getSystemStatus()).toBeUndefined()
+      expect(manager.getWhereCondition()).toBeUndefined()
     })
 
-    expectTypeOf(listResult).toEqualTypeOf<CmsListResult<CmsRoleItem>>()
-    expect(listResult.total).toBe(1)
-    expect(listResult.limit).toBe(200)
-    expect(listResult.offset).toBe(0)
-    expect(listResult.items[0]).toBeInstanceOf(CmsRoleItem)
-    expect(listResult.items[0]?.getPermissions()).toEqual([perm])
+    it('routes database query failures through ErrorCenterError under CMS_ROLE_ERROR_GROUP', async () => {
+      const dbError = new Error('role list query failed')
+      const whereMock = vi.fn().mockRejectedValue(dbError)
+      const fromMock = vi.fn(() => ({ where: whereMock }))
+      const selectMock = vi.fn(() => ({ from: fromMock }))
+      vi.spyOn(databaseInstance, 'get').mockReturnValue({ select: selectMock } as unknown as CmsDb)
 
-    expect(await manager.getList({ limit: 0 })).toEqual({
-      items: [],
-      total: 0,
-      limit: 1,
-      offset: 0,
-      hasMore: false
+      const manager = new CmsRoleManager(databaseInstance)
+      await expect(manager.getTotal()).rejects.toThrow(ErrorCenterError)
+      expect(capturedErrors).toEqual([
+        { group: CMS_ROLE_ERROR_GROUP, code: 'count' }
+      ])
     })
 
-    const updatedItem = await manager.update(2, { name: 'Super Admin' })
-    expect(updatedItem?.getName()).toBe('Super Admin')
-    expect(await manager.delete(2)).toBe(true)
+    it('isolates filter and pagination state across independent manager instances', () => {
+      const first = new CmsRoleManager(databaseInstance)
+      const second = new CmsRoleManager(databaseInstance)
+
+      first.setLimit(5).setOffset(10).setSystemStatus(CmsSystemStatus.blocked)
+
+      expect(second.getLimit()).toBe(20)
+      expect(second.getOffset()).toBe(0)
+      expect(second.getSystemStatus()).toBeUndefined()
+      expect(second.getWhereCondition()).toBeUndefined()
+    })
   })
 })

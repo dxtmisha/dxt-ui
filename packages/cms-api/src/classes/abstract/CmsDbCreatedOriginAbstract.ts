@@ -1,28 +1,28 @@
-import { CmsDbBasicInfoAbstract } from './CmsDbBasicInfoAbstract'
+import { CmsDbSystemStatusAbstract } from './CmsDbSystemStatusAbstract'
 import { CmsVerification } from '../CmsVerification'
-import { CmsCreatedOriginItem } from '../tables/CmsCreatedOriginItem'
+import type { CmsCreatedOriginItem } from '../tables/CmsCreatedOriginItem'
 import type {
-  CmsCodeCreatedOriginTable,
   CmsCreatedOrigin,
-  CmsDbCodeCreatedOriginItemData,
+  CmsDbCreatedOriginData,
   CmsDbCreatedOriginJson,
-  CmsDbUpdateValidator
+  CmsDbUpdateValidator,
+  CmsIdTable
 } from '../../types/cmsDbTypes'
 
 /**
- * Abstract base class extending CmsDbBasicInfoAbstract with `createdOrigin` reading, cached CmsCreatedOriginItem/record resolution, and payload normalization.
+ * Abstract base class extending CmsDbSystemStatusAbstract with `createdOrigin` reading, cached CmsCreatedOriginItem/record resolution, and payload normalization.
  *
- * Абстрактный базовый класс, расширяющий CmsDbBasicInfoAbstract чтением поля `createdOrigin`, кэшируемой загрузкой связанного CmsCreatedOriginItem/записи и нормализацией этого поля.
+ * Абстрактный базовый класс, расширяющий CmsDbSystemStatusAbstract чтением поля `createdOrigin`, кэшируемой загрузкой связанного CmsCreatedOriginItem/записи и нормализацией этого поля.
  */
 export abstract class CmsDbCreatedOriginAbstract<
-  TTable extends CmsCodeCreatedOriginTable = CmsCodeCreatedOriginTable,
-  TData extends CmsDbCodeCreatedOriginItemData = CmsDbCodeCreatedOriginItemData,
+  TTable extends CmsIdTable = CmsIdTable,
+  TData extends CmsDbCreatedOriginData = CmsDbCreatedOriginData,
   TFilled extends object = object
-> extends CmsDbBasicInfoAbstract<
+> extends CmsDbSystemStatusAbstract<
     TTable,
     TData,
     {
-      getCreatedOrigin(): string | null
+      getCreatedOrigin(): TData extends { createdOrigin: infer TOrigin } ? TOrigin : undefined
     } & TFilled
   > {
   /** Cached CmsCreatedOriginItem instance for the current `createdOrigin` code / Кэшированный экземпляр CmsCreatedOriginItem для текущего кода `createdOrigin` */
@@ -59,8 +59,13 @@ export abstract class CmsDbCreatedOriginAbstract<
     if (!code) {
       this.createdOriginItem = undefined
     } else if (this.createdOriginItem?.getCode() !== code) {
+      const { CmsCreatedOriginItem } = await import('../tables/CmsCreatedOriginItem')
       const originItem = new CmsCreatedOriginItem(undefined, this.databaseInstance)
       await originItem.loadByCode(code)
+
+      if (this.getCreatedOriginCode() !== code) {
+        return originItem.hasId() ? originItem : undefined
+      }
 
       if (originItem.hasId()) {
         this.createdOriginItem = originItem

@@ -13,30 +13,31 @@ import { CmsDbCreatedOriginAbstract } from '../CmsDbCreatedOriginAbstract'
 import {
   type CmsCreatedOrigin,
   type CmsDb,
-  type CmsDbCodeCreatedOriginItemData,
+  type CmsDbCreatedOriginData,
   type CmsDbCreatedOriginJson,
   CmsSystemStatus
 } from '../../../types/cmsDbTypes'
 
 const createdOriginItemsTable = pgTable('test_created_origin_items', {
   id: serial('id').primaryKey(),
-  code: text('code').notNull().unique(),
-  name: text('name').notNull(),
-  description: text('description'),
   createdOrigin: text('created_origin'),
   systemStatus: text('system_status').$type<CmsSystemStatus>().notNull().default(CmsSystemStatus.active),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow()
 })
 
+interface TestOriginRecord extends CmsDbCreatedOriginData {
+  createdOrigin: string | null
+}
+
 class TestCreatedOriginEntity extends CmsDbCreatedOriginAbstract<
   typeof createdOriginItemsTable,
-  CmsDbCodeCreatedOriginItemData
+  TestOriginRecord
 > {
   protected readonly errorGroup = CMS_PERMISSION_ERROR_GROUP
 
   constructor(
-    data?: Partial<CmsDbCodeCreatedOriginItemData>,
+    data?: Partial<TestOriginRecord>,
     databaseInstance?: CmsDbInstance
   ) {
     super(createdOriginItemsTable, data, databaseInstance)
@@ -44,14 +45,11 @@ class TestCreatedOriginEntity extends CmsDbCreatedOriginAbstract<
 }
 
 function makeRecord(
-  overrides: Partial<CmsDbCodeCreatedOriginItemData> = {}
-): CmsDbCodeCreatedOriginItemData {
+  overrides: Partial<TestOriginRecord> = {}
+): TestOriginRecord {
   const now = new Date('2026-06-15T08:30:00.000Z')
   return {
     id: 10,
-    code: 'item:read',
-    name: 'Read item',
-    description: 'Read description',
     createdOrigin: 'admin',
     systemStatus: CmsSystemStatus.active,
     createdAt: now,
@@ -109,9 +107,9 @@ describe('CmsDbCreatedOriginAbstract', () => {
 
       if (filledItem.hasId()) {
         expectTypeOf(filledItem.getCreatedOrigin()).toEqualTypeOf<string | null>()
-        expectTypeOf(filledItem.getCode()).toEqualTypeOf<string>()
-        expectTypeOf(filledItem.getName()).toEqualTypeOf<string>()
-        expectTypeOf(filledItem.getDescription()).toEqualTypeOf<string | null>()
+        expectTypeOf(filledItem.getSystemStatus()).toEqualTypeOf<CmsSystemStatus>()
+        expectTypeOf(filledItem.getCreatedAt()).toEqualTypeOf<Date>()
+        expectTypeOf(filledItem.getUpdatedAt()).toEqualTypeOf<Date>()
       }
     })
 
@@ -209,7 +207,7 @@ describe('CmsDbCreatedOriginAbstract', () => {
       const item = new TestCreatedOriginEntity(record, dbInstance)
       const json = await item.toJSON()
 
-      expectTypeOf(json).toEqualTypeOf<CmsDbCreatedOriginJson<CmsDbCodeCreatedOriginItemData> | undefined>()
+      expectTypeOf(json).toEqualTypeOf<CmsDbCreatedOriginJson<TestOriginRecord> | undefined>()
       expect(json).toEqual({
         ...record,
         createdOriginData: adminOrigin
@@ -246,19 +244,13 @@ describe('CmsDbCreatedOriginAbstract', () => {
   })
 
   describe('Validation, normalization, error routing, and isolation', () => {
-    it('normalizes createdOrigin in both create and update payloads while preserving inherited validators and Unicode values', () => {
+    it('normalizes createdOrigin in both create and update payloads while preserving inherited systemStatus validators', () => {
       const item = new TestCreatedOriginEntity(makeRecord(), dbInstance)
 
       expect(item.buildCreateValues({
-        code: '  item:write  ',
-        name: '  Запись / Bản ghi  ',
-        description: '  Описание / Mô tả  ',
         createdOrigin: '  admin  ',
         systemStatus: 'invalid' as CmsSystemStatus
       })).toStrictEqual({
-        code: 'item:write',
-        name: 'Запись / Bản ghi',
-        description: 'Описание / Mô tả',
         createdOrigin: 'admin',
         systemStatus: CmsSystemStatus.active,
         createdAt: new Date('2026-06-15T08:30:00.000Z'),
@@ -266,12 +258,8 @@ describe('CmsDbCreatedOriginAbstract', () => {
       })
 
       expect(item.buildCreateValues({
-        code: 'item:list',
-        name: 'List items',
         createdOrigin: '   '
       })).toStrictEqual({
-        code: 'item:list',
-        name: 'List items',
         createdOrigin: null,
         createdAt: new Date('2026-06-15T08:30:00.000Z'),
         updatedAt: new Date('2026-06-15T08:30:00.000Z')
@@ -327,6 +315,32 @@ describe('CmsDbCreatedOriginAbstract', () => {
       second.reset()
       expect(await first.getCreatedOriginItem()).toBe(firstOrigin)
       expect(findOneSpy).toHaveBeenCalledTimes(3)
+    })
+
+    it('does not cache stale in-flight createdOriginItem when reset() runs before lookup resolves', async () => {
+      let resolveOrigin!: (record: CmsCreatedOrigin | undefined) => void
+      const pendingLookup = new Promise<CmsCreatedOrigin | undefined>((resolve) => {
+        resolveOrigin = resolve
+      })
+      const adminOrigin = makeOriginRecord({ id: 3, code: 'admin', name: 'Admin' })
+      const findOneSpy = vi.spyOn(CmsDbQuery, 'findOne')
+        .mockReturnValueOnce(pendingLookup)
+        .mockResolvedValueOnce(adminOrigin)
+
+      const item = new TestCreatedOriginEntity(makeRecord({ createdOrigin: 'admin' }), dbInstance)
+      const inFlight = item.getCreatedOriginItem()
+
+      // Reset while query is still pending
+      item.reset()
+      resolveOrigin(adminOrigin)
+
+      const staleOrigin = await inFlight
+      expect(staleOrigin?.getCode()).toBe('admin')
+
+      // Re-populating createdOrigin must query DB again rather than reading a poisoned cache
+      item.setData({ createdOrigin: 'admin' })
+      expect((await item.getCreatedOriginItem())?.getCode()).toBe('admin')
+      expect(findOneSpy).toHaveBeenCalledTimes(2)
     })
   })
 })

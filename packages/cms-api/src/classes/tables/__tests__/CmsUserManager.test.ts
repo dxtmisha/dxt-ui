@@ -7,18 +7,16 @@ import { CMS_USER_ERROR_GROUP } from '../../../media/errors/cmsUserErrorCauseLis
 import { CmsDbInstance } from '../../CmsDbInstance'
 import { CmsPermissionManager } from '../CmsPermissionManager'
 import { CmsRoleManager } from '../CmsRoleManager'
-import { CmsUserItem } from '../CmsUserItem'
+import { CmsUserItem } from '../temp/CmsUserItem'
 import { CmsUserManager } from '../CmsUserManager'
 import {
   type CmsDb,
+  type CmsListResult,
   type CmsPermission,
   CmsSystemStatus
 } from '../../../types/cmsDbTypes'
 import type { CmsRoleWithPermissions } from '../../../types/cmsRoleTypes'
-import type {
-  CmsUserListResult,
-  CmsUserPublic
-} from '../../../types/cmsUserTypes'
+import type { CmsUserPublic } from '../../../types/cmsUserTypes'
 
 interface MockQueryChain {
   from: ReturnType<typeof vi.fn>
@@ -224,7 +222,7 @@ describe('CmsUserManager', () => {
       expect(manager.getPermissionManager()).toBe(permissionManager)
 
       expect(await manager.hasById(2)).toBe(true)
-      expect(await roleManager.hasById(3)).toBe(true)
+      expect(await roleManager.hasMore()).toBe(true)
       expect(await permissionManager.hasMore()).toBe(true)
       expect(mock.dbInstance.get).toHaveBeenCalledTimes(3)
     })
@@ -415,7 +413,7 @@ describe('CmsUserManager', () => {
         offset: -10
       })
 
-      expectTypeOf(listResult).toEqualTypeOf<CmsUserListResult>()
+      expectTypeOf(listResult).toEqualTypeOf<CmsListResult<CmsUserItem>>()
       expect(listResult.total).toBe(2)
       expect(listResult.limit).toBe(200)
       expect(listResult.offset).toBe(0)

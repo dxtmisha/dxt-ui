@@ -707,7 +707,12 @@ describe('CmsDbItemAbstract', () => {
       expect(relation.has('children')).toBe(true)
       expect(findByRelationSpy).toHaveBeenCalledTimes(1)
 
-      // reload() clears relation cache via relation.reset()
+      // Failed reload() preserves cached relations atomically alongside data and changedData
+      vi.spyOn(CmsDbQuery, 'findOne').mockRejectedValueOnce(new Error('DB temporarily unavailable'))
+      await expect(parentItem.reload()).rejects.toThrow('DB temporarily unavailable')
+      expect(relation.has('children')).toBe(true)
+
+      // reload() clears relation cache via relation.reset() only after query succeeds
       vi.spyOn(CmsDbQuery, 'findOne').mockResolvedValueOnce(makeRecord({ id: 10, name: 'Reloaded Again' }))
       await parentItem.reload()
       expect(relation.has('children')).toBe(false)

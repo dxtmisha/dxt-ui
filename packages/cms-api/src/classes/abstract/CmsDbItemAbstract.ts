@@ -265,7 +265,6 @@ export abstract class CmsDbItemAbstract<
       return this.reset()
     }
 
-    this.relation?.reset()
     this.data = await CmsDbQuery.findOne<TData>(
       this.databaseInstance.get(),
       this.getBaseTable(),
@@ -274,6 +273,7 @@ export abstract class CmsDbItemAbstract<
       this.errorGroup
     )
     this.changedData = undefined
+    this.relation?.reset()
 
     return this
   }

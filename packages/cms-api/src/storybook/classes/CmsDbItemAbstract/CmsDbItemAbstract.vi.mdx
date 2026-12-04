@@ -21,6 +21,7 @@ Lớp `CmsDbItemAbstract` là **Lớp bọc bản ghi thực thể trừu tượ
 
 - `protected data?: TData` — Bản chụp bản ghi thực thể cục bộ.
 - `protected changedData?: Partial<TData>` — Các thay đổi trường chưa lưu được ghi nhận qua `setData()`.
+- `protected relation?: CmsDbRelation` — Trình hỗ trợ tải và lưu đệm liên kết được khởi tạo lười (lazy).
 
 ### Hàm khởi tạo
 
@@ -117,7 +118,7 @@ item.setData({
 
 #### `reset`
 
-Đặt lại cả bản chụp bản ghi cục bộ (`data`) và các thay đổi chưa lưu (`changedData`) về `undefined`.
+Đặt lại bản chụp bản ghi cục bộ (`data`), các thay đổi chưa lưu (`changedData`) và bộ nhớ đệm danh sách liên kết (`this.relation?.reset()`).
 
 **Tham số:** Không có.
 
@@ -194,7 +195,7 @@ const exists = await item.existsInDatabase()
 
 #### `load`
 
-Tải bản ghi thực thể theo `id` nguyên dương từ CSDL qua `CmsDbQuery.findOne()`, thay thế `data` và xóa `changedData`. Gọi `reset()` không truy vấn khi `id` không hợp lệ. Khi truy vấn gặp lỗi, `data` và `changedData` hiện tại được giữ nguyên.
+Tải bản ghi thực thể theo `id` nguyên dương từ CSDL qua `CmsDbQuery.findOne()`, thay thế `data`, xóa `changedData` và đặt lại bộ nhớ đệm danh sách liên kết (`this.relation?.reset()`). Gọi `reset()` không truy vấn khi `id` không hợp lệ. Khi truy vấn gặp lỗi, `data`, `changedData` và bộ nhớ đệm liên kết hiện tại vẫn được giữ nguyên.
 
 **Tham số:**
 - `id: number` — Định danh bản ghi nguyên dương.
@@ -295,6 +296,25 @@ Trả về danh sách cột bị cấm hiện hành theo trạng thái bản ghi
 
 ```typescript
 const forbidden = this.getForbiddenColumns()
+```
+
+#### `getRelation`
+
+Trả về trình hỗ trợ `CmsDbRelation` được khởi tạo lười gắn với `() => this.getId()`, `this.databaseInstance` và `this.errorGroup` để tải và lưu đệm danh sách thực thể liên quan qua bảng trung gian.
+
+**Tham số:** Không có.
+
+**Trả về:** `CmsDbRelation` — Thực thể trình hỗ trợ liên kết được khởi tạo lười.
+
+```typescript
+const relatedItems = await this.getRelation().getItems({
+  key: 'permissions',
+  relationTable: rolePermissions,
+  sourceColumn: rolePermissions.roleId,
+  targetColumn: rolePermissions.permissionId,
+  targetTable: permissions,
+  ItemClass: CmsPermissionItem
+})
 ```
 
 #### `getWhereId`
