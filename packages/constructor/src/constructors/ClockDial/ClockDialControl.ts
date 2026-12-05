@@ -11,8 +11,10 @@ import type { ClockDialProps } from './props'
 
 /**
  * Class for managing keyboard navigation and step control for the ClockDial component.
+ * Handles clockwise/counterclockwise stepping, Home/End edge navigation, initial value selection, and snapping from disabled values.
  *
  * Класс для управления клавиатурной навигацией и шагами для компонента ClockDial.
+ * Обрабатывает пошаговый переход по/против часовой стрелки, навигацию Home/End, выбор начального значения и привязку к ближайшей доступной метке.
  */
 export class ClockDialControl {
   /**
@@ -39,10 +41,7 @@ export class ClockDialControl {
    * Уменьшает значение часов на один шаг против часовой стрелки.
    */
   readonly decrease = (): void => {
-    if (
-      !this.enabled().isEnabled
-      || this.props.clock
-    ) {
+    if (!this.isInteractive()) {
       return
     }
 
@@ -55,10 +54,7 @@ export class ClockDialControl {
    * Увеличивает значение часов на один шаг по часовой стрелке.
    */
   readonly increase = (): void => {
-    if (
-      !this.enabled().isEnabled
-      || this.props.clock
-    ) {
+    if (!this.isInteractive()) {
       return
     }
 
@@ -72,10 +68,7 @@ export class ClockDialControl {
    * @param isEnd flag indicating last mark (true) or first mark (false) / флаг последней метки (true) или первой метки (false)
    */
   readonly toEdge = (isEnd: boolean): void => {
-    if (
-      !this.enabled().isEnabled
-      || this.props.clock
-    ) {
+    if (!this.isInteractive()) {
       return
     }
 
@@ -92,6 +85,16 @@ export class ClockDialControl {
     if (targetItem) {
       this.updateValue(targetItem.value)
     }
+  }
+
+  /**
+   * Checks whether keyboard/step interaction is allowed in the current component state.
+   *
+   * Проверяет, разрешено ли взаимодействие с клавиатуры и по шагам в текущем состоянии компонента.
+   * @returns true if interactive navigation is enabled / true, если интерактивная навигация доступна
+   */
+  protected isInteractive(): boolean {
+    return this.enabled().isEnabled && !this.props.clock
   }
 
   /**
@@ -118,9 +121,27 @@ export class ClockDialControl {
     isIncrease: boolean,
     length: number
   ): number {
+    if (length <= 0) {
+      return 0
+    }
+
     return isIncrease
       ? (index + 1) % length
       : (index - 1 + length) % length
+  }
+
+  /**
+   * Updates model value and emits input and change events.
+   *
+   * Обновляет значение модели и генерирует события input и change.
+   * @param value numeric value to set / числовое значение для установки
+   */
+  protected updateValue(value: number): void {
+    const emit = this.emit()
+
+    this.value().set(value)
+    emit.emit('input')
+    emit.emit('change')
   }
 
   /**
@@ -211,19 +232,5 @@ export class ClockDialControl {
     }
 
     return true
-  }
-
-  /**
-   * Updates model value and emits input and change events.
-   *
-   * Обновляет значение модели и генерирует события input и change.
-   * @param value numeric value to set / числовое значение для установки
-   */
-  protected updateValue(value: number): void {
-    const emit = this.emit()
-
-    this.value().set(value)
-    emit.emit('input')
-    emit.emit('change')
   }
 }

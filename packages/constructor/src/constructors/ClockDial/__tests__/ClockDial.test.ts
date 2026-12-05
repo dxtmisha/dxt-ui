@@ -13,6 +13,7 @@ const cleanups: Array<() => void> = []
 
 afterEach(() => {
   cleanups.splice(0).reverse().forEach(unmount => unmount())
+  vi.useRealTimers()
 })
 
 describe('ClockDial (Full Component Integration)', () => {
@@ -122,6 +123,7 @@ describe('ClockDial (Full Component Integration)', () => {
     })
 
     // Drag on censor toward index 7 (value 8, center x = 365, y = 115)
+    vi.useFakeTimers()
     const censor = container.querySelector('.d1-clockDial__censor') as HTMLDivElement
     censor.dispatchEvent(new MouseEvent('mousedown', { button: 0, clientX: 365, clientY: 115, bubbles: true }))
     await nextTick()
@@ -129,6 +131,7 @@ describe('ClockDial (Full Component Integration)', () => {
 
     // Move toward index 8 (value 9, center x = 415, y = 115) and cancel via window blur
     window.dispatchEvent(new MouseEvent('mousemove', { clientX: 415, clientY: 115 }))
+    vi.advanceTimersByTime(16)
     await nextTick()
     expect(exposed.getValue()).toBe(9)
 

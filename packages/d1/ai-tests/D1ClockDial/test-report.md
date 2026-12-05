@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1ClockDial`](../../src/components/Ui/ClockDial), [`ClockDial`](../../../constructor/src/constructors/ClockDial), [`DemoClockDialPage.vue`](../../../demo/src/pages/components/DemoClockDialPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-clock-dial`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T05:47:16Z`
+- **Дата тестирования (UTC):** `2026-12-05T16:14:54Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `11 / 11` (`100%`)
 - **Итог:** **11 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 11 сценариев `D1ClockDial` пройдены успешно: SSR-рендер `HTTP 200`, все типы (`12`/`24`/`minute`/`second`), 24 палитры, `clock` + `showTime`, `expose`, узкий `DemoBox` (`278 === 278`) и все 4 вьюпорта (`1440×900`, `768×1024`, `375×812`, `320×568`) работают без переполнения и ошибок консоли.
@@ -20,15 +20,15 @@
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
 | `TC-VIS-001` | Типы циферблата (`12`, `24`, `minute`, `second`) и все 24 палитры | ✅ | Все типы циферблата (`12`, `24`, `60`, `60` меток) и 24 модификатора `.d1-palette--*` рендерятся с квадратной геометрией, корректными углами меток и стрелкой `.d1-clockDial__arrowSelect` без перекрытий. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
-| `TC-VIS-002` | Режим отображения часов (`clock`, `showTime`, частичные стрелки) и обновление времени | ✅ | Стрелки часов, минут и секунд, вариант с `:hour="3"` и форматированное время `show-time` (`12`/`24`) отображаются корректно; `Advance Time` обновляет стрелки и текст без слоя `.d1-clockDial__censor`. | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
+| `TC-VIS-002` | Режим отображения часов (`clock`, `showTime`, частичные стрелки) и обновление времени | ✅ | Стрелки часов, минут и секунд, вариант с `:hour="3"` (`90deg`) и форматированное время `show-time` (`10:15:30`, `18:45`) отображаются корректно; `Advance Time` обновляет время до `11:30:45` (`345.375deg`) без слоя `.d1-clockDial__censor`. | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
 
 ### 2.2 Интерактивность и управление состоянием (`INT`)
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-INT-001` | Выбор значения по клику, перетаскивание и программное управление `v-model` | ✅ | Выбор `9` (`type="12"`) и внутренней метки `20` (`type="24"`), сброс через `undefined` и установка `24h = 0` с выделением внутренней `00` (`--section`) синхронизируются с `v-model` в обе стороны. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
+| `TC-INT-001` | Выбор значения по клику, перетаскивание и программное управление `v-model` | ✅ | Сброс через `undefined` скрывает стрелку и цензор; клик по `9` (`type="12"`) и перетаскивание по цензору до `6` (`Value: 12h: 6`), а также `Set 12h = 9` и `Set 24h = 0` с выделением внутренней `00` (`--section`) синхронизируются с `v-model` в обе стороны. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
 | `TC-INT-002` | Ограничения `min`/`max`/`step` и блокировка `disabled` / `readonly` / `clock` | ✅ | Метки вне `min=3, max=9` отмечены `--disabled` и не выбираются; клики по `disabled`, `readonly` и `clock` игнорируются, счётчик срабатываний остаётся `0`. | ![TC-INT-002](./screenshots/TC-INT-002.png) |
-| `TC-INT-003` | Программное API `expose` (`getValue`, `setValue`, `selectByCoordinates`) | ✅ | Вызовы `setValue(6)`, `setValue(0)`, `setValue(undefined)`, `getValue()` и `selectByCoordinates(bottom)` обновляют модель и вывод: `Expose Output: model: 6 | getValue(): 6`. | — |
+| `TC-INT-003` | Программное API `expose` (`getValue`, `setValue`, `selectByCoordinates`) | ✅ | Вызовы `setValue(6)`, `setValue(0)`, `setValue(undefined)`, `getValue()` и `selectByCoordinates(bottom)` обновляют модель и вывод: `Expose Output: model: 6 | selectByCoordinates() -> {"name":"06","value":6}`. | — |
 | `TC-INT-004` | Жизненный цикл монтирования и размонтирования через `v-if` | ✅ | При размонтировании отображается `Mounted: false`, при повторном монтировании восстанавливаются метки `01`–`12` (`Mounted: true`) без утечек слушателей и предупреждений Vue. | — |
 
 ### 2.3 Граничные случаи и устойчивость (`BND`)
@@ -54,7 +54,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-LOG-001` | События (`input`, `inputLite`, `change`, `changeLite`, `update:*`) и чистота консоли | ✅ | SSR-ответ `HTTP 200` (`hasComponent: true`); события фиксируются корректно (`Event Name: update:modelValue`, `Payload: [6]`); `consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`, `networkErrors: []`. | — |
+| `TC-LOG-001` | События (`input`, `inputLite`, `change`, `changeLite`, `update:*`) и чистота консоли | ✅ | SSR-ответ `HTTP 200` (`hasComponent: true`); события фиксируются корректно (`Event Name: update:modelValue`, `Payload: [6]` и `Event Name: changeLite`, `Payload: [9]`); `consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`, `networkErrors: []`. | — |
 
 ---
 

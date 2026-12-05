@@ -1,7 +1,7 @@
 // ai-none
 
 import { computed, type ComputedRef } from 'vue'
-import { toNumber, type DesignName } from '@dxtmisha/functional'
+import { isNull, toNumber, type DesignName } from '@dxtmisha/functional'
 
 import type { ClockDialMarkItem } from './basicTypes'
 import type { ClockDialProps } from './props'
@@ -18,10 +18,15 @@ const COUNT_24_HOURS = 24
 /** Number of marks for minute/second clock modes / Количество меток для режимов минут и секунд */
 const COUNT_MINUTES_SECONDS = 60
 
+/** Threshold below which mark labels are zero-padded / Порог, ниже которого метки дополняются ведущим нулём */
+const TWO_DIGIT_THRESHOLD = 10
+
 /**
  * Class for managing and generating clock dial items and tick divisions.
+ * Computes division marks, rotation angles, inner section flags, and disabled states for 12h, 24h, minute, and second modes.
  *
  * Класс для управления и генерации элементов циферблата часов и делений.
+ * Вычисляет метки делений, углы поворота, флаги внутренней секции и состояния отключения для режимов 12ч, 24ч, минут и секунд.
  */
 export class ClockDialList {
   /**
@@ -36,11 +41,7 @@ export class ClockDialList {
     protected readonly naming: DesignName
   ) {}
 
-  /**
-   * Computed array of clock dial division marks.
-   *
-   * Вычисляемый массив меток делений циферблата часов.
-   */
+  /** Computed array of clock dial division marks / Вычисляемый массив меток делений циферблата часов */
   readonly marks: ComputedRef<ClockDialMarkItem[]> = computed(() => {
     const items: ClockDialMarkItem[] = []
     const count = this.maxCount
@@ -55,7 +56,7 @@ export class ClockDialList {
       const isZeroValue = index === count && count !== COUNT_12_HOURS
       const value = isZeroValue ? 0 : index
       const valueRotate = `${rotateStep * index}deg`
-      const name = value < 10 ? `0${value}` : `${value}`
+      const name = value < TWO_DIGIT_THRESHOLD ? `0${value}` : `${value}`
       const section = count === COUNT_24_HOURS && (value > COUNT_12_HOURS || value === 0)
       const isStepValid = step <= 1 || ((value - minimum) % step === 0)
       const disabled = isDisabledAll
@@ -122,7 +123,7 @@ export class ClockDialList {
    * @param value numeric value to check / числовое значение для проверки
    * @returns boolean section state / флаг секции
    */
-  isSection(value?: number): boolean {
+  isSection(value?: number | null): boolean {
     const item = this.find(value)
     return Boolean(item?.section)
   }
@@ -134,8 +135,12 @@ export class ClockDialList {
    * @param value numeric value to search / числовое значение для поиска
    * @returns clock dial mark item or undefined / элемент метки циферблата или undefined
    */
-  find(value?: number): ClockDialMarkItem | undefined {
-    if (value === undefined || value === -1) {
+  find(value?: number | null): ClockDialMarkItem | undefined {
+    if (
+      isNull(value)
+      || value === -1
+      || Number.isNaN(value)
+    ) {
       return undefined
     }
 

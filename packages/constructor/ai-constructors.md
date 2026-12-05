@@ -30,12 +30,12 @@ Dependency levels are computed from all direct inter-constructor references acro
 
 ## Level 0 (37) — No Constructor Dependencies
 
-1. `AlertLink`
-2. `Area`
-3. `Arrow`
-4. `Bleed`
-5. `CarouselPagination`
-6. `ClientOnly`
+1. + `AlertLink`
+2. + `Area`
+3. + `Arrow`
+4. + `Bleed`
+5. + `CarouselPagination`
+6. + `ClientOnly`
 7. `ClockDial`
 8. `ClockPeriod`
 9. `ComponentOutlet`

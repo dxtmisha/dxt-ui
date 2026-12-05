@@ -111,6 +111,11 @@ const onInputEvent = (eventItem: ClockDialEventItem, value: number): void => {
 const onChangeEvent = (eventItem: ClockDialEventItem, value: number): void => {
   recordEvent('change', { eventItem, value })
 }
+
+const onUpdateModelValue = (value: number): void => {
+  valueEvent.value = value
+  recordEvent('update:modelValue', value)
+}
 </script>
 
 <template>
@@ -339,7 +344,7 @@ const onChangeEvent = (eventItem: ClockDialEventItem, value: number): void => {
         <div ref="dialContainerRef" class="demo-clock-dial-page__card">
           <D1ClockDial
             ref="dialRef"
-            v-model="valueEvent"
+            :model-value="valueEvent"
             data-testid="demo-clock-dial-events"
             type="24"
             aria-label="Event tracking 24-hour dial"
@@ -347,7 +352,7 @@ const onChangeEvent = (eventItem: ClockDialEventItem, value: number): void => {
             @input-lite="(value) => recordEvent('inputLite', value)"
             @change="onChangeEvent"
             @change-lite="(value) => recordEvent('changeLite', value)"
-            @update:model-value="(value) => recordEvent('update:modelValue', value)"
+            @update:model-value="onUpdateModelValue"
             @update:value="(value) => recordEvent('update:value', value)"
           />
         </div>

@@ -8,8 +8,10 @@ import type { ClockDialProps } from './props'
 
 /**
  * Class for managing element hit-testing, coordinate calculations, and item selection.
+ * Tracks rendered mark DOM elements and resolves the nearest enabled clock division from pointer coordinates.
  *
  * Класс для управления проверкой попадания в элементы, вычислениями координат и выбором элементов.
+ * Отслеживает DOM-элементы делений и определяет ближайшую доступную метку циферблата по координатам указателя.
  */
 export class ClockDialSelect {
   /** Map of rendered item DOM elements / Карта отрендеренных DOM-элементов делений */
@@ -84,6 +86,8 @@ export class ClockDialSelect {
       !this.enabled().isEnabled
       || this.props.clock
       || this.itemElements.size === 0
+      || !Number.isFinite(clientX)
+      || !Number.isFinite(clientY)
     ) {
       return null
     }
@@ -125,12 +129,13 @@ export class ClockDialSelect {
       }
     }
 
+    if (!closestItem) {
+      return null
+    }
+
     const model = this.model()
 
-    if (
-      closestItem
-      && closestItem.value !== model.get()
-    ) {
+    if (closestItem.value !== model.get()) {
       model.set(closestItem.value)
       return closestItem
     }

@@ -10,8 +10,10 @@ import type { ClockDialProps } from './props'
 
 /**
  * Class for managing event emissions for ClockDial.
+ * Assembles payload metadata from current clock value and mark item, and dispatches `input`/`inputLite` or `change`/`changeLite` events.
  *
  * Класс для управления отправкой событий для ClockDial.
+ * Формирует данные полезной нагрузки из текущего значения часов и элемента метки и отправляет события `input`/`inputLite` или `change`/`changeLite`.
  */
 export class ClockDialEmit {
   /**
@@ -37,6 +39,10 @@ export class ClockDialEmit {
    * @param eventType type of event to emit ('input' or 'change') / тип испускаемого события ('input' или 'change')
    */
   emit(eventType: 'input' | 'change' = 'input'): void {
+    if (!this.emits) {
+      return
+    }
+
     const currentValue = this.value().value
     const currentItem = this.list().find(currentValue)
 
@@ -47,11 +53,11 @@ export class ClockDialEmit {
     }
 
     if (eventType === 'input') {
-      this.emits?.('input', eventItem, currentValue)
-      this.emits?.('inputLite', currentValue)
+      this.emits('input', eventItem, currentValue)
+      this.emits('inputLite', currentValue)
     } else if (eventType === 'change') {
-      this.emits?.('change', eventItem, currentValue)
-      this.emits?.('changeLite', currentValue)
+      this.emits('change', eventItem, currentValue)
+      this.emits('changeLite', currentValue)
     }
   }
 }

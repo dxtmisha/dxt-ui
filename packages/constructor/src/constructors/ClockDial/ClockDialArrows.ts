@@ -18,8 +18,10 @@ const SECONDS_PER_HOUR = 3600
 
 /**
  * Class for calculating clock hands (arrows) rotations and styles.
+ * Generates CSS rotation custom properties for hour, minute, second, and selection pointer hands based on current time values.
  *
  * Класс для вычисления поворотов и стилей стрелок часов.
+ * Генерирует CSS-переменные поворота для часовой, минутной, секундной стрелок и стрелки выбранного значения.
  */
 export class ClockDialArrows {
   /**
@@ -56,9 +58,7 @@ export class ClockDialArrows {
         rotateDegrees += (FULL_CIRCLE_DEGREES / HOURS_PER_DIAL / SECONDS_PER_HOUR) * valueItem.second
       }
 
-      return {
-        [this.naming.getStyle('arrowRotate')]: `${rotateDegrees}deg`
-      }
+      return this.getStyle(rotateDegrees)
     }
 
     return {}
@@ -80,9 +80,7 @@ export class ClockDialArrows {
         rotateDegrees += (FULL_CIRCLE_DEGREES / SECONDS_PER_HOUR) * valueItem.second
       }
 
-      return {
-        [this.naming.getStyle('arrowRotate')]: `${rotateDegrees}deg`
-      }
+      return this.getStyle(rotateDegrees)
     }
 
     return {}
@@ -98,11 +96,7 @@ export class ClockDialArrows {
     const valueItem = this.value()
 
     if (valueItem.isSecondVisible()) {
-      const rotateDegrees = (FULL_CIRCLE_DEGREES / UNITS_PER_ROTATION) * valueItem.second
-
-      return {
-        [this.naming.getStyle('arrowRotate')]: `${rotateDegrees}deg`
-      }
+      return this.getStyle((FULL_CIRCLE_DEGREES / UNITS_PER_ROTATION) * valueItem.second)
     }
 
     return {}
@@ -118,13 +112,22 @@ export class ClockDialArrows {
     const valueItem = this.value()
 
     if (valueItem.isArrowSelectVisible()) {
-      const rotateDegrees = this.list().rotate * valueItem.value
-
-      return {
-        [this.naming.getStyle('arrowRotate')]: `${rotateDegrees}deg`
-      }
+      return this.getStyle(this.list().rotate * valueItem.value)
     }
 
     return {}
+  }
+
+  /**
+   * Builds a CSS rotation style dictionary for a clock hand.
+   *
+   * Формирует словарь CSS-стилей поворота для стрелки часов.
+   * @param rotateDegrees rotation angle in degrees / угол поворота в градусах
+   * @returns CSS style dictionary / словарь CSS стилей
+   */
+  protected getStyle(rotateDegrees: number): ConstrStyles {
+    return {
+      [this.naming.getStyle('arrowRotate')]: `${rotateDegrees}deg`
+    }
   }
 }

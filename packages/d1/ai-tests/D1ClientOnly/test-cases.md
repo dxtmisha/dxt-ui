@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/ClientOnly` (`packages/constructor/src/constructors/ClientOnly`, `packages/demo/src/pages/components/DemoClientOnlyPage.vue`)
 - **Целевой URL**: `http://localhost:3000/component-client-only`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление**: `2026-12-05`
 - **Всего тест-кейсов**: `10`
 
 ---

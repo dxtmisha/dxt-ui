@@ -74,6 +74,200 @@ export class ClockDialDesign<
   }
 
   /**
+   * Renders interactive censor drag overlay.
+   *
+   * Рендерит интерактивный слой перетаскивания (цензор).
+   * @returns VNode[] array of elements / массив элементов VNode
+   */
+  readonly renderCensor = (): VNode[] => {
+    if (this.item.i('value').isSelectVisible()) {
+      return [
+        h('div', {
+          class: this.classes?.value.censor,
+          ...AriaStaticInclude.hidden(),
+          onMousedown: this.item.onStart,
+          onTouchstart: this.item.onStart
+        })
+      ]
+    }
+
+    return []
+  }
+
+  /**
+   * Renders custom dial slot container.
+   *
+   * Рендерит контейнер пользовательского слота циферблата.
+   * @returns VNode[] array of elements / массив элементов VNode
+   */
+  readonly renderDial = (): VNode[] => {
+    const valueItem = this.item.i('value')
+    const content = this.initSlot('default')
+      ?? (valueItem.isTextVisible() ? valueItem.text : undefined)
+
+    return [
+      h(
+        'div',
+        this.getKeyClass('dial'),
+        content
+      )
+    ]
+  }
+
+  /**
+   * Renders clock hands (arrows) container and active arrows.
+   *
+   * Рендерит контейнер стрелок часов и активные стрелки.
+   * @returns VNode[] array of elements / массив элементов VNode
+   */
+  readonly renderInfo = (): VNode[] => {
+    const children: VNode[] = []
+    const valueItem = this.item.i('value')
+
+    if (valueItem.isArrowSelectVisible()) {
+      children.push(
+        h('span', {
+          class: [
+            this.classes?.value.arrow,
+            this.classes?.value.arrowSelect
+          ],
+          style: this.item.i('arrows').styleSelect
+        })
+      )
+    } else if (this.props.clock) {
+      if (valueItem.isHourVisible()) {
+        children.push(
+          h('span', {
+            class: [
+              this.classes?.value.arrow,
+              this.classes?.value.arrowHour
+            ],
+            style: this.item.i('arrows').styleHour
+          })
+        )
+      }
+
+      if (valueItem.isMinuteVisible()) {
+        children.push(
+          h('span', {
+            class: [
+              this.classes?.value.arrow,
+              this.classes?.value.arrowMinute
+            ],
+            style: this.item.i('arrows').styleMinute
+          })
+        )
+      }
+
+      if (valueItem.isSecondVisible()) {
+        children.push(
+          h('span', {
+            class: [
+              this.classes?.value.arrow,
+              this.classes?.value.arrowSecond
+            ],
+            style: this.item.i('arrows').styleSecond
+          })
+        )
+      }
+    }
+
+    return [
+      h(
+        'div',
+        {
+          ...this.getKeyClass('info'),
+          ...AriaStaticInclude.hidden()
+        },
+        children
+      )
+    ]
+  }
+
+  /**
+   * Renders the list of clock numbers and divisions.
+   *
+   * Рендерит список чисел и делений циферблата часов.
+   * @returns VNode[] array of elements / массив элементов VNode
+   */
+  readonly renderList = (): VNode[] => {
+    const items = this.item.i('list').marks.value
+    const valueItem = this.item.i('value')
+    const isSelectVisible = valueItem.isSelectVisible()
+    const selectedValue = isSelectVisible ? valueItem.value : undefined
+    const valueClass = this.classes?.value.value
+
+    if (this.item.hasInstance('select')) {
+      this.item.i('select').reset()
+    }
+
+    const children = items.map((item: ClockDialMarkItem, index: number) => {
+      const isSelected = isSelectVisible && item.value === selectedValue
+      const content = this.slots?.item
+        ? this.initSlot('item', undefined, { item })
+        : item.name
+
+      return h(
+        'span',
+        {
+          'key': `${item.value}-${index}`,
+          'class': valueClass
+            ? {
+                [valueClass]: true,
+                [`${valueClass}--selected`]: isSelected,
+                [`${valueClass}--disabled`]: item.disabled
+              }
+            : undefined,
+          'data-value': item.value,
+          'style': item.style,
+          'onClick': item.disabled || this.props.clock ? undefined : this.item.onClick
+        },
+        [
+          h(
+            'span',
+            {
+              ref: (element: Element | ComponentPublicInstance | null) => {
+                this.item.callInstance(
+                  'select',
+                  selectItem => selectItem.setElement(
+                    index,
+                    isDomRuntime() && element instanceof HTMLElement ? element : null
+                  )
+                )
+              },
+              class: this.classes?.value.name
+            },
+            content
+          )
+        ]
+      )
+    })
+
+    return [
+      h(
+        'div',
+        this.getKeyClass('list'),
+        children
+      )
+    ]
+  }
+
+  /**
+   * Renders center pin point of clock dial.
+   *
+   * Рендерит центральную точку циферблата часов.
+   * @returns VNode[] array of elements / массив элементов VNode
+   */
+  readonly renderPoint = (): VNode[] => {
+    return [
+      h('div', {
+        ...this.getKeyClass('point'),
+        ...AriaStaticInclude.hidden()
+      })
+    ]
+  }
+
+  /**
    * Initialization of exposed properties.
    *
    * Инициализация экспонируемых свойств.
@@ -154,199 +348,5 @@ export class ClockDialDesign<
       ),
       children
     )
-  }
-
-  /**
-   * Renders the list of clock numbers and divisions.
-   *
-   * Рендерит список чисел и делений циферблата часов.
-   * @returns VNode[] array of elements / массив элементов VNode
-   */
-  readonly renderList = (): VNode[] => {
-    const items = this.item.i('list').marks.value
-    const valueItem = this.item.i('value')
-    const isSelectVisible = valueItem.isSelectVisible()
-    const selectedValue = isSelectVisible ? valueItem.value : undefined
-    const valueClass = this.classes?.value.value
-
-    if (this.item.hasInstance('select')) {
-      this.item.i('select').reset()
-    }
-
-    const children = items.map((item: ClockDialMarkItem, index: number) => {
-      const isSelected = isSelectVisible && item.value === selectedValue
-      const content = this.slots?.item
-        ? this.initSlot('item', undefined, { item })
-        : item.name
-
-      return h(
-        'span',
-        {
-          'key': `${item.value}-${index}`,
-          'class': valueClass
-            ? {
-                [valueClass]: true,
-                [`${valueClass}--selected`]: isSelected,
-                [`${valueClass}--disabled`]: item.disabled
-              }
-            : undefined,
-          'data-value': item.value,
-          'style': item.style,
-          'onClick': item.disabled || this.props.clock ? undefined : this.item.onClick
-        },
-        [
-          h(
-            'span',
-            {
-              ref: (element: Element | ComponentPublicInstance | null) => {
-                this.item.callInstance(
-                  'select',
-                  selectItem => selectItem.setElement(
-                    index,
-                    isDomRuntime() && element instanceof HTMLElement ? element : null
-                  )
-                )
-              },
-              class: this.classes?.value.name
-            },
-            content
-          )
-        ]
-      )
-    })
-
-    return [
-      h(
-        'div',
-        this.getKeyClass('list'),
-        children
-      )
-    ]
-  }
-
-  /**
-   * Renders clock hands (arrows) container and active arrows.
-   *
-   * Рендерит контейнер стрелок часов и активные стрелки.
-   * @returns VNode[] array of elements / массив элементов VNode
-   */
-  readonly renderInfo = (): VNode[] => {
-    const children: VNode[] = []
-    const valueItem = this.item.i('value')
-
-    if (valueItem.isArrowSelectVisible()) {
-      children.push(
-        h('span', {
-          class: [
-            this.classes?.value.arrow,
-            this.classes?.value.arrowSelect
-          ],
-          style: this.item.i('arrows').styleSelect
-        })
-      )
-    } else if (this.props.clock) {
-      if (valueItem.isHourVisible()) {
-        children.push(
-          h('span', {
-            class: [
-              this.classes?.value.arrow,
-              this.classes?.value.arrowHour
-            ],
-            style: this.item.i('arrows').styleHour
-          })
-        )
-      }
-
-      if (valueItem.isMinuteVisible()) {
-        children.push(
-          h('span', {
-            class: [
-              this.classes?.value.arrow,
-              this.classes?.value.arrowMinute
-            ],
-            style: this.item.i('arrows').styleMinute
-          })
-        )
-      }
-
-      if (valueItem.isSecondVisible()) {
-        children.push(
-          h('span', {
-            class: [
-              this.classes?.value.arrow,
-              this.classes?.value.arrowSecond
-            ],
-            style: this.item.i('arrows').styleSecond
-          })
-        )
-      }
-    }
-
-    return [
-      h(
-        'div',
-        {
-          ...this.getKeyClass('info'),
-          ...AriaStaticInclude.hidden()
-        },
-        children
-      )
-    ]
-  }
-
-  /**
-   * Renders center pin point of clock dial.
-   *
-   * Рендерит центральную точку циферблата часов.
-   * @returns VNode[] array of elements / массив элементов VNode
-   */
-  readonly renderPoint = (): VNode[] => {
-    return [
-      h('div', {
-        ...this.getKeyClass('point'),
-        ...AriaStaticInclude.hidden()
-      })
-    ]
-  }
-
-  /**
-   * Renders custom dial slot container.
-   *
-   * Рендерит контейнер пользовательского слота циферблата.
-   * @returns VNode[] array of elements / массив элементов VNode
-   */
-  readonly renderDial = (): VNode[] => {
-    const valueItem = this.item.i('value')
-    const content = this.initSlot('default')
-      ?? (valueItem.isTextVisible() ? valueItem.text : undefined)
-
-    return [
-      h(
-        'div',
-        this.getKeyClass('dial'),
-        content
-      )
-    ]
-  }
-
-  /**
-   * Renders interactive censor drag overlay.
-   *
-   * Рендерит интерактивный слой перетаскивания (цензор).
-   * @returns VNode[] array of elements / массив элементов VNode
-   */
-  readonly renderCensor = (): VNode[] => {
-    if (this.item.i('value').isSelectVisible()) {
-      return [
-        h('div', {
-          class: this.classes?.value.censor,
-          ...AriaStaticInclude.hidden(),
-          onMousedown: this.item.onStart,
-          onTouchstart: this.item.onStart
-        })
-      ]
-    }
-
-    return []
   }
 }

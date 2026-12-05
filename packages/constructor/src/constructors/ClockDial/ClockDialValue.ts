@@ -5,10 +5,15 @@ import { GeoIntl, isNull, toNumber } from '@dxtmisha/functional'
 import type { ModelValueInclude } from '../../classes/ModelValueInclude'
 import type { ClockDialProps } from './props'
 
+/** Reference year for constructing local time formatting Date / Базовый год для создания локального объекта Date при форматировании времени */
+const REFERENCE_YEAR = 1970
+
 /**
  * Class for managing time values (hour, minute, second, selected value) for ClockDial.
+ * Provides visibility checks for clock hands and center text, localized time formatting for ARIA, and model value updates.
  *
  * Класс для управления значениями времени (час, минута, секунда, выбранное значение) для ClockDial.
+ * Обеспечивает проверки видимости стрелок и центрального текста, локализованное форматирование времени для ARIA и обновление значения модели.
  */
 export class ClockDialValue {
   /**
@@ -30,7 +35,7 @@ export class ClockDialValue {
    * @returns hour value / значение часа
    */
   get hour(): number {
-    return this.props.hour ?? 0
+    return toNumber(this.props.hour)
   }
 
   /**
@@ -40,7 +45,7 @@ export class ClockDialValue {
    * @returns minute value / значение минуты
    */
   get minute(): number {
-    return this.props.minute ?? 0
+    return toNumber(this.props.minute)
   }
 
   /**
@@ -50,7 +55,7 @@ export class ClockDialValue {
    * @returns second value / значение секунды
    */
   get second(): number {
-    return this.props.second ?? 0
+    return toNumber(this.props.second)
   }
 
   /**
@@ -60,7 +65,7 @@ export class ClockDialValue {
    * @returns formatted time string / форматированная строка времени
    */
   get text(): string {
-    const date = new Date(1970, 0, 1, this.hour, this.minute, this.second)
+    const date = new Date(REFERENCE_YEAR, 0, 1, this.hour, this.minute, this.second)
 
     return new GeoIntl().date(
       date,
@@ -97,7 +102,7 @@ export class ClockDialValue {
    * @returns boolean visibility / флаг видимости
    */
   isHourVisible(): boolean {
-    return !isNull(this.props.hour)
+    return !isNull(this.props.hour) && !Number.isNaN(this.props.hour)
   }
 
   /**
@@ -107,7 +112,7 @@ export class ClockDialValue {
    * @returns boolean visibility / флаг видимости
    */
   isMinuteVisible(): boolean {
-    return !isNull(this.props.minute)
+    return !isNull(this.props.minute) && !Number.isNaN(this.props.minute)
   }
 
   /**
@@ -117,7 +122,7 @@ export class ClockDialValue {
    * @returns boolean visibility / флаг видимости
    */
   isSecondVisible(): boolean {
-    return !isNull(this.props.second)
+    return !isNull(this.props.second) && !Number.isNaN(this.props.second)
   }
 
   /**
@@ -127,7 +132,11 @@ export class ClockDialValue {
    * @returns boolean visibility / флаг видимости
    */
   isSelectVisible(): boolean {
-    return !this.props.clock && !isNull(this.model().get())
+    const modelValue = this.model().get()
+
+    return !this.props.clock
+      && !isNull(modelValue)
+      && !Number.isNaN(modelValue)
   }
 
   /**

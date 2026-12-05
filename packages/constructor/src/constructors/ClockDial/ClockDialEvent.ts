@@ -8,6 +8,7 @@ import {
   isDomRuntime,
   isFilled
 } from '@dxtmisha/functional'
+import type { ImageCoordinator } from '@dxtmisha/functional-basic'
 
 import type { EnabledInclude } from '../../classes/EnabledInclude'
 import type { ModelValueInclude } from '../../classes/ModelValueInclude'
@@ -19,8 +20,10 @@ import type { ClockDialProps } from './props'
 
 /**
  * Class for managing user pointer, touch, and keyboard interactions on the ClockDial component.
+ * Coordinates click selection, keyboard navigation with IME composition guard, frame-coalesced pointer/touch drag tracking, and lifecycle listener cleanup.
  *
  * Класс для управления взаимодействием пользователя с помощью указателя, касания и клавиатуры на компоненте ClockDial.
+ * Координирует выбор кликом, навигацию с клавиатуры с защитой от IME-композиции, коалесцированное по кадрам отслеживание перетаскивания и очистку слушателей жизненного цикла.
  */
 export class ClockDialEvent extends DesignLifecycleAbstract {
   /** Flag indicating that value was modified during current drag session / Флаг, указывающий на изменение значения во время текущей сессии перетаскивания */
@@ -28,6 +31,9 @@ export class ClockDialEvent extends DesignLifecycleAbstract {
 
   /** Flag indicating active pointer drag interaction / Флаг активности взаимодействия перетаскивания */
   protected isDragging = false
+
+  /** Latest pointer coordinates queued for the next animation frame / Последние координаты указателя в очереди на следующий кадр анимации */
+  protected pendingClient?: ImageCoordinator
 
   /**
    * Constructor.
@@ -67,11 +73,12 @@ export class ClockDialEvent extends DesignLifecycleAbstract {
   }
 
   /**
-   * Cleanup lifecycle listeners and drag state on unmount.
+   * Cleanup lifecycle listeners, pending animation frames, and drag state on unmount.
    *
-   * Очищает слушатели жизненного цикла и состояние перетаскивания при размонтировании.
+   * Очищает слушатели жизненного цикла, ожидающие кадры анимации и состояние перетаскивания при размонтировании.
    */
   override readonly onUnmounted = (): void => {
+    this.cancelMoveFrame()
     this.isDragging = false
     this.isChanged = false
     this.stopListeners()
@@ -84,19 +91,17 @@ export class ClockDialEvent extends DesignLifecycleAbstract {
    * @param event native mouse event / нативное событие мыши
    */
   readonly onClick = (event: MouseEvent): void => {
-    if (
-      !this.enabled().isEnabled
-      || this.props.clock
-    ) {
+    if (!this.isInteractive()) {
       return
     }
 
     this.element.value?.focus()
 
-    const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-value]')
-    const rawValue = target?.dataset?.value
+    const eventTarget = isDomRuntime() && event.target instanceof Element ? event.target : null
+    const target = eventTarget?.closest<HTMLElement>('[data-value]')
+    const rawValue = target?.dataset.value
 
-    if (isFilled(rawValue)) {
+    if (isFilled(rawValue, true)) {
       const value = Number(rawValue)
 
       if (!Number.isNaN(value)) {
@@ -124,8 +129,7 @@ export class ClockDialEvent extends DesignLifecycleAbstract {
   readonly onKeydown = (event: KeyboardEvent): void => {
     if (
       event.isComposing
-      || !this.enabled().isEnabled
-      || this.props.clock
+      || !this.isInteractive()
     ) {
       return
     }
@@ -162,8 +166,7 @@ export class ClockDialEvent extends DesignLifecycleAbstract {
    */
   readonly onStart = (event: MouseEvent | TouchEvent): void => {
     if (
-      !this.enabled().isEnabled
-      || this.props.clock
+      !this.isInteractive()
       || ('button' in event && event.button !== 0)
     ) {
       return
@@ -175,11 +178,83 @@ export class ClockDialEvent extends DesignLifecycleAbstract {
       event.preventDefault()
     }
 
-    this.isDragging = true
-    this.isChanged = false
+    if (this.isDragging) {
+      this.cancelMoveFrame()
+      this.stopListeners()
+    } else {
+      this.isChanged = false
+    }
 
-    this.updateByCoordinates(event)
-    this.startListeners()
+    this.isDragging = true
+
+    this.updateByCoordinates(getMouseClient(event))
+
+    if (this.isDragging) {
+      this.startListeners()
+    }
+  }
+
+  /**
+   * Checks whether user pointer and keyboard interactions are allowed in the current state.
+   *
+   * Проверяет, разрешены ли взаимодействия с указателем и клавиатурой в текущем состоянии.
+   * @returns true if interactions are enabled / true, если взаимодействия активны
+   */
+  protected isInteractive(): boolean {
+    return this.enabled().isEnabled && !this.props.clock
+  }
+
+  /**
+   * Updates selected clock value and emits input event by pointer coordinates.
+   *
+   * Обновляет выбранное значение часов и генерирует событие input по координатам указателя.
+   * @param client pointer coordinates / координаты указателя
+   */
+  protected updateByCoordinates(client: ImageCoordinator): void {
+    const selectedItem = this.select().selectByCoordinates(client.x, client.y)
+
+    if (selectedItem) {
+      this.isChanged = true
+      this.emit().emit('input')
+    }
+  }
+
+  /**
+   * Cancels any pending animation frame without applying queued coordinates.
+   *
+   * Отменяет ожидающий кадр анимации без применения накопленных координат.
+   */
+  protected cancelMoveFrame(): void {
+    this.stopAnimationFrame()
+    this.pendingClient = undefined
+  }
+
+  /**
+   * Flushes queued pointer coordinates for the active animation frame.
+   *
+   * Применяет отложенные координаты указателя для активного кадра анимации.
+   */
+  protected readonly flushMove = (): void => {
+    const client = this.pendingClient
+    this.pendingClient = undefined
+
+    if (!client || !this.isDragging) {
+      return
+    }
+
+    this.updateByCoordinates(client)
+  }
+
+  /**
+   * Cancels pending animation frame and synchronously applies the last queued coordinates.
+   *
+   * Отменяет ожидающий кадр анимации и синхронно применяет последние накопленные координаты.
+   */
+  protected flushPendingMove(): void {
+    if (this.animationFrameStops?.length) {
+      this.stopAnimationFrame()
+      this.flushMove()
+    }
   }
 
   /**
@@ -189,25 +264,48 @@ export class ClockDialEvent extends DesignLifecycleAbstract {
    */
   protected readonly onPointerEnd = (): void => {
     if (this.isDragging) {
+      this.flushPendingMove()
       this.isDragging = false
       this.stopListeners()
 
       if (this.isChanged) {
-        this.emit().emit('change')
         this.isChanged = false
+        this.emit().emit('change')
       }
     }
   }
 
   /**
-   * Global pointer move event listener during drag.
+   * Global pointer move event listener during drag, coalesced per animation frame.
    *
-   * Глобальный слушатель перемещения указателя во время перетаскивания.
+   * Глобальный слушатель перемещения указателя во время перетаскивания с коалесцированием по кадрам анимации.
    * @param event mouse or touch event / событие мыши или касания
    */
   protected readonly onPointerMove = (event: MouseEvent | TouchEvent): void => {
     if (this.isDragging) {
-      this.updateByCoordinates(event)
+      if (event.type === 'touchmove' && event.cancelable) {
+        event.preventDefault()
+      }
+
+      this.scheduleMove(getMouseClient(event))
+    }
+  }
+
+  /**
+   * Queues pointer coordinates update for the next animation frame.
+   *
+   * Ставит обновление координат указателя в очередь на следующий кадр анимации.
+   * @param client pointer coordinates / координаты указателя
+   */
+  protected scheduleMove(client: ImageCoordinator): void {
+    this.pendingClient = client
+
+    if (!this.animationFrameStops?.length) {
+      if (typeof requestAnimationFrame === 'function') {
+        this.startAnimationFrame(this.flushMove, true)
+      } else {
+        this.flushMove()
+      }
     }
   }
 
@@ -247,21 +345,5 @@ export class ClockDialEvent extends DesignLifecycleAbstract {
     window.removeEventListener('touchcancel', this.onPointerEnd)
     window.removeEventListener('pointercancel', this.onPointerEnd)
     window.removeEventListener('blur', this.onPointerEnd)
-  }
-
-  /**
-   * Updates selected clock value and emits input event by pointer event coordinates.
-   *
-   * Обновляет выбранное значение часов и генерирует событие input по координатам события указателя.
-   * @param event native mouse or touch event / нативное событие мыши или касания
-   */
-  protected updateByCoordinates(event: MouseEvent | TouchEvent): void {
-    const { x, y } = getMouseClient(event)
-    const selectedItem = this.select().selectByCoordinates(x, y)
-
-    if (selectedItem) {
-      this.isChanged = true
-      this.emit().emit('input')
-    }
   }
 }

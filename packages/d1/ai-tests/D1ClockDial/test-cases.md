@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/ClockDial` (`packages/constructor/src/constructors/ClockDial`, `packages/demo/src/pages/components/DemoClockDialPage.vue`)
 - **Целевой URL**: `http://localhost:3000/component-clock-dial`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление**: `2026-12-05`
 - **Всего тест-кейсов**: `11`
 
 ---
