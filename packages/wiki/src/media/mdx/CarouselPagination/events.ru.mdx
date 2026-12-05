@@ -24,18 +24,18 @@ const handleChange = (selected) => {
 
 ### `click`
 
-Стандартное событие клика, срабатывающее при нажатии на индикатор пагинации (буллет или линию). Передает оригинальное DOM-событие мыши и индекс выбранного слайда.
+Стандартное событие клика, пробрасываемое из `CarouselPaginationItem` через `EventClickInclude` при нажатии на индикатор пагинации. Передает оригинальное DOM-событие мыши и структурированный объект `EventClickValue`.
 
 **Параметры:**
 - `event: MouseEvent` — оригинальное DOM-событие клика мыши
-- `selected: number` — индекс слайда, по которому кликнули (начиная с 1)
+- `value: EventClickValue` — структурированные данные (`{ type, value, detail }`), где `value` — индекс слайда (начиная с 1)
 
 <Source
     code={`
 <script setup>
-const handleClick = (event, selected) => {
+const handleClick = (event, payload) => {
   console.log('DOM событие:', event)
-  console.log('Индекс выбранного слайда:', selected)
+  console.log('Индекс выбранного слайда:', payload.value)
 }
 </script>
 
@@ -48,21 +48,21 @@ const handleClick = (event, selected) => {
 
 ### `clickLite`
 
-Облегченная версия события клика. Срабатывает при нажатии на индикатор пагинации, передавая только индекс выбранного слайда без нативного DOM-события.
+Облегченная версия события клика, пробрасываемая через `EventClickInclude`. Срабатывает при нажатии на индикатор пагинации, передавая только структурированный объект `EventClickValue` без нативного DOM-события.
 
 **Параметры:**
-- `selected: number` — индекс слайда, по которому кликнули (начиная с 1)
+- `value: EventClickValue` — структурированные данные (`{ type, value, detail }`), где `value` — индекс слайда (начиная с 1)
 
 <Source
     code={`
 <script setup>
-const handleClickLite = (selected) => {
-  console.log('Индекс выбранного слайда:', selected)
+const handleClickLite = (payload) => {
+  console.log('Индекс выбранного слайда:', payload.value)
 }
 </script>
 
 <template>
-  <CarouselPagination :count="5" @clickLite="handleClickLite" />
+  <CarouselPagination :count="5" @click-lite="handleClickLite" />
 </template>
   `}
     language="html"

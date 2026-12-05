@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, reactive, ref } from 'vue'
 import { type ConstrEmit, DesignName } from '@dxtmisha/functional'
 
+import { EventClickInclude } from '../../../classes/EventClickInclude'
 import { ModelInclude } from '../../../classes/ModelInclude'
 import { TextInclude } from '../../../classes/TextInclude'
 import {
@@ -63,6 +64,7 @@ describe('CarouselPagination (orchestrator unit)', () => {
 
       expect(instance.hasInstance('carouselPaginationItem')).toBe(false)
       expect(instance.hasInstance('dynamic')).toBe(false)
+      expect(instance.hasInstance('event')).toBe(false)
       expect(instance.hasInstance('focus')).toBe(false)
       expect(instance.hasInstance('items')).toBe(false)
       expect(instance.hasInstance('model')).toBe(false)
@@ -71,7 +73,7 @@ describe('CarouselPagination (orchestrator unit)', () => {
     })
 
     it('should skip carouselPaginationItem allocation when count is 0 or mode is non-item', () => {
-      const { instance: zeroCount } = createInstance({ count: 0, type: 'bullets' })
+      const { instance: zeroCount } = createInstance({ count: 0, type: 'bullet' })
       expect(zeroCount.callInstance('carouselPaginationItem', item => item.renderList([]), [])).toEqual([])
       expect(zeroCount.hasInstance('carouselPaginationItem')).toBe(false)
 
@@ -79,10 +81,10 @@ describe('CarouselPagination (orchestrator unit)', () => {
       expect(fraction.callInstance('carouselPaginationItem', item => item.renderList([]), [])).toEqual([])
       expect(fraction.hasInstance('carouselPaginationItem')).toBe(false)
 
-      const { instance: bullets } = createInstance({ count: 5, type: 'bullets' })
-      expect(bullets.hasInstance('carouselPaginationItem')).toBe(false)
-      bullets.callInstance('carouselPaginationItem', item => item.renderList([]), [])
-      expect(bullets.hasInstance('carouselPaginationItem')).toBe(true)
+      const { instance: bullet } = createInstance({ count: 5, type: 'bullet' })
+      expect(bullet.hasInstance('carouselPaginationItem')).toBe(false)
+      bullet.callInstance('carouselPaginationItem', item => item.renderList([]), [])
+      expect(bullet.hasInstance('carouselPaginationItem')).toBe(true)
     })
 
     it('should lazily instantiate dynamic only when dynamic prop is enabled', () => {
@@ -97,12 +99,12 @@ describe('CarouselPagination (orchestrator unit)', () => {
     })
 
     it('should lazily instantiate focus when focusable and skip allocation when disabled or non-bullet type', () => {
-      const { instance: focusable } = createInstance({ type: 'bullets', control: true })
+      const { instance: focusable } = createInstance({ type: 'bullet', control: true })
       expect(focusable.hasInstance('focus')).toBe(false)
       expect(focusable.binds).toHaveProperty('onKeydown')
       expect(focusable.hasInstance('focus')).toBe(true)
 
-      const { instance: noControl } = createInstance({ type: 'bullets', control: false })
+      const { instance: noControl } = createInstance({ type: 'bullet', control: false })
       expect(noControl.binds).not.toHaveProperty('onKeydown')
       expect(noControl.hasInstance('focus')).toBe(false)
 
@@ -175,15 +177,17 @@ describe('CarouselPagination (orchestrator unit)', () => {
       expect(instance.tag).toBe('nav')
     })
 
-    it('should update selected and emit click events in onClick only when control is enabled', () => {
+    it('should update selected and forward click events via EventClickInclude only when control is enabled', () => {
       const { instance, props, emits } = createInstance({ count: 5, selected: 1, control: true })
       const event = new MouseEvent('click')
+      const payload = { type: 'click', value: 4, detail: undefined }
 
-      instance.onClick(event, { type: 'click', value: 4, detail: undefined })
+      instance.onClick(event, payload)
+      expect(instance.hasInstance('event')).toBe(true)
       expect(instance.i('selected').get()).toBe(4)
       expect(emits).toHaveBeenCalledWith('change', 4)
-      expect(emits).toHaveBeenCalledWith('click', event, 4)
-      expect(emits).toHaveBeenCalledWith('clickLite', 4)
+      expect(emits).toHaveBeenCalledWith('click', event, payload)
+      expect(emits).toHaveBeenCalledWith('clickLite', payload)
 
       emits.mockClear()
       props.control = false
@@ -200,6 +204,7 @@ describe('CarouselPagination (orchestrator unit)', () => {
         PropsExtra extends CarouselPaginationItemProps = CarouselPaginationItemProps
       > extends CarouselPaginationItemInclude<Props, PropsExtra> {}
       class CustomDynamic extends CarouselPaginationDynamic {}
+      class CustomEvent extends EventClickInclude {}
       class CustomFocus extends CarouselPaginationFocus {}
       class CustomItems extends CarouselPaginationItems {}
       class CustomModel extends ModelInclude<number> {}
@@ -211,6 +216,7 @@ describe('CarouselPagination (orchestrator unit)', () => {
         {
           carouselPaginationItem: CustomCarouselPaginationItem,
           dynamic: CustomDynamic,
+          event: CustomEvent,
           focus: CustomFocus,
           items: CustomItems,
           model: CustomModel,
@@ -221,6 +227,7 @@ describe('CarouselPagination (orchestrator unit)', () => {
 
       expect(instance.i('carouselPaginationItem')).toBeInstanceOf(CustomCarouselPaginationItem)
       expect(instance.i('dynamic')).toBeInstanceOf(CustomDynamic)
+      expect(instance.i('event')).toBeInstanceOf(CustomEvent)
       expect(instance.i('focus')).toBeInstanceOf(CustomFocus)
       expect(instance.i('items')).toBeInstanceOf(CustomItems)
       expect(instance.i('model')).toBeInstanceOf(CustomModel)

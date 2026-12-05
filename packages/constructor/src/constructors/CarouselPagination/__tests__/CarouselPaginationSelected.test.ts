@@ -169,29 +169,36 @@ describe('CarouselPaginationSelected', () => {
       expect(selected.get()).toBe(1)
     })
 
-    it('should treat selected = 0 as an explicit prop value clamped to 1 rather than falling back to modelSelected', async () => {
+    it('should prioritize modelSelected over selected including numeric 0 and fall back to selected when modelSelected becomes undefined', async () => {
       const { selected, props } = createInstance({
         count: 5,
-        selected: 0,
-        modelSelected: 4
+        selected: 4,
+        modelSelected: 0
       })
       selected.onMounted()
 
       expect(selected.get()).toBe(1)
 
-      props.selected = undefined
+      props.modelSelected = 3
+      await nextTick()
+      expect(selected.get()).toBe(3)
+
+      props.modelSelected = undefined
       await nextTick()
       expect(selected.get()).toBe(4)
 
       selected.stopWatch()
     })
 
-    it('should clamp floating point and string indices correctly', () => {
+    it('should clamp floating point and string indices correctly in both props and set()', () => {
       const { selected } = createInstance({ count: 5, selected: '3' })
       expect(selected.get()).toBe(3)
 
       selected.set(2.9)
       expect(selected.get()).toBe(2)
+
+      selected.set('4')
+      expect(selected.get()).toBe(4)
     })
   })
 

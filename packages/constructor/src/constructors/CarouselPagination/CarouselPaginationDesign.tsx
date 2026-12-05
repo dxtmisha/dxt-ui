@@ -208,7 +208,7 @@ export class CarouselPaginationDesign<
       return undefined
     }
 
-    const type = this.props.type ?? 'bullets'
+    const type = this.props.type ?? 'bullet'
     let children: VNode[]
 
     switch (type) {
@@ -218,9 +218,9 @@ export class CarouselPaginationDesign<
       case 'progressbar':
         children = this.renderProgress()
         break
-      case 'dots':
-      case 'lines':
-      case 'bullets':
+      case 'dot':
+      case 'line':
+      case 'bullet':
       default: {
         const itemSlot = this.slots?.item
 

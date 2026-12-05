@@ -1,11 +1,10 @@
-- `item(props: CarouselPaginationItemSlot): any` — Slot for custom rendering of each pagination bullet or indicator element.
+- `item(props: CarouselPaginationItemSlotDefault): any` — Slot forwarded into each `CarouselPaginationItem` `#default` slot for custom indicator content.
 - `fraction(props: CarouselPaginationFractionSlot): any` — Slot for custom rendering of the fraction counter (`type="fraction"`).
 - `progress(props: CarouselPaginationProgressSlot): any` — Slot for custom rendering of the progress bar (`type="progressbar"`).
 
-> **CarouselPaginationItemSlot:**
-> - `binds: CarouselPaginationItemBinds` — pre-computed button attributes, styles, ARIA properties, and click event handler.
-> - `item: CarouselPaginationItem` — item configuration object (`index`, `selected`, `scale`, `style`, `tabindex`, `aria`, `binds`).
-> - `index: number` — slide index (1-based).
+> **CarouselPaginationItemSlotDefault:**
+> - `value: number | string | undefined` — slide index (1-based).
+> - `selected: boolean` — whether this indicator represents the active slide.
 
 > **CarouselPaginationFractionSlot:**
 > - `binds: CarouselPaginationFractionBinds` — pre-computed container attributes and ARIA properties.

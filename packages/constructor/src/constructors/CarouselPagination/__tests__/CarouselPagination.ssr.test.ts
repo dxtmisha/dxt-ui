@@ -121,7 +121,7 @@ describe('CarouselPagination (SSR)', () => {
     const html = await renderToString(createSsrApp({
       count: 4,
       selected: 3,
-      type: 'bullets'
+      type: 'bullet'
     }))
 
     expect(html).toContain('role="tablist"')

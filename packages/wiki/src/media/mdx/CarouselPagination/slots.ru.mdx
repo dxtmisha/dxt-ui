@@ -1,11 +1,10 @@
-- `item(props: CarouselPaginationItemSlot): any` — Слот для пользовательского рендеринга элемента пагинации.
+- `item(props: CarouselPaginationItemSlotDefault): any` — Слот, пробрасываемый в `#default` каждого `CarouselPaginationItem` для кастомного содержимого индикатора.
 - `fraction(props: CarouselPaginationFractionSlot): any` — Слот для пользовательского рендеринга счетчика дроби (`type="fraction"`).
 - `progress(props: CarouselPaginationProgressSlot): any` — Слот для пользовательского рендеринга полосы прогресса (`type="progressbar"`).
 
-> **CarouselPaginationItemSlot:**
-> - `binds: CarouselPaginationItemBinds` — предварительно вычисленные атрибуты кнопки, стили, ARIA-свойства и обработчик клика.
-> - `item: CarouselPaginationItem` — объект конфигурации элемента (`index`, `selected`, `scale`, `style`, `tabindex`, `aria`, `binds`).
-> - `index: number` — номер слайда (начиная с 1).
+> **CarouselPaginationItemSlotDefault:**
+> - `value: number | string | undefined` — номер слайда (начиная с 1).
+> - `selected: boolean` — признак активного выбранного слайда.
 
 > **CarouselPaginationFractionSlot:**
 > - `binds: CarouselPaginationFractionBinds` — предварительно вычисленные атрибуты контейнера и свойства доступности ARIA.

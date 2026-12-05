@@ -43,7 +43,7 @@ describe('CarouselPaginationInclude', () => {
       const include = new CarouselPaginationInclude(props, naming)
       expect(include.is).toBe(false)
 
-      props.carouselPaginationAttrs = { count: 4, type: 'dots' }
+      props.carouselPaginationAttrs = { count: 4, type: 'dot' }
       expect(include.is).toBe(true)
 
       const withExtra = new CarouselPaginationInclude(
@@ -62,7 +62,7 @@ describe('CarouselPaginationInclude', () => {
       const props = reactive<CarouselPaginationPropsInclude>({
         carouselPaginationAttrs: {
           count: 5,
-          type: 'lines'
+          type: 'line'
         }
       })
       const components = new DesignComponents<{ carouselPagination: typeof MockPagination }, CarouselPaginationPropsInclude>(
@@ -82,7 +82,7 @@ describe('CarouselPaginationInclude', () => {
       expect(include.binds.value).toMatchObject({
         count: 5,
         selected: 2,
-        type: 'lines',
+        type: 'line',
         class: 'd1-carousel__carouselPagination'
       })
 
@@ -91,7 +91,7 @@ describe('CarouselPaginationInclude', () => {
       expect(nodes[0]?.props).toMatchObject({
         count: 5,
         selected: 2,
-        type: 'lines'
+        type: 'line'
       })
     })
 

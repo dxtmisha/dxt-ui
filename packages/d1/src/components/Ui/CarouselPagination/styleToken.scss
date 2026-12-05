@@ -59,25 +59,7 @@
     }
     
     &--type {
-      &--bullets {
-        @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
-        @include ui.paddingY(#{var(--d1-sys-spacing-x)});
-        
-        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
-        @include ui.paletteBackground(#{var(--d1-sys-palette-onSurface)});
-        
-        border-radius: var(--d1-sys-rounded-full);
-        
-        backdrop-filter: var(--d1-sys-blur-sm);
-        
-        & .d1-carouselPagination__item {
-          &.d1-carouselPaginationItem--selected {
-            @include ui.width(#{var(--d1-ref-spacing-6)});
-          }
-        }
-      }
-      
-      &--dots {
+      &--bullet {
         @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
         @include ui.paddingY(#{var(--d1-sys-spacing-x)});
         
@@ -89,17 +71,34 @@
         backdrop-filter: var(--d1-sys-blur-sm);
       }
       
-      &--lines {
-        & .d1-carouselPagination__item {
-          @include ui.width(#{var(--d1-ref-spacing-6)});
-          @include ui.height(#{var(--d1-ref-spacing-1)});
-        }
+      &--dot {
+        @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
+        @include ui.paddingY(#{var(--d1-sys-spacing-x)});
+        
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
+        @include ui.paletteBackground(#{var(--d1-sys-palette-onSurface)});
+        
+        border-radius: var(--d1-sys-rounded-full);
+        
+        backdrop-filter: var(--d1-sys-blur-sm);
       }
       
       &--progressbar {
         & .d1-carouselPagination__progress {
           min-width: var(--d1-ref-spacing-32);
         }
+      }
+    }
+    
+    &--vertical {
+      &.d1-carouselPagination--type--bullet {
+        @include ui.paddingX(#{var(--d1-sys-spacing-x)});
+        @include ui.paddingY(#{var(--d1-sys-spacing-xs)});
+      }
+      
+      &.d1-carouselPagination--type--dot {
+        @include ui.paddingX(#{var(--d1-sys-spacing-x)});
+        @include ui.paddingY(#{var(--d1-sys-spacing-xs)});
       }
     }
   }
@@ -120,20 +119,6 @@
   }
 
   &--vertical {
-    &.d1-carouselPagination--type--bullets {
-      & .d1-carouselPagination__item.d1-carouselPaginationItem--selected {
-        width: var(--d1-ref-spacing-2);
-        height: var(--d1-ref-spacing-6);
-      }
-    }
-
-    &.d1-carouselPagination--type--lines {
-      & .d1-carouselPagination__item {
-        width: var(--d1-ref-spacing-1);
-        height: var(--d1-ref-spacing-6);
-      }
-    }
-
     &.d1-carouselPagination--type--progressbar {
       & .d1-carouselPagination__progress {
         min-width: auto;

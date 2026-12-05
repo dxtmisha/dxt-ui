@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
+import type { EventClickValue } from '@dxtmisha/constructor'
 import type { CarouselPaginationExpose } from '@dxtmisha/constructor/CarouselPagination'
 import type { CarouselPaginationProps } from '@dxtmisha/d1/D1CarouselPagination'
 import { useDemoEvent } from '../../composables/useDemoEvent'
@@ -9,9 +10,9 @@ import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paginationTypes: NonNullable<CarouselPaginationProps['type']>[] = [
-  'bullets',
-  'dots',
-  'lines',
+  'bullet',
+  'dot',
+  'line',
   'fraction',
   'progressbar'
 ]
@@ -46,9 +47,9 @@ const { eventName, onEvent } = useDemoEvent()
 const eventPayload = ref<string>('No events triggered yet')
 
 const selectedByType = ref<Record<string, number>>({
-  bullets: 1,
-  dots: 2,
-  lines: 3,
+  bullet: 1,
+  dot: 2,
+  line: 3,
   fraction: 2,
   progressbar: 4
 })
@@ -76,11 +77,12 @@ const handlePaginationEvent = (
 
 const handleClickEvent = (
   mouseEvent: MouseEvent,
-  selectedIndex: number
+  payload: EventClickValue
 ): void => {
   handlePaginationEvent('click', {
     eventType: mouseEvent.type,
-    selected: selectedIndex
+    value: payload.value,
+    type: payload.type
   })
 }
 
@@ -116,7 +118,7 @@ const invokeSet = async (targetIndex: number): Promise<void> => {
   <DemoLinkBlack/>
   <D1Page label="CarouselPagination">
     <D1Section>
-      <D1Group label="Types (All 5: Bullets, Dots, Lines, Fraction, Progressbar)">
+      <D1Group label="Types (All 5: Bullet, Dot, Line, Fraction, Progressbar)">
         <DemoFlex>
           <DemoBox
             v-for="paginationType in paginationTypes"
@@ -152,7 +154,7 @@ const invokeSet = async (targetIndex: number): Promise<void> => {
       <D1Group label="Dynamic Window & String Numeric Props">
         <D1CarouselPagination
           v-model:selected="selectedDynamic"
-          type="bullets"
+          type="bullet"
           count="12"
           visible="5"
           dynamic
@@ -189,10 +191,20 @@ const invokeSet = async (targetIndex: number): Promise<void> => {
       <D1Group label="Vertical Orientation & Non-Interactive Guard (control=false)">
         <DemoFlex align="start">
           <DemoBox>
-            <div class="demo-carousel-pagination-page__label">Vertical Bullets</div>
+            <div class="demo-carousel-pagination-page__label">Vertical Bullet</div>
             <D1CarouselPagination
               v-model:selected="selectedVertical"
-              type="bullets"
+              type="bullet"
+              :count="5"
+              vertical
+            />
+          </DemoBox>
+
+          <DemoBox>
+            <div class="demo-carousel-pagination-page__label">Vertical Line</div>
+            <D1CarouselPagination
+              :selected="2"
+              type="line"
               :count="5"
               vertical
             />
@@ -222,12 +234,14 @@ const invokeSet = async (targetIndex: number): Promise<void> => {
         </DemoFlex>
       </D1Group>
 
-      <D1Group label="Two-Way Binding (v-model:modelSelected) & textPagination">
+      <D1Group label="Two-Way Binding (v-model:modelSelected), textPagination & textSlide">
         <DemoFlex align="center">
           <D1CarouselPagination
             v-model:model-selected="selectedModelProp"
+            :selected="1"
             :count="5"
             :text-pagination="textPaginationCallback"
+            text-slide="Go to slide [index]"
           />
           <D1Button
             size="sm"
@@ -253,11 +267,14 @@ const invokeSet = async (targetIndex: number): Promise<void> => {
               tag="nav"
               text-pagination="Custom navigation pagination"
               :count="4"
+              :item-attrs="{
+                class: 'demo-carousel-pagination-page__custom-item-btn'
+              }"
             >
-              <template #item="{ binds, item, index }">
-                <button v-bind="binds" class="demo-carousel-pagination-page__custom-item">
-                  {{ index }} ({{ item.selected ? '*' : '-' }})
-                </button>
+              <template #item="{ value, selected }">
+                <span class="demo-carousel-pagination-page__custom-item">
+                  {{ value }} ({{ selected ? '*' : '-' }})
+                </span>
               </template>
             </D1CarouselPagination>
           </DemoBox>
@@ -269,7 +286,7 @@ const invokeSet = async (targetIndex: number): Promise<void> => {
               :count="4"
             >
               <template #fraction="{ binds, active, total, text }">
-                <span v-bind="binds">Page {{ active }} / {{ total }} [{{ text }}]</span>
+                <span v-bind="(binds as Record<string, unknown>)">Page {{ active }} / {{ total }} [{{ text }}]</span>
               </template>
             </D1CarouselPagination>
           </DemoBox>
@@ -281,7 +298,7 @@ const invokeSet = async (targetIndex: number): Promise<void> => {
               :count="4"
             >
               <template #progress="{ binds, active, total, percent }">
-                <div v-bind="binds" class="demo-carousel-pagination-page__custom-progress">
+                <div v-bind="(binds as Record<string, unknown>)" class="demo-carousel-pagination-page__custom-progress">
                   {{ active }}/{{ total }} ({{ percent }}%)
                 </div>
               </template>
@@ -293,12 +310,12 @@ const invokeSet = async (targetIndex: number): Promise<void> => {
       <D1Group label="Events & Expose Methods">
         <D1CarouselPagination
           ref="paginationExposeReference"
-          v-model:selected="selectedEvents"
+          :selected="selectedEvents"
           :count="5"
           @change="(selectedIndex) => handlePaginationEvent('change', { selected: selectedIndex })"
           @click="handleClickEvent"
-          @click-lite="(selectedIndex) => handlePaginationEvent('clickLite', { selected: selectedIndex })"
-          @update:selected="(selectedIndex) => handlePaginationEvent('update:selected', { selected: selectedIndex })"
+          @click-lite="(payload) => handlePaginationEvent('clickLite', payload)"
+          @update:selected="(selectedIndex) => { selectedEvents = selectedIndex; handlePaginationEvent('update:selected', { selected: selectedIndex }) }"
           @update:model-selected="(selectedIndex) => handlePaginationEvent('update:modelSelected', { selected: selectedIndex })"
         />
         <DemoFlex>
@@ -393,13 +410,18 @@ const invokeSet = async (targetIndex: number): Promise<void> => {
     justify-content: center;
   }
 
+  &__custom-item-btn {
+    width: auto !important;
+    height: auto !important;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
   &__custom-item {
-    min-width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    border: 1px solid currentColor;
-    cursor: pointer;
-    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
   }
 
   &__custom-progress {

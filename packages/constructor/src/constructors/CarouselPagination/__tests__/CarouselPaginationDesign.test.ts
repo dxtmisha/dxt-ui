@@ -37,6 +37,8 @@ const RealCarouselPaginationItem = defineComponent({
     value: [Number, String],
     selected: Boolean,
     scale: String,
+    type: String,
+    vertical: Boolean,
     readonly: Boolean,
     disabled: Boolean,
     textSlide: [String, Number],
@@ -48,6 +50,8 @@ const RealCarouselPaginationItem = defineComponent({
       main: {
         'd1-carouselPaginationItem': true,
         'd1-carouselPaginationItem--selected': Boolean(props.selected),
+        'd1-carouselPaginationItem--vertical': Boolean(props.vertical),
+        [`d1-carouselPaginationItem--type--${props.type}`]: Boolean(props.type),
         [`d1-carouselPaginationItem--scale--${props.scale}`]: Boolean(props.scale)
       }
     }))
@@ -158,12 +162,18 @@ describe('CarouselPaginationDesign (isolated class)', () => {
     expect(exposed.getSelected()).toBe(2)
   })
 
-  it.each(['bullets', 'dots', 'lines'] as const)('should render interactive CarouselPaginationItem buttons for type="%s"', (type) => {
-    const { container } = mountDesign({ count: 3, selected: 2, type })
+  it.each([
+    'bullet',
+    'dot',
+    'line'
+  ] as const)('should render interactive CarouselPaginationItem buttons for type="%s" forwarding type and vertical', (type) => {
+    const { container } = mountDesign({ count: 3, selected: 2, type, vertical: true })
     const buttons = container.querySelectorAll('button.d1-carouselPagination__item')
 
     expect(buttons).toHaveLength(3)
     expect(buttons[0]?.classList.contains('d1-carouselPaginationItem')).toBe(true)
+    expect(buttons[0]?.classList.contains(`d1-carouselPaginationItem--type--${type}`)).toBe(true)
+    expect(buttons[0]?.classList.contains('d1-carouselPaginationItem--vertical')).toBe(true)
     expect(buttons[0]?.classList.contains('d1-carouselPaginationItem--selected')).toBe(false)
     expect(buttons[1]?.classList.contains('d1-carouselPaginationItem--selected')).toBe(true)
     expect(buttons[1]?.getAttribute('aria-selected')).toBe('true')
@@ -209,7 +219,7 @@ describe('CarouselPaginationDesign (isolated class)', () => {
 
   it('should render custom item, fraction, and progress scoped slots', async () => {
     const { container, state } = mountDesign(
-      { count: 3, selected: 2, type: 'bullets' },
+      { count: 3, selected: 2, type: 'bullet' },
       {
         slots: {
           item: ({ value, selected }) => [

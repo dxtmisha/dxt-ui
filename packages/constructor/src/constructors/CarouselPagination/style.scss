@@ -1,9 +1,10 @@
 @use "@dxtmisha/styles/properties" as ui;
 
 @mixin mixinCarouselPagination {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: fit-content;
   outline: none;
 
   &__fraction {
@@ -25,6 +26,13 @@
     transition-timing-function: ui.v('d.sys.transitionFunction.emphasized');
   }
 
+  &--type {
+    &--progressbar {
+      display: flex;
+      width: 100%;
+    }
+  }
+
   &--vertical {
     flex-direction: column;
 
@@ -37,6 +45,11 @@
       width: 100%;
       height: ui.v('??sys-percent');
     }
+  }
+
+  &--type--progressbar#{&}--vertical {
+    width: auto;
+    height: 100%;
   }
 
   &--hide {

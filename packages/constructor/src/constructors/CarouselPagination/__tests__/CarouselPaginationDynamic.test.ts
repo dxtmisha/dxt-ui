@@ -4,6 +4,7 @@ import { reactive } from 'vue'
 
 import { CarouselPaginationDynamic } from '../CarouselPaginationDynamic'
 import { CarouselPaginationSelected } from '../CarouselPaginationSelected'
+import type { CarouselPaginationItemScale } from '../../CarouselPaginationItem'
 import type { CarouselPaginationWindow } from '../basicTypes'
 import type { CarouselPaginationProps } from '../props'
 
@@ -164,7 +165,9 @@ describe('CarouselPaginationDynamic', () => {
       })
 
       // Middle window [3..7]
-      expect(dynamic.getScale(2, 3, 7)).toBe('none')
+      const outsideScale = dynamic.getScale(2, 3, 7)
+      expectTypeOf(outsideScale).toEqualTypeOf<CarouselPaginationItemScale>()
+      expect(outsideScale).toBe('none')
       expect(dynamic.getScale(3, 3, 7)).toBe('xs')
       expect(dynamic.getScale(4, 3, 7)).toBe('sm')
       expect(dynamic.getScale(5, 3, 7)).toBe('md')
@@ -191,6 +194,10 @@ describe('CarouselPaginationDynamic', () => {
       expect([1, 2, 3].map(index => dynamic.getScale(index, 1, 3))).toEqual(['md', 'md', 'xs'])
       expect([8, 9, 10].map(index => dynamic.getScale(index, 8, 10))).toEqual(['xs', 'md', 'md'])
       expect([3, 4, 5, 6].map(index => dynamic.getScale(index, 3, 6))).toEqual(['xs', 'md', 'md', 'xs'])
+
+      // Full window when count <= visible: all items remain unscaled ('md')
+      props.count = 4
+      expect([1, 2, 3, 4].map(index => dynamic.getScale(index, 1, 4))).toEqual(['md', 'md', 'md', 'md'])
 
       // Disabled dynamic mode always returns 'md'
       props.dynamic = false

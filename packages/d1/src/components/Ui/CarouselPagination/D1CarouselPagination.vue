@@ -11,6 +11,8 @@ import {
   type CarouselPaginationSlots
 } from '@dxtmisha/constructor/CarouselPagination'
 
+import { D1CarouselPaginationItem } from '../CarouselPaginationItem'
+
 import { defaults, type CarouselPaginationProps, propsValues } from './props'
 import './styleToken.scss'
 
@@ -43,7 +45,10 @@ const design = new CarouselPaginationDesign(
   {
     emits,
     classes: classesToken,
-    styles: stylesToken
+    styles: stylesToken,
+    components: {
+      carouselPaginationItem: D1CarouselPaginationItem
+    }
   }
 )
 

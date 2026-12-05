@@ -40,6 +40,8 @@ function createSsrApp(
       const classes = computed<ConstrClasses>(() => ({
         main: {
           'd1-carouselPaginationItem': true,
+          [`d1-carouselPaginationItem--type--${mergedProps.type}`]: Boolean(mergedProps.type),
+          'd1-carouselPaginationItem--vertical': Boolean(mergedProps.vertical),
           'd1-carouselPaginationItem--selected': Boolean(mergedProps.selected),
           [`d1-carouselPaginationItem--scale--${mergedProps.scale}`]: Boolean(mergedProps.scale)
         }
@@ -64,13 +66,15 @@ function createSsrApp(
 }
 
 describe('CarouselPaginationItem (SSR)', () => {
-  it('should render semantic button with ARIA, scale modifier class, and default slot in Node SSR', async () => {
+  it('should render semantic button with ARIA, type, vertical, scale modifier classes, and default slot in Node SSR', async () => {
     expect(typeof window).toBe('undefined')
     expect(typeof document).toBe('undefined')
 
     const html = await renderToString(createSsrApp(
       {
         value: 3,
+        type: 'bullet',
+        vertical: true,
         selected: true,
         scale: 'xs'
       },
@@ -86,6 +90,8 @@ describe('CarouselPaginationItem (SSR)', () => {
     expect(html).toContain('aria-selected="true"')
     expect(html).toContain('aria-label="Slide 3"')
     expect(html).toContain('tabindex="0"')
+    expect(html).toContain('d1-carouselPaginationItem--type--bullet')
+    expect(html).toContain('d1-carouselPaginationItem--vertical')
     expect(html).toContain('d1-carouselPaginationItem--scale--xs')
     expect(html).not.toContain('transform:scale')
     expect(html).toContain('d1-carouselPaginationItem--selected')

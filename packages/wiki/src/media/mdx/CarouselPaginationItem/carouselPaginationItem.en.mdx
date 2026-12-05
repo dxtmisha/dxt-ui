@@ -2,10 +2,11 @@ import { Source } from '@storybook/addon-docs/blocks';
 
 The `CarouselPaginationItem` component represents an individual interactive pagination indicator button inside a carousel pagination bar or standalone slide indicator group.
 
-It renders a semantic `<button type="button">` with WAI-ARIA tab semantics (`role="tab"`, `aria-selected`, `aria-disabled`, `aria-label`), manages roving `tabindex` (`0` when enabled and selected, `-1` otherwise), supports dynamic scale modifiers (`none`, `xs`, `sm`, `md`), handles click events with structured `EventClickValue` payloads, and exposes a scoped `#default` slot for custom indicator content.
+It renders a semantic `<button type="button">` with WAI-ARIA tab semantics (`role="tab"`, `aria-selected`, `aria-disabled`, `aria-label`), manages roving `tabindex` (`0` when enabled and selected, `-1` otherwise), supports visual indicator types (`bullet`, `dot`, `line`), horizontal and vertical orientation (`vertical`), dynamic scale modifiers (`none`, `xs`, `sm`, `md`), handles click events with structured `EventClickValue` payloads, and exposes a scoped `#default` slot for custom indicator content.
 
 **Key features:**
 
+- **Visual Types & Orientation:** Built-in `type` (`bullet`, `dot`, `line`) and `vertical` modifiers controlling indicator geometry directly at item level
 - **WAI-ARIA Tab Semantics:** Automatic `role="tab"`, `aria-selected`, `aria-disabled`, roving `tabindex`, and localized `aria-label` generation via `textSlide` (or explicit `ariaLabel`)
 - **Dynamic Scaling Variants:** Built-in `scale` modifier (`none`, `xs`, `sm`, `md`) for smooth indicator shrinking in dynamic pagination windows
 - **State Control:** Standard `selected`, `readonly`, and `disabled` states with automatic click suppression when inactive

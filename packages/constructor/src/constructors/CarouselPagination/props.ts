@@ -12,7 +12,7 @@ import type {
 /** Token-driven component properties / Свойства компонента из токенов */
 type CarouselPaginationPropsToken = {
   // :type [!] System label / Системная метка
-  type?: 'bullets' | 'dots' | 'lines' | 'fraction' | 'progressbar'
+  type?: 'bullet' | 'dot' | 'line' | 'fraction' | 'progressbar'
   vertical?: boolean
   dynamic?: boolean
   // :type [!] System label / Системная метка
@@ -71,7 +71,7 @@ export const defaultsCarouselPagination = {
   control: true,
   ...{
     // :default [!] System label / Системная метка
-    type: 'bullets'
+    type: 'bullet'
     // :default [!] System label / Системная метка
   }
 }

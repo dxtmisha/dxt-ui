@@ -4,6 +4,12 @@ import type { EventClickEmits, EventClickValue } from '../../types/eventClickTyp
 import type { CarouselPaginationItemPropsBasic } from './props'
 
 /**
+ * Visual type variant for a pagination item /
+ * Вариант визуального типа элемента пагинации
+ */
+export type CarouselPaginationItemType = 'bullet' | 'dot' | 'line'
+
+/**
  * Scale variant for a pagination item /
  * Вариант масштаба элемента пагинации
  */

@@ -5,7 +5,7 @@
 - **Целевой URL**: `http://localhost:3000/component-carousel-pagination-item`
 - **Справочные материалы (`materials/`)**: `Отсутствуют`
 - **Последняя проверка / обновление**: `2026-12-05`
-- **Всего тест-кейсов**: `13`
+- **Всего тест-кейсов**: `14`
 
 ---
 
@@ -13,8 +13,8 @@
 
 | Категория | Код | Кол-во | Распределение приоритетов | Фокус проверки |
 | :--- | :--- | :---: | :--- | :--- |
-| **Визуал и токены** | `VIS` | 3 | P0, P1 | Базовые размеры (`8×8px`), варианты `scale` (`none`/`xs`/`sm`/`md`), состояния `selected`/`readonly`/`disabled`, 24 палитры и контраст белого текста `onPrimary` |
-| **Интерактивность и состояния** | `INT` | 4 | P0, P1 | Реактивные переключатели `scale`/состояний, интерактивный tablist (`click`/`clickLite`), блокировка кликов в `readonly`/`disabled`, слот `#default`, `v-if` |
+| **Визуал и токены** | `VIS` | 4 | P0, P1 | Базовые размеры (`8×8px`), типы `bullet`/`dot`/`line`, ориентация `vertical`, варианты `scale`, состояния, 24 палитры и контраст `onPrimary` |
+| **Интерактивность и состояния** | `INT` | 4 | P0, P1 | Реактивные переключатели `type`/`vertical`/`scale`/состояний, интерактивный tablist (`click`/`clickLite`), блокировка кликов в `readonly`/`disabled`, слот `#default`, `v-if` |
 | **Границы и крайние случаи** | `BND` | 2 | P1, P2 | Число `0`, строка `"0"`, `-1`, `""`, `null`, `undefined`, Unicode/вьетнамский/эмодзи, экранирование XSS, узкий контейнер |
 | **Адаптивность и вьюпорты** | `RSP` | 2 | P1, P2 | Desktop (`1440×900`), Tablet (`768×1024`), Mobile (`375×812` и `320×568`) без горизонтального переполнения |
 | **Доступность (A11y)** | `A11Y` | 1 | P1 | `role="tab"`, `type="button"`, `aria-selected`, `aria-disabled`, roving `tabindex`, приоритет `ariaLabel` над `textSlide`, `:focus-visible` |
@@ -56,16 +56,27 @@
 - **Ожидаемый результат**: Выбранный индикатор `[2]` имеет тёмный/акцентный фон и белый текст (`onPrimary`), невыбранные — светлый фон и тёмный текст (`onSurface`).
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-VIS-003.png`)
 
+#### [TC-VIS-004] Типы индикатора (`bullet`, `dot`, `line`) и вертикальная ориентация (`vertical`)
+- **Приоритет**: `P0 (Critical)`
+- **Категория**: `Visual & Design System`
+- **Предусловия**: Вьюпорт `1440×900`, прокрутить к группе `Types & Vertical Orientation (bullet, dot, line, vertical)`.
+- **Шаги**:
+  1. Проверить размеры (`width` × `height`) для горизонтальных `bullet` (`8×8` -> `selected: 24×8`), `dot` (`8×8` -> `selected: 8×8`), `line` (`24×4` -> `selected: 24×4`).
+  2. Проверить размеры для вертикальных `bullet` (`8×8` -> `selected: 8×24`), `dot` (`8×8` -> `selected: 8×8`), `line` (`4×24` -> `selected: 4×24`).
+- **Ожидаемый результат**: Классы `--type--bullet`, `--type--dot`, `--type--line` и `--vertical` применяются и задают точные размеры по дизайн-токенам без обрезки и наложения.
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-VIS-004.png`)
+
 ### 2.2 Интерактивность и функциональный контракт (`INT`)
 
-#### [TC-INT-001] Реактивное переключение `scale`, `selected`, `readonly`, `disabled`
+#### [TC-INT-001] Реактивное переключение `type`, `vertical`, `scale`, `selected`, `readonly`, `disabled`
 - **Приоритет**: `P0 (Critical)`
 - **Категория**: `Interactive & Functional`
-- **Предусловия**: Группа `States & Scale Variants`.
+- **Предусловия**: Группа `States, Types & Scale Variants`.
 - **Шаги**:
-  1. Нажать `scale: xs`, затем `Toggle readonly`, затем `Toggle disabled`, затем вернуть исходные состояния.
-  2. Проверить обновление классов, `disabled`, `aria-disabled`, `tabindex` и `<DemoValue>`.
-- **Ожидаемый результат**: Все классы и атрибуты синхронно обновляются при каждом клике.
+  1. Переключить `type: bullet`, нажать `Toggle vertical` и проверить классы `--type--bullet`, `--vertical` и размеры (`8×24` при `selected: true`), затем переключить `type: line` (`4×24`), затем вернуть `dot` и `vertical: false`.
+  2. Нажать `scale: xs`, затем `Toggle readonly`, затем `Toggle disabled`, затем вернуть исходные состояния.
+  3. Проверить обновление классов, `disabled`, `aria-disabled`, `tabindex` и `<DemoValue>`.
+- **Ожидаемый результат**: Все классы, размеры и атрибуты синхронно обновляются при каждом клике.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-001.png`)
 
 #### [TC-INT-002] Интерактивный выбор в tablist и блокировка кликов в `readonly` / `disabled`

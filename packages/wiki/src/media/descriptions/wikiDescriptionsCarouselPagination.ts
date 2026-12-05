@@ -13,7 +13,7 @@ export const wikiDescriptionsCarouselPagination: StorybookComponentsDescriptionI
   },
   possibilities: {
     en: [
-      'multiple display formats: bullets, dots, lines, fraction counter, and progress bar (type)',
+      'multiple display formats: bullet, dot, line, fraction counter, and progress bar (type)',
       'smooth scaling of indicators for long lists in dynamic mode (dynamic)',
       'bidirectional state management with v-model:selected',
       'keyboard navigation and interactive click handling on bullet items (control)',
@@ -21,7 +21,8 @@ export const wikiDescriptionsCarouselPagination: StorybookComponentsDescriptionI
       'horizontal and vertical orientations (vertical)',
       'automatic concealment when only one slide exists (hideIfOne)',
       'customizable fraction formatting template (template)',
-      'scoped slots with pre-computed binds for bullets, fraction, and progress'
+      'scoped slots for custom item content ({ value, selected }), fraction, and progress bar',
+      'forwarded itemAttrs and localized textSlide/textPagination accessibility labels'
     ],
     ru: [
       'различные форматы отображения: буллеты, точки, линии, дробный счетчик и полоса прогресса (type)',
@@ -32,7 +33,8 @@ export const wikiDescriptionsCarouselPagination: StorybookComponentsDescriptionI
       'горизонтальная и вертикальная ориентация (vertical)',
       'автоматическое скрытие при наличии всего одного слайда (hideIfOne)',
       'настраиваемый шаблон форматирования дроби (template)',
-      'слоты с готовыми объектами привязок binds для буллетов, дроби и полосы прогресса'
+      'слоты для кастомного содержимого элемента ({ value, selected }), дроби и полосы прогресса',
+      'проброс itemAttrs и локализуемые доступные метки textSlide/textPagination'
     ]
   },
   import: [
@@ -63,20 +65,20 @@ if (rootElement) {
       template: `
         <div class="wiki-storybook-group">
           <div class="wiki-storybook-item wiki-storybook-item--squared--lg wiki-storybook-item--widescreen wiki-storybook-item--center">
-            <div class="wiki-storybook-item__label">Bullets</div>
-            <DesignComponent data-testid="cp-bullets" :count="5" :selected="2" type="bullets" />
+            <div class="wiki-storybook-item__label">Bullet</div>
+            <DesignComponent data-testid="cp-bullet" :count="5" :selected="2" type="bullet" />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--lg wiki-storybook-item--widescreen wiki-storybook-item--center">
-            <div class="wiki-storybook-item__label">Dots</div>
-            <DesignComponent data-testid="cp-dots" :count="5" :selected="2" type="dots" />
+            <div class="wiki-storybook-item__label">Dot</div>
+            <DesignComponent data-testid="cp-dot" :count="5" :selected="2" type="dot" />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--lg wiki-storybook-item--widescreen wiki-storybook-item--center">
             <div class="wiki-storybook-item__label">Dynamic</div>
             <DesignComponent data-testid="cp-dynamic" :count="10" :selected="5" dynamic :visible="5" />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--lg wiki-storybook-item--widescreen wiki-storybook-item--center">
-            <div class="wiki-storybook-item__label">Lines</div>
-            <DesignComponent data-testid="cp-lines" :count="5" :selected="2" type="lines" />
+            <div class="wiki-storybook-item__label">Line</div>
+            <DesignComponent data-testid="cp-line" :count="5" :selected="2" type="line" />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--lg wiki-storybook-item--widescreen wiki-storybook-item--center">
             <div class="wiki-storybook-item__label">Fraction</div>
@@ -89,10 +91,10 @@ if (rootElement) {
         </div>
       `,
       play: `
-await expect(canvasElement.querySelector('[data-testid="cp-bullets"]')).toHaveClass('design-component--type--bullets')
-await expect(canvasElement.querySelector('[data-testid="cp-dots"]')).toHaveClass('design-component--type--dots')
+await expect(canvasElement.querySelector('[data-testid="cp-bullet"]')).toHaveClass('design-component--type--bullet')
+await expect(canvasElement.querySelector('[data-testid="cp-dot"]')).toHaveClass('design-component--type--dot')
 await expect(canvasElement.querySelector('[data-testid="cp-dynamic"]')).toHaveClass('design-component--dynamic')
-await expect(canvasElement.querySelector('[data-testid="cp-lines"]')).toHaveClass('design-component--type--lines')
+await expect(canvasElement.querySelector('[data-testid="cp-line"]')).toHaveClass('design-component--type--line')
 await expect(canvasElement.querySelector('[data-testid="cp-fraction"]')).toHaveTextContent('2 / 5')
 await expect(canvasElement.querySelector('[data-testid="cp-progressbar"] [role="progressbar"]')).toHaveAttribute('aria-valuenow', '2')
       `
@@ -145,14 +147,15 @@ await expect(canvasElement.querySelector('[data-testid="cp-vmodel-value"]')).toH
       `,
       template: `
         <div class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--center">
-          <DesignComponent data-testid="cp-slots" v-model:selected="selected" :count="4" tag="nav">
-            <template #item="{ binds, index }">
-              <button
-                v-bind="binds"
-                style="padding: 4px 10px; border-radius: 6px; font-size: 12px;"
-              >
-                {{ index }}
-              </button>
+          <DesignComponent
+            data-testid="cp-slots"
+            v-model:selected="selected"
+            :count="4"
+            tag="nav"
+            :item-attrs="{ style: 'width: auto; height: auto; padding: 4px 10px; font-size: 12px;' }"
+          >
+            <template #item="{ value, selected: isItemSelected }">
+              <span>{{ isItemSelected ? '[' + value + ']' : value }}</span>
             </template>
           </DesignComponent>
         </div>
@@ -162,10 +165,12 @@ const navElement = canvasElement.querySelector('[data-testid="cp-slots"]')
 await expect(navElement?.tagName).toBe('NAV')
 const buttons = navElement?.querySelectorAll('button') ?? []
 await expect(buttons.length).toBe(4)
+await expect(buttons[1]).toHaveTextContent('[2]')
 if (buttons[2]) {
   await userEvent.click(buttons[2])
 }
 await expect(buttons[2]).toHaveAttribute('aria-selected', 'true')
+await expect(buttons[2]).toHaveTextContent('[3]')
       `
     },
 
@@ -291,9 +296,9 @@ await expect(canvasElement.querySelector('[data-testid="cp-state"]')).toHaveText
   ai: {
     description: `
 CarouselPagination is an indicator and navigation component designed for carousels, slideshows, and walkthroughs.
-Supports multiple visual representations: bullets, dots, lines, fraction counter (e.g., 1 / 5), and progress bar.
+Supports multiple visual representations: bullet, dot, line, fraction counter (e.g., 1 / 5), and progress bar.
 Includes dynamic bullet scaling (dynamic mode) which smoothly shrinks edge indicators to preserve layout compactness across large slide counts.
-Supports two-way binding via v-model:selected, keyboard and click control (control), template-driven fraction formatting, and scoped slots (item, fraction, progress) with pre-computed binds.
+Supports two-way binding via v-model:selected / v-model:modelSelected, keyboard and click control (control), EventClickInclude click/clickLite forwarding, itemAttrs and textSlide forwarding to CarouselPaginationItem, template-driven fraction formatting, and scoped slots (item, fraction, progress).
     `
   }
 }

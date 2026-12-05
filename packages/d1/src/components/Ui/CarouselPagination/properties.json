@@ -30,30 +30,29 @@
     "border-radius": "{sys.rounded.full}"
   },
   "~type": {
-    "~bullets": {
-      "link|box": "{??box}",
-      "#item": {
-        "&.?carouselPaginationItem--selected": {
-          "width": "{ref.spacing.6}"
-        }
-      }
-    },
-    "~dots": {
+    "~bullet": {
       "link|box": "{??box}"
     },
-    "~lines": {
-      "#item": {
-        "width": "{ref.spacing.6}",
-        "height": "{ref.spacing.1}"
-      }
+    "~dot": {
+      "link|box": "{??box}"
     },
+    "~line": {},
     "~progressbar": {
       "#progress": {
         "min-width": "{ref.spacing.32}"
       }
     }
   },
-  "~vertical": {},
+  "~vertical": {
+    "&.??--type--bullet": {
+      "paddingX": "{sys.spacing.x}",
+      "paddingY": "{sys.spacing.xs}"
+    },
+    "&.??--type--dot": {
+      "paddingX": "{sys.spacing.x}",
+      "paddingY": "{sys.spacing.xs}"
+    }
+  },
   "~dynamic": {},
   "@@palette": "{palette}"
 }

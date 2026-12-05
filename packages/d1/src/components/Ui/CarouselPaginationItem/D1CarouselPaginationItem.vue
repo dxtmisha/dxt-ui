@@ -25,6 +25,8 @@ const classesToken = computed<ConstrClasses>(() => ({
   main: {
     // :classes-values [!] System label / Системная метка
     'd1-carouselPaginationItem': true,
+    [`d1-carouselPaginationItem--type--${props.type}`]: inArray(propsValues.type, props.type),
+    'd1-carouselPaginationItem--vertical': props.vertical,
     'd1-carouselPaginationItem--selected': props.selected,
     'd1-carouselPaginationItem--readonly': props.readonly,
     'd1-carouselPaginationItem--disabled': props.disabled,

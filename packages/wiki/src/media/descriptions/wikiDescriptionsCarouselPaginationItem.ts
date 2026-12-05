@@ -13,6 +13,8 @@ export const wikiDescriptionsCarouselPaginationItem: StorybookComponentsDescript
   },
   possibilities: {
     en: [
+      'visual indicator types: bullet (expands when selected), dot, and line (type)',
+      'horizontal and vertical orientation support for bullet and line variants (vertical)',
       'semantic <button type="button"> with role="tab", aria-selected, aria-disabled, and roving tabindex',
       'dynamic scale modifier variants: none, xs, sm, and md (scale)',
       'standard selected, readonly, and disabled states with automatic click suppression',
@@ -22,6 +24,8 @@ export const wikiDescriptionsCarouselPaginationItem: StorybookComponentsDescript
       'exposed getValue(), getDetail(), and isSelected() methods'
     ],
     ru: [
+      'визуальные типы индикатора: bullet (расширяется при выборе), dot и line (type)',
+      'поддержка горизонтальной и вертикальной ориентации для bullet и line (vertical)',
       'семантическая кнопка <button type="button"> с role="tab", aria-selected, aria-disabled и roving tabindex',
       'модификаторы динамического масштаба: none, xs, sm и md (scale)',
       'стандартные состояния selected, readonly и disabled с автоматической блокировкой кликов',
@@ -52,6 +56,54 @@ await expect(indicatorButton).toHaveAttribute('role', 'tab')
     // =========================================================================
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
+    {
+      id: 'CarouselPaginationItemTypes',
+      name: {
+        en: 'Indicator types & orientation',
+        ru: 'Типы индикаторов и ориентация'
+      },
+      propsName: ['type', 'vertical', 'selected'],
+      template: `
+        <div class="wiki-storybook-group">
+          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--center">
+            <div class="wiki-storybook-item__label">Bullet</div>
+            <div class="wiki-storybook-flex">
+              <DesignComponent data-testid="cpi-type-bullet" :value="1" type="bullet" />
+              <DesignComponent data-testid="cpi-type-bullet-selected" :value="2" type="bullet" selected />
+            </div>
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--center">
+            <div class="wiki-storybook-item__label">Dot</div>
+            <div class="wiki-storybook-flex">
+              <DesignComponent data-testid="cpi-type-dot" :value="1" type="dot" />
+              <DesignComponent data-testid="cpi-type-dot-selected" :value="2" type="dot" selected />
+            </div>
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--center">
+            <div class="wiki-storybook-item__label">Line</div>
+            <div class="wiki-storybook-flex">
+              <DesignComponent data-testid="cpi-type-line" :value="1" type="line" />
+              <DesignComponent data-testid="cpi-type-line-selected" :value="2" type="line" selected />
+            </div>
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--center">
+            <div class="wiki-storybook-item__label">Vertical</div>
+            <div class="wiki-storybook-flex">
+              <DesignComponent data-testid="cpi-vertical-bullet" :value="1" type="bullet" vertical selected />
+              <DesignComponent data-testid="cpi-vertical-line" :value="2" type="line" vertical selected />
+            </div>
+          </div>
+        </div>
+      `,
+      play: `
+await expect(canvasElement.querySelector('[data-testid="cpi-type-bullet"]')).toHaveClass('design-component--type--bullet')
+await expect(canvasElement.querySelector('[data-testid="cpi-type-bullet-selected"]')).toHaveClass('design-component--selected')
+await expect(canvasElement.querySelector('[data-testid="cpi-type-dot"]')).toHaveClass('design-component--type--dot')
+await expect(canvasElement.querySelector('[data-testid="cpi-type-line"]')).toHaveClass('design-component--type--line')
+await expect(canvasElement.querySelector('[data-testid="cpi-vertical-bullet"]')).toHaveClass('design-component--vertical')
+await expect(canvasElement.querySelector('[data-testid="cpi-vertical-line"]')).toHaveClass('design-component--vertical')
+      `
+    },
     {
       id: 'CarouselPaginationItemSlots',
       name: {
@@ -293,6 +345,7 @@ await expect(canvasElement.querySelector('[data-testid="cpi-expose-output"]')).t
   documentation: {
     body: `
 <StorybookDescriptions componentName={'CarouselPaginationItem'} type={'carouselPaginationItem'}/>
+<Canvas of={Component.CarouselPaginationItemTypes}/>
     `,
     events: `
 <StorybookDescriptions componentName={'Event'} type={'click'}/>
@@ -310,7 +363,7 @@ await expect(canvasElement.querySelector('[data-testid="cpi-expose-output"]')).t
   ai: {
     description: `
 Individual semantic <button type="button"> pagination indicator for carousels and multi-step viewports.
-Provides role="tab", aria-selected, aria-disabled, roving tabindex, localized aria-label via textSlide/ariaLabel, dynamic scale variants (none, xs, sm, md), selected/readonly/disabled states, click/clickLite events with EventClickValue payload, and a #default scoped slot receiving { value, selected }.
+Provides role="tab", aria-selected, aria-disabled, roving tabindex, localized aria-label via textSlide/ariaLabel, visual types (bullet, dot, line), vertical orientation, dynamic scale variants (none, xs, sm, md), selected/readonly/disabled states, click/clickLite events with EventClickValue payload, and a #default scoped slot receiving { value, selected }.
     `,
     hide: true
   }

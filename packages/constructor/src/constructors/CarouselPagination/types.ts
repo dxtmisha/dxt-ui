@@ -3,6 +3,7 @@ import type { ConstrClass } from '@dxtmisha/functional'
 
 import type {
   CarouselPaginationItemComponentInclude,
+  CarouselPaginationItemEmitsInclude,
   CarouselPaginationItemSlotDefault
 } from '../CarouselPaginationItem'
 import type {
@@ -24,14 +25,11 @@ export type CarouselPaginationComponents = CarouselPaginationItemComponentInclud
  *
  * Тип, описывающий доступные события.
  */
-export type CarouselPaginationEmits = ModelEmitsSelected<number>
+export type CarouselPaginationEmits = CarouselPaginationItemEmitsInclude
+  & ModelEmitsSelected<number>
   & {
     /** Slide change event / Событие смены слайда */
     change: [selected: number]
-    /** Click on pagination indicator / Клик по индикатору пагинации */
-    click: [event: MouseEvent, selected: number]
-    /** Lightweight click event / Упрощенное событие клика */
-    clickLite: [selected: number]
   }
 
 /**

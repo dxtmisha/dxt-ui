@@ -37,6 +37,8 @@ const RealCarouselPaginationItem = defineComponent({
     value: [Number, String],
     selected: Boolean,
     scale: String,
+    type: String,
+    vertical: Boolean,
     readonly: Boolean,
     disabled: Boolean,
     textSlide: [String, Number],
@@ -48,6 +50,8 @@ const RealCarouselPaginationItem = defineComponent({
       main: {
         'd1-carouselPaginationItem': true,
         'd1-carouselPaginationItem--selected': Boolean(props.selected),
+        'd1-carouselPaginationItem--vertical': Boolean(props.vertical),
+        [`d1-carouselPaginationItem--type--${props.type}`]: Boolean(props.type),
         [`d1-carouselPaginationItem--scale--${props.scale}`]: Boolean(props.scale)
       }
     }))
@@ -120,14 +124,21 @@ describe('CarouselPagination (integrated component)', () => {
     return { container, state, emits, exposed, unmount: () => app.unmount() }
   }
 
-  it('should coordinate click interactions, DOM selected state, CSS percent variable, and emits', async () => {
-    const { container, emits, exposed } = mountComponent({ count: 4, selected: 1 })
+  it('should coordinate click interactions, DOM selected state, CSS percent variable, textSlide, and emits', async () => {
+    const { container, emits, exposed } = mountComponent({
+      count: 4,
+      selected: 1,
+      textSlide: 'Go to slide [index]'
+    })
 
     const root = container.querySelector('.d1-carouselPagination') as HTMLElement
     const buttons = root.querySelectorAll<HTMLButtonElement>('button.d1-carouselPagination__item')
 
     expect(buttons).toHaveLength(4)
+    expect(buttons[0]?.classList.contains('d1-carouselPaginationItem--type--bullet')).toBe(true)
     expect(buttons[0]?.getAttribute('aria-selected')).toBe('true')
+    expect(buttons[0]?.getAttribute('aria-label')).toBe('Go to slide 1')
+    expect(buttons[2]?.getAttribute('aria-label')).toBe('Go to slide 3')
     expect(root.style.getPropertyValue('--d1-carouselPagination-sys-percent')).toBe('25%')
 
     buttons[2]?.click()
@@ -143,8 +154,16 @@ describe('CarouselPagination (integrated component)', () => {
     expect(emits).toHaveBeenCalledWith('change', 3)
     expect(emits).toHaveBeenCalledWith('update:selected', 3)
     expect(emits).toHaveBeenCalledWith('update:modelSelected', 3)
-    expect(emits).toHaveBeenCalledWith('click', expect.any(MouseEvent), 3)
-    expect(emits).toHaveBeenCalledWith('clickLite', 3)
+    expect(emits).toHaveBeenCalledWith('click', expect.any(MouseEvent), {
+      type: 'click',
+      value: 3,
+      detail: undefined
+    })
+    expect(emits).toHaveBeenCalledWith('clickLite', {
+      type: 'click',
+      value: 3,
+      detail: undefined
+    })
   })
 
   it('should navigate slides via keyboard arrows, Home, and End with DOM focus delegation', async () => {

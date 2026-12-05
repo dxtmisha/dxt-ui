@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/CarouselPagination`, `packages/constructor/src/constructors/CarouselPagination`, `packages/demo/src/pages/components/DemoCarouselPaginationPage.vue`
 - **Целевой URL**: `http://localhost:3000/component-carousel-pagination`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление**: `2026-12-05`
 - **Всего тест-кейсов**: `12`
 
 ---
@@ -13,7 +13,7 @@
 
 | Категория | Код | Кол-во | Приоритеты | Фокус проверки |
 | :--- | :--- | :---: | :--- | :--- |
-| **Визуальное соответствие и токены** | `VIS` | 2 | P0, P1 | Все 5 типов (`bullets`, `dots`, `lines`, `fraction`, `progressbar`), все 24 палитры, `vertical`, `dynamic`, кастомные слоты (`#item`, `#fraction`, `#progress`) |
+| **Визуальное соответствие и токены** | `VIS` | 2 | P0, P1 | Все 5 типов (`bullet`, `dot`, `line`, `fraction`, `progressbar`), все 24 палитры, `vertical`, `dynamic`, кастомные слоты (`#item`, `#fraction`, `#progress`) |
 | **Интерактивность и функционал** | `INT` | 4 | P0, P1 | Клик по буллетам и `v-model:selected` / `v-model:modelSelected`, динамическое окно (`dynamic`), полный `expose` API (`next`, `previous`, `set`, `getSelected`, `getCount`), все события (`change`, `click`, `clickLite`, `update:selected`, `update:modelSelected`) с payload, `control=false`, `v-if` |
 | **Границы и крайние случаи** | `BND` | 2 | P1 | `count=1` с `hideIfOne=true`/`false`, `count=0`, отрицательный `count=-2`, `selected=0`, дробные числа (`count=4.9`, `selected=2.8`), строковые числа (`count="12"`, `visible="5"`), XSS и Unicode в `template`, узкий `DemoBox` |
 | **Адаптивность и вьюпорты** | `RSP` | 2 | P1 | Планшет (`768×1024`) и мобильный (`375×812` / `320×568`) без горизонтального переполнения |
@@ -26,13 +26,13 @@
 
 ### 2.1 Визуальное соответствие и дизайн-система (`VIS`)
 
-#### [TC-VIS-001] Все 5 типов отображения (`bullets`, `dots`, `lines`, `fraction`, `progressbar`) и все 24 палитры
+#### [TC-VIS-001] Все 5 типов отображения (`bullet`, `dot`, `line`, `fraction`, `progressbar`) и все 24 палитры
 - **Приоритет**: `P0 (Critical)`
 - **Категория**: `Визуальное соответствие и дизайн-система`
 - **Предусловия**: Открыть `http://localhost:3000/component-carousel-pagination`, вьюпорт `1440×900`.
 - **Шаги**:
-  1. Проверить рендеринг всех 5 типов пагинации в секции `Types (All 5: Bullets, Dots, Lines, Fraction, Progressbar)` и всех 24 палитр в секции `Palettes (All 24)`.
-  2. Проверить наличие модификаторов `.d1-carouselPagination--type--*`, `.d1-palette--*`, текста дроби (`Slide 2 of 6`) и полосы прогресса (`--d1-carouselPagination-sys-percent`).
+  1. Проверить рендеринг всех 5 типов пагинации в секции `Types (All 5: Bullet, Dot, Line, Fraction, Progressbar)` и всех 24 палитр в секции `Palettes (All 24)`.
+  2. Проверить наличие модификаторов `.d1-carouselPagination--type--*`, `.d1-carouselPaginationItem--type--*` (`bullet`, `dot`, `line`), `.d1-palette--*`, текста дроби (`Slide 2 of 6`) и полосы прогресса (`--d1-carouselPagination-sys-percent`).
 - **Ожидаемый результат**: Все типы индикаторов и все 24 палитры отображаются визуально корректно с ненулевой геометрией.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-VIS-001.png`)
 
@@ -41,7 +41,7 @@
 - **Категория**: `Визуальное соответствие и дизайн-система`
 - **Предусловия**: Страница загружена, вьюпорт `1440×900`.
 - **Шаги**:
-  1. Проверить `.d1-carouselPagination--vertical`, `.d1-carouselPagination--dynamic` и кастомные слоты `#item`, `#fraction`, `#progress` (включая все scoped-переменные: `index`, `item.selected`, `active`, `total`, `text`, `percent`).
+  1. Проверить `.d1-carouselPagination--vertical`, `.d1-carouselPaginationItem--vertical` (`bullet` и `line`), `.d1-carouselPagination--dynamic` (с классами `.d1-carouselPaginationItem--scale--*`) и кастомные слоты `#item` (`{ value, selected }` внутри `D1CarouselPaginationItem` с `:item-attrs`), `#fraction`, `#progress` (включая `active`, `total`, `text`, `percent`).
 - **Ожидаемый результат**: Вертикальные, динамические варианты и пользовательские слоты отображаются без искажений.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-VIS-002.png`)
 
@@ -50,10 +50,10 @@
 #### [TC-INT-001] Клик по индикатору и синхронизация `v-model:selected` / `v-model:modelSelected`
 - **Приоритет**: `P0 (Critical)`
 - **Категория**: `Интерактивность и функциональный контракт`
-- **Предусловия**: Открыты секции `Types` и `Two-Way Binding (v-model:modelSelected) & textPagination`.
+- **Предусловия**: Открыты секции `Types` и `Two-Way Binding (v-model:modelSelected), textPagination & textSlide`.
 - **Шаги**:
-  1. Кликнуть по 4-му буллету в первом блоке (`bullets`) и проверить `aria-selected="true"`.
-  2. В секции `v-model:modelSelected` нажать `Set modelSelected = 5`, затем `Reset modelSelected = 1` и проверить обновление `DemoValue`.
+  1. Кликнуть по 4-му буллету в первом блоке (`bullet`) и проверить `aria-selected="true"`.
+  2. В секции `v-model:modelSelected` (при одновременном `:selected="1"`) убедиться, что активен слайд `3` (`modelSelected` имеет приоритет над `selected`), нажать `Set modelSelected = 5`, затем `Reset modelSelected = 1` и проверить обновление `DemoValue` и `aria-label="Go to slide [index]"`.
 - **Ожидаемый результат**: Оба режима `v-model` двусторонне синхронизированы с активным слайдом.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-001.png`)
 
@@ -73,7 +73,7 @@
 - **Предусловия**: В секции `Events & Expose Methods` изначально выбран слайд `1`.
 - **Шаги**:
   1. Нажать `next()`, затем `set(4)`, затем `previous()`, проверяя `Expose Output` (`selected` и `count`) и `Event Name` / `Event Payload`.
-  2. Кликнуть по 5-му буллету и проверить фиксацию `click` / `clickLite` / `change` / `update:selected` в `DemoValue`.
+  2. Кликнуть по 5-му буллету и проверить фиксацию `click` / `clickLite` (`EventClickValue`: `{ type: 'click', value: 5, detail: undefined }`) / `change` / `update:selected` / `update:modelSelected` в `DemoValue`.
 - **Ожидаемый результат**: Все методы `expose` обновляют состояние (`selected: 3`, `count: 5`), а события эмитируются с корректным payload.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-003.png`)
 
@@ -134,7 +134,7 @@
 - **Категория**: `Доступность`
 - **Предусловия**: Страница загружена.
 - **Шаги**:
-  1. Проверить `role="tablist"`, `aria-orientation="horizontal"`/`"vertical"`, `role="tab"`, `aria-selected` в `bullets`, `aria-label="Carousel slide navigation"` (из функции `textPagination`) и `aria-label="Custom navigation pagination"`, а также `role="progressbar"`, `aria-valuenow`, `aria-valuemax` в `progressbar`.
+  1. Проверить `role="tablist"`, `aria-orientation="horizontal"`/`"vertical"`, `role="tab"`, `aria-selected` в `bullet`, `aria-label="Carousel slide navigation"` (из функции `textPagination`) и `aria-label="Custom navigation pagination"`, а также `role="progressbar"`, `aria-valuenow`, `aria-valuemax` в `progressbar`.
   2. Отправить `ArrowRight`, `End`, `Home` на буллетах и проверить переключение активного слайда и перемещение фокуса.
 - **Ожидаемый результат**: Клавиатурное управление работает корректно, ARIA-роли и `aria-label` соответствуют WAI-ARIA.
 - **Тип доказательства**: `Console/Log`

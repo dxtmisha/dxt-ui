@@ -4,19 +4,23 @@ import { Source } from '@storybook/addon-docs/blocks';
 
 The `type` property determines the visual format and layout of pagination indicators:
 
-- **`bullets`** (default) — Classic circular dot indicators. Each dot corresponds to one slide; the active slide is highlighted.
-- **`lines`** — Elongated line segment indicators. Offers a sleek, minimalist alternative to standard dots.
+- **`bullet`** (default) — Pill-style bullet indicators where the active indicator expands.
+- **`dot`** — Classic circular dot indicators of uniform size.
+- **`line`** — Elongated line segment indicators. Offers a sleek, minimalist alternative to standard dots.
 - **`fraction`** — Text-based numeric counter indicating the current slide index and total slides (e.g. `1 / 5`). Can be customized using the `template` property.
 - **`progressbar`** — A continuous horizontal progress bar displaying progress proportionally from `0%` to `100%` based on the active slide position.
 
 <Source
     code={`
 <template>
+  <!-- Expanding bullets -->
+  <CarouselPagination :count="5" :selected="1" type="bullet" />
+
   <!-- Classic dots -->
-  <CarouselPagination :count="5" :selected="1" type="bullets" />
+  <CarouselPagination :count="5" :selected="1" type="dot" />
 
   <!-- Modern line segments -->
-  <CarouselPagination :count="5" :selected="2" type="lines" />
+  <CarouselPagination :count="5" :selected="2" type="line" />
 
   <!-- Numeric fraction counter -->
   <CarouselPagination :count="5" :selected="3" type="fraction" />

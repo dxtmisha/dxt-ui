@@ -6,6 +6,8 @@ import type { TextSlidePropsInclude } from '../../types/textTypes'
 /** CarouselPaginationItem design token properties / Свойства дизайн-токенов CarouselPaginationItem */
 export type CarouselPaginationItemPropsToken = {
   // :type [!] System label / Системная метка
+  type?: 'bullet' | 'dot' | 'line'
+  vertical?: boolean
   selected?: boolean
   readonly?: boolean
   disabled?: boolean
@@ -34,6 +36,7 @@ export type CarouselPaginationItemProps = CarouselPaginationItemPropsBasic & Car
 export const defaultsCarouselPaginationItem: CarouselPaginationItemProps = {
   ...{
     // :default [!] System label / Системная метка
+    type: 'dot',
     scale: 'md'
     // :default [!] System label / Системная метка
   }

@@ -57,20 +57,20 @@ export const CarouselPaginationBasic: Story = {
         
         <div class="wiki-storybook-group">
           <div class="wiki-storybook-item wiki-storybook-item--squared--lg wiki-storybook-item--widescreen wiki-storybook-item--center">
-            <div class="wiki-storybook-item__label">Bullets</div>
-            <D1CarouselPagination data-testid="cp-bullets" :count="5" :selected="2" type="bullets" />
+            <div class="wiki-storybook-item__label">Bullet</div>
+            <D1CarouselPagination data-testid="cp-bullet" :count="5" :selected="2" type="bullet" />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--lg wiki-storybook-item--widescreen wiki-storybook-item--center">
-            <div class="wiki-storybook-item__label">Dots</div>
-            <D1CarouselPagination data-testid="cp-dots" :count="5" :selected="2" type="dots" />
+            <div class="wiki-storybook-item__label">Dot</div>
+            <D1CarouselPagination data-testid="cp-dot" :count="5" :selected="2" type="dot" />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--lg wiki-storybook-item--widescreen wiki-storybook-item--center">
             <div class="wiki-storybook-item__label">Dynamic</div>
             <D1CarouselPagination data-testid="cp-dynamic" :count="10" :selected="5" dynamic :visible="5" />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--lg wiki-storybook-item--widescreen wiki-storybook-item--center">
-            <div class="wiki-storybook-item__label">Lines</div>
-            <D1CarouselPagination data-testid="cp-lines" :count="5" :selected="2" type="lines" />
+            <div class="wiki-storybook-item__label">Line</div>
+            <D1CarouselPagination data-testid="cp-line" :count="5" :selected="2" type="line" />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--lg wiki-storybook-item--widescreen wiki-storybook-item--center">
             <div class="wiki-storybook-item__label">Fraction</div>
@@ -85,10 +85,10 @@ export const CarouselPaginationBasic: Story = {
     `
   }),
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelector('[data-testid="cp-bullets"]')).toHaveClass('d1-carouselPagination--type--bullets')
-    await expect(canvasElement.querySelector('[data-testid="cp-dots"]')).toHaveClass('d1-carouselPagination--type--dots')
+    await expect(canvasElement.querySelector('[data-testid="cp-bullet"]')).toHaveClass('d1-carouselPagination--type--bullet')
+    await expect(canvasElement.querySelector('[data-testid="cp-dot"]')).toHaveClass('d1-carouselPagination--type--dot')
     await expect(canvasElement.querySelector('[data-testid="cp-dynamic"]')).toHaveClass('d1-carouselPagination--dynamic')
-    await expect(canvasElement.querySelector('[data-testid="cp-lines"]')).toHaveClass('d1-carouselPagination--type--lines')
+    await expect(canvasElement.querySelector('[data-testid="cp-line"]')).toHaveClass('d1-carouselPagination--type--line')
     await expect(canvasElement.querySelector('[data-testid="cp-fraction"]')).toHaveTextContent('2 / 5')
     await expect(canvasElement.querySelector('[data-testid="cp-progressbar"] [role="progressbar"]')).toHaveAttribute('aria-valuenow', '2')
   }
@@ -141,14 +141,15 @@ export const CarouselPaginationSlots: Story = {
     template: `
         
         <div class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--center">
-          <D1CarouselPagination data-testid="cp-slots" v-model:selected="selected" :count="4" tag="nav">
-            <template #item="{ binds, index }">
-              <button
-                v-bind="binds"
-                style="padding: 4px 10px; border-radius: 6px; font-size: 12px;"
-              >
-                {{ index }}
-              </button>
+          <D1CarouselPagination
+            data-testid="cp-slots"
+            v-model:selected="selected"
+            :count="4"
+            tag="nav"
+            :item-attrs="{ style: 'width: auto; height: auto; padding: 4px 10px; font-size: 12px;' }"
+          >
+            <template #item="{ value, selected: isItemSelected }">
+              <span>{{ isItemSelected ? '[' + value + ']' : value }}</span>
             </template>
           </D1CarouselPagination>
         </div>
@@ -160,10 +161,12 @@ export const CarouselPaginationSlots: Story = {
     await expect(navElement?.tagName).toBe('NAV')
     const buttons = navElement?.querySelectorAll('button') ?? []
     await expect(buttons.length).toBe(4)
+    await expect(buttons[1]).toHaveTextContent('[2]')
     if (buttons[2]) {
       await userEvent.click(buttons[2])
     }
     await expect(buttons[2]).toHaveAttribute('aria-selected', 'true')
+    await expect(buttons[2]).toHaveTextContent('[3]')
   }
 }
 export const CarouselPaginationTestModesAndBoundaries: Story = {

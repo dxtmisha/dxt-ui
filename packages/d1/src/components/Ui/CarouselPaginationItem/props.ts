@@ -2,6 +2,7 @@ import { type CarouselPaginationItemPropsBasic, defaultsCarouselPaginationItem }
 
 export const propsValues = {
   // :values [!] System label / Системная метка
+  type: ['bullet', 'dot', 'line'],
   scale: ['none', 'xs', 'sm', 'md'],
   palette: ['red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black', 'white']
   // :values [!] System label / Системная метка
@@ -9,6 +10,8 @@ export const propsValues = {
 
 type PropsToken = {
   // :type [!] System label / Системная метка
+  type?: 'bullet' | 'dot' | 'line'
+  vertical?: boolean
   selected?: boolean
   readonly?: boolean
   disabled?: boolean
@@ -29,6 +32,7 @@ export const defaults: object = {
   ...defaultsCarouselPaginationItem,
   ...{
     // :default [!] System label / Системная метка
+    type: 'dot',
     scale: 'md'
     // :default [!] System label / Системная метка
   }

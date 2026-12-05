@@ -23,5 +23,27 @@
     "palette-background": "{sys.palette.onSurface}",
     "background-opacity": "{sys.opacity.primary.medium}"
   },
+  "~type": {
+    "~bullet": {
+      "selected": {
+        "width": "{ref.spacing.6}"
+      }
+    },
+    "~dot": {},
+    "~line": {
+      "width": "{ref.spacing.6}",
+      "height": "{ref.spacing.1}"
+    }
+  },
+  "~vertical": {
+    "&.??--type--bullet.??--selected": {
+      "width": "{ref.spacing.2}",
+      "height": "{ref.spacing.6}"
+    },
+    "&.??--type--line": {
+      "width": "{ref.spacing.1}",
+      "height": "{ref.spacing.6}"
+    }
+  },
   "@@palette": "{palette}"
 }

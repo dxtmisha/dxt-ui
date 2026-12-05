@@ -35,14 +35,14 @@ describe('CarouselPaginationFocus', () => {
 
   describe('Static predicate and focusable eligibility', () => {
     it.each([
-      ['bullets', true, true],
-      ['dots', true, true],
-      ['lines', true, true],
+      ['bullet', true, true],
+      ['dot', true, true],
+      ['line', true, true],
       ['fraction', true, false],
       ['progressbar', true, false],
-      ['bullets', false, false],
-      ['dots', false, false],
-      ['lines', false, false],
+      ['bullet', false, false],
+      ['dot', false, false],
+      ['line', false, false],
       [undefined, undefined, true],
       [undefined, false, false]
     ] as const)('should evaluate static is(%s, control=%s) as %s', (type, control, expected) => {
@@ -61,7 +61,7 @@ describe('CarouselPaginationFocus', () => {
     })
 
     it('should return onKeydown bind when focusable and empty object otherwise', () => {
-      const { instance } = createInstance({ type: 'bullets', control: true })
+      const { instance } = createInstance({ type: 'bullet', control: true })
       expect(instance.binds).toHaveProperty('onKeydown')
       expect(instance.binds).not.toHaveProperty('tabindex')
       expect(instance.binds).not.toHaveProperty('onFocus')
@@ -185,17 +185,45 @@ describe('CarouselPaginationFocus', () => {
       emptyKeydown(new KeyboardEvent('keydown', { key: 'End' }))
       expect(setSpy).not.toHaveBeenCalled()
 
-      const { instance, props, selected } = createInstance({ control: true, type: 'bullets', selected: 2, count: 5 })
+      const { instance, props, selected } = createInstance({ control: true, type: 'bullet', selected: 2, count: 5 })
       const cachedKeydown = instance.binds.onKeydown as (event: KeyboardEvent) => void
 
       props.type = 'fraction'
       cachedKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
       expect(selected.get()).toBe(2)
 
-      props.type = 'bullets'
+      props.type = 'bullet'
       props.control = false
       cachedKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
       expect(selected.get()).toBe(2)
+    })
+
+    it('should keep selection at 1 when count is 1 across arrow, Home, and End keys', () => {
+      const { instance, selected } = createInstance({ control: true, selected: 1, count: 1 })
+      const onKeydown = instance.binds.onKeydown as (event: KeyboardEvent) => void
+
+      onKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+      expect(selected.get()).toBe(1)
+
+      onKeydown(new KeyboardEvent('keydown', { key: 'ArrowLeft' }))
+      expect(selected.get()).toBe(1)
+
+      onKeydown(new KeyboardEvent('keydown', { key: 'End' }))
+      expect(selected.get()).toBe(1)
+
+      onKeydown(new KeyboardEvent('keydown', { key: 'Home' }))
+      expect(selected.get()).toBe(1)
+    })
+
+    it('should isolate navigation state between separate instances', () => {
+      const first = createInstance({ control: true, selected: 1, count: 5 })
+      const second = createInstance({ control: true, selected: 4, count: 5 })
+
+      const firstKeydown = first.instance.binds.onKeydown as (event: KeyboardEvent) => void
+      firstKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+
+      expect(first.selected.get()).toBe(2)
+      expect(second.selected.get()).toBe(4)
     })
   })
 

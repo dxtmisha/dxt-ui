@@ -4,12 +4,12 @@
   "#progress": {},
   "#progressBar": {},
   "~type": {
-    "~bullets": {},
-    "~dots": {},
-    "~lines": {},
+    "~bullet": {},
+    "~dot": {},
+    "~line": {},
     "~fraction": {},
     "~progressbar": {},
-    "_default": "bullets"
+    "_default": "bullet"
   },
   "~vertical": {},
   "~dynamic": {}

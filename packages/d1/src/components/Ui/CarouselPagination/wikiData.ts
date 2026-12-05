@@ -9,7 +9,7 @@ const propsNames: StorybookProps = [
   { name: 'count', type: 'string | number' },
   { name: 'dynamic', type: 'boolean' },
   { name: 'hideIfOne', type: 'boolean' },
-  { name: 'itemAttrs', type: 'ConstrBind<CarouselPaginationItemPropsBasic>' },
+  { name: 'itemAttrs', type: 'ConstrBind<CarouselPaginationItemProps>' },
   { name: 'modelSelected', type: 'string | number' },
   { name: 'onUpdate:modelSelected', type: '((value: string | number) => void)' },
   { name: 'onUpdate:selected', type: '((value: string | number) => void)' },
@@ -19,7 +19,7 @@ const propsNames: StorybookProps = [
   { name: 'template', type: 'string' },
   { name: 'textPagination', type: 'TextValue' },
   { name: 'textSlide', type: 'TextValue' },
-  { name: 'type', type: 'string', option: ['bullets', 'dots', 'lines', 'fraction', 'progressbar'] },
+  { name: 'type', type: 'string', option: ['bullet', 'dot', 'line', 'fraction', 'progressbar'] },
   { name: 'vertical', type: 'boolean' },
   { name: 'visible', type: 'string | number' }
   // :propsList [!] System label / Системная метка
@@ -36,8 +36,8 @@ const slotsNames: StorybookSlots = [
 const eventsNames: StorybookSlots = [
   // :eventsList [!] System label / Системная метка
   { name: 'change', description: `Slide change event / Событие смены слайда`, properties: [{ name: 'selected', type: 'number' }] },
-  { name: 'click', description: `Click on pagination indicator / Клик по индикатору пагинации`, properties: [{ name: 'event', type: 'MouseEvent' }, { name: 'selected', type: 'number' }] },
-  { name: 'clickLite', description: `Lightweight click event / Упрощенное событие клика`, properties: [{ name: 'selected', type: 'number' }] },
+  { name: 'click', description: `Full click event with MouseEvent/ Полное событие клика с MouseEvent`, properties: [{ name: 'event', type: 'MouseEvent' }, { name: 'value', type: 'EventClickValue' }] },
+  { name: 'clickLite', description: `Lightweight click event/ Упрощённое событие клика`, properties: [{ name: 'value', type: 'EventClickValue' }] },
   { name: 'update:modelSelected', description: `Update model value event/ Событие обновления значения модели`, properties: [{ name: 'value', type: 'number' }] },
   { name: 'update:selected', description: `Update value event/ Событие обновления значения`, properties: [{ name: 'value', type: 'number' }] }
   // :eventsList [!] System label / Системная метка

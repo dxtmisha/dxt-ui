@@ -16,7 +16,9 @@ const propsNames: StorybookProps = [
   { name: 'selected', type: 'boolean' },
   { name: 'textSlide', type: 'TextValue' },
   { name: 'to', type: 'string | RouteLocationAsRelativeGeneric | RouteLocationAsPathGeneric' },
-  { name: 'value', type: 'EventClickValue[\'value\']' }
+  { name: 'type', type: 'string', option: ['bullet', 'dot', 'line'] },
+  { name: 'value', type: 'EventClickValue[\'value\']' },
+  { name: 'vertical', type: 'boolean' }
   // :propsList [!] System label / Системная метка
 ]
 

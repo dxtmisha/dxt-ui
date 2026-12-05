@@ -1,4 +1,11 @@
 {
+  "~type": {
+    "~bullet": {},
+    "~dot": {},
+    "~line": {},
+    "_default": "dot"
+  },
+  "~vertical": {},
   "~selected": {},
   "~readonly": {},
   "~disabled": {},

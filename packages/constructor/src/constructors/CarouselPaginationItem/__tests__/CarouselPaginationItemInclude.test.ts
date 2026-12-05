@@ -19,6 +19,8 @@ const MockCarouselPaginationItem = defineComponent({
     value: [Number, String],
     selected: Boolean,
     scale: String,
+    type: String,
+    vertical: Boolean,
     readonly: Boolean,
     disabled: Boolean,
     textSlide: [String, Number],
@@ -31,11 +33,15 @@ const MockCarouselPaginationItem = defineComponent({
       {
         'class': [
           attrs.class,
+          props.type ? `d1-carouselPaginationItem--type--${props.type}` : undefined,
+          props.vertical ? 'd1-carouselPaginationItem--vertical' : undefined,
           props.scale ? `d1-carouselPaginationItem--scale--${props.scale}` : undefined
         ],
         'style': attrs.style,
         'data-value': props.value,
         'data-selected': String(Boolean(props.selected)),
+        'data-type': props.type ?? 'dot',
+        'data-vertical': String(Boolean(props.vertical)),
         'data-scale': props.scale ?? 'md',
         'data-readonly': String(Boolean(props.readonly)),
         'data-disabled': String(Boolean(props.disabled)),
@@ -99,6 +105,8 @@ describe('CarouselPaginationItemInclude (isolated class)', () => {
           naming,
           components,
           () => ({
+            type: 'bullet',
+            vertical: true,
             readonly: isReadonly.value || undefined,
             onClick: onItemClick
           })
@@ -121,6 +129,8 @@ describe('CarouselPaginationItemInclude (isolated class)', () => {
     expect(buttons).toHaveLength(3)
     expect(buttons[0]?.classList.contains('custom-bullet')).toBe(true)
     expect(buttons[0]?.getAttribute('data-selected')).toBe('false')
+    expect(buttons[0]?.classList.contains('d1-carouselPaginationItem--type--bullet')).toBe(true)
+    expect(buttons[0]?.classList.contains('d1-carouselPaginationItem--vertical')).toBe(true)
     expect(buttons[0]?.classList.contains('d1-carouselPaginationItem--scale--xs')).toBe(true)
     expect(buttons[0]?.getAttribute('data-scale')).toBe('xs')
     expect(buttons[0]?.getAttribute('data-text-slide')).toBe('Слайд [index]')

@@ -7,10 +7,14 @@ import {
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
+import { EventClickInclude } from '../../classes/EventClickInclude'
 import { ModelInclude } from '../../classes/ModelInclude'
 import { TextInclude } from '../../classes/TextInclude'
 
-import { CarouselPaginationItemInclude } from '../CarouselPaginationItem'
+import {
+  CarouselPaginationItemInclude,
+  type CarouselPaginationItemType
+} from '../CarouselPaginationItem'
 import { CarouselPaginationDynamic } from './CarouselPaginationDynamic'
 import { CarouselPaginationFocus } from './CarouselPaginationFocus'
 import { CarouselPaginationItems } from './CarouselPaginationItems'
@@ -31,6 +35,8 @@ export type CarouselPaginationConstructors = {
   carouselPaginationItem: typeof CarouselPaginationItemInclude
   /** Dynamic bullet window and scaling constructor / Конструктор динамического окна и масштабирования буллетов */
   dynamic: typeof CarouselPaginationDynamic
+  /** Click event handler constructor / Конструктор обработчика событий клика */
+  event: typeof EventClickInclude
   /** Focus management and keyboard navigation constructor / Конструктор управления фокусом и клавиатурной навигацией */
   focus: typeof CarouselPaginationFocus
   /** Pagination items calculation constructor / Конструктор расчетов элементов пагинации */
@@ -68,7 +74,10 @@ export class CarouselPagination extends DesignLogicAbstract<
         this.naming,
         this.components,
         () => ({
+          type: this.getItemType(),
+          vertical: this.props.vertical,
           readonly: this.props.control === false ? true : undefined,
+          textSlide: this.props.textSlide,
           onClick: this.onClick
         })
       ]
@@ -79,6 +88,14 @@ export class CarouselPagination extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         () => this.i('selected')
+      ]
+    },
+    event: {
+      item: EventClickInclude,
+      parameters: () => [
+        undefined,
+        undefined,
+        this.emits
       ]
     },
     focus: {
@@ -191,24 +208,43 @@ export class CarouselPagination extends DesignLogicAbstract<
   }
 
   /**
-   * Handles click events emitted by a CarouselPaginationItem, updates selection, and forwards click emits.
+   * Handles click events emitted by a CarouselPaginationItem, updates selection, and forwards click emits via EventClickInclude.
    *
-   * Обрабатывает события клика от CarouselPaginationItem, обновляет выбор и пробрасывает события клика.
+   * Обрабатывает события клика от CarouselPaginationItem, обновляет выбор и пробрасывает события клика через EventClickInclude.
    * @param event native mouse event / нативное событие мыши
    * @param value click event payload / данные события клика
    */
-  readonly onClick = (event: MouseEvent, value: EventClickValue): void => {
-    if (
-      this.props.control !== false
-      && value.value !== undefined
-    ) {
-      const selectedIndex = Number(value.value)
+  readonly onClick = (
+    event: MouseEvent,
+    value?: EventClickValue
+  ): void => {
+    if (this.props.control !== false) {
+      if (value?.value !== undefined) {
+        const selectedIndex = Number(value.value)
 
-      if (Number.isFinite(selectedIndex)) {
-        this.i('selected').set(selectedIndex)
-        this.emits?.('click', event, selectedIndex)
-        this.emits?.('clickLite', selectedIndex)
+        if (Number.isFinite(selectedIndex)) {
+          this.i('selected').set(selectedIndex)
+        }
       }
+
+      this.i('event').onClick(event, value)
+    }
+  }
+
+  /**
+   * Maps the parent pagination display type to the corresponding CarouselPaginationItem type.
+   *
+   * Преобразует тип отображения родительской пагинации в соответствующий тип CarouselPaginationItem.
+   * @returns item visual type (`bullet`, `dot`, or `line`) / визуальный тип элемента (`bullet`, `dot` или `line`)
+   */
+  protected getItemType(): CarouselPaginationItemType {
+    switch (this.props.type) {
+      case 'dot':
+      case 'line':
+      case 'bullet':
+        return this.props.type
+      default:
+        return 'bullet'
     }
   }
 }

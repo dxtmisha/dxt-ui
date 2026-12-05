@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { type Component, computed, createApp, defineComponent, h, nextTick, reactive } from 'vue'
 import type { ConstrClasses, ConstrEmit } from '@dxtmisha/functional'
 
+import type { CarouselPaginationItemType } from '../basicTypes'
 import { CarouselPaginationItemDesign } from '../CarouselPaginationItemDesign'
 import {
   defaultsCarouselPaginationItem,
@@ -46,6 +47,8 @@ describe('CarouselPaginationItem (integrated component)', () => {
         const classes = computed<ConstrClasses>(() => ({
           main: {
             'd1-carouselPaginationItem': true,
+            [`d1-carouselPaginationItem--type--${state.type}`]: Boolean(state.type),
+            'd1-carouselPaginationItem--vertical': Boolean(state.vertical),
             'd1-carouselPaginationItem--selected': Boolean(state.selected),
             [`d1-carouselPaginationItem--scale--${state.scale}`]: Boolean(state.scale)
           }
@@ -156,5 +159,32 @@ describe('CarouselPaginationItem (integrated component)', () => {
 
     item.click()
     expect(emits).not.toHaveBeenCalled()
+  })
+
+  it.each(['bullet', 'dot', 'line'] as const)('should support type="%s" and reactive vertical orientation without breaking ARIA or clicks', async (type) => {
+    expectTypeOf<CarouselPaginationItemType>().toEqualTypeOf<'bullet' | 'dot' | 'line'>()
+    expect(defaultsCarouselPaginationItem.type).toBe('dot')
+
+    const { container, state, emits } = mountItem(
+      { value: 4, type, selected: true, vertical: false },
+      { attrs: { 'data-testid': 'typed-item' } }
+    )
+
+    const button = container.querySelector<HTMLButtonElement>('[data-testid="typed-item"]')!
+    expect(button.classList.contains(`d1-carouselPaginationItem--type--${type}`)).toBe(true)
+    expect(button.classList.contains('d1-carouselPaginationItem--vertical')).toBe(false)
+    expect(button.getAttribute('role')).toBe('tab')
+    expect(button.getAttribute('aria-selected')).toBe('true')
+
+    state.vertical = true
+    await nextTick()
+    expect(button.classList.contains('d1-carouselPaginationItem--vertical')).toBe(true)
+
+    button.click()
+    expect(emits).toHaveBeenCalledWith('clickLite', {
+      type: 'click',
+      value: 4,
+      detail: undefined
+    })
   })
 })

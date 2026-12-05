@@ -51,6 +51,54 @@ export const CarouselPaginationItem: Story = {
 }
 
 // :story-items [!] System label / Системная метка
+export const CarouselPaginationItemTypes: Story = {
+  name: 'Типы индикаторов и ориентация',
+  render: () => ({
+    components: { D1CarouselPaginationItem },
+    template: `
+        
+        <div class="wiki-storybook-group">
+          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--center">
+            <div class="wiki-storybook-item__label">Bullet</div>
+            <div class="wiki-storybook-flex">
+              <D1CarouselPaginationItem data-testid="cpi-type-bullet" :value="1" type="bullet" />
+              <D1CarouselPaginationItem data-testid="cpi-type-bullet-selected" :value="2" type="bullet" selected />
+            </div>
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--center">
+            <div class="wiki-storybook-item__label">Dot</div>
+            <div class="wiki-storybook-flex">
+              <D1CarouselPaginationItem data-testid="cpi-type-dot" :value="1" type="dot" />
+              <D1CarouselPaginationItem data-testid="cpi-type-dot-selected" :value="2" type="dot" selected />
+            </div>
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--center">
+            <div class="wiki-storybook-item__label">Line</div>
+            <div class="wiki-storybook-flex">
+              <D1CarouselPaginationItem data-testid="cpi-type-line" :value="1" type="line" />
+              <D1CarouselPaginationItem data-testid="cpi-type-line-selected" :value="2" type="line" selected />
+            </div>
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--center">
+            <div class="wiki-storybook-item__label">Vertical</div>
+            <div class="wiki-storybook-flex">
+              <D1CarouselPaginationItem data-testid="cpi-vertical-bullet" :value="1" type="bullet" vertical selected />
+              <D1CarouselPaginationItem data-testid="cpi-vertical-line" :value="2" type="line" vertical selected />
+            </div>
+          </div>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('[data-testid="cpi-type-bullet"]')).toHaveClass('d1-carouselPaginationItem--type--bullet')
+    await expect(canvasElement.querySelector('[data-testid="cpi-type-bullet-selected"]')).toHaveClass('d1-carouselPaginationItem--selected')
+    await expect(canvasElement.querySelector('[data-testid="cpi-type-dot"]')).toHaveClass('d1-carouselPaginationItem--type--dot')
+    await expect(canvasElement.querySelector('[data-testid="cpi-type-line"]')).toHaveClass('d1-carouselPaginationItem--type--line')
+    await expect(canvasElement.querySelector('[data-testid="cpi-vertical-bullet"]')).toHaveClass('d1-carouselPaginationItem--vertical')
+    await expect(canvasElement.querySelector('[data-testid="cpi-vertical-line"]')).toHaveClass('d1-carouselPaginationItem--vertical')
+  }
+}
 export const CarouselPaginationItemSlots: Story = {
   name: 'Кастомный слот по умолчанию',
   render: () => ({

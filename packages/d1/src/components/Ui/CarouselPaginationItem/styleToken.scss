@@ -39,6 +39,31 @@
       @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
     }
     
+    &--type {
+      &--bullet {
+        &.d1-carouselPaginationItem--selected {
+          @include ui.width(#{var(--d1-ref-spacing-6)});
+        }
+      }
+      
+      &--line {
+        @include ui.width(#{var(--d1-ref-spacing-6)});
+        @include ui.height(#{var(--d1-ref-spacing-1)});
+      }
+    }
+    
+    &--vertical {
+      &.d1-carouselPaginationItem--type--bullet.d1-carouselPaginationItem--selected {
+        @include ui.width(#{var(--d1-ref-spacing-2)});
+        @include ui.height(#{var(--d1-ref-spacing-6)});
+      }
+      
+      &.d1-carouselPaginationItem--type--line {
+        @include ui.width(#{var(--d1-ref-spacing-1)});
+        @include ui.height(#{var(--d1-ref-spacing-6)});
+      }
+    }
+    
     &--selected {
       @include ui.color(#{var(--d1-sys-palette-onPrimary)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});

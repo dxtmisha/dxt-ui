@@ -10,6 +10,12 @@ import DemoFlex from '../../components/DemoFlex.vue'
 import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
+const typeOptions: ReadonlyArray<NonNullable<CarouselPaginationItemProps['type']>> = [
+  'bullet',
+  'dot',
+  'line'
+]
+
 const scaleOptions: ReadonlyArray<NonNullable<CarouselPaginationItemProps['scale']>> = [
   'none',
   'xs',
@@ -44,6 +50,8 @@ const paletteOptions: ReadonlyArray<NonNullable<CarouselPaginationItemProps['pal
   'white'
 ]
 
+const activeType = ref<NonNullable<CarouselPaginationItemProps['type']>>('dot')
+const isReactiveVertical = ref<boolean>(false)
 const activeScale = ref<NonNullable<CarouselPaginationItemProps['scale']>>('md')
 const isReactiveSelected = ref<boolean>(true)
 const isReactiveReadonly = ref<boolean>(false)
@@ -113,8 +121,64 @@ const toggleExposeSelected = async (): Promise<void> => {
   <DemoLinkBlack/>
   <D1Page label="CarouselPaginationItem">
     <D1Section>
-      <D1Group label="States & Scale Variants (none, xs, sm, md)">
+      <D1Group label="Types & Vertical Orientation (bullet, dot, line, vertical)">
+        <DemoFlex align="center">
+          <DemoBox v-for="typeOption in typeOptions" :key="`horiz-${typeOption}`">
+            <div class="demo-carousel-pagination-item-page__label">Horizontal {{ typeOption }} (default / selected)</div>
+            <div class="demo-carousel-pagination-item-page__row">
+              <D1CarouselPaginationItem
+                :data-testid="`demo-cpi-type-${typeOption}-default`"
+                :type="typeOption"
+                :value="1"
+              />
+              <D1CarouselPaginationItem
+                :data-testid="`demo-cpi-type-${typeOption}-selected`"
+                :type="typeOption"
+                :value="2"
+                selected
+              />
+            </div>
+          </DemoBox>
+
+          <DemoBox v-for="typeOption in typeOptions" :key="`vert-${typeOption}`">
+            <div class="demo-carousel-pagination-item-page__label">Vertical {{ typeOption }} (default / selected)</div>
+            <div class="demo-carousel-pagination-item-page__row">
+              <D1CarouselPaginationItem
+                :data-testid="`demo-cpi-vertical-${typeOption}-default`"
+                :type="typeOption"
+                :value="1"
+                vertical
+              />
+              <D1CarouselPaginationItem
+                :data-testid="`demo-cpi-vertical-${typeOption}-selected`"
+                :type="typeOption"
+                :value="2"
+                vertical
+                selected
+              />
+            </div>
+          </DemoBox>
+        </DemoFlex>
+      </D1Group>
+
+      <D1Group label="States, Types & Scale Variants (type, vertical, none, xs, sm, md)">
         <DemoFlex>
+          <D1Button
+            v-for="typeOption in typeOptions"
+            :key="`reactive-type-${typeOption}`"
+            :data-testid="`demo-cpi-type-btn-${typeOption}`"
+            :label="`type: ${typeOption}`"
+            size="sm"
+            :outline="activeType !== typeOption"
+            @click="activeType = typeOption"
+          />
+          <D1Button
+            data-testid="demo-cpi-toggle-vertical"
+            label="Toggle vertical"
+            size="sm"
+            :outline="!isReactiveVertical"
+            @click="isReactiveVertical = !isReactiveVertical"
+          />
           <D1Button
             v-for="scaleOption in scaleOptions"
             :key="scaleOption"
@@ -149,6 +213,8 @@ const toggleExposeSelected = async (): Promise<void> => {
         <DemoValue
           label="Reactive State"
           :value="{
+            type: activeType,
+            vertical: isReactiveVertical,
             scale: activeScale,
             selected: isReactiveSelected,
             readonly: isReactiveReadonly,
@@ -162,6 +228,8 @@ const toggleExposeSelected = async (): Promise<void> => {
               <D1CarouselPaginationItem
                 data-testid="demo-cpi-reactive"
                 :value="1"
+                :type="activeType"
+                :vertical="isReactiveVertical"
                 :scale="activeScale"
                 :selected="isReactiveSelected"
                 :readonly="isReactiveReadonly"

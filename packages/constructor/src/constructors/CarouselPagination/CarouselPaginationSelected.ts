@@ -61,7 +61,7 @@ export class CarouselPaginationSelected extends DesignLifecycleAbstract {
    * Устанавливает индекс активного слайда и испускает соответствующие события.
    * @param index slide index / индекс слайда
    */
-  readonly set = (index: number): void => {
+  readonly set = (index: number | string): void => {
     const normalizedIndex = this.toIndex(index)
 
     if (setRefChanged(this.item, normalizedIndex)) {
@@ -103,8 +103,8 @@ export class CarouselPaginationSelected extends DesignLifecycleAbstract {
     this.registerWatch(
       watch(
         () => [
-          this.props.selected,
           this.props.modelSelected,
+          this.props.selected,
           this.props.count
         ],
         this.update
@@ -120,7 +120,7 @@ export class CarouselPaginationSelected extends DesignLifecycleAbstract {
    */
   protected getSelected(): number {
     return this.toIndex(
-      this.props.selected ?? this.props.modelSelected ?? this.item.value
+      this.props.modelSelected ?? this.props.selected ?? this.item.value
     )
   }
 

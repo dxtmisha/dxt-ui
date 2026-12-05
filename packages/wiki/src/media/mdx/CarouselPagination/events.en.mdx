@@ -24,18 +24,18 @@ const handleChange = (selected) => {
 
 ### `click`
 
-Standard click event triggered when a user clicks on a pagination indicator (bullet or line). Passes the original native DOM mouse event and the target slide index.
+Standard click event forwarded from `CarouselPaginationItem` via `EventClickInclude` when a user clicks on a pagination indicator. Passes the original native DOM mouse event and the structured `EventClickValue` payload.
 
 **Parameters:**
 - `event: MouseEvent` — original DOM mouse click event
-- `selected: number` — index of the clicked slide (1-based)
+- `value: EventClickValue` — structured payload (`{ type, value, detail }`), where `value` is the clicked slide index (1-based)
 
 <Source
     code={`
 <script setup>
-const handleClick = (event, selected) => {
+const handleClick = (event, payload) => {
   console.log('DOM event:', event)
-  console.log('Clicked slide index:', selected)
+  console.log('Clicked slide index:', payload.value)
 }
 </script>
 
@@ -48,21 +48,21 @@ const handleClick = (event, selected) => {
 
 ### `clickLite`
 
-Lightweight version of the click event. Triggers when clicking on a pagination indicator, passing only the target slide index without the native DOM event object.
+Lightweight version of the click event forwarded via `EventClickInclude`. Triggers when clicking on a pagination indicator, passing only the structured `EventClickValue` payload without the native DOM event object.
 
 **Parameters:**
-- `selected: number` — index of the clicked slide (1-based)
+- `value: EventClickValue` — structured payload (`{ type, value, detail }`), where `value` is the clicked slide index (1-based)
 
 <Source
     code={`
 <script setup>
-const handleClickLite = (selected) => {
-  console.log('Clicked slide index:', selected)
+const handleClickLite = (payload) => {
+  console.log('Clicked slide index:', payload.value)
 }
 </script>
 
 <template>
-  <CarouselPagination :count="5" @clickLite="handleClickLite" />
+  <CarouselPagination :count="5" @click-lite="handleClickLite" />
 </template>
   `}
     language="html"

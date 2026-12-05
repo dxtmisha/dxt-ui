@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { reactive } from 'vue'
 import type { ConstrEmit } from '@dxtmisha/functional'
 
@@ -43,12 +43,23 @@ describe('CarouselPaginationItems', () => {
     })
 
     it('should evaluate static isItems predicate for type and count combinations', () => {
+      expectTypeOf(CarouselPaginationItems.isItems()).toEqualTypeOf<boolean>()
+
       expect(CarouselPaginationItems.isItems()).toBe(false)
       expect(CarouselPaginationItems.isItems({ count: 0 })).toBe(false)
+      expect(CarouselPaginationItems.isItems({ count: 0.9 })).toBe(false)
+      expect(CarouselPaginationItems.isItems({ count: 1.9 })).toBe(true)
+      expect(CarouselPaginationItems.isItems({ count: -3 })).toBe(false)
+      expect(CarouselPaginationItems.isItems({ count: Number.NaN })).toBe(false)
+      expect(CarouselPaginationItems.isItems({ count: Number.POSITIVE_INFINITY })).toBe(false)
+      expect(CarouselPaginationItems.isItems({ count: '' })).toBe(false)
+      expect(CarouselPaginationItems.isItems({ count: '   ' })).toBe(false)
+      expect(CarouselPaginationItems.isItems({ count: 'abc' })).toBe(false)
+      expect(CarouselPaginationItems.isItems({ count: '5' })).toBe(true)
       expect(CarouselPaginationItems.isItems({ count: 3 })).toBe(true)
-      expect(CarouselPaginationItems.isItems({ count: 3, type: 'bullets' })).toBe(true)
-      expect(CarouselPaginationItems.isItems({ count: 3, type: 'dots' })).toBe(true)
-      expect(CarouselPaginationItems.isItems({ count: 3, type: 'lines' })).toBe(true)
+      expect(CarouselPaginationItems.isItems({ count: 3, type: 'bullet' })).toBe(true)
+      expect(CarouselPaginationItems.isItems({ count: 3, type: 'dot' })).toBe(true)
+      expect(CarouselPaginationItems.isItems({ count: 3, type: 'line' })).toBe(true)
       expect(CarouselPaginationItems.isItems({ count: 3, type: 'fraction' })).toBe(false)
       expect(CarouselPaginationItems.isItems({ count: 3, type: 'progressbar' })).toBe(false)
     })
@@ -192,9 +203,44 @@ describe('CarouselPaginationItems', () => {
     it('should return empty list and 0 percent when count is 0', () => {
       const { items } = createInstance({ count: 0 })
 
+      expectTypeOf(items.fractionText).toEqualTypeOf<string>()
+      expectTypeOf(items.percent).toEqualTypeOf<number>()
+      expectTypeOf(items.isHide()).toEqualTypeOf<boolean>()
+
       expect(items.list.value).toEqual([])
       expect(items.percent).toBe(0)
       expect(items.fractionText).toBe('1 / 0')
+    })
+
+    it('should work without optional dynamic helper and fall back to default template on empty string', () => {
+      const props = reactive<CarouselPaginationProps>({
+        count: 3,
+        selected: 2,
+        template: ''
+      })
+      const selected = new CarouselPaginationSelected(props)
+      const items = new CarouselPaginationItems(props, () => selected)
+
+      expect(items.list.value).toEqual([
+        { value: 1, selected: false, scale: 'md' },
+        { value: 2, selected: true, scale: 'md' },
+        { value: 3, selected: false, scale: 'md' }
+      ])
+      expect(items.fractionText).toBe('2 / 3')
+
+      props.template = '{active} / {total} [__proto__] [toString]'
+      expect(items.fractionText).toBe('2 / 3 [__proto__] [toString]')
+    })
+
+    it('should isolate computed state between separate instances', () => {
+      const first = createInstance({ count: 3, selected: 1 })
+      const second = createInstance({ count: 5, selected: 4 })
+
+      first.selected.set(3)
+      expect(first.items.percent).toBe(100)
+      expect(second.items.percent).toBe(80)
+      expect(first.items.list.value).toHaveLength(3)
+      expect(second.items.list.value).toHaveLength(5)
     })
   })
 })
