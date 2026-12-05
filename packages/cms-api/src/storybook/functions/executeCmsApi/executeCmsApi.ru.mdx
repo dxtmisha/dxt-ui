@@ -1,0 +1,34 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/executeCmsApi - Универсальная обёртка обработчика API'/>
+
+# `executeCmsApi`
+
+Безопасно выполняет синхронную или асинхронную функцию, `Promise` либо прямое значение через `executePromise()` и оборачивает успешный результат в стандартную структуру `{ status: 'success', data }` (`CmsApiSuccessResponse`). При выбросе исключения преобразует его через `toApiErrorResponse()` в `{ status: 'error', code, message }` (`CmsApiErrorResponse`) и однократно регистрирует неожиданные ошибки (не `ErrorCenterError`) в `ErrorCenter.on()` под группой `'api'`.
+
+**Параметры:**
+- `callback: (() => PromiseLike<T> | T) | PromiseLike<T> | T` — выполняемая функция, `Promise` или значение.
+
+### Ограничения дженериков (Generic Constraints)
+- `T = unknown` — возвращаемый тип колбэка или тип внутри `PromiseLike`.
+
+**Возвращает:** `Promise<CmsApiResponse<Awaited<T>>>` — размеченное объединение:
+- `CmsApiSuccessResponse<Awaited<T>>` (`{ status: 'success', data }`) при успешном выполнении.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) при перехвате ошибки.
+
+## Примеры
+
+```typescript
+import { CmsRoleManager, executeCmsApi } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApi(async () => {
+  const manager = new CmsRoleManager().setPage(1, 20)
+  return await manager.toJSONList()
+})
+
+if (result.status === 'success') {
+  console.log(result.data.items, result.data.meta)
+} else {
+  console.error(result.code, result.message)
+}
+```

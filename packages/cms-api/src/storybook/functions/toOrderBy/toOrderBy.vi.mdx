@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/toOrderBy - Chuẩn hóa sắp xếp SQL'/>
+
+# `toOrderBy`
+
+Chuẩn hóa một biểu thức Drizzle `SQL` đơn lẻ hoặc mảng biểu thức `readonly SQL[]` thành mảng không rỗng cho truy vấn PostgreSQL, tự động dùng sắp xếp tăng dần theo khóa chính bảng (`[asc(table.id)]`) khi `orderBy` bị bỏ qua hoặc là mảng rỗng.
+
+**Tham số:**
+- `table: CmsIdTable` — Schema bảng Drizzle có cột khóa chính `id`.
+- `orderBy?: SQL | readonly SQL[]` — Biểu thức sắp xếp SQL đơn lẻ hoặc mảng biểu thức tùy chọn.
+
+**Trả về:** `readonly SQL[]` — Mảng không rỗng các biểu thức sắp xếp SQL (mặc định là `[asc(table.id)]`).
+
+## Ví dụ
+
+```typescript
+import { asc, desc } from 'drizzle-orm'
+import { permissions, toOrderBy } from '@dxtmisha/cms-api'
+
+toOrderBy(permissions)
+// [asc(permissions.id)]
+
+toOrderBy(permissions, desc(permissions.createdAt))
+// [desc(permissions.createdAt)]
+
+toOrderBy(permissions, [desc(permissions.createdAt), asc(permissions.code)])
+// [desc(permissions.createdAt), asc(permissions.code)]
+```

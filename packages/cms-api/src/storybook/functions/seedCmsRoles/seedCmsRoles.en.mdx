@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/seedCmsRoles - Default Roles & Permissions Seeding'/>
+
+# `seedCmsRoles`
+
+Idempotently seeds the default CMS roles (`CMS_DEFAULT_ROLES`) into the `roles` table via `seedCmsByCode` and links each persisted role with its permission codes in `role_permissions` through `seedCmsRelationByCode`.
+
+**Parameters:**
+- `database: CmsDbExecutor` — Typed Drizzle database instance or active transaction executor.
+
+**Returns:** `Promise<CmsRole[]>` — List of persisted role records.
+
+## Examples
+
+```typescript
+import { seedCmsRoles } from '@dxtmisha/cms-api'
+
+const roleRows = await db.transaction(async (tx) => {
+  return await seedCmsRoles(tx)
+})
+```

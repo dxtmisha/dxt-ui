@@ -4,13 +4,13 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp CmsVerification
 
-Lớp `CmsVerification` là **Lớp tiện ích tĩnh** trong `@dxtmisha/cms-api` dùng để xác thực và chuẩn hóa dữ liệu đầu vào nghiệp vụ của CMS (định danh, mã thực thể, tên hiển thị, trường văn bản tùy chọn và các biểu thức kiểm tra tùy chỉnh), tích hợp báo lỗi tập trung qua `ErrorCenterThrow` trong nhóm `CMS_VERIFICATION_ERROR_GROUP` (`'cms-verification'`).
+Lớp `CmsVerification` là **Lớp tiện ích tĩnh** trong `@dxtmisha/cms-api` dùng để xác thực và chuẩn hóa dữ liệu đầu vào nghiệp vụ của CMS (định danh, mã thực thể, địa chỉ email, đối tượng metadata, tên hiển thị, trường văn bản tùy chọn, số trang, số điện thoại và các biểu thức kiểm tra tùy chỉnh), tích hợp báo lỗi tập trung qua `ErrorCenterThrow` trong nhóm `CMS_VERIFICATION_ERROR_GROUP` (`'cms-verification'`).
 
 ## Các tính năng chính
 
 - **Chế độ ném lỗi hoặc kiểm tra linh hoạt (`isError`)** — mọi phương thức đều hỗ trợ ném `ErrorCenterError` khi `isError = true` (mặc định) hoặc trả về giá trị dự phòng an toàn (`false`, `''`, `[]`, `null`) không tác dụng phụ khi `isError = false`.
 - **TypeScript Type Guard (`isPositiveInteger`)** — thu hẹp kiểu `unknown` thành số nguyên dương an toàn (`number`).
-- **Mã lỗi nghiệp vụ chuẩn hóa** — báo cáo các mã lỗi thống nhất (`invalidId`, `invalidCode`, `invalidName`, `invalid`) kèm `details` có cấu trúc thông qua `ErrorCenterThrow.on()`.
+- **Mã lỗi nghiệp vụ chuẩn hóa** — báo cáo các mã lỗi thống nhất (`invalidId`, `invalidCode`, `invalidEmail`, `invalidName`, `invalidPhone`, `invalid`) kèm `details` có cấu trúc thông qua `ErrorCenterThrow.on()`.
 - **Chuẩn hóa khoảng trắng và giá trị nullish** — nhất quán cắt khoảng trắng đầu cuối, cấm khoảng trắng trong mã thực thể và chuẩn hóa văn bản tùy chọn qua `toOptionalText()`.
 
 ## Các phương thức
@@ -71,6 +71,39 @@ CmsVerification.normalizeCodes(['users:read', 'bad code'], false) // ['users:rea
 CmsVerification.normalizeCodes(['users:read', 'bad code'], false, true) // ['users:read']
 ```
 
+#### `CmsVerification.normalizeEmail`
+
+Cắt khoảng trắng đầu cuối, chuyển về chữ thường và xác thực cấu trúc địa chỉ email cơ bản (đúng một ký tự `@`, phần tên và tên miền không rỗng, không chứa khoảng trắng). Báo lỗi `cms-verification:invalidEmail` khi thất bại và `isError` là `true`.
+
+**Tham số:**
+- `email?: unknown` — Địa chỉ email thô.
+- `isError: boolean = true` — Có ném `ErrorCenterError` khi xác thực thất bại hay không.
+
+**Trả về:** `string` — Email chữ thường đã chuẩn hóa, hoặc `''` khi không hợp lệ và `isError` là `false`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeEmail('  USER@Example.COM  ') // 'user@example.com'
+CmsVerification.normalizeEmail('not-an-email', false) // ''
+```
+
+#### `CmsVerification.normalizeMetadata`
+
+Làm sạch đối tượng metadata bằng cách sao chép các thuộc tính xác định sang một đối tượng phẳng mới, đồng thời lọc bỏ các khóa ô nhiễm prototype (`__proto__`, `constructor`, `prototype`) và giá trị `undefined`.
+
+**Tham số:**
+- `value?: unknown` — Giá trị metadata thô.
+
+**Trả về:** `TMetadata` — Đối tượng metadata an toàn đã làm sạch (mặc định `Record<string, unknown>`).
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeMetadata({ locale: 'vi', skipped: undefined }) // { locale: 'vi' }
+CmsVerification.normalizeMetadata(null) // {}
+```
+
 #### `CmsVerification.normalizeName`
 
 Cắt khoảng trắng đầu cuối và xác thực tên hiển thị của thực thể. Khi `isRequired` là `true`, từ chối giá trị rỗng hoặc không phải chuỗi và báo lỗi `cms-verification:invalidName` nếu `isError` được bật.
@@ -108,6 +141,43 @@ CmsVerification.normalizeOptionalText('   ') // null
 CmsVerification.normalizeOptionalText('  Description  ') // 'Description'
 ```
 
+#### `CmsVerification.normalizePage`
+
+Chuẩn hóa số trang (bắt đầu từ `1`) hoặc bước chuyển trang thành số nguyên dương (`>= 1`), cắt phần thập phân đối với số hữu hạn lớn hơn `1` và trả về `1` khi giá trị bằng `0`, âm, không hữu hạn hoặc không phải số.
+
+**Tham số:**
+- `value: unknown = 1` — Số trang hoặc bước nhảy thô.
+
+**Trả về:** `number` — Số nguyên dương đã chuẩn hóa (`>= 1`).
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizePage(3.9) // 3
+CmsVerification.normalizePage(0) // 1
+CmsVerification.normalizePage('abc') // 1
+```
+
+#### `CmsVerification.normalizePhone`
+
+Chuẩn hóa và xác thực số điện thoại quốc tế tùy chọn bằng cách loại bỏ mọi ký tự không phải chữ số qua `GeoPhone.cleanPhone()` và trả về chuỗi chỉ gồm chữ số (giữ nguyên số `0` ở đầu; số nguyên dương an toàn cũng được chuyển thành chuỗi). Giữ nguyên `undefined` và `null`, đồng thời báo lỗi `cms-verification:invalidPhone` khi giá trị khác nullish không còn chữ số nào và `isError` là `true`.
+
+**Tham số:**
+- `phone?: unknown` — Số điện thoại thô (chuỗi hoặc số), `null`, hoặc `undefined`.
+- `isError: boolean = true` — Có ném `ErrorCenterError` khi xác thực thất bại hay không.
+
+**Trả về:** `string | null | undefined` — Chuỗi chữ số điện thoại đã xác thực, `null`, hoặc `undefined`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizePhone('+84 (90) 123-45-67') // '84901234567'
+CmsVerification.normalizePhone('090-123-45-67') // '0901234567'
+CmsVerification.normalizePhone(84901234567) // '84901234567'
+CmsVerification.normalizePhone(null) // null
+CmsVerification.normalizePhone('abc', false) // null
+```
+
 #### `CmsVerification.verify`
 
 Đánh giá một giá trị boolean hoặc hàm predicate thông qua `executeFunction()` và báo lỗi thuộc nhóm `CMS_VERIFICATION_ERROR_GROUP` qua `ErrorCenterThrow.on()` khi kết quả là `false` và `isError` là `true`.
@@ -139,5 +209,7 @@ Mọi lỗi do `CmsVerification` báo cáo đều thuộc nhóm `CMS_VERIFICATIO
 
 - `'invalidId'` — Giá trị không phải số nguyên dương an toàn (`details: { id }`).
 - `'invalidCode'` — Mã thực thể bị rỗng hoặc chứa khoảng trắng (`details: { code }`).
+- `'invalidEmail'` — Địa chỉ email không hợp lệ hoặc chứa khoảng trắng (`details: { email }`).
 - `'invalidName'` — Tên hiển thị bắt buộc bị rỗng (`details: { name }`).
+- `'invalidPhone'` — Số điện thoại không chứa chữ số hoặc không phải số nguyên dương an toàn hợp lệ (`details: { phone }`).
 - `'invalid'` — Lỗi xác thực chung (`details: { value }` hoặc `details` tùy chỉnh).

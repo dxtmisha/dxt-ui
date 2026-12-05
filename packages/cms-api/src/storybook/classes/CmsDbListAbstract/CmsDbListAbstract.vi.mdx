@@ -4,14 +4,14 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp CmsDbListAbstract
 
-Lớp `CmsDbListAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbAbstract<TTable>` trong `@dxtmisha/cms-api` để quản lý danh sách và tập hợp bản ghi thực thể CSDL CMS. Lớp cung cấp phân trang nối chuỗi (`limit`, `offset`), chọn cột trả về (`select`), kết hợp điều kiện SQL `WHERE` (`whereConditions`), truy vấn theo danh sách ID (`getByIds`), lấy trang dữ liệu (`getList`), đếm tổng số bản ghi (`getTotal`), kiểm tra trang tiếp theo (`hasMore`) và tuần tự hóa JSON (`toJSON`, `toJSONByIds`, `toJSONString`, `toJSONStringByIds`).
+Lớp `CmsDbListAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbListSearchAbstract<TTable>` trong `@dxtmisha/cms-api` để thực thi truy vấn danh sách CSDL (`getList`, `getByIds`, `getTotal`, `hasMore`), bọc bản ghi thành các thực thể và tuần tự hóa JSON / phản hồi API (`toJSON`, `toJSONList`, `toJSONByIds`, `toJSONString`, `toJSONStringByIds`). Lớp kế thừa cấu hình nối chuỗi cho chọn cột (`select`), phân trang (`limit`, `offset`, `page`), sắp xếp (`orderBy`), bộ lọc SQL `WHERE` (`whereConditions`), tìm kiếm văn bản (`search`) và đặt lại (`reset`).
 
 ## Các tính năng chính
 
-- **Trạng thái truy vấn nối chuỗi** — quản lý `limit` (giới hạn qua `toLimit`), `offset` (chuẩn hóa qua `toOffset`), `select` (`SelectedFields`) và `whereConditions` (`SQL[]`) trên thực thể danh sách.
+- **Trạng thái truy vấn nối chuỗi** — quản lý `limit` (qua `toLimit`), `offset` (qua `toOffset`), `page` (`getPage`/`setPage`), `orderBy` (`SQL[]`), `select` (`SelectedFields`), `whereConditions` (`SQL[]`) và `search` (`ILIKE`) cùng phương thức `reset()`.
 - **Bộ lọc `WHERE` có thể kết hợp** — gộp nhiều biểu thức SQL qua Drizzle `and(...)`, tự động bỏ qua phần tử `undefined` và cho phép lớp con bổ sung bộ lọc nghiệp vụ bằng cách ghi đè `getWhereCondition()`.
 - **Các thao tác đọc thống nhất** — cung cấp `getList()`, `getTotal()`, `hasMore()` và `getByIds()` thông qua `CmsDbQuery` với `this.getBaseTable()` và `this.errorGroup`.
-- **Tuần tự hóa JSON** — cung cấp `toJSON()`, `toJSONByIds()`, `toJSONString()` và `toJSONStringByIds()` dựa trên hàm hỗ trợ dùng lại `toListJSON()`.
+- **Tuần tự hóa JSON & phân trang** — cung cấp `toJSON()`, `toJSONList()`, `toJSONByIds()`, `toJSONString()` và `toJSONStringByIds()`, trong đó `toJSONList()` trả về trực tiếp `{ items, meta }` và bỏ qua truy vấn dữ liệu dư thừa khi rỗng.
 - **Bọc thực thể linh hoạt** — yêu cầu lớp con triển khai `wrapItem(record)` và cung cấp hook bất đồng bộ `wrapItems(rows)` để tải hàng loạt các quan hệ liên kết.
 
 ## Các phương thức
@@ -71,17 +71,28 @@ const total = await list.getTotal()
 
 - `getLimit(): number` — Trả về giới hạn phân trang hiện tại đã được chuẩn hóa (mặc định `20`).
 - `getOffset(): number` — Trả về độ lệch phân trang hiện tại không âm (mặc định `0`).
+- `getPage(): number` — Trả về số trang hiện tại tính từ `1` dựa trên `offset` và `limit`.
+- `getOrderBy(): readonly SQL[] | undefined` — Trả về bản sao mảng các biểu thức `ORDER BY` đang hoạt động, hoặc `undefined` khi dùng thứ tự mặc định của bảng.
+- `getSearch(): string | undefined` — Trả về từ khóa tìm kiếm đã cắt khoảng trắng hoặc `undefined`.
 - `getSelect(): SelectedFields | undefined` — Trả về bản đồ cột được chọn hoặc `undefined` khi chọn tất cả cột.
-- `getWhereCondition(): SQL | undefined` — Gộp các `whereConditions` hiện tại qua `and(...)`, hoặc trả về `undefined` khi rỗng.
+- `getWhereCondition(): SQL | undefined` — Gộp các `whereConditions` và `search` hiện tại qua `and(...)`, hoặc trả về `undefined` khi rỗng.
 - `setLimit(limit?: number): this` — Giới hạn và cập nhật `limit` qua `toLimit()`.
 - `setOffset(offset?: number): this` — Chuẩn hóa và cập nhật `offset` qua `toOffset()`.
+- `setPage(page?: number, limit?: number): this` — Thiết lập phân trang theo số trang từ `1` và `limit` tùy chọn.
+- `nextPage(step?: number): this` — Chuyển tới `step` trang tiếp theo (mặc định `1`).
+- `prevPage(step?: number): this` — Quay lại `step` trang trước đó (mặc định `1`), giới hạn không nhỏ hơn `1`.
+- `setOrderBy(orderBy?: SQL | readonly (SQL | undefined)[]): this` — Thay thế danh sách biểu thức `ORDER BY` (bỏ qua phần tử `undefined`) hoặc xóa sạch khi truyền `undefined`.
+- `setSearch(search?: string): this` — Thiết lập hoặc xóa từ khóa tìm kiếm `ILIKE`.
 - `setSelect(select?: SelectedFields): this` — Thiết lập hoặc xóa bản đồ cột được chọn.
 - `setWhereCondition(whereCondition?: SQL | readonly (SQL | undefined)[]): this` — Thay thế danh sách điều kiện `WHERE` (bỏ qua phần tử `undefined`) hoặc xóa sạch khi truyền `undefined`.
+- `addOrderBy(orderBy?: SQL): this` — Nối thêm một biểu thức SQL `ORDER BY` hợp lệ vào danh sách sắp xếp.
 - `addWhereCondition(whereCondition?: SQL): this` — Nối thêm một biểu thức SQL hợp lệ vào danh sách điều kiện `WHERE`.
+- `reset(): this` — Đặt lại toàn bộ cấu hình truy vấn (chọn cột, phân trang, sắp xếp, bộ lọc, tìm kiếm) về mặc định.
 
 ### Phương thức tuần tự hóa (Serialization)
 
 - `toJSON(): Promise<CmsDbItemJson<TItem>[]>` — Trả về danh sách bản sao bản ghi thuần cho các mục lấy qua `getList()`.
+- `toJSONList(): Promise<CmsApiListResponse<CmsDbItemJson<TItem>>>` — Trả về đối tượng `{ items, meta }`, bỏ qua `toJSON()` khi `total === 0` hoặc `offset >= total`.
 - `toJSONByIds(ids?: readonly number[]): Promise<CmsDbItemJson<TItem>[]>` — Trả về danh sách bản sao bản ghi thuần cho các mục lấy qua `getByIds(ids)`.
 - `toJSONString(): Promise<string>` — Trả về chuỗi JSON của danh sách bản ghi từ `toJSON()`.
 - `toJSONStringByIds(ids?: readonly number[]): Promise<string>` — Trả về chuỗi JSON của danh sách bản ghi từ `toJSONByIds(ids)`.
@@ -136,5 +147,11 @@ protected override async wrapItems(rows: readonly TListRow[]): Promise<TItem[]> 
 ## Hệ thống phân cấp kế thừa
 
 - `CmsDbAbstract<TTable>` — Gắn bảng (`getBaseTable`, `getTableColumns`), tiêm `CmsDbInstance` và xử lý lỗi.
-- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Phân trang (`limit`, `offset`), chọn cột (`select`), bộ lọc `WHERE`, `getList()`, `getTotal()`, `hasMore()`, `getByIds()` và tuần tự hóa JSON (`toJSON()`, `toJSONByIds()`, `toJSONString()`, `toJSONStringByIds()`).
+- `CmsDbListSelectAbstract<TTable>` — Chọn cột (`select`).
+- `CmsDbListLimitAbstract<TTable>` — Phân trang (`limit`, `offset`, `page`).
+- `CmsDbListOrderAbstract<TTable>` — Sắp xếp SQL `ORDER BY`.
+- `CmsDbListWhereAbstract<TTable>` — Bộ lọc SQL `WHERE` có thể kết hợp.
+- `CmsDbListSearchAbstract<TTable>` — Tìm kiếm văn bản SQL `ILIKE` (`search`).
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — `getList()`, `getTotal()`, `hasMore()`, `getByIds()`, bọc thực thể và tuần tự hóa JSON / API (`toJSON()`, `toJSONList()`, `toJSONByIds()`, `toJSONString()`, `toJSONStringByIds()`).
 - `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — Kế thừa `CmsDbListAbstract` với bộ lọc `systemStatus`.
+- `CmsDbListCreatedOriginAbstract<TTable, TData, TItem, TListRow>` — Kế thừa `CmsDbListSystemStatusAbstract` với bộ lọc `createdOrigin`.

@@ -1,3 +1,7 @@
+import type {
+  ErrorCenterCauseList,
+  ErrorCenterInstance
+} from '@dxtmisha/functional-basic'
 import type { SQL } from 'drizzle-orm'
 import type { PgColumn, PgTable, SelectedFields } from 'drizzle-orm/pg-core'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
@@ -12,6 +16,11 @@ import type {
   userRoles,
   users
 } from '../media/schema/cmsSchema'
+import type {
+  CmsPasswordHashListener,
+  CmsPasswordVerifyListener
+} from '../classes/CmsPassword'
+import type { CmsUserPublic } from './cmsUserTypes'
 
 /** System record status for main CMS entities / Системный статус записи для основных сущностей CMS */
 export enum CmsSystemStatus {
@@ -49,40 +58,6 @@ export type CmsCodeTable = CmsDbCodeTable & {
   name: PgColumn
   /** Optional description column / Колонка описания */
   description: PgColumn
-}
-
-/** Drizzle PostgreSQL table constraint extending CmsCodeTable with a createdOrigin column / Тип таблицы Drizzle PostgreSQL, расширяющий CmsCodeTable колонкой createdOrigin */
-export type CmsCodeCreatedOriginTable = CmsCodeTable & {
-  /** Creation origin code column / Колонка кода источника создания */
-  createdOrigin: PgColumn
-}
-
-/** Base pagination options for CMS entity lists / Базовые параметры пагинации списков сущностей CMS */
-export interface CmsListOptions {
-  /** Maximum number of records to return / Максимальное количество возвращаемых записей */
-  limit?: number
-  /** Number of records to skip / Количество пропускаемых записей */
-  offset?: number
-}
-
-/** Base filtering and pagination options for CMS code entity lists / Базовые параметры фильтрации и пагинации списков сущностей CMS с кодом */
-export interface CmsCodeListOptions extends CmsListOptions {
-  /** Case-insensitive search query across code, name, and description fields / Поисковый запрос без учёта регистра по коду, названию и описанию */
-  search?: string
-}
-
-/** Paginated list result wrapper for CMS entity items / Постраничный список обёрток записей сущностей CMS */
-export interface CmsListResult<TItem> {
-  /** List of entity item wrappers / Список экземпляров сущностей */
-  items: TItem[]
-  /** Total number of matching records / Общее количество найденных записей */
-  total: number
-  /** Applied page limit / Применённый лимит выборки */
-  limit: number
-  /** Applied page offset / Применённое смещение выборки */
-  offset: number
-  /** Whether more matching records exist beyond the current page / Существуют ли ещё подходящие записи за пределами текущей страницы */
-  hasMore: boolean
 }
 
 /** Base CMS record shape containing only the primary identifier / Базовая структура записи CMS только с первичным идентификатором */
@@ -131,12 +106,6 @@ export interface CmsDbCodeItemData extends CmsDbCodeData {
   description: string | null
 }
 
-/** CMS code entity record shape with creation origin / Структура записи сущности CMS с кодом и источником создания */
-export interface CmsDbCodeCreatedOriginItemData extends CmsDbCodeItemData {
-  /** Creation origin code or null / Код источника создания или null */
-  createdOrigin: string | null
-}
-
 /** Plain JSON object type produced by a CMS entity item's `toJSON()` method / Тип JSON-объекта, возвращаемого методом `toJSON()` экземпляра сущности CMS */
 export type CmsDbItemJson<
   TItem extends { toJSON(): Promise<unknown> }
@@ -148,60 +117,6 @@ export type CmsDbCreatedOriginJson<
 > = TData & {
   /** Related created origin record snapshot / Копия записи связанного источника создания */
   createdOriginData?: CmsCreatedOrigin
-}
-
-/** Base input payload for creating a CMS code entity / Базовые входные данные для создания сущности CMS с кодом */
-export interface CmsCodeCreateInput {
-  /** Unique record code / Уникальный код записи */
-  code: string
-  /** Display name or translation key / Отображаемое название или ключ перевода */
-  name: string
-  /** Optional description / Необязательное описание */
-  description?: string | null
-  /** Optional system record status / Необязательный системный статус записи */
-  systemStatus?: CmsSystemStatus
-}
-
-/** Input payload for creating a CMS code entity with creation origin / Входные данные для создания сущности CMS с кодом и источником создания */
-export interface CmsCodeCreatedOriginCreateInput extends CmsCodeCreateInput {
-  /** Optional creation origin code / Необязательный код источника создания */
-  createdOrigin?: string | null
-}
-
-/** Base input payload for updating a CMS code entity / Базовые входные данные для обновления сущности CMS с кодом */
-export interface CmsCodeUpdateInput {
-  /** Unique record code / Уникальный код записи */
-  code?: string
-  /** Display name or translation key / Отображаемое название или ключ перевода */
-  name?: string
-  /** Optional description / Необязательное описание */
-  description?: string | null
-  /** Optional system record status / Необязательный системный статус записи */
-  systemStatus?: CmsSystemStatus
-}
-
-/** Input payload for updating a CMS code entity with creation origin / Входные данные для обновления сущности CMS с кодом и источником создания */
-export interface CmsCodeCreatedOriginUpdateInput extends CmsCodeUpdateInput {
-  /** Optional creation origin code / Необязательный код источника создания */
-  createdOrigin?: string | null
-}
-
-/** Validated Drizzle insert payload for a CMS code entity / Валидированные данные вставки для сущности CMS с кодом */
-export interface CmsCodeInsertValues {
-  /** Normalized unique record code / Нормализованный уникальный код записи */
-  code: string
-  /** Normalized display name / Нормализованное отображаемое название */
-  name: string
-  /** Normalized optional description or null / Нормализованное описание или null */
-  description?: string | null
-  /** Optional system record status / Необязательный системный статус записи */
-  systemStatus?: CmsSystemStatus
-}
-
-/** Validated Drizzle insert payload for a CMS code entity with creation origin / Валидированные данные вставки для сущности CMS с кодом и источником создания */
-export interface CmsCodeCreatedOriginInsertValues extends CmsCodeInsertValues {
-  /** Normalized creation origin code or null / Нормализованный код источника создания или null */
-  createdOrigin?: string | null
 }
 
 /** Validator/normalizer function applied to a column value before database update / Функция валидации и нормализации значения колонки перед обновлением в базе данных */
@@ -237,9 +152,6 @@ export type CmsRolePermission = typeof rolePermissions.$inferSelect
 /** New role permission relation payload for database insert / Данные новой связи роли и права доступа для вставки в базу данных */
 export type CmsNewRolePermission = typeof rolePermissions.$inferInsert
 
-/** User account status / Статус учётной записи пользователя */
-export type CmsUserStatus = 'active' | 'invited' | 'blocked' | 'suspended'
-
 /** User metadata and preferences stored in JSONB / Метаданные и персональные настройки пользователя в JSONB */
 export interface CmsUserMetadata {
   /** Preferred interface locale / Предпочитаемая локаль интерфейса */
@@ -259,6 +171,12 @@ export type CmsUser = typeof users.$inferSelect
 
 /** New user payload for database insert / Данные нового пользователя для вставки в базу данных */
 export type CmsNewUser = typeof users.$inferInsert
+
+/** Admin user payload with assigned role codes for seeding / Данные администратора со списком кодов ролей для инициализации */
+export interface CmsAdminUserSeed extends CmsNewUser {
+  /** List of role codes assigned to the admin user / Список кодов ролей, назначаемых администратору */
+  roles: readonly string[]
+}
 
 /** User role relation record selected from database / Запись связи пользователя и роли, полученная из базы данных */
 export type CmsUserRole = typeof userRoles.$inferSelect
@@ -343,14 +261,29 @@ export interface CmsDbRelationCacheEntry<TItem = unknown> {
   items: TItem[]
 }
 
-/** Options for seeding default or custom CMS records / Опции инициализации стандартных или пользовательских записей CMS */
-export interface CmsSeedOptions {
-  /** Custom created origins list to seed / Пользовательский список источников создания для инициализации */
-  createdOrigins?: readonly CmsNewCreatedOrigin[]
-  /** Custom permissions list to seed / Пользовательский список прав доступа для инициализации */
-  permissions?: readonly CmsNewPermission[]
-  /** Custom roles list to seed / Пользовательский список ролей для инициализации */
-  roles?: readonly CmsRoleSeed[]
+/** Source ID paired with target entity codes for idempotent junction seeding / Пара исходного ID и кодов целевых сущностей для идемпотентной вставки связей */
+export interface CmsSeedRelationByCodeLink {
+  /** Source entity identifier / Идентификатор исходной сущности */
+  sourceId: number
+  /** Target entity codes to link / Коды целевых сущностей для связывания */
+  targetCodes: readonly string[]
+}
+
+/** Options for seeding many-to-many junction relations resolved by target entity codes / Опции инициализации связей многие-ко-многим с разрешением целевых сущностей по кодам */
+export interface CmsSeedRelationByCodeOptions<
+  TRelationTable extends PgTable = PgTable,
+  TTargetTable extends CmsDbCodeTable = CmsDbCodeTable
+> {
+  /** Junction relation table schema / Схема связующей таблицы */
+  relationTable: TRelationTable
+  /** Source identifier column on the junction table / Колонка идентификатора исходной сущности в связующей таблице */
+  sourceColumn: PgColumn
+  /** Target identifier column on the junction table / Колонка идентификатора целевой сущности в связующей таблице */
+  targetColumn: PgColumn
+  /** Target table schema containing `id` and unique `code` columns / Схема целевой таблицы с колонками `id` и уникальной `code` */
+  targetTable: TTargetTable
+  /** Source IDs paired with target entity codes / Связи исходных ID с кодами целевых сущностей */
+  links: readonly CmsSeedRelationByCodeLink[]
 }
 
 /** Result of seeding CMS database records / Результат инициализации записей базы данных CMS */
@@ -361,4 +294,28 @@ export interface CmsSeedResult {
   permissions: CmsPermission[]
   /** Seeded or existing role records / Добавленные или существующие записи ролей */
   roles: CmsRole[]
+  /** Seeded or existing default administrator user record / Добавленная или существующая запись администратора по умолчанию */
+  adminUser?: CmsUserPublic
+}
+
+/** Password provider overrides for CMS initialization / Пользовательские настройки провайдера паролей для инициализации CMS */
+export interface CmsPasswordInitOptions {
+  /** Custom password hashing callback / Пользовательская функция хэширования пароля */
+  hash?: CmsPasswordHashListener
+  /** Custom password verification callback / Пользовательская функция проверки пароля */
+  verify?: CmsPasswordVerifyListener
+}
+
+/** Options for initializing the CMS runtime / Опции инициализации ядра CMS */
+export interface CmsInitOptions {
+  /** PostgreSQL connection URI passed to `useCmsDb().setCmsDbConnectionString()` / Строка подключения PostgreSQL для `useCmsDb().setCmsDbConnectionString()` */
+  connectionString?: string
+  /** Typed Drizzle database or transaction executor; defaults to `useCmsDb().getCmsDb()` / Типизированный экземпляр или транзакция БД Drizzle; по умолчанию `useCmsDb().getCmsDb()` */
+  database?: CmsDbExecutor
+  /** Target ErrorCenter instance for registering CMS error causes / Целевой экземпляр ErrorCenter для регистрации описаний ошибок CMS */
+  errorCenter?: ErrorCenterInstance
+  /** Custom error cause list to register / Пользовательский список описаний ошибок для регистрации */
+  causes?: ErrorCenterCauseList
+  /** Custom password hashing and verification handlers for `CmsPassword.init()` / Пользовательские обработчики хэширования и проверки пароля для `CmsPassword.init()` */
+  password?: CmsPasswordInitOptions
 }

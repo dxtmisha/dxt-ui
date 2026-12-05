@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/toCodes - Code List Normalization'/>
+
+# `toCodes`
+
+Deduplicates and normalizes a list of CMS entity codes into valid non-empty strings without whitespace. Internally delegates normalization to `CmsVerification.normalizeCodes(codes, false, true)` (filtering out invalid, blank, non-string, and whitespace-containing entries silently) and preserves unique order via `uniqueArray()`, without mutating the caller's input array.
+
+**Parameters:**
+- `codes?: readonly unknown[]` — Optional raw list of candidate entity codes.
+
+**Returns:** `string[]` — Deduplicated array of trimmed, valid non-empty entity code strings (returns `[]` when input is omitted, empty, or non-array).
+
+## Examples
+
+```typescript
+import { toCodes } from '@dxtmisha/cms-api'
+
+toCodes(['  admin  ', 'users:read', 'admin', 'bad code', '', null])
+// ['admin', 'users:read']
+
+toCodes(undefined)
+// []
+```

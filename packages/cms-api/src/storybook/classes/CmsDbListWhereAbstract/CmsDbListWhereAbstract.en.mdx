@@ -1,0 +1,22 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbListWhereAbstract - List Filtering (Abstract)'/>
+
+# CmsDbListWhereAbstract Class
+
+The `CmsDbListWhereAbstract` class is an **Abstract Base Class** extending `CmsDbListOrderAbstract<TTable>` in `@dxtmisha/cms-api`. It provides composable SQL `WHERE` predicate state (`whereConditions`) combined with Drizzle `and(...)`.
+
+## Methods
+
+- `getWhereCondition(): SQL | undefined` — Combines active `whereConditions` via `and(...)`, returns the sole predicate when length is `1`, or returns `undefined` when empty.
+- `setWhereCondition(whereCondition?: SQL | readonly (SQL | undefined)[]): this` — Replaces active `WHERE` conditions (ignoring `undefined` entries) via `toSqlList()` or clears them when `undefined`.
+- `addWhereCondition(whereCondition?: SQL): this` — Appends a defined SQL predicate to active `WHERE` conditions.
+- `reset(): this` — Clears active `WHERE` conditions and resets inherited sorting, pagination, and projection via `super.reset()`.
+- `combineWhereConditions(baseCondition?: SQL, nextCondition?: SQL): SQL | undefined` *(protected)* — Merges two optional SQL predicates with `and(...)`, returning whichever side is defined when only one exists.
+
+## Inheritance Hierarchy
+
+- `CmsDbAbstract<TTable>` -> `CmsDbListSelectAbstract<TTable>` -> `CmsDbListLimitAbstract<TTable>` -> `CmsDbListOrderAbstract<TTable>` — Base binding, `select`, pagination, and sorting.
+- `CmsDbListWhereAbstract<TTable>` — Adds composable SQL `WHERE` filtering and `combineWhereConditions()`.
+- `CmsDbListSearchAbstract<TTable>` — Extends `CmsDbListWhereAbstract` with case-insensitive SQL `ILIKE` text search (`search`).
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Extends `CmsDbListSearchAbstract` with query execution (`getList`, `getByIds`, `getTotal`, `hasMore`), item wrapping, and JSON/`toJSONList()` serialization.

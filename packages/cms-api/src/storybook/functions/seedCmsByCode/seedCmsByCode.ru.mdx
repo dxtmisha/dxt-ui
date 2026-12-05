@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/seedCmsByCode - Идемпотентное заполнение по коду'/>
+
+# `seedCmsByCode`
+
+Универсальный хелпер для идемпотентной вставки записей в любую таблицу Drizzle с уникальной колонкой `code` (`CmsDbCodeTable`) через `onConflictDoNothing({ target: table.code })` и последующего возврата всех сохранённых строк по переданным кодам.
+
+## Как это работает
+
+1. При пустом массиве `items` сразу возвращает `[]` без обращения к базе данных.
+2. Выполняет один пакетный запрос `.insert(table).values([...items]).onConflictDoNothing({ target: table.code })`.
+3. Дедуплицирует коды через `uniqueArray` и выбирает все соответствующие записи из таблицы через `inArray(table.code, codes)`.
+
+**Параметры:**
+- `database: CmsDbExecutor` — типизированный экземпляр базы данных Drizzle или активная транзакция.
+- `table: TTable` — схема таблицы Drizzle с уникальной колонкой `code`.
+- `items: readonly TItem[]` — список вставляемых записей с обязательным полем `code`.
+
+### Ограничения дженериков (Generic Constraints)
+- `TTable extends CmsDbCodeTable` — схема целевой таблицы PostgreSQL с колонками `id` и уникальной `code`.
+- `TItem extends TTable['$inferInsert'] & { code: string } = TTable['$inferInsert'] & { code: string }` — тип вставляемых данных с обязательным `code: string`.
+
+**Возвращает:** `Promise<TTable['$inferSelect'][]>` — список сохранённых строк таблицы, соответствующих переданным кодам.
+
+## Примеры
+
+```typescript
+import { createdOrigins, seedCmsByCode } from '@dxtmisha/cms-api'
+
+const records = await seedCmsByCode(db, createdOrigins, [
+  { code: 'system', name: 'System' },
+  { code: 'api', name: 'API' }
+])
+```

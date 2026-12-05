@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/seedCmsAdminUser - Default Administrator Seeding'/>
+
+# `seedCmsAdminUser`
+
+Idempotently seeds the default CMS administrator account (`CMS_DEFAULT_ADMIN_USER`) into the `users` table with `onConflictDoNothing({ target: users.email })`, loads the persisted public record excluding `passwordHash`, and assigns the configured default roles (`super_admin`) through `seedCmsRelationByCode`.
+
+## How it works
+
+1. Extracts `roles` (`roleCodes`) and user insert columns from `CMS_DEFAULT_ADMIN_USER`.
+2. Inserts the default administrator user into `users` using `.onConflictDoNothing({ target: users.email })`.
+3. Selects public columns (`USER_PUBLIC_COLUMNS`, excluding `passwordHash`) for that email from `users`.
+4. Links the resolved user ID with `roleCodes` in `userRoles` via `seedCmsRelationByCode` when the user record exists.
+
+**Parameters:**
+- `database: CmsDbExecutor` — Typed Drizzle database instance or active transaction executor.
+
+**Returns:** `Promise<CmsUserPublic | undefined>` — Public administrator user record without `passwordHash`, or `undefined` if no record was returned.
+
+## Examples
+
+```typescript
+import { seedCmsAdminUser } from '@dxtmisha/cms-api'
+
+const adminUser = await db.transaction(async (tx) => {
+  return await seedCmsAdminUser(tx)
+})
+```

@@ -1,0 +1,34 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/executeCmsApi - Bộ bọc xử lý API thống nhất'/>
+
+# `executeCmsApi`
+
+Thực thi an toàn một hàm đồng bộ, bất đồng bộ, `Promise` hoặc giá trị trực tiếp thông qua `executePromise()` và bọc kết quả thành công vào cấu trúc chuẩn `{ status: 'success', data }` (`CmsApiSuccessResponse`). Khi có ngoại lệ, hàm chuyển đổi lỗi qua `toApiErrorResponse()` thành `{ status: 'error', code, message }` (`CmsApiErrorResponse`) và ghi nhận một lần các lỗi không phải `ErrorCenterError` vào nhóm `'api'` qua `ErrorCenter.on()`.
+
+**Tham số:**
+- `callback: (() => PromiseLike<T> | T) | PromiseLike<T> | T` — Hàm thực thi, `Promise` hoặc giá trị trực tiếp.
+
+### Ràng buộc Generic (Generic Constraints)
+- `T = unknown` — Kiểu trả về của callback hoặc giá trị bên trong `PromiseLike`.
+
+**Trả về:** `Promise<CmsApiResponse<Awaited<T>>>` — Kiểu hợp nhất phân biệt theo `status`:
+- `CmsApiSuccessResponse<Awaited<T>>` (`{ status: 'success', data }`) khi thành công.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) khi bắt được lỗi.
+
+## Ví dụ
+
+```typescript
+import { CmsRoleManager, executeCmsApi } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApi(async () => {
+  const manager = new CmsRoleManager().setPage(1, 20)
+  return await manager.toJSONList()
+})
+
+if (result.status === 'success') {
+  console.log(result.data.items, result.data.meta)
+} else {
+  console.error(result.code, result.message)
+}
+```

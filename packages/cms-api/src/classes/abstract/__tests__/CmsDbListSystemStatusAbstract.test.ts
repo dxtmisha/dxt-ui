@@ -192,5 +192,21 @@ describe('CmsDbListSystemStatusAbstract', () => {
       expect(second.getSystemStatus()).toBeUndefined()
       expect(second.getWhereCondition()).toBeUndefined()
     })
+
+    it('reset() clears systemStatus together with inherited query state', () => {
+      const list = new TestStatusList(dbInstance)
+        .setLimit(10)
+        .setOffset(20)
+        .setSearch('permission')
+        .setWhereCondition(eq(statusListTable.name, 'Permission A'))
+        .setSystemStatus(CmsSystemStatus.blocked)
+
+      expect(list.reset()).toBe(list)
+      expect(list.getSystemStatus()).toBeUndefined()
+      expect(list.getSearch()).toBeUndefined()
+      expect(list.getLimit()).toBe(20)
+      expect(list.getOffset()).toBe(0)
+      expect(list.getWhereCondition()).toBeUndefined()
+    })
   })
 })

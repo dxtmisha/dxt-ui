@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/toIds - Chuẩn hóa danh sách định danh'/>
+
+# `toIds`
+
+Lọc và loại bỏ trùng lặp khỏi danh sách ID bản ghi đầu vào, chỉ giữ lại các số nguyên dương an toàn hợp lệ (`> 0` và `<= Number.MAX_SAFE_INTEGER`). Sử dụng `isArray()`, `uniqueArray()` và `isPositiveInteger()` từ `@dxtmisha/functional-basic`, bảo toàn thứ tự xuất hiện đầu tiên mà không làm biến đổi mảng đầu vào.
+
+**Tham số:**
+- `ids?: readonly unknown[]` — Danh sách ID bản ghi đầu vào tùy chọn.
+
+**Trả về:** `number[]` — Mảng duy nhất các số nguyên dương an toàn hợp lệ (trả về `[]` khi đầu vào bị bỏ qua, rỗng hoặc không phải mảng).
+
+## Ví dụ
+
+```typescript
+import { toIds } from '@dxtmisha/cms-api'
+
+toIds([3, 1, 3, -5, 0, 1.5, '2', null, 2])
+// [3, 1, 2]
+
+toIds([])
+// []
+```

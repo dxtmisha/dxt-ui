@@ -1,0 +1,48 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/seedCmsRelationByCode - Идемпотентное связывание записей по коду'/>
+
+# `seedCmsRelationByCode`
+
+Идемпотентно связывает идентификаторы исходных записей (`sourceId`) с целевыми сущностями по их кодам (`code`) через связующую таблицу PostgreSQL (многие-ко-многим). Определяет ключи свойств колонок с помощью `toColumnKey`, за один пакетный запрос получает идентификаторы целевых записей, удаляет дубликаты пар и выполняет вставку с `onConflictDoNothing({ target: [sourceColumn, targetColumn] })`.
+
+## Как это работает
+
+1. Извлекает и дедуплицирует все `targetCodes` из `options.links`; завершается без запросов к БД, если список кодов пуст.
+2. Определяет имена TypeScript-свойств для `sourceColumn` и `targetColumn` в таблице `relationTable` через `toColumnKey`; при несовпадении колонок выходит без запросов.
+3. Одним запросом к `targetTable` через `inArray(targetTable.code, targetCodes)` сопоставляет каждый `code` с его числовым `id`.
+4. Формирует дедуплицированный массив строк связей (пропуская ненайденные коды) и выполняет пакетную вставку `.insert(relationTable).values(rows).onConflictDoNothing({ target: [sourceColumn, targetColumn] })`.
+
+**Параметры:**
+- `database: CmsDbExecutor` — типизированный экземпляр базы данных Drizzle или активная транзакция.
+- `options: CmsSeedRelationByCodeOptions<TRelationTable, TTargetTable>` — параметры инициализации связей:
+  - `relationTable: TRelationTable` — схема связующей таблицы.
+  - `sourceColumn: PgColumn` — колонка идентификатора исходной сущности в `relationTable`.
+  - `targetColumn: PgColumn` — колонка идентификатора целевой сущности в `relationTable`.
+  - `targetTable: TTargetTable` — схема целевой таблицы с колонками `id` и `code`.
+  - `links: readonly CmsSeedRelationByCodeLink[]` — массив связей, содержащий `sourceId: number` и `targetCodes: readonly string[]`.
+
+### Ограничения дженериков (Generic Constraints)
+- `TRelationTable extends PgTable = PgTable` — схема связующей таблицы, расширяющая Drizzle `PgTable`.
+- `TTargetTable extends CmsDbCodeTable = CmsDbCodeTable` — схема целевой таблицы с колонками `id` и уникальной `code`.
+
+**Возвращает:** `Promise<void>` — завершается после вставки новых связей и пропуска уже существующих конфликтов.
+
+## Примеры
+
+```typescript
+import { seedCmsRelationByCode } from '@dxtmisha/cms-api'
+
+await db.transaction(async (tx) => {
+  await seedCmsRelationByCode(tx, {
+    relationTable: rolePermissions,
+    sourceColumn: rolePermissions.roleId,
+    targetColumn: rolePermissions.permissionId,
+    targetTable: permissions,
+    links: [
+      { sourceId: adminRole.id, targetCodes: ['users:read', 'users:write'] },
+      { sourceId: viewerRole.id, targetCodes: ['users:read'] }
+    ]
+  })
+})
+```

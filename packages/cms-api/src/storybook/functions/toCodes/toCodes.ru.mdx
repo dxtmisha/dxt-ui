@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/toCodes - Нормализация списка кодов'/>
+
+# `toCodes`
+
+Нормализует и дедуплицирует список кодов сущностей CMS, оставляя только корректные непустые строки без пробельных символов. Внутри использует `CmsVerification.normalizeCodes(codes, false, true)` (безопасно отфильтровывает пустые, нестроковые и содержащие пробелы значения без выброса ошибок) и сохраняет порядок уникальных элементов через `uniqueArray()` без мутации исходного массива.
+
+**Параметры:**
+- `codes?: readonly unknown[]` — необязательный исходный список кодов сущностей.
+
+**Возвращает:** `string[]` — уникальный массив очищенных допустимых кодов сущностей (или `[]`, если вход не передан, пуст или не является массивом).
+
+## Примеры
+
+```typescript
+import { toCodes } from '@dxtmisha/cms-api'
+
+toCodes(['  admin  ', 'users:read', 'admin', 'bad code', '', null])
+// ['admin', 'users:read']
+
+toCodes(undefined)
+// []
+```

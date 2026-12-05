@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/getCmsSystemStatusColumn - Колонка системного статуса'/>
+
+# `getCmsSystemStatusColumn`
+
+Возвращает стандартное определение колонки системного статуса `systemStatus` (`text('system_status').$type<CmsSystemStatus>().notNull().default(CmsSystemStatus.active)`) для таблиц CMS в PostgreSQL со статусами (`'active'`, `'blocked'`, `'deleted'`).
+
+**Параметры:** нет.
+
+**Возвращает:** объект определений колонок Drizzle со свойством:
+- `systemStatus` — типизированная обязательная колонка статуса со значением по умолчанию `CmsSystemStatus.active`.
+
+## Примеры
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsIdColumn, getCmsSystemStatusColumn } from '@dxtmisha/cms-api'
+
+export const items = pgTable('items', {
+  ...getCmsIdColumn(),
+  ...getCmsSystemStatusColumn()
+})
+```

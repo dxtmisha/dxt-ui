@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/registerCmsErrorCauses - Регистрация описаний ошибок CMS'/>
+
+# `registerCmsErrorCauses`
+
+Регистрирует справочник описаний ошибок CMS (`code`, `group`, `label`, `message`) в целевой экземпляр `ErrorCenterInstance` без перезаписи уже существующих записей. Перед добавлением вызывает `errorCenter.has(cause.code, cause.group)`, благодаря чему повторная инициализация идемпотентна, а приложение может заранее переопределить тексты сообщений.
+
+**Параметры:**
+- `errorCenter: ErrorCenterInstance = ErrorCenter.getItem()` — целевой экземпляр `ErrorCenterInstance` (по умолчанию глобальный `ErrorCenter`).
+- `causes: ErrorCenterCauseList = cmsErrorCauseList` — список описаний ошибок для регистрации (по умолчанию объединяет списки для `createdOrigins`, `db`, `permissions`, `roles`, `users` и `verification`).
+
+**Возвращает:** `void`
+
+## Примеры
+
+```typescript
+import { ErrorCenterInstance } from '@dxtmisha/functional-basic'
+import { registerCmsErrorCauses } from '@dxtmisha/cms-api'
+
+// Регистрация всех стандартных ошибок CMS в глобальном ErrorCenter
+registerCmsErrorCauses()
+
+// Или в изолированном экземпляре ErrorCenterInstance
+const customCenter = new ErrorCenterInstance()
+registerCmsErrorCauses(customCenter)
+```

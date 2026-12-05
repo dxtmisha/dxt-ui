@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/initCms - Инициализация ядра CMS'/>
+
+# `initCms`
+
+Выполняет стартовую инициализацию инфраструктуры CMS в строгом порядке: регистрирует описания ошибок через `registerCmsErrorCauses`, применяет пользовательские настройки провайдера паролей (`CmsPassword.init`) и строку подключения к БД (`useCmsDb().setCmsDbConnectionString`), получает экземпляр БД и идемпотентно заполняет базовые таблицы через `seedCmsDatabase`.
+
+## Как это работает
+
+1. Вызывает `registerCmsErrorCauses(options.errorCenter, options.causes)`, чтобы коды и тексты ошибок CMS были доступны ещё до обращения к БД.
+2. При передаче `options.password` настраивает пользовательские обработчики хэширования и проверки паролей через `CmsPassword.init(options.password.hash, options.password.verify)`.
+3. При передаче `options.connectionString` обновляет строку подключения через `useCmsDb().setCmsDbConnectionString(options.connectionString)`.
+4. Использует `options.database` или лениво получает подключение через `useCmsDb().getCmsDb()`, после чего запускает `await seedCmsDatabase(database)`.
+
+**Параметры:**
+- `options?: CmsInitOptions` — необязательные параметры инициализации:
+  - `connectionString?: string` — строка подключения PostgreSQL для `useCmsDb().setCmsDbConnectionString()`.
+  - `database?: CmsDbExecutor` — типизированный экземпляр базы данных Drizzle или активная транзакция (по умолчанию `useCmsDb().getCmsDb()`).
+  - `errorCenter?: ErrorCenterInstance` — целевой экземпляр `ErrorCenter` для регистрации описаний ошибок CMS.
+  - `causes?: ErrorCenterCauseList` — пользовательский список описаний ошибок.
+  - `password?: CmsPasswordInitOptions` — необязательные пользовательские настройки провайдера паролей:
+    - `hash?: CmsPasswordHashListener` — пользовательская функция хэширования пароля.
+    - `verify?: CmsPasswordVerifyListener` — пользовательская функция проверки пароля.
+
+**Возвращает:** `Promise<CmsSeedResult>` — объект с результатами сидирования: `createdOrigins`, `permissions`, `roles` и `adminUser`.
+
+## Примеры
+
+```typescript
+import argon2 from 'argon2'
+import { initCms } from '@dxtmisha/cms-api'
+
+// Инициализация со строкой подключения и пользовательским Argon2 провайдером паролей
+const result = await initCms({
+  connectionString: process.env.DATABASE_URL,
+  password: {
+    hash: password => argon2.hash(password),
+    verify: (password, hash) => argon2.verify(hash, password)
+  }
+})
+```

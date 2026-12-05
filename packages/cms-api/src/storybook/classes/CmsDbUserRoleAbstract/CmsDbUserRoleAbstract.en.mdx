@@ -1,0 +1,67 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbUserRoleAbstract - User Roles Management (Abstract)'/>
+
+# CmsDbUserRoleAbstract Class
+
+The `CmsDbUserRoleAbstract` class is an **Abstract Base Class** extending `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` in `@dxtmisha/cms-api` that provides user-role relation loading and caching through `userRoles`, role membership checks (`hasRole`), cloned `CmsRole` snapshot access (`getRoleData`), and enriched JSON serialization including assigned `roles`.
+
+## Key Features
+
+- **Cached User Role Resolution (`getRoleItems`)** — queries roles linked via `userRoles` using `this.getRelation().getItems()` with key `'roles'`, returning `CmsRoleItem[]` and caching per entity instance and ID.
+- **Cloned Snapshot Access (`getRoleData`)** — maps cached `CmsRoleItem` wrappers into shallow-cloned `CmsRole[]` snapshots without additional queries.
+- **Normalized Role Checks (`hasRole`)** — normalizes the requested role code via `CmsVerification.normalizeCode(roleCode, false)` and returns `false` immediately without hitting the database when invalid.
+- **Enriched Async JSON Serialization (`toJSON`)** — extends `super.toJSON()` by attaching `roles: CmsRoleJson[]` (each resolved via `roleItem.toJSON()` including its permissions and optional `createdOriginData`).
+
+## Methods
+
+### Public Methods
+
+#### `hasRole`
+
+Checks whether a role with the specified normalized code is assigned to the current user record.
+
+**Parameters:**
+- `roleCode: string` — Unique role code.
+
+**Returns:** `Promise<boolean>` — `true` if the role is assigned, otherwise `false`.
+
+```typescript
+const isAdmin = await userItem.hasRole('  admin  ')
+```
+
+#### `getRoleData`
+
+Loads (or reads from cache) and returns shallow-cloned `CmsRole` record snapshots for all roles assigned to the user.
+
+**Parameters:** None.
+
+**Returns:** `Promise<CmsRole[]>` — Array of assigned role record snapshots.
+
+```typescript
+const roles = await userItem.getRoleData()
+```
+
+#### `getRoleItems`
+
+Loads (or returns from cache) the list of `CmsRoleItem` instances linked to this user via `userRoles`.
+
+**Parameters:** None.
+
+**Returns:** `Promise<CmsRoleItem[]>` — Cached or newly loaded `CmsRoleItem` instances.
+
+```typescript
+const roleItems = await userItem.getRoleItems()
+```
+
+#### `toJSON`
+
+Returns a plain object representation of the record (including optional `createdOriginData`) enriched with `roles: CmsRoleJson[]`, or `undefined` when no record snapshot is loaded.
+
+**Parameters:** None.
+
+**Returns:** `Promise<(CmsDbCreatedOriginJson<TData> & { roles: CmsRoleJson[] }) | undefined>` — Enriched JSON snapshot or `undefined`.
+
+```typescript
+const json = await userItem.toJSON()
+```

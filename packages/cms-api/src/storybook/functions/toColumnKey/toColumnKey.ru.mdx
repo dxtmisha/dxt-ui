@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/toColumnKey - Ключ колонки таблицы Drizzle'/>
+
+# `toColumnKey`
+
+Возвращает имя TypeScript-свойства колонки `PgColumn` в схеме таблицы PostgreSQL `PgTable` (Drizzle ORM). Сначала сопоставляет колонку по прямой ссылке, а затем по её SQL-имени (`name`), благодаря чему корректно работает также с клонированными описаниями колонок и алиасами таблиц Drizzle `alias()`.
+
+**Параметры:**
+- `table: PgTable` — схема таблицы Drizzle PostgreSQL, в которой выполняется поиск.
+- `targetColumn: PgColumn` — ссылка на колонку, ключ свойства которой нужно определить.
+
+**Возвращает:** `string | undefined` — имя TypeScript-свойства найденной колонки в таблице или `undefined`, если колонка не найдена.
+
+## Примеры
+
+```typescript
+import { alias, integer, pgTable } from 'drizzle-orm/pg-core'
+import { toColumnKey } from '@dxtmisha/cms-api'
+
+const rolePermissions = pgTable('role_permissions', {
+  roleId: integer('role_id').notNull(),
+  permissionId: integer('permission_id').notNull()
+})
+
+toColumnKey(rolePermissions, rolePermissions.roleId)
+// 'roleId'
+
+const aliasedRolePermissions = alias(rolePermissions, 'rp')
+toColumnKey(aliasedRolePermissions, rolePermissions.permissionId)
+// 'permissionId'
+```

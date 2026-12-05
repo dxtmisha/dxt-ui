@@ -1,0 +1,19 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbListSelectAbstract - Выборка колонок (Abstract)'/>
+
+# Класс CmsDbListSelectAbstract
+
+Класс `CmsDbListSelectAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbAbstract<TTable>` в `@dxtmisha/cms-api`. Он управляет картой выбираемых колонок Drizzle `SelectedFields` (`select`) для запросов списков БД.
+
+## Методы
+
+- `getSelect(): SelectedFields | undefined` — возвращает активный набор выбираемых колонок или `undefined`, если выбираются все колонки таблицы.
+- `setSelect(select?: SelectedFields): this` — задаёт пользовательский набор колонок или сбрасывает его в `undefined` для выборки всех колонок.
+- `reset(): this` — сбрасывает выбранные колонки через вызов `this.setSelect(undefined)`.
+
+## Иерархия наследования
+
+- `CmsDbAbstract<TTable>` — привязка таблицы (`getBaseTable`, `getTableColumns`), внедрение `CmsDbInstance` и обработка ошибок.
+- `CmsDbListSelectAbstract<TTable>` — проекция колонок (`select`).
+- `CmsDbListLimitAbstract<TTable>` — расширяет `CmsDbListSelectAbstract` поддержкой пагинации (`limit`, `offset`).

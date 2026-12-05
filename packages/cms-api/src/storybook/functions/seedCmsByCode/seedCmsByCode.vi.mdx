@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/seedCmsByCode - Khởi tạo bảng theo mã bất biến'/>
+
+# `seedCmsByCode`
+
+Hàm trợ giúp tổng quát chèn dữ liệu bất biến vào mọi bảng Drizzle có cột `code` duy nhất (`CmsDbCodeTable`) bằng `onConflictDoNothing({ target: table.code })` và trả về toàn bộ bản ghi đã lưu khớp với danh sách mã.
+
+## Cách thức hoạt động
+
+1. Trả về `[]` ngay lập tức mà không truy vấn DB nếu mảng `items` rỗng.
+2. Thực thi một truy vấn chèn hàng loạt `.insert(table).values([...items]).onConflictDoNothing({ target: table.code })`.
+3. Loại bỏ trùng lặp danh sách `code` bằng `uniqueArray` và chọn các bản ghi tương ứng qua `inArray(table.code, codes)`.
+
+**Tham số:**
+- `database: CmsDbExecutor` — Thực thể Drizzle database đã định kiểu hoặc transaction executor đang hoạt động.
+- `table: TTable` — Schema bảng Drizzle có cột `code` duy nhất.
+- `items: readonly TItem[]` — Danh sách bản ghi chỉ đọc cần chèn có chứa trường `code`.
+
+### Ràng buộc Generic (Generic Constraints)
+- `TTable extends CmsDbCodeTable` — Schema bảng PostgreSQL đích có cột `id` và `code` duy nhất.
+- `TItem extends TTable['$inferInsert'] & { code: string } = TTable['$inferInsert'] & { code: string }` — Kiểu dữ liệu chèn bắt buộc có `code: string`.
+
+**Trả về:** `Promise<TTable['$inferSelect'][]>` — Danh sách các hàng đã lưu trong bảng khớp với mã đầu vào.
+
+## Ví dụ
+
+```typescript
+import { createdOrigins, seedCmsByCode } from '@dxtmisha/cms-api'
+
+const records = await seedCmsByCode(db, createdOrigins, [
+  { code: 'system', name: 'System' },
+  { code: 'api', name: 'API' }
+])
+```

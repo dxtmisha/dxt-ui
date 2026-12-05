@@ -319,5 +319,49 @@ describe('CmsRoleManager', () => {
       expect(second.getSystemStatus()).toBeUndefined()
       expect(second.getWhereCondition()).toBeUndefined()
     })
+
+    it('supports search, createdOrigin filter, page pagination, toJSONList(), and reset()', async () => {
+      const roleOne = makeRole({ id: 2, code: 'editor', name: 'Editor', createdOrigin: 'seed_admin' })
+      vi.spyOn(CmsDbQuery, 'count').mockResolvedValueOnce(12)
+      vi.spyOn(CmsDbQuery, 'find').mockResolvedValueOnce([roleOne])
+      vi.spyOn(CmsDbQuery, 'findOne').mockResolvedValueOnce(undefined)
+      vi.spyOn(CmsDbQuery, 'findByRelation').mockResolvedValueOnce([])
+
+      const manager = new CmsRoleManager(databaseInstance)
+        .setSearch('  editor  ')
+        .setCreatedOrigin('  seed_admin  ')
+        .setSystemStatus(CmsSystemStatus.active)
+        .setPage(2, 10)
+
+      expect(manager.getSearch()).toBe('editor')
+      expect(manager.getCreatedOrigin()).toBe('seed_admin')
+      expect(manager.getPage()).toBe(2)
+      expect(manager.getWhereCondition()).toBeDefined()
+
+      const response = await manager.toJSONList()
+      expect(response).toEqual({
+        items: [{
+          ...roleOne,
+          permissions: []
+        }],
+        meta: {
+          limit: 10,
+          offset: 10,
+          page: 2,
+          total: 12,
+          totalPages: 2,
+          hasMore: false
+        }
+      })
+
+      expect(manager.reset()).toBe(manager)
+      expect(manager.getSearch()).toBeUndefined()
+      expect(manager.getCreatedOrigin()).toBeUndefined()
+      expect(manager.getSystemStatus()).toBeUndefined()
+      expect(manager.getLimit()).toBe(20)
+      expect(manager.getOffset()).toBe(0)
+      expect(manager.getPage()).toBe(1)
+      expect(manager.getWhereCondition()).toBeUndefined()
+    })
   })
 })

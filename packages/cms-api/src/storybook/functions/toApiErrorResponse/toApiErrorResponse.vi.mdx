@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/toApiErrorResponse - Chuẩn hóa phản hồi lỗi API'/>
+
+# `toApiErrorResponse`
+
+Chuyển đổi mọi ngoại lệ bị bắt hoặc giá trị lỗi bất kỳ thành đối tượng chuẩn `CmsApiErrorResponse` (`{ status: 'error', code, message }`), tương thích với `ApiDataValidation` và `isApiSuccess()` từ `@dxtmisha/functional-basic`. Hàm giữ nguyên mã và thông báo nghiệp vụ từ `ErrorCenterError`, lấy `error.message` với các thể hiện `Error` tiêu chuẩn, chấp nhận trực tiếp chuỗi khác rỗng và ẩn an toàn các đối tượng lạ hoặc giá trị rỗng bằng `'SERVER_ERROR'` / `'Internal server error'` mà không làm rò rỉ stack trace hay chi tiết nội bộ.
+
+**Tham số:**
+- `error?: unknown` — Giá trị lỗi hoặc ngoại lệ tùy chọn.
+
+**Trả về:** `CmsApiErrorResponse` — Đối tượng lỗi API đã chuẩn hóa:
+- `status: 'error'` — Trạng thái lỗi ngữ nghĩa.
+- `code: string | number` — Mã nghiệp vụ từ `ErrorCenterError` hoặc `'SERVER_ERROR'`.
+- `message: string` — Thông báo lỗi dễ đọc hoặc `'Internal server error'`.
+
+## Ví dụ
+
+```typescript
+import { ErrorCenterError } from '@dxtmisha/functional-basic'
+import { toApiErrorResponse } from '@dxtmisha/cms-api'
+
+toApiErrorResponse(new ErrorCenterError({ group: 'cms-user', code: 'notFound' }))
+// { status: 'error', code: 'notFound', message: 'notFound' }
+
+toApiErrorResponse(new Error('Database timeout'))
+// { status: 'error', code: 'SERVER_ERROR', message: 'Database timeout' }
+
+toApiErrorResponse()
+// { status: 'error', code: 'SERVER_ERROR', message: 'Internal server error' }
+```

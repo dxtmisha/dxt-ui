@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/toApiErrorResponse - Error Payload Normalization'/>
+
+# `toApiErrorResponse`
+
+Converts any thrown error or arbitrary rejection value into a standardized `CmsApiErrorResponse` (`{ status: 'error', code, message }`) object compatible with `ApiDataValidation` and `isApiSuccess()` in `@dxtmisha/functional-basic`. Preserves domain error codes and messages from `ErrorCenterError`, uses `error.message` for standard `Error` instances, accepts non-empty error strings directly, and safely masks objects or empty values with `'SERVER_ERROR'` / `'Internal server error'` without leaking stack traces or internal details.
+
+**Parameters:**
+- `error?: unknown` — Optional caught error or thrown value.
+
+**Returns:** `CmsApiErrorResponse` — Normalized API error payload:
+- `status: 'error'` — Semantic error status.
+- `code: string | number` — Domain code from `ErrorCenterError`, or `'SERVER_ERROR'`.
+- `message: string` — Human-readable error message or `'Internal server error'`.
+
+## Examples
+
+```typescript
+import { ErrorCenterError } from '@dxtmisha/functional-basic'
+import { toApiErrorResponse } from '@dxtmisha/cms-api'
+
+toApiErrorResponse(new ErrorCenterError({ group: 'cms-user', code: 'notFound' }))
+// { status: 'error', code: 'notFound', message: 'notFound' }
+
+toApiErrorResponse(new Error('Database timeout'))
+// { status: 'error', code: 'SERVER_ERROR', message: 'Database timeout' }
+
+toApiErrorResponse()
+// { status: 'error', code: 'SERVER_ERROR', message: 'Internal server error' }
+```

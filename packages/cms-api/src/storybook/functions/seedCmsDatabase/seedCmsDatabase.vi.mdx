@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/seedCmsDatabase - Khởi tạo toàn bộ cơ sở dữ liệu CMS'/>
+
+# `seedCmsDatabase`
+
+Điều phối quá trình khởi tạo bất biến cho toàn bộ dữ liệu nền tảng của CMS theo đúng thứ tự phụ thuộc: nguồn tạo (`seedCmsCreatedOrigins`), quyền truy cập (`seedCmsPermissions`), vai trò cùng liên kết quyền (`seedCmsRoles`) và quản trị viên mặc định cùng liên kết vai trò (`seedCmsAdminUser`).
+
+**Tham số:**
+- `database: CmsDbExecutor` — Thực thể Drizzle database đã định kiểu hoặc transaction executor đang hoạt động.
+
+**Trả về:** `Promise<CmsSeedResult>` — Đối tượng chứa các bản ghi đã lưu: `createdOrigins`, `permissions`, `roles` và `adminUser` (không có `passwordHash`).
+
+## Ví dụ
+
+```typescript
+import { seedCmsDatabase } from '@dxtmisha/cms-api'
+
+const result = await db.transaction(async (tx) => {
+  return await seedCmsDatabase(tx)
+})
+```

@@ -1,0 +1,24 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbListOrderAbstract - Сортировка списка (Abstract)'/>
+
+# Класс CmsDbListOrderAbstract
+
+Класс `CmsDbListOrderAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbListLimitAbstract<TTable>` в `@dxtmisha/cms-api`. Он управляет композиционным списком выражений SQL `ORDER BY` (`orderBy`) и предоставляет защищённый хелпер `toSqlList()` для фильтрации необязательных SQL-выражений.
+
+## Методы
+
+- `getOrderBy(): readonly SQL[] | undefined` — возвращает поверхностную копию активных выражений `ORDER BY` или `undefined` при сортировке по умолчанию.
+- `setOrderBy(orderBy?: SQL | readonly (SQL | undefined)[]): this` — заменяет активные выражения `ORDER BY` (игнорируя `undefined`) или очищает их при передаче `undefined`.
+- `addOrderBy(orderBy?: SQL): this` — добавляет заданное SQL-выражение сортировки к текущему списку.
+- `reset(): this` — сбрасывает активную сортировку и очищает пагинацию и проекцию колонок через `super.reset()`.
+
+## Защищённые хелперы
+
+- `toSqlList(value?: SQL | readonly (SQL | undefined)[]): SQL[]` — нормализует одиночное SQL-выражение или массив необязательных выражений в плотный массив `SQL[]` без мутации входных данных.
+
+## Иерархия наследования
+
+- `CmsDbAbstract<TTable>` -> `CmsDbListSelectAbstract<TTable>` -> `CmsDbListLimitAbstract<TTable>` — базовая привязка, `select` и пагинация.
+- `CmsDbListOrderAbstract<TTable>` — добавляет сортировку SQL `ORDER BY`.
+- `CmsDbListWhereAbstract<TTable>` — расширяет `CmsDbListOrderAbstract` фильтрацией SQL `WHERE`.

@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/getCmsMetadataColumn - JSONB-колонка метаданных'/>
+
+# `getCmsMetadataColumn`
+
+Возвращает стандартное определение JSONB-колонки `metadata` (`jsonb('metadata').$type<TMetadata>().notNull().default({} as TMetadata)`) с поддержкой строгой generic-типизации для таблиц CMS в PostgreSQL.
+
+**Параметры:** нет.
+
+### Ограничения дженериков (Generic Constraints)
+- `TMetadata extends Record<string, unknown> = Record<string, unknown>` — структура объекта метаданных, хранящегося в JSONB-колонке.
+
+**Возвращает:** объект определений колонок Drizzle со свойством:
+- `metadata` — обязательная JSONB-колонка со значением по умолчанию `{}`.
+
+## Примеры
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsBaseColumns, getCmsMetadataColumn } from '@dxtmisha/cms-api'
+
+interface PostMeta extends Record<string, unknown> {
+  locale: string
+}
+
+export const posts = pgTable('posts', {
+  ...getCmsBaseColumns(),
+  ...getCmsMetadataColumn<PostMeta>()
+})
+```

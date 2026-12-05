@@ -1,0 +1,22 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbListWhereAbstract - Bộ lọc danh sách (Abstract)'/>
+
+# Lớp CmsDbListWhereAbstract
+
+Lớp `CmsDbListWhereAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbListOrderAbstract<TTable>` trong `@dxtmisha/cms-api`. Lớp quản lý danh sách điều kiện lọc SQL `WHERE` (`whereConditions`) có thể kết hợp thông qua `and(...)` của Drizzle.
+
+## Các phương thức
+
+- `getWhereCondition(): SQL | undefined` — Kết hợp `whereConditions` qua `and(...)`, trả về điều kiện duy nhất nếu chỉ có 1 phần tử, hoặc `undefined` khi rỗng.
+- `setWhereCondition(whereCondition?: SQL | readonly (SQL | undefined)[]): this` — Thay thế điều kiện `WHERE` (bỏ qua phần tử `undefined`) qua `toSqlList()` hoặc xóa sạch khi truyền `undefined`.
+- `addWhereCondition(whereCondition?: SQL): this` — Nối thêm một biểu thức SQL hợp lệ vào danh sách điều kiện `WHERE`.
+- `reset(): this` — Xóa danh sách điều kiện `WHERE` và đặt lại sắp xếp, phân trang cùng lựa chọn cột qua `super.reset()`.
+- `combineWhereConditions(baseCondition?: SQL, nextCondition?: SQL): SQL | undefined` *(protected)* — Gộp hai biểu thức SQL tùy chọn qua `and(...)`, trả về biểu thức còn lại nếu chỉ có một phía được định nghĩa.
+
+## Hệ thống phân cấp kế thừa
+
+- `CmsDbAbstract<TTable>` -> `CmsDbListSelectAbstract<TTable>` -> `CmsDbListLimitAbstract<TTable>` -> `CmsDbListOrderAbstract<TTable>` — Gắn bảng cơ sở, `select`, phân trang và sắp xếp.
+- `CmsDbListWhereAbstract<TTable>` — Bổ sung bộ lọc SQL `WHERE` và `combineWhereConditions()`.
+- `CmsDbListSearchAbstract<TTable>` — Kế thừa `CmsDbListWhereAbstract` với tìm kiếm văn bản SQL `ILIKE` (`search`).
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Kế thừa `CmsDbListSearchAbstract` với các truy vấn danh sách (`getList`, `getByIds`, `getTotal`, `hasMore`), bọc thực thể và tuần tự hóa JSON/`toJSONList()`.

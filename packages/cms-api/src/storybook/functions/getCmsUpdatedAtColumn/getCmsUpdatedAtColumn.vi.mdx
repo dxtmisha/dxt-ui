@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/getCmsUpdatedAtColumn - Cột thời gian cập nhật'/>
+
+# `getCmsUpdatedAtColumn`
+
+Trả về định nghĩa cột dấu thời gian cập nhật gần nhất `updatedAt` tiêu chuẩn (`timestamp('updated_at').defaultNow().notNull()`) cho bảng PostgreSQL trong CMS.
+
+**Tham số:** Không có.
+
+**Trả về:** Bản đồ cột Drizzle gồm:
+- `updatedAt` — Cột dấu thời gian bắt buộc `timestamp('updated_at').defaultNow().notNull()`.
+
+## Ví dụ
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsIdColumn, getCmsUpdatedAtColumn } from '@dxtmisha/cms-api'
+
+export const cacheEntries = pgTable('cache_entries', {
+  ...getCmsIdColumn(),
+  ...getCmsUpdatedAtColumn()
+})
+```

@@ -1,0 +1,69 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsUserManager - User Collection Manager'/>
+
+# CmsUserManager Class
+
+The `CmsUserManager` class manages collections of **CMS User** records bound to the `users` Drizzle schema in `@dxtmisha/cms-api`. It extends `CmsDbListCreatedOriginAbstract<typeof users, CmsUserPublic, CmsUserItem, CmsUserPublic>`, defaults list column selection to public columns excluding `passwordHash`, wraps query results in `CmsUserItem` instances sharing the manager's `CmsDbInstance`, and routes query errors through `'cms-user'` (`CMS_USER_ERROR_GROUP`).
+
+## Key Features
+
+- **Public Column Protection** — excludes `passwordHash` from database selection by default (`USER_PUBLIC_COLUMNS`) and automatically restores that safe projection whenever `setSelect(undefined)` or `reset()` is called.
+- **Paginated & Filtered Lists** — inherits chainable `setLimit()`, `setOffset()`, `setPage()`, `setOrderBy()`, `addOrderBy()`, `setSelect()`, `setSearch()` (across `email`, `username`, `firstName`, `lastName`, `middleName`), `setSystemStatus()`, `setCreatedOrigin()`, `setWhereCondition()`, `addWhereCondition()`, and `reset()` alongside `getList()`, `getTotal()`, `hasMore()`, and `getByIds()`.
+- **Automatic Item Wrapping** — converts selected public rows into `CmsUserItem` instances wired to the manager's `CmsDbInstance`.
+- **Enriched Async JSON & API Envelopes** — inherits `toJSON()`, `toJSONList()`, `toJSONString()`, `toJSONByIds()`, and `toJSONStringByIds()`, resolving each `CmsUserItem`'s optional `createdOriginData` and assigned `roles` with their `permissions` (`CmsUserJson[]`).
+- **SSR-Safe Database Injection** — defaults to `useCmsDb().cmsDbInstance` (`ServerStorage`) when no custom `CmsDbInstance` is passed.
+
+## Constructor
+
+### `new CmsUserManager`
+
+Initializes a user list manager bound to the `users` table with default public column selection.
+
+**Parameters:**
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to `useCmsDb().cmsDbInstance`).
+
+**Returns:** `CmsUserManager` — Collection manager instance.
+
+```typescript
+import { CmsSystemStatus, CmsUserManager } from '@dxtmisha/cms-api'
+
+const manager = new CmsUserManager()
+const activeUsers = await manager
+  .setSystemStatus(CmsSystemStatus.active)
+  .setLimit(20)
+  .setOffset(0)
+  .getList()
+
+const total = await manager.getTotal()
+const hasMore = await manager.hasMore()
+const json = await manager.toJSONByIds([10, 11])
+```
+
+## Methods
+
+### `setSelect`
+
+Sets a custom Drizzle `SelectedFields` projection for list queries, or restores the default public user column projection excluding `passwordHash` when `undefined` is passed.
+
+**Parameters:**
+- `select?: SelectedFields` — Optional Drizzle column selection map.
+
+**Returns:** `this` — Current user manager instance for chaining.
+
+```typescript
+import { CmsUserManager, users } from '@dxtmisha/cms-api'
+
+const manager = new CmsUserManager()
+  .setSelect({ id: users.id, email: users.email })
+
+// Reset back to default public columns without passwordHash
+manager.setSelect(undefined)
+```
+
+## Inherited API
+
+- **Query Methods**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`.
+- **Serialization Methods**: `toJSON()`, `toJSONList()`, `toJSONString()`, `toJSONByIds(ids?)`, `toJSONStringByIds(ids?)`.
+- **Configuration Getters**: `getLimit()`, `getOffset()`, `getPage()`, `getOrderBy()`, `getSelect()`, `getSearch()`, `getSystemStatus()`, `getCreatedOrigin()`, `getWhereCondition()`.
+- **Configuration Setters**: `setLimit(limit?)`, `setOffset(offset?)`, `setPage(page?, limit?)`, `nextPage(step?)`, `prevPage(step?)`, `setOrderBy(orderBy?)`, `addOrderBy(orderBy?)`, `setSearch(search?)`, `setSystemStatus(status?)`, `setCreatedOrigin(code?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`, `reset()`.

@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/toCodes - Chuẩn hóa danh sách mã'/>
+
+# `toCodes`
+
+Chuẩn hóa và loại bỏ trùng lặp khỏi danh sách mã thực thể CMS, chỉ giữ lại các chuỗi hợp lệ không rỗng và không chứa khoảng trắng. Bên trong hàm sử dụng `CmsVerification.normalizeCodes(codes, false, true)` (tự động lọc bỏ các giá trị rỗng, không phải chuỗi hoặc có khoảng trắng mà không ném lỗi) và giữ thứ tự duy nhất qua `uniqueArray()` mà không làm biến đổi mảng đầu vào.
+
+**Tham số:**
+- `codes?: readonly unknown[]` — Danh sách mã thực thể đầu vào tùy chọn.
+
+**Trả về:** `string[]` — Mảng các mã thực thể hợp lệ đã được cắt khoảng trắng và loại trùng (trả về `[]` khi đầu vào bị bỏ qua, rỗng hoặc không phải mảng).
+
+## Ví dụ
+
+```typescript
+import { toCodes } from '@dxtmisha/cms-api'
+
+toCodes(['  admin  ', 'users:read', 'admin', 'bad code', '', null])
+// ['admin', 'users:read']
+
+toCodes(undefined)
+// []
+```

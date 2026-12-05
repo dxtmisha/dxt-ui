@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/getCmsTimestampColumns - Timestamp Columns'/>
+
+# `getCmsTimestampColumns`
+
+Composes and returns the standard `createdAt` and `updatedAt` timestamp column definitions for CMS PostgreSQL tables by combining `getCmsCreatedAtColumn()` and `getCmsUpdatedAtColumn()`.
+
+**Parameters:** None.
+
+**Returns:** Drizzle column map containing:
+- `createdAt` — `timestamp('created_at').defaultNow().notNull()` via `getCmsCreatedAtColumn()`.
+- `updatedAt` — `timestamp('updated_at').defaultNow().notNull()` via `getCmsUpdatedAtColumn()`.
+
+## Examples
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsIdColumn, getCmsTimestampColumns } from '@dxtmisha/cms-api'
+
+export const sessions = pgTable('sessions', {
+  ...getCmsIdColumn(),
+  ...getCmsTimestampColumns()
+})
+```

@@ -4,14 +4,14 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # CmsDbListAbstract Class
 
-The `CmsDbListAbstract` class is an **Abstract Base Class** extending `CmsDbAbstract<TTable>` in `@dxtmisha/cms-api` for managing CMS database entity lists and collections. It provides chainable pagination (`limit`, `offset`), column projection (`select`), composable SQL `WHERE` filtering (`whereConditions`), batch lookup by IDs (`getByIds`), paginated querying (`getList`), total counting (`getTotal`), next-page probing (`hasMore`), and JSON serialization (`toJSON`, `toJSONByIds`, `toJSONString`, `toJSONStringByIds`).
+The `CmsDbListAbstract` class is an **Abstract Base Class** extending `CmsDbListSearchAbstract<TTable>` in `@dxtmisha/cms-api` for executing CMS database list queries (`getList`, `getByIds`, `getTotal`, `hasMore`), wrapping records into items, and serializing JSON outputs and API responses (`toJSON`, `toJSONList`, `toJSONByIds`, `toJSONString`, `toJSONStringByIds`). It inherits chainable column projection (`select`), pagination (`limit`, `offset`, `page`), sorting (`orderBy`), composable SQL `WHERE` filtering (`whereConditions`), case-insensitive text search (`search`), and full query reset (`reset`).
 
 ## Key Features
 
-- **Chainable Query State** — configures `limit` (clamped via `toLimit`), `offset` (normalized via `toOffset`), `select` (`SelectedFields`), and `whereConditions` (`SQL[]`) on the list instance.
+- **Chainable Query State** — configures `limit` (clamped via `toLimit`), `offset` (normalized via `toOffset`), `page` (`getPage`/`setPage`), `orderBy` (`SQL[]`), `select` (`SelectedFields`), `whereConditions` (`SQL[]`), and `search` (`ILIKE`) on the list instance, with `reset()` to restore defaults.
 - **Composable `WHERE` Filtering** — combines multiple SQL predicates via Drizzle `and(...)`, safely ignoring `undefined` entries and allowing subclasses to layer domain filters by overriding `getWhereCondition()`.
 - **Unified Read Operations** — exposes `getList()`, `getTotal()`, `hasMore()`, and `getByIds()` routed through `CmsDbQuery` with `this.getBaseTable()` and `this.errorGroup`.
-- **JSON Serialization** — provides `toJSON()`, `toJSONByIds()`, `toJSONString()`, and `toJSONStringByIds()` backed by the reusable `toListJSON()` helper.
+- **JSON Serialization & API Payloads** — provides `toJSON()`, `toJSONList()`, `toJSONByIds()`, `toJSONString()`, and `toJSONStringByIds()`, with `toJSONList()` returning `{ items, meta }` directly and skipping redundant data queries when empty.
 - **Flexible Item Wrapping** — requires subclasses to implement `wrapItem(record)` while providing an overridable async `wrapItems(rows)` hook for batch-loading relations.
 
 ## Methods
@@ -71,17 +71,28 @@ const total = await list.getTotal()
 
 - `getLimit(): number` — Returns the current clamped pagination limit (default `20`).
 - `getOffset(): number` — Returns the current non-negative pagination offset (default `0`).
+- `getPage(): number` — Returns the active 1-based page number calculated from `offset` and `limit`.
+- `getOrderBy(): readonly SQL[] | undefined` — Returns a cloned array of active `ORDER BY` expressions, or `undefined` when default table ordering is used.
+- `getSearch(): string | undefined` — Returns the active trimmed search string or `undefined`.
 - `getSelect(): SelectedFields | undefined` — Returns the active column projection map, or `undefined` when selecting all columns.
-- `getWhereCondition(): SQL | undefined` — Combines active `whereConditions` via `and(...)`, or returns `undefined` when empty.
+- `getWhereCondition(): SQL | undefined` — Combines active `whereConditions` and `search` via `and(...)`, or returns `undefined` when empty.
 - `setLimit(limit?: number): this` — Clamps and updates the pagination limit via `toLimit()`.
 - `setOffset(offset?: number): this` — Normalizes and updates the pagination offset via `toOffset()`.
+- `setPage(page?: number, limit?: number): this` — Configures pagination by 1-based page number and optional limit.
+- `nextPage(step?: number): this` — Advances pagination forward by `step` pages (defaults to `1`).
+- `prevPage(step?: number): this` — Moves pagination backward by `step` pages (defaults to `1`), clamping at page `1`.
+- `setOrderBy(orderBy?: SQL | readonly (SQL | undefined)[]): this` — Replaces active `ORDER BY` expressions (ignoring `undefined` entries) or clears them when `undefined`.
+- `setSearch(search?: string): this` — Sets or clears the trimmed `ILIKE` search term.
 - `setSelect(select?: SelectedFields): this` — Sets or clears the selected columns map.
 - `setWhereCondition(whereCondition?: SQL | readonly (SQL | undefined)[]): this` — Replaces active `WHERE` conditions (ignoring `undefined` entries) or clears them when `undefined`.
+- `addOrderBy(orderBy?: SQL): this` — Appends a defined SQL `ORDER BY` expression to active sorting.
 - `addWhereCondition(whereCondition?: SQL): this` — Appends a defined SQL predicate to active `WHERE` conditions.
+- `reset(): this` — Resets all query configuration (projection, pagination, sorting, filters, search) to defaults.
 
 ### Serialization Methods
 
 - `toJSON(): Promise<CmsDbItemJson<TItem>[]>` — Returns plain cloned record snapshots for items fetched via `getList()`.
+- `toJSONList(): Promise<CmsApiListResponse<CmsDbItemJson<TItem>>>` — Returns a paginated `{ items, meta }` payload, skipping `toJSON()` when `total === 0` or `offset >= total`.
 - `toJSONByIds(ids?: readonly number[]): Promise<CmsDbItemJson<TItem>[]>` — Returns plain cloned record snapshots for items fetched via `getByIds(ids)`.
 - `toJSONString(): Promise<string>` — Returns a JSON string representation of the records returned by `toJSON()`.
 - `toJSONStringByIds(ids?: readonly number[]): Promise<string>` — Returns a JSON string representation of the records returned by `toJSONByIds(ids)`.
@@ -136,5 +147,11 @@ protected override async wrapItems(rows: readonly TListRow[]): Promise<TItem[]> 
 ## Inheritance Hierarchy
 
 - `CmsDbAbstract<TTable>` — Table binding (`getBaseTable`, `getTableColumns`), `CmsDbInstance` injection, and error handling.
-- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Pagination (`limit`, `offset`), column projection (`select`), composable `WHERE` filters, `getList()`, `getTotal()`, `hasMore()`, `getByIds()`, and JSON serialization (`toJSON()`, `toJSONByIds()`, `toJSONString()`, `toJSONStringByIds()`).
+- `CmsDbListSelectAbstract<TTable>` — Column projection (`select`).
+- `CmsDbListLimitAbstract<TTable>` — Pagination (`limit`, `offset`, `page`).
+- `CmsDbListOrderAbstract<TTable>` — Composable SQL `ORDER BY` sorting.
+- `CmsDbListWhereAbstract<TTable>` — Composable SQL `WHERE` filtering.
+- `CmsDbListSearchAbstract<TTable>` — Case-insensitive SQL `ILIKE` text search (`search`).
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — `getList()`, `getTotal()`, `hasMore()`, `getByIds()`, item wrapping, and JSON/API serialization (`toJSON()`, `toJSONList()`, `toJSONByIds()`, `toJSONString()`, `toJSONStringByIds()`).
 - `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — Extends `CmsDbListAbstract` with `systemStatus` filtering.
+- `CmsDbListCreatedOriginAbstract<TTable, TData, TItem, TListRow>` — Extends `CmsDbListSystemStatusAbstract` with normalized `createdOrigin` filtering.

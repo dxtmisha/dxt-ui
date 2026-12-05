@@ -47,13 +47,25 @@ const where = list.setSystemStatus(CmsSystemStatus.active).getWhereCondition()
 **Параметры:**
 - `systemStatus?: CmsSystemStatus` — целевой фильтр системного статуса.
 
-**Возвращает:** `this` — текущий экземпляр списка для цепочки вызовов.
+**Возвращает:** `this` — текущий экземляр списка для цепочки вызовов.
 
 ```typescript
 const activeItems = await list
   .setSystemStatus(CmsSystemStatus.active)
   .setLimit(20)
   .getList()
+```
+
+#### `reset`
+
+Сбрасывает активный фильтр `systemStatus` в `undefined` и вызывает `super.reset()` для очистки поиска, пользовательских условий `WHERE`, сортировки, пагинации и проекции колонок.
+
+**Параметры:** нет.
+
+**Возвращает:** `this` — текущий экземпляр списка для цепочки вызовов.
+
+```typescript
+list.reset()
 ```
 
 ### Защищённые хуки
@@ -88,5 +100,10 @@ const statusPredicate = this.getSystemStatusCondition()
 ## Иерархия наследования
 
 - `CmsDbAbstract<TTable>` — привязка таблицы (`getBaseTable`, `getTableColumns`), внедрение `CmsDbInstance` и обработка ошибок.
-- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — пагинация (`limit`, `offset`), проекция колонок (`select`), композиция фильтров `WHERE`, `getList()`, `getTotal()`, `hasMore()` и `getByIds()`.
-- `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — фильтр по `systemStatus` (`getSystemStatus`, `setSystemStatus`), валидация (`isSystemStatus`) и автоматическая композиция `WHERE`.
+- `CmsDbListSelectAbstract<TTable>` — проекция колонок (`select`).
+- `CmsDbListLimitAbstract<TTable>` — пагинация (`limit`, `offset`, `page`).
+- `CmsDbListOrderAbstract<TTable>` — композиция SQL `ORDER BY`.
+- `CmsDbListWhereAbstract<TTable>` — композиция SQL `WHERE`.
+- `CmsDbListSearchAbstract<TTable>` — текстовый поиск SQL `ILIKE` (`search`).
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — выполнение запросов, обёртывание элементов, формат `toJSONList()` и `getByIds()`.
+- `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — фильтр по `systemStatus` (`getSystemStatus`, `setSystemStatus`, `reset`), валидация (`isSystemStatus`) и автоматическая композиция `WHERE`.

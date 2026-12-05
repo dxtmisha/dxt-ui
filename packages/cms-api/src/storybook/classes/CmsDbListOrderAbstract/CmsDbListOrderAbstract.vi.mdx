@@ -1,0 +1,24 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbListOrderAbstract - Sắp xếp danh sách (Abstract)'/>
+
+# Lớp CmsDbListOrderAbstract
+
+Lớp `CmsDbListOrderAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbListLimitAbstract<TTable>` trong `@dxtmisha/cms-api`. Lớp quản lý các biểu thức sắp xếp SQL `ORDER BY` (`orderBy`) có thể kết hợp và cung cấp hàm bảo vệ `toSqlList()` để lọc các biểu thức SQL tùy chọn.
+
+## Các phương thức
+
+- `getOrderBy(): readonly SQL[] | undefined` — Trả về bản sao mảng các biểu thức `ORDER BY` đang hoạt động, hoặc `undefined` khi dùng thứ tự mặc định của bảng.
+- `setOrderBy(orderBy?: SQL | readonly (SQL | undefined)[]): this` — Thay thế danh sách `ORDER BY` (bỏ qua phần tử `undefined`) hoặc xóa sạch khi truyền `undefined`.
+- `addOrderBy(orderBy?: SQL): this` — Nối thêm một biểu thức SQL `ORDER BY` hợp lệ vào danh sách sắp xếp.
+- `reset(): this` — Xóa danh sách sắp xếp và đặt lại phân trang cùng lựa chọn cột qua `super.reset()`.
+
+## Hàm hỗ trợ bảo vệ (Protected)
+
+- `toSqlList(value?: SQL | readonly (SQL | undefined)[]): SQL[]` — Chuẩn hóa một biểu thức SQL hoặc mảng biểu thức tùy chọn thành mảng `SQL[]` dày đặc mà không làm biến đổi mảng đầu vào.
+
+## Hệ thống phân cấp kế thừa
+
+- `CmsDbAbstract<TTable>` -> `CmsDbListSelectAbstract<TTable>` -> `CmsDbListLimitAbstract<TTable>` — Gắn bảng cơ sở, `select` và phân trang.
+- `CmsDbListOrderAbstract<TTable>` — Bổ sung sắp xếp SQL `ORDER BY`.
+- `CmsDbListWhereAbstract<TTable>` — Kế thừa `CmsDbListOrderAbstract` với bộ lọc SQL `WHERE`.

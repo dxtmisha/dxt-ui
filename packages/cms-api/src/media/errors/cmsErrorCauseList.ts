@@ -1,6 +1,7 @@
 import type { ErrorCenterCauseList } from '@dxtmisha/functional-basic'
 import { cmsCreatedOriginErrorCauseList } from './cmsCreatedOriginErrorCauseList'
 import { cmsDbErrorCauseList } from './cmsDbErrorCauseList'
+import { cmsPasswordErrorCauseList } from './cmsPasswordErrorCauseList'
 import { cmsPermissionErrorCauseList } from './cmsPermissionErrorCauseList'
 import { cmsRoleErrorCauseList } from './cmsRoleErrorCauseList'
 import { cmsUserErrorCauseList } from './cmsUserErrorCauseList'
@@ -14,6 +15,7 @@ import { cmsVerificationErrorCauseList } from './cmsVerificationErrorCauseList'
 export const cmsErrorCauseList: ErrorCenterCauseList = [
   ...cmsCreatedOriginErrorCauseList,
   ...cmsDbErrorCauseList,
+  ...cmsPasswordErrorCauseList,
   ...cmsPermissionErrorCauseList,
   ...cmsRoleErrorCauseList,
   ...cmsUserErrorCauseList,

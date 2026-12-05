@@ -1,0 +1,150 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsUserItem - Сущность пользователя'/>
+
+# Класс CmsUserItem
+
+Класс `CmsUserItem` представляет конкретного **пользователя CMS**, привязанного к схеме Drizzle `users` в `@dxtmisha/cms-api`. Он наследует `CmsDbUserPermissionAbstract<typeof users, CmsUserPublic, ...>`, маршрутизирует операционные ошибки в группу `ErrorCenter` `'cms-user'` (`CMS_USER_ERROR_GROUP`), предоставляет геттеры профиля с сужением типов и удаляет `passwordHash` из всех публичных представлений (`getData()`, `toJSON()`, `toJSONString()`).
+
+## Ключевые особенности
+
+- **Черновики и сохранённые записи** — поддерживает пустые черновики (`new CmsUserItem()`), частичные данные с необязательным `passwordHash` и полные снимки записей из БД.
+- **Защита хэша пароля** — исключает `passwordHash` из `getData()`, `toJSON()` и `toJSONString()`, сохраняя черновой `passwordHash` при создании записи через `processCreateValues()` и предоставляя `protected getPasswordHash()` для наследников.
+- **Валидируемый CRUD и поиск** — добавляет `loadByEmail(email)` и `loadByUsername(username)`, а также нормализацию и проверку полей (`CmsVerification.normalizeEmail`, `normalizeName`, `normalizePhone`, `normalizeMetadata`, `normalizeOptionalText`) при создании и обновлении.
+- **Роли и агрегированные права доступа** — наследует `hasRole()`, `getRoleItems()`, `getRoleData()`, `hasPermission()`, `hasAnyPermission()`, `hasAllPermissions()`, `getPermissionItems()`, `getPermissionData()` и асинхронный `toJSON()`.
+- **Сужение типов геттеров** — уточняет возвращаемые типы всех публичных полей профиля, контактов, подтверждения, статуса, метаданных, источника создания, системного статуса и временных меток внутри проверки `if (item.hasId())`.
+
+## Конструктор
+
+### `new CmsUserItem`
+
+Инициализирует обёртку сущности пользователя, привязанную к таблице `users`.
+
+**Параметры:**
+- `data?: Partial<CmsUser>` — необязательный доверенный частичный или полный снимок записи пользователя (может включать `passwordHash` для сохранения или проверки в наследниках).
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра БД CMS (по умолчанию `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `CmsUserItem` — экземпляр обёртки сущности.
+
+```typescript
+import { CmsUserItem } from '@dxtmisha/cms-api'
+
+const user = new CmsUserItem()
+await user.loadByEmail('admin@example.com')
+
+if (user.hasId()) {
+  const isActive = user.isActive()
+  const canEditUsers = await user.hasPermission('users:update')
+  const json = await user.toJSON()
+}
+```
+
+## Методы
+
+### Геттеры профиля и статуса
+
+- `isActive(): boolean` — возвращает `true`, если `getStatus() === CmsUserStatus.active` и `getSystemStatus() === CmsSystemStatus.active`.
+- `hasPassword(): boolean` — возвращает `true`, если в локальном снимке пользователя сохранён непустой `passwordHash`.
+- `getAvatar(): string | null | undefined` — возвращает ссылку или идентификатор файла аватара из локального снимка.
+- `getBio(): string | null | undefined` — возвращает описание профиля или должность пользователя.
+- `getEmail(): string | undefined` — возвращает адрес электронной почты.
+- `getEmailVerifiedAt(): Date | null | undefined` — возвращает дату подтверждения электронной почты.
+- `getFirstName(): string | undefined` — возвращает имя пользователя.
+- `getLastLoginAt(): Date | null | undefined` — возвращает дату последнего входа.
+- `getLastName(): string | null | undefined` — возвращает фамилию пользователя.
+- `getMetadata(): CmsUserMetadata | undefined` — возвращает поверхностную копию объекта `metadata` пользователя при его наличии.
+- `getMiddleName(): string | null | undefined` — возвращает отчество или второе имя пользователя.
+- `getPhone(): string | null | undefined` — возвращает нормализованный номер телефона в формате цифр E.164 без `+`.
+- `getPhoneVerifiedAt(): Date | null | undefined` — возвращает дату подтверждения телефона.
+- `getStatus(): CmsUserStatus | undefined` — возвращает статус учётной записи (`active`, `invited`, `blocked`, `suspended`).
+- `getTwoFactorEnabled(): boolean | undefined` — возвращает признак включённой двухфакторной аутентификации.
+- `getUsername(): string | null | undefined` — возвращает уникальный логин пользователя.
+
+### Публичный снимок и поиск
+
+#### `getData`
+
+Возвращает поверхностную копию публичной записи (`CmsUserPublic`) без `passwordHash` и с клонированным объектом `metadata`, либо `undefined` при пустом снимке.
+
+**Параметры:** Нет.
+
+**Возвращает:** `CmsUserPublic | undefined` — публичный снимок пользователя без `passwordHash` или `undefined`.
+
+```typescript
+const publicUser = user.getData()
+```
+
+#### `setData`
+
+Обновляет локальный снимок и фиксирует изменённые поля, объединяя разрешённые частичные поля `CmsUser` (включая необязательный `passwordHash` для сохранения в БД) и отфильтровывая запрещённые колонки и ключи прототипа.
+
+**Параметры:**
+- `data?: Partial<CmsUser>` — частичные или полные поля пользователя для обновления.
+
+**Возвращает:** `this` — текущий экземпляр `CmsUserItem` для цепочки вызовов.
+
+```typescript
+await user
+  .setData({ email: 'new@example.com', firstName: 'Alex' })
+  .save()
+```
+
+#### `loadByEmail`
+
+Нормализует и проверяет `email` (без выброса исключения при неверном формате) и загружает найденную запись пользователя из PostgreSQL в локальный снимок. При пустом или некорректном `email` сбрасывает снимок без обращения к БД.
+
+**Параметры:**
+- `email: string` — адрес электронной почты пользователя.
+
+**Возвращает:** `Promise<this>` — текущий экземпляр `CmsUserItem`.
+
+```typescript
+await user.loadByEmail('  ALICE@Example.com  ')
+```
+
+#### `loadByUsername`
+
+Нормализует `username` через `CmsVerification.normalizeOptionalText` и загружает найденную запись пользователя из PostgreSQL в локальный снимок. При пустом или состоящем из пробелов значении сбрасывает снимок без обращения к БД.
+
+**Параметры:**
+- `username: string` — уникальный логин пользователя.
+
+**Возвращает:** `Promise<this>` — текущий экземпляр `CmsUserItem`.
+
+```typescript
+await user.loadByUsername('alice')
+```
+
+#### `setPassword`
+
+Хэширует пароль в открытом виде через `CmsPassword.hash(password)` и сохраняет полученный `passwordHash` в локальном снимке и несохранённых изменениях для записи в БД.
+
+**Параметры:**
+- `password: string` — непустой пароль в открытом виде для хэширования.
+
+**Возвращает:** `Promise<this>` — текущий экземпляр `CmsUserItem` для цепочки вызовов.
+
+```typescript
+await user.setPassword('SecretPass123!')
+await user.save()
+```
+
+#### `verifyPassword`
+
+Проверяет соответствие переданного пароля сохранённому в локальном снимке `passwordHash` с помощью `CmsPassword.verify()`. Безопасно возвращает `false`, если хэш не задан или ввод некорректен.
+
+**Параметры:**
+- `password?: unknown` — проверяемый пароль.
+
+**Возвращает:** `Promise<boolean>` — `true`, если пароль соответствует хэшу, иначе `false`.
+
+```typescript
+const isValid = await user.verifyPassword('SecretPass123!')
+```
+
+## Унаследованный API
+
+- **Идентификация и статус**: `hasId()`, `getId()`, `getCreatedOrigin()`, `getCreatedOriginItem()`, `getCreatedOriginData()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `activate()`, `block()`, `softDelete()`, `reset()`.
+- **Операции с БД**: `load(id)`, `reload()`, `existsInDatabase()`, `create()`, `update()`, `save()`, `delete()`.
+- **Построители данных**: `buildCreateValues(input?)`, `buildUpdateValues(input?)`.
+- **Роли и права доступа**: `hasRole(roleCode)`, `getRoleItems()`, `getRoleData()`, `hasPermission(code)`, `hasAnyPermission(codes)`, `hasAllPermissions(codes)`, `getPermissionItems()`, `getPermissionData()`, `toJSON()`, `toJSONString()`.

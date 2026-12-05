@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/escapeCmsSearchPattern - Экранирование поисковых шаблонов SQL'/>
+
+# `escapeCmsSearchPattern`
+
+Экранирует спецсимволы шаблонов PostgreSQL `LIKE` / `ILIKE` (`\`, `%` и `_`) за один проход регулярного выражения (`REGEXP_SEARCH_PATTERN`). Защищает поисковые запросы от непреднамеренной подстановки wildcard-символов при формировании предикатов `%pattern%` в `CmsDbListSearchAbstract`.
+
+**Параметры:**
+- `value: string` — исходная поисковая строка для экранирования.
+
+**Возвращает:** `string` — экранированная строка, безопасная для обёртывания в `%...%` в запросах `ILIKE` / `LIKE`.
+
+## Примеры
+
+```typescript
+import { escapeCmsSearchPattern } from '@dxtmisha/cms-api'
+
+escapeCmsSearchPattern('100%_test\\')
+// '100\\%\\_test\\\\'
+
+escapeCmsSearchPattern('plain-text')
+// 'plain-text'
+```

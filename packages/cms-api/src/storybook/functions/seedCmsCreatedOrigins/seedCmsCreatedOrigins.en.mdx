@@ -1,0 +1,20 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/seedCmsCreatedOrigins - Default Created Origins Seeding'/>
+
+# `seedCmsCreatedOrigins`
+
+Idempotently seeds the default CMS created origin records (`CMS_DEFAULT_CREATED_ORIGINS`: `system`, `admin`, `user`, `web`, `api`) into the `created_origins` table via `seedCmsByCode` and returns the persisted rows.
+
+**Parameters:**
+- `database: CmsDbExecutor` — Typed Drizzle database instance or active transaction executor.
+
+**Returns:** `Promise<CmsCreatedOrigin[]>` — List of persisted created origin records.
+
+## Examples
+
+```typescript
+import { seedCmsCreatedOrigins } from '@dxtmisha/cms-api'
+
+const origins = await seedCmsCreatedOrigins(db)
+```

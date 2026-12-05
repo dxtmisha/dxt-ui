@@ -1,0 +1,19 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbListSelectAbstract - Chọn cột truy vấn (Abstract)'/>
+
+# Lớp CmsDbListSelectAbstract
+
+Lớp `CmsDbListSelectAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbAbstract<TTable>` trong `@dxtmisha/cms-api`. Lớp quản lý cấu hình chọn cột Drizzle `SelectedFields` (`select`) cho các truy vấn danh sách CSDL.
+
+## Các phương thức
+
+- `getSelect(): SelectedFields | undefined` — Trả về bản đồ cột được chọn hiện tại, hoặc `undefined` khi chọn tất cả cột của bảng.
+- `setSelect(select?: SelectedFields): this` — Thiết lập bản đồ chọn cột tùy chỉnh, hoặc đặt lại về `undefined` để chọn toàn bộ cột.
+- `reset(): this` — Đặt lại lựa chọn cột bằng cách gọi `this.setSelect(undefined)`.
+
+## Hệ thống phân cấp kế thừa
+
+- `CmsDbAbstract<TTable>` — Gắn bảng (`getBaseTable`, `getTableColumns`), tiêm `CmsDbInstance` và xử lý lỗi.
+- `CmsDbListSelectAbstract<TTable>` — Cấu hình chọn cột (`select`).
+- `CmsDbListLimitAbstract<TTable>` — Kế thừa `CmsDbListSelectAbstract` với phân trang (`limit`, `offset`).

@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/seedCmsAdminUser - Khởi tạo quản trị viên mặc định'/>
+
+# `seedCmsAdminUser`
+
+Khởi tạo bất biến tài khoản quản trị viên mặc định của CMS (`CMS_DEFAULT_ADMIN_USER`) vào bảng `users` bằng `onConflictDoNothing({ target: users.email })`, truy vấn bản ghi công khai không chứa `passwordHash` và gán các vai trò mặc định (`super_admin`) thông qua `seedCmsRelationByCode`.
+
+## Cách thức hoạt động
+
+1. Tách danh sách vai trò `roles` (`roleCodes`) và các trường dữ liệu người dùng từ `CMS_DEFAULT_ADMIN_USER`.
+2. Chèn quản trị viên mặc định vào bảng `users` với `.onConflictDoNothing({ target: users.email })`.
+3. Truy vấn các cột công khai (`USER_PUBLIC_COLUMNS`, loại trừ `passwordHash`) theo `email`.
+4. Liên kết người dùng tìm được với bảng `roles` qua `userRoles` bằng `seedCmsRelationByCode`.
+
+**Tham số:**
+- `database: CmsDbExecutor` — Thực thể Drizzle database đã định kiểu hoặc transaction executor đang hoạt động.
+
+**Trả về:** `Promise<CmsUserPublic | undefined>` — Bản ghi quản trị viên công khai không có `passwordHash`, hoặc `undefined` nếu không tìm thấy.
+
+## Ví dụ
+
+```typescript
+import { seedCmsAdminUser } from '@dxtmisha/cms-api'
+
+const adminUser = await db.transaction(async (tx) => {
+  return await seedCmsAdminUser(tx)
+})
+```

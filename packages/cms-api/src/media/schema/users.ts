@@ -1,5 +1,4 @@
 import {
-  bigint,
   boolean,
   index,
   pgTable,
@@ -9,10 +8,8 @@ import {
 import { getCmsBaseColumns } from '../../functions/schema/getCmsBaseColumns'
 import { getCmsCreatedOriginColumn } from '../../functions/schema/getCmsCreatedOriginColumn'
 import { getCmsMetadataColumn } from '../../functions/schema/getCmsMetadataColumn'
-import type {
-  CmsUserMetadata,
-  CmsUserStatus
-} from '../../types/cmsDbTypes'
+import type { CmsUserMetadata } from '../../types/cmsDbTypes'
+import { CmsUserStatus } from '../../types/cmsUserTypes'
 
 /**
  * Users table schema for CMS /
@@ -30,7 +27,7 @@ export const users = /* #__PURE__ */ pgTable(
     /** User email / Электронная почта пользователя */
     email: text('email').notNull().unique(),
     /** International phone number (digits only, E.164 without +) / Международный номер телефона (только цифры, E.164 без +) */
-    phone: bigint('phone', { mode: 'number' }).unique(),
+    phone: text('phone').unique(),
 
     // Profile & display
     /** User first name / Имя пользователя */
@@ -48,7 +45,7 @@ export const users = /* #__PURE__ */ pgTable(
     /** Password hash (optional for OAuth or invited users) / Хэш пароля (опционален для OAuth или приглашённых пользователей) */
     passwordHash: text('password_hash'),
     /** Account status / Статус учётной записи */
-    status: text('status').$type<CmsUserStatus>().notNull().default('active'),
+    status: text('status').$type<CmsUserStatus>().notNull().default(CmsUserStatus.active),
     /** Email verification timestamp / Дата подтверждения электронной почты */
     emailVerifiedAt: timestamp('email_verified_at'),
     /** Phone verification timestamp / Дата подтверждения телефона */

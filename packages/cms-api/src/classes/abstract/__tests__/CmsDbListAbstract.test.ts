@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm'
+import { asc, desc, eq } from 'drizzle-orm'
 import { pgTable, serial, text } from 'drizzle-orm/pg-core'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { ErrorCenter } from '@dxtmisha/functional-basic'
@@ -92,23 +92,87 @@ describe('CmsDbListAbstract', () => {
 
       expect(list.getLimit()).toBe(20)
       expect(list.getOffset()).toBe(0)
+      expect(list.getOrderBy()).toBeUndefined()
       expect(list.getSelect()).toBeUndefined()
       expect(list.getWhereCondition()).toBeUndefined()
 
       const selectMap = { id: listTestTable.id, name: listTestTable.name }
       const condOne = eq(listTestTable.name, 'Alpha')
       const condTwo = eq(listTestTable.id, 1)
+      const orderOne = desc(listTestTable.name)
+      const orderTwo = asc(listTestTable.id)
 
       expect(list.setLimit(50)).toBe(list)
       expect(list.setOffset(10)).toBe(list)
+      expect(list.setOrderBy(orderOne)).toBe(list)
+      expect(list.addOrderBy(orderTwo)).toBe(list)
       expect(list.setSelect(selectMap)).toBe(list)
       expect(list.setWhereCondition(condOne)).toBe(list)
       expect(list.addWhereCondition(condTwo)).toBe(list)
 
       expect(list.getLimit()).toBe(50)
       expect(list.getOffset()).toBe(10)
+      expect(list.getOrderBy()).toEqual([orderOne, orderTwo])
       expect(list.getSelect()).toBe(selectMap)
       expect(list.getWhereCondition()).toBeDefined()
+    })
+
+    it('forwards active orderBy to CmsDbQuery.find in getList(), hasMore(), and getByIds()', async () => {
+      const records = [makeRecord({ id: 2, name: 'Second' }), makeRecord({ id: 1, name: 'First' })]
+      const orderOne = desc(listTestTable.name)
+      const orderTwo = asc(listTestTable.id)
+      const findSpy = vi.spyOn(CmsDbQuery, 'find')
+        .mockResolvedValueOnce(records)
+        .mockResolvedValueOnce([{ id: 3 }])
+        .mockResolvedValueOnce(records)
+
+      const list = new TestList(dbInstance)
+        .setLimit(2)
+        .setOffset(0)
+        .setOrderBy([orderOne, orderTwo])
+
+      await list.getList()
+      expect(findSpy).toHaveBeenNthCalledWith(
+        1,
+        mockDb,
+        listTestTable,
+        undefined,
+        {
+          select: undefined,
+          orderBy: [orderOne, orderTwo],
+          limit: 2,
+          offset: 0
+        },
+        CMS_PERMISSION_ERROR_GROUP
+      )
+
+      expect(await list.hasMore()).toBe(true)
+      expect(findSpy).toHaveBeenNthCalledWith(
+        2,
+        mockDb,
+        listTestTable,
+        undefined,
+        {
+          select: { id: listTestTable.id },
+          orderBy: [orderOne, orderTwo],
+          limit: 1,
+          offset: 2
+        },
+        CMS_PERMISSION_ERROR_GROUP
+      )
+
+      await list.getByIds([2, 1])
+      expect(findSpy).toHaveBeenNthCalledWith(
+        3,
+        mockDb,
+        listTestTable,
+        expect.anything(),
+        {
+          select: undefined,
+          orderBy: [orderOne, orderTwo]
+        },
+        CMS_PERMISSION_ERROR_GROUP
+      )
     })
 
     it('queries paginated lists via getList(), counts via getTotal(), and probes next row via hasMore()', async () => {
@@ -310,10 +374,13 @@ describe('CmsDbListAbstract', () => {
       expect(findSpy).not.toHaveBeenCalled()
     })
 
-    it('handles undefined/array where conditions without mutating caller arrays and resets select/where', () => {
+    it('handles undefined/array where and orderBy conditions without mutating caller arrays and resets state', () => {
       const condOne = eq(listTestTable.id, 1)
       const condTwo = eq(listTestTable.name, 'Two')
+      const orderOne = desc(listTestTable.name)
+      const orderTwo = asc(listTestTable.id)
       const frozenConditions = Object.freeze([condOne, undefined])
+      const frozenOrderBy = Object.freeze([orderOne, undefined])
       const list = new TestList(dbInstance)
 
       list.setWhereCondition(frozenConditions)
@@ -322,6 +389,27 @@ describe('CmsDbListAbstract', () => {
 
       expect(frozenConditions).toHaveLength(2)
       expect(list.getWhereCondition()).toBeDefined()
+
+      list.setOrderBy(frozenOrderBy)
+      list.addOrderBy(undefined)
+      list.addOrderBy(orderTwo)
+
+      expect(frozenOrderBy).toHaveLength(2)
+      const resolvedOrderBy = list.getOrderBy()
+      expect(resolvedOrderBy).toEqual([orderOne, orderTwo])
+
+      // Mutating the array returned by getOrderBy() does not affect internal state
+      ;(resolvedOrderBy as unknown[]).push(condOne)
+      expect(list.getOrderBy()).toEqual([orderOne, orderTwo])
+
+      list.setOrderBy([undefined])
+      expect(list.getOrderBy()).toBeUndefined()
+
+      list.setOrderBy(orderOne)
+      expect(list.getOrderBy()).toEqual([orderOne])
+
+      list.setOrderBy(undefined)
+      expect(list.getOrderBy()).toBeUndefined()
 
       list.setWhereCondition([undefined])
       expect(list.getWhereCondition()).toBeUndefined()
@@ -338,18 +426,20 @@ describe('CmsDbListAbstract', () => {
       expect(list.getSelect()).toBeUndefined()
     })
 
-    it('isolates pagination, select, and filter state across independent instances', () => {
+    it('isolates pagination, select, orderBy, and filter state across independent instances', () => {
       const first = new TestList(dbInstance)
       const second = new TestList(dbInstance)
 
       first
         .setLimit(10)
         .setOffset(30)
+        .setOrderBy(desc(listTestTable.id))
         .setSelect({ id: listTestTable.id })
         .addWhereCondition(eq(listTestTable.id, 1))
 
       expect(second.getLimit()).toBe(20)
       expect(second.getOffset()).toBe(0)
+      expect(second.getOrderBy()).toBeUndefined()
       expect(second.getSelect()).toBeUndefined()
       expect(second.getWhereCondition()).toBeUndefined()
     })
@@ -371,6 +461,75 @@ describe('CmsDbListAbstract', () => {
         CMS_PERMISSION_ERROR_GROUP
       )
       expect(json).toEqual([makeRecord({ id: 3 })])
+    })
+
+    it('builds unified toJSONList() envelopes, skips data query when offset >= total, and resets full query state', async () => {
+      const record = makeRecord({ id: 12, name: 'Paged Item' })
+      const countSpy = vi.spyOn(CmsDbQuery, 'count')
+        .mockResolvedValueOnce(25)
+        .mockResolvedValueOnce(0)
+        .mockResolvedValueOnce(10)
+      const findSpy = vi.spyOn(CmsDbQuery, 'find').mockResolvedValueOnce([record])
+
+      const list = new TestList(dbInstance).setPage(2, 10)
+      const pageResponse = await list.toJSONList()
+      expect(pageResponse).toEqual({
+        items: [record],
+        meta: {
+          limit: 10,
+          offset: 10,
+          page: 2,
+          total: 25,
+          totalPages: 3,
+          hasMore: true
+        }
+      })
+      expect(countSpy).toHaveBeenCalledTimes(1)
+      expect(findSpy).toHaveBeenCalledTimes(1)
+
+      const emptyResponse = await list.toJSONList()
+      expect(emptyResponse).toEqual({
+        items: [],
+        meta: {
+          limit: 10,
+          offset: 10,
+          page: 2,
+          total: 0,
+          totalPages: 0,
+          hasMore: false
+        }
+      })
+
+      list.setPage(2, 10)
+      const beyondResponse = await list.toJSONList()
+      expect(beyondResponse).toEqual({
+        items: [],
+        meta: {
+          limit: 10,
+          offset: 10,
+          page: 2,
+          total: 10,
+          totalPages: 1,
+          hasMore: false
+        }
+      })
+      // find() was still called only once because empty/beyond-total queries short-circuit
+      expect(findSpy).toHaveBeenCalledTimes(1)
+
+      list
+        .setSelect({ id: listTestTable.id })
+        .setOrderBy(desc(listTestTable.id))
+        .setWhereCondition(eq(listTestTable.id, 1))
+        .setSearch('Paged')
+
+      expect(list.reset()).toBe(list)
+      expect(list.getSelect()).toBeUndefined()
+      expect(list.getLimit()).toBe(20)
+      expect(list.getOffset()).toBe(0)
+      expect(list.getPage()).toBe(1)
+      expect(list.getOrderBy()).toBeUndefined()
+      expect(list.getWhereCondition()).toBeUndefined()
+      expect(list.getSearch()).toBeUndefined()
     })
   })
 })

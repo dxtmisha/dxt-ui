@@ -8,7 +8,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 ## Ключевые особенности
 
-- **Пагинация и фильтрация списков** — наследует цепочечные `setLimit()`, `setOffset()`, `setSelect()`, `setSystemStatus()`, `setWhereCondition()` и `addWhereCondition()`, а также `getList()`, `getTotal()`, `hasMore()` и `getByIds()`.
+- **Пагинация и фильтрация списков** — наследует цепочечные `setLimit()`, `setOffset()`, `setPage()`, `setOrderBy()`, `addOrderBy()`, `setSelect()`, `setSearch()` (по полям `code`, `name`, `description`), `setSystemStatus()`, `setWhereCondition()`, `addWhereCondition()` и `reset()`, а также `getList()`, `getTotal()`, `hasMore()`, `getByIds()` и `toJSONList()`.
 - **Автоматическое оборачивание записей** — преобразует выбранные строки в экземпляры `CmsCreatedOriginItem`, привязанные к `CmsDbInstance` менеджера.
 - **SSR-безопасное внедрение БД** — по умолчанию использует `useCmsDb().cmsDbInstance` (`ServerStorage`), если пользовательский `CmsDbInstance` не передан.
 
@@ -39,6 +39,6 @@ const hasMore = await manager.hasMore()
 
 ## Унаследованный API
 
-- **Методы выборки**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`.
-- **Геттеры конфигурации**: `getLimit()`, `getOffset()`, `getSelect()`, `getSystemStatus()`, `getWhereCondition()`.
-- **Сеттеры конфигурации**: `setLimit(limit?)`, `setOffset(offset?)`, `setSelect(select?)`, `setSystemStatus(status?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`.
+- **Методы выборки и сериализации**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`, `toJSON()`, `toJSONList()`, `toJSONString()`.
+- **Геттеры конфигурации**: `getLimit()`, `getOffset()`, `getPage()`, `getOrderBy()`, `getSelect()`, `getSearch()`, `getSystemStatus()`, `getWhereCondition()`.
+- **Сеттеры конфигурации**: `setLimit(limit?)`, `setOffset(offset?)`, `setPage(page?, limit?)`, `nextPage(step?)`, `prevPage(step?)`, `setOrderBy(orderBy?)`, `addOrderBy(orderBy?)`, `setSelect(select?)`, `setSearch(search?)`, `setSystemStatus(status?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`, `reset()`.

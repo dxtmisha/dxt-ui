@@ -1,0 +1,81 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbUserPermissionAbstract - User Permissions Management (Abstract)'/>
+
+# CmsDbUserPermissionAbstract Class
+
+The `CmsDbUserPermissionAbstract` class is an **Abstract Base Class** extending `CmsDbUserRoleAbstract<TTable, TData, TFilled>` in `@dxtmisha/cms-api` that aggregates, deduplicates, and sorts permissions granted across a user's assigned roles and provides normalized RBAC permission checks (`hasPermission`, `hasAnyPermission`, `hasAllPermissions`).
+
+## Key Features
+
+- **Role-Derived Permission Aggregation (`getPermissionItems`)** — reads `getRoleItems()`, loads each role's `getPermissionItems()` in parallel (reusing per-role `CmsDbRelation` caches), deduplicates by permission `id`, and sorts ascending by `id`.
+- **Cloned Snapshot Access (`getPermissionData`)** — maps aggregated `CmsPermissionItem[]` wrappers into shallow-cloned `CmsPermission[]` snapshots.
+- **Complete RBAC Check Trio** — implements `hasPermission`, `hasAnyPermission` (`OR`), and `hasAllPermissions` (`AND`) using `CmsVerification.normalizeCode` and `CmsVerification.normalizeCodes` with zero database queries on empty or invalid code inputs.
+- **Short-Circuit Validation Guards** — `hasAnyPermission([])` returns `false` and `hasAllPermissions([])` returns `true`, while any invalid entry in `hasAllPermissions` immediately returns `false`.
+
+## Methods
+
+### Public Methods
+
+#### `hasAllPermissions`
+
+Checks whether the user has all specified permission codes across assigned roles (`AND`). Returns `true` for an empty list and `false` immediately if any code fails normalization.
+
+**Parameters:**
+- `permissionCodes: readonly string[]` — List of permission codes.
+
+**Returns:** `Promise<boolean>` — `true` if all specified permissions are granted, otherwise `false`.
+
+```typescript
+const canManage = await userItem.hasAllPermissions(['users:read', 'users:update'])
+```
+
+#### `hasAnyPermission`
+
+Checks whether the user has at least one of the specified permission codes across assigned roles (`OR`). Blank or invalid entries are filtered out via `CmsVerification.normalizeCodes(..., false, true)`.
+
+**Parameters:**
+- `permissionCodes: readonly string[]` — List of permission codes.
+
+**Returns:** `Promise<boolean>` — `true` if any valid permission is granted, otherwise `false`.
+
+```typescript
+const canEdit = await userItem.hasAnyPermission(['posts:update', 'posts:publish'])
+```
+
+#### `hasPermission`
+
+Checks whether the user has a single permission with the specified code through any assigned role.
+
+**Parameters:**
+- `permissionCode: string` — Permission code.
+
+**Returns:** `Promise<boolean>` — `true` if the permission is granted, otherwise `false`.
+
+```typescript
+const canRead = await userItem.hasPermission('users:read')
+```
+
+#### `getPermissionData`
+
+Loads (or reads via cached role relations) and returns shallow-cloned `CmsPermission` record snapshots ordered by ID.
+
+**Parameters:** None.
+
+**Returns:** `Promise<CmsPermission[]>` — Deduplicated list of permission snapshots ordered by ID.
+
+```typescript
+const permissions = await userItem.getPermissionData()
+```
+
+#### `getPermissionItems`
+
+Loads (or reads via cached role relations) a deduplicated list of `CmsPermissionItem` instances granted across all assigned roles, sorted ascending by ID.
+
+**Parameters:** None.
+
+**Returns:** `Promise<CmsPermissionItem[]>` — Deduplicated and sorted `CmsPermissionItem` instances.
+
+```typescript
+const permissionItems = await userItem.getPermissionItems()
+```

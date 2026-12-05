@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/seedCmsRoles - Khởi tạo vai trò và quyền mặc định'/>
+
+# `seedCmsRoles`
+
+Khởi tạo bất biến các vai trò mặc định của CMS (`CMS_DEFAULT_ROLES`) vào bảng `roles` qua `seedCmsByCode` và liên kết từng vai trò đã lưu với các mã quyền tương ứng trong `role_permissions` bằng `seedCmsRelationByCode`.
+
+**Tham số:**
+- `database: CmsDbExecutor` — Thực thể Drizzle database đã định kiểu hoặc transaction executor đang hoạt động.
+
+**Trả về:** `Promise<CmsRole[]>` — Danh sách các bản ghi vai trò đã được lưu.
+
+## Ví dụ
+
+```typescript
+import { seedCmsRoles } from '@dxtmisha/cms-api'
+
+const roleRows = await db.transaction(async (tx) => {
+  return await seedCmsRoles(tx)
+})
+```

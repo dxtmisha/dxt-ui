@@ -56,6 +56,18 @@ const activeItems = await list
   .getList()
 ```
 
+#### `reset`
+
+Đặt lại bộ lọc `systemStatus` về `undefined` và gọi `super.reset()` để xóa từ khóa tìm kiếm, điều kiện `WHERE`, sắp xếp, phân trang và lựa chọn cột.
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể danh sách hiện tại để hỗ trợ gọi nối chuỗi.
+
+```typescript
+list.reset()
+```
+
 ### Các hook bảo vệ (Protected)
 
 #### `isSystemStatus`
@@ -88,5 +100,10 @@ const statusPredicate = this.getSystemStatusCondition()
 ## Hệ thống phân cấp kế thừa
 
 - `CmsDbAbstract<TTable>` — Gắn bảng (`getBaseTable`, `getTableColumns`), tiêm `CmsDbInstance` và xử lý lỗi.
-- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Phân trang (`limit`, `offset`), chọn cột (`select`), bộ lọc `WHERE`, `getList()`, `getTotal()`, `hasMore()` và `getByIds()`.
-- `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — Trạng thái lọc `systemStatus` (`getSystemStatus`, `setSystemStatus`), xác thực (`isSystemStatus`) và tự động kết hợp `WHERE`.
+- `CmsDbListSelectAbstract<TTable>` — Chọn cột (`select`).
+- `CmsDbListLimitAbstract<TTable>` — Phân trang (`limit`, `offset`, `page`).
+- `CmsDbListOrderAbstract<TTable>` — Sắp xếp SQL `ORDER BY`.
+- `CmsDbListWhereAbstract<TTable>` — Bộ lọc SQL `WHERE`.
+- `CmsDbListSearchAbstract<TTable>` — Tìm kiếm văn bản SQL `ILIKE` (`search`).
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Thực thi truy vấn, bao bọc phần tử, định dạng `toJSONList()` và `getByIds()`.
+- `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — Trạng thái lọc `systemStatus` (`getSystemStatus`, `setSystemStatus`, `reset`), xác thực (`isSystemStatus`) và tự động kết hợp `WHERE`.

@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/seedCmsDatabase - Полная инициализация базы данных CMS'/>
+
+# `seedCmsDatabase`
+
+Выполняет идемпотентную инициализацию всех базовых записей CMS в строгом порядке зависимостей: источники создания (`seedCmsCreatedOrigins`), права доступа (`seedCmsPermissions`), роли со связями с правами (`seedCmsRoles`) и администратора по умолчанию с назначением ролей (`seedCmsAdminUser`).
+
+**Параметры:**
+- `database: CmsDbExecutor` — типизированный экземпляр базы данных Drizzle или активная транзакция.
+
+**Возвращает:** `Promise<CmsSeedResult>` — объект со списками сохранённых записей `createdOrigins`, `permissions`, `roles` и записью `adminUser` (без `passwordHash`).
+
+## Примеры
+
+```typescript
+import { seedCmsDatabase } from '@dxtmisha/cms-api'
+
+const result = await db.transaction(async (tx) => {
+  return await seedCmsDatabase(tx)
+})
+```

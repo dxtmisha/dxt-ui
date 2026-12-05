@@ -1,0 +1,106 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbListSearchAbstract - Tìm kiếm văn bản cho danh sách (Abstract)'/>
+
+# Lớp CmsDbListSearchAbstract
+
+Lớp `CmsDbListSearchAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbListWhereAbstract<TTable>` trong `@dxtmisha/cms-api`, bổ sung tính năng tìm kiếm văn bản không phân biệt chữ hoa/thường SQL `ILIKE` (`search`) trên các cột do lớp con khai báo.
+
+## Các tính năng chính
+
+- **Trạng thái tìm kiếm được làm sạch** — lưu `search` tách biệt với `whereConditions`, tự động cắt khoảng trắng đầu/cuối và đặt về `undefined` khi chuỗi rỗng hoặc không phải chuỗi.
+- **Thoát ký tự đại diện an toàn** — thoát `%`, `_`, `\` qua `escapeCmsSearchPattern()` trước khi tạo biểu thức `OR (col ILIKE '%pattern%')` trên `getSearchColumns()`.
+- **Kết hợp WHERE và đặt lại (`reset`)** — ghi đè `getWhereCondition()` qua `combineWhereConditions()` và `reset()` để xóa `search` cùng toàn bộ trạng thái truy vấn kế thừa.
+
+## Các phương thức
+
+### Các phương thức công khai
+
+#### `getSearch`
+
+Trả về từ khóa tìm kiếm đã được làm sạch, hoặc `undefined` khi chưa thiết lập.
+
+**Tham số:** Không có.
+
+**Trả về:** `string | undefined` — Từ khóa tìm kiếm hoặc `undefined`.
+
+```typescript
+const query = list.getSearch()
+```
+
+#### `getWhereCondition`
+
+Ghi đè `CmsDbListWhereAbstract.getWhereCondition()` để kết hợp `whereConditions` cơ sở với biểu thức `ILIKE` khi `search` và `getSearchColumns()` không rỗng.
+
+**Tham số:** Không có.
+
+**Trả về:** `SQL | undefined` — Biểu thức SQL kết hợp hoặc `undefined`.
+
+```typescript
+const where = list.setSearch('admin').getWhereCondition()
+```
+
+#### `setSearch`
+
+Thiết lập từ khóa tìm kiếm (được cắt khoảng trắng), hoặc xóa về `undefined` khi rỗng, chỉ chứa khoảng trắng hoặc không phải chuỗi.
+
+**Tham số:**
+- `search?: string` — Chuỗi truy vấn tìm kiếm.
+
+**Trả về:** `this` — Thực thể danh sách hiện tại để hỗ trợ gọi nối chuỗi.
+
+```typescript
+const matches = await list
+  .setSearch('operator')
+  .setPage(1, 20)
+  .getList()
+```
+
+#### `reset`
+
+Đặt lại từ khóa tìm kiếm về `undefined` và gọi `super.reset()` để xóa các bộ lọc, sắp xếp, phân trang và lựa chọn cột kế thừa.
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể danh sách hiện tại để hỗ trợ gọi nối chuỗi.
+
+```typescript
+list.reset()
+```
+
+### Các hook bảo vệ (Protected)
+
+#### `getSearchColumns`
+
+Trả về danh sách các cột văn bản Drizzle được tìm kiếm bằng `ILIKE` khi `search` đang bật. Mặc định trả về `[]` và được lớp quản lý bảng ghi đè.
+
+**Tham số:** Không có.
+
+**Trả về:** `readonly PgColumn[]` — Danh sách các cột tìm kiếm.
+
+```typescript
+protected override getSearchColumns(): readonly PgColumn[] {
+  return [roles.code, roles.name, roles.description]
+}
+```
+
+#### `getSearchCondition`
+
+Tạo biểu thức SQL `OR (col ILIKE '%pattern%')` không phân biệt hoa/thường cho `search` hiện tại trên `getSearchColumns()`.
+
+**Tham số:** Không có.
+
+**Trả về:** `SQL | undefined` — Biểu thức tìm kiếm SQL hoặc `undefined`.
+
+```typescript
+const searchPredicate = this.getSearchCondition()
+```
+
+## Hệ thống phân cấp kế thừa
+
+- `CmsDbAbstract<TTable>` — Gắn bảng, tiêm `CmsDbInstance` và xử lý lỗi.
+- `CmsDbListSelectAbstract<TTable>` — Chọn cột (`select`).
+- `CmsDbListLimitAbstract<TTable>` — Phân trang (`limit`, `offset`, `page`).
+- `CmsDbListOrderAbstract<TTable>` — Sắp xếp SQL `ORDER BY`.
+- `CmsDbListWhereAbstract<TTable>` — Bộ lọc SQL `WHERE`.
+- `CmsDbListSearchAbstract<TTable>` — Tìm kiếm văn bản SQL `ILIKE` (`search`).

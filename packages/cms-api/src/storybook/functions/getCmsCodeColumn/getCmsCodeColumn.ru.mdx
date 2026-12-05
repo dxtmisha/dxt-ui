@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/getCmsCodeColumn - Уникальная колонка кода'/>
+
+# `getCmsCodeColumn`
+
+Возвращает стандартное определение текстовой колонки уникального кода `code` (`text('code').notNull().unique()`) для таблиц CMS в PostgreSQL, соответствующее контракту `CmsDbCodeAbstract`.
+
+**Параметры:** нет.
+
+**Возвращает:** объект определений колонок Drizzle со свойством:
+- `code` — обязательная уникальная текстовая колонка `text('code').notNull().unique()`.
+
+## Примеры
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsBaseColumns, getCmsCodeColumn } from '@dxtmisha/cms-api'
+
+export const roles = pgTable('roles', {
+  ...getCmsBaseColumns(),
+  ...getCmsCodeColumn()
+})
+```

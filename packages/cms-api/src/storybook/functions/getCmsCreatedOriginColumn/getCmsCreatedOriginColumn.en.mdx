@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/getCmsCreatedOriginColumn - Created Origin Foreign Key Column'/>
+
+# `getCmsCreatedOriginColumn`
+
+Returns the standard nullable `createdOrigin` foreign-key text column definition referencing `createdOrigins.code` (`onUpdate: 'cascade'`, `onDelete: 'set null'`) for CMS PostgreSQL tables implementing `CmsDbCreatedOriginAbstract`. Uses a deferred thunk reference (`() => createdOrigins.code`) so schemas initialize safely regardless of module evaluation order.
+
+**Parameters:** None.
+
+**Returns:** Drizzle column map containing:
+- `createdOrigin` — Nullable `text('created_origin')` referencing `created_origins.code`.
+
+## Examples
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsBaseColumns, getCmsCreatedOriginColumn } from '@dxtmisha/cms-api'
+
+export const posts = pgTable('posts', {
+  ...getCmsBaseColumns(),
+  ...getCmsCreatedOriginColumn()
+})
+```

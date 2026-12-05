@@ -8,7 +8,7 @@ Lớp `CmsCreatedOriginManager` quản lý tập hợp bản ghi **Nguồn tạo
 
 ## Các tính năng chính
 
-- **Phân trang và lọc danh sách** — kế thừa các phương thức nối chuỗi `setLimit()`, `setOffset()`, `setSelect()`, `setSystemStatus()`, `setWhereCondition()` và `addWhereCondition()` cùng với `getList()`, `getTotal()`, `hasMore()` và `getByIds()`.
+- **Phân trang và lọc danh sách** — kế thừa các phương thức nối chuỗi `setLimit()`, `setOffset()`, `setPage()`, `setOrderBy()`, `addOrderBy()`, `setSelect()`, `setSearch()` (trên `code`, `name`, `description`), `setSystemStatus()`, `setWhereCondition()`, `addWhereCondition()` và `reset()` cùng với `getList()`, `getTotal()`, `hasMore()`, `getByIds()` và `toJSONList()`.
 - **Tự động bọc bản ghi** — chuyển đổi các dòng truy vấn được thành thực thể `CmsCreatedOriginItem` gắn với `CmsDbInstance` của trình quản lý.
 - **Tiêm CSDL an toàn cho SSR** — mặc định dùng `useCmsDb().cmsDbInstance` (`ServerStorage`) khi không truyền `CmsDbInstance` tùy chỉnh.
 
@@ -39,6 +39,6 @@ const hasMore = await manager.hasMore()
 
 ## API kế thừa
 
-- **Phương thức truy vấn**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`.
-- **Getter cấu hình**: `getLimit()`, `getOffset()`, `getSelect()`, `getSystemStatus()`, `getWhereCondition()`.
-- **Setter cấu hình**: `setLimit(limit?)`, `setOffset(offset?)`, `setSelect(select?)`, `setSystemStatus(status?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`.
+- **Phương thức truy vấn & tuần tự hóa**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`, `toJSON()`, `toJSONList()`, `toJSONString()`.
+- **Getter cấu hình**: `getLimit()`, `getOffset()`, `getPage()`, `getOrderBy()`, `getSelect()`, `getSearch()`, `getSystemStatus()`, `getWhereCondition()`.
+- **Setter cấu hình**: `setLimit(limit?)`, `setOffset(offset?)`, `setPage(page?, limit?)`, `nextPage(step?)`, `prevPage(step?)`, `setOrderBy(orderBy?)`, `addOrderBy(orderBy?)`, `setSelect(select?)`, `setSearch(search?)`, `setSystemStatus(status?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`, `reset()`.

@@ -1,0 +1,25 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbListLimitAbstract - Phân trang và giới hạn (Abstract)'/>
+
+# Lớp CmsDbListLimitAbstract
+
+Lớp `CmsDbListLimitAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbListSelectAbstract<TTable>` trong `@dxtmisha/cms-api`. Lớp bổ sung quản lý giới hạn (`limit` qua `toLimit()`) và độ lệch (`offset` qua `toOffset()`) cho truy vấn phân trang.
+
+## Các phương thức
+
+- `getLimit(): number` — Trả về giới hạn phân trang hiện tại đã được chuẩn hóa (mặc định `20`).
+- `getOffset(): number` — Trả về độ lệch phân trang hiện tại không âm (mặc định `0`).
+- `getPage(): number` — Trả về số trang hiện tại tính từ `1` dựa trên `offset` và `limit` (mặc định `1`).
+- `setLimit(limit?: number): this` — Giới hạn và cập nhật `limit` (`1..200`, mặc định `20` khi không hợp lệ hoặc `undefined`).
+- `setOffset(offset?: number): this` — Chuẩn hóa và cập nhật `offset` (`>= 0`, mặc định `0` khi không hợp lệ hoặc `undefined`).
+- `setPage(page?: number, limit?: number): this` — Thiết lập phân trang theo số trang từ `1` (và `limit` tùy chọn), tự động tính `(page - 1) * limit`.
+- `nextPage(step?: number): this` — Chuyển tới `step` trang tiếp theo (mặc định `1`).
+- `prevPage(step?: number): this` — Quay lại `step` trang trước đó (mặc định `1`), giới hạn không nhỏ hơn trang `1`.
+- `reset(): this` — Đặt lại `limit` về `20`, `offset` về `0` và xóa lựa chọn cột qua `super.reset()`.
+
+## Hệ thống phân cấp kế thừa
+
+- `CmsDbAbstract<TTable>` -> `CmsDbListSelectAbstract<TTable>` — Gắn bảng cơ sở và chọn cột (`select`).
+- `CmsDbListLimitAbstract<TTable>` — Bổ sung phân trang `limit` và `offset`.
+- `CmsDbListOrderAbstract<TTable>` — Kế thừa `CmsDbListLimitAbstract` với sắp xếp SQL `ORDER BY`.

@@ -1,0 +1,20 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/seedCmsPermissions - Khởi tạo quyền truy cập mặc định'/>
+
+# `seedCmsPermissions`
+
+Khởi tạo bất biến danh sách quyền truy cập mặc định của CMS (`CMS_DEFAULT_PERMISSIONS`) vào bảng `permissions` thông qua `seedCmsByCode` và trả về các bản ghi đã lưu.
+
+**Tham số:**
+- `database: CmsDbExecutor` — Thực thể Drizzle database đã định kiểu hoặc transaction executor đang hoạt động.
+
+**Trả về:** `Promise<CmsPermission[]>` — Danh sách các bản ghi quyền truy cập đã lưu.
+
+## Ví dụ
+
+```typescript
+import { seedCmsPermissions } from '@dxtmisha/cms-api'
+
+const permissionRows = await seedCmsPermissions(db)
+```

@@ -1,0 +1,67 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbUserRoleAbstract - Управление ролями пользователя (Abstract)'/>
+
+# Класс CmsDbUserRoleAbstract
+
+Класс `CmsDbUserRoleAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` в `@dxtmisha/cms-api`. Он обеспечивает загрузку и кэширование ролей пользователя через связующую таблицу `userRoles`, проверку наличия роли (`hasRole`), получение копий записей ролей (`getRoleData`) и сериализацию в JSON с полем `roles`.
+
+## Ключевые особенности
+
+- **Кэшируемая загрузка ролей (`getRoleItems`)** — запрашивает роли через `userRoles` с помощью `this.getRelation().getItems()` по ключу `'roles'`, возвращая `CmsRoleItem[]` с кэшем в рамках экземпляра и его ID.
+- **Безопасные копии записей (`getRoleData`)** — преобразует кэшированный список `CmsRoleItem` в массив клонированных снимков `CmsRole[]` без повторных SQL-запросов.
+- **Нормализованная проверка роли (`hasRole`)** — очищает и валидирует код роли через `CmsVerification.normalizeCode(roleCode, false)` и сразу возвращает `false` без обращения к БД при некорректном коде.
+- **Обогащённая JSON-сериализация (`toJSON`)** — дополняет результат `super.toJSON()` массивом `roles: CmsRoleJson[]` (через `roleItem.toJSON()` с правами доступа и необязательным `createdOriginData`).
+
+## Методы
+
+### Публичные методы
+
+#### `hasRole`
+
+Проверяет, назначена ли текущему пользователю роль с указанным кодом.
+
+**Параметры:**
+- `roleCode: string` — уникальный код роли.
+
+**Возвращает:** `Promise<boolean>` — `true`, если роль назначена, иначе `false`.
+
+```typescript
+const isAdmin = await userItem.hasRole('  admin  ')
+```
+
+#### `getRoleData`
+
+Загружает (или берёт из кэша) и возвращает массив клонированных снимков `CmsRole`, назначенных пользователю.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<CmsRole[]>` — список копий записей назначенных ролей.
+
+```typescript
+const roles = await userItem.getRoleData()
+```
+
+#### `getRoleItems`
+
+Загружает (или возвращает из кэша) список экземпляров `CmsRoleItem`, связанных с пользователем через таблицу `userRoles`.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<CmsRoleItem[]>` — кэшированный или загруженный список `CmsRoleItem`.
+
+```typescript
+const roleItems = await userItem.getRoleItems()
+```
+
+#### `toJSON`
+
+Возвращает плоский объект записи (с необязательным `createdOriginData`), дополненный массивом `roles: CmsRoleJson[]`, или `undefined`, если снимок записи не загружен.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<(CmsDbCreatedOriginJson<TData> & { roles: CmsRoleJson[] }) | undefined>` — обогащённый JSON-снимок или `undefined`.
+
+```typescript
+const json = await userItem.toJSON()
+```

@@ -5,6 +5,7 @@ import { useCmsDb } from '../../../composables/useCmsDb'
 import { registerCmsErrorCauses } from '../../../functions/registerCmsErrorCauses'
 import { CMS_CREATED_ORIGIN_ERROR_GROUP } from '../../../media/errors/cmsCreatedOriginErrorCauseList'
 import { CMS_USER_ERROR_GROUP } from '../../../media/errors/cmsUserErrorCauseList'
+import { CMS_VERIFICATION_ERROR_GROUP } from '../../../media/errors/cmsVerificationErrorCauseList'
 import { createdOrigins } from '../../../media/schema/createdOrigins'
 import { permissions } from '../../../media/schema/permissions'
 import { rolePermissions } from '../../../media/schema/rolePermissions'
@@ -14,6 +15,7 @@ import { users } from '../../../media/schema/users'
 import { CmsCreatedOriginItem } from '../CmsCreatedOriginItem'
 import { CmsDbInstance } from '../../CmsDbInstance'
 import { CmsDbQuery } from '../../CmsDbQuery'
+import { CmsPassword } from '../../CmsPassword'
 import { CmsPermissionItem } from '../CmsPermissionItem'
 import { CmsRoleItem } from '../CmsRoleItem'
 import { CmsUserItem } from '../CmsUserItem'
@@ -24,10 +26,13 @@ import {
   type CmsRole,
   CmsSystemStatus,
   type CmsUser,
-  type CmsUserMetadata,
-  type CmsUserStatus
+  type CmsUserMetadata
 } from '../../../types/cmsDbTypes'
-import type { CmsUserJson, CmsUserPublic } from '../../../types/cmsUserTypes'
+import {
+  type CmsUserJson,
+  type CmsUserPublic,
+  CmsUserStatus
+} from '../../../types/cmsUserTypes'
 
 function makeUser(overrides: Partial<CmsUser> = {}): CmsUser {
   const now = new Date('2026-11-16T10:00:00.000Z')
@@ -35,14 +40,14 @@ function makeUser(overrides: Partial<CmsUser> = {}): CmsUser {
     id: 10,
     username: 'tung',
     email: 'tung@example.com',
-    phone: 84901234567,
+    phone: '84901234567',
     firstName: 'Tung',
     lastName: 'Nguyen',
     middleName: null,
     avatar: 'https://cdn.example.com/avatar.png',
     bio: 'CMS Author',
     passwordHash: 'secret-argon2-hash',
-    status: 'active',
+    status: CmsUserStatus.active,
     emailVerifiedAt: now,
     phoneVerifiedAt: null,
     twoFactorEnabled: false,
@@ -135,6 +140,7 @@ describe('CmsUserItem', () => {
 
   afterEach(() => {
     vi.useRealTimers()
+    CmsPassword.reset()
     ErrorCenter.reset()
     ErrorCenter.setIsConsole(true)
     vi.restoreAllMocks()
@@ -192,7 +198,7 @@ describe('CmsUserItem', () => {
       expect(item.getId()).toBe(10)
       expect(item.getEmail()).toBe('tung@example.com')
       expect(item.getUsername()).toBe('tung')
-      expect(item.getPhone()).toBe(84901234567)
+      expect(item.getPhone()).toBe('84901234567')
       expect(item.getFirstName()).toBe('Tung')
       expect(item.getLastName()).toBe('Nguyen')
       expect(item.getMiddleName()).toBeNull()
@@ -239,7 +245,7 @@ describe('CmsUserItem', () => {
         expectTypeOf(item.getData()).toEqualTypeOf<CmsUserPublic>()
         expectTypeOf(item.getEmail()).toEqualTypeOf<string>()
         expectTypeOf(item.getUsername()).toEqualTypeOf<string | null>()
-        expectTypeOf(item.getPhone()).toEqualTypeOf<number | null>()
+        expectTypeOf(item.getPhone()).toEqualTypeOf<string | null>()
         expectTypeOf(item.getFirstName()).toEqualTypeOf<string>()
         expectTypeOf(item.getLastName()).toEqualTypeOf<string | null>()
         expectTypeOf(item.getMiddleName()).toEqualTypeOf<string | null>()
@@ -256,7 +262,7 @@ describe('CmsUserItem', () => {
       }
 
       // isActive() returns false when account status is non-active or systemStatus is blocked/deleted
-      const blockedAccount = new CmsUserItem(makeUser({ status: 'blocked' }), databaseInstance)
+      const blockedAccount = new CmsUserItem(makeUser({ status: CmsUserStatus.blocked }), databaseInstance)
       expect(blockedAccount.isActive()).toBe(false)
       expect(item.softDelete().isActive()).toBe(false)
       expect(item.block().isActive()).toBe(false)
@@ -272,9 +278,9 @@ describe('CmsUserItem', () => {
         firstName: 'Nguyễn',
         username: 'author',
         lastName: null,
-        phone: 84901234567,
+        phone: '84901234567',
         passwordHash: 'argon2-initial',
-        status: 'active',
+        status: CmsUserStatus.active,
         metadata: { locale: 'vi' },
         createdOrigin: 'admin',
         createdAt: new Date('2026-12-02T12:00:00.000Z'),
@@ -287,7 +293,7 @@ describe('CmsUserItem', () => {
         username: null,
         phone: null,
         passwordHash: 'argon2-updated',
-        status: 'suspended',
+        status: CmsUserStatus.suspended,
         systemStatus: CmsSystemStatus.blocked,
         createdOrigin: null,
         createdAt: createdRecord.createdAt,
@@ -306,7 +312,7 @@ describe('CmsUserItem', () => {
         firstName: '  Nguyễn  ',
         username: '  author  ',
         lastName: '   ',
-        phone: 84901234567,
+        phone: '+84 (90) 123-45-67',
         passwordHash: 'argon2-initial',
         status: 'invalid-status' as CmsUserStatus,
         metadata: maliciousMetadata,
@@ -321,9 +327,9 @@ describe('CmsUserItem', () => {
           firstName: 'Nguyễn',
           username: 'author',
           lastName: null,
-          phone: 84901234567,
+          phone: '84901234567',
           passwordHash: 'argon2-initial',
-          status: 'active',
+          status: CmsUserStatus.active,
           metadata: { locale: 'vi' },
           createdOrigin: 'admin',
           createdAt: new Date('2026-12-02T12:00:00.000Z'),
@@ -343,7 +349,7 @@ describe('CmsUserItem', () => {
         username: '   ',
         phone: null,
         passwordHash: 'argon2-updated',
-        status: 'suspended',
+        status: CmsUserStatus.suspended,
         createdOrigin: '   '
       }).block().save()
 
@@ -358,16 +364,66 @@ describe('CmsUserItem', () => {
           username: null,
           phone: null,
           passwordHash: 'argon2-updated',
-          status: 'suspended',
+          status: CmsUserStatus.suspended,
           createdOrigin: null,
           systemStatus: CmsSystemStatus.blocked,
           updatedAt: new Date('2026-12-02T13:00:00.000Z')
         },
         CMS_USER_ERROR_GROUP
       )
-      expect(item.getStatus()).toBe('suspended')
+      expect(item.getStatus()).toBe(CmsUserStatus.suspended)
       expect(item.getSystemStatus()).toBe(CmsSystemStatus.blocked)
       expect(item.getData() && 'passwordHash' in item.getData()!).toBe(false)
+
+      // Creating an OAuth user preserves explicit null passwordHash, and updating ignores invalid status
+      const oauthRecord = makeUser({
+        id: 14,
+        email: 'oauth@example.com',
+        firstName: 'OAuth User',
+        passwordHash: null,
+        status: CmsUserStatus.active
+      })
+      insertSpy.mockResolvedValueOnce(oauthRecord)
+      updateSpy.mockResolvedValueOnce(oauthRecord)
+
+      const oauthItem = new CmsUserItem({
+        email: 'oauth@example.com',
+        firstName: 'OAuth User',
+        passwordHash: null
+      }, databaseInstance)
+      await oauthItem.create()
+      expect(insertSpy).toHaveBeenLastCalledWith(
+        mockDb,
+        users,
+        expect.objectContaining({
+          email: 'oauth@example.com',
+          firstName: 'OAuth User',
+          passwordHash: null
+        }),
+        CMS_USER_ERROR_GROUP
+      )
+
+      await oauthItem.setData({
+        firstName: 'OAuth Updated',
+        status: 'invalid-status' as CmsUserStatus
+      }).update()
+      expect(updateSpy).toHaveBeenLastCalledWith(
+        mockDb,
+        users,
+        expect.anything(),
+        {
+          firstName: 'OAuth Updated',
+          updatedAt: new Date('2026-12-02T13:00:00.000Z')
+        },
+        CMS_USER_ERROR_GROUP
+      )
+
+      const nonObjectMetaUser = new CmsUserItem(
+        makeUser({ metadata: null as unknown as CmsUserMetadata }),
+        databaseInstance
+      )
+      expect(nonObjectMetaUser.getMetadata()).toBeUndefined()
+      expect(nonObjectMetaUser.getData()?.metadata).toBeNull()
     })
 
     it('validates email, firstName, and phone via ErrorCenter before hitting the database', async () => {
@@ -376,19 +432,19 @@ describe('CmsUserItem', () => {
       const item = new CmsUserItem(makeUser(), unconfiguredDb)
 
       item.setData({ email: 'not-an-email' })
-      await expect(item.update()).rejects.toThrow('Valid user email is required.')
+      await expect(item.update()).rejects.toThrow('Valid email address is required.')
 
       item.setData({ email: 'valid@example.com', firstName: '   ' })
-      await expect(item.update()).rejects.toThrow('User firstName is required.')
+      await expect(item.update()).rejects.toThrow('Valid name is required.')
 
-      item.setData({ firstName: 'Tung', phone: -10 })
-      await expect(item.update()).rejects.toThrow('Phone must be a positive integer in E.164 digits format.')
+      item.setData({ firstName: 'Tung', phone: 'not-a-phone' })
+      await expect(item.update()).rejects.toThrow('Valid phone number digits are required.')
 
       expect(getDbSpy).not.toHaveBeenCalled()
       expect(capturedErrors.map(error => `${error.group}:${error.code}`)).toEqual([
-        `${CMS_USER_ERROR_GROUP}:invalidEmail`,
-        `${CMS_USER_ERROR_GROUP}:invalidFirstName`,
-        `${CMS_USER_ERROR_GROUP}:invalidPhone`
+        `${CMS_VERIFICATION_ERROR_GROUP}:invalidEmail`,
+        `${CMS_VERIFICATION_ERROR_GROUP}:invalidName`,
+        `${CMS_VERIFICATION_ERROR_GROUP}:invalidPhone`
       ])
     })
 
@@ -557,16 +613,21 @@ describe('CmsUserItem', () => {
         'cms-role'
       )
 
-      // reload() invalidates role relation cache
-      vi.spyOn(CmsDbQuery, 'findOne').mockResolvedValueOnce(makePublicUser({ id: 10 }))
-      await item.reload()
+      // loadByUsername() / reload() invalidates role relation cache
+      vi.spyOn(CmsDbQuery, 'findOne').mockResolvedValueOnce(makePublicUser({ id: 15, username: 'nextuser' }))
+      await item.loadByUsername('nextuser')
       await item.getRoleItems()
       expect(findByRelationSpy).toHaveBeenCalledTimes(4)
+
+      vi.spyOn(CmsDbQuery, 'findOne').mockResolvedValueOnce(makePublicUser({ id: 15, username: 'nextuser' }))
+      await item.reload()
+      await item.getRoleItems()
+      expect(findByRelationSpy).toHaveBeenCalledTimes(5)
 
       // reset() clears cache without hitting DB
       item.reset()
       expect(await item.getRoleItems()).toEqual([])
-      expect(findByRelationSpy).toHaveBeenCalledTimes(4)
+      expect(findByRelationSpy).toHaveBeenCalledTimes(5)
     })
 
     it('propagates DB errors from getRoleItems() through ErrorCenterError and preserves instance isolation', async () => {
@@ -590,6 +651,59 @@ describe('CmsUserItem', () => {
 
       first.setData({ firstName: 'Edited' })
       expect(second.getFirstName()).toBe('Second')
+    })
+  })
+
+  describe('Password management via CmsPassword', () => {
+    it('hashes, stores, persists, and verifies passwords while keeping passwordHash redacted from public snapshots', async () => {
+      const item = new CmsUserItem(undefined, databaseInstance)
+      expect(item.hasPassword()).toBe(false)
+      expect(await item.verifyPassword('Secret123!')).toBe(false)
+
+      await item.setData({
+        email: 'secure@example.com',
+        firstName: 'Secure'
+      }).setPassword('Secret123!')
+
+      expect(item.hasPassword()).toBe(true)
+      expect(await item.verifyPassword('Secret123!')).toBe(true)
+      expect(await item.verifyPassword('Wrong123!')).toBe(false)
+      expect(await item.verifyPassword(null)).toBe(false)
+      expect(item.getData() && 'passwordHash' in item.getData()!).toBe(false)
+
+      let persistedHash = ''
+      vi.spyOn(CmsDbQuery, 'findByRelation').mockResolvedValue([])
+      const insertSpy = vi.spyOn(CmsDbQuery, 'insert').mockImplementation(async (_db, _table, values) => {
+        persistedHash = (values as { passwordHash: string }).passwordHash
+        return makeUser({
+          id: 30,
+          email: 'secure@example.com',
+          firstName: 'Secure',
+          passwordHash: persistedHash
+        })
+      })
+
+      await item.save()
+      expect(insertSpy).toHaveBeenCalledTimes(1)
+      expect(persistedHash.startsWith('pbkdf2$sha256$')).toBe(true)
+      expect(await item.verifyPassword('Secret123!')).toBe(true)
+      expect(await item.toJSONString()).not.toContain(persistedHash)
+
+      await expect(item.setPassword('')).rejects.toThrow()
+    })
+
+    it('delegates setPassword and verifyPassword through custom CmsPassword listeners', async () => {
+      CmsPassword.init(
+        password => `custom:${password}`,
+        (password, hash) => hash === `custom:${password}`
+      )
+
+      const user = new CmsUserItem(undefined, databaseInstance)
+      await user.setPassword('ExternalPass!')
+
+      expect(user.hasPassword()).toBe(true)
+      expect(await user.verifyPassword('ExternalPass!')).toBe(true)
+      expect(await user.verifyPassword('OtherPass!')).toBe(false)
     })
   })
 })

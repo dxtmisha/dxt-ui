@@ -17,17 +17,11 @@ export function toOrderBy(
   table: CmsIdTable,
   orderBy?: SQL | readonly SQL[]
 ): readonly SQL[] {
-  if (orderBy === undefined) {
-    return [asc(table.id)]
-  }
-
   if (isArray(orderBy)) {
-    if (orderBy.length > 0) {
-      return orderBy as readonly SQL[]
-    }
-
-    return [asc(table.id)]
+    return orderBy.length > 0
+      ? (orderBy as readonly SQL[])
+      : [asc(table.id)]
   }
 
-  return [orderBy as SQL]
+  return orderBy ? [orderBy as SQL] : [asc(table.id)]
 }

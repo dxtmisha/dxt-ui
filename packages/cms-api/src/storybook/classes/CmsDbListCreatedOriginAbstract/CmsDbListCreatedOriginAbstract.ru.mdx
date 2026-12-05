@@ -1,0 +1,91 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbListCreatedOriginAbstract - Фильтрация списка по источнику создания (Abstract)'/>
+
+# Класс CmsDbListCreatedOriginAbstract
+
+Класс `CmsDbListCreatedOriginAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` в `@dxtmisha/cms-api`. Он добавляет нормализованную фильтрацию по коду источника создания `createdOrigin` для менеджеров списков сущностей CMS.
+
+## Ключевые особенности
+
+- **Нормализованный фильтр источника создания** — нормализует код через `CmsVerification.normalizeCode(createdOrigin, false)` и сбрасывает пустые или некорректные значения в `undefined`.
+- **Защита от отсутствия колонки** — проверяет наличие `this.getBaseTable().createdOrigin` перед построением SQL-условия равенства.
+- **Композиция WHERE и сброс** — переопределяет `getWhereCondition()` через `combineWhereConditions()` для объединения `super.getWhereCondition()` (`WHERE`, `search`, `systemStatus`) с `getCreatedOriginCondition()`, а также `reset()` для очистки `createdOrigin` и унаследованного состояния.
+
+## Методы
+
+### Публичные методы
+
+#### `getCreatedOrigin`
+
+Возвращает активный нормализованный код фильтра `createdOrigin` или `undefined` при отсутствии фильтрации.
+
+**Параметры:** нет.
+
+**Возвращает:** `string | undefined` — активный код фильтра источника создания или `undefined`.
+
+```typescript
+const origin = list.getCreatedOrigin()
+```
+
+#### `getWhereCondition`
+
+Переопределяет `CmsDbListSystemStatusAbstract.getWhereCondition()`, объединяя базовые условия, `search` и `systemStatus` с `eq(this.getBaseTable().createdOrigin, this.createdOrigin)`.
+
+**Параметры:** нет.
+
+**Возвращает:** `SQL | undefined` — объединённый SQL-предикат или `undefined`.
+
+```typescript
+const where = list.setCreatedOrigin('seed-admin').getWhereCondition()
+```
+
+#### `setCreatedOrigin`
+
+Устанавливает и нормализует код фильтра `createdOrigin` через `CmsVerification.normalizeCode()` или сбрасывает его в `undefined` при пустом или некорректном значении.
+
+**Параметры:**
+- `createdOrigin?: string` — целевой код фильтра источника создания.
+
+**Возвращает:** `this` — текущий экземпляр списка для цепочки вызовов.
+
+```typescript
+const seededItems = await list
+  .setCreatedOrigin('seed-admin')
+  .setSystemStatus(CmsSystemStatus.active)
+  .setPage(1, 20)
+  .getList()
+```
+
+#### `reset`
+
+Сбрасывает активный фильтр `createdOrigin` в `undefined` и вызывает `super.reset()` для очистки `systemStatus`, `search`, `whereConditions`, `orderBy`, пагинации и проекции колонок.
+
+**Параметры:** нет.
+
+**Возвращает:** `this` — текущий экземпляр списка для цепочки вызовов.
+
+```typescript
+list.reset()
+```
+
+### Защищённые хуки
+
+#### `getCreatedOriginCondition`
+
+Формирует предикат Drizzle `eq(...)` для `this.createdOrigin` или возвращает `undefined`, если фильтр не задан либо в таблице нет колонки `createdOrigin`.
+
+**Параметры:** нет.
+
+**Возвращает:** `SQL | undefined` — SQL-условие равенства или `undefined`.
+
+```typescript
+const originPredicate = this.getCreatedOriginCondition()
+```
+
+## Иерархия наследования
+
+- `CmsDbListSearchAbstract<TTable>` — композиция `WHERE` и текстовый поиск без учёта регистра.
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — выполнение запросов, обёртывание элементов и формат `toJSONList()`.
+- `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — фильтрация по `systemStatus`.
+- `CmsDbListCreatedOriginAbstract<TTable, TData, TItem, TListRow>` — фильтрация по `createdOrigin` (`getCreatedOrigin`, `setCreatedOrigin`, `reset`).

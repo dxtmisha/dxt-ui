@@ -1,0 +1,150 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsUserItem - Thực thể người dùng'/>
+
+# Lớp CmsUserItem
+
+Lớp `CmsUserItem` đại diện cho một thực thể **Người dùng CMS** gắn với schema Drizzle `users` trong `@dxtmisha/cms-api`. Lớp kế thừa `CmsDbUserPermissionAbstract<typeof users, CmsUserPublic, ...>`, định tuyến lỗi vận hành qua nhóm `ErrorCenter` `'cms-user'` (`CMS_USER_ERROR_GROUP`), cung cấp các getter hồ sơ có thu hẹp kiểu dữ liệu và loại bỏ `passwordHash` khỏi mọi bản sao công khai (`getData()`, `toJSON()`, `toJSONString()`).
+
+## Các tính năng chính
+
+- **Hỗ trợ bản nháp và bản ghi đã lưu** — hỗ trợ khởi tạo bản nháp trống (`new CmsUserItem()`), dữ liệu một phần có `passwordHash` tùy chọn và bản ghi đầy đủ từ CSDL.
+- **Bảo vệ mã băm mật khẩu** — loại bỏ `passwordHash` trong `getData()`, `toJSON()` và `toJSONString()`, đồng thời giữ nguyên `passwordHash` nháp khi tạo mới qua `processCreateValues()` và cung cấp `protected getPasswordHash()` cho lớp kế thừa.
+- **CRUD có kiểm định và tra cứu** — bổ sung `loadByEmail(email)` và `loadByUsername(username)` cùng các bộ chuẩn hóa trường (`CmsVerification.normalizeEmail`, `normalizeName`, `normalizePhone`, `normalizeMetadata`, `normalizeOptionalText`) khi tạo và cập nhật.
+- **Kiểm tra vai trò và quyền tổng hợp** — kế thừa `hasRole()`, `getRoleItems()`, `getRoleData()`, `hasPermission()`, `hasAnyPermission()`, `hasAllPermissions()`, `getPermissionItems()`, `getPermissionData()` và `toJSON()` bất đồng bộ.
+- **Thu hẹp kiểu getter** — thu hẹp kiểu trả về cho toàn bộ getter hồ sơ, liên hệ, xác thực, trạng thái, metadata, nguồn tạo, trạng thái hệ thống và dấu thời gian bên trong kiểm tra `if (item.hasId())`.
+
+## Hàm khởi tạo
+
+### `new CmsUserItem`
+
+Khởi tạo lớp bọc thực thể người dùng gắn với bảng `users`.
+
+**Tham số:**
+- `data?: Partial<CmsUser>` — Bản ghi người dùng một phần hoặc đầy đủ tùy chọn đáng tin cậy (có thể gồm `passwordHash` cho việc tạo mới hoặc xác minh ở lớp con).
+- `databaseInstance?: CmsDbInstance` — Trình quản lý thực thể CSDL CMS tùy chọn (mặc định `useCmsDb().cmsDbInstance`).
+
+**Trả về:** `CmsUserItem` — Thực thể bọc bản ghi.
+
+```typescript
+import { CmsUserItem } from '@dxtmisha/cms-api'
+
+const user = new CmsUserItem()
+await user.loadByEmail('admin@example.com')
+
+if (user.hasId()) {
+  const isActive = user.isActive()
+  const canEditUsers = await user.hasPermission('users:update')
+  const json = await user.toJSON()
+}
+```
+
+## Phương thức
+
+### Getter hồ sơ và trạng thái
+
+- `isActive(): boolean` — Trả về `true` khi `getStatus() === CmsUserStatus.active` và `getSystemStatus() === CmsSystemStatus.active`.
+- `hasPassword(): boolean` — Trả về `true` khi bản chụp cục bộ có lưu `passwordHash` không rỗng.
+- `getAvatar(): string | null | undefined` — Trả về URL ảnh đại diện hoặc mã định danh tệp từ bản chụp cục bộ.
+- `getBio(): string | null | undefined` — Trả về mô tả tiểu sử hoặc chức danh người dùng.
+- `getEmail(): string | undefined` — Trả về địa chỉ email.
+- `getEmailVerifiedAt(): Date | null | undefined` — Trả về thời điểm xác nhận email.
+- `getFirstName(): string | undefined` — Trả về tên của người dùng.
+- `getLastLoginAt(): Date | null | undefined` — Trả về thời điểm đăng nhập gần nhất.
+- `getLastName(): string | null | undefined` — Trả về họ của người dùng.
+- `getMetadata(): CmsUserMetadata | undefined` — Trả về bản sao nông của đối tượng `metadata` khi tồn tại.
+- `getMiddleName(): string | null | undefined` — Trả về tên đệm của người dùng.
+- `getPhone(): string | null | undefined` — Trả về số điện thoại E.164 chỉ gồm chữ số (không có `+`).
+- `getPhoneVerifiedAt(): Date | null | undefined` — Trả về thời điểm xác nhận số điện thoại.
+- `getStatus(): CmsUserStatus | undefined` — Trả về trạng thái tài khoản (`active`, `invited`, `blocked`, `suspended`).
+- `getTwoFactorEnabled(): boolean | undefined` — Trả về cờ bật xác thực hai yếu tố.
+- `getUsername(): string | null | undefined` — Trả về tên đăng nhập duy nhất.
+
+### Bản sao công khai và tra cứu
+
+#### `getData`
+
+Trả về bản sao nông công khai (`CmsUserPublic`) đã loại bỏ `passwordHash` cùng bản sao nông của `metadata`, hoặc `undefined` nếu bản chụp trống.
+
+**Tham số:** Không có.
+
+**Trả về:** `CmsUserPublic | undefined` — Bản chụp công khai không có `passwordHash` hoặc `undefined`.
+
+```typescript
+const publicUser = user.getData()
+```
+
+#### `setData`
+
+Cập nhật bản chụp cục bộ và ghi nhận thay đổi bằng cách gộp các trường `CmsUser` hợp lệ (bao gồm `passwordHash` tùy chọn để lưu CSDL) đồng thời lọc bỏ các cột bị cấm và khóa prototype pollution.
+
+**Tham số:**
+- `data?: Partial<CmsUser>` — Dữ liệu một phần hoặc đầy đủ của người dùng cần cập nhật.
+
+**Trả về:** `this` — Thực thể `CmsUserItem` hiện tại để nối chuỗi.
+
+```typescript
+await user
+  .setData({ email: 'new@example.com', firstName: 'Alex' })
+  .save()
+```
+
+#### `loadByEmail`
+
+Chuẩn hóa và kiểm tra `email` (không ném lỗi khi sai định dạng) rồi nạp bản ghi người dùng tương ứng từ PostgreSQL vào bản chụp cục bộ. Nếu `email` rỗng hoặc không hợp lệ sẽ đặt lại bản chụp mà không truy vấn CSDL.
+
+**Tham số:**
+- `email: string` — Địa chỉ email của người dùng cần tìm.
+
+**Trả về:** `Promise<this>` — Thực thể `CmsUserItem` hiện tại.
+
+```typescript
+await user.loadByEmail('  ALICE@Example.com  ')
+```
+
+#### `loadByUsername`
+
+Chuẩn hóa `username` qua `CmsVerification.normalizeOptionalText` và nạp bản ghi người dùng tương ứng từ PostgreSQL vào bản chụp cục bộ. Nếu chuỗi rỗng hoặc chỉ gồm khoảng trắng sẽ đặt lại bản chụp mà không truy vấn CSDL.
+
+**Tham số:**
+- `username: string` — Tên đăng nhập duy nhất cần tìm.
+
+**Trả về:** `Promise<this>` — Thực thể `CmsUserItem` hiện tại.
+
+```typescript
+await user.loadByUsername('alice')
+```
+
+#### `setPassword`
+
+Băm mật khẩu văn bản thuần qua `CmsPassword.hash(password)` và lưu `passwordHash` kết quả vào bản chụp cục bộ cùng danh sách thay đổi chưa lưu để ghi vào CSDL.
+
+**Tham số:**
+- `password: string` — Mật khẩu không rỗng cần băm.
+
+**Trả về:** `Promise<this>` — Thực thể `CmsUserItem` hiện tại để nối chuỗi.
+
+```typescript
+await user.setPassword('SecretPass123!')
+await user.save()
+```
+
+#### `verifyPassword`
+
+Kiểm tra mật khẩu ứng viên với `passwordHash` đã lưu trong bản chụp cục bộ thông qua `CmsPassword.verify()`. Trả về `false` an toàn khi chưa có mật khẩu hoặc đầu vào không hợp lệ.
+
+**Tham số:**
+- `password?: unknown` — Mật khẩu ứng viên cần kiểm tra.
+
+**Trả về:** `Promise<boolean>` — `true` nếu khớp với `passwordHash` đã lưu, ngược lại là `false`.
+
+```typescript
+const isValid = await user.verifyPassword('SecretPass123!')
+```
+
+## API kế thừa
+
+- **Định danh và trạng thái**: `hasId()`, `getId()`, `getCreatedOrigin()`, `getCreatedOriginItem()`, `getCreatedOriginData()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `activate()`, `block()`, `softDelete()`, `reset()`.
+- **Thao tác CSDL**: `load(id)`, `reload()`, `existsInDatabase()`, `create()`, `update()`, `save()`, `delete()`.
+- **Trình dựng dữ liệu**: `buildCreateValues(input?)`, `buildUpdateValues(input?)`.
+- **Vai trò và quyền hạn**: `hasRole(roleCode)`, `getRoleItems()`, `getRoleData()`, `hasPermission(code)`, `hasAnyPermission(codes)`, `hasAllPermissions(codes)`, `getPermissionItems()`, `getPermissionData()`, `toJSON()`, `toJSONString()`.

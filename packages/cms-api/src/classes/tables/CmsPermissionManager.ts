@@ -1,6 +1,8 @@
+import type { PgColumn } from 'drizzle-orm/pg-core'
+
 import { CMS_PERMISSION_ERROR_GROUP } from '../../media/errors/cmsPermissionErrorCauseList'
 import { permissions } from '../../media/schema/permissions'
-import { CmsDbListSystemStatusAbstract } from '../abstract/CmsDbListSystemStatusAbstract'
+import { CmsDbListCreatedOriginAbstract } from '../abstract/CmsDbListCreatedOriginAbstract'
 import { CmsPermissionItem } from './CmsPermissionItem'
 import type { CmsDbInstance } from '../CmsDbInstance'
 import type { CmsPermission } from '../../types/cmsDbTypes'
@@ -10,7 +12,7 @@ import type { CmsPermission } from '../../types/cmsDbTypes'
  *
  * Класс для управления списком прав доступа CMS: фильтрация и пагинация списков, выборка по ID и оборачивание записей в экземпляры CmsPermissionItem.
  */
-export class CmsPermissionManager extends CmsDbListSystemStatusAbstract<
+export class CmsPermissionManager extends CmsDbListCreatedOriginAbstract<
   typeof permissions,
   CmsPermission,
   CmsPermissionItem
@@ -28,6 +30,16 @@ export class CmsPermissionManager extends CmsDbListSystemStatusAbstract<
     databaseInstance?: CmsDbInstance
   ) {
     super(permissions, databaseInstance)
+  }
+
+  /**
+   * Returns searchable text columns for the permissions table.
+   *
+   * Возвращает текстовые колонки для поиска по таблице прав доступа.
+   * @returns Searchable text columns / Колонки для текстового поиска
+   */
+  protected override getSearchColumns(): readonly PgColumn[] {
+    return [permissions.code, permissions.name, permissions.description]
   }
 
   /**

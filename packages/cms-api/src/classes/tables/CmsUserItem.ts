@@ -1,47 +1,38 @@
 import { eq } from 'drizzle-orm'
+import type { PgColumn } from 'drizzle-orm/pg-core'
 import {
-  ErrorCenterThrow,
   getObjectWithoutKeys,
-  isNull,
   isObjectNotArray,
-  isPrototypeKey,
   isString
 } from '@dxtmisha/functional-basic'
 
 import { CMS_USER_ERROR_GROUP } from '../../media/errors/cmsUserErrorCauseList'
-import { roles } from '../../media/schema/roles'
-import { userRoles } from '../../media/schema/userRoles'
 import { users } from '../../media/schema/users'
-import { CmsDbCreatedOriginAbstract } from '../abstract/CmsDbCreatedOriginAbstract'
+import { CmsDbUserPermissionAbstract } from '../abstract/CmsDbUserPermissionAbstract'
 import { CmsDbQuery } from '../CmsDbQuery'
+import { CmsPassword } from '../CmsPassword'
 import { CmsVerification } from '../CmsVerification'
-import { CmsRoleItem } from './CmsRoleItem'
 import type { CmsDbInstance } from '../CmsDbInstance'
-import type { CmsPermissionItem } from './CmsPermissionItem'
 import {
   type CmsDbUpdateValidator,
-  type CmsPermission,
-  type CmsRole,
   CmsSystemStatus,
   type CmsUser,
-  type CmsUserMetadata,
-  type CmsUserStatus
+  type CmsUserMetadata
 } from '../../types/cmsDbTypes'
-import type { CmsRoleJson } from '../../types/cmsRoleTypes'
-import type {
-  CmsUserJson,
-  CmsUserPublic
+import {
+  type CmsUserPublic,
+  CmsUserStatus
 } from '../../types/cmsUserTypes'
 
 /** Set of valid CMS user account statuses / Набор допустимых статусов учётной записи пользователя CMS */
-const USER_STATUS_SET = /* #__PURE__ */ new Set<unknown>(['active', 'invited', 'blocked', 'suspended'])
+const USER_STATUS_SET = /* #__PURE__ */ new Set<unknown>(Object.values(CmsUserStatus))
 
 /**
  * Represents a single CMS user entity and provides instance-level methods for reading, creating, editing, loading, deleting records, and checking assigned roles and permissions.
  *
  * Представляет конкретного пользователя CMS и предоставляет методы для чтения, создания, редактирования, загрузки, удаления записей и проверки назначенных ролей и прав доступа.
  */
-export class CmsUserItem extends CmsDbCreatedOriginAbstract<
+export class CmsUserItem extends CmsDbUserPermissionAbstract<
   typeof users,
   CmsUserPublic,
   {
@@ -54,7 +45,7 @@ export class CmsUserItem extends CmsDbCreatedOriginAbstract<
     getLastName(): string | null
     getMetadata(): CmsUserMetadata
     getMiddleName(): string | null
-    getPhone(): number | null
+    getPhone(): string | null
     getPhoneVerifiedAt(): Date | null
     getStatus(): CmsUserStatus
     getTwoFactorEnabled(): boolean
@@ -79,97 +70,26 @@ export class CmsUserItem extends CmsDbCreatedOriginAbstract<
   }
 
   /**
-   * Checks whether the user account is active (`status === 'active'`) and the record system status is active (`systemStatus === CmsSystemStatus.active`).
+   * Checks whether the user account is active (`status === CmsUserStatus.active`) and the record system status is active (`systemStatus === CmsSystemStatus.active`).
    *
-   * Проверяет, активна ли учётная запись пользователя (`status === 'active'`) и активен ли системный статус записи (`systemStatus === CmsSystemStatus.active`).
+   * Проверяет, активна ли учётная запись пользователя (`status === CmsUserStatus.active`) и активен ли системный статус записи (`systemStatus === CmsSystemStatus.active`).
    * @returns True if user and system status are active / True, если пользователь и системный статус активны
    */
   isActive(): boolean {
-    return this.getStatus() === 'active'
+    return this.getStatus() === CmsUserStatus.active
       && this.getSystemStatus() === CmsSystemStatus.active
   }
 
   /**
-   * Checks whether the user has all of the specified permission codes through assigned roles.
+   * Checks whether a non-empty password hash is stored in the local user snapshot.
    *
-   * Проверяет, есть ли у пользователя все указанные коды прав доступа через назначенные роли.
-   * @param permissionCodes List of permission codes / Список кодов прав доступа
-   * @returns True if all permissions are granted / True, если назначены все права доступа
+   * Проверяет, хранится ли непустой хэш пароля в локальном снимке пользователя.
+   * @returns True if a password hash is present / True, если хэш пароля присутствует
    */
-  async hasAllPermissions(permissionCodes: readonly string[]): Promise<boolean> {
-    if (permissionCodes.length === 0) {
-      return true
-    }
+  hasPassword(): boolean {
+    const passwordHash = this.getPasswordHash()
 
-    const normalizedCodes = CmsVerification.normalizeCodes(permissionCodes, false)
-    if (normalizedCodes.some(code => code.length === 0)) {
-      return false
-    }
-
-    const assignedCodeSet = await this.getPermissionCodeSet()
-
-    return normalizedCodes.every(code => assignedCodeSet.has(code))
-  }
-
-  /**
-   * Checks whether the user has at least one of the specified permission codes through assigned roles.
-   *
-   * Проверяет, есть ли у пользователя хотя бы один из указанных кодов прав доступа через назначенные роли.
-   * @param permissionCodes List of permission codes / Список кодов прав доступа
-   * @returns True if any permission is granted / True, если назначено хотя бы одно право доступа
-   */
-  async hasAnyPermission(permissionCodes: readonly string[]): Promise<boolean> {
-    if (permissionCodes.length === 0) {
-      return false
-    }
-
-    const normalizedCodes = CmsVerification.normalizeCodes(permissionCodes, false, true)
-
-    if (normalizedCodes.length === 0) {
-      return false
-    }
-
-    const assignedCodeSet = await this.getPermissionCodeSet()
-
-    return normalizedCodes.some(code => assignedCodeSet.has(code))
-  }
-
-  /**
-   * Checks whether the user has a permission with the specified code through any assigned role.
-   *
-   * Проверяет, есть ли у пользователя право доступа с указанным кодом через любую из назначенных ролей.
-   * @param permissionCode Permission code / Код права доступа
-   * @returns True if permission is granted / True, если право доступа назначено
-   */
-  async hasPermission(permissionCode: string): Promise<boolean> {
-    const normalizedCode = CmsVerification.normalizeCode(permissionCode, false)
-    if (normalizedCode.length === 0) {
-      return false
-    }
-
-    const assignedCodeSet = await this.getPermissionCodeSet()
-
-    return assignedCodeSet.has(normalizedCode)
-  }
-
-  /**
-   * Checks whether the user has a role with the specified code.
-   *
-   * Проверяет, назначена ли пользователю роль с указанным кодом.
-   * @param roleCode Role code / Код роли
-   * @returns True if role is assigned / True, если роль назначена
-   */
-  async hasRole(roleCode: string): Promise<boolean> {
-    const normalizedCode = CmsVerification.normalizeCode(roleCode, false)
-    if (normalizedCode.length === 0) {
-      return false
-    }
-
-    const roleItems = await this.getRoleItems()
-
-    return roleItems.some(
-      roleItem => roleItem.getCode() === normalizedCode
-    )
+    return isString(passwordHash) && passwordHash.length > 0
   }
 
   /**
@@ -292,55 +212,12 @@ export class CmsUserItem extends CmsDbCreatedOriginAbstract<
   }
 
   /**
-   * Loads (or reads from cache) and returns cloned data snapshots of all deduplicated permissions granted to this user across assigned roles.
-   *
-   * Загружает (или берёт из кэша) и возвращает копии записей всех уникальных прав доступа пользователя по его назначенным ролям.
-   * @returns Deduplicated list of permission snapshots ordered by ID / Уникальный список копий прав доступа, отсортированный по ID
-   */
-  async getPermissionData(): Promise<CmsPermission[]> {
-    return (await this.getPermissionItems())
-      .map(item => item.getData())
-      .filter((data): data is CmsPermission => data !== undefined)
-  }
-
-  /**
-   * Loads (or returns from cache) a deduplicated list of CmsPermissionItem instances granted to this user across assigned roles, ordered by ID.
-   *
-   * Загружает (или возвращает из кэша) уникальный список экземпляров CmsPermissionItem, выданных пользователю через назначенные роли, отсортированный по ID.
-   * @returns Deduplicated list of CmsPermissionItem instances / Уникальный список экземпляров CmsPermissionItem
-   */
-  async getPermissionItems(): Promise<CmsPermissionItem[]> {
-    const roleItems = await this.getRoleItems()
-    if (roleItems.length === 0) {
-      return []
-    }
-
-    const permissionLists = await Promise.all(
-      roleItems.map(roleItem => roleItem.getPermissionItems())
-    )
-    const permissionsById = new Map<number, CmsPermissionItem>()
-
-    for (const permissionList of permissionLists) {
-      for (const permissionItem of permissionList) {
-        const permissionId = permissionItem.getId()
-        if (permissionId !== undefined && !permissionsById.has(permissionId)) {
-          permissionsById.set(permissionId, permissionItem)
-        }
-      }
-    }
-
-    return Array.from(permissionsById.values()).sort(
-      (firstPermission, secondPermission) => (firstPermission.getId() ?? 0) - (secondPermission.getId() ?? 0)
-    )
-  }
-
-  /**
    * Returns the user's international phone number (E.164 digits without +) from the local snapshot.
    *
    * Возвращает международный номер телефона пользователя (цифры E.164 без +) из локального снимка данных.
    * @returns Phone number, null, or undefined / Номер телефона, null или undefined
    */
-  getPhone(): number | null | undefined {
+  getPhone(): string | null | undefined {
     return this.data?.phone
   }
 
@@ -352,35 +229,6 @@ export class CmsUserItem extends CmsDbCreatedOriginAbstract<
    */
   getPhoneVerifiedAt(): Date | null | undefined {
     return this.data?.phoneVerifiedAt
-  }
-
-  /**
-   * Loads (or reads from cache) and returns cloned data snapshots of the roles assigned to this user.
-   *
-   * Загружает (или берёт из кэша) и возвращает копии записей ролей, назначенных этому пользователю.
-   * @returns List of assigned role record snapshots / Список копий записей назначенных ролей
-   */
-  async getRoleData(): Promise<CmsRole[]> {
-    return (await this.getRoleItems())
-      .map(item => item.getData())
-      .filter((data): data is CmsRole => data !== undefined)
-  }
-
-  /**
-   * Loads (or returns from cache) the list of related CmsRoleItem instances assigned to this user.
-   *
-   * Загружает (или возвращает из кэша) список связанных экземпляров CmsRoleItem, назначенных этому пользователю.
-   * @returns Cached or newly loaded list of CmsRoleItem instances / Кэшированный или загруженный список экземпляров CmsRoleItem
-   */
-  async getRoleItems(): Promise<CmsRoleItem[]> {
-    return this.getRelation().getItems({
-      key: 'roles',
-      relationTable: userRoles,
-      sourceColumn: userRoles.userId,
-      targetColumn: userRoles.roleId,
-      targetTable: roles,
-      ItemClass: CmsRoleItem
-    })
   }
 
   /**
@@ -425,6 +273,19 @@ export class CmsUserItem extends CmsDbCreatedOriginAbstract<
   }
 
   /**
+   * Hashes a plain-text password via CmsPassword and stores the resulting `passwordHash` in the local snapshot and unsaved changes.
+   *
+   * Хэширует пароль в открытом виде через CmsPassword и сохраняет полученный `passwordHash` в локальном снимке и несохранённых изменениях.
+   * @param password Plain-text password to hash / Исходный пароль для хэширования
+   * @returns Current user item instance / Текущий экземпляр пользователя
+   */
+  async setPassword(password: string): Promise<this> {
+    const passwordHash = await CmsPassword.hash(password)
+
+    return this.setData({ passwordHash })
+  }
+
+  /**
    * Loads a user record by normalized lowercase email from the database into the local snapshot.
    *
    * Загружает запись пользователя по нормализованному email в нижнем регистре из базы данных в локальный снимок.
@@ -432,22 +293,10 @@ export class CmsUserItem extends CmsDbCreatedOriginAbstract<
    * @returns Current user item instance / Текущий экземпляр пользователя
    */
   async loadByEmail(email: string): Promise<this> {
-    const normalizedEmail = this.normalizeEmail(email, false)
-    if (normalizedEmail.length === 0) {
-      return this.reset()
-    }
-
-    this.data = await CmsDbQuery.findOne<CmsUserPublic>(
-      this.databaseInstance.get(),
-      this.getBaseTable(),
-      eq(users.email, normalizedEmail),
-      undefined,
-      this.errorGroup
+    return this.loadByField(
+      users.email,
+      CmsVerification.normalizeEmail(email, false)
     )
-    this.changedData = undefined
-    this.relation?.reset()
-
-    return this
   }
 
   /**
@@ -458,51 +307,27 @@ export class CmsUserItem extends CmsDbCreatedOriginAbstract<
    * @returns Current user item instance / Текущий экземпляр пользователя
    */
   async loadByUsername(username: string): Promise<this> {
-    const normalizedUsername = CmsVerification.normalizeOptionalText(username)
-    if (!normalizedUsername) {
-      return this.reset()
-    }
-
-    this.data = await CmsDbQuery.findOne<CmsUserPublic>(
-      this.databaseInstance.get(),
-      this.getBaseTable(),
-      eq(users.username, normalizedUsername),
-      undefined,
-      this.errorGroup
+    return this.loadByField(
+      users.username,
+      CmsVerification.normalizeOptionalText(username)
     )
-    this.changedData = undefined
-    this.relation?.reset()
-
-    return this
   }
 
   /**
-   * Returns a plain public object representation of the user record (without `passwordHash`) including optional `createdOriginData` and assigned `roles` with their permissions.
+   * Verifies a plain-text password candidate against the stored `passwordHash` in the local user snapshot using CmsPassword.
    *
-   * Возвращает публичный объект с данными записи пользователя (без `passwordHash`), включая необязательный `createdOriginData` и назначенные роли `roles` с их правами доступа.
-   * @returns Public user record snapshot with optional `createdOriginData` and `roles`, or undefined / Публичная копия записи пользователя с необязательным `createdOriginData` и `roles` или undefined
+   * Проверяет соответствие пароля сохранённому в локальном снимке пользователя `passwordHash` с помощью CmsPassword.
+   * @param password Plain-text password candidate / Проверяемый пароль
+   * @returns True if the password matches the stored hash, otherwise false / True, если пароль соответствует хэшу, иначе false
    */
-  override async toJSON(): Promise<CmsUserJson | undefined> {
-    const data = await super.toJSON()
-
-    if (!data) {
-      return undefined
-    }
-
-    const roleItems = await this.getRoleItems()
-    const roleJsonList = (await Promise.all(roleItems.map(roleItem => roleItem.toJSON())))
-      .filter((roleJson): roleJson is CmsRoleJson => roleJson !== undefined)
-
-    return {
-      ...data,
-      roles: roleJsonList
-    }
+  async verifyPassword(password?: unknown): Promise<boolean> {
+    return await CmsPassword.verify(password, this.getPasswordHash())
   }
 
   /**
-   * Checks whether a value is a valid CMS user account status (`'active'`, `'invited'`, `'blocked'`, or `'suspended'`).
+   * Checks whether a value is a valid CmsUserStatus enum member.
    *
-   * Проверяет, является ли значение допустимым статусом учётной записи пользователя CMS (`'active'`, `'invited'`, `'blocked'` или `'suspended'`).
+   * Проверяет, является ли значение допустимым значением enum CmsUserStatus.
    * @param value Value to validate / Проверяемое значение
    * @returns True if the value is a valid user status / True, если значение является допустимым статусом пользователя
    */
@@ -519,17 +344,27 @@ export class CmsUserItem extends CmsDbCreatedOriginAbstract<
   protected override getCreateValidators(): Record<string, CmsDbUpdateValidator> {
     return {
       ...super.getCreateValidators(),
-      email: value => this.normalizeEmail(value),
-      firstName: value => this.normalizeFirstName(value),
+      email: value => CmsVerification.normalizeEmail(value),
+      firstName: value => CmsVerification.normalizeName(value),
       username: value => CmsVerification.normalizeOptionalText(value),
-      phone: value => this.normalizePhone(value),
+      phone: value => CmsVerification.normalizePhone(value),
       lastName: value => CmsVerification.normalizeOptionalText(value),
       middleName: value => CmsVerification.normalizeOptionalText(value),
       avatar: value => CmsVerification.normalizeOptionalText(value),
       bio: value => CmsVerification.normalizeOptionalText(value),
-      status: value => (this.isStatus(value) ? value : 'active'),
-      metadata: value => this.normalizeMetadata(value)
+      status: value => (this.isStatus(value) ? value : CmsUserStatus.active),
+      metadata: value => CmsVerification.normalizeMetadata<CmsUserMetadata>(value)
     }
+  }
+
+  /**
+   * Returns the internal password hash from the local snapshot for persistence and subclass verification without exposing it via public `getData()`.
+   *
+   * Возвращает внутренний хэш пароля из локального снимка данных для сохранения в БД и проверки в наследниках без раскрытия через публичный `getData()`.
+   * @returns Password hash, null, or undefined / Хэш пароля, null или undefined
+   */
+  protected getPasswordHash(): string | null | undefined {
+    return (this.data as Partial<CmsUser> | undefined)?.passwordHash
   }
 
   /**
@@ -546,128 +381,32 @@ export class CmsUserItem extends CmsDbCreatedOriginAbstract<
   }
 
   /**
-   * Builds a Set of normalized permission codes granted to this user across all assigned roles.
+   * Loads a user record matching a non-empty normalized column value from the database into the local snapshot, or resets the item when empty.
    *
-   * Формирует набор кодов прав доступа, выданных этому пользователю через все назначенные роли.
-   * @returns Set of granted permission codes / Набор кодов назначенных прав доступа
+   * Загружает запись пользователя по непустому нормализованному значению колонки из базы данных в локальный снимок или сбрасывает экземпляр при пустом значении.
+   * @param column Drizzle column to filter by / Колонка Drizzle для фильтрации
+   * @param value Normalized string value, null, or undefined / Нормализованное строковое значение, null или undefined
+   * @returns Current user item instance / Текущий экземпляр пользователя
    */
-  protected async getPermissionCodeSet(): Promise<Set<string>> {
-    const permissionItems = await this.getPermissionItems()
-    const codeSet = new Set<string>()
-
-    for (const permissionItem of permissionItems) {
-      const code = permissionItem.getCode()
-      if (code !== undefined) {
-        codeSet.add(code)
-      }
+  protected async loadByField(
+    column: PgColumn,
+    value: string | null | undefined
+  ): Promise<this> {
+    if (!value) {
+      return this.reset()
     }
 
-    return codeSet
-  }
+    this.data = await CmsDbQuery.findOne<CmsUserPublic>(
+      this.databaseInstance.get(),
+      this.getBaseTable(),
+      eq(column, value),
+      undefined,
+      this.errorGroup
+    )
+    this.changedData = undefined
+    this.relation?.reset()
 
-  /**
-   * Normalizes and validates an email address.
-   *
-   * Нормализует и проверяет адрес электронной почты.
-   * @param value Raw email input / Исходный адрес электронной почты
-   * @param throwError Whether to throw via ErrorCenterThrow on invalid input / Выбрасывать ли ошибку через ErrorCenterThrow при некорректном значении
-   * @returns Normalized lowercase email or empty string when `throwError` is false / Нормализованный email в нижнем регистре или пустая строка при `throwError === false`
-   */
-  protected normalizeEmail(
-    value: unknown,
-    throwError: boolean = true
-  ): string {
-    const normalized = isString(value) ? value.trim().toLowerCase() : ''
-    const emailParts = normalized.split('@')
-
-    if (
-      normalized.length === 0
-      || emailParts.length !== 2
-      || emailParts[0].length === 0
-      || emailParts[1].length === 0
-      || /\s/.test(normalized)
-    ) {
-      if (throwError) {
-        ErrorCenterThrow.on({
-          group: this.errorGroup,
-          code: 'invalidEmail',
-          details: { email: value }
-        })
-      }
-
-      return ''
-    }
-
-    return normalized
-  }
-
-  /**
-   * Normalizes and validates a user's first name.
-   *
-   * Нормализует и проверяет имя пользователя.
-   * @param value Raw first name input / Исходное имя пользователя
-   * @returns Trimmed first name / Очищенное имя пользователя
-   */
-  protected normalizeFirstName(value: unknown): string {
-    const normalized = isString(value) ? value.trim() : ''
-
-    if (normalized.length === 0) {
-      ErrorCenterThrow.on({
-        group: this.errorGroup,
-        code: 'invalidFirstName',
-        details: { firstName: value }
-      })
-    }
-
-    return normalized
-  }
-
-  /**
-   * Sanitizes user metadata while filtering prototype pollution keys and undefined properties.
-   *
-   * Очищает метаданные пользователя, исключая ключи загрязнения прототипа и свойства со значением undefined.
-   * @param value Incoming metadata object / Входящий объект метаданных
-   * @returns Safe metadata object / Безопасный объект метаданных
-   */
-  protected normalizeMetadata(value: unknown): CmsUserMetadata {
-    const result: CmsUserMetadata = {}
-
-    if (isObjectNotArray(value)) {
-      for (const [key, itemValue] of Object.entries(value)) {
-        if (!isPrototypeKey(key) && itemValue !== undefined) {
-          result[key] = itemValue
-        }
-      }
-    }
-
-    return result
-  }
-
-  /**
-   * Normalizes and validates an international phone number (digits only, E.164 without +).
-   *
-   * Нормализует и проверяет международный номер телефона (только цифры, E.164 без +).
-   * @param value Raw phone number, null, or undefined / Исходный номер телефона, null или undefined
-   * @returns Validated phone number, null, or undefined / Проверенный номер телефона, null или undefined
-   */
-  protected normalizePhone(value: unknown): number | null | undefined {
-    if (value === undefined) {
-      return undefined
-    }
-
-    if (isNull(value)) {
-      return null
-    }
-
-    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) {
-      ErrorCenterThrow.on({
-        group: this.errorGroup,
-        code: 'invalidPhone',
-        details: { phone: value }
-      })
-    }
-
-    return value
+    return this
   }
 
   /**
@@ -681,16 +420,16 @@ export class CmsUserItem extends CmsDbCreatedOriginAbstract<
     values: Partial<typeof users.$inferInsert>
   ): Partial<typeof users.$inferInsert> {
     const nextValues = super.processCreateValues(values)
-    const rawData = this.data as Partial<CmsUser> | undefined
+    const passwordHash = this.getPasswordHash()
 
     if (
       !this.hasId()
-      && rawData?.passwordHash !== undefined
+      && passwordHash !== undefined
       && nextValues.passwordHash === undefined
     ) {
       return {
         ...nextValues,
-        passwordHash: rawData.passwordHash
+        passwordHash
       }
     }
 

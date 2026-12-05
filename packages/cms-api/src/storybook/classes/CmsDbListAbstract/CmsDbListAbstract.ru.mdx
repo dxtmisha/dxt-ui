@@ -4,14 +4,14 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс CmsDbListAbstract
 
-Класс `CmsDbListAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbAbstract<TTable>` в `@dxtmisha/cms-api` для управления списками и коллекциями записей БД CMS. Он предоставляет цепочечную пагинацию (`limit`, `offset`), выборку колонок (`select`), композицию SQL-условий `WHERE` (`whereConditions`), выборку по ID (`getByIds`), получение страницы (`getList`), подсчёт записей (`getTotal`), проверку следующей страницы (`hasMore`) и сериализацию в JSON (`toJSON`, `toJSONByIds`, `toJSONString`, `toJSONStringByIds`).
+Класс `CmsDbListAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbListSearchAbstract<TTable>` в `@dxtmisha/cms-api` для выполнения запросов списков к БД (`getList`, `getByIds`, `getTotal`, `hasMore`), оборачивания записей в экземпляры сущностей и сериализации в JSON и API-ответы (`toJSON`, `toJSONList`, `toJSONByIds`, `toJSONString`, `toJSONStringByIds`). Наследует цепочечную настройку колонок (`select`), пагинации (`limit`, `offset`, `page`), сортировки (`orderBy`), фильтрации SQL `WHERE` (`whereConditions`), текстового поиска (`search`) и полного сброса (`reset`).
 
 ## Ключевые особенности
 
-- **Цепочечное состояние запроса** — хранит `limit` (ограничивается через `toLimit`), `offset` (нормализуется через `toOffset`), `select` (`SelectedFields`) и `whereConditions` (`SQL[]`) на экземпляре списка.
+- **Цепочечное состояние запроса** — хранит `limit` (через `toLimit`), `offset` (через `toOffset`), `page` (`getPage`/`setPage`), `orderBy` (`SQL[]`), `select` (`SelectedFields`), `whereConditions` (`SQL[]`) и `search` (`ILIKE`) с поддержкой `reset()`.
 - **Композируемая фильтрация `WHERE`** — объединяет SQL-предикаты через Drizzle `and(...)`, безопасно отбрасывает `undefined` и позволяет наследникам добавлять доменные фильтры через переопределение `getWhereCondition()`.
 - **Единые операции чтения** — предоставляет `getList()`, `getTotal()`, `hasMore()` и `getByIds()` поверх `CmsDbQuery` с `this.getBaseTable()` и `this.errorGroup`.
-- **Сериализация в JSON** — предоставляет `toJSON()`, `toJSONByIds()`, `toJSONString()` и `toJSONStringByIds()` на основе переиспользуемого хелпера `toListJSON()`.
+- **Сериализация в JSON и пагинация** — предоставляет `toJSON()`, `toJSONList()`, `toJSONByIds()`, `toJSONString()` и `toJSONStringByIds()`, где `toJSONList()` возвращает `{ items, meta }` напрямую и пропускает лишний запрос при пустом результате.
 - **Гибкое оборачивание элементов** — требует реализации `wrapItem(record)` и предоставляет асинхронный хук `wrapItems(rows)` для пакетной подгрузки связей.
 
 ## Методы
@@ -71,17 +71,28 @@ const total = await list.getTotal()
 
 - `getLimit(): number` — возвращает текущий ограниченный лимит выборки (по умолчанию `20`).
 - `getOffset(): number` — возвращает текущее неотрицательное смещение выборки (по умолчанию `0`).
+- `getPage(): number` — возвращает текущий номер страницы (начиная с `1`), вычисленный из `offset` и `limit`.
+- `getOrderBy(): readonly SQL[] | undefined` — возвращает копию списка активных выражений `ORDER BY` или `undefined` при сортировке по умолчанию.
+- `getSearch(): string | undefined` — возвращает активную очищенную строку поиска или `undefined`.
 - `getSelect(): SelectedFields | undefined` — возвращает карту выбираемых колонок или `undefined` при выборке всех колонок.
-- `getWhereCondition(): SQL | undefined` — объединяет активные `whereConditions` через `and(...)` или возвращает `undefined`, если список пуст.
+- `getWhereCondition(): SQL | undefined` — объединяет активные `whereConditions` и `search` через `and(...)` или возвращает `undefined`, если условий нет.
 - `setLimit(limit?: number): this` — задаёт и ограничивает лимит через `toLimit()`.
 - `setOffset(offset?: number): this` — задаёт и нормализует смещение через `toOffset()`.
+- `setPage(page?: number, limit?: number): this` — задаёт пагинацию по номеру страницы с `1` и опциональному `limit`.
+- `nextPage(step?: number): this` — переключает пагинацию вперёд на `step` страниц (по умолчанию `1`).
+- `prevPage(step?: number): this` — переключает пагинацию назад на `step` страниц (по умолчанию `1`), не ниже `1`.
+- `setOrderBy(orderBy?: SQL | readonly (SQL | undefined)[]): this` — заменяет активные выражения `ORDER BY` (отбрасывая `undefined`) или очищает их при `undefined`.
+- `setSearch(search?: string): this` — устанавливает или сбрасывает строку поиска `ILIKE`.
 - `setSelect(select?: SelectedFields): this` — задаёт или сбрасывает карту выбираемых колонок.
 - `setWhereCondition(whereCondition?: SQL | readonly (SQL | undefined)[]): this` — заменяет активные условия `WHERE` (отбрасывая `undefined`) или очищает их при `undefined`.
+- `addOrderBy(orderBy?: SQL): this` — добавляет заданное SQL-выражение сортировки `ORDER BY` к активной сортировке.
 - `addWhereCondition(whereCondition?: SQL): this` — добавляет заданный SQL-предикат к активным условиям `WHERE`.
+- `reset(): this` — сбрасывает все параметры запроса (проекцию, пагинацию, сортировку, фильтры и поиск) в значения по умолчанию.
 
 ### Методы сериализации
 
 - `toJSON(): Promise<CmsDbItemJson<TItem>[]>` — возвращает массив копий записей для элементов, полученных через `getList()`.
+- `toJSONList(): Promise<CmsApiListResponse<CmsDbItemJson<TItem>>>` — возвращает объект `{ items, meta }`, пропуская `toJSON()` при `total === 0` или `offset >= total`.
 - `toJSONByIds(ids?: readonly number[]): Promise<CmsDbItemJson<TItem>[]>` — возвращает массив копий записей для элементов, полученных через `getByIds(ids)`.
 - `toJSONString(): Promise<string>` — возвращает JSON-строку со списком записей из `toJSON()`.
 - `toJSONStringByIds(ids?: readonly number[]): Promise<string>` — возвращает JSON-строку со списком записей из `toJSONByIds(ids)`.
@@ -136,5 +147,11 @@ protected override async wrapItems(rows: readonly TListRow[]): Promise<TItem[]> 
 ## Иерархия наследования
 
 - `CmsDbAbstract<TTable>` — привязка таблицы (`getBaseTable`, `getTableColumns`), внедрение `CmsDbInstance` и обработка ошибок.
-- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — пагинация (`limit`, `offset`), проекция колонок (`select`), композиция фильтров `WHERE`, `getList()`, `getTotal()`, `hasMore()`, `getByIds()` и JSON-сериализация (`toJSON()`, `toJSONByIds()`, `toJSONString()`, `toJSONStringByIds()`).
+- `CmsDbListSelectAbstract<TTable>` — проекция колонок (`select`).
+- `CmsDbListLimitAbstract<TTable>` — пагинация (`limit`, `offset`, `page`).
+- `CmsDbListOrderAbstract<TTable>` — сортировка SQL `ORDER BY`.
+- `CmsDbListWhereAbstract<TTable>` — композируемая фильтрация SQL `WHERE`.
+- `CmsDbListSearchAbstract<TTable>` — текстовый поиск SQL `ILIKE` (`search`).
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — `getList()`, `getTotal()`, `hasMore()`, `getByIds()`, оборачивание записей и сериализация (`toJSON()`, `toJSONList()`, `toJSONByIds()`, `toJSONString()`, `toJSONStringByIds()`).
 - `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — расширяет `CmsDbListAbstract` фильтрацией по `systemStatus`.
+- `CmsDbListCreatedOriginAbstract<TTable, TData, TItem, TListRow>` — расширяет `CmsDbListSystemStatusAbstract` фильтрацией по `createdOrigin`.

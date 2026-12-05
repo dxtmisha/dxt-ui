@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/registerCmsErrorCauses - Đăng ký danh mục lỗi CMS'/>
+
+# `registerCmsErrorCauses`
+
+Đăng ký các định nghĩa nguyên nhân lỗi nghiệp vụ CMS (`code`, `group`, `label`, `message`) vào thực thể `ErrorCenterInstance` mục tiêu mà không ghi đè các mục đã tồn tại trước đó. Hàm kiểm tra `errorCenter.has(cause.code, cause.group)` trước khi gọi `errorCenter.add(cause)`, giúp việc khởi tạo lặp lại luôn an toàn và cho phép ứng dụng tùy biến thông báo lỗi trước khi đăng ký.
+
+**Tham số:**
+- `errorCenter: ErrorCenterInstance = ErrorCenter.getItem()` — Thực thể `ErrorCenterInstance` mục tiêu (mặc định dùng `ErrorCenter` toàn cục).
+- `causes: ErrorCenterCauseList = cmsErrorCauseList` — Danh sách mô tả lỗi cần đăng ký (mặc định gồm đầy đủ nhóm lỗi cho `createdOrigins`, `db`, `permissions`, `roles`, `users` và `verification`).
+
+**Trả về:** `void`
+
+## Ví dụ
+
+```typescript
+import { ErrorCenterInstance } from '@dxtmisha/functional-basic'
+import { registerCmsErrorCauses } from '@dxtmisha/cms-api'
+
+// Đăng ký toàn bộ mô tả lỗi CMS mặc định vào ErrorCenter toàn cục
+registerCmsErrorCauses()
+
+// Hoặc đăng ký trong một ErrorCenterInstance tách biệt
+const customCenter = new ErrorCenterInstance()
+registerCmsErrorCauses(customCenter)
+```

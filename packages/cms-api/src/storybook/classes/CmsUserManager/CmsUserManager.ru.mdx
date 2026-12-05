@@ -1,0 +1,69 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsUserManager - Менеджер списка пользователей'/>
+
+# Класс CmsUserManager
+
+Класс `CmsUserManager` управляет коллекциями записей **пользователей CMS**, привязанными к схеме Drizzle `users` в `@dxtmisha/cms-api`. Он наследует `CmsDbListCreatedOriginAbstract<typeof users, CmsUserPublic, CmsUserItem, CmsUserPublic>`, по умолчанию выбирает только публичные колонки без `passwordHash`, оборачивает результаты выборки в экземпляры `CmsUserItem` с тем же `CmsDbInstance` и маршрутизирует ошибки запросов в группу `'cms-user'` (`CMS_USER_ERROR_GROUP`).
+
+## Ключевые особенности
+
+- **Защита публичной выборки** — исключает `passwordHash` из выборки БД по умолчанию (`USER_PUBLIC_COLUMNS`) и автоматически восстанавливает безопасный набор колонок при вызове `setSelect(undefined)` или `reset()`.
+- **Пагинация и фильтрация списков** — наследует цепочечные `setLimit()`, `setOffset()`, `setPage()`, `setOrderBy()`, `addOrderBy()`, `setSelect()`, `setSearch()` (по полям `email`, `username`, `firstName`, `lastName`, `middleName`), `setSystemStatus()`, `setCreatedOrigin()`, `setWhereCondition()`, `addWhereCondition()` и `reset()`, а также `getList()`, `getTotal()`, `hasMore()` и `getByIds()`.
+- **Автоматическое оборачивание записей** — преобразует выбранные публичные строки в экземпляры `CmsUserItem`, привязанные к `CmsDbInstance` менеджера.
+- **Обогащённая асинхронная JSON-сериализация и API-ответы** — наследует `toJSON()`, `toJSONList()`, `toJSONString()`, `toJSONByIds()` и `toJSONStringByIds()`, включая необязательный `createdOriginData` и назначенные роли `roles` с их правами `permissions` для каждого `CmsUserItem` (`CmsUserJson[]`).
+- **SSR-безопасное внедрение БД** — по умолчанию использует `useCmsDb().cmsDbInstance` (`ServerStorage`), если пользовательский `CmsDbInstance` не передан.
+
+## Конструктор
+
+### `new CmsUserManager`
+
+Инициализирует менеджер списка пользователей, привязанный к таблице `users`, с публичной выборкой колонок по умолчанию.
+
+**Параметры:**
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра БД CMS (по умолчанию `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `CmsUserManager` — экземпляр менеджера коллекции.
+
+```typescript
+import { CmsSystemStatus, CmsUserManager } from '@dxtmisha/cms-api'
+
+const manager = new CmsUserManager()
+const activeUsers = await manager
+  .setSystemStatus(CmsSystemStatus.active)
+  .setLimit(20)
+  .setOffset(0)
+  .getList()
+
+const total = await manager.getTotal()
+const hasMore = await manager.hasMore()
+const json = await manager.toJSONByIds([10, 11])
+```
+
+## Методы
+
+### `setSelect`
+
+Задаёт пользовательскую карту выбираемых колонок Drizzle `SelectedFields` для запросов списка или восстанавливает публичный набор колонок пользователя без `passwordHash` при передаче `undefined`.
+
+**Параметры:**
+- `select?: SelectedFields` — необязательная карта выбираемых колонок Drizzle.
+
+**Возвращает:** `this` — текущий экземпляр менеджера пользователей для цепочки вызовов.
+
+```typescript
+import { CmsUserManager, users } from '@dxtmisha/cms-api'
+
+const manager = new CmsUserManager()
+  .setSelect({ id: users.id, email: users.email })
+
+// Сброс к публичным колонкам без passwordHash
+manager.setSelect(undefined)
+```
+
+## Унаследованный API
+
+- **Методы выборки**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`.
+- **Методы сериализации**: `toJSON()`, `toJSONList()`, `toJSONString()`, `toJSONByIds(ids?)`, `toJSONStringByIds(ids?)`.
+- **Геттеры конфигурации**: `getLimit()`, `getOffset()`, `getPage()`, `getOrderBy()`, `getSelect()`, `getSearch()`, `getSystemStatus()`, `getCreatedOrigin()`, `getWhereCondition()`.
+- **Сеттеры конфигурации**: `setLimit(limit?)`, `setOffset(offset?)`, `setPage(page?, limit?)`, `nextPage(step?)`, `prevPage(step?)`, `setOrderBy(orderBy?)`, `addOrderBy(orderBy?)`, `setSearch(search?)`, `setSystemStatus(status?)`, `setCreatedOrigin(code?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`, `reset()`.

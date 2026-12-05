@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/getCmsCreatedOriginColumn - Cột khóa ngoại nguồn tạo bản ghi'/>
+
+# `getCmsCreatedOriginColumn`
+
+Trả về định nghĩa cột khóa ngoại văn bản cho phép null `createdOrigin` tham chiếu tới `createdOrigins.code` (`onUpdate: 'cascade'`, `onDelete: 'set null'`) cho các bảng PostgreSQL hỗ trợ `CmsDbCreatedOriginAbstract`. Sử dụng tham chiếu trì hoãn (`() => createdOrigins.code`) giúp khởi tạo schema an toàn bất kể thứ tự nạp module.
+
+**Tham số:** Không có.
+
+**Trả về:** Bản đồ cột Drizzle gồm:
+- `createdOrigin` — Cột `text('created_origin')` cho phép null tham chiếu tới `created_origins.code`.
+
+## Ví dụ
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsBaseColumns, getCmsCreatedOriginColumn } from '@dxtmisha/cms-api'
+
+export const posts = pgTable('posts', {
+  ...getCmsBaseColumns(),
+  ...getCmsCreatedOriginColumn()
+})
+```

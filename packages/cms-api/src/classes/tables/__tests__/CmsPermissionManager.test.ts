@@ -286,5 +286,47 @@ describe('CmsPermissionManager', () => {
       expect(second.getSystemStatus()).toBeUndefined()
       expect(second.getWhereCondition()).toBeUndefined()
     })
+
+    it('supports search, createdOrigin filter, page pagination, toJSONList(), and reset()', async () => {
+      const permOne = makePermission({ id: 1, code: 'users:read', createdOrigin: 'seed_admin' })
+      vi.spyOn(CmsDbQuery, 'count').mockResolvedValueOnce(11)
+      vi.spyOn(CmsDbQuery, 'find').mockResolvedValueOnce([permOne])
+      vi.spyOn(CmsDbQuery, 'findOne').mockResolvedValueOnce(undefined)
+
+      const manager = new CmsPermissionManager(dbInstance)
+        .setSearch('  users:read  ')
+        .setCreatedOrigin('  seed_admin  ')
+        .setSystemStatus(CmsSystemStatus.active)
+        .setPage(2, 10)
+
+      expect(manager.getSearch()).toBe('users:read')
+      expect(manager.getCreatedOrigin()).toBe('seed_admin')
+      expect(manager.getPage()).toBe(2)
+      expect(manager.getLimit()).toBe(10)
+      expect(manager.getOffset()).toBe(10)
+      expect(manager.getWhereCondition()).toBeDefined()
+
+      const response = await manager.toJSONList()
+      expect(response).toEqual({
+        items: [permOne],
+        meta: {
+          limit: 10,
+          offset: 10,
+          page: 2,
+          total: 11,
+          totalPages: 2,
+          hasMore: false
+        }
+      })
+
+      expect(manager.reset()).toBe(manager)
+      expect(manager.getSearch()).toBeUndefined()
+      expect(manager.getCreatedOrigin()).toBeUndefined()
+      expect(manager.getSystemStatus()).toBeUndefined()
+      expect(manager.getLimit()).toBe(20)
+      expect(manager.getOffset()).toBe(0)
+      expect(manager.getPage()).toBe(1)
+      expect(manager.getWhereCondition()).toBeUndefined()
+    })
   })
 })

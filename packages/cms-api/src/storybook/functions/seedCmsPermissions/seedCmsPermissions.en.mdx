@@ -1,0 +1,20 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/seedCmsPermissions - Default Permissions Seeding'/>
+
+# `seedCmsPermissions`
+
+Idempotently seeds the default CMS permissions (`CMS_DEFAULT_PERMISSIONS`) into the `permissions` table via `seedCmsByCode` and returns the persisted permission records.
+
+**Parameters:**
+- `database: CmsDbExecutor` — Typed Drizzle database instance or active transaction executor.
+
+**Returns:** `Promise<CmsPermission[]>` — List of persisted permission records.
+
+## Examples
+
+```typescript
+import { seedCmsPermissions } from '@dxtmisha/cms-api'
+
+const permissionRows = await seedCmsPermissions(db)
+```

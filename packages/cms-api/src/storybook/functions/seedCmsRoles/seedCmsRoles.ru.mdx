@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/seedCmsRoles - Инициализация ролей и их прав'/>
+
+# `seedCmsRoles`
+
+Идемпотентно добавляет стандартные роли CMS (`CMS_DEFAULT_ROLES`) в таблицу `roles` через `seedCmsByCode` и связывает каждую сохранённую роль с её кодами прав доступа в `role_permissions` с помощью `seedCmsRelationByCode`.
+
+**Параметры:**
+- `database: CmsDbExecutor` — типизированный экземпляр базы данных Drizzle или активная транзакция.
+
+**Возвращает:** `Promise<CmsRole[]>` — список сохранённых записей ролей.
+
+## Примеры
+
+```typescript
+import { seedCmsRoles } from '@dxtmisha/cms-api'
+
+const roleRows = await db.transaction(async (tx) => {
+  return await seedCmsRoles(tx)
+})
+```

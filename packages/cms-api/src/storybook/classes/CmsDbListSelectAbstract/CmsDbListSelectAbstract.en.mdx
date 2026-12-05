@@ -1,0 +1,19 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbListSelectAbstract - Column Selection (Abstract)'/>
+
+# CmsDbListSelectAbstract Class
+
+The `CmsDbListSelectAbstract` class is an **Abstract Base Class** extending `CmsDbAbstract<TTable>` in `@dxtmisha/cms-api`. It manages the Drizzle `SelectedFields` column projection (`select`) for database list queries.
+
+## Methods
+
+- `getSelect(): SelectedFields | undefined` — Returns the active column projection map, or `undefined` when all table columns are selected.
+- `setSelect(select?: SelectedFields): this` — Sets a custom column projection map, or resets to `undefined` to select all columns.
+- `reset(): this` — Resets column selection by delegating to `this.setSelect(undefined)`.
+
+## Inheritance Hierarchy
+
+- `CmsDbAbstract<TTable>` — Table binding (`getBaseTable`, `getTableColumns`), `CmsDbInstance` injection, and error handling.
+- `CmsDbListSelectAbstract<TTable>` — Column projection (`select`).
+- `CmsDbListLimitAbstract<TTable>` — Extends `CmsDbListSelectAbstract` with pagination (`limit`, `offset`).

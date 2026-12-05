@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/toColumnKey - Drizzle Table Column Key'/>
+
+# `toColumnKey`
+
+Resolves the TypeScript property key of a `PgColumn` defined on a Drizzle PostgreSQL `PgTable` schema. Matches by direct column reference first and falls back to the SQL column `name`, enabling reliable lookups even for cloned descriptors and Drizzle `alias()` table proxies.
+
+**Parameters:**
+- `table: PgTable` — Drizzle PostgreSQL table schema to inspect.
+- `targetColumn: PgColumn` — Column reference whose TypeScript property key should be resolved.
+
+**Returns:** `string | undefined` — TypeScript property key of the matching column on the table, or `undefined` if no matching column exists.
+
+## Examples
+
+```typescript
+import { alias, integer, pgTable } from 'drizzle-orm/pg-core'
+import { toColumnKey } from '@dxtmisha/cms-api'
+
+const rolePermissions = pgTable('role_permissions', {
+  roleId: integer('role_id').notNull(),
+  permissionId: integer('permission_id').notNull()
+})
+
+toColumnKey(rolePermissions, rolePermissions.roleId)
+// 'roleId'
+
+const aliasedRolePermissions = alias(rolePermissions, 'rp')
+toColumnKey(aliasedRolePermissions, rolePermissions.permissionId)
+// 'permissionId'
+```

@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/toOrderBy - SQL Order-By Normalization'/>
+
+# `toOrderBy`
+
+Normalizes a single Drizzle `SQL` order-by expression or a readonly array of `SQL` expressions into a non-empty array for PostgreSQL queries, automatically falling back to ascending table primary key ordering (`[asc(table.id)]`) when `orderBy` is omitted or empty.
+
+**Parameters:**
+- `table: CmsIdTable` — Drizzle table schema exposing at least an `id` primary key column.
+- `orderBy?: SQL | readonly SQL[]` — Optional SQL order-by expression or list of expressions.
+
+**Returns:** `readonly SQL[]` — Non-empty array of Drizzle SQL order-by expressions (`[asc(table.id)]` by default).
+
+## Examples
+
+```typescript
+import { asc, desc } from 'drizzle-orm'
+import { permissions, toOrderBy } from '@dxtmisha/cms-api'
+
+toOrderBy(permissions)
+// [asc(permissions.id)]
+
+toOrderBy(permissions, desc(permissions.createdAt))
+// [desc(permissions.createdAt)]
+
+toOrderBy(permissions, [desc(permissions.createdAt), asc(permissions.code)])
+// [desc(permissions.createdAt), asc(permissions.code)]
+```

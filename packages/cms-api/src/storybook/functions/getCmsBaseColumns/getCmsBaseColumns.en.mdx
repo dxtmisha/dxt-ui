@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/getCmsBaseColumns - Base Entity Table Columns'/>
+
+# `getCmsBaseColumns`
+
+Composes and returns the standard base column definitions shared by CMS entity PostgreSQL tables (`id`, `systemStatus`, `createdAt`, and `updatedAt`) by combining `getCmsIdColumn()`, `getCmsSystemStatusColumn()`, and `getCmsTimestampColumns()`. Guarantees schema consistency with `CmsIdTable` across entity tables while returning fresh column builders on each call.
+
+**Parameters:** None.
+
+**Returns:** Drizzle column map containing:
+- `id` — Primary key `serial('id').primaryKey()` via `getCmsIdColumn()`.
+- `systemStatus` — `text('system_status').$type<CmsSystemStatus>().notNull().default(CmsSystemStatus.active)` via `getCmsSystemStatusColumn()`.
+- `createdAt` — `timestamp('created_at').defaultNow().notNull()` via `getCmsTimestampColumns()`.
+- `updatedAt` — `timestamp('updated_at').defaultNow().notNull()` via `getCmsTimestampColumns()`.
+
+## Examples
+
+```typescript
+import { pgTable, text } from 'drizzle-orm/pg-core'
+import { getCmsBaseColumns } from '@dxtmisha/cms-api'
+
+export const articles = pgTable('articles', {
+  ...getCmsBaseColumns(),
+  slug: text('slug').notNull()
+})
+```

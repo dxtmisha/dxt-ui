@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/getCmsIdColumn - Cột khóa chính ID'/>
+
+# `getCmsIdColumn`
+
+Trả về định nghĩa cột khóa chính tự tăng `id` tiêu chuẩn (`serial('id').primaryKey()`) cho bảng PostgreSQL trong CMS.
+
+**Tham số:** Không có.
+
+**Trả về:** Bản đồ cột Drizzle gồm:
+- `id` — Khóa chính `serial('id').primaryKey()`.
+
+## Ví dụ
+
+```typescript
+import { pgTable, text } from 'drizzle-orm/pg-core'
+import { getCmsIdColumn } from '@dxtmisha/cms-api'
+
+export const logs = pgTable('logs', {
+  ...getCmsIdColumn(),
+  message: text('message').notNull()
+})
+```

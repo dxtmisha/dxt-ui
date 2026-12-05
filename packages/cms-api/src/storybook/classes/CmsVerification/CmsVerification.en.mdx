@@ -4,13 +4,13 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # CmsVerification Class
 
-The `CmsVerification` class is a **Static Utility Class** in `@dxtmisha/cms-api` for validating and normalizing CMS domain inputs (identifiers, entity codes, display names, optional text fields, and custom predicates) with centralized error reporting via `ErrorCenterThrow` under `CMS_VERIFICATION_ERROR_GROUP` (`'cms-verification'`).
+The `CmsVerification` class is a **Static Utility Class** in `@dxtmisha/cms-api` for validating and normalizing CMS domain inputs (identifiers, entity codes, email addresses, metadata objects, display names, optional text fields, page numbers, phone numbers, and custom predicates) with centralized error reporting via `ErrorCenterThrow` under `CMS_VERIFICATION_ERROR_GROUP` (`'cms-verification'`).
 
 ## Key Features
 
 - **Unified Throw-or-Check Mode (`isError`)** — every method supports throwing an `ErrorCenterError` when `isError = true` (default) or returning a safe fallback (`false`, `''`, `[]`, or `null`) without side effects when `isError = false`.
 - **TypeScript Type Guard (`isPositiveInteger`)** — narrows `unknown` values to positive safe integers (`number`).
-- **Centralized Domain Error Codes** — reports standardized verification codes (`invalidId`, `invalidCode`, `invalidName`, `invalid`) with structured `details` payloads through `ErrorCenterThrow.on()`.
+- **Centralized Domain Error Codes** — reports standardized verification codes (`invalidId`, `invalidCode`, `invalidEmail`, `invalidName`, `invalidPhone`, `invalid`) with structured `details` payloads through `ErrorCenterThrow.on()`.
 - **Whitespace & Nullish Normalization** — consistently trims strings, blocks whitespace inside entity codes, and normalizes optional text values via `toOptionalText()`.
 
 ## Methods
@@ -71,6 +71,39 @@ CmsVerification.normalizeCodes(['users:read', 'bad code'], false) // ['users:rea
 CmsVerification.normalizeCodes(['users:read', 'bad code'], false, true) // ['users:read']
 ```
 
+#### `CmsVerification.normalizeEmail`
+
+Trims surrounding whitespace, converts to lowercase, and validates a basic email address structure (exactly one `@` with non-empty local and domain parts and no whitespace). Reports `cms-verification:invalidEmail` on failure when `isError` is `true`.
+
+**Parameters:**
+- `email?: unknown` — Raw email address.
+- `isError: boolean = true` — Whether to throw `ErrorCenterError` when validation fails.
+
+**Returns:** `string` — Normalized lowercase email, or `''` when invalid and `isError` is `false`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeEmail('  USER@Example.COM  ') // 'user@example.com'
+CmsVerification.normalizeEmail('not-an-email', false) // ''
+```
+
+#### `CmsVerification.normalizeMetadata`
+
+Sanitizes a metadata record object by copying defined properties into a fresh plain object while filtering out prototype pollution keys (`__proto__`, `constructor`, `prototype`) and `undefined` values.
+
+**Parameters:**
+- `value?: unknown` — Raw metadata value.
+
+**Returns:** `TMetadata` — Safe sanitized plain metadata object (`Record<string, unknown>` by default).
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeMetadata({ locale: 'en', skipped: undefined }) // { locale: 'en' }
+CmsVerification.normalizeMetadata(null) // {}
+```
+
 #### `CmsVerification.normalizeName`
 
 Trims and validates an entity display name. When `isRequired` is `true`, rejects empty or non-string values and reports `cms-verification:invalidName` if `isError` is enabled.
@@ -108,6 +141,43 @@ CmsVerification.normalizeOptionalText('   ') // null
 CmsVerification.normalizeOptionalText('  Description  ') // 'Description'
 ```
 
+#### `CmsVerification.normalizePage`
+
+Normalizes a 1-based page number or page step into a positive integer (`>= 1`), truncating finite numbers above `1` and falling back to `1` for zero, negative, non-finite, or non-numeric inputs.
+
+**Parameters:**
+- `value: unknown = 1` — Raw page number or step.
+
+**Returns:** `number` — Normalized positive integer (`>= 1`).
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizePage(3.9) // 3
+CmsVerification.normalizePage(0) // 1
+CmsVerification.normalizePage('abc') // 1
+```
+
+#### `CmsVerification.normalizePhone`
+
+Normalizes and validates an optional international phone number by stripping all non-digit characters via `GeoPhone.cleanPhone()` and returning a digits-only string (preserving leading zeros; positive safe integers are also converted to string). Preserves `undefined` and `null`, and reports `cms-verification:invalidPhone` when a non-nullish value yields no digits and `isError` is `true`.
+
+**Parameters:**
+- `phone?: unknown` — Raw phone number (string or number), `null`, or `undefined`.
+- `isError: boolean = true` — Whether to throw `ErrorCenterError` when validation fails.
+
+**Returns:** `string | null | undefined` — Validated digits-only phone string, `null`, or `undefined`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizePhone('+84 (90) 123-45-67') // '84901234567'
+CmsVerification.normalizePhone('090-123-45-67') // '0901234567'
+CmsVerification.normalizePhone(84901234567) // '84901234567'
+CmsVerification.normalizePhone(null) // null
+CmsVerification.normalizePhone('abc', false) // null
+```
+
 #### `CmsVerification.verify`
 
 Evaluates a boolean value or predicate callback via `executeFunction()` and reports a `CMS_VERIFICATION_ERROR_GROUP` error via `ErrorCenterThrow.on()` when the result is `false` and `isError` is `true`.
@@ -139,5 +209,7 @@ All errors reported by `CmsVerification` belong to `CMS_VERIFICATION_ERROR_GROUP
 
 - `'invalidId'` — Value is not a positive safe integer (`details: { id }`).
 - `'invalidCode'` — Entity code is empty or contains whitespace (`details: { code }`).
+- `'invalidEmail'` — Email address is invalid or contains whitespace (`details: { email }`).
 - `'invalidName'` — Required entity display name is empty (`details: { name }`).
+- `'invalidPhone'` — Phone number contains no digits or is not a valid positive safe integer (`details: { phone }`).
 - `'invalid'` — Generic verification failure (`details: { value }` or custom `details`).

@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/getCmsUpdatedAtColumn - Колонка даты обновления'/>
+
+# `getCmsUpdatedAtColumn`
+
+Возвращает стандартное определение колонки последнего обновления `updatedAt` (`timestamp('updated_at').defaultNow().notNull()`) для таблиц CMS в PostgreSQL.
+
+**Параметры:** нет.
+
+**Возвращает:** объект определений колонок Drizzle со свойством:
+- `updatedAt` — обязательная колонка времени `timestamp('updated_at').defaultNow().notNull()`.
+
+## Примеры
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsIdColumn, getCmsUpdatedAtColumn } from '@dxtmisha/cms-api'
+
+export const cacheEntries = pgTable('cache_entries', {
+  ...getCmsIdColumn(),
+  ...getCmsUpdatedAtColumn()
+})
+```

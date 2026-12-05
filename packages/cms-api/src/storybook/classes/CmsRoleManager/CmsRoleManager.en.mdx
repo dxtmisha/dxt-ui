@@ -4,13 +4,13 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # CmsRoleManager Class
 
-The `CmsRoleManager` class manages collections of **CMS Role** records bound to the `roles` Drizzle schema in `@dxtmisha/cms-api`. It extends `CmsDbListSystemStatusAbstract<typeof roles, CmsRole, CmsRoleItem>`, wraps query results in `CmsRoleItem` instances sharing the manager's `CmsDbInstance`, and routes query errors through `'cms-role'` (`CMS_ROLE_ERROR_GROUP`).
+The `CmsRoleManager` class manages collections of **CMS Role** records bound to the `roles` Drizzle schema in `@dxtmisha/cms-api`. It extends `CmsDbListCreatedOriginAbstract<typeof roles, CmsRole, CmsRoleItem>`, wraps query results in `CmsRoleItem` instances sharing the manager's `CmsDbInstance`, and routes query errors through `'cms-role'` (`CMS_ROLE_ERROR_GROUP`).
 
 ## Key Features
 
-- **Paginated & Filtered Lists** — inherits chainable `setLimit()`, `setOffset()`, `setSelect()`, `setSystemStatus()`, `setWhereCondition()`, and `addWhereCondition()` alongside `getList()`, `getTotal()`, `hasMore()`, and `getByIds()`.
+- **Paginated & Filtered Lists** — inherits chainable `setLimit()`, `setOffset()`, `setPage()`, `setOrderBy()`, `addOrderBy()`, `setSelect()`, `setSearch()` (across `code`, `name`, `description`), `setSystemStatus()`, `setCreatedOrigin()`, `setWhereCondition()`, `addWhereCondition()`, and `reset()` alongside `getList()`, `getTotal()`, `hasMore()`, and `getByIds()`.
 - **Automatic Item Wrapping** — converts selected rows into `CmsRoleItem` instances wired to the manager's `CmsDbInstance`.
-- **Enriched Async JSON Serialization** — inherits `toJSON()`, `toJSONString()`, `toJSONByIds()`, and `toJSONStringByIds()`, resolving each `CmsRoleItem`'s optional `createdOriginData` and assigned `permissions` (`CmsRoleJson[]`).
+- **Enriched Async JSON & API Envelopes** — inherits `toJSON()`, `toJSONList()`, `toJSONString()`, `toJSONByIds()`, and `toJSONStringByIds()`, resolving each `CmsRoleItem`'s optional `createdOriginData` and assigned `permissions` (`CmsRoleJson[]`).
 - **SSR-Safe Database Injection** — defaults to `useCmsDb().cmsDbInstance` (`ServerStorage`) when no custom `CmsDbInstance` is passed.
 
 ## Constructor
@@ -42,6 +42,6 @@ const json = await manager.toJSONByIds([2, 3])
 ## Inherited API
 
 - **Query Methods**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`.
-- **Serialization Methods**: `toJSON()`, `toJSONString()`, `toJSONByIds(ids?)`, `toJSONStringByIds(ids?)`.
-- **Configuration Getters**: `getLimit()`, `getOffset()`, `getSelect()`, `getSystemStatus()`, `getWhereCondition()`.
-- **Configuration Setters**: `setLimit(limit?)`, `setOffset(offset?)`, `setSelect(select?)`, `setSystemStatus(status?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`.
+- **Serialization Methods**: `toJSON()`, `toJSONList()`, `toJSONString()`, `toJSONByIds(ids?)`, `toJSONStringByIds(ids?)`.
+- **Configuration Getters**: `getLimit()`, `getOffset()`, `getPage()`, `getOrderBy()`, `getSelect()`, `getSearch()`, `getSystemStatus()`, `getCreatedOrigin()`, `getWhereCondition()`.
+- **Configuration Setters**: `setLimit(limit?)`, `setOffset(offset?)`, `setPage(page?, limit?)`, `nextPage(step?)`, `prevPage(step?)`, `setOrderBy(orderBy?)`, `addOrderBy(orderBy?)`, `setSelect(select?)`, `setSearch(search?)`, `setSystemStatus(status?)`, `setCreatedOrigin(code?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`, `reset()`.

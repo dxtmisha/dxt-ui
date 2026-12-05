@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/getCmsMetadataColumn - Cột JSONB Metadata'/>
+
+# `getCmsMetadataColumn`
+
+Trả về định nghĩa cột JSONB `metadata` tiêu chuẩn (`jsonb('metadata').$type<TMetadata>().notNull().default({} as TMetadata)`) với kiểu dữ liệu generic chặt chẽ cho bảng PostgreSQL trong CMS.
+
+**Tham số:** Không có.
+
+### Ràng buộc Generic (Generic Constraints)
+- `TMetadata extends Record<string, unknown> = Record<string, unknown>` — Cấu trúc dữ liệu metadata lưu trong cột JSONB.
+
+**Trả về:** Bản đồ cột Drizzle gồm:
+- `metadata` — Cột JSONB bắt buộc với giá trị mặc định `{}`.
+
+## Ví dụ
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsBaseColumns, getCmsMetadataColumn } from '@dxtmisha/cms-api'
+
+interface PostMeta extends Record<string, unknown> {
+  locale: string
+}
+
+export const posts = pgTable('posts', {
+  ...getCmsBaseColumns(),
+  ...getCmsMetadataColumn<PostMeta>()
+})
+```

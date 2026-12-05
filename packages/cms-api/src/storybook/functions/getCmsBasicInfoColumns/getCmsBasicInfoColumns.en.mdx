@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/getCmsBasicInfoColumns - Name and Description Columns'/>
+
+# `getCmsBasicInfoColumns`
+
+Composes and returns the standard `name` and `description` column definitions for CMS PostgreSQL tables by combining `getCmsNameColumn()` and `getCmsDescriptionColumn()`. Matches the field contract expected by `CmsDbBasicInfoAbstract` (`name: string`, `description: string | null`).
+
+**Parameters:** None.
+
+**Returns:** Drizzle column map containing:
+- `name` — Required non-null `text('name').notNull()` via `getCmsNameColumn()`.
+- `description` — Optional nullable `text('description')` via `getCmsDescriptionColumn()`.
+
+## Examples
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsBaseColumns, getCmsBasicInfoColumns } from '@dxtmisha/cms-api'
+
+export const categories = pgTable('categories', {
+  ...getCmsBaseColumns(),
+  ...getCmsBasicInfoColumns()
+})
+```

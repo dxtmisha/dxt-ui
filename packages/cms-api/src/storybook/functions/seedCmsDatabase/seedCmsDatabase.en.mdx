@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/seedCmsDatabase - Full CMS Database Seeding'/>
+
+# `seedCmsDatabase`
+
+Orchestrates idempotent initialization of all core CMS records in strict dependency order: created origins (`seedCmsCreatedOrigins`), permissions (`seedCmsPermissions`), roles with role-permission links (`seedCmsRoles`), and the default administrator user with role links (`seedCmsAdminUser`).
+
+**Parameters:**
+- `database: CmsDbExecutor` — Typed Drizzle database instance or active transaction executor.
+
+**Returns:** `Promise<CmsSeedResult>` — Structured object containing persisted `createdOrigins`, `permissions`, `roles`, and `adminUser` (without `passwordHash`).
+
+## Examples
+
+```typescript
+import { seedCmsDatabase } from '@dxtmisha/cms-api'
+
+const result = await db.transaction(async (tx) => {
+  return await seedCmsDatabase(tx)
+})
+```

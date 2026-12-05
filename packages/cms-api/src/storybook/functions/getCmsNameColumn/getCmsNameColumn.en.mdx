@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/getCmsNameColumn - Required Name Column'/>
+
+# `getCmsNameColumn`
+
+Returns the standard required `name` text column definition (`text('name').notNull()`) for CMS PostgreSQL tables.
+
+**Parameters:** None.
+
+**Returns:** Drizzle column map containing:
+- `name` — Required non-null `text('name').notNull()`.
+
+## Examples
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsBaseColumns, getCmsNameColumn } from '@dxtmisha/cms-api'
+
+export const groups = pgTable('groups', {
+  ...getCmsBaseColumns(),
+  ...getCmsNameColumn()
+})
+```

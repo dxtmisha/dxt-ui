@@ -1,0 +1,48 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/seedCmsRelationByCode - Idempotent Relation Seeding by Code'/>
+
+# `seedCmsRelationByCode`
+
+Idempotently links source entity identifiers (`sourceId`) with code-indexed target records (`code`) through a many-to-many junction table in PostgreSQL. Resolves junction column property keys via `toColumnKey`, fetches matching target record IDs in one batch query, deduplicates pairs, and inserts links with `onConflictDoNothing({ target: [sourceColumn, targetColumn] })`.
+
+## How it works
+
+1. Extracts and deduplicates all `targetCodes` from `options.links`; returns early if no codes are provided.
+2. Resolves the TypeScript property keys of `sourceColumn` and `targetColumn` on `relationTable` via `toColumnKey`, exiting safely if either column does not belong to `relationTable`.
+3. Queries `targetTable` once using `inArray(targetTable.code, targetCodes)` to map each `code` to its numeric `id`.
+4. Builds deduplicated junction row objects (skipping unresolved target codes) and executes a single batch `.insert(relationTable).values(rows).onConflictDoNothing({ target: [sourceColumn, targetColumn] })`.
+
+**Parameters:**
+- `database: CmsDbExecutor` — Typed Drizzle database instance or active transaction executor.
+- `options: CmsSeedRelationByCodeOptions<TRelationTable, TTargetTable>` — Relation seeding configuration:
+  - `relationTable: TRelationTable` — Junction relation table schema.
+  - `sourceColumn: PgColumn` — Source entity ID column defined on `relationTable`.
+  - `targetColumn: PgColumn` — Target entity ID column defined on `relationTable`.
+  - `targetTable: TTargetTable` — Target entity table exposing `id` and `code` columns.
+  - `links: readonly CmsSeedRelationByCodeLink[]` — List of link entries pairing `sourceId: number` with `targetCodes: readonly string[]`.
+
+### Generic Constraints
+- `TRelationTable extends PgTable = PgTable` — Junction table schema extending Drizzle `PgTable`.
+- `TTargetTable extends CmsDbCodeTable = CmsDbCodeTable` — Target entity table schema exposing `id` and unique `code` columns.
+
+**Returns:** `Promise<void>` — Resolves once all valid relation rows are inserted or ignored on conflict.
+
+## Examples
+
+```typescript
+import { seedCmsRelationByCode } from '@dxtmisha/cms-api'
+
+await db.transaction(async (tx) => {
+  await seedCmsRelationByCode(tx, {
+    relationTable: rolePermissions,
+    sourceColumn: rolePermissions.roleId,
+    targetColumn: rolePermissions.permissionId,
+    targetTable: permissions,
+    links: [
+      { sourceId: adminRole.id, targetCodes: ['users:read', 'users:write'] },
+      { sourceId: viewerRole.id, targetCodes: ['users:read'] }
+    ]
+  })
+})
+```

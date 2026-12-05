@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/getCmsSystemStatusColumn - Cột trạng thái hệ thống'/>
+
+# `getCmsSystemStatusColumn`
+
+Trả về định nghĩa cột trạng thái hệ thống `systemStatus` tiêu chuẩn (`text('system_status').$type<CmsSystemStatus>().notNull().default(CmsSystemStatus.active)`) cho bảng PostgreSQL trong CMS hỗ trợ vòng đời trạng thái (`'active'`, `'blocked'`, `'deleted'`).
+
+**Tham số:** Không có.
+
+**Trả về:** Bản đồ cột Drizzle gồm:
+- `systemStatus` — Cột trạng thái bắt buộc có kiểu `CmsSystemStatus`, mặc định `CmsSystemStatus.active`.
+
+## Ví dụ
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsIdColumn, getCmsSystemStatusColumn } from '@dxtmisha/cms-api'
+
+export const items = pgTable('items', {
+  ...getCmsIdColumn(),
+  ...getCmsSystemStatusColumn()
+})
+```

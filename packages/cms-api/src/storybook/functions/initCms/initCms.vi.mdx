@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/initCms - Khởi tạo hạ tầng lõi CMS'/>
+
+# `initCms`
+
+Khởi tạo hạ tầng vận hành cốt lõi của CMS theo đúng trình tự khởi động: đăng ký bảng mã lỗi CMS qua `registerCmsErrorCauses`, áp dụng cấu hình bộ xử lý mật khẩu tùy chỉnh (`CmsPassword.init`) và chuỗi kết nối CSDL (`useCmsDb().setCmsDbConnectionString`), sau đó khởi tạo bất biến các bản ghi mặc định bằng `seedCmsDatabase`.
+
+## Cách thức hoạt động
+
+1. Gọi `registerCmsErrorCauses(options.errorCenter, options.causes)` để các mô tả lỗi có cấu trúc sẵn sàng trước khi kiểm tra kết nối DB.
+2. Khi có `options.password`, cấu hình các hàm băm/xác thực mật khẩu tùy chỉnh qua `CmsPassword.init(options.password.hash, options.password.verify)`.
+3. Khi có `options.connectionString`, cập nhật URI kết nối dùng chung qua `useCmsDb().setCmsDbConnectionString(options.connectionString)`.
+4. Dùng `options.database` nếu được truyền hoặc lấy kết nối dùng chung qua `useCmsDb().getCmsDb()`, rồi thực thi `await seedCmsDatabase(database)`.
+
+**Tham số:**
+- `options?: CmsInitOptions` — Cấu hình khởi tạo tùy chọn:
+  - `connectionString?: string` — Chuỗi kết nối PostgreSQL truyền cho `useCmsDb().setCmsDbConnectionString()`.
+  - `database?: CmsDbExecutor` — Thực thể Drizzle database đã định kiểu hoặc transaction executor đang hoạt động (mặc định `useCmsDb().getCmsDb()`).
+  - `errorCenter?: ErrorCenterInstance` — Thực thể `ErrorCenter` đích để đăng ký các nguyên nhân lỗi CMS.
+  - `causes?: ErrorCenterCauseList` — Danh sách mô tả lỗi tùy chỉnh.
+  - `password?: CmsPasswordInitOptions` — Tùy chọn cấu hình bộ xử lý mật khẩu:
+    - `hash?: CmsPasswordHashListener` — Hàm callback băm mật khẩu tùy chỉnh.
+    - `verify?: CmsPasswordVerifyListener` — Hàm callback xác thực mật khẩu tùy chỉnh.
+
+**Trả về:** `Promise<CmsSeedResult>` — Đối tượng kết quả gồm `createdOrigins`, `permissions`, `roles` và `adminUser`.
+
+## Ví dụ
+
+```typescript
+import argon2 from 'argon2'
+import { initCms } from '@dxtmisha/cms-api'
+
+// Khởi tạo với chuỗi kết nối và bộ băm mật khẩu Argon2 tùy chỉnh
+const result = await initCms({
+  connectionString: process.env.DATABASE_URL,
+  password: {
+    hash: password => argon2.hash(password),
+    verify: (password, hash) => argon2.verify(hash, password)
+  }
+})
+```

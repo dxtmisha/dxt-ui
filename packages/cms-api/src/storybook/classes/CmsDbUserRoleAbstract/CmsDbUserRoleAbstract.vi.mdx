@@ -1,0 +1,67 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbUserRoleAbstract - Quản lý vai trò người dùng (Abstract)'/>
+
+# Lớp CmsDbUserRoleAbstract
+
+Lớp `CmsDbUserRoleAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` trong `@dxtmisha/cms-api`, cung cấp cơ chế tải và lưu bộ nhớ đệm các vai trò người dùng qua bảng liên kết `userRoles`, kiểm tra vai trò (`hasRole`), truy xuất bản sao dữ liệu `CmsRole` (`getRoleData`) và tuần tự hóa JSON kèm thuộc tính `roles`.
+
+## Các tính năng chính
+
+- **Tải và lưu bộ nhớ đệm vai trò (`getRoleItems`)** — truy vấn các vai trò liên kết qua `userRoles` bằng `this.getRelation().getItems()` với khóa `'roles'`, trả về `CmsRoleItem[]` và lưu đệm theo từng thể hiện và ID.
+- **Truy xuất bản sao an toàn (`getRoleData`)** — ánh xạ các thể hiện `CmsRoleItem` đã lưu đệm thành mảng bản sao `CmsRole[]` mà không phát sinh truy vấn CSDL bổ sung.
+- **Kiểm tra vai trò đã chuẩn hóa (`hasRole`)** — chuẩn hóa mã vai trò qua `CmsVerification.normalizeCode(roleCode, false)` và trả về `false` ngay lập tức không truy vấn CSDL khi mã không hợp lệ.
+- **Tuần tự hóa JSON mở rộng (`toJSON`)** — mở rộng `super.toJSON()` bằng cách đính kèm `roles: CmsRoleJson[]` (mỗi phần tử được giải quyết qua `roleItem.toJSON()` gồm các quyền và `createdOriginData` tùy chọn).
+
+## Các phương thức
+
+### Các phương thức công khai
+
+#### `hasRole`
+
+Kiểm tra xem vai trò với mã đã chuẩn hóa có được gán cho bản ghi người dùng hiện tại hay không.
+
+**Tham số:**
+- `roleCode: string` — Mã vai trò duy nhất.
+
+**Trả về:** `Promise<boolean>` — `true` nếu vai trò đã được gán, ngược lại là `false`.
+
+```typescript
+const isAdmin = await userItem.hasRole('  admin  ')
+```
+
+#### `getRoleData`
+
+Tải (hoặc đọc từ bộ nhớ đệm) và trả về mảng bản sao nông các bản ghi `CmsRole` được gán cho người dùng.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<CmsRole[]>` — Mảng bản sao bản ghi vai trò đã gán.
+
+```typescript
+const roles = await userItem.getRoleData()
+```
+
+#### `getRoleItems`
+
+Tải (hoặc trả về từ bộ nhớ đệm) danh sách các thể hiện `CmsRoleItem` được liên kết với người dùng qua `userRoles`.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<CmsRoleItem[]>` — Danh sách thể hiện `CmsRoleItem` đã lưu đệm hoặc mới tải.
+
+```typescript
+const roleItems = await userItem.getRoleItems()
+```
+
+#### `toJSON`
+
+Trả về đối tượng JSON của bản ghi (bao gồm `createdOriginData` tùy chọn) được bổ sung `roles: CmsRoleJson[]`, hoặc `undefined` khi chưa có dữ liệu bản ghi.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<(CmsDbCreatedOriginJson<TData> & { roles: CmsRoleJson[] }) | undefined>` — Bản chụp JSON mở rộng hoặc `undefined`.
+
+```typescript
+const json = await userItem.toJSON()
+```

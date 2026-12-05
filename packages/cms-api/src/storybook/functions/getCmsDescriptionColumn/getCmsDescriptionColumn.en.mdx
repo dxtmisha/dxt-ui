@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/getCmsDescriptionColumn - Nullable Description Column'/>
+
+# `getCmsDescriptionColumn`
+
+Returns the standard optional `description` text column definition (`text('description')`) for CMS PostgreSQL tables.
+
+**Parameters:** None.
+
+**Returns:** Drizzle column map containing:
+- `description` — Nullable text column `text('description')`.
+
+## Examples
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsBaseColumns, getCmsDescriptionColumn } from '@dxtmisha/cms-api'
+
+export const tags = pgTable('tags', {
+  ...getCmsBaseColumns(),
+  ...getCmsDescriptionColumn()
+})
+```

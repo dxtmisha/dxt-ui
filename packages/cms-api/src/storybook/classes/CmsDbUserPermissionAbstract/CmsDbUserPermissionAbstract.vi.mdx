@@ -1,0 +1,81 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbUserPermissionAbstract - Quản lý quyền của người dùng (Abstract)'/>
+
+# Lớp CmsDbUserPermissionAbstract
+
+Lớp `CmsDbUserPermissionAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbUserRoleAbstract<TTable, TData, TFilled>` trong `@dxtmisha/cms-api`, thực hiện tổng hợp, loại bỏ trùng lặp và sắp xếp các quyền được cấp thông qua các vai trò của người dùng, đồng thời cung cấp các hàm kiểm tra RBAC đã chuẩn hóa (`hasPermission`, `hasAnyPermission`, `hasAllPermissions`).
+
+## Các tính năng chính
+
+- **Tổng hợp quyền qua vai trò (`getPermissionItems`)** — đọc `getRoleItems()`, tải song song `getPermissionItems()` của từng vai trò (tận dụng bộ nhớ đệm `CmsDbRelation` của mỗi vai trò), loại bỏ trùng lặp theo `id` và sắp xếp tăng dần theo `id`.
+- **Truy xuất bản sao an toàn (`getPermissionData`)** — ánh xạ danh sách `CmsPermissionItem[]` thành các bản sao nông `CmsPermission[]`.
+- **Bộ phương thức kiểm tra RBAC đầy đủ** — triển khai `hasPermission`, `hasAnyPermission` (`OR`) và `hasAllPermissions` (`AND`) bằng `CmsVerification.normalizeCode` và `CmsVerification.normalizeCodes` mà không truy vấn CSDL khi danh sách rỗng hoặc mã không hợp lệ.
+- **Kiểm tra chặn sớm an toàn** — `hasAnyPermission([])` trả về `false`, `hasAllPermissions([])` trả về `true`, và bất kỳ phần tử không hợp lệ nào trong `hasAllPermissions` sẽ trả về `false` ngay lập tức.
+
+## Các phương thức
+
+### Các phương thức công khai
+
+#### `hasAllPermissions`
+
+Kiểm tra xem người dùng có tất cả các mã quyền được chỉ định thông qua các vai trò đã gán hay không (`AND`). Trả về `true` nếu danh sách rỗng và trả về `false` ngay nếu có bất kỳ mã nào không hợp lệ.
+
+**Tham số:**
+- `permissionCodes: readonly string[]` — Danh sách mã quyền truy cập.
+
+**Trả về:** `Promise<boolean>` — `true` nếu có đầy đủ mọi quyền, ngược lại là `false`.
+
+```typescript
+const canManage = await userItem.hasAllPermissions(['users:read', 'users:update'])
+```
+
+#### `hasAnyPermission`
+
+Kiểm tra xem người dùng có ít nhất một trong các mã quyền được chỉ định thông qua các vai trò đã gán hay không (`OR`). Các phần tử rỗng hoặc không hợp lệ được lọc bỏ qua `CmsVerification.normalizeCodes(..., false, true)`.
+
+**Tham số:**
+- `permissionCodes: readonly string[]` — Danh sách mã quyền truy cập.
+
+**Trả về:** `Promise<boolean>` — `true` nếu có ít nhất một quyền hợp lệ, ngược lại là `false`.
+
+```typescript
+const canEdit = await userItem.hasAnyPermission(['posts:update', 'posts:publish'])
+```
+
+#### `hasPermission`
+
+Kiểm tra xem người dùng có quyền truy cập với mã chỉ định thông qua bất kỳ vai trò nào được gán hay không.
+
+**Tham số:**
+- `permissionCode: string` — Mã quyền truy cập.
+
+**Trả về:** `Promise<boolean>` — `true` nếu quyền được cấp, ngược lại là `false`.
+
+```typescript
+const canRead = await userItem.hasPermission('users:read')
+```
+
+#### `getPermissionData`
+
+Tải (hoặc đọc qua bộ nhớ đệm liên kết vai trò) và trả về danh sách bản sao nông các bản ghi `CmsPermission` được sắp xếp theo ID.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<CmsPermission[]>` — Danh sách bản sao quyền không trùng lặp, sắp xếp theo ID.
+
+```typescript
+const permissions = await userItem.getPermissionData()
+```
+
+#### `getPermissionItems`
+
+Tải (hoặc đọc qua bộ nhớ đệm liên kết vai trò) danh sách các thể hiện `CmsPermissionItem` không trùng lặp được cấp qua mọi vai trò đã gán, sắp xếp tăng dần theo ID.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<CmsPermissionItem[]>` — Danh sách thể hiện `CmsPermissionItem` đã khử trùng lặp và sắp xếp.
+
+```typescript
+const permissionItems = await userItem.getPermissionItems()
+```

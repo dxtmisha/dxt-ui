@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/registerCmsErrorCauses - Error Cause Registration'/>
+
+# `registerCmsErrorCauses`
+
+Registers CMS domain error cause definitions (`code`, `group`, `label`, `message`) into the target `ErrorCenterInstance` without overwriting previously registered entries. Checks `errorCenter.has(cause.code, cause.group)` before calling `errorCenter.add(cause)`, making repeated initialization idempotent and allowing applications to customize messages prior to registration.
+
+**Parameters:**
+- `errorCenter: ErrorCenterInstance = ErrorCenter.getItem()` — Target `ErrorCenterInstance` (defaults to the global `ErrorCenter` singleton).
+- `causes: ErrorCenterCauseList = cmsErrorCauseList` — List of error cause definitions to register (defaults to the combined CMS error causes across created origins, DB operations, permissions, roles, users, and verification).
+
+**Returns:** `void`
+
+## Examples
+
+```typescript
+import { ErrorCenterInstance } from '@dxtmisha/functional-basic'
+import { registerCmsErrorCauses } from '@dxtmisha/cms-api'
+
+// Register all default CMS error causes in the global ErrorCenter
+registerCmsErrorCauses()
+
+// Or register inside an isolated ErrorCenterInstance
+const customCenter = new ErrorCenterInstance()
+registerCmsErrorCauses(customCenter)
+```

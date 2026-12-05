@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/getCmsIdColumn - Primary Key ID Column'/>
+
+# `getCmsIdColumn`
+
+Returns the standard `id` auto-incrementing primary key column definition (`serial('id').primaryKey()`) for CMS PostgreSQL tables.
+
+**Parameters:** None.
+
+**Returns:** Drizzle column map containing:
+- `id` — Primary key `serial('id').primaryKey()`.
+
+## Examples
+
+```typescript
+import { pgTable, text } from 'drizzle-orm/pg-core'
+import { getCmsIdColumn } from '@dxtmisha/cms-api'
+
+export const logs = pgTable('logs', {
+  ...getCmsIdColumn(),
+  message: text('message').notNull()
+})
+```

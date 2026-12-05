@@ -1,0 +1,91 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbListCreatedOriginAbstract - Created Origin List Filter (Abstract)'/>
+
+# CmsDbListCreatedOriginAbstract Class
+
+The `CmsDbListCreatedOriginAbstract` class is an **Abstract Base Class** extending `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` in `@dxtmisha/cms-api` that adds normalized `createdOrigin` code filtering for CMS entity list managers whose items extend `CmsDbCreatedOriginAbstract`.
+
+## Key Features
+
+- **Normalized Origin Filter State** — normalizes incoming codes via `CmsVerification.normalizeCode(createdOrigin, false)` and clears empty or invalid inputs to `undefined`.
+- **Safe Table Column Guard** — checks whether `this.getBaseTable().createdOrigin` exists before generating equality predicates.
+- **Composable WHERE & Reset** — overrides `getWhereCondition()` via `combineWhereConditions()` to combine `super.getWhereCondition()` (base `WHERE`, `search`, and `systemStatus`) with `getCreatedOriginCondition()`, and overrides `reset()` to clear `createdOrigin` with all inherited query state.
+
+## Methods
+
+### Public Methods
+
+#### `getCreatedOrigin`
+
+Returns the active normalized `createdOrigin` filter code, or `undefined` when unfiltered.
+
+**Parameters:** None.
+
+**Returns:** `string | undefined` — Active creation origin filter code or `undefined`.
+
+```typescript
+const origin = list.getCreatedOrigin()
+```
+
+#### `getWhereCondition`
+
+Overrides `CmsDbListSystemStatusAbstract.getWhereCondition()` to combine base conditions, `search`, and `systemStatus` with `eq(this.getBaseTable().createdOrigin, this.createdOrigin)` when set.
+
+**Parameters:** None.
+
+**Returns:** `SQL | undefined` — Combined SQL predicate or `undefined`.
+
+```typescript
+const where = list.setCreatedOrigin('seed-admin').getWhereCondition()
+```
+
+#### `setCreatedOrigin`
+
+Sets and normalizes the `createdOrigin` filter code via `CmsVerification.normalizeCode()`, or resets it to `undefined` when empty or invalid.
+
+**Parameters:**
+- `createdOrigin?: string` — Target creation origin code filter.
+
+**Returns:** `this` — Current list instance for method chaining.
+
+```typescript
+const seededItems = await list
+  .setCreatedOrigin('seed-admin')
+  .setSystemStatus(CmsSystemStatus.active)
+  .setPage(1, 20)
+  .getList()
+```
+
+#### `reset`
+
+Resets the active `createdOrigin` filter to `undefined` and calls `super.reset()` to clear `systemStatus`, `search`, `whereConditions`, `orderBy`, pagination, and column projection.
+
+**Parameters:** None.
+
+**Returns:** `this` — Current list instance for method chaining.
+
+```typescript
+list.reset()
+```
+
+### Protected Hooks
+
+#### `getCreatedOriginCondition`
+
+Builds a Drizzle `eq(...)` predicate for `this.createdOrigin`, or returns `undefined` when unfiltered or when the table has no `createdOrigin` column.
+
+**Parameters:** None.
+
+**Returns:** `SQL | undefined` — SQL equality predicate or `undefined`.
+
+```typescript
+const originPredicate = this.getCreatedOriginCondition()
+```
+
+## Inheritance Hierarchy
+
+- `CmsDbListSearchAbstract<TTable>` — `WHERE` composition and case-insensitive text search.
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Query execution, wrapping, and `toJSONList()` envelopes.
+- `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — `systemStatus` filtering.
+- `CmsDbListCreatedOriginAbstract<TTable, TData, TItem, TListRow>` — `createdOrigin` filtering (`getCreatedOrigin`, `setCreatedOrigin`, `reset`).

@@ -1,0 +1,25 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbListLimitAbstract - Пагинация и лимиты (Abstract)'/>
+
+# Класс CmsDbListLimitAbstract
+
+Класс `CmsDbListLimitAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbListSelectAbstract<TTable>` в `@dxtmisha/cms-api`. Он добавляет управление лимитом (`limit` через `toLimit()`) и смещением (`offset` через `toOffset()`) для постраничной выборки.
+
+## Методы
+
+- `getLimit(): number` — возвращает текущий ограниченный лимит выборки (по умолчанию `20`).
+- `getOffset(): number` — возвращает текущее неотрицательное смещение выборки (по умолчанию `0`).
+- `getPage(): number` — возвращает текущий номер страницы (начиная с `1`), вычисленный из `offset` и `limit`.
+- `setLimit(limit?: number): this` — ограничивает и обновляет лимит выборки (`1..200`, по умолчанию `20` при некорректных значениях или `undefined`).
+- `setOffset(offset?: number): this` — нормализует и обновляет смещение (`>= 0`, по умолчанию `0` при некорректных значениях или `undefined`).
+- `setPage(page?: number, limit?: number): this` — задаёт пагинацию по номеру страницы с `1` (и опциональному `limit`), вычисляя `(page - 1) * limit`.
+- `nextPage(step?: number): this` — переключает пагинацию вперёд на `step` страниц (по умолчанию `1`).
+- `prevPage(step?: number): this` — переключает пагинацию назад на `step` страниц (по умолчанию `1`) с ограничением не ниже `1`.
+- `reset(): this` — сбрасывает `limit` к `20`, `offset` к `0` и очищает проекцию колонок через `super.reset()`.
+
+## Иерархия наследования
+
+- `CmsDbAbstract<TTable>` -> `CmsDbListSelectAbstract<TTable>` — базовая привязка таблицы и проекция колонок (`select`).
+- `CmsDbListLimitAbstract<TTable>` — добавляет пагинацию `limit` и `offset`.
+- `CmsDbListOrderAbstract<TTable>` — расширяет `CmsDbListLimitAbstract` сортировкой SQL `ORDER BY`.

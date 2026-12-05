@@ -23,6 +23,13 @@ export const cmsVerificationErrorCauseList: ErrorCenterCauseList = [
     label: 'Invalid Code',
     message: 'Valid code is required.'
   },
+  // Invalid email address / Некорректный адрес электронной почты
+  {
+    group: CMS_VERIFICATION_ERROR_GROUP,
+    code: 'invalidEmail',
+    label: 'Invalid Email',
+    message: 'Valid email address is required.'
+  },
   // Invalid record identifier / Некорректный идентификатор записи
   {
     group: CMS_VERIFICATION_ERROR_GROUP,
@@ -36,5 +43,12 @@ export const cmsVerificationErrorCauseList: ErrorCenterCauseList = [
     code: 'invalidName',
     label: 'Invalid Name',
     message: 'Valid name is required.'
+  },
+  // Invalid international phone number / Некорректный международный номер телефона
+  {
+    group: CMS_VERIFICATION_ERROR_GROUP,
+    code: 'invalidPhone',
+    label: 'Invalid Phone',
+    message: 'Valid phone number digits are required.'
   }
 ]

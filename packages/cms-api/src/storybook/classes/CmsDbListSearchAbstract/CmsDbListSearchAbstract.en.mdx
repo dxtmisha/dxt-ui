@@ -1,0 +1,106 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbListSearchAbstract - Text Search Filter (Abstract)'/>
+
+# CmsDbListSearchAbstract Class
+
+The `CmsDbListSearchAbstract` class is an **Abstract Base Class** extending `CmsDbListWhereAbstract<TTable>` in `@dxtmisha/cms-api` that adds case-insensitive SQL `ILIKE` text search (`search`) across subclass-defined table columns.
+
+## Key Features
+
+- **Trimmed Search State** — stores `search` separately from explicit `whereConditions`, automatically trimming strings and resetting empty, whitespace-only, or non-string values to `undefined`.
+- **Safe Wildcard Escaping** — escapes SQL `LIKE` wildcards (`%`, `_`, `\`) via `escapeCmsSearchPattern()` before building `OR (col ILIKE '%pattern%')` predicates across `getSearchColumns()`.
+- **Composable WHERE & Reset** — overrides `getWhereCondition()` via `combineWhereConditions()` and `reset()` to clear `search` together with all inherited query state.
+
+## Methods
+
+### Public Methods
+
+#### `getSearch`
+
+Returns the active trimmed search term, or `undefined` when unset.
+
+**Parameters:** None.
+
+**Returns:** `string | undefined` — Active search term or `undefined`.
+
+```typescript
+const query = list.getSearch()
+```
+
+#### `getWhereCondition`
+
+Overrides `CmsDbListWhereAbstract.getWhereCondition()` to combine base `whereConditions` with the SQL `ILIKE` search predicate when `search` and `getSearchColumns()` are non-empty.
+
+**Parameters:** None.
+
+**Returns:** `SQL | undefined` — Combined SQL predicate or `undefined`.
+
+```typescript
+const where = list.setSearch('admin').getWhereCondition()
+```
+
+#### `setSearch`
+
+Sets the search term for list queries (trimmed), or resets it to `undefined` when empty, whitespace-only, or non-string.
+
+**Parameters:**
+- `search?: string` — Search query string.
+
+**Returns:** `this` — Current list instance for method chaining.
+
+```typescript
+const matches = await list
+  .setSearch('operator')
+  .setPage(1, 20)
+  .getList()
+```
+
+#### `reset`
+
+Resets the active search term to `undefined` and delegates to `super.reset()` to clear inherited filters, ordering, pagination, and column projection.
+
+**Parameters:** None.
+
+**Returns:** `this` — Current list instance for method chaining.
+
+```typescript
+list.reset()
+```
+
+### Protected Hooks
+
+#### `getSearchColumns`
+
+Returns the list of Drizzle text columns searched via `ILIKE` when `search` is active. Defaults to `[]` and is overridden by concrete managers.
+
+**Parameters:** None.
+
+**Returns:** `readonly PgColumn[]` — List of searchable Drizzle columns.
+
+```typescript
+protected override getSearchColumns(): readonly PgColumn[] {
+  return [roles.code, roles.name, roles.description]
+}
+```
+
+#### `getSearchCondition`
+
+Builds a case-insensitive SQL `OR (col ILIKE '%pattern%')` predicate for the active `search` term across `getSearchColumns()`.
+
+**Parameters:** None.
+
+**Returns:** `SQL | undefined` — Search SQL predicate or `undefined`.
+
+```typescript
+const searchPredicate = this.getSearchCondition()
+```
+
+## Inheritance Hierarchy
+
+- `CmsDbAbstract<TTable>` — Table binding, `CmsDbInstance` injection, and error handling.
+- `CmsDbListSelectAbstract<TTable>` — Column projection (`select`).
+- `CmsDbListLimitAbstract<TTable>` — Offset/page pagination (`limit`, `offset`, `page`).
+- `CmsDbListOrderAbstract<TTable>` — Composable SQL `ORDER BY` sorting.
+- `CmsDbListWhereAbstract<TTable>` — Composable SQL `WHERE` filtering.
+- `CmsDbListSearchAbstract<TTable>` — Case-insensitive SQL `ILIKE` text search (`search`).

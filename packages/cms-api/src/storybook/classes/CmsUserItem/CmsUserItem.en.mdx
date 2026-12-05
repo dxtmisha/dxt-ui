@@ -1,0 +1,150 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsUserItem - User Entity'/>
+
+# CmsUserItem Class
+
+The `CmsUserItem` class represents a single **CMS User** entity bound to the `users` Drizzle schema in `@dxtmisha/cms-api`. It extends `CmsDbUserPermissionAbstract<typeof users, CmsUserPublic, ...>`, routes operational errors through the `'cms-user'` `ErrorCenter` group (`CMS_USER_ERROR_GROUP`), exposes type-narrowed profile and security getters, and strips `passwordHash` from all public snapshots (`getData()`, `toJSON()`, `toJSONString()`).
+
+## Key Features
+
+- **Draft & Persisted Record Support** — supports empty drafts (`new CmsUserItem()`), partial drafts with optional `passwordHash`, and full database snapshots.
+- **Password Hash Protection** — removes `passwordHash` in `getData()`, `toJSON()`, and `toJSONString()` while preserving draft `passwordHash` for persistence via `processCreateValues()` and exposing `protected getPasswordHash()` for subclasses.
+- **Validated CRUD & Lookups** — adds `loadByEmail(email)` and `loadByUsername(username)` alongside column normalizers and validators (`CmsVerification.normalizeEmail`, `normalizeName`, `normalizePhone`, `normalizeMetadata`, `normalizeOptionalText`) for create and update payloads.
+- **Role & Aggregated Permission Checks** — inherits `hasRole()`, `getRoleItems()`, `getRoleData()`, `hasPermission()`, `hasAnyPermission()`, `hasAllPermissions()`, `getPermissionItems()`, `getPermissionData()`, and async `toJSON()`.
+- **Type-Narrowed Accessors** — narrows all public profile, contact, verification, status, metadata, origin, system status, and timestamp getters inside `if (item.hasId())` checks.
+
+## Constructor
+
+### `new CmsUserItem`
+
+Initializes a user entity wrapper bound to the `users` table.
+
+**Parameters:**
+- `data?: Partial<CmsUser>` — Optional trusted partial or full user record snapshot (may include `passwordHash` for internal creation or subclass verification).
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to `useCmsDb().cmsDbInstance`).
+
+**Returns:** `CmsUserItem` — Entity wrapper instance.
+
+```typescript
+import { CmsUserItem } from '@dxtmisha/cms-api'
+
+const user = new CmsUserItem()
+await user.loadByEmail('admin@example.com')
+
+if (user.hasId()) {
+  const isActive = user.isActive()
+  const canEditUsers = await user.hasPermission('users:update')
+  const json = await user.toJSON()
+}
+```
+
+## Methods
+
+### Profile & Status Getters
+
+- `isActive(): boolean` — Returns `true` when `getStatus() === CmsUserStatus.active` and `getSystemStatus() === CmsSystemStatus.active`.
+- `hasPassword(): boolean` — Returns `true` when a non-empty `passwordHash` is present in the local snapshot.
+- `getAvatar(): string | null | undefined` — Returns the avatar URL or file identifier from the local snapshot.
+- `getBio(): string | null | undefined` — Returns the user's biography or position description.
+- `getEmail(): string | undefined` — Returns the user's email address.
+- `getEmailVerifiedAt(): Date | null | undefined` — Returns the email verification timestamp.
+- `getFirstName(): string | undefined` — Returns the user's first name.
+- `getLastLoginAt(): Date | null | undefined` — Returns the last login timestamp.
+- `getLastName(): string | null | undefined` — Returns the user's last name.
+- `getMetadata(): CmsUserMetadata | undefined` — Returns a shallow-cloned copy of the user's `metadata` object when present.
+- `getMiddleName(): string | null | undefined` — Returns the user's middle name or patronymic.
+- `getPhone(): string | null | undefined` — Returns the normalized E.164 digits-only phone number without `+`.
+- `getPhoneVerifiedAt(): Date | null | undefined` — Returns the phone verification timestamp.
+- `getStatus(): CmsUserStatus | undefined` — Returns the user's account status (`active`, `invited`, `blocked`, `suspended`).
+- `getTwoFactorEnabled(): boolean | undefined` — Returns whether two-factor authentication is enabled.
+- `getUsername(): string | null | undefined` — Returns the user's unique username.
+
+### Public Snapshot & Lookups
+
+#### `getData`
+
+Returns a shallow-cloned public snapshot (`CmsUserPublic`) without `passwordHash` and with a shallow-cloned `metadata` object, or `undefined` when the snapshot is empty.
+
+**Parameters:** None.
+
+**Returns:** `CmsUserPublic | undefined` — Public user snapshot without `passwordHash`, or `undefined`.
+
+```typescript
+const publicUser = user.getData()
+```
+
+#### `setData`
+
+Updates the local snapshot and tracks dirty changes by merging allowed partial `CmsUser` fields (including optional `passwordHash` for DB persistence) while filtering forbidden columns and prototype pollution keys.
+
+**Parameters:**
+- `data?: Partial<CmsUser>` — Partial or full user fields to merge.
+
+**Returns:** `this` — Current `CmsUserItem` instance for method chaining.
+
+```typescript
+await user
+  .setData({ email: 'new@example.com', firstName: 'Alex' })
+  .save()
+```
+
+#### `loadByEmail`
+
+Normalizes and validates `email` (without throwing on invalid email formats) and loads the matching user record from PostgreSQL into the local snapshot. Resets the snapshot without hitting the database if `email` is invalid or empty.
+
+**Parameters:**
+- `email: string` — User email address to look up.
+
+**Returns:** `Promise<this>` — Current `CmsUserItem` instance.
+
+```typescript
+await user.loadByEmail('  ALICE@Example.com  ')
+```
+
+#### `loadByUsername`
+
+Normalizes `username` via `CmsVerification.normalizeOptionalText` and loads the matching user record from PostgreSQL into the local snapshot. Resets the snapshot without hitting the database when empty or whitespace-only.
+
+**Parameters:**
+- `username: string` — Unique username to look up.
+
+**Returns:** `Promise<this>` — Current `CmsUserItem` instance.
+
+```typescript
+await user.loadByUsername('alice')
+```
+
+#### `setPassword`
+
+Hashes a plain-text password via `CmsPassword.hash(password)` and stores the resulting `passwordHash` in the local snapshot and unsaved changes for database persistence.
+
+**Parameters:**
+- `password: string` — Non-empty plain-text password to hash.
+
+**Returns:** `Promise<this>` — Current `CmsUserItem` instance for method chaining.
+
+```typescript
+await user.setPassword('SecretPass123!')
+await user.save()
+```
+
+#### `verifyPassword`
+
+Verifies a plain-text password candidate against the stored `passwordHash` in the local snapshot using `CmsPassword.verify()`. Safely returns `false` when no password hash is stored or the input is invalid.
+
+**Parameters:**
+- `password?: unknown` — Plain-text password candidate.
+
+**Returns:** `Promise<boolean>` — `true` if the password matches the stored hash, otherwise `false`.
+
+```typescript
+const isValid = await user.verifyPassword('SecretPass123!')
+```
+
+## Inherited API
+
+- **Identity & Status**: `hasId()`, `getId()`, `getCreatedOrigin()`, `getCreatedOriginItem()`, `getCreatedOriginData()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `activate()`, `block()`, `softDelete()`, `reset()`.
+- **Database Lifecycle**: `load(id)`, `reload()`, `existsInDatabase()`, `create()`, `update()`, `save()`, `delete()`.
+- **Payload Builders**: `buildCreateValues(input?)`, `buildUpdateValues(input?)`.
+- **Roles & Permissions**: `hasRole(roleCode)`, `getRoleItems()`, `getRoleData()`, `hasPermission(code)`, `hasAnyPermission(codes)`, `hasAllPermissions(codes)`, `getPermissionItems()`, `getPermissionData()`, `toJSON()`, `toJSONString()`.

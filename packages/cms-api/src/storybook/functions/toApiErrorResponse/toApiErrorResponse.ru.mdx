@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/toApiErrorResponse - Нормализация ответа с ошибкой'/>
+
+# `toApiErrorResponse`
+
+Преобразует перехваченное исключение или произвольное значение ошибки в стандартизированный объект `CmsApiErrorResponse` (`{ status: 'error', code, message }`), совместимый с `ApiDataValidation` и `isApiSuccess()` из `@dxtmisha/functional-basic`. Сохраняет доменный код и сообщение из `ErrorCenterError`, извлекает `error.message` из стандартного `Error`, принимает непустые строки напрямую и безопасно маскирует произвольные объекты или пустые значения кодом `'SERVER_ERROR'` и сообщением `'Internal server error'` без утечки стека вызовов и внутренних данных.
+
+**Параметры:**
+- `error?: unknown` — необязательное перехваченное исключение или выброшенное значение.
+
+**Возвращает:** `CmsApiErrorResponse` — нормализованный объект ошибки API:
+- `status: 'error'` — семантический статус ошибки.
+- `code: string | number` — доменный код из `ErrorCenterError` либо `'SERVER_ERROR'`.
+- `message: string` — читаемое сообщение об ошибке либо `'Internal server error'`.
+
+## Примеры
+
+```typescript
+import { ErrorCenterError } from '@dxtmisha/functional-basic'
+import { toApiErrorResponse } from '@dxtmisha/cms-api'
+
+toApiErrorResponse(new ErrorCenterError({ group: 'cms-user', code: 'notFound' }))
+// { status: 'error', code: 'notFound', message: 'notFound' }
+
+toApiErrorResponse(new Error('Database timeout'))
+// { status: 'error', code: 'SERVER_ERROR', message: 'Database timeout' }
+
+toApiErrorResponse()
+// { status: 'error', code: 'SERVER_ERROR', message: 'Internal server error' }
+```

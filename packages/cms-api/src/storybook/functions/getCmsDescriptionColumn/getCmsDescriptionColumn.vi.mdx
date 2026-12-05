@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/getCmsDescriptionColumn - Cột mô tả tùy chọn'/>
+
+# `getCmsDescriptionColumn`
+
+Trả về định nghĩa cột văn bản mô tả tùy chọn `description` tiêu chuẩn (`text('description')`) cho bảng PostgreSQL trong CMS.
+
+**Tham số:** Không có.
+
+**Trả về:** Bản đồ cột Drizzle gồm:
+- `description` — Cột văn bản cho phép null `text('description')`.
+
+## Ví dụ
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsBaseColumns, getCmsDescriptionColumn } from '@dxtmisha/cms-api'
+
+export const tags = pgTable('tags', {
+  ...getCmsBaseColumns(),
+  ...getCmsDescriptionColumn()
+})
+```

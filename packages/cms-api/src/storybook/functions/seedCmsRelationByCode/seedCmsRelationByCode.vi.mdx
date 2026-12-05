@@ -1,0 +1,48 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/seedCmsRelationByCode - Gán liên kết theo mã bất biến'/>
+
+# `seedCmsRelationByCode`
+
+Gán liên kết một cách bất biến (idempotent) giữa mã định danh thực thể nguồn (`sourceId`) và các bản ghi đích theo mã (`code`) thông qua bảng trung gian nhiều-nhiều trong PostgreSQL. Hàm xác định tên thuộc tính cột qua `toColumnKey`, truy vấn hàng loạt ID của bản ghi đích, loại bỏ cặp trùng lặp và chèn dữ liệu bằng `onConflictDoNothing({ target: [sourceColumn, targetColumn] })`.
+
+## Cách thức hoạt động
+
+1. Trích xuất và loại bỏ trùng lặp toàn bộ `targetCodes` từ `options.links`; thoát sớm mà không truy vấn DB nếu danh sách mã rỗng.
+2. Xác định khóa thuộc tính TypeScript của `sourceColumn` và `targetColumn` trên `relationTable` qua `toColumnKey`, thoát an toàn nếu cột không khớp bảng.
+3. Truy vấn `targetTable` một lần bằng `inArray(targetTable.code, targetCodes)` để ánh xạ từng `code` sang `id` số.
+4. Tạo danh sách hàng liên kết đã khử trùng lặp (bỏ qua các mã không tìm thấy) và thực hiện chèn hàng loạt `.insert(relationTable).values(rows).onConflictDoNothing({ target: [sourceColumn, targetColumn] })`.
+
+**Tham số:**
+- `database: CmsDbExecutor` — Thực thể Drizzle database đã định kiểu hoặc transaction executor đang hoạt động.
+- `options: CmsSeedRelationByCodeOptions<TRelationTable, TTargetTable>` — Cấu hình khởi tạo liên kết:
+  - `relationTable: TRelationTable` — Schema của bảng liên kết trung gian.
+  - `sourceColumn: PgColumn` — Cột ID thực thể nguồn trên `relationTable`.
+  - `targetColumn: PgColumn` — Cột ID thực thể đích trên `relationTable`.
+  - `targetTable: TTargetTable` — Schema bảng đích có cột `id` và `code`.
+  - `links: readonly CmsSeedRelationByCodeLink[]` — Danh sách liên kết ghép cặp `sourceId: number` với `targetCodes: readonly string[]`.
+
+### Ràng buộc Generic (Generic Constraints)
+- `TRelationTable extends PgTable = PgTable` — Schema bảng liên kết kế thừa từ Drizzle `PgTable`.
+- `TTargetTable extends CmsDbCodeTable = CmsDbCodeTable` — Schema bảng đích có cột `id` và cột `code` duy nhất.
+
+**Trả về:** `Promise<void>` — Hoàn tất sau khi chèn tất cả liên kết hợp lệ và bỏ qua các xung đột đã tồn tại.
+
+## Ví dụ
+
+```typescript
+import { seedCmsRelationByCode } from '@dxtmisha/cms-api'
+
+await db.transaction(async (tx) => {
+  await seedCmsRelationByCode(tx, {
+    relationTable: rolePermissions,
+    sourceColumn: rolePermissions.roleId,
+    targetColumn: rolePermissions.permissionId,
+    targetTable: permissions,
+    links: [
+      { sourceId: adminRole.id, targetCodes: ['users:read', 'users:write'] },
+      { sourceId: viewerRole.id, targetCodes: ['users:read'] }
+    ]
+  })
+})
+```

@@ -1,0 +1,106 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbListSearchAbstract - Текстовый поиск для списка (Abstract)'/>
+
+# Класс CmsDbListSearchAbstract
+
+Класс `CmsDbListSearchAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbListWhereAbstract<TTable>` в `@dxtmisha/cms-api`. Он добавляет текстовый поиск без учёта регистра SQL `ILIKE` (`search`) по колонкам, заданным в наследнике.
+
+## Ключевые особенности
+
+- **Нормализованное состояние поиска** — хранит `search` отдельно от пользовательских `whereConditions`, автоматически обрезает пробелы и сбрасывает пустые или нестроковые значения в `undefined`.
+- **Безопасное экранирование** — экранирует спецсимволы шаблонов `LIKE` (`%`, `_`, `\`) через `escapeCmsSearchPattern()` перед построением `OR (col ILIKE '%pattern%')` по колонкам из `getSearchColumns()`.
+- **Композиция WHERE и сброс** — переопределяет `getWhereCondition()` через `combineWhereConditions()` и `reset()` для очистки `search` вместе со всем унаследованным состоянием запроса.
+
+## Методы
+
+### Публичные методы
+
+#### `getSearch`
+
+Возвращает активную очищенную строку поиска или `undefined`, если поиск не задан.
+
+**Параметры:** нет.
+
+**Возвращает:** `string | undefined` — активная строка поиска или `undefined`.
+
+```typescript
+const query = list.getSearch()
+```
+
+#### `getWhereCondition`
+
+Переопределяет `CmsDbListWhereAbstract.getWhereCondition()`, объединяя базовые `whereConditions` с предикатом `ILIKE`, если `search` и `getSearchColumns()` не пусты.
+
+**Параметры:** нет.
+
+**Возвращает:** `SQL | undefined` — объединённый SQL-предикат или `undefined`.
+
+```typescript
+const where = list.setSearch('admin').getWhereCondition()
+```
+
+#### `setSearch`
+
+Устанавливает строку поиска (с удалением крайних пробелов) или сбрасывает её в `undefined`, если строка пустая, состоит из пробелов или не является строкой.
+
+**Параметры:**
+- `search?: string` — строка поискового запроса.
+
+**Возвращает:** `this` — текущий экземпляр списка для цепочки вызовов.
+
+```typescript
+const matches = await list
+  .setSearch('operator')
+  .setPage(1, 20)
+  .getList()
+```
+
+#### `reset`
+
+Сбрасывает активный поиск в `undefined` и вызывает `super.reset()` для очистки унаследованных фильтров, сортировки, пагинации и проекции колонок.
+
+**Параметры:** нет.
+
+**Возвращает:** `this` — текущий экземпляр списка для цепочки вызовов.
+
+```typescript
+list.reset()
+```
+
+### Защищённые хуки
+
+#### `getSearchColumns`
+
+Возвращает список текстовых колонок Drizzle для поиска через `ILIKE` при активном `search`. По умолчанию возвращает `[]` и переопределяется в менеджерах таблиц.
+
+**Параметры:** нет.
+
+**Возвращает:** `readonly PgColumn[]` — список колонок для поиска.
+
+```typescript
+protected override getSearchColumns(): readonly PgColumn[] {
+  return [roles.code, roles.name, roles.description]
+}
+```
+
+#### `getSearchCondition`
+
+Формирует SQL-условие `OR (col ILIKE '%pattern%')` без учёта регистра для активного `search` по колонкам из `getSearchColumns()`.
+
+**Параметры:** нет.
+
+**Возвращает:** `SQL | undefined` — SQL-предикат поиска или `undefined`.
+
+```typescript
+const searchPredicate = this.getSearchCondition()
+```
+
+## Иерархия наследования
+
+- `CmsDbAbstract<TTable>` — привязка таблицы, внедрение `CmsDbInstance` и обработка ошибок.
+- `CmsDbListSelectAbstract<TTable>` — проекция колонок (`select`).
+- `CmsDbListLimitAbstract<TTable>` — пагинация (`limit`, `offset`, `page`).
+- `CmsDbListOrderAbstract<TTable>` — композиция SQL `ORDER BY`.
+- `CmsDbListWhereAbstract<TTable>` — композиция SQL `WHERE`.
+- `CmsDbListSearchAbstract<TTable>` — текстовый поиск SQL `ILIKE` (`search`).

@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/getCmsCreatedOriginColumn - Колонка источника создания записи'/>
+
+# `getCmsCreatedOriginColumn`
+
+Возвращает стандартное определение nullable-колонки внешнего ключа `createdOrigin`, ссылающейся на `createdOrigins.code` (`onUpdate: 'cascade'`, `onDelete: 'set null'`), для PostgreSQL-таблиц CMS с поддержкой `CmsDbCreatedOriginAbstract`. Использует отложенную ссылку (`() => createdOrigins.code`) для безопасного порядка инициализации схем.
+
+**Параметры:** нет.
+
+**Возвращает:** объект определений колонок Drizzle со свойством:
+- `createdOrigin` — необязательная текстовая колонка `text('created_origin')` со ссылкой на `created_origins.code`.
+
+## Примеры
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsBaseColumns, getCmsCreatedOriginColumn } from '@dxtmisha/cms-api'
+
+export const posts = pgTable('posts', {
+  ...getCmsBaseColumns(),
+  ...getCmsCreatedOriginColumn()
+})
+```

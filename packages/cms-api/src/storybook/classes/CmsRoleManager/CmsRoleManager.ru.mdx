@@ -4,13 +4,13 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс CmsRoleManager
 
-Класс `CmsRoleManager` управляет коллекциями записей **ролей CMS**, привязанными к схеме Drizzle `roles` в `@dxtmisha/cms-api`. Он наследует `CmsDbListSystemStatusAbstract<typeof roles, CmsRole, CmsRoleItem>`, оборачивает результаты выборки в экземпляры `CmsRoleItem` с тем же `CmsDbInstance` и маршрутизирует ошибки запросов в группу `'cms-role'` (`CMS_ROLE_ERROR_GROUP`).
+Класс `CmsRoleManager` управляет коллекциями записей **ролей CMS**, привязанными к схеме Drizzle `roles` в `@dxtmisha/cms-api`. Он наследует `CmsDbListCreatedOriginAbstract<typeof roles, CmsRole, CmsRoleItem>`, оборачивает результаты выборки в экземпляры `CmsRoleItem` с тем же `CmsDbInstance` и маршрутизирует ошибки запросов в группу `'cms-role'` (`CMS_ROLE_ERROR_GROUP`).
 
 ## Ключевые особенности
 
-- **Пагинация и фильтрация списков** — наследует цепочечные `setLimit()`, `setOffset()`, `setSelect()`, `setSystemStatus()`, `setWhereCondition()` и `addWhereCondition()`, а также `getList()`, `getTotal()`, `hasMore()` и `getByIds()`.
+- **Пагинация и фильтрация списков** — наследует цепочечные `setLimit()`, `setOffset()`, `setPage()`, `setOrderBy()`, `addOrderBy()`, `setSelect()`, `setSearch()` (по полям `code`, `name`, `description`), `setSystemStatus()`, `setCreatedOrigin()`, `setWhereCondition()`, `addWhereCondition()` и `reset()`, а также `getList()`, `getTotal()`, `hasMore()` и `getByIds()`.
 - **Автоматическое оборачивание записей** — преобразует выбранные строки в экземпляры `CmsRoleItem`, привязанные к `CmsDbInstance` менеджера.
-- **Обогащённая асинхронная JSON-сериализация** — наследует `toJSON()`, `toJSONString()`, `toJSONByIds()` и `toJSONStringByIds()`, включая необязательный `createdOriginData` и назначенные права `permissions` каждого `CmsRoleItem` (`CmsRoleJson[]`).
+- **Обогащённая асинхронная JSON-сериализация и API-ответы** — наследует `toJSON()`, `toJSONList()`, `toJSONString()`, `toJSONByIds()` и `toJSONStringByIds()`, включая необязательный `createdOriginData` и назначенные права `permissions` каждого `CmsRoleItem` (`CmsRoleJson[]`).
 - **SSR-безопасное внедрение БД** — по умолчанию использует `useCmsDb().cmsDbInstance` (`ServerStorage`), если пользовательский `CmsDbInstance` не передан.
 
 ## Конструктор
@@ -42,6 +42,6 @@ const json = await manager.toJSONByIds([2, 3])
 ## Унаследованный API
 
 - **Методы выборки**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`.
-- **Методы сериализации**: `toJSON()`, `toJSONString()`, `toJSONByIds(ids?)`, `toJSONStringByIds(ids?)`.
-- **Геттеры конфигурации**: `getLimit()`, `getOffset()`, `getSelect()`, `getSystemStatus()`, `getWhereCondition()`.
-- **Сеттеры конфигурации**: `setLimit(limit?)`, `setOffset(offset?)`, `setSelect(select?)`, `setSystemStatus(status?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`.
+- **Методы сериализации**: `toJSON()`, `toJSONList()`, `toJSONString()`, `toJSONByIds(ids?)`, `toJSONStringByIds(ids?)`.
+- **Геттеры конфигурации**: `getLimit()`, `getOffset()`, `getPage()`, `getOrderBy()`, `getSelect()`, `getSearch()`, `getSystemStatus()`, `getCreatedOrigin()`, `getWhereCondition()`.
+- **Сеттеры конфигурации**: `setLimit(limit?)`, `setOffset(offset?)`, `setPage(page?, limit?)`, `nextPage(step?)`, `prevPage(step?)`, `setOrderBy(orderBy?)`, `addOrderBy(orderBy?)`, `setSelect(select?)`, `setSearch(search?)`, `setSystemStatus(status?)`, `setCreatedOrigin(code?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`, `reset()`.

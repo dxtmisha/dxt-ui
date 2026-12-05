@@ -1,0 +1,20 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/seedCmsPermissions - Инициализация прав доступа'/>
+
+# `seedCmsPermissions`
+
+Идемпотентно добавляет стандартные права доступа CMS (`CMS_DEFAULT_PERMISSIONS`) в таблицу `permissions` через `seedCmsByCode` и возвращает сохранённые записи.
+
+**Параметры:**
+- `database: CmsDbExecutor` — типизированный экземпляр базы данных Drizzle или активная транзакция.
+
+**Возвращает:** `Promise<CmsPermission[]>` — список сохранённых записей прав доступа.
+
+## Примеры
+
+```typescript
+import { seedCmsPermissions } from '@dxtmisha/cms-api'
+
+const permissionRows = await seedCmsPermissions(db)
+```

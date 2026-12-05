@@ -1,0 +1,20 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/seedCmsCreatedOrigins - Инициализация источников создания'/>
+
+# `seedCmsCreatedOrigins`
+
+Идемпотентно добавляет стандартные источники создания записей CMS (`CMS_DEFAULT_CREATED_ORIGINS`: `system`, `admin`, `user`, `web`, `api`) в таблицу `created_origins` через `seedCmsByCode` и возвращает сохранённые строки.
+
+**Параметры:**
+- `database: CmsDbExecutor` — типизированный экземпляр базы данных Drizzle или активная транзакция.
+
+**Возвращает:** `Promise<CmsCreatedOrigin[]>` — список сохранённых записей источников создания.
+
+## Примеры
+
+```typescript
+import { seedCmsCreatedOrigins } from '@dxtmisha/cms-api'
+
+const origins = await seedCmsCreatedOrigins(db)
+```

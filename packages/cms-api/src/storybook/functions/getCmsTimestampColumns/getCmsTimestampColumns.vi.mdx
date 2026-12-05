@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/getCmsTimestampColumns - Các cột dấu thời gian'/>
+
+# `getCmsTimestampColumns`
+
+Tổng hợp và trả về định nghĩa hai cột dấu thời gian tiêu chuẩn `createdAt` và `updatedAt` cho bảng PostgreSQL trong CMS bằng cách kết hợp `getCmsCreatedAtColumn()` và `getCmsUpdatedAtColumn()`.
+
+**Tham số:** Không có.
+
+**Trả về:** Bản đồ cột Drizzle gồm:
+- `createdAt` — `timestamp('created_at').defaultNow().notNull()` từ `getCmsCreatedAtColumn()`.
+- `updatedAt` — `timestamp('updated_at').defaultNow().notNull()` từ `getCmsUpdatedAtColumn()`.
+
+## Ví dụ
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsIdColumn, getCmsTimestampColumns } from '@dxtmisha/cms-api'
+
+export const sessions = pgTable('sessions', {
+  ...getCmsIdColumn(),
+  ...getCmsTimestampColumns()
+})
+```

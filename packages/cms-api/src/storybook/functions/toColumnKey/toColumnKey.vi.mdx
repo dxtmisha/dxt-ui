@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/toColumnKey - Khóa thuộc tính cột bảng Drizzle'/>
+
+# `toColumnKey`
+
+Trả về tên thuộc tính TypeScript của một `PgColumn` được định nghĩa trên schema bảng Drizzle PostgreSQL `PgTable`. Hàm ưu tiên khớp theo tham chiếu cột trực tiếp và dự phòng theo tên cột SQL (`name`), giúp tra cứu ổn định cả với các bản sao cột và proxy bảng `alias()` của Drizzle.
+
+**Tham số:**
+- `table: PgTable` — Schema bảng Drizzle PostgreSQL cần kiểm tra.
+- `targetColumn: PgColumn` — Tham chiếu cột cần tìm tên thuộc tính TypeScript.
+
+**Trả về:** `string | undefined` — Tên thuộc tính TypeScript của cột tương ứng trong bảng, hoặc `undefined` nếu không tìm thấy.
+
+## Ví dụ
+
+```typescript
+import { alias, integer, pgTable } from 'drizzle-orm/pg-core'
+import { toColumnKey } from '@dxtmisha/cms-api'
+
+const rolePermissions = pgTable('role_permissions', {
+  roleId: integer('role_id').notNull(),
+  permissionId: integer('permission_id').notNull()
+})
+
+toColumnKey(rolePermissions, rolePermissions.roleId)
+// 'roleId'
+
+const aliasedRolePermissions = alias(rolePermissions, 'rp')
+toColumnKey(aliasedRolePermissions, rolePermissions.permissionId)
+// 'permissionId'
+```

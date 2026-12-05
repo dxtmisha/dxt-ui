@@ -1,0 +1,24 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbListOrderAbstract - List Sorting (Abstract)'/>
+
+# CmsDbListOrderAbstract Class
+
+The `CmsDbListOrderAbstract` class is an **Abstract Base Class** extending `CmsDbListLimitAbstract<TTable>` in `@dxtmisha/cms-api`. It manages composable SQL `ORDER BY` expressions (`orderBy`) and provides the protected `toSqlList()` helper for filtering optional SQL arrays cleanly.
+
+## Methods
+
+- `getOrderBy(): readonly SQL[] | undefined` — Returns a shallow-cloned array of active SQL `ORDER BY` expressions, or `undefined` when default table ordering is used.
+- `setOrderBy(orderBy?: SQL | readonly (SQL | undefined)[]): this` — Replaces active `ORDER BY` expressions (ignoring `undefined` entries) or clears them when `undefined`.
+- `addOrderBy(orderBy?: SQL): this` — Appends a defined SQL `ORDER BY` expression to active sorting.
+- `reset(): this` — Clears active sorting and resets pagination and column projection via `super.reset()`.
+
+## Protected Helpers
+
+- `toSqlList(value?: SQL | readonly (SQL | undefined)[]): SQL[]` — Normalizes a single SQL expression or array of optional expressions into a dense `SQL[]` list without mutating caller arrays.
+
+## Inheritance Hierarchy
+
+- `CmsDbAbstract<TTable>` -> `CmsDbListSelectAbstract<TTable>` -> `CmsDbListLimitAbstract<TTable>` — Base binding, `select`, and pagination.
+- `CmsDbListOrderAbstract<TTable>` — Adds composable SQL `ORDER BY` sorting.
+- `CmsDbListWhereAbstract<TTable>` — Extends `CmsDbListOrderAbstract` with composable SQL `WHERE` filtering.

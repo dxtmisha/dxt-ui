@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/getCmsBasicInfoColumns - Các cột tên và mô tả'/>
+
+# `getCmsBasicInfoColumns`
+
+Tổng hợp và trả về định nghĩa hai cột tiêu chuẩn `name` và `description` cho bảng PostgreSQL trong CMS bằng cách kết hợp `getCmsNameColumn()` và `getCmsDescriptionColumn()`. Khớp với hợp đồng dữ liệu của `CmsDbBasicInfoAbstract` (`name: string`, `description: string | null`).
+
+**Tham số:** Không có.
+
+**Trả về:** Bản đồ cột Drizzle gồm:
+- `name` — Cột bắt buộc `text('name').notNull()` từ `getCmsNameColumn()`.
+- `description` — Cột tùy chọn cho phép null `text('description')` từ `getCmsDescriptionColumn()`.
+
+## Ví dụ
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsBaseColumns, getCmsBasicInfoColumns } from '@dxtmisha/cms-api'
+
+export const categories = pgTable('categories', {
+  ...getCmsBaseColumns(),
+  ...getCmsBasicInfoColumns()
+})
+```

@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/getCmsBaseColumns - Các cột cơ sở cho bảng CMS'/>
+
+# `getCmsBaseColumns`
+
+Tổng hợp và trả về tập định nghĩa cột cơ sở tiêu chuẩn dùng chung cho các bảng PostgreSQL thực thể CMS (`id`, `systemStatus`, `createdAt` và `updatedAt`) bằng cách kết hợp `getCmsIdColumn()`, `getCmsSystemStatusColumn()` và `getCmsTimestampColumns()`. Đảm bảo schema khớp với `CmsIdTable` và luôn tạo các builder cột Drizzle mới cho mỗi lần gọi.
+
+**Tham số:** Không có.
+
+**Trả về:** Bản đồ cột Drizzle gồm:
+- `id` — Khóa chính `serial('id').primaryKey()` từ `getCmsIdColumn()`.
+- `systemStatus` — `text('system_status').$type<CmsSystemStatus>().notNull().default(CmsSystemStatus.active)` từ `getCmsSystemStatusColumn()`.
+- `createdAt` — `timestamp('created_at').defaultNow().notNull()` từ `getCmsTimestampColumns()`.
+- `updatedAt` — `timestamp('updated_at').defaultNow().notNull()` từ `getCmsTimestampColumns()`.
+
+## Ví dụ
+
+```typescript
+import { pgTable, text } from 'drizzle-orm/pg-core'
+import { getCmsBaseColumns } from '@dxtmisha/cms-api'
+
+export const articles = pgTable('articles', {
+  ...getCmsBaseColumns(),
+  slug: text('slug').notNull()
+})
+```

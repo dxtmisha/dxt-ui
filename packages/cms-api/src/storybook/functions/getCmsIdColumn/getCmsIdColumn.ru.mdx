@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/getCmsIdColumn - Колонка первичного ключа ID'/>
+
+# `getCmsIdColumn`
+
+Возвращает стандартное определение автоинкрементной колонки первичного ключа `id` (`serial('id').primaryKey()`) для таблиц CMS в PostgreSQL.
+
+**Параметры:** нет.
+
+**Возвращает:** объект определений колонок Drizzle со свойством:
+- `id` — первичный ключ `serial('id').primaryKey()`.
+
+## Примеры
+
+```typescript
+import { pgTable, text } from 'drizzle-orm/pg-core'
+import { getCmsIdColumn } from '@dxtmisha/cms-api'
+
+export const logs = pgTable('logs', {
+  ...getCmsIdColumn(),
+  message: text('message').notNull()
+})
+```

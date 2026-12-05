@@ -1,0 +1,22 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbListWhereAbstract - Фильтрация списка (Abstract)'/>
+
+# Класс CmsDbListWhereAbstract
+
+Класс `CmsDbListWhereAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbListOrderAbstract<TTable>` в `@dxtmisha/cms-api`. Он управляет композируемым списком предикатов SQL `WHERE` (`whereConditions`), объединяемых через Drizzle `and(...)`.
+
+## Методы
+
+- `getWhereCondition(): SQL | undefined` — объединяет активные `whereConditions` через `and(...)`, возвращает единственный предикат при длине `1` или `undefined` при пустом списке.
+- `setWhereCondition(whereCondition?: SQL | readonly (SQL | undefined)[]): this` — заменяет активные условия `WHERE` (отбрасывая `undefined`) через `toSqlList()` или очищает их при передаче `undefined`.
+- `addWhereCondition(whereCondition?: SQL): this` — добавляет заданный SQL-предикат к активным условиям `WHERE`.
+- `reset(): this` — очищает активные условия `WHERE` и сбрасывает унаследованную сортировку, пагинацию и проекцию через `super.reset()`.
+- `combineWhereConditions(baseCondition?: SQL, nextCondition?: SQL): SQL | undefined` *(protected)* — объединяет два необязательных SQL-предиката через `and(...)`, возвращая единственный при наличии только одного.
+
+## Иерархия наследования
+
+- `CmsDbAbstract<TTable>` -> `CmsDbListSelectAbstract<TTable>` -> `CmsDbListLimitAbstract<TTable>` -> `CmsDbListOrderAbstract<TTable>` — базовая привязка, `select`, пагинация и сортировка.
+- `CmsDbListWhereAbstract<TTable>` — добавляет композируемую фильтрацию SQL `WHERE` и `combineWhereConditions()`.
+- `CmsDbListSearchAbstract<TTable>` — расширяет `CmsDbListWhereAbstract` текстовым поиском SQL `ILIKE` (`search`).
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — расширяет `CmsDbListSearchAbstract` выполнением запросов (`getList`, `getByIds`, `getTotal`, `hasMore`), оборачиванием записей и сериализацией JSON/`toJSONList()`.

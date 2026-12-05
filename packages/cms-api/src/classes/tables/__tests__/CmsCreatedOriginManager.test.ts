@@ -172,4 +172,45 @@ describe('CmsCreatedOriginManager', () => {
     expect(second.getSystemStatus()).toBeUndefined()
     expect(second.getWhereCondition()).toBeUndefined()
   })
+
+  it('supports search, page pagination, toJSONList(), and reset() on CmsCreatedOriginManager', async () => {
+    const originOne = makeCreatedOrigin({ id: 1, code: 'api', name: 'API Import' })
+    const countSpy = vi.spyOn(CmsDbQuery, 'count').mockResolvedValueOnce(1)
+    const findSpy = vi.spyOn(CmsDbQuery, 'find').mockResolvedValueOnce([originOne])
+
+    const manager = new CmsCreatedOriginManager(dbInstance)
+      .setSearch('  API  ')
+      .setPage(2, 10)
+      .setSystemStatus(CmsSystemStatus.active)
+
+    expect(manager.getSearch()).toBe('API')
+    expect(manager.getPage()).toBe(2)
+    expect(manager.getLimit()).toBe(10)
+    expect(manager.getOffset()).toBe(10)
+    expect(manager.getWhereCondition()).toBeDefined()
+
+    // Offset >= total short-circuits data query cleanly, so use total = 15 for page 2
+    countSpy.mockReset().mockResolvedValueOnce(15)
+    const response = await manager.toJSONList()
+    expect(response).toEqual({
+      items: [originOne],
+      meta: {
+        limit: 10,
+        offset: 10,
+        page: 2,
+        total: 15,
+        totalPages: 2,
+        hasMore: false
+      }
+    })
+    expect(findSpy).toHaveBeenCalledTimes(1)
+
+    expect(manager.reset()).toBe(manager)
+    expect(manager.getSearch()).toBeUndefined()
+    expect(manager.getSystemStatus()).toBeUndefined()
+    expect(manager.getLimit()).toBe(20)
+    expect(manager.getOffset()).toBe(0)
+    expect(manager.getPage()).toBe(1)
+    expect(manager.getWhereCondition()).toBeUndefined()
+  })
 })

@@ -1,6 +1,8 @@
+import type { PgColumn } from 'drizzle-orm/pg-core'
+
 import { CMS_ROLE_ERROR_GROUP } from '../../media/errors/cmsRoleErrorCauseList'
 import { roles } from '../../media/schema/roles'
-import { CmsDbListSystemStatusAbstract } from '../abstract/CmsDbListSystemStatusAbstract'
+import { CmsDbListCreatedOriginAbstract } from '../abstract/CmsDbListCreatedOriginAbstract'
 import { CmsRoleItem } from './CmsRoleItem'
 import type { CmsDbInstance } from '../CmsDbInstance'
 import type { CmsRole } from '../../types/cmsDbTypes'
@@ -10,7 +12,7 @@ import type { CmsRole } from '../../types/cmsDbTypes'
  *
  * Класс для управления списком ролей CMS: фильтрация и пагинация списков, выборка по ID и оборачивание записей в экземпляры CmsRoleItem.
  */
-export class CmsRoleManager extends CmsDbListSystemStatusAbstract<
+export class CmsRoleManager extends CmsDbListCreatedOriginAbstract<
   typeof roles,
   CmsRole,
   CmsRoleItem
@@ -28,6 +30,16 @@ export class CmsRoleManager extends CmsDbListSystemStatusAbstract<
     databaseInstance?: CmsDbInstance
   ) {
     super(roles, databaseInstance)
+  }
+
+  /**
+   * Returns searchable text columns for the roles table.
+   *
+   * Возвращает текстовые колонки для поиска по таблице ролей.
+   * @returns Searchable text columns / Колонки для текстового поиска
+   */
+  protected override getSearchColumns(): readonly PgColumn[] {
+    return [roles.code, roles.name, roles.description]
   }
 
   /**

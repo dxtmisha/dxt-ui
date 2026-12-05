@@ -8,7 +8,7 @@ The `CmsCreatedOriginManager` class manages collections of **CMS Created Origin*
 
 ## Key Features
 
-- **Paginated & Filtered Lists** — inherits chainable `setLimit()`, `setOffset()`, `setSelect()`, `setSystemStatus()`, `setWhereCondition()`, and `addWhereCondition()` alongside `getList()`, `getTotal()`, `hasMore()`, and `getByIds()`.
+- **Paginated & Filtered Lists** — inherits chainable `setLimit()`, `setOffset()`, `setPage()`, `setOrderBy()`, `addOrderBy()`, `setSelect()`, `setSearch()` (across `code`, `name`, `description`), `setSystemStatus()`, `setWhereCondition()`, `addWhereCondition()`, and `reset()` alongside `getList()`, `getTotal()`, `hasMore()`, `getByIds()`, and `toJSONList()`.
 - **Automatic Item Wrapping** — converts selected rows into `CmsCreatedOriginItem` instances wired to the manager's `CmsDbInstance`.
 - **SSR-Safe Database Injection** — defaults to `useCmsDb().cmsDbInstance` (`ServerStorage`) when no custom `CmsDbInstance` is passed.
 
@@ -39,6 +39,6 @@ const hasMore = await manager.hasMore()
 
 ## Inherited API
 
-- **Query Methods**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`.
-- **Configuration Getters**: `getLimit()`, `getOffset()`, `getSelect()`, `getSystemStatus()`, `getWhereCondition()`.
-- **Configuration Setters**: `setLimit(limit?)`, `setOffset(offset?)`, `setSelect(select?)`, `setSystemStatus(status?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`.
+- **Query Methods**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`, `toJSON()`, `toJSONList()`, `toJSONString()`.
+- **Configuration Getters**: `getLimit()`, `getOffset()`, `getPage()`, `getOrderBy()`, `getSelect()`, `getSearch()`, `getSystemStatus()`, `getWhereCondition()`.
+- **Configuration Setters**: `setLimit(limit?)`, `setOffset(offset?)`, `setPage(page?, limit?)`, `nextPage(step?)`, `prevPage(step?)`, `setOrderBy(orderBy?)`, `addOrderBy(orderBy?)`, `setSelect(select?)`, `setSearch(search?)`, `setSystemStatus(status?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`, `reset()`.

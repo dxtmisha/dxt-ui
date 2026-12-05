@@ -1,0 +1,81 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsDbUserPermissionAbstract - Управление правами пользователя (Abstract)'/>
+
+# Класс CmsDbUserPermissionAbstract
+
+Класс `CmsDbUserPermissionAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbUserRoleAbstract<TTable, TData, TFilled>` в `@dxtmisha/cms-api`. Он агрегирует, дедуплицирует и сортирует права доступа, выданные через назначенные пользователю роли, а также предоставляет нормализованные RBAC-проверки (`hasPermission`, `hasAnyPermission`, `hasAllPermissions`).
+
+## Ключевые особенности
+
+- **Агрегация прав через роли (`getPermissionItems`)** — получает `getRoleItems()`, параллельно запрашивает `getPermissionItems()` каждой роли (переиспользуя кэш `CmsDbRelation` каждой роли), удаляет дубликаты по `id` и сортирует по возрастанию `id`.
+- **Безопасные копии записей (`getPermissionData`)** — возвращает массив клонированных снимков `CmsPermission[]` в порядке возрастания `id`.
+- **Полный набор RBAC-проверок** — реализует `hasPermission`, `hasAnyPermission` (`ИЛИ`) и `hasAllPermissions` (`И`) с нормализацией через `CmsVerification.normalizeCode` и `CmsVerification.normalizeCodes` без запросов к БД при пустых или некорректных кодах.
+- **Ранние защитные проверки** — `hasAnyPermission([])` возвращает `false`, `hasAllPermissions([])` возвращает `true`, а наличие хотя бы одного невалидного кода в `hasAllPermissions` сразу даёт `false`.
+
+## Методы
+
+### Публичные методы
+
+#### `hasAllPermissions`
+
+Проверяет, есть ли у пользователя все перечисленные коды прав доступа через назначенные роли (`И`). Возвращает `true` для пустого списка и сразу `false`, если хотя бы один код не прошёл нормализацию.
+
+**Параметры:**
+- `permissionCodes: readonly string[]` — список кодов прав доступа.
+
+**Возвращает:** `Promise<boolean>` — `true`, если назначены все указанные права, иначе `false`.
+
+```typescript
+const canManage = await userItem.hasAllPermissions(['users:read', 'users:update'])
+```
+
+#### `hasAnyPermission`
+
+Проверяет, есть ли у пользователя хотя бы один из указанных кодов прав доступа через назначенные роли (`ИЛИ`). Некорректные и пустые элементы отфильтровываются через `CmsVerification.normalizeCodes(..., false, true)`.
+
+**Параметры:**
+- `permissionCodes: readonly string[]` — список кодов прав доступа.
+
+**Возвращает:** `Promise<boolean>` — `true`, если назначено хотя бы одно валидное право, иначе `false`.
+
+```typescript
+const canEdit = await userItem.hasAnyPermission(['posts:update', 'posts:publish'])
+```
+
+#### `hasPermission`
+
+Проверяет, есть ли у пользователя конкретное право доступа с указанным кодом через любую из назначенных ролей.
+
+**Параметры:**
+- `permissionCode: string` — код права доступа.
+
+**Возвращает:** `Promise<boolean>` — `true`, если право доступа назначено, иначе `false`.
+
+```typescript
+const canRead = await userItem.hasPermission('users:read')
+```
+
+#### `getPermissionData`
+
+Загружает (или читает через кэш связей ролей) и возвращает массив клонированных записей `CmsPermission`, отсортированный по ID.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<CmsPermission[]>` — уникальный список копий прав доступа по возрастанию ID.
+
+```typescript
+const permissions = await userItem.getPermissionData()
+```
+
+#### `getPermissionItems`
+
+Загружает (или читает через кэш связей ролей) уникальный список экземпляров `CmsPermissionItem`, выданных через назначенные роли, отсортированный по возрастанию ID.
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<CmsPermissionItem[]>` — дедуплицированный и отсортированный список `CmsPermissionItem`.
+
+```typescript
+const permissionItems = await userItem.getPermissionItems()
+```

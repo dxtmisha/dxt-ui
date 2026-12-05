@@ -1,0 +1,91 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsDbListCreatedOriginAbstract - Bộ lọc nguồn tạo cho danh sách (Abstract)'/>
+
+# Lớp CmsDbListCreatedOriginAbstract
+
+Lớp `CmsDbListCreatedOriginAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` trong `@dxtmisha/cms-api`, bổ sung tính năng lọc theo mã nguồn tạo `createdOrigin` đã chuẩn hóa cho các trình quản lý danh sách thực thể CMS.
+
+## Các tính năng chính
+
+- **Trạng thái bộ lọc nguồn tạo chuẩn hóa** — chuẩn hóa mã đầu vào qua `CmsVerification.normalizeCode(createdOrigin, false)` và đặt về `undefined` khi giá trị rỗng hoặc không hợp lệ.
+- **Bảo vệ cột bảng an toàn** — kiểm tra sự tồn tại của `this.getBaseTable().createdOrigin` trước khi tạo biểu thức so sánh bằng.
+- **Kết hợp WHERE và đặt lại (`reset`)** — ghi đè `getWhereCondition()` qua `combineWhereConditions()` để kết hợp `super.getWhereCondition()` (`WHERE`, `search`, `systemStatus`) với `getCreatedOriginCondition()`, đồng thời ghi đè `reset()` để xóa `createdOrigin` cùng trạng thái kế thừa.
+
+## Các phương thức
+
+### Các phương thức công khai
+
+#### `getCreatedOrigin`
+
+Trả về mã bộ lọc `createdOrigin` đang bật, hoặc `undefined` khi không lọc theo nguồn tạo.
+
+**Tham số:** Không có.
+
+**Trả về:** `string | undefined` — Mã bộ lọc nguồn tạo hoặc `undefined`.
+
+```typescript
+const origin = list.getCreatedOrigin()
+```
+
+#### `getWhereCondition`
+
+Ghi đè `CmsDbListSystemStatusAbstract.getWhereCondition()` để kết hợp các điều kiện cơ sở, `search` và `systemStatus` với `eq(this.getBaseTable().createdOrigin, this.createdOrigin)` khi được bật.
+
+**Tham số:** Không có.
+
+**Trả về:** `SQL | undefined` — Biểu thức SQL kết hợp hoặc `undefined`.
+
+```typescript
+const where = list.setCreatedOrigin('seed-admin').getWhereCondition()
+```
+
+#### `setCreatedOrigin`
+
+Thiết lập và chuẩn hóa mã bộ lọc `createdOrigin` qua `CmsVerification.normalizeCode()`, hoặc xóa về `undefined` khi rỗng hoặc không hợp lệ.
+
+**Tham số:**
+- `createdOrigin?: string` — Mã bộ lọc nguồn tạo mục tiêu.
+
+**Trả về:** `this` — Thực thể danh sách hiện tại để hỗ trợ gọi nối chuỗi.
+
+```typescript
+const seededItems = await list
+  .setCreatedOrigin('seed-admin')
+  .setSystemStatus(CmsSystemStatus.active)
+  .setPage(1, 20)
+  .getList()
+```
+
+#### `reset`
+
+Đặt lại bộ lọc `createdOrigin` về `undefined` và gọi `super.reset()` để xóa `systemStatus`, `search`, `whereConditions`, `orderBy`, phân trang và lựa chọn cột.
+
+**Tham số:** Không có.
+
+**Trả về:** `this` — Thực thể danh sách hiện tại để hỗ trợ gọi nối chuỗi.
+
+```typescript
+list.reset()
+```
+
+### Các hook bảo vệ (Protected)
+
+#### `getCreatedOriginCondition`
+
+Tạo biểu thức Drizzle `eq(...)` cho `this.createdOrigin`, hoặc trả về `undefined` khi chưa đặt bộ lọc hoặc bảng không có cột `createdOrigin`.
+
+**Tham số:** Không có.
+
+**Trả về:** `SQL | undefined` — Biểu thức so sánh bằng SQL hoặc `undefined`.
+
+```typescript
+const originPredicate = this.getCreatedOriginCondition()
+```
+
+## Hệ thống phân cấp kế thừa
+
+- `CmsDbListSearchAbstract<TTable>` — Kết hợp `WHERE` và tìm kiếm văn bản không phân biệt hoa/thường.
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Thực thi truy vấn, bao bọc phần tử và định dạng `toJSONList()`.
+- `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — Lọc theo `systemStatus`.
+- `CmsDbListCreatedOriginAbstract<TTable, TData, TItem, TListRow>` — Lọc theo `createdOrigin` (`getCreatedOrigin`, `setCreatedOrigin`, `reset`).

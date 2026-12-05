@@ -1,13 +1,10 @@
-import type {
-  CmsSeedOptions,
-  CmsSeedResult
-} from '@dxtmisha/cms-api'
+import type { CmsSeedResult } from '@dxtmisha/cms-api'
 
 /**
  * Configuration options for initializing the CMS Nitro plugin /
  * Опции конфигурации для инициализации плагина CMS для Nitro
  */
-export interface CmsNitroOptions extends CmsSeedOptions {
+export interface CmsNitroOptions {
   /** PostgreSQL connection string / Строка подключения PostgreSQL */
   connectionString?: string
 }

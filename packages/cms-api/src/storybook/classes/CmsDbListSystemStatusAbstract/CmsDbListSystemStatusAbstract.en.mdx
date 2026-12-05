@@ -56,6 +56,18 @@ const activeItems = await list
   .getList()
 ```
 
+#### `reset`
+
+Resets the active `systemStatus` filter to `undefined` and calls `super.reset()` to clear search terms, custom `WHERE` filters, sorting, pagination, and column projection.
+
+**Parameters:** None.
+
+**Returns:** `this` — Current list instance for method chaining.
+
+```typescript
+list.reset()
+```
+
 ### Protected Hooks
 
 #### `isSystemStatus`
@@ -88,5 +100,10 @@ const statusPredicate = this.getSystemStatusCondition()
 ## Inheritance Hierarchy
 
 - `CmsDbAbstract<TTable>` — Table binding (`getBaseTable`, `getTableColumns`), `CmsDbInstance` injection, and error handling.
-- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Pagination (`limit`, `offset`), column projection (`select`), composable `WHERE` filters, `getList()`, `getTotal()`, `hasMore()`, and `getByIds()`.
-- `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — `systemStatus` filter state (`getSystemStatus`, `setSystemStatus`), validation (`isSystemStatus`), and automatic `WHERE` composition.
+- `CmsDbListSelectAbstract<TTable>` — Column projection (`select`).
+- `CmsDbListLimitAbstract<TTable>` — Offset/page pagination (`limit`, `offset`, `page`).
+- `CmsDbListOrderAbstract<TTable>` — Composable SQL `ORDER BY` sorting.
+- `CmsDbListWhereAbstract<TTable>` — Composable SQL `WHERE` filtering.
+- `CmsDbListSearchAbstract<TTable>` — Case-insensitive SQL `ILIKE` text search (`search`).
+- `CmsDbListAbstract<TTable, TData, TItem, TListRow>` — Query execution, wrapping, `toJSONList()` envelopes, and `getByIds()`.
+- `CmsDbListSystemStatusAbstract<TTable, TData, TItem, TListRow>` — `systemStatus` filter state (`getSystemStatus`, `setSystemStatus`, `reset`), validation (`isSystemStatus`), and automatic `WHERE` composition.

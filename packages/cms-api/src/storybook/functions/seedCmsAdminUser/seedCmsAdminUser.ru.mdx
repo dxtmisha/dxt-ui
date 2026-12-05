@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/seedCmsAdminUser - Инициализация администратора по умолчанию'/>
+
+# `seedCmsAdminUser`
+
+Идемпотентно добавляет стандартную учётную запись администратора CMS (`CMS_DEFAULT_ADMIN_USER`) в таблицу `users` с помощью `onConflictDoNothing({ target: users.email })`, загружает публичную запись без `passwordHash` и назначает роли по умолчанию (`super_admin`) через `seedCmsRelationByCode`.
+
+## Как это работает
+
+1. Извлекает список ролей `roles` (`roleCodes`) и поля пользователя из `CMS_DEFAULT_ADMIN_USER`.
+2. Вставляет запись администратора в таблицу `users` через `.onConflictDoNothing({ target: users.email })`.
+3. Выбирает публичные колонки пользователя (`USER_PUBLIC_COLUMNS`, без `passwordHash`) по `email`.
+4. Если запись найдена и список ролей не пуст, связывает пользователя с таблицей `roles` через `userRoles` с помощью `seedCmsRelationByCode`.
+
+**Параметры:**
+- `database: CmsDbExecutor` — типизированный экземпляр базы данных Drizzle или активная транзакция.
+
+**Возвращает:** `Promise<CmsUserPublic | undefined>` — публичную запись администратора без `passwordHash` или `undefined`, если запись не найдена.
+
+## Примеры
+
+```typescript
+import { seedCmsAdminUser } from '@dxtmisha/cms-api'
+
+const adminUser = await db.transaction(async (tx) => {
+  return await seedCmsAdminUser(tx)
+})
+```

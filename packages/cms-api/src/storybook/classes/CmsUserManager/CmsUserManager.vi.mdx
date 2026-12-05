@@ -1,0 +1,69 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsUserManager - Trình quản lý danh sách người dùng'/>
+
+# Lớp CmsUserManager
+
+Lớp `CmsUserManager` quản lý tập hợp bản ghi **Người dùng CMS** gắn với schema Drizzle `users` trong `@dxtmisha/cms-api`. Lớp kế thừa `CmsDbListCreatedOriginAbstract<typeof users, CmsUserPublic, CmsUserItem, CmsUserPublic>`, mặc định chỉ chọn các cột công khai không bao gồm `passwordHash`, bọc kết quả truy vấn thành các thực thể `CmsUserItem` dùng chung `CmsDbInstance` của trình quản lý và định tuyến lỗi qua nhóm `'cms-user'` (`CMS_USER_ERROR_GROUP`).
+
+## Các tính năng chính
+
+- **Bảo vệ cột công khai** — loại trừ `passwordHash` khỏi danh sách cột truy vấn mặc định (`USER_PUBLIC_COLUMNS`) và tự động khôi phục tập cột an toàn này khi gọi `setSelect(undefined)` hoặc `reset()`.
+- **Phân trang và lọc danh sách** — kế thừa các phương thức nối chuỗi `setLimit()`, `setOffset()`, `setPage()`, `setOrderBy()`, `addOrderBy()`, `setSelect()`, `setSearch()` (trên `email`, `username`, `firstName`, `lastName`, `middleName`), `setSystemStatus()`, `setCreatedOrigin()`, `setWhereCondition()`, `addWhereCondition()` và `reset()` cùng với `getList()`, `getTotal()`, `hasMore()` và `getByIds()`.
+- **Tự động bọc bản ghi** — chuyển đổi các dòng công khai truy vấn được thành thực thể `CmsUserItem` gắn với `CmsDbInstance` của trình quản lý.
+- **Tuần tự hóa JSON bất đồng bộ & phản hồi API thống nhất** — kế thừa `toJSON()`, `toJSONList()`, `toJSONString()`, `toJSONByIds()` và `toJSONStringByIds()`, tự động nạp `createdOriginData` tùy chọn cùng danh sách `roles` và `permissions` được gán của từng `CmsUserItem` (`CmsUserJson[]`).
+- **Tiêm CSDL an toàn cho SSR** — mặc định dùng `useCmsDb().cmsDbInstance` (`ServerStorage`) khi không truyền `CmsDbInstance` tùy chỉnh.
+
+## Hàm khởi tạo
+
+### `new CmsUserManager`
+
+Khởi tạo trình quản lý danh sách người dùng gắn với bảng `users` cùng cấu hình chọn cột công khai mặc định.
+
+**Tham số:**
+- `databaseInstance?: CmsDbInstance` — Trình quản lý thực thể CSDL CMS tùy chọn (mặc định `useCmsDb().cmsDbInstance`).
+
+**Trả về:** `CmsUserManager` — Thực thể quản lý danh sách.
+
+```typescript
+import { CmsSystemStatus, CmsUserManager } from '@dxtmisha/cms-api'
+
+const manager = new CmsUserManager()
+const activeUsers = await manager
+  .setSystemStatus(CmsSystemStatus.active)
+  .setLimit(20)
+  .setOffset(0)
+  .getList()
+
+const total = await manager.getTotal()
+const hasMore = await manager.hasMore()
+const json = await manager.toJSONByIds([10, 11])
+```
+
+## Phương thức
+
+### `setSelect`
+
+Thiết lập bản đồ chọn cột Drizzle `SelectedFields` tùy chỉnh cho truy vấn danh sách, hoặc khôi phục tập cột công khai mặc định không có `passwordHash` khi truyền `undefined`.
+
+**Tham số:**
+- `select?: SelectedFields` — Bản đồ chọn cột Drizzle tùy chọn.
+
+**Trả về:** `this` — Thực thể trình quản lý người dùng hiện tại để nối chuỗi.
+
+```typescript
+import { CmsUserManager, users } from '@dxtmisha/cms-api'
+
+const manager = new CmsUserManager()
+  .setSelect({ id: users.id, email: users.email })
+
+// Khôi phục lại tập cột công khai mặc định không có passwordHash
+manager.setSelect(undefined)
+```
+
+## API kế thừa
+
+- **Phương thức truy vấn**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`.
+- **Phương thức tuần tự hóa**: `toJSON()`, `toJSONList()`, `toJSONString()`, `toJSONByIds(ids?)`, `toJSONStringByIds(ids?)`.
+- **Getter cấu hình**: `getLimit()`, `getOffset()`, `getPage()`, `getOrderBy()`, `getSelect()`, `getSearch()`, `getSystemStatus()`, `getCreatedOrigin()`, `getWhereCondition()`.
+- **Setter cấu hình**: `setLimit(limit?)`, `setOffset(offset?)`, `setPage(page?, limit?)`, `nextPage(step?)`, `prevPage(step?)`, `setOrderBy(orderBy?)`, `addOrderBy(orderBy?)`, `setSearch(search?)`, `setSystemStatus(status?)`, `setCreatedOrigin(code?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`, `reset()`.

@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/getCmsNameColumn - Обязательная колонка названия'/>
+
+# `getCmsNameColumn`
+
+Возвращает стандартное определение обязательной текстовой колонки названия `name` (`text('name').notNull()`) для таблиц CMS в PostgreSQL.
+
+**Параметры:** нет.
+
+**Возвращает:** объект определений колонок Drizzle со свойством:
+- `name` — обязательная текстовая колонка `text('name').notNull()`.
+
+## Примеры
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsBaseColumns, getCmsNameColumn } from '@dxtmisha/cms-api'
+
+export const groups = pgTable('groups', {
+  ...getCmsBaseColumns(),
+  ...getCmsNameColumn()
+})
+```

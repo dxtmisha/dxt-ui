@@ -1,0 +1,34 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/executeCmsApi - Unified API Handler Wrapper'/>
+
+# `executeCmsApi`
+
+Safely executes a synchronous function, async function, `Promise`, or direct value via `executePromise()` and wraps any resolved value in a standard success response `{ status: 'success', data }` (`CmsApiSuccessResponse`). When an error is thrown or rejected, adapts it through `toApiErrorResponse()` into `{ status: 'error', code, message }` (`CmsApiErrorResponse`) and logs non-`ErrorCenterError` exceptions once under the `'api'` error group via `ErrorCenter.on()`.
+
+**Parameters:**
+- `callback: (() => PromiseLike<T> | T) | PromiseLike<T> | T` — Callback function, `Promise`, or direct value to resolve.
+
+### Generic Constraints
+- `T = unknown` — Value or `PromiseLike` resolved type of the callback.
+
+**Returns:** `Promise<CmsApiResponse<Awaited<T>>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<Awaited<T>>` (`{ status: 'success', data }`) when execution succeeds.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) when an error is caught.
+
+## Examples
+
+```typescript
+import { CmsRoleManager, executeCmsApi } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApi(async () => {
+  const manager = new CmsRoleManager().setPage(1, 20)
+  return await manager.toJSONList()
+})
+
+if (result.status === 'success') {
+  console.log(result.data.items, result.data.meta)
+} else {
+  console.error(result.code, result.message)
+}
+```

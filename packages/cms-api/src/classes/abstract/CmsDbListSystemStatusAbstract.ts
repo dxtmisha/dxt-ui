@@ -1,5 +1,4 @@
 import {
-  and,
   eq,
   type SQL
 } from 'drizzle-orm'
@@ -46,14 +45,10 @@ export abstract class CmsDbListSystemStatusAbstract<
    * @returns Combined SQL predicate or undefined / Объединённый SQL-предикат или undefined
    */
   override getWhereCondition(): SQL | undefined {
-    const baseCondition = super.getWhereCondition()
-    const statusCondition = this.getSystemStatusCondition()
-
-    if (baseCondition && statusCondition) {
-      return and(baseCondition, statusCondition)
-    }
-
-    return baseCondition ?? statusCondition
+    return this.combineWhereConditions(
+      super.getWhereCondition(),
+      this.getSystemStatusCondition()
+    )
   }
 
   /**
@@ -71,6 +66,18 @@ export abstract class CmsDbListSystemStatusAbstract<
     }
 
     return this
+  }
+
+  /**
+   * Resets the active `systemStatus` filter and clears inherited query state.
+   *
+   * Сбрасывает активный фильтр `systemStatus` и очищает унаследованное состояние запроса.
+   * @returns Current list instance / Текущий экземпляр списка
+   */
+  override reset(): this {
+    this.systemStatus = undefined
+
+    return super.reset()
   }
 
   /**

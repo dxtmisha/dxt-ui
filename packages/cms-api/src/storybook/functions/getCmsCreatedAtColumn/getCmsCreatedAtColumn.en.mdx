@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/getCmsCreatedAtColumn - Creation Timestamp Column'/>
+
+# `getCmsCreatedAtColumn`
+
+Returns the standard `createdAt` timestamp column definition (`timestamp('created_at').defaultNow().notNull()`) for CMS entity and relation tables in PostgreSQL.
+
+**Parameters:** None.
+
+**Returns:** Drizzle column map containing:
+- `createdAt` — Required timestamp column `timestamp('created_at').defaultNow().notNull()`.
+
+## Examples
+
+```typescript
+import { integer, pgTable } from 'drizzle-orm/pg-core'
+import { getCmsCreatedAtColumn } from '@dxtmisha/cms-api'
+
+export const userTags = pgTable('user_tags', {
+  userId: integer('user_id').notNull(),
+  ...getCmsCreatedAtColumn()
+})
+```

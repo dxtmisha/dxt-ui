@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/getCmsBaseColumns - Базовые колонки таблиц CMS'/>
+
+# `getCmsBaseColumns`
+
+Формирует и возвращает стандартный набор базовых колонок для PostgreSQL-таблиц сущностей CMS (`id`, `systemStatus`, `createdAt`, `updatedAt`), объединяя `getCmsIdColumn()`, `getCmsSystemStatusColumn()` и `getCmsTimestampColumns()`. Обеспечивает соответствие контракту `CmsIdTable` и при каждом вызове возвращает свежие экземпляры колонок Drizzle.
+
+**Параметры:** нет.
+
+**Возвращает:** объект определений колонок Drizzle со свойствами:
+- `id` — первичный ключ `serial('id').primaryKey()` из `getCmsIdColumn()`.
+- `systemStatus` — `text('system_status').$type<CmsSystemStatus>().notNull().default(CmsSystemStatus.active)` из `getCmsSystemStatusColumn()`.
+- `createdAt` — `timestamp('created_at').defaultNow().notNull()` из `getCmsTimestampColumns()`.
+- `updatedAt` — `timestamp('updated_at').defaultNow().notNull()` из `getCmsTimestampColumns()`.
+
+## Примеры
+
+```typescript
+import { pgTable, text } from 'drizzle-orm/pg-core'
+import { getCmsBaseColumns } from '@dxtmisha/cms-api'
+
+export const articles = pgTable('articles', {
+  ...getCmsBaseColumns(),
+  slug: text('slug').notNull()
+})
+```

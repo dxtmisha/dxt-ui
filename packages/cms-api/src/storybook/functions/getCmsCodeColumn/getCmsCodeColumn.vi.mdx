@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/getCmsCodeColumn - Cột mã định danh duy nhất'/>
+
+# `getCmsCodeColumn`
+
+Trả về định nghĩa cột văn bản mã duy nhất `code` tiêu chuẩn (`text('code').notNull().unique()`) cho bảng PostgreSQL trong CMS, tương thích với lớp `CmsDbCodeAbstract`.
+
+**Tham số:** Không có.
+
+**Trả về:** Bản đồ cột Drizzle gồm:
+- `code` — Cột văn bản bắt buộc và duy nhất `text('code').notNull().unique()`.
+
+## Ví dụ
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsBaseColumns, getCmsCodeColumn } from '@dxtmisha/cms-api'
+
+export const roles = pgTable('roles', {
+  ...getCmsBaseColumns(),
+  ...getCmsCodeColumn()
+})
+```

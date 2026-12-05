@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/getCmsDescriptionColumn - Необязательная колонка описания'/>
+
+# `getCmsDescriptionColumn`
+
+Возвращает стандартное определение необязательной текстовой колонки описания `description` (`text('description')`) для таблиц CMS в PostgreSQL.
+
+**Параметры:** нет.
+
+**Возвращает:** объект определений колонок Drizzle со свойством:
+- `description` — необязательная текстовая колонка `text('description')`.
+
+## Примеры
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import { getCmsBaseColumns, getCmsDescriptionColumn } from '@dxtmisha/cms-api'
+
+export const tags = pgTable('tags', {
+  ...getCmsBaseColumns(),
+  ...getCmsDescriptionColumn()
+})
+```

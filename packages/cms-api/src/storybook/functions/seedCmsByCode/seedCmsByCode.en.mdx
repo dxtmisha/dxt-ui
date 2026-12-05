@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/seedCmsByCode - Generic Code-Indexed Table Seeding'/>
+
+# `seedCmsByCode`
+
+Generic helper that idempotently inserts records into any Drizzle table exposing a unique `code` column (`CmsDbCodeTable`) using `onConflictDoNothing({ target: table.code })` and returns all persisted rows matching the input codes.
+
+## How it works
+
+1. Returns `[]` immediately without hitting the database when `items` is empty.
+2. Executes one batch `.insert(table).values([...items]).onConflictDoNothing({ target: table.code })` query.
+3. Deduplicates input `code` values via `uniqueArray` and selects all matching persisted records via `inArray(table.code, codes)`.
+
+**Parameters:**
+- `database: CmsDbExecutor` — Typed Drizzle database instance or active transaction executor.
+- `table: TTable` — Drizzle table schema exposing a unique `code` column.
+- `items: readonly TItem[]` — Readonly list of insert records containing `code`.
+
+### Generic Constraints
+- `TTable extends CmsDbCodeTable` — Target Drizzle PostgreSQL table schema with `id` and unique `code` columns.
+- `TItem extends TTable['$inferInsert'] & { code: string } = TTable['$inferInsert'] & { code: string }` — Insert payload type requiring `code: string`.
+
+**Returns:** `Promise<TTable['$inferSelect'][]>` — Persisted table rows whose `code` matches the input list.
+
+## Examples
+
+```typescript
+import { createdOrigins, seedCmsByCode } from '@dxtmisha/cms-api'
+
+const records = await seedCmsByCode(db, createdOrigins, [
+  { code: 'system', name: 'System' },
+  { code: 'api', name: 'API' }
+])
+```

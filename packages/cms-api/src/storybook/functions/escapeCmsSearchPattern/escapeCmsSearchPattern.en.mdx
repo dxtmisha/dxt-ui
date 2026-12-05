@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/escapeCmsSearchPattern - SQL Search Escaping'/>
+
+# `escapeCmsSearchPattern`
+
+Escapes PostgreSQL `LIKE` / `ILIKE` special wildcard and escape characters (`\`, `%`, and `_`) in a single regular-expression pass (`REGEXP_SEARCH_PATTERN`). Prevents user-supplied search queries from injecting unintended wildcard patterns when constructing `%pattern%` database predicates in `CmsDbListSearchAbstract`.
+
+**Parameters:**
+- `value: string` — Raw search term to escape.
+
+**Returns:** `string` — Escaped string safe to wrap with `%...%` inside `ILIKE` / `LIKE` queries.
+
+## Examples
+
+```typescript
+import { escapeCmsSearchPattern } from '@dxtmisha/cms-api'
+
+escapeCmsSearchPattern('100%_test\\')
+// '100\\%\\_test\\\\'
+
+escapeCmsSearchPattern('plain-text')
+// 'plain-text'
+```

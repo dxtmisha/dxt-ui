@@ -1,0 +1,25 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsDbListLimitAbstract - Pagination Limits (Abstract)'/>
+
+# CmsDbListLimitAbstract Class
+
+The `CmsDbListLimitAbstract` class is an **Abstract Base Class** extending `CmsDbListSelectAbstract<TTable>` in `@dxtmisha/cms-api`. It adds clamped pagination `limit` (via `toLimit()`) and non-negative `offset` (via `toOffset()`) state for list queries.
+
+## Methods
+
+- `getLimit(): number` — Returns the current clamped pagination limit (default `20`).
+- `getOffset(): number` — Returns the current non-negative pagination offset (default `0`).
+- `getPage(): number` — Returns the active 1-based page number calculated from `offset` and `limit` (default `1`).
+- `setLimit(limit?: number): this` — Clamps and updates the pagination limit (`1..200`, defaulting to `20` on invalid or `undefined` inputs).
+- `setOffset(offset?: number): this` — Normalizes and updates the pagination offset (`>= 0`, defaulting to `0` on invalid or `undefined` inputs).
+- `setPage(page?: number, limit?: number): this` — Sets pagination by 1-based page number (and optional `limit`), automatically computing `(page - 1) * limit` offset.
+- `nextPage(step?: number): this` — Advances pagination forward by `step` pages (defaults to `1`).
+- `prevPage(step?: number): this` — Moves pagination backward by `step` pages (defaults to `1`), clamping at page `1`.
+- `reset(): this` — Resets `limit` to `20`, `offset` to `0`, and clears column projection via `super.reset()`.
+
+## Inheritance Hierarchy
+
+- `CmsDbAbstract<TTable>` -> `CmsDbListSelectAbstract<TTable>` — Base database binding and column projection (`select`).
+- `CmsDbListLimitAbstract<TTable>` — Adds pagination `limit` and `offset`.
+- `CmsDbListOrderAbstract<TTable>` — Extends `CmsDbListLimitAbstract` with SQL `ORDER BY` sorting.

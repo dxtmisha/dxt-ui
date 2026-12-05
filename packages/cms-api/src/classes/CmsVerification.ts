@@ -1,12 +1,19 @@
 import {
   ErrorCenterThrow,
   executeFunction,
+  GeoPhone,
   isArray,
+  isNull,
+  isObjectNotArray,
   isPositiveInteger,
+  isPrototypeKey,
   isString,
   toOptionalText
 } from '@dxtmisha/functional-basic'
 import { CMS_VERIFICATION_ERROR_GROUP } from '../media/errors/cmsVerificationErrorCauseList'
+
+/** Regular expression matching any whitespace character / Регулярное выражение для поиска любого пробельного символа */
+const REGEXP_WHITESPACE = /\s/
 
 /**
  * Static utility class for verifying CMS conditions and reporting domain errors via ErrorCenterThrow.
@@ -50,7 +57,7 @@ export class CmsVerification {
     const normalized = isString(code) ? code.trim() : ''
     const isValid = this.verify(
       isError,
-      normalized.length > 0 && !/\s/.test(normalized),
+      normalized.length > 0 && !REGEXP_WHITESPACE.test(normalized),
       undefined,
       'invalidCode',
       { code }
@@ -102,6 +109,59 @@ export class CmsVerification {
     }
 
     return normalized
+  }
+
+  /**
+   * Normalizes and validates an email address by trimming surrounding whitespace and converting to lowercase.
+   *
+   * Нормализует и проверяет адрес электронной почты, удаляя пробелы по краям и приводя к нижнему регистру.
+   * @param email Raw email address / Исходный адрес электронной почты
+   * @param isError Whether to throw an error when the check fails / Нужно ли выбрасывать ошибку при неудачной проверке
+   * @returns Normalized lowercase email or empty string when invalid and isError is false / Нормализованный email в нижнем регистре или пустая строка при ошибке и isError = false
+   */
+  static normalizeEmail(
+    email?: unknown,
+    isError: boolean = true
+  ): string {
+    const normalized = isString(email) ? email.trim().toLowerCase() : ''
+    const emailParts = normalized.split('@')
+    const isValid = this.verify(
+      isError,
+      emailParts.length === 2
+      && emailParts[0].length > 0
+      && emailParts[1].length > 0
+      && !REGEXP_WHITESPACE.test(normalized),
+      undefined,
+      'invalidEmail',
+      { email }
+    )
+
+    return isValid ? normalized : ''
+  }
+
+  /**
+   * Sanitizes a metadata record object while filtering out prototype pollution keys and undefined properties.
+   *
+   * Очищает объект метаданных, исключая ключи загрязнения прототипа и свойства со значением undefined.
+   * @param value Raw metadata object / Исходное значение метаданных
+   * @returns Safe plain metadata object / Безопасный объект метаданных
+   */
+  static normalizeMetadata<
+    TMetadata extends object = Record<string, unknown>
+  >(
+    value?: unknown
+  ): TMetadata {
+    const result: Record<string, unknown> = {}
+
+    if (isObjectNotArray(value)) {
+      for (const [key, itemValue] of Object.entries(value)) {
+        if (!isPrototypeKey(key) && itemValue !== undefined) {
+          result[key] = itemValue
+        }
+      }
+    }
+
+    return result as TMetadata
   }
 
   /**
@@ -163,6 +223,53 @@ export class CmsVerification {
     }
 
     return normalized
+  }
+
+  /**
+   * Normalizes a 1-based page number or page step into a positive integer (`>= 1`, defaulting to `1`).
+   *
+   * Нормализует номер страницы (с 1) или шаг переключения страниц к положительному целому числу (`>= 1`, по умолчанию `1`).
+   * @param value Raw page number or step / Исходный номер страницы или шаг
+   * @returns Normalized positive integer (`>= 1`) / Нормализованное положительное целое число (`>= 1`)
+   */
+  static normalizePage(value: unknown = 1): number {
+    return typeof value === 'number' && Number.isFinite(value)
+      ? Math.max(1, Math.trunc(value))
+      : 1
+  }
+
+  /**
+   * Normalizes and validates an optional international phone number by stripping non-digit characters from strings and keeping only a digits-only string (E.164 digits without +).
+   *
+   * Нормализует и проверяет необязательный международный номер телефона, очищая строку от нецифровых символов и оставляя только строку из цифр (цифры E.164 без +).
+   * @param phone Raw phone number (string or number), null, or undefined / Исходный номер телефона (строка или число), null или undefined
+   * @param isError Whether to throw an error when validation fails / Нужно ли выбрасывать ошибку при неудачной проверке
+   * @returns Validated digits-only phone string, null, or undefined / Проверенная строка из цифр телефона, null или undefined
+   */
+  static normalizePhone(
+    phone?: unknown,
+    isError: boolean = true
+  ): string | null | undefined {
+    if (phone === undefined) {
+      return undefined
+    }
+
+    if (isNull(phone)) {
+      return null
+    }
+
+    const normalized = isString(phone)
+      ? GeoPhone.cleanPhone(phone)
+      : (isPositiveInteger(phone) ? String(phone) : '')
+    const isValid = this.verify(
+      isError,
+      normalized.length > 0,
+      undefined,
+      'invalidPhone',
+      { phone }
+    )
+
+    return isValid ? normalized : null
   }
 
   /**

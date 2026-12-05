@@ -1,0 +1,20 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/seedCmsCreatedOrigins - Khởi tạo nguồn tạo bản ghi'/>
+
+# `seedCmsCreatedOrigins`
+
+Khởi tạo bất biến các bản ghi nguồn tạo mặc định của CMS (`CMS_DEFAULT_CREATED_ORIGINS`: `system`, `admin`, `user`, `web`, `api`) vào bảng `created_origins` thông qua `seedCmsByCode` và trả về danh sách bản ghi đã lưu.
+
+**Tham số:**
+- `database: CmsDbExecutor` — Thực thể Drizzle database đã định kiểu hoặc transaction executor đang hoạt động.
+
+**Trả về:** `Promise<CmsCreatedOrigin[]>` — Danh sách các bản ghi nguồn tạo đã được lưu.
+
+## Ví dụ
+
+```typescript
+import { seedCmsCreatedOrigins } from '@dxtmisha/cms-api'
+
+const origins = await seedCmsCreatedOrigins(db)
+```

@@ -4,13 +4,13 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс CmsVerification
 
-Класс `CmsVerification` — это **статический вспомогательный класс** в `@dxtmisha/cms-api` для валидации и нормализации доменных входных данных CMS (идентификаторов, кодов сущностей, названий, необязательных текстовых полей и пользовательских предикатов) с централизованной регистрацией ошибок через `ErrorCenterThrow` в группе `CMS_VERIFICATION_ERROR_GROUP` (`'cms-verification'`).
+Класс `CmsVerification` — это **статический вспомогательный класс** в `@dxtmisha/cms-api` для валидации и нормализации доменных входных данных CMS (идентификаторов, кодов сущностей, email-адресов, объектов метаданных, названий, необязательных текстовых полей, номеров страниц, номеров телефонов и пользовательских предикатов) с централизованной регистрацией ошибок через `ErrorCenterThrow` в группе `CMS_VERIFICATION_ERROR_GROUP` (`'cms-verification'`).
 
 ## Ключевые особенности
 
 - **Единый режим «выбросить или проверить» (`isError`)** — каждый метод может либо выбрасывать `ErrorCenterError` при `isError = true` (по умолчанию), либо возвращать безопасное значение (`false`, `''`, `[]` или `null`) без побочных эффектов при `isError = false`.
 - **TypeScript Type Guard (`isPositiveInteger`)** — сужает тип `unknown` до положительного безопасного целого числа (`number`).
-- **Стандартизированные коды ошибок** — регистрирует доменные коды (`invalidId`, `invalidCode`, `invalidName`, `invalid`) со структурированным полем `details` через `ErrorCenterThrow.on()`.
+- **Стандартизированные коды ошибок** — регистрирует доменные коды (`invalidId`, `invalidCode`, `invalidEmail`, `invalidName`, `invalidPhone`, `invalid`) со структурированным полем `details` через `ErrorCenterThrow.on()`.
 - **Нормализация пробелов и nullish-значений** — единообразно очищает строки, запрещает пробелы внутри кодов сущностей и нормализует необязательный текст через `toOptionalText()`.
 
 ## Методы
@@ -71,6 +71,39 @@ CmsVerification.normalizeCodes(['users:read', 'bad code'], false) // ['users:rea
 CmsVerification.normalizeCodes(['users:read', 'bad code'], false, true) // ['users:read']
 ```
 
+#### `CmsVerification.normalizeEmail`
+
+Очищает пробелы по краям, приводит к нижнему регистру и проверяет базовую структуру email-адреса (ровно один символ `@`, непустые локальная часть и домен, отсутствие пробельных символов). При ошибке и `isError = true` регистрирует `cms-verification:invalidEmail`.
+
+**Параметры:**
+- `email?: unknown` — исходный адрес электронной почты.
+- `isError: boolean = true` — нужно ли выбрасывать `ErrorCenterError` при неудачной проверке.
+
+**Возвращает:** `string` — нормализованный email в нижнем регистре или `''` при ошибке и `isError = false`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeEmail('  USER@Example.COM  ') // 'user@example.com'
+CmsVerification.normalizeEmail('not-an-email', false) // ''
+```
+
+#### `CmsVerification.normalizeMetadata`
+
+Очищает объект метаданных, копируя определённые свойства в новый простой объект и отфильтровывая ключи загрязнения прототипа (`__proto__`, `constructor`, `prototype`) и значения `undefined`.
+
+**Параметры:**
+- `value?: unknown` — исходное значение метаданных.
+
+**Возвращает:** `TMetadata` — безопасный объект метаданных (по умолчанию `Record<string, unknown>`).
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeMetadata({ locale: 'ru', skipped: undefined }) // { locale: 'ru' }
+CmsVerification.normalizeMetadata(null) // {}
+```
+
 #### `CmsVerification.normalizeName`
 
 Очищает по краям и проверяет отображаемое название сущности. При `isRequired = true` отклоняет пустые или нестроковые значения и регистрирует `cms-verification:invalidName`, если включён `isError`.
@@ -108,6 +141,43 @@ CmsVerification.normalizeOptionalText('   ') // null
 CmsVerification.normalizeOptionalText('  Description  ') // 'Description'
 ```
 
+#### `CmsVerification.normalizePage`
+
+Нормализует номер страницы (начиная с `1`) или шаг переключения страниц к положительному целому числу (`>= 1`), отбрасывая дробную часть и возвращая `1` для нуля, отрицательных, бесконечных или нечисловых значений.
+
+**Параметры:**
+- `value: unknown = 1` — исходный номер страницы или шаг.
+
+**Возвращает:** `number` — нормализованное положительное целое число (`>= 1`).
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizePage(3.9) // 3
+CmsVerification.normalizePage(0) // 1
+CmsVerification.normalizePage('abc') // 1
+```
+
+#### `CmsVerification.normalizePhone`
+
+Нормализует и проверяет необязательный международный номер телефона: очищает строки от всех нецифровых символов через `GeoPhone.cleanPhone()` и возвращает строку только из цифр (с сохранением ведущих нулей; положительные безопасные целые числа также приводятся к строке). Сохраняет `undefined` и `null` и регистрирует `cms-verification:invalidPhone`, если после очистки не осталось цифр и `isError = true`.
+
+**Параметры:**
+- `phone?: unknown` — исходный номер телефона (строка или число), `null` или `undefined`.
+- `isError: boolean = true` — нужно ли выбрасывать `ErrorCenterError` при неудачной проверке.
+
+**Возвращает:** `string | null | undefined` — строка из цифр номера телефона, `null` или `undefined`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizePhone('+84 (90) 123-45-67') // '84901234567'
+CmsVerification.normalizePhone('090-123-45-67') // '0901234567'
+CmsVerification.normalizePhone(84901234567) // '84901234567'
+CmsVerification.normalizePhone(null) // null
+CmsVerification.normalizePhone('abc', false) // null
+```
+
 #### `CmsVerification.verify`
 
 Вычисляет логическое значение или функцию-предикат через `executeFunction()` и регистрирует ошибку группы `CMS_VERIFICATION_ERROR_GROUP` через `ErrorCenterThrow.on()`, если результат равен `false` и `isError = true`.
@@ -139,5 +209,7 @@ CmsVerification.verify(
 
 - `'invalidId'` — значение не является положительным безопасным целым числом (`details: { id }`).
 - `'invalidCode'` — код сущности пуст или содержит пробелы (`details: { code }`).
+- `'invalidEmail'` — email-адрес некорректен или содержит пробелы (`details: { email }`).
 - `'invalidName'` — обязательное название сущности пусто (`details: { name }`).
+- `'invalidPhone'` — номер телефона не содержит цифр или не является допустимым положительным безопасным целым числом (`details: { phone }`).
 - `'invalid'` — общая ошибка валидации (`details: { value }` или пользовательские `details`).

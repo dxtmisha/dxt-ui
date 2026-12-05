@@ -228,6 +228,117 @@ describe('CmsVerification', () => {
     })
   })
 
+  describe('normalizeEmail', () => {
+    it('trims, lowercases, and returns valid email addresses without reporting an error', () => {
+      ErrorCenter.setIsConsole(false)
+      const reportSpy = vi.spyOn(ErrorCenterThrow, 'on')
+
+      expect(CmsVerification.normalizeEmail('  USER@Example.COM  ')).toBe('user@example.com')
+      expect(CmsVerification.normalizeEmail('\t\nTung.Nguyen@Domain.VN\r\n', false)).toBe('tung.nguyen@domain.vn')
+      expect(CmsVerification.normalizeEmail('  почта@пример.рф  ')).toBe('почта@пример.рф')
+      expectTypeOf(CmsVerification.normalizeEmail('user@example.com')).toEqualTypeOf<string>()
+      expect(reportSpy).not.toHaveBeenCalled()
+    })
+
+    it('returns empty string without reporting an error for invalid email values when isError is false', () => {
+      const reportSpy = vi.spyOn(ErrorCenterThrow, 'on')
+
+      expect(CmsVerification.normalizeEmail('', false)).toBe('')
+      expect(CmsVerification.normalizeEmail('   ', false)).toBe('')
+      expect(CmsVerification.normalizeEmail('not-an-email', false)).toBe('')
+      expect(CmsVerification.normalizeEmail('@example.com', false)).toBe('')
+      expect(CmsVerification.normalizeEmail('user@', false)).toBe('')
+      expect(CmsVerification.normalizeEmail('a@b@c', false)).toBe('')
+      expect(CmsVerification.normalizeEmail('bad email@example.com', false)).toBe('')
+      expect(CmsVerification.normalizeEmail('user@exa\tmple.com', false)).toBe('')
+      expect(CmsVerification.normalizeEmail(0, false)).toBe('')
+      expect(CmsVerification.normalizeEmail(false, false)).toBe('')
+      expect(CmsVerification.normalizeEmail(null, false)).toBe('')
+      expect(CmsVerification.normalizeEmail(undefined, false)).toBe('')
+      expect(reportSpy).not.toHaveBeenCalled()
+    })
+
+    it('reports cms-verification:invalidEmail via ErrorCenterThrow.on and throws ErrorCenterError for invalid emails', () => {
+      ErrorCenter.setIsConsole(false)
+      const reportSpy = vi.spyOn(ErrorCenterThrow, 'on')
+
+      expect(() => CmsVerification.normalizeEmail('   '))
+        .toThrow(ErrorCenterError)
+      expect(() => CmsVerification.normalizeEmail('bad@email@example.com'))
+        .toThrow(ErrorCenterError)
+      expect(() => CmsVerification.normalizeEmail('bad email@example.com'))
+        .toThrow(ErrorCenterError)
+      expect(() => CmsVerification.normalizeEmail(null))
+        .toThrow(ErrorCenterError)
+
+      expect(reportSpy).toHaveBeenNthCalledWith(
+        1,
+        {
+          group: CMS_VERIFICATION_ERROR_GROUP,
+          code: 'invalidEmail',
+          details: { email: '   ' }
+        },
+        undefined
+      )
+      expect(reportSpy).toHaveBeenNthCalledWith(
+        2,
+        {
+          group: CMS_VERIFICATION_ERROR_GROUP,
+          code: 'invalidEmail',
+          details: { email: 'bad@email@example.com' }
+        },
+        undefined
+      )
+      expect(reportSpy).toHaveBeenNthCalledWith(
+        3,
+        {
+          group: CMS_VERIFICATION_ERROR_GROUP,
+          code: 'invalidEmail',
+          details: { email: 'bad email@example.com' }
+        },
+        undefined
+      )
+      expect(reportSpy).toHaveBeenNthCalledWith(
+        4,
+        {
+          group: CMS_VERIFICATION_ERROR_GROUP,
+          code: 'invalidEmail',
+          details: { email: null }
+        },
+        undefined
+      )
+    })
+  })
+
+  describe('normalizeMetadata', () => {
+    it('clones plain objects, drops undefined values, and strips prototype pollution keys without mutating input', () => {
+      const reportSpy = vi.spyOn(ErrorCenterThrow, 'on')
+      const dirty = JSON.parse(
+        '{"locale":"vi","count":0,"flag":false,"__proto__":{"polluted":true},"constructor":{"polluted":true},"prototype":{"polluted":true}}'
+      ) as Record<string, unknown>
+      dirty.optional = undefined
+
+      const normalized = CmsVerification.normalizeMetadata(dirty)
+      expect(normalized).toEqual({ locale: 'vi', count: 0, flag: false })
+      expect(normalized).not.toBe(dirty)
+      expect(({} as { polluted?: boolean }).polluted).toBeUndefined()
+      expect(Object.prototype.hasOwnProperty.call(normalized, 'optional')).toBe(false)
+      expectTypeOf(CmsVerification.normalizeMetadata<{ locale?: string }>(dirty)).toEqualTypeOf<{ locale?: string }>()
+      expect(reportSpy).not.toHaveBeenCalled()
+    })
+
+    it('returns empty object for non-object, array, null, or undefined inputs', () => {
+      const reportSpy = vi.spyOn(ErrorCenterThrow, 'on')
+
+      expect(CmsVerification.normalizeMetadata()).toEqual({})
+      expect(CmsVerification.normalizeMetadata(null)).toEqual({})
+      expect(CmsVerification.normalizeMetadata(['a', 'b'])).toEqual({})
+      expect(CmsVerification.normalizeMetadata('text')).toEqual({})
+      expect(CmsVerification.normalizeMetadata(123)).toEqual({})
+      expect(reportSpy).not.toHaveBeenCalled()
+    })
+  })
+
   describe('normalizeName', () => {
     it('trims and returns valid names without reporting an error', () => {
       ErrorCenter.setIsConsole(false)
@@ -333,6 +444,109 @@ describe('CmsVerification', () => {
       expect(() => CmsVerification.normalizeOptionalText(null, true))
         .toThrow(ErrorCenterError)
       expect(reportSpy).toHaveBeenCalledTimes(2)
+    })
+  })
+
+  describe('normalizePhone', () => {
+    it('preserves undefined, null, strips non-digits from strings, preserves leading zeros, and converts positive safe integers without reporting an error', () => {
+      ErrorCenter.setIsConsole(false)
+      const reportSpy = vi.spyOn(ErrorCenterThrow, 'on')
+
+      expect(CmsVerification.normalizePhone()).toBeUndefined()
+      expect(CmsVerification.normalizePhone(undefined)).toBeUndefined()
+      expect(CmsVerification.normalizePhone(null)).toBeNull()
+      expect(CmsVerification.normalizePhone('84901234567')).toBe('84901234567')
+      expect(CmsVerification.normalizePhone('+84 (90) 123-45-67')).toBe('84901234567')
+      expect(CmsVerification.normalizePhone('0901234567')).toBe('0901234567')
+      expect(CmsVerification.normalizePhone(' +7 999 123-45-67 ')).toBe('79991234567')
+      expect(CmsVerification.normalizePhone('tel:+1-800-555-0199')).toBe('18005550199')
+      expect(CmsVerification.normalizePhone(84901234567)).toBe('84901234567')
+      expect(CmsVerification.normalizePhone(1, true)).toBe('1')
+      expect(CmsVerification.normalizePhone(Number.MAX_SAFE_INTEGER, false)).toBe(String(Number.MAX_SAFE_INTEGER))
+      expectTypeOf(CmsVerification.normalizePhone('+84 90 123 45 67')).toEqualTypeOf<string | null | undefined>()
+      expect(reportSpy).not.toHaveBeenCalled()
+    })
+
+    it('returns null without reporting an error when invalid and isError is false', () => {
+      const reportSpy = vi.spyOn(ErrorCenterThrow, 'on')
+
+      expect(CmsVerification.normalizePhone(0, false)).toBeNull()
+      expect(CmsVerification.normalizePhone(-0, false)).toBeNull()
+      expect(CmsVerification.normalizePhone(-10, false)).toBeNull()
+      expect(CmsVerification.normalizePhone(12.5, false)).toBeNull()
+      expect(CmsVerification.normalizePhone(Number.NaN, false)).toBeNull()
+      expect(CmsVerification.normalizePhone(Number.POSITIVE_INFINITY, false)).toBeNull()
+      expect(CmsVerification.normalizePhone(Number.MAX_SAFE_INTEGER + 1, false)).toBeNull()
+      expect(CmsVerification.normalizePhone('', false)).toBeNull()
+      expect(CmsVerification.normalizePhone('   ', false)).toBeNull()
+      expect(CmsVerification.normalizePhone('abc', false)).toBeNull()
+      expect(CmsVerification.normalizePhone('---', false)).toBeNull()
+      expect(CmsVerification.normalizePhone(false, false)).toBeNull()
+      expect(CmsVerification.normalizePhone({}, false)).toBeNull()
+      expect(reportSpy).not.toHaveBeenCalled()
+    })
+
+    it('reports cms-verification:invalidPhone via ErrorCenterThrow.on and throws ErrorCenterError for invalid values', () => {
+      ErrorCenter.setIsConsole(false)
+      const reportSpy = vi.spyOn(ErrorCenterThrow, 'on')
+
+      expect(() => CmsVerification.normalizePhone(0))
+        .toThrow(ErrorCenterError)
+      expect(() => CmsVerification.normalizePhone(-10))
+        .toThrow(ErrorCenterError)
+      expect(() => CmsVerification.normalizePhone('not-a-phone'))
+        .toThrow(ErrorCenterError)
+
+      expect(reportSpy).toHaveBeenNthCalledWith(
+        1,
+        {
+          group: CMS_VERIFICATION_ERROR_GROUP,
+          code: 'invalidPhone',
+          details: { phone: 0 }
+        },
+        undefined
+      )
+      expect(reportSpy).toHaveBeenNthCalledWith(
+        2,
+        {
+          group: CMS_VERIFICATION_ERROR_GROUP,
+          code: 'invalidPhone',
+          details: { phone: -10 }
+        },
+        undefined
+      )
+      expect(reportSpy).toHaveBeenNthCalledWith(
+        3,
+        {
+          group: CMS_VERIFICATION_ERROR_GROUP,
+          code: 'invalidPhone',
+          details: { phone: 'not-a-phone' }
+        },
+        undefined
+      )
+    })
+  })
+
+  describe('normalizePage', () => {
+    it('normalizes positive finite numbers by truncating decimals and clamping invalid inputs to 1', () => {
+      const reportSpy = vi.spyOn(ErrorCenterThrow, 'on')
+
+      expect(CmsVerification.normalizePage()).toBe(1)
+      expect(CmsVerification.normalizePage(undefined)).toBe(1)
+      expect(CmsVerification.normalizePage(1)).toBe(1)
+      expect(CmsVerification.normalizePage(3)).toBe(3)
+      expect(CmsVerification.normalizePage(4.9)).toBe(4)
+      expect(CmsVerification.normalizePage(0)).toBe(1)
+      expect(CmsVerification.normalizePage(-0)).toBe(1)
+      expect(CmsVerification.normalizePage(-7)).toBe(1)
+      expect(CmsVerification.normalizePage(Number.NaN)).toBe(1)
+      expect(CmsVerification.normalizePage(Number.POSITIVE_INFINITY)).toBe(1)
+      expect(CmsVerification.normalizePage(Number.NEGATIVE_INFINITY)).toBe(1)
+      expect(CmsVerification.normalizePage('3')).toBe(1)
+      expect(CmsVerification.normalizePage(null)).toBe(1)
+      expect(CmsVerification.normalizePage({})).toBe(1)
+      expectTypeOf(CmsVerification.normalizePage(2)).toEqualTypeOf<number>()
+      expect(reportSpy).not.toHaveBeenCalled()
     })
   })
 

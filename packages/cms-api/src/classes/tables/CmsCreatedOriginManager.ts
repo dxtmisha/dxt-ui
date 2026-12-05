@@ -1,3 +1,5 @@
+import type { PgColumn } from 'drizzle-orm/pg-core'
+
 import { CMS_CREATED_ORIGIN_ERROR_GROUP } from '../../media/errors/cmsCreatedOriginErrorCauseList'
 import { createdOrigins } from '../../media/schema/createdOrigins'
 import { CmsCreatedOriginItem } from './CmsCreatedOriginItem'
@@ -37,6 +39,15 @@ export class CmsCreatedOriginManager extends CmsDbListSystemStatusAbstract<
    * @param originRecord Created origin database record / Запись источника создания из базы данных
    * @returns Wrapped CmsCreatedOriginItem instance / Экземпляр CmsCreatedOriginItem
    */
+  /**
+   * Returns searchable text columns for the created origins table.
+   *
+   * Возвращает текстовые колонки для поиска по таблице источников создания.
+   */
+  protected override getSearchColumns(): readonly PgColumn[] {
+    return [createdOrigins.code, createdOrigins.name, createdOrigins.description]
+  }
+
   protected wrapItem(originRecord: CmsCreatedOrigin): CmsCreatedOriginItem {
     return new CmsCreatedOriginItem(originRecord, this.databaseInstance)
   }
