@@ -9,6 +9,7 @@ const propsNames: StorybookProps = [
   { name: 'count', type: 'string | number' },
   { name: 'dynamic', type: 'boolean' },
   { name: 'hideIfOne', type: 'boolean' },
+  { name: 'itemAttrs', type: 'ConstrBind<CarouselPaginationItemPropsBasic>' },
   { name: 'modelSelected', type: 'string | number' },
   { name: 'onUpdate:modelSelected', type: '((value: string | number) => void)' },
   { name: 'onUpdate:selected', type: '((value: string | number) => void)' },
@@ -17,6 +18,7 @@ const propsNames: StorybookProps = [
   { name: 'tag', type: 'string' },
   { name: 'template', type: 'string' },
   { name: 'textPagination', type: 'TextValue' },
+  { name: 'textSlide', type: 'TextValue' },
   { name: 'type', type: 'string', option: ['bullets', 'dots', 'lines', 'fraction', 'progressbar'] },
   { name: 'vertical', type: 'boolean' },
   { name: 'visible', type: 'string | number' }
@@ -26,7 +28,7 @@ const propsNames: StorybookProps = [
 const slotsNames: StorybookSlots = [
   // :slotsList [!] System label / Системная метка
   { name: 'fraction', description: `Slot for custom rendering of fraction text / Слот для кастомного рендеринга дроби`, properties: [{ name: 'props', type: '((props: { binds: CarouselPaginationFractionBinds; active: number; total: number; text: string; }) => VNode<RendererNode, RendererElement, { ...; }>[]) | undefined' }] },
-  { name: 'item', description: `Slot for custom rendering of each bullet/item / Слот для кастомного рендеринга элемента пагинации`, properties: [{ name: 'props', type: '((props: { binds: CarouselPaginationItemBinds; item: CarouselPaginationItem; index: number; }) => VNode<RendererNode, RendererElement, { ...; }>[]) | undefined' }] },
+  { name: 'item', description: `Slot for custom content inside each CarouselPaginationItem / Слот для пользовательского содержимого внутри каждого CarouselPaginationItem`, properties: [{ name: 'props', type: '((props: CarouselPaginationItemSlotDefault) => VNode<RendererNode, RendererElement, { [key: string]: any; }>[]) | undefined' }] },
   { name: 'progress', description: `Slot for custom rendering of progress bar / Слот для кастомного рендеринга полосы прогресса`, properties: [{ name: 'props', type: '((props: { binds: CarouselPaginationProgressBinds; active: number; total: number; percent: number; }) => VNode<RendererNode, RendererElement, { ...; }>[]) | undefined' }] }
   // :slotsList [!] System label / Системная метка
 ]

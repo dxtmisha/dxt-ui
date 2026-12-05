@@ -27,6 +27,7 @@ import { wikiMdxButton } from './Button/wikiMdxButton'
 import { wikiMdxButtonGroup } from './ButtonGroup/wikiMdxButtonGroup'
 import { wikiMdxCarouselItem } from './CarouselItem/wikiMdxCarouselItem'
 import { wikiMdxCarouselPagination } from './CarouselPagination/wikiMdxCarouselPagination'
+import { wikiMdxCarouselPaginationItem } from './CarouselPaginationItem/wikiMdxCarouselPaginationItem'
 import { wikiMdxCell } from './Cell/wikiMdxCell'
 import { wikiMdxCheckbox } from './Checkbox/wikiMdxCheckbox'
 import { wikiMdxChip } from './Chip/wikiMdxChip'
@@ -159,6 +160,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxButtonGroup,
   wikiMdxCarouselItem,
   wikiMdxCarouselPagination,
+  wikiMdxCarouselPaginationItem,
   wikiMdxCell,
   wikiMdxCheckbox,
   wikiMdxChip,

@@ -1,0 +1,44 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `CarouselPaginationItem` представляет собой отдельный интерактивный индикатор-кнопку пагинации внутри панели пагинации карусели или самостоятельной группы индикаторов слайдов.
+
+Он рендерит семантический элемент `<button type="button">` с WAI-ARIA атрибутами вкладки (`role="tab"`, `aria-selected`, `aria-disabled`, `aria-label`), управляет roving `tabindex` (`0` при активном и выбранном состоянии, `-1` в остальных случаях), поддерживает модификаторы масштаба (`none`, `xs`, `sm`, `md`), генерирует события клика со структурированными данными `EventClickValue` и предоставляет слот `#default` для кастомного содержимого.
+
+**Основные возможности:**
+
+- **WAI-ARIA семантика вкладки:** автоматическая генерация `role="tab"`, `aria-selected`, `aria-disabled`, roving `tabindex` и локализованного `aria-label` через `textSlide` (или явный `ariaLabel`)
+- **Варианты динамического масштабирования:** встроенный модификатор `scale` (`none`, `xs`, `sm`, `md`) для плавного уменьшения крайних индикаторов в динамическом режиме
+- **Управление состояниями:** стандартные состояния `selected`, `readonly` и `disabled` с автоматической блокировкой кликов в неактивном состоянии
+- **Структурированные события клика:** генерация `click` и `clickLite` с объектом `EventClickValue`, содержащим `value` и `detail`
+- **Слот по умолчанию:** передача `{ value, selected }` в слот `#default` для нумерованных или кастомных индикаторов
+
+**Типовые сценарии использования:**
+
+- Отдельные буллеты, точки или линии, автоматически рендерящиеся внутри `CarouselPagination`
+- Кастомные панели пагинации с пронумерованными кнопками или миниатюрами
+- Доступные индикаторы шагов с клавиатурной навигацией и roving tabindex
+
+<Source
+    code={`
+<script setup>
+import { ref } from 'vue'
+
+const selectedSlide = ref(1)
+</script>
+
+<template>
+  <div role="tablist" aria-label="Слайды">
+    <CarouselPaginationItem
+      v-for="slide in 5"
+      :key="slide"
+      :value="slide"
+      :selected="selectedSlide === slide"
+      @click-lite="({ value }) => selectedSlide = Number(value)"
+    />
+  </div>
+</template>
+  `}
+    language="html"
+/>
+
+> CarouselPaginationItem инкапсулирует доступность, масштабирование, управление состояниями и обработку кликов отдельного индикатора пагинации карусели.

@@ -1,9 +1,4 @@
-import type {
-  ConstrBind,
-  ConstrClass,
-  ConstrStyles,
-  NumberOrString
-} from '@dxtmisha/functional'
+import type { ConstrBind } from '@dxtmisha/functional'
 
 import type { AriaList } from '../../types/ariaTypes'
 import type { CarouselPaginationPropsBasic } from './props'
@@ -18,50 +13,6 @@ export type CarouselPaginationWindow = {
   windowStart: number
   /** End index of the visible window (1-based) / Конечный индекс видимого окна (начиная с 1) */
   windowEnd: number
-}
-
-/**
- * Interface describing each pagination item/bullet.
- *
- * Интерфейс, описывающий отдельный элемент/буллет пагинации.
- */
-export type CarouselPaginationItem = {
-  /** Item index (1-based) / Индекс элемента (начиная с 1) */
-  index: number
-  /** Whether this item is active / Выбран ли данный элемент */
-  selected: boolean
-  /** Relative scale factor for dynamic bullets / Относительный масштаб для динамических буллетов */
-  scale?: number
-  /** Item styles / Стили элемента */
-  style?: ConstrStyles
-  /** Tab index / Индекс табуляции */
-  tabindex?: number
-  /** ARIA attributes / ARIA-атрибуты */
-  aria?: AriaList
-  /** Item button binds / Привязки кнопки элемента */
-  binds?: CarouselPaginationItemBinds
-}
-
-/**
- * Type describing the item button binds.
- *
- * Тип, описывающий привязки элемента (кнопки) пагинации.
- */
-export type CarouselPaginationItemBinds = AriaList & {
-  /** Item key / Ключ элемента */
-  'key'?: number | string
-  /** Button type / Тип кнопки */
-  'type'?: string
-  /** Item index data attribute / Data-атрибут индекса элемента */
-  'data-index'?: number
-  /** Item classes / Классы элемента */
-  'class'?: ConstrClass
-  /** Item styles / Стили элемента */
-  'style'?: ConstrStyles
-  /** Tab index / Индекс табуляции */
-  'tabindex'?: NumberOrString
-  /** Click handler / Обработчик клика */
-  'onClick'?: (event: MouseEvent) => void
 }
 
 /**

@@ -5,6 +5,11 @@ import { type ConstrEmit, DesignName } from '@dxtmisha/functional'
 
 import { ModelInclude } from '../../../classes/ModelInclude'
 import { TextInclude } from '../../../classes/TextInclude'
+import {
+  CarouselPaginationItemInclude,
+  type CarouselPaginationItemProps,
+  type CarouselPaginationItemPropsInclude
+} from '../../CarouselPaginationItem'
 import { CarouselPagination, type CarouselPaginationConstructors } from '../CarouselPagination'
 import { CarouselPaginationDynamic } from '../CarouselPaginationDynamic'
 import { CarouselPaginationFocus } from '../CarouselPaginationFocus'
@@ -56,12 +61,28 @@ describe('CarouselPagination (orchestrator unit)', () => {
     it('should not instantiate any subordinate helpers eagerly in constructor', () => {
       const { instance } = createInstance()
 
+      expect(instance.hasInstance('carouselPaginationItem')).toBe(false)
       expect(instance.hasInstance('dynamic')).toBe(false)
       expect(instance.hasInstance('focus')).toBe(false)
       expect(instance.hasInstance('items')).toBe(false)
       expect(instance.hasInstance('model')).toBe(false)
       expect(instance.hasInstance('selected')).toBe(false)
       expect(instance.hasInstance('text')).toBe(false)
+    })
+
+    it('should skip carouselPaginationItem allocation when count is 0 or mode is non-item', () => {
+      const { instance: zeroCount } = createInstance({ count: 0, type: 'bullets' })
+      expect(zeroCount.callInstance('carouselPaginationItem', item => item.renderList([]), [])).toEqual([])
+      expect(zeroCount.hasInstance('carouselPaginationItem')).toBe(false)
+
+      const { instance: fraction } = createInstance({ count: 5, type: 'fraction' })
+      expect(fraction.callInstance('carouselPaginationItem', item => item.renderList([]), [])).toEqual([])
+      expect(fraction.hasInstance('carouselPaginationItem')).toBe(false)
+
+      const { instance: bullets } = createInstance({ count: 5, type: 'bullets' })
+      expect(bullets.hasInstance('carouselPaginationItem')).toBe(false)
+      bullets.callInstance('carouselPaginationItem', item => item.renderList([]), [])
+      expect(bullets.hasInstance('carouselPaginationItem')).toBe(true)
     })
 
     it('should lazily instantiate dynamic only when dynamic prop is enabled', () => {
@@ -108,7 +129,7 @@ describe('CarouselPagination (orchestrator unit)', () => {
     })
   })
 
-  describe('Aggregated getters and domain predicates', () => {
+  describe('Aggregated getters, click forwarding, and domain predicates', () => {
     it('should configure WAI-ARIA attributes with tablist, orientation, and localized label', () => {
       const { instance: horizontalInstance } = createInstance({ vertical: false })
       expect(horizontalInstance.aria).toEqual({
@@ -153,10 +174,31 @@ describe('CarouselPagination (orchestrator unit)', () => {
       props.tag = 'nav'
       expect(instance.tag).toBe('nav')
     })
+
+    it('should update selected and emit click events in onClick only when control is enabled', () => {
+      const { instance, props, emits } = createInstance({ count: 5, selected: 1, control: true })
+      const event = new MouseEvent('click')
+
+      instance.onClick(event, { type: 'click', value: 4, detail: undefined })
+      expect(instance.i('selected').get()).toBe(4)
+      expect(emits).toHaveBeenCalledWith('change', 4)
+      expect(emits).toHaveBeenCalledWith('click', event, 4)
+      expect(emits).toHaveBeenCalledWith('clickLite', 4)
+
+      emits.mockClear()
+      props.control = false
+      instance.onClick(event, { type: 'click', value: 2, detail: undefined })
+      expect(instance.i('selected').get()).toBe(4)
+      expect(emits).not.toHaveBeenCalled()
+    })
   })
 
   describe('Dependency injection overrides', () => {
     it('should allow overriding subordinate constructors via constructors map', () => {
+      class CustomCarouselPaginationItem<
+        Props extends CarouselPaginationItemPropsInclude = CarouselPaginationItemPropsInclude,
+        PropsExtra extends CarouselPaginationItemProps = CarouselPaginationItemProps
+      > extends CarouselPaginationItemInclude<Props, PropsExtra> {}
       class CustomDynamic extends CarouselPaginationDynamic {}
       class CustomFocus extends CarouselPaginationFocus {}
       class CustomItems extends CarouselPaginationItems {}
@@ -167,6 +209,7 @@ describe('CarouselPagination (orchestrator unit)', () => {
       const { instance } = createInstance(
         { count: 5, selected: 1, dynamic: true },
         {
+          carouselPaginationItem: CustomCarouselPaginationItem,
           dynamic: CustomDynamic,
           focus: CustomFocus,
           items: CustomItems,
@@ -176,6 +219,7 @@ describe('CarouselPagination (orchestrator unit)', () => {
         }
       )
 
+      expect(instance.i('carouselPaginationItem')).toBeInstanceOf(CustomCarouselPaginationItem)
       expect(instance.i('dynamic')).toBeInstanceOf(CustomDynamic)
       expect(instance.i('focus')).toBeInstanceOf(CustomFocus)
       expect(instance.i('items')).toBeInstanceOf(CustomItems)

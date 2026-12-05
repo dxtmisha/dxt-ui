@@ -21,6 +21,7 @@ import { wikiDescriptionsButton } from './wikiDescriptionsButton'
 import { wikiDescriptionsButtonGroup } from './wikiDescriptionsButtonGroup'
 import { wikiDescriptionsCarouselItem } from './wikiDescriptionsCarouselItem'
 import { wikiDescriptionsCarouselPagination } from './wikiDescriptionsCarouselPagination'
+import { wikiDescriptionsCarouselPaginationItem } from './wikiDescriptionsCarouselPaginationItem'
 import { wikiDescriptionsCell } from './wikiDescriptionsCell'
 import { wikiDescriptionsCheckbox } from './wikiDescriptionsCheckbox'
 import { wikiDescriptionsChip } from './wikiDescriptionsChip'
@@ -147,6 +148,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsButtonGroup,
   wikiDescriptionsCarouselItem,
   wikiDescriptionsCarouselPagination,
+  wikiDescriptionsCarouselPaginationItem,
   wikiDescriptionsCell,
   wikiDescriptionsCheckbox,
   wikiDescriptionsChip,

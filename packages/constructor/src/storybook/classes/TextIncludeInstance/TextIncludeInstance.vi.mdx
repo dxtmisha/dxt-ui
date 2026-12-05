@@ -8,7 +8,7 @@ Lớp `TextIncludeInstance` trong `@dxtmisha/constructor` cung cấp kho lưu tr
 
 ## Các tính năng chính
 
-- **Kho phản hồi cách ly theo yêu cầu** — lưu toàn bộ 43 nhãn mặc định của thành phần trong `shallowRef<TextList>`, hỗ trợ bản địa hóa an toàn cho từng yêu cầu SSR.
+- **Kho phản hồi cách ly theo yêu cầu** — lưu toàn bộ 44 nhãn mặc định của thành phần trong `shallowRef<TextList>`, hỗ trợ bản địa hóa an toàn cho từng yêu cầu SSR.
 - **Hàm phân giải động** — hỗ trợ cả chuỗi tĩnh lẫn hàm `() => string` thông qua `executeFunction`.
 - **Cập nhật không phá hủy** — `initText()` hợp nhất ghi đè cục bộ qua `getObjectNoUndefined`, giữ nguyên khóa hiện có khi gặp `undefined` và chặn các khóa gây ô nhiễm prototype (`__proto__`, `constructor`, `prototype`).
 - **Tra cứu thuộc tính riêng an toàn** — `getGlobalText()` xác thực khóa qua `hasKey()`, ngăn truy cập các thuộc tính kế thừa từ `Object.prototype`.

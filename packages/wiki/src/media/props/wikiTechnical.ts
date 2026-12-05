@@ -127,10 +127,10 @@ export const wikiTechnical: StorybookArgsToList = {
     hide: true
   },
   index: {
-    type: StorybookControl.number,
+    type: StorybookControl.string,
     options: {
       category: StorybookCategory.technical,
-      type: 'number',
+      type: ['number', 'string'],
       description: {
         en: 'Index value for the component',
         ru: 'Значение индекса для компонента'

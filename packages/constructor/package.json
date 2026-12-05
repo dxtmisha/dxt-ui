@@ -590,6 +590,10 @@
     "./ComponentOutlet": {
       "types": "./dist/constructors/ComponentOutlet/index.d.ts",
       "default": "./dist/componentOutlet.js"
+    },
+    "./CarouselPaginationItem": {
+      "types": "./dist/constructors/CarouselPaginationItem/index.d.ts",
+      "default": "./dist/carouselPaginationItem.js"
     }
   },
   "buildOptions": {

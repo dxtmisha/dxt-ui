@@ -3,51 +3,53 @@
 import { computed, type ComputedRef } from 'vue'
 import {
   applyTemplate,
-  type ConstrEmit,
-  type ConstrStyles,
   toNumberPositive
 } from '@dxtmisha/functional'
 
-import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
-
-import type { TextInclude } from '../../classes/TextInclude'
-import type { AriaList } from '../../types/ariaTypes'
 import type {
-  CarouselPaginationItem,
-  CarouselPaginationItemBinds,
-  CarouselPaginationWindow
-} from './basicTypes'
+  CarouselPaginationItemData,
+  CarouselPaginationItemScale
+} from '../CarouselPaginationItem'
+import type { CarouselPaginationWindow } from './basicTypes'
 import type { CarouselPaginationDynamic } from './CarouselPaginationDynamic'
 import type { CarouselPaginationSelected } from './CarouselPaginationSelected'
 import type { CarouselPaginationProps } from './props'
-import type { CarouselPaginationEmits } from './types'
 
 /**
- * Helper class for managing calculations of pagination items, fraction, and progress.
+ * Helper class for managing list calculations of pagination items, fraction text, and progress percentage.
  *
- * Вспомогательный класс для управления расчетами элементов пагинации, дроби и прогресса.
+ * Вспомогательный класс для управления расчетами списка элементов пагинации, текста дроби и процента прогресса.
  */
 export class CarouselPaginationItems {
+  /**
+   * Checks whether bullet/dot/line items should be rendered for the given properties.
+   *
+   * Проверяет, должны ли отображаться элементы буллетов/точек/линий для заданных свойств.
+   * @param props input configuration properties / входные конфигурационные свойства
+   * @returns true if item components should be rendered / true, если компоненты элементов должны отображаться
+   */
+  static isItems(props?: Readonly<CarouselPaginationProps>): boolean {
+    return props?.type !== 'fraction'
+      && props?.type !== 'progressbar'
+      && Math.floor(toNumberPositive(props?.count)) > 0
+  }
+
   /**
    * Constructor for CarouselPaginationItems.
    *
    * Конструктор для CarouselPaginationItems.
    * @param props input reactive properties / входные реактивные свойства
    * @param selected getter returning slide selection manager instance / функция, возвращающая экземпляр менеджера выбора слайдов
-   * @param text getter returning localized text manager instance / функция, возвращающая экземпляр менеджера локализованного текста
-   * @param emits event emitter callback / функция обратного вызова для генерации событий
    * @param dynamic getter returning dynamic window and scaling helper instance / функция, возвращающая экземпляр помощника динамического окна и масштабирования
    */
   constructor(
     protected readonly props: Readonly<CarouselPaginationProps>,
     protected readonly selected: () => CarouselPaginationSelected,
-    protected readonly text: () => TextInclude,
-    protected readonly emits?: ConstrEmit<CarouselPaginationEmits>,
     protected readonly dynamic?: () => CarouselPaginationDynamic | undefined
   ) {}
 
-  /** List of pagination items / Список элементов пагинации */
-  readonly list: ComputedRef<CarouselPaginationItem[]> = computed(() => {
+  /** List of pagination items in the visible window / Список элементов пагинации в видимом окне */
+  readonly list: ComputedRef<CarouselPaginationItemData[]> = computed(() => {
     const selectedInstance = this.selected()
     const totalCount = selectedInstance.total.value
 
@@ -57,21 +59,13 @@ export class CarouselPaginationItems {
 
     const activeIndex = selectedInstance.item.value
     const { windowStart, windowEnd } = this.getWindow(totalCount)
-
-    const items: CarouselPaginationItem[] = []
+    const items: CarouselPaginationItemData[] = []
 
     for (let current = windowStart; current <= windowEnd; current += 1) {
-      const isSelected = current === activeIndex
-      const scale = this.getScale(current, windowStart, windowEnd)
-
       items.push({
-        index: current,
-        selected: isSelected,
-        scale,
-        style: this.getStyle(scale),
-        tabindex: this.getTabindex(isSelected),
-        aria: this.getAria(current, isSelected),
-        binds: this.getBinds(current, isSelected, scale)
+        value: current,
+        selected: current === activeIndex,
+        scale: this.getScale(current, windowStart, windowEnd)
       })
     }
 
@@ -131,137 +125,20 @@ export class CarouselPaginationItems {
   }
 
   /**
-   * Returns ARIA attributes for a pagination item.
+   * Returns scale variant for a pagination item.
    *
-   * Возвращает ARIA-атрибуты для элемента пагинации.
-   * @param index item index / индекс элемента
-   * @param selected whether item is active / активен ли элемент
-   * @returns ARIA attributes / ARIA-атрибуты
-   */
-  getAria(index: number, selected: boolean): AriaList {
-    const slideText = this.text().slide
-    const label = slideText
-      ? applyTemplate(slideText, { index })
-      : undefined
-
-    return {
-      ...AriaStaticInclude.role('tab'),
-      ...AriaStaticInclude.selected(selected),
-      ...AriaStaticInclude.label(label),
-      tabindex: this.getTabindex(selected)
-    }
-  }
-
-  /**
-   * Returns binds for a pagination item button.
-   *
-   * Возвращает привязки для кнопки элемента пагинации.
-   * @param index item index / индекс элемента
-   * @param selected whether item is active / активен ли элемент
-   * @param scale scale factor / коэффициент масштаба
-   * @returns binds object / объект привязок
-   */
-  getBinds(
-    index: number,
-    selected: boolean,
-    scale?: number
-  ): CarouselPaginationItemBinds {
-    return {
-      'key': index,
-      'type': 'button',
-      'data-index': index,
-      'style': this.getStyle(scale),
-      ...this.getAria(index, selected),
-      'onClick': this.onClick
-    }
-  }
-
-  /**
-   * Returns styles for a pagination item based on its scale.
-   *
-   * Возвращает стили для элемента пагинации на основе его масштаба.
-   * @param scale scale factor / коэффициент масштаба
-   * @returns styles object or undefined / объект стилей или undefined
-   */
-  getStyle(scale?: number): ConstrStyles | undefined {
-    if (scale !== undefined && scale !== 1) {
-      return {
-        transform: `scale(${scale})`
-      }
-    }
-
-    return undefined
-  }
-
-  /**
-   * Calculates tabindex for an item.
-   *
-   * Вычисляет tabindex для элемента.
-   * @param selected whether item is active / активен ли элемент
-   * @returns tabindex number / значение tabindex
-   */
-  getTabindex(selected?: boolean): number {
-    if (
-      this.props.control !== false
-      && selected
-    ) {
-      return 0
-    }
-
-    return -1
-  }
-
-  /**
-   * Handles click on an indicator/bullet using its `data-index` attribute.
-   *
-   * Обрабатывает клик по индикатору/буллету с использованием его атрибута `data-index`.
-   * @param event native mouse event / нативное событие мыши
-   */
-  readonly onClick = (event: MouseEvent): void => {
-    if (this.props.control !== false) {
-      const index = this.getEventIndex(event)
-
-      if (index !== undefined) {
-        this.selected().set(index)
-        this.emits?.('click', event, index)
-        this.emits?.('clickLite', index)
-      }
-    }
-  }
-
-  /**
-   * Extracts the slide index from the click event target `data-index` attribute.
-   *
-   * Извлекает индекс слайда из атрибута `data-index` целевого элемента события клика.
-   * @param event native mouse event / нативное событие мыши
-   * @returns parsed positive slide index or undefined / распарсенный положительный индекс слайда или undefined
-   */
-  protected getEventIndex(event: MouseEvent): number | undefined {
-    const currentTarget = event.currentTarget as HTMLElement | null
-    const target = event.target as HTMLElement | null
-    const rawIndex = currentTarget?.dataset?.index
-      ?? target?.dataset?.index
-      ?? target?.closest?.<HTMLElement>('[data-index]')?.dataset?.index
-    const index = toNumberPositive(rawIndex)
-
-    return index > 0 ? Math.floor(index) : undefined
-  }
-
-  /**
-   * Returns scale factor for a pagination item.
-   *
-   * Возвращает коэффициент масштаба для элемента пагинации.
+   * Возвращает вариант масштаба для элемента пагинации.
    * @param current current item index / текущий индекс элемента
    * @param windowStart start index of visible window / начальный индекс видимого окна
    * @param windowEnd end index of visible window / конечный индекс видимого окна
-   * @returns scale factor / коэффициент масштаба
+   * @returns scale variant / вариант масштаба
    */
   protected getScale(
     current: number,
     windowStart: number,
     windowEnd: number
-  ): number {
-    return this.dynamic?.()?.getScale(current, windowStart, windowEnd) ?? 1
+  ): CarouselPaginationItemScale {
+    return this.dynamic?.()?.getScale(current, windowStart, windowEnd) ?? 'md'
   }
 
   /**

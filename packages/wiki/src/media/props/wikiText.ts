@@ -502,6 +502,18 @@ export const wikiText: StorybookArgsToList = {
     },
     hide: true
   },
+  textSlide: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Slide accessible label template (supports [index] placeholder)',
+        ru: 'Шаблон доступной метки слайда (поддерживает плейсхолдер [index])'
+      }
+    },
+    hide: true
+  },
   textSymbol: {
     type: StorybookControl.text,
     options: {

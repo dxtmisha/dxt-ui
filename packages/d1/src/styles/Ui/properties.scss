@@ -12534,6 +12534,11 @@
         name: 'd1-carouselPagination',
         type: 'component',
       ),
+      'carouselPaginationItem':(
+        index: 'carouselPaginationItem',
+        name: 'd1-carouselPaginationItem',
+        type: 'component',
+      ),
       'cell':(
         index: 'cell',
         name: 'd1-cell',
@@ -13415,6 +13420,11 @@
       'carouselPagination':(
         index: 'carouselPagination',
         name: 'd-carouselPagination',
+        type: 'component',
+      ),
+      'carouselPaginationItem':(
+        index: 'carouselPaginationItem',
+        name: 'd-carouselPaginationItem',
         type: 'component',
       ),
       'cell':(

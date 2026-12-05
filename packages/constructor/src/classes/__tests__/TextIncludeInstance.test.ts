@@ -51,6 +51,7 @@ describe('TextIncludeInstance', () => {
       ['rowsPerPage', 'Rows per page'],
       ['search', 'Search'],
       ['show', 'Show'],
+      ['slide', 'Slide [index]'],
       ['symbol', 'Symbol [index]'],
       ['uploadSuccess', 'File uploaded successfully']
     ])('should resolve default English text for "%s" as "%s"', (key, expected) => {

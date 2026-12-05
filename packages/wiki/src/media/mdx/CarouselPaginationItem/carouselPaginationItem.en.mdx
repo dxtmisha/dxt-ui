@@ -1,0 +1,44 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `CarouselPaginationItem` component represents an individual interactive pagination indicator button inside a carousel pagination bar or standalone slide indicator group.
+
+It renders a semantic `<button type="button">` with WAI-ARIA tab semantics (`role="tab"`, `aria-selected`, `aria-disabled`, `aria-label`), manages roving `tabindex` (`0` when enabled and selected, `-1` otherwise), supports dynamic scale modifiers (`none`, `xs`, `sm`, `md`), handles click events with structured `EventClickValue` payloads, and exposes a scoped `#default` slot for custom indicator content.
+
+**Key features:**
+
+- **WAI-ARIA Tab Semantics:** Automatic `role="tab"`, `aria-selected`, `aria-disabled`, roving `tabindex`, and localized `aria-label` generation via `textSlide` (or explicit `ariaLabel`)
+- **Dynamic Scaling Variants:** Built-in `scale` modifier (`none`, `xs`, `sm`, `md`) for smooth indicator shrinking in dynamic pagination windows
+- **State Control:** Standard `selected`, `readonly`, and `disabled` states with automatic click suppression when inactive
+- **Structured Click Events:** Emits `click` and `clickLite` with `EventClickValue` payload containing `value` and `detail`
+- **Scoped Default Slot:** Exposes `{ value, selected }` through the `#default` slot for numbered or custom pagination indicators
+
+**Common use cases:**
+
+- Individual bullet, dot, or line indicators rendered automatically by `CarouselPagination`
+- Custom pagination bars with numbered buttons or thumbnail indicators
+- Accessible tablist step indicators with keyboard roving tabindex
+
+<Source
+    code={`
+<script setup>
+import { ref } from 'vue'
+
+const selectedSlide = ref(1)
+</script>
+
+<template>
+  <div role="tablist" aria-label="Slides">
+    <CarouselPaginationItem
+      v-for="slide in 5"
+      :key="slide"
+      :value="slide"
+      :selected="selectedSlide === slide"
+      @click-lite="({ value }) => selectedSlide = Number(value)"
+    />
+  </div>
+</template>
+  `}
+    language="html"
+/>
+
+> CarouselPaginationItem encapsulates single-indicator accessibility, scaling, state management, and click handling for carousel pagination layouts.

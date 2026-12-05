@@ -1,0 +1,27 @@
+{
+  "main": "{d.carouselPaginationItem}",
+  "width": "{ref.spacing.2}",
+  "height": "{ref.spacing.2}",
+  "color": "{sys.palette.onSurface}",
+  "background-color": "{sys.palette.onSurface}",
+  "background-opacity": "{sys.opacity.disabled}",
+  "gradient": "var(--sys-color)",
+  "gradient-opacity": "0",
+  "border-radius": "{sys.rounded.full}",
+  "hover": {
+    "gradient-opacity": "{sys.opacity.hover}"
+  },
+  "active": {
+    "gradient-opacity": "{sys.opacity.pressed}"
+  },
+  "focus-visible": {
+    "outline": "{outline.sm}"
+  },
+  "selected": {
+    "color": "{sys.palette.onPrimary}",
+    "color-opacity": "{sys.opacity.primary.high}",
+    "palette-background": "{sys.palette.onSurface}",
+    "background-opacity": "{sys.opacity.primary.medium}"
+  },
+  "@@palette": "{palette}"
+}

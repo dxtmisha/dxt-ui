@@ -22,6 +22,7 @@ import D1Button from '../../src/components/Ui/Button/D1ButtonAiWiki.vue'
 import D1ButtonGroup from '../../src/components/Ui/ButtonGroup/D1ButtonGroupAiWiki.vue'
 import D1CarouselItem from '../../src/components/Ui/CarouselItem/D1CarouselItemAiWiki.vue'
 import D1CarouselPagination from '../../src/components/Ui/CarouselPagination/D1CarouselPaginationAiWiki.vue'
+import D1CarouselPaginationItem from '../../src/components/Ui/CarouselPaginationItem/D1CarouselPaginationItemAiWiki.vue'
 import D1Cell from '../../src/components/Ui/Cell/D1CellAiWiki.vue'
 import D1Checkbox from '../../src/components/Ui/Checkbox/D1CheckboxAiWiki.vue'
 import D1Chip from '../../src/components/Ui/Chip/D1ChipAiWiki.vue'
@@ -148,6 +149,7 @@ export const aiList: any[] = [
   D1ButtonGroup,
   D1CarouselItem,
   D1CarouselPagination,
+  D1CarouselPaginationItem,
   D1Cell,
   D1Checkbox,
   D1Chip,

@@ -13,22 +13,6 @@
   & {
     gap: var(--d1-sys-spacing-xs);
     
-    &__item {
-      @include ui.color(#{var(--d1-sys-palette-onSurface)});
-      
-      @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
-      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-disabled)});
-      @include ui.gradient(#{var(--sys-color)});
-      @include ui.gradientOpacity(#{0});
-      
-      border-radius: var(--d1-sys-rounded-full);
-      
-      &--selected {
-        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-medium)}); @include ui.backgroundColor('init');
-        @include ui.paletteBackground(#{var(--d1-sys-palette-onSurface)});
-      }
-    }
-    
     &__fraction {
       @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
       @include ui.paddingY(#{var(--d1-sys-spacing-x)});
@@ -87,10 +71,7 @@
         backdrop-filter: var(--d1-sys-blur-sm);
         
         & .d1-carouselPagination__item {
-          @include ui.width(#{var(--d1-ref-spacing-2)});
-          min-height: var(--d1-ref-spacing-2);
-          
-          &--selected {
+          &.d1-carouselPaginationItem--selected {
             @include ui.width(#{var(--d1-ref-spacing-6)});
           }
         }
@@ -106,11 +87,6 @@
         border-radius: var(--d1-sys-rounded-full);
         
         backdrop-filter: var(--d1-sys-blur-sm);
-        
-        & .d1-carouselPagination__item {
-          @include ui.width(#{var(--d1-ref-spacing-2)});
-          min-height: var(--d1-ref-spacing-2);
-        }
       }
       
       &--lines {
@@ -126,52 +102,11 @@
         }
       }
     }
-    
-    &--control {
-      & .d1-carouselPagination__item {
-        @include ui.hover('.d1-carouselPagination') {
-          @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
-        }
-        
-        @include ui.active('.d1-carouselPagination') {
-          @include ui.gradientOpacity(#{var(--d1-sys-opacity-pressed)}); @include ui.gradient('init');
-        }
-        
-        &:focus-visible {
-          @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
-          
-          outline-width: var(--d1-ref-spacing-2px);
-          outline-style: solid;
-          @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
-        }
-      }
-    }
   }
   // :style [!] System label / Системная метка
 
   // Here are the user styles
   // Здесь пользовательские стили
-  &__item {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    flex-shrink: 0;
-    margin: 0;
-    padding: 0;
-    border: none;
-    outline: none;
-    appearance: none;
-    -webkit-appearance: none;
-
-    transition:
-      width var(--d-sys-transitionDuration-sm) var(--d-sys-transitionFunction-emphasized),
-      height var(--d-sys-transitionDuration-sm) var(--d-sys-transitionFunction-emphasized),
-      background-color var(--d-sys-transitionDuration-sm) var(--d-sys-transitionFunction-emphasized),
-      opacity var(--d-sys-transitionDuration-sm) var(--d-sys-transitionFunction-emphasized),
-      transform var(--d-sys-transitionDuration-sm) var(--d-sys-transitionFunction-emphasized);
-  }
-
   &__fraction {
     display: inline-flex;
     align-items: center;
@@ -184,15 +119,9 @@
     align-items: center;
   }
 
-  &--dynamic {
-    & .d1-carouselPagination__item {
-      transform-origin: center center;
-    }
-  }
-
   &--vertical {
     &.d1-carouselPagination--type--bullets {
-      & .d1-carouselPagination__item--selected {
+      & .d1-carouselPagination__item.d1-carouselPaginationItem--selected {
         width: var(--d1-ref-spacing-2);
         height: var(--d1-ref-spacing-6);
       }

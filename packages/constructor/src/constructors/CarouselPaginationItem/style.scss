@@ -1,0 +1,31 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinCarouselPaginationItem {
+  transform-origin: center center;
+
+  transition-property: transform, opacity, width, height;
+  transition-duration: ui.v('d.sys.transitionDuration.sm');
+  transition-timing-function: ui.v('d.sys.transitionFunction.emphasized');
+
+  &--scale {
+    &--none {
+      transform: scale(0);
+    }
+
+    &--xs {
+      transform: scale(0.48);
+    }
+
+    &--sm {
+      transform: scale(0.76);
+    }
+
+    &--md {
+      transform: scale(1);
+    }
+  }
+
+  @include ui.enabled {
+    cursor: pointer;
+  }
+}

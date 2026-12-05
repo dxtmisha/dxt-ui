@@ -2,9 +2,11 @@ import type { VNode } from 'vue'
 import type { ConstrClass } from '@dxtmisha/functional'
 
 import type {
+  CarouselPaginationItemComponentInclude,
+  CarouselPaginationItemSlotDefault
+} from '../CarouselPaginationItem'
+import type {
   CarouselPaginationFractionBinds,
-  CarouselPaginationItem,
-  CarouselPaginationItemBinds,
   CarouselPaginationProgressBinds
 } from './basicTypes'
 
@@ -15,7 +17,7 @@ import type { ModelEmitsSelected } from '../../types/modelTypes'
  *
  * Интерфейс для описания, какие компоненты надо подключить для работы.
  */
-export type CarouselPaginationComponents = {}
+export type CarouselPaginationComponents = CarouselPaginationItemComponentInclude
 
 /**
  * Type describing available events.
@@ -56,12 +58,8 @@ export interface CarouselPaginationExpose {
  * Тип, описывающий доступные слоты.
  */
 export interface CarouselPaginationSlots {
-  /** Slot for custom rendering of each bullet/item / Слот для кастомного рендеринга элемента пагинации */
-  item?(props: {
-    binds: CarouselPaginationItemBinds
-    item: CarouselPaginationItem
-    index: number
-  }): VNode[]
+  /** Slot for custom content inside each CarouselPaginationItem / Слот для пользовательского содержимого внутри каждого CarouselPaginationItem */
+  item?(props: CarouselPaginationItemSlotDefault): VNode[]
   /** Slot for custom rendering of fraction text / Слот для кастомного рендеринга дроби */
   fraction?(props: {
     binds: CarouselPaginationFractionBinds

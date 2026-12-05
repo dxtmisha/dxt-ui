@@ -35,6 +35,7 @@ import { wikiButton } from './wikiButton'
 import { wikiButtonGroup } from './wikiButtonGroup'
 import { wikiCarouselItem } from './wikiCarouselItem'
 import { wikiCarouselPagination } from './wikiCarouselPagination'
+import { wikiCarouselPaginationItem } from './wikiCarouselPaginationItem'
 import { wikiCheckbox } from './wikiCheckbox'
 import { wikiChip } from './wikiChip'
 import { wikiChipGroup } from './wikiChipGroup'
@@ -137,6 +138,7 @@ export const wiki: StorybookArgsToList = {
   ...wikiButtonGroup,
   ...wikiCarouselItem,
   ...wikiCarouselPagination,
+  ...wikiCarouselPaginationItem,
   ...wikiCheckbox,
   ...wikiChip,
   ...wikiChipGroup,

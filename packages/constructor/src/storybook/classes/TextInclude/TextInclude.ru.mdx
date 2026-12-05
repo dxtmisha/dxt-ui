@@ -8,7 +8,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 ## Ключевые особенности
 
-- **Единая система текстов компонентов** — предоставляет 43 типизированных геттера (`actions`, `cancel`, `close`, `loading`, `search`, `max`, `min` и др.), связанных со свойствами `text*` и глобальными значениями по умолчанию.
+- **Единая система текстов компонентов** — предоставляет 44 типизированных геттера (`actions`, `cancel`, `close`, `loading`, `search`, `max`, `min` и др.), связанных со свойствами `text*` и глобальными значениями по умолчанию.
 - **Изоляция SSR-запросов** — хранит глобальное состояние в `TextIncludeInstance` через `ServerStorage` (`__ui:text-include-instance__`), исключая утечку переводов между запросами.
 - **Поддержка `RefOrNormalOrFunction`** — принимает обычные/реактивные объекты свойств, Vue `Ref` и функции-геттеры, а также динамические значения `() => string`.
 - **Безопасное кэширование резолверов** — лениво кэширует функции-геттеры в `this.texts` с проверкой собственных свойств через `hasKey`, предотвращая коллизии с цепочкой прототипов.
@@ -56,9 +56,9 @@ const label = text.get('textCancel')
 
 ### Стандартные геттеры текстов
 
-Все 43 стандартных текстовых свойства доступны как геттеры в алфавитном порядке (сопоставление `text<Name>` -> `<name>`):
+Все 44 стандартных текстовых свойства доступны как геттеры в алфавитном порядке (сопоставление `text<Name>` -> `<name>`):
 
-- `actions`, `am`, `breadcrumb`, `cancel`, `change`, `characterLimit`, `characterRemaining`, `close`, `copiedClipboard`, `crop`, `decrement`, `delete`, `deleteConfirm`, `dropzone`, `edit`, `entriesMatch`, `error`, `first`, `hide`, `increment`, `info`, `invalidPhone`, `last`, `loading`, `loadingFile`, `max`, `min`, `more`, `morePrev`, `next`, `notFound`, `notifications`, `ok`, `page`, `pagination`, `pm`, `previous`, `retry`, `rowsPerPage`, `search`, `show`, `symbol`, `uploadSuccess`
+- `actions`, `am`, `breadcrumb`, `cancel`, `change`, `characterLimit`, `characterRemaining`, `close`, `copiedClipboard`, `crop`, `decrement`, `delete`, `deleteConfirm`, `dropzone`, `edit`, `entriesMatch`, `error`, `first`, `hide`, `increment`, `info`, `invalidPhone`, `last`, `loading`, `loadingFile`, `max`, `min`, `more`, `morePrev`, `next`, `notFound`, `notifications`, `ok`, `page`, `pagination`, `pm`, `previous`, `retry`, `rowsPerPage`, `search`, `show`, `slide`, `symbol`, `uploadSuccess`
 
 ## Архитектура интеграции с оркестратором
 

@@ -2,6 +2,7 @@
 
 import { toNumberPositive } from '@dxtmisha/functional'
 
+import type { CarouselPaginationItemScale } from '../CarouselPaginationItem'
 import type { CarouselPaginationWindow } from './basicTypes'
 import type { CarouselPaginationSelected } from './CarouselPaginationSelected'
 import type { CarouselPaginationProps } from './props'
@@ -12,16 +13,22 @@ const DYNAMIC_VISIBLE_MIN = 3
 /** Default number of visible bullets in dynamic mode / Количество видимых буллетов по умолчанию в динамическом режиме */
 const DYNAMIC_VISIBLE_DEFAULT = 5
 
-/** Scale factor for outer edge bullets in dynamic mode / Коэффициент масштаба для крайних буллетов в динамическом режиме */
-const DYNAMIC_EDGE_SCALE = 0.5
+/** Scale variant for outer edge bullets in dynamic mode / Вариант масштаба для крайних буллетов в динамическом режиме */
+const DYNAMIC_EDGE_SCALE: CarouselPaginationItemScale = 'xs'
 
-/** Scale factor for secondary edge bullets in dynamic mode / Коэффициент масштаба для предкрайних буллетов в динамическом режиме */
-const DYNAMIC_SECONDARY_SCALE = 0.75
+/** Scale variant for secondary edge bullets in dynamic mode / Вариант масштаба для предкрайних буллетов в динамическом режиме */
+const DYNAMIC_SECONDARY_SCALE: CarouselPaginationItemScale = 'sm'
+
+/** Default full scale variant for bullets / Вариант полного масштаба буллетов по умолчанию */
+const DYNAMIC_DEFAULT_SCALE: CarouselPaginationItemScale = 'md'
+
+/** Hidden scale variant for out-of-window bullets / Вариант скрытого масштаба для буллетов вне окна */
+const DYNAMIC_HIDDEN_SCALE: CarouselPaginationItemScale = 'none'
 
 /**
- * Helper class for calculating visible window boundaries and bullet scale factors in dynamic pagination mode.
+ * Helper class for calculating visible window boundaries and bullet scale variants in dynamic pagination mode.
  *
- * Вспомогательный класс для расчета границ видимого окна и коэффициентов масштаба буллетов в динамическом режиме пагинации.
+ * Вспомогательный класс для расчета границ видимого окна и вариантов масштаба буллетов в динамическом режиме пагинации.
  */
 export class CarouselPaginationDynamic {
   /**
@@ -58,28 +65,28 @@ export class CarouselPaginationDynamic {
   }
 
   /**
-   * Calculates the scale factor for an item in dynamic mode.
+   * Calculates the scale variant for an item in dynamic mode.
    *
-   * Вычисляет коэффициент масштаба для элемента в динамическом режиме.
+   * Вычисляет вариант масштаба для элемента в динамическом режиме.
    * @param current current item index / текущий индекс элемента
    * @param windowStart start index of visible window / начальный индекс видимого окна
    * @param windowEnd end index of visible window / конечный индекс видимого окна
-   * @returns scale factor between 0 and 1 / коэффициент масштаба от 0 до 1
+   * @returns scale variant (`none`, `xs`, `sm`, or `md`) / вариант масштаба (`none`, `xs`, `sm` или `md`)
    */
   getScale(
     current: number,
     windowStart: number,
     windowEnd: number
-  ): number {
+  ): CarouselPaginationItemScale {
     if (!this.is()) {
-      return 1
+      return DYNAMIC_DEFAULT_SCALE
     }
 
     if (
       current < windowStart
       || current > windowEnd
     ) {
-      return 0
+      return DYNAMIC_HIDDEN_SCALE
     }
 
     const totalCount = this.selected().total.value
@@ -102,7 +109,7 @@ export class CarouselPaginationDynamic {
       }
     }
 
-    return 1
+    return DYNAMIC_DEFAULT_SCALE
   }
 
   /**

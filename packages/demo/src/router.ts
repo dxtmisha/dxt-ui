@@ -26,6 +26,7 @@ import DemoButtonPage from './pages/components/DemoButtonPage.vue'
 import DemoButtonGroupPage from './pages/components/DemoButtonGroupPage.vue'
 import DemoCarouselItemPage from './pages/components/DemoCarouselItemPage.vue'
 import DemoCarouselPaginationPage from './pages/components/DemoCarouselPaginationPage.vue'
+import DemoCarouselPaginationItemPage from './pages/components/DemoCarouselPaginationItemPage.vue'
 import DemoCellPage from './pages/components/DemoCellPage.vue'
 import DemoCheckboxPage from './pages/components/DemoCheckboxPage.vue'
 import DemoChipPage from './pages/components/DemoChipPage.vue'
@@ -251,6 +252,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-carousel-pagination',
     name: 'component-carousel-pagination',
     component: DemoCarouselPaginationPage
+  },
+  {
+    path: '/component-carousel-pagination-item',
+    name: 'component-carousel-pagination-item',
+    component: DemoCarouselPaginationItemPage
   },
   {
     path: '/component-cell',

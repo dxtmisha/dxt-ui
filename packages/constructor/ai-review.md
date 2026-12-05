@@ -29,8 +29,6 @@ src/classes/StickyInclude.ts
 src/classes/SuffixInclude.ts
 src/classes/TabIndexInclude.ts
 src/classes/TeleportInclude.ts
-src/classes/TextIncludeInstance.ts
-src/classes/TextInclude.ts
 src/classes/TouchEventInclude.ts
 src/classes/Field/FieldTypeInclude.ts
 src/classes/Field/FieldChangeInclude.ts
@@ -268,3 +266,8 @@ src/constructors/Bleed/BleedDesign.tsx
 src/constructors/CarouselPagination/CarouselPaginationSelected.ts
 src/constructors/CarouselPagination/CarouselPaginationFocus.ts
 src/constructors/CarouselPagination/CarouselPaginationDynamic.ts
+src/classes/TextIncludeInstance.ts
+src/classes/TextInclude.ts
+src/constructors/CarouselPaginationItem/CarouselPaginationItem.ts
+src/constructors/CarouselPaginationItem/CarouselPaginationItemDesign.tsx
+src/constructors/CarouselPaginationItem/CarouselPaginationItemInclude.ts

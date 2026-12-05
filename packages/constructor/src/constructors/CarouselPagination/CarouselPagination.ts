@@ -10,12 +10,14 @@ import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { ModelInclude } from '../../classes/ModelInclude'
 import { TextInclude } from '../../classes/TextInclude'
 
+import { CarouselPaginationItemInclude } from '../CarouselPaginationItem'
 import { CarouselPaginationDynamic } from './CarouselPaginationDynamic'
 import { CarouselPaginationFocus } from './CarouselPaginationFocus'
 import { CarouselPaginationItems } from './CarouselPaginationItems'
 import { CarouselPaginationSelected } from './CarouselPaginationSelected'
 
 import type { AriaList } from '../../types/ariaTypes'
+import type { EventClickValue } from '../../types/eventClickTypes'
 import type { CarouselPaginationProps } from './props'
 import type {
   CarouselPaginationComponents,
@@ -25,6 +27,8 @@ import type {
 
 /** CarouselPagination dependency constructors type / Тип конструкторов зависимостей CarouselPagination */
 export type CarouselPaginationConstructors = {
+  /** Pagination item component include constructor / Конструктор подключения компонента элемента пагинации */
+  carouselPaginationItem: typeof CarouselPaginationItemInclude
   /** Dynamic bullet window and scaling constructor / Конструктор динамического окна и масштабирования буллетов */
   dynamic: typeof CarouselPaginationDynamic
   /** Focus management and keyboard navigation constructor / Конструктор управления фокусом и клавиатурной навигацией */
@@ -56,6 +60,19 @@ export class CarouselPagination extends DesignLogicAbstract<
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<CarouselPaginationConstructors> = {
+    carouselPaginationItem: {
+      item: CarouselPaginationItemInclude,
+      canCreate: () => CarouselPaginationItems.isItems(this.props),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components,
+        () => ({
+          readonly: this.props.control === false ? true : undefined,
+          onClick: this.onClick
+        })
+      ]
+    },
     dynamic: {
       item: CarouselPaginationDynamic,
       canCreate: () => CarouselPaginationDynamic.is(this.props),
@@ -78,8 +95,6 @@ export class CarouselPagination extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         () => this.i('selected'),
-        () => this.i('text'),
-        this.emits,
         () => this.callInstance('dynamic', item => item)
       ]
     },
@@ -173,5 +188,27 @@ export class CarouselPagination extends DesignLogicAbstract<
    */
   isHide(): boolean {
     return this.i('items').isHide()
+  }
+
+  /**
+   * Handles click events emitted by a CarouselPaginationItem, updates selection, and forwards click emits.
+   *
+   * Обрабатывает события клика от CarouselPaginationItem, обновляет выбор и пробрасывает события клика.
+   * @param event native mouse event / нативное событие мыши
+   * @param value click event payload / данные события клика
+   */
+  readonly onClick = (event: MouseEvent, value: EventClickValue): void => {
+    if (
+      this.props.control !== false
+      && value.value !== undefined
+    ) {
+      const selectedIndex = Number(value.value)
+
+      if (Number.isFinite(selectedIndex)) {
+        this.i('selected').set(selectedIndex)
+        this.emits?.('click', event, selectedIndex)
+        this.emits?.('clickLite', selectedIndex)
+      }
+    }
   }
 }

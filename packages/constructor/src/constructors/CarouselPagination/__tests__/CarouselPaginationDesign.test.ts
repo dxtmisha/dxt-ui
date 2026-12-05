@@ -3,6 +3,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { type Component, computed, createApp, defineComponent, h, nextTick, reactive } from 'vue'
 import type { ConstrClasses, ConstrEmit, ConstrStyles } from '@dxtmisha/functional'
 
+import { CarouselPaginationItemDesign } from '../../CarouselPaginationItem/CarouselPaginationItemDesign'
+import type {
+  CarouselPaginationItemProps
+} from '../../CarouselPaginationItem/props'
+import type {
+  CarouselPaginationItemClasses,
+  CarouselPaginationItemComponents,
+  CarouselPaginationItemEmits,
+  CarouselPaginationItemExpose
+} from '../../CarouselPaginationItem/types'
 import { CarouselPagination } from '../CarouselPagination'
 import { CarouselPaginationDesign } from '../CarouselPaginationDesign'
 import type { CarouselPaginationProps } from '../props'
@@ -19,6 +29,43 @@ const cleanups: Array<() => void> = []
 afterEach(() => {
   cleanups.splice(0).reverse().forEach(cleanup => cleanup())
   vi.restoreAllMocks()
+})
+
+const RealCarouselPaginationItem = defineComponent({
+  name: 'RealCarouselPaginationItem',
+  props: {
+    value: [Number, String],
+    selected: Boolean,
+    scale: String,
+    readonly: Boolean,
+    disabled: Boolean,
+    textSlide: [String, Number],
+    ariaLabel: String
+  },
+  emits: ['click', 'clickLite'],
+  setup(props, { emit }) {
+    const classes = computed<ConstrClasses>(() => ({
+      main: {
+        'd1-carouselPaginationItem': true,
+        'd1-carouselPaginationItem--selected': Boolean(props.selected),
+        [`d1-carouselPaginationItem--scale--${props.scale}`]: Boolean(props.scale)
+      }
+    }))
+    const design = new CarouselPaginationItemDesign<
+      CarouselPaginationItemComponents,
+      CarouselPaginationItemExpose,
+      CarouselPaginationItemClasses,
+      CarouselPaginationItemProps
+    >(
+      'd1.carouselPaginationItem',
+      props as CarouselPaginationItemProps,
+      {
+        emits: emit as unknown as ConstrEmit<CarouselPaginationItemEmits>,
+        classes
+      }
+    )
+    return design.render()
+  }
 })
 
 describe('CarouselPaginationDesign (isolated class)', () => {
@@ -60,7 +107,10 @@ describe('CarouselPaginationDesign (isolated class)', () => {
           {
             emits: emits as unknown as ConstrEmit<CarouselPaginationEmits>,
             classes,
-            styles
+            styles,
+            components: {
+              carouselPaginationItem: RealCarouselPaginationItem
+            }
           },
           options.ItemConstructor
         )
@@ -108,13 +158,14 @@ describe('CarouselPaginationDesign (isolated class)', () => {
     expect(exposed.getSelected()).toBe(2)
   })
 
-  it.each(['bullets', 'dots', 'lines'] as const)('should render interactive buttons for type="%s"', (type) => {
+  it.each(['bullets', 'dots', 'lines'] as const)('should render interactive CarouselPaginationItem buttons for type="%s"', (type) => {
     const { container } = mountDesign({ count: 3, selected: 2, type })
     const buttons = container.querySelectorAll('button.d1-carouselPagination__item')
 
     expect(buttons).toHaveLength(3)
-    expect(buttons[0]?.classList.contains('d1-carouselPagination__item--selected')).toBe(false)
-    expect(buttons[1]?.classList.contains('d1-carouselPagination__item--selected')).toBe(true)
+    expect(buttons[0]?.classList.contains('d1-carouselPaginationItem')).toBe(true)
+    expect(buttons[0]?.classList.contains('d1-carouselPaginationItem--selected')).toBe(false)
+    expect(buttons[1]?.classList.contains('d1-carouselPaginationItem--selected')).toBe(true)
     expect(buttons[1]?.getAttribute('aria-selected')).toBe('true')
     expect(buttons[1]?.getAttribute('tabindex')).toBe('0')
   })
@@ -161,8 +212,8 @@ describe('CarouselPaginationDesign (isolated class)', () => {
       { count: 3, selected: 2, type: 'bullets' },
       {
         slots: {
-          item: ({ binds, index }) => [
-            h('button', { ...binds, 'data-custom-item': index }, `Item ${index}`)
+          item: ({ value, selected }) => [
+            h('span', { 'data-custom-item': value, 'data-selected': String(selected) }, `Item ${value}`)
           ],
           fraction: ({ binds, active, total, text }) => [
             h('span', { ...binds, 'data-custom-fraction': `${active}/${total}` }, text)
@@ -176,6 +227,7 @@ describe('CarouselPaginationDesign (isolated class)', () => {
 
     expect(container.querySelectorAll('[data-custom-item]')).toHaveLength(3)
     expect(container.querySelector('[data-custom-item="2"]')?.textContent).toBe('Item 2')
+    expect(container.querySelector('[data-custom-item="2"]')?.getAttribute('data-selected')).toBe('true')
 
     state.type = 'fraction'
     await nextTick()

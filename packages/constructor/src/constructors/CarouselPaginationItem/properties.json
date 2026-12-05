@@ -1,0 +1,12 @@
+{
+  "~selected": {},
+  "~readonly": {},
+  "~disabled": {},
+  "~scale": {
+    "~none": {},
+    "~xs": {},
+    "~sm": {},
+    "~md": {},
+    "_default": "md"
+  }
+}

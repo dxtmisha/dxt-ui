@@ -200,16 +200,16 @@ describe('CarouselPaginationFocus', () => {
   })
 
   describe('DOM focus delegation', () => {
-    it('should move DOM focus to the target button by data-index selector', () => {
+    it('should move DOM focus to the target button by data-value selector', () => {
       vi.useFakeTimers()
       const { instance, element } = createInstance({ control: true, selected: 1, count: 3 })
       const onKeydown = instance.binds.onKeydown as (event: KeyboardEvent) => void
 
       const container = document.createElement('div')
       const button1 = document.createElement('button')
-      button1.setAttribute('data-index', '1')
+      button1.setAttribute('data-value', '1')
       const button2 = document.createElement('button')
-      button2.setAttribute('data-index', '2')
+      button2.setAttribute('data-value', '2')
       container.appendChild(button1)
       container.appendChild(button2)
       document.body.appendChild(container)
@@ -241,7 +241,7 @@ describe('CarouselPaginationFocus', () => {
 
       const container = document.createElement('div')
       const button2 = document.createElement('button')
-      button2.setAttribute('data-index', '2')
+      button2.setAttribute('data-value', '2')
       container.appendChild(button2)
       document.body.appendChild(container)
       element.value = container

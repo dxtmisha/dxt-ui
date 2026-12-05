@@ -10,8 +10,6 @@ import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { CarouselPagination } from './CarouselPagination'
 import {
   type CarouselPaginationFractionBinds,
-  type CarouselPaginationItem,
-  type CarouselPaginationItemBinds,
   type CarouselPaginationProgressBinds
 } from './basicTypes'
 import { type CarouselPaginationProps } from './props'
@@ -74,40 +72,6 @@ export class CarouselPaginationDesign<
       this.slots,
       this.emits
     )
-  }
-
-  /**
-   * Renders the list of bullets or lines.
-   *
-   * Рендерит список буллетов или линий.
-   * @returns list of bullet VNodes / список VNode буллетов
-   */
-  readonly renderBullets = (): VNode[] => {
-    const itemClass = this.classes?.value.item ?? ''
-
-    return this.item.i('items').list.value
-      .map((paginationItem: CarouselPaginationItem) => {
-        const binds: CarouselPaginationItemBinds = {
-          ...paginationItem.binds,
-          class: {
-            [itemClass]: Boolean(itemClass),
-            [`${itemClass}--selected`]: Boolean(itemClass) && paginationItem.selected
-          }
-        }
-
-        const slot = this.initSlot('item', undefined, {
-          key: paginationItem.index,
-          binds,
-          item: paginationItem,
-          index: paginationItem.index
-        })
-
-        if (slot) {
-          return slot
-        }
-
-        return h('button', binds)
-      })
   }
 
   /**
@@ -257,9 +221,19 @@ export class CarouselPaginationDesign<
       case 'dots':
       case 'lines':
       case 'bullets':
-      default:
-        children = this.renderBullets()
+      default: {
+        const itemSlot = this.slots?.item
+
+        children = this.item.callInstance(
+          'carouselPaginationItem',
+          item => item.renderList(
+            this.item.i('items').list.value,
+            itemSlot ? { default: itemSlot } : undefined
+          ),
+          []
+        )
         break
+      }
     }
 
     return h(

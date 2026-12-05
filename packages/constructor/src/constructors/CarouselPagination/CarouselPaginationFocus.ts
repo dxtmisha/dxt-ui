@@ -89,7 +89,7 @@ export class CarouselPaginationFocus extends ControlAbstract {
    * @returns DOM query selector / селектор запроса DOM
    */
   protected override getSelector(index: number): string {
-    return `[data-index="${index}"]`
+    return `[data-value="${index}"]`
   }
 
   /**

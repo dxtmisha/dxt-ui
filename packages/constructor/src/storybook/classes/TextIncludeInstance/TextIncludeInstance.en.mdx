@@ -8,7 +8,7 @@ The `TextIncludeInstance` class in `@dxtmisha/constructor` provides a request-is
 
 ## Key Features
 
-- **Request-Isolated Reactive Registry** — stores all 43 default component labels inside a `shallowRef<TextList>`, enabling safe per-request localization in SSR environments.
+- **Request-Isolated Reactive Registry** — stores all 44 default component labels inside a `shallowRef<TextList>`, enabling safe per-request localization in SSR environments.
 - **Dynamic Function Resolvers** — evaluates both static strings and `() => string` resolver callbacks via `executeFunction`.
 - **Non-Destructive Overrides** — `initText()` merges partial overrides through `getObjectNoUndefined`, ignoring `undefined` values and filtering prototype pollution keys (`__proto__`, `constructor`, `prototype`).
 - **Own-Property Lookup Safety** — `getGlobalText()` validates keys via `hasKey()`, preventing inherited `Object.prototype` properties from leaking or executing.

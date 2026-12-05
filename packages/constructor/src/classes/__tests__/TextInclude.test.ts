@@ -20,7 +20,7 @@ describe('TextInclude', () => {
     vi.restoreAllMocks()
   })
 
-  describe('Standard functional requirements (Happy path & All 43 getters)', () => {
+  describe('Standard functional requirements (Happy path & All 44 getters)', () => {
     it.each<[keyof TextInclude, keyof TextAllPropsInclude, string]>([
       ['actions', 'textActions', 'Actions'],
       ['am', 'textAm', 'AM'],
@@ -63,6 +63,7 @@ describe('TextInclude', () => {
       ['rowsPerPage', 'textRowsPerPage', 'Rows per page'],
       ['search', 'textSearch', 'Search'],
       ['show', 'textShow', 'Show'],
+      ['slide', 'textSlide', 'Slide [index]'],
       ['symbol', 'textSymbol', 'Symbol [index]'],
       ['uploadSuccess', 'textUploadSuccess', 'File uploaded successfully']
     ])('should resolve getter "%s" from global fallback and local override "%s"', (getterName, propName, defaultText) => {

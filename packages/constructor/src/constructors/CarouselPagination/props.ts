@@ -1,3 +1,7 @@
+import type {
+  CarouselPaginationItemPropsBasic,
+  CarouselPaginationItemPropsInclude
+} from '../CarouselPaginationItem'
 import type { ControlProps } from '../../types/controlTypes'
 import type { ModelPropsSelected } from '../../types/modelTypes'
 import type {
@@ -19,10 +23,13 @@ type CarouselPaginationPropsToken = {
  *
  * Базовые входящие свойства для CarouselPagination.
  */
-export type CarouselPaginationPropsBasic = ModelPropsSelected<number | string>
+export type CarouselPaginationPropsBasic<
+  CarouselPaginationItem extends CarouselPaginationItemPropsBasic = CarouselPaginationItemPropsBasic
+> = ModelPropsSelected<number | string>
   & TextPaginationPropsInclude
   & TextSlidePropsInclude
   & ControlProps
+  & CarouselPaginationItemPropsInclude<CarouselPaginationItem>
   & {
     /** Current active slide / Текущий активный слайд */
     selected?: number | string

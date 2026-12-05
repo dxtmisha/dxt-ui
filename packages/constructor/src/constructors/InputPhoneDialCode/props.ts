@@ -54,9 +54,8 @@ export type InputPhoneDialCodeProps = InputPhoneDialCodePropsBasic & InputPhoneD
  *
  * Значение по умолчанию для свойства.
  */
-export const defaultsInputPhoneDialCode = {
+export const defaultsInputPhoneDialCode: InputPhoneDialCodeProps = {
   modelSelected: undefined,
-  selected: undefined,
   disableFocusReturn: true,
   highlightLengthStart: 1,
   showSearch: true,

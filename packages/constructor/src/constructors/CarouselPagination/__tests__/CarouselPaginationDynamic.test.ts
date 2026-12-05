@@ -155,7 +155,7 @@ describe('CarouselPaginationDynamic', () => {
       expect(second.dynamic.getWindow()).toEqual({ windowStart: 6, windowEnd: 10 })
     })
 
-    it('should compute edge, secondary, active, outside, and disabled scale factors accurately', () => {
+    it('should compute edge, secondary, active, outside, and disabled scale variants accurately', () => {
       const { dynamic, props } = createInstance({
         count: 10,
         selected: 5,
@@ -164,38 +164,38 @@ describe('CarouselPaginationDynamic', () => {
       })
 
       // Middle window [3..7]
-      expect(dynamic.getScale(2, 3, 7)).toBe(0)
-      expect(dynamic.getScale(3, 3, 7)).toBe(0.5)
-      expect(dynamic.getScale(4, 3, 7)).toBe(0.75)
-      expect(dynamic.getScale(5, 3, 7)).toBe(1)
-      expect(dynamic.getScale(6, 3, 7)).toBe(0.75)
-      expect(dynamic.getScale(7, 3, 7)).toBe(0.5)
-      expect(dynamic.getScale(8, 3, 7)).toBe(0)
+      expect(dynamic.getScale(2, 3, 7)).toBe('none')
+      expect(dynamic.getScale(3, 3, 7)).toBe('xs')
+      expect(dynamic.getScale(4, 3, 7)).toBe('sm')
+      expect(dynamic.getScale(5, 3, 7)).toBe('md')
+      expect(dynamic.getScale(6, 3, 7)).toBe('sm')
+      expect(dynamic.getScale(7, 3, 7)).toBe('xs')
+      expect(dynamic.getScale(8, 3, 7)).toBe('none')
 
       // Start window [1..5]: leading bullets unscaled
-      expect(dynamic.getScale(1, 1, 5)).toBe(1)
-      expect(dynamic.getScale(2, 1, 5)).toBe(1)
-      expect(dynamic.getScale(3, 1, 5)).toBe(1)
-      expect(dynamic.getScale(4, 1, 5)).toBe(0.75)
-      expect(dynamic.getScale(5, 1, 5)).toBe(0.5)
+      expect(dynamic.getScale(1, 1, 5)).toBe('md')
+      expect(dynamic.getScale(2, 1, 5)).toBe('md')
+      expect(dynamic.getScale(3, 1, 5)).toBe('md')
+      expect(dynamic.getScale(4, 1, 5)).toBe('sm')
+      expect(dynamic.getScale(5, 1, 5)).toBe('xs')
 
       // End window [6..10]: trailing bullets unscaled
-      expect(dynamic.getScale(6, 6, 10)).toBe(0.5)
-      expect(dynamic.getScale(7, 6, 10)).toBe(0.75)
-      expect(dynamic.getScale(8, 6, 10)).toBe(1)
-      expect(dynamic.getScale(9, 6, 10)).toBe(1)
-      expect(dynamic.getScale(10, 6, 10)).toBe(1)
+      expect(dynamic.getScale(6, 6, 10)).toBe('xs')
+      expect(dynamic.getScale(7, 6, 10)).toBe('sm')
+      expect(dynamic.getScale(8, 6, 10)).toBe('md')
+      expect(dynamic.getScale(9, 6, 10)).toBe('md')
+      expect(dynamic.getScale(10, 6, 10)).toBe('md')
 
-      // Small windows (visible < 5): center bullets stay unscaled (1), only outer edges shrink to 0.5
-      expect([4, 5, 6].map(index => dynamic.getScale(index, 4, 6))).toEqual([0.5, 1, 0.5])
-      expect([1, 2, 3].map(index => dynamic.getScale(index, 1, 3))).toEqual([1, 1, 0.5])
-      expect([8, 9, 10].map(index => dynamic.getScale(index, 8, 10))).toEqual([0.5, 1, 1])
-      expect([3, 4, 5, 6].map(index => dynamic.getScale(index, 3, 6))).toEqual([0.5, 1, 1, 0.5])
+      // Small windows (visible < 5): center bullets stay unscaled ('md'), only outer edges shrink to 'xs'
+      expect([4, 5, 6].map(index => dynamic.getScale(index, 4, 6))).toEqual(['xs', 'md', 'xs'])
+      expect([1, 2, 3].map(index => dynamic.getScale(index, 1, 3))).toEqual(['md', 'md', 'xs'])
+      expect([8, 9, 10].map(index => dynamic.getScale(index, 8, 10))).toEqual(['xs', 'md', 'md'])
+      expect([3, 4, 5, 6].map(index => dynamic.getScale(index, 3, 6))).toEqual(['xs', 'md', 'md', 'xs'])
 
-      // Disabled dynamic mode always returns 1
+      // Disabled dynamic mode always returns 'md'
       props.dynamic = false
-      expect(dynamic.getScale(1, 3, 7)).toBe(1)
-      expect(dynamic.getScale(3, 3, 7)).toBe(1)
+      expect(dynamic.getScale(1, 3, 7)).toBe('md')
+      expect(dynamic.getScale(3, 3, 7)).toBe('md')
     })
   })
 })

@@ -31,6 +31,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="ButtonGroup" name="component-button-group"/>
         <DemoLink label="CarouselItem" name="component-carousel-item"/>
         <DemoLink label="CarouselPagination" name="component-carousel-pagination"/>
+        <DemoLink label="CarouselPaginationItem" name="component-carousel-pagination-item"/>
         <DemoLink label="Cell" name="component-cell"/>
         <DemoLink label="Checkbox" name="component-checkbox"/>
         <DemoLink label="Chip" name="component-chip"/>

@@ -2,9 +2,19 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { type Component, computed, createSSRApp, defineComponent, h } from 'vue'
 import { renderToString } from '@vue/server-renderer'
-import { type ConstrClasses, ServerStorage } from '@dxtmisha/functional'
+import { type ConstrClasses, type ConstrEmit, ServerStorage } from '@dxtmisha/functional'
 
 import { TextInclude } from '../../../classes/TextInclude'
+import { CarouselPaginationItemDesign } from '../../CarouselPaginationItem/CarouselPaginationItemDesign'
+import type {
+  CarouselPaginationItemProps
+} from '../../CarouselPaginationItem/props'
+import type {
+  CarouselPaginationItemClasses,
+  CarouselPaginationItemComponents,
+  CarouselPaginationItemEmits,
+  CarouselPaginationItemExpose
+} from '../../CarouselPaginationItem/types'
 import { CarouselPaginationDesign } from '../CarouselPaginationDesign'
 import { defaultsCarouselPagination, type CarouselPaginationProps } from '../props'
 import type {
@@ -22,6 +32,43 @@ beforeEach(() => {
 
 afterEach(() => {
   ServerStorage.reset()
+})
+
+const SsrCarouselPaginationItem = defineComponent({
+  name: 'SsrCarouselPaginationItem',
+  props: {
+    value: [Number, String],
+    selected: Boolean,
+    scale: String,
+    readonly: Boolean,
+    disabled: Boolean,
+    textSlide: [String, Number],
+    ariaLabel: String
+  },
+  emits: ['click', 'clickLite'],
+  setup(props, { emit }) {
+    const classes = computed<ConstrClasses>(() => ({
+      main: {
+        'd1-carouselPaginationItem': true,
+        'd1-carouselPaginationItem--selected': Boolean(props.selected),
+        [`d1-carouselPaginationItem--scale--${props.scale}`]: Boolean(props.scale)
+      }
+    }))
+    const design = new CarouselPaginationItemDesign<
+      CarouselPaginationItemComponents,
+      CarouselPaginationItemExpose,
+      CarouselPaginationItemClasses,
+      CarouselPaginationItemProps
+    >(
+      'd1.carouselPaginationItem',
+      props as CarouselPaginationItemProps,
+      {
+        emits: emit as unknown as ConstrEmit<CarouselPaginationItemEmits>,
+        classes
+      }
+    )
+    return design.render()
+  }
 })
 
 function createSsrApp(
@@ -51,7 +98,10 @@ function createSsrApp(
         'd1.carouselPagination',
         mergedProps,
         {
-          classes
+          classes,
+          components: {
+            carouselPaginationItem: SsrCarouselPaginationItem
+          }
         }
       )
       return design.render()
@@ -78,9 +128,9 @@ describe('CarouselPagination (SSR)', () => {
     expect(html).toContain('aria-orientation="horizontal"')
     expect(html).toContain('aria-label="Pagination"')
     expect(html).toContain('--d1-carouselPagination-sys-percent:75%')
-    expect(html).toContain('data-index="3"')
+    expect(html).toContain('data-value="3"')
     expect(html).toContain('aria-selected="true"')
-    expect(html).toContain('d1-carouselPagination__item--selected')
+    expect(html).toContain('d1-carouselPaginationItem--selected')
     expect(html).toContain('tabindex="0"')
   })
 
@@ -113,10 +163,13 @@ describe('CarouselPagination (SSR)', () => {
       dynamic: true,
       visible: 5
     }))
-    expect(dynamicHtml).toContain('data-index="3"')
-    expect(dynamicHtml).toContain('transform:scale(0.5)')
-    expect(dynamicHtml).not.toContain('data-index="1"')
-    expect(dynamicHtml).not.toContain('data-index="10"')
+    expect(dynamicHtml).toContain('data-value="3"')
+    expect(dynamicHtml).toContain('d1-carouselPaginationItem--scale--xs')
+    expect(dynamicHtml).toContain('d1-carouselPaginationItem--scale--sm')
+    expect(dynamicHtml).toContain('d1-carouselPaginationItem--scale--md')
+    expect(dynamicHtml).not.toContain('transform:scale')
+    expect(dynamicHtml).not.toContain('data-value="1"')
+    expect(dynamicHtml).not.toContain('data-value="10"')
 
     const hiddenHtml = await renderToString(createSsrApp({
       count: 1,
@@ -150,7 +203,7 @@ describe('CarouselPagination (SSR)', () => {
 
     ServerStorage.reset()
     ServerStorage.init(() => requestA)
-    TextInclude.initText({ pagination: 'Пагинация SSR' })
+    TextInclude.initText({ pagination: 'Пагинация SSR', slide: 'Слайд SSR [index]' })
     const htmlA = await renderToString(createSsrApp({ count: 3, selected: 1 }))
 
     ServerStorage.reset()
@@ -158,6 +211,8 @@ describe('CarouselPagination (SSR)', () => {
     const htmlB = await renderToString(createSsrApp({ count: 3, selected: 1 }))
 
     expect(htmlA).toContain('aria-label="Пагинация SSR"')
+    expect(htmlA).toContain('aria-label="Слайд SSR 1"')
     expect(htmlB).toContain('aria-label="Pagination"')
+    expect(htmlB).toContain('aria-label="Slide 1"')
   })
 })

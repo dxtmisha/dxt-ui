@@ -8,7 +8,7 @@ Lớp `TextInclude` trong `@dxtmisha/constructor` phân giải các văn bản U
 
 ## Các tính năng chính
 
-- **Hệ thống văn bản thống nhất** — cung cấp 43 getter có kiểu rõ ràng (`actions`, `cancel`, `close`, `loading`, `search`, `max`, `min`, v.v.) gắn với thuộc tính `text*` và giá trị mặc định toàn cục.
+- **Hệ thống văn bản thống nhất** — cung cấp 44 getter có kiểu rõ ràng (`actions`, `cancel`, `close`, `loading`, `search`, `max`, `min`, v.v.) gắn với thuộc tính `text*` và giá trị mặc định toàn cục.
 - **Cách ly yêu cầu SSR** — ủy quyền trạng thái toàn cục cho `TextIncludeInstance` qua `ServerStorage` (`__ui:text-include-instance__`), ngăn rò rỉ bản dịch giữa các yêu cầu SSR.
 - **Hỗ trợ linh hoạt `RefOrNormalOrFunction`** — chấp nhận đối tượng thuộc tính thường/phản hồi, Vue `Ref` hoặc hàm getter, cùng giá trị văn bản động `() => string`.
 - **Bộ nhớ đệm tra cứu thuộc tính riêng** — lưu đệm lười các hàm phân giải trong `this.texts` bằng kiểm tra thuộc tính riêng (`hasKey`), tránh xung đột chuỗi prototype.
@@ -56,9 +56,9 @@ const label = text.get('textCancel')
 
 ### Các getter văn bản tiêu chuẩn
 
-Toàn bộ 43 thuộc tính văn bản tiêu chuẩn được cung cấp dưới dạng getter chỉ đọc theo thứ tự bảng chữ cái (`text<Name>` -> `<name>`):
+Toàn bộ 44 thuộc tính văn bản tiêu chuẩn được cung cấp dưới dạng getter chỉ đọc theo thứ tự bảng chữ cái (`text<Name>` -> `<name>`):
 
-- `actions`, `am`, `breadcrumb`, `cancel`, `change`, `characterLimit`, `characterRemaining`, `close`, `copiedClipboard`, `crop`, `decrement`, `delete`, `deleteConfirm`, `dropzone`, `edit`, `entriesMatch`, `error`, `first`, `hide`, `increment`, `info`, `invalidPhone`, `last`, `loading`, `loadingFile`, `max`, `min`, `more`, `morePrev`, `next`, `notFound`, `notifications`, `ok`, `page`, `pagination`, `pm`, `previous`, `retry`, `rowsPerPage`, `search`, `show`, `symbol`, `uploadSuccess`
+- `actions`, `am`, `breadcrumb`, `cancel`, `change`, `characterLimit`, `characterRemaining`, `close`, `copiedClipboard`, `crop`, `decrement`, `delete`, `deleteConfirm`, `dropzone`, `edit`, `entriesMatch`, `error`, `first`, `hide`, `increment`, `info`, `invalidPhone`, `last`, `loading`, `loadingFile`, `max`, `min`, `more`, `morePrev`, `next`, `notFound`, `notifications`, `ok`, `page`, `pagination`, `pm`, `previous`, `retry`, `rowsPerPage`, `search`, `show`, `slide`, `symbol`, `uploadSuccess`
 
 ## Kiến trúc tích hợp với lớp điều phối
 

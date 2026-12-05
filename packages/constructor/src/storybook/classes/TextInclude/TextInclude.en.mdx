@@ -8,7 +8,7 @@ The `TextInclude` class in `@dxtmisha/constructor` resolves localized UI texts f
 
 ## Key Features
 
-- **Unified Component Text System** — exposes 43 typed getters (`actions`, `cancel`, `close`, `loading`, `search`, `max`, `min`, etc.) backed by `text*` component props and global defaults.
+- **Unified Component Text System** — exposes 44 typed getters (`actions`, `cancel`, `close`, `loading`, `search`, `max`, `min`, etc.) backed by `text*` component props and global defaults.
 - **Request-Isolated SSR Storage** — delegates global state to `TextIncludeInstance` via `ServerStorage` (`__ui:text-include-instance__`), preventing cross-request localization leaks in SSR.
 - **Flexible `RefOrNormalOrFunction` Props** — accepts plain/reactive props objects, Vue `Ref`, or getter functions, plus dynamic `() => string` text values.
 - **Cached Own-Property Lookup** — lazily caches per-property resolver closures inside `this.texts` using own-property checks (`hasKey`), preventing prototype-chain collisions.
@@ -56,9 +56,9 @@ const label = text.get('textCancel')
 
 ### Standard Text Getters
 
-All 43 standard text properties are exposed as readonly getters mapping `text<Name>` to `<name>` in alphabetical order:
+All 44 standard text properties are exposed as readonly getters mapping `text<Name>` to `<name>` in alphabetical order:
 
-- `actions`, `am`, `breadcrumb`, `cancel`, `change`, `characterLimit`, `characterRemaining`, `close`, `copiedClipboard`, `crop`, `decrement`, `delete`, `deleteConfirm`, `dropzone`, `edit`, `entriesMatch`, `error`, `first`, `hide`, `increment`, `info`, `invalidPhone`, `last`, `loading`, `loadingFile`, `max`, `min`, `more`, `morePrev`, `next`, `notFound`, `notifications`, `ok`, `page`, `pagination`, `pm`, `previous`, `retry`, `rowsPerPage`, `search`, `show`, `symbol`, `uploadSuccess`
+- `actions`, `am`, `breadcrumb`, `cancel`, `change`, `characterLimit`, `characterRemaining`, `close`, `copiedClipboard`, `crop`, `decrement`, `delete`, `deleteConfirm`, `dropzone`, `edit`, `entriesMatch`, `error`, `first`, `hide`, `increment`, `info`, `invalidPhone`, `last`, `loading`, `loadingFile`, `max`, `min`, `more`, `morePrev`, `next`, `notFound`, `notifications`, `ok`, `page`, `pagination`, `pm`, `previous`, `retry`, `rowsPerPage`, `search`, `show`, `slide`, `symbol`, `uploadSuccess`
 
 ## Orchestrator Integration Architecture
 

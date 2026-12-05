@@ -597,6 +597,10 @@
     "./D1ComponentOutlet": {
       "types": "./dist/library/D1ComponentOutlet.d.ts",
       "default": "./dist/library/D1ComponentOutlet.js"
+    },
+    "./D1CarouselPaginationItem": {
+      "types": "./dist/library/D1CarouselPaginationItem.d.ts",
+      "default": "./dist/library/D1CarouselPaginationItem.js"
     }
   },
   "buildOptions": {

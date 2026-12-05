@@ -7,29 +7,10 @@
     "paddingY": "{sys.spacing.x}",
     "backdrop-filter": "{sys.blur.sm}"
   },
-  "mixin|dots": {
-    "link|box": "{??box}",
-    "#item": {
-      "width": "{ref.spacing.2}",
-      "min-height": "{ref.spacing.2}"
-    }
-  },
   "main": "{d.carouselPagination}",
   "gap": "{sys.spacing.xs}",
   "focus-visible": {
     "outline": "{outline.md}"
-  },
-  "#item": {
-    "color": "{sys.palette.onSurface}",
-    "background-color": "{sys.palette.onSurface}",
-    "background-opacity": "{sys.opacity.disabled}",
-    "gradient": "var(--sys-color)",
-    "gradient-opacity": "0",
-    "border-radius": "{sys.rounded.full}",
-    "selected": {
-      "palette-background": "{sys.palette.onSurface}",
-      "background-opacity": "{sys.opacity.primary.medium}"
-    }
   },
   "#fraction": {
     "link|font": "{font.labelMedium}",
@@ -50,15 +31,15 @@
   },
   "~type": {
     "~bullets": {
-      "link|dots": "{??dots}",
+      "link|box": "{??box}",
       "#item": {
-        "selected": {
+        "&.?carouselPaginationItem--selected": {
           "width": "{ref.spacing.6}"
         }
       }
     },
     "~dots": {
-      "link|dots": "{??dots}"
+      "link|box": "{??box}"
     },
     "~lines": {
       "#item": {
@@ -69,19 +50,6 @@
     "~progressbar": {
       "#progress": {
         "min-width": "{ref.spacing.32}"
-      }
-    }
-  },
-  "~control": {
-    "#item": {
-      "hover": {
-        "gradient-opacity": "{sys.opacity.hover}"
-      },
-      "active": {
-        "gradient-opacity": "{sys.opacity.pressed}"
-      },
-      "focus-visible": {
-        "outline": "{outline.sm}"
       }
     }
   },

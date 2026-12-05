@@ -3,6 +3,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed, createApp, defineComponent, nextTick, reactive } from 'vue'
 import type { ConstrClasses, ConstrEmit } from '@dxtmisha/functional'
 
+import { CarouselPaginationItemDesign } from '../../CarouselPaginationItem/CarouselPaginationItemDesign'
+import type {
+  CarouselPaginationItemProps
+} from '../../CarouselPaginationItem/props'
+import type {
+  CarouselPaginationItemClasses,
+  CarouselPaginationItemComponents,
+  CarouselPaginationItemEmits,
+  CarouselPaginationItemExpose
+} from '../../CarouselPaginationItem/types'
 import { CarouselPaginationDesign } from '../CarouselPaginationDesign'
 import { defaultsCarouselPagination, type CarouselPaginationProps } from '../props'
 import type {
@@ -19,6 +29,43 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.useRealTimers()
   document.body.innerHTML = ''
+})
+
+const RealCarouselPaginationItem = defineComponent({
+  name: 'RealCarouselPaginationItem',
+  props: {
+    value: [Number, String],
+    selected: Boolean,
+    scale: String,
+    readonly: Boolean,
+    disabled: Boolean,
+    textSlide: [String, Number],
+    ariaLabel: String
+  },
+  emits: ['click', 'clickLite'],
+  setup(props, { emit }) {
+    const classes = computed<ConstrClasses>(() => ({
+      main: {
+        'd1-carouselPaginationItem': true,
+        'd1-carouselPaginationItem--selected': Boolean(props.selected),
+        [`d1-carouselPaginationItem--scale--${props.scale}`]: Boolean(props.scale)
+      }
+    }))
+    const design = new CarouselPaginationItemDesign<
+      CarouselPaginationItemComponents,
+      CarouselPaginationItemExpose,
+      CarouselPaginationItemClasses,
+      CarouselPaginationItemProps
+    >(
+      'd1.carouselPaginationItem',
+      props as CarouselPaginationItemProps,
+      {
+        emits: emit as unknown as ConstrEmit<CarouselPaginationItemEmits>,
+        classes
+      }
+    )
+    return design.render()
+  }
 })
 
 describe('CarouselPagination (integrated component)', () => {
@@ -53,7 +100,10 @@ describe('CarouselPagination (integrated component)', () => {
           state,
           {
             emits: emits as unknown as ConstrEmit<CarouselPaginationEmits>,
-            classes
+            classes,
+            components: {
+              carouselPaginationItem: RealCarouselPaginationItem
+            }
           }
         )
         exposed = design.expose()
@@ -85,7 +135,7 @@ describe('CarouselPagination (integrated component)', () => {
 
     expect(exposed.getSelected()).toBe(3)
     expect(buttons[2]?.getAttribute('aria-selected')).toBe('true')
-    expect(buttons[2]?.classList.contains('d1-carouselPagination__item--selected')).toBe(true)
+    expect(buttons[2]?.classList.contains('d1-carouselPaginationItem--selected')).toBe(true)
     expect(buttons[2]?.getAttribute('tabindex')).toBe('0')
     expect(buttons[0]?.getAttribute('tabindex')).toBe('-1')
     expect(root.style.getPropertyValue('--d1-carouselPagination-sys-percent')).toBe('75%')
@@ -139,16 +189,18 @@ describe('CarouselPagination (integrated component)', () => {
 
     let buttons = container.querySelectorAll<HTMLButtonElement>('button.d1-carouselPagination__item')
     expect(buttons).toHaveLength(5)
-    expect(buttons[0]?.getAttribute('data-index')).toBe('3')
-    expect(buttons[0]?.style.transform).toBe('scale(0.5)')
-    expect(buttons[2]?.getAttribute('data-index')).toBe('5')
-    expect(buttons[2]?.style.transform).toBe('')
+    expect(buttons[0]?.getAttribute('data-value')).toBe('3')
+    expect(buttons[0]?.classList.contains('d1-carouselPaginationItem--scale--xs')).toBe(true)
+    expect(buttons[1]?.classList.contains('d1-carouselPaginationItem--scale--sm')).toBe(true)
+    expect(buttons[2]?.getAttribute('data-value')).toBe('5')
+    expect(buttons[2]?.classList.contains('d1-carouselPaginationItem--scale--md')).toBe(true)
+    expect(buttons[0]?.style.transform).toBe('')
 
     state.selected = 8
     await nextTick()
     expect(exposed.getSelected()).toBe(8)
     buttons = container.querySelectorAll<HTMLButtonElement>('button.d1-carouselPagination__item')
-    expect(buttons[0]?.getAttribute('data-index')).toBe('6')
+    expect(buttons[0]?.getAttribute('data-value')).toBe('6')
 
     state.type = 'fraction'
     await nextTick()
