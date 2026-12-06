@@ -25,7 +25,7 @@ export type CarouselPaginationProps = CarouselPaginationPropsBasic<CarouselPagin
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsCarouselPagination,
   ...{
     // :default [!] System label / Системная метка

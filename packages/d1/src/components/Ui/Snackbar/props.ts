@@ -28,7 +28,7 @@ export type SnackbarProps = SnackbarPropsBasic & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsSnackbar,
   ...{
     // :default [!] System label / Системная метка

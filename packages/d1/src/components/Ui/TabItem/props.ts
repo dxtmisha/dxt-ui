@@ -33,7 +33,7 @@ export type TabItemProps = TabItemPropsBasic<IconProps, BadgeProps, ProgressProp
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsTabItem,
   ...{
     // :default [!] System label / Системная метка

@@ -29,7 +29,7 @@ export type AvatarProps = AvatarPropsBasic<ImageProps, BadgeProps> & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsAvatar,
   ...{
     // :default [!] System label / Системная метка

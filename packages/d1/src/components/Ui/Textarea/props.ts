@@ -34,7 +34,7 @@ export type TextareaProps = TextareaPropsBasic<
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsTextarea,
   ...{
     // :default [!] System label / Системная метка

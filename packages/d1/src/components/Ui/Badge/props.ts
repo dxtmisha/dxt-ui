@@ -36,7 +36,7 @@ export type BadgeProps = BadgePropsBasic<IconProps> & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsBadge,
   ...{
     // :default [!] System label / Системная метка

@@ -24,7 +24,7 @@ export type BarsProps = BarsPropsBasic<IconProps, ButtonProps> & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsBars,
   iconBack: 'arrow_back',
   iconClose: 'close',

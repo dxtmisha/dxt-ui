@@ -43,7 +43,7 @@ export type IconProps = IconPropsBasic<ImageProps> & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsIcon,
   ...{
     // :default [!] System label / Системная метка

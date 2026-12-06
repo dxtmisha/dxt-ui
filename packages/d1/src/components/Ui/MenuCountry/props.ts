@@ -19,7 +19,7 @@ export type MenuCountryProps = MenuCountryPropsBasic<MenuProps> & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsMenuCountry,
   ...{
     // :default [!] System label / Системная метка

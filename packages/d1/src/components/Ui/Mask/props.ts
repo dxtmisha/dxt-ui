@@ -24,7 +24,7 @@ export type MaskProps = MaskPropsBasic & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsMask,
   ...{
     // :default [!] System label / Системная метка

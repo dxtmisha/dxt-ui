@@ -20,7 +20,7 @@ export type SelectValueProps = SelectValuePropsBasic<IconProps, ChipProps> & Pro
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsSelectValue,
   chipAttrs: {
     size: 'xs'

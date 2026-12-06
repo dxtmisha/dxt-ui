@@ -42,7 +42,7 @@ export type ButtonProps = ButtonPropsBasic<IconProps, ProgressProps> & PropsToke
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsButton,
   ...{
     // :default [!] System label / Системная метка

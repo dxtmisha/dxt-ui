@@ -32,7 +32,7 @@ export type PaginationProps = PaginationPropsBasic<
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsPagination,
   iconArrowDown: 'arrow_drop_down',
   iconArrowFirst: 'first_page',

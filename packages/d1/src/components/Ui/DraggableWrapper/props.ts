@@ -18,7 +18,7 @@ export type DraggableWrapperProps = DraggableWrapperPropsBasic & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsDraggableWrapper,
   ...{
     // :default [!] System label / Системная метка

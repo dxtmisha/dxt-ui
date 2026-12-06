@@ -31,7 +31,7 @@ export type InputSearchProps = InputSearchPropsBasic<
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsInputSearch,
   ...{
     // :default [!] System label / Системная метка

@@ -22,7 +22,7 @@ export type ArrowProps = ArrowPropsBasic & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsArrow,
   ...{
     // :default [!] System label / Системная метка

@@ -18,7 +18,7 @@ export type FormProps = FormPropsBasic & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsForm,
   ...{
     // :default [!] System label / Системная метка

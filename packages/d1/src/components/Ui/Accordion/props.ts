@@ -27,7 +27,7 @@ export type AccordionProps = AccordionPropsBasic<
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsAccordion,
   iconArrowDown: 'keyboard_arrow_down',
   ...{

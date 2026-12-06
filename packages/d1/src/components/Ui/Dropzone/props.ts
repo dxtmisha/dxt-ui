@@ -22,7 +22,7 @@ export type DropzoneProps = DropzonePropsBasic<IconProps> & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsDropzone,
   ...{
     // :default [!] System label / Системная метка

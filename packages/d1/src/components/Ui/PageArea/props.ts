@@ -18,7 +18,7 @@ export type PageAreaProps = PageAreaPropsBasic & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsPageArea,
   ...{
     // :default [!] System label / Системная метка

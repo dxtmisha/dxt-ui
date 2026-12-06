@@ -39,7 +39,7 @@ export type RadioProps = RadioPropsBasic<
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsRadio,
   iconCheckbox: 'radio_button_unchecked',
   iconIndeterminate: 'remove',

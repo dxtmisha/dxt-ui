@@ -37,7 +37,7 @@ export type InputFileItemProps = InputFileItemPropsBasic<
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsInputFileItem,
   iconCrop: 'crop',
   iconDelete: 'delete',

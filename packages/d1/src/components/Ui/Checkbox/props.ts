@@ -39,7 +39,7 @@ export type CheckboxProps = CheckboxPropsBasic<
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsCheckbox,
   iconCheckbox: 'check',
   iconIndeterminate: 'remove',

@@ -20,7 +20,7 @@ export type GroupProps = GroupPropsBasic<IconProps, HeaderProps> & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsGroup,
   ...{
     // :default [!] System label / Системная метка

@@ -30,7 +30,7 @@ export type SnackbarItemProps = SnackbarItemPropsBasic<
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsSnackbarItem,
   iconClose: 'close',
   ...{

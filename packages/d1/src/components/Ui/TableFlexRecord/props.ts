@@ -23,7 +23,7 @@ export type TableFlexRecordProps = TableFlexRecordPropsBasic<TableFlexItemProps,
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsTableFlexRecord,
   ...{
     // :default [!] System label / Системная метка

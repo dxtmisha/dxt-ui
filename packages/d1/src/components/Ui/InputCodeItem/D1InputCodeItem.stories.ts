@@ -31,6 +31,17 @@ type Story = StoryObj<typeof meta>
 
 export const InputCodeItem: Story = {
   // :story-main [!] System label / Системная метка
+  render: (args: any) => ({
+    components: { D1InputCodeItem },
+    setup: () => ({ args }),
+    template: `
+      <D1InputCodeItem v-bind="args" />
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const component = canvasElement.querySelector('.d1-inputCodeItem')
+    await expect(component).toBeInTheDocument()
+  }
   // :story-main [!] System label / Системная метка
 }
 

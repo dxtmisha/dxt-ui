@@ -23,7 +23,7 @@ export type ListMenuProps = ListMenuPropsBasic<WindowProps> & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsListMenu,
   ...{
     // :default [!] System label / Системная метка

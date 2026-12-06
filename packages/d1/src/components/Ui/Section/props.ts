@@ -20,7 +20,7 @@ export type SectionProps = SectionPropsBasic<IconProps, HeaderProps> & PropsToke
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsSection,
   ...{
     // :default [!] System label / Системная метка

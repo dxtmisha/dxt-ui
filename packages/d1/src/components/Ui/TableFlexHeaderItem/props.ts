@@ -33,7 +33,7 @@ export type TableFlexHeaderItemProps = TableFlexHeaderItemPropsBasic<ChipProps, 
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsTableFlexHeaderItem,
   iconTooltip: 'help',
   iconSort: 'swap_vert',

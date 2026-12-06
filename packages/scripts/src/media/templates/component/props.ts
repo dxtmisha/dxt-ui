@@ -18,7 +18,7 @@ export type ComponentProps = /* :component.once ComponentPropsBasic & */ PropsTo
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   /* :component.once ...defaultsComponent, */
   ...{
     // :default [!] System label / Системная метка

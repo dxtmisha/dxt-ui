@@ -28,7 +28,7 @@ export type ActionSheetProps = ActionSheetPropsBasic<
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsActionSheet,
   windowAttrs: {
     adaptive: 'actionSheet'

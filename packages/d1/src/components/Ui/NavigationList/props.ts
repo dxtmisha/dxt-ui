@@ -29,7 +29,7 @@ export type NavigationListProps = NavigationListPropsBasic<
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsNavigationList,
   iconArrowDown: 'keyboard_arrow_down',
   iconArrowRight: 'keyboard_arrow_right',

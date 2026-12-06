@@ -26,7 +26,7 @@ export type InputCodeProps = InputCodePropsBasic<
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsInputCode,
   ...{
     // :default [!] System label / Системная метка

@@ -19,7 +19,7 @@ export type BreadcrumbsProps = BreadcrumbsPropsBasic<BreadcrumbItemProps> & Prop
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsBreadcrumbs,
   ...{
     // :default [!] System label / Системная метка

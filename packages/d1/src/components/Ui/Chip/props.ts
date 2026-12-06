@@ -40,7 +40,7 @@ export type ChipProps = ChipPropsBasic<IconProps, ProgressProps> & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsChip,
   ...{
     // :default [!] System label / Системная метка

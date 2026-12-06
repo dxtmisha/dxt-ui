@@ -23,7 +23,7 @@ export type MotionTransformProps = MotionTransformPropsBasic & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsMotionTransform,
   ...{
     // :default [!] System label / Системная метка

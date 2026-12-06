@@ -21,7 +21,7 @@ export type AnchorProps = AnchorPropsBasic<IconProps, TooltipProps> & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsAnchor,
   iconLink: 'link',
   iconTag: 'tag',

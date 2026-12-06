@@ -36,7 +36,7 @@ export type InputPhoneProps = InputPhonePropsBasic<
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsInputPhone,
   ...{
     // :default [!] System label / Системная метка

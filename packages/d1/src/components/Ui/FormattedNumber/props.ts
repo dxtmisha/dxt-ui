@@ -18,7 +18,7 @@ export type FormattedNumberProps = FormattedNumberPropsBasic & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsFormattedNumber,
   ...{
     // :default [!] System label / Системная метка

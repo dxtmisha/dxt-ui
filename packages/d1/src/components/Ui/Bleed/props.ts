@@ -18,7 +18,7 @@ export type BleedProps = BleedPropsBasic & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsBleed,
   ...{
     // :default [!] System label / Системная метка

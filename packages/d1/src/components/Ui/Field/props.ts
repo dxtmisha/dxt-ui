@@ -56,7 +56,7 @@ export type FieldProps = FieldPropsBasic<
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsField,
   iconArrowLeft: 'keyboard_arrow_left',
   iconArrowRight: 'keyboard_arrow_right',

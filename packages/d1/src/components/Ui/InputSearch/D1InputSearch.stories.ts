@@ -35,7 +35,11 @@ export const InputSearch: Story = {
     template: `
       <D1InputSearch v-bind="args" />
     `
-  })
+  }),
+  play: async ({ canvasElement }) => {
+    const component = canvasElement.querySelector('.d1-inputSearch')
+    await expect(component).toBeInTheDocument()
+  }
   // :story-main [!] System label / Системная метка
 }
 

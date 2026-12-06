@@ -22,7 +22,7 @@ export type CarouselItemProps = CarouselItemPropsBasic<ImageProps> & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsCarouselItem,
   ...{
     // :default [!] System label / Системная метка

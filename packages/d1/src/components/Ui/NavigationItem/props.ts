@@ -48,7 +48,7 @@ export type NavigationItemProps = NavigationItemPropsBasic<
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsNavigationItem,
   ...{
     // :default [!] System label / Системная метка

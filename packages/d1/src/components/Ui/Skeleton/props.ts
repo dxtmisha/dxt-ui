@@ -18,7 +18,7 @@ export type SkeletonProps = SkeletonPropsBasic & PropsToken
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsSkeleton,
   ...{
     // :default [!] System label / Системная метка

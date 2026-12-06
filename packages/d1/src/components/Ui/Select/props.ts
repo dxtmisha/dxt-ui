@@ -34,7 +34,7 @@ export type SelectProps = SelectPropsBasic<
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsSelect,
   iconArrowDown: 'keyboard_arrow_down',
   menuAttrs: {

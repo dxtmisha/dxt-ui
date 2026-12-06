@@ -48,7 +48,7 @@ export type ListItemProps = ListItemPropsBasic<
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsListItem,
   iconCheckbox: 'check',
   ...{

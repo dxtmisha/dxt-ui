@@ -23,7 +23,7 @@ export type BreadcrumbItemProps = BreadcrumbItemPropsBasic<IconProps> & PropsTok
 /**
  * Default value for property/ Значение по умолчанию для свойства
  */
-export const defaults: object = {
+export const defaults: Record<never, never> = {
   ...defaultsBreadcrumbItem,
   iconArrowLeft: 'chevron_left',
   iconArrowRight: 'chevron_right',
