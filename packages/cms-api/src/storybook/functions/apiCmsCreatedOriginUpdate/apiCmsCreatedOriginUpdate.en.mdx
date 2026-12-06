@@ -1,0 +1,36 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsCreatedOriginUpdate - Update Created Origin Record'/>
+
+# `apiCmsCreatedOriginUpdate`
+
+Updates an existing CMS created origin record by `id` via `CmsCreatedOriginItem` and `executeCmsApiUpdate()`, returning the updated snapshot in a standard `CmsApiResponse`. Enforces validation, duplicate `code` checks, and protection against modifying built-in system records.
+
+**Parameters:**
+- `options: ApiCmsCreatedOriginUpdateOptions` — Update payload containing the target identifier and modified fields:
+  - `id: number` — Unique identifier of the created origin record to update.
+  - `code?: string` — Optional updated unique created origin code.
+  - `name?: string` — Optional updated display name or translation key.
+  - `description?: string | null` — Optional updated description (`null` clears the description).
+  - `systemStatus?: CmsSystemStatus` — Optional updated system status.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` when omitted).
+
+**Returns:** `Promise<CmsApiResponse<CmsCreatedOrigin>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<CmsCreatedOrigin>` (`{ status: 'success', data }`) with the updated record snapshot.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) on `invalidId`, `notFound`, system-record protection, or validation/database errors.
+
+## Examples
+
+```typescript
+import { apiCmsCreatedOriginUpdate } from '@dxtmisha/cms-api'
+
+const result = await apiCmsCreatedOriginUpdate({
+  id: 12,
+  name: 'Partner Portal',
+  description: 'Updated origin description'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.name)
+}
+```

@@ -10,7 +10,7 @@ The `CmsDbCodeAbstract` class is an **Abstract Base Class** extending `CmsDbCrea
 
 - **Type-Narrowed Code Getter** — exposes `getCode()` and narrows its return type to `string` inside `if (item.hasId())` checks via `TFilled`.
 - **Code-Based Record Loading (`loadByCode`)** — loads a record from the bound table by its unique `code` into the local snapshot, mirroring `load(id)` (resets snapshot on invalid or missing code without hitting the database on invalid input, and preserves local state if the database query rejects).
-- **Automatic Code Normalization & Validation** — registers `CmsVerification.normalizeCode` in `getCreateValidators()`, automatically trimming and validating `code` in both `buildCreateValues()` and `buildUpdateValues()` while preserving inherited `systemStatus` validation rules.
+- **Automatic Code Normalization, Validation & Requirement** — registers `CmsVerification.normalizeCode` in `getCreateValidators()` and marks `'code'` required in `getRequiredCreateColumns()`, automatically trimming and validating `code` in both `buildCreateValues()` and `buildUpdateValues()` and rejecting missing `code` during creation while preserving inherited `systemStatus` validation rules.
 - **Minimal Schema Constraint** — requires only a `code` column (`CmsDbCodeTable` / `CmsDbCodeData`) without coupling to `name` or `description` columns.
 
 ## Methods
@@ -33,10 +33,11 @@ if (item.hasId()) {
 
 #### `loadByCode`
 
-Loads an entity record by unique `code` from the database into the local snapshot, clears unsaved changes (`changedData`), and resets cached relation lists (`this.relation?.reset()`). If the provided code is blank or contains whitespace, resets the local snapshot without querying the database. If the database query rejects, local state and cached relations remain intact.
+Loads an entity record by unique `code` from the database into the local snapshot, clears unsaved changes (`changedData`), and resets cached relation lists (`this.relation?.reset()`). If the provided code is blank or contains whitespace, throws `cms-verification:invalidCode` when `isError` is `true`, or resets the local snapshot without querying the database by default (`isError = false`). If the database query rejects, local state and cached relations remain intact.
 
 **Parameters:**
 - `code: string` — Unique entity code (trimmed automatically).
+- `isError?: boolean` — Whether to throw `cms-verification:invalidCode` when `code` is invalid (defaults to `false`).
 
 **Returns:** `Promise<this>` — Current item instance with updated or reset snapshot.
 
@@ -62,6 +63,18 @@ const values = item.buildCreateValues({
   code: '  users:read  '
 })
 // values.code === 'users:read'
+```
+
+#### `getRequiredCreateColumns`
+
+Extends `super.getRequiredCreateColumns()` with `'code'`, ensuring `buildCreateValues()` validates and requires a non-empty `code` even when omitted from the input object.
+
+**Parameters:** None.
+
+**Returns:** `readonly string[]` — List of required create column names including `'code'`.
+
+```typescript
+item.buildCreateValues({}) // throws ErrorCenterError (cms-verification:invalidCode)
 ```
 
 #### `getWhereCode`
@@ -96,5 +109,5 @@ const whereClause = this.getWhereCode('users:read')
 - `CmsDbItemAbstract<TTable, TData, TFilled>` — Local snapshot, dirty tracking, lazy `CmsDbRelation`, and CRUD methods.
 - `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Automatic `createdAt` and `updatedAt` management.
 - `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — `systemStatus` getter, synchronous setters (`activate`, `block`, `softDelete`), and enum validation.
-- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — `createdOrigin` getter, cached `CmsCreatedOriginItem` / `CmsCreatedOrigin` lookup, enriched async `toJSON()`, and payload normalization.
-- `CmsDbCodeAbstract<TTable, TData, TFilled>` — Unique `code` getter, `loadByCode()`, `getWhereCode()`, and `code` normalization/validation.
+- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — `isSystem()` guard, `createdOrigin` getter, cached `CmsCreatedOriginItem` / `CmsCreatedOrigin` lookup, enriched async `toJSON()`, and payload normalization.
+- `CmsDbCodeAbstract<TTable, TData, TFilled>` — Unique `code` getter, `loadByCode()`, `getWhereCode()`, required `'code'` create enforcement, and `code` normalization/validation.

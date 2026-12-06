@@ -440,11 +440,21 @@ describe('CmsUserItem', () => {
       item.setData({ firstName: 'Tung', phone: 'not-a-phone' })
       await expect(item.update()).rejects.toThrow('Valid phone number digits are required.')
 
+      const missingEmailUser = new CmsUserItem(undefined, unconfiguredDb)
+      missingEmailUser.setData({ firstName: 'Tung' })
+      await expect(missingEmailUser.create()).rejects.toThrow('Valid email address is required.')
+
+      const missingNameUser = new CmsUserItem(undefined, unconfiguredDb)
+      missingNameUser.setData({ email: 'tung@example.com' })
+      await expect(missingNameUser.create()).rejects.toThrow('Valid name is required.')
+
       expect(getDbSpy).not.toHaveBeenCalled()
       expect(capturedErrors.map(error => `${error.group}:${error.code}`)).toEqual([
         `${CMS_VERIFICATION_ERROR_GROUP}:invalidEmail`,
         `${CMS_VERIFICATION_ERROR_GROUP}:invalidName`,
-        `${CMS_VERIFICATION_ERROR_GROUP}:invalidPhone`
+        `${CMS_VERIFICATION_ERROR_GROUP}:invalidPhone`,
+        `${CMS_VERIFICATION_ERROR_GROUP}:invalidEmail`,
+        `${CMS_VERIFICATION_ERROR_GROUP}:invalidName`
       ])
     })
 

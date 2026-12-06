@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/apiCmsRoleDelete - Удаление роли CMS'/>
+
+# `apiCmsRoleDelete`
+
+Проверяет идентификатор `id`, загружает и удаляет соответствующую роль CMS через `CmsRoleItem`, оборачивая результат в стандартный ответ `CmsApiResponse` через `executeCmsApiDelete()`. Защищает системные роли от удаления и преобразует ошибки валидации или отсутствия записи в `CmsApiErrorResponse`.
+
+**Параметры:**
+- `options: ApiCmsRoleDeleteOptions` — параметры удаляемой записи:
+  - `id: number` — уникальный идентификатор записи роли.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS (если не указан, используется глобальный `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `Promise<CmsApiResponse<void>>` — размеченное объединение:
+- `CmsApiSuccessResponse<undefined>` (`{ status: 'success' }`) при успешном удалении записи.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`), если `id` невалиден, запись не найдена, удаление системной роли запрещено или возникла ошибка БД.
+
+## Примеры
+
+```typescript
+import { apiCmsRoleDelete } from '@dxtmisha/cms-api'
+
+const result = await apiCmsRoleDelete({
+  id: 8
+})
+
+if (result.status === 'success') {
+  console.log('Роль удалена')
+}
+```

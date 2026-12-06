@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsPermissionDelete - Delete Permission Record'/>
+
+# `apiCmsPermissionDelete`
+
+Validates the record `id`, loads and deletes the matching CMS permission via `CmsPermissionItem`, and wraps the result in a standard `CmsApiResponse` using `executeCmsApiDelete()`. Protects built-in system permissions from deletion and converts missing-record or validation errors into `CmsApiErrorResponse`.
+
+**Parameters:**
+- `options: ApiCmsPermissionDeleteOptions` — Options specifying the target permission to delete:
+  - `id: number` — Unique permission record identifier.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` when omitted).
+
+**Returns:** `Promise<CmsApiResponse<void>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<undefined>` (`{ status: 'success' }`) when the permission is deleted.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) if `id` is invalid, the record does not exist, deletion of a system permission is forbidden, or a database error occurs.
+
+## Examples
+
+```typescript
+import { apiCmsPermissionDelete } from '@dxtmisha/cms-api'
+
+const result = await apiCmsPermissionDelete({
+  id: 24
+})
+
+if (result.status === 'success') {
+  console.log('Permission deleted')
+}
+```

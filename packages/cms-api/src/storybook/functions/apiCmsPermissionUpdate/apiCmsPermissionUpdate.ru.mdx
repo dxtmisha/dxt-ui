@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/apiCmsPermissionUpdate - Обновление права доступа CMS'/>
+
+# `apiCmsPermissionUpdate`
+
+Обновляет существующую запись права доступа CMS по `id` через `CmsPermissionItem` и `executeCmsApiUpdate()`, возвращая обновлённый снимок записи в стандартном ответе `CmsApiResponse`. Обеспечивает валидацию полей, проверку уникальности `code` и защиту системных прав доступа от изменения.
+
+**Параметры:**
+- `options: ApiCmsPermissionUpdateOptions` — данные для обновления целевой записи:
+  - `id: number` — уникальный идентификатор обновляемого права доступа.
+  - `code?: string` — новый уникальный код права доступа.
+  - `name?: string` — новое отображаемое название или ключ перевода.
+  - `description?: string | null` — новое описание (`null` очищает значение).
+  - `systemStatus?: CmsSystemStatus` — новый системный статус.
+  - `createdOrigin?: string | null` — новый код источника создания (`null` очищает значение).
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS (если не указан, используется глобальный `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `Promise<CmsApiResponse<CmsDbCreatedOriginJson<CmsPermission>>>` — размеченное объединение:
+- `CmsApiSuccessResponse<CmsDbCreatedOriginJson<CmsPermission>>` (`{ status: 'success', data }`) с обновлённым снимком записи.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) при ошибках `invalidId`, `notFound`, защите системной записи, валидации или сбое БД.
+
+## Примеры
+
+```typescript
+import { apiCmsPermissionUpdate } from '@dxtmisha/cms-api'
+
+const result = await apiCmsPermissionUpdate({
+  id: 24,
+  name: 'Управление статьями',
+  description: 'Обновлённое описание права доступа'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.name)
+}
+```

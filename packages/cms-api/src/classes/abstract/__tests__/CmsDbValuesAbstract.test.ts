@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { boolean, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core'
+import { ErrorCenter, ErrorCenterError } from '@dxtmisha/functional-basic'
 
 import { CMS_PERMISSION_ERROR_GROUP } from '../../../media/errors/cmsPermissionErrorCauseList'
 import { CmsDbInstance } from '../../CmsDbInstance'
@@ -91,8 +92,49 @@ class CustomCmsDbValues extends CmsDbValuesAbstract<typeof valuesTestTable> {
   }
 }
 
+class RequiredCmsDbValues extends CmsDbValuesAbstract<typeof valuesTestTable> {
+  protected readonly errorGroup = CMS_PERMISSION_ERROR_GROUP
+
+  protected override getCreateValidators(): Record<string, CmsDbUpdateValidator> {
+    return {
+      code: (value) => {
+        if (typeof value !== 'string' || value.trim().length === 0) {
+          throw new Error('Code is required')
+        }
+
+        return value.trim()
+      },
+      sortOrder: value => (typeof value === 'number' ? value : 0)
+    }
+  }
+
+  protected override getRequiredCreateColumns(): readonly string[] {
+    return ['__proto__', 'id', 'unknownColumn', 'code', 'name', 'sortOrder']
+  }
+}
+
+class RequiredUndefinedValidatorCmsDbValues extends CmsDbValuesAbstract<typeof valuesTestTable> {
+  protected readonly errorGroup = CMS_PERMISSION_ERROR_GROUP
+
+  protected override getCreateValidators(): Record<string, CmsDbUpdateValidator> {
+    return {
+      description: () => undefined
+    }
+  }
+
+  protected override getRequiredCreateColumns(): readonly string[] {
+    return ['description']
+  }
+}
+
 describe('CmsDbValuesAbstract', () => {
+  beforeEach(() => {
+    ErrorCenter.setIsConsole(false)
+  })
+
   afterEach(() => {
+    ErrorCenter.reset()
+    ErrorCenter.setIsConsole(true)
     vi.restoreAllMocks()
   })
 
@@ -261,6 +303,34 @@ describe('CmsDbValuesAbstract', () => {
       )
 
       expect(resolved).toStrictEqual({ name: 'Raw Name' })
+    })
+
+    it('validates getRequiredCreateColumns() on create while skipping forbidden/unknown columns and not enforcing on update', () => {
+      const helper = new RequiredCmsDbValues(valuesTestTable, new CmsDbInstance())
+      const undefinedValidatorHelper = new RequiredUndefinedValidatorCmsDbValues(valuesTestTable, new CmsDbInstance())
+
+      // Missing required column with default-producing validator populates valid falsy default (0)
+      expect(helper.buildCreateValues({ code: '  users:read  ', name: 'Users Read' })).toStrictEqual({
+        code: 'users:read',
+        name: 'Users Read',
+        sortOrder: 0
+      })
+
+      // Missing required column with throwing validator calls validator(undefined)
+      expect(() => helper.buildCreateValues({ name: 'Users Read' })).toThrow('Code is required')
+      expect(() => helper.buildCreateValues()).toThrow('Code is required')
+      expect(() => helper.buildCreateValues(['ignored'] as unknown as Record<string, unknown>)).toThrow('Code is required')
+
+      // Missing required column without validator throws ErrorCenterError
+      expect(() => helper.buildCreateValues({ code: 'users:read' })).toThrow(ErrorCenterError)
+
+      // Missing required column whose validator returns undefined throws ErrorCenterError
+      expect(() => undefinedValidatorHelper.buildCreateValues({})).toThrow(ErrorCenterError)
+
+      // Update does not require create-only required columns
+      expect(helper.buildUpdateValues({ description: 'Updated' })).toStrictEqual({
+        description: 'Updated'
+      })
     })
   })
 

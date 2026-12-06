@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/apiCmsCreatedOriginDelete - Удаление источника создания CMS'/>
+
+# `apiCmsCreatedOriginDelete`
+
+Проверяет идентификатор `id`, загружает и удаляет соответствующий источник создания CMS через `CmsCreatedOriginItem`, оборачивая результат в стандартный ответ `CmsApiResponse` через `executeCmsApiDelete()`. Защищает встроенные системные записи от удаления и преобразует ошибки валидации или отсутствия записи в `CmsApiErrorResponse`.
+
+**Параметры:**
+- `options: ApiCmsCreatedOriginDeleteOptions` — параметры удаляемой записи:
+  - `id: number` — уникальный идентификатор записи источника создания.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS (если не указан, используется глобальный `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `Promise<CmsApiResponse<void>>` — размеченное объединение:
+- `CmsApiSuccessResponse<undefined>` (`{ status: 'success' }`) при успешном удалении записи.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`), если `id` невалиден, запись не найдена, удаление системной записи запрещено или возникла ошибка БД.
+
+## Примеры
+
+```typescript
+import { apiCmsCreatedOriginDelete } from '@dxtmisha/cms-api'
+
+const result = await apiCmsCreatedOriginDelete({
+  id: 12
+})
+
+if (result.status === 'success') {
+  console.log('Источник создания удалён')
+}
+```

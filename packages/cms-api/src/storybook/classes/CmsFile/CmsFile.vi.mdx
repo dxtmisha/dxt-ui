@@ -1,0 +1,115 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsFile - Thao tác lưu trữ tệp (Static)'/>
+
+# Lớp CmsFile
+
+Lớp `CmsFile` là **Lớp tiện ích tĩnh** trong `@dxtmisha/cms-api` dùng để quản lý các thao tác với tệp (`add`, `get`, `remove`) cùng khả năng gắn các trình cung cấp lưu trữ bên ngoài (như S3, Cloudflare R2 hoặc ổ đĩa cục bộ). Khác với `CmsPassword`, lớp không có backend lưu trữ tích hợp sẵn: khi chưa cấu hình listener qua `CmsFile.init()`, mọi phương thức đều không tạo tác dụng phụ và trả về giá trị rỗng an toàn (`undefined` hoặc `false`).
+
+## Các tính năng chính
+
+- **Mặc định không tác vụ an toàn (no-op)** — trả về `undefined` (`add`, `get`) hoặc `false` (`remove`) không phát sinh lỗi khi chưa đăng ký listener bên ngoài.
+- **Hỗ trợ gắn provider bên ngoài (`init` / `reset`)** — cho phép cấu hình độc lập các hàm tải lên, xóa và phân giải URL thông qua `CmsFile.init(addListener, removeListener, getListener)`.
+- **Phân nhóm logic tùy chọn** — chuẩn hóa tên nhóm `group` tùy chọn (ví dụ: `'user:avatar'`) bằng cách cắt khoảng trắng hai đầu và chuyển giá trị rỗng/`null` thành `undefined` trước khi truyền cho listener.
+- **Bảo vệ biên đầu vào/đầu ra rỗng** — bỏ qua lời gọi listener khi tham số `file` là `null`, `undefined` hoặc `''` trong khi vẫn giữ nguyên `0`, `false`, `Blob`, `File`, `ArrayBuffer`, `ArrayBufferView` và object mô tả, đồng thời chuẩn hóa chuỗi kết quả rỗng/`null` thành `undefined`.
+
+## Các phương thức
+
+### Cấu hình
+
+#### `CmsFile.init`
+
+Đăng ký các hàm xử lý bên ngoài tùy chọn cho việc thêm, xóa và lấy tệp. Truyền `undefined` cho bất kỳ listener nào sẽ giữ thao tác đó ở trạng thái không hoạt động (no-op).
+
+**Tham số:**
+- `addListener?: CmsFileAddListener` — Hàm xử lý đồng bộ hoặc bất đồng bộ tùy chỉnh để thêm hoặc tải tệp lên.
+- `removeListener?: CmsFileRemoveListener` — Hàm xử lý đồng bộ hoặc bất đồng bộ tùy chỉnh để xóa tệp.
+- `getListener?: CmsFileGetListener` — Hàm xử lý đồng bộ hoặc bất đồng bộ tùy chỉnh để lấy đường dẫn hoặc dữ liệu tệp.
+
+**Trả về:** `typeof CmsFile` — Tham chiếu lớp `CmsFile` để hỗ trợ gọi chuỗi.
+
+```typescript
+import { CmsFile } from '@dxtmisha/cms-api'
+
+CmsFile.init(
+  async (file, group) => storage.upload(file, { group }),
+  async (file, group) => storage.delete(file, { group }),
+  async (file, group) => storage.getPublicUrl(file, { group })
+)
+```
+
+#### `CmsFile.reset`
+
+Đặt lại toàn bộ các listener tệp tùy chỉnh về trạng thái không hoạt động ban đầu.
+
+**Trả về:** `void`
+
+```typescript
+import { CmsFile } from '@dxtmisha/cms-api'
+
+CmsFile.reset()
+```
+
+### Thao tác tệp
+
+#### `CmsFile.get`
+
+Phân giải URL hoặc mã định danh tệp thông qua `getListener` đã cấu hình. Trả về `undefined` nếu chưa cấu hình listener hoặc tham số `file` rỗng (`null`, `undefined` hoặc `''`).
+
+**Tham số:**
+- `file?: unknown` — Mã định danh, đường dẫn hoặc đối tượng mô tả tệp.
+- `group?: string | null` — Nhóm logic tùy chọn của tệp (ví dụ: `'user:avatar'`).
+
+**Trả về:** `Promise<string | undefined>` — URL hoặc mã định danh tệp khác rỗng đã phân giải, hoặc `undefined`.
+
+```typescript
+import { CmsFile } from '@dxtmisha/cms-api'
+
+const avatarUrl = await CmsFile.get('avatars/user-1.png', 'user:avatar')
+```
+
+#### `CmsFile.add`
+
+Tải lên hoặc lưu tệp thông qua `addListener` đã cấu hình kèm mã nhóm tùy chọn (ví dụ: `'user:avatar'`). Không thực hiện gì và trả về `undefined` nếu chưa cấu hình listener hoặc đầu vào `file` rỗng (`null`, `undefined` hoặc `''`).
+
+**Tham số:**
+- `file?: CmsFileValue | null` — Dữ liệu tệp (`File`, `Blob`, bộ đệm nhị phân, chuỗi đường dẫn hoặc đối tượng mô tả).
+- `group?: string | null` — Nhóm logic tùy chọn của tệp (ví dụ: `'user:avatar'`).
+
+**Trả về:** `Promise<string | undefined>` — URL hoặc mã định danh tệp khác rỗng đã lưu, hoặc `undefined`.
+
+```typescript
+import { CmsFile } from '@dxtmisha/cms-api'
+
+const storedPath = await CmsFile.add(avatarBlob, 'user:avatar')
+```
+
+#### `CmsFile.remove`
+
+Xóa tệp đã lưu thông qua `removeListener` đã cấu hình. Không thực hiện gì và trả về `false` nếu chưa cấu hình listener hoặc tham chiếu `file` rỗng (`null`, `undefined` hoặc `''`).
+
+**Tham số:**
+- `file?: unknown` — Mã định danh, đường dẫn hoặc đối tượng mô tả tệp.
+- `group?: string | null` — Nhóm logic tùy chọn của tệp (ví dụ: `'user:avatar'`).
+
+**Trả về:** `Promise<boolean>` — `true` nếu xóa thành công (hoặc khi `removeListener` trả về `undefined` / `void`), ngược lại là `false`.
+
+```typescript
+import { CmsFile } from '@dxtmisha/cms-api'
+
+const isRemoved = await CmsFile.remove('avatars/user-1.png', 'user:avatar')
+```
+
+## Kiểu dữ liệu
+
+### `CmsFileValue`
+- `Blob | File | ArrayBuffer | ArrayBufferView | string | Record<string, unknown>` — Kiểu dữ liệu đầu vào tệp được hỗ trợ cho `CmsFile.add`.
+
+### `CmsFileAddListener`
+- `(file: CmsFileValue, group?: string) => Promise<string | null | undefined> | string | null | undefined` — Chữ ký callback tùy chỉnh để tải lên hoặc lưu tệp.
+
+### `CmsFileGetListener`
+- `(file: unknown, group?: string) => Promise<string | null | undefined> | string | null | undefined` — Chữ ký callback tùy chỉnh để lấy URL hoặc đường dẫn tệp.
+
+### `CmsFileRemoveListener`
+- `(file: unknown, group?: string) => Promise<boolean | null | void> | boolean | null | void` — Chữ ký callback tùy chỉnh để xóa tệp đã lưu.

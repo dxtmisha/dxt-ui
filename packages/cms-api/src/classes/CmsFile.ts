@@ -1,26 +1,15 @@
-import { isString } from '@dxtmisha/functional-basic'
+import {
+  isEmpty,
+  isString
+} from '@dxtmisha/functional-basic'
 import { CmsVerification } from './CmsVerification'
 
-/** Supported file input value for CmsFile operations / Поддерживаемый тип входных данных файла для операций CmsFile */
-export type CmsFileValue = Blob | File | ArrayBuffer | ArrayBufferView | string | Record<string, unknown>
-
-/** Callback signature for adding or uploading a file / Сигнатура пользовательской функции добавления или загрузки файла */
-export type CmsFileAddListener = (
-  file: CmsFileValue,
-  group?: string
-) => Promise<string | undefined> | string | undefined
-
-/** Callback signature for getting a file URL or path / Сигнатура пользовательской функции получения ссылки или пути к файлу */
-export type CmsFileGetListener = (
-  file: unknown,
-  group?: string
-) => Promise<string | undefined> | string | undefined
-
-/** Callback signature for removing a file / Сигнатура пользовательской функции удаления файла */
-export type CmsFileRemoveListener = (
-  file: unknown,
-  group?: string
-) => Promise<boolean | void> | boolean | void
+import type {
+  CmsFileAddListener,
+  CmsFileGetListener,
+  CmsFileRemoveListener,
+  CmsFileValue
+} from '../types/cmsFileTypes'
 
 /**
  * Static utility class for managing file operations (add/upload, get, remove) with pluggable external providers (such as S3, R2, or local disk storage).
@@ -51,13 +40,11 @@ export class CmsFile {
    */
   static async get(
     file?: unknown,
-    group?: string
+    group?: string | null
   ): Promise<string | undefined> {
     if (
       !this.getListener
-      || file === undefined
-      || file === null
-      || file === ''
+      || isEmpty(file)
     ) {
       return undefined
     }
@@ -79,13 +66,11 @@ export class CmsFile {
    */
   static async add(
     file?: CmsFileValue | null,
-    group?: string
+    group?: string | null
   ): Promise<string | undefined> {
     if (
       !this.addListener
-      || file === undefined
-      || file === null
-      || file === ''
+      || isEmpty(file)
     ) {
       return undefined
     }
@@ -107,13 +92,11 @@ export class CmsFile {
    */
   static async remove(
     file?: unknown,
-    group?: string
+    group?: string | null
   ): Promise<boolean> {
     if (
       !this.removeListener
-      || file === undefined
-      || file === null
-      || file === ''
+      || isEmpty(file)
     ) {
       return false
     }
@@ -164,7 +147,7 @@ export class CmsFile {
    * @param group Raw optional group identifier / Исходный необязательный идентификатор группы
    * @returns Normalized non-empty group name or undefined / Нормализованное непустое имя группы или undefined
    */
-  protected static normalizeGroup(group?: string): string | undefined {
+  protected static normalizeGroup(group?: string | null): string | undefined {
     return CmsVerification.normalizeOptionalText(group) ?? undefined
   }
 }

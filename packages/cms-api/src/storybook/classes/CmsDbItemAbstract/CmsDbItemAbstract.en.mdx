@@ -9,11 +9,11 @@ The `CmsDbItemAbstract` class is an **Abstract Entity Item Wrapper** extending `
 ## Key Features
 
 - **Clear Trust Boundary** — `constructor(table, data, databaseInstance)` treats initial `data` as a trusted database snapshot (shallow-cloning non-empty objects directly without marking changes), whereas `setData()` filters out `undefined`, prototype keys (`__proto__`, `constructor`, `prototype`), and forbidden columns for the current record state.
-- **Dirty Tracking for Minimal Updates** — `setData()` accumulates modified fields in `changedData`, so `update()` sends only changed columns through `buildUpdateValues()` and skips database access completely when there are no unsaved changes or no valid ID.
+- **Dirty Tracking for Minimal Updates** — `setData()` accumulates modified fields in `changedData`, so `update()` throws `errorGroup:notFound` when there is no valid ID, skips database access when there are no unsaved changes, and sends only changed columns through `buildUpdateValues()`.
 - **Type-Safe Narrowing (`TFilled`)** — `hasId()` narrows the instance type to `{ getId(): number; getData(): TData } & TFilled & this`, allowing subclasses (such as `CmsDbTimestampAbstract` and `CmsDbSystemStatusAbstract`) to expose non-`undefined` getter return types inside `if (item.hasId())` blocks.
 - **Atomic Local State Integrity** — local `data` and `changedData` are updated or cleared only after a database operation succeeds; failed queries preserve the current snapshot and pending changes for recovery.
 - **Safe JSON Serialization** — implements `toJSON()` (returning shallow-cloned data or `undefined`) and `toJSONString()` (always returning a valid JSON string, defaulting to `'{}'` when empty).
-- **Centralized Error Routing** — routes operational failures (`create`, `update`, `delete`) through `ErrorCenterThrow` under `this.errorGroup` and validates ID predicates via `CmsVerification.isPositiveInteger()`.
+- **Centralized Error Routing** — routes operational failures (`create`, `update`, `delete`, `notFound`) through `ErrorCenterThrow` under `this.errorGroup` and validates ID predicates via `CmsVerification.isPositiveInteger()`.
 
 ## Properties & Constructor
 
@@ -146,7 +146,7 @@ await item.create()
 
 #### `update`
 
-Persists unsaved changes recorded via `setData()` to the database. Returns immediately without touching the database if `!hasId()` or `!hasChanges()`. Builds validated partial update values from `getChangedData()`, guards against empty payloads (`!hasKeys(values)`) before acquiring a DB connection, executes `CmsDbQuery.update()`, stores the updated record, and clears `changedData`. Throws `this.errorGroup:update` if no row was updated or the validated payload is empty.
+Persists unsaved changes recorded via `setData()` to the database. Throws `this.errorGroup:notFound` if `!hasId()`, and returns immediately without touching the database if `!hasChanges()`. Builds validated partial update values from `getChangedData()`, guards against empty payloads (`!hasKeys(values)`) before acquiring a DB connection, executes `CmsDbQuery.update()`, stores the updated record, and clears `changedData`. Throws `this.errorGroup:update` if no row was updated or the validated payload is empty.
 
 **Parameters:** None.
 
@@ -195,7 +195,7 @@ const exists = await item.existsInDatabase()
 
 #### `load`
 
-Loads an entity record by positive integer `id` from the database via `CmsDbQuery.findOne()`, replacing `data`, clearing `changedData`, and resetting cached relation lists (`this.relation?.reset()`). Resets the item without querying when `id` is not a valid positive integer. On query error, existing `data`, `changedData`, and cached relations remain intact.
+Loads an entity record by positive integer `id` from the database via `CmsDbQuery.findOne()`, replacing `data`, clearing `changedData`, and resetting cached relation lists (`this.relation?.reset()`). Throws `cms-verification:invalidId` without querying or modifying local state when `id` is not a valid positive integer. On query error, existing `data`, `changedData`, and cached relations remain intact.
 
 **Parameters:**
 - `id: number` — Positive integer record identifier.

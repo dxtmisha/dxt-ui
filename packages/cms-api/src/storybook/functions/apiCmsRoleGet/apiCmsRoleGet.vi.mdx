@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/apiCmsRoleGet - Lấy vai trò theo ID hoặc mã'/>
+
+# `apiCmsRoleGet`
+
+Truy xuất một bản ghi vai trò CMS theo `id` hoặc `code` thông qua `CmsRoleItem` và `executeCmsApiGetByCode()`, bọc kết quả trong `CmsApiResponse` chuẩn. Nếu cả `id` và `code` đều không hợp lệ hoặc không tìm thấy bản ghi, hàm trả về `CmsApiErrorResponse` sử dụng `CMS_ROLE_ERROR_GROUP`.
+
+**Tham số:**
+- `options: ApiCmsRoleGetOptions` — Tiêu chí tra cứu (cung cấp `id` hoặc `code`):
+  - `id?: number` — Mã định danh duy nhất của bản ghi vai trò (được ưu tiên kiểm tra trước khi cung cấp).
+  - `code?: string` — Mã vai trò duy nhất (được dùng khi không truyền `id`).
+- `databaseInstance?: CmsDbInstance` — Trình quản lý CSDL CMS tùy chọn (mặc định dùng `useCmsDb().cmsDbInstance` toàn cục khi bỏ qua).
+
+**Trả về:** `Promise<CmsApiResponse<CmsRoleJson>>` — Kiểu hợp nhất phân biệt theo `status`:
+- `CmsApiSuccessResponse<CmsRoleJson>` (`{ status: 'success', data }`) chứa bản chụp vai trò khớp điều kiện.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) khi gặp `invalidId`, `invalidCode` hoặc `notFound`.
+
+## Ví dụ
+
+```typescript
+import { apiCmsRoleGet } from '@dxtmisha/cms-api'
+
+const role = await apiCmsRoleGet({
+  code: 'editor'
+})
+
+if (role.status === 'success') {
+  console.log(role.data.id, role.data.name)
+}
+```

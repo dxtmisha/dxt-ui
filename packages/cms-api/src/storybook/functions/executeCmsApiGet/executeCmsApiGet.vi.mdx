@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/executeCmsApiGet - Luồng API truy xuất bản ghi chuẩn'/>
+
+# `executeCmsApiGet`
+
+Thực thi luồng API truy xuất một bản ghi thực thể CMS chuẩn bên trong `executeCmsApi()`. Hàm khởi tạo thực thể qua `callback(databaseInstance)`, gọi trình tải `load(item, options)` (mặc định tải theo `options.id` khi có), tuần tự hóa kết quả qua `toJSON()` và ném lỗi `errorGroup:notFound` kèm `details: options` nếu không tìm thấy bản ghi.
+
+**Tham số:**
+- `callback: (databaseInstance?: CmsDbInstance) => TItem` — Hàm nhà máy trả về thực thể mới.
+- `options: TOptions` — Tham số tìm kiếm (`id?: number` và các trường tùy chọn theo thực thể).
+- `errorGroup: string` — Tên nhóm `ErrorCenter` dùng cho lỗi `notFound`.
+- `load?: (item: TItem, options: TOptions) => Promise<void> | void` — Trình tải tùy chọn thay thế cho tìm kiếm mặc định chỉ theo `id` (`if (data?.id !== undefined) await item.load(data.id)`).
+- `databaseInstance?: CmsDbInstance` — Trình quản lý CSDL CMS tùy chọn (mặc định dùng `useCmsDb().cmsDbInstance` trong hàm khởi tạo thực thể khi bỏ qua).
+
+### Ràng buộc Generic (Generic Constraints)
+- `TItem extends CmsDbItemAbstract` — Lớp thực thể kế thừa `CmsDbItemAbstract`.
+- `TOptions extends ExecuteCmsApiGetOptions = ExecuteCmsApiGetOptions` — Kiểu tham số tìm kiếm mở rộng `{ id?: number }`.
+- `TResult = CmsDbItemJson<TItem>` — Kiểu bản ghi JSON trả về bởi `item.toJSON()`.
+
+**Trả về:** `Promise<CmsApiResponse<TResult>>` — Kiểu hợp nhất `CmsApiSuccessResponse<TResult>` với bản ghi tìm được hoặc `CmsApiErrorResponse` (`notFound`, `invalidId`, v.v.).
+
+## Ví dụ
+
+```typescript
+import { CmsUserItem, executeCmsApiGet } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiGet(
+  database => new CmsUserItem(undefined, database),
+  { id: 7 },
+  'cms-user'
+)
+
+if (result.status === 'success') {
+  console.log(result.data.email)
+}
+```

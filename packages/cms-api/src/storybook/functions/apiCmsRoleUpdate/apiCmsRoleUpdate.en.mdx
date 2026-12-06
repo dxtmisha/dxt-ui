@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsRoleUpdate - Update Role Record'/>
+
+# `apiCmsRoleUpdate`
+
+Updates an existing CMS role record by `id` via `CmsRoleItem` and `executeCmsApiUpdate()`, returning the updated snapshot in a standard `CmsApiResponse`. Enforces validation, duplicate `code` checks, and protection against modifying built-in system roles.
+
+**Parameters:**
+- `options: ApiCmsRoleUpdateOptions` — Update payload containing the target identifier and modified fields:
+  - `id: number` — Unique identifier of the role record to update.
+  - `code?: string` — Optional updated unique role code.
+  - `name?: string` — Optional updated display name or translation key.
+  - `description?: string | null` — Optional updated description (`null` clears the description).
+  - `systemStatus?: CmsSystemStatus` — Optional updated system status.
+  - `createdOrigin?: string | null` — Optional updated created origin code (`null` clears the origin).
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` when omitted).
+
+**Returns:** `Promise<CmsApiResponse<CmsRoleJson>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<CmsRoleJson>` (`{ status: 'success', data }`) with the updated role record snapshot.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) on `invalidId`, `notFound`, system-record protection, or validation/database errors.
+
+## Examples
+
+```typescript
+import { apiCmsRoleUpdate } from '@dxtmisha/cms-api'
+
+const result = await apiCmsRoleUpdate({
+  id: 8,
+  name: 'Senior Editor',
+  description: 'Updated role description'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.name)
+}
+```

@@ -11,7 +11,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - **Поддержка черновиков и сохранённых записей** — может создаваться пустым (`new CmsCreatedOriginItem()`), с частичными полями или с полным снимком записи из БД.
 - **Полный жизненный цикл CRUD и поиска** — наследует `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `setData()`, `create()`, `update()`, `save()`, `delete()` и `reset()`.
 - **Валидация полей и управление статусом** — автоматически нормализует и проверяет `code`, `name`, `description`, `systemStatus`, а также временные метки `createdAt` / `updatedAt`; поддерживает синхронные цепочечные методы `activate()`, `block()` и `softDelete()`.
-- **Сужение типов геттеров** — внутри `if (item.hasId())` сужает возвращаемые типы `getId()`, `getCode()`, `getName()`, `getDescription()`, `getSystemStatus()`, `getCreatedAt()` и `getUpdatedAt()`.
+- **Сужение типов геттеров и защита системной записи** — внутри `if (item.hasId())` сужает возвращаемые типы `getId()`, `getCode()`, `getName()`, `getDescription()`, `getSystemStatus()`, `getCreatedAt()` и `getUpdatedAt()`, а также переопределяет `isSystem()` для распознавания сохранённого системного источника (`hasId() && code === 'system'`).
 
 ## Конструктор
 
@@ -46,9 +46,21 @@ if (existing.hasId()) {
 }
 ```
 
+## Методы
+
+### Публичные методы
+
+#### `isSystem`
+
+Переопределяет `CmsDbCreatedOriginAbstract.isSystem()`, проверяя, является ли данный сохранённый источник создания системным (`this.hasId() && (super.isSystem() || CmsVerification.normalizeCode(this.getCode(), false) === 'system')`). Для несохранённых черновиков (`!hasId()`) возвращает `false`.
+
+**Параметры:** нет.
+
+**Возвращает:** `boolean` — `true`, если запись сохранена и `code === 'system'`, иначе `false`.
+
 ## Унаследованный API
 
-Все публичные геттеры, сеттеры и операции БД наследуются из абстрактной иерархии сущностей CMS:
+Все остальные публичные геттеры, сеттеры и операции БД наследуются из абстрактной иерархии сущностей CMS:
 
 - **Геттеры**: `hasId()`, `getId()`, `getData()`, `getCode()`, `getName()`, `getDescription()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `toJSON()`, `toJSONString()`.
 - **Локальные изменения**: `setData(data?)`, `activate()`, `block()`, `softDelete()`, `reset()`.

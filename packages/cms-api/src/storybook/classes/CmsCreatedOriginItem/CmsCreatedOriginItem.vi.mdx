@@ -11,7 +11,7 @@ Lớp `CmsCreatedOriginItem` đại diện cho một thực thể **Nguồn tạ
 - **Hỗ trợ bản nháp và bản ghi đã lưu** — có thể khởi tạo rỗng (`new CmsCreatedOriginItem()`), với dữ liệu một phần hoặc với bản chụp đầy đủ từ CSDL.
 - **Vòng đời CRUD và tìm kiếm đầy đủ** — kế thừa `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `setData()`, `create()`, `update()`, `save()`, `delete()` và `reset()`.
 - **Xác thực trường và chuyển đổi trạng thái** — tự động chuẩn hóa và xác thực `code`, `name`, `description`, `systemStatus`, cùng `createdAt` / `updatedAt`; hỗ trợ gọi nối chuỗi đồng bộ `activate()`, `block()` và `softDelete()`.
-- **Thu hẹp kiểu cho getter** — bên trong khối `if (item.hasId())`, tự động thu hẹp kiểu trả về của `getId()`, `getCode()`, `getName()`, `getDescription()`, `getSystemStatus()`, `getCreatedAt()` và `getUpdatedAt()`.
+- **Thu hẹp kiểu cho getter & bảo vệ bản ghi hệ thống** — bên trong khối `if (item.hasId())`, tự động thu hẹp kiểu trả về của `getId()`, `getCode()`, `getName()`, `getDescription()`, `getSystemStatus()`, `getCreatedAt()` và `getUpdatedAt()`, đồng thời ghi đè `isSystem()` để nhận diện nguồn tạo hệ thống đã lưu (`hasId() && code === 'system'`).
 
 ## Hàm khởi tạo
 
@@ -46,9 +46,21 @@ if (existing.hasId()) {
 }
 ```
 
+## Các phương thức
+
+### Phương thức công khai
+
+#### `isSystem`
+
+Ghi đè `CmsDbCreatedOriginAbstract.isSystem()` để kiểm tra xem nguồn tạo đã lưu này có phải là nguồn hệ thống hay không (`this.hasId() && (super.isSystem() || CmsVerification.normalizeCode(this.getCode(), false) === 'system')`). Trả về `false` đối với bản nháp chưa lưu (`!hasId()`).
+
+**Tham số:** Không có.
+
+**Trả về:** `boolean` — `true` nếu bản ghi đã lưu và `code === 'system'`, ngược lại là `false`.
+
 ## API kế thừa
 
-Toàn bộ getter, setter và thao tác CSDL công khai được kế thừa từ hệ thống lớp trừu tượng thực thể CMS:
+Toàn bộ các getter, setter và thao tác CSDL công khai khác được kế thừa từ hệ thống lớp trừu tượng thực thể CMS:
 
 - **Getter**: `hasId()`, `getId()`, `getData()`, `getCode()`, `getName()`, `getDescription()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `toJSON()`, `toJSONString()`.
 - **Thay đổi cục bộ**: `setData(data?)`, `activate()`, `block()`, `softDelete()`, `reset()`.

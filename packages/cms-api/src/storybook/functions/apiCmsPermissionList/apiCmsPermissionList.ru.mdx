@@ -1,0 +1,39 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/apiCmsPermissionList - Список прав доступа CMS'/>
+
+# `apiCmsPermissionList`
+
+Возвращает отфильтрованный, отсортированный и постраничный список прав доступа CMS через `CmsPermissionManager` и `executeCmsApiListCreatedOrigin()`, оборачивая результат в стандартный ответ `CmsApiResponse`. Поддерживает фильтрацию по `createdOrigin`, текстовый поиск, системный статус, пользовательскую SQL-сортировку и пагинацию без мутации переданных опций.
+
+**Параметры:**
+- `options: ApiCmsPermissionListOptions = {}` — необязательные параметры фильтрации, поиска, сортировки и пагинации, расширяющие `ExecuteCmsApiListOptions`:
+  - `createdOrigin?: string` — фильтр по коду источника создания (`created_origin`).
+  - `search?: string` — текстовый поиск по `code`, `name` и `description`.
+  - `systemStatus?: CmsSystemStatus` — фильтр по системному статусу.
+  - `page?: number` — номер страницы (начиная с `1`).
+  - `limit?: number` — максимальное количество записей на странице.
+  - `offset?: number` — количество пропускаемых записей.
+  - `orderBy?: SQL | readonly (SQL | undefined)[]` — SQL-выражение сортировки `ORDER BY` или список выражений.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS (если не указан, используется глобальный `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `Promise<CmsApiResponse<CmsApiListResponse<CmsDbCreatedOriginJson<CmsPermission>>>>` — размеченное объединение:
+- `CmsApiSuccessResponse<CmsApiListResponse<CmsDbCreatedOriginJson<CmsPermission>>>` (`{ status: 'success', data: { items, meta } }`) со списком прав доступа и метаданными пагинации.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) при ошибке запроса или валидации.
+
+## Примеры
+
+```typescript
+import { apiCmsPermissionList } from '@dxtmisha/cms-api'
+
+const result = await apiCmsPermissionList({
+  createdOrigin: 'system',
+  search: 'posts',
+  page: 1,
+  limit: 20
+})
+
+if (result.status === 'success') {
+  console.log(result.data.items, result.data.meta.total)
+}
+```

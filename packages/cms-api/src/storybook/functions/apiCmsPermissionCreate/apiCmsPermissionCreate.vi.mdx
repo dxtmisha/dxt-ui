@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/apiCmsPermissionCreate - Tạo bản ghi quyền hạn CMS'/>
+
+# `apiCmsPermissionCreate`
+
+Xác thực dữ liệu đầu vào và tạo bản ghi quyền hạn CMS mới qua `CmsPermissionItem`, bọc kết quả trong `CmsApiResponse` chuẩn bằng `executeCmsApiCreate()`. Lỗi xác thực, trùng lặp `code` và lỗi CSDL được tự động chuyển thành `CmsApiErrorResponse`.
+
+**Tham số:**
+- `options: ApiCmsPermissionCreateOptions` — Dữ liệu tạo bản ghi quyền hạn:
+  - `code: string` — Mã quyền hạn duy nhất.
+  - `name: string` — Tên hiển thị hoặc khóa dịch.
+  - `description?: string | null` — Mô tả tùy chọn.
+  - `systemStatus?: CmsSystemStatus` — Trạng thái hệ thống tùy chọn (mặc định `'active'`).
+  - `createdOrigin?: string | null` — Mã nguồn tạo tùy chọn (`created_origin`).
+- `databaseInstance?: CmsDbInstance` — Trình quản lý CSDL CMS tùy chọn (mặc định dùng `useCmsDb().cmsDbInstance` toàn cục khi bỏ qua).
+
+**Trả về:** `Promise<CmsApiResponse<CmsDbCreatedOriginJson<CmsPermission>>>` — Kiểu hợp nhất phân biệt theo `status`:
+- `CmsApiSuccessResponse<CmsDbCreatedOriginJson<CmsPermission>>` (`{ status: 'success', data }`) chứa bản chụp quyền hạn vừa tạo.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) khi xác thực hoặc ghi CSDL thất bại.
+
+## Ví dụ
+
+```typescript
+import { apiCmsPermissionCreate } from '@dxtmisha/cms-api'
+
+const result = await apiCmsPermissionCreate({
+  code: 'posts:publish',
+  name: 'Publish Posts',
+  description: 'Allows publishing articles',
+  createdOrigin: 'admin'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.id, result.data.code)
+}
+```

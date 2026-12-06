@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsCreatedOriginList - List Created Origin Records'/>
+
+# `apiCmsCreatedOriginList`
+
+Fetches a filtered, sorted, and paginated list of CMS created origins via `CmsCreatedOriginManager` and `executeCmsApiList()`, wrapping the response in a standard `CmsApiResponse`. Supports text search, system status filtering, custom SQL ordering, and page/offset pagination without mutating caller options.
+
+**Parameters:**
+- `options: ApiCmsCreatedOriginListOptions = {}` — Optional filtering, search, sorting, and pagination parameters:
+  - `search?: string` — Text search query across `code`, `name`, and `description`.
+  - `systemStatus?: CmsSystemStatus` — Filter by system status.
+  - `page?: number` — 1-based page number.
+  - `limit?: number` — Maximum number of records per page.
+  - `offset?: number` — Number of records to skip.
+  - `orderBy?: SQL | readonly (SQL | undefined)[]` — SQL `ORDER BY` expression or list of expressions.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` when omitted).
+
+**Returns:** `Promise<CmsApiResponse<CmsApiListResponse<CmsCreatedOrigin>>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<CmsApiListResponse<CmsCreatedOrigin>>` (`{ status: 'success', data: { items, meta } }`) with matching records and pagination metadata.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) if querying or validation fails.
+
+## Examples
+
+```typescript
+import { apiCmsCreatedOriginList } from '@dxtmisha/cms-api'
+
+const result = await apiCmsCreatedOriginList({
+  search: 'sys',
+  page: 1,
+  limit: 20
+})
+
+if (result.status === 'success') {
+  console.log(result.data.items, result.data.meta.total)
+}
+```

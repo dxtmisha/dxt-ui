@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsRoleCreate - Create Role Record'/>
+
+# `apiCmsRoleCreate`
+
+Validates input data and creates a new CMS role record via `CmsRoleItem`, wrapping the result in a standard `CmsApiResponse` via `executeCmsApiCreate()`. Validation errors, duplicate `code` conflicts, and database failures are automatically converted into `CmsApiErrorResponse`.
+
+**Parameters:**
+- `options: ApiCmsRoleCreateOptions` — Payload fields for creating the role record:
+  - `code: string` — Unique role code.
+  - `name: string` — Display name or translation key.
+  - `description?: string | null` — Optional description.
+  - `systemStatus?: CmsSystemStatus` — Optional system status (defaults to `'active'`).
+  - `createdOrigin?: string | null` — Optional created origin code (`created_origin`) linking the record to its origin.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` when omitted).
+
+**Returns:** `Promise<CmsApiResponse<CmsRoleJson>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<CmsRoleJson>` (`{ status: 'success', data }`) with the newly created role record snapshot.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) if validation or persistence fails.
+
+## Examples
+
+```typescript
+import { apiCmsRoleCreate } from '@dxtmisha/cms-api'
+
+const result = await apiCmsRoleCreate({
+  code: 'editor',
+  name: 'Content Editor',
+  description: 'Role with content management access',
+  createdOrigin: 'admin'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.id, result.data.code)
+}
+```

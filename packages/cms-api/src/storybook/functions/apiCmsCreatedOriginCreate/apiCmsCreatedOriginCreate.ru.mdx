@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/apiCmsCreatedOriginCreate - Создание источника создания CMS'/>
+
+# `apiCmsCreatedOriginCreate`
+
+Проверяет входные данные и создаёт новую запись источника создания CMS через `CmsCreatedOriginItem`, оборачивая результат в стандартный ответ `CmsApiResponse` через `executeCmsApiCreate()`. Ошибки валидации, дубликат `code` и сбои БД автоматически преобразуются в `CmsApiErrorResponse`.
+
+**Параметры:**
+- `options: ApiCmsCreatedOriginCreateOptions` — данные для создания записи источника создания:
+  - `code: string` — уникальный код источника создания.
+  - `name: string` — отображаемое название или ключ перевода.
+  - `description?: string | null` — необязательное описание.
+  - `systemStatus?: CmsSystemStatus` — необязательный системный статус (по умолчанию `'active'`).
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS (если не указан, используется глобальный `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `Promise<CmsApiResponse<CmsCreatedOrigin>>` — размеченное объединение:
+- `CmsApiSuccessResponse<CmsCreatedOrigin>` (`{ status: 'success', data }`) с созданной записью источника создания.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) при ошибке валидации или записи в БД.
+
+## Примеры
+
+```typescript
+import { apiCmsCreatedOriginCreate } from '@dxtmisha/cms-api'
+
+const result = await apiCmsCreatedOriginCreate({
+  code: 'custom-app',
+  name: 'Custom Application',
+  description: 'Источник записей пользовательской интеграции'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.id, result.data.code)
+}
+```

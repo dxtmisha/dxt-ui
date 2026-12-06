@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/executeCmsApiUpdate - Типовое обновление записи API'/>
+
+# `executeCmsApiUpdate`
+
+Выполняет типовой API-сценарий обновления записи сущности CMS внутри обёртки `executeCmsApi()`. Создаёт экземпляр элемента через `callback(databaseInstance)`, загружает запись по `options.id` методом `item.load()`, применяет частичные изменения через `.setData(options).update()` и возвращает обновлённый снимок `toJSON()`. Некорректные ID (`invalidId`), отсутствие записи (`notFound`), защита системных записей (`isSystem()`) и ошибки валидации колонок автоматически преобразуются в `CmsApiErrorResponse`.
+
+**Параметры:**
+- `callback: (databaseInstance?: CmsDbInstance) => TItem` — фабрика, возвращающая новый экземпляр сущности.
+- `options: TOptions` — данные для обновления, включая идентификатор записи:
+  - `id: number` — положительный целочисленный идентификатор записи.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра БД CMS (если не указан, конструктор сущности использует глобальный `useCmsDb().cmsDbInstance`).
+
+### Ограничения дженериков (Generic Constraints)
+- `TItem extends CmsDbItemAbstract` — класс элемента сущности, наследующий `CmsDbItemAbstract`.
+- `TOptions extends ExecuteCmsApiUpdateOptions = ExecuteCmsApiUpdateOptions` — интерфейс параметров обновления с обязательным `{ id: number }`.
+- `TResult = CmsDbItemJson<TItem>` — тип сериализованной записи, возвращаемой методом `item.toJSON()`.
+
+**Возвращает:** `Promise<CmsApiResponse<TResult>>` — размеченное объединение `CmsApiSuccessResponse<TResult>` с обновлённой записью либо `CmsApiErrorResponse` при ошибке.
+
+## Примеры
+
+```typescript
+import { CmsPermissionItem, executeCmsApiUpdate } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiUpdate(
+  database => new CmsPermissionItem(undefined, database),
+  {
+    id: 5,
+    name: 'Новое название'
+  }
+)
+
+if (result.status === 'success') {
+  console.log(result.data.name)
+}
+```

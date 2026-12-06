@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/executeCmsApiCreate - Типовое создание записи API'/>
+
+# `executeCmsApiCreate`
+
+Выполняет типовой API-сценарий создания записи сущности CMS внутри обёртки `executeCmsApi()`. Создаёт экземпляр элемента через фабрику `callback(databaseInstance)`, применяет поля `options` с помощью `setData()`, сохраняет запись через `create()` и возвращает сериализованный снимок `toJSON()`. Ошибки валидации, отсутствующие обязательные колонки и сбои БД автоматически преобразуются в `CmsApiErrorResponse`.
+
+**Параметры:**
+- `callback: (databaseInstance?: CmsDbInstance) => TItem` — фабрика, возвращающая новый экземпляр сущности.
+- `options: TOptions` — данные создаваемой записи для передачи в `item.setData()`.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра БД CMS (если не указан, конструктор сущности использует глобальный `useCmsDb().cmsDbInstance`).
+
+### Ограничения дженериков (Generic Constraints)
+- `TItem extends CmsDbItemAbstract` — класс элемента сущности, наследующий `CmsDbItemAbstract`.
+- `TOptions extends object = object` — тип входных данных, передаваемых в `setData()`.
+- `TResult = CmsDbItemJson<TItem>` — тип сериализованной записи, возвращаемой методом `item.toJSON()`.
+
+**Возвращает:** `Promise<CmsApiResponse<TResult>>` — размеченное объединение:
+- `CmsApiSuccessResponse<TResult>` (`{ status: 'success', data }`) со снимком созданной записи.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) при ошибке валидации или записи в БД.
+
+## Примеры
+
+```typescript
+import { CmsPermissionItem, executeCmsApiCreate } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiCreate(
+  database => new CmsPermissionItem(undefined, database),
+  {
+    code: 'posts:publish',
+    name: 'Публикация постов',
+    description: 'Разрешает публикацию статей'
+  }
+)
+
+if (result.status === 'success') {
+  console.log(result.data.id, result.data.code)
+}
+```

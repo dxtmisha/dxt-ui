@@ -1,3 +1,5 @@
+import { ErrorCenterThrow } from '@dxtmisha/functional-basic'
+
 import { CmsDbSystemStatusAbstract } from './CmsDbSystemStatusAbstract'
 import { CmsVerification } from '../CmsVerification'
 import type { CmsCreatedOriginItem } from '../tables/CmsCreatedOriginItem'
@@ -9,10 +11,13 @@ import type {
   CmsIdTable
 } from '../../types/cmsDbTypes'
 
+/** System created origin code / Код системного источника создания записей */
+const SYSTEM_CREATED_ORIGIN_CODE = 'system'
+
 /**
- * Abstract base class extending CmsDbSystemStatusAbstract with `createdOrigin` reading, cached CmsCreatedOriginItem/record resolution, and payload normalization.
+ * Abstract base class extending CmsDbSystemStatusAbstract with `createdOrigin` reading, system origin check (`isSystem`), cached CmsCreatedOriginItem/record resolution, and payload normalization.
  *
- * Абстрактный базовый класс, расширяющий CmsDbSystemStatusAbstract чтением поля `createdOrigin`, кэшируемой загрузкой связанного CmsCreatedOriginItem/записи и нормализацией этого поля.
+ * Абстрактный базовый класс, расширяющий CmsDbSystemStatusAbstract чтением поля `createdOrigin`, проверкой системного источника (`isSystem`), кэшируемой загрузкой связанного CmsCreatedOriginItem/записи и нормализацией этого поля.
  */
 export abstract class CmsDbCreatedOriginAbstract<
   TTable extends CmsIdTable = CmsIdTable,
@@ -27,6 +32,16 @@ export abstract class CmsDbCreatedOriginAbstract<
   > {
   /** Cached CmsCreatedOriginItem instance for the current `createdOrigin` code / Кэшированный экземпляр CmsCreatedOriginItem для текущего кода `createdOrigin` */
   protected createdOriginItem?: CmsCreatedOriginItem
+
+  /**
+   * Checks whether the persisted entity was created by the system origin (`hasId() && createdOrigin === 'system'`).
+   *
+   * Проверяет, была ли сохранённая запись создана системным источником (`hasId() && createdOrigin === 'system'`).
+   * @returns True if the entity has a valid ID and normalized creation origin code `'system'` / True, если у записи есть валидный ID и нормализованный код источника создания `'system'`
+   */
+  isSystem(): boolean {
+    return this.hasId() && this.getCreatedOriginCode() === SYSTEM_CREATED_ORIGIN_CODE
+  }
 
   /**
    * Returns the creation origin code or null from the local snapshot.
@@ -78,6 +93,39 @@ export abstract class CmsDbCreatedOriginAbstract<
   }
 
   /**
+   * Updates the local record snapshot via `super.setData()`, ignoring modifications on persisted system records (`isSystem()`).
+   *
+   * Обновляет локальный снимок записи через `super.setData()`, игнорируя изменения сохранённых системных записей (`isSystem()`).
+   * @param data Optional partial or full entity record data / Необязательные частичные или полные данные записи сущности
+   * @returns Current item instance / Текущий экземпляр сущности
+   */
+  override setData(data?: Partial<TData>): this {
+    if (this.isSystem()) {
+      return this
+    }
+
+    return super.setData(data)
+  }
+
+  /**
+   * Persists unsaved changes via `super.update()`, throwing `errorGroup:update` when attempting to update a persisted system record (`isSystem()`).
+   *
+   * Сохраняет несохранённые изменения через `super.update()`, выбрасывая ошибку `errorGroup:update` при попытке обновить сохранённую системную запись (`isSystem()`).
+   * @returns Current item instance / Текущий экземпляр сущности
+   */
+  override async update(): Promise<this> {
+    if (this.isSystem()) {
+      ErrorCenterThrow.on({
+        group: this.errorGroup,
+        code: 'update',
+        details: { id: this.getId() }
+      })
+    }
+
+    return super.update()
+  }
+
+  /**
    * Resets the local record snapshot, unsaved changes, and cached created origin item.
    *
    * Сбрасывает локальный снимок записи, несохранённые изменения и кэшированный экземпляр источника создания.
@@ -87,6 +135,24 @@ export abstract class CmsDbCreatedOriginAbstract<
     this.createdOriginItem = undefined
 
     return super.reset()
+  }
+
+  /**
+   * Permanently deletes the entity record via `super.delete()`, throwing `errorGroup:delete` when attempting to delete a persisted system record (`isSystem()`).
+   *
+   * Безвозвратно удаляет запись через `super.delete()`, выбрасывая ошибку `errorGroup:delete` при попытке удалить сохранённую системную запись (`isSystem()`).
+   * @returns Current item instance / Текущий экземпляр сущности
+   */
+  override async delete(): Promise<this> {
+    if (this.isSystem()) {
+      ErrorCenterThrow.on({
+        group: this.errorGroup,
+        code: 'delete',
+        details: { id: this.getId() }
+      })
+    }
+
+    return super.delete()
   }
 
   /**

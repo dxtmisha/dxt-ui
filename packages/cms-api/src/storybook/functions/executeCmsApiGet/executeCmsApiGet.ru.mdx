@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/executeCmsApiGet - Типовое получение записи API'/>
+
+# `executeCmsApiGet`
+
+Выполняет типовой API-сценарий получения одной записи сущности CMS внутри обёртки `executeCmsApi()`. Создаёт экземпляр элемента через `callback(databaseInstance)`, запускает обработчик загрузки `load(item, options)` (по умолчанию загружающий запись по `options.id`, если он задан), сериализует результат через `toJSON()` и выбрасывает `errorGroup:notFound` с `details: options`, если запись не найдена.
+
+**Параметры:**
+- `callback: (databaseInstance?: CmsDbInstance) => TItem` — фабрика, возвращающая новый экземпляр сущности.
+- `options: TOptions` — параметры поиска (`id?: number` и необязательные поля конкретной сущности).
+- `errorGroup: string` — имя группы `ErrorCenter` для ошибки `notFound`.
+- `load?: (item: TItem, options: TOptions) => Promise<void> | void` — необязательный обработчик загрузки записи вместо стандартного поиска только по `id` (`if (data?.id !== undefined) await item.load(data.id)`).
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра БД CMS (если не указан, конструктор сущности использует глобальный `useCmsDb().cmsDbInstance`).
+
+### Ограничения дженериков (Generic Constraints)
+- `TItem extends CmsDbItemAbstract` — класс элемента сущности, наследующий `CmsDbItemAbstract`.
+- `TOptions extends ExecuteCmsApiGetOptions = ExecuteCmsApiGetOptions` — тип параметров поиска на базе `{ id?: number }`.
+- `TResult = CmsDbItemJson<TItem>` — тип сериализованной записи, возвращаемой методом `item.toJSON()`.
+
+**Возвращает:** `Promise<CmsApiResponse<TResult>>` — размеченное объединение `CmsApiSuccessResponse<TResult>` с найденной записью либо `CmsApiErrorResponse` (`notFound`, `invalidId` и т.д.).
+
+## Примеры
+
+```typescript
+import { CmsUserItem, executeCmsApiGet } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiGet(
+  database => new CmsUserItem(undefined, database),
+  { id: 7 },
+  'cms-user'
+)
+
+if (result.status === 'success') {
+  console.log(result.data.email)
+}
+```

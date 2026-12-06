@@ -353,7 +353,12 @@ describe('CmsDbItemAbstract', () => {
 
       expect(item.hasId()).toBe(false)
       expect(await item.existsInDatabase()).toBe(false)
-      expect(await item.update()).toBe(item)
+      await expect(item.update()).rejects.toThrow(ErrorCenterError)
+      expect(capturedErrors[capturedErrors.length - 1]).toEqual({
+        group: CMS_PERMISSION_ERROR_GROUP,
+        code: 'notFound',
+        details: { id: invalidId }
+      })
       expect(await item.delete()).toBe(item)
 
       expect(() => item.exposeWhereId()).toThrow(ErrorCenterError)
@@ -368,8 +373,13 @@ describe('CmsDbItemAbstract', () => {
       expect(item.getData()).toBeUndefined()
 
       item.setData({ name: 'Temporary' })
-      expect(await item.load(invalidId)).toBe(item)
-      expect(item.getData()).toBeUndefined()
+      await expect(item.load(invalidId)).rejects.toThrow(ErrorCenterError)
+      expect(capturedErrors[capturedErrors.length - 1]).toEqual({
+        group: CMS_VERIFICATION_ERROR_GROUP,
+        code: 'invalidId',
+        details: { id: invalidId }
+      })
+      expect(item.getData()).toEqual({ name: 'Temporary' })
 
       expect(hasSpy).not.toHaveBeenCalled()
       expect(updateSpy).not.toHaveBeenCalled()
@@ -507,6 +517,22 @@ describe('CmsDbItemAbstract', () => {
     it('validates update values before accessing databaseInstance.get(), skips clean updates, and throws errorGroup:update when payload is empty or no row is updated', async () => {
       const unconfiguredDb = new CmsDbInstance()
       const getDbSpy = vi.spyOn(unconfiguredDb, 'get')
+
+      // Empty item and unsaved draft without ID reject with errorGroup:notFound before touching DB and keep local draft intact
+      const emptyUpdateItem = new TestDbItem(undefined, unconfiguredDb)
+      await expect(emptyUpdateItem.update()).rejects.toThrow(ErrorCenterError)
+
+      const draftUpdateItem = new TestDbItem(undefined, unconfiguredDb)
+      draftUpdateItem.setData({ name: 'Draft Without ID' })
+      await expect(draftUpdateItem.update()).rejects.toThrow(ErrorCenterError)
+      expect(draftUpdateItem.getData()).toEqual({ name: 'Draft Without ID' })
+      expect(draftUpdateItem.exposeHasChanges()).toBe(true)
+      expect(getDbSpy).not.toHaveBeenCalled()
+      expect(capturedErrors).toEqual([
+        { group: CMS_PERMISSION_ERROR_GROUP, code: 'notFound', details: { id: undefined } },
+        { group: CMS_PERMISSION_ERROR_GROUP, code: 'notFound', details: { id: undefined } }
+      ])
+      capturedErrors = []
 
       // Without setData(), update() is a clean no-op and never touches DB
       const cleanItem = new TestDbItem(makeRecord({ id: 50 }), unconfiguredDb)

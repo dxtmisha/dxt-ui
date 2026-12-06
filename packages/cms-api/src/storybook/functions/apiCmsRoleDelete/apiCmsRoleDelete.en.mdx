@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsRoleDelete - Delete Role Record'/>
+
+# `apiCmsRoleDelete`
+
+Validates the record `id`, loads and deletes the matching CMS role via `CmsRoleItem`, and wraps the result in a standard `CmsApiResponse` using `executeCmsApiDelete()`. Protects built-in system roles from deletion and converts missing-record or validation errors into `CmsApiErrorResponse`.
+
+**Parameters:**
+- `options: ApiCmsRoleDeleteOptions` — Options specifying the target role to delete:
+  - `id: number` — Unique role record identifier.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` when omitted).
+
+**Returns:** `Promise<CmsApiResponse<void>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<undefined>` (`{ status: 'success' }`) when the role is deleted.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) if `id` is invalid, the record does not exist, deletion of a system role is forbidden, or a database error occurs.
+
+## Examples
+
+```typescript
+import { apiCmsRoleDelete } from '@dxtmisha/cms-api'
+
+const result = await apiCmsRoleDelete({
+  id: 8
+})
+
+if (result.status === 'success') {
+  console.log('Role deleted')
+}
+```

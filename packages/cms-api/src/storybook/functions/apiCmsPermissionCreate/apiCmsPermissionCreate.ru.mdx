@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/apiCmsPermissionCreate - Создание права доступа CMS'/>
+
+# `apiCmsPermissionCreate`
+
+Проверяет входные данные и создаёт новую запись права доступа CMS через `CmsPermissionItem`, оборачивая результат в стандартный ответ `CmsApiResponse` через `executeCmsApiCreate()`. Ошибки валидации, дубликат `code` и сбои БД автоматически преобразуются в `CmsApiErrorResponse`.
+
+**Параметры:**
+- `options: ApiCmsPermissionCreateOptions` — данные для создания записи права доступа:
+  - `code: string` — уникальный код права доступа.
+  - `name: string` — отображаемое название или ключ перевода.
+  - `description?: string | null` — необязательное описание.
+  - `systemStatus?: CmsSystemStatus` — необязательный системный статус (по умолчанию `'active'`).
+  - `createdOrigin?: string | null` — необязательный код источника создания (`created_origin`).
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS (если не указан, используется глобальный `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `Promise<CmsApiResponse<CmsDbCreatedOriginJson<CmsPermission>>>` — размеченное объединение:
+- `CmsApiSuccessResponse<CmsDbCreatedOriginJson<CmsPermission>>` (`{ status: 'success', data }`) с созданной записью права доступа.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) при ошибке валидации или записи в БД.
+
+## Примеры
+
+```typescript
+import { apiCmsPermissionCreate } from '@dxtmisha/cms-api'
+
+const result = await apiCmsPermissionCreate({
+  code: 'posts:publish',
+  name: 'Публикация постов',
+  description: 'Разрешает публикацию статей',
+  createdOrigin: 'admin'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.id, result.data.code)
+}
+```

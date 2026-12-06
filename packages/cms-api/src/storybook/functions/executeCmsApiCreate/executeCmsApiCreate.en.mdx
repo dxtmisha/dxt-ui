@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/executeCmsApiCreate - Entity Creation API Flow'/>
+
+# `executeCmsApiCreate`
+
+Executes a standard CMS entity creation API flow inside `executeCmsApi()`. It instantiates the entity item via the provided factory `callback(databaseInstance)`, applies `options` through `setData()`, persists the record via `create()`, and returns the serialized JSON snapshot produced by `toJSON()`. Validation errors, missing required fields, and database errors are automatically wrapped into `CmsApiErrorResponse`.
+
+**Parameters:**
+- `callback: (databaseInstance?: CmsDbInstance) => TItem` — Factory function returning a new entity item instance.
+- `options: TOptions` — Payload fields passed to `item.setData()`.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` inside the entity constructor when omitted).
+
+### Generic Constraints
+- `TItem extends CmsDbItemAbstract` — Entity item class extending `CmsDbItemAbstract`.
+- `TOptions extends object = object` — Input payload type forwarded to `setData()`.
+- `TResult = CmsDbItemJson<TItem>` — Serialized response record type returned by `item.toJSON()`.
+
+**Returns:** `Promise<CmsApiResponse<TResult>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<TResult>` (`{ status: 'success', data }`) with the newly created record snapshot.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) if validation or persistence fails.
+
+## Examples
+
+```typescript
+import { CmsPermissionItem, executeCmsApiCreate } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiCreate(
+  database => new CmsPermissionItem(undefined, database),
+  {
+    code: 'posts:publish',
+    name: 'Publish Posts',
+    description: 'Allows publishing articles'
+  }
+)
+
+if (result.status === 'success') {
+  console.log(result.data.id, result.data.code)
+}
+```

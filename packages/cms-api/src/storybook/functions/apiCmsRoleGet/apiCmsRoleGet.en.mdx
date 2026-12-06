@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsRoleGet - Fetch Role by ID or Code'/>
+
+# `apiCmsRoleGet`
+
+Fetches a single CMS role record by `id` or `code` via `CmsRoleItem` and `executeCmsApiGetByCode()`, wrapping the result in a standard `CmsApiResponse`. If neither `id` nor `code` is valid, or if no record matches, it returns a typed `CmsApiErrorResponse` using `CMS_ROLE_ERROR_GROUP`.
+
+**Parameters:**
+- `options: ApiCmsRoleGetOptions` — Lookup criteria (provide `id` or `code`):
+  - `id?: number` — Unique role record identifier (evaluated first when provided).
+  - `code?: string` — Unique role code (used when `id` is not supplied).
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` when omitted).
+
+**Returns:** `Promise<CmsApiResponse<CmsRoleJson>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<CmsRoleJson>` (`{ status: 'success', data }`) with the matched role snapshot.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) on `invalidId`, `invalidCode`, or `notFound`.
+
+## Examples
+
+```typescript
+import { apiCmsRoleGet } from '@dxtmisha/cms-api'
+
+const role = await apiCmsRoleGet({
+  code: 'editor'
+})
+
+if (role.status === 'success') {
+  console.log(role.data.id, role.data.name)
+}
+```

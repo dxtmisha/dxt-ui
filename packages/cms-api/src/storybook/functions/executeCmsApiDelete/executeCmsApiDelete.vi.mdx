@@ -1,0 +1,33 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/executeCmsApiDelete - Luồng API xóa mềm chuẩn'/>
+
+# `executeCmsApiDelete`
+
+Thực thi luồng API xóa mềm bản ghi thực thể CMS chuẩn bên trong `executeCmsApi()`. Hàm khởi tạo thực thể qua `callback(databaseInstance)`, tải bản ghi bằng `item.load(options?.id)`, đánh dấu đã xóa bằng `.softDelete()` và lưu cập nhật bằng `.update()`. Các kiểm tra `invalidId`, `notFound` và cơ chế bảo vệ bản ghi hệ thống (`isSystem()`) được thực hiện tự động bởi các phương thức lớp thực thể.
+
+**Tham số:**
+- `callback: (databaseInstance?: CmsDbInstance) => TItem` — Hàm nhà máy trả về thực thể hỗ trợ xóa mềm.
+- `options: ExecuteCmsApiDeleteOptions` — Tùy chọn chứa định danh bản ghi:
+  - `id: number` — Định danh bản ghi là số nguyên dương.
+- `databaseInstance?: CmsDbInstance` — Trình quản lý CSDL CMS tùy chọn (mặc định dùng `useCmsDb().cmsDbInstance` trong hàm khởi tạo thực thể khi bỏ qua).
+
+### Ràng buộc Generic (Generic Constraints)
+- `TItem extends CmsDbSystemStatusAbstract` — Lớp thực thể hỗ trợ `load()`, `softDelete()` và `update()`.
+
+**Trả về:** `Promise<CmsApiResponse<void>>` — Trả về `{ status: 'success', data: undefined }` khi thành công hoặc `CmsApiErrorResponse` khi có lỗi.
+
+## Ví dụ
+
+```typescript
+import { CmsPermissionItem, executeCmsApiDelete } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiDelete(
+  database => new CmsPermissionItem(undefined, database),
+  { id: 8 }
+)
+
+if (result.status === 'error') {
+  console.error(result.code, result.message)
+}
+```

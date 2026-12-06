@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsCreatedOriginDelete - Delete Created Origin Record'/>
+
+# `apiCmsCreatedOriginDelete`
+
+Validates the record `id`, loads and deletes the matching CMS created origin via `CmsCreatedOriginItem`, and wraps the result in a standard `CmsApiResponse` using `executeCmsApiDelete()`. Protects built-in system records from deletion and converts missing-record or validation errors into `CmsApiErrorResponse`.
+
+**Parameters:**
+- `options: ApiCmsCreatedOriginDeleteOptions` — Options specifying the target record to delete:
+  - `id: number` — Unique created origin record identifier.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` when omitted).
+
+**Returns:** `Promise<CmsApiResponse<void>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<undefined>` (`{ status: 'success' }`) when the record is deleted.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) if `id` is invalid, the record does not exist, deletion of a system record is forbidden, or a database error occurs.
+
+## Examples
+
+```typescript
+import { apiCmsCreatedOriginDelete } from '@dxtmisha/cms-api'
+
+const result = await apiCmsCreatedOriginDelete({
+  id: 12
+})
+
+if (result.status === 'success') {
+  console.log('Created origin deleted')
+}
+```

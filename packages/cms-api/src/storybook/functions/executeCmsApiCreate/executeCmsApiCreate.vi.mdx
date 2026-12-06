@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/executeCmsApiCreate - Luồng API tạo bản ghi chuẩn'/>
+
+# `executeCmsApiCreate`
+
+Thực thi luồng API tạo bản ghi thực thể CMS chuẩn bên trong `executeCmsApi()`. Hàm khởi tạo thực thể qua hàm nhà máy `callback(databaseInstance)`, áp dụng `options` bằng `setData()`, lưu vào cơ sở dữ liệu qua `create()` và trả về bản chụp JSON từ `toJSON()`. Lỗi xác thực, thiếu cột bắt buộc và lỗi CSDL được tự động chuyển thành `CmsApiErrorResponse`.
+
+**Tham số:**
+- `callback: (databaseInstance?: CmsDbInstance) => TItem` — Hàm nhà máy trả về thực thể mới.
+- `options: TOptions` — Dữ liệu đầu vào truyền cho `item.setData()`.
+- `databaseInstance?: CmsDbInstance` — Trình quản lý CSDL CMS tùy chọn (mặc định dùng `useCmsDb().cmsDbInstance` trong hàm khởi tạo thực thể khi bỏ qua).
+
+### Ràng buộc Generic (Generic Constraints)
+- `TItem extends CmsDbItemAbstract` — Lớp thực thể kế thừa `CmsDbItemAbstract`.
+- `TOptions extends object = object` — Kiểu dữ liệu đầu vào truyền cho `setData()`.
+- `TResult = CmsDbItemJson<TItem>` — Kiểu bản ghi JSON trả về bởi `item.toJSON()`.
+
+**Trả về:** `Promise<CmsApiResponse<TResult>>` — Kiểu hợp nhất phân biệt theo `status`:
+- `CmsApiSuccessResponse<TResult>` (`{ status: 'success', data }`) chứa bản chụp bản ghi vừa tạo.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) khi xác thực hoặc ghi CSDL thất bại.
+
+## Ví dụ
+
+```typescript
+import { CmsPermissionItem, executeCmsApiCreate } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiCreate(
+  database => new CmsPermissionItem(undefined, database),
+  {
+    code: 'posts:publish',
+    name: 'Publish Posts',
+    description: 'Allows publishing articles'
+  }
+)
+
+if (result.status === 'success') {
+  console.log(result.data.id, result.data.code)
+}
+```

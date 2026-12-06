@@ -10,7 +10,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 - **Белый список колонок по схеме таблицы** — проверяет каждый ключ входного объекта по `getTableColumns(this.table)` через `hasKey()`, автоматически отбрасывая неизвестные поля, внутренние методы Drizzle (`enableRLS`, `getSQL`, `$inferSelect`) и унаследованные свойства `Object.prototype`.
 - **Защита от Prototype Pollution** — безусловно отклоняет `__proto__`, `constructor` и `prototype` через `isPrototypeKey()`, даже если в `resolveValues()` передана пользовательская карта `tableColumns`.
-- **Раздельные правила для создания и обновления** — поддерживает независимые списки запрещённых колонок, валидаторы и постобработчики для `create` и `update` с логичным наследованием по умолчанию (`update` наследует правила `create`, если не переопределён).
+- **Раздельные правила для создания и обновления** — поддерживает независимые списки запрещённых колонок, обязательные колонки создания, валидаторы и постобработчики для `create` и `update` с логичным наследованием по умолчанию (`update` наследует правила `create`, если не переопределён).
 - **Безопасная работа с falsy-значениями** — сохраняет валидные falsy-значения (`0`, `false`, `''`, `null`) как во входных данных, так и в результатах валидаторов, при этом пропуская входные `undefined` и исключая колонки, для которых валидатор вернул `undefined`.
 - **Иммутабельный конвейер** — никогда не мутирует переданный вызывающей стороной объект и всегда возвращает новый частичный payload Drizzle.
 
@@ -20,7 +20,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 #### `buildCreateValues`
 
-Формирует, валидирует и выполняет постобработку объекта вставки Drizzle из необязательных входных данных создания: проверяет колонки привязанной таблицы, исключает `getForbiddenCreateColumns()`, применяет `getCreateValidators()` и пропускает результат через `processCreateValues()`.
+Формирует, валидирует и выполняет постобработку объекта вставки Drizzle из необязательных входных данных создания: проверяет колонки привязанной таблицы, исключает `getForbiddenCreateColumns()`, применяет `getCreateValidators()`, проверяет `getRequiredCreateColumns()` и пропускает результат через `processCreateValues()`.
 
 **Параметры:**
 - `input?: TInput` — необязательные данные для создания записи (`TInput extends object = Partial<TTable['$inferInsert']>`).
@@ -124,6 +124,24 @@ protected override getForbiddenUpdateColumns(): readonly string[] {
 }
 ```
 
+#### `getRequiredCreateColumns`
+
+Возвращает список имён колонок, обязательных при создании записи. По умолчанию возвращает `[]`. Проверяется в `buildCreateValues()` через `validateRequiredValues()` и не применяется при `buildUpdateValues()`.
+
+**Параметры:** нет.
+
+**Возвращает:** `readonly string[]` — список обязательных имён колонок при создании.
+
+```typescript
+protected override getRequiredCreateColumns(): readonly string[] {
+  return [
+    ...super.getRequiredCreateColumns(),
+    'code',
+    'name'
+  ]
+}
+```
+
 ### Защищённые хуки постобработки и разрешения значений
 
 #### `processCreateValues`
@@ -168,7 +186,7 @@ protected override processUpdateValues(
 
 #### `resolveValues`
 
-Базовый защищённый движок фильтрации и валидации, используемый в `buildCreateValues()` и `buildUpdateValues()`. Пропускает необъектные и пустые входы, значения `undefined`, ключи загрязнения прототипа, запрещённые колонки (поиск за `O(1)` через `Set`) и ключи, отсутствующие в `tableColumns`. Вызывает зарегистрированные функции-валидаторы и записывает в новый объект все результаты, отличные от `undefined`.
+Базовый защищённый движок фильтрации и валидации, используемый в `buildCreateValues()` и `buildUpdateValues()`. Пропускает необъектные входы и массивы, пустые объекты, значения `undefined`, ключи загрязнения прототипа, запрещённые колонки (поиск за `O(1)` через `Set`) и ключи, отсутствующие в `tableColumns`. Вызывает зарегистрированные функции-валидаторы и записывает в новый объект все результаты, отличные от `undefined`.
 
 **Параметры:**
 - `input: TInput | undefined` — необязательные сырые входные данные записи.
@@ -187,6 +205,25 @@ const resolved = this.resolveValues(
 )
 ```
 
+#### `validateRequiredValues`
+
+Проверяет наличие всех обязательных разрешённых колонок из `requiredColumns` в подготовленных данных создания (`values`). Если колонка отсутствует, вызывает её зарегистрированный валидатор с `undefined` (заполняя возвращённое значение по умолчанию либо пробрасывая доменную ошибку валидации), а при отсутствии валидатора или возврате `undefined` выбрасывает `ErrorCenterThrow` (`cms-verification:invalid`).
+
+**Параметры:**
+- `values: Record<string, unknown>` — подготовленные значения колонок для создания записи.
+- `requiredColumns: readonly string[]` — список обязательных имён колонок.
+- `validators: Record<string, CmsDbUpdateValidator>` — карта валидаторов и нормализаторов колонок.
+
+**Возвращает:** `void`
+
+```typescript
+this.validateRequiredValues(
+  values,
+  this.getRequiredCreateColumns(),
+  this.getCreateValidators()
+)
+```
+
 ## Типы
 
 ### CmsDbUpdateValidator
@@ -195,9 +232,10 @@ const resolved = this.resolveValues(
 
 ## Архитектура конвейера валидации
 
-Каждый вызов `buildCreateValues()` или `buildUpdateValues()` проходит строгий 4-этапный конвейер:
+Каждый вызов `buildCreateValues()` или `buildUpdateValues()` проходит строгий конвейер:
 
-1. **Защита входа**: необъектные или пустые входные данные сразу возвращают `{}` без итерации.
+1. **Защита входа**: необъектные значения, массивы или пустые входные данные сразу дают `{}` без итерации.
 2. **Фильтр безопасности и схемы**: отсеиваются `undefined`, ключи прототипа (`isPrototypeKey`), запрещённые колонки (`Set`) и ключи вне `getTableColumns(this.table)`.
 3. **Нормализация валидатором**: вызывается соответствующая функция-валидатор (если зарегистрирована и является функцией), а результат попадает в payload, если не равен `undefined`.
-4. **Постобработка**: вызывается `processCreateValues()` или `processUpdateValues()`, позволяя наследникам (например, `CmsDbTimestampAbstract`) единообразно заполнять системные колонки.
+4. **Проверка обязательных колонок создания** *(только для `create`)*: вызывается `validateRequiredValues()` для `getRequiredCreateColumns()`, запуская валидаторы отсутствующих колонок с `undefined` или выбрасывая `cms-verification:invalid`.
+5. **Постобработка**: вызывается `processCreateValues()` или `processUpdateValues()`, позволяя наследникам (например, `CmsDbTimestampAbstract`) единообразно заполнять системные колонки.

@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/executeCmsApiUpdate - Luồng API cập nhật bản ghi chuẩn'/>
+
+# `executeCmsApiUpdate`
+
+Thực thi luồng API cập nhật bản ghi thực thể CMS chuẩn bên trong `executeCmsApi()`. Hàm khởi tạo thực thể qua `callback(databaseInstance)`, tải bản ghi theo `options.id` bằng `item.load()`, áp dụng các thay đổi từng phần qua `.setData(options).update()` và trả về bản chụp JSON cập nhật từ `toJSON()`. ID không hợp lệ (`invalidId`), không tìm thấy (`notFound`), khóa bảo vệ bản ghi hệ thống (`isSystem()`) và lỗi xác thực cột được tự động chuyển thành `CmsApiErrorResponse`.
+
+**Tham số:**
+- `callback: (databaseInstance?: CmsDbInstance) => TItem` — Hàm nhà máy trả về thực thể mới.
+- `options: TOptions` — Dữ liệu cập nhật bao gồm định danh bản ghi:
+  - `id: number` — Định danh bản ghi là số nguyên dương.
+- `databaseInstance?: CmsDbInstance` — Trình quản lý CSDL CMS tùy chọn (mặc định dùng `useCmsDb().cmsDbInstance` trong hàm khởi tạo thực thể khi bỏ qua).
+
+### Ràng buộc Generic (Generic Constraints)
+- `TItem extends CmsDbItemAbstract` — Lớp thực thể kế thừa `CmsDbItemAbstract`.
+- `TOptions extends ExecuteCmsApiUpdateOptions = ExecuteCmsApiUpdateOptions` — Giao diện tham số cập nhật yêu cầu `{ id: number }`.
+- `TResult = CmsDbItemJson<TItem>` — Kiểu bản ghi JSON trả về bởi `item.toJSON()`.
+
+**Trả về:** `Promise<CmsApiResponse<TResult>>` — Kiểu hợp nhất `CmsApiSuccessResponse<TResult>` chứa bản ghi đã cập nhật hoặc `CmsApiErrorResponse` khi thất bại.
+
+## Ví dụ
+
+```typescript
+import { CmsPermissionItem, executeCmsApiUpdate } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiUpdate(
+  database => new CmsPermissionItem(undefined, database),
+  {
+    id: 5,
+    name: 'Updated Name'
+  }
+)
+
+if (result.status === 'success') {
+  console.log(result.data.name)
+}
+```

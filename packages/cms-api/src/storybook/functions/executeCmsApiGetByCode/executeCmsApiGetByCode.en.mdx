@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/executeCmsApiGetByCode - Entity Lookup by ID or Code'/>
+
+# `executeCmsApiGetByCode`
+
+Specialized wrapper over `executeCmsApiGet()` for CMS entities supporting unique `code` lookup (`loadByCode()`). When `options.id !== undefined`, it loads the record by `id`; otherwise, when `options.code !== undefined`, it loads the record strictly by `code` via `item.loadByCode(options.code, true)` (throwing `invalidCode` if the code is blank or contains whitespace).
+
+**Parameters:**
+- `callback: (databaseInstance?: CmsDbInstance) => TItem` — Factory function returning a new entity item supporting `loadByCode()`.
+- `options: TOptions` — Lookup parameters:
+  - `id?: number` — Entity record identifier (takes priority when provided).
+  - `code?: string` — Unique entity code.
+- `errorGroup: string` — `ErrorCenter` group name used for `notFound` errors.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` inside the entity constructor when omitted).
+
+### Generic Constraints
+- `TItem extends CmsDbItemAbstract & { loadByCode(code: string, isError?: boolean): Promise<unknown> }` — Entity item class supporting `loadByCode`.
+- `TOptions extends ExecuteCmsApiGetByCodeOptions = ExecuteCmsApiGetByCodeOptions` — Lookup options interface extending `{ id?: number; code?: string }`.
+- `TResult = CmsDbItemJson<TItem>` — Serialized response record type returned by `item.toJSON()`.
+
+**Returns:** `Promise<CmsApiResponse<TResult>>` — Discriminated union resolving to the matched record snapshot or `CmsApiErrorResponse`.
+
+## Examples
+
+```typescript
+import { CmsRoleItem, executeCmsApiGetByCode } from '@dxtmisha/cms-api'
+
+const byCode = await executeCmsApiGetByCode(
+  database => new CmsRoleItem(undefined, database),
+  { code: 'admin' },
+  'cms-role'
+)
+
+if (byCode.status === 'success') {
+  console.log(byCode.data.name, byCode.data.permissions)
+}
+```

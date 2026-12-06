@@ -1,10 +1,12 @@
 import {
+  ErrorCenterThrow,
   hasKey,
   isFunction,
-  isObject,
+  isObjectNotArray,
   isPrototypeKey
 } from '@dxtmisha/functional-basic'
 
+import { CMS_VERIFICATION_ERROR_GROUP } from '../../media/errors/cmsVerificationErrorCauseList'
 import { CmsDbAbstract } from './CmsDbAbstract'
 import type {
   CmsDbUpdateValidator,
@@ -20,23 +22,30 @@ export abstract class CmsDbValuesAbstract<
   TTable extends CmsIdTable = CmsIdTable
 > extends CmsDbAbstract<TTable> {
   /**
-   * Builds, validates, and post-processes database insert payload from create input by checking table columns, skipping forbidden columns, and applying registered validators.
+   * Builds, validates, and post-processes database insert payload from create input by checking table columns, skipping forbidden columns, applying registered validators, and enforcing required create columns.
    *
-   * Формирует, валидирует и выполняет постобработку объекта создания записи в базе данных, проверяя колонки таблицы, исключая запрещённые поля и применяя валидаторы.
+   * Формирует, валидирует и выполняет постобработку объекта создания записи в базе данных, проверяя колонки таблицы, исключая запрещённые поля, применяя валидаторы и проверяя обязательные колонки создания.
    * @param input Optional entity creation payload / Необязательные данные для создания записи
    * @returns Validated Drizzle insert payload / Валидированные поля для вставки
    */
   buildCreateValues<TInput extends object = Partial<TTable['$inferInsert']>>(
     input?: TInput
   ): Partial<TTable['$inferInsert']> {
-    return this.processCreateValues(
-      this.resolveValues(
-        input,
-        this.getTableColumns(),
-        this.getForbiddenCreateColumns(),
-        this.getCreateValidators()
-      ) as Partial<TTable['$inferInsert']>
+    const validators = this.getCreateValidators()
+    const values = this.resolveValues(
+      input,
+      this.getTableColumns(),
+      this.getForbiddenCreateColumns(),
+      validators
+    ) as Partial<TTable['$inferInsert']>
+
+    this.validateRequiredValues(
+      values,
+      this.getRequiredCreateColumns(),
+      validators
     )
+
+    return this.processCreateValues(values)
   }
 
   /**
@@ -102,6 +111,16 @@ export abstract class CmsDbValuesAbstract<
   }
 
   /**
+   * Returns the list of column names required during record creation.
+   *
+   * Возвращает список имён колонок, обязательных при создании записи.
+   * @returns List of required column names / Список обязательных имён колонок
+   */
+  protected getRequiredCreateColumns(): readonly string[] {
+    return []
+  }
+
+  /**
    * Post-processes validated insert values before returning the final create payload.
    *
    * Выполняет постобработку провалидированных значений перед возвратом итоговых данных для создания записи.
@@ -145,7 +164,7 @@ export abstract class CmsDbValuesAbstract<
   ): Record<string, unknown> {
     const values: Record<string, unknown> = {}
 
-    if (!isObject(input)) {
+    if (!isObjectNotArray(input)) {
       return values
     }
 
@@ -179,5 +198,62 @@ export abstract class CmsDbValuesAbstract<
     }
 
     return values
+  }
+
+  /**
+   * Validates that all non-forbidden required columns exist in the resolved create payload, running registered validators on missing columns or throwing a verification error.
+   *
+   * Проверяет наличие всех обязательных разрешённых колонок в подготовленных данных создания, вызывая зарегистрированные валидаторы для отсутствующих колонок или выбрасывая ошибку валидации.
+   * @param values Resolved create column values / Подготовленные значения колонок для создания записи
+   * @param requiredColumns List of required column names / Список обязательных имён колонок
+   * @param validators Column validator map / Карта валидаторов по имени колонки
+   */
+  protected validateRequiredValues(
+    values: Record<string, unknown>,
+    requiredColumns: readonly string[],
+    validators: Record<string, CmsDbUpdateValidator>
+  ): void {
+    if (requiredColumns.length === 0) {
+      return
+    }
+
+    const tableColumns = this.getTableColumns()
+    const forbiddenColumnSet = new Set(this.getForbiddenCreateColumns())
+
+    for (const column of requiredColumns) {
+      if (
+        isPrototypeKey(column)
+        || forbiddenColumnSet.has(column)
+        || !hasKey(tableColumns, column)
+      ) {
+        continue
+      }
+
+      if (
+        hasKey(values, column)
+        && values[column] !== undefined
+      ) {
+        continue
+      }
+
+      const validator = hasKey(validators, column)
+        ? validators[column]
+        : undefined
+
+      if (isFunction(validator)) {
+        const resolvedValue = validator(undefined)
+
+        if (resolvedValue !== undefined) {
+          values[column] = resolvedValue
+          continue
+        }
+      }
+
+      ErrorCenterThrow.on({
+        group: CMS_VERIFICATION_ERROR_GROUP,
+        code: 'invalid',
+        details: { column }
+      })
+    }
   }
 }

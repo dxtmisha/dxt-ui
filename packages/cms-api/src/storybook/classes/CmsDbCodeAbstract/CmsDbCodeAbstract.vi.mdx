@@ -10,7 +10,7 @@ Lớp `CmsDbCodeAbstract` là **Lớp trừu tượng cơ sở** kế thừa `Cm
 
 - **Getter mã định danh có thu hẹp kiểu** — cung cấp `getCode()` và tự động thu hẹp kiểu trả về thành `string` bên trong khối `if (item.hasId())` qua `TFilled`.
 - **Tải bản ghi theo mã (`loadByCode`)** — tải bản ghi từ bảng đã gắn theo mã duy nhất `code` vào bản chụp cục bộ tương tự `load(id)` (đặt lại bản chụp mà không truy vấn CSDL khi mã không hợp lệ và giữ nguyên trạng thái cục bộ nếu truy vấn CSDL gặp lỗi).
-- **Tự động chuẩn hóa và xác thực `code`** — đăng ký `CmsVerification.normalizeCode` trong `getCreateValidators()`, giúp `code` tự động được loại bỏ khoảng trắng thừa và kiểm tra trong cả `buildCreateValues()` lẫn `buildUpdateValues()` mà vẫn giữ nguyên quy tắc xác thực `systemStatus`.
+- **Tự động chuẩn hóa, xác thực và bắt buộc `code`** — đăng ký `CmsVerification.normalizeCode` trong `getCreateValidators()` và khai báo `'code'` trong `getRequiredCreateColumns()`, giúp `code` tự động được loại bỏ khoảng trắng thừa, kiểm tra trong cả `buildCreateValues()` lẫn `buildUpdateValues()` và từ chối khi thiếu `code` lúc tạo mới mà vẫn giữ nguyên quy tắc `systemStatus`.
 - **Ràng buộc schema tối giản** — chỉ yêu cầu cột `code` (`CmsDbCodeTable` / `CmsDbCodeData`) mà không phụ thuộc vào cột `name` hay `description`.
 
 ## Các phương thức
@@ -33,10 +33,11 @@ if (item.hasId()) {
 
 #### `loadByCode`
 
-Tải bản ghi thực thể theo mã duy nhất `code` từ CSDL vào bản chụp cục bộ, xóa danh sách thay đổi chưa lưu (`changedData`) và đặt lại bộ nhớ đệm danh sách liên kết (`this.relation?.reset()`). Nếu mã truyền vào rỗng hoặc chứa ký tự khoảng trắng, đặt lại bản chụp cục bộ mà không gọi truy vấn CSDL. Nếu truy vấn CSDL gặp lỗi, trạng thái cục bộ và bộ nhớ đệm liên kết vẫn được giữ nguyên.
+Tải bản ghi thực thể theo mã duy nhất `code` từ CSDL vào bản chụp cục bộ, xóa danh sách thay đổi chưa lưu (`changedData`) và đặt lại bộ nhớ đệm danh sách liên kết (`this.relation?.reset()`). Nếu mã truyền vào rỗng hoặc chứa ký tự khoảng trắng, ném lỗi `cms-verification:invalidCode` khi `isError = true`, hoặc đặt lại bản chụp cục bộ mà không gọi truy vấn CSDL theo mặc định (`isError = false`). Nếu truy vấn CSDL gặp lỗi, trạng thái cục bộ và bộ nhớ đệm liên kết vẫn được giữ nguyên.
 
 **Tham số:**
 - `code: string` — Mã định danh duy nhất của bản ghi (tự động cắt khoảng trắng đầu/cuối).
+- `isError?: boolean` — Có ném lỗi `cms-verification:invalidCode` khi `code` không hợp lệ hay không (mặc định `false`).
 
 **Trả về:** `Promise<this>` — Thực thể hiện tại với bản chụp đã cập nhật hoặc đã đặt lại.
 
@@ -62,6 +63,18 @@ const values = item.buildCreateValues({
   code: '  users:read  '
 })
 // values.code === 'users:read'
+```
+
+#### `getRequiredCreateColumns`
+
+Mở rộng `super.getRequiredCreateColumns()` với cột `'code'`, đảm bảo `buildCreateValues()` luôn kiểm tra và yêu cầu mã `code` hợp lệ ngay cả khi trường này bị bỏ sót trong đối tượng đầu vào.
+
+**Tham số:** Không có.
+
+**Trả về:** `readonly string[]` — Danh sách tên cột bắt buộc khi tạo mới bao gồm `'code'`.
+
+```typescript
+item.buildCreateValues({}) // ném ErrorCenterError (cms-verification:invalidCode)
 ```
 
 #### `getWhereCode`
@@ -96,5 +109,5 @@ const whereClause = this.getWhereCode('users:read')
 - `CmsDbItemAbstract<TTable, TData, TFilled>` — Bản chụp cục bộ, theo dõi thay đổi, `CmsDbRelation` khởi tạo lười và các thao tác CRUD.
 - `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Quản lý tự động `createdAt` và `updatedAt`.
 - `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — Getter `systemStatus`, setter đồng bộ (`activate`, `block`, `softDelete`) và xác thực enum.
-- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — Getter `createdOrigin`, truy xuất có đệm `CmsCreatedOriginItem` / `CmsCreatedOrigin`, `toJSON()` bất đồng bộ và chuẩn hóa payload.
-- `CmsDbCodeAbstract<TTable, TData, TFilled>` — Getter mã `code`, `loadByCode()`, `getWhereCode()` và chuẩn hóa/xác thực `code`.
+- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — Kiểm tra `isSystem()`, getter `createdOrigin`, truy xuất có đệm `CmsCreatedOriginItem` / `CmsCreatedOrigin`, `toJSON()` bất đồng bộ và chuẩn hóa payload.
+- `CmsDbCodeAbstract<TTable, TData, TFilled>` — Getter mã `code`, `loadByCode()`, `getWhereCode()`, ràng buộc bắt buộc `'code'` khi tạo mới và chuẩn hóa/xác thực `code`.

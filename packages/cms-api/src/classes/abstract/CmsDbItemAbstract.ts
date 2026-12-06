@@ -118,14 +118,22 @@ export abstract class CmsDbItemAbstract<
 
   /**
    * Updates modified fields of this entity in the database using unsaved changes recorded via `setData()`.
-   * Skips the database query when the item has no valid ID or no unsaved changes.
+   * Throws an `errorGroup:notFound` error when the item has no valid ID, and skips the database query when there are no unsaved changes.
    *
    * Обновляет изменённые поля этой записи в базе данных на основе несохранённых изменений из `setData()`.
-   * Пропускает запрос к БД, если у записи нет корректного ID или отсутствуют несохранённые изменения.
+   * Выбрасывает ошибку `errorGroup:notFound`, если у записи нет корректного ID, и пропускает запрос к БД при отсутствии несохранённых изменений.
    * @returns Current item instance / Текущий экземпляр сущности
    */
   async update(): Promise<this> {
-    if (!this.hasId() || !this.hasChanges()) {
+    if (!this.hasId()) {
+      ErrorCenterThrow.on({
+        group: this.errorGroup,
+        code: 'notFound',
+        details: { id: this.getId() }
+      })
+    }
+
+    if (!this.hasChanges()) {
       return this
     }
 
@@ -254,16 +262,16 @@ export abstract class CmsDbItemAbstract<
   }
 
   /**
-   * Loads an entity record by identifier from the database into the local snapshot.
+   * Loads an entity record by positive integer identifier from the database into the local snapshot.
+   * Throws `cms-verification:invalidId` when `id` is not a positive safe integer.
    *
-   * Загружает запись сущности по идентификатору из базы данных в локальный снимок.
+   * Загружает запись сущности по положительному целочисленному идентификатору из базы данных в локальный снимок.
+   * Выбрасывает ошибку `cms-verification:invalidId`, если `id` не является положительным целым числом.
    * @param id Record identifier / Идентификатор записи
    * @returns Current item instance / Текущий экземпляр сущности
    */
   async load(id: number): Promise<this> {
-    if (!CmsVerification.isPositiveInteger(id, false)) {
-      return this.reset()
-    }
+    CmsVerification.isPositiveInteger(id)
 
     this.data = await CmsDbQuery.findOne<TData>(
       this.databaseInstance.get(),

@@ -1,8 +1,12 @@
 import { CMS_CREATED_ORIGIN_ERROR_GROUP } from '../../media/errors/cmsCreatedOriginErrorCauseList'
 import { createdOrigins } from '../../media/schema/createdOrigins'
 import { CmsDbBasicInfoAbstract } from '../abstract/CmsDbBasicInfoAbstract'
+import { CmsVerification } from '../CmsVerification'
 import type { CmsDbInstance } from '../CmsDbInstance'
 import type { CmsCreatedOrigin } from '../../types/cmsDbTypes'
+
+/** System created origin code / Код системного источника создания записей */
+const SYSTEM_CREATED_ORIGIN_CODE = 'system'
 
 /**
  * Represents a single CMS created origin entity and provides instance-level methods for reading, creating, editing, loading, and deleting records.
@@ -28,5 +32,18 @@ export class CmsCreatedOriginItem extends CmsDbBasicInfoAbstract<
     databaseInstance?: CmsDbInstance
   ) {
     super(createdOrigins, data, databaseInstance)
+  }
+
+  /**
+   * Checks whether this persisted created origin represents the system origin (`hasId() && code === 'system'`).
+   *
+   * Проверяет, является ли данный сохранённый источник создания системным (`hasId() && code === 'system'`).
+   * @returns True if the created origin has a valid ID and represents the system origin / True, если у источника создания есть валидный ID и он является системным
+   */
+  override isSystem(): boolean {
+    return this.hasId() && (
+      super.isSystem()
+        || CmsVerification.normalizeCode(this.getCode(), false) === SYSTEM_CREATED_ORIGIN_CODE
+    )
   }
 }

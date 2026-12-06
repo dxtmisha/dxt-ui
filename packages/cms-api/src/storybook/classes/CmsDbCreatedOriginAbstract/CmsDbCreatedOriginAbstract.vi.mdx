@@ -4,11 +4,11 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp CmsDbCreatedOriginAbstract
 
-Lớp `CmsDbCreatedOriginAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbSystemStatusAbstract<TTable, TData, ...>` trong `@dxtmisha/cms-api`, bổ sung khả năng đọc trường `createdOrigin`, thu hẹp kiểu có điều kiện qua `TFilled`, truy xuất có bộ nhớ đệm đối tượng `CmsCreatedOriginItem` và bản chụp `CmsCreatedOrigin` liên quan, cùng chuẩn hóa dữ liệu khi tạo mới và cập nhật.
+Lớp `CmsDbCreatedOriginAbstract` là **Lớp trừu tượng cơ sở** kế thừa `CmsDbSystemStatusAbstract<TTable, TData, ...>` trong `@dxtmisha/cms-api`, bổ sung khả năng đọc trường `createdOrigin`, kiểm tra nguồn hệ thống (`isSystem`), thu hẹp kiểu có điều kiện qua `TFilled`, truy xuất có bộ nhớ đệm đối tượng `CmsCreatedOriginItem` và bản chụp `CmsCreatedOrigin` liên quan, cùng chuẩn hóa dữ liệu khi tạo mới và cập nhật.
 
 ## Các tính năng chính
 
-- **Getter nguồn tạo có thu hẹp kiểu** — cung cấp `getCreatedOrigin()`, tự động thu hẹp kiểu trả về bên trong khối `if (item.hasId())` thành `string | null` cho các thực thể có cột `createdOrigin` (và `undefined` với bảng không có cột này).
+- **Getter nguồn tạo có thu hẹp kiểu & bảo vệ bản ghi hệ thống** — cung cấp `getCreatedOrigin()`, tự động thu hẹp kiểu trả về bên trong khối `if (item.hasId())` thành `string | null` cho các thực thể có cột `createdOrigin` (và `undefined` với bảng không có cột này), `isSystem()` để kiểm tra bản ghi đã lưu (`hasId()`) có mã nguồn chuẩn hóa bằng `'system'` hay không, cùng cơ chế chặn chỉnh sửa và xóa bản ghi hệ thống (`isSystem()`) qua `setData()`, `update()` và `delete()`.
 - **Bộ nhớ đệm nguồn tạo theo từng thực thể** — nhập động và lưu đệm `CmsCreatedOriginItem` đã tải trên từng thực thể (tránh vòng lặp khởi tạo ESM), đồng thời tự động hủy đệm và chống ghi đè bởi kết quả đang chờ khi `createdOrigin` thay đổi, rỗng/không hợp lệ, không tồn tại trong CSDL hoặc khi gọi `reset()`.
 - **Phương thức tách biệt cho lớp và bản ghi** — cung cấp `getCreatedOriginItem()` để thao tác với thực thể `CmsCreatedOriginItem` đầy đủ và `getCreatedOriginData()` để lấy bản sao bản ghi `CmsCreatedOrigin`.
 - **Tuần tự hóa JSON bất đồng bộ mở rộng** — ghi đè `toJSON()` để tải `getCreatedOriginData()` và gắn thêm thuộc tính `createdOriginData` vào bản sao bản ghi khi tồn tại.
@@ -17,6 +17,20 @@ Lớp `CmsDbCreatedOriginAbstract` là **Lớp trừu tượng cơ sở** kế t
 ## Các phương thức
 
 ### Các phương thức công khai
+
+#### `isSystem`
+
+Kiểm tra xem bản ghi đã lưu có được tạo bởi nguồn hệ thống hay không (`this.hasId() && this.getCreatedOriginCode() === 'system'`). Loại bỏ khoảng trắng ở hai đầu thông qua `getCreatedOriginCode()` và trả về `false` khi `!hasId()` (ví dụ bản nháp chưa lưu) hoặc khi `createdOrigin` rỗng, `null`, `undefined`, không hợp lệ hoặc khác `'system'`.
+
+**Tham số:** Không có.
+
+**Trả về:** `boolean` — `true` nếu `hasId()` đúng và mã nguồn tạo sau chuẩn hóa bằng `'system'`, ngược lại là `false`.
+
+```typescript
+if (item.isSystem()) {
+  // Ngăn chặn xóa bản ghi do hệ thống tạo
+}
+```
 
 #### `getCreatedOrigin`
 
@@ -62,6 +76,31 @@ if (originItem?.hasId()) {
 }
 ```
 
+#### `setData`
+
+Ủy quyền cho `super.setData(data)`, nhưng bỏ qua mọi thay đổi đối với bản ghi hệ thống đã lưu (`isSystem()`) để bảo toàn tính toàn vẹn của bản ghi hệ thống.
+
+**Tham số:**
+- `data?: Partial<TData>` — Dữ liệu bản ghi từng phần hoặc đầy đủ tùy chọn.
+
+**Trả về:** `this` — Thực thể hiện tại.
+
+```typescript
+item.setData({ createdOrigin: 'admin' })
+```
+
+#### `update`
+
+Lưu các thay đổi chưa lưu qua `super.update()`, nhưng ném lỗi `this.errorGroup:update` ngay trước khi chạm tới CSDL nếu thực thể là bản ghi hệ thống đã lưu (`isSystem()`).
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<this>` — Thực thể hiện tại.
+
+```typescript
+await item.update()
+```
+
 #### `reset`
 
 Xóa thực thể `CmsCreatedOriginItem` đang được lưu đệm và gọi `super.reset()` để đặt lại bản chụp cục bộ cùng các thay đổi chưa lưu.
@@ -72,6 +111,18 @@ Xóa thực thể `CmsCreatedOriginItem` đang được lưu đệm và gọi `s
 
 ```typescript
 item.reset()
+```
+
+#### `delete`
+
+Xóa vĩnh viễn bản ghi qua `super.delete()`, nhưng ném lỗi `this.errorGroup:delete` ngay trước khi chạm tới CSDL nếu thực thể là bản ghi hệ thống đã lưu (`isSystem()`).
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<this>` — Thực thể hiện tại.
+
+```typescript
+await item.delete()
 ```
 
 #### `toJSON`
@@ -145,4 +196,4 @@ const values = item.buildCreateValues({
 - `CmsDbItemAbstract<TTable, TData, TFilled>` — Bản chụp cục bộ, theo dõi thay đổi, `CmsDbRelation` khởi tạo lười và các thao tác CRUD.
 - `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Quản lý tự động `createdAt` và `updatedAt`.
 - `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — Getter `systemStatus`, setter đồng bộ (`activate`, `block`, `softDelete`) và xác thực enum.
-- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — Getter `createdOrigin`, truy xuất có đệm `CmsCreatedOriginItem` / `CmsCreatedOrigin`, `toJSON()` bất đồng bộ và chuẩn hóa payload.
+- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — Kiểm tra `isSystem()`, bảo vệ bản ghi hệ thống trong `setData()`/`update()`/`delete()`, getter `createdOrigin`, truy xuất có đệm `CmsCreatedOriginItem` / `CmsCreatedOrigin`, `toJSON()` bất đồng bộ và chuẩn hóa payload.

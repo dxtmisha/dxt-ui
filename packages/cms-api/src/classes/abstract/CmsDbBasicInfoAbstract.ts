@@ -56,4 +56,17 @@ export abstract class CmsDbBasicInfoAbstract<
       description: value => CmsVerification.normalizeOptionalText(value)
     }
   }
+
+  /**
+   * Returns the list of column names required during record creation, including `name`.
+   *
+   * Возвращает список имён колонок, обязательных при создании записи, включая `name`.
+   * @returns List of required column names / Список обязательных имён колонок
+   */
+  protected override getRequiredCreateColumns(): readonly string[] {
+    return [
+      ...super.getRequiredCreateColumns(),
+      'name'
+    ]
+  }
 }

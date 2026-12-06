@@ -221,6 +221,7 @@ describe('CmsDbCodeAbstract', () => {
         updatedAt: new Date('2026-06-15T08:30:00.000Z')
       })
 
+      expect(() => item.buildCreateValues({})).toThrow(ErrorCenterError)
       expect(() => item.buildCreateValues({ code: '' })).toThrow(ErrorCenterError)
       expect(() => item.buildCreateValues({ code: '   ' })).toThrow(ErrorCenterError)
       expect(() => item.buildCreateValues({ code: 'bad code' })).toThrow(ErrorCenterError)
@@ -257,6 +258,11 @@ describe('CmsDbCodeAbstract', () => {
       const updateSpy = vi.spyOn(CmsDbQuery, 'update')
 
       const draft = new TestCodeItem(undefined, unconfiguredDb)
+      draft.setData({ extraColumn: 'missing code' })
+      await expect(draft.create()).rejects.toThrow('Valid code is required.')
+      expect(getDbSpy).not.toHaveBeenCalled()
+      expect(insertSpy).not.toHaveBeenCalled()
+
       draft.setData({ code: 'invalid code' })
       await expect(draft.create()).rejects.toThrow(ErrorCenterError)
       expect(getDbSpy).not.toHaveBeenCalled()
@@ -292,6 +298,12 @@ describe('CmsDbCodeAbstract', () => {
       expect(await item.loadByCode(null as unknown as string)).toBe(item)
       expect(item.getCode()).toBeUndefined()
       expect(getDbSpy).not.toHaveBeenCalled()
+
+      item.setData({ code: 'kept:code' })
+      await expect(item.loadByCode('invalid code', true)).rejects.toThrow(ErrorCenterError)
+      expect(item.getCode()).toBe('kept:code')
+      expect(getDbSpy).not.toHaveBeenCalled()
+      expect(findOneSpy).not.toHaveBeenCalled()
 
       const configuredItem = new TestCodeItem(makeRecord({ code: 'existing:code' }), dbInstance)
       findOneSpy.mockResolvedValueOnce(undefined)

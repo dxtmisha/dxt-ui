@@ -1,0 +1,33 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/executeCmsApiDelete - Типовое мягкое удаление записи API'/>
+
+# `executeCmsApiDelete`
+
+Выполняет типовой API-сценарий мягкого удаления записи сущности CMS внутри обёртки `executeCmsApi()`. Создаёт экземпляр элемента через `callback(databaseInstance)`, загружает запись с помощью `item.load(options?.id)`, переводит её статус в удалённый через `.softDelete()` и сохраняет изменение вызовом `.update()`. Проверки `invalidId`, `notFound` и защита системных записей (`isSystem()`) выполняются автоматически методами доменного класса.
+
+**Параметры:**
+- `callback: (databaseInstance?: CmsDbInstance) => TItem` — фабрика, возвращающая новый экземпляр сущности с поддержкой мягкого удаления.
+- `options: ExecuteCmsApiDeleteOptions` — параметры с идентификатором записи:
+  - `id: number` — положительный целочисленный идентификатор записи.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра БД CMS (если не указан, конструктор сущности использует глобальный `useCmsDb().cmsDbInstance`).
+
+### Ограничения дженериков (Generic Constraints)
+- `TItem extends CmsDbSystemStatusAbstract` — класс элемента сущности, поддерживающий `load()`, `softDelete()` и `update()`.
+
+**Возвращает:** `Promise<CmsApiResponse<void>>` — размеченное объединение `{ status: 'success', data: undefined }` при успехе либо `CmsApiErrorResponse` при ошибке.
+
+## Примеры
+
+```typescript
+import { CmsPermissionItem, executeCmsApiDelete } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiDelete(
+  database => new CmsPermissionItem(undefined, database),
+  { id: 8 }
+)
+
+if (result.status === 'error') {
+  console.error(result.code, result.message)
+}
+```

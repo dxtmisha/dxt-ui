@@ -43,10 +43,14 @@ export abstract class CmsDbCodeAbstract<
    *
    * Загружает запись сущности по уникальному коду из базы данных в локальный снимок.
    * @param code Unique entity code / Уникальный код записи
+   * @param isError Whether to throw an error when `code` is invalid / Нужно ли выбрасывать ошибку при некорректном `code`
    * @returns Current item instance / Текущий экземпляр сущности
    */
-  async loadByCode(code: string): Promise<this> {
-    const normalizedCode = CmsVerification.normalizeCode(code, false)
+  async loadByCode(
+    code: string,
+    isError: boolean = false
+  ): Promise<this> {
+    const normalizedCode = CmsVerification.normalizeCode(code, isError)
     if (normalizedCode.length === 0) {
       return this.reset()
     }
@@ -75,6 +79,19 @@ export abstract class CmsDbCodeAbstract<
       ...super.getCreateValidators(),
       code: value => CmsVerification.normalizeCode(value)
     }
+  }
+
+  /**
+   * Returns the list of column names required during record creation, including `code`.
+   *
+   * Возвращает список имён колонок, обязательных при создании записи, включая `code`.
+   * @returns List of required column names / Список обязательных имён колонок
+   */
+  protected override getRequiredCreateColumns(): readonly string[] {
+    return [
+      ...super.getRequiredCreateColumns(),
+      'code'
+    ]
   }
 
   /**

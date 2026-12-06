@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional-basic/Functions/Kiểu & Kiểm tra/isEmpty - Kiểm tra null, undefined hoặc chuỗi rỗng'/>
+
+# `isEmpty`
+
+Hàm kiểm tra chặt chẽ (TypeScript type guard) xác định xem một giá trị có đúng bằng `null`, `undefined` hoặc chuỗi rỗng (`''`) hay không.
+
+Khác với phép kiểm tra truthy thông thường (`!value` làm mất số `0` và `false`) hoặc `isFilled()` (coi các đối tượng không có thuộc tính liệt kê riêng như `Blob`, `File`, `ArrayBuffer` là rỗng), `isEmpty()` chỉ kiểm tra đúng `null`, `undefined` và `''`, giữ nguyên giá trị số `0`, boolean và dữ liệu tệp nhị phân.
+
+**Tham số:**
+- `value?: unknown` — Giá trị bất kỳ cần kiểm tra (tùy chọn).
+
+**Trả về:** `value is Undefined | ''` — Trả về `true` khi giá trị là `null`, `undefined` hoặc `''`, thu hẹp kiểu trong TypeScript xuống `null | undefined | ''` (và loại trừ chúng ở nhánh `else`).
+
+## Ví dụ
+
+```typescript
+import { isEmpty } from '@dxtmisha/functional-basic'
+
+isEmpty(undefined) // true
+isEmpty(null) // true
+isEmpty('') // true
+
+// Số 0, boolean, khoảng trắng và đối tượng nhị phân trả về false
+isEmpty(0) // false
+isEmpty(false) // false
+isEmpty(' ') // false
+isEmpty(new Blob(['data'])) // false
+```

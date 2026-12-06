@@ -41,13 +41,20 @@ describe('CmsFile', () => {
       expect(await CmsFile.add(blob, '  user:avatar  ')).toBe('/uploads/user:avatar/file.png')
       expect(addListener).toHaveBeenCalledWith(blob, 'user:avatar')
 
+      const file = new File(['file-bytes'], 'avatar.png', { type: 'image/png' })
+      expect(await CmsFile.add(file, null)).toBe('/uploads/file.png')
+      expect(addListener).toHaveBeenLastCalledWith(file, undefined)
+
       expect(await CmsFile.add(new Uint8Array([1, 2, 3]), '   ')).toBe('/uploads/file.png')
       expect(addListener).toHaveBeenLastCalledWith(expect.any(Uint8Array), undefined)
+
+      expect(await CmsFile.add(new ArrayBuffer(8), 'user:avatar')).toBe('/uploads/user:avatar/file.png')
+      expect(addListener).toHaveBeenLastCalledWith(expect.any(ArrayBuffer), 'user:avatar')
 
       expect(await CmsFile.get('avatar.png', 'user:avatar')).toBe('https://cdn.example.com/user:avatar/avatar.png')
       expect(getListener).toHaveBeenCalledWith('avatar.png', 'user:avatar')
 
-      expect(await CmsFile.remove('/uploads/user:avatar/file.png', 'user:avatar')).toBe(true)
+      expect(await CmsFile.remove('/uploads/user:avatar/file.png', '  user:avatar  ')).toBe(true)
       expect(removeListener).toHaveBeenCalledWith('/uploads/user:avatar/file.png', 'user:avatar')
 
       CmsFile.reset()
@@ -56,24 +63,60 @@ describe('CmsFile', () => {
       expect(await CmsFile.remove('/uploads/user:avatar/file.png')).toBe(false)
     })
 
-    it('supports void/false return values from removeListener and partial listener setup', async () => {
+    it('supports void, false, and null returns from removeListener and partial listener setup', async () => {
       const voidRemove = vi.fn(() => undefined)
       CmsFile.init(undefined, voidRemove)
 
       expect(await CmsFile.add('file-data', 'user:avatar')).toBeUndefined()
-      expect(await CmsFile.remove('file-id')).toBe(true)
+      expect(await CmsFile.get('file-id', null)).toBeUndefined()
+      expect(await CmsFile.remove('file-id', '\t \n')).toBe(true)
+      expect(voidRemove).toHaveBeenCalledWith('file-id', undefined)
 
       const falseRemove = vi.fn(async () => false)
       CmsFile.init(undefined, falseRemove)
       expect(await CmsFile.remove('missing-id')).toBe(false)
+
+      const nullRemove = vi.fn(async () => null)
+      CmsFile.init(undefined, nullRemove)
+      expect(await CmsFile.remove('missing-id')).toBe(false)
+    })
+
+    it('replaces previously configured listeners on subsequent init calls', async () => {
+      const firstGet = vi.fn(() => 'https://old.example.com/a.png')
+      const secondAdd = vi.fn(() => '/new/a.png')
+
+      CmsFile.init(undefined, undefined, firstGet)
+      expect(await CmsFile.get('a.png')).toBe('https://old.example.com/a.png')
+
+      CmsFile.init(secondAdd)
+      expect(await CmsFile.add('payload')).toBe('/new/a.png')
+      expect(await CmsFile.get('a.png')).toBeUndefined()
+      expect(firstGet).toHaveBeenCalledTimes(1)
     })
   })
 
-  describe('Empty input & empty output boundaries', () => {
-    it('skips calling listeners when file argument is empty/nullish and normalizes empty return strings to undefined', async () => {
-      const addListener = vi.fn(() => '')
+  describe('Boundary values, zero/falsy traps & empty normalization', () => {
+    it('preserves numeric 0 and boolean false file identifiers in get and remove', async () => {
+      const getListener = vi.fn((file: unknown) => `/files/${String(file)}`)
       const removeListener = vi.fn(() => true)
-      const getListener = vi.fn(() => '')
+
+      CmsFile.init(undefined, removeListener, getListener)
+
+      expect(await CmsFile.get(0, 'user:avatar')).toBe('/files/0')
+      expect(await CmsFile.get(false)).toBe('/files/false')
+      expect(await CmsFile.remove(0)).toBe(true)
+      expect(await CmsFile.remove(false)).toBe(true)
+
+      expect(getListener).toHaveBeenNthCalledWith(1, 0, 'user:avatar')
+      expect(getListener).toHaveBeenNthCalledWith(2, false, undefined)
+      expect(removeListener).toHaveBeenNthCalledWith(1, 0, undefined)
+      expect(removeListener).toHaveBeenNthCalledWith(2, false, undefined)
+    })
+
+    it('skips calling listeners when file argument is nullish or empty and normalizes null/empty return values to undefined', async () => {
+      const addListener = vi.fn(() => '' as string | null | undefined)
+      const removeListener = vi.fn(() => true)
+      const getListener = vi.fn(() => null as string | null | undefined)
 
       CmsFile.init(addListener, removeListener, getListener)
 
@@ -95,6 +138,30 @@ describe('CmsFile', () => {
       expect(await CmsFile.get('valid-id')).toBeUndefined()
       expect(addListener).toHaveBeenCalledTimes(1)
       expect(getListener).toHaveBeenCalledTimes(1)
+    })
+
+    it('propagates asynchronous listener errors without swallowing rejections', async () => {
+      CmsFile.init(
+        async () => {
+          throw new Error('Storage upload failed')
+        }
+      )
+
+      await expect(CmsFile.add('payload', 'user:avatar')).rejects.toThrow('Storage upload failed')
+    })
+  })
+
+  describe('Immutability & multilingual groups', () => {
+    it('supports Unicode group names and leaves caller descriptor objects unmutated', async () => {
+      const descriptor = { key: 'doc.pdf', size: 512 }
+      const snapshot = { ...descriptor }
+      const addListener = vi.fn((_file: unknown, group?: string) => `/cdn/${group}/doc.pdf`)
+
+      CmsFile.init(addListener)
+
+      expect(await CmsFile.add(descriptor, '  профиль:аватар  ')).toBe('/cdn/профиль:аватар/doc.pdf')
+      expect(await CmsFile.add(descriptor, ' người_dùng:ảnh ')).toBe('/cdn/người_dùng:ảnh/doc.pdf')
+      expect(descriptor).toEqual(snapshot)
     })
   })
 })

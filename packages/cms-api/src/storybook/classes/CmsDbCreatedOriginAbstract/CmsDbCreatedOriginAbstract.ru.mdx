@@ -4,11 +4,11 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс CmsDbCreatedOriginAbstract
 
-Класс `CmsDbCreatedOriginAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbSystemStatusAbstract<TTable, TData, ...>` в `@dxtmisha/cms-api`. Он добавляет чтение поля `createdOrigin`, условное сужение типа через `TFilled`, кэшируемое получение связанного экземпляра `CmsCreatedOriginItem` и его снимка `CmsCreatedOrigin`, а также нормализацию этого поля при создании и обновлении записей.
+Класс `CmsDbCreatedOriginAbstract` — это **абстрактный базовый класс**, расширяющий `CmsDbSystemStatusAbstract<TTable, TData, ...>` в `@dxtmisha/cms-api`. Он добавляет чтение поля `createdOrigin`, проверку системного источника (`isSystem`), условное сужение типа через `TFilled`, кэшируемое получение связанного экземпляра `CmsCreatedOriginItem` и его снимка `CmsCreatedOrigin`, а также нормализацию этого поля при создании и обновлении записей.
 
 ## Ключевые особенности
 
-- **Типобезопасный геттер источника создания** — предоставляет `getCreatedOrigin()`, автоматически сужая возвращаемый тип внутри `if (item.hasId())` до `string | null` для сущностей с колонкой `createdOrigin` (и до `undefined` для таблиц без неё).
+- **Типобезопасный геттер и защита системного источника** — предоставляет `getCreatedOrigin()`, автоматически сужая возвращаемый тип внутри `if (item.hasId())` до `string | null` для сущностей с колонкой `createdOrigin` (и до `undefined` для таблиц без неё), `isSystem()` для проверки равенства нормализованного кода `'system'` у сохранённой записи (`hasId()`), а также защиту системных записей (`isSystem()`) от изменений и удаления через `setData()`, `update()` и `delete()`.
 - **Изолированный кэш связанного источника** — лениво импортирует и кэширует загруженный `CmsCreatedOriginItem` на уровне экземпляра (без циклических ESM-зависимостей), автоматически сбрасывает кэш и защищает его от устаревших in-flight ответов при изменении `createdOrigin`, пустом/невалидном коде, отсутствии записи в БД или вызове `reset()`.
 - **Раздельные методы для класса и записи** — предоставляет `getCreatedOriginItem()` для работы с экземпляром `CmsCreatedOriginItem` и `getCreatedOriginData()` для получения клонированного снимка записи `CmsCreatedOrigin`.
 - **Обогащённая асинхронная JSON-сериализация** — переопределяет `toJSON()` для загрузки `getCreatedOriginData()` и добавления поля `createdOriginData` к снимку записи при его наличии.
@@ -17,6 +17,20 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Методы
 
 ### Публичные методы
+
+#### `isSystem`
+
+Проверяет, была ли сохранённая запись создана системным источником (`this.hasId() && this.getCreatedOriginCode() === 'system'`). Обрезает крайние пробелы через `getCreatedOriginCode()` и возвращает `false`, если запись не имеет валидного ID (`!hasId()`), либо `createdOrigin` пуст, равен `null`/`undefined`, некорректен или отличается от `'system'`.
+
+**Параметры:** нет.
+
+**Возвращает:** `boolean` — `true`, если `hasId()` истинен и нормализованный код источника создания равен `'system'`, иначе `false`.
+
+```typescript
+if (item.isSystem()) {
+  // Запрещаем удаление системных записей
+}
+```
 
 #### `getCreatedOrigin`
 
@@ -62,6 +76,31 @@ if (originItem?.hasId()) {
 }
 ```
 
+#### `setData`
+
+Делегирует в `super.setData(data)`, но игнорирует изменения для сохранённых системных записей (`isSystem()`), чтобы предотвратить снятие или перезапись системной метки.
+
+**Параметры:**
+- `data?: Partial<TData>` — необязательные частичные или полные данные записи сущности.
+
+**Возвращает:** `this` — текущий экземпляр сущности.
+
+```typescript
+item.setData({ createdOrigin: 'admin' })
+```
+
+#### `update`
+
+Сохраняет несохранённые изменения через `super.update()`, но сразу выбрасывает ошибку `this.errorGroup:update` до обращения к БД при попытке обновить сохранённую системную запись (`isSystem()`).
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<this>` — текущий экземпляр сущности.
+
+```typescript
+await item.update()
+```
+
 #### `reset`
 
 Очищает кэшированный экземпляр `CmsCreatedOriginItem` и вызывает `super.reset()` для сброса локального снимка записи и несохранённых изменений.
@@ -72,6 +111,18 @@ if (originItem?.hasId()) {
 
 ```typescript
 item.reset()
+```
+
+#### `delete`
+
+Безвозвратно удаляет запись через `super.delete()`, но сразу выбрасывает ошибку `this.errorGroup:delete` до обращения к БД при попытке удалить сохранённую системную запись (`isSystem()`).
+
+**Параметры:** нет.
+
+**Возвращает:** `Promise<this>` — текущий экземпляр сущности.
+
+```typescript
+await item.delete()
 ```
 
 #### `toJSON`
@@ -145,4 +196,4 @@ const values = item.buildCreateValues({
 - `CmsDbItemAbstract<TTable, TData, TFilled>` — локальный снимок, dirty-трекинг, ленивый `CmsDbRelation` и CRUD-операции.
 - `CmsDbTimestampAbstract<TTable, TData, TFilled>` — автоматическое управление `createdAt` и `updatedAt`.
 - `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — геттер `systemStatus`, синхронные сеттеры (`activate`, `block`, `softDelete`) и валидация перечисления.
-- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — геттер `createdOrigin`, кэшируемое получение `CmsCreatedOriginItem` / `CmsCreatedOrigin`, асинхронный `toJSON()` и нормализация payload.
+- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — проверка `isSystem()`, защита системных записей в `setData()`/`update()`/`delete()`, геттер `createdOrigin`, кэшируемое получение `CmsCreatedOriginItem` / `CmsCreatedOrigin`, асинхронный `toJSON()` и нормализация payload.

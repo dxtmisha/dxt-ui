@@ -1,0 +1,115 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsFile - Работа с файлами (Static)'/>
+
+# Класс CmsFile
+
+Класс `CmsFile` — это **статический вспомогательный класс** в `@dxtmisha/cms-api` для работы с файлами (`add`, `get`, `remove`) с возможностью подключения внешних провайдеров хранения (например, S3, Cloudflare R2 или локального диска). В отличие от `CmsPassword`, он не имеет встроенного хранилища: если обработчики не заданы через `CmsFile.init()`, методы не выполняют никаких действий и безопасно возвращают пустые значения (`undefined` или `false`).
+
+## Ключевые особенности
+
+- **Безопасное поведение по умолчанию (no-op)** — возвращает `undefined` (`add`, `get`) или `false` (`remove`) без ошибок, если внешние обработчики не настроены.
+- **Подключаемые внешние обработчики (`init` / `reset`)** — позволяет независимо задавать функции загрузки, удаления и получения ссылки через `CmsFile.init(addListener, removeListener, getListener)`.
+- **Необязательная логическая группа** — нормализует необязательный идентификатор группы (например, `'user:avatar'`), удаляя пробелы по краям и преобразуя пустые/`null` значения в `undefined` перед передачей в обработчик.
+- **Защита от пустых входных и выходных значений** — не вызывает обработчики при `null`, `undefined` или `''`, сохраняя `0`, `false`, `Blob`, `File`, `ArrayBuffer`, `ArrayBufferView` и объекты-дескрипторы, а пустые/`null` строки результата приводит к `undefined`.
+
+## Методы
+
+### Конфигурация
+
+#### `CmsFile.init`
+
+Регистрирует необязательные внешние обработчики для добавления, удаления и получения файлов. Передача `undefined` для любого из параметров оставляет соответствующую операцию неактивной (no-op).
+
+**Параметры:**
+- `addListener?: CmsFileAddListener` — пользовательский синхронный или асинхронный обработчик добавления/загрузки файлов.
+- `removeListener?: CmsFileRemoveListener` — пользовательский синхронный или асинхронный обработчик удаления файлов.
+- `getListener?: CmsFileGetListener` — пользовательский синхронный или асинхронный обработчик получения ссылок или данных файла.
+
+**Возвращает:** `typeof CmsFile` — ссылку на класс `CmsFile` для удобной цепочки вызовов.
+
+```typescript
+import { CmsFile } from '@dxtmisha/cms-api'
+
+CmsFile.init(
+  async (file, group) => storage.upload(file, { group }),
+  async (file, group) => storage.delete(file, { group }),
+  async (file, group) => storage.getPublicUrl(file, { group })
+)
+```
+
+#### `CmsFile.reset`
+
+Сбрасывает все пользовательские обработчики файлов в неактивное состояние.
+
+**Возвращает:** `void`
+
+```typescript
+import { CmsFile } from '@dxtmisha/cms-api'
+
+CmsFile.reset()
+```
+
+### Операции с файлами
+
+#### `CmsFile.get`
+
+Получает ссылку или идентификатор файла через подключённый `getListener`. Возвращает `undefined`, если обработчик не задан или аргумент `file` пуст (`null`, `undefined` или `''`).
+
+**Параметры:**
+- `file?: unknown` — идентификатор, путь или дескриптор файла.
+- `group?: string | null` — необязательная логическая группа файла (например, `'user:avatar'`).
+
+**Возвращает:** `Promise<string | undefined>` — непустая ссылка или идентификатор файла, либо `undefined`.
+
+```typescript
+import { CmsFile } from '@dxtmisha/cms-api'
+
+const avatarUrl = await CmsFile.get('avatars/user-1.png', 'user:avatar')
+```
+
+#### `CmsFile.add`
+
+Добавляет или загружает файл через подключённый `addListener` с необязательным идентификатором группы (например, `'user:avatar'`). Если обработчик не задан или входной файл пуст (`null`, `undefined` или `''`), ничего не делает и возвращает `undefined`.
+
+**Параметры:**
+- `file?: CmsFileValue | null` — данные файла (`File`, `Blob`, бинарный буфер, путь/строка или объект-дескриптор).
+- `group?: string | null` — необязательная логическая группа файла (например, `'user:avatar'`).
+
+**Возвращает:** `Promise<string | undefined>` — сохранённый непустой URL или идентификатор файла, либо `undefined`.
+
+```typescript
+import { CmsFile } from '@dxtmisha/cms-api'
+
+const storedPath = await CmsFile.add(avatarBlob, 'user:avatar')
+```
+
+#### `CmsFile.remove`
+
+Удаляет сохранённый файл через подключённый `removeListener`. Если обработчик не задан или ссылка на файл пуста (`null`, `undefined` или `''`), ничего не делает и возвращает `false`.
+
+**Параметры:**
+- `file?: unknown` — идентификатор, путь или дескриптор файла.
+- `group?: string | null` — необязательная логическая группа файла (например, `'user:avatar'`).
+
+**Возвращает:** `Promise<boolean>` — `true`, если файл удалён (или `removeListener` вернул `undefined` / `void`), иначе `false`.
+
+```typescript
+import { CmsFile } from '@dxtmisha/cms-api'
+
+const isRemoved = await CmsFile.remove('avatars/user-1.png', 'user:avatar')
+```
+
+## Типы
+
+### `CmsFileValue`
+- `Blob | File | ArrayBuffer | ArrayBufferView | string | Record<string, unknown>` — поддерживаемый тип входных данных файла для `CmsFile.add`.
+
+### `CmsFileAddListener`
+- `(file: CmsFileValue, group?: string) => Promise<string | null | undefined> | string | null | undefined` — сигнатура пользовательской функции добавления или загрузки файла.
+
+### `CmsFileGetListener`
+- `(file: unknown, group?: string) => Promise<string | null | undefined> | string | null | undefined` — сигнатура пользовательской функции получения ссылки или пути к файлу.
+
+### `CmsFileRemoveListener`
+- `(file: unknown, group?: string) => Promise<boolean | null | void> | boolean | null | void` — сигнатура пользовательской функции удаления файла.

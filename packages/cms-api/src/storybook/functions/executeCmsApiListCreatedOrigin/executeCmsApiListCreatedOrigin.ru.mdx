@@ -1,0 +1,41 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/executeCmsApiListCreatedOrigin - Список с фильтром по createdOrigin'/>
+
+# `executeCmsApiListCreatedOrigin`
+
+Специализированная надстройка над `executeCmsApiList()` для менеджеров списков CMS с поддержкой `setCreatedOrigin()` (`CmsPermissionManager`, `CmsRoleManager`, `CmsUserManager`). Автоматически передаёт `options.createdOrigin` в `manager.setCreatedOrigin()` перед вызовом необязательного хука `prepare(manager, options)`.
+
+**Параметры:**
+- `callback: (databaseInstance?: CmsDbInstance) => TManager` — фабрика, возвращающая менеджер списка с поддержкой `setCreatedOrigin()`.
+- `options: TOptions = {} as TOptions` — необязательные параметры запроса списка на базе `ExecuteCmsApiListOptions`:
+  - `createdOrigin?: string` — фильтр по коду источника создания (пробельные или некорректные значения сбрасывают фильтр).
+  - Также поддерживаются стандартные поля `search`, `systemStatus`, `page`, `limit`, `offset` и `orderBy`.
+- `prepare?: (manager: TManager, options: TOptions) => Promise<void> | void` — необязательный синхронный или асинхронный хук, вызываемый после `setCreatedOrigin()`.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра БД CMS (если не указан, конструктор менеджера использует глобальный `useCmsDb().cmsDbInstance`).
+
+### Ограничения дженериков (Generic Constraints)
+- `TManager extends CmsDbListSystemStatusAbstract & { setCreatedOrigin(createdOrigin?: string): TManager }` — класс менеджера списка с поддержкой `setCreatedOrigin()`.
+- `TOptions extends ExecuteCmsApiListCreatedOriginOptions = ExecuteCmsApiListCreatedOriginOptions` — интерфейс параметров списка, расширяющий `ExecuteCmsApiListOptions` полем `createdOrigin?: string`.
+- `TResult = Awaited<ReturnType<TManager['toJSONList']>>` — структура постраничного ответа `{ items, meta }`.
+
+**Возвращает:** `Promise<CmsApiResponse<TResult>>` — размеченное объединение `CmsApiSuccessResponse<TResult>` либо `CmsApiErrorResponse`.
+
+## Примеры
+
+```typescript
+import { CmsPermissionManager, executeCmsApiListCreatedOrigin } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiListCreatedOrigin(
+  database => new CmsPermissionManager(database),
+  {
+    createdOrigin: 'system',
+    page: 1,
+    limit: 20
+  }
+)
+
+if (result.status === 'success') {
+  console.log(result.data.items)
+}
+```

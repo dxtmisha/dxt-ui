@@ -9,11 +9,11 @@ Lớp `CmsDbItemAbstract` là **Lớp bọc bản ghi thực thể trừu tượ
 ## Các tính năng chính
 
 - **Ranh giới tin cậy rõ ràng** — `constructor(table, data, databaseInstance)` coi `data` ban đầu là bản chụp đáng tin cậy từ CSDL (sao chép nông trực tiếp mà không đánh dấu thay đổi), trong khi `setData()` lọc bỏ `undefined`, khóa prototype (`__proto__`, `constructor`, `prototype`) và các cột bị cấm theo trạng thái hiện tại của bản ghi.
-- **Theo dõi thay đổi (Dirty Tracking) cho `UPDATE` tối giản** — `setData()` tích lũy các trường bị thay đổi vào `changedData`, giúp `update()` chỉ gửi các cột đã thay đổi qua `buildUpdateValues()` và bỏ qua hoàn toàn truy vấn CSDL khi không có thay đổi hoặc không có ID hợp lệ.
+- **Theo dõi thay đổi (Dirty Tracking) cho `UPDATE` tối giản** — `setData()` tích lũy các trường bị thay đổi vào `changedData`, giúp `update()` ném `errorGroup:notFound` khi không có ID hợp lệ, bỏ qua truy vấn CSDL khi không có thay đổi và chỉ gửi các cột đã sửa qua `buildUpdateValues()`.
 - **Thu hẹp kiểu an toàn (`TFilled`)** — `hasId()` thu hẹp kiểu thực thể thành `{ getId(): number; getData(): TData } & TFilled & this`, cho phép các lớp con (`CmsDbTimestampAbstract`, `CmsDbSystemStatusAbstract`) đảm bảo kiểu trả về không-`undefined` của các getter bên trong khối `if (item.hasId())`.
 - **Toàn vẹn trạng thái cục bộ** — `data` và `changedData` chỉ được cập nhật hoặc xóa sau khi thao tác CSDL thành công; khi truy vấn lỗi, bản chụp hiện tại và các thay đổi chưa lưu vẫn được giữ nguyên.
 - **Tuần tự hóa JSON an toàn** — cung cấp `toJSON()` (trả về bản sao nông hoặc `undefined`) và `toJSONString()` (luôn trả về chuỗi JSON hợp lệ, mặc định `'{}'` khi rỗng).
-- **Định tuyến lỗi tập trung** — báo lỗi vận hành (`create`, `update`, `delete`) qua `ErrorCenterThrow` với `this.errorGroup` và xác thực ID qua `CmsVerification.isPositiveInteger()`.
+- **Định tuyến lỗi tập trung** — báo lỗi vận hành (`create`, `update`, `delete`, `notFound`) qua `ErrorCenterThrow` với `this.errorGroup` và xác thực ID qua `CmsVerification.isPositiveInteger()`.
 
 ## Thuộc tính và hàm khởi tạo
 
@@ -146,7 +146,7 @@ await item.create()
 
 #### `update`
 
-Lưu các thay đổi chưa lưu được ghi nhận qua `setData()` xuống CSDL. Trả về ngay mà không chạm tới CSDL nếu `!hasId()` hoặc `!hasChanges()`. Xây dựng payload cập nhật từ `getChangedData()`, kiểm tra `hasKeys(values)` trước khi gọi `databaseInstance.get()`, thực thi `CmsDbQuery.update()`, cập nhật bản chụp và xóa `changedData`. Ném `this.errorGroup:update` nếu không có dòng nào được cập nhật hoặc payload rỗng.
+Lưu các thay đổi chưa lưu được ghi nhận qua `setData()` xuống CSDL. Ném `this.errorGroup:notFound` nếu `!hasId()` và trả về ngay mà không chạm tới CSDL nếu `!hasChanges()`. Xây dựng payload cập nhật từ `getChangedData()`, kiểm tra `hasKeys(values)` trước khi gọi `databaseInstance.get()`, thực thi `CmsDbQuery.update()`, cập nhật bản chụp và xóa `changedData`. Ném `this.errorGroup:update` nếu không có dòng nào được cập nhật hoặc payload rỗng.
 
 **Tham số:** Không có.
 
@@ -195,7 +195,7 @@ const exists = await item.existsInDatabase()
 
 #### `load`
 
-Tải bản ghi thực thể theo `id` nguyên dương từ CSDL qua `CmsDbQuery.findOne()`, thay thế `data`, xóa `changedData` và đặt lại bộ nhớ đệm danh sách liên kết (`this.relation?.reset()`). Gọi `reset()` không truy vấn khi `id` không hợp lệ. Khi truy vấn gặp lỗi, `data`, `changedData` và bộ nhớ đệm liên kết hiện tại vẫn được giữ nguyên.
+Tải bản ghi thực thể theo `id` nguyên dương từ CSDL qua `CmsDbQuery.findOne()`, thay thế `data`, xóa `changedData` và đặt lại bộ nhớ đệm danh sách liên kết (`this.relation?.reset()`). Ném lỗi `cms-verification:invalidId` mà không truy vấn hay thay đổi trạng thái cục bộ khi `id` không hợp lệ. Khi truy vấn gặp lỗi, `data`, `changedData` và bộ nhớ đệm liên kết hiện tại vẫn được giữ nguyên.
 
 **Tham số:**
 - `id: number` — Định danh bản ghi nguyên dương.

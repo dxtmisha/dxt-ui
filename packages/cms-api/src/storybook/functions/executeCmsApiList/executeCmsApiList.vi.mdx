@@ -1,0 +1,46 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/executeCmsApiList - Luồng API danh sách phân trang'/>
+
+# `executeCmsApiList`
+
+Thực thi luồng API lấy danh sách thực thể CMS chuẩn bên trong `executeCmsApi()`. Hàm khởi tạo trình quản lý danh sách qua `callback(databaseInstance)`, áp dụng `limit`, `offset`, `search`, `systemStatus` và `orderBy`, chỉ gọi `setPage()` khi `options.page !== undefined` (giữ nguyên `offset` khi không có `page`), gọi hook tùy chọn `prepare(manager, options)` và trả về `manager.toJSONList()`.
+
+**Tham số:**
+- `callback: (databaseInstance?: CmsDbInstance) => TManager` — Hàm nhà máy trả về trình quản lý danh sách mới.
+- `options: TOptions = {} as TOptions` — Tham số lọc, tìm kiếm, sắp xếp và phân trang tùy chọn:
+  - `search?: string` — Chuỗi tìm kiếm văn bản không phân biệt hoa thường.
+  - `systemStatus?: CmsSystemStatus` — Bộ lọc theo trạng thái hệ thống (`'active'`, `'blocked'` hoặc `'deleted'`).
+  - `page?: number` — Số trang bắt đầu từ 1 (ghi đè `offset` khi được truyền).
+  - `limit?: number` — Số bản ghi tối đa trên mỗi trang.
+  - `offset?: number` — Số bản ghi bỏ qua.
+  - `orderBy?: SQL | readonly (SQL | undefined)[]` — Biểu thức sắp xếp SQL `ORDER BY`.
+- `prepare?: (manager: TManager, options: TOptions) => Promise<void> | void` — Hook đồng bộ hoặc bất đồng bộ tùy chọn để áp dụng thêm bộ lọc riêng trước khi tuần tự hóa.
+- `databaseInstance?: CmsDbInstance` — Trình quản lý CSDL CMS tùy chọn (mặc định dùng `useCmsDb().cmsDbInstance` trong hàm khởi tạo khi bỏ qua).
+
+### Ràng buộc Generic (Generic Constraints)
+- `TManager extends CmsDbListSystemStatusAbstract` — Lớp quản lý danh sách hỗ trợ `limit`, `offset`, `page`, `search`, `systemStatus` và `orderBy`.
+- `TOptions extends ExecuteCmsApiListOptions = ExecuteCmsApiListOptions` — Giao diện tham số mở rộng `ExecuteCmsApiListOptions`.
+- `TResult = Awaited<ReturnType<TManager['toJSONList']>>` — Dữ liệu trả về phân trang `{ items, meta }`.
+
+**Trả về:** `Promise<CmsApiResponse<TResult>>` — Kiểu hợp nhất trả về `CmsApiSuccessResponse<TResult>` (`{ items, meta }`) hoặc `CmsApiErrorResponse`.
+
+## Ví dụ
+
+```typescript
+import { CmsCreatedOriginManager, CmsSystemStatus, executeCmsApiList } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiList(
+  database => new CmsCreatedOriginManager(database),
+  {
+    search: 'admin',
+    systemStatus: CmsSystemStatus.active,
+    page: 1,
+    limit: 20
+  }
+)
+
+if (result.status === 'success') {
+  console.log(result.data.items, result.data.meta.total)
+}
+```

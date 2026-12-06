@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional-basic/Functions/Типы и проверки/isEmpty - Проверка на null, undefined или пустую строку'/>
+
+# `isEmpty`
+
+Строгая функция-предикат и type guard, проверяющая, является ли значение `null`, `undefined` или пустой строкой (`''`).
+
+В отличие от обычной логической проверки `!value` (которая отбрасывает число `0` и `false`) и функции `isFilled()` (для которой объекты без собственных перечислимых свойств, такие как `Blob`, `File` или `ArrayBuffer`, считаются пустыми), `isEmpty()` проверяет исключительно `null`, `undefined` и `''`.
+
+**Параметры:**
+- `value?: unknown` — любое проверяемое значение (необязательно).
+
+**Возвращает:** `value is Undefined | ''` — возвращает `true`, если значение равно `null`, `undefined` или `''`, сужая тип переменной в TypeScript до `null | undefined | ''` (и исключая эти варианты в ветке `else`).
+
+## Примеры
+
+```typescript
+import { isEmpty } from '@dxtmisha/functional-basic'
+
+isEmpty(undefined) // true
+isEmpty(null) // true
+isEmpty('') // true
+
+// Нули, булевы значения, пробелы и бинарные объекты возвращают false
+isEmpty(0) // false
+isEmpty(false) // false
+isEmpty(' ') // false
+isEmpty(new Blob(['data'])) // false
+```

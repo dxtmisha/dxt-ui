@@ -64,6 +64,7 @@ describe('CmsCreatedOriginItem', () => {
     it('supports empty drafts and exposes cloned snapshots with hasId() type narrowing', async () => {
       const emptyItem = new CmsCreatedOriginItem(undefined, dbInstance)
       expect(emptyItem.hasId()).toBe(false)
+      expect(emptyItem.isSystem()).toBe(false)
       expect(emptyItem.getId()).toBeUndefined()
       expect(emptyItem.getCode()).toBeUndefined()
       expect(emptyItem.getName()).toBeUndefined()
@@ -72,10 +73,25 @@ describe('CmsCreatedOriginItem', () => {
       expect(emptyItem.getData()).toBeUndefined()
       expect(await emptyItem.toJSONString()).toBe('{}')
 
+      const systemItem = new CmsCreatedOriginItem(makeCreatedOrigin({ code: 'system' }), dbInstance)
+      expect(systemItem.isSystem()).toBe(true)
+
+      const paddedSystemItem = new CmsCreatedOriginItem(makeCreatedOrigin({ id: 2, code: '  system  ' }), dbInstance)
+      expect(paddedSystemItem.isSystem()).toBe(true)
+
+      const draftSystemItem = new CmsCreatedOriginItem({ code: 'system' }, dbInstance)
+      expect(draftSystemItem.hasId()).toBe(false)
+      expect(draftSystemItem.isSystem()).toBe(false)
+
+      const invalidIdSystemItem = new CmsCreatedOriginItem(makeCreatedOrigin({ id: 0, code: 'system' }), dbInstance)
+      expect(invalidIdSystemItem.hasId()).toBe(false)
+      expect(invalidIdSystemItem.isSystem()).toBe(false)
+
       const data = makeCreatedOrigin()
       const item = new CmsCreatedOriginItem(data, dbInstance)
 
       expect(item.hasId()).toBe(true)
+      expect(item.isSystem()).toBe(false)
       expect(item.getId()).toBe(1)
       expect(item.getCode()).toBe('admin')
       expect(item.getName()).toBe('cms-created_origin-admin')
@@ -231,6 +247,32 @@ describe('CmsCreatedOriginItem', () => {
       expect(capturedErrors.map(error => `${error.group}:${error.code}`)).toEqual([
         `${CMS_CREATED_ORIGIN_ERROR_GROUP}:update`,
         `${CMS_CREATED_ORIGIN_ERROR_GROUP}:delete`
+      ])
+    })
+
+    it('forbids updating or deleting a persisted system created origin (code === "system")', async () => {
+      const updateSpy = vi.spyOn(CmsDbQuery, 'update')
+      const deleteSpy = vi.spyOn(CmsDbQuery, 'delete')
+      const systemItem = new CmsCreatedOriginItem(makeCreatedOrigin({ id: 1, code: 'system' }), dbInstance)
+
+      systemItem.setData({ code: 'custom', name: 'Hacked' })
+      expect(systemItem.getCode()).toBe('system')
+      await expect(systemItem.update()).rejects.toThrow(ErrorCenterError)
+      await expect(systemItem.delete()).rejects.toThrow(ErrorCenterError)
+      expect(updateSpy).not.toHaveBeenCalled()
+      expect(deleteSpy).not.toHaveBeenCalled()
+      expect(systemItem.hasId()).toBe(true)
+      expect(capturedErrors.slice(-2)).toEqual([
+        {
+          group: CMS_CREATED_ORIGIN_ERROR_GROUP,
+          code: 'update',
+          message: 'Failed to update CMS created origin.'
+        },
+        {
+          group: CMS_CREATED_ORIGIN_ERROR_GROUP,
+          code: 'delete',
+          message: 'Failed to delete CMS created origin.'
+        }
       ])
     })
 

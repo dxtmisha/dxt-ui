@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/apiCmsPermissionGet - Получение права доступа по ID или коду'/>
+
+# `apiCmsPermissionGet`
+
+Загружает одну запись права доступа CMS по `id` или `code` через `CmsPermissionItem` и `executeCmsApiGetByCode()`, оборачивая результат в стандартный ответ `CmsApiResponse`. Если ни `id`, ни `code` невалидны или запись не найдена, возвращает типизированный `CmsApiErrorResponse` из группы ошибок `CMS_PERMISSION_ERROR_GROUP`.
+
+**Параметры:**
+- `options: ApiCmsPermissionGetOptions` — критерии поиска (укажите `id` или `code`):
+  - `id?: number` — уникальный идентификатор права доступа (имеет приоритет при указании).
+  - `code?: string` — уникальный код права доступа (используется, если `id` не передан).
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS (если не указан, используется глобальный `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `Promise<CmsApiResponse<CmsDbCreatedOriginJson<CmsPermission>>>` — размеченное объединение:
+- `CmsApiSuccessResponse<CmsDbCreatedOriginJson<CmsPermission>>` (`{ status: 'success', data }`) с найденным правом доступа.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) при ошибках `invalidId`, `invalidCode` или `notFound`.
+
+## Примеры
+
+```typescript
+import { apiCmsPermissionGet } from '@dxtmisha/cms-api'
+
+const permission = await apiCmsPermissionGet({
+  code: 'posts:publish'
+})
+
+if (permission.status === 'success') {
+  console.log(permission.data.id, permission.data.name)
+}
+```

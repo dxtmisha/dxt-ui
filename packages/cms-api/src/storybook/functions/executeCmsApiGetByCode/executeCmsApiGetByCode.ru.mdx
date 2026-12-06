@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/executeCmsApiGetByCode - Получение записи по ID или коду'/>
+
+# `executeCmsApiGetByCode`
+
+Специализированная надстройка над `executeCmsApiGet()` для сущностей CMS, поддерживающих поиск по уникальному коду (`loadByCode()`). При наличии `options.id !== undefined` загружает запись по `id`, иначе при `options.code !== undefined` загружает запись через `item.loadByCode(options.code, true)` (выбрасывая `invalidCode`, если код пуст или содержит пробелы).
+
+**Параметры:**
+- `callback: (databaseInstance?: CmsDbInstance) => TItem` — фабрика, возвращающая экземпляр сущности с поддержкой `loadByCode()`.
+- `options: TOptions` — параметры поиска:
+  - `id?: number` — идентификатор записи (имеет приоритет при передаче).
+  - `code?: string` — уникальный код записи.
+- `errorGroup: string` — имя группы `ErrorCenter` для ошибки `notFound`.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра БД CMS (если не указан, конструктор сущности использует глобальный `useCmsDb().cmsDbInstance`).
+
+### Ограничения дженериков (Generic Constraints)
+- `TItem extends CmsDbItemAbstract & { loadByCode(code: string, isError?: boolean): Promise<unknown> }` — класс сущности с поддержкой `loadByCode`.
+- `TOptions extends ExecuteCmsApiGetByCodeOptions = ExecuteCmsApiGetByCodeOptions` — интерфейс параметров поиска на базе `{ id?: number; code?: string }`.
+- `TResult = CmsDbItemJson<TItem>` — тип сериализованной записи, возвращаемой методом `item.toJSON()`.
+
+**Возвращает:** `Promise<CmsApiResponse<TResult>>` — размеченное объединение с найденной записью либо `CmsApiErrorResponse`.
+
+## Примеры
+
+```typescript
+import { CmsRoleItem, executeCmsApiGetByCode } from '@dxtmisha/cms-api'
+
+const byCode = await executeCmsApiGetByCode(
+  database => new CmsRoleItem(undefined, database),
+  { code: 'admin' },
+  'cms-role'
+)
+
+if (byCode.status === 'success') {
+  console.log(byCode.data.name, byCode.data.permissions)
+}
+```

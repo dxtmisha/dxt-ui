@@ -225,7 +225,9 @@ describe('CmsDbBasicInfoAbstract', () => {
         updatedAt: new Date('2026-06-15T08:30:00.000Z')
       })
 
-      // Blank or non-string name throws ErrorCenterError on both create and update
+      // Blank, missing, or non-string required fields throw ErrorCenterError
+      expect(() => item.buildCreateValues({})).toThrow('Valid code is required.')
+      expect(() => item.buildCreateValues({ code: 'valid:code' })).toThrow('Valid name is required.')
       expect(() => item.buildCreateValues({ name: '' })).toThrow(ErrorCenterError)
       expect(() => item.buildCreateValues({ name: '   ' })).toThrow(ErrorCenterError)
       expect(() => item.buildCreateValues({ name: '\t\n' })).toThrow(ErrorCenterError)
@@ -241,6 +243,11 @@ describe('CmsDbBasicInfoAbstract', () => {
       const updateSpy = vi.spyOn(CmsDbQuery, 'update')
 
       const draft = new TestBasicInfoItem(undefined, unconfiguredDb)
+      draft.setData({ code: 'valid:code' })
+      await expect(draft.create()).rejects.toThrow('Valid name is required.')
+      expect(getDbSpy).not.toHaveBeenCalled()
+      expect(insertSpy).not.toHaveBeenCalled()
+
       draft.setData({ code: 'valid:code', name: '   ' })
       await expect(draft.create()).rejects.toThrow(ErrorCenterError)
       expect(getDbSpy).not.toHaveBeenCalled()

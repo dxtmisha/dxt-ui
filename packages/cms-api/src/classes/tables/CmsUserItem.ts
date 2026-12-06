@@ -381,6 +381,20 @@ export class CmsUserItem extends CmsDbUserPermissionAbstract<
   }
 
   /**
+   * Returns the list of column names required during user record creation, including `email` and `firstName`.
+   *
+   * Возвращает список имён колонок, обязательных при создании записи пользователя, включая `email` и `firstName`.
+   * @returns List of required column names / Список обязательных имён колонок
+   */
+  protected override getRequiredCreateColumns(): readonly string[] {
+    return [
+      ...super.getRequiredCreateColumns(),
+      'email',
+      'firstName'
+    ]
+  }
+
+  /**
    * Loads a user record matching a non-empty normalized column value from the database into the local snapshot, or resets the item when empty.
    *
    * Загружает запись пользователя по непустому нормализованному значению колонки из базы данных в локальный снимок или сбрасывает экземпляр при пустом значении.

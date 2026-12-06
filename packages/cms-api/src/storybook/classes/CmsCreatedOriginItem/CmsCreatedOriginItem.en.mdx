@@ -11,7 +11,7 @@ The `CmsCreatedOriginItem` class represents a single **CMS Created Origin** enti
 - **Draft & Persisted Record Support** — can be initialized empty (`new CmsCreatedOriginItem()`), with partial fields, or with a full database record snapshot.
 - **Full Inherited CRUD & Lookup Lifecycle** — inherits `load(id)`, `loadByCode(code)`, `reload()`, `existsInDatabase()`, `setData()`, `create()`, `update()`, `save()`, `delete()`, and `reset()`.
 - **Validated Fields & Status Transitions** — automatically normalizes and validates `code`, `name`, `description`, `systemStatus`, and `createdAt` / `updatedAt`, and supports synchronous chainable `activate()`, `block()`, and `softDelete()` setters.
-- **Type-Narrowed Accessors** — narrows `getId()`, `getCode()`, `getName()`, `getDescription()`, `getSystemStatus()`, `getCreatedAt()`, and `getUpdatedAt()` inside `if (item.hasId())` checks.
+- **Type-Narrowed Accessors & System Guard** — narrows `getId()`, `getCode()`, `getName()`, `getDescription()`, `getSystemStatus()`, `getCreatedAt()`, and `getUpdatedAt()` inside `if (item.hasId())` checks, and overrides `isSystem()` to identify persisted system origins (`hasId() && code === 'system'`).
 
 ## Constructor
 
@@ -46,9 +46,21 @@ if (existing.hasId()) {
 }
 ```
 
+## Methods
+
+### Public Methods
+
+#### `isSystem`
+
+Overrides `CmsDbCreatedOriginAbstract.isSystem()` to check whether this persisted created origin represents the system origin (`this.hasId() && (super.isSystem() || CmsVerification.normalizeCode(this.getCode(), false) === 'system')`). Returns `false` for unsaved drafts (`!hasId()`).
+
+**Parameters:** None.
+
+**Returns:** `boolean` — `true` if persisted and `code === 'system'`, otherwise `false`.
+
 ## Inherited API
 
-All public getters, setters, and lifecycle methods are inherited from the CMS entity abstract hierarchy:
+All other public getters, setters, and lifecycle methods are inherited from the CMS entity abstract hierarchy:
 
 - **Getters**: `hasId()`, `getId()`, `getData()`, `getCode()`, `getName()`, `getDescription()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `toJSON()`, `toJSONString()`.
 - **Local Mutations**: `setData(data?)`, `activate()`, `block()`, `softDelete()`, `reset()`.

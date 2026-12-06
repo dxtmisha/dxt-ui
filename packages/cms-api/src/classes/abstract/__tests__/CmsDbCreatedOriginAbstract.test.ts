@@ -1,6 +1,6 @@
 import { pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { ErrorCenter } from '@dxtmisha/functional-basic'
+import { ErrorCenter, ErrorCenterError } from '@dxtmisha/functional-basic'
 
 import { registerCmsErrorCauses } from '../../../functions/registerCmsErrorCauses'
 import { CMS_CREATED_ORIGIN_ERROR_GROUP } from '../../../media/errors/cmsCreatedOriginErrorCauseList'
@@ -98,12 +98,44 @@ describe('CmsDbCreatedOriginAbstract', () => {
     it('exposes createdOrigin getter and narrows it to string | null via hasId()', () => {
       const emptyItem = new TestCreatedOriginEntity(undefined, dbInstance)
       expect(emptyItem.getCreatedOrigin()).toBeUndefined()
+      expect(emptyItem.isSystem()).toBe(false)
 
       const nullOrigin = new TestCreatedOriginEntity(makeRecord({ createdOrigin: null }), dbInstance)
       expect(nullOrigin.getCreatedOrigin()).toBeNull()
+      expect(nullOrigin.isSystem()).toBe(false)
+
+      const adminOrigin = new TestCreatedOriginEntity(makeRecord({ createdOrigin: 'admin' }), dbInstance)
+      expect(adminOrigin.isSystem()).toBe(false)
 
       const filledItem = new TestCreatedOriginEntity(makeRecord({ createdOrigin: 'system' }), dbInstance)
       expect(filledItem.getCreatedOrigin()).toBe('system')
+      expect(filledItem.isSystem()).toBe(true)
+
+      const paddedSystemOrigin = new TestCreatedOriginEntity(makeRecord({ createdOrigin: '  system  ' }), dbInstance)
+      expect(paddedSystemOrigin.isSystem()).toBe(true)
+
+      const uppercaseOrigin = new TestCreatedOriginEntity(makeRecord({ createdOrigin: 'SYSTEM' }), dbInstance)
+      expect(uppercaseOrigin.isSystem()).toBe(false)
+
+      const whitespaceCodeOrigin = new TestCreatedOriginEntity(makeRecord({ createdOrigin: 'system admin' }), dbInstance)
+      expect(whitespaceCodeOrigin.isSystem()).toBe(false)
+
+      const draftSystemOrigin = new TestCreatedOriginEntity(undefined, dbInstance)
+      draftSystemOrigin.setData({ createdOrigin: 'system' })
+      expect(draftSystemOrigin.hasId()).toBe(false)
+      expect(draftSystemOrigin.isSystem()).toBe(false)
+      expect(draftSystemOrigin.getCreatedOrigin()).toBe('system')
+      draftSystemOrigin.setData({ createdOrigin: 'admin' })
+      expect(draftSystemOrigin.isSystem()).toBe(false)
+      expect(draftSystemOrigin.getCreatedOrigin()).toBe('admin')
+      draftSystemOrigin.setData({ createdOrigin: 'system' })
+      expect(draftSystemOrigin.isSystem()).toBe(false)
+      draftSystemOrigin.reset()
+      expect(draftSystemOrigin.isSystem()).toBe(false)
+
+      const invalidIdSystemOrigin = new TestCreatedOriginEntity(makeRecord({ id: 0, createdOrigin: 'system' }), dbInstance)
+      expect(invalidIdSystemOrigin.hasId()).toBe(false)
+      expect(invalidIdSystemOrigin.isSystem()).toBe(false)
 
       if (filledItem.hasId()) {
         expectTypeOf(filledItem.getCreatedOrigin()).toEqualTypeOf<string | null>()
@@ -341,6 +373,52 @@ describe('CmsDbCreatedOriginAbstract', () => {
       item.setData({ createdOrigin: 'admin' })
       expect((await item.getCreatedOriginItem())?.getCode()).toBe('admin')
       expect(findOneSpy).toHaveBeenCalledTimes(2)
+    })
+
+    it('forbids updating persisted system records (isSystem() === true) and ignores setData() mutations on them', async () => {
+      const unconfiguredDb = new CmsDbInstance()
+      const getDbSpy = vi.spyOn(unconfiguredDb, 'get')
+      const updateSpy = vi.spyOn(CmsDbQuery, 'update')
+
+      const systemItem = new TestCreatedOriginEntity(makeRecord({ id: 1, createdOrigin: 'system' }), unconfiguredDb)
+
+      // setData() cannot overwrite createdOrigin or any other field on a persisted system record
+      expect(systemItem.setData({ createdOrigin: 'admin' })).toBe(systemItem)
+      expect(systemItem.getCreatedOrigin()).toBe('system')
+      expect(systemItem.isSystem()).toBe(true)
+
+      await expect(systemItem.update()).rejects.toThrow(ErrorCenterError)
+      await expect(systemItem.save()).rejects.toThrow(ErrorCenterError)
+      expect(getDbSpy).not.toHaveBeenCalled()
+      expect(updateSpy).not.toHaveBeenCalled()
+
+      // Non-system persisted records still update normally
+      const adminItem = new TestCreatedOriginEntity(makeRecord({ id: 2, createdOrigin: 'admin' }), dbInstance)
+      const updatedRecord = makeRecord({ id: 2, createdOrigin: 'api' })
+      updateSpy.mockResolvedValueOnce(updatedRecord)
+
+      await adminItem.setData({ createdOrigin: 'api' }).update()
+      expect(updateSpy).toHaveBeenCalledTimes(1)
+      expect(adminItem.getCreatedOrigin()).toBe('api')
+    })
+
+    it('forbids deleting persisted system records (isSystem() === true) while allowing non-system deletes', async () => {
+      const unconfiguredDb = new CmsDbInstance()
+      const getDbSpy = vi.spyOn(unconfiguredDb, 'get')
+      const deleteSpy = vi.spyOn(CmsDbQuery, 'delete')
+
+      const systemItem = new TestCreatedOriginEntity(makeRecord({ id: 1, createdOrigin: 'system' }), unconfiguredDb)
+      await expect(systemItem.delete()).rejects.toThrow(ErrorCenterError)
+      expect(systemItem.hasId()).toBe(true)
+      expect(getDbSpy).not.toHaveBeenCalled()
+      expect(deleteSpy).not.toHaveBeenCalled()
+
+      const adminItem = new TestCreatedOriginEntity(makeRecord({ id: 2, createdOrigin: 'admin' }), dbInstance)
+      deleteSpy.mockResolvedValueOnce(true)
+
+      await expect(adminItem.delete()).resolves.toBe(adminItem)
+      expect(deleteSpy).toHaveBeenCalledTimes(1)
+      expect(adminItem.hasId()).toBe(false)
     })
   })
 })

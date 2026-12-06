@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Functions/Types & Checks/isEmpty - Check for null, undefined, or empty string'/>
+
+# `isEmpty`
+
+A focused, deterministic type-guard utility that checks whether a value strictly equals `null`, `undefined`, or an empty string (`''`).
+
+Unlike general truthiness checks (`!value`), which intercept `0` and `false`, or `isFilled()`, which treats objects without own enumerable properties (such as `Blob`, `File`, and `ArrayBuffer`) as empty, `isEmpty()` strictly checks for nullish definitions and `''` while preserving numeric zeroes, booleans, and binary file payloads.
+
+**Parameters:**
+- `value?: unknown` — Any value to verify (optional).
+
+**Returns:** `value is Undefined | ''` — Returns `true` when `value` is `null`, `undefined`, or `''`, narrowing the variable in TypeScript to `null | undefined | ''` (and excluding those variants in the `else` branch).
+
+## Examples
+
+```typescript
+import { isEmpty } from '@dxtmisha/functional-basic'
+
+isEmpty(undefined) // true
+isEmpty(null) // true
+isEmpty('') // true
+
+// Preserves zeroes, booleans, whitespace, and binary objects
+isEmpty(0) // false
+isEmpty(false) // false
+isEmpty(' ') // false
+isEmpty(new Blob(['data'])) // false
+```

@@ -9,7 +9,7 @@ Lớp `CmsDbBasicInfoAbstract` là **Lớp trừu tượng cơ sở** kế thừ
 ## Các tính năng chính
 
 - **Getter thông tin cơ bản có thu hẹp kiểu** — cung cấp `getName()` và `getDescription()`, tự động thu hẹp kiểu trả về thành `string` và `string | null` bên trong khối `if (item.hasId())` qua `TFilled`.
-- **Tự động chuẩn hóa `name` và `description`** — đăng ký `CmsVerification.normalizeName` và `CmsVerification.normalizeOptionalText` trong `getCreateValidators()`, tự động xác thực và chuẩn hóa trong cả `buildCreateValues()` lẫn `buildUpdateValues()`.
+- **Tự động chuẩn hóa và bắt buộc `name`, `description`** — đăng ký `CmsVerification.normalizeName` và `CmsVerification.normalizeOptionalText` trong `getCreateValidators()` đồng thời thêm `'name'` vào `getRequiredCreateColumns()`, tự động xác thực và chuẩn hóa trong cả `buildCreateValues()` lẫn `buildUpdateValues()` và yêu cầu cả `'code'` lẫn `'name'` khi tạo mới.
 - **Xóa mô tả tường minh** — chấp nhận chuỗi rỗng/khoảng trắng hoặc `null` cho `description` và chuẩn hóa thành `null`, cho phép xóa mô tả hiện có khi cập nhật trong khi từ chối `name` rỗng hoặc không phải chuỗi trước khi truy vấn CSDL.
 - **Kế thừa trọn vẹn hệ thống phân cấp** — giữ nguyên toàn bộ quy tắc của `code`, `systemStatus` và dấu thời gian `createdAt` / `updatedAt`.
 
@@ -66,6 +66,18 @@ const values = item.buildCreateValues({
 // values.description === null
 ```
 
+#### `getRequiredCreateColumns`
+
+Mở rộng `super.getRequiredCreateColumns()` với cột `'name'`, đảm bảo `buildCreateValues()` yêu cầu cả `'code'` kế thừa lẫn `'name'` khi tạo bản ghi mới.
+
+**Tham số:** Không có.
+
+**Trả về:** `readonly string[]` — Danh sách tên cột bắt buộc khi tạo mới (`['code', 'name']`).
+
+```typescript
+item.buildCreateValues({ code: 'origin:api' }) // ném ErrorCenterError (cms-verification:invalidName)
+```
+
 ## Các kiểu dữ liệu
 
 ### CmsCodeTable
@@ -87,5 +99,6 @@ const values = item.buildCreateValues({
 - `CmsDbItemAbstract<TTable, TData, TFilled>` — Bản chụp cục bộ, theo dõi thay đổi và các thao tác CRUD.
 - `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Quản lý tự động `createdAt` và `updatedAt`.
 - `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — Getter `systemStatus`, setter đồng bộ (`activate`, `block`, `softDelete`) và xác thực enum.
-- `CmsDbCodeAbstract<TTable, TData, TFilled>` — Getter mã `code`, `loadByCode()`, `getWhereCode()` và chuẩn hóa/xác thực `code`.
-- `CmsDbBasicInfoAbstract<TTable, TData, TFilled>` — Getter `name`, `description` và chuẩn hóa/xác thực.
+- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — Kiểm tra `isSystem()`, getter `createdOrigin`, truy xuất có đệm `CmsCreatedOriginItem` / `CmsCreatedOrigin`, `toJSON()` bất đồng bộ và chuẩn hóa payload.
+- `CmsDbCodeAbstract<TTable, TData, TFilled>` — Getter mã `code`, `loadByCode()`, `getWhereCode()`, ràng buộc bắt buộc `'code'` khi tạo mới và chuẩn hóa/xác thực `code`.
+- `CmsDbBasicInfoAbstract<TTable, TData, TFilled>` — Getter `name`, `description`, ràng buộc bắt buộc `'name'` khi tạo mới và chuẩn hóa/xác thực.

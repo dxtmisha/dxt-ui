@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/apiCmsRoleUpdate - Обновление роли CMS'/>
+
+# `apiCmsRoleUpdate`
+
+Обновляет существующую запись роли CMS по `id` через `CmsRoleItem` и `executeCmsApiUpdate()`, возвращая обновлённый снимок записи в стандартном ответе `CmsApiResponse`. Обеспечивает валидацию полей, проверку уникальности `code` и защиту системных ролей от изменения.
+
+**Параметры:**
+- `options: ApiCmsRoleUpdateOptions` — данные для обновления целевой записи:
+  - `id: number` — уникальный идентификатор обновляемой роли.
+  - `code?: string` — новый уникальный код роли.
+  - `name?: string` — новое отображаемое название или ключ перевода.
+  - `description?: string | null` — новое описание (`null` очищает значение).
+  - `systemStatus?: CmsSystemStatus` — новый системный статус.
+  - `createdOrigin?: string | null` — новый код источника создания (`null` очищает значение).
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS (если не указан, используется глобальный `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `Promise<CmsApiResponse<CmsRoleJson>>` — размеченное объединение:
+- `CmsApiSuccessResponse<CmsRoleJson>` (`{ status: 'success', data }`) с обновлённым снимком записи.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) при ошибках `invalidId`, `notFound`, защите системной записи, валидации или сбое БД.
+
+## Примеры
+
+```typescript
+import { apiCmsRoleUpdate } from '@dxtmisha/cms-api'
+
+const result = await apiCmsRoleUpdate({
+  id: 8,
+  name: 'Старший редактор',
+  description: 'Обновлённое описание роли'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.name)
+}
+```

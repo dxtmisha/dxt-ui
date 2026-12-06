@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/executeCmsApiUpdate - Entity Update API Flow'/>
+
+# `executeCmsApiUpdate`
+
+Executes a standard CMS entity update API flow inside `executeCmsApi()`. It instantiates the entity item via `callback(databaseInstance)`, loads the target record by `options.id` via `item.load()`, applies validated partial updates via `.setData(options).update()`, and returns the updated JSON snapshot from `toJSON()`. Invalid IDs (`invalidId`), missing records (`notFound`), persisted system-record locks (`isSystem()`), and column validation errors are automatically converted into `CmsApiErrorResponse`.
+
+**Parameters:**
+- `callback: (databaseInstance?: CmsDbInstance) => TItem` — Factory function returning a new entity item instance.
+- `options: TOptions` — Update payload including the target record identifier:
+  - `id: number` — Positive integer entity record identifier.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` inside the entity constructor when omitted).
+
+### Generic Constraints
+- `TItem extends CmsDbItemAbstract` — Entity item class extending `CmsDbItemAbstract`.
+- `TOptions extends ExecuteCmsApiUpdateOptions = ExecuteCmsApiUpdateOptions` — Update options interface requiring `{ id: number }`.
+- `TResult = CmsDbItemJson<TItem>` — Serialized response record type returned by `item.toJSON()`.
+
+**Returns:** `Promise<CmsApiResponse<TResult>>` — Discriminated union resolving to `CmsApiSuccessResponse<TResult>` with the updated record or `CmsApiErrorResponse` on failure.
+
+## Examples
+
+```typescript
+import { CmsPermissionItem, executeCmsApiUpdate } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiUpdate(
+  database => new CmsPermissionItem(undefined, database),
+  {
+    id: 5,
+    name: 'Updated Name'
+  }
+)
+
+if (result.status === 'success') {
+  console.log(result.data.name)
+}
+```

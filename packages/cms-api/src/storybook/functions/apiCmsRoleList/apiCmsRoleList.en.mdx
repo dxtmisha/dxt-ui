@@ -1,0 +1,39 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsRoleList - List Role Records'/>
+
+# `apiCmsRoleList`
+
+Fetches a filtered, sorted, and paginated list of CMS roles via `CmsRoleManager` and `executeCmsApiListCreatedOrigin()`, wrapping the response in a standard `CmsApiResponse`. Supports filtering by `createdOrigin`, text search, system status, custom SQL ordering, and page/offset pagination without mutating caller options.
+
+**Parameters:**
+- `options: ApiCmsRoleListOptions = {}` — Optional filtering, search, sorting, and pagination parameters extending `ExecuteCmsApiListOptions`:
+  - `createdOrigin?: string` — Filter by created origin code (`created_origin`).
+  - `search?: string` — Text search query across `code`, `name`, and `description`.
+  - `systemStatus?: CmsSystemStatus` — Filter by system status.
+  - `page?: number` — 1-based page number.
+  - `limit?: number` — Maximum number of records per page.
+  - `offset?: number` — Number of records to skip.
+  - `orderBy?: SQL | readonly (SQL | undefined)[]` — SQL `ORDER BY` expression or list of expressions.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` when omitted).
+
+**Returns:** `Promise<CmsApiResponse<CmsApiListResponse<CmsRoleJson>>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<CmsApiListResponse<CmsRoleJson>>` (`{ status: 'success', data: { items, meta } }`) with matching role records and pagination metadata.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) if querying or validation fails.
+
+## Examples
+
+```typescript
+import { apiCmsRoleList } from '@dxtmisha/cms-api'
+
+const result = await apiCmsRoleList({
+  createdOrigin: 'system',
+  search: 'admin',
+  page: 1,
+  limit: 20
+})
+
+if (result.status === 'success') {
+  console.log(result.data.items, result.data.meta.total)
+}
+```

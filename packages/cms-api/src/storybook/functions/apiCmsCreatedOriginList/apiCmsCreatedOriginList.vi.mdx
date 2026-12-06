@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/apiCmsCreatedOriginList - Danh sách nguồn tạo CMS'/>
+
+# `apiCmsCreatedOriginList`
+
+Truy xuất danh sách nguồn tạo CMS có lọc, sắp xếp và phân trang thông qua `CmsCreatedOriginManager` và `executeCmsApiList()`, bọc kết quả trong `CmsApiResponse` chuẩn. Hỗ trợ tìm kiếm văn bản, lọc trạng thái hệ thống, sắp xếp SQL tùy chỉnh và phân trang theo trang hoặc `offset` mà không làm thay đổi đối tượng tùy chọn truyền vào.
+
+**Tham số:**
+- `options: ApiCmsCreatedOriginListOptions = {}` — Tham số lọc, tìm kiếm, sắp xếp và phân trang tùy chọn:
+  - `search?: string` — Từ khóa tìm kiếm văn bản theo `code`, `name` và `description`.
+  - `systemStatus?: CmsSystemStatus` — Lọc theo trạng thái hệ thống.
+  - `page?: number` — Số trang (bắt đầu từ `1`).
+  - `limit?: number` — Số bản ghi tối đa trên mỗi trang.
+  - `offset?: number` — Số lượng bản ghi cần bỏ qua.
+  - `orderBy?: SQL | readonly (SQL | undefined)[]` — Biểu thức sắp xếp SQL `ORDER BY` hoặc danh sách biểu thức.
+- `databaseInstance?: CmsDbInstance` — Trình quản lý CSDL CMS tùy chọn (mặc định dùng `useCmsDb().cmsDbInstance` toàn cục khi bỏ qua).
+
+**Trả về:** `Promise<CmsApiResponse<CmsApiListResponse<CmsCreatedOrigin>>>` — Kiểu hợp nhất phân biệt theo `status`:
+- `CmsApiSuccessResponse<CmsApiListResponse<CmsCreatedOrigin>>` (`{ status: 'success', data: { items, meta } }`) chứa danh sách bản ghi và siêu dữ liệu phân trang.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) khi truy vấn hoặc xác thực thất bại.
+
+## Ví dụ
+
+```typescript
+import { apiCmsCreatedOriginList } from '@dxtmisha/cms-api'
+
+const result = await apiCmsCreatedOriginList({
+  search: 'sys',
+  page: 1,
+  limit: 20
+})
+
+if (result.status === 'success') {
+  console.log(result.data.items, result.data.meta.total)
+}
+```

@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/apiCmsRoleCreate - Tạo bản ghi vai trò CMS'/>
+
+# `apiCmsRoleCreate`
+
+Xác thực dữ liệu đầu vào và tạo bản ghi vai trò CMS mới qua `CmsRoleItem`, bọc kết quả trong `CmsApiResponse` chuẩn bằng `executeCmsApiCreate()`. Lỗi xác thực, trùng lặp `code` và lỗi CSDL được tự động chuyển thành `CmsApiErrorResponse`.
+
+**Tham số:**
+- `options: ApiCmsRoleCreateOptions` — Dữ liệu tạo bản ghi vai trò:
+  - `code: string` — Mã vai trò duy nhất.
+  - `name: string` — Tên hiển thị hoặc khóa dịch.
+  - `description?: string | null` — Mô tả tùy chọn.
+  - `systemStatus?: CmsSystemStatus` — Trạng thái hệ thống tùy chọn (mặc định `'active'`).
+  - `createdOrigin?: string | null` — Mã nguồn tạo tùy chọn (`created_origin`).
+- `databaseInstance?: CmsDbInstance` — Trình quản lý CSDL CMS tùy chọn (mặc định dùng `useCmsDb().cmsDbInstance` toàn cục khi bỏ qua).
+
+**Trả về:** `Promise<CmsApiResponse<CmsRoleJson>>` — Kiểu hợp nhất phân biệt theo `status`:
+- `CmsApiSuccessResponse<CmsRoleJson>` (`{ status: 'success', data }`) chứa bản chụp vai trò vừa tạo.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) khi xác thực hoặc ghi CSDL thất bại.
+
+## Ví dụ
+
+```typescript
+import { apiCmsRoleCreate } from '@dxtmisha/cms-api'
+
+const result = await apiCmsRoleCreate({
+  code: 'editor',
+  name: 'Content Editor',
+  description: 'Role with content management access',
+  createdOrigin: 'admin'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.id, result.data.code)
+}
+```

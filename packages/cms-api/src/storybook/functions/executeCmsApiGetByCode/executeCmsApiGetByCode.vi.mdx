@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/executeCmsApiGetByCode - Truy xuất bản ghi theo ID hoặc Code'/>
+
+# `executeCmsApiGetByCode`
+
+Hàm mở rộng từ `executeCmsApiGet()` dành cho các thực thể CMS hỗ trợ tra cứu theo mã duy nhất (`loadByCode()`). Khi `options.id !== undefined`, hàm tải bản ghi theo `id`; ngược lại khi `options.code !== undefined`, hàm tải nghiêm ngặt qua `item.loadByCode(options.code, true)` (ném lỗi `invalidCode` nếu mã rỗng hoặc chứa khoảng trắng).
+
+**Tham số:**
+- `callback: (databaseInstance?: CmsDbInstance) => TItem` — Hàm nhà máy trả về thực thể hỗ trợ `loadByCode()`.
+- `options: TOptions` — Tham số tra cứu:
+  - `id?: number` — Định danh bản ghi (được ưu tiên khi truyền vào).
+  - `code?: string` — Mã duy nhất của thực thể.
+- `errorGroup: string` — Tên nhóm `ErrorCenter` dùng cho lỗi `notFound`.
+- `databaseInstance?: CmsDbInstance` — Trình quản lý CSDL CMS tùy chọn (mặc định dùng `useCmsDb().cmsDbInstance` trong hàm khởi tạo thực thể khi bỏ qua).
+
+### Ràng buộc Generic (Generic Constraints)
+- `TItem extends CmsDbItemAbstract & { loadByCode(code: string, isError?: boolean): Promise<unknown> }` — Lớp thực thể có phương thức `loadByCode`.
+- `TOptions extends ExecuteCmsApiGetByCodeOptions = ExecuteCmsApiGetByCodeOptions` — Giao diện tham số tra cứu mở rộng `{ id?: number; code?: string }`.
+- `TResult = CmsDbItemJson<TItem>` — Kiểu bản ghi JSON trả về bởi `item.toJSON()`.
+
+**Trả về:** `Promise<CmsApiResponse<TResult>>` — Kiểu hợp nhất trả về bản chụp bản ghi tìm được hoặc `CmsApiErrorResponse`.
+
+## Ví dụ
+
+```typescript
+import { CmsRoleItem, executeCmsApiGetByCode } from '@dxtmisha/cms-api'
+
+const byCode = await executeCmsApiGetByCode(
+  database => new CmsRoleItem(undefined, database),
+  { code: 'admin' },
+  'cms-role'
+)
+
+if (byCode.status === 'success') {
+  console.log(byCode.data.name, byCode.data.permissions)
+}
+```

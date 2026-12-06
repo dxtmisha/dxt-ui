@@ -1,0 +1,39 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/apiCmsPermissionList - Danh sách quyền hạn CMS'/>
+
+# `apiCmsPermissionList`
+
+Truy xuất danh sách quyền hạn CMS có lọc, sắp xếp và phân trang thông qua `CmsPermissionManager` và `executeCmsApiListCreatedOrigin()`, bọc kết quả trong `CmsApiResponse` chuẩn. Hỗ trợ lọc theo `createdOrigin`, tìm kiếm văn bản, trạng thái hệ thống, sắp xếp SQL tùy chỉnh và phân trang mà không làm thay đổi đối tượng tùy chọn truyền vào.
+
+**Tham số:**
+- `options: ApiCmsPermissionListOptions = {}` — Tham số lọc, tìm kiếm, sắp xếp và phân trang tùy chọn kế thừa `ExecuteCmsApiListOptions`:
+  - `createdOrigin?: string` — Lọc theo mã nguồn tạo (`created_origin`).
+  - `search?: string` — Từ khóa tìm kiếm văn bản theo `code`, `name` và `description`.
+  - `systemStatus?: CmsSystemStatus` — Lọc theo trạng thái hệ thống.
+  - `page?: number` — Số trang (bắt đầu từ `1`).
+  - `limit?: number` — Số bản ghi tối đa trên mỗi trang.
+  - `offset?: number` — Số lượng bản ghi cần bỏ qua.
+  - `orderBy?: SQL | readonly (SQL | undefined)[]` — Biểu thức sắp xếp SQL `ORDER BY` hoặc danh sách biểu thức.
+- `databaseInstance?: CmsDbInstance` — Trình quản lý CSDL CMS tùy chọn (mặc định dùng `useCmsDb().cmsDbInstance` toàn cục khi bỏ qua).
+
+**Trả về:** `Promise<CmsApiResponse<CmsApiListResponse<CmsDbCreatedOriginJson<CmsPermission>>>>` — Kiểu hợp nhất phân biệt theo `status`:
+- `CmsApiSuccessResponse<CmsApiListResponse<CmsDbCreatedOriginJson<CmsPermission>>>` (`{ status: 'success', data: { items, meta } }`) chứa danh sách quyền hạn và siêu dữ liệu phân trang.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) khi truy vấn hoặc xác thực thất bại.
+
+## Ví dụ
+
+```typescript
+import { apiCmsPermissionList } from '@dxtmisha/cms-api'
+
+const result = await apiCmsPermissionList({
+  createdOrigin: 'system',
+  search: 'posts',
+  page: 1,
+  limit: 20
+})
+
+if (result.status === 'success') {
+  console.log(result.data.items, result.data.meta.total)
+}
+```

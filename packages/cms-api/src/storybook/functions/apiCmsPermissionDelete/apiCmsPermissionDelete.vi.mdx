@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/apiCmsPermissionDelete - Xóa bản ghi quyền hạn CMS'/>
+
+# `apiCmsPermissionDelete`
+
+Xác thực `id` bản ghi, tải và xóa quyền hạn CMS tương ứng qua `CmsPermissionItem`, bọc kết quả trong `CmsApiResponse` chuẩn bằng `executeCmsApiDelete()`. Bảo vệ quyền hạn hệ thống khỏi bị xóa và chuyển lỗi thiếu bản ghi hoặc xác thực thành `CmsApiErrorResponse`.
+
+**Tham số:**
+- `options: ApiCmsPermissionDeleteOptions` — Tùy chọn chỉ định bản ghi cần xóa:
+  - `id: number` — Mã định danh duy nhất của bản ghi quyền hạn.
+- `databaseInstance?: CmsDbInstance` — Trình quản lý CSDL CMS tùy chọn (mặc định dùng `useCmsDb().cmsDbInstance` toàn cục khi bỏ qua).
+
+**Trả về:** `Promise<CmsApiResponse<void>>` — Kiểu hợp nhất phân biệt theo `status`:
+- `CmsApiSuccessResponse<undefined>` (`{ status: 'success' }`) khi xóa bản ghi thành công.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) nếu `id` không hợp lệ, bản ghi không tồn tại, không được phép xóa quyền hạn hệ thống hoặc có lỗi CSDL.
+
+## Ví dụ
+
+```typescript
+import { apiCmsPermissionDelete } from '@dxtmisha/cms-api'
+
+const result = await apiCmsPermissionDelete({
+  id: 24
+})
+
+if (result.status === 'success') {
+  console.log('Permission deleted')
+}
+```

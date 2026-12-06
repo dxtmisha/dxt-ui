@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsPermissionCreate - Create Permission Record'/>
+
+# `apiCmsPermissionCreate`
+
+Validates input data and creates a new CMS permission record via `CmsPermissionItem`, wrapping the result in a standard `CmsApiResponse` via `executeCmsApiCreate()`. Validation errors, duplicate `code` conflicts, and database failures are automatically converted into `CmsApiErrorResponse`.
+
+**Parameters:**
+- `options: ApiCmsPermissionCreateOptions` — Payload fields for creating the permission record:
+  - `code: string` — Unique permission code.
+  - `name: string` — Display name or translation key.
+  - `description?: string | null` — Optional description.
+  - `systemStatus?: CmsSystemStatus` — Optional system status (defaults to `'active'`).
+  - `createdOrigin?: string | null` — Optional created origin code (`created_origin`) linking the record to its origin.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` when omitted).
+
+**Returns:** `Promise<CmsApiResponse<CmsDbCreatedOriginJson<CmsPermission>>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<CmsDbCreatedOriginJson<CmsPermission>>` (`{ status: 'success', data }`) with the newly created permission record snapshot.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) if validation or persistence fails.
+
+## Examples
+
+```typescript
+import { apiCmsPermissionCreate } from '@dxtmisha/cms-api'
+
+const result = await apiCmsPermissionCreate({
+  code: 'posts:publish',
+  name: 'Publish Posts',
+  description: 'Allows publishing articles',
+  createdOrigin: 'admin'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.id, result.data.code)
+}
+```

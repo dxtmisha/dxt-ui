@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/apiCmsRoleCreate - Создание роли CMS'/>
+
+# `apiCmsRoleCreate`
+
+Проверяет входные данные и создаёт новую запись роли CMS через `CmsRoleItem`, оборачивая результат в стандартный ответ `CmsApiResponse` через `executeCmsApiCreate()`. Ошибки валидации, дубликат `code` и сбои БД автоматически преобразуются в `CmsApiErrorResponse`.
+
+**Параметры:**
+- `options: ApiCmsRoleCreateOptions` — данные для создания записи роли:
+  - `code: string` — уникальный код роли.
+  - `name: string` — отображаемое название или ключ перевода.
+  - `description?: string | null` — необязательное описание.
+  - `systemStatus?: CmsSystemStatus` — необязательный системный статус (по умолчанию `'active'`).
+  - `createdOrigin?: string | null` — необязательный код источника создания (`created_origin`).
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS (если не указан, используется глобальный `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `Promise<CmsApiResponse<CmsRoleJson>>` — размеченное объединение:
+- `CmsApiSuccessResponse<CmsRoleJson>` (`{ status: 'success', data }`) с созданной записью роли.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) при ошибке валидации или записи в БД.
+
+## Примеры
+
+```typescript
+import { apiCmsRoleCreate } from '@dxtmisha/cms-api'
+
+const result = await apiCmsRoleCreate({
+  code: 'editor',
+  name: 'Редактор контента',
+  description: 'Роль с доступом к управлению контентом',
+  createdOrigin: 'admin'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.id, result.data.code)
+}
+```

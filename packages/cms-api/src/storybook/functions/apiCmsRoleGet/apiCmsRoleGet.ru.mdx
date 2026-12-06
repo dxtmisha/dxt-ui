@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/apiCmsRoleGet - Получение роли по ID или коду'/>
+
+# `apiCmsRoleGet`
+
+Загружает одну запись роли CMS по `id` или `code` через `CmsRoleItem` и `executeCmsApiGetByCode()`, оборачивая результат в стандартный ответ `CmsApiResponse`. Если ни `id`, ни `code` невалидны или запись не найдена, возвращает типизированный `CmsApiErrorResponse` из группы ошибок `CMS_ROLE_ERROR_GROUP`.
+
+**Параметры:**
+- `options: ApiCmsRoleGetOptions` — критерии поиска (укажите `id` или `code`):
+  - `id?: number` — уникальный идентификатор роли (имеет приоритет при указании).
+  - `code?: string` — уникальный код роли (используется, если `id` не передан).
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS (если не указан, используется глобальный `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `Promise<CmsApiResponse<CmsRoleJson>>` — размеченное объединение:
+- `CmsApiSuccessResponse<CmsRoleJson>` (`{ status: 'success', data }`) с найденной ролью.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) при ошибках `invalidId`, `invalidCode` или `notFound`.
+
+## Примеры
+
+```typescript
+import { apiCmsRoleGet } from '@dxtmisha/cms-api'
+
+const role = await apiCmsRoleGet({
+  code: 'editor'
+})
+
+if (role.status === 'success') {
+  console.log(role.data.id, role.data.name)
+}
+```

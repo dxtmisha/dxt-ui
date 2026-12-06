@@ -1,0 +1,36 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/apiCmsCreatedOriginUpdate - Cập nhật bản ghi nguồn tạo CMS'/>
+
+# `apiCmsCreatedOriginUpdate`
+
+Cập nhật bản ghi nguồn tạo CMS hiện có theo `id` qua `CmsCreatedOriginItem` và `executeCmsApiUpdate()`, trả về bản chụp mới nhất trong `CmsApiResponse` chuẩn. Kiểm tra tính hợp lệ, phát hiện trùng lặp `code` và bảo vệ các bản ghi hệ thống không bị chỉnh sửa.
+
+**Tham số:**
+- `options: ApiCmsCreatedOriginUpdateOptions` — Dữ liệu cập nhật gồm mã định danh và các trường thay đổi:
+  - `id: number` — Mã định danh duy nhất của bản ghi cần cập nhật.
+  - `code?: string` — Mã nguồn tạo duy nhất mới (tùy chọn).
+  - `name?: string` — Tên hiển thị hoặc khóa dịch mới (tùy chọn).
+  - `description?: string | null` — Mô tả mới (truyền `null` để xóa mô tả).
+  - `systemStatus?: CmsSystemStatus` — Trạng thái hệ thống mới (tùy chọn).
+- `databaseInstance?: CmsDbInstance` — Trình quản lý CSDL CMS tùy chọn (mặc định dùng `useCmsDb().cmsDbInstance` toàn cục khi bỏ qua).
+
+**Trả về:** `Promise<CmsApiResponse<CmsCreatedOrigin>>` — Kiểu hợp nhất phân biệt theo `status`:
+- `CmsApiSuccessResponse<CmsCreatedOrigin>` (`{ status: 'success', data }`) chứa bản chụp bản ghi sau khi cập nhật.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) khi gặp `invalidId`, `notFound`, chặn sửa bản ghi hệ thống hoặc lỗi xác thực/CSDL.
+
+## Ví dụ
+
+```typescript
+import { apiCmsCreatedOriginUpdate } from '@dxtmisha/cms-api'
+
+const result = await apiCmsCreatedOriginUpdate({
+  id: 12,
+  name: 'Partner Portal',
+  description: 'Updated origin description'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.name)
+}
+```

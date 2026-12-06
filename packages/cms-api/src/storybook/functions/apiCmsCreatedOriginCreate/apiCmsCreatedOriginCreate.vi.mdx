@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/apiCmsCreatedOriginCreate - Tạo bản ghi nguồn tạo CMS'/>
+
+# `apiCmsCreatedOriginCreate`
+
+Xác thực dữ liệu đầu vào và tạo bản ghi nguồn tạo CMS mới qua `CmsCreatedOriginItem`, bọc kết quả trong `CmsApiResponse` chuẩn bằng `executeCmsApiCreate()`. Lỗi xác thực, trùng lặp `code` và lỗi CSDL được tự động chuyển thành `CmsApiErrorResponse`.
+
+**Tham số:**
+- `options: ApiCmsCreatedOriginCreateOptions` — Dữ liệu tạo bản ghi nguồn tạo:
+  - `code: string` — Mã nguồn tạo duy nhất.
+  - `name: string` — Tên hiển thị hoặc khóa dịch.
+  - `description?: string | null` — Mô tả tùy chọn.
+  - `systemStatus?: CmsSystemStatus` — Trạng thái hệ thống tùy chọn (mặc định `'active'`).
+- `databaseInstance?: CmsDbInstance` — Trình quản lý CSDL CMS tùy chọn (mặc định dùng `useCmsDb().cmsDbInstance` toàn cục khi bỏ qua).
+
+**Trả về:** `Promise<CmsApiResponse<CmsCreatedOrigin>>` — Kiểu hợp nhất phân biệt theo `status`:
+- `CmsApiSuccessResponse<CmsCreatedOrigin>` (`{ status: 'success', data }`) chứa bản ghi nguồn tạo vừa tạo.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) khi xác thực hoặc ghi CSDL thất bại.
+
+## Ví dụ
+
+```typescript
+import { apiCmsCreatedOriginCreate } from '@dxtmisha/cms-api'
+
+const result = await apiCmsCreatedOriginCreate({
+  code: 'custom-app',
+  name: 'Custom Application',
+  description: 'Origin for custom integration records'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.id, result.data.code)
+}
+```

@@ -10,7 +10,7 @@ The `CmsDbValuesAbstract` class is an **Abstract Base Class** extending `CmsDbAb
 
 - **Schema-Driven Column Whitelisting** — validates every input key against `getTableColumns(this.table)` via `hasKey()`, automatically discarding unknown properties, Drizzle table internals (`enableRLS`, `getSQL`, `$inferSelect`), and inherited `Object.prototype` keys.
 - **Prototype Pollution Protection** — unconditionally rejects `__proto__`, `constructor`, and `prototype` via `isPrototypeKey()`, even when custom `tableColumns` maps are passed to `resolveValues()`.
-- **Separate Create & Update Rules** — supports independent forbidden columns, validators, and post-processors for `create` vs `update`, with sensible inheritance defaults (`update` inherits `create` rules unless overridden).
+- **Separate Create & Update Rules** — supports independent forbidden columns, required create columns, validators, and post-processors for `create` vs `update`, with sensible inheritance defaults (`update` inherits `create` rules unless overridden).
 - **Falsy Value Safety** — preserves valid falsy values (`0`, `false`, `''`, `null`) both on raw inputs and in validator return values, while skipping `undefined` inputs and omitting columns whose validator returns `undefined`.
 - **Non-Mutating Pipeline** — never mutates caller-passed input objects and always returns a fresh partial Drizzle insert/update payload.
 
@@ -20,7 +20,7 @@ The `CmsDbValuesAbstract` class is an **Abstract Base Class** extending `CmsDbAb
 
 #### `buildCreateValues`
 
-Builds, validates, and post-processes a Drizzle insert payload from optional create input by checking bound table columns, excluding `getForbiddenCreateColumns()`, running `getCreateValidators()`, and passing the result through `processCreateValues()`.
+Builds, validates, and post-processes a Drizzle insert payload from optional create input by checking bound table columns, excluding `getForbiddenCreateColumns()`, running `getCreateValidators()`, validating `getRequiredCreateColumns()`, and passing the result through `processCreateValues()`.
 
 **Parameters:**
 - `input?: TInput` — Optional entity creation payload (`TInput extends object = Partial<TTable['$inferInsert']>`).
@@ -124,6 +124,24 @@ protected override getForbiddenUpdateColumns(): readonly string[] {
 }
 ```
 
+#### `getRequiredCreateColumns`
+
+Returns the list of column names required during record creation. Defaults to `[]`. Enforced in `buildCreateValues()` via `validateRequiredValues()`, without affecting `buildUpdateValues()`.
+
+**Parameters:** None.
+
+**Returns:** `readonly string[]` — Required column names for create payloads.
+
+```typescript
+protected override getRequiredCreateColumns(): readonly string[] {
+  return [
+    ...super.getRequiredCreateColumns(),
+    'code',
+    'name'
+  ]
+}
+```
+
 ### Protected Post-Processing & Resolution
 
 #### `processCreateValues`
@@ -168,7 +186,7 @@ protected override processUpdateValues(
 
 #### `resolveValues`
 
-Core protected filtering and validation engine used by both `buildCreateValues()` and `buildUpdateValues()`. Skips non-object inputs, empty objects, `undefined` values, prototype pollution keys, forbidden columns (via `Set` lookup), and keys absent from `tableColumns`. Applies matching function validators and writes every non-`undefined` resolved value into a fresh object.
+Core protected filtering and validation engine used by both `buildCreateValues()` and `buildUpdateValues()`. Skips non-object/array inputs, empty objects, `undefined` values, prototype pollution keys, forbidden columns (via `Set` lookup), and keys absent from `tableColumns`. Applies matching function validators and writes every non-`undefined` resolved value into a fresh object.
 
 **Parameters:**
 - `input: TInput | undefined` — Optional raw entity payload.
@@ -187,6 +205,25 @@ const resolved = this.resolveValues(
 )
 ```
 
+#### `validateRequiredValues`
+
+Validates that all non-forbidden table columns declared in `requiredColumns` exist in the resolved create payload (`values`). If a required column is missing, invokes its registered validator with `undefined` (either populating a returned default value or propagating its domain validation error), or throws `ErrorCenterThrow` (`cms-verification:invalid`) when no non-`undefined` value is produced.
+
+**Parameters:**
+- `values: Record<string, unknown>` — Resolved create column values.
+- `requiredColumns: readonly string[]` — List of required column names.
+- `validators: Record<string, CmsDbUpdateValidator>` — Map of column validators/normalizers.
+
+**Returns:** `void`
+
+```typescript
+this.validateRequiredValues(
+  values,
+  this.getRequiredCreateColumns(),
+  this.getCreateValidators()
+)
+```
+
 ## Types
 
 ### CmsDbUpdateValidator
@@ -195,9 +232,10 @@ const resolved = this.resolveValues(
 
 ## Validation Pipeline Architecture
 
-Every call to `buildCreateValues()` or `buildUpdateValues()` runs a strict 4-stage pipeline:
+Every call to `buildCreateValues()` or `buildUpdateValues()` runs a strict pipeline:
 
-1. **Input Guard**: Non-object or empty inputs return `{}` immediately before entering the loop.
+1. **Input Guard**: Non-object, array, or empty inputs resolve to `{}` immediately before entering the loop.
 2. **Security & Schema Whitelist**: Rejects `undefined`, prototype keys (`isPrototypeKey`), forbidden columns (`Set`), and keys not present in `getTableColumns(this.table)`.
 3. **Validator Normalization**: Invokes the matching validator function (if registered and callable) and records the normalized result unless it evaluates to `undefined`.
-4. **Post-Processing**: Invokes `processCreateValues()` or `processUpdateValues()` so subclasses (such as `CmsDbTimestampAbstract`) can populate system-managed columns consistently.
+4. **Required Create Columns Check** *(create only)*: Invokes `validateRequiredValues()` against `getRequiredCreateColumns()`, running missing-column validators with `undefined` or throwing `cms-verification:invalid`.
+5. **Post-Processing**: Invokes `processCreateValues()` or `processUpdateValues()` so subclasses (such as `CmsDbTimestampAbstract`) can populate system-managed columns consistently.

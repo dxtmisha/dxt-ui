@@ -9,7 +9,7 @@ The `CmsDbBasicInfoAbstract` class is an **Abstract Base Class** extending `CmsD
 ## Key Features
 
 - **Type-Narrowed Basic Info Getters** — exposes `getName()` and `getDescription()`, narrowing their return types to `string` and `string | null` inside `if (item.hasId())` checks via `TFilled`.
-- **Automatic Name & Description Normalization** — registers `CmsVerification.normalizeName` and `CmsVerification.normalizeOptionalText` in `getCreateValidators()`, automatically validating and normalizing `name` and `description` in both `buildCreateValues()` and `buildUpdateValues()`.
+- **Automatic Name & Description Normalization & Requirement** — registers `CmsVerification.normalizeName` and `CmsVerification.normalizeOptionalText` in `getCreateValidators()` and adds `'name'` to `getRequiredCreateColumns()`, automatically validating and normalizing `name` and `description` in both `buildCreateValues()` and `buildUpdateValues()` and requiring both `'code'` and `'name'` on creation.
 - **Explicit Description Clearing** — accepts blank strings or `null` for `description` and normalizes them to `null`, allowing callers to clear existing descriptions during updates while rejecting blank or non-string `name` values before querying the database.
 - **Full Hierarchy Composition** — preserves inherited `code`, `systemStatus`, and `createdAt` / `updatedAt` rules without overriding parent hooks.
 
@@ -66,6 +66,18 @@ const values = item.buildCreateValues({
 // values.description === null
 ```
 
+#### `getRequiredCreateColumns`
+
+Extends `super.getRequiredCreateColumns()` with `'name'`, ensuring `buildCreateValues()` requires both inherited `'code'` and `'name'` when creating a record.
+
+**Parameters:** None.
+
+**Returns:** `readonly string[]` — List of required create column names (`['code', 'name']`).
+
+```typescript
+item.buildCreateValues({ code: 'origin:api' }) // throws ErrorCenterError (cms-verification:invalidName)
+```
+
 ## Types
 
 ### CmsCodeTable
@@ -87,5 +99,6 @@ const values = item.buildCreateValues({
 - `CmsDbItemAbstract<TTable, TData, TFilled>` — Local snapshot, dirty tracking, and CRUD methods.
 - `CmsDbTimestampAbstract<TTable, TData, TFilled>` — Automatic `createdAt` and `updatedAt` management.
 - `CmsDbSystemStatusAbstract<TTable, TData, TFilled>` — `systemStatus` getter, synchronous setters (`activate`, `block`, `softDelete`), and enum validation.
-- `CmsDbCodeAbstract<TTable, TData, TFilled>` — Unique `code` getter, `loadByCode()`, `getWhereCode()`, and `code` normalization/validation.
-- `CmsDbBasicInfoAbstract<TTable, TData, TFilled>` — `name` and `description` getters and normalization/validation.
+- `CmsDbCreatedOriginAbstract<TTable, TData, TFilled>` — `isSystem()` guard, `createdOrigin` getter, cached `CmsCreatedOriginItem` / `CmsCreatedOrigin` lookup, enriched async `toJSON()`, and payload normalization.
+- `CmsDbCodeAbstract<TTable, TData, TFilled>` — Unique `code` getter, `loadByCode()`, `getWhereCode()`, required `'code'` create enforcement, and `code` normalization/validation.
+- `CmsDbBasicInfoAbstract<TTable, TData, TFilled>` — `name` and `description` getters, required `'name'` create enforcement, and normalization/validation.

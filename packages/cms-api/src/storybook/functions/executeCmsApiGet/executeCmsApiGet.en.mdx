@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/executeCmsApiGet - Entity Lookup API Flow'/>
+
+# `executeCmsApiGet`
+
+Executes a standard CMS entity lookup API flow inside `executeCmsApi()`. It instantiates the entity item via `callback(databaseInstance)`, runs `load(item, options)` (which defaults to loading by `options.id` when defined), serializes the item via `toJSON()`, and throws `errorGroup:notFound` with `details: options` if no record exists.
+
+**Parameters:**
+- `callback: (databaseInstance?: CmsDbInstance) => TItem` — Factory function returning a new entity item instance.
+- `options: TOptions` — Lookup parameters (`id?: number` and optional entity-specific fields).
+- `errorGroup: string` — `ErrorCenter` group name used for `notFound` errors.
+- `load?: (item: TItem, options: TOptions) => Promise<void> | void` — Optional custom loader overriding the default `id`-only lookup (`if (data?.id !== undefined) await item.load(data.id)`).
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` inside the entity constructor when omitted).
+
+### Generic Constraints
+- `TItem extends CmsDbItemAbstract` — Entity item class extending `CmsDbItemAbstract`.
+- `TOptions extends ExecuteCmsApiGetOptions = ExecuteCmsApiGetOptions` — Lookup options interface extending `{ id?: number }`.
+- `TResult = CmsDbItemJson<TItem>` — Serialized response record type returned by `item.toJSON()`.
+
+**Returns:** `Promise<CmsApiResponse<TResult>>` — Discriminated union resolving to `CmsApiSuccessResponse<TResult>` with the found record or `CmsApiErrorResponse` (`notFound`, `invalidId`, etc.).
+
+## Examples
+
+```typescript
+import { CmsUserItem, executeCmsApiGet } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiGet(
+  database => new CmsUserItem(undefined, database),
+  { id: 7 },
+  'cms-user'
+)
+
+if (result.status === 'success') {
+  console.log(result.data.email)
+}
+```

@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsPermissionUpdate - Update Permission Record'/>
+
+# `apiCmsPermissionUpdate`
+
+Updates an existing CMS permission record by `id` via `CmsPermissionItem` and `executeCmsApiUpdate()`, returning the updated snapshot in a standard `CmsApiResponse`. Enforces validation, duplicate `code` checks, and protection against modifying built-in system permissions.
+
+**Parameters:**
+- `options: ApiCmsPermissionUpdateOptions` — Update payload containing the target identifier and modified fields:
+  - `id: number` — Unique identifier of the permission record to update.
+  - `code?: string` — Optional updated unique permission code.
+  - `name?: string` — Optional updated display name or translation key.
+  - `description?: string | null` — Optional updated description (`null` clears the description).
+  - `systemStatus?: CmsSystemStatus` — Optional updated system status.
+  - `createdOrigin?: string | null` — Optional updated created origin code (`null` clears the origin).
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` when omitted).
+
+**Returns:** `Promise<CmsApiResponse<CmsDbCreatedOriginJson<CmsPermission>>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<CmsDbCreatedOriginJson<CmsPermission>>` (`{ status: 'success', data }`) with the updated permission record snapshot.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) on `invalidId`, `notFound`, system-record protection, or validation/database errors.
+
+## Examples
+
+```typescript
+import { apiCmsPermissionUpdate } from '@dxtmisha/cms-api'
+
+const result = await apiCmsPermissionUpdate({
+  id: 24,
+  name: 'Manage Articles',
+  description: 'Updated permission description'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.name)
+}
+```

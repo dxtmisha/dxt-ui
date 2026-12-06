@@ -1,0 +1,33 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/executeCmsApiDelete - Entity Soft-Deletion API Flow'/>
+
+# `executeCmsApiDelete`
+
+Executes a standard CMS entity soft-deletion API flow inside `executeCmsApi()`. It instantiates the entity item via `callback(databaseInstance)`, loads the target record via `item.load(options?.id)`, marks it as deleted via `.softDelete()`, and persists the update via `.update()`. Missing records (`notFound`), invalid identifiers (`invalidId`), and persisted system-record protection (`isSystem()`) are enforced automatically by the domain item methods.
+
+**Parameters:**
+- `callback: (databaseInstance?: CmsDbInstance) => TItem` — Factory function returning a new entity item instance supporting soft deletion.
+- `options: ExecuteCmsApiDeleteOptions` — Record identifier options:
+  - `id: number` — Positive integer entity record identifier.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` inside the entity constructor when omitted).
+
+### Generic Constraints
+- `TItem extends CmsDbSystemStatusAbstract` — Entity item class supporting `load()`, `softDelete()`, and `update()`.
+
+**Returns:** `Promise<CmsApiResponse<void>>` — Discriminated union resolving to `{ status: 'success', data: undefined }` on success or `CmsApiErrorResponse` on failure.
+
+## Examples
+
+```typescript
+import { CmsPermissionItem, executeCmsApiDelete } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiDelete(
+  database => new CmsPermissionItem(undefined, database),
+  { id: 8 }
+)
+
+if (result.status === 'error') {
+  console.error(result.code, result.message)
+}
+```

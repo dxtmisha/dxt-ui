@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsCreatedOriginGet - Fetch Created Origin by ID or Code'/>
+
+# `apiCmsCreatedOriginGet`
+
+Fetches a single CMS created origin record by `id` or `code` via `CmsCreatedOriginItem` and `executeCmsApiGetByCode()`, wrapping the result in a standard `CmsApiResponse`. If neither `id` nor `code` is valid, or if no record matches, it returns a typed `CmsApiErrorResponse` using `CMS_CREATED_ORIGIN_ERROR_GROUP`.
+
+**Parameters:**
+- `options: ApiCmsCreatedOriginGetOptions` — Lookup criteria (provide `id` or `code`):
+  - `id?: number` — Unique created origin record identifier (evaluated first when provided).
+  - `code?: string` — Unique created origin code (used when `id` is not supplied).
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` when omitted).
+
+**Returns:** `Promise<CmsApiResponse<CmsCreatedOrigin>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<CmsCreatedOrigin>` (`{ status: 'success', data }`) with the matched record.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) on `invalidId`, `invalidCode`, or `notFound`.
+
+## Examples
+
+```typescript
+import { apiCmsCreatedOriginGet } from '@dxtmisha/cms-api'
+
+const byCode = await apiCmsCreatedOriginGet({
+  code: 'system'
+})
+
+if (byCode.status === 'success') {
+  console.log(byCode.data.id, byCode.data.name)
+}
+```

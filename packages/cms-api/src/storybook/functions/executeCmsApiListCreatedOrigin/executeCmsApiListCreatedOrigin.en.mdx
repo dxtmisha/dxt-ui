@@ -1,0 +1,41 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/executeCmsApiListCreatedOrigin - Paginated List with Origin Filter'/>
+
+# `executeCmsApiListCreatedOrigin`
+
+Specialized wrapper over `executeCmsApiList()` for CMS list managers supporting `setCreatedOrigin()` (such as `CmsPermissionManager`, `CmsRoleManager`, and `CmsUserManager`). It automatically passes `options.createdOrigin` to `manager.setCreatedOrigin()` before invoking any additional `prepare(manager, options)` hook.
+
+**Parameters:**
+- `callback: (databaseInstance?: CmsDbInstance) => TManager` — Factory function returning a new entity list manager supporting `setCreatedOrigin()`.
+- `options: TOptions = {} as TOptions` — Optional list query parameters extending `ExecuteCmsApiListOptions`:
+  - `createdOrigin?: string` — Creation origin code filter (trimmed; blank or invalid values clear the filter).
+  - Plus standard `search`, `systemStatus`, `page`, `limit`, `offset`, and `orderBy` fields.
+- `prepare?: (manager: TManager, options: TOptions) => Promise<void> | void` — Optional sync or async hook executed after `setCreatedOrigin()`.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` inside the manager constructor when omitted).
+
+### Generic Constraints
+- `TManager extends CmsDbListSystemStatusAbstract & { setCreatedOrigin(createdOrigin?: string): TManager }` — List manager supporting `setCreatedOrigin()`.
+- `TOptions extends ExecuteCmsApiListCreatedOriginOptions = ExecuteCmsApiListCreatedOriginOptions` — List options interface extending `ExecuteCmsApiListOptions` with `createdOrigin?: string`.
+- `TResult = Awaited<ReturnType<TManager['toJSONList']>>` — Paginated response payload `{ items, meta }`.
+
+**Returns:** `Promise<CmsApiResponse<TResult>>` — Discriminated union resolving to `CmsApiSuccessResponse<TResult>` or `CmsApiErrorResponse`.
+
+## Examples
+
+```typescript
+import { CmsPermissionManager, executeCmsApiListCreatedOrigin } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiListCreatedOrigin(
+  database => new CmsPermissionManager(database),
+  {
+    createdOrigin: 'system',
+    page: 1,
+    limit: 20
+  }
+)
+
+if (result.status === 'success') {
+  console.log(result.data.items)
+}
+```

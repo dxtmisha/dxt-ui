@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsCreatedOriginCreate - Create Created Origin Record'/>
+
+# `apiCmsCreatedOriginCreate`
+
+Validates input data and creates a new CMS created origin record via `CmsCreatedOriginItem`, wrapping the result in a standard `CmsApiResponse` via `executeCmsApiCreate()`. Validation errors, duplicate `code` conflicts, and database failures are automatically converted into `CmsApiErrorResponse`.
+
+**Parameters:**
+- `options: ApiCmsCreatedOriginCreateOptions` — Payload fields for creating the created origin record:
+  - `code: string` — Unique created origin code.
+  - `name: string` — Display name or translation key.
+  - `description?: string | null` — Optional description.
+  - `systemStatus?: CmsSystemStatus` — Optional system status (defaults to `'active'`).
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` when omitted).
+
+**Returns:** `Promise<CmsApiResponse<CmsCreatedOrigin>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<CmsCreatedOrigin>` (`{ status: 'success', data }`) with the newly created origin record.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) if validation or persistence fails.
+
+## Examples
+
+```typescript
+import { apiCmsCreatedOriginCreate } from '@dxtmisha/cms-api'
+
+const result = await apiCmsCreatedOriginCreate({
+  code: 'custom-app',
+  name: 'Custom Application',
+  description: 'Origin for custom integration records'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.id, result.data.code)
+}
+```

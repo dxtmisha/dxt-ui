@@ -1,0 +1,46 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/executeCmsApiList - Paginated List API Flow'/>
+
+# `executeCmsApiList`
+
+Executes a standard CMS entity list API flow inside `executeCmsApi()`. It instantiates the list manager via `callback(databaseInstance)`, applies `limit`, `offset`, `search`, `systemStatus`, and `orderBy`, recalculates `offset` via `setPage()` only when `options.page !== undefined` (preserving explicit `offset` otherwise), awaits an optional `prepare(manager, options)` hook, and returns `manager.toJSONList()`.
+
+**Parameters:**
+- `callback: (databaseInstance?: CmsDbInstance) => TManager` — Factory function returning a new entity list manager instance.
+- `options: TOptions = {} as TOptions` — Optional filtering, search, sorting, and pagination parameters:
+  - `search?: string` — Case-insensitive text search query.
+  - `systemStatus?: CmsSystemStatus` — System status filter (`'active'`, `'blocked'`, or `'deleted'`).
+  - `page?: number` — 1-based page number (overrides `offset` when defined).
+  - `limit?: number` — Maximum records per page.
+  - `offset?: number` — Number of records to skip.
+  - `orderBy?: SQL | readonly (SQL | undefined)[]` — Drizzle SQL `ORDER BY` expression(s).
+- `prepare?: (manager: TManager, options: TOptions) => Promise<void> | void` — Optional sync or async hook to apply entity-specific filters before serialization.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to global `useCmsDb().cmsDbInstance` inside the manager constructor when omitted).
+
+### Generic Constraints
+- `TManager extends CmsDbListSystemStatusAbstract` — List manager class supporting `limit`, `offset`, `page`, `search`, `systemStatus`, and `orderBy`.
+- `TOptions extends ExecuteCmsApiListOptions = ExecuteCmsApiListOptions` — Options interface extending `ExecuteCmsApiListOptions`.
+- `TResult = Awaited<ReturnType<TManager['toJSONList']>>` — Paginated response payload `{ items, meta }`.
+
+**Returns:** `Promise<CmsApiResponse<TResult>>` — Discriminated union resolving to `CmsApiSuccessResponse<TResult>` (`{ items, meta }`) or `CmsApiErrorResponse`.
+
+## Examples
+
+```typescript
+import { CmsCreatedOriginManager, CmsSystemStatus, executeCmsApiList } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiList(
+  database => new CmsCreatedOriginManager(database),
+  {
+    search: 'admin',
+    systemStatus: CmsSystemStatus.active,
+    page: 1,
+    limit: 20
+  }
+)
+
+if (result.status === 'success') {
+  console.log(result.data.items, result.data.meta.total)
+}
+```

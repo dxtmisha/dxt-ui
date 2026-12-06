@@ -10,7 +10,7 @@ Lớp `CmsDbValuesAbstract` là **Lớp trừu tượng cơ sở** kế thừa `
 
 - **Lọc cột theo schema bảng** — đối chiếu mọi khóa đầu vào với `getTableColumns(this.table)` qua `hasKey()`, tự động loại bỏ các trường không tồn tại, phương thức nội bộ của Drizzle (`enableRLS`, `getSQL`, `$inferSelect`) và các khóa kế thừa từ `Object.prototype`.
 - **Chống Prototype Pollution** — luôn từ chối `__proto__`, `constructor` và `prototype` bằng `isPrototypeKey()`, kể cả khi truyền bản đồ `tableColumns` tùy chỉnh vào `resolveValues()`.
-- **Quy tắc riêng cho tạo mới và cập nhật** — hỗ trợ danh sách cột bị cấm, bộ xác thực và hậu xử lý độc lập cho `create` và `update`, với cơ chế kế thừa mặc định hợp lý (`update` kế thừa quy tắc `create` nếu không ghi đè).
+- **Quy tắc riêng cho tạo mới và cập nhật** — hỗ trợ danh sách cột bị cấm, cột bắt buộc khi tạo mới, bộ xác thực và hậu xử lý độc lập cho `create` và `update`, với cơ chế kế thừa mặc định hợp lý (`update` kế thừa quy tắc `create` nếu không ghi đè).
 - **An toàn với giá trị falsy** — bảo toàn các giá trị falsy hợp lệ (`0`, `false`, `''`, `null`) ở cả đầu vào thô lẫn giá trị trả về từ validator, đồng thời bỏ qua đầu vào `undefined` và loại bỏ cột khi validator trả về `undefined`.
 - **Quy trình bất biến** — không bao giờ làm thay đổi đối tượng đầu vào do bên gọi truyền vào và luôn trả về một đối tượng payload Drizzle mới.
 
@@ -20,7 +20,7 @@ Lớp `CmsDbValuesAbstract` là **Lớp trừu tượng cơ sở** kế thừa `
 
 #### `buildCreateValues`
 
-Xây dựng, xác thực và hậu xử lý payload chèn Drizzle từ dữ liệu đầu vào tùy chọn: kiểm tra cột của bảng đã gắn, loại bỏ `getForbiddenCreateColumns()`, áp dụng `getCreateValidators()` và chạy qua `processCreateValues()`.
+Xây dựng, xác thực và hậu xử lý payload chèn Drizzle từ dữ liệu đầu vào tùy chọn: kiểm tra cột của bảng đã gắn, loại bỏ `getForbiddenCreateColumns()`, áp dụng `getCreateValidators()`, kiểm tra `getRequiredCreateColumns()` và chạy qua `processCreateValues()`.
 
 **Tham số:**
 - `input?: TInput` — Dữ liệu tạo bản ghi tùy chọn (`TInput extends object = Partial<TTable['$inferInsert']>`).
@@ -124,6 +124,24 @@ protected override getForbiddenUpdateColumns(): readonly string[] {
 }
 ```
 
+#### `getRequiredCreateColumns`
+
+Trả về danh sách tên cột bắt buộc khi tạo bản ghi mới. Mặc định trả về `[]`. Được kiểm tra trong `buildCreateValues()` thông qua `validateRequiredValues()` và không ảnh hưởng tới `buildUpdateValues()`.
+
+**Tham số:** Không có.
+
+**Trả về:** `readonly string[]` — Danh sách tên cột bắt buộc khi tạo mới.
+
+```typescript
+protected override getRequiredCreateColumns(): readonly string[] {
+  return [
+    ...super.getRequiredCreateColumns(),
+    'code',
+    'name'
+  ]
+}
+```
+
 ### Các hook hậu xử lý và phân giải bảo vệ (Protected)
 
 #### `processCreateValues`
@@ -168,7 +186,7 @@ protected override processUpdateValues(
 
 #### `resolveValues`
 
-Bộ máy lọc và xác thực cốt lõi được dùng chung bởi `buildCreateValues()` và `buildUpdateValues()`. Bỏ qua đầu vào không phải đối tượng, đối tượng rỗng, giá trị `undefined`, khóa prototype pollution, cột bị cấm (tra cứu `O(1)` qua `Set`) và khóa không có trong `tableColumns`. Áp dụng hàm validator tương ứng và ghi mọi kết quả khác `undefined` vào một đối tượng mới.
+Bộ máy lọc và xác thực cốt lõi được dùng chung bởi `buildCreateValues()` và `buildUpdateValues()`. Bỏ qua đầu vào không phải đối tượng hoặc là mảng, đối tượng rỗng, giá trị `undefined`, khóa prototype pollution, cột bị cấm (tra cứu `O(1)` qua `Set`) và khóa không có trong `tableColumns`. Áp dụng hàm validator tương ứng và ghi mọi kết quả khác `undefined` vào một đối tượng mới.
 
 **Tham số:**
 - `input: TInput | undefined` — Dữ liệu đầu vào thô tùy chọn.
@@ -187,6 +205,25 @@ const resolved = this.resolveValues(
 )
 ```
 
+#### `validateRequiredValues`
+
+Kiểm tra mọi cột bắt buộc hợp lệ trong `requiredColumns` đều có mặt trong payload tạo mới đã phân giải (`values`). Nếu thiếu cột bắt buộc, gọi validator đã đăng ký với `undefined` (điền giá trị mặc định trả về hoặc ném lỗi xác thực nghiệp vụ), hoặc ném `ErrorCenterThrow` (`cms-verification:invalid`) nếu không có giá trị khác `undefined`.
+
+**Tham số:**
+- `values: Record<string, unknown>` — Các giá trị cột đã phân giải cho tạo mới.
+- `requiredColumns: readonly string[]` — Danh sách tên cột bắt buộc.
+- `validators: Record<string, CmsDbUpdateValidator>` — Bản đồ bộ xác thực/chuẩn hóa theo cột.
+
+**Trả về:** `void`
+
+```typescript
+this.validateRequiredValues(
+  values,
+  this.getRequiredCreateColumns(),
+  this.getCreateValidators()
+)
+```
+
 ## Các kiểu dữ liệu
 
 ### CmsDbUpdateValidator
@@ -195,9 +232,10 @@ const resolved = this.resolveValues(
 
 ## Kiến trúc quy trình xác thực
 
-Mỗi lần gọi `buildCreateValues()` hoặc `buildUpdateValues()` đi qua quy trình 4 bước chặt chẽ:
+Mỗi lần gọi `buildCreateValues()` hoặc `buildUpdateValues()` đi qua quy trình chặt chẽ:
 
-1. **Kiểm tra đầu vào**: Đầu vào không phải đối tượng hoặc rỗng trả về `{}` ngay lập tức.
+1. **Kiểm tra đầu vào**: Đầu vào không phải đối tượng, mảng hoặc rỗng trả về `{}` ngay lập tức.
 2. **Lọc bảo mật & schema**: Loại bỏ `undefined`, khóa prototype (`isPrototypeKey`), cột bị cấm (`Set`) và khóa không nằm trong `getTableColumns(this.table)`.
 3. **Chuẩn hóa qua Validator**: Gọi hàm validator tương ứng (nếu đã đăng ký và gọi được) và chỉ lưu kết quả khác `undefined`.
-4. **Hậu xử lý**: Gọi `processCreateValues()` hoặc `processUpdateValues()` để các lớp con (như `CmsDbTimestampAbstract`) bổ sung đồng bộ các cột do hệ thống quản lý.
+4. **Kiểm tra cột bắt buộc khi tạo mới** *(chỉ cho `create`)*: Gọi `validateRequiredValues()` theo `getRequiredCreateColumns()`, chạy validator cho cột bị thiếu với `undefined` hoặc ném `cms-verification:invalid`.
+5. **Hậu xử lý**: Gọi `processCreateValues()` hoặc `processUpdateValues()` để các lớp con (như `CmsDbTimestampAbstract`) bổ sung đồng bộ các cột do hệ thống quản lý.

@@ -1,0 +1,115 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsFile - File Storage Operations (Static)'/>
+
+# CmsFile Class
+
+The `CmsFile` class is a **Static Utility Class** in `@dxtmisha/cms-api` for managing file operations (`add`, `get`, `remove`) with pluggable external storage providers (such as S3, Cloudflare R2, or local disk storage). Unlike `CmsPassword`, it has no built-in storage backend: when listeners are not configured via `CmsFile.init()`, all methods perform no side effects and safely return empty values (`undefined` or `false`).
+
+## Key Features
+
+- **Safe No-Op Defaults** — returns `undefined` (`add`, `get`) or `false` (`remove`) without errors when external listeners are not registered.
+- **Pluggable External Providers (`init` / `reset`)** — allows configuring upload, removal, and URL resolution callbacks independently via `CmsFile.init(addListener, removeListener, getListener)`.
+- **Optional Logical Grouping** — normalizes an optional `group` identifier (such as `'user:avatar'`) by trimming whitespace and turning blank/`null` values into `undefined` before passing it to listeners.
+- **Empty Boundary Protection** — skips calling listeners for `null`, `undefined`, or `''` file arguments while preserving `0`, `false`, `Blob`, `File`, `ArrayBuffer`, `ArrayBufferView`, and descriptor objects, and normalizes empty/null return strings to `undefined`.
+
+## Methods
+
+### Configuration
+
+#### `CmsFile.init`
+
+Registers optional external listeners for adding, removing, and resolving files. Passing `undefined` for any listener leaves that operation inactive (no-op).
+
+**Parameters:**
+- `addListener?: CmsFileAddListener` — Custom synchronous or asynchronous handler for adding or uploading files.
+- `removeListener?: CmsFileRemoveListener` — Custom synchronous or asynchronous handler for removing files.
+- `getListener?: CmsFileGetListener` — Custom synchronous or asynchronous handler for resolving file URLs or identifiers.
+
+**Returns:** `typeof CmsFile` — The `CmsFile` class constructor for optional call chaining.
+
+```typescript
+import { CmsFile } from '@dxtmisha/cms-api'
+
+CmsFile.init(
+  async (file, group) => storage.upload(file, { group }),
+  async (file, group) => storage.delete(file, { group }),
+  async (file, group) => storage.getPublicUrl(file, { group })
+)
+```
+
+#### `CmsFile.reset`
+
+Resets all custom file listeners back to the inactive no-op state.
+
+**Returns:** `void`
+
+```typescript
+import { CmsFile } from '@dxtmisha/cms-api'
+
+CmsFile.reset()
+```
+
+### File Operations
+
+#### `CmsFile.get`
+
+Resolves a file URL or identifier via the configured `getListener`. Returns `undefined` when no listener is configured or the `file` argument is empty (`null`, `undefined`, or `''`).
+
+**Parameters:**
+- `file?: unknown` — File identifier, path, or descriptor.
+- `group?: string | null` — Optional logical file group (for example, `'user:avatar'`).
+
+**Returns:** `Promise<string | undefined>` — Resolved non-empty file URL/identifier, or `undefined`.
+
+```typescript
+import { CmsFile } from '@dxtmisha/cms-api'
+
+const avatarUrl = await CmsFile.get('avatars/user-1.png', 'user:avatar')
+```
+
+#### `CmsFile.add`
+
+Uploads or saves a file via the configured `addListener` with an optional group identifier (such as `'user:avatar'`). Does nothing and returns `undefined` when no listener is configured or the `file` input is empty (`null`, `undefined`, or `''`).
+
+**Parameters:**
+- `file?: CmsFileValue | null` — File payload (`File`, `Blob`, binary buffer, path/string, or descriptor object).
+- `group?: string | null` — Optional logical file group (for example, `'user:avatar'`).
+
+**Returns:** `Promise<string | undefined>` — Stored non-empty file URL/identifier, or `undefined`.
+
+```typescript
+import { CmsFile } from '@dxtmisha/cms-api'
+
+const storedPath = await CmsFile.add(avatarBlob, 'user:avatar')
+```
+
+#### `CmsFile.remove`
+
+Removes a stored file via the configured `removeListener`. Does nothing and returns `false` when no listener is configured or the `file` argument is empty (`null`, `undefined`, or `''`).
+
+**Parameters:**
+- `file?: unknown` — File identifier, path, or descriptor.
+- `group?: string | null` — Optional logical file group (for example, `'user:avatar'`).
+
+**Returns:** `Promise<boolean>` — `true` if removal succeeded (or if `removeListener` returned `undefined` / `void`), otherwise `false`.
+
+```typescript
+import { CmsFile } from '@dxtmisha/cms-api'
+
+const isRemoved = await CmsFile.remove('avatars/user-1.png', 'user:avatar')
+```
+
+## Types
+
+### `CmsFileValue`
+- `Blob | File | ArrayBuffer | ArrayBufferView | string | Record<string, unknown>` — Supported file input payload for `CmsFile.add`.
+
+### `CmsFileAddListener`
+- `(file: CmsFileValue, group?: string) => Promise<string | null | undefined> | string | null | undefined` — Custom callback signature for uploading or saving a file.
+
+### `CmsFileGetListener`
+- `(file: unknown, group?: string) => Promise<string | null | undefined> | string | null | undefined` — Custom callback signature for resolving a file URL or path.
+
+### `CmsFileRemoveListener`
+- `(file: unknown, group?: string) => Promise<boolean | null | void> | boolean | null | void` — Custom callback signature for deleting a stored file.

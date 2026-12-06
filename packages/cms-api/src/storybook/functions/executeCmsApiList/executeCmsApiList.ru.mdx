@@ -1,0 +1,46 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/executeCmsApiList - Типовой список с пагинацией API'/>
+
+# `executeCmsApiList`
+
+Выполняет типовой API-сценарий получения списка сущностей CMS внутри обёртки `executeCmsApi()`. Создаёт менеджер списка через `callback(databaseInstance)`, применяет `limit`, `offset`, `search`, `systemStatus` и `orderBy`, пересчитывает смещение через `setPage()` только при `options.page !== undefined` (сохраняя явный `offset` в остальных случаях), при необходимости вызывает хук `prepare(manager, options)` и возвращает `manager.toJSONList()`.
+
+**Параметры:**
+- `callback: (databaseInstance?: CmsDbInstance) => TManager` — фабрика, возвращающая новый экземпляр менеджера списка.
+- `options: TOptions = {} as TOptions` — необязательные параметры фильтрации, поиска, сортировки и пагинации:
+  - `search?: string` — поисковый запрос без учёта регистра.
+  - `systemStatus?: CmsSystemStatus` — фильтр по системному статусу (`'active'`, `'blocked'` или `'deleted'`).
+  - `page?: number` — номер страницы, начиная с 1 (перезаписывает `offset`, если передан).
+  - `limit?: number` — максимальное количество записей на странице.
+  - `offset?: number` — количество пропускаемых записей.
+  - `orderBy?: SQL | readonly (SQL | undefined)[]` — SQL-выражение или список выражений сортировки `ORDER BY`.
+- `prepare?: (manager: TManager, options: TOptions) => Promise<void> | void` — необязательный синхронный или асинхронный хук для донастройки специфичных фильтров перед сериализацией.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра БД CMS (если не указан, конструктор менеджера использует глобальный `useCmsDb().cmsDbInstance`).
+
+### Ограничения дженериков (Generic Constraints)
+- `TManager extends CmsDbListSystemStatusAbstract` — класс менеджера списка с поддержкой `limit`, `offset`, `page`, `search`, `systemStatus` и `orderBy`.
+- `TOptions extends ExecuteCmsApiListOptions = ExecuteCmsApiListOptions` — интерфейс параметров, расширяющий `ExecuteCmsApiListOptions`.
+- `TResult = Awaited<ReturnType<TManager['toJSONList']>>` — структура постраничного ответа `{ items, meta }`.
+
+**Возвращает:** `Promise<CmsApiResponse<TResult>>` — размеченное объединение `CmsApiSuccessResponse<TResult>` (`{ items, meta }`) либо `CmsApiErrorResponse`.
+
+## Примеры
+
+```typescript
+import { CmsCreatedOriginManager, CmsSystemStatus, executeCmsApiList } from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiList(
+  database => new CmsCreatedOriginManager(database),
+  {
+    search: 'admin',
+    systemStatus: CmsSystemStatus.active,
+    page: 1,
+    limit: 20
+  }
+)
+
+if (result.status === 'success') {
+  console.log(result.data.items, result.data.meta.total)
+}
+```
