@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.9.0] - 2026-12-07
+
+### Added
+- **`PropertiesFile` Gzip Utilities**: Added `PropertiesFile.writeGzip` and `PropertiesFile.copyGunzip` (`src/classes/Properties/PropertiesFile.ts`) along with gzip artifact filename constants `UI_FILE_AI_PROMPT_SCREENSHOT_CODE_GZ` and `UI_FILE_AI_PROMPT_SCREENSHOT_STYLES_GZ` (`src/config.ts`).
+
+### Changed
+- **Screenshot Capture & Artifact Compression**: Updated `DesignScreenshot` (`src/classes/Design/DesignScreenshot.ts`) to capture at width `1080` and quality `60` and store HTML/CSS as `.html.gz` / `.css.gz`; updated `BrowserItem` (`src/classes/BrowserItem.ts`) `getBody()` and `getStyles()` to compress extracted HTML and deduplicate/minify CSS; and updated `LibraryAiPromptScreenshot` (`src/classes/Library/LibraryAiPromptScreenshot.ts`) to decompress gzipped artifacts, with updated unit tests (`BrowserItem.test.ts`, `PropertiesFile.test.ts`, `LibraryAiPromptScreenshot.test.ts`).
+- **Dependencies**:
+  - Updated `dependencies`: `@dxtmisha/functional` (`>=2.7.0`) and `@dxtmisha/functional-basic` (`>=2.4.0`).
+  - Updated `peerDependencies`: `@dxtmisha/wiki` (`>=1.6.0`).
+
 ## [1.8.2] - 2026-12-03
 
 ### Changed

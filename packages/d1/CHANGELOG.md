@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.120.0] - 2026-12-07
+
+### Added
+- **`D1CarouselPaginationItem` Component**: Added `D1CarouselPaginationItem` UI component (`src/components/Ui/CarouselPaginationItem/`), AI wiki view (`D1CarouselPaginationItemAiWiki.vue`), Storybook stories, MDX documentation, visual test cases (`ai-tests/D1CarouselPaginationItem/`), and `./D1CarouselPaginationItem` package export (`src/library/D1CarouselPaginationItem.ts`, `src/library/design.ts`, `src/library/ai-list.wiki.ts`).
+
+### Changed
+- **Component Synchronization, Tokens & Visual Tests**: Updated `D1CarouselPagination` (migrated item tokens to `D1CarouselPaginationItem`), `D1ClockDial`, `D1ClockPeriod`, `D1ClientOnly`, `D1ComponentOutlet`, `D1Container`, `D1CropArea`, `D1InputPhoneDialCode`, generated design tokens (`src/styles/Ui/list.json`, `src/styles/Ui/properties.scss`), Storybook stories/MDX docs, `ai-screenshot/` assets, and visual test cases/reports across `ai-tests/` (including `TC-BND-003` for `D1Arrow` and `TC-VIS-002` for `D1Tooltip`).
+- **Types & AI Definitions**: Regenerated UI build output, library exports (`src/library/types.ts`), and AI type definitions (`ai-types-list/`).
+- **Dependencies**: Updated `@dxtmisha/constructor` (`>=2.3.0`), `@dxtmisha/functional` (`>=2.7.0`), and `@dxtmisha/functional-basic` (`>=2.4.0`).
+
 ## [0.119.2] - 2026-12-03
 
 ### Changed

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.4.0] - 2026-12-07
+
+### Added
+- **`isEmpty`**: Added and exported `isEmpty` (`src/functions/isEmpty.ts`) utility function along with unit tests (`src/functions/__tests__/isEmpty.test.ts`) and trilingual (`en`, `ru`, `vi`) Storybook MDX documentation (`src/storybook/functions/isEmpty/`).
+
+### Changed
+- **Types**: Regenerated `src/library.ts`, build artifacts, and AI type definitions (`ai-types-list/`).
+
 ## [2.3.0] - 2026-12-03
 
 ### Added

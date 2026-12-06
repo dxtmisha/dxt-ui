@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.3.0] - 2026-12-07
+
+### Added
+- **`CarouselPaginationItem` Component**: Added `CarouselPaginationItem` constructor (`src/constructors/CarouselPaginationItem/`), `CarouselPaginationItemInclude`, styles, properties, unit/SSR tests, and exported `./CarouselPaginationItem` (`src/library/carouselPaginationItem.ts`, `package.json`).
+- **`ProgressVisible` & `SkeletonVisible`**: Added `ProgressVisible` (`src/constructors/Progress/ProgressVisible.ts`) and `SkeletonVisible` (`src/constructors/Skeleton/SkeletonVisible.ts`) visibility managers along with unit test suites.
+
+### Changed
+- **Constructor Audits & Lifecycle Updates**: Audited and updated `Anchor`, `CarouselPagination` (migrated item tokens to `CarouselPaginationItem`), `ClientOnly`, `ClockDial`, `ClockPeriod`, `Collage`, `CropArea`, `DraggableWrapper`, `Form`, `HorizontalScroll`, `Image`, `InputCodeItem`, `InputFileItem`, `InputImage`, `InputSearch`, `List`, `Mask`, `MotionAxis`, `MotionFlip`, `MotionTransform`, `Pagination`, `Progress`, `Skeleton`, `Snackbar`, `TableHeaderItem`, `TabsNavigation`, `TextareaAutosize`, `Tooltip`, and `Window`, along with lifecycle updates via `DesignLifecycleDelayAbstract`, expanded unit/SSR tests, and `TextInclude` MDX docs.
+- **Types & AI Definitions**: Regenerated library exports, constructor definitions, build output, and AI type definitions (`ai-types-list/`).
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.7.0`) and `@dxtmisha/functional-basic` (`>=2.4.0`).
+
+### Fixed
+- **`ArrowElement.getRectUnscaled`**: Compensated ancestor CSS `transform`/`scale` in `ArrowElement` and `ArrowParent` (`src/constructors/Arrow/`) so arrow positioning and clip-path coordinates remain accurate during scale transitions, with unit test coverage (`ArrowElement.test.ts`, `ArrowParent.test.ts`, `ArrowPosition.test.ts`).
+- **`InputPhoneDialCode` Defaults**: Explicit `modelSelected: undefined` default in `src/constructors/InputPhoneDialCode/props.ts` to prevent Vue Boolean-union coercion.
+
 ## [2.2.1] - 2026-12-04
 
 ### Changed

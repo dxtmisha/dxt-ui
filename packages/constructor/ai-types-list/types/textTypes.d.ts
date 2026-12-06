@@ -1,6 +1,7 @@
-// md5:48f3393dc7c47d2f4b9ce68e1a8d4cda true
+// md5:44170403cc2f31c6a2a0406221b4520a true
 export type TextValue = string | (() => string) | undefined;
-export type TextIndex = 'actions' | 'am' | 'breadcrumb' | 'cancel' | 'change' | 'characterLimit' | 'characterRemaining' | 'close' | 'copiedClipboard' | 'crop' | 'decrement' | 'delete' | 'deleteConfirm' | 'dropzone' | 'edit' | 'entriesMatch' | 'error' | 'first' | 'hide' | 'increment' | 'info' | 'invalidPhone' | 'last' | 'loading' | 'loadingFile' | 'max' | 'min' | 'more' | 'morePrev' | 'next' | 'notFound' | 'notifications' | 'ok' | 'page' | 'pagination' | 'pm' | 'previous' | 'retry' | 'rowsPerPage' | 'search' | 'show' | 'symbol' | 'uploadSuccess' | string;
+/** Standard text key identifiers for localization. @keywords text-keys, i18n, localization */
+export type TextIndex = 'actions' | 'am' | 'breadcrumb' | 'cancel' | 'change' | 'characterLimit' | 'characterRemaining' | 'close' | 'copiedClipboard' | 'crop' | 'decrement' | 'delete' | 'deleteConfirm' | 'dropzone' | 'edit' | 'entriesMatch' | 'error' | 'first' | 'hide' | 'increment' | 'info' | 'invalidPhone' | 'last' | 'loading' | 'loadingFile' | 'max' | 'min' | 'more' | 'morePrev' | 'next' | 'notFound' | 'notifications' | 'ok' | 'page' | 'pagination' | 'pm' | 'previous' | 'retry' | 'rowsPerPage' | 'search' | 'show' | 'slide' | 'symbol' | 'uploadSuccess' | string;
 export type TextList = Record<TextIndex, TextValue>;
 export type TextActionsPropsInclude = {
   textActions?: TextValue;
@@ -125,53 +126,14 @@ export type TextSearchPropsInclude = {
 export type TextShowPropsInclude = {
   textShow?: TextValue;
 };
+export type TextSlidePropsInclude = {
+  textSlide?: TextValue;
+};
 export type TextSymbolPropsInclude = {
   textSymbol?: TextValue;
 };
 export type TextUploadSuccessPropsInclude = {
   textUploadSuccess?: TextValue;
 };
-/** Composite interface containing all localized text configuration properties @keywords localization, i18n, props */
-export type TextAllPropsInclude = TextActionsPropsInclude &
-  TextAmPropsInclude &
-  TextBreadcrumbPropsInclude &
-  TextCancelPropsInclude &
-  TextChangePropsInclude &
-  TextCharacterLimitPropsInclude &
-  TextCharacterRemainingPropsInclude &
-  TextClosePropsInclude &
-  TextCopiedClipboardPropsInclude &
-  TextCropPropsInclude &
-  TextDecrementPropsInclude &
-  TextDeletePropsInclude &
-  TextDeleteConfirmPropsInclude &
-  TextDropzonePropsInclude &
-  TextEditPropsInclude &
-  TextEntriesMatchPropsInclude &
-  TextErrorPropsInclude &
-  TextFirstPropsInclude &
-  TextHidePropsInclude &
-  TextIncrementPropsInclude &
-  TextInfoPropsInclude &
-  TextInvalidPhonePropsInclude &
-  TextLastPropsInclude &
-  TextLoadingPropsInclude &
-  TextLoadingFilePropsInclude &
-  TextMaxPropsInclude &
-  TextMinPropsInclude &
-  TextMorePropsInclude &
-  TextMorePrevPropsInclude &
-  TextNextPropsInclude &
-  TextNotFoundPropsInclude &
-  TextNotificationsPropsInclude &
-  TextOkPropsInclude &
-  TextPagePropsInclude &
-  TextPaginationPropsInclude &
-  TextPmPropsInclude &
-  TextPreviousPropsInclude &
-  TextRetryPropsInclude &
-  TextRowsPerPagePropsInclude &
-  TextSearchPropsInclude &
-  TextShowPropsInclude &
-  TextSymbolPropsInclude &
-  TextUploadSuccessPropsInclude;
+/** Composite type containing all available text property mixins. @keywords text-props, i18n, localization */
+export type TextAllPropsInclude = TextActionsPropsInclude & TextAmPropsInclude & TextBreadcrumbPropsInclude & TextCancelPropsInclude & TextChangePropsInclude & TextCharacterLimitPropsInclude & TextCharacterRemainingPropsInclude & TextClosePropsInclude & TextCopiedClipboardPropsInclude & TextCropPropsInclude & TextDecrementPropsInclude & TextDeletePropsInclude & TextDeleteConfirmPropsInclude & TextDropzonePropsInclude & TextEditPropsInclude & TextEntriesMatchPropsInclude & TextErrorPropsInclude & TextFirstPropsInclude & TextHidePropsInclude & TextIncrementPropsInclude & TextInfoPropsInclude & TextInvalidPhonePropsInclude & TextLastPropsInclude & TextLoadingPropsInclude & TextLoadingFilePropsInclude & TextMaxPropsInclude & TextMinPropsInclude & TextMorePropsInclude & TextMorePrevPropsInclude & TextNextPropsInclude & TextNotFoundPropsInclude & TextNotificationsPropsInclude & TextOkPropsInclude & TextPagePropsInclude & TextPaginationPropsInclude & TextPmPropsInclude & TextPreviousPropsInclude & TextRetryPropsInclude & TextRowsPerPagePropsInclude & TextSearchPropsInclude & TextShowPropsInclude & TextSlidePropsInclude & TextSymbolPropsInclude & TextUploadSuccessPropsInclude;

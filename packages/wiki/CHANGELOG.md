@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.6.0] - 2026-12-07
+
+### Added
+- **`CarouselPaginationItem` Wiki & MDX Documentation**: Added `wikiDescriptionsCarouselPaginationItem.ts`, `wikiCarouselPaginationItem.ts`, and bilingual (`en`, `ru`) MDX documentation (`src/media/mdx/CarouselPaginationItem/`), and registered them in `wikiDescriptions.ts`, `wiki.ts`, and `wikiMdx.ts`.
+
+### Changed
+- **Component Descriptions, Props & MDX Synchronization**: Updated wiki descriptions, property descriptors, and bilingual MDX pages across `CarouselPagination`, `ClientOnly`, `ClockPeriod`, `ComponentOutlet`, `Container`, `CropArea`, `TabsNavigation`, and audited prop modules (`src/media/props/`).
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.7.0`) and `@dxtmisha/functional-basic` (`>=2.4.0`).
+
 ## [1.5.0] - 2026-12-03
 
 ### Added

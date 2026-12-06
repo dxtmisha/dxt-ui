@@ -1,4 +1,4 @@
-// md5:2866e5cd7800ac5d3bfb61657613628d true
+// md5:914a38ad8c7363845febe16571ad55d4 true
 import type { ApiFetch, ConstrBind, ListRecord, ListSelectedList, NormalOrPromise } from '@dxtmisha/functional';
 
 export type MenuPropsToken = {
@@ -7,59 +7,60 @@ export type MenuPropsToken = {
 };
 
 export type MenuPropsBasic<List extends ListPropsBasic = ListPropsBasic, ListItem extends ListItemPropsBasic = ListItemPropsBasic, Bars extends BarsPropsBasic = BarsPropsBasic, Window extends WindowPropsBasic = WindowPropsBasic> = BarsPropsInclude<Bars> & WindowPropsInclude<Window> & ModelPropsSelected & ListItemLazyPropsInclude & {
-    /** Selected items list. */
+    /** Selected item identifiers or values. */
     selected?: ListSelectedList;
     /** Whether to hide the list. */
     hideList?: boolean;
-    /** Data list items. */
+    /** Data record list. */
     list?: ListRecord<ListItem>;
-    /** Threshold for enabling lite rendering mode. */
+    /** Threshold count for enabling lite mode. */
     liteThreshold?: number;
-    /** Search query string to highlight. */
+    /** Search string for text highlighting. */
     highlight?: string;
-    /** Minimum search length to start highlighting. */
+    /** Minimum search text length to begin highlighting. */
     highlightLengthStart?: number;
-    /** Whether to display the search input. */
+    /** Whether to display the search input field. */
     showSearch?: boolean;
-    /** Enables item filtering mode. */
+    /** Whether filtering mode is enabled. */
     filterMode?: boolean;
-    /** AJAX endpoint URL or fetch function for items. */
+    /** AJAX endpoint or function returning list items. */
     ajax?: string | (() => NormalOrPromise<ListRecord<ListItem>>);
-    /** Fetch request handler function. */
+    /** Fetch handler instance for network requests. */
     request?: ApiFetch;
-    /** Whether to cache fetched data. */
+    /** Whether to cache fetched results. */
     cache?: boolean;
-    /** Field key for the label in data objects. */
+    /** Property key for item label display. */
     keyLabel?: string;
-    /** Field key for the value in data objects. */
+    /** Property key for item value resolution. */
     keyValue?: string;
-    /** Maximum number of displayed items. */
+    /** Maximum item display limit. */
     max?: string | number;
-    /** HTML tag for the menu item component. */
+    /** HTML tag name for rendered menu items. */
     tag?: ListItemProps['tag'];
-    /** Navigation step count. */
+    /** Navigation scroll or jump step size. */
     step?: string | number;
-    /** Item selection visual style. */
+    /** Visual style applied to selection. */
     selectionStyle?: ListItem['selectionStyle'];
-    /** Additional attributes for the List component. */
+    /** Additional bound attributes for the list container. */
     listAttrs?: ConstrBind<List>;
-    /** Additional attributes for list item components. */
+    /** Additional bound attributes for individual list items. */
     itemAttrs?: ConstrBind<ListItem>;
-    /** ARIA role for the list container. */
+    /** ARIA accessibility role for the list container. */
     roleList?: RoleType;
-    /** ARIA role for list items. */
+    /** ARIA accessibility role for individual items. */
     roleItem?: RoleType;
-    /** Determines selection matching by item value. */
+    /** Whether selection matches item by value instead of key. */
     isSelectedByValue?: boolean;
-    /** Whether the menu is embedded inline. */
+    /** Whether menu renders in embedded mode without popup window. */
     embedded?: boolean;
 };
 
-/** Menu component properties. @keywords menu props */
 export type MenuProps = MenuPropsBasic & MenuPropsToken;
 
-/** Default configuration values for Menu component properties. @keywords menu defaults options */
+/** Default property values for the menu component. @keywords menu, defaults */
 export declare const defaultsMenu: {
+    modelSelected: undefined;
+    selected: undefined;
     liteThreshold: number;
     barsHide: boolean;
     barsBackHide: boolean;

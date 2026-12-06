@@ -1,37 +1,33 @@
-// md5:7b452b9351a264335ef74d788b79ad9b true
-import type { ConstrBind, ConstrClass, ConstrStyles, NumberOrString } from '@dxtmisha/functional';
-/** Pagination bullet item state and attributes. @keywords carousel, pagination, bullet */
-export type CarouselPaginationItem = {
-    index: number;
-    selected: boolean;
-    scale?: number;
-    style?: ConstrStyles;
-    tabindex?: number;
-    aria?: AriaList;
-    binds?: CarouselPaginationItemBinds;
+// md5:02cc9b0c303157259801d0c1a7193ee5 true
+import type { ConstrBind } from '@dxtmisha/functional';
+
+/** Visible window boundaries for dynamic pagination bullets. @keywords pagination, window, bullets */
+export type CarouselPaginationWindow = {
+  /** 1-based start index of the visible window. */
+  windowStart: number;
+  /** 1-based end index of the visible window. */
+  windowEnd: number;
 };
-/** Element bindings for a pagination bullet button. @keywords carousel, pagination, button, binds */
-export type CarouselPaginationItemBinds = AriaList & {
-    'key'?: number | string;
-    'type'?: string;
-    'data-index'?: number;
-    'class'?: ConstrClass;
-    'style'?: ConstrStyles;
-    'tabindex'?: NumberOrString;
-    'onClick'?: (event: MouseEvent) => void;
-};
+
+/** Binding attributes for fraction pagination element. @keywords fraction, pagination, binds */
 export type CarouselPaginationFractionBinds = AriaList & {
-    key?: string;
-    class?: string;
+  key?: string;
+  class?: string;
 };
+
+/** Binding attributes for progress bar pagination element. @keywords progress, pagination, binds */
 export type CarouselPaginationProgressBinds = AriaList & {
-    key?: string;
-    class?: string;
+  key?: string;
+  class?: string;
 };
+
+/** Dependency registration type for parent components. @keywords include, registration, component */
 export type CarouselPaginationComponentInclude = {
-    carouselPagination?: object;
+  carouselPagination?: object;
 };
-/** CarouselPagination attributes for parent component props. @keywords carousel, pagination, props */
+
+/** Props for embedding CarouselPagination attributes inside parent components. @keywords props, include, carousel pagination */
 export type CarouselPaginationPropsInclude<CarouselPagination extends CarouselPaginationPropsBasic = CarouselPaginationPropsBasic> = {
-    carouselPaginationAttrs?: ConstrBind<CarouselPagination>;
+  /** Attributes forwarded to CarouselPagination. */
+  carouselPaginationAttrs?: ConstrBind<CarouselPagination>;
 };

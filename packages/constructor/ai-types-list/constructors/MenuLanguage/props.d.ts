@@ -1,11 +1,13 @@
-// md5:132fdf37c9b18edac6612afd0d0defa7 true
+// md5:beacaa518ae1836f3f704f6a5e8a0fc2 true
 type MenuLanguagePropsToken = {};
 export type MenuLanguagePropsBasic<Menu extends MenuPropsBasic = MenuPropsBasic> = MenuCountryPropsBasic<Menu>;
 export type MenuLanguageProps = MenuLanguagePropsBasic & MenuLanguagePropsToken;
-/** Default properties for MenuLanguage. @keywords menu, language, defaults */
+/** Default property values for MenuLanguage. @keywords menu, language, defaults */
 export declare const defaultsMenuLanguage: {
-    isSelectedByValue: boolean;
-    highlightLengthStart: number;
-    showSearch: boolean;
-    filterMode: boolean;
+  modelSelected: undefined;
+  selected: undefined;
+  isSelectedByValue: boolean;
+  highlightLengthStart: number;
+  showSearch: boolean;
+  filterMode: boolean;
 };

@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.0] - 2026-12-07
+
+### Added
+- **`DesignLifecycleDelayAbstract`**: Added abstract delay lifecycle class (`src/classes/design/DesignLifecycleDelayAbstract.ts`) with unit tests (`DesignLifecycleDelayAbstract.test.ts`) and trilingual (`en`, `ru`, `vi`) Storybook MDX documentation.
+- **`setRefChanged`**: Added and exported `setRefChanged` (`src/functions/ref/setRefChanged.ts`) helper with unit tests (`setRefChanged.test.ts`) and trilingual (`en`, `ru`, `vi`) Storybook MDX documentation.
+
+### Changed
+- **`DesignLifecycleAbstract`**: Updated lifecycle abstraction (`src/classes/design/DesignLifecycleAbstract.ts`).
+- **Types**: Regenerated `src/library.ts`, build artifacts, and AI type definitions (`ai-types-list/`).
+- **Dependencies**: Updated `@dxtmisha/functional-basic` (`>=2.4.0`).
+
 ## [2.6.0] - 2026-12-03
 
 ### Added

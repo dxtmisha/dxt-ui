@@ -1,4 +1,4 @@
-// md5:143079c41de0ad249f4d0c66f4d9345d true
+// md5:ff3fc3855793596521c68042722a8fb1 true
 import type { ConstrBind } from '@dxtmisha/functional';
 
 type CheckboxPropsToken = {
@@ -10,8 +10,7 @@ type CheckboxPropsToken = {
     focus?: boolean;
     disabled?: boolean;
 };
-
-/** Basic properties for Checkbox component. @keywords checkbox, props */
+/** Base properties for the Checkbox component. @keywords checkbox, props */
 export type CheckboxPropsBasic<Image extends ImagePropsBasic = ImagePropsBasic, FieldMessage extends FieldMessagePropsBasic = FieldMessagePropsBasic, FieldCounter extends FieldCounterPropsBasic = FieldCounterPropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic> = LabelProps & DescriptionProps & FieldMessagePropsInclude<FieldMessage, FieldCounter> & FieldInputCheckProps & ProgressPropsInclude<Progress> & EnabledProps & ModelProps<boolean> & ModelPropsSelected & SkeletonPropsInclude & {
     /** Selected value for variant matching. */
     selected?: string;
@@ -20,15 +19,13 @@ export type CheckboxPropsBasic<Image extends ImagePropsBasic = ImagePropsBasic, 
     /** Icon for the indeterminate state. */
     iconIndeterminate?: string | ConstrBind<Image> | null;
 };
-
-/** Properties for Checkbox component. @keywords checkbox, props */
 export type CheckboxProps = CheckboxPropsBasic & CheckboxPropsToken;
-
-/** Default property values for Checkbox component. @keywords checkbox, defaults */
+/** Default properties for Checkbox. @keywords checkbox, defaults */
 export declare const defaultsCheckbox: {
     block: boolean;
     itemCenter: boolean;
     modelValue: undefined;
+    value: undefined;
     valueVariant: undefined;
     valueVariantHide: string;
 };

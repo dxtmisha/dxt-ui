@@ -1,29 +1,35 @@
-// md5:157f30ad5c273c69d1bc6d4c8fcfb3e7 true
+// md5:cbcae86773439d57a46a2e58769743a6 true
 import type { ListSelectedList } from '@dxtmisha/functional';
+
 type MenuCountryPropsToken = {};
-/** Basic properties for MenuCountry component. @keywords menu, country, props */
+
+/** Basic properties for the MenuCountry component. @keywords menu, country, props */
 export type MenuCountryPropsBasic<Menu extends MenuPropsBasic = MenuPropsBasic> = MenuPropsInclude<Menu> & ModelPropsSelected<ListSelectedList> & {
-    /** Selected item list */
+    /** List of selected items. */
     selected?: ListSelectedList;
-    /** Filter countries by ISO 3166-1 alpha-2 codes */
+    /** Filter countries by ISO 3166-1 alpha-2 codes. */
     list?: string[];
-    /** Whether to display the phone code */
+    /** Whether to show the phone code. */
     showPhoneCode?: boolean;
-    /** Minimum query length to trigger search highlighting */
+    /** Starting length for search highlighting. */
     highlightLengthStart?: number;
-    /** Whether to display the search input */
+    /** Whether to show the search input. */
     showSearch?: boolean;
-    /** Whether filter mode is enabled */
+    /** Whether to enable filtering mode. */
     filterMode?: boolean;
-    /** Whether selection is determined by value */
+    /** Whether selection is determined by value. */
     isSelectedByValue?: boolean;
-    /** Display language code */
+    /** Representation language. */
     language?: string;
 };
+
 /** MenuCountry component properties. @keywords menu, country, props */
 export type MenuCountryProps = MenuCountryPropsBasic & MenuCountryPropsToken;
+
 /** Default property values for MenuCountry. @keywords menu, country, defaults */
 export declare const defaultsMenuCountry: {
+    modelSelected: undefined;
+    selected: undefined;
     isSelectedByValue: boolean;
     highlightLengthStart: number;
     showSearch: boolean;

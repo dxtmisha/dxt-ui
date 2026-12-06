@@ -1,21 +1,16 @@
-// md5:0460fc94829ab9287e37283fe5131647 true
+// md5:9b046ac6af4458c019033ff1ab54d1de true
 import { type CarouselPaginationPropsBasic } from '@dxtmisha/constructor/CarouselPagination';
-
 export declare const propsValues: {
     type: string[];
     palette: string[];
 };
-
 type PropsToken = {
-    type?: 'bullets' | 'dots' | 'lines' | 'fraction' | 'progressbar';
+    type?: 'bullet' | 'dot' | 'line' | 'fraction' | 'progressbar';
     vertical?: boolean;
     dynamic?: boolean;
-    control?: boolean;
     palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
 };
-
-/** Carousel pagination incoming properties @keywords carousel, pagination, props */
-export type CarouselPaginationProps = CarouselPaginationPropsBasic & PropsToken;
-
-/** Default property values @keywords carousel, pagination, defaults */
+/** Carousel pagination properties contract. @keywords carousel, pagination, props */
+export type CarouselPaginationProps = CarouselPaginationPropsBasic<CarouselPaginationItemProps> & PropsToken;
+/** Default property values for carousel pagination. @keywords defaults, carousel, pagination */
 export declare const defaults: object;

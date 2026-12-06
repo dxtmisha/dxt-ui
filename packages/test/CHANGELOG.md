@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.0] - 2026-12-07
+
+### Added
+- **`useWikiPropsHide`**: Added `isHiddenComponent` and `addHiddenComponent` methods to track and query hidden AI wiki components (`src/composables/useWikiPropsHide.ts`).
+
+### Changed
+- **AI Wiki Layout & Visibility (`DxtTestWiki*`)**: Registered `ai.hide` components via `addHiddenComponent`, guarded the property list block with `list.length > 0`, and updated `.dxt-test-wiki__props` layout with `dxt.flexStretchY` (`DxtTestWiki.vue`); filtered hidden components in `DxtTestWikiAnchor.vue`; changed `.dxt-test-wiki-demo--compact` width to `max-content` (`DxtTestWikiDemo.vue`); and refined hidden property display in `DxtTestWikiPropItem.vue`.
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.7.0`), `@dxtmisha/functional-basic` (`>=2.4.0`), and `@dxtmisha/wiki` (`>=1.6.0`).
+
 ## [0.1.12] - 2026-12-03
 
 ### Changed
