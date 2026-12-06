@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsAuthSessionList - List Active User Sessions'/>
+
+# `apiCmsAuthSessionList`
+
+Authenticates the caller via `CmsAuth.authenticate()` and returns the list of active (non-revoked, non-expired) public sessions belonging to that user via `CmsAuth.getActiveSessions()`. Each item excludes `tokenHash` and marks the caller's own active session with `isCurrent: true`.
+
+**Parameters:**
+- `options: CmsAuthResolveOptions = {}` — Optional session resolution and touch settings:
+  - `token?: string | null` — Optional explicit opaque session token overriding `CookieStorage`.
+  - `skipTouch?: boolean` — Whether to skip extending sliding session expiration on this request (defaults to `false`).
+- `authConfig?: CmsAuthConfig` — Optional `CmsAuth` configuration overrides.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager.
+
+**Returns:** `Promise<CmsApiResponse<CmsSessionPublicItem[]>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<CmsSessionPublicItem[]>` (`{ status: 'success', data }`) containing active public sessions with `isCurrent: boolean`.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) with `unauthorized` if not authenticated.
+
+## Examples
+
+```typescript
+import { apiCmsAuthSessionList } from '@dxtmisha/cms-api'
+
+const result = await apiCmsAuthSessionList()
+
+if (result.status === 'success') {
+  console.log(result.data.map(item => ({ id: item.id, isCurrent: item.isCurrent })))
+}
+```

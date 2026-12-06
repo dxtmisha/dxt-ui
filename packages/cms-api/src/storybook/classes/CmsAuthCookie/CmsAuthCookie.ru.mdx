@@ -1,0 +1,89 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsAuthCookie - Транспорт cookie сессии'/>
+
+# Класс CmsAuthCookie
+
+Класс `CmsAuthCookie` — это **независимый от фреймворка транспорт HTTP-cookie сессии** в `@dxtmisha/cms-api` поверх `CookieStorage` из `@dxtmisha/functional-basic`. Он инкапсулирует чтение, запись и удаление непрозрачных токенов сессии CMS, применяя безопасные атрибуты по умолчанию (`httpOnly: true`, `secure: true`, `sameSite: 'lax'`, `path: '/'`) и защищая настройки от перезаписи `undefined` и prototype pollution.
+
+## Ключевые особенности
+
+- **Безопасные атрибуты по умолчанию** — автоматически выставляет `httpOnly: true`, `secure: true`, `sameSite: 'lax'` и `path: '/'`, если они не переопределены явно.
+- **Недеструктивное слияние и изоляция** — удаляет `undefined`-свойства, поле `age` и ключи prototype pollution (`__proto__`, `constructor`, `prototype`) в конструкторе и возвращает новый объект `CookieOptions` при каждом вызове `getOptions()`.
+- **Явный токен и очистка пробелов** — `getToken()` отдаёт приоритет непустому явному токену и при его отсутствии обращается к `CookieStorage.get()`.
+- **Готовность к SSR и любым серверным фреймворкам** — делегирует сериализацию и разбор cookie в `CookieStorage`, одинаково работая в Nitro/H3, Express, Fastify, Hono и браузерном окружении.
+
+## Конструктор
+
+```typescript
+new CmsAuthCookie(
+  cookieName?: string | null,
+  cookieOptions?: Omit<CookieOptions, 'age'> | null
+)
+```
+
+**Параметры:**
+- `cookieName?: string | null` — необязательное имя cookie сессии (обрезается от пробелов; по умолчанию `CMS_AUTH_DEFAULT_COOKIE_NAME` = `'cms_session'`).
+- `cookieOptions?: Omit<CookieOptions, 'age'> | null` — необязательные базовые атрибуты `CookieStorage`, объединяемые поверх безопасных значений по умолчанию.
+
+## Константы
+
+- `CMS_AUTH_DEFAULT_COOKIE_NAME = 'cms_session'` — имя HTTP-cookie сессии по умолчанию, применяемое при отсутствии, `null` или пустом `cookieName`.
+
+## Методы
+
+### Конфигурация и инспекция
+
+- `getName(): string` — возвращает настроенное имя cookie сессии.
+- `getOptions(ageSeconds?: number): CookieOptions` — возвращает новый нормализованный объект `CookieOptions` с безопасными значениями по умолчанию, базовыми параметрами и опциональным конечным `age` (`Max-Age` в секундах).
+
+### Транспорт токена
+
+#### `getToken`
+
+Читает и очищает от пробелов непрозрачный токен сессии из явного параметра или из `CookieStorage.get()`. Возвращает `undefined`, если оба источника не содержат непустой строки.
+
+**Параметры:**
+- `explicitToken?: unknown` — необязательный явный токен (например, из параметров запроса или заголовка).
+
+**Возвращает:** `string | undefined` — очищенный непустой токен или `undefined`.
+
+```typescript
+import { CmsAuthCookie } from '@dxtmisha/cms-api'
+
+const cookie = new CmsAuthCookie('cms_session')
+const token = cookie.getToken()
+```
+
+#### `set`
+
+Вычисляет безопасное неотрицательное значение `Max-Age` в секундах по `expiresAt` относительно `now` (ограничивая прошедшие и некорректные даты значением `0`) и записывает cookie сессии через `CookieStorage.set()`.
+
+**Параметры:**
+- `rawToken: string` — исходный непрозрачный токен сессии для записи в cookie.
+- `expiresAt: Date` — дата истечения срока действия сессии.
+- `now: Date = new Date()` — текущая опорная дата.
+
+**Возвращает:** `void`
+
+```typescript
+import { CmsAuthCookie } from '@dxtmisha/cms-api'
+
+const cookie = new CmsAuthCookie('dxt_cms_sid', { sameSite: 'strict' })
+const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+
+cookie.set('raw-opaque-token', expiresAt)
+```
+
+#### `clear`
+
+Очищает настроенную cookie сессии через `CookieStorage.remove()`, сохраняя атрибуты `path`, `domain`, `sameSite`, `secure` и `httpOnly` вместе с `Max-Age=-1`.
+
+**Возвращает:** `void`
+
+```typescript
+import { CmsAuthCookie } from '@dxtmisha/cms-api'
+
+const cookie = new CmsAuthCookie()
+cookie.clear()
+```

@@ -1,0 +1,80 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsAuthSession - Жизненный цикл серверной сессии'/>
+
+# Класс CmsAuthSession
+
+Класс `CmsAuthSession` — это **менеджер жизненного цикла серверных сессий** в `@dxtmisha/cms-api`. Он объединяет `CmsAuthCookie`, `CmsAuthToken`, `CmsSessionItem`, `CmsSessionManager` и `CmsUserItem` для создания непрозрачных сессий, их разрешения по cookie или явному токену, скользящего продления (`touch`), получения списка активных устройств, выхода с одного или всех устройств и отзыва сессий с защитой от IDOR.
+
+## Ключевые особенности
+
+- **Создание сессий независимо от пароля** — `create(userItem)` выпускает непрозрачный 256-битный токен и устанавливает `HttpOnly` cookie для любого проверенного `CmsUserItem` (подходит для входа по паролю, OAuth/SSO, Passkeys и 2FA).
+- **Скользящее продление с настраиваемым порогом** — продлевает `expiresAt` и обновляет cookie при достижении `slidingRefreshThresholdMs` (включая `0` для продления при каждом запросе) или пропускает при `slidingExpiration: false` / `skipTouch: true`.
+- **Проверка активности пользователя** — `resolve()` и `authenticate()` проверяют как валидность сессии, так и `userItem.isActive()`, мгновенно отклоняя заблокированные и приостановленные аккаунты.
+- **Защита от IDOR при управлении сессиями** — `revokeSession(userId, sessionId)` проверяет владельца (`notFound` / `forbidden`), а `logoutAll(userId, excludeSessionId?)` поддерживает выход со всех устройств с опциональным сохранением текущей сессии.
+
+## Конструктор
+
+```typescript
+new CmsAuthSession(
+  cookie?: CmsAuthCookie,
+  config?: CmsAuthSessionConfig,
+  databaseInstance?: CmsDbInstance
+)
+```
+
+**Параметры:**
+- `cookie: CmsAuthCookie = new CmsAuthCookie()` — транспорт cookie для чтения, записи и очистки токенов сессии.
+- `config: CmsAuthSessionConfig = {}` — настройки времени жизни (`sessionTtlMs`, по умолчанию 7 дней) и скользящего продления (`slidingExpiration`, `slidingRefreshThresholdMs`).
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS.
+
+## Методы
+
+### Создание и разрешение сессии
+
+#### `create`
+
+Генерирует новый непрозрачный токен через `CmsAuthToken`, сохраняет его SHA-256 хэш в `CmsSessionItem`, при необходимости обновляет `userItem.lastLoginAt`, записывает cookie через `CmsAuthCookie` и возвращает публичные данные аутентификации.
+
+**Параметры:**
+- `userItem: CmsUserItem` — проверенная активная сущность пользователя.
+- `options: CmsAuthSessionCreateOptions = {}` — необязательные `ipAddress`, `userAgent`, `metadata` и флаг `updateLastLogin` (по умолчанию `true`).
+- `now: Date = new Date()` — текущая опорная дата.
+
+**Возвращает:** `Promise<CmsAuthLoginResult>` — созданные `user`, `session` и безопасный JSON `data` (без `tokenHash` и `passwordHash`).
+
+```typescript
+import { CmsAuthCookie, CmsAuthSession } from '@dxtmisha/cms-api'
+
+const sessions = new CmsAuthSession(new CmsAuthCookie('cms_session'))
+const result = await sessions.create(userItem, {
+  ipAddress: '203.0.113.10',
+  userAgent: 'Mozilla/5.0'
+})
+```
+
+#### `resolve`
+
+Разрешает активную аутентифицированную сессию из `CmsAuthCookie` или `options.token`, возвращая `undefined` при её отсутствии, истечении, отзыве или неактивности пользователя. При необходимости продлевает скользящую сессию.
+
+**Параметры:**
+- `options: CmsAuthResolveOptions = {}` — необязательные явный `token` и флаг `skipTouch`.
+
+**Возвращает:** `Promise<CmsAuthAuthenticateResult | undefined>` — результат аутентификации или `undefined`.
+
+#### `authenticate`
+
+Аналогичен `resolve()`, но выбрасывает `cms-auth:unauthorized` через `ErrorCenterThrow`, если действительная активная сессия не найдена.
+
+**Параметры:**
+- `options: CmsAuthResolveOptions = {}` — необязательные явный `token` и флаг `skipTouch`.
+
+**Возвращает:** `Promise<CmsAuthAuthenticateResult>` — аутентифицированные `user`, `session` и публичные JSON-данные `data`.
+
+### Отзыв и инспекция
+
+- `getCookie(): CmsAuthCookie` — возвращает используемый экземпляр `CmsAuthCookie`.
+- `getActiveSessions(userId: number, currentSessionId?: number): Promise<CmsSessionPublicItem[]>` — возвращает активные сессии пользователя `userId` с флагом `isCurrent`.
+- `logout(options?: CmsAuthResolveOptions): Promise<CmsAuthLogoutResult>` — отзывает текущую сессию (если активна) и очищает cookie сессии.
+- `logoutAll(userId: number, excludeSessionId?: unknown): Promise<CmsAuthLogoutAllResult>` — отзывает все активные сессии пользователя `userId`, очищая cookie, если не сохранён валидный `excludeSessionId`.
+- `revokeSession(userId: number, sessionId: number): Promise<boolean>` — отзывает конкретную сессию владельца `userId`, выбрасывая `cms-auth:notFound` или `cms-auth:forbidden` при нарушении прав доступа.

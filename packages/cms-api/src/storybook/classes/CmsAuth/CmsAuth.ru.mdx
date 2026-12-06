@@ -1,0 +1,91 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsAuth - Оркестратор сессионной аутентификации'/>
+
+# Класс CmsAuth
+
+Класс `CmsAuth` — это **независимый от фреймворка серверный оркестратор аутентификации** в `@dxtmisha/cms-api`. Он наследуется от `CmsAuthSession` и объединяет `CmsAuthCookie` и `CmsAuthCredentials`, обеспечивая полный цикл аутентификации Admin UI: проверку учётных данных с защитой от перебора, непрозрачные 256-битные токены сессий (в PostgreSQL хранится только SHA-256 хэш), транспорт `HttpOnly` cookie через `CookieStorage`, скользящее продление, список активных устройств и отзыв сессий с защитой от IDOR.
+
+## Ключевые особенности
+
+- **Наследование от `CmsAuthSession`** — напрямую наследует `create()`, `resolve()`, `authenticate()`, `logout()`, `logoutAll()`, `revokeSession()`, `getActiveSessions()` и `getCookie()` без лишних обёрток.
+- **Глобальная и локальная конфигурация** — поддерживает глобальные настройки через `CmsAuth.init(config)` с недеструктивным слиянием переопределений экземпляра (`undefined` и ключи prototype pollution безопасно фильтруются).
+- **Защита от перебора и timing-атак** — делегирует проверку входа в `CmsAuthCredentials` (`CmsAuthRateLimiter` + выравнивание времени ответа через `DUMMY_PASSWORD_HASH` + проверка активности аккаунта).
+- **Изоморфность для SSR и любых серверных фреймворков** — прозрачно читает и записывает `HttpOnly; Secure; SameSite=Lax` cookies через `CookieStorage.init(...)` в Nitro/H3, Express, Fastify, Hono и Edge-окружениях.
+
+## Конструктор
+
+```typescript
+new CmsAuth(
+  config?: CmsAuthConfig,
+  databaseInstance?: CmsDbInstance
+)
+```
+
+**Параметры:**
+- `config: CmsAuthConfig = {}` — необязательные локальные переопределения конфигурации, недеструктивно объединяемые с глобальными настройками из `CmsAuth.init()`.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS.
+
+## Методы
+
+### Глобальная конфигурация (Static)
+
+- `CmsAuth.init(config?: CmsAuthConfig): typeof CmsAuth` — задаёт глобальные настройки по умолчанию для всех экземпляров `CmsAuth` и функций `apiCmsAuth*`, инициализируя общий `CmsAuthRateLimiter`.
+- `CmsAuth.getDefaultConfig(): CmsAuthConfig` — возвращает клонированную копию глобальной конфигурации по умолчанию (включая `cookieOptions` и `rateLimitOptions`).
+- `CmsAuth.reset(): void` — сбрасывает глобальные настройки и очищает общий ограничитель попыток, маршрутизируя возможные ошибки хранилища в `ErrorCenter`.
+
+### Аутентификация
+
+#### `login`
+
+Проверяет учётные данные пользователя через `CmsAuthCredentials.verify()`, применяет лимиты попыток и проверку статуса аккаунта, создаёт хэшированную сессию в БД через унаследованный `create()`, обновляет `lastLoginAt` и записывает `HttpOnly` cookie сессии.
+
+**Параметры:**
+- `options: CmsAuthLoginOptions` — учётные данные (`identifier`, `password`) и необязательные метаданные клиента (`ipAddress`, `userAgent`, `metadata`).
+
+**Возвращает:** `Promise<CmsAuthLoginResult>` — аутентифицированный `user`, созданная `session` и безопасные публичные JSON-данные `data` (без `passwordHash` и `tokenHash`).
+
+```typescript
+import { CmsAuth } from '@dxtmisha/cms-api'
+
+CmsAuth.init({
+  cookieName: 'dxt_cms_sid',
+  sessionTtlMs: 7 * 24 * 60 * 60 * 1000
+})
+
+const auth = new CmsAuth()
+const result = await auth.login({
+  identifier: 'admin@example.com',
+  password: 'StrongPassword123!',
+  ipAddress: '203.0.113.10',
+  userAgent: 'Mozilla/5.0'
+})
+```
+
+### Инспекция и очистка cookie
+
+- `getCookieName(): string` — возвращает настроенное имя cookie сессии.
+- `getCredentials(): CmsAuthCredentials` — возвращает используемый экземпляр `CmsAuthCredentials`.
+- `clearSessionCookie(): void` — очищает cookie сессии через `CmsAuthCookie.clear()`.
+
+## Унаследованное API (`CmsAuthSession`)
+
+- `create(userItem: CmsUserItem, options?: CmsAuthSessionCreateOptions, now?: Date): Promise<CmsAuthLoginResult>`
+- `resolve(options?: CmsAuthResolveOptions): Promise<CmsAuthAuthenticateResult | undefined>`
+- `authenticate(options?: CmsAuthResolveOptions): Promise<CmsAuthAuthenticateResult>`
+- `logout(options?: CmsAuthResolveOptions): Promise<CmsAuthLogoutResult>`
+- `logoutAll(userId: number, excludeSessionId?: unknown): Promise<CmsAuthLogoutAllResult>`
+- `revokeSession(userId: number, sessionId: number): Promise<boolean>`
+- `getActiveSessions(userId: number, currentSessionId?: number): Promise<CmsSessionPublicItem[]>`
+- `getCookie(): CmsAuthCookie`
+
+## Типы
+
+### `CmsAuthConfig`
+- `cookieName?: string` — имя cookie сессии (по умолчанию `'cms_session'`).
+- `cookieOptions?: Omit<CookieOptions, 'age'>` — базовые атрибуты `CookieStorage` (по умолчанию `httpOnly: true, secure: true, sameSite: 'lax', path: '/'`).
+- `sessionTtlMs?: number` — время жизни сессии в миллисекундах (по умолчанию 7 дней).
+- `slidingExpiration?: boolean` — включает скользящее продление срока жизни при активности (по умолчанию `true`).
+- `slidingRefreshThresholdMs?: number` — минимальный интервал в мс перед продлением в БД (поддерживает `0`, по умолчанию 24 часа).
+- `enableRateLimit?: boolean` — включает ограничение частоты попыток входа (по умолчанию `true`).
+- `rateLimitOptions?: CmsAuthRateLimitOptions` — пользовательские пороги ограничения (`maxAttempts`, `windowMs`, `lockoutMs`, `storageGroup`).

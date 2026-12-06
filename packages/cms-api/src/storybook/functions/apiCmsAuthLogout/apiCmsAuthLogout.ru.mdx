@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/apiCmsAuthLogout - Выход из текущей сессии'/>
+
+# `apiCmsAuthLogout`
+
+Отзывает текущую серверную сессию пользователя, найденную через `CookieStorage` (или по явному параметру `token`), очищает cookie сессии (`Max-Age=-1`) и возвращает стандартный ответ `CmsApiResponse`. Если активной сессии нет или она уже отозвана, cookie всё равно очищается и возвращается `{ revoked: false }`.
+
+**Параметры:**
+- `options: CmsAuthResolveOptions = {}` — необязательные настройки разрешения сессии:
+  - `token?: string | null` — необязательный явный непрозрачный токен сессии (имеет приоритет над `CookieStorage`).
+  - `skipTouch?: boolean` — необязательный флаг (при выходе не используется).
+- `authConfig?: CmsAuthConfig` — необязательные переопределения конфигурации `CmsAuth`.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS.
+
+**Возвращает:** `Promise<CmsApiResponse<ApiCmsAuthLogoutData>>` — размеченное объединение:
+- `CmsApiSuccessResponse<ApiCmsAuthLogoutData>` (`{ status: 'success', data }`), где `data.revoked` равен `true`, если активная сессия была отозвана, иначе `false`.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) при непредвиденной ошибке базы данных.
+
+## Примеры
+
+```typescript
+import { apiCmsAuthLogout } from '@dxtmisha/cms-api'
+
+const result = await apiCmsAuthLogout()
+
+if (result.status === 'success') {
+  console.log(result.data.revoked)
+}
+```

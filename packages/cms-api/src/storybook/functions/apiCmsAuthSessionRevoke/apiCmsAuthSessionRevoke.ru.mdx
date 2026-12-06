@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/apiCmsAuthSessionRevoke - Отзыв конкретной сессии'/>
+
+# `apiCmsAuthSessionRevoke`
+
+Аутентифицирует пользователя (с `skipTouch: true`) и отзывает конкретную принадлежащую ему сессию через `CmsAuth.revokeSession()`, проверяя права владельца для защиты от IDOR. Если пользователь отзывает собственную текущую сессию, cookie сессии автоматически очищается через `CookieStorage`.
+
+**Параметры:**
+- `options: ApiCmsAuthSessionRevokeOptions` — идентификатор целевой сессии и необязательные настройки разрешения:
+  - `sessionId: number` — положительный целый идентификатор отзываемой сессии.
+  - `token?: string | null` — необязательный явный токен сессии (имеет приоритет над `CookieStorage`).
+  - `skipTouch?: boolean` — принудительно устанавливается в `true` перед отзывом.
+- `authConfig?: CmsAuthConfig` — необязательные переопределения конфигурации `CmsAuth`.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS.
+
+**Возвращает:** `Promise<CmsApiResponse<ApiCmsAuthSessionRevokeData>>` — размеченное объединение:
+- `CmsApiSuccessResponse<ApiCmsAuthSessionRevokeData>` (`{ status: 'success', data }`), где `data.revoked` равен `true`, если сессия отозвана сейчас, или `false`, если была отозвана ранее.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) с кодами `unauthorized`, `invalidId`, `notFound` или `forbidden` (попытка отзыва чужой сессии).
+
+## Примеры
+
+```typescript
+import { apiCmsAuthSessionRevoke } from '@dxtmisha/cms-api'
+
+const result = await apiCmsAuthSessionRevoke({ sessionId: 56 })
+
+if (result.status === 'success') {
+  console.log(result.data.revoked)
+}
+```

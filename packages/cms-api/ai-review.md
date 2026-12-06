@@ -16,7 +16,6 @@ CmsDbUserPermissionAbstract
 CmsUserItem
 CmsUserManager
 CmsDbListCreatedOriginAbstract
-CmsVerification
 escapeCmsSearchPattern
 CmsDbListSelectAbstract
 CmsDbListLimitAbstract
@@ -81,3 +80,19 @@ apiCmsRoleDelete
 apiCmsRoleGet
 apiCmsRoleList
 apiCmsRoleUpdate
+CmsVerification
+CmsStorage
+CmsAuthRateLimiter
+CmsAuthToken
+CmsAuthCookie
+CmsAuthCredentials
+CmsSessionItem
+CmsSessionManager
+CmsAuthSession
+CmsAuth
+apiCmsAuthLogin
+apiCmsAuthLogout
+apiCmsAuthLogoutAll
+apiCmsAuthMe
+apiCmsAuthSessionList
+apiCmsAuthSessionRevoke

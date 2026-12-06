@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/apiCmsAuthLogout - Đăng xuất phiên hiện tại'/>
+
+# `apiCmsAuthLogout`
+
+Thu hồi phiên phía máy chủ hiện tại của người dùng được lấy từ `CookieStorage` (hoặc ghi đè qua `token` tường minh), xóa cookie phiên (`Max-Age=-1`) và trả về `CmsApiResponse` chuẩn. Nếu không có phiên hoạt động hoặc phiên đã bị thu hồi trước đó, cookie vẫn được xóa và trả về `{ revoked: false }`.
+
+**Tham số:**
+- `options: CmsAuthResolveOptions = {}` — Thiết lập phân giải phiên tùy chọn:
+  - `token?: string | null` — Mã phiên không minh bạch tường minh tùy chọn (ưu tiên hơn `CookieStorage`).
+  - `skipTouch?: boolean` — Cờ tùy chọn (không dùng khi đăng xuất).
+- `authConfig?: CmsAuthConfig` — Ghi đè cấu hình `CmsAuth` tùy chọn.
+- `databaseInstance?: CmsDbInstance` — Trình quản lý kết nối cơ sở dữ liệu CMS tùy chọn.
+
+**Trả về:** `Promise<CmsApiResponse<ApiCmsAuthLogoutData>>` — Kiểu hợp nhất phân biệt:
+- `CmsApiSuccessResponse<ApiCmsAuthLogoutData>` (`{ status: 'success', data }`) với `data.revoked` là `true` nếu đã thu hồi phiên đang hoạt động, ngược lại là `false`.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) nếu xảy ra lỗi CSDL bất ngờ.
+
+## Ví dụ
+
+```typescript
+import { apiCmsAuthLogout } from '@dxtmisha/cms-api'
+
+const result = await apiCmsAuthLogout()
+
+if (result.status === 'success') {
+  console.log(result.data.revoked)
+}
+```

@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/apiCmsAuthSessionList - Список активных сессий'/>
+
+# `apiCmsAuthSessionList`
+
+Аутентифицирует пользователя через `CmsAuth.authenticate()` и возвращает список всех его активных (неотозванных и неистёкших) публичных сессий через `CmsAuth.getActiveSessions()`. Каждая запись не содержит `tokenHash`, а текущая сессия пользователя помечается флагом `isCurrent: true`.
+
+**Параметры:**
+- `options: CmsAuthResolveOptions = {}` — необязательные настройки разрешения и продления сессии:
+  - `token?: string | null` — необязательный явный токен сессии (имеет приоритет над `CookieStorage`).
+  - `skipTouch?: boolean` — пропустить ли скользящее продление сессии при этом запросе (по умолчанию `false`).
+- `authConfig?: CmsAuthConfig` — необязательные переопределения конфигурации `CmsAuth`.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS.
+
+**Возвращает:** `Promise<CmsApiResponse<CmsSessionPublicItem[]>>` — размеченное объединение:
+- `CmsApiSuccessResponse<CmsSessionPublicItem[]>` (`{ status: 'success', data }`) со списком активных публичных сессий и полем `isCurrent: boolean`.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) с кодом `unauthorized`, если пользователь не аутентифицирован.
+
+## Примеры
+
+```typescript
+import { apiCmsAuthSessionList } from '@dxtmisha/cms-api'
+
+const result = await apiCmsAuthSessionList()
+
+if (result.status === 'success') {
+  console.log(result.data.map(item => ({ id: item.id, isCurrent: item.isCurrent })))
+}
+```

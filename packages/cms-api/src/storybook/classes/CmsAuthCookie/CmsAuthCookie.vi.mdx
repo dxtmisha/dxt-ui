@@ -1,0 +1,89 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsAuthCookie - Vận chuyển cookie phiên'/>
+
+# Lớp CmsAuthCookie
+
+Lớp `CmsAuthCookie` là **bộ vận chuyển HTTP cookie phiên độc lập với framework** trong `@dxtmisha/cms-api` được xây dựng trên `CookieStorage` từ `@dxtmisha/functional-basic`. Lớp đóng gói việc đọc, ghi và xóa mã phiên không minh bạch của CMS, áp dụng các thuộc tính bảo mật mặc định (`httpOnly: true`, `secure: true`, `sameSite: 'lax'`, `path: '/'`) và chống ghi đè bằng `undefined` hoặc prototype pollution.
+
+## Các tính năng chính
+
+- **Thuộc tính bảo mật mặc định** — tự động áp dụng `httpOnly: true`, `secure: true`, `sameSite: 'lax'` và `path: '/'` trừ khi được ghi đè rõ ràng bằng giá trị hợp lệ.
+- **Hợp nhất an toàn & cô lập** — loại bỏ thuộc tính `undefined`, ghi đè `age` và các khóa prototype pollution (`__proto__`, `constructor`, `prototype`) trong hàm khởi tạo, đồng thời trả về bản sao `CookieOptions` mới ở mỗi lần gọi `getOptions()`.
+- **Ưu tiên token tường minh & cắt khoảng trắng** — `getToken()` ưu tiên token truyền trực tiếp không rỗng trước khi quay về đọc từ `CookieStorage.get()`.
+- **Sẵn sàng cho SSR & đa framework** — ủy quyền tuần tự hóa và phân tích cookie cho `CookieStorage`, hoạt động đồng nhất trên Nitro/H3, Express, Fastify, Hono và trình duyệt.
+
+## Hàm khởi tạo
+
+```typescript
+new CmsAuthCookie(
+  cookieName?: string | null,
+  cookieOptions?: Omit<CookieOptions, 'age'> | null
+)
+```
+
+**Tham số:**
+- `cookieName?: string | null` — tên cookie phiên tùy chọn (được cắt khoảng trắng; mặc định là `CMS_AUTH_DEFAULT_COOKIE_NAME` = `'cms_session'`).
+- `cookieOptions?: Omit<CookieOptions, 'age'> | null` — thuộc tính `CookieStorage` cơ sở tùy chọn được hợp nhất an toàn lên trên cấu hình mặc định.
+
+## Hằng số
+
+- `CMS_AUTH_DEFAULT_COOKIE_NAME = 'cms_session'` — tên cookie phiên HTTP mặc định khi `cookieName` bị bỏ qua, nullish hoặc chỉ chứa khoảng trắng.
+
+## Các phương thức
+
+### Cấu hình & kiểm tra
+
+- `getName(): string` — trả về tên cookie phiên đã cấu hình.
+- `getOptions(ageSeconds?: number): CookieOptions` — trả về đối tượng `CookieOptions` mới đã chuẩn hóa với mặc định bảo mật, tùy chọn cơ sở và `age` hữu hạn tùy chọn (`Max-Age` tính bằng giây).
+
+### Vận chuyển token
+
+#### `getToken`
+
+Đọc và cắt khoảng trắng mã phiên không minh bạch từ tham số truyền trực tiếp hoặc từ `CookieStorage.get()`. Trả về `undefined` nếu cả hai đều không có chuỗi khác rỗng.
+
+**Tham số:**
+- `explicitToken?: unknown` — token truyền trực tiếp tùy chọn (ví dụ từ yêu cầu API hoặc header).
+
+**Trả về:** `string | undefined` — chuỗi token đã cắt khoảng trắng khác rỗng, hoặc `undefined`.
+
+```typescript
+import { CmsAuthCookie } from '@dxtmisha/cms-api'
+
+const cookie = new CmsAuthCookie('cms_session')
+const token = cookie.getToken()
+```
+
+#### `set`
+
+Tính toán giá trị `Max-Age` không âm an toàn tính bằng giây từ `expiresAt` so với `now` (kẹp các mốc quá khứ hoặc `Date` không hợp lệ về `0`) và ghi cookie phiên qua `CookieStorage.set()`.
+
+**Tham số:**
+- `rawToken: string` — mã phiên không minh bạch gốc để lưu vào cookie.
+- `expiresAt: Date` — thời điểm hết hạn của phiên.
+- `now: Date = new Date()` — mốc thời gian tham chiếu hiện tại.
+
+**Trả về:** `void`
+
+```typescript
+import { CmsAuthCookie } from '@dxtmisha/cms-api'
+
+const cookie = new CmsAuthCookie('dxt_cms_sid', { sameSite: 'strict' })
+const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+
+cookie.set('raw-opaque-token', expiresAt)
+```
+
+#### `clear`
+
+Xóa cookie phiên đã cấu hình thông qua `CookieStorage.remove()`, giữ nguyên các thuộc tính `path`, `domain`, `sameSite`, `secure` và `httpOnly` cùng với `Max-Age=-1`.
+
+**Trả về:** `void`
+
+```typescript
+import { CmsAuthCookie } from '@dxtmisha/cms-api'
+
+const cookie = new CmsAuthCookie()
+cookie.clear()
+```

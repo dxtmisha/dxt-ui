@@ -1,0 +1,91 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsAuth - Trình điều phối xác thực phiên'/>
+
+# Lớp CmsAuth
+
+Lớp `CmsAuth` là **trình điều phối xác thực phía máy chủ độc lập với framework** trong `@dxtmisha/cms-api`. Lớp kế thừa `CmsAuthSession` và kết hợp `CmsAuthCookie` cùng `CmsAuthCredentials` để cung cấp luồng xác thực Admin UI hoàn chỉnh: kiểm tra thông tin đăng nhập chống brute-force, mã phiên 256-bit không minh bạch chỉ lưu dưới dạng băm SHA-256 trong PostgreSQL, vận chuyển cookie `HttpOnly` qua `CookieStorage`, gia hạn trượt, liệt kê thiết bị hoạt động và thu hồi phiên chống IDOR.
+
+## Các tính năng chính
+
+- **Kế thừa `CmsAuthSession`** — thừa hưởng trực tiếp `create()`, `resolve()`, `authenticate()`, `logout()`, `logoutAll()`, `revokeSession()`, `getActiveSessions()` và `getCookie()` mà không cần lớp bọc trung gian.
+- **Cấu hình toàn cục & theo từng thực thể** — hỗ trợ mặc định toàn ứng dụng qua `CmsAuth.init(config)` với cơ chế hợp nhất ghi đè không phá hủy (bỏ qua an toàn các khóa `undefined` và prototype pollution).
+- **Chống brute-force & tấn công theo thời gian** — ủy quyền xác thực đăng nhập cho `CmsAuthCredentials` (`CmsAuthRateLimiter` + cân bằng thời gian bằng `DUMMY_PASSWORD_HASH` + kiểm tra tài khoản đang hoạt động).
+- **Độc lập framework & an toàn SSR** — đọc và ghi cookie `HttpOnly; Secure; SameSite=Lax` minh bạch qua `CookieStorage.init(...)` trên Nitro/H3, Express, Fastify, Hono và Edge runtime.
+
+## Hàm khởi tạo
+
+```typescript
+new CmsAuth(
+  config?: CmsAuthConfig,
+  databaseInstance?: CmsDbInstance
+)
+```
+
+**Tham số:**
+- `config: CmsAuthConfig = {}` — cấu hình ghi đè tùy chọn được hợp nhất an toàn với giá trị mặc định từ `CmsAuth.init()`.
+- `databaseInstance?: CmsDbInstance` — trình quản lý kết nối cơ sở dữ liệu CMS tùy chọn.
+
+## Các phương thức
+
+### Cấu hình toàn cục (Static)
+
+- `CmsAuth.init(config?: CmsAuthConfig): typeof CmsAuth` — thiết lập cấu hình mặc định toàn cục cho mọi thực thể `CmsAuth` và hàm `apiCmsAuth*`, đồng thời khởi tạo `CmsAuthRateLimiter` dùng chung.
+- `CmsAuth.getDefaultConfig(): CmsAuthConfig` — trả về bản sao cấu hình mặc định toàn cục (gồm cả bản sao `cookieOptions` và `rateLimitOptions`).
+- `CmsAuth.reset(): void` — đặt lại cấu hình toàn cục và xóa bộ giới hạn mặc định, định tuyến mọi lỗi lưu trữ bất đồng bộ qua `ErrorCenter`.
+
+### Xác thực đăng nhập
+
+#### `login`
+
+Xác thực thông tin người dùng qua `CmsAuthCredentials.verify()`, kiểm tra giới hạn tần suất và trạng thái tài khoản, tạo phiên đã băm trong DB bằng `create()` kế thừa, cập nhật `lastLoginAt` và ghi cookie phiên `HttpOnly`.
+
+**Tham số:**
+- `options: CmsAuthLoginOptions` — thông tin đăng nhập (`identifier`, `password`) và siêu dữ liệu tùy chọn (`ipAddress`, `userAgent`, `metadata`).
+
+**Trả về:** `Promise<CmsAuthLoginResult>` — gồm `user` đã xác thực, `session` mới tạo và dữ liệu JSON công khai `data` (không chứa `passwordHash` hay `tokenHash`).
+
+```typescript
+import { CmsAuth } from '@dxtmisha/cms-api'
+
+CmsAuth.init({
+  cookieName: 'dxt_cms_sid',
+  sessionTtlMs: 7 * 24 * 60 * 60 * 1000
+})
+
+const auth = new CmsAuth()
+const result = await auth.login({
+  identifier: 'admin@example.com',
+  password: 'StrongPassword123!',
+  ipAddress: '203.0.113.10',
+  userAgent: 'Mozilla/5.0'
+})
+```
+
+### Kiểm tra & xóa cookie
+
+- `getCookieName(): string` — trả về tên cookie phiên đã cấu hình.
+- `getCredentials(): CmsAuthCredentials` — trả về thực thể `CmsAuthCredentials` đang sử dụng.
+- `clearSessionCookie(): void` — xóa cookie phiên thông qua `CmsAuthCookie.clear()`.
+
+## API kế thừa (`CmsAuthSession`)
+
+- `create(userItem: CmsUserItem, options?: CmsAuthSessionCreateOptions, now?: Date): Promise<CmsAuthLoginResult>`
+- `resolve(options?: CmsAuthResolveOptions): Promise<CmsAuthAuthenticateResult | undefined>`
+- `authenticate(options?: CmsAuthResolveOptions): Promise<CmsAuthAuthenticateResult>`
+- `logout(options?: CmsAuthResolveOptions): Promise<CmsAuthLogoutResult>`
+- `logoutAll(userId: number, excludeSessionId?: unknown): Promise<CmsAuthLogoutAllResult>`
+- `revokeSession(userId: number, sessionId: number): Promise<boolean>`
+- `getActiveSessions(userId: number, currentSessionId?: number): Promise<CmsSessionPublicItem[]>`
+- `getCookie(): CmsAuthCookie`
+
+## Các kiểu dữ liệu
+
+### `CmsAuthConfig`
+- `cookieName?: string` — tên cookie phiên (mặc định `'cms_session'`).
+- `cookieOptions?: Omit<CookieOptions, 'age'>` — thuộc tính `CookieStorage` cơ sở (mặc định `httpOnly: true, secure: true, sameSite: 'lax', path: '/'`).
+- `sessionTtlMs?: number` — thời lượng phiên tính bằng mili-giây (mặc định 7 ngày).
+- `slidingExpiration?: boolean` — bật gia hạn trượt khi có hoạt động (mặc định `true`).
+- `slidingRefreshThresholdMs?: number` — khoảng thời gian tối thiểu (ms) trước khi cập nhật DB (hỗ trợ `0`, mặc định 24 giờ).
+- `enableRateLimit?: boolean` — bật giới hạn tần suất đăng nhập (mặc định `true`).
+- `rateLimitOptions?: CmsAuthRateLimitOptions` — ngưỡng giới hạn tùy chỉnh (`maxAttempts`, `windowMs`, `lockoutMs`, `storageGroup`).

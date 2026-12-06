@@ -13,6 +13,7 @@ import type {
   permissions,
   rolePermissions,
   roles,
+  sessions,
   userRoles,
   users
 } from '../media/schema/cmsSchema'
@@ -20,6 +21,9 @@ import type {
   CmsPasswordHashListener,
   CmsPasswordVerifyListener
 } from '../classes/CmsPassword'
+import type { CmsAuthConfig } from './cmsAuthTypes'
+import type { CmsFileInitOptions } from './cmsFileTypes'
+import type { CmsStorageInitOptions } from './cmsStorageTypes'
 import type { CmsUserPublic } from './cmsUserTypes'
 
 /** System record status for main CMS entities / Системный статус записи для основных сущностей CMS */
@@ -184,6 +188,20 @@ export type CmsUserRole = typeof userRoles.$inferSelect
 /** New user role relation payload for database insert / Данные новой связи пользователя и роли для вставки в базу данных */
 export type CmsNewUserRole = typeof userRoles.$inferInsert
 
+/** Session metadata stored in JSONB / Метаданные сессии в JSONB */
+export interface CmsSessionMetadata {
+  /** Optional device label or platform summary / Необязательное описание устройства или платформы */
+  device?: string
+  /** Custom project fields / Произвольные дополнительные поля проекта */
+  [key: string]: unknown
+}
+
+/** Session record selected from database / Запись сессии, полученная из базы данных */
+export type CmsSession = typeof sessions.$inferSelect
+
+/** New session payload for database insert / Данные новой сессии для вставки в базу данных */
+export type CmsNewSession = typeof sessions.$inferInsert
+
 /** Typed Drizzle database instance for CMS / Типизированный экземпляр базы данных Drizzle для CMS */
 export type CmsDb = PostgresJsDatabase<typeof cmsSchema> & {
   /** Underlying postgres.js client instance / Базовый экземпляр клиента postgres.js */
@@ -318,4 +336,10 @@ export interface CmsInitOptions {
   causes?: ErrorCenterCauseList
   /** Custom password hashing and verification handlers for `CmsPassword.init()` / Пользовательские обработчики хэширования и проверки пароля для `CmsPassword.init()` */
   password?: CmsPasswordInitOptions
+  /** Custom file storage handlers for `CmsFile.init()` / Пользовательские обработчики файлового хранилища для `CmsFile.init()` */
+  file?: CmsFileInitOptions
+  /** Custom key-value storage handlers for `CmsStorage.init()` / Пользовательские обработчики хранилища для `CmsStorage.init()` */
+  storage?: CmsStorageInitOptions
+  /** Custom session authentication configuration for `CmsAuth.init()` / Пользовательские параметры сессионной аутентификации для `CmsAuth.init()` */
+  auth?: CmsAuthConfig
 }

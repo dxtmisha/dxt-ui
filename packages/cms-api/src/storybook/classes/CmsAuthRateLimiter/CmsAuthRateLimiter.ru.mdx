@@ -1,0 +1,121 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsAuthRateLimiter - Ограничитель попыток входа'/>
+
+# Класс CmsAuthRateLimiter
+
+Класс `CmsAuthRateLimiter` — это **независимый от фреймворка класс безопасности** в `@dxtmisha/cms-api` для защиты эндпоинтов аутентификации от перебора (брутфорса) и временной блокировки по ключам (аккаунт / IP). Состояние счётчиков и блокировок сохраняется в `CmsStorage`, автоматически поддерживая как встроенное in-memory хранилище, так и подключаемые распределённые бэкенды (Redis, Nitro `useStorage`, Memcached, Cloudflare KV).
+
+## Ключевые особенности
+
+- **Фиксированное окно и блокировка (Lockout)** — считает неудачные попытки входа по ключу в пределах `windowMs` и активирует блокировку на `lockoutMs` при достижении `maxAttempts`.
+- **Готовность к распределённому хранению** — делегирует хранение и TTL в `CmsStorage`, изолируя записи внутри настраиваемой группы `storageGroup` (по умолчанию `'auth:rate-limit'`).
+- **Централизованная маршрутизация ошибок** — метод `verify()` использует `ErrorCenterThrow` и выбрасывает ошибку `cms-auth:rateLimited` с полями `retryAfterMs` и `lockedUntil` при блокировке.
+- **Изоморфность для SSR** — не хранит локального мутабельного состояния в экземпляре и не обращается к браузерным API, что безопасно для конкурентных серверных запросов.
+
+## Конструктор
+
+```typescript
+new CmsAuthRateLimiter(
+  maxAttempts?: number,
+  windowMs?: number,
+  lockoutMs?: number,
+  storageGroup?: string
+)
+```
+
+**Параметры:**
+- `maxAttempts: number = 5` — максимум неудачных попыток до включения блокировки.
+- `windowMs: number = 900000` — длительность окна подсчёта попыток в миллисекундах (по умолчанию 15 минут).
+- `lockoutMs: number = 900000` — длительность блокировки в миллисекундах при достижении `maxAttempts` (по умолчанию 15 минут).
+- `storageGroup: string = 'auth:rate-limit'` — имя логической группы `CmsStorage` для изоляции записей лимитов.
+
+## Методы
+
+### Проверка и учёт попыток
+
+#### `isAllowed`
+
+Проверяет, разрешена ли попытка аутентификации для указанного ключа без изменения счётчиков.
+
+**Параметры:**
+- `key: string` — ключ ограничения (например, `'login:id:user@example.com'` или `'login:ip:203.0.113.1'`).
+- `now: number = Date.now()` — текущая временная метка в миллисекундах.
+
+**Возвращает:** `Promise<boolean>` — `true`, если попытка разрешена, иначе `false`.
+
+```typescript
+import { CmsAuthRateLimiter } from '@dxtmisha/cms-api'
+
+const limiter = new CmsAuthRateLimiter(5, 15 * 60 * 1000, 15 * 60 * 1000)
+const allowed = await limiter.isAllowed('login:id:admin@example.com')
+```
+
+#### `getStatus`
+
+Возвращает подробное текущее состояние лимита для ключа без изменения счётчиков попыток.
+
+**Параметры:**
+- `key: string` — ключ ограничения.
+- `now: number = Date.now()` — текущая временная метка в миллисекундах.
+
+**Возвращает:** `Promise<CmsAuthRateLimitStatus>` — объект со свойствами `allowed`, `remaining`, `retryAfterMs` и опциональным `lockedUntil`.
+
+```typescript
+import { CmsAuthRateLimiter } from '@dxtmisha/cms-api'
+
+const limiter = new CmsAuthRateLimiter()
+const status = await limiter.getStatus('login:id:admin@example.com')
+```
+
+#### `consumeFailure`
+
+Фиксирует неудачную попытку аутентификации для ключа и активирует блокировку на `lockoutMs` при достижении `maxAttempts`.
+
+**Параметры:**
+- `key: string` — ключ ограничения.
+- `now: number = Date.now()` — текущая временная метка в миллисекундах.
+
+**Возвращает:** `Promise<CmsAuthRateLimitStatus>` — обновлённый статус ограничения после фиксации ошибки.
+
+```typescript
+import { CmsAuthRateLimiter } from '@dxtmisha/cms-api'
+
+const limiter = new CmsAuthRateLimiter(3, 60_000, 120_000)
+const status = await limiter.consumeFailure('login:id:admin@example.com')
+```
+
+#### `verify`
+
+Проверяет, не заблокирован ли ключ, выбрасывая `cms-auth:rateLimited` через `ErrorCenterThrow` при блокировке.
+
+**Параметры:**
+- `key: string` — ключ ограничения.
+- `now: number = Date.now()` — текущая временная метка в миллисекундах.
+
+**Возвращает:** `Promise<CmsAuthRateLimitStatus>` — текущее разрешённое состояние, если блокировки нет.
+
+```typescript
+import { CmsAuthRateLimiter } from '@dxtmisha/cms-api'
+
+const limiter = new CmsAuthRateLimiter()
+await limiter.verify('login:id:admin@example.com')
+```
+
+### Сброс и очистка
+
+- `resetKey(key: string): Promise<void>` — сбрасывает состояние ограничений для указанного ключа (обычно вызывается после успешного входа).
+- `clear(): Promise<void>` — очищает все записи лимитов в `CmsStorage` в группе `storageGroup` данного ограничителя.
+
+## Типы
+
+### CmsAuthRateLimitStatus
+- `allowed: boolean` — разрешено ли продолжить запрос.
+- `remaining: number` — оставшееся количество попыток до блокировки.
+- `retryAfterMs: number` — задержка до повторной попытки в миллисекундах при блокировке (`0`, если разрешено).
+- `lockedUntil?: number` — временная метка (мс) снятия блокировки при её наличии.
+
+### CmsAuthRateLimitRecord
+- `attempts: number` — количество неудачных попыток в текущем окне.
+- `windowExpiresAt: number` — временная метка (мс) окончания текущего окна попыток.
+- `lockedUntil?: number` — необязательная временная метка (мс), до которой действует блокировка.

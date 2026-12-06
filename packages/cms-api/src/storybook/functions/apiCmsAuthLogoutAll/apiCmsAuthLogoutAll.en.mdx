@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsAuthLogoutAll - Logout All Devices'/>
+
+# `apiCmsAuthLogoutAll`
+
+Authenticates the caller (with `skipTouch: true`) and revokes all active sessions belonging to that user via `CmsAuth.logoutAll()`. When `keepCurrent` is `true`, the caller's current session and cookie remain active while all other device sessions are revoked; otherwise all sessions are revoked and the session cookie is cleared.
+
+**Parameters:**
+- `options: ApiCmsAuthLogoutAllOptions = {}` — Session resolution inputs and behavior flag:
+  - `keepCurrent?: boolean` — Whether to keep the caller's current session active (defaults to `false`).
+  - `token?: string | null` — Optional explicit opaque session token overriding `CookieStorage`.
+  - `skipTouch?: boolean` — Overridden internally to `true` before revocation.
+- `authConfig?: CmsAuthConfig` — Optional `CmsAuth` configuration overrides.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager.
+
+**Returns:** `Promise<CmsApiResponse<ApiCmsAuthLogoutAllData>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<ApiCmsAuthLogoutAllData>` (`{ status: 'success', data }`) containing `revokedCount: number`.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) with `unauthorized` if not authenticated or on database errors.
+
+## Examples
+
+```typescript
+import { apiCmsAuthLogoutAll } from '@dxtmisha/cms-api'
+
+// Sign out from all other devices while keeping the current browser signed in
+const result = await apiCmsAuthLogoutAll({ keepCurrent: true })
+
+if (result.status === 'success') {
+  console.log(result.data.revokedCount)
+}
+```

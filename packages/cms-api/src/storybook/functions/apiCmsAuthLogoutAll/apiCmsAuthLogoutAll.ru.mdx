@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/apiCmsAuthLogoutAll - Выход со всех устройств'/>
+
+# `apiCmsAuthLogoutAll`
+
+Аутентифицирует пользователя (с `skipTouch: true`) и отзывает все его активные сессии через `CmsAuth.logoutAll()`. Если `keepCurrent` равен `true`, текущая сессия и её cookie сохраняются, а остальные устройства отключаются; иначе отзываются все сессии и очищается cookie.
+
+**Параметры:**
+- `options: ApiCmsAuthLogoutAllOptions = {}` — настройки разрешения сессии и флаг сохранения текущей:
+  - `keepCurrent?: boolean` — оставить ли текущую сессию активной (по умолчанию `false`).
+  - `token?: string | null` — необязательный явный токен сессии (имеет приоритет над `CookieStorage`).
+  - `skipTouch?: boolean` — принудительно устанавливается в `true` перед отзывом.
+- `authConfig?: CmsAuthConfig` — необязательные переопределения конфигурации `CmsAuth`.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS.
+
+**Возвращает:** `Promise<CmsApiResponse<ApiCmsAuthLogoutAllData>>` — размеченное объединение:
+- `CmsApiSuccessResponse<ApiCmsAuthLogoutAllData>` (`{ status: 'success', data }`) со счётчиком `revokedCount: number`.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) с кодом `unauthorized`, если пользователь не аутентифицирован, или при ошибке БД.
+
+## Примеры
+
+```typescript
+import { apiCmsAuthLogoutAll } from '@dxtmisha/cms-api'
+
+// Выйти со всех остальных устройств, оставив текущий браузер в системе
+const result = await apiCmsAuthLogoutAll({ keepCurrent: true })
+
+if (result.status === 'success') {
+  console.log(result.data.revokedCount)
+}
+```

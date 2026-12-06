@@ -1,0 +1,142 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsSessionItem - Session Entity'/>
+
+# CmsSessionItem Class
+
+The `CmsSessionItem` class represents a single **CMS Authentication Session** entity bound to the `sessions` Drizzle schema in `@dxtmisha/cms-api`. It extends `CmsDbSystemStatusAbstract<typeof sessions, CmsSessionPublic, ...>`, routes operational errors through the `'cms-auth'` `ErrorCenter` group (`CMS_AUTH_ERROR_GROUP`), exposes type-narrowed session metadata getters, and strips `tokenHash` from all public snapshots (`getData()`, `toJSON()`).
+
+## Key Features
+
+- **Token Hash Protection** — removes `tokenHash` in `getData()` while preserving draft `tokenHash` during creation (`buildCreateValues()`) and preventing modification of `userId` and `tokenHash` on updates (`getForbiddenUpdateColumns()`).
+- **Opaque Token Lookup** — hashes raw opaque session tokens via `CmsAuthToken.hash()` in `loadByToken()` or queries directly by SHA-256 hex digest via `loadByTokenHash()`.
+- **Lifecycle & Sliding Expiration Helpers** — provides `isActive()`, `isExpired()`, `isRevoked()`, `shouldExtend()`, `touch()`, and `revoke()` with fail-closed validation on invalid `Date` values.
+- **Input Validation & Metadata Sanitization** — validates `userId`, `tokenHash`, `expiresAt`, `lastUsedAt`, `revokedAt`, `ipAddress`, `userAgent`, and `metadata` via `CmsVerification` on create and update payloads.
+
+## Constructor
+
+### `new CmsSessionItem`
+
+Initializes a session entity wrapper bound to the `sessions` table.
+
+**Parameters:**
+- `data?: Partial<CmsSession>` — Optional trusted partial or full session record snapshot.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to `useCmsDb().cmsDbInstance`).
+
+**Returns:** `CmsSessionItem` — Entity wrapper instance.
+
+```typescript
+import { CmsSessionItem } from '@dxtmisha/cms-api'
+
+const session = new CmsSessionItem()
+await session.loadByToken(rawTokenFromCookie)
+
+if (session.hasId() && session.isActive()) {
+  if (session.shouldExtend(24 * 60 * 60 * 1000)) {
+    await session.touch(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000))
+  }
+}
+```
+
+## Methods
+
+### Status & Lifecycle Checks
+
+- `isActive(now?: Date): boolean` — Returns `true` when persisted (`hasId()`), `systemStatus === CmsSystemStatus.active`, not revoked, and not expired at `now`.
+- `isExpired(now?: Date): boolean` — Returns `true` when `expiresAt` is missing, invalid, or `<= now`.
+- `isRevoked(): boolean` — Returns `true` when `revokedAt` is set or `systemStatus !== CmsSystemStatus.active`.
+- `shouldExtend(thresholdMs: number, now?: Date): boolean` — Returns `true` when active and elapsed time since `lastUsedAt` (or `createdAt`) is `>= thresholdMs`.
+
+### Session Field Getters
+
+- `getExpiresAt(): Date | undefined` — Returns the session expiration timestamp.
+- `getIpAddress(): string | null | undefined` — Returns the client IP address recorded at session creation.
+- `getLastUsedAt(): Date | null | undefined` — Returns the last activity timestamp used for sliding expiration.
+- `getMetadata(): CmsSessionMetadata | undefined` — Returns a shallow copy of the session metadata object.
+- `getRevokedAt(): Date | null | undefined` — Returns the explicit revocation timestamp.
+- `getUserAgent(): string | null | undefined` — Returns the client User-Agent header recorded for the session.
+- `getUserId(): number | undefined` — Returns the owning user identifier.
+
+### Snapshot, Lookups & Mutations
+
+#### `getData`
+
+Returns a shallow-cloned public snapshot (`CmsSessionPublic`) excluding `tokenHash` and with a shallow-cloned `metadata` object, or `undefined` when empty.
+
+**Returns:** `CmsSessionPublic | undefined` — Public session snapshot without `tokenHash`, or `undefined`.
+
+```typescript
+const publicSession = session.getData()
+```
+
+#### `setData`
+
+Merges allowed partial `CmsSession` fields (including draft `tokenHash` prior to persistence) into the local snapshot and dirty change map.
+
+**Parameters:**
+- `data?: Partial<CmsSession>` — Partial or full session fields to merge.
+
+**Returns:** `this` — Current `CmsSessionItem` instance.
+
+```typescript
+session.setData({ userId: 10, tokenHash, expiresAt })
+```
+
+#### `loadByToken`
+
+Hashes a raw opaque session token via `CmsAuthToken.hash()` and loads the matching session record from PostgreSQL. Resets the snapshot without querying if empty, blank, or not a string.
+
+**Parameters:**
+- `rawToken?: unknown` — Raw opaque session token string.
+
+**Returns:** `Promise<this>` — Current `CmsSessionItem` instance.
+
+```typescript
+await session.loadByToken(rawTokenFromCookie)
+```
+
+#### `loadByTokenHash`
+
+Loads a session record by its lowercase SHA-256 hexadecimal `tokenHash` from PostgreSQL. Resets the snapshot if empty, blank, or not a string.
+
+**Parameters:**
+- `tokenHash?: unknown` — SHA-256 hexadecimal token digest.
+
+**Returns:** `Promise<this>` — Current `CmsSessionItem` instance.
+
+```typescript
+await session.loadByTokenHash(sha256Digest)
+```
+
+#### `touch`
+
+Updates `lastUsedAt` (and optionally `expiresAt`) in the database for persisted sessions.
+
+**Parameters:**
+- `nextExpiresAt?: Date` — Optional extended expiration timestamp.
+- `now: Date = new Date()` — Activity timestamp.
+
+**Returns:** `Promise<this>` — Current `CmsSessionItem` instance.
+
+```typescript
+await session.touch(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000))
+```
+
+#### `revoke`
+
+Marks the persisted session as revoked (`revokedAt = now`, `systemStatus = CmsSystemStatus.deleted`) and saves the change to PostgreSQL.
+
+**Parameters:**
+- `now: Date = new Date()` — Revocation timestamp.
+
+**Returns:** `Promise<this>` — Current `CmsSessionItem` instance.
+
+```typescript
+await session.revoke()
+```
+
+## Inherited API
+
+- **Identity & Status**: `hasId()`, `getId()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `activate()`, `block()`, `softDelete()`, `reset()`.
+- **Database Lifecycle**: `load(id)`, `reload()`, `existsInDatabase()`, `create()`, `update()`, `save()`, `delete()`.
+- **Payload Builders**: `buildCreateValues(input?)`, `buildUpdateValues(input?)`.

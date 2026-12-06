@@ -4,7 +4,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp CmsVerification
 
-Lớp `CmsVerification` là **Lớp tiện ích tĩnh** trong `@dxtmisha/cms-api` dùng để xác thực và chuẩn hóa dữ liệu đầu vào nghiệp vụ của CMS (định danh, mã thực thể, địa chỉ email, đối tượng metadata, tên hiển thị, trường văn bản tùy chọn, số trang, số điện thoại và các biểu thức kiểm tra tùy chỉnh), tích hợp báo lỗi tập trung qua `ErrorCenterThrow` trong nhóm `CMS_VERIFICATION_ERROR_GROUP` (`'cms-verification'`).
+Lớp `CmsVerification` là **Lớp tiện ích tĩnh** trong `@dxtmisha/cms-api` dùng để xác thực và chuẩn hóa dữ liệu đầu vào nghiệp vụ của CMS (định danh, mã thực thể, địa chỉ email, tên nhóm/khóa, đối tượng metadata, tên hiển thị, trường văn bản tùy chọn, số trang, số điện thoại, thời lượng TTL và các biểu thức kiểm tra tùy chỉnh), tích hợp báo lỗi tập trung qua `ErrorCenterThrow` trong nhóm `CMS_VERIFICATION_ERROR_GROUP` (`'cms-verification'`).
 
 ## Các tính năng chính
 
@@ -86,6 +86,40 @@ import { CmsVerification } from '@dxtmisha/cms-api'
 
 CmsVerification.normalizeEmail('  USER@Example.COM  ') // 'user@example.com'
 CmsVerification.normalizeEmail('not-an-email', false) // ''
+```
+
+#### `CmsVerification.normalizeGroup`
+
+Chuẩn hóa tên nhóm logic tùy chọn thông qua `normalizeOptionalText()`: cắt khoảng trắng đầu cuối và chuyển các giá trị rỗng hoặc không phải chuỗi thành `undefined`.
+
+**Tham số:**
+- `group?: unknown` — Định danh nhóm tùy chọn thô.
+
+**Trả về:** `string | undefined` — Tên nhóm không rỗng đã chuẩn hóa, hoặc `undefined`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeGroup('  auth:rate-limit  ') // 'auth:rate-limit'
+CmsVerification.normalizeGroup('   ') // undefined
+CmsVerification.normalizeGroup(null) // undefined
+```
+
+#### `CmsVerification.normalizeKey`
+
+Chuẩn hóa khóa lưu trữ hoặc khóa tra cứu thông qua `normalizeOptionalText()`: cắt khoảng trắng đầu cuối và trả về `undefined` đối với dữ liệu rỗng hoặc không phải chuỗi.
+
+**Tham số:**
+- `key?: unknown` — Giá trị khóa thô.
+
+**Trả về:** `string | undefined` — Khóa không rỗng đã cắt khoảng trắng, hoặc `undefined`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeKey('  login:admin  ') // 'login:admin'
+CmsVerification.normalizeKey('   ') // undefined
+CmsVerification.normalizeKey(123) // undefined
 ```
 
 #### `CmsVerification.normalizeMetadata`
@@ -176,6 +210,24 @@ CmsVerification.normalizePhone('090-123-45-67') // '0901234567'
 CmsVerification.normalizePhone(84901234567) // '84901234567'
 CmsVerification.normalizePhone(null) // null
 CmsVerification.normalizePhone('abc', false) // null
+```
+
+#### `CmsVerification.normalizeTtlMs`
+
+Chuẩn hóa thời lượng TTL tùy chọn tính bằng mili-giây thành số nguyên dương (`>= 1`) bằng cách cắt phần thập phân của số dương hữu hạn và giới hạn các giá trị nhỏ hơn `1` lên `1`, trả về `undefined` cho giá trị `0`, số âm, vô hạn hoặc không phải số.
+
+**Tham số:**
+- `ttlMs?: unknown` — Thời lượng TTL thô tính bằng mili-giây.
+
+**Trả về:** `number | undefined` — Số nguyên dương TTL đã chuẩn hóa tính bằng mili-giây (`>= 1`), hoặc `undefined`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeTtlMs(5000) // 5000
+CmsVerification.normalizeTtlMs(0.5) // 1
+CmsVerification.normalizeTtlMs(0) // undefined
+CmsVerification.normalizeTtlMs(-100) // undefined
 ```
 
 #### `CmsVerification.verify`

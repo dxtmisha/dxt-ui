@@ -5,7 +5,10 @@ import {
   ErrorCenterInstance
 } from '@dxtmisha/functional-basic'
 
+import { CmsAuth } from '../../classes/auth/CmsAuth'
+import { CmsFile } from '../../classes/CmsFile'
 import { CmsPassword } from '../../classes/CmsPassword'
+import { CmsStorage } from '../../classes/CmsStorage'
 import { useCmsDb } from '../../composables/useCmsDb'
 import { CMS_USER_ERROR_GROUP } from '../../media/errors/cmsUserErrorCauseList'
 import { initCms } from '../initCms'
@@ -57,7 +60,10 @@ function createMockDb(selectResults: unknown[]): CmsDbExecutor {
 
 describe('initCms', () => {
   afterEach(() => {
+    CmsAuth.reset()
+    CmsFile.reset()
     CmsPassword.reset()
+    CmsStorage.reset()
     ErrorCenter.reset()
     vi.restoreAllMocks()
   })
@@ -90,6 +96,20 @@ describe('initCms', () => {
         password: {
           hash: password => `custom-hash:${password}`,
           verify: (password, hash) => hash === `custom-hash:${password}`
+        },
+        file: {
+          add: (_file, group) => `uploaded:${group ?? 'default'}`,
+          remove: () => true,
+          get: file => `cdn://${String(file)}`
+        },
+        storage: {
+          get: key => (key === 'probe' ? 'ok' : undefined),
+          set: vi.fn(),
+          remove: vi.fn(),
+          clear: vi.fn()
+        },
+        auth: {
+          cookieName: 'cms_custom_sid'
         }
       })
 
@@ -99,6 +119,11 @@ describe('initCms', () => {
       expect(errorCenter.has('boot', 'cms-init')).toBe(true)
       expect(await CmsPassword.hash('test')).toBe('custom-hash:test')
       expect(await CmsPassword.verify('test', 'custom-hash:test')).toBe(true)
+      expect(await CmsFile.add('avatar.png', 'user:avatar')).toBe('uploaded:user:avatar')
+      expect(await CmsFile.get('avatar.png')).toBe('cdn://avatar.png')
+      expect(await CmsFile.remove('avatar.png')).toBe(true)
+      expect(await CmsStorage.get('probe')).toBe('ok')
+      expect(CmsAuth.getDefaultConfig().cookieName).toBe('cms_custom_sid')
       expect(result.createdOrigins).toHaveLength(1)
       expect(result.permissions).toHaveLength(1)
       expect(result.roles).toHaveLength(1)

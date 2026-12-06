@@ -1,4 +1,5 @@
 import type { ErrorCenterCauseList } from '@dxtmisha/functional-basic'
+import { cmsAuthErrorCauseList } from './cmsAuthErrorCauseList'
 import { cmsCreatedOriginErrorCauseList } from './cmsCreatedOriginErrorCauseList'
 import { cmsDbErrorCauseList } from './cmsDbErrorCauseList'
 import { cmsPasswordErrorCauseList } from './cmsPasswordErrorCauseList'
@@ -13,6 +14,7 @@ import { cmsVerificationErrorCauseList } from './cmsVerificationErrorCauseList'
  * Главный список стандартных описаний причин ошибок для операций CMS API.
  */
 export const cmsErrorCauseList: ErrorCenterCauseList = [
+  ...cmsAuthErrorCauseList,
   ...cmsCreatedOriginErrorCauseList,
   ...cmsDbErrorCauseList,
   ...cmsPasswordErrorCauseList,

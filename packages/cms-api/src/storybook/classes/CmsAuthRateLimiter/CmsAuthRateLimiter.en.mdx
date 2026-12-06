@@ -1,0 +1,121 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsAuthRateLimiter - Auth Rate Limiter'/>
+
+# CmsAuthRateLimiter Class
+
+The `CmsAuthRateLimiter` class is a **Framework-Agnostic Security Utility** in `@dxtmisha/cms-api` for brute-force protection and temporary account/IP lockout on authentication endpoints. It stores attempt counters and lockout timestamps in `CmsStorage`, automatically supporting both the built-in in-memory store and pluggable distributed backends (Redis, Nitro `useStorage`, Memcached, or Cloudflare KV).
+
+## Key Features
+
+- **Fixed-Window Tracking & Lockout** — counts failed authentication attempts per key inside `windowMs` and activates a `lockoutMs` lockout once `maxAttempts` is reached.
+- **Distributed Storage Ready** — delegates persistence and TTL expiration to `CmsStorage`, isolating keys under a configurable `storageGroup` (defaults to `'auth:rate-limit'`).
+- **Centralized Error Routing** — `verify()` integrates with `ErrorCenterThrow` to throw `cms-auth:rateLimited` with `retryAfterMs` and `lockedUntil` details when locked out.
+- **SSR Isomorphic & Stateless Instance** — holds no mutable per-instance caches or browser globals, making it safe for concurrent server requests.
+
+## Constructor
+
+```typescript
+new CmsAuthRateLimiter(
+  maxAttempts?: number,
+  windowMs?: number,
+  lockoutMs?: number,
+  storageGroup?: string
+)
+```
+
+**Parameters:**
+- `maxAttempts: number = 5` — Maximum failed attempts allowed before activating lockout.
+- `windowMs: number = 900000` — Attempt tracking window duration in milliseconds (defaults to 15 minutes).
+- `lockoutMs: number = 900000` — Lockout duration in milliseconds once `maxAttempts` is reached (defaults to 15 minutes).
+- `storageGroup: string = 'auth:rate-limit'` — Logical `CmsStorage` group name used to isolate rate-limit entries.
+
+## Methods
+
+### Verification & Attempt Tracking
+
+#### `isAllowed`
+
+Checks whether a rate-limit key is currently allowed to attempt authentication without modifying counters.
+
+**Parameters:**
+- `key: string` — Rate-limit key (for example, `'login:id:user@example.com'` or `'login:ip:203.0.113.1'`).
+- `now: number = Date.now()` — Current timestamp in milliseconds.
+
+**Returns:** `Promise<boolean>` — `true` if allowed, otherwise `false`.
+
+```typescript
+import { CmsAuthRateLimiter } from '@dxtmisha/cms-api'
+
+const limiter = new CmsAuthRateLimiter(5, 15 * 60 * 1000, 15 * 60 * 1000)
+const allowed = await limiter.isAllowed('login:id:admin@example.com')
+```
+
+#### `getStatus`
+
+Returns the detailed current rate-limit status for a key without mutating attempt counters.
+
+**Parameters:**
+- `key: string` — Rate-limit key.
+- `now: number = Date.now()` — Current timestamp in milliseconds.
+
+**Returns:** `Promise<CmsAuthRateLimitStatus>` — Object containing `allowed`, `remaining`, `retryAfterMs`, and optional `lockedUntil`.
+
+```typescript
+import { CmsAuthRateLimiter } from '@dxtmisha/cms-api'
+
+const limiter = new CmsAuthRateLimiter()
+const status = await limiter.getStatus('login:id:admin@example.com')
+```
+
+#### `consumeFailure`
+
+Records a failed authentication attempt for a key and activates lockout for `lockoutMs` once `maxAttempts` is reached.
+
+**Parameters:**
+- `key: string` — Rate-limit key.
+- `now: number = Date.now()` — Current timestamp in milliseconds.
+
+**Returns:** `Promise<CmsAuthRateLimitStatus>` — Updated rate-limit status after recording the failure.
+
+```typescript
+import { CmsAuthRateLimiter } from '@dxtmisha/cms-api'
+
+const limiter = new CmsAuthRateLimiter(3, 60_000, 120_000)
+const status = await limiter.consumeFailure('login:id:admin@example.com')
+```
+
+#### `verify`
+
+Verifies that a key is not currently locked out, throwing `cms-auth:rateLimited` via `ErrorCenterThrow` when blocked.
+
+**Parameters:**
+- `key: string` — Rate-limit key.
+- `now: number = Date.now()` — Current timestamp in milliseconds.
+
+**Returns:** `Promise<CmsAuthRateLimitStatus>` — Current allowed status when not blocked.
+
+```typescript
+import { CmsAuthRateLimiter } from '@dxtmisha/cms-api'
+
+const limiter = new CmsAuthRateLimiter()
+await limiter.verify('login:id:admin@example.com')
+```
+
+### Reset & Cleanup
+
+- `resetKey(key: string): Promise<void>` — Clears the rate-limit state for a specific key (typically called after a successful login).
+- `clear(): Promise<void>` — Clears all rate-limit entries stored in `CmsStorage` under this limiter's `storageGroup`.
+
+## Types
+
+### CmsAuthRateLimitStatus
+- `allowed: boolean` — Whether the request is allowed to proceed.
+- `remaining: number` — Remaining attempts before lockout.
+- `retryAfterMs: number` — Retry delay in milliseconds when locked out (`0` when allowed).
+- `lockedUntil?: number` — Timestamp (ms) until lockout expires if blocked.
+
+### CmsAuthRateLimitRecord
+- `attempts: number` — Number of failed attempts recorded in the current window.
+- `windowExpiresAt: number` — Timestamp (ms) when the current attempt window expires.
+- `lockedUntil?: number` — Optional timestamp (ms) until which attempts are locked out.

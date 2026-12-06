@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/apiCmsAuthSessionRevoke - Thu hồi phiên cụ thể'/>
+
+# `apiCmsAuthSessionRevoke`
+
+Xác thực người gọi (với `skipTouch: true`) và thu hồi một phiên cụ thể thuộc về người dùng đó qua `CmsAuth.revokeSession()`, kiểm tra quyền sở hữu để chống IDOR. Nếu người dùng tự thu hồi phiên hiện tại của chính mình, cookie phiên sẽ tự động bị xóa qua `CookieStorage`.
+
+**Tham số:**
+- `options: ApiCmsAuthSessionRevokeOptions` — ID phiên mục tiêu và thiết lập phân giải tùy chọn:
+  - `sessionId: number` — ID số nguyên dương của phiên cần thu hồi.
+  - `token?: string | null` — Mã phiên không minh bạch tường minh tùy chọn (ưu tiên hơn `CookieStorage`).
+  - `skipTouch?: boolean` — Tự động đặt thành `true` trước khi thu hồi.
+- `authConfig?: CmsAuthConfig` — Ghi đè cấu hình `CmsAuth` tùy chọn.
+- `databaseInstance?: CmsDbInstance` — Trình quản lý kết nối cơ sở dữ liệu CMS tùy chọn.
+
+**Trả về:** `Promise<CmsApiResponse<ApiCmsAuthSessionRevokeData>>` — Kiểu hợp nhất phân biệt:
+- `CmsApiSuccessResponse<ApiCmsAuthSessionRevokeData>` (`{ status: 'success', data }`) với `data.revoked` là `true` nếu vừa thu hồi hoặc `false` nếu đã thu hồi trước đó.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) với mã `unauthorized`, `invalidId`, `notFound` hoặc `forbidden` (truy cập trái phép IDOR).
+
+## Ví dụ
+
+```typescript
+import { apiCmsAuthSessionRevoke } from '@dxtmisha/cms-api'
+
+const result = await apiCmsAuthSessionRevoke({ sessionId: 56 })
+
+if (result.status === 'success') {
+  console.log(result.data.revoked)
+}
+```

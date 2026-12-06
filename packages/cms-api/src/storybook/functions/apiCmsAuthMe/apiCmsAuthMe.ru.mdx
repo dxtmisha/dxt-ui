@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/apiCmsAuthMe - Текущий аутентифицированный пользователь'/>
+
+# `apiCmsAuthMe`
+
+Разрешает и проверяет текущего аутентифицированного пользователя Admin UI и активную сессию из `CookieStorage` (или по явному параметру `token`) через `CmsAuth.authenticate()`, при необходимости продлевает скользящую сессию и возвращает стандартный `CmsApiResponse`. Отсутствующая, истёкшая или отозванная сессия, а также неактивная учётная запись возвращают `{ status: 'error', code: 'unauthorized' }`.
+
+**Параметры:**
+- `options: CmsAuthResolveOptions = {}` — необязательные настройки разрешения и продления сессии:
+  - `token?: string | null` — необязательный явный токен сессии (имеет приоритет над `CookieStorage`).
+  - `skipTouch?: boolean` — пропустить ли скользящее продление сессии при этом запросе (по умолчанию `false`).
+- `authConfig?: CmsAuthConfig` — необязательные переопределения конфигурации `CmsAuth`.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS.
+
+**Возвращает:** `Promise<CmsApiResponse<CmsAuthSessionData>>` — размеченное объединение:
+- `CmsApiSuccessResponse<CmsAuthSessionData>` (`{ status: 'success', data }`) с `user` (`CmsUserJson` с ролями и без `passwordHash`) и `session` (`CmsSessionPublic` без `tokenHash`).
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) с кодом `unauthorized`, если пользователь не аутентифицирован.
+
+## Примеры
+
+```typescript
+import { apiCmsAuthMe } from '@dxtmisha/cms-api'
+
+const result = await apiCmsAuthMe()
+
+if (result.status === 'success') {
+  console.log(result.data.user.email, result.data.user.roles)
+}
+```

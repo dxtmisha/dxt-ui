@@ -18,3 +18,13 @@ export type CmsFileRemoveListener = (
   file: unknown,
   group?: string
 ) => Promise<boolean | null | void> | boolean | null | void
+
+/** File provider overrides for CMS initialization / Пользовательские настройки провайдера файлов для инициализации CMS */
+export interface CmsFileInitOptions {
+  /** Custom handler for adding or uploading files / Пользовательский обработчик добавления или загрузки файлов */
+  add?: CmsFileAddListener
+  /** Custom handler for removing files / Пользовательский обработчик удаления файлов */
+  remove?: CmsFileRemoveListener
+  /** Custom handler for resolving file URLs or data / Пользовательский обработчик получения файлов или ссылок */
+  get?: CmsFileGetListener
+}

@@ -140,6 +140,28 @@ export class CmsVerification {
   }
 
   /**
+   * Normalizes an optional logical group name, trimming whitespace and converting empty or non-string values to undefined.
+   *
+   * Нормализует необязательное имя логической группы, удаляя пробелы и преобразуя пустые или нестроковые значения в undefined.
+   * @param group Raw optional group identifier / Исходный необязательный идентификатор группы
+   * @returns Normalized non-empty group name or undefined / Нормализованное непустое имя группы или undefined
+   */
+  static normalizeGroup(group?: unknown): string | undefined {
+    return this.normalizeOptionalText(group) ?? undefined
+  }
+
+  /**
+   * Normalizes a storage or lookup key by trimming surrounding whitespace and returning undefined for empty or non-string inputs.
+   *
+   * Нормализует ключ хранилища или поиска, удаляя пробелы по краям и возвращая undefined для пустых или нестроковых значений.
+   * @param key Raw key value / Исходное значение ключа
+   * @returns Trimmed non-empty key or undefined / Очищенный непустой ключ или undefined
+   */
+  static normalizeKey(key?: unknown): string | undefined {
+    return this.normalizeOptionalText(key) ?? undefined
+  }
+
+  /**
    * Sanitizes a metadata record object while filtering out prototype pollution keys and undefined properties.
    *
    * Очищает объект метаданных, исключая ключи загрязнения прототипа и свойства со значением undefined.
@@ -270,6 +292,21 @@ export class CmsVerification {
     )
 
     return isValid ? normalized : null
+  }
+
+  /**
+   * Normalizes an optional TTL duration in milliseconds to a positive integer (`>= 1`) or undefined.
+   *
+   * Нормализует необязательный TTL в миллисекундах к положительному целому числу (`>= 1`) или undefined.
+   * @param ttlMs Raw TTL duration in milliseconds / Исходный TTL в миллисекундах
+   * @returns Normalized positive integer TTL in milliseconds or undefined / Нормализованный положительный TTL в миллисекундах или undefined
+   */
+  static normalizeTtlMs(ttlMs?: unknown): number | undefined {
+    if (typeof ttlMs !== 'number' || !Number.isFinite(ttlMs) || ttlMs <= 0) {
+      return undefined
+    }
+
+    return Math.max(1, Math.trunc(ttlMs))
   }
 
   /**

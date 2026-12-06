@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsAuthLogout - Logout Current Session'/>
+
+# `apiCmsAuthLogout`
+
+Revokes the caller's current server-side session resolved from `CookieStorage` (or an explicit `token` override), clears the session cookie (`Max-Age=-1`), and returns a standard `CmsApiResponse`. If no active session exists or the session was already revoked, the cookie is still cleared and `{ revoked: false }` is returned.
+
+**Parameters:**
+- `options: CmsAuthResolveOptions = {}` — Optional session resolution settings:
+  - `token?: string | null` — Optional explicit opaque session token overriding `CookieStorage`.
+  - `skipTouch?: boolean` — Optional flag (unused during logout).
+- `authConfig?: CmsAuthConfig` — Optional `CmsAuth` configuration overrides.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager.
+
+**Returns:** `Promise<CmsApiResponse<ApiCmsAuthLogoutData>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<ApiCmsAuthLogoutData>` (`{ status: 'success', data }`) where `data.revoked` is `true` if an active session was revoked, or `false` otherwise.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) if an unexpected database failure occurs.
+
+## Examples
+
+```typescript
+import { apiCmsAuthLogout } from '@dxtmisha/cms-api'
+
+const result = await apiCmsAuthLogout()
+
+if (result.status === 'success') {
+  console.log(result.data.revoked)
+}
+```

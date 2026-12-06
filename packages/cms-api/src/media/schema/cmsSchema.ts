@@ -2,6 +2,7 @@ import { createdOrigins } from './createdOrigins'
 import { permissions } from './permissions'
 import { rolePermissions } from './rolePermissions'
 import { roles } from './roles'
+import { sessions } from './sessions'
 import { userRoles } from './userRoles'
 import { users } from './users'
 
@@ -10,6 +11,7 @@ export {
   permissions,
   rolePermissions,
   roles,
+  sessions,
   userRoles,
   users
 }
@@ -23,6 +25,7 @@ export const cmsSchema = {
   permissions,
   roles,
   rolePermissions,
+  sessions,
   users,
   userRoles
 }

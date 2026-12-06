@@ -1,0 +1,77 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsAuthToken - Opaque Session Tokens & SHA-256 (Static)'/>
+
+# CmsAuthToken Class
+
+The `CmsAuthToken` class is a **Static Security Utility Class** in `@dxtmisha/cms-api` for generating cryptographically strong opaque session tokens, hashing them with SHA-256 via the standard **Web Crypto API** (`globalThis.crypto`), and comparing strings or digests in constant time. It has zero Node.js-specific dependencies and works identically across Node.js, Bun, Deno, Nitro, Cloudflare Workers, Edge runtimes, and browsers.
+
+## Key Features
+
+- **Cryptographically Strong Opaque Tokens** — generates URL-safe unpadded RFC 4648 Section 5 Base64URL tokens via `crypto.getRandomValues()` with automatic byte-length clamping (`16`–`128` bytes, defaulting to `32` bytes / 256 bits).
+- **Safe Database Storage Hashing** — computes deterministic 64-character lowercase SHA-256 hexadecimal digests via `crypto.subtle.digest('SHA-256', ...)` so raw session tokens never need to be stored in the database.
+- **Constant-Time UTF-8 Comparison** — compares UTF-8 byte representations without early exits via `isEqual()` to mitigate timing side-channel leaks and safely handles omitted, nullish, or non-string values.
+- **Zero-State SSR Isomorphism & ErrorCenter Integration** — holds no mutable state or browser globals and routes errors cleanly through `ErrorCenterThrow` under `CMS_AUTH_ERROR_GROUP` (`'cms-auth'`) without exposing raw token payloads.
+
+## Methods
+
+### `CmsAuthToken.generate`
+
+Generates a cryptographically strong URL-safe unpadded Base64URL opaque token using Web Crypto `getRandomValues()`. Positive integer values outside `[16, 128]` are clamped to the nearest bound; non-positive, fractional, `NaN`, or non-finite values fall back to `32` bytes (`43` characters).
+
+**Parameters:**
+- `byteLength: number = 32` — Number of random bytes to generate (clamped between `16` and `128`, defaults to `32`).
+
+**Returns:** `string` — Unpadded Base64URL-encoded opaque token (`[A-Za-z0-9_-]`).
+
+```typescript
+import { CmsAuthToken } from '@dxtmisha/cms-api'
+
+// Default 32 bytes (256 bits) -> 43 Base64URL characters
+const sessionToken = CmsAuthToken.generate()
+
+// Custom 64 bytes (512 bits) -> 86 Base64URL characters
+const longToken = CmsAuthToken.generate(64)
+```
+
+### `CmsAuthToken.hash`
+
+Computes a deterministic 64-character lowercase SHA-256 hexadecimal digest of an opaque token for safe database storage. Preserves exact UTF-8 bytes without trimming. Throws `cms-auth:unauthorized` via `ErrorCenterThrow` if `token` is empty or not a string, and `cms-auth:cryptoUnavailable` if Web Crypto API is unavailable.
+
+**Parameters:**
+- `token: string` — Non-empty raw opaque token string to hash.
+
+**Returns:** `Promise<string>` — 64-character lowercase hexadecimal SHA-256 digest.
+
+```typescript
+import { CmsAuthToken } from '@dxtmisha/cms-api'
+
+const rawToken = CmsAuthToken.generate()
+const tokenHash = await CmsAuthToken.hash(rawToken)
+// Store `tokenHash` in the database; send `rawToken` only in an HttpOnly cookie
+```
+
+### `CmsAuthToken.isEqual`
+
+Compares two values in constant time over their UTF-8 byte representations to prevent timing side-channel leaks. Safely returns `false` when either value is omitted, `null`, `undefined`, or not a string.
+
+**Parameters:**
+- `left?: unknown` — First value to compare.
+- `right?: unknown` — Second value to compare.
+
+**Returns:** `boolean` — `true` if both values are identical strings, otherwise `false`.
+
+```typescript
+import { CmsAuthToken } from '@dxtmisha/cms-api'
+
+const isMatch = CmsAuthToken.isEqual(receivedHash, storedHash)
+// Safely handles optional/nullish request values without extra checks
+const isSafe = CmsAuthToken.isEqual(headerToken, expectedToken)
+```
+
+## Security & Error Routing
+
+- **Opaque Token Storage Pattern** — always persist only `await CmsAuthToken.hash(rawToken)` in database tables (such as `CmsSessionItem`), transmitting `rawToken` exclusively in `HttpOnly; Secure; SameSite=Lax` cookies or `Authorization: Bearer` headers.
+- **Error Codes (`CMS_AUTH_ERROR_GROUP = 'cms-auth'`)**:
+  - `unauthorized` — thrown by `hash()` when `token` is empty or not a string (raw token input is never attached to `details`).
+  - `cryptoUnavailable` — thrown by `generate()` or `hash()` when `globalThis.crypto`, `crypto.subtle.digest`, or `crypto.getRandomValues` is unavailable in the runtime.

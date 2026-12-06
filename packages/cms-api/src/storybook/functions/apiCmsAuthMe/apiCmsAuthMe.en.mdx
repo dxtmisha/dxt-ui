@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsAuthMe - Current Authenticated User'/>
+
+# `apiCmsAuthMe`
+
+Resolves and validates the currently authenticated Admin UI user and active session from `CookieStorage` (or an explicit `token` override) via `CmsAuth.authenticate()`, refreshes sliding expiration when enabled, and returns a standard `CmsApiResponse`. Missing, expired, or revoked sessions as well as inactive user accounts return `{ status: 'error', code: 'unauthorized' }`.
+
+**Parameters:**
+- `options: CmsAuthResolveOptions = {}` — Optional session resolution and touch settings:
+  - `token?: string | null` — Optional explicit opaque session token overriding `CookieStorage`.
+  - `skipTouch?: boolean` — Whether to skip extending sliding session expiration on this request (defaults to `false`).
+- `authConfig?: CmsAuthConfig` — Optional `CmsAuth` configuration overrides.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager.
+
+**Returns:** `Promise<CmsApiResponse<CmsAuthSessionData>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<CmsAuthSessionData>` (`{ status: 'success', data }`) containing `user` (`CmsUserJson` with assigned roles and without `passwordHash`) and `session` (`CmsSessionPublic` without `tokenHash`).
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) with `unauthorized` when not authenticated.
+
+## Examples
+
+```typescript
+import { apiCmsAuthMe } from '@dxtmisha/cms-api'
+
+const result = await apiCmsAuthMe()
+
+if (result.status === 'success') {
+  console.log(result.data.user.email, result.data.user.roles)
+}
+```

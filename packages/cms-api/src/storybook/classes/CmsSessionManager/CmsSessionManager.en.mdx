@@ -1,0 +1,83 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsSessionManager - Session Collection Manager'/>
+
+# CmsSessionManager Class
+
+The `CmsSessionManager` class manages collections of **CMS Authentication Session** records bound to the `sessions` Drizzle schema in `@dxtmisha/cms-api`. It extends `CmsDbListSystemStatusAbstract<typeof sessions, CmsSessionPublic, CmsSessionItem, CmsSessionPublic>`, defaults list column selection to public fields excluding `tokenHash`, supports filtering by `userId` and active status, and provides bulk revocation (`revokeByUserId`) and expired row pruning (`deleteExpired`).
+
+## Key Features
+
+- **Token Hash Exclusion** — excludes `tokenHash` from database selection by default (`SESSION_PUBLIC_COLUMNS`) and automatically restores that safe projection on `setSelect(undefined)` or `reset()`.
+- **Active Session Filtering** — `setUserId()` and `setOnlyActive()` combine predicates for `userId`, `systemStatus = active`, `revokedAt IS NULL`, and `expiresAt > now`.
+- **Bulk Revocation & Pruning** — `revokeByUserId(userId, excludeSessionId?)` signs out all devices while optionally preserving the current session, and `deleteExpired()` removes expired rows (`expiresAt <= now`).
+- **Search & Automatic Wrapping** — supports text search over `ipAddress` and `userAgent` and wraps rows into `CmsSessionItem` instances wired to the manager's `CmsDbInstance`.
+
+## Constructor
+
+### `new CmsSessionManager`
+
+Initializes a session list manager bound to the `sessions` table with public column selection.
+
+**Parameters:**
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to `useCmsDb().cmsDbInstance`).
+
+**Returns:** `CmsSessionManager` — Collection manager instance.
+
+```typescript
+import { CmsSessionManager } from '@dxtmisha/cms-api'
+
+const manager = new CmsSessionManager()
+const activeSessions = await manager
+  .setUserId(10)
+  .setOnlyActive(true)
+  .getList()
+```
+
+## Methods
+
+### Filtering & Projection
+
+- `isOnlyActive(): boolean` — Returns whether the active-only filter (`systemStatus = active`, `revokedAt IS NULL`, `expiresAt > now`) is enabled.
+- `getUserId(): number | undefined` — Returns the current `userId` filter, or `undefined`.
+- `getWhereCondition(): SQL | undefined` — Combines inherited predicates with `userId` and `onlyActive` conditions.
+- `setUserId(userId?: unknown): this` — Sets a positive integer `userId` filter or clears it on invalid/nullish inputs.
+- `setOnlyActive(onlyActive?: boolean): this` — Enables or disables active-only session filtering (defaults to `true`).
+- `setSelect(select?: SelectedFields): this` — Sets custom Drizzle columns or restores `SESSION_PUBLIC_COLUMNS` (without `tokenHash`) when `undefined` is passed.
+- `reset(): this` — Resets `userId`, `onlyActive`, and inherited query state.
+
+### Bulk Lifecycle Operations
+
+#### `revokeByUserId`
+
+Revokes all active non-revoked sessions belonging to `userId` (`revokedAt = now`, `systemStatus = CmsSystemStatus.deleted`), optionally keeping `excludeSessionId` active.
+
+**Parameters:**
+- `userId: number` — Positive integer target user identifier.
+- `excludeSessionId?: unknown` — Optional positive integer session ID to keep active.
+- `now: Date = new Date()` — Revocation timestamp (falls back to current time if invalid).
+
+**Returns:** `Promise<number>` — Count of revoked session rows.
+
+```typescript
+const revokedCount = await manager.revokeByUserId(10, currentSessionId)
+```
+
+#### `deleteExpired`
+
+Permanently deletes expired session rows (`expiresAt <= now`) from PostgreSQL.
+
+**Parameters:**
+- `now: Date = new Date()` — Reference expiration timestamp (falls back to current time if invalid).
+
+**Returns:** `Promise<number>` — Count of deleted session rows.
+
+```typescript
+const deletedCount = await manager.deleteExpired()
+```
+
+## Inherited API
+
+- **Query Methods**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`.
+- **Serialization Methods**: `toJSON()`, `toJSONList()`, `toJSONString()`, `toJSONByIds(ids?)`, `toJSONStringByIds(ids?)`.
+- **Configuration Setters**: `setLimit(limit?)`, `setOffset(offset?)`, `setPage(page?, limit?)`, `nextPage(step?)`, `prevPage(step?)`, `setOrderBy(orderBy?)`, `addOrderBy(orderBy?)`, `setSearch(search?)`, `setSystemStatus(status?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`.

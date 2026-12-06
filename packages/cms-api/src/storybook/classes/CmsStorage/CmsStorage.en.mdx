@@ -1,0 +1,157 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsStorage - Key-Value Storage (Static)'/>
+
+# CmsStorage Class
+
+The `CmsStorage` class is a **Static Utility Class** in `@dxtmisha/cms-api` for storing and retrieving cross-request key-value data with optional TTL expiration and logical grouping, supporting pluggable external backends (such as Redis, Nitro `useStorage`, Memcached, or Cloudflare KV). When no external listeners are configured via `CmsStorage.init()`, it automatically falls back to a lazily initialized, self-pruning in-memory `Map` with deep object cloning via `copyObject()`.
+
+## Key Features
+
+- **Lazy In-Memory Fallback with TTL** — allocates the backing `Map` only on the first write (`set`), lazily evicts expired keys on `get`, and prunes expired entries automatically when reaching `1000` entries.
+- **Pluggable External Providers (`init` / `reset`)** — allows configuring `get`, `set`, `remove`, and `clear` callbacks independently for distributed multi-instance stores (Redis, KV, Nitro storage).
+- **Logical Grouping (`group`)** — normalizes optional group names via `CmsVerification.normalizeGroup()` and isolates keys by group without collisions so `clear(group)` only removes entries within that group.
+- **Deep Immutability & Boundary Safety** — deep-clones objects, arrays, and built-in types (`Date`, `RegExp`) via `copyObject()`, ignores empty/whitespace/non-string keys, and safely stores falsy values (`0`, `false`, `''`, `null`).
+
+## Methods
+
+### Configuration
+
+#### `CmsStorage.init`
+
+Registers optional external storage listeners (e.g. Redis, Nitro `useStorage`, Memcached). Passing `undefined` for any listener leaves that operation on the built-in in-memory implementation.
+
+**Parameters:**
+- `getListener?: CmsStorageGetListener` — Custom synchronous or asynchronous handler for reading values.
+- `setListener?: CmsStorageSetListener` — Custom synchronous or asynchronous handler for writing values with optional TTL.
+- `removeListener?: CmsStorageRemoveListener` — Custom synchronous or asynchronous handler for removing values.
+- `clearListener?: CmsStorageClearListener` — Custom synchronous or asynchronous handler for clearing all or group-scoped entries.
+
+**Returns:** `typeof CmsStorage` — The `CmsStorage` class constructor for optional call chaining.
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+CmsStorage.init(
+  async (key, group) => redis.get(`${group ?? 'default'}:${key}`),
+  async (key, value, ttlMs, group) => redis.set(`${group ?? 'default'}:${key}`, value, { px: ttlMs }),
+  async (key, group) => redis.del(`${group ?? 'default'}:${key}`),
+  async (group) => redis.clearGroup(group)
+)
+```
+
+#### `CmsStorage.reset`
+
+Resets all custom storage listeners back to the built-in in-memory implementation, clears all stored in-memory entries, and releases the internal `Map` reference.
+
+**Returns:** `void`
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+CmsStorage.reset()
+```
+
+### Storage Operations
+
+#### `CmsStorage.has`
+
+Checks whether a non-expired entry exists for the given key and optional group (including falsy stored values such as `0`, `false`, `''`, or `null`).
+
+**Parameters:**
+- `key?: unknown` — Storage key.
+- `group?: string | null` — Optional logical storage group (for example, `'auth:rate-limit'`).
+
+**Returns:** `Promise<boolean>` — `true` if a non-expired value exists, otherwise `false`.
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+const exists = await CmsStorage.has('login:admin', 'auth:rate-limit')
+```
+
+#### `CmsStorage.get`
+
+Reads a value by normalized key and optional group from the configured external listener or the built-in in-memory store. Returns `undefined` when the key is empty, non-string, missing, or expired.
+
+**Parameters:**
+- `key?: unknown` — Storage key.
+- `group?: string | null` — Optional logical storage group (for example, `'auth:rate-limit'`).
+
+**Returns:** `Promise<T | undefined>` — Deep-cloned stored value, or `undefined`.
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+const record = await CmsStorage.get<{ attempts: number }>('login:admin', 'auth:rate-limit')
+```
+
+#### `CmsStorage.set`
+
+Stores a value with an optional TTL in milliseconds via the configured external listener or the built-in in-memory store. Does nothing when `key` is empty, whitespace-only, or non-string; non-positive or non-finite `ttlMs` values are treated as persistent (no expiration).
+
+**Parameters:**
+- `key: unknown` — Storage key.
+- `value: T` — Value to store.
+- `ttlMs?: number | null` — Optional time-to-live in milliseconds (positive integer `>= 1`).
+- `group?: string | null` — Optional logical storage group (for example, `'auth:rate-limit'`).
+
+**Returns:** `Promise<void>`
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+await CmsStorage.set('login:admin', { attempts: 1 }, 15 * 60 * 1000, 'auth:rate-limit')
+```
+
+#### `CmsStorage.remove`
+
+Removes a stored value by normalized key and optional group via the configured external listener or the built-in in-memory store.
+
+**Parameters:**
+- `key?: unknown` — Storage key.
+- `group?: string | null` — Optional logical storage group (for example, `'auth:rate-limit'`).
+
+**Returns:** `Promise<void>`
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+await CmsStorage.remove('login:admin', 'auth:rate-limit')
+```
+
+#### `CmsStorage.clear`
+
+Clears all entries (or only entries belonging to the specified `group`) via the configured external listener or built-in in-memory store.
+
+**Parameters:**
+- `group?: string | null` — Optional logical storage group to clear. When omitted or blank, clears all entries.
+
+**Returns:** `Promise<void>`
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+await CmsStorage.clear('auth:rate-limit')
+await CmsStorage.clear()
+```
+
+## Types
+
+### `CmsStorageGetListener`
+- `(key: string, group?: string) => Promise<unknown> | unknown` — Custom callback signature for reading a stored value.
+
+### `CmsStorageSetListener`
+- `(key: string, value: unknown, ttlMs?: number, group?: string) => Promise<void> | void` — Custom callback signature for writing a value with optional TTL.
+
+### `CmsStorageRemoveListener`
+- `(key: string, group?: string) => Promise<void> | void` — Custom callback signature for removing a stored value.
+
+### `CmsStorageClearListener`
+- `(group?: string) => Promise<void> | void` — Custom callback signature for clearing all or group-scoped entries.
+
+### `CmsStorageInitOptions`
+- `get?: CmsStorageGetListener` — Custom key read handler for `initCms()`.
+- `set?: CmsStorageSetListener` — Custom key write handler for `initCms()`.
+- `remove?: CmsStorageRemoveListener` — Custom key remove handler for `initCms()`.
+- `clear?: CmsStorageClearListener` — Custom clear handler for `initCms()`.

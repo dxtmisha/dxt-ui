@@ -1,0 +1,77 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsAuthToken - Mã phiên không minh bạch & SHA-256 (Static)'/>
+
+# Lớp CmsAuthToken
+
+Lớp `CmsAuthToken` là **Lớp tiện ích bảo mật tĩnh** trong `@dxtmisha/cms-api` dùng để tạo mã phiên không minh bạch (opaque session token) an toàn mật mã, băm bằng thuật toán SHA-256 thông qua **Web Crypto API** tiêu chuẩn (`globalThis.crypto`) và so sánh chuỗi hoặc giá trị băm trong thời gian hằng số. Lớp không phụ thuộc vào các API riêng của Node.js và hoạt động đồng nhất trên Node.js, Bun, Deno, Nitro, Cloudflare Workers, Edge runtime và trình duyệt.
+
+## Các tính năng chính
+
+- **Mã phiên không minh bạch an toàn mật mã** — tạo chuỗi Base64URL an toàn cho URL không có ký tự đệm `=` theo RFC 4648 Section 5 bằng `crypto.getRandomValues()`, tự động giới hạn độ dài byte trong khoảng `16`–`128` byte (mặc định `32` byte / 256 bit).
+- **Băm SHA-256 an toàn cho cơ sở dữ liệu** — tính toán chuỗi băm thập lục phân SHA-256 dài 64 ký tự chữ thường bằng `crypto.subtle.digest('SHA-256', ...)` để không bao giờ phải lưu token gốc trong cơ sở dữ liệu.
+- **So sánh UTF-8 hằng thời gian (Constant-Time)** — so sánh từng byte UTF-8 không thoát sớm trong `isEqual()` nhằm chống tấn công kênh bên theo thời gian và trả về `false` an toàn khi gặp giá trị bỏ trống, `null`/`undefined` hoặc không phải chuỗi.
+- **An toàn SSR phi trạng thái & tích hợp `ErrorCenter`** — không lưu trạng thái thay đổi cục bộ hay biến toàn cục của trình duyệt, định tuyến lỗi tập trung qua `ErrorCenterThrow` trong nhóm `CMS_AUTH_ERROR_GROUP` (`'cms-auth'`) mà không làm lộ nội dung token.
+
+## Các phương thức
+
+### `CmsAuthToken.generate`
+
+Tạo một mã phiên không minh bạch dạng Base64URL không ký tự đệm an toàn mật mã bằng Web Crypto `getRandomValues()`. Các số nguyên dương nằm ngoài khoảng `[16, 128]` sẽ được kẹp về biên gần nhất; các giá trị không dương, số thập phân, `NaN` hoặc vô hạn sẽ quay về mặc định `32` byte (`43` ký tự).
+
+**Tham số:**
+- `byteLength: number = 32` — số byte ngẫu nhiên cần tạo (kẹp trong khoảng `16` đến `128`, mặc định `32`).
+
+**Trả về:** `string` — chuỗi mã phiên mã hóa Base64URL (`[A-Za-z0-9_-]`) không có ký tự `=`.
+
+```typescript
+import { CmsAuthToken } from '@dxtmisha/cms-api'
+
+// Mặc định 32 byte (256 bit) -> 43 ký tự Base64URL
+const sessionToken = CmsAuthToken.generate()
+
+// Độ dài tùy chỉnh 64 byte (512 bit) -> 86 ký tự Base64URL
+const longToken = CmsAuthToken.generate(64)
+```
+
+### `CmsAuthToken.hash`
+
+Tính toán chuỗi băm thập lục phân SHA-256 chữ thường dài 64 ký tự cho mã phiên để lưu trữ an toàn trong cơ sở dữ liệu. Giữ nguyên chính xác các byte UTF-8 mà không cắt khoảng trắng. Ném lỗi `cms-auth:unauthorized` qua `ErrorCenterThrow` nếu `token` rỗng hoặc không phải chuỗi, và `cms-auth:cryptoUnavailable` nếu Web Crypto API không khả dụng.
+
+**Tham số:**
+- `token: string` — chuỗi mã phiên gốc không rỗng cần băm.
+
+**Trả về:** `Promise<string>` — chuỗi băm thập lục phân SHA-256 dài 64 ký tự chữ thường.
+
+```typescript
+import { CmsAuthToken } from '@dxtmisha/cms-api'
+
+const rawToken = CmsAuthToken.generate()
+const tokenHash = await CmsAuthToken.hash(rawToken)
+// Lưu `tokenHash` vào cơ sở dữ liệu; chỉ gửi `rawToken` qua cookie HttpOnly
+```
+
+### `CmsAuthToken.isEqual`
+
+So sánh hai giá trị trong thời gian hằng số trên biểu diễn byte UTF-8 để chống rò rỉ kênh bên theo thời gian. Trả về `false` an toàn khi một trong hai giá trị bị bỏ qua, là `null`, `undefined` hoặc không phải chuỗi.
+
+**Tham số:**
+- `left?: unknown` — giá trị thứ nhất cần so sánh.
+- `right?: unknown` — giá trị thứ hai cần so sánh.
+
+**Trả về:** `boolean` — `true` nếu cả hai giá trị đều là chuỗi giống hệt nhau, ngược lại là `false`.
+
+```typescript
+import { CmsAuthToken } from '@dxtmisha/cms-api'
+
+const isMatch = CmsAuthToken.isEqual(receivedHash, storedHash)
+// Xử lý an toàn giá trị tùy chọn/nullish từ request mà không cần kiểm tra thêm
+const isSafe = CmsAuthToken.isEqual(headerToken, expectedToken)
+```
+
+## Bảo mật & Định tuyến lỗi
+
+- **Mô hình lưu trữ mã phiên** — luôn chỉ lưu `await CmsAuthToken.hash(rawToken)` trong bảng cơ sở dữ liệu (như `CmsSessionItem`), và chỉ truyền `rawToken` qua cookie `HttpOnly; Secure; SameSite=Lax` hoặc header `Authorization: Bearer`.
+- **Mã lỗi (`CMS_AUTH_ERROR_GROUP = 'cms-auth'`)**:
+  - `unauthorized` — được ném bởi `hash()` khi `token` rỗng hoặc không phải chuỗi (không bao giờ đính kèm token gốc vào `details`).
+  - `cryptoUnavailable` — được ném bởi `generate()` hoặc `hash()` khi `globalThis.crypto`, `crypto.subtle.digest` hoặc `crypto.getRandomValues` không khả dụng trong môi trường chạy.

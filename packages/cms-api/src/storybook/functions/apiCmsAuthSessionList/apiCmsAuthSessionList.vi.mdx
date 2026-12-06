@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/apiCmsAuthSessionList - Danh sách phiên hoạt động'/>
+
+# `apiCmsAuthSessionList`
+
+Xác thực người gọi qua `CmsAuth.authenticate()` và trả về danh sách các phiên công khai đang hoạt động (chưa bị thu hồi và chưa hết hạn) của người dùng đó qua `CmsAuth.getActiveSessions()`. Mỗi mục đều loại bỏ `tokenHash` và đánh dấu phiên hiện tại của người gọi bằng `isCurrent: true`.
+
+**Tham số:**
+- `options: CmsAuthResolveOptions = {}` — Thiết lập phân giải và gia hạn phiên tùy chọn:
+  - `token?: string | null` — Mã phiên không minh bạch tường minh tùy chọn (ưu tiên hơn `CookieStorage`).
+  - `skipTouch?: boolean` — Bỏ qua gia hạn trượt trong yêu cầu này (mặc định `false`).
+- `authConfig?: CmsAuthConfig` — Ghi đè cấu hình `CmsAuth` tùy chọn.
+- `databaseInstance?: CmsDbInstance` — Trình quản lý kết nối cơ sở dữ liệu CMS tùy chọn.
+
+**Trả về:** `Promise<CmsApiResponse<CmsSessionPublicItem[]>>` — Kiểu hợp nhất phân biệt:
+- `CmsApiSuccessResponse<CmsSessionPublicItem[]>` (`{ status: 'success', data }`) chứa danh sách phiên công khai đang hoạt động kèm `isCurrent: boolean`.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) với mã `unauthorized` nếu chưa xác thực.
+
+## Ví dụ
+
+```typescript
+import { apiCmsAuthSessionList } from '@dxtmisha/cms-api'
+
+const result = await apiCmsAuthSessionList()
+
+if (result.status === 'success') {
+  console.log(result.data.map(item => ({ id: item.id, isCurrent: item.isCurrent })))
+}
+```

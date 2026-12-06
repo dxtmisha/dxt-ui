@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsAuthLogin - Admin UI Login'/>
+
+# `apiCmsAuthLogin`
+
+Authenticates an Admin UI user by email or username and password via `CmsAuth.login()`, creates an opaque server-side session stored as a SHA-256 hash in PostgreSQL, writes the `HttpOnly` session cookie through `CookieStorage`, and wraps the public user and session payload in a standard `CmsApiResponse`. Brute-force lockouts (`rateLimited`), invalid credentials (`invalidCredentials`), and inactive accounts (`accountInactive`) are automatically converted into `CmsApiErrorResponse`.
+
+**Parameters:**
+- `options: CmsAuthLoginOptions` — Login credentials and optional client metadata:
+  - `identifier: string` — User email address or username.
+  - `password: string` — Plain-text password candidate.
+  - `ipAddress?: string | null` — Optional client IP address for rate limiting and session audit.
+  - `userAgent?: string | null` — Optional client User-Agent header for active session tracking.
+  - `metadata?: Record<string, unknown>` — Optional custom metadata stored on the session record.
+- `authConfig?: CmsAuthConfig` — Optional `CmsAuth` configuration overrides merged with global `CmsAuth.init()` defaults.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager (defaults to `useCmsDb().cmsDbInstance`).
+
+**Returns:** `Promise<CmsApiResponse<CmsAuthSessionData>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<CmsAuthSessionData>` (`{ status: 'success', data }`) containing `user` (`CmsUserJson` without `passwordHash`) and `session` (`CmsSessionPublic` without `tokenHash`).
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) if credentials, rate limits, account status, or persistence fail.
+
+## Examples
+
+```typescript
+import { apiCmsAuthLogin } from '@dxtmisha/cms-api'
+
+const result = await apiCmsAuthLogin({
+  identifier: 'admin@example.com',
+  password: 'StrongPassword123!',
+  ipAddress: '203.0.113.10',
+  userAgent: 'Mozilla/5.0'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.user.email, result.data.session.expiresAt)
+}
+```

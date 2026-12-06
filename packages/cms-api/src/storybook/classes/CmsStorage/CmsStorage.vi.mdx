@@ -1,0 +1,157 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsStorage - Lưu trữ khóa-giá trị (Static)'/>
+
+# Lớp CmsStorage
+
+Lớp `CmsStorage` là **Lớp tiện ích tĩnh** trong `@dxtmisha/cms-api` dùng để lưu trữ và truy xuất dữ liệu khóa-giá trị xuyên suốt các yêu cầu với TTL tùy chọn và phân nhóm logic, hỗ trợ gắn các hệ thống lưu trữ bên ngoài (như Redis, Nitro `useStorage`, Memcached hoặc Cloudflare KV). Khi chưa cấu hình listener bên ngoài qua `CmsStorage.init()`, lớp tự động sử dụng `Map` trong bộ nhớ được khởi tạo lười (lazy), có cơ chế tự dọn dẹp và sao chép sâu thông qua `copyObject()`.
+
+## Các tính năng chính
+
+- **Bộ nhớ dự phòng khởi tạo lười kèm TTL** — chỉ cấp phát `Map` ở lần ghi đầu tiên (`set`), tự động xóa khóa hết hạn khi đọc (`get`) và dọn các mục hết hạn khi đạt ngưỡng `1000` mục.
+- **Hỗ trợ gắn provider bên ngoài (`init` / `reset`)** — cho phép cấu hình độc lập các hàm `get`, `set`, `remove` và `clear` cho hệ thống phân tán (Redis, KV, Nitro storage).
+- **Phân nhóm logic (`group`)** — chuẩn hóa tên nhóm thông qua `CmsVerification.normalizeGroup()` và cách ly khóa theo nhóm không xung đột, giúp `clear(group)` chỉ xóa dữ liệu trong nhóm tương ứng.
+- **Bất biến sâu & bảo vệ biên** — sao chép sâu object, mảng và các kiểu tích hợp (`Date`, `RegExp`) bằng `copyObject()`, bỏ qua khóa rỗng/khoảng trắng/không phải chuỗi và lưu trữ an toàn các giá trị falsy (`0`, `false`, `''`, `null`).
+
+## Các phương thức
+
+### Cấu hình
+
+#### `CmsStorage.init`
+
+Đăng ký các hàm xử lý lưu trữ bên ngoài tùy chọn (ví dụ: Redis, Nitro `useStorage`, Memcached). Truyền `undefined` cho bất kỳ tham số nào sẽ giữ thao tác đó trên triển khai bộ nhớ tích hợp sẵn.
+
+**Tham số:**
+- `getListener?: CmsStorageGetListener` — Hàm xử lý đồng bộ hoặc bất đồng bộ tùy chỉnh để đọc giá trị.
+- `setListener?: CmsStorageSetListener` — Hàm xử lý đồng bộ hoặc bất đồng bộ tùy chỉnh để ghi giá trị kèm TTL tùy chọn.
+- `removeListener?: CmsStorageRemoveListener` — Hàm xử lý đồng bộ hoặc bất đồng bộ tùy chỉnh để xóa giá trị.
+- `clearListener?: CmsStorageClearListener` — Hàm xử lý đồng bộ hoặc bất đồng bộ tùy chỉnh để xóa toàn bộ hoặc theo nhóm.
+
+**Trả về:** `typeof CmsStorage` — Tham chiếu lớp `CmsStorage` để hỗ trợ gọi chuỗi.
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+CmsStorage.init(
+  async (key, group) => redis.get(`${group ?? 'default'}:${key}`),
+  async (key, value, ttlMs, group) => redis.set(`${group ?? 'default'}:${key}`, value, { px: ttlMs }),
+  async (key, group) => redis.del(`${group ?? 'default'}:${key}`),
+  async (group) => redis.clearGroup(group)
+)
+```
+
+#### `CmsStorage.reset`
+
+Khôi phục toàn bộ hàm xử lý về triển khai bộ nhớ tích hợp sẵn, xóa mọi mục đang lưu và giải phóng tham chiếu `Map` nội bộ.
+
+**Trả về:** `void`
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+CmsStorage.reset()
+```
+
+### Thao tác lưu trữ
+
+#### `CmsStorage.has`
+
+Kiểm tra xem có tồn tại mục chưa hết hạn cho khóa và nhóm tùy chọn hay không (bao gồm cả giá trị falsy hợp lệ như `0`, `false`, `''` hoặc `null`).
+
+**Tham số:**
+- `key?: unknown` — Khóa lưu trữ.
+- `group?: string | null` — Nhóm lưu trữ logic tùy chọn (ví dụ: `'auth:rate-limit'`).
+
+**Trả về:** `Promise<boolean>` — `true` nếu tồn tại giá trị chưa hết hạn, ngược lại là `false`.
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+const exists = await CmsStorage.has('login:admin', 'auth:rate-limit')
+```
+
+#### `CmsStorage.get`
+
+Đọc giá trị theo khóa đã chuẩn hóa và nhóm tùy chọn từ listener bên ngoài hoặc bộ nhớ tích hợp sẵn. Trả về `undefined` khi khóa rỗng, không phải chuỗi, không tồn tại hoặc đã hết hạn.
+
+**Tham số:**
+- `key?: unknown` — Khóa lưu trữ.
+- `group?: string | null` — Nhóm lưu trữ logic tùy chọn (ví dụ: `'auth:rate-limit'`).
+
+**Trả về:** `Promise<T | undefined>` — Bản sao sâu của giá trị đã lưu, hoặc `undefined`.
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+const record = await CmsStorage.get<{ attempts: number }>('login:admin', 'auth:rate-limit')
+```
+
+#### `CmsStorage.set`
+
+Lưu trữ giá trị với thời gian sống TTL tùy chọn (tính bằng mili-giây) thông qua listener bên ngoài hoặc bộ nhớ tích hợp sẵn. Không thực hiện gì nếu `key` rỗng, chỉ có khoảng trắng hoặc không phải chuỗi; giá trị `ttlMs` không dương hoặc không hữu hạn được lưu vĩnh viễn (không hết hạn).
+
+**Tham số:**
+- `key: unknown` — Khóa lưu trữ.
+- `value: T` — Giá trị cần lưu.
+- `ttlMs?: number | null` — Thời gian sống tùy chọn tính bằng mili-giây (số nguyên dương `>= 1`).
+- `group?: string | null` — Nhóm lưu trữ logic tùy chọn (ví dụ: `'auth:rate-limit'`).
+
+**Trả về:** `Promise<void>`
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+await CmsStorage.set('login:admin', { attempts: 1 }, 15 * 60 * 1000, 'auth:rate-limit')
+```
+
+#### `CmsStorage.remove`
+
+Xóa giá trị đã lưu theo khóa đã chuẩn hóa và nhóm tùy chọn thông qua listener bên ngoài hoặc bộ nhớ tích hợp sẵn.
+
+**Tham số:**
+- `key?: unknown` — Khóa lưu trữ.
+- `group?: string | null` — Nhóm lưu trữ logic tùy chọn (ví dụ: `'auth:rate-limit'`).
+
+**Trả về:** `Promise<void>`
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+await CmsStorage.remove('login:admin', 'auth:rate-limit')
+```
+
+#### `CmsStorage.clear`
+
+Xóa toàn bộ các mục (hoặc chỉ các mục thuộc nhóm `group` được chỉ định) thông qua listener bên ngoài hoặc bộ nhớ tích hợp sẵn.
+
+**Tham số:**
+- `group?: string | null` — Nhóm lưu trữ logic tùy chọn cần xóa. Nếu bỏ qua hoặc rỗng, xóa toàn bộ các mục.
+
+**Trả về:** `Promise<void>`
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+await CmsStorage.clear('auth:rate-limit')
+await CmsStorage.clear()
+```
+
+## Kiểu dữ liệu
+
+### `CmsStorageGetListener`
+- `(key: string, group?: string) => Promise<unknown> | unknown` — Chữ ký hàm callback tùy chỉnh để đọc giá trị từ bộ nhớ ngoài.
+
+### `CmsStorageSetListener`
+- `(key: string, value: unknown, ttlMs?: number, group?: string) => Promise<void> | void` — Chữ ký hàm callback tùy chỉnh để ghi giá trị kèm TTL tùy chọn.
+
+### `CmsStorageRemoveListener`
+- `(key: string, group?: string) => Promise<void> | void` — Chữ ký hàm callback tùy chỉnh để xóa giá trị theo khóa.
+
+### `CmsStorageClearListener`
+- `(group?: string) => Promise<void> | void` — Chữ ký hàm callback tùy chỉnh để xóa toàn bộ hoặc theo nhóm.
+
+### `CmsStorageInitOptions`
+- `get?: CmsStorageGetListener` — Hàm đọc theo khóa tùy chỉnh cho `initCms()`.
+- `set?: CmsStorageSetListener` — Hàm ghi theo khóa tùy chỉnh cho `initCms()`.
+- `remove?: CmsStorageRemoveListener` — Hàm xóa theo khóa tùy chỉnh cho `initCms()`.
+- `clear?: CmsStorageClearListener` — Hàm dọn dẹp bộ nhớ tùy chỉnh cho `initCms()`.

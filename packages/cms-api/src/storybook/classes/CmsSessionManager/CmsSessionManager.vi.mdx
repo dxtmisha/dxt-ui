@@ -1,0 +1,83 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsSessionManager - Trình quản lý tập hợp phiên'/>
+
+# Lớp CmsSessionManager
+
+Lớp `CmsSessionManager` quản lý tập hợp các bản ghi **phiên xác thực CMS** gắn với bảng Drizzle `sessions` trong `@dxtmisha/cms-api`. Lớp kế thừa `CmsDbListSystemStatusAbstract<typeof sessions, CmsSessionPublic, CmsSessionItem, CmsSessionPublic>`, mặc định chọn các cột công khai không bao gồm `tokenHash`, hỗ trợ lọc theo `userId` và trạng thái hoạt động, đồng thời cung cấp thu hồi hàng loạt (`revokeByUserId`) và dọn dẹp phiên hết hạn (`deleteExpired`).
+
+## Các tính năng chính
+
+- **Loại trừ `tokenHash`** — loại bỏ `tokenHash` khỏi danh sách cột truy vấn mặc định (`SESSION_PUBLIC_COLUMNS`) và tự động khôi phục khi gọi `setSelect(undefined)` hoặc `reset()`.
+- **Lọc phiên đang hoạt động** — `setUserId()` và `setOnlyActive()` kết hợp điều kiện `userId`, `systemStatus = active`, `revokedAt IS NULL` và `expiresAt > now`.
+- **Thu hồi hàng loạt & dọn dẹp** — `revokeByUserId(userId, excludeSessionId?)` đăng xuất mọi thiết bị trong khi tùy chọn giữ lại phiên hiện tại, còn `deleteExpired()` xóa vĩnh viễn các dòng hết hạn (`expiresAt <= now`).
+- **Tìm kiếm & tự động bọc thực thể** — hỗ trợ tìm kiếm văn bản trên `ipAddress` và `userAgent`, đồng thời bọc từng dòng thành `CmsSessionItem` dùng chung `CmsDbInstance`.
+
+## Hàm khởi tạo
+
+### `new CmsSessionManager`
+
+Khởi tạo trình quản lý danh sách phiên cho bảng `sessions` với tập cột công khai mặc định.
+
+**Tham số:**
+- `databaseInstance?: CmsDbInstance` — trình quản lý kết nối cơ sở dữ liệu CMS tùy chọn (mặc định `useCmsDb().cmsDbInstance`).
+
+**Trả về:** `CmsSessionManager` — trình quản lý tập hợp phiên.
+
+```typescript
+import { CmsSessionManager } from '@dxtmisha/cms-api'
+
+const manager = new CmsSessionManager()
+const activeSessions = await manager
+  .setUserId(10)
+  .setOnlyActive(true)
+  .getList()
+```
+
+## Các phương thức
+
+### Lọc & chọn cột
+
+- `isOnlyActive(): boolean` — trả về trạng thái bật/tắt của bộ lọc chỉ lấy phiên hoạt động (`systemStatus = active`, `revokedAt IS NULL`, `expiresAt > now`).
+- `getUserId(): number | undefined` — trả về bộ lọc `userId` hiện tại hoặc `undefined`.
+- `getWhereCondition(): SQL | undefined` — kết hợp điều kiện kế thừa với `userId` và `onlyActive`.
+- `setUserId(userId?: unknown): this` — đặt bộ lọc `userId` số nguyên dương hoặc xóa bộ lọc nếu đầu vào không hợp lệ.
+- `setOnlyActive(onlyActive?: boolean): this` — bật hoặc tắt chế độ chỉ lọc phiên hoạt động (mặc định `true`).
+- `setSelect(select?: SelectedFields): this` — thiết lập tập cột Drizzle tùy chỉnh hoặc khôi phục `SESSION_PUBLIC_COLUMNS` (không có `tokenHash`) khi truyền `undefined`.
+- `reset(): this` — đặt lại `userId`, `onlyActive` và trạng thái truy vấn kế thừa.
+
+### Thao tác vòng đời hàng loạt
+
+#### `revokeByUserId`
+
+Thu hồi tất cả phiên đang hoạt động chưa bị thu hồi của `userId` (`revokedAt = now`, `systemStatus = CmsSystemStatus.deleted`), tùy chọn giữ lại `excludeSessionId`.
+
+**Tham số:**
+- `userId: number` — ID người dùng dạng số nguyên dương.
+- `excludeSessionId?: unknown` — ID phiên số nguyên dương tùy chọn cần giữ hoạt động.
+- `now: Date = new Date()` — mốc thời gian thu hồi (quay về thời gian hiện tại nếu `Date` không hợp lệ).
+
+**Trả về:** `Promise<number>` — số lượng phiên đã bị thu hồi.
+
+```typescript
+const revokedCount = await manager.revokeByUserId(10, currentSessionId)
+```
+
+#### `deleteExpired`
+
+Xóa vĩnh viễn các bản ghi phiên đã hết hạn (`expiresAt <= now`) khỏi PostgreSQL.
+
+**Tham số:**
+- `now: Date = new Date()` — mốc thời gian tham chiếu (quay về thời gian hiện tại nếu `Date` không hợp lệ).
+
+**Trả về:** `Promise<number>` — số lượng phiên đã xóa.
+
+```typescript
+const deletedCount = await manager.deleteExpired()
+```
+
+## API kế thừa
+
+- **Phương thức truy vấn**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`.
+- **Tuần tự hóa**: `toJSON()`, `toJSONList()`, `toJSONString()`, `toJSONByIds(ids?)`, `toJSONStringByIds(ids?)`.
+- **Thiết lập truy vấn**: `setLimit(limit?)`, `setOffset(offset?)`, `setPage(page?, limit?)`, `nextPage(step?)`, `prevPage(step?)`, `setOrderBy(orderBy?)`, `addOrderBy(orderBy?)`, `setSearch(search?)`, `setSystemStatus(status?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`.

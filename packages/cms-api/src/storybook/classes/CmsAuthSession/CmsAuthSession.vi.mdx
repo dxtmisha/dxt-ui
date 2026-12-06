@@ -1,0 +1,80 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsAuthSession - Vòng đời phiên phía máy chủ'/>
+
+# Lớp CmsAuthSession
+
+Lớp `CmsAuthSession` là **trình quản lý vòng đời phiên phía máy chủ** trong `@dxtmisha/cms-api`. Lớp kết hợp `CmsAuthCookie`, `CmsAuthToken`, `CmsSessionItem`, `CmsSessionManager` và `CmsUserItem` để tạo mã phiên không minh bạch, xác thực phiên từ cookie hoặc token tường minh, gia hạn trượt (`touch`), liệt kê thiết bị đang hoạt động, đăng xuất một hoặc toàn bộ thiết bị và thu hồi phiên an toàn chống IDOR.
+
+## Các tính năng chính
+
+- **Cấp phiên độc lập với mật khẩu** — `create(userItem)` tạo phiên 256-bit không minh bạch và ghi cookie `HttpOnly` cho bất kỳ `CmsUserItem` hợp lệ nào (phù hợp cho đăng nhập mật khẩu, OAuth/SSO, Passkeys và 2FA).
+- **Gia hạn trượt & kiểm soát ngưỡng** — kéo dài `expiresAt` và làm mới cookie khi thời gian hoạt động đạt `slidingRefreshThresholdMs` (hỗ trợ `0` để gia hạn ở mọi yêu cầu), hoặc bỏ qua qua `slidingExpiration: false` / `skipTouch: true`.
+- **Kiểm tra trạng thái tài khoản** — `resolve()` và `authenticate()` xác minh cả tính hợp lệ của phiên lẫn `userItem.isActive()`, từ chối ngay các tài khoản bị khóa hoặc tạm ngưng.
+- **Quản lý phiên chống IDOR** — `revokeSession(userId, sessionId)` kiểm tra quyền sở hữu (`notFound` / `forbidden`), còn `logoutAll(userId, excludeSessionId?)` hỗ trợ đăng xuất khỏi mọi thiết bị với tùy chọn giữ lại phiên hiện tại.
+
+## Hàm khởi tạo
+
+```typescript
+new CmsAuthSession(
+  cookie?: CmsAuthCookie,
+  config?: CmsAuthSessionConfig,
+  databaseInstance?: CmsDbInstance
+)
+```
+
+**Tham số:**
+- `cookie: CmsAuthCookie = new CmsAuthCookie()` — bộ vận chuyển cookie dùng để đọc, ghi và xóa token phiên.
+- `config: CmsAuthSessionConfig = {}` — cấu hình thời lượng phiên (`sessionTtlMs`, mặc định 7 ngày) và gia hạn trượt (`slidingExpiration`, `slidingRefreshThresholdMs`).
+- `databaseInstance?: CmsDbInstance` — trình quản lý kết nối cơ sở dữ liệu CMS tùy chọn.
+
+## Các phương thức
+
+### Tạo & xác thực phiên
+
+#### `create`
+
+Tạo mã phiên không minh bạch mới qua `CmsAuthToken`, lưu chuỗi băm SHA-256 vào `CmsSessionItem`, tùy chọn cập nhật `userItem.lastLoginAt`, ghi cookie qua `CmsAuthCookie` và trả về dữ liệu xác thực công khai.
+
+**Tham số:**
+- `userItem: CmsUserItem` — thực thể người dùng hợp lệ đang hoạt động.
+- `options: CmsAuthSessionCreateOptions = {}` — tùy chọn `ipAddress`, `userAgent`, `metadata` và cờ `updateLastLogin` (mặc định `true`).
+- `now: Date = new Date()` — mốc thời gian tham chiếu hiện tại.
+
+**Trả về:** `Promise<CmsAuthLoginResult>` — gồm `user`, `session` và dữ liệu JSON công khai `data` (không có `tokenHash` hay `passwordHash`).
+
+```typescript
+import { CmsAuthCookie, CmsAuthSession } from '@dxtmisha/cms-api'
+
+const sessions = new CmsAuthSession(new CmsAuthCookie('cms_session'))
+const result = await sessions.create(userItem, {
+  ipAddress: '203.0.113.10',
+  userAgent: 'Mozilla/5.0'
+})
+```
+
+#### `resolve`
+
+Xác thực phiên đang hoạt động từ `CmsAuthCookie` hoặc `options.token`, trả về `undefined` nếu thiếu, hết hạn, bị thu hồi hoặc tài khoản không hoạt động. Tự động gia hạn trượt khi đủ điều kiện.
+
+**Tham số:**
+- `options: CmsAuthResolveOptions = {}` — tùy chọn ghi đè `token` tường minh và cờ `skipTouch`.
+
+**Trả về:** `Promise<CmsAuthAuthenticateResult | undefined>` — kết quả xác thực hoặc `undefined`.
+
+#### `authenticate`
+
+Tương tự `resolve()`, nhưng ném lỗi `cms-auth:unauthorized` qua `ErrorCenterThrow` khi không tìm thấy phiên hợp lệ đang hoạt động.
+
+**Tham số:**
+- `options: CmsAuthResolveOptions = {}` — tùy chọn ghi đè `token` tường minh và cờ `skipTouch`.
+
+**Trả về:** `Promise<CmsAuthAuthenticateResult>` — gồm `user`, `session` và dữ liệu JSON công khai `data`.
+
+### Thu hồi & kiểm tra
+
+- `getCookie(): CmsAuthCookie` — trả về thực thể `CmsAuthCookie` đang cấu hình.
+- `getActiveSessions(userId: number, currentSessionId?: number): Promise<CmsSessionPublicItem[]>` — liệt kê các phiên đang hoạt động của `userId` kèm cờ `isCurrent`.
+- `logout(options?: CmsAuthResolveOptions): Promise<CmsAuthLogoutResult>` — thu hồi phiên hiện tại (nếu đang hoạt động) và xóa cookie phiên.
+- `logoutAll(userId: number, excludeSessionId?: unknown): Promise<CmsAuthLogoutAllResult>` — thu hồi toàn bộ phiên của `userId`, xóa cookie trừ khi giữ lại một `excludeSessionId` hợp lệ.
+- `revokeSession(userId: number, sessionId: number): Promise<boolean>` — thu hồi phiên cụ thể thuộc `userId`, ném `cms-auth:notFound` hoặc `cms-auth:forbidden` nếu không khớp quyền sở hữu.

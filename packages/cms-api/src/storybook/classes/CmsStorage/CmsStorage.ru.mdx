@@ -1,0 +1,157 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsStorage - Хранилище ключ-значение (Static)'/>
+
+# Класс CmsStorage
+
+Класс `CmsStorage` — это **статический вспомогательный класс** в `@dxtmisha/cms-api` для межзапросного хранения данных формата «ключ-значение» с поддержкой TTL и логических групп и возможностью подключения внешних хранилищ (Redis, Nitro `useStorage`, Memcached, Cloudflare KV и др.). Если внешние обработчики не заданы через `CmsStorage.init()`, используется лениво создаваемая встроенная `Map` с автоочисткой и глубоким клонированием через `copyObject()`.
+
+## Ключевые особенности
+
+- **Ленивое встроенное хранилище с TTL** — выделяет `Map` только при первой записи (`set`), лениво удаляет истёкшие ключи при `get` и очищает просроченные записи при достижении порога в `1000` элементов.
+- **Подключаемые внешние провайдеры (`init` / `reset`)** — позволяет независимо задавать обработчики `get`, `set`, `remove` и `clear` для распределённых систем (Redis, KV, Nitro storage).
+- **Логические группы (`group`)** — нормализует имя группы через `CmsVerification.normalizeGroup()` и изолирует ключи по группам без коллизий, позволяя очищать только нужную группу через `clear(group)`.
+- **Глубокая иммутабельность и защита границ** — глубоко клонирует объекты, массивы и встроенные типы (`Date`, `RegExp`) через `copyObject()`, игнорирует пустые/пробельные/нестроковые ключи и корректно сохраняет falsy-значения (`0`, `false`, `''`, `null`).
+
+## Методы
+
+### Конфигурация
+
+#### `CmsStorage.init`
+
+Регистрирует необязательные внешние обработчики хранилища (например, Redis, Nitro `useStorage`, Memcached). Передача `undefined` для любого параметра оставляет соответствующую операцию на встроенной in-memory реализации.
+
+**Параметры:**
+- `getListener?: CmsStorageGetListener` — пользовательский синхронный или асинхронный обработчик чтения значений.
+- `setListener?: CmsStorageSetListener` — пользовательский синхронный или асинхронный обработчик записи значений с необязательным TTL.
+- `removeListener?: CmsStorageRemoveListener` — пользовательский синхронный или асинхронный обработчик удаления значений.
+- `clearListener?: CmsStorageClearListener` — пользовательский синхронный или асинхронный обработчик очистки всех или групповых записей.
+
+**Возвращает:** `typeof CmsStorage` — ссылку на класс `CmsStorage` для удобной цепочки вызовов.
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+CmsStorage.init(
+  async (key, group) => redis.get(`${group ?? 'default'}:${key}`),
+  async (key, value, ttlMs, group) => redis.set(`${group ?? 'default'}:${key}`, value, { px: ttlMs }),
+  async (key, group) => redis.del(`${group ?? 'default'}:${key}`),
+  async (group) => redis.clearGroup(group)
+)
+```
+
+#### `CmsStorage.reset`
+
+Сбрасывает все пользовательские обработчики к встроенной in-memory реализации, очищает сохранённые записи и освобождает ссылку на внутреннюю `Map`.
+
+**Возвращает:** `void`
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+CmsStorage.reset()
+```
+
+### Операции с хранилищем
+
+#### `CmsStorage.has`
+
+Проверяет существование неистёкшей записи для указанного ключа и необязательной группы (включая falsy-значения `0`, `false`, `''` и `null`).
+
+**Параметры:**
+- `key?: unknown` — ключ хранилища.
+- `group?: string | null` — необязательная логическая группа (например, `'auth:rate-limit'`).
+
+**Возвращает:** `Promise<boolean>` — `true`, если неистёкшее значение существует, иначе `false`.
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+const exists = await CmsStorage.has('login:admin', 'auth:rate-limit')
+```
+
+#### `CmsStorage.get`
+
+Читает значение по нормализованному ключу и необязательной группе из внешнего обработчика или встроенного in-memory хранилища. Возвращает `undefined`, если ключ пуст, не является строкой, отсутствует или истёк.
+
+**Параметры:**
+- `key?: unknown` — ключ хранилища.
+- `group?: string | null` — необязательная логическая группа (например, `'auth:rate-limit'`).
+
+**Возвращает:** `Promise<T | undefined>` — глубоко клонированное сохранённое значение или `undefined`.
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+const record = await CmsStorage.get<{ attempts: number }>('login:admin', 'auth:rate-limit')
+```
+
+#### `CmsStorage.set`
+
+Сохраняет значение с необязательным TTL в миллисекундах через внешний обработчик или встроенное in-memory хранилище. Ничего не делает при пустом, пробельном или нестроковом `key`; неположительный или нечисловой `ttlMs` считается постоянным хранением без срока жизни.
+
+**Параметры:**
+- `key: unknown` — ключ хранилища.
+- `value: T` — сохраняемое значение.
+- `ttlMs?: number | null` — необязательное время жизни в миллисекундах (положительное целое `>= 1`).
+- `group?: string | null` — необязательная логическая группа (например, `'auth:rate-limit'`).
+
+**Возвращает:** `Promise<void>`
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+await CmsStorage.set('login:admin', { attempts: 1 }, 15 * 60 * 1000, 'auth:rate-limit')
+```
+
+#### `CmsStorage.remove`
+
+Удаляет сохранённое значение по нормализованному ключу и необязательной группе через внешний обработчик или встроенное in-memory хранилище.
+
+**Параметры:**
+- `key?: unknown` — ключ хранилища.
+- `group?: string | null` — необязательная логическая группа (например, `'auth:rate-limit'`).
+
+**Возвращает:** `Promise<void>`
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+await CmsStorage.remove('login:admin', 'auth:rate-limit')
+```
+
+#### `CmsStorage.clear`
+
+Очищает все записи (или только записи указанной группы `group`) через подключённый внешний обработчик или встроенное in-memory хранилище.
+
+**Параметры:**
+- `group?: string | null` — необязательная логическая группа для очистки. Если не указана или пуста, очищает все записи.
+
+**Возвращает:** `Promise<void>`
+
+```typescript
+import { CmsStorage } from '@dxtmisha/cms-api'
+
+await CmsStorage.clear('auth:rate-limit')
+await CmsStorage.clear()
+```
+
+## Типы
+
+### `CmsStorageGetListener`
+- `(key: string, group?: string) => Promise<unknown> | unknown` — сигнатура функции чтения значения из внешнего хранилища.
+
+### `CmsStorageSetListener`
+- `(key: string, value: unknown, ttlMs?: number, group?: string) => Promise<void> | void` — сигнатура функции записи значения с необязательным TTL.
+
+### `CmsStorageRemoveListener`
+- `(key: string, group?: string) => Promise<void> | void` — сигнатура функции удаления значения по ключу.
+
+### `CmsStorageClearListener`
+- `(group?: string) => Promise<void> | void` — сигнатура функции очистки всех или групповых записей.
+
+### `CmsStorageInitOptions`
+- `get?: CmsStorageGetListener` — обработчик чтения по ключу для `initCms()`.
+- `set?: CmsStorageSetListener` — обработчик записи по ключу для `initCms()`.
+- `remove?: CmsStorageRemoveListener` — обработчик удаления по ключу для `initCms()`.
+- `clear?: CmsStorageClearListener` — обработчик очистки хранилища для `initCms()`.

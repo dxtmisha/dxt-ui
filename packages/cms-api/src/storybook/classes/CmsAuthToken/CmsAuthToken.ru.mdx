@@ -1,0 +1,77 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsAuthToken - Непрозрачные токены и SHA-256 (Static)'/>
+
+# Класс CmsAuthToken
+
+Класс `CmsAuthToken` — это **статический вспомогательный класс безопасности** в `@dxtmisha/cms-api` для генерации криптостойких непрозрачных токенов сессий, их хэширования алгоритмом SHA-256 через стандартный **Web Crypto API** (`globalThis.crypto`) и сравнения строк или дайджестов за константное время. Класс не зависит от специфичных модулей Node.js и одинаково работает в Node.js, Bun, Deno, Nitro, Cloudflare Workers, Edge-окружениях и браузерах.
+
+## Ключевые особенности
+
+- **Криптостойкие непрозрачные токены** — генерирует URL-безопасные токены Base64URL по RFC 4648 Section 5 без символов выравнивания `=` через `crypto.getRandomValues()` с автоматическим ограничением длины (`16`–`128` байт, по умолчанию `32` байта / 256 бит).
+- **Безопасное хэширование для БД** — вычисляет детерминированный 64-символьный SHA-256 хэш в нижнем регистре через `crypto.subtle.digest('SHA-256', ...)`, чтобы не хранить исходные токены сессий в базе данных.
+- **Сравнение UTF-8 за константное время** — побайтово сравнивает UTF-8 представления строк в `isEqual()` без раннего выхода для защиты от атак по времени и безопасно обрабатывает отсутствующие, `null`/`undefined` и нестроковые значения.
+- **Изоморфность для SSR и интеграция с `ErrorCenter`** — не содержит мутабельного состояния и браузерных глобалов, маршрутизирует ошибки через `ErrorCenterThrow` в группе `CMS_AUTH_ERROR_GROUP` (`'cms-auth'`) без утечки содержимого токенов.
+
+## Методы
+
+### `CmsAuthToken.generate`
+
+Генерирует криптостойкий непрозрачный токен в формате Base64URL без символов `=` с помощью Web Crypto `getRandomValues()`. Положительные целые значения вне диапазона `[16, 128]` ограничиваются ближайшей границей; неположительные, дробные, `NaN` или бесконечные значения приводятся к значению по умолчанию — `32` байта (`43` символа).
+
+**Параметры:**
+- `byteLength: number = 32` — количество генерируемых случайных байтов (ограничивается диапазоном от `16` до `128`, по умолчанию `32`).
+
+**Возвращает:** `string` — непрозрачный токен в кодировке Base64URL (`[A-Za-z0-9_-]`) без символов выравнивания.
+
+```typescript
+import { CmsAuthToken } from '@dxtmisha/cms-api'
+
+// По умолчанию 32 байта (256 бит) -> 43 символа Base64URL
+const sessionToken = CmsAuthToken.generate()
+
+// Произвольная длина 64 байта (512 бит) -> 86 символов Base64URL
+const longToken = CmsAuthToken.generate(64)
+```
+
+### `CmsAuthToken.hash`
+
+Вычисляет детерминированный 64-символьный шестнадцатеричный SHA-256 хэш непрозрачного токена в нижнем регистре для безопасного хранения в БД. Сохраняет точные UTF-8 байты без обрезки пробелов. Выбрасывает `cms-auth:unauthorized` через `ErrorCenterThrow`, если `token` пуст или не является строкой, и `cms-auth:cryptoUnavailable`, если Web Crypto API недоступен.
+
+**Параметры:**
+- `token: string` — непустая исходная строка непрозрачного токена.
+
+**Возвращает:** `Promise<string>` — 64-символьный SHA-256 хэш в шестнадцатеричном формате в нижнем регистре.
+
+```typescript
+import { CmsAuthToken } from '@dxtmisha/cms-api'
+
+const rawToken = CmsAuthToken.generate()
+const tokenHash = await CmsAuthToken.hash(rawToken)
+// Сохраняйте `tokenHash` в БД; передавайте `rawToken` только в HttpOnly cookie
+```
+
+### `CmsAuthToken.isEqual`
+
+Сравнивает два значения за константное время по их UTF-8 байтовым представлениям для защиты от атак по времени (timing side-channel). Безопасно возвращает `false`, если любое из значений не передано, равно `null`/`undefined` или не является строкой.
+
+**Параметры:**
+- `left?: unknown` — первое сравниваемое значение.
+- `right?: unknown` — второе сравниваемое значение.
+
+**Возвращает:** `boolean` — `true`, если оба значения являются полностью совпадающими строками, иначе `false`.
+
+```typescript
+import { CmsAuthToken } from '@dxtmisha/cms-api'
+
+const isMatch = CmsAuthToken.isEqual(receivedHash, storedHash)
+// Безопасно обрабатывает опциональные/nullish значения из запроса без лишних проверок
+const isSafe = CmsAuthToken.isEqual(headerToken, expectedToken)
+```
+
+## Безопасность и маршрутизация ошибок
+
+- **Хранение непрозрачных токенов** — сохраняйте в таблицах БД (например, `CmsSessionItem`) исключительно `await CmsAuthToken.hash(rawToken)`, а исходный `rawToken` передавайте клиенту только через `HttpOnly; Secure; SameSite=Lax` cookies или заголовок `Authorization: Bearer`.
+- **Коды ошибок (`CMS_AUTH_ERROR_GROUP = 'cms-auth'`)**:
+  - `unauthorized` — выбрасывается методом `hash()`, если `token` пуст или не является строкой (исходный токен никогда не попадает в `details`).
+  - `cryptoUnavailable` — выбрасывается методами `generate()` и `hash()`, если в окружении недоступны `globalThis.crypto`, `crypto.subtle.digest` или `crypto.getRandomValues`.

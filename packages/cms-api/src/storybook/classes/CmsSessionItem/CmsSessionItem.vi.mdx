@@ -1,0 +1,142 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsSessionItem - Thực thể phiên đăng nhập'/>
+
+# Lớp CmsSessionItem
+
+Lớp `CmsSessionItem` đại diện cho một thực thể **phiên xác thực CMS** gắn với bảng Drizzle `sessions` trong `@dxtmisha/cms-api`. Lớp kế thừa `CmsDbSystemStatusAbstract<typeof sessions, CmsSessionPublic, ...>`, định tuyến lỗi qua nhóm `ErrorCenter` `'cms-auth'` (`CMS_AUTH_ERROR_GROUP`), cung cấp các getter định kiểu rõ ràng và ẩn trường `tokenHash` khỏi mọi bản chụp công khai (`getData()`, `toJSON()`).
+
+## Các tính năng chính
+
+- **Bảo vệ `tokenHash`** — loại bỏ `tokenHash` trong `getData()`, giữ lại `tokenHash` nháp khi tạo mới (`buildCreateValues()`) và chặn chỉnh sửa `userId` cùng `tokenHash` khi cập nhật (`getForbiddenUpdateColumns()`).
+- **Tra cứu theo mã phiên** — băm token gốc qua `CmsAuthToken.hash()` trong `loadByToken()` hoặc truy vấn trực tiếp theo chuỗi băm SHA-256 qua `loadByTokenHash()`.
+- **Kiểm tra vòng đời & gia hạn trượt** — cung cấp `isActive()`, `isExpired()`, `isRevoked()`, `shouldExtend()`, `touch()` và `revoke()` với cơ chế an toàn khi `Date` không hợp lệ.
+- **Xác thực dữ liệu & làm sạch metadata** — kiểm tra `userId`, `tokenHash`, `expiresAt`, `lastUsedAt`, `revokedAt`, `ipAddress`, `userAgent` và `metadata` qua `CmsVerification` khi tạo và cập nhật.
+
+## Hàm khởi tạo
+
+### `new CmsSessionItem`
+
+Khởi tạo lớp bọc thực thể phiên cho bảng `sessions`.
+
+**Tham số:**
+- `data?: Partial<CmsSession>` — bản chụp dữ liệu phiên một phần hoặc đầy đủ tùy chọn.
+- `databaseInstance?: CmsDbInstance` — trình quản lý kết nối cơ sở dữ liệu CMS tùy chọn (mặc định `useCmsDb().cmsDbInstance`).
+
+**Trả về:** `CmsSessionItem` — thực thể phiên đăng nhập.
+
+```typescript
+import { CmsSessionItem } from '@dxtmisha/cms-api'
+
+const session = new CmsSessionItem()
+await session.loadByToken(rawTokenFromCookie)
+
+if (session.hasId() && session.isActive()) {
+  if (session.shouldExtend(24 * 60 * 60 * 1000)) {
+    await session.touch(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000))
+  }
+}
+```
+
+## Các phương thức
+
+### Kiểm tra trạng thái & vòng đời
+
+- `isActive(now?: Date): boolean` — trả về `true` khi đã lưu (`hasId()`), `systemStatus === CmsSystemStatus.active`, chưa bị thu hồi và chưa hết hạn tại `now`.
+- `isExpired(now?: Date): boolean` — trả về `true` khi `expiresAt` bị thiếu, không hợp lệ hoặc `<= now`.
+- `isRevoked(): boolean` — trả về `true` khi đã có `revokedAt` hoặc `systemStatus !== CmsSystemStatus.active`.
+- `shouldExtend(thresholdMs: number, now?: Date): boolean` — trả về `true` khi phiên đang hoạt động và khoảng thời gian từ `lastUsedAt` (hoặc `createdAt`) đạt `>= thresholdMs`.
+
+### Getter trường phiên
+
+- `getExpiresAt(): Date | undefined` — trả về mốc thời gian hết hạn của phiên.
+- `getIpAddress(): string | null | undefined` — trả về địa chỉ IP máy khách lúc tạo phiên.
+- `getLastUsedAt(): Date | null | undefined` — trả về mốc hoạt động gần nhất phục vụ gia hạn trượt.
+- `getMetadata(): CmsSessionMetadata | undefined` — trả về bản sao nông đối tượng metadata của phiên.
+- `getRevokedAt(): Date | null | undefined` — trả về mốc thời gian thu hồi phiên.
+- `getUserAgent(): string | null | undefined` — trả về chuỗi User-Agent của máy khách.
+- `getUserId(): number | undefined` — trả về ID người dùng sở hữu phiên.
+
+### Bản chụp, tra cứu & cập nhật
+
+#### `getData`
+
+Trả về bản chụp công khai sao chép nông (`CmsSessionPublic`) đã loại bỏ `tokenHash` và sao chép `metadata`, hoặc `undefined` nếu bản chụp trống.
+
+**Trả về:** `CmsSessionPublic | undefined` — bản chụp phiên công khai không chứa `tokenHash`, hoặc `undefined`.
+
+```typescript
+const publicSession = session.getData()
+```
+
+#### `setData`
+
+Hợp nhất các trường `CmsSession` hợp lệ (bao gồm `tokenHash` nháp trước khi lưu) vào bản chụp cục bộ và theo dõi thay đổi chưa lưu.
+
+**Tham số:**
+- `data?: Partial<CmsSession>` — dữ liệu phiên cần hợp nhất.
+
+**Trả về:** `this` — thực thể `CmsSessionItem` hiện tại.
+
+```typescript
+session.setData({ userId: 10, tokenHash, expiresAt })
+```
+
+#### `loadByToken`
+
+Băm mã phiên không minh bạch gốc qua `CmsAuthToken.hash()` và tải bản ghi phiên khớp từ PostgreSQL. Đặt lại bản chụp mà không truy vấn DB nếu giá trị rỗng, chỉ chứa khoảng trắng hoặc không phải chuỗi.
+
+**Tham số:**
+- `rawToken?: unknown` — chuỗi mã phiên không minh bạch gốc.
+
+**Trả về:** `Promise<this>` — thực thể `CmsSessionItem` hiện tại.
+
+```typescript
+await session.loadByToken(rawTokenFromCookie)
+```
+
+#### `loadByTokenHash`
+
+Tải bản ghi phiên theo chuỗi băm thập lục phân SHA-256 `tokenHash` từ PostgreSQL. Đặt lại bản chụp nếu rỗng hoặc không phải chuỗi.
+
+**Tham số:**
+- `tokenHash?: unknown` — chuỗi băm thập lục phân SHA-256 của token.
+
+**Trả về:** `Promise<this>` — thực thể `CmsSessionItem` hiện tại.
+
+```typescript
+await session.loadByTokenHash(sha256Digest)
+```
+
+#### `touch`
+
+Cập nhật `lastUsedAt` (và tùy chọn `expiresAt`) trong cơ sở dữ liệu cho các phiên đã lưu.
+
+**Tham số:**
+- `nextExpiresAt?: Date` — mốc hết hạn gia hạn tùy chọn.
+- `now: Date = new Date()` — mốc thời gian hoạt động.
+
+**Trả về:** `Promise<this>` — thực thể `CmsSessionItem` hiện tại.
+
+```typescript
+await session.touch(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000))
+```
+
+#### `revoke`
+
+Đánh dấu phiên đã lưu là bị thu hồi (`revokedAt = now`, `systemStatus = CmsSystemStatus.deleted`) và lưu thay đổi vào PostgreSQL.
+
+**Tham số:**
+- `now: Date = new Date()` — mốc thời gian thu hồi.
+
+**Trả về:** `Promise<this>` — thực thể `CmsSessionItem` hiện tại.
+
+```typescript
+await session.revoke()
+```
+
+## API kế thừa
+
+- **Định danh & trạng thái**: `hasId()`, `getId()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `activate()`, `block()`, `softDelete()`, `reset()`.
+- **Vòng đời cơ sở dữ liệu**: `load(id)`, `reload()`, `existsInDatabase()`, `create()`, `update()`, `save()`, `delete()`.
+- **Tạo dữ liệu truy vấn**: `buildCreateValues(input?)`, `buildUpdateValues(input?)`.

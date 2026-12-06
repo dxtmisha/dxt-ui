@@ -1,0 +1,142 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsSessionItem - Сущность сессии'/>
+
+# Класс CmsSessionItem
+
+Класс `CmsSessionItem` представляет отдельную сущность **сессии аутентификации CMS**, привязанную к таблице `sessions` в `@dxtmisha/cms-api`. Он наследуется от `CmsDbSystemStatusAbstract<typeof sessions, CmsSessionPublic, ...>`, маршрутизирует ошибки в группу `ErrorCenter` `'cms-auth'` (`CMS_AUTH_ERROR_GROUP`), предоставляет суженные геттеры полей сессии и скрывает `tokenHash` из публичных снимков (`getData()`, `toJSON()`).
+
+## Ключевые особенности
+
+- **Защита `tokenHash`** — исключает `tokenHash` в `getData()`, сохраняет черновой `tokenHash` при создании (`buildCreateValues()`) и запрещает изменение `userId` и `tokenHash` при обновлении (`getForbiddenUpdateColumns()`).
+- **Поиск по непрозрачному токену** — хэширует сырой токен через `CmsAuthToken.hash()` в `loadByToken()` или ищет напрямую по SHA-256 хэшу в `loadByTokenHash()`.
+- **Жизненный цикл и скользящее продление** — предоставляет методы `isActive()`, `isExpired()`, `isRevoked()`, `shouldExtend()`, `touch()` и `revoke()` с безопасной проверкой некорректных значений `Date`.
+- **Валидация и очистка метаданных** — валидирует `userId`, `tokenHash`, `expiresAt`, `lastUsedAt`, `revokedAt`, `ipAddress`, `userAgent` и `metadata` через `CmsVerification` при создании и обновлении.
+
+## Конструктор
+
+### `new CmsSessionItem`
+
+Инициализирует обёртку сущности сессии для таблицы `sessions`.
+
+**Параметры:**
+- `data?: Partial<CmsSession>` — необязательный снимок записи сессии.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра БД CMS (по умолчанию `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `CmsSessionItem` — экземпляр сущности.
+
+```typescript
+import { CmsSessionItem } from '@dxtmisha/cms-api'
+
+const session = new CmsSessionItem()
+await session.loadByToken(rawTokenFromCookie)
+
+if (session.hasId() && session.isActive()) {
+  if (session.shouldExtend(24 * 60 * 60 * 1000)) {
+    await session.touch(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000))
+  }
+}
+```
+
+## Методы
+
+### Проверки статуса и жизненного цикла
+
+- `isActive(now?: Date): boolean` — возвращает `true`, если запись сохранена (`hasId()`), `systemStatus === CmsSystemStatus.active`, не отозвана и не истекла на момент `now`.
+- `isExpired(now?: Date): boolean` — возвращает `true`, если `expiresAt` отсутствует, некорректен или `<= now`.
+- `isRevoked(): boolean` — возвращает `true`, если задан `revokedAt` или `systemStatus !== CmsSystemStatus.active`.
+- `shouldExtend(thresholdMs: number, now?: Date): boolean` — возвращает `true`, если сессия активна и с момента `lastUsedAt` (или `createdAt`) прошло `>= thresholdMs`.
+
+### Геттеры полей сессии
+
+- `getExpiresAt(): Date | undefined` — возвращает дату истечения срока действия сессии.
+- `getIpAddress(): string | null | undefined` — возвращает IP-адрес клиента при создании сессии.
+- `getLastUsedAt(): Date | null | undefined` — возвращает дату последней активности для скользящего продления.
+- `getMetadata(): CmsSessionMetadata | undefined` — возвращает поверхностную копию метаданных сессии.
+- `getRevokedAt(): Date | null | undefined` — возвращает дату отзыва сессии.
+- `getUserAgent(): string | null | undefined` — возвращает заголовок User-Agent клиента.
+- `getUserId(): number | undefined` — возвращает ID пользователя-владельца сессии.
+
+### Снимок, поиск и мутации
+
+#### `getData`
+
+Возвращает поверхностную публичную копию снимка (`CmsSessionPublic`) без поля `tokenHash` и с клонированным объектом `metadata`, либо `undefined`, если снимок пуст.
+
+**Возвращает:** `CmsSessionPublic | undefined` — публичный снимок сессии без `tokenHash` или `undefined`.
+
+```typescript
+const publicSession = session.getData()
+```
+
+#### `setData`
+
+Объединяет разрешённые поля `CmsSession` (включая черновой `tokenHash` до сохранения) в локальный снимок и отслеживает несохранённые изменения.
+
+**Параметры:**
+- `data?: Partial<CmsSession>` — частичные или полные данные сессии.
+
+**Возвращает:** `this` — текущий экземпляр `CmsSessionItem`.
+
+```typescript
+session.setData({ userId: 10, tokenHash, expiresAt })
+```
+
+#### `loadByToken`
+
+Хэширует сырой непрозрачный токен через `CmsAuthToken.hash()` и загружает соответствующую запись сессии из PostgreSQL. Сбрасывает снимок без запроса к БД при пустом, пробельнoм или нестроковом значении.
+
+**Параметры:**
+- `rawToken?: unknown` — сырой непрозрачный токен сессии.
+
+**Возвращает:** `Promise<this>` — текущий экземпляр `CmsSessionItem`.
+
+```typescript
+await session.loadByToken(rawTokenFromCookie)
+```
+
+#### `loadByTokenHash`
+
+Загружает запись сессии по шестнадцатеричному SHA-256 хэшу `tokenHash` из PostgreSQL. Сбрасывает снимок при пустом или нестроковом значении.
+
+**Параметры:**
+- `tokenHash?: unknown` — шестнадцатеричный SHA-256 хэш токена.
+
+**Возвращает:** `Promise<this>` — текущий экземпляр `CmsSessionItem`.
+
+```typescript
+await session.loadByTokenHash(sha256Digest)
+```
+
+#### `touch`
+
+Обновляет `lastUsedAt` (и опционально `expiresAt`) в базе данных для сохранённых сессий.
+
+**Параметры:**
+- `nextExpiresAt?: Date` — необязательная продлённая дата истечения.
+- `now: Date = new Date()` — дата активности.
+
+**Возвращает:** `Promise<this>` — текущий экземпляр `CmsSessionItem`.
+
+```typescript
+await session.touch(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000))
+```
+
+#### `revoke`
+
+Помечает сохранённую сессию как отозванную (`revokedAt = now`, `systemStatus = CmsSystemStatus.deleted`) и сохраняет изменение в PostgreSQL.
+
+**Параметры:**
+- `now: Date = new Date()` — дата отзыва.
+
+**Возвращает:** `Promise<this>` — текущий экземпляр `CmsSessionItem`.
+
+```typescript
+await session.revoke()
+```
+
+## Унаследованное API
+
+- **Идентификатор и статус**: `hasId()`, `getId()`, `getSystemStatus()`, `getCreatedAt()`, `getUpdatedAt()`, `activate()`, `block()`, `softDelete()`, `reset()`.
+- **Жизненный цикл в БД**: `load(id)`, `reload()`, `existsInDatabase()`, `create()`, `update()`, `save()`, `delete()`.
+- **Сборка данных**: `buildCreateValues(input?)`, `buildUpdateValues(input?)`.

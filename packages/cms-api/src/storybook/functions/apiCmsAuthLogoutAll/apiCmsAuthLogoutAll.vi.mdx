@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/apiCmsAuthLogoutAll - Đăng xuất khỏi mọi thiết bị'/>
+
+# `apiCmsAuthLogoutAll`
+
+Xác thực người gọi (với `skipTouch: true`) và thu hồi toàn bộ phiên đang hoạt động của người dùng đó qua `CmsAuth.logoutAll()`. Khi `keepCurrent` là `true`, phiên hiện tại và cookie của nó được giữ lại trong khi mọi thiết bị khác bị đăng xuất; ngược lại toàn bộ phiên bị thu hồi và cookie bị xóa.
+
+**Tham số:**
+- `options: ApiCmsAuthLogoutAllOptions = {}` — Thiết lập phân giải phiên và cờ giữ phiên:
+  - `keepCurrent?: boolean` — Có giữ lại phiên hiện tại của người gọi hay không (mặc định `false`).
+  - `token?: string | null` — Mã phiên không minh bạch tường minh tùy chọn (ưu tiên hơn `CookieStorage`).
+  - `skipTouch?: boolean` — Tự động đặt thành `true` trước khi thu hồi.
+- `authConfig?: CmsAuthConfig` — Ghi đè cấu hình `CmsAuth` tùy chọn.
+- `databaseInstance?: CmsDbInstance` — Trình quản lý kết nối cơ sở dữ liệu CMS tùy chọn.
+
+**Trả về:** `Promise<CmsApiResponse<ApiCmsAuthLogoutAllData>>` — Kiểu hợp nhất phân biệt:
+- `CmsApiSuccessResponse<ApiCmsAuthLogoutAllData>` (`{ status: 'success', data }`) chứa `revokedCount: number`.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) với mã `unauthorized` nếu chưa xác thực hoặc lỗi CSDL.
+
+## Ví dụ
+
+```typescript
+import { apiCmsAuthLogoutAll } from '@dxtmisha/cms-api'
+
+// Đăng xuất khỏi mọi thiết bị khác nhưng giữ nguyên trình duyệt hiện tại
+const result = await apiCmsAuthLogoutAll({ keepCurrent: true })
+
+if (result.status === 'success') {
+  console.log(result.data.revokedCount)
+}
+```

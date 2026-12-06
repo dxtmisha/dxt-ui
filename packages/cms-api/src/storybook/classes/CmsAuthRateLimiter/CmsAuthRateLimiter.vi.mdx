@@ -1,0 +1,121 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsAuthRateLimiter - Giới hạn tần suất đăng nhập'/>
+
+# Lớp CmsAuthRateLimiter
+
+Lớp `CmsAuthRateLimiter` là **lớp bảo mật độc lập với framework** trong `@dxtmisha/cms-api` dùng để chống tấn công dò mật khẩu (brute-force) và tạm khóa theo khóa (tài khoản / IP) cho các điểm cuối xác thực. Bộ đếm số lần thử và mốc thời gian khóa được lưu trong `CmsStorage`, tự động hỗ trợ cả bộ nhớ tích hợp sẵn lẫn các hệ thống lưu trữ phân tán bên ngoài (Redis, Nitro `useStorage`, Memcached, Cloudflare KV).
+
+## Các tính năng chính
+
+- **Cửa sổ cố định & khóa tạm thời (Lockout)** — đếm số lần đăng nhập thất bại theo khóa trong khoảng `windowMs` và kích hoạt khóa trong `lockoutMs` khi đạt `maxAttempts`.
+- **Sẵn sàng cho lưu trữ phân tán** — ủy quyền lưu trữ và TTL cho `CmsStorage`, cách ly khóa theo nhóm cấu hình `storageGroup` (mặc định `'auth:rate-limit'`).
+- **Định tuyến lỗi tập trung** — phương thức `verify()` tích hợp với `ErrorCenterThrow` để ném lỗi `cms-auth:rateLimited` kèm `retryAfterMs` và `lockedUntil` khi bị khóa.
+- **An toàn SSR & phi trạng thái** — không giữ trạng thái thay đổi cục bộ trong instance và không truy cập API trình duyệt, đảm bảo an toàn cho các yêu cầu đồng thời trên server.
+
+## Hàm khởi tạo
+
+```typescript
+new CmsAuthRateLimiter(
+  maxAttempts?: number,
+  windowMs?: number,
+  lockoutMs?: number,
+  storageGroup?: string
+)
+```
+
+**Tham số:**
+- `maxAttempts: number = 5` — số lần thất bại tối đa cho phép trước khi khóa.
+- `windowMs: number = 900000` — thời lượng cửa sổ đếm số lần thử tính bằng mili-giây (mặc định 15 phút).
+- `lockoutMs: number = 900000` — thời lượng khóa tính bằng mili-giây khi đạt `maxAttempts` (mặc định 15 phút).
+- `storageGroup: string = 'auth:rate-limit'` — tên nhóm logic trong `CmsStorage` để cách ly dữ liệu giới hạn.
+
+## Các phương thức
+
+### Kiểm tra & ghi nhận lượt thử
+
+#### `isAllowed`
+
+Kiểm tra xem một khóa giới hạn có được phép thử xác thực hay không mà không làm thay đổi bộ đếm.
+
+**Tham số:**
+- `key: string` — khóa giới hạn (ví dụ: `'login:id:user@example.com'` hoặc `'login:ip:203.0.113.1'`).
+- `now: number = Date.now()` — dấu thời gian hiện tại tính bằng mili-giây.
+
+**Trả về:** `Promise<boolean>` — `true` nếu được phép, ngược lại là `false`.
+
+```typescript
+import { CmsAuthRateLimiter } from '@dxtmisha/cms-api'
+
+const limiter = new CmsAuthRateLimiter(5, 15 * 60 * 1000, 15 * 60 * 1000)
+const allowed = await limiter.isAllowed('login:id:admin@example.com')
+```
+
+#### `getStatus`
+
+Trả về trạng thái giới hạn chi tiết hiện tại cho một khóa mà không làm thay đổi bộ đếm.
+
+**Tham số:**
+- `key: string` — khóa giới hạn.
+- `now: number = Date.now()` — dấu thời gian hiện tại tính bằng mili-giây.
+
+**Trả về:** `Promise<CmsAuthRateLimitStatus>` — đối tượng chứa `allowed`, `remaining`, `retryAfterMs` và tùy chọn `lockedUntil`.
+
+```typescript
+import { CmsAuthRateLimiter } from '@dxtmisha/cms-api'
+
+const limiter = new CmsAuthRateLimiter()
+const status = await limiter.getStatus('login:id:admin@example.com')
+```
+
+#### `consumeFailure`
+
+Ghi nhận một lần xác thực thất bại cho khóa và kích hoạt khóa trong `lockoutMs` khi đạt `maxAttempts`.
+
+**Tham số:**
+- `key: string` — khóa giới hạn.
+- `now: number = Date.now()` — dấu thời gian hiện tại tính bằng mili-giây.
+
+**Trả về:** `Promise<CmsAuthRateLimitStatus>` — trạng thái giới hạn sau khi ghi nhận lỗi.
+
+```typescript
+import { CmsAuthRateLimiter } from '@dxtmisha/cms-api'
+
+const limiter = new CmsAuthRateLimiter(3, 60_000, 120_000)
+const status = await limiter.consumeFailure('login:id:admin@example.com')
+```
+
+#### `verify`
+
+Kiểm tra xem khóa có đang bị khóa hay không, ném lỗi `cms-auth:rateLimited` qua `ErrorCenterThrow` khi bị chặn.
+
+**Tham số:**
+- `key: string` — khóa giới hạn.
+- `now: number = Date.now()` — dấu thời gian hiện tại tính bằng mili-giây.
+
+**Trả về:** `Promise<CmsAuthRateLimitStatus>` — trạng thái được phép hiện tại nếu không bị khóa.
+
+```typescript
+import { CmsAuthRateLimiter } from '@dxtmisha/cms-api'
+
+const limiter = new CmsAuthRateLimiter()
+await limiter.verify('login:id:admin@example.com')
+```
+
+### Đặt lại & dọn dẹp
+
+- `resetKey(key: string): Promise<void>` — xóa trạng thái giới hạn cho khóa chỉ định (thường gọi sau khi đăng nhập thành công).
+- `clear(): Promise<void>` — xóa toàn bộ mục giới hạn lưu trong `CmsStorage` thuộc nhóm `storageGroup` của bộ giới hạn này.
+
+## Các kiểu dữ liệu
+
+### CmsAuthRateLimitStatus
+- `allowed: boolean` — có được phép tiếp tục yêu cầu hay không.
+- `remaining: number` — số lần thử còn lại trước khi bị khóa.
+- `retryAfterMs: number` — thời gian chờ (ms) trước khi thử lại nếu đang bị khóa (`0` khi được phép).
+- `lockedUntil?: number` — dấu thời gian (ms) hết hạn khóa nếu đang bị chặn.
+
+### CmsAuthRateLimitRecord
+- `attempts: number` — số lần thất bại đã ghi nhận trong cửa sổ hiện tại.
+- `windowExpiresAt: number` — dấu thời gian (ms) kết thúc cửa sổ đếm hiện tại.
+- `lockedUntil?: number` — dấu thời gian (ms) tùy chọn mà khóa có hiệu lực đến đó.

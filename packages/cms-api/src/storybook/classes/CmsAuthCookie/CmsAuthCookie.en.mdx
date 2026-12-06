@@ -1,0 +1,89 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsAuthCookie - Session Cookie Transport'/>
+
+# CmsAuthCookie Class
+
+The `CmsAuthCookie` class is a **Framework-Agnostic Session Cookie Transport** in `@dxtmisha/cms-api` built on top of `CookieStorage` from `@dxtmisha/functional-basic`. It encapsulates reading, writing, and clearing opaque CMS session tokens while enforcing secure defaults (`httpOnly: true`, `secure: true`, `sameSite: 'lax'`, `path: '/'`) and protecting against `undefined` option overwrites or prototype pollution.
+
+## Key Features
+
+- **Secure-by-Default Cookie Attributes** — enforces `httpOnly: true`, `secure: true`, `sameSite: 'lax'`, and `path: '/'` unless explicitly overridden with defined values.
+- **Non-Destructive Configuration & Isolation** — strips `undefined` properties, `age` overrides, and prototype-pollution keys (`__proto__`, `constructor`, `prototype`) in the constructor and returns a fresh `CookieOptions` copy on every `getOptions()` call.
+- **Explicit Token Override & Trimmed Lookup** — `getToken()` prefers an explicit non-empty token override before falling back to `CookieStorage.get()`.
+- **SSR & Multi-Framework Ready** — delegates all cookie serialization and parsing to `CookieStorage`, working identically across Nitro/H3, Express, Fastify, Hono, and browser runtimes.
+
+## Constructor
+
+```typescript
+new CmsAuthCookie(
+  cookieName?: string | null,
+  cookieOptions?: Omit<CookieOptions, 'age'> | null
+)
+```
+
+**Parameters:**
+- `cookieName?: string | null` — Optional session cookie name (trimmed; defaults to `CMS_AUTH_DEFAULT_COOKIE_NAME`, which is `'cms_session'`).
+- `cookieOptions?: Omit<CookieOptions, 'age'> | null` — Optional base `CookieStorage` attributes merged non-destructively over secure defaults.
+
+## Constants
+
+- `CMS_AUTH_DEFAULT_COOKIE_NAME = 'cms_session'` — Default HTTP session cookie name used when `cookieName` is omitted, nullish, or blank.
+
+## Methods
+
+### Configuration & Inspection
+
+- `getName(): string` — Returns the resolved session cookie name.
+- `getOptions(ageSeconds?: number): CookieOptions` — Returns a fresh normalized `CookieOptions` object with secure defaults, configured base attributes, and optional finite `age` (`Max-Age` in seconds).
+
+### Token Transport
+
+#### `getToken`
+
+Reads and trims the opaque session token from an explicit override or falls back to `CookieStorage.get()`. Returns `undefined` if neither provides a non-empty string.
+
+**Parameters:**
+- `explicitToken?: unknown` — Optional explicit token override (for example, from an API request or header).
+
+**Returns:** `string | undefined` — Trimmed non-empty token string, or `undefined`.
+
+```typescript
+import { CmsAuthCookie } from '@dxtmisha/cms-api'
+
+const cookie = new CmsAuthCookie('cms_session')
+const token = cookie.getToken()
+```
+
+#### `set`
+
+Computes a safe non-negative `Max-Age` in seconds from `expiresAt` relative to `now` (clamping past or invalid dates to `0`) and writes the session cookie via `CookieStorage.set()`.
+
+**Parameters:**
+- `rawToken: string` — Raw opaque session token to store in the cookie.
+- `expiresAt: Date` — Session expiration timestamp.
+- `now: Date = new Date()` — Reference current timestamp.
+
+**Returns:** `void`
+
+```typescript
+import { CmsAuthCookie } from '@dxtmisha/cms-api'
+
+const cookie = new CmsAuthCookie('dxt_cms_sid', { sameSite: 'strict' })
+const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+
+cookie.set('raw-opaque-token', expiresAt)
+```
+
+#### `clear`
+
+Clears the configured session cookie through `CookieStorage.remove()`, preserving `path`, `domain`, `sameSite`, `secure`, and `httpOnly` attributes alongside `Max-Age=-1`.
+
+**Returns:** `void`
+
+```typescript
+import { CmsAuthCookie } from '@dxtmisha/cms-api'
+
+const cookie = new CmsAuthCookie()
+cookie.clear()
+```

@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/apiCmsAuthLogin - Đăng nhập Admin UI'/>
+
+# `apiCmsAuthLogin`
+
+Xác thực người dùng Admin UI bằng email hoặc tên đăng nhập và mật khẩu qua `CmsAuth.login()`, tạo phiên phía máy chủ lưu chuỗi băm SHA-256 trong PostgreSQL, ghi cookie phiên `HttpOnly` thông qua `CookieStorage` và bọc dữ liệu công khai trong `CmsApiResponse` chuẩn. Giới hạn tần suất (`rateLimited`), sai thông tin (`invalidCredentials`) và tài khoản không hoạt động (`accountInactive`) được tự động chuyển thành `CmsApiErrorResponse`.
+
+**Tham số:**
+- `options: CmsAuthLoginOptions` — Thông tin đăng nhập và siêu dữ liệu tùy chọn:
+  - `identifier: string` — Địa chỉ email hoặc tên đăng nhập của người dùng.
+  - `password: string` — Mật khẩu dạng văn bản thuần.
+  - `ipAddress?: string | null` — Địa chỉ IP máy khách tùy chọn cho giới hạn tần suất và nhật ký phiên.
+  - `userAgent?: string | null` — Chuỗi User-Agent tùy chọn để theo dõi thiết bị.
+  - `metadata?: Record<string, unknown>` — Siêu dữ liệu tùy chỉnh lưu cùng bản ghi phiên.
+- `authConfig?: CmsAuthConfig` — Ghi đè cấu hình `CmsAuth` tùy chọn, hợp nhất với mặc định từ `CmsAuth.init()`.
+- `databaseInstance?: CmsDbInstance` — Trình quản lý CSDL CMS tùy chọn (mặc định dùng `useCmsDb().cmsDbInstance`).
+
+**Trả về:** `Promise<CmsApiResponse<CmsAuthSessionData>>` — Kiểu hợp nhất phân biệt:
+- `CmsApiSuccessResponse<CmsAuthSessionData>` (`{ status: 'success', data }`) chứa `user` (`CmsUserJson` không có `passwordHash`) và `session` (`CmsSessionPublic` không có `tokenHash`).
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) khi sai thông tin, bị giới hạn, tài khoản bị khóa hoặc lỗi lưu CSDL.
+
+## Ví dụ
+
+```typescript
+import { apiCmsAuthLogin } from '@dxtmisha/cms-api'
+
+const result = await apiCmsAuthLogin({
+  identifier: 'admin@example.com',
+  password: 'StrongPassword123!',
+  ipAddress: '203.0.113.10',
+  userAgent: 'Mozilla/5.0'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.user.email, result.data.session.expiresAt)
+}
+```

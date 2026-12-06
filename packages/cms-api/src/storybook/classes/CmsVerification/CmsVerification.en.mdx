@@ -4,7 +4,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # CmsVerification Class
 
-The `CmsVerification` class is a **Static Utility Class** in `@dxtmisha/cms-api` for validating and normalizing CMS domain inputs (identifiers, entity codes, email addresses, metadata objects, display names, optional text fields, page numbers, phone numbers, and custom predicates) with centralized error reporting via `ErrorCenterThrow` under `CMS_VERIFICATION_ERROR_GROUP` (`'cms-verification'`).
+The `CmsVerification` class is a **Static Utility Class** in `@dxtmisha/cms-api` for validating and normalizing CMS domain inputs (identifiers, entity codes, email addresses, group/key names, metadata objects, display names, optional text fields, page numbers, phone numbers, TTL durations, and custom predicates) with centralized error reporting via `ErrorCenterThrow` under `CMS_VERIFICATION_ERROR_GROUP` (`'cms-verification'`).
 
 ## Key Features
 
@@ -86,6 +86,40 @@ import { CmsVerification } from '@dxtmisha/cms-api'
 
 CmsVerification.normalizeEmail('  USER@Example.COM  ') // 'user@example.com'
 CmsVerification.normalizeEmail('not-an-email', false) // ''
+```
+
+#### `CmsVerification.normalizeGroup`
+
+Normalizes an optional logical group name by delegating to `normalizeOptionalText()`: trims surrounding whitespace and converts blank or non-string values to `undefined`.
+
+**Parameters:**
+- `group?: unknown` — Raw optional group identifier.
+
+**Returns:** `string | undefined` — Normalized non-empty group name, or `undefined`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeGroup('  auth:rate-limit  ') // 'auth:rate-limit'
+CmsVerification.normalizeGroup('   ') // undefined
+CmsVerification.normalizeGroup(null) // undefined
+```
+
+#### `CmsVerification.normalizeKey`
+
+Normalizes a storage or lookup key by delegating to `normalizeOptionalText()`: trims surrounding whitespace and returns `undefined` for empty or non-string inputs.
+
+**Parameters:**
+- `key?: unknown` — Raw storage or lookup key value.
+
+**Returns:** `string | undefined` — Trimmed non-empty key, or `undefined`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeKey('  login:admin  ') // 'login:admin'
+CmsVerification.normalizeKey('   ') // undefined
+CmsVerification.normalizeKey(123) // undefined
 ```
 
 #### `CmsVerification.normalizeMetadata`
@@ -176,6 +210,24 @@ CmsVerification.normalizePhone('090-123-45-67') // '0901234567'
 CmsVerification.normalizePhone(84901234567) // '84901234567'
 CmsVerification.normalizePhone(null) // null
 CmsVerification.normalizePhone('abc', false) // null
+```
+
+#### `CmsVerification.normalizeTtlMs`
+
+Normalizes an optional TTL duration in milliseconds to a positive integer (`>= 1`) by truncating finite positive numbers and clamping sub-millisecond values (`< 1`) to `1`, returning `undefined` for zero, negative, non-finite, or non-numeric inputs.
+
+**Parameters:**
+- `ttlMs?: unknown` — Raw TTL duration in milliseconds.
+
+**Returns:** `number | undefined` — Normalized positive integer TTL in milliseconds (`>= 1`), or `undefined`.
+
+```typescript
+import { CmsVerification } from '@dxtmisha/cms-api'
+
+CmsVerification.normalizeTtlMs(5000) // 5000
+CmsVerification.normalizeTtlMs(0.5) // 1
+CmsVerification.normalizeTtlMs(0) // undefined
+CmsVerification.normalizeTtlMs(-100) // undefined
 ```
 
 #### `CmsVerification.verify`

@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/apiCmsAuthLogin - Вход пользователя Admin UI'/>
+
+# `apiCmsAuthLogin`
+
+Аутентифицирует пользователя Admin UI по email или логину и паролю через `CmsAuth.login()`, создаёт непрозрачную серверную сессию с хранением SHA-256 хэша в PostgreSQL, устанавливает `HttpOnly` cookie через `CookieStorage` и оборачивает публичные данные пользователя и сессии в стандартный `CmsApiResponse`. Блокировки перебора (`rateLimited`), неверные данные (`invalidCredentials`) и неактивные аккаунты (`accountInactive`) автоматически преобразуются в `CmsApiErrorResponse`.
+
+**Параметры:**
+- `options: CmsAuthLoginOptions` — учётные данные входа и необязательные метаданные клиента:
+  - `identifier: string` — email или логин пользователя.
+  - `password: string` — пароль в открытом виде.
+  - `ipAddress?: string | null` — необязательный IP-адрес клиента для лимитов и аудита сессии.
+  - `userAgent?: string | null` — необязательный заголовок User-Agent для отслеживания устройств.
+  - `metadata?: Record<string, unknown>` — необязательные метаданные создаваемой сессии.
+- `authConfig?: CmsAuthConfig` — необязательные переопределения конфигурации `CmsAuth`, объединяемые с глобальными настройками из `CmsAuth.init()`.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS (по умолчанию `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `Promise<CmsApiResponse<CmsAuthSessionData>>` — размеченное объединение:
+- `CmsApiSuccessResponse<CmsAuthSessionData>` (`{ status: 'success', data }`) с `user` (`CmsUserJson` без `passwordHash`) и `session` (`CmsSessionPublic` без `tokenHash`).
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) при неверных учётных данных, срабатывании rate limit, неактивном аккаунте или ошибке БД.
+
+## Примеры
+
+```typescript
+import { apiCmsAuthLogin } from '@dxtmisha/cms-api'
+
+const result = await apiCmsAuthLogin({
+  identifier: 'admin@example.com',
+  password: 'StrongPassword123!',
+  ipAddress: '203.0.113.10',
+  userAgent: 'Mozilla/5.0'
+})
+
+if (result.status === 'success') {
+  console.log(result.data.user.email, result.data.session.expiresAt)
+}
+```

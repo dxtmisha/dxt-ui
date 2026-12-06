@@ -1,0 +1,91 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsAuth - Session Authentication Orchestrator'/>
+
+# CmsAuth Class
+
+The `CmsAuth` class is the **Framework-Agnostic Server-Side Authentication Orchestrator** in `@dxtmisha/cms-api`. It extends `CmsAuthSession` and composes `CmsAuthCookie` and `CmsAuthCredentials` to provide end-to-end Admin UI authentication: credential verification with brute-force protection, opaque 256-bit session tokens stored strictly as SHA-256 hashes in PostgreSQL, `HttpOnly` cookie transport via `CookieStorage`, sliding expiration, active session listing, and IDOR-safe session revocation.
+
+## Key Features
+
+- **Extends `CmsAuthSession`** — inherits `create()`, `resolve()`, `authenticate()`, `logout()`, `logoutAll()`, `revokeSession()`, `getActiveSessions()`, and `getCookie()` directly without wrapper boilerplate.
+- **Global & Per-Instance Configuration** — supports application-wide defaults via `CmsAuth.init(config)` with non-destructive per-instance overrides (`undefined` keys and prototype pollution keys are safely ignored).
+- **Brute-Force & Timing Attack Protection** — delegates login verification to `CmsAuthCredentials` (`CmsAuthRateLimiter` + `DUMMY_PASSWORD_HASH` timing equalization + active user checks).
+- **Framework-Agnostic & SSR Isomorphic** — reads and writes `HttpOnly; Secure; SameSite=Lax` cookies transparently through `CookieStorage.init(...)` across Nitro/H3, Express, Fastify, Hono, and Edge runtimes.
+
+## Constructor
+
+```typescript
+new CmsAuth(
+  config?: CmsAuthConfig,
+  databaseInstance?: CmsDbInstance
+)
+```
+
+**Parameters:**
+- `config: CmsAuthConfig = {}` — Optional authentication configuration overrides merged non-destructively with `CmsAuth.init()` defaults.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager.
+
+## Methods
+
+### Global Configuration (Static)
+
+- `CmsAuth.init(config?: CmsAuthConfig): typeof CmsAuth` — Sets global defaults for all `CmsAuth` instances and `apiCmsAuth*` helpers and initializes the shared default `CmsAuthRateLimiter`.
+- `CmsAuth.getDefaultConfig(): CmsAuthConfig` — Returns a cloned copy of the global default configuration (including `cookieOptions` and `rateLimitOptions`).
+- `CmsAuth.reset(): void` — Resets global defaults and clears the shared default rate limiter, routing any async storage errors to `ErrorCenter`.
+
+### Authentication & Cookie Helpers
+
+#### `login`
+
+Verifies user credentials via `CmsAuthCredentials.verify()`, enforces brute-force rate limits and active account status, creates a hashed database session via inherited `create()`, updates `lastLoginAt`, and sets the `HttpOnly` session cookie.
+
+**Parameters:**
+- `options: CmsAuthLoginOptions` — Login credentials (`identifier`, `password`) and optional client metadata (`ipAddress`, `userAgent`, `metadata`).
+
+**Returns:** `Promise<CmsAuthLoginResult>` — Authenticated `user`, created `session`, and safe public JSON `data` (without `passwordHash` or `tokenHash`).
+
+```typescript
+import { CmsAuth } from '@dxtmisha/cms-api'
+
+CmsAuth.init({
+  cookieName: 'dxt_cms_sid',
+  sessionTtlMs: 7 * 24 * 60 * 60 * 1000
+})
+
+const auth = new CmsAuth()
+const result = await auth.login({
+  identifier: 'admin@example.com',
+  password: 'StrongPassword123!',
+  ipAddress: '203.0.113.10',
+  userAgent: 'Mozilla/5.0'
+})
+```
+
+### Inspection & Cookie Cleanup
+
+- `getCookieName(): string` — Returns the configured session cookie name.
+- `getCredentials(): CmsAuthCredentials` — Returns the composed `CmsAuthCredentials` verifier instance.
+- `clearSessionCookie(): void` — Clears the session cookie via `CmsAuthCookie.clear()`.
+
+## Inherited API (`CmsAuthSession`)
+
+- `create(userItem: CmsUserItem, options?: CmsAuthSessionCreateOptions, now?: Date): Promise<CmsAuthLoginResult>`
+- `resolve(options?: CmsAuthResolveOptions): Promise<CmsAuthAuthenticateResult | undefined>`
+- `authenticate(options?: CmsAuthResolveOptions): Promise<CmsAuthAuthenticateResult>`
+- `logout(options?: CmsAuthResolveOptions): Promise<CmsAuthLogoutResult>`
+- `logoutAll(userId: number, excludeSessionId?: unknown): Promise<CmsAuthLogoutAllResult>`
+- `revokeSession(userId: number, sessionId: number): Promise<boolean>`
+- `getActiveSessions(userId: number, currentSessionId?: number): Promise<CmsSessionPublicItem[]>`
+- `getCookie(): CmsAuthCookie`
+
+## Types
+
+### `CmsAuthConfig`
+- `cookieName?: string` — Session cookie name (defaults to `'cms_session'`).
+- `cookieOptions?: Omit<CookieOptions, 'age'>` — Base `CookieStorage` attributes (defaults to `httpOnly: true, secure: true, sameSite: 'lax', path: '/'`).
+- `sessionTtlMs?: number` — Session lifetime in milliseconds (defaults to 7 days).
+- `slidingExpiration?: boolean` — Enables sliding session extension on activity (defaults to `true`).
+- `slidingRefreshThresholdMs?: number` — Minimum elapsed ms before touching DB (supports `0`, defaults to 24 hours).
+- `enableRateLimit?: boolean` — Enables login brute-force rate limiting (defaults to `true`).
+- `rateLimitOptions?: CmsAuthRateLimitOptions` — Custom rate-limit thresholds (`maxAttempts`, `windowMs`, `lockoutMs`, `storageGroup`).

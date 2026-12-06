@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/apiCmsAuthMe - Người dùng đang đăng nhập'/>
+
+# `apiCmsAuthMe`
+
+Xác thực người dùng Admin UI và phiên đang hoạt động hiện tại từ `CookieStorage` (hoặc ghi đè qua `token` tường minh) thông qua `CmsAuth.authenticate()`, gia hạn trượt nếu được bật và trả về `CmsApiResponse` chuẩn. Phiên thiếu, hết hạn, bị thu hồi hoặc tài khoản không hoạt động sẽ trả về `{ status: 'error', code: 'unauthorized' }`.
+
+**Tham số:**
+- `options: CmsAuthResolveOptions = {}` — Thiết lập phân giải và gia hạn phiên tùy chọn:
+  - `token?: string | null` — Mã phiên không minh bạch tường minh tùy chọn (ưu tiên hơn `CookieStorage`).
+  - `skipTouch?: boolean` — Bỏ qua gia hạn trượt trong yêu cầu này (mặc định `false`).
+- `authConfig?: CmsAuthConfig` — Ghi đè cấu hình `CmsAuth` tùy chọn.
+- `databaseInstance?: CmsDbInstance` — Trình quản lý kết nối cơ sở dữ liệu CMS tùy chọn.
+
+**Trả về:** `Promise<CmsApiResponse<CmsAuthSessionData>>` — Kiểu hợp nhất phân biệt:
+- `CmsApiSuccessResponse<CmsAuthSessionData>` (`{ status: 'success', data }`) chứa `user` (`CmsUserJson` kèm vai trò và không có `passwordHash`) và `session` (`CmsSessionPublic` không có `tokenHash`).
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) với mã `unauthorized` khi chưa xác thực.
+
+## Ví dụ
+
+```typescript
+import { apiCmsAuthMe } from '@dxtmisha/cms-api'
+
+const result = await apiCmsAuthMe()
+
+if (result.status === 'success') {
+  console.log(result.data.user.email, result.data.user.roles)
+}
+```

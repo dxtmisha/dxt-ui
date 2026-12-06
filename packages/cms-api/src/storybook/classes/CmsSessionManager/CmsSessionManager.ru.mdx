@@ -1,0 +1,83 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsSessionManager - Менеджер коллекции сессий'/>
+
+# Класс CmsSessionManager
+
+Класс `CmsSessionManager` управляет коллекциями записей **сессий аутентификации CMS**, привязанных к таблице `sessions` в `@dxtmisha/cms-api`. Он наследуется от `CmsDbListSystemStatusAbstract<typeof sessions, CmsSessionPublic, CmsSessionItem, CmsSessionPublic>`, по умолчанию выбирает только публичные колонки без `tokenHash`, поддерживает фильтрацию по `userId` и активности, а также массовый отзыв (`revokeByUserId`) и удаление истёкших записей (`deleteExpired`).
+
+## Ключевые особенности
+
+- **Исключение `tokenHash`** — по умолчанию исключает `tokenHash` из выборки БД (`SESSION_PUBLIC_COLUMNS`) и восстанавливает безопасную проекцию при вызове `setSelect(undefined)` или `reset()`.
+- **Фильтр активных сессий** — `setUserId()` и `setOnlyActive()` объединяют условия `userId`, `systemStatus = active`, `revokedAt IS NULL` и `expiresAt > now`.
+- **Массовый отзыв и очистка** — `revokeByUserId(userId, excludeSessionId?)` завершает сессии на всех устройствах с возможностью сохранить текущую сессию, а `deleteExpired()` удаляет истёкшие строки (`expiresAt <= now`).
+- **Поиск и автоматическая обёртка** — поддерживает текстовый поиск по `ipAddress` и `userAgent`, оборачивая результаты в `CmsSessionItem` с общим `CmsDbInstance`.
+
+## Конструктор
+
+### `new CmsSessionManager`
+
+Инициализирует менеджер списка сессий для таблицы `sessions` с публичной выборкой колонок.
+
+**Параметры:**
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра БД CMS (по умолчанию `useCmsDb().cmsDbInstance`).
+
+**Возвращает:** `CmsSessionManager` — экземпляр менеджера коллекции.
+
+```typescript
+import { CmsSessionManager } from '@dxtmisha/cms-api'
+
+const manager = new CmsSessionManager()
+const activeSessions = await manager
+  .setUserId(10)
+  .setOnlyActive(true)
+  .getList()
+```
+
+## Методы
+
+### Фильтрация и проекция
+
+- `isOnlyActive(): boolean` — возвращает признак активности фильтра только действующих сессий (`systemStatus = active`, `revokedAt IS NULL`, `expiresAt > now`).
+- `getUserId(): number | undefined` — возвращает текущий фильтр `userId` или `undefined`.
+- `getWhereCondition(): SQL | undefined` — объединяет базовые условия с фильтрами `userId` и `onlyActive`.
+- `setUserId(userId?: unknown): this` — задаёт фильтр по положительному целому `userId` или сбрасывает его при некорректных значениях.
+- `setOnlyActive(onlyActive?: boolean): this` — включает или отключает фильтр только активных сессий (по умолчанию `true`).
+- `setSelect(select?: SelectedFields): this` — устанавливает пользовательский набор колонок Drizzle или восстанавливает `SESSION_PUBLIC_COLUMNS` (без `tokenHash`) при передаче `undefined`.
+- `reset(): this` — сбрасывает `userId`, `onlyActive` и унаследованное состояние запроса.
+
+### Массовые операции жизненного цикла
+
+#### `revokeByUserId`
+
+Отзывает все активные неотозванные сессии пользователя `userId` (`revokedAt = now`, `systemStatus = CmsSystemStatus.deleted`), при необходимости оставляя активной `excludeSessionId`.
+
+**Параметры:**
+- `userId: number` — положительный целый идентификатор пользователя.
+- `excludeSessionId?: unknown` — необязательный положительный целый ID сессии, которую следует сохранить.
+- `now: Date = new Date()` — дата отзыва (подставляет текущее время при невалидной дате).
+
+**Возвращает:** `Promise<number>` — количество отозванных записей сессий.
+
+```typescript
+const revokedCount = await manager.revokeByUserId(10, currentSessionId)
+```
+
+#### `deleteExpired`
+
+Безвозвратно удаляет истёкшие записи сессий (`expiresAt <= now`) из PostgreSQL.
+
+**Параметры:**
+- `now: Date = new Date()` — опорная дата истечения (подставляет текущее время при невалидной дате).
+
+**Возвращает:** `Promise<number>` — количество удалённых строк сессий.
+
+```typescript
+const deletedCount = await manager.deleteExpired()
+```
+
+## Унаследованное API
+
+- **Методы выборки**: `getList()`, `getTotal()`, `hasMore()`, `getByIds(ids?)`.
+- **Сериализация**: `toJSON()`, `toJSONList()`, `toJSONString()`, `toJSONByIds(ids?)`, `toJSONStringByIds(ids?)`.
+- **Настройки запроса**: `setLimit(limit?)`, `setOffset(offset?)`, `setPage(page?, limit?)`, `nextPage(step?)`, `prevPage(step?)`, `setOrderBy(orderBy?)`, `addOrderBy(orderBy?)`, `setSearch(search?)`, `setSystemStatus(status?)`, `setWhereCondition(condition?)`, `addWhereCondition(condition?)`.

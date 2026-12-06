@@ -1,0 +1,80 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsAuthSession - Server Session Lifecycle'/>
+
+# CmsAuthSession Class
+
+The `CmsAuthSession` class is the **Server-Side Session Lifecycle Manager** in `@dxtmisha/cms-api`. It composes `CmsAuthCookie`, `CmsAuthToken`, `CmsSessionItem`, `CmsSessionManager`, and `CmsUserItem` to handle opaque session creation, cookie- or token-based session resolution, sliding expiration (`touch`), active device listing, single/multi-device logout, and IDOR-safe session revocation.
+
+## Key Features
+
+- **Password-Independent Session Issuance** — `create(userItem)` issues opaque 256-bit sessions and writes `HttpOnly` cookies for any verified `CmsUserItem` (suitable for password login, OAuth/SSO, Passkeys, and 2FA flows).
+- **Sliding Expiration & Threshold Control** — extends `expiresAt` and refreshes the session cookie when elapsed activity reaches `slidingRefreshThresholdMs` (supporting `0` to touch on every request), or skips extension via `slidingExpiration: false` or `skipTouch: true`.
+- **Active User Verification** — `resolve()` and `authenticate()` verify both session validity and `userItem.isActive()`, immediately rejecting blocked or suspended accounts.
+- **IDOR-Safe Session Management** — `revokeSession(userId, sessionId)` enforces session ownership (`notFound` / `forbidden`), while `logoutAll(userId, excludeSessionId?)` supports sign-out from all devices with optional current-session preservation.
+
+## Constructor
+
+```typescript
+new CmsAuthSession(
+  cookie?: CmsAuthCookie,
+  config?: CmsAuthSessionConfig,
+  databaseInstance?: CmsDbInstance
+)
+```
+
+**Parameters:**
+- `cookie: CmsAuthCookie = new CmsAuthCookie()` — Cookie transport used to read, set, and clear session tokens.
+- `config: CmsAuthSessionConfig = {}` — Session lifetime (`sessionTtlMs`, defaults to 7 days) and sliding expiration settings (`slidingExpiration`, `slidingRefreshThresholdMs`).
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager.
+
+## Methods
+
+### Session Creation & Resolution
+
+#### `create`
+
+Generates a new opaque token via `CmsAuthToken`, persists its SHA-256 hash in `CmsSessionItem`, optionally updates `userItem.lastLoginAt`, writes the cookie via `CmsAuthCookie`, and returns the safe public authentication payload.
+
+**Parameters:**
+- `userItem: CmsUserItem` — Verified active user entity.
+- `options: CmsAuthSessionCreateOptions = {}` — Optional `ipAddress`, `userAgent`, `metadata`, and `updateLastLogin` flag (defaults to `true`).
+- `now: Date = new Date()` — Reference current timestamp.
+
+**Returns:** `Promise<CmsAuthLoginResult>` — Created `user`, `session`, and public JSON `data` (without `tokenHash` or `passwordHash`).
+
+```typescript
+import { CmsAuthCookie, CmsAuthSession } from '@dxtmisha/cms-api'
+
+const sessions = new CmsAuthSession(new CmsAuthCookie('cms_session'))
+const result = await sessions.create(userItem, {
+  ipAddress: '203.0.113.10',
+  userAgent: 'Mozilla/5.0'
+})
+```
+
+#### `resolve`
+
+Resolves an active authenticated session from `CmsAuthCookie` or `options.token`, returning `undefined` when missing, expired, revoked, or owned by an inactive user. Extends sliding sessions when eligible.
+
+**Parameters:**
+- `options: CmsAuthResolveOptions = {}` — Optional explicit `token` override and `skipTouch` flag.
+
+**Returns:** `Promise<CmsAuthAuthenticateResult | undefined>` — Authenticated payload or `undefined`.
+
+#### `authenticate`
+
+Same as `resolve()`, except it throws `cms-auth:unauthorized` via `ErrorCenterThrow` when no valid active session is found.
+
+**Parameters:**
+- `options: CmsAuthResolveOptions = {}` — Optional explicit `token` override and `skipTouch` flag.
+
+**Returns:** `Promise<CmsAuthAuthenticateResult>` — Authenticated `user`, `session`, and public JSON `data`.
+
+### Revocation & Inspection
+
+- `getCookie(): CmsAuthCookie` — Returns the configured `CmsAuthCookie` transport instance.
+- `getActiveSessions(userId: number, currentSessionId?: number): Promise<CmsSessionPublicItem[]>` — Lists active sessions for `userId` with `isCurrent` flags.
+- `logout(options?: CmsAuthResolveOptions): Promise<CmsAuthLogoutResult>` — Revokes the current session (if active) and clears the session cookie.
+- `logoutAll(userId: number, excludeSessionId?: unknown): Promise<CmsAuthLogoutAllResult>` — Revokes all active sessions for `userId`, clearing the cookie unless a valid `excludeSessionId` is kept.
+- `revokeSession(userId: number, sessionId: number): Promise<boolean>` — Revokes a specific session owned by `userId`, throwing `cms-auth:notFound` or `cms-auth:forbidden` on ownership mismatch.

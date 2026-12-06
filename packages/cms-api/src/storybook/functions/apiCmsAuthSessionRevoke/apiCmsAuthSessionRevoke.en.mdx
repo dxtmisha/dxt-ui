@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/apiCmsAuthSessionRevoke - Revoke Specific Session'/>
+
+# `apiCmsAuthSessionRevoke`
+
+Authenticates the caller (with `skipTouch: true`) and revokes a specific session belonging to that user via `CmsAuth.revokeSession()`, enforcing ownership checks against cross-user revocation (IDOR). If the caller revokes their own current session, the session cookie is automatically cleared via `CookieStorage`.
+
+**Parameters:**
+- `options: ApiCmsAuthSessionRevokeOptions` — Target session identifier and optional session resolution settings:
+  - `sessionId: number` — Positive integer identifier of the session to revoke.
+  - `token?: string | null` — Optional explicit opaque session token overriding `CookieStorage`.
+  - `skipTouch?: boolean` — Overridden internally to `true` before revocation.
+- `authConfig?: CmsAuthConfig` — Optional `CmsAuth` configuration overrides.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager.
+
+**Returns:** `Promise<CmsApiResponse<ApiCmsAuthSessionRevokeData>>` — Discriminated union resolving to:
+- `CmsApiSuccessResponse<ApiCmsAuthSessionRevokeData>` (`{ status: 'success', data }`) where `data.revoked` is `true` if newly revoked or `false` if already revoked.
+- `CmsApiErrorResponse` (`{ status: 'error', code, message }`) with `unauthorized`, `invalidId`, `notFound`, or `forbidden` (IDOR mismatch).
+
+## Examples
+
+```typescript
+import { apiCmsAuthSessionRevoke } from '@dxtmisha/cms-api'
+
+const result = await apiCmsAuthSessionRevoke({ sessionId: 56 })
+
+if (result.status === 'success') {
+  console.log(result.data.revoked)
+}
+```
