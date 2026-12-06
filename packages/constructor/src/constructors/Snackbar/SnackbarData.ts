@@ -38,10 +38,14 @@ type SnackbarHideListener = {
 export class SnackbarData extends DesignLifecycleAbstract {
   /** Counter for generating sequential item identifiers / Счётчик для генерации последовательных идентификаторов элементов */
   protected itemNumber: number = 0
+  /** Monotonic counter for display lifecycle generation tokens / Монотонный счётчик токенов поколения жизненного цикла отображения */
+  protected displayTokenCounter: number = 0
   /** Flag indicating whether the component has been unmounted / Флаг, указывающий на размонтирование компонента */
   protected isUnmounted: boolean = false
   /** Active display retry timeouts keyed by item value / Активные таймауты повторной проверки видимости по ключу элемента */
   protected readonly displayTimers: Map<string, ReturnType<typeof setTimeout>> = new Map()
+  /** Active display generation tokens keyed by item value / Активные токены поколения отображения по ключу элемента */
+  protected readonly displayTokens: Map<string, number> = new Map()
   /** Active hide fallback timeouts keyed by item value / Активные резервные таймауты скрытия по ключу элемента */
   protected readonly hideTimers: Map<string, ReturnType<typeof setTimeout>> = new Map()
   /** Active hide transitionend listeners keyed by item value / Активные слушатели transitionend скрытия по ключу элемента */
@@ -74,7 +78,7 @@ export class SnackbarData extends DesignLifecycleAbstract {
    * Проверяет, есть ли хотя бы одно активное уведомление в очереди.
    * @returns true if the queue is not empty / true, если очередь не пуста
    */
-  readonly isItem = (): boolean => {
+  isItem(): boolean {
     return this.item.value.length > 0
   }
 
@@ -85,10 +89,9 @@ export class SnackbarData extends DesignLifecycleAbstract {
    * @returns true if a high-priority item exists / true, если существует приоритетный элемент
    */
   isPriority(): boolean {
-    return this.isItem()
-      && this.item.value.findIndex(
-        currentItem => currentItem.highPriority === true
-      ) !== -1
+    return this.item.value.some(
+      currentItem => currentItem.highPriority === true
+    )
   }
 
   /**
@@ -110,7 +113,7 @@ export class SnackbarData extends DesignLifecycleAbstract {
    * сбрасывая её таймеры/состояние скрытия и перезапуская жизненный цикл отображения.
    * @param item notification configuration object / объект конфигурации уведомления
    */
-  readonly add = (item: SnackbarValue): void => {
+  add(item: SnackbarValue): void {
     const value = this.getItemValue(item)
     const delay = this.getItemDelay(item)
     const nextItem: SnackbarValue = {
@@ -118,6 +121,7 @@ export class SnackbarData extends DesignLifecycleAbstract {
       delay,
       value
     }
+    delete nextItem.resumableTimer
     const existingIndex = this.item.value.findIndex(currentItem => currentItem.value === value)
 
     if (existingIndex !== -1) {
@@ -143,12 +147,13 @@ export class SnackbarData extends DesignLifecycleAbstract {
    * Инициирует скрытие и удаление уведомления по его идентификатору.
    * @param value element identification / идентификатор элемента
    */
-  readonly remove = (value: string): void => {
+  remove(value: string): void {
     if (
       this.getItemByValue(value)
       && !this.hideTimers.has(value)
     ) {
       this.clearDisplayTimer(value)
+      this.displayTokens.delete(value)
       const element = this.getElementItem(value)
 
       if (element) {
@@ -212,6 +217,7 @@ export class SnackbarData extends DesignLifecycleAbstract {
       element.removeEventListener('transitionend', listener)
     })
     this.hideListeners.clear()
+    this.displayTokens.clear()
 
     this.item.value.forEach(currentItem => currentItem.resumableTimer?.clear())
   }
@@ -284,7 +290,7 @@ export class SnackbarData extends DesignLifecycleAbstract {
    * @returns resolved unique identifier / определённый уникальный идентификатор
    */
   protected getItemValue(item: SnackbarValue): string {
-    return isFilled(item.value)
+    return isFilled(item.value, true)
       ? item.value
       : `snackbar-item-${++this.itemNumber}`
   }
@@ -331,6 +337,7 @@ export class SnackbarData extends DesignLifecycleAbstract {
     this.clearDisplayTimer(value)
     this.clearHideTimer(value)
     this.clearHideListener(value)
+    this.displayTokens.delete(value)
     existingItem.resumableTimer?.clear()
 
     const element = this.getElementItem(value)
@@ -393,10 +400,12 @@ export class SnackbarData extends DesignLifecycleAbstract {
    * и запускает таймер автоматического закрытия при `delay >= 0`.
    * @param value element identification / идентификатор элемента
    * @param delay delay for closing the element / задержка закрытия элемента
+   * @param token active display generation token for retry calls / активный токен поколения отображения для повторных вызовов
    */
   protected initDisplay(
     value: string,
-    delay: number
+    delay: number,
+    token?: number
   ): void {
     if (
       this.isUnmounted
@@ -405,12 +414,18 @@ export class SnackbarData extends DesignLifecycleAbstract {
       return
     }
 
+    const activeToken = token ?? ++this.displayTokenCounter
+    if (token === undefined) {
+      this.displayTokens.set(value, activeToken)
+    }
+
     this.scheduleAnimationFrame(() => {
       const item = this.getItemByValue(value)
 
       if (
         !item
         || this.hideTimers.has(value)
+        || this.displayTokens.get(value) !== activeToken
       ) {
         return
       }
@@ -422,9 +437,14 @@ export class SnackbarData extends DesignLifecycleAbstract {
         && isElementVisible(element)
       ) {
         this.clearDisplayTimer(value)
+        this.displayTokens.delete(value)
         this.event().show(value, item)
 
-        if (delay >= 0) {
+        if (
+          delay >= 0
+          && !this.hideTimers.has(value)
+          && this.getItemByValue(value) === item
+        ) {
           this.addShowItem(value, delay)
         }
       } else {
@@ -432,7 +452,9 @@ export class SnackbarData extends DesignLifecycleAbstract {
 
         const timer = setTimeout(() => {
           this.displayTimers.delete(value)
-          this.initDisplay(value, delay)
+          if (this.displayTokens.get(value) === activeToken) {
+            this.initDisplay(value, delay, activeToken)
+          }
         }, DISPLAY_RETRY_DELAY)
 
         this.displayTimers.set(value, timer)
@@ -450,6 +472,7 @@ export class SnackbarData extends DesignLifecycleAbstract {
     this.clearDisplayTimer(value)
     this.clearHideTimer(value)
     this.clearHideListener(value)
+    this.displayTokens.delete(value)
 
     const item = this.getItemByValue(value)
 

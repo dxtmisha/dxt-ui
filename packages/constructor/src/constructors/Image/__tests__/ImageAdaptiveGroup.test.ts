@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ServerStorage } from '@dxtmisha/functional'
 
@@ -89,6 +89,10 @@ function mountAdaptiveUnit(
 }
 
 describe('ImageAdaptiveGroup', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   describe('Standard functional requirements (Happy path)', () => {
     it('should register, check presence via is(), deduplicate repeated add() calls, and remove items', async () => {
       const fixture = mountAdaptiveUnit(reactive({
@@ -230,6 +234,83 @@ describe('ImageAdaptiveGroup', () => {
       expect(calculation.factorMax).toBe(0.25)
       expect(overflowingFixture.item.background.size.value).toBe('25% auto')
       expect(companionFixture.item.background.size.value).toBe('12.5% auto')
+    })
+
+    it('should apply the smallest limiting factorMax along the Y axis when a wide landscape image overflows horizontally', async () => {
+      const wideFixture = mountAdaptiveUnit(
+        reactive({
+          value: '/wide.png',
+          adaptive: true,
+          adaptiveAlways: true,
+          objectHeight: 200,
+          adaptiveGroup: 'clamped-y'
+        }),
+        { width: 100, height: 200 }
+      )
+      const companionFixture = mountAdaptiveUnit(
+        reactive({
+          value: '/companion-y.png',
+          adaptive: true,
+          adaptiveAlways: true,
+          objectHeight: 100,
+          adaptiveGroup: 'clamped-y'
+        }),
+        { width: 200, height: 200 }
+      )
+
+      await flushUpdates()
+      // Intrinsic width 400 at height 200 gives size = 400 > container width 100 => factor = 100 / 400 = 0.25
+      loadImage(browser.images[0]!, 400, 200)
+      loadImage(browser.images[1]!, 100, 200)
+      await flushUpdates()
+
+      const calculation = ImageCalculationList.get('clamped-y')
+      expect(wideFixture.item.adaptive.factor.value).toBe(0.25)
+      expect(companionFixture.item.adaptive.factor.value).toBe(1)
+      expect(calculation.factorMax).toBe(0.25)
+      expect(wideFixture.item.background.size.value).toBe('auto 25%')
+      expect(companionFixture.item.background.size.value).toBe('auto 12.5%')
+    })
+
+    it('should reset calculations for a cleared group while preserving other active groups', async () => {
+      const alphaFixture = mountAdaptiveUnit(
+        reactive({
+          value: '/alpha.png',
+          adaptive: true,
+          adaptiveAlways: true,
+          objectWidth: 250,
+          adaptiveGroup: 'alpha-group'
+        }),
+        { width: 200, height: 200 }
+      )
+      const betaFixture = mountAdaptiveUnit(
+        reactive({
+          value: '/beta.png',
+          adaptive: true,
+          adaptiveAlways: true,
+          objectWidth: 180,
+          adaptiveGroup: 'beta-group'
+        }),
+        { width: 180, height: 180 }
+      )
+
+      await flushUpdates()
+      loadImage(browser.images[0]!, 200, 100)
+      loadImage(browser.images[1]!, 200, 100)
+      await flushUpdates()
+
+      expect(ImageCalculationList.get('alpha-group').width).toBe(250)
+      expect(ImageCalculationList.get('beta-group').width).toBe(180)
+
+      ImageAdaptiveGroup.remove(alphaFixture.item.adaptive)
+      await flushUpdates()
+
+      expect(ImageAdaptiveGroup.is(alphaFixture.item.adaptive)).toBe(false)
+      expect(ImageAdaptiveGroup.is(betaFixture.item.adaptive)).toBe(true)
+      expect(ImageCalculationList.get('alpha-group').width).toBe(0)
+      expect(ImageCalculationList.get('alpha-group').factorMax).toBe(1)
+      expect(ImageCalculationList.get('beta-group').width).toBe(180)
+      expect(betaFixture.item.background.size.value).toBe('100% auto')
     })
 
     it.each([
@@ -376,6 +457,54 @@ describe('ImageAdaptiveGroup', () => {
       expect(fixture.item.background.size.value).toBe('100% auto')
     })
 
+    it('should clamp factorMax to 0 when offsetWidth is 0 and offsetHeight is positive', async () => {
+      const fixture = mountAdaptiveUnit(
+        reactive({
+          value: '/single-axis-zero.png',
+          adaptive: true,
+          adaptiveAlways: true,
+          objectWidth: 200,
+          objectHeight: 150,
+          adaptiveGroup: 'single-axis-zero'
+        }),
+        { width: 0, height: 150 }
+      )
+
+      await flushUpdates()
+      loadImage(browser.images[0]!, 100, 150)
+      await flushUpdates()
+
+      const calculation = ImageCalculationList.get('single-axis-zero')
+      expect(calculation.offsetWidth).toBe(MAX_IMAGE_OFFSET)
+      expect(calculation.offsetHeight).toBe(150)
+      expect(calculation.factorMax).toBe(0)
+      expect(fixture.item.background.size.value).toBe('auto 0%')
+    })
+
+    it('should scale along the Y axis when objectWidth is 0 and objectHeight is positive', async () => {
+      const fixture = mountAdaptiveUnit(
+        reactive({
+          value: '/zero-object-width.png',
+          adaptive: true,
+          adaptiveAlways: true,
+          objectWidth: 0,
+          objectHeight: 150,
+          adaptiveGroup: 'zero-object-width'
+        }),
+        { width: 200, height: 150 }
+      )
+
+      await flushUpdates()
+      loadImage(browser.images[0]!, 100, 150)
+      await flushUpdates()
+
+      const calculation = ImageCalculationList.get('zero-object-width')
+      expect(calculation.width).toBe(0)
+      expect(calculation.height).toBe(150)
+      expect(calculation.factorMax).toBe(1)
+      expect(fixture.item.background.size.value).toBe('auto 100%')
+    })
+
     it.each([49, 98, 103, 107])('should preserve exact 100 percent scaling without IEEE 754 reciprocal rounding drift for width=%i', async (objectWidth) => {
       const fixture = mountAdaptiveUnit(
         reactive({
@@ -444,6 +573,36 @@ describe('ImageAdaptiveGroup', () => {
       await flushUpdates()
       expect(makeSpy).not.toHaveBeenCalled()
       expect(ImageCalculationList.isSize()).toBe(false)
+    })
+
+    it('should reuse a pending animation frame when an item is removed and re-added before the frame fires', async () => {
+      const fixture = mountAdaptiveUnit(reactive({
+        value: '/readd.png',
+        adaptive: true,
+        adaptiveAlways: true,
+        objectWidth: 220,
+        adaptiveGroup: 'readd-group'
+      }))
+
+      await flushUpdates()
+      loadImage(browser.images[0]!, 200, 100)
+      await flushUpdates()
+
+      const makeSpy = vi.spyOn(fixture.item.adaptive, 'make')
+      makeSpy.mockClear()
+
+      ImageAdaptiveGroup.make()
+      expect(browser.frames.size).toBe(1)
+
+      ImageAdaptiveGroup.remove(fixture.item.adaptive)
+      expect(ImageCalculationList.isSize()).toBe(false)
+
+      ImageAdaptiveGroup.add(fixture.item.adaptive)
+      expect(browser.frames.size).toBe(1)
+
+      await flushUpdates()
+      expect(makeSpy).toHaveBeenCalledTimes(1)
+      expect(ImageCalculationList.get('readd-group').width).toBe(220)
     })
 
     it('should recalculate immediately without waiting for requestAnimationFrame when reset() is called', async () => {

@@ -40,7 +40,7 @@ export class ClockDialControl {
    *
    * Уменьшает значение часов на один шаг против часовой стрелки.
    */
-  readonly decrease = (): void => {
+  decrease(): void {
     if (!this.isInteractive()) {
       return
     }
@@ -53,7 +53,7 @@ export class ClockDialControl {
    *
    * Увеличивает значение часов на один шаг по часовой стрелке.
    */
-  readonly increase = (): void => {
+  increase(): void {
     if (!this.isInteractive()) {
       return
     }
@@ -67,7 +67,7 @@ export class ClockDialControl {
    * Переходит к первой или последней доступной метке часов.
    * @param isEnd flag indicating last mark (true) or first mark (false) / флаг последней метки (true) или первой метки (false)
    */
-  readonly toEdge = (isEnd: boolean): void => {
+  toEdge(isEnd: boolean): void {
     if (!this.isInteractive()) {
       return
     }

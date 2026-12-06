@@ -8,10 +8,22 @@ import type { ClockPeriodProps } from '../props'
 
 describe('ClockPeriodValue', () => {
   afterEach(() => {
+    vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
 
   describe('Standard functional requirements (Happy path & Usage scenarios)', () => {
+    it.each(Object.values(ClockPeriodType))('should support ClockPeriodType variant %s in init, set, and isSelected', (period) => {
+      const initialized = new ClockPeriodValue({ value: period })
+      expect(initialized.get()).toBe(period)
+      expect(initialized.isSelected(period)).toBe(true)
+
+      const mutable = new ClockPeriodValue({})
+      mutable.set(period)
+      expect(mutable.get()).toBe(period)
+      expect(mutable.isSelected(period)).toBe(true)
+    })
+
     it('should initialize from props.value and props.modelValue with modelValue precedence', () => {
       const fromValue = new ClockPeriodValue({ value: ClockPeriodType.pm })
       expect(fromValue.get()).toBe(ClockPeriodType.pm)
@@ -125,9 +137,14 @@ describe('ClockPeriodValue', () => {
       const uppercasePm = new ClockPeriodValue({ value: ' PM ' as ClockPeriodType })
       expect(uppercasePm.get()).toBe(ClockPeriodType.pm)
       expect(uppercasePm.isSelected('pm')).toBe(true)
+      expect(uppercasePm.isSelected('PM')).toBe(false)
       expect(uppercasePm.isSelected('am')).toBe(false)
       expect(uppercasePm.isSelected('invalid')).toBe(false)
       expect(uppercasePm.isSelected(undefined)).toBe(false)
+
+      const { set } = uppercasePm
+      set('am')
+      expect(uppercasePm.get()).toBe(ClockPeriodType.am)
 
       const invalidValue = new ClockPeriodValue({ value: 'invalid' as ClockPeriodType })
       expect(invalidValue.get()).toBe(ClockPeriodType.am)
@@ -236,7 +253,8 @@ describe('ClockPeriodValue', () => {
       const periodValue = new ClockPeriodValue(props)
 
       periodValue.setPm()
-      periodValue.onMounted()
+      const { onMounted } = periodValue
+      onMounted()
       expect(periodValue.get()).toBe(ClockPeriodType.pm)
 
       periodValue.onMounted()

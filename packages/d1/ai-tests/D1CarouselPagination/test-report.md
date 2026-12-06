@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1CarouselPagination`](../../src/components/Ui/CarouselPagination), [`CarouselPagination`](../../../constructor/src/constructors/CarouselPagination), [`DemoCarouselPaginationPage.vue`](../../../demo/src/pages/components/DemoCarouselPaginationPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-carousel-pagination`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-12-05T12:44:52Z`
+- **Дата тестирования (UTC):** `2026-12-06T11:00:00Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `12 / 12` (`100%`)
 - **Итог:** **12 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 5 типов отображения (`bullet`, `dot`, `line`, `fraction`, `progressbar`), вертикальные `bullet`/`line`/`progressbar` с компактной пилюлей, 24 палитры, делегирование в `D1CarouselPaginationItem`, `itemAttrs`, слоты (`#item` с `{ value, selected }`, `#fraction`, `#progress`), `textSlide`/`textPagination`, приоритет `modelSelected` над `selected`, `EventClickInclude` (`click`/`clickLite`), динамическое масштабирование (`xs`/`sm`/`md`), `expose`, граничные/XSS-кейсы, адаптивность (`1440`/`768`/`375`/`320`), WAI-ARIA + клавиатура, SSR (`HTTP 200`) и `0` ошибок/предупреждений Vue пройдены полностью успешно.
@@ -64,3 +64,4 @@
 1. **Декомпозиция стилей в `CarouselPaginationItem` и единое именование `type`:** Управление размерами и ориентацией элементов (`bullet`, `dot`, `line`, `vertical`) полностью перенесено в токены `CarouselPaginationItem`, а значения `type` приведены к единственному числу (`bullet`, `dot`, `line`, `fraction`, `progressbar`).
 2. **Фиксация пилюли по содержимому (`inline-flex` / `fit-content`) и вертикальных отступов:** В ходе повторного визуального аудита выявлено растягивание пилюли `bullet`/`dot` на 100% ширины колоночных контейнеров (`Dynamic Window`, `Events`, `Vertical Bullet`); переключение контейнера на `inline-flex; width: fit-content` (при `width: 100%` для `progressbar`) и перестановка отступов `--vertical` (`paddingX: x`, `paddingY: xs`) полностью устранили дефект.
 3. **Чистота runtime и адаптивность:** Зафиксированы `0` ошибок консоли, `0` предупреждений Vue, `0` сетевых ошибок и отсутствие горизонтального скролла на `1440`, `768`, `375` и `320` px.
+4. **Повторная визуальная верификация (2026-12-06):** подтверждён рефакторинг `CarouselPaginationSelected.ts` (46 экземпляров, все 5 типов, клик по табам `0 -> 2`, динамическое окно `Prev`/`Next`/`Last`, `expose` и клавиатура), `overflowX: false` на 4 вьюпортах и `0` ошибок консоли/`[Vue warn]`.

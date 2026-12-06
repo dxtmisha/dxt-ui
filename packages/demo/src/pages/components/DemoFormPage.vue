@@ -96,6 +96,7 @@ const trackEvent = (name: string, payload: unknown): void => {
 }
 
 const onFormUpdateModelValue = (values: FormElementsValues): void => {
+  formValues.value = values
   trackEvent('update:modelValue', { keys: Object.keys(values).length, username: values.username })
 }
 
@@ -281,7 +282,7 @@ const onResetValidationForm = (): void => {
         <D1GridItem base="12" lg="8">
           <D1Form
             ref="formRef"
-            v-model="formValues"
+            :model-value="formValues"
             action="/api/demo-submit"
             method="post"
             enctype="multipart/form-data"

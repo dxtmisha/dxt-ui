@@ -429,14 +429,14 @@ describe('StickyInclude', () => {
       const internal = sticky as unknown as {
         scrollContainer: unknown[]
         eventScroll: unknown[]
-        watchStops: unknown[]
+        watchStops?: unknown[]
         scrollTimeout?: unknown
       }
 
       expect(removeWindowListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), { passive: true })
       expect(internal.scrollContainer).toEqual([])
       expect(internal.eventScroll).toEqual([])
-      expect(internal.watchStops).toEqual([])
+      expect(internal.watchStops).toBeUndefined()
       expect(internal.scrollTimeout).toBeUndefined()
       expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('')
       expect(stickyElement.dataset.stickyScroll).toBeUndefined()

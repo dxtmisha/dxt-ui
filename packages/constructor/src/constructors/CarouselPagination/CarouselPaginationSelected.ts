@@ -53,7 +53,9 @@ export class CarouselPaginationSelected extends DesignLifecycleAbstract {
    * Возвращает текущий индекс активного слайда.
    * @returns active slide index / индекс активного слайда
    */
-  readonly get = (): number => this.item.value
+  get(): number {
+    return this.item.value
+  }
 
   /**
    * Sets the active slide index and emits relevant events.

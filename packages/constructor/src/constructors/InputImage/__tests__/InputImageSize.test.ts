@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { effectScope, nextTick, reactive, ref, type Ref } from 'vue'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { effectScope, nextTick, reactive, ref, type EffectScope, type Ref } from 'vue'
+import * as functional from '@dxtmisha/functional'
 
 import { ImageFile } from '../../Image/ImageFile'
 import { InputImageSize } from '../InputImageSize'
@@ -52,44 +53,56 @@ const mockCreateImage = (width: number, height: number): void => {
 }
 
 /**
- * Waits for pending promises and watchers.
+ * Waits for pending microtasks, promises, and watchers without real timers.
  *
- * Ожидает завершения отложенных промисов и наблюдателей.
+ * Ожидает завершения микрозадач, промисов и наблюдателей без реальных таймеров.
  */
 const flush = async (): Promise<void> => {
   await nextTick()
-  await new Promise(resolve => setTimeout(resolve, 0))
-}
-
-/**
- * Creates InputImageSize and triggers onMounted inside an effectScope.
- *
- * Создаёт InputImageSize и запускает onMounted внутри effectScope.
- * @param props component properties / свойства компонента
- * @param files files mock / мок файлов
- * @returns InputImageSize instance and scope cleanup / экземпляр InputImageSize и очистка области
- */
-const createSize = (
-  props: Partial<InputImageProps>,
-  files: InputImageFiles
-): InputImageSize => {
-  const scope = effectScope()
-  let size!: InputImageSize
-
-  scope.run(() => {
-    size = new InputImageSize(props as Readonly<InputImageProps>, () => files)
-    size.onMounted()
-  })
-
-  return size
+  await Promise.resolve()
+  await Promise.resolve()
 }
 
 describe('InputImageSize', () => {
+  const scopes: EffectScope[] = []
+
+  /**
+   * Creates InputImageSize and triggers onMounted inside a tracked effectScope.
+   *
+   * Создаёт InputImageSize и запускает onMounted внутри отслеживаемой области effectScope.
+   * @param props component properties / свойства компонента
+   * @param files files mock / мок файлов
+   * @returns InputImageSize instance / экземпляр InputImageSize
+   */
+  const createSize = (
+    props: Partial<InputImageProps>,
+    files: InputImageFiles
+  ): InputImageSize => {
+    const scope = effectScope()
+    scopes.push(scope)
+    let size!: InputImageSize
+
+    scope.run(() => {
+      size = new InputImageSize(props as Readonly<InputImageProps>, () => files)
+      size.onMounted()
+    })
+
+    return size
+  }
+
   beforeEach(() => {
     vi.restoreAllMocks()
   })
 
-  describe('size and file size calculation', () => {
+  afterEach(() => {
+    while (scopes.length > 0) {
+      scopes.pop()?.stop()
+    }
+    vi.restoreAllMocks()
+    vi.useRealTimers()
+  })
+
+  describe('size and file size calculation (Standard requirements)', () => {
     it('stays undefined without an image source and remains lazy before onMounted', async () => {
       const createImageSpy = vi.spyOn(ImageFile, 'createImage')
       const { files } = createFiles('https://example.com/lazy.jpg')
@@ -137,12 +150,33 @@ describe('InputImageSize', () => {
       expect(size.get()).toBeUndefined()
     })
 
+    it('resets previous size and does not throw when ImageFile.createImage rejects', async () => {
+      const { files, state } = createFiles('https://example.com/initial.jpg')
+      const createImageSpy = vi.spyOn(ImageFile, 'createImage')
+      createImageSpy.mockResolvedValueOnce({
+        image: {} as HTMLImageElement,
+        src: 'mock',
+        width: 1600,
+        height: 900
+      })
+
+      const size = createSize({}, files)
+      await flush()
+      expect(size.get()).toBe(1600)
+
+      createImageSpy.mockRejectedValueOnce(new Error('Image decode failure'))
+      state.src = 'https://example.com/failing.jpg'
+      await flush()
+
+      expect(size.get()).toBeUndefined()
+    })
+
     it.each([
       ['hello', 5],
       ['hell', 4],
       ['abc', 3],
       ['hello world test string', 23]
-    ])('calculates the exact byte size of a data URL payload "%s"', async (payload, expected) => {
+    ])('calculates the exact byte size of a base64 data URL payload "%s"', async (payload, expected) => {
       mockCreateImage(10, 10)
       const { files } = createFiles(`data:image/png;base64,${btoa(payload)}`)
       const size = createSize({}, files)
@@ -150,6 +184,23 @@ describe('InputImageSize', () => {
       await flush()
 
       expect(size.getFileSize()).toBe(expected)
+    })
+
+    it('handles case-insensitive base64 header and ignores non-base64 data URLs', async () => {
+      mockCreateImage(10, 10)
+      const { files, state } = createFiles(`data:image/png;BASE64,${btoa('hello')}`)
+      const size = createSize({}, files)
+
+      await flush()
+      expect(size.getFileSize()).toBe(5)
+
+      state.src = 'data:image/svg+xml,<svg viewBox="0,0,10,10"></svg>'
+      await flush()
+      expect(size.getFileSize()).toBeUndefined()
+
+      state.src = 'data:image/svg+xml;charset=utf-8,%3Csvg%3E%3C/svg%3E'
+      await flush()
+      expect(size.getFileSize()).toBeUndefined()
     })
 
     it('returns no file size for a data URL without payload', async () => {
@@ -184,6 +235,66 @@ describe('InputImageSize', () => {
       expect(size.getFileSize()).toBe(10)
     })
 
+    it('supports direct update() calls with readonly tuple and without arguments', async () => {
+      mockCreateImage(800, 600)
+      const { files, state } = createFiles()
+      const size = new InputImageSize({} as Readonly<InputImageProps>, () => files)
+
+      const tuple = [`data:image/png;base64,${btoa('hello')}`, undefined] as const
+      await size.update(tuple)
+
+      expect(size.get()).toBe(800)
+      expect(size.getFileSize()).toBe(5)
+
+      state.src = undefined
+      await size.update()
+
+      expect(size.get()).toBeUndefined()
+      expect(size.getFileSize()).toBeUndefined()
+    })
+  })
+
+  describe('boundary values and falsy zero traps', () => {
+    it('treats 0-byte File size as valid counter value across modes', async () => {
+      vi.spyOn(ImageFile, 'createImage').mockResolvedValue(undefined)
+      const emptyFile = new File([], 'empty.png', { type: 'image/png' })
+      const { files } = createFiles('https://example.com/empty.png', emptyFile)
+
+      const autoSize = createSize({}, files)
+      const explicitSizeMode = createSize({ counterType: 'size' }, files)
+      await flush()
+
+      expect(autoSize.getFileSize()).toBe(0)
+      expect(autoSize.getCounter()).toBe(0)
+      expect(autoSize.isCounter()).toBe(true)
+      expect(autoSize.getExtra()).toEqual({
+        counter: 0,
+        maxlength: undefined,
+        counterShow: true
+      })
+
+      expect(explicitSizeMode.isCounter()).toBe(true)
+      expect(explicitSizeMode.getCounter()).toBe(0)
+    })
+
+    it('treats 0px image dimension as valid counter value in pixel and auto modes', async () => {
+      mockCreateImage(0, 0)
+      const { files } = createFiles('https://example.com/zero.svg')
+
+      const pixelSize = createSize({ counterType: 'pixel' }, files)
+      const autoSize = createSize({ counterType: 'auto' }, files)
+      await flush()
+
+      expect(pixelSize.get()).toBe(0)
+      expect(pixelSize.getCounter()).toBe(0)
+      expect(pixelSize.isCounter()).toBe(true)
+
+      expect(autoSize.getCounter()).toBe(0)
+      expect(autoSize.isCounter()).toBe(true)
+    })
+  })
+
+  describe('lifecycle, reactivity, concurrency, and SSR safety', () => {
     it('recalculates when the image source changes and stops watching on onUnmounted', async () => {
       mockCreateImage(300, 200)
       const { files, state } = createFiles()
@@ -212,7 +323,30 @@ describe('InputImageSize', () => {
       expect(size.getFileSize()).toBeUndefined()
     })
 
-    it('ignores stale createImage resolution after unmount or subsequent update', async () => {
+    it('supports remounting without duplicate watcher triggers', async () => {
+      const createImageSpy = vi.spyOn(ImageFile, 'createImage').mockResolvedValue({
+        image: {} as HTMLImageElement,
+        src: 'mock',
+        width: 500,
+        height: 400
+      })
+      const { files, state } = createFiles('https://example.com/1.jpg')
+      const size = createSize({}, files)
+
+      await flush()
+      expect(createImageSpy).toHaveBeenCalledTimes(1)
+
+      size.onUnmounted()
+      size.onMounted()
+      await flush()
+      expect(createImageSpy).toHaveBeenCalledTimes(2)
+
+      state.src = 'https://example.com/2.jpg'
+      await flush()
+      expect(createImageSpy).toHaveBeenCalledTimes(3)
+    })
+
+    it('ignores stale createImage resolution after unmount', async () => {
       let resolveImage: (value: { image: HTMLImageElement, src: string, width: number, height: number }) => void = () => undefined
       vi.spyOn(ImageFile, 'createImage').mockImplementationOnce(() => new Promise((resolve) => {
         resolveImage = resolve
@@ -233,6 +367,38 @@ describe('InputImageSize', () => {
       expect(size.get()).toBeUndefined()
     })
 
+    it('ignores stale createImage resolution when superseded by a newer update', async () => {
+      let resolveSlow: (value: { image: HTMLImageElement, src: string, width: number, height: number }) => void = () => undefined
+      const createImageSpy = vi.spyOn(ImageFile, 'createImage')
+        .mockImplementationOnce(() => new Promise((resolve) => {
+          resolveSlow = resolve
+        }))
+        .mockResolvedValueOnce({
+          image: {} as HTMLImageElement,
+          src: 'https://example.com/fast.jpg',
+          width: 400,
+          height: 300
+        })
+
+      const { files, state } = createFiles('https://example.com/slow.jpg')
+      const size = createSize({}, files)
+
+      state.src = 'https://example.com/fast.jpg'
+      await flush()
+      expect(size.get()).toBe(400)
+      expect(createImageSpy).toHaveBeenCalledTimes(2)
+
+      resolveSlow({
+        image: {} as HTMLImageElement,
+        src: 'https://example.com/slow.jpg',
+        width: 1920,
+        height: 1080
+      })
+      await flush()
+
+      expect(size.get()).toBe(400)
+    })
+
     it('recalculates when the file reference changes', async () => {
       mockCreateImage(300, 200)
       const { files, fileRef } = createFiles('https://example.com/photo.jpg')
@@ -245,6 +411,20 @@ describe('InputImageSize', () => {
       await flush()
 
       expect(size.getFileSize()).toBe(5)
+    })
+
+    it('skips ImageFile.createImage during SSR when isDomRuntime returns false', async () => {
+      vi.spyOn(functional, 'isDomRuntime').mockReturnValue(false)
+      const createImageSpy = vi.spyOn(ImageFile, 'createImage')
+      const file = new File(['123456'], 'ssr.png', { type: 'image/png' })
+      const { files } = createFiles('https://example.com/ssr.jpg', file)
+
+      const size = new InputImageSize({} as Readonly<InputImageProps>, () => files)
+      await size.update()
+
+      expect(createImageSpy).not.toHaveBeenCalled()
+      expect(size.get()).toBeUndefined()
+      expect(size.getFileSize()).toBe(6)
     })
   })
 
@@ -281,7 +461,7 @@ describe('InputImageSize', () => {
       })
     })
 
-    it('pixel: shows the largest dimension against maxPixel', async () => {
+    it('pixel: shows the largest dimension against maxPixel and ignores fileSize alone', async () => {
       mockCreateImage(1920, 1080)
       const { files } = createFiles('data:image/png;base64,eHh4', file)
       const size = createSize({ counterType: 'pixel', maxPixel: 2000 }, files)
@@ -293,6 +473,14 @@ describe('InputImageSize', () => {
         maxlength: 2000,
         counterShow: true
       })
+
+      vi.spyOn(ImageFile, 'createImage').mockResolvedValue(undefined)
+      const fileOnly = createFiles('https://example.com/broken.jpg', file).files
+      const sizeWithoutDimensions = createSize({ counterType: 'pixel' }, fileOnly)
+      await flush()
+
+      expect(sizeWithoutDimensions.isCounter()).toBe(false)
+      expect(sizeWithoutDimensions.getCounter()).toBeUndefined()
     })
 
     it('pixel: hides the counter without limit and image', () => {
@@ -302,7 +490,7 @@ describe('InputImageSize', () => {
       expect(size.isCounter()).toBe(false)
     })
 
-    it('size: shows the file size against maxFileSize', async () => {
+    it('size: shows the file size against maxFileSize and ignores pixel dimensions alone', async () => {
       mockCreateImage(1920, 1080)
       const { files } = createFiles('data:image/png;base64,eHh4', file)
       const size = createSize({ counterType: 'size', maxFileSize: 5000 }, files)
@@ -314,6 +502,13 @@ describe('InputImageSize', () => {
         maxlength: 5000,
         counterShow: true
       })
+
+      const remoteFiles = createFiles('https://example.com/photo.jpg').files
+      const sizeWithoutFileSize = createSize({ counterType: 'size' }, remoteFiles)
+      await flush()
+
+      expect(sizeWithoutFileSize.isCounter()).toBe(false)
+      expect(sizeWithoutFileSize.getCounter()).toBeUndefined()
     })
 
     it('size: hides the counter without limit and file', () => {

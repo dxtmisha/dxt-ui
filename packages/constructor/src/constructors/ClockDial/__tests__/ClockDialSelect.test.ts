@@ -69,6 +69,23 @@ describe('ClockDialSelect', () => {
       expect(select.selectByCoordinates(120, 120)).toBeNull()
     })
 
+    it('replaces previously registered element when setElement is called again for the same index', () => {
+      const { select, model } = createClockDialSelect({ type: '12' })
+      const initialElement = createMockElement(100, 100)
+      const replacedElement = createMockElement(500, 500)
+      const secondElement = createMockElement(110, 110)
+
+      select.setElement(0, initialElement)
+      select.setElement(1, secondElement)
+      select.setElement(0, replacedElement)
+
+      const result = select.selectByCoordinates(520, 520)
+      expect(result?.value).toBe(1)
+      expect(model.get()).toBe(1)
+      expect(initialElement.getBoundingClientRect).not.toHaveBeenCalled()
+      expect(replacedElement.getBoundingClientRect).toHaveBeenCalledTimes(1)
+    })
+
     it('exposes accurate TypeScript return types for static and instance methods', () => {
       const { select } = createClockDialSelect({ type: '12' })
 
@@ -163,22 +180,73 @@ describe('ClockDialSelect', () => {
       expect(allDisabledSelect.selectByCoordinates(120, 120)).toBeNull()
       expect(modelFactory).not.toHaveBeenCalled()
     })
+
+    it('handles 24-hour inner section marks, step > 1 filtering, and zero-sized bounding rects', () => {
+      const { select, model } = createClockDialSelect({ type: '24', step: 5 })
+      // In 24-hour mode (min default 0, step 5): index 4 (value 5), index 14 (value 15), index 23 (value 0) are enabled; index 1 (value 2) is disabled
+      const disabledStepElement = createMockElement(100, 100, 0)
+      const innerSectionElement = createMockElement(200, 200, 0)
+      const zeroValueElement = createMockElement(-100, -100, 0)
+
+      select.setElement(1, disabledStepElement)
+      select.setElement(14, innerSectionElement)
+      select.setElement(23, zeroValueElement)
+
+      const selectedInner = select.selectByCoordinates(105.5, 105.5)
+      expect(selectedInner?.value).toBe(15)
+      expect(selectedInner?.section).toBe(true)
+      expect(model.get()).toBe(15)
+      expect(disabledStepElement.getBoundingClientRect).not.toHaveBeenCalled()
+
+      const selectedZero = select.selectByCoordinates(-95, -95)
+      expect(selectedZero?.value).toBe(0)
+      expect(selectedZero?.section).toBe(true)
+      expect(model.get()).toBe(0)
+    })
+
+    it('breaks equidistant ties deterministically in mark order and ignores out-of-range registered indices', () => {
+      const { select, model } = createClockDialSelect({ type: '12' })
+      const firstElement = createMockElement(80, 80, 40) // center (100, 100)
+      const thirdElement = createMockElement(80, 80, 40) // center (100, 100)
+      const staleOutOfRangeElement = createMockElement(99, 99, 2) // index 20 out of bounds for 12h marks
+
+      select.setElement(0, firstElement)
+      select.setElement(2, thirdElement)
+      select.setElement(20, staleOutOfRangeElement)
+
+      const result = select.selectByCoordinates(100, 100)
+      expect(result?.value).toBe(1)
+      expect(model.get()).toBe(1)
+      expect(staleOutOfRangeElement.getBoundingClientRect).not.toHaveBeenCalled()
+    })
   })
 
   describe('Reactivity, instance isolation, and safe fallback without elements', () => {
-    it('reacts to dynamic prop changes without mutating frozen props or sharing registered elements', () => {
-      const reactiveProps = reactive<ClockDialProps>({ type: '12', min: 1, max: 12 })
+    it('reacts to dynamic disabled, readonly, clock, and type prop changes without mutating frozen props or sharing registered elements', () => {
+      const reactiveProps = reactive<ClockDialProps>({ type: '24', min: 0, max: 24 })
       const first = createClockDialSelect(reactiveProps)
       const second = createClockDialSelect(Object.freeze({ type: '12', min: 1, max: 12 }))
 
       first.select.setElement(0, createMockElement(100, 100))
+      first.select.setElement(14, createMockElement(200, 200))
       expect(second.select.selectByCoordinates(120, 120)).toBeNull()
 
       reactiveProps.disabled = true
       expect(first.select.selectByCoordinates(120, 120)).toBeNull()
 
       reactiveProps.disabled = false
-      expect(first.select.selectByCoordinates(120, 120)?.value).toBe(1)
+      reactiveProps.readonly = true
+      expect(first.select.selectByCoordinates(120, 120)).toBeNull()
+
+      reactiveProps.readonly = false
+      reactiveProps.clock = true
+      expect(first.select.selectByCoordinates(120, 120)).toBeNull()
+
+      reactiveProps.clock = false
+      expect(first.select.selectByCoordinates(220, 220)?.value).toBe(15)
+
+      reactiveProps.type = '12'
+      expect(first.select.selectByCoordinates(220, 220)?.value).toBe(1)
     })
 
     it('cleans up safely inside effectScope and returns null without registered DOM elements', () => {

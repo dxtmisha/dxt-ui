@@ -7,8 +7,10 @@ import type { InputFileItemPropsBasic } from './props'
 
 /**
  * Helper class for handling user interaction events in InputFileItem.
+ * Dispatches crop, delete, and retry events with the resolved file value.
  *
  * Вспомогательный класс для обработки событий взаимодействия пользователя в InputFileItem.
+ * Отправляет события кадрирования, удаления и повтора с актуальным значением файла.
  */
 export class InputFileItemEvent {
   /**
@@ -39,9 +41,9 @@ export class InputFileItemEvent {
    * Delete action handler.
    *
    * Обработчик действия удаления.
-   * @param event optional mouse event / необязательное событие мыши
+   * @param event optional DOM event / необязательное событие DOM
    */
-  readonly onDelete = (event?: MouseEvent): void => {
+  readonly onDelete = (event?: Event): void => {
     event?.stopPropagation()
     this.emits?.('delete', this.file.get())
   }
@@ -50,9 +52,9 @@ export class InputFileItemEvent {
    * Retry action handler.
    *
    * Обработчик действия повтора.
-   * @param event optional mouse event / необязательное событие мыши
+   * @param event optional DOM event / необязательное событие DOM
    */
-  readonly onRetry = (event?: MouseEvent): void => {
+  readonly onRetry = (event?: Event): void => {
     event?.stopPropagation()
     this.emits?.('retry', this.file.get())
   }

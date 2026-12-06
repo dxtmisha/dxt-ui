@@ -13,21 +13,6 @@ import type { InputFileItemPropsBasic } from './props'
  */
 export class InputFileItemFile {
   /**
-   * Media file analysis helper instance.
-   *
-   * Экземпляр помощника анализа медиа-файла.
-   */
-  readonly mediaFile = computed<MediaFile | undefined>(() => {
-    const source = this.getSource()
-
-    if (source) {
-      return new MediaFile(source)
-    }
-
-    return undefined
-  })
-
-  /**
    * Constructor.
    *
    * Конструктор.
@@ -39,6 +24,26 @@ export class InputFileItemFile {
     protected readonly crop: InputFileItemCrop
   ) {
   }
+
+  /**
+   * Media file analysis helper instance.
+   *
+   * Экземпляр помощника анализа медиа-файла.
+   */
+  readonly mediaFile = computed<MediaFile | undefined>(() => {
+    const source = this.getSource()
+
+    if (source) {
+      return new MediaFile(
+        source,
+        source === this.thumbnail
+          ? undefined
+          : (this.getFile()?.type || this.props.value?.type)
+      )
+    }
+
+    return undefined
+  })
 
   /**
    * Resolves and returns the image source (File, URL, thumbnail, or prop image), or file icon if not an image.
@@ -66,20 +71,10 @@ export class InputFileItemFile {
     }
 
     if (this.isImage()) {
-      return this.src ?? this.getFile()
+      return this.src || this.getFile()
     }
 
     return undefined
-  }
-
-  /**
-   * Resolves and returns the thumbnail source.
-   *
-   * Определяет и возвращает источник миниатюры.
-   * @returns thumbnail source string or undefined / строка источника миниатюры или undefined
-   */
-  get thumbnail(): string | undefined {
-    return this.props.value?.thumbnail
   }
 
   /**
@@ -129,16 +124,27 @@ export class InputFileItemFile {
   }
 
   /**
+   * Resolves and returns the thumbnail source.
+   *
+   * Определяет и возвращает источник миниатюры.
+   * @returns thumbnail source string or undefined / строка источника миниатюры или undefined
+   */
+  get thumbnail(): string | undefined {
+    return this.props.value?.thumbnail
+  }
+
+  /**
    * Checks whether the current file is an image.
    *
    * Проверяет, является ли текущий файл изображением.
    * @returns true if image / true, если изображение
    */
   isImage(): boolean {
+    const fileType = (this.getFile()?.type || this.props.value?.type)?.toLowerCase()
+
     return Boolean(
       this.mediaFile.value?.isImage()
-      || this.props.value?.type?.startsWith('image/')
-      || this.getFile()?.type?.startsWith('image/')
+      || fileType?.startsWith('image/')
     )
   }
 
@@ -156,7 +162,7 @@ export class InputFileItemFile {
       return {
         ...this.props.value,
         file,
-        crop,
+        ...(crop !== undefined ? { crop } : {}),
         name: file.name || this.props.value?.name,
         size: file.size,
         type: file.type || this.props.value?.type || undefined,
@@ -167,7 +173,7 @@ export class InputFileItemFile {
     if (this.props.value) {
       return {
         ...this.props.value,
-        crop
+        ...(crop !== undefined ? { crop } : {})
       }
     }
 
@@ -180,7 +186,7 @@ export class InputFileItemFile {
    * Определяет и возвращает объект файла, если он передан.
    * @returns file instance or undefined / экземпляр файла или undefined
    */
-  readonly getFile = (): File | undefined => {
+  getFile(): File | undefined {
     return this.props.file ?? this.props.value?.file
   }
 
@@ -190,7 +196,7 @@ export class InputFileItemFile {
    * Определяет и возвращает иконку файла в зависимости от файла.
    * @returns file icon string or undefined / строка иконки файла или undefined
    */
-  readonly getIcon = (): string | undefined => {
+  getIcon(): string | undefined {
     return this.mediaFile.value?.icon
   }
 
@@ -202,8 +208,9 @@ export class InputFileItemFile {
    */
   protected getSource(): File | string | undefined {
     return this.thumbnail
-      ?? this.getFile()
-      ?? this.src
-      ?? (this.name || undefined)
+      || this.getFile()
+      || this.src
+      || this.name
+      || undefined
   }
 }

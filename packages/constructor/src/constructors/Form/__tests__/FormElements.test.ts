@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { ref, type ShallowRef } from 'vue'
 
-import type { FormElementItem } from '../basicTypes'
+import type { FormElementItem, FormElementsData, FormElementsValues } from '../basicTypes'
 import { FormElements } from '../FormElements'
 
 /**
@@ -138,6 +138,48 @@ describe('FormElements', () => {
       expect(elements.getValue('channel')).toBe('email')
     })
 
+    it('should resolve value in getData() when data.value is undefined, preserve populated radio siblings, and guard __proto__ keys', () => {
+      const elements = new FormElements()
+
+      elements.register(createMockElement({
+        id: 'email-1',
+        name: 'email',
+        value: ref('user@example.com'),
+        data: { group: 'check', status: true, value: undefined }
+      }))
+      elements.register(createMockElement({
+        id: 'radio-1',
+        name: 'channel',
+        value: ref('email'),
+        data: { value: 'email', status: true }
+      }))
+      elements.register(createMockElement({
+        id: 'radio-2',
+        name: 'channel',
+        value: ref(undefined),
+        data: { group: 'check', status: true, value: undefined }
+      }))
+      elements.register(createMockElement({
+        id: 'proto-1',
+        name: '__proto__',
+        value: ref('safe-value')
+      }))
+
+      const data = elements.getData()
+      const values = elements.getValues()
+
+      expect(data.email).toEqual({
+        group: 'check',
+        status: true,
+        value: 'user@example.com'
+      })
+      expect(data.channel).toEqual({ value: 'email', status: true })
+      expect(Object.getOwnPropertyDescriptor(data, '__proto__')?.value).toEqual({ value: 'safe-value' })
+      expect(Object.getPrototypeOf(data)).toBe(Object.prototype)
+      expect(Object.getOwnPropertyDescriptor(values, '__proto__')?.value).toBe('safe-value')
+      expect(Object.getPrototypeOf(values)).toBe(Object.prototype)
+    })
+
     it('should resolve first non-nullish value when multiple elements share a name', () => {
       const elements = new FormElements()
 
@@ -153,6 +195,47 @@ describe('FormElements', () => {
       }))
 
       expect(elements.getValue('plan')).toBe('pro')
+    })
+
+    it('should prioritize falsy data.value (0, false, empty string) over getValue() fallback and isolate instances', () => {
+      const elementsA = new FormElements()
+      const elementsB = new FormElements()
+
+      elementsA.register(createMockElement({
+        name: 'count',
+        value: ref(99),
+        data: { value: 0, status: true }
+      }))
+      elementsA.register(createMockElement({
+        name: 'active',
+        value: ref(true),
+        data: { value: false, status: true }
+      }))
+      elementsA.register(createMockElement({
+        name: 'label',
+        value: ref('fallback'),
+        data: { value: '', status: true }
+      }))
+
+      expect(elementsA.getValues()).toEqual({
+        count: 0,
+        active: false,
+        label: ''
+      })
+      expect(elementsA.getValue('count')).toBe(0)
+      expect(elementsA.getValue('active')).toBe(false)
+      expect(elementsA.getValue('label')).toBe('')
+      expect(elementsB.get().value).toHaveLength(0)
+      expect(elementsB.getValues()).toEqual({})
+    })
+
+    it('should preserve public method return types', () => {
+      const elements = new FormElements()
+
+      expectTypeOf(elements.get()).toEqualTypeOf<ShallowRef<FormElementItem[]>>()
+      expectTypeOf(elements.getData()).toEqualTypeOf<FormElementsData>()
+      expectTypeOf(elements.getValues()).toEqualTypeOf<FormElementsValues>()
+      expectTypeOf(elements.isError()).toEqualTypeOf<boolean>()
     })
   })
 
@@ -261,6 +344,40 @@ describe('FormElements', () => {
 
       elements.reset()
       expect(clearAgeMock).toHaveBeenCalledTimes(2)
+    })
+
+    it('should not inherit Object.prototype properties as field values in setValuesAll() or mutate input objects', () => {
+      const elements = new FormElements()
+      const currentToString = ref<unknown>('custom')
+      const setToStringMock = vi.fn((nextValue: unknown) => {
+        currentToString.value = nextValue
+      })
+      const clearToStringMock = vi.fn(() => {
+        currentToString.value = undefined
+      })
+
+      elements.register(createMockElement({
+        name: 'toString',
+        value: currentToString,
+        getValue: () => currentToString.value,
+        setValue: setToStringMock,
+        clear: clearToStringMock
+      }))
+
+      const inputValues: FormElementsValues = { other: 'val' }
+      const snapshot = { ...inputValues }
+
+      const chainResult = elements
+        .set('other', 'a')
+        .setValues(inputValues)
+        .setValuesAll({})
+        .reset()
+
+      expect(chainResult).toBe(elements)
+      expect(inputValues).toEqual(snapshot)
+      expect(setToStringMock).not.toHaveBeenCalledWith(Object.prototype.toString)
+      expect(clearToStringMock).toHaveBeenCalledTimes(1)
+      expect(currentToString.value).toBeUndefined()
     })
   })
 

@@ -4,6 +4,7 @@ import { ref, watch, type Ref } from 'vue'
 import {
   DesignLifecycleAbstract,
   isArray,
+  isNull,
   isString,
   type NumberOrString
 } from '@dxtmisha/functional'
@@ -104,45 +105,45 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
     }
 
     if (
-      (
+      this.props.disabledTop
+      && (
         direction === 'top'
         || direction === 'left-top'
         || direction === 'right-top'
       )
-      && this.props.disabledTop
     ) {
       return true
     }
 
     if (
-      (
+      this.props.disabledRight
+      && (
         direction === 'right'
         || direction === 'right-top'
         || direction === 'right-bottom'
       )
-      && this.props.disabledRight
     ) {
       return true
     }
 
     if (
-      (
+      this.props.disabledBottom
+      && (
         direction === 'bottom'
         || direction === 'left-bottom'
         || direction === 'right-bottom'
       )
-      && this.props.disabledBottom
     ) {
       return true
     }
 
     if (
-      (
+      this.props.disabledLeft
+      && (
         direction === 'left'
         || direction === 'left-top'
         || direction === 'left-bottom'
       )
-      && this.props.disabledLeft
     ) {
       return true
     }
@@ -156,7 +157,7 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
    * Возвращает текущий массив координат.
    * @returns coordinator values / значения координат
    */
-  readonly get = (): CropAreaCoordinator => {
+  get(): CropAreaCoordinator {
     return [...this.item.value]
   }
 
@@ -197,6 +198,7 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
       this.props.disabled
       || !Number.isFinite(deltaX)
       || !Number.isFinite(deltaY)
+      || !startCoordinator.every(Number.isFinite)
     ) {
       return this.get()
     }
@@ -255,7 +257,13 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
       return undefined
     }
 
-    const { index, opposite } = CropAreaPosition.indexMap[direction]
+    const mapping = CropAreaPosition.indexMap[direction]
+
+    if (!mapping) {
+      return undefined
+    }
+
+    const { index, opposite } = mapping
     let candidate = this.round(startValue + delta)
 
     if (candidate < 0) {
@@ -411,12 +419,11 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
    * @returns validated non-negative limit / проверенное неотрицательное ограничение
    */
   protected toLimit(
-    value: NumberOrString | undefined,
+    value: NumberOrString | null | undefined,
     defaultValue: number
   ): number {
     if (
-      value === undefined
-      || value === null
+      isNull(value)
       || (isString(value) && value.trim() === '')
     ) {
       return defaultValue

@@ -109,7 +109,7 @@ export class ArrowParent extends DesignLifecycleAbstract {
    * @returns border presence status / статус наличия границы
    */
   isBorder(): boolean {
-    return Boolean(this.borderWidth && this.borderWidth !== '0px')
+    return this.borderWidth !== '0px'
   }
 
   /**
@@ -159,6 +159,8 @@ export class ArrowParent extends DesignLifecycleAbstract {
       }
 
       if (nextParent) {
+        delete nextParent.dataset.arrow
+
         this.currentParent = nextParent
         this.styles.value = getComputedStyle(nextParent)
         this.borderColorParent.value = this.styles.value.borderColor
@@ -180,7 +182,7 @@ export class ArrowParent extends DesignLifecycleAbstract {
    *
    * Сброс стилей для родительского элемента.
    */
-  protected readonly unset = (): void => {
+  protected unset(): void {
     const elementParent = this.getElementParentForUnset()
 
     if (elementParent) {

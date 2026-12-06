@@ -44,7 +44,7 @@ export class MotionAxisGo extends DesignLifecycleAbstract {
   /**
    * Sets the active transition axis explicitly.
    *
-   * Изменяет ось.
+   * Явно устанавливает активную ось перехода.
    * @param axis axis name / название оси
    */
   readonly setAxis = (axis: MotionAxisProps['axis']): void => {
@@ -54,7 +54,7 @@ export class MotionAxisGo extends DesignLifecycleAbstract {
   /**
    * Sets the active transition direction explicitly.
    *
-   * Изменяет направление.
+   * Явно устанавливает активное направление перехода.
    * @param direction direction name / название направления
    */
   readonly setDirection = (direction: MotionAxisProps['direction']): void => {
@@ -84,10 +84,10 @@ export class MotionAxisGo extends DesignLifecycleAbstract {
   /**
    * Navigates downwards (moves slide up or moves view down on Y-axis).
    *
-   * Переместите на нижний слайд.
+   * Перемещает на нижний слайд по оси Y.
    * @param selected selected item / выбранный элемент
    */
-  readonly bottom = (selected: MotionAxisProps['selected']): void => {
+  readonly bottom = (selected: MotionAxisSelectedValue): void => {
     this.axis.value = 'y'
     this.direction.value = 'next'
     this.status().set(selected)
@@ -96,10 +96,10 @@ export class MotionAxisGo extends DesignLifecycleAbstract {
   /**
    * Navigates upwards (moves slide down or moves view up on Y-axis).
    *
-   * Переместите на верхний слайд.
+   * Перемещает на верхний слайд по оси Y.
    * @param selected selected item / выбранный элемент
    */
-  readonly top = (selected: MotionAxisProps['selected']): void => {
+  readonly top = (selected: MotionAxisSelectedValue): void => {
     this.axis.value = 'y'
     this.direction.value = 'back'
     this.status().set(selected)
@@ -108,10 +108,10 @@ export class MotionAxisGo extends DesignLifecycleAbstract {
   /**
    * Navigates backward/deeper in 3D depth (Z-axis, down/far).
    *
-   * Переместите на задний слайд.
+   * Перемещает на задний слайд по оси Z.
    * @param selected selected item / выбранный элемент
    */
-  readonly down = (selected: MotionAxisProps['selected']): void => {
+  readonly down = (selected: MotionAxisSelectedValue): void => {
     this.axis.value = 'z'
     this.direction.value = 'back'
     this.status().set(selected)
@@ -120,10 +120,10 @@ export class MotionAxisGo extends DesignLifecycleAbstract {
   /**
    * Navigates forward/closer in 3D depth (Z-axis, up/near).
    *
-   * Переместите на передний слайд.
+   * Перемещает на передний слайд по оси Z.
    * @param selected selected item / выбранный элемент
    */
-  readonly up = (selected: MotionAxisProps['selected']): void => {
+  readonly up = (selected: MotionAxisSelectedValue): void => {
     this.axis.value = 'z'
     this.direction.value = 'next'
     this.status().set(selected)
@@ -132,10 +132,10 @@ export class MotionAxisGo extends DesignLifecycleAbstract {
   /**
    * Navigates leftwards (moves slide right or moves view left on X-axis).
    *
-   * Переместите на левый слайд.
+   * Перемещает на левый слайд по оси X.
    * @param selected selected item / выбранный элемент
    */
-  readonly left = (selected: MotionAxisProps['selected']): void => {
+  readonly left = (selected: MotionAxisSelectedValue): void => {
     this.axis.value = 'x'
     this.direction.value = 'back'
     this.status().set(selected)
@@ -144,10 +144,10 @@ export class MotionAxisGo extends DesignLifecycleAbstract {
   /**
    * Navigates rightwards (moves slide left or moves view right on X-axis).
    *
-   * Переместите на правый слайд.
+   * Перемещает на правый слайд по оси X.
    * @param selected selected item / выбранный элемент
    */
-  readonly right = (selected: MotionAxisProps['selected']): void => {
+  readonly right = (selected: MotionAxisSelectedValue): void => {
     this.axis.value = 'x'
     this.direction.value = 'next'
     this.status().set(selected)
@@ -161,8 +161,8 @@ export class MotionAxisGo extends DesignLifecycleAbstract {
   override readonly onMounted = (): void => {
     this.stopWatch()
     this.registerWatch(
-      watch(() => this.props.axis, () => this.setAxis(this.props.axis)),
-      watch(() => this.props.direction, () => this.setDirection(this.props.direction))
+      watch(() => this.props.axis, this.setAxis),
+      watch(() => this.props.direction, this.setDirection)
     )
   }
 
@@ -179,21 +179,18 @@ export class MotionAxisGo extends DesignLifecycleAbstract {
     const to = slides.findIndex(selected)
 
     if (
-      to !== -1
-      && to !== active
+      to === -1
+      || to === active
     ) {
-      if (active === -1) {
-        status.setFlash(selected)
-        return
-      }
-
-      if (active > to) {
-        this.direction.value = 'back'
-      } else {
-        this.direction.value = 'next'
-      }
-
-      status.set(selected)
+      return
     }
+
+    if (active === -1) {
+      status.setFlash(selected)
+      return
+    }
+
+    this.direction.value = active > to ? 'back' : 'next'
+    status.set(selected)
   }
 }

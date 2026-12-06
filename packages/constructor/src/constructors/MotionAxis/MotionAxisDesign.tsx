@@ -3,21 +3,22 @@ import {
   type ConstrOptions,
   type ConstrStyles,
   DesignConstructorAbstract,
-  forEach
+  forOwn,
+  isFunction
 } from '@dxtmisha/functional'
 
 import { MotionAxis } from './MotionAxis'
+import type { MotionAxisPrevious } from './MotionAxisPrevious'
+import type { MotionAxisStatus } from './MotionAxisStatus'
 
 import type { MotionAxisClassStatus } from './basicTypes'
-import {
-  type MotionAxisPropsBasic
-} from './props'
-import {
-  type MotionAxisClasses,
-  type MotionAxisComponents,
-  type MotionAxisEmits,
-  type MotionAxisExpose,
-  type MotionAxisSlots
+import type { MotionAxisPropsBasic } from './props'
+import type {
+  MotionAxisClasses,
+  MotionAxisComponents,
+  MotionAxisEmits,
+  MotionAxisExpose,
+  MotionAxisSlots
 } from './types'
 
 /**
@@ -81,6 +82,67 @@ export class MotionAxisDesign<
   }
 
   /**
+   * Rendering active and transition slides.
+   *
+   * Рендеринг активных и переходных слайдов.
+   * @returns array of slide VNodes / массив VNode слайдов
+   */
+  readonly renderSlides = (): VNode[] => {
+    const children: VNode[] = []
+
+    if (this.slots) {
+      let classStatus: MotionAxisClassStatus | undefined
+      let previous: MotionAxisPrevious | undefined
+      let status: MotionAxisStatus | undefined
+
+      forOwn(this.slots, (slot, key) => {
+        if (
+          isFunction(slot)
+          && this.item.isInDom(key)
+        ) {
+          classStatus ??= this.item.i('element').getClassStatus()
+          previous ??= this.item.i('previous')
+          status ??= this.item.i('status')
+
+          children.push(h(
+            'div',
+            {
+              key,
+              'class': {
+                [classStatus.main]: true,
+                [classStatus.previous]: previous.is(key),
+                [classStatus.preparation]: status.isPreparation(key),
+                [classStatus.active]: status.isActive(key)
+              },
+              'data-key': key
+            },
+            slot({})
+          ))
+        }
+      })
+    }
+
+    return children
+  }
+
+  /**
+   * Improvement of the obtained list of classes.
+   *
+   * Доработка полученного списка классов.
+   * @returns calculated classes mapping / рассчитанное сопоставление классов
+   */
+  protected initClasses(): Partial<CLASSES> {
+    return {
+      main: this.item.classes,
+      ...{
+        // :classes [!] System label / Системная метка
+        slide: this.naming.getSubClass('slide')
+        // :classes [!] System label / Системная метка
+      }
+    } as Partial<CLASSES>
+  }
+
+  /**
    * Initialization of all the necessary properties for work.
    *
    * Инициализация всех необходимых свойств для работы.
@@ -104,39 +166,12 @@ export class MotionAxisDesign<
   }
 
   /**
-   * Improvement of the obtained list of classes.
-   *
-   * Доработка полученного списка классов.
-   * @returns calculated classes mapping / рассчитанное сопоставление классов
-   */
-  protected initClasses(): Partial<CLASSES> {
-    return {
-      main: this.item.classes,
-      ...{
-        // :classes [!] System label / Системная метка
-        slide: this.naming.getSubClass('slide')
-        // :classes [!] System label / Системная метка
-      }
-    } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns calculated inline styles / рассчитанные инлайн-стили
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
-  }
-
-  /**
    * A method for rendering the component container.
    *
    * Метод для рендеринга контейнера компонента.
    * @returns VNode node / узел VNode
    */
-  protected initRender = (): VNode => {
+  protected initRender(): VNode {
     return h(
       'div',
       mergeProps(
@@ -152,39 +187,12 @@ export class MotionAxisDesign<
   }
 
   /**
-   * Rendering active and transition slides.
+   * Refinement of the received list of styles.
    *
-   * Рендеринг активных и переходных слайдов.
-   * @returns array of slide VNodes / массив VNode слайдов
+   * Доработка полученного списка стилей.
+   * @returns calculated inline styles / рассчитанные инлайн-стили
    */
-  readonly renderSlides = (): VNode[] => {
-    const children: VNode[] = []
-
-    if (this.slots) {
-      let classStatus: MotionAxisClassStatus | undefined
-
-      forEach(this.slots, (slot, key) => {
-        if (this.item.isInDom(key)) {
-          classStatus ??= this.item.i('element').getClassStatus()
-
-          children.push(h(
-            'div',
-            {
-              key,
-              'class': {
-                [classStatus.main]: true,
-                [classStatus.previous]: this.item.i('previous').is(key),
-                [classStatus.preparation]: this.item.i('status').isPreparation(key),
-                [classStatus.active]: this.item.i('status').isActive(key)
-              },
-              'data-key': key
-            },
-            slot?.({})
-          ))
-        }
-      })
-    }
-
-    return children
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

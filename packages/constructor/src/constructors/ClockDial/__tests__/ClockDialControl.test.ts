@@ -1,6 +1,6 @@
 // @vitest-environment node
 import './testWarnings'
-import { describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { effectScope, reactive, ref } from 'vue'
 import { type ConstrEmit, DesignName } from '@dxtmisha/functional'
 
@@ -14,8 +14,16 @@ import type { ClockDialProps } from '../props'
 import type { ClockDialEmits } from '../types'
 
 describe('ClockDialControl', () => {
+  const activeModels: Array<ModelValueInclude<number>> = []
+
+  afterEach(() => {
+    activeModels.splice(0).forEach(model => model.destroy())
+    vi.restoreAllMocks()
+    vi.useRealTimers()
+  })
+
   const createClockDialControl = (
-    props: ClockDialProps = { type: '12' },
+    props: ClockDialProps & { dynamic?: boolean } = { type: '12' },
     initialValue?: number
   ) => {
     const emitsSpy = vi.fn()
@@ -32,6 +40,8 @@ describe('ClockDialControl', () => {
       () => list,
       () => valueItem
     )
+
+    activeModels.push(model)
 
     return { control, model, valueItem, emitsSpy, enabled, list }
   }
@@ -121,15 +131,81 @@ describe('ClockDialControl', () => {
     })
   })
 
+  describe('Boundary values, falsy zero traps, nullish, and non-finite inputs', () => {
+    it('treats numeric 0 as a valid selected value across 24-hour, minute, and single-mark modes', () => {
+      const twentyFourZero = createClockDialControl({ type: '24' }, 0)
+      twentyFourZero.control.increase()
+      expect(twentyFourZero.model.get()).toBe(1)
+      twentyFourZero.control.decrease()
+      expect(twentyFourZero.model.get()).toBe(0)
+      twentyFourZero.control.decrease()
+      expect(twentyFourZero.model.get()).toBe(23)
+
+      const onlyZeroValid = createClockDialControl({ type: '24', min: 0, max: 0 }, undefined)
+      onlyZeroValid.control.increase()
+      expect(onlyZeroValid.model.get()).toBe(0)
+      onlyZeroValid.control.decrease()
+      expect(onlyZeroValid.model.get()).toBe(0)
+      onlyZeroValid.control.toEdge(true)
+      expect(onlyZeroValid.model.get()).toBe(0)
+
+      const twelveZero = createClockDialControl({ type: '12' }, 0)
+      twelveZero.control.increase()
+      expect(twelveZero.model.get()).toBe(2)
+      const twelveZeroDec = createClockDialControl({ type: '12' }, 0)
+      twelveZeroDec.control.decrease()
+      expect(twelveZeroDec.model.get()).toBe(12)
+    })
+
+    it('handles NaN, nullish, negative, and Infinity values without throwing', () => {
+      const nanCase = createClockDialControl({ type: '12', min: 3, max: 9 }, Number.NaN)
+      nanCase.control.increase()
+      expect(nanCase.model.get()).toBe(3)
+
+      const nullCase = createClockDialControl({ type: '12', min: 3, max: 9 }, null as unknown as number)
+      nullCase.control.decrease()
+      expect(nullCase.model.get()).toBe(9)
+
+      const negativeCase = createClockDialControl({ type: '12' }, -10)
+      negativeCase.control.increase()
+      expect(negativeCase.model.get()).toBe(2)
+
+      const infinityCase = createClockDialControl({ type: '12' }, Number.POSITIVE_INFINITY)
+      infinityCase.control.increase()
+      expect(infinityCase.model.get()).toBe(2)
+
+      const negInfinityCase = createClockDialControl({ type: '12' }, Number.NEGATIVE_INFINITY)
+      negInfinityCase.control.decrease()
+      expect(negInfinityCase.model.get()).toBe(12)
+    })
+
+    it('resolves defaults cleanly on minimal plain props objects without mutating input', () => {
+      const plainProps: ClockDialProps = {}
+      const { control, model, emitsSpy } = createClockDialControl(plainProps, undefined)
+
+      control.increase()
+      expect(model.get()).toBe(1)
+      expect(emitsSpy).toHaveBeenCalledWith('inputLite', 1)
+      expect(emitsSpy).toHaveBeenCalledWith('changeLite', 1)
+      expect(plainProps).toEqual({})
+    })
+  })
+
   describe('Edge navigation (toEdge), single-mark bounds, and guards', () => {
-    it('navigates to first and last enabled marks via toEdge including when initially undefined', () => {
-      const { control, model } = createClockDialControl({ type: '12', min: 3, max: 9 }, undefined)
+    it('navigates to first and last enabled marks via toEdge and emits input/change events', () => {
+      const { control, model, emitsSpy } = createClockDialControl({ type: '12', min: 3, max: 9 }, undefined)
 
       control.toEdge(false)
       expect(model.get()).toBe(3)
+      expect(emitsSpy).toHaveBeenCalledWith('input', expect.objectContaining({ value: 3 }), 3)
+      expect(emitsSpy).toHaveBeenCalledWith('inputLite', 3)
+      expect(emitsSpy).toHaveBeenCalledWith('change', expect.objectContaining({ value: 3 }), 3)
+      expect(emitsSpy).toHaveBeenCalledWith('changeLite', 3)
 
       control.toEdge(true)
       expect(model.get()).toBe(9)
+      expect(emitsSpy).toHaveBeenCalledWith('input', expect.objectContaining({ value: 9 }), 9)
+      expect(emitsSpy).toHaveBeenCalledWith('change', expect.objectContaining({ value: 9 }), 9)
     })
 
     it('stays on single valid mark when min equals max', () => {
@@ -145,7 +221,7 @@ describe('ClockDialControl', () => {
       expect(model.get()).toBe(5)
     })
 
-    it('does nothing when disabled, readonly, clock mode, or all marks are out of range', () => {
+    it('does nothing when disabled, readonly, dynamic is false, clock mode, or all marks are out of range', () => {
       const disabledCase = createClockDialControl({ type: '12', disabled: true }, 5)
       disabledCase.control.increase()
       disabledCase.control.decrease()
@@ -159,6 +235,13 @@ describe('ClockDialControl', () => {
       readonlyCase.control.toEdge(false)
       expect(readonlyCase.model.get()).toBe(5)
       expect(readonlyCase.emitsSpy).not.toHaveBeenCalled()
+
+      const nonDynamicCase = createClockDialControl({ type: '12', dynamic: false }, 5)
+      nonDynamicCase.control.increase()
+      nonDynamicCase.control.decrease()
+      nonDynamicCase.control.toEdge(true)
+      expect(nonDynamicCase.model.get()).toBe(5)
+      expect(nonDynamicCase.emitsSpy).not.toHaveBeenCalled()
 
       const clockCase = createClockDialControl({ type: '12', clock: true }, 5)
       clockCase.control.increase()

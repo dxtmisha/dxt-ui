@@ -73,7 +73,7 @@ export class ClockPeriodValue extends DesignLifecycleAbstract {
    * Возвращает текущее выбранное значение периода ('am' или 'pm').
    * @returns selected period value / выбранное значение периода
    */
-  readonly get = (): ClockPeriodType => {
+  get(): ClockPeriodType {
     return this.value.value
   }
 
@@ -118,7 +118,7 @@ export class ClockPeriodValue extends DesignLifecycleAbstract {
    * Устанавливает значение периода по значению часа.
    * @param hour hour value / значение часа
    */
-  readonly setByHour = (hour?: number | string | bigint | null): void => {
+  setByHour(hour?: number | string | bigint | null): void {
     if (isNumber(hour)) {
       this.set(Number(hour) >= NOON_HOUR ? ClockPeriodType.pm : ClockPeriodType.am)
     }

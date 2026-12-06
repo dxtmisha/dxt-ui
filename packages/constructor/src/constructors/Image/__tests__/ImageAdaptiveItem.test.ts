@@ -3,13 +3,13 @@ import './testWarnings'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, h, nextTick, onMounted, onUnmounted, reactive, ref, shallowRef, type Ref, type ShallowRef, type VNode } from 'vue'
 import { type EventRef, isString, ServerStorage } from '@dxtmisha/functional'
-import { ImageAdaptiveItem } from '../ImageAdaptiveItem'
+import { ImageAdaptiveItem, MAX_BEYOND } from '../ImageAdaptiveItem'
 import { ImageAdaptiveGroup } from '../ImageAdaptiveGroup'
 import { ImageBackground } from '../ImageBackground'
 import { ImageCalculationList } from '../ImageCalculationList'
 import { ImageCoordinator } from '../ImageCoordinator'
 import type { ImageData } from '../ImageData'
-import type { ImageElement, ImageEventItem, ImageSize } from '../basicTypes'
+import { ImageAdaptiveItemType, type ImageElement, type ImageEventItem, type ImageSize } from '../basicTypes'
 import type { ImageProps } from '../props'
 
 /**
@@ -27,6 +27,18 @@ class ImageAdaptiveItemFixture extends ImageAdaptiveItem {
   get resizeEvent(): EventRef<HTMLElement, Event> | undefined {
     return this.resize
   }
+}
+
+/** Controlled intersection observation / Управляемое наблюдение за пересечением */
+export interface IntersectionObservation {
+  /** Observer instance / Экземпляр наблюдателя */
+  observer: IntersectionObserver
+  /** Intersection callback / Обработчик пересечения */
+  callback: IntersectionObserverCallback
+  /** Observed elements / Наблюдаемые элементы */
+  targets: Set<Element>
+  /** Configured root margin / Настроенный отступ области наблюдения */
+  rootMargin: string
 }
 
 /** Controlled resize observation / Управляемое наблюдение за изменением размера */
@@ -61,6 +73,8 @@ export interface AdaptiveFixture {
 
 /** Scheduled frame callbacks / Запланированные обработчики кадра */
 let frames: FrameRequestCallback[] = []
+/** Controlled intersection observations / Управляемые наблюдения за пересечением */
+let intersections: IntersectionObservation[] = []
 /** Controlled resize observations / Управляемые наблюдения за изменением размера */
 let observations: ResizeObservation[] = []
 /** Mounted fixture cleanup callbacks / Обработчики очистки смонтированных фикстур */
@@ -69,20 +83,39 @@ let cleanup: Array<() => void> = []
 beforeEach(() => {
   ServerStorage.reset()
   frames = []
+  intersections = []
   observations = []
   cleanup = []
   vi.stubGlobal('requestAnimationFrame', vi.fn((callback: FrameRequestCallback): number => frames.push(callback)))
-  vi.stubGlobal('IntersectionObserver', vi.fn(function (): IntersectionObserver {
-    return {
-      root: null,
-      rootMargin: '512px 0px',
-      scrollMargin: '0px',
-      thresholds: [0],
-      observe: vi.fn(),
-      unobserve: vi.fn(),
-      disconnect: vi.fn(),
-      takeRecords: () => []
+  vi.stubGlobal('IntersectionObserver', vi.fn(function (
+    callback: IntersectionObserverCallback,
+    options?: IntersectionObserverInit
+  ): IntersectionObserver {
+    const targets = new Set<Element>()
+    const rootMargin = options?.rootMargin ?? '0px'
+    const observation: IntersectionObservation = {
+      callback,
+      targets,
+      rootMargin,
+      observer: {
+        root: options?.root ?? null,
+        rootMargin,
+        scrollMargin: '0px',
+        thresholds: [0],
+        observe: vi.fn((element: Element) => {
+          targets.add(element)
+        }),
+        unobserve: vi.fn((element: Element) => {
+          targets.delete(element)
+        }),
+        disconnect: vi.fn(() => {
+          targets.clear()
+        }),
+        takeRecords: () => []
+      }
     }
+    intersections.push(observation)
+    return observation.observer
   }))
   vi.stubGlobal('ResizeObserver', vi.fn(function (callback: ResizeObserverCallback): ResizeObserver {
     const observation: ResizeObservation = {
@@ -135,6 +168,28 @@ function setDimensions(element: ImageElement, dimensions: ImageSize): void {
       offsetWidth: { configurable: true, get: () => dimensions.width },
       offsetHeight: { configurable: true, get: () => dimensions.height }
     })
+  }
+}
+
+/**
+ * Delivers an intersection notification to active observers of the element.
+ *
+ * Передаёт уведомление о пересечении активным наблюдателям элемента.
+ * @param element observed element / наблюдаемый элемент
+ * @param isIntersecting visibility status / статус видимости
+ */
+function notifyIntersection(element: ImageElement, isIntersecting: boolean): void {
+  if (element) {
+    intersections.filter(observation => observation.targets.has(element))
+      .forEach(observation => observation.callback([{
+        time: 0,
+        target: element,
+        rootBounds: null,
+        boundingClientRect: element.getBoundingClientRect(),
+        intersectionRect: element.getBoundingClientRect(),
+        isIntersecting,
+        intersectionRatio: isIntersecting ? 1 : 0
+      }], observation.observer))
   }
 }
 
@@ -265,9 +320,12 @@ describe('ImageAdaptiveItem', () => {
       expect(smaller.element.value?.style.backgroundSize).toBe('25% auto')
     })
 
-    it('should recalculate physical heights when scaling along the Y axis', async () => {
+    it('should recalculate physical heights and factor when scaling along the Y axis', async () => {
       const fixture = await createAdaptive({ objectWidth: undefined })
       const smaller = await createAdaptive({ objectWidth: undefined, objectHeight: 50 })
+      expect(fixture.item.type).toBe(ImageAdaptiveItemType.y)
+      expect(fixture.item.size.value).toBe(400)
+      expect(fixture.item.factor.value).toBe(0.5)
       expect(smaller.background.size.value).toBe('auto 25%')
 
       fixture.props.objectHeight = 200
@@ -275,6 +333,19 @@ describe('ImageAdaptiveItem', () => {
 
       expect(ImageCalculationList.get('gallery').height).toBe(200)
       expect(smaller.element.value?.style.backgroundSize).toBe('auto 12.5%')
+    })
+
+    it('should fall back to Y-axis scaling when both physical axes exist and DOM offsetWidth is zero', async () => {
+      const fixture = await createAdaptive({ objectWidth: 200, objectHeight: 100 })
+      fixture.dimensions.width = 0
+      fixture.dimensions.height = 100
+      notifyResize(fixture.element.value)
+      await flushCalculations()
+
+      expect(fixture.item.type).toBe(ImageAdaptiveItemType.y)
+      expect(fixture.item.size.value).toBe(200)
+      expect(fixture.item.factor.value).toBe(0)
+      expect(fixture.item.backgroundSize).toBe('auto 0%')
     })
   })
 
@@ -334,6 +405,35 @@ describe('ImageAdaptiveItem', () => {
       fixture.element.value?.remove()
       expect(fixture.item.is()).toBe(false)
     })
+
+    it('should handle negative, non-numeric, and string image values safely without NaN or Infinity', async () => {
+      const fixture = await createAdaptive({ objectWidth: 'not-a-number', objectHeight: -50 })
+      expect(fixture.item.width).toBe(0)
+      expect(fixture.item.height).toBe(-50)
+      expect(fixture.item.backgroundSize).toBeNull()
+
+      fixture.props.objectWidth = 200
+      fixture.props.objectHeight = 100
+      fixture.image.value = '/plain-link.png'
+      await flushCalculations()
+
+      expect(fixture.item.active).toBe(false)
+      expect(fixture.item.is()).toBe(false)
+      expect(fixture.item.size.value).toBe(0)
+      expect(fixture.item.factor.value).toBe(1)
+    })
+
+    it.each([
+      'галерея',
+      'ảnh-đẹp',
+      '🎨'
+    ])('should support Unicode group name %s across item and calculation lookup', async (adaptiveGroup) => {
+      const fixture = await createAdaptive({ adaptiveGroup })
+
+      expect(fixture.item.group).toBe(adaptiveGroup)
+      expect(fixture.item.isGroup(adaptiveGroup)).toBe(true)
+      expect(ImageCalculationList.get(adaptiveGroup).width).toBe(200)
+    })
   })
 
   describe('Reactive state transitions, DOM resize, and group updates', () => {
@@ -350,6 +450,26 @@ describe('ImageAdaptiveItem', () => {
 
       expect(fixture.item.isBeyond()).toBe(true)
       expect(ImageCalculationList.get('gallery').width).toBe(200)
+    })
+
+    it('should track viewport intersection with MAX_BEYOND margin when adaptiveAlways is false', async () => {
+      const fixture = await createAdaptive({ adaptiveAlways: false })
+
+      expect(intersections.some(observation => observation.rootMargin === `${MAX_BEYOND}px 0px`)).toBe(true)
+      expect(fixture.item.isBeyond()).toBe(false)
+      expect(fixture.item.backgroundSize).toBeNull()
+
+      notifyIntersection(fixture.element.value, true)
+      await flushCalculations()
+
+      expect(fixture.item.isBeyond()).toBe(true)
+      expect(fixture.item.backgroundSize).toBe('100% auto')
+
+      notifyIntersection(fixture.element.value, false)
+      await flushCalculations()
+
+      expect(fixture.item.isBeyond()).toBe(false)
+      expect(ImageCalculationList.get('gallery').width).toBe(0)
     })
 
     it('should remove unloaded image data and reactivate after loading', async () => {
@@ -496,7 +616,54 @@ describe('ImageAdaptiveItem', () => {
       fixture.unmount()
       expect(ImageAdaptiveGroup.is(fixture.item)).toBe(false)
       expect(observations.every(item => !item.element)).toBe(true)
+      expect(intersections.every(item => item.targets.size === 0)).toBe(true)
       expect(fixture.item.resizeEvent).toBeUndefined()
+    })
+
+    it('should remain inactive before mount and execute safely in SSR without DOM globals', () => {
+      const props = reactive<ImageProps>({
+        adaptive: true,
+        adaptiveAlways: true,
+        objectWidth: 200,
+        objectHeight: 100
+      })
+      const element = ref<ImageElement>()
+      const isMounted = ref(false)
+      const image = shallowRef<ImageEventItem>({
+        image: document.createElement('img'),
+        src: '/ssr.png',
+        width: 200,
+        height: 100
+      })
+      const data = {
+        image,
+        isImage: () => true
+      } as unknown as ImageData
+
+      const ssrRequestContext: Record<string, unknown> = {}
+      ServerStorage.init(() => ssrRequestContext)
+      const originalDocument = globalThis.document
+      try {
+        vi.stubGlobal('document', undefined)
+        const item = new ImageAdaptiveItem(props, element, () => data, isMounted)
+
+        expect(item.active).toBe(false)
+        expect(item.is()).toBe(false)
+        expect(item.isBeyond()).toBe(false)
+        expect(item.group).toBe('basic')
+        expect(item.type).toBeUndefined()
+        expect(item.backgroundSize).toBeNull()
+        expect(item.size.value).toBe(0)
+        expect(item.factor.value).toBe(1)
+        expect(item.width).toBe(200)
+        expect(item.height).toBe(100)
+
+        expect(() => item.onMounted()).not.toThrow()
+        expect(ImageAdaptiveGroup.is(item)).toBe(false)
+        expect(() => item.onUnmounted()).not.toThrow()
+      } finally {
+        vi.stubGlobal('document', originalDocument)
+      }
     })
   })
 })

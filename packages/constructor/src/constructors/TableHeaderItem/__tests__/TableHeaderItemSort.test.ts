@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createApp, defineComponent, h, nextTick, provide, reactive, ref } from 'vue'
-import type { SortColumnItem, SortDir } from '@dxtmisha/functional'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { createApp, createSSRApp, defineComponent, h, nextTick, provide, reactive, ref } from 'vue'
+import { renderToString } from '@vue/server-renderer'
+import type { ConstrBind, SortColumnItem, SortDir } from '@dxtmisha/functional'
 
 import type { SortColumn } from '../../../types/sortTypes'
+import type { ChipPropsBasic } from '../../Chip'
 import { TableHeaderItemSort } from '../TableHeaderItemSort'
 import type { TableHeaderItemProps } from '../props'
 
@@ -22,6 +24,19 @@ describe('TableHeaderItemSort', () => {
       expect(TableHeaderItemSort.is({})).toBe(false)
       expect(TableHeaderItemSort.is({ showSort: false })).toBe(false)
       expect(TableHeaderItemSort.is({ showSort: true })).toBe(true)
+    })
+
+    it('should preserve exact public method and getter types', () => {
+      const sort = new TableHeaderItemSort({ index: 'price', showSort: true })
+
+      expectTypeOf(TableHeaderItemSort.is({ showSort: true })).toEqualTypeOf<boolean>()
+      expectTypeOf(sort.column).toEqualTypeOf<string>()
+      expectTypeOf(sort.dir).toEqualTypeOf<SortDir | undefined>()
+      expectTypeOf(sort.item).toEqualTypeOf<SortColumnItem>()
+      expectTypeOf(sort.isSorted()).toEqualTypeOf<boolean>()
+      expectTypeOf(sort.getSortColumn()).toEqualTypeOf<string>()
+      expectTypeOf(sort.chipExtra()).toEqualTypeOf<Partial<ConstrBind<ChipPropsBasic>>>()
+      expectTypeOf(sort.onSort).toEqualTypeOf<() => void>()
     })
   })
 
@@ -41,6 +56,32 @@ describe('TableHeaderItemSort', () => {
       expect(emptySort.column).toBe('')
       expect(emptySort.getSortColumn()).toBe('')
       expect(emptySort.isSorted()).toBe(false)
+
+      const zeroMismatchSort = new TableHeaderItemSort({ sortColumn: 0, sortDir: 'asc' })
+      expect(zeroMismatchSort.column).toBe('')
+      expect(zeroMismatchSort.getSortColumn()).toBe('0')
+      expect(zeroMismatchSort.isSorted()).toBe(false)
+
+      const emptyStringSort = new TableHeaderItemSort({ index: '', sortColumn: '', sortDir: 'asc' })
+      expect(emptyStringSort.column).toBe('')
+      expect(emptyStringSort.getSortColumn()).toBe('')
+      expect(emptyStringSort.isSorted()).toBe(false)
+    })
+
+    it('should handle Unicode and multilingual column index keys without mutation', () => {
+      const props: TableHeaderItemProps = {
+        index: 'Nguyễn_колонка_🚀',
+        sortColumn: 'Nguyễn_колонка_🚀',
+        sortDir: 'desc'
+      }
+      const snapshot = { ...props }
+      const sort = new TableHeaderItemSort(props)
+
+      expect(sort.column).toBe('Nguyễn_колонка_🚀')
+      expect(sort.getSortColumn()).toBe('Nguyễn_колонка_🚀')
+      expect(sort.isSorted()).toBe(true)
+      expect(sort.item).toEqual({ column: 'Nguyễn_колонка_🚀', dir: 'desc' })
+      expect(props).toEqual(snapshot)
     })
 
     it('should evaluate isSorted across matching, mismatching, and missing sortDir props', () => {
@@ -88,6 +129,11 @@ describe('TableHeaderItemSort', () => {
       expect(sort.getSortColumn()).toBe('title')
       expect(sort.dir).toBe('asc')
       expect(sort.isSorted()).toBe(true)
+
+      // Explicit empty string in sortColumnRef overrides props.sortColumn instead of falling back
+      sortColumnRef.value = ''
+      expect(sort.getSortColumn()).toBe('')
+      expect(sort.isSorted()).toBe(false)
     })
 
     it('should inject sortColumn and sortDir when instantiated inside Vue setup()', async () => {
@@ -122,6 +168,58 @@ describe('TableHeaderItemSort', () => {
       expect(capturedSort.getSortColumn()).toBe('price')
       expect(capturedSort.dir).toBe('asc')
       expect(capturedSort.isSorted()).toBe(true)
+    })
+
+    it('should fall back cleanly to props inside setup() when sortColumn/sortDir are not provided', async () => {
+      const host = document.createElement('div')
+      document.body.appendChild(host)
+      cleanups.push(() => host.remove())
+
+      let capturedSort!: TableHeaderItemSort
+
+      const Comp = defineComponent({
+        setup() {
+          capturedSort = new TableHeaderItemSort({
+            index: 'age',
+            sortColumn: 'age',
+            sortDir: 'desc'
+          })
+          return () => h('span', capturedSort.dir ?? 'none')
+        }
+      })
+
+      const app = createApp(Comp)
+      app.mount(host)
+      cleanups.push(() => app.unmount())
+      await nextTick()
+
+      expect(capturedSort.getSortColumn()).toBe('age')
+      expect(capturedSort.dir).toBe('desc')
+      expect(capturedSort.isSorted()).toBe(true)
+    })
+
+    it('should isolate active state across multiple column instances sharing provided refs', () => {
+      const sharedColumn = ref<SortColumn | undefined>('name')
+      const sharedDir = ref<SortDir | undefined>('asc')
+
+      const colName = new TableHeaderItemSort({ index: 'name', showSort: true }, undefined, sharedColumn, sharedDir)
+      const colAge = new TableHeaderItemSort({ index: 'age', showSort: true }, undefined, sharedColumn, sharedDir)
+
+      expect(colName.isSorted()).toBe(true)
+      expect(colAge.isSorted()).toBe(false)
+      expect(colName.chipExtra().selected).toBe(true)
+      expect(colAge.chipExtra().selected).toBeUndefined()
+
+      sharedColumn.value = 'age'
+      sharedDir.value = 'desc'
+
+      expect(colName.isSorted()).toBe(false)
+      expect(colAge.isSorted()).toBe(true)
+      expect(colAge.chipExtra().icon).toEqual({
+        icon: undefined,
+        iconActive: undefined,
+        active: true
+      })
     })
   })
 
@@ -199,6 +297,93 @@ describe('TableHeaderItemSort', () => {
       props.sortDir = 'desc'
       sort.onSort()
       expect(emitted[3]).toEqual({ column: '0', dir: 'asc' })
+    })
+
+    it('should support minimal plain props, icon bind objects, detached onClick, missing emits, and invalid runtime dir fallback', () => {
+      const minimalSort = new TableHeaderItemSort({
+        index: 'price',
+        showSort: true
+      })
+
+      expect(minimalSort.chipExtra()).toEqual({
+        icon: undefined,
+        onClick: minimalSort.onSort
+      })
+      // Invoking onSort without emits callback must not throw
+      expect(() => minimalSort.onSort()).not.toThrow()
+
+      const emitted: SortColumnItem[] = []
+      const sort = new TableHeaderItemSort(
+        {
+          index: 'price',
+          sortColumn: 'price',
+          sortDir: 'asc',
+          iconArrowUp: { icon: 'up', turn: true },
+          iconArrowDown: { icon: 'down', overlay: true }
+        },
+        (event, item) => {
+          if (event === 'sort') {
+            emitted.push(item)
+          }
+        }
+      )
+
+      const extra = sort.chipExtra()
+      expect(extra.icon).toEqual({
+        icon: { icon: 'up', turn: true },
+        iconActive: { icon: 'down', overlay: true },
+        active: false
+      })
+
+      // Detached onClick callback must retain instance context
+      const detachedClick = extra.onClick as (() => void) | undefined
+      detachedClick?.()
+      expect(emitted[0]).toEqual({ column: 'price', dir: 'desc' })
+
+      // Unexpected runtime sortDir resets safely to 'asc'
+      const invalidDirSort = new TableHeaderItemSort(
+        {
+          index: 'price',
+          sortColumn: 'price',
+          sortDir: 'invalid' as unknown as SortDir
+        },
+        (event, item) => {
+          if (event === 'sort') {
+            emitted.push(item)
+          }
+        }
+      )
+      invalidDirSort.onSort()
+      expect(emitted[1]).toEqual({ column: 'price', dir: 'asc' })
+    })
+
+    it('should render deterministically in SSR without accessing browser globals', async () => {
+      const SsrApp = defineComponent({
+        setup() {
+          const sort = new TableHeaderItemSort({
+            index: 'price',
+            showSort: true,
+            sortColumn: 'price',
+            sortDir: 'desc'
+          })
+
+          return () => h(
+            'th',
+            {
+              'data-column': sort.column,
+              'data-sorted': String(sort.isSorted()),
+              'data-dir': sort.dir
+            },
+            sort.getSortColumn()
+          )
+        }
+      })
+
+      const html = await renderToString(createSSRApp(SsrApp))
+      expect(html).toContain('data-column="price"')
+      expect(html).toContain('data-sorted="true"')
+      expect(html).toContain('data-dir="desc"')
+      expect(html).toContain('>price</th>')
     })
   })
 })

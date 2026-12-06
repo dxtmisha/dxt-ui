@@ -1,0 +1,57 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional/Classes/DesignLifecycleDelayAbstract'/>
+
+# Lớp DesignLifecycleDelayAbstract
+
+Lớp cơ sở trừu tượng cho phụ thuộc vòng đời kế thừa `DesignLifecycleAbstract` với khả năng quản lý bộ đếm thời gian `setTimeout` theo tên. Lớp lưu trữ lười các handle bộ đếm đang hoạt động trong `Map` theo định danh (mặc định `'default'` cho bộ đếm đơn), tự động hủy bộ đếm trước đó cùng khóa, xóa handle trước khi gọi callback và dọn sạch toàn bộ bộ đếm đang chờ khi hủy gắn kết thông qua `stopAll()`.
+
+## Tính năng chính
+
+- **Kế thừa `DesignLifecycleAbstract`** — giữ nguyên toàn bộ callback vòng đời (`onMounted`, `onUnmounted`), `setScope()`, watcher, khung hình hoạt ảnh và trình trợ giúp sự kiện lười.
+- **Lưu trữ lười bằng `Map`** — thuộc tính `timeoutStops` giữ nguyên `undefined` cho đến khi có bộ đếm được khởi chạy và đặt lại về `undefined` khi trống.
+- **Hỗ trợ bộ đếm đơn và nhiều bộ đếm theo tên** — mặc định dùng khóa `'default'` khi không truyền tên, hoặc quản lý nhiều bộ đếm độc lập theo định danh chuỗi.
+- **Ngăn chồng chéo bộ đếm** — gọi `startTimeout()` với khóa đang hoạt động sẽ tự động hủy bộ đếm trước đó của khóa đó.
+- **Tự động dọn dẹp khi hủy gắn kết** — ghi đè `stopAll()` để hủy toàn bộ bộ đếm đang chờ cùng với watcher, khung hình hoạt ảnh và sự kiện.
+
+## Khởi tạo
+
+Kế thừa lớp trừu tượng này; không khởi tạo trực tiếp.
+
+## Hành vi và vòng đời
+
+Các lớp con khởi chạy callback trễ qua `startTimeout(callback, delay, name)` và kiểm tra trạng thái hoạt động qua `hasTimeout(name)`. Khi bỏ qua `name`, khóa `'default'` được sử dụng. Lời gọi `startTimeout()` sẽ hủy bộ đếm hiện có cùng `name` trước khi lên lịch `setTimeout` mới. Ngay trước khi thực thi `callback`, handle được xóa khỏi `timeoutStops` để các lời gọi `startTimeout()` lồng nhau bên trong callback hoạt động chính xác. `stopTimeout(...names)` hủy và xóa các bộ đếm được chỉ định (hoặc `'default'` nếu không truyền tham số), trong khi `stopTimeoutAll()` xóa toàn bộ bộ đếm đang hoạt động. Vì `DesignLifecycleDelayAbstract` ghi đè `stopAll()`, `DesignLogicAbstract` tự động hủy mọi bộ đếm đang chờ khi `onUnmounted`.
+
+## Cách dùng
+
+```typescript
+import { DesignLifecycleDelayAbstract } from '@dxtmisha/functional'
+
+class DelayDependency extends DesignLifecycleDelayAbstract {
+  startShow(callback: () => void): void {
+    this.startTimeout(callback, 240, 'show')
+  }
+
+  startDefault(callback: () => void): void {
+    this.startTimeout(callback, 500)
+  }
+
+  isDefaultActive(): boolean {
+    return this.hasTimeout()
+  }
+}
+```
+
+## Phương thức
+
+### Phương thức công khai
+
+- `stopAll(): this` — Dừng và xóa toàn bộ watcher, khung hình hoạt ảnh, thực thể sự kiện và bộ đếm trễ đang chờ (tự động được gọi bởi `DesignLogicAbstract` khi hủy gắn kết).
+- `stopTimeout(...names: string[]): this` — Dừng và xóa bộ đếm đang hoạt động theo một hoặc nhiều định danh; dừng bộ đếm `'default'` khi không truyền định danh.
+- `stopTimeoutAll(): this` — Dừng và xóa toàn bộ bộ đếm đang hoạt động ngay lập tức.
+
+### Phương thức được bảo vệ (`protected`)
+
+- `hasTimeout(name?: string): boolean` — Kiểm tra xem bộ đếm với định danh đã cho (`'default'` theo mặc định) có đang hoạt động hay không.
+- `removeTimeout(name: string, timeoutId: ReturnType<typeof setTimeout>): void` — Xóa handle bộ đếm đang theo dõi khỏi bản đồ nếu khớp với handle hiện tại và đặt lại bản đồ về `undefined` khi trống.
+- `startTimeout(callback: () => void, delay?: number, name?: string): this` — Lên lịch callback `setTimeout` dưới khóa `name` (`'default'` theo mặc định) với độ trễ `delay` (`0` theo mặc định), hủy bộ đếm trước đó cùng khóa và xóa handle trước khi gọi `callback`.

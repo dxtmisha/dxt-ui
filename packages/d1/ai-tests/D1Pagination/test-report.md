@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1Pagination`](../../src/components/Ui/Pagination) ([`Pagination`](../../../constructor/src/constructors/Pagination), [`DemoPaginationPage.vue`](../../../demo/src/pages/components/DemoPaginationPage.vue))
 - **Демо / Целевой URL:** `http://localhost:3000/component-pagination`
 - **Материалы:** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T08:44:42Z`
+- **Дата тестирования (UTC):** `2026-12-06T11:00:00Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `12 / 12` (`100%`)
 - **Итог:** **12 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — после исправления `min-width: 0`, `max-width: 100%` и `overflow-wrap: anywhere` в `Pagination/style.scss` все 12 сценариев (включая узкий контейнер `240px`, перенос неразрывной метки и все 4 адаптивных разрешения) пройдены без переполнений и ошибок.
@@ -64,3 +64,4 @@
 1. **Устранённое переполнение макета в `Pagination/style.scss`:** Добавление `min-width: 0; max-width: 100%;` для корневого блока `&`, flex-контейнеров `&__menuRows`, `&__navigation`, `&__info`, `flex-wrap: wrap;` для `&__menuRows` и `overflow-wrap: anywhere;` для `&__menuRows__label`, `&__info` и `&__ellipsis` полностью устранило горизонтальное переполнение в узком боксе (`238 === 238`) и на всех адаптивных вьюпортах (`1440`, `768`, `375`, `320`).
 2. **Безопасность шаблонов и `v-if` жизненный цикл:** Экранирование XSS-пейлоада `<img src=x onerror=alert(1)>` в `ellipsis` и `textInfo` подтверждено (`badImgs: 0`, `dialogs: []`), а `v-if` переключение чисто размонтирует и восстанавливает DOM (`beforeLen: 148`, `unmountedLen: 89`, `remountedLen: 148`).
 3. **A11y и runtime-гигиена:** На странице присутствуют все `16` навигационных ориентиров (`navCount: 16`) с валидным `aria-current="5"`, SSR возвращает `200`, а ошибки консоли, Vue-предупреждения и сетевые сбои полностью отсутствуют (`[]`).
+4. **Повторная визуальная верификация (2026-12-06):** подтверждён рефакторинг `PaginationEvent.ts` (`Go to Page 5` -> клик `Page 4` -> `Previous` `page=3` -> `Next` `page=6`, `Set Rows to 20`, `16` навигационных ориентиров, `13` `[aria-current="page"]`, `v-if` цикл), `overflowX: false` и `0` ошибок.

@@ -214,6 +214,34 @@ describe('TextareaAutosizeResize', () => {
       flushFrames()
       expect(textareaElement.style.height).toBe('90px')
     })
+
+    it('should handle numeric 0 layout dimensions without falsy traps', () => {
+      const { textareaElement, cloneElement } = createDomPair(0, 0)
+      const element = ref<HTMLTextAreaElement | undefined>(textareaElement)
+      const { resize } = createTextareaAutosizeResize({ autosize: true, value: '' }, element)
+
+      resize.clone.value = cloneElement
+      resize.on()
+      flushFrames()
+
+      expect(cloneElement.style.width).toBe('0px')
+      expect(textareaElement.style.height).toBe('0px')
+    })
+
+    it('should handle multiline, Unicode, and XSS-like strings safely via innerText without HTML injection', () => {
+      const payload = 'Line 1\nTiếng Việt Nguyễn — Привет — 你好 🚀\n<script>alert(1)</script><img src=x onerror=alert(1)>\n'
+      const { textareaElement, cloneElement } = createDomPair(240, 132)
+      const element = ref<HTMLTextAreaElement | undefined>(textareaElement)
+      const { resize } = createTextareaAutosizeResize({ autosize: true, value: payload }, element)
+
+      resize.clone.value = cloneElement
+      resize.on()
+      flushFrames()
+
+      expect(cloneElement.innerText).toBe(`${payload} --`)
+      expect(cloneElement.children.length).toBe(0)
+      expect(textareaElement.style.height).toBe('132px')
+    })
   })
 
   describe('Guard conditions and fallback bypass', () => {
@@ -228,6 +256,25 @@ describe('TextareaAutosizeResize', () => {
 
       expect(getComputedStyleSpy).not.toHaveBeenCalled()
       expect(cloneElement.style.paddingTop).toBe('')
+      expect(textareaElement.style.height).toBe('')
+    })
+
+    it('should still delegate onInput to value handler when autosize is false without touching DOM styles', () => {
+      const { textareaElement, cloneElement } = createDomPair(150, 80)
+      const element = ref<HTMLTextAreaElement | undefined>(textareaElement)
+      const { resize, value } = createTextareaAutosizeResize({ autosize: false }, element)
+
+      resize.clone.value = cloneElement
+      const inputEvent = {
+        target: { value: 'updated while disabled' }
+      } as unknown as InputEvent
+
+      resize.onInput(inputEvent)
+      flushFrames()
+
+      expect(value.item.value).toBe('updated while disabled')
+      expect(getComputedStyleSpy).not.toHaveBeenCalled()
+      expect(cloneElement.style.width).toBe('')
       expect(textareaElement.style.height).toBe('')
     })
 
@@ -478,6 +525,153 @@ describe('TextareaAutosizeResize', () => {
       flushFrames()
       expect(textareaElement.style.height).toBe('80px')
       resize.onUnmounted()
+    })
+
+    it('should replace previous ResizeObserver and watcher cleanly when remounted', async () => {
+      const observeSpy = vi.fn()
+      const disconnectSpy = vi.fn()
+
+      class MockResizeObserver {
+        observe = observeSpy
+        unobserve = vi.fn()
+        disconnect = disconnectSpy
+      }
+
+      vi.stubGlobal('ResizeObserver', MockResizeObserver)
+
+      const { textareaElement, cloneElement } = createDomPair(180, 90)
+      const element = ref<HTMLTextAreaElement | undefined>(textareaElement)
+      const { resize, value } = createTextareaAutosizeResize({ autosize: true, value: 'first' }, element)
+      const onSpy = vi.spyOn(resize, 'on')
+
+      resize.clone.value = cloneElement
+      resize.onMounted()
+      await nextTick()
+      flushFrames()
+      flushFrames()
+
+      expect(observeSpy).toHaveBeenCalledTimes(1)
+      expect(disconnectSpy).toHaveBeenCalledTimes(0)
+      onSpy.mockClear()
+
+      // Remount without prior unmount
+      resize.onMounted()
+      await nextTick()
+      flushFrames()
+      flushFrames()
+
+      expect(disconnectSpy).toHaveBeenCalledTimes(1)
+      expect(observeSpy).toHaveBeenCalledTimes(2)
+      onSpy.mockClear()
+
+      value.set('second')
+      await nextTick()
+      flushFrames()
+
+      expect(onSpy).toHaveBeenCalledTimes(1)
+      resize.onUnmounted()
+      expect(disconnectSpy).toHaveBeenCalledTimes(2)
+    })
+
+    it('should handle ResizeObserver transitions from 0 width and guard against detached element or disabled autosize', async () => {
+      let observerCallback: ResizeObserverCallback | undefined
+
+      class MockResizeObserver {
+        constructor(callback: ResizeObserverCallback) {
+          observerCallback = callback
+        }
+
+        observe = vi.fn()
+        unobserve = vi.fn()
+        disconnect = vi.fn()
+      }
+
+      vi.stubGlobal('ResizeObserver', MockResizeObserver)
+
+      const { textareaElement, cloneElement } = createDomPair(0, 0)
+      const element = ref<HTMLTextAreaElement | undefined>(textareaElement)
+      const { resize, props } = createTextareaAutosizeResize({ autosize: true, value: 'Initially hidden' }, element)
+
+      resize.clone.value = cloneElement
+      resize.onMounted()
+      await nextTick()
+      flushFrames()
+      flushFrames()
+
+      expect(cloneElement.style.width).toBe('0px')
+      expect(textareaElement.style.height).toBe('0px')
+
+      // Transition from 0 width -> visible 240px width
+      Object.defineProperty(textareaElement, 'offsetWidth', {
+        configurable: true,
+        value: 240
+      })
+      Object.defineProperty(cloneElement, 'offsetHeight', {
+        configurable: true,
+        value: 112
+      })
+
+      observerCallback?.([], {} as ResizeObserver)
+      flushFrames()
+
+      expect(cloneElement.style.width).toBe('240px')
+      expect(textareaElement.style.height).toBe('112px')
+
+      // Disabling autosize prevents DOM mutations on subsequent resize notifications
+      props.autosize = false
+      Object.defineProperty(textareaElement, 'offsetWidth', {
+        configurable: true,
+        value: 320
+      })
+      observerCallback?.([], {} as ResizeObserver)
+      flushFrames()
+
+      expect(cloneElement.style.width).toBe('240px')
+      expect(textareaElement.style.height).toBe('112px')
+
+      // Detached element does not throw on ResizeObserver callback
+      element.value = undefined
+      expect(() => observerCallback?.([], {} as ResizeObserver)).not.toThrow()
+
+      resize.onUnmounted()
+    })
+  })
+
+  describe('Instance isolation', () => {
+    it('should keep state, clone refs, and lifecycles completely isolated across separate instances', async () => {
+      const firstPair = createDomPair(140, 60)
+      const secondPair = createDomPair(280, 120)
+
+      const firstElement = ref<HTMLTextAreaElement | undefined>(firstPair.textareaElement)
+      const secondElement = ref<HTMLTextAreaElement | undefined>(secondPair.textareaElement)
+
+      const firstInstance = createTextareaAutosizeResize({ autosize: true, value: 'First' }, firstElement)
+      const secondInstance = createTextareaAutosizeResize({ autosize: true, value: 'Second' }, secondElement)
+
+      firstInstance.resize.clone.value = firstPair.cloneElement
+      secondInstance.resize.clone.value = secondPair.cloneElement
+
+      firstInstance.resize.onMounted()
+      secondInstance.resize.onMounted()
+      await nextTick()
+      flushFrames()
+      flushFrames()
+
+      expect(firstPair.cloneElement.innerText).toBe('First --')
+      expect(firstPair.textareaElement.style.height).toBe('60px')
+      expect(secondPair.cloneElement.innerText).toBe('Second --')
+      expect(secondPair.textareaElement.style.height).toBe('120px')
+
+      firstInstance.resize.onUnmounted()
+      firstInstance.value.set('First mutated after unmount')
+      secondInstance.value.set('Second updated while mounted')
+      await nextTick()
+      flushFrames()
+
+      expect(firstPair.cloneElement.innerText).toBe('First --')
+      expect(secondPair.cloneElement.innerText).toBe('Second updated while mounted --')
+
+      secondInstance.resize.onUnmounted()
     })
   })
 })

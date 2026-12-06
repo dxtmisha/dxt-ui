@@ -6,7 +6,11 @@ import { DesignName } from '@dxtmisha/functional'
 import { ModelInclude } from '../../../classes/ModelInclude'
 import { CropAreaPosition } from '../CropAreaPosition'
 import { CropAreaStyle } from '../CropAreaStyle'
-import type { CropAreaCoordinator, CropAreaDirection } from '../basicTypes'
+import type {
+  CropAreaCoordinator,
+  CropAreaDirection,
+  CropAreaDirectionSingle
+} from '../basicTypes'
 import type { CropAreaProps } from '../props'
 
 describe('CropAreaPosition', () => {
@@ -67,6 +71,16 @@ describe('CropAreaPosition', () => {
       })
       expect(nonFinite.get()).toEqual([0, 0, 0, 0])
       expect(Object.is(nonFinite.get()[3], -0)).toBe(false)
+
+      const { position: malformedLength } = createInstances({
+        value: [10, 20] as unknown as CropAreaCoordinator
+      })
+      expect(malformedLength.get()).toEqual([0, 0, 0, 0])
+
+      const { position: stringElements } = createInstances({
+        value: ['10.25', null, 'invalid', ' 20 '] as unknown as CropAreaCoordinator
+      })
+      expect(stringElements.get()).toEqual([10.3, 0, 0, 20])
     })
 
     it('should return a shallow copy from get() so caller mutation does not corrupt internal state', () => {
@@ -103,6 +117,11 @@ describe('CropAreaPosition', () => {
       props.max = 0
       expect(position.min).toBe(0)
       expect(position.max).toBe(0)
+
+      props.min = Number.NaN
+      props.max = Number.POSITIVE_INFINITY
+      expect(position.min).toBe(8)
+      expect(position.max).toBe(100)
     })
 
     it.each<CropAreaDirection>([
@@ -183,6 +202,31 @@ describe('CropAreaPosition', () => {
       expect(position.moveSingle('top', 15, -20)).toBeUndefined()
     })
 
+    it.each<{
+      direction: CropAreaDirectionSingle
+      index: number
+      disabledProp: 'disabledTop' | 'disabledRight' | 'disabledBottom' | 'disabledLeft'
+    }>([
+      { direction: 'top', index: 0, disabledProp: 'disabledTop' },
+      { direction: 'right', index: 1, disabledProp: 'disabledRight' },
+      { direction: 'bottom', index: 2, disabledProp: 'disabledBottom' },
+      { direction: 'left', index: 3, disabledProp: 'disabledLeft' }
+    ])('should move edge $direction with 0.1+0.2 rounding and respect $disabledProp', ({
+      direction,
+      index,
+      disabledProp
+    }) => {
+      const { position, props } = createInstances({ value: [10, 10, 10, 10] })
+
+      const moved = position.moveSingle(direction, 10, 0.1 + 0.2)
+      expect(moved).toBe(10.3)
+      expect(position.get()[index]).toBe(10.3)
+
+      props[disabledProp] = true
+      expect(position.moveSingle(direction, 10.3, 5)).toBeUndefined()
+      expect(position.get()[index]).toBe(10.3)
+    })
+
     it('should move center box within boundaries without mutating input array', () => {
       const { emits, position } = createInstances({ value: [10, 10, 10, 10] })
       const start: CropAreaCoordinator = [10, 10, 10, 10]
@@ -203,8 +247,11 @@ describe('CropAreaPosition', () => {
       expect(position.moveCenter([20, 0, 0, 20], 10, 10)).toEqual([20, 0, 0, 20])
       expect(emits).not.toHaveBeenCalled()
 
-      // Non-finite delta guard
+      // Non-finite delta and startCoordinator guards
       expect(position.moveCenter([20, 0, 0, 20], Number.NaN, 5)).toEqual([20, 0, 0, 20])
+      expect(position.moveCenter([20, 0, 0, 20], 5, Number.POSITIVE_INFINITY)).toEqual([20, 0, 0, 20])
+      expect(position.moveCenter([Number.NaN, 10, 10, 10], 5, 5)).toEqual([20, 0, 0, 20])
+      expect(position.moveCenter([10, 10, 10, 10], 0.1 + 0.2, 0.1 + 0.2)).toEqual([10.3, 9.7, 9.7, 10.3])
     })
 
     it('should ignore moveCenter and moveSingle when disabled', () => {
@@ -284,20 +331,53 @@ describe('CropAreaPosition', () => {
       expect(element.style.getPropertyValue('--d1-cropArea-sys-crop-top')).toBe('5%')
       expect(emits).not.toHaveBeenCalled()
 
+      // In-place array mutation is tracked via deep watcher
+      props.value[0] = 8
+      await nextTick()
+      expect(position.get()).toEqual([8, 10, 15, 20])
+      expect(element.style.getPropertyValue('--d1-cropArea-sys-crop-top')).toBe('8%')
+      expect(emits).not.toHaveBeenCalled()
+
+      // modelValue update overrides value prop reactively
+      props.modelValue = [5, 10, 15, 20]
+      await nextTick()
+      expect(position.get()).toEqual([5, 10, 15, 20])
+
+      // Repeated onMounted() stops previous watchers cleanly before re-registering
+      position.onMounted()
+      props.modelValue = undefined
+
       // Remounting DOM element (e.g. after readonly toggle) re-applies styles automatically
       const nextElement = document.createElement('div')
       elementRef.value = undefined
       await nextTick()
       elementRef.value = nextElement
       await nextTick()
-      expect(nextElement.style.getPropertyValue('--d1-cropArea-sys-crop-top')).toBe('5%')
+      expect(nextElement.style.getPropertyValue('--d1-cropArea-sys-crop-top')).toBe('8%')
       expect(nextElement.style.getPropertyValue('--d1-cropArea-sys-crop-left')).toBe('20%')
 
       // Unmount stops watchers cleanly
-      position.stopWatch()
+      position.stopAll()
       props.value = [30, 30, 30, 30]
       await nextTick()
-      expect(position.get()).toEqual([5, 10, 15, 20])
+      expect(position.get()).toEqual([8, 10, 15, 20])
+    })
+
+    it('should execute safely in non-DOM / SSR context when elementRef is undefined', () => {
+      const { elementRef, emits, position } = createInstances({ value: [10, 10, 10, 10] })
+      elementRef.value = undefined
+
+      expect(() => {
+        position.onMounted()
+        position.set([12, 12, 12, 12])
+        position.moveSingle('top', 12, 3)
+        position.moveCenter([15, 12, 12, 12], 2, 2)
+        position.reset()
+        position.stopAll()
+      }).not.toThrow()
+
+      expect(position.get()).toEqual([10, 10, 10, 10])
+      expect(emits).toHaveBeenCalledWith('update:modelValue', [10, 10, 10, 10])
     })
   })
 })

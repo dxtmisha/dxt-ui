@@ -1,8 +1,9 @@
 import './testWarnings'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { computed } from 'vue'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it } from 'vitest'
 import { ServerStorage } from '@dxtmisha/functional'
 import { ImageCalculationList } from '../ImageCalculationList'
-import { MAX_IMAGE_OFFSET } from '../ImageCalculation'
+import { ImageCalculation, MAX_IMAGE_OFFSET } from '../ImageCalculation'
 
 /** Active SSR request context / Активный контекст SSR-запроса */
 let request: Record<string, unknown>
@@ -46,6 +47,29 @@ describe('ImageCalculationList', () => {
         expect([calculation.offsetWidth, calculation.offsetHeight]).toEqual([MAX_IMAGE_OFFSET, MAX_IMAGE_OFFSET])
       }
     })
+
+    it('should preserve exact return types for static methods', () => {
+      expectTypeOf(ImageCalculationList.get('gallery')).toEqualTypeOf<ImageCalculation>()
+      expectTypeOf(ImageCalculationList.isSize()).toEqualTypeOf<boolean>()
+      expectTypeOf(ImageCalculationList.reset()).toEqualTypeOf<void>()
+    })
+
+    it('should preserve Vue reactivity on factorMax across reset and subsequent updates', () => {
+      const gallery = ImageCalculationList.get('gallery')
+      const factor = computed(() => ImageCalculationList.get('gallery').factorMax)
+
+      expect(factor.value).toBe(1)
+
+      gallery.makeFactorMax(0.4)
+      expect(factor.value).toBe(0.4)
+
+      ImageCalculationList.reset()
+      expect(factor.value).toBe(1)
+
+      gallery.makeWidth(320).makeFactorMax(0.6)
+      expect(ImageCalculationList.isSize()).toBe(true)
+      expect(factor.value).toBe(0.6)
+    })
   })
 
   describe('Boundary values, empty states, and multi-group size aggregation', () => {
@@ -61,9 +85,47 @@ describe('ImageCalculationList', () => {
       expect(ImageCalculationList.isSize()).toBe(true)
     })
 
+    it('should keep isSize() false when only offset dimensions or factorMax are modified', () => {
+      const gallery = ImageCalculationList.get('gallery')
+
+      gallery.makeOffsetWidth(120).makeOffsetHeight(80).makeFactorMax(0.5)
+
+      expect(gallery.isSize()).toBe(false)
+      expect(ImageCalculationList.isSize()).toBe(false)
+    })
+
     it('should safely reset an empty request without creating groups or emitting warnings', () => {
       ImageCalculationList.reset()
       expect(ImageCalculationList.isSize()).toBe(false)
+    })
+
+    it('should treat empty and whitespace-only strings as distinct group names', () => {
+      const empty = ImageCalculationList.get('')
+      const spaces = ImageCalculationList.get('   ')
+      const tabs = ImageCalculationList.get('\t\n')
+
+      expect(empty).not.toBe(spaces)
+      expect(empty).not.toBe(tabs)
+      expect(spaces).not.toBe(tabs)
+      expect(ImageCalculationList.get('   ')).toBe(spaces)
+    })
+  })
+
+  describe('Security and prototype integrity', () => {
+    it.each([
+      '__proto__',
+      'constructor',
+      'prototype',
+      'toString'
+    ])('should safely manage special Object.prototype property name %j without prototype pollution', (groupName) => {
+      const group = ImageCalculationList.get(groupName)
+
+      group.makeWidth(150)
+
+      expect(group).toBeInstanceOf(ImageCalculation)
+      expect(group.is(groupName)).toBe(true)
+      expect(ImageCalculationList.get(groupName)).toBe(group)
+      expect(({} as Record<string, unknown>)[groupName]).not.toBe(group)
     })
   })
 

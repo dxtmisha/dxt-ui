@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { computed, createApp, defineComponent, h, nextTick, ref, type App } from 'vue'
+import { computed, createApp, defineComponent, h, nextTick, reactive, ref, type App } from 'vue'
 import * as functional from '@dxtmisha/functional'
 
 import { HorizontalScrollDesign } from '../HorizontalScrollDesign'
@@ -18,6 +18,7 @@ describe('HorizontalScroll (Integration)', () => {
       entry?.container.remove()
     }
     vi.restoreAllMocks()
+    vi.useRealTimers()
   })
 
   const mountHorizontalScroll = (
@@ -28,6 +29,7 @@ describe('HorizontalScroll (Integration)', () => {
     const container = document.createElement('div')
     document.body.appendChild(container)
     const exposedRef = ref<HorizontalScrollExpose | undefined>()
+    const reactiveProps = reactive<HorizontalScrollProps>({ ...props })
 
     const Component = defineComponent({
       inheritAttrs: false,
@@ -59,7 +61,7 @@ describe('HorizontalScroll (Integration)', () => {
       render: () => h(
         Component,
         {
-          ...props,
+          ...reactiveProps,
           ...attrs,
           ref: exposedRef
         },
@@ -68,7 +70,7 @@ describe('HorizontalScroll (Integration)', () => {
             slotRenderer
               ? slotRenderer(slotProps)
               : [
-                  h('div', { class: slotProps.classItem }, 'Item 1'),
+                  h('div', slotProps.binds, 'Item 1'),
                   h('div', { class: [slotProps.classItem, slotProps.classItemSelected] }, 'Item 2')
                 ]
           )
@@ -80,8 +82,12 @@ describe('HorizontalScroll (Integration)', () => {
     mountedApps.push({ app, container })
 
     return {
+      app,
       container,
-      rootElement: container.firstElementChild as HTMLElement,
+      reactiveProps,
+      get rootElement() {
+        return container.firstElementChild as HTMLElement
+      },
       exposed: exposedRef
     }
   }
@@ -98,6 +104,15 @@ describe('HorizontalScroll (Integration)', () => {
     expect(exposed.value?.getElement()).toBe(rootElement)
   })
 
+  it('should fall back to div on empty tag and update tag reactively', async () => {
+    const mountResult = mountHorizontalScroll({ tag: '' })
+    expect(mountResult.rootElement.tagName).toBe('DIV')
+
+    mountResult.reactiveProps.tag = 'nav'
+    await nextTick()
+    expect(mountResult.rootElement.tagName).toBe('NAV')
+  })
+
   it('should render custom tag and merge external attrs/classes/styles cleanly', () => {
     const { rootElement } = mountHorizontalScroll(
       { tag: 'section' },
@@ -109,6 +124,32 @@ describe('HorizontalScroll (Integration)', () => {
     expect(rootElement.classList.contains('custom-scroll')).toBe(true)
     expect(rootElement.getAttribute('aria-label')).toBe('Categories')
     expect(rootElement.style.padding).toBe('8px')
+  })
+
+  it('should auto-scroll to selected item on mount and cancel pending rAF on unmount', async () => {
+    const goScrollToSpy = vi.spyOn(functional, 'goScrollTo').mockImplementation(() => undefined)
+    let rafCallback: FrameRequestCallback | undefined
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      rafCallback = callback
+      return 77
+    })
+    const cancelRafSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
+
+    const { rootElement } = mountHorizontalScroll()
+    await nextTick()
+
+    expect(rafSpy).toHaveBeenCalledTimes(1)
+    rafCallback?.(0)
+
+    const selectedElement = rootElement.querySelector('.d1-horizontalScroll__item--selected')
+    expect(goScrollToSpy).toHaveBeenCalledWith(rootElement, selectedElement)
+
+    // Unmount before pending rAF completes
+    const secondMount = mountHorizontalScroll()
+    await nextTick()
+    expect(rafSpy).toHaveBeenCalledTimes(2)
+    secondMount.app.unmount()
+    expect(cancelRafSpy).toHaveBeenCalledWith(77)
   })
 
   it('should trigger horizontal wheel scrolling and exposed toSelected()', async () => {

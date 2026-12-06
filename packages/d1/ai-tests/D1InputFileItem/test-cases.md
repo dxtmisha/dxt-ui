@@ -1,13 +1,110 @@
-# Тест-кейсы: D1InputFileItem (`InputFileItem`)
+# Спецификация тест-кейсов: D1InputFileItem
 
-Страница демо: `http://localhost:3000/component-input-file-item` ([DemoInputFileItemPage.vue](file:///Users/tung/Documents/GitHub/dxt-ui/packages/demo/src/pages/components/DemoInputFileItemPage.vue))
+- **Сущность**: `D1InputFileItem`
+- **Путь к исходному коду**: `packages/d1/src/components/Ui/InputFileItem`, `packages/constructor/src/constructors/InputFileItem`
+- **Целевой URL**: `http://localhost:3000/component-input-file-item`
+- **Справочные материалы**: `Отсутствуют`
+- **Последняя проверка / обновление**: `2026-12-06`
+- **Всего тест-кейсов**: `8`
 
-| ID | Категория | Сценарий и ожидаемый результат |
-| :--- | :--- | :--- |
-| **TC-VIS-001** | Visual / Statuses | Режим `list` во всех статусах (`idle`, `uploading`, `uploaded`, `error`): проверка отсутствия ложного `aria-disabled`, `aria-busy="true"` при загрузке, `.d1-progress`, `.d1-icon` и `.d1-inputFileItem__buttonRetry`. |
-| **TC-VIS-002** | Visual / Appearances | Режимы `compact` и `tile` с локальными SVG-миниатюрами, состояние `selected`, `isSkeleton`. |
-| **TC-INT-001** | State / Expose / Events | Переключение `disabled` (`aria-disabled="true"`) и `readonly` (скрытие `.d1-inputFileItem__actions`), вызов `expose` (`getFile`, `getStatus`, `getCrop`, `retry`, `delete`) и проверка лога событий. |
-| **TC-LAY-001** | Layout / Overflow | Узкий контейнер (`max-width: 260px`) с длинным именем файла `very-long-quarterly-financial-statement-2026-final-v2.pdf`: без горизонтального переполнения (`scrollWidth === clientWidth`). |
-| **TC-LIF-001** | Lifecycle | Монтирование, размонтирование и повторное монтирование через `v-if`. |
-| **TC-RSP-001** | Responsive | Десктоп (`1440x900`) и планшет (`768x1024`): `overflowX: false`. |
-| **TC-RSP-002** | Responsive | Мобильный (`375x812`) и компактный (`320x568`): `overflowX: false`. |
+---
+
+## 1. Матрица покрытия
+
+| Категория | Код | Кол-во | Распределение приоритетов | Область фокуса |
+| :--- | :--- | :---: | :--- | :--- |
+| **Визуал и токены** | `VIS` | 2 | P0, P1 | Режим `list` (`idle`/`uploading`/`uploaded`/`error`), `compact`, `tile`, `selected`, `isSkeleton` |
+| **Интерактивность и логика** | `INT` | 2 | P0, P1 | Клики по UI-кнопкам `retry`/`delete`, `expose`, переключение `disabled`/`readonly`, цикл `v-if` |
+| **Границы и крайние случаи** | `BND` | 1 | P1 | Узкий контейнер (`260px`) с длинным именем файла |
+| **Адаптивность и вьюпорты** | `RSP` | 1 | P1 | Desktop (`1440×900`), Tablet (`768×1024`), Mobile (`375×812`, `320×568`) |
+| **Доступность (A11Y)** | `A11Y` | 1 | P1 | `aria-busy`, `aria-disabled`, скрытие действий при `readonly` |
+| **Консоль и стабильность** | `LOG` | 1 | P0 | События `retry`/`delete`, отсутствие ошибок консоли и `[Vue warn]` |
+
+---
+
+## 2. Детальные тест-кейсы
+
+### 2.1 Визуальный рендеринг (`VIS`)
+
+#### [TC-VIS-001] Режим `list` во всех статусах (`idle`, `uploading`, `uploaded`, `error`)
+- **Приоритет**: `P0 (Critical)`
+- **Категория**: `Визуальный рендеринг`
+- **Предусловия**: Открыть `http://localhost:3000/component-input-file-item`, вьюпорт `1440×900`.
+- **Шаги**:
+  1. Проверить `[data-testid="ifi-list-idle"]`, `ifi-list-uploading`, `ifi-list-uploaded`, `ifi-list-error`.
+- **Ожидаемый результат**: Отображаются иконки типов файлов, прогресс-бар при `uploading` и кнопка `.d1-inputFileItem__buttonRetry` при `error`.
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-VIS-001.png`)
+
+#### [TC-VIS-002] Варианты `compact`, `tile`, `selected` и `isSkeleton`
+- **Приоритет**: `P1 (High)`
+- **Категория**: `Визуальный рендеринг`
+- **Предусловия**: Открыта страница `/component-input-file-item`.
+- **Шаги**:
+  1. Проверить секции `Appearances: Compact & Tile` и `States`.
+- **Ожидаемый результат**: Все варианты оформления и скелетон рендерятся ровно без обрезания.
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-VIS-002.png`)
+
+### 2.2 Интерактивность и управление состоянием (`INT`)
+
+#### [TC-INT-001] Переключение `disabled`/`readonly`, `expose` и UI-клики `retry`/`delete` (`InputFileItemEvent` / `InputFileItemFile`)
+- **Приоритет**: `P0 (Critical)`
+- **Категория**: `Интерактивность и логика`
+- **Предусловия**: Открыта страница `/component-input-file-item`.
+- **Шаги**:
+  1. Переключить `ifi-toggle-disabled` и `ifi-toggle-readonly`.
+  2. Нажать `ifi-btn-inspect`, затем кликнуть прямо по UI-кнопкам `.d1-inputFileItem__buttonRetry` и `.d1-inputFileItem__buttonDelete` в `[data-testid="ifi-expose"]`.
+- **Ожидаемый результат**: `aria-disabled="true"` выставляется, блок действий скрывается при `readonly`, `expose` возвращает `file/status/crop`, клики по UI-кнопкам эмитят `retry` и `delete`.
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-001.png`)
+
+#### [TC-INT-002] Условное монтирование и размонтирование (`v-if`)
+- **Приоритет**: `P1 (High)`
+- **Категория**: `Интерактивность и логика`
+- **Предусловия**: Открыта секция `Lifecycle`.
+- **Шаги**:
+  1. Нажать `[data-testid="ifi-toggle-mount"]` дважды.
+- **Ожидаемый результат**: Элемент чисто размонтируется и восстанавливается в DOM.
+- **Тип доказательства**: `Console/Log`
+
+### 2.3 Граничные случаи и устойчивость (`BND`)
+
+#### [TC-BND-001] Узкий контейнер (`260px`) с длинным именем файла
+- **Приоритет**: `P1 (High)`
+- **Категория**: `Границы и крайние случаи`
+- **Предусловия**: Открыта секция `Narrow`.
+- **Шаги**:
+  1. Проверить `clientWidth` и `scrollWidth` контейнера `[data-testid="ifi-narrow-box"]` и компонента `[data-testid="ifi-narrow"]`.
+- **Ожидаемый результат**: Длинное имя файла корректно переносится/обрезается без выхода за пределы контейнера (`scrollWidth === clientWidth`).
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-BND-001.png`)
+
+### 2.4 Адаптивность и вьюпорты (`RSP`)
+
+#### [TC-RSP-001] Адаптивность на `1440×900`, `768×1024`, `375×812` и `320×568`
+- **Приоритет**: `P1 (High)`
+- **Категория**: `Адаптивность и вьюпорты`
+- **Предусловия**: Открыта страница `/component-input-file-item`.
+- **Шаги**:
+  1. Проверить горизонтальное переполнение на всех 4 разрешениях.
+- **Ожидаемый результат**: `overflowX: false` на всех вьюпортах.
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-RSP-001.png`, `./screenshots/TC-RSP-002.png`)
+
+### 2.5 Доступность (`A11Y`)
+
+#### [TC-A11Y-001] Атрибуты `aria-busy` и `aria-disabled`
+- **Приоритет**: `P1 (High)`
+- **Категория**: `Доступность`
+- **Предусловия**: Открыта страница `/component-input-file-item`.
+- **Шаги**:
+  1. Проверить `aria-busy` на `ifi-list-idle` (`false`) и `ifi-list-uploading` (`true`), а также `aria-disabled="true"` при отключении.
+- **Ожидаемый результат**: Все ARIA-атрибуты соответствуют текущему состоянию загрузки и доступности.
+- **Тип доказательства**: `Console/Log`
+
+### 2.6 Консоль и стабильность runtime (`LOG`)
+
+#### [TC-LOG-001] Чистота консоли и отсутствие `[Vue warn]`
+- **Приоритет**: `P0 (Critical)`
+- **Категория**: `Консоль и стабильность`
+- **Предусловия**: Завершены все интерактивные сценарии.
+- **Шаги**:
+  1. Проверить массивы `consoleErrors`, `vueWarnings`, `pageErrors`, `networkErrors`.
+- **Ожидаемый результат**: Все массивы пусты (`[]`), SSR `HTTP 200`.
+- **Тип доказательства**: `Console/Log`

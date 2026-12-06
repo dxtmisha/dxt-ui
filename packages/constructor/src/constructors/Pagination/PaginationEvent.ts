@@ -82,12 +82,12 @@ export class PaginationEvent {
    *
    * Обработчик событий клика по кнопке подгрузки следующей страницы («Показать еще»).
    * @param event native click event / нативное событие клика
-   * @param options parameters including target value / параметры, содержащие целевое значение страницы
+   * @param options parameters including target page value / параметры, содержащие целевое значение страницы
    */
-  readonly onMore = (
+  onMore(
     event: MouseEvent,
     options?: EventClickValue
-  ): void => {
+  ): void {
     this.emits?.('more', event, options)
     this.emits?.('moreLite', options)
   }
@@ -97,12 +97,12 @@ export class PaginationEvent {
    *
    * Обработчик событий клика по кнопке подгрузки предыдущей страницы («Показать предыдущие»).
    * @param event native click event / нативное событие клика
-   * @param options parameters including target value / параметры, содержащие целевое значение страницы
+   * @param options parameters including target page value / параметры, содержащие целевое значение страницы
    */
-  readonly onMorePrev = (
+  onMorePrev(
     event: MouseEvent,
     options?: EventClickValue
-  ): void => {
+  ): void {
     this.emits?.('morePrev', event, options)
     this.emits?.('morePrevLite', options)
   }
@@ -112,12 +112,12 @@ export class PaginationEvent {
    *
    * Обработчик событий клика по выпадающему списку количества строк на странице.
    * @param event native click event / нативное событие клика
-   * @param options parameters including target value / параметры, содержащие целевое значение количества строк
+   * @param options parameters including target rows count / параметры, содержащие целевое значение количества строк
    */
-  readonly onRows = (
+  onRows(
     event: MouseEvent,
     options?: EventClickValue
-  ): void => {
+  ): void {
     this.emits?.('rows', event, options)
     this.emits?.('rowsLite', options)
   }

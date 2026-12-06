@@ -1,0 +1,57 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional/Classes/DesignLifecycleDelayAbstract'/>
+
+# DesignLifecycleDelayAbstract Class
+
+Abstract lifecycle dependency class extending `DesignLifecycleAbstract` with named `setTimeout` delay management. It stores active timeout handles lazily in a `Map` keyed by identifier (defaulting to `'default'` for single-timer usage), automatically cancels prior timers under the same key, removes handles before invoking callbacks, and clears all pending timers on unmount via `stopAll()`.
+
+## Key Features
+
+- **Inherits `DesignLifecycleAbstract`** — retains all lifecycle hooks (`onMounted`, `onUnmounted`), `setScope()`, watcher, animation frame, and lazy event helpers.
+- **Lazy `Map` storage** — `timeoutStops` stays `undefined` until a timer starts and resets to `undefined` once empty.
+- **Single & multi-timer support** — defaults to `'default'` when no timer name is passed, or manages multiple independent timers by string identifier.
+- **Overlap prevention** — calling `startTimeout()` with an active key automatically cancels the previous timer under that key.
+- **Automatic unmount cleanup** — overrides `stopAll()` to clear all pending timeouts alongside watchers, animation frames, and events.
+
+## Initialization
+
+Extend this abstract class; do not instantiate it directly.
+
+## Behavior and lifecycle
+
+Subclasses start delayed callbacks via `startTimeout(callback, delay, name)` and check active status via `hasTimeout(name)`. When `name` is omitted, `'default'` is used. Calling `startTimeout()` cancels any existing timer stored under the same `name` before scheduling the new `setTimeout`. Right before executing `callback`, the handle is removed from `timeoutStops` so re-entrant `startTimeout()` calls inside the callback work cleanly. `stopTimeout(...names)` cancels and removes the specified timers (or `'default'` when called without arguments), while `stopTimeoutAll()` clears all active timers. Because `DesignLifecycleDelayAbstract` overrides `stopAll()`, `DesignLogicAbstract` automatically cancels all pending timeouts on `onUnmounted`.
+
+## Usage
+
+```typescript
+import { DesignLifecycleDelayAbstract } from '@dxtmisha/functional'
+
+class DelayDependency extends DesignLifecycleDelayAbstract {
+  startShow(callback: () => void): void {
+    this.startTimeout(callback, 240, 'show')
+  }
+
+  startDefault(callback: () => void): void {
+    this.startTimeout(callback, 500)
+  }
+
+  isDefaultActive(): boolean {
+    return this.hasTimeout()
+  }
+}
+```
+
+## Methods
+
+### Public Methods
+
+- `stopAll(): this` — Stops and clears all registered watchers, animation frames, event instances, and pending delay timeouts (automatically called by `DesignLogicAbstract` on unmount).
+- `stopTimeout(...names: string[]): this` — Stops and removes active timeout timers by one or more identifiers; stops the `'default'` timeout when no identifiers are provided.
+- `stopTimeoutAll(): this` — Stops and clears all active timeout timers immediately.
+
+### Protected Methods
+
+- `hasTimeout(name?: string): boolean` — Checks whether a timeout timer with the given identifier (`'default'` by default) is currently active.
+- `removeTimeout(name: string, timeoutId: ReturnType<typeof setTimeout>): void` — Removes a tracked timeout handle from the map when it matches the active handle and resets the map to `undefined` when empty.
+- `startTimeout(callback: () => void, delay?: number, name?: string): this` — Schedules a `setTimeout` callback under `name` (`'default'` by default) with `delay` (`0` by default), canceling any prior timer under the same key and removing the handle before invoking `callback`.

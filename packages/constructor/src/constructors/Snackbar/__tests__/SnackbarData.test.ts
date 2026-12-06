@@ -121,6 +121,10 @@ describe('SnackbarData', () => {
       itemElement.dispatchEvent(new Event('transitionend'))
       expect(data.isItem()).toBe(false)
       expect(emits).toHaveBeenCalledWith('hide', 'auto-1', expect.objectContaining({ value: 'auto-1' }))
+
+      // Advancing past fallback 512ms must NOT emit hide a second time
+      vi.advanceTimersByTime(512)
+      expect(emits).toHaveBeenCalledTimes(2)
     })
 
     it('should retry display check every 128ms until element becomes visible', () => {
@@ -210,6 +214,10 @@ describe('SnackbarData', () => {
       vi.advanceTimersByTime(512)
       expect(data.isItem()).toBe(false)
       expect(emits).toHaveBeenCalledWith('hide', 'pausable', expect.objectContaining({ value: 'pausable' }))
+
+      // Late transitionend after fallback must NOT emit hide again
+      itemElement.dispatchEvent(new Event('transitionend'))
+      expect(emits).toHaveBeenCalledTimes(2)
     })
 
     it('should remove items synchronously when DOM element is absent and clear all items', () => {
@@ -252,6 +260,27 @@ describe('SnackbarData', () => {
       // Numeric 0 is preserved as 0 (not coerced to default)
       data.add({ value: 'zero-delay', delay: 0 })
       expect(data.getItemByValue('zero-delay')?.delay).toBe(0)
+
+      // props.delay = 0 and props.delay = -1 are respected when item.delay is omitted
+      const zeroPropsData = new SnackbarData(
+        { delay: 0 },
+        ref(container),
+        new DesignName('d1.snackbar'),
+        eventGetter
+      )
+      zeroPropsData.add({ value: 'props-zero' })
+      expect(zeroPropsData.getItemByValue('props-zero')?.delay).toBe(0)
+      zeroPropsData.onUnmounted()
+
+      const persistentPropsData = new SnackbarData(
+        { delay: -1 },
+        ref(container),
+        new DesignName('d1.snackbar'),
+        eventGetter
+      )
+      persistentPropsData.add({ value: 'props-persistent' })
+      expect(persistentPropsData.getItemByValue('props-persistent')?.delay).toBe(-1)
+      persistentPropsData.onUnmounted()
 
       // Negative delay (-1) emits show when visible, but never starts an auto-close timer
       const persistentElement = document.createElement('div')
@@ -347,6 +376,53 @@ describe('SnackbarData', () => {
       data.item.value = [{ value: '' }]
       data.clear()
       expect(data.item.value).toHaveLength(0)
+
+      // String '0' is preserved as a valid identifier (not treated as empty)
+      data.add({ value: '0', delay: -1 })
+      expect(data.getItemByValue('0')?.value).toBe('0')
+
+      // Flushing rAF with undefined element ref must not throw
+      expect(() => vi.advanceTimersByTime(0)).not.toThrow()
+      data.onUnmounted()
+    })
+
+    it('should ignore remove() for unknown IDs and strip stale resumableTimer when re-adding an emitted item', () => {
+      const container = document.createElement('div')
+      const { emits, eventGetter } = createEventFixture()
+      const data = new SnackbarData(
+        {},
+        ref(container),
+        new DesignName('d1.snackbar'),
+        eventGetter
+      )
+
+      data.remove('non-existent')
+      expect(emits).not.toHaveBeenCalled()
+
+      const itemElement = document.createElement('div')
+      itemElement.setAttribute('data-snackbar-item', 'reusable')
+      container.appendChild(itemElement)
+
+      data.add({ value: 'reusable', delay: 500 })
+      vi.advanceTimersByTime(0)
+      vi.advanceTimersByTime(756)
+      itemElement.dispatchEvent(new Event('transitionend'))
+
+      const hideCall = emits.mock.calls.find(call => call[0] === 'hide')
+      const emittedItem = hideCall?.[2] as SnackbarValue
+      expect(emittedItem?.resumableTimer).toBeDefined()
+
+      // Re-adding the emitted item must create a fresh ResumableTimer and auto-close again
+      emits.mockClear()
+      itemElement.classList.remove('d1-snackbar--hide')
+      data.add(emittedItem)
+      vi.advanceTimersByTime(0)
+      expect(data.getItemByValue('reusable')?.resumableTimer).not.toBe(emittedItem.resumableTimer)
+
+      vi.advanceTimersByTime(756)
+      expect(itemElement.classList.contains('d1-snackbar--hide')).toBe(true)
+      itemElement.dispatchEvent(new Event('transitionend'))
+      expect(data.isItem()).toBe(false)
     })
 
     it('should not mutate caller-supplied SnackbarValue object on add', () => {
@@ -522,6 +598,62 @@ describe('SnackbarData', () => {
       itemElement.dispatchEvent(new Event('transitionend'))
       expect(emits).toHaveBeenCalledTimes(1)
       expect(emits).toHaveBeenCalledWith('hide', 'early-dismiss', expect.objectContaining({ value: 'early-dismiss' }))
+    })
+
+    it('should ignore stale requestAnimationFrame callbacks when add() updates an item within the same frame', () => {
+      const container = document.createElement('div')
+      const { emits, eventGetter } = createEventFixture()
+      const data = new SnackbarData(
+        { delay: 5000 },
+        ref(container),
+        new DesignName('d1.snackbar'),
+        eventGetter
+      )
+
+      const saveElement = document.createElement('div')
+      saveElement.setAttribute('data-snackbar-item', 'save-op')
+      container.appendChild(saveElement)
+
+      // Update from timed notification to persistent notification within the same animation frame
+      data.add({ value: 'save-op', delay: 1000, data: { label: 'Saving...' } })
+      data.add({ value: 'save-op', delay: -1, data: { label: 'Save failed' } })
+
+      vi.advanceTimersByTime(0)
+
+      expect(emits).toHaveBeenCalledTimes(1)
+      expect(emits).toHaveBeenCalledWith('show', 'save-op', expect.objectContaining({
+        value: 'save-op',
+        delay: -1,
+        data: { label: 'Save failed' }
+      }))
+      expect(data.getItemByValue('save-op')?.resumableTimer).toBeUndefined()
+
+      // Must remain open indefinitely without stale 1000ms auto-close timer
+      vi.advanceTimersByTime(10_000)
+      expect(data.getItemByValue('save-op')).toBeDefined()
+      expect(saveElement.classList.contains('d1-snackbar--hide')).toBe(false)
+
+      // Updating from short delay (500ms) to longer delay (5000ms) in the same frame uses 5000ms only
+      emits.mockClear()
+      data.add({ value: 'save-op', delay: 500, data: { label: 'Step 1' } })
+      data.add({ value: 'save-op', delay: 5000, data: { label: 'Step 2' } })
+
+      vi.advanceTimersByTime(0)
+      expect(emits).toHaveBeenCalledTimes(1)
+      expect(emits).toHaveBeenCalledWith('show', 'save-op', expect.objectContaining({
+        value: 'save-op',
+        delay: 5000
+      }))
+
+      // Past old 500 + 256ms, still open
+      vi.advanceTimersByTime(1000)
+      expect(saveElement.classList.contains('d1-snackbar--hide')).toBe(false)
+
+      // At 5000 + 256ms total, closes cleanly
+      vi.advanceTimersByTime(4256)
+      expect(saveElement.classList.contains('d1-snackbar--hide')).toBe(true)
+
+      data.onUnmounted()
     })
   })
 })

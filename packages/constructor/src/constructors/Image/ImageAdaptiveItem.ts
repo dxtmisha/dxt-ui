@@ -98,38 +98,6 @@ export class ImageAdaptiveItem extends DesignLifecycleAbstract {
   /** Reactive DOM dimensions / Реактивные размеры DOM */
   protected readonly elementSize = ref<ImageSize>({ width: 0, height: 0 })
 
-  /** Callback after component mounting / Обработчик после монтирования компонента */
-  override readonly onMounted = (): void => {
-    this.stopWatch()
-    this.registerWatch(
-      watch(
-        () => [
-          this.is(),
-          this.width,
-          this.height,
-          this.group,
-          this.props.adaptiveAlways,
-          this.element.value,
-          (this.width || this.height) ? this.data().image.value : undefined
-        ] as const,
-        () => {
-          if (this.is()) {
-            this.add()
-          } else {
-            this.remove()
-          }
-        },
-        { immediate: true }
-      )
-    )
-  }
-
-  /** Callback after component unmounting / Обработчик после демонтирования компонента */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch()
-    this.remove()
-  }
-
   /**
    * Calculation of the base size of the image to determine how to scale the image.
    *
@@ -193,6 +161,38 @@ export class ImageAdaptiveItem extends DesignLifecycleAbstract {
     return 1
   })
 
+  /** Callback after component mounting / Обработчик после монтирования компонента */
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        () => [
+          this.is(),
+          this.width,
+          this.height,
+          this.group,
+          this.props.adaptiveAlways,
+          this.element.value,
+          (this.width || this.height) ? this.data().image.value : undefined
+        ] as const,
+        () => {
+          if (this.is()) {
+            this.add()
+          } else {
+            this.remove()
+          }
+        },
+        { immediate: true }
+      )
+    )
+  }
+
+  /** Callback after component unmounting / Обработчик после демонтирования компонента */
+  override readonly onUnmounted = (): void => {
+    this.stopWatch()
+    this.remove()
+  }
+
   /**
    * Is the element active for size alignment.
    *
@@ -204,8 +204,8 @@ export class ImageAdaptiveItem extends DesignLifecycleAbstract {
       ImageAdaptiveItem.is(this.props)
       && this.isMounted.value
       && (this.width || this.height)
+      && this.data().isImage()
     )
-    && this.data().isImage()
   }
 
   /**
@@ -360,7 +360,7 @@ export class ImageAdaptiveItem extends DesignLifecycleAbstract {
    * Добавляет элемент в адаптивную группу и инициализирует ленивое отслеживание и resize.
    * @returns instance of this class / экземпляр этого класса
    */
-  readonly add = (): this => {
+  add(): this {
     this.initLazy()
     this.initResize()
     this.setElementSize()
@@ -375,7 +375,7 @@ export class ImageAdaptiveItem extends DesignLifecycleAbstract {
    * Удаляет элемент из адаптивной группы и сбрасывает ленивое отслеживание и resize.
    * @returns instance of this class / экземпляр этого класса
    */
-  readonly remove = (): this => {
+  remove(): this {
     this.beyond = false
     this.setPercent(0, 0)
     this.resetLazy()
@@ -408,10 +408,7 @@ export class ImageAdaptiveItem extends DesignLifecycleAbstract {
     this.setElementSize()
     this.beyond = false
 
-    if (
-      this.element.value
-      && this.is()
-    ) {
+    if (this.is()) {
       this.beyond = Boolean(this.props.adaptiveAlways || this.lazy?.lazyItemStatus.value)
     }
 

@@ -201,9 +201,9 @@ export class ImageAdaptiveGroup {
     if (ImageCalculationList.isSize()) {
       this.objectsAdaptive.forEach((item) => {
         const element = item.getElement()
-        const calculation = ImageCalculationList.get(item.group)
 
         if (element) {
+          const calculation = ImageCalculationList.get(item.group)
           const width = calculation.width
           const height = calculation.height
           const offsetWidth = element.offsetWidth
@@ -232,16 +232,18 @@ export class ImageAdaptiveGroup {
       const element = item.getElement()
 
       if (element) {
+        const offsetWidth = element.offsetWidth
+        const offsetHeight = element.offsetHeight
         const calculation = ImageCalculationList.get(item.group)
           .makeWidth(item.width)
           .makeHeight(item.height)
 
-        if (element.offsetWidth > 0) {
-          calculation.makeOffsetWidth(element.offsetWidth)
+        if (offsetWidth > 0) {
+          calculation.makeOffsetWidth(offsetWidth)
         }
 
-        if (element.offsetHeight > 0) {
-          calculation.makeOffsetHeight(element.offsetHeight)
+        if (offsetHeight > 0) {
+          calculation.makeOffsetHeight(offsetHeight)
         }
       }
     })

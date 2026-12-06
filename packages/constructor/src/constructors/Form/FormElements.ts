@@ -59,15 +59,19 @@ export class FormElements {
 
     for (const element of this.item.value) {
       const value = this.getElementValue(element)
+      const hasPopulatedData = element.data !== undefined
+        && (element.data.value !== undefined || element.data.status === false)
 
       if (
-        element.data !== undefined
+        hasPopulatedData
         || !isNull(value)
         || !Object.hasOwn(data, element.name)
       ) {
-        data[element.name] = element.data ?? {
-          value
-        }
+        const nextData = element.data
+          ? (hasPopulatedData ? element.data : { ...element.data, value })
+          : { value }
+
+        this.setRecordValue(data, element.name, nextData)
       }
     }
 
@@ -110,7 +114,7 @@ export class FormElements {
       const value = this.getElementValue(element)
 
       if (!isNull(value)) {
-        values[element.name] = value
+        this.setRecordValue(values, element.name, value)
       }
     }
 
@@ -143,8 +147,10 @@ export class FormElements {
    * @returns current instance / текущий экземпляр
    */
   setValues(values: FormElementsValues): this {
-    for (const [name, value] of Object.entries(values)) {
-      this.set(name, value)
+    for (const element of this.item.value) {
+      if (Object.hasOwn(values, element.name)) {
+        this.setElementValue(element, values[element.name])
+      }
     }
 
     return this
@@ -161,7 +167,9 @@ export class FormElements {
    */
   setValuesAll(values: FormElementsValues): this {
     for (const element of this.item.value) {
-      const value = values[element.name]
+      const value = Object.hasOwn(values, element.name)
+        ? values[element.name]
+        : undefined
       const currentValue = isFunction(element.getValue)
         ? element.getValue()
         : undefined
@@ -218,13 +226,12 @@ export class FormElements {
    * @param id optional element identifier to exclude / опциональный идентификатор элемента для исключения
    * @returns current instance / текущий экземпляр
    */
-  readonly clearByName = (name: string, id?: string): this => {
+  clearByName(name: string, id?: string): this {
     for (const element of this.item.value) {
       if (
         element.name === name
         && (id === undefined || element.id !== id)
       ) {
-        element.data = undefined
         this.setElementValue(element, undefined)
       }
     }
@@ -297,5 +304,30 @@ export class FormElements {
     }
 
     return this
+  }
+
+  /**
+   * Assigns a key-value pair onto a plain result object while guarding against `'__proto__'` prototype mutation.
+   *
+   * Записывает пару ключ-значение в результирующий объект с защитой от мутации прототипа при ключе `'__proto__'`.
+   * @param record target plain object / целевой объект
+   * @param name property name / имя свойства
+   * @param value value to assign / записываемое значение
+   */
+  protected setRecordValue<T extends Record<string, unknown>>(
+    record: T,
+    name: string,
+    value: T[string]
+  ): void {
+    if (name === '__proto__') {
+      Object.defineProperty(record, name, {
+        value,
+        enumerable: true,
+        writable: true,
+        configurable: true
+      })
+    } else {
+      (record as Record<string, unknown>)[name] = value
+    }
   }
 }

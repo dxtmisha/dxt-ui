@@ -70,7 +70,7 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
    * @param text raw input text / исходный текст ввода
    * @returns array of validated characters / массив проверенных символов
    */
-  readonly getValue = (text?: string): string[] => {
+  readonly getValue = (text?: string | number | null): string[] => {
     const match = this.getProps().match
 
     if (match) {
@@ -93,7 +93,7 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
    * Групповое обновление значений элементов.
    * @param value new code string / новая строка кода
    */
-  readonly update = (value: string): void => {
+  readonly update = (value?: string | number | null): void => {
     const values = this.getValue(value)
 
     this.items.value.forEach((item, index) => item.set(values[index] ?? ''))
@@ -107,7 +107,7 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
    *
    * Обновляет tabindex элементов.
    */
-  readonly updateTabindex = (): void => {
+  updateTabindex(): void {
     let hasEmpty = false
 
     this.items.value.forEach((item) => {
@@ -137,7 +137,7 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
    *
    * Сбрасывает значения всех элементов кода.
    */
-  readonly resetValue = (): void => {
+  resetValue(): void {
     this.update('')
     this.onInput()
   }
@@ -153,12 +153,12 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
     if (itemsLength > 0) {
       for (const item of this.items.value) {
         if (!isFilled(item.getValue(), true)) {
-          item.focusInput?.()
+          item.focusInput()
           return
         }
       }
 
-      this.items.value[itemsLength - 1]?.focusInput?.()
+      this.items.value[itemsLength - 1]?.focusInput()
     }
   }
 
@@ -176,7 +176,7 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
         || isCleared
       ) {
         isCleared = true
-        item.set(this.items.value[index + 1]?.getValue() || '')
+        item.set(this.items.value[index + 1]?.getValue() ?? '')
       }
     })
 
@@ -222,7 +222,7 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
 
     this.items.value.forEach((item) => {
       if (
-        valueIndex in values
+        valueIndex < values.length
         && (
           item.index === index
           || isMatched
@@ -235,6 +235,15 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
 
     this.onInput()
     this.focus()
+  }
+
+  /**
+   * Clears collected item references on component unmount.
+   *
+   * Очищает собранные ссылки элементов при размонтировании компонента.
+   */
+  override readonly onUnmounted = (): void => {
+    this.reset()
   }
 
   /**

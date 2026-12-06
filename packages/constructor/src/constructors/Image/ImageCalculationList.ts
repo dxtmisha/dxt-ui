@@ -7,15 +7,19 @@ import { ImageCalculation } from './ImageCalculation'
 const SERVER_STORAGE_KEY_CALCULATION = '__ui:image-calculation-list__'
 
 /**
- * Class for managing all ImageCalculation objects.
+ * Static manager for all ImageCalculation objects across image groups.
+ * Stores group instances in request-isolated ServerStorage and provides lazy retrieval,
+ * aggregate size checks, and batch resets.
  *
- * Класс для управления всеми объектами ImageCalculation.
+ * Статический менеджер для управления всеми объектами ImageCalculation по группам изображений.
+ * Хранит экземпляры групп в изолированном на уровне запроса ServerStorage и обеспечивает
+ * ленивое получение, общую проверку наличия размеров и массовый сброс параметров.
  */
 export class ImageCalculationList {
   /**
-   * Checks if the group has elements with sizes. It is used to check if there is data for work.
+   * Checks if at least one group has elements with sizes. It is used to check if there is data for work.
    *
-   * Проверяет, есть ли у группы элементы с размерами. Используется для проверки, есть ли данные для работы.
+   * Проверяет, есть ли хотя бы у одной группы элементы с размерами. Используется для проверки, есть ли данные для работы.
    * @returns true if sizes are present / true, если размеры присутствуют
    */
   static isSize(): boolean {
@@ -30,7 +34,7 @@ export class ImageCalculationList {
    * @returns ImageCalculation instance / экземпляр ImageCalculation
    */
   static get(name: string): ImageCalculation {
-    return this.find(name) || this.init(name)
+    return this.find(name) ?? this.init(name)
   }
 
   /**

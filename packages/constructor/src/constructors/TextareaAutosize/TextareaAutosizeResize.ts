@@ -64,7 +64,7 @@ export class TextareaAutosizeResize extends DesignLifecycleAbstract {
    *
    * Синхронизирует ширину и внутренние отступы элемента-клона с элементом textarea.
    */
-  readonly updateSize = (): void => {
+  updateSize(): void {
     if (this.isElements()) {
       const style = getComputedStyle(this.element.value)
       const styleClone = this.clone.value.style
@@ -161,7 +161,7 @@ export class TextareaAutosizeResize extends DesignLifecycleAbstract {
    *
    * Обновляет высоту элемента textarea на основе высоты элемента-клона.
    */
-  protected readonly updateHeight = (): void => {
+  protected updateHeight(): void {
     if (this.isElements()) {
       this.element.value.style.height = `${this.clone.value.offsetHeight}px`
     }

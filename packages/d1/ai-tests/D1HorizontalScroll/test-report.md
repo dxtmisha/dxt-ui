@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1HorizontalScroll`](../../src/components/Ui/HorizontalScroll), [`HorizontalScroll`](../../../constructor/src/constructors/HorizontalScroll), [`ScrollToXInclude.ts`](../../../constructor/src/classes/ScrollToXInclude.ts), [`DemoHorizontalScrollPage.vue`](../../../demo/src/pages/components/DemoHorizontalScrollPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-horizontal-scroll`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T11:15:51Z`
+- **Дата тестирования (UTC):** `2026-12-06T11:00:00Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `10 / 10` (`100%`)
 - **Итог:** **10 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 10 тест-кейсов пройдены успешно: подтверждены grid-раскладка с горизонтальной прокруткой, варианты `align` и `bleed`, полиморфные теги (`section`, `nav`, `ul`), программная прокрутка `expose.toSelected()` (`scrollLeft: 1213`), узкий контейнер (`258 === 258`), отсутствие переполнения на всех 4 вьюпортах и чистота консоли.
@@ -62,3 +62,4 @@
 1. **Изоляция стенда и прокрутка колеса мыши в Headless Chrome:** В headless-окружении синтетическое событие `page.mouse.wheel` на контейнере с `scroll-snap-type: x mandatory` намеренно игнорируется хелпером `ScrollToXInclude` (`isNotScrollSnap()` возвращает `false`), что соответствует проектной логике для сохранения нативного `scroll-snap`.
 2. **Адаптивность и границы контейнера:** Во всех проверенных брейкпоинтах от `1440px` до `320px` компонент удерживает переполнение строго внутри собственной области прокрутки, не растягивая страницу.
 3. **Чистота рантайма:** Внедрение `DesignLogicAbstract` и отмена `requestAnimationFrame` в `onUnmounted` обеспечили 0 предупреждений Vue и 0 ошибок при `v-if` перемонтировании.
+4. **Повторная визуальная верификация (2026-12-06):** подтверждён рефакторинг `HorizontalScroll.ts` (`expose.toSelected()` прокручивает до `scrollLeft: 1240`, `scroll-snap-type: x mandatory` корректно распознаётся `ScrollToXInclude`, полиморфные теги `SECTION`/`NAV`/`UL`, тёмная тема, `v-if` цикл), `overflowX: false` и `0` ошибок.

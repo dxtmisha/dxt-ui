@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1DraggableWrapper`](../../src/components/Ui/DraggableWrapper), [`DraggableWrapper`](../../../constructor/src/constructors/DraggableWrapper), [`DemoDraggableWrapperPage.vue`](../../../demo/src/pages/components/DemoDraggableWrapperPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-draggable-wrapper`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-12-03T15:16:54Z`
+- **Дата тестирования (UTC):** `2026-12-06T11:00:00Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `21 / 21` (`100%`)
 - **Итог:** **21 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — `D1DraggableWrapper` успешно прошёл все визуальные, интерактивные, граничные, адаптивные, A11y и runtime-проверки (SSR `HTTP 200`, drag & drop и `expose.toNewPosition()` -> `Beta, Gamma, Delta, Alpha`, `0` переполнений на `320px`–`1440px` и в узких карточках `218 === 218`, `0` ошибок консоли).
@@ -73,3 +73,4 @@
 1. **Полнота drag & drop и `expose`-контракта:** Одиночная сортировка (`640ms`, `0`, `'150'`), ручка `classClick`, кастомный `classesSquare` (массив и строка), мультиперетаскивание стопки, дроп-зоны `Zone A <-> Zone B` и программный `expose.toNewPosition()` (`Beta, Gamma, Delta, Alpha`) работают стабильно без остаточных классов на `document.body`.
 2. **Эргономика API мультивыбора:** Как и ранее, рекомендуется экспортировать `classSelected` в `DraggableWrapperClassesData.getControl()`, чтобы потребителям не приходилось указывать `.d1-draggableWrapper__item--selected` вручную.
 3. **Адаптивность и чистота рантайма:** Узкие карточки (`218 === 218`), пустой/одиночный списки, SSR `HTTP 200`, `v-if` lifecycle и все вьюпорты `320px`–`1440px` пройдены с нулевым горизонтальным скроллом и чистой консолью.
+4. **Повторная визуальная верификация (2026-12-06):** подтверждена миграция `DraggableWrapperDelay.ts` на `DesignLifecycleDelayAbstract` (короткий клик `100ms < 640ms` не двигает карточки; удержание `750ms` + drag переставляет DOM и обновляет `Current Order: Item 2, Item 3, Item 1, Item 4, Item 5` с `Last Event: position` после `EMIT_DELAY = 240ms`; `delay=0` переставляет `fast-1..3`), `overflowX: false` и `0` ошибок.

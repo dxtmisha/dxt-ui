@@ -29,7 +29,7 @@ export class FormValue extends DesignLifecycleAbstract {
   }
 
   /** Cached initial form values / Закешированные исходные значения формы */
-  protected cache: FormElementsValues = {}
+  protected readonly cache: FormElementsValues = {}
 
   /**
    * Constructor for FormValue.
@@ -59,7 +59,7 @@ export class FormValue extends DesignLifecycleAbstract {
    * Возвращает текущий объект со значениями элементов формы, где ключами являются имена элементов.
    * @returns object with name to value mapping / объект сопоставления имени и значения
    */
-  readonly get = (): FormElementsValues => {
+  get(): FormElementsValues {
     if (this.props.native) {
       return this.native().getValues()
     }

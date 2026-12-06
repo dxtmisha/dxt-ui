@@ -57,39 +57,6 @@ export class HorizontalScroll extends DesignLogicAbstract<
   protected isUnmounted = false
 
   /**
-   * Executes post-mount scroll alignment to the selected element.
-   *
-   * Выполняет выравнивание прокрутки к выбранному элементу после монтирования.
-   */
-  protected override readonly onMounted = async (): Promise<void> => {
-    await nextTick()
-
-    if (!this.isUnmounted && isDomRuntime()) {
-      this.animationFrameId = requestAnimationFrame(() => {
-        this.animationFrameId = undefined
-        this.toSelected()
-      })
-    }
-  }
-
-  /**
-   * Cancels any scheduled scroll animation frame on unmount.
-   *
-   * Отменяет запланированный кадр анимации прокрутки при размонтировании.
-   */
-  protected override readonly onUnmounted = (): void => {
-    this.isUnmounted = true
-
-    if (
-      this.animationFrameId !== undefined
-      && isDomRuntime()
-    ) {
-      cancelAnimationFrame(this.animationFrameId)
-      this.animationFrameId = undefined
-    }
-  }
-
-  /**
    * Constructor for HorizontalScroll.
    *
    * Конструктор для HorizontalScroll.
@@ -140,7 +107,7 @@ export class HorizontalScroll extends DesignLogicAbstract<
   get expose(): HorizontalScrollExpose {
     return {
       getElement: () => this.element.value,
-      toSelected: () => this.toSelected()
+      toSelected: this.toSelected
     }
   }
 
@@ -151,11 +118,13 @@ export class HorizontalScroll extends DesignLogicAbstract<
    * @returns slot control data / данные управления слотом
    */
   get slotData(): HorizontalScrollControlItem {
+    const classItem = this.naming.getSubClass('item')
+
     return {
-      classItem: this.naming.getSubClass('item'),
+      classItem,
       classItemSelected: this.naming.getSubClass('item--selected'),
       binds: {
-        class: this.naming.getSubClass('item')
+        class: classItem
       }
     }
   }
@@ -167,7 +136,7 @@ export class HorizontalScroll extends DesignLogicAbstract<
    * @returns tag name / название тега
    */
   get tag(): string {
-    return this.props.tag ?? 'div'
+    return this.props.tag || 'div'
   }
 
   /**
@@ -180,6 +149,42 @@ export class HorizontalScroll extends DesignLogicAbstract<
     return this.element.value?.querySelector<HTMLElement>(
       `.${this.slotData.classItemSelected}`
     ) ?? undefined
+  }
+
+  /**
+   * Executes post-mount scroll alignment to the selected element.
+   *
+   * Выполняет выравнивание прокрутки к выбранному элементу после монтирования.
+   */
+  protected override readonly onMounted = async (): Promise<void> => {
+    await nextTick()
+
+    if (!this.isUnmounted && isDomRuntime()) {
+      this.animationFrameId = requestAnimationFrame(() => {
+        this.animationFrameId = undefined
+
+        if (!this.isUnmounted) {
+          this.toSelected()
+        }
+      })
+    }
+  }
+
+  /**
+   * Cancels any scheduled scroll animation frame on unmount.
+   *
+   * Отменяет запланированный кадр анимации прокрутки при размонтировании.
+   */
+  protected override readonly onUnmounted = (): void => {
+    this.isUnmounted = true
+
+    if (
+      this.animationFrameId !== undefined
+      && isDomRuntime()
+    ) {
+      cancelAnimationFrame(this.animationFrameId)
+      this.animationFrameId = undefined
+    }
   }
 
   /**

@@ -59,7 +59,7 @@ export class MaskScroll extends DesignLifecycleAbstract {
    * Синхронизирует горизонтальную прокрутку слоя отображения символов с элементом ввода.
    * @param withFrame schedule additional sync on the next animation frame / запланировать дополнительную синхронизацию на следующем кадре анимации
    */
-  readonly sync = (withFrame?: boolean): void => {
+  sync(withFrame?: boolean): void {
     const applyScroll = (): void => {
       const input = this.element.value
       const view = this.elementView.value

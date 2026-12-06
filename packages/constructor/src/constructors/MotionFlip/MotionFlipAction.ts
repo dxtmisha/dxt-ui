@@ -16,8 +16,10 @@ const MOTION_FLIP_RESET_TIMEOUT_MS = 1024
 
 /**
  * Class for managing FLIP animation actions and updates.
+ * Coordinates two-frame layout transitions (`freeze` -> `go`), transition-end resets, fallback timeout cleanup, and unmount disposal.
  *
  * Класс для управления действиями и обновлениями FLIP анимации.
+ * Координирует двухкадровые переходы макета (`freeze` -> `go`), сброс по окончании перехода, запасной таймаут и очистку при размонтировании.
  */
 export class MotionFlipAction extends DesignLifecycleAbstract {
   /** Timeout timer ID for fallback animation cleanup / ID таймера ожидания для запасного завершения анимации */
@@ -48,7 +50,9 @@ export class MotionFlipAction extends DesignLifecycleAbstract {
    * Проверяет, доступен ли элемент и включена ли анимация.
    * @returns true if animation is enabled and element exists / true, если анимация включена и элемент существует
    */
-  readonly isEnable = (): boolean => !this.props.disabled && this.elementManager().isEnable()
+  isEnable(): boolean {
+    return !this.props.disabled && this.elementManager().isEnable()
+  }
 
   /**
    * FLIP update animation handler.

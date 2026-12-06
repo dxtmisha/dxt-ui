@@ -7,8 +7,12 @@ import type { InputSearchProps } from './props'
 
 /**
  * Class for managing search input queries, debouncing, and search lifecycle.
+ * Coordinates debounce timers, minimum query length checks, draft text preservation during re-renders,
+ * immediate flushing on Enter or change events, and automatic cleanup on unmount.
  *
  * Класс для управления поисковыми запросами ввода, задержкой debounce и жизненным циклом поиска.
+ * Координирует таймеры debounce, проверку минимальной длины запроса, сохранение черновика текста при перерендерах,
+ * немедленный сброс по нажатию Enter или событию change, а также автоматическую очистку при размонтировании.
  */
 export class InputSearchQuery extends DesignLifecycleAbstract {
   /** Search debounce loading status / Статус ожидания задержки поиска */
@@ -21,7 +25,7 @@ export class InputSearchQuery extends DesignLifecycleAbstract {
   protected timer: ReturnType<typeof setTimeout> | undefined = undefined
 
   /** Cached input event / Кэшированное событие ввода */
-  protected eventItem?: InputEvent = undefined
+  protected eventItem?: InputEvent | Event = undefined
 
   /** Cached input data / Кэшированные данные ввода */
   protected data?: Record<string, unknown> = undefined
@@ -38,15 +42,6 @@ export class InputSearchQuery extends DesignLifecycleAbstract {
     protected readonly event: () => FieldEventInclude
   ) {
     super()
-  }
-
-  /**
-   * Cleans up active timers when the component unmounts.
-   *
-   * Очищает активные таймеры при размонтировании компонента.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopTimer()
   }
 
   /**
@@ -82,10 +77,14 @@ export class InputSearchQuery extends DesignLifecycleAbstract {
    * @param data object with custom data / объект с пользовательскими данными
    */
   readonly onInput = (
-    event: InputEvent,
+    event: InputEvent | Event,
     data?: Record<string, unknown>
   ): void => {
     this.stopTimer()
+
+    if (!this.event().isEnabled()) {
+      return
+    }
 
     const value = this.getValue(event, data)
     const min = this.getMinQuery()
@@ -128,11 +127,20 @@ export class InputSearchQuery extends DesignLifecycleAbstract {
   }
 
   /**
+   * Cleans up active timers when the component unmounts.
+   *
+   * Очищает активные таймеры при размонтировании компонента.
+   */
+  override readonly onUnmounted = (): void => {
+    this.stopTimer()
+  }
+
+  /**
    * Stops the active search delay timer and clears cached event data.
    *
    * Остановка активного таймера задержки поиска и очистка кэшированных данных события.
    */
-  readonly stopTimer = (): void => {
+  stopTimer(): void {
     if (this.timer !== undefined) {
       clearTimeout(this.timer)
       this.timer = undefined
@@ -150,7 +158,9 @@ export class InputSearchQuery extends DesignLifecycleAbstract {
    * @returns debounce delay in milliseconds / задержка debounce в миллисекундах
    */
   protected getDelay(): number {
-    return Number(this.props.delay ?? 0)
+    const delay = Number(this.props.delay ?? 0)
+
+    return Number.isFinite(delay) && delay > 0 ? delay : 0
   }
 
   /**
@@ -160,7 +170,9 @@ export class InputSearchQuery extends DesignLifecycleAbstract {
    * @returns minimum query length / минимальная длина запроса
    */
   protected getMinQuery(): number {
-    return Number(this.props.minQuery ?? 0)
+    const minQuery = Number(this.props.minQuery ?? 0)
+
+    return Number.isFinite(minQuery) && minQuery > 0 ? minQuery : 0
   }
 
   /**
@@ -172,10 +184,10 @@ export class InputSearchQuery extends DesignLifecycleAbstract {
    * @returns extracted string value / извлеченное строковое значение
    */
   protected getValue(
-    event?: InputEvent,
+    event?: InputEvent | Event,
     data?: Record<string, unknown>
   ): string {
-    return String(data?.value ?? (event?.target as HTMLInputElement)?.value ?? '')
+    return String(data?.value ?? (event?.target as HTMLInputElement | null)?.value ?? '')
   }
 
   /**

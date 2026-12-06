@@ -78,10 +78,10 @@ export class ClockDialSelect {
    * @param clientY vertical client coordinate / вертикальная координата клиента
    * @returns selected clock dial mark item or null / выбранный элемент метки циферблата или null
    */
-  readonly selectByCoordinates = (
+  selectByCoordinates(
     clientX: number,
     clientY: number
-  ): ClockDialMarkItem | null => {
+  ): ClockDialMarkItem | null {
     if (
       !this.enabled().isEnabled
       || this.props.clock

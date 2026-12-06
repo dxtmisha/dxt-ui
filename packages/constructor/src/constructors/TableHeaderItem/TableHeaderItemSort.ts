@@ -120,7 +120,7 @@ export class TableHeaderItemSort {
    * Возвращает дополнительные свойства для включения компонента чипа.
    * @returns extra chip properties object / объект дополнительных свойств чипа
    */
-  readonly chipExtra = (): Partial<ConstrBind<ChipPropsBasic>> => {
+  chipExtra(): Partial<ConstrBind<ChipPropsBasic>> {
     if (this.isSorted()) {
       return {
         icon: {
@@ -142,7 +142,7 @@ export class TableHeaderItemSort {
   /**
    * Triggers sorting action: emits sort event with next direction in 3-state cycle.
    *
-   * Запускает действие сортировки: вызывает событие sort со следующим направлением в 3-состоятельном цикле.
+   * Запускает действие сортировки: вызывает событие sort со следующим направлением в цикле из 3 состояний.
    */
   readonly onSort = (): void => {
     const dir = this.getNextDir()
@@ -156,7 +156,7 @@ export class TableHeaderItemSort {
   /**
    * Returns next sorting direction in 3-state cycle (asc -> desc -> undefined -> asc).
    *
-   * Возвращает следующее направление сортировки в 3-состоятельном цикле (asc -> desc -> undefined -> asc).
+   * Возвращает следующее направление сортировки в цикле из 3 состояний (asc -> desc -> undefined -> asc).
    * @returns next sorting direction or undefined / следующее направление сортировки или undefined
    */
   protected getNextDir(): SortDir | undefined {

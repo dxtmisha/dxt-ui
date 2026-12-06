@@ -1,6 +1,6 @@
 // ai-none
 
-import { DesignLifecycleAbstract, isString } from '@dxtmisha/functional'
+import { DesignLifecycleDelayAbstract, isString } from '@dxtmisha/functional'
 import type { DraggableWrapperProps } from './props'
 
 /** Default drag start delay in milliseconds / Задержка начала перетаскивания по умолчанию в миллисекундах */
@@ -8,13 +8,14 @@ const DEFAULT_DELAY = 640
 
 /**
  * Helper class for managing the start delay timeout of draggable sorting.
+ * Extends `DesignLifecycleDelayAbstract` to resolve `props.delay` with fallback to `DEFAULT_DELAY`
+ * and ensure automatic timer cancellation on unmount.
  *
  * Вспомогательный класс для управления таймером задержки начала перетаскивания.
+ * Наследует `DesignLifecycleDelayAbstract`, вычисляет задержку из `props.delay` с откатом к `DEFAULT_DELAY`
+ * и гарантирует автоматическую отмену таймера при размонтировании.
  */
-export class DraggableWrapperDelay extends DesignLifecycleAbstract {
-  /** Active delay timeout timer / Активный таймер задержки */
-  protected timeout?: ReturnType<typeof setTimeout>
-
+export class DraggableWrapperDelay extends DesignLifecycleDelayAbstract {
   /**
    * Constructor.
    *
@@ -40,16 +41,21 @@ export class DraggableWrapperDelay extends DesignLifecycleAbstract {
    */
   get delay(): number {
     const value = this.props.delay
+    let parsed: number | undefined
 
-    if (
-      value === undefined
-      || (isString(value) && value.trim() === '')
-    ) {
-      return DEFAULT_DELAY
+    if (typeof value === 'number') {
+      parsed = value
+    } else if (isString(value)) {
+      const trimmed = value.trim()
+
+      if (trimmed !== '') {
+        parsed = Number(trimmed)
+      }
     }
 
-    const parsed = Number(value)
-    return Number.isFinite(parsed) && parsed >= 0 ? parsed : DEFAULT_DELAY
+    return parsed !== undefined && Number.isFinite(parsed) && parsed >= 0
+      ? parsed
+      : DEFAULT_DELAY
   }
 
   /**
@@ -59,7 +65,7 @@ export class DraggableWrapperDelay extends DesignLifecycleAbstract {
    * @returns check result / результат проверки
    */
   is(): boolean {
-    return this.timeout !== undefined
+    return this.hasTimeout()
   }
 
   /**
@@ -69,11 +75,7 @@ export class DraggableWrapperDelay extends DesignLifecycleAbstract {
    * @param callback function to execute after the delay / функция для выполнения после задержки
    */
   start(callback: () => void): void {
-    this.stop()
-    this.timeout = setTimeout(() => {
-      this.timeout = undefined
-      callback()
-    }, this.delay)
+    this.startTimeout(callback, this.delay)
   }
 
   /**
@@ -83,9 +85,8 @@ export class DraggableWrapperDelay extends DesignLifecycleAbstract {
    * @returns true if an active timer was stopped / true, если активный таймер был остановлен
    */
   stop(): boolean {
-    if (this.timeout !== undefined) {
-      clearTimeout(this.timeout)
-      this.timeout = undefined
+    if (this.hasTimeout()) {
+      this.stopTimeout()
 
       return true
     }

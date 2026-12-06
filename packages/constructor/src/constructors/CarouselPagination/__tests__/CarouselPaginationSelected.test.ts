@@ -11,6 +11,7 @@ import type { CarouselPaginationEmits } from '../types'
 describe('CarouselPaginationSelected', () => {
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.useRealTimers()
   })
 
   const createInstance = (
@@ -40,6 +41,9 @@ describe('CarouselPaginationSelected', () => {
       expectTypeOf(selected.get()).toEqualTypeOf<number>()
       expectTypeOf(selected.total.value).toEqualTypeOf<number>()
       expectTypeOf(selected.item.value).toEqualTypeOf<number>()
+      expectTypeOf(selected.set).toEqualTypeOf<(index: number | string) => void>()
+      expectTypeOf(selected.next).toEqualTypeOf<() => void>()
+      expectTypeOf(selected.previous).toEqualTypeOf<() => void>()
 
       expect(selected.total.value).toBe(5)
 
@@ -242,7 +246,49 @@ describe('CarouselPaginationSelected', () => {
       expect(selected.get()).toBe(2)
     })
 
-    it('should isolate state between separate instances', () => {
+    it('should operate safely without optional model and emits callbacks and handle stopAll when unmounted', () => {
+      const props = reactive<CarouselPaginationProps>({ count: 4 })
+      const selected = new CarouselPaginationSelected(props)
+
+      expect(selected.get()).toBe(1)
+      selected.set(3)
+      expect(selected.get()).toBe(3)
+
+      selected.next()
+      expect(selected.get()).toBe(4)
+
+      selected.previous()
+      expect(selected.get()).toBe(3)
+
+      // Calling stopAll without prior onMounted should be a safe no-op
+      expect(() => selected.stopAll()).not.toThrow()
+    })
+
+    it('should not emit events when calling set while total is 0 or fractional below 1', () => {
+      const { selected, props, emits } = createInstance({ count: 0.9, selected: 3 })
+
+      expect(selected.total.value).toBe(0)
+      expect(selected.get()).toBe(1)
+
+      selected.set(3)
+      expect(selected.get()).toBe(1)
+      expect(emits).not.toHaveBeenCalled()
+
+      selected.next()
+      selected.previous()
+      expect(selected.get()).toBe(1)
+      expect(emits).not.toHaveBeenCalled()
+
+      props.count = 3
+      selected.set('  2  ')
+      expect(selected.get()).toBe(2)
+      expect(emits).toHaveBeenCalledWith('change', 2)
+    })
+
+    it('should clamp initial selected exceeding count and isolate state between separate instances', () => {
+      const clamped = createInstance({ count: 3, selected: 10 })
+      expect(clamped.selected.get()).toBe(3)
+
       const first = createInstance({ count: 5, selected: 2 })
       const second = createInstance({ count: 5, selected: 4 })
 

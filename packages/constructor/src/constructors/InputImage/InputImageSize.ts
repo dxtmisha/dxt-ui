@@ -1,5 +1,10 @@
 import { ref, watch } from 'vue'
-import { DesignLifecycleAbstract, isObject } from '@dxtmisha/functional'
+import {
+  DesignLifecycleAbstract,
+  isDomRuntime,
+  isNull,
+  isObject
+} from '@dxtmisha/functional'
 
 import { ImageFile } from '../Image'
 
@@ -13,12 +18,6 @@ import type { InputImageProps } from './props'
  * Класс для управления вычислением размера изображения и его состоянием в InputImage.
  */
 export class InputImageSize extends DesignLifecycleAbstract {
-  /** Reactive current image file size in bytes / Реактивный текущий размер файла изображения в байтах */
-  readonly fileSize = ref<number | undefined>()
-
-  /** Reactive current image size (max dimension) / Реактивный текущий размер изображения (максимальное измерение) */
-  readonly item = ref<number | undefined>()
-
   /** Monotonic token to prevent stale async size updates / Монотонный токен для защиты от устаревших асинхронных обновлений размера */
   private updateToken = 0
 
@@ -36,34 +35,11 @@ export class InputImageSize extends DesignLifecycleAbstract {
     super()
   }
 
-  /**
-   * Sets up reactive watchers and runs initial size calculation after mount.
-   *
-   * Настраивает реактивные наблюдатели и запускает начальное вычисление размера после монтирования.
-   */
-  override readonly onMounted = (): void => {
-    this.stopWatch()
-    this.registerWatch(
-      watch(
-        [
-          () => this.files().src,
-          () => this.files().file.value
-        ],
-        this.update
-      )
-    )
-    void this.update()
-  }
+  /** Reactive current image file size in bytes / Реактивный текущий размер файла изображения в байтах */
+  readonly fileSize = ref<number | undefined>()
 
-  /**
-   * Stops reactive watchers and invalidates pending async updates on unmount.
-   *
-   * Останавливает реактивные наблюдатели и отменяет ожидающие асинхронные обновления при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch()
-    this.updateToken += 1
-  }
+  /** Reactive current image size (max dimension) / Реактивный текущий размер изображения (максимальное измерение) */
+  readonly item = ref<number | undefined>()
 
   /**
    * Checks whether the counter should be displayed.
@@ -76,15 +52,15 @@ export class InputImageSize extends DesignLifecycleAbstract {
       case 'hide':
         return false
       case 'pixel':
-        return Boolean(this.props.maxPixel || this.get())
+        return Boolean(this.props.maxPixel) || !isNull(this.get())
       case 'size':
-        return Boolean(this.props.maxFileSize || this.getFileSize())
+        return Boolean(this.props.maxFileSize) || !isNull(this.getFileSize())
       default:
         if (this.isFileSize()) {
-          return Boolean(this.props.maxFileSize || this.getFileSize())
+          return Boolean(this.props.maxFileSize) || !isNull(this.getFileSize())
         }
 
-        return Boolean(this.props.maxPixel || this.get() || this.getFileSize())
+        return Boolean(this.props.maxPixel) || !isNull(this.get()) || !isNull(this.getFileSize())
     }
   }
 
@@ -140,11 +116,13 @@ export class InputImageSize extends DesignLifecycleAbstract {
    * Возвращает дополнительные свойства для метки поля и счетчика.
    * @returns object with counter data / объект с данными счетчика
    */
-  readonly getExtra = (): FieldCounterPropsInclude => ({
-    counter: this.getCounter(),
-    maxlength: this.getMaxlength(),
-    counterShow: this.isCounter()
-  })
+  getExtra(): FieldCounterPropsInclude {
+    return {
+      counter: this.getCounter(),
+      maxlength: this.getMaxlength(),
+      counterShow: this.isCounter()
+    }
+  }
 
   /**
    * Returns current image file size in bytes.
@@ -186,7 +164,7 @@ export class InputImageSize extends DesignLifecycleAbstract {
    * @param data array of image source and file object / массив источника изображения и объекта файла
    */
   readonly update = async (
-    data?: [string | undefined, File | undefined]
+    data?: readonly [string | undefined, File | undefined]
   ): Promise<void> => {
     const token = ++this.updateToken
     const files = this.files()
@@ -194,6 +172,35 @@ export class InputImageSize extends DesignLifecycleAbstract {
 
     this.setFileSize(src, file)
     await this.setSize(src, token)
+  }
+
+  /**
+   * Sets up reactive watchers and runs initial size calculation after mount.
+   *
+   * Настраивает реактивные наблюдатели и запускает начальное вычисление размера после монтирования.
+   */
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        [
+          () => this.files().src,
+          () => this.files().file.value
+        ],
+        this.update
+      )
+    )
+    void this.update()
+  }
+
+  /**
+   * Stops reactive watchers and invalidates pending async updates on unmount.
+   *
+   * Останавливает реактивные наблюдатели и отменяет ожидающие асинхронные обновления при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.stopWatch()
+    this.updateToken += 1
   }
 
   /**
@@ -210,12 +217,17 @@ export class InputImageSize extends DesignLifecycleAbstract {
     }
 
     if (src?.startsWith('data:')) {
-      const base64 = src.split(',')[1]
+      const commaIndex = src.indexOf(',')
 
-      if (base64) {
-        const padding = (base64.endsWith('==') ? 2 : (base64.endsWith('=') ? 1 : 0))
-        this.fileSize.value = Math.max(0, Math.floor((base64.length * 3) / 4) - padding)
-        return
+      if (commaIndex !== -1) {
+        const header = src.slice(0, commaIndex).toLowerCase()
+        const payload = src.slice(commaIndex + 1)
+
+        if (payload && header.includes(';base64')) {
+          const padding = (payload.endsWith('==') ? 2 : (payload.endsWith('=') ? 1 : 0))
+          this.fileSize.value = Math.max(0, Math.floor((payload.length * 3) / 4) - padding)
+          return
+        }
       }
     }
 
@@ -230,20 +242,24 @@ export class InputImageSize extends DesignLifecycleAbstract {
    * @param token update token / токен обновления
    */
   protected async setSize(src?: string, token: number = this.updateToken): Promise<void> {
-    if (src) {
-      const item = await ImageFile.createImage(src)
+    if (src && isDomRuntime()) {
+      try {
+        const item = await ImageFile.createImage(src)
 
-      if (token !== this.updateToken) {
-        return
-      }
+        if (token !== this.updateToken) {
+          return
+        }
 
-      if (
-        isObject(item)
-        && 'width' in item
-        && 'height' in item
-      ) {
-        this.item.value = Math.max(item.width, item.height)
-        return
+        if (
+          isObject(item)
+          && 'width' in item
+          && 'height' in item
+        ) {
+          this.item.value = Math.max(item.width, item.height)
+          return
+        }
+      } catch {
+        // ErrorCenter is notified inside ImageFile.createImage; reset item below
       }
     }
 

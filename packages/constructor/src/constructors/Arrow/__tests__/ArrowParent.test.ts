@@ -269,6 +269,44 @@ describe('ArrowParent', () => {
     scope.stop()
   })
 
+  it('should clear data-arrow before reading getComputedStyle when re-running make() on the same parent', async () => {
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((targetElement: Element) => {
+      if (targetElement === parentElement) {
+        return {
+          backgroundColor: 'rgb(255, 0, 0)',
+          borderWidth: '2px',
+          borderColor: (targetElement as HTMLElement).dataset.arrow === 'border'
+            ? 'rgba(0, 0, 0, 0)'
+            : 'rgb(0, 255, 0)',
+          borderRadius: '8px'
+        } as CSSStyleDeclaration
+      }
+      return {} as CSSStyleDeclaration
+    })
+
+    const scope = effectScope()
+    const elementRef = ref<HTMLElement | undefined>(element)
+    const parent = scope.run(() => new ArrowParent(elementRef, new DesignName('my.arrow'), () => mockElementItem))!
+    parent.onMounted()
+
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    expect(parent.borderColor).toBe('rgb(0, 255, 0)')
+    expect(parentElement.dataset.arrow).toBe('border')
+
+    const siblingElement = document.createElement('div')
+    parentElement.appendChild(siblingElement)
+    elementRef.value = siblingElement
+    await nextTick()
+    await new Promise(resolve => requestAnimationFrame(resolve))
+
+    expect(parent.borderColor).toBe('rgb(0, 255, 0)')
+    expect(parent.isBorder()).toBe(true)
+    expect(parentElement.dataset.arrow).toBe('border')
+
+    parent.onUnmounted()
+    scope.stop()
+  })
+
   it('should coalesce repeated animation frames, avoid duplicate watchers on repeated onMounted, and stop watchers on unmount', async () => {
     const scope = effectScope()
     const elementRef = ref<HTMLElement | undefined>(element)

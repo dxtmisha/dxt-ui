@@ -1,6 +1,10 @@
-import { describe, it, expect } from 'vitest'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { reactive } from 'vue'
+import { GeoIntl, ServerStorage } from '@dxtmisha/functional'
+import { MediaFile } from '@dxtmisha/media'
 
-import { GeoIntl } from '@dxtmisha/functional'
+import type { CropAreaCoordinator } from '../../CropArea'
+import type { FieldFileValue } from '../../../types/fieldTypes'
 import { InputFileItemFile } from '../InputFileItemFile'
 import type { InputFileItemCrop } from '../InputFileItemCrop'
 import type { InputFileItemPropsBasic } from '../props'
@@ -12,23 +16,50 @@ class TestInputFileItemFile extends InputFileItemFile {
 }
 
 describe('InputFileItemFile', () => {
-  const createMockCrop = (coordinator?: any) => {
+  beforeEach(() => {
+    const storage: Record<string, unknown> = {}
+    ServerStorage.init(() => storage)
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  const createMockCrop = (coordinator?: CropAreaCoordinator): InputFileItemCrop => {
     return { coordinator } as unknown as InputFileItemCrop
   }
 
   const createHelper = (
     props: Partial<InputFileItemPropsBasic> = {},
     crop: InputFileItemCrop = createMockCrop()
-  ) => {
+  ): InputFileItemFile => {
     return new InputFileItemFile(props as InputFileItemPropsBasic, crop)
   }
 
   const createTestHelper = (
     props: Partial<InputFileItemPropsBasic> = {},
     crop: InputFileItemCrop = createMockCrop()
-  ) => {
+  ): TestInputFileItemFile => {
     return new TestInputFileItemFile(props as InputFileItemPropsBasic, crop)
   }
+
+  describe('Type contracts', () => {
+    it('preserves exact return types for getters and methods', () => {
+      const helper = createHelper({})
+
+      expectTypeOf(helper.image).toEqualTypeOf<InputFileItemPropsBasic['image'] | File | undefined>()
+      expectTypeOf(helper.imageOriginal).toEqualTypeOf<InputFileItemPropsBasic['image'] | File | undefined>()
+      expectTypeOf(helper.name).toEqualTypeOf<string>()
+      expectTypeOf(helper.size).toEqualTypeOf<number>()
+      expectTypeOf(helper.sizeFormatted).toEqualTypeOf<string>()
+      expectTypeOf(helper.src).toEqualTypeOf<string | undefined>()
+      expectTypeOf(helper.thumbnail).toEqualTypeOf<string | undefined>()
+      expectTypeOf(helper.isImage()).toEqualTypeOf<boolean>()
+      expectTypeOf(helper.get()).toEqualTypeOf<FieldFileValue | undefined>()
+      expectTypeOf(helper.getFile()).toEqualTypeOf<File | undefined>()
+      expectTypeOf(helper.getIcon()).toEqualTypeOf<string | undefined>()
+    })
+  })
 
   describe('image', () => {
     it('returns props.image when set', () => {
@@ -112,6 +143,27 @@ describe('InputFileItemFile', () => {
       expect(helper.imageOriginal).toBe(mockFile)
     })
 
+    it('falls back to file instance when value.value is an empty string', () => {
+      const mockFile = new File([''], 'photo.png', { type: 'image/png' })
+      const helper = createHelper({
+        file: mockFile,
+        value: { value: '' }
+      })
+
+      expect(helper.imageOriginal).toBe(mockFile)
+    })
+
+    it('skips empty props.image and empty thumbnail to resolve real image source', () => {
+      const mockFile = new File([''], 'photo.png', { type: 'image/png' })
+      const helper = createHelper({
+        image: '',
+        file: mockFile,
+        value: { thumbnail: '' }
+      })
+
+      expect(helper.imageOriginal).toBe(mockFile)
+    })
+
     it('returns undefined when file is not an image and no image or thumbnail is set', () => {
       const mockFile = new File([''], 'doc.pdf', { type: 'application/pdf' })
       const helper = createHelper({ file: mockFile })
@@ -144,6 +196,15 @@ describe('InputFileItemFile', () => {
       expect(helper.name).toBe('file_name.png')
     })
 
+    it('falls back to props.value.name when file.name is empty', () => {
+      const mockFile = new File([''], '', { type: 'image/png' })
+      const helper = createHelper({
+        file: mockFile,
+        value: { name: 'fallback_name.png' }
+      })
+      expect(helper.name).toBe('fallback_name.png')
+    })
+
     it('returns props.value.name when file is absent', () => {
       const helper = createHelper({ value: { name: 'item_name.txt' } })
       expect(helper.name).toBe('item_name.txt')
@@ -162,9 +223,23 @@ describe('InputFileItemFile', () => {
       expect(helper.size).toBe(mockFile.size)
     })
 
-    it('returns size from props.value.size', () => {
-      const helper = createHelper({ value: { size: 4096 } })
-      expect(helper.size).toBe(4096)
+    it('treats file size 0 as valid and does not fall back to props.value.size', () => {
+      const emptyFile = new File([], 'empty.txt', { type: 'text/plain' })
+      const helper = createHelper({
+        file: emptyFile,
+        value: { size: 4096 }
+      })
+      expect(helper.size).toBe(0)
+    })
+
+    it('returns size from props.value.size including 0', () => {
+      expect(createHelper({ value: { size: 4096 } }).size).toBe(4096)
+      expect(createHelper({ value: { size: 0 } }).size).toBe(0)
+    })
+
+    it('normalizes NaN and Infinity to 0', () => {
+      expect(createHelper({ value: { size: Number.NaN } }).size).toBe(0)
+      expect(createHelper({ value: { size: Number.POSITIVE_INFINITY } }).size).toBe(0)
     })
 
     it('returns 0 when no size is available', () => {
@@ -222,6 +297,18 @@ describe('InputFileItemFile', () => {
       expect(helper.mediaFile.value?.extension).toBe('png')
     })
 
+    it('forwards MIME type to MediaFile for extensionless URLs', () => {
+      const helper = createHelper({
+        value: {
+          value: 'https://cdn.example.com/files/12345',
+          type: 'application/pdf'
+        }
+      })
+
+      expect(helper.mediaFile.value?.mime).toBe('application/pdf')
+      expect(helper.getIcon()).toBe(new MediaFile('doc.pdf').icon)
+    })
+
     it('returns undefined when no source is available', () => {
       const helper = createHelper({})
       expect(helper.mediaFile.value).toBeUndefined()
@@ -236,9 +323,12 @@ describe('InputFileItemFile', () => {
       expect(helper.isImage()).toBe(true)
     })
 
-    it('detects image extension from value.value', () => {
+    it('detects image extension from value.value including query and hash', () => {
       const helperPng = createHelper({ value: { value: 'https://example.com/picture.png' } })
       expect(helperPng.isImage()).toBe(true)
+
+      const helperQuery = createHelper({ value: { value: 'https://example.com/picture.jpg?w=200#preview' } })
+      expect(helperQuery.isImage()).toBe(true)
 
       const helperWebp = createHelper({ value: { value: 'picture.webp' } })
       expect(helperWebp.isImage()).toBe(true)
@@ -250,6 +340,22 @@ describe('InputFileItemFile', () => {
     it('detects image extension from name resolved via value.name', () => {
       const helper = createHelper({ value: { name: 'photo.JPEG' } })
       expect(helper.isImage()).toBe(true)
+    })
+
+    it('detects image from MIME type case-insensitively including extensionless files and URLs', () => {
+      const extensionlessFile = new File([''], 'upload_tmp_123', { type: 'image/jpeg' })
+      expect(createHelper({ file: extensionlessFile }).isImage()).toBe(true)
+      expect(createHelper({ value: { value: 'https://cdn.example.com/img/1', type: 'IMAGE/AVIF' } }).isImage()).toBe(true)
+    })
+
+    it('prioritizes file MIME type over stale value.type', () => {
+      const pdfFile = new File([''], 'doc.pdf', { type: 'application/pdf' })
+      const helper = createHelper({
+        file: pdfFile,
+        value: { type: 'image/png' }
+      })
+
+      expect(helper.isImage()).toBe(false)
     })
 
     it('returns false when no source or extension matches', () => {
@@ -268,7 +374,7 @@ describe('InputFileItemFile', () => {
       const mockFile = new File(['hello'], 'document.pdf', { type: 'application/pdf', lastModified: 123456789 })
       const helper = createHelper({ file: mockFile })
 
-      expect(helper.get()).toEqual({
+      expect(helper.get()).toStrictEqual({
         file: mockFile,
         name: 'document.pdf',
         size: 5,
@@ -277,7 +383,7 @@ describe('InputFileItemFile', () => {
       })
     })
 
-    it('returns props.value when file is absent', () => {
+    it('returns props.value without injecting crop: undefined when crop is absent', () => {
       const value = {
         id: 'file-123',
         name: 'remote_photo.jpg',
@@ -285,8 +391,25 @@ describe('InputFileItemFile', () => {
         size: 1024
       }
       const helper = createHelper({ value })
+      const result = helper.get()
 
-      expect(helper.get()).toEqual(value)
+      expect(result).toStrictEqual(value)
+      expect('crop' in result!).toBe(false)
+    })
+
+    it('does not overwrite existing value.crop with undefined when crop coordinator is undefined', () => {
+      const value: FieldFileValue = {
+        id: 'file-1',
+        name: 'photo.jpg',
+        crop: [10, 20, 30, 40]
+      }
+      const helper = createHelper({ value }, createMockCrop(undefined))
+
+      expect(helper.get()).toStrictEqual({
+        id: 'file-1',
+        name: 'photo.jpg',
+        crop: [10, 20, 30, 40]
+      })
     })
 
     it('merges props.file and props.value correctly', () => {
@@ -359,14 +482,37 @@ describe('InputFileItemFile', () => {
       })
     })
 
-    it('retrieves crop from crop manager instance', () => {
-      const mockCrop = { coordinator: [10, 20, 30, 40] } as unknown as InputFileItemCrop
+    it('preserves size 0 and falls back to props.value metadata when File fields are empty', () => {
+      const mockFile = new File([], '', { type: '', lastModified: 0 })
+      const helper = createHelper({
+        file: mockFile,
+        value: {
+          name: 'fallback.bin',
+          type: 'application/octet-stream',
+          lastModified: 777
+        }
+      })
+
+      expect(helper.get()).toStrictEqual({
+        file: mockFile,
+        name: 'fallback.bin',
+        size: 0,
+        type: 'application/octet-stream',
+        lastModified: 777
+      })
+    })
+
+    it('retrieves crop from crop manager instance and does not mutate props.value', () => {
+      const mockCrop = createMockCrop([10, 20, 30, 40])
       const mockFile = new File(['data'], 'photo.jpg', { type: 'image/jpeg' })
-      const helper = createHelper({ file: mockFile }, mockCrop)
+      const value: FieldFileValue = { id: 'immutable-id', name: 'old.jpg' }
+      const snapshot = { ...value }
+      const helper = createHelper({ file: mockFile, value }, mockCrop)
 
       expect(helper.get()).toEqual(expect.objectContaining({
         crop: [10, 20, 30, 40]
       }))
+      expect(value).toEqual(snapshot)
     })
   })
 
@@ -417,10 +563,10 @@ describe('InputFileItemFile', () => {
       expect(helper.getSource()).toBe('https://example.com/thumb.png')
     })
 
-    it('returns props.file when thumbnail is absent', () => {
+    it('returns props.file when thumbnail is absent or empty', () => {
       const mockFile = new File([''], 'photo.jpg')
-      const helper = createTestHelper({ file: mockFile })
-      expect(helper.getSource()).toBe(mockFile)
+      expect(createTestHelper({ file: mockFile }).getSource()).toBe(mockFile)
+      expect(createTestHelper({ file: mockFile, value: { thumbnail: '' } }).getSource()).toBe(mockFile)
     })
 
     it('returns props.value.file when thumbnail and props.file are absent', () => {
@@ -434,14 +580,54 @@ describe('InputFileItemFile', () => {
       expect(helper.getSource()).toBe('https://example.com/file.jpg')
     })
 
-    it('returns name when neither thumbnail, file, nor src is provided', () => {
-      const helper = createTestHelper({ value: { name: 'avatar.webp' } })
-      expect(helper.getSource()).toBe('avatar.webp')
+    it('returns name when thumbnail, file, and src are absent or empty', () => {
+      expect(createTestHelper({ value: { name: 'avatar.webp' } }).getSource()).toBe('avatar.webp')
+      expect(createTestHelper({ value: { value: '', name: 'avatar.webp' } }).getSource()).toBe('avatar.webp')
     })
 
     it('returns undefined when no source is available', () => {
       const helper = createTestHelper({})
       expect(helper.getSource()).toBeUndefined()
+    })
+  })
+
+  describe('Multilingual, Unicode, Reactivity, and Instance Isolation', () => {
+    it.each([
+      { filename: 'резюме_фото.png', expectedImage: true },
+      { filename: 'Học_tiếng_Việt.webp', expectedImage: true },
+      { filename: '履歴書.pdf', expectedImage: false },
+      { filename: '🚀_avatar.jpg', expectedImage: true }
+    ])('handles multilingual and Unicode filename "$filename"', ({ filename, expectedImage }) => {
+      const helper = createHelper({ value: { name: filename } })
+
+      expect(helper.name).toBe(filename)
+      expect(helper.isImage()).toBe(expectedImage)
+    })
+
+    it('reactively updates mediaFile and derived getters when reactive props change', () => {
+      const props = reactive<Partial<InputFileItemPropsBasic>>({
+        value: { name: 'document.pdf', size: 1024 }
+      })
+      const helper = createHelper(props)
+
+      expect(helper.isImage()).toBe(false)
+      expect(helper.size).toBe(1024)
+
+      props.value = { value: 'https://example.com/photo.png', size: 2048 }
+
+      expect(helper.isImage()).toBe(true)
+      expect(helper.image).toBe('https://example.com/photo.png')
+      expect(helper.size).toBe(2048)
+    })
+
+    it('isolates state across separate InputFileItemFile instances', () => {
+      const first = createHelper({ value: { name: 'first.png', size: 100 } })
+      const second = createHelper({ value: { name: 'second.pdf', size: 200 } })
+
+      expect(first.name).toBe('first.png')
+      expect(first.isImage()).toBe(true)
+      expect(second.name).toBe('second.pdf')
+      expect(second.isImage()).toBe(false)
     })
   })
 })

@@ -244,20 +244,18 @@ export abstract class DesignLifecycleAbstract {
   protected removeEventItem(...names: string[]): this {
     if (this.eventStops) {
       for (const name of this.getEventItemNames(names)) {
-        const eventStops = this.eventStops
-
-        if (!eventStops) {
+        if (!this.eventStops) {
           break
         }
 
-        const entry = eventStops.get(name)
+        const entry = this.eventStops.get(name)
 
         if (entry) {
           const item = entry.item
           entry.item = undefined
-          eventStops.delete(name)
+          this.eventStops.delete(name)
 
-          if (eventStops.size === 0) {
+          if (this.eventStops.size === 0) {
             this.eventStops = undefined
           }
 
