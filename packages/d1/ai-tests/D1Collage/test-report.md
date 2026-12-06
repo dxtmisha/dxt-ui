@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1Collage`](../../src/components/Ui/Collage), [`Collage`](../../../constructor/src/constructors/Collage), [`DemoCollagePage.vue`](../../../demo/src/pages/components/DemoCollagePage.vue)
 - **Целевой URL:** `http://localhost:3000/component-collage`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-12-03T15:16:54Z`
+- **Дата тестирования (UTC):** `2026-12-06T14:56:38Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `11 / 11` (`100%`)
 - **Итог:** **11 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 11 сценариев (SSR `HTTP 200`, все 5 вариантов раскладок, `CollageBar`, `v-model:selected`, `expose`, `v-if`, границы/XSS, узкий `DemoBox` `238 === 238`, адаптивность `1440×900` / `768×1024` / `375×812` / `320×568`, A11y и консоль с `0` ошибок) пройдены полностью.

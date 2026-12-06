@@ -77,8 +77,10 @@ const { eventName, onEvent } = useDemoEvent()
 const eventPayload = ref<string>('No events triggered yet')
 
 const isOpenControlled = ref<boolean>(false)
+const isModelOpenControlled = ref<boolean>(false)
 const isWindowHidden = ref<boolean>(false)
 const isStaticMode = ref<boolean>(false)
+const isOpenAllowed = ref<boolean>(true)
 const isCloseAllowed = ref<boolean>(true)
 const isLifecycleMounted = ref<boolean>(true)
 const hookHistory = ref<string>('Idle')
@@ -99,6 +101,10 @@ const handleWindowEmit = (options: WindowEmitOptions): void => {
 
 const handleUpdateOpen = (isOpen: boolean): void => {
   trackEvent('update:open', { open: isOpen })
+}
+
+const handleUpdateModelOpen = (isOpen: boolean): void => {
+  trackEvent('update:modelOpen', { open: isOpen })
 }
 
 const handleImageLoad = (imageData: ImageEventData): void => {
@@ -144,8 +150,10 @@ const onPreparation = (): void => {
 }
 
 const onBeforeOpening = (): boolean => {
-  hookHistory.value = 'beforeOpening -> allowed'
-  return true
+  hookHistory.value = isOpenAllowed.value
+    ? 'beforeOpening -> allowed'
+    : 'beforeOpening -> blocked (Allow Open = false)'
+  return isOpenAllowed.value
 }
 
 const onOpening = (): boolean => {
@@ -986,6 +994,11 @@ const exposeStatus = computed<string>(() => {
       <D1Group label="Lifecycle Hooks (Preparation, Opening & Closing Guards)">
         <DemoFlex>
           <D1Button
+            :label="`Allow Open: ${isOpenAllowed}`"
+            secondary
+            @click="isOpenAllowed = !isOpenAllowed"
+          />
+          <D1Button
             :label="`Allow Close: ${isCloseAllowed}`"
             secondary
             @click="isCloseAllowed = !isCloseAllowed"
@@ -1124,6 +1137,7 @@ const exposeStatus = computed<string>(() => {
             :scrollbar-attrs="{ visible: true }"
             @window="handleWindowEmit"
             @update:open="handleUpdateOpen"
+            @update:model-open="handleUpdateModelOpen"
             @load="handleImageLoad"
             @scrollbar-top="handleScrollbarTop"
             @scrollbar-reach-top="handleScrollbarReachTop"
@@ -1154,6 +1168,18 @@ const exposeStatus = computed<string>(() => {
         </DemoFlex>
         <DemoValue label="Event Name" :value="eventName"/>
         <DemoValue label="Event Payload" :value="eventPayload"/>
+        <DemoFlex>
+          <D1Button label="Toggle v-model:model-open" outline @click="isModelOpenControlled = !isModelOpenControlled"/>
+          <D1Window v-model:model-open="isModelOpenControlled">
+            <template #title>
+              <h3 class="demo-window-page__title">Model Open Window</h3>
+            </template>
+            <div class="demo-window-page__content">
+              <p>Bound via v-model:model-open.</p>
+            </div>
+          </D1Window>
+        </DemoFlex>
+        <DemoValue label="v-model:model-open" :value="isModelOpenControlled"/>
       </D1Group>
     </D1Section>
   </D1Page>

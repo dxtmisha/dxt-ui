@@ -144,5 +144,66 @@ describe('ProgressDesign (integration)', () => {
     const circleSub = svgElement?.querySelector('.d1-progress__circleSub')
     expect(circle).not.toBeNull()
     expect(circleSub).not.toBeNull()
+    expect(circle?.getAttribute('aria-hidden')).toBe('true')
+    expect(circleSub?.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('should render decorative point with aria-hidden for indeterminate type1 only, and merge external attrs', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    cleanups.push(() => container.remove())
+
+    const props = reactive<ProgressProps>({
+      ...(defaultsProgress as ProgressProps),
+      clientOnly: false,
+      linear: true,
+      point: true,
+      indeterminate: 'type1'
+    })
+
+    const Component = defineComponent({
+      setup() {
+        const classesToken = computed<ConstrClasses>(() => ({
+          main: {
+            'd1-progress': true
+          }
+        }))
+
+        const design = new ProgressDesign<
+          ProgressComponents,
+          ProgressExpose,
+          ProgressClasses,
+          ProgressProps
+        >('d1.progress', props, {
+          classes: classesToken
+        })
+
+        return design.render()
+      }
+    })
+
+    const app = createApp(defineComponent({
+      render: () => h(Component, { 'data-testid': 'progress-root', 'class': 'custom-host' })
+    }))
+    app.mount(container)
+    cleanups.push(() => app.unmount())
+    await nextTick()
+
+    const root = container.querySelector('[data-testid="progress-root"]')
+    expect(root).not.toBeNull()
+    expect(root?.classList.contains('d1-progress')).toBe(true)
+    expect(root?.classList.contains('custom-host')).toBe(true)
+
+    const point = root?.querySelector('.d1-progress__point')
+    expect(point).not.toBeNull()
+    expect(point?.getAttribute('aria-hidden')).toBe('true')
+
+    props.indeterminate = 'type2'
+    await nextTick()
+    expect(root?.querySelector('.d1-progress__point')).toBeNull()
+
+    props.indeterminate = 'type3'
+    await nextTick()
+    expect(root?.querySelector('.d1-progress__point')).toBeNull()
   })
 })

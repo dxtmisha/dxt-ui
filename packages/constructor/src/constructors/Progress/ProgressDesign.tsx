@@ -8,16 +8,16 @@ import {
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { Progress } from './Progress'
 
-import {
-  type ProgressProps,
-  type ProgressPropsBasic
+import type {
+  ProgressProps,
+  ProgressPropsBasic
 } from './props'
-import {
-  type ProgressClasses,
-  type ProgressComponents,
-  type ProgressEmits,
-  type ProgressExpose,
-  type ProgressSlots
+import type {
+  ProgressClasses,
+  ProgressComponents,
+  ProgressEmits,
+  ProgressExpose,
+  ProgressSlots
 } from './types'
 
 /**
@@ -120,7 +120,12 @@ export class ProgressDesign<
         || (this.props as ProgressProps).indeterminate === 'type1'
       )
     ) {
-      return [h('span', this.getKeyClass('point'))]
+      return [
+        h('span', {
+          ...this.getKeyClass('point'),
+          ...AriaStaticInclude.hidden()
+        })
+      ]
     }
 
     return []

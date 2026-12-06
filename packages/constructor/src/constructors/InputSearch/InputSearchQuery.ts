@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { DesignLifecycleAbstract } from '@dxtmisha/functional'
+import { DesignLifecycleDelayAbstract } from '@dxtmisha/functional'
 
 import type { FieldEventInclude } from '../../classes/Field/FieldEventInclude'
 
@@ -14,15 +14,12 @@ import type { InputSearchProps } from './props'
  * Координирует таймеры debounce, проверку минимальной длины запроса, сохранение черновика текста при перерендерах,
  * немедленный сброс по нажатию Enter или событию change, а также автоматическую очистку при размонтировании.
  */
-export class InputSearchQuery extends DesignLifecycleAbstract {
+export class InputSearchQuery extends DesignLifecycleDelayAbstract {
   /** Search debounce loading status / Статус ожидания задержки поиска */
   readonly loading = ref<boolean>(false)
 
   /** Pending debounced input text preserving DOM input during re-renders / Незафиксированный текст поиска во время задержки debounce */
   readonly draft = ref<string | undefined>()
-
-  /** Active delay timer identifier / Идентификатор активного таймера задержки */
-  protected timer: ReturnType<typeof setTimeout> | undefined = undefined
 
   /** Cached input event / Кэшированное событие ввода */
   protected eventItem?: InputEvent | Event = undefined
@@ -51,7 +48,7 @@ export class InputSearchQuery extends DesignLifecycleAbstract {
    * @param event event object / объект события
    */
   readonly onChange = (event?: InputEvent | Event): void => {
-    if (this.timer !== undefined) {
+    if (this.hasTimeout()) {
       this.emitInput()
     }
 
@@ -100,7 +97,7 @@ export class InputSearchQuery extends DesignLifecycleAbstract {
         this.data = data
         this.draft.value = value
         this.loading.value = true
-        this.timer = setTimeout(this.emitInput, delay)
+        this.startTimeout(this.emitInput, delay)
       } else {
         this.event().onInput(event, data)
       }
@@ -120,7 +117,7 @@ export class InputSearchQuery extends DesignLifecycleAbstract {
 
     if (
       event.key === 'Enter'
-      && this.timer !== undefined
+      && this.hasTimeout()
     ) {
       this.emitInput()
     }
@@ -141,9 +138,14 @@ export class InputSearchQuery extends DesignLifecycleAbstract {
    * Остановка активного таймера задержки поиска и очистка кэшированных данных события.
    */
   stopTimer(): void {
-    if (this.timer !== undefined) {
-      clearTimeout(this.timer)
-      this.timer = undefined
+    if (
+      this.hasTimeout()
+      || this.loading.value
+      || this.draft.value !== undefined
+      || this.eventItem !== undefined
+      || this.data !== undefined
+    ) {
+      this.stopTimeout()
       this.loading.value = false
       this.draft.value = undefined
       this.eventItem = undefined

@@ -541,9 +541,10 @@ describe('SnackbarData', () => {
       data.onUnmounted()
     })
 
-    it('should cancel pending animation frames via stopAll(), ignore completed sync frames, and handle missing cancelAnimationFrame', () => {
+    it('should cancel pending animation frames and named timeouts via stopAll(), ignore completed sync frames, and handle missing cancelAnimationFrame', () => {
+      mockVisible = false
       const container = document.createElement('div')
-      const { eventGetter } = createEventFixture()
+      const { emits, eventGetter } = createEventFixture()
       const data = new SnackbarData(
         {},
         ref(container),
@@ -551,9 +552,27 @@ describe('SnackbarData', () => {
         eventGetter
       )
 
+      const hiddenElement = document.createElement('div')
+      hiddenElement.setAttribute('data-snackbar-item', 'retry-stop')
+      container.appendChild(hiddenElement)
+      data.add({ value: 'retry-stop', delay: 1000 })
+      vi.advanceTimersByTime(0) // schedules display retry timeout
+
+      const hidingElement = document.createElement('div')
+      hidingElement.setAttribute('data-snackbar-item', 'hide-stop')
+      container.appendChild(hidingElement)
+      data.add({ value: 'hide-stop', delay: -1 })
+      data.remove('hide-stop') // schedules hide fallback timeout
+
       data.add({ value: 'tracked-1', delay: -1 })
+      vi.mocked(cancelAnimationFrame).mockClear()
       data.stopAll()
-      expect(cancelAnimationFrame).toHaveBeenCalledTimes(2)
+      expect(cancelAnimationFrame).toHaveBeenCalledTimes(4)
+
+      // Advancing timers must not fire cancelled display retry or hide fallback timeouts
+      mockVisible = true
+      vi.advanceTimersByTime(2000)
+      expect(emits).not.toHaveBeenCalled()
 
       // Synchronous rAF should remove its frame ID immediately without leaving stale IDs
       vi.mocked(cancelAnimationFrame).mockClear()

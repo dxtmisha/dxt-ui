@@ -293,4 +293,44 @@ describe('TooltipOpen', () => {
 
     tooltipOpen.onUnmounted()
   })
+
+  it('should handle zero delay and zero delayHide boundaries without auto-hiding', async () => {
+    const { tooltipOpen } = createTooltipOpen({ delay: 0, delayHide: 0 })
+    tooltipOpen.onMounted()
+
+    await tooltipOpen.toggle(true)
+    vi.advanceTimersByTime(0)
+
+    expect(mockStyle.setShow).toHaveBeenCalledWith(true)
+    expect(mockEmits).toHaveBeenCalledWith('tooltip', true)
+
+    vi.advanceTimersByTime(5000)
+    expect(status.open.value).toBe(true)
+    expect(mockEmits).not.toHaveBeenCalledWith('tooltip', false)
+
+    tooltipOpen.onUnmounted()
+  })
+
+  it('should close after 48ms flash delay when toggle(false, true) is called', async () => {
+    const { tooltipOpen } = createTooltipOpen()
+    tooltipOpen.onMounted()
+
+    await tooltipOpen.toggle(true)
+    vi.advanceTimersByTime(64)
+    vi.clearAllMocks()
+
+    await tooltipOpen.toggle(false, true)
+    vi.advanceTimersByTime(47)
+    expect(status.open.value).toBe(true)
+
+    vi.advanceTimersByTime(1)
+    expect(status.open.value).toBe(false)
+    expect(mockStyle.resetShow).toHaveBeenCalled()
+
+    vi.advanceTimersByTime(128)
+    expect(status.show.value).toBe(false)
+    expect(mockEmits).toHaveBeenCalledWith('tooltip', false)
+
+    tooltipOpen.onUnmounted()
+  })
 })

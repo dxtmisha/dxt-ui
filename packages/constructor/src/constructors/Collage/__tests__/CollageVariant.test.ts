@@ -193,7 +193,7 @@ describe('CollageVariant', () => {
       variant.onUnmounted()
     })
 
-    it('should cancel pending debounced timer when unmounted or switched to static variant', () => {
+    it('should cancel pending debounced timer when switched to static variant, unmounted, or stopped via stopAll()', () => {
       vi.useFakeTimers()
 
       const container = document.createElement('div')
@@ -202,6 +202,7 @@ describe('CollageVariant', () => {
       const { props, woven, variant } = createVariantContext({ variant: 'woven' }, container)
       const resizeWovenSpy = vi.spyOn(woven, 'resize').mockImplementation(() => undefined)
 
+      // Cancel via switching to static variant
       variant.updateByTime()
       props.variant = 'standard'
       variant.update()
@@ -209,7 +210,22 @@ describe('CollageVariant', () => {
       vi.advanceTimersByTime(COLLAGE_RESIZE_DEBOUNCE_MS * 2)
       expect(resizeWovenSpy).not.toHaveBeenCalled()
 
+      // Cancel directly via onUnmounted() while dynamic variant timer is pending
+      props.variant = 'woven'
+      Object.defineProperty(container, 'offsetWidth', { value: 640, configurable: true, writable: true })
+      variant.updateByTime()
       variant.onUnmounted()
+
+      vi.advanceTimersByTime(COLLAGE_RESIZE_DEBOUNCE_MS * 2)
+      expect(resizeWovenSpy).not.toHaveBeenCalled()
+
+      // Cancel directly via stopAll() inherited from DesignLifecycleDelayAbstract
+      Object.defineProperty(container, 'offsetWidth', { value: 780, configurable: true, writable: true })
+      variant.updateByTime()
+      variant.stopAll()
+
+      vi.advanceTimersByTime(COLLAGE_RESIZE_DEBOUNCE_MS * 2)
+      expect(resizeWovenSpy).not.toHaveBeenCalled()
     })
   })
 

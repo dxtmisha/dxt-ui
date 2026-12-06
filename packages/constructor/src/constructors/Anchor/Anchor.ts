@@ -60,11 +60,12 @@ export class Anchor extends DesignLogicAbstract<
         this.props,
         () => this.i('href'),
         () => this.i('to'),
-        () => this.i('tooltip')
+        () => this.callInstance('tooltip', item => item)
       ]
     },
     href: {
       item: AnchorHref,
+      canCreate: () => AnchorHref.is(this.props),
       parameters: () => [this.props]
     },
     icon: {
@@ -114,29 +115,6 @@ export class Anchor extends DesignLogicAbstract<
   }
 
   /**
-   * Navigates to the anchor on mount if the URL hash matches.
-   *
-   * Переходит к якорю при монтировании, если хэш URL совпадает.
-   */
-  protected override readonly onMounted = (): void => {
-    if (AnchorHref.is(this.props) && location.hash === this.i('href').get()) {
-      this.frameId = requestAnimationFrame(this.goIsFocus)
-    }
-  }
-
-  /**
-   * Cancels pending initial focus animation frame on unmount.
-   *
-   * Отменяет ожидающий кадр анимации начального фокуса при размонтировании.
-   */
-  protected override readonly onUnmounted = (): void => {
-    if (this.frameId !== undefined && typeof cancelAnimationFrame !== 'undefined') {
-      cancelAnimationFrame(this.frameId)
-      this.frameId = undefined
-    }
-  }
-
-  /**
    * ARIA attributes for the visible anchor element.
    *
    * ARIA-атрибуты для видимого элемента якоря.
@@ -175,7 +153,7 @@ export class Anchor extends DesignLogicAbstract<
 
     return {
       ...properties,
-      href: this.i('href').get()
+      href: this.callInstance('href', item => item.get())
     }
   }
 
@@ -204,8 +182,8 @@ export class Anchor extends DesignLogicAbstract<
     return Boolean(
       this.props.hide
       || (
-        !this.callInstance('label', item => item.is, false)
-        && !this.props.isCopy
+        !this.props.isCopy
+        && !this.callInstanceBoolean('label', item => item.is)
       )
     )
   }
@@ -237,7 +215,10 @@ export class Anchor extends DesignLogicAbstract<
   protected readonly goIsFocus = (): void => {
     this.frameId = undefined
 
-    if (location.hash === this.i('href').get()) {
+    if (
+      location.hash
+      && location.hash === this.callInstance('href', item => item.get())
+    ) {
       this.i('to').go()
     }
   }
@@ -260,5 +241,31 @@ export class Anchor extends DesignLogicAbstract<
    */
   protected readonly onKeydown = (event: KeyboardEvent): void => {
     this.i('event').onKeydown(event)
+  }
+
+  /**
+   * Navigates to the anchor on mount if the URL hash matches.
+   *
+   * Переходит к якорю при монтировании, если хэш URL совпадает.
+   */
+  protected override readonly onMounted = (): void => {
+    if (
+      location.hash
+      && location.hash === this.callInstance('href', item => item.get())
+    ) {
+      this.frameId = requestAnimationFrame(this.goIsFocus)
+    }
+  }
+
+  /**
+   * Cancels pending initial focus animation frame on unmount.
+   *
+   * Отменяет ожидающий кадр анимации начального фокуса при размонтировании.
+   */
+  protected override readonly onUnmounted = (): void => {
+    if (this.frameId !== undefined && typeof cancelAnimationFrame !== 'undefined') {
+      cancelAnimationFrame(this.frameId)
+      this.frameId = undefined
+    }
   }
 }

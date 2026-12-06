@@ -13,7 +13,9 @@ import type { AnchorProps } from './props'
  */
 export class AnchorTo {
   /**
-   * Constructor
+   * Constructor for initializing AnchorTo.
+   *
+   * Конструктор для инициализации AnchorTo.
    * @param props input data / входные данные
    * @param element anchor DOM element reference / ссылка на DOM-элемент якоря
    * @param href function returning href handler / функция, возвращающая обработчик ссылки

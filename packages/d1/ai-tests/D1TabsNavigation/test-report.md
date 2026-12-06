@@ -6,7 +6,7 @@
 - **Исходный код:** [`TabsNavigation`](../../../constructor/src/constructors/TabsNavigation), [`D1TabsNavigation`](../../src/components/Ui/TabsNavigation)
 - **URL демо:** `http://localhost:3000/component-tabs-navigation`
 - **Материалы:** Нет
-- **Дата тестирования (UTC):** `2026-12-03T15:16:54Z`
+- **Дата тестирования (UTC):** `2026-12-06T14:56:38Z`
 - **Окружение:** `Headless Chrome (puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
 - **Покрытие тест-кейсов:** 6 / 6 (`100%`)
 - **Итог:** **6 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — `D1TabsNavigation` корректно рендерит 6 панелей (`34` вкладки), разделитель, горизонтальный скролл, слоты, `v-model:selected` и `ids()`, полностью соответствует WAI-ARIA и проходит все 4 вьюпорта без переполнения и ошибок.

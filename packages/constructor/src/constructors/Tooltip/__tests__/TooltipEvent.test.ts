@@ -199,5 +199,23 @@ describe('TooltipEvent', () => {
       expect(cancelFrameSpy).toHaveBeenCalledWith(12)
       expect(queuedFrames.size).toBe(0)
     })
+
+    it('should cancel pending mouseover debounce timer on unmount and re-enable events on remount', async () => {
+      const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout')
+      const control = document.createElement('div')
+      mockClasses.findControlByTarget.mockReturnValue(control)
+
+      tooltipEvent.onMouseover({ target: control } as unknown as MouseEvent)
+      await Promise.resolve()
+
+      tooltipEvent.onUnmounted()
+      expect(clearTimeoutSpy).toHaveBeenCalled()
+
+      // Remount resets unmounted flag and allows normal click toggling immediately
+      mockOpen.toggle.mockClear()
+      tooltipEvent.onMounted()
+      tooltipEvent.onClick()
+      expect(mockOpen.toggle).toHaveBeenCalledWith(true, true)
+    })
   })
 })

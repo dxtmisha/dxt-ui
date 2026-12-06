@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1InputCodeItem`](../../src/components/Ui/InputCodeItem), [`InputCodeItem`](../../../constructor/src/constructors/InputCodeItem), [`DemoInputCodeItemPage.vue`](../../../demo/src/pages/components/DemoInputCodeItemPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-input-code-item`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-12-06T11:00:00Z`
+- **Дата тестирования (UTC):** `2026-12-06T14:56:38Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `10 / 10` (`100%`)
 - **Итог:** **10 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 10 тест-кейсов пройдены успешно: подтверждены все 4 размера (`sm`, `md`, `lg`, `display`), состояния (`hide`, `success`, `error`, `disabled`, `isSkeleton`), автопереход фокуса при вводе, навигация `ArrowLeft`, методы `defineExpose`, интерполяция `aria-label`, узкий контейнер (`238 === 238`), адаптивность и 0 ошибок консоли.

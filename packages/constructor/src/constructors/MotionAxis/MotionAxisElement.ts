@@ -1,7 +1,7 @@
 // ai-none
 
 import { type Ref, ref } from 'vue'
-import { DesignLifecycleAbstract, type DesignName } from '@dxtmisha/functional'
+import { DesignLifecycleDelayAbstract, type DesignName } from '@dxtmisha/functional'
 
 import type { MotionAxisClassStatus } from './basicTypes'
 
@@ -15,12 +15,10 @@ const TRANSITION_END_TIMEOUT_MS = 1024
  * Класс для управления состояниями DOM-элементов, стилями и циклами анимации.
  * Инкапсулирует обновления CSS-классов, переходы и состояния блокировки прокрутки.
  */
-export class MotionAxisElement extends DesignLifecycleAbstract {
+export class MotionAxisElement extends DesignLifecycleDelayAbstract {
   /** Map of standard slide CSS class names for different states / Карта стандартных имён CSS-классов слайдов для различных состояний */
   protected readonly classStatus: MotionAxisClassStatus
 
-  /** Active fallback timeout identifier / Идентификатор активного резервного таймаута */
-  protected timeoutId?: ReturnType<typeof setTimeout>
   /** Cleanup callback for active transitionend listener / Функция очистки активного слушателя transitionend */
   protected stopListener?: () => void
 
@@ -144,10 +142,7 @@ export class MotionAxisElement extends DesignLifecycleAbstract {
    * Очищает активный слушатель transitionend и резервный таймаут.
    */
   clearEvent(): void {
-    if (this.timeoutId !== undefined) {
-      clearTimeout(this.timeoutId)
-      this.timeoutId = undefined
-    }
+    this.stopTimeout()
 
     if (this.stopListener) {
       this.stopListener()
@@ -159,7 +154,7 @@ export class MotionAxisElement extends DesignLifecycleAbstract {
    * Activates event listeners for animation end.
    *
    * Активизирует события прослушивания окончания анимации.
-   * @param callback event listener / прослушивать события
+   * @param callback event listener / обработчик окончания анимации
    */
   initEvent(callback: () => void): void {
     const element = this.element.value
@@ -180,7 +175,7 @@ export class MotionAxisElement extends DesignLifecycleAbstract {
         }
       }
 
-      this.timeoutId = setTimeout(go, TRANSITION_END_TIMEOUT_MS)
+      this.startTimeout(go, TRANSITION_END_TIMEOUT_MS)
       this.stopListener = () => {
         element.removeEventListener('transitionend', listener)
       }

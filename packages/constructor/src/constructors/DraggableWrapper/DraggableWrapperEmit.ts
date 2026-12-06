@@ -1,8 +1,8 @@
 // ai-none
 
 import {
-  DesignLifecycleAbstract,
-  type ConstrEmit
+  type ConstrEmit,
+  DesignLifecycleDelayAbstract
 } from '@dxtmisha/functional'
 
 import type { DraggableWrapperClient } from './DraggableWrapperClient'
@@ -20,10 +20,7 @@ const EMIT_DELAY = 240
  *
  * Класс для обработки отправки событий перетаскивания.
  */
-export class DraggableWrapperEmit extends DesignLifecycleAbstract {
-  /** Pending emit timeout handle / Идентификатор ожидающего таймера события */
-  protected timeout?: ReturnType<typeof setTimeout>
-
+export class DraggableWrapperEmit extends DesignLifecycleDelayAbstract {
   /**
    * Constructor.
    *
@@ -40,11 +37,6 @@ export class DraggableWrapperEmit extends DesignLifecycleAbstract {
     protected readonly emits?: ConstrEmit<DraggableWrapperEmits>
   ) {
     super()
-  }
-
-  /** Callback after component unmounting / Обработчик после демонтирования компонента */
-  override readonly onUnmounted = (): void => {
-    this.stop()
   }
 
   /**
@@ -78,10 +70,7 @@ export class DraggableWrapperEmit extends DesignLifecycleAbstract {
         before: this.square().isBefore()
       }
 
-      this.stop()
-      this.timeout = setTimeout(() => {
-        this.timeout = undefined
-
+      this.startTimeout(() => {
         if (isDrop) {
           this.emits?.('drop', parameters)
         } else {
@@ -92,14 +81,20 @@ export class DraggableWrapperEmit extends DesignLifecycleAbstract {
   }
 
   /**
+   * Clears pending scheduled event emission timer upon component unmounting.
+   *
+   * Очищает ожидающий таймер отложенной генерации события при демонтировании компонента.
+   */
+  override readonly onUnmounted = (): void => {
+    this.stop()
+  }
+
+  /**
    * Clears any pending scheduled event emission timer.
    *
    * Очищает ожидающий таймер отложенной генерации события.
    */
   stop(): void {
-    if (this.timeout !== undefined) {
-      clearTimeout(this.timeout)
-      this.timeout = undefined
-    }
+    this.stopTimeout()
   }
 }

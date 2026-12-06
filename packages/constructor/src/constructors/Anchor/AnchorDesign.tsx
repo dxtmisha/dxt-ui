@@ -43,7 +43,9 @@ export class AnchorDesign<
   protected readonly item: Anchor
 
   /**
-   * Constructor
+   * Constructor for initializing AnchorDesign.
+   *
+   * Конструктор для инициализации AnchorDesign.
    * @param name class name / название класса
    * @param props properties / свойства
    * @param options list of additional parameters / список дополнительных параметров
@@ -72,80 +74,23 @@ export class AnchorDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
+   * Rendering children elements.
    *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed API object / объект экспортируемого API
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      go: this.item.go
-    } as EXPOSE
-  }
-
-  /**
-   * Improvement of the obtained list of classes.
-   *
-   * Доработка полученного списка классов.
-   * @returns partial classes object / частичный объект классов
-   */
-  protected initClasses(): Partial<CLASSES> {
-    return {
-      main: {},
-      ...{
-        // :classes [!] System label / Системная метка
-        label: this.naming.getSubClass('label')
-        // :classes [!] System label / Системная метка
-      }
-    } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
-  }
-
-  /**
-   * A method for rendering.
-   *
-   * Метод для рендеринга.
-   * @returns array of VNodes or undefined / массив VNode или undefined
-   */
-  protected initRender(): VNode[] | undefined {
-    if (this.item.isHref()) {
-      if (this.item.isHide()) {
-        return this.renderItemHide()
-      }
-
-      if (this.props.isCopy) {
-        return this.renderTooltip()
-      }
-
-      return this.renderItem()
-    }
-
-    return undefined
-  }
-
-  /**
-   * Rendering the tooltip.
-   *
-   * Рендеринг подсказки.
+   * Рендеринг дочерних элементов.
    * @returns array of VNodes / массив VNode
    */
-  readonly renderTooltip = (): VNode[] => {
-    return this.item.callInstance(
-      'tooltip',
-      item => item.render({
-        control: (props: TooltipControl): VNode[] => this.renderItem(props)
-      }),
-      () => this.renderItem()
-    )
+  readonly renderChildren = (): VNode[] => {
+    if (!this.props.hide) {
+      return [
+        ...this.item.callInstanceArray(
+          'icon',
+          item => (item.is() ? (this.components?.render('icon', item.binds) ?? []) : [])
+        ),
+        ...this.item.callInstanceArray('label', item => item.render())
+      ]
+    }
+
+    return []
   }
 
   /**
@@ -202,19 +147,83 @@ export class AnchorDesign<
   }
 
   /**
-   * Rendering children elements.
+   * Rendering the tooltip.
    *
-   * Рендеринг дочерних элементов.
+   * Рендеринг подсказки.
    * @returns array of VNodes / массив VNode
    */
-  readonly renderChildren = (): VNode[] => {
-    if (!this.props.hide) {
-      return [
-        ...this.item.callInstance('icon', item => this.components?.render('icon', item.binds) ?? [], []),
-        ...this.item.callInstance('label', item => item.render(), [])
-      ]
+  readonly renderTooltip = (): VNode[] => {
+    return this.item.callInstance(
+      'tooltip',
+      (item) => {
+        const nodes = item.render({
+          control: (props: TooltipControl): VNode[] => this.renderItem(props)
+        })
+
+        return nodes.length > 0 ? nodes : this.renderItem()
+      },
+      () => this.renderItem()
+    )
+  }
+
+  /**
+   * Improvement of the obtained list of classes.
+   *
+   * Доработка полученного списка классов.
+   * @returns partial classes object / частичный объект классов
+   */
+  protected initClasses(): Partial<CLASSES> {
+    return {
+      main: {},
+      ...{
+        // :classes [!] System label / Системная метка
+        label: this.naming.getSubClass('label')
+        // :classes [!] System label / Системная метка
+      }
+    } as Partial<CLASSES>
+  }
+
+  /**
+   * Initialization of all the necessary properties for work.
+   *
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed API object / объект экспортируемого API
+   */
+  protected initExpose(): EXPOSE {
+    return {
+      go: this.item.go
+    } as EXPOSE
+  }
+
+  /**
+   * A method for rendering.
+   *
+   * Метод для рендеринга.
+   * @returns array of VNodes or undefined / массив VNode или undefined
+   */
+  protected initRender(): VNode[] | undefined {
+    if (this.item.isHref()) {
+      if (this.item.isHide()) {
+        return this.renderItemHide()
+      }
+
+      if (this.props.isCopy) {
+        return this.renderTooltip()
+      }
+
+      return this.renderItem()
     }
 
-    return []
+    return undefined
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns styles object / объект стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

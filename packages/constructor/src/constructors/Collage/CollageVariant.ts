@@ -2,7 +2,7 @@
 
 import { watch } from 'vue'
 import {
-  DesignLifecycleAbstract,
+  DesignLifecycleDelayAbstract,
   EventItem,
   isDomRuntime
 } from '@dxtmisha/functional'
@@ -23,7 +23,7 @@ export const COLLAGE_RESIZE_DEBOUNCE_MS = 320
  *
  * Класс, управляющий динамическими режимами макета, расчетами при изменении размера и синхронизацией координат для Collage.
  */
-export class CollageVariant extends DesignLifecycleAbstract {
+export class CollageVariant extends DesignLifecycleDelayAbstract {
   /**
    * Checks if the current collage variant requires dynamic resize layout management.
    *
@@ -36,9 +36,6 @@ export class CollageVariant extends DesignLifecycleAbstract {
       || props?.variant === 'masonryHorizontal'
       || props?.variant === 'masonryVertical'
   }
-
-  /** Timeout identifier for debounced layout updates / Идентификатор таймера для отложенных обновлений макета */
-  protected timeoutResize?: ReturnType<typeof setTimeout>
 
   /**
    * Constructor for CollageVariant.
@@ -107,8 +104,7 @@ export class CollageVariant extends DesignLifecycleAbstract {
       isDomRuntime()
       && this.elementItem().isResize()
     ) {
-      this.clearTimeoutResize()
-      this.timeoutResize = setTimeout(this.resize, COLLAGE_RESIZE_DEBOUNCE_MS)
+      this.startTimeout(this.resize, COLLAGE_RESIZE_DEBOUNCE_MS)
     }
   }
 
@@ -155,24 +151,12 @@ export class CollageVariant extends DesignLifecycleAbstract {
   }
 
   /**
-   * Clears any pending debounced resize timer.
-   *
-   * Очищает активный таймер отложенного перерасчета макета.
-   */
-  protected clearTimeoutResize(): void {
-    if (this.timeoutResize !== undefined) {
-      clearTimeout(this.timeoutResize)
-      this.timeoutResize = undefined
-    }
-  }
-
-  /**
    * Dispatches resize recalculation based on current variant mode.
    *
    * Выполняет перерасчет макета в зависимости от текущего варианта.
    */
   protected readonly resize = (): void => {
-    this.clearTimeoutResize()
+    this.stopTimeout()
     this.woven()?.reset()
     this.masonryHorizontal()?.cancel()
     this.masonryVertical()?.cancel()
@@ -199,7 +183,7 @@ export class CollageVariant extends DesignLifecycleAbstract {
   protected stopEvents(): void {
     this.removeEventItem('resize')
 
-    this.clearTimeoutResize()
+    this.stopTimeout()
     this.woven()?.reset()
     this.masonryHorizontal()?.cancel()
     this.masonryVertical()?.cancel()

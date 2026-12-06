@@ -1,7 +1,7 @@
 // ai-none
 
 import type { Ref } from 'vue'
-import { DesignLifecycleAbstract, isDomRuntime } from '@dxtmisha/functional'
+import { DesignLifecycleDelayAbstract, isDomRuntime } from '@dxtmisha/functional'
 
 import { WindowPersistent } from './WindowPersistent'
 import { WindowStatic } from './WindowStatic'
@@ -12,20 +12,20 @@ import type { WindowOpen } from './WindowOpen'
 import { __WINDOW_TYPE_BODY_NAME } from './basicTypes'
 import type { WindowProps } from './props'
 
+/** Delay in milliseconds before verifying child window status / Задержка в миллисекундах перед проверкой статуса дочернего окна */
+const DELAY_CHILD_CHECK = 40
+
 /**
  * Class for managing the opening and closing of the window.
  *
  * Класс для управления открытием и закрытием окна.
  */
-export class WindowVerification extends DesignLifecycleAbstract {
+export class WindowVerification extends DesignLifecycleDelayAbstract {
   /** Target element / Целевой элемент */
   protected target?: HTMLElement
 
   /** Element in focus / Элемент в фокусе */
   protected focus?: HTMLElement
-
-  /** Timeout ID for delayed child window check / Идентификатор таймера для отложенной проверки дочернего окна */
-  protected timeoutId?: ReturnType<typeof setTimeout>
 
   /**
    * Constructor.
@@ -52,12 +52,14 @@ export class WindowVerification extends DesignLifecycleAbstract {
   }
 
   /**
-   * Cleanup pending timers on unmount.
+   * Cleanup pending timers and DOM references on unmount.
    *
-   * Очистка отложенных таймеров при размонтировании.
+   * Очистка отложенных таймеров и ссылок на DOM при размонтировании.
    */
   override readonly onUnmounted = (): void => {
     this.clearTimers()
+    this.target = undefined
+    this.focus = undefined
   }
 
   /**
@@ -116,8 +118,7 @@ export class WindowVerification extends DesignLifecycleAbstract {
         if (this.isNotBlock()) {
           if (this.isChildren()) {
             const focusElement = this.focus
-            this.timeoutId = setTimeout(() => {
-              this.timeoutId = undefined
+            this.startTimeout(() => {
               this.startAnimationFrame(async () => {
                 if (
                   this.isMounted.value
@@ -129,7 +130,7 @@ export class WindowVerification extends DesignLifecycleAbstract {
                   await this.open().toggle()
                 }
               })
-            }, 40)
+            }, DELAY_CHILD_CHECK)
           } else {
             await this.open().toggle()
           }
@@ -153,84 +154,6 @@ export class WindowVerification extends DesignLifecycleAbstract {
   }
 
   /**
-   * Returns the target element for checking and updating status.
-   *
-   * Возвращает целевой элемент для проверки и обновления статуса.
-   * @returns target element / целевой элемент
-   */
-  protected getTarget<R extends HTMLElement>(): R {
-    return (this.target ?? this.element().getMain() ?? (isDomRuntime() ? document.body : undefined)) as R
-  }
-
-  /**
-   * Checks if the selected element is in focus.
-   *
-   * Проверяет, находится ли выбранный элемент в фокусе.
-   * @returns true if the element is in focus / true, если элемент находится в фокусе
-   */
-  protected isFocus(): boolean {
-    return this.element().getMain() === this.focus
-  }
-
-  /**
-   * Checks if the target element is the window itself.
-   *
-   * Проверяет, является ли элемент-цель самим окном.
-   * @returns true if the target element is the window itself / true, если целевой элемент является самим окном
-   */
-  protected isTarget(): boolean {
-    return this.element().getMain() === this.target
-  }
-
-  /**
-   * Checks if the target element is inside the body.
-   *
-   * Проверяет, находится ли целевой элемент в теле документа (body).
-   * @returns true if the target element is in the body / true, если целевой элемент находится в body
-   */
-  protected isTargetInBody(): boolean {
-    return Boolean(this.target?.closest('body'))
-  }
-
-  /**
-   * Checks if the selected window is under other windows.
-   *
-   * Проверяет, находится ли выбранное окно под другими окнами.
-   * @param target the selected window / выбранное окно
-   * @returns true if the window is a child / true, если окно является дочерним
-   */
-  protected isChildren(
-    target: HTMLElement = this.getTarget()
-  ): boolean {
-    const focus = this.classes().findMain(target)
-
-    if (focus) {
-      if (focus.dataset.window === this.classes().getId()) {
-        return true
-      }
-
-      const control = this.classes().findControlByElement(focus)
-
-      if (control) {
-        return this.isChildren(control)
-      }
-    }
-
-    return false
-  }
-
-  /**
-   * Checks if the window is enabled or if the conditions for opening the window are met.
-   *
-   * Проверяет, включено ли окно или подходят ли условия для открытия окна.
-   * @returns true if the window is enabled / true, если окно включено
-   */
-  protected isEnabled(): boolean {
-    return !this.props.disabled
-      && !this.getTarget().closest(`.${this.classes().list.controlStatic}`)
-  }
-
-  /**
    * Checks if the window needs to be closed automatically.
    *
    * Проверяет, нужно ли автоматически закрывать окно.
@@ -240,41 +163,6 @@ export class WindowVerification extends DesignLifecycleAbstract {
     return Boolean(this.props.autoClose)
       && !this.getTarget()
         .closest(`.${this.classes().list.static}, .${this.classes().getId()} .${this.classes().list.control}`)
-  }
-
-  /**
-   * Checks if the change of the opening status of the window is blocked.
-   *
-   * Проверяет, заблокировано ли изменение статуса открытия окна.
-   * @returns true if the status change is not blocked / true, если изменение статуса не заблокировано
-   */
-  protected isNotBlock(): boolean {
-    return this.isNotBlockItem(this.focus)
-  }
-
-  /**
-   * Checks if the change of the opening status of the window is blocked for a specific item.
-   *
-   * Проверяет, заблокировано ли изменение статуса открытия окна для конкретного элемента.
-   * @param item element for testing / элемент для проверки
-   * @returns true if the status change is not blocked for the item / true, если изменение статуса не заблокировано для элемента
-   */
-  protected isNotBlockItem(item?: HTMLElement): boolean {
-    const target = this.getTarget()
-
-    return (!this.isMenu(target) || !this.classes().isWindow(target))
-      && !this.classes().findControlByElement(item)?.closest(`.${this.classes().list.block}`)
-  }
-
-  /**
-   * Checks if there is an element with a close lock.
-   *
-   * Проверяет, есть ли элемент с блокировкой закрытия.
-   * @returns true if closing is not blocked by children / true, если закрытие не заблокировано дочерними элементами
-   */
-  protected isNotBlockChildren(): boolean {
-    return !this.classes().findBody()?.querySelector(`.${this.classes().list.blockChildren}`)
-      && !this.classes().findBody()?.querySelector('[data-window-open="open"]')
   }
 
   /**
@@ -305,16 +193,33 @@ export class WindowVerification extends DesignLifecycleAbstract {
   }
 
   /**
-   * Checks if it needs to be opened when the right button is pressed.
+   * Checks if the selected window is under other windows.
    *
-   * Проверяет, нужно ли открывать при нажатии правой кнопки (контекстного меню).
-   * @returns true if context menu is active / true, если активна правая кнопка мыши
+   * Проверяет, находится ли выбранное окно под другими окнами.
+   * @param target the selected window / выбранное окно
+   * @param visited set of already visited window elements to prevent cycles / набор уже посещённых элементов окон для предотвращения циклов
+   * @returns true if the window is a child / true, если окно является дочерним
    */
-  protected isContextmenu(): boolean {
-    return Boolean(
-      this.props.contextmenu
-      && this.getTarget().closest(this.classes().getSelectorControl())
-    )
+  protected isChildren(
+    target: HTMLElement = this.getTarget(),
+    visited: Set<HTMLElement> = new Set()
+  ): boolean {
+    const focus = this.classes().findMain(target)
+
+    if (focus && !visited.has(focus)) {
+      if (focus.dataset.window === this.classes().getId()) {
+        return true
+      }
+
+      visited.add(focus)
+      const control = this.classes().findControlByElement(focus)
+
+      if (control) {
+        return this.isChildren(control, visited)
+      }
+    }
+
+    return false
   }
 
   /**
@@ -328,6 +233,40 @@ export class WindowVerification extends DesignLifecycleAbstract {
       this.getTarget()
         .closest(`.${this.classes().list.close}:not(.${this.classes().list.static})`)
     )
+  }
+
+  /**
+   * Checks if it needs to be opened when the right button is pressed.
+   *
+   * Проверяет, нужно ли открывать при нажатии правой кнопки (контекстного меню).
+   * @returns true if context menu is active / true, если активна правая кнопка мыши
+   */
+  protected isContextmenu(): boolean {
+    return Boolean(
+      this.props.contextmenu
+      && this.getTarget().closest(this.classes().getSelectorControl())
+    )
+  }
+
+  /**
+   * Checks if the window is enabled or if the conditions for opening the window are met.
+   *
+   * Проверяет, включено ли окно или подходят ли условия для открытия окна.
+   * @returns true if the window is enabled / true, если окно включено
+   */
+  protected isEnabled(): boolean {
+    return !this.props.disabled
+      && !this.getTarget().closest(`.${this.classes().list.controlStatic}`)
+  }
+
+  /**
+   * Checks if the selected element is in focus.
+   *
+   * Проверяет, находится ли выбранный элемент в фокусе.
+   * @returns true if the element is in focus / true, если элемент находится в фокусе
+   */
+  protected isFocus(): boolean {
+    return this.element().getMain() === this.focus
   }
 
   /**
@@ -350,6 +289,43 @@ export class WindowVerification extends DesignLifecycleAbstract {
   }
 
   /**
+   * Checks if the change of the opening status of the window is blocked.
+   *
+   * Проверяет, заблокировано ли изменение статуса открытия окна.
+   * @returns true if the status change is not blocked / true, если изменение статуса не заблокировано
+   */
+  protected isNotBlock(): boolean {
+    return this.isNotBlockItem(this.focus)
+  }
+
+  /**
+   * Checks if there is an element with a close lock.
+   *
+   * Проверяет, есть ли элемент с блокировкой закрытия.
+   * @returns true if closing is not blocked by children / true, если закрытие не заблокировано дочерними элементами
+   */
+  protected isNotBlockChildren(): boolean {
+    const body = this.classes().findBody()
+
+    return !body?.querySelector(`.${this.classes().list.blockChildren}`)
+      && !body?.querySelector('[data-window-open="open"]')
+  }
+
+  /**
+   * Checks if the change of the opening status of the window is blocked for a specific item.
+   *
+   * Проверяет, заблокировано ли изменение статуса открытия окна для конкретного элемента.
+   * @param item element for testing / элемент для проверки
+   * @returns true if the status change is not blocked for the item / true, если изменение статуса не заблокировано для элемента
+   */
+  protected isNotBlockItem(item?: HTMLElement): boolean {
+    const target = this.getTarget()
+
+    return (!this.isMenu(target) || !this.classes().isWindow(target))
+      && !this.classes().findControlByElement(item)?.closest(`.${this.classes().list.block}`)
+  }
+
+  /**
    * Checks if the element should only open.
    *
    * Проверяет, должен ли элемент только открываться.
@@ -363,16 +339,42 @@ export class WindowVerification extends DesignLifecycleAbstract {
   }
 
   /**
+   * Checks if the target element is the window itself.
+   *
+   * Проверяет, является ли элемент-цель самим окном.
+   * @returns true if the target element is the window itself / true, если целевой элемент является самим окном
+   */
+  protected isTarget(): boolean {
+    return this.element().getMain() === this.target
+  }
+
+  /**
+   * Checks if the target element is inside the body.
+   *
+   * Проверяет, находится ли целевой элемент в теле документа (body).
+   * @returns true if the target element is in the body / true, если целевой элемент находится в body
+   */
+  protected isTargetInBody(): boolean {
+    return Boolean(this.target?.closest('body'))
+  }
+
+  /**
+   * Returns the target element for checking and updating status.
+   *
+   * Возвращает целевой элемент для проверки и обновления статуса.
+   * @returns target element / целевой элемент
+   */
+  protected getTarget<R extends HTMLElement>(): R {
+    return (this.target ?? this.element().getMain() ?? (isDomRuntime() ? document.body : undefined)) as R
+  }
+
+  /**
    * Clears pending timeout and animation frame timers.
    *
    * Очищает ожидающие таймер и кадр анимации.
    */
   protected clearTimers(): void {
-    if (this.timeoutId !== undefined) {
-      clearTimeout(this.timeoutId)
-      this.timeoutId = undefined
-    }
-
+    this.stopTimeout()
     this.stopAnimationFrame()
   }
 }

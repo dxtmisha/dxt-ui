@@ -1,7 +1,7 @@
 // ai-none
 
 import { type Ref } from 'vue'
-import { DesignLifecycleAbstract, isDomRuntime, isFilled } from '@dxtmisha/functional'
+import { DesignLifecycleDelayAbstract, isDomRuntime, isFilled } from '@dxtmisha/functional'
 
 import type { InputCodeItemElement } from './basicTypes'
 import type { InputCodeItemProps } from './props'
@@ -16,10 +16,7 @@ const SELECTION_DELAY_MS = 32
  *
  * Класс для работы с перемещением элементов по списку.
  */
-export class InputCodeItemGo extends DesignLifecycleAbstract {
-  /** Active selection timeout identifier / Идентификатор активного таймера выделения */
-  protected selectionTimer?: ReturnType<typeof setTimeout>
-
+export class InputCodeItemGo extends DesignLifecycleDelayAbstract {
   /**
    * Constructor
    *
@@ -40,7 +37,7 @@ export class InputCodeItemGo extends DesignLifecycleAbstract {
    * Очищает активный таймер выделения при размонтировании.
    */
   override readonly onUnmounted = (): void => {
-    this.clearSelectionTimer()
+    this.stopTimeout()
   }
 
   /**
@@ -84,14 +81,11 @@ export class InputCodeItemGo extends DesignLifecycleAbstract {
     ) {
       let maximum = MAX_SIBLING_TRAVERSAL
       let element: InputCodeItemElement = this.element.value.previousElementSibling
-      let previousElement: InputCodeItemElement = this.element.value
+      let previousElement: Element = this.element.value
 
       while (maximum-- > 0) {
         if (!element) {
-          if (previousElement) {
-            this.toFocus(previousElement)
-          }
-
+          this.toFocus(previousElement)
           break
         }
 
@@ -188,9 +182,7 @@ export class InputCodeItemGo extends DesignLifecycleAbstract {
       input
       && isDomRuntime()
     ) {
-      this.clearSelectionTimer()
-      this.selectionTimer = setTimeout(() => {
-        this.selectionTimer = undefined
+      this.startTimeout(() => {
         input.selectionStart = 0
         input.selectionEnd = input.value.length
       }, SELECTION_DELAY_MS)
@@ -229,25 +221,16 @@ export class InputCodeItemGo extends DesignLifecycleAbstract {
   }
 
   /**
-   * Clears the pending selection timer if active.
-   *
-   * Очищает активный таймер выделения, если он запущен.
-   */
-  protected clearSelectionTimer(): void {
-    if (this.selectionTimer !== undefined) {
-      clearTimeout(this.selectionTimer)
-      this.selectionTimer = undefined
-    }
-  }
-
-  /**
    * Set the element to focused state.
    *
    * Переводим элемент в состояние фокуса.
    * @param element selected element / выбранный элемент
    */
   protected toFocus(element?: InputCodeItemElement): void {
-    if (this.isMove()) {
+    if (
+      this.isMove()
+      && element
+    ) {
       const input = this.getInput(element)
 
       if (input) {

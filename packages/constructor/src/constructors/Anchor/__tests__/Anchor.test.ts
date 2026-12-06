@@ -62,7 +62,8 @@ const MockTooltip = defineComponent({
 
 function mountAnchor(
   initialProps: Partial<AnchorProps> = {},
-  slots: Record<string, (...args: any[]) => any> = {}
+  slots: Record<string, (...args: any[]) => any> = {},
+  attrs: Record<string, unknown> = {}
 ) {
   const container = document.createElement('div')
   document.body.appendChild(container)
@@ -106,7 +107,7 @@ function mountAnchor(
 
   const Root = defineComponent({
     setup() {
-      return () => h(AnchorComponent, null, slots as Slots)
+      return () => h(AnchorComponent, attrs, slots as Slots)
     }
   })
 
@@ -134,15 +135,21 @@ describe('Anchor (integration)', () => {
     document.body.innerHTML = ''
     history.replaceState({}, '', '/')
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
     vi.useRealTimers()
   })
 
   it('should render visible navigation anchor with icon, label, href, and scroll on click', () => {
-    const { container } = mountAnchor({
-      name: 'section-intro',
-      label: 'Introduction',
-      shift: 80
-    })
+    const externalClick = vi.fn()
+    const { container } = mountAnchor(
+      {
+        name: 'section-intro',
+        label: 'Introduction',
+        shift: 80
+      },
+      {},
+      { onClick: externalClick }
+    )
 
     const link = container.querySelector('a.d1-anchor') as HTMLAnchorElement | null
     expect(link).not.toBeNull()
@@ -153,6 +160,7 @@ describe('Anchor (integration)', () => {
 
     link?.click()
 
+    expect(externalClick).toHaveBeenCalledTimes(1)
     expect(goScrollSmooth).toHaveBeenCalledWith(link, { behavior: undefined, block: undefined, inline: undefined }, 80)
     expect(location.hash).toBe('#section-intro')
   })
@@ -187,6 +195,33 @@ describe('Anchor (integration)', () => {
     expect(link?.querySelector('.mock-icon')?.getAttribute('data-active')).toBe('false')
   })
 
+  it('should support keyboard Enter/Space copy activation and respect IME isComposing guard', async () => {
+    const { container } = mountAnchor({
+      name: 'kbd-copy',
+      label: 'Keyboard Copy',
+      isCopy: true,
+      delayHide: 300
+    })
+
+    const link = container.querySelector('a.d1-anchor') as HTMLAnchorElement | null
+    expect(link).not.toBeNull()
+
+    link?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }))
+    expect(writeClipboardData).not.toHaveBeenCalled()
+
+    link?.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', isComposing: false, bubbles: true }))
+    await Promise.resolve()
+    await nextTick()
+
+    expect(writeClipboardData).toHaveBeenCalledTimes(1)
+    expect(container.querySelector('.mock-tooltip')?.getAttribute('data-open')).toBe('true')
+
+    vi.advanceTimersByTime(300)
+    await nextTick()
+
+    expect(container.querySelector('.mock-tooltip')?.getAttribute('data-open')).toBe('false')
+  })
+
   it('should support hidden scroll target anchors via exposed go()', () => {
     const { container, exposed } = mountAnchor({
       name: 'hidden-target',
@@ -215,7 +250,32 @@ describe('Anchor (integration)', () => {
     expect(link?.textContent).toContain('Slotted Heading')
   })
 
-  it('should auto-scroll on mount when location.hash matches anchor href', () => {
+  it('should toggle dynamically between navigation and copy modes', async () => {
+    const { container, props } = mountAnchor({
+      name: 'toggle-mode',
+      label: 'Toggle Mode',
+      isCopy: false
+    })
+
+    expect(container.querySelector('.mock-tooltip')).toBeNull()
+    expect(container.querySelector('a.d1-anchor')?.getAttribute('href')).toBe('#toggle-mode')
+
+    props.isCopy = true
+    await nextTick()
+
+    expect(container.querySelector('.mock-tooltip')).not.toBeNull()
+    expect(container.querySelector('a.d1-anchor')?.getAttribute('role')).toBe('button')
+    expect(container.querySelector('.mock-icon')?.getAttribute('data-icon')).toBe('tag')
+
+    props.isCopy = false
+    await nextTick()
+
+    expect(container.querySelector('.mock-tooltip')).toBeNull()
+    expect(container.querySelector('a.d1-anchor')?.getAttribute('href')).toBe('#toggle-mode')
+    expect(container.querySelector('.mock-icon')?.getAttribute('data-icon')).toBe('link')
+  })
+
+  it('should auto-scroll on mount when location.hash matches anchor href and cancel on early unmount', () => {
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
       callback(0)
       return 1
@@ -229,6 +289,19 @@ describe('Anchor (integration)', () => {
 
     const link = container.querySelector('a.d1-anchor')
     expect(goScrollSmooth).toHaveBeenCalledWith(link, { behavior: undefined, block: undefined, inline: undefined }, 64)
-    vi.unstubAllGlobals()
+
+    vi.clearAllMocks()
+    const cancelSpy = vi.fn()
+    vi.stubGlobal('requestAnimationFrame', vi.fn(() => 99))
+    vi.stubGlobal('cancelAnimationFrame', cancelSpy)
+
+    const { unmount } = mountAnchor({
+      name: 'auto-focus-target',
+      label: 'Pending Unmount'
+    })
+
+    unmount()
+    expect(cancelSpy).toHaveBeenCalledWith(99)
+    expect(goScrollSmooth).not.toHaveBeenCalled()
   })
 })

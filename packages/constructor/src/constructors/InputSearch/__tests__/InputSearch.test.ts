@@ -76,9 +76,10 @@ describe('InputSearch (Integration)', () => {
         type: { type: String, default: 'search' },
         delay: { type: Number, default: 320 },
         minQuery: { type: Number, default: 2 },
-        disabled: { type: Boolean, default: false }
+        disabled: { type: Boolean, default: false },
+        readonly: { type: Boolean, default: false }
       },
-      emits: ['update:value', 'update:modelValue', 'input', 'inputLite', 'change', 'changeLite'],
+      emits: ['update:value', 'update:modelValue', 'input', 'inputLite', 'change', 'changeLite', 'focus', 'blur'],
       setup(componentProps, { expose }) {
         const design = new InputSearchDesign<
           InputSearchComponents,
@@ -111,13 +112,14 @@ describe('InputSearch (Integration)', () => {
     mountedApps.push({ app, container })
 
     return {
+      app,
       container,
       exposed: exposedRef,
       emitted
     }
   }
 
-  it('debounces typing, flushes on Enter, ignores minQuery violations, and stops pending timer on cancel', async () => {
+  it('debounces typing, ignores minQuery violations, and stops pending timer on cancel', async () => {
     const { container, exposed, emitted } = mountInputSearch({
       delay: 300,
       minQuery: 2,
@@ -139,6 +141,7 @@ describe('InputSearch (Integration)', () => {
     input.dispatchEvent(new InputEvent('input'))
     await nextTick()
     expect(field.getAttribute('data-loading')).toBe('true')
+    expect(input.value).toBe('vue')
     expect(emitted.input).toBeUndefined()
 
     vi.advanceTimersByTime(300)
@@ -160,5 +163,106 @@ describe('InputSearch (Integration)', () => {
     vi.advanceTimersByTime(300)
     await nextTick()
     expect(exposed.value?.getValue()).toBeUndefined()
+  })
+
+  it('flushes pending debounce immediately on Enter and ignores IME composition Enter', async () => {
+    const { container, exposed, emitted } = mountInputSearch({
+      delay: 500,
+      minQuery: 2
+    })
+    await nextTick()
+
+    const field = container.querySelector('.d1-field')!
+    const input = container.querySelector<HTMLInputElement>('input')!
+
+    input.value = 'tiếng Việt'
+    input.dispatchEvent(new InputEvent('input'))
+    await nextTick()
+    expect(field.getAttribute('data-loading')).toBe('true')
+    expect(emitted.input).toBeUndefined()
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true }))
+    await nextTick()
+    expect(field.getAttribute('data-loading')).toBe('true')
+    expect(emitted.input).toBeUndefined()
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: false }))
+    await nextTick()
+    expect(field.getAttribute('data-loading')).toBe('false')
+    expect(exposed.value?.getValue()).toBe('tiếng Việt')
+    expect(emitted['update:modelValue']?.at(-1)).toEqual(['tiếng Việt'])
+  })
+
+  it('flushes pending debounce on change event and emits change/changeLite', async () => {
+    const { container, exposed, emitted } = mountInputSearch({
+      delay: 400,
+      minQuery: 2
+    })
+    await nextTick()
+
+    const field = container.querySelector('.d1-field')!
+    const input = container.querySelector<HTMLInputElement>('input')!
+
+    input.value = 'commit'
+    input.dispatchEvent(new InputEvent('input'))
+    await nextTick()
+    expect(field.getAttribute('data-loading')).toBe('true')
+
+    input.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(field.getAttribute('data-loading')).toBe('false')
+    expect(exposed.value?.getValue()).toBe('commit')
+    expect(emitted.change).toHaveLength(1)
+    expect(emitted.changeLite).toHaveLength(1)
+  })
+
+  it('blocks input debouncing and emissions when disabled or readonly', async () => {
+    const disabledMount = mountInputSearch({
+      delay: 300,
+      minQuery: 2,
+      disabled: true
+    })
+    await nextTick()
+
+    const disabledInput = disabledMount.container.querySelector<HTMLInputElement>('input')!
+    disabledInput.value = 'blocked'
+    disabledInput.dispatchEvent(new InputEvent('input'))
+    await nextTick()
+    expect(disabledMount.container.querySelector('.d1-field')?.getAttribute('data-loading')).toBe('false')
+    vi.advanceTimersByTime(300)
+    expect(disabledMount.emitted.input).toBeUndefined()
+
+    const readonlyMount = mountInputSearch({
+      delay: 300,
+      minQuery: 2,
+      readonly: true
+    })
+    await nextTick()
+
+    const readonlyInput = readonlyMount.container.querySelector<HTMLInputElement>('input')!
+    readonlyInput.value = 'readonly'
+    readonlyInput.dispatchEvent(new InputEvent('input'))
+    await nextTick()
+    expect(readonlyMount.container.querySelector('.d1-field')?.getAttribute('data-loading')).toBe('false')
+    vi.advanceTimersByTime(300)
+    expect(readonlyMount.emitted.input).toBeUndefined()
+  })
+
+  it('prevents delayed emissions after unmount during active debounce', async () => {
+    const { app, container, emitted } = mountInputSearch({
+      delay: 400,
+      minQuery: 2
+    })
+    await nextTick()
+
+    const input = container.querySelector<HTMLInputElement>('input')!
+    input.value = 'unmounting'
+    input.dispatchEvent(new InputEvent('input'))
+    await nextTick()
+
+    app.unmount()
+    vi.advanceTimersByTime(400)
+    expect(emitted.input).toBeUndefined()
+    expect(emitted['update:modelValue']).toBeUndefined()
   })
 })

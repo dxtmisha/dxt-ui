@@ -19,7 +19,7 @@ export class AnchorIcon {
    * @param props input properties / входные свойства
    * @returns true if icon is configured and not hidden / true, если иконка задана и не скрыта
    */
-  static is(props?: AnchorProps): boolean {
+  static is(props?: Readonly<AnchorProps>): boolean {
     if (props?.hide) {
       return false
     }
@@ -28,7 +28,9 @@ export class AnchorIcon {
   }
 
   /**
-   * Constructor
+   * Constructor for initializing AnchorIcon.
+   *
+   * Конструктор для инициализации AnchorIcon.
    * @param props input data / входные данные
    * @param event function returning event handler / функция, возвращающая обработчик событий
    */
@@ -38,7 +40,12 @@ export class AnchorIcon {
   ) {
   }
 
-  /** Binds for the icon / Привязки для иконки */
+  /**
+   * Computed bindings for the icon component.
+   *
+   * Вычисляемые привязки для компонента иконки.
+   * @returns icon component bindings / привязки компонента иконки
+   */
   get binds(): ConstrBind<IconProps> {
     const iconActive = this.props.isCopy
       ? (isString(this.props.iconContentCopy) ? this.props.iconContentCopy : this.props.iconContentCopy?.icon)
@@ -54,7 +61,12 @@ export class AnchorIcon {
     )
   }
 
-  /** Icon to display / Иконка для отображения */
+  /**
+   * Resolved icon value to display.
+   *
+   * Вычисленное значение иконки для отображения.
+   * @returns icon value or undefined / значение иконки или undefined
+   */
   get icon(): IconValue | undefined {
     if (this.props.hide) {
       return undefined

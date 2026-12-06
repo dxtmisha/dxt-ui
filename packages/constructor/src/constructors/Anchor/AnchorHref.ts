@@ -17,12 +17,14 @@ export class AnchorHref {
    * @param props input properties / входные свойства
    * @returns true if anchor name is present / true, если имя якоря задано
    */
-  static is(props?: AnchorProps): boolean {
+  static is(props?: Readonly<AnchorProps>): boolean {
     return Boolean(props?.name)
   }
 
   /**
-   * Constructor
+   * Constructor for initializing AnchorHref.
+   *
+   * Конструктор для инициализации AnchorHref.
    * @param props input data / входные данные
    */
   constructor(
@@ -30,7 +32,12 @@ export class AnchorHref {
   ) {
   }
 
-  /** Href attribute / Вычисляемый атрибут href */
+  /**
+   * Computed href attribute value.
+   *
+   * Вычисляемое значение атрибута href.
+   * @returns hash href string or undefined / строка хэша href или undefined
+   */
   get href(): string | undefined {
     if (this.props.name) {
       return `#${this.props.name}`

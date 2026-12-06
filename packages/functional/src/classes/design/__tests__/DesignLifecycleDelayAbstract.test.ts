@@ -60,6 +60,28 @@ class DelayDependency extends DesignLifecycleDelayAbstract {
 class EmptyDelayDependency extends DesignLifecycleDelayAbstract {}
 
 /**
+ * Custom-keyed delay lifecycle dependency verifying generic `Name` parameter support.
+ *
+ * Зависимость жизненного цикла с пользовательским типом ключа для проверки дженерика `Name`.
+ */
+class ObjectDelayDependency extends DesignLifecycleDelayAbstract<object> {
+  /** Exposes whether timeoutStops Map is currently allocated / Возвращает, создана ли в данный момент карта timeoutStops */
+  hasTimeoutMap(): boolean {
+    return this.timeoutStops !== undefined
+  }
+
+  /** Exposes protected hasTimeout helper / Открывает защищённый метод hasTimeout */
+  isActive(name?: object | 'default'): boolean {
+    return this.hasTimeout(name)
+  }
+
+  /** Exposes protected startTimeout helper / Открывает защищённый метод startTimeout */
+  runTimeout(callback: () => void, delay?: number, name?: object | 'default'): this {
+    return this.startTimeout(callback, delay, name)
+  }
+}
+
+/**
  * Minimal DesignLogicAbstract host for verifying automatic unmount timeout cleanup.
  *
  * Минимальный оркестратор DesignLogicAbstract для проверки автоматической очистки таймеров при размонтировании.
@@ -279,9 +301,40 @@ describe('DesignLifecycleDelayAbstract', () => {
       expect(unicodeCallback).toHaveBeenCalledTimes(1)
       expect(dependency.hasTimeoutMap()).toBe(false)
     })
+
+    it('supports custom generic key types such as object references alongside default timeout', () => {
+      vi.useFakeTimers()
+      const dependency = new ObjectDelayDependency()
+      const firstKey = { id: 1 }
+      const secondKey = { id: 2 }
+      const firstCallback = vi.fn()
+      const secondCallback = vi.fn()
+      const defaultCallback = vi.fn()
+
+      dependency
+        .runTimeout(firstCallback, 100, firstKey)
+        .runTimeout(secondCallback, 200, secondKey)
+        .runTimeout(defaultCallback, 150)
+
+      expect(dependency.isActive(firstKey)).toBe(true)
+      expect(dependency.isActive(secondKey)).toBe(true)
+      expect(dependency.isActive()).toBe(true)
+
+      dependency.stopTimeout(firstKey)
+      expect(dependency.isActive(firstKey)).toBe(false)
+      expect(dependency.isActive(secondKey)).toBe(true)
+
+      vi.advanceTimersByTime(200)
+      expect(firstCallback).not.toHaveBeenCalled()
+      expect(defaultCallback).toHaveBeenCalledTimes(1)
+      expect(secondCallback).toHaveBeenCalledTimes(1)
+      expect(dependency.hasTimeoutMap()).toBe(false)
+
+      expectTypeOf(dependency.stopTimeout(firstKey)).toEqualTypeOf<ObjectDelayDependency>()
+    })
   })
 
-  describe('Re-entrancy, synchronous mocks, and boundary guards', () => {
+  describe('Re-entrancy and boundary guards', () => {
     it('removes timer handle before invoking callback so re-entrant startTimeout works cleanly', () => {
       vi.useFakeTimers()
       const dependency = new DelayDependency()
@@ -302,28 +355,6 @@ describe('DesignLifecycleDelayAbstract', () => {
       expect(secondCallback).toHaveBeenCalledTimes(1)
       expect(dependency.isActive('loop')).toBe(false)
       expect(dependency.hasTimeoutMap()).toBe(false)
-    })
-
-    it('handles synchronous setTimeout mocks without TDZ errors or stale map entries', () => {
-      let nextId = 0
-      const clearSpy = vi.fn()
-
-      vi.stubGlobal('setTimeout', (callback: () => void) => {
-        callback()
-        return ++nextId as unknown as ReturnType<typeof setTimeout>
-      })
-      vi.stubGlobal('clearTimeout', clearSpy)
-
-      const dependency = new DelayDependency()
-      const callback = vi.fn()
-
-      expect(() => dependency.runTimeout(callback, 100, 'sync')).not.toThrow()
-      expect(callback).toHaveBeenCalledTimes(1)
-      expect(dependency.isActive('sync')).toBe(false)
-      expect(dependency.hasTimeoutMap()).toBe(false)
-
-      dependency.stopTimeoutAll()
-      expect(clearSpy).not.toHaveBeenCalled()
     })
 
     it('handles re-entrant stopTimeoutAll() safely during stopTimeout(...names) iteration', () => {

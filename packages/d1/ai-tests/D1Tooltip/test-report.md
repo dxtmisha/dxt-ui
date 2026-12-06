@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1Tooltip`](../../src/components/Ui/Tooltip), [`Tooltip`](../../../constructor/src/constructors/Tooltip)
 - **Демо / Целевой URL:** `http://localhost:3000/component-tooltip`
 - **Материалы:** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-12-03T15:16:54Z`
+- **Дата тестирования (UTC):** `2026-12-06T16:55:00Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
 - **Покрытие тест-кейсов:** 13 / 13 (`100%`)
 - **Итог:** **13 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — компонент `D1Tooltip` успешно рендерится при `ssrStatus: 200`, поддерживает все варианты размещения (`top`/`bottom`), `maxWidth`, все 5 позиций стрелки, `embedded`/`inDom`, управляемое состояние и `expose.toggle()`, граничные сценарии, адаптивный сдвиг на 4 вьюпортах, WAI-ARIA и не порождает ошибок консоли или предупреждений Vue.
@@ -20,7 +20,7 @@
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
 | `TC-VIS-001` | Базовое отображение, `top`-размещение и `label` + `description` | ✅ | Тултип по умолчанию открывается снизу от триггера, `top` добавляет класс `d1-tooltip--top` и располагает окно над контролом, а `.d1-tooltip__label` и `.d1-tooltip__description` рендерятся с дизайн-токенами без обрезания. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
-| `TC-VIS-002` | Размеры (`maxWidth`: `sm`, `md`, `lg`), стрелка (`arrowShow`, все 5 `arrowPosition`, `arrowAttrs`, `indent`) | ✅ | Пресеты `d1-tooltip--maxWidth--*` (`sm`, `md`, `lg`) масштабируются по возрастанию; при `arrowShow: true` рендерится `.d1-arrow` для всех 5 позиций (`auto`, `top`, `bottom`, `left`, `right`) с `arrowAttrs`, а `indent` задаёт требуемый отступ. | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
+| `TC-VIS-002` | Размеры (`maxWidth`: `sm`, `md`, `lg`), стрелка (`arrowShow`, все 5 `arrowPosition`, `arrowAttrs`, `indent`) | ✅ | Пресеты `d1-tooltip--maxWidth--*` (`sm`, `md`, `lg`) масштабируются по возрастанию; при `arrowShow: true` рендерится `.d1-arrow` для всех 5 позиций (`auto`, `top`, `bottom`, `left`, `right`) с `arrowAttrs`, а `indent` задаёт требуемый отступ. После `--preparation` (`scale(0.4)`) → `--show` стрелка `arrowPosition="auto"` стоит строго по центру триггера без `window.resize`: `Arrow (auto)` (`tooltipWidth: 179.375`, `--d1-arrow-sys-shift: 89.6875px`, `deltaFromTrigger: 0px`), `Arrow + Indent 16` (`tooltipWidth: 260.453125`, `--d1-arrow-sys-shift: 130.2265625px`, `deltaFromTrigger: 0px`). | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
 | `TC-VIS-003` | Встроенный режим (`embedded` + `inDom` + `open`) и кастомные слоты (`#default`, `#description`, `#body`) | ✅ | `.d1-tooltip--embedded` рендерится inline внутри родителя без телепортации в `document.body`; `[data-testid="tooltip-indom-closed"]` сохраняется в DOM в закрытом состоянии; слоты `#default`, `#description` и `#body` отображаются корректно. | ![TC-VIS-003](./screenshots/TC-VIS-003.png) |
 
 ### 2.2 Интерактивность и управление состоянием (`INT`)

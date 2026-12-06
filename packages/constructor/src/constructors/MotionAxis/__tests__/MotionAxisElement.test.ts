@@ -151,4 +151,52 @@ describe('MotionAxisElement', () => {
     expect(thirdCallback).not.toHaveBeenCalled()
     expect(removeSpy).toHaveBeenCalledTimes(3)
   })
+
+  it('should support translate and scale transitionend properties, ignore when not moving or missing element, and cancel timeout via stopAll()', () => {
+    vi.useFakeTimers()
+
+    const container = document.createElement('div')
+    const activeSlide = document.createElement('div')
+    activeSlide.className = 'base-class__slide--active'
+    container.appendChild(activeSlide)
+
+    const element = new MotionAxisElement(ref(container), naming)
+
+    for (const propertyName of ['translate', 'scale'] as const) {
+      const callback = vi.fn()
+      element.toMove()
+      element.initEvent(callback)
+
+      const transitionEvent = new Event('transitionend', { bubbles: true }) as TransitionEvent
+      Object.defineProperty(transitionEvent, 'propertyName', { value: propertyName })
+      activeSlide.dispatchEvent(transitionEvent)
+
+      expect(callback).toHaveBeenCalledTimes(1)
+      expect(element.getMove()).toBe(false)
+    }
+
+    // Should not invoke callback when move is false
+    const idleCallback = vi.fn()
+    element.initEvent(idleCallback)
+    vi.advanceTimersByTime(1024)
+    expect(idleCallback).not.toHaveBeenCalled()
+
+    // stopAll() from DesignLifecycleDelayAbstract should cancel active fallback timeout
+    const stoppedCallback = vi.fn()
+    element.toMove()
+    element.initEvent(stoppedCallback)
+    element.stopAll()
+    vi.advanceTimersByTime(2000)
+    expect(stoppedCallback).not.toHaveBeenCalled()
+    element.clearEvent()
+
+    // Should handle missing container element without scheduling timers
+    const emptyElement = new MotionAxisElement(ref(undefined), naming)
+    const missingCallback = vi.fn()
+    emptyElement.toMove()
+    emptyElement.initEvent(missingCallback)
+    expect(vi.getTimerCount()).toBe(0)
+    vi.advanceTimersByTime(2000)
+    expect(missingCallback).not.toHaveBeenCalled()
+  })
 })

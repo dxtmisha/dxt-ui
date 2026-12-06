@@ -34,12 +34,15 @@ export const wikiDescriptionsInputSearch: StorybookComponentsDescriptionItem = {
     ]
   },
   import: [
-    'import { ref } from \'vue\'',
-    'import { expect, within, userEvent, waitFor } from \'storybook/test\''
+    'import { ref } from \'vue\''
   ],
   render: `
       <DesignComponent v-bind="args" />
     `,
+  play: `
+const component = canvasElement.querySelector('.design-component')
+await expect(component).toBeInTheDocument()
+  `,
   stories: [
     {
       id: 'InputSearchVModel',

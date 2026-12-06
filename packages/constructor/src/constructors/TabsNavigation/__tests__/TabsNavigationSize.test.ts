@@ -130,9 +130,53 @@ describe('TabsNavigationSize', () => {
     await size.onMounted()
     expect(disconnect).toHaveBeenCalledTimes(1)
     expect(observe).toHaveBeenCalledTimes(2)
+    expect(vi.getTimerCount()).toBe(1)
 
     size.stopAll()
     expect(disconnect).toHaveBeenCalledTimes(2)
+    expect(vi.getTimerCount()).toBe(0)
+
+    vi.advanceTimersByTime(100)
+    expect(element.style.getPropertyValue('--sys-scroll-width')).toBe('')
+
+    size.onUnmounted()
+    element.remove()
+  })
+
+  it('should debounce rapid consecutive resize events and apply only the latest scrollWidth', async () => {
+    let observerCallback: ResizeObserverCallback | undefined
+
+    class MockResizeObserver {
+      constructor(callback: ResizeObserverCallback) {
+        observerCallback = callback
+      }
+
+      observe = vi.fn()
+      disconnect = vi.fn()
+      unobserve = vi.fn()
+    }
+
+    vi.stubGlobal('ResizeObserver', MockResizeObserver)
+
+    const element = document.createElement('div')
+    document.body.appendChild(element)
+    Object.defineProperty(element, 'scrollWidth', { value: 200, writable: true, configurable: true })
+
+    const size = new TabsNavigationSize(() => ({ elementHtml: element }) as unknown as HorizontalScrollInclude)
+
+    await size.onMounted()
+    vi.advanceTimersByTime(32)
+
+    Object.defineProperty(element, 'scrollWidth', { value: 520, writable: true, configurable: true })
+    observerCallback?.([] as ResizeObserverEntry[], {} as ResizeObserver)
+
+    // At +32ms (64ms from first call, only 32ms from second), width must not yet be applied
+    vi.advanceTimersByTime(32)
+    expect(element.style.getPropertyValue('--sys-scroll-width')).toBe('')
+
+    // At +32ms more (64ms from second call), latest width is applied
+    vi.advanceTimersByTime(32)
+    expect(element.style.getPropertyValue('--sys-scroll-width')).toBe('520px')
 
     size.onUnmounted()
     element.remove()

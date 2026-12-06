@@ -11,10 +11,13 @@ const DEFAULT_TIMEOUT_NAME = 'default'
  * Абстрактный базовый класс зависимостей жизненного цикла, расширяющий `DesignLifecycleAbstract` управлением именованными таймерами задержки.
  * Лениво хранит активные идентификаторы `setTimeout` в `Map` по ключу (по умолчанию `'default'` для одиночного таймера),
  * предотвращает наложение таймеров с одинаковым ключом, автоматически удаляет завершённые таймеры и очищает все активные таймеры в `stopAll()`.
+ * @template Name timeout identifier type; defaults to `string` / тип идентификатора таймера; по умолчанию `string`
  */
-export abstract class DesignLifecycleDelayAbstract extends DesignLifecycleAbstract {
+export abstract class DesignLifecycleDelayAbstract<
+  Name = string
+> extends DesignLifecycleAbstract {
   /** Active delay timeout handles keyed by identifier / Активные идентификаторы таймеров задержки по ключу */
-  protected timeoutStops?: Map<string, ReturnType<typeof setTimeout>>
+  protected timeoutStops?: Map<Name | typeof DEFAULT_TIMEOUT_NAME, ReturnType<typeof setTimeout>>
 
   /**
    * Stops and clears all registered watchers, animation frames, event instances, and pending delay timeouts.
@@ -40,9 +43,9 @@ export abstract class DesignLifecycleDelayAbstract extends DesignLifecycleAbstra
    * @param names optional timeout identifiers; stops `'default'` if omitted / необязательные идентификаторы таймеров; останавливает `'default'`, если не переданы
    * @returns current instance / текущий экземпляр
    */
-  stopTimeout(...names: string[]): this {
+  stopTimeout(...names: (Name | typeof DEFAULT_TIMEOUT_NAME)[]): this {
     if (this.timeoutStops) {
-      const list = names.length > 0 ? names : [DEFAULT_TIMEOUT_NAME]
+      const list: (Name | typeof DEFAULT_TIMEOUT_NAME)[] = names.length > 0 ? names : [DEFAULT_TIMEOUT_NAME]
 
       for (const name of list) {
         const timeoutId = this.timeoutStops?.get(name)
@@ -89,7 +92,7 @@ export abstract class DesignLifecycleDelayAbstract extends DesignLifecycleAbstra
    * @param name timeout identifier; defaults to `'default'` / идентификатор таймера; по умолчанию `'default'`
    * @returns true if the timeout is active / true, если таймер активен
    */
-  protected hasTimeout(name: string = DEFAULT_TIMEOUT_NAME): boolean {
+  protected hasTimeout(name: Name | typeof DEFAULT_TIMEOUT_NAME = DEFAULT_TIMEOUT_NAME): boolean {
     return this.timeoutStops?.has(name) ?? false
   }
 
@@ -103,7 +106,7 @@ export abstract class DesignLifecycleDelayAbstract extends DesignLifecycleAbstra
    * @param timeoutId expected timeout handle / ожидаемый дескриптор таймера
    */
   protected removeTimeout(
-    name: string,
+    name: Name | typeof DEFAULT_TIMEOUT_NAME,
     timeoutId: ReturnType<typeof setTimeout>
   ): void {
     if (
@@ -132,31 +135,20 @@ export abstract class DesignLifecycleDelayAbstract extends DesignLifecycleAbstra
   protected startTimeout(
     callback: () => void,
     delay: number = 0,
-    name: string = DEFAULT_TIMEOUT_NAME
+    name: Name | typeof DEFAULT_TIMEOUT_NAME = DEFAULT_TIMEOUT_NAME
   ): this {
     this.stopTimeout(name)
 
-    let currentId: ReturnType<typeof setTimeout> | undefined
-    let isCompleted = false
-
-    currentId = setTimeout(() => {
-      isCompleted = true
-
-      if (currentId !== undefined) {
-        this.removeTimeout(name, currentId)
-        currentId = undefined
-      }
-
+    const timeoutId = setTimeout(() => {
+      this.removeTimeout(name, timeoutId)
       callback()
     }, delay)
 
-    if (!isCompleted) {
-      if (!this.timeoutStops) {
-        this.timeoutStops = new Map()
-      }
-
-      this.timeoutStops.set(name, currentId)
+    if (!this.timeoutStops) {
+      this.timeoutStops = new Map()
     }
+
+    this.timeoutStops.set(name, timeoutId)
 
     return this
   }

@@ -167,15 +167,154 @@ describe('ArrowElement', () => {
     })
   })
 
+  describe('CSS transform scale compensation', () => {
+    it('should temporarily disable parent transform and transition during getRect() and restore inline styles', () => {
+      const parentTooltip = document.createElement('div')
+      parentTooltip.style.transition = 'opacity 100ms linear'
+      parentTooltip.style.transform = 'scale(0.4)'
+      parentTooltip.appendChild(element)
+
+      const unscaledRect = { left: 55.17, top: 420, right: 234.55, bottom: 468, width: 179.38, height: 48 } as DOMRect
+      const scaledRect = { left: 108.98, top: 405.6, right: 180.73, bottom: 424.8, width: 71.75, height: 19.2 } as DOMRect
+
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((target: Element) => {
+        if (target === parentTooltip) {
+          return {
+            transform: 'matrix(0.4, 0, 0, 0.4, 0, 0)',
+            scale: 'none',
+            getPropertyValue: () => ''
+          } as unknown as CSSStyleDeclaration
+        }
+
+        return {
+          transform: 'none',
+          scale: 'none',
+          getPropertyValue: () => ''
+        } as unknown as CSSStyleDeclaration
+      })
+
+      vi.spyOn(element, 'getBoundingClientRect').mockImplementation(() => {
+        expect(parentTooltip.style.transition).toBe('none')
+        expect(parentTooltip.style.transform).toBe('none')
+        return parentTooltip.style.transform === 'none' ? unscaledRect : scaledRect
+      })
+
+      const arrow = new ArrowElement(ref(element), new DesignName('my.arrow'))
+
+      expect(arrow.getRect()).toBe(unscaledRect)
+      expect(parentTooltip.style.transition).toBe('opacity 100ms linear')
+      expect(parentTooltip.style.transform).toBe('scale(0.4)')
+    })
+
+    it('should temporarily disable parent CSS scale for getRectBorder() and getRectArrowLine()', () => {
+      const parentTooltip = document.createElement('div')
+      const borderElement = document.createElement('div')
+      borderElement.className = 'my-arrow__border'
+      const arrowLineElement = document.createElement('div')
+      arrowLineElement.className = 'my-arrow__arrowLine'
+
+      element.appendChild(borderElement)
+      element.appendChild(arrowLineElement)
+      parentTooltip.appendChild(element)
+
+      const unscaledBorderRect = { left: 100, top: 200, right: 300, bottom: 250, width: 200, height: 50 } as DOMRect
+      const unscaledArrowLineRect = { left: 194, top: 192, right: 206, bottom: 200, width: 12, height: 8 } as DOMRect
+
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((target: Element) => {
+        if (target === parentTooltip) {
+          return {
+            transform: 'none',
+            scale: '0.4',
+            getPropertyValue: () => ''
+          } as unknown as CSSStyleDeclaration
+        }
+
+        return {
+          transform: 'none',
+          scale: 'none',
+          getPropertyValue: () => ''
+        } as unknown as CSSStyleDeclaration
+      })
+
+      vi.spyOn(borderElement, 'getBoundingClientRect').mockImplementation(() => {
+        expect(parentTooltip.style.scale).toBe('none')
+        expect(parentTooltip.style.transition).toBe('none')
+        return unscaledBorderRect
+      })
+      vi.spyOn(arrowLineElement, 'getBoundingClientRect').mockImplementation(() => {
+        expect(parentTooltip.style.scale).toBe('none')
+        expect(parentTooltip.style.transition).toBe('none')
+        return unscaledArrowLineRect
+      })
+
+      const arrow = new ArrowElement(ref(element), new DesignName('my.arrow'))
+
+      expect(arrow.getRectBorder()).toBe(unscaledBorderRect)
+      expect(arrow.getRectArrowLine()).toBe(unscaledArrowLineRect)
+      expect(parentTooltip.style.scale).toBe('')
+      expect(parentTooltip.style.transition).toBe('')
+    })
+
+    it('should restore parent styles even if getBoundingClientRect throws', () => {
+      const parentTooltip = document.createElement('div')
+      parentTooltip.style.transform = 'scale(0.4)'
+      parentTooltip.style.transition = 'transform 200ms linear'
+      parentTooltip.appendChild(element)
+
+      vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+        transform: 'matrix(0.4, 0, 0, 0.4, 0, 0)',
+        scale: 'none',
+        getPropertyValue: () => ''
+      } as unknown as CSSStyleDeclaration)
+
+      vi.spyOn(element, 'getBoundingClientRect').mockImplementation(() => {
+        throw new Error('measurement failure')
+      })
+
+      const arrow = new ArrowElement(ref(element), new DesignName('my.arrow'))
+
+      expect(() => arrow.getRect()).toThrow('measurement failure')
+      expect(parentTooltip.style.transform).toBe('scale(0.4)')
+      expect(parentTooltip.style.transition).toBe('transform 200ms linear')
+    })
+
+    it('should not modify parent styles when transform is none or pure translation', () => {
+      const parentTooltip = document.createElement('div')
+      parentTooltip.appendChild(element)
+
+      const rawRect = { left: 10, top: 20, right: 110, bottom: 70, width: 100, height: 50 } as DOMRect
+
+      for (const transform of ['none', 'matrix(1, 0, 0, 1, 15, 25)']) {
+        vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+          transform,
+          scale: 'none',
+          getPropertyValue: () => ''
+        } as unknown as CSSStyleDeclaration)
+
+        vi.spyOn(element, 'getBoundingClientRect').mockImplementation(() => {
+          expect(parentTooltip.style.transform).toBe('')
+          expect(parentTooltip.style.transition).toBe('')
+          return rawRect
+        })
+
+        const arrow = new ArrowElement(ref(element), new DesignName('my.arrow'))
+        expect(arrow.getRect()).toBe(rawRect)
+      }
+    })
+  })
+
   describe('SSR safety and non-DOM guards', () => {
     it('should skip getComputedStyle when isDomRuntime returns false', () => {
       vi.spyOn(functional, 'isDomRuntime').mockReturnValue(false)
       const getComputedStyleSpy = vi.spyOn(window, 'getComputedStyle')
+      const rawRect = { left: 0, top: 0, right: 20, bottom: 10, width: 20, height: 10 } as DOMRect
+      vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(rawRect)
 
       const arrow = new ArrowElement(ref(element), new DesignName('my.arrow'))
 
       expect(arrow.width).toBe(0)
       expect(arrow.height).toBe(0)
+      expect(arrow.getRect()).toBe(rawRect)
       expect(getComputedStyleSpy).not.toHaveBeenCalled()
     })
   })

@@ -22,8 +22,8 @@ import { FieldInclude } from '../Field'
 
 import { InputSearchQuery } from './InputSearchQuery'
 
-import type { InputSearchComponents, InputSearchEmits, InputSearchSlots } from './types'
 import type { InputSearchProps } from './props'
+import type { InputSearchComponents, InputSearchEmits, InputSearchSlots } from './types'
 
 /** InputSearch dependency constructors type / Тип конструкторов зависимостей InputSearch */
 export type InputSearchConstructors = {
@@ -114,7 +114,7 @@ export class InputSearch extends DesignLogicAbstract<
         this.naming,
         this.components,
         () => ({
-          loading: this.props.loading ?? this.i('query').loading.value
+          loading: this.props.loading || this.i('query').loading.value
         }),
         undefined,
         () => this.i('value'),

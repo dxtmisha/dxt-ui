@@ -2,7 +2,7 @@
 
 import { type Ref, shallowRef } from 'vue'
 import { isDomRuntime, isElementVisible, isFilled, ResumableTimer } from '@dxtmisha/functional-basic'
-import { DesignLifecycleAbstract, type DesignName } from '@dxtmisha/functional'
+import { DesignLifecycleDelayAbstract, type DesignName } from '@dxtmisha/functional'
 
 import type { SnackbarEvent } from './SnackbarEvent'
 
@@ -17,6 +17,10 @@ const SHOW_DELAY_OFFSET = 256
 const HIDE_FALLBACK_DELAY = 512
 /** Retry polling interval for waiting until an item becomes visible in milliseconds / Интервал повторной проверки видимости элемента в миллисекундах */
 const DISPLAY_RETRY_DELAY = 128
+/** Prefix for display retry timeout identifiers / Префикс идентификаторов таймеров повторной проверки видимости */
+const DISPLAY_TIMEOUT_PREFIX = 'display:'
+/** Prefix for hide fallback timeout identifiers / Префикс идентификаторов резервных таймеров скрытия */
+const HIDE_TIMEOUT_PREFIX = 'hide:'
 
 /** Active transitionend listener entry / Запись активного слушателя transitionend */
 type SnackbarHideListener = {
@@ -28,26 +32,22 @@ type SnackbarHideListener = {
 
 /**
  * Class for managing the snackbar notification queue, visibility checks, auto-close timers,
- * scroll positioning, and hide transitions. Extends `DesignLifecycleAbstract` to guarantee full
+ * scroll positioning, and hide transitions. Extends `DesignLifecycleDelayAbstract` to guarantee full
  * cleanup of timers, animation frames, and DOM listeners upon component unmount.
  *
  * Класс для управления очередью уведомлений снекбара, проверками видимости, таймерами автозакрытия,
- * прокруткой и анимациями скрытия. Наследует `DesignLifecycleAbstract` для гарантированной очистки
+ * прокруткой и анимациями скрытия. Наследует `DesignLifecycleDelayAbstract` для гарантированной очистки
  * таймеров, кадров анимации и DOM-слушателей при размонтировании компонента.
  */
-export class SnackbarData extends DesignLifecycleAbstract {
+export class SnackbarData extends DesignLifecycleDelayAbstract {
   /** Counter for generating sequential item identifiers / Счётчик для генерации последовательных идентификаторов элементов */
   protected itemNumber: number = 0
   /** Monotonic counter for display lifecycle generation tokens / Монотонный счётчик токенов поколения жизненного цикла отображения */
   protected displayTokenCounter: number = 0
   /** Flag indicating whether the component has been unmounted / Флаг, указывающий на размонтирование компонента */
   protected isUnmounted: boolean = false
-  /** Active display retry timeouts keyed by item value / Активные таймауты повторной проверки видимости по ключу элемента */
-  protected readonly displayTimers: Map<string, ReturnType<typeof setTimeout>> = new Map()
   /** Active display generation tokens keyed by item value / Активные токены поколения отображения по ключу элемента */
   protected readonly displayTokens: Map<string, number> = new Map()
-  /** Active hide fallback timeouts keyed by item value / Активные резервные таймауты скрытия по ключу элемента */
-  protected readonly hideTimers: Map<string, ReturnType<typeof setTimeout>> = new Map()
   /** Active hide transitionend listeners keyed by item value / Активные слушатели transitionend скрытия по ключу элемента */
   protected readonly hideListeners: Map<string, SnackbarHideListener> = new Map()
 
@@ -148,11 +148,13 @@ export class SnackbarData extends DesignLifecycleAbstract {
    * @param value element identification / идентификатор элемента
    */
   remove(value: string): void {
+    const hideTimeoutName = this.getHideTimeoutName(value)
+
     if (
       this.getItemByValue(value)
-      && !this.hideTimers.has(value)
+      && !this.hasTimeout(hideTimeoutName)
     ) {
-      this.clearDisplayTimer(value)
+      this.stopTimeout(this.getDisplayTimeoutName(value))
       this.displayTokens.delete(value)
       const element = this.getElementItem(value)
 
@@ -163,8 +165,7 @@ export class SnackbarData extends DesignLifecycleAbstract {
         element.addEventListener('transitionend', listener, { once: true })
         element.classList.add(this.naming.getStatusClass('hide'))
 
-        const timer = setTimeout(() => this.performHide(value), HIDE_FALLBACK_DELAY)
-        this.hideTimers.set(value, timer)
+        this.startTimeout(() => this.performHide(value), HIDE_FALLBACK_DELAY, hideTimeoutName)
       } else {
         this.performHide(value)
       }
@@ -207,11 +208,7 @@ export class SnackbarData extends DesignLifecycleAbstract {
       this.animationFrameStops = undefined
     }
 
-    this.displayTimers.forEach(timer => clearTimeout(timer))
-    this.displayTimers.clear()
-
-    this.hideTimers.forEach(timer => clearTimeout(timer))
-    this.hideTimers.clear()
+    this.stopTimeoutAll()
 
     this.hideListeners.forEach(({ element, listener }) => {
       element.removeEventListener('transitionend', listener)
@@ -238,6 +235,17 @@ export class SnackbarData extends DesignLifecycleAbstract {
    */
   readonly resume = (): void => {
     this.item.value.forEach(currentItem => currentItem.resumableTimer?.resume())
+  }
+
+  /**
+   * Builds the named timeout key for an item's display retry timer.
+   *
+   * Формирует ключ именованного таймера повторной проверки видимости элемента.
+   * @param value element identification / идентификатор элемента
+   * @returns prefixed display timeout key / ключ таймера отображения с префиксом
+   */
+  protected getDisplayTimeoutName(value: string): string {
+    return `${DISPLAY_TIMEOUT_PREFIX}${value}`
   }
 
   /**
@@ -269,6 +277,17 @@ export class SnackbarData extends DesignLifecycleAbstract {
     }
 
     return undefined
+  }
+
+  /**
+   * Builds the named timeout key for an item's hide fallback timer.
+   *
+   * Формирует ключ именованного резервного таймера скрытия элемента.
+   * @param value element identification / идентификатор элемента
+   * @returns prefixed hide timeout key / ключ таймера скрытия с префиксом
+   */
+  protected getHideTimeoutName(value: string): string {
+    return `${HIDE_TIMEOUT_PREFIX}${value}`
   }
 
   /**
@@ -334,8 +353,10 @@ export class SnackbarData extends DesignLifecycleAbstract {
     value: string,
     existingItem: SnackbarValue
   ): void {
-    this.clearDisplayTimer(value)
-    this.clearHideTimer(value)
+    this.stopTimeout(
+      this.getDisplayTimeoutName(value),
+      this.getHideTimeoutName(value)
+    )
     this.clearHideListener(value)
     this.displayTokens.delete(value)
     existingItem.resumableTimer?.clear()
@@ -344,21 +365,6 @@ export class SnackbarData extends DesignLifecycleAbstract {
 
     if (element) {
       element.classList.remove(this.naming.getStatusClass('hide'))
-    }
-  }
-
-  /**
-   * Clears a pending display retry timer for the specified item identifier.
-   *
-   * Очищает ожидающий таймер повторной проверки видимости для указанного идентификатора элемента.
-   * @param value element identification / идентификатор элемента
-   */
-  protected clearDisplayTimer(value: string): void {
-    const timer = this.displayTimers.get(value)
-
-    if (timer !== undefined) {
-      clearTimeout(timer)
-      this.displayTimers.delete(value)
     }
   }
 
@@ -374,21 +380,6 @@ export class SnackbarData extends DesignLifecycleAbstract {
     if (entry) {
       entry.element.removeEventListener('transitionend', entry.listener)
       this.hideListeners.delete(value)
-    }
-  }
-
-  /**
-   * Clears a pending hide fallback timer for the specified item identifier.
-   *
-   * Очищает ожидающий резервный таймер скрытия для указанного идентификатора элемента.
-   * @param value element identification / идентификатор элемента
-   */
-  protected clearHideTimer(value: string): void {
-    const timer = this.hideTimers.get(value)
-
-    if (timer !== undefined) {
-      clearTimeout(timer)
-      this.hideTimers.delete(value)
     }
   }
 
@@ -421,43 +412,40 @@ export class SnackbarData extends DesignLifecycleAbstract {
 
     this.scheduleAnimationFrame(() => {
       const item = this.getItemByValue(value)
+      const hideTimeoutName = this.getHideTimeoutName(value)
 
       if (
         !item
-        || this.hideTimers.has(value)
+        || this.hasTimeout(hideTimeoutName)
         || this.displayTokens.get(value) !== activeToken
       ) {
         return
       }
 
       const element = this.getElementItem(value)
+      const displayTimeoutName = this.getDisplayTimeoutName(value)
 
       if (
         element
         && isElementVisible(element)
       ) {
-        this.clearDisplayTimer(value)
+        this.stopTimeout(displayTimeoutName)
         this.displayTokens.delete(value)
         this.event().show(value, item)
 
         if (
           delay >= 0
-          && !this.hideTimers.has(value)
+          && !this.hasTimeout(hideTimeoutName)
           && this.getItemByValue(value) === item
         ) {
           this.addShowItem(value, delay)
         }
       } else {
-        this.clearDisplayTimer(value)
-
-        const timer = setTimeout(() => {
-          this.displayTimers.delete(value)
+        this.startTimeout(() => {
           if (this.displayTokens.get(value) === activeToken) {
             this.initDisplay(value, delay, activeToken)
           }
-        }, DISPLAY_RETRY_DELAY)
-
-        this.displayTimers.set(value, timer)
+        }, DISPLAY_RETRY_DELAY, displayTimeoutName)
       }
     })
   }
@@ -469,8 +457,10 @@ export class SnackbarData extends DesignLifecycleAbstract {
    * @param value element identification / идентификатор элемента
    */
   protected performHide(value: string): void {
-    this.clearDisplayTimer(value)
-    this.clearHideTimer(value)
+    this.stopTimeout(
+      this.getDisplayTimeoutName(value),
+      this.getHideTimeoutName(value)
+    )
     this.clearHideListener(value)
     this.displayTokens.delete(value)
 

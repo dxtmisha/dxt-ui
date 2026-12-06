@@ -4,12 +4,12 @@
 
 - **Компонент:** `D1Arrow` (`@dxtmisha/d1`)
 - **Исходный код:** [`D1Arrow`](../../src/components/Ui/Arrow), [`Arrow`](../../../constructor/src/constructors/Arrow), [`DemoArrowPage.vue`](../../../demo/src/pages/components/DemoArrowPage.vue)
-- **Целевой URL:** `http://localhost:3000/component-arrow`
+- **Целевой URL:** `http://localhost:5173/component-arrow`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-12-06T11:00:00Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1920×1080 / 1440×900, Tablet 1024×768 / 768×1024, Mobile 375×812 / 320×568)`
-- **Покрытие тест-кейсов:** `14 / 14` (`100%`)
-- **Итог:** **14 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 14 сценариев `D1Arrow` пройдены успешно без ошибок: статические позиции, размеры `sm`/`md`/`lg`, наследование поверхности/рамки/скругления, тёмная тема (`TC-VIS-005`), автопозиционирование и `expose.update()`, адаптивность без переполнения на всех вьюпортах после правок `.demo-arrow-page__auto-row` и `.demo-arrow-page__arena`, SSR `HTTP 200` и `0` ошибок консоли, Vue и сети.
+- **Дата тестирования (UTC):** `2026-12-06T16:55:00Z`
+- **Окружение:** `Headless Chrome (CDP, Desktop 1920×1080 / 1440×900, Tablet 1024×768 / 768×1024, Mobile 375×812 / 320×568)`
+- **Покрытие тест-кейсов:** `15 / 15` (`100%`)
+- **Итог:** **15 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 15 сценариев `D1Arrow` пройдены успешно без ошибок: статические позиции, размеры `sm`/`md`/`lg`, наследование поверхности/рамки/скругления, тёмная тема (`TC-VIS-005`), автопозиционирование и `expose.update()`, компенсация `transform: scale(0.4)` на родителе (`TC-BND-003`, `deltaFromTarget: 0px`), адаптивность без переполнения на всех 6 вьюпортах, SSR `HTTP 200` и `0` ошибок консоли, Vue и сети.
 
 ---
 
@@ -29,8 +29,8 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-INT-001` | Интерактивное перемещение цели по пресетам и клику по арене | ✅ | Переключение пресетов (`Top Right` → `--direction--top`, `Bottom Center` → `--direction--bottom`) и клик по левому нижнему краю арены (`Target Coordinates: x=8px, y=151px`, `--d1-arrow-sys-shift: 43.125px`) синхронно переориентируют стрелку. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
-| `TC-INT-002` | Ручной вызов exposed-метода `update()` и переключение `elementTarget` | ✅ | Кнопки `Force update()` и `Switch Target & update()` корректно пересчитывают позицию (`dynamicDirection: d1-arrow--direction--right`, `update() calls: 5`, `Event: update`, `Payload: {"source":"switch-target","left":8,"top":151,"targetSelector":"#demo-arrow-switch-target-second"}`). | — |
+| `TC-INT-001` | Интерактивное перемещение цели по пресетам и клику по арене | ✅ | Переключение пресетов (`Top Right` → `--direction--top`, `149.45px`; `Bottom Center` → `--direction--bottom`, `99.45px`) и клик по левому нижнему краю арены (`Target Coordinates: x=8px, y=154px`, `--d1-arrow-sys-shift: 43.125px`) синхронно переориентируют стрелку. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
+| `TC-INT-002` | Ручной вызов exposed-метода `update()` и переключение `elementTarget` | ✅ | Кнопки `Force update()` и `Switch Target & update()` корректно пересчитывают позицию (`dynamicDirection: d1-arrow--direction--right`, `update() calls: 5`, `Event: update`, `Payload: {"source":"switch-target","left":8,"top":154,"targetSelector":"#demo-arrow-switch-target-second"}`). | — |
 | `TC-INT-003` | Динамическое переключение пропса `position` | ✅ | Последовательное переключение `top` -> `bottom` -> `left` -> `right` -> `auto` синхронно меняет класс `.d1-arrow--position--*` и геометрию в карточке `Mode: auto`. | ![TC-INT-003](./screenshots/TC-INT-003.png) |
 | `TC-INT-004` | Жизненный цикл монтирования и размонтирования (`v-if`) | ✅ | После `Unmount Arrow` отображается `Mounted: false` и `.d1-arrow` удаляется из DOM; после `Mount Arrow` отображается `Mounted: true` и `Mounted Arrow` с корректным SVG-рендером без утечек. | — |
 
@@ -40,6 +40,7 @@
 | :--- | :--- | :---: | :--- | :--- |
 | `TC-BND-001` | Отсутствующий, пустой (`""`), пробельный (`"   "`) и несуществующий `elementTarget`, а также узкий контейнер | ✅ | Граничные варианты (`No Target (auto)`, `Empty Target ""`, `Whitespace Target`, `Missing Selector`, `Default Position (omitted)`) и узкая карточка `Narrow Box` рендерятся стабильно без выхода за границы и без ошибок. | ![TC-BND-001](./screenshots/TC-BND-001.png) |
 | `TC-BND-002` | Пересчёт позиции при прокрутке страницы и крайних координатах | ✅ | При прокрутке страницы и возврате в исходное положение позиция стрелки в режиме `auto` пересчитывается без накопления смещения и ошибок. | — |
+| `TC-BND-003` | Автопозиционирование стрелки внутри родителя с `transform: scale(0.4)` и отрицательным `transform-origin` | ✅ | При `transform: matrix(0.4, 0, 0, 0.4, 0, 0)` стрелка определяет `d1-arrow--direction--top` и вычисляет `--d1-arrow-sys-shift: 110px` (`cardWidth: 220px / 2`, без сжатия в `0.4×`); после переключения `Set scale(1)` без `update()`/`resize` центр полигона совпадает с центром цели и карточки (`polyCenterX: 720`, `targetCenterX: 720`, `deltaFromTarget: 0px`). | ![TC-BND-003](./screenshots/TC-BND-003.png) |
 
 ### 2.4 Адаптивность и вьюпорты (`RSP`)
 
@@ -51,7 +52,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-A11Y-001` | Семантика и клавиатурная навигация | ✅ | Все `26` экземпляров `.d1-arrow` имеют `aria-hidden="true"` (`count: 26`, `ariaHiddenCount: 26`), декоративный элемент не перехватывает фокус, кнопки стенда корректно управляются с клавиатуры. | — |
+| `TC-A11Y-001` | Семантика и клавиатурная навигация | ✅ | Все `27` экземпляров `.d1-arrow` имеют `aria-hidden="true"` (`count: 27`, `ariaHiddenCount: 27`), декоративный элемент не перехватывает фокус, кнопки стенда корректно управляются с клавиатуры. | — |
 
 ### 2.6 Консоль и стабильность runtime (`LOG`)
 
@@ -66,4 +67,4 @@
 1. **Устранение переполнения демо-стенда на `320×568`:** Перенос элементов в `.demo-arrow-page__auto-row` (`flex-wrap: wrap`) и ограничение ширины `.demo-arrow-page__arena` (`width: 100%; max-width: 420px; overflow: hidden;`) в [DemoArrowPage.vue](../../../demo/src/pages/components/DemoArrowPage.vue#L485-L571) полностью устранили прежнее переполнение на компактном мобильном экране (`scrollWidth: 320 === 320`).
 2. **Адаптация к светлой и тёмной темам:** Стрелка считывает вычисленные цвета фона и границы родителя и корректно воспроизводит их в светлом и тёмном режимах (`TC-VIS-005`).
 3. **Семантика и чистота runtime:** Все 26 декоративных указателей скрыты от ассистивных технологий (`aria-hidden="true"`), а цикл монтирования `v-if` и частые вызовы `update()` проходят при `0` ошибок консоли и `[Vue warn]`.
-4. **Повторная визуальная верификация (2026-12-06):** подтверждён фикс `P1` в `ArrowParent.ts` (`solidDataArrow: null`, `borderedDataArrow: "border"`, `roundedDataArrow: "border"` с `.d1-arrow__border`), автопозиционирование по 4 направлениям, тёмная тема, `26/26` `aria-hidden="true"`, `0` переполнений на 6 вьюпортах (`1920×1080`–`320×568`) и `0` ошибок консоли/`[Vue warn]`.
+4. **Повторная визуальная верификация (`2026-12-06T16:55:00Z`):** добавлен и подтверждён выделенный регрессионный кейс `TC-BND-003` на работу `ArrowElement.getRectUnscaled()` под `transform: scale(0.4)` (`shiftWhileScaled: 110px`, `deltaFromTarget: 0px` после снятия `scale`), а также наследование рамки `ArrowParent` (`solidDataArrow: null`, `borderedDataArrow: "border"`), `27/27` `aria-hidden="true"`, `0` переполнений на 6 вьюпортах (`1920×1080`–`320×568`) и `0` ошибок консоли/`[Vue warn]`.

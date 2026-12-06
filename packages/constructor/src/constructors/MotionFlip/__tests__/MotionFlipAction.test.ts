@@ -333,10 +333,21 @@ describe('MotionFlipAction', () => {
       expect(rafCallbacks.size).toBe(1)
       expect(globalThis.cancelAnimationFrame).toHaveBeenCalledWith(1)
 
-      // stopAll() cancels active frame directly through DesignLifecycleAbstract
+      // stopAll() cancels active frame directly through DesignLifecycleDelayAbstract
       action.stopAll()
       expect(rafCallbacks.size).toBe(0)
       expect(globalThis.cancelAnimationFrame).toHaveBeenCalledWith(2)
+
+      // stopAll() also cancels pending fallback timeout managed by DesignLifecycleDelayAbstract
+      action.go()
+      flushNextFrame()
+      flushNextFrame()
+      expect(vi.getTimerCount()).toBe(1)
+
+      action.stopAll()
+      expect(vi.getTimerCount()).toBe(0)
+      vi.advanceTimersByTime(2000)
+      expect(rafCallbacks.size).toBe(0)
     })
 
     it('should isolate timers and state across independent instances', () => {

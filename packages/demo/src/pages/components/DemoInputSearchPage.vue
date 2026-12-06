@@ -18,6 +18,7 @@ const isDynamicReadonly = ref<boolean>(false)
 const isDynamicLoading = ref<boolean>(false)
 const isDynamicSkeleton = ref<boolean>(false)
 const isLifecycleMounted = ref<boolean>(true)
+const getSearchPlaceholder = (): string => 'Callback placeholder...'
 
 const formValue = ref<string>('')
 const formStatus = ref<string>('Not submitted')
@@ -49,9 +50,11 @@ const handleChangeEvent = (
 
 const handleReadExposed = (): void => {
   const value = searchRef.value?.getValue()
+  const modelValue = searchRef.value?.value
   const isValid = searchRef.value?.checkValidity()
   const isChanged = searchRef.value?.isChanged()
-  exposeOutput.value = `value=${String(value)}, valid=${String(isValid)}, changed=${String(isChanged)}`
+  const validationMessage = searchRef.value?.getValidationMessage()
+  exposeOutput.value = `value=${String(value)}, ref=${String(modelValue)}, valid=${String(isValid)}, changed=${String(isChanged)}, message=${String(validationMessage)}`
 }
 </script>
 
@@ -113,6 +116,34 @@ const handleReadExposed = (): void => {
             <D1InputSearch label="Loading" loading value="Searching..."/>
           </DemoBox>
           <DemoBox>
+            <D1InputSearch
+              label="Loading Object"
+              :loading="{ linear: true, delay: 0 }"
+              value="Object progress..."
+            />
+          </DemoBox>
+          <DemoBox>
+            <D1InputSearch
+              label="Cancel None & Align Center"
+              cancel="none"
+              align="center"
+              :maxlength="32"
+              icon="search"
+              icon-trailing="tune"
+              text-cancel="Dismiss"
+              :text-search="getSearchPlaceholder"
+              validation-code="Invalid search format"
+              :field-attrs="{ 'data-field-demo': 'true' }"
+              :input-attrs="{ 'data-input-demo': 'true' }"
+              enter-key-hint="search"
+              input-mode="search"
+              :spellcheck="false"
+              focus
+              selected
+              value="Aligned query"
+            />
+          </DemoBox>
+          <DemoBox>
             <D1Skeleton :active="true">
               <D1InputSearch label="Skeleton" is-skeleton/>
             </D1Skeleton>
@@ -149,11 +180,17 @@ const handleReadExposed = (): void => {
           <template #label>
             <strong>Custom #label</strong>
           </template>
+          <template #leading="{ id }">
+            <span :data-slot-leading="id">L</span>
+          </template>
           <template #prefix>
             <span>tag:</span>
           </template>
           <template #suffix>
             <span>⌘K</span>
+          </template>
+          <template #trailing="{ id }">
+            <span :data-slot-trailing="id">T</span>
           </template>
           <template #caption>
             <span>Custom #caption hint</span>
@@ -206,17 +243,40 @@ const handleReadExposed = (): void => {
           @change-lite="(data) => handleTrackEvent('changeLite', data)"
           @focus="(event) => handleTrackEvent('focus', { type: event.type })"
           @blur="(event) => handleTrackEvent('blur', { type: event.type })"
-          @update:model-value="(val) => handleTrackEvent('update:modelValue', { val })"
+          @update:value="(value) => handleTrackEvent('update:value', { value })"
+          @update:model-value="(value) => handleTrackEvent('update:modelValue', { value })"
         />
         <DemoValue :value="eventName" label="Last Event"/>
         <DemoValue :value="eventPayload" label="Last Payload"/>
       </D1Group>
 
+      <D1Group label="Accessibility & Keyboard Flow">
+        <D1InputSearch
+          label="Accessible Search (Enter submits, Escape clears)"
+          :input-attrs="{ 'aria-label': 'Catalog search field' }"
+          :delay="200"
+        />
+      </D1Group>
+
       <D1Group label="Boundary & Lifecycle">
-        <DemoBox style="width: 220px;">
+        <DemoFlex>
+          <DemoBox>
+            <D1InputSearch label="Empty String" value=""/>
+          </DemoBox>
+          <DemoBox>
+            <D1InputSearch label="Whitespace Only" value="   "/>
+          </DemoBox>
+          <DemoBox>
+            <D1InputSearch label="Numeric Zero String" value="0"/>
+          </DemoBox>
+          <DemoBox>
+            <D1InputSearch label="XSS Escaped" value="<img src=x onerror=alert(1)>"/>
+          </DemoBox>
+        </DemoFlex>
+        <DemoBox class="demo-input-search-page__narrow">
           <D1InputSearch
             label="Narrow Container (220px)"
-            value="Học tiếng Việt & Кириллица 🚀"
+            value="Học tiếng Việt & Кириллица 🚀 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
           />
         </DemoBox>
         <DemoFlex>
@@ -232,4 +292,10 @@ const handleReadExposed = (): void => {
   </D1Page>
 </template>
 
-<style lang="scss"></style>
+<style lang="scss">
+.demo-input-search-page {
+  &__narrow {
+    max-width: 220px;
+  }
+}
+</style>

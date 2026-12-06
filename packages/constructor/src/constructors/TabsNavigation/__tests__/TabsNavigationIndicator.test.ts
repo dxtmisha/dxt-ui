@@ -179,20 +179,72 @@ describe('TabsNavigationIndicator', () => {
     expect(frameQueue.size).toBe(0)
   })
 
-  it('should stop registered watchers and pending animation frames via stopAll()', async () => {
-    const { selectedInstance, setActual, indicator } = createFixture('tab-1')
+  it('should stop registered watchers, pending animation frames, and pending reset timers via stopAll()', async () => {
+    const { itemSecond, selectedInstance, setActual, indicator } = createFixture('tab-1')
 
     indicator.onMounted()
     expect(frameQueue.size).toBe(1)
 
+    await indicator.go('tab-2', 'tab-1')
+    expect(vi.getTimerCount()).toBe(1)
+    expect(itemSecond.style.getPropertyValue('--d1-item-sys-left')).toBe('-100px + var(--d1-item-gap, 0px)')
+
     indicator.stopAll()
     expect(cancelAnimationFrame).toHaveBeenCalled()
     expect(frameQueue.size).toBe(0)
+    expect(vi.getTimerCount()).toBe(0)
+
+    vi.advanceTimersByTime(500)
+    expect(itemSecond.style.getPropertyValue('--d1-item-sys-left')).toBe('-100px + var(--d1-item-gap, 0px)')
 
     selectedInstance.item.value = 'tab-2'
     await nextTick()
     await nextTick()
     flushAnimationFrames()
     expect(setActual).not.toHaveBeenCalled()
+  })
+
+  it('should track independent reset timers per tab element and handle numeric 0 and array selection values', async () => {
+    const { container, itemSecond, setActual, indicator } = createFixture('tab-1')
+
+    const itemZero = document.createElement('button')
+    itemZero.setAttribute('data-value', '0')
+    itemZero.getBoundingClientRect = () => ({ left: 0, width: 60 } as DOMRect)
+    container.appendChild(itemZero)
+
+    const itemThird = document.createElement('button')
+    itemThird.setAttribute('data-value', 'tab-3')
+    itemThird.getBoundingClientRect = () => ({ left: 260, width: 110 } as DOMRect)
+    container.appendChild(itemThird)
+
+    // Move tab-1 -> tab-2 at t=0, then tab-2 -> tab-3 at t=200ms
+    await indicator.go('tab-2', 'tab-1')
+    vi.advanceTimersByTime(200)
+    await indicator.go('tab-3', 'tab-2')
+
+    // At t=384ms (+184ms), itemSecond cleans up while itemThird keeps its styles
+    vi.advanceTimersByTime(184)
+    expect(itemSecond.style.getPropertyValue('--d1-item-sys-left')).toBe('')
+    expect(itemSecond.style.getPropertyValue('--d1-item-sys-width')).toBe('')
+    expect(itemThird.style.getPropertyValue('--d1-item-sys-left')).toBe('-140px + var(--d1-item-gap, 0px)')
+
+    // At t=584ms (+200ms), itemThird cleans up as well
+    vi.advanceTimersByTime(200)
+    expect(itemThird.style.getPropertyValue('--d1-item-sys-left')).toBe('')
+    expect(itemThird.style.getPropertyValue('--d1-item-sys-width')).toBe('')
+
+    // Falsy numeric 0 and array selection values
+    await indicator.go(0, ['tab-2'])
+    expect(itemZero.style.getPropertyValue('--d1-item-sys-left')).toBe('120px - var(--d1-item-gap, 0px)')
+    expect(itemZero.style.getPropertyValue('--d1-item-sys-width')).toBe('100px')
+    flushAnimationFrames()
+    expect(setActual).toHaveBeenCalledWith(0)
+
+    // Empty array selection should not crash and should still commit actual selection
+    await indicator.go([], 0)
+    flushAnimationFrames()
+    expect(setActual).toHaveBeenCalledWith([])
+
+    indicator.onUnmounted()
   })
 })

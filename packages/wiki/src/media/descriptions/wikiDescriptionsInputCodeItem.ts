@@ -29,6 +29,13 @@ export const wikiDescriptionsInputCodeItem: StorybookComponentsDescriptionItem =
     'import { ref } from \'vue\'',
     'import type { InputCodeItemExpose } from \'@dxtmisha/constructor/InputCodeItem\''
   ],
+  render: `
+    <DesignComponent v-bind="args" />
+  `,
+  play: `
+const component = canvasElement.querySelector('.design-component')
+await expect(component).toBeInTheDocument()
+  `,
   stories: [
     // =========================================================================
     // TIER 1: DOCUMENTATION STORIES

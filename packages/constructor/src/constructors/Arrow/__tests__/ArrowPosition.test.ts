@@ -2,10 +2,10 @@
 import './testWarnings'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, reactive, ref } from 'vue'
-import { DesignLifecycleAbstract } from '@dxtmisha/functional'
+import { DesignLifecycleAbstract, DesignName } from '@dxtmisha/functional'
+import { ArrowElement } from '../ArrowElement'
 import { ArrowPosition } from '../ArrowPosition'
 import { ArrowDirection } from '../basicTypes'
-import type { ArrowElement } from '../ArrowElement'
 import type { ArrowElementTarget } from '../ArrowElementTarget'
 import type { ArrowParent } from '../ArrowParent'
 import type { ArrowProps } from '../props'
@@ -330,5 +330,79 @@ describe('ArrowPosition', () => {
     expect(() => position.onUnmounted()).not.toThrow()
     expect(rafSpy).not.toHaveBeenCalled()
     expect(cancelSpy).not.toHaveBeenCalled()
+  })
+
+  it('should compute accurate direction, shift, and clipPath when parent tooltip is scaled by transform: scale(0.4)', async () => {
+    const parentTooltip = document.createElement('div')
+    const arrowElementDom = document.createElement('div')
+    const borderElementDom = document.createElement('div')
+    borderElementDom.className = 'd1-arrow__border'
+    const arrowLineElementDom = document.createElement('div')
+    arrowLineElementDom.className = 'd1-arrow__arrowLine'
+
+    arrowElementDom.appendChild(borderElementDom)
+    arrowElementDom.appendChild(arrowLineElementDom)
+    parentTooltip.appendChild(arrowElementDom)
+
+    const unscaledTooltipRect = { left: 100, right: 300, top: 104, bottom: 224, width: 200, height: 120 } as DOMRect
+    const scaledTooltipRect = { left: 160, right: 240, top: 68, bottom: 116, width: 80, height: 48 } as DOMRect
+    const unscaledArrowLineRect = { left: 194, right: 206, top: 96, bottom: 104, width: 12, height: 8 } as DOMRect
+    const scaledArrowLineRect = { left: 197.6, right: 202.4, top: 64.8, bottom: 68, width: 4.8, height: 3.2 } as DOMRect
+
+    vi.spyOn(arrowElementDom, 'getBoundingClientRect').mockImplementation(
+      () => parentTooltip.style.transform === 'none' ? unscaledTooltipRect : scaledTooltipRect
+    )
+    vi.spyOn(borderElementDom, 'getBoundingClientRect').mockImplementation(
+      () => parentTooltip.style.transform === 'none' ? unscaledTooltipRect : scaledTooltipRect
+    )
+    vi.spyOn(arrowLineElementDom, 'getBoundingClientRect').mockImplementation(
+      () => parentTooltip.style.transform === 'none' ? unscaledArrowLineRect : scaledArrowLineRect
+    )
+
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((target: Element) => {
+      if (target === parentTooltip) {
+        return {
+          transform: 'matrix(0.4, 0, 0, 0.4, 0, 0)',
+          scale: 'none',
+          getPropertyValue: () => ''
+        } as unknown as CSSStyleDeclaration
+      }
+
+      return {
+        transform: 'none',
+        scale: 'none',
+        getPropertyValue: (propertyName: string) => {
+          if (propertyName === '--d1-arrow-arrowWidth') return '12px'
+          if (propertyName === '--d1-arrow-arrowHeight') return '8px'
+          return ''
+        }
+      } as unknown as CSSStyleDeclaration
+    })
+
+    const realArrowElement = new ArrowElement(ref(arrowElementDom), new DesignName('d1.arrow'))
+    mockElementTarget.getRect = () => ({
+      left: 190,
+      right: 210,
+      top: 80,
+      bottom: 100,
+      width: 20,
+      height: 20
+    } as DOMRect)
+
+    const position = new ArrowPosition(
+      { position: 'auto' },
+      () => realArrowElement,
+      () => mockElementTarget as unknown as ArrowElementTarget,
+      () => mockParent as unknown as ArrowParent
+    )
+
+    position.update()
+    await new Promise(resolve => requestAnimationFrame(resolve))
+
+    expect(position.direction.value).toBe(ArrowDirection.TOP)
+    expect(position.shift.value).toBe('100px')
+    expect(position.clipPath.value).toBe('path(\'M0,0 L0,120 L200,120 L200,0 Z M94,0 L106,0 L106,8 L94,8 Z\')')
+    expect(parentTooltip.style.transform).toBe('')
+    expect(parentTooltip.style.transition).toBe('')
   })
 })

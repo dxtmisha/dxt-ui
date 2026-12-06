@@ -75,5 +75,46 @@ describe('Progress component integration', () => {
     await nextTick()
     expect(progress?.classList.contains('d1-progress--visible')).toBe(false)
     expect(progress?.classList.contains('d1-progress--hide')).toBe(true)
+
+    const hiddenEvent = new Event('animationend') as AnimationEvent
+    Object.defineProperty(hiddenEvent, 'animationName', { value: 'd1-progress-linear-hidden' })
+    progress?.dispatchEvent(hiddenEvent)
+    await nextTick()
+    expect(progress?.classList.contains('d1-progress--hide')).toBe(false)
+  })
+
+  it('transitions from determinate to indeterminate and cleans up pending timers on unmount', async () => {
+    vi.useFakeTimers()
+    const properties = reactive<ProgressProps>({
+      ...defaultsProgress,
+      indeterminate: 'type1',
+      position: 'top',
+      value: 50,
+      visible: true,
+      delay: 120
+    })
+    const component = defineComponent({
+      setup() {
+        const design = new ProgressDesign('d1.progress', properties, {
+          classes: computed(() => ({ main: { 'test-progress': true } }))
+        })
+        return design.render()
+      }
+    })
+    const container = document.createElement('div')
+    const app = createApp(component)
+    app.mount(container)
+    await nextTick()
+
+    const progress = container.querySelector('.test-progress')
+    expect(progress?.classList.contains('d1-progress--value')).toBe(true)
+    expect(progress?.classList.contains('d1-progress--visible')).toBe(false)
+
+    properties.value = undefined
+    await nextTick()
+    expect(vi.getTimerCount()).toBe(1)
+
+    app.unmount()
+    expect(vi.getTimerCount()).toBe(0)
   })
 })

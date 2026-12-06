@@ -14,6 +14,10 @@ import DemoValue from '../../components/DemoValue.vue'
 const { eventName, onEvent } = useDemoEvent()
 
 const selectedBasic = ref<ListSelectedList | undefined>('analytics')
+const selectedModelSelected = ref<ListSelectedList | undefined>('overview')
+const isDividerVisible = ref<boolean>(true)
+const isSkeletonTabs = ref<boolean>(false)
+const isWideDynamicList = ref<boolean>(false)
 const selectedCustomKeys = ref<number>(0)
 const selectedRecord = ref<string>('beta')
 const selectedScroll = ref<string>('tab-1')
@@ -76,9 +80,19 @@ const onTabClick = (_event: MouseEvent, value: EventClickValue): void => {
   eventPayload.value = JSON.stringify({ event: 'click', value: value.value })
 }
 
+const onTabClickLite = (value: EventClickValue): void => {
+  onEvent('clickLite', value)
+  eventPayload.value = JSON.stringify({ event: 'clickLite', value: value.value })
+}
+
 const onUpdateSelected = (value: ListSelectedList | undefined): void => {
   onEvent('update:selected', value)
   eventPayload.value = JSON.stringify({ event: 'update:selected', selected: value })
+}
+
+const onUpdateModelSelected = (value: ListSelectedList | undefined): void => {
+  onEvent('update:modelSelected', value)
+  eventPayload.value = JSON.stringify({ event: 'update:modelSelected', selected: value })
 }
 
 const readExposeIds = (): void => {
@@ -96,13 +110,26 @@ const readExposeIds = (): void => {
           <D1Button label="Select Reports" size="sm" @click="selectedBasic = 'reports'"/>
           <D1Button label="Select Settings" size="sm" @click="selectedBasic = 'settings'"/>
           <D1Button label="Clear Selection" size="sm" outline @click="selectedBasic = undefined"/>
+          <D1Button :label="`Divider: ${isDividerVisible}`" size="sm" outline @click="isDividerVisible = !isDividerVisible"/>
+          <D1Button :label="`Long Labels: ${isWideDynamicList}`" size="sm" outline @click="isWideDynamicList = !isWideDynamicList"/>
+          <D1Button :label="`Skeleton: ${isSkeletonTabs}`" size="sm" outline @click="isSkeletonTabs = !isSkeletonTabs"/>
         </DemoFlex>
-        <D1TabsNavigation
-          v-model:selected="selectedBasic"
-          :list="basicTabs"
-          aria-label="Primary tabs navigation"
-        />
+        <D1Skeleton :active="isSkeletonTabs">
+          <D1TabsNavigation
+            v-model:selected="selectedBasic"
+            :divider="isDividerVisible"
+            :item-attrs="{ isSkeleton: isSkeletonTabs }"
+            :list="isWideDynamicList ? longTabs : basicTabs"
+            aria-label="Primary tabs navigation"
+          />
+        </D1Skeleton>
         <DemoValue label="Selected Basic" :value="selectedBasic ?? 'undefined'"/>
+        <D1TabsNavigation
+          v-model:model-selected="selectedModelSelected"
+          :list="basicTabs"
+          aria-label="Model selected tabs navigation"
+        />
+        <DemoValue label="v-model:model-selected" :value="selectedModelSelected ?? 'undefined'"/>
       </D1Group>
 
       <D1Group label="Without Divider, Custom Keys (Numeric 0) & Record Map Format">
@@ -200,7 +227,9 @@ const readExposeIds = (): void => {
           ]"
           aria-label="Event tracked tabs"
           @click="onTabClick"
+          @click-lite="onTabClickLite"
           @update:selected="(value) => { selectedEvents = value; onUpdateSelected(value) }"
+          @update:model-selected="onUpdateModelSelected"
         />
         <DemoValue label="Last Event" :value="eventName"/>
         <DemoValue label="Event Payload" :value="eventPayload"/>

@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1Skeleton`](../../src/components/Ui/Skeleton), [`Skeleton`](../../../constructor/src/constructors/Skeleton)
 - **Демо / Целевой URL:** `http://localhost:3000/component-skeleton`
 - **Материалы:** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T08:22:37Z`
+- **Дата тестирования (UTC):** `2026-12-06T14:56:38Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
 - **Покрытие тест-кейсов:** 14 / 14 (`100%`)
 - **Итог:** **14 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — компонент `D1Skeleton` и компаньон `D1SkeletonItem` корректно рендерятся при `ssrStatus: 200`, поддерживают все 9 классов `d1-skeleton__*`, scoped-слот, задержки, `provide`/`inject`, `expose.isActive()`, граничные значения, `aria-busy`/`inert`, адаптивность на всех 4 вьюпортах и не вызывают ошибок консоли или предупреждений Vue.

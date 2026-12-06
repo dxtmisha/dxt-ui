@@ -1,6 +1,6 @@
 import { nextTick, watch } from 'vue'
 import {
-  DesignLifecycleAbstract,
+  DesignLifecycleDelayAbstract,
   type DesignName,
   executeFunctionRef,
   isArray,
@@ -20,12 +20,9 @@ const INDICATOR_RESET_DELAY = 384
  *
  * Класс для управления изменением активного выделения вкладок, динамическими слайд-индикаторами и анимациями переходов.
  */
-export class TabsNavigationIndicator extends DesignLifecycleAbstract {
+export class TabsNavigationIndicator extends DesignLifecycleDelayAbstract<HTMLElement> {
   /** Whether the component has been unmounted / Был ли компонент размонтирован */
   protected isUnmounted = false
-
-  /** Active cleanup timers indexed by tab item element / Активные таймеры очистки, индексированные по элементу вкладки */
-  protected readonly resetTimers = new Map<HTMLElement, ReturnType<typeof setTimeout>>()
 
   /**
    * Constructor for initializing selection animation indicator tracker.
@@ -50,19 +47,10 @@ export class TabsNavigationIndicator extends DesignLifecycleAbstract {
    * @param item HTML element of the tab / HTML-элемент вкладки
    */
   readonly reset = (item: HTMLElement): void => {
-    const existingTimer = this.resetTimers.get(item)
-
-    if (existingTimer !== undefined) {
-      clearTimeout(existingTimer)
-    }
-
-    const timer = setTimeout(() => {
-      this.resetTimers.delete(item)
+    this.startTimeout(() => {
       item.style.removeProperty(this.getStyleLeft())
       item.style.removeProperty(this.getStyleWidth())
-    }, INDICATOR_RESET_DELAY)
-
-    this.resetTimers.set(item, timer)
+    }, INDICATOR_RESET_DELAY, item)
   }
 
   /**
@@ -90,13 +78,13 @@ export class TabsNavigationIndicator extends DesignLifecycleAbstract {
       && oldItem
     ) {
       const itemClassName = this.getItemClassName()
-      const rectNew = newItem.getBoundingClientRect()
-      const rectOld = oldItem.getBoundingClientRect()
-      const left = rectOld.left - rectNew.left
+      const newRectangle = newItem.getBoundingClientRect()
+      const oldRectangle = oldItem.getBoundingClientRect()
+      const left = oldRectangle.left - newRectangle.left
       const leftVariable = `${left}px ${left >= 0 ? '-' : '+'} var(--${itemClassName}-gap, 0px)`
 
       newItem.style.setProperty(this.getStyleLeft(), leftVariable)
-      newItem.style.setProperty(this.getStyleWidth(), `${rectOld.width}px`)
+      newItem.style.setProperty(this.getStyleWidth(), `${oldRectangle.width}px`)
 
       this.reset(newItem)
     }
@@ -145,9 +133,6 @@ export class TabsNavigationIndicator extends DesignLifecycleAbstract {
   override readonly onUnmounted = (): void => {
     this.isUnmounted = true
     this.stopAll()
-
-    this.resetTimers.forEach(timer => clearTimeout(timer))
-    this.resetTimers.clear()
   }
 
   /**

@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/Tooltip`, `packages/constructor/src/constructors/Tooltip`, `packages/demo/src/pages/components/DemoTooltipPage.vue`
 - **Целевой URL**: `http://localhost:3000/component-tooltip`
 - **Справочные материалы**: `Отсутствуют`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление**: `2026-12-06`
 - **Всего тест-кейсов**: `13`
 
 ---
@@ -44,8 +44,9 @@
 - **Шаги теста**:
   1. Открыть тултипы `Small (sm)`, `Medium (md)`, `Large (lg)` и измерить `computedStyle.maxWidth` и классы `d1-tooltip--maxWidth--*`.
   2. Проверить группу `Arrow, All Positions & Indentation`: навести на `Arrow (auto)`, `Arrow (top)`, `Arrow (bottom)`, `Arrow (left)`, `Arrow (right)` и убедиться в рендере `.d1-arrow` с `data-testid="tooltip-arrow-*"` из `arrowAttrs`.
-  3. Открыть `Arrow + Indent 16` и `No Arrow (Indent 0)` и проверить отступ и отсутствие `.d1-arrow`.
-- **Ожидаемый результат**: Ширины растут (`sm < md < lg`), стрелка и все 5 позиций `arrowPosition` отображаются только при `arrowShow: true`, `indent` корректно смещает окно.
+  3. Для `Arrow (auto)` и `Arrow + Indent 16` после завершения анимации открытия (`d1-tooltip--show`, без `window.resize`) измерить `--d1-arrow-sys-shift`, ширину тултипа и горизонтальный центр полигона стрелки относительно центра кнопки-триггера.
+  4. Открыть `No Arrow (Indent 0)` и проверить отступ и отсутствие `.d1-arrow`.
+- **Ожидаемый результат**: Ширины растут (`sm < md < lg`), стрелка и все 5 позиций `arrowPosition` отображаются только при `arrowShow: true`, `indent` корректно смещает окно; для `arrowPosition="auto"` стрелка не смещена на `0.4×` из-за `--preparation` (`--d1-arrow-sys-shift ≈ tooltipWidth / 2`, `|polygonCenterX - triggerCenterX| <= 1px`).
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-VIS-002.png`)
 
 #### [TC-VIS-003] Встроенный режим (`embedded` + `inDom` + `open`) и кастомные слоты (`#default`, `#description`, `#body`)

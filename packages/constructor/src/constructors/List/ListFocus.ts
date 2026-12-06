@@ -2,7 +2,7 @@
 
 import { computed, type Ref, ref } from 'vue'
 import {
-  DesignLifecycleAbstract,
+  DesignLifecycleDelayAbstract,
   goScroll,
   isDomRuntime,
   isInput,
@@ -34,12 +34,9 @@ const LIST_FILTER_INPUT_SELECTOR = '[data-list-filter-input]'
  *
  * Класс для работы с фокусировкой элемента.
  */
-export class ListFocus extends DesignLifecycleAbstract {
+export class ListFocus extends DesignLifecycleDelayAbstract {
   /** Active item / Активный элемент */
   readonly item = ref<ListDataItem>()
-
-  /** Pending focus retry timeout / Ожидающий тайм-аут повторной попытки фокуса */
-  protected focusTimeout?: ReturnType<typeof setTimeout>
 
   /** Container monitored for user interaction during scroll tracking / Контейнер, отслеживаемый на действия пользователя при прокрутке */
   protected scrollContainer?: HTMLElement
@@ -65,7 +62,7 @@ export class ListFocus extends DesignLifecycleAbstract {
 
   /** Cleanup lifecycle resources on unmount / Очистка ресурсов жизненного цикла при размонтировании */
   override readonly onUnmounted = (): void => {
-    this.clearTimeout()
+    this.stopTimeout()
     this.clearScroll()
   }
 
@@ -187,9 +184,12 @@ export class ListFocus extends DesignLifecycleAbstract {
    */
   set(item: ListDataItem | undefined): this {
     if (this.item.value !== item) {
-      this.clearTimeout()
+      this.stopTimeout()
       this.item.value = item
-      this.toFocus()
+
+      if (item) {
+        this.toFocus()
+      }
     }
 
     return this
@@ -202,7 +202,7 @@ export class ListFocus extends DesignLifecycleAbstract {
    * @returns this instance / этот экземпляр
    */
   reset(): this {
-    this.clearTimeout()
+    this.stopTimeout()
     this.clearScroll()
     this.set(undefined)
     return this
@@ -286,18 +286,6 @@ export class ListFocus extends DesignLifecycleAbstract {
       this.scrollContainer.removeEventListener('touchstart', this.onScrollAbort)
       this.scrollContainer.removeEventListener('pointerdown', this.onScrollAbort)
       this.scrollContainer = undefined
-    }
-  }
-
-  /**
-   * Clears any pending focus retry timer.
-   *
-   * Очищает активный таймер повторной попытки фокусировки.
-   */
-  protected clearTimeout(): void {
-    if (this.focusTimeout !== undefined) {
-      clearTimeout(this.focusTimeout)
-      this.focusTimeout = undefined
     }
   }
 
@@ -402,6 +390,7 @@ export class ListFocus extends DesignLifecycleAbstract {
   protected toFocus(max: number = LIST_MAX_EXPECTATIONS_FOCUS): void {
     if (
       max > 0
+      && this.item.value
       && isDomRuntime()
       && this.element.value
       && this.props.control
@@ -413,9 +402,7 @@ export class ListFocus extends DesignLifecycleAbstract {
         element.focus()
       } else {
         (document.activeElement as HTMLElement)?.blur()
-        this.clearTimeout()
-        this.focusTimeout = setTimeout(() => {
-          this.focusTimeout = undefined
+        this.startTimeout(() => {
           this.toFocus(max - 1)
         }, LIST_FOCUS_RETRY_DELAY_MS)
       }

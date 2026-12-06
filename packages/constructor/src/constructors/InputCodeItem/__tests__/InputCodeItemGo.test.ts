@@ -103,4 +103,81 @@ describe('InputCodeItemGo', () => {
     goDisabled.onUnmounted()
     expect(clearTimeoutSpy).toHaveBeenCalledTimes(1)
   })
+
+  it('should replace overlapping selection timeout and clean up via stopAll', () => {
+    const parent = document.createElement('div')
+    const cell1 = createCell('12')
+    const cell2 = createCell('345')
+    parent.append(cell1.container, cell2.container)
+
+    const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout')
+    const go = new InputCodeItemGo({ move: true }, ref(cell1.container))
+
+    cell1.input.selectionStart = 2
+    cell1.input.selectionEnd = 2
+    go.selection(cell1.container)
+    go.selection(cell2.container)
+
+    expect(clearTimeoutSpy).toHaveBeenCalledTimes(1)
+
+    vi.advanceTimersByTime(32)
+    expect(cell1.input.selectionStart).toBe(2)
+    expect(cell2.input.selectionStart).toBe(0)
+    expect(cell2.input.selectionEnd).toBe(3)
+
+    go.selection(cell1.container)
+    go.stopAll()
+    expect(clearTimeoutSpy).toHaveBeenCalledTimes(2)
+
+    vi.advanceTimersByTime(64)
+    expect(cell1.input.selectionStart).toBe(2)
+  })
+
+  it('should handle boundary cells, filled current cell, missing inputs, and undefined element safely', () => {
+    const parent = document.createElement('div')
+    const cell1 = createCell('')
+    const cell2 = createCell('')
+    const cell3 = createCell('9')
+    parent.append(cell1.container, cell2.container, cell3.container)
+
+    const focusSpy1 = vi.spyOn(cell1.input, 'focus')
+    const focusSpy2 = vi.spyOn(cell2.input, 'focus')
+    const focusSpy3 = vi.spyOn(cell3.input, 'focus')
+
+    // All previous cells empty -> focuses first cell
+    const go2 = new InputCodeItemGo({ move: true }, ref(cell2.container))
+    go2.focusToPreviousEmpty()
+    expect(focusSpy1).toHaveBeenCalledTimes(1)
+
+    // Current cell filled -> focusToPreviousEmpty is a no-op
+    const go3 = new InputCodeItemGo({ move: true }, ref(cell3.container))
+    go3.focusToPreviousEmpty()
+    expect(focusSpy1).toHaveBeenCalledTimes(1)
+    expect(focusSpy2).not.toHaveBeenCalled()
+
+    // Last cell -> next() and focusToNextEmpty() do not crash or self-focus
+    go3.next()
+    go3.focusToNext()
+    go3.focusToNextEmpty()
+    expect(focusSpy3).not.toHaveBeenCalled()
+
+    // All remaining cells filled -> focusToNextEmpty focuses last cell
+    cell2.input.value = '8'
+    const go1 = new InputCodeItemGo({ move: true }, ref(cell1.container))
+    go1.focusToNextEmpty()
+    expect(focusSpy3).toHaveBeenCalledTimes(1)
+
+    // Undefined element and idempotent onUnmounted without active timers
+    const goEmpty = new InputCodeItemGo({ move: true }, ref(undefined))
+    expect(() => {
+      goEmpty.next()
+      goEmpty.back()
+      goEmpty.focusToPrevious()
+      goEmpty.focusToPreviousEmpty()
+      goEmpty.focusToNext()
+      goEmpty.focusToNextEmpty()
+      goEmpty.selection()
+      goEmpty.onUnmounted()
+    }).not.toThrow()
+  })
 })

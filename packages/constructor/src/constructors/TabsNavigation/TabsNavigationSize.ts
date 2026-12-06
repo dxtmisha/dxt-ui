@@ -1,5 +1,5 @@
 import { nextTick } from 'vue'
-import { DesignLifecycleAbstract, EventItem } from '@dxtmisha/functional'
+import { DesignLifecycleDelayAbstract, EventItem } from '@dxtmisha/functional'
 
 import type { HorizontalScrollInclude } from '../HorizontalScroll'
 import type { TabsNavigationProps } from './props'
@@ -14,26 +14,12 @@ const SIZE_UPDATE_DELAY = 64
  * Класс для управления и отслеживания событий изменения размера контейнера навигации вкладок.
  * Динамически устанавливает пользовательские свойства CSS для контроля ширины прокрутки.
  */
-export class TabsNavigationSize extends DesignLifecycleAbstract {
+export class TabsNavigationSize extends DesignLifecycleDelayAbstract {
   /** Whether the component has been unmounted / Был ли компонент размонтирован */
   protected isUnmounted = false
 
-  /** Timer ID for debouncing the scroll width updates / Идентификатор таймера для задержки обновлений ширины прокрутки */
-  protected timer?: ReturnType<typeof setTimeout>
-
   /** Cached scroll width of the container / Кэшированная ширина прокрутки контейнера */
   protected width: number = 0
-
-  /**
-   * Checks whether resize tracking for the divider scroll width is required.
-   *
-   * Проверяет, требуется ли отслеживание размера для ширины прокрутки разделителя.
-   * @param props component properties / свойства компонента
-   * @returns true if divider is enabled / true, если разделитель включён
-   */
-  static is(props?: Readonly<TabsNavigationProps>): boolean {
-    return Boolean(props?.divider)
-  }
 
   /**
    * Constructor for observing container size changes.
@@ -45,6 +31,17 @@ export class TabsNavigationSize extends DesignLifecycleAbstract {
     protected readonly scroll: () => HorizontalScrollInclude
   ) {
     super()
+  }
+
+  /**
+   * Checks whether resize tracking for the divider scroll width is required.
+   *
+   * Проверяет, требуется ли отслеживание размера для ширины прокрутки разделителя.
+   * @param props component properties / свойства компонента
+   * @returns true if divider is enabled / true, если разделитель включён
+   */
+  static is(props?: Readonly<TabsNavigationProps>): boolean {
+    return Boolean(props?.divider)
   }
 
   /**
@@ -81,12 +78,6 @@ export class TabsNavigationSize extends DesignLifecycleAbstract {
    */
   override readonly onUnmounted = (): void => {
     this.isUnmounted = true
-
-    if (this.timer !== undefined) {
-      clearTimeout(this.timer)
-      this.timer = undefined
-    }
-
     this.stopAll()
   }
 
@@ -96,8 +87,6 @@ export class TabsNavigationSize extends DesignLifecycleAbstract {
    * Обновляет пользовательское CSS-свойство на элементе контейнера до новой ширины прокрутки.
    */
   protected readonly update = (): void => {
-    this.timer = undefined
-
     if (this.isUnmounted) {
       return
     }
@@ -120,10 +109,7 @@ export class TabsNavigationSize extends DesignLifecycleAbstract {
   protected readonly listener = (): void => {
     const element = this.scroll().elementHtml
 
-    if (this.timer !== undefined) {
-      clearTimeout(this.timer)
-      this.timer = undefined
-    }
+    this.stopTimeout()
 
     if (
       element
@@ -132,7 +118,7 @@ export class TabsNavigationSize extends DesignLifecycleAbstract {
       this.width = element.scrollWidth
       element.style.removeProperty('--sys-scroll-width')
 
-      this.timer = setTimeout(this.update, SIZE_UPDATE_DELAY)
+      this.startTimeout(this.update, SIZE_UPDATE_DELAY)
     }
   }
 }

@@ -72,6 +72,26 @@ export class InputSearchDesign<
   }
 
   /**
+   * Rendering the input element.
+   *
+   * Рендер элемента ввода.
+   * @param input data for the input element / данные для элемента ввода
+   * @returns array of VNodes / массив VNode
+   */
+  readonly renderInput = (input: FieldControl): VNode[] => {
+    return [h(
+      'input',
+      mergeProps(
+        this.item.binds,
+        input.binds,
+        {
+          ref: this.element
+        }
+      )
+    )]
+  }
+
+  /**
    * Initialization of all the necessary properties for export.
    *
    * Инициализация всех необходимых свойств для экспорта.
@@ -131,25 +151,5 @@ export class InputSearchDesign<
         }
       ) as Partial<ConstrBind<FieldPropsBasic>>
     )
-  }
-
-  /**
-   * Rendering the input element.
-   *
-   * Рендер элемента ввода.
-   * @param input data for the input element / данные для элемента ввода
-   * @returns array of VNodes / массив VNode
-   */
-  protected readonly renderInput = (input: FieldControl): VNode[] => {
-    return [h(
-      'input',
-      mergeProps(
-        this.item.binds,
-        input.binds,
-        {
-          ref: this.element
-        }
-      )
-    )]
   }
 }

@@ -1,7 +1,7 @@
 // ai-none
 
 import { nextTick, watch } from 'vue'
-import { type ConstrEmit, DesignLifecycleAbstract, EventItem } from '@dxtmisha/functional'
+import { type ConstrEmit, DesignLifecycleDelayAbstract, EventItem } from '@dxtmisha/functional'
 
 import type { TooltipPosition } from './TooltipPosition'
 import type { TooltipStatus } from './TooltipStatus'
@@ -10,12 +10,23 @@ import type { TooltipStyle } from './TooltipStyle'
 import type { TooltipProps } from './props'
 import type { TooltipEmits } from './types'
 
+/** Timeout identifier for auto-hiding / Идентификатор таймера автоматического скрытия */
+const TIMEOUT_HIDE_NAME = 'hide'
+/** Timeout identifier for delayed close / Идентификатор таймера задержки закрытия */
+const TIMEOUT_CLOSE_NAME = 'to'
+/** Flash transition delay in milliseconds / Задержка быстрого переключения в миллисекундах */
+const DELAY_FLASH = 48
+/** Normal close delay in milliseconds / Обычная задержка закрытия в миллисекундах */
+const DELAY_CLOSE = 384
+/** Close transition cleanup delay in milliseconds / Задержка очистки после анимации закрытия в миллисекундах */
+const DELAY_CLOSE_CLEANUP = 128
+
 /**
  * Class for managing the status of an open tooltip.
  *
  * Класс для управления статусом открытого тултипа.
  */
-export class TooltipOpen extends DesignLifecycleAbstract {
+export class TooltipOpen extends DesignLifecycleDelayAbstract {
   /**
    * Checks whether tooltip auto-open lifecycle should activate immediately.
    *
@@ -26,13 +37,6 @@ export class TooltipOpen extends DesignLifecycleAbstract {
   static is(props?: TooltipProps): boolean {
     return Boolean(props?.open)
   }
-
-  /** Timeout for open/close transition delay / Таймаут задержки открытия/закрытия */
-  protected timeout?: ReturnType<typeof setTimeout>
-  /** Timeout for auto hiding / Таймаут автоматического скрытия */
-  protected timeoutHide?: ReturnType<typeof setTimeout>
-  /** Timeout for close delay / Таймаут задержки закрытия */
-  protected timeoutTo?: ReturnType<typeof setTimeout>
 
   /** Sequence counter to cancel stale async transitions / Счётчик последовательности для отмены устаревших асинхронных переходов */
   protected frameSequence: number = 0
@@ -125,10 +129,7 @@ export class TooltipOpen extends DesignLifecycleAbstract {
    * Отмена скрытия элемента.
    */
   noHide(): void {
-    if (this.timeoutTo !== undefined) {
-      clearTimeout(this.timeoutTo)
-      this.timeoutTo = undefined
-    }
+    this.stopTimeout(TIMEOUT_CLOSE_NAME)
   }
 
   /**
@@ -183,8 +184,7 @@ export class TooltipOpen extends DesignLifecycleAbstract {
           }
 
           this.style().setPreparation(true)
-          this.timeout = setTimeout(() => {
-            this.timeout = undefined
+          this.startTimeout(() => {
             if (sequence !== this.frameSequence || this.unmounted) {
               return
             }
@@ -198,18 +198,18 @@ export class TooltipOpen extends DesignLifecycleAbstract {
               this.eventStart()
               this.emits?.('tooltip', true)
 
-              if (this.props.delayHide && Number(this.props.delayHide) > 0) {
-                this.timeoutHide = setTimeout(() => {
-                  this.timeoutHide = undefined
+              const delayHide = Number(this.props.delayHide)
+
+              if (delayHide > 0) {
+                this.startTimeout(() => {
                   this.toggle(false).then()
-                }, Number(this.props.delayHide))
+                }, delayHide, TIMEOUT_HIDE_NAME)
               }
             })
-          }, flash ? 48 : (this.props.delay ?? 0))
+          }, flash ? DELAY_FLASH : (this.props.delay ?? 0))
         })
       } else {
-        this.timeoutTo = setTimeout(() => {
-          this.timeoutTo = undefined
+        this.startTimeout(() => {
           if (sequence !== this.frameSequence || this.unmounted) {
             return
           }
@@ -218,8 +218,7 @@ export class TooltipOpen extends DesignLifecycleAbstract {
           this.style().resetShow()
           this.eventStop()
 
-          this.timeout = setTimeout(() => {
-            this.timeout = undefined
+          this.startTimeout(() => {
             if (sequence !== this.frameSequence || this.unmounted) {
               return
             }
@@ -227,8 +226,8 @@ export class TooltipOpen extends DesignLifecycleAbstract {
             status.setShow(false)
             status.setPreparation(false)
             this.emits?.('tooltip', false)
-          }, 128)
-        }, flash ? 48 : 384)
+          }, DELAY_CLOSE_CLEANUP)
+        }, flash ? DELAY_FLASH : DELAY_CLOSE, TIMEOUT_CLOSE_NAME)
       }
     }
   }
@@ -240,18 +239,7 @@ export class TooltipOpen extends DesignLifecycleAbstract {
    */
   protected clearAsync(): void {
     this.frameSequence++
-
-    if (this.timeout !== undefined) {
-      clearTimeout(this.timeout)
-      this.timeout = undefined
-    }
-
-    if (this.timeoutHide !== undefined) {
-      clearTimeout(this.timeoutHide)
-      this.timeoutHide = undefined
-    }
-
-    this.noHide()
+    this.stopTimeoutAll()
     this.stopAnimationFrame()
   }
 

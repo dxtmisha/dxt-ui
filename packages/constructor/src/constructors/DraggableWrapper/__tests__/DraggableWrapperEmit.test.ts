@@ -1,93 +1,145 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi, type Mock } from 'vitest'
+import type { ConstrEmit } from '@dxtmisha/functional'
+
+import type { DraggableWrapperClient } from '../DraggableWrapperClient'
 import { DraggableWrapperEmit } from '../DraggableWrapperEmit'
+import type { DraggableWrapperItem } from '../DraggableWrapperItem'
+import type { DraggableWrapperSquare } from '../DraggableWrapperSquare'
+import type { DraggableWrapperEmits } from '../types'
+
+interface MockEmitDependencies {
+  activeElement?: HTMLElement
+  goElement?: HTMLElement
+  selectionElements?: HTMLElement[]
+  values?: (string | undefined)[]
+  isDrop?: boolean
+  isBefore?: boolean
+  emits?: Mock
+}
+
+/**
+ * Helper creating DraggableWrapperEmit with strictly typed mock dependencies.
+ *
+ * Вспомогательная функция для создания DraggableWrapperEmit со строго типизированными мок-зависимостями.
+ */
+function createEmitContext(options: MockEmitDependencies = {}) {
+  const client = {
+    hasDrop: () => options.isDrop ?? false
+  } as unknown as DraggableWrapperClient
+
+  const item = {
+    getActive: () => ({ get: () => options.activeElement }),
+    getGo: () => ({ get: () => options.goElement }),
+    getSelection: () => ({ get: () => options.selectionElements }),
+    getValues: () => options.values ?? []
+  } as unknown as DraggableWrapperItem
+
+  const square = {
+    isBefore: () => options.isBefore ?? false
+  } as unknown as DraggableWrapperSquare
+
+  const clientGetter = vi.fn(() => client)
+  const itemGetter = vi.fn(() => item)
+  const squareGetter = vi.fn(() => square)
+
+  const emitHelper = new DraggableWrapperEmit(
+    clientGetter,
+    itemGetter,
+    squareGetter,
+    options.emits as unknown as ConstrEmit<DraggableWrapperEmits> | undefined
+  )
+
+  return {
+    emitHelper,
+    clientGetter,
+    itemGetter,
+    squareGetter
+  }
+}
 
 describe('DraggableWrapperEmit', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
   describe('Standard functional requirements (Happy path)', () => {
+    it('should not invoke dependency getters inside constructor', () => {
+      const emits = vi.fn<ConstrEmit<DraggableWrapperEmits>>()
+      const { clientGetter, itemGetter, squareGetter } = createEmitContext({ emits })
+
+      expect(clientGetter).not.toHaveBeenCalled()
+      expect(itemGetter).not.toHaveBeenCalled()
+      expect(squareGetter).not.toHaveBeenCalled()
+    })
+
     it('should emit position event after 240ms when hasDrop() is false', () => {
       vi.useFakeTimers()
 
-      const activeEl = document.createElement('div')
-      activeEl.dataset.value = 'active-item'
-      const goEl = document.createElement('div')
-      goEl.dataset.value = 'target-item'
+      const activeElement = document.createElement('div')
+      activeElement.dataset.value = 'active-item'
+      const goElement = document.createElement('div')
+      goElement.dataset.value = 'target-item'
+      const emits = vi.fn<ConstrEmit<DraggableWrapperEmits>>()
 
-      const mockItem = {
-        getActive: () => ({ get: () => activeEl }),
-        getGo: () => ({ get: () => goEl }),
-        getSelection: () => ({ get: () => [] }),
-        getValues: () => ['active-item']
-      } as any
-
-      const mockClient = { hasDrop: () => false } as any
-      const mockSquare = { isBefore: () => true } as any
-      const emitFn = vi.fn()
-
-      const emitHelper = new DraggableWrapperEmit(
-        () => mockClient,
-        () => mockItem,
-        () => mockSquare,
-        emitFn
-      )
+      const { emitHelper } = createEmitContext({
+        activeElement,
+        goElement,
+        selectionElements: [],
+        values: ['active-item'],
+        isDrop: false,
+        isBefore: true,
+        emits
+      })
 
       emitHelper.on()
 
-      expect(emitFn).not.toHaveBeenCalled()
+      expect(emits).not.toHaveBeenCalled()
       vi.advanceTimersByTime(239)
-      expect(emitFn).not.toHaveBeenCalled()
+      expect(emits).not.toHaveBeenCalled()
 
       vi.advanceTimersByTime(1)
-      expect(emitFn).toHaveBeenCalledTimes(1)
-      expect(emitFn).toHaveBeenCalledWith('position', {
-        active: activeEl,
+      expect(emits).toHaveBeenCalledTimes(1)
+      expect(emits).toHaveBeenCalledWith('position', {
+        active: activeElement,
         selection: [],
-        to: goEl,
+        to: goElement,
         value: ['active-item', 'target-item'],
         valueActive: 'active-item',
         valueSelection: ['active-item'],
         valueTo: 'target-item',
         before: true
       })
-
-      vi.useRealTimers()
     })
 
     it('should emit drop event when hasDrop() is true', () => {
       vi.useFakeTimers()
 
-      const activeEl = document.createElement('div')
-      activeEl.dataset.value = 'card-1'
-      const goEl = document.createElement('div')
-      goEl.dataset.value = 'zone-2'
+      const activeElement = document.createElement('div')
+      activeElement.dataset.value = 'card-1'
+      const goElement = document.createElement('div')
+      goElement.dataset.value = 'zone-2'
+      const emits = vi.fn<ConstrEmit<DraggableWrapperEmits>>()
 
-      const mockItem = {
-        getActive: () => ({ get: () => activeEl }),
-        getGo: () => ({ get: () => goEl }),
-        getSelection: () => ({ get: () => [activeEl] }),
-        getValues: () => ['card-1']
-      } as any
-
-      const mockClient = { hasDrop: () => true } as any
-      const mockSquare = { isBefore: () => false } as any
-      const emitFn = vi.fn()
-
-      const emitHelper = new DraggableWrapperEmit(
-        () => mockClient,
-        () => mockItem,
-        () => mockSquare,
-        emitFn
-      )
+      const { emitHelper } = createEmitContext({
+        activeElement,
+        goElement,
+        selectionElements: [activeElement],
+        values: ['card-1'],
+        isDrop: true,
+        isBefore: false,
+        emits
+      })
 
       emitHelper.on()
       vi.advanceTimersByTime(240)
 
-      expect(emitFn).toHaveBeenCalledWith('drop', expect.objectContaining({
+      expect(emits).toHaveBeenCalledWith('drop', expect.objectContaining({
         valueActive: 'card-1',
         valueTo: 'zone-2',
         before: false
       }))
-
-      vi.useRealTimers()
     })
   })
 
@@ -95,154 +147,131 @@ describe('DraggableWrapperEmit', () => {
     it('should not emit if active element is missing', () => {
       vi.useFakeTimers()
 
-      const goEl = document.createElement('div')
-      const mockItem = {
-        getActive: () => ({ get: () => undefined }),
-        getGo: () => ({ get: () => goEl }),
-        getSelection: () => ({ get: () => [] }),
-        getValues: () => []
-      } as any
-
-      const emitFn = vi.fn()
-      const emitHelper = new DraggableWrapperEmit(
-        () => ({ hasDrop: () => false } as any),
-        () => mockItem,
-        () => ({ isBefore: () => true } as any),
-        emitFn
-      )
+      const goElement = document.createElement('div')
+      const emits = vi.fn<ConstrEmit<DraggableWrapperEmits>>()
+      const { emitHelper } = createEmitContext({
+        goElement,
+        selectionElements: [],
+        values: [],
+        isDrop: false,
+        isBefore: true,
+        emits
+      })
 
       emitHelper.on()
       vi.advanceTimersByTime(300)
-      expect(emitFn).not.toHaveBeenCalled()
-
-      vi.useRealTimers()
+      expect(emits).not.toHaveBeenCalled()
     })
 
     it('should not emit if target drop element is missing', () => {
       vi.useFakeTimers()
 
-      const activeEl = document.createElement('div')
-      const mockItem = {
-        getActive: () => ({ get: () => activeEl }),
-        getGo: () => ({ get: () => undefined }),
-        getSelection: () => ({ get: () => [] }),
-        getValues: () => []
-      } as any
-
-      const emitFn = vi.fn()
-      const emitHelper = new DraggableWrapperEmit(
-        () => ({ hasDrop: () => false } as any),
-        () => mockItem,
-        () => ({ isBefore: () => true } as any),
-        emitFn
-      )
+      const activeElement = document.createElement('div')
+      const emits = vi.fn<ConstrEmit<DraggableWrapperEmits>>()
+      const { emitHelper } = createEmitContext({
+        activeElement,
+        selectionElements: [],
+        values: [],
+        isDrop: false,
+        isBefore: true,
+        emits
+      })
 
       emitHelper.on()
       vi.advanceTimersByTime(300)
-      expect(emitFn).not.toHaveBeenCalled()
-
-      vi.useRealTimers()
+      expect(emits).not.toHaveBeenCalled()
     })
 
     it('should safely execute without throws when emits callback is undefined', () => {
       vi.useFakeTimers()
 
-      const activeEl = document.createElement('div')
-      const goEl = document.createElement('div')
-      const mockItem = {
-        getActive: () => ({ get: () => activeEl }),
-        getGo: () => ({ get: () => goEl }),
-        getSelection: () => ({ get: () => undefined }),
-        getValues: () => []
-      } as any
-
-      const emitHelper = new DraggableWrapperEmit(
-        () => ({ hasDrop: () => false } as any),
-        () => mockItem,
-        () => ({ isBefore: () => true } as any)
-      )
+      const activeElement = document.createElement('div')
+      const goElement = document.createElement('div')
+      const { emitHelper } = createEmitContext({
+        activeElement,
+        goElement,
+        isDrop: false,
+        isBefore: true
+      })
 
       expect(() => {
         emitHelper.on()
         vi.advanceTimersByTime(300)
       }).not.toThrow()
-
-      vi.useRealTimers()
     })
 
     it('should handle elements without dataset.value gracefully', () => {
       vi.useFakeTimers()
 
-      const activeEl = document.createElement('div')
-      const goEl = document.createElement('div')
-
-      const mockItem = {
-        getActive: () => ({ get: () => activeEl }),
-        getGo: () => ({ get: () => goEl }),
-        getSelection: () => ({ get: () => undefined }),
-        getValues: () => []
-      } as any
-
-      const emitFn = vi.fn()
-      const emitHelper = new DraggableWrapperEmit(
-        () => ({ hasDrop: () => false } as any),
-        () => mockItem,
-        () => ({ isBefore: () => false } as any),
-        emitFn
-      )
+      const activeElement = document.createElement('div')
+      const goElement = document.createElement('div')
+      const emits = vi.fn<ConstrEmit<DraggableWrapperEmits>>()
+      const { emitHelper } = createEmitContext({
+        activeElement,
+        goElement,
+        isDrop: false,
+        isBefore: false,
+        emits
+      })
 
       emitHelper.on()
       vi.advanceTimersByTime(240)
 
-      expect(emitFn).toHaveBeenCalledWith('position', expect.objectContaining({
+      expect(emits).toHaveBeenCalledWith('position', expect.objectContaining({
         value: [undefined, undefined],
         valueActive: undefined,
         valueTo: undefined
       }))
-
-      vi.useRealTimers()
     })
   })
 
   describe('Lifecycle and cleanup', () => {
-    it('should cancel pending emit timeout on stop() and onUnmounted()', () => {
+    it('should cancel pending emit timeout on stop(), onUnmounted(), and stopAll()', () => {
       vi.useFakeTimers()
 
       const activeElement = document.createElement('div')
       activeElement.dataset.value = 'item-1'
       const goElement = document.createElement('div')
       goElement.dataset.value = 'item-2'
+      const emits = vi.fn<ConstrEmit<DraggableWrapperEmits>>()
 
-      const mockItem = {
-        getActive: () => ({ get: () => activeElement }),
-        getGo: () => ({ get: () => goElement }),
-        getSelection: () => ({ get: () => [] }),
-        getValues: () => ['item-1']
-      } as any
+      const { emitHelper } = createEmitContext({
+        activeElement,
+        goElement,
+        selectionElements: [],
+        values: ['item-1'],
+        isDrop: true,
+        isBefore: false,
+        emits
+      })
 
-      const emitFn = vi.fn()
-      const emitHelper = new DraggableWrapperEmit(
-        () => ({ hasDrop: () => true } as any),
-        () => mockItem,
-        () => ({ isBefore: () => false } as any),
-        emitFn
-      )
+      // Direct stop() cancels pending timeout
+      emitHelper.on()
+      vi.advanceTimersByTime(100)
+      emitHelper.stop()
+      vi.advanceTimersByTime(500)
+      expect(emits).not.toHaveBeenCalled()
 
+      // onUnmounted() cancels pending timeout
       emitHelper.on()
       vi.advanceTimersByTime(100)
       emitHelper.onUnmounted()
-
       vi.advanceTimersByTime(500)
-      expect(emitFn).not.toHaveBeenCalled()
+      expect(emits).not.toHaveBeenCalled()
+
+      // stopAll() inherited from DesignLifecycleDelayAbstract cancels pending timeout
+      emitHelper.on()
+      vi.advanceTimersByTime(100)
+      emitHelper.stopAll()
+      vi.advanceTimersByTime(500)
+      expect(emits).not.toHaveBeenCalled()
 
       // Replacing pending timer on repeated on() calls fires only once
       emitHelper.on()
       vi.advanceTimersByTime(100)
       emitHelper.on()
       vi.advanceTimersByTime(240)
-      expect(emitFn).toHaveBeenCalledTimes(1)
-
-      vi.useRealTimers()
+      expect(emits).toHaveBeenCalledTimes(1)
     })
   })
 })

@@ -7,15 +7,13 @@ import {
 
 import { Skeleton } from './Skeleton'
 
-import {
-  type SkeletonPropsBasic
-} from './props'
-import {
-  type SkeletonClasses,
-  type SkeletonComponents,
-  type SkeletonEmits,
-  type SkeletonExpose,
-  type SkeletonSlots
+import type { SkeletonPropsBasic } from './props'
+import type {
+  SkeletonClasses,
+  SkeletonComponents,
+  SkeletonEmits,
+  SkeletonExpose,
+  SkeletonSlots
 } from './types'
 
 /**
@@ -115,7 +113,7 @@ export class SkeletonDesign<
    * A method for rendering.
    *
    * Метод для рендеринга.
-   * @returns VNode or undefined / VNode или undefined
+   * @returns rendered VNode element / отрендеренный VNode-элемент
    */
   protected initRender(): VNode {
     return h(

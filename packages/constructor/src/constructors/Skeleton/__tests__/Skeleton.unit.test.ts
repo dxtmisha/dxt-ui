@@ -17,6 +17,7 @@ import {
 import { DesignName } from '@dxtmisha/functional'
 
 import { Skeleton, type SkeletonConstructors } from '../Skeleton'
+import { SkeletonVisible } from '../SkeletonVisible'
 import { SKELETON_NAME_STATUS } from '../const'
 import { defaultsSkeleton, type SkeletonProps } from '../props'
 
@@ -43,17 +44,7 @@ class InspectableSkeleton extends Skeleton {
    * @returns visible state boolean / булево состояние видимости
    */
   get isVisibleState(): boolean {
-    return this.visible.value
-  }
-
-  /**
-   * Returns active timer handle if scheduled.
-   *
-   * Возвращает дескриптор активного таймера, если он запланирован.
-   * @returns timer handle or undefined / дескриптор таймера или undefined
-   */
-  get activeTimeout(): ReturnType<typeof setTimeout> | undefined {
-    return this.timeout
+    return this.isVisible()
   }
 
   /**
@@ -139,12 +130,13 @@ describe('Skeleton (isolated class)', () => {
         'd1-skeleton--visible': false,
         'd1-skeleton--invisible': false
       })
-      expect(skeleton.aria).toEqual({
+      expect(skeleton.aria).toStrictEqual({
         'aria-busy': 'false'
       })
-      expect(skeleton.binds).toEqual({
+      expect(skeleton.binds).toStrictEqual({
         'aria-busy': 'false'
       })
+      expect('inert' in skeleton.binds).toBe(false)
 
       scope.stop()
     })
@@ -648,6 +640,56 @@ describe('Skeleton (isolated class)', () => {
       expect(first.isActive()).toBe(false)
       expect(first.isVisibleState).toBe(false)
       expect(second.isActive()).toBe(false)
+
+      scope.stop()
+    })
+
+    it('should keep visible sub-constructor uninstantiated while inactive and support DI override via constructors', async () => {
+      let customConstructorCalls = 0
+
+      /**
+       * Custom SkeletonVisible subclass for DI verification.
+       *
+       * Пользовательский подкласс SkeletonVisible для проверки DI.
+       */
+      class CustomSkeletonVisible extends SkeletonVisible {
+        constructor(
+          props: Readonly<SkeletonProps>,
+          isActive: () => boolean
+        ) {
+          super(props, isActive)
+          customConstructorCalls++
+        }
+      }
+
+      const scope = effectScope()
+      const props = reactive<SkeletonProps>({
+        ...defaultsSkeleton,
+        active: false
+      })
+      const skeleton = scope.run(() => new InspectableSkeleton(
+        props,
+        ref<HTMLDivElement>(),
+        new DesignName('d1.skeleton'),
+        undefined,
+        undefined,
+        undefined,
+        { visible: CustomSkeletonVisible }
+      ))!
+
+      skeleton.triggerMounted()
+      expect(skeleton.hasInstance('visible')).toBe(false)
+      expect(customConstructorCalls).toBe(0)
+      expect(skeleton.isVisibleState).toBe(false)
+      expect(skeleton.hasInstance('visible')).toBe(false)
+
+      props.active = true
+      await nextTick()
+
+      expect(skeleton.hasInstance('visible')).toBe(true)
+      expect(customConstructorCalls).toBe(1)
+      expect(skeleton.i('visible')).toBeInstanceOf(CustomSkeletonVisible)
+      expect(skeleton.isVisibleState).toBe(true)
 
       scope.stop()
     })

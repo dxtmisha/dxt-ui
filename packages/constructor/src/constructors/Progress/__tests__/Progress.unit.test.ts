@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { effectScope, reactive, ref } from 'vue'
+import { effectScope, nextTick, reactive, ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 
 import { TextInclude } from '../../../classes/TextInclude'
 import { Progress, type ProgressConstructors } from '../Progress'
+import { ProgressVisible } from '../ProgressVisible'
 import type { ProgressProps } from '../props'
 
 /**
@@ -22,16 +23,6 @@ class InspectableProgress extends Progress {
    */
   get instantiatedItems(): Partial<Record<keyof ProgressConstructors, unknown>> {
     return this.instances
-  }
-
-  /**
-   * Returns active timer handle if scheduled.
-   *
-   * Возвращает дескриптор активного таймера, если он запланирован.
-   * @returns timer handle or undefined / дескриптор таймера или undefined
-   */
-  get activeTimeout(): ReturnType<typeof setTimeout> | undefined {
-    return this.timeout
   }
 
   /**
@@ -57,15 +48,6 @@ class InspectableProgress extends Progress {
     this.isMounted.value = false
     this.callLifecycle('onUnmounted')
     this.onUnmounted?.()
-  }
-
-  /**
-   * Manually executes switch method.
-   *
-   * Вручную выполняет метод switch.
-   */
-  triggerSwitch(): void {
-    this.switch()
   }
 }
 
@@ -306,7 +288,7 @@ describe('Progress (isolated class)', () => {
       })
 
       expect(progress.visible.value).toBe(false)
-      expect(progress.activeTimeout).toBeDefined()
+      expect(vi.getTimerCount()).toBe(1)
 
       vi.advanceTimersByTime(300)
       expect(progress.visible.value).toBe(true)
@@ -333,7 +315,7 @@ describe('Progress (isolated class)', () => {
         progress.triggerMounted()
       })
 
-      expect(progress.activeTimeout).toBeDefined()
+      expect(vi.getTimerCount()).toBe(1)
       vi.advanceTimersByTime(150)
 
       expect(progress.visible.value).toBe(false)
@@ -363,7 +345,7 @@ describe('Progress (isolated class)', () => {
         progress.triggerMounted()
       })
 
-      expect(progress.activeTimeout).toBeDefined()
+      expect(vi.getTimerCount()).toBe(1)
       progress.triggerUnmounted()
 
       vi.advanceTimersByTime(500)
@@ -412,7 +394,7 @@ describe('Progress (isolated class)', () => {
         progress.triggerMounted()
       })
 
-      expect(progress.activeTimeout).toBeUndefined()
+      expect(vi.getTimerCount()).toBe(0)
       vi.advanceTimersByTime(200)
       expect(progress.visible.value).toBe(false)
       expect(progress.hide.value).toBe(false)
@@ -471,6 +453,70 @@ describe('Progress (isolated class)', () => {
 
         expect(progress.label).toBe('Custom Loading...')
         expect(progress.instantiatedItems.text).toBeInstanceOf(MockText)
+      })
+
+      scope.stop()
+    })
+
+    it('should NOT allocate visible instance when hidden or determinate, and activate lazily via conditions', async () => {
+      vi.useFakeTimers()
+      const scope = effectScope()
+      const element = ref<HTMLDivElement>()
+      const props = reactive<ProgressProps>({
+        visible: false,
+        delay: 0,
+        clientOnly: false
+      })
+      let progress!: InspectableProgress
+
+      scope.run(() => {
+        progress = new InspectableProgress(props, element, naming, undefined, undefined, undefined, undefined, false)
+        expect(progress.classes).toMatchObject({
+          'd1-progress--hide': false,
+          'd1-progress--visible': false
+        })
+        expect(progress.binds.onAnimationend).toBeUndefined()
+        expect(progress.instantiatedItems.visible).toBeUndefined()
+
+        progress.triggerMounted()
+        expect(progress.instantiatedItems.visible).toBeUndefined()
+      })
+
+      props.visible = true
+      await nextTick()
+
+      expect(progress.instantiatedItems.visible).toBeInstanceOf(ProgressVisible)
+      expect(progress.classes['d1-progress--visible']).toBe(true)
+
+      const determinate = scope.run(() => new InspectableProgress({ value: 40, visible: true }, element, naming))!
+      expect(determinate.classes['d1-progress--value']).toBe(true)
+      expect(determinate.instantiatedItems.visible).toBeUndefined()
+
+      progress.triggerUnmounted()
+      scope.stop()
+    })
+
+    it('should allow overriding visible sub-constructor via dependency injection', () => {
+      class CustomVisible extends ProgressVisible {}
+
+      const scope = effectScope()
+      const element = ref<HTMLDivElement>()
+
+      scope.run(() => {
+        const progress = new InspectableProgress(
+          { visible: true },
+          element,
+          naming,
+          undefined,
+          undefined,
+          undefined,
+          {
+            visible: CustomVisible
+          }
+        )
+
+        expect(progress.classes).toBeDefined()
+        expect(progress.instantiatedItems.visible).toBeInstanceOf(CustomVisible)
       })
 
       scope.stop()
@@ -574,6 +620,40 @@ describe('Progress (isolated class)', () => {
 
         progress.onAnimation({ animationName: 'd1-progress-hidden' } as AnimationEvent)
         expect(progress.hide.value).toBe(false)
+      })
+
+      scope.stop()
+    })
+
+    it('should handle NaN, Infinity, empty/non-numeric strings, and multilingual ariaLabel safely', () => {
+      const scope = effectScope()
+      const element = ref<HTMLDivElement>()
+
+      scope.run(() => {
+        const invalidCases: ProgressProps[] = [
+          { value: Number.NaN },
+          { value: Number.POSITIVE_INFINITY },
+          { value: '' },
+          { value: 'abc' }
+        ]
+
+        invalidCases.forEach((props) => {
+          const progress = new Progress(props, element, naming)
+          expect(progress.isValue()).toBe(false)
+          expect(progress.valueInPercent).toBeNull()
+          expect(progress.role).toBe('status')
+        })
+
+        const invalidMax = new Progress({ value: 1, max: 'invalid' }, element, naming)
+        expect(invalidMax.max).toBe(1)
+        expect(invalidMax.valueInPercent).toBe('0%')
+
+        const multilingual = new Progress({ ariaLabel: 'Загрузка • Đang tải 🚀', value: 10 }, element, naming)
+        expect(multilingual.label).toBe('Загрузка • Đang tải 🚀')
+        expect(multilingual.aria['aria-label']).toBe('Загрузка • Đang tải 🚀')
+
+        const customTextLoading = new Progress({ visible: true, textLoading: 'Đang xử lý...' }, element, naming)
+        expect(customTextLoading.label).toBe('Đang xử lý...')
       })
 
       scope.stop()

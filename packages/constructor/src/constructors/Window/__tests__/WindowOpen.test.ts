@@ -312,4 +312,65 @@ describe('WindowOpen', () => {
 
     expect(frameState.next?.()).toBe(false)
   })
+
+  it('should abort toggle if unmounted while before hook is pending even when isMounted remains true', async () => {
+    let resolveBefore!: (value: boolean) => void
+    mockHook.before.mockImplementation(() => new Promise<boolean>((resolve) => {
+      resolveBefore = resolve
+    }))
+
+    const togglePromise = windowOpen.toggle()
+
+    // Unmount while async before hook is still unresolved
+    windowOpen.onUnmounted()
+    resolveBefore(true)
+    await togglePromise
+
+    vi.advanceTimersByTime(1000)
+
+    expect(windowOpen.item.value).toBe(false)
+    expect(mockStatus.toDisplay).not.toHaveBeenCalled()
+    expect(mockEmit.on).not.toHaveBeenCalled()
+  })
+
+  it('should auto-reset consecutive clicks after 128ms and cancel clicks timer on unmount', () => {
+    const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout')
+
+    windowOpen.pressed()
+    expect(windowOpen.isClicks()).toBe(true)
+
+    vi.advanceTimersByTime(127)
+    expect(windowOpen.isClicks()).toBe(true)
+
+    vi.advanceTimersByTime(1)
+    expect(windowOpen.isClicks()).toBe(false)
+
+    // Verify unmount cancels active clicks reset timeout
+    windowOpen.pressed()
+    clearTimeoutSpy.mockClear()
+    windowOpen.onUnmounted()
+    expect(clearTimeoutSpy).toHaveBeenCalled()
+  })
+
+  it('should keep inDom true after first open when props.inDom is enabled', async () => {
+    mockProps.inDom = true
+    expect(windowOpen.inDom).toBe(false)
+
+    await windowOpen.setOpen(true)
+    expect(windowOpen.inDom).toBe(true)
+
+    await windowOpen.setOpen(false)
+    expect(windowOpen.inDom).toBe(true)
+  })
+
+  it('should handle closeForEvent for hide and non-open states', () => {
+    mockStatus.isHide.mockReturnValue(true)
+    windowOpen.closeForEvent()
+    expect(mockStatus.toClose).toHaveBeenCalled()
+
+    mockStatus.isHide.mockReturnValue(false)
+    mockStatus.isOpen.mockReturnValue(false)
+    windowOpen.closeForEvent()
+    expect(mockHook.closing).toHaveBeenCalled()
+  })
 })

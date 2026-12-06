@@ -1,7 +1,7 @@
 // ai-none
 
 import { ref } from 'vue'
-import { DesignLifecycleAbstract, writeClipboardData } from '@dxtmisha/functional'
+import { DesignLifecycleDelayAbstract, writeClipboardData } from '@dxtmisha/functional'
 
 import type { TooltipInclude } from '../Tooltip'
 import type { AnchorHref } from './AnchorHref'
@@ -17,17 +17,14 @@ const DEFAULT_DELAY_HIDE = 1024
  *
  * Обработчик событий Anchor.
  */
-export class AnchorEvent extends DesignLifecycleAbstract {
-  /** Reactive copied state / Реактивное состояние копирования */
-  readonly copy = ref<boolean>(false)
-
-  /** Timeout handle for resetting copied state / Идентификатор таймера сброса состояния копирования */
-  protected timeout?: ReturnType<typeof setTimeout>
+export class AnchorEvent extends DesignLifecycleDelayAbstract {
   /** Unmounted flag to prevent post-unmount updates / Флаг размонтирования для предотвращения обновлений после размонтирования */
   protected unmounted: boolean = false
 
   /**
-   * Constructor
+   * Constructor for initializing AnchorEvent.
+   *
+   * Конструктор для инициализации AnchorEvent.
    * @param props input data / входные данные
    * @param href function returning href handler / функция, возвращающая обработчик ссылки
    * @param to function returning scroll handler / функция, возвращающая обработчик прокрутки
@@ -37,29 +34,13 @@ export class AnchorEvent extends DesignLifecycleAbstract {
     protected readonly props: Readonly<AnchorProps>,
     protected readonly href: () => AnchorHref,
     protected readonly to: () => AnchorTo,
-    protected readonly tooltip: () => TooltipInclude
+    protected readonly tooltip: () => TooltipInclude | undefined
   ) {
     super()
   }
 
-  /**
-   * Resets unmounted flag on mount.
-   *
-   * Сбрасывает флаг размонтирования при монтировании.
-   */
-  override readonly onMounted = (): void => {
-    this.unmounted = false
-  }
-
-  /**
-   * Clears pending copy timeout on unmount.
-   *
-   * Очищает ожидающий таймер копирования при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.unmounted = true
-    this.clearTimeout()
-  }
+  /** Reactive copied state / Реактивное состояние копирования */
+  readonly copy = ref<boolean>(false)
 
   /**
    * Checks whether copy state is currently active.
@@ -118,37 +99,40 @@ export class AnchorEvent extends DesignLifecycleAbstract {
   }
 
   /**
+   * Resets unmounted flag on mount.
+   *
+   * Сбрасывает флаг размонтирования при монтировании.
+   */
+  override readonly onMounted = (): void => {
+    this.unmounted = false
+  }
+
+  /**
+   * Clears pending copy timeout on unmount.
+   *
+   * Очищает ожидающий таймер копирования при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.unmounted = true
+    this.stopTimeout()
+  }
+
+  /**
    * Trigger copy state and open feedback tooltip temporarily.
    *
    * Запустить состояние копирования и временно открыть подсказку обратной связи.
    */
   protected toCopy(): void {
-    this.clearTimeout()
-
     this.copy.value = true
-    this.tooltip().open()
+    this.tooltip()?.open()
 
-    this.timeout = setTimeout(() => {
-      this.timeout = undefined
-
+    this.startTimeout(() => {
       if (this.unmounted) {
         return
       }
 
       this.copy.value = false
-      this.tooltip().close()
+      this.tooltip()?.close()
     }, this.props.delayHide ?? DEFAULT_DELAY_HIDE)
-  }
-
-  /**
-   * Clears the pending hide timeout.
-   *
-   * Очищает ожидающий таймер скрытия.
-   */
-  protected clearTimeout(): void {
-    if (this.timeout !== undefined) {
-      clearTimeout(this.timeout)
-      this.timeout = undefined
-    }
   }
 }

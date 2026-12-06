@@ -31,6 +31,9 @@ describe('ProgressInclude (isolated class)', () => {
       expect(ProgressInclude.is({ loading: false })).toBe(false)
       expect(ProgressInclude.is({ loading: true })).toBe(true)
       expect(ProgressInclude.is({ loading: { circular: true } })).toBe(true)
+      expect(ProgressInclude.is({ loading: { visible: true, circular: true } })).toBe(true)
+      expect(ProgressInclude.is({ loading: { visible: false, circular: true } })).toBe(false)
+      expect(ProgressInclude.is({ loading: { value: 65, max: 100 } })).toBe(true)
     })
 
     it('should determine reactive is property based on loading prop', () => {
@@ -71,6 +74,39 @@ describe('ProgressInclude (isolated class)', () => {
       props.loading = false
       expect(include.binds.value).toEqual({
         class: 'd1-button__loading',
+        visible: false
+      })
+    })
+
+    it('should unwrap object loading props without wrapping them under visible and respect explicit visible: false', () => {
+      const props: ProgressPropsInclude = reactive({
+        loading: { circular: true }
+      })
+      const naming = new DesignName('d1.button')
+      const include = new ProgressInclude(props, naming)
+
+      expect(include.is).toBe(true)
+      expect(include.aria.value).toEqual({ 'aria-disabled': 'true' })
+      expect(include.binds.value).toEqual({
+        class: 'd1-button__loading',
+        circular: true,
+        visible: true
+      })
+
+      props.loading = { value: 65, max: 100 }
+      expect(include.is).toBe(true)
+      expect(include.binds.value).toEqual({
+        class: 'd1-button__loading',
+        value: 65,
+        max: 100
+      })
+
+      props.loading = { visible: false, circular: true }
+      expect(include.is).toBe(false)
+      expect(include.aria.value).toEqual({})
+      expect(include.binds.value).toEqual({
+        class: 'd1-button__loading',
+        circular: true,
         visible: false
       })
     })

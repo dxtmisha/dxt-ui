@@ -71,37 +71,39 @@ export class ArrowElement {
   }
 
   /**
-   * Gets the element's bounding rectangle.
+   * Gets the element's unscaled bounding rectangle.
    *
-   * Получает ограничивающий прямоугольник элемента.
+   * Получает немасштабированный ограничивающий прямоугольник элемента.
    * @returns bounding rectangle or undefined / ограничивающий прямоугольник или undefined
    */
   getRect(): DOMRect | undefined {
-    return this.element.value?.getBoundingClientRect()
+    return this.getRectUnscaled(this.element.value)
   }
 
   /**
-   * Gets the bounding rectangle of the arrow line element.
+   * Gets the unscaled bounding rectangle of the arrow line element.
    *
-   * Получает ограничивающий прямоугольник элемента линии стрелки.
+   * Получает немасштабированный ограничивающий прямоугольник элемента линии стрелки.
    * @returns bounding rectangle or undefined / ограничивающий прямоугольник или undefined
    */
   getRectArrowLine(): DOMRect | undefined {
-    return this.element.value
+    const targetElement = this.element.value
       ?.querySelector(`.${this.naming.getSubClass('arrowLine')}`)
-      ?.getBoundingClientRect()
+
+    return this.getRectUnscaled(targetElement)
   }
 
   /**
-   * Gets the bounding rectangle of the border element.
+   * Gets the unscaled bounding rectangle of the border element.
    *
-   * Получает ограничивающий прямоугольник элемента границы.
+   * Получает немасштабированный ограничивающий прямоугольник элемента границы.
    * @returns bounding rectangle or undefined / ограничивающий прямоугольник или undefined
    */
   getRectBorder(): DOMRect | undefined {
-    return this.element.value
+    const targetElement = this.element.value
       ?.querySelector(`.${this.naming.getSubClass('border')}`)
-      ?.getBoundingClientRect()
+
+    return this.getRectUnscaled(targetElement)
   }
 
   /** The name of the arrow width variable / Имя переменной ширины стрелки */
@@ -112,6 +114,62 @@ export class ArrowElement {
   /** The name of the arrow height variable / Имя переменной высоты стрелки */
   protected get nameArrowHeight(): string {
     return `--${this.naming.getName()}-arrowHeight`
+  }
+
+  /**
+   * Reads the bounding rectangle while temporarily disabling parent scale transforms.
+   *
+   * Считывает ограничивающий прямоугольник, временно отключая масштабирующие трансформации родителя.
+   * @param targetElement target DOM element to measure / целевой DOM-элемент для измерения
+   * @returns bounding rectangle or undefined / ограничивающий прямоугольник или undefined
+   */
+  protected getRectUnscaled(targetElement?: Element | null): DOMRect | undefined {
+    if (!targetElement) {
+      return undefined
+    }
+
+    const parent = this.element.value?.parentElement
+
+    if (!parent) {
+      return targetElement.getBoundingClientRect()
+    }
+
+    const computedStyle = getComputedStyle(parent)
+    const hasTransform = Boolean(
+      computedStyle.transform
+      && computedStyle.transform !== 'none'
+      && !computedStyle.transform.startsWith('matrix(1, 0, 0, 1,')
+    )
+    const hasScale = Boolean(
+      computedStyle.scale
+      && computedStyle.scale !== 'none'
+    )
+
+    if (!hasTransform && !hasScale) {
+      return targetElement.getBoundingClientRect()
+    }
+
+    const previousTransition = parent.style.transition
+    const previousTransform = parent.style.transform
+    const previousScale = parent.style.scale
+
+    parent.style.transition = 'none'
+
+    if (hasTransform) {
+      parent.style.transform = 'none'
+    }
+
+    if (hasScale) {
+      parent.style.scale = 'none'
+    }
+
+    try {
+      return targetElement.getBoundingClientRect()
+    } finally {
+      parent.style.transform = previousTransform
+      parent.style.scale = previousScale
+      parent.style.transition = previousTransition
+    }
   }
 
   /**

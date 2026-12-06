@@ -137,6 +137,27 @@ describe('Progress (SSR)', () => {
       expect(html).toContain('d1-progress')
       expect(html).toContain('d1-progress--linear')
       expect(html).toContain('role="status"')
+      expect(html).not.toContain('d1-progress--visible')
+    })
+
+    it('should isolate SSR output across separate ServerStorage requests and hide decorative elements from ARIA', async () => {
+      const requestA: Record<string, unknown> = {}
+      ServerStorage.reset()
+      ServerStorage.init(() => requestA)
+      const htmlA = await renderProgressSsr({ value: 25, point: true, ariaLabel: 'Loading A' })
+
+      const requestB: Record<string, unknown> = {}
+      ServerStorage.reset()
+      ServerStorage.init(() => requestB)
+      const htmlB = await renderProgressSsr({ circular: true, value: 80, ariaLabel: 'Loading B' })
+
+      expect(htmlA).toContain('aria-label="Loading A"')
+      expect(htmlA).toContain('aria-hidden="true"')
+      expect(htmlA).not.toContain('Loading B')
+
+      expect(htmlB).toContain('aria-label="Loading B"')
+      expect(htmlB).toContain('aria-hidden="true"')
+      expect(htmlB).not.toContain('Loading A')
     })
   })
 })

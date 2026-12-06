@@ -1,12 +1,13 @@
 // @vitest-environment node
 import './testWarnings'
 import { describe, expectTypeOf, it } from 'vitest'
-import type { VNode } from 'vue'
+import type { Ref, VNode } from 'vue'
 import type { ConstrBind, ConstrClass, ConstrClassObject } from '@dxtmisha/functional'
 
 import type { Skeleton, SkeletonConstructors } from '../Skeleton'
 import type { SkeletonDesign } from '../SkeletonDesign'
 import type { SkeletonInclude } from '../SkeletonInclude'
+import type { SkeletonVisible } from '../SkeletonVisible'
 import type { SkeletonClassesList, SkeletonPropsInclude } from '../basicTypes'
 import type { defaultsSkeleton, SkeletonProps, SkeletonPropsBasic, SkeletonPropsToken } from '../props'
 import type {
@@ -76,6 +77,8 @@ describe('Skeleton (contracts checked by TypeScript)', () => {
       expectTypeOf<SkeletonComponents>().toBeObject()
       expectTypeOf<SkeletonEmits>().toBeObject()
       expectTypeOf<SkeletonConstructors>().toBeObject()
+      expectTypeOf<SkeletonConstructors['visible']>().toEqualTypeOf<typeof SkeletonVisible>()
+      expectTypeOf<SkeletonVisible['visible']>().toEqualTypeOf<Ref<boolean>>()
     })
 
     it('should strictly type Skeleton, SkeletonDesign, and SkeletonInclude public members', () => {

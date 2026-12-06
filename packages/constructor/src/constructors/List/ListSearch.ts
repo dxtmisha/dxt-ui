@@ -1,7 +1,7 @@
 // ai-none
 
 import { computed, ref } from 'vue'
-import { DesignLifecycleAbstract, isString } from '@dxtmisha/functional'
+import { DesignLifecycleDelayAbstract, isString } from '@dxtmisha/functional'
 
 import type { ListProps } from './props'
 
@@ -13,12 +13,9 @@ const LIST_SEARCH_RESET_DELAY_MS = 2000
  *
  * Класс для работы с поиском.
  */
-export class ListSearch extends DesignLifecycleAbstract {
+export class ListSearch extends DesignLifecycleDelayAbstract {
   /** Search item value / Элемент значения поиска */
   readonly item = ref<string>()
-
-  /** Timeout identifier for resetting search / Идентификатор тайм-аута для сброса поиска */
-  protected timeout?: ReturnType<typeof setTimeout>
 
   /**
    * Constructor.
@@ -37,7 +34,7 @@ export class ListSearch extends DesignLifecycleAbstract {
 
   /** Cleanup lifecycle resources on unmount / Очистка ресурсов жизненного цикла при размонтировании */
   override readonly onUnmounted = (): void => {
-    this.clearTimeout()
+    this.stopTimeout()
   }
 
   /**
@@ -82,7 +79,7 @@ export class ListSearch extends DesignLifecycleAbstract {
    * @returns this instance / этот экземпляр
    */
   reset(): this {
-    this.clearTimeout()
+    this.stopTimeout()
     this.set()
     return this
   }
@@ -116,7 +113,7 @@ export class ListSearch extends DesignLifecycleAbstract {
   protected addChar(char: string): this {
     if (
       this.item.value
-      && this.timeout
+      && this.hasTimeout()
     ) {
       this.item.value += char
     } else {
@@ -127,32 +124,13 @@ export class ListSearch extends DesignLifecycleAbstract {
   }
 
   /**
-   * Clears the active search reset timeout.
-   *
-   * Очищает активный тайм-аут сброса поиска.
-   */
-  protected clearTimeout(): void {
-    if (this.timeout !== undefined) {
-      clearTimeout(this.timeout)
-      this.timeout = undefined
-    }
-  }
-
-  /**
    * Schedules reset to the initial state after a delay.
    *
    * Планирует сброс к исходному состоянию после задержки.
    * @returns this instance / этот экземпляр
    */
   protected makeReset(): this {
-    this.clearTimeout()
-
-    this.timeout = setTimeout(
-      () => {
-        this.timeout = undefined
-      },
-      LIST_SEARCH_RESET_DELAY_MS
-    )
+    this.startTimeout(() => {}, LIST_SEARCH_RESET_DELAY_MS)
 
     return this
   }

@@ -4,9 +4,7 @@ import {
   getCurrentInstance,
   inject,
   provide,
-  ref,
-  type Ref,
-  watch
+  type Ref
 } from 'vue'
 import {
   type ConstrBind,
@@ -15,25 +13,26 @@ import {
   type ConstrItems,
   type DesignComponents,
   DesignLogicAbstract,
-  type DesignName,
-  toNumber
+  type DesignName
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
+import { SkeletonVisible } from './SkeletonVisible'
+import { SKELETON_NAME_STATUS } from './const'
 
 import type { AriaList } from '../../types/ariaTypes'
 import type { SkeletonClassesList } from './basicTypes'
-import { defaultsSkeleton, type SkeletonProps } from './props'
+import type { SkeletonProps } from './props'
 import type {
   SkeletonComponents,
   SkeletonEmits,
   SkeletonSlots
 } from './types'
-import { SKELETON_NAME_STATUS } from './const'
 
 /** Skeleton dependency constructors type / Тип конструкторов зависимостей Skeleton */
 export type SkeletonConstructors = {
-  // No subordinate constructors / Нет дочерних конструкторов
+  /** Delayed visibility state manager constructor / Конструктор менеджера отложенной видимости */
+  visible: typeof SkeletonVisible
 }
 
 /**
@@ -87,16 +86,20 @@ export class Skeleton extends DesignLogicAbstract<
   readonly classesSkeleton: SkeletonClassesList
 
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
-  protected override readonly constructorItems: ConstrItems<SkeletonConstructors> = {}
-
-  /** Timer instance for delayed visibility updates / Экземпляр таймера для отложенного обновления видимости */
-  protected timeout?: ReturnType<typeof setTimeout>
+  protected override readonly constructorItems: ConstrItems<SkeletonConstructors> = {
+    visible: {
+      item: SkeletonVisible,
+      parameters: () => [
+        this.props,
+        this.isActive
+      ],
+      canCreate: () => this.isActive(),
+      conditions: () => this.isActive()
+    }
+  }
 
   /** Reactive computed status of the parent skeleton / Реактивный вычисляемый статус родительского скелетона */
   protected readonly status?: ComputedRef<boolean>
-
-  /** Reactive state for visible status / Реактивное состояние статуса видимости */
-  protected readonly visible: Ref<boolean>
 
   /**
    * Constructor for initializing Skeleton logic.
@@ -132,22 +135,11 @@ export class Skeleton extends DesignLogicAbstract<
       hasLifecycle
     )
 
-    const hasInstance = Boolean(getCurrentInstance())
-
-    if (hasInstance) {
-      this.status = inject<ComputedRef<boolean> | undefined>(SKELETON_NAME_STATUS, undefined)
-    }
-
     this.classesSkeleton = Skeleton.getClassesList(this.naming.getName())
-    this.visible = ref<boolean>(
-      Boolean(
-        this.isActive()
-        && toNumber(this.props.delay ?? defaultsSkeleton.delay) <= 0
-      )
-    )
 
-    if (hasInstance) {
-      provide(SKELETON_NAME_STATUS, computed<boolean>(() => this.visible.value))
+    if (getCurrentInstance()) {
+      this.status = inject<ComputedRef<boolean> | undefined>(SKELETON_NAME_STATUS, undefined)
+      provide(SKELETON_NAME_STATUS, computed<boolean>(() => this.isVisible()))
     }
   }
 
@@ -158,9 +150,7 @@ export class Skeleton extends DesignLogicAbstract<
    * @returns ARIA attributes object / объект ARIA-атрибутов
    */
   get aria(): AriaList {
-    return {
-      ...AriaStaticInclude.busy(this.isActive() || this.visible.value)
-    }
+    return AriaStaticInclude.busy(this.isActive() || this.isVisible())
   }
 
   /**
@@ -170,10 +160,14 @@ export class Skeleton extends DesignLogicAbstract<
    * @returns root element bindings / привязки корневого элемента
    */
   get binds(): ConstrBind {
-    return {
-      inert: this.isInvisible() || undefined,
-      ...this.aria
+    if (this.isInvisible()) {
+      return {
+        inert: true,
+        ...this.aria
+      }
     }
+
+    return this.aria
   }
 
   /**
@@ -185,7 +179,7 @@ export class Skeleton extends DesignLogicAbstract<
   get classes(): ConstrClassObject {
     return {
       [this.naming.getStatusClass('active')]: this.isActive(),
-      [this.naming.getStatusClass('visible')]: this.visible.value,
+      [this.naming.getStatusClass('visible')]: this.isVisible(),
       [this.naming.getStatusClass('invisible')]: this.isInvisible()
     }
   }
@@ -207,80 +201,17 @@ export class Skeleton extends DesignLogicAbstract<
   isInvisible(): boolean {
     return Boolean(
       this.props.invisible
-      && (this.isActive() || this.visible.value)
+      && (this.isActive() || this.isVisible())
     )
   }
 
   /**
-   * Updates the visible status with a delay or immediately.
+   * Checks whether the skeleton visibility state is currently active.
    *
-   * Обновляет статус видимости с задержкой или немедленно.
-   * @param visible new visibility state / новое состояние видимости
-   * @param delay delay before state update / задержка перед обновлением состояния
+   * Проверяет, активно ли текущее состояние видимости скелетона.
+   * @returns visible state / состояние видимости
    */
-  protected setVisible(visible: boolean, delay?: number | string): void {
-    const delayNumber = toNumber(delay ?? 0)
-
-    if (delayNumber > 0) {
-      this.timeout = setTimeout(() => {
-        this.visible.value = visible
-      }, delayNumber)
-    } else {
-      this.visible.value = visible
-    }
-  }
-
-  /**
-   * Method triggers when the active property changes to change the status of the output of the element.
-   *
-   * Метод срабатывает при изменении свойства active для изменения статуса вывода элемента.
-   */
-  protected readonly switch = (): void => {
-    clearTimeout(this.timeout)
-
-    if (this.isActive()) {
-      if (!this.visible.value) {
-        this.toVisible()
-      }
-    } else if (this.visible.value) {
-      this.toHide()
-    }
-  }
-
-  /**
-   * Resets the visible status or starts a timer for delayed hiding.
-   *
-   * Сбрасывает статус видимости или запускает таймер для отложенного скрытия.
-   */
-  protected toHide(): void {
-    this.setVisible(false, this.props.delayHide ?? defaultsSkeleton.delayHide)
-  }
-
-  /**
-   * Enables the visible status or starts a timer for delayed display.
-   *
-   * Включает статус видимости или запускает таймер для отложенного показа.
-   */
-  protected toVisible(): void {
-    this.setVisible(true, this.props.delay ?? defaultsSkeleton.delay)
-  }
-
-  /**
-   * Hook executed when component mounts.
-   *
-   * Хук, выполняемый при монтировании компонента.
-   */
-  protected override readonly onMounted = (): void => {
-    this.switch()
-    watch(this.isActive, this.switch)
-  }
-
-  /**
-   * Hook executed when component unmounts.
-   *
-   * Хук, выполняемый при размонтировании компонента.
-   */
-  protected override readonly onUnmounted = (): void => {
-    clearTimeout(this.timeout)
+  protected isVisible(): boolean {
+    return this.callInstanceBoolean('visible', item => item.visible.value)
   }
 }

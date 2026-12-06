@@ -1,5 +1,5 @@
 import { ref, watch } from 'vue'
-import { DesignLifecycleAbstract } from '@dxtmisha/functional'
+import { DesignLifecycleDelayAbstract } from '@dxtmisha/functional'
 
 import type { TabIndexInclude } from '../../classes/TabIndexInclude'
 import type { MotionTransformElement } from './MotionTransformElement'
@@ -14,9 +14,7 @@ const TRANSITION_RESET_DELAY_MS = 480
  *
  * Класс управления состоянием.
  */
-export class MotionTransformState extends DesignLifecycleAbstract {
-  /** Timeout timer ID for resetting transition state / Идентификатор таймера сброса состояния перехода */
-  protected timer?: ReturnType<typeof setTimeout>
+export class MotionTransformState extends DesignLifecycleDelayAbstract {
   /** Pending target open state during animated transition / Ожидаемое целевое состояние открытия во время анимированного перехода */
   protected targetOpen?: boolean
 
@@ -78,8 +76,6 @@ export class MotionTransformState extends DesignLifecycleAbstract {
    */
   override readonly onUnmounted = (): void => {
     this.stopAll()
-    clearTimeout(this.timer)
-    this.timer = undefined
     this.targetOpen = undefined
   }
 
@@ -127,7 +123,7 @@ export class MotionTransformState extends DesignLifecycleAbstract {
     const currentOpen = this.targetOpen ?? this.open.value
 
     if (currentOpen !== open) {
-      clearTimeout(this.timer)
+      this.stopTimeout()
       this.stopAnimationFrame()
       this.targetOpen = open
 
@@ -156,7 +152,7 @@ export class MotionTransformState extends DesignLifecycleAbstract {
         this.calculations()
       }
 
-      this.timer = setTimeout(() => this.reset(), TRANSITION_RESET_DELAY_MS)
+      this.startTimeout(() => this.reset(), TRANSITION_RESET_DELAY_MS)
     }
   }
 
@@ -167,8 +163,7 @@ export class MotionTransformState extends DesignLifecycleAbstract {
    * @returns current instance / текущий экземпляр
    */
   reset(): this {
-    clearTimeout(this.timer)
-    this.timer = undefined
+    this.stopTimeout()
 
     if (this.show.value) {
       this.show.value = false

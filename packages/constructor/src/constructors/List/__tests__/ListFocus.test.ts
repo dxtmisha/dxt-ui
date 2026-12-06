@@ -8,6 +8,7 @@ import type { ListProps } from '../props'
 describe('ListFocus', () => {
   afterEach(() => {
     document.body.replaceChildren()
+    vi.restoreAllMocks()
     vi.useRealTimers()
   })
 
@@ -126,6 +127,40 @@ describe('ListFocus', () => {
       expect(clearSpy).toHaveBeenCalled()
 
       vi.advanceTimersByTime(5000)
+    })
+
+    it('does not schedule retry timers or blur active element after reset()', () => {
+      const container = document.createElement('div')
+      const externalButton = document.createElement('button')
+      const emptyValueOption = document.createElement('div')
+      emptyValueOption.setAttribute('data-list-id', '15')
+      emptyValueOption.setAttribute('data-value', '')
+      emptyValueOption.tabIndex = 0
+
+      container.appendChild(emptyValueOption)
+      document.body.appendChild(container)
+      document.body.appendChild(externalButton)
+
+      vi.useFakeTimers()
+      const focus = new ListFocus({ control: true }, ref(container), 15)
+      focus.set({ index: 'missing', type: 'item' })
+      expect(vi.getTimerCount()).toBe(1)
+
+      externalButton.focus()
+      const timersBeforeReset = vi.getTimerCount()
+      const blurSpy = vi.spyOn(externalButton, 'blur')
+      const emptyFocusSpy = vi.spyOn(emptyValueOption, 'focus')
+      const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout')
+
+      focus.reset()
+      expect(setTimeoutSpy).not.toHaveBeenCalled()
+      expect(vi.getTimerCount()).toBe(timersBeforeReset - 1)
+      expect(blurSpy).not.toHaveBeenCalled()
+      expect(emptyFocusSpy).not.toHaveBeenCalled()
+
+      vi.advanceTimersByTime(5000)
+      expect(blurSpy).not.toHaveBeenCalled()
+      expect(emptyFocusSpy).not.toHaveBeenCalled()
     })
 
     it('re-scrolls across animation frames when lazy item expansion pushes target outside container', () => {

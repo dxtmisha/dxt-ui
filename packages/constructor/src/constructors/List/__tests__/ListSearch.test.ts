@@ -109,5 +109,32 @@ describe('ListSearch', () => {
       search.add('z')
       expect(search.highlight.value).toBe('z')
     })
+
+    it('extends sliding buffer window on consecutive add() calls and clears pending timeout via stopAll()', () => {
+      vi.useFakeTimers()
+      const clearSpy = vi.spyOn(globalThis, 'clearTimeout')
+      const search = new ListSearch({})
+
+      search.add('a')
+      vi.advanceTimersByTime(1500)
+      search.add('b')
+      expect(search.highlight.value).toBe('ab')
+      expect(clearSpy).toHaveBeenCalledTimes(1)
+
+      // 1500ms after 'b' (3000ms total) is still within the refreshed 2000ms window
+      vi.advanceTimersByTime(1500)
+      search.add('c')
+      expect(search.highlight.value).toBe('abc')
+      expect(clearSpy).toHaveBeenCalledTimes(2)
+
+      // DesignLogicAbstract invokes stopAll() on unmount
+      search.stopAll()
+      expect(clearSpy).toHaveBeenCalledTimes(3)
+
+      // Next character starts a fresh buffer since timeout was cleared
+      search.add('d')
+      expect(search.highlight.value).toBe('d')
+      search.onUnmounted()
+    })
   })
 })

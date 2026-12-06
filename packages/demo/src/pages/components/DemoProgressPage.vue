@@ -69,6 +69,7 @@ const isDense = ref<boolean>(false)
 const isInverse = ref<boolean>(false)
 const isPoint = ref<boolean>(false)
 const isInteractiveVisible = ref<boolean>(true)
+const isObjectButtonLoading = ref<boolean>(false)
 
 const incrementProgress = (): void => {
   const current = progressValue.value ?? 0
@@ -287,8 +288,29 @@ const isLifecycleMounted = ref<boolean>(true)
               @click="isButtonLoading = !isButtonLoading"
             />
           </D1GridItem>
+          <D1GridItem :base="'2'" class="demo-progress-page__item">
+            <D1Button
+              label="Companion Object Loading"
+              :loading="{ visible: isObjectButtonLoading, linear: true, delay: 0, delayHide: 0 }"
+              @click="isObjectButtonLoading = !isObjectButtonLoading"
+            />
+          </D1GridItem>
+          <D1GridItem :base="'2'" class="demo-progress-page__item">
+            <D1Button
+              label="Companion Determinate 60%"
+              :loading="{ linear: true, value: 60 }"
+            />
+          </D1GridItem>
         </D1Grid>
-        <DemoValue label="Button Loading" :value="isButtonLoading"/>
+        <DemoFlex>
+          <D1Button
+            :label="`Toggle Object Loading (${isObjectButtonLoading})`"
+            size="sm"
+            outline
+            @click="isObjectButtonLoading = !isObjectButtonLoading"
+          />
+        </DemoFlex>
+        <DemoValue label="Button Loading" :value="{ boolean: isButtonLoading, objectVisible: isObjectButtonLoading }"/>
       </D1Group>
 
       <D1Group label="Delays & Visibility">

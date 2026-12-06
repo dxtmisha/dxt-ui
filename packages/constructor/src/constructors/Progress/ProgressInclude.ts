@@ -1,10 +1,10 @@
 // ai-none
 
 import { computed, type VNode } from 'vue'
-import { getBind, type ConstrBind } from '@dxtmisha/functional'
+import { type ConstrBind, getBind, isObjectNotArray } from '@dxtmisha/functional'
 
-import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
+import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
 
 import type { AriaList } from '../../types/ariaTypes'
 import type { ProgressPropsInclude } from './basicTypes'
@@ -34,7 +34,17 @@ export class ProgressInclude extends ComponentIncludeAbstract<
    * @returns true if progress is enabled / true, если прогресс включён
    */
   static is(props?: ProgressPropsInclude): boolean {
-    return Boolean(props?.loading)
+    const loading = props?.loading
+
+    if (isObjectNotArray(loading)) {
+      if (loading.visible !== undefined) {
+        return Boolean(loading.visible)
+      }
+
+      return true
+    }
+
+    return Boolean(loading)
   }
 
   /** Sub-component name identifier / Идентификатор имени субкомпонента */
@@ -109,11 +119,31 @@ export class ProgressInclude extends ComponentIncludeAbstract<
    * Разрешает и возвращает свойства дизайна, привязанные именно к прогрессу.
    * @returns resolved progress properties or undefined / разрешенные свойства прогресса или undefined
    */
-  protected override getExtra(): ProgressProps | undefined {
+  protected override getExtra(): Partial<ConstrBind<ProgressProps>> | undefined {
+    const loading = this.getProps().loading
+    const extra = super.getExtra()
+
+    if (
+      isObjectNotArray(loading)
+      && loading.visible === undefined
+      && loading.value === undefined
+    ) {
+      return getBind(
+        {
+          visible: true,
+          ...loading
+        },
+        extra,
+        'visible',
+        true
+      )
+    }
+
     return getBind(
-      this.getProps().loading,
-      super.getExtra(),
-      'visible'
-    ) as ProgressProps
+      loading,
+      extra,
+      'visible',
+      true
+    )
   }
 }

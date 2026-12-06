@@ -1,6 +1,6 @@
 // ai-none
 
-import { DesignLifecycleAbstract, isDomRuntime } from '@dxtmisha/functional'
+import { DesignLifecycleDelayAbstract, isDomRuntime } from '@dxtmisha/functional'
 
 import type { TooltipClassesData } from './TooltipClassesData'
 import type { TooltipOpen } from './TooltipOpen'
@@ -9,16 +9,17 @@ import type { TooltipStyle } from './TooltipStyle'
 
 import type { TooltipProps } from './props'
 
+/** Debounce delay in milliseconds after mouseover before click toggling is re-enabled / Задержка в миллисекундах после наведения до повторного разрешения переключения кликом */
+const DELAY_MOUSEOVER_RESET = 640
+
 /**
  * Class for working with events.
  *
  * Класс для работы с событиями.
  */
-export class TooltipEvent extends DesignLifecycleAbstract {
+export class TooltipEvent extends DesignLifecycleDelayAbstract {
   /** Next transition indicator / Флаг следующего перехода */
   protected next: boolean = false
-  /** Timeout for focus reset / Таймаут сброса фокуса */
-  protected timeout?: ReturnType<typeof setTimeout>
   /** Animation frame ID for click handler / Идентификатор кадра анимации для обработчика клика */
   protected frameIdClick?: number
   /** Animation frame ID for mouseover handler / Идентификатор кадра анимации для обработчика наведения */
@@ -96,7 +97,7 @@ export class TooltipEvent extends DesignLifecycleAbstract {
         }
 
         if (!this.next) {
-          this.clearTimeout()
+          this.stopTimeout()
           await this.open().toggle(!this.status().open.value, true)
           if (sequence === this.frameSequence && !this.unmounted) {
             this.next = false
@@ -137,7 +138,7 @@ export class TooltipEvent extends DesignLifecycleAbstract {
    */
   readonly onMouseover = ({ target }: MouseEvent): void => {
     if (this.isNotEmbedded() && !this.unmounted && isDomRuntime()) {
-      this.clearTimeout()
+      this.stopTimeout()
       this.next = true
 
       const sequence = this.frameSequence
@@ -169,10 +170,9 @@ export class TooltipEvent extends DesignLifecycleAbstract {
           return
         }
 
-        this.timeout = setTimeout(() => {
-          this.timeout = undefined
+        this.startTimeout(() => {
           this.next = false
-        }, 640)
+        }, DELAY_MOUSEOVER_RESET)
       })
 
       if (!isCompleted) {
@@ -215,7 +215,7 @@ export class TooltipEvent extends DesignLifecycleAbstract {
    * @returns true if not embedded / true, если не встроен
    */
   protected isNotEmbedded(): boolean {
-    return Boolean(!this.props.embedded)
+    return !this.props.embedded
   }
 
   /**
@@ -226,22 +226,10 @@ export class TooltipEvent extends DesignLifecycleAbstract {
   protected clearAsync(): void {
     this.frameSequence++
     this.next = false
-    this.clearTimeout()
+    this.stopTimeout()
 
     this.stopAnimationFrame()
     this.frameIdClick = undefined
     this.frameIdMouseover = undefined
-  }
-
-  /**
-   * Clears the pending focus reset timeout.
-   *
-   * Очищает ожидающий таймаут сброса фокуса.
-   */
-  protected clearTimeout(): void {
-    if (this.timeout !== undefined) {
-      clearTimeout(this.timeout)
-      this.timeout = undefined
-    }
   }
 }

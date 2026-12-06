@@ -1,6 +1,6 @@
 // ai-none
 
-import { DesignLifecycleAbstract } from '@dxtmisha/functional'
+import { DesignLifecycleDelayAbstract } from '@dxtmisha/functional'
 
 import type { MotionFlipCallback } from './basicTypes'
 import type { MotionFlipElement } from './MotionFlipElement'
@@ -21,10 +21,7 @@ const MOTION_FLIP_RESET_TIMEOUT_MS = 1024
  * Класс для управления действиями и обновлениями FLIP анимации.
  * Координирует двухкадровые переходы макета (`freeze` -> `go`), сброс по окончании перехода, запасной таймаут и очистку при размонтировании.
  */
-export class MotionFlipAction extends DesignLifecycleAbstract {
-  /** Timeout timer ID for fallback animation cleanup / ID таймера ожидания для запасного завершения анимации */
-  protected timerId?: ReturnType<typeof setTimeout>
-
+export class MotionFlipAction extends DesignLifecycleDelayAbstract {
   /** Flag indicating active transition cleanup / Флаг активности завершения перехода */
   protected isTransitioning = false
 
@@ -110,7 +107,7 @@ export class MotionFlipAction extends DesignLifecycleAbstract {
       this.startAnimationFrame(() => {
         this.elementManager().addClassGo()
 
-        this.timerId = setTimeout(() => this.reset(), MOTION_FLIP_RESET_TIMEOUT_MS)
+        this.startTimeout(() => this.reset(), MOTION_FLIP_RESET_TIMEOUT_MS)
       })
     })
   }
@@ -143,11 +140,7 @@ export class MotionFlipAction extends DesignLifecycleAbstract {
    */
   readonly stop = (): void => {
     this.stopAnimationFrame()
-
-    if (this.timerId !== undefined) {
-      clearTimeout(this.timerId)
-      this.timerId = undefined
-    }
+    this.stopTimeout()
 
     this.isTransitioning = false
     this.elementManager().resetStatus()

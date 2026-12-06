@@ -18,12 +18,14 @@ const interactiveArenaReference = ref<HTMLElement>()
 const interactiveTargetReference = ref<HTMLElement>()
 const interactiveArrowReference = ref<ArrowExpose>()
 const dynamicTargetArrowReference = ref<ArrowExpose>()
+const scaledArrowReference = ref<ArrowExpose>()
 
 const targetLeft = ref<number>(16)
 const targetTop = ref<number>(16)
 const updateCallCount = ref<number>(0)
 const activeDynamicTargetSelector = ref<string>('#demo-arrow-switch-target-first')
 const isArrowMounted = ref<boolean>(true)
+const isParentScaled = ref<boolean>(true)
 
 const dynamicPosition = ref<NonNullable<ArrowProps['position']>>('top')
 const dynamicPositions: NonNullable<ArrowProps['position']>[] = ['top', 'bottom', 'left', 'right', 'auto']
@@ -91,6 +93,14 @@ const onSwitchDynamicTarget = async (): Promise<void> => {
 
 const onToggleMounted = (): void => {
   isArrowMounted.value = !isArrowMounted.value
+}
+
+const onToggleParentScaled = (): void => {
+  isParentScaled.value = !isParentScaled.value
+}
+
+const onUpdateScaledArrow = (): void => {
+  scaledArrowReference.value?.update()
 }
 </script>
 
@@ -437,6 +447,46 @@ const onToggleMounted = (): void => {
         </DemoBox>
       </D1Group>
 
+      <D1Group label="Scaled Parent (transform: scale(0.4))">
+        <DemoBox>
+          <DemoFlex direction="column">
+            <DemoFlex align="center">
+              <D1Button
+                :label="isParentScaled ? 'Set scale(1)' : 'Set scale(0.4)'"
+                size="sm"
+                @click="onToggleParentScaled"
+              />
+              <D1Button
+                label="Update Scaled Arrow"
+                outline
+                size="sm"
+                @click="onUpdateScaledArrow"
+              />
+              <DemoValue label="Scaled (0.4)" :value="isParentScaled"/>
+            </DemoFlex>
+
+            <DemoFlex align="center" justify="around">
+              <div class="demo-arrow-page__auto-pair">
+                <div id="demo-arrow-scaled-target" class="demo-arrow-page__target">
+                  Scaled Parent Target
+                </div>
+                <div
+                  class="demo-arrow-page__card demo-arrow-page__card--bordered demo-arrow-page__card--scaled-demo"
+                  :class="{ 'demo-arrow-page__card--scaled': isParentScaled }"
+                >
+                  Scaled Surface (auto)
+                  <D1Arrow
+                    ref="scaledArrowReference"
+                    element-target="#demo-arrow-scaled-target"
+                    position="auto"
+                  />
+                </div>
+              </div>
+            </DemoFlex>
+          </DemoFlex>
+        </DemoBox>
+      </D1Group>
+
       <D1Group label="SSR & Lifecycle (Mount / Unmount)">
         <DemoFlex>
           <D1Button
@@ -551,6 +601,15 @@ const onToggleMounted = (): void => {
     &--centered {
       min-width: 180px;
       min-height: 64px;
+    }
+
+    &--scaled-demo {
+      min-width: 220px;
+      transform-origin: 50% -50%;
+    }
+
+    &--scaled {
+      transform: scale(0.4);
     }
   }
 

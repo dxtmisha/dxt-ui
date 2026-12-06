@@ -1,7 +1,7 @@
 // ai-none
 
 import { ref, watch, type Ref } from 'vue'
-import { DesignLifecycleAbstract, frame, isDomRuntime } from '@dxtmisha/functional'
+import { DesignLifecycleDelayAbstract, frame, isDomRuntime } from '@dxtmisha/functional'
 
 import type { TabIndexInclude } from '../../classes/TabIndexInclude'
 
@@ -19,26 +19,34 @@ import type { WindowStyles } from './WindowStyles'
 import { __WINDOW_TYPE_BODY_NAME } from './basicTypes'
 import type { WindowProps } from './props'
 
+/** Timeout identifier for delayed closing / Идентификатор таймера для отложенного закрытия */
+const TIMEOUT_CLOSE_NAME = 'close'
+/** Timeout identifier for resetting consecutive clicks / Идентификатор таймера для сброса последовательных кликов */
+const TIMEOUT_CLICKS_NAME = 'clicks'
+/** Close transition delay in milliseconds / Задержка перехода закрытия в миллисекундах */
+const DELAY_CLOSE = 48
+/** Delay in milliseconds before resetting consecutive click counter / Задержка в миллисекундах перед сбросом счётчика последовательных кликов */
+const DELAY_CLICKS_RESET = 128
+/** Interval in milliseconds for checking window DOM presence / Интервал в миллисекундах для проверки присутствия окна в DOM */
+const INTERVAL_CHECK_DOM = 400
+
 /**
  * Class for managing the status of an open window.
  *
  * Класс для управления статусом открытого окна.
  */
-export class WindowOpen extends DesignLifecycleAbstract {
+export class WindowOpen extends DesignLifecycleDelayAbstract {
   /** Count of consecutive open/toggle click attempts / Количество последовательных попыток клика открытия/переключения */
   protected clicks: number = 0
 
   /** Timer ID for interval check of element DOM presence / Идентификатор таймера для периодической проверки присутствия элемента в DOM */
   protected timer?: ReturnType<typeof setInterval>
 
-  /** Timeout ID for delayed closing / Идентификатор таймера для отложенного закрытия */
-  protected timeoutClose?: ReturnType<typeof setTimeout>
-
-  /** Timeout ID for resetting consecutive clicks / Идентификатор таймера для сброса последовательных кликов */
-  protected timeoutClicks?: ReturnType<typeof setTimeout>
-
   /** Sequence counter to cancel stale async transitions / Счётчик последовательности для отмены устаревших асинхронных переходов */
   protected frameSequence: number = 0
+
+  /** Unmounted flag to prevent post-unmount transitions / Флаг размонтирования для предотвращения переходов после размонтирования */
+  protected unmounted: boolean = false
 
   /**
    * Constructor.
@@ -94,6 +102,7 @@ export class WindowOpen extends DesignLifecycleAbstract {
    * Настройка слушателей жизненного цикла и наблюдателей при монтировании.
    */
   override readonly onMounted = (): void => {
+    this.unmounted = false
     this.stopWatch()
     this.registerWatch(watch(() => this.props.open, () => this.set(this.props.open)))
 
@@ -108,9 +117,9 @@ export class WindowOpen extends DesignLifecycleAbstract {
    * Очистка слушателей жизненного цикла при размонтировании.
    */
   override readonly onUnmounted = (): void => {
+    this.unmounted = true
     this.stopAll()
     this.clearAsync()
-    this.clearClicksTimeout()
   }
 
   /**
@@ -121,7 +130,7 @@ export class WindowOpen extends DesignLifecycleAbstract {
    */
   get inDom(): boolean {
     return this.item.value
-      || this.props.staticMode
+      || Boolean(this.props.staticMode)
       || (
         Boolean(this.props.inDom)
         && this.first.value
@@ -136,6 +145,61 @@ export class WindowOpen extends DesignLifecycleAbstract {
    */
   isClicks(): boolean {
     return this.clicks > 0
+  }
+
+  /**
+   * Changes the current state.
+   *
+   * Изменяет текущее состояние.
+   * @param open the value of the current state / значение текущего состояния
+   * @returns promise that resolves when the state is toggled / промис, который разрешается при переключении состояния
+   */
+  readonly set = async (open?: boolean): Promise<void> => {
+    if (this.item.value !== Boolean(open)) {
+      await this.toggle()
+    }
+  }
+
+  /**
+   * Changes values and triggers events.
+   *
+   * Изменяет значения и вызывает события.
+   * @param open the value of the current state / значение текущего состояния
+   * @returns this instance / текущий экземпляр класса
+   */
+  async setOpen(open: boolean): Promise<this> {
+    this.item.value = open
+
+    if (open && !this.first.value) {
+      this.first.value = true
+    }
+
+    return this
+  }
+
+  /**
+   * Resets all data to initial values.
+   *
+   * Сбрасывает все данные к начальным значениям.
+   * @returns this instance / текущий экземпляр класса
+   */
+  reset(): this {
+    this.coordinates().reset()
+    this.origin().reset()
+
+    return this
+  }
+
+  /**
+   * The method resets the number of clicks.
+   *
+   * Метод сбрасывает количество кликов.
+   * @returns this instance / текущий экземпляр класса
+   */
+  resetClicks(): this {
+    this.stopTimeout(TIMEOUT_CLICKS_NAME)
+    this.clicks = 0
+    return this
   }
 
   /**
@@ -167,19 +231,6 @@ export class WindowOpen extends DesignLifecycleAbstract {
   }
 
   /**
-   * Changes the current state.
-   *
-   * Изменяет текущее состояние.
-   * @param open the value of the current state / значение текущего состояния
-   * @returns promise that resolves when the state is toggled / промис, который разрешается при переключении состояния
-   */
-  readonly set = async (open?: boolean): Promise<void> => {
-    if (this.item.value !== Boolean(open)) {
-      await this.toggle()
-    }
-  }
-
-  /**
    * Opens the window.
    *
    * Открывает окно.
@@ -202,13 +253,18 @@ export class WindowOpen extends DesignLifecycleAbstract {
    * @returns promise that resolves when toggle is complete / промис, который разрешается по завершении переключения
    */
   readonly toggle = async (): Promise<void> => {
-    if (this.clicks > 1) {
+    if (this.clicks > 1 || this.unmounted) {
       return
     }
 
     const toOpen = !this.item.value
+    const beforeSequence = this.frameSequence
 
     if (await this.hook().before(toOpen)) {
+      if (beforeSequence !== this.frameSequence || this.unmounted) {
+        return
+      }
+
       this.clearAsync()
       const sequence = this.frameSequence
 
@@ -218,30 +274,30 @@ export class WindowOpen extends DesignLifecycleAbstract {
 
         await this.setOpen(toOpen)
 
-        if (sequence !== this.frameSequence || !this.isMounted.value) {
+        if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
           return
         }
 
         this.startAnimationFrame(async () => {
-          if (sequence !== this.frameSequence || !this.isMounted.value) {
+          if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
             return
           }
 
           this.status().update()
           await this.hook().preparation()
-          if (sequence !== this.frameSequence || !this.isMounted.value) {
+          if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
             return
           }
 
           await this.watchPosition()
-          if (sequence !== this.frameSequence || !this.isMounted.value) {
+          if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
             return
           }
 
           this.styles().updateType(true)
 
           this.startAnimationFrame(async () => {
-            if (sequence !== this.frameSequence || !this.isMounted.value) {
+            if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
               return
             }
 
@@ -249,7 +305,7 @@ export class WindowOpen extends DesignLifecycleAbstract {
             this.status().toPreparation()
 
             this.startAnimationFrame(async () => {
-              if (sequence !== this.frameSequence || !this.isMounted.value) {
+              if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
                 return
               }
 
@@ -260,7 +316,7 @@ export class WindowOpen extends DesignLifecycleAbstract {
               }
 
               this.startAnimationFrame(() => {
-                if (sequence !== this.frameSequence || !this.isMounted.value) {
+                if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
                   return
                 }
 
@@ -274,8 +330,11 @@ export class WindowOpen extends DesignLifecycleAbstract {
               })
 
               this.emit().on(this.item.value)
-              this.clearTimer()
-              this.timer = setInterval(() => this.checkInDom(), 400)
+
+              if (sequence === this.frameSequence && this.isMounted.value && !this.unmounted) {
+                this.clearTimer()
+                this.timer = setInterval(() => this.checkInDom(), INTERVAL_CHECK_DOM)
+              }
             })
           })
         })
@@ -286,7 +345,7 @@ export class WindowOpen extends DesignLifecycleAbstract {
           this.toClose()
         } else {
           this.startAnimationFrame(() => {
-            if (sequence !== this.frameSequence || !this.isMounted.value) {
+            if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
               return
             }
 
@@ -312,19 +371,6 @@ export class WindowOpen extends DesignLifecycleAbstract {
   }
 
   /**
-   * Resets all data to initial values.
-   *
-   * Сбрасывает все данные к начальным значениям.
-   * @returns this instance / текущий экземпляр класса
-   */
-  reset(): this {
-    this.coordinates().reset()
-    this.origin().reset()
-
-    return this
-  }
-
-  /**
    * The method increases the number of clicks.
    *
    * Метод увеличивает количество кликов.
@@ -332,23 +378,9 @@ export class WindowOpen extends DesignLifecycleAbstract {
    */
   pressed(): this {
     this.clicks++
-    this.clearClicksTimeout()
-    this.timeoutClicks = setTimeout(() => {
-      this.timeoutClicks = undefined
+    this.startTimeout(() => {
       this.resetClicks()
-    }, 128)
-    return this
-  }
-
-  /**
-   * The method resets the number of clicks.
-   *
-   * Метод сбрасывает количество кликов.
-   * @returns this instance / текущий экземпляр класса
-   */
-  resetClicks(): this {
-    this.clearClicksTimeout()
-    this.clicks = 0
+    }, DELAY_CLICKS_RESET, TIMEOUT_CLICKS_NAME)
     return this
   }
 
@@ -365,6 +397,7 @@ export class WindowOpen extends DesignLifecycleAbstract {
       this.item.value
       && element
       && this.isMounted.value
+      && !this.unmounted
     ) {
       this.isMenu.value = this.checkMenuType(element)
 
@@ -379,23 +412,6 @@ export class WindowOpen extends DesignLifecycleAbstract {
     } else {
       this.reset()
     }
-  }
-
-  /**
-   * Changes values and triggers events.
-   *
-   * Изменяет значения и вызывает события.
-   * @param open the value of the current state / значение текущего состояния
-   * @returns this instance / текущий экземпляр класса
-   */
-  async setOpen(open: boolean): Promise<this> {
-    this.item.value = open
-
-    if (open && !this.first.value) {
-      this.first.value = true
-    }
-
-    return this
   }
 
   /**
@@ -415,6 +431,63 @@ export class WindowOpen extends DesignLifecycleAbstract {
     return typeBody
       ? typeBody.includes('--MENU--')
       : this.props.adaptive === 'menu'
+  }
+
+  /**
+   * Cancels pending animation frames, timeouts and interval timers.
+   *
+   * Отменяет ожидающие кадры анимации, таймеры и интервал проверки DOM.
+   */
+  protected clearAsync(): void {
+    this.frameSequence++
+    this.clearTimer()
+    this.stopTimeout(TIMEOUT_CLOSE_NAME)
+    this.stopAnimationFrame()
+  }
+
+  /**
+   * Clears DOM presence check interval.
+   *
+   * Очищает интервал проверки присутствия элемента в DOM.
+   */
+  protected clearTimer(): void {
+    if (this.timer !== undefined) {
+      clearInterval(this.timer)
+      this.timer = undefined
+    }
+  }
+
+  /**
+   * Transition to the closing state.
+   *
+   * Переход в состояние закрытия.
+   */
+  protected toClose(): void {
+    const sequence = this.frameSequence
+
+    this.startTimeout(async () => {
+      if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
+        return
+      }
+
+      await this.setOpen(false)
+      if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
+        return
+      }
+
+      await this.hook().closing()
+      if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
+        return
+      }
+
+      this.resetClicks()
+      this.tabIndex().reset()
+      this.openEnd.value = false
+      this.isMenu.value = false
+      this.emit().on(this.item.value)
+    }, DELAY_CLOSE, TIMEOUT_CLOSE_NAME)
+
+    this.status().toClose()
   }
 
   /**
@@ -444,89 +517,11 @@ export class WindowOpen extends DesignLifecycleAbstract {
       },
       () => sequence === this.frameSequence
         && this.isMounted.value
+        && !this.unmounted
         && this.item.value
         && !this.status().isHide()
     )
 
     return this
-  }
-
-  /**
-   * Transition to the closing state.
-   *
-   * Переход в состояние закрытия.
-   */
-  protected toClose(): void {
-    const sequence = this.frameSequence
-
-    if (this.timeoutClose !== undefined) {
-      clearTimeout(this.timeoutClose)
-    }
-
-    this.timeoutClose = setTimeout(async () => {
-      this.timeoutClose = undefined
-      if (sequence !== this.frameSequence || !this.isMounted.value) {
-        return
-      }
-
-      await this.setOpen(false)
-      if (sequence !== this.frameSequence || !this.isMounted.value) {
-        return
-      }
-
-      await this.hook().closing()
-      if (sequence !== this.frameSequence || !this.isMounted.value) {
-        return
-      }
-
-      this.resetClicks()
-      this.tabIndex().reset()
-      this.openEnd.value = false
-      this.isMenu.value = false
-      this.emit().on(this.item.value)
-    }, 48)
-
-    this.status().toClose()
-  }
-
-  /**
-   * Clears DOM presence check interval.
-   *
-   * Очищает интервал проверки присутствия элемента в DOM.
-   */
-  protected clearTimer(): void {
-    if (this.timer !== undefined) {
-      clearInterval(this.timer)
-      this.timer = undefined
-    }
-  }
-
-  /**
-   * Clears consecutive clicks reset timeout.
-   *
-   * Очищает таймер сброса последовательных кликов.
-   */
-  protected clearClicksTimeout(): void {
-    if (this.timeoutClicks !== undefined) {
-      clearTimeout(this.timeoutClicks)
-      this.timeoutClicks = undefined
-    }
-  }
-
-  /**
-   * Cancels pending animation frames, timeouts and interval timers.
-   *
-   * Отменяет ожидающие кадры анимации, таймеры и интервал проверки DOM.
-   */
-  protected clearAsync(): void {
-    this.frameSequence++
-    this.clearTimer()
-
-    if (this.timeoutClose !== undefined) {
-      clearTimeout(this.timeoutClose)
-      this.timeoutClose = undefined
-    }
-
-    this.stopAnimationFrame()
   }
 }

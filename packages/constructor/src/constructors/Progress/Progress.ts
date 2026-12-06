@@ -1,8 +1,4 @@
-import {
-  ref,
-  type Ref,
-  watch
-} from 'vue'
+import type { Ref } from 'vue'
 import {
   type ConstrBind,
   type ConstrClassObject,
@@ -18,6 +14,7 @@ import {
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { TextInclude } from '../../classes/TextInclude'
+import { ProgressVisible } from './ProgressVisible'
 
 import type { AriaList } from '../../types/ariaTypes'
 import type { RoleType } from '../../types/roleTypes'
@@ -32,6 +29,8 @@ import type {
 export type ProgressConstructors = {
   /** Localized text strings helper constructor / Конструктор помощника локализованных текстовых строк */
   text: typeof TextInclude
+  /** Delayed visibility state manager constructor / Конструктор менеджера отложенной видимости */
+  visible: typeof ProgressVisible
 }
 
 /**
@@ -54,11 +53,18 @@ export class Progress extends DesignLogicAbstract<
     text: {
       item: TextInclude,
       parameters: () => [this.props]
+    },
+    visible: {
+      item: ProgressVisible,
+      parameters: () => [
+        this.props,
+        () => this.isValue(),
+        () => this.isRender()
+      ],
+      canCreate: () => ProgressVisible.is(this.props, this.isValue()),
+      conditions: () => ProgressVisible.is(this.props, this.isValue())
     }
   }
-
-  /** Timer instance for delayed visibility updates / Экземпляр таймера для отложенного обновления видимости */
-  protected timeout?: ReturnType<typeof setTimeout>
 
   /**
    * Constructor for initializing Progress logic.
@@ -95,12 +101,6 @@ export class Progress extends DesignLogicAbstract<
     )
   }
 
-  /** Reactive state for hiding animation / Реактивное состояние для анимации скрытия */
-  readonly hide = ref<boolean>(false)
-
-  /** Reactive state for visibility status / Реактивное состояние для статуса видимости */
-  readonly visible = ref<boolean>(false)
-
   /**
    * List of ARIA attributes for the progress element.
    *
@@ -126,7 +126,7 @@ export class Progress extends DesignLogicAbstract<
       ...this.aria
     }
 
-    if (this.hide.value) {
+    if (this.callInstanceBoolean('visible', item => item.hide.value)) {
       properties.onAnimationend = this.onAnimation
     }
 
@@ -145,11 +145,21 @@ export class Progress extends DesignLogicAbstract<
    */
   get classes(): ConstrClassObject {
     return {
-      [this.naming.getStatusClass('hide')]: this.hide.value,
-      [this.naming.getStatusClass('visible')]: this.visible.value,
+      [this.naming.getStatusClass('hide')]: this.callInstanceBoolean('visible', item => item.hide.value),
+      [this.naming.getStatusClass('visible')]: this.callInstanceBoolean('visible', item => item.visible.value),
       [this.naming.getStatusClass('value')]: this.isValue(),
       [this.naming.getStatusClass('clientOnly')]: !this.isRender()
     }
+  }
+
+  /**
+   * Reactive state for hiding animation.
+   *
+   * Реактивное состояние для анимации скрытия.
+   * @returns hiding state ref / ссылка на состояние скрытия
+   */
+  get hide(): Ref<boolean> {
+    return this.i('visible').hide
   }
 
   /**
@@ -257,6 +267,16 @@ export class Progress extends DesignLogicAbstract<
   }
 
   /**
+   * Reactive state for visibility status.
+   *
+   * Реактивное состояние для статуса видимости.
+   * @returns visibility state ref / ссылка на состояние видимости
+   */
+  get visible(): Ref<boolean> {
+    return this.i('visible').visible
+  }
+
+  /**
    * Checks whether the progress element is ready for rendering.
    *
    * Проверяет, готов ли элемент прогресса к рендерингу.
@@ -282,85 +302,7 @@ export class Progress extends DesignLogicAbstract<
    * Следит за событием анимации для скрытия элемента.
    * @param event DOM animation event / событие анимации DOM
    */
-  readonly onAnimation = ({ animationName }: AnimationEvent): void => {
-    if (animationName.includes('-hidden')) {
-      this.hide.value = false
-    }
-  }
-
-  /**
-   * Updates dependent data when the visible property changes.
-   *
-   * Обновляет зависимые данные при изменении свойства visible.
-   * @returns current instance / текущий экземпляр
-   */
-  protected update(): this {
-    this.hide.value = !this.props.visible
-    this.visible.value = Boolean(this.props.visible)
-
-    return this
-  }
-
-  /**
-   * Resets values to their initial state.
-   *
-   * Сбрасывает значения до начального положения.
-   * @returns current instance / текущий экземпляр
-   */
-  protected reset(): this {
-    this.hide.value = false
-    this.visible.value = false
-
-    return this
-  }
-
-  /**
-   * Hook executed when component mounts.
-   *
-   * Хук, выполняемый при монтировании компонента.
-   */
-  protected override readonly onMounted = (): void => {
-    this.switch()
-    watch(() => this.props.visible, this.switch)
-    watch(() => this.props.value, this.switch)
-  }
-
-  /**
-   * Hook executed when component unmounts.
-   *
-   * Хук, выполняемый при размонтировании компонента.
-   */
-  protected override readonly onUnmounted = (): void => {
-    clearTimeout(this.timeout)
-  }
-
-  /**
-   * Method triggers when the visible property changes to change the status of the output of the element.
-   *
-   * Метод срабатывает при изменении свойства visible для изменения статуса вывода элемента.
-   */
-  protected readonly switch = (): void => {
-    if (!this.isRender()) {
-      return
-    }
-
-    const visible = this.props.visible
-
-    clearTimeout(this.timeout)
-
-    if (this.isValue()) {
-      this.reset()
-    } else if (Boolean(this.visible.value) !== Boolean(visible)) {
-      const delay = toNumber(this.props.delay ?? defaultsProgress.delay)
-      const delayHide = toNumber(this.props.delayHide ?? defaultsProgress.delayHide)
-
-      if (visible && delay > 0) {
-        this.timeout = setTimeout(() => this.update(), delay)
-      } else if (!visible && delayHide > 0) {
-        this.timeout = setTimeout(() => this.update(), delayHide)
-      } else {
-        this.update()
-      }
-    }
+  readonly onAnimation = (event: AnimationEvent): void => {
+    this.callInstance('visible', item => item.onAnimation(event))
   }
 }

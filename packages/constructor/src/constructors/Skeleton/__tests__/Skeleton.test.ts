@@ -408,6 +408,33 @@ describe('Skeleton (complete component integration)', () => {
       expect(grandchildInclude.isSkeleton()).toBe(false)
     })
 
+    it('should preserve caller-supplied inert attribute when Skeleton is inactive', async () => {
+      const props = reactive<SkeletonProps>({
+        ...defaultsSkeleton,
+        active: false,
+        invisible: true
+      })
+
+      const fixture = mountSkeleton(
+        props,
+        slotProps => h('span', { class: slotProps.classText }, 'Locked section'),
+        { inert: true }
+      )
+
+      expect(fixture.root.hasAttribute('inert')).toBe(true)
+      expect(fixture.root.getAttribute('aria-busy')).toBe('false')
+
+      props.active = true
+      await nextTick()
+      expect(fixture.root.hasAttribute('inert')).toBe(true)
+      expect(fixture.root.getAttribute('aria-busy')).toBe('true')
+
+      props.active = false
+      await nextTick()
+      expect(fixture.root.hasAttribute('inert')).toBe(true)
+      expect(fixture.root.getAttribute('aria-busy')).toBe('false')
+    })
+
     it('should support injecting a custom ItemConstructor into SkeletonDesign', () => {
       /**
        * Custom Skeleton logic subclass for DI testing.

@@ -392,6 +392,25 @@ describe('InputSearchQuery', () => {
       expect(event.onInput).not.toHaveBeenCalled()
     })
 
+    it('should reset loading and draft when stopAll runs before onUnmounted (DesignLogicAbstract sequence)', () => {
+      const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout')
+      const { searchQuery, event } = createQuery({ delay: 300 })
+
+      searchQuery.onInput({ target: { value: 'queued' } } as unknown as InputEvent)
+      expect(searchQuery.loading.value).toBe(true)
+      expect(searchQuery.draft.value).toBe('queued')
+
+      searchQuery.stopAll()
+      expect(clearTimeoutSpy).toHaveBeenCalledTimes(1)
+
+      searchQuery.onUnmounted()
+      expect(searchQuery.loading.value).toBe(false)
+      expect(searchQuery.draft.value).toBeUndefined()
+
+      vi.advanceTimersByTime(300)
+      expect(event.onInput).not.toHaveBeenCalled()
+    })
+
     it('should treat stopTimer as an idempotent no-op when no timer is active', () => {
       const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout')
       const { searchQuery } = createQuery({ delay: 300 })
