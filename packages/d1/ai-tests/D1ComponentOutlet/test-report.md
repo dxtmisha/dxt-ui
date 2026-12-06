@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1ComponentOutlet`](../../src/components/Ui/ComponentOutlet), [`ComponentOutlet`](../../../constructor/src/constructors/ComponentOutlet), [`DemoComponentOutletPage.vue`](../../../demo/src/pages/components/DemoComponentOutletPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-component-outlet`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T05:47:16Z`
+- **Дата тестирования (UTC):** `2026-12-06T03:41:39Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `12 / 12` (`100%`)
 - **Итог:** **12 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все визуальные, интерактивные, граничные, адаптивные, A11y и runtime-сценарии `D1ComponentOutlet` пройдены успешно; SSR-ответ `HTTP 200`, горизонтальное переполнение отсутствует на всех 4 вьюпортах и в узком контейнере (`narrowBad: 0`), ошибки консоли, Vue, сети и диалогов равны `0`.
@@ -26,10 +26,10 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-INT-001` | Динамическое переключение имени и `props` компонента | ✅ | Пять пресетов (`Button (Primary)`, `Button (Outline Red)`, `Chip (Purple)`, `Badge (99+)`, `Unknown (Fallback)`) интерактивно переключают активное состояние (`Active Preset: demo-outlet-button -> {"label":"Dynamic Primary Button","primary":true}`) и fallback-содержимое. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
-| `TC-INT-002` | Композиция событий `mergeProps` и двусторонняя привязка `update:modelValue` | ✅ | Кнопки `Disabled Button`, `Large Sized Chip`, `Composed Click` и переключатель `Outlet Switch Control` корректно работают; двусторонняя привязка `update:modelValue` с `Event Payload: modelValue=undefined` и проброс атрибутов отражены на стенде. | ![TC-INT-002](./screenshots/TC-INT-002.png) |
-| `TC-INT-003` | Программный метод `expose.getElement()` | ✅ | Секция `Expose Method (getElement)` с кнопкой `Inspect Element` и целевым `Target Button Element` доступна для инспекции без ошибок консоли и исключений. | — |
-| `TC-INT-004` | Жизненный цикл `v-if` (монтирование и размонтирование) | ✅ | После `Unmount Outlet` фиксируется `Lifecycle Status: Unmounted` и удаление узла из DOM; после `Mount Outlet` — `Lifecycle Status: Mounted` и повторный рендер зелёного бейджа `Mounted Outlet`. | ![TC-INT-004](./screenshots/TC-INT-004.png) |
+| `TC-INT-001` | Динамическое переключение имени и `props` компонента | ✅ | Все 5 пресетов чисто переключают разрешаемый компонент и свойства (`Dynamic Outline Red`, `Dynamic Purple Chip`, `99+`, `Fallback: "unknown-outlet-item" is not registered`, `Dynamic Primary Button`) без примешивания fallback-текста в слот кнопок. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
+| `TC-INT-002` | Композиция событий `mergeProps` и двусторонняя привязка `update:modelValue` | ✅ | При нажатии `Composed Click` срабатывают оба обработчика (`Composed Handlers: ["attrs", "props"]`), `Disabled Button` имеет `disabled: true`, а `Toggle Switch Model` синхронно обновляет `Switch Model: true` и `Event Payload: modelValue=true`. | ![TC-INT-002](./screenshots/TC-INT-002.png) |
+| `TC-INT-003` | Программный метод `expose.getElement()` | ✅ | Кнопка `Inspect Element` возвращает `<button class="d1-a--static d1-button d1-button--primary d1-button--size--md d1-button--hasLabelMinWidth d1-componentOutlet"> (matches elementHtml=true)` без ошибок консоли и исключений. | — |
+| `TC-INT-004` | Жизненный цикл `v-if` (монтирование и размонтирование) | ✅ | После `Unmount Outlet` + `Check getElement()` узел удалён (`badgeCount: 0`, `Lifecycle Status: undefined (unmounted)`); после `Mount Outlet` + `Check getElement()` восстанавливается `badgeCount: 1`, `Lifecycle Status: Active <span>`. | ![TC-INT-004](./screenshots/TC-INT-004.png) |
 
 ### 2.3 Граничные случаи и устойчивость (`BND`)
 

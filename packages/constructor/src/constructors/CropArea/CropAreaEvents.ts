@@ -25,8 +25,10 @@ const END_EVENTS = /* #__PURE__ */ new Set<string>([
 
 /**
  * Class managing interaction drag events for CropArea.
+ * Binds pointer, touch, and keyboard handlers with IME guards, manages global drag listeners, and cleans up resources on unmount.
  *
  * Класс, управляющий событиями перетаскивания и взаимодействия для CropArea.
+ * Привязывает обработчики указателя, касания и клавиатуры с защитой IME, управляет глобальными слушателями перетаскивания и очищает ресурсы при размонтировании.
  */
 export class CropAreaEvents extends DesignLifecycleAbstract {
   /** Active global listeners state flag / Флаг активности глобальных слушателей */
@@ -70,7 +72,7 @@ export class CropAreaEvents extends DesignLifecycleAbstract {
    * @returns tabindex value or undefined / значение tabindex или undefined
    */
   get tabindex(): number | string | undefined {
-    if (this.props.disabled) {
+    if (this.props.disabled || this.props.readonly) {
       return undefined
     }
 
@@ -108,6 +110,7 @@ export class CropAreaEvents extends DesignLifecycleAbstract {
   readonly onKeydown = (event: KeyboardEvent): void => {
     if (
       this.props.disabled
+      || this.props.readonly
       || event.isComposing
     ) {
       return
@@ -156,7 +159,7 @@ export class CropAreaEvents extends DesignLifecycleAbstract {
    * @param event mouse or touch event / событие мыши или касания
    */
   readonly onMousedown = (event: MouseEvent | TouchEvent): void => {
-    if (this.props.disabled) {
+    if (this.props.disabled || this.props.readonly) {
       return
     }
 
@@ -191,7 +194,7 @@ export class CropAreaEvents extends DesignLifecycleAbstract {
       return
     }
 
-    event.stopPropagation()
+    eventStopPropagation(event)
     this.coordinates().move(event)
   }
 

@@ -7,8 +7,10 @@ import type { CropAreaCoordinator } from './basicTypes'
 
 /**
  * Class managing dynamic CSS variable styles for CropArea.
+ * Resolves system CSS variable names via DesignName and updates percentage inset tokens on the host DOM element.
  *
  * Класс, управляющий динамическими стилями через CSS-переменные для CropArea.
+ * Разрешает имена системных CSS-переменных через DesignName и обновляет процентные токены отступов на корневом DOM-элементе.
  */
 export class CropAreaStyle {
   /** CSS variable property names / Имена CSS-переменных */
@@ -58,7 +60,7 @@ export class CropAreaStyle {
    * Обновляет CSS-переменные на корневом DOM-элементе.
    * @param coordinator coordinator array [top, right, bottom, left] / массив координат [сверху, справа, снизу, слева]
    */
-  set(coordinator: CropAreaCoordinator): void {
+  set(coordinator: Readonly<CropAreaCoordinator>): void {
     const element = this.element.value
 
     if (element) {

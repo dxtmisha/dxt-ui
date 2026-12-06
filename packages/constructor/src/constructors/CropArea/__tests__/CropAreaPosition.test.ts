@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { nextTick, reactive, ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 
@@ -93,6 +93,16 @@ describe('CropAreaPosition', () => {
       props.max = -5
       expect(position.min).toBe(8)
       expect(position.max).toBe(100)
+
+      props.min = ''
+      props.max = '   '
+      expect(position.min).toBe(8)
+      expect(position.max).toBe(100)
+
+      props.min = '0'
+      props.max = 0
+      expect(position.min).toBe(0)
+      expect(position.max).toBe(0)
     })
 
     it.each<CropAreaDirection>([
@@ -221,6 +231,36 @@ describe('CropAreaPosition', () => {
       position.reset()
       expect(position.get()).toEqual([10, 10, 10, 10])
       expect(emits).toHaveBeenCalledWith('update:modelValue', [10, 10, 10, 10])
+
+      // Reset again when already at initial values emits no duplicates but syncs styles
+      emits.mockClear()
+      element.style.removeProperty('--d1-cropArea-sys-crop-left')
+      position.reset()
+      expect(emits).not.toHaveBeenCalled()
+      expect(element.style.getPropertyValue('--d1-cropArea-sys-crop-left')).toBe('10%')
+
+      // Readonly as-const tuples and normalization on set() / moveCenter()
+      const readonlyTuple = [12.34, Number.NaN, -0, 15] as const
+      expectTypeOf(position.get()).toEqualTypeOf<CropAreaCoordinator>()
+      position.set(readonlyTuple)
+      expect(position.get()).toEqual([12.3, 0, 0, 15])
+      expect(position.moveCenter([10, 10, 10, 10] as const, 5, 0)).toEqual([10, 5, 10, 15])
+
+      // Reset with undefined initial props falls back to [0, 0, 0, 0]
+      const { position: unconfigured } = createInstances({ value: undefined, modelValue: undefined })
+      unconfigured.set([10, 10, 10, 10])
+      unconfigured.reset()
+      expect(unconfigured.get()).toEqual([0, 0, 0, 0])
+    })
+
+    it('should isolate state across independent CropAreaPosition instances', () => {
+      const first = createInstances({ value: [10, 10, 10, 10] })
+      const second = createInstances({ value: [20, 20, 20, 20] })
+
+      first.position.set([5, 5, 5, 5])
+
+      expect(first.position.get()).toEqual([5, 5, 5, 5])
+      expect(second.position.get()).toEqual([20, 20, 20, 20])
     })
   })
 

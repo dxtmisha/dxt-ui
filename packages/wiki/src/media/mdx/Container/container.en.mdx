@@ -1,22 +1,20 @@
 import { Source } from '@storybook/addon-docs/blocks';
 
-## Description
-
-Container is a base layout component used to constrain content width and control horizontal spacing.
+The `Container` component is a base layout wrapper used to constrain content width and control horizontal spacing.
 By default, it helps keep a readable content width and ensures consistent layout rhythm across screens.
 
-The component supports alignment via `align` (`left`, `center`, `right`) and works with `width` and `marginX` design tokens.
-You can also use the `area` prop to integrate with area context.
+The component supports alignment via `align` (`left`, `center`, `right`) and works with `width` and `paddingX` design tokens.
+You can also use the `area` prop to propagate layout area context to descendant components.
 
-**Key Features:**
+**Key features:**
 
-- Constrain content width with the `width` token
-- Manage horizontal spacing via `marginX`
-- Container alignment options: `left`, `center`, `right`
-- `default` slot support for arbitrary content
-- `area` prop support for context-based placement
+- **Width Constraint:** Constrain content width with the `width` design token and `max-width: min(100dvw, 100%)`
+- **Horizontal Padding:** Manage horizontal spacing via the `paddingX` design token
+- **Alignment Options:** Configurable horizontal alignment (`left`, `center`, `right`) via `align`
+- **Default Slot:** Flexible `default` slot support for arbitrary content
+- **Area Context:** Reactive `area` prop propagation for context-based placement
 
-**Typical Use Cases:**
+**Common use cases:**
 
 - Outer wrapper for page sections
 - Limiting text and form width

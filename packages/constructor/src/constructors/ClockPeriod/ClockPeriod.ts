@@ -121,7 +121,7 @@ export class ClockPeriod extends DesignLogicAbstract<
   get binds(): ConstrBind {
     return {
       tabindex: this.tabindex,
-      onKeydown: this.onKeydown,
+      onKeydown: (event: KeyboardEvent) => this.i('event').onKeydown(event),
       ...this.aria
     }
   }
@@ -148,25 +148,5 @@ export class ClockPeriod extends DesignLogicAbstract<
       ...AriaStaticInclude.role('radio'),
       ...AriaStaticInclude.checked(this.i('value').isSelected(period))
     }
-  }
-
-  /**
-   * Handles click on a period item button.
-   *
-   * Обрабатывает клик по кнопке элемента периода.
-   * @param event native mouse event / нативное событие мыши
-   */
-  readonly onClick = (event: MouseEvent): void => {
-    this.i('event').onClick(event)
-  }
-
-  /**
-   * Handles keyboard navigation on the root element.
-   *
-   * Обрабатывает клавиатурную навигацию на корневом элементе.
-   * @param event native keyboard event / нативное событие клавиатуры
-   */
-  readonly onKeydown = (event: KeyboardEvent): void => {
-    this.i('event').onKeydown(event)
   }
 }

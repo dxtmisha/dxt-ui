@@ -9279,6 +9279,17 @@
           }
         }
       },
+      "cropArea": {
+        "name": "d1-cropArea",
+        "type": "component",
+        "value": {
+          "handleSize": {
+            "name": "--d1-cropArea-handleSize",
+            "type": "var",
+            "value": "{ref.spacing.8}"
+          }
+        }
+      },
       "dialog": {
         "name": "d1-dialog",
         "type": "component",

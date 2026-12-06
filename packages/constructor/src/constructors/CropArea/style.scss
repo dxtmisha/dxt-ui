@@ -2,6 +2,7 @@
 
 @mixin mixinCropArea {
   @include ui.initByCustom('handleSize', 16px);
+  @include ui.initByCustom('sys.handleShift', calc(#{ui.v('??handleSize')} / -2));
 
   @include ui.absolute;
   display: flex;
@@ -65,12 +66,12 @@
     }
 
     &[data-value="left"]::after {
-      right: 0;
+      right: ui.v('??sys.handleShift');
       left: auto;
     }
 
     &[data-value="right"]::after {
-      left: 0;
+      left: ui.v('??sys.handleShift');
       right: auto;
     }
 
@@ -87,7 +88,7 @@
       flex-basis: ui.v('??sys-crop-top', 0%);
 
       &::after {
-        bottom: 0;
+        bottom: ui.v('??sys.handleShift');
         top: auto;
       }
     }
@@ -96,7 +97,7 @@
       flex-basis: ui.v('??sys-crop-bottom', 0%);
 
       &::after {
-        top: 0;
+        top: ui.v('??sys.handleShift');
         bottom: auto;
       }
     }
@@ -106,6 +107,7 @@
     &[data-value="right-top"],
     &[data-value="right-bottom"] {
       &::after {
+        z-index: 8;
         width: ui.v('??handleSize');
         height: ui.v('??handleSize');
       }
@@ -116,8 +118,8 @@
       cursor: nwse-resize;
 
       &::after {
-        right: 0;
-        bottom: 0;
+        right: ui.v('??sys.handleShift');
+        bottom: ui.v('??sys.handleShift');
         left: auto;
         top: auto;
       }
@@ -128,8 +130,8 @@
       cursor: nesw-resize;
 
       &::after {
-        right: 0;
-        top: 0;
+        right: ui.v('??sys.handleShift');
+        top: ui.v('??sys.handleShift');
         left: auto;
         bottom: auto;
       }
@@ -140,8 +142,8 @@
       cursor: nesw-resize;
 
       &::after {
-        left: 0;
-        bottom: 0;
+        left: ui.v('??sys.handleShift');
+        bottom: ui.v('??sys.handleShift');
         right: auto;
         top: auto;
       }
@@ -152,8 +154,8 @@
       cursor: nwse-resize;
 
       &::after {
-        left: 0;
-        top: 0;
+        left: ui.v('??sys.handleShift');
+        top: ui.v('??sys.handleShift');
         right: auto;
         bottom: auto;
       }

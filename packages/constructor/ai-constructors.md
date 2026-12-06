@@ -36,11 +36,11 @@ Dependency levels are computed from all direct inter-constructor references acro
 4. + `Bleed`
 5. + `CarouselPagination`
 6. + `ClientOnly`
-7. `ClockDial`
-8. `ClockPeriod`
-9. `ComponentOutlet`
-10. `Container`
-11. `CropArea`
+7. + `ClockDial`
+8. + `ClockPeriod`
+9. + `ComponentOutlet`
+10. + `Container`
+11. + `CropArea`
 12. `Divider`
 13. `DraggableWrapper`
 14. `Dummy`

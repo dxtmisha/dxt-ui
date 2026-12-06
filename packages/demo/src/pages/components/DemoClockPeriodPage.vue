@@ -88,6 +88,11 @@ const onBlockedClick = (): void => {
 const onPeriodClick = (mouseEvent: MouseEvent, clickValue: EventClickValue): void => {
   recordEvent('click', { eventType: mouseEvent.type, value: clickValue })
 }
+
+const onUpdateModelValue = (value: ClockPeriodType): void => {
+  periodEvent.value = value
+  recordEvent('update:modelValue', value)
+}
 </script>
 
 <template>
@@ -264,13 +269,13 @@ const onPeriodClick = (mouseEvent: MouseEvent, clickValue: EventClickValue): voi
         </DemoFlex>
         <D1ClockPeriod
           ref="periodRef"
-          v-model="periodEvent"
+          :model-value="periodEvent"
           data-testid="demo-clock-period-events"
           orientation="horizontal"
           aria-label="Event tracking period"
           @click="onPeriodClick"
           @click-lite="(value) => recordEvent('clickLite', value)"
-          @update:model-value="(value) => recordEvent('update:modelValue', value)"
+          @update:model-value="onUpdateModelValue"
           @update:value="(value) => recordEvent('update:value', value)"
         />
         <DemoValue data-testid="demo-clock-period-event-output" label="Event Name" :value="eventName"/>

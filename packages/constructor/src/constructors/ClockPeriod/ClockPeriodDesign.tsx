@@ -109,7 +109,7 @@ export class ClockPeriodDesign<
         'tabindex': -1,
         ...this.item.getItemAria(period),
         'data-value': period,
-        'onClick': this.item.onClick
+        'onClick': (event: MouseEvent) => this.item.i('event').onClick(event)
       },
       label
     )

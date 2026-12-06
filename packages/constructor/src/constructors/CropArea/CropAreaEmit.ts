@@ -8,8 +8,10 @@ import type { CropAreaEmits } from './types'
 
 /**
  * Class managing event emissions for CropArea.
+ * Lazily resolves the active coordinator snapshot from CropAreaPosition and dispatches typed resize payloads when an emits handler is provided.
  *
  * Класс, управляющий испусканием событий для CropArea.
+ * Лениво получает текущие координаты из CropAreaPosition и отправляет типизированные параметры события resize при наличии обработчика emits.
  */
 export class CropAreaEmit {
   /**

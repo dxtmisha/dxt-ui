@@ -94,7 +94,7 @@ const inspectElement = (): void => {
           <D1Button label="header" size="sm" @click="dynamicArea = 'header'"/>
           <D1Button label="sidebar" size="sm" @click="dynamicArea = 'sidebar'"/>
           <D1Button label="unknown (fallback)" size="sm" outline @click="dynamicArea = 'unknown'"/>
-          <D1Button label="undefined (areaDefault)" size="sm" outline @click="dynamicArea = undefined"/>
+          <D1Button label="undefined (default: container)" size="sm" outline @click="dynamicArea = undefined"/>
         </DemoFlex>
         <DemoFlex>
           <D1Button label="align: left" size="sm" outline @click="dynamicAlign = 'left'"/>
@@ -187,14 +187,16 @@ const inspectElement = (): void => {
           <D1Container area="" data-testid="demo-container-area-empty">
             <div class="demo-container-page__sample">
               <D1Area area-default="fallback">
-                <template #fallback><span>area="" fallback</span></template>
+                <template #fallback><span>area="" #fallback</span></template>
+                <template #default><span>area="" -> #default fallback</span></template>
               </D1Area>
             </div>
           </D1Container>
           <D1Container area="   " data-testid="demo-container-area-whitespace">
             <div class="demo-container-page__sample">
               <D1Area area-default="fallback">
-                <template #fallback><span>area="   " fallback</span></template>
+                <template #fallback><span>area="   " #fallback</span></template>
+                <template #default><span>area="   " -> #default fallback</span></template>
               </D1Area>
             </div>
           </D1Container>

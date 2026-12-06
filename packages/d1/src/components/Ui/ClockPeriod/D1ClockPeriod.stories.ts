@@ -156,6 +156,14 @@ export const ClockPeriodTestExposeAndEvents: Story = {
     }
     await expect(canvas.getByTestId('clock-period-test-val')).toHaveTextContent('am')
     await expect(canvas.getByTestId('clock-period-test-click')).toHaveTextContent('am')
+    const groupElement = canvasElement.querySelector('.d1-clockPeriod') as HTMLElement | null
+    if (groupElement) {
+      groupElement.focus()
+      await userEvent.keyboard('{ArrowRight}')
+      await expect(canvas.getByTestId('clock-period-test-val')).toHaveTextContent('pm')
+      await userEvent.keyboard('{ArrowLeft}')
+      await expect(canvas.getByTestId('clock-period-test-val')).toHaveTextContent('am')
+    }
   }
 }
 // :story-items [!] System label / Системная метка

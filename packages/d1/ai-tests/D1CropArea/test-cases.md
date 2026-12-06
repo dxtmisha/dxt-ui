@@ -4,7 +4,7 @@
 - **Путь к исходному коду:** `packages/d1/src/components/Ui/CropArea` (`packages/constructor/src/constructors/CropArea`)
 - **Целевой URL:** `http://localhost:3000/component-crop-area`
 - **Справочные материалы:** `Нет`
-- **Последняя проверка / обновление:** `2026-11-25`
+- **Последняя проверка / обновление:** `2026-12-06`
 - **Всего тест-кейсов:** `15`
 
 ---

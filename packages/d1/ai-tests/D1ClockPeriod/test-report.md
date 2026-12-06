@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1ClockPeriod`](../../src/components/Ui/ClockPeriod), [`ClockPeriod`](../../../constructor/src/constructors/ClockPeriod), [`DemoClockPeriodPage.vue`](../../../demo/src/pages/components/DemoClockPeriodPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-clock-period`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T05:47:16Z`
+- **Дата тестирования (UTC):** `2026-12-06T03:07:09Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `10 / 10` (`100%`)
 - **Итог:** **10 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 10 сценариев `D1ClockPeriod` пройдены успешно: SSR-рендер `HTTP 200`, вертикальная и горизонтальная ориентации, все 24 палитры, блокировки `disabled`/`readonly`, `expose`, узкий `DemoBox` (`258 === 258`) и все 4 вьюпорта (`1440×900`, `768×1024`, `375×812`, `320×568`) работают без переполнения и ошибок консоли.
@@ -19,7 +19,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Ориентации (`vertical`, `horizontal`), начальные значения и все 24 палитры | ✅ | Экземпляры с `--orientation--vertical`, `--orientation--horizontal`, модификатором `--selected` и всеми 24 `.d1-palette--*` отображаются ровно с корректным направлением flex-контейнера и без нулевых размеров. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Ориентации (`vertical`, `horizontal`), начальные значения и все 24 палитры | ✅ | Экземпляры с `--orientation--vertical` (`column`, `56×82px`), `--orientation--horizontal` (`row`, `110×42px`), модификатором `--selected` и всеми 24 уникальными `.d1-palette--*` отображаются ровно без нулевых размеров. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
 | `TC-VIS-002` | Визуализация заблокированных состояний `disabled` и `readonly` | ✅ | Классы `.d1-clockPeriod--disabled` и `.d1-clockPeriod--readonly` визуально различимы, `disabled` корректно блокирует события указателя (`pointer-events: none`). | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
 
 ### 2.2 Интерактивность и управление состоянием (`INT`)
@@ -27,7 +27,7 @@
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
 | `TC-INT-001` | Переключение `am`/`pm` по клику, `v-model` и защита `disabled`/`readonly` | ✅ | Клики по кнопкам `PM`/`AM`, `Toggle Vertical` и `Reset Horizontal to AM` синхронно обновляют `v-model`; в `disabled` и `readonly` значение не меняется, счётчик блокировки равен `0`. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
-| `TC-INT-002` | Программные методы `expose` (`set`, `setByHour`, `get`) | ✅ | Вызовы `set(pm)`, `set(undefined)`, `setByHour(0)`, `setByHour(9)`, `setByHour(12)`, `setByHour(21)` и `get()` отработали точно (`12` -> `pm`, `0`/`9` -> `am`); итоговый вывод: `Expose Output: model: am | get(): am`. | — |
+| `TC-INT-002` | Программные методы `expose` (`set`, `setByHour`, `get`) | ✅ | Вызовы `set(pm)`, `set(undefined)`, `setByHour(0)`, `setByHour(9)`, `setByHour(12)`, `setByHour(21)`, `set(am)` и `get()` отработали точно (`12`/`21` -> `pm`, `0`/`9` -> `am`); итоговый вывод: `Expose Output: model: am | get(): am`. | — |
 | `TC-INT-003` | Жизненный цикл монтирования и размонтирования через `v-if` | ✅ | При размонтировании отображается `Mounted: false`, при повторном монтировании кнопки `AM`/`PM` восстанавливаются (`Mounted: true`) без ошибок и утечек. | — |
 
 ### 2.3 Граничные случаи и устойчивость (`BND`)
@@ -53,7 +53,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-LOG-001` | События (`click`, `clickLite`, `update:modelValue`, `update:value`) и чистота консоли | ✅ | SSR-ответ `HTTP 200` (`hasComponent: true`); события и payload фиксируются (`Event Name: update:modelValue`, `Payload: ["am"]`); `consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`, `networkErrors: []`. | — |
+| `TC-LOG-001` | События (`click`, `clickLite`, `update:modelValue`, `update:value`) и чистота консоли | ✅ | SSR-ответ `HTTP 200` (`hasComponent: true`); события и payload фиксируются (`Event Name: clickLite`, `Payload: [{"type":"item","value":"pm"}]`); `consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`, `networkErrors: []`. | — |
 
 ---
 

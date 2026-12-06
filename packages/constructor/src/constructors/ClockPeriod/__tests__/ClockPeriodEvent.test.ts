@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { EnabledInclude } from '../../../classes/EnabledInclude'
 import { EventClickInclude } from '../../../classes/EventClickInclude'
 import { ModelInclude } from '../../../classes/ModelInclude'
@@ -44,6 +44,11 @@ describe('ClockPeriodEvent', () => {
       expect(getEnabled).not.toHaveBeenCalled()
       expect(getEventClick).not.toHaveBeenCalled()
       expect(getValue).not.toHaveBeenCalled()
+
+      const { eventManager } = createFixture()
+      expectTypeOf(eventManager.onClick).toEqualTypeOf<(event: MouseEvent) => void>()
+      expectTypeOf(eventManager.onKeydown).toEqualTypeOf<(event: KeyboardEvent) => void>()
+      expectTypeOf(eventManager.select).toEqualTypeOf<(period: ClockPeriodType, event?: MouseEvent) => void>()
     })
   })
 
@@ -102,6 +107,33 @@ describe('ClockPeriodEvent', () => {
         value: ClockPeriodType.pm,
         detail: undefined
       })
+    })
+
+    it('should resolve data-value from target dataset when currentTarget is absent and ignore non-element targets safely', () => {
+      const { emitsSpy, value, eventManager } = createFixture({ value: ClockPeriodType.am })
+
+      const pmButton = document.createElement('button')
+      pmButton.dataset.value = ClockPeriodType.pm
+
+      eventManager.onClick({
+        currentTarget: null,
+        target: pmButton,
+        stopPropagation: vi.fn()
+      } as unknown as MouseEvent)
+
+      expect(value.get()).toBe(ClockPeriodType.pm)
+      expect(emitsSpy).toHaveBeenCalledTimes(4)
+
+      emitsSpy.mockClear()
+      const textNode = document.createTextNode('AM')
+      eventManager.onClick({
+        currentTarget: null,
+        target: textNode,
+        stopPropagation: vi.fn()
+      } as unknown as MouseEvent)
+
+      expect(value.get()).toBe(ClockPeriodType.pm)
+      expect(emitsSpy).not.toHaveBeenCalled()
     })
 
     it('should ignore click if period is already selected, disabled, readonly, or target data-value is invalid/null', () => {
@@ -187,6 +219,24 @@ describe('ClockPeriodEvent', () => {
       expect(value.get()).toBe(ClockPeriodType.am)
     })
 
+    it('should preventDefault without emitting when arrow key targets already selected period', () => {
+      const { emitsSpy, value, eventManager } = createFixture({ value: ClockPeriodType.am })
+      const preventDefault = vi.fn()
+
+      eventManager.onKeydown({ key: 'ArrowUp', preventDefault } as unknown as KeyboardEvent)
+      expect(preventDefault).toHaveBeenCalledTimes(1)
+      expect(value.get()).toBe(ClockPeriodType.am)
+      expect(emitsSpy).not.toHaveBeenCalled()
+
+      eventManager.select(ClockPeriodType.pm)
+      emitsSpy.mockClear()
+
+      eventManager.onKeydown({ key: 'ArrowRight', preventDefault } as unknown as KeyboardEvent)
+      expect(preventDefault).toHaveBeenCalledTimes(2)
+      expect(value.get()).toBe(ClockPeriodType.pm)
+      expect(emitsSpy).not.toHaveBeenCalled()
+    })
+
     it('should ignore keyboard events during IME composition and when disabled or readonly', () => {
       const enabledFixture = createFixture({ value: ClockPeriodType.am })
       const preventDefault = vi.fn()
@@ -215,6 +265,14 @@ describe('ClockPeriodEvent', () => {
       } as unknown as KeyboardEvent)
       expect(preventDefault).not.toHaveBeenCalled()
       expect(readonlyFixture.value.get()).toBe(ClockPeriodType.am)
+
+      disabledFixture.eventManager.select(ClockPeriodType.pm)
+      expect(disabledFixture.value.get()).toBe(ClockPeriodType.am)
+      expect(disabledFixture.emitsSpy).not.toHaveBeenCalled()
+
+      readonlyFixture.eventManager.select(ClockPeriodType.pm)
+      expect(readonlyFixture.value.get()).toBe(ClockPeriodType.am)
+      expect(readonlyFixture.emitsSpy).not.toHaveBeenCalled()
     })
 
     it('should fall back safely when MouseEvent is unavailable (SSR / non-DOM runtime)', () => {

@@ -200,6 +200,35 @@ describe('CropAreaCoordinates', () => {
         value: 0,
         coordinator: [20, 0, 0, 20]
       })
+
+      // Pushing further into already-clamped edges produces no duplicate resize emit
+      emits.mockClear()
+      coordinates.move(new MouseEvent('mousemove', { clientX: 90, clientY: 90 }))
+      expect(emits).not.toHaveBeenCalled()
+    })
+
+    it('should support TouchEvent drag coordinates and empty steps without extra emits', () => {
+      const { coordinates, emits, position } = createInstances()
+      const touchStart = new TouchEvent('touchstart', {
+        touches: [{ clientX: 40, clientY: 40 } as Touch]
+      })
+      const touchMove = new TouchEvent('touchmove', {
+        touches: [{ clientX: 60, clientY: 40 } as Touch]
+      })
+
+      expect(coordinates.start(touchStart, 'left')).toBe(true)
+      coordinates.move(touchMove)
+      expect(position.get()).toEqual([10, 10, 10, 20])
+      expect(emits).toHaveBeenCalledWith('resize', {
+        direction: 'left',
+        value: 20,
+        coordinator: [10, 10, 10, 20]
+      })
+
+      emits.mockClear()
+      coordinates.resizeByStep(0, 0)
+      coordinates.moveByStep(0, 0)
+      expect(emits).not.toHaveBeenCalled()
     })
   })
 
@@ -219,6 +248,12 @@ describe('CropAreaCoordinates', () => {
       disabled.coordinates.moveByStep(5, 5)
       expect(disabled.position.get()).toEqual([10, 10, 10, 10])
       expect(disabled.emits).not.toHaveBeenCalled()
+
+      // Moving clamped box further against boundary does not emit resize
+      const clamped = createInstances({ value: [0, 20, 20, 0] })
+      clamped.coordinates.moveByStep(-5, -5)
+      expect(clamped.position.get()).toEqual([0, 20, 20, 0])
+      expect(clamped.emits).not.toHaveBeenCalled()
     })
 
     it('should resize primary (right/bottom) and opposite (left/top) edges via resizeByStep', () => {

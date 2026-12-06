@@ -10,7 +10,8 @@ An interactive rectangular crop and frame area component for image and media con
 - Central panning handle (`center`) to drag the entire cropped area without resizing
 - Automatic CSS custom variable binding (`--sys-crop-top`, `--sys-crop-right`, `--sys-crop-bottom`, `--sys-crop-left`)
 - Percentage-based coordinate array (`[top, right, bottom, left]`)
-- Minimum dimension threshold enforcement via `min` prop (default: 8%)
+- Minimum and maximum dimension threshold enforcement via `min` (default: 8%) and `max` props
+- Keyboard navigation and resizing via arrow keys with configurable `step` (default: 1%) and `tabindex`
 - Direction-specific disabling (`disabledTop`, `disabledRight`, `disabledBottom`, `disabledLeft`, `disabled`)
 - Full text selection locking on `document.body` during active drag operations
 - Touch and mouse pointer event handling with boundary clamping

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { reactive, ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
+import * as functionalBasic from '@dxtmisha/functional-basic'
 
 import { ModelInclude } from '../../../classes/ModelInclude'
 import { CropAreaCoordinates } from '../CropAreaCoordinates'
@@ -94,12 +95,16 @@ describe('CropAreaEvents', () => {
       })
     })
 
-    it('should support custom tabindex and omit tabindex when disabled', () => {
+    it('should support custom tabindex and omit tabindex when disabled or readonly', () => {
       const { events: custom } = createInstances({ tabindex: 2 })
+      expectTypeOf(custom.tabindex).toEqualTypeOf<number | string | undefined>()
       expect(custom.tabindex).toBe(2)
 
       const { events: disabled } = createInstances({ disabled: true, tabindex: 2 })
       expect(disabled.tabindex).toBeUndefined()
+
+      const { events: readonlyEvents } = createInstances({ readonly: true, tabindex: 2 })
+      expect(readonlyEvents.tabindex).toBeUndefined()
     })
   })
 
@@ -169,6 +174,11 @@ describe('CropAreaEvents', () => {
       disabledEvents.onKeydown(arrowDisabled)
       expect(arrowDisabled.preventDefault).not.toHaveBeenCalled()
       expect(disabledSpy).not.toHaveBeenCalled()
+
+      const { events: readonlyEvents, coordinates: readonlyCoords } = createInstances({ readonly: true })
+      const readonlySpy = vi.spyOn(readonlyCoords, 'moveByStep')
+      readonlyEvents.onKeydown(createKeyEvent('ArrowRight'))
+      expect(readonlySpy).not.toHaveBeenCalled()
     })
 
     it('should safely fall back to step 1 when step prop is invalid or non-positive', () => {
@@ -240,11 +250,47 @@ describe('CropAreaEvents', () => {
       expect(events.isEnd(new Event('pointercancel'))).toBe(true)
       expect(events.isEnd(new Event('blur'))).toBe(true)
       expect(events.isEnd(new Event('mousemove'))).toBe(false)
+      expect(events.isNoButtons(new Event('touchmove'))).toBe(false)
+      expect(events.isNoButtons(new MouseEvent('mousemove', { buttons: 0 }))).toBe(true)
+      expect(events.isNoButtons(new MouseEvent('mousemove', { buttons: 1 }))).toBe(false)
     })
 
-    it('should ignore mousedown when disabled or when target has no direction dataset value', () => {
+    it('should handle touch drag lifecycle with preventDefault on touchmove and stop on touchend', () => {
+      const { events, position } = createInstances()
+      const handle = document.createElement('div')
+      handle.dataset.value = 'top'
+
+      const touchStart = new TouchEvent('touchstart', {
+        bubbles: true,
+        cancelable: true,
+        touches: [{ clientX: 50, clientY: 50 } as Touch]
+      })
+      Object.defineProperty(touchStart, 'target', { value: handle })
+      events.onMousedown(touchStart)
+
+      expect(document.body.classList.contains('d1-cropArea__blockSelection')).toBe(true)
+
+      const touchMove = new TouchEvent('touchmove', {
+        cancelable: true,
+        touches: [{ clientX: 50, clientY: 70 } as Touch]
+      })
+      vi.spyOn(touchMove, 'preventDefault')
+      window.dispatchEvent(touchMove)
+
+      expect(touchMove.preventDefault).toHaveBeenCalledTimes(1)
+      expect(position.get()[0]).toBe(20)
+
+      window.dispatchEvent(new TouchEvent('touchend', { cancelable: true }))
+      expect(document.body.classList.contains('d1-cropArea__blockSelection')).toBe(false)
+    })
+
+    it('should ignore mousedown when disabled, readonly, or when target has no direction dataset value', () => {
       const { events: disabledEvents } = createInstances({ disabled: true })
       startDrag(disabledEvents, 'top')
+      expect(document.body.classList.contains('d1-cropArea__blockSelection')).toBe(false)
+
+      const { events: readonlyEvents } = createInstances({ readonly: true })
+      startDrag(readonlyEvents, 'top')
       expect(document.body.classList.contains('d1-cropArea__blockSelection')).toBe(false)
 
       const { events } = createInstances()
@@ -253,6 +299,19 @@ describe('CropAreaEvents', () => {
       Object.defineProperty(event, 'target', { value: plainDiv })
       events.onMousedown(event)
       expect(document.body.classList.contains('d1-cropArea__blockSelection')).toBe(false)
+    })
+
+    it('should safely handle non-DOM runtime without adding or removing window listeners', () => {
+      vi.spyOn(functionalBasic, 'isDomRuntime').mockReturnValue(false)
+      const addSpy = vi.spyOn(window, 'addEventListener')
+      const removeSpy = vi.spyOn(window, 'removeEventListener')
+      const { events } = createInstances()
+
+      startDrag(events, 'top')
+      expect(addSpy).not.toHaveBeenCalled()
+
+      events.onUnmounted()
+      expect(removeSpy).not.toHaveBeenCalled()
     })
 
     it('should clean up body selection lock, coordinates, and global listeners on unmount mid-drag', () => {

@@ -1,10 +1,13 @@
 import { ref, watch, type Ref } from 'vue'
-import { DesignLifecycleAbstract, isNumber, isString } from '@dxtmisha/functional'
+import { DesignLifecycleAbstract, isNull, isNumber, isString } from '@dxtmisha/functional'
 
 import type { ModelInclude } from '../../classes/ModelInclude'
 
 import { ClockPeriodType } from './basicTypes'
 import type { ClockPeriodProps } from './props'
+
+/** Hour threshold separating AM and PM periods / Пороговый час, разделяющий периоды AM и PM */
+const NOON_HOUR = 12
 
 /**
  * Class for managing period value (AM / PM) for ClockPeriod.
@@ -60,7 +63,7 @@ export class ClockPeriodValue extends DesignLifecycleAbstract {
    * @param period period to check / проверяемый период
    * @returns true if selected / true, если выбран
    */
-  isSelected(period: ClockPeriodType): boolean {
+  isSelected(period?: ClockPeriodType | string): boolean {
     return this.value.value === period
   }
 
@@ -80,8 +83,8 @@ export class ClockPeriodValue extends DesignLifecycleAbstract {
    * Устанавливает новое значение периода и испускает синхронизацию модели при изменении.
    * @param value period value to set / устанавливаемое значение периода
    */
-  readonly set = (value?: ClockPeriodType | string): void => {
-    const nextValue = value !== undefined
+  readonly set = (value?: ClockPeriodType | string | null): void => {
+    const nextValue = !isNull(value)
       ? this.normalizeValue(value)
       : this.initValue()
 
@@ -115,9 +118,9 @@ export class ClockPeriodValue extends DesignLifecycleAbstract {
    * Устанавливает значение периода по значению часа.
    * @param hour hour value / значение часа
    */
-  readonly setByHour = (hour?: number | string): void => {
+  readonly setByHour = (hour?: number | string | bigint | null): void => {
     if (isNumber(hour)) {
-      this.set(Number(hour) >= 12 ? ClockPeriodType.pm : ClockPeriodType.am)
+      this.set(Number(hour) >= NOON_HOUR ? ClockPeriodType.pm : ClockPeriodType.am)
     }
   }
 

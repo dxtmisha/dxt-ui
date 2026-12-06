@@ -6,8 +6,10 @@ import type { DesignName } from '@dxtmisha/functional'
 
 /**
  * Class managing CropArea DOM element, rect bounds, and document selection locking.
+ * Provides bounding rectangle measurements from the host element ref and toggles body text-selection blocking during active drag gestures.
  *
  * Класс, управляющий DOM-элементом CropArea, границами rect и блокировкой выделения документа.
+ * Предоставляет размеры ограничивающего прямоугольника корневого элемента и управляет блокировкой выделения текста на body во время перетаскивания.
  */
 export class CropAreaElement {
   /** Class for blocking text selection on document body / Класс для блокировки выделения текста на body */

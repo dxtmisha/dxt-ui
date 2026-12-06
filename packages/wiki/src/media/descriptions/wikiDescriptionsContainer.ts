@@ -14,14 +14,14 @@ export const wikiDescriptionsContainer: StorybookComponentsDescriptionItem = {
   possibilities: {
     en: [
       'horizontal alignment with align: left | center | right',
-      'configurable width and horizontal margins via design tokens',
+      'configurable width and horizontal padding via design tokens (width, paddingX)',
       'default slot for wrapping arbitrary content',
       'area context propagation through the area prop',
       'direct DOM element access via expose().elementHtml'
     ],
     ru: [
       'горизонтальное выравнивание через align: left | center | right',
-      'настройка ширины и горизонтальных отступов через дизайн-токены',
+      'настройка ширины и горизонтальных отступов через дизайн-токены (width, paddingX)',
       'слот default для оборачивания произвольного контента',
       'передача контекста области через свойство area',
       'прямой доступ к корневому DOM-элементу через expose().elementHtml'
@@ -46,106 +46,6 @@ await expect(containerElement).toBeInTheDocument()
 await expect(containerElement).toHaveTextContent('Container helps keep content readable')
   `,
   stories: [
-    // =========================================================================
-    // TIER 1: DOCUMENTATION STORIES (User-Facing)
-    // =========================================================================
-    {
-      id: 'ContainerAlignment',
-      name: {
-        en: 'Horizontal alignment (left, center, right)',
-        ru: 'Горизонтальное выравнивание (left, center, right)'
-      },
-      propsName: ['align'],
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">align="left"</div>
-            <DesignComponent align="left" data-testid="container-align-left">
-              Left aligned container content
-            </DesignComponent>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">align="center"</div>
-            <DesignComponent align="center" data-testid="container-align-center">
-              Center aligned container content
-            </DesignComponent>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">align="right"</div>
-            <DesignComponent align="right" data-testid="container-align-right">
-              Right aligned container content
-            </DesignComponent>
-          </div>
-        </div>
-      `,
-      play: `
-const leftElement = canvasElement.querySelector<HTMLElement>('[data-testid="container-align-left"]')
-const centerElement = canvasElement.querySelector<HTMLElement>('[data-testid="container-align-center"]')
-const rightElement = canvasElement.querySelector<HTMLElement>('[data-testid="container-align-right"]')
-
-await expect(leftElement).toHaveClass('design-component--align--left')
-await expect(centerElement).toHaveClass('design-component--align--center')
-await expect(rightElement).toHaveClass('design-component--align--right')
-      `
-    },
-    {
-      id: 'ContainerAreaContext',
-      name: {
-        en: 'Area context propagation',
-        ru: 'Передача контекста области (area)'
-      },
-      components: ['Area'],
-      propsName: ['area'],
-      setup: `
-      const activeArea = ref<string>('container')
-      const setArea = (areaName: string) => {
-        activeArea.value = areaName
-      }
-      return {
-        activeArea,
-        setArea
-      }
-      `,
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-flex-align-center">
-            <button type="button" class="wiki-storybook-button" @click="setArea('container')">container</button>
-            <button type="button" class="wiki-storybook-button" @click="setArea('header')">header</button>
-            <button type="button" class="wiki-storybook-button" @click="setArea('sidebar')">sidebar</button>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding">
-            <DesignComponent :area="activeArea" data-testid="container-area-host">
-              <DesignArea>
-                <template #container>
-                  <span data-testid="area-output">Active area slot: container</span>
-                </template>
-                <template #header>
-                  <span data-testid="area-output">Active area slot: header</span>
-                </template>
-                <template #sidebar>
-                  <span data-testid="area-output">Active area slot: sidebar</span>
-                </template>
-              </DesignArea>
-            </DesignComponent>
-          </div>
-        </div>
-      `,
-      play: `
-const canvas = within(canvasElement)
-await expect(canvasElement.querySelector('[data-testid="area-output"]')).toHaveTextContent('Active area slot: container')
-
-await step('Switch area to header', async () => {
-  await userEvent.click(canvas.getByRole('button', { name: 'header' }))
-  await expect(canvasElement.querySelector('[data-testid="area-output"]')).toHaveTextContent('Active area slot: header')
-})
-
-await step('Switch area to sidebar', async () => {
-  await userEvent.click(canvas.getByRole('button', { name: 'sidebar' }))
-  await expect(canvasElement.querySelector('[data-testid="area-output"]')).toHaveTextContent('Active area slot: sidebar')
-})
-      `
-    },
-
     // =========================================================================
     // TIER 2: TEST STORIES (Constructor-level QA only — NEVER in documentation)
     // =========================================================================
@@ -196,6 +96,9 @@ await step('Switch area to sidebar', async () => {
               </DesignArea>
             </DesignComponent>
           </DesignComponent>
+          <DesignComponent align="center" data-testid="container-center">
+            Center container
+          </DesignComponent>
           <div class="wiki-storybook-flex-align-center">
             <button type="button" class="wiki-storybook-button" @click="inspectHost">Inspect Host</button>
             <span data-testid="container-tag-report">{{ tagReport }}</span>
@@ -206,6 +109,7 @@ await step('Switch area to sidebar', async () => {
 const canvas = within(canvasElement)
 const outerElement = canvasElement.querySelector<HTMLElement>('[data-testid="container-outer"]')
 const innerElement = canvasElement.querySelector<HTMLElement>('[data-testid="container-inner"]')
+const centerElement = canvasElement.querySelector<HTMLElement>('[data-testid="container-center"]')
 
 await expect(outerElement).toHaveClass('design-component')
 await expect(outerElement).toHaveClass('design-component--align--left')
@@ -214,6 +118,7 @@ await expect(outerElement).toHaveAttribute('aria-label', 'Primary Container')
 expect(outerElement?.style.getPropertyValue('--custom-container-marker').trim()).toBe('1')
 
 await expect(innerElement).toHaveClass('design-component--align--right')
+await expect(centerElement).toHaveClass('design-component--align--center')
 await expect(canvasElement.querySelector('[data-testid="outer-area-value"]')).toHaveTextContent('outer')
 await expect(canvasElement.querySelector('[data-testid="inner-area-value"]')).toHaveTextContent('inner')
 
@@ -227,8 +132,6 @@ await step('Inspect expose().elementHtml', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Container'} type={'container'}/>
-<Canvas of={Component.ContainerAlignment}/>
-<Canvas of={Component.ContainerAreaContext}/>
     `,
     slots: `
 <StorybookDescriptions componentName={'Slot'} type={'default'}/>
@@ -244,7 +147,7 @@ await step('Inspect expose().elementHtml', async () => {
     `,
     description: `
 Layout wrapper used to constrain content width and manage horizontal spacing in a predictable way.
-Supports alignment options (left, center, right), width tokens, area context propagation, and side margins so page content keeps consistent rhythm across breakpoints.
+Supports alignment options (left, center, right), width and paddingX tokens, and area context propagation so page content keeps consistent rhythm across breakpoints.
 Use as a foundational container around sections, forms, and text-heavy blocks to improve readability and layout consistency.
     `
   }

@@ -81,12 +81,22 @@ export class CropAreaDesign<
   readonly renderCenter = (): VNode => {
     return h('div', this.getKeyClass('center'), [
       this.renderMove('top'),
-      h('div', {
-        ...this.getKeyClass('crop'),
-        'data-value': 'center'
-      }),
+      this.renderCrop(),
       this.renderMove('bottom')
     ])
+  }
+
+  /**
+   * Render draggable active crop area node.
+   *
+   * Рендер узла перетаскиваемой активной области кадрирования.
+   * @returns crop area node / узел области кадрирования
+   */
+  readonly renderCrop = (): VNode => {
+    return h('div', {
+      ...this.getKeyClass('crop'),
+      'data-value': 'center'
+    })
   }
 
   /**

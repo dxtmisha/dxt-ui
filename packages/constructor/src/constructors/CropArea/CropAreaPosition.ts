@@ -1,7 +1,12 @@
 // ai-none
 
 import { ref, watch, type Ref } from 'vue'
-import { DesignLifecycleAbstract, isArray } from '@dxtmisha/functional'
+import {
+  DesignLifecycleAbstract,
+  isArray,
+  isString,
+  type NumberOrString
+} from '@dxtmisha/functional'
 
 import type { ModelInclude } from '../../classes/ModelInclude'
 import type { CropAreaStyle } from './CropAreaStyle'
@@ -16,8 +21,10 @@ import type { CropAreaProps } from './props'
 
 /**
  * Class managing CropArea coordinates and boundaries calculations.
+ * Handles normalization, clamping, step/drag movement constraints, reactive prop synchronization, and CSS variable updates.
  *
  * Класс, управляющий расчетом координат и границ CropArea.
+ * Обеспечивает нормализацию, ограничение границ, перетаскивание и пошаговое изменение, реактивную синхронизацию свойств и обновление CSS-переменных.
  */
 export class CropAreaPosition extends DesignLifecycleAbstract {
   /** Map of coordinate index and opposite coordinate index / Карта индексов координат и противоположных координат */
@@ -71,9 +78,7 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
    * @returns minimum size in percentage / минимальный размер в процентах
    */
   get min(): number {
-    const value = Number(this.props.min ?? 8)
-
-    return Number.isFinite(value) && value >= 0 ? value : 8
+    return this.toLimit(this.props.min, 8)
   }
 
   /**
@@ -83,9 +88,7 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
    * @returns maximum size in percentage / максимальный размер в процентах
    */
   get max(): number {
-    const value = Number(this.props.max ?? 100)
-
-    return Number.isFinite(value) && value >= 0 ? value : 100
+    return this.toLimit(this.props.max, 100)
   }
 
   /**
@@ -163,16 +166,8 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
    * Устанавливает новые значения координат, обновляет стили и испускает обновления модели при изменении.
    * @param coordinator coordinator array / массив координат
    */
-  readonly set = (coordinator: CropAreaCoordinator): void => {
-    const next = this.normalize(coordinator)
-    const changed = !this.isSame(this.item.value, next)
-
-    this.item.value = next
-    this.style().set(this.item.value)
-
-    if (changed) {
-      this.model().emit(this.get())
-    }
+  readonly set = (coordinator: Readonly<CropAreaCoordinator>): void => {
+    this.updateFromValue(coordinator, true)
   }
 
   /**
@@ -181,15 +176,7 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
    * Сбрасывает координаты к начальным значениям по умолчанию.
    */
   readonly reset = (): void => {
-    const next = this.normalize(this.props.modelValue ?? this.props.value)
-    const changed = !this.isSame(this.item.value, next)
-
-    this.item.value = next
-    this.style().set(this.item.value)
-
-    if (changed) {
-      this.model().emit(this.get())
-    }
+    this.updateFromValue(this.props.modelValue ?? this.props.value, true)
   }
 
   /**
@@ -202,7 +189,7 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
    * @returns updated coordinator / обновленный массив координат
    */
   moveCenter(
-    startCoordinator: CropAreaCoordinator,
+    startCoordinator: Readonly<CropAreaCoordinator>,
     deltaX: number,
     deltaY: number
   ): CropAreaCoordinator {
@@ -335,8 +322,8 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
    * @returns true if all four coordinates match / true, если все четыре координаты совпадают
    */
   protected isSame(
-    first: CropAreaCoordinator,
-    second: CropAreaCoordinator
+    first: Readonly<CropAreaCoordinator>,
+    second: Readonly<CropAreaCoordinator>
   ): boolean {
     return first[0] === second[0]
       && first[1] === second[1]
@@ -345,19 +332,28 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
   }
 
   /**
-   * Synchronizes internal coordinator state from external prop changes without feedback model emits.
+   * Normalizes incoming coordinator values, updates internal state and CSS variables, and optionally emits model updates.
    *
-   * Синхронизирует внутреннее состояние координат из внешних изменений свойств без обратного испускания модели.
+   * Нормализует входящие значения координат, обновляет внутреннее состояние и CSS-переменные и при необходимости испускает обновление модели.
    * @param value incoming coordinator values / входящие значения координат
+   * @param isEmit whether to emit model update when coordinates change / испускать ли обновление модели при изменении координат
    */
-  protected updateFromValue(value: CropAreaCoordinator | number[]): void {
+  protected updateFromValue(
+    value?: Readonly<CropAreaCoordinator> | readonly number[],
+    isEmit = false
+  ): void {
     const next = this.normalize(value)
+    const changed = !this.isSame(this.item.value, next)
 
-    if (!this.isSame(this.item.value, next)) {
+    if (changed) {
       this.item.value = next
     }
 
     this.style().set(this.item.value)
+
+    if (isEmit && changed) {
+      this.model().emit(this.get())
+    }
   }
 
   /**
@@ -367,7 +363,7 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
    * @param value raw coordinator input / исходные координаты
    * @returns normalized coordinates / нормализованные координаты
    */
-  protected normalize(value?: CropAreaCoordinator | number[]): CropAreaCoordinator {
+  protected normalize(value?: Readonly<CropAreaCoordinator> | readonly number[]): CropAreaCoordinator {
     if (isArray(value) && value.length === 4) {
       return [
         this.toCoordinate(value[0]),
@@ -404,5 +400,30 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
     const numeric = Number(value)
 
     return Number.isFinite(numeric) ? this.round(numeric) : 0
+  }
+
+  /**
+   * Safely parses a non-negative size constraint or returns the fallback default.
+   *
+   * Безопасно преобразует неотрицательное ограничение размера или возвращает значение по умолчанию.
+   * @param value raw limit value / исходное значение ограничения
+   * @param defaultValue fallback value when missing, blank, or invalid / значение по умолчанию при отсутствии или некорректном вводе
+   * @returns validated non-negative limit / проверенное неотрицательное ограничение
+   */
+  protected toLimit(
+    value: NumberOrString | undefined,
+    defaultValue: number
+  ): number {
+    if (
+      value === undefined
+      || value === null
+      || (isString(value) && value.trim() === '')
+    ) {
+      return defaultValue
+    }
+
+    const numeric = Number(value)
+
+    return Number.isFinite(numeric) && numeric >= 0 ? numeric : defaultValue
   }
 }

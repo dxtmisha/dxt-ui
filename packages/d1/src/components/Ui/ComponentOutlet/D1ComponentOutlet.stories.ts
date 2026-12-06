@@ -34,18 +34,16 @@ export const ComponentOutlet: Story = {
     components: { D1ComponentOutlet },
     setup: () => ({ args }),
     template: `
-      <div class="wiki-storybook-item wiki-storybook-item--padding">
       <D1ComponentOutlet v-bind="args">
-        <div class="wiki-storybook-flex-column">
-          <strong>ComponentOutlet Fallback Content</strong>
-          <span>Specify a registered component key in the "name" control or render custom fallback content through the default slot.</span>
-        </div>
-      </D1ComponentOutlet>
-    </div>
+      <div class="wiki-storybook-flex-column" data-testid="outlet-fallback-content">
+        <strong>ComponentOutlet Fallback Content</strong>
+        <span>Specify a registered component key in the "name" control or render custom fallback content through the default slot.</span>
+      </div>
+    </D1ComponentOutlet>
     `
   }),
   play: async ({ canvasElement }) => {
-    const fallbackBlock = canvasElement.querySelector('.wiki-storybook-item')
+    const fallbackBlock = canvasElement.querySelector('[data-testid="outlet-fallback-content"]')
     await expect(fallbackBlock).toBeInTheDocument()
     await expect(fallbackBlock?.textContent).toContain('ComponentOutlet Fallback Content')
   }

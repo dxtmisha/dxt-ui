@@ -5,7 +5,7 @@ import { CropAreaWikiStorybook } from './wiki'
 
 // :story-import [!] System label / Системная метка
 import { ref } from 'vue'
-import type { CropAreaCoordinator, CropAreaExpose } from '@dxtmisha/constructor/CropArea'
+import type { CropAreaCoordinator, CropAreaEventParameters, CropAreaExpose } from '@dxtmisha/constructor/CropArea'
 import { expect, within, userEvent } from 'storybook/test'
 // :story-import [!] System label / Системная метка
 
@@ -214,6 +214,72 @@ export const CropAreaTestStatesAndOptions: Story = {
     await expect(lockedCrop).toHaveClass('d1-cropArea--disabledBottom')
     await expect(lockedCrop).toHaveClass('d1-cropArea--disabledLeft')
     await expect(lockedCrop).not.toHaveAttribute('aria-disabled')
+  }
+}
+export const CropAreaTestConstraintsKeyboardAndEvents: Story = {
+  name: 'Тест: Max, step, tabindex, клавиатурная навигация и событие resize',
+  render: () => ({
+    components: { D1CropArea },
+    setup() {
+      const keyboardCoordinator = ref<CropAreaCoordinator>([25, 25, 25, 25])
+      const lastResizeDirection = ref<string>('none')
+      const onResize = (parameters: CropAreaEventParameters) => {
+        lastResizeDirection.value = parameters.direction
+      }
+      return {
+        keyboardCoordinator,
+        lastResizeDirection,
+        onResize
+      }
+    },
+    template: `
+        
+        <div class="wiki-storybook-flex-column">
+          <div class="wiki-storybook-flex-align-center">
+            <span data-testid="crop-keyboard-coords">{{ keyboardCoordinator }}</span>
+            <span data-testid="crop-resize-direction">{{ lastResizeDirection }}</span>
+          </div>
+          <div class="wiki-storybook-group">
+            <div
+              class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-dummy--color--blue"
+              data-testid="crop-host-keyboard"
+            >
+              <D1CropArea
+                v-model="keyboardCoordinator"
+                :min="20"
+                :max="80"
+                :step="5"
+                :tabindex="0"
+                @resize="onResize"
+              />
+            </div>
+            <div
+              class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-dummy--color--blue"
+              data-testid="crop-host-tabindex"
+            >
+              <D1CropArea :value="[20, 20, 20, 20]" tabindex="-1"/>
+            </div>
+          </div>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const keyboardCrop = canvasElement.querySelector<HTMLElement>('[data-testid="crop-host-keyboard"] .d1-cropArea')
+    const nonTabbableCrop = canvasElement.querySelector<HTMLElement>('[data-testid="crop-host-tabindex"] .d1-cropArea')
+
+    await expect(keyboardCrop).toBeInTheDocument()
+    await expect(keyboardCrop).toHaveAttribute('tabindex', '0')
+    await expect(nonTabbableCrop).toHaveAttribute('tabindex', '-1')
+
+    keyboardCrop?.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await expect(canvasElement.querySelector('[data-testid="crop-keyboard-coords"]')).toHaveTextContent('30')
+    await expect(canvasElement.querySelector('[data-testid="crop-resize-direction"]')).toHaveTextContent('center')
+
+    await userEvent.keyboard('{Shift>}{ArrowDown}{/Shift}')
+    await expect(canvasElement.querySelector('[data-testid="crop-keyboard-coords"]')).toHaveTextContent('20')
+    await expect(canvasElement.querySelector('[data-testid="crop-resize-direction"]')).toHaveTextContent('bottom')
   }
 }
 // :story-items [!] System label / Системная метка

@@ -142,6 +142,7 @@ describe('CropAreaDesign (isolated design class)', () => {
       // Public render helpers work directly
       expect(design.renderLeft().type).toBe('div')
       expect(design.renderCenter().type).toBe('div')
+      expect(design.renderCrop().props?.['data-value']).toBe('center')
       expect(design.renderRight().type).toBe('div')
       expect(design.renderMove('top').props?.['data-value']).toBe('top')
     })

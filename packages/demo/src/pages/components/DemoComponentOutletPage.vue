@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineComponent, h, ref } from 'vue'
+import { computed, defineComponent, h, ref, unref } from 'vue'
 import { ComponentStorage, type ConstrExpose, type ConstrItem } from '@dxtmisha/functional'
 import type { ComponentOutletExpose } from '@dxtmisha/constructor/ComponentOutlet'
 import type { ComponentOutletProps } from '@dxtmisha/d1/D1ComponentOutlet'
@@ -159,13 +159,36 @@ const selectPreset = (presetIndex: number): void => {
 const outletElementReference = ref<ConstrExpose<Element, ComponentOutletExpose>>()
 const elementDescription = ref<string>('Click button to inspect element')
 
+const resolveDomElement = (target: unknown): HTMLElement | undefined => {
+  if (target instanceof HTMLElement) {
+    return target
+  }
+
+  if (target && typeof target === 'object') {
+    if ('elementHtml' in target) {
+      const elementHtml = unref((target as { elementHtml?: unknown }).elementHtml)
+      if (elementHtml instanceof HTMLElement) {
+        return elementHtml
+      }
+    }
+
+    if ('$el' in target && (target as { $el?: unknown }).$el instanceof HTMLElement) {
+      return (target as { $el: HTMLElement }).$el
+    }
+  }
+
+  return undefined
+}
+
 const inspectElement = (): void => {
-  const resolvedElement = outletElementReference.value?.getElement()
+  const resolvedInstance = outletElementReference.value?.getElement()
   const hostElement = outletElementReference.value?.elementHtml
-  if (resolvedElement instanceof HTMLElement) {
-    elementDescription.value = `<${resolvedElement.tagName.toLowerCase()} class="${resolvedElement.className}"> (matches elementHtml=${String(resolvedElement === hostElement)})`
-  } else if (resolvedElement) {
-    elementDescription.value = String(resolvedElement)
+  const resolvedElement = resolveDomElement(resolvedInstance)
+
+  if (resolvedElement) {
+    elementDescription.value = `<${resolvedElement.tagName.toLowerCase()} class="${resolvedElement.className}"> (matches elementHtml=${String(resolvedInstance === hostElement)})`
+  } else if (resolvedInstance) {
+    elementDescription.value = 'Resolved component instance'
   } else {
     elementDescription.value = 'undefined'
   }
@@ -181,9 +204,9 @@ const toggleLifecycleOutlet = (): void => {
 }
 
 const checkLifecycleElement = (): void => {
-  const resolved = lifecycleElementReference.value?.getElement()
-  lifecycleElementStatus.value = resolved instanceof HTMLElement
-    ? `Active <${resolved.tagName.toLowerCase()}>`
+  const resolvedElement = resolveDomElement(lifecycleElementReference.value?.getElement())
+  lifecycleElementStatus.value = resolvedElement
+    ? `Active <${resolvedElement.tagName.toLowerCase()}>`
     : 'undefined (unmounted)'
 }
 </script>
@@ -323,7 +346,9 @@ const checkLifecycleElement = (): void => {
             :name="activePreset.name"
             :props="activePreset.props"
           >
-            Fallback: "{{ activePreset.name }}" is not registered
+            <template v-if="activePreset.name === 'unknown-outlet-item'" #default>
+              Fallback: "{{ activePreset.name }}" is not registered
+            </template>
           </D1ComponentOutlet>
         </DemoBox>
         <DemoValue label="Active Preset" :value="`${activePreset.name} -> ${JSON.stringify(activePreset.props)}`"/>

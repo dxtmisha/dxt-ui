@@ -15,9 +15,10 @@ export const wikiDescriptionsCropArea: StorybookComponentsDescriptionItem = {
     en: [
       '8-directional boundary handles for precise edge and corner resizing',
       'central panning zone for moving the entire crop frame without resizing',
-      'automatic CSS custom property updates (--design-component-sys-top/right/bottom/left)',
+      'automatic CSS custom property updates (--design-component-sys-crop-top/right/bottom/left)',
       'two-way reactive coordinate binding via v-model and v-model:value',
-      'configurable minimum side dimensions via min prop',
+      'configurable minimum and maximum side dimensions via min and max props',
+      'keyboard navigation and resizing with configurable step and tabindex',
       'selective direction disabling (disabledTop, disabledRight, disabledBottom, disabledLeft)',
       'readonly mode to hide the crop overlay completely',
       'programmatic control via expose methods (get, set, reset)'
@@ -25,9 +26,10 @@ export const wikiDescriptionsCropArea: StorybookComponentsDescriptionItem = {
     ru: [
       '8 направлений маркеров для точного изменения размера краев и углов',
       'центральная зона перемещения для сдвига всей рамки кадрирования без изменения размера',
-      'автоматическое обновление пользовательских CSS-переменных (--design-component-sys-top/right/bottom/left)',
+      'автоматическое обновление пользовательских CSS-переменных (--design-component-sys-crop-top/right/bottom/left)',
       'двусторонняя реактивная привязка координат через v-model и v-model:value',
-      'настройка минимального размера сторон через свойство min',
+      'настройка минимального и максимального размера сторон через свойства min и max',
+      'клавиатурная навигация и изменение размера с настраиваемыми step и tabindex',
       'выборочное отключение направлений (disabledTop, disabledRight, disabledBottom, disabledLeft)',
       'режим readonly для полного скрытия оверлея кадрирования',
       'программное управление через методы expose (get, set, reset)'
@@ -35,7 +37,7 @@ export const wikiDescriptionsCropArea: StorybookComponentsDescriptionItem = {
   },
   import: [
     'import { ref } from \'vue\'',
-    'import type { CropAreaCoordinator, CropAreaExpose } from \'@dxtmisha/constructor/CropArea\''
+    'import type { CropAreaCoordinator, CropAreaEventParameters, CropAreaExpose } from \'@dxtmisha/constructor/CropArea\''
   ],
   render: `
     <div
@@ -220,6 +222,72 @@ await expect(lockedCrop).toHaveClass('design-component--disabledRight')
 await expect(lockedCrop).toHaveClass('design-component--disabledBottom')
 await expect(lockedCrop).toHaveClass('design-component--disabledLeft')
 await expect(lockedCrop).not.toHaveAttribute('aria-disabled')
+      `
+    },
+    {
+      id: 'CropAreaTestConstraintsKeyboardAndEvents',
+      name: {
+        en: 'Test: Max, step, tabindex, keyboard navigation and resize event',
+        ru: 'Тест: Max, step, tabindex, клавиатурная навигация и событие resize'
+      },
+      propsName: ['max', 'step', 'tabindex'],
+      setup: `
+      const keyboardCoordinator = ref<CropAreaCoordinator>([25, 25, 25, 25])
+      const lastResizeDirection = ref<string>('none')
+      const onResize = (parameters: CropAreaEventParameters) => {
+        lastResizeDirection.value = parameters.direction
+      }
+      return {
+        keyboardCoordinator,
+        lastResizeDirection,
+        onResize
+      }
+      `,
+      template: `
+        <div class="wiki-storybook-flex-column">
+          <div class="wiki-storybook-flex-align-center">
+            <span data-testid="crop-keyboard-coords">{{ keyboardCoordinator }}</span>
+            <span data-testid="crop-resize-direction">{{ lastResizeDirection }}</span>
+          </div>
+          <div class="wiki-storybook-group">
+            <div
+              class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-dummy--color--blue"
+              data-testid="crop-host-keyboard"
+            >
+              <DesignComponent
+                v-model="keyboardCoordinator"
+                :min="20"
+                :max="80"
+                :step="5"
+                :tabindex="0"
+                @resize="onResize"
+              />
+            </div>
+            <div
+              class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-dummy--color--blue"
+              data-testid="crop-host-tabindex"
+            >
+              <DesignComponent :value="[20, 20, 20, 20]" tabindex="-1"/>
+            </div>
+          </div>
+        </div>
+      `,
+      play: `
+const keyboardCrop = canvasElement.querySelector<HTMLElement>('[data-testid="crop-host-keyboard"] .design-component')
+const nonTabbableCrop = canvasElement.querySelector<HTMLElement>('[data-testid="crop-host-tabindex"] .design-component')
+
+await expect(keyboardCrop).toBeInTheDocument()
+await expect(keyboardCrop).toHaveAttribute('tabindex', '0')
+await expect(nonTabbableCrop).toHaveAttribute('tabindex', '-1')
+
+keyboardCrop?.focus()
+await userEvent.keyboard('{ArrowRight}')
+await expect(canvasElement.querySelector('[data-testid="crop-keyboard-coords"]')).toHaveTextContent('30')
+await expect(canvasElement.querySelector('[data-testid="crop-resize-direction"]')).toHaveTextContent('center')
+
+await userEvent.keyboard('{Shift>}{ArrowDown}{/Shift}')
+await expect(canvasElement.querySelector('[data-testid="crop-keyboard-coords"]')).toHaveTextContent('20')
+await expect(canvasElement.querySelector('[data-testid="crop-resize-direction"]')).toHaveTextContent('bottom')
       `
     }
   ],

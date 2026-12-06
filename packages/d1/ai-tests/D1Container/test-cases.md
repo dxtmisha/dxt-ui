@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/Container` (`packages/constructor/src/constructors/Container`, `packages/demo/src/pages/components/DemoContainerPage.vue`)
 - **Целевой URL**: `http://localhost:3000/component-container`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление**: `2026-12-06`
 - **Всего тест-кейсов**: `11`
 
 ---
@@ -53,9 +53,9 @@
 - **Категория**: `Интерактивность и функциональность`
 - **Предусловия**: Прокрутить к группе `Area Context Propagation (Integration with D1Area)`.
 - **Шаги теста**:
-  1. Последовательно нажать кнопки `header`, `sidebar`, `unknown (fallback)`, `undefined (areaDefault)`.
+  1. Последовательно нажать кнопки `header`, `sidebar`, `unknown (fallback)`, `undefined (default: container)`.
   2. Переключить выравнивание кнопками `align: left`, `align: right` и нажать `Toggle Width`.
-- **Ожидаемый результат**: Дочерний `D1Area` реактивно рендерит `#header`, `#sidebar`, `#default`, `#fallback`, а сам `D1Container` перестраивает выравнивание и ширину.
+- **Ожидаемый результат**: Дочерний `D1Area` реактивно рендерит `#header`, `#sidebar`, `#default`, а при `undefined` применяется `defaultsContainer.area` (`#container`); `D1Container` корректно перестраивает выравнивание и ширину.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-001.png`)
 
 #### [TC-INT-002] Программный доступ к `expose.elementHtml`
@@ -86,7 +86,7 @@
 - **Шаги теста**:
   1. Проверить изоляцию контекстов `#outer` и `#inner` во вложенных `D1Container`.
   2. Проверить пустой `<D1Container/>` без слотов и поведение `D1Area` при `area=""`, `area="   "` и `area="0"`.
-- **Ожидаемый результат**: Внутренний `D1Container` переопределяет `area` для своих потомков; пустой контейнер не ломает макет; `area="0"` разрешает слот `#0`, а `""`/`"   "` откатываются к `areaDefault`.
+- **Ожидаемый результат**: Внутренний `D1Container` переопределяет `area` для своих потомков; пустой контейнер не ломает макет; `area="0"` разрешает слот `#0`, а `""`/`"   "` откатываются к `#default`.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-BND-001.png`)
 
 #### [TC-BND-002] Числовой контент, мультиязычность, неразрывная строка и экранирование XSS

@@ -2,13 +2,13 @@ import { Source } from '@storybook/addon-docs/blocks';
 
 Component for selecting and toggling between AM (ante meridiem) and PM (post meridiem) time periods in a 12-hour clock format.
 
-`ClockPeriod` provides a compact two-button selector for toggling between AM and PM. It can operate in standalone mode, bind two-way state via `v-model`, or automatically deduce the active period from a 24-hour `hour` value. It supports vertical and horizontal orientations, full keyboard navigation with arrow and toggle keys, custom period labels, and disabled or read-only states.
+`ClockPeriod` provides a compact two-button selector for toggling between AM and PM. It can operate in standalone mode, bind two-way state via `v-model`, or update the active period programmatically from a 24-hour value via the exposed `setByHour()` method. It supports vertical and horizontal orientations, full keyboard navigation with arrow and toggle keys, custom period labels, and disabled or read-only states.
 
 **Key features:**
 
 - **Binary period selection**: Toggle between `'am'` and `'pm'` periods.
 - **Two-way binding (`v-model`)**: Synchronize active period value with external state.
-- **Automatic period resolution (`hour`)**: Pass hour numbers (`0..23`) to determine the period (`0..11` = AM, `12..23` = PM).
+- **Programmatic hour resolution (`setByHour`)**: Resolve `'am'` (`0..11`) or `'pm'` (`12..23`) from a 24-hour value via the exposed API.
 - **Layout orientations (`orientation`)**: Display buttons in `'vertical'` (default) or `'horizontal'` layout.
 - **Keyboard navigation**: Support for `ArrowUp`/`ArrowLeft` (AM), `ArrowDown`/`ArrowRight` (PM), and `Space`/`Enter` to toggle.
 - **Custom text labels**: Customizable period titles via `textAm` and `textPm` props.
@@ -27,18 +27,30 @@ Component for selecting and toggling between AM (ante meridiem) and PM (post mer
 import { ref } from 'vue'
 
 const period = ref('am')
+const periodRef = ref()
+
+const setAfternoon = () => {
+  periodRef.value?.setByHour(15)
+}
 </script>
 
 <template>
   <!-- Two-way binding -->
   <ClockPeriod v-model="period" />
 
-  <!-- Horizontal layout -->
-  <ClockPeriod v-model="period" orientation="horizontal" />
+  <!-- Horizontal layout with custom labels -->
+  <ClockPeriod
+    v-model="period"
+    orientation="horizontal"
+    text-am="Morning"
+    text-pm="Evening"
+  />
 
-  <!-- Automatic period based on 24h hour -->
-  <ClockPeriod :hour="15" />
+  <!-- Programmatic resolution from a 24-hour value -->
+  <ClockPeriod ref="periodRef" v-model="period" />
 </template>
   `}
     language="html"
 />
+
+> ClockPeriod combines compact AM/PM selection with accessible radiogroup keyboard navigation and seamless `v-model` synchronization.

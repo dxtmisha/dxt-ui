@@ -1,5 +1,6 @@
 {
   "main": "{d.cropArea}",
+  "handleSize": "{ref.spacing.8}",
   "#crop": {
     "border-width": "{ref.spacing.2px}",
     "palette-border": "{sys.palette.primary}",

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { nextTick, reactive } from 'vue'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { nextTick, reactive, type Ref } from 'vue'
 import { ModelInclude } from '../../../classes/ModelInclude'
 import { ClockPeriodValue } from '../ClockPeriodValue'
 import { ClockPeriodType } from '../basicTypes'
@@ -26,6 +26,12 @@ describe('ClockPeriodValue', () => {
         modelValue: ClockPeriodType.pm
       })
       expect(fromModel.get()).toBe(ClockPeriodType.pm)
+
+      expectTypeOf(fromValue.value).toEqualTypeOf<Ref<ClockPeriodType>>()
+      expectTypeOf(fromValue.get()).toEqualTypeOf<ClockPeriodType>()
+      expectTypeOf(fromValue.isSelected).parameters.toEqualTypeOf<[period?: ClockPeriodType | string]>()
+      expectTypeOf(fromValue.set).parameters.toEqualTypeOf<[value?: ClockPeriodType | string | null]>()
+      expectTypeOf(fromValue.setByHour).parameters.toEqualTypeOf<[hour?: number | string | bigint | null]>()
     })
 
     it('should default to am when value and modelValue are not provided', () => {
@@ -60,6 +66,17 @@ describe('ClockPeriodValue', () => {
 
       periodValue.setAm()
       expect(periodValue.isAm()).toBe(true)
+
+      const pmPropsValue = new ClockPeriodValue({ value: ClockPeriodType.pm }, () => model)
+      pmPropsValue.setAm()
+      expect(pmPropsValue.get()).toBe(ClockPeriodType.am)
+
+      pmPropsValue.set(undefined)
+      expect(pmPropsValue.get()).toBe(ClockPeriodType.pm)
+
+      pmPropsValue.setAm()
+      pmPropsValue.set(null)
+      expect(pmPropsValue.get()).toBe(ClockPeriodType.pm)
     })
 
     it('should set period value by hour including boundary hours 0, 11, 12, and 23', () => {
@@ -85,6 +102,21 @@ describe('ClockPeriodValue', () => {
 
       periodValue.setByHour('18')
       expect(periodValue.get()).toBe(ClockPeriodType.pm)
+
+      periodValue.setByHour('0')
+      expect(periodValue.get()).toBe(ClockPeriodType.am)
+
+      periodValue.setByHour(' 12 ')
+      expect(periodValue.get()).toBe(ClockPeriodType.pm)
+
+      periodValue.setByHour(11.9)
+      expect(periodValue.get()).toBe(ClockPeriodType.am)
+
+      periodValue.setByHour(12n)
+      expect(periodValue.get()).toBe(ClockPeriodType.pm)
+
+      periodValue.setByHour(0n)
+      expect(periodValue.get()).toBe(ClockPeriodType.am)
     })
   })
 
@@ -92,6 +124,10 @@ describe('ClockPeriodValue', () => {
     it('should normalize case and whitespace and safely fall back to am for invalid values', () => {
       const uppercasePm = new ClockPeriodValue({ value: ' PM ' as ClockPeriodType })
       expect(uppercasePm.get()).toBe(ClockPeriodType.pm)
+      expect(uppercasePm.isSelected('pm')).toBe(true)
+      expect(uppercasePm.isSelected('am')).toBe(false)
+      expect(uppercasePm.isSelected('invalid')).toBe(false)
+      expect(uppercasePm.isSelected(undefined)).toBe(false)
 
       const invalidValue = new ClockPeriodValue({ value: 'invalid' as ClockPeriodType })
       expect(invalidValue.get()).toBe(ClockPeriodType.am)
@@ -101,12 +137,31 @@ describe('ClockPeriodValue', () => {
 
       invalidValue.set('unknown')
       expect(invalidValue.get()).toBe(ClockPeriodType.am)
+
+      invalidValue.set('pm')
+      invalidValue.set('')
+      expect(invalidValue.get()).toBe(ClockPeriodType.am)
+
+      invalidValue.set('pm')
+      invalidValue.set('   ')
+      expect(invalidValue.get()).toBe(ClockPeriodType.am)
     })
 
-    it('should ignore undefined, NaN, Infinity, and non-numeric strings in setByHour', () => {
-      const periodValue = new ClockPeriodValue({ value: ClockPeriodType.pm })
+    it('should ignore undefined, null, empty strings, NaN, Infinity, and non-numeric strings in setByHour', () => {
+      const emits = vi.fn()
+      const model = new ModelInclude<ClockPeriodType>('value', emits)
+      const periodValue = new ClockPeriodValue({ value: ClockPeriodType.pm }, () => model)
 
       periodValue.setByHour(undefined)
+      expect(periodValue.get()).toBe(ClockPeriodType.pm)
+
+      periodValue.setByHour(null)
+      expect(periodValue.get()).toBe(ClockPeriodType.pm)
+
+      periodValue.setByHour('')
+      expect(periodValue.get()).toBe(ClockPeriodType.pm)
+
+      periodValue.setByHour('   ')
       expect(periodValue.get()).toBe(ClockPeriodType.pm)
 
       periodValue.setByHour(Number.NaN)
@@ -115,11 +170,16 @@ describe('ClockPeriodValue', () => {
       periodValue.setByHour(Number.POSITIVE_INFINITY)
       expect(periodValue.get()).toBe(ClockPeriodType.pm)
 
+      periodValue.setByHour(Number.NEGATIVE_INFINITY)
+      expect(periodValue.get()).toBe(ClockPeriodType.pm)
+
       periodValue.setByHour('not-a-number')
       expect(periodValue.get()).toBe(ClockPeriodType.pm)
+      expect(emits).not.toHaveBeenCalled()
 
       periodValue.setByHour(-1)
       expect(periodValue.get()).toBe(ClockPeriodType.am)
+      expect(emits).toHaveBeenCalledWith('update:modelValue', ClockPeriodType.am)
     })
 
     it('should isolate state between separate instances', () => {
@@ -184,7 +244,29 @@ describe('ClockPeriodValue', () => {
       await nextTick()
       expect(periodValue.get()).toBe(ClockPeriodType.am)
 
-      periodValue.stopWatch()
+      periodValue.stopAll()
+      props.value = ClockPeriodType.pm
+      await nextTick()
+      expect(periodValue.get()).toBe(ClockPeriodType.am)
+    })
+
+    it('should operate safely without DOM globals (SSR environment)', () => {
+      const originalWindow = globalThis.window
+      const originalDocument = globalThis.document
+      vi.stubGlobal('window', undefined)
+      vi.stubGlobal('document', undefined)
+
+      try {
+        const periodValue = new ClockPeriodValue({ modelValue: ClockPeriodType.pm })
+
+        expect(periodValue.get()).toBe(ClockPeriodType.pm)
+        periodValue.setByHour(9)
+        expect(periodValue.get()).toBe(ClockPeriodType.am)
+        periodValue.stopAll()
+      } finally {
+        vi.stubGlobal('window', originalWindow)
+        vi.stubGlobal('document', originalDocument)
+      }
     })
   })
 })

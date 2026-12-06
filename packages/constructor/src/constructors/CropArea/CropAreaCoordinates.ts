@@ -14,8 +14,10 @@ import type {
 
 /**
  * Class managing interaction coordinates and drag calculations for CropArea.
+ * Tracks drag start geometry, converts pointer deltas and keyboard steps into percentage updates via CropAreaPosition, and dispatches resize events through CropAreaEmit.
  *
  * Класс, управляющий координатами взаимодействия и расчетами перетаскивания для CropArea.
+ * Отслеживает геометрию начала перетаскивания, преобразует смещения указателя и шаги клавиатуры в процентные обновления через CropAreaPosition и отправляет события изменения размера через CropAreaEmit.
  */
 export class CropAreaCoordinates {
   /** Currently active drag direction / Текущее активное направление перетаскивания */
@@ -92,8 +94,7 @@ export class CropAreaCoordinates {
       return
     }
 
-    position.moveCenter(position.get(), deltaX, deltaY)
-    this.emit().resize('center')
+    this.updateCenterState(position.get(), deltaX, deltaY)
   }
 
   /**
@@ -263,6 +264,44 @@ export class CropAreaCoordinates {
   }
 
   /**
+   * Updates position for a corner handle by adjusting both vertical and horizontal edges.
+   *
+   * Обновляет позицию для угловой ручки, изменяя вертикальный и горизонтальный края.
+   * @param direction corner direction / направление угла
+   * @param verticalDirection vertical edge direction / направление вертикального края
+   * @param verticalStartIndex vertical coordinator index / индекс вертикальной координаты
+   * @param deltaY vertical percentage delta / вертикальное смещение
+   * @param horizontalDirection horizontal edge direction / направление горизонтального края
+   * @param horizontalStartIndex horizontal coordinator index / индекс горизонтальной координаты
+   * @param deltaX horizontal percentage delta / горизонтальное смещение
+   */
+  protected updateCorner(
+    direction: Extract<CropAreaDirection, 'right-top' | 'right-bottom' | 'left-top' | 'left-bottom'>,
+    verticalDirection: Extract<CropAreaDirectionSingle, 'top' | 'bottom'>,
+    verticalStartIndex: 0 | 2,
+    deltaY: number,
+    horizontalDirection: Extract<CropAreaDirectionSingle, 'left' | 'right'>,
+    horizontalStartIndex: 1 | 3,
+    deltaX: number
+  ): void {
+    const position = this.position()
+    const updatedVertical = position.moveSingle(
+      verticalDirection,
+      this.startCoordinator[verticalStartIndex],
+      deltaY
+    )
+    const updatedHorizontal = position.moveSingle(
+      horizontalDirection,
+      this.startCoordinator[horizontalStartIndex],
+      deltaX
+    )
+
+    if (updatedVertical !== undefined || updatedHorizontal !== undefined) {
+      this.emit().resize(direction, updatedVertical ?? updatedHorizontal ?? 0)
+    }
+  }
+
+  /**
    * Updates position for right-top corner handle drag.
    *
    * Обновляет позицию при перетаскивании правого верхнего угла.
@@ -270,13 +309,7 @@ export class CropAreaCoordinates {
    * @param deltaY vertical percentage delta / вертикальное процентное смещение
    */
   protected updateRightTop(deltaX: number, deltaY: number): void {
-    const position = this.position()
-    const updatedTop = position.moveSingle('top', this.startCoordinator[0], deltaY)
-    const updatedRight = position.moveSingle('right', this.startCoordinator[1], -deltaX)
-
-    if (updatedTop !== undefined || updatedRight !== undefined) {
-      this.emit().resize('right-top', updatedTop ?? updatedRight ?? 0)
-    }
+    this.updateCorner('right-top', 'top', 0, deltaY, 'right', 1, -deltaX)
   }
 
   /**
@@ -287,13 +320,7 @@ export class CropAreaCoordinates {
    * @param deltaY vertical percentage delta / вертикальное процентное смещение
    */
   protected updateRightBottom(deltaX: number, deltaY: number): void {
-    const position = this.position()
-    const updatedBottom = position.moveSingle('bottom', this.startCoordinator[2], -deltaY)
-    const updatedRight = position.moveSingle('right', this.startCoordinator[1], -deltaX)
-
-    if (updatedBottom !== undefined || updatedRight !== undefined) {
-      this.emit().resize('right-bottom', updatedBottom ?? updatedRight ?? 0)
-    }
+    this.updateCorner('right-bottom', 'bottom', 2, -deltaY, 'right', 1, -deltaX)
   }
 
   /**
@@ -304,13 +331,7 @@ export class CropAreaCoordinates {
    * @param deltaY vertical percentage delta / вертикальное процентное смещение
    */
   protected updateLeftTop(deltaX: number, deltaY: number): void {
-    const position = this.position()
-    const updatedTop = position.moveSingle('top', this.startCoordinator[0], deltaY)
-    const updatedLeft = position.moveSingle('left', this.startCoordinator[3], deltaX)
-
-    if (updatedTop !== undefined || updatedLeft !== undefined) {
-      this.emit().resize('left-top', updatedTop ?? updatedLeft ?? 0)
-    }
+    this.updateCorner('left-top', 'top', 0, deltaY, 'left', 3, deltaX)
   }
 
   /**
@@ -321,13 +342,7 @@ export class CropAreaCoordinates {
    * @param deltaY vertical percentage delta / вертикальное процентное смещение
    */
   protected updateLeftBottom(deltaX: number, deltaY: number): void {
-    const position = this.position()
-    const updatedBottom = position.moveSingle('bottom', this.startCoordinator[2], -deltaY)
-    const updatedLeft = position.moveSingle('left', this.startCoordinator[3], deltaX)
-
-    if (updatedBottom !== undefined || updatedLeft !== undefined) {
-      this.emit().resize('left-bottom', updatedBottom ?? updatedLeft ?? 0)
-    }
+    this.updateCorner('left-bottom', 'bottom', 2, -deltaY, 'left', 3, deltaX)
   }
 
   /**
@@ -338,7 +353,33 @@ export class CropAreaCoordinates {
    * @param deltaY vertical percentage delta / вертикальное процентное смещение
    */
   protected updateCenter(deltaX: number, deltaY: number): void {
-    this.position().moveCenter(this.startCoordinator, deltaX, deltaY)
-    this.emit().resize('center')
+    this.updateCenterState(this.startCoordinator, deltaX, deltaY)
+  }
+
+  /**
+   * Moves the crop center from a reference coordinator and emits resize only when coordinates change.
+   *
+   * Перемещает центр области от опорных координат и испускает событие resize только при изменении координат.
+   * @param startCoordinator reference coordinator tuple / опорный кортеж координат
+   * @param deltaX horizontal percentage delta / горизонтальное процентное смещение
+   * @param deltaY vertical percentage delta / вертикальное процентное смещение
+   */
+  protected updateCenterState(
+    startCoordinator: Readonly<CropAreaCoordinator>,
+    deltaX: number,
+    deltaY: number
+  ): void {
+    const position = this.position()
+    const previous = position.get()
+    const next = position.moveCenter(startCoordinator, deltaX, deltaY)
+
+    if (
+      previous[0] !== next[0]
+      || previous[1] !== next[1]
+      || previous[2] !== next[2]
+      || previous[3] !== next[3]
+    ) {
+      this.emit().resize('center')
+    }
   }
 }

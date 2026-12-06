@@ -80,6 +80,7 @@ const handleUpdateValue = (coordinates: CropAreaCoordinator): void => {
 }
 
 const handleUpdateModelValue = (coordinates: CropAreaCoordinator): void => {
+  eventCoordinator.value = coordinates
   onEvent('update:modelValue', coordinates)
 }
 </script>
@@ -291,7 +292,7 @@ const handleUpdateModelValue = (coordinates: CropAreaCoordinator): void => {
         <div class="demo-crop-area-page__canvas">
           <img :src="cropSampleImage" alt="Events tracking crop preview" class="demo-crop-area-page__image"/>
           <D1CropArea
-            v-model="eventCoordinator"
+            :model-value="eventCoordinator"
             @resize="handleResizeEvent"
             @update:value="handleUpdateValue"
             @update:model-value="handleUpdateModelValue"

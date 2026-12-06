@@ -11,6 +11,8 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
+    --d1-cropArea-handleSize: var(--d1-ref-spacing-8);
+    
     &__crop {
       border-width: var(--d1-ref-spacing-2px);
       @include ui.borderOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.borderColor('init');

@@ -71,14 +71,14 @@ describe('ClockPeriod (isolated orchestrator)', () => {
 
     it('should lazily instantiate event, eventClick, value, and model only upon interaction', () => {
       const { instance, emits } = createOrchestrator({ value: ClockPeriodType.am })
-      const button = document.createElement('button')
-      button.dataset.value = ClockPeriodType.pm
 
-      instance.onClick({
-        currentTarget: button,
-        target: button,
-        stopPropagation: vi.fn()
-      } as unknown as MouseEvent)
+      const onKeydown = instance.binds.onKeydown as (event: KeyboardEvent) => void
+      expect(instance.hasInstance('event')).toBe(false)
+
+      onKeydown({
+        key: 'ArrowDown',
+        preventDefault: vi.fn()
+      } as unknown as KeyboardEvent)
 
       expect(instance.hasInstance('event')).toBe(true)
       expect(instance.hasInstance('eventClick')).toBe(true)
@@ -107,7 +107,7 @@ describe('ClockPeriod (isolated orchestrator)', () => {
         'tabindex': 0,
         'role': 'radiogroup',
         'aria-orientation': 'vertical',
-        'onKeydown': instance.onKeydown
+        'onKeydown': expect.any(Function)
       })
 
       props.orientation = 'horizontal'
@@ -150,8 +150,10 @@ describe('ClockPeriod (isolated orchestrator)', () => {
     it('should delegate onKeydown lazily to ClockPeriodEvent', () => {
       const { instance, emits } = createOrchestrator({ value: ClockPeriodType.am })
       const preventDefault = vi.fn()
+      const onKeydown = instance.binds.onKeydown as (event: KeyboardEvent) => void
 
-      instance.onKeydown({ key: 'ArrowDown', preventDefault } as unknown as KeyboardEvent)
+      expect(instance.hasInstance('event')).toBe(false)
+      onKeydown({ key: 'ArrowDown', preventDefault } as unknown as KeyboardEvent)
 
       expect(preventDefault).toHaveBeenCalledTimes(1)
       expect(instance.i('value').get()).toBe(ClockPeriodType.pm)
@@ -180,7 +182,7 @@ describe('ClockPeriod (isolated orchestrator)', () => {
       expect(instance.i('value')).toBeInstanceOf(CustomValue)
       expect(instance.i('event')).toBeInstanceOf(CustomEvent)
 
-      instance.onClick({ stopPropagation: vi.fn() } as unknown as MouseEvent)
+      instance.i('event').onClick({ stopPropagation: vi.fn() } as unknown as MouseEvent)
       expect(customOnClick).toHaveBeenCalledTimes(1)
     })
 

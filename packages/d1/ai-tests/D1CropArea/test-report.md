@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1CropArea`](../../src/components/Ui/CropArea), [`CropArea`](../../../constructor/src/constructors/CropArea), [`DemoCropAreaPage.vue`](../../../demo/src/pages/components/DemoCropAreaPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-crop-area`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T05:47:16Z`
+- **Дата тестирования (UTC):** `2026-12-06T05:46:10Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `15 / 15` (`100%`)
 - **Итог:** **15 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — `D1CropArea` успешно прошёл все визуальные, интерактивные, граничные, адаптивные, A11y и runtime-проверки (SSR `HTTP 200`, `0` ошибок консоли и Vue-предупреждений, `0` переполнений вьюпорта на всех брейкпоинтах `320px`–`1440px` и в узком контейнере `258 === 258`).
@@ -37,7 +37,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-BND-001` | Перетаскивание указателем (`pointerdown/move/up`) и события `resize` / `update:*` | ✅ | Перетаскивание `.d1-cropArea__crop` и ручки `right-bottom` пересчитывает координаты в `[0..100]`, фиксируются события `resize`, `update:value` и `update:modelValue` с корректным payload. | ![TC-BND-001](./screenshots/TC-BND-001.png) |
+| `TC-BND-001` | Перетаскивание указателем (`pointerdown/move/up`) и события `resize` / `update:*` | ✅ | Перетаскивание `.d1-cropArea__crop` на `+24px, +16px` пересчитывает координаты (`[17.3, 2.5, 2.7, 17.5]`), фиксируются события `resize`, `update:value` и `update:modelValue` с корректным payload без Vue-предупреждений. | ![TC-BND-001](./screenshots/TC-BND-001.png) |
 | `TC-BND-002` | Нулевые `[0, 0, 0, 0]` и дробные `[12.5, 18.3, 12.5, 18.3]` координаты | ✅ | Нулевые координаты `[0, 0, 0, 0]` не трактуются как пустые и занимают весь канвас (16px периметр угловой ручки аккуратно обрезается родительским канвасом с `overflow: hidden`); дробные проценты применены точно. | ![TC-BND-002](./screenshots/TC-BND-002.png) |
 | `TC-BND-003` | Узкий контейнер (`DemoBox`), длинная неразрывная строка, Unicode, XSS и SSR | ✅ | SSR-ответ `HTTP 200` содержит компонент (`hasComponent: true`); узкий `demo-crop-area-page__narrow-box` без переполнения (`scrollWidth: 258 === clientWidth: 258`), два узких канваса `220 === 220`; длинный токен переносится, `Học tiếng Việt • Кириллица 🚀` читаем, `badImgs: 0`, `hasEscapedPayloadText: true`. | — |
 
