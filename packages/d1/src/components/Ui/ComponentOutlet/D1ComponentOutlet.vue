@@ -45,10 +45,7 @@ const design = new ComponentOutletDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<ComponentOutletSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

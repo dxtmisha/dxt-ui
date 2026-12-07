@@ -48,10 +48,7 @@ const design = new BulletItemDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<BulletItemSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

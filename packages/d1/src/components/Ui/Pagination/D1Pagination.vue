@@ -76,10 +76,7 @@ const design = new PaginationDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<PaginationSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

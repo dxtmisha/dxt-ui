@@ -91,10 +91,7 @@ const design = new InputFileItemDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<InputFileItemSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

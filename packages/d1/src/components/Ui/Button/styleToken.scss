@@ -379,7 +379,6 @@
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
       
       box-shadow: var(--d1-sys-shadow-md);
-      backdrop-filter: var(--d1-sys-blur-md);
       
       @include ui.active('.d1-button') {
         box-shadow: var(--d1-sys-shadow-lg);
@@ -415,8 +414,6 @@
       
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
-      
-      backdrop-filter: var(--d1-sys-blur-sm);
       
       @include ui.disabled('.d1-button') {
         @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
@@ -568,6 +565,10 @@
     
     &--roundedFull {
       border-radius: var(--d1-sys-rounded-full);
+    }
+    
+    &--blur {
+      backdrop-filter: var(--d1-sys-blur-md);
     }
     
     &--hasLabelMinWidth {

@@ -50,10 +50,7 @@ const design = new FieldMessageDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<FieldMessageSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

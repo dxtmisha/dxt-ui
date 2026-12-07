@@ -66,10 +66,7 @@ const design = new CellDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<CellSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

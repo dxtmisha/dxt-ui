@@ -50,10 +50,7 @@ const design = new ChipGroupDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<ChipGroupSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

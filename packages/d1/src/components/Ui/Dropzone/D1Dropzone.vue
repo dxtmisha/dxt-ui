@@ -57,10 +57,7 @@ const design = new DropzoneDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<DropzoneSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

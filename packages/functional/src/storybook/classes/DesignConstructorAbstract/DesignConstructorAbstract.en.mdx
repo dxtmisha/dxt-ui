@@ -75,9 +75,9 @@ const Example = /*#__PURE__*/ defineComponent({
 
 `render(): () => VNode | VNode[] | undefined`
 
-Registers slot-change tracking, disables automatic attribute inheritance (`inheritAttrs = false`), and returns a function delegating rendering to `initRender()`.
+Returns a render function delegating VNode tree construction to `initRender()`.
 
-**Returns:** `() => VNode | VNode[] | undefined` — Render function for Vue setup or functional component mounting.
+**Returns:** `() => VNode | VNode[] | undefined` — Render function for Vue `setup()` or `defineRender()`.
 
 ```typescript
 const render = /*#__PURE__*/ design.render()

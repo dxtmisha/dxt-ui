@@ -62,10 +62,7 @@ const design = new BadgeDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<BadgeSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

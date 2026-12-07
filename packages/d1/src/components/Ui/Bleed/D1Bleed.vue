@@ -45,10 +45,7 @@ const design = new BleedDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<BleedSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

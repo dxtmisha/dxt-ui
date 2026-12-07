@@ -65,10 +65,7 @@ const design = new SwitchDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<SwitchSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

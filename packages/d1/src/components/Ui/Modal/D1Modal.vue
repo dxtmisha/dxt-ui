@@ -59,10 +59,7 @@ const design = new ModalDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<ModalSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

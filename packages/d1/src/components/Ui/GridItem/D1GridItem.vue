@@ -53,10 +53,7 @@ const design = new GridItemDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<GridItemSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

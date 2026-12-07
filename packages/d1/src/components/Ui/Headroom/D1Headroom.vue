@@ -46,10 +46,7 @@ const design = new HeadroomDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<HeadroomSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -47,10 +47,7 @@ const design = new GridDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<GridSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

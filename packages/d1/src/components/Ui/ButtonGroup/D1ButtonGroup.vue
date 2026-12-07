@@ -53,10 +53,7 @@ const design = new ButtonGroupDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<ButtonGroupSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

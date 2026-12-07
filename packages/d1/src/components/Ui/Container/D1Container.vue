@@ -47,10 +47,7 @@ const design = new ContainerDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<ContainerSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

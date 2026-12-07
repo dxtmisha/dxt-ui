@@ -48,10 +48,7 @@ const design = new TextareaAutosizeDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<TextareaAutosizeSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

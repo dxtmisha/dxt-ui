@@ -202,9 +202,9 @@ describe('DesignConstructorAbstract external styles', () => {
     const externalStyle = shallowRef<StyleValue>(initial)
     const stylesToken = shallowRef<ConstrStyles>({ color: 'orange', padding: '2px' })
     const host = defineComponent({
+      inheritAttrs: false,
       setup() {
-        const render = new StyleDesign({}, { styles: stylesToken }).render()
-        return (): VNode => h(render)
+        return new StyleDesign({}, { styles: stylesToken }).render()
       }
     })
     const container = mountApplication(createApp({
@@ -259,8 +259,7 @@ describe('DesignConstructorAbstract external classes', () => {
       const host = defineComponent({
         inheritAttrs: false,
         setup() {
-          const render = new ClassDesign({}, options).render()
-          return (): VNode => h(render)
+          return new ClassDesign({}, options).render()
         }
       })
       const container = mountApplication(createApp({
@@ -332,7 +331,7 @@ describe('DesignConstructorAbstract external classes', () => {
     expect(markup).toContain('<i class="base-content">content</i>')
   })
 
-  it('does not duplicate external classes when rendering design.render() as a child component without inheritAttrs: false', async () => {
+  it('does not duplicate external classes when host uses inheritAttrs: false and returns design.render() directly', async () => {
     class RootClassDesign extends SlotDesign {
       protected override initClasses(): Partial<ConstrClasses> {
         return { main: 'd1-icon' }
@@ -344,10 +343,9 @@ describe('DesignConstructorAbstract external classes', () => {
     }
 
     const host = defineComponent({
+      inheritAttrs: false,
       setup() {
-        const render = new RootClassDesign().render()
-        expect((render as { inheritAttrs?: boolean }).inheritAttrs).toBe(false)
-        return (): VNode => h(render)
+        return new RootClassDesign().render()
       }
     })
     const markup = await renderToString(createSSRApp({
@@ -439,7 +437,7 @@ describe('DesignConstructorAbstract slot rendering', () => {
     expect(container.querySelector('span')?.textContent).toBe('second')
   })
 
-  it('updates slots through an inner render component while preserving child instances and local state', async () => {
+  it('updates slots while preserving child instances and local state', async () => {
     const showHeader = ref(false)
     const initialized = vi.fn()
     const unmounted = vi.fn()
@@ -459,8 +457,7 @@ describe('DesignConstructorAbstract slot rendering', () => {
     })
     const host = defineComponent({
       setup() {
-        const render = new SlotDesign().render()
-        return (): VNode => h(render)
+        return new SlotDesign().render()
       }
     })
     const container = mountApplication(createApp({
@@ -490,14 +487,13 @@ describe('DesignConstructorAbstract slot rendering', () => {
     expect(unmounted).not.toHaveBeenCalled()
   })
 
-  it('updates the inner render component when a slot function changes under the same name', async () => {
+  it('updates when a slot function changes under the same name', async () => {
     const replacement = ref(false)
     const first = (): VNode[] => [h('span', 'first')]
     const second = (): VNode[] => [h('span', 'second')]
     const host = defineComponent({
       setup() {
-        const render = new SlotDesign().render()
-        return (): VNode => h(render)
+        return new SlotDesign().render()
       }
     })
     const container = mountApplication(createApp({
@@ -510,28 +506,26 @@ describe('DesignConstructorAbstract slot rendering', () => {
     expect(container.textContent).toBe('second')
   })
 
-  it('does not rerender the inner component when the owner updates with unchanged compiled slots', async () => {
-    const unused = ref(false)
+  it('does not rerender when unrelated parent state updates with unchanged compiled slots', async () => {
+    const unrelated = ref(false)
     const rendered = vi.fn(() => 'stable')
     const host = defineComponent({
-      props: { unused: Boolean },
       setup() {
-        const render = new SlotDesign().render()
-        return (): VNode => h(render)
+        return new SlotDesign().render()
       }
     })
     const container = mountApplication(createApp({
       components: { SlotHost: host },
-      setup: () => ({ unused, rendered }),
-      template: '<SlotHost :unused="unused"><span>{{ rendered() }}</span></SlotHost>'
+      setup: () => ({ unrelated, rendered }),
+      template: '<div><p>{{ unrelated }}</p><SlotHost><span>{{ rendered() }}</span></SlotHost></div>'
     }))
 
     expect(rendered).toHaveBeenCalledTimes(1)
 
     for (const value of [true, false, true]) {
-      unused.value = value
+      unrelated.value = value
       await nextTick()
-      expect(container.textContent).toBe('stable')
+      expect(container.querySelector('main')?.textContent).toBe('stable')
     }
 
     expect(rendered).toHaveBeenCalledTimes(1)

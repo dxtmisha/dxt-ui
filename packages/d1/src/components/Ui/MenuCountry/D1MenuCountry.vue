@@ -60,10 +60,7 @@ const design = new MenuCountryDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<MenuCountrySlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

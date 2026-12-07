@@ -52,10 +52,7 @@ const design = new CarouselItemDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<CarouselItemSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

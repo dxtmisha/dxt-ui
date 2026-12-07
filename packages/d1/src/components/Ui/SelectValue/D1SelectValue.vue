@@ -50,10 +50,7 @@ const design = new SelectValueDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<SelectValueSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

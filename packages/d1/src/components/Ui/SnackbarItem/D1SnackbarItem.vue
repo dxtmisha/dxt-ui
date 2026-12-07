@@ -82,10 +82,7 @@ const design = new SnackbarItemDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<SnackbarItemSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

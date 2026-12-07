@@ -50,10 +50,7 @@ const design = new BlockDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<BlockSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

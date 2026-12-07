@@ -50,10 +50,7 @@ const design = new PageDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<PageSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -45,10 +45,7 @@ const design = new FormDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<FormSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -46,10 +46,7 @@
 
 // :component.once const render = design.render()
 
+// :component.once defineRender(render)
 // :component.once defineSlots<ComponentSlots>()
 // :component.once defineExpose(design.expose())
 </script>
-
-<!-- :component.once <template> -->
-<!-- :component.once   <render/> -->
-<!-- :component.once </template> -->

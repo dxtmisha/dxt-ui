@@ -52,10 +52,7 @@ const design = new CollageDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<CollageSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -61,10 +61,7 @@ const design = new ActionSheetDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<ActionSheetSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -54,10 +54,7 @@ const design = new TooltipDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<TooltipSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

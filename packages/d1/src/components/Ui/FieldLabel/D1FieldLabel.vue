@@ -52,10 +52,7 @@ const design = new FieldLabelDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<FieldLabelSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

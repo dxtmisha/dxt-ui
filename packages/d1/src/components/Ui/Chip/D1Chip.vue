@@ -69,10 +69,7 @@ const design = new ChipDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<ChipSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

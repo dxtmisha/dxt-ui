@@ -1,5 +1,6 @@
 import { mergeConfig } from 'vite'
 import mdx from '@mdx-js/rollup'
+import DefineRender from '@vue-macros/define-render/vite'
 
 import { viteBasicFunction } from './viteBasicFunction.config.js'
 import { vitePluginComponents } from '../functions/vitePluginComponents.js'
@@ -36,6 +37,7 @@ export const viteComponents = mergeConfig(
   }),
   {
     plugins: [
+      DefineRender(),
       mdx({
         exclude: [/\?raw$/, /media\/templates/]
       }),

@@ -45,10 +45,7 @@ const design = new FieldCounterDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<FieldCounterSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

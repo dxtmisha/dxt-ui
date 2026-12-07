@@ -76,10 +76,7 @@ const design = new NavigationItemDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<NavigationItemSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

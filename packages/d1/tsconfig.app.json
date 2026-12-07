@@ -5,7 +5,8 @@
     "types": [
       "vite/client",
       "@types/mdx",
-      "@dxtmisha/constructor"
+      "@dxtmisha/constructor",
+      "@vue-macros/define-render/macros-global"
     ]
   },
   "include": [

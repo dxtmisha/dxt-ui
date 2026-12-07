@@ -65,10 +65,7 @@ const design = new RadioDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<RadioSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

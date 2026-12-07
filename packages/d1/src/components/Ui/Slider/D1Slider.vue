@@ -55,10 +55,7 @@ const design = new SliderDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<SliderSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

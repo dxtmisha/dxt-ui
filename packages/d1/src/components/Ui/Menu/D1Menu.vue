@@ -62,10 +62,7 @@ const design = new MenuDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<MenuSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

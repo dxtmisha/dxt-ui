@@ -54,10 +54,7 @@ const design = new InputPhoneDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<InputPhoneSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

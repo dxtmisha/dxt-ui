@@ -58,10 +58,7 @@ const design = new SliderFieldDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<SliderFieldSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

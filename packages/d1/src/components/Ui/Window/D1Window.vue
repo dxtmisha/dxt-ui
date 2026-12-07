@@ -83,10 +83,7 @@ const design = new WindowDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<WindowSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

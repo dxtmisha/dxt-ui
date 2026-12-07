@@ -52,10 +52,7 @@ const design = new TextareaDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<TextareaSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

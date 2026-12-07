@@ -59,10 +59,7 @@ const design = new CollageItemDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<CollageItemSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

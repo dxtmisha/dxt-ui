@@ -53,10 +53,7 @@ const design = new SegmentControlDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<SegmentControlSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

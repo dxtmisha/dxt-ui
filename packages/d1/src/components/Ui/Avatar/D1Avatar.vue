@@ -59,10 +59,7 @@ const design = new AvatarDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<AvatarSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

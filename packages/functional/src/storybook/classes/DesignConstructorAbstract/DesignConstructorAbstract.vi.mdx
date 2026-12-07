@@ -75,9 +75,9 @@ const Example = /*#__PURE__*/ defineComponent({
 
 `render(): () => VNode | VNode[] | undefined`
 
-Đăng ký theo dõi thay slot, tắt kế thừa thuộc tính tự động (`inheritAttrs = false`) và trả hàm kết xuất qua `initRender()`.
+Trả về hàm kết xuất ủy quyền xây dựng cây VNode cho `initRender()`.
 
-**Trả về:** `() => VNode | VNode[] | undefined` — Hàm kết xuất cho `setup()` của Vue hoặc gắn kết thành phần hàm.
+**Trả về:** `() => VNode | VNode[] | undefined` — Hàm kết xuất cho `setup()` hoặc `defineRender()` của Vue.
 
 ```typescript
 const render = /*#__PURE__*/ design.render()

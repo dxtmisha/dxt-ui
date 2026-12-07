@@ -54,10 +54,7 @@ const design = new ListMenuDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<ListMenuSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

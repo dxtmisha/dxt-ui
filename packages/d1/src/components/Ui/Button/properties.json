@@ -26,7 +26,6 @@
     "palette-background": "{sys.palette.primary}",
     "background-opacity": "{sys.opacity.primary.high}",
     "box-shadow": "{sys.shadow.md}",
-    "backdrop-filter": "{sys.blur.md}",
     "active": {
       "box-shadow": "{sys.shadow.lg}"
     },
@@ -56,7 +55,6 @@
     "color-opacity": "{sys.opacity.surface.high}",
     "palette-background": "{sys.palette.primary}",
     "background-opacity": "{sys.opacity.overlay}",
-    "backdrop-filter": "{sys.blur.sm}",
     "selected": {
       "color": "{sys.palette.primaryVariant}",
       "palette-background": "{sys.palette.primaryVariant}"
@@ -154,6 +152,9 @@
   },
   "~roundedFull": {
     "border-radius": "{sys.rounded.full}"
+  },
+  "~blur": {
+    "backdrop-filter": "{sys.blur.md}"
   },
   "~hasLabelMinWidth": {
     "#label": {

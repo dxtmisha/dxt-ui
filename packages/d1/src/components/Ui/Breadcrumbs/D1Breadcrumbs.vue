@@ -50,10 +50,7 @@ const design = new BreadcrumbsDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<BreadcrumbsSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

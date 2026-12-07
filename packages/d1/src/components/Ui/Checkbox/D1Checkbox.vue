@@ -65,10 +65,7 @@ const design = new CheckboxDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<CheckboxSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

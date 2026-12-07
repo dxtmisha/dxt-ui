@@ -54,10 +54,7 @@ const design = new SelectDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<SelectSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

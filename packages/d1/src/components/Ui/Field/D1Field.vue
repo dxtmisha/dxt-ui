@@ -96,10 +96,7 @@ const design = new FieldDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<FieldSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -52,10 +52,7 @@ const design = new InputCodeItemDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<InputCodeItemSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

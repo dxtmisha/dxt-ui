@@ -1,6 +1,7 @@
 import type { StorybookConfig } from '@storybook/vue3-vite'
 
 import { mergeConfig } from 'vite'
+import DefineRender from '@vue-macros/define-render/vite'
 import { dirname } from 'path'
 
 import { fileURLToPath } from 'url'
@@ -80,6 +81,7 @@ const config: StorybookConfig = {
   async viteFinal(config) {
     return mergeConfig(config, {
       base: '/dxt-ui/',
+      plugins: [DefineRender()],
       build: {
         sourcemap: false
       }

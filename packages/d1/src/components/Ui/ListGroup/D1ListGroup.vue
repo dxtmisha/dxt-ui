@@ -52,10 +52,7 @@ const design = new ListGroupDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<ListGroupSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

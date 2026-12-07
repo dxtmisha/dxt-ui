@@ -48,10 +48,7 @@ const design = new ProgressBarDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<ProgressBarSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -47,10 +47,7 @@ const design = new TextDescriptionDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<TextDescriptionSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

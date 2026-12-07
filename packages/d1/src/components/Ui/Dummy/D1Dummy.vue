@@ -48,10 +48,7 @@ const design = new DummyDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<DummySlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

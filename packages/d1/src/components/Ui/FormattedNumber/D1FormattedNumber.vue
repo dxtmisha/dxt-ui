@@ -45,10 +45,7 @@ const design = new FormattedNumberDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<FormattedNumberSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

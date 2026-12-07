@@ -53,10 +53,7 @@ const design = new AccordionDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<AccordionSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

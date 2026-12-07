@@ -60,10 +60,7 @@ const design = new BarsDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<BarsSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -60,10 +60,7 @@ const design = new MenuLanguageDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<MenuLanguageSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

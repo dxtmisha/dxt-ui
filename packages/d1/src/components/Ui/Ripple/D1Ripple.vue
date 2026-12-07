@@ -45,10 +45,7 @@ const design = new RippleDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<RippleSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

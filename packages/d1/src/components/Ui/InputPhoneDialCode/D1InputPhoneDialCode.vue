@@ -64,10 +64,7 @@ const design = new InputPhoneDialCodeDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<InputPhoneDialCodeSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

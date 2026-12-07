@@ -45,10 +45,7 @@ const design = new SelectableAreaDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<SelectableAreaSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -52,10 +52,7 @@ const design = new TabsDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<TabsSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -52,10 +52,7 @@ const design = new ImageDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<ImageSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

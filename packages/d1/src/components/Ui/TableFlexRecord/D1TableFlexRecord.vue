@@ -54,10 +54,7 @@ const design = new TableFlexRecordDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<TableFlexRecordSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

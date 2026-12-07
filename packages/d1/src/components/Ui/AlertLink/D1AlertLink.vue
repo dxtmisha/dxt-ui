@@ -46,10 +46,7 @@ const design = new AlertLinkDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<AlertLinkSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -45,10 +45,7 @@ const design = new AreaDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<AreaSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

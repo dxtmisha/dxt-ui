@@ -70,10 +70,7 @@ const design = new TableHeaderItemDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<TableHeaderItemSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

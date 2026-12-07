@@ -49,10 +49,7 @@ const design = new MotionTransformDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<MotionTransformSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

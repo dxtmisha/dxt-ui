@@ -61,10 +61,7 @@ const design = new DialogDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<DialogSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

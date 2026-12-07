@@ -45,10 +45,7 @@ const design = new SkeletonDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<SkeletonSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

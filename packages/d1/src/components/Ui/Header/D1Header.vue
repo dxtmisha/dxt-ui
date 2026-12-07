@@ -52,10 +52,7 @@ const design = new HeaderDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<HeaderSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

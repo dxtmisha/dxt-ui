@@ -59,10 +59,7 @@ const design = new ListDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<ListSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -72,10 +72,7 @@ const design = new IconDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<IconSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

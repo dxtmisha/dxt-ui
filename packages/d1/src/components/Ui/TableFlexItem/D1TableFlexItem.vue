@@ -55,10 +55,7 @@ const design = new TableFlexItemDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<TableFlexItemSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

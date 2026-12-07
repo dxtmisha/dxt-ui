@@ -45,10 +45,7 @@ const design = new DraggableWrapperDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<DraggableWrapperSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

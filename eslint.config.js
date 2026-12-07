@@ -34,6 +34,9 @@ export default tseslint.config(
   {
     files: ['**/*.vue'],
     languageOptions: {
+      globals: {
+        defineRender: 'readonly'
+      },
       parserOptions: {
         parser: tseslint.parser
       }

@@ -56,10 +56,7 @@ const design = new InputFileDropzoneDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<InputFileDropzoneSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

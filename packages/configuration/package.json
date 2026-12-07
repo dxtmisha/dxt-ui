@@ -121,12 +121,14 @@
   "optionalDependencies": {
     "@vitejs/plugin-react": ">=6.3.1",
     "@vitejs/plugin-vue": ">=6.1.1",
+    "@vue-macros/define-render": ">=3.1.4",
     "@vue/tsconfig": ">=0.9.1",
     "purgecss": ">=9.1.0"
   },
   "peerDependencies": {
     "@vitejs/plugin-react": ">=6.3.1",
     "@vitejs/plugin-vue": ">=6.1.1",
+    "@vue-macros/define-render": ">=3.1.4",
     "@vue/tsconfig": ">=0.9.1",
     "purgecss": ">=9.1.0",
     "rollup": ">=4.70.0"
@@ -136,6 +138,9 @@
       "optional": true
     },
     "@vitejs/plugin-vue": {
+      "optional": true
+    },
+    "@vue-macros/define-render": {
       "optional": true
     },
     "@vue/tsconfig": {

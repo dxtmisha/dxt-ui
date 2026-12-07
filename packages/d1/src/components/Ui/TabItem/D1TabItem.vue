@@ -65,10 +65,7 @@ const design = new TabItemDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<TabItemSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

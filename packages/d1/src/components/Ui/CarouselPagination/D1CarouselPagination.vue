@@ -55,10 +55,7 @@ const design = new CarouselPaginationDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<CarouselPaginationSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

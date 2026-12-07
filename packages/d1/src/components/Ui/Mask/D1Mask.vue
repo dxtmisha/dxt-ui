@@ -50,10 +50,7 @@ const design = new MaskDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<MaskSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

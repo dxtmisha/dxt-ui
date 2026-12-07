@@ -52,10 +52,7 @@ const design = new AnchorDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<AnchorSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -52,10 +52,7 @@ const design = new InputSocialDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<InputSocialSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

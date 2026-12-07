@@ -73,10 +73,7 @@ const design = new AlertDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<AlertSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -50,10 +50,7 @@ const design = new GroupDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<GroupSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -52,10 +52,7 @@ const design = new ScrollbarDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<ScrollbarSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -45,10 +45,7 @@ const design = new ClientOnlyDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<ClientOnlySlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -73,10 +73,7 @@ const design = new InputImageDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<InputImageSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

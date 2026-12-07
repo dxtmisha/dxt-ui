@@ -48,10 +48,7 @@ const design = new DividerDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<DividerSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

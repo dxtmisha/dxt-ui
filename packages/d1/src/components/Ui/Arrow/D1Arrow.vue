@@ -48,10 +48,7 @@ const design = new ArrowDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<ArrowSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

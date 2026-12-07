@@ -3,7 +3,6 @@ import {
   type ComputedRef,
   normalizeClass,
   normalizeStyle,
-  onBeforeUpdate,
   renderSlot,
   shallowRef,
   type Slots,
@@ -11,7 +10,7 @@ import {
   useSlots,
   type VNode
 } from 'vue'
-import { isDifferent, isFilled, isFunction } from '@dxtmisha/functional-basic'
+import { isFilled, isFunction } from '@dxtmisha/functional-basic'
 
 import { DesignComponents } from './DesignComponents'
 import { DesignName } from './DesignName'
@@ -139,31 +138,13 @@ export abstract class DesignConstructorAbstract<
   }
 
   /**
-   * Registers slot-change tracking, disables automatic attribute inheritance (`inheritAttrs = false`), and returns a function delegating rendering to `initRender()`.
+   * Returns a render function delegating VNode tree construction to `initRender()`.
    *
-   * Регистрирует отслеживание замены слотов, отключает автоматическое наследование атрибутов (`inheritAttrs = false`) и возвращает функцию, делегирующую рендеринг `initRender()`.
-   * @returns Render function for Vue setup or functional component mounting. / Функция рендеринга для `setup()` Vue или монтирования функционального компонента.
+   * Возвращает функцию рендеринга, делегирующую построение дерева VNode методу `initRender()`.
+   * @returns Render function for Vue `setup()` or `defineRender()`. / Функция рендеринга для `setup()` или `defineRender()` Vue.
    */
   render(): () => VNode | VNode[] | undefined {
-    const slotsState = shallowRef<Record<string, unknown>>({
-      ...this.slots
-    })
-
-    onBeforeUpdate(() => {
-      if (isDifferent(this.slots ?? {}, slotsState.value)) {
-        slotsState.value = { ...this.slots }
-      }
-    })
-
-    const item = () => {
-      // Track slot changes in the render effect / Отслеживаем изменения слотов в эффекте рендеринга
-      void slotsState.value
-      return this.initRender()
-    }
-
-    item.inheritAttrs = false
-
-    return item
+    return () => this.initRender()
   }
 
   /**

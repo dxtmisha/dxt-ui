@@ -48,10 +48,7 @@ const design = new HorizontalScrollDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<HorizontalScrollSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

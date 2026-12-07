@@ -50,10 +50,7 @@ const design = new SectionDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<SectionSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

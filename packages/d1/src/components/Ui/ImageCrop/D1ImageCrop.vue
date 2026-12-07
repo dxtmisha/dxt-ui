@@ -56,10 +56,7 @@ const design = new ImageCropDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<ImageCropSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

@@ -57,10 +57,7 @@ const design = new SnackbarDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<SnackbarSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

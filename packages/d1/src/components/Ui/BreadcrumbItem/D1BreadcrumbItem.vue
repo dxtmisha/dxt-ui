@@ -53,10 +53,7 @@ const design = new BreadcrumbItemDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<BreadcrumbItemSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

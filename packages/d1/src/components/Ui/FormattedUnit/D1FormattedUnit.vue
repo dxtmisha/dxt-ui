@@ -45,10 +45,7 @@ const design = new FormattedUnitDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<FormattedUnitSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

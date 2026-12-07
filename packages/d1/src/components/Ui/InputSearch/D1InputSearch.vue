@@ -50,10 +50,7 @@ const design = new InputSearchDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<InputSearchSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

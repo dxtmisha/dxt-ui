@@ -56,10 +56,7 @@ const design = new PageAreaDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<PageAreaSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

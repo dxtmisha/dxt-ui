@@ -50,10 +50,7 @@ const design = new BulletDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<BulletSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>

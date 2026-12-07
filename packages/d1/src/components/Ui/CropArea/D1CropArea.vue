@@ -51,10 +51,7 @@ const design = new CropAreaDesign(
 
 const render = design.render()
 
+defineRender(render)
 defineSlots<CropAreaSlots>()
 defineExpose(design.expose())
 </script>
-
-<template>
-  <render/>
-</template>
