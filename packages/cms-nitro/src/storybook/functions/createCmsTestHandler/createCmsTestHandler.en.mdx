@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-nitro/Functions/createCmsTestHandler - CMS Test API Handler'/>
+
+# `createCmsTestHandler`
+
+Creates a Nitro / H3 route handler for the CMS plugin test endpoint (`GET /test`). Normalizes `basePath` via `resolveCmsBasePath` and wraps the response payload in the standard `CmsApiResponse<CmsNitroTestData>` envelope using `executeCmsApi` from `@dxtmisha/cms-api`.
+
+**Parameters:**
+- `options?: CmsNitroBasePathConfig` — Optional handler configuration:
+  - `basePath?: string | null` — Base URL path prefix returned in `data.basePath` (defaults to `'/api/cms'`; `'/'` resolves to `'/'`).
+
+**Returns:** `EventHandlerWithFetch<EventHandlerRequest, Promise<CmsApiResponse<CmsNitroTestData>>>` — H3 event handler returning a standard `CmsApiResponse` with:
+- `status: 'success'` — Semantic response status.
+- `data: CmsNitroTestData` — Test response payload:
+  - `message: string` — Status message (`'CMS Nitro plugin API works!'`).
+  - `basePath: string` — Resolved display base path prefix.
+  - `timestamp: string` — ISO 8601 generation timestamp.
+
+## Examples
+
+```typescript
+import { createCmsTestHandler } from '@dxtmisha/cms-nitro'
+
+const handler = createCmsTestHandler({ basePath: '/api/cms' })
+
+// Fetch-compatible call
+const response = await handler.fetch('https://example.com/api/cms/test')
+const json = await response.json()
+// { status: 'success', data: { message: 'CMS Nitro plugin API works!', basePath: '/api/cms', timestamp: '...' } }
+```

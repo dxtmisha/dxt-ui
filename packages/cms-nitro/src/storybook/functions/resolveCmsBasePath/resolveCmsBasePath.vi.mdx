@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-nitro/Functions/resolveCmsBasePath - Chuẩn hóa đường dẫn gốc CMS'/>
+
+# `resolveCmsBasePath`
+
+Chuẩn hóa tiền tố đường dẫn URL gốc cho các route API của CMS. Đảm bảo **định dạng tiền tố nhất quán với một dấu gạch chéo đầu**, loại bỏ các dấu gạch chéo dư ở đầu và cuối, đồng thời trả về chuỗi rỗng cho đường dẫn gốc (`/`) để khi ghép chuỗi như `` `${basePath}/test` `` hoặc `` `${basePath}/**` `` không tạo ra dấu gạch chéo kép.
+
+## Cách thức hoạt động
+
+- **Giá trị mặc định**: Nếu `basePath` là `undefined`, `null`, không phải chuỗi hoặc chỉ chứa khoảng trắng, hàm trả về `'/api/cms'`.
+- **Chuẩn hóa dấu gạch chéo tuyến tính**: Tách chuỗi theo `'/'` và lọc bỏ các phân đoạn rỗng (`trimmed.split('/').filter(Boolean)`) trong $O(n)$ không dùng biểu thức chính quy, loại bỏ các dấu gạch chéo lặp và ở hai đầu (`///api//cms///` -> `'/api/cms'`).
+- **Xử lý gốc**: Khi chuỗi đầu vào chỉ gồm các dấu gạch chéo (`'/'`, `'///'`), hàm trả về `''` (chuỗi rỗng) để mẫu như `${basePath}/**` trở thành `'/**'`.
+
+**Tham số:**
+- `basePath?: string | null` — Tiền tố đường dẫn URL gốc cần chuẩn hóa (mặc định dùng `'/api/cms'` khi bỏ trống, `null` hoặc chỉ có khoảng trắng).
+
+**Trả về:** `string` — Tiền tố đường dẫn đã chuẩn hóa bắt đầu bằng `'/'` và không có dấu gạch chéo ở cuối, hoặc `''` khi biểu diễn đường dẫn gốc `'/'`.
+
+## Ví dụ
+
+```typescript
+import { resolveCmsBasePath } from '@dxtmisha/cms-nitro'
+
+// Giá trị mặc định
+resolveCmsBasePath() // '/api/cms'
+resolveCmsBasePath(null) // '/api/cms'
+resolveCmsBasePath('   ') // '/api/cms'
+
+// Chuẩn hóa dấu gạch chéo đầu và cuối
+resolveCmsBasePath('/api/cms/') // '/api/cms'
+resolveCmsBasePath('  custom/cms///  ') // '/custom/cms'
+resolveCmsBasePath('///v1/cms///') // '/v1/cms'
+
+// Đường dẫn gốc để ghép route an toàn
+resolveCmsBasePath('/') // ''
+```

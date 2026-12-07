@@ -1,0 +1,47 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-nitro/Classes/CmsNitroRouter - CMS H3 Router Builder'/>
+
+# CmsNitroRouter Class
+
+The `CmsNitroRouter` class is a **Server Router Builder** in `@dxtmisha/cms-nitro` extending `CmsNitroBasePathAbstract`. It registers CMS API handlers on an internal `H3` sub-application (`app`), mounts it onto a root `H3` router (`router`) under the normalized `basePath`, and exposes an idempotent `init()` lifecycle.
+
+## Key Features
+
+- **Extends `CmsNitroBasePathAbstract`** — inherits `getBasePath()` and `getDisplayBasePath()` with consistent slash normalization.
+- **Sub-Application Mounting** — registers relative routes (`/test`) on `app` and mounts them at `basePath` on `router` via `H3.mount(...)`.
+- **Idempotent Initialization** — calling `init()` multiple times returns the configured `H3` router without duplicating routes.
+- **Extensible Protected Hooks** — subclasses can override `registerRoutes()` and `mountRouter()` with fluent `return this` chaining.
+
+## Constructor
+
+```typescript
+new CmsNitroRouter(options?: CmsNitroRuntimeConfig)
+```
+
+- `options?: CmsNitroRuntimeConfig` — Router configuration with an optional `basePath?: string | null` prefix (defaults to `'/api/cms'`).
+
+## Methods
+
+### State & Getters
+
+- `isInitialized(): boolean` — Returns `true` if `init()` has already registered routes and mounted the sub-application.
+- `getApp(): H3` — Returns the internal CMS `H3` sub-application before mounting.
+- `getBasePath(): string` — Returns the normalized base URL path prefix (`''` for root `'/'`).
+- `getDisplayBasePath(): string` — Returns the display base URL path (`'/'` for root `'/'`).
+- `getRouter(): H3` — Returns the root `H3` router instance.
+
+### Initialization
+
+#### `init`
+
+Registers CMS API routes on `app`, mounts `app` onto `router` under `basePath`, and returns the root `H3` router. Subsequent calls return the already initialized router without re-mounting routes.
+
+**Returns:** `H3` — Configured root `H3` router instance.
+
+```typescript
+import { CmsNitroRouter } from '@dxtmisha/cms-nitro'
+
+const router = new CmsNitroRouter({ basePath: '/api/cms' }).init()
+const response = await router.request('/api/cms/test', { method: 'GET' })
+```

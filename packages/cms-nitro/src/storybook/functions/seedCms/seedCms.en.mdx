@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-nitro/Functions/seedCms - CMS Database Connection & Seeding'/>
+
+# `seedCms`
+
+Configures the CMS database connection string when provided and seeds the default CMS permissions and roles via `@dxtmisha/cms-api`.
+
+## How it works
+
+- **Connection Setup**: Checks `options.connectionString` (must be a non-empty string after trimming) and passes the trimmed value to `setCmsDbConnectionString(...)` from `useCmsDb()`.
+- **Database Seeding**: Calls `seedCmsDatabase(getCmsDb())` and returns the created or existing permissions and roles lists.
+
+**Parameters:**
+- `options?: CmsNitroOptions` — Optional CMS configuration containing `connectionString?: string`.
+
+**Returns:** `Promise<CmsNitroInitResult>` — Lists of seeded `permissions` and `roles`.
+
+## Examples
+
+```typescript
+import { seedCms } from '@dxtmisha/cms-nitro'
+
+const result = await seedCms({
+  connectionString: process.env.DATABASE_URL
+})
+```

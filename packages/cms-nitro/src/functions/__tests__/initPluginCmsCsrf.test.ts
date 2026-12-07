@@ -73,4 +73,27 @@ describe('Nitro CSRF middleware & plugin', () => {
     })
     expect(() => requestCallbacks[0]?.(badEvent)).toThrow()
   })
+
+  it('initPluginCmsCsrf safely ignores nitro instances without hooks and supports default options', () => {
+    expect(() => initPluginCmsCsrf({})).not.toThrow()
+
+    const requestCallbacks: Array<(event: HTTPEvent) => void | Promise<void>> = []
+    const mockNitro = {
+      hooks: {
+        hook: vi.fn((name: string, callback: (event: HTTPEvent) => void | Promise<void>) => {
+          if (name === 'request') {
+            requestCallbacks.push(callback)
+          }
+        })
+      }
+    }
+
+    initPluginCmsCsrf(mockNitro as never)
+
+    const sameHostEvent = mockEvent('https://api.example.com/api/posts', {
+      method: 'POST',
+      headers: { Origin: 'https://api.example.com' }
+    })
+    expect(() => requestCallbacks[0]?.(sameHostEvent)).not.toThrow()
+  })
 })

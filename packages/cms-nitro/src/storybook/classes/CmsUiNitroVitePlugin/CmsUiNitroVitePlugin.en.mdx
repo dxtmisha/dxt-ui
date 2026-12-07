@@ -1,0 +1,63 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-nitro/Classes/CmsUiNitroVitePlugin - CMS Nitro Vite Plugin'/>
+
+# CmsUiNitroVitePlugin Class
+
+The `CmsUiNitroVitePlugin` class is a **Vite / Nitro Build Integration Class** in `@dxtmisha/cms-nitro` extending `CmsNitroBasePathAbstract`. It produces a Vite plugin descriptor with an integrated `nitro.setup` module hook that populates `runtimeConfig.cms`, registers the single catch-all `@dxtmisha/cms-nitro/handler` route, and registers the `@dxtmisha/cms-nitro/plugin` runtime plugin without string code generation.
+
+## Key Features
+
+- **Extends `CmsNitroBasePathAbstract`** — inherits `getBasePath()` and `getDisplayBasePath()` normalization.
+- **Zero String Codegen** — mounts the compiled package subpath `@dxtmisha/cms-nitro/handler` directly on `${basePath}/**` and registers `@dxtmisha/cms-nitro/plugin` in `nitro.options.plugins` (can be disabled via `plugin: false`).
+- **Non-Destructive `runtimeConfig.cms` Merge** — preserves existing fields in `runtimeConfig.cms` while setting `basePath` and optional `csrf` / `connectionString`.
+- **Idempotent Registration** — prevents duplicate catch-all handler and runtime plugin entries if `setup(nitro)` runs more than once.
+
+## Constructor
+
+```typescript
+new CmsUiNitroVitePlugin(options?: CmsNitroVitePluginOptions)
+```
+
+- `options?: CmsNitroVitePluginOptions` — Plugin configuration:
+  - `basePath?: string | null` — Optional base URL path prefix (defaults to `'/api/cms'`).
+  - `csrf?: boolean | CmsNitroCsrfOptions` — Optional CSRF protection configuration passed via `runtimeConfig.cms`.
+  - `connectionString?: string` — Optional PostgreSQL connection string (prefer `DATABASE_URL` or `NITRO_CMS_CONNECTION_STRING` at runtime).
+  - `plugin?: boolean` — Whether to auto-register `@dxtmisha/cms-nitro/plugin` (defaults to `true`).
+
+## Methods
+
+### Getters
+
+- `getBasePath(): string` — Returns the normalized base URL path prefix (`''` for root `'/'`).
+- `getDisplayBasePath(): string` — Returns the display base URL path (`'/'` for root `'/'`).
+
+### Plugin Lifecycle
+
+#### `init`
+
+Builds and returns the Vite plugin descriptor (`name: 'cms-ui-nitro-vite-plugin'`) containing the integrated `nitro.setup` hook.
+
+**Returns:** `CmsNitroVitePlugin` — Vite plugin object ready for `vite.config.ts`.
+
+```typescript
+import { CmsUiNitroVitePlugin } from '@dxtmisha/cms-nitro'
+
+const vitePlugin = new CmsUiNitroVitePlugin({ basePath: '/api/cms' }).init()
+```
+
+#### `setup`
+
+Configures `nitro.options.runtimeConfig.cms`, registers `{ route: `${basePath}/**`, handler: '@dxtmisha/cms-nitro/handler' }` in `nitro.options.handlers`, and registers `'@dxtmisha/cms-nitro/plugin'` in `nitro.options.plugins` (unless `plugin: false`).
+
+**Parameters:**
+- `nitro: Nitro` — Nitro build instance.
+
+**Returns:** `this` — Current `CmsUiNitroVitePlugin` instance for chaining.
+
+```typescript
+import { CmsUiNitroVitePlugin } from '@dxtmisha/cms-nitro'
+
+const plugin = new CmsUiNitroVitePlugin({ basePath: '/cms' })
+plugin.setup(nitro)
+```

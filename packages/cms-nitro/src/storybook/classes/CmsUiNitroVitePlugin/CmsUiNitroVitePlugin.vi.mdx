@@ -1,0 +1,63 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-nitro/Classes/CmsUiNitroVitePlugin - Plugin Vite CMS cho Nitro'/>
+
+# Lớp CmsUiNitroVitePlugin
+
+Lớp `CmsUiNitroVitePlugin` là **lớp tích hợp build Vite / Nitro** trong `@dxtmisha/cms-nitro`, kế thừa `CmsNitroBasePathAbstract`. Lớp tạo đối tượng plugin Vite kèm hook `nitro.setup` để cấu hình `runtimeConfig.cms`, đăng ký trình xử lý catch-all duy nhất `@dxtmisha/cms-nitro/handler` và đăng ký runtime plugin `@dxtmisha/cms-nitro/plugin` mà không cần sinh mã dạng chuỗi.
+
+## Tính năng chính
+
+- **Kế thừa `CmsNitroBasePathAbstract`** — thừa hưởng chuẩn hóa và các getter `getBasePath()` và `getDisplayBasePath()`.
+- **Không sinh mã chuỗi** — gắn trực tiếp đường dẫn xuất `@dxtmisha/cms-nitro/handler` vào route `${basePath}/**` và thêm `@dxtmisha/cms-nitro/plugin` vào `nitro.options.plugins` (tắt bằng `plugin: false`).
+- **Hợp nhất an toàn `runtimeConfig.cms`** — giữ nguyên các trường hiện có trong `runtimeConfig.cms` khi cập nhật `basePath` và tùy chọn `csrf` / `connectionString`.
+- **Đăng ký lũy đẳng** — tránh thêm trùng lặp handler và runtime plugin nếu `setup(nitro)` được gọi nhiều lần.
+
+## Hàm khởi tạo
+
+```typescript
+new CmsUiNitroVitePlugin(options?: CmsNitroVitePluginOptions)
+```
+
+- `options?: CmsNitroVitePluginOptions` — Cấu hình plugin:
+  - `basePath?: string | null` — Tiền tố đường dẫn URL tùy chọn (mặc định là `'/api/cms'`).
+  - `csrf?: boolean | CmsNitroCsrfOptions` — Cấu hình bảo vệ CSRF tùy chọn truyền qua `runtimeConfig.cms`.
+  - `connectionString?: string` — Chuỗi kết nối PostgreSQL tùy chọn (nên dùng `DATABASE_URL` hoặc `NITRO_CMS_CONNECTION_STRING` khi chạy).
+  - `plugin?: boolean` — Tự động đăng ký `@dxtmisha/cms-nitro/plugin` (mặc định là `true`).
+
+## Phương thức
+
+### Getter
+
+- `getBasePath(): string` — Trả về tiền tố đường dẫn URL đã chuẩn hóa (`''` cho gốc `'/'`).
+- `getDisplayBasePath(): string` — Trả về đường dẫn hiển thị (`'/'` cho gốc `'/'`).
+
+### Vòng đời Plugin
+
+#### `init`
+
+Tạo và trả về đối tượng mô tả plugin Vite (`name: 'cms-ui-nitro-vite-plugin'`) kèm hook `nitro.setup` tích hợp.
+
+**Trả về:** `CmsNitroVitePlugin` — Đối tượng plugin Vite sẵn sàng cho `vite.config.ts`.
+
+```typescript
+import { CmsUiNitroVitePlugin } from '@dxtmisha/cms-nitro'
+
+const vitePlugin = new CmsUiNitroVitePlugin({ basePath: '/api/cms' }).init()
+```
+
+#### `setup`
+
+Cấu hình `nitro.options.runtimeConfig.cms`, đăng ký `{ route: `${basePath}/**`, handler: '@dxtmisha/cms-nitro/handler' }` vào `nitro.options.handlers` và thêm `'@dxtmisha/cms-nitro/plugin'` vào `nitro.options.plugins` (trừ khi `plugin: false`).
+
+**Tham số:**
+- `nitro: Nitro` — Thực thể build Nitro.
+
+**Trả về:** `this` — Thực thể `CmsUiNitroVitePlugin` hiện tại để nối chuỗi.
+
+```typescript
+import { CmsUiNitroVitePlugin } from '@dxtmisha/cms-nitro'
+
+const plugin = new CmsUiNitroVitePlugin({ basePath: '/cms' })
+plugin.setup(nitro)
+```

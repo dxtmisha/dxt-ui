@@ -1,0 +1,73 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-nitro/Classes/CmsNitroCsrf - Nitro CSRF Protection Guard'/>
+
+# `CmsNitroCsrf` Class
+
+The `CmsNitroCsrf` class is a static **HTTP Security Guard** in `@dxtmisha/cms-nitro` that protects Nitro / H3 state-changing endpoints (`POST`, `PUT`, `PATCH`, `DELETE`) by verifying `Origin`, `Referer`, and `Sec-Fetch-Site` request headers.
+
+## Key Features
+
+- **Safe Method Bypass** — automatically allows read-only methods (`GET`, `HEAD`, `OPTIONS`) via `isSafeMethod()`.
+- **Flexible Origin Validation** — validates incoming requests against an explicit `allowedOrigins` whitelist or the target `X-Forwarded-Host` / `Host` header.
+- **Browser Metadata Protection** — blocks `Sec-Fetch-Site: cross-site` requests when enabled and rejects non-HTTP schemes or `'null'` origins.
+- **Path Filtering** — supports `includePaths` and `excludePaths` rules using prefix strings (trailing slashes normalized) or `RegExp` patterns (with stateful `lastIndex` reset).
+- **Standardized Errors** — logs violations to `ErrorCenter` under `CMS_NITRO_ERROR_GROUP` (`'cms-nitro'`) and throws an HTTP `403` `HTTPError` compatible with `CmsApiErrorResponse`.
+
+## Methods
+
+### Verification Methods
+
+#### `CmsNitroCsrf.isSafeMethod`
+
+Checks whether an HTTP method is safe (read-only) and exempt from CSRF verification.
+
+**Parameters:**
+- `method?: string` — HTTP request method.
+
+**Returns:** `boolean` — `true` for `GET`, `HEAD`, or `OPTIONS`.
+
+```typescript
+import { CmsNitroCsrf } from '@dxtmisha/cms-nitro'
+
+CmsNitroCsrf.isSafeMethod('get') // true
+CmsNitroCsrf.isSafeMethod('POST') // false
+```
+
+#### `CmsNitroCsrf.isValid`
+
+Evaluates whether an incoming Nitro `HTTPEvent` or Fetch `Request` passes CSRF verification without throwing.
+
+**Parameters:**
+- `input: HTTPEvent | Request` — Incoming Nitro / H3 event or Web `Request`.
+- `options?: CmsNitroCsrfOptions` — Optional CSRF validation rules (`allowedOrigins`, `allowSameHost`, `checkSecFetchSite`, `includePaths`, `excludePaths`, `message`).
+
+**Returns:** `boolean` — `true` if the request uses a safe method, is excluded by path rules, or originates from a trusted origin.
+
+```typescript
+import { CmsNitroCsrf } from '@dxtmisha/cms-nitro'
+
+const allowed = CmsNitroCsrf.isValid(event, {
+  allowedOrigins: ['https://admin.example.com'],
+  excludePaths: ['/api/webhooks']
+})
+```
+
+#### `CmsNitroCsrf.verify`
+
+Enforces CSRF validation on an incoming Nitro `HTTPEvent` or `Request`. Logs failures via `ErrorCenter` and throws an HTTP `403 Forbidden` `HTTPError`.
+
+**Parameters:**
+- `input: HTTPEvent | Request` — Incoming Nitro / H3 event or Web `Request`.
+- `options?: CmsNitroCsrfOptions` — Optional CSRF validation rules.
+
+**Returns:** `void`
+
+```typescript
+import { CmsNitroCsrf } from '@dxtmisha/cms-nitro'
+
+CmsNitroCsrf.verify(event, {
+  includePaths: ['/api/cms'],
+  message: 'Cross-origin request denied'
+})
+```

@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-nitro/Functions/resolveCmsBasePath - Normalize CMS Base Path'/>
+
+# `resolveCmsBasePath`
+
+Normalizes a base URL path prefix for CMS API routes. Ensures a **consistent, leading-slash-normalized prefix** without trailing slashes or duplicate leading slashes, returning an empty string for root-only paths (`/`) so route concatenation such as `` `${basePath}/test` `` or `` `${basePath}/**` `` never produces double slashes.
+
+## How it works
+
+- **Fallback to default**: If `basePath` is `undefined`, `null`, not a string, or contains only whitespace, returns `'/api/cms'`.
+- **Linear slash normalization**: Splits by `'/'` and filters empty segments (`trimmed.split('/').filter(Boolean)`) in $O(n)$ without regular expressions, collapsing duplicate slashes (`///api//cms///` -> `'/api/cms'`).
+- **Root handling**: When the input consists solely of slashes (`'/'`, `'///'`), returns `''` (empty string) so route patterns like `${basePath}/**` resolve to `'/**'`.
+
+**Parameters:**
+- `basePath?: string | null` — Raw base URL path prefix to normalize (defaults to `'/api/cms'` when omitted, `null`, or blank).
+
+**Returns:** `string` — Normalized path prefix starting with `'/'` and without trailing slashes, or `''` when representing the root path `'/'`.
+
+## Examples
+
+```typescript
+import { resolveCmsBasePath } from '@dxtmisha/cms-nitro'
+
+// Default fallback
+resolveCmsBasePath() // '/api/cms'
+resolveCmsBasePath(null) // '/api/cms'
+resolveCmsBasePath('   ') // '/api/cms'
+
+// Normalization of leading and trailing slashes
+resolveCmsBasePath('/api/cms/') // '/api/cms'
+resolveCmsBasePath('  custom/cms///  ') // '/custom/cms'
+resolveCmsBasePath('///v1/cms///') // '/v1/cms'
+
+// Root path normalization for route concatenation
+resolveCmsBasePath('/') // ''
+```

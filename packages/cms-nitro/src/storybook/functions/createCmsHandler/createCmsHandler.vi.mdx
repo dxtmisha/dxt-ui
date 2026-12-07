@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-nitro/Functions/createCmsHandler - Trình xử lý catch-all CMS Nitro'/>
+
+# `createCmsHandler`
+
+Tạo trình xử lý sự kiện catch-all Nitro khởi tạo lười (lazy), khởi dựng `CmsNitroRouter` ở yêu cầu đầu tiên bằng `useRuntimeConfig().cms` và lưu cache bộ xử lý router trong closure riêng.
+
+## Cách thức hoạt động
+
+- **Khởi tạo lười**: Trì hoãn việc đọc `useRuntimeConfig()` và tạo `CmsNitroRouter` cho đến khi có yêu cầu HTTP đầu tiên, đảm bảo cấu hình runtime của Nitro đã sẵn sàng.
+- **Lưu cache theo closure**: Giữ `cachedBasePath` và `cachedHandler` cục bộ trong closure của hàm (không dùng biến toàn cục cấp module) và tự động dựng lại router nếu `runtimeConfig.cms?.basePath` thay đổi.
+- **Ủy quyền yêu cầu**: Chuyển từng `H3Event` đến `router.handler(event)`, trả về `CmsApiResponse` của CMS hoặc `404` cho đường dẫn/phương thức không khớp.
+
+**Trả về:** `EventHandlerWithFetch<EventHandlerRequest, unknown>` — Trình xử lý sự kiện Nitro / H3 sẵn sàng export từ route catch-all hoặc điểm vào (`src/handler.ts`).
+
+## Ví dụ
+
+```typescript
+import { createCmsHandler } from '@dxtmisha/cms-nitro'
+
+// Export làm trình xử lý route catch-all của Nitro
+export default /* #__PURE__ */ createCmsHandler()
+```

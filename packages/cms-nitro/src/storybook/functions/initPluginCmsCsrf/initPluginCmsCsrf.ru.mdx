@@ -1,0 +1,33 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-nitro/Functions/initPluginCmsCsrf - Хук CSRF-защиты запросов Nitro'/>
+
+# `initPluginCmsCsrf`
+
+Регистрирует хук жизненного цикла `request` в Nitro для автоматической проверки CSRF через `CmsNitroCsrf.verify()` на входящих изменяющих HTTP-запросах.
+
+## Как это работает
+
+- **Подписка на жизненный цикл**: Безопасно подписывается на `nitro.hooks?.hook('request', ...)` с помощью optional chaining.
+- **Проверка каждого запроса**: Вызывает `CmsNitroCsrf.verify(event, options)` до выполнения обработчиков маршрутов.
+- **Удобная типизация**: Принимает любой объект, совместимый с `Pick<NitroApp, 'hooks'>`, что упрощает интеграцию и модульное тестирование без приведений типов.
+
+**Параметры:**
+- `nitro: N` (`Pick<NitroApp, 'hooks'>`) — экземпляр приложения Nitro.
+- `options?: CmsNitroCsrfOptions` — необязательные правила проверки CSRF, передаваемые в `CmsNitroCsrf.verify()`.
+
+**Возвращает:** `void`
+
+## Примеры
+
+```typescript
+import { definePlugin } from 'nitro'
+import { initPluginCmsCsrf } from '@dxtmisha/cms-nitro'
+
+export default definePlugin((nitroApp) => {
+  initPluginCmsCsrf(nitroApp, {
+    allowedOrigins: ['https://admin.example.com'],
+    excludePaths: ['/api/webhooks']
+  })
+})
+```

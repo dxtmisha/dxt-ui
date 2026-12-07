@@ -1,0 +1,33 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-nitro/Functions/initPluginCmsCsrf - Nitro Request CSRF Hook'/>
+
+# `initPluginCmsCsrf`
+
+Registers a Nitro `request` lifecycle hook that enforces CSRF validation via `CmsNitroCsrf.verify()` on incoming state-changing HTTP requests.
+
+## How it works
+
+- **Lifecycle Subscription**: Hooks into `nitro.hooks?.hook('request', ...)` safely using optional chaining.
+- **Per-Request Enforcement**: Invokes `CmsNitroCsrf.verify(event, options)` for every incoming request before route handlers execute.
+- **Lightweight Typing**: Accepts any object matching `Pick<NitroApp, 'hooks'>`, making both Nitro plugins and test mocks ergonomic without type casts.
+
+**Parameters:**
+- `nitro: N` (`Pick<NitroApp, 'hooks'>`) — Nitro application instance.
+- `options?: CmsNitroCsrfOptions` — Optional CSRF validation rules passed to `CmsNitroCsrf.verify()`.
+
+**Returns:** `void`
+
+## Examples
+
+```typescript
+import { definePlugin } from 'nitro'
+import { initPluginCmsCsrf } from '@dxtmisha/cms-nitro'
+
+export default definePlugin((nitroApp) => {
+  initPluginCmsCsrf(nitroApp, {
+    allowedOrigins: ['https://admin.example.com'],
+    excludePaths: ['/api/webhooks']
+  })
+})
+```

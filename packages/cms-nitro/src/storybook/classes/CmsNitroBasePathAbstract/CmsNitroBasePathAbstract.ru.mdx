@@ -1,0 +1,43 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-nitro/Classes/CmsNitroBasePathAbstract - Абстрактный класс базового пути'/>
+
+# Класс CmsNitroBasePathAbstract
+
+Класс `CmsNitroBasePathAbstract` является **абстрактным базовым классом** в `@dxtmisha/cms-nitro`, который централизует нормализацию и хранение `basePath` и `displayBasePath` для конструкторов роутера и Vite-плагинов CMS (таких как `CmsNitroRouter` и `CmsUiNitroVitePlugin`).
+
+## Ключевые особенности
+
+- **Единая точка нормализации** — делегирует очистку `basePath` (`undefined`, `null`, пробельные строки, дублирующиеся и завершающие слэши) в `resolveCmsBasePath`.
+- **Разделение маршрута и отображения** — хранит `basePath` (`''` для корня `'/'`, чтобы шаблон `` `${basePath}/**` `` не создавал двойной слэш) и `displayBasePath` (`'/'` для корня `'/'`).
+- **Неизменяемое состояние экземпляра** — предоставляет `protected readonly` поля для наследников и геттеры только для чтения без мутации переданных опций.
+
+## Конструктор
+
+```typescript
+new Subclass(options?: CmsNitroBasePathConfig)
+```
+
+- `options?: CmsNitroBasePathConfig` — объект конфигурации с необязательным префиксом `basePath` (`basePath?: string | null`, по умолчанию `'/api/cms'`).
+
+## Методы
+
+- `getBasePath(): string` — возвращает нормализованный базовый префикс URL для регистрации и монтирования маршрутов (`''`, если задан корень `'/'`).
+- `getDisplayBasePath(): string` — возвращает отображаемый базовый путь URL (`'/'`, если задан корень `'/'`, иначе совпадает с `getBasePath()`).
+
+## Пример использования
+
+```typescript
+import { CmsNitroBasePathAbstract } from '@dxtmisha/cms-nitro'
+
+class CustomCmsPlugin extends CmsNitroBasePathAbstract {
+  getCatchAllRoute(): string {
+    return `${this.basePath}/**`
+  }
+}
+
+const plugin = new CustomCmsPlugin({ basePath: 'v1/cms/' })
+plugin.getBasePath() // '/v1/cms'
+plugin.getDisplayBasePath() // '/v1/cms'
+plugin.getCatchAllRoute() // '/v1/cms/**'
+```

@@ -37,6 +37,14 @@
       "import": "./dist/library.js",
       "types": "./dist/library.d.ts"
     },
+    "./handler": {
+      "import": "./dist/handler.js",
+      "types": "./dist/handler.d.ts"
+    },
+    "./plugin": {
+      "import": "./dist/plugin.js",
+      "types": "./dist/plugin.d.ts"
+    },
     "./ai-types.md": "./ai-types.md",
     "./ai-description.md": "./ai-description.md",
     "./ai-resources/*": "./ai-resources/*",

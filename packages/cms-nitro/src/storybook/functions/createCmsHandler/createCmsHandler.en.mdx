@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-nitro/Functions/createCmsHandler - Lazy CMS Nitro Catch-All Handler'/>
+
+# `createCmsHandler`
+
+Creates a lazy Nitro catch-all event handler that initializes `CmsNitroRouter` on the first incoming request using `useRuntimeConfig().cms` and caches the initialized router handler inside its closure.
+
+## How it works
+
+- **Lazy Initialization**: Defers `useRuntimeConfig()` reading and `CmsNitroRouter` construction until the first HTTP request arrives, ensuring Nitro runtime configuration is already loaded.
+- **Closure-Scoped Caching**: Caches both `cachedBasePath` and `cachedHandler` inside the returned handler's closure (no module-level mutable state). Rebuilds the router automatically if `runtimeConfig.cms?.basePath` changes.
+- **Delegation**: Forwards every incoming `H3Event` to `router.handler(event)`, returning matched CMS API responses (`CmsApiResponse`) or `404` for unknown paths/methods.
+
+**Returns:** `EventHandlerWithFetch<EventHandlerRequest, unknown>` — Nitro / H3 event handler ready to export from a catch-all route or package entry (`src/handler.ts`).
+
+## Examples
+
+```typescript
+import { createCmsHandler } from '@dxtmisha/cms-nitro'
+
+// Export as a Nitro catch-all route handler
+export default /* #__PURE__ */ createCmsHandler()
+```

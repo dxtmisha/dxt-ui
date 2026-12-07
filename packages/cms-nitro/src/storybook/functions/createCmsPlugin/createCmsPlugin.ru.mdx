@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-nitro/Functions/createCmsPlugin - Автоматический runtime-плагин CMS для Nitro'/>
+
+# `createCmsPlugin`
+
+Создаёт runtime-плагин Nitro через `definePlugin(...)`, который при старте сервера инициализирует базу данных CMS, выполняет сидинг базовых записей и опционально включает CSRF-защиту на основе `useRuntimeConfig().cms` и `process.env.DATABASE_URL`.
+
+## Как это работает
+
+- **Чтение runtime-конфигурации**: Безопасно проверяет `useRuntimeConfig().cms` через `isObjectNotArray(...)` внутри колбэка плагина, когда runtimeConfig Nitro уже загружен.
+- **Резервная строка подключения**: Использует `runtimeConfig.cms.connectionString`, если это непустая строка после `trim()`; иначе автоматически подставляет `process.env.DATABASE_URL`.
+- **Делегирование инициализации**: Вызывает `await initPluginCms(nitroApp, { connectionString, csrf })` для регистрации CSRF-хука (если включён) и сидинга БД при старте сервера.
+
+**Возвращает:** `NitroAppPlugin` — runtime-плагин Nitro, совместимый с `server/plugins/*.ts` и массивом `nitro.plugins` (`@dxtmisha/cms-nitro/plugin`).
+
+## Примеры
+
+```typescript
+import { createCmsPlugin } from '@dxtmisha/cms-nitro'
+
+// Экспорт как серверного плагина Nitro
+export default /* #__PURE__ */ createCmsPlugin()
+```

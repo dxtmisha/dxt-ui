@@ -1,0 +1,47 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-nitro/Classes/CmsNitroRouter - Конструктор H3-роутера CMS'/>
+
+# Класс CmsNitroRouter
+
+Класс `CmsNitroRouter` — это **конструктор серверного роутера** в `@dxtmisha/cms-nitro`, расширяющий `CmsNitroBasePathAbstract`. Он регистрирует обработчики API CMS во внутреннем `H3`-подприложении (`app`), монтирует его на корневой `H3`-роутер (`router`) по нормализованному `basePath` и обеспечивает идемпотентную инициализацию через `init()`.
+
+## Ключевые особенности
+
+- **Наследует `CmsNitroBasePathAbstract`** — получает `getBasePath()` и `getDisplayBasePath()` с единой нормализацией слэшей.
+- **Монтирование подприложения** — регистрирует относительные маршруты (`/test`) в `app` и монтирует их по `basePath` в `router` через `H3.mount(...)`.
+- **Идемпотентная инициализация** — повторные вызовы `init()` возвращают уже настроенный `H3`-роутер без дублирования маршрутов.
+- **Расширяемые protected-методы** — наследники могут переопределять `registerRoutes()` и `mountRouter()` с цепочкой `return this`.
+
+## Конструктор
+
+```typescript
+new CmsNitroRouter(options?: CmsNitroRuntimeConfig)
+```
+
+- `options?: CmsNitroRuntimeConfig` — конфигурация роутера с необязательным префиксом `basePath?: string | null` (по умолчанию `'/api/cms'`).
+
+## Методы
+
+### Состояние и геттеры
+
+- `isInitialized(): boolean` — возвращает `true`, если `init()` уже зарегистрировал маршруты и смонтировал подприложение.
+- `getApp(): H3` — возвращает внутреннее `H3`-подприложение CMS до монтирования.
+- `getBasePath(): string` — возвращает нормализованный базовый префикс URL (`''` для корня `'/'`).
+- `getDisplayBasePath(): string` — возвращает отображаемый базовый путь URL (`'/'` для корня `'/'`).
+- `getRouter(): H3` — возвращает корневой экземпляр `H3`-роутера.
+
+### Инициализация
+
+#### `init`
+
+Регистрирует API-маршруты CMS в `app`, монтирует `app` на `router` по `basePath` и возвращает корневой `H3`-роутер. Повторные вызовы возвращают уже инициализированный роутер без повторного монтирования.
+
+**Возвращает:** `H3` — настроенный корневой экземпляр `H3`-роутера.
+
+```typescript
+import { CmsNitroRouter } from '@dxtmisha/cms-nitro'
+
+const router = new CmsNitroRouter({ basePath: '/api/cms' }).init()
+const response = await router.request('/api/cms/test', { method: 'GET' })
+```

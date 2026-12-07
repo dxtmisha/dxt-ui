@@ -160,11 +160,18 @@ export class CmsNitroCsrf {
 
     for (const rule of rules) {
       if (isString(rule)) {
-        if (pathname === rule || pathname.startsWith(`${rule.replace(/\/+$/, '')}/`)) {
+        const normalizedRule = rule.replace(/\/+$/, '')
+        if (pathname === normalizedRule || pathname.startsWith(`${normalizedRule}/`)) {
           return true
         }
-      } else if (rule instanceof RegExp && rule.test(pathname)) {
-        return true
+      } else if (rule instanceof RegExp) {
+        if (rule.global || rule.sticky) {
+          rule.lastIndex = 0
+        }
+
+        if (rule.test(pathname)) {
+          return true
+        }
       }
     }
 

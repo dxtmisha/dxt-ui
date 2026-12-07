@@ -1,0 +1,73 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-nitro/Classes/CmsNitroCsrf - Lớp bảo vệ CSRF cho Nitro'/>
+
+# Lớp `CmsNitroCsrf`
+
+Lớp `CmsNitroCsrf` là bộ **bảo vệ bảo mật HTTP (Security Guard)** dạng tĩnh trong `@dxtmisha/cms-nitro`, bảo vệ các endpoint thay đổi trạng thái của Nitro / H3 (`POST`, `PUT`, `PATCH`, `DELETE`) bằng cách xác thực các header `Origin`, `Referer` và `Sec-Fetch-Site`.
+
+## Tính năng chính
+
+- **Bỏ qua phương thức an toàn** — tự động cho phép các phương thức chỉ đọc (`GET`, `HEAD`, `OPTIONS`) qua `isSafeMethod()`.
+- **Xác thực nguồn linh hoạt** — đối chiếu origin của yêu cầu với danh sách cho phép `allowedOrigins` hoặc header `X-Forwarded-Host` / `Host` đích.
+- **Bảo vệ qua metadata trình duyệt** — chặn yêu cầu có `Sec-Fetch-Site: cross-site` khi được bật và từ chối schema không phải HTTP hoặc origin `'null'`.
+- **Lọc theo đường dẫn** — hỗ trợ quy tắc `includePaths` và `excludePaths` bằng tiền tố chuỗi (chuẩn hóa dấu `/` cuối) hoặc `RegExp` (đặt lại `lastIndex`).
+- **Lỗi chuẩn hóa** — ghi nhận vi phạm vào `ErrorCenter` theo nhóm `CMS_NITRO_ERROR_GROUP` (`'cms-nitro'`) và ném ra HTTP `403` `HTTPError` tương thích `CmsApiErrorResponse`.
+
+## Phương thức
+
+### Phương thức xác thực
+
+#### `CmsNitroCsrf.isSafeMethod`
+
+Kiểm tra xem phương thức HTTP có an toàn (chỉ đọc) và được miễn kiểm tra CSRF hay không.
+
+**Tham số:**
+- `method?: string` — Phương thức HTTP của yêu cầu.
+
+**Trả về:** `boolean` — `true` cho `GET`, `HEAD` hoặc `OPTIONS`.
+
+```typescript
+import { CmsNitroCsrf } from '@dxtmisha/cms-nitro'
+
+CmsNitroCsrf.isSafeMethod('get') // true
+CmsNitroCsrf.isSafeMethod('POST') // false
+```
+
+#### `CmsNitroCsrf.isValid`
+
+Đánh giá xem `HTTPEvent` của Nitro hoặc `Request` có vượt qua kiểm tra CSRF mà không ném lỗi hay không.
+
+**Tham số:**
+- `input: HTTPEvent | Request` — Sự kiện Nitro / H3 hoặc Web `Request` đến.
+- `options?: CmsNitroCsrfOptions` — Quy tắc kiểm tra CSRF tùy chọn (`allowedOrigins`, `allowSameHost`, `checkSecFetchSite`, `includePaths`, `excludePaths`, `message`).
+
+**Trả về:** `boolean` — `true` nếu phương thức an toàn, đường dẫn được loại trừ hoặc đến từ nguồn tin cậy.
+
+```typescript
+import { CmsNitroCsrf } from '@dxtmisha/cms-nitro'
+
+const allowed = CmsNitroCsrf.isValid(event, {
+  allowedOrigins: ['https://admin.example.com'],
+  excludePaths: ['/api/webhooks']
+})
+```
+
+#### `CmsNitroCsrf.verify`
+
+Thực thi kiểm tra CSRF nghiêm ngặt trên `HTTPEvent` của Nitro hoặc `Request`. Ghi lỗi vào `ErrorCenter` và ném ra HTTP `403 Forbidden` `HTTPError` khi không hợp lệ.
+
+**Tham số:**
+- `input: HTTPEvent | Request` — Sự kiện Nitro / H3 hoặc Web `Request` đến.
+- `options?: CmsNitroCsrfOptions` — Quy tắc kiểm tra CSRF tùy chọn.
+
+**Trả về:** `void`
+
+```typescript
+import { CmsNitroCsrf } from '@dxtmisha/cms-nitro'
+
+CmsNitroCsrf.verify(event, {
+  includePaths: ['/api/cms'],
+  message: 'Cross-origin request denied'
+})
+```

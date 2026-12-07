@@ -1,0 +1,43 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-nitro/Classes/CmsNitroBasePathAbstract - Base Path Configuration Abstract Class'/>
+
+# CmsNitroBasePathAbstract Class
+
+The `CmsNitroBasePathAbstract` class is an **Abstract Base Class** in `@dxtmisha/cms-nitro` that centralizes `basePath` and `displayBasePath` normalization and storage for Nitro CMS builders and Vite plugins (such as `CmsNitroRouter` and `CmsUiNitroVitePlugin`).
+
+## Key Features
+
+- **Single Source of Normalization** — delegates `basePath` cleanup (`undefined`, `null`, blank strings, duplicate slashes, trailing slashes) to `resolveCmsBasePath`.
+- **Route & Display Separation** — stores `basePath` (`''` for root `'/'` so `` `${basePath}/**` `` avoids double slashes) alongside `displayBasePath` (`'/'` for root `'/'`).
+- **Immutable Instance State** — exposes `protected readonly` fields for subclasses and read-only getters without mutating caller options.
+
+## Constructor
+
+```typescript
+new Subclass(options?: CmsNitroBasePathConfig)
+```
+
+- `options?: CmsNitroBasePathConfig` — Configuration object with an optional `basePath` prefix (`basePath?: string | null`, defaults to `'/api/cms'`).
+
+## Methods
+
+- `getBasePath(): string` — Returns the normalized base URL path prefix used for route registration and mounting (`''` when configured as `'/'`).
+- `getDisplayBasePath(): string` — Returns the display base URL path (`'/'` when configured as `'/'`, otherwise identical to `getBasePath()`).
+
+## Usage Example
+
+```typescript
+import { CmsNitroBasePathAbstract } from '@dxtmisha/cms-nitro'
+
+class CustomCmsPlugin extends CmsNitroBasePathAbstract {
+  getCatchAllRoute(): string {
+    return `${this.basePath}/**`
+  }
+}
+
+const plugin = new CustomCmsPlugin({ basePath: 'v1/cms/' })
+plugin.getBasePath() // '/v1/cms'
+plugin.getDisplayBasePath() // '/v1/cms'
+plugin.getCatchAllRoute() // '/v1/cms/**'
+```

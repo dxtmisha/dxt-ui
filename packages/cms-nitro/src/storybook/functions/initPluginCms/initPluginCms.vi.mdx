@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-nitro/Functions/initPluginCms - Trình khởi tạo plugin CMS Nitro'/>
+
+# `initPluginCms`
+
+Khởi tạo plugin CMS cho Nitro bằng cách tùy chọn đăng ký bảo vệ CSRF ở cấp yêu cầu và chạy seed cơ sở dữ liệu khi máy chủ khởi động.
+
+## Cách hoạt động
+
+- **Bảo vệ CSRF tùy chọn**: Khi `options.csrf` là `true` hoặc đối tượng cấu hình (`CmsNitroCsrfOptions`), gọi `initPluginCmsCsrf(nitro, ...)` để kiểm tra nguồn của các yêu cầu đến.
+- **Seed cơ sở dữ liệu**: Gọi `await seedCms(options)` để cấu hình chuỗi kết nối (nếu được cung cấp) và tạo các quyền truy cập cùng vai trò CMS mặc định.
+- **Báo cáo lỗi**: Bắt lỗi khởi tạo, ghi chi tiết có cấu trúc qua `ErrorCenter` (`group: 'cms'`, `code: 'initPlugin'`) và ném lại lỗi để quá trình khởi động thất bại rõ ràng.
+
+**Tham số:**
+- `nitro: N` (`Pick<NitroApp, 'hooks'>`) — Thực thể ứng dụng Nitro.
+- `options?: CmsNitroOptions` — Cấu hình plugin tùy chọn (`connectionString`, `csrf`).
+
+**Trả về:** `Promise<CmsNitroInitResult>` — Danh sách quyền truy cập và vai trò đã seed.
+
+## Ví dụ
+
+```typescript
+import { definePlugin } from 'nitro'
+import { initPluginCms } from '@dxtmisha/cms-nitro'
+
+export default definePlugin(async (nitroApp) => {
+  await initPluginCms(nitroApp, {
+    connectionString: process.env.DATABASE_URL,
+    csrf: {
+      allowedOrigins: ['https://admin.example.com']
+    }
+  })
+})
+```

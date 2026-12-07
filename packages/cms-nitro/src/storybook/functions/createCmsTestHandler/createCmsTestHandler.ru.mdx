@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-nitro/Functions/createCmsTestHandler - Тестовый обработчик API CMS'/>
+
+# `createCmsTestHandler`
+
+Создаёт обработчик маршрута Nitro / H3 для тестовой точки API плагина CMS (`GET /test`). Нормализует `basePath` через `resolveCmsBasePath` и оборачивает результат в стандартный формат `CmsApiResponse<CmsNitroTestData>` с помощью `executeCmsApi` из `@dxtmisha/cms-api`.
+
+**Параметры:**
+- `options?: CmsNitroBasePathConfig` — необязательная конфигурация обработчика:
+  - `basePath?: string | null` — базовый префикс URL, возвращаемый в `data.basePath` (по умолчанию `'/api/cms'`; для `'/'` возвращается `'/'`).
+
+**Возвращает:** `EventHandlerWithFetch<EventHandlerRequest, Promise<CmsApiResponse<CmsNitroTestData>>>` — обработчик событий H3, возвращающий стандартный `CmsApiResponse`:
+- `status: 'success'` — семантический статус ответа.
+- `data: CmsNitroTestData` — данные тестового ответа:
+  - `message: string` — сообщение о состоянии (`'CMS Nitro plugin API works!'`).
+  - `basePath: string` — разрешённый отображаемый базовый префикс пути.
+  - `timestamp: string` — временная метка формирования ответа в формате ISO 8601.
+
+## Примеры
+
+```typescript
+import { createCmsTestHandler } from '@dxtmisha/cms-nitro'
+
+const handler = createCmsTestHandler({ basePath: '/api/cms' })
+
+// Вызов через Fetch API обработчика
+const response = await handler.fetch('https://example.com/api/cms/test')
+const json = await response.json()
+// { status: 'success', data: { message: 'CMS Nitro plugin API works!', basePath: '/api/cms', timestamp: '...' } }
+```

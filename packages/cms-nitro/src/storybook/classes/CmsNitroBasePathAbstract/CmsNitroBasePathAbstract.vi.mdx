@@ -1,0 +1,43 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-nitro/Classes/CmsNitroBasePathAbstract - Lớp trừu tượng đường dẫn gốc'/>
+
+# Lớp CmsNitroBasePathAbstract
+
+Lớp `CmsNitroBasePathAbstract` là **Lớp cơ sở trừu tượng** trong `@dxtmisha/cms-nitro` dùng để tập trung hóa việc chuẩn hóa và lưu trữ `basePath` và `displayBasePath` cho các trình dựng router và plugin Vite của CMS (như `CmsNitroRouter` và `CmsUiNitroVitePlugin`).
+
+## Tính năng chính
+
+- **Một điểm chuẩn hóa duy nhất** — ủy quyền việc làm sạch `basePath` (`undefined`, `null`, chuỗi khoảng trắng, dấu gạch chéo lặp hoặc ở cuối) cho `resolveCmsBasePath`.
+- **Tách biệt route và hiển thị** — lưu `basePath` (`''` cho gốc `'/'` để mẫu `` `${basePath}/**` `` không tạo dấu gạch chéo kép) cùng với `displayBasePath` (`'/'` cho gốc `'/'`).
+- **Trạng thái thực thể bất biến** — cung cấp các trường `protected readonly` cho lớp con và các getter chỉ đọc mà không làm biến đổi tùy chọn đầu vào.
+
+## Hàm khởi tạo
+
+```typescript
+new Subclass(options?: CmsNitroBasePathConfig)
+```
+
+- `options?: CmsNitroBasePathConfig` — Đối tượng cấu hình với tiền tố `basePath` tùy chọn (`basePath?: string | null`, mặc định là `'/api/cms'`).
+
+## Phương thức
+
+- `getBasePath(): string` — Trả về tiền tố đường dẫn URL đã chuẩn hóa dùng cho đăng ký và gắn route (`''` khi cấu hình là `'/'`).
+- `getDisplayBasePath(): string` — Trả về đường dẫn gốc dùng để hiển thị (`'/'` khi cấu hình là `'/'`, ngược lại trùng với `getBasePath()`).
+
+## Ví dụ sử dụng
+
+```typescript
+import { CmsNitroBasePathAbstract } from '@dxtmisha/cms-nitro'
+
+class CustomCmsPlugin extends CmsNitroBasePathAbstract {
+  getCatchAllRoute(): string {
+    return `${this.basePath}/**`
+  }
+}
+
+const plugin = new CustomCmsPlugin({ basePath: 'v1/cms/' })
+plugin.getBasePath() // '/v1/cms'
+plugin.getDisplayBasePath() // '/v1/cms'
+plugin.getCatchAllRoute() // '/v1/cms/**'
+```

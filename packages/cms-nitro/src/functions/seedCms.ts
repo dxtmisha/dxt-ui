@@ -1,4 +1,5 @@
 import { seedCmsDatabase, useCmsDb } from '@dxtmisha/cms-api'
+import { isString } from '@dxtmisha/functional-basic'
 
 import type { CmsNitroInitResult, CmsNitroOptions } from '../types/cmsNitroTypes'
 
@@ -14,8 +15,8 @@ export async function seedCms(
 ): Promise<CmsNitroInitResult> {
   const { getCmsDb, setCmsDbConnectionString } = useCmsDb()
 
-  if (options.connectionString) {
-    setCmsDbConnectionString(options.connectionString)
+  if (isString(options.connectionString) && options.connectionString.trim().length > 0) {
+    setCmsDbConnectionString(options.connectionString.trim())
   }
 
   return seedCmsDatabase(getCmsDb())

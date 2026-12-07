@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-nitro/Functions/createCmsPlugin - Plugin runtime CMS tự động cho Nitro'/>
+
+# `createCmsPlugin`
+
+Tạo runtime plugin của Nitro bằng `definePlugin(...)` để khởi tạo cơ sở dữ liệu CMS, seed các bản ghi mặc định và tùy chọn bật bảo vệ CSRF dựa trên `useRuntimeConfig().cms` và `process.env.DATABASE_URL`.
+
+## Cách hoạt động
+
+- **Đọc cấu hình runtime**: Kiểm tra an toàn `useRuntimeConfig().cms` bằng `isObjectNotArray(...)` bên trong callback plugin khi runtime config của Nitro đã sẵn sàng.
+- **Chuỗi kết nối dự phòng**: Sử dụng `runtimeConfig.cms.connectionString` nếu là chuỗi khác rỗng sau khi `trim()`; ngược lại tự động lùi về `process.env.DATABASE_URL`.
+- **Ủy quyền khởi tạo**: Gọi `await initPluginCms(nitroApp, { connectionString, csrf })` để đăng ký bảo vệ CSRF (nếu bật) và chạy seed cơ sở dữ liệu khi máy chủ khởi động.
+
+**Trả về:** `NitroAppPlugin` — Runtime plugin Nitro tương thích với `server/plugins/*.ts` và `nitro.plugins` (`@dxtmisha/cms-nitro/plugin`).
+
+## Ví dụ
+
+```typescript
+import { createCmsPlugin } from '@dxtmisha/cms-nitro'
+
+// Xuất làm server plugin của Nitro
+export default /* #__PURE__ */ createCmsPlugin()
+```

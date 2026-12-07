@@ -1,0 +1,47 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-nitro/Classes/CmsNitroRouter - Trình dựng H3 Router CMS'/>
+
+# Lớp CmsNitroRouter
+
+Lớp `CmsNitroRouter` là **Trình dựng Router phía máy chủ** trong `@dxtmisha/cms-nitro`, kế thừa `CmsNitroBasePathAbstract`. Lớp đăng ký các trình xử lý API CMS trên ứng dụng con `H3` nội bộ (`app`), gắn nó vào router gốc `H3` (`router`) theo `basePath` đã chuẩn hóa và cung cấp vòng đời `init()` lũy đẳng.
+
+## Tính năng chính
+
+- **Kế thừa `CmsNitroBasePathAbstract`** — thừa hưởng `getBasePath()` và `getDisplayBasePath()` với logic chuẩn hóa dấu gạch chéo đồng nhất.
+- **Gắn ứng dụng con** — đăng ký các route tương đối (`/test`) trên `app` và gắn vào `router` tại `basePath` thông qua `H3.mount(...)`.
+- **Khởi tạo lũy đẳng** — gọi `init()` nhiều lần vẫn trả về router `H3` đã cấu hình mà không nhân đôi route.
+- **Hook protected dễ mở rộng** — lớp con có thể ghi đè `registerRoutes()` và `mountRouter()` với chuỗi `return this`.
+
+## Hàm khởi tạo
+
+```typescript
+new CmsNitroRouter(options?: CmsNitroRuntimeConfig)
+```
+
+- `options?: CmsNitroRuntimeConfig` — Cấu hình router với tiền tố `basePath?: string | null` tùy chọn (mặc định là `'/api/cms'`).
+
+## Phương thức
+
+### Trạng thái và Getter
+
+- `isInitialized(): boolean` — Trả về `true` nếu `init()` đã đăng ký route và gắn ứng dụng con.
+- `getApp(): H3` — Trả về ứng dụng con `H3` nội bộ của CMS trước khi gắn.
+- `getBasePath(): string` — Trả về tiền tố đường dẫn URL đã chuẩn hóa (`''` cho gốc `'/'`).
+- `getDisplayBasePath(): string` — Trả về đường dẫn hiển thị (`'/'` cho gốc `'/'`).
+- `getRouter(): H3` — Trả về thực thể router gốc `H3`.
+
+### Khởi tạo
+
+#### `init`
+
+Đăng ký các route API CMS trên `app`, gắn `app` vào `router` theo `basePath` và trả về router gốc `H3`. Các lần gọi tiếp theo trả về router đã khởi tạo mà không gắn lại route.
+
+**Trả về:** `H3` — Thực thể router gốc `H3` đã cấu hình.
+
+```typescript
+import { CmsNitroRouter } from '@dxtmisha/cms-nitro'
+
+const router = new CmsNitroRouter({ basePath: '/api/cms' }).init()
+const response = await router.request('/api/cms/test', { method: 'GET' })
+```

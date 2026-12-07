@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-nitro/Functions/createCmsPlugin - Automatic CMS Nitro Runtime Plugin'/>
+
+# `createCmsPlugin`
+
+Creates a Nitro runtime plugin using `definePlugin(...)` that initializes the CMS database, seeds default records, and optionally enables CSRF protection from `useRuntimeConfig().cms` and `process.env.DATABASE_URL`.
+
+## How it works
+
+- **Runtime Configuration Reading**: Safely inspects `useRuntimeConfig().cms` via `isObjectNotArray(...)` inside the plugin callback so Nitro runtime config is always resolved cleanly.
+- **Connection String Fallback**: Uses `runtimeConfig.cms.connectionString` when it is a non-empty string after trimming; otherwise falls back to `process.env.DATABASE_URL`.
+- **Initialization Delegation**: Calls `await initPluginCms(nitroApp, { connectionString, csrf })` to register CSRF request protection (if enabled) and run database seeding on server startup.
+
+**Returns:** `NitroAppPlugin` — Nitro runtime plugin compatible with `server/plugins/*.ts` and `nitro.plugins` (`@dxtmisha/cms-nitro/plugin`).
+
+## Examples
+
+```typescript
+import { createCmsPlugin } from '@dxtmisha/cms-nitro'
+
+// Export as a Nitro server plugin
+export default /* #__PURE__ */ createCmsPlugin()
+```

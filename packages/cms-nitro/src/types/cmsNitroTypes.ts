@@ -1,4 +1,6 @@
 import type { CmsSeedResult } from '@dxtmisha/cms-api'
+import type { NitroModule } from 'nitro/types'
+import type { Plugin } from 'vite'
 
 /** Path matcher rule for Nitro CSRF middleware (`string` prefix or `RegExp`) / Правило сопоставления пути для CSRF-защиты Nitro (строковый префикс или `RegExp`) */
 export type CmsNitroCsrfPathRule = string | RegExp
@@ -47,3 +49,76 @@ export interface CmsNitroSeedOptions extends CmsNitroOptions {
  * Результат инициализации базовых записей базы данных CMS в Nitro
  */
 export type CmsNitroInitResult = CmsSeedResult
+
+/**
+ * Base path configuration shared across CMS Nitro classes /
+ * Базовая конфигурация пути URL, общая для классов CMS Nitro
+ */
+export interface CmsNitroBasePathConfig {
+  /** Base URL path prefix for CMS routes (defaults to `'/api/cms'`) / Базовый префикс URL для маршрутов CMS (по умолчанию `'/api/cms'`) */
+  basePath?: string | null
+}
+
+/**
+ * Runtime configuration structure stored under `runtimeConfig.cms` in Nitro /
+ * Структура runtime-конфигурации, сохраняемой в `runtimeConfig.cms` в Nitro
+ */
+export interface CmsNitroRuntimeConfig extends CmsNitroBasePathConfig {
+  /** Optional PostgreSQL connection string (prefer `DATABASE_URL` or `NITRO_CMS_CONNECTION_STRING` at runtime) / Необязательная строка подключения PostgreSQL (в runtime предпочтительнее `DATABASE_URL` или `NITRO_CMS_CONNECTION_STRING`) */
+  connectionString?: string
+  /** Optional CSRF protection setup (`true` for defaults or custom `CmsNitroCsrfOptions`) / Необязательная настройка CSRF-защиты (`true` для параметров по умолчанию или объект `CmsNitroCsrfOptions`) */
+  csrf?: boolean | CmsNitroCsrfOptions
+}
+
+/**
+ * Configuration options for the CMS Nitro Vite plugin /
+ * Опции конфигурации Vite-плагина CMS для Nitro
+ */
+export interface CmsNitroVitePluginOptions extends CmsNitroRuntimeConfig {
+  /** Whether to auto-register the CMS Nitro runtime plugin (defaults to `true`) / Автоматически регистрировать runtime-плагин CMS Nitro (по умолчанию `true`) */
+  plugin?: boolean
+}
+
+/**
+ * Response data payload returned inside `CmsApiResponse` by the CMS Nitro test API endpoint /
+ * Данные ответа внутри `CmsApiResponse`, возвращаемые тестовой точкой API плагина CMS для Nitro
+ */
+export interface CmsNitroTestData {
+  /** Human-readable status message / Сообщение о статусе работы */
+  message: string
+  /** Resolved base path prefix of CMS routes / Разрешённый базовый префикс маршрутов CMS */
+  basePath: string
+  /** ISO 8601 response generation timestamp / Временная метка формирования ответа в формате ISO 8601 */
+  timestamp: string
+}
+
+/**
+ * Vite plugin instance extended with a Nitro module configuration hook /
+ * Экземпляр Vite-плагина, расширенный модулем конфигурации Nitro
+ */
+export interface CmsNitroVitePlugin extends Plugin {
+  /** Nitro module registration hook / Хук регистрации модуля Nitro */
+  nitro: NitroModule
+}
+
+/** Package name for CMS Nitro integration / Имя пакета интеграции CMS для Nitro */
+export const CMS_NITRO_PACKAGE_NAME = '@dxtmisha/cms-nitro'
+
+/** Package subpath export for the catch-all Nitro handler / Подпуть экспорта пакета для единого обработчика Nitro */
+export const CMS_NITRO_HANDLER_ID = `${CMS_NITRO_PACKAGE_NAME}/handler`
+
+/** Package subpath export for the Nitro runtime plugin / Подпуть экспорта пакета для runtime-плагина Nitro */
+export const CMS_NITRO_PLUGIN_ID = `${CMS_NITRO_PACKAGE_NAME}/plugin`
+
+/** Vite plugin name for CMS Nitro integration / Имя Vite-плагина интеграции CMS для Nitro */
+export const CMS_NITRO_VITE_PLUGIN_NAME = 'cms-ui-nitro-vite-plugin'
+
+/** Default base URL path prefix for CMS API routes / Базовый префикс URL по умолчанию для API-маршрутов CMS */
+export const CMS_NITRO_DEFAULT_BASE_PATH = '/api/cms'
+
+declare module 'nitro/types' {
+  interface NitroRuntimeConfig {
+    /** CMS runtime configuration / Runtime-конфигурация CMS */
+    cms?: CmsNitroRuntimeConfig
+  }
+}

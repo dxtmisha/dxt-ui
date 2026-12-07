@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-nitro/Functions/initPluginCms - Инициализация плагина CMS Nitro'/>
+
+# `initPluginCms`
+
+Инициализирует плагин CMS для Nitro: при необходимости регистрирует CSRF-защиту запросов и выполняет сидинг базы данных при запуске сервера.
+
+## Как это работает
+
+- **Опциональная CSRF-защита**: Если `options.csrf` равен `true` или является объектом конфигурации (`CmsNitroCsrfOptions`), вызывает `initPluginCmsCsrf(nitro, ...)` для проверки источников входящих запросов.
+- **Сидинг БД**: Вызывает `await seedCms(options)` для настройки строки подключения (если передана) и заполнения базовых прав доступа и ролей CMS.
+- **Обработка ошибок**: Перехватывает сбои инициализации, фиксирует детали через `ErrorCenter` (`group: 'cms'`, `code: 'initPlugin'`) и пробрасывает ошибку дальше, чтобы сбой старта был явным.
+
+**Параметры:**
+- `nitro: N` (`Pick<NitroApp, 'hooks'>`) — экземпляр приложения Nitro.
+- `options?: CmsNitroOptions` — необязательная конфигурация плагина (`connectionString`, `csrf`).
+
+**Возвращает:** `Promise<CmsNitroInitResult>` — списки добавленных или обновлённых прав доступа и ролей.
+
+## Примеры
+
+```typescript
+import { definePlugin } from 'nitro'
+import { initPluginCms } from '@dxtmisha/cms-nitro'
+
+export default definePlugin(async (nitroApp) => {
+  await initPluginCms(nitroApp, {
+    connectionString: process.env.DATABASE_URL,
+    csrf: {
+      allowedOrigins: ['https://admin.example.com']
+    }
+  })
+})
+```

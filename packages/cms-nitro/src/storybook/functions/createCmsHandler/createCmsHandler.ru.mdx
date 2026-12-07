@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-nitro/Functions/createCmsHandler - Ленивый catch-all обработчик CMS для Nitro'/>
+
+# `createCmsHandler`
+
+Создаёт ленивый catch-all обработчик событий Nitro, который при первом входящем запросе инициализирует `CmsNitroRouter` на основе `useRuntimeConfig().cms` и кэширует обработчик роутера внутри своего замыкания.
+
+## Как это работает
+
+- **Ленивая инициализация**: откладывает чтение `useRuntimeConfig()` и создание `CmsNitroRouter` до первого HTTP-запроса, гарантируя готовность runtime-конфигурации Nitro.
+- **Кэширование в замыкании**: хранит `cachedBasePath` и `cachedHandler` локально внутри экземпляра обработчика (без глобального состояния модуля) и автоматически пересобирает роутер при изменении `runtimeConfig.cms?.basePath`.
+- **Делегирование запросов**: передаёт каждое входящее `H3Event` в `router.handler(event)`, возвращая ответ API CMS (`CmsApiResponse`) или `404` для неизвестных маршрутов/методов.
+
+**Возвращает:** `EventHandlerWithFetch<EventHandlerRequest, unknown>` — обработчик событий Nitro / H3, готовый к экспорту из catch-all маршрута или точки входа (`src/handler.ts`).
+
+## Примеры
+
+```typescript
+import { createCmsHandler } from '@dxtmisha/cms-nitro'
+
+// Экспорт в качестве catch-all обработчика маршрутов Nitro
+export default /* #__PURE__ */ createCmsHandler()
+```

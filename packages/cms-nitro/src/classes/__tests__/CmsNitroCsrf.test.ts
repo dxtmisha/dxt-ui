@@ -10,13 +10,16 @@ describe('CmsNitroCsrf', () => {
   })
 
   it('allows safe HTTP methods (GET, HEAD, OPTIONS) without Origin or Referer', () => {
+    expect(CmsNitroCsrf.isSafeMethod('get')).toBe(true)
+    expect(CmsNitroCsrf.isSafeMethod('  ')).toBe(false)
+    expect(CmsNitroCsrf.isSafeMethod('POST')).toBe(false)
     expect(CmsNitroCsrf.isValid(mockEvent('https://admin.example.com/api/cms/posts', { method: 'GET' }))).toBe(true)
     expect(CmsNitroCsrf.isValid(mockEvent('https://admin.example.com/api/cms/posts', { method: 'HEAD' }))).toBe(true)
     expect(CmsNitroCsrf.isValid(mockEvent('https://admin.example.com/api/cms/posts', { method: 'OPTIONS' }))).toBe(true)
   })
 
   it('validates state-changing requests against allowedOrigins from Origin or Referer', () => {
-    const allowedOrigins = ['https://admin.example.com', 'http://localhost:3000']
+    const allowedOrigins = ['https://admin.example.com', 'http://localhost:3000', 'ftp://ignored.example.com', 'not-a-url']
 
     const validOriginEvent = mockEvent('https://api.example.com/api/auth/login', {
       method: 'POST',
@@ -41,9 +44,14 @@ describe('CmsNitroCsrf', () => {
       headers: { Origin: 'null' }
     })
     expect(CmsNitroCsrf.isValid(nullOriginEvent, { allowedOrigins })).toBe(false)
+
+    const missingOriginEvent = mockEvent('https://api.example.com/api/auth/logout', {
+      method: 'POST'
+    })
+    expect(CmsNitroCsrf.isValid(missingOriginEvent, { allowedOrigins })).toBe(false)
   })
 
-  it('falls back to same-host check and enforces Sec-Fetch-Site: cross-site rejection', () => {
+  it('falls back to same-host check and respects allowSameHost and checkSecFetchSite flags', () => {
     const sameHostRequest = new Request('https://cms.example.com/api/posts', {
       method: 'PATCH',
       headers: {
@@ -53,6 +61,7 @@ describe('CmsNitroCsrf', () => {
       }
     })
     expect(CmsNitroCsrf.isValid(sameHostRequest)).toBe(true)
+    expect(CmsNitroCsrf.isValid(sameHostRequest, { allowSameHost: false })).toBe(false)
 
     const forwardedHostRequest = new Request('http://internal.local/api/posts', {
       method: 'POST',
@@ -72,20 +81,23 @@ describe('CmsNitroCsrf', () => {
       }
     })
     expect(CmsNitroCsrf.isValid(crossSiteRequest)).toBe(false)
+    expect(CmsNitroCsrf.isValid(crossSiteRequest, { checkSecFetchSite: false })).toBe(true)
   })
 
-  it('respects includePaths and excludePaths rules', () => {
+  it('respects includePaths, excludePaths, trailing slashes, and stateful global RegExp rules', () => {
     const webhookEvent = mockEvent('https://cms.example.com/api/webhooks/stripe', {
       method: 'POST'
     })
     const cmsEvent = mockEvent('https://cms.example.com/api/cms/auth/login', {
       method: 'POST'
     })
+    const globalRegex = /\/api\/webhooks\//g
 
-    expect(CmsNitroCsrf.isValid(webhookEvent, { excludePaths: ['/api/webhooks'] })).toBe(true)
+    expect(CmsNitroCsrf.isValid(webhookEvent, { excludePaths: ['/api/webhooks/'] })).toBe(true)
     expect(CmsNitroCsrf.isValid(webhookEvent, { includePaths: ['/api/cms'] })).toBe(true)
-    expect(CmsNitroCsrf.isValid(cmsEvent, { includePaths: ['/api/cms'] })).toBe(false)
-    expect(CmsNitroCsrf.isValid(webhookEvent, { excludePaths: [/^\/api\/webhooks\//] })).toBe(true)
+    expect(CmsNitroCsrf.isValid(cmsEvent, { includePaths: ['/api/cms/'] })).toBe(false)
+    expect(CmsNitroCsrf.isValid(webhookEvent, { excludePaths: [globalRegex] })).toBe(true)
+    expect(CmsNitroCsrf.isValid(webhookEvent, { excludePaths: [globalRegex] })).toBe(true)
   })
 
   it('throws HTTP 403 HTTPError with CmsApiErrorResponse data on verify failure', () => {

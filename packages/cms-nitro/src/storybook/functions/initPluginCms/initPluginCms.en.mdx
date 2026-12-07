@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-nitro/Functions/initPluginCms - CMS Nitro Plugin Initializer'/>
+
+# `initPluginCms`
+
+Initializes the CMS Nitro plugin by optionally registering request-level CSRF protection and running database seeding on server startup.
+
+## How it works
+
+- **Optional CSRF Protection**: When `options.csrf` is `true` or a plain configuration object (`CmsNitroCsrfOptions`), calls `initPluginCmsCsrf(nitro, ...)` to enforce origin verification on incoming requests.
+- **Database Seeding**: Calls `await seedCms(options)` to apply the database connection string (if specified) and seed default CMS permissions and roles.
+- **Error Reporting**: Catches initialization failures, logs structured details via `ErrorCenter` (`group: 'cms'`, `code: 'initPlugin'`), and rethrows the error so server startup fails visibly.
+
+**Parameters:**
+- `nitro: N` (`Pick<NitroApp, 'hooks'>`) — Nitro application instance.
+- `options?: CmsNitroOptions` — Optional plugin configuration (`connectionString`, `csrf`).
+
+**Returns:** `Promise<CmsNitroInitResult>` — Lists of seeded permissions and roles.
+
+## Examples
+
+```typescript
+import { definePlugin } from 'nitro'
+import { initPluginCms } from '@dxtmisha/cms-nitro'
+
+export default definePlugin(async (nitroApp) => {
+  await initPluginCms(nitroApp, {
+    connectionString: process.env.DATABASE_URL,
+    csrf: {
+      allowedOrigins: ['https://admin.example.com']
+    }
+  })
+})
+```

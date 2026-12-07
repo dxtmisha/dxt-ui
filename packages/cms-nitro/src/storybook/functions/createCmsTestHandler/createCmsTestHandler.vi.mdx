@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-nitro/Functions/createCmsTestHandler - Trình xử lý API kiểm tra CMS'/>
+
+# `createCmsTestHandler`
+
+Tạo trình xử lý route Nitro / H3 cho điểm cuối API kiểm tra của plugin CMS (`GET /test`). Chuẩn hóa `basePath` qua `resolveCmsBasePath` và bọc dữ liệu trả về trong định dạng chuẩn `CmsApiResponse<CmsNitroTestData>` bằng `executeCmsApi` từ `@dxtmisha/cms-api`.
+
+**Tham số:**
+- `options?: CmsNitroBasePathConfig` — Cấu hình tùy chọn cho trình xử lý:
+  - `basePath?: string | null` — Tiền tố đường dẫn URL gốc trả về trong `data.basePath` (mặc định là `'/api/cms'`; `'/'` trả về `'/'`).
+
+**Trả về:** `EventHandlerWithFetch<EventHandlerRequest, Promise<CmsApiResponse<CmsNitroTestData>>>` — Trình xử lý sự kiện H3 trả về `CmsApiResponse` chuẩn:
+- `status: 'success'` — Trạng thái ngữ nghĩa của phản hồi.
+- `data: CmsNitroTestData` — Dữ liệu phản hồi kiểm tra:
+  - `message: string` — Thông báo trạng thái (`'CMS Nitro plugin API works!'`).
+  - `basePath: string` — Tiền tố đường dẫn hiển thị đã chuẩn hóa.
+  - `timestamp: string` — Dấu thời gian tạo phản hồi theo chuẩn ISO 8601.
+
+## Ví dụ
+
+```typescript
+import { createCmsTestHandler } from '@dxtmisha/cms-nitro'
+
+const handler = createCmsTestHandler({ basePath: '/api/cms' })
+
+// Gọi qua giao diện Fetch của handler
+const response = await handler.fetch('https://example.com/api/cms/test')
+const json = await response.json()
+// { status: 'success', data: { message: 'CMS Nitro plugin API works!', basePath: '/api/cms', timestamp: '...' } }
+```
