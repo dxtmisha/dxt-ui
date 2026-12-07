@@ -264,7 +264,8 @@ const formatSlotBindings = (slotProps: DraggableWrapperControl): Record<string, 
   className: slotProps.className,
   classClick: slotProps.classClick,
   classDrop: slotProps.classDrop,
-  classPosition: slotProps.classPosition
+  classPosition: slotProps.classPosition,
+  classSelected: slotProps.classSelected
 })
 </script>
 
@@ -277,7 +278,7 @@ const formatSlotBindings = (slotProps: DraggableWrapperControl): Record<string, 
           ref="draggableBasicRef"
           @position="onPositionBasic"
         >
-          <template #default="{ className, classClick, classPosition, classDrop }">
+          <template #default="{ className, classClick, classPosition, classDrop, classSelected }">
             <DemoSectionDraggableWrapperList
               :items="itemsBasic"
               :class-name="className"
@@ -286,7 +287,7 @@ const formatSlotBindings = (slotProps: DraggableWrapperControl): Record<string, 
             />
             <DemoValue
               label="Scoped Slot Classes"
-              :value="formatSlotBindings({ className, classClick, classPosition, classDrop })"
+              :value="formatSlotBindings({ className, classClick, classPosition, classDrop, classSelected })"
             />
           </template>
         </D1DraggableWrapper>
@@ -336,7 +337,7 @@ const formatSlotBindings = (slotProps: DraggableWrapperControl): Record<string, 
           :delay="0"
           @position="onPositionMulti"
         >
-          <template #default="{ className, classClick, classPosition }">
+          <template #default="{ className, classClick, classPosition, classSelected }">
             <DemoFlex>
               <DemoBox
                 v-for="item in itemsMulti"
@@ -347,7 +348,7 @@ const formatSlotBindings = (slotProps: DraggableWrapperControl): Record<string, 
                   className,
                   classClick,
                   classPosition,
-                  selectedMulti.includes(item.value) ? 'd1-draggableWrapper__item--selected' : undefined,
+                  selectedMulti.includes(item.value) ? classSelected : undefined,
                   selectedMulti.includes(item.value) ? 'demo-draggable-wrapper-page__selected' : undefined
                 ]"
                 :data-value="item.value"

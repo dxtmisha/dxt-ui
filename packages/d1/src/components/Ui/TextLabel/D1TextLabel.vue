@@ -15,7 +15,8 @@ import { defaults, type TextLabelProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1TextLabel'
+  name: 'D1TextLabel',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<TextLabelEmits>()

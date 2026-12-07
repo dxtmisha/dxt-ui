@@ -17,7 +17,8 @@ import { defaults, type TableFlexRecordProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1TableFlexRecord'
+  name: 'D1TableFlexRecord',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<TableFlexRecordEmits>()

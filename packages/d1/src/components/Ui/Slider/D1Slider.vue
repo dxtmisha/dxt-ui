@@ -17,7 +17,8 @@ import { defaults, type SliderProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Slider'
+  name: 'D1Slider',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<SliderEmits>()

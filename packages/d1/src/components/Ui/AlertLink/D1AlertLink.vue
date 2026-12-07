@@ -14,7 +14,8 @@ import { defaults, type AlertLinkProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1AlertLink'
+  name: 'D1AlertLink',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<AlertLinkEmits>()

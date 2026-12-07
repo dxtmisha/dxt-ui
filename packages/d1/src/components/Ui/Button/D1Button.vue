@@ -19,7 +19,8 @@ import { defaults, type ButtonProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Button'
+  name: 'D1Button',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ButtonEmits>()

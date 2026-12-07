@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref } from 'vue'
+import { shallowRef } from 'vue'
 import type { DesignName } from '@dxtmisha/functional'
 import type { ImageCoordinator } from '@dxtmisha/functional-basic'
 
@@ -47,7 +47,7 @@ export class DraggableWrapperItemActive {
   }
 
   /** Target active element / Целевой активный элемент */
-  protected readonly item = ref<HTMLElement>()
+  protected readonly item = shallowRef<HTMLElement>()
 
   /**
    * Checks if an active item is defined.

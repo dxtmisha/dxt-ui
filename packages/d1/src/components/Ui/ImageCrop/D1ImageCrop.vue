@@ -18,7 +18,8 @@ import { defaults, type ImageCropProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1ImageCrop'
+  name: 'D1ImageCrop',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ImageCropEmits>()

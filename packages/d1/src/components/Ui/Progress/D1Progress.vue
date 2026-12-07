@@ -15,7 +15,8 @@ import { defaults, type ProgressProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Progress'
+  name: 'D1Progress',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ProgressEmits>()

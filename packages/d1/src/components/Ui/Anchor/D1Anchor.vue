@@ -17,7 +17,8 @@ import { defaults, type AnchorProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Anchor'
+  name: 'D1Anchor',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<AnchorEmits>()

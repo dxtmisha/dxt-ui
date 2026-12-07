@@ -41,10 +41,10 @@ Dependency levels are computed from all direct inter-constructor references acro
 9. + `ComponentOutlet`
 10. + `Container`
 11. + `CropArea`
-12. `Divider`
-13. `DraggableWrapper`
-14. `Dummy`
-15. `FieldCounter`
+12. + `Divider`
+13. + `DraggableWrapper`
+14. + `Dummy`
+15. + `FieldCounter`
 16. `Form`
 17. `FormattedNumber`
 18. `FormattedUnit`

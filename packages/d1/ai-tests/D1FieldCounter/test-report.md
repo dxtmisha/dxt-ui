@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1FieldCounter`](../../src/components/Ui/FieldCounter), [`FieldCounter`](../../../../packages/constructor/src/constructors/FieldCounter), [`DemoFieldCounterPage`](../../../demo/src/pages/components/DemoFieldCounterPage.vue)
 - **Демо / целевой URL:** `http://localhost:3000/component-field-counter`
 - **Материалы:** `Нет`
-- **Дата тестирования (UTC):** `2026-11-25T07:53:35Z`
+- **Дата тестирования (UTC):** `2026-12-07T01:40:30Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
 - **Покрытие тест-кейсов:** 12 / 12 (`100%`)
 - **Сводка:** **12 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — логика счётчика, шаблоны, пороговые ARIA-уведомления, ограничение ширины с эллипсисом в узком контейнере `240px` и на мобильных вьюпортах `375×812` / `320×568`, SSR `200`, `v-if` и чистота консоли работают без ошибок.

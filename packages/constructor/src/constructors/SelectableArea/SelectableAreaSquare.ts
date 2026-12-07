@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref, type Ref } from 'vue'
+import { shallowRef, type Ref } from 'vue'
 import type { DesignName } from '@dxtmisha/functional'
 import type { ImageCoordinator } from '@dxtmisha/functional-basic'
 
@@ -52,7 +52,7 @@ export class SelectableAreaSquare {
   }
 
   /** Square element reference / Ссылка на элемент-квадрат */
-  readonly squareElement = ref<HTMLElement | undefined>()
+  readonly squareElement = shallowRef<HTMLElement | undefined>()
 
   /**
    * Returns current active selection.

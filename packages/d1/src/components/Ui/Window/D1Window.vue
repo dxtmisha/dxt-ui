@@ -20,7 +20,8 @@ import { defaults, type WindowProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Window'
+  name: 'D1Window',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<WindowEmits>()

@@ -16,7 +16,8 @@ import { defaults, type InputSearchProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1InputSearch'
+  name: 'D1InputSearch',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<InputSearchEmits>()

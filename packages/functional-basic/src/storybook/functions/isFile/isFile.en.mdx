@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Functions/Types & Checks/isFile - Check if value is a File'/>
+
+# `isFile`
+
+Checks whether the provided value is an instance of `File`.
+
+Safely checks `typeof File === 'function'` before running `value instanceof File`, so it returns `false` without throwing in SSR or non-DOM environments where the global `File` constructor is unavailable.
+
+**Parameters:**
+- `value?: unknown` — The input value of any type to check.
+
+**Returns:**
+`value is File` (`boolean`) — Returns `true` if `value` is a `File` instance, otherwise `false`. Acts as a TypeScript type guard narrowing `value` to `File`.
+
+## Examples
+
+```typescript
+import { isFile } from '@dxtmisha/functional-basic'
+
+const file = new File(['hello'], 'doc.txt', { type: 'text/plain' })
+
+console.log(isFile(file)) // true
+console.log(isFile(new Blob(['hello']))) // false
+console.log(isFile('doc.txt')) // false
+console.log(isFile(null)) // false
+
+// Use directly as a typed Array.prototype.filter predicate
+const files: File[] = ['ignored', file, null].filter(isFile)
+```

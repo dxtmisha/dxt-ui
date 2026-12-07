@@ -14,7 +14,8 @@ import { defaults, type ScrollbarProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Scrollbar'
+  name: 'D1Scrollbar',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ScrollbarEmits>()

@@ -14,7 +14,8 @@ import { defaults, type ScrollStickyProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1ScrollSticky'
+  name: 'D1ScrollSticky',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ScrollStickyEmits>()

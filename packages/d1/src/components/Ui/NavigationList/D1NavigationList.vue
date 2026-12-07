@@ -20,7 +20,8 @@ import { defaults, type NavigationListProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1NavigationList'
+  name: 'D1NavigationList',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<NavigationListEmits>()

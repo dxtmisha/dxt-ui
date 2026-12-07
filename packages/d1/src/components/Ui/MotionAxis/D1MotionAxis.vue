@@ -15,7 +15,8 @@ import { defaults, type MotionAxisProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1MotionAxis'
+  name: 'D1MotionAxis',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<MotionAxisEmits>()

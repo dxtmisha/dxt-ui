@@ -14,7 +14,8 @@ import { defaults, type ClientOnlyProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1ClientOnly'
+  name: 'D1ClientOnly',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ClientOnlyEmits>()

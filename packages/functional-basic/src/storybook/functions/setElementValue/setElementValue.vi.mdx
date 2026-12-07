@@ -1,0 +1,46 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional-basic/Functions/DOM & Phần tử/setElementValue - Thiết lập giá trị điều khiển biểu mẫu'/>
+
+# `setElementValue`
+
+Thiết lập giá trị cho phần tử điều khiển biểu mẫu HTML gốc được truyền trực tiếp, tìm theo bộ chọn CSS hoặc nhóm trong `RadioNodeList`.
+
+## Cách thức hoạt động
+
+- **An toàn SSR**: Trả về `false` ngay lập tức khi chạy ngoài môi trường DOM hoặc khi `element` là `null` / `undefined`.
+- **RadioNodeList**: Áp dụng đệ quy giá trị cho từng `Element` bên trong `RadioNodeList` (xử lý cả nhóm nút radio lẫn các điều khiển không phải radio dùng chung `name`).
+- **Các loại trường nhập liệu**:
+  - `checkbox` — gán `Boolean(value)` cho `checked`.
+  - `radio` — đặt `checked = true` chỉ khi `value` không phải `null`/`undefined` và khớp với `element.value`.
+  - `file` — gán `FileList`, `File` hoặc `File[]` thông qua `createFileList` (tôn trọng thuộc tính `multiple`), xóa `value` về `""` khi nhận `""` / `null` / `undefined` / `[]`, và bỏ qua an toàn các đường dẫn chuỗi mà không phát sinh lỗi.
+  - `button`, `submit`, `reset`, `image` — bị bỏ qua (trả về `false`).
+  - Tất cả các thẻ `<input>`, `<textarea>` và `<select>` khác — chuyển đổi giá trị an toàn qua `anyToString(value, { isBooleanString: true, trim: false })` (`""` cho `null`/`undefined`, giữ nguyên khoảng trắng và xử lý đối tượng an toàn).
+
+**Tham số:**
+- `element?: ElementOrString<Element> | RadioNodeList | null` — Phần tử DOM mục tiêu, bộ chọn CSS hoặc `RadioNodeList`.
+- `value?: unknown` — Giá trị mới cần thiết lập.
+
+**Trả về:**
+`boolean` — `true` nếu giá trị của ít nhất một điều khiển biểu mẫu được cập nhật, ngược lại `false`.
+
+## Ví dụ
+
+```typescript
+import { setElementValue } from '@dxtmisha/functional-basic'
+
+// Cập nhật trường văn bản và số theo bộ chọn hoặc phần tử
+setElementValue('#username', 'alice')
+setElementValue(countInput, 0)
+
+// Chuyển đổi trạng thái hộp kiểm
+setElementValue(agreeCheckbox, true)
+
+// Cập nhật nhóm radio thông qua RadioNodeList
+const tierControls = form.elements.namedItem('tier')
+setElementValue(tierControls, 'pro')
+
+// Gán File hoặc xóa trường tệp một cách an toàn
+setElementValue(fileInput, new File(['hello'], 'doc.txt', { type: 'text/plain' }))
+setElementValue(fileInput, undefined)
+```

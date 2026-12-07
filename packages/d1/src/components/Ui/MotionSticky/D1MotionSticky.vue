@@ -14,7 +14,8 @@ import { defaults, type MotionStickyProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1MotionSticky'
+  name: 'D1MotionSticky',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<MotionStickyEmits>()

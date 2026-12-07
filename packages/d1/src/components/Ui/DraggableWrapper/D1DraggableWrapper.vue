@@ -14,7 +14,8 @@ import { defaults, type DraggableWrapperProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1DraggableWrapper'
+  name: 'D1DraggableWrapper',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<DraggableWrapperEmits>()

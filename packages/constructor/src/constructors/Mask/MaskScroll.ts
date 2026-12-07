@@ -1,4 +1,4 @@
-import { type Ref, ref } from 'vue'
+import { type Ref, shallowRef } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 
 import type { MaskElementInput } from './basicTypes'
@@ -24,7 +24,7 @@ export class MaskScroll extends DesignLifecycleAbstract {
   }
 
   /** Reference to the mask character view container / Ссылка на контейнер отображения символов маски */
-  readonly elementView = ref<HTMLElement | undefined>(undefined)
+  readonly elementView = shallowRef<HTMLElement | undefined>(undefined)
 
   /**
    * Synchronizes scroll offset after component mount.

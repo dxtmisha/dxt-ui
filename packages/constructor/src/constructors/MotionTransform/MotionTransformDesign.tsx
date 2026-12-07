@@ -1,4 +1,4 @@
-import { h, mergeProps, ref, type VNode } from 'vue'
+import { h, mergeProps, shallowRef, type VNode } from 'vue'
 import {
   type ConstrOptions,
   type ConstrStyles,
@@ -38,7 +38,7 @@ export class MotionTransformDesign<
     P
   > {
   /** Substrate context element / Элемент подложки контекста */
-  protected readonly elementContext = ref<HTMLDivElement>()
+  protected readonly elementContext = shallowRef<HTMLDivElement>()
   /** MotionTransform controller instance / Экземпляр контроллера MotionTransform */
   protected readonly item: MotionTransform
 

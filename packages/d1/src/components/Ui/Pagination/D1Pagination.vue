@@ -18,7 +18,8 @@ import { defaults, type PaginationProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Pagination'
+  name: 'D1Pagination',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<PaginationEmits>()

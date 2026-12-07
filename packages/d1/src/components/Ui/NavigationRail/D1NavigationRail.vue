@@ -18,7 +18,8 @@ import { defaults, type NavigationRailProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1NavigationRail'
+  name: 'D1NavigationRail',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<NavigationRailEmits>()

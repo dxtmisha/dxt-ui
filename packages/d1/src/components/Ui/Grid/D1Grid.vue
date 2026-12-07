@@ -15,7 +15,8 @@ import { defaults, type GridProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Grid'
+  name: 'D1Grid',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<GridEmits>()

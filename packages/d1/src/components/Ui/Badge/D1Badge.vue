@@ -17,7 +17,8 @@ import { defaults, type BadgeProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Badge'
+  name: 'D1Badge',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<BadgeEmits>()

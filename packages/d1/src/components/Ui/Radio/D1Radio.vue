@@ -20,7 +20,8 @@ import { defaults, type RadioProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Radio'
+  name: 'D1Radio',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<RadioEmits>()

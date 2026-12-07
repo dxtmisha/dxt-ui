@@ -1,6 +1,6 @@
 // ai-none
 
-import { mergeProps, ref } from 'vue'
+import { mergeProps, shallowRef } from 'vue'
 import { isFunction, type ConstrBind, type ConstrEmit } from '@dxtmisha/functional'
 
 import type { DropzoneEvents } from './DropzoneEvents'
@@ -32,7 +32,7 @@ export class DropzoneInput {
   }
 
   /** Reference to the file input element / Ссылка на элемент выбора файла */
-  readonly element = ref<HTMLInputElement | undefined>(undefined)
+  readonly element = shallowRef<HTMLInputElement | undefined>(undefined)
 
   /**
    * Returns binding properties for the file input element.

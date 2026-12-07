@@ -1,8 +1,8 @@
 // ai-none
 
-import { ref, watch, type Ref } from 'vue'
+import { shallowRef, watch, type Ref } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
-import { isFunction, isNull } from '@dxtmisha/functional-basic'
+import { inArray, isNull, setElementValue } from '@dxtmisha/functional-basic'
 
 import type { FormElementsData, FormElementsValues } from './basicTypes'
 
@@ -20,9 +20,6 @@ type NativeFormControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElem
  * Кеширует данные элементов формы реактивно и синхронизируется с привязанной DOM-ссылкой формы через жизненный цикл компонента.
  */
 export class FormElementsNative extends DesignLifecycleAbstract {
-  /** Reactive record of form elements validation data / Реактивный объект данных валидации элементов формы */
-  readonly item = ref<FormElementsData>({})
-
   /**
    * Constructor for FormElementsNative.
    *
@@ -34,6 +31,9 @@ export class FormElementsNative extends DesignLifecycleAbstract {
   ) {
     super()
   }
+
+  /** Reactive record of form elements validation data / Реактивный объект данных валидации элементов формы */
+  readonly item = shallowRef<FormElementsData>({})
 
   /**
    * Checks if any native form element has a validation error.
@@ -67,7 +67,9 @@ export class FormElementsNative extends DesignLifecycleAbstract {
    * @returns element value or undefined / значение элемента или undefined
    */
   getValue(name: string): unknown {
-    return this.item.value[name]?.value
+    return Object.hasOwn(this.item.value, name)
+      ? this.item.value[name]?.value
+      : undefined
   }
 
   /**
@@ -80,7 +82,9 @@ export class FormElementsNative extends DesignLifecycleAbstract {
     const values: FormElementsValues = {}
 
     for (const [name, item] of Object.entries(this.item.value)) {
-      values[name] = item.value
+      if (!isNull(item.value)) {
+        this.setRecordValue(values, name, item.value)
+      }
     }
 
     return values
@@ -100,8 +104,7 @@ export class FormElementsNative extends DesignLifecycleAbstract {
     if (form?.elements) {
       const element = form.elements.namedItem(name)
 
-      if (element) {
-        this.setElementValue(element, value)
+      if (setElementValue(element, value)) {
         this.update()
       }
     }
@@ -125,8 +128,7 @@ export class FormElementsNative extends DesignLifecycleAbstract {
       for (const [name, value] of Object.entries(values)) {
         const element = form.elements.namedItem(name)
 
-        if (element) {
-          this.setElementValue(element, value)
+        if (setElementValue(element, value)) {
           changed = true
         }
       }
@@ -155,9 +157,11 @@ export class FormElementsNative extends DesignLifecycleAbstract {
       for (const control of Array.from(form.elements)) {
         if ('name' in control && control.name) {
           const name = String(control.name)
-          const value = values[name]
+          const value = Object.hasOwn(values, name)
+            ? values[name]
+            : undefined
 
-          this.setElementValue(control, value)
+          setElementValue(control, value)
         }
       }
     }
@@ -179,12 +183,22 @@ export class FormElementsNative extends DesignLifecycleAbstract {
     if (form?.elements) {
       for (const control of Array.from(form.elements)) {
         if (this.isInput(control)) {
-          data[control.name] = {
+          this.setRecordValue(data, control.name, {
             value: this.getElementValue(control),
             validationMessage: control.validationMessage,
             validity: control.validity,
-            status: isFunction(control.checkValidity) ? control.checkValidity() : true
-          }
+            status: control.checkValidity?.() ?? true
+          })
+        } else if (
+          this.isInvalidUncheckedRadio(control)
+          && !Object.hasOwn(data, control.name)
+        ) {
+          this.setRecordValue(data, control.name, {
+            value: undefined,
+            validationMessage: control.validationMessage,
+            validity: control.validity,
+            status: false
+          })
         }
       }
     }
@@ -231,27 +245,42 @@ export class FormElementsNative extends DesignLifecycleAbstract {
    */
   protected isInput(input: Element): input is NativeFormControl {
     if (
-      !('name' in input)
+      !(
+        input instanceof HTMLInputElement
+        || input instanceof HTMLTextAreaElement
+        || input instanceof HTMLSelectElement
+      )
       || !input.name
-      || !('value' in input)
     ) {
       return false
     }
-
-    const control = input as NativeFormControl
 
     if (
-      control.type === 'radio'
-      && !(control as HTMLInputElement).checked
+      input instanceof HTMLInputElement
+      && (
+        (input.type === 'radio' && !input.checked)
+        || inArray<string>(IGNORED_INPUT_TYPES, input.type)
+      )
     ) {
-      return false
-    }
-
-    if (IGNORED_INPUT_TYPES.includes(control.type as typeof IGNORED_INPUT_TYPES[number])) {
       return false
     }
 
     return true
+  }
+
+  /**
+   * Checks if the element is an unchecked radio input with a validation error.
+   *
+   * Проверяет, является ли элемент невыбранной радиокнопкой с ошибкой валидации.
+   * @param control element to check / элемент для проверки
+   * @returns true if the element is an invalid unchecked radio input / true, если элемент является невалидной невыбранной радиокнопкой
+   */
+  protected isInvalidUncheckedRadio(control: Element): control is HTMLInputElement {
+    return control instanceof HTMLInputElement
+      && control.type === 'radio'
+      && Boolean(control.name)
+      && !control.checked
+      && control.checkValidity?.() === false
   }
 
   /**
@@ -262,66 +291,33 @@ export class FormElementsNative extends DesignLifecycleAbstract {
    * @returns element value / значение элемента
    */
   protected getElementValue(input: NativeFormControl): unknown {
-    return input.type === 'checkbox'
-      ? (input as HTMLInputElement).checked
+    return input instanceof HTMLInputElement && input.type === 'checkbox'
+      ? input.checked
       : input.value
   }
 
   /**
-   * Sets value on a native DOM control element or RadioNodeList.
+   * Assigns a key-value pair onto a plain result object while guarding against `'__proto__'` prototype mutation.
    *
-   * Устанавливает значение на нативном DOM-элементе управления или RadioNodeList.
-   * @param element DOM element or radio node list / элемент DOM или список радиокнопок
-   * @param value new value / новое значение
+   * Записывает пару ключ-значение в результирующий объект с защитой от мутации прототипа при ключе `'__proto__'`.
+   * @param record target plain object / целевой объект
+   * @param name property name / имя свойства
+   * @param value value to assign / записываемое значение
    */
-  protected setElementValue(element: Element | RadioNodeList, value: unknown): void {
-    const stringValue = isNull(value) ? '' : String(value)
-
-    if (typeof RadioNodeList !== 'undefined' && element instanceof RadioNodeList) {
-      if (isNull(value)) {
-        for (const node of Array.from(element)) {
-          if (node instanceof HTMLInputElement) {
-            node.checked = false
-          }
-        }
-      } else {
-        element.value = stringValue
-      }
-
-      return
-    }
-
-    if (element instanceof HTMLInputElement) {
-      if (IGNORED_INPUT_TYPES.includes(element.type as typeof IGNORED_INPUT_TYPES[number])) {
-        return
-      }
-
-      if (element.type === 'file') {
-        if (!stringValue) {
-          element.value = ''
-        }
-        return
-      }
-
-      if (element.type === 'checkbox') {
-        element.checked = Boolean(value)
-      } else if (element.type === 'radio') {
-        element.checked = !isNull(value) && element.value === stringValue
-      } else {
-        element.value = stringValue
-      }
-
-      return
-    }
-
-    if (element instanceof HTMLButtonElement) {
-      return
-    }
-
-    if (element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) {
-      element.value = stringValue
-    } else if ('value' in element) {
-      (element as unknown as { value: string }).value = stringValue
+  protected setRecordValue<T extends Record<string, unknown>>(
+    record: T,
+    name: string,
+    value: T[string]
+  ): void {
+    if (name === '__proto__') {
+      Object.defineProperty(record, name, {
+        value,
+        enumerable: true,
+        writable: true,
+        configurable: true
+      })
+    } else {
+      (record as Record<string, unknown>)[name] = value
     }
   }
 }

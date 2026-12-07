@@ -219,3 +219,9 @@ roundDecimal
 toNumberOrUndefined
 getObjectWithoutKeys
 isEmpty
+toNumberNonNegative
+isFile
+isFileList
+isRadioNodeList
+createFileList
+setElementValue

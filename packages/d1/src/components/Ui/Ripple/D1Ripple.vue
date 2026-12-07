@@ -14,7 +14,8 @@ import { defaults, type RippleProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Ripple'
+  name: 'D1Ripple',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<RippleEmits>()

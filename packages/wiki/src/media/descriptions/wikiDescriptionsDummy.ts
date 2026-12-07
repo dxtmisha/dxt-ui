@@ -46,7 +46,7 @@ await expect(dummy).toHaveTextContent('Placeholder')
         ru: 'Использование слота'
       },
       template: `
-        <div class="wiki-storybook-group">
+        <div class="wiki-storybook-flex-column">
           <DesignComponent>
             <span>Custom placeholder slot content</span>
           </DesignComponent>

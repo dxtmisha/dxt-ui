@@ -19,7 +19,8 @@ import { defaults, type SegmentControlItemProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1SegmentControlItem'
+  name: 'D1SegmentControlItem',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<SegmentControlItemEmits>()

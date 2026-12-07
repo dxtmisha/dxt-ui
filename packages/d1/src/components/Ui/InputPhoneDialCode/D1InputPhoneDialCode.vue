@@ -17,7 +17,8 @@ import { defaults, type InputPhoneDialCodeProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1InputPhoneDialCode'
+  name: 'D1InputPhoneDialCode',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<InputPhoneDialCodeEmits>()

@@ -16,7 +16,8 @@ import { defaults, type ChipGroupProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1ChipGroup'
+  name: 'D1ChipGroup',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ChipGroupEmits>()

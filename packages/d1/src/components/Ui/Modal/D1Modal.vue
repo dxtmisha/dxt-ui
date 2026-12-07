@@ -20,7 +20,8 @@ import { defaults, type ModalProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Modal'
+  name: 'D1Modal',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ModalEmits>()

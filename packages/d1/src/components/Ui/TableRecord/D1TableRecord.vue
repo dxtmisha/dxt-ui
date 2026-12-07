@@ -17,7 +17,8 @@ import { defaults, type TableRecordProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1TableRecord'
+  name: 'D1TableRecord',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<TableRecordEmits>()

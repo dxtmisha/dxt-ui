@@ -36,8 +36,8 @@ describe('Form (SSR)', () => {
       expect(form.binds.method).toBe('post')
       expect(form.binds.novalidate).toBe(true)
       expect(form.binds.target).toBe('_self')
-      expect(form.getValues()).toEqual({})
-      expect(form.checkValidity()).toBe(true)
+      expect(form.i('value').get()).toEqual({})
+      expect(form.i('error').checkValidity()).toBe(true)
       expect(() => form.submit()).not.toThrow()
     })
 

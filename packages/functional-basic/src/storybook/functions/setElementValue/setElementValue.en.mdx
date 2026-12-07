@@ -1,0 +1,46 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Functions/DOM & Elements/setElementValue - Setting a form control value'/>
+
+# `setElementValue`
+
+Sets the value of a native HTML form control element resolved directly, via CSS selector, or grouped inside a `RadioNodeList`.
+
+## How it works
+
+- **SSR safety**: Returns `false` immediately outside a DOM runtime or when `element` is `null` / `undefined`.
+- **RadioNodeList**: Recursively applies the value to every `Element` inside a `RadioNodeList` (handling both radio button groups and non-radio controls sharing the same `name`).
+- **Input types**:
+  - `checkbox` — assigns `Boolean(value)` to `checked`.
+  - `radio` — sets `checked` to `true` only when `value` is not nullish and matches `element.value`.
+  - `file` — assigns `FileList`, `File`, or `File[]` via `createFileList` (respecting `multiple`), clears `value` to `""` on `""` / `null` / `undefined` / `[]`, and safely ignores string paths without throwing.
+  - `button`, `submit`, `reset`, `image` — ignored (returns `false`).
+  - All other `<input>`, `<textarea>`, and `<select>` controls — converts the value safely via `anyToString(value, { isBooleanString: true, trim: false })` (`""` for `null`/`undefined`, preserving whitespace and safely handling objects).
+
+**Parameters:**
+- `element?: ElementOrString<Element> | RadioNodeList | null` — Target DOM element, CSS selector, or `RadioNodeList`.
+- `value?: unknown` — New value to assign.
+
+**Returns:**
+`boolean` — `true` if at least one form control value was updated, `false` otherwise.
+
+## Examples
+
+```typescript
+import { setElementValue } from '@dxtmisha/functional-basic'
+
+// Update text and numeric inputs by selector or element
+setElementValue('#username', 'alice')
+setElementValue(countInput, 0)
+
+// Toggle checkbox state
+setElementValue(agreeCheckbox, true)
+
+// Update a radio group via RadioNodeList
+const tierControls = form.elements.namedItem('tier')
+setElementValue(tierControls, 'pro')
+
+// Assign a File or clear a file input safely
+setElementValue(fileInput, new File(['hello'], 'doc.txt', { type: 'text/plain' }))
+setElementValue(fileInput, undefined)
+```

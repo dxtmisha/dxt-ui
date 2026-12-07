@@ -79,10 +79,10 @@ export class FormDesign<
    */
   protected initExpose(): EXPOSE {
     return {
-      checkValidity: this.item.checkValidity,
-      getValues: this.item.getValues,
-      reset: this.item.reset,
-      set: this.item.set,
+      checkValidity: () => this.item.i('error').checkValidity(),
+      getValues: () => this.item.i('value').get(),
+      reset: () => this.item.i('value').reset(),
+      set: (name: string, value: unknown) => this.item.i('value').set(name, value),
       setValues: this.item.setValues,
       setValuesAll: this.item.setValuesAll,
       submit: this.item.submit

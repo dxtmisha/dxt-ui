@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional-basic/Functions/Типы и проверки/isFile - Проверка на объект File'/>
+
+# `isFile`
+
+Проверяет, является ли переданное значение экземпляром `File`.
+
+Перед выполнением `value instanceof File` безопасно проверяет `typeof File === 'function'`, поэтому возвращает `false` без исключений в SSR и окружениях без глобального конструктора `File`.
+
+**Параметры:**
+- `value?: unknown` — Проверяемое значение любого типа.
+
+**Возвращает:**
+`value is File` (`boolean`) — Возвращает `true`, если `value` является экземпляром `File`, иначе `false`. Работает как TypeScript type guard, сужающий тип `value` до `File`.
+
+## Примеры
+
+```typescript
+import { isFile } from '@dxtmisha/functional-basic'
+
+const file = new File(['hello'], 'doc.txt', { type: 'text/plain' })
+
+console.log(isFile(file)) // true
+console.log(isFile(new Blob(['hello']))) // false
+console.log(isFile('doc.txt')) // false
+console.log(isFile(null)) // false
+
+// Использование напрямую как типизированного предиката в Array.prototype.filter
+const files: File[] = ['ignored', file, null].filter(isFile)
+```

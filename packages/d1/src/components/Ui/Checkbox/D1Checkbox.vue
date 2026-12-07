@@ -20,7 +20,8 @@ import { defaults, type CheckboxProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Checkbox'
+  name: 'D1Checkbox',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<CheckboxEmits>()

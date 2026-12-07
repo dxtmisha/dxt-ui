@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 
+import type { FormElementsData, FormElementsValues } from '../basicTypes'
 import { FormElementsNative } from '../FormElementsNative'
 
 describe('FormElementsNative', () => {
@@ -41,6 +42,41 @@ describe('FormElementsNative', () => {
       formRef.value = form1
       await nextTick()
       expect(native.getValues()).toEqual({ username: 'alice' })
+    })
+
+    it('should prevent duplicate watchers on repeated onMounted calls, isolate instances, and preserve return types', async () => {
+      const formA = document.createElement('form')
+      const inputA = document.createElement('input')
+      inputA.name = 'title'
+      inputA.value = 'A'
+      formA.appendChild(inputA)
+
+      const formRefA = ref<HTMLFormElement | undefined>(formA)
+      const nativeA = new FormElementsNative(formRefA)
+      const nativeB = new FormElementsNative(ref<HTMLFormElement | undefined>(undefined))
+      const updateSpy = vi.spyOn(nativeA, 'update')
+
+      nativeA.onMounted()
+      nativeA.onMounted()
+      expect(updateSpy).toHaveBeenCalledTimes(2)
+
+      const formNext = document.createElement('form')
+      formRefA.value = formNext
+      await nextTick()
+      expect(updateSpy).toHaveBeenCalledTimes(3)
+
+      nativeA.stopWatch()
+
+      expect(nativeB.getValues()).toEqual({})
+      expect(nativeB.isError()).toBe(false)
+      expect(nativeB.set('missing', 'x')).toBe(nativeB)
+      expect(nativeB.setValues({ missing: 'x' })).toBe(nativeB)
+      expect(nativeB.setValuesAll({})).toBe(nativeB)
+      expect(nativeB.reset()).toBe(nativeB)
+
+      expectTypeOf(nativeA.get()).toEqualTypeOf<FormElementsData>()
+      expectTypeOf(nativeA.getValues()).toEqualTypeOf<FormElementsValues>()
+      expectTypeOf(nativeA.isError()).toEqualTypeOf<boolean>()
     })
   })
 
@@ -102,6 +138,11 @@ describe('FormElementsNative', () => {
       fieldset.name = 'group'
       form.appendChild(fieldset)
 
+      const output = document.createElement('output')
+      output.name = 'total'
+      output.value = '42'
+      form.appendChild(output)
+
       const native = new FormElementsNative(ref(form))
       native.update()
 
@@ -117,6 +158,7 @@ describe('FormElementsNative', () => {
       expect(native.getValue('submitBtn')).toBeUndefined()
       expect(native.getValue('actionBtn')).toBeUndefined()
       expect(native.getValue('group')).toBeUndefined()
+      expect(native.getValue('total')).toBeUndefined()
       expect(native.getValue('nonexistent')).toBeUndefined()
     })
 
@@ -202,6 +244,53 @@ describe('FormElementsNative', () => {
         username: 'user2',
         bio: 'new bio'
       })
+
+      updateSpy.mockClear()
+      native.setValues({ nonexistent: 'ignored' })
+      expect(updateSpy).not.toHaveBeenCalled()
+    })
+
+    it('should update and clear non-radio controls grouped in a RadioNodeList (same name)', () => {
+      const form = document.createElement('form')
+
+      const hiddenFallback = document.createElement('input')
+      hiddenFallback.type = 'hidden'
+      hiddenFallback.name = 'subscribe'
+      hiddenFallback.value = '0'
+      form.appendChild(hiddenFallback)
+
+      const checkbox = document.createElement('input')
+      checkbox.type = 'checkbox'
+      checkbox.name = 'subscribe'
+      checkbox.checked = false
+      form.appendChild(checkbox)
+
+      const text1 = document.createElement('input')
+      text1.name = 'tag'
+      text1.value = 'a'
+      form.appendChild(text1)
+
+      const text2 = document.createElement('input')
+      text2.name = 'tag'
+      text2.value = 'b'
+      form.appendChild(text2)
+
+      const native = new FormElementsNative(ref(form))
+      native.update()
+
+      native.set('subscribe', true)
+      expect(checkbox.checked).toBe(true)
+
+      native.set('subscribe', false)
+      expect(checkbox.checked).toBe(false)
+
+      native.set('tag', 'updated')
+      expect(text1.value).toBe('updated')
+      expect(text2.value).toBe('updated')
+
+      native.set('tag', undefined)
+      expect(text1.value).toBe('')
+      expect(text2.value).toBe('')
     })
 
     it('should clear omitted fields in setValuesAll() and restore/clear via reset()', () => {
@@ -233,6 +322,36 @@ describe('FormElementsNative', () => {
       expect(textInput.value).toBe('restored')
       expect(checkbox.checked).toBe(true)
     })
+
+    it('should not inherit Object.prototype properties in setValuesAll() and guard __proto__ field names', () => {
+      const form = document.createElement('form')
+
+      const toStringInput = document.createElement('input')
+      toStringInput.name = 'toString'
+      toStringInput.value = 'custom'
+      form.appendChild(toStringInput)
+
+      const protoInput = document.createElement('input')
+      protoInput.name = '__proto__'
+      protoInput.value = 'safe'
+      form.appendChild(protoInput)
+
+      const native = new FormElementsNative(ref(form))
+      native.update()
+
+      const data = native.get()
+      const values = native.getValues()
+
+      expect(Object.getOwnPropertyDescriptor(data, '__proto__')?.value?.value).toBe('safe')
+      expect(Object.getPrototypeOf(data)).toBe(Object.prototype)
+      expect(Object.getOwnPropertyDescriptor(values, '__proto__')?.value).toBe('safe')
+      expect(Object.getPrototypeOf(values)).toBe(Object.prototype)
+      expect(native.getValue('constructor')).toBeUndefined()
+
+      native.setValuesAll({})
+      expect(toStringInput.value).toBe('')
+      expect(protoInput.value).toBe('')
+    })
   })
 
   describe('Validation error detection', () => {
@@ -260,6 +379,44 @@ describe('FormElementsNative', () => {
 
       expect(native.isError()).toBe(false)
       expect(native.get().email.status).toBe(true)
+    })
+
+    it('should capture invalid state for unchecked required radio groups without polluting getValues()', () => {
+      const form = document.createElement('form')
+
+      const radio1 = document.createElement('input')
+      radio1.type = 'radio'
+      radio1.name = 'plan'
+      radio1.value = 'free'
+      radio1.required = true
+      form.appendChild(radio1)
+
+      const radio2 = document.createElement('input')
+      radio2.type = 'radio'
+      radio2.name = 'plan'
+      radio2.value = 'pro'
+      radio2.required = true
+      form.appendChild(radio2)
+
+      const formRef = ref<HTMLFormElement | undefined>(form)
+      const native = new FormElementsNative(formRef)
+      native.update()
+
+      expect(native.isError()).toBe(true)
+      expect(native.get().plan?.status).toBe(false)
+      expect(native.get().plan?.value).toBeUndefined()
+      expect(native.getValues()).toEqual({})
+
+      // Error remains consistent even when form ref unmounts
+      formRef.value = undefined
+      expect(native.isError()).toBe(true)
+
+      formRef.value = form
+      native.set('plan', 'pro')
+
+      expect(native.isError()).toBe(false)
+      expect(native.get().plan?.status).toBe(true)
+      expect(native.getValues()).toEqual({ plan: 'pro' })
     })
   })
 })

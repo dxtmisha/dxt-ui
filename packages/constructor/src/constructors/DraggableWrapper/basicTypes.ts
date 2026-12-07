@@ -40,6 +40,8 @@ export type DraggableWrapperControl = {
   classDrop: string
   /** CSS class for standard draggable items / Класс CSS для стандартных перемещаемых элементов */
   classPosition: string
+  /** CSS class for selected draggable items / Класс CSS для выбранных перемещаемых элементов */
+  classSelected: string
 }
 
 /** Event parameters for the DraggableWrapper component / Параметры события для компонента DraggableWrapper */

@@ -1,0 +1,46 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional-basic/Functions/DOM и элементы/setElementValue - Установка значения элемента формы'/>
+
+# `setElementValue`
+
+Устанавливает значение на нативном HTML-элементе управления формы, переданном напрямую, найденном по CSS-селектору или сгруппированном в `RadioNodeList`.
+
+## Как это работает
+
+- **SSR-безопасность**: Сразу возвращает `false` вне DOM-окружения или если `element` равен `null` / `undefined`.
+- **RadioNodeList**: Рекурсивно применяет значение ко всем `Element` внутри `RadioNodeList` (корректно обрабатывая как группы радиокнопок, так и другие контролы с общим `name`).
+- **Типы полей ввода**:
+  - `checkbox` — присваивает `Boolean(value)` в `checked`.
+  - `radio` — устанавливает `checked = true` только если `value` не является `null`/`undefined` и совпадает с `element.value`.
+  - `file` — записывает `FileList`, `File` или `File[]` через `createFileList` (с учётом `multiple`), очищает `value` в `""` при `""` / `null` / `undefined` / `[]` и безопасно игнорирует строковые пути без исключений.
+  - `button`, `submit`, `reset`, `image` — игнорируются (возвращается `false`).
+  - Остальные `<input>`, `<textarea>` и `<select>` — безопасно преобразует значение через `anyToString(value, { isBooleanString: true, trim: false })` (`""` для `null`/`undefined`, сохраняя пробелы и безопасно сериализуя объекты).
+
+**Параметры:**
+- `element?: ElementOrString<Element> | RadioNodeList | null` — Целевой DOM-элемент, CSS-селектор или `RadioNodeList`.
+- `value?: unknown` — Новое устанавливаемое значение.
+
+**Возвращает:**
+`boolean` — `true`, если значение хотя бы одного контрола было обновлено, иначе `false`.
+
+## Примеры
+
+```typescript
+import { setElementValue } from '@dxtmisha/functional-basic'
+
+// Обновление текстовых и числовых полей по селектору или ссылке
+setElementValue('#username', 'alice')
+setElementValue(countInput, 0)
+
+// Переключение состояния чекбокса
+setElementValue(agreeCheckbox, true)
+
+// Обновление группы радиокнопок через RadioNodeList
+const tierControls = form.elements.namedItem('tier')
+setElementValue(tierControls, 'pro')
+
+// Назначение File и безопасная очистка поля выбора файла
+setElementValue(fileInput, new File(['hello'], 'doc.txt', { type: 'text/plain' }))
+setElementValue(fileInput, undefined)
+```

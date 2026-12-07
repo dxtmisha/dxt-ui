@@ -15,7 +15,8 @@ import { defaults, type ContainerProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Container'
+  name: 'D1Container',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ContainerEmits>()

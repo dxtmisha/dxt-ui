@@ -3,8 +3,8 @@
 import { watch } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 
-import type { FormElements } from './FormElements'
 import type { FormElementsNative } from './FormElementsNative'
+import type { FormElementsValue } from './FormElementsValue'
 
 import type { FormElementsData, FormElementsValues } from './basicTypes'
 import type { FormPropsBasic } from './props'
@@ -36,12 +36,12 @@ export class FormValue extends DesignLifecycleAbstract {
    *
    * Конструктор для FormValue.
    * @param props incoming form properties / входящие свойства формы
-   * @param elements lazy getter for custom child elements manager / ленивый геттер менеджера кастомных дочерних элементов
+   * @param elements lazy getter for custom child elements values manager / ленивый геттер менеджера значений кастомных дочерних элементов
    * @param native lazy getter for native form elements manager / ленивый геттер менеджера нативных элементов формы
    */
   constructor(
     protected readonly props: Readonly<FormPropsBasic>,
-    protected readonly elements: () => FormElements,
+    protected readonly elements: () => FormElementsValue,
     protected readonly native: () => FormElementsNative
   ) {
     super()

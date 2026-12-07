@@ -17,7 +17,8 @@ import { defaults, type BarsProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Bars'
+  name: 'D1Bars',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<BarsEmits>()

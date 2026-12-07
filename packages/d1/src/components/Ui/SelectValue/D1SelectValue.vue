@@ -16,7 +16,8 @@ import { defaults, type SelectValueProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1SelectValue'
+  name: 'D1SelectValue',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<SelectValueEmits>()

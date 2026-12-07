@@ -16,7 +16,8 @@
 // :component.once import './styleToken.scss'
 
 // :component.once defineOptions({
-// :component.once   name: 'DesignComponent'
+// :component.once   name: 'DesignComponent',
+// :component.once   inheritAttrs: false
 // :component.once })
 
 // :component.once const emits = defineEmits<ComponentEmits>()

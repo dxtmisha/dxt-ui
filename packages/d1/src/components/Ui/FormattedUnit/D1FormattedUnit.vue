@@ -14,7 +14,8 @@ import { defaults, type FormattedUnitProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1FormattedUnit'
+  name: 'D1FormattedUnit',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<FormattedUnitEmits>()

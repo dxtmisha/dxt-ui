@@ -14,7 +14,8 @@ import { defaults, type AreaProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Area'
+  name: 'D1Area',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<AreaEmits>()

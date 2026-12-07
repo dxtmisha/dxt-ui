@@ -16,7 +16,8 @@ import { defaults, type FieldMessageProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1FieldMessage'
+  name: 'D1FieldMessage',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<FieldMessageEmits>()

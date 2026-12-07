@@ -15,7 +15,8 @@ import { defaults, type DummyProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Dummy'
+  name: 'D1Dummy',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<DummyEmits>()

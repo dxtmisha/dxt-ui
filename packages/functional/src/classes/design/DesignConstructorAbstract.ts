@@ -4,7 +4,6 @@ import {
   normalizeClass,
   normalizeStyle,
   onBeforeUpdate,
-  ref,
   renderSlot,
   shallowRef,
   type Slots,
@@ -44,7 +43,7 @@ export abstract class DesignConstructorAbstract<
   /** Component naming helper / Помощник именования компонента */
   protected readonly naming: DesignName
   /** Root DOM element reference / Реактивная ссылка на корневой DOM-элемент */
-  protected readonly element = ref<E | undefined>()
+  protected readonly element = shallowRef<E | undefined>()
 
   /** Connected design subcomponents / Подключенные подкомпоненты дизайна */
   protected readonly components?: DesignComponents<COMP, P>

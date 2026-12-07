@@ -16,7 +16,8 @@ import { defaults, type CarouselItemProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1CarouselItem'
+  name: 'D1CarouselItem',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<CarouselItemEmits>()

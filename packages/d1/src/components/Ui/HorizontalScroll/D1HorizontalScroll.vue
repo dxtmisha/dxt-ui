@@ -15,7 +15,8 @@ import { defaults, type HorizontalScrollProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1HorizontalScroll'
+  name: 'D1HorizontalScroll',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<HorizontalScrollEmits>()

@@ -52,7 +52,7 @@ export const DummySlot: Story = {
     components: { D1Dummy },
     template: `
         
-        <div class="wiki-storybook-group">
+        <div class="wiki-storybook-flex-column">
           <D1Dummy>
             <span>Custom placeholder slot content</span>
           </D1Dummy>

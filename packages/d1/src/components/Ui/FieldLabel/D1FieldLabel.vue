@@ -17,7 +17,8 @@ import { defaults, type FieldLabelProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1FieldLabel'
+  name: 'D1FieldLabel',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<FieldLabelEmits>()

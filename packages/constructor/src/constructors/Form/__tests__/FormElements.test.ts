@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import './testWarnings'
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { ref, type ShallowRef } from 'vue'
+import { effectScope, nextTick, ref, watch, type ShallowRef } from 'vue'
 
-import type { FormElementItem, FormElementsData, FormElementsValues } from '../basicTypes'
+import type { FormElementItem } from '../basicTypes'
 import { FormElements } from '../FormElements'
 
 /**
@@ -37,8 +37,8 @@ describe('FormElements', () => {
     vi.restoreAllMocks()
   })
 
-  describe('Registration and retrieval', () => {
-    it('should register child elements, prevent duplicates, and return reactive list via get()', () => {
+  describe('Registration, lookup, and deduplication', () => {
+    it('should register child elements, prevent duplicate references without mutating array ref, and return reactive list via get()', () => {
       const elements = new FormElements()
       const emailField = createMockElement({
         id: 'email-1',
@@ -55,15 +55,58 @@ describe('FormElements', () => {
       expect(elements.get().value).toHaveLength(0)
 
       elements.register(emailField)
+      const snapshotAfterFirst = elements.get().value
+
       elements.register(emailField)
 
+      expect(elements.get().value).toBe(snapshotAfterFirst)
       expect(elements.get().value).toHaveLength(1)
       expect(elements.get().value[0]).toBe(emailField)
       expect(elements.get().value[0].data?.detail).toEqual({ customProperty: 'example' })
     })
 
-    it('should unregister child element by id while preserving other elements and avoiding redundant updates on unknown id', () => {
+    it('should replace existing descriptor when registering a new object with the same id while allowing multiple elements without id', () => {
       const elements = new FormElements()
+      const firstVersion = createMockElement({ id: 'field-1', name: 'username', value: ref('old') })
+      const secondVersion = createMockElement({ id: 'field-1', name: 'username', value: ref('new') })
+      const anonymousA = createMockElement({ name: 'noteA' })
+      const anonymousB = createMockElement({ name: 'noteB' })
+
+      elements.register(firstVersion)
+      elements.register(anonymousA)
+      elements.register(anonymousB)
+      elements.register(secondVersion)
+
+      expect(elements.get().value).toHaveLength(3)
+      expect(elements.get().value[0]).toBe(secondVersion)
+      expect(elements.getById('field-1')).toBe(secondVersion)
+      expect(elements.get().value[1]).toBe(anonymousA)
+      expect(elements.get().value[2]).toBe(anonymousB)
+    })
+
+    it('should find registered child element by id via getById(), including Unicode and empty-string boundary ids', () => {
+      const elements = new FormElements()
+      const firstField = createMockElement({ id: 'field-1', name: 'first' })
+      const unicodeField = createMockElement({ id: 'поле-tiếng-Việt-🚀', name: 'unicode' })
+      const emptyIdField = createMockElement({ id: '', name: 'emptyId' })
+
+      elements.register(firstField)
+      elements.register(unicodeField)
+      elements.register(emptyIdField)
+
+      expect(elements.getById('field-1')).toBe(firstField)
+      expect(elements.getById('поле-tiếng-Việt-🚀')).toBe(unicodeField)
+      expect(elements.getById('')).toBe(emptyIdField)
+      expect(elements.getById('missing')).toBeUndefined()
+    })
+
+    it('should unregister child element by id while preserving other elements and avoiding redundant updates on empty or unknown id', () => {
+      const elements = new FormElements()
+      const emptySnapshot = elements.get().value
+
+      elements.unregister('missing-on-empty')
+      expect(elements.get().value).toBe(emptySnapshot)
+
       const firstRadio = createMockElement({ id: 'radio-1', name: 'channel', value: ref('email') })
       const secondRadio = createMockElement({ id: 'radio-2', name: 'channel', value: ref('sms') })
 
@@ -78,431 +121,113 @@ describe('FormElements', () => {
       elements.unregister('radio-1')
       expect(elements.get().value).toHaveLength(1)
       expect(elements.get().value[0]).toBe(secondRadio)
-      expect(elements.getValue('channel')).toBe('sms')
+      expect(elements.getById('radio-1')).toBeUndefined()
     })
+  })
 
-    it('should collect values and preserve falsy boundary values (0, false, empty string) while skipping nullish', () => {
-      const elements = new FormElements()
-
-      elements.register(createMockElement({ name: 'count', value: ref(0) }))
-      elements.register(createMockElement({ name: 'enabled', value: ref(false) }))
-      elements.register(createMockElement({ name: 'note', value: ref('') }))
-      elements.register(createMockElement({ name: 'empty', value: ref(undefined) }))
-      elements.register(createMockElement({ name: 'nullable', value: ref(null) }))
-      elements.register(createMockElement({ name: 'vietnamese', value: ref('Nguyễn Văn A — Привет 🚀') }))
-
-      expect(elements.getValues()).toEqual({
-        count: 0,
-        enabled: false,
-        note: '',
-        vietnamese: 'Nguyễn Văn A — Привет 🚀'
-      })
-      expect(elements.getValue('count')).toBe(0)
-      expect(elements.getValue('enabled')).toBe(false)
-      expect(elements.getValue('note')).toBe('')
-      expect(elements.getValue('empty')).toBeUndefined()
-      expect(elements.getValue('nonexistent')).toBeUndefined()
-    })
-
-    it('should return validation data keyed by name and avoid overwriting populated sibling data in radio groups', () => {
-      const elements = new FormElements()
-
-      elements.register(createMockElement({
-        id: 'radio-1',
-        name: 'channel',
-        value: ref('email'),
-        data: { value: 'email', status: true }
-      }))
-      elements.register(createMockElement({
-        id: 'radio-2',
-        name: 'channel',
-        value: ref(undefined),
-        data: undefined
-      }))
-      elements.register(createMockElement({
-        id: 'age-1',
-        name: 'age',
-        value: ref(25)
-      }))
-      elements.register(createMockElement({
-        id: 'empty-1',
-        name: 'toString',
-        value: ref(undefined)
-      }))
-
-      expect(elements.getData()).toEqual({
-        channel: { value: 'email', status: true },
-        age: { value: 25 },
-        toString: { value: undefined }
-      })
-      expect(elements.getValue('channel')).toBe('email')
-    })
-
-    it('should resolve value in getData() when data.value is undefined, preserve populated radio siblings, and guard __proto__ keys', () => {
-      const elements = new FormElements()
-
-      elements.register(createMockElement({
-        id: 'email-1',
-        name: 'email',
-        value: ref('user@example.com'),
-        data: { group: 'check', status: true, value: undefined }
-      }))
-      elements.register(createMockElement({
-        id: 'radio-1',
-        name: 'channel',
-        value: ref('email'),
-        data: { value: 'email', status: true }
-      }))
-      elements.register(createMockElement({
-        id: 'radio-2',
-        name: 'channel',
-        value: ref(undefined),
-        data: { group: 'check', status: true, value: undefined }
-      }))
-      elements.register(createMockElement({
-        id: 'proto-1',
-        name: '__proto__',
-        value: ref('safe-value')
-      }))
-
-      const data = elements.getData()
-      const values = elements.getValues()
-
-      expect(data.email).toEqual({
-        group: 'check',
-        status: true,
-        value: 'user@example.com'
-      })
-      expect(data.channel).toEqual({ value: 'email', status: true })
-      expect(Object.getOwnPropertyDescriptor(data, '__proto__')?.value).toEqual({ value: 'safe-value' })
-      expect(Object.getPrototypeOf(data)).toBe(Object.prototype)
-      expect(Object.getOwnPropertyDescriptor(values, '__proto__')?.value).toBe('safe-value')
-      expect(Object.getPrototypeOf(values)).toBe(Object.prototype)
-    })
-
-    it('should resolve first non-nullish value when multiple elements share a name', () => {
-      const elements = new FormElements()
-
-      elements.register(createMockElement({
-        id: 'radio-1',
-        name: 'plan',
-        value: ref(undefined)
-      }))
-      elements.register(createMockElement({
-        id: 'radio-2',
-        name: 'plan',
-        value: ref('pro')
-      }))
-
-      expect(elements.getValue('plan')).toBe('pro')
-    })
-
-    it('should prioritize falsy data.value (0, false, empty string) over getValue() fallback and isolate instances', () => {
+  describe('Reactivity, isolation, and public return types', () => {
+    it('should trigger shallowRef watchers only on actual list mutations and isolate separate instances', async () => {
       const elementsA = new FormElements()
       const elementsB = new FormElements()
+      const onListChange = vi.fn()
+      const scope = effectScope()
 
-      elementsA.register(createMockElement({
-        name: 'count',
-        value: ref(99),
-        data: { value: 0, status: true }
-      }))
-      elementsA.register(createMockElement({
-        name: 'active',
-        value: ref(true),
-        data: { value: false, status: true }
-      }))
-      elementsA.register(createMockElement({
-        name: 'label',
-        value: ref('fallback'),
-        data: { value: '', status: true }
-      }))
-
-      expect(elementsA.getValues()).toEqual({
-        count: 0,
-        active: false,
-        label: ''
+      scope.run(() => {
+        watch(elementsA.get(), onListChange)
       })
-      expect(elementsA.getValue('count')).toBe(0)
-      expect(elementsA.getValue('active')).toBe(false)
-      expect(elementsA.getValue('label')).toBe('')
+
+      const field = createMockElement({ id: 'a-1', name: 'username' })
+
+      elementsA.register(field)
+      await nextTick()
+      expect(onListChange).toHaveBeenCalledTimes(1)
+
+      elementsA.register(field)
+      await nextTick()
+      expect(onListChange).toHaveBeenCalledTimes(1)
+
+      elementsA.unregister('nonexistent')
+      await nextTick()
+      expect(onListChange).toHaveBeenCalledTimes(1)
+
+      elementsA.unregister('a-1')
+      await nextTick()
+      expect(onListChange).toHaveBeenCalledTimes(2)
+
+      scope.stop()
+
+      expect(elementsA.get().value).toHaveLength(0)
       expect(elementsB.get().value).toHaveLength(0)
-      expect(elementsB.getValues()).toEqual({})
-    })
 
-    it('should preserve public method return types', () => {
-      const elements = new FormElements()
-
-      expectTypeOf(elements.get()).toEqualTypeOf<ShallowRef<FormElementItem[]>>()
-      expectTypeOf(elements.getData()).toEqualTypeOf<FormElementsData>()
-      expectTypeOf(elements.getValues()).toEqualTypeOf<FormElementsValues>()
-      expectTypeOf(elements.isError()).toEqualTypeOf<boolean>()
+      expectTypeOf(elementsA.get()).toEqualTypeOf<ShallowRef<FormElementItem[]>>()
+      expectTypeOf(elementsA.getById('a-1')).toEqualTypeOf<FormElementItem | undefined>()
+      expectTypeOf(elementsA.isError()).toEqualTypeOf<boolean>()
     })
   })
 
-  describe('Value assignment, bulk updates, and reset', () => {
-    it('should set single and multiple values and fall back to value ref when setValue is absent', () => {
+  describe('Validation error detection', () => {
+    it('should detect errors from checkValidity() returning false and clear error once element unregisters', () => {
       const elements = new FormElements()
-      const setUsernameMock = vi.fn()
-      const refOnlyValue = ref<unknown>('initial')
-
-      elements.register(createMockElement({
-        name: 'username',
-        value: ref('admin'),
-        setValue: setUsernameMock
-      }))
-      elements.register({
-        name: 'refOnly',
-        value: refOnlyValue,
-        getValue: () => refOnlyValue.value,
-        setValue: undefined as unknown as (value: unknown) => void,
-        clear: vi.fn(),
-        isChanged: () => false,
-        checkValidity: () => true,
-        getValidationMessage: () => ''
-      })
-
-      elements.set('username', 'superadmin')
-      expect(setUsernameMock).toHaveBeenCalledWith('superadmin')
-
-      elements.setValues({
-        username: 'guest',
-        refOnly: 'updated-via-ref'
-      })
-
-      expect(setUsernameMock).toHaveBeenCalledWith('guest')
-      expect(refOnlyValue.value).toBe('updated-via-ref')
-    })
-
-    it('should set all values and clear omitted fields via setValuesAll without unnecessary writes on unchanged values', () => {
-      const elements = new FormElements()
-      const setUsernameMock = vi.fn()
-      const setCountMock = vi.fn()
-      const clearAgeMock = vi.fn()
-      const setFallbackMock = vi.fn()
-
-      elements.register(createMockElement({
-        name: 'username',
-        value: ref('admin'),
-        getValue: () => 'admin',
-        setValue: setUsernameMock
-      }))
-      elements.register(createMockElement({
-        name: 'count',
-        value: ref(0),
-        getValue: () => 0,
-        setValue: setCountMock
-      }))
-      elements.register(createMockElement({
-        name: 'age',
-        value: ref(25),
-        getValue: () => 25,
-        clear: clearAgeMock
-      }))
-      elements.register({
-        name: 'bio',
-        value: ref('text'),
-        getValue: () => 'text',
-        setValue: setFallbackMock,
-        clear: undefined as unknown as () => void,
-        isChanged: () => false,
-        checkValidity: () => true,
-        getValidationMessage: () => ''
-      })
-
-      elements.setValuesAll({
-        username: 'new_user',
-        count: 0
-      })
-
-      expect(setUsernameMock).toHaveBeenCalledWith('new_user')
-      expect(setCountMock).not.toHaveBeenCalled()
-      expect(clearAgeMock).toHaveBeenCalledTimes(1)
-      expect(setFallbackMock).toHaveBeenCalledWith(undefined)
-    })
-
-    it('should reset elements with or without initial values', () => {
-      const elements = new FormElements()
-      const setUsernameMock = vi.fn()
-      const clearAgeMock = vi.fn()
-
-      elements.register(createMockElement({
-        name: 'username',
-        value: ref('modified'),
-        getValue: () => 'modified',
-        setValue: setUsernameMock
-      }))
-      elements.register(createMockElement({
-        name: 'age',
-        value: ref(99),
-        getValue: () => 99,
-        clear: clearAgeMock
-      }))
-
-      elements.reset({ username: 'original_user' })
-      expect(setUsernameMock).toHaveBeenCalledWith('original_user')
-      expect(clearAgeMock).toHaveBeenCalledTimes(1)
-
-      elements.reset()
-      expect(clearAgeMock).toHaveBeenCalledTimes(2)
-    })
-
-    it('should not inherit Object.prototype properties as field values in setValuesAll() or mutate input objects', () => {
-      const elements = new FormElements()
-      const currentToString = ref<unknown>('custom')
-      const setToStringMock = vi.fn((nextValue: unknown) => {
-        currentToString.value = nextValue
-      })
-      const clearToStringMock = vi.fn(() => {
-        currentToString.value = undefined
-      })
-
-      elements.register(createMockElement({
-        name: 'toString',
-        value: currentToString,
-        getValue: () => currentToString.value,
-        setValue: setToStringMock,
-        clear: clearToStringMock
-      }))
-
-      const inputValues: FormElementsValues = { other: 'val' }
-      const snapshot = { ...inputValues }
-
-      const chainResult = elements
-        .set('other', 'a')
-        .setValues(inputValues)
-        .setValuesAll({})
-        .reset()
-
-      expect(chainResult).toBe(elements)
-      expect(inputValues).toEqual(snapshot)
-      expect(setToStringMock).not.toHaveBeenCalledWith(Object.prototype.toString)
-      expect(clearToStringMock).toHaveBeenCalledTimes(1)
-      expect(currentToString.value).toBeUndefined()
-    })
-  })
-
-  describe('Validation data updates and sibling clearing', () => {
-    it('should update validation data, detect errors, and clear siblings with the same name', () => {
-      const elements = new FormElements()
-      const setRadio1Mock = vi.fn()
-
-      const radio1 = createMockElement({
-        id: 'radio-1',
-        name: 'notification',
-        value: ref('email'),
-        setValue: setRadio1Mock,
-        data: { value: 'email', status: true }
-      })
-      const radio2 = createMockElement({
-        id: 'radio-2',
-        name: 'notification',
-        value: ref(undefined),
-        data: undefined
-      })
-
-      elements.register(radio1)
-      elements.register(radio2)
 
       expect(elements.isError()).toBe(false)
 
-      elements.updateData('radio-2', {
-        value: 'sms',
-        status: false,
-        validationMessage: 'SMS unavailable'
-      })
-
-      expect(radio1.data).toBeUndefined()
-      expect(setRadio1Mock).toHaveBeenCalledWith(undefined)
-      expect(radio2.data).toEqual({
-        value: 'sms',
-        status: false,
-        validationMessage: 'SMS unavailable'
-      })
-      expect(elements.isError()).toBe(true)
-    })
-
-    it('should detect errors from checkValidity() returning false', () => {
-      const elements = new FormElements()
-
       elements.register(createMockElement({
+        id: 'email-1',
         name: 'email',
         checkValidity: () => false
       }))
 
       expect(elements.isError()).toBe(true)
+
+      elements.unregister('email-1')
+      expect(elements.isError()).toBe(false)
     })
 
-    it('should clear elements by name with or without exclude id, including elements without id', () => {
+    it('should detect errors when element.data.status is false and handle missing checkValidity gracefully', () => {
       const elements = new FormElements()
-      const setNoIdMock = vi.fn()
-      const setWithIdMock = vi.fn()
 
-      const noIdElement = createMockElement({
-        name: 'choice',
-        setValue: setNoIdMock,
-        data: { value: 'a', status: true }
-      })
-      const withIdElement = createMockElement({
-        id: 'choice-2',
-        name: 'choice',
-        setValue: setWithIdMock,
-        data: { value: 'b', status: true }
+      elements.register({
+        id: 'no-check-ok',
+        name: 'optional',
+        value: ref('ok'),
+        getValue: () => 'ok',
+        setValue: vi.fn(),
+        clear: vi.fn(),
+        isChanged: () => false,
+        checkValidity: undefined as unknown as () => boolean,
+        getValidationMessage: () => ''
       })
 
-      elements.register(noIdElement)
-      elements.register(withIdElement)
-
-      elements.clearByName('choice', 'choice-2')
-      expect(noIdElement.data).toBeUndefined()
-      expect(setNoIdMock).toHaveBeenCalledWith(undefined)
-      expect(withIdElement.data).toEqual({ value: 'b', status: true })
-      expect(setWithIdMock).not.toHaveBeenCalled()
-
-      elements.clearByName('choice')
-      expect(withIdElement.data).toBeUndefined()
-      expect(setWithIdMock).toHaveBeenCalledWith(undefined)
-    })
-
-    it('should invalidate stale cached validation data when element value is updated via set() or clear()', () => {
-      const elements = new FormElements()
-      const field = createMockElement({
-        id: 'user-1',
-        name: 'username',
-        value: ref('')
-      })
-
-      elements.register(field)
-      elements.updateData('user-1', {
-        value: '',
-        status: false,
-        validationMessage: 'Required'
-      })
-
-      expect(elements.isError()).toBe(true)
-      expect(elements.getValue('username')).toBe('')
-
-      elements.set('username', 'alice')
-      expect(field.data).toBeUndefined()
-      expect(elements.getValue('username')).toBe('alice')
       expect(elements.isError()).toBe(false)
 
-      elements.updateData('user-1', {
-        value: 'alice',
-        status: false,
-        validationMessage: 'Taken'
-      })
-      elements.setValuesAll({})
-      expect(field.data).toBeUndefined()
-      expect(elements.getValues()).toEqual({})
+      elements.register(createMockElement({
+        id: 'phone-1',
+        name: 'phone',
+        checkValidity: () => true,
+        data: { value: '', status: false, validationMessage: 'Phone required' }
+      }))
+
+      expect(elements.isError()).toBe(true)
     })
 
-    it('should safely ignore updateData for non-existent id', () => {
+    it('should notify watchers on shallow item ref when trigger() is called', async () => {
       const elements = new FormElements()
+      const onChange = vi.fn()
+      const scope = effectScope()
 
-      expect(() => {
-        elements.updateData('nonexistent', { value: 'test', status: false })
-      }).not.toThrow()
-      expect(elements.getData()).toEqual({})
+      scope.run(() => {
+        watch(() => elements.item.value, onChange, { deep: true })
+      })
+
+      elements.register(createMockElement({ id: 'field-1', name: 'field' }))
+      await nextTick()
+      expect(onChange).toHaveBeenCalledTimes(1)
+
+      expect(elements.trigger()).toBe(elements)
+      await nextTick()
+      expect(onChange).toHaveBeenCalledTimes(2)
+
+      scope.stop()
     })
   })
 })

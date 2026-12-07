@@ -15,7 +15,8 @@ import { defaults, type TextDescriptionProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1TextDescription'
+  name: 'D1TextDescription',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<TextDescriptionEmits>()

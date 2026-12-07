@@ -16,7 +16,8 @@ import { defaults, type DropzoneProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Dropzone'
+  name: 'D1Dropzone',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<DropzoneEmits>()

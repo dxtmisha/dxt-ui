@@ -16,7 +16,8 @@ import { defaults, type MenuLanguageProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1MenuLanguage'
+  name: 'D1MenuLanguage',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<MenuLanguageEmits>()

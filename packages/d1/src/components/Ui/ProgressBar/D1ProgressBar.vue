@@ -15,7 +15,8 @@ import { defaults, type ProgressBarProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1ProgressBar'
+  name: 'D1ProgressBar',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ProgressBarEmits>()

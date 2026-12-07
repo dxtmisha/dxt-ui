@@ -1,6 +1,6 @@
 // ai-none
 
-import { nextTick, ref, watch, type Ref } from 'vue'
+import { nextTick, shallowRef, watch, type Ref } from 'vue'
 import { DesignLifecycleAbstract, getElementId, isFilled } from '@dxtmisha/functional'
 
 import type { FieldProps } from './props'
@@ -49,7 +49,7 @@ export class FieldElement extends DesignLifecycleAbstract {
   }
 
   /** Reactive reference to the input element / Реактивная ссылка на элемент ввода */
-  readonly inputElement = ref<HTMLInputElement | undefined>()
+  readonly inputElement = shallowRef<HTMLInputElement | undefined>()
 
   /** Callback after component mounting / Обработчик после монтирования компонента */
   override readonly onMounted = (): void => {

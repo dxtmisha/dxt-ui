@@ -17,7 +17,8 @@ import { defaults, type TableFlexProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1TableFlex'
+  name: 'D1TableFlex',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<TableFlexEmits>()

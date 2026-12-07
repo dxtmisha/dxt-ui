@@ -15,7 +15,8 @@ import { defaults, type ArrowProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Arrow'
+  name: 'D1Arrow',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ArrowEmits>()

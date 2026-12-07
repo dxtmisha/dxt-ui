@@ -88,7 +88,7 @@ const onDrop = (parameters: DraggableWrapperEventParameters) => {
     />
   </DemoFlex>
   <D1DraggableWrapper :delay="0" @drop="onDrop">
-    <template #default="{ className, classClick, classDrop }">
+    <template #default="{ className, classClick, classDrop, classSelected }">
       <DemoFlex>
         <div
           :class="['demo-section-draggable-wrapper-drop-zones__zone', className, classDrop]"
@@ -99,6 +99,7 @@ const onDrop = (parameters: DraggableWrapperEventParameters) => {
             :items="zoneA"
             :class-name="className"
             :class-click="classClick"
+            :class-selected="classSelected"
             :selected-values="selectedValues"
           />
         </div>
@@ -112,6 +113,7 @@ const onDrop = (parameters: DraggableWrapperEventParameters) => {
             :items="zoneB"
             :class-name="className"
             :class-click="classClick"
+            :class-selected="classSelected"
             :selected-values="selectedValues"
           />
         </div>

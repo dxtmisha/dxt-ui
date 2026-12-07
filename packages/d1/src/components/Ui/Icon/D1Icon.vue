@@ -17,7 +17,8 @@ import { defaults, type IconProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Icon'
+  name: 'D1Icon',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<IconEmits>()

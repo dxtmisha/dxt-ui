@@ -17,7 +17,8 @@ import { defaults, type TabsProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Tabs'
+  name: 'D1Tabs',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<TabsEmits>()

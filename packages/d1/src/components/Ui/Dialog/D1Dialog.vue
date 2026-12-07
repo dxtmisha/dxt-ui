@@ -20,7 +20,8 @@ import { defaults, type DialogProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Dialog'
+  name: 'D1Dialog',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<DialogEmits>()

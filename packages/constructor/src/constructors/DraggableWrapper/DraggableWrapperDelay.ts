@@ -1,6 +1,6 @@
 // ai-none
 
-import { DesignLifecycleDelayAbstract, isString } from '@dxtmisha/functional'
+import { DesignLifecycleDelayAbstract, toNumberNonNegative } from '@dxtmisha/functional'
 import type { DraggableWrapperProps } from './props'
 
 /** Default drag start delay in milliseconds / Задержка начала перетаскивания по умолчанию в миллисекундах */
@@ -40,22 +40,7 @@ export class DraggableWrapperDelay extends DesignLifecycleDelayAbstract {
    * @returns delay in milliseconds / задержка в миллисекундах
    */
   get delay(): number {
-    const value = this.props.delay
-    let parsed: number | undefined
-
-    if (typeof value === 'number') {
-      parsed = value
-    } else if (isString(value)) {
-      const trimmed = value.trim()
-
-      if (trimmed !== '') {
-        parsed = Number(trimmed)
-      }
-    }
-
-    return parsed !== undefined && Number.isFinite(parsed) && parsed >= 0
-      ? parsed
-      : DEFAULT_DELAY
+    return toNumberNonNegative(this.props.delay, DEFAULT_DELAY)
   }
 
   /**

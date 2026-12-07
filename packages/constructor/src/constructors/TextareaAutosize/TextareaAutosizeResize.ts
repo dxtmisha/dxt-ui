@@ -1,6 +1,6 @@
 // ai-none
 
-import { nextTick, type Ref, ref, watch } from 'vue'
+import { nextTick, type Ref, shallowRef, watch } from 'vue'
 import { DesignLifecycleAbstract, isDomRuntime } from '@dxtmisha/functional'
 
 import type { TextareaAutosizeValue } from './TextareaAutosizeValue'
@@ -57,7 +57,7 @@ export class TextareaAutosizeResize extends DesignLifecycleAbstract {
   }
 
   /** Reference to the hidden clone element / Ссылка на скрытый элемент-клон */
-  readonly clone = ref<HTMLDivElement>()
+  readonly clone = shallowRef<HTMLDivElement>()
 
   /**
    * Synchronizes clone width and paddings with the textarea element.

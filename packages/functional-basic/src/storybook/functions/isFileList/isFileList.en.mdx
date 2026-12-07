@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Functions/Types & Checks/isFileList - Check if value is a FileList'/>
+
+# `isFileList`
+
+Checks whether the provided value is an instance of `FileList`.
+
+Safely checks `typeof FileList === 'function'` before running `value instanceof FileList`, so it returns `false` without throwing in SSR or non-DOM environments where the global `FileList` constructor is unavailable.
+
+**Parameters:**
+- `value?: unknown` — The input value of any type to check.
+
+**Returns:**
+`value is FileList` (`boolean`) — Returns `true` if `value` is a `FileList` instance, otherwise `false`. Acts as a TypeScript type guard narrowing `value` to `FileList`.
+
+## Examples
+
+```typescript
+import { isFileList } from '@dxtmisha/functional-basic'
+
+const input = document.createElement('input')
+input.type = 'file'
+
+console.log(isFileList(input.files)) // true
+console.log(isFileList([])) // false
+console.log(isFileList(null)) // false
+
+if (isFileList(input.files)) {
+  console.log(input.files.length)
+}
+```

@@ -152,6 +152,10 @@
     "./UiInputPhone": {
       "types": "./dist/library/UiInputPhone.d.ts",
       "default": "./dist/library/UiInputPhone.js"
+    },
+    "./UiDummy": {
+      "types": "./dist/library/UiDummy.d.ts",
+      "default": "./dist/library/UiDummy.js"
     }
   },
   "workspaces": [

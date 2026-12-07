@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref } from 'vue'
+import { ref, shallowRef } from 'vue'
 import { type DesignName, isArray, isString } from '@dxtmisha/functional'
 
 import type { DraggableWrapperClassesData } from './DraggableWrapperClassesData'
@@ -57,7 +57,7 @@ export class DraggableWrapperSquare {
   }
 
   /** Target square placeholder element / Целевой элемент-заполнитель (square) */
-  readonly squareElement = ref<HTMLElement>()
+  readonly squareElement = shallowRef<HTMLElement>()
 
   /** Indicator showing if placeholder is placed before target / Индикатор, показывающий, помещен ли заполнитель перед целью */
   protected readonly before = ref<boolean>()
@@ -156,7 +156,7 @@ export class DraggableWrapperSquare {
     if (item.parentElement) {
       const child = this.before.value
         ? item
-        : item.nextElementSibling
+        : item.nextSibling
 
       item.parentElement.insertBefore(squareElement, child)
     }

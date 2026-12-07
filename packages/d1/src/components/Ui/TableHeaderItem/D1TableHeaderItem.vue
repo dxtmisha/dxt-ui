@@ -19,7 +19,8 @@ import { defaults, type TableHeaderItemProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1TableHeaderItem'
+  name: 'D1TableHeaderItem',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<TableHeaderItemEmits>()

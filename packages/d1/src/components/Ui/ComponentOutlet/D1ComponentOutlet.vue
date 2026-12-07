@@ -14,7 +14,8 @@ import { defaults, type ComponentOutletProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1ComponentOutlet'
+  name: 'D1ComponentOutlet',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ComponentOutletEmits>()

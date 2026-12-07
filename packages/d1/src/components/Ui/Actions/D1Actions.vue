@@ -17,7 +17,8 @@ import { defaults, type ActionsProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Actions'
+  name: 'D1Actions',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ActionsEmits>()

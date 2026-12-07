@@ -22,7 +22,8 @@ import { defaults, type InputFileItemProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1InputFileItem'
+  name: 'D1InputFileItem',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<InputFileItemEmits>()

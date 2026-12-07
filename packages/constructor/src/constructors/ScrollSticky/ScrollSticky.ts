@@ -3,7 +3,7 @@ import {
   getCurrentInstance,
   nextTick,
   onUpdated,
-  ref
+  shallowRef
 } from 'vue'
 import {
   type ConstrEmit,
@@ -111,7 +111,7 @@ export class ScrollSticky extends DesignLogicAbstract<
   }
 
   /** Scroll element reference / Ссылка на элемент прокрутки */
-  readonly scrollElement = ref<HTMLDivElement>()
+  readonly scrollElement = shallowRef<HTMLDivElement>()
 
   /**
    * Recalculates the scroll width via the active scroll coordinator.

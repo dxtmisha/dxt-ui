@@ -113,7 +113,6 @@ src/constructors/Collage/CollageWoven.ts
 src/constructors/Collage/Collage.ts
 src/constructors/Collage/CollageDesign.tsx
 src/constructors/Collage/CollageInclude.ts
-src/constructors/DraggableWrapper/DraggableWrapperClassesData.ts
 src/constructors/DraggableWrapper/DraggableWrapperClient.ts
 src/constructors/DraggableWrapper/DraggableWrapperEvents.ts
 src/constructors/DraggableWrapper/DraggableWrapperItem.ts
@@ -123,7 +122,6 @@ src/constructors/DraggableWrapper/DraggableWrapperItemGo.ts
 src/constructors/DraggableWrapper/DraggableWrapperItemSelection.ts
 src/constructors/DraggableWrapper/DraggableWrapperPosition.ts
 src/constructors/DraggableWrapper/DraggableWrapperSelection.ts
-src/constructors/DraggableWrapper/DraggableWrapperSquare.ts
 src/constructors/DraggableWrapper/DraggableWrapper.ts
 src/constructors/DraggableWrapper/DraggableWrapperDesign.tsx
 src/constructors/Field/FieldElement.ts
@@ -280,7 +278,6 @@ src/constructors/ClockDial/ClockDialSelect.ts
 src/constructors/ClockPeriod/ClockPeriodValue.ts
 src/constructors/CropArea/CropAreaPosition.ts
 src/constructors/Arrow/ArrowParent.ts
-src/constructors/DraggableWrapper/DraggableWrapperDelay.ts
 src/constructors/HorizontalScroll/HorizontalScroll.ts
 src/constructors/Image/ImageAdaptiveGroup.ts
 src/constructors/Image/ImageCalculationList.ts
@@ -288,8 +285,6 @@ src/constructors/InputCodeItem/InputCodeItemInclude.ts
 src/constructors/InputFileItem/InputFileItemEvent.ts
 src/constructors/InputFileItem/InputFileItemFile.ts
 src/constructors/InputImage/InputImageSize.ts
-src/constructors/Form/FormElements.ts
-src/constructors/Form/FormValue.ts
 src/constructors/Image/ImageAdaptiveItem.ts
 src/constructors/Mask/MaskScroll.ts
 src/constructors/MotionAxis/MotionAxisDesign.tsx
@@ -330,3 +325,18 @@ src/constructors/InputSearch/InputSearchQuery.ts
 src/constructors/InputSearch/InputSearchDesign.tsx
 src/constructors/InputSearch/InputSearch.ts
 src/constructors/Arrow/ArrowElement.ts
+src/constructors/DraggableWrapper/DraggableWrapperDelay.ts
+src/constructors/DraggableWrapper/DraggableWrapperSquare.ts
+src/constructors/DraggableWrapper/DraggableWrapperClassesData.ts
+src/constructors/FieldCounter/FieldCounter.ts
+src/constructors/FieldCounter/FieldCounterInclude.ts
+src/constructors/FieldCounter/FieldCounterDesign.tsx
+src/constructors/Form/FormElementsNative.ts
+src/constructors/Form/FormElements.ts
+src/constructors/Form/FormElementsValue.ts
+src/constructors/Form/FormError.ts
+src/constructors/Form/FormEvent.ts
+src/constructors/Form/FormProvide.ts
+src/constructors/Form/FormValue.ts
+src/constructors/Form/Form.ts
+src/constructors/Form/FormDesign.tsx

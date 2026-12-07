@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional-basic/Functions/Типы и проверки/isRadioNodeList - Проверка на объект RadioNodeList'/>
+
+# `isRadioNodeList`
+
+Проверяет, является ли переданное значение экземпляром `RadioNodeList` (например, возвращаемым `form.elements.namedItem(name)`, когда несколько контролов формы имеют общий `name`).
+
+Перед выполнением `value instanceof RadioNodeList` безопасно проверяет `typeof RadioNodeList === 'function'`, поэтому возвращает `false` без исключений в SSR и окружениях без глобального конструктора `RadioNodeList`.
+
+**Параметры:**
+- `value?: unknown` — Проверяемое значение любого типа.
+
+**Возвращает:**
+`value is RadioNodeList` (`boolean`) — Возвращает `true`, если `value` является экземпляром `RadioNodeList`, иначе `false`. Работает как TypeScript type guard, сужающий тип `value` до `RadioNodeList`.
+
+## Примеры
+
+```typescript
+import { isRadioNodeList } from '@dxtmisha/functional-basic'
+
+const control = form.elements.namedItem('tier')
+
+if (isRadioNodeList(control)) {
+  console.log(control.value, control.length)
+}
+
+console.log(isRadioNodeList(document.querySelectorAll('input'))) // false
+console.log(isRadioNodeList(null)) // false
+```

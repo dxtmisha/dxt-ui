@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { ref } from 'vue'
 
 import { ModelInclude } from '../../../classes/ModelInclude'
 import type { FormElementsValues } from '../basicTypes'
 import { FormElements } from '../FormElements'
 import { FormElementsNative } from '../FormElementsNative'
+import { FormElementsValue } from '../FormElementsValue'
 import { FormEvent } from '../FormEvent'
 import { FormValue } from '../FormValue'
 
@@ -18,7 +19,7 @@ describe('FormEvent', () => {
   describe('Lazy dependency coupling', () => {
     it('should not invoke model or value getters during construction', () => {
       const modelGetter = vi.fn(() => new ModelInclude<FormElementsValues>('value'))
-      const valueGetter = vi.fn(() => new FormValue({}, () => new FormElements(), () => new FormElementsNative(ref(undefined))))
+      const valueGetter = vi.fn(() => new FormValue({}, () => new FormElementsValue(() => new FormElements()), () => new FormElementsNative(ref(undefined))))
 
       const formEvent = new FormEvent(modelGetter, valueGetter)
 
@@ -31,8 +32,9 @@ describe('FormEvent', () => {
   describe('Input and change event handling', () => {
     it('should update value, sync model, and emit input, inputLite, and inputValues on onInput', () => {
       const elements = new FormElements()
+      const elementsValue = new FormElementsValue(() => elements)
       const native = new FormElementsNative(ref(undefined))
-      const formValue = new FormValue({ native: false }, () => elements, () => native)
+      const formValue = new FormValue({ native: false }, () => elementsValue, () => native)
       const emits = vi.fn()
       const model = new ModelInclude<FormElementsValues>('value', emits)
       const formEvent = new FormEvent(() => model, () => formValue, emits)
@@ -72,8 +74,9 @@ describe('FormEvent', () => {
 
     it('should omit input/change DOM event emits when event argument is undefined', () => {
       const elements = new FormElements()
+      const elementsValue = new FormElementsValue(() => elements)
       const native = new FormElementsNative(ref(undefined))
-      const formValue = new FormValue({ native: false }, () => elements, () => native)
+      const formValue = new FormValue({ native: false }, () => elementsValue, () => native)
       const emits = vi.fn()
       const model = new ModelInclude<FormElementsValues>('value', emits)
       const formEvent = new FormEvent(() => model, () => formValue, emits)
@@ -91,8 +94,9 @@ describe('FormEvent', () => {
 
     it('should emit change, changeLite, changeValues, and sync model without calling value.update() on onChange', () => {
       const elements = new FormElements()
+      const elementsValue = new FormElementsValue(() => elements)
       const native = new FormElementsNative(ref(undefined))
-      const formValue = new FormValue({ native: false }, () => elements, () => native)
+      const formValue = new FormValue({ native: false }, () => elementsValue, () => native)
       const emits = vi.fn()
       const model = new ModelInclude<FormElementsValues>('value', emits)
       const formEvent = new FormEvent(() => model, () => formValue, emits)
@@ -130,7 +134,7 @@ describe('FormEvent', () => {
 
       const elements = new FormElements()
       const native = new FormElementsNative(ref(form))
-      const formValue = new FormValue({ native: true }, () => elements, () => native)
+      const formValue = new FormValue({ native: true }, () => new FormElementsValue(() => elements), () => native)
       const emits = vi.fn()
       const model = new ModelInclude<FormElementsValues>('value', emits)
       const formEvent = new FormEvent(() => model, () => formValue, emits)
@@ -145,7 +149,7 @@ describe('FormEvent', () => {
     it('should prevent default, reset value, and emit reset, input, and change events on onReset', () => {
       const elements = new FormElements()
       const native = new FormElementsNative(ref(undefined))
-      const formValue = new FormValue({}, () => elements, () => native)
+      const formValue = new FormValue({}, () => new FormElementsValue(() => elements), () => native)
       const resetSpy = vi.spyOn(formValue, 'reset')
       const emits = vi.fn()
       const model = new ModelInclude<FormElementsValues>('value', emits)
@@ -163,12 +167,24 @@ describe('FormEvent', () => {
       expect(emits).toHaveBeenCalledWith('change', event, {}, {})
       expect(emits).toHaveBeenCalledWith('changeLite', {}, {})
       expect(emits).toHaveBeenCalledWith('changeValues', {})
+
+      emits.mockClear()
+      formEvent.onReset(undefined)
+      expect(resetSpy).toHaveBeenCalledTimes(2)
+      expect(emits).not.toHaveBeenCalledWith('reset', expect.anything())
+      expect(emits).toHaveBeenCalledWith('inputLite', {}, {})
+      expect(emits).toHaveBeenCalledWith('changeLite', {}, {})
+
+      expectTypeOf(formEvent.onChange).toEqualTypeOf<(event?: InputEvent | Event) => void>()
+      expectTypeOf(formEvent.onInput).toEqualTypeOf<(event?: InputEvent | Event) => void>()
+      expectTypeOf(formEvent.onReset).toEqualTypeOf<(event?: Event) => void>()
+      expectTypeOf(formEvent.onSubmit).toEqualTypeOf<(event: SubmitEvent) => void>()
     })
 
     it('should emit submit event on onSubmit', () => {
       const elements = new FormElements()
       const native = new FormElementsNative(ref(undefined))
-      const formValue = new FormValue({}, () => elements, () => native)
+      const formValue = new FormValue({}, () => new FormElementsValue(() => elements), () => native)
       const emits = vi.fn()
       const model = new ModelInclude<FormElementsValues>('value', emits)
       const formEvent = new FormEvent(() => model, () => formValue, emits)
@@ -182,7 +198,7 @@ describe('FormEvent', () => {
     it('should safely handle all event handlers when emits is omitted', () => {
       const elements = new FormElements()
       const native = new FormElementsNative(ref(undefined))
-      const formValue = new FormValue({}, () => elements, () => native)
+      const formValue = new FormValue({}, () => new FormElementsValue(() => elements), () => native)
       const model = new ModelInclude<FormElementsValues>('value')
       const formEvent = new FormEvent(() => model, () => formValue)
 

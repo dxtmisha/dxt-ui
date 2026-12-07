@@ -19,7 +19,8 @@ import { defaults, type SliderFieldProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1SliderField'
+  name: 'D1SliderField',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<SliderFieldEmits>()

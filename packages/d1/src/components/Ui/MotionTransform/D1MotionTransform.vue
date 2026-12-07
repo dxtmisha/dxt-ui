@@ -15,7 +15,8 @@ import { defaults, type MotionTransformProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1MotionTransform'
+  name: 'D1MotionTransform',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<MotionTransformEmits>()

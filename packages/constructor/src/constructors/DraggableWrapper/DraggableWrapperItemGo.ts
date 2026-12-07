@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref } from 'vue'
+import { shallowRef } from 'vue'
 
 /**
  * Class for managing the target drop element during drag-and-drop.
@@ -9,7 +9,7 @@ import { ref } from 'vue'
  */
 export class DraggableWrapperItemGo {
   /** Target drop element / Целевой элемент сброса */
-  protected readonly item = ref<HTMLElement>()
+  protected readonly item = shallowRef<HTMLElement>()
 
   /**
    * Checks if a target drop element is set.

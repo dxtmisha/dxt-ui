@@ -18,7 +18,8 @@ import { defaults, type AvatarProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Avatar'
+  name: 'D1Avatar',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<AvatarEmits>()

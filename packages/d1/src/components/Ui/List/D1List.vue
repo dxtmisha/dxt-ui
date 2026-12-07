@@ -20,7 +20,8 @@ import { defaults, type ListProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1List'
+  name: 'D1List',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ListEmits>()

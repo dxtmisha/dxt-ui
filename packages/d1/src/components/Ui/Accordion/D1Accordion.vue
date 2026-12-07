@@ -17,7 +17,8 @@ import { defaults, type AccordionProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Accordion'
+  name: 'D1Accordion',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<AccordionEmits>()

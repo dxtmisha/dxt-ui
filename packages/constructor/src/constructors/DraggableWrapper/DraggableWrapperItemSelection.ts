@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref } from 'vue'
+import { shallowRef } from 'vue'
 
 /**
  * Class for managing selected items during multiselect drag action.
@@ -9,7 +9,7 @@ import { ref } from 'vue'
  */
 export class DraggableWrapperItemSelection {
   /** Selected items stack / Стек выбранных элементов */
-  protected readonly item = ref<HTMLElement[]>()
+  protected readonly item = shallowRef<HTMLElement[]>()
 
   /**
    * Returns the array of selected items.

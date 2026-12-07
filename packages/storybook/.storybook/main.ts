@@ -61,6 +61,11 @@ const config: StorybookConfig = {
     '../../wiki/src/media/functional/**/*.mdx',
     '../../wiki/src/media/functional/**/*.stories.@(js|jsx|mjs|ts|tsx)'
   ],
+  storySorts: [
+    {
+      method: 'alphabetical'
+    }
+  ],
   addons: [
     getAbsolutePath('@storybook/addon-vitest'),
     getAbsolutePath('@storybook/addon-a11y'),

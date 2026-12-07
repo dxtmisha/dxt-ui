@@ -99,7 +99,8 @@ export class DraggableWrapperClassesData {
       className: `${className || this.naming.getSubClass('item')} ${this.id}`,
       classClick: this.list.click,
       classDrop: this.list.drop,
-      classPosition: this.list.position
+      classPosition: this.list.position,
+      classSelected: this.list.selected
     }
   }
 

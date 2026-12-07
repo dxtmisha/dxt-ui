@@ -1,4 +1,4 @@
-import { computed, mergeProps, ref, type VNode } from 'vue'
+import { computed, mergeProps, shallowRef, type VNode } from 'vue'
 import {
   type ConstrBind,
   type DesignComponents,
@@ -48,7 +48,7 @@ export abstract class ComponentIncludeAbstract<
   PartialPropsExtra extends Record<string, any> = Partial<ConstrBind<PropsExtra>>
 > extends DesignLifecycleAbstract {
   /** Reference to the sub-component element / Ссылка на элемент субкомпонента */
-  protected readonly element = ref<ConstrBind<ComponentExpose> | undefined>()
+  protected readonly element = shallowRef<ConstrBind<ComponentExpose> | undefined>()
   /** List of methods to expose from the sub-component / Список методов для экспорта из субкомпонента */
   protected readonly exposeItems: ComponentIncludeExposeItem[] | undefined
 

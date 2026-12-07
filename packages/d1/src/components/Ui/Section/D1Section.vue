@@ -16,7 +16,8 @@ import { defaults, type SectionProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Section'
+  name: 'D1Section',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<SectionEmits>()

@@ -19,7 +19,8 @@ import { defaults, type SnackbarItemProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1SnackbarItem'
+  name: 'D1SnackbarItem',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<SnackbarItemEmits>()

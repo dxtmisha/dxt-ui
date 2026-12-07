@@ -195,5 +195,26 @@ describe('DraggableWrapperSquare', () => {
       expect(square.isBefore()).toBe(false)
       vi.restoreAllMocks()
     })
+
+    it('should insert square before a trailing Comment node (Vue Fragment anchor) when isBefore is false', () => {
+      const squareElement = document.createElement('div')
+      const targetItem = document.createElement('div')
+      const fragmentEndAnchor = document.createComment(']')
+
+      const mockClasses = createMockClasses({ items: [squareElement, targetItem] })
+      const square = new DraggableWrapperSquare({}, naming, () => mockClasses)
+      square.squareElement.value = squareElement
+
+      const parent = document.createElement('div')
+      parent.append(squareElement, targetItem, fragmentEndAnchor)
+
+      vi.spyOn(window, 'getComputedStyle').mockReturnValue({} as any)
+      square.prepare(targetItem)
+
+      expect(square.isBefore()).toBe(false)
+      expect(targetItem.nextSibling).toBe(squareElement)
+      expect(squareElement.nextSibling).toBe(fragmentEndAnchor)
+      vi.restoreAllMocks()
+    })
   })
 })

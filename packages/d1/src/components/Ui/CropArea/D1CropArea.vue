@@ -14,7 +14,8 @@ import { defaults, type CropAreaProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1CropArea'
+  name: 'D1CropArea',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<CropAreaEmits>()

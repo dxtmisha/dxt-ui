@@ -14,7 +14,8 @@ import { defaults, type FormattedNumberProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1FormattedNumber'
+  name: 'D1FormattedNumber',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<FormattedNumberEmits>()

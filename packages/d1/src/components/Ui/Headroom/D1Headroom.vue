@@ -14,7 +14,8 @@ import { defaults, type HeadroomProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Headroom'
+  name: 'D1Headroom',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<HeadroomEmits>()

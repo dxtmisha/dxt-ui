@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import './testWarnings'
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { type Ref, ref } from 'vue'
+import { type Ref, ref, type ShallowRef } from 'vue'
 
 import { MaskScroll } from '../MaskScroll'
 import type { MaskElementInput } from '../basicTypes'
@@ -76,7 +76,7 @@ describe('MaskScroll', () => {
       const element = ref<MaskElementInput>(undefined)
       const scroll = new MaskScroll(element)
 
-      expectTypeOf(scroll.elementView).toEqualTypeOf<Ref<HTMLElement | undefined>>()
+      expectTypeOf(scroll.elementView).toEqualTypeOf<ShallowRef<HTMLElement | undefined>>()
       expectTypeOf(scroll.sync).toEqualTypeOf<(withFrame?: boolean) => void>()
       expectTypeOf(scroll.onMounted).toEqualTypeOf<() => void>()
       expectTypeOf(scroll.onScroll).toEqualTypeOf<() => void>()

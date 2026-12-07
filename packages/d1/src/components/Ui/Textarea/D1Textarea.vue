@@ -17,7 +17,8 @@ import { defaults, type TextareaProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Textarea'
+  name: 'D1Textarea',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<TextareaEmits>()

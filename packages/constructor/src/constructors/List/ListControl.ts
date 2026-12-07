@@ -1,6 +1,6 @@
 // ai-none
 
-import { computed, nextTick, ref, watch, type Ref } from 'vue'
+import { computed, nextTick, shallowRef, watch, type Ref } from 'vue'
 import {
   DesignLifecycleAbstract,
   EventItem,
@@ -36,7 +36,7 @@ export class ListControl extends DesignLifecycleAbstract {
   }
 
   /** Reference to the input element / Ссылка на элемент ввода */
-  readonly inputElement = ref<Record<string, unknown>>()
+  readonly inputElement = shallowRef<Record<string, unknown>>()
 
   /**
    * Creates an instance of ListControl for managing keyboard navigation and events.

@@ -19,7 +19,8 @@ import { defaults, type ChipProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Chip'
+  name: 'D1Chip',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ChipEmits>()

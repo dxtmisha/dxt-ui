@@ -33,16 +33,14 @@ export const FieldCounter: Story = {
     components: { D1FieldCounter },
     setup: () => ({ args }),
     template: `
-      <div class="wiki-storybook-item wiki-storybook-item--squared--xs wiki-storybook-item--center">
-        <D1FieldCounter v-bind="args"/>
-      </div>
+      <D1FieldCounter v-bind="args"/>
     `
   }),
   play: async ({ canvasElement }) => {
     const component = canvasElement.querySelector<HTMLElement>('.d1-fieldCounter')
     await expect(component).toBeInTheDocument()
-    expect(component?.tagName).toBe('SPAN')
-    expect(component?.textContent?.trim().length).toBeGreaterThan(0)
+    await expect(component?.tagName).toBe('SPAN')
+    await expect(component?.textContent?.trim().length).toBeGreaterThan(0)
   }
   // :story-main [!] System label / Системная метка
 }
@@ -82,11 +80,11 @@ export const FieldCounterBasic: Story = {
   play: async ({ canvasElement }) => {
     const counters = canvasElement.querySelectorAll<HTMLElement>('.d1-fieldCounter')
     await expect(counters.length).toBe(5)
-    expect(counters[0].textContent?.trim()).toBe('42 / 100')
-    expect(counters[1].textContent?.trim()).toBe('75 / 200')
-    expect(counters[2].textContent?.trim()).toBe('42')
-    expect(counters[3].textContent?.trim()).toBe('0 / 100')
-    expect(counters[4].textContent?.trim()).toBe('0 / 50')
+    await expect(counters[0].textContent?.trim()).toBe('42 / 100')
+    await expect(counters[1].textContent?.trim()).toBe('75 / 200')
+    await expect(counters[2].textContent?.trim()).toBe('42')
+    await expect(counters[3].textContent?.trim()).toBe('0 / 100')
+    await expect(counters[4].textContent?.trim()).toBe('0 / 50')
   }
 }
 export const FieldCounterTemplate: Story = {
@@ -123,13 +121,13 @@ export const FieldCounterTemplate: Story = {
   play: async ({ canvasElement }) => {
     const counters = canvasElement.querySelectorAll<HTMLElement>('.d1-fieldCounter')
     await expect(counters.length).toBe(5)
-    expect(counters[0].textContent?.trim()).toBe('75 / 150')
-    expect(counters[1].textContent?.trim()).toBe('Characters: 75 of 150')
-    expect(counters[2].textContent?.trim()).toBe('42/100')
-    expect(counters[3].textContent?.trim()).toBe('75 / 150 chars')
+    await expect(counters[0].textContent?.trim()).toBe('75 / 150')
+    await expect(counters[1].textContent?.trim()).toBe('Characters: 75 of 150')
+    await expect(counters[2].textContent?.trim()).toBe('42/100')
+    await expect(counters[3].textContent?.trim()).toBe('75 / 150 chars')
     await expect(counters[3].querySelector('b')).toBeInTheDocument()
     await expect(counters[3].querySelector('i')).toBeInTheDocument()
-    expect(counters[4].textContent?.trim()).toBe('Entered: 42 chars')
+    await expect(counters[4].textContent?.trim()).toBe('Entered: 42 chars')
   }
 }
 export const FieldCounterAccessibility: Story = {
@@ -171,14 +169,14 @@ export const FieldCounterAccessibility: Story = {
 
     const customCounter = canvasElement.querySelector<HTMLElement>('#custom-counter-id')
     await expect(customCounter).toBeInTheDocument()
-    expect(customCounter?.textContent?.trim()).toBe('88 / 100')
+    await expect(customCounter?.textContent?.trim()).toBe('88 / 100')
 
     const ariaRegions = canvasElement.querySelectorAll<HTMLElement>('.d1-fieldCounter__aria')
     await expect(ariaRegions.length).toBe(3)
     await expect(ariaRegions[0]).toHaveAttribute('aria-live', 'polite')
-    expect(ariaRegions[0].querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('Remaining 8 characters')
-    expect(ariaRegions[1].querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('Only 12 chars left')
-    expect(ariaRegions[2].querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('Character limit reached!')
+    await expect(ariaRegions[0].querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('Remaining 8 characters')
+    await expect(ariaRegions[1].querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('Only 12 chars left')
+    await expect(ariaRegions[2].querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('Character limit reached!')
   }
 }
 export const FieldCounterTestReactivity: Story = {
@@ -220,37 +218,37 @@ export const FieldCounterTestReactivity: Story = {
     await expect(counter).toBeInTheDocument()
 
     await step('Initial state in safe range has no active ARIA region', async () => {
-      expect(counter?.textContent?.trim()).toBe('Chars: 40 of 100')
-      expect(canvasElement.querySelector('.d1-fieldCounter__aria')).toBeNull()
+      await expect(counter?.textContent?.trim()).toBe('Chars: 40 of 100')
+      await expect(canvasElement.querySelector('.d1-fieldCounter__aria')).toBeNull()
     })
 
     await step('Increment stays in safe range', async () => {
       await userEvent.click(canvas.getByRole('button', { name: '+10' }))
-      expect(counter?.textContent?.trim()).toBe('Chars: 50 of 100')
-      expect(canvasElement.querySelector('.d1-fieldCounter__aria')).toBeNull()
+      await expect(counter?.textContent?.trim()).toBe('Chars: 50 of 100')
+      await expect(canvasElement.querySelector('.d1-fieldCounter__aria')).toBeNull()
     })
 
     await step('Crossing maxlengthOnce mounts remaining ARIA live message', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Near Limit' }))
-      expect(counter?.textContent?.trim()).toBe('Chars: 90 of 100')
+      await expect(counter?.textContent?.trim()).toBe('Chars: 90 of 100')
       const ariaLabel = canvasElement.querySelector('.d1-fieldCounter__aria [aria-label]')?.getAttribute('aria-label')
-      expect(ariaLabel).toBe('10 chars remaining')
+      await expect(ariaLabel).toBe('10 chars remaining')
     })
 
     await step('Reaching and exceeding limit announces limit text', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'At Limit' }))
-      expect(counter?.textContent?.trim()).toBe('Chars: 100 of 100')
-      expect(canvasElement.querySelector('.d1-fieldCounter__aria [aria-label]')?.getAttribute('aria-label')).toBe('Limit exceeded!')
+      await expect(counter?.textContent?.trim()).toBe('Chars: 100 of 100')
+      await expect(canvasElement.querySelector('.d1-fieldCounter__aria [aria-label]')?.getAttribute('aria-label')).toBe('Limit exceeded!')
 
       await userEvent.click(canvas.getByRole('button', { name: 'Exceed' }))
-      expect(counter?.textContent?.trim()).toBe('Chars: 105 of 100')
-      expect(canvasElement.querySelector('.d1-fieldCounter__aria [aria-label]')?.getAttribute('aria-label')).toBe('Limit exceeded!')
+      await expect(counter?.textContent?.trim()).toBe('Chars: 105 of 100')
+      await expect(canvasElement.querySelector('.d1-fieldCounter__aria [aria-label]')?.getAttribute('aria-label')).toBe('Limit exceeded!')
     })
 
     await step('Reset clears ARIA region and displays zero counter', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Reset' }))
-      expect(counter?.textContent?.trim()).toBe('Chars: 0 of 100')
-      expect(canvasElement.querySelector('.d1-fieldCounter__aria')).toBeNull()
+      await expect(counter?.textContent?.trim()).toBe('Chars: 0 of 100')
+      await expect(canvasElement.querySelector('.d1-fieldCounter__aria')).toBeNull()
     })
   }
 }
@@ -285,30 +283,30 @@ export const FieldCounterTestBoundaries: Story = {
     const canvas = within(canvasElement)
 
     await step('Initially unmounted when counter and maxlength are undefined', async () => {
-      expect(canvasElement.querySelector('.conditional-host .d1-fieldCounter')).toBeNull()
+      await expect(canvasElement.querySelector('.conditional-host .d1-fieldCounter')).toBeNull()
     })
 
     await step('Toggling props mounts and unmounts the counter cleanly', async () => {
-      const toggleBtn = canvas.getByRole('button', { name: 'Toggle Counter' })
-      await userEvent.click(toggleBtn)
+      const toggleButton = canvas.getByRole('button', { name: 'Toggle Counter' })
+      await userEvent.click(toggleButton)
       const mounted = canvasElement.querySelector<HTMLElement>('.conditional-host .d1-fieldCounter')
       await expect(mounted).toBeInTheDocument()
-      expect(mounted?.textContent?.trim()).toBe('5 / 20')
+      await expect(mounted?.textContent?.trim()).toBe('5 / 20')
 
-      await userEvent.click(toggleBtn)
-      expect(canvasElement.querySelector('.conditional-host .d1-fieldCounter')).toBeNull()
+      await userEvent.click(toggleButton)
+      await expect(canvasElement.querySelector('.conditional-host .d1-fieldCounter')).toBeNull()
     })
 
     await step('String zero and string/zero maxlengthOnce edge cases', async () => {
       const edges = canvasElement.querySelectorAll<HTMLElement>('.edge-host .d1-fieldCounter')
       await expect(edges.length).toBe(3)
-      expect(edges[0].textContent?.trim()).toBe('0')
-      expect(edges[1].textContent?.trim()).toBe('75 / 100')
-      expect(edges[2].textContent?.trim()).toBe('90 / 100')
+      await expect(edges[0].textContent?.trim()).toBe('0')
+      await expect(edges[1].textContent?.trim()).toBe('75 / 100')
+      await expect(edges[2].textContent?.trim()).toBe('90 / 100')
 
       const ariaRegions = canvasElement.querySelectorAll<HTMLElement>('.edge-host .d1-fieldCounter__aria')
       await expect(ariaRegions.length).toBe(1)
-      expect(ariaRegions[0].querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('Remaining 25 characters')
+      await expect(ariaRegions[0].querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('Remaining 25 characters')
     })
   }
 }

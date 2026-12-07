@@ -15,7 +15,8 @@ import { defaults, type ClockDialProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1ClockDial'
+  name: 'D1ClockDial',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ClockDialEmits>()

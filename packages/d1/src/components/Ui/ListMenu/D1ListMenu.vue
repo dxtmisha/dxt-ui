@@ -17,7 +17,8 @@ import { defaults, type ListMenuProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1ListMenu'
+  name: 'D1ListMenu',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ListMenuEmits>()

@@ -16,7 +16,8 @@ import { defaults, type BreadcrumbsProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Breadcrumbs'
+  name: 'D1Breadcrumbs',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<BreadcrumbsEmits>()

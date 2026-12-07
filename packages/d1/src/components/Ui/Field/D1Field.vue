@@ -21,7 +21,8 @@ import { defaults, type FieldProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Field'
+  name: 'D1Field',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<FieldEmits>()

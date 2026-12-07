@@ -17,7 +17,8 @@ import { defaults, type HeaderProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Header'
+  name: 'D1Header',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<HeaderEmits>()

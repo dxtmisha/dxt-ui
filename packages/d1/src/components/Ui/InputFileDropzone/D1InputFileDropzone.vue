@@ -18,7 +18,8 @@ import { defaults, type InputFileDropzoneProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1InputFileDropzone'
+  name: 'D1InputFileDropzone',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<InputFileDropzoneEmits>()

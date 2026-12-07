@@ -15,7 +15,8 @@ import { defaults, type MaskProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Mask'
+  name: 'D1Mask',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<MaskEmits>()

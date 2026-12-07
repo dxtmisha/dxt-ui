@@ -14,7 +14,8 @@ import { defaults, type FieldCounterProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1FieldCounter'
+  name: 'D1FieldCounter',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<FieldCounterEmits>()

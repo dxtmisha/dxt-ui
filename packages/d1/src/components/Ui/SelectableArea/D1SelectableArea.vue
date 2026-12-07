@@ -14,7 +14,8 @@ import { defaults, type SelectableAreaProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1SelectableArea'
+  name: 'D1SelectableArea',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<SelectableAreaEmits>()

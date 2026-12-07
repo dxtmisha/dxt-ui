@@ -14,6 +14,7 @@ import { Source } from '@storybook/addon-docs/blocks';
 - `classClick` — идентификатор интерактивной зоны (области захвата). Добавляется в атрибут `class`. Указывает компоненту, какая именно область элемента (например, иконка ручки переноса) должна инициализировать перетаскивание. Если перенос должен происходить за весь элемент, класс привязывается к самому элементу списка.
 - `classPosition` — маркер позиции сортировки. Добавляется в атрибут `class`. Используется компонентом для вычисления точек вставки элементов во время перемещения. Обязателен для всех сортируемых элементов списка.
 - `classDrop` — маркер зоны сброса. Добавляется в атрибут `class`. Указывает на дополнительные контейнеры (например, корзину для удаления или внешнюю панель сброса), которые могут принимать переносимые элементы.
+- `classSelected` — маркер множественного выделения. Добавляется в атрибут `class` выбранных элементов для совместного перетаскивания группы элементов.
 - `data-value` — уникальный ключ элемента (строка). Передается как стандартный HTML-атрибут. Обязателен для идентификации элементов в событиях `position` и `drop`.
 
 ### Управление визуальным состоянием
@@ -26,9 +27,9 @@ import { Source } from '@storybook/addon-docs/blocks';
   @position="onPositionChange"
   @drop="onItemDropped"
 >
-  <template #default="{ className, classClick, classPosition, classDrop }">
+  <template #default="{ className, classClick, classPosition, classDrop, classSelected }">
     <div class="list">
-      <div :class="['item', className, classPosition]" data-value="item-1">
+      <div :class="['item', className, classPosition, isSelected ? classSelected : undefined]" data-value="item-1">
         <span :class="classClick">☰</span>
         Элемент 1
       </div>

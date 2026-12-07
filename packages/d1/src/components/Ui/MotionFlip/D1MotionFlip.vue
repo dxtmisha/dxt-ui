@@ -14,7 +14,8 @@ import { defaults, type MotionFlipProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1MotionFlip'
+  name: 'D1MotionFlip',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<MotionFlipEmits>()

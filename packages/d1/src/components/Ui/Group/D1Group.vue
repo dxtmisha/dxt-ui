@@ -16,7 +16,8 @@ import { defaults, type GroupProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Group'
+  name: 'D1Group',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<GroupEmits>()

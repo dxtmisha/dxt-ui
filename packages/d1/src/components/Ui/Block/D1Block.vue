@@ -16,7 +16,8 @@ import { defaults, type BlockProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Block'
+  name: 'D1Block',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<BlockEmits>()

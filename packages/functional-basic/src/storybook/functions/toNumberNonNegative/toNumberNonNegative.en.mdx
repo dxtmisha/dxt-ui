@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Functions/Numbers & Math/toNumberNonNegative - Converting to a non-negative finite number'/>
+
+# `toNumberNonNegative`
+
+Converts the input value to a non-negative finite number (`>= 0`), or returns `defaultValue` (`0` by default) if the value is negative, empty, whitespace-only, non-numeric, `NaN`, or infinite. Preserves numeric `0` and `'0'` as valid values, making it suitable for timeouts, delays, offsets, and counts. Safe for SSR environments.
+
+**Parameters:**
+- `value?: unknown` — The input value to convert (number, numeric/formatted string, or `bigint`).
+- `defaultValue: number = 0` — Fallback value returned when conversion fails or the parsed number is negative.
+
+**Returns:**
+`number` — A non-negative finite number (`>= 0`), or `defaultValue`.
+
+## Examples
+
+```typescript
+import { toNumberNonNegative } from '@dxtmisha/functional-basic'
+
+toNumberNonNegative(15) // 15
+toNumberNonNegative(0, 640) // 0
+toNumberNonNegative('450', 640) // 450
+toNumberNonNegative('0', 640) // 0
+toNumberNonNegative(-50, 640) // 640
+toNumberNonNegative('', 640) // 640
+toNumberNonNegative('invalid', 640) // 640
+toNumberNonNegative(undefined, 640) // 640
+```

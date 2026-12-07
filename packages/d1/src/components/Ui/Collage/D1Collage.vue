@@ -16,7 +16,8 @@ import { defaults, propsValues, type CollageProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Collage'
+  name: 'D1Collage',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<CollageEmits>()

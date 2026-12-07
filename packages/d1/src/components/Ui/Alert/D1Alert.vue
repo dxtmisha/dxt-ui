@@ -20,7 +20,8 @@ import { defaults, type AlertProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Alert'
+  name: 'D1Alert',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<AlertEmits>()

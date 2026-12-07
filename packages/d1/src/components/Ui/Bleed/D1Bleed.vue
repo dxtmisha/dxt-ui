@@ -14,7 +14,8 @@ import { defaults, type BleedProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Bleed'
+  name: 'D1Bleed',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<BleedEmits>()

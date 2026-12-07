@@ -1,6 +1,6 @@
 // ai-none
 
-import { provide } from 'vue'
+import { getCurrentInstance, provide } from 'vue'
 
 import type { FieldValidationItem } from '../../types/fieldTypes'
 import {
@@ -9,6 +9,7 @@ import {
   type FormElementRegistration
 } from './basicTypes'
 import type { FormElements } from './FormElements'
+import type { FormElementsValue } from './FormElementsValue'
 import type { FormEvent } from './FormEvent'
 
 /**
@@ -26,18 +27,22 @@ export class FormProvide {
    * Конструктор для FormProvide.
    * Вызывает Vue provide для регистрации контекста формы для дочерних элементов.
    * @param elements lazy getter for custom child elements manager / ленивый геттер менеджера кастомных дочерних элементов
+   * @param elementsValue lazy getter for custom child elements values manager / ленивый геттер менеджера значений кастомных дочерних элементов
    * @param event lazy getter for form event handler / ленивый геттер обработчика событий формы
    */
   constructor(
     protected readonly elements: () => FormElements,
+    protected readonly elementsValue: () => FormElementsValue,
     protected readonly event: () => FormEvent
   ) {
-    provide<FormElementRegistration>(FORM_NAME_ELEMENT, {
-      getValue: this.getValue,
-      register: this.register,
-      unregister: this.unregister,
-      updateData: this.updateData
-    })
+    if (getCurrentInstance()) {
+      provide<FormElementRegistration>(FORM_NAME_ELEMENT, {
+        getValue: this.getValue,
+        register: this.register,
+        unregister: this.unregister,
+        updateData: this.updateData
+      })
+    }
   }
 
   /**
@@ -48,7 +53,7 @@ export class FormProvide {
    * @returns element value or undefined / значение элемента или undefined
    */
   readonly getValue = (name: string): unknown => {
-    return this.elements().getValue(name)
+    return this.elementsValue().getValue(name)
   }
 
   /**
@@ -62,9 +67,9 @@ export class FormProvide {
   readonly updateData = (
     id: string,
     data?: FieldValidationItem,
-    event?: InputEvent
+    event?: InputEvent | Event
   ): void => {
-    this.elements().updateData(id, data)
+    this.elementsValue().updateData(id, data)
     this.event().onInput(event)
   }
 
@@ -85,6 +90,6 @@ export class FormProvide {
    * @param id element identifier / идентификатор элемента
    */
   readonly unregister = (id: string): void => {
-    this.elements()?.unregister(id)
+    this.elements().unregister(id)
   }
 }

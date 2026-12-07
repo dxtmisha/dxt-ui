@@ -14,7 +14,8 @@ import { defaults, type SkeletonProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Skeleton'
+  name: 'D1Skeleton',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<SkeletonEmits>()

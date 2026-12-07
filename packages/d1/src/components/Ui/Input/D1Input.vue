@@ -17,7 +17,8 @@ import { defaults, type InputProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Input'
+  name: 'D1Input',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<InputEmits>()

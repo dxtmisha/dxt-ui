@@ -1,4 +1,4 @@
-import { mergeProps, ref, type Ref } from 'vue'
+import { mergeProps, type Ref, shallowRef } from 'vue'
 import { type ConstrBind, getElementId, getObjectNoUndefined } from '@dxtmisha/functional'
 
 import type { EventClickInclude } from '../../classes/EventClickInclude'
@@ -14,7 +14,7 @@ import type { AccordionProps } from './props'
  */
 export class AccordionHead {
   /** Reference to the head cell component / Ссылка на компонент ячейки заголовка */
-  readonly element: Ref<CellExpose | undefined> = ref<CellExpose>()
+  readonly element: Ref<CellExpose | undefined> = shallowRef<CellExpose>()
 
   /** Unique element identifier for label ARIA binding / Уникальный идентификатор элемента для ARIA-привязки метки */
   readonly labelId: string = getElementId()

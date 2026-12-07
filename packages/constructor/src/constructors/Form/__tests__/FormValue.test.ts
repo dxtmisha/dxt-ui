@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { nextTick, reactive, ref } from 'vue'
+
+import type { FormElementsData, FormElementsValues } from '../basicTypes'
 
 import { FormElements } from '../FormElements'
 import { FormElementsNative } from '../FormElementsNative'
+import { FormElementsValue } from '../FormElementsValue'
 import { FormValue } from '../FormValue'
 import type { FormPropsBasic } from '../props'
 
@@ -24,7 +27,7 @@ describe('FormValue', () => {
 
     it('should cache initial value without mutating caller input and without eagerly invoking lazy getters', () => {
       const initial = { username: 'alice' }
-      const elementsGetter = vi.fn(() => new FormElements())
+      const elementsGetter = vi.fn(() => new FormElementsValue(() => new FormElements()))
       const nativeGetter = vi.fn(() => new FormElementsNative(ref(undefined)))
 
       const formValue = new FormValue(
@@ -43,12 +46,12 @@ describe('FormValue', () => {
     it('should fall back to modelValue for initial cache when value is absent and default to empty object when both are absent', () => {
       const withModelValue = new FormValue(
         { modelValue: { email: 'a@b.com' } },
-        () => new FormElements(),
+        () => new FormElementsValue(() => new FormElements()),
         () => new FormElementsNative(ref(undefined))
       )
       const withoutValues = new FormValue(
         {},
-        () => new FormElements(),
+        () => new FormElementsValue(() => new FormElements()),
         () => new FormElementsNative(ref(undefined))
       )
 
@@ -59,12 +62,12 @@ describe('FormValue', () => {
     it('should maintain isolated cache state across separate instances', () => {
       const first = new FormValue(
         { value: { name: 'First' } },
-        () => new FormElements(),
+        () => new FormElementsValue(() => new FormElements()),
         () => new FormElementsNative(ref(undefined))
       )
       const second = new FormValue(
         { value: { name: 'Second' } },
-        () => new FormElements(),
+        () => new FormElementsValue(() => new FormElements()),
         () => new FormElementsNative(ref(undefined))
       )
 
@@ -79,12 +82,12 @@ describe('FormValue', () => {
       'should watch %s after onMounted, clear on empty object, ignore undefined, and stop watching on stopAll()',
       async (property) => {
         const props = reactive<FormPropsBasic>({})
-        const elements = new FormElements()
+        const elementsValue = new FormElementsValue(() => new FormElements())
         const native = new FormElementsNative(ref(undefined))
-        const setValuesAllSpy = vi.spyOn(elements, 'setValuesAll')
-        const setValuesSpy = vi.spyOn(elements, 'setValues')
+        const setValuesAllSpy = vi.spyOn(elementsValue, 'setValuesAll')
+        const setValuesSpy = vi.spyOn(elementsValue, 'setValues')
 
-        const formValue = new FormValue(props, () => elements, () => native)
+        const formValue = new FormValue(props, () => elementsValue, () => native)
 
         // Before mount, watcher is not active
         props[property] = { title: 'before-mount' }
@@ -120,7 +123,7 @@ describe('FormValue', () => {
     )
 
     it('should apply non-empty initial cache on onMounted and skip setValues when initial cache is empty', () => {
-      const elements = new FormElements()
+      const elements = new FormElementsValue(() => new FormElements())
       const setValuesSpy = vi.spyOn(elements, 'setValues')
       const native = new FormElementsNative(ref(undefined))
 
@@ -145,11 +148,11 @@ describe('FormValue', () => {
 
     it('should prevent duplicate watchers when onMounted is invoked multiple times', async () => {
       const props = reactive<FormPropsBasic>({})
-      const elements = new FormElements()
+      const elementsValue = new FormElementsValue(() => new FormElements())
       const native = new FormElementsNative(ref(undefined))
-      const setValuesAllSpy = vi.spyOn(elements, 'setValuesAll')
+      const setValuesAllSpy = vi.spyOn(elementsValue, 'setValuesAll')
 
-      const formValue = new FormValue(props, () => elements, () => native)
+      const formValue = new FormValue(props, () => elementsValue, () => native)
       formValue.onMounted()
       formValue.onMounted()
 
@@ -162,12 +165,13 @@ describe('FormValue', () => {
   })
 
   describe('Custom and native mode delegation', () => {
-    it('should default to custom FormElements when native is omitted or false and return this from update()', () => {
+    it('should default to custom FormElementsValue when native is omitted or false and return this from update()', () => {
       const elements = new FormElements()
+      const elementsValue = new FormElementsValue(() => elements)
       const nativeGetter = vi.fn(() => new FormElementsNative(ref(undefined)))
       const setUsernameMock = vi.fn()
-      const resetSpy = vi.spyOn(elements, 'reset')
-      const setValuesAllSpy = vi.spyOn(elements, 'setValuesAll')
+      const resetSpy = vi.spyOn(elementsValue, 'reset')
+      const setValuesAllSpy = vi.spyOn(elementsValue, 'setValuesAll')
 
       elements.register({
         name: 'username',
@@ -183,7 +187,7 @@ describe('FormValue', () => {
 
       const formValue = new FormValue(
         { value: { username: 'initial' } },
-        () => elements,
+        () => elementsValue,
         nativeGetter
       )
 
@@ -207,6 +211,11 @@ describe('FormValue', () => {
       formValue.reset()
       expect(resetSpy).toHaveBeenCalledWith({ username: 'initial' })
       expect(nativeGetter).not.toHaveBeenCalled()
+
+      expectTypeOf(formValue.get()).toEqualTypeOf<FormElementsValues>()
+      expectTypeOf(formValue.getCache()).toEqualTypeOf<FormElementsValues>()
+      expectTypeOf(formValue.getData()).toEqualTypeOf<FormElementsData>()
+      expectTypeOf(formValue.update()).toEqualTypeOf<FormValue>()
     })
 
     it('should delegate reading, writing, updating, and resetting to FormElementsNative when native is true', () => {
@@ -216,7 +225,7 @@ describe('FormValue', () => {
       input.value = 'test@example.com'
       form.appendChild(input)
 
-      const elementsGetter = vi.fn(() => new FormElements())
+      const elementsGetter = vi.fn(() => new FormElementsValue(() => new FormElements()))
       const native = new FormElementsNative(ref(form))
       native.update()
 
@@ -254,6 +263,7 @@ describe('FormValue', () => {
     it('should dynamically switch delegation backend when props.native toggles', () => {
       const props = reactive<FormPropsBasic>({ native: false })
       const elements = new FormElements()
+      const elementsValue = new FormElementsValue(() => elements)
       const form = document.createElement('form')
       const input = document.createElement('input')
       input.name = 'city'
@@ -273,7 +283,7 @@ describe('FormValue', () => {
         getValidationMessage: () => ''
       })
 
-      const formValue = new FormValue(props, () => elements, () => native)
+      const formValue = new FormValue(props, () => elementsValue, () => native)
 
       expect(formValue.getValue('city')).toBe('Da Nang')
 
@@ -292,6 +302,7 @@ describe('FormValue', () => {
       const noteValue = ref<unknown>('initial')
 
       const elements = new FormElements()
+      const elementsValue = new FormElementsValue(() => elements)
       elements.register({
         name: 'count',
         value: countValue,
@@ -337,7 +348,7 @@ describe('FormValue', () => {
 
       const formValue = new FormValue(
         { value: { count: 0, accepted: false, note: '' } },
-        () => elements,
+        () => elementsValue,
         () => new FormElementsNative(ref(undefined))
       )
 
@@ -364,7 +375,7 @@ describe('FormValue', () => {
 
       const formValue = new FormValue(
         { value: maliciousPayload },
-        () => new FormElements(),
+        () => new FormElementsValue(() => new FormElements()),
         () => new FormElementsNative(ref(undefined))
       )
 

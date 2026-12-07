@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional-basic/Functions/Kiểu & Kiểm tra/isFileList - Kiểm tra đối tượng FileList'/>
+
+# `isFileList`
+
+Kiểm tra xem giá trị được cung cấp có phải là một thể hiện của `FileList` hay không.
+
+Kiểm tra an toàn `typeof FileList === 'function'` trước khi thực hiện `value instanceof FileList`, giúp trả về `false` mà không phát sinh lỗi trong môi trường SSR hoặc nơi không có hàm khởi tạo toàn cục `FileList`.
+
+**Tham số:**
+- `value?: unknown` — Giá trị đầu vào thuộc bất kỳ kiểu nào cần kiểm tra.
+
+**Trả về:**
+`value is FileList` (`boolean`) — Trả về `true` nếu `value` là một thể hiện `FileList`, ngược lại là `false`. Hoạt động như một TypeScript type guard thu hẹp kiểu của `value` về `FileList`.
+
+## Ví dụ
+
+```typescript
+import { isFileList } from '@dxtmisha/functional-basic'
+
+const input = document.createElement('input')
+input.type = 'file'
+
+console.log(isFileList(input.files)) // true
+console.log(isFileList([])) // false
+console.log(isFileList(null)) // false
+
+if (isFileList(input.files)) {
+  console.log(input.files.length)
+}
+```

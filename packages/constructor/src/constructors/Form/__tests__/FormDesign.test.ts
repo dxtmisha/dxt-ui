@@ -171,6 +171,7 @@ describe('FormDesign', () => {
     expect(injectedOrchestrator.hasInstance('provide')).toBe(true)
     expect(injectedOrchestrator.hasInstance('event')).toBe(true)
     expect(injectedOrchestrator.hasInstance('elements')).toBe(false)
+    expect(injectedOrchestrator.hasInstance('elementsValue')).toBe(false)
     expect(injectedOrchestrator.hasInstance('error')).toBe(false)
     expect(injectedOrchestrator.hasInstance('model')).toBe(false)
     expect(injectedOrchestrator.hasInstance('native')).toBe(false)

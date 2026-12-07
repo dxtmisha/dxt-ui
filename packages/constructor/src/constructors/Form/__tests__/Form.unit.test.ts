@@ -6,6 +6,7 @@ import { DesignName } from '@dxtmisha/functional'
 
 import { Form } from '../Form'
 import { FormElements } from '../FormElements'
+import { FormElementsValue } from '../FormElementsValue'
 import type { FormProps } from '../props'
 
 const cleanups: Array<() => void> = []
@@ -19,7 +20,7 @@ describe('Form (unit)', () => {
   })
 
   describe('Lazy instantiation and DesignLogicAbstract lifecycle', () => {
-    it('should keep all 7 subordinate helpers unallocated in an isolated scope until accessed', () => {
+    it('should keep all 8 subordinate helpers unallocated in an isolated scope until accessed', () => {
       const scope = effectScope()
       const element = ref<HTMLFormElement>()
       const props = reactive<FormProps>({})
@@ -28,6 +29,7 @@ describe('Form (unit)', () => {
         const form = new Form(props, element, naming)
 
         expect(form.hasInstance('elements')).toBe(false)
+        expect(form.hasInstance('elementsValue')).toBe(false)
         expect(form.hasInstance('error')).toBe(false)
         expect(form.hasInstance('event')).toBe(false)
         expect(form.hasInstance('model')).toBe(false)
@@ -35,11 +37,12 @@ describe('Form (unit)', () => {
         expect(form.hasInstance('provide')).toBe(false)
         expect(form.hasInstance('value')).toBe(false)
 
-        // Reading binds instantiates only event, keeping model/value/elements/native/error unallocated
+        // Reading binds instantiates only event, keeping model/value/elements/elementsValue/native/error unallocated
         const binds = form.binds
         expect(binds.novalidate).toBe(true)
         expect(form.hasInstance('event')).toBe(true)
         expect(form.hasInstance('elements')).toBe(false)
+        expect(form.hasInstance('elementsValue')).toBe(false)
         expect(form.hasInstance('error')).toBe(false)
         expect(form.hasInstance('model')).toBe(false)
         expect(form.hasInstance('native')).toBe(false)
@@ -72,6 +75,7 @@ describe('Form (unit)', () => {
 
       expect(form.hasInstance('provide')).toBe(true)
       expect(form.hasInstance('elements')).toBe(false)
+      expect(form.hasInstance('elementsValue')).toBe(false)
       expect(form.hasInstance('value')).toBe(false)
       expect(form.hasInstance('error')).toBe(false)
 
@@ -87,6 +91,10 @@ describe('Form (unit)', () => {
         readonly isCustom = true
       }
 
+      class CustomFormElementsValue extends FormElementsValue {
+        readonly isCustomValue = true
+      }
+
       const scope = effectScope()
       const element = ref<HTMLFormElement>()
       const props = reactive<FormProps>({})
@@ -99,12 +107,18 @@ describe('Form (unit)', () => {
           undefined,
           undefined,
           undefined,
-          { elements: CustomFormElements }
+          {
+            elements: CustomFormElements,
+            elementsValue: CustomFormElementsValue
+          }
         )
 
         const instance = form.i('elements') as CustomFormElements
+        const valueInstance = form.i('elementsValue') as CustomFormElementsValue
         expect(instance).toBeInstanceOf(CustomFormElements)
         expect(instance.isCustom).toBe(true)
+        expect(valueInstance).toBeInstanceOf(CustomFormElementsValue)
+        expect(valueInstance.isCustomValue).toBe(true)
       })
 
       scope.stop()
@@ -183,21 +197,21 @@ describe('Form (unit)', () => {
         })
 
         form.setValues({ username: 'alice' })
-        expect(form.getValues()).toEqual({ username: 'alice', email: 'john@example.com' })
+        expect(form.i('value').get()).toEqual({ username: 'alice', email: 'john@example.com' })
         expect(emits).toHaveBeenCalledWith('update:value', { username: 'alice', email: 'john@example.com' })
         expect(emits).toHaveBeenCalledWith('update:modelValue', { username: 'alice', email: 'john@example.com' })
 
-        form.set('username', 'bob')
-        expect(form.getValues()).toEqual({ username: 'bob', email: 'john@example.com' })
+        form.i('value').set('username', 'bob')
+        expect(form.i('value').get()).toEqual({ username: 'bob', email: 'john@example.com' })
 
         form.setValuesAll({ username: 'charlie' })
-        expect(form.getValues()).toEqual({ username: 'charlie' })
+        expect(form.i('value').get()).toEqual({ username: 'charlie' })
         expect(emits).toHaveBeenCalledWith('update:modelValue', { username: 'charlie' })
 
-        expect(form.checkValidity()).toBe(true)
+        expect(form.i('error').checkValidity()).toBe(true)
 
-        form.reset()
-        expect(form.getValues()).toEqual({})
+        form.i('value').reset()
+        expect(form.i('value').get()).toEqual({})
       })
 
       scope.stop()

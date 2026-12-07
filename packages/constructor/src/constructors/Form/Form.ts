@@ -13,6 +13,7 @@ import { ModelInclude } from '../../classes/ModelInclude'
 
 import { FormElements } from './FormElements'
 import { FormElementsNative } from './FormElementsNative'
+import { FormElementsValue } from './FormElementsValue'
 import { FormError } from './FormError'
 import { FormEvent } from './FormEvent'
 import { FormProvide } from './FormProvide'
@@ -26,6 +27,8 @@ import type { FormComponents, FormEmits, FormSlots } from './types'
 export type FormConstructors = {
   /** Custom child elements manager constructor / Конструктор менеджера кастомных дочерних элементов */
   elements: typeof FormElements
+  /** Custom child elements values manager constructor / Конструктор менеджера значений кастомных дочерних элементов */
+  elementsValue: typeof FormElementsValue
   /** Form error state manager constructor / Конструктор менеджера состояний ошибок формы */
   error: typeof FormError
   /** Form event handler constructor / Конструктор обработчика событий формы */
@@ -60,6 +63,12 @@ export class Form extends DesignLogicAbstract<
     elements: {
       item: FormElements
     },
+    elementsValue: {
+      item: FormElementsValue,
+      parameters: () => [
+        () => this.i('elements')
+      ]
+    },
     error: {
       item: FormError,
       parameters: () => [
@@ -93,6 +102,7 @@ export class Form extends DesignLogicAbstract<
       item: FormProvide,
       parameters: () => [
         () => this.i('elements'),
+        () => this.i('elementsValue'),
         () => this.i('event')
       ]
     },
@@ -101,7 +111,7 @@ export class Form extends DesignLogicAbstract<
       conditions: () => FormValue.is(this.props),
       parameters: () => [
         this.props,
-        () => this.i('elements'),
+        () => this.i('elementsValue'),
         () => this.i('native')
       ]
     }
@@ -172,27 +182,6 @@ export class Form extends DesignLogicAbstract<
   }
 
   /**
-   * Returns the current form values keyed by field name.
-   *
-   * Возвращает текущие значения формы по именам полей.
-   * @returns object with field name to value mapping / объект сопоставления имени поля и значения
-   */
-  readonly getValues = (): FormElementsValues => {
-    return this.i('value').get()
-  }
-
-  /**
-   * Sets the value of a single form field by name.
-   *
-   * Устанавливает значение одного поля формы по имени.
-   * @param name field name / имя поля
-   * @param value new value / новое значение
-   */
-  readonly set = (name: string, value: unknown): void => {
-    this.i('value').set(name, value)
-  }
-
-  /**
    * Sets multiple form field values without clearing omitted fields and synchronizes the model.
    *
    * Устанавливает несколько значений полей формы без очистки неуказанных полей и синхронизирует модель.
@@ -217,25 +206,6 @@ export class Form extends DesignLogicAbstract<
   readonly setValuesAll = (values: FormElementsValues): void => {
     this.i('value').setValuesAll(values)
     this.i('model').emit(values)
-  }
-
-  /**
-   * Resets all form fields to their cached initial values.
-   *
-   * Сбрасывает все поля формы к закешированным исходным значениям.
-   */
-  readonly reset = (): void => {
-    this.i('value').reset()
-  }
-
-  /**
-   * Checks whether all form fields satisfy validation constraints.
-   *
-   * Проверяет, удовлетворяют ли все поля формы ограничениям валидации.
-   * @returns true if form is valid / true, если форма валидна
-   */
-  readonly checkValidity = (): boolean => {
-    return this.i('error').checkValidity()
   }
 
   /**

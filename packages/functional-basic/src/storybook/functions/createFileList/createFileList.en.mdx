@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Functions/Media & Binary/createFileList - Creating a FileList object'/>
+
+# `createFileList`
+
+Creates a browser `FileList` object from a single `File`, an array of `File` instances, or an existing `FileList` using `DataTransfer`.
+
+## How it works
+
+- **SSR & API guards**: Returns `undefined` outside a DOM runtime, when `value` is `null` / `undefined`, or when `File` / `DataTransfer` is unavailable.
+- **Existing `FileList`**: Returns the passed `FileList` as is when `multiple` is `true` or `value.length <= 1`. When `multiple` is `false` and `value.length > 1`, constructs a new single-file `FileList` containing only the first file via `DataTransfer`.
+- **`File` and `readonly File[]`**: Filters valid `File` instances, limits the list to the first item when `multiple` is `false`, adds the files to a `DataTransfer` instance, and returns `dataTransfer.files`. Returns `undefined` if no valid `File` objects remain.
+
+**Parameters:**
+- `value?: File | readonly File[] | FileList | null` — Input file, array of files, or existing `FileList`.
+- `multiple?: boolean` — Whether multiple files are allowed (defaults to `true`). When `false`, keeps only the first file.
+
+**Returns:**
+`FileList | undefined` — Created or passed-through `FileList`, or `undefined` when unavailable or empty.
+
+## Examples
+
+```typescript
+import { createFileList } from '@dxtmisha/functional-basic'
+
+const fileA = new File(['hello'], 'a.txt', { type: 'text/plain' })
+const fileB = new File(['world'], 'b.txt', { type: 'text/plain' })
+
+// Create a FileList from a single File
+const singleList = createFileList(fileA)
+
+// Create a FileList from multiple files
+const multiList = createFileList([fileA, fileB])
+
+// Restrict to the first file (e.g. for non-multiple <input type="file">)
+const limitedList = createFileList([fileA, fileB], false)
+
+if (limitedList) {
+  fileInput.files = limitedList
+}
+```

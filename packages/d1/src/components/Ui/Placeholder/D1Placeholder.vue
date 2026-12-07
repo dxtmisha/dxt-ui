@@ -18,7 +18,8 @@ import { defaults, type PlaceholderProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Placeholder'
+  name: 'D1Placeholder',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<PlaceholderEmits>()

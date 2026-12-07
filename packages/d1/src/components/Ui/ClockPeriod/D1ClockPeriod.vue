@@ -15,7 +15,8 @@ import { defaults, type ClockPeriodProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1ClockPeriod'
+  name: 'D1ClockPeriod',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ClockPeriodEmits>()

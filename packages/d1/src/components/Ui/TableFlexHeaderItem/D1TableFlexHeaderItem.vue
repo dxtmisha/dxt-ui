@@ -19,7 +19,8 @@ import { defaults, type TableFlexHeaderItemProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1TableFlexHeaderItem'
+  name: 'D1TableFlexHeaderItem',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<TableFlexHeaderItemEmits>()

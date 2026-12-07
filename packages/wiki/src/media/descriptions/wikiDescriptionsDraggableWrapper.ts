@@ -99,35 +99,6 @@ await expect(wrapper?.querySelectorAll('[data-value^="handle-"]').length).toBe(4
 await expect(wrapper?.querySelectorAll('.design-component__click').length).toBe(4)
       `
     },
-    {
-      id: 'DraggableWrapperDisabled',
-      name: {
-        en: 'Disabled state',
-        ru: 'Отключённое состояние'
-      },
-      propsName: ['disabled'],
-      template: `
-        <DesignComponent disabled>
-          <template #default="{ className, classClick, classPosition }">
-            <div class="wiki-storybook-group">
-              <div
-                v-for="item in 3"
-                :key="item"
-                :class="['wiki-storybook-item wiki-storybook-item--squared--xs wiki-storybook-item--center', className, classClick, classPosition]"
-                :data-value="'locked-' + item"
-              >
-                Locked {{ item }}
-              </div>
-            </div>
-          </template>
-        </DesignComponent>
-      `,
-      play: `
-const wrapper = canvasElement.querySelector('.design-component')
-await expect(wrapper).toBeInTheDocument()
-await expect(wrapper).toHaveClass('design-component--disabled')
-      `
-    },
 
     // =========================================================================
     // TIER 2: TEST STORIES (NOT in documentation)
@@ -175,32 +146,35 @@ await expect(wrapper).toHaveClass('design-component--disabled')
             :delay="0"
             :classes-square="['custom-square-class']"
           >
-            <template #default="{ className, classClick, classDrop, classPosition, classSelection }">
+            <template #default="{ className, classClick, classDrop, classPosition, classSelected }">
               <div
                 class="wiki-storybook-group"
-                :data-classes="[className, classClick, classDrop, classPosition, classSelection].join('|')"
+                :data-classes="[className, classClick, classDrop, classPosition, classSelected].join('|')"
               >
-                <div :class="[className, classClick, classPosition, classSelection]" data-value="a">A</div>
+                <div :class="[className, classClick, classPosition, classSelected]" data-value="a">A</div>
                 <div :class="[className, classClick, classPosition]" data-value="b">B</div>
                 <div :class="[className, classClick, classPosition]" data-value="c">C</div>
               </div>
             </template>
           </DesignComponent>
+          <DesignComponent disabled data-testid="disabled-wrapper"/>
         </div>
       `,
       play: `
 const canvas = within(canvasElement)
 const wrapper = canvasElement.querySelector('section.design-component')
 await expect(wrapper).toBeInTheDocument()
+await expect(canvasElement.querySelector('[data-testid="disabled-wrapper"]')).toHaveClass('design-component--disabled')
 const square = wrapper?.querySelector('.design-component__square')
 await expect(square).toBeInTheDocument()
 const firstItem = wrapper?.querySelector('[data-value="a"]')
 await expect(firstItem).toBeInTheDocument()
+await expect(firstItem).toHaveClass('design-component__item--selected')
 
 await step('Activate drag with delay=0 and verify classesSquare', async () => {
   await fireEvent.mouseDown(firstItem as HTMLElement, { button: 0, clientX: 20, clientY: 20 })
-  await waitFor(() => {
-    expect(square).toHaveClass('custom-square-class')
+  await waitFor(async () => {
+    await expect(square).toHaveClass('custom-square-class')
   })
   await fireEvent.mouseUp(window)
 })
@@ -219,7 +193,6 @@ await step('Invoke exposed toNewPosition helper', async () => {
 <Canvas of={Component.DraggableWrapperHandle}/>
 
 <StorybookDescriptions componentName={'DraggableWrapper'} type={'classesSquare'}/>
-<Canvas of={Component.DraggableWrapperDisabled}/>
     `,
     events: `
 <StorybookDescriptions componentName={'DraggableWrapper'} type={'event.drop'}/>

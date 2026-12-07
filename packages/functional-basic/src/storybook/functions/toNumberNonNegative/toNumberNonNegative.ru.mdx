@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional-basic/Functions/Числа и вычисления/toNumberNonNegative - Преобразование в конечное неотрицательное число'/>
+
+# `toNumberNonNegative`
+
+Преобразует входное значение в конечное неотрицательное число (`>= 0`) или возвращает `defaultValue` (по умолчанию `0`), если значение отрицательное, пустое, состоит из пробелов, не является числом, равно `NaN` или бесконечности. Сохраняет `0` и `'0'` как валидные значения, что удобно для таймаутов, задержек, смещений и счётчиков. Безопасна для SSR.
+
+**Параметры:**
+- `value?: unknown` — Входное значение для преобразования (число, числовая/форматированная строка или `bigint`).
+- `defaultValue: number = 0` — Значение по умолчанию, возвращаемое при невалидном или отрицательном значении.
+
+**Возвращает:**
+`number` — Конечное неотрицательное число (`>= 0`) или `defaultValue`.
+
+## Примеры
+
+```typescript
+import { toNumberNonNegative } from '@dxtmisha/functional-basic'
+
+toNumberNonNegative(15) // 15
+toNumberNonNegative(0, 640) // 0
+toNumberNonNegative('450', 640) // 450
+toNumberNonNegative('0', 640) // 0
+toNumberNonNegative(-50, 640) // 640
+toNumberNonNegative('', 640) // 640
+toNumberNonNegative('invalid', 640) // 640
+toNumberNonNegative(undefined, 640) // 640
+```

@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Functions/Types & Checks/isRadioNodeList - Check if value is a RadioNodeList'/>
+
+# `isRadioNodeList`
+
+Checks whether the provided value is an instance of `RadioNodeList` (for example, returned by `form.elements.namedItem(name)` when multiple form controls share the same `name`).
+
+Safely checks `typeof RadioNodeList === 'function'` before running `value instanceof RadioNodeList`, so it returns `false` without throwing in SSR or non-DOM environments where the global `RadioNodeList` constructor is unavailable.
+
+**Parameters:**
+- `value?: unknown` — The input value of any type to check.
+
+**Returns:**
+`value is RadioNodeList` (`boolean`) — Returns `true` if `value` is a `RadioNodeList` instance, otherwise `false`. Acts as a TypeScript type guard narrowing `value` to `RadioNodeList`.
+
+## Examples
+
+```typescript
+import { isRadioNodeList } from '@dxtmisha/functional-basic'
+
+const control = form.elements.namedItem('tier')
+
+if (isRadioNodeList(control)) {
+  console.log(control.value, control.length)
+}
+
+console.log(isRadioNodeList(document.querySelectorAll('input'))) // false
+console.log(isRadioNodeList(null)) // false
+```

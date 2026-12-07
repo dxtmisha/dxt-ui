@@ -17,7 +17,8 @@ import { defaults, type MenuChipProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1MenuChip'
+  name: 'D1MenuChip',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<MenuChipEmits>()

@@ -19,7 +19,8 @@ import { defaults, type PageAreaProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1PageArea'
+  name: 'D1PageArea',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<PageAreaEmits>()

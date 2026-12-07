@@ -19,7 +19,8 @@ import { defaults, type CellProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Cell'
+  name: 'D1Cell',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<CellEmits>()

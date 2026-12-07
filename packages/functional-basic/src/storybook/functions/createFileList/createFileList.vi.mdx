@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional-basic/Functions/Đa phương tiện & Nhị phân/createFileList - Tạo đối tượng FileList'/>
+
+# `createFileList`
+
+Tạo đối tượng `FileList` của trình duyệt từ một `File`, mảng các thể hiện `File` hoặc một `FileList` hiện có thông qua `DataTransfer`.
+
+## Cách thức hoạt động
+
+- **An toàn SSR & kiểm tra API**: Trả về `undefined` bên ngoài môi trường DOM, khi `value` là `null` / `undefined`, hoặc khi `File` / `DataTransfer` không khả dụng.
+- **`FileList` hiện có**: Trả về trực tiếp `FileList` đã truyền khi `multiple` là `true` hoặc `value.length <= 1`. Khi `multiple` là `false` và `value.length > 1`, tạo một `FileList` mới chỉ chứa tệp đầu tiên thông qua `DataTransfer`.
+- **`File` và `readonly File[]`**: Lọc các thể hiện `File` hợp lệ, giới hạn danh sách ở phần tử đầu tiên khi `multiple` là `false`, thêm các tệp vào `DataTransfer` và trả về `dataTransfer.files`. Trả về `undefined` nếu không còn đối tượng `File` hợp lệ nào.
+
+**Tham số:**
+- `value?: File | readonly File[] | FileList | null` — Tệp đầu vào, mảng tệp hoặc `FileList` hiện có.
+- `multiple?: boolean` — Có cho phép nhiều tệp hay không (mặc định `true`). Khi `false`, chỉ giữ lại tệp đầu tiên.
+
+**Trả về:**
+`FileList | undefined` — `FileList` được tạo hoặc giữ nguyên, hoặc `undefined` khi không khả dụng hoặc rỗng.
+
+## Ví dụ
+
+```typescript
+import { createFileList } from '@dxtmisha/functional-basic'
+
+const fileA = new File(['hello'], 'a.txt', { type: 'text/plain' })
+const fileB = new File(['world'], 'b.txt', { type: 'text/plain' })
+
+// Tạo FileList từ một File duy nhất
+const singleList = createFileList(fileA)
+
+// Tạo FileList từ nhiều tệp
+const multiList = createFileList([fileA, fileB])
+
+// Giới hạn chỉ lấy tệp đầu tiên (ví dụ cho <input type="file"> không có multiple)
+const limitedList = createFileList([fileA, fileB], false)
+
+if (limitedList) {
+  fileInput.files = limitedList
+}
+```

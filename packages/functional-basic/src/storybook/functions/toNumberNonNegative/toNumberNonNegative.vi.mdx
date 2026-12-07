@@ -1,0 +1,29 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional-basic/Functions/Số & Toán học/toNumberNonNegative - Chuyển đổi sang số hữu hạn không âm'/>
+
+# `toNumberNonNegative`
+
+Chuyển đổi giá trị đầu vào thành một số hữu hạn không âm (`>= 0`), hoặc trả về `defaultValue` (mặc định `0`) nếu giá trị âm, rỗng, chỉ chứa khoảng trắng, không phải số, là `NaN` hoặc vô cực. Giữ nguyên `0` và `'0'` như các giá trị hợp lệ, rất phù hợp cho thời gian chờ, độ trễ, khoảng bù và bộ đếm. An toàn cho môi trường SSR.
+
+**Tham số:**
+- `value?: unknown` — Giá trị đầu vào cần chuyển đổi (số, chuỗi số/định dạng số hoặc `bigint`).
+- `defaultValue: number = 0` — Giá trị mặc định trả về khi chuyển đổi thất bại hoặc số sau khi phân tích nhỏ hơn `0`.
+
+**Trả về:**
+`number` — Một số hữu hạn không âm (`>= 0`) hoặc `defaultValue`.
+
+## Ví dụ
+
+```typescript
+import { toNumberNonNegative } from '@dxtmisha/functional-basic'
+
+toNumberNonNegative(15) // 15
+toNumberNonNegative(0, 640) // 0
+toNumberNonNegative('450', 640) // 450
+toNumberNonNegative('0', 640) // 0
+toNumberNonNegative(-50, 640) // 640
+toNumberNonNegative('', 640) // 640
+toNumberNonNegative('invalid', 640) // 640
+toNumberNonNegative(undefined, 640) // 640
+```

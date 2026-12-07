@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref, watch } from 'vue'
+import { ref, shallowRef, watch } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 import { isFunction } from '@dxtmisha/functional-basic'
 
@@ -16,12 +16,6 @@ import type { FormPropsBasic } from './props'
  * Отслеживает общий статус ошибки и детали ошибок полей в зависимости от активного режима элементов (нативного или кастомного).
  */
 export class FormError extends DesignLifecycleAbstract {
-  /** Reactive overall error state flag / Реактивный флаг общего состояния ошибки */
-  readonly error = ref<boolean>(false)
-
-  /** Reactive map of error messages by field name / Реактивная карта сообщений об ошибках по именам полей */
-  readonly errors = ref<Record<string, string>>({})
-
   /**
    * Constructor for FormError.
    *
@@ -37,6 +31,12 @@ export class FormError extends DesignLifecycleAbstract {
   ) {
     super()
   }
+
+  /** Reactive overall error state flag / Реактивный флаг общего состояния ошибки */
+  readonly error = ref<boolean>(false)
+
+  /** Reactive map of error messages by field name / Реактивная карта сообщений об ошибках по именам полей */
+  readonly errors = shallowRef<Record<string, string>>({})
 
   /**
    * Checks if the form has any validation error.
@@ -151,7 +151,7 @@ export class FormError extends DesignLifecycleAbstract {
           || element.data?.validityMessage
           || ''
 
-        errors[element.name] = message
+        this.setErrorValue(errors, element.name, message)
       }
     }
 
@@ -169,10 +169,39 @@ export class FormError extends DesignLifecycleAbstract {
 
     for (const [name, item] of Object.entries(this.native().get())) {
       if (item.status === false) {
-        errors[name] = item.validationMessage ?? item.validityMessage ?? ''
+        this.setErrorValue(
+          errors,
+          name,
+          item.validationMessage || item.validityMessage || ''
+        )
       }
     }
 
     return errors
+  }
+
+  /**
+   * Assigns an error message onto the errors map while guarding against `'__proto__'` prototype mutation.
+   *
+   * Записывает сообщение об ошибке в карту ошибок с защитой от мутации прототипа при ключе `'__proto__'`.
+   * @param errors target errors map / целевая карта ошибок
+   * @param name field name / имя поля
+   * @param message error message / сообщение об ошибке
+   */
+  protected setErrorValue(
+    errors: Record<string, string>,
+    name: string,
+    message: string
+  ): void {
+    if (name === '__proto__') {
+      Object.defineProperty(errors, name, {
+        value: message,
+        enumerable: true,
+        writable: true,
+        configurable: true
+      })
+    } else {
+      errors[name] = message
+    }
   }
 }

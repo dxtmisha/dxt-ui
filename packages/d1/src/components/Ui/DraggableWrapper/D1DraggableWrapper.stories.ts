@@ -104,35 +104,6 @@ export const DraggableWrapperHandle: Story = {
     await expect(wrapper?.querySelectorAll('.d1-draggableWrapper__click').length).toBe(4)
   }
 }
-export const DraggableWrapperDisabled: Story = {
-  name: 'Отключённое состояние',
-  render: () => ({
-    components: { D1DraggableWrapper },
-    template: `
-        
-        <D1DraggableWrapper disabled>
-          <template #default="{ className, classClick, classPosition }">
-            <div class="wiki-storybook-group">
-              <div
-                v-for="item in 3"
-                :key="item"
-                :class="['wiki-storybook-item wiki-storybook-item--squared--xs wiki-storybook-item--center', className, classClick, classPosition]"
-                :data-value="'locked-' + item"
-              >
-                Locked {{ item }}
-              </div>
-            </div>
-          </template>
-        </D1DraggableWrapper>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const wrapper = canvasElement.querySelector('.d1-draggableWrapper')
-    await expect(wrapper).toBeInTheDocument()
-    await expect(wrapper).toHaveClass('d1-draggableWrapper--disabled')
-  }
-}
 export const DraggableWrapperTestPropsAndExpose: Story = {
   name: 'Тест: Тег, delay, classesSquare, классы слота и expose toNewPosition',
   render: () => ({
@@ -174,17 +145,18 @@ export const DraggableWrapperTestPropsAndExpose: Story = {
             :delay="0"
             :classes-square="['custom-square-class']"
           >
-            <template #default="{ className, classClick, classDrop, classPosition, classSelection }">
+            <template #default="{ className, classClick, classDrop, classPosition, classSelected }">
               <div
                 class="wiki-storybook-group"
-                :data-classes="[className, classClick, classDrop, classPosition, classSelection].join('|')"
+                :data-classes="[className, classClick, classDrop, classPosition, classSelected].join('|')"
               >
-                <div :class="[className, classClick, classPosition, classSelection]" data-value="a">A</div>
+                <div :class="[className, classClick, classPosition, classSelected]" data-value="a">A</div>
                 <div :class="[className, classClick, classPosition]" data-value="b">B</div>
                 <div :class="[className, classClick, classPosition]" data-value="c">C</div>
               </div>
             </template>
           </D1DraggableWrapper>
+          <D1DraggableWrapper disabled data-testid="disabled-wrapper"/>
         </div>
       
     `
@@ -193,15 +165,17 @@ export const DraggableWrapperTestPropsAndExpose: Story = {
     const canvas = within(canvasElement)
     const wrapper = canvasElement.querySelector('section.d1-draggableWrapper')
     await expect(wrapper).toBeInTheDocument()
+    await expect(canvasElement.querySelector('[data-testid="disabled-wrapper"]')).toHaveClass('d1-draggableWrapper--disabled')
     const square = wrapper?.querySelector('.d1-draggableWrapper__square')
     await expect(square).toBeInTheDocument()
     const firstItem = wrapper?.querySelector('[data-value="a"]')
     await expect(firstItem).toBeInTheDocument()
+    await expect(firstItem).toHaveClass('d1-draggableWrapper__item--selected')
 
     await step('Activate drag with delay=0 and verify classesSquare', async () => {
       await fireEvent.mouseDown(firstItem as HTMLElement, { button: 0, clientX: 20, clientY: 20 })
-      await waitFor(() => {
-        expect(square).toHaveClass('custom-square-class')
+      await waitFor(async () => {
+        await expect(square).toHaveClass('custom-square-class')
       })
       await fireEvent.mouseUp(window)
     })

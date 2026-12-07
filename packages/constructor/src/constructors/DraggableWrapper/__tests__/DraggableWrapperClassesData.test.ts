@@ -47,6 +47,7 @@ describe('DraggableWrapperClassesData', () => {
       expect(control.classClick).toBe('dxt-draggableWrapper__click')
       expect(control.classDrop).toBe('dxt-draggableWrapper__drop')
       expect(control.classPosition).toBe('dxt-draggableWrapper__position')
+      expect(control.classSelected).toBe('dxt-draggableWrapper__item--selected')
 
       const customControl = classes.getControl('custom-item-class')
       expect(customControl.className).toBe(`custom-item-class ${classes.getId()}`)

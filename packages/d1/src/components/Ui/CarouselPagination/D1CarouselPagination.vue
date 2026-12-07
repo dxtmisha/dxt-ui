@@ -17,7 +17,8 @@ import { defaults, type CarouselPaginationProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1CarouselPagination'
+  name: 'D1CarouselPagination',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<CarouselPaginationEmits>()

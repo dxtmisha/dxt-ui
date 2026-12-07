@@ -15,7 +15,8 @@ import { defaults, type DividerProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Divider'
+  name: 'D1Divider',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<DividerEmits>()

@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional-basic/Functions/Медиа и бинарные данные/createFileList - Создание объекта FileList'/>
+
+# `createFileList`
+
+Создаёт браузерный объект `FileList` из одного `File`, массива экземпляров `File` или существующего `FileList` с помощью `DataTransfer`.
+
+## Как это работает
+
+- **Защита SSR и API**: Возвращает `undefined` вне DOM-окружения, при `value`, равном `null` / `undefined`, либо при недоступности `File` / `DataTransfer`.
+- **Существующий `FileList`**: Возвращает переданный `FileList` без изменений, если `multiple` равен `true` или `value.length <= 1`. Если `multiple` равен `false` и `value.length > 1`, создаёт новый `FileList` с первым файлом через `DataTransfer`.
+- **`File` и `readonly File[]`**: Отбирает валидные экземпляры `File`, ограничивает список первым элементом при `multiple = false`, добавляет файлы в `DataTransfer` и возвращает `dataTransfer.files`. Возвращает `undefined`, если валидных объектов `File` нет.
+
+**Параметры:**
+- `value?: File | readonly File[] | FileList | null` — Входной файл, массив файлов или существующий `FileList`.
+- `multiple?: boolean` — Разрешено ли несколько файлов (по умолчанию `true`). При `false` сохраняется только первый файл.
+
+**Возвращает:**
+`FileList | undefined` — Созданный или переданный `FileList`, либо `undefined` при недоступности API или отсутствии валидных файлов.
+
+## Примеры
+
+```typescript
+import { createFileList } from '@dxtmisha/functional-basic'
+
+const fileA = new File(['hello'], 'a.txt', { type: 'text/plain' })
+const fileB = new File(['world'], 'b.txt', { type: 'text/plain' })
+
+// Создание FileList из одного File
+const singleList = createFileList(fileA)
+
+// Создание FileList из нескольких файлов
+const multiList = createFileList([fileA, fileB])
+
+// Ограничение первым файлом (например, для <input type="file"> без multiple)
+const limitedList = createFileList([fileA, fileB], false)
+
+if (limitedList) {
+  fileInput.files = limitedList
+}
+```

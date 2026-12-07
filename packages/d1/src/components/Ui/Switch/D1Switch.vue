@@ -20,7 +20,8 @@ import { defaults, type SwitchProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Switch'
+  name: 'D1Switch',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<SwitchEmits>()

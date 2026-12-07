@@ -1,6 +1,6 @@
 // ai-none
 
-import { computed, ref } from 'vue'
+import { computed, shallowRef } from 'vue'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import type { AriaList } from '../../types/ariaTypes'
@@ -37,7 +37,7 @@ export abstract class SliderThumb {
   ) { }
 
   /** Target element reference for thumb handle button / Ссылка на целевой элемент кнопки ползунка */
-  readonly element = ref<HTMLElement | undefined>(undefined)
+  readonly element = shallowRef<HTMLElement | undefined>(undefined)
 
   /** Computed normalized mark item for this thumb value / Вычисляемый нормализованный элемент метки для значения этого ползунка */
   readonly item = computed<SliderMarkItem>(() => this.marks().getItem(this.mark))

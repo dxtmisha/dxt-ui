@@ -7,6 +7,7 @@ defineProps<{
   className?: string
   classClick?: string
   classPosition?: string
+  classSelected?: string
   selectedValues?: string[]
 }>()
 </script>
@@ -22,7 +23,7 @@ defineProps<{
         className,
         classClick,
         classPosition,
-        selectedValues?.includes(item.value) ? 'd1-draggableWrapper__item--selected' : undefined,
+        selectedValues?.includes(item.value) ? classSelected : undefined,
         selectedValues?.includes(item.value) ? 'demo-draggable-wrapper-list__selected' : undefined
       ]"
       :data-value="item.value"

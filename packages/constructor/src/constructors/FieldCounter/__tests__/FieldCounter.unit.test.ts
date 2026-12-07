@@ -253,4 +253,35 @@ describe('FieldCounter (unit)', () => {
       expect(nanInstance.instance.max).toBe(0)
     })
   })
+
+  describe('Multilingual, Unicode, and numeric coercion safety', () => {
+    it('should preserve Cyrillic, Vietnamese diacritics, and Emoji in templates and announcements', () => {
+      const { instance, props, stop } = createFieldCounter({
+        counter: 90,
+        maxlength: 100,
+        template: 'Символы 🚀 Tiếng Việt: [c] / [m]',
+        textCharacterRemaining: 'Còn [left] ký tự / Осталось [left]'
+      })
+      cleanups.push(stop)
+
+      expect(instance.item).toBe('Символы 🚀 Tiếng Việt: 90 / 100')
+      expect(instance.ariaText).toBe('Còn 10 ký tự / Осталось 10')
+
+      props.counter = 100
+      expect(instance.ariaText).toBe('Character limit exceeded')
+    })
+
+    it('should strip HTML markup from counter and maxlength via numeric coercion', () => {
+      const { instance, stop } = createFieldCounter({
+        counter: '<script>alert(1)</script>',
+        maxlength: '<img src=x onerror=alert()>'
+      })
+      cleanups.push(stop)
+
+      expect(instance.counter).toBe(1)
+      expect(instance.max).toBe(0)
+      expect(instance.isMax()).toBe(false)
+      expect(instance.item).toBe('1')
+    })
+  })
 })

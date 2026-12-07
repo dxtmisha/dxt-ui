@@ -17,7 +17,8 @@ import { defaults, type TableProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Table'
+  name: 'D1Table',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<TableEmits>()

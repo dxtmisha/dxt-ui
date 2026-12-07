@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createApp, defineComponent, h, nextTick, reactive, ref } from 'vue'
+import { createApp, defineComponent, Fragment, h, nextTick, reactive, ref } from 'vue'
 import * as functionalBasic from '@dxtmisha/functional-basic'
 
 import { DraggableWrapper } from '../DraggableWrapper'
@@ -127,7 +127,7 @@ describe('DraggableWrapper (integration)', () => {
                   control.className,
                   control.classPosition,
                   options.useChildHandle ? undefined : control.classClick,
-                  isSelected ? 'd1-draggableWrapper__item--selected' : undefined
+                  isSelected ? control.classSelected : undefined
                 ].filter(Boolean)
 
                 return h(
@@ -531,6 +531,350 @@ describe('DraggableWrapper (integration)', () => {
 
       window.dispatchEvent(new Event('blur'))
       expect(itemElements[0].classList.contains('d1-draggableWrapper__item--return')).toBe(true)
+    })
+
+    it('should preserve DOM and Vue Fragment keyed order across repeated multiselect drags to end and back', async () => {
+      vi.useFakeTimers()
+
+      const items = ref([
+        { value: 'multi-1' },
+        { value: 'multi-2' },
+        { value: 'multi-3' },
+        { value: 'multi-4' },
+        { value: 'multi-5' }
+      ])
+      const classes = ref<DraggableWrapperClasses>({
+        main: { 'd1-draggableWrapper': true },
+        item: 'd1-draggableWrapper__item',
+        square: 'd1-draggableWrapper__square'
+      })
+      let exposed: DraggableWrapperExpose | undefined
+
+      const InnerComponent = defineComponent({
+        setup(_componentProps, { expose }) {
+          const design = new InspectableDraggableWrapperDesign(
+            'd1.draggableWrapper',
+            { delay: 0 },
+            {
+              emits: (eventName: string, parameters: DraggableWrapperEventParameters) => {
+                if (eventName === 'position' && exposed) {
+                  items.value = exposed.toNewPosition(items.value, parameters)
+                }
+              },
+              classes: classes as never
+            }
+          )
+
+          exposed = design.expose()
+          expose(exposed)
+          return design.render()
+        }
+      })
+
+      const RootComponent = defineComponent({
+        setup() {
+          return () => h(
+            InnerComponent,
+            { 'data-testid': 'draggable-fragment-root' },
+            {
+              default: (control: DraggableWrapperControl) => h(
+                'div',
+                { 'data-testid': 'fragment-list' },
+                [
+                  h(
+                    Fragment,
+                    null,
+                    items.value.map(entry => h(
+                      'div',
+                      {
+                        'key': entry.value,
+                        'class': [
+                          control.className,
+                          control.classPosition,
+                          control.classClick,
+                          ['multi-1', 'multi-2', 'multi-3'].includes(entry.value) ? control.classSelected : undefined
+                        ].filter(Boolean),
+                        'data-value': entry.value
+                      },
+                      entry.value
+                    ))
+                  )
+                ]
+              )
+            }
+          )
+        }
+      })
+
+      const container = document.createElement('div')
+      document.body.appendChild(container)
+      const app = createApp(RootComponent)
+      app.mount(container)
+      mountedApps.push({ unmount: () => app.unmount(), container })
+
+      const rootElement = container.querySelector<HTMLElement>('[data-testid="draggable-fragment-root"]')!
+      const listElement = container.querySelector<HTMLElement>('[data-testid="fragment-list"]')!
+      rootElement.getBoundingClientRect = () => createRect(0, 0, 600, 100)
+
+      const performDrag = async (fromValue: string, toValue: string) => {
+        const fromElement = listElement.querySelector<HTMLElement>(`[data-value="${fromValue}"]`)!
+        const toElement = listElement.querySelector<HTMLElement>(`[data-value="${toValue}"]`)!
+
+        vi.spyOn(functionalBasic, 'domElementsFromPoint').mockReturnValue([toElement, rootElement])
+
+        fromElement.dispatchEvent(new MouseEvent('mousedown', {
+          bubbles: true,
+          cancelable: true,
+          button: 0,
+          clientX: 10,
+          clientY: 10
+        }))
+        vi.advanceTimersByTime(0)
+
+        window.dispatchEvent(new MouseEvent('mousemove', { buttons: 1, clientX: 50, clientY: 10 }))
+        vi.advanceTimersByTime(16)
+
+        window.dispatchEvent(new MouseEvent('mouseup', { buttons: 0 }))
+        fromElement.dispatchEvent(new TransitionEvent('transitionend', {
+          bubbles: true,
+          propertyName: 'transform'
+        }))
+        vi.advanceTimersByTime(240)
+        await nextTick()
+      }
+
+      // Drag 1: start on multi-2 (middle of first 3 selected), drop onto multi-5 at end
+      await performDrag('multi-2', 'multi-5')
+      expect(items.value.map(entry => entry.value)).toEqual([
+        'multi-4',
+        'multi-5',
+        'multi-1',
+        'multi-2',
+        'multi-3'
+      ])
+      expect(Array.from(listElement.children).map(element => element.getAttribute('data-value'))).toEqual([
+        'multi-4',
+        'multi-5',
+        'multi-1',
+        'multi-2',
+        'multi-3'
+      ])
+
+      // Drag 2: start again on multi-2 (middle), drop onto multi-5 (2nd slot)
+      await performDrag('multi-2', 'multi-5')
+      expect(items.value.map(entry => entry.value)).toEqual([
+        'multi-4',
+        'multi-1',
+        'multi-2',
+        'multi-3',
+        'multi-5'
+      ])
+      expect(Array.from(listElement.children).map(element => element.getAttribute('data-value'))).toEqual([
+        'multi-4',
+        'multi-1',
+        'multi-2',
+        'multi-3',
+        'multi-5'
+      ])
+
+      // Drag 3: move back to first position (multi-2 -> multi-4)
+      await performDrag('multi-2', 'multi-4')
+      expect(items.value.map(entry => entry.value)).toEqual([
+        'multi-1',
+        'multi-2',
+        'multi-3',
+        'multi-4',
+        'multi-5'
+      ])
+      expect(Array.from(listElement.children).map(element => element.getAttribute('data-value'))).toEqual([
+        'multi-1',
+        'multi-2',
+        'multi-3',
+        'multi-4',
+        'multi-5'
+      ])
+    })
+
+    it('should preserve DOM and Vue keyed order across non-contiguous multiselect and multi-round single drags', async () => {
+      vi.useFakeTimers()
+
+      const items = ref([
+        { value: 'item-1' },
+        { value: 'item-2' },
+        { value: 'item-3' },
+        { value: 'item-4' },
+        { value: 'item-5' }
+      ])
+      const selectedValues = ref<string[]>(['item-1', 'item-3', 'item-5'])
+      const classes = ref<DraggableWrapperClasses>({
+        main: { 'd1-draggableWrapper': true },
+        item: 'd1-draggableWrapper__item',
+        square: 'd1-draggableWrapper__square'
+      })
+      let exposed: DraggableWrapperExpose | undefined
+
+      const InnerComponent = defineComponent({
+        setup(_componentProps, { expose }) {
+          const design = new InspectableDraggableWrapperDesign(
+            'd1.draggableWrapper',
+            { delay: 0 },
+            {
+              emits: (eventName: string, parameters: DraggableWrapperEventParameters) => {
+                if (eventName === 'position' && exposed) {
+                  items.value = exposed.toNewPosition(items.value, parameters)
+                }
+              },
+              classes: classes as never
+            }
+          )
+
+          exposed = design.expose()
+          expose(exposed)
+          return design.render()
+        }
+      })
+
+      const RootComponent = defineComponent({
+        setup() {
+          return () => h(
+            InnerComponent,
+            { 'data-testid': 'draggable-multi-stress-root' },
+            {
+              default: (control: DraggableWrapperControl) => h(
+                'div',
+                { 'data-testid': 'multi-stress-list' },
+                [
+                  h(
+                    Fragment,
+                    null,
+                    items.value.map(entry => h(
+                      'div',
+                      {
+                        'key': entry.value,
+                        'class': [
+                          control.className,
+                          control.classPosition,
+                          control.classClick,
+                          selectedValues.value.includes(entry.value) ? control.classSelected : undefined
+                        ].filter(Boolean),
+                        'data-value': entry.value
+                      },
+                      entry.value
+                    ))
+                  )
+                ]
+              )
+            }
+          )
+        }
+      })
+
+      const container = document.createElement('div')
+      document.body.appendChild(container)
+      const app = createApp(RootComponent)
+      app.mount(container)
+      mountedApps.push({ unmount: () => app.unmount(), container })
+
+      const rootElement = container.querySelector<HTMLElement>('[data-testid="draggable-multi-stress-root"]')!
+      const listElement = container.querySelector<HTMLElement>('[data-testid="multi-stress-list"]')!
+      rootElement.getBoundingClientRect = () => createRect(0, 0, 600, 100)
+
+      const performDrag = async (fromValue: string, toValue: string) => {
+        const fromElement = listElement.querySelector<HTMLElement>(`[data-value="${fromValue}"]`)!
+        const toElement = listElement.querySelector<HTMLElement>(`[data-value="${toValue}"]`)!
+
+        vi.spyOn(functionalBasic, 'domElementsFromPoint').mockReturnValue([toElement, rootElement])
+
+        fromElement.dispatchEvent(new MouseEvent('mousedown', {
+          bubbles: true,
+          cancelable: true,
+          button: 0,
+          clientX: 10,
+          clientY: 10
+        }))
+        vi.advanceTimersByTime(0)
+
+        window.dispatchEvent(new MouseEvent('mousemove', { buttons: 1, clientX: 50, clientY: 10 }))
+        vi.advanceTimersByTime(16)
+
+        window.dispatchEvent(new MouseEvent('mouseup', { buttons: 0 }))
+        fromElement.dispatchEvent(new TransitionEvent('transitionend', {
+          bubbles: true,
+          propertyName: 'transform'
+        }))
+        vi.advanceTimersByTime(240)
+        await nextTick()
+      }
+
+      // Non-contiguous multiselect [item-1, item-3, item-5]: start on middle item-3 -> drop onto item-4
+      await performDrag('item-3', 'item-4')
+      expect(items.value.map(entry => entry.value)).toEqual([
+        'item-2',
+        'item-4',
+        'item-1',
+        'item-3',
+        'item-5'
+      ])
+      expect(Array.from(listElement.children).map(element => element.getAttribute('data-value'))).toEqual([
+        'item-2',
+        'item-4',
+        'item-1',
+        'item-3',
+        'item-5'
+      ])
+
+      // Drag middle selected item-3 back onto 2nd slot (item-4)
+      await performDrag('item-3', 'item-4')
+      expect(items.value.map(entry => entry.value)).toEqual([
+        'item-2',
+        'item-1',
+        'item-3',
+        'item-5',
+        'item-4'
+      ])
+      expect(Array.from(listElement.children).map(element => element.getAttribute('data-value'))).toEqual([
+        'item-2',
+        'item-1',
+        'item-3',
+        'item-5',
+        'item-4'
+      ])
+
+      // Single-item drags: first -> last, then last -> first
+      selectedValues.value = []
+      await nextTick()
+
+      await performDrag('item-2', 'item-4')
+      expect(items.value.map(entry => entry.value)).toEqual([
+        'item-1',
+        'item-3',
+        'item-5',
+        'item-4',
+        'item-2'
+      ])
+      expect(Array.from(listElement.children).map(element => element.getAttribute('data-value'))).toEqual([
+        'item-1',
+        'item-3',
+        'item-5',
+        'item-4',
+        'item-2'
+      ])
+
+      await performDrag('item-2', 'item-1')
+      expect(items.value.map(entry => entry.value)).toEqual([
+        'item-2',
+        'item-1',
+        'item-3',
+        'item-5',
+        'item-4'
+      ])
+      expect(Array.from(listElement.children).map(element => element.getAttribute('data-value'))).toEqual([
+        'item-2',
+        'item-1',
+        'item-3',
+        'item-5',
+        'item-4'
+      ])
     })
   })
 })

@@ -15,7 +15,8 @@ import { defaults, type TextareaAutosizeProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1TextareaAutosize'
+  name: 'D1TextareaAutosize',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<TextareaAutosizeEmits>()

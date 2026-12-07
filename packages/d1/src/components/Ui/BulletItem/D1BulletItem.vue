@@ -15,7 +15,8 @@ import { defaults, type BulletItemProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1BulletItem'
+  name: 'D1BulletItem',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<BulletItemEmits>()

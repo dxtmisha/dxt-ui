@@ -19,7 +19,8 @@ import { defaults, type ActionSheetProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1ActionSheet'
+  name: 'D1ActionSheet',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ActionSheetEmits>()

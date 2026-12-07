@@ -17,7 +17,8 @@ import { defaults, type CollageBarProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1CollageBar'
+  name: 'D1CollageBar',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<CollageBarEmits>()

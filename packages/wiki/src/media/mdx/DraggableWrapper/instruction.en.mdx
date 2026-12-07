@@ -14,6 +14,7 @@ The elements inside the list or drop zones must implement the following bindings
 - `classClick` — the interactive zone identifier (drag handle). Bound to the `class` attribute. Indicates the specific area of the element (e.g., handle icon) that initiates the drag action. If the entire item is draggable, it must be bound to the item itself.
 - `classPosition` — the sorting position identifier. Bound to the `class` attribute. Used by the component to calculate the insertion points of elements. Required for all sortable elements in the list.
 - `classDrop` — the drop zone identifier. Bound to the `class` attribute. Indicates additional drop targets (such as a trash bin or external panel) that accept elements.
+- `classSelected` — the multiselection identifier. Bound to the `class` attribute of selected elements so multiple items can be dragged together.
 - `data-value` — the element's unique key (string). Passed as a standard HTML attribute. Required for identifying elements in `position` and `drop` events.
 
 ### State and Visual Management
@@ -26,9 +27,9 @@ To achieve smooth drag-and-drop animation and sorting performance, `DraggableWra
   @position="onPositionChange"
   @drop="onItemDropped"
 >
-  <template #default="{ className, classClick, classPosition, classDrop }">
+  <template #default="{ className, classClick, classPosition, classDrop, classSelected }">
     <div class="list">
-      <div :class="['item', className, classPosition]" data-value="item-1">
+      <div :class="['item', className, classPosition, isSelected ? classSelected : undefined]" data-value="item-1">
         <span :class="classClick">☰</span>
         Item 1
       </div>

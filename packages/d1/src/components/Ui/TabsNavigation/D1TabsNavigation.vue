@@ -17,7 +17,8 @@ import { defaults, type TabsNavigationProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1TabsNavigation'
+  name: 'D1TabsNavigation',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<TabsNavigationEmits>()

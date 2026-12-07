@@ -16,7 +16,8 @@ import { defaults, type ListGroupProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1ListGroup'
+  name: 'D1ListGroup',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<ListGroupEmits>()

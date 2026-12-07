@@ -17,7 +17,8 @@ import { defaults, type TooltipProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Tooltip'
+  name: 'D1Tooltip',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<TooltipEmits>()

@@ -14,7 +14,8 @@ import { defaults, type FormProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Form'
+  name: 'D1Form',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<FormEmits>()

@@ -1,4 +1,4 @@
-import { type Ref, ref } from 'vue'
+import { type Ref, shallowRef } from 'vue'
 import {
   type ConstrBind,
   type ConstrEmit,
@@ -60,7 +60,7 @@ export class Table extends DesignLogicAbstract<
   TableConstructors
 > {
   /** Table header element reference / Ссылка на элемент шапки таблицы */
-  readonly headerElement = ref<HTMLElement>()
+  readonly headerElement = shallowRef<HTMLElement>()
 
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<TableConstructors> = {

@@ -16,7 +16,8 @@ import { defaults, type PageProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
-  name: 'D1Page'
+  name: 'D1Page',
+  inheritAttrs: false
 })
 
 const emits = defineEmits<PageEmits>()
