@@ -55,8 +55,7 @@
     "palette-background": "{sys.palette.primary}",
     "background-opacity": "{sys.opacity.primary.high}",
     "after": {
-      "border-radius": "50%",
-      "backdrop-filter": "{sys.blur.sm}"
+      "border-radius": "50%"
     }
   },
   "#point": {

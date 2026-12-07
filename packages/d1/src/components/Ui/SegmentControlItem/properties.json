@@ -7,7 +7,6 @@
     "background-color": "{sys.palette.surface}",
     "background-opacity": "{sys.opacity.primary.high}",
     "box-shadow": "{sys.shadow.sm}",
-    "backdrop-filter": "{sys.blur.md}",
     "border-radius": "inherit"
   }
 }

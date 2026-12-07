@@ -38,8 +38,6 @@
       @include ui.gradientOpacity(#{0}); @include ui.gradient('init');
       @include ui.paletteGradient(#{var(--d1-sys-palette-primary)});
       
-      backdrop-filter: var(--d1-sys-blur-md);
-      
       &__input {
         @include ui.gradientOpacity(#{0}); @include ui.gradient('init');
         @include ui.paletteGradient(#{var(--d1-sys-palette-primary)});
@@ -142,8 +140,6 @@
       
       @include ui.backgroundOpacity(#{0}); @include ui.backgroundColor('init');
       
-      backdrop-filter: unset;
-      
       @include ui.disabled('.d1-field') {
         --d1-field-borderOpacity: 0;
       }
@@ -156,8 +152,6 @@
       & .d1-field__body {
         @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
         @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
-        
-        backdrop-filter: var(--d1-sys-blur-xl);
       }
       
       &.d1-field--warning {
@@ -187,8 +181,6 @@
       & .d1-field__body {
         @include ui.backgroundColor(#{var(--d1-sys-palette-scrim)});
         @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)});
-        
-        backdrop-filter: var(--d1-sys-blur-xl);
       }
     }
     
@@ -277,6 +269,12 @@
             letter-spacing: var(--d1-sys-letterSpacing-none);
           }
         }
+      }
+    }
+    
+    &--blur {
+      & .d1-field__body {
+        backdrop-filter: var(--d1-sys-blur-md);
       }
     }
   }

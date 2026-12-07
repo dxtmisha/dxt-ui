@@ -25,8 +25,7 @@
     "background-color": "{sys.palette.scrim}",
     "background-opacity": "{sys.opacity.primary.medium}",
     "border-radius": "{sys.rounded.md}",
-    "box-shadow": "{sys.shadow.md}",
-    "backdrop-filter": "{sys.blur.md}"
+    "box-shadow": "{sys.shadow.md}"
   },
   "#thumb": {
     "palette-gradient": "{sys.palette.primary}",

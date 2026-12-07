@@ -11,6 +11,7 @@ const propsNames: StorybookProps = [
   { name: 'arrowStepper', type: 'boolean' },
   { name: 'basic', type: 'boolean' },
   { name: 'block', type: 'boolean' },
+  { name: 'blur', type: 'boolean' },
   { name: 'boxed', type: 'boolean' },
   { name: 'cancel', type: 'string', option: ['auto', 'always', 'none'] },
   { name: 'cancelShow', type: 'boolean' },

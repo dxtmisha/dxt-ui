@@ -427,8 +427,6 @@
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
       
-      backdrop-filter: var(--d1-sys-blur-md);
-      
       @include ui.disabled('.d1-chip') {
         @include ui.color(#{var(--d1-sys-palette-onSurface)});
         @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)});
@@ -465,6 +463,10 @@
     
     &--roundedFull {
       border-radius: var(--d1-sys-rounded-full);
+    }
+    
+    &--blur {
+      backdrop-filter: var(--d1-sys-blur-md);
     }
   }
   // :style [!] System label / Системная метка

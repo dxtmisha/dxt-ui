@@ -31,6 +31,7 @@ const classesToken = computed<ConstrClasses>(() => ({
     'd1-inputCodeItem--error': props.error,
     'd1-inputCodeItem--hide': props.hide,
     [`d1-inputCodeItem--size--${props.size}`]: inArray(propsValues.size, props.size),
+    'd1-inputCodeItem--blur': props.blur,
     [`d1-palette d1-palette--${props.palette}`]: inArray(propsValues.palette, props.palette)
     // :classes-values [!] System label / Системная метка
   }

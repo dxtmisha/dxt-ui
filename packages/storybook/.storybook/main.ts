@@ -72,6 +72,9 @@ const config: StorybookConfig = {
     getAbsolutePath('@storybook/addon-a11y'),
     getAbsolutePath('@storybook/addon-docs')
   ],
+  features: {
+    docgenServer: false
+  },
   framework: {
     name: getAbsolutePath('@storybook/vue3-vite'),
     options: {

@@ -6,6 +6,7 @@ import { defaults } from './props'
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'autocomplete', type: 'string' },
+  { name: 'blur', type: 'boolean' },
   { name: 'disabled', type: 'boolean' },
   { name: 'error', type: 'boolean' },
   { name: 'hide', type: 'boolean' },

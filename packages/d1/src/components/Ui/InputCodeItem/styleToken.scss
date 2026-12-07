@@ -20,8 +20,6 @@
     
     border-radius: calc(var(--d1-inputCodeItem-height) * var(--d1-sys-rounded-adaptive-md));
     
-    backdrop-filter: var(--d1-sys-blur-md);
-    
     &::after {
       content: ' ';
       position: absolute;
@@ -152,6 +150,10 @@
           }
         }
       }
+    }
+    
+    &--blur {
+      backdrop-filter: var(--d1-sys-blur-md);
     }
   }
   // :style [!] System label / Системная метка

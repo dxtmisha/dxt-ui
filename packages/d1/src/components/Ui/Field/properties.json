@@ -33,7 +33,6 @@
     "background-opacity": "{sys.opacity.primary.high}",
     "palette-gradient": "{sys.palette.primary}",
     "gradient-opacity": "0",
-    "backdrop-filter": "{sys.blur.md}",
     "#input": {
       "palette-gradient": "{sys.palette.primary}",
       "gradient-opacity": "0",
@@ -100,7 +99,6 @@
     "padding": "{layout.paddingX}",
     "border-opacity": "0",
     "background-opacity": "0",
-    "backdrop-filter": "unset",
     "disabled": {
       "border-opacity": "0"
     }
@@ -112,8 +110,7 @@
     },
     "#body": {
       "palette-background": "{sys.palette.primary}",
-      "background-opacity": "{sys.opacity.overlay}",
-      "backdrop-filter": "{sys.blur.xl}"
+      "background-opacity": "{sys.opacity.overlay}"
     },
     "&.??--warning": {
       "#body": {
@@ -137,8 +134,7 @@
   "~filled": {
     "#body": {
       "background-color": "{sys.palette.scrim}",
-      "background-opacity": "{sys.opacity.overlay}",
-      "backdrop-filter": "{sys.blur.xl}"
+      "background-opacity": "{sys.opacity.overlay}"
     }
   },
   "~outlined": {
@@ -194,6 +190,11 @@
       }
     },
     "_default": "md"
+  },
+  "~blur": {
+    "#body": {
+      "backdrop-filter": "{sys.blur.md}"
+    }
   },
   "@@palette": "{palette}"
 }

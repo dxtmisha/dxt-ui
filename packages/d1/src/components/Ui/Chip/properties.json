@@ -59,7 +59,6 @@
     "color-opacity": "{sys.opacity.surface.high}",
     "palette-background": "{sys.palette.primary}",
     "background-opacity": "{sys.opacity.overlay}",
-    "backdrop-filter": "{sys.blur.md}",
     "selected": {
       "color": "{sys.palette.onPrimary}",
       "color-opacity": "{sys.opacity.primary.high}",
@@ -90,6 +89,9 @@
   },
   "~roundedFull": {
     "border-radius": "{sys.rounded.full}"
+  },
+  "~blur": {
+    "backdrop-filter": "{sys.blur.md}"
   },
   "adaptive": {
     "group|icon": {

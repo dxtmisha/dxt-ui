@@ -48,8 +48,7 @@
     "color-opacity": "{sys.opacity.primary.high}",
     "palette-background": "{sys.palette.primaryVariant}",
     "background-opacity": "{sys.opacity.primary.high}",
-    "gradient": "var(--sys-color)",
-    "backdrop-filter": "{sys.blur.md}"
+    "gradient": "var(--sys-color)"
   },
   "selectedChild": {
     "palette-background": "{sys.palette.primaryVariant}",

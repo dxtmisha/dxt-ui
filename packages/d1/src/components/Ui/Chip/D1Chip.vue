@@ -43,6 +43,7 @@ const classesToken = computed<ConstrClasses>(() => ({
     'd1-chip--assistive': props.assistive,
     [`d1-chip--size--${props.size}`]: inArray(propsValues.size, props.size),
     'd1-chip--roundedFull': props.roundedFull,
+    'd1-chip--blur': props.blur,
     [`d1-palette d1-palette--${props.palette}`]: inArray(propsValues.palette, props.palette)
     // :classes-values [!] System label / Системная метка
   }

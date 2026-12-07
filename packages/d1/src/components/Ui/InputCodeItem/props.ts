@@ -14,6 +14,7 @@ type PropsToken = {
   error?: boolean
   hide?: boolean
   size?: 'sm' | 'md' | 'lg' | 'display'
+  blur?: boolean
   palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white'
   // :type [!] System label / Системная метка
 }
