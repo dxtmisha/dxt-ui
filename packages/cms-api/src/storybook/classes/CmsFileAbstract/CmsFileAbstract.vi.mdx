@@ -1,0 +1,154 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsFileAbstract - Lớp cơ sở lưu trữ tệp (Abstract)'/>
+
+# Lớp CmsFileAbstract
+
+Lớp `CmsFileAbstract` kế thừa `CmsProviderAbstract` và là **lớp cơ sở trừu tượng** trong `@dxtmisha/cms-api` triển khai giao diện `CmsFileProvider` cho các bộ điều hợp lưu trữ tệp và phương tiện (`CmsFileLocal`, `CmsFileAmazon`, `CmsFileCloudflareR2`, `CmsFileGoogle`). Lớp kế thừa chuẩn hóa tiền tố, tạo khóa theo phạm vi, mã hóa phân đoạn, nhận diện lỗi 404 SDK, kiểm tra cấu hình, tải lười SDK và định tuyến `ErrorCenterThrow` từ `CmsProviderAbstract`, đồng thời bổ sung chuẩn hóa `CmsFileValue` (`File`, `Blob`, `ArrayBuffer`, `ArrayBufferView`, data URL chuẩn RFC 2397, chuỗi, đối tượng mô tả), tạo khóa duy nhất, cô lập nghiêm ngặt theo `prefix` và phân giải `publicUrl` thuộc nhóm `CMS_FILE_ERROR_GROUP` (`'cms-file'`).
+
+## Tính năng chính
+
+- **Giao diện chuẩn `CmsFileProvider`** — triển khai `get`, `add`, `remove` và `toInitOptions()`, ràng buộc callback trong hàm khởi tạo để truyền trực tiếp vào `CmsFile.init()` hoặc `initCms({ file })`.
+- **Chuẩn hóa dữ liệu nhị phân toàn diện** — chuyển đổi `File`, `Blob`, `ArrayBuffer`, lát cắt `ArrayBufferView`, data URL chuẩn RFC 2397 (Base64, tham số MIME, UTF-8), chuỗi văn bản, đối tượng mô tả và đối tượng JSON thành `{ bytes, contentType, extension }`.
+- **Cô lập tiền tố nghiêm ngặt & phân giải `publicUrl`** — phân tách tệp theo `prefix` và `group` (`g/<group>/<timestamp>-<uuid>.<ext>` hoặc `root/<timestamp>-<uuid>.<ext>`), chặn khóa ngoài `prefix` và path traversal POSIX/Windows trong `get()`/`remove()`, giữ nguyên URL bên thứ ba ở `get()` và bỏ qua ở `remove()`.
+- **Xử lý lỗi tập trung** — kiểm tra cấu hình qua `getRequiredConfigValue()`, tải SDK tùy chọn qua `loadSdk()` và chuyển tiếp lỗi vận hành qua `ErrorCenterThrow.handle()`.
+
+## Thuộc tính và hàm khởi tạo
+
+### Thuộc tính bảo vệ (Protected)
+
+- `protected readonly errorGroup: string` — tên nhóm lỗi `ErrorCenter` (`CMS_FILE_ERROR_GROUP` / `'cms-file'`).
+- `protected readonly publicUrl: string` — URL gốc công khai tùy chọn đã chuẩn hóa (không có dấu `/` ở cuối).
+- `protected fileSequence: number` — bộ đếm đơn điệu theo thực thể đảm bảo tên tệp duy nhất khi không có `crypto.randomUUID`.
+
+### Hàm khởi tạo
+
+#### `new CmsFileAbstract`
+
+Khởi tạo nhà cung cấp tệp cơ sở, chuẩn hóa `options.prefix` và `options.publicUrl`, đồng thời ràng buộc ngữ cảnh `this` cho `get`, `add` và `remove`.
+
+**Tham số:**
+- `options: CmsFileBaseOptions = {}` — cấu hình lưu trữ tệp cơ bản tùy chọn.
+
+**Giá trị trả về:** `CmsFileAbstract` — thực thể nhà cung cấp tệp cơ sở (được gọi qua `super(options)` ở lớp con).
+
+```typescript
+import { CmsFileAbstract, type CmsFileBaseOptions } from '@dxtmisha/cms-api'
+
+export class CustomFileProvider extends CmsFileAbstract {
+  constructor(options: CmsFileBaseOptions = {}) {
+    super(options)
+  }
+
+  protected async writeFileRaw(fileKey: string, bytes: Uint8Array, contentType: string): Promise<void> {}
+  protected async deleteFileRaw(fileKey: string): Promise<void> {}
+}
+```
+
+## Phương thức
+
+### Giao diện công khai
+
+#### `get`
+
+Phân giải khóa tệp đã lưu, `publicUrl` khớp hoặc tên tệp theo nhóm thành URL công khai (khi có `publicUrl`) hoặc khóa lưu trữ chuẩn hóa. Giữ nguyên URL HTTP(S) bên ngoài và trả về `undefined` cho tham chiếu rỗng, không hợp lệ, path traversal hoặc vượt ngoài `prefix`.
+
+**Tham số:**
+- `file?: unknown` — mã định danh tệp, khóa lưu trữ hoặc URL.
+- `group?: string | null` — nhóm tệp logic tùy chọn (ví dụ `'user:avatar'`).
+
+**Giá trị trả về:** `Promise<string | undefined>` — URL công khai/khóa kết quả hoặc `undefined`.
+
+```typescript
+const avatarUrl = await fileProvider.get(storedKey, 'user:avatar')
+```
+
+#### `add`
+
+Chuẩn hóa mọi giá trị `CmsFileValue` được hỗ trợ và tải lên backend cụ thể, trả về khóa tệp đã lưu an toàn không xung đột. Trả về `undefined` khi `file` là `null`, `undefined` hoặc `''`.
+
+**Tham số:**
+- `file?: CmsFileValue | null` — dữ liệu tệp nhị phân (`File`, `Blob`, `ArrayBuffer`, `ArrayBufferView`, chuỗi/data URL hoặc đối tượng mô tả).
+- `group?: string | null` — nhóm tệp logic tùy chọn (ví dụ `'user:avatar'`).
+
+**Giá trị trả về:** `Promise<string | undefined>` — khóa tệp đã lưu hoặc `undefined`.
+
+```typescript
+const storedKey = await fileProvider.add(avatarFile, 'user:avatar')
+```
+
+#### `remove`
+
+Xóa tệp đã lưu theo khóa, `publicUrl` khớp hoặc tên tệp trong nhóm. Trả về `false` không ném lỗi cho giá trị rỗng, không hợp lệ, nằm ngoài `prefix`, path traversal hoặc URL bên thứ ba.
+
+**Tham số:**
+- `file?: unknown` — mã định danh tệp, khóa lưu trữ hoặc URL công khai.
+- `group?: string | null` — nhóm tệp logic tùy chọn (ví dụ `'user:avatar'`).
+
+**Giá trị trả về:** `Promise<boolean>` — `true` nếu xóa thành công, ngược lại `false`.
+
+```typescript
+await fileProvider.remove(storedKey, 'user:avatar')
+```
+
+#### `toInitOptions`
+
+Trả về các hàm `{ add, remove, get }` đã ràng buộc ngữ cảnh, tương thích với `CmsFile.init()` và `initCms({ file })`.
+
+**Tham số:** không có.
+
+**Giá trị trả về:** `Required<CmsFileInitOptions>` — đối tượng chứa các hàm xử lý lưu trữ tệp đã ràng buộc.
+
+```typescript
+import { CmsFileLocal, initCms } from '@dxtmisha/cms-api'
+
+const file = new CmsFileLocal({ directory: './public/uploads', prefix: 'media', publicUrl: '/uploads' })
+
+await initCms({
+  file: file.toInitOptions()
+})
+```
+
+### Phương thức backend trừu tượng (Protected Abstract)
+
+- `protected abstract deleteFileRaw(fileKey: string): Promise<void>` — xóa tệp theo khóa đầy đủ (không báo lỗi nếu không tồn tại).
+- `protected abstract writeFileRaw(fileKey: string, bytes: Uint8Array, contentType: string): Promise<void>` — ghi dữ liệu nhị phân của tệp kèm MIME `contentType`.
+
+### Phương thức tiện ích bảo vệ (Protected)
+
+- `protected buildFileKey(group: string | undefined, extension: string): string` — tạo khóa lưu trữ duy nhất, an toàn theo phạm vi (`<prefix>/g/<group>/<ts>-<uuid><ext>` hoặc `<prefix>/root/<ts>-<uuid><ext>`).
+- `protected decodeBase64(encoded: string): Uint8Array` — giải mã chuỗi Base64 thành byte nhị phân đồng hình qua `globalThis.atob`.
+- `protected extractExtension(fileName?: unknown, contentType?: unknown): string` — trích xuất phần mở rộng chữ thường an toàn (kèm dấu chấm) từ tên tệp hoặc MIME.
+- `protected normalizeFilePayload(file: CmsFileValue): Promise<CmsFilePayload>` — chuẩn hóa mọi giá trị `CmsFileValue` thành `{ bytes, contentType, extension }`.
+- `protected normalizePublicUrl(publicUrl?: unknown): string` — loại bỏ khoảng trắng và dấu `/` cuối khỏi URL công khai tùy chọn.
+- `protected parseDataUrl(value: string): CmsFilePayload | undefined` — phân tích `data:` URL chuẩn RFC 2397 (hỗ trợ tham số MIME và `;base64`) thành payload chuẩn hóa.
+- `protected resolveFileKey(rawFile: string, group?: string | null): string | undefined` — xác thực và phân giải khóa tệp hoặc `publicUrl`, cưỡng chế giới hạn `prefix` và chặn path traversal/NUL byte.
+- `protected resolveUrl(fileKey: string): Promise<string> | string` — phân giải khóa đã lưu thành URL công khai (có thể ghi đè ở lớp con để tạo pre-signed URL).
+
+## Kiểu dữ liệu
+
+### CmsFileBaseOptions
+
+- Kế thừa `CmsProviderBaseOptions`.
+- `prefix?: string` — tiền tố đường dẫn tùy chọn để cô lập tệp trong bucket hoặc thư mục dùng chung.
+- `publicUrl?: string` — URL gốc công khai tùy chọn dùng trong `get()` để tạo liên kết tệp.
+
+### CmsFilePayload
+
+- `bytes: Uint8Array` — nội dung nhị phân của tệp.
+- `contentType: string` — kiểu MIME đã xác định.
+- `extension: string` — phần mở rộng chữ thường an toàn kèm dấu chấm (ví dụ `.png`) hoặc `''`.
+
+### CmsFileProvider
+
+- Kế thừa `Required<CmsFileInitOptions>`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — trả về các hàm xử lý tệp đã ràng buộc.
+
+## Hệ thống kế thừa
+
+- `CmsProviderAbstract` — dùng chung chuẩn hóa tiền tố, bố cục khóa theo phạm vi, mã hóa phân đoạn, phát hiện 404 SDK, kiểm tra cấu hình, trình tải SDK và định tuyến `ErrorCenterThrow`.
+  - `CmsFileAbstract` — chuẩn hóa dữ liệu nhị phân, tạo khóa tệp duy nhất, kiểm soát ranh giới `prefix`, phân giải `publicUrl` và giao diện `CmsFileProvider`.
+    - `CmsFileLocal` — bộ điều hợp hệ thống tệp cục bộ.
+    - `CmsFileAmazon` — bộ điều hợp Amazon S3.
+    - `CmsFileCloudflareR2` — bộ điều hợp Cloudflare R2.
+    - `CmsFileGoogle` — bộ điều hợp Google Cloud Storage.

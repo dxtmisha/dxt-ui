@@ -1,0 +1,72 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsProviderAbstract - Base External Provider (Abstract)'/>
+
+# CmsProviderAbstract Class
+
+The `CmsProviderAbstract` class is the **shared root Abstract Base Class** in `@dxtmisha/cms-api` extended by both `CmsFileAbstract` (binary/media file providers) and `CmsStorageAbstract` (key-value storage providers). It unifies prefix normalization, path-traversal-safe segment encoding and scoped key formatting, SDK `404` / `NotFound` detection, required configuration validation, lazy optional SDK loading, and centralized `ErrorCenterThrow` error routing.
+
+## Key Features
+
+- **Prefix & Scoped Key Isolation** — normalizes `options.prefix` (stripping duplicate/surrounding POSIX and Windows slashes, dot segments `'.'` / `'..'`, and NUL bytes) and builds collision-safe, path-traversal-safe keys under `<prefix>/g/<group>/<item>` or `<prefix>/root/<item>`.
+- **Unified SDK Error & Not-Found Handling** — recognizes standard HTTP `404`, S3/R2 (`NoSuchKey`, `$metadata.httpStatusCode`), and GCS (`NotFound`, `NotFoundError`) shapes, and routes operational errors through `ErrorCenterThrow.handle()` under each subclass's `errorGroup`.
+- **Safe Configuration & Optional SDK Loading** — validates required non-empty strings via `getRequiredConfigValue()` and lazily imports optional cloud/Node SDKs via `loadSdk()`, mapping missing packages to `'config'` errors.
+
+## Properties and Constructor
+
+### Protected Properties
+
+- `protected abstract readonly errorGroup: string` — `ErrorCenter` group name used by subclasses (`CMS_FILE_ERROR_GROUP` or `CMS_STORAGE_ERROR_GROUP`).
+- `protected readonly prefix: string` — Normalized key or folder prefix isolating entries owned by the provider instance.
+
+### Constructor
+
+#### `new CmsProviderAbstract`
+
+Initializes the base provider and normalizes `options.prefix`.
+
+**Parameters:**
+- `options: CmsProviderBaseOptions = {}` — Optional base provider configuration.
+
+**Returns:** `CmsProviderAbstract` — Base provider instance (invoked via `super(options)` in subclasses).
+
+```typescript
+import { CmsProviderAbstract, type CmsProviderBaseOptions } from '@dxtmisha/cms-api'
+
+export class CustomProvider extends CmsProviderAbstract {
+  protected readonly errorGroup = 'cms-custom'
+
+  constructor(options: CmsProviderBaseOptions = {}) {
+    super(options)
+  }
+
+  buildKey(name: string, group?: string): string {
+    return this.buildScopedKey(this.encodeSegment(name), group)
+  }
+}
+```
+
+## Methods
+
+### Protected Utility Methods
+
+- `protected isNotFoundError(error: unknown): boolean` — Checks whether an underlying SDK error represents a missing resource (`404`, `NoSuchKey`, `NotFound`, `NotFoundError`, or `$metadata.httpStatusCode === 404`).
+- `protected getBasePrefix(): string` — Returns the normalized prefix with a trailing slash when non-empty, or `''` otherwise.
+- `protected getRequiredConfigValue(value: unknown, message: string): string` — Validates a required non-empty string configuration option or throws via `ErrorCenterThrow.on()` with code `'config'`.
+- `protected buildScopedKey(item: string, group?: string | null): string` — Builds a scoped key under `<basePrefix>g/<encodedGroup>/<item>` when `group` is a non-empty string, or `<basePrefix>root/<item>` otherwise.
+- `protected encodeSegment(segment: string): string` — Percent-encodes a single path segment, additionally escaping `'.'` (`%2E`) and `'..'` (`%2E%2E`) without colliding with literal `%2E` inputs.
+- `protected handleError(code: string, error: unknown): never` — Routes operational errors through `ErrorCenterThrow.handle()` using `this.errorGroup`.
+- `protected loadSdk<TModule>(importer: () => Promise<TModule>, packageName: string): Promise<TModule>` — Lazily imports an optional SDK or Node.js built-in module and wraps missing-package errors with code `'config'`.
+- `protected normalizePrefix(prefix?: unknown): string` — Strips surrounding/duplicate POSIX and Windows slashes, whitespace, dot segments (`'.'`, `'..'`), and NUL-byte segments from the optional prefix.
+
+## Types
+
+### CmsProviderBaseOptions
+
+- `prefix?: string` — Optional key or folder prefix isolating entries in shared buckets, namespaces, or directories.
+
+## Inheritance Hierarchy
+
+- `CmsProviderAbstract` — Shared prefix normalization, scoped key layout, segment encoding, SDK 404 detection, config validation, lazy SDK loader, and `ErrorCenterThrow` routing.
+  - `CmsFileAbstract` — Abstract base class for binary/media file providers (`CmsFileLocal`, `CmsFileAmazon`, `CmsFileCloudflareR2`, `CmsFileGoogle`).
+  - `CmsStorageAbstract` — Abstract base class for key-value storage providers (`CmsStorageCloudflareKv`, `CmsStorageLocal`).

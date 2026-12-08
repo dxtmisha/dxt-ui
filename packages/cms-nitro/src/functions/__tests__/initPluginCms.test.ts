@@ -2,34 +2,42 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { NitroApp } from 'nitro/types'
 import { ErrorCenter } from '@dxtmisha/functional-basic'
 
-const mockInitPluginCmsCsrf = vi.fn()
-const mockSeedCms = vi.fn()
+const mockInitCmsNitro = vi.fn()
+const mockInitCmsCsrf = vi.fn()
 
-vi.mock('../initPluginCmsCsrf', () => ({
-  initPluginCmsCsrf: (...args: unknown[]) => mockInitPluginCmsCsrf(...args)
+vi.mock('../initCmsNitro', () => ({
+  initCmsNitro: (...args: unknown[]) => mockInitCmsNitro(...args)
 }))
 
-vi.mock('../seedCms', () => ({
-  seedCms: (...args: unknown[]) => mockSeedCms(...args)
+vi.mock('../initCmsCsrf', () => ({
+  initCmsCsrf: (...args: unknown[]) => mockInitCmsCsrf(...args)
 }))
 
 import { initPluginCms } from '../initPluginCms'
 
 describe('initPluginCms', () => {
   afterEach(() => {
-    mockInitPluginCmsCsrf.mockReset()
-    mockSeedCms.mockReset()
+    mockInitCmsNitro.mockReset()
+    mockInitCmsCsrf.mockReset()
     ErrorCenter.reset()
     vi.restoreAllMocks()
   })
 
-  it('registers default CSRF hook when csrf is true and seeds CMS database', async () => {
+  it('forwards csrf handling to initCmsCsrf and passes the returned initOptions to initCmsNitro', async () => {
     const expectedResult = {
       createdOrigins: ['system'],
       permissions: ['cms.read'],
       roles: ['admin']
     }
-    mockSeedCms.mockResolvedValue(expectedResult)
+    const strippedOptions = {
+      connectionString: 'postgres://user:pass@localhost:5432/cms',
+      auth: {
+        cookieName: 'cms_session',
+        cookieOptions: { secure: false }
+      }
+    }
+    mockInitCmsCsrf.mockReturnValue(strippedOptions)
+    mockInitCmsNitro.mockResolvedValue(expectedResult)
 
     const mockNitro = {
       hooks: {
@@ -37,24 +45,24 @@ describe('initPluginCms', () => {
       }
     } as unknown as NitroApp
 
-    const result = await initPluginCms(mockNitro, {
-      connectionString: 'postgres://user:pass@localhost:5432/cms',
+    const options = {
+      ...strippedOptions,
       csrf: true
-    })
+    }
 
-    expect(mockInitPluginCmsCsrf).toHaveBeenCalledTimes(1)
-    expect(mockInitPluginCmsCsrf).toHaveBeenCalledWith(mockNitro, {})
-    expect(mockSeedCms).toHaveBeenCalledTimes(1)
-    expect(mockSeedCms).toHaveBeenCalledWith({
-      connectionString: 'postgres://user:pass@localhost:5432/cms',
-      csrf: true
-    })
+    const result = await initPluginCms(mockNitro, options)
+
+    expect(mockInitCmsCsrf).toHaveBeenCalledTimes(1)
+    expect(mockInitCmsCsrf).toHaveBeenCalledWith(mockNitro, options)
+    expect(mockInitCmsNitro).toHaveBeenCalledTimes(1)
+    expect(mockInitCmsNitro).toHaveBeenCalledWith(strippedOptions)
     expect(result).toEqual(expectedResult)
   })
 
-  it('forwards custom CSRF options object to initPluginCmsCsrf', async () => {
+  it('forwards custom CSRF options and default empty options', async () => {
     const expectedResult = { createdOrigins: [], permissions: [], roles: [] }
-    mockSeedCms.mockResolvedValue(expectedResult)
+    mockInitCmsCsrf.mockReturnValue({})
+    mockInitCmsNitro.mockResolvedValue(expectedResult)
 
     const mockNitro = { hooks: { hook: vi.fn() } } as unknown as NitroApp
     const csrfOptions = {
@@ -62,29 +70,18 @@ describe('initPluginCms', () => {
       excludePaths: ['/api/webhooks']
     }
 
+    await initPluginCms(mockNitro)
     await initPluginCms(mockNitro, { csrf: csrfOptions })
 
-    expect(mockInitPluginCmsCsrf).toHaveBeenCalledTimes(1)
-    expect(mockInitPluginCmsCsrf).toHaveBeenCalledWith(mockNitro, csrfOptions)
-    expect(mockSeedCms).toHaveBeenCalledWith({ csrf: csrfOptions })
-  })
-
-  it('skips CSRF registration when csrf is false or omitted', async () => {
-    const expectedResult = { createdOrigins: [], permissions: [], roles: [] }
-    mockSeedCms.mockResolvedValue(expectedResult)
-
-    const mockNitro = { hooks: { hook: vi.fn() } } as unknown as NitroApp
-
-    await initPluginCms(mockNitro)
-    await initPluginCms(mockNitro, { csrf: false })
-
-    expect(mockInitPluginCmsCsrf).not.toHaveBeenCalled()
-    expect(mockSeedCms).toHaveBeenCalledTimes(2)
+    expect(mockInitCmsCsrf).toHaveBeenNthCalledWith(1, mockNitro, {})
+    expect(mockInitCmsCsrf).toHaveBeenNthCalledWith(2, mockNitro, { csrf: csrfOptions })
+    expect(mockInitCmsNitro).toHaveBeenNthCalledWith(1, {})
+    expect(mockInitCmsNitro).toHaveBeenNthCalledWith(2, {})
   })
 
   it('reports initialization errors to ErrorCenter and rethrows', async () => {
     const error = new Error('Database connection failed')
-    mockSeedCms.mockRejectedValue(error)
+    mockInitCmsNitro.mockRejectedValue(error)
     const errorCenterSpy = vi.spyOn(ErrorCenter, 'on')
 
     const mockNitro = { hooks: { hook: vi.fn() } } as unknown as NitroApp

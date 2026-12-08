@@ -1,0 +1,66 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsFileCloudflareR2 - Nhà cung cấp tệp Cloudflare R2'/>
+
+# Lớp CmsFileCloudflareR2
+
+Lớp `CmsFileCloudflareR2` kế thừa `CmsFileAmazon` để cung cấp bộ điều hợp lưu trữ tệp nhị phân/phương tiện cho **Cloudflare R2** qua `@aws-sdk/client-s3` với endpoint R2 tự động đã kiểm chứng (`https://<accountId>.r2.cloudflarestorage.com`) và vùng mặc định `'auto'`.
+
+## Tính năng chính
+
+- **Tự động cấu hình Endpoint & Region R2** — xác thực `accountId` theo `^[a-zA-Z0-9-]+$` để chống chèn tên miền, tạo endpoint R2 tự động và mặc định `region: 'auto'`.
+- **Truyền khóa xác thực gọn nhẹ** — loại bỏ khoảng trắng và áp dụng `accessKeyId` / `secretAccessKey` không rỗng, ưu tiên `clientConfig.credentials`, `clientConfig.endpoint` tùy chỉnh hoặc `client` có sẵn.
+- **Tương thích hoàn toàn `CmsFileAbstract` & `CmsFileAmazon`** — tải tệp nhị phân kèm MIME, cô lập `prefix` nghiêm ngặt, hỗ trợ `publicUrl` và `toInitOptions()`.
+
+## Hàm khởi tạo
+
+### `new CmsFileCloudflareR2`
+
+Khởi tạo nhà cung cấp tệp Cloudflare R2, phân giải cấu hình `clientConfig` tương thích S3 và xác thực `options.bucket` cùng `accountId` (khi không truyền `client` hoặc `clientConfig.endpoint`).
+
+**Tham số:**
+- `options: CmsFileCloudflareR2Options` — bucket R2 đích, `accountId` (hoặc `clientConfig.endpoint` / `client`), khóa xác thực tùy chọn, `prefix` và `publicUrl`.
+
+**Giá trị trả về:** `CmsFileCloudflareR2` — thực thể nhà cung cấp lưu trữ tệp Cloudflare R2 đã cấu hình.
+
+```typescript
+import { CmsFileCloudflareR2, initCms } from '@dxtmisha/cms-api'
+
+const fileStorage = new CmsFileCloudflareR2({
+  bucket: process.env.R2_BUCKET!,
+  accountId: process.env.CLOUDFLARE_ACCOUNT_ID!,
+  accessKeyId: process.env.R2_ACCESS_KEY_ID,
+  secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
+  publicUrl: process.env.R2_PUBLIC_URL
+})
+
+await initCms({
+  file: fileStorage.toInitOptions()
+})
+```
+
+## Phương thức
+
+### Giao diện công khai (Kế thừa từ `CmsFileAbstract` / `CmsFileAmazon`)
+
+- `get(file?: unknown, group?: string | null): Promise<string | undefined>` — phân giải khóa tệp sang URL công khai hoặc khóa chuẩn hóa.
+- `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — chuẩn hóa và tải dữ liệu nhị phân lên Cloudflare R2, trả về khóa đã lưu.
+- `remove(file?: unknown, group?: string | null): Promise<boolean>` — xóa đối tượng khỏi Cloudflare R2, bỏ qua `404` / `NoSuchKey` / `NotFound`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — trả về các hàm `{ add, remove, get }` đã ràng buộc cho `CmsFile.init()` hoặc `initCms({ file })`.
+
+### Phương thức tĩnh bảo vệ (Protected Static)
+
+- `protected static resolveClientConfig(options: CmsFileCloudflareR2Options): S3ClientConfig` — xây dựng cấu hình `clientConfig` tương thích S3 cho Cloudflare R2 không làm biến đổi dữ liệu đầu vào, xác thực `accountId` và phân giải `endpoint`, `region`, `credentials`.
+
+## Kiểu dữ liệu
+
+### CmsFileCloudflareR2Options
+
+- Kế thừa `CmsFileAmazonOptions` (`bucket`, `prefix?`, `publicUrl?`, `client?`, `clientConfig?`).
+- `accountId?: string` — ID tài khoản Cloudflare dùng tạo `https://<accountId>.r2.cloudflarestorage.com`.
+- `accessKeyId?: string` — Access key ID của R2 (tùy chọn).
+- `secretAccessKey?: string` — Secret access key của R2 (tùy chọn).
+
+## Hệ thống kế thừa
+
+- `CmsProviderAbstract` -> `CmsFileAbstract` -> `CmsFileAmazon` -> `CmsFileCloudflareR2`.

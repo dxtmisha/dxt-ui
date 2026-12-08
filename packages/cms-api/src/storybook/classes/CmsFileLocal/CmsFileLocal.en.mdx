@@ -1,0 +1,77 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsFileLocal - Local Filesystem File Provider'/>
+
+# CmsFileLocal Class
+
+The `CmsFileLocal` class extends `CmsFileAbstract` to implement a `CmsFileProvider` storing uploaded binary/media files in **local filesystem folders and files** via lazy-loaded Node.js `node:fs/promises` and `node:path`.
+
+## Key Features
+
+- **Zero External Dependencies** — lazily imports built-in `node:fs/promises` and `node:path`, allowing `@dxtmisha/cms-api` to be imported safely in non-Node runtimes.
+- **Atomic File Writes & Nested Folders** — creates group/prefix folders recursively and writes binary bytes atomically via unique temporary files + `rename()`, cleaning up `.tmp` files on failure.
+- **Strict Path-Traversal & Prefix Containment** — validates containment within `directory`, blocks POSIX/Windows traversal segments and NUL bytes in `resolveSafePath()`, and inherits strict `prefix` isolation from `CmsFileAbstract`.
+- **Public URL Support** — optionally maps stored keys to public URLs via `publicUrl` (e.g. `'/uploads'`).
+
+## Properties and Constructor
+
+### Protected Properties
+
+- `protected readonly directory: string` — Trimmed root directory path where folders and uploaded files are stored.
+- `protected modulesPromise?: Promise<LocalFileModules>` — Cached dynamic import promise for `node:fs/promises` and `node:path`.
+- `protected writeSequence: number` — Monotonic per-instance counter guaranteeing unique `.tmp` filenames during concurrent atomic writes.
+
+### Constructor
+
+#### `new CmsFileLocal`
+
+Initializes the local filesystem file provider and validates `options.directory`.
+
+**Parameters:**
+- `options: CmsFileLocalOptions` — Root directory path, optional `prefix`, and optional `publicUrl`.
+
+**Returns:** `CmsFileLocal` — Configured local file storage provider instance.
+
+```typescript
+import { CmsFileLocal, initCms } from '@dxtmisha/cms-api'
+
+const fileStorage = new CmsFileLocal({
+  directory: './.cms-files',
+  prefix: 'media',
+  publicUrl: '/uploads'
+})
+
+await initCms({
+  file: fileStorage.toInitOptions()
+})
+```
+
+## Methods
+
+### Public Interface (Inherited from `CmsFileAbstract`)
+
+- `get(file?: unknown, group?: string | null): Promise<string | undefined>` — Resolves a stored file key to a `publicUrl`-prefixed URL or normalized key.
+- `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — Atomically saves a binary/media file to disk and returns its stored key.
+- `remove(file?: unknown, group?: string | null): Promise<boolean>` — Deletes a file from disk, ignoring `ENOENT` / `ENOTDIR`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — Returns bound `{ add, remove, get }` callbacks for `CmsFile.init()` or `initCms({ file })`.
+
+### Protected Methods
+
+- `protected isNotFoundError(error: unknown): boolean` — Extends base 404 detection with Node.js filesystem codes `ENOENT` and `ENOTDIR`.
+- `protected getModules(): Promise<LocalFileModules>` — Lazily imports and caches `node:fs/promises` and `node:path` via `loadSdk()`, clearing the cache on rejection.
+- `protected deleteFileRaw(fileKey: string): Promise<void>` — Deletes the resolved file via `fs.unlink()`, ignoring missing-file errors.
+- `protected resolveSafePath(path: NodePathModule, relativeKey: string): string` — Resolves a relative file key strictly inside `this.directory`, rejecting NUL bytes and POSIX/Windows traversal escapes.
+- `protected writeFileRaw(fileKey: string, bytes: Uint8Array): Promise<void>` — Recursively creates parent folders and atomically writes `bytes` via `.tmp` + `rename()`.
+
+## Types
+
+### CmsFileLocalOptions
+
+- Extends `CmsFileBaseOptions`.
+- `directory: string` — Root directory path where folders and uploaded files are stored (required, non-empty).
+- `prefix?: string` — Optional subfolder prefix isolating files inside shared directories.
+- `publicUrl?: string` — Optional public base URL used by `get()`.
+
+## Inheritance Hierarchy
+
+- `CmsProviderAbstract` -> `CmsFileAbstract` -> `CmsFileLocal`.

@@ -1,0 +1,78 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsFileGoogle - Файловый провайдер Google Cloud Storage'/>
+
+# Класс CmsFileGoogle
+
+Класс `CmsFileGoogle` наследуется от `CmsFileAbstract` и реализует `CmsFileProvider` поверх **Google Cloud Storage** с использованием опциональной peer-зависимости `@google-cloud/storage`.
+
+## Основные возможности
+
+- **Интеграция с официальным SDK Google Cloud** — лениво импортирует `@google-cloud/storage`, загружает бинарные файлы через `bucket.file(key).save(buffer, { contentType })` и удаляет объекты через `delete({ ignoreNotFound: true })`.
+- **Единый ленивый клиент** — принимает готовый `Storage` или `storageOptions`, безопасно создавая один общий экземпляр при конкурентных вызовах.
+- **Поддержка `publicUrl`, изоляции `prefix` и 404** — наследует строгий контроль `prefix`, нормализацию RFC 2397 data URL и `publicUrl` от `CmsFileAbstract`, игнорируя `404` / `NotFound` при удалении.
+
+## Свойства и конструктор
+
+### Защищённые свойства
+
+- `protected readonly bucketName: string` — очищенное имя целевого бакета Google Cloud Storage.
+- `protected readonly storageOptions?: StorageOptions` — необязательные настройки `StorageOptions` GCS для ленивой инициализации.
+- `protected client?: Storage` — кэшированный экземпляр клиента Google Cloud `Storage`.
+
+### Конструктор
+
+#### `new CmsFileGoogle`
+
+Инициализирует файловый провайдер Google Cloud Storage и проверяет `options.bucket`.
+
+**Параметры:**
+- `options: CmsFileGoogleOptions` — целевой бакет GCS, необязательные `prefix`/`publicUrl` и необязательные `client` или `storageOptions`.
+
+**Возвращает:** `CmsFileGoogle` — настроенный экземпляр файлового провайдера GCS.
+
+```typescript
+import { CmsFileGoogle, initCms } from '@dxtmisha/cms-api'
+
+const fileStorage = new CmsFileGoogle({
+  bucket: process.env.GCS_BUCKET!,
+  prefix: 'media',
+  publicUrl: `https://storage.googleapis.com/${process.env.GCS_BUCKET}`,
+  storageOptions: { projectId: process.env.GCP_PROJECT_ID }
+})
+
+await initCms({
+  file: fileStorage.toInitOptions()
+})
+```
+
+## Методы
+
+### Публичный интерфейс (унаследован от `CmsFileAbstract`)
+
+- `get(file?: unknown, group?: string | null): Promise<string | undefined>` — преобразует ключ файла в публичный URL или нормализованный ключ.
+- `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — нормализует и загружает бинарный файл в GCS, возвращая его ключ.
+- `remove(file?: unknown, group?: string | null): Promise<boolean>` — удаляет объект из GCS, игнорируя отсутствующие объекты.
+- `toInitOptions(): Required<CmsFileInitOptions>` — возвращает привязанные обработчики `{ add, remove, get }` для `CmsFile.init()` или `initCms({ file })`.
+
+### Защищённые методы
+
+- `protected getBucket(): Promise<Bucket>` — возвращает объект целевого бакета `Bucket` для `this.bucketName`.
+- `protected getClient(): Promise<Storage>` — возвращает переданный `Storage` или лениво импортирует `@google-cloud/storage` и создаёт единый экземпляр.
+- `protected deleteFileRaw(fileKey: string): Promise<void>` — удаляет `fileKey` с `{ ignoreNotFound: true }`, игнорируя ответы `isNotFoundError()`.
+- `protected writeFileRaw(fileKey: string, bytes: Uint8Array, contentType: string): Promise<void>` — сохраняет байты через zero-copy представление `Buffer` с `{ contentType }`.
+
+## Типы
+
+### CmsFileGoogleOptions
+
+- Расширяет `CmsFileBaseOptions`.
+- `bucket: string` — имя целевого бакета Google Cloud Storage (обязательное, непустое).
+- `prefix?: string` — необязательный префикс ключей для изоляции файлов в общих бакетах.
+- `publicUrl?: string` — необязательный публичный базовый URL для `get()`.
+- `client?: Storage` — необязательный готовый экземпляр `Storage`.
+- `storageOptions?: StorageOptions` — необязательные параметры `StorageOptions` для ленивой инициализации.
+
+## Иерархия наследования
+
+- `CmsProviderAbstract` -> `CmsFileAbstract` -> `CmsFileGoogle`.

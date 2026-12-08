@@ -96,3 +96,12 @@ apiCmsAuthLogoutAll
 apiCmsAuthMe
 apiCmsAuthSessionList
 apiCmsAuthSessionRevoke
+CmsStorageCloudflareKv
+CmsStorageLocal
+CmsProviderAbstract
+CmsFileAbstract
+CmsStorageAbstract
+CmsFileAmazon
+CmsFileCloudflareR2
+CmsFileGoogle
+CmsFileLocal

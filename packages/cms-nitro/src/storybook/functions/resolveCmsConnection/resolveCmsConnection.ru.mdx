@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-nitro/Functions/resolveCmsConnection - Нормализация строки подключения'/>
+
+# `resolveCmsConnection`
+
+Нормализует строку подключения PostgreSQL в объект для передачи через spread в `CmsInitOptions`.
+
+## Как это работает
+
+- **Обрезка пробелов**: Удаляет начальные и конечные пробелы у непустой строки и возвращает `{ connectionString }`.
+- **Безопасный возврат**: Возвращает `{}`, если `connectionString` не задан, равен `null`, пуст или состоит только из пробелов, чтобы не затирать настройки БД по умолчанию.
+
+**Параметры:**
+- `connectionString?: string | null` — исходная строка подключения PostgreSQL.
+
+**Возвращает:** `Pick<CmsInitOptions, 'connectionString'>` — объект `{ connectionString }` или `{}`.
+
+## Примеры
+
+```typescript
+import { resolveCmsConnection } from '@dxtmisha/cms-nitro'
+
+resolveCmsConnection('  postgres://localhost:5432/cms  ') // { connectionString: 'postgres://localhost:5432/cms' }
+resolveCmsConnection('   ') // {}
+```

@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-nitro/Functions/initCmsCsrf - Hook kiểm tra CSRF có điều kiện cho Nitro'/>
+
+# `initCmsCsrf`
+
+Đăng ký có điều kiện hook vòng đời `request` của Nitro để thực thi kiểm tra CSRF thông qua `CmsNitroCsrf.verify()` trên các yêu cầu HTTP làm thay đổi trạng thái và trả về `CmsInitOptions` còn lại đã loại bỏ `csrf`.
+
+## Cách hoạt động
+
+- **Kích hoạt có điều kiện**: Chỉ đăng ký hook khi `options.csrf` là `true` (quy tắc mặc định) hoặc đối tượng `CmsNitroCsrfOptions`; bỏ qua nếu không truyền hoặc là `false`.
+- **Đăng ký vòng đời**: Gắn vào `nitro.hooks?.hook('request', ...)` an toàn bằng optional chaining.
+- **Kiểm tra yêu cầu**: Gọi `CmsNitroCsrf.verify(event, csrfOptions)` trước khi trình xử lý route chạy (mặc định áp dụng cho các đường dẫn `/api` qua `includePaths: ['/api']`).
+
+**Tham số:**
+- `nitro: N` (`Pick<NitroApp, 'hooks'>`) — Thực thể ứng dụng Nitro.
+- `options?: CmsNitroOptions` — Cấu hình plugin tùy chọn chứa `csrf` (`true` cho mặc định hoặc `CmsNitroCsrfOptions`).
+
+**Trả về:** `CmsInitOptions` — Các tùy chọn khởi tạo CMS còn lại đã loại bỏ `csrf`.
+
+## Ví dụ
+
+```typescript
+import { definePlugin } from 'nitro'
+import { initCmsCsrf } from '@dxtmisha/cms-nitro'
+
+export default definePlugin((nitroApp) => {
+  initCmsCsrf(nitroApp, {
+    csrf: {
+      allowedOrigins: ['https://admin.example.com'],
+      excludePaths: ['/api/webhooks']
+    }
+  })
+})
+```

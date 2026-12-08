@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm'
 import type { PgColumn } from 'drizzle-orm/pg-core'
 import {
   getObjectWithoutKeys,
+  isNull,
   isObjectNotArray,
   isString
 } from '@dxtmisha/functional-basic'
@@ -10,6 +11,7 @@ import { CMS_USER_ERROR_GROUP } from '../../media/errors/cmsUserErrorCauseList'
 import { users } from '../../media/schema/users'
 import { CmsDbUserPermissionAbstract } from '../abstract/CmsDbUserPermissionAbstract'
 import { CmsDbQuery } from '../CmsDbQuery'
+import { CmsFile } from '../CmsFile'
 import { CmsPassword } from '../CmsPassword'
 import { CmsVerification } from '../CmsVerification'
 import type { CmsDbInstance } from '../CmsDbInstance'
@@ -19,10 +21,14 @@ import {
   type CmsUser,
   type CmsUserMetadata
 } from '../../types/cmsDbTypes'
+import type { CmsFileValue } from '../../types/cmsFileTypes'
 import {
   type CmsUserPublic,
   CmsUserStatus
 } from '../../types/cmsUserTypes'
+
+/** Default file storage group for user avatars / Группа файлового хранилища по умолчанию для аватаров пользователей */
+const USER_AVATAR_FILE_GROUP = 'user:avatar'
 
 /** Set of valid CMS user account statuses / Набор допустимых статусов учётной записи пользователя CMS */
 const USER_STATUS_SET = /* #__PURE__ */ new Set<unknown>(Object.values(CmsUserStatus))
@@ -259,6 +265,48 @@ export class CmsUserItem extends CmsDbUserPermissionAbstract<
    */
   getUsername(): string | null | undefined {
     return this.data?.username
+  }
+
+  /**
+   * Uploads and stores a user avatar file via `CmsFile` (removing the previous stored avatar when replaced or cleared with `null`) and updates `avatar` in the local snapshot and unsaved changes.
+   *
+   * Загружает и сохраняет файл аватара пользователя через `CmsFile` (удаляя прежний сохранённый аватар при замене или очистке через `null`) и обновляет поле `avatar` в локальном снимке и несохранённых изменениях.
+   * @param file Avatar file payload (`File`, `Blob`, buffer, path/base64, or object), `null` to remove, or `undefined` to skip / Файл аватара (`File`, `Blob`, буфер, путь/base64 или объект), `null` для удаления или `undefined` для пропуска
+   * @param group Optional logical file group (defaults to `'user:avatar'`) / Необязательная логическая группа файла (по умолчанию `'user:avatar'`)
+   * @returns Current user item instance / Текущий экземпляр пользователя
+   */
+  async setAvatar(
+    file?: CmsFileValue | null,
+    group: string | null = USER_AVATAR_FILE_GROUP
+  ): Promise<this> {
+    if (file === undefined) {
+      return this
+    }
+
+    const previousAvatar = this.getAvatar()
+
+    if (isNull(file)) {
+      if (isString(previousAvatar) && previousAvatar.length > 0) {
+        await CmsFile.remove(previousAvatar, group)
+      }
+
+      return this.setData({ avatar: null })
+    }
+
+    const avatar = await CmsFile.add(file, group)
+    if (!avatar) {
+      return this
+    }
+
+    if (
+      isString(previousAvatar)
+      && previousAvatar.length > 0
+      && previousAvatar !== avatar
+    ) {
+      await CmsFile.remove(previousAvatar, group)
+    }
+
+    return this.setData({ avatar })
   }
 
   /**

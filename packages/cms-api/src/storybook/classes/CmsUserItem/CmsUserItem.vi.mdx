@@ -10,6 +10,7 @@ Lớp `CmsUserItem` đại diện cho một thực thể **Người dùng CMS** 
 
 - **Hỗ trợ bản nháp và bản ghi đã lưu** — hỗ trợ khởi tạo bản nháp trống (`new CmsUserItem()`), dữ liệu một phần có `passwordHash` tùy chọn và bản ghi đầy đủ từ CSDL.
 - **Bảo vệ mã băm mật khẩu** — loại bỏ `passwordHash` trong `getData()`, `toJSON()` và `toJSONString()`, đồng thời giữ nguyên `passwordHash` nháp khi tạo mới qua `processCreateValues()` và cung cấp `protected getPasswordHash()` cho lớp kế thừa.
+- **Lưu trữ tệp ảnh đại diện (`CmsFile`)** — cung cấp `setAvatar(file, group?)` để tải lên, thay thế hoặc xóa tệp ảnh đại diện qua `CmsFile` (nhóm mặc định `'user:avatar'`) và lưu mã định danh kết quả qua `save()`.
 - **CRUD có kiểm định và tra cứu** — bổ sung `loadByEmail(email)` và `loadByUsername(username)` cùng các bộ chuẩn hóa trường (`CmsVerification.normalizeEmail`, `normalizeName`, `normalizePhone`, `normalizeMetadata`, `normalizeOptionalText`) khi tạo và cập nhật.
 - **Kiểm tra vai trò và quyền tổng hợp** — kế thừa `hasRole()`, `getRoleItems()`, `getRoleData()`, `hasPermission()`, `hasAnyPermission()`, `hasAllPermissions()`, `getPermissionItems()`, `getPermissionData()` và `toJSON()` bất đồng bộ.
 - **Thu hẹp kiểu getter** — thu hẹp kiểu trả về cho toàn bộ getter hồ sơ, liên hệ, xác thực, trạng thái, metadata, nguồn tạo, trạng thái hệ thống và dấu thời gian bên trong kiểm tra `if (item.hasId())`.
@@ -72,6 +73,25 @@ Trả về bản sao nông công khai (`CmsUserPublic`) đã loại bỏ `passwo
 
 ```typescript
 const publicUser = user.getData()
+```
+
+#### `setAvatar`
+
+Tải lên và lưu tệp ảnh đại diện người dùng qua `CmsFile.add(file, group)` (nhóm mặc định `'user:avatar'`) rồi lưu URL hoặc mã định danh kết quả vào bản chụp cục bộ cùng danh sách thay đổi chưa lưu. Tự động xóa tệp ảnh đại diện trước đó qua `CmsFile.remove()` khi thay bằng mã định danh khác hoặc xóa bằng `null`.
+
+**Tham số:**
+- `file?: CmsFileValue | null` — Dữ liệu tệp ảnh đại diện (`File`, `Blob`, bộ đệm nhị phân, đường dẫn/base64 hoặc đối tượng), `null` để xóa ảnh đại diện, hoặc `undefined` để bỏ qua.
+- `group: string | null = 'user:avatar'` — Nhóm tệp logic tùy chọn truyền cho `CmsFile`.
+
+**Trả về:** `Promise<this>` — Thực thể `CmsUserItem` hiện tại để nối chuỗi.
+
+```typescript
+await user.setAvatar(avatarBlob)
+await user.save()
+
+// Xóa ảnh đại diện
+await user.setAvatar(null)
+await user.save()
 ```
 
 #### `setData`

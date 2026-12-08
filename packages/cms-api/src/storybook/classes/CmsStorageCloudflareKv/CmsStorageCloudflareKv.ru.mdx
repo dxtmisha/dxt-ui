@@ -1,0 +1,92 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsStorageCloudflareKv - Провайдер Cloudflare Workers KV'/>
+
+# Класс CmsStorageCloudflareKv
+
+Класс `CmsStorageCloudflareKv` наследуется от `CmsStorageAbstract` и реализует `CmsStorageProvider` поверх **Cloudflare Workers KV**, поддерживая как REST API через официальный опциональный SDK `cloudflare`, так и прямую привязку `KVNamespace` в Cloudflare Workers.
+
+## Основные возможности
+
+- **Два режима работы (REST API и Workers Binding)** — работает на сервере Node.js через `cloudflare` SDK (`accountId`, `namespaceId`, `apiToken`) и непосредственно внутри Cloudflare Workers через `namespace` (`KVNamespace`); режим привязки имеет приоритет.
+- **Поддержка любого TTL** — передаёт нативный `expiration_ttl` / `expirationTtl`, если `Math.ceil(ttlMs / 1000) >= 60` секунд, и сохраняет точный `expiresAt` в миллисекундах в JSON-записи для более коротких интервалов.
+- **Пакетная очистка и ограниченный параллелизм** — в режиме SDK использует `keys.list` + `bulkDelete` (до `10 000` ключей за запрос с пробросом `unsuccessful_keys` через `ErrorCenterThrow`), а для `KVNamespace` постранично удаляет ключи порциями с ограниченным параллелизмом (`50` за чанк).
+- **Единый ленивый клиент SDK** — безопасно создаёт один общий экземпляр `Cloudflare` даже при конкурентных первых вызовах REST API.
+
+## Свойства и конструктор
+
+### Защищённые свойства
+
+- `protected readonly namespace?: CmsStorageCloudflareKvNamespace` — необязательная привязка Cloudflare Workers `KVNamespace`.
+- `protected readonly accountId: string` — очищенный идентификатор аккаунта Cloudflare (обязателен в режиме REST API).
+- `protected readonly namespaceId: string` — очищенный идентификатор пространства имён KV (обязателен в режиме REST API).
+- `protected readonly apiToken?: string` — необязательный API-токен Cloudflare для ленивого создания клиента `Cloudflare`.
+- `protected readonly clientOptions?: ClientOptions` — необязательные настройки клиента `Cloudflare` SDK.
+- `protected client?: Cloudflare` — кэшированный экземпляр клиента `Cloudflare` SDK.
+
+### Конструктор
+
+#### `new CmsStorageCloudflareKv`
+
+Инициализирует провайдер хранилища Cloudflare Workers KV. Проверяет непустые `accountId` и `namespaceId` через `getRequiredConfigValue()`, если не передана привязка `options.namespace`.
+
+**Параметры:**
+- `options: CmsStorageCloudflareKvOptions` — конфигурация привязки KV или REST API Cloudflare.
+
+**Возвращает:** `CmsStorageCloudflareKv` — настроенный экземпляр провайдера хранилища Cloudflare KV.
+
+```typescript
+import { CmsStorageCloudflareKv, initCms } from '@dxtmisha/cms-api'
+
+// Режим REST API (Node.js)
+const storage = new CmsStorageCloudflareKv({
+  accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
+  namespaceId: process.env.CLOUDFLARE_KV_NAMESPACE_ID,
+  apiToken: process.env.CLOUDFLARE_API_TOKEN,
+  prefix: 'cms-storage'
+})
+
+await initCms({
+  storage: storage.toInitOptions()
+})
+```
+
+## Методы
+
+### Публичный интерфейс (унаследован от `CmsStorageAbstract`)
+
+- `get<T = unknown>(key?: unknown, group?: string | null): Promise<T | undefined>` — читает и разбирает неистёкшую JSON-запись из Cloudflare KV, лениво удаляя просроченные записи.
+- `set<T = unknown>(key: unknown, value: T, ttlMs?: number | null, group?: string | null): Promise<void>` — сериализует и сохраняет JSON-запись с нативным TTL от `60` секунд и контролем `expiresAt` в JSON.
+- `remove(key?: unknown, group?: string | null): Promise<void>` — удаляет запись KV по ключу и необязательной группе, игнорируя ошибки `404`.
+- `clear(group?: string | null): Promise<void>` — перечисляет и удаляет все ключи KV по префиксу группы или префиксу провайдера.
+- `toInitOptions(): Required<CmsStorageInitOptions>` — возвращает привязанные обработчики `{ get, set, remove, clear }` для `CmsStorage.init()` или `initCms({ storage })`.
+
+### Защищённые методы реализации
+
+- `protected getClient(): Promise<Cloudflare>` — возвращает настроенный клиент `Cloudflare` SDK, лениво импортируя `cloudflare` и создавая единый экземпляр при его отсутствии.
+- `protected clearBindingByPrefix(namespace: CmsStorageCloudflareKvNamespace, prefix: string): Promise<void>` — постранично вызывает `namespace.list()` и удаляет ключи порциями с ограниченным параллелизмом (`50`).
+- `protected clearByPrefix(prefix: string): Promise<void>` — делегирует в `clearBindingByPrefix()` в режиме привязки либо перебирает `keys.list()` и вызывает `bulkDelete()` пачками по `10 000` ключей в режиме REST API.
+- `protected deleteRaw(storageKey: string): Promise<void>` — удаляет ключ через `namespace.delete()` или `values.delete()`, игнорируя `404`.
+- `protected deleteRestBatch(client: Cloudflare, batch: string[]): Promise<void>` — выполняет `bulkDelete()` для пакета ключей и выбрасывает ошибку, если `unsuccessful_keys` не пуст.
+- `protected readRaw(storageKey: string): Promise<string | undefined>` — читает UTF-8 JSON-строку через `namespace.get(key, 'text')` или `values.get()`, возвращая `undefined` при отсутствии (`null` / `404`).
+- `protected resolveNativeTtlSeconds(ttlMs?: number): number | undefined` — преобразует TTL в миллисекундах в нативные секунды (`>= 60`) либо возвращает `undefined` для коротких/неположительных/неконечных значений.
+- `protected writeRaw(storageKey: string, payload: string, ttlMs?: number): Promise<void>` — записывает сериализованную JSON-строку через `namespace.put()` или `values.update()` с необязательным нативным TTL.
+
+## Типы
+
+### CmsStorageCloudflareKvOptions
+
+- `accountId?: string` — идентификатор аккаунта Cloudflare (обязателен при отсутствии `namespace`).
+- `namespaceId?: string` — идентификатор пространства имён Cloudflare KV (обязателен при отсутствии `namespace`).
+- `apiToken?: string` — необязательный API-токен Cloudflare для ленивого создания клиента SDK.
+- `client?: Cloudflare` — необязательный готовый экземпляр `Cloudflare` SDK.
+- `clientOptions?: ClientOptions` — необязательные параметры `ClientOptions` для создания клиента `Cloudflare` SDK.
+- `namespace?: CmsStorageCloudflareKvNamespace` — необязательная привязка Workers `KVNamespace` (имеет приоритет над REST API).
+- `prefix?: string` — необязательный префикс ключей для изоляции записей.
+
+### CmsStorageCloudflareKvNamespace
+
+- `get(key: string, type?: 'text'): Promise<string | null>` — читает текстовое значение UTF-8 по ключу.
+- `put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>` — записывает значение с необязательным `expirationTtl` в секундах.
+- `delete(key: string): Promise<void>` — удаляет ключ из пространства имён.
+- `list(options?: { prefix?: string, cursor?: string, limit?: number }): Promise<{ keys: Array<{ name: string }>, list_complete: boolean, cursor?: string }>` — возвращает список ключей по префиксу и курсору.

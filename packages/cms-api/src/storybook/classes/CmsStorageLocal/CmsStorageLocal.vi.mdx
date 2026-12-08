@@ -1,0 +1,73 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsStorageLocal - Nhà cung cấp lưu trữ tệp cục bộ'/>
+
+# Lớp CmsStorageLocal
+
+Lớp `CmsStorageLocal` kế thừa `CmsStorageAbstract` để triển khai `CmsStorageProvider` trên **hệ thống tệp cục bộ** (tệp và thư mục) thông qua các mô-đun Node.js `node:fs/promises` và `node:path` được tải lười. Mỗi mục được lưu nguyên tử dưới dạng tệp JSON UTF-8 (`{ value, expiresAt? }`) trong các thư mục lồng nhau theo tiền tố và nhóm logic.
+
+## Tính năng chính
+
+- **Không cần gói phụ thuộc ngoài** — dùng trực tiếp `node:fs/promises` và `node:path` có sẵn của Node.js với cơ chế nhập động qua `loadSdk()`, tránh lỗi tải mô-đun ở môi trường không phải Node.
+- **Ghi tệp nguyên tử & phân cấp thư mục** — tự động tạo thư mục lồng nhau (`<directory>/<prefix>/g/<group>/<key>.json` hoặc `<directory>/<prefix>/root/<key>.json`) và ghi qua tệp tạm + `rename()` để tránh đọc JSON bị hỏng khi ghi đồng thời.
+- **Bảo vệ nghiêm ngặt chống path traversal** — kiểm tra giới hạn đường dẫn bên trong `directory` qua `resolveSafePath()` bên cạnh cơ chế mã hóa phân đoạn của `CmsStorageAbstract`.
+- **Xóa an toàn** — `clear(group)` chỉ xóa thư mục của nhóm đó, `clear()` có `prefix` chỉ xóa thư mục tiền tố, còn `clear()` không có `prefix` chỉ xóa hai thư mục `g/` và `root/` mà vẫn giữ nguyên các tệp khác trong `directory`.
+
+## Thuộc tính và hàm khởi tạo
+
+### Thuộc tính bảo vệ (Protected)
+
+- `protected readonly directory: string` — đường dẫn thư mục gốc đã loại bỏ khoảng trắng và xác thực qua `getRequiredConfigValue()`.
+- `protected modulesPromise?: Promise<LocalStorageModules>` — promise nhập động được lưu đệm cho `node:fs/promises` và `node:path` (tự đặt lại khi tải thất bại).
+- `protected writeSequence: number` — bộ đếm tăng dần theo từng thực thể đảm bảo tên tệp tạm duy nhất khi ghi nguyên tử.
+
+### Hàm khởi tạo
+
+#### `new CmsStorageLocal`
+
+Khởi tạo nhà cung cấp lưu trữ tệp cục bộ và xác thực `options.directory` là chuỗi không rỗng.
+
+**Tham số:**
+- `options: CmsStorageLocalOptions` — đường dẫn thư mục gốc và tiền tố khóa tùy chọn.
+
+**Giá trị trả về:** `CmsStorageLocal` — thực thể nhà cung cấp lưu trữ cục bộ đã cấu hình.
+
+```typescript
+import { CmsStorageLocal, initCms } from '@dxtmisha/cms-api'
+
+const storage = new CmsStorageLocal({
+  directory: './.cms-storage',
+  prefix: 'cms-cache'
+})
+
+await initCms({
+  storage: storage.toInitOptions()
+})
+```
+
+## Phương thức
+
+### Giao diện công khai (Kế thừa từ `CmsStorageAbstract`)
+
+- `get<T = unknown>(key?: unknown, group?: string | null): Promise<T | undefined>` — đọc và giải mã tệp JSON chưa hết hạn từ đĩa, xóa lười các tệp quá hạn.
+- `set<T = unknown>(key: unknown, value: T, ttlMs?: number | null, group?: string | null): Promise<void>` — tuần tự hóa và ghi nguyên tử tệp JSON kèm TTL tùy chọn, tự động tạo thư mục cha.
+- `remove(key?: unknown, group?: string | null): Promise<void>` — xóa tệp JSON theo khóa và nhóm tùy chọn, bỏ qua khi tệp không tồn tại (`ENOENT` / `ENOTDIR`).
+- `clear(group?: string | null): Promise<void>` — xóa đệ quy thư mục nhóm chỉ định, thư mục tiền tố hoặc hai thư mục `g/` và `root/`.
+- `toInitOptions(): Required<CmsStorageInitOptions>` — trả về các hàm `{ get, set, remove, clear }` đã ràng buộc cho `CmsStorage.init()` hoặc `initCms({ storage })`.
+
+### Phương thức triển khai bảo vệ (Protected)
+
+- `protected isNotFoundError(error: unknown): boolean` — mở rộng kiểm tra tài nguyên không tồn tại với mã lỗi `ENOENT` và `ENOTDIR` của Node.js.
+- `protected getModules(): Promise<LocalStorageModules>` — nhập động và lưu đệm `node:fs/promises` và `node:path` qua `loadSdk()`.
+- `protected clearByPrefix(prefix: string): Promise<void>` — xóa đệ quy thư mục của `prefix`, hoặc cả `g/` và `root/` khi `prefix` rỗng.
+- `protected deleteRaw(storageKey: string): Promise<void>` — xóa tệp JSON qua `fs.unlink()`, bỏ qua lỗi không tìm thấy tệp.
+- `protected readRaw(storageKey: string): Promise<string | undefined>` — đọc tệp JSON UTF-8 qua `fs.readFile()`, trả về `undefined` khi không tồn tại.
+- `protected resolveSafePath(path: NodePathModule, relativeKey: string): string` — chuyển đổi khóa/tiền tố thành đường dẫn tuyệt đối nằm hoàn toàn trong `directory`.
+- `protected writeRaw(storageKey: string, payload: string): Promise<void>` — ghi nguyên tử `payload` qua tệp tạm duy nhất và `fs.rename()`, tự dọn tệp tạm nếu xảy ra lỗi.
+
+## Kiểu dữ liệu
+
+### CmsStorageLocalOptions
+
+- `directory: string` — đường dẫn thư mục gốc trên đĩa để lưu trữ thư mục và tệp JSON (bắt buộc, không rỗng).
+- `prefix?: string` — tiền tố thư mục con tùy chọn để cô lập mục lưu trữ bên trong thư mục gốc dùng chung.

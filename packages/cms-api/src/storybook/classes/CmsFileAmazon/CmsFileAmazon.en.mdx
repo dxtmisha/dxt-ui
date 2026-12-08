@@ -1,0 +1,79 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsFileAmazon - Amazon S3 File Provider'/>
+
+# CmsFileAmazon Class
+
+The `CmsFileAmazon` class extends `CmsFileAbstract` to implement a `CmsFileProvider` backed by **Amazon S3** (and S3-compatible object storage services) using the optional `@aws-sdk/client-s3` peer dependency.
+
+## Key Features
+
+- **Official AWS SDK v3 Integration** — lazily imports `@aws-sdk/client-s3`, uploads binary files via `PutObjectCommand` with resolved MIME `ContentType`, and deletes objects via `DeleteObjectCommand`.
+- **Single Shared Lazy Client** — accepts a pre-configured `client` or `clientConfig`, safely creating one shared `S3Client` across concurrent calls and resetting cached SDK promises on transient import failures.
+- **Public URL, Prefix Isolation & 404 Safety** — inherits strict `prefix` containment, RFC 2397 data URL normalization, and `publicUrl` resolution from `CmsFileAbstract`, while ignoring `404` / `NoSuchKey` / `NotFound` errors during `remove()`.
+
+## Properties and Constructor
+
+### Protected Properties
+
+- `protected readonly bucket: string` — Trimmed target S3 bucket name.
+- `protected readonly clientConfig?: S3ClientConfig` — Optional AWS SDK v3 `S3ClientConfig` used for lazy client initialization.
+- `protected client?: S3Client` — Cached `S3Client` instance.
+- `protected sdkPromise?: Promise<AwsSdkS3Module>` — Cached dynamic import promise for `@aws-sdk/client-s3`.
+
+### Constructor
+
+#### `new CmsFileAmazon`
+
+Initializes the Amazon S3 file storage provider and validates `options.bucket`.
+
+**Parameters:**
+- `options: CmsFileAmazonOptions` — Target S3 bucket, optional `prefix`/`publicUrl`, and optional `client` or `clientConfig`.
+
+**Returns:** `CmsFileAmazon` — Configured S3 file storage provider instance.
+
+```typescript
+import { CmsFileAmazon, initCms } from '@dxtmisha/cms-api'
+
+const fileStorage = new CmsFileAmazon({
+  bucket: process.env.AWS_S3_BUCKET!,
+  prefix: 'media',
+  publicUrl: process.env.CDN_URL,
+  clientConfig: { region: process.env.AWS_REGION }
+})
+
+await initCms({
+  file: fileStorage.toInitOptions()
+})
+```
+
+## Methods
+
+### Public Interface (Inherited from `CmsFileAbstract`)
+
+- `get(file?: unknown, group?: string | null): Promise<string | undefined>` — Resolves a stored file key into a public URL or normalized key.
+- `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — Normalizes and uploads binary bytes to S3, returning the stored key.
+- `remove(file?: unknown, group?: string | null): Promise<boolean>` — Deletes the object from S3, ignoring `404` / `NoSuchKey` / `NotFound`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — Returns bound `{ add, remove, get }` callbacks for `CmsFile.init()` or `initCms({ file })`.
+
+### Protected Methods
+
+- `protected getClient(): Promise<S3Client>` — Returns the configured `S3Client` or lazily creates a single shared instance from `clientConfig`.
+- `protected getSdk(): Promise<AwsSdkS3Module>` — Lazily imports `@aws-sdk/client-s3` via `loadSdk()`, caching the resolved module and clearing the cache on rejection.
+- `protected deleteFileRaw(fileKey: string): Promise<void>` — Sends `DeleteObjectCommand` for `fileKey`, ignoring `isNotFoundError()` responses.
+- `protected writeFileRaw(fileKey: string, bytes: Uint8Array, contentType: string): Promise<void>` — Sends `PutObjectCommand` with `Bucket`, `Key`, `Body`, and `ContentType`.
+
+## Types
+
+### CmsFileAmazonOptions
+
+- Extends `CmsFileBaseOptions`.
+- `bucket: string` — Target S3 bucket name (required, non-empty).
+- `prefix?: string` — Optional key prefix isolating files inside shared buckets.
+- `publicUrl?: string` — Optional public base URL used by `get()`.
+- `client?: S3Client` — Optional pre-configured `S3Client`.
+- `clientConfig?: S3ClientConfig` — Optional `S3ClientConfig` for lazy initialization.
+
+## Inheritance Hierarchy
+
+- `CmsProviderAbstract` -> `CmsFileAbstract` -> `CmsFileAmazon` -> `CmsFileCloudflareR2`.

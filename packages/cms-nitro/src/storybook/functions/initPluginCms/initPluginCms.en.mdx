@@ -8,13 +8,13 @@ Initializes the CMS Nitro plugin by optionally registering request-level CSRF pr
 
 ## How it works
 
-- **Optional CSRF Protection**: When `options.csrf` is `true` or a plain configuration object (`CmsNitroCsrfOptions`), calls `initPluginCmsCsrf(nitro, ...)` to enforce origin verification on incoming requests.
-- **Database Seeding**: Calls `await seedCms(options)` to apply the database connection string (if specified) and seed default CMS permissions and roles.
+- **Optional CSRF Protection**: Delegates `options` to `const initOptions = initCmsCsrf(nitro, options)`, registering a Nitro `request` lifecycle hook calling `CmsNitroCsrf.verify(...)` when `options.csrf` is `true` or a `CmsNitroCsrfOptions` object (by default targeting `/api` paths) and returning `CmsInitOptions` without `csrf`.
+- **CMS Initialization & Seeding**: Calls `await initCmsNitro(initOptions)` to normalize `connectionString` and run `initCms` from `@dxtmisha/cms-api` for error causes, provider setup, and default database seeding.
 - **Error Reporting**: Catches initialization failures, logs structured details via `ErrorCenter` (`group: 'cms'`, `code: 'initPlugin'`), and rethrows the error so server startup fails visibly.
 
 **Parameters:**
 - `nitro: N` (`Pick<NitroApp, 'hooks'>`) — Nitro application instance.
-- `options?: CmsNitroOptions` — Optional plugin configuration (`connectionString`, `csrf`).
+- `options?: CmsNitroOptions` — Optional plugin configuration (`CmsInitOptions` fields plus `csrf`).
 
 **Returns:** `Promise<CmsNitroInitResult>` — Lists of seeded permissions and roles.
 

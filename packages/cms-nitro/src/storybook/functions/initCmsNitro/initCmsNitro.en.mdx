@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-nitro/Functions/initCmsNitro - Nitro CMS Core Initializer'/>
+
+# `initCmsNitro`
+
+Normalizes Nitro CMS plugin options and delegates runtime initialization and database seeding to `initCms` from `@dxtmisha/cms-api`.
+
+## How it works
+
+- **Option Normalization**: Delegates `connectionString` normalization to `resolveCmsConnection(connectionString)`, omitting empty or whitespace-only strings so existing connection defaults are preserved.
+- **Core Initialization**: Invokes `await initCms(...)` to register CMS error causes, configure providers (`password`, `file`, `storage`, `auth`, `database`), and idempotently seed default CMS database records.
+
+**Parameters:**
+- `options?: CmsInitOptions` — Optional CMS initialization configuration.
+
+**Returns:** `Promise<CmsNitroInitResult>` — Seeded created origins, permissions, roles, and administrator user.
+
+## Examples
+
+```typescript
+import { initCmsNitro } from '@dxtmisha/cms-nitro'
+
+const result = await initCmsNitro({
+  connectionString: process.env.DATABASE_URL,
+  auth: {
+    cookieOptions: { secure: false }
+  }
+})
+```

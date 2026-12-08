@@ -24,6 +24,9 @@ const ALLOWED_PROTOCOLS = /* #__PURE__ */ new Set(['http:', 'https:'])
 /** Default HTTP 403 message returned when CSRF validation fails / Сообщение ошибки HTTP 403 по умолчанию при неудачной проверке CSRF */
 const DEFAULT_CSRF_ERROR_MESSAGE = 'Invalid request origin.'
 
+/** Default URL path prefixes protected by CSRF verification / Префиксы URL по умолчанию, защищаемые проверкой CSRF */
+const DEFAULT_CSRF_INCLUDE_PATHS: readonly CmsNitroCsrfPathRule[] = ['/api']
+
 /**
  * Nitro / H3 CSRF protection guard validating HTTP `Origin`, `Referer`, and `Sec-Fetch-Site` headers
  * on state-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`).
@@ -306,9 +309,9 @@ export class CmsNitroCsrf {
   }
 
   /**
-   * Determines whether CSRF verification should run for the given request pathname according to `includePaths` and `excludePaths`.
+   * Determines whether CSRF verification should run for the given request pathname according to `includePaths` (defaults to `['/api']`) and `excludePaths`.
    *
-   * Определяет, требуется ли проверка CSRF для данного пути согласно `includePaths` и `excludePaths`.
+   * Определяет, требуется ли проверка CSRF для данного пути согласно `includePaths` (по умолчанию `['/api']`) и `excludePaths`.
    * @param pathname Request URL pathname / Путь URL запроса
    * @param options CSRF configuration options / Параметры конфигурации CSRF
    * @returns True if CSRF validation applies to this pathname / True, если проверка CSRF применяется к этому пути
@@ -321,8 +324,9 @@ export class CmsNitroCsrf {
       return false
     }
 
-    if (options.includePaths && options.includePaths.length > 0) {
-      return this.matchesPathRules(pathname, options.includePaths)
+    const includePaths = options.includePaths ?? DEFAULT_CSRF_INCLUDE_PATHS
+    if (includePaths.length > 0) {
+      return this.matchesPathRules(pathname, includePaths)
     }
 
     return true

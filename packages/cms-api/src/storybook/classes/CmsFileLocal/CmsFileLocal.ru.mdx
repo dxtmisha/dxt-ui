@@ -1,0 +1,77 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsFileLocal - Локальный файловый провайдер'/>
+
+# Класс CmsFileLocal
+
+Класс `CmsFileLocal` наследуется от `CmsFileAbstract` и реализует `CmsFileProvider`, сохраняя загруженные бинарные и медиа-файлы в **локальных папках и файлах на диске** через лениво загружаемые `node:fs/promises` и `node:path`.
+
+## Основные возможности
+
+- **Без внешних зависимостей** — лениво импортирует встроенные модули `node:fs/promises` и `node:path`, позволяя безопасно импортировать `@dxtmisha/cms-api` в не-Node средах.
+- **Атомарная запись и структура папок** — рекурсивно создаёт папки групп/префикса и атомарно записывает байты через уникальный временный файл + `rename()`, удаляя `.tmp` при сбое.
+- **Строгая защита от path traversal и изоляция `prefix`** — проверяет нахождение пути строго внутри `directory`, отклоняет POSIX/Windows-переходы и NUL-байты в `resolveSafePath()`, а также наследует строгий контроль `prefix` от `CmsFileAbstract`.
+- **Поддержка `publicUrl`** — при указании `publicUrl` (например, `'/uploads'`) автоматически формирует публичные URL в `get()`.
+
+## Свойства и конструктор
+
+### Защищённые свойства
+
+- `protected readonly directory: string` — очищенный корневой путь к директории хранения папок и загруженных файлов.
+- `protected modulesPromise?: Promise<LocalFileModules>` — кэшированный промис динамического импорта `node:fs/promises` и `node:path`.
+- `protected writeSequence: number` — монотонный счётчик экземпляра, гарантирующий уникальность `.tmp`-файлов при конкурентной атомарной записи.
+
+### Конструктор
+
+#### `new CmsFileLocal`
+
+Инициализирует локальный файловый провайдер и проверяет `options.directory`.
+
+**Параметры:**
+- `options: CmsFileLocalOptions` — путь к корневой директории, необязательный `prefix` и необязательный `publicUrl`.
+
+**Возвращает:** `CmsFileLocal` — настроенный экземпляр локального файлового провайдера.
+
+```typescript
+import { CmsFileLocal, initCms } from '@dxtmisha/cms-api'
+
+const fileStorage = new CmsFileLocal({
+  directory: './.cms-files',
+  prefix: 'media',
+  publicUrl: '/uploads'
+})
+
+await initCms({
+  file: fileStorage.toInitOptions()
+})
+```
+
+## Методы
+
+### Публичный интерфейс (унаследован от `CmsFileAbstract`)
+
+- `get(file?: unknown, group?: string | null): Promise<string | undefined>` — преобразует ключ файла в URL с `publicUrl` или нормализованный ключ.
+- `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — атомарно сохраняет бинарный/медиа-файл на диск и возвращает его ключ.
+- `remove(file?: unknown, group?: string | null): Promise<boolean>` — удаляет файл с диска, игнорируя `ENOENT` / `ENOTDIR`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — возвращает привязанные обработчики `{ add, remove, get }` для `CmsFile.init()` или `initCms({ file })`.
+
+### Защищённые методы
+
+- `protected isNotFoundError(error: unknown): boolean` — расширяет базовое определение 404 кодами файловой системы Node.js `ENOENT` и `ENOTDIR`.
+- `protected getModules(): Promise<LocalFileModules>` — лениво импортирует и кэширует `node:fs/promises` и `node:path` через `loadSdk()`, очищая кэш при ошибке.
+- `protected deleteFileRaw(fileKey: string): Promise<void>` — удаляет вычисленный файл через `fs.unlink()`, игнорируя ошибки отсутствующего файла.
+- `protected resolveSafePath(path: NodePathModule, relativeKey: string): string` — преобразует относительный ключ в абсолютный путь строго внутри `this.directory`, отклоняя NUL-байты и POSIX/Windows path traversal.
+- `protected writeFileRaw(fileKey: string, bytes: Uint8Array): Promise<void>` — рекурсивно создаёт родительские папки и атомарно записывает `bytes` через `.tmp` + `rename()`.
+
+## Типы
+
+### CmsFileLocalOptions
+
+- Расширяет `CmsFileBaseOptions`.
+- `directory: string` — корневой путь к директории для хранения папок и загруженных файлов (обязательный, непустой).
+- `prefix?: string` — необязательный префикс подпапок для изоляции файлов в общих директориях.
+- `publicUrl?: string` — необязательный публичный базовый URL для `get()`.
+
+## Иерархия наследования
+
+- `CmsProviderAbstract` -> `CmsFileAbstract` -> `CmsFileLocal`.

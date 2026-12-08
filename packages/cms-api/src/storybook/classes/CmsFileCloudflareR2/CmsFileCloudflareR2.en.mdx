@@ -1,0 +1,66 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsFileCloudflareR2 - Cloudflare R2 File Provider'/>
+
+# CmsFileCloudflareR2 Class
+
+The `CmsFileCloudflareR2` class extends `CmsFileAmazon` to provide a turnkey **Cloudflare R2** binary/media file storage adapter using `@aws-sdk/client-s3` with automatic hostname-validated R2 endpoint resolution (`https://<accountId>.r2.cloudflarestorage.com`) and `'auto'` region defaults.
+
+## Key Features
+
+- **Automatic R2 Endpoint & Region** — validates `accountId` against `^[a-zA-Z0-9-]+$` to prevent hostname injection, builds the R2 endpoint automatically, and defaults `region` to `'auto'`.
+- **Direct Credential Shorthand** — trims and applies non-empty `accessKeyId` / `secretAccessKey` while honoring explicit `clientConfig.credentials`, custom `clientConfig.endpoint`, or a pre-configured `client`.
+- **Full `CmsFileAbstract` & `CmsFileAmazon` Compatibility** — uploads binary files with MIME types, enforces strict `prefix` isolation, resolves `publicUrl`, and binds `toInitOptions()`.
+
+## Constructor
+
+### `new CmsFileCloudflareR2`
+
+Initializes the Cloudflare R2 file storage provider, resolves its S3-compatible `clientConfig`, and validates `options.bucket` and `accountId` (when neither `client` nor `clientConfig.endpoint` is provided).
+
+**Parameters:**
+- `options: CmsFileCloudflareR2Options` — Target R2 bucket, `accountId` (or custom `clientConfig.endpoint` / `client`), optional credentials, `prefix`, and `publicUrl`.
+
+**Returns:** `CmsFileCloudflareR2` — Configured Cloudflare R2 file provider instance.
+
+```typescript
+import { CmsFileCloudflareR2, initCms } from '@dxtmisha/cms-api'
+
+const fileStorage = new CmsFileCloudflareR2({
+  bucket: process.env.R2_BUCKET!,
+  accountId: process.env.CLOUDFLARE_ACCOUNT_ID!,
+  accessKeyId: process.env.R2_ACCESS_KEY_ID,
+  secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
+  publicUrl: process.env.R2_PUBLIC_URL
+})
+
+await initCms({
+  file: fileStorage.toInitOptions()
+})
+```
+
+## Methods
+
+### Public Interface (Inherited from `CmsFileAbstract` / `CmsFileAmazon`)
+
+- `get(file?: unknown, group?: string | null): Promise<string | undefined>` — Resolves a stored file key into a public URL or normalized key.
+- `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — Normalizes and uploads binary bytes to Cloudflare R2, returning the stored key.
+- `remove(file?: unknown, group?: string | null): Promise<boolean>` — Deletes the object from Cloudflare R2, ignoring `404` / `NoSuchKey` / `NotFound`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — Returns bound `{ add, remove, get }` callbacks for `CmsFile.init()` or `initCms({ file })`.
+
+### Protected Static Methods
+
+- `protected static resolveClientConfig(options: CmsFileCloudflareR2Options): S3ClientConfig` — Builds the non-mutated S3-compatible `clientConfig` for Cloudflare R2, validating `accountId` and resolving `endpoint`, `region`, and `credentials`.
+
+## Types
+
+### CmsFileCloudflareR2Options
+
+- Extends `CmsFileAmazonOptions` (`bucket`, `prefix?`, `publicUrl?`, `client?`, `clientConfig?`).
+- `accountId?: string` — Cloudflare account identifier used to build `https://<accountId>.r2.cloudflarestorage.com`.
+- `accessKeyId?: string` — Optional R2 access key ID.
+- `secretAccessKey?: string` — Optional R2 secret access key.
+
+## Inheritance Hierarchy
+
+- `CmsProviderAbstract` -> `CmsFileAbstract` -> `CmsFileAmazon` -> `CmsFileCloudflareR2`.

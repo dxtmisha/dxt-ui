@@ -1,0 +1,154 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsFileAbstract - Base File Storage Provider (Abstract)'/>
+
+# CmsFileAbstract Class
+
+The `CmsFileAbstract` class extends `CmsProviderAbstract` and is the **Abstract Base Class** in `@dxtmisha/cms-api` implementing `CmsFileProvider` for binary and media file storage adapters (`CmsFileLocal`, `CmsFileAmazon`, `CmsFileCloudflareR2`, `CmsFileGoogle`). It inherits prefix normalization, scoped key building, segment encoding, SDK 404 detection, config validation, lazy SDK loading, and `ErrorCenterThrow` routing from `CmsProviderAbstract`, while unifying `CmsFileValue` binary normalization (`File`, `Blob`, `ArrayBuffer`, `ArrayBufferView`, RFC 2397 data URLs, strings, descriptor objects), collision-safe key generation, strict prefix containment, and `publicUrl` resolution under `CMS_FILE_ERROR_GROUP` (`'cms-file'`).
+
+## Key Features
+
+- **Unified `CmsFileProvider` Contract** — implements `get`, `add`, `remove`, and `toInitOptions()`, binding all handlers in the constructor for direct use with `CmsFile.init()` or `initCms({ file })`.
+- **Universal Binary Normalization** — converts `File`, `Blob`, `ArrayBuffer`, sliced `ArrayBufferView`, RFC 2397 data URLs (with Base64, MIME parameters, and UTF-8 encoding), text strings, descriptor objects, and JSON objects into `{ bytes, contentType, extension }`.
+- **Strict Prefix Isolation & Public URL Resolution** — isolates files by `prefix` and `group` (`g/<group>/<timestamp>-<uuid>.<ext>` or `root/<timestamp>-<uuid>.<ext>`), blocks cross-prefix keys and POSIX/Windows path traversal on `get()`/`remove()`, preserves external third-party URLs on `get()`, and ignores them on `remove()`.
+- **Centralized Error Handling** — validates required configuration via `getRequiredConfigValue()`, wraps missing optional SDKs via `loadSdk()`, and routes operational failures through `ErrorCenterThrow.handle()`.
+
+## Properties and Constructor
+
+### Protected Properties
+
+- `protected readonly errorGroup: string` — `ErrorCenter` group name (`CMS_FILE_ERROR_GROUP` / `'cms-file'`).
+- `protected readonly publicUrl: string` — Normalized optional public base URL without trailing slashes.
+- `protected fileSequence: number` — Monotonic per-instance counter guaranteeing unique filenames when `crypto.randomUUID` is unavailable.
+
+### Constructor
+
+#### `new CmsFileAbstract`
+
+Initializes the base file provider, normalizes `options.prefix` and `options.publicUrl`, and binds `get`, `add`, and `remove` to the instance context.
+
+**Parameters:**
+- `options: CmsFileBaseOptions = {}` — Optional base file storage configuration.
+
+**Returns:** `CmsFileAbstract` — Base file provider instance (invoked via `super(options)` in subclasses).
+
+```typescript
+import { CmsFileAbstract, type CmsFileBaseOptions } from '@dxtmisha/cms-api'
+
+export class CustomFileProvider extends CmsFileAbstract {
+  constructor(options: CmsFileBaseOptions = {}) {
+    super(options)
+  }
+
+  protected async writeFileRaw(fileKey: string, bytes: Uint8Array, contentType: string): Promise<void> {}
+  protected async deleteFileRaw(fileKey: string): Promise<void> {}
+}
+```
+
+## Methods
+
+### Public Interface
+
+#### `get`
+
+Resolves a stored file key, matching `publicUrl`, or group-scoped filename into a public URL (when `publicUrl` is set) or normalized storage key. Preserves external third-party HTTP(S) URLs as-is and returns `undefined` for empty, invalid, path-traversal, or cross-prefix references.
+
+**Parameters:**
+- `file?: unknown` — File identifier, stored key, or URL.
+- `group?: string | null` — Optional logical file group (e.g. `'user:avatar'`).
+
+**Returns:** `Promise<string | undefined>` — Resolved public URL/key or `undefined`.
+
+```typescript
+const avatarUrl = await fileProvider.get(storedKey, 'user:avatar')
+```
+
+#### `add`
+
+Normalizes any supported `CmsFileValue` payload and uploads it to the concrete backend, returning its collision-safe stored key. Returns `undefined` when `file` is `null`, `undefined`, or `''`.
+
+**Parameters:**
+- `file?: CmsFileValue | null` — Binary file payload (`File`, `Blob`, `ArrayBuffer`, `ArrayBufferView`, string/data URL, or descriptor object).
+- `group?: string | null` — Optional logical file group (e.g. `'user:avatar'`).
+
+**Returns:** `Promise<string | undefined>` — Stored file key or `undefined`.
+
+```typescript
+const storedKey = await fileProvider.add(avatarFile, 'user:avatar')
+```
+
+#### `remove`
+
+Deletes a stored file by its stored key, matching `publicUrl`, or group-scoped filename. Returns `false` without throwing for empty, invalid, cross-prefix, path-traversal, or third-party external URLs.
+
+**Parameters:**
+- `file?: unknown` — File identifier, stored key, or public URL.
+- `group?: string | null` — Optional logical file group (e.g. `'user:avatar'`).
+
+**Returns:** `Promise<boolean>` — `true` if removal completed, otherwise `false`.
+
+```typescript
+await fileProvider.remove(storedKey, 'user:avatar')
+```
+
+#### `toInitOptions`
+
+Returns bound `{ add, remove, get }` callbacks compatible with `CmsFile.init()` and `initCms({ file })`.
+
+**Parameters:** none.
+
+**Returns:** `Required<CmsFileInitOptions>` — Object containing bound file storage handler callbacks.
+
+```typescript
+import { CmsFileLocal, initCms } from '@dxtmisha/cms-api'
+
+const file = new CmsFileLocal({ directory: './public/uploads', prefix: 'media', publicUrl: '/uploads' })
+
+await initCms({
+  file: file.toInitOptions()
+})
+```
+
+### Protected Abstract Backend Methods
+
+- `protected abstract deleteFileRaw(fileKey: string): Promise<void>` — Deletes a file by full resolved key (no-op if missing).
+- `protected abstract writeFileRaw(fileKey: string, bytes: Uint8Array, contentType: string): Promise<void>` — Uploads binary file bytes with its MIME `contentType`.
+
+### Protected Utility Methods
+
+- `protected buildFileKey(group: string | undefined, extension: string): string` — Builds a unique, collision-safe, scoped storage key (`<prefix>/g/<group>/<ts>-<uuid><ext>` or `<prefix>/root/<ts>-<uuid><ext>`).
+- `protected decodeBase64(encoded: string): Uint8Array` — Isomorphically decodes a Base64 string into binary bytes via `globalThis.atob`.
+- `protected extractExtension(fileName?: unknown, contentType?: unknown): string` — Extracts a safe lowercase extension (including leading dot) from an optional filename or MIME type.
+- `protected normalizeFilePayload(file: CmsFileValue): Promise<CmsFilePayload>` — Normalizes any supported `CmsFileValue` into `{ bytes, contentType, extension }`.
+- `protected normalizePublicUrl(publicUrl?: unknown): string` — Trims whitespace and trailing slashes from the optional public base URL.
+- `protected parseDataUrl(value: string): CmsFilePayload | undefined` — Parses an RFC 2397 `data:` URL (supporting MIME parameters and `;base64`) into a normalized payload.
+- `protected resolveFileKey(rawFile: string, group?: string | null): string | undefined` — Validates and resolves a file key or `publicUrl`, enforcing prefix containment and blocking path traversal/NUL bytes.
+- `protected resolveUrl(fileKey: string): Promise<string> | string` — Resolves a stored key into a public URL (override in subclasses to generate pre-signed URLs).
+
+## Types
+
+### CmsFileBaseOptions
+
+- Extends `CmsProviderBaseOptions`.
+- `prefix?: string` — Optional path prefix isolating files inside shared buckets or folders.
+- `publicUrl?: string` — Optional public base URL used by `get()` to build public file URLs.
+
+### CmsFilePayload
+
+- `bytes: Uint8Array` — Binary file content.
+- `contentType: string` — Resolved MIME content type.
+- `extension: string` — Safe lowercase filename extension including leading dot (e.g. `.png`) or `''`.
+
+### CmsFileProvider
+
+- Extends `Required<CmsFileInitOptions>`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — Returns bound file handler callbacks.
+
+## Inheritance Hierarchy
+
+- `CmsProviderAbstract` — Shared prefix normalization, scoped key layout, segment encoding, SDK 404 detection, config validation, lazy SDK loader, and `ErrorCenterThrow` routing.
+  - `CmsFileAbstract` — Binary normalization, unique file key generation, prefix-contained key resolution, `publicUrl` resolution, and `CmsFileProvider` contract.
+    - `CmsFileLocal` — Local filesystem adapter.
+    - `CmsFileAmazon` — Amazon S3 adapter.
+    - `CmsFileCloudflareR2` — Cloudflare R2 adapter.
+    - `CmsFileGoogle` — Google Cloud Storage adapter.

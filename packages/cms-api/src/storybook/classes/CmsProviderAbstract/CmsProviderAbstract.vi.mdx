@@ -1,0 +1,72 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsProviderAbstract - Lớp cơ sở nhà cung cấp chung (Abstract)'/>
+
+# Lớp CmsProviderAbstract
+
+Lớp `CmsProviderAbstract` là **lớp cơ sở trừu tượng gốc dùng chung** trong `@dxtmisha/cms-api`, được kế thừa bởi cả `CmsFileAbstract` (nhà cung cấp tệp/phương tiện) và `CmsStorageAbstract` (nhà cung cấp lưu trữ khóa-giá trị). Lớp thống nhất chuẩn hóa tiền tố, mã hóa phân đoạn đường dẫn an toàn chống path traversal và tạo khóa theo phạm vi, nhận diện lỗi SDK `404` / `NotFound`, kiểm tra cấu hình bắt buộc, tải lười SDK tùy chọn và định tuyến lỗi tập trung qua `ErrorCenterThrow`.
+
+## Tính năng chính
+
+- **Cô lập tiền tố và khóa theo nhóm** — chuẩn hóa `options.prefix` (loại bỏ dấu gạch chéo POSIX/Windows thừa, phân đoạn dấu chấm `'.'` / `'..'` và ký tự NUL) và tạo khóa an toàn không xung đột theo cấu trúc `<prefix>/g/<group>/<item>` hoặc `<prefix>/root/<item>`.
+- **Xử lý lỗi và 404 SDK thống nhất** — nhận diện chuẩn HTTP `404`, S3/R2 (`NoSuchKey`, `$metadata.httpStatusCode`) và GCS (`NotFound`, `NotFoundError`), đồng thời định tuyến lỗi vận hành qua `ErrorCenterThrow.handle()` theo `errorGroup` của lớp con.
+- **Kiểm tra cấu hình & tải SDK tùy chọn** — xác thực chuỗi cấu hình bắt buộc qua `getRequiredConfigValue()` và nhập động các SDK đám mây/Node qua `loadSdk()`, ánh xạ lỗi thiếu gói sang mã `'config'`.
+
+## Thuộc tính và hàm khởi tạo
+
+### Thuộc tính bảo vệ (Protected)
+
+- `protected abstract readonly errorGroup: string` — tên nhóm lỗi `ErrorCenter` do lớp con khai báo (`CMS_FILE_ERROR_GROUP` hoặc `CMS_STORAGE_ERROR_GROUP`).
+- `protected readonly prefix: string` — tiền tố khóa hoặc thư mục đã chuẩn hóa giúp cô lập dữ liệu thuộc thực thể hiện tại.
+
+### Hàm khởi tạo
+
+#### `new CmsProviderAbstract`
+
+Khởi tạo nhà cung cấp cơ sở và chuẩn hóa `options.prefix`.
+
+**Tham số:**
+- `options: CmsProviderBaseOptions = {}` — cấu hình nhà cung cấp cơ bản tùy chọn.
+
+**Giá trị trả về:** `CmsProviderAbstract` — thực thể nhà cung cấp cơ sở (được gọi qua `super(options)` trong các lớp con).
+
+```typescript
+import { CmsProviderAbstract, type CmsProviderBaseOptions } from '@dxtmisha/cms-api'
+
+export class CustomProvider extends CmsProviderAbstract {
+  protected readonly errorGroup = 'cms-custom'
+
+  constructor(options: CmsProviderBaseOptions = {}) {
+    super(options)
+  }
+
+  buildKey(name: string, group?: string): string {
+    return this.buildScopedKey(this.encodeSegment(name), group)
+  }
+}
+```
+
+## Phương thức
+
+### Phương thức tiện ích bảo vệ (Protected)
+
+- `protected isNotFoundError(error: unknown): boolean` — kiểm tra lỗi SDK có biểu thị tài nguyên không tồn tại hay không (`404`, `NoSuchKey`, `NotFound`, `NotFoundError` hoặc `$metadata.httpStatusCode === 404`).
+- `protected getBasePrefix(): string` — trả về tiền tố đã chuẩn hóa kèm dấu `/` cuối nếu không rỗng, ngược lại trả về `''`.
+- `protected getRequiredConfigValue(value: unknown, message: string): string` — xác thực tham số chuỗi cấu hình bắt buộc không rỗng hoặc ném lỗi qua `ErrorCenterThrow.on()` với mã `'config'`.
+- `protected buildScopedKey(item: string, group?: string | null): string` — tạo khóa theo phạm vi `<basePrefix>g/<encodedGroup>/<item>` khi `group` là chuỗi không rỗng, ngược lại trả về `<basePrefix>root/<item>`.
+- `protected encodeSegment(segment: string): string` — mã hóa phần trăm cho phân đoạn đường dẫn, đồng thời mã hóa `'.'` (`%2E`) và `'..'` (`%2E%2E`) mà không xung đột với chuỗi `%2E`.
+- `protected handleError(code: string, error: unknown): never` — định tuyến lỗi vận hành qua `ErrorCenterThrow.handle()` với nhóm `this.errorGroup`.
+- `protected loadSdk<TModule>(importer: () => Promise<TModule>, packageName: string): Promise<TModule>` — nhập động gói SDK tùy chọn hoặc mô-đun tích hợp Node.js và bọc lỗi thiếu gói thành mã `'config'`.
+- `protected normalizePrefix(prefix?: unknown): string` — loại bỏ dấu gạch chéo POSIX/Windows thừa, khoảng trắng, phân đoạn dấu chấm (`'.'`, `'..'`) và phân đoạn chứa byte NUL khỏi tiền tố tùy chọn.
+
+## Kiểu dữ liệu
+
+### CmsProviderBaseOptions
+
+- `prefix?: string` — tiền tố khóa hoặc thư mục tùy chọn để cô lập mục dữ liệu trong bucket, namespace hoặc thư mục dùng chung.
+
+## Hệ thống kế thừa
+
+- `CmsProviderAbstract` — dùng chung chuẩn hóa tiền tố, bố cục khóa theo phạm vi, mã hóa phân đoạn, phát hiện 404 SDK, kiểm tra cấu hình, trình tải SDK và định tuyến `ErrorCenterThrow`.
+  - `CmsFileAbstract` — lớp cơ sở trừu tượng cho nhà cung cấp lưu trữ tệp (`CmsFileLocal`, `CmsFileAmazon`, `CmsFileCloudflareR2`, `CmsFileGoogle`).
+  - `CmsStorageAbstract` — lớp cơ sở trừu tượng cho nhà cung cấp lưu trữ khóa-giá trị (`CmsStorageCloudflareKv`, `CmsStorageLocal`).

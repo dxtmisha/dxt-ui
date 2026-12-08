@@ -1,0 +1,92 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsStorageCloudflareKv - Cloudflare Workers KV Provider'/>
+
+# CmsStorageCloudflareKv Class
+
+The `CmsStorageCloudflareKv` class extends `CmsStorageAbstract` to implement a `CmsStorageProvider` backed by **Cloudflare Workers KV**, supporting both the official optional `cloudflare` SDK REST API and direct Workers `KVNamespace` runtime bindings.
+
+## Key Features
+
+- **Dual Mode (SDK REST API & Workers Binding)** — works in Node.js servers via `cloudflare` SDK (`accountId`, `namespaceId`, `apiToken`) and directly inside Cloudflare Workers via `namespace` (`KVNamespace`), with binding mode taking precedence.
+- **Sub-Minute & Native TTL Support** — sets native KV `expiration_ttl` / `expirationTtl` when `Math.ceil(ttlMs / 1000) >= 60` seconds and preserves exact millisecond `expiresAt` in the JSON payload for shorter TTLs.
+- **Paginated Bulk Clear & Bounded Concurrency** — uses `keys.list` + `bulkDelete` (up to `10,000` keys per batch, surfacing `unsuccessful_keys` via `ErrorCenterThrow`) in SDK mode, or paginated `list` + bounded-concurrency `delete` chunks (`50` per chunk) on `KVNamespace`.
+- **Single Shared Lazy Client** — safely instantiates a single shared `Cloudflare` SDK client even across concurrent initial REST API calls.
+
+## Properties and Constructor
+
+### Protected Properties
+
+- `protected readonly namespace?: CmsStorageCloudflareKvNamespace` — Optional Cloudflare Workers `KVNamespace` binding.
+- `protected readonly accountId: string` — Trimmed Cloudflare account identifier (required in REST API mode).
+- `protected readonly namespaceId: string` — Trimmed Cloudflare KV namespace identifier (required in REST API mode).
+- `protected readonly apiToken?: string` — Optional Cloudflare API token used when constructing `Cloudflare` lazily.
+- `protected readonly clientOptions?: ClientOptions` — Optional `Cloudflare` SDK client configuration.
+- `protected client?: Cloudflare` — Cached `Cloudflare` SDK client instance.
+
+### Constructor
+
+#### `new CmsStorageCloudflareKv`
+
+Initializes the Cloudflare Workers KV storage provider. Validates non-empty `accountId` and `namespaceId` via `getRequiredConfigValue()` when `options.namespace` is not provided.
+
+**Parameters:**
+- `options: CmsStorageCloudflareKvOptions` — Cloudflare KV binding or REST API configuration.
+
+**Returns:** `CmsStorageCloudflareKv` — Configured Cloudflare KV storage provider instance.
+
+```typescript
+import { CmsStorageCloudflareKv, initCms } from '@dxtmisha/cms-api'
+
+// REST API mode (Node.js)
+const storage = new CmsStorageCloudflareKv({
+  accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
+  namespaceId: process.env.CLOUDFLARE_KV_NAMESPACE_ID,
+  apiToken: process.env.CLOUDFLARE_API_TOKEN,
+  prefix: 'cms-storage'
+})
+
+await initCms({
+  storage: storage.toInitOptions()
+})
+```
+
+## Methods
+
+### Public Interface (Inherited from `CmsStorageAbstract`)
+
+- `get<T = unknown>(key?: unknown, group?: string | null): Promise<T | undefined>` — Reads and parses a non-expired JSON entry from Cloudflare KV, lazily deleting expired entries.
+- `set<T = unknown>(key: unknown, value: T, ttlMs?: number | null, group?: string | null): Promise<void>` — Serializes and stores a JSON entry with native TTL when >= `60` seconds and JSON `expiresAt` enforcement.
+- `remove(key?: unknown, group?: string | null): Promise<void>` — Deletes a KV entry by key and optional group, ignoring `404` responses.
+- `clear(group?: string | null): Promise<void>` — Lists and deletes all KV keys matching the group prefix or provider prefix.
+- `toInitOptions(): Required<CmsStorageInitOptions>` — Returns bound `{ get, set, remove, clear }` callbacks for `CmsStorage.init()` or `initCms({ storage })`.
+
+### Protected Implementation Methods
+
+- `protected getClient(): Promise<Cloudflare>` — Returns the configured `Cloudflare` SDK client, lazily importing `cloudflare` and creating a single shared instance when omitted.
+- `protected clearBindingByPrefix(namespace: CmsStorageCloudflareKvNamespace, prefix: string): Promise<void>` — Paginates `namespace.list()` and deletes matching keys in bounded concurrency chunks (`50`).
+- `protected clearByPrefix(prefix: string): Promise<void>` — Delegates to `clearBindingByPrefix()` in binding mode or iterates `keys.list()` and batches `bulkDelete()` (`10,000` keys per batch) in REST API mode.
+- `protected deleteRaw(storageKey: string): Promise<void>` — Deletes a key via `namespace.delete()` or `values.delete()`, ignoring `404` responses.
+- `protected deleteRestBatch(client: Cloudflare, batch: string[]): Promise<void>` — Executes `bulkDelete()` for a batch of keys and throws if `unsuccessful_keys` is non-empty.
+- `protected readRaw(storageKey: string): Promise<string | undefined>` — Reads a UTF-8 JSON string via `namespace.get(key, 'text')` or `values.get()`, returning `undefined` when missing (`null` / `404`).
+- `protected resolveNativeTtlSeconds(ttlMs?: number): number | undefined` — Converts millisecond TTL to native seconds (`>= 60`) or returns `undefined` for shorter/non-positive/non-finite values.
+- `protected writeRaw(storageKey: string, payload: string, ttlMs?: number): Promise<void>` — Writes a serialized JSON entry via `namespace.put()` or `values.update()` with optional native TTL.
+
+## Types
+
+### CmsStorageCloudflareKvOptions
+
+- `accountId?: string` — Cloudflare account identifier (required when `namespace` is omitted).
+- `namespaceId?: string` — Cloudflare KV namespace identifier (required when `namespace` is omitted).
+- `apiToken?: string` — Optional Cloudflare API token for lazy SDK client creation.
+- `client?: Cloudflare` — Optional pre-configured `Cloudflare` SDK client instance.
+- `clientOptions?: ClientOptions` — Optional `ClientOptions` passed when creating a `Cloudflare` SDK client.
+- `namespace?: CmsStorageCloudflareKvNamespace` — Optional Cloudflare Workers `KVNamespace` binding (overrides REST API mode).
+- `prefix?: string` — Optional key prefix isolating stored entries.
+
+### CmsStorageCloudflareKvNamespace
+
+- `get(key: string, type?: 'text'): Promise<string | null>` — Reads a UTF-8 text value by key.
+- `put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>` — Writes a value with optional `expirationTtl` in seconds.
+- `delete(key: string): Promise<void>` — Deletes a key from the namespace.
+- `list(options?: { prefix?: string, cursor?: string, limit?: number }): Promise<{ keys: Array<{ name: string }>, list_complete: boolean, cursor?: string }>` — Lists keys matching an optional prefix and cursor.

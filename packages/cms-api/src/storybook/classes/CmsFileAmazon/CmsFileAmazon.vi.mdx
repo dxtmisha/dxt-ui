@@ -1,0 +1,79 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsFileAmazon - Nhà cung cấp tệp Amazon S3'/>
+
+# Lớp CmsFileAmazon
+
+Lớp `CmsFileAmazon` kế thừa `CmsFileAbstract` để triển khai `CmsFileProvider` trên nền tảng **Amazon S3** (và các dịch vụ lưu trữ đối tượng tương thích S3) thông qua gói phụ thuộc tùy chọn `@aws-sdk/client-s3`.
+
+## Tính năng chính
+
+- **Tích hợp AWS SDK v3** — nhập động `@aws-sdk/client-s3`, tải tệp nhị phân lên qua `PutObjectCommand` kèm MIME `ContentType` và xóa đối tượng qua `DeleteObjectCommand`.
+- **Client khởi tạo lười dùng chung** — nhận sẵn `client` hoặc `clientConfig`, tạo an toàn duy nhất một `S3Client` dùng chung khi gọi đồng thời và xóa cache promise SDK khi xảy ra lỗi tải.
+- **Hỗ trợ `publicUrl`, cô lập `prefix` & an toàn 404** — kế thừa kiểm soát `prefix` nghiêm ngặt, chuẩn hóa data URL RFC 2397 và `publicUrl` từ `CmsFileAbstract`, đồng thời bỏ qua lỗi `404` / `NoSuchKey` / `NotFound` khi `remove()`.
+
+## Thuộc tính và hàm khởi tạo
+
+### Thuộc tính bảo vệ (Protected)
+
+- `protected readonly bucket: string` — tên bucket S3 đích đã loại bỏ khoảng trắng thừa.
+- `protected readonly clientConfig?: S3ClientConfig` — cấu hình `S3ClientConfig` AWS SDK v3 tùy chọn để khởi tạo lười.
+- `protected client?: S3Client` — thực thể `S3Client` đã lưu đệm.
+- `protected sdkPromise?: Promise<AwsSdkS3Module>` — promise nhập động `@aws-sdk/client-s3` đã lưu đệm.
+
+### Hàm khởi tạo
+
+#### `new CmsFileAmazon`
+
+Khởi tạo nhà cung cấp tệp Amazon S3 và xác thực `options.bucket`.
+
+**Tham số:**
+- `options: CmsFileAmazonOptions` — bucket S3 đích, `prefix`/`publicUrl` tùy chọn và `client` hoặc `clientConfig`.
+
+**Giá trị trả về:** `CmsFileAmazon` — thực thể nhà cung cấp lưu trữ tệp S3 đã cấu hình.
+
+```typescript
+import { CmsFileAmazon, initCms } from '@dxtmisha/cms-api'
+
+const fileStorage = new CmsFileAmazon({
+  bucket: process.env.AWS_S3_BUCKET!,
+  prefix: 'media',
+  publicUrl: process.env.CDN_URL,
+  clientConfig: { region: process.env.AWS_REGION }
+})
+
+await initCms({
+  file: fileStorage.toInitOptions()
+})
+```
+
+## Phương thức
+
+### Giao diện công khai (Kế thừa từ `CmsFileAbstract`)
+
+- `get(file?: unknown, group?: string | null): Promise<string | undefined>` — phân giải khóa tệp sang URL công khai hoặc khóa chuẩn hóa.
+- `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — chuẩn hóa và tải dữ liệu nhị phân lên S3, trả về khóa đã lưu.
+- `remove(file?: unknown, group?: string | null): Promise<boolean>` — xóa đối tượng khỏi S3, bỏ qua `404` / `NoSuchKey` / `NotFound`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — trả về các hàm `{ add, remove, get }` đã ràng buộc cho `CmsFile.init()` hoặc `initCms({ file })`.
+
+### Phương thức bảo vệ (Protected)
+
+- `protected getClient(): Promise<S3Client>` — trả về `S3Client` đã cấu hình hoặc khởi tạo lười duy nhất một thực thể từ `clientConfig`.
+- `protected getSdk(): Promise<AwsSdkS3Module>` — nhập động `@aws-sdk/client-s3` qua `loadSdk()`, lưu đệm mô-đun và xóa đệm khi lỗi.
+- `protected deleteFileRaw(fileKey: string): Promise<void>` — gửi `DeleteObjectCommand` cho `fileKey`, bỏ qua lỗi `isNotFoundError()`.
+- `protected writeFileRaw(fileKey: string, bytes: Uint8Array, contentType: string): Promise<void>` — gửi `PutObjectCommand` với `Bucket`, `Key`, `Body` và `ContentType`.
+
+## Kiểu dữ liệu
+
+### CmsFileAmazonOptions
+
+- Kế thừa `CmsFileBaseOptions`.
+- `bucket: string` — tên bucket S3 đích (bắt buộc, không rỗng).
+- `prefix?: string` — tiền tố khóa tùy chọn để cô lập tệp trong bucket dùng chung.
+- `publicUrl?: string` — URL gốc công khai tùy chọn dùng cho `get()`.
+- `client?: S3Client` — `S3Client` cấu hình sẵn (tùy chọn).
+- `clientConfig?: S3ClientConfig` — cấu hình `S3ClientConfig` để khởi tạo lười.
+
+## Hệ thống kế thừa
+
+- `CmsProviderAbstract` -> `CmsFileAbstract` -> `CmsFileAmazon` -> `CmsFileCloudflareR2`.

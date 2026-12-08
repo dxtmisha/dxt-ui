@@ -1,0 +1,178 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsStorageAbstract - Base Storage Provider (Abstract)'/>
+
+# CmsStorageAbstract Class
+
+The `CmsStorageAbstract` class extends `CmsProviderAbstract` and is the **Abstract Base Class** in `@dxtmisha/cms-api` implementing `CmsStorageProvider` for external key-value storage adapters (`CmsStorageCloudflareKv`, `CmsStorageLocal`). It inherits prefix normalization, scoped key layout, segment encoding, SDK 404 detection, config validation, lazy SDK loading, and `ErrorCenterThrow` routing from `CmsProviderAbstract`, adding JSON serialization with TTL expiration and lazy expired-entry eviction under `CMS_STORAGE_ERROR_GROUP` (`'cms-storage'`).
+
+## Key Features
+
+- **Unified `CmsStorageProvider` Contract** — implements `get`, `set`, `remove`, `clear`, and `toInitOptions()`, binding all public handlers in the constructor so instances or destructured callbacks can be passed directly to `CmsStorage.init()` or `initCms({ storage })`.
+- **Collision-Safe & Path-Traversal-Safe Isolation** — separates ungrouped (`root/<key>.json`) and grouped (`g/<group>/<key>.json`) entries using `encodeSegment()` (percent-encoding URI characters and dot segments `'.'` / `'..'`) together with normalized `prefix` isolation.
+- **Unified JSON TTL Envelope** — stores `{ value, expiresAt? }` and lazily removes expired entries during `get()`, tolerating best-effort cleanup failures without breaking reads.
+- **Centralized Error Handling** — validates required configuration via `getRequiredConfigValue()`, wraps missing optional SDK packages via `loadSdk()`, and routes serialization and backend operation failures through `ErrorCenterThrow.handle()`.
+
+## Properties and Constructor
+
+### Protected Properties
+
+- `protected readonly errorGroup: string` — `ErrorCenter` group name (`CMS_STORAGE_ERROR_GROUP` / `'cms-storage'`).
+- `protected readonly prefix: string` — *(Inherited from `CmsProviderAbstract`)* Normalized key prefix isolating all entries owned by this provider instance (surrounding/duplicate POSIX & Windows slashes, dot segments, and NUL bytes removed).
+
+### Constructor
+
+#### `new CmsStorageAbstract`
+
+Initializes the base storage provider, normalizes `options.prefix`, and binds `get`, `set`, `remove`, and `clear` to the instance context.
+
+**Parameters:**
+- `options: CmsStorageBaseOptions = {}` — Optional base storage configuration.
+
+**Returns:** `CmsStorageAbstract` — Base storage provider instance (invoked via `super(options)` in subclasses).
+
+```typescript
+import { CmsStorageAbstract, type CmsStorageBaseOptions } from '@dxtmisha/cms-api'
+
+export class CustomStorageProvider extends CmsStorageAbstract {
+  constructor(options: CmsStorageBaseOptions = {}) {
+    super(options)
+  }
+
+  protected async readRaw(storageKey: string): Promise<string | undefined> {
+    return undefined
+  }
+
+  protected async writeRaw(storageKey: string, payload: string, ttlMs?: number): Promise<void> {}
+  protected async deleteRaw(storageKey: string): Promise<void> {}
+  protected async clearByPrefix(prefix: string): Promise<void> {}
+}
+```
+
+## Methods
+
+### Public Interface
+
+#### `get`
+
+Reads and parses a stored value by key and optional group. Returns `undefined` when the key is invalid, missing, corrupted, or expired. Expired entries are deleted lazily from the backing store.
+
+**Parameters:**
+- `key?: unknown` — Storage key (normalized via `CmsVerification.normalizeKey()`).
+- `group?: string | null` — Optional logical storage group (normalized via `CmsVerification.normalizeGroup()`).
+
+**Returns:** `Promise<T | undefined>` — Stored value or `undefined`.
+
+```typescript
+const record = await storage.get<{ attempts: number }>('login:admin', 'auth:rate-limit')
+```
+
+#### `set`
+
+Serializes a JSON-compatible value with an optional millisecond TTL and writes it to the backing store. Ignores blank or non-string keys and routes serialization or backend write failures through `ErrorCenterThrow` with code `'write'`.
+
+**Parameters:**
+- `key: unknown` — Storage key.
+- `value: T` — JSON-serializable value to store.
+- `ttlMs?: number | null` — Optional time-to-live in milliseconds (non-positive or non-finite values store persistently).
+- `group?: string | null` — Optional logical storage group.
+
+**Returns:** `Promise<void>` — Resolves once the entry is written.
+
+```typescript
+await storage.set('login:admin', { attempts: 1 }, 60_000, 'auth:rate-limit')
+```
+
+#### `remove`
+
+Deletes a stored entry by key and optional logical group from the backing store. Ignores blank or non-string keys.
+
+**Parameters:**
+- `key?: unknown` — Storage key.
+- `group?: string | null` — Optional logical storage group.
+
+**Returns:** `Promise<void>` — Resolves once the entry is removed.
+
+```typescript
+await storage.remove('login:admin', 'auth:rate-limit')
+```
+
+#### `clear`
+
+Deletes all entries belonging to the specified group, or all entries under the provider's normalized `prefix` when `group` is omitted or blank.
+
+**Parameters:**
+- `group?: string | null` — Optional logical storage group to clear.
+
+**Returns:** `Promise<void>` — Resolves once matching entries are cleared.
+
+```typescript
+await storage.clear('auth:rate-limit')
+await storage.clear()
+```
+
+#### `toInitOptions`
+
+Returns bound `{ get, set, remove, clear }` callbacks compatible with `CmsStorage.init()` and `initCms({ storage })`.
+
+**Parameters:** none.
+
+**Returns:** `Required<CmsStorageInitOptions>` — Object containing bound storage handler callbacks.
+
+```typescript
+import { CmsStorageLocal, initCms } from '@dxtmisha/cms-api'
+
+const storage = new CmsStorageLocal({ directory: './.cms-storage', prefix: 'cms' })
+
+await initCms({
+  storage: storage.toInitOptions()
+})
+```
+
+### Protected Abstract Backend Methods
+
+- `protected abstract clearByPrefix(prefix: string): Promise<void>` — Deletes all backend entries whose keys start with `prefix`.
+- `protected abstract deleteRaw(storageKey: string): Promise<void>` — Deletes a raw entry by full resolved storage key (no-op if missing).
+- `protected abstract readRaw(storageKey: string): Promise<string | undefined>` — Reads a raw serialized UTF-8 string entry by storage key, returning `undefined` when missing.
+- `protected abstract writeRaw(storageKey: string, payload: string, ttlMs?: number): Promise<void>` — Writes a serialized UTF-8 JSON entry string with optional normalized `ttlMs`.
+
+### Protected Utility Methods
+
+- `protected parseEntry(raw: string): { expired: boolean, value: unknown }` — Safely parses a raw JSON envelope string and evaluates finite numeric `expiresAt` expiration.
+- `protected serializeEntry(value: unknown, ttlMs?: number): string` — Serializes `{ value, expiresAt? }` into a JSON string.
+- `protected toGroupPrefix(group?: string | null): string` — Resolves the backend key prefix for `clear(group)` (returns `basePrefix` when `group` is omitted, `null`, or empty).
+- `protected toStorageKey(key: string, group?: string | null): string` — Resolves the full collision-safe backend key (`<prefix>/g/<group>/<key>.json` or `<prefix>/root/<key>.json`) via `buildScopedKey()`.
+- *(Inherited from `CmsProviderAbstract`)*: `isNotFoundError()`, `getBasePrefix()`, `getRequiredConfigValue()`, `buildScopedKey()`, `encodeSegment()`, `handleError()`, `loadSdk()`, `normalizePrefix()`.
+
+## Types
+
+### CmsStorageBaseOptions
+
+- Alias of `CmsProviderBaseOptions`.
+- `prefix?: string` — Optional key prefix isolating storage entries in shared buckets or namespaces.
+
+### CmsStorageEntry
+
+- `value: unknown` — Stored JSON-serializable payload value.
+- `expiresAt?: number` — Optional expiration timestamp in milliseconds since Unix epoch.
+
+### CmsStorageInitOptions
+
+- `get?: CmsStorageGetListener` — Custom key read handler.
+- `set?: CmsStorageSetListener` — Custom key write handler.
+- `remove?: CmsStorageRemoveListener` — Custom key remove handler.
+- `clear?: CmsStorageClearListener` — Custom storage clear handler.
+
+### CmsStorageProvider
+
+- Extends `Required<CmsStorageInitOptions>`.
+- `toInitOptions(): Required<CmsStorageInitOptions>` — Returns bound storage handler callbacks.
+
+## Inheritance Hierarchy
+
+`CmsStorageAbstract` extends `CmsProviderAbstract` as the base class for external CMS key-value storage adapters:
+
+- `CmsProviderAbstract` — Shared prefix normalization, scoped key layout, segment encoding, SDK 404 detection, config validation, lazy SDK loader, and `ErrorCenterThrow` integration.
+  - `CmsStorageAbstract` — JSON TTL envelope, lazy expiry eviction, group prefix helpers, and `CmsStorageProvider` contract.
+    - `CmsStorageCloudflareKv` — Cloudflare Workers KV adapter via `cloudflare` SDK REST API or Workers `KVNamespace` binding.
+    - `CmsStorageLocal` — Local filesystem JSON key-value adapter using Node.js `node:fs/promises` and `node:path`.

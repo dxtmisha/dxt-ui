@@ -8,13 +8,13 @@ Khởi tạo plugin CMS cho Nitro bằng cách tùy chọn đăng ký bảo vệ
 
 ## Cách hoạt động
 
-- **Bảo vệ CSRF tùy chọn**: Khi `options.csrf` là `true` hoặc đối tượng cấu hình (`CmsNitroCsrfOptions`), gọi `initPluginCmsCsrf(nitro, ...)` để kiểm tra nguồn của các yêu cầu đến.
-- **Seed cơ sở dữ liệu**: Gọi `await seedCms(options)` để cấu hình chuỗi kết nối (nếu được cung cấp) và tạo các quyền truy cập cùng vai trò CMS mặc định.
+- **Bảo vệ CSRF tùy chọn**: Chuyển tiếp `options` tới `const initOptions = initCmsCsrf(nitro, options)` để đăng ký hook `request` gọi `CmsNitroCsrf.verify(...)` khi `options.csrf` là `true` hoặc đối tượng `CmsNitroCsrfOptions` (mặc định áp dụng cho các đường dẫn `/api`) và trả về `CmsInitOptions` đã bỏ `csrf`.
+- **Khởi tạo & Seed CMS**: Gọi `await initCmsNitro(initOptions)` để chuẩn hóa `connectionString` và chạy `initCms` từ `@dxtmisha/cms-api` nhằm đăng ký mã lỗi, cấu hình provider và seed bản ghi mặc định.
 - **Báo cáo lỗi**: Bắt lỗi khởi tạo, ghi chi tiết có cấu trúc qua `ErrorCenter` (`group: 'cms'`, `code: 'initPlugin'`) và ném lại lỗi để quá trình khởi động thất bại rõ ràng.
 
 **Tham số:**
 - `nitro: N` (`Pick<NitroApp, 'hooks'>`) — Thực thể ứng dụng Nitro.
-- `options?: CmsNitroOptions` — Cấu hình plugin tùy chọn (`connectionString`, `csrf`).
+- `options?: CmsNitroOptions` — Cấu hình plugin tùy chọn (các trường `CmsInitOptions` và `csrf`).
 
 **Trả về:** `Promise<CmsNitroInitResult>` — Danh sách quyền truy cập và vai trò đã seed.
 

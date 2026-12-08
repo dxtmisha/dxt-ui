@@ -1,0 +1,78 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsFileGoogle - Google Cloud Storage File Provider'/>
+
+# CmsFileGoogle Class
+
+The `CmsFileGoogle` class extends `CmsFileAbstract` to implement a `CmsFileProvider` backed by **Google Cloud Storage** using the optional `@google-cloud/storage` peer dependency.
+
+## Key Features
+
+- **Official Google Cloud SDK Integration** — lazily imports `@google-cloud/storage`, uploads binary files via `bucket.file(key).save(buffer, { contentType })`, and deletes objects via `delete({ ignoreNotFound: true })`.
+- **Single Shared Lazy Client** — accepts a pre-configured `Storage` client or `storageOptions`, safely instantiating a single shared client across concurrent calls.
+- **Public URL, Prefix Isolation & 404 Safety** — inherits strict `prefix` containment, RFC 2397 data URL normalization, and `publicUrl` resolution from `CmsFileAbstract`, while ignoring `404` / `NotFound` errors during `remove()`.
+
+## Properties and Constructor
+
+### Protected Properties
+
+- `protected readonly bucketName: string` — Trimmed target Google Cloud Storage bucket name.
+- `protected readonly storageOptions?: StorageOptions` — Optional GCS `StorageOptions` used for lazy client initialization.
+- `protected client?: Storage` — Cached Google Cloud `Storage` client instance.
+
+### Constructor
+
+#### `new CmsFileGoogle`
+
+Initializes the Google Cloud Storage file provider and validates `options.bucket`.
+
+**Parameters:**
+- `options: CmsFileGoogleOptions` — Target GCS bucket, optional `prefix`/`publicUrl`, and optional `client` or `storageOptions`.
+
+**Returns:** `CmsFileGoogle` — Configured GCS file storage provider instance.
+
+```typescript
+import { CmsFileGoogle, initCms } from '@dxtmisha/cms-api'
+
+const fileStorage = new CmsFileGoogle({
+  bucket: process.env.GCS_BUCKET!,
+  prefix: 'media',
+  publicUrl: `https://storage.googleapis.com/${process.env.GCS_BUCKET}`,
+  storageOptions: { projectId: process.env.GCP_PROJECT_ID }
+})
+
+await initCms({
+  file: fileStorage.toInitOptions()
+})
+```
+
+## Methods
+
+### Public Interface (Inherited from `CmsFileAbstract`)
+
+- `get(file?: unknown, group?: string | null): Promise<string | undefined>` — Resolves a stored file key into a public URL or normalized key.
+- `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — Normalizes and uploads binary bytes to GCS, returning the stored key.
+- `remove(file?: unknown, group?: string | null): Promise<boolean>` — Deletes the object from GCS, ignoring missing objects.
+- `toInitOptions(): Required<CmsFileInitOptions>` — Returns bound `{ add, remove, get }` callbacks for `CmsFile.init()` or `initCms({ file })`.
+
+### Protected Methods
+
+- `protected getBucket(): Promise<Bucket>` — Returns the target GCS `Bucket` handle for `this.bucketName`.
+- `protected getClient(): Promise<Storage>` — Returns the configured `Storage` client or lazily imports `@google-cloud/storage` and creates a single shared instance.
+- `protected deleteFileRaw(fileKey: string): Promise<void>` — Deletes `fileKey` with `{ ignoreNotFound: true }`, ignoring `isNotFoundError()` responses.
+- `protected writeFileRaw(fileKey: string, bytes: Uint8Array, contentType: string): Promise<void>` — Saves binary bytes as a zero-copy `Buffer` view with `{ contentType }`.
+
+## Types
+
+### CmsFileGoogleOptions
+
+- Extends `CmsFileBaseOptions`.
+- `bucket: string` — Target Google Cloud Storage bucket name (required, non-empty).
+- `prefix?: string` — Optional key prefix isolating files inside shared buckets.
+- `publicUrl?: string` — Optional public base URL used by `get()`.
+- `client?: Storage` — Optional pre-configured `Storage` instance.
+- `storageOptions?: StorageOptions` — Optional `StorageOptions` for lazy initialization.
+
+## Inheritance Hierarchy
+
+- `CmsProviderAbstract` -> `CmsFileAbstract` -> `CmsFileGoogle`.

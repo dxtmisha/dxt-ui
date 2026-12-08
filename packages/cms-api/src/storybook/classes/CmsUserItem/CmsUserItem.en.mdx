@@ -10,6 +10,7 @@ The `CmsUserItem` class represents a single **CMS User** entity bound to the `us
 
 - **Draft & Persisted Record Support** — supports empty drafts (`new CmsUserItem()`), partial drafts with optional `passwordHash`, and full database snapshots.
 - **Password Hash Protection** — removes `passwordHash` in `getData()`, `toJSON()`, and `toJSONString()` while preserving draft `passwordHash` for persistence via `processCreateValues()` and exposing `protected getPasswordHash()` for subclasses.
+- **Avatar File Storage (`CmsFile`)** — provides `setAvatar(file, group?)` to upload, replace, or remove the user's avatar file through `CmsFile` (default group `'user:avatar'`) and persist the resulting identifier via `save()`.
 - **Validated CRUD & Lookups** — adds `loadByEmail(email)` and `loadByUsername(username)` alongside column normalizers and validators (`CmsVerification.normalizeEmail`, `normalizeName`, `normalizePhone`, `normalizeMetadata`, `normalizeOptionalText`) for create and update payloads.
 - **Role & Aggregated Permission Checks** — inherits `hasRole()`, `getRoleItems()`, `getRoleData()`, `hasPermission()`, `hasAnyPermission()`, `hasAllPermissions()`, `getPermissionItems()`, `getPermissionData()`, and async `toJSON()`.
 - **Type-Narrowed Accessors** — narrows all public profile, contact, verification, status, metadata, origin, system status, and timestamp getters inside `if (item.hasId())` checks.
@@ -72,6 +73,25 @@ Returns a shallow-cloned public snapshot (`CmsUserPublic`) without `passwordHash
 
 ```typescript
 const publicUser = user.getData()
+```
+
+#### `setAvatar`
+
+Uploads and stores a user avatar file via `CmsFile.add(file, group)` (default group `'user:avatar'`) and stores the resulting URL or identifier in the local snapshot and unsaved changes. Automatically removes the previous stored avatar via `CmsFile.remove()` when replaced with a different identifier or cleared with `null`.
+
+**Parameters:**
+- `file?: CmsFileValue | null` — Avatar file payload (`File`, `Blob`, binary buffer, path/base64, or object), `null` to remove the avatar, or `undefined` to skip.
+- `group: string | null = 'user:avatar'` — Optional logical file group passed to `CmsFile`.
+
+**Returns:** `Promise<this>` — Current `CmsUserItem` instance for method chaining.
+
+```typescript
+await user.setAvatar(avatarBlob)
+await user.save()
+
+// Clear avatar
+await user.setAvatar(null)
+await user.save()
 ```
 
 #### `setData`

@@ -1,34 +1,26 @@
 import type { NitroApp } from 'nitro/types'
-import {
-  ErrorCenter,
-  isObjectNotArray
-} from '@dxtmisha/functional-basic'
+import { ErrorCenter } from '@dxtmisha/functional-basic'
 
-import { initPluginCmsCsrf } from './initPluginCmsCsrf'
-import { seedCms } from './seedCms'
+import { initCmsCsrf } from './initCmsCsrf'
+import { initCmsNitro } from './initCmsNitro'
 import type { CmsNitroInitResult, CmsNitroOptions } from '../types/cmsNitroTypes'
 
 /**
- * Initialize CMS database plugin for Nitro, optionally register CSRF request protection, and seed default records on server startup.
+ * Initializes the CMS plugin for Nitro, optionally registers CSRF request protection via `initCmsCsrf()`, and runs `initCmsNitro()` on server startup.
  *
- * Инициализация плагина базы данных CMS для Nitro, опциональная регистрация CSRF-защиты запросов и заполнение стандартных записей при старте сервера.
+ * Инициализирует плагин CMS для Nitro, опционально регистрирует CSRF-защиту запросов через `initCmsCsrf()` и запускает `initCmsNitro()` при старте сервера.
  * @param nitro Nitro application instance / Экземпляр приложения Nitro
  * @param options Plugin configuration / Конфигурация плагина
- * @returns Seeded permissions and roles lists / Списки добавленных или обновлённых прав доступа и ролей
+ * @returns Seeded created origins, permissions, roles, and administrator user / Результаты инициализации записей базы данных CMS
  */
 export async function initPluginCms<N extends Pick<NitroApp, 'hooks'> = NitroApp>(
   nitro: N,
   options: CmsNitroOptions = {}
 ): Promise<CmsNitroInitResult> {
   try {
-    if (options.csrf === true || isObjectNotArray(options.csrf)) {
-      initPluginCmsCsrf(
-        nitro,
-        options.csrf === true ? {} : options.csrf
-      )
-    }
+    const initOptions = initCmsCsrf(nitro, options)
 
-    return await seedCms(options)
+    return await initCmsNitro(initOptions)
   } catch (error) {
     ErrorCenter.on({
       group: 'cms',

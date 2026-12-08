@@ -1,0 +1,178 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsStorageAbstract - Lớp cơ sở nhà cung cấp lưu trữ (Abstract)'/>
+
+# Lớp CmsStorageAbstract
+
+Lớp `CmsStorageAbstract` kế thừa `CmsProviderAbstract` và là **lớp cơ sở trừu tượng** trong `@dxtmisha/cms-api` triển khai giao diện `CmsStorageProvider` cho các bộ điều hợp lưu trữ khóa-giá trị bên ngoài (`CmsStorageCloudflareKv`, `CmsStorageLocal`). Lớp kế thừa chuẩn hóa tiền tố, bố cục khóa theo phạm vi, mã hóa phân đoạn, phát hiện lỗi 404 SDK, kiểm tra cấu hình, tải lười SDK và định tuyến `ErrorCenterThrow` từ `CmsProviderAbstract`, đồng thời bổ sung tuần tự hóa JSON kèm TTL và xóa lười mục hết hạn thuộc nhóm `CMS_STORAGE_ERROR_GROUP` (`'cms-storage'`).
+
+## Tính năng chính
+
+- **Giao diện chuẩn `CmsStorageProvider`** — triển khai `get`, `set`, `remove`, `clear` và `toInitOptions()`, ràng buộc tất cả phương thức công khai vào ngữ cảnh `this` trong hàm khởi tạo để truyền trực tiếp thực thể hoặc callback đã tách vào `CmsStorage.init()` hay `initCms({ storage })`.
+- **Cô lập khóa và nhóm an toàn, không xung đột** — tách biệt khóa gốc (`root/<key>.json`) và khóa theo nhóm (`g/<group>/<key>.json`) thông qua `encodeSegment()` (mã hóa ký tự URI và phân đoạn dấu chấm `'.'` / `'..'`) cùng `prefix` đã chuẩn hóa.
+- **Định dạng JSON TTL thống nhất** — lưu `{ value, expiresAt? }` và xóa lười các mục hết hạn khi đọc (`get()`), không làm gián đoạn thao tác đọc nếu bước dọn dẹp gặp lỗi.
+- **Xử lý lỗi tập trung** — kiểm tra cấu hình bắt buộc qua `getRequiredConfigValue()`, bọc lỗi thiếu gói SDK tùy chọn qua `loadSdk()`, và định tuyến lỗi tuần tự hóa hay lỗi backend qua `ErrorCenterThrow.handle()`.
+
+## Thuộc tính và hàm khởi tạo
+
+### Thuộc tính bảo vệ (Protected)
+
+- `protected readonly errorGroup: string` — tên nhóm lỗi `ErrorCenter` (`CMS_STORAGE_ERROR_GROUP` / `'cms-storage'`).
+- `protected readonly prefix: string` — *(kế thừa từ `CmsProviderAbstract`)* tiền tố khóa đã chuẩn hóa dùng để cô lập dữ liệu thuộc thực thể nhà cung cấp hiện tại (đã loại bỏ dấu gạch chéo POSIX/Windows thừa, phân đoạn dấu chấm và byte NUL).
+
+### Hàm khởi tạo
+
+#### `new CmsStorageAbstract`
+
+Khởi tạo lớp cơ sở nhà cung cấp lưu trữ, chuẩn hóa `options.prefix` và ràng buộc ngữ cảnh `this` cho `get`, `set`, `remove` và `clear`.
+
+**Tham số:**
+- `options: CmsStorageBaseOptions = {}` — cấu hình lưu trữ cơ bản tùy chọn.
+
+**Giá trị trả về:** `CmsStorageAbstract` — thực thể lớp cơ sở nhà cung cấp lưu trữ (được gọi qua `super(options)` ở các lớp kế thừa).
+
+```typescript
+import { CmsStorageAbstract, type CmsStorageBaseOptions } from '@dxtmisha/cms-api'
+
+export class CustomStorageProvider extends CmsStorageAbstract {
+  constructor(options: CmsStorageBaseOptions = {}) {
+    super(options)
+  }
+
+  protected async readRaw(storageKey: string): Promise<string | undefined> {
+    return undefined
+  }
+
+  protected async writeRaw(storageKey: string, payload: string, ttlMs?: number): Promise<void> {}
+  protected async deleteRaw(storageKey: string): Promise<void> {}
+  protected async clearByPrefix(prefix: string): Promise<void> {}
+}
+```
+
+## Phương thức
+
+### Giao diện công khai
+
+#### `get`
+
+Đọc và giải mã giá trị đã lưu theo khóa và nhóm tùy chọn. Trả về `undefined` khi khóa không hợp lệ, không tồn tại, dữ liệu bị hỏng hoặc đã hết hạn. Các mục hết hạn sẽ được xóa lười khỏi backend.
+
+**Tham số:**
+- `key?: unknown` — khóa lưu trữ (được chuẩn hóa qua `CmsVerification.normalizeKey()`).
+- `group?: string | null` — nhóm lưu trữ logic tùy chọn (được chuẩn hóa qua `CmsVerification.normalizeGroup()`).
+
+**Giá trị trả về:** `Promise<T | undefined>` — giá trị đã lưu hoặc `undefined`.
+
+```typescript
+const record = await storage.get<{ attempts: number }>('login:admin', 'auth:rate-limit')
+```
+
+#### `set`
+
+Tuần tự hóa giá trị tương thích JSON kèm TTL tùy chọn (tính bằng mili giây) và ghi vào backend. Bỏ qua khóa rỗng hoặc không phải chuỗi, đồng thời định tuyến lỗi tuần tự hóa và lỗi ghi qua `ErrorCenterThrow` với mã `'write'`.
+
+**Tham số:**
+- `key: unknown` — khóa lưu trữ.
+- `value: T` — giá trị có thể tuần tự hóa JSON cần lưu.
+- `ttlMs?: number | null` — thời gian sống tùy chọn tính bằng mili giây (giá trị không dương hoặc không hữu hạn sẽ lưu không thời hạn).
+- `group?: string | null` — nhóm lưu trữ logic tùy chọn.
+
+**Giá trị trả về:** `Promise<void>` — hoàn tất sau khi ghi xong.
+
+```typescript
+await storage.set('login:admin', { attempts: 1 }, 60_000, 'auth:rate-limit')
+```
+
+#### `remove`
+
+Xóa mục đã lưu theo khóa và nhóm logic tùy chọn khỏi backend. Bỏ qua khóa rỗng hoặc không phải chuỗi.
+
+**Tham số:**
+- `key?: unknown` — khóa lưu trữ.
+- `group?: string | null` — nhóm lưu trữ logic tùy chọn.
+
+**Giá trị trả về:** `Promise<void>` — hoàn tất sau khi xóa xong.
+
+```typescript
+await storage.remove('login:admin', 'auth:rate-limit')
+```
+
+#### `clear`
+
+Xóa toàn bộ mục thuộc nhóm chỉ định, hoặc toàn bộ mục trong phạm vi `prefix` đã chuẩn hóa của nhà cung cấp khi `group` bị bỏ qua hoặc rỗng.
+
+**Tham số:**
+- `group?: string | null` — nhóm lưu trữ logic tùy chọn cần xóa.
+
+**Giá trị trả về:** `Promise<void>` — hoàn tất sau khi xóa các mục phù hợp.
+
+```typescript
+await storage.clear('auth:rate-limit')
+await storage.clear()
+```
+
+#### `toInitOptions`
+
+Trả về các hàm xử lý `{ get, set, remove, clear }` đã ràng buộc ngữ cảnh, tương thích với `CmsStorage.init()` và `initCms({ storage })`.
+
+**Tham số:** không có.
+
+**Giá trị trả về:** `Required<CmsStorageInitOptions>` — đối tượng chứa các hàm xử lý lưu trữ đã ràng buộc.
+
+```typescript
+import { CmsStorageLocal, initCms } from '@dxtmisha/cms-api'
+
+const storage = new CmsStorageLocal({ directory: './.cms-storage', prefix: 'cms' })
+
+await initCms({
+  storage: storage.toInitOptions()
+})
+```
+
+### Phương thức backend trừu tượng (Protected Abstract)
+
+- `protected abstract clearByPrefix(prefix: string): Promise<void>` — xóa toàn bộ mục backend có khóa bắt đầu bằng `prefix`.
+- `protected abstract deleteRaw(storageKey: string): Promise<void>` — xóa mục thô theo khóa lưu trữ đầy đủ (không báo lỗi nếu không tồn tại).
+- `protected abstract readRaw(storageKey: string): Promise<string | undefined>` — đọc chuỗi UTF-8 thô đã tuần tự hóa theo khóa, trả về `undefined` khi không tồn tại.
+- `protected abstract writeRaw(storageKey: string, payload: string, ttlMs?: number): Promise<void>` — ghi chuỗi JSON UTF-8 đã tuần tự hóa kèm `ttlMs` chuẩn hóa tùy chọn.
+
+### Phương thức tiện ích bảo vệ (Protected)
+
+- `protected parseEntry(raw: string): { expired: boolean, value: unknown }` — giải mã an toàn chuỗi JSON và kiểm tra thời hạn qua trường số hữu hạn `expiresAt`.
+- `protected serializeEntry(value: unknown, ttlMs?: number): string` — tuần tự hóa `{ value, expiresAt? }` thành chuỗi JSON.
+- `protected toGroupPrefix(group?: string | null): string` — tạo tiền tố khóa backend cho `clear(group)` (trả về `basePrefix` khi `group` bị bỏ qua, `null` hoặc rỗng).
+- `protected toStorageKey(key: string, group?: string | null): string` — tạo khóa backend đầy đủ an toàn không xung đột (`<prefix>/g/<group>/<key>.json` hoặc `<prefix>/root/<key>.json`) qua `buildScopedKey()`.
+- *(Kế thừa từ `CmsProviderAbstract`)*: `isNotFoundError()`, `getBasePrefix()`, `getRequiredConfigValue()`, `buildScopedKey()`, `encodeSegment()`, `handleError()`, `loadSdk()`, `normalizePrefix()`.
+
+## Kiểu dữ liệu
+
+### CmsStorageBaseOptions
+
+- Bí danh của `CmsProviderBaseOptions`.
+- `prefix?: string` — tiền tố khóa tùy chọn để cô lập mục lưu trữ trong bucket hoặc namespace dùng chung.
+
+### CmsStorageEntry
+
+- `value: unknown` — giá trị tải trọng có thể tuần tự hóa JSON đã lưu.
+- `expiresAt?: number` — mốc thời gian hết hạn tùy chọn tính bằng mili giây (Unix epoch).
+
+### CmsStorageInitOptions
+
+- `get?: CmsStorageGetListener` — hàm đọc tùy chỉnh theo khóa.
+- `set?: CmsStorageSetListener` — hàm ghi tùy chỉnh theo khóa.
+- `remove?: CmsStorageRemoveListener` — hàm xóa tùy chỉnh theo khóa.
+- `clear?: CmsStorageClearListener` — hàm xóa toàn bộ hoặc theo nhóm tùy chỉnh.
+
+### CmsStorageProvider
+
+- Kế thừa `Required<CmsStorageInitOptions>`.
+- `toInitOptions(): Required<CmsStorageInitOptions>` — trả về các hàm xử lý lưu trữ đã ràng buộc.
+
+## Hệ thống kế thừa
+
+`CmsStorageAbstract` kế thừa `CmsProviderAbstract` để làm lớp cơ sở cho các bộ điều hợp lưu trữ khóa-giá trị ngoài của CMS:
+
+- `CmsProviderAbstract` — dùng chung chuẩn hóa tiền tố, bố cục khóa theo phạm vi, mã hóa phân đoạn, phát hiện 404 SDK, kiểm tra cấu hình, trình tải SDK và tích hợp `ErrorCenterThrow`.
+  - `CmsStorageAbstract` — định dạng JSON TTL, xóa lười mục hết hạn, tiền tố nhóm và giao diện `CmsStorageProvider`.
+    - `CmsStorageCloudflareKv` — bộ điều hợp Cloudflare Workers KV qua REST API SDK `cloudflare` hoặc binding Workers `KVNamespace`.
+    - `CmsStorageLocal` — bộ điều hợp khóa-giá trị cục bộ trên hệ thống tệp qua `node:fs/promises` và `node:path`.

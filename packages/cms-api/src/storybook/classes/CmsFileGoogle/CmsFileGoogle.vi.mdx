@@ -1,0 +1,78 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsFileGoogle - Nhà cung cấp tệp Google Cloud Storage'/>
+
+# Lớp CmsFileGoogle
+
+Lớp `CmsFileGoogle` kế thừa `CmsFileAbstract` để triển khai `CmsFileProvider` trên **Google Cloud Storage** thông qua gói phụ thuộc tùy chọn `@google-cloud/storage`.
+
+## Tính năng chính
+
+- **Tích hợp SDK Google Cloud chính thức** — nhập động `@google-cloud/storage`, tải tệp nhị phân lên qua `bucket.file(key).save(buffer, { contentType })` và xóa đối tượng qua `delete({ ignoreNotFound: true })`.
+- **Client khởi tạo lười dùng chung** — nhận sẵn `Storage` hoặc `storageOptions`, tạo an toàn duy nhất một client dùng chung khi gọi đồng thời.
+- **Hỗ trợ `publicUrl`, cô lập `prefix` & an toàn 404** — kế thừa kiểm soát `prefix` nghiêm ngặt, chuẩn hóa data URL RFC 2397 và `publicUrl` từ `CmsFileAbstract`, đồng thời bỏ qua lỗi `404` / `NotFound` khi `remove()`.
+
+## Thuộc tính và hàm khởi tạo
+
+### Thuộc tính bảo vệ (Protected)
+
+- `protected readonly bucketName: string` — tên bucket Google Cloud Storage đích đã loại bỏ khoảng trắng thừa.
+- `protected readonly storageOptions?: StorageOptions` — cấu hình `StorageOptions` GCS tùy chọn để khởi tạo lười.
+- `protected client?: Storage` — thực thể `Storage` Google Cloud đã lưu đệm.
+
+### Hàm khởi tạo
+
+#### `new CmsFileGoogle`
+
+Khởi tạo nhà cung cấp tệp Google Cloud Storage và xác thực `options.bucket`.
+
+**Tham số:**
+- `options: CmsFileGoogleOptions` — bucket GCS đích, `prefix`/`publicUrl` tùy chọn và `client` hoặc `storageOptions`.
+
+**Giá trị trả về:** `CmsFileGoogle` — thực thể nhà cung cấp lưu trữ tệp GCS đã cấu hình.
+
+```typescript
+import { CmsFileGoogle, initCms } from '@dxtmisha/cms-api'
+
+const fileStorage = new CmsFileGoogle({
+  bucket: process.env.GCS_BUCKET!,
+  prefix: 'media',
+  publicUrl: `https://storage.googleapis.com/${process.env.GCS_BUCKET}`,
+  storageOptions: { projectId: process.env.GCP_PROJECT_ID }
+})
+
+await initCms({
+  file: fileStorage.toInitOptions()
+})
+```
+
+## Phương thức
+
+### Giao diện công khai (Kế thừa từ `CmsFileAbstract`)
+
+- `get(file?: unknown, group?: string | null): Promise<string | undefined>` — phân giải khóa tệp sang URL công khai hoặc khóa chuẩn hóa.
+- `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — chuẩn hóa và tải dữ liệu nhị phân lên GCS, trả về khóa đã lưu.
+- `remove(file?: unknown, group?: string | null): Promise<boolean>` — xóa đối tượng khỏi GCS, bỏ qua khi không tồn tại.
+- `toInitOptions(): Required<CmsFileInitOptions>` — trả về các hàm `{ add, remove, get }` đã ràng buộc cho `CmsFile.init()` hoặc `initCms({ file })`.
+
+### Phương thức bảo vệ (Protected)
+
+- `protected getBucket(): Promise<Bucket>` — trả về đối tượng `Bucket` GCS cho `this.bucketName`.
+- `protected getClient(): Promise<Storage>` — trả về `Storage` đã cấu hình hoặc nhập động `@google-cloud/storage` để tạo duy nhất một thực thể dùng chung.
+- `protected deleteFileRaw(fileKey: string): Promise<void>` — xóa `fileKey` với `{ ignoreNotFound: true }`, bỏ qua lỗi `isNotFoundError()`.
+- `protected writeFileRaw(fileKey: string, bytes: Uint8Array, contentType: string): Promise<void>` — lưu byte nhị phân qua view `Buffer` không sao chép kèm `{ contentType }`.
+
+## Kiểu dữ liệu
+
+### CmsFileGoogleOptions
+
+- Kế thừa `CmsFileBaseOptions`.
+- `bucket: string` — tên bucket Google Cloud Storage đích (bắt buộc, không rỗng).
+- `prefix?: string` — tiền tố khóa tùy chọn để cô lập tệp trong bucket dùng chung.
+- `publicUrl?: string` — URL gốc công khai tùy chọn dùng cho `get()`.
+- `client?: Storage` — thực thể `Storage` cấu hình sẵn (tùy chọn).
+- `storageOptions?: StorageOptions` — cấu hình `StorageOptions` để khởi tạo lười.
+
+## Hệ thống kế thừa
+
+- `CmsProviderAbstract` -> `CmsFileAbstract` -> `CmsFileGoogle`.

@@ -10,6 +10,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 - **Черновики и сохранённые записи** — поддерживает пустые черновики (`new CmsUserItem()`), частичные данные с необязательным `passwordHash` и полные снимки записей из БД.
 - **Защита хэша пароля** — исключает `passwordHash` из `getData()`, `toJSON()` и `toJSONString()`, сохраняя черновой `passwordHash` при создании записи через `processCreateValues()` и предоставляя `protected getPasswordHash()` для наследников.
+- **Хранение файла аватара (`CmsFile`)** — предоставляет `setAvatar(file, group?)` для загрузки, замены или удаления файла аватара через `CmsFile` (группа по умолчанию `'user:avatar'`) с последующим сохранением в БД через `save()`.
 - **Валидируемый CRUD и поиск** — добавляет `loadByEmail(email)` и `loadByUsername(username)`, а также нормализацию и проверку полей (`CmsVerification.normalizeEmail`, `normalizeName`, `normalizePhone`, `normalizeMetadata`, `normalizeOptionalText`) при создании и обновлении.
 - **Роли и агрегированные права доступа** — наследует `hasRole()`, `getRoleItems()`, `getRoleData()`, `hasPermission()`, `hasAnyPermission()`, `hasAllPermissions()`, `getPermissionItems()`, `getPermissionData()` и асинхронный `toJSON()`.
 - **Сужение типов геттеров** — уточняет возвращаемые типы всех публичных полей профиля, контактов, подтверждения, статуса, метаданных, источника создания, системного статуса и временных меток внутри проверки `if (item.hasId())`.
@@ -72,6 +73,25 @@ if (user.hasId()) {
 
 ```typescript
 const publicUser = user.getData()
+```
+
+#### `setAvatar`
+
+Загружает и сохраняет файл аватара пользователя через `CmsFile.add(file, group)` (группа по умолчанию `'user:avatar'`) и записывает полученную ссылку или идентификатор в локальный снимок и несохранённые изменения. При замене на новый идентификатор или очистке через `null` автоматически удаляет прежний файл через `CmsFile.remove()`.
+
+**Параметры:**
+- `file?: CmsFileValue | null` — файл аватара (`File`, `Blob`, бинарный буфер, путь/base64 или объект), `null` для удаления аватара или `undefined` для пропуска.
+- `group: string | null = 'user:avatar'` — необязательная логическая группа файла, передаваемая в `CmsFile`.
+
+**Возвращает:** `Promise<this>` — текущий экземпляр `CmsUserItem` для цепочки вызовов.
+
+```typescript
+await user.setAvatar(avatarBlob)
+await user.save()
+
+// Удаление аватара
+await user.setAvatar(null)
+await user.save()
 ```
 
 #### `setData`

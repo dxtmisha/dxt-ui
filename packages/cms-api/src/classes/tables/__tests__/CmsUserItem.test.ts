@@ -15,6 +15,7 @@ import { users } from '../../../media/schema/users'
 import { CmsCreatedOriginItem } from '../CmsCreatedOriginItem'
 import { CmsDbInstance } from '../../CmsDbInstance'
 import { CmsDbQuery } from '../../CmsDbQuery'
+import { CmsFile } from '../../CmsFile'
 import { CmsPassword } from '../../CmsPassword'
 import { CmsPermissionItem } from '../CmsPermissionItem'
 import { CmsRoleItem } from '../CmsRoleItem'
@@ -140,6 +141,7 @@ describe('CmsUserItem', () => {
 
   afterEach(() => {
     vi.useRealTimers()
+    CmsFile.reset()
     CmsPassword.reset()
     ErrorCenter.reset()
     ErrorCenter.setIsConsole(true)
@@ -714,6 +716,94 @@ describe('CmsUserItem', () => {
       expect(user.hasPassword()).toBe(true)
       expect(await user.verifyPassword('ExternalPass!')).toBe(true)
       expect(await user.verifyPassword('OtherPass!')).toBe(false)
+    })
+  })
+
+  describe('Avatar file storage via CmsFile', () => {
+    it('uploads, replaces, clears, and persists user avatars via CmsFile listeners', async () => {
+      const addListener = vi.fn()
+        .mockResolvedValueOnce('/uploads/user:avatar/first.png')
+        .mockResolvedValueOnce('/uploads/user:avatar/second.png')
+        .mockResolvedValueOnce('/uploads/user:avatar/second.png')
+        .mockResolvedValueOnce('/uploads/custom/third.png')
+      const removeListener = vi.fn().mockResolvedValue(true)
+
+      CmsFile.init(addListener, removeListener)
+
+      const user = new CmsUserItem(makeUser({ id: 40, avatar: null }), databaseInstance)
+      const blob = new Blob(['avatar-bytes'], { type: 'image/png' })
+
+      // Initial upload (no previous avatar to remove)
+      expect(await user.setAvatar(blob)).toBe(user)
+      expect(addListener).toHaveBeenNthCalledWith(1, blob, 'user:avatar')
+      expect(removeListener).not.toHaveBeenCalled()
+      expect(user.getAvatar()).toBe('/uploads/user:avatar/first.png')
+
+      // Persist uploaded avatar via save()
+      const updateSpy = vi.spyOn(CmsDbQuery, 'update').mockResolvedValueOnce(
+        makeUser({ id: 40, avatar: '/uploads/user:avatar/first.png' })
+      )
+      await user.save()
+      expect(updateSpy).toHaveBeenCalledWith(
+        mockDb,
+        users,
+        expect.anything(),
+        expect.objectContaining({
+          avatar: '/uploads/user:avatar/first.png'
+        }),
+        CMS_USER_ERROR_GROUP
+      )
+
+      // Replace avatar removes previous stored file
+      await user.setAvatar(new Uint8Array([1, 2, 3]))
+      expect(removeListener).toHaveBeenCalledTimes(1)
+      expect(removeListener).toHaveBeenCalledWith('/uploads/user:avatar/first.png', 'user:avatar')
+      expect(user.getAvatar()).toBe('/uploads/user:avatar/second.png')
+
+      // Overwriting with identical returned path must NOT delete the newly written file
+      await user.setAvatar(new Uint8Array([4, 5, 6]))
+      expect(removeListener).toHaveBeenCalledTimes(1)
+      expect(user.getAvatar()).toBe('/uploads/user:avatar/second.png')
+
+      // Custom group override
+      await user.setAvatar('base64-image', 'custom:avatars')
+      expect(addListener).toHaveBeenNthCalledWith(4, 'base64-image', 'custom:avatars')
+      expect(removeListener).toHaveBeenNthCalledWith(2, '/uploads/user:avatar/second.png', 'custom:avatars')
+      expect(user.getAvatar()).toBe('/uploads/custom/third.png')
+
+      // Clearing avatar via null removes stored file and sets avatar to null
+      await user.setAvatar(null, 'custom:avatars')
+      expect(removeListener).toHaveBeenNthCalledWith(3, '/uploads/custom/third.png', 'custom:avatars')
+      expect(user.getAvatar()).toBeNull()
+
+      // Clearing when already null does not invoke removeListener
+      await user.setAvatar(null)
+      expect(removeListener).toHaveBeenCalledTimes(3)
+      expect(user.getAvatar()).toBeNull()
+    })
+
+    it('handles undefined, empty inputs, unconfigured CmsFile, and upload errors without losing previous avatar', async () => {
+      const user = new CmsUserItem(makeUser({ avatar: '/uploads/existing.png' }), databaseInstance)
+
+      // Unconfigured CmsFile leaves existing avatar untouched
+      await user.setAvatar(new Blob(['img']))
+      expect(user.getAvatar()).toBe('/uploads/existing.png')
+
+      // undefined and empty string are safe no-ops
+      const addListener = vi.fn().mockRejectedValueOnce(new Error('Upload failed'))
+      const removeListener = vi.fn().mockResolvedValue(true)
+      CmsFile.init(addListener, removeListener)
+
+      await user.setAvatar(undefined)
+      await user.setAvatar('')
+      expect(addListener).not.toHaveBeenCalled()
+      expect(removeListener).not.toHaveBeenCalled()
+      expect(user.getAvatar()).toBe('/uploads/existing.png')
+
+      // Failed upload preserves previous avatar and never invokes removeListener
+      await expect(user.setAvatar(new Blob(['img']))).rejects.toThrow('Upload failed')
+      expect(removeListener).not.toHaveBeenCalled()
+      expect(user.getAvatar()).toBe('/uploads/existing.png')
     })
   })
 })

@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-nitro/Functions/initCmsNitro - Khởi tạo lõi CMS cho Nitro'/>
+
+# `initCmsNitro`
+
+Chuẩn hóa tùy chọn plugin CMS cho Nitro và ủy quyền khởi tạo hạ tầng cùng seed cơ sở dữ liệu cho `initCms` từ `@dxtmisha/cms-api`.
+
+## Cách hoạt động
+
+- **Chuẩn hóa tùy chọn**: Ủy quyền chuẩn hóa `connectionString` cho `resolveCmsConnection(connectionString)`, bỏ qua chuỗi rỗng hoặc chỉ chứa khoảng trắng để giữ nguyên cấu hình kết nối mặc định.
+- **Khởi tạo lõi**: Gọi `await initCms(...)` để đăng ký bảng mã lỗi CMS, cấu hình provider (`password`, `file`, `storage`, `auth`, `database`) và seed bất biến các bản ghi mặc định.
+
+**Tham số:**
+- `options?: CmsInitOptions` — Cấu hình khởi tạo CMS tùy chọn.
+
+**Trả về:** `Promise<CmsNitroInitResult>` — Kết quả khởi tạo nguồn tạo, quyền truy cập, vai trò và tài khoản quản trị viên.
+
+## Ví dụ
+
+```typescript
+import { initCmsNitro } from '@dxtmisha/cms-nitro'
+
+const result = await initCmsNitro({
+  connectionString: process.env.DATABASE_URL,
+  auth: {
+    cookieOptions: { secure: false }
+  }
+})
+```

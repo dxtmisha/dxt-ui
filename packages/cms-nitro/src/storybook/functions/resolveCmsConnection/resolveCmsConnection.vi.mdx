@@ -1,0 +1,26 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-nitro/Functions/resolveCmsConnection - Chuẩn hóa chuỗi kết nối'/>
+
+# `resolveCmsConnection`
+
+Chuẩn hóa chuỗi kết nối PostgreSQL thành đối tượng để truyền qua spread vào `CmsInitOptions`.
+
+## Cách hoạt động
+
+- **Cắt khoảng trắng**: Loại bỏ khoảng trắng đầu/cuối cho chuỗi không rỗng và trả về `{ connectionString }`.
+- **Trả về an toàn**: Trả về `{}` khi `connectionString` không được truyền, là `null`, rỗng hoặc chỉ chứa khoảng trắng để tránh ghi đè cấu hình CSDL mặc định.
+
+**Tham số:**
+- `connectionString?: string | null` — Chuỗi kết nối PostgreSQL gốc.
+
+**Trả về:** `Pick<CmsInitOptions, 'connectionString'>` — Đối tượng `{ connectionString }` hoặc `{}`.
+
+## Ví dụ
+
+```typescript
+import { resolveCmsConnection } from '@dxtmisha/cms-nitro'
+
+resolveCmsConnection('  postgres://localhost:5432/cms  ') // { connectionString: 'postgres://localhost:5432/cms' }
+resolveCmsConnection('   ') // {}
+```

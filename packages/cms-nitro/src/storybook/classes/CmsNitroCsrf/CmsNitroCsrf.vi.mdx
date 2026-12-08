@@ -11,7 +11,7 @@ Lớp `CmsNitroCsrf` là bộ **bảo vệ bảo mật HTTP (Security Guard)** d
 - **Bỏ qua phương thức an toàn** — tự động cho phép các phương thức chỉ đọc (`GET`, `HEAD`, `OPTIONS`) qua `isSafeMethod()`.
 - **Xác thực nguồn linh hoạt** — đối chiếu origin của yêu cầu với danh sách cho phép `allowedOrigins` hoặc header `X-Forwarded-Host` / `Host` đích.
 - **Bảo vệ qua metadata trình duyệt** — chặn yêu cầu có `Sec-Fetch-Site: cross-site` khi được bật và từ chối schema không phải HTTP hoặc origin `'null'`.
-- **Lọc theo đường dẫn** — hỗ trợ quy tắc `includePaths` và `excludePaths` bằng tiền tố chuỗi (chuẩn hóa dấu `/` cuối) hoặc `RegExp` (đặt lại `lastIndex`).
+- **Lọc theo đường dẫn** — mặc định bảo vệ các đường dẫn `/api` và hỗ trợ quy tắc `includePaths` (`[]` cho mọi đường dẫn) và `excludePaths` bằng tiền tố chuỗi (chuẩn hóa dấu `/` cuối) hoặc `RegExp` (đặt lại `lastIndex`).
 - **Lỗi chuẩn hóa** — ghi nhận vi phạm vào `ErrorCenter` theo nhóm `CMS_NITRO_ERROR_GROUP` (`'cms-nitro'`) và ném ra HTTP `403` `HTTPError` tương thích `CmsApiErrorResponse`.
 
 ## Phương thức

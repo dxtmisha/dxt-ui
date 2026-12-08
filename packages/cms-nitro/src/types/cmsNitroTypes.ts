@@ -1,4 +1,4 @@
-import type { CmsSeedResult } from '@dxtmisha/cms-api'
+import type { CmsInitOptions, CmsSeedResult } from '@dxtmisha/cms-api'
 import type { NitroModule } from 'nitro/types'
 import type { Plugin } from 'vite'
 
@@ -16,7 +16,7 @@ export interface CmsNitroCsrfOptions {
   allowSameHost?: boolean
   /** Whether to block explicit `Sec-Fetch-Site: cross-site` requests when the origin is not in `allowedOrigins` (defaults to `true`) / Блокировать ли запросы с `Sec-Fetch-Site: cross-site`, если origin не входит в `allowedOrigins` (по умолчанию `true`) */
   checkSecFetchSite?: boolean
-  /** Optional pathnames to protect; when specified, only matching paths are checked / Необязательные пути для защиты; если заданы, проверяются только совпадающие пути */
+  /** Optional pathnames to protect (defaults to `['/api']`; pass `[]` to check all paths) / Необязательные пути для защиты (по умолчанию `['/api']`; передайте `[]` для проверки всех путей) */
   includePaths?: readonly CmsNitroCsrfPathRule[]
   /** Optional pathnames exempt from CSRF validation (e.g. webhooks) / Необязательные пути, исключённые из проверки CSRF (например, вебхуки) */
   excludePaths?: readonly CmsNitroCsrfPathRule[]
@@ -28,20 +28,9 @@ export interface CmsNitroCsrfOptions {
  * Configuration options for initializing the CMS Nitro plugin /
  * Опции конфигурации для инициализации плагина CMS для Nitro
  */
-export interface CmsNitroOptions {
-  /** PostgreSQL connection string / Строка подключения PostgreSQL */
-  connectionString?: string
+export interface CmsNitroOptions extends CmsInitOptions {
   /** Optional CSRF protection setup (`true` for defaults or custom `CmsNitroCsrfOptions`) / Необязательная настройка CSRF-защиты (`true` для параметров по умолчанию или объект `CmsNitroCsrfOptions`) */
   csrf?: boolean | CmsNitroCsrfOptions
-}
-
-/**
- * Configuration options for running the standalone CMS seed utility /
- * Опции конфигурации для запуска автономного заполнения базы данных CMS
- */
-export interface CmsNitroSeedOptions extends CmsNitroOptions {
-  /** Optional cleanup callback invoked after seeding completes / Необязательный обработчик закрытия соединения после завершения заполнения */
-  onClose?: () => Promise<void> | void
 }
 
 /**

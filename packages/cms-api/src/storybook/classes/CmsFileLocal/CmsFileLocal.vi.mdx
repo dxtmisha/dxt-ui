@@ -1,0 +1,77 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsFileLocal - Nhà cung cấp tệp cục bộ'/>
+
+# Lớp CmsFileLocal
+
+Lớp `CmsFileLocal` kế thừa `CmsFileAbstract` để triển khai `CmsFileProvider`, lưu trữ các tệp nhị phân và phương tiện đã tải lên trong **thư mục và tệp cục bộ trên đĩa** qua `node:fs/promises` và `node:path` được tải lười.
+
+## Tính năng chính
+
+- **Không cần gói phụ thuộc ngoài** — nhập động `node:fs/promises` và `node:path` có sẵn của Node.js, giúp `@dxtmisha/cms-api` có thể nhập an toàn ở các môi trường không phải Node.
+- **Ghi tệp nguyên tử & thư mục lồng nhau** — tự động tạo thư mục nhóm/tiền tố và ghi dữ liệu nhị phân nguyên tử qua tệp tạm duy nhất + `rename()`, tự dọn dẹp `.tmp` khi lỗi.
+- **Bảo vệ nghiêm ngặt chống path traversal & cô lập `prefix`** — kiểm tra giới hạn trong `directory`, chặn chuyển hướng POSIX/Windows và byte NUL trong `resolveSafePath()`, đồng thời kế thừa cô lập `prefix` từ `CmsFileAbstract`.
+- **Hỗ trợ `publicUrl`** — ánh xạ khóa đã lưu sang URL công khai qua `publicUrl` (ví dụ `'/uploads'`).
+
+## Thuộc tính và hàm khởi tạo
+
+### Thuộc tính bảo vệ (Protected)
+
+- `protected readonly directory: string` — đường dẫn thư mục gốc đã chuẩn hóa dùng để lưu trữ thư mục và tệp đã tải lên.
+- `protected modulesPromise?: Promise<LocalFileModules>` — promise nhập động đã lưu đệm cho `node:fs/promises` và `node:path`.
+- `protected writeSequence: number` — bộ đếm đơn điệu theo thực thể đảm bảo tên tệp `.tmp` duy nhất khi ghi đồng thời.
+
+### Hàm khởi tạo
+
+#### `new CmsFileLocal`
+
+Khởi tạo nhà cung cấp tệp cục bộ và xác thực `options.directory`.
+
+**Tham số:**
+- `options: CmsFileLocalOptions` — đường dẫn thư mục gốc, `prefix` tùy chọn và `publicUrl` tùy chọn.
+
+**Giá trị trả về:** `CmsFileLocal` — thực thể nhà cung cấp lưu trữ tệp cục bộ đã cấu hình.
+
+```typescript
+import { CmsFileLocal, initCms } from '@dxtmisha/cms-api'
+
+const fileStorage = new CmsFileLocal({
+  directory: './.cms-files',
+  prefix: 'media',
+  publicUrl: '/uploads'
+})
+
+await initCms({
+  file: fileStorage.toInitOptions()
+})
+```
+
+## Phương thức
+
+### Giao diện công khai (Kế thừa từ `CmsFileAbstract`)
+
+- `get(file?: unknown, group?: string | null): Promise<string | undefined>` — phân giải khóa tệp sang URL có `publicUrl` hoặc khóa chuẩn hóa.
+- `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — ghi nguyên tử tệp nhị phân/phương tiện lên đĩa và trả về khóa đã lưu.
+- `remove(file?: unknown, group?: string | null): Promise<boolean>` — xóa tệp khỏi đĩa, bỏ qua `ENOENT` / `ENOTDIR`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — trả về các hàm `{ add, remove, get }` đã ràng buộc cho `CmsFile.init()` hoặc `initCms({ file })`.
+
+### Phương thức bảo vệ (Protected)
+
+- `protected isNotFoundError(error: unknown): boolean` — mở rộng phát hiện lỗi 404 với mã hệ thống tệp Node.js `ENOENT` và `ENOTDIR`.
+- `protected getModules(): Promise<LocalFileModules>` — nhập động và lưu đệm `node:fs/promises` và `node:path` qua `loadSdk()`, xóa đệm khi lỗi.
+- `protected deleteFileRaw(fileKey: string): Promise<void>` — xóa tệp đã phân giải qua `fs.unlink()`, bỏ qua lỗi thiếu tệp.
+- `protected resolveSafePath(path: NodePathModule, relativeKey: string): string` — phân giải khóa tương đối nằm hoàn toàn trong `this.directory`, từ chối byte NUL và path traversal POSIX/Windows.
+- `protected writeFileRaw(fileKey: string, bytes: Uint8Array): Promise<void>` — tạo đệ quy thư mục cha và ghi nguyên tử `bytes` qua `.tmp` + `rename()`.
+
+## Kiểu dữ liệu
+
+### CmsFileLocalOptions
+
+- Kế thừa `CmsFileBaseOptions`.
+- `directory: string` — đường dẫn thư mục gốc để lưu trữ thư mục và tệp đã tải lên (bắt buộc, không rỗng).
+- `prefix?: string` — tiền tố thư mục con tùy chọn để cô lập tệp trong thư mục dùng chung.
+- `publicUrl?: string` — URL gốc công khai tùy chọn dùng cho `get()`.
+
+## Hệ thống kế thừa
+
+- `CmsProviderAbstract` -> `CmsFileAbstract` -> `CmsFileLocal`.

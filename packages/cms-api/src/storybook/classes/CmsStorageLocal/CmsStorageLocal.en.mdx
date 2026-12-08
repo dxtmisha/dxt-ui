@@ -1,0 +1,73 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsStorageLocal - Local Filesystem Storage Provider'/>
+
+# CmsStorageLocal Class
+
+The `CmsStorageLocal` class extends `CmsStorageAbstract` to implement a `CmsStorageProvider` backed by the **local filesystem** (files and folders) using lazy-loaded Node.js `node:fs/promises` and `node:path` modules. Each entry is persisted atomically as a UTF-8 JSON file (`{ value, expiresAt? }`) inside nested folders organized by prefix and logical group.
+
+## Key Features
+
+- **Zero External Dependencies** — uses built-in Node.js `node:fs/promises` and `node:path` loaded lazily via `loadSdk()`, avoiding module-level failures in non-Node runtimes.
+- **Atomic File Writes & Folder Organization** — creates nested directories automatically (`<directory>/<prefix>/g/<group>/<key>.json` or `<directory>/<prefix>/root/<key>.json`) and writes via temporary file + `rename()` to prevent corrupted reads under concurrency.
+- **Strict Path-Traversal Containment** — enforces `resolveSafePath()` containment inside the configured root `directory` in addition to `CmsStorageAbstract` segment encoding.
+- **Safe Clearing** — `clear(group)` removes only that group's folder, `clear()` with a `prefix` removes only the prefix folder, and `clear()` without a `prefix` removes only `g/` and `root/` while preserving unrelated files in `directory`.
+
+## Properties and Constructor
+
+### Protected Properties
+
+- `protected readonly directory: string` — Trimmed root directory path validated via `getRequiredConfigValue()`.
+- `protected modulesPromise?: Promise<LocalStorageModules>` — Cached dynamic import promise for `node:fs/promises` and `node:path` (automatically reset on load failure).
+- `protected writeSequence: number` — Monotonic per-instance counter ensuring unique temporary file names during atomic writes.
+
+### Constructor
+
+#### `new CmsStorageLocal`
+
+Initializes the local filesystem storage provider and validates that `options.directory` is a non-empty string.
+
+**Parameters:**
+- `options: CmsStorageLocalOptions` — Root directory path and optional key prefix.
+
+**Returns:** `CmsStorageLocal` — Configured local filesystem storage provider instance.
+
+```typescript
+import { CmsStorageLocal, initCms } from '@dxtmisha/cms-api'
+
+const storage = new CmsStorageLocal({
+  directory: './.cms-storage',
+  prefix: 'cms-cache'
+})
+
+await initCms({
+  storage: storage.toInitOptions()
+})
+```
+
+## Methods
+
+### Public Interface (Inherited from `CmsStorageAbstract`)
+
+- `get<T = unknown>(key?: unknown, group?: string | null): Promise<T | undefined>` — Reads and parses a non-expired JSON file from disk, lazily deleting expired files.
+- `set<T = unknown>(key: unknown, value: T, ttlMs?: number | null, group?: string | null): Promise<void>` — Atomically serializes and writes a JSON file with optional TTL, creating parent folders recursively.
+- `remove(key?: unknown, group?: string | null): Promise<void>` — Deletes a JSON file by key and optional group, ignoring missing files (`ENOENT` / `ENOTDIR`).
+- `clear(group?: string | null): Promise<void>` — Recursively removes the target group folder, prefix folder, or `g/` and `root/` storage folders.
+- `toInitOptions(): Required<CmsStorageInitOptions>` — Returns bound `{ get, set, remove, clear }` callbacks for `CmsStorage.init()` or `initCms({ storage })`.
+
+### Protected Implementation Methods
+
+- `protected isNotFoundError(error: unknown): boolean` — Extends base missing-resource detection with Node.js `ENOENT` and `ENOTDIR` error codes.
+- `protected getModules(): Promise<LocalStorageModules>` — Lazily imports and caches `node:fs/promises` and `node:path` via `loadSdk()`.
+- `protected clearByPrefix(prefix: string): Promise<void>` — Recursively deletes the folder for `prefix`, or both `g/` and `root/` when `prefix` is empty.
+- `protected deleteRaw(storageKey: string): Promise<void>` — Removes a JSON file via `fs.unlink()`, ignoring missing file errors.
+- `protected readRaw(storageKey: string): Promise<string | undefined>` — Reads a UTF-8 JSON file via `fs.readFile()`, returning `undefined` when missing.
+- `protected resolveSafePath(path: NodePathModule, relativeKey: string): string` — Resolves a storage key or prefix to an absolute path strictly contained inside `directory`.
+- `protected writeRaw(storageKey: string, payload: string): Promise<void>` — Atomically writes `payload` via a unique temporary file and `fs.rename()`, cleaning up the temporary file on failure.
+
+## Types
+
+### CmsStorageLocalOptions
+
+- `directory: string` — Root directory path where storage folders and JSON files are persisted (required, non-empty).
+- `prefix?: string` — Optional subfolder prefix isolating stored entries inside a shared root directory.

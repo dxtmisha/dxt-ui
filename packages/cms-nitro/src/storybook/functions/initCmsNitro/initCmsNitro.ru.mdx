@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-nitro/Functions/initCmsNitro - Инициализация ядра CMS для Nitro'/>
+
+# `initCmsNitro`
+
+Нормализует параметры плагина CMS для Nitro и передаёт инициализацию инфраструктуры и сидинг базы данных в `initCms` из `@dxtmisha/cms-api`.
+
+## Как это работает
+
+- **Нормализация опций**: Передаёт нормализацию `connectionString` в `resolveCmsConnection(connectionString)`, отбрасывая пустые/пробельные строки, чтобы не перезаписывать настройки подключения по умолчанию.
+- **Инициализация ядра**: Вызывает `await initCms(...)` для регистрации описаний ошибок CMS, настройки провайдеров (`password`, `file`, `storage`, `auth`, `database`) и идемпотентного заполнения стандартных записей БД.
+
+**Параметры:**
+- `options?: CmsInitOptions` — необязательная конфигурация инициализации CMS.
+
+**Возвращает:** `Promise<CmsNitroInitResult>` — списки созданных или существующих источников создания, прав доступа, ролей и запись администратора.
+
+## Примеры
+
+```typescript
+import { initCmsNitro } from '@dxtmisha/cms-nitro'
+
+const result = await initCmsNitro({
+  connectionString: process.env.DATABASE_URL,
+  auth: {
+    cookieOptions: { secure: false }
+  }
+})
+```

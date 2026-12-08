@@ -91,8 +91,13 @@ describe('CmsNitroCsrf', () => {
     const cmsEvent = mockEvent('https://cms.example.com/api/cms/auth/login', {
       method: 'POST'
     })
+    const pagePostEvent = mockEvent('https://cms.example.com/submit', {
+      method: 'POST'
+    })
     const globalRegex = /\/api\/webhooks\//g
 
+    expect(CmsNitroCsrf.isValid(pagePostEvent)).toBe(true)
+    expect(CmsNitroCsrf.isValid(pagePostEvent, { includePaths: [] })).toBe(false)
     expect(CmsNitroCsrf.isValid(webhookEvent, { excludePaths: ['/api/webhooks/'] })).toBe(true)
     expect(CmsNitroCsrf.isValid(webhookEvent, { includePaths: ['/api/cms'] })).toBe(true)
     expect(CmsNitroCsrf.isValid(cmsEvent, { includePaths: ['/api/cms/'] })).toBe(false)

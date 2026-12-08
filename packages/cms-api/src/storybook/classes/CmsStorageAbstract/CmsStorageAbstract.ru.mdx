@@ -1,0 +1,178 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsStorageAbstract - Базовый провайдер хранилища (Abstract)'/>
+
+# Класс CmsStorageAbstract
+
+Класс `CmsStorageAbstract` наследуется от `CmsProviderAbstract` и является **абстрактным базовым классом** в `@dxtmisha/cms-api`, реализующим интерфейс `CmsStorageProvider` для адаптеров внешнего key-value хранилища (`CmsStorageCloudflareKv`, `CmsStorageLocal`). Он наследует нормализацию префикса, построение ключей с группами, кодирование сегментов, определение 404 SDK, проверку конфигурации, ленивую загрузку SDK и маршрутизацию `ErrorCenterThrow` от `CmsProviderAbstract`, добавляя JSON-сериализацию с поддержкой TTL и ленивое удаление просроченных записей в группе `CMS_STORAGE_ERROR_GROUP` (`'cms-storage'`).
+
+## Основные возможности
+
+- **Единый контракт `CmsStorageProvider`** — реализует `get`, `set`, `remove`, `clear` и `toInitOptions()`, привязывая все публичные обработчики к контексту экземпляра в конструкторе для прямой передачи экземпляра или его методов в `CmsStorage.init()` и `initCms({ storage })`.
+- **Изоляция ключей и групп без коллизий и path traversal** — разделяет общие (`root/<key>.json`) и групповые (`g/<group>/<key>.json`) записи через `encodeSegment()` (кодирует URI-символы и точечные сегменты `'.'` / `'..'`) и нормализованный `prefix`.
+- **Единый формат JSON TTL** — сохраняет `{ value, expiresAt? }` и лениво удаляет просроченные записи при чтении (`get()`), не прерывая чтение при сбое фоновой очистки.
+- **Централизованная обработка ошибок** — проверяет обязательные настройки через `getRequiredConfigValue()`, оборачивает ошибки отсутствующих опциональных SDK через `loadSdk()` и маршрутизирует сбои сериализации и бэкенда через `ErrorCenterThrow.handle()`.
+
+## Свойства и конструктор
+
+### Защищённые свойства
+
+- `protected readonly errorGroup: string` — имя группы ошибок `ErrorCenter` (`CMS_STORAGE_ERROR_GROUP` / `'cms-storage'`).
+- `protected readonly prefix: string` — *(унаследовано от `CmsProviderAbstract`)* нормализованный префикс ключей для изоляции записей текущего экземпляра провайдера (без крайних/повторяющихся POSIX- и Windows-слэшей, точечных сегментов и NUL-байтов).
+
+### Конструктор
+
+#### `new CmsStorageAbstract`
+
+Инициализирует базовый провайдер хранилища, нормализует `options.prefix` и привязывает `get`, `set`, `remove` и `clear` к контексту экземпляра.
+
+**Параметры:**
+- `options: CmsStorageBaseOptions = {}` — необязательная базовая конфигурация хранилища.
+
+**Возвращает:** `CmsStorageAbstract` — экземпляр базового провайдера хранилища (вызывается через `super(options)` в классах-наследниках).
+
+```typescript
+import { CmsStorageAbstract, type CmsStorageBaseOptions } from '@dxtmisha/cms-api'
+
+export class CustomStorageProvider extends CmsStorageAbstract {
+  constructor(options: CmsStorageBaseOptions = {}) {
+    super(options)
+  }
+
+  protected async readRaw(storageKey: string): Promise<string | undefined> {
+    return undefined
+  }
+
+  protected async writeRaw(storageKey: string, payload: string, ttlMs?: number): Promise<void> {}
+  protected async deleteRaw(storageKey: string): Promise<void> {}
+  protected async clearByPrefix(prefix: string): Promise<void> {}
+}
+```
+
+## Методы
+
+### Публичный интерфейс
+
+#### `get`
+
+Читает и разбирает сохранённое значение по ключу и необязательной группе. Возвращает `undefined`, если ключ некорректен, запись отсутствует, повреждена или её срок действия истёк. Просроченные записи лениво удаляются из внешнего хранилища.
+
+**Параметры:**
+- `key?: unknown` — ключ хранилища (нормализуется через `CmsVerification.normalizeKey()`).
+- `group?: string | null` — необязательная логическая группа хранилища (нормализуется через `CmsVerification.normalizeGroup()`).
+
+**Возвращает:** `Promise<T | undefined>` — сохранённое значение или `undefined`.
+
+```typescript
+const record = await storage.get<{ attempts: number }>('login:admin', 'auth:rate-limit')
+```
+
+#### `set`
+
+Сериализует JSON-совместимое значение с необязательным TTL в миллисекундах и записывает его во внешнее хранилище. Игнорирует пустые и нестроковые ключи, а ошибки сериализации и записи маршрутизирует через `ErrorCenterThrow` с кодом `'write'`.
+
+**Параметры:**
+- `key: unknown` — ключ хранилища.
+- `value: T` — JSON-сериализуемое значение для сохранения.
+- `ttlMs?: number | null` — необязательное время жизни в миллисекундах (неположительные и неконечные значения сохраняются без срока действия).
+- `group?: string | null` — необязательная логическая группа хранилища.
+
+**Возвращает:** `Promise<void>` — завершается после записи значения.
+
+```typescript
+await storage.set('login:admin', { attempts: 1 }, 60_000, 'auth:rate-limit')
+```
+
+#### `remove`
+
+Удаляет сохранённую запись по ключу и необязательной логической группе из внешнего хранилища. Игнорирует пустые и нестроковые ключи.
+
+**Параметры:**
+- `key?: unknown` — ключ хранилища.
+- `group?: string | null` — необязательная логическая группа хранилища.
+
+**Возвращает:** `Promise<void>` — завершается после удаления записи.
+
+```typescript
+await storage.remove('login:admin', 'auth:rate-limit')
+```
+
+#### `clear`
+
+Удаляет все записи указанной группы или все записи в пределах нормализованного `prefix` провайдера, если `group` не задан или пуст.
+
+**Параметры:**
+- `group?: string | null` — необязательная логическая группа для очистки.
+
+**Возвращает:** `Promise<void>` — завершается после очистки подходящих записей.
+
+```typescript
+await storage.clear('auth:rate-limit')
+await storage.clear()
+```
+
+#### `toInitOptions`
+
+Возвращает привязанные обработчики `{ get, set, remove, clear }`, совместимые с `CmsStorage.init()` и `initCms({ storage })`.
+
+**Параметры:** нет.
+
+**Возвращает:** `Required<CmsStorageInitOptions>` — объект с привязанными обработчиками хранилища.
+
+```typescript
+import { CmsStorageLocal, initCms } from '@dxtmisha/cms-api'
+
+const storage = new CmsStorageLocal({ directory: './.cms-storage', prefix: 'cms' })
+
+await initCms({
+  storage: storage.toInitOptions()
+})
+```
+
+### Защищённые абстрактные методы бэкенда
+
+- `protected abstract clearByPrefix(prefix: string): Promise<void>` — удаляет все записи бэкенда, ключи которых начинаются с `prefix`.
+- `protected abstract deleteRaw(storageKey: string): Promise<void>` — удаляет сырую запись по полному сформированному ключу (без ошибки при отсутствии).
+- `protected abstract readRaw(storageKey: string): Promise<string | undefined>` — читает сырую сериализованную UTF-8 строку записи по ключу, возвращая `undefined` при отсутствии.
+- `protected abstract writeRaw(storageKey: string, payload: string, ttlMs?: number): Promise<void>` — записывает сериализованную UTF-8 JSON-строку записи с необязательным нормализованным `ttlMs`.
+
+### Защищённые вспомогательные методы
+
+- `protected parseEntry(raw: string): { expired: boolean, value: unknown }` — безопасно разбирает сырую JSON-строку записи и проверяет конечное числовое поле `expiresAt`.
+- `protected serializeEntry(value: unknown, ttlMs?: number): string` — сериализует `{ value, expiresAt? }` в JSON-строку.
+- `protected toGroupPrefix(group?: string | null): string` — формирует префикс ключей бэкенда для `clear(group)` (возвращает `basePrefix`, если `group` не задан, равен `null` или пуст).
+- `protected toStorageKey(key: string, group?: string | null): string` — формирует полный безопасный ключ бэкенда (`<prefix>/g/<group>/<key>.json` или `<prefix>/root/<key>.json`) через `buildScopedKey()`.
+- *(Унаследованы от `CmsProviderAbstract`)*: `isNotFoundError()`, `getBasePrefix()`, `getRequiredConfigValue()`, `buildScopedKey()`, `encodeSegment()`, `handleError()`, `loadSdk()`, `normalizePrefix()`.
+
+## Типы
+
+### CmsStorageBaseOptions
+
+- Псевдоним `CmsProviderBaseOptions`.
+- `prefix?: string` — необязательный префикс ключей для изоляции записей в общих бакетах или пространствах имён.
+
+### CmsStorageEntry
+
+- `value: unknown` — сохранённое JSON-сериализуемое значение.
+- `expiresAt?: number` — необязательная временная метка истечения в миллисекундах (Unix epoch).
+
+### CmsStorageInitOptions
+
+- `get?: CmsStorageGetListener` — пользовательский обработчик чтения по ключу.
+- `set?: CmsStorageSetListener` — пользовательский обработчик записи по ключу.
+- `remove?: CmsStorageRemoveListener` — пользовательский обработчик удаления по ключу.
+- `clear?: CmsStorageClearListener` — пользовательский обработчик очистки хранилища.
+
+### CmsStorageProvider
+
+- Расширяет `Required<CmsStorageInitOptions>`.
+- `toInitOptions(): Required<CmsStorageInitOptions>` — возвращает привязанные обработчики хранилища.
+
+## Иерархия наследования
+
+`CmsStorageAbstract` наследуется от `CmsProviderAbstract` и служит базовым классом для адаптеров внешнего key-value хранилища CMS:
+
+- `CmsProviderAbstract` — общая нормализация префикса, структура ключей, кодирование сегментов, определение 404 SDK, валидация конфигурации, ленивый загрузчик SDK и интеграция с `ErrorCenterThrow`.
+  - `CmsStorageAbstract` — JSON-конверт с TTL, ленивое удаление истёкших записей, групповые префиксы и контракт `CmsStorageProvider`.
+    - `CmsStorageCloudflareKv` — адаптер Cloudflare Workers KV через REST API SDK `cloudflare` или привязку Workers `KVNamespace`.
+    - `CmsStorageLocal` — локальный файловый KV-адаптер на базе `node:fs/promises` и `node:path`.

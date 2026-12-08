@@ -7,7 +7,9 @@ import { cmsUiNitroVitePlugin } from '@dxtmisha/cms-nitro'
 export default defineConfig(() => ({
   plugins: [
     vue(),
-    cmsUiNitroVitePlugin(),
+    cmsUiNitroVitePlugin({
+      plugin: false
+    }),
     nitro({
       serverDir: './server'
     })

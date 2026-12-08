@@ -2,9 +2,10 @@ import process from 'node:process'
 import { definePlugin } from 'nitro'
 import { useRuntimeConfig } from 'nitro/runtime-config'
 import type { NitroAppPlugin } from 'nitro/types'
-import { isObjectNotArray, isString } from '@dxtmisha/functional-basic'
+import { isObjectNotArray } from '@dxtmisha/functional-basic'
 
 import { initPluginCms } from './initPluginCms'
+import { resolveCmsConnection } from './resolveCmsConnection'
 
 /**
  * Creates a Nitro runtime plugin that initializes the CMS database, seeds default records,
@@ -18,12 +19,10 @@ export function createCmsPlugin(): NitroAppPlugin {
   return definePlugin(async (nitroApp) => {
     const rawCmsConfig = useRuntimeConfig().cms
     const cmsConfig = isObjectNotArray(rawCmsConfig) ? rawCmsConfig : undefined
-    const connectionString = isString(cmsConfig?.connectionString) && cmsConfig.connectionString.trim().length > 0
-      ? cmsConfig.connectionString
-      : process.env.DATABASE_URL
 
     await initPluginCms(nitroApp, {
-      connectionString,
+      connectionString: process.env.DATABASE_URL,
+      ...resolveCmsConnection(cmsConfig?.connectionString),
       csrf: cmsConfig?.csrf
     })
   })

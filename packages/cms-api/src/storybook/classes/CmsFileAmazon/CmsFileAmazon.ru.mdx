@@ -1,0 +1,79 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsFileAmazon - Файловый провайдер Amazon S3'/>
+
+# Класс CmsFileAmazon
+
+Класс `CmsFileAmazon` наследуется от `CmsFileAbstract` и реализует `CmsFileProvider` поверх **Amazon S3** (и S3-совместимых объектных хранилищ) с использованием опциональной peer-зависимости `@aws-sdk/client-s3`.
+
+## Основные возможности
+
+- **Интеграция с AWS SDK v3** — лениво импортирует `@aws-sdk/client-s3`, загружает бинарные файлы через `PutObjectCommand` с определённым MIME `ContentType` и удаляет объекты через `DeleteObjectCommand`.
+- **Единый ленивый клиент** — принимает готовый `client` или `clientConfig`, безопасно создавая один общий `S3Client` даже при конкурентных вызовах и сбрасывая кэш промиса SDK при ошибке загрузки.
+- **Поддержка `publicUrl`, изоляции `prefix` и 404** — наследует строгий контроль `prefix`, нормализацию RFC 2397 data URL и `publicUrl` от `CmsFileAbstract`, игнорируя `404` / `NoSuchKey` / `NotFound` при удалении.
+
+## Свойства и конструктор
+
+### Защищённые свойства
+
+- `protected readonly bucket: string` — очищенное имя целевого бакета S3.
+- `protected readonly clientConfig?: S3ClientConfig` — необязательные настройки `S3ClientConfig` AWS SDK v3 для ленивой инициализации.
+- `protected client?: S3Client` — кэшированный экземпляр `S3Client`.
+- `protected sdkPromise?: Promise<AwsSdkS3Module>` — кэшированный промис динамического импорта `@aws-sdk/client-s3`.
+
+### Конструктор
+
+#### `new CmsFileAmazon`
+
+Инициализирует файловый провайдер Amazon S3 и проверяет `options.bucket`.
+
+**Параметры:**
+- `options: CmsFileAmazonOptions` — целевой бакет S3, необязательные `prefix`/`publicUrl` и необязательные `client` или `clientConfig`.
+
+**Возвращает:** `CmsFileAmazon` — настроенный экземпляр файлового провайдера S3.
+
+```typescript
+import { CmsFileAmazon, initCms } from '@dxtmisha/cms-api'
+
+const fileStorage = new CmsFileAmazon({
+  bucket: process.env.AWS_S3_BUCKET!,
+  prefix: 'media',
+  publicUrl: process.env.CDN_URL,
+  clientConfig: { region: process.env.AWS_REGION }
+})
+
+await initCms({
+  file: fileStorage.toInitOptions()
+})
+```
+
+## Методы
+
+### Публичный интерфейс (унаследован от `CmsFileAbstract`)
+
+- `get(file?: unknown, group?: string | null): Promise<string | undefined>` — преобразует ключ файла в публичный URL или нормализованный ключ.
+- `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — нормализует и загружает бинарный файл в S3, возвращая его ключ.
+- `remove(file?: unknown, group?: string | null): Promise<boolean>` — удаляет объект из S3, игнорируя `404` / `NoSuchKey` / `NotFound`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — возвращает привязанные обработчики `{ add, remove, get }` для `CmsFile.init()` или `initCms({ file })`.
+
+### Защищённые методы
+
+- `protected getClient(): Promise<S3Client>` — возвращает переданный `S3Client` или лениво создаёт единый экземпляр из `clientConfig`.
+- `protected getSdk(): Promise<AwsSdkS3Module>` — лениво импортирует `@aws-sdk/client-s3` через `loadSdk()`, кэшируя модуль и очищая кэш при ошибке.
+- `protected deleteFileRaw(fileKey: string): Promise<void>` — отправляет `DeleteObjectCommand` для `fileKey`, игнорируя ответы `isNotFoundError()`.
+- `protected writeFileRaw(fileKey: string, bytes: Uint8Array, contentType: string): Promise<void>` — отправляет `PutObjectCommand` с `Bucket`, `Key`, `Body` и `ContentType`.
+
+## Типы
+
+### CmsFileAmazonOptions
+
+- Расширяет `CmsFileBaseOptions`.
+- `bucket: string` — имя целевого бакета S3 (обязательное, непустое).
+- `prefix?: string` — необязательный префикс ключей для изоляции файлов в общих бакетах.
+- `publicUrl?: string` — необязательный публичный базовый URL для `get()`.
+- `client?: S3Client` — необязательный готовый `S3Client`.
+- `clientConfig?: S3ClientConfig` — необязательные параметры `S3ClientConfig` для ленивой инициализации.
+
+## Иерархия наследования
+
+- `CmsProviderAbstract` -> `CmsFileAbstract` -> `CmsFileAmazon` -> `CmsFileCloudflareR2`.

@@ -1,0 +1,66 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsFileCloudflareR2 - Файловый провайдер Cloudflare R2'/>
+
+# Класс CmsFileCloudflareR2
+
+Класс `CmsFileCloudflareR2` наследуется от `CmsFileAmazon` и предоставляет готовый адаптер файлового хранилища для **Cloudflare R2** на базе `@aws-sdk/client-s3` с автоматическим вычислением проверенного R2 endpoint (`https://<accountId>.r2.cloudflarestorage.com`) и регионом `'auto'`.
+
+## Основные возможности
+
+- **Автонастройка R2 endpoint и региона** — валидирует `accountId` по `^[a-zA-Z0-9-]+$` (защита от инъекции хоста), автоматически формирует R2 endpoint и задаёт `region: 'auto'`.
+- **Удобная передача ключей** — обрезает пробелы и применяет непустые `accessKeyId` / `secretAccessKey`, отдавая приоритет `clientConfig.credentials`, пользовательскому `clientConfig.endpoint` или готовому `client`.
+- **Полная совместимость с `CmsFileAbstract` и `CmsFileAmazon`** — загружает бинарные файлы с MIME-типами, обеспечивает изоляцию `prefix`, поддерживает `publicUrl` и `toInitOptions()`.
+
+## Конструктор
+
+### `new CmsFileCloudflareR2`
+
+Инициализирует файловый провайдер Cloudflare R2, формирует S3-совместимую конфигурацию `clientConfig` и валидирует `options.bucket` и `accountId` (если не переданы `client` или `clientConfig.endpoint`).
+
+**Параметры:**
+- `options: CmsFileCloudflareR2Options` — целевой бакет R2, `accountId` (или `clientConfig.endpoint` / `client`), необязательные ключи доступа, `prefix` и `publicUrl`.
+
+**Возвращает:** `CmsFileCloudflareR2` — настроенный экземпляр файлового провайдера Cloudflare R2.
+
+```typescript
+import { CmsFileCloudflareR2, initCms } from '@dxtmisha/cms-api'
+
+const fileStorage = new CmsFileCloudflareR2({
+  bucket: process.env.R2_BUCKET!,
+  accountId: process.env.CLOUDFLARE_ACCOUNT_ID!,
+  accessKeyId: process.env.R2_ACCESS_KEY_ID,
+  secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
+  publicUrl: process.env.R2_PUBLIC_URL
+})
+
+await initCms({
+  file: fileStorage.toInitOptions()
+})
+```
+
+## Методы
+
+### Публичный интерфейс (унаследован от `CmsFileAbstract` / `CmsFileAmazon`)
+
+- `get(file?: unknown, group?: string | null): Promise<string | undefined>` — преобразует ключ файла в публичный URL или нормализованный ключ.
+- `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — нормализует и загружает бинарный файл в Cloudflare R2, возвращая его ключ.
+- `remove(file?: unknown, group?: string | null): Promise<boolean>` — удаляет объект из Cloudflare R2, игнорируя `404` / `NoSuchKey` / `NotFound`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — возвращает привязанные обработчики `{ add, remove, get }` для `CmsFile.init()` или `initCms({ file })`.
+
+### Защищённые статические методы
+
+- `protected static resolveClientConfig(options: CmsFileCloudflareR2Options): S3ClientConfig` — формирует S3-совместимую конфигурацию `clientConfig` для Cloudflare R2 без мутации входных данных, проверяя `accountId` и вычисляя `endpoint`, `region` и `credentials`.
+
+## Типы
+
+### CmsFileCloudflareR2Options
+
+- Расширяет `CmsFileAmazonOptions` (`bucket`, `prefix?`, `publicUrl?`, `client?`, `clientConfig?`).
+- `accountId?: string` — идентификатор аккаунта Cloudflare для формирования `https://<accountId>.r2.cloudflarestorage.com`.
+- `accessKeyId?: string` — необязательный идентификатор ключа доступа R2.
+- `secretAccessKey?: string` — необязательный секретный ключ доступа R2.
+
+## Иерархия наследования
+
+- `CmsProviderAbstract` -> `CmsFileAbstract` -> `CmsFileAmazon` -> `CmsFileCloudflareR2`.

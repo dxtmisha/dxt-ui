@@ -1,0 +1,92 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsStorageCloudflareKv - Nhà cung cấp Cloudflare Workers KV'/>
+
+# Lớp CmsStorageCloudflareKv
+
+Lớp `CmsStorageCloudflareKv` kế thừa `CmsStorageAbstract` để triển khai `CmsStorageProvider` trên **Cloudflare Workers KV**, hỗ trợ cả REST API qua SDK tùy chọn chính thức `cloudflare` lẫn binding `KVNamespace` trực tiếp trong Cloudflare Workers.
+
+## Tính năng chính
+
+- **Hai chế độ (REST API & Workers Binding)** — chạy trên máy chủ Node.js qua SDK `cloudflare` (`accountId`, `namespaceId`, `apiToken`) và trực tiếp bên trong Cloudflare Workers qua `namespace` (`KVNamespace`); chế độ binding được ưu tiên.
+- **Hỗ trợ TTL dưới 1 phút & TTL gốc** — gửi `expiration_ttl` / `expirationTtl` gốc khi `Math.ceil(ttlMs / 1000) >= 60` giây và lưu chính xác `expiresAt` (mili giây) trong JSON cho TTL ngắn hơn.
+- **Xóa hàng loạt phân trang & đồng thời giới hạn** — dùng `keys.list` + `bulkDelete` (tối đa `10.000` khóa/lô và báo lỗi `unsuccessful_keys` qua `ErrorCenterThrow`) ở chế độ SDK, hoặc phân trang `list` + xóa theo nhóm giới hạn (`50` khóa/đợt) trên `KVNamespace`.
+- **Client khởi tạo lười dùng chung** — tạo an toàn duy nhất một thực thể SDK `Cloudflare` ngay cả khi nhiều lời gọi REST API đầu tiên chạy đồng thời.
+
+## Thuộc tính và hàm khởi tạo
+
+### Thuộc tính bảo vệ (Protected)
+
+- `protected readonly namespace?: CmsStorageCloudflareKvNamespace` — binding `KVNamespace` tùy chọn của Cloudflare Workers.
+- `protected readonly accountId: string` — ID tài khoản Cloudflare đã loại bỏ khoảng trắng (bắt buộc ở chế độ REST API).
+- `protected readonly namespaceId: string` — ID namespace KV đã loại bỏ khoảng trắng (bắt buộc ở chế độ REST API).
+- `protected readonly apiToken?: string` — API token Cloudflare tùy chọn dùng khi khởi tạo lười `Cloudflare`.
+- `protected readonly clientOptions?: ClientOptions` — cấu hình client SDK `Cloudflare` tùy chọn.
+- `protected client?: Cloudflare` — thực thể client SDK `Cloudflare` được lưu đệm.
+
+### Hàm khởi tạo
+
+#### `new CmsStorageCloudflareKv`
+
+Khởi tạo nhà cung cấp lưu trữ Cloudflare Workers KV. Xác thực `accountId` và `namespaceId` không rỗng qua `getRequiredConfigValue()` khi không truyền `options.namespace`.
+
+**Tham số:**
+- `options: CmsStorageCloudflareKvOptions` — cấu hình binding KV hoặc REST API Cloudflare.
+
+**Giá trị trả về:** `CmsStorageCloudflareKv` — thực thể nhà cung cấp lưu trữ Cloudflare KV đã cấu hình.
+
+```typescript
+import { CmsStorageCloudflareKv, initCms } from '@dxtmisha/cms-api'
+
+// Chế độ REST API (Node.js)
+const storage = new CmsStorageCloudflareKv({
+  accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
+  namespaceId: process.env.CLOUDFLARE_KV_NAMESPACE_ID,
+  apiToken: process.env.CLOUDFLARE_API_TOKEN,
+  prefix: 'cms-storage'
+})
+
+await initCms({
+  storage: storage.toInitOptions()
+})
+```
+
+## Phương thức
+
+### Giao diện công khai (Kế thừa từ `CmsStorageAbstract`)
+
+- `get<T = unknown>(key?: unknown, group?: string | null): Promise<T | undefined>` — đọc và giải mã mục JSON chưa hết hạn từ Cloudflare KV, xóa lười các mục quá hạn.
+- `set<T = unknown>(key: unknown, value: T, ttlMs?: number | null, group?: string | null): Promise<void>` — tuần tự hóa và lưu mục JSON kèm TTL gốc khi >= `60` giây và kiểm soát `expiresAt` trong JSON.
+- `remove(key?: unknown, group?: string | null): Promise<void>` — xóa mục KV theo khóa và nhóm tùy chọn, bỏ qua phản hồi `404`.
+- `clear(group?: string | null): Promise<void>` — liệt kê và xóa toàn bộ khóa KV khớp tiền tố nhóm hoặc tiền tố nhà cung cấp.
+- `toInitOptions(): Required<CmsStorageInitOptions>` — trả về các hàm `{ get, set, remove, clear }` đã ràng buộc cho `CmsStorage.init()` hoặc `initCms({ storage })`.
+
+### Phương thức triển khai bảo vệ (Protected)
+
+- `protected getClient(): Promise<Cloudflare>` — trả về client SDK `Cloudflare` đã cấu hình, nhập động `cloudflare` và tạo một thực thể dùng chung duy nhất khi chưa có.
+- `protected clearBindingByPrefix(namespace: CmsStorageCloudflareKvNamespace, prefix: string): Promise<void>` — phân trang `namespace.list()` và xóa các khóa khớp theo từng nhóm đồng thời giới hạn (`50`).
+- `protected clearByPrefix(prefix: string): Promise<void>` — ủy quyền sang `clearBindingByPrefix()` ở chế độ binding hoặc duyệt `keys.list()` và gọi `bulkDelete()` theo lô `10.000` khóa ở chế độ REST API.
+- `protected deleteRaw(storageKey: string): Promise<void>` — xóa khóa qua `namespace.delete()` hoặc `values.delete()`, bỏ qua `404`.
+- `protected deleteRestBatch(client: Cloudflare, batch: string[]): Promise<void>` — thực thi `bulkDelete()` cho một lô khóa và ném lỗi nếu `unsuccessful_keys` không rỗng.
+- `protected readRaw(storageKey: string): Promise<string | undefined>` — đọc chuỗi JSON UTF-8 qua `namespace.get(key, 'text')` hoặc `values.get()`, trả về `undefined` khi không tồn tại (`null` / `404`).
+- `protected resolveNativeTtlSeconds(ttlMs?: number): number | undefined` — chuyển đổi TTL mili giây sang giây gốc (`>= 60`) hoặc trả về `undefined` cho giá trị ngắn/không dương/không hữu hạn.
+- `protected writeRaw(storageKey: string, payload: string, ttlMs?: number): Promise<void>` — ghi chuỗi JSON đã tuần tự hóa qua `namespace.put()` hoặc `values.update()` với TTL gốc tùy chọn.
+
+## Kiểu dữ liệu
+
+### CmsStorageCloudflareKvOptions
+
+- `accountId?: string` — ID tài khoản Cloudflare (bắt buộc khi không truyền `namespace`).
+- `namespaceId?: string` — ID namespace Cloudflare KV (bắt buộc khi không truyền `namespace`).
+- `apiToken?: string` — API token Cloudflare tùy chọn để khởi tạo lười client SDK.
+- `client?: Cloudflare` — thực thể client SDK `Cloudflare` cấu hình sẵn (tùy chọn).
+- `clientOptions?: ClientOptions` — tùy chọn `ClientOptions` khi tạo client SDK `Cloudflare`.
+- `namespace?: CmsStorageCloudflareKvNamespace` — binding `KVNamespace` của Cloudflare Workers (ưu tiên hơn chế độ REST API).
+- `prefix?: string` — tiền tố khóa tùy chọn để cô lập dữ liệu.
+
+### CmsStorageCloudflareKvNamespace
+
+- `get(key: string, type?: 'text'): Promise<string | null>` — đọc giá trị văn bản UTF-8 theo khóa.
+- `put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>` — ghi giá trị với `expirationTtl` tùy chọn (giây).
+- `delete(key: string): Promise<void>` — xóa khóa khỏi namespace.
+- `list(options?: { prefix?: string, cursor?: string, limit?: number }): Promise<{ keys: Array<{ name: string }>, list_complete: boolean, cursor?: string }>` — liệt kê khóa theo tiền tố và con trỏ tùy chọn.

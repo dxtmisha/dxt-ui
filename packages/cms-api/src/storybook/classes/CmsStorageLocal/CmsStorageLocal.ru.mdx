@@ -1,0 +1,73 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsStorageLocal - Провайдер локального файлового хранилища'/>
+
+# Класс CmsStorageLocal
+
+Класс `CmsStorageLocal` наследуется от `CmsStorageAbstract` и реализует `CmsStorageProvider` поверх **локальной файловой системы** (файлы и папки) с ленивой загрузкой встроенных модулей Node.js `node:fs/promises` и `node:path`. Каждая запись атомарно сохраняется в виде UTF-8 JSON-файла (`{ value, expiresAt? }`) внутри вложенных папок по префиксу и логической группе.
+
+## Основные возможности
+
+- **Без внешних зависимостей** — использует встроенные модули Node.js `node:fs/promises` и `node:path` с ленивым импортом через `loadSdk()`, не ломая загрузку пакета в не-Node средах.
+- **Атомарная запись и структура папок** — автоматически создаёт вложенные папки (`<directory>/<prefix>/g/<group>/<key>.json` или `<directory>/<prefix>/root/<key>.json`) и записывает через временный файл + `rename()`, предотвращая чтение повреждённого JSON при конкурентных запросах.
+- **Строгая защита от path traversal** — дополнительно проверяет через `resolveSafePath()`, что любой итоговый путь строго находится внутри заданной корневой `directory`.
+- **Безопасная очистка** — `clear(group)` удаляет только папку группы, `clear()` с `prefix` удаляет только папку префикса, а `clear()` без `prefix` удаляет только папки `g/` и `root/`, не затрагивая посторонние файлы в `directory`.
+
+## Свойства и конструктор
+
+### Защищённые свойства
+
+- `protected readonly directory: string` — очищенный корневой путь к директории хранения, проверенный через `getRequiredConfigValue()`.
+- `protected modulesPromise?: Promise<LocalStorageModules>` — кэшированный промис динамического импорта `node:fs/promises` и `node:path` (автоматически сбрасывается при ошибке загрузки).
+- `protected writeSequence: number` — монотонный счётчик экземпляра для уникальности временных файлов при атомарной записи.
+
+### Конструктор
+
+#### `new CmsStorageLocal`
+
+Инициализирует провайдер локального файлового хранилища и проверяет, что `options.directory` является непустой строкой.
+
+**Параметры:**
+- `options: CmsStorageLocalOptions` — путь к корневой директории и необязательный префикс ключей.
+
+**Возвращает:** `CmsStorageLocal` — настроенный экземпляр провайдера локального хранилища.
+
+```typescript
+import { CmsStorageLocal, initCms } from '@dxtmisha/cms-api'
+
+const storage = new CmsStorageLocal({
+  directory: './.cms-storage',
+  prefix: 'cms-cache'
+})
+
+await initCms({
+  storage: storage.toInitOptions()
+})
+```
+
+## Методы
+
+### Публичный интерфейс (унаследован от `CmsStorageAbstract`)
+
+- `get<T = unknown>(key?: unknown, group?: string | null): Promise<T | undefined>` — читает и разбирает неистёкший JSON-файл с диска, лениво удаляя просроченные файлы.
+- `set<T = unknown>(key: unknown, value: T, ttlMs?: number | null, group?: string | null): Promise<void>` — атомарно сериализует и записывает JSON-файл с необязательным TTL, рекурсивно создавая родительские папки.
+- `remove(key?: unknown, group?: string | null): Promise<void>` — удаляет JSON-файл по ключу и необязательной группе, игнорируя отсутствие файла (`ENOENT` / `ENOTDIR`).
+- `clear(group?: string | null): Promise<void>` — рекурсивно удаляет папку указанной группы, папку префикса или папки хранилища `g/` и `root/`.
+- `toInitOptions(): Required<CmsStorageInitOptions>` — возвращает привязанные обработчики `{ get, set, remove, clear }` для `CmsStorage.init()` или `initCms({ storage })`.
+
+### Защищённые методы реализации
+
+- `protected isNotFoundError(error: unknown): boolean` — дополняет базовую проверку отсутствующего ресурса кодами Node.js `ENOENT` и `ENOTDIR`.
+- `protected getModules(): Promise<LocalStorageModules>` — лениво импортирует и кэширует `node:fs/promises` и `node:path` через `loadSdk()`.
+- `protected clearByPrefix(prefix: string): Promise<void>` — рекурсивно удаляет папку для `prefix` либо обе папки `g/` и `root/` при пустом `prefix`.
+- `protected deleteRaw(storageKey: string): Promise<void>` — удаляет JSON-файл через `fs.unlink()`, игнорируя ошибку отсутствия файла.
+- `protected readRaw(storageKey: string): Promise<string | undefined>` — читает UTF-8 JSON-файл через `fs.readFile()`, возвращая `undefined` при отсутствии.
+- `protected resolveSafePath(path: NodePathModule, relativeKey: string): string` — преобразует ключ или префикс в абсолютный путь, строго ограниченный директорией `directory`.
+- `protected writeRaw(storageKey: string, payload: string): Promise<void>` — атомарно записывает `payload` через уникальный временный файл и `fs.rename()`, удаляя временный файл при ошибке.
+
+## Типы
+
+### CmsStorageLocalOptions
+
+- `directory: string` — корневой путь к директории на диске для хранения папок и JSON-файлов (обязательный, непустой).
+- `prefix?: string` — необязательный префикс подпапок для изоляции записей внутри общей корневой директории.

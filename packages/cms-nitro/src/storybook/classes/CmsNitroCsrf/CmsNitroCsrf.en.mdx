@@ -11,7 +11,7 @@ The `CmsNitroCsrf` class is a static **HTTP Security Guard** in `@dxtmisha/cms-n
 - **Safe Method Bypass** — automatically allows read-only methods (`GET`, `HEAD`, `OPTIONS`) via `isSafeMethod()`.
 - **Flexible Origin Validation** — validates incoming requests against an explicit `allowedOrigins` whitelist or the target `X-Forwarded-Host` / `Host` header.
 - **Browser Metadata Protection** — blocks `Sec-Fetch-Site: cross-site` requests when enabled and rejects non-HTTP schemes or `'null'` origins.
-- **Path Filtering** — supports `includePaths` and `excludePaths` rules using prefix strings (trailing slashes normalized) or `RegExp` patterns (with stateful `lastIndex` reset).
+- **Path Filtering** — protects `/api` routes by default and supports `includePaths` (`[]` for all routes) and `excludePaths` rules using prefix strings (trailing slashes normalized) or `RegExp` patterns (with stateful `lastIndex` reset).
 - **Standardized Errors** — logs violations to `ErrorCenter` under `CMS_NITRO_ERROR_GROUP` (`'cms-nitro'`) and throws an HTTP `403` `HTTPError` compatible with `CmsApiErrorResponse`.
 
 ## Methods

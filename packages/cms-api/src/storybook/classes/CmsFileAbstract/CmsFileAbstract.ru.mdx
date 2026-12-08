@@ -1,0 +1,154 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsFileAbstract - Базовый провайдер файлов (Abstract)'/>
+
+# Класс CmsFileAbstract
+
+Класс `CmsFileAbstract` наследуется от `CmsProviderAbstract` и является **абстрактным базовым классом** в `@dxtmisha/cms-api`, реализующим интерфейс `CmsFileProvider` для адаптеров файлового и медиа-хранилища (`CmsFileLocal`, `CmsFileAmazon`, `CmsFileCloudflareR2`, `CmsFileGoogle`). Он наследует нормализацию префикса, построение ключей с группами, кодирование сегментов, определение 404 SDK, проверку конфигурации, ленивую загрузку SDK и маршрутизацию `ErrorCenterThrow` от `CmsProviderAbstract`, добавляя нормализацию `CmsFileValue` (`File`, `Blob`, `ArrayBuffer`, `ArrayBufferView`, data URL стандарта RFC 2397, строки, объекты-дескрипторы), генерацию уникальных ключей, строгую изоляцию `prefix` и формирование `publicUrl` в группе `CMS_FILE_ERROR_GROUP` (`'cms-file'`).
+
+## Основные возможности
+
+- **Единый контракт `CmsFileProvider`** — реализует `get`, `add`, `remove` и `toInitOptions()`, привязывая обработчики в конструкторе для прямой передачи в `CmsFile.init()` или `initCms({ file })`.
+- **Универсальная нормализация бинарных данных** — преобразует `File`, `Blob`, `ArrayBuffer`, срезы `ArrayBufferView`, data URL стандарта RFC 2397 (Base64, MIME-параметры, UTF-8), строки, объекты-дескрипторы и JSON-объекты в `{ bytes, contentType, extension }`.
+- **Строгая изоляция префикса и `publicUrl`** — разделяет файлы по `prefix` и `group` (`g/<group>/<timestamp>-<uuid>.<ext>` или `root/<timestamp>-<uuid>.<ext>`), блокирует ключи чужих префиксов и POSIX/Windows path traversal в `get()`/`remove()`, сохраняет внешние URL в `get()` и игнорирует их в `remove()`.
+- **Централизованная обработка ошибок** — проверяет обязательные настройки через `getRequiredConfigValue()`, загружает опциональные SDK через `loadSdk()` и маршрутизирует сбои через `ErrorCenterThrow.handle()`.
+
+## Свойства и конструктор
+
+### Защищённые свойства
+
+- `protected readonly errorGroup: string` — имя группы ошибок `ErrorCenter` (`CMS_FILE_ERROR_GROUP` / `'cms-file'`).
+- `protected readonly publicUrl: string` — нормализованный необязательный публичный базовый URL без завершающих слэшей.
+- `protected fileSequence: number` — монотонный счётчик экземпляра, гарантирующий уникальность имён при отсутствии `crypto.randomUUID`.
+
+### Конструктор
+
+#### `new CmsFileAbstract`
+
+Инициализирует базовый файловый провайдер, нормализует `options.prefix` и `options.publicUrl` и привязывает `get`, `add` и `remove` к контексту экземпляра.
+
+**Параметры:**
+- `options: CmsFileBaseOptions = {}` — необязательная базовая конфигурация файлового хранилища.
+
+**Возвращает:** `CmsFileAbstract` — экземпляр базового файлового провайдера (вызывается через `super(options)` в наследниках).
+
+```typescript
+import { CmsFileAbstract, type CmsFileBaseOptions } from '@dxtmisha/cms-api'
+
+export class CustomFileProvider extends CmsFileAbstract {
+  constructor(options: CmsFileBaseOptions = {}) {
+    super(options)
+  }
+
+  protected async writeFileRaw(fileKey: string, bytes: Uint8Array, contentType: string): Promise<void> {}
+  protected async deleteFileRaw(fileKey: string): Promise<void> {}
+}
+```
+
+## Методы
+
+### Публичный интерфейс
+
+#### `get`
+
+Преобразует ключ сохранённого файла, совпадающий `publicUrl` или имя файла в пределах группы в публичный URL (при заданном `publicUrl`) или нормализованный ключ хранилища. Внешние HTTP(S) URL возвращаются без изменений; для пустых, некорректных, небезопасных или выходящих за `prefix` ссылок возвращается `undefined`.
+
+**Параметры:**
+- `file?: unknown` — идентификатор файла, ключ хранилища или URL.
+- `group?: string | null` — необязательная логическая группа файла (например, `'user:avatar'`).
+
+**Возвращает:** `Promise<string | undefined>` — итоговый публичный URL/ключ или `undefined`.
+
+```typescript
+const avatarUrl = await fileProvider.get(storedKey, 'user:avatar')
+```
+
+#### `add`
+
+Нормализует любое поддерживаемое значение `CmsFileValue` и загружает его в целевое хранилище, возвращая безопасный ключ сохранённого файла. Возвращает `undefined`, если `file` равен `null`, `undefined` или `''`.
+
+**Параметры:**
+- `file?: CmsFileValue | null` — бинарные данные файла (`File`, `Blob`, `ArrayBuffer`, `ArrayBufferView`, строка/data URL или объект-дескриптор).
+- `group?: string | null` — необязательная логическая группа файла (например, `'user:avatar'`).
+
+**Возвращает:** `Promise<string | undefined>` — ключ сохранённого файла или `undefined`.
+
+```typescript
+const storedKey = await fileProvider.add(avatarFile, 'user:avatar')
+```
+
+#### `remove`
+
+Удаляет сохранённый файл по его ключу, совпадающему `publicUrl` или имени файла в пределах группы. Возвращает `false` без выброса ошибки для пустых, некорректных, чужих (вне `prefix`), небезопасных или сторонних внешних URL.
+
+**Параметры:**
+- `file?: unknown` — идентификатор файла, ключ хранилища или публичный URL.
+- `group?: string | null` — необязательная логическая группа файла (например, `'user:avatar'`).
+
+**Возвращает:** `Promise<boolean>` — `true`, если удаление выполнено, иначе `false`.
+
+```typescript
+await fileProvider.remove(storedKey, 'user:avatar')
+```
+
+#### `toInitOptions`
+
+Возвращает привязанные обработчики `{ add, remove, get }`, совместимые с `CmsFile.init()` и `initCms({ file })`.
+
+**Параметры:** нет.
+
+**Возвращает:** `Required<CmsFileInitOptions>` — объект с привязанными обработчиками файлового хранилища.
+
+```typescript
+import { CmsFileLocal, initCms } from '@dxtmisha/cms-api'
+
+const file = new CmsFileLocal({ directory: './public/uploads', prefix: 'media', publicUrl: '/uploads' })
+
+await initCms({
+  file: file.toInitOptions()
+})
+```
+
+### Защищённые абстрактные методы бэкенда
+
+- `protected abstract deleteFileRaw(fileKey: string): Promise<void>` — удаляет файл по полному ключу (без ошибки при отсутствии).
+- `protected abstract writeFileRaw(fileKey: string, bytes: Uint8Array, contentType: string): Promise<void>` — загружает бинарные данные файла с MIME-типом `contentType`.
+
+### Защищённые вспомогательные методы
+
+- `protected buildFileKey(group: string | undefined, extension: string): string` — формирует уникальный безопасный ключ хранилища (`<prefix>/g/<group>/<ts>-<uuid><ext>` или `<prefix>/root/<ts>-<uuid><ext>`).
+- `protected decodeBase64(encoded: string): Uint8Array` — изоморфно декодирует Base64-строку в байты через `globalThis.atob`.
+- `protected extractExtension(fileName?: unknown, contentType?: unknown): string` — извлекает безопасное расширение в нижнем регистре (с точкой) из имени файла или MIME-типа.
+- `protected normalizeFilePayload(file: CmsFileValue): Promise<CmsFilePayload>` — нормализует любое поддерживаемое значение `CmsFileValue` в `{ bytes, contentType, extension }`.
+- `protected normalizePublicUrl(publicUrl?: unknown): string` — удаляет пробелы и завершающие слэши у необязательного публичного базового URL.
+- `protected parseDataUrl(value: string): CmsFilePayload | undefined` — разбирает `data:` URL стандарта RFC 2397 (с поддержкой MIME-параметров и `;base64`) в нормализованные бинарные данные.
+- `protected resolveFileKey(rawFile: string, group?: string | null): string | undefined` — проверяет и преобразует ключ файла или `publicUrl`, обеспечивая изоляцию `prefix` и защиту от path traversal/NUL-байтов.
+- `protected resolveUrl(fileKey: string): Promise<string> | string` — преобразует ключ сохранённого файла в публичный URL (можно переопределить в наследниках для генерации подписанных URL).
+
+## Типы
+
+### CmsFileBaseOptions
+
+- Расширяет `CmsProviderBaseOptions`.
+- `prefix?: string` — необязательный префикс пути для изоляции файлов в общих бакетах или папках.
+- `publicUrl?: string` — необязательный публичный базовый URL для формирования ссылок на файлы в `get()`.
+
+### CmsFilePayload
+
+- `bytes: Uint8Array` — бинарное содержимое файла.
+- `contentType: string` — определённый MIME-тип содержимого.
+- `extension: string` — безопасное расширение в нижнем регистре с точкой (например, `.png`) или `''`.
+
+### CmsFileProvider
+
+- Расширяет `Required<CmsFileInitOptions>`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — возвращает привязанные обработчики файлового хранилища.
+
+## Иерархия наследования
+
+- `CmsProviderAbstract` — общая нормализация префикса, структура ключей, кодирование сегментов, определение 404 SDK, валидация конфигурации, загрузчик SDK и интеграция с `ErrorCenterThrow`.
+  - `CmsFileAbstract` — нормализация бинарных данных, генерация уникальных ключей, контроль границ `prefix`, разрешение `publicUrl` и контракт `CmsFileProvider`.
+    - `CmsFileLocal` — адаптер локальной файловой системы.
+    - `CmsFileAmazon` — адаптер Amazon S3.
+    - `CmsFileCloudflareR2` — адаптер Cloudflare R2.
+    - `CmsFileGoogle` — адаптер Google Cloud Storage.

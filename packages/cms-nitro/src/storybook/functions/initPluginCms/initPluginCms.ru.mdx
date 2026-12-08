@@ -8,13 +8,13 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 ## Как это работает
 
-- **Опциональная CSRF-защита**: Если `options.csrf` равен `true` или является объектом конфигурации (`CmsNitroCsrfOptions`), вызывает `initPluginCmsCsrf(nitro, ...)` для проверки источников входящих запросов.
-- **Сидинг БД**: Вызывает `await seedCms(options)` для настройки строки подключения (если передана) и заполнения базовых прав доступа и ролей CMS.
+- **Опциональная CSRF-защита**: Передаёт `options` в `const initOptions = initCmsCsrf(nitro, options)`, регистрируя хук `request` с вызовом `CmsNitroCsrf.verify(...)`, если `options.csrf` равен `true` или объекту `CmsNitroCsrfOptions` (по умолчанию для путей `/api`), и возвращая `CmsInitOptions` без `csrf`.
+- **Инициализация и сидинг CMS**: Вызывает `await initCmsNitro(initOptions)` для нормализации `connectionString` и запуска `initCms` из `@dxtmisha/cms-api` (описания ошибок, провайдеры и сидинг БД).
 - **Обработка ошибок**: Перехватывает сбои инициализации, фиксирует детали через `ErrorCenter` (`group: 'cms'`, `code: 'initPlugin'`) и пробрасывает ошибку дальше, чтобы сбой старта был явным.
 
 **Параметры:**
 - `nitro: N` (`Pick<NitroApp, 'hooks'>`) — экземпляр приложения Nitro.
-- `options?: CmsNitroOptions` — необязательная конфигурация плагина (`connectionString`, `csrf`).
+- `options?: CmsNitroOptions` — необязательная конфигурация плагина (поля `CmsInitOptions` и `csrf`).
 
 **Возвращает:** `Promise<CmsNitroInitResult>` — списки добавленных или обновлённых прав доступа и ролей.
 

@@ -1,0 +1,72 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsProviderAbstract - Общий базовый провайдер (Abstract)'/>
+
+# Класс CmsProviderAbstract
+
+Класс `CmsProviderAbstract` — это **общий корневой абстрактный базовый класс** в `@dxtmisha/cms-api`, от которого наследуются `CmsFileAbstract` (файловые и медиа-провайдеры) и `CmsStorageAbstract` (key-value провайдеры хранилища). Он объединяет нормализацию префикса, безопасное кодирование сегментов пути и формирование ключей, определение ошибок SDK `404` / `NotFound`, валидацию обязательной конфигурации, ленивую загрузку опциональных SDK и маршрутизацию ошибок через `ErrorCenterThrow`.
+
+## Основные возможности
+
+- **Изоляция по префиксу и группам** — нормализует `options.prefix` (удаляя лишние/крайние POSIX- и Windows-слэши, точечные сегменты `'.'` / `'..'` и NUL-байты) и формирует безопасные ключи без коллизий в формате `<prefix>/g/<group>/<item>` или `<prefix>/root/<item>`.
+- **Единая обработка ошибок и 404 SDK** — распознаёт стандартные форматы HTTP `404`, S3/R2 (`NoSuchKey`, `$metadata.httpStatusCode`) и GCS (`NotFound`, `NotFoundError`), а также маршрутизирует операционные ошибки через `ErrorCenterThrow.handle()` с `errorGroup` наследника.
+- **Валидация конфигурации и ленивая загрузка SDK** — проверяет обязательные непустые строки через `getRequiredConfigValue()` и динамически загружает опциональные облачные/Node SDK через `loadSdk()`, переводя отсутствие пакета в ошибку с кодом `'config'`.
+
+## Свойства и конструктор
+
+### Защищённые свойства
+
+- `protected abstract readonly errorGroup: string` — имя группы ошибок `ErrorCenter`, задаваемое наследниками (`CMS_FILE_ERROR_GROUP` или `CMS_STORAGE_ERROR_GROUP`).
+- `protected readonly prefix: string` — нормализованный префикс ключей или папок для изоляции записей текущего экземпляра провайдера.
+
+### Конструктор
+
+#### `new CmsProviderAbstract`
+
+Инициализирует базовый провайдер и нормализует `options.prefix`.
+
+**Параметры:**
+- `options: CmsProviderBaseOptions = {}` — необязательная базовая конфигурация провайдера.
+
+**Возвращает:** `CmsProviderAbstract` — экземпляр базового провайдера (вызывается через `super(options)` в классах-наследниках).
+
+```typescript
+import { CmsProviderAbstract, type CmsProviderBaseOptions } from '@dxtmisha/cms-api'
+
+export class CustomProvider extends CmsProviderAbstract {
+  protected readonly errorGroup = 'cms-custom'
+
+  constructor(options: CmsProviderBaseOptions = {}) {
+    super(options)
+  }
+
+  buildKey(name: string, group?: string): string {
+    return this.buildScopedKey(this.encodeSegment(name), group)
+  }
+}
+```
+
+## Методы
+
+### Защищённые вспомогательные методы
+
+- `protected isNotFoundError(error: unknown): boolean` — проверяет, указывает ли ошибка SDK на отсутствие ресурса (`404`, `NoSuchKey`, `NotFound`, `NotFoundError` или `$metadata.httpStatusCode === 404`).
+- `protected getBasePrefix(): string` — возвращает нормализованный префикс с завершающим слэшем, если он задан, иначе пустую строку `''`.
+- `protected getRequiredConfigValue(value: unknown, message: string): string` — валидирует обязательный непустой строковый параметр конфигурации или выбрасывает ошибку через `ErrorCenterThrow.on()` с кодом `'config'`.
+- `protected buildScopedKey(item: string, group?: string | null): string` — формирует ключ в пространстве `<basePrefix>g/<encodedGroup>/<item>`, если `group` — непустая строка, иначе `<basePrefix>root/<item>`.
+- `protected encodeSegment(segment: string): string` — кодирует отдельный сегмент пути, дополнительно экранируя `'.'` (`%2E`) и `'..'` (`%2E%2E`) без коллизий с литеральным `%2E`.
+- `protected handleError(code: string, error: unknown): never` — маршрутизирует операционные ошибки через `ErrorCenterThrow.handle()` с группой `this.errorGroup`.
+- `protected loadSdk<TModule>(importer: () => Promise<TModule>, packageName: string): Promise<TModule>` — лениво импортирует опциональный SDK или встроенный модуль Node.js и оборачивает ошибки отсутствия пакета в код `'config'`.
+- `protected normalizePrefix(prefix?: unknown): string` — очищает необязательный префикс от крайних/лишних POSIX- и Windows-слэшей, пробелов, точечных сегментов (`'.'`, `'..'`) и сегментов с NUL-байтами.
+
+## Типы
+
+### CmsProviderBaseOptions
+
+- `prefix?: string` — необязательный префикс ключей или папок для изоляции записей в общих бакетах, пространствах имён или директориях.
+
+## Иерархия наследования
+
+- `CmsProviderAbstract` — общая нормализация префикса, структура ключей, кодирование сегментов, определение 404 SDK, валидация конфигурации, ленивый загрузчик SDK и интеграция с `ErrorCenterThrow`.
+  - `CmsFileAbstract` — абстрактный базовый класс для файловых провайдеров (`CmsFileLocal`, `CmsFileAmazon`, `CmsFileCloudflareR2`, `CmsFileGoogle`).
+  - `CmsStorageAbstract` — абстрактный базовый класс для key-value провайдеров хранилища (`CmsStorageCloudflareKv`, `CmsStorageLocal`).
