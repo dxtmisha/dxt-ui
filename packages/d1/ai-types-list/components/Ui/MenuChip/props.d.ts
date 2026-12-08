@@ -1,13 +1,8 @@
-// md5:90454263eea89b9aec56520ffabd78a0 true
+// md5:d5ae046be19f712c5b6ec4539281e6f1 true
 import { type MenuChipPropsBasic } from '@dxtmisha/constructor/MenuChip';
-
-/** Property values mapping. @keywords menu chip, props, values */
 export declare const propsValues: {};
-
 type PropsToken = {};
-
-/** MenuChip component incoming properties contract. @keywords menu chip, props, configuration */
+/** Menu chip component properties. @keywords menu, chip, props */
 export type MenuChipProps = MenuChipPropsBasic<IconProps, ChipProps, MenuProps> & PropsToken;
-
-/** Default property values. @keywords menu chip, defaults */
-export declare const defaults: object;
+/** Default property values for menu chip. @keywords defaults, menu, chip */
+export declare const defaults: Record<never, never>;

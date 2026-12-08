@@ -1,13 +1,17 @@
-// md5:a750801990fa7927e91ffd0814ec8557 true
+// md5:7dc5564bd275c486761703ebc629280c true
 import { type BarsPropsBasic } from '@dxtmisha/constructor/Bars';
+
 export declare const propsValues: {
     padding: string[];
 };
+
 type PropsToken = {
     padding?: 'sm' | 'md' | 'lg' | 'ySm' | 'yMd' | 'yLg' | 'none';
     paddingByIndent?: boolean;
 };
-/** Bars component properties. @keywords bars, props */
+
+/** Component properties. @keywords bars, props */
 export type BarsProps = BarsPropsBasic<IconProps, ButtonProps> & PropsToken;
+
 /** Default property values. @keywords bars, defaults */
-export declare const defaults: object;
+export declare const defaults: Record<never, never>;

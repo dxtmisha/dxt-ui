@@ -1,7 +1,7 @@
-// md5:4bebb1cf30fdb73be15d0cf372dc0f63 true
+// md5:28fb2773041b615d88b8903936af7ba8 true
 import { type ClientOnlyPropsBasic } from '@dxtmisha/constructor/ClientOnly';
-
 export declare const propsValues: {};
 type PropsToken = {};
 export type ClientOnlyProps = ClientOnlyPropsBasic & PropsToken;
-export declare const defaults: object;
+/** Default property values. @keywords client-only, defaults */
+export declare const defaults: Record<never, never>;

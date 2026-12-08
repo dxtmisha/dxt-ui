@@ -1,11 +1,10 @@
-// md5:9757d21f02e78016c9b7410d272ce29d true
+// md5:0d953db1cc0907ad137b7ed5c75d2c8a true
 import { type HeadroomPropsBasic } from '@dxtmisha/constructor/Headroom';
-
 export declare const propsValues: {};
 type PropsToken = {
-    disappears?: boolean;
+  disappears?: boolean;
 };
-/** Headroom component property types @keywords headroom, props */
+/** Headroom incoming properties. @keywords headroom, props */
 export type HeadroomProps = HeadroomPropsBasic & PropsToken;
-/** Default property values @keywords headroom, defaults */
-export declare const defaults: object;
+/** Default property values for Headroom. @keywords headroom, defaults */
+export declare const defaults: Record<never, never>;

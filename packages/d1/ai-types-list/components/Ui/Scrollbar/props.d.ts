@@ -1,4 +1,4 @@
-// md5:555664d8e04ff5f9e6883d4389249de6 true
+// md5:a329d949cd2a7caf08dd90d4bdb502e5 true
 import { type ScrollbarPropsBasic } from '@dxtmisha/constructor/Scrollbar';
 export declare const propsValues: {};
 type PropsToken = {
@@ -12,5 +12,5 @@ type PropsToken = {
 };
 /** Scrollbar component incoming properties. @keywords scrollbar, props */
 export type ScrollbarProps = ScrollbarPropsBasic & PropsToken;
-/** Default property values for scrollbar component. @keywords defaults, scrollbar */
-export declare const defaults: object;
+/** Default property values for the scrollbar. @keywords scrollbar, defaults */
+export declare const defaults: Record<never, never>;

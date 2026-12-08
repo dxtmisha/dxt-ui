@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.121.0] - 2026-12-08
+
+### Added
+- **Opt-In `blur` Prop (`D1Button`, `D1Chip`, `D1Field`, `D1InputCodeItem`)**: Extracted backdrop-filter styling into an opt-in `blur` boolean prop (`{sys.blur.md}`, disabled by default) with regenerated design tokens and props.
+
+### Changed
+- **Vue `defineRender()` & `inheritAttrs: false` Migration**: Migrated all 125 D1 UI components from `<template><render/></template>` to `defineRender(render)` with `defineOptions({ inheritAttrs: false })` to prevent fallthrough class duplication, and updated `props.ts` defaults to `Record<never, never>` for `vue-tsc` 3.4 compatibility.
+- **Backdrop Blur Cleanup & Synchronization**: Removed default backdrop-filter blur from `D1Avatar`, `D1ClockDial`, `D1ListItem`, `D1NavigationItem`, `D1NavigationRailItem`, `D1SegmentControlItem`, and `D1Slider`; synchronized generated components, design tokens, Storybook stories/MDX docs, and visual test reports (`ai-tests/`).
+- **Types & AI Definitions**: Regenerated UI build output, library exports, and AI type definitions (`ai-types-list/`).
+- **Dependencies**: Updated `@dxtmisha/constructor` (`>=2.4.0`), `@dxtmisha/functional` (`>=2.7.1`), and `@dxtmisha/functional-basic` (`>=2.5.0`).
+
 ## [0.120.0] - 2026-12-07
 
 ### Added

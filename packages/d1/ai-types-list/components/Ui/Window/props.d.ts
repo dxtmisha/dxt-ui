@@ -1,6 +1,5 @@
-// md5:0f2ed582172611ee198573433eeac432 true
+// md5:369ce6a774d6bcdebee1387ebcc16295 true
 import { type WindowPropsBasic } from '@dxtmisha/constructor/Window';
-/** Allowed values for window component properties @keywords window, options, values */
 export declare const propsValues: {
     width: string[];
     height: string[];
@@ -28,7 +27,7 @@ type PropsToken = {
     widthMatch?: boolean;
     imageSize?: 'sm' | 'md' | 'lg' | 'quarter' | 'half';
 };
-/** Window component incoming properties configuration @keywords window, props, configuration */
+/** Window component incoming properties contract @keywords window, props */
 export type WindowProps = WindowPropsBasic<ScrollbarProps, IconProps, ImageProps> & PropsToken;
-/** Default values for window component properties @keywords window, defaults */
-export declare const defaults: object;
+/** Default property values @keywords defaults, window */
+export declare const defaults: Record<never, never>;

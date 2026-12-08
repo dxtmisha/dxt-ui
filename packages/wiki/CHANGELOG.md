@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.6.1] - 2026-12-08
+
+### Changed
+- **Component Descriptions & MDX Synchronization**: Updated wiki descriptions and bilingual (`en`, `ru`) MDX documentation for `DraggableWrapper`, `Dummy`, `FieldCounter`, `FormattedNumber`, `FormattedUnit`, `Headroom`, `HorizontalScroll`, and `Image`.
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.7.1`) and `@dxtmisha/functional-basic` (`>=2.5.0`).
+
 ## [1.6.0] - 2026-12-07
 
 ### Added

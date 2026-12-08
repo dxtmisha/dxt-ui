@@ -1,7 +1,7 @@
 {
   "name": "@dxtmisha/wiki",
   "private": false,
-  "version": "1.6.0",
+  "version": "1.6.1",
   "type": "module",
   "description": "Storybook documentation toolkit, component metadata registry, and MDX documentation system for DXT UI design system",
   "keywords": [
@@ -67,8 +67,8 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "@dxtmisha/functional": ">=2.7.0",
-    "@dxtmisha/functional-basic": ">=2.4.0",
+    "@dxtmisha/functional": ">=2.7.1",
+    "@dxtmisha/functional-basic": ">=2.5.0",
     "@dxtmisha/styles": ">=1.1.0",
     "@storybook/addon-docs": ">=11.0.2",
     "react": ">=19.3.1",

@@ -1,17 +1,14 @@
-// md5:dc60fd2ef566ffcdecfc4c90a028179d true
+// md5:f9ebf8711a927d474f77689a4de5f560 true
 import { type TooltipPropsBasic } from '@dxtmisha/constructor/Tooltip';
-
 export declare const propsValues: {
-    maxWidth: string[];
+  maxWidth: string[];
 };
-
 type PropsToken = {
-    interactive?: boolean;
-    embedded?: boolean;
-    maxWidth?: 'sm' | 'md' | 'lg';
+  interactive?: boolean;
+  embedded?: boolean;
+  maxWidth?: 'sm' | 'md' | 'lg';
 };
-
-/** Tooltip component properties. @keywords tooltip, props, options */
+/** Tooltip component properties contract. @keywords tooltip, props */
 export type TooltipProps = TooltipPropsBasic<ArrowProps> & PropsToken;
-
-export declare const defaults: object;
+/** Default property values. @keywords tooltip, defaults */
+export declare const defaults: Record<never, never>;

@@ -1,4 +1,4 @@
-// md5:8d292f157d5761540d106d45d1d46204 true
+// md5:814e824b874dfbf594335637f66eeb72 true
 import { type IconPropsBasic } from '@dxtmisha/constructor/Icon';
 
 export declare const propsValues: {
@@ -31,8 +31,8 @@ type PropsToken = {
     rounded?: 'auto' | 'sm' | 'md' | 'lg' | 'xl' | 'full';
 };
 
-/** Icon component properties. @keywords icon, properties, props */
+/** Incoming component properties. @keywords icon, props */
 export type IconProps = IconPropsBasic<ImageProps> & PropsToken;
 
-/** Default property values. @keywords default, values */
-export declare const defaults: object;
+/** Default property values. @keywords defaults */
+export declare const defaults: Record<never, never>;

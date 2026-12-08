@@ -1,15 +1,11 @@
-// md5:4ec6d875b209ee27d347a13b186211ac true
+// md5:00a9e311f688edd6d7ac3686a9810c3f true
 import { type TableFlexRecordPropsBasic } from '@dxtmisha/constructor/TableFlexRecord';
-
 export declare const propsValues: {};
-
 type PropsToken = {
-    disabled?: boolean;
-    selected?: boolean;
+  disabled?: boolean;
+  selected?: boolean;
 };
-
-/** Table flex record component properties. @keywords table, flex, record, props */
+/** Table flex record properties. @keywords table, flex, record, props */
 export type TableFlexRecordProps = TableFlexRecordPropsBasic<TableFlexItemProps, TableFlexHeaderItemProps> & PropsToken;
-
-/** Default property values for table flex record. @keywords defaults, table, record */
-export declare const defaults: object;
+/** Default property values. @keywords defaults, properties */
+export declare const defaults: Record<never, never>;

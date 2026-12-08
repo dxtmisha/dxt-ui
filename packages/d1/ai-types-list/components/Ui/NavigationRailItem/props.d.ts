@@ -1,8 +1,10 @@
-// md5:0e2785bb30439f376f1511a819ca6222 true
+// md5:c2bc4684546f1c9a8ad000eecffbb0f3 true
 import { type NavigationRailItemPropsBasic } from '@dxtmisha/constructor/NavigationRailItem';
+
 export declare const propsValues: {
     palette: string[];
 };
+
 type PropsToken = {
     focus?: boolean;
     open?: boolean;
@@ -12,7 +14,9 @@ type PropsToken = {
     divider?: boolean;
     palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
 };
-/** Navigation rail item component properties. @keywords navigation, rail, item, props */
+
+/** Navigation rail item props. @keywords navigation, rail, item, props */
 export type NavigationRailItemProps = NavigationRailItemPropsBasic<IconProps, BadgeProps, ProgressProps> & PropsToken;
-/** Default property values for navigation rail item. @keywords navigation, rail, defaults */
-export declare const defaults: object;
+
+/** Default property values. @keywords defaults */
+export declare const defaults: Record<never, never>;

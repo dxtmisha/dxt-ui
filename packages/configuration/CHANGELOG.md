@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.4.0] - 2026-12-08
+
+### Added
+- **`viteComponents` (`@vue-macros/define-render`)**: Integrated `@vue-macros/define-render` Vite plugin into `viteconfig/viteComponents.config.js` to support `defineRender()` in Vue SFC component libraries.
+
+### Changed
+- **Dependencies**: Added optional `@vue-macros/define-render` (`>=3.1.4`) to `optionalDependencies`, `peerDependencies`, and `peerDependenciesMeta`.
+
 ## [1.3.1] - 2026-12-01
 
 ### Changed

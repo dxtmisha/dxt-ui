@@ -1,6 +1,5 @@
-// md5:789574f79de152eab8eaf3d7cae63406 true
+// md5:c64fa631295119a03daed4123881de71 true
 import { type BadgePropsBasic } from '@dxtmisha/constructor/Badge';
-
 export declare const propsValues: {
     overlap: string[];
     vertical: string[];
@@ -8,7 +7,6 @@ export declare const propsValues: {
     size: string[];
     palette: string[];
 };
-
 type PropsToken = {
     selected?: boolean;
     hide?: boolean;
@@ -22,8 +20,7 @@ type PropsToken = {
     size?: 'sm' | 'md' | 'lg' | 'none';
     palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
 };
-
-/** Incoming properties for the Badge component. @keywords badge, props, token */
+/** Badge properties @keywords badge, props */
 export type BadgeProps = BadgePropsBasic<IconProps> & PropsToken;
-
-export declare const defaults: object;
+/** Default property values @keywords defaults, badge */
+export declare const defaults: Record<never, never>;

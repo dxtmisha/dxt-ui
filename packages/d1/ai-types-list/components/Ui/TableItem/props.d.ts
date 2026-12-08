@@ -1,6 +1,7 @@
-// md5:2c11ce9c34b44d9c7f72e7e0c3aa7400 true
+// md5:9d522e6178edfe0c956d1aceb4bcf77e true
 import { type TableItemPropsBasic } from '@dxtmisha/constructor/TableItem';
 
+/** Available property values for alignment options. @keywords table, item, values, align */
 export declare const propsValues: {
     align: string[];
     alignVertical: string[];
@@ -18,8 +19,8 @@ type PropsToken = {
     stickyLeft?: boolean;
 };
 
-/** Table item component properties. @keywords table, item, cell, props */
+/** Table item component properties. @keywords table, item, props */
 export type TableItemProps = TableItemPropsBasic & PropsToken;
 
-/** Default property values. @keywords table, item, defaults */
-export declare const defaults: object;
+/** Default property values. @keywords defaults, table, item */
+export declare const defaults: Record<never, never>;

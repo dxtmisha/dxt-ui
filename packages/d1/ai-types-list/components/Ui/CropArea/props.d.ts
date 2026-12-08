@@ -1,6 +1,5 @@
-// md5:c3e4601fb4012bb39b44b31ad1706eba true
+// md5:5a32231aaadf3b1f140840abfe13f98e true
 import { type CropAreaPropsBasic } from '@dxtmisha/constructor/CropArea';
-
 export declare const propsValues: {};
 type PropsToken = {
     readonly?: boolean;
@@ -10,7 +9,7 @@ type PropsToken = {
     disabledBottom?: boolean;
     disabledLeft?: boolean;
 };
-/** Properties for the crop area component. @keywords crop, area, properties, token */
+/** Crop area component properties. @keywords crop, area, properties, props */
 export type CropAreaProps = CropAreaPropsBasic & PropsToken;
-/** Default property values for crop area. @keywords crop, area, defaults */
-export declare const defaults: object;
+/** Default property values. @keywords defaults */
+export declare const defaults: Record<never, never>;

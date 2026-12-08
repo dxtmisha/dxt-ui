@@ -1,7 +1,7 @@
 {
   "name": "@dxtmisha/functional",
   "private": false,
-  "version": "2.7.0",
+  "version": "2.7.1",
   "type": "module",
   "description": "A comprehensive library of utilities, base classes, and Vue 3 composables for reactive web development — API orchestration, state singletons (executeUse), storage sync, i18n, formatters, and component design. Extends @dxtmisha/functional-basic.",
   "keywords": [
@@ -99,7 +99,7 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "@dxtmisha/functional-basic": ">=2.4.0",
+    "@dxtmisha/functional-basic": ">=2.5.0",
     "@dxtmisha/media": ">=1.2.0",
     "@effect/schema": ">=0.75.5",
     "vue": ">=3.5.47",

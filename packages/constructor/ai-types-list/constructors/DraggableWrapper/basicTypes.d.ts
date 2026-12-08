@@ -1,56 +1,58 @@
-// md5:3a5b4729ac772dfd512b21483e47af75 true
-/** CSS class names for DraggableWrapper elements and states. @keywords draggable classes style */
+// md5:908f7bb3d022907a81d8500a788464a5 true
+/** CSS class names for draggable elements and states. @keywords draggable classes */
 export type DraggableWrapperClassesList = {
-    /** Blocks text selection during drag. */
+    /** Blocking text selection class. */
     blockSelection: string;
-    /** Displays the spacer element. */
+    /** Spacer element visibility class. */
     squareShow: string;
-    /** Active element being dragged. */
+    /** Active dragged element class. */
     active: string;
-    /** Element returning to its position. */
+    /** Returning element animation/position class. */
     return: string;
-    /** Selected elements. */
+    /** Selected elements class. */
     selected: string;
-    /** Additional selected elements. */
+    /** Additional selected elements class. */
     selection: string;
-    /** Overflow selected elements. */
+    /** Overflow selected elements class. */
     selectionMore: string;
-    /** Trigger element for dragging. */
+    /** Drag trigger element class. */
     click: string;
-    /** Drop target area. */
+    /** Drop target area class. */
     drop: string;
-    /** Active target drop area. */
+    /** Active drop target area class. */
     dropActive: string;
-    /** Element defining layout position. */
+    /** Position-defining element class. */
     position: string;
 };
-/** Control class properties for draggable child elements. @keywords draggable control classes */
+/** Child element control class names. @keywords control classes */
 export type DraggableWrapperControl = {
-    /** Combined CSS class name for child items. */
+    /** Combined CSS class for child items. */
     className: string;
-    /** CSS class for drag trigger element. */
+    /** Drag trigger element class. */
     classClick: string;
-    /** CSS class for drop target areas. */
+    /** Drop target area class. */
     classDrop: string;
-    /** CSS class for draggable items. */
+    /** Standard draggable item class. */
     classPosition: string;
+    /** Selected draggable item class. */
+    classSelected: string;
 };
-/** Event parameters emitted by the DraggableWrapper component. @keywords draggable event parameters payload */
+/** DraggableWrapper drag-and-drop event parameters. @keywords drag event parameters */
 export interface DraggableWrapperEventParameters {
-    /** Active dragged element. */
+    /** Active draggable element. */
     active: HTMLElement;
-    /** Stack of selected elements. */
+    /** Selected elements stack. */
     selection?: HTMLElement[];
     /** Target drop element. */
     to?: HTMLElement;
-    /** Array containing active and target element values. */
+    /** Array containing active and destination values: [activeValue, toValue]. */
     value: (string | undefined)[];
     /** Value of the active element. */
     valueActive?: string;
-    /** Array of values for selected elements. */
+    /** Array of selected element values. */
     valueSelection: (string | undefined)[];
     /** Value of the target element. */
     valueTo?: string;
-    /** Indicates DOM placement direction relative to target. */
+    /** DOM layout insertion direction flag. */
     before?: boolean;
 }

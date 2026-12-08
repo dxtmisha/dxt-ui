@@ -1,9 +1,12 @@
-// md5:27e96f96a75c159b893ffa0b80b21ee0 true
+// md5:f95bb28cb985a3c576e07117798c9c5f true
 import { type PageAreaPropsBasic } from '@dxtmisha/constructor/PageArea';
 
 export declare const propsValues: {};
+
 type PropsToken = {};
-/** PageArea component properties @keywords page, area, props */
+
+/** Incoming properties for the PageArea component. @keywords page, area, props */
 export type PageAreaProps = PageAreaPropsBasic & PropsToken;
-/** Default property values @keywords page area, defaults */
-export declare const defaults: object;
+
+/** Default property values. */
+export declare const defaults: Record<never, never>;

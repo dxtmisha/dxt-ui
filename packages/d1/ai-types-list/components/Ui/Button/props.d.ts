@@ -1,7 +1,6 @@
-// md5:5e970e98df468e76bd222b4f7ce8a6e3 true
+// md5:d5a26c15116f8a6ab12de8c8280612b4 true
 import { type ButtonPropsBasic } from '@dxtmisha/constructor/Button';
 
-/** Available property values for button configuration @keywords button, props, values */
 export declare const propsValues: {
     adaptive: string[];
     container: string[];
@@ -26,12 +25,13 @@ type PropsToken = {
     text?: boolean;
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
     roundedFull?: boolean;
+    blur?: boolean;
     hasLabelMinWidth?: boolean;
     palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
 };
 
-/** Button component properties @keywords button, props */
+/** Button component properties. @keywords button, props */
 export type ButtonProps = ButtonPropsBasic<IconProps, ProgressProps> & PropsToken;
 
-/** Default property values for button component @keywords button, defaults */
-export declare const defaults: object;
+/** Default property values. @keywords button, defaults */
+export declare const defaults: Record<never, never>;

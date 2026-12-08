@@ -1,11 +1,9 @@
-// md5:05b2cbdeae2bc11a46aab810e05022fd true
+// md5:1cfc085700afa443787c780564d09048 true
 import { type TableFlexHeaderItemPropsBasic } from '@dxtmisha/constructor/TableFlexHeaderItem';
-
 export declare const propsValues: {
     align: string[];
     alignVertical: string[];
 };
-
 type PropsToken = {
     selected?: boolean;
     disabled?: boolean;
@@ -17,8 +15,7 @@ type PropsToken = {
     stickyTop?: boolean;
     stickyLeft?: boolean;
 };
-
-/** Table flex header item properties @keywords table, flex, header, item, props */
+/** Table flex header item component properties. @keywords table, flex, header, item, props */
 export type TableFlexHeaderItemProps = TableFlexHeaderItemPropsBasic<ChipProps, IconProps, TooltipProps> & PropsToken;
-
-export declare const defaults: object;
+/** Default property values. @keywords table, header, defaults */
+export declare const defaults: Record<never, never>;

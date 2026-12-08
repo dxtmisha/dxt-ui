@@ -1,4 +1,4 @@
-// md5:be97eb0a84f3b83cff2687f877b72c35 true
+// md5:2a9646247612033736b36979b5b82d49 true
 import { type ContainerPropsBasic } from '@dxtmisha/constructor/Container';
 export declare const propsValues: {
     align: string[];
@@ -6,5 +6,7 @@ export declare const propsValues: {
 type PropsToken = {
     align?: 'left' | 'center' | 'right';
 };
+/** Container component properties. @keywords container, props */
 export type ContainerProps = ContainerPropsBasic & PropsToken;
-export declare const defaults: object;
+/** Default property values. @keywords defaults */
+export declare const defaults: Record<never, never>;

@@ -1,5 +1,6 @@
-// md5:810387737720ec45db25bc24e445b504 true
+// md5:0c2fc11e9316e132ba2036a8506d4fb4 true
 import { type ActionsPropsBasic } from '@dxtmisha/constructor/Actions';
+
 export declare const propsValues: {
     align: string[];
     flexible: string[];
@@ -12,7 +13,7 @@ type PropsToken = {
     padding?: 'sm' | 'md' | 'lg' | 'ySm' | 'yMd' | 'yLg' | 'none';
     paddingByIndent?: boolean;
 };
-/** Actions component properties. @keywords actions, properties, tokens */
+/** Actions component properties. @keywords actions, props */
 export type ActionsProps = ActionsPropsBasic<ButtonProps> & PropsToken;
-/** Default property values for Actions component. @keywords actions, defaults */
-export declare const defaults: object;
+/** Default property values. */
+export declare const defaults: Record<never, never>;

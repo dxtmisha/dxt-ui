@@ -1,20 +1,12 @@
-// md5:54949a7df60d7449f4f456ed55760700 true
+// md5:99dccfb38ba2fbe6db900c54fdcd13f2 true
 import { type InputFileDropzonePropsBasic } from '@dxtmisha/constructor/InputFileDropzone';
-import type { DropzoneProps } from '../Dropzone';
-import type { FieldCounterProps } from '../FieldCounter';
-import type { FieldLabelProps } from '../FieldLabel';
-import type { FieldMessageProps } from '../FieldMessage';
-import type { IconProps } from '../Icon';
-
+/** Property values configuration object. @keywords props, values */
 export declare const propsValues: {};
-
 type PropsToken = {
     disabled?: boolean;
     readonly?: boolean;
 };
-
-/** Properties for the InputFileDropzone component. @keywords input, file, dropzone, props */
+/** Input file dropzone component properties. @keywords input, file, dropzone, props */
 export type InputFileDropzoneProps = InputFileDropzonePropsBasic<DropzoneProps, FieldCounterProps, FieldLabelProps, FieldMessageProps, IconProps> & PropsToken;
-
-/** Default property values for InputFileDropzone. @keywords defaults, properties */
-export declare const defaults: object;
+/** Default property values for input file dropzone. @keywords defaults */
+export declare const defaults: Record<never, never>;

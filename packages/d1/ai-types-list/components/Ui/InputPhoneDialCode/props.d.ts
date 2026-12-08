@@ -1,9 +1,8 @@
-// md5:a6715424cb7b98fe1b0a2385f2ec3bfe true
+// md5:f46836b7aa198ef5681c2ecf152063af true
 import { type InputPhoneDialCodePropsBasic } from '@dxtmisha/constructor/InputPhoneDialCode';
-
 export declare const propsValues: {};
 type PropsToken = {};
-/** Type describing incoming properties for the phone dial code input component. @keywords input, phone, dial code, props */
+/** Phone dial code input component properties. @keywords phone, dial, code, input, props */
 export type InputPhoneDialCodeProps = InputPhoneDialCodePropsBasic<IconProps, ButtonProps, MenuCountryProps> & PropsToken;
-/** Default property values for the phone dial code input component. @keywords phone dial code, defaults */
-export declare const defaults: object;
+/** Default values for properties. @keywords defaults */
+export declare const defaults: Record<never, never>;

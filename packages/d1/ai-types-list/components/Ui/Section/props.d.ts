@@ -1,4 +1,7 @@
-// md5:ff5ac8f3e115efad4c221d9cb51b1d40 true
+// md5:5bedeb5ea4382e65e398e9e5caa4150b true
+import { type SectionPropsBasic } from '@dxtmisha/constructor/Section';
 export declare const propsValues: {};
-export type SectionProps = SectionPropsBasic<IconProps, HeaderProps>;
-export declare const defaults: object;
+type PropsToken = {};
+/** Section properties contract. @keywords section, props */
+export type SectionProps = SectionPropsBasic<IconProps, HeaderProps> & PropsToken;
+export declare const defaults: Record<never, never>;

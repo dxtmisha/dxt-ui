@@ -1,16 +1,12 @@
-// md5:3e2e5d1661d9209d69f1eab9b8735fea true
+// md5:436400f18528b74d7f45b73e53110868 true
 import { type TextDescriptionPropsBasic } from '@dxtmisha/constructor/TextDescription';
-
 export declare const propsValues: {
-  size: string[];
+    size: string[];
 };
-
 type PropsToken = {
-  size?: 'xs' | 'sm' | 'md';
+    size?: 'xs' | 'sm' | 'md';
 };
-
-/** Text description component properties. @keywords text, description, props */
+/** TextDescription component properties. @keywords text, description, props */
 export type TextDescriptionProps = TextDescriptionPropsBasic & PropsToken;
-
-/** Default property values. @keywords text, description, defaults */
-export declare const defaults: object;
+/** Default property values. @keywords defaults */
+export declare const defaults: Record<never, never>;

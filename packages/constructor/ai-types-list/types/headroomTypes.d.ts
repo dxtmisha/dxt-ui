@@ -1,42 +1,55 @@
-// md5:364dd8caa3afbfc4b59621cf77977dd4 true
+// md5:5c070d1d11aba5a8648afb9150c88f95 true
 import type { ElementOrWindow } from '@dxtmisha/functional-basic';
-/** Configuration options for Headroom component. @keywords headroom, props, options */
+
+/** Configuration properties for Headroom @keywords headroom, props, scroll */
 export type HeadroomPropsInclude = {
-    /** Target scrolling element or selector. */
+    /** Target scrolling element or window */
     scrollElement?: ElementOrWindow | string;
-    /** Hide element on scroll down and reveal on scroll up. */
+    /** Hide element on scroll down and reveal on scroll up */
     disappears?: boolean;
-    /** Transformation threshold in pixels. */
+    /** Transform threshold in pixels for transformation calculations */
     transformThreshold?: number;
 };
-/** Scroll state and transformation metrics emitted by Headroom. @keywords headroom, event, payload, metrics */
+
+/** Headroom scroll metrics snapshot and state @keywords headroom, event, metrics, transform */
 export type HeadroomEventItem = {
+    /** Current scroll position in pixels */
     value: number;
+    /** Disappears top offset in pixels */
     disappearsValue: number;
+    /** Whether sticky state is active */
     isSticky: boolean;
+    /** Transform threshold in pixels */
     transformThreshold: number;
+    /** Current transform offset in pixels */
     transformValue: number;
+    /** Normalized transform progress from 0 to 1 */
     transformPercent: number;
+    /** Scroll delta between previous and current positions */
     valueDifference: number;
 };
-/** Event emission signatures for Headroom. @keywords headroom, emits, events */
+
+/** Headroom event listener signatures @keywords headroom, emits, scroll, sticky */
 export type HeadroomEmitsInclude = {
+    /** Triggered when scroll container scrolls */
     headroomScroll: [event: HeadroomEventItem];
+    /** Triggered when sticky state changes */
     headroomSticky: [event: HeadroomEventItem];
 };
-/** Exposed methods and properties for Headroom. @keywords headroom, expose, api */
+
+/** Public API methods exposed by Headroom @keywords headroom, expose, api */
 export type HeadroomExposeInclude = {
-    /** Returns whether the element is currently sticky. @keywords sticky, state */
+    /** Check whether sticky state is currently active @keywords sticky, state */
     isSticky: () => boolean;
-    /** Returns current scroll and transform metrics. @keywords metrics, values */
+    /** Return current headroom scroll and transform metrics snapshot @keywords snapshot, metrics, values */
     getValues: () => HeadroomEventItem;
-    /** Recalculates and updates headroom positioning. @keywords update, recalculate */
+    /** Recalculate scroll metrics and synchronize DOM state @keywords update, recalculate, dom */
     update: () => void;
 };
-/** Element bounding metrics relative to the scroll container. @keywords headroom, rect, bounds */
+
 export type HeadroomElementRect = {
-    /** Element height in pixels. */
+    /** Element height in pixels */
     height: number;
-    /** Element top offset relative to scroll container in pixels. */
+    /** Element top offset relative to scroll container in pixels */
     top: number;
 };

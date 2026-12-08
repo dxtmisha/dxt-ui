@@ -1,9 +1,8 @@
-// md5:82db18d5a81ebc754879a01b428798fc true
+// md5:d5c9503a7b63c4e4075f2f21b3aecf7d true
 import { type InputPropsBasic } from '@dxtmisha/constructor/Input';
-
 export declare const propsValues: {};
 type PropsToken = {};
-/** Input component properties contract. @keywords input, props, properties */
+/** Input component properties. @keywords input, props */
 export type InputProps = InputPropsBasic<MaskProps, IconProps, FieldProps, FieldLabelProps, FieldMessageProps, FieldCounterProps, ProgressProps> & PropsToken;
-/** Default property values for input component. @keywords input, defaults */
-export declare const defaults: object;
+/** Default property values. @keywords defaults */
+export declare const defaults: Record<never, never>;

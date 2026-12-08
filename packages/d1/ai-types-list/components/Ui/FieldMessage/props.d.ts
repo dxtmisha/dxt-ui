@@ -1,12 +1,8 @@
-// md5:bcafe28b9978622f58a5771d453fe8db true
+// md5:4b7394faf156f96412a553d20afad8b7 true
 import { type FieldMessagePropsBasic } from '@dxtmisha/constructor/FieldMessage';
-
 export declare const propsValues: {};
-
 type PropsToken = {};
-
-/** Field message incoming properties. @keywords field, message, props */
+/** Incoming properties for the field message component. @keywords field, message, props */
 export type FieldMessageProps = FieldMessagePropsBasic<FieldCounterProps> & PropsToken;
-
-/** Default property values. @keywords defaults */
-export declare const defaults: object;
+/** Default property values. @keywords field, message, defaults */
+export declare const defaults: Record<never, never>;

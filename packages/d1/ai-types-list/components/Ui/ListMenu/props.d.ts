@@ -1,4 +1,4 @@
-// md5:044dca181fc45c0468b9a0c1410ebf68 true
+// md5:8569e3aaabc203e666c07ed676f5f7a6 true
 import { type ListMenuPropsBasic } from '@dxtmisha/constructor/ListMenu';
 
 export declare const propsValues: {
@@ -14,4 +14,4 @@ type PropsToken = {
 /** List menu component properties. @keywords list, menu, props */
 export type ListMenuProps = ListMenuPropsBasic<WindowProps> & PropsToken;
 
-export declare const defaults: object;
+export declare const defaults: Record<never, never>;

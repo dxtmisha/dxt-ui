@@ -1,20 +1,19 @@
-// md5:46ca0631c216724ee8f829087eb08d2d true
+// md5:62d75c880dbb028621d970a7769c1429 true
 import type { VNode } from 'vue';
 import type { ConstrClass } from '@dxtmisha/functional';
 
 export type HorizontalScrollComponents = {};
-
 export type HorizontalScrollEmits = {};
 
 export interface HorizontalScrollExpose {
-    /** Retrieves the root container HTML element. @keywords root, element, dom */
+    /** Returns the main root HTML element. @keywords root element, container, dom */
     getElement(): HTMLDivElement | undefined;
-    /** Scrolls the viewport to the currently selected item. @keywords scroll, navigate, to selected */
+    /** Scrolls the viewport to the currently selected item. @keywords scroll, navigate, active item */
     toSelected(): void;
 }
 
 export interface HorizontalScrollSlots {
-    /** Default slot for horizontal scrollable items. @keywords slot, content, render */
+    /** Default horizontal scroll content slot. @keywords content slot, default template */
     default?(props: HorizontalScrollControlItem): VNode[];
 }
 

@@ -1,4 +1,4 @@
-// md5:038667da476ec905be98ec2ad7a1dbd1 true
+// md5:1cbe67ab6b58daf91d2d1bca32dc2060 true
 import { type InputCodeItemPropsBasic } from '@dxtmisha/constructor/InputCodeItem';
 
 export declare const propsValues: {
@@ -12,10 +12,12 @@ type PropsToken = {
     error?: boolean;
     hide?: boolean;
     size?: 'sm' | 'md' | 'lg' | 'display';
+    blur?: boolean;
     palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
 };
 
-/** Properties for the InputCodeItem component. @keywords input, code, item, props */
+/** Input code item component properties. @keywords input, code, item, props */
 export type InputCodeItemProps = InputCodeItemPropsBasic & PropsToken;
 
-export declare const defaults: object;
+/** Default property values. @keywords defaults, properties */
+export declare const defaults: Record<never, never>;

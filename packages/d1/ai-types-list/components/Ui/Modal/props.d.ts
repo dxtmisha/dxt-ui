@@ -1,4 +1,4 @@
-// md5:421c2aad5f2c2a34990c1beab8f1aebe true
+// md5:b771a8e5a39be2ec8293f58d4b46fcd5 true
 import { type ModalPropsBasic } from '@dxtmisha/constructor/Modal';
 
 export declare const propsValues: {
@@ -11,8 +11,8 @@ type PropsToken = {
     width?: 'sm' | 'md' | 'lg' | 'xl' | 'auto';
 };
 
-/** Modal component properties. @keywords modal, props, dialog */
+/** Modal component properties. @keywords modal, props */
 export type ModalProps = ModalPropsBasic<WindowProps, BarsProps, ActionsProps, ImageProps> & PropsToken;
 
-/** Default property values for the modal component. @keywords modal, defaults */
-export declare const defaults: object;
+/** Default property values. */
+export declare const defaults: Record<never, never>;

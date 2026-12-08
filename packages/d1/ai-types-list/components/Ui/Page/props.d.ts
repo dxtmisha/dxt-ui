@@ -1,10 +1,8 @@
-// md5:7ad0c99bac62b8e730eeb9a89e3e6162 true
+// md5:59bdbc95019bf7e404fa698bbebba118 true
 import { type PagePropsBasic } from '@dxtmisha/constructor/Page';
-
-/** Available property values mapping. @keywords props, values */
 export declare const propsValues: {};
 type PropsToken = {};
-/** Type describing incoming page properties. @keywords page, props */
+/** Page properties. @keywords page, props */
 export type PageProps = PagePropsBasic<IconProps, HeaderProps> & PropsToken;
-/** Default property values. @keywords defaults, page */
-export declare const defaults: object;
+/** Default property values. @keywords defaults */
+export declare const defaults: Record<never, never>;

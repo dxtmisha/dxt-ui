@@ -1,6 +1,5 @@
-// md5:e816e02fe5204edd86e115d820f3512f true
+// md5:0d20b1a6211a8c89b8ef41512c8f5685 true
 import { type SkeletonItemPropsBasic } from '@dxtmisha/constructor/SkeletonItem';
-
 export declare const propsValues: {};
 type PropsToken = {
     text?: boolean;
@@ -12,4 +11,5 @@ type PropsToken = {
 };
 /** Properties for the SkeletonItem component. @keywords skeleton, item, props */
 export type SkeletonItemProps = SkeletonItemPropsBasic & PropsToken;
-export declare const defaults: object;
+/** Default properties for the SkeletonItem component. @keywords skeleton, item, defaults */
+export declare const defaults: Record<never, never>;

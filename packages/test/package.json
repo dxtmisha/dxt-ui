@@ -1,7 +1,7 @@
 {
   "name": "@dxtmisha/test",
   "private": false,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "Modular Vue 3 UI testing and documentation harness library — structured test containers, visual regression utilities, composition API helpers, and interactive wiki documentation components.",
   "keywords": [
@@ -57,10 +57,10 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "@dxtmisha/functional": ">=2.7.0",
-    "@dxtmisha/functional-basic": ">=2.4.0",
+    "@dxtmisha/functional": ">=2.7.1",
+    "@dxtmisha/functional-basic": ">=2.5.0",
     "@dxtmisha/styles": ">=1.1.0",
-    "@dxtmisha/wiki": ">=1.6.0",
+    "@dxtmisha/wiki": ">=1.6.1",
     "vue": ">=3.5.47"
   },
   "devDependencies": {},

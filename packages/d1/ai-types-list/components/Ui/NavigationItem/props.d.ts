@@ -1,6 +1,5 @@
-// md5:e81dd98564389e933ba4ba8a0b4d0cfd true
+// md5:11191dc05b3967f176c843034f530357 true
 import { type NavigationItemPropsBasic } from '@dxtmisha/constructor/NavigationItem';
-
 export declare const propsValues: {
     iconAlign: string[];
     controlPosition: string[];
@@ -8,7 +7,6 @@ export declare const propsValues: {
     size: string[];
     palette: string[];
 };
-
 type PropsToken = {
     focus?: boolean;
     open?: boolean;
@@ -24,9 +22,7 @@ type PropsToken = {
     dense?: boolean;
     palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
 };
-
-/** Navigation item incoming properties. @keywords navigation, item, props */
+/** Incoming navigation item component properties. @keywords navigation, item, props */
 export type NavigationItemProps = NavigationItemPropsBasic<IconProps, BadgeProps, ProgressProps, CheckboxProps, RadioProps> & PropsToken;
-
-/** Default property values for navigation item component. @keywords defaults, navigation, item */
-export declare const defaults: object;
+/** Default navigation item property values. @keywords navigation, defaults */
+export declare const defaults: Record<never, never>;

@@ -1,9 +1,9 @@
-// md5:4d8ed704f4f2929a0d0cb4b0a5c25077 true
+// md5:57f3e9a8dfa8f3e6c8931d1b84c862c1 true
 import { type AccordionPropsBasic } from '@dxtmisha/constructor/Accordion';
 export declare const propsValues: {};
 type PropsToken = {
     divider?: boolean;
 };
-/** Properties for the Accordion component @keywords accordion, props */
+/** Accordion component properties. @keywords accordion, props */
 export type AccordionProps = AccordionPropsBasic<IconProps, CellProps, MotionTransformProps> & PropsToken;
-export declare const defaults: object;
+export declare const defaults: Record<never, never>;

@@ -1,14 +1,19 @@
-// md5:b06da9127686fe8922426eab32dda7e6 true
+// md5:1fe914c7d941ed79fb9fcbfe0b7627bc true
 import { type DividerPropsBasic } from '@dxtmisha/constructor/Divider';
+
+/** Available options for divider component properties @keywords divider, props, values */
 export declare const propsValues: {
     size: string[];
     margin: string[];
 };
+
 type PropsToken = {
     size?: 'sm' | 'md' | 'lg';
     margin?: 'sm' | 'md' | 'lg' | 'none';
 };
-/** Divider component properties. @keywords divider, props */
+
+/** Properties for the Divider component @keywords divider, props */
 export type DividerProps = DividerPropsBasic & PropsToken;
-/** Default property values for the divider component. @keywords divider, defaults */
-export declare const defaults: object;
+
+/** Default property values for the Divider component @keywords divider, defaults */
+export declare const defaults: Record<never, never>;

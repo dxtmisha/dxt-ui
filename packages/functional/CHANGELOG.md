@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.7.1] - 2026-12-08
+
+### Changed
+- **`DesignConstructorAbstract`**: Migrated the internal root DOM element ref to `shallowRef` and simplified `render()` for Vue `defineRender()` by removing `slotsState`/`onBeforeUpdate`/`inheritAttrs` workarounds, with updated unit tests (`DesignConstructorAbstract.test.ts`) and trilingual (`en`, `ru`, `vi`) Storybook MDX documentation.
+- **Types**: Regenerated `src/library.ts`, build artifacts, and AI type definitions (`ai-types-list/`).
+- **Dependencies**: Updated `@dxtmisha/functional-basic` (`>=2.5.0`).
+
 ## [2.7.0] - 2026-12-07
 
 ### Added

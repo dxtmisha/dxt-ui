@@ -1,11 +1,11 @@
-// md5:41c2e2a7c1c6315149d181decf801f43 true
+// md5:ac123ea9aff434358988c8498b44cf70 true
 import { type DropzonePropsBasic } from '@dxtmisha/constructor/Dropzone';
 export declare const propsValues: {};
 type PropsToken = {
     disabled?: boolean;
     readonly?: boolean;
 };
-/** Dropzone component props @keywords dropzone, props */
+/** Dropzone component properties. @keywords dropzone, props */
 export type DropzoneProps = DropzonePropsBasic<IconProps> & PropsToken;
-/** Default properties for Dropzone @keywords dropzone, defaults */
-export declare const defaults: object;
+/** Default property values for Dropzone. @keywords dropzone, defaults */
+export declare const defaults: Record<never, never>;

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.9.1] - 2026-12-08
+
+### Changed
+- **Component Scaffolding Templates**: Updated `src/media/templates/component/DesignComponent.vue` to use `defineOptions({ inheritAttrs: false })` and `defineRender(render)`, updated `src/media/templates/component/props.ts` to use `Record<never, never>` for `vue-tsc` 3.4 compatibility, and updated trilingual (`en`, `ru`, `vi`) `design-system` Storybook MDX documentation.
+- **Dependencies**:
+  - Updated `dependencies`: `@dxtmisha/functional` (`>=2.7.1`) and `@dxtmisha/functional-basic` (`>=2.5.0`).
+  - Updated `peerDependencies`: `@dxtmisha/wiki` (`>=1.6.1`).
+
 ## [1.9.0] - 2026-12-07
 
 ### Added

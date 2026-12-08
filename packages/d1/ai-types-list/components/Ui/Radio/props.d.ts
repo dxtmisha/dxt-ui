@@ -1,4 +1,4 @@
-// md5:890c12a133697148f26e2a8393bc7ea2 true
+// md5:8acb4a5cd986a51a73cc057162f81da1 true
 import { type RadioPropsBasic } from '@dxtmisha/constructor/Radio';
 export declare const propsValues: {
     adaptive: string[];
@@ -15,6 +15,7 @@ type PropsToken = {
     disabled?: boolean;
     palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
 };
-/** Radio component properties. @keywords radio, properties, options */
+/** Radio component properties. @keywords radio, props */
 export type RadioProps = RadioPropsBasic<ImageProps, FieldMessageProps, FieldCounterProps, ProgressProps> & PropsToken;
-export declare const defaults: object;
+/** Default property values. @keywords radio, defaults */
+export declare const defaults: Record<never, never>;

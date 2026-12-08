@@ -1,4 +1,4 @@
-// md5:8eacd3a2842b22a2ba1a6fb44d4ce565 true
+// md5:b7ea10b35c0ba94ee88250a109ddaf9d true
 import { type ImageCropPropsBasic } from '@dxtmisha/constructor/ImageCrop';
 
 export declare const propsValues: {};
@@ -8,8 +8,8 @@ type PropsToken = {
     readonly?: boolean;
 };
 
-/** Image crop component properties. @keywords image, crop, properties */
+/** Image crop component properties contract. @keywords image, crop, properties, props */
 export type ImageCropProps = ImageCropPropsBasic<ImageProps, CropAreaProps> & PropsToken;
 
-/** Default property values. @keywords image, crop, defaults */
-export declare const defaults: object;
+/** Default property values for image crop component. @keywords image, crop, defaults */
+export declare const defaults: Record<never, never>;

@@ -1,13 +1,12 @@
-// md5:35e56c43c58e1c51a3677632a8199cc3 true
+// md5:6c5c04bc1aba025f765a7f882404f1a0 true
 import { type ActionSheetPropsBasic } from '@dxtmisha/constructor/ActionSheet';
-
 export declare const propsValues: {
     width: string[];
 };
 type PropsToken = {
     width?: 'sm' | 'md' | 'lg' | 'auto';
 };
-/** Properties for the ActionSheet component. @keywords actionsheet, props */
+/** Action sheet component properties. @keywords actionsheet, props */
 export type ActionSheetProps = ActionSheetPropsBasic<WindowProps, BarsProps, ActionsProps> & PropsToken;
-/** Default property values for the ActionSheet component. @keywords actionsheet, defaults */
-export declare const defaults: object;
+/** Default property values. @keywords defaults */
+export declare const defaults: Record<never, never>;

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.5.0] - 2026-12-08
+
+### Added
+- **DOM, File & Number Utilities**: Added and exported `createFileList`, `isFile`, `isFileList`, `isRadioNodeList`, `setElementValue`, and `toNumberNonNegative` (`src/functions/`) along with unit tests (`src/functions/__tests__/`) and trilingual (`en`, `ru`, `vi`) Storybook MDX documentation (`src/storybook/functions/`).
+
+### Changed
+- **Types**: Regenerated `src/library.ts`, build artifacts, and AI type definitions (`ai-types-list/`).
+
 ## [2.4.0] - 2026-12-07
 
 ### Added

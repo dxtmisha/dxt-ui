@@ -1,14 +1,9 @@
-// md5:08686757d5ea7264c7ff5bdf2c874193 true
+// md5:d81a9e46dab2d10bbf8cf8212eaf2e14 true
 import { type InputSearchPropsBasic } from '@dxtmisha/constructor/InputSearch';
-import type { IconProps } from '../Icon';
-import type { FieldProps } from '../Field';
-import type { FieldLabelProps } from '../FieldLabel';
-import type { FieldMessageProps } from '../FieldMessage';
-import type { FieldCounterProps } from '../FieldCounter';
-import type { ProgressProps } from '../Progress';
+
 export declare const propsValues: {};
 type PropsToken = {};
-/** Properties for the InputSearch component. @keywords input, search, props */
+/** Input search component properties. @keywords input, search, properties */
 export type InputSearchProps = InputSearchPropsBasic<IconProps, FieldProps, FieldLabelProps, FieldMessageProps, FieldCounterProps, ProgressProps> & PropsToken;
-/** Default property values for InputSearch. @keywords defaults, props */
-export declare const defaults: object;
+/** Default property values. @keywords input, search, defaults */
+export declare const defaults: Record<never, never>;

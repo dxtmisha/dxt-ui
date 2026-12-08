@@ -1,6 +1,5 @@
-// md5:cac2ff8a7e59990c46d2c1e5c4cf92f0 true
+// md5:8e3146dc6027b394cc7ed653495f43b8 true
 import { type TableHeaderItemPropsBasic } from '@dxtmisha/constructor/TableHeaderItem';
-
 export declare const propsValues: {
     align: string[];
     alignVertical: string[];
@@ -16,7 +15,7 @@ type PropsToken = {
     stickyTop?: boolean;
     stickyLeft?: boolean;
 };
-/** Table header item component properties. @keywords table, header, item, props */
+/** Table header item properties. @keywords table, header, item, props */
 export type TableHeaderItemProps = TableHeaderItemPropsBasic<ChipProps, IconProps, TooltipProps> & PropsToken;
-/** Default property values. */
-export declare const defaults: object;
+/** Default property values. @keywords defaults, table, header */
+export declare const defaults: Record<never, never>;

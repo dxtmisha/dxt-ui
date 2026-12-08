@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.4.0] - 2026-12-08
+
+### Added
+- **`FormElementsValue`**: Extracted form element value resolution and mutation logic into `FormElementsValue` (`src/constructors/Form/FormElementsValue.ts`) with full unit test coverage (`FormElementsValue.test.ts`).
+- **`HorizontalScrollSelected`**: Extracted selected-item lookup and post-mount scroll alignment into `HorizontalScrollSelected` extending `DesignLifecycleAbstract` (`src/constructors/HorizontalScroll/HorizontalScrollSelected.ts`), with unit tests (`HorizontalScrollSelected.test.ts`, `HorizontalScrollDesign.test.ts`).
+
+### Changed
+- **Constructor Audits & `shallowRef` Migration**: Migrated safe DOM/component ref declarations to `shallowRef` across constructor helpers (`AccordionHead`, `DropzoneInput`, `FieldElement`, `ListControl`, `ComponentIncludeAbstract`), and completed full review, hardening, bilingual JSDoc, and unit/SSR test cycles for `DraggableWrapper`, `FieldCounter`, `Form`, `FormattedNumber` (reusing cached `GeoIntl.getInstance()`), `FormattedUnit`, `Grid`, `GridItem`, `Headroom` (lazy `expose`), `HorizontalScroll`, `Image`, and `Mask`.
+- **Types & AI Definitions**: Regenerated library exports, constructor definitions, build output, and AI type definitions (`ai-types-list/`).
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.7.1`) and `@dxtmisha/functional-basic` (`>=2.5.0`).
+
+### Fixed
+- **`Form`, `Image` & `Mask` Edge Cases**: Fixed `shallowRef` reactive trigger for `FormError`, hardened `FormElementsNative`/`FormProvide`, and resolved edge-case bugs uncovered during the `Image` and `Mask` review cycles (`ImageFile`, `ImagePdf`, `MaskCharacter`, `MaskDate`, `MaskEmit`, `MaskEvent`, `MaskFormat`, `MaskValidation`, `MaskValue`).
+
 ## [2.3.0] - 2026-12-07
 
 ### Added

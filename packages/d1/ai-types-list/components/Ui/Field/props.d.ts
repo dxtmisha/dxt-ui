@@ -1,5 +1,6 @@
-// md5:6b1b2be1a1a8d9f3edafaf20fcc1afa7 true
+// md5:9126bf45b23dbc6a44f6e98fdfbd1198 true
 import { type FieldPropsBasic } from '@dxtmisha/constructor/Field';
+
 export declare const propsValues: {
     arrowAlign: string[];
     cancel: string[];
@@ -8,6 +9,7 @@ export declare const propsValues: {
     size: string[];
     palette: string[];
 };
+
 type PropsToken = {
     focus?: boolean;
     disabled?: boolean;
@@ -28,9 +30,12 @@ type PropsToken = {
     align?: 'center' | 'right' | 'left';
     width?: string | 'custom';
     size?: 'sm' | 'md' | 'lg' | 'display';
+    blur?: boolean;
     palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
 };
-/** Field component properties combining base field configuration and token modifiers @keywords field, props, input */
+
+/** Field component properties. @keywords field, properties, options */
 export type FieldProps = FieldPropsBasic<IconProps, FieldLabelProps, FieldMessageProps, FieldCounterProps, ProgressProps> & PropsToken;
-/** Default property values for field component @keywords defaults, field, options */
-export declare const defaults: object;
+
+/** Default property values. @keywords defaults, field */
+export declare const defaults: Record<never, never>;
