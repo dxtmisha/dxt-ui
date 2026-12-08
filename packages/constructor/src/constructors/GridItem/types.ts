@@ -7,7 +7,6 @@ import type { ConstrClass } from '@dxtmisha/functional'
  * Интерфейс для описания, какие компоненты надо подключить для работы.
  */
 export type GridItemComponents = {
-  // componentName: object
 }
 
 /**
@@ -16,7 +15,6 @@ export type GridItemComponents = {
  * Тип, описывающий доступные события.
  */
 export type GridItemEmits = {
-  // load: [value: string]
 }
 
 /**

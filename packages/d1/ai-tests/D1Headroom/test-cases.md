@@ -1,10 +1,10 @@
 # Спецификация тест-кейсов: D1Headroom
 
 - **Сущность**: `D1Headroom`
-- **Путь к исходному коду**: `packages/d1/src/components/Ui/Headroom`, `packages/constructor/src/constructors/Headroom`, `packages/constructor/src/classes/HeadroomInclude.ts`, `packages/demo/src/pages/components/DemoHeadroomPage.vue`
+- **Путь к исходному коду**: `packages/d1/src/components/Ui/Headroom`, `packages/constructor/src/constructors/Headroom`, `packages/constructor/src/classes/Headroom/HeadroomInclude.ts`, `packages/demo/src/pages/components/DemoHeadroomPage.vue`
 - **Целевой URL**: `http://localhost:3000/component-headroom`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление**: `2026-12-08`
 - **Всего тест-кейсов**: `18`
 
 ---

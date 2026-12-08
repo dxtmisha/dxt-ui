@@ -20,8 +20,8 @@ const slotsNames: StorybookSlots = [
 
 const eventsNames: StorybookSlots = [
   // :eventsList [!] System label / Системная метка
-  { name: 'headroomScroll', properties: [{ name: 'event', type: 'HeadroomEventItem' }] },
-  { name: 'headroomSticky', properties: [{ name: 'event', type: 'HeadroomEventItem' }] }
+  { name: 'headroomScroll', description: `Triggered when scroll container scrolls / Срабатывает при прокрутке контейнера`, properties: [{ name: 'event', type: 'HeadroomEventItem' }] },
+  { name: 'headroomSticky', description: `Triggered when sticky state changes / Срабатывает при изменении состояния прилипания`, properties: [{ name: 'event', type: 'HeadroomEventItem' }] }
   // :eventsList [!] System label / Системная метка
 ]
 

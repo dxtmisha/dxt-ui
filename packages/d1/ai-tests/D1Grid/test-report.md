@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1Grid`](../../src/components/Ui/Grid), [`Grid`](../../../constructor/src/constructors/Grid), [`DemoGridPage.vue`](../../../demo/src/pages/components/DemoGridPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-grid`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T09:23:39Z`
+- **Дата тестирования (UTC):** `2026-12-07T23:12:08Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `10 / 10` (`100%`)
 - **Итог:** **10 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 10 тест-кейсов пройдены успешно: 12-колоночная раскладка, все 7 вариантов `align`, переопределение `--d1-grid-columns`, вложенные сетки, реактивное управление, проброс ARIA (`role="region"`, `aria-label`, `tabindex="0"`), сжатие в узком контейнере (`238 === 238`), все 4 вьюпорта (`overflowX: false`), SSR (`HTTP 200`) и `0` ошибок консоли/Vue/сети.
@@ -19,7 +19,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Базовая 12-колоночная сетка и пролёты `D1GridItem` (`4+4+4`, `6+6`, `3+6+3`, `12`) | ✅ | Все раскладки пропорционально распределены по 12 колонкам без наложений и переполнения. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Базовая 12-колоночная сетка и пролёты `D1GridItem` (`4+4+4`, `6+6`, `3+6+3`, `12`) | ✅ | `display: grid`, `cols: "12"`, ширины детей: `[399, 399, 399]`, `[611, 611]`, `[294, 611, 294]`, `[1246]` без наложений. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
 | `TC-VIS-002` | Все 7 вариантов выравнивания `align` (`center`, `top`, `bottom`, `stretch`, `baseline`, `start`, `end`) | ✅ | Проверены классы `.d1-grid--align--*` и стили `align-items`: `center` (`center`), `top` (`start`), `bottom` (`end`), `stretch` (`stretch`), `baseline` (`baseline`), `start` (`start`), `end` (`end`). | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
 | `TC-VIS-003` | Кастомные колонки `--d1-grid-columns` (`6` и `3`) и вложенные сетки | ✅ | 6- и 3-колоночные сетки, а также вложенная сетка внутри `D1GridItem` делят доступные треки точно по `--d1-grid-columns`. | ![TC-VIS-003](./screenshots/TC-VIS-003.png) |
 
@@ -28,7 +28,7 @@
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
 | `TC-INT-001` | Реактивное переключение `align` и числа колонок (`2`, `4`, `6`, `12`) | ✅ | После клика по `center` и `4 cols` на `[data-testid="demo-grid-reactive"]` подтверждены класс `d1-grid--align--center`, `alignItems: "center"` и `--d1-grid-columns: 4`. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
-| `TC-INT-002` | Жизненный цикл `v-if` (монтирование и размонтирование `D1Grid`) | ✅ | Содержимое группы переходит `97` → `57` символов при размонтировании и восстанавливается обратно до `97` без ошибок. | — |
+| `TC-INT-002` | Жизненный цикл `v-if` (монтирование и размонтирование `D1Grid`) | ✅ | Зафиксированы переходы DOM: `before: true`, `afterUnmount: false`, `afterRemount: true` без ошибок. | — |
 
 ### 2.3 Граничные значения и краевые случаи (`BND`)
 
@@ -47,7 +47,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-A11Y-001` | Проброс `role="region"`, `aria-label`, `tabindex="0"` и клавиатурный фокус (`Tab`) | ✅ | На `[data-testid="demo-grid-a11y"]` подтверждены `role: "region"`, `ariaLabel: "Accessible dashboard grid"`, `tabindex: "0"`. | ![TC-A11Y-001](./screenshots/TC-A11Y-001.png) |
+| `TC-A11Y-001` | Проброс `role="region"`, `aria-label`, `tabindex="0"` и клавиатурный фокус (`Tab`) | ✅ | На `[data-testid="demo-grid-a11y"]` подтверждены `role: "region"`, `ariaLabel: "Accessible dashboard grid"`, `tabindex: "0"`, `isFocused: true`. | ![TC-A11Y-001](./screenshots/TC-A11Y-001.png) |
 
 ### 2.6 Консоль и рантайм (`LOG`)
 

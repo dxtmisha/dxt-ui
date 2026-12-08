@@ -36,17 +36,20 @@ describe('Headroom (Unit)', () => {
     expect(emptyTagHeadroom.tag).toBe('div')
   })
 
-  it('lazily instantiates HeadroomInclude only when expose is accessed', () => {
+  it('lazily instantiates HeadroomInclude only when an expose method is invoked', () => {
     const element = ref<HTMLDivElement | undefined>(undefined)
     const headroom = createInScope(() => new Headroom({}, element, naming))
 
     expect(headroom.hasInstance('headroom')).toBe(false)
 
     const exposed = headroom.expose
-    expect(headroom.hasInstance('headroom')).toBe(true)
-    expect(exposed.isSticky()).toBe(false)
+    expect(headroom.hasInstance('headroom')).toBe(false)
+    expect(typeof exposed.isSticky).toBe('function')
     expect(typeof exposed.getValues).toBe('function')
     expect(typeof exposed.update).toBe('function')
+
+    expect(exposed.isSticky()).toBe(false)
+    expect(headroom.hasInstance('headroom')).toBe(true)
   })
 
   it('supports dependency injection via constructors parameter', () => {

@@ -87,7 +87,11 @@ export class Headroom extends DesignLogicAbstract<
    * @returns object with exposed properties and methods / объект с экспонируемыми свойствами и методами
    */
   get expose(): HeadroomExpose {
-    return this.i('headroom').expose
+    return {
+      isSticky: () => this.i('headroom').expose.isSticky(),
+      getValues: () => this.i('headroom').expose.getValues(),
+      update: () => this.i('headroom').expose.update()
+    }
   }
 
   /**

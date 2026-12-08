@@ -208,33 +208,33 @@ export const FormattedUnitTestBoundariesAndReactive: Story = {
 
     await step('Switch reactive value to string 25', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Set 25' }))
-      await waitFor(() => {
-        expect(canvas.getByTestId('reactive-unit')).toHaveTextContent('77°F')
+      await waitFor(async () => {
+        await expect(canvas.getByTestId('reactive-unit')).toHaveTextContent('77°F')
       })
     })
 
     await step('Switch unit to kilometer', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Switch Kilometer' }))
-      await waitFor(() => {
-        expect(canvas.getByTestId('reactive-unit')).toHaveTextContent('15.534 mi')
+      await waitFor(async () => {
+        await expect(canvas.getByTestId('reactive-unit')).toHaveTextContent('15.534 mi')
       })
     })
 
     await step('Switch locale to ru-RU', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Switch ru-RU' }))
-      await waitFor(() => {
-        expect(canvas.getByTestId('reactive-unit')).toHaveTextContent('25 км')
+      await waitFor(async () => {
+        await expect(canvas.getByTestId('reactive-unit')).toHaveTextContent('25 км')
       })
     })
 
     await step('Toggle formatting off and back on', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Toggle Formatting' }))
-      await waitFor(() => {
-        expect(canvas.getByTestId('reactive-unit')).toHaveTextContent('25')
+      await waitFor(async () => {
+        await expect(canvas.getByTestId('reactive-unit')).toHaveTextContent('25')
       })
       await userEvent.click(canvas.getByRole('button', { name: 'Toggle Formatting' }))
-      await waitFor(() => {
-        expect(canvas.getByTestId('reactive-unit')).toHaveTextContent('25 км')
+      await waitFor(async () => {
+        await expect(canvas.getByTestId('reactive-unit')).toHaveTextContent('25 км')
       })
     })
   }

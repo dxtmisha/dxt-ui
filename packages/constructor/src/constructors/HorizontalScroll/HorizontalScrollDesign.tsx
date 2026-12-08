@@ -120,7 +120,7 @@ export class HorizontalScrollDesign<
       this.item.tag,
       mergeProps(
         this.getAttrs(),
-        this.item.binds,
+        this.item.i('scroll').binds,
         {
           ref: this.element,
           class: this.classes?.value.main,

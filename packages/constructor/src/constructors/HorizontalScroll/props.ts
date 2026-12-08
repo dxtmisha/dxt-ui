@@ -6,12 +6,12 @@ type HorizontalScrollPropsToken = {
 }
 
 export type HorizontalScrollPropsBasic = {
-  /** Styles/ Стили */
-  /** Whether the scroll area is flush with the edges/ Прилегает ли область прокрутки к краям */
+  /** Styles / Стили */
+  /** Whether the scroll area is flush with the edges / Прилегает ли область прокрутки к краям */
   bleed?: boolean
 
-  /** Options/ Опции */
-  /** HTML tag for the scroll element/ HTML-тег для элемента прокрутки */
+  /** Options / Опции */
+  /** HTML tag for the scroll element / HTML-тег для элемента прокрутки */
   tag?: string
 }
 

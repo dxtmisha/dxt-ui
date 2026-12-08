@@ -73,7 +73,7 @@ export class FormattedUnit extends DesignLogicAbstract<
       return isFilled(value.trim(), true)
     }
 
-    return isNumber(value) && Number.isFinite(value)
+    return isNumber(value)
   }
 
   /**

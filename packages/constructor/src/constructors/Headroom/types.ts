@@ -8,7 +8,6 @@ import type { HeadroomEmitsInclude, HeadroomExposeInclude } from '../../types/he
  * Интерфейс для описания, какие компоненты надо подключить для работы.
  */
 export type HeadroomComponents = {
-  // componentName: object
 }
 
 /**
@@ -41,6 +40,7 @@ export interface HeadroomSlots {
  * Тип, описывающий подклассы.
  */
 export type HeadroomClasses = {
+  /** Main headroom class / Основной класс headroom */
   main: ConstrClass
   // :classes [!] System label / Системная метка
   // :classes [!] System label / Системная метка

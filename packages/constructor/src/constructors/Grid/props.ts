@@ -1,9 +1,18 @@
+/**
+ * Type describing token properties.
+ *
+ * Тип, описывающий токен-свойства.
+ */
 type GridPropsToken = {
   // :type [!] System label / Системная метка
   align?: 'center' | 'top' | 'bottom' | 'stretch' | 'baseline' | 'start' | 'end'
   // :type [!] System label / Системная метка
 }
 
+/**
+ * Basic properties for Grid /
+ * Базовые свойства для Grid
+ */
 export type GridPropsBasic = {
 }
 

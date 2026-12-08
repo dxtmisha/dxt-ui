@@ -1,3 +1,8 @@
+/**
+ * Type describing token properties.
+ *
+ * Тип, описывающий токен-свойства.
+ */
 type GridItemPropsToken = {
   // :type [!] System label / Системная метка
   base?: '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12'

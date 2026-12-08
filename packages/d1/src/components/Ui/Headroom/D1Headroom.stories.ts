@@ -147,10 +147,10 @@ export const HeadroomBasic: Story = {
       stickyContainer!.scrollTop = 120
       stickyContainer!.dispatchEvent(new Event('scroll'))
 
-      await waitFor(() => {
-        expect(stickyHeader).toHaveAttribute('data-headroom', 'sticky')
-        expect(stickyHeader).toHaveAttribute('data-headroom-direction', 'down')
-        expect(stickyHeader).toHaveAttribute('data-headroom-transform', '100')
+      await waitFor(async () => {
+        await expect(stickyHeader).toHaveAttribute('data-headroom', 'sticky')
+        await expect(stickyHeader).toHaveAttribute('data-headroom-direction', 'down')
+        await expect(stickyHeader).toHaveAttribute('data-headroom-transform', '100')
       })
     })
 
@@ -158,10 +158,10 @@ export const HeadroomBasic: Story = {
       disappearsContainer!.scrollTop = 160
       disappearsContainer!.dispatchEvent(new Event('scroll'))
 
-      await waitFor(() => {
-        expect(disappearsHeader).toHaveAttribute('data-headroom', 'sticky')
-        expect(disappearsHeader).toHaveAttribute('data-headroom-direction', 'down')
-        expect(disappearsHeader?.style.getPropertyValue('--d1-headroom-sys-top')).toMatch(/^-/)
+      await waitFor(async () => {
+        await expect(disappearsHeader).toHaveAttribute('data-headroom', 'sticky')
+        await expect(disappearsHeader).toHaveAttribute('data-headroom-direction', 'down')
+        await expect(disappearsHeader?.style.getPropertyValue('--d1-headroom-sys-top')).toMatch(/^-/)
       })
     })
   }
@@ -238,12 +238,12 @@ export const HeadroomEvents: Story = {
       scroller!.scrollTop = 100
       scroller!.dispatchEvent(new Event('scroll'))
 
-      await waitFor(() => {
-        expect(summary).toHaveTextContent('scrollCount:1')
-        expect(summary).toHaveTextContent('stickyCount:1')
-        expect(summary).toHaveTextContent('isSticky:true')
-        expect(summary).toHaveTextContent('value:100')
-        expect(summary).toHaveTextContent('percent:1')
+      await waitFor(async () => {
+        await expect(summary).toHaveTextContent('scrollCount:1')
+        await expect(summary).toHaveTextContent('stickyCount:1')
+        await expect(summary).toHaveTextContent('isSticky:true')
+        await expect(summary).toHaveTextContent('value:100')
+        await expect(summary).toHaveTextContent('percent:1')
       })
     })
 
@@ -251,11 +251,11 @@ export const HeadroomEvents: Story = {
       scroller!.scrollTop = 0
       scroller!.dispatchEvent(new Event('scroll'))
 
-      await waitFor(() => {
-        expect(summary).toHaveTextContent('scrollCount:2')
-        expect(summary).toHaveTextContent('stickyCount:2')
-        expect(summary).toHaveTextContent('isSticky:false')
-        expect(summary).toHaveTextContent('value:0')
+      await waitFor(async () => {
+        await expect(summary).toHaveTextContent('scrollCount:2')
+        await expect(summary).toHaveTextContent('stickyCount:2')
+        await expect(summary).toHaveTextContent('isSticky:false')
+        await expect(summary).toHaveTextContent('value:0')
       })
     })
   }
@@ -333,11 +333,11 @@ export const HeadroomExpose: Story = {
       scroller!.scrollTop = 50
       await userEvent.click(syncButton)
 
-      await waitFor(() => {
-        expect(output).toHaveTextContent('tag:div')
-        expect(output).toHaveTextContent('isSticky:true')
-        expect(output).toHaveTextContent('value:50')
-        expect(output).toHaveTextContent('percent:0.5')
+      await waitFor(async () => {
+        await expect(output).toHaveTextContent('tag:div')
+        await expect(output).toHaveTextContent('isSticky:true')
+        await expect(output).toHaveTextContent('value:50')
+        await expect(output).toHaveTextContent('percent:0.5')
       })
     })
   }
@@ -464,20 +464,20 @@ export const HeadroomTestScrollElement: Story = {
     const referenceContainer = canvasElement.querySelector<HTMLElement>('[data-testid="headroom-ref-container"]')
     const referenceTarget = canvasElement.querySelector<HTMLElement>('[data-testid="headroom-ref-target"]')
 
-    await waitFor(() => {
-      expect(selectorTarget).toHaveAttribute('data-headroom', 'none')
-      expect(referenceTarget).toHaveAttribute('data-headroom', 'none')
-      expect(referenceTarget).toHaveAttribute('data-headroom-transform', '100')
+    await waitFor(async () => {
+      await expect(selectorTarget).toHaveAttribute('data-headroom', 'none')
+      await expect(referenceTarget).toHaveAttribute('data-headroom', 'none')
+      await expect(referenceTarget).toHaveAttribute('data-headroom-transform', '100')
     })
 
     await step('Scroll selector-bound container', async () => {
       selectorContainer!.scrollTop = 80
       selectorContainer!.dispatchEvent(new Event('scroll'))
 
-      await waitFor(() => {
-        expect(selectorTarget).toHaveAttribute('data-headroom', 'sticky')
-        expect(selectorTarget).toHaveAttribute('data-headroom-direction', 'down')
-        expect(selectorTarget?.style.getPropertyValue('--d1-headroom-sys-value')).toBe('80px')
+      await waitFor(async () => {
+        await expect(selectorTarget).toHaveAttribute('data-headroom', 'sticky')
+        await expect(selectorTarget).toHaveAttribute('data-headroom-direction', 'down')
+        await expect(selectorTarget?.style.getPropertyValue('--d1-headroom-sys-value')).toBe('80px')
       })
     })
 
@@ -485,10 +485,10 @@ export const HeadroomTestScrollElement: Story = {
       referenceContainer!.scrollTop = 60
       referenceContainer!.dispatchEvent(new Event('scroll'))
 
-      await waitFor(() => {
-        expect(referenceTarget).toHaveAttribute('data-headroom', 'sticky')
-        expect(referenceTarget).toHaveAttribute('data-headroom-direction', 'down')
-        expect(referenceTarget?.style.getPropertyValue('--d1-headroom-sys-value')).toBe('60px')
+      await waitFor(async () => {
+        await expect(referenceTarget).toHaveAttribute('data-headroom', 'sticky')
+        await expect(referenceTarget).toHaveAttribute('data-headroom-direction', 'down')
+        await expect(referenceTarget?.style.getPropertyValue('--d1-headroom-sys-value')).toBe('60px')
       })
     })
   }
@@ -551,10 +551,10 @@ export const HeadroomTestDisappears: Story = {
       onContainer!.scrollTop = 200
       onContainer!.dispatchEvent(new Event('scroll'))
 
-      await waitFor(() => {
-        expect(onTarget).toHaveAttribute('data-headroom', 'sticky')
-        expect(onTarget).toHaveAttribute('data-headroom-direction', 'down')
-        expect(onTarget?.style.getPropertyValue('--d1-headroom-sys-top')).toMatch(/^-/)
+      await waitFor(async () => {
+        await expect(onTarget).toHaveAttribute('data-headroom', 'sticky')
+        await expect(onTarget).toHaveAttribute('data-headroom-direction', 'down')
+        await expect(onTarget?.style.getPropertyValue('--d1-headroom-sys-top')).toMatch(/^-/)
       })
     })
 
@@ -562,10 +562,10 @@ export const HeadroomTestDisappears: Story = {
       onContainer!.scrollTop = 20
       onContainer!.dispatchEvent(new Event('scroll'))
 
-      await waitFor(() => {
-        expect(onTarget).toHaveAttribute('data-headroom', 'sticky')
-        expect(onTarget).toHaveAttribute('data-headroom-direction', 'up')
-        expect(onTarget?.style.getPropertyValue('--d1-headroom-sys-top')).toBe('0px')
+      await waitFor(async () => {
+        await expect(onTarget).toHaveAttribute('data-headroom', 'sticky')
+        await expect(onTarget).toHaveAttribute('data-headroom-direction', 'up')
+        await expect(onTarget?.style.getPropertyValue('--d1-headroom-sys-top')).toBe('0px')
       })
     })
 
@@ -573,10 +573,10 @@ export const HeadroomTestDisappears: Story = {
       offContainer!.scrollTop = 140
       offContainer!.dispatchEvent(new Event('scroll'))
 
-      await waitFor(() => {
-        expect(offTarget).toHaveAttribute('data-headroom', 'sticky')
-        expect(offTarget).toHaveAttribute('data-headroom-direction', 'down')
-        expect(offTarget?.style.getPropertyValue('--d1-headroom-sys-top')).toBe('')
+      await waitFor(async () => {
+        await expect(offTarget).toHaveAttribute('data-headroom', 'sticky')
+        await expect(offTarget).toHaveAttribute('data-headroom-direction', 'down')
+        await expect(offTarget?.style.getPropertyValue('--d1-headroom-sys-top')).toBe('')
       })
     })
   }
@@ -632,23 +632,23 @@ export const HeadroomTestTransformThreshold: Story = {
     const zeroContainer = canvasElement.querySelector<HTMLElement>('#wiki-headroom-test-threshold-zero')
     const zeroTarget = canvasElement.querySelector<HTMLElement>('[data-testid="headroom-threshold-zero"]')
 
-    await waitFor(() => {
-      expect(activeTarget).toHaveAttribute('data-headroom-transform', '120')
-      expect(activeTarget?.style.getPropertyValue('--d1-headroom-sys-threshold')).toBe('120px')
-      expect(activeTarget?.style.getPropertyValue('--d1-headroom-sys-value')).toBe('0px')
-      expect(activeTarget?.style.getPropertyValue('--d1-headroom-sys-percent')).toBe('0')
+    await waitFor(async () => {
+      await expect(activeTarget).toHaveAttribute('data-headroom-transform', '120')
+      await expect(activeTarget?.style.getPropertyValue('--d1-headroom-sys-threshold')).toBe('120px')
+      await expect(activeTarget?.style.getPropertyValue('--d1-headroom-sys-value')).toBe('0px')
+      await expect(activeTarget?.style.getPropertyValue('--d1-headroom-sys-percent')).toBe('0')
 
-      expect(zeroTarget).not.toHaveAttribute('data-headroom-transform')
-      expect(zeroTarget?.style.getPropertyValue('--d1-headroom-sys-threshold')).toBe('0px')
+      await expect(zeroTarget).not.toHaveAttribute('data-headroom-transform')
+      await expect(zeroTarget?.style.getPropertyValue('--d1-headroom-sys-threshold')).toBe('0px')
     })
 
     await step('Scroll to half of threshold (60 / 120)', async () => {
       activeContainer!.scrollTop = 60
       activeContainer!.dispatchEvent(new Event('scroll'))
 
-      await waitFor(() => {
-        expect(activeTarget?.style.getPropertyValue('--d1-headroom-sys-value')).toBe('60px')
-        expect(activeTarget?.style.getPropertyValue('--d1-headroom-sys-percent')).toBe('0.5')
+      await waitFor(async () => {
+        await expect(activeTarget?.style.getPropertyValue('--d1-headroom-sys-value')).toBe('60px')
+        await expect(activeTarget?.style.getPropertyValue('--d1-headroom-sys-percent')).toBe('0.5')
       })
     })
 
@@ -656,9 +656,9 @@ export const HeadroomTestTransformThreshold: Story = {
       activeContainer!.scrollTop = 180
       activeContainer!.dispatchEvent(new Event('scroll'))
 
-      await waitFor(() => {
-        expect(activeTarget?.style.getPropertyValue('--d1-headroom-sys-value')).toBe('120px')
-        expect(activeTarget?.style.getPropertyValue('--d1-headroom-sys-percent')).toBe('1')
+      await waitFor(async () => {
+        await expect(activeTarget?.style.getPropertyValue('--d1-headroom-sys-value')).toBe('120px')
+        await expect(activeTarget?.style.getPropertyValue('--d1-headroom-sys-percent')).toBe('1')
       })
     })
 
@@ -666,11 +666,11 @@ export const HeadroomTestTransformThreshold: Story = {
       zeroContainer!.scrollTop = 100
       zeroContainer!.dispatchEvent(new Event('scroll'))
 
-      await waitFor(() => {
-        expect(zeroTarget).toHaveAttribute('data-headroom', 'sticky')
-        expect(zeroTarget).not.toHaveAttribute('data-headroom-transform')
-        expect(zeroTarget?.style.getPropertyValue('--d1-headroom-sys-value')).toBe('0px')
-        expect(zeroTarget?.style.getPropertyValue('--d1-headroom-sys-percent')).toBe('0')
+      await waitFor(async () => {
+        await expect(zeroTarget).toHaveAttribute('data-headroom', 'sticky')
+        await expect(zeroTarget).not.toHaveAttribute('data-headroom-transform')
+        await expect(zeroTarget?.style.getPropertyValue('--d1-headroom-sys-value')).toBe('0px')
+        await expect(zeroTarget?.style.getPropertyValue('--d1-headroom-sys-percent')).toBe('0')
       })
     })
   }

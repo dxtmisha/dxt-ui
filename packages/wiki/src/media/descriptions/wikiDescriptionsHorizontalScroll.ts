@@ -146,10 +146,57 @@ await expect(navElement?.querySelectorAll('.design-component__item').length).toB
 
 await step('Call expose toSelected and getElement via button', async () => {
   await userEvent.click(canvas.getByRole('button', { name: 'Inspect and Scroll' }))
-  await waitFor(() => {
-    expect(canvas.getByTestId('hs-expose-tag')).toHaveTextContent('NAV')
+  await waitFor(async () => {
+    await expect(canvas.getByTestId('hs-expose-tag')).toHaveTextContent('NAV')
   })
 })
+      `
+    },
+    {
+      id: 'HorizontalScrollTestAlignAndBleed',
+      name: {
+        en: 'Test: Align variants and bleed states',
+        ru: 'Тест: Варианты align и состояния bleed'
+      },
+      propsName: ['align', 'bleed'],
+      template: `
+        <div class="wiki-storybook-flex-column">
+          <DesignComponent align="left" :bleed="true" data-testid="hs-test-align-left">
+            <template #default="{ classItem }">
+              <div :class="classItem">Left</div>
+            </template>
+          </DesignComponent>
+          <DesignComponent align="center" :bleed="false" data-testid="hs-test-align-center">
+            <template #default="{ classItem }">
+              <div :class="classItem">Center</div>
+            </template>
+          </DesignComponent>
+          <DesignComponent align="right" data-testid="hs-test-align-right">
+            <template #default="{ classItem }">
+              <div :class="classItem">Right</div>
+            </template>
+          </DesignComponent>
+          <DesignComponent align="block" data-testid="hs-test-align-block">
+            <template #default="{ classItem }">
+              <div :class="classItem">Block</div>
+            </template>
+          </DesignComponent>
+        </div>
+      `,
+      play: `
+const leftElement = canvasElement.querySelector('[data-testid="hs-test-align-left"]')
+const centerElement = canvasElement.querySelector('[data-testid="hs-test-align-center"]')
+const rightElement = canvasElement.querySelector('[data-testid="hs-test-align-right"]')
+const blockElement = canvasElement.querySelector('[data-testid="hs-test-align-block"]')
+
+await expect(leftElement).toHaveClass('design-component--align--left')
+await expect(leftElement).toHaveClass('design-component--bleed')
+
+await expect(centerElement).toHaveClass('design-component--align--center')
+await expect(centerElement).not.toHaveClass('design-component--bleed')
+
+await expect(rightElement).toHaveClass('design-component--align--right')
+await expect(blockElement).toHaveClass('design-component--align--block')
       `
     }
   ],

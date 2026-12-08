@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1GridItem`](../../src/components/Ui/GridItem), [`GridItem`](../../../constructor/src/constructors/GridItem), [`DemoGridItemPage.vue`](../../../demo/src/pages/components/DemoGridItemPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-grid-item`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T09:23:39Z`
+- **Дата тестирования (UTC):** `2026-12-07T23:12:08Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `11 / 11` (`100%`)
 - **Итог:** **11 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 11 тест-кейсов пройдены успешно: все диапазоны `base="1"`..`"12"`, все 7 вариантов `align`, адаптивные брейкпоинты `sm`/`md`/`lg`/`xl`/`xl2` (`span 12 -> 6 -> 4 -> 3 -> 2 -> 1`), проброс ARIA и фокус `Tab`, узкий контейнер (`scrollWidth: 238 === clientWidth: 238`, `narrowBad: 0`), все 4 вьюпорта (`overflowX: false`), SSR (`HTTP 200`) и `0` ошибок консоли/Vue/сети.

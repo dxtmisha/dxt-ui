@@ -122,6 +122,21 @@ describe('FormattedUnit (isolated class)', () => {
       expect(second.instance.item).toBe(GeoUnit.getInstance('en-US').format(10, 'kilogram'))
       expect(first.instance.isMounted).not.toBe(second.instance.isMounted)
     })
+
+    it('should reuse cached GeoUnit instances via GeoUnit.getInstance and react to prop mutations', () => {
+      const getInstanceSpy = vi.spyOn(GeoUnit, 'getInstance')
+      const { props, instance } = createInstance({ value: 10, unit: 'kilometer', language: 'ru-RU' })
+
+      expect(instance.item).toBe(GeoUnit.getInstance('ru-RU').format(10, 'kilometer'))
+      expect(getInstanceSpy).toHaveBeenCalledWith('ru-RU')
+
+      props.language = 'en-US'
+      expect(instance.item).toBe(GeoUnit.getInstance('en-US').format(10, 'kilometer'))
+      expect(getInstanceSpy).toHaveBeenCalledWith('en-US')
+
+      props.formatting = false
+      expect(instance.item).toBe('10')
+    })
   })
 
   describe('Boundary values, zero/falsy traps, and empty or invalid inputs', () => {

@@ -151,6 +151,22 @@ describe('Headroom (Integration)', () => {
     expect(onHeadroomScroll).not.toHaveBeenCalled()
   })
 
+  it('keeps HeadroomInclude inactive when disappears is false and transformThreshold is 0', async () => {
+    const { state, element } = mountHeadroom({
+      disappears: false,
+      transformThreshold: 0
+    })
+
+    expect(element.dataset.headroom).toBeUndefined()
+    expect(element.dataset.headroomTransform).toBeUndefined()
+
+    state.transformThreshold = 100
+    await nextTick()
+
+    expect(element.dataset.headroom).toBe('none')
+    expect(element.dataset.headroomTransform).toBe('100')
+  })
+
   it('removes listeners cleanly on unmount', async () => {
     const removeSpy = vi.spyOn(window, 'removeEventListener')
     const onHeadroomScroll = vi.fn()

@@ -3,10 +3,10 @@
 ## 1. Сводка выполнения
 
 - **Компонент:** `D1Headroom` (`@dxtmisha/d1`)
-- **Исходный код:** [`D1Headroom`](../../src/components/Ui/Headroom), [`Headroom`](../../../constructor/src/constructors/Headroom), [`HeadroomInclude.ts`](../../../constructor/src/classes/HeadroomInclude.ts), [`DemoHeadroomPage.vue`](../../../demo/src/pages/components/DemoHeadroomPage.vue)
+- **Исходный код:** [`D1Headroom`](../../src/components/Ui/Headroom), [`Headroom`](../../../constructor/src/constructors/Headroom), [`HeadroomInclude.ts`](../../../constructor/src/classes/Headroom/HeadroomInclude.ts), [`DemoHeadroomPage.vue`](../../../demo/src/pages/components/DemoHeadroomPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-headroom`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T09:23:39Z`
+- **Дата тестирования (UTC):** `2026-12-07T23:12:08Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `18 / 18` (`100%`)
 - **Итог:** **18 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 18 тест-кейсов пройдены успешно: липкое позиционирование, все 4 тега, режим `disappears` (`data-headroom-direction` + `--d1-headroom-sys-top` + чистая очистка при выключении), `transformThreshold` (`120`/`0`/реактивный пересчёт), форматы `scrollElement`, `defineExpose`, события `headroomScroll`/`headroomSticky`, узкий контейнер (`238 === 238`), все 4 вьюпорта (`overflowX: false`), SSR (`HTTP 200`) и `0` ошибок консоли/Vue/сети.
@@ -40,7 +40,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-BND-001` | Граничное значение `transformThreshold: 0` без `disappears` | ✅ | На `[data-testid="headroom-zero"]` отсутствуют `data-headroom-transform` (`null`) и `data-headroom` (`null`), нативный `position: sticky` сохранён. | — |
+| `TC-BND-001` | Граничное значение `transformThreshold: 0` без `disappears` | ✅ | После ленивой обёртки `Headroom.expose` на `[data-testid="headroom-zero"]` атрибуты не активируются (`dataHeadroom: null`, `dataHeadroomTransform: null`), `position: "sticky"` сохранён. | — |
 | `TC-BND-002` | Пустой слот (`empty slot`) и нулевые значения | ✅ | Пустой слот рендерится без падений и пересчитывает метрики прокрутки при скролле. | — |
 | `TC-BND-003` | Неразрывный текст в узком контейнере (`240px`), Unicode и экранированный XSS | ✅ | XSS экранирован (`badImgs: 0`, `hasEscapedPayloadText: true`), узкий контейнер `.demo-headroom-page__narrow` укладывается в ширину (`scrollWidth: 238 === clientWidth: 238`, `overflowsBox: false`). | ![TC-BND-003](./screenshots/TC-BND-003.png) |
 

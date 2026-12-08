@@ -1,6 +1,5 @@
 src/functions/setAreaValue.ts
 src/classes/AreaInclude.ts
-src/classes/ComponentIncludeAbstract.ts
 src/classes/ControlAbstract.ts
 src/constructors/Skeleton/SkeletonInclude.ts
 src/classes/DescriptionInclude.ts
@@ -13,7 +12,6 @@ src/classes/FocusDirection/FocusDirectionInclude.ts
 src/classes/FrameAbstract.ts
 src/classes/Headroom/HeadroomElement.ts
 src/classes/Headroom/HeadroomCalculation.ts
-src/classes/Headroom/HeadroomInclude.ts
 src/classes/LabelInclude.ts
 src/classes/LabelHighlightInclude.ts
 src/classes/LabelNumberInclude.ts
@@ -278,7 +276,6 @@ src/constructors/ClockDial/ClockDialSelect.ts
 src/constructors/ClockPeriod/ClockPeriodValue.ts
 src/constructors/CropArea/CropAreaPosition.ts
 src/constructors/Arrow/ArrowParent.ts
-src/constructors/HorizontalScroll/HorizontalScroll.ts
 src/constructors/Image/ImageAdaptiveGroup.ts
 src/constructors/Image/ImageCalculationList.ts
 src/constructors/InputCodeItem/InputCodeItemInclude.ts
@@ -340,3 +337,19 @@ src/constructors/Form/FormProvide.ts
 src/constructors/Form/FormValue.ts
 src/constructors/Form/Form.ts
 src/constructors/Form/FormDesign.tsx
+src/constructors/FormattedNumber/FormattedNumber.ts
+src/constructors/FormattedNumber/FormattedNumberDesign.tsx
+src/constructors/FormattedUnit/FormattedUnit.ts
+src/constructors/FormattedUnit/FormattedUnitDesign.tsx
+src/classes/Headroom/HeadroomInclude.ts
+src/constructors/Grid/Grid.ts
+src/constructors/Grid/GridDesign.tsx
+src/constructors/GridItem/GridItem.ts
+src/constructors/GridItem/GridItemDesign.tsx
+src/constructors/Headroom/Headroom.ts
+src/constructors/Headroom/HeadroomDesign.tsx
+src/classes/ComponentIncludeAbstract.ts
+src/constructors/HorizontalScroll/HorizontalScrollSelected.ts
+src/constructors/HorizontalScroll/HorizontalScroll.ts
+src/constructors/HorizontalScroll/HorizontalScrollDesign.tsx
+src/constructors/HorizontalScroll/HorizontalScrollInclude.ts

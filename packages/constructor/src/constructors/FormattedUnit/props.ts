@@ -5,6 +5,7 @@ type FormattedUnitPropsToken = {
   // :type [!] System label / Системная метка
 }
 
+/** Basic properties for FormattedUnit / Базовые свойства для FormattedUnit */
 export type FormattedUnitPropsBasic = {
   /** Value to format / Значение для форматирования */
   value?: NumberOrString

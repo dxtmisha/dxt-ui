@@ -148,10 +148,57 @@ export const HorizontalScrollTestTagsAndExpose: Story = {
 
     await step('Call expose toSelected and getElement via button', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Inspect and Scroll' }))
-      await waitFor(() => {
-        expect(canvas.getByTestId('hs-expose-tag')).toHaveTextContent('NAV')
+      await waitFor(async () => {
+        await expect(canvas.getByTestId('hs-expose-tag')).toHaveTextContent('NAV')
       })
     })
+  }
+}
+export const HorizontalScrollTestAlignAndBleed: Story = {
+  name: 'Тест: Варианты align и состояния bleed',
+  render: () => ({
+    components: { D1HorizontalScroll },
+    template: `
+        
+        <div class="wiki-storybook-flex-column">
+          <D1HorizontalScroll align="left" :bleed="true" data-testid="hs-test-align-left">
+            <template #default="{ classItem }">
+              <div :class="classItem">Left</div>
+            </template>
+          </D1HorizontalScroll>
+          <D1HorizontalScroll align="center" :bleed="false" data-testid="hs-test-align-center">
+            <template #default="{ classItem }">
+              <div :class="classItem">Center</div>
+            </template>
+          </D1HorizontalScroll>
+          <D1HorizontalScroll align="right" data-testid="hs-test-align-right">
+            <template #default="{ classItem }">
+              <div :class="classItem">Right</div>
+            </template>
+          </D1HorizontalScroll>
+          <D1HorizontalScroll align="block" data-testid="hs-test-align-block">
+            <template #default="{ classItem }">
+              <div :class="classItem">Block</div>
+            </template>
+          </D1HorizontalScroll>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const leftElement = canvasElement.querySelector('[data-testid="hs-test-align-left"]')
+    const centerElement = canvasElement.querySelector('[data-testid="hs-test-align-center"]')
+    const rightElement = canvasElement.querySelector('[data-testid="hs-test-align-right"]')
+    const blockElement = canvasElement.querySelector('[data-testid="hs-test-align-block"]')
+
+    await expect(leftElement).toHaveClass('d1-horizontalScroll--align--left')
+    await expect(leftElement).toHaveClass('d1-horizontalScroll--bleed')
+
+    await expect(centerElement).toHaveClass('d1-horizontalScroll--align--center')
+    await expect(centerElement).not.toHaveClass('d1-horizontalScroll--bleed')
+
+    await expect(rightElement).toHaveClass('d1-horizontalScroll--align--right')
+    await expect(blockElement).toHaveClass('d1-horizontalScroll--align--block')
   }
 }
 // :story-items [!] System label / Системная метка

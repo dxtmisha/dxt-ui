@@ -99,6 +99,24 @@ describe('FormattedNumber (isolated class)', () => {
       expect(second.instance.item).toBe(new GeoIntl('de-DE').number(1234.5))
       expect(first.instance.isMounted).not.toBe(second.instance.isMounted)
     })
+
+    it('should reuse cached GeoIntl instances via GeoIntl.getInstance and react to prop mutations', () => {
+      const getInstanceSpy = vi.spyOn(GeoIntl, 'getInstance')
+      const { props, instance } = createInstance({ value: 500, language: 'en-US' })
+
+      expect(instance.item).toBe(GeoIntl.getInstance('en-US').number(500))
+      expect(getInstanceSpy).toHaveBeenCalledWith('en-US')
+
+      props.currency = 'EUR'
+      expect(instance.item).toBe(GeoIntl.getInstance('en-US').currency(500, 'EUR'))
+
+      props.currency = undefined
+      props.unit = 'meter'
+      expect(instance.item).toBe(GeoIntl.getInstance('en-US').unit(500, 'meter'))
+
+      props.formatting = false
+      expect(instance.item).toBe('500')
+    })
   })
 
   describe('Boundary values, zero/falsy traps, and empty or invalid inputs', () => {

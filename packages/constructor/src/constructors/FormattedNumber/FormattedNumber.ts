@@ -101,7 +101,7 @@ export class FormattedNumber extends DesignLogicAbstract<
    * @returns GeoIntl formatter instance / экземпляр форматировщика GeoIntl
    */
   protected getIntl(): GeoIntl {
-    return new GeoIntl(
+    return GeoIntl.getInstance(
       isFilled(this.props.language)
         ? this.props.language
         : GeoRef.getLocation().value

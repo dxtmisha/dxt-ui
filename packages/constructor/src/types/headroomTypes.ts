@@ -20,12 +20,19 @@ export type HeadroomPropsInclude = {
  * Интерфейс данных события Headroom.
  */
 export type HeadroomEventItem = {
+  /** Current scroll position in pixels / Текущая позиция прокрутки в пикселях */
   value: number
+  /** Disappears top offset in pixels / Верхнее смещение скрытия в пикселях */
   disappearsValue: number
+  /** Whether sticky state is active / Активно ли липкое состояние */
   isSticky: boolean
+  /** Transform threshold in pixels / Порог трансформации в пикселях */
   transformThreshold: number
+  /** Current transform offset in pixels / Текущее смещение трансформации в пикселях */
   transformValue: number
+  /** Normalized transform progress from 0 to 1 / Нормализованный прогресс трансформации от 0 до 1 */
   transformPercent: number
+  /** Scroll delta between previous and current positions / Разница прокрутки между предыдущей и текущей позициями */
   valueDifference: number
 }
 
@@ -35,7 +42,9 @@ export type HeadroomEventItem = {
  * Тип, описывающий события headroom.
  */
 export type HeadroomEmitsInclude = {
+  /** Triggered when scroll container scrolls / Срабатывает при прокрутке контейнера */
   headroomScroll: [event: HeadroomEventItem]
+  /** Triggered when sticky state changes / Срабатывает при изменении состояния прилипания */
   headroomSticky: [event: HeadroomEventItem]
 }
 
@@ -45,8 +54,11 @@ export type HeadroomEmitsInclude = {
  * Интерфейс, представляющий экспонируемые методы и свойства HeadroomInclude.
  */
 export type HeadroomExposeInclude = {
+  /** Returns whether sticky state is active / Возвращает, активно ли липкое состояние */
   isSticky: () => boolean
+  /** Returns current headroom metrics snapshot / Возвращает текущий снимок метрик headroom */
   getValues: () => HeadroomEventItem
+  /** Recalculates scroll metrics and updates DOM state / Пересчитывает метрики прокрутки и обновляет состояние DOM */
   update: () => void
 }
 

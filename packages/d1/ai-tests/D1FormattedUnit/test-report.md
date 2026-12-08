@@ -6,10 +6,10 @@
 - **Исходный код:** [`D1FormattedUnit`](../../src/components/Ui/FormattedUnit), [`FormattedUnit`](../../../constructor/src/constructors/FormattedUnit), [`DemoFormattedUnitPage.vue`](../../../demo/src/pages/components/DemoFormattedUnitPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-formatted-unit`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T09:23:39Z`
+- **Дата тестирования (UTC):** `2026-12-07T17:54:33Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `10 / 10` (`100%`)
-- **Итог:** **10 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 10 тест-кейсов пройдены успешно: конвертация единиц в `en-US` и метрических локалях (`ru-RU`, `de-DE`, `vi-VN`), все 13 единиц `GeoUnit`, нулевые/граничные значения (`0`, `-0`, `'0'`, `' 0 '`, `NaN`, `Infinity`), строчный тег `<span>`, ARIA-атрибуты (`aria-label`, `lang`), узкий контейнер (`scrollWidth: 238 === clientWidth: 238`), все 4 вьюпорта (`overflowX: false`), SSR (`HTTP 200`) и `0` ошибок консоли/Vue/сети.
+- **Итог:** **10 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 10 тест-кейсов пройдены успешно: конвертация единиц в `en-US` и метрических локалях (`ru-RU`, `de-DE`, `vi-VN`), все 13 единиц `GeoUnit`, нулевые/граничные значения (`0`, `-0`, `'0'`, `' 0 '`, `NaN`, `Infinity`), строчный тег `<span>` (`62` элемента `SPAN`), ARIA-атрибуты (`aria-label`, `lang`), узкий контейнер (`scrollWidth: 238 === clientWidth: 238`), все 4 вьюпорта (`overflowX: false`), SSR (`HTTP 200`) и `0` ошибок консоли/Vue/сети.
 
 ---
 

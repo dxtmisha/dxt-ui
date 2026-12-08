@@ -5,18 +5,14 @@ import type { ConstrClass } from '@dxtmisha/functional'
  *
  * Интерфейс для описания, какие компоненты надо подключить для работы.
  */
-export type FormattedUnitComponents = {
-  // componentName: object
-}
+export type FormattedUnitComponents = {}
 
 /**
  * Type describing available events.
  *
  * Тип, описывающий доступные события.
  */
-export type FormattedUnitEmits = {
-  // load: [value: string]
-}
+export type FormattedUnitEmits = {}
 
 /**
  * Type describing available properties.
@@ -31,9 +27,7 @@ export interface FormattedUnitExpose {
  *
  * Тип, описывающий доступные слоты.
  */
-export interface FormattedUnitSlots {
-  // default? (props: any): any
-}
+export interface FormattedUnitSlots {}
 
 /**
  * Type describing subclasses.
