@@ -13,10 +13,25 @@ const eventPayload = ref<string>('No events triggered yet')
 
 const valuePhone = ref<string>('+7 (900) 123-45-67')
 const valueMulti = ref<string>('123456')
+const dynamicMaskPattern = ref<string>('***-***')
+const valueDynamicMask = ref<string>('123456')
 const valueDate = ref<string>('2005-02-12')
+const dateLanguage = ref<string>('en-US')
+const valueTime = ref<string>('')
 const valueNumber = ref<string>('123456')
+const numberLanguage = ref<string>('en-US')
 const valueCurrency = ref<string>('123456.7')
+const currencyCode = ref<string>('EUR')
+const currencyHideFlag = ref<boolean>(false)
 const valueGroups = ref<string>('12ab')
+const valueRubber = ref<string>('')
+const valueGroupSaveOn = ref<string>('123456')
+const valueGroupSaveOff = ref<string>('123456')
+const valueMatchHex = ref<string>('A1B2C3')
+const valueMatchLetters = ref<string>('AbCdEf')
+const valuePatternObject = ref<string>('25')
+const valueCheckFunction = ref<string>('')
+const checkFunctionStatus = ref<string>('Pending')
 const valueFullOnly = ref<string>('')
 const valueForm = ref<string>('')
 const formStatus = ref<string>('Not submitted')
@@ -46,7 +61,7 @@ const specialGroups = {
 const rubberSpecial = {
   '*': {
     rubber: true,
-    transitionChar: '-',
+    transitionChar: ['-', '.'],
     minLength: 2,
     maxLength: 5
   },
@@ -60,6 +75,11 @@ const rubberSpecial = {
 const dynamicPattern = (groups?: FieldMasks): string => {
   const firstGroup = groups?.['*']?.value ?? ''
   return firstGroup.startsWith('9') ? '9[0-9]{2}' : '[1-8][0-9]{2}'
+}
+
+const dynamicCheck = (groups?: FieldMasks) => {
+  const value = groups?.['*']?.value ?? ''
+  return value === '1234' ? {} : { pattern: '1234' }
 }
 
 const onUpdateExposed = (): void => {
@@ -101,12 +121,49 @@ const onMultiInput = (validation: FieldValidationItem): void => {
   valueMulti.value = String(validation.value ?? '')
 }
 
+const onDynamicMaskInput = (validation: FieldValidationItem): void => {
+  valueDynamicMask.value = String(validation.value ?? '')
+}
+
 const onGroupsInput = (validation: FieldValidationItem): void => {
   valueGroups.value = String(validation.value ?? '')
 }
 
+const onRubberInput = (validation: FieldValidationItem): void => {
+  valueRubber.value = String(validation.value ?? '')
+}
+
+const onGroupSaveOnInput = (validation: FieldValidationItem): void => {
+  valueGroupSaveOn.value = String(validation.value ?? '')
+}
+
+const onGroupSaveOffInput = (validation: FieldValidationItem): void => {
+  valueGroupSaveOff.value = String(validation.value ?? '')
+}
+
+const onMatchHexInput = (validation: FieldValidationItem): void => {
+  valueMatchHex.value = String(validation.value ?? '')
+}
+
+const onMatchLettersInput = (validation: FieldValidationItem): void => {
+  valueMatchLetters.value = String(validation.value ?? '')
+}
+
+const onPatternObjectInput = (validation: FieldValidationItem): void => {
+  valuePatternObject.value = String(validation.value ?? '')
+}
+
+const onCheckFunctionInput = (validation: FieldValidationItem): void => {
+  valueCheckFunction.value = String(validation.value ?? '')
+  checkFunctionStatus.value = validation.status ? 'Valid' : 'Invalid'
+}
+
 const onDateInput = (validation: FieldValidationItem): void => {
   valueDate.value = String(validation.value ?? '')
+}
+
+const onTimeInput = (validation: FieldValidationItem): void => {
+  valueTime.value = String(validation.value ?? '')
 }
 
 const onNumberInput = (validation: FieldValidationItem): void => {
@@ -192,6 +249,19 @@ const trackEvent = (name: string, payload?: unknown): void => {
           </DemoBox>
           <DemoBox>
             <D1Mask
+              :value="valueDynamicMask"
+              :mask="dynamicMaskPattern"
+              :input-attrs="{ 'aria-label': 'Dynamic mask template' }"
+              @input-lite="onDynamicMaskInput"
+            />
+            <DemoFlex>
+              <D1Button label="Mask ***-***" size="sm" @click="dynamicMaskPattern = '***-***'"/>
+              <D1Button label="Mask **-**-**" size="sm" outline @click="dynamicMaskPattern = '**-**-**'"/>
+            </DemoFlex>
+            <DemoValue label="dynamicMask" :value="valueDynamicMask"/>
+          </DemoBox>
+          <DemoBox>
+            <D1Mask
               :value="0"
               :value-default="0"
               type="number"
@@ -223,45 +293,56 @@ const trackEvent = (name: string, payload?: unknown): void => {
           </DemoBox>
           <DemoBox>
             <D1Mask
+              :value="valueRubber"
               mask="*-##"
+              name="rubber-field"
               :special="rubberSpecial"
-              value="12-34"
               :input-attrs="{ 'aria-label': 'Rubber mask' }"
+              @input-lite="onRubberInput"
             />
+            <DemoValue label="rubberValue" :value="valueRubber"/>
           </DemoBox>
           <DemoBox>
             <D1Mask
+              :value="valueGroupSaveOn"
               mask="***-###"
               :special="['*', '#']"
               :group-save="true"
-              value="123456"
               :input-attrs="{ 'aria-label': 'Group save enabled' }"
+              @input-lite="onGroupSaveOnInput"
             />
+            <DemoValue label="groupSaveOn" :value="valueGroupSaveOn"/>
           </DemoBox>
           <DemoBox>
             <D1Mask
+              :value="valueGroupSaveOff"
               mask="***-###"
               :special="['*', '#']"
               :group-save="false"
-              value="123456"
               :input-attrs="{ 'aria-label': 'Group save disabled' }"
+              @input-lite="onGroupSaveOffInput"
             />
+            <DemoValue label="groupSaveOff" :value="valueGroupSaveOff"/>
           </DemoBox>
           <DemoBox>
             <D1Mask
+              :value="valueMatchHex"
               mask="***-***"
               :match="/[A-F0-9]/"
-              value="A1B2C3"
               :input-attrs="{ 'aria-label': 'RegExp hex match' }"
+              @input-lite="onMatchHexInput"
             />
+            <DemoValue label="matchHex" :value="valueMatchHex"/>
           </DemoBox>
           <DemoBox>
             <D1Mask
+              :value="valueMatchLetters"
               mask="***-***"
               match="[A-Za-z]"
-              value="AbCdEf"
               :input-attrs="{ 'aria-label': 'String letter match' }"
+              @input-lite="onMatchLettersInput"
             />
+            <DemoValue label="matchLetters" :value="valueMatchLetters"/>
           </DemoBox>
         </DemoFlex>
       </D1Group>
@@ -278,6 +359,16 @@ const trackEvent = (name: string, payload?: unknown): void => {
           </DemoBox>
           <DemoBox>
             <D1Mask
+              :value="valuePatternObject"
+              mask="**"
+              :pattern="{ type: 'number', min: '10', max: '50' }"
+              :input-attrs="{ 'aria-label': 'Object range pattern mask' }"
+              @input-lite="onPatternObjectInput"
+            />
+            <DemoValue label="patternObject" :value="valuePatternObject"/>
+          </DemoBox>
+          <DemoBox>
+            <D1Mask
               mask="***"
               :pattern="dynamicPattern"
               value="912"
@@ -291,6 +382,16 @@ const trackEvent = (name: string, payload?: unknown): void => {
               value="12"
               :input-attrs="{ 'aria-label': 'Global check pattern' }"
             />
+          </DemoBox>
+          <DemoBox>
+            <D1Mask
+              :value="valueCheckFunction"
+              mask="****"
+              :check="dynamicCheck"
+              :input-attrs="{ 'aria-label': 'Function check pattern mask' }"
+              @input-lite="onCheckFunctionInput"
+            />
+            <DemoValue label="checkStatus" :value="checkFunctionStatus"/>
           </DemoBox>
           <DemoBox>
             <D1Mask
@@ -414,11 +515,24 @@ const trackEvent = (name: string, payload?: unknown): void => {
             <D1Mask
               :value="valueDate"
               type="date"
-              language="en-US"
+              :language="dateLanguage"
               :input-attrs="{ 'aria-label': 'Interactive date mask' }"
               @input-lite="onDateInput"
             />
-            <DemoValue :value="valueDate"/>
+            <DemoFlex>
+              <D1Button label="Date en-US" size="sm" @click="dateLanguage = 'en-US'"/>
+              <D1Button label="Date ru-RU" size="sm" outline @click="dateLanguage = 'ru-RU'"/>
+            </DemoFlex>
+            <DemoValue label="dateValue" :value="valueDate"/>
+          </DemoBox>
+          <DemoBox>
+            <D1Mask
+              :value="valueTime"
+              type="hour-minute"
+              :input-attrs="{ 'aria-label': 'Interactive time mask' }"
+              @input-lite="onTimeInput"
+            />
+            <DemoValue label="timeValue" :value="valueTime"/>
           </DemoBox>
         </DemoFlex>
       </D1Group>
@@ -438,22 +552,33 @@ const trackEvent = (name: string, payload?: unknown): void => {
             <D1Mask
               :value="valueNumber"
               type="number-format"
-              language="en-US"
+              :fraction="true"
+              :language="numberLanguage"
               :input-attrs="{ 'aria-label': 'Interactive formatted number mask' }"
               @input-lite="onNumberInput"
             />
-            <DemoValue :value="valueNumber"/>
+            <DemoFlex>
+              <D1Button label="Number en-US" size="sm" @click="numberLanguage = 'en-US'"/>
+              <D1Button label="Number ru-RU" size="sm" outline @click="numberLanguage = 'ru-RU'"/>
+            </DemoFlex>
+            <DemoValue label="numberValue" :value="valueNumber"/>
           </DemoBox>
           <DemoBox>
             <D1Mask
               :value="valueCurrency"
               type="currency"
-              currency="EUR"
+              :currency="currencyCode"
+              :currency-hide="currencyHideFlag"
               language="en-US"
               :input-attrs="{ 'aria-label': 'Interactive currency mask' }"
               @input-lite="onCurrencyInput"
             />
-            <DemoValue :value="valueCurrency"/>
+            <DemoFlex>
+              <D1Button label="EUR" size="sm" @click="currencyCode = 'EUR'"/>
+              <D1Button label="USD" size="sm" outline @click="currencyCode = 'USD'"/>
+              <D1Button :label="currencyHideFlag ? 'Show Currency' : 'Hide Currency'" size="sm" outline @click="currencyHideFlag = !currencyHideFlag"/>
+            </DemoFlex>
+            <DemoValue label="currencyValue" :value="valueCurrency"/>
           </DemoBox>
         </DemoFlex>
       </D1Group>
@@ -470,7 +595,7 @@ const trackEvent = (name: string, payload?: unknown): void => {
                 :value="valueForm"
                 name="account-code"
                 mask="***-***"
-                pattern="[0-9]{3}"
+                pattern="[0-9]{6}"
                 :input-attrs="{ 'aria-label': 'Account code', 'required': true }"
                 @input-lite="onFormInput"
               />

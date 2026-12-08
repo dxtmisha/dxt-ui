@@ -127,7 +127,10 @@ describe('ImageData', () => {
       await flushUpdates()
 
       expect(fixture.item.data.image.value).toEqual({
-        image: browser.images[0], src: 'blob:image-1', width: 200, height: 100
+        image: browser.images[0],
+        src: 'blob:image-1',
+        width: 200,
+        height: 100
       })
 
       fixture.unmount()

@@ -8,16 +8,18 @@ import type { MaskItem } from './MaskItem'
  * Класс для работы с местом ввода символа.
  */
 export class MaskSelection {
-  /** Selection value/ Значение выделения */
+  /** Selection value / Значение выделения */
   protected value: number = 0
-  /** Immediate selection value/ Значение непосредственного выделения */
+  /** Immediate selection value / Значение непосредственного выделения */
   protected immediate: number = 0
-  /** Shift flag/ Флаг сдвига */
+  /** Shift flag / Флаг сдвига */
   protected shift: boolean = false
 
   /**
    * Constructor
-   * @param mask object for managing masks/ объект управления маской
+   *
+   * Конструктор
+   * @param mask object for managing masks / объект управления маской
    */
   constructor(
     protected readonly mask: () => MaskItem
@@ -28,6 +30,7 @@ export class MaskSelection {
    * Getting the selection key number.
    *
    * Получение номера ключа выделения.
+   * @returns current special character index / текущий индекс специального символа
    */
   get(): number {
     return this.value
@@ -37,24 +40,37 @@ export class MaskSelection {
    * Returns the selection number for the first element that is a special symbol.
    *
    * Возвращает номер выделения для первого элемента, являющегося специальным символом.
+   * @returns key of the first special character or 0 / ключ первого специального символа или 0
    */
   getFirst(): number {
-    return this.mask().info.value?.[0]?.key ?? 0
+    return this.mask().info.value[0]?.key ?? 0
   }
 
   /**
    * Getting the current key of the selected character.
    *
    * Получение текущего ключа выделенного символа.
+   * @returns mask key at current focus position / ключ маски в текущей позиции фокуса
    */
   getFocus(): number {
     return this.getCharacter(this.value)
   }
 
   /**
+   * Getting the key number of the nearest special character.
+   *
+   * Получение номера ключа ближайшего специального символа.
+   * @returns mask key at immediate special position / ключ маски в позиции ближайшего спецсимвола
+   */
+  getImmediate(): number {
+    return this.getCharacter(this.immediate)
+  }
+
+  /**
    * Getting the next key of the selected character.
    *
    * Получение следующего ключа выделенного символа.
+   * @returns mask key at next special position / ключ маски в следующей позиции спецсимвола
    */
   getNext(): number {
     return this.getCharacter(this.value + 1)
@@ -64,24 +80,17 @@ export class MaskSelection {
    * Getting the previous key of the selected symbol.
    *
    * Получение предыдущего ключа выделенного символа.
+   * @returns mask key at previous special position / ключ маски в предыдущей позиции спецсимвола
    */
   getPrevious(): number {
     return this.getCharacter(this.value - 1)
   }
 
   /**
-   * Getting the key number of the nearest special character.
-   *
-   * Получение номера ключа ближайшего специального символа.
-   */
-  getImmediate(): number {
-    return this.getCharacter(this.immediate)
-  }
-
-  /**
    * Getting the number of the key shifted to the left direction.
    *
    * Получение номера ключа, сдвинутого в левом направлении.
+   * @returns shifted caret position key / ключ позиции курсора со сдвигом
    */
   getShift(): number {
     if (this.shift) {
@@ -95,7 +104,8 @@ export class MaskSelection {
    * Changing the selection key number.
    *
    * Изменение номера ключа выделения.
-   * @param selection selection number/ номер выделения
+   * @param selection selection number / номер выделения
+   * @returns current instance / текущий экземпляр
    */
   set(selection: number): this {
     this.value = selection
@@ -106,8 +116,9 @@ export class MaskSelection {
    * Changes the selection key number according to the mask structure.
    *
    * Изменяет номер ключа выделения по структуре маски.
-   * @param selection selection number/ номер выделения
-   * @param focus is the element in focus/ элемент в фокусе ли
+   * @param selection selection number / номер выделения
+   * @param focus is the element in focus / элемент в фокусе ли
+   * @returns current instance / текущий экземпляр
    */
   setByMask(selection: number, focus = true): this {
     if (focus) {
@@ -125,7 +136,7 @@ export class MaskSelection {
       })
 
       this.set(value !== undefined ? value : this.mask().getLengthBySpecial())
-      this.setImmediate(immediate !== undefined ? immediate : this.mask().getLengthBySpecial())
+      this.setImmediate(immediate ?? 0)
     }
 
     return this
@@ -135,7 +146,8 @@ export class MaskSelection {
    * Changing the selection key for the nearest special character.
    *
    * Изменение ключа выделения для ближайшего специального символа.
-   * @param immediate selection key number/ номер ключа выделения
+   * @param immediate selection key number / номер ключа выделения
+   * @returns current instance / текущий экземпляр
    */
   setImmediate(immediate: number): this {
     this.immediate = immediate
@@ -146,7 +158,8 @@ export class MaskSelection {
    * Turning shift on or off.
    *
    * Включение или отключение сдвига.
-   * @param shift value for shift/ значение для сдвига
+   * @param shift value for shift / значение для сдвига
+   * @returns current instance / текущий экземпляр
    */
   setShift(shift: boolean): this {
     this.shift = shift
@@ -157,6 +170,7 @@ export class MaskSelection {
    * Resets the selection key for the nearest special character to the selection location.
    *
    * Сбрасывает ключ выделения для ближайшего специального символа до места выделения.
+   * @returns current instance / текущий экземпляр
    */
   resetImmediate(): this {
     this.immediate = this.value <= 0 ? 0 : this.value - 1
@@ -167,6 +181,7 @@ export class MaskSelection {
    * Move the selection location back by 1 step.
    *
    * Передвигаем место выделения назад на 1 шаг.
+   * @returns current instance / текущий экземпляр
    */
   goBack(): this {
     if (this.value > 0) {
@@ -180,6 +195,7 @@ export class MaskSelection {
    * Move the selection location forward by 1 step.
    *
    * Передвигаем место выделения вперед на 1 шаг.
+   * @returns current instance / текущий экземпляр
    */
   goNext(): this {
     if (this.value <= this.mask().getLength()) {
@@ -193,7 +209,8 @@ export class MaskSelection {
    * Getting the key number at the selection location.
    *
    * Получение номера ключа по месту выделения.
-   * @param selection selection location/ место выделения
+   * @param selection selection location / место выделения
+   * @returns mask key for the specified selection index / ключ маски для указанного индекса выделения
    */
   protected getCharacter(selection: number): number {
     for (const item of this.mask().info.value) {

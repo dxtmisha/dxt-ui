@@ -1,6 +1,6 @@
 // ai-none
 
-import { GeoIntl, strFill } from '@dxtmisha/functional'
+import { GeoIntl, isNumber, strFill } from '@dxtmisha/functional'
 
 import type { MaskRubberItem } from './MaskRubberItem'
 import type { MaskType } from './MaskType'
@@ -25,15 +25,52 @@ export class MaskFormat {
 
   /**
    * Constructor
-   * @param props input data/ входные данные
-   * @param rubberItem rubber groups helper/ объект помощник резиновых групп
-   * @param type mask type helper/ объект помощник типа маски
+   *
+   * Конструктор
+   * @param props input data / входные данные
+   * @param rubberItem rubber groups helper / объект помощник резиновых групп
+   * @param type mask type helper / объект помощник типа маски
    */
   constructor(
     protected readonly props: Readonly<MaskProps>,
     protected readonly rubberItem: () => MaskRubberItem,
     protected readonly type: () => MaskType
   ) {
+  }
+
+  /** Fraction digits count / Количество знаков после запятой */
+  get fraction(): number {
+    if (this.type().isCurrency()) {
+      return 2
+    }
+
+    const fraction = this.props.fraction
+
+    if (isNumber(fraction)) {
+      const value = Math.floor(Number(fraction))
+      return value > 0 ? value : 0
+    }
+
+    if (fraction === true) {
+      return this.rubberItem().is('f')
+        ? this.rubberItem().getByIndex('f') + 1
+        : 1
+    }
+
+    return 0
+  }
+
+  /** Returns mask characters for current numeric type / Возвращает символы маски для текущего числового типа */
+  get mask(): string[] {
+    if (this.type().isCurrency()) {
+      return this.toSpecial(this.getCurrency())
+    }
+
+    if (this.type().isNumberFormat()) {
+      return this.toSpecial(this.getNumberFormat())
+    }
+
+    return this.toSpecial(this.getNumber())
   }
 
   /** Rubber mask instructions (dynamic length per group) / Инструкции резиновой маски (динамическая длина по группам) */
@@ -60,63 +97,77 @@ export class MaskFormat {
     return '0'
   }
 
-  /** Fraction digits count / Количество знаков после запятой */
-  get fraction(): number {
-    if (this.type().isCurrency()) {
-      return 2
-    }
-
-    const fraction = this.props.fraction
-
-    if (typeof fraction === 'number') {
-      return fraction
-    }
-
-    if (
-      typeof fraction === 'string'
-      && fraction.match(/[0-9]+/)
-    ) {
-      return Number(fraction)
-    }
-
-    if (this.rubberItem().is('f')) {
-      return this.rubberItem().getByIndex('f') + 1
-    }
-
-    if (fraction === true) {
-      return 1
-    }
-
-    return 0
-  }
-
-  /** Returns mask characters for current numeric type / Возвращает символы маски для текущего числового типа */
-  get mask(): string[] {
-    if (this.type().isCurrency()) {
-      return this.toSpecial(this.getCurrency())
-    }
-
-    if (this.type().isNumberFormat()) {
-      return this.toSpecial(this.getNumberFormat())
-    }
-
-    return this.toSpecial(this.getNumber())
-  }
-
   /**
    * Is fraction part rubber (dynamic)?
    *
    * Является ли дробная часть резиновой (динамичной)?
+   * @returns true if fraction length is dynamic / true, если длина дробной части динамическая
    */
   isFractionRubber(): boolean {
-    return this.props.fraction === true
+    return !this.type().isCurrency() && this.props.fraction === true
+  }
+
+  /**
+   * Returns currency mask string with appended currency symbol.
+   *
+   * Возвращает строку маски валюты с добавленным символом валюты.
+   * @returns formatted currency mask string / форматированная строка маски валюты
+   */
+  getCurrency(): string {
+    return this.getIntl().currency(
+      this.getNumberForString(),
+      undefined,
+      this.props.currencyHide
+    )
+  }
+
+  /**
+   * Returns list of delimiter characters for switching to fraction part.
+   *
+   * Возвращает список символов-разделителей для перехода к дробной части.
+   * @returns list of decimal delimiter characters / список символов десятичного разделителя
+   */
+  getDecimal(): string[] {
+    const decimal = this.getIntl().decimal()
+    return decimal === '.' ? ['.'] : [decimal, '.']
+  }
+
+  /**
+   * Returns base number mask string.
+   *
+   * Возвращает строку маски числа.
+   * @returns base number mask string / базовая строка маски числа
+   */
+  getNumber(): string {
+    return this.getNumberForString()
+  }
+
+  /**
+   * Returns formatted number mask string.
+   *
+   * Возвращает форматированную строку числа.
+   * @returns localized number mask string / локализованная строка маски числа
+   */
+  getNumberFormat(): string {
+    return this.getIntl().number(this.getNumberForString(), { maximumFractionDigits: 9 })
+  }
+
+  /**
+   * Returns list of special group keys.
+   *
+   * Возвращает список ключей групп специальных символов.
+   * @returns list of special group keys / список ключей групп спецсимволов
+   */
+  getSpecial(): string[] {
+    return Object.keys(this.special)
   }
 
   /**
    * Returns standardized raw numeric value (integer or integer.fraction).
    *
    * Возвращает стандартизированное «сырое» числовое значение (целое или целое.дробь).
-   * @param value masks data object/ объект масок
+   * @param value masks data object / объект масок
+   * @returns standardized numeric string / стандартизированная числовая строка
    */
   getValueStandard(value: FieldMasks): string {
     if (this.type().isNumber()) {
@@ -132,67 +183,21 @@ export class MaskFormat {
     return number
   }
 
-  /** Returns base number mask string.
-   *
-   * Возвращает строку маски числа.
-   */
-  getNumber(): string {
-    return this.getNumberForString()
-  }
-
-  /**
-   * Returns formatted number mask string.
-   *
-   * Возвращает форматированную строку числа.
-   */
-  getNumberFormat(): string {
-    return this.getIntl().number(this.getNumberForString(), { maximumFractionDigits: 9 })
-  }
-
-  /**
-   * Returns currency mask string with appended currency symbol.
-   *
-   * Возвращает строку маски валюты с добавленным символом валюты.
-   */
-  getCurrency(): string {
-    return this.getIntl().currency(
-      this.getNumberForString(),
-      undefined,
-      this.props.currencyHide
-    )
-  }
-
-  /**
-   * Returns list of delimiter characters for switching to fraction part.
-   *
-   * Возвращает список символов-разделителей для перехода к дробной части.
-   */
-  getDecimal(): string[] {
-    return [this.getIntl().decimal(), '.']
-  }
-
-  /**
-   * Returns list of special group keys.
-   *
-   * Возвращает список ключей групп специальных символов.
-   */
-  getSpecial(): string[] {
-    return Object.keys(this.special)
-  }
-
   /**
    * Returns GeoIntl helper instance.
    *
    * Возвращает экземпляр помощника GeoIntl.
+   * @returns cached GeoIntl instance / кэшированный экземпляр GeoIntl
    */
   protected getIntl(): GeoIntl {
-    return new GeoIntl(this.props.language)
+    return GeoIntl.getInstance(this.props.language)
   }
 
   /**
    * Builds base numeric pattern string (with optional fraction & currency).
    *
    * Формирует базовую строку числового паттерна (с необязательной дробью и валютой).
+   * @returns raw numeric pattern string / сырая строка числового шаблона
    */
   protected getNumberForString(): string {
     const fraction = this.fraction
@@ -208,10 +213,13 @@ export class MaskFormat {
    * Converts digit markers (9/3) to group symbols (n/f).
    *
    * Преобразует цифровые маркеры (9/3) в групповые символы (n/f).
+   * @param mask formatted numeric string / форматированная числовая строка
+   * @returns array of mask symbols / массив символов маски
    */
   protected toSpecial(mask: string): string[] {
-    return mask.replace(/9/ig, 'n')
-      .replace(/3/ig, 'f')
-      .split('')
+    return Array.from(
+      mask.replace(/9/g, 'n')
+        .replace(/3/g, 'f')
+    )
   }
 }

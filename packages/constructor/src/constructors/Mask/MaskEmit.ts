@@ -12,19 +12,21 @@ import type { MaskEmits } from './types'
  * Класс для вызова событий
  */
 export class MaskEmit {
-  /** Current event type key/ Текущий ключ типа события */
+  /** Current event type key / Текущий ключ типа события */
   protected type?: string & keyof MaskEmits
-  /** Native event object/ Объект нативного события */
+  /** Native event object / Объект нативного события */
   protected event?: Event
-  /** Deferred input/change type preserved across synchronous key/focus events/ Отложенный тип input/change, сохраняемый при синхронных событиях клавиш/фокуса */
+  /** Deferred input/change type preserved across synchronous key/focus events / Отложенный тип input/change, сохраняемый при синхронных событиях клавиш/фокуса */
   protected deferredType?: 'input' | 'change'
-  /** Deferred native event object for input/change/ Отложенный нативный объект события для input/change */
+  /** Deferred native event object for input/change / Отложенный нативный объект события для input/change */
   protected deferredEvent?: Event
 
   /**
    * Constructor
-   * @param validation object for working with validation/ объект для работы с валидацией
-   * @param emits emit function (Design system bridge)/ функция вызова события
+   *
+   * Конструктор
+   * @param validation object for working with validation / объект для работы с валидацией
+   * @param emits emit function (Design system bridge) / функция вызова события
    */
   constructor(
     protected readonly validation: () => MaskValidation,
@@ -33,23 +35,11 @@ export class MaskEmit {
   }
 
   /**
-   * Checks whether extra data (validation) should be generated for current event
+   * Sets both event type and native event object.
    *
-   * Проверяет, нужно ли генерировать дополнительные данные (валидацию) для текущего события
-   * @returns true if validation data is required / true, если нужны данные валидации
-   */
-  isValue(
-    type: (string & keyof MaskEmits) | undefined = this.type ?? this.deferredType
-  ): boolean {
-    return Boolean(type && ['input', 'change'].indexOf(type) >= 0)
-  }
-
-  /**
-   * Sets both event type and native event object
-   *
-   * Устанавливает одновременно тип события и объект события
-   * @param type event name/ название события
-   * @param event event object/ объект события
+   * Устанавливает одновременно тип события и объект события.
+   * @param type event name / название события
+   * @param event event object / объект события
    * @returns current instance / текущий экземпляр
    */
   set<E extends Event>(
@@ -63,27 +53,23 @@ export class MaskEmit {
   }
 
   /**
-   * Sets event type
+   * Checks whether extra data (validation) should be generated for current event.
    *
-   * Устанавливает тип события
-   * @param type event name/ название события
-   * @returns current instance / текущий экземпляр
+   * Проверяет, нужно ли генерировать дополнительные данные (валидацию) для текущего события.
+   * @param type event name to check / проверяемое название события
+   * @returns true if validation data is required / true, если нужны данные валидации
    */
-  setType(type: string & keyof MaskEmits): this {
-    this.type = type
-
-    if (type === 'input' || type === 'change') {
-      this.deferredType = type
-    }
-
-    return this
+  isValue(
+    type: (string & keyof MaskEmits) | undefined = this.type ?? this.deferredType
+  ): boolean {
+    return type === 'input' || type === 'change'
   }
 
   /**
-   * Sets native event object
+   * Sets native event object.
    *
-   * Устанавливает объект события
-   * @param event event object/ объект события
+   * Устанавливает объект события.
+   * @param event event object / объект события
    * @returns current instance / текущий экземпляр
    */
   setEvent<E extends Event>(event: E): this {
@@ -97,9 +83,26 @@ export class MaskEmit {
   }
 
   /**
-   * Resets all internal state (type + event)
+   * Sets event type.
    *
-   * Сбрасывает всё внутреннее состояние (тип и событие)
+   * Устанавливает тип события.
+   * @param type event name / название события
+   * @returns current instance / текущий экземпляр
+   */
+  setType(type: string & keyof MaskEmits): this {
+    this.type = type
+
+    if (type === 'input' || type === 'change') {
+      this.deferredType = type
+    }
+
+    return this
+  }
+
+  /**
+   * Resets all internal state (type + event).
+   *
+   * Сбрасывает всё внутреннее состояние (тип и событие).
    * @returns current instance / текущий экземпляр
    */
   reset(): this {
@@ -110,27 +113,27 @@ export class MaskEmit {
   }
 
   /**
-   * Resets stored event type
+   * Resets stored native event.
    *
-   * Сбрасывает сохранённый тип события
+   * Сбрасывает сохранённый объект события.
    * @returns current instance / текущий экземпляр
    */
-  resetType(): this {
-    this.type = undefined
-    this.deferredType = undefined
+  resetEvent(): this {
+    this.event = undefined
     this.deferredEvent = undefined
 
     return this
   }
 
   /**
-   * Resets stored native event
+   * Resets stored event type.
    *
-   * Сбрасывает сохранённый объект события
+   * Сбрасывает сохранённый тип события.
    * @returns current instance / текущий экземпляр
    */
-  resetEvent(): this {
-    this.event = undefined
+  resetType(): this {
+    this.type = undefined
+    this.deferredType = undefined
     this.deferredEvent = undefined
 
     return this
@@ -164,9 +167,7 @@ export class MaskEmit {
           'inputLite',
           validation
         )
-      }
-
-      if (type === 'change' && validation) {
+      } else if (type === 'change' && validation) {
         this.emits?.(
           'changeLite',
           validation

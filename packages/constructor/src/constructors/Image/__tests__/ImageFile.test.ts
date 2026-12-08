@@ -140,7 +140,8 @@ describe('ImageFile', () => {
 
       expect(await ImageFile.getFileReader(new File([], 'photo.png', { type: 'image/png' }))).toBe('')
       expect(functional.ErrorCenter.on).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
-        code: 'image-file', details: failure
+        code: 'image-file',
+        details: failure
       }))
     })
 

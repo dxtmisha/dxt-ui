@@ -47,12 +47,9 @@ export class MaskValue extends DesignLifecycleAbstract {
     super()
   }
 
-  /**
-   * Receiving a list with information about standard values /
-   * Получение списка с информацией о стандартных значениях
-   */
+  /** Receiving a list with information about standard values / Получение списка с информацией о стандартных значениях */
   readonly info = computed<FieldMasks>(() => {
-    const standard = this.valueBasic().item.value
+    const standard = this.valueBasic().chars.value
     const data: FieldMasks = {}
 
     this.mask().item.value.forEach((char, index) => {
@@ -80,15 +77,7 @@ export class MaskValue extends DesignLifecycleAbstract {
   readonly item = computed<string>(() => this.getValue(this.info.value))
 
   /** Checks if the mask is fully filled / Проверяет, полностью ли заполнена маска */
-  readonly isFull = computed<boolean>(() => {
-    for (const item of Object.values(this.info.value)) {
-      if (!item.full) {
-        return false
-      }
-    }
-
-    return true
-  })
+  readonly isFull = computed<boolean>(() => this.isFullInfo(this.info.value))
 
   /** Checks if the mask is fully filled by length / Проверяет, полностью ли заполнена маска по длине */
   readonly isEnd = computed<boolean>(() => {
@@ -101,19 +90,33 @@ export class MaskValue extends DesignLifecycleAbstract {
     return true
   })
 
-  /**
-   * Returns old values.
-   *
-   * Возвращает старые значения.
-   * @returns cached or current formatted value / кэшированное или текущее отформатированное значение
-   */
-  getValueCache(): string {
-    if (this.infoCache) {
-      return this.getValue(this.infoCache)
+  /** Returns the final form of the value / Возвращает финальный вид значения */
+  protected readonly valueFinal = computed<string>(() => {
+    const basic = this.valueBasic().chars.value
+    const basicLength = basic.length
+
+    if (basicLength === 0) {
+      return ''
     }
 
-    return this.item.value
-  }
+    const mask = this.mask().item.value
+    const maskLength = mask.length
+    let data = ''
+
+    for (let index = 0; index < maskLength; index++) {
+      if (index < basicLength) {
+        data += basic[index]
+      } else if (mask[index]) {
+        const defaultValue = this.special().getDefault(mask[index])
+
+        if (defaultValue) {
+          data += defaultValue
+        }
+      }
+    }
+
+    return data
+  })
 
   /**
    * Getting full information for global verification.
@@ -123,14 +126,15 @@ export class MaskValue extends DesignLifecycleAbstract {
    */
   getForCheck(): FieldMaskItem {
     const value = this.item.value
+    const chars = Array.from(value)
 
     return {
       group: FIELD_GROUP_DEFAULT,
       value,
-      maxLength: value.length,
+      maxLength: chars.length,
       full: this.isFull.value,
       end: this.isEnd.value,
-      chars: value.split('')
+      chars
     }
   }
 
@@ -142,7 +146,22 @@ export class MaskValue extends DesignLifecycleAbstract {
    * @returns group mask item or undefined / элемент группы маски или undefined
    */
   getInfoItem(groupName: string): FieldMaskItem | undefined {
-    return this.info.value?.[groupName]
+    const info = this.info.value
+    return Object.hasOwn(info, groupName) ? info[groupName] : undefined
+  }
+
+  /**
+   * Returns old values.
+   *
+   * Возвращает старые значения.
+   * @returns cached or current formatted value / кэшированное или текущее отформатированное значение
+   */
+  getValueCache(): string {
+    if (this.infoCache && this.isFullInfo(this.infoCache)) {
+      return this.getValue(this.infoCache)
+    }
+
+    return this.item.value
   }
 
   /**
@@ -161,26 +180,22 @@ export class MaskValue extends DesignLifecycleAbstract {
     )
   }
 
-  /** Returns the final form of the value / Возвращает финальный вид значения */
-  protected readonly valueFinal = computed<string>(() => {
-    const basic = this.valueBasic().item.value.split('')
-    const mask = this.mask().item.value
-    let data: string = ''
-
-    for (const index in mask) {
-      if (index in basic) {
-        data += basic[index]
-      } else if (mask[index]) {
-        const defaultValue = this.special().getDefault(mask[index])
-
-        if (defaultValue) {
-          data += defaultValue
-        }
+  /**
+   * Checks if all groups in the specified info map are filled.
+   *
+   * Проверяет, заполнены ли все группы в переданной карте информации.
+   * @param info data information / информация о данных
+   * @returns true if every group in info is marked full / true, если каждая группа в info заполнена
+   */
+  protected isFullInfo(info: FieldMasks): boolean {
+    for (const item of Object.values(info)) {
+      if (!item.full) {
+        return false
       }
     }
 
-    return data
-  })
+    return true
+  }
 
   /**
    * Checks if there is a value by the key number in the basic values.
@@ -206,7 +221,7 @@ export class MaskValue extends DesignLifecycleAbstract {
     }
 
     if (this.type().isDate()) {
-      if (this.isFull.value) {
+      if (this.isFullInfo(info)) {
         return this.date().getValueStandard(info)
       }
 
@@ -215,7 +230,7 @@ export class MaskValue extends DesignLifecycleAbstract {
 
     if (
       this.props.fullOnly
-      && !this.isFull.value
+      && !this.isFullInfo(info)
     ) {
       return ''
     }
@@ -227,11 +242,12 @@ export class MaskValue extends DesignLifecycleAbstract {
    * Adding a new character to the list divided by groups if it is not there and returning the property of the given group.
    *
    * Добавление нового символа в список, разделенный по группам, если его там нет, и возвращение свойства данной группы.
-   * @param data data for verification/ данные для проверки
-   * @param groupName group name/ название группы
+   * @param data data for verification / данные для проверки
+   * @param groupName group name / название группы
+   * @returns group mask item / элемент группы маски
    */
   protected add(data: FieldMasks, groupName: string): FieldMaskItem {
-    if (!(groupName in data)) {
+    if (!Object.hasOwn(data, groupName)) {
       data[groupName] = {
         group: groupName,
         value: '',

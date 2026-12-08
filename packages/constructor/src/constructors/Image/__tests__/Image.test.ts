@@ -131,8 +131,11 @@ describe('Image (complete component)', () => {
 
     it('should render eager native attributes and reactive srcset through the real renderer', async () => {
       const props = reactive<ImageProps>({
-        value: 'image:photo.png', tagImg: true, alt: 'Photo',
-        fetchPriority: 'high', srcset: { '2x': '/retina.png' }
+        value: 'image:photo.png',
+        tagImg: true,
+        alt: 'Photo',
+        fetchPriority: 'high',
+        srcset: { '2x': '/retina.png' }
       })
       const fixture = mountImage(props)
       const image = fixture.host.querySelector('img')!
@@ -150,7 +153,8 @@ describe('Image (complete component)', () => {
 
     it('should render ordered picture sources and switch back to a plain native image', async () => {
       const props = reactive<ImageProps>({
-        value: '/photo.png', tagImg: true,
+        value: '/photo.png',
+        tagImg: true,
         picture: [
           { srcset: '/mobile.webp', media: '(max-width: 600px)', type: 'image/webp' },
           { srcset: '/wide.png', media: '(min-width: 601px)' }

@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1Image`](../../src/components/Ui/Image) ([`Image`](../../../constructor/src/constructors/Image), [`DemoImagePage.vue`](../../../demo/src/pages/components/DemoImagePage.vue))
 - **Демо / целевой URL:** `http://localhost:3000/component-image`
 - **Материалы:** `Нет`
-- **Дата тестирования (UTC):** `2026-12-06T11:00:00Z`
+- **Дата тестирования (UTC):** `2026-12-08T06:37:58Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
 - **Покрытие тест-кейсов:** 15 / 15 (`100%`)
 - **Итог:** **15 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — `D1Image` успешно проходит SSR (`200`) и все 15 проверок для разных типов источников (URL, `data:` PDF, бинарные файлы, иконки, флаги, HEX), `<picture>`/`srcset`, `expose`-методов, `adaptive`-групп, `v-if`-очистки и узкого контейнера (`238 === 238`); после замены внешнего PDF URL на встроенный `data:` URI сетевые ошибки полностью устранены (`networkErrors: []`).
@@ -31,14 +31,14 @@
 | `TC-INT-001` | Реактивное переключение источников, проверка `expose` и события `@load` | ✅ | После переключения источников `getType(): "image"`, `getData(): "https://picsum.photos/600/400?random=2 (600x400)"`, `Last Event: load (image: 600x400)` и JSON payload обновляются синхронно. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
 | `TC-INT-002` | Адаптивное масштабирование групп изображений (`adaptive`, `adaptiveGroup`, `adaptiveAlways`) | ✅ | Группы `adaptive` и `adaptiveGroup` вычисляют согласованные размеры изображений без `NaN` и нулевых значений. | — |
 | `TC-INT-003` | Интерактивные переключатели состояний (`turn`, `disabled`, `hide`, `static`, `tagImg`, `size`) | ✅ | Кнопки управления динамически переключают классы `.d1-image--turn`, `--disabled`, `--hide`, `--static`, `--size--*` и тег `<span>`/`<img>` на `[data-testid="demo-image-dynamic"]`. | ![TC-INT-003](./screenshots/TC-INT-003.png) |
-| `TC-INT-004` | Условное монтирование и очистка observers (`v-if`) | ✅ | Размонтирование `[data-testid="demo-image-lifecycle"]` с `lazy` и `adaptive` и последующее повторное монтирование проходят чисто (`beforeLen: 54`, `remountedLen: 54`, `consoleErrors: []`). | — |
+| `TC-INT-004` | Условное монтирование и очистка observers (`v-if`) | ✅ | Размонтирование `[data-testid="demo-image-lifecycle"]` с `lazy` и `adaptive` и последующее повторное монтирование проходят чисто (`beforeLen: 99`, `unmountedLen: 98`, `remountedLen: 99`, `consoleErrors: []`). | — |
 
 ### 2.3 Граничные случаи и крайние сценарии (`BND`)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
 | `TC-BND-001` | Пустые, пробельные и nullish источники (без `value`, `""`, `"   "`, `null`, `undefined`, `"image:   "`) | ✅ | Все пустые, пробельные и nullish варианты не вызывают ошибок рендера и не порождают битых изображений. | — |
-| `TC-BND-002` | Нулевые координаты (`x: 0, y: 0`) и `coordinator: null` | ✅ | Нулевые координаты `x: 0`, `y: 0` не теряются при проверке falsy-значений и корректно применяются к позиционированию. | — |
+| `TC-BND-002` | Нулевые координаты (`x: 0, y: 0`) и `coordinator: null` | ✅ | Нулевые координаты `x: 0`, `y: 0` не теряются при проверке falsy-значений и корректно применяются (`objectPosition: "0px 0px"`, `--sys-transform-originX: "0"`, `--sys-transform-originY: "0"`). | — |
 | `TC-BND-003` | Unicode/эмодзи, XSS-строка в `alt` и узкий контейнер (`max-width: 240px`) | ✅ | XSS-строка в `alt` не создаёт инъекций (`badImgs: 0`); контейнер `.demo-image-page__narrow` не выходит за границы (`scrollWidth: 238 === clientWidth: 238`, `overflowsBox: false`, `overflowChildren: []`). | ![TC-BND-003](./screenshots/TC-BND-003.png) |
 
 ### 2.4 Адаптивность (`RSP`)
@@ -67,4 +67,4 @@
 1. **Устранение внешней сетевой блокировки ORB в демо-стенде:** В первичном прогоне внешний PDF-источник (`https://ontheline.trincoll.edu/.../sample-local-pdf.pdf`) блокировался политикой браузера (`net::ERR_ABORTED`, `net::ERR_BLOCKED_BY_ORB`); после замены на встроенный `data:` URI повторный прогон подтвердил полную чистоту сети (`networkErrors: []`). Рекомендуется и далее использовать локальные/inline-ресурсы в автотестах и демо для детерминизма.
 2. **Адаптивность и защита от переполнения на всех вьюпортах:** На всех проверенных разрешениях (`1440`, `768`, `375`, `320`) и в узком контейнере `.demo-image-page__narrow` (`scrollWidth: 238 === clientWidth: 238`, `overflowsBox: false`) зафиксировано `overflowX: false` и `offenders: []`.
 3. **Ленивая архитектура и безопасность атрибутов:** Создание подсистем (`ImageImg`, `ImageBackground`, `ImageText`, `ImageLazy`, `ImageAdaptiveItem`) по требованию обеспечивает лёгкий SSR-рендер (`status: 200`) и корректную очистку наблюдателей при `v-if`, а передача потенциально небезопасной строки в `alt` не приводит к инъекциям (`badImgs: 0`) при нулевом уровне ошибок (`consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`).
-4. **Повторная визуальная верификация (2026-12-06):** подтверждён рефакторинг `ImageAdaptiveGroup.ts`, `ImageAdaptiveItem.ts` и `ImageCalculationList.ts` (`7` адаптивных элементов `.d1-image--adaptive` с вычисленными `backgroundSize` `49.7409% auto` / `46.934% auto` / `auto 100%` / `100% auto`, динамические состояния, `v-if` цикл, экранирование XSS), `overflowX: false` на всех 6 вьюпортах (`1920×1080`–`320×568`) и `0` ошибок.
+4. **Повторная визуальная верификация (2026-12-08):** подтверждены правки `ImageFile.ts` и `ImagePdf.ts` в рамках полного цикла обновления конструктора `Image`: `7` адаптивных элементов `.d1-image--adaptive` с вычисленными `backgroundSize` (`49.7409% auto`, `46.934% auto`, `auto 100%`, `100% auto`, `18.75% auto`, `hasNaN: false`), реактивные `expose`-методы и `@load` (`600x400`), `v-if`-цикл (`99 -> 98 -> 99`), экранирование XSS (`badImgs: 0`), узкий контейнер (`238 === 238`), `overflowX: false` на всех вьюпортах (`1440×900`, `768×1024`, `375×812`, `320×568`) и `0` ошибок в консоли, сети и Vue.

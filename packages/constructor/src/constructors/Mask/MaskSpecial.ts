@@ -1,7 +1,7 @@
 // ai-none
 
 import { computed } from 'vue'
-import { forEach, isArray, isObject, isObjectNotArray } from '@dxtmisha/functional'
+import { forEach, isArray, isObjectNotArray } from '@dxtmisha/functional'
 
 import type { MaskDate } from './MaskDate'
 import type { MaskFormat } from './MaskFormat'
@@ -63,7 +63,7 @@ export class MaskSpecial {
       return special
     }
 
-    if (isObject(special)) {
+    if (isObjectNotArray(special)) {
       return Object.keys(special)
     }
 
@@ -71,9 +71,30 @@ export class MaskSpecial {
   })
 
   /**
+   * Indexed set of special symbols for O(1) lookup.
+   *
+   * Индексированный набор специальных символов для поиска за O(1).
+   */
+  protected readonly itemSet = computed<ReadonlySet<string>>(() => new Set(this.item.value))
+
+  /**
+   * Returns special property (original definition).
+   *
+   * Возвращает свойство special (оригинальное определение).
+   */
+  protected readonly special = computed<MaskSpecialProp>(() => {
+    if (this.type().isCurrencyOrNumber()) {
+      return this.format().special
+    }
+
+    return this.props.special ?? '*'
+  })
+
+  /**
    * Returns map of only rubber-enabled groups.
    *
    * Возвращает карту только резиновых групп.
+   * @returns map of rubber-enabled special groups / карта резиновых групп спецсимволов
    */
   get rubberList(): MaskSpecialList {
     const data: MaskSpecialList = {}
@@ -90,23 +111,25 @@ export class MaskSpecial {
   }
 
   /**
-   * Checks if symbol is special.
-   *
-   * Проверяет, является ли символ специальным.
-   * @param char symbol to check/ символ для проверки
-   */
-  isSpecial(char: string): boolean {
-    return this.item.value.indexOf(char) !== -1
-  }
-
-  /**
    * Checks if group has default value.
    *
    * Проверяет, имеет ли группа значение по умолчанию.
-   * @param groupName group name/ название группы
+   * @param groupName group name / название группы
+   * @returns true if group defines a non-empty default value / true, если у группы задано непустое значение по умолчанию
    */
   isDefault(groupName: string): boolean {
     return Boolean(this.getDefault(groupName))
+  }
+
+  /**
+   * Checks if symbol is special.
+   *
+   * Проверяет, является ли символ специальным.
+   * @param char symbol to check / символ для проверки
+   * @returns true if symbol is a special mask group / true, если символ является специальной группой маски
+   */
+  isSpecial(char: string): boolean {
+    return this.itemSet.value.has(char)
   }
 
   /**
@@ -124,7 +147,8 @@ export class MaskSpecial {
    * Returns matcher (regexp/string) for group.
    *
    * Возвращает выражение для проверки группы.
-   * @param groupName group name/ название группы
+   * @param groupName group name / название группы
+   * @returns match rule or undefined / правило сопоставления или undefined
    */
   getMatch(groupName: string): MaskMatchItem | undefined {
     return this.getSpecialItem(groupName)?.match
@@ -134,7 +158,8 @@ export class MaskSpecial {
    * Returns pattern definition for group.
    *
    * Возвращает pattern для группы.
-   * @param groupName group name/ название группы
+   * @param groupName group name / название группы
+   * @returns pattern definition or undefined / определение паттерна или undefined
    */
   getPattern(groupName: string): FieldPatternItemOrFunction | undefined {
     return this.getSpecialItem(groupName)?.pattern
@@ -144,37 +169,26 @@ export class MaskSpecial {
    * Returns view (display character) for group.
    *
    * Возвращает отображаемый символ для группы.
-   * @param groupName group name/ название группы
+   * @param groupName group name / название группы
+   * @returns display placeholder symbol or undefined / отображаемый символ-плейсхолдер или undefined
    */
   getView(groupName: string): string | undefined {
     return this.getSpecialItem(groupName)?.view
   }
 
   /**
-   * Returns special property (original definition).
-   *
-   * Возвращает свойство special (оригинальное определение).
-   */
-  protected readonly special = computed<MaskSpecialProp>(() => {
-    if (this.type().isCurrencyOrNumber()) {
-      return this.format().special
-    }
-
-    return this.props.special ?? '*'
-  })
-
-  /**
    * Returns special group item data by name.
    *
    * Возвращает данные группы special по имени.
-   * @param groupName group name/ название группы
+   * @param groupName group name / название группы
+   * @returns special group configuration or undefined / конфигурация группы спецсимвола или undefined
    */
   protected getSpecialItem(groupName: string): MaskSpecialItem | undefined {
     const special = this.special.value
 
     if (
       isObjectNotArray(special)
-      && groupName in special
+      && Object.hasOwn(special, groupName)
     ) {
       return special[groupName]
     }

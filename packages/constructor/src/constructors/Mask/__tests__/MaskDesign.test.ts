@@ -205,6 +205,16 @@ describe('MaskDesign', () => {
     })
     const emojiItems = Array.from(emojiMask.container.querySelectorAll('.d1-mask__character__item'))
       .map(item => item.textContent)
-    expect(emojiItems).toEqual(['A', '\uFFFD', '\uFFFD', 'B'])
+    expect(emojiItems).toEqual(['A', '🚀', 'B', '_'])
+
+    const loneSurrogateMask = await mountMaskDesign({
+      type: 'text',
+      mask: '****',
+      match: '.',
+      value: 'A\uD83DB'
+    })
+    const loneSurrogateItems = Array.from(loneSurrogateMask.container.querySelectorAll('.d1-mask__character__item'))
+      .map(item => item.textContent)
+    expect(loneSurrogateItems).toEqual(['A', '\uFFFD', 'B', '_'])
   })
 })

@@ -1,6 +1,6 @@
 // ai-none
 
-import { isString } from '@dxtmisha/functional'
+import { isRegExp, isString } from '@dxtmisha/functional'
 
 import type { MaskSpecial } from './MaskSpecial'
 
@@ -43,7 +43,7 @@ export class MaskMatch {
   ): boolean {
     const match = this.get(groupName)
 
-    if (match instanceof RegExp) {
+    if (isRegExp(match)) {
       return Boolean(char.match(match))
     }
 
@@ -75,10 +75,13 @@ export class MaskMatch {
    * @returns list of allowed characters / список допустимых символов
    */
   filter(text: string): string[] {
+    if (text === '') {
+      return []
+    }
+
     const special = this.special().item.value
 
-    return text
-      .split('')
-      .filter(char => special.find(groupName => this.is(char, groupName)))
+    return Array.from(text)
+      .filter(char => special.some(groupName => this.is(char, groupName)))
   }
 }

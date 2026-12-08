@@ -19,6 +19,9 @@ import {
   type MaskSlots
 } from './types'
 
+/** Pattern matching unpaired UTF-16 surrogates for deterministic UTF-8 SSR hydration / Шаблон непарных суррогатов UTF-16 для детерминированной UTF-8 гидратации SSR */
+const LONE_SURROGATE_PATTERN = /([\uD800-\uDBFF](?![\uDC00-\uDFFF]))|((?<![\uD800-\uDBFF])[\uDC00-\uDFFF])/g
+
 /**
  * Constructor class for the Mask design component.
  * Manages visual rendering, class bindings, and exposed methods of the Mask component.
@@ -47,10 +50,10 @@ export class MaskDesign<
    * Constructor
    *
    * Конструктор
-   * @param name class name/ название класса
-   * @param props properties/ свойства
-   * @param options list of additional parameters/ список дополнительных параметров
-   * @param ItemConstructor mask item class/ класс элемента маски
+   * @param name class name / название класса
+   * @param props properties / свойства
+   * @param options list of additional parameters / список дополнительных параметров
+   * @param ItemConstructor mask item class / класс элемента маски
    */
   constructor(
     name: string,
@@ -239,9 +242,6 @@ export class MaskDesign<
       return '\u00A0'
     }
 
-    return value.replace(
-      /([\uD800-\uDBFF](?![\uDC00-\uDFFF]))|((?<![\uD800-\uDBFF])[\uDC00-\uDFFF])/g,
-      '\uFFFD'
-    )
+    return value.replace(LONE_SURROGATE_PATTERN, '\uFFFD')
   }
 }

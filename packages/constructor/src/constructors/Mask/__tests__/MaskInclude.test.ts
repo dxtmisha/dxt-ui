@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick, ref, type Ref } from 'vue'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { nextTick, ref, type ComputedRef, type Ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 import { MaskInclude } from '../MaskInclude'
 import type { MaskPropsInclude } from '../basicTypes'
@@ -53,15 +53,20 @@ describe('MaskInclude', () => {
     vi.restoreAllMocks()
   })
 
-  it('should be active when mask string is provided', () => {
+  it('should be active when mask string is provided and inactive when maskNone is true or non-mask type without mask', () => {
     expect(maskInclude.is).toBe(true)
     expect(maskInclude.active.value).toBe(true)
-  })
 
-  it('should not be active when maskNone is true', () => {
     mockPropsRef.value = {
       ...mockPropsRef.value,
       maskNone: true
+    }
+    expect(maskInclude.is).toBe(false)
+
+    mockPropsRef.value = {
+      ...mockPropsRef.value,
+      mask: undefined,
+      maskNone: false
     }
     expect(maskInclude.is).toBe(false)
   })
@@ -85,7 +90,7 @@ describe('MaskInclude', () => {
     expect(maskInclude.is).toBe(true)
   })
 
-  it('should assemble binds correctly via binds computed property for string and object masks', () => {
+  it('should assemble binds correctly for string/object masks, falsy values (0), and reactive valueDefault', () => {
     const stringBindings = maskInclude.binds.value
     expect(stringBindings.name).toBe('phoneInput')
     expect(stringBindings.currency).toBe('USD')
@@ -96,17 +101,59 @@ describe('MaskInclude', () => {
     mockPropsRef.value = {
       ...mockPropsRef.value,
       mask: { mask: '****', view: '0' },
+      modelValue: '',
+      value: 'fallback'
+    }
+
+    const emptyModelBindings = maskInclude.binds.value
+    expect(emptyModelBindings.mask).toBe('****')
+    expect(emptyModelBindings.view).toBe('0')
+    expect(emptyModelBindings.value).toBe('')
+
+    mockPropsRef.value = {
+      ...mockPropsRef.value,
       modelValue: undefined,
       value: '0'
     }
+    expect(maskInclude.binds.value.value).toBe('0')
 
-    const objectBindings = maskInclude.binds.value
-    expect(objectBindings.mask).toBe('****')
-    expect(objectBindings.view).toBe('0')
-    expect(objectBindings.value).toBe('0')
+    const defaultRef = ref<string | number>(0)
+    const reactiveDefaultInclude = new MaskInclude(
+      () => ({ mask: '****' }),
+      new DesignName('d1.input'),
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      defaultRef
+    )
+    expect(reactiveDefaultInclude.binds.value.valueDefault).toBe(0)
   })
 
-  it('should watch active state and call value.setFull(true) when deactivated and stop watching after onUnmounted', async () => {
+  it('should not overwrite maskAttrs or object mask properties with undefined top-level props', () => {
+    mockPropsRef.value = {
+      mask: {
+        mask: '****',
+        visible: false,
+        currency: 'EUR',
+        fraction: 4
+      },
+      maskAttrs: {
+        name: 'customMaskName',
+        currencyHide: true
+      }
+    }
+
+    const bindings = maskInclude.binds.value
+    expect(bindings.mask).toBe('****')
+    expect(bindings.visible).toBe(false)
+    expect(bindings.currency).toBe('EUR')
+    expect(bindings.currencyHide).toBe(true)
+    expect(bindings.fraction).toBe(4)
+    expect(bindings.name).toBe('customMaskName')
+  })
+
+  it('should watch active state and call value.setFull(true) when deactivated and stop watching after stopWatch()', async () => {
     mockPropsRef.value = {
       ...mockPropsRef.value,
       mask: undefined,
@@ -135,5 +182,21 @@ describe('MaskInclude', () => {
     await nextTick()
 
     expect(mockValue.setFull).toHaveBeenCalledTimes(1)
+  })
+
+  it('should mount cleanly without value or type dependencies and isolate separate instances', () => {
+    const standalone = new MaskInclude(
+      () => ({ mask: '**' }),
+      new DesignName('d1.input')
+    )
+    expect(() => standalone.onMounted()).not.toThrow()
+    expect(standalone.is).toBe(true)
+    expect(standalone.binds.value.class).toBe('d1-input__mask')
+    standalone.stopWatch()
+  })
+
+  it('should match public TypeScript property signatures', () => {
+    expectTypeOf(maskInclude.active).toEqualTypeOf<ComputedRef<boolean>>()
+    expectTypeOf(maskInclude.is).toEqualTypeOf<boolean>()
   })
 })

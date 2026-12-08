@@ -184,6 +184,7 @@ export class Mask extends DesignLogicAbstract<
       parameters: () => [
         () => this.i('buffer'),
         () => this.i('characterLength'),
+        () => this.i('control'),
         () => this.i('data'),
         () => this.i('emit'),
         () => this.i('focus'),
@@ -306,7 +307,6 @@ export class Mask extends DesignLogicAbstract<
       parameters: () => [
         () => this.i('character'),
         () => this.i('item'),
-        () => this.i('rubberTransition'),
         () => this.i('special')
       ]
     },
@@ -429,7 +429,7 @@ export class Mask extends DesignLogicAbstract<
         this.i('data').goSelection(false)
         this.i('scroll').sync(true)
       }),
-      watch([GeoRef.getStandard(), () => this.props.language], () => control.reset(this.i('value').getValueCache()))
+      watch([GeoRef.getStandard(), () => this.props.language], () => control.reset(this.i('value').getValueCache(), true))
     )
   }
 

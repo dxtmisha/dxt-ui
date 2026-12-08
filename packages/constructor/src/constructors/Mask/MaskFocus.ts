@@ -8,12 +8,14 @@ import type { MaskBuffer } from './MaskBuffer'
  * Класс для хранения состояния фокуса элемента.
  */
 export class MaskFocus {
-  /** Focus state flag/ Флаг состояния фокуса */
+  /** Focus state flag / Флаг состояния фокуса */
   protected value: boolean = false
 
   /**
    * Constructor
-   * @param buffer buffer helper object/ объект помощник буфера
+   *
+   * Конструктор
+   * @param buffer buffer helper object / объект помощник буфера
    */
   constructor(
     protected readonly buffer: () => MaskBuffer
@@ -24,6 +26,7 @@ export class MaskFocus {
    * Returns current focus state.
    *
    * Возвращает текущее состояние фокуса.
+   * @returns true if element is focused / true, если элемент в фокусе
    */
   is(): boolean {
     return this.value

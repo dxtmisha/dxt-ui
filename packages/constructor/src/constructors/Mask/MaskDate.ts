@@ -16,9 +16,10 @@ const PATTERN_FOR_DATE: FieldPatternList = {
     max: '12'
   },
   D: (item?: FieldMasks): FieldPatternElement => {
-    const yearValue = item?.Y?.value || '2000'
+    const rawYear = item?.Y?.value
+    const yearValue = rawYear && /^\d{4}$/.test(rawYear) ? rawYear : '2000'
     const monthNumber = Number(item?.M?.value)
-    const monthValue = monthNumber >= 1 && monthNumber <= 12
+    const monthValue = Number.isInteger(monthNumber) && monthNumber >= 1 && monthNumber <= 12
       ? String(monthNumber).padStart(2, '0')
       : '01'
     const date = new Datetime(`${yearValue}-${monthValue}-01`)
@@ -46,14 +47,14 @@ const PATTERN_FOR_DATE: FieldPatternList = {
   }
 }
 /** Display placeholder characters for date and time groups / Символы-плейсхолдеры отображения для групп даты и времени */
-const VIEW_LIST: Record<string, string> = {
-  Y: 'y',
-  M: 'm',
-  D: 'd',
-  h: 'h',
-  m: 'm',
-  s: 's'
-}
+const VIEW_LIST: ReadonlyMap<string, string> = /* #__PURE__ */ new Map<string, string>([
+  ['Y', 'y'],
+  ['M', 'm'],
+  ['D', 'd'],
+  ['h', 'h'],
+  ['m', 'm'],
+  ['s', 's']
+])
 
 /**
  * Class for working with date/time masks (date, datetime, time etc.).
@@ -76,16 +77,16 @@ export class MaskDate {
 
   /** Mask template for current date type / Шаблон маски для текущего типа даты */
   get mask(): string[] {
-    return this.getDatetime()
-      .setHour24(true)
-      .locale(undefined, '2-digit')
-      .replace('1987', 'YYYY')
-      .replace('12', 'MM')
-      .replace('18', 'DD')
-      .replace('10', 'hh')
-      .replace('20', 'mm')
-      .replace('30', 'ss')
-      .split('')
+    return Array.from(
+      this.getDatetime()
+        .locale(undefined, '2-digit')
+        .replace('1987', 'YYYY')
+        .replace('12', 'MM')
+        .replace('18', 'DD')
+        .replace('10', 'hh')
+        .replace('20', 'mm')
+        .replace('30', 'ss')
+    )
   }
 
   /**
@@ -97,6 +98,7 @@ export class MaskDate {
    */
   getDatetime(date?: string): Datetime {
     return new Datetime(date ?? '1987-12-18T10:20:30', this.type().getByDate(), this.props.language)
+      .setHour24(true)
   }
 
   /**
@@ -161,7 +163,7 @@ export class MaskDate {
   /**
    * Returns full raw date/time string assembled from groups (or empty if invalid).
    *
-   * Возвращает полную «сырую» строку даты/времени, собранную из групп (или пусто если невалидно).
+   * Возвращает полную «сырую» строку даты/времени, собранную из групп (или пустую строку, если невалидно).
    * @param date masks data grouped by parts / данные масок, сгруппированные по частям
    * @returns ISO-formatted raw date/time string or empty string / сырая ISO-строка даты/времени или пустая строка
    */
@@ -198,6 +200,6 @@ export class MaskDate {
    * @returns display placeholder symbol or undefined / отображаемый символ-плейсхолдер или undefined
    */
   getView(groupName: string): string | undefined {
-    return VIEW_LIST?.[groupName]
+    return VIEW_LIST.get(groupName)
   }
 }

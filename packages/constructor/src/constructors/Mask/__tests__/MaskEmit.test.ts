@@ -1,107 +1,182 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { ref } from 'vue'
+import { describe, it, expect, expectTypeOf, vi, beforeEach } from 'vitest'
+import { computed, ref } from 'vue'
 import { MaskEmit } from '../MaskEmit'
 import type { MaskValidation } from '../MaskValidation'
 import type { ConstrEmit } from '@dxtmisha/functional'
+import type { FieldValidationItem } from '../../../types/fieldTypes'
 import type { MaskEmits } from '../types'
 
+const createHarness = (
+  options: {
+    validation?: FieldValidationItem
+    withEmits?: boolean
+  } = {}
+) => {
+  const validationItem = ref<FieldValidationItem>(
+    options.validation ?? {
+      status: true,
+      value: '123',
+      isFull: true
+    }
+  )
+
+  const validationMock = {
+    item: computed(() => validationItem.value)
+  } as unknown as MaskValidation
+
+  const emitsSpy = vi.fn()
+  const emits = options.withEmits === false
+    ? undefined
+    : (emitsSpy as unknown as ConstrEmit<MaskEmits>)
+
+  const instance = new MaskEmit(() => validationMock, emits)
+
+  return {
+    instance,
+    validationItem,
+    emitsSpy
+  }
+}
+
 describe('MaskEmit', () => {
-  let mockValidation: MaskValidation
-  let mockEmits: ConstrEmit<MaskEmits>
-  let maskEmit: MaskEmit
+  let harness: ReturnType<typeof createHarness>
 
   beforeEach(() => {
-    mockValidation = {
-      item: ref({
-        status: true,
-        value: '123'
-      })
-    } as unknown as MaskValidation
-
-    mockEmits = vi.fn() as unknown as ConstrEmit<MaskEmits>
-    maskEmit = new MaskEmit(() => mockValidation, mockEmits)
+    harness = createHarness()
   })
 
-  it('should determine isValue correctly', () => {
-    expect(maskEmit.isValue()).toBe(false)
+  it('should determine isValue correctly for current, deferred, and explicit event types', () => {
+    expect(harness.instance.isValue()).toBe(false)
+    expect(harness.instance.isValue('input')).toBe(true)
+    expect(harness.instance.isValue('change')).toBe(true)
+    expect(harness.instance.isValue('blur')).toBe(false)
 
-    maskEmit.setType('focus')
-    expect(maskEmit.isValue()).toBe(false)
+    harness.instance.setType('focus')
+    expect(harness.instance.isValue()).toBe(false)
 
-    maskEmit.setType('input')
-    expect(maskEmit.isValue()).toBe(true)
+    harness.instance.setType('input')
+    expect(harness.instance.isValue()).toBe(true)
 
-    maskEmit.setType('change')
-    expect(maskEmit.isValue()).toBe(true)
+    harness.instance.setType('change')
+    expect(harness.instance.isValue()).toBe(true)
   })
 
-  it('should emit input and inputLite events on go()', () => {
-    const mockEvent = new Event('input')
-    maskEmit.set('input', mockEvent)
+  it('should emit input and inputLite events on go() and avoid duplicate emission on repeated go()', () => {
+    const inputEvent = new Event('input')
 
-    maskEmit.go()
+    expect(harness.instance.set('input', inputEvent).go()).toBe(harness.instance)
 
-    expect(mockEmits).toHaveBeenCalledWith('input', mockEvent, {
+    expect(harness.emitsSpy).toHaveBeenCalledTimes(2)
+    expect(harness.emitsSpy).toHaveBeenNthCalledWith(1, 'input', inputEvent, {
       status: true,
-      value: '123'
+      value: '123',
+      isFull: true
     })
-    expect(mockEmits).toHaveBeenCalledWith('inputLite', {
+    expect(harness.emitsSpy).toHaveBeenNthCalledWith(2, 'inputLite', {
       status: true,
-      value: '123'
+      value: '123',
+      isFull: true
     })
+
+    harness.instance.go()
+    expect(harness.emitsSpy).toHaveBeenCalledTimes(2)
   })
 
-  it('should emit change and changeLite events on go()', () => {
-    const mockEvent = new Event('change')
-    maskEmit.set('change', mockEvent)
+  it('should emit change and changeLite events on go() including reusing prior event via setType()', () => {
+    const inputEvent = new Event('input')
+    harness.instance.set('input', inputEvent).go()
+    harness.emitsSpy.mockClear()
 
-    maskEmit.go()
+    harness.instance.setType('change').go()
 
-    expect(mockEmits).toHaveBeenCalledWith('change', mockEvent, {
+    expect(harness.emitsSpy).toHaveBeenCalledTimes(2)
+    expect(harness.emitsSpy).toHaveBeenNthCalledWith(1, 'change', inputEvent, {
       status: true,
-      value: '123'
+      value: '123',
+      isFull: true
     })
-    expect(mockEmits).toHaveBeenCalledWith('changeLite', {
+    expect(harness.emitsSpy).toHaveBeenNthCalledWith(2, 'changeLite', {
       status: true,
-      value: '123'
+      value: '123',
+      isFull: true
     })
   })
 
-  it('should emit other events without validation data', () => {
-    const mockEvent = new Event('blur')
-    maskEmit.set('blur', mockEvent)
+  it('should emit non-value events without validation data', () => {
+    const blurEvent = new Event('blur')
+    harness.instance.set('blur', blurEvent).go()
 
-    maskEmit.go()
-
-    expect(mockEmits).toHaveBeenCalledWith('blur', mockEvent, undefined)
+    expect(harness.emitsSpy).toHaveBeenCalledTimes(1)
+    expect(harness.emitsSpy).toHaveBeenCalledWith('blur', blurEvent, undefined)
   })
 
-  it('should reset stored type and event on reset()', () => {
-    const mockEvent = new Event('focus')
-    maskEmit.set('focus', mockEvent)
-
-    maskEmit.reset()
-    maskEmit.go()
-
-    expect(mockEmits).not.toHaveBeenCalled()
-  })
-
-  it('should preserve deferred input emission across intermediate keyup events', () => {
+  it('should preserve deferred input and change emissions across intermediate non-value events', () => {
     const inputEvent = new Event('beforeinput')
     const keyupEvent = new Event('keyup')
 
-    maskEmit.set('input', inputEvent)
-    maskEmit.set('keyup', keyupEvent).go()
-    maskEmit.go()
+    harness.instance.set('input', inputEvent)
+    harness.instance.set('keyup', keyupEvent).go()
+    harness.instance.go()
 
-    expect(mockEmits).toHaveBeenCalledWith('keyup', keyupEvent, undefined)
-    expect(mockEmits).toHaveBeenCalledWith('input', inputEvent, {
+    expect(harness.emitsSpy).toHaveBeenNthCalledWith(1, 'keyup', keyupEvent, undefined)
+    expect(harness.emitsSpy).toHaveBeenNthCalledWith(2, 'input', inputEvent, {
       status: true,
-      value: '123'
+      value: '123',
+      isFull: true
     })
-    expect(mockEmits).toHaveBeenCalledWith('inputLite', {
+    expect(harness.emitsSpy).toHaveBeenNthCalledWith(3, 'inputLite', {
       status: true,
-      value: '123'
+      value: '123',
+      isFull: true
     })
+  })
+
+  it('should reset type, event, and deferred state via reset(), resetType(), and resetEvent()', () => {
+    const inputEvent = new Event('input')
+
+    expect(harness.instance.set('input', inputEvent).reset()).toBe(harness.instance)
+    harness.instance.go()
+    expect(harness.emitsSpy).not.toHaveBeenCalled()
+
+    expect(harness.instance.set('input', inputEvent).resetType()).toBe(harness.instance)
+    expect(harness.instance.isValue()).toBe(false)
+    harness.instance.go()
+    expect(harness.emitsSpy).not.toHaveBeenCalled()
+
+    expect(harness.instance.set('input', inputEvent).resetEvent()).toBe(harness.instance)
+    harness.instance.go()
+    expect(harness.emitsSpy).not.toHaveBeenCalled()
+  })
+
+  it('should do nothing when event is missing or emits callback is undefined', () => {
+    harness.instance.setType('input').go()
+    expect(harness.emitsSpy).not.toHaveBeenCalled()
+
+    const noEmitsHarness = createHarness({ withEmits: false })
+    expect(() => noEmitsHarness.instance.set('input', new Event('input')).go()).not.toThrow()
+  })
+
+  it('should keep state isolated across separate instances', () => {
+    const first = createHarness()
+    const second = createHarness()
+
+    first.instance.set('input', new Event('input'))
+
+    expect(first.instance.isValue()).toBe(true)
+    expect(second.instance.isValue()).toBe(false)
+
+    second.instance.go()
+    expect(second.emitsSpy).not.toHaveBeenCalled()
+  })
+
+  it('should match public TypeScript method signatures', () => {
+    expectTypeOf(harness.instance.set).returns.toEqualTypeOf<MaskEmit>()
+    expectTypeOf(harness.instance.isValue).returns.toEqualTypeOf<boolean>()
+    expectTypeOf(harness.instance.setEvent).returns.toEqualTypeOf<MaskEmit>()
+    expectTypeOf(harness.instance.setType).returns.toEqualTypeOf<MaskEmit>()
+    expectTypeOf(harness.instance.reset).returns.toEqualTypeOf<MaskEmit>()
+    expectTypeOf(harness.instance.resetEvent).returns.toEqualTypeOf<MaskEmit>()
+    expectTypeOf(harness.instance.resetType).returns.toEqualTypeOf<MaskEmit>()
+    expectTypeOf(harness.instance.go).returns.toEqualTypeOf<MaskEmit>()
   })
 })

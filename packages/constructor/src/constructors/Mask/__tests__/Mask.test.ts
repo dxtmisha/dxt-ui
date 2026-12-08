@@ -355,4 +355,170 @@ describe('Mask (integration)', () => {
 
     vi.useRealTimers()
   })
+
+  it('should block keyboard mutations and Backspace when input is readOnly', async () => {
+    vi.useFakeTimers()
+    const { container, exposed } = await mountMask({
+      mask: '***-***',
+      value: '654321',
+      inputAttrs: { readOnly: true }
+    })
+
+    const input = container.querySelector<HTMLInputElement>('input.d1-mask__input')!
+    expect(input.readOnly).toBe(true)
+    expect(input.value).toBe('654-321')
+
+    input.dispatchEvent(new FocusEvent('focus'))
+    input.selectionStart = 3
+    input.selectionEnd = 3
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: '9', bubbles: true }))
+    input.dispatchEvent(new InputEvent('beforeinput', { data: '9', bubbles: true }))
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }))
+    vi.runAllTimers()
+    await nextTick()
+
+    expect(input.value).toBe('654-321')
+    expect(exposed.getValue()).toBe('654-321')
+    vi.useRealTimers()
+  })
+
+  it('should expand rubber group with defaultValue and handle transitionChar and maxLength without premature reset', async () => {
+    vi.useFakeTimers()
+    const { container, props, emitted, exposed } = await mountMask({
+      mask: '*-##',
+      special: {
+        '*': {
+          rubber: true,
+          transitionChar: ['-', '.'],
+          maxLength: 5
+        },
+        '#': {
+          defaultValue: '0',
+          match: /[0-9]/
+        }
+      }
+    })
+
+    const input = container.querySelector<HTMLInputElement>('input.d1-mask__input')!
+    input.dispatchEvent(new FocusEvent('focus'))
+
+    const typeAndSync = async (key: string): Promise<void> => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+      input.dispatchEvent(new InputEvent('beforeinput', { data: key, bubbles: true }))
+      await nextTick()
+      vi.runAllTimers()
+      await nextTick()
+      const lastInputLite = [...emitted].reverse().find(args => args[0] === 'inputLite')
+      if (lastInputLite) {
+        props.value = String((lastInputLite[1] as { value?: string }).value ?? '')
+        await nextTick()
+        vi.runAllTimers()
+      }
+    }
+
+    for (const key of ['1', '2', '3', '.', '4', '5']) {
+      await typeAndSync(key)
+    }
+
+    expect(input.value).toBe('123-45')
+    expect(exposed.getValue()).toBe('123-45')
+
+    vi.useRealTimers()
+  })
+
+  it('should not materialize placeholder zeros on focus in number-format with dynamic fraction', async () => {
+    vi.useFakeTimers()
+    const { container, exposed } = await mountMask({
+      type: 'number-format',
+      fraction: true,
+      language: 'en-US'
+    })
+
+    const input = container.querySelector<HTMLInputElement>('input.d1-mask__input')!
+    expect(input.value).toBe('0.0')
+
+    input.dispatchEvent(new FocusEvent('focus'))
+    vi.runAllTimers()
+    await nextTick()
+
+    expect(exposed.getValue()).toBe('0')
+    expect(container.querySelector('.d1-mask')?.classList.contains('d1-mask--value')).toBe(false)
+
+    input.setSelectionRange(0, 0)
+    for (const key of ['1', '2', '3', '4', '5', '.', '6', '7', '8']) {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+      input.dispatchEvent(new InputEvent('beforeinput', { data: key, bubbles: true }))
+      await nextTick()
+      vi.runAllTimers()
+      await nextTick()
+    }
+
+    expect(exposed.getValue()).toBe('12345.678')
+    vi.useRealTimers()
+  })
+
+  it('should reformat date mask on language change even when value equals valueDefault', async () => {
+    const { container, props, exposed } = await mountMask({
+      type: 'date',
+      language: 'en-US',
+      value: '2026-09-23',
+      valueDefault: '2026-09-23'
+    })
+
+    const input = container.querySelector<HTMLInputElement>('input.d1-mask__input')!
+    expect(input.value).toBe('09/23/2026')
+    expect(exposed.getValue()).toBe('2026-09-23')
+
+    props.language = 'ru-RU'
+    await nextTick()
+
+    expect(input.value).toBe('23.09.2026')
+    expect(container.querySelectorAll('.d1-mask__character__item--error').length).toBe(0)
+    expect(exposed.getValue()).toBe('2026-09-23')
+  })
+
+  it('should render, edit, and backspace 4-byte Unicode emoji surrogate pairs without U+FFFD replacement', async () => {
+    vi.useFakeTimers()
+    const { container, exposed } = await mountMask({
+      mask: '******************************',
+      match: /.+/,
+      value: 'Học tiếng Việt / Привет 🚀🔥✨'
+    })
+
+    const input = container.querySelector<HTMLInputElement>('input.d1-mask__input')!
+    const renderedChars = Array.from(container.querySelectorAll('.d1-mask__character__item'))
+      .map(element => element.textContent)
+
+    expect(input.value).toBe('Học tiếng Việt / Привет 🚀🔥✨')
+    expect(exposed.getValue()).toBe('Học tiếng Việt / Привет 🚀🔥✨')
+    expect(renderedChars).toContain('🚀')
+    expect(renderedChars).toContain('🔥')
+    expect(renderedChars).toContain('✨')
+    expect(renderedChars.join('')).not.toContain('\uFFFD')
+
+    // Backspace from end deletes '✨', then '🔥' cleanly without splitting surrogate pair
+    input.dispatchEvent(new FocusEvent('focus'))
+    input.setSelectionRange(input.value.length, input.value.length)
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }))
+    input.dispatchEvent(new InputEvent('beforeinput', { inputType: 'deleteContentBackward', bubbles: true }))
+    await nextTick()
+    vi.runAllTimers()
+    await nextTick()
+
+    expect(input.value).toBe('Học tiếng Việt / Привет 🚀🔥')
+    expect(exposed.getValue()).toBe('Học tiếng Việt / Привет 🚀🔥')
+    expect(input.selectionStart).toBe(input.value.length)
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }))
+    input.dispatchEvent(new InputEvent('beforeinput', { inputType: 'deleteContentBackward', bubbles: true }))
+    await nextTick()
+    vi.runAllTimers()
+    await nextTick()
+
+    expect(input.value).toBe('Học tiếng Việt / Привет 🚀')
+    expect(exposed.getValue()).toBe('Học tiếng Việt / Привет 🚀')
+    expect(input.selectionStart).toBe(input.value.length)
+
+    vi.useRealTimers()
+  })
 })

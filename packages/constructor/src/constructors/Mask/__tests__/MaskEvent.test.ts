@@ -1,21 +1,24 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { ref } from 'vue'
+import { describe, it, expect, expectTypeOf, vi, beforeEach, afterEach } from 'vitest'
+import { computed, ref } from 'vue'
+import * as functional from '@dxtmisha/functional'
 import { eventStopPropagation } from '@dxtmisha/functional'
 import { MaskEvent } from '../MaskEvent'
 import type { MaskBuffer } from '../MaskBuffer'
-import type { MaskFocus } from '../MaskFocus'
 import type { MaskCharacterLength } from '../MaskCharacterLength'
+import type { MaskControl } from '../MaskControl'
+import type { MaskData } from '../MaskData'
+import type { MaskEmit } from '../MaskEmit'
+import type { MaskFocus } from '../MaskFocus'
 import type { MaskRight } from '../MaskRight'
 import type { MaskSelection } from '../MaskSelection'
 import type { MaskValueBasic } from '../MaskValueBasic'
-import type { MaskEmit } from '../MaskEmit'
-import type { MaskData } from '../MaskData'
 
 describe('MaskEvent', () => {
   let mockBuffer: MaskBuffer
   let mockFocus: MaskFocus
   let mockCharacterLength: MaskCharacterLength
+  let mockControl: MaskControl
   let mockRight: MaskRight
   let mockSelection: MaskSelection
   let mockValueBasic: MaskValueBasic
@@ -23,12 +26,16 @@ describe('MaskEvent', () => {
   let mockData: MaskData
   let maskEvent: MaskEvent
   let inputElement: HTMLInputElement
+  let valueBasicItem: ReturnType<typeof ref<string>>
+  let controlBasicValue: ReturnType<typeof ref<string>>
 
   beforeEach(() => {
     inputElement = document.createElement('input')
     inputElement.value = '123'
     inputElement.selectionStart = 0
     inputElement.selectionEnd = 0
+    valueBasicItem = ref('123')
+    controlBasicValue = ref('123')
 
     mockBuffer = {
       is: vi.fn().mockReturnValue(false),
@@ -45,6 +52,10 @@ describe('MaskEvent', () => {
       is: vi.fn().mockReturnValue(true)
     } as unknown as MaskCharacterLength
 
+    mockControl = {
+      basic: computed(() => controlBasicValue.value ?? '')
+    } as unknown as MaskControl
+
     mockRight = {
       isRight: vi.fn().mockReturnValue(false)
     } as unknown as MaskRight
@@ -56,7 +67,10 @@ describe('MaskEvent', () => {
 
     mockValueBasic = {
       getLength: vi.fn().mockReturnValue(3),
-      item: ref('123')
+      getSelectionOffset: vi.fn((index: number, value = '') => (
+        Array.from(value).slice(0, Math.max(0, index)).join('').length
+      )),
+      item: computed(() => valueBasicItem.value ?? '')
     } as unknown as MaskValueBasic
 
     mockEmit = {
@@ -70,12 +84,13 @@ describe('MaskEvent', () => {
       add: vi.fn().mockReturnValue(true),
       pop: vi.fn().mockReturnThis(),
       reset: vi.fn().mockReturnThis(),
-      extra: vi.fn((chars: string[]) => chars)
+      extra: vi.fn((chars: readonly string[]) => [...chars])
     } as unknown as MaskData
 
     maskEvent = new MaskEvent(
       () => mockBuffer,
       () => mockCharacterLength,
+      () => mockControl,
       () => mockData,
       () => mockEmit,
       () => mockFocus,
@@ -85,7 +100,11 @@ describe('MaskEvent', () => {
     )
   })
 
-  it('should handle onFocus', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('should handle onFocus and detect autofill mismatch against valueBasic', () => {
     const focusEvent = new FocusEvent('focus')
     Object.defineProperty(focusEvent, 'target', { value: inputElement })
 
@@ -94,6 +113,28 @@ describe('MaskEvent', () => {
     expect(mockFocus.in).toHaveBeenCalled()
     expect(mockEmit.set).toHaveBeenCalledWith('focus', focusEvent)
     expect(mockEmit.go).toHaveBeenCalled()
+    expect(mockData.reset).not.toHaveBeenCalled()
+
+    inputElement.value = '999'
+    maskEvent.onFocus(focusEvent)
+    expect(mockData.reset).toHaveBeenCalledWith('999')
+  })
+
+  it('should not treat right-aligned placeholder control.basic value as browser autofill on focus', () => {
+    vi.mocked(mockCharacterLength.is).mockReturnValue(false)
+    valueBasicItem.value = ''
+    controlBasicValue.value = '0.0'
+    inputElement.value = '0.0'
+
+    const focusEvent = new FocusEvent('focus')
+    Object.defineProperty(focusEvent, 'target', { value: inputElement })
+
+    maskEvent.onFocus(focusEvent)
+    expect(mockData.reset).not.toHaveBeenCalled()
+
+    inputElement.value = '123.45'
+    maskEvent.onFocus(focusEvent)
+    expect(mockData.reset).toHaveBeenCalledWith('123.45')
   })
 
   it('should handle onBlur and emit blur', () => {
@@ -107,40 +148,107 @@ describe('MaskEvent', () => {
     expect(mockEmit.go).toHaveBeenCalled()
   })
 
-  it('should handle onKeydown for Backspace', () => {
+  it('should handle onKeydown for Backspace and regular single character input including selection replacement', () => {
     inputElement.selectionStart = 2
     inputElement.selectionEnd = 2
 
-    const keydownEvent = new KeyboardEvent('keydown', { key: 'Backspace' })
-    Object.defineProperty(keydownEvent, 'target', { value: inputElement })
+    const backspaceEvent = new KeyboardEvent('keydown', { key: 'Backspace' })
+    Object.defineProperty(backspaceEvent, 'target', { value: inputElement })
+    maskEvent.onKeydown(backspaceEvent)
+    expect(mockEmit.set).toHaveBeenCalledWith('keydown', backspaceEvent)
+    expect(mockData.pop).toHaveBeenCalledWith(2, 2)
 
-    maskEvent.onKeydown(keydownEvent)
+    inputElement.selectionStart = 1
+    inputElement.selectionEnd = 1
+    const digitEvent = new KeyboardEvent('keydown', { key: '5' })
+    Object.defineProperty(digitEvent, 'target', { value: inputElement })
+    maskEvent.onKeydown(digitEvent)
+    expect(mockBuffer.go).toHaveBeenCalledWith('5')
+    expect(mockData.add).toHaveBeenCalledWith(1, '5')
 
-    expect(mockEmit.set).toHaveBeenCalledWith('keydown', keydownEvent)
+    inputElement.selectionStart = 0
+    inputElement.selectionEnd = 2
+    vi.mocked(mockSelection.getShift).mockReturnValue(0)
+    const replaceEvent = new KeyboardEvent('keydown', { key: '8' })
+    Object.defineProperty(replaceEvent, 'target', { value: inputElement })
+    maskEvent.onKeydown(replaceEvent)
+    expect(mockBuffer.goStart).toHaveBeenCalled()
+    expect(mockData.pop).toHaveBeenCalledWith(0, 2)
+    const emojiEvent = new KeyboardEvent('keydown', { key: '🚀' })
+    Object.defineProperty(emojiEvent, 'target', { value: inputElement })
+    inputElement.value = 'a🚀'
+    inputElement.selectionStart = 3
+    inputElement.selectionEnd = 3
+    maskEvent.onKeydown(emojiEvent)
+    expect(mockBuffer.go).toHaveBeenCalledWith('🚀')
+    expect(mockData.add).toHaveBeenCalledWith(2, '🚀')
+
+    const emojiBackspace = new KeyboardEvent('keydown', { key: 'Backspace' })
+    Object.defineProperty(emojiBackspace, 'target', { value: inputElement })
+    maskEvent.onKeydown(emojiBackspace)
     expect(mockData.pop).toHaveBeenCalledWith(2, 2)
   })
 
-  it('should handle onKeydown for regular single character input', () => {
-    inputElement.selectionStart = 1
-    inputElement.selectionEnd = 1
+  it('should cut only when a non-empty text selection exists and ignore Cmd+X / Ctrl+X with collapsed caret', async () => {
+    const writeSpy = vi.spyOn(functional, 'writeClipboardData').mockResolvedValue(undefined)
 
-    const keydownEvent = new KeyboardEvent('keydown', { key: '5' })
-    Object.defineProperty(keydownEvent, 'target', { value: inputElement })
+    // Collapsed caret (start === end > 0): must NOT delete or overwrite clipboard
+    inputElement.selectionStart = 2
+    inputElement.selectionEnd = 2
+    const collapsedCutEvent = new KeyboardEvent('keydown', { key: 'x', metaKey: true })
+    Object.defineProperty(collapsedCutEvent, 'target', { value: inputElement })
 
-    maskEvent.onKeydown(keydownEvent)
+    maskEvent.onKeydown(collapsedCutEvent)
+    expect(mockData.pop).not.toHaveBeenCalled()
+    expect(writeSpy).not.toHaveBeenCalled()
 
-    expect(mockBuffer.go).toHaveBeenCalledWith('5')
-    expect(mockData.add).toHaveBeenCalledWith(1, '5')
+    // Active range selection (start !== end): cuts selected slice
+    inputElement.selectionStart = 0
+    inputElement.selectionEnd = 2
+    const rangeCutEvent = new KeyboardEvent('keydown', { key: 'x', ctrlKey: true })
+    Object.defineProperty(rangeCutEvent, 'target', { value: inputElement })
+
+    maskEvent.onKeydown(rangeCutEvent)
+    expect(mockData.pop).toHaveBeenCalledWith(0, 2)
+    expect(writeSpy).toHaveBeenCalledWith('12')
   })
 
-  it('should handle onKeyup for arrow keys', () => {
+  it('should handle onKeyup for arrow keys and onClick including right-alignment and start clamping', () => {
+    vi.mocked(mockRight.isRight).mockReturnValue(true)
+    vi.mocked(mockValueBasic.getLength).mockReturnValue(2)
+    vi.mocked(mockSelection.getFirst).mockReturnValue(1)
+
+    inputElement.selectionStart = 3
+    inputElement.selectionEnd = 3
     const keyupEvent = new KeyboardEvent('keyup', { key: 'ArrowRight' })
     Object.defineProperty(keyupEvent, 'target', { value: inputElement })
 
     maskEvent.onKeyup(keyupEvent)
-
     expect(mockEmit.set).toHaveBeenCalledWith('keyup', keyupEvent)
-    expect(mockSelection.getFirst).toHaveBeenCalled()
+    expect(inputElement.selectionStart).toBe(2)
+    expect(inputElement.selectionEnd).toBe(2)
+
+    inputElement.selectionStart = 0
+    inputElement.selectionEnd = 0
+    const clickEvent = new MouseEvent('click')
+    Object.defineProperty(clickEvent, 'target', { value: inputElement })
+
+    maskEvent.onClick(clickEvent)
+    expect(inputElement.selectionStart).toBe(1)
+    expect(inputElement.selectionEnd).toBe(1)
+  })
+
+  it('should handle onBeforeinput by triggering makeChange and stopping propagation for handled keydowns', () => {
+    const keydownEvent = new KeyboardEvent('keydown', { key: '5' })
+    Object.defineProperty(keydownEvent, 'target', { value: inputElement })
+    maskEvent.onKeydown(keydownEvent)
+
+    const beforeInputEvent = new InputEvent('beforeinput', { cancelable: true, data: '5' })
+    Object.defineProperty(beforeInputEvent, 'target', { value: inputElement })
+    maskEvent.onBeforeinput(beforeInputEvent)
+
+    expect(beforeInputEvent.defaultPrevented).toBe(true)
+    expect(mockEmit.set).toHaveBeenCalledWith('input', beforeInputEvent)
   })
 
   it('should handle onChange by resetting value and emitting change', () => {
@@ -153,23 +261,48 @@ describe('MaskEvent', () => {
     expect(mockEmit.set).toHaveBeenCalledWith('change', changeEvent)
   })
 
-  it('should handle onClick by adjusting selection', () => {
-    const clickEvent = new MouseEvent('click')
-    Object.defineProperty(clickEvent, 'target', { value: inputElement })
+  it('should handle onPaste for collapsed caret, selection replacement, stopped events, and clipboard errors', async () => {
+    const stoppedPaste = new Event('paste', { cancelable: true }) as ClipboardEvent
+    stoppedPaste.preventDefault()
+    maskEvent.onPaste(stoppedPaste)
+    expect(mockData.add).not.toHaveBeenCalled()
 
-    maskEvent.onClick(clickEvent)
-
-    expect(mockSelection.getFirst).toHaveBeenCalled()
-  })
-
-  it('should skip onPaste when defaultPrevented is already true', () => {
+    const clipboardSpy = vi.spyOn(functional, 'getClipboardData').mockResolvedValue('45')
+    inputElement.selectionStart = 1
+    inputElement.selectionEnd = 1
     const pasteEvent = new Event('paste', { cancelable: true }) as ClipboardEvent
-    pasteEvent.preventDefault()
+    Object.defineProperty(pasteEvent, 'target', { value: inputElement })
 
     maskEvent.onPaste(pasteEvent)
+    await Promise.resolve()
+    await Promise.resolve()
 
-    expect(mockData.add).not.toHaveBeenCalled()
-    expect(mockEmit.set).not.toHaveBeenCalled()
+    expect(mockData.add).toHaveBeenCalledWith(1, ['4', '5'])
+    expect(mockEmit.set).toHaveBeenCalledWith('paste', pasteEvent)
+
+    inputElement.selectionStart = 0
+    inputElement.selectionEnd = 2
+    const replacePaste = new Event('paste', { cancelable: true }) as ClipboardEvent
+    Object.defineProperty(replacePaste, 'target', { value: inputElement })
+    maskEvent.onPaste(replacePaste)
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(mockData.pop).toHaveBeenCalledWith(0, 2)
+
+    const errorSpy = vi.spyOn(functional.ErrorCenter, 'on').mockImplementation(() => undefined)
+    clipboardSpy.mockRejectedValueOnce(new Error('Clipboard denied'))
+    const failingPaste = new Event('paste', { cancelable: true }) as ClipboardEvent
+    Object.defineProperty(failingPaste, 'target', { value: inputElement })
+
+    maskEvent.onPaste(failingPaste)
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(errorSpy).toHaveBeenCalledWith(expect.objectContaining({
+      group: 'clipboard',
+      code: 'error'
+    }))
   })
 
   it('should handle onAnimationstart for browser autofill', () => {
@@ -216,20 +349,59 @@ describe('MaskEvent', () => {
     expect(mockFocus.out).toHaveBeenCalled()
   })
 
-  it('should handle Unidentified keydown followed by onInput insertion', () => {
+  it('should handle Unidentified keydown for insertion, Android Backspace without undo reset, and buffered typing without duplication', () => {
+    // 1. Standard Android insertion
     inputElement.selectionStart = 1
     inputElement.selectionEnd = 1
+    const keydownInsert = new KeyboardEvent('keydown', { key: 'Unidentified' })
+    Object.defineProperty(keydownInsert, 'target', { value: inputElement })
+    maskEvent.onKeydown(keydownInsert)
 
-    const keydownEvent = new KeyboardEvent('keydown', { key: 'Unidentified' })
-    Object.defineProperty(keydownEvent, 'target', { value: inputElement })
-    maskEvent.onKeydown(keydownEvent)
-
-    const inputEvent = new InputEvent('input', { data: '7', inputType: 'insertText' })
-    Object.defineProperty(inputEvent, 'target', { value: inputElement })
-    maskEvent.onInput(inputEvent)
+    const inputInsert = new InputEvent('input', { data: '7', inputType: 'insertText' })
+    Object.defineProperty(inputInsert, 'target', { value: inputElement })
+    maskEvent.onInput(inputInsert)
 
     expect(mockBuffer.go).toHaveBeenCalledWith('7')
     expect(mockData.add).toHaveBeenCalledWith(1, '7')
+    expect(mockData.reset).not.toHaveBeenCalled()
+
+    // 2. Android Backspace (data: null, value shrunk): must call pop() and NOT undo via reset()
+    vi.mocked(mockData.pop).mockClear()
+    vi.mocked(mockData.reset).mockClear()
+    inputElement.value = '+7 (999) '
+    inputElement.selectionStart = 9
+    inputElement.selectionEnd = 9
+
+    const keydownBackspace = new KeyboardEvent('keydown', { key: 'Unidentified' })
+    Object.defineProperty(keydownBackspace, 'target', { value: inputElement })
+    maskEvent.onKeydown(keydownBackspace)
+
+    inputElement.value = '+7 (999)'
+    const inputBackspace = new InputEvent('input', { data: null, inputType: 'deleteContentBackward' })
+    Object.defineProperty(inputBackspace, 'target', { value: inputElement })
+    maskEvent.onInput(inputBackspace)
+
+    expect(mockData.pop).toHaveBeenCalledWith(9, 9)
+    expect(mockData.reset).not.toHaveBeenCalled()
+
+    // 3. Android rapid typing where buffer.go() queues char and returns false: must NOT reset()
+    vi.mocked(mockData.add).mockClear()
+    vi.mocked(mockData.reset).mockClear()
+    vi.mocked(mockBuffer.go).mockReturnValueOnce(false)
+    inputElement.value = '123'
+    inputElement.selectionStart = 3
+    inputElement.selectionEnd = 3
+
+    const keydownBuffered = new KeyboardEvent('keydown', { key: 'Unidentified' })
+    Object.defineProperty(keydownBuffered, 'target', { value: inputElement })
+    maskEvent.onKeydown(keydownBuffered)
+
+    const inputBuffered = new InputEvent('input', { data: '4', inputType: 'insertText' })
+    Object.defineProperty(inputBuffered, 'target', { value: inputElement })
+    maskEvent.onInput(inputBuffered)
+
+    expect(mockData.add).not.toHaveBeenCalled()
+    expect(mockData.reset).not.toHaveBeenCalled()
   })
 
   it('should not intercept IME composition events and should apply composed value on compositionend', () => {
@@ -277,5 +449,83 @@ describe('MaskEvent', () => {
 
     expect(mockData.reset).toHaveBeenCalledWith('việt')
     expect(mockEmit.set).toHaveBeenCalledWith('input', compositionEndEvent)
+  })
+
+  it.each([
+    { state: 'readOnly' as const },
+    { state: 'disabled' as const }
+  ])('should block all mutating events when target input is $state', async ({ state }) => {
+    inputElement[state] = true
+    inputElement.selectionStart = 0
+    inputElement.selectionEnd = 2
+    const writeSpy = vi.spyOn(functional, 'writeClipboardData').mockResolvedValue(undefined)
+    const clipboardSpy = vi.spyOn(functional, 'getClipboardData').mockResolvedValue('99')
+
+    const keydownChar = new KeyboardEvent('keydown', { key: '9' })
+    Object.defineProperty(keydownChar, 'target', { value: inputElement })
+    maskEvent.onKeydown(keydownChar)
+
+    const keydownBackspace = new KeyboardEvent('keydown', { key: 'Backspace' })
+    Object.defineProperty(keydownBackspace, 'target', { value: inputElement })
+    maskEvent.onKeydown(keydownBackspace)
+
+    const keydownCut = new KeyboardEvent('keydown', { key: 'x', ctrlKey: true })
+    Object.defineProperty(keydownCut, 'target', { value: inputElement })
+    maskEvent.onKeydown(keydownCut)
+
+    const beforeInputEvent = new InputEvent('beforeinput', { cancelable: true, data: '9' })
+    Object.defineProperty(beforeInputEvent, 'target', { value: inputElement })
+    maskEvent.onBeforeinput(beforeInputEvent)
+
+    const inputEvent = new InputEvent('input', { data: '9', inputType: 'insertReplacementText' })
+    Object.defineProperty(inputEvent, 'target', { value: inputElement })
+    maskEvent.onInput(inputEvent)
+
+    const pasteEvent = new Event('paste', { cancelable: true }) as ClipboardEvent
+    Object.defineProperty(pasteEvent, 'target', { value: inputElement })
+    maskEvent.onPaste(pasteEvent)
+    await Promise.resolve()
+
+    const compositionEndEvent = new CompositionEvent('compositionend', { data: '9' })
+    Object.defineProperty(compositionEndEvent, 'target', { value: inputElement })
+    maskEvent.onCompositionend(compositionEndEvent)
+
+    const changeEvent = new Event('change')
+    Object.defineProperty(changeEvent, 'target', { value: inputElement })
+    maskEvent.onChange(changeEvent)
+
+    const animationEvent = new Event('animationstart') as AnimationEvent
+    Object.defineProperty(animationEvent, 'animationName', { value: 'onautofillstart' })
+    Object.defineProperty(animationEvent, 'target', { value: inputElement })
+    maskEvent.onAnimationstart(animationEvent)
+
+    inputElement.value = '999'
+    const focusEvent = new FocusEvent('focus')
+    Object.defineProperty(focusEvent, 'target', { value: inputElement })
+    maskEvent.onFocus(focusEvent)
+
+    expect(mockData.add).not.toHaveBeenCalled()
+    expect(mockData.pop).not.toHaveBeenCalled()
+    expect(mockData.reset).not.toHaveBeenCalled()
+    expect(mockBuffer.go).not.toHaveBeenCalled()
+    expect(mockBuffer.goStart).not.toHaveBeenCalled()
+    expect(writeSpy).not.toHaveBeenCalled()
+    expect(clipboardSpy).not.toHaveBeenCalled()
+    expect(beforeInputEvent.defaultPrevented).toBe(false)
+    expect(pasteEvent.defaultPrevented).toBe(false)
+  })
+
+  it('should match public TypeScript handler signatures', () => {
+    expectTypeOf(maskEvent.onFocus).toEqualTypeOf<(event: FocusEvent) => void>()
+    expectTypeOf(maskEvent.onBlur).toEqualTypeOf<(event: FocusEvent) => void>()
+    expectTypeOf(maskEvent.onKeydown).toEqualTypeOf<(event: KeyboardEvent) => void>()
+    expectTypeOf(maskEvent.onKeyup).toEqualTypeOf<(event: KeyboardEvent) => void>()
+    expectTypeOf(maskEvent.onBeforeinput).toEqualTypeOf<(event: InputEvent) => void>()
+    expectTypeOf(maskEvent.onInput).toEqualTypeOf<(event: InputEvent) => void>()
+    expectTypeOf(maskEvent.onPaste).toEqualTypeOf<(event: ClipboardEvent) => void>()
+    expectTypeOf(maskEvent.onCompositionend).toEqualTypeOf<(event: CompositionEvent) => void>()
+    expectTypeOf(maskEvent.onChange).toEqualTypeOf<(event: Event) => void>()
+    expectTypeOf(maskEvent.onAnimationstart).toEqualTypeOf<(event: AnimationEvent) => void>()
+    expectTypeOf(maskEvent.onClick).toEqualTypeOf<(event: MouseEvent) => void>()
   })
 })

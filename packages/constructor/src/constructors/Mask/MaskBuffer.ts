@@ -6,9 +6,9 @@
  * Класс для временного хранения вводимых символов, чтобы не терять позицию ввода при быстром наборе.
  */
 export class MaskBuffer {
-  /** Stored characters/ Сохранённые символы */
+  /** Stored characters / Сохранённые символы */
   protected chars: string[] = []
-  /** Flag: buffering started/ Флаг: буферизация запущена */
+  /** Flag: buffering started / Флаг: буферизация запущена */
   protected start: boolean = false
 
   /**
@@ -72,7 +72,7 @@ export class MaskBuffer {
    *
    * Обрабатывает быстрый ввод: если буфер активен — добавляет символ, иначе запускает буферизацию.
    * @param key symbol to process / символ для обработки
-   * @returns true if processing should continue outside buffer / true если ввод продолжается вне буфера
+   * @returns true if processing should continue outside buffer / true, если ввод продолжается вне буфера
    */
   go(key: string): boolean {
     if (this.start) {

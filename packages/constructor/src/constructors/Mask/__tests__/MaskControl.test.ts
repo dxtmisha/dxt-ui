@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { computed, reactive, ref } from 'vue'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { computed, reactive, ref, type ComputedRef } from 'vue'
 import { MaskControl } from '../MaskControl'
 import type { MaskData } from '../MaskData'
 import type { MaskEmit } from '../MaskEmit'
@@ -59,6 +59,7 @@ const createMaskControl = (initialProps: Partial<MaskProps> = {}) => {
 
 describe('MaskControl', () => {
   afterEach(() => {
+    vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
 
@@ -71,8 +72,8 @@ describe('MaskControl', () => {
     expect(control.basic.value).toBe('+1 12_')
   })
 
-  it('should handle reset and set according to valueDefault and current value', () => {
-    const { control, dataReset, emitSet, emitGo } = createMaskControl({ valueDefault: 0 })
+  it('should handle reset and set according to valueDefault, float guard, and current value', () => {
+    const { control, dataReset, emitSet, emitGo, valueItem, valueBasicItem } = createMaskControl({ valueDefault: 0 })
 
     expect(control.reset(0)).toBe(false)
     expect(dataReset).not.toHaveBeenCalled()
@@ -89,10 +90,32 @@ describe('MaskControl', () => {
     emitSet.mockClear()
     emitGo.mockClear()
 
-    expect(control.set('0')).toBe(true)
+    expect(control.set(0)).toBe(true)
     expect(dataReset).toHaveBeenCalledWith('0')
     expect(emitSet).toHaveBeenCalledWith('reset', expect.any(Object))
     expect(emitGo).toHaveBeenCalledTimes(1)
+
+    dataReset.mockClear()
+    valueItem.value = '1-00'
+    valueBasicItem.value = '1-'
+    expect(control.reset('1-00')).toBe(false)
+    expect(dataReset).not.toHaveBeenCalled()
+
+    expect(control.reset('1-00', true)).toBe(true)
+    expect(dataReset).toHaveBeenCalledWith('1-00')
+
+    dataReset.mockClear()
+    valueItem.value = ''
+    valueBasicItem.value = '12'
+    expect(control.reset('')).toBe(true)
+    expect(dataReset).toHaveBeenCalledWith('')
+  })
+
+  it('should allow reset() with empty or undefined value when valueDefault is unset', () => {
+    const { control, dataReset } = createMaskControl()
+
+    expect(control.reset()).toBe(true)
+    expect(dataReset).toHaveBeenCalledWith('')
   })
 
   it('should clear to valueDefault, focus input and sync scroll in animation frame, and cancel on unmount', () => {
@@ -125,16 +148,21 @@ describe('MaskControl', () => {
     frameCallback?.(0)
     expect(input.focus).toHaveBeenCalledTimes(1)
     expect(scrollSync).toHaveBeenCalledTimes(1)
+
+    // Tolerates element becoming undefined before scheduled frame executes
+    control.clear()
+    element.value = undefined
+    expect(() => frameCallback?.(16)).not.toThrow()
   })
 
-  it('should cancel pending animation frame on consecutive clear() calls and work safely without element (SSR)', () => {
+  it('should cancel pending animation frame on consecutive clear() calls and work safely in SSR', () => {
     const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 654)
     const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
 
-    const { control, element, dataReset } = createMaskControl({ valueDefault: '' })
+    const { control, element, dataReset } = createMaskControl({ valueDefault: 0 })
 
     expect(control.clear()).toBe(true)
-    expect(dataReset).toHaveBeenCalledWith('')
+    expect(dataReset).toHaveBeenCalledWith('0')
     expect(rafSpy).not.toHaveBeenCalled()
 
     const input = document.createElement('input')
@@ -145,7 +173,29 @@ describe('MaskControl', () => {
     control.clear()
     expect(cancelSpy).toHaveBeenCalledWith(654)
 
-    control.onUnmounted()
+    vi.stubGlobal('requestAnimationFrame', undefined)
+    expect(control.clear()).toBe(true)
     expect(cancelSpy).toHaveBeenCalledTimes(2)
+
+    control.onUnmounted()
+  })
+
+  it('should keep state isolated across separate instances', () => {
+    const first = createMaskControl({ valueDefault: '1' })
+    const second = createMaskControl({ valueDefault: '2' })
+
+    first.isRight.value = true
+
+    expect(first.control.basic.value).toBe('+1 12_')
+    expect(second.control.basic.value).toBe('+1 12')
+  })
+
+  it('should match public TypeScript property and method signatures', () => {
+    const { control } = createMaskControl()
+
+    expectTypeOf(control.basic).toEqualTypeOf<ComputedRef<string>>()
+    expectTypeOf(control.set).returns.toEqualTypeOf<boolean>()
+    expectTypeOf(control.reset).returns.toEqualTypeOf<boolean>()
+    expectTypeOf(control.clear).returns.toEqualTypeOf<boolean>()
   })
 })

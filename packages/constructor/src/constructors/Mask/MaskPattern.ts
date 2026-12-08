@@ -24,9 +24,6 @@ import type { MaskProps } from './props'
  * Класс для получения данных паттернов валидации по группам маски.
  */
 export class MaskPattern extends DesignLifecycleAbstract {
-  /** Whether component is mounted on client / Смонтирован ли компонент на клиенте */
-  protected readonly mounted = ref<boolean>(false)
-
   /**
    * Constructor
    *
@@ -46,6 +43,9 @@ export class MaskPattern extends DesignLifecycleAbstract {
   ) {
     super()
   }
+
+  /** Whether component is mounted on client / Смонтирован ли компонент на клиенте */
+  protected readonly mounted = ref<boolean>(false)
 
   /** Validation input objects by group / Объекты проверки по названию группы */
   readonly item = computed<FieldInputCheckListInclude>(() => {
@@ -68,7 +68,7 @@ export class MaskPattern extends DesignLifecycleAbstract {
         ? this.props.check(this.value().info.value)
         : this.props.check
 
-      inputList.check = new FieldInputCheckInclude(resolvedCheck)
+      inputList[FIELD_GROUP_DEFAULT] = new FieldInputCheckInclude(resolvedCheck)
     }
 
     return inputList
@@ -79,11 +79,10 @@ export class MaskPattern extends DesignLifecycleAbstract {
     const basePatterns = this.getByType()
     const patterns: FieldPatternList = {}
 
-    for (const index in basePatterns) {
-      const base = basePatterns[index]
+    for (const [index, base] of Object.entries(basePatterns)) {
       const item = this.getPattern(index)
 
-      if (base && item !== undefined) {
+      if (item !== undefined) {
         if (isFunction(item)) {
           patterns[index] = item
         } else if (isString(item)) {
@@ -125,7 +124,8 @@ export class MaskPattern extends DesignLifecycleAbstract {
   getInput(
     groupName: string = FIELD_GROUP_DEFAULT
   ): FieldInputCheckInclude | undefined {
-    return this.item.value?.[groupName]
+    const item = this.item.value
+    return Object.hasOwn(item, groupName) ? item[groupName] : undefined
   }
 
   /**
@@ -150,6 +150,7 @@ export class MaskPattern extends DesignLifecycleAbstract {
    * Builds base patterns object depending on mask type.
    *
    * Формирует базовый объект паттернов в зависимости от типа маски.
+   * @returns base patterns map by group / базовая карта паттернов по группам
    */
   protected getByType(): FieldPatternList {
     if (this.type().isDate()) {
@@ -169,9 +170,11 @@ export class MaskPattern extends DesignLifecycleAbstract {
    * Returns pattern definition for group or global pattern.
    *
    * Возвращает определение паттерна для группы или глобальный паттерн.
-   * @param groupName group name/ имя группы
+   * @param groupName group name / имя группы
+   * @returns pattern item or function / элемент или функция паттерна
    */
   protected getPattern(groupName?: string): FieldPatternItemOrFunction | undefined {
-    return (groupName && this.special().getPattern(groupName)) ?? this.props.pattern
+    const specialPattern = groupName ? this.special().getPattern(groupName) : undefined
+    return specialPattern ?? this.props.pattern
   }
 }

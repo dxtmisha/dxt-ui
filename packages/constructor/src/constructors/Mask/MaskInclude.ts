@@ -5,6 +5,7 @@ import {
   type DesignName,
   executeFunctionRef,
   getBind,
+  getObjectNoUndefined,
   type RefOrNormalOrFunction
 } from '@dxtmisha/functional'
 
@@ -15,6 +16,18 @@ import type { FieldValueInclude } from '../../classes/Field/FieldValueInclude'
 import type { ComponentIncludeExtra, ComponentIncludeProps } from '../../types/componentInclude'
 import type { MaskComponentInclude, MaskPropsInclude } from './basicTypes'
 import type { MaskProps } from './props'
+
+/** Field types that automatically enable mask input / Типы полей, автоматически включающие маску ввода */
+const MASK_AUTO_TYPES = /* #__PURE__ */ new Set<string>([
+  'number',
+  'number-format',
+  'currency',
+  'datetime',
+  'date',
+  'year-month',
+  'time',
+  'hour-minute'
+])
 
 /**
  * Mask management class.
@@ -60,7 +73,7 @@ export class MaskInclude<
   }
 
   /** Reactive flag indicating whether the mask is active / Реактивный флаг, указывающий, активна ли маска */
-  readonly active = computed(() => {
+  readonly active = computed<boolean>(() => {
     const props = this.getProps()
     const type = this.type?.().item
 
@@ -69,16 +82,7 @@ export class MaskInclude<
         props.mask
         || (
           type
-          && [
-            'number',
-            'number-format',
-            'currency',
-            'datetime',
-            'date',
-            'year-month',
-            'time',
-            'hour-minute'
-          ].includes(type)
+          && MASK_AUTO_TYPES.has(type)
         )
       )
   })
@@ -141,7 +145,7 @@ export class MaskInclude<
 
     return mergeProps(
       super.toBinds(),
-      {
+      getObjectNoUndefined({
         name: props.name,
         valueDefault: executeFunctionRef(this.valueDefault),
         currency: props.currency,
@@ -150,7 +154,7 @@ export class MaskInclude<
         type: this.type?.().item,
         visible: props.maskVisible,
         value: props.modelValue ?? props.value
-      }
+      })
     ) as Partial<ConstrBind<PropsExtra>>
   }
 }

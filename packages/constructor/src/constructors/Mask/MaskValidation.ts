@@ -15,8 +15,10 @@ import { FIELD_GROUP_DEFAULT, type FieldValidationItem } from '../../types/field
 export class MaskValidation {
   /**
    * Constructor
-   * @param pattern object for working with input data validation/ объект для работы с проверкой введённых данных
-   * @param value object for working with entered data/ объект для работы с введёнными данными
+   *
+   * Конструктор
+   * @param pattern object for working with input data validation / объект для работы с проверкой введённых данных
+   * @param value object for working with entered data / объект для работы с введёнными данными
    */
   constructor(
     protected readonly pattern: () => MaskPattern,
@@ -24,8 +26,8 @@ export class MaskValidation {
   ) {
   }
 
-  /** Validation error info or undefined/ Информация об ошибке или undefined */
-  readonly item = computed(() => {
+  /** Validation result info / Информация о результате валидации */
+  readonly item = computed<FieldValidationItem>(() => {
     for (const input of Object.values(this.pattern().item.value)) {
       const item = this.value().getInfoItem(input.group)
 
@@ -48,10 +50,11 @@ export class MaskValidation {
    * Checks if the current group has an error.
    *
    * Проверяет, есть ли ошибка у текущей группы.
-   * @param groupName group name/ название группы
+   * @param groupName group name / название группы
+   * @returns true if group or global validation failed / true, если у группы или глобальной проверки есть ошибка
    */
   isError(groupName: string): boolean {
-    const groupError = this.item.value?.group
+    const groupError = this.item.value.group
 
     return Boolean(
       groupError && (
@@ -65,15 +68,17 @@ export class MaskValidation {
    * Checks the correctness of filling in the values.
    *
    * Проверяет корректность заполнения значений.
+   * @returns true if current validation status is valid / true, если текущий статус валидации валиден
    */
   checkValidity(): boolean {
-    return this.item.value === undefined || Boolean(this.item.value.status)
+    return Boolean(this.item.value.status)
   }
 
   /**
    * Getting global check data.
    *
    * Получение данных глобальной проверки.
+   * @returns global validation result / результат глобальной проверки
    */
   protected getValidationCheck(): FieldValidationItem {
     if (this.value().isFull.value) {

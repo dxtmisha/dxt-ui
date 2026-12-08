@@ -24,12 +24,14 @@ import type {
 export class MaskRubber {
   /**
    * Constructor
-   * @param format object for managing numeric mask types/ объект для управления числовыми типами масок
-   * @param match object for managing the input character/ объект для управления символом ввода
-   * @param rubberItem object for working with rubber elements/ объект для работы с резиновыми элементами
-   * @param rubberTransition object for managing the transition character/ объект для управления символом перехода
-   * @param special object for working with special characters/ объект для работы со специальными символами
-   * @param type object for working with the mask type/ объект для работы с типом маски
+   *
+   * Конструктор
+   * @param format object for managing numeric mask types / объект для управления числовыми типами масок
+   * @param match object for managing the input character / объект для управления символом ввода
+   * @param rubberItem object for working with rubber elements / объект для работы с резиновыми элементами
+   * @param rubberTransition object for managing the transition character / объект для управления символом перехода
+   * @param special object for working with special characters / объект для работы со специальными символами
+   * @param type object for working with the mask type / объект для работы с типом маски
    */
   constructor(
     protected readonly format: () => MaskFormat,
@@ -41,7 +43,7 @@ export class MaskRubber {
   ) {
   }
 
-  /** List of rubber groups/ Список резиновых групп */
+  /** List of rubber groups / Список резиновых групп */
   protected readonly list = computed<MaskSpecialList>(() => {
     const special = this.special().rubberList
 
@@ -55,48 +57,49 @@ export class MaskRubber {
     return special
   })
 
-  /** List of transition symbols/ Список символов перехода */
+  /** List of transition symbols / Список символов перехода */
   protected readonly transition = computed<string[]>(() => {
     return getColumn(
       Object.values(this.list.value).filter(
-        item => 'transitionChar' in item && (
-          isString(item.transitionChar)
-          || isArray(item.transitionChar)
-        )
+        item => isString(item.transitionChar) || isArray(item.transitionChar)
       ),
       'transitionChar'
     ).flat() as string[]
   })
 
-  /**
-   * Checks if the symbol is a transition.
-   *
-   * Проверяет, является ли символ перехода.
-   * @param char checkable symbol/ проверяемый символ
-   * @returns true if symbol is a transition char / true, если символ является символом перехода
-   */
-  isTransition(char: string): boolean {
-    return this.transition.value.indexOf(char) >= 0
-  }
+  /** Indexed set of transition symbols for O(1) lookup / Индексированный набор символов перехода для поиска за O(1) */
+  protected readonly transitionSet = computed<ReadonlySet<string>>(() => new Set(this.transition.value))
 
   /**
    * Getting properties for the rubber group.
    *
    * Получение свойства для резиновой группы.
-   * @param groupName group name/ название группы
+   * @param groupName group name / название группы
    * @returns rubber group settings or undefined / настройки резиновой группы или undefined
    */
   get(groupName: string): MaskSpecialItem | undefined {
-    return this.list.value?.[groupName]
+    const list = this.list.value
+    return Object.hasOwn(list, groupName) ? list[groupName] : undefined
+  }
+
+  /**
+   * Checks if the symbol is a transition.
+   *
+   * Проверяет, является ли символ символом перехода.
+   * @param char checkable symbol / проверяемый символ
+   * @returns true if symbol is a transition char / true, если символ является символом перехода
+   */
+  isTransition(char: string): boolean {
+    return this.transitionSet.value.has(char)
   }
 
   /**
    * Updates the group of rubber symbols if all conditions are met and returns true.
    *
    * Обновляет группу резиновых символов, если все условия подходят, и возвращает true.
-   * @param data values for verification/ значения для проверки
-   * @param groupName group name/ название группы
-   * @param char symbol for checking/ символ для проверки
+   * @param data values for verification / значения для проверки
+   * @param groupName group name / название группы
+   * @param char symbol for checking / символ для проверки
    * @returns true if character fits rubber group / true, если символ подходит для резиновой группы
    */
   update(
@@ -107,11 +110,11 @@ export class MaskRubber {
     const item = this.get(groupName)
     const value = data?.[groupName]
 
-    if (item && value) {
+    if (item?.rubber && value) {
       if (
-        isSelected(char, item?.transitionChar) || (
-          item?.maxLength
-          && item?.maxLength <= value?.chars.length
+        isSelected(char, item.transitionChar) || (
+          item.maxLength
+          && item.maxLength <= value.chars.length
         )
       ) {
         this.rubberTransition().set(groupName)
@@ -150,7 +153,7 @@ export class MaskRubber {
    * Reduces the length of the entered symbol by its group.
    *
    * Уменьшает длину вводимого символа по его группе.
-   * @param groupName group name/ название группы
+   * @param groupName group name / название группы
    * @returns true if decreased / true, если длина уменьшена
    */
   pop(groupName: string): boolean {

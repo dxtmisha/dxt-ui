@@ -1,22 +1,23 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { ref, type Ref } from 'vue'
+import { describe, it, expect, expectTypeOf, vi, beforeEach, afterEach } from 'vitest'
+import { computed, ref, type Ref } from 'vue'
 import { MaskData } from '../MaskData'
-import type { MaskType } from '../MaskType'
 import type { MaskBuffer } from '../MaskBuffer'
-import type { MaskFocus } from '../MaskFocus'
-import type { MaskRubberTransition } from '../MaskRubberTransition'
+import type { MaskCharacter } from '../MaskCharacter'
 import type { MaskDate } from '../MaskDate'
-import type { MaskSpecial } from '../MaskSpecial'
+import type { MaskEmit } from '../MaskEmit'
+import type { MaskFocus } from '../MaskFocus'
+import type { MaskItem } from '../MaskItem'
 import type { MaskMatch } from '../MaskMatch'
 import type { MaskRubber } from '../MaskRubber'
-import type { MaskItem } from '../MaskItem'
+import type { MaskRubberTransition } from '../MaskRubberTransition'
 import type { MaskSelection } from '../MaskSelection'
-import type { MaskCharacter } from '../MaskCharacter'
-import type { MaskValueBasic } from '../MaskValueBasic'
+import type { MaskSpecial } from '../MaskSpecial'
+import type { MaskType } from '../MaskType'
 import type { MaskValue } from '../MaskValue'
-import type { MaskEmit } from '../MaskEmit'
-import type { MaskElementInput } from '../basicTypes'
+import type { MaskValueBasic } from '../MaskValueBasic'
+import type { MaskElementInput, MaskSpecialInfo } from '../basicTypes'
+import type { FieldMasks } from '../../../types/fieldTypes'
 
 describe('MaskData', () => {
   let mockType: MaskType
@@ -33,6 +34,10 @@ describe('MaskData', () => {
   let mockValueBasic: MaskValueBasic
   let mockValue: MaskValue
   let mockEmit: MaskEmit
+  let maskChars: Ref<string[]>
+  let maskInfo: Ref<MaskSpecialInfo[]>
+  let maskMaxLength: Ref<number>
+  let transitionItem: Ref<string>
   let inputElementRef: Ref<MaskElementInput>
   let inputElement: HTMLInputElement
   let maskData: MaskData
@@ -40,6 +45,10 @@ describe('MaskData', () => {
   beforeEach(() => {
     inputElement = document.createElement('input')
     inputElementRef = ref(inputElement)
+    maskChars = ref(['9', '9'])
+    maskInfo = ref([{ index: 0, key: 0, char: '9' }])
+    maskMaxLength = ref(10)
+    transitionItem = ref('')
 
     mockType = {
       isDate: vi.fn().mockReturnValue(false)
@@ -57,13 +66,15 @@ describe('MaskData', () => {
     } as unknown as MaskFocus
 
     mockRubberTransition = {
-      is: vi.fn().mockReturnValue(false),
-      reset: vi.fn(),
-      item: ref('')
+      is: vi.fn(() => transitionItem.value !== ''),
+      reset: vi.fn(() => {
+        transitionItem.value = ''
+      }),
+      item: transitionItem
     } as unknown as MaskRubberTransition
 
     mockDate = {
-      getValue: vi.fn((val: string) => val)
+      getValue: vi.fn((value: string) => value)
     } as unknown as MaskDate
 
     mockSpecial = {
@@ -82,11 +93,11 @@ describe('MaskData', () => {
     } as unknown as MaskRubber
 
     mockMask = {
-      maxLength: ref(10),
+      maxLength: computed(() => maskMaxLength.value),
       getByChar: vi.fn().mockReturnValue(0),
       getQuantity: vi.fn().mockReturnValue(1),
-      item: ref(['9', '9']),
-      info: ref([{ index: 0, key: 0, char: '9' }])
+      item: computed(() => maskChars.value),
+      info: computed(() => maskInfo.value)
     } as unknown as MaskItem
 
     mockSelection = {
@@ -109,12 +120,15 @@ describe('MaskData', () => {
 
     mockValueBasic = {
       getLength: vi.fn().mockReturnValue(0),
-      item: ref('')
+      getSelectionOffset: vi.fn((index: number, value = '') => (
+        Array.from(value).slice(0, Math.max(0, index)).join('').length
+      )),
+      item: computed(() => '')
     } as unknown as MaskValueBasic
 
     mockValue = {
-      info: ref({}),
-      item: ref('')
+      info: computed<FieldMasks>(() => ({})),
+      item: computed(() => '')
     } as unknown as MaskValue
 
     mockEmit = {
@@ -141,6 +155,7 @@ describe('MaskData', () => {
   })
 
   afterEach(() => {
+    maskData.onUnmounted()
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
@@ -156,51 +171,111 @@ describe('MaskData', () => {
     expect(updated).toBe(true)
   })
 
-  it('should not update character when match fails', () => {
+  it('should not update character when match fails or when maxLength is reached without deleted slot', () => {
     vi.mocked(mockMatch.is).mockReturnValue(false)
-
-    const updated = maskData.add(0, 'x', true)
-
+    expect(maskData.add(0, 'x', true)).toBe(false)
     expect(mockCharacter.add).not.toHaveBeenCalled()
-    expect(updated).toBe(false)
+
+    vi.mocked(mockMatch.is).mockReturnValue(true)
+    maskMaxLength.value = 2
+    vi.mocked(mockValueBasic.getLength).mockReturnValue(2)
+    expect(maskData.add(0, '5', true)).toBe(false)
+    expect(mockCharacter.add).not.toHaveBeenCalled()
+
+    vi.mocked(mockCharacter.isCharDelete).mockReturnValue(true)
+    expect(maskData.add(0, '5', true)).toBe(true)
+    expect(mockCharacter.add).toHaveBeenCalledWith('5')
   })
 
-  it('should delete characters on pop()', () => {
-    maskData.pop(0, 1, true)
+  it('should match character against the newly focused group after rubberTransition advances selection', () => {
+    let focusedGroup = 'a'
 
-    expect(mockMask.getQuantity).toHaveBeenCalledWith(0, 1)
-    expect(mockSelection.setByMask).toHaveBeenCalledWith(1)
-    expect(mockCharacter.pop).toHaveBeenCalled()
-    expect(mockRubber.pop).toHaveBeenCalled()
+    vi.mocked(mockCharacter.getFocus).mockImplementation(() => focusedGroup)
+    vi.mocked(mockCharacter.getImmediate).mockReturnValue('a')
+    vi.mocked(mockRubber.update).mockImplementation(() => {
+      transitionItem.value = 'a'
+      return false
+    })
+    vi.mocked(mockMask.getByChar).mockReturnValue(2)
+    vi.mocked(mockSelection.setByMask).mockImplementation((index: number) => {
+      if (index === 3) {
+        focusedGroup = 'b'
+      }
+      return mockSelection
+    })
+    vi.mocked(mockMatch.is).mockImplementation((char: string, group?: string) => (
+      group === 'b' ? /[0-9]/.test(char) : /[a-z]/.test(char)
+    ))
+
+    expect(maskData.add(1, 'q', true)).toBe(false)
+    expect(mockMatch.is).toHaveBeenCalledWith('q', 'b')
+    expect(mockCharacter.add).not.toHaveBeenCalled()
+
+    focusedGroup = 'a'
+    expect(maskData.add(1, '5', true)).toBe(true)
+    expect(mockMatch.is).toHaveBeenLastCalledWith('5', 'b')
+    expect(mockCharacter.add).toHaveBeenCalledWith('5')
   })
 
-  it('should reset characters and rubber state on reset()', () => {
-    maskData.reset()
+  it('should delete characters on pop() and ignore out-of-range boundaries', () => {
+    vi.mocked(mockMask.getQuantity).mockReturnValue(2)
+    expect(maskData.pop(0, 2, true)).toBe(maskData)
 
-    expect(mockCharacter.reset).toHaveBeenCalled()
-    expect(mockRubber.reset).toHaveBeenCalled()
+    expect(mockMask.getQuantity).toHaveBeenCalledWith(0, 2)
+    expect(mockSelection.setByMask).toHaveBeenCalledWith(2)
+    expect(mockCharacter.pop).toHaveBeenCalledTimes(2)
+    expect(mockRubber.pop).toHaveBeenCalledTimes(2)
+
+    vi.mocked(mockSelection.setByMask).mockClear()
+    vi.mocked(mockCharacter.pop).mockClear()
+    maskData.pop(0, 1, false)
+    expect(mockSelection.setByMask).not.toHaveBeenCalled()
+    expect(mockCharacter.pop).toHaveBeenCalledTimes(2)
+
+    vi.mocked(mockCharacter.pop).mockClear()
+    maskData.pop(-1, 1, true)
+    maskData.pop(0, 11, true)
+    expect(mockCharacter.pop).not.toHaveBeenCalled()
   })
 
-  it('should apply initial value on reset(value) including string zero', () => {
+  it('should reset characters and rubber state, and convert date values when type is date', () => {
+    expect(maskData.reset()).toBe(maskData)
+    expect(mockCharacter.reset).toHaveBeenCalledTimes(1)
+    expect(mockRubber.reset).toHaveBeenCalledTimes(1)
+
     const spyAdd = vi.spyOn(maskData, 'add')
     maskData.reset('123')
-
     expect(spyAdd).toHaveBeenCalledWith(0, ['1', '2', '3'])
 
     spyAdd.mockClear()
     maskData.reset('0')
-
     expect(spyAdd).toHaveBeenCalledWith(0, ['0'])
+
+    spyAdd.mockClear()
+    maskData.reset('🚀🔥✨')
+    expect(spyAdd).toHaveBeenCalledWith(0, ['🚀', '🔥', '✨'])
+
+    spyAdd.mockClear()
+    vi.mocked(mockType.isDate).mockReturnValue(true)
+    vi.mocked(mockDate.getValue).mockReturnValue('09232026')
+    maskData.reset('2026-09-23')
+    expect(mockDate.getValue).toHaveBeenCalledWith('2026-09-23')
+    expect(spyAdd).toHaveBeenCalledWith(0, ['0', '9', '2', '3', '2', '0', '2', '6'])
   })
 
-  it('should return raw chars in extra() when character is already filled', () => {
+  it('should deduplicate static mask prefix digits in extra() when empty, and preserve non-matching or filled inputs', () => {
+    maskChars.value = ['+', '7', ' ', '(', '*', '*', '*', ')']
+    maskInfo.value = [{ index: 0, key: 4, char: '*' }]
+    vi.mocked(mockSpecial.isSpecial).mockImplementation((char: string) => char === '*')
+
+    expect(maskData.extra(['+', '7', '9', '9', '9'])).toEqual(['+', '9', '9', '9'])
+    expect(maskData.extra(['8', '9', '9', '9'])).toEqual(['8', '9', '9', '9'])
+
     vi.mocked(mockCharacter.is).mockReturnValue(true)
-
-    const result = maskData.extra(['1', '2'])
-    expect(result).toEqual(['1', '2'])
+    expect(maskData.extra(['+', '7', '9', '9', '9'])).toEqual(['+', '7', '9', '9', '9'])
   })
 
-  it('should restore selection in goSelection() via DesignLifecycleAbstract animation frame', () => {
+  it('should restore clamped selection in goSelection() via DesignLifecycleAbstract animation frame', () => {
     let queuedCallback: FrameRequestCallback | undefined
     const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
       queuedCallback = callback
@@ -209,7 +284,7 @@ describe('MaskData', () => {
     const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
 
     inputElement.value = '12345'
-    vi.mocked(mockSelection.getShift).mockReturnValue(2)
+    vi.mocked(mockSelection.getShift).mockReturnValue(8)
     vi.mocked(mockValueBasic.getLength).mockReturnValue(5)
 
     maskData.goSelection(false)
@@ -217,9 +292,17 @@ describe('MaskData', () => {
 
     queuedCallback?.(16)
 
-    expect(inputElement.selectionStart).toBe(2)
-    expect(inputElement.selectionEnd).toBe(2)
+    expect(inputElement.selectionStart).toBe(5)
+    expect(inputElement.selectionEnd).toBe(5)
     expect(cancelSpy).not.toHaveBeenCalled()
+
+    inputElement.value = 'a🚀b'
+    vi.mocked(mockSelection.getShift).mockReturnValue(2)
+    vi.mocked(mockValueBasic.getLength).mockReturnValue(3)
+    maskData.goSelection(false)
+    queuedCallback?.(32)
+    expect(inputElement.selectionStart).toBe(3)
+    expect(inputElement.selectionEnd).toBe(3)
   })
 
   it('should cancel previous animation frame, coalesce pendingUpdateBuffer, and clean up on onUnmounted', () => {
@@ -231,7 +314,6 @@ describe('MaskData', () => {
     })
     const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
 
-    // First call requests buffer flush, second call disables it before frame runs -> coalesced to true
     maskData.goSelection(true)
     maskData.goSelection(false)
     expect(cancelSpy).toHaveBeenCalledWith(101)
@@ -241,23 +323,34 @@ describe('MaskData', () => {
     queuedCallback?.(16)
     expect(mockBuffer.resetChars).toHaveBeenCalledTimes(1)
 
-    // Unmount cancels pending frame and resets pendingUpdateBuffer flag
     vi.mocked(mockBuffer.is).mockReturnValue(false)
     vi.mocked(mockEmit.go).mockClear()
     maskData.goSelection(true)
     maskData.onUnmounted()
     expect(cancelSpy).toHaveBeenCalledWith(103)
 
-    // Subsequent goSelection(false) should not carry over stale pendingUpdateBuffer=true
     maskData.goSelection(false)
     queuedCallback?.(32)
     expect(mockEmit.go).not.toHaveBeenCalled()
   })
 
-  it('should skip animation frame scheduling when requestAnimationFrame is unavailable (SSR)', () => {
-    vi.stubGlobal('requestAnimationFrame', undefined)
+  it('should skip animation frame scheduling when unfocused or when requestAnimationFrame is unavailable (SSR)', () => {
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame')
+    vi.mocked(mockFocus.is).mockReturnValue(false)
+    maskData.goSelection(true)
+    expect(rafSpy).not.toHaveBeenCalled()
 
+    vi.mocked(mockFocus.is).mockReturnValue(true)
+    vi.stubGlobal('requestAnimationFrame', undefined)
     expect(() => maskData.goSelection(true)).not.toThrow()
     expect(() => maskData.onUnmounted()).not.toThrow()
+  })
+
+  it('should match public TypeScript method signatures', () => {
+    expectTypeOf(maskData.add).returns.toEqualTypeOf<boolean>()
+    expectTypeOf(maskData.reset).returns.toEqualTypeOf<MaskData>()
+    expectTypeOf(maskData.extra).returns.toEqualTypeOf<string[]>()
+    expectTypeOf(maskData.goSelection).returns.toEqualTypeOf<MaskData>()
+    expectTypeOf(maskData.pop).returns.toEqualTypeOf<MaskData>()
   })
 })

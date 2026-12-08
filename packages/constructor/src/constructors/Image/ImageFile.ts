@@ -129,7 +129,7 @@ export class ImageFile {
   protected static getSRC(
     image: HTMLImageElement,
     src?: string | File,
-    maxSize = MAX_SIZE as number
+    maxSize: number = MAX_SIZE
   ): string {
     if (
       (

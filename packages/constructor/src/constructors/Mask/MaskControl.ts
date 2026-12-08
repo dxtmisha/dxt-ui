@@ -1,8 +1,9 @@
+// ai-none
+
 import { computed, type Ref } from 'vue'
 import {
   anyToString,
   DesignLifecycleAbstract,
-  isFloat,
   isNull
 } from '@dxtmisha/functional'
 
@@ -75,7 +76,7 @@ export class MaskControl extends DesignLifecycleAbstract {
    * @param value new value / новое значение
    * @returns true if value was reset / true, если значение было сброшено
    */
-  readonly set = (value: string): boolean => this.reset(value, true)
+  readonly set = (value?: string | number): boolean => this.reset(value, true)
 
   /**
    * Resets all values or updates to the new one.
@@ -97,10 +98,11 @@ export class MaskControl extends DesignLifecycleAbstract {
       || newValue !== anyToString(this.props.valueDefault)
     ) {
       if (
-        this.value().item.value !== newValue
+        force
+        || this.value().item.value !== newValue
         || (
-          this.valueBasic().item.value !== newValue
-          && !isFloat(newValue)
+          newValue === ''
+          && this.valueBasic().item.value !== ''
         )
       ) {
         this.data().reset(newValue)
@@ -119,7 +121,7 @@ export class MaskControl extends DesignLifecycleAbstract {
    * @returns true after clearing / true после очистки
    */
   readonly clear = (): boolean => {
-    this.data().reset((this.props.valueDefault ?? '').toString())
+    this.data().reset(anyToString(this.props.valueDefault))
     this.emit().set('reset', {} as Event).go()
 
     if (this.element.value) {

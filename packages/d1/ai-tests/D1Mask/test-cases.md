@@ -4,8 +4,8 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/Mask` (`packages/constructor/src/constructors/Mask`, `packages/demo/src/pages/components/DemoMaskPage.vue`)
 - **Целевой URL**: `http://localhost:3000/component-mask`
 - **Справочные материалы**: `None`
-- **Последняя проверка / обновление**: `2026-12-02`
-- **Всего тест-кейсов**: `13`
+- **Последняя проверка / обновление**: `2026-12-08`
+- **Всего тест-кейсов**: `19`
 
 ---
 
@@ -14,8 +14,8 @@
 | Категория | Код | Кол-во | Распределение приоритетов | Область фокуса |
 | :--- | :--- | :--- | :--- | :--- |
 | **Визуал и токены** | `VIS` | 3 | P0, P1 | Базовый рендеринг, видимость (`visible`, `visiblePartly`), выравнивание (`align`, `dir` `ltr`/`rtl`), `special`, 13 типов дат/времени и числовые/валютные маски |
-| **Интерактивность и функционал** | `INT` | 5 | P0, P1 | Ввод с клавиатуры и `Backspace`, валидация (`pattern` строка/функция, `check`), `fullOnly`, заблокированные состояния (`disabled`, `readonly`), интеграция с `<form>` (`submit`/`reset`/`checkValidity`), `expose` (`getValue`, `getValueBasic`, `setValue`, `clear`), жизненный цикл `v-if` |
-| **Границы и крайние случаи** | `BND` | 2 | P1 | Числовой `value={0}`, скрытое поле `name`, `rubber`, `groupSave`, пустые/`"   "`/`undefined` значения, Unicode/вьетнамский/кириллица/Emoji, XSS, узкий контейнер `240px` и синхронизация `scrollLeft` |
+| **Интерактивность и функционал** | `INT` | 11 | P0, P1 | Клавиатурный ввод и `Backspace`, валидация (`pattern` строка/объект/функция, `check` строка/функция), `fullOnly`, `disabled`/`readonly`, `<form>`, `expose`, `v-if`, **резиновые маски (`rubber`, `transitionChar`, `maxLength`, `defaultValue`)**, **мульти-маски и смена `mask`**, **`groupSave` `true`/`false` и `match` `RegExp`/`string`**, **числа/валюты (`fraction`, `currency`, `currencyHide`, `language`)**, **даты/время (13 типов, високосные даты, `language`)**, **`paste` и `align="right"`** |
+| **Границы и крайние случаи** | `BND` | 2 | P1 | Числовой `value={0}`, скрытое поле `name`, пустые/`"   "`/`undefined` значения, Unicode/вьетнамский/кириллица/Emoji, XSS, узкий контейнер `240px` и синхронизация `scrollLeft` |
 | **Адаптивность и viewport** | `RSP` | 1 | P1 | Десктоп (`1440×900`), планшет (`768×1024`), мобильные (`375×812`, `320×568`) |
 | **Доступность (A11y)** | `A11Y` | 1 | P1 | `aria-hidden="true"` на `.d1-mask__character`, `inputAttrs` (`aria-label`, `aria-describedby`, `inputMode`), фокус |
 | **Консоль и рантайм** | `LOG` | 1 | P0 | Все 11 событий (`focus`, `blur`, `keydown`, `keyup`, `beforeinput`, `input`, `inputLite`, `change`, `changeLite`, `paste`, `reset`) с payload, `0` ошибок и `[Vue warn]` |
@@ -88,7 +88,7 @@
   1. Попытаться сфокусироваться и ввести символы в `input[aria-label="Disabled mask input"]` (`disabled`).
   2. Сфокусировать `input[aria-label="Readonly mask input"]` (`readOnly`) и попытаться ввести символы или удалить их клавишей `Backspace`.
 - **Ожидаемый результат**: Поле `disabled` не принимает фокус и ввод; поле `readonly` не позволяет изменить текущее значение `654-321`.
-- **Тип доказательства**: `Console/Log`
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-003.png`)
 
 #### [TC-INT-004] Интеграция с `<form>` (`required`, `submit`, `reset`, `FormData`)
 - **Приоритет**: `P0 (Critical)`
@@ -96,7 +96,7 @@
 - **Предусловия**: Прокрутить к группе `Form Integration & Validation`.
 - **Шаги теста**:
   1. Нажать `Submit Form` при пустом поле `Account code` (`required: true`) и проверить нативную валидацию формы (`checkValidity() === false`).
-  2. Ввести `123456` и нажать `Submit Form`; проверить `formStatus: Submitted (valid)` и `formData` (`{"account-code":"123-456"}`).
+  2. Ввести `123456` и нажать `Submit Form`; проверить `formStatus: Submitted (valid)` и `formData` (`{"account-code":"123-456"}`), отсутствие `--error`.
   3. Нажать `Reset Form` и проверить сброс к `formStatus: Reset` и пустому `formValue`.
 - **Ожидаемый результат**: `<form>` корректно валидирует обязательное поле, передаёт отформатированное значение в `FormData` через скрытый `input[name="account-code"]` и сбрасывает состояние по `Reset Form`.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-004.png`)
@@ -111,18 +111,90 @@
 - **Ожидаемый результат**: Методы `expose` (`getValue`, `getValueBasic`, `setValue`, `clear`) корректно читают, обновляют и сбрасывают значение маски; `Unmount`/`Mount` не вызывают ошибок и утечек `requestAnimationFrame`.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-005.png`)
 
+#### [TC-INT-006] Резиновые маски (`rubber`), `transitionChar`, `maxLength`, `defaultValue` и сжатие по `Backspace`
+- **Приоритет**: `P0 (Critical)`
+- **Категория**: `Интерактивность и функционал`
+- **Предусловия**: Группа `Special Characters, Rubber Groups & Matching`, поле `input[aria-label="Rubber mask"]` (`mask="*-##"`, `rubber: true`, `transitionChar: ['-', '.']`, `maxLength: 5`, `#` c `defaultValue: '0'`).
+- **Шаги теста**:
+  1. Ввести `123` (проверить динамическое расширение резиновой группы `*` до `123` и наличие `defaultValue` в скрытом `input[name="rubber-field"]`).
+  2. Нажать символ перехода `.` (`transitionChar`) и ввести `45` -> проверить переход во вторую группу (`123-45`).
+  3. Удалить по `Backspace` до пустоты и проверить сжатие резиновой группы обратно к исходной длине.
+  4. Ввести `1234567` (превышение `maxLength: 5` для `*`) -> проверить автоматический переход в группу `#` после 5-й цифры (`12345-67`).
+- **Ожидаемый результат**: Резиновая группа расширяется по мере ввода, сжимается при `Backspace`, реагирует на `transitionChar` (в т.ч. массив символов) и автоматически переходит в следующую группу по достижении `maxLength`, а `defaultValue` подставляется в итоговое значение.
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-006.png`)
+
+#### [TC-INT-007] Мульти-маски (`mask: string[]`) и динамическая смена шаблона `mask`
+- **Приоритет**: `P0 (Critical)`
+- **Категория**: `Интерактивность и функционал`
+- **Предусловия**: Группа `Standard & Multi-Pattern Masks`, поля `Multi-pattern mask` (`['***-***', '****-****']`) и `Dynamic mask template`.
+- **Шаги теста**:
+  1. В `Multi-pattern mask` (значение `123-456`) дописать `78` -> проверить автоматическое переключение на 2-й шаблон (`1234-5678`).
+  2. Нажать `Backspace` 2 раза -> проверить обратное переключение на 1-й шаблон (`123-456`).
+  3. В `Dynamic mask template` переключить кнопки `Mask **-**-**` (`12-34-56`) и `Mask ***-***` (`123-456`).
+- **Ожидаемый результат**: Мульти-маска автоматически выбирает подходящий шаблон по длине ввода и откатывается назад при удалении; реактивная смена `props.mask` переформатирует значение.
+- **Тип доказательства**: `Console/Log`
+
+#### [TC-INT-008] Специальные группы (`special`), `groupSave` (`true` vs `false`) и фильтрация `match` (`RegExp` / `string`)
+- **Приоритет**: `P0 (Critical)`
+- **Категория**: `Интерактивность и функционал`
+- **Предусловия**: Группа `Special Characters, Rubber Groups & Matching`.
+- **Шаги теста**:
+  1. В `Custom special groups` (`n-n-a-a`, `view: 'N'/'A'`) очистить и ввести `a9x8!bC` -> проверить, что в `n` попадают только цифры, а в `a` — только буквы (`9-8-b-C`).
+  2. В `Group save enabled` (`***-###`, `123-456`, `groupSave: true`) поставить курсор после `2` (индекс `2`) и нажать `Backspace` -> проверить, что `2` заменена на плейсхолдер `_`, а вторая группа `456` не сдвинулась (`1_3-456`).
+  3. В `Group save disabled` (`***-###`, `123-456`, `groupSave: false`) поставить курсор после `2` и нажать `Backspace` -> проверить, что вторая группа сдвинулась влево (`134-56`).
+  4. В `RegExp hex match` (`/[A-F0-9]/`) и `String letter match` (`"[A-Za-z]"`) ввести смешанные символы (`G9zF1!`) -> проверить фильтрацию по `match`.
+- **Ожидаемый результат**: `special` применяет индивидуальные `match`/`view`, `groupSave=true` удерживает границы следующей группы через `MASK_CHAR_DELETE`, `groupSave=false` сдвигает символы, а `match` (и `RegExp`, и `string`) пропускает только разрешённые символы.
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-008.png`)
+
+#### [TC-INT-009] Числовые и валютные маски (`number`, `number-format`, `currency`, `fraction`, `currencyHide`, `language`)
+- **Приоритет**: `P0 (Critical)`
+- **Категория**: `Интерактивность и функционал`
+- **Предусловия**: Группа `Number & Currency Masks`.
+- **Шаги теста**:
+  1. В `Number with 2 decimals mask` (`type="number" :fraction="2"`) ввести `42.5` -> проверить форматирование целой и дробной части (`42.5`).
+  2. В `Interactive formatted number mask` (`type="number-format" :fraction="true"`) очистить, ввести `12345.678` -> проверить разделитель тысяч и резиновую дробь (`12,345.678`, `numberValue: 12345.678`).
+  3. Нажать `Number ru-RU` и `Number en-US` -> проверить смену локализованного форматирования.
+  4. В `Interactive currency mask` переключить `USD` / `EUR` и нажать `Hide Currency` / `Show Currency` -> проверить скрытие/показ символа валюты и переключение класса `.d1-mask--end`.
+- **Ожидаемый результат**: Все числовые и валютные настройки (`number`, `number-format`, `currency`, `fraction` число/строка/`true`, `currencyHide`, `language`) работают корректно при вводе и реактивных переключениях.
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-009.png`)
+
+#### [TC-INT-010] Маски даты и времени (13 типов, календарная валидация, високосные годы и смена `language`)
+- **Приоритет**: `P0 (Critical)`
+- **Категория**: `Интерактивность и функционал`
+- **Предусловия**: Группа `Date & Time Masks`.
+- **Шаги теста**:
+  1. В `Interactive date mask` (`type="date"`, `en-US`) ввести невалидную дату `02302023` -> проверить `2` элемента `--error` и пустой `dateValue`.
+  2. Ввести `02292023` (невисокосный год) -> проверить `--error` и пустой `dateValue`.
+  3. Ввести `02292024` (високосный год) -> проверить `0` ошибок и `dateValue: 2024-02-29`.
+  4. Нажать `Date ru-RU` -> проверить переформатирование в `29.02.2024` с сохранением `dateValue: 2024-02-29` и `0` ошибок; вернуть `Date en-US` (`02/29/2024`).
+  5. В `Interactive time mask` (`type="hour-minute"`) ввести `2599` (ошибка `--error`), затем очистить и ввести `1435` (`0` ошибок, `14:35`).
+- **Ожидаемый результат**: Календарная валидация отклоняет невалидные дни/время, принимает високосный день `29.02.2024`, переключение `language` сохраняет дату без ошибок.
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-010.png`)
+
+#### [TC-INT-011] Объектный `pattern`, функциональный `check`, вставка `paste` и ввод при `align="right"`
+- **Приоритет**: `P1 (High)`
+- **Категория**: `Интерактивность и функционал`
+- **Предусловия**: Группы `Validation & Full-Only Mode`, `Visibility, Alignment & Direction` и `Events`.
+- **Шаги теста**:
+  1. В `Object range pattern mask` (`min: '10', max: '50'`) ввести `99` (появляется `--error`), затем `35` (`--error` исчезает).
+  2. В `Function check pattern mask` (`dynamicCheck` требует `1234`) ввести `9999` (`checkStatus: Invalid`, `4` `--error`), затем `1234` (`checkStatus: Valid`, `0` `--error`).
+  3. В `Events tracker mask` (`****-****`) выполнить событие `paste` с текстом `'ab12-34cd56'` -> проверить очистку лишних символов (`1234-56`) и событие `paste`.
+  4. В `Right aligned mask` (`align="right"`) ввести `34` -> проверить корректное заполнение `1234` без сбоя позиции каретки.
+- **Ожидаемый результат**: Все форматы `pattern`/`check`, вставка `paste` и правое выравнивание работают стабильно без ошибок.
+- **Тип доказательства**: `Console/Log`
+
 ---
 
 ### 2.3 Границы и крайние случаи (`BND`)
 
-#### [TC-BND-001] Числовой `0`, пустые значения, `rubber`, `groupSave`, Unicode и XSS
+#### [TC-BND-001] Числовой `0`, пустые значения, Unicode и XSS
 - **Приоритет**: `P1 (High)`
 - **Категория**: `Границы и крайние случаи`
-- **Предусловия**: Проверить `Numeric zero mask`, `Rubber mask`, `Group save` и группу `Boundary & Edge Cases`.
+- **Предусловия**: Проверить `Numeric zero mask` и группу `Boundary & Edge Cases`.
 - **Шаги теста**:
   1. Убедиться, что маска с `:value="0"` и `:value-default="0"` отображает `0` и имеет класс `.d1-mask--value`.
   2. Проверить корректный рендер масок с `value=""`, `value="   "` и `:value="undefined"`.
-  3. Проверить отображение резиновой маски `value="12-34"`, вариантов `groupSave`, строки Unicode (`"Học tiếng Việt / Привет 🚀🔥✨"`) и XSS-строки (`"<img src=x onerror=alert(1)>"`) без выполнения скрипта.
+  3. Проверить отображение строки Unicode (`"Học tiếng Việt / Привет 🚀🔥✨"`) и XSS-строки (`"<img src=x onerror=alert(1)>"`) без выполнения скрипта.
 - **Ожидаемый результат**: Ноль `0` не теряется как falsy-значение, пустые/неопределённые значения не ломают маску, Unicode отображается корректно, а XSS-строка экранирована.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-BND-001.png`)
 
@@ -157,7 +229,7 @@
 
 #### [TC-A11Y-001] Семантика, ARIA-атрибуты и навигация с клавиатуры
 - **Приоритет**: `P1 (High)`
-- **Категория**: `Доступность (A11y)`
+- **Категория**: `Доступность (A11Y)`
 - **Предусловия**: Открыть `http://localhost:3000/component-mask`, группа `Accessibility (A11y)`.
 - **Шаги теста**:
   1. Проверить `aria-hidden="true"` на `.d1-mask__character` и `pointer-events: none`.
@@ -175,7 +247,7 @@
 - **Категория**: `Консоль и рантайм`
 - **Предусловия**: Очистить буфер сообщений консоли и прокрутить к группе `Events`.
 - **Шаги теста**:
-  1. Выполнить фокус, ввод цифр, вставку (`paste`), `change` и потерю фокуса на поле `Events tracker mask`, а также сброс через кнопку в `Exposed API Controls`.
+  1. Выполнить фокус, ввод цифр, вставку (`paste`), `change` и потерю фокуса на поле `Events tracker mask`, а также сброс через кнопку `Trigger Reset`.
   2. Проверить обновление `DemoValue` (`event`, `payload`) и собрать все `console.error`, `pageerror` и `[Vue warn]`.
 - **Ожидаемый результат**: События (`focus`, `blur`, `keydown`, `keyup`, `beforeinput`, `input`, `inputLite`, `change`, `changeLite`, `paste`, `reset`) срабатывают с корректным payload; в консоли `0` ошибок и `0` предупреждений Vue.
 - **Тип доказательства**: `Console/Log`

@@ -89,7 +89,7 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         // 1. Icon: type outlined class, material font ligature and role img
         await expect(images[0]).toHaveClass('design-component--type--outlined')
         await expect(images[0]).toHaveClass('material-symbols-outlined')
-        expect(images[0].textContent?.trim()).toBe('home')
+        await expect(images[0].textContent?.trim()).toBe('home')
         await expect(images[0]).toHaveAttribute('role', 'img')
         await expect(images[0]).toHaveAttribute('aria-hidden', 'true')
 
@@ -155,16 +155,16 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         // 2. Coordinator: verifies computed position variables on img
         const coordinatorImg = images[3].querySelector('img')
         await expect(coordinatorImg).toBeInTheDocument()
-        expect(coordinatorImg?.style.objectPosition).toBe('65% 75%')
-        expect(coordinatorImg?.style.getPropertyValue('--sys-transform-originX')).toBe('65%')
-        expect(coordinatorImg?.style.getPropertyValue('--sys-transform-originY')).toBe('75%')
+        await expect(coordinatorImg?.style.objectPosition).toBe('65% 75%')
+        await expect(coordinatorImg?.style.getPropertyValue('--sys-transform-originX')).toBe('65%')
+        await expect(coordinatorImg?.style.getPropertyValue('--sys-transform-originY')).toBe('75%')
 
         // 3. x, y: verifies exact object-position and transform origins
         const offsetImg = images[4].querySelector('img')
         await expect(offsetImg).toBeInTheDocument()
-        expect(offsetImg?.style.objectPosition).toBe('20% -10%')
-        expect(offsetImg?.style.getPropertyValue('--sys-transform-originX')).toBe('20%')
-        expect(offsetImg?.style.getPropertyValue('--sys-transform-originY')).toBe('-10%')
+        await expect(offsetImg?.style.objectPosition).toBe('20% -10%')
+        await expect(offsetImg?.style.getPropertyValue('--sys-transform-originX')).toBe('20%')
+        await expect(offsetImg?.style.getPropertyValue('--sys-transform-originY')).toBe('-10%')
       `
     },
     {
@@ -218,7 +218,7 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         await expect(img2?.getAttribute('srcset')).toContain('1x')
 
         // 4. Picture tag with multiple source elements and fallback img
-        expect(images[3].tagName.toLowerCase()).toBe('picture')
+        await expect(images[3].tagName.toLowerCase()).toBe('picture')
         const sources = images[3].querySelectorAll('source')
         await expect(sources?.length).toBe(2)
         await expect(sources[0]).toHaveAttribute('media', '(width >= 1024px)')
@@ -258,9 +258,9 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         await expect(images.length).toBe(3)
 
         // Verify adaptive modifier class on all components
-        images.forEach((image) => {
-          expect(image).toHaveClass('design-component--adaptive')
-        })
+        for (const image of images) {
+          await expect(image).toHaveClass('design-component--adaptive')
+        }
 
         // Background vs tag-img in adaptive mode
         await expect(images[0]).toHaveClass('design-component--background')
@@ -343,44 +343,44 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         // 0. Default unprefixed Material Symbol (outlined)
         await expect(images[0]).toHaveClass('design-component--type--outlined')
         await expect(images[0]).toHaveClass('material-symbols-outlined')
-        expect(images[0].textContent?.trim()).toBe('home')
+        await expect(images[0].textContent?.trim()).toBe('home')
         await expect(images[0]).toHaveAttribute('role', 'img')
         await expect(images[0]).toHaveAttribute('aria-hidden', 'true')
 
         // 1. Outlined Material Symbol (explicit prefix)
         await expect(images[1]).toHaveClass('design-component--type--outlined')
         await expect(images[1]).toHaveClass('material-symbols-outlined')
-        expect(images[1].textContent?.trim()).toBe('home')
+        await expect(images[1].textContent?.trim()).toBe('home')
 
         // 2. Rounded Material Symbol
         await expect(images[2]).toHaveClass('design-component--type--round')
         await expect(images[2]).toHaveClass('material-symbols-rounded')
-        expect(images[2].textContent?.trim()).toBe('home')
+        await expect(images[2].textContent?.trim()).toBe('home')
 
         // 3. Sharp Material Symbol
         await expect(images[3]).toHaveClass('design-component--type--sharp')
         await expect(images[3]).toHaveClass('material-symbols-sharp')
-        expect(images[3].textContent?.trim()).toBe('home')
+        await expect(images[3].textContent?.trim()).toBe('home')
 
         // 4. Filled Material Icon
         await expect(images[4]).toHaveClass('design-component--type--filled')
         await expect(images[4]).toHaveClass('material-icons')
-        expect(images[4].textContent?.trim()).toBe('home')
+        await expect(images[4].textContent?.trim()).toBe('home')
 
         // 5. Two-tone Material Icon
         await expect(images[5]).toHaveClass('design-component--type--two-tone')
         await expect(images[5]).toHaveClass('material-icons-two-tone')
-        expect(images[5].textContent?.trim()).toBe('home')
+        await expect(images[5].textContent?.trim()).toBe('home')
 
         // 6. Material design shorthand ($home)
         await expect(images[6]).toHaveClass('design-component--type--material')
         await expect(images[6]).toHaveClass('material-icons')
-        expect(images[6].textContent?.trim()).toBe('home')
+        await expect(images[6].textContent?.trim()).toBe('home')
 
         // 7. Material design explicit prefix (material-home)
         await expect(images[7]).toHaveClass('design-component--type--material')
         await expect(images[7]).toHaveClass('material-icons')
-        expect(images[7].textContent?.trim()).toBe('home')
+        await expect(images[7].textContent?.trim()).toBe('home')
 
         // 8. Public icon (@star) with custom url
         await expect(images[8]).toHaveClass('design-component--type--public')
@@ -404,7 +404,7 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         // 12. Empty image: prefix prevents fallback to outlined icon
         await expect(images[12]).not.toHaveClass('design-component--type--image')
         await expect(images[12]).not.toHaveClass('design-component--type--outlined')
-        expect(images[12].textContent?.trim()).toBe('')
+        await expect(images[12].textContent?.trim()).toBe('')
       `
     },
     {
@@ -491,17 +491,17 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
 
         // 7-9. Solid hex colors applied via background-color style and combined with turn, disabled, alt
         await expect(images[7]).toHaveClass('design-component--type--color')
-        expect(images[7].style.backgroundColor).toBeTruthy()
+        await expect(images[7].style.backgroundColor).toBeTruthy()
 
         await expect(images[8]).toHaveClass('design-component--type--color')
         await expect(images[8]).toHaveClass('design-component--disabled')
-        expect(images[8].style.backgroundColor).toBeTruthy()
+        await expect(images[8].style.backgroundColor).toBeTruthy()
 
         await expect(images[9]).toHaveClass('design-component--type--color')
         await expect(images[9]).toHaveClass('design-component--turn')
         await expect(images[9]).toHaveClass('design-component--disabled')
         await expect(images[9]).toHaveAttribute('aria-label', 'Orange swatch')
-        expect(images[9].style.backgroundColor).toBeTruthy()
+        await expect(images[9].style.backgroundColor).toBeTruthy()
       `
     },
     {
@@ -848,8 +848,8 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
 
         // 0-10. Background rendering items (no <img> tags)
         for (let index = 0; index <= 10; index++) {
-          expect(images[index].querySelector('img')).toBeNull()
-          expect(images[index]).toHaveClass('design-component--background')
+          await expect(images[index].querySelector('img')).toBeNull()
+          await expect(images[index]).toHaveClass('design-component--background')
         }
 
         // Size classes
@@ -858,48 +858,48 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         await expect(images[2]).toHaveClass('design-component--size--cover')
 
         // Coordinator 1, 2, 3, 4 values: verifies computed background positioning
-        expect(images[3].style.backgroundPositionX).toBe('50%')
-        expect(images[3].style.backgroundPositionY).toBe('50%')
+        await expect(images[3].style.backgroundPositionX).toBe('50%')
+        await expect(images[3].style.backgroundPositionY).toBe('50%')
 
-        expect(images[4].style.backgroundPositionX).toBe('50%')
-        expect(images[4].style.backgroundPositionY).toBe('50%')
+        await expect(images[4].style.backgroundPositionX).toBe('50%')
+        await expect(images[4].style.backgroundPositionY).toBe('50%')
 
-        expect(images[5].style.backgroundPositionX).toBe('50%')
-        expect(images[5].style.backgroundPositionY).toBe('35%')
+        await expect(images[5].style.backgroundPositionX).toBe('50%')
+        await expect(images[5].style.backgroundPositionY).toBe('35%')
 
-        expect(images[6].style.backgroundPositionX).toBe('55%')
-        expect(images[6].style.backgroundPositionY).toBe('45%')
+        await expect(images[6].style.backgroundPositionX).toBe('55%')
+        await expect(images[6].style.backgroundPositionY).toBe('45%')
 
         // x only, y only, and x + y positioning styles on root element
-        expect(images[7].style.backgroundPositionX).toBe('20%')
-        expect(images[7].style.backgroundPositionY).toBe('center')
+        await expect(images[7].style.backgroundPositionX).toBe('20%')
+        await expect(images[7].style.backgroundPositionY).toBe('center')
 
-        expect(images[8].style.backgroundPositionX).toBe('center')
-        expect(images[8].style.backgroundPositionY).toBe('80%')
+        await expect(images[8].style.backgroundPositionX).toBe('center')
+        await expect(images[8].style.backgroundPositionY).toBe('80%')
 
-        expect(images[9].style.backgroundPositionX).toBe('20%')
-        expect(images[9].style.backgroundPositionY).toBe('80%')
+        await expect(images[9].style.backgroundPositionX).toBe('20%')
+        await expect(images[9].style.backgroundPositionY).toBe('80%')
 
         // Coordinator takes priority over explicit x and y props ([10, 20, 30, 40] -> 60%, 40%)
-        expect(images[10].style.backgroundPositionX).toBe('60%')
-        expect(images[10].style.backgroundPositionY).toBe('40%')
+        await expect(images[10].style.backgroundPositionX).toBe('60%')
+        await expect(images[10].style.backgroundPositionY).toBe('40%')
 
         // 11-13. tag-img combined with coordinator, x only, and y only
         const img11 = images[11].querySelector('img')
         await expect(img11).toBeInTheDocument()
-        expect(img11?.style.objectPosition).toBe('50% 35%')
-        expect(img11?.style.getPropertyValue('--sys-transform-originX')).toBe('50%')
-        expect(img11?.style.getPropertyValue('--sys-transform-originY')).toBe('35%')
+        await expect(img11?.style.objectPosition).toBe('50% 35%')
+        await expect(img11?.style.getPropertyValue('--sys-transform-originX')).toBe('50%')
+        await expect(img11?.style.getPropertyValue('--sys-transform-originY')).toBe('35%')
 
         const img12 = images[12].querySelector('img')
         await expect(img12).toBeInTheDocument()
-        expect(img12?.style.getPropertyValue('--sys-transform-originX')).toBe('30%')
-        expect(img12?.style.getPropertyValue('--sys-transform-originY')).toBe('center')
+        await expect(img12?.style.getPropertyValue('--sys-transform-originX')).toBe('30%')
+        await expect(img12?.style.getPropertyValue('--sys-transform-originY')).toBe('center')
 
         const img13 = images[13].querySelector('img')
         await expect(img13).toBeInTheDocument()
-        expect(img13?.style.getPropertyValue('--sys-transform-originX')).toBe('center')
-        expect(img13?.style.getPropertyValue('--sys-transform-originY')).toBe('70%')
+        await expect(img13?.style.getPropertyValue('--sys-transform-originX')).toBe('center')
+        await expect(img13?.style.getPropertyValue('--sys-transform-originY')).toBe('70%')
       `
     },
     {
@@ -963,7 +963,7 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         await expect(images.length).toBe(9)
 
         // 0. Picture tag (array): source elements with media query, type, sizes, width, height
-        expect(images[0].tagName.toLowerCase()).toBe('picture')
+        await expect(images[0].tagName.toLowerCase()).toBe('picture')
         const sources0 = images[0].querySelectorAll('source')
         await expect(sources0.length).toBe(2)
         await expect(sources0[0]).toHaveAttribute('media', '(width >= 640px)')
@@ -974,7 +974,7 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         await expect(images[0].querySelector('img')).toHaveAttribute('alt', 'Art direction picture')
 
         // 1. Picture tag (record with CSS unit keys) + lazy + decoding + fetchPriority
-        expect(images[1].tagName.toLowerCase()).toBe('picture')
+        await expect(images[1].tagName.toLowerCase()).toBe('picture')
         const sources1 = images[1].querySelectorAll('source')
         await expect(sources1.length).toBe(2)
         await expect(sources1[0]).toHaveAttribute('media', '(width >= 64rem)')
@@ -985,7 +985,7 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         await expect(img1).toHaveAttribute('fetchpriority', 'high')
 
         // 2. Picture prop without tag-img falls back to span background mode
-        expect(images[2].tagName.toLowerCase()).toBe('span')
+        await expect(images[2].tagName.toLowerCase()).toBe('span')
         await expect(images[2]).toHaveClass('design-component--background')
         await expect(images[2].querySelector('img')).toBeNull()
         await expect(images[2]).toHaveAttribute('aria-label', 'Background fallback')
@@ -993,14 +993,14 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         // 3. Srcset object with width descriptor numbers (320w, 640w)
         const img3 = images[3].querySelector('img')
         await expect(img3).toHaveAttribute('alt', 'Width descriptor srcset')
-        expect(img3?.getAttribute('srcset')).toContain('320w')
-        expect(img3?.getAttribute('srcset')).toContain('640w')
+        await expect(img3?.getAttribute('srcset')).toContain('320w')
+        await expect(img3?.getAttribute('srcset')).toContain('640w')
 
         // 4. Srcset raw string and default empty alt when alt is omitted
         const img4 = images[4].querySelector('img')
         await expect(img4).toHaveAttribute('alt', '')
-        expect(img4?.getAttribute('srcset')).toContain('1x')
-        expect(img4?.getAttribute('srcset')).toContain('2x')
+        await expect(img4?.getAttribute('srcset')).toContain('1x')
+        await expect(img4?.getAttribute('srcset')).toContain('2x')
 
         // 5. Decoding="sync" and fetchPriority="high"
         const img5 = images[5].querySelector('img')
@@ -1069,9 +1069,9 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         await expect(images.length).toBe(5)
 
         // All items have adaptive class
-        images.forEach((image) => {
-          expect(image).toHaveClass('design-component--adaptive')
-        })
+        for (const image of images) {
+          await expect(image).toHaveClass('design-component--adaptive')
+        }
 
         // 0. X-axis adaptive background
         await expect(images[0]).toHaveClass('design-component--background')
@@ -1161,7 +1161,7 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
           await userEvent.click(iconButton)
           await expect(component).toHaveClass('design-component--type--outlined')
           await expect(component).toHaveClass('material-symbols-outlined')
-          expect(component?.textContent?.trim()).toBe('home')
+          await expect(component?.textContent?.trim()).toBe('home')
         })
 
         await step('Switch source to Flag', async () => {

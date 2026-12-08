@@ -1,7 +1,7 @@
 // ai-none
 
 import { type Ref } from 'vue'
-import { DesignLifecycleAbstract, isFilled, toArray } from '@dxtmisha/functional'
+import { DesignLifecycleAbstract, isFilled, isString } from '@dxtmisha/functional'
 
 import type { MaskBuffer } from './MaskBuffer'
 import type { MaskCharacter } from './MaskCharacter'
@@ -80,7 +80,7 @@ export class MaskData extends DesignLifecycleAbstract {
    */
   add(
     selection: number,
-    chars: string | string[],
+    chars: string | readonly string[],
     focus = true
   ): boolean {
     let update = false
@@ -88,8 +88,9 @@ export class MaskData extends DesignLifecycleAbstract {
     this.selection().setByMask(selection, focus)
     this.rubberTransition().reset()
 
-    toArray(chars).forEach((char) => {
-      const groupName = this.character().getFocus()
+    const list = isString(chars) ? Array.from(chars) : chars
+
+    list.forEach((char) => {
       const immediate = this.character().getImmediate()
 
       this.selection().setShift(
@@ -105,6 +106,8 @@ export class MaskData extends DesignLifecycleAbstract {
           focus
         )
       }
+
+      const groupName = this.character().getFocus()
 
       if (this.match().is(char, groupName)) {
         this.character().shift()
@@ -138,7 +141,7 @@ export class MaskData extends DesignLifecycleAbstract {
 
     if (isFilled(value, true)) {
       const chars = this.type().isDate() ? this.date().getValue(value) : value
-      this.add(0, this.extra(chars.split('')))
+      this.add(0, this.extra(Array.from(chars)))
     }
 
     return this
@@ -159,7 +162,7 @@ export class MaskData extends DesignLifecycleAbstract {
     const list = this.mask().item.value
     const data: string[] = [...chars]
 
-    let match = this.match().get(this.mask().info.value?.[0]?.char)
+    let match = this.match().get(this.mask().info.value[0]?.char)
     let key = 0
 
     if (match) {
@@ -232,7 +235,8 @@ export class MaskData extends DesignLifecycleAbstract {
         ) {
           const length = this.valueBasic().getLength()
           const shift = this.selection().getShift()
-          const newSelection = length < shift ? length : shift
+          const selection = length < shift ? length : shift
+          const newSelection = this.valueBasic().getSelectionOffset(selection, this.element.value.value)
 
           this.element.value.selectionEnd = newSelection
           this.element.value.selectionStart = newSelection
@@ -241,16 +245,6 @@ export class MaskData extends DesignLifecycleAbstract {
     }
 
     return this
-  }
-
-  /**
-   * Cancels pending selection restoration frame on unmount.
-   *
-   * Отменяет ожидающий кадр восстановления курсора при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopAnimationFrame()
-    this.pendingUpdateBuffer = false
   }
 
   /**
@@ -292,6 +286,16 @@ export class MaskData extends DesignLifecycleAbstract {
     }
 
     return this
+  }
+
+  /**
+   * Cancels pending selection restoration frame on unmount.
+   *
+   * Отменяет ожидающий кадр восстановления курсора при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.stopAnimationFrame()
+    this.pendingUpdateBuffer = false
   }
 
   /**

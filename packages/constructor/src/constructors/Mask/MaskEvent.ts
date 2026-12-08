@@ -13,6 +13,7 @@ import {
 
 import type { MaskBuffer } from './MaskBuffer'
 import type { MaskCharacterLength } from './MaskCharacterLength'
+import type { MaskControl } from './MaskControl'
 import type { MaskData } from './MaskData'
 import type { MaskEmit } from './MaskEmit'
 import type { MaskFocus } from './MaskFocus'
@@ -22,35 +23,47 @@ import type { MaskValueBasic } from './MaskValueBasic'
 
 import type { MaskEventSelection } from './basicTypes'
 
+/** Arrow navigation key names / Названия клавиш навигации стрелками */
+const ARROW_KEYS = /* #__PURE__ */ new Set([
+  'ArrowUp',
+  'ArrowRight',
+  'ArrowDown',
+  'ArrowLeft'
+])
+
 /**
  * Class for working with events.
  *
  * Класс для работы с событиями.
  */
 export class MaskEvent {
-  /** Change flag/ Флаг изменения */
+  /** Change flag / Флаг изменения */
   protected change: boolean = false
-  /** Unidentified selection data/ Данные неопознанного выделения */
+  /** Unidentified selection data / Данные неопознанного выделения */
   protected unidentified?: MaskEventSelection
-  /** Keydown event presence flag/ Флаг наличия события нажатия клавиши */
+  /** Keydown event presence flag / Флаг наличия события нажатия клавиши */
   protected isKeydown: boolean = false
-  /** Paste event presence flag/ Флаг наличия события вставки */
+  /** Paste event presence flag / Флаг наличия события вставки */
   protected isPaste: boolean = false
 
   /**
    * Constructor
-   * @param buffer object for managing cached input data/ объект управления кешированными вводимыми данными
-   * @param characterLength object for managing input length/ объект управления длиной ввода
-   * @param data object for managing input/ объект для управления вводом
-   * @param emit object for handling callback events/ объект для работы с обратными событиями
-   * @param focus object for handling input field focus/ объект для работы с фокусировкой поля ввода
-   * @param right object for right alignment/ объект для выравнивания направо
-   * @param selection object for managing cursor position/ объект для управления положением курсора
-   * @param valueBasic object for working with base values/ объект для работы с базовыми значениями
+   *
+   * Конструктор
+   * @param buffer object for managing cached input data / объект управления кешированными вводимыми данными
+   * @param characterLength object for managing input length / объект управления длиной ввода
+   * @param control object for managing input control state / объект для управления состоянием ввода
+   * @param data object for managing input / объект для управления вводом
+   * @param emit object for handling callback events / объект для работы с обратными событиями
+   * @param focus object for handling input field focus / объект для работы с фокусировкой поля ввода
+   * @param right object for right alignment / объект для выравнивания направо
+   * @param selection object for managing cursor position / объект для управления положением курсора
+   * @param valueBasic object for working with base values / объект для работы с базовыми значениями
    */
   constructor(
     protected readonly buffer: () => MaskBuffer,
     protected readonly characterLength: () => MaskCharacterLength,
+    protected readonly control: () => MaskControl,
     protected readonly data: () => MaskData,
     protected readonly emit: () => MaskEmit,
     protected readonly focus: () => MaskFocus,
@@ -64,7 +77,7 @@ export class MaskEvent {
    * Capture of the event in focus.
    *
    * Перехват события при получении фокуса.
-   * @param event event object/ объект события
+   * @param event event object / объект события
    */
   readonly onFocus = (event: FocusEvent): void => {
     this.change = false
@@ -81,7 +94,7 @@ export class MaskEvent {
    * Capture of the event when focus is lost.
    *
    * Перехват события при потере фокуса.
-   * @param event event object/ объект события
+   * @param event event object / объект события
    */
   readonly onBlur = (event: FocusEvent): void => {
     if (this.change) {
@@ -100,7 +113,7 @@ export class MaskEvent {
    * Intercepting key press to get a character.
    *
    * Перехват нажатия клавиши для получения символа.
-   * @param event invoked event/ вызываемое событие
+   * @param event invoked event / вызываемое событие
    */
   readonly onKeydown = (event: KeyboardEvent): void => {
     const info = this.getSelectionInfo(event)
@@ -110,13 +123,19 @@ export class MaskEvent {
       .set('keydown', event)
       .go()
 
+    if (this.isBlocked(event)) {
+      this.isKeydown = false
+      this.unidentified = undefined
+      return
+    }
+
     if (
       this.isCut(event)
       && this.isSelection(info)
     ) {
       this.data().pop(start, end)
       writeClipboardData(
-        (event.target as HTMLInputElement).value.slice(start, end)
+        Array.from((event.target as HTMLInputElement).value).slice(start, end).join('')
       ).catch((error) => {
         ErrorCenter.on({
           group: 'clipboard',
@@ -129,7 +148,7 @@ export class MaskEvent {
     }
 
     if (isMetaKey(event)) {
-      return undefined
+      return
     }
 
     if (this.isKey(event)) {
@@ -139,7 +158,7 @@ export class MaskEvent {
         if (start > 0 || start !== end) {
           this.data().pop(start, end)
         }
-      } else if (event.key.length <= 1) {
+      } else if (Array.from(event.key).length <= 1) {
         if (start === end) {
           if (this.buffer().go(event.key)) {
             this.data().add(start, event.key)
@@ -161,7 +180,7 @@ export class MaskEvent {
    * Intercept key release to check arrow presses.
    *
    * Перехват отпускания клавиши для проверки нажатия стрелок.
-   * @param event invoked event/ вызываемое событие
+   * @param event invoked event / вызываемое событие
    */
   readonly onKeyup = (event: KeyboardEvent): void => {
     this.emit()
@@ -169,17 +188,12 @@ export class MaskEvent {
       .go()
 
     if (isMetaKey(event)) {
-      return undefined
+      return
     }
 
     if (
       this.isKey(event)
-      && [
-        'ArrowUp',
-        'ArrowRight',
-        'ArrowDown',
-        'ArrowLeft'
-      ].indexOf(event.key) >= 0
+      && ARROW_KEYS.has(event.key)
     ) {
       this.makeToEnd(event)
       this.makeToStart(event)
@@ -190,12 +204,16 @@ export class MaskEvent {
    * Intercepting the event before data modification.
    *
    * Перехват события перед изменением данных.
-   * @param event invoked event/ вызываемое событие
+   * @param event invoked event / вызываемое событие
    */
   readonly onBeforeinput = (event: InputEvent): void => {
     this.emit()
       .set('beforeinput', event)
       .go()
+
+    if (this.isBlocked(event)) {
+      return
+    }
 
     if (
       !event.isComposing
@@ -211,12 +229,15 @@ export class MaskEvent {
    * Intercepting the event during data modification.
    *
    * Перехват события при изменении данных.
-   * @param event invoked event/ вызываемое событие
+   * @param event invoked event / вызываемое событие
    */
   readonly onInput = (event: InputEvent): void => {
     const target = event.target as HTMLInputElement
 
-    if (isEventStopped(event)) {
+    if (
+      isEventStopped(event)
+      || this.isBlocked(event)
+    ) {
       this.unidentified = undefined
       this.isKeydown = false
       return
@@ -241,16 +262,18 @@ export class MaskEvent {
     }
 
     if (this.unidentified) {
-      if (
-        this.unidentified.length > target.value.length
+      const isDeleted = this.unidentified.length > Array.from(target.value).length
         || this.unidentified.start !== this.unidentified.end
-      ) {
+
+      if (isDeleted) {
         this.data().pop(this.unidentified.start, this.unidentified.end)
       }
 
-      if (event.data && this.buffer().go(event.data)) {
-        this.data().add(this.unidentified.start, event.data)
-      } else {
+      if (event.data) {
+        if (this.buffer().go(event.data)) {
+          this.data().add(this.unidentified.start, event.data)
+        }
+      } else if (!isDeleted) {
         this.data().reset(target.value)
       }
 
@@ -265,10 +288,13 @@ export class MaskEvent {
    * Intercept paste event for inserting data from clipboard.
    *
    * Перехват события вставки данных из буфера обмена.
-   * @param event invoked event/ вызываемое событие
+   * @param event invoked event / вызываемое событие
    */
   readonly onPaste = (event: ClipboardEvent): void => {
-    if (isEventStopped(event)) {
+    if (
+      isEventStopped(event)
+      || this.isBlocked(event)
+    ) {
       return
     }
 
@@ -278,7 +304,7 @@ export class MaskEvent {
 
     getClipboardData(event)
       .then((data) => {
-        const text = data.split('')
+        const text = Array.from(data)
 
         if (start === end) {
           this.data().add(start, this.data().extra(text))
@@ -311,6 +337,12 @@ export class MaskEvent {
    * @param event invoked event / вызываемое событие
    */
   readonly onCompositionend = (event: CompositionEvent): void => {
+    if (this.isBlocked(event)) {
+      this.unidentified = undefined
+      this.isKeydown = false
+      return
+    }
+
     const target = event.target as HTMLInputElement
 
     this.data().reset(target.value)
@@ -323,9 +355,13 @@ export class MaskEvent {
    * Intercept change event (autocomplete support).
    *
    * Перехват события изменения (поддержка автозаполнения).
-   * @param event invoked event/ вызываемое событие
+   * @param event invoked event / вызываемое событие
    */
   readonly onChange = (event: Event): void => {
+    if (this.isBlocked(event)) {
+      return
+    }
+
     const target = event.target as HTMLInputElement
 
     this.data().reset(target.value)
@@ -338,10 +374,13 @@ export class MaskEvent {
    * Intercept animation start event to detect browser autofill.
    *
    * Перехват события начала анимации для определения автозаполнения браузером.
-   * @param event invoked event/ вызываемое событие
+   * @param event invoked event / вызываемое событие
    */
   readonly onAnimationstart = (event: AnimationEvent): void => {
-    if (isEventStopped(event)) {
+    if (
+      isEventStopped(event)
+      || this.isBlocked(event)
+    ) {
       return
     }
 
@@ -359,7 +398,7 @@ export class MaskEvent {
    * Intercept click to adjust selection if needed.
    *
    * Перехват клика для корректировки выделения при необходимости.
-   * @param event invoked event/ вызываемое событие
+   * @param event invoked event / вызываемое событие
    */
   readonly onClick = (event: MouseEvent): void => {
     this.makeToEnd(event)
@@ -377,6 +416,18 @@ export class MaskEvent {
   protected isAutofillEvent(event: InputEvent, target: HTMLInputElement): boolean {
     return isAutofillEvent(event, target)
       || (!this.isKeydown && !this.unidentified)
+  }
+
+  /**
+   * Checks whether the target input element is disabled or read-only.
+   *
+   * Проверяет, отключён ли целевой элемент ввода или находится ли в режиме только для чтения.
+   * @param event invoked event / вызываемое событие
+   * @returns true if input mutations must be blocked / true, если изменение значения должно быть заблокировано
+   */
+  protected isBlocked(event: Event): boolean {
+    const target = event.target as HTMLInputElement | null
+    return Boolean(target?.disabled || target?.readOnly)
   }
 
   /**
@@ -418,11 +469,11 @@ export class MaskEvent {
    *
    * Было ли выделение.
    * @param info selection data / данные выделения
-   * @returns true if there is an active selection or non-zero cursor / true, если есть выделение или позиция больше нуля
+   * @returns true if there is an active text selection / true, если есть активное выделение текста
    */
   protected isSelection(info: MaskEventSelection): boolean {
     const { start, end } = info
-    return start > 0 || start !== end
+    return start !== end
   }
 
   /**
@@ -434,12 +485,13 @@ export class MaskEvent {
    */
   protected getSelectionInfo(event: Event): MaskEventSelection {
     const target = event.target as HTMLInputElement
+    const value = target.value
 
     return {
       target,
-      start: target.selectionStart ?? 0,
-      end: target.selectionEnd ?? 0,
-      length: target.value.length
+      start: Array.from(value.slice(0, target.selectionStart ?? 0)).length,
+      end: Array.from(value.slice(0, target.selectionEnd ?? 0)).length,
+      length: Array.from(value).length
     }
   }
 
@@ -447,14 +499,20 @@ export class MaskEvent {
    * Checks element for autofill and applies value if detected.
    *
    * Проверяет элемент на наличие автозаполнения и применяет значение при обнаружении.
-   * @param event invoked event/ вызываемое событие
+   * @param event invoked event / вызываемое событие
    */
   protected checkAutofill(event: Event): void {
+    if (this.isBlocked(event)) {
+      return
+    }
+
     const target = event.target as HTMLInputElement
+    const expectedValue = this.control().basic.value
 
     if (
       target
       && target.value
+      && target.value !== expectedValue
       && (
         isAutofillElement(target)
         || !this.characterLength().is()
@@ -470,7 +528,7 @@ export class MaskEvent {
    * Preparing to send an event.
    *
    * Подготовка для отправки события.
-   * @param event invoked event/ вызываемое событие
+   * @param event invoked event / вызываемое событие
    */
   protected makeChange(event: Event): void {
     this.change = true
@@ -489,19 +547,23 @@ export class MaskEvent {
    * Changes cursor position if alignment is right.
    *
    * Изменяет позицию курсора, если выравнивание справа.
-   * @param event invoked event/ вызываемое событие
+   * @param event invoked event / вызываемое событие
    */
   protected makeToEnd(event: Event): void {
     if (this.right().isRight()) {
       const length = this.valueBasic().getLength()
       const { target, start, end } = this.getSelectionInfo(event)
 
-      if (start > length) {
-        target.selectionStart = length
-      }
+      if (start > length || end > length) {
+        const offset = this.valueBasic().getSelectionOffset(length, target.value)
 
-      if (end > length) {
-        target.selectionEnd = length
+        if (start > length) {
+          target.selectionStart = offset
+        }
+
+        if (end > length) {
+          target.selectionEnd = offset
+        }
       }
     }
   }
@@ -510,15 +572,17 @@ export class MaskEvent {
    * Check selection from the start (before special chars).
    *
    * Проверка выделения спереди (перед спецсимволами).
-   * @param event invoked event/ вызываемое событие
+   * @param event invoked event / вызываемое событие
    */
   protected makeToStart(event: Event): void {
     const selection = this.selection().getFirst()
     const { target, start } = this.getSelectionInfo(event)
 
     if (start < selection) {
-      target.selectionStart = selection
-      target.selectionEnd = selection
+      const offset = this.valueBasic().getSelectionOffset(selection, target.value)
+
+      target.selectionStart = offset
+      target.selectionEnd = offset
     }
   }
 }

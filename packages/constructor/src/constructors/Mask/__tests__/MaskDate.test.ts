@@ -1,13 +1,40 @@
-import { afterEach, describe, it, expect, vi, beforeEach } from 'vitest'
-import { ServerStorage } from '@dxtmisha/functional'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { Datetime, ErrorCenter, type GeoDate, ServerStorage } from '@dxtmisha/functional'
 import { MaskDate } from '../MaskDate'
 import type { MaskType } from '../MaskType'
 import type { MaskProps } from '../props'
-import type { FieldMasks } from '../../../types/fieldTypes'
+import type { FieldMaskItem, FieldMasks, FieldPatternElement, FieldPatternList } from '../../../types/fieldTypes'
+
+/**
+ * Helper for creating strictly typed FieldMasks test fixtures.
+ *
+ * Вспомогательная функция для создания строго типизированных фикстур FieldMasks.
+ * @param values group values map / карта значений групп
+ * @returns typed FieldMasks object / типизированный объект FieldMasks
+ */
+function createMaskGroups(values: Record<string, string>): FieldMasks {
+  const result: FieldMasks = {}
+
+  for (const [groupName, groupValue] of Object.entries(values)) {
+    const item: FieldMaskItem = {
+      group: groupName,
+      value: groupValue,
+      maxLength: groupValue.length,
+      full: true,
+      end: false,
+      chars: groupValue.split('')
+    }
+
+    result[groupName] = item
+  }
+
+  return result
+}
 
 describe('MaskDate', () => {
   let mockProps: MaskProps
   let mockType: MaskType
+  let currentDateType: GeoDate
   let maskDate: MaskDate
 
   beforeEach(() => {
@@ -15,147 +42,223 @@ describe('MaskDate', () => {
     const request: Record<string, unknown> = {}
     ServerStorage.init(() => request)
 
+    currentDateType = 'date'
     mockProps = {
       language: 'en-US'
     }
 
     mockType = {
-      getByDate: vi.fn().mockReturnValue('date')
+      getByDate: vi.fn(() => currentDateType)
     } as unknown as MaskType
 
     maskDate = new MaskDate(mockProps, () => mockType)
   })
 
   afterEach(() => {
+    vi.restoreAllMocks()
     ServerStorage.reset()
   })
 
-  it('should return date special character groups', () => {
-    expect(maskDate.getSpecialDate()).toEqual(['Y', 'M', 'D'])
-    expect(maskDate.getSpecialFull()).toEqual(['Y', 'M', 'D', 'h', 'm', 's'])
-  })
-
-  it('should return corresponding view characters for groups', () => {
-    expect(maskDate.getView('Y')).toBe('y')
-    expect(maskDate.getView('M')).toBe('m')
-    expect(maskDate.getView('D')).toBe('d')
-    expect(maskDate.getView('h')).toBe('h')
-    expect(maskDate.getView('m')).toBe('m')
-    expect(maskDate.getView('s')).toBe('s')
-    expect(maskDate.getView('unknown')).toBeUndefined()
-  })
-
-  it('should provide date patterns object', () => {
-    const pattern = maskDate.getPattern()
-    expect(pattern.Y).toBe('[0-9]{4}')
-    expect(typeof pattern.M).toBe('object')
-    expect(typeof pattern.D).toBe('function')
-    expect(typeof pattern.h).toBe('object')
-    expect(typeof pattern.m).toBe('object')
-    expect(typeof pattern.s).toBe('object')
-  })
-
-  it('should return isolated cloned pattern objects across calls', () => {
-    const firstPattern = maskDate.getPattern()
-    const secondPattern = maskDate.getPattern()
-
-    expect(firstPattern).not.toBe(secondPattern)
-    expect(firstPattern.M).not.toBe(secondPattern.M)
-    expect(firstPattern.h).not.toBe(secondPattern.h)
-
-    ;(firstPattern.M as Record<string, string>).max = '99'
-    expect((secondPattern.M as Record<string, string>).max).toBe('12')
-  })
-
-  it('should execute D pattern dynamic function to calculate max days', () => {
-    const pattern = maskDate.getPattern()
-    const dPatternFunc = pattern.D as (item: FieldMasks) => { type: string, min: string, max: string }
-
-    const leapFeb = dPatternFunc({
-      Y: { value: '2024' } as any,
-      M: { value: '02' } as any
+  describe('Standard functional requirements (Happy path & Types)', () => {
+    it('should preserve exact return types across public API', () => {
+      expectTypeOf(maskDate.mask).toEqualTypeOf<string[]>()
+      expectTypeOf(maskDate.getDatetime()).toEqualTypeOf<Datetime>()
+      expectTypeOf(maskDate.getPattern()).toEqualTypeOf<FieldPatternList>()
+      expectTypeOf(maskDate.getSpecialDate()).toEqualTypeOf<string[]>()
+      expectTypeOf(maskDate.getSpecialFull()).toEqualTypeOf<string[]>()
+      expectTypeOf(maskDate.getValue()).toEqualTypeOf<string>()
+      expectTypeOf(maskDate.getValueStandard({})).toEqualTypeOf<string>()
+      expectTypeOf(maskDate.getValueStandardFull({})).toEqualTypeOf<string>()
+      expectTypeOf(maskDate.getView('Y')).toEqualTypeOf<string | undefined>()
     })
-    expect(leapFeb.max).toBe('29')
 
-    const nonLeapFeb = dPatternFunc({
-      Y: { value: '2023' } as any,
-      M: { value: '02' } as any
+    it('should return date and full date-time special character groups', () => {
+      expect(maskDate.getSpecialDate()).toEqual(['Y', 'M', 'D'])
+      expect(maskDate.getSpecialFull()).toEqual(['Y', 'M', 'D', 'h', 'm', 's'])
     })
-    expect(nonLeapFeb.max).toBe('28')
 
-    const emptyYearFeb = dPatternFunc({
-      Y: { value: '' } as any,
-      M: { value: '02' } as any
+    it('should return display view symbols and safely ignore unknown or prototype keys', () => {
+      expect(maskDate.getView('Y')).toBe('y')
+      expect(maskDate.getView('M')).toBe('m')
+      expect(maskDate.getView('D')).toBe('d')
+      expect(maskDate.getView('h')).toBe('h')
+      expect(maskDate.getView('m')).toBe('m')
+      expect(maskDate.getView('s')).toBe('s')
+      expect(maskDate.getView('unknown')).toBeUndefined()
+      expect(maskDate.getView('toString')).toBeUndefined()
+      expect(maskDate.getView('constructor')).toBeUndefined()
+      expect(maskDate.getView('__proto__')).toBeUndefined()
     })
-    expect(emptyYearFeb.max).toBe('29')
 
-    const invalidMonth = dPatternFunc({
-      Y: { value: '2023' } as any,
-      M: { value: '13' } as any
+    it('should generate locale-specific mask arrays with 24-hour time tokens', () => {
+      currentDateType = 'date'
+      expect(maskDate.mask.join('')).toBe('MM/DD/YYYY')
+
+      mockProps.language = 'ru-RU'
+      expect(maskDate.mask.join('')).toBe('DD.MM.YYYY')
+
+      mockProps.language = 'en-US'
+      currentDateType = 'datetime'
+      const datetimeMask = maskDate.mask.join('')
+      expect(datetimeMask).toContain('MM/DD/YYYY')
+      expect(datetimeMask).toContain('hh:mm')
+      expect(datetimeMask).not.toMatch(/AM|PM/i)
     })
-    expect(invalidMonth.max).toBe('31')
+
+    it('should create 24-hour Datetime instances and preserve 24-hour times in getValue() for 12-hour locales', () => {
+      mockProps.language = 'en-US'
+      currentDateType = 'datetime'
+
+      const datetime = maskDate.getDatetime('2026-09-23T14:30:00')
+      expect(datetime.getHour24()).toBe(true)
+
+      const afternoonValue = maskDate.getValue('2026-09-23T14:30:00')
+      expect(afternoonValue).toContain('09/23/2026')
+      expect(afternoonValue).toContain('14:30')
+      expect(afternoonValue).not.toMatch(/AM|PM/i)
+
+      const midnightValue = maskDate.getValue('2026-09-23T00:30:00')
+      expect(midnightValue).toContain('09/23/2026')
+      expect(midnightValue).toContain('00:30')
+      expect(midnightValue).not.toMatch(/AM|PM/i)
+    })
+
+    it('should provide isolated cloned pattern objects across calls', () => {
+      const firstPattern = maskDate.getPattern()
+      const secondPattern = maskDate.getPattern()
+
+      expect(firstPattern.Y).toBe('[0-9]{4}')
+      expect(typeof firstPattern.M).toBe('object')
+      expect(typeof firstPattern.D).toBe('function')
+      expect(typeof firstPattern.h).toBe('object')
+      expect(typeof firstPattern.m).toBe('object')
+      expect(typeof firstPattern.s).toBe('object')
+
+      expect(firstPattern).not.toBe(secondPattern)
+      expect(firstPattern.M).not.toBe(secondPattern.M)
+      expect(firstPattern.h).not.toBe(secondPattern.h)
+
+      ;(firstPattern.M as FieldPatternElement).max = '99'
+      expect((secondPattern.M as FieldPatternElement).max).toBe('12')
+    })
   })
 
-  it('should format full standard string via getValueStandardFull()', () => {
-    const masks: FieldMasks = {
-      Y: { value: '2026' } as any,
-      M: { value: '09' } as any,
-      D: { value: '23' } as any,
-      h: { value: '14' } as any,
-      m: { value: '30' } as any,
-      s: { value: '00' } as any
-    }
+  describe('Dynamic day validation (PATTERN_FOR_DATE.D) and partial input resilience', () => {
+    it('should compute accurate max days for leap years, non-leap years, and 30/31-day months', () => {
+      const pattern = maskDate.getPattern()
+      const resolveDayPattern = pattern.D as (item?: FieldMasks) => FieldPatternElement
 
-    const full = maskDate.getValueStandardFull(masks)
-    expect(full).toBe('2026-09-23T14:30:00')
+      expect(resolveDayPattern(createMaskGroups({ Y: '2024', M: '02' }))).toEqual({
+        type: 'number',
+        min: '1',
+        max: '29'
+      })
+
+      expect(resolveDayPattern(createMaskGroups({ Y: '2023', M: '02' }))).toEqual({
+        type: 'number',
+        min: '1',
+        max: '28'
+      })
+
+      expect(resolveDayPattern(createMaskGroups({ Y: '2023', M: '04' })).max).toBe('30')
+      expect(resolveDayPattern(createMaskGroups({ Y: '2023', M: '01' })).max).toBe('31')
+      expect(resolveDayPattern(createMaskGroups({ Y: '', M: '02' })).max).toBe('29')
+      expect(resolveDayPattern(undefined).max).toBe('31')
+    })
+
+    it('should handle partial years, deleted placeholders, and invalid months without NaN or ErrorCenter errors', () => {
+      const errorSpy = vi.spyOn(ErrorCenter, 'on')
+      const pattern = maskDate.getPattern()
+      const resolveDayPattern = pattern.D as (item?: FieldMasks) => FieldPatternElement
+
+      expect(resolveDayPattern(createMaskGroups({ Y: '2', M: '02' })).max).toBe('29')
+      expect(resolveDayPattern(createMaskGroups({ Y: '20', M: '02' })).max).toBe('29')
+      expect(resolveDayPattern(createMaskGroups({ Y: '202', M: '02' })).max).toBe('29')
+      expect(resolveDayPattern(createMaskGroups({ Y: '20~4', M: '02' })).max).toBe('29')
+      expect(resolveDayPattern(createMaskGroups({ Y: 'abcd', M: '04' })).max).toBe('30')
+
+      expect(resolveDayPattern(createMaskGroups({ Y: '2023', M: '0' })).max).toBe('31')
+      expect(resolveDayPattern(createMaskGroups({ Y: '2023', M: '13' })).max).toBe('31')
+      expect(resolveDayPattern(createMaskGroups({ Y: '2023', M: '2.5' })).max).toBe('31')
+      expect(resolveDayPattern(createMaskGroups({ Y: '2023', M: 'ab' })).max).toBe('31')
+
+      expect(errorSpy).not.toHaveBeenCalled()
+    })
   })
 
-  it('should reject invalid calendar dates instead of silently rolling over', () => {
-    expect(maskDate.getValueStandardFull({
-      Y: { value: '2023' } as any,
-      M: { value: '02' } as any,
-      D: { value: '30' } as any
-    })).toBe('')
+  describe('Standard ISO formatting and calendar rollover validation', () => {
+    it('should assemble full raw ISO strings and apply safe defaults for omitted groups', () => {
+      expect(maskDate.getValueStandardFull(createMaskGroups({
+        Y: '2026',
+        M: '09',
+        D: '23',
+        h: '14',
+        m: '30',
+        s: '05'
+      }))).toBe('2026-09-23T14:30:05')
 
-    expect(maskDate.getValueStandardFull({
-      Y: { value: '2023' } as any,
-      M: { value: '02' } as any,
-      D: { value: '29' } as any
-    })).toBe('')
+      expect(maskDate.getValueStandardFull(createMaskGroups({
+        Y: '2024',
+        M: '02',
+        D: '29'
+      }))).toBe('2024-02-29T00:00:00')
 
-    expect(maskDate.getValueStandardFull({
-      Y: { value: '2023' } as any,
-      M: { value: '04' } as any,
-      D: { value: '31' } as any
-    })).toBe('')
+      expect(maskDate.getValueStandardFull({})).toBe('2000-01-01T00:00:00')
+    })
 
-    expect(maskDate.getValueStandardFull({
-      Y: { value: '2024' } as any,
-      M: { value: '02' } as any,
-      D: { value: '29' } as any
-    })).toBe('2024-02-29T00:00:00')
+    it('should reject invalid calendar dates, out-of-range times, and incomplete years instead of rolling over', () => {
+      expect(maskDate.getValueStandardFull(createMaskGroups({ Y: '2023', M: '02', D: '29' }))).toBe('')
+      expect(maskDate.getValueStandardFull(createMaskGroups({ Y: '2023', M: '02', D: '30' }))).toBe('')
+      expect(maskDate.getValueStandardFull(createMaskGroups({ Y: '2023', M: '04', D: '31' }))).toBe('')
+      expect(maskDate.getValueStandardFull(createMaskGroups({ Y: '2023', M: '13', D: '01' }))).toBe('')
+      expect(maskDate.getValueStandardFull(createMaskGroups({ Y: '202', M: '02', D: '15' }))).toBe('')
 
-    expect(maskDate.getValueStandard({
-      Y: { value: '2023' } as any,
-      M: { value: '02' } as any,
-      D: { value: '30' } as any
-    })).toBe('')
+      expect(maskDate.getValueStandardFull(createMaskGroups({ h: '24', m: '00', s: '00' }))).toBe('')
+      expect(maskDate.getValueStandardFull(createMaskGroups({ h: '23', m: '60', s: '00' }))).toBe('')
+      expect(maskDate.getValueStandardFull(createMaskGroups({ h: '23', m: '59', s: '60' }))).toBe('')
+
+      expect(maskDate.getValueStandard(createMaskGroups({ Y: '2023', M: '02', D: '30' }))).toBe('')
+    })
+
+    it('should return standardized value matching active GeoDate type via getValueStandard()', () => {
+      currentDateType = 'date'
+      expect(maskDate.getValueStandard(createMaskGroups({
+        Y: '2026',
+        M: '09',
+        D: '23'
+      }))).toBe('2026-09-23')
+
+      currentDateType = 'datetime'
+      expect(maskDate.getValueStandard(createMaskGroups({
+        Y: '2026',
+        M: '09',
+        D: '23',
+        h: '14',
+        m: '30'
+      }))).toBe('2026-09-23T14:30:00')
+
+      currentDateType = 'time'
+      expect(maskDate.getValueStandard(createMaskGroups({
+        h: '08',
+        m: '05',
+        s: '09'
+      }))).toBe('08:05:09')
+    })
   })
 
-  it('should return standard ISO-like string via getValueStandard()', () => {
-    const masks: FieldMasks = {
-      Y: { value: '2026' } as any,
-      M: { value: '09' } as any,
-      D: { value: '23' } as any
-    }
+  describe('Instance isolation', () => {
+    it('should keep locale and date type configuration isolated across separate instances', () => {
+      const usMaskDate = new MaskDate(
+        { language: 'en-US' },
+        () => ({ getByDate: () => 'date' }) as unknown as MaskType
+      )
+      const ruMaskDate = new MaskDate(
+        { language: 'ru-RU' },
+        () => ({ getByDate: () => 'date' }) as unknown as MaskType
+      )
 
-    const standard = maskDate.getValueStandard(masks)
-    expect(standard).toContain('2026-09-23')
-  })
-
-  it('should generate mask array from locale date template', () => {
-    const mask = maskDate.mask
-    expect(Array.isArray(mask)).toBe(true)
-    expect(mask.length).toBeGreaterThan(0)
+      expect(usMaskDate.mask.join('')).toBe('MM/DD/YYYY')
+      expect(ruMaskDate.mask.join('')).toBe('DD.MM.YYYY')
+    })
   })
 })

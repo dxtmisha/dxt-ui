@@ -33,11 +33,11 @@ export class ImagePdf {
     }
 
     if (isString(file)) {
-      return Boolean(REGEX_EXTENSION.test(file))
+      return REGEX_EXTENSION.test(file)
     }
 
     return file instanceof File
-      && Boolean(REGEX_TYPE.test(file?.type ?? ''))
+      && REGEX_TYPE.test(file.type ?? '')
   }
 
   /**

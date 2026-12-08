@@ -4,7 +4,6 @@ import { computed } from 'vue'
 
 import type { MaskCharacter } from './MaskCharacter'
 import type { MaskItem } from './MaskItem'
-import type { MaskRubberTransition } from './MaskRubberTransition'
 import type { MaskSpecial } from './MaskSpecial'
 
 /**
@@ -19,23 +18,21 @@ export class MaskValueBasic {
    * Конструктор
    * @param character object for managing entered character / объект для управления введённым символом
    * @param mask object for managing masks / объект управления маской
-   * @param rubberTransition object for managing the transition character / объект для управления символом перехода
    * @param special object for working with special characters / объект для работы со специальными символами
    */
   constructor(
     protected readonly character: () => MaskCharacter,
     protected readonly mask: () => MaskItem,
-    protected readonly rubberTransition: () => MaskRubberTransition,
     protected readonly special: () => MaskSpecial
   ) {
   }
 
   /**
-   * Receiving basic standard values.
+   * Receiving basic standard characters list preserving Unicode code points.
    *
-   * Получение базовых стандартных значений.
+   * Получение списка базовых стандартных символов с сохранением кодовых точек Unicode.
    */
-  readonly item = computed<string>(() => {
+  readonly chars = computed<string[]>(() => {
     const character = this.character().item.value
     const value: string[] = []
     let key = 0
@@ -45,21 +42,20 @@ export class MaskValueBasic {
         value.push(char)
       } else if (key in character) {
         value.push(String(character[key++]))
-
-        if (
-          key > character.length
-          && this.rubberTransition().is()
-          && !this.rubberTransition().isChar(char)
-        ) {
-          break
-        }
       } else {
         break
       }
     }
 
-    return value.join('')
+    return value
   })
+
+  /**
+   * Receiving basic standard values.
+   *
+   * Получение базовых стандартных значений.
+   */
+  readonly item = computed<string>(() => this.chars.value.join(''))
 
   /**
    * Checks if the values are filled in.
@@ -79,16 +75,36 @@ export class MaskValueBasic {
    * @returns character at index or undefined / символ по индексу или undefined
    */
   getChar(index: number): string | undefined {
-    return this.item.value?.[index]
+    return this.chars.value[index]
   }
 
   /**
-   * Getting the length of basic standard values.
+   * Getting the length of basic standard values in characters.
    *
-   * Получение длины базовых стандартных значений.
+   * Получение длины базовых стандартных значений в символах.
    * @returns length of basic value / длина базового значения
    */
   getLength(): number {
-    return this.item.value.length
+    return this.chars.value.length
+  }
+
+  /**
+   * Converts a mask character index to a UTF-16 code-unit offset for native input selection.
+   *
+   * Преобразует индекс символа маски в смещение UTF-16 для нативного выделения в поле ввода.
+   * @param index character index / индекс символа
+   * @param value optional input value string / опциональная строка значения ввода
+   * @returns UTF-16 code-unit offset / смещение в кодовых единицах UTF-16
+   */
+  getSelectionOffset(index: number, value?: string): number {
+    const chars = value === undefined ? this.chars.value : Array.from(value)
+    const limit = Math.min(Math.max(0, index), chars.length)
+    let offset = 0
+
+    for (let current = 0; current < limit; current++) {
+      offset += chars[current]?.length ?? 0
+    }
+
+    return offset
   }
 }

@@ -1,130 +1,167 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { ref } from 'vue'
+import { describe, it, expect, expectTypeOf, vi, beforeEach } from 'vitest'
+import { computed, reactive, ref, type ComputedRef } from 'vue'
 import { MaskPattern } from '../MaskPattern'
-import type { MaskType } from '../MaskType'
+import type { FieldInputCheckInclude } from '../../../classes/Field/FieldInputCheckInclude'
 import type { MaskDate } from '../MaskDate'
 import type { MaskSpecial } from '../MaskSpecial'
+import type { MaskType } from '../MaskType'
 import type { MaskValue } from '../MaskValue'
+import type {
+  FieldInputCheckListInclude,
+  FieldMasks,
+  FieldPatternItemOrFunction,
+  FieldPatternList
+} from '../../../types/fieldTypes'
 import type { MaskProps } from '../props'
-import type { FieldMasks } from '../../../types/fieldTypes'
+
+const createHarness = (
+  initialOptions: {
+    props?: MaskProps
+    isDate?: boolean
+    datePatterns?: FieldPatternList
+    specialItems?: string[]
+    specialPatterns?: Record<string, FieldPatternItemOrFunction | undefined>
+    valueInfo?: FieldMasks
+  } = {}
+) => {
+  const props = reactive<MaskProps>({ ...(initialOptions.props ?? {}) })
+  const isDate = ref(initialOptions.isDate ?? false)
+  const datePatterns = ref<FieldPatternList>(initialOptions.datePatterns ?? { Y: { pattern: '[0-9]{4}' } })
+  const specialItems = ref<string[]>(initialOptions.specialItems ?? ['d', 'w'])
+  const specialPatterns = initialOptions.specialPatterns ?? { d: '[0-9]+' }
+  const valueInfo = ref<FieldMasks>(initialOptions.valueInfo ?? {})
+
+  const dateMock = {
+    getPattern: vi.fn(() => datePatterns.value)
+  } as unknown as MaskDate
+
+  const specialMock = {
+    item: computed(() => specialItems.value),
+    getPattern: vi.fn((group: string) => specialPatterns[group])
+  } as unknown as MaskSpecial
+
+  const typeMock = {
+    isDate: () => isDate.value
+  } as unknown as MaskType
+
+  const valueMock = {
+    info: computed(() => valueInfo.value)
+  } as unknown as MaskValue
+
+  const instance = new MaskPattern(
+    props,
+    () => dateMock,
+    () => specialMock,
+    () => typeMock,
+    () => valueMock
+  )
+
+  return {
+    instance,
+    props,
+    isDate,
+    datePatterns,
+    specialItems,
+    valueInfo
+  }
+}
 
 describe('MaskPattern', () => {
-  let mockProps: MaskProps
-  let mockType: MaskType
-  let mockDate: MaskDate
-  let mockSpecial: MaskSpecial
-  let mockValueInfo: ReturnType<typeof ref<FieldMasks>>
-  let mockValue: MaskValue
-  let maskPattern: MaskPattern
+  let harness: ReturnType<typeof createHarness>
 
   beforeEach(() => {
-    mockProps = {}
-    mockValueInfo = ref<FieldMasks>({})
-
-    mockType = {
-      isDate: vi.fn().mockReturnValue(false)
-    } as unknown as MaskType
-
-    mockDate = {
-      getPattern: vi.fn().mockReturnValue({
-        Y: { pattern: '[0-9]{4}' }
-      })
-    } as unknown as MaskDate
-
-    mockSpecial = {
-      item: ref(['d', 'w']),
-      getPattern: vi.fn((group: string) => {
-        if (group === 'd') return '[0-9]+'
-        return undefined
-      })
-    } as unknown as MaskSpecial
-
-    mockValue = {
-      info: mockValueInfo
-    } as unknown as MaskValue
-
-    maskPattern = new MaskPattern(
-      mockProps,
-      () => mockDate,
-      () => mockSpecial,
-      () => mockType,
-      () => mockValue
-    )
+    harness = createHarness()
   })
 
-  it('should initialize without global check when check prop is not provided', () => {
-    expect(maskPattern.isCheck()).toBe(false)
+  it('should detect global check presence via isCheck()', () => {
+    expect(harness.instance.isCheck()).toBe(false)
+
+    harness.props.check = '^[0-9]+$'
+    expect(harness.instance.isCheck()).toBe(true)
   })
 
-  it('should detect global check when check prop is set', () => {
-    mockProps.check = '^[0-9]+$'
-    expect(maskPattern.isCheck()).toBe(true)
-  })
+  it('should build pattern list from special groups and global pattern fallback', () => {
+    expect(harness.instance.list.value).toEqual({
+      d: { pattern: '[0-9]+' },
+      w: {}
+    })
 
-  it('should build pattern list from special groups', () => {
-    const list = maskPattern.list.value
-
-    expect(list.d).toBeDefined()
-    expect((list.d as any)?.pattern).toBe('[0-9]+')
-    expect(list.w).toBeDefined()
+    harness.props.pattern = '[a-z]+'
+    expect(harness.instance.list.value).toEqual({
+      d: { pattern: '[0-9]+' },
+      w: { pattern: '[a-z]+' }
+    })
   })
 
   it('should delegate to date.getPattern for date mask types', () => {
-    vi.mocked(mockType.isDate).mockReturnValue(true)
+    harness.isDate.value = true
 
-    const list = maskPattern.list.value
-    expect(list.Y).toBeDefined()
+    expect(harness.instance.list.value).toEqual({
+      Y: { pattern: '[0-9]{4}' }
+    })
   })
 
-  it('should return empty item map before mount for SSR hydration safety', () => {
-    expect(maskPattern.item.value).toEqual({})
-    expect(maskPattern.getInput('d')).toBeUndefined()
-  })
+  it('should return empty item map before mount and reset on unmount for SSR safety', () => {
+    expect(harness.instance.item.value).toEqual({})
+    expect(harness.instance.getInput('d')).toBeUndefined()
 
-  it('should retrieve FieldInputCheckInclude instance via getInput() after mount', () => {
-    maskPattern.onMounted()
-
-    const checkItem = maskPattern.getInput('d')
-
+    harness.instance.onMounted()
+    const checkItem = harness.instance.getInput('d')
     expect(checkItem).toBeDefined()
     expect(checkItem?.group).toBe('d')
+
+    harness.instance.onUnmounted()
+    expect(harness.instance.item.value).toEqual({})
+    expect(harness.instance.getInput('d')).toBeUndefined()
   })
 
-  it('should override string/object/function patterns without mutating shared date defaults', () => {
-    const sharedDatePattern = {
+  it('should retrieve default check input and ignore unknown or prototype keys in getInput()', () => {
+    harness.props.check = '^[0-9]+$'
+    harness.instance.onMounted()
+
+    const defaultCheck = harness.instance.getInput()
+    expect(defaultCheck).toBeDefined()
+    expect(defaultCheck?.group).toBe('check')
+    expect(defaultCheck?.pattern).toBe('^[0-9]+$')
+
+    expect(harness.instance.getInput('missing')).toBeUndefined()
+    expect(harness.instance.getInput('toString')).toBeUndefined()
+    expect(harness.instance.getInput('constructor')).toBeUndefined()
+  })
+
+  it('should override string, object, and function patterns without mutating shared date defaults', () => {
+    const sharedDatePattern: FieldPatternList = {
       Y: '[0-9]{4}',
       M: { type: 'number', min: '1', max: '12' }
     }
-    vi.mocked(mockType.isDate).mockReturnValue(true)
-    vi.mocked(mockDate.getPattern).mockReturnValue(sharedDatePattern)
 
-    mockProps.pattern = { min: '5', max: '10' }
-    const objectOverride = maskPattern.list.value
-    expect(objectOverride.M).toEqual({ type: 'number', min: '5', max: '10' })
-    expect(objectOverride.Y).toEqual({ min: '5', max: '10' })
+    const objectHarness = createHarness({
+      isDate: true,
+      datePatterns: sharedDatePattern,
+      props: { pattern: { min: '5', max: '10' } }
+    })
+
+    expect(objectHarness.instance.list.value.M).toEqual({ type: 'number', min: '5', max: '10' })
+    expect(objectHarness.instance.list.value.Y).toEqual({ min: '5', max: '10' })
     expect(sharedDatePattern.M).toEqual({ type: 'number', min: '1', max: '12' })
     expect(sharedDatePattern.Y).toBe('[0-9]{4}')
 
-    const stringPattern = new MaskPattern(
-      { pattern: '[0-9]{2}' },
-      () => mockDate,
-      () => mockSpecial,
-      () => mockType,
-      () => mockValue
-    )
-    expect(stringPattern.list.value.Y).toEqual({ pattern: '[0-9]{2}' })
-    expect(stringPattern.list.value.M).toEqual({ type: 'number', min: '1', max: '12', pattern: '[0-9]{2}' })
+    const stringHarness = createHarness({
+      isDate: true,
+      datePatterns: sharedDatePattern,
+      props: { pattern: '[0-9]{2}' }
+    })
+    expect(stringHarness.instance.list.value.Y).toEqual({ pattern: '[0-9]{2}' })
+    expect(stringHarness.instance.list.value.M).toEqual({ type: 'number', min: '1', max: '12', pattern: '[0-9]{2}' })
 
     const dynamicRule = vi.fn().mockReturnValue('[0-9]{3}')
-    const functionPattern = new MaskPattern(
-      { pattern: dynamicRule },
-      () => mockDate,
-      () => mockSpecial,
-      () => mockType,
-      () => mockValue
-    )
-    expect(functionPattern.list.value.Y).toBe(dynamicRule)
-    expect(functionPattern.list.value.M).toBe(dynamicRule)
+    const functionHarness = createHarness({
+      isDate: true,
+      datePatterns: sharedDatePattern,
+      props: { pattern: dynamicRule }
+    })
+    expect(functionHarness.instance.list.value.Y).toBe(dynamicRule)
+    expect(functionHarness.instance.list.value.M).toBe(dynamicRule)
   })
 
   it('should resolve functional pattern and check rules reactively with current value.info', () => {
@@ -137,29 +174,44 @@ describe('MaskPattern', () => {
       pattern: info?.Y?.value === '2024' ? '2024-.*' : '2023-.*'
     }))
 
-    vi.mocked(mockType.isDate).mockReturnValue(true)
-    vi.mocked(mockDate.getPattern).mockReturnValue({
-      D: dynamicDayRule
+    const dateHarness = createHarness({
+      isDate: true,
+      datePatterns: { D: dynamicDayRule },
+      props: { check: dynamicCheckRule },
+      valueInfo: {
+        Y: { group: 'Y', value: '2023', maxLength: 4, full: true, end: true, chars: ['2', '0', '2', '3'] }
+      }
     })
-    mockProps.check = dynamicCheckRule
-    mockValueInfo.value = {
-      Y: { group: 'Y', value: '2023', maxLength: 4, full: true, end: true, chars: ['2', '0', '2', '3'] }
-    }
 
-    maskPattern.onMounted()
+    dateHarness.instance.onMounted()
 
-    const firstDayCheck = maskPattern.getInput('D')
-    expect(dynamicDayRule).toHaveBeenLastCalledWith(mockValueInfo.value)
-    expect(firstDayCheck?.pattern).toEqual({ type: 'number', min: '1', max: '28' })
-    expect(maskPattern.getInput('check')?.pattern).toEqual({ pattern: '2023-.*' })
+    expect(dateHarness.instance.getInput('D')?.pattern).toEqual({ type: 'number', min: '1', max: '28' })
+    expect(dateHarness.instance.getInput('check')?.pattern).toEqual({ pattern: '2023-.*' })
+    expect(dynamicDayRule).toHaveBeenLastCalledWith(dateHarness.valueInfo.value)
 
-    mockValueInfo.value = {
+    dateHarness.valueInfo.value = {
       Y: { group: 'Y', value: '2024', maxLength: 4, full: true, end: true, chars: ['2', '0', '2', '4'] }
     }
 
-    const updatedDayCheck = maskPattern.getInput('D')
-    expect(dynamicDayRule).toHaveBeenLastCalledWith(mockValueInfo.value)
-    expect(updatedDayCheck?.pattern).toEqual({ type: 'number', min: '1', max: '29' })
-    expect(maskPattern.getInput('check')?.pattern).toEqual({ pattern: '2024-.*' })
+    expect(dateHarness.instance.getInput('D')?.pattern).toEqual({ type: 'number', min: '1', max: '29' })
+    expect(dateHarness.instance.getInput('check')?.pattern).toEqual({ pattern: '2024-.*' })
+    expect(dynamicDayRule).toHaveBeenLastCalledWith(dateHarness.valueInfo.value)
+  })
+
+  it('should keep state isolated across separate instances', () => {
+    const first = createHarness({ specialItems: ['a'], specialPatterns: { a: '[0-9]' } })
+    const second = createHarness({ specialItems: ['b'], specialPatterns: { b: '[a-z]' } })
+
+    first.instance.onMounted()
+
+    expect(first.instance.getInput('a')).toBeDefined()
+    expect(second.instance.getInput('b')).toBeUndefined()
+  })
+
+  it('should match public TypeScript property and method signatures', () => {
+    expectTypeOf(harness.instance.item).toEqualTypeOf<ComputedRef<FieldInputCheckListInclude>>()
+    expectTypeOf(harness.instance.list).toEqualTypeOf<ComputedRef<FieldPatternList>>()
+    expectTypeOf(harness.instance.isCheck).returns.toEqualTypeOf<boolean>()
+    expectTypeOf(harness.instance.getInput).returns.toEqualTypeOf<FieldInputCheckInclude | undefined>()
   })
 })
