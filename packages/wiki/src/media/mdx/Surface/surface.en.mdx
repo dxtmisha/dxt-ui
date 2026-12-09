@@ -1,0 +1,38 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Surface` component is a structural panel container that pairs a main content area with an optional `Cell`-based header for titles, captions, icons, and descriptions.
+
+It separates panel header presentation from body content by delegating header rendering to `Cell` while projecting the `default` slot directly into the panel container. When no header props or header slots are supplied, the `Cell` header is omitted completely.
+
+**Key features:**
+
+- **Integrated Cell Header:** Renders `label`, `caption`, `description`, leading `icon`, and `iconTrailing` via the embedded `Cell` component
+- **Full Cell Slot Forwarding:** Supports `label` (mapped to `Cell` default slot), `description`, `caption`, `trailing`, and `body` slots alongside the panel `default` content slot
+- **Zero-Overhead Minimal Mode:** Skips `Cell` instantiation and rendering when only `default` panel content is provided
+- **Polymorphic Root Tag:** Configurable semantic container tag (`div`, `section`, `article`, `aside`) via `tag`
+- **Fine-Grained Header Customization:** Passes additional `Cell` properties directly through `cellAttrs`
+
+**Common use cases:**
+
+- Settings panels, dashboard cards, and grouped form sections
+- Content containers with a structured icon/title/description header and custom body below
+- Semantic page panels using `section` or `article` tags
+
+<Source
+    code={`
+<template>
+  <Surface
+    tag="section"
+    label="Account Settings"
+    caption="Updated"
+    description="Manage your profile and security preferences."
+    icon="settings"
+  >
+    <p>Panel content goes here.</p>
+  </Surface>
+</template>
+  `}
+    language="html"
+/>
+
+> Surface combines a clean panel container with a full-featured Cell header and zero-overhead minimal rendering.

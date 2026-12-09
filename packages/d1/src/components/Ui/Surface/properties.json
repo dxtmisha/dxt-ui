@@ -1,0 +1,11 @@
+{
+  "main": "{d.surface}",
+  "gap": "{sys.spacing.md}",
+  "paddingX": "{layout.paddingX}",
+  "paddingY": "{layout.paddingY}",
+  "background": "{sys.background.1}",
+  "border-width": "{sys.spacing.outline}",
+  "border-color": "{sys.palette.outline}",
+  "border-opacity": "{sys.opacity.outline}",
+  "border-radius": "{sys.rounded.lg}"
+}

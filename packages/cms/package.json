@@ -43,7 +43,11 @@
     "./ai-screenshot/*": "./ai-screenshot/*",
     "./style.css": "./dist/style.css"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@dxtmisha/d1": ">=0.121.0",
+    "@dxtmisha/functional": ">=2.7.1",
+    "vue": ">=3.5.47"
+  },
   "devDependencies": {},
   "sideEffects": [
     "*.css",

@@ -1,0 +1,32 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as Surface;
+
+@include ui.initDesignBasic('d1.surface') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include Surface.mixinSurface;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-surface-main: var(--d-surface);
+    
+    gap: var(--d1-sys-spacing-md);
+    
+    @include ui.paddingX(#{var(--d1-layout-paddingX)});
+    @include ui.paddingY(#{var(--d1-layout-paddingY)});
+    
+    background: var(--d1-sys-background-1);
+    
+    border-radius: var(--d1-sys-rounded-lg);
+    border-width: var(--d1-sys-spacing-outline);
+    @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)});
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

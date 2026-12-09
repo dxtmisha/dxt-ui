@@ -105,6 +105,7 @@ import { wikiDescriptionsSlider } from './wikiDescriptionsSlider'
 import { wikiDescriptionsSliderField } from './wikiDescriptionsSliderField'
 import { wikiDescriptionsSnackbar } from './wikiDescriptionsSnackbar'
 import { wikiDescriptionsSnackbarItem } from './wikiDescriptionsSnackbarItem'
+import { wikiDescriptionsSurface } from './wikiDescriptionsSurface'
 import { wikiDescriptionsSwitch } from './wikiDescriptionsSwitch'
 import { wikiDescriptionsSegmentControl } from './wikiDescriptionsSegmentControl'
 import { wikiDescriptionsSegmentControlItem } from './wikiDescriptionsSegmentControlItem'
@@ -232,6 +233,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsSliderField,
   wikiDescriptionsSnackbar,
   wikiDescriptionsSnackbarItem,
+  wikiDescriptionsSurface,
   wikiDescriptionsSwitch,
   wikiDescriptionsSegmentControl,
   wikiDescriptionsSegmentControlItem,

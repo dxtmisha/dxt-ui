@@ -51,7 +51,7 @@
     "build": "vue-tsc -b && vite build",
     "build-recovery": "npm run build && npm run wiki-storm",
     "preview": "vite preview",
-    "ui": "dxt-ui",
+    "ui": "dxt-ui --name Surface",
     "wiki-storm": "dxt-wiki-storm",
     "types": "npm run ui && npm run build && dxt-types",
     "types-only": "dxt-types",
@@ -601,6 +601,10 @@
     "./D1CarouselPaginationItem": {
       "types": "./dist/library/D1CarouselPaginationItem.d.ts",
       "default": "./dist/library/D1CarouselPaginationItem.js"
+    },
+    "./D1Surface": {
+      "types": "./dist/library/D1Surface.d.ts",
+      "default": "./dist/library/D1Surface.js"
     }
   },
   "buildOptions": {

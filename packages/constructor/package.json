@@ -594,6 +594,10 @@
     "./CarouselPaginationItem": {
       "types": "./dist/constructors/CarouselPaginationItem/index.d.ts",
       "default": "./dist/carouselPaginationItem.js"
+    },
+    "./Surface": {
+      "types": "./dist/constructors/Surface/index.d.ts",
+      "default": "./dist/surface.js"
     }
   },
   "buildOptions": {

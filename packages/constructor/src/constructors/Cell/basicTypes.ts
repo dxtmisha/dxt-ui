@@ -1,6 +1,12 @@
-import type { LabelAlternativeSlots } from '../../types/labelTypes'
-import type { DescriptionSlots } from '../../types/descriptionTypes'
-import type { CaptionSlots } from '../../types/captionTypes'
+import type { ConstrBind } from '@dxtmisha/functional'
+
+import type { CaptionProps, CaptionSlots } from '../../types/captionTypes'
+import type { DescriptionProps, DescriptionSlots } from '../../types/descriptionTypes'
+import type { LabelAlternativeSlots, LabelProps } from '../../types/labelTypes'
+
+import type { IconPropsBasic, IconTrailingPropsInclude } from '../Icon'
+
+import type { CellPropsBasic } from './props'
 
 /**
  * CSS class names for Cell sub-elements /
@@ -39,3 +45,19 @@ export interface CellSlotsInclude extends LabelAlternativeSlots,
   /** Slot for the main body content / Слот для основного контента тела */
   body?(props: CellClassesSub): any
 }
+
+/**
+ * Type for including Cell properties /
+ * Тип для подключения свойств Cell
+ */
+export type CellPropsInclude<
+  Icon extends IconPropsBasic = IconPropsBasic,
+  Cell extends CellPropsBasic = CellPropsBasic
+> = LabelProps
+  & DescriptionProps
+  & CaptionProps
+  & IconTrailingPropsInclude<Icon>
+  & {
+    /** Additional attributes for the cell component / Дополнительные атрибуты для компонента ячейки */
+    cellAttrs?: ConstrBind<Cell>
+  }

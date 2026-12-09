@@ -108,6 +108,7 @@ import _D1Slider from '../components/Ui/Slider/D1Slider.vue'
 import _D1SliderField from '../components/Ui/SliderField/D1SliderField.vue'
 import _D1Snackbar from '../components/Ui/Snackbar/D1Snackbar.vue'
 import _D1SnackbarItem from '../components/Ui/SnackbarItem/D1SnackbarItem.vue'
+import _D1Surface from '../components/Ui/Surface/D1Surface.vue'
 import _D1Switch from '../components/Ui/Switch/D1Switch.vue'
 import _D1TabItem from '../components/Ui/TabItem/D1TabItem.vue'
 import _D1Table from '../components/Ui/Table/D1Table.vue'
@@ -236,6 +237,7 @@ declare module '@vue/runtime-core' {
     D1SliderField: typeof _D1SliderField
     D1Snackbar: typeof _D1Snackbar
     D1SnackbarItem: typeof _D1SnackbarItem
+    D1Surface: typeof _D1Surface
     D1Switch: typeof _D1Switch
     D1TabItem: typeof _D1TabItem
     D1Table: typeof _D1Table

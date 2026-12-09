@@ -1,0 +1,7 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinSurface {
+  @include ui.flexStretchY;
+  min-width: 0;
+  max-width: 100%;
+}
