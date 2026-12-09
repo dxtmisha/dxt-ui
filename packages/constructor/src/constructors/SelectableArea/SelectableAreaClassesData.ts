@@ -1,8 +1,11 @@
 // ai-none
 
 import type { Ref } from 'vue'
-import { getElementId, type DesignName } from '@dxtmisha/functional'
-import { isDomRuntime } from '@dxtmisha/functional-basic'
+import {
+  type DesignName,
+  getElementId,
+  isDomRuntime
+} from '@dxtmisha/functional'
 
 import type { SelectableAreaClassesList } from './basicTypes'
 
@@ -46,6 +49,24 @@ export class SelectableAreaClassesData {
 
     return !this.findItem(target)
       && target.closest(`.${this.naming.getName()}`) === this.getElement()
+  }
+
+  /**
+   * Calculates component classes list by design prefix.
+   *
+   * Вычисляет список классов компонента по префиксу дизайна.
+   * @param classDesign design class prefix / префикс класса дизайна
+   * @returns classes list / список классов
+   */
+  static getClassesList(classDesign: string): SelectableAreaClassesList {
+    const className = `${classDesign}-selectableArea`
+
+    return {
+      body: `${className}__blockSelection`,
+      show: `${className}__square--show`,
+      selected: `${className}__item--selected`,
+      click: `${className}__click`
+    }
   }
 
   /**
@@ -116,7 +137,7 @@ export class SelectableAreaClassesData {
   findByValue(value: string | number): HTMLElement | undefined {
     const stringValue = String(value)
 
-    return this.findItems().find(item => item.dataset?.value === stringValue)
+    return this.findItems().find(item => item.dataset.value === stringValue)
   }
 
   /**
@@ -169,23 +190,5 @@ export class SelectableAreaClassesData {
   findSelection(): HTMLElement[] {
     const nodes = this.element.value?.querySelectorAll<HTMLElement>(`.${this.id}.${this.list.selected}`)
     return nodes ? Array.from(nodes) : []
-  }
-
-  /**
-   * Calculates component classes list by design prefix.
-   *
-   * Вычисляет список классов компонента по префиксу дизайна.
-   * @param classDesign design class prefix / префикс класса дизайна
-   * @returns classes list / список классов
-   */
-  static getClassesList(classDesign: string): SelectableAreaClassesList {
-    const className = `${classDesign}-selectableArea`
-
-    return {
-      body: `${className}__blockSelection`,
-      show: `${className}__square--show`,
-      selected: `${className}__item--selected`,
-      click: `${className}__click`
-    }
   }
 }

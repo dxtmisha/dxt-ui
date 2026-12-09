@@ -1,8 +1,11 @@
 // ai-none
 
 import { watch } from 'vue'
-import { EventItem, isDomRuntime } from '@dxtmisha/functional-basic'
-import { DesignLifecycleAbstract } from '@dxtmisha/functional'
+import {
+  DesignLifecycleAbstract,
+  EventItem,
+  isDomRuntime
+} from '@dxtmisha/functional'
 
 import type { MotionFlipAction } from './MotionFlipAction'
 import type { MotionFlipElement } from './MotionFlipElement'
@@ -17,6 +20,9 @@ import type { MotionFlipProps } from './props'
  * Отслеживает реактивные изменения `auto`, `disabled` и элемента-контейнера, наблюдает за мутациями `childList`, а также изменением размеров контейнера/окна, и корректно отключается при размонтировании.
  */
 export class MotionFlipObserver extends DesignLifecycleAbstract {
+  /** Whether the initial ResizeObserver notification has already been processed / Было ли уже обработано первичное уведомление ResizeObserver */
+  protected isResizeInitialized = false
+
   /** Mutation observer instance / Экземпляр наблюдателя за мутациями */
   protected observer?: MutationObserver
 
@@ -96,12 +102,34 @@ export class MotionFlipObserver extends DesignLifecycleAbstract {
   }
 
   /**
-   * Mutation event handler for DOM changes.
+   * Container resize observer handler skipping redundant initial mount notifications when container dimensions did not change.
    *
-   * Обработчик событий мутации для изменений DOM.
+   * Обработчик наблюдателя изменения размера контейнера, пропускающий избыточное первичное уведомление при неизменных размерах контейнера.
+   */
+  protected readonly onElementResize = (): void => {
+    if (!this.isResizeInitialized) {
+      this.isResizeInitialized = true
+
+      if (!this.elementManager().hasSizeChanged()) {
+        return
+      }
+    }
+
+    this.onResize()
+  }
+
+  /**
+   * Mutation event handler for DOM changes, ignoring mutations caused by an active manual update callback.
+   *
+   * Обработчик событий мутации для изменений DOM, игнорирующий мутации, вызванные активным ручным колбэком update.
    */
   protected readonly onMutation = (): void => {
     const action = this.action()
+
+    if (action.isUpdate()) {
+      this.takeRecords()
+      return
+    }
 
     if (action.isEnable()) {
       action.go()
@@ -155,9 +183,11 @@ export class MotionFlipObserver extends DesignLifecycleAbstract {
    * @param element observed container HTML element / наблюдаемый HTML-элемент контейнера
    */
   protected startResize(element: HTMLElement): void {
+    this.isResizeInitialized = false
+
     this.registerEventItem(
       'elementResize',
-      () => new EventItem<HTMLElement, Event>(element, 'resize', this.onResize),
+      () => new EventItem<HTMLElement, Event>(element, 'resize', this.onElementResize),
       true
     )
 
@@ -179,6 +209,7 @@ export class MotionFlipObserver extends DesignLifecycleAbstract {
   protected stop(): void {
     this.stopAnimationFrame()
     this.removeEventItem('elementResize', 'windowResize')
+    this.isResizeInitialized = false
 
     if (this.observer) {
       this.observer.disconnect()

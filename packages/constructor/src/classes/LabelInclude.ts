@@ -83,6 +83,16 @@ export class LabelInclude<
   }
 
   /**
+   * Identifier for the element.
+   *
+   * Идентификатор для элемента.
+   * @returns unique identifier / уникальный идентификатор
+   */
+  get id(): string {
+    return this.getProps().labelId || this.elementIdDefault
+  }
+
+  /**
    * Label presence check.
    *
    * Проверка наличия метки.
@@ -103,16 +113,6 @@ export class LabelInclude<
     }
 
     return false
-  }
-
-  /**
-   * Identifier for the element.
-   *
-   * Идентификатор для элемента.
-   * @returns unique identifier / уникальный идентификатор
-   */
-  get id(): string {
-    return this.getProps().labelId || this.elementIdDefault
   }
 
   /**
@@ -148,7 +148,7 @@ export class LabelInclude<
     if (children.length > 0) {
       return [
         render(
-          executeFunctionRef(this.tag) || 'span',
+          executeFunctionRef(this.tag)?.trim() || 'span',
           mergeProps(
             {
               id: this.id,
@@ -259,6 +259,8 @@ export class LabelInclude<
    *
    * Разрешает динамический подсвеченный или замененный текст метки.
    * @returns array with virtual span node / массив с виртуальным узлом span
+   * @warning Renders `labelReplacing.value` via `innerHTML` without sanitization. Callers must ensure untrusted HTML is sanitized beforehand. /
+   * Рендерит `labelReplacing.value` через `innerHTML` без санитизации. Вызывающий код должен предварительно санитизировать недоверенный HTML.
    */
   protected initLabelReplacing(): VNodeArrayChildren {
     if (

@@ -8,15 +8,13 @@ import {
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { TextareaAutosize } from './TextareaAutosize'
 
-import {
-  type TextareaAutosizePropsBasic
-} from './props'
-import {
-  type TextareaAutosizeClasses,
-  type TextareaAutosizeComponents,
-  type TextareaAutosizeEmits,
-  type TextareaAutosizeExpose,
-  type TextareaAutosizeSlots
+import type { TextareaAutosizePropsBasic } from './props'
+import type {
+  TextareaAutosizeClasses,
+  TextareaAutosizeComponents,
+  TextareaAutosizeEmits,
+  TextareaAutosizeExpose,
+  TextareaAutosizeSlots
 } from './types'
 
 /**
@@ -27,6 +25,10 @@ import {
  * Класс рендеринга компонента TextareaAutosize.
  * Создаёт экземпляр оркестратора логики, настраивает классы элементов и рендерит
  * скрытый элемент-клон для расчёта высоты вместе с элементом textarea.
+ * @template COMP Connected components map / Карта подключенных компонентов
+ * @template EXPOSE Exposed API properties and methods / Экспортируемые свойства и методы API
+ * @template CLASSES Generated CSS classes map / Карта сгенерированных CSS-классов
+ * @template P Input properties interface / Интерфейс входных свойств
  */
 export class TextareaAutosizeDesign<
   COMP extends TextareaAutosizeComponents,
@@ -119,18 +121,6 @@ export class TextareaAutosizeDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties / открытые свойства
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      getValue: () => this.item.getValue()
-    } as EXPOSE
-  }
-
-  /**
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
@@ -148,13 +138,15 @@ export class TextareaAutosizeDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns list of styles / список стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed properties / открытые свойства
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {
+      getValue: () => this.item.getValue()
+    } as EXPOSE
   }
 
   /**
@@ -168,5 +160,15 @@ export class TextareaAutosizeDesign<
       this.renderClone(),
       this.renderTextarea()
     ]
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns list of styles / список стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

@@ -100,21 +100,27 @@ describe('ScrollbarInclude', () => {
       expect(vnodes[0]?.children).toBe('Plain text child')
     })
 
-    it('should unwrap RawSlots default slot and fallback empty tag string to div on native fallback', () => {
+    it('should unwrap RawSlots default slot and fallback empty or whitespace tag string to div on native fallback', () => {
       const naming = new DesignName('d1.window')
       const props: ScrollbarPropsInclude = {}
       const include = new ScrollbarInclude(props, naming)
 
-      const vnodes = include.render(
+      const emptyTagVnodes = include.render(
         { default: () => [h('span', 'Slot fallback child')] },
         { id: 'slot-fallback' },
         ''
       )
 
-      expect(vnodes).toHaveLength(1)
-      expect(vnodes[0]?.type).toBe('div')
-      expect(vnodes[0]?.props).toEqual({ id: 'slot-fallback' })
-      expect(Array.isArray(vnodes[0]?.children)).toBe(true)
+      expect(emptyTagVnodes).toHaveLength(1)
+      expect(emptyTagVnodes[0]?.type).toBe('div')
+      expect(emptyTagVnodes[0]?.props).toEqual({ id: 'slot-fallback' })
+      expect(Array.isArray(emptyTagVnodes[0]?.children)).toBe(true)
+
+      const whitespaceTagVnodes = include.render('Whitespace tag fallback', {}, '   ')
+      expect(whitespaceTagVnodes[0]?.type).toBe('div')
+
+      const trimmedTagVnodes = include.render('Trimmed tag fallback', {}, ' nav ')
+      expect(trimmedTagVnodes[0]?.type).toBe('nav')
     })
   })
 })

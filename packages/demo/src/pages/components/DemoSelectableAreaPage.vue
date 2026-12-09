@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import type {
+  DraggableWrapperEventParameters,
+  DraggableWrapperExpose
+} from '@dxtmisha/constructor/DraggableWrapper'
+import type {
   SelectableAreaEventParameters,
   SelectableAreaExpose
 } from '@dxtmisha/constructor/SelectableArea'
@@ -63,6 +67,41 @@ const setSelectedExpose = (): void => {
 
 const setSingleSelectedExpose = (): void => {
   selectableAreaRef.value?.setSelected('item-2')
+}
+
+interface SelectableDraggableItem {
+  value: string
+  label: string
+}
+
+const createInitialDraggableItems = (): SelectableDraggableItem[] => [
+  { value: 'drag-1', label: 'Card 1' },
+  { value: 'drag-2', label: 'Card 2' },
+  { value: 'drag-3', label: 'Card 3' },
+  { value: 'drag-4', label: 'Card 4' },
+  { value: 'drag-5', label: 'Card 5' },
+  { value: 'drag-6', label: 'Card 6' }
+]
+
+const selectedDraggable = ref<string[]>(['drag-1', 'drag-2'])
+const draggableItems = ref<SelectableDraggableItem[]>(createInitialDraggableItems())
+const draggableAreaRef = ref<DraggableWrapperExpose | null>(null)
+const draggableLastMove = ref<string>('No drag reorder yet')
+
+const onPositionDraggable = (parameters: DraggableWrapperEventParameters): void => {
+  onEvent('draggable-position', parameters)
+
+  if (draggableAreaRef.value) {
+    draggableItems.value = draggableAreaRef.value.toNewPosition(draggableItems.value, parameters)
+  }
+
+  draggableLastMove.value = `moved: ${JSON.stringify(parameters.valueSelection)} -> ${String(parameters.valueTo)} (${parameters.before ? 'before' : 'after'})`
+}
+
+const resetDraggableDemo = (): void => {
+  draggableItems.value = createInitialDraggableItems()
+  selectedDraggable.value = ['drag-1', 'drag-2']
+  draggableLastMove.value = 'No drag reorder yet'
 }
 
 const setModelValue = (values: string[]): void => {
@@ -211,6 +250,51 @@ const setModelValue = (values: string[]): void => {
         <DemoValue label="Event Name" :value="eventName"/>
         <DemoValue label="Event Detail" :value="eventDetail"/>
         <DemoValue label="Selected Model" :value="selectedEvents"/>
+      </D1Group>
+
+      <D1Group label="Integration with DraggableWrapper (Multi-Select + Random Drag Reorder)">
+        <DemoFlex align="center">
+          <D1Button label="Reset Cards" outline @click="resetDraggableDemo"/>
+        </DemoFlex>
+        <D1SelectableArea
+          v-model:selected="selectedDraggable"
+          data-testid="selectable-draggable-area"
+        >
+          <template #default="{ className: selectableClass, classClick: selectableClick, classSelection, onClick: onSelectableClick }">
+            <D1DraggableWrapper
+              ref="draggableAreaRef"
+              :delay="0"
+              @position="onPositionDraggable"
+            >
+              <template #default="{ className: draggableClass, classClick: draggableClick, classPosition, classSelected }">
+                <DemoFlex>
+                  <DemoBox
+                    v-for="item in draggableItems"
+                    :key="item.value"
+                    center
+                    size="sm"
+                    :class="[
+                      selectableClass,
+                      selectableClick,
+                      selectedDraggable.includes(item.value) ? classSelection : undefined,
+                      draggableClass,
+                      draggableClick,
+                      classPosition,
+                      selectedDraggable.includes(item.value) ? classSelected : undefined
+                    ]"
+                    :data-value="item.value"
+                    @click="onSelectableClick"
+                  >
+                    {{ item.label }}
+                  </DemoBox>
+                </DemoFlex>
+              </template>
+            </D1DraggableWrapper>
+          </template>
+        </D1SelectableArea>
+        <DemoValue label="Draggable Selected" :value="selectedDraggable"/>
+        <DemoValue label="Draggable Order" :value="draggableItems.map(item => item.label).join(', ')"/>
+        <DemoValue label="Last Reorder" :value="draggableLastMove"/>
       </D1Group>
 
       <D1Group label="Boundary Values, Empty Area, Special data-value, Narrow Container & Lifecycle">

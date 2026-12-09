@@ -1,8 +1,13 @@
 // ai-none
 
-import { type Ref } from 'vue'
-import { createElement, type DesignName } from '@dxtmisha/functional'
-import type { ImageCoordinator } from '@dxtmisha/functional-basic'
+import type { Ref } from 'vue'
+import {
+  createElement,
+  type DesignName,
+  type ImageCoordinator,
+  isDomRuntime,
+  isFunction
+} from '@dxtmisha/functional'
 
 import type { RippleProps } from './props'
 
@@ -35,7 +40,7 @@ export class RippleItem {
    * @param naming component naming helper / помощник именования компонента
    */
   constructor(
-    protected readonly props: RippleProps,
+    protected readonly props: Readonly<RippleProps>,
     protected readonly element: Ref<HTMLSpanElement | undefined>,
     protected readonly naming: DesignName
   ) {
@@ -52,7 +57,7 @@ export class RippleItem {
    * Добавление нового элемента волны по указанным координатам или по центру, если они не указаны.
    * @param coordinator layout coordinates / координаты макета
    */
-  add(coordinator?: ImageCoordinator): void {
+  add(coordinator?: Readonly<ImageCoordinator>): void {
     if (this.props.disabled) {
       return
     }
@@ -61,7 +66,7 @@ export class RippleItem {
 
     if (
       element
-      && getComputedStyle(element).display !== 'none'
+      && this.isVisible(element)
     ) {
       const x = coordinator?.x ?? element.offsetWidth / 2
       const y = coordinator?.y ?? element.offsetHeight / 2
@@ -84,5 +89,39 @@ export class RippleItem {
    */
   addCenter(): void {
     this.add()
+  }
+
+  /**
+   * Checks whether the ripple container and its ancestors are visible in layout.
+   * Uses native `checkVisibility()` when connected in the browser and falls back to walking ancestor `display` styles.
+   *
+   * Проверяет, видимы ли контейнер волны и его предки в раскладке.
+   * Использует нативный `checkVisibility()` для подключённых элементов в браузере и фолбэк с обходом `display` предков.
+   * @param element ripple container element / элемент контейнера волны
+   * @returns true if the element can display ripple waves / true, если элемент может отображать волны
+   */
+  protected isVisible(element: HTMLSpanElement): boolean {
+    if (!isDomRuntime()) {
+      return false
+    }
+
+    if (
+      element.isConnected
+      && isFunction(element.checkVisibility)
+    ) {
+      return element.checkVisibility()
+    }
+
+    let currentElement: HTMLElement | null = element
+
+    while (currentElement) {
+      if (getComputedStyle(currentElement).display === 'none') {
+        return false
+      }
+
+      currentElement = currentElement.parentElement
+    }
+
+    return true
   }
 }

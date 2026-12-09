@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed, createApp, defineComponent, h, nextTick, reactive, type VNodeChild } from 'vue'
 import type { ConstrBind, ConstrClassObject, ConstrExpose } from '@dxtmisha/functional'
 
@@ -15,6 +15,7 @@ const cleanups: Array<() => void> = []
 
 afterEach(() => {
   cleanups.splice(0).reverse().forEach(cleanup => cleanup())
+  vi.restoreAllMocks()
 })
 
 /**
@@ -83,7 +84,15 @@ function mountDesign(
   const container = document.createElement('div')
   const app = createApp({
     setup() {
-      return () => h(Component, { id: 'design-root', class: 'caller-class' }, slot ? { default: slot } : undefined)
+      return () => h(
+        Component,
+        {
+          id: 'design-root',
+          class: 'caller-class',
+          style: { marginTop: '8px' }
+        },
+        slot ? { default: slot } : undefined
+      )
     }
   })
   app.mount(container)
@@ -101,6 +110,7 @@ describe('SkeletonDesign (isolated design class)', () => {
     expect(root.classList.contains('caller-class')).toBe(true)
     expect(root.getAttribute('data-logic-active')).toBe('true')
     expect(root.style.getPropertyValue('--test-opacity')).toBe('1')
+    expect(root.style.marginTop).toBe('8px')
   })
 
   it('updates design bindings, classes, and styles while preserving the root element', async () => {
@@ -142,5 +152,33 @@ describe('SkeletonDesign (isolated design class)', () => {
     const { root } = mountDesign({})
     expect(root.childNodes).toHaveLength(0)
     expect(root.getAttribute('data-logic-active')).toBe('false')
+  })
+
+  it('uses the default Skeleton logic constructor when options and ItemConstructor are omitted', () => {
+    let exposed!: ConstrExpose<HTMLDivElement, SkeletonExpose>
+    const Component = defineComponent({
+      setup() {
+        const design = new SkeletonDesign<SkeletonComponents, SkeletonExpose, SkeletonClasses, SkeletonProps>(
+          'd1.skeleton',
+          reactive<SkeletonProps>({ active: true, invisible: true })
+        )
+        exposed = design.expose()
+        return design.render()
+      }
+    })
+    const container = document.createElement('div')
+    const app = createApp(Component)
+    app.mount(container)
+    cleanups.push(() => app.unmount())
+
+    const root = container.firstElementChild as HTMLDivElement
+    expect(root.tagName).toBe('DIV')
+    expect(root.getAttribute('aria-busy')).toBe('true')
+    expect(root.hasAttribute('inert')).toBe(true)
+    expect(root.classList.contains('d1-skeleton--active')).toBe(true)
+    expect(root.classList.contains('d1-skeleton--visible')).toBe(true)
+    expect(root.classList.contains('d1-skeleton--invisible')).toBe(true)
+    expect(exposed.elementHtml?.value).toBe(root)
+    expect(exposed.isActive()).toBe(true)
   })
 })

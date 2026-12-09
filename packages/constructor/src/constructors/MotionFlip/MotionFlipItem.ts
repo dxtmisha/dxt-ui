@@ -2,32 +2,29 @@
 
 import type {
   MotionFlipElementOrigin,
-  MotionFlipElementSizeRect
+  MotionFlipElementSizeRect,
+  MotionFlipStyleProperties
 } from './basicTypes'
 import type { MotionFlipElement } from './MotionFlipElement'
 
 /**
- * List of system CSS property suffixes applied to FLIP items.
+ * Minimum pixel delta required to animate a FLIP item rather than leaving it stationary.
  *
- * Список суффиксов системных CSS-свойств, применяемых к элементам FLIP.
+ * Минимальная дельта в пикселях, необходимая для анимации FLIP-элемента вместо оставления его неподвижным.
  */
-const MOTION_FLIP_STYLE_PROPERTIES = [
-  'top',
-  'left',
-  'width',
-  'width-to',
-  'height',
-  'height-to'
-] as const
+const MOTION_FLIP_DELTA_THRESHOLD = 0.5
 
 /**
  * Class for managing individual FLIP item elements.
- * Calculates bounding rectangles and manages system CSS properties for smooth transition.
+ * Calculates container-relative bounding rectangles and manages system CSS properties only for items whose geometry actually changed.
  *
  * Класс для управления отдельными элементами FLIP.
- * Вычисляет прямоугольники размеров и управляет системными CSS-свойствами для плавного перехода.
+ * Вычисляет прямоугольники относительно контейнера и управляет системными CSS-свойствами только для элементов с реально изменившейся геометрией.
  */
 export class MotionFlipItem {
+  /** Flag indicating whether FLIP styles and sub-class are currently applied to the element / Флаг применения FLIP-стилей и подкласса к элементу */
+  protected isUpdated = false
+
   /** Original element size and position rectangle / Исходный прямоугольник размера и положения элемента */
   protected original?: MotionFlipElementSizeRect
 
@@ -42,6 +39,27 @@ export class MotionFlipItem {
     protected readonly element: HTMLElement,
     protected readonly elementManager: () => MotionFlipElement
   ) { }
+
+  /**
+   * Checks whether FLIP styles and sub-class are currently applied to this item.
+   *
+   * Проверяет, применены ли сейчас FLIP-стили и подкласс к этому элементу.
+   * @returns true if FLIP animation styles are active on the element / true, если FLIP-стили активны на элементе
+   */
+  isActive(): boolean {
+    return this.isUpdated
+  }
+
+  /**
+   * Checks whether the wrapped element is still a direct child of the given container.
+   *
+   * Проверяет, является ли оборачиваемый элемент прямым потомком указанного контейнера.
+   * @param container container HTML element / HTML-элемент контейнера
+   * @returns true if element is attached to container / true, если элемент прикреплён к контейнеру
+   */
+  isAttached(container?: HTMLElement): boolean {
+    return Boolean(container && this.element.parentElement === container)
+  }
 
   /**
    * Checks if target element matches this item HTML element.
@@ -85,42 +103,76 @@ export class MotionFlipItem {
   }
 
   /**
-   * Updates CSS position and size variables for the item element based on original rectangle.
+   * Updates CSS position and size variables for the item element when its position or dimensions changed beyond the subpixel threshold.
    *
-   * Обновляет переменные CSS положения и размера для элемента на основе исходного прямоугольника.
+   * Обновляет CSS-переменные положения и размера элемента, если его позиция или размеры изменились сверх субпиксельного порога.
    * @param currentRectangle pre-calculated current rectangle / предварительно вычисленный текущий прямоугольник
    * @returns current instance / текущий экземпляр
    */
   update(currentRectangle?: MotionFlipElementSizeRect): this {
     if (this.original) {
       const rectangle = currentRectangle ?? this.getRelativeRectangle()
-      const className = this.elementManager().getClassName()
+      const deltaTop = this.original.top - rectangle.top
+      const deltaLeft = this.original.left - rectangle.left
+      const deltaWidth = this.original.width - rectangle.width
+      const deltaHeight = this.original.height - rectangle.height
+      const hasLayoutSize = (
+        this.original.width > 0
+        || this.original.height > 0
+        || rectangle.width > 0
+        || rectangle.height > 0
+      )
 
-      this
-        .setStyle('top', this.original.top - rectangle.top, className)
-        .setStyle('left', this.original.left - rectangle.left, className)
-        .setStyle('width', rectangle.width, className)
-        .setStyle('width-to', this.original.width, className)
-        .setStyle('height', rectangle.height, className)
-        .setStyle('height-to', this.original.height, className)
-        .addClass(className)
+      if (
+        hasLayoutSize
+        && Math.abs(deltaTop) < MOTION_FLIP_DELTA_THRESHOLD
+        && Math.abs(deltaLeft) < MOTION_FLIP_DELTA_THRESHOLD
+        && Math.abs(deltaWidth) < MOTION_FLIP_DELTA_THRESHOLD
+        && Math.abs(deltaHeight) < MOTION_FLIP_DELTA_THRESHOLD
+      ) {
+        if (this.isUpdated) {
+          this.reset()
+        }
+
+        return this
+      }
+
+      const manager = this.elementManager()
+      const properties = manager.getStyleProperties()
+      const style = this.element.style
+
+      style.setProperty(properties.top, `${deltaTop}px`)
+      style.setProperty(properties.left, `${deltaLeft}px`)
+      style.setProperty(properties.width, `${rectangle.width}px`)
+      style.setProperty(properties.widthTo, `${this.original.width}px`)
+      style.setProperty(properties.height, `${rectangle.height}px`)
+      style.setProperty(properties.heightTo, `${this.original.height}px`)
+
+      this.element.classList.add(manager.getClassItem())
+      this.isUpdated = true
     }
 
     return this
   }
 
   /**
-   * Removes item sub-class and resets system CSS properties on the element.
+   * Removes item sub-class and resets system CSS properties on the element when active.
    *
-   * Удаляет подкласс элемента и сбрасывает системные CSS-свойства с элемента.
+   * Удаляет подкласс элемента и сбрасывает системные CSS-свойства с элемента, если они были применены.
    * @returns current instance / текущий экземпляр
    */
   reset(): this {
-    const className = this.elementManager().getClassName()
+    if (!this.isUpdated) {
+      return this
+    }
+
+    const manager = this.elementManager()
+
+    this.isUpdated = false
+    this.resetStyle(manager.getStyleProperties())
+    this.element.classList.remove(manager.getClassItem())
 
     return this
-      .resetStyle(className)
-      .removeClass(className)
   }
 
   /**
@@ -137,91 +189,19 @@ export class MotionFlipItem {
   }
 
   /**
-   * Returns item sub-class name.
-   *
-   * Возвращает название подкласса элемента.
-   * @param className optional resolved base class name / необязательное вычисленное базовое имя класса
-   * @returns item class name string / строка названия класса элемента
-   */
-  protected getItemClassName(
-    className: string = this.elementManager().getClassName()
-  ): string {
-    return `${className}__item`
-  }
-
-  /**
-   * Sets a custom CSS property on the item element.
-   *
-   * Устанавливает кастомное CSS-свойство для элемента.
-   * @param name property name / название свойства
-   * @param value property numeric value / числовое значение свойства
-   * @param className optional resolved base class name / необязательное вычисленное базовое имя класса
-   * @returns current instance / текущий экземпляр
-   */
-  protected setStyle(
-    name: string,
-    value: number,
-    className: string = this.elementManager().getClassName()
-  ): this {
-    this.element.style.setProperty(`--${className}-sys-${name}`, `${value}px`)
-    return this
-  }
-
-  /**
-   * Adds item sub-class to the element.
-   *
-   * Добавляет подкласс элемента на элемент.
-   * @param className optional resolved base class name / необязательное вычисленное базовое имя класса
-   * @returns current instance / текущий экземпляр
-   */
-  protected addClass(
-    className: string = this.elementManager().getClassName()
-  ): this {
-    this.element.classList.add(this.getItemClassName(className))
-    return this
-  }
-
-  /**
-   * Removes item sub-class from the element.
-   *
-   * Удаляет подкласс элемента с элемента.
-   * @param className optional resolved base class name / необязательное вычисленное базовое имя класса
-   * @returns current instance / текущий экземпляр
-   */
-  protected removeClass(
-    className: string = this.elementManager().getClassName()
-  ): this {
-    this.element.classList.remove(this.getItemClassName(className))
-    return this
-  }
-
-  /**
-   * Removes a custom CSS property from the item element.
-   *
-   * Удаляет кастомное CSS-свойство с элемента.
-   * @param name property name / название свойства
-   * @param className optional resolved base class name / необязательное вычисленное базовое имя класса
-   * @returns current instance / текущий экземпляр
-   */
-  protected removeStyle(
-    name: string,
-    className: string = this.elementManager().getClassName()
-  ): this {
-    this.element.style.removeProperty(`--${className}-sys-${name}`)
-    return this
-  }
-
-  /**
    * Resets system CSS properties on the item element.
    *
    * Сбрасывает системные CSS-свойства с элемента.
-   * @param className optional resolved base class name / необязательное вычисленное базовое имя класса
-   * @returns current instance / текущий экземпляр
+   * @param properties cached CSS custom property names / кэшированные имена CSS-переменных
    */
-  protected resetStyle(
-    className: string = this.elementManager().getClassName()
-  ): this {
-    MOTION_FLIP_STYLE_PROPERTIES.forEach(name => this.removeStyle(name, className))
-    return this
+  protected resetStyle(properties: MotionFlipStyleProperties): void {
+    const style = this.element.style
+
+    style.removeProperty(properties.top)
+    style.removeProperty(properties.left)
+    style.removeProperty(properties.width)
+    style.removeProperty(properties.widthTo)
+    style.removeProperty(properties.height)
+    style.removeProperty(properties.heightTo)
   }
 }

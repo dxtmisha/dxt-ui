@@ -33,10 +33,10 @@ Khởi tạo lớp trợ giúp nhãn với thuộc tính phản hồi hoặc hà
 - `classesExtra?: ConstrClass` — Các lớp CSS bổ sung áp dụng cho phần tử nhãn.
 - `slots?: LabelSlots | LabelAlternativeSlots` — Đối tượng slot Vue tùy chọn chứa `default` hoặc `label`.
 - `elementsExtra?: () => VNode[]` — Hàm gọi lại tùy chọn trả về các VNode bổ sung chèn sau nội dung slot.
-- `labelReplacing?: Ref<string | number | undefined>` — Tham chiếu phản hồi thay thế `props.label` khi có giá trị.
+- `labelReplacing?: Ref<string | number | undefined>` — Tham chiếu phản hồi thay thế `props.label` khi có giá trị (kết xuất qua `innerHTML`; cần làm sạch dữ liệu đầu vào không tin cậy trước khi truyền).
 - `alternativeSlots?: boolean` — Cờ chuyển tra cứu slot từ `default` sang `label`.
 - `skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>` — Thực thể hoặc hàm lấy skeleton tùy chọn cho trạng thái tải.
-- `tag?: RefOrNormalOrFunction<string | undefined>` — Thẻ HTML, `Ref` hoặc hàm getter cho phần tử bao bọc (mặc định là `'span'`).
+- `tag?: RefOrNormalOrFunction<string | undefined>` — Thẻ HTML, `Ref` hoặc hàm getter cho phần tử bao bọc (mặc định là `'span'` khi bỏ trống hoặc chỉ chứa khoảng trắng).
 - `ignoreLabelIfSlot?: boolean` — Cờ bỏ qua `props.label` và `labelReplacing` khi slot đang hoạt động được cung cấp.
 
 **Trả về:** `LabelInclude<Props>` — Thực thể trợ giúp nhãn đã khởi tạo.
@@ -60,8 +60,8 @@ const label = new LabelInclude(
 
 ### Thuộc tính công khai
 
-- `get is(): boolean` — Trả về `true` nếu có hàm slot đang hoạt động, `props.label` có giá trị (bao gồm `0`) hoặc `labelReplacing?.value` có giá trị.
 - `get id(): string` — Trả về `this.getProps().labelId` hoặc giá trị dự phòng `elementIdDefault` theo từng thực thể.
+- `get is(): boolean` — Trả về `true` nếu có hàm slot đang hoạt động, `props.label` có giá trị (bao gồm `0`) hoặc `labelReplacing?.value` có giá trị.
 
 ### Kết xuất
 

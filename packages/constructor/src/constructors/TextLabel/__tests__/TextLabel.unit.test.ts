@@ -71,6 +71,10 @@ describe('TextLabel (isolated class)', () => {
       props.tag = undefined
       const fallbackNodes = instance.callInstance('label', item => item.render(), [])
       expect(fallbackNodes[0]?.type).toBe('span')
+
+      props.tag = '   '
+      const whitespaceTagNodes = instance.callInstance('label', item => item.render(), [])
+      expect(whitespaceTagNodes[0]?.type).toBe('span')
     })
 
     it('should support dependency injection overrides via constructors parameter', () => {
@@ -188,6 +192,23 @@ describe('TextLabel (isolated class)', () => {
       expect(mountedInstance?.isMounted.value).toBe(true)
       expect(standalone.isMounted.value).toBe(false)
       expect(warnSpy).not.toHaveBeenCalled()
+    })
+
+    it('should safely return fallback output when instantiated outside an active effectScope', () => {
+      const instance = new TextLabel(
+        reactive<TextLabelProps>({ label: 'Detached' }),
+        ref<HTMLElement | undefined>(undefined),
+        new DesignName('d1.textLabel'),
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        false
+      )
+
+      expect(instance.hasInstance('label')).toBe(false)
+      expect(instance.callInstance('label', item => item.render(), [])).toEqual([])
+      expect(instance.hasInstance('label')).toBe(false)
     })
   })
 })

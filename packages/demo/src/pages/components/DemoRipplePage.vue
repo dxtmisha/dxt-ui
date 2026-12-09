@@ -140,11 +140,11 @@ const triggerHiddenProgrammatic = (): void => {
 
       <D1Group label="Palette Inheritance & Companion Integration">
         <DemoFlex align="center">
-          <DemoBox size="md" center class="demo-ripple-page__interactive demo-ripple-page__palette-surface d1-palette--red">
+          <DemoBox size="md" center class="demo-ripple-page__interactive demo-ripple-page__palette-surface d1-palette d1-palette--red">
             <D1Ripple/>
             <span>Red Surface</span>
           </DemoBox>
-          <DemoBox size="md" center class="demo-ripple-page__interactive demo-ripple-page__palette-surface d1-palette--blue">
+          <DemoBox size="md" center class="demo-ripple-page__interactive demo-ripple-page__palette-surface d1-palette d1-palette--blue">
             <D1Ripple/>
             <span>Blue Surface</span>
           </DemoBox>
@@ -230,8 +230,10 @@ const triggerHiddenProgrammatic = (): void => {
 
   &__palette-surface {
     --sys-color: #{ui.v('?sys.palette.onPrimary')};
-    @include ui.backgroundColor(ui.v('?sys.palette.primary'), 1);
-    color: ui.v('?sys.palette.onPrimary');
+    @include ui.backgroundOpacity(1);
+    @include ui.backgroundColor('init');
+    @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+    @include ui.color(#{var(--d1-sys-palette-onPrimary)});
   }
 
   &__a11y-button {

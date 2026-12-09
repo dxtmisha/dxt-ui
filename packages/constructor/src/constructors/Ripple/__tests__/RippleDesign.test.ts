@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { computed, createApp, createSSRApp, defineComponent, h, nextTick, reactive } from 'vue'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { computed, createApp, createSSRApp, defineComponent, h, nextTick, reactive, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import type { ConstrClasses } from '@dxtmisha/functional'
+import type { ConstrClasses, ConstrExpose, ConstrStyles } from '@dxtmisha/functional'
 
 import { Ripple } from '../Ripple'
 import { RippleDesign } from '../RippleDesign'
@@ -50,6 +50,155 @@ describe('RippleDesign', () => {
       const wave = root?.querySelector<HTMLElement>('.d1-ripple__item')
       expect(wave?.style.getPropertyValue('--d1-ripple-sys-x')).toBe('4px')
       expect(wave?.style.getPropertyValue('--d1-ripple-sys-y')).toBe('8px')
+    } finally {
+      app.unmount()
+      host.remove()
+    }
+  })
+
+  it('exposes typed API with elementHtml ref and handles zero or omitted coordinates', () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    let exposed!: ConstrExpose<HTMLSpanElement, RippleExpose>
+    const component = defineComponent({
+      setup() {
+        const design = new RippleDesign<RippleComponents, RippleExpose, RippleClasses, RippleProps>(
+          'd1.ripple',
+          {}
+        )
+        exposed = design.expose()
+        expectTypeOf(exposed).toEqualTypeOf<ConstrExpose<HTMLSpanElement, RippleExpose>>()
+        return design.render()
+      }
+    })
+    const app = createApp(component)
+
+    try {
+      app.mount(host)
+      const root = host.querySelector('span')
+      expect(exposed.elementHtml?.value).toBe(root)
+
+      if (root) {
+        Object.defineProperty(root, 'offsetWidth', { value: 100, configurable: true })
+        Object.defineProperty(root, 'offsetHeight', { value: 40, configurable: true })
+      }
+
+      exposed.add({ x: 0, y: 0 })
+      const zeroWave = root?.children[0] as HTMLElement | undefined
+      expect(zeroWave?.classList.contains('d1-ripple__item')).toBe(true)
+      expect(zeroWave?.style.getPropertyValue('--d1-ripple-sys-x')).toBe('0px')
+      expect(zeroWave?.style.getPropertyValue('--d1-ripple-sys-y')).toBe('0px')
+
+      exposed.add()
+      const centerWave = root?.children[1] as HTMLElement | undefined
+      expect(centerWave?.classList.contains('d1-ripple__item')).toBe(true)
+      expect(centerWave?.style.getPropertyValue('--d1-ripple-sys-x')).toBe('50px')
+      expect(centerWave?.style.getPropertyValue('--d1-ripple-sys-y')).toBe('20px')
+    } finally {
+      app.unmount()
+      host.remove()
+    }
+
+    expect(exposed.elementHtml?.value).toBeNull()
+  })
+
+  it('merges reactive classes and styles and preserves active wave elements across re-renders', async () => {
+    const opacity = ref('0.2')
+    const active = ref(false)
+    let exposed!: ConstrExpose<HTMLSpanElement, RippleExpose>
+    const component = defineComponent({
+      inheritAttrs: false,
+      setup() {
+        const design = new RippleDesign<RippleComponents, RippleExpose, RippleClasses, RippleProps>(
+          'd1.ripple',
+          {},
+          {
+            classes: computed<ConstrClasses>(() => ({
+              main: {
+                'd1-ripple': true,
+                'd1-ripple--active': active.value
+              }
+            })),
+            styles: computed<ConstrStyles>(() => ({
+              '--d1-ripple-background-opacity': opacity.value
+            }))
+          }
+        )
+        exposed = design.expose()
+        return design.render()
+      }
+    })
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const app = createApp(defineComponent({
+      setup: () => () => h(component, {
+        class: 'external-ripple',
+        style: { pointerEvents: 'auto' }
+      })
+    }))
+
+    try {
+      app.mount(host)
+      const root = host.querySelector<HTMLSpanElement>('span')
+      expect(root?.classList.contains('d1-ripple')).toBe(true)
+      expect(root?.classList.contains('external-ripple')).toBe(true)
+      expect(root?.style.getPropertyValue('--d1-ripple-background-opacity')).toBe('0.2')
+      expect(root?.style.pointerEvents).toBe('auto')
+
+      exposed.addCenter()
+      const wave = root?.querySelector('.d1-ripple__item')
+      expect(wave).not.toBeNull()
+
+      active.value = true
+      opacity.value = '0.4'
+      await nextTick()
+
+      expect(root?.classList.contains('d1-ripple--active')).toBe(true)
+      expect(root?.style.getPropertyValue('--d1-ripple-background-opacity')).toBe('0.4')
+      expect(root?.querySelector('.d1-ripple__item')).toBe(wave)
+    } finally {
+      app.unmount()
+      host.remove()
+    }
+  })
+
+  it('isolates state and wave namespaces across multiple instances', () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    let firstExposed!: ConstrExpose<HTMLSpanElement, RippleExpose>
+    let secondExposed!: ConstrExpose<HTMLSpanElement, RippleExpose>
+
+    const firstComponent = defineComponent({
+      setup() {
+        const design = new RippleDesign<RippleComponents, RippleExpose, RippleClasses, RippleProps>(
+          'd1.ripple',
+          { disabled: false }
+        )
+        firstExposed = design.expose()
+        return design.render()
+      }
+    })
+    const secondComponent = defineComponent({
+      setup() {
+        const design = new RippleDesign<RippleComponents, RippleExpose, RippleClasses, RippleProps>(
+          'd2.ripple',
+          { disabled: true }
+        )
+        secondExposed = design.expose()
+        return design.render()
+      }
+    })
+    const app = createApp(defineComponent({
+      setup: () => () => h('div', [h(firstComponent), h(secondComponent)])
+    }))
+
+    try {
+      app.mount(host)
+      firstExposed.addCenter()
+      secondExposed.addCenter()
+
+      expect(firstExposed.elementHtml?.value?.querySelectorAll('.d1-ripple__item')).toHaveLength(1)
+      expect(secondExposed.elementHtml?.value?.children).toHaveLength(0)
     } finally {
       app.unmount()
       host.remove()

@@ -6,20 +6,28 @@
   &__square {
     visibility: hidden;
     position: absolute;
-    top: ui.v('??sys-square-y');
-    left: ui.v('??sys-square-x');
+    top: 0;
+    left: 0;
     z-index: 8;
 
-    width: ui.v('??sys-square-width');
-    height: ui.v('??sys-square-height');
+    width: 0;
+    height: 0;
 
     opacity: 0;
-    transition-property: opacity, visibility;
-    transition-duration: ui.v('d.sys.transitionDuration.standard');
+    pointer-events: none;
+    transition-property: opacity, visibility, top, left, width, height;
+    transition-duration: ui.v('d.sys.transitionDuration.standard'), 0s, 0s, 0s, 0s, 0s;
+    transition-delay: 0s, ui.v('d.sys.transitionDuration.standard'), ui.v('d.sys.transitionDuration.standard'), ui.v('d.sys.transitionDuration.standard'), ui.v('d.sys.transitionDuration.standard'), ui.v('d.sys.transitionDuration.standard');
     transition-timing-function: ui.v('d.sys.transitionFunction.standard');
 
     &--show {
       visibility: visible;
+      top: ui.v('??sys-square-y');
+      left: ui.v('??sys-square-x');
+
+      width: ui.v('??sys-square-width');
+      height: ui.v('??sys-square-height');
+
       opacity: 1;
       transition-property: none;
     }

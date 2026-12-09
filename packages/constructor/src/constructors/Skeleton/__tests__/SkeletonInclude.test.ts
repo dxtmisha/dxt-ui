@@ -24,17 +24,30 @@ const mountedCleanups: Array<() => void> = []
 
 afterEach(() => {
   mountedCleanups.splice(0).reverse().forEach(unmount => unmount())
+  vi.restoreAllMocks()
   vi.useRealTimers()
 })
 
 describe('SkeletonInclude (isolated class)', () => {
   describe('Standard functional requirements (Happy path)', () => {
-    it('should resolve classesSkeleton by design prefix', () => {
-      const props = reactive<SkeletonPropsInclude>({})
+    it('should evaluate static SkeletonInclude.is across omitted, false, and true props', () => {
+      expect(SkeletonInclude.is()).toBe(false)
+      expect(SkeletonInclude.is({})).toBe(false)
+      expect(SkeletonInclude.is({ isSkeleton: false })).toBe(false)
+      expect(SkeletonInclude.is({ isSkeleton: true })).toBe(true)
+    })
+
+    it('should resolve classesSkeleton by design prefix and accept readonly class lists', () => {
+      const props = reactive<SkeletonPropsInclude>({ isSkeleton: true })
       const naming = new DesignName('d1.button')
-      const include = new SkeletonInclude(props, naming)
+      const readonlyClasses = ['classText', 'classBackground'] as const
+      const include = new SkeletonInclude(props, naming, readonlyClasses)
 
       expect(include.classesSkeleton).toEqual(Skeleton.getClassesListByDesign('d1'))
+      expect(include.classes).toEqual({
+        'd1-skeleton__text': true,
+        'd1-skeleton__background': true
+      })
     })
 
     it('should return binds reflecting isSkeleton prop', () => {

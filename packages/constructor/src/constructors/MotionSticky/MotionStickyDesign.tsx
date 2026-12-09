@@ -7,21 +7,25 @@ import {
 
 import { MotionSticky } from './MotionSticky'
 
-import {
-  type MotionStickyPropsBasic
-} from './props'
-import {
-  type MotionStickyClasses,
-  type MotionStickyComponents,
-  type MotionStickyEmits,
-  type MotionStickyExpose,
-  type MotionStickySlots
+import type { MotionStickyPropsBasic } from './props'
+import type {
+  MotionStickyClasses,
+  MotionStickyComponents,
+  MotionStickyEmits,
+  MotionStickyExpose,
+  MotionStickySlots
 } from './types'
 
 /**
- * Design constructor class for sticky element.
+ * Design constructor class for the MotionSticky component.
+ * Integrates the sticky positioning orchestrator (`MotionSticky`) with Vue rendering, dynamic host tags, classes, styles, and exposed element references.
  *
- * Дизайн-компонент липкого элемента.
+ * Конструктор дизайна для компонента MotionSticky.
+ * Интегрирует оркестратор липкого позиционирования (`MotionSticky`) с рендерингом Vue, динамическим корневым тегом, классами, стилями и экспортируемой ссылкой на элемент.
+ * @template COMP Connected components map / Карта подключенных компонентов
+ * @template EXPOSE Exposed API properties and methods / Экспортируемые свойства и методы API
+ * @template CLASSES Generated CSS classes map / Карта сгенерированных CSS-классов
+ * @template P Input properties interface / Интерфейс входных свойств
  */
 export class MotionStickyDesign<
   COMP extends MotionStickyComponents,
@@ -72,16 +76,6 @@ export class MotionStickyDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns object with exposed properties / объект с открытыми свойствами
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
@@ -98,13 +92,13 @@ export class MotionStickyDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns list of styles / список стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns object with exposed properties / объект с открытыми свойствами
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {} as EXPOSE
   }
 
   /**
@@ -126,5 +120,15 @@ export class MotionStickyDesign<
       ),
       this.initSlot('default')
     )
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns list of styles / список стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

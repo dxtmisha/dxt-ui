@@ -1,8 +1,10 @@
 // ai-none
 
 import { ref, watch } from 'vue'
-import { DesignLifecycleAbstract } from '@dxtmisha/functional'
-import { toArray } from '@dxtmisha/functional-basic'
+import {
+  DesignLifecycleAbstract,
+  toArray
+} from '@dxtmisha/functional'
 
 import type { SelectableAreaClassesData } from './SelectableAreaClassesData'
 
@@ -35,42 +37,6 @@ export class SelectableAreaItem extends DesignLifecycleAbstract {
 
   /** Reference to the currently selected values / Ссылка на текущие выбранные значения */
   readonly item = ref<string[]>([])
-
-  /**
-   * Registers reactive watchers and synchronizes initial selection classes on mount.
-   *
-   * Регистрирует реактивные наблюдатели и синхронизирует начальные классы выбора при монтировании.
-   */
-  override readonly onMounted = (): void => {
-    this.stopWatch()
-    this.updateSelection()
-
-    this.registerWatch(
-      watch(
-        () => [this.props.selected, this.props.modelSelected],
-        () => {
-          this.updateItemByProps()
-          this.updateSelection()
-        },
-        { deep: true }
-      ),
-      watch(
-        this.item,
-        () => this.updateSelection(),
-        { deep: true }
-      )
-    )
-  }
-
-  /**
-   * Stops reactive watchers and releases cached DOM references on unmount.
-   *
-   * Останавливает реактивные наблюдатели и освобождает кэшированные ссылки на DOM при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch()
-    this.lastSelection = undefined
-  }
 
   /**
    * Returns current selected values.
@@ -120,6 +86,42 @@ export class SelectableAreaItem extends DesignLifecycleAbstract {
   }
 
   /**
+   * Registers reactive watchers and synchronizes initial selection classes on mount.
+   *
+   * Регистрирует реактивные наблюдатели и синхронизирует начальные классы выбора при монтировании.
+   */
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.updateSelection()
+
+    this.registerWatch(
+      watch(
+        () => [this.props.selected, this.props.modelSelected],
+        () => {
+          this.updateItemByProps()
+          this.updateSelection()
+        },
+        { deep: true }
+      ),
+      watch(
+        this.item,
+        () => this.updateSelection(),
+        { deep: true }
+      )
+    )
+  }
+
+  /**
+   * Stops reactive watchers and releases cached DOM references on unmount.
+   *
+   * Останавливает реактивные наблюдатели и освобождает кэшированные ссылки на DOM при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.stopWatch()
+    this.lastSelection = undefined
+  }
+
+  /**
    * Normal click selection (selects single item).
    *
    * Обычный выбор кликом (выбирает один элемент).
@@ -165,9 +167,11 @@ export class SelectableAreaItem extends DesignLifecycleAbstract {
    * @returns current instance / текущий экземпляр класса
    */
   selectionByShift(value: string): this {
+    const targetValue = String(value)
+
     if (
       this.lastSelection
-      && this.lastSelection.dataset?.value !== String(value)
+      && this.lastSelection.dataset.value !== targetValue
     ) {
       const items = this.classes().findItems()
 
@@ -178,9 +182,11 @@ export class SelectableAreaItem extends DesignLifecycleAbstract {
         let end = false
 
         for (const item of items) {
+          const itemValue = item.dataset.value
+
           if (
             item === this.lastSelection
-            || item.dataset?.value === String(value)
+            || itemValue === targetValue
           ) {
             if (start) {
               end = true
@@ -191,9 +197,9 @@ export class SelectableAreaItem extends DesignLifecycleAbstract {
 
           if (
             start
-            && item.dataset?.value !== undefined
+            && itemValue !== undefined
           ) {
-            newValue.push(item.dataset.value)
+            newValue.push(itemValue)
           }
 
           if (end) {
@@ -222,12 +228,13 @@ export class SelectableAreaItem extends DesignLifecycleAbstract {
    */
   protected isSameSelection(values: readonly string[]): boolean {
     const current = this.item.value
+    const length = current.length
 
-    if (current.length !== values.length) {
+    if (length !== values.length) {
       return false
     }
 
-    for (let index = 0; index < current.length; index++) {
+    for (let index = 0; index < length; index++) {
       if (current[index] !== values[index]) {
         return false
       }
@@ -268,7 +275,7 @@ export class SelectableAreaItem extends DesignLifecycleAbstract {
     const selectedClass = classesData.list.selected
 
     for (const item of items) {
-      const value = item.dataset?.value
+      const value = item.dataset.value
 
       if (
         value !== undefined

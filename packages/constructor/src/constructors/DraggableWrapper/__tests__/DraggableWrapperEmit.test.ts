@@ -259,10 +259,11 @@ describe('DraggableWrapperEmit', () => {
       vi.advanceTimersByTime(500)
       expect(emits).not.toHaveBeenCalled()
 
-      // stopAll() inherited from DesignLifecycleDelayAbstract cancels pending timeout
+      // stopAll() inherited from DesignLifecycleDelayAbstract cancels pending timeout and clears pending callback
       emitHelper.on()
       vi.advanceTimersByTime(100)
       emitHelper.stopAll()
+      emitHelper.flush()
       vi.advanceTimersByTime(500)
       expect(emits).not.toHaveBeenCalled()
 
@@ -271,6 +272,72 @@ describe('DraggableWrapperEmit', () => {
       vi.advanceTimersByTime(100)
       emitHelper.on()
       vi.advanceTimersByTime(240)
+      expect(emits).toHaveBeenCalledTimes(1)
+    })
+
+    it('should synchronously flush pending emission once, ignore empty/cancelled flushes, and resist re-entrant flush calls', () => {
+      vi.useFakeTimers()
+
+      const activeElement = document.createElement('div')
+      activeElement.dataset.value = 'item-a'
+      const goElement = document.createElement('div')
+      goElement.dataset.value = 'item-b'
+      const helperHolder: { current?: DraggableWrapperEmit } = {}
+
+      const emits = vi.fn(() => {
+        helperHolder.current?.flush()
+      })
+
+      const options: MockEmitDependencies = {
+        activeElement,
+        goElement,
+        selectionElements: [activeElement],
+        values: ['item-a'],
+        isDrop: false,
+        isBefore: true,
+        emits
+      }
+
+      const { emitHelper } = createEmitContext(options)
+      helperHolder.current = emitHelper
+
+      // Empty flush is a safe no-op
+      expect(() => emitHelper.flush()).not.toThrow()
+      expect(emits).not.toHaveBeenCalled()
+
+      // Schedule emission then immediately reset underlying state (simulating position.reset())
+      emitHelper.on()
+      options.activeElement = undefined
+      options.goElement = undefined
+      options.isDrop = true
+
+      // Flush emits snapshotted payload synchronously and cancels timer
+      emitHelper.flush()
+      expect(emits).toHaveBeenCalledTimes(1)
+      expect(emits).toHaveBeenCalledWith('position', expect.objectContaining({
+        active: activeElement,
+        to: goElement,
+        valueActive: 'item-a',
+        valueTo: 'item-b',
+        before: true
+      }))
+
+      // Repeated flush and advancing timers must not re-emit
+      emitHelper.flush()
+      vi.advanceTimersByTime(500)
+      expect(emits).toHaveBeenCalledTimes(1)
+
+      // Flush after stop() or onUnmounted() must not emit
+      options.activeElement = activeElement
+      options.goElement = goElement
+      emitHelper.on()
+      emitHelper.stop()
+      emitHelper.flush()
+      expect(emits).toHaveBeenCalledTimes(1)
+
+      emitHelper.on()
+      emitHelper.onUnmounted()
+      emitHelper.flush()
       expect(emits).toHaveBeenCalledTimes(1)
     })
   })

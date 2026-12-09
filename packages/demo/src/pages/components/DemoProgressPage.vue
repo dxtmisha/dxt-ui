@@ -238,6 +238,7 @@ const isLifecycleMounted = ref<boolean>(true)
             :key="paletteName"
             :base="'2'"
             class="demo-progress-page__item"
+            :class="{ 'demo-progress-page__inverse-surface': paletteName === 'white' }"
           >
             <div class="demo-progress-page__container">
               <span>{{ paletteName }}</span>
@@ -281,28 +282,22 @@ const isLifecycleMounted = ref<boolean>(true)
           <D1GridItem :base="'2'" class="demo-progress-page__item">
             <D1Progress circular visible dense :value="80"/>
           </D1GridItem>
-          <D1GridItem :base="'2'" class="demo-progress-page__item">
-            <D1Button
-              label="Companion Button Loading"
-              :loading="isButtonLoading"
-              @click="isButtonLoading = !isButtonLoading"
-            />
-          </D1GridItem>
-          <D1GridItem :base="'2'" class="demo-progress-page__item">
-            <D1Button
-              label="Companion Object Loading"
-              :loading="{ visible: isObjectButtonLoading, linear: true, delay: 0, delayHide: 0 }"
-              @click="isObjectButtonLoading = !isObjectButtonLoading"
-            />
-          </D1GridItem>
-          <D1GridItem :base="'2'" class="demo-progress-page__item">
-            <D1Button
-              label="Companion Determinate 60%"
-              :loading="{ linear: true, value: 60 }"
-            />
-          </D1GridItem>
         </D1Grid>
         <DemoFlex>
+          <D1Button
+            label="Boolean Loading"
+            :loading="isButtonLoading"
+            @click="isButtonLoading = !isButtonLoading"
+          />
+          <D1Button
+            label="Object Loading"
+            :loading="{ visible: isObjectButtonLoading, circular: false, linear: true, delay: 0, delayHide: 0 }"
+            @click="isObjectButtonLoading = !isObjectButtonLoading"
+          />
+          <D1Button
+            label="Determinate 60%"
+            :loading="{ circular: false, linear: true, value: 60 }"
+          />
           <D1Button
             :label="`Toggle Object Loading (${isObjectButtonLoading})`"
             size="sm"

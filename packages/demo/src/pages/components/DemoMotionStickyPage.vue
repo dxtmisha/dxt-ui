@@ -26,6 +26,7 @@ const tagOptions: readonly MotionStickyTagOption[] = ['div', 'header', 'section'
 const classActivityOptions: readonly { label: string, value: string | undefined }[] = [
   { label: 'Primary Stuck', value: 'demo-motion-sticky-page__header--stuck' },
   { label: 'Accent Subtle', value: 'demo-motion-sticky-page__header--accent' },
+  { label: 'Multi-Class', value: 'demo-motion-sticky-page__header--stuck demo-motion-sticky-page__header--ring' },
   { label: 'None (undefined)', value: undefined }
 ]
 
@@ -37,6 +38,10 @@ const longMultiSentenceText = 'This is an intentionally verbose sticky header me
 // Basic group state
 const basicScrollerRef = ref<HTMLElement | null>(null)
 const basicStickyStatus = ref<boolean>(false)
+
+// Bottom sticky footer state
+const bottomScrollerRef = ref<HTMLElement | null>(null)
+const bottomStickyStatus = ref<boolean>(false)
 
 // elementScroll formats state
 const selectorScrollerRef = ref<HTMLElement | null>(null)
@@ -173,6 +178,54 @@ const toggleEventsScroll = (): void => {
           data-testid="value-basic-sticky"
           label="Sticky State"
           :value="basicStickyStatus"
+        />
+      </D1Group>
+
+      <D1Group label="Bottom Sticky Footer (bottom: 0)">
+        <DemoFlex>
+          <D1Button
+            data-testid="btn-bottom-scroll-top"
+            label="Scroll Top (Stuck)"
+            size="sm"
+            @click="scrollContainerTo(bottomScrollerRef, 0)"
+          />
+          <D1Button
+            data-testid="btn-bottom-scroll-end"
+            label="Scroll Bottom (Released)"
+            size="sm"
+            outline
+            @click="scrollContainerTo(bottomScrollerRef, 9999)"
+          />
+        </DemoFlex>
+        <div
+          id="demo-motion-sticky-bottom-scroller"
+          ref="bottomScrollerRef"
+          class="demo-motion-sticky-page__scroller"
+          data-testid="motion-sticky-bottom-scroller"
+        >
+          <div class="demo-motion-sticky-page__content">
+            <p v-for="paragraph in fillerParagraphs" :key="`bottom-${paragraph}`">
+              {{ paragraph }}
+            </p>
+          </div>
+          <D1MotionSticky
+            class="demo-motion-sticky-page__header demo-motion-sticky-page__header--bottom"
+            class-activity="demo-motion-sticky-page__header--stuck"
+            data-testid="motion-sticky-bottom"
+            element-scroll="#demo-motion-sticky-bottom-scroller"
+            tag="footer"
+            @sticky="bottomStickyStatus = $event"
+          >
+            Bottom Sticky Footer Bar
+          </D1MotionSticky>
+          <div class="demo-motion-sticky-page__lead">
+            End of scrollable container below the bottom sticky bar.
+          </div>
+        </div>
+        <DemoValue
+          data-testid="value-bottom-sticky"
+          label="Bottom Sticky State"
+          :value="bottomStickyStatus"
         />
       </D1Group>
 
@@ -960,6 +1013,21 @@ const toggleEventsScroll = (): void => {
       @include ui.backgroundColor(ui.v('?sys.palette.primary'), 0.14);
       @include ui.color(ui.v('?sys.palette.primary'));
       @include ui.borderColor(ui.v('?sys.palette.primary'));
+    }
+
+    &--ring {
+      outline-style: solid;
+      outline-width: 2px;
+      outline-offset: -2px;
+      @include ui.outlineColor(ui.v('?sys.palette.secondary'));
+    }
+
+    &--bottom {
+      top: auto;
+      bottom: 0;
+      border-bottom-width: 0;
+      border-top-style: solid;
+      border-top-width: 1px;
     }
   }
 

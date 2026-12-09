@@ -22,6 +22,10 @@ import type {
  *
  * Класс конструктора дизайна для компонента Skeleton.
  * Интегрирует абстрактный конструктор дизайна, подключает компоненты, атрибуты, жизненные циклы ARIA и рендеринг слотов.
+ * @template COMP Connected components map / Карта подключенных компонентов
+ * @template EXPOSE Exposed API properties and methods / Экспортируемые свойства и методы API
+ * @template CLASSES Generated CSS classes map / Карта сгенерированных CSS-классов
+ * @template P Input properties interface / Интерфейс входных свойств
  */
 export class SkeletonDesign<
   COMP extends SkeletonComponents,
@@ -72,18 +76,6 @@ export class SkeletonDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns expose object / объект expose
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      isActive: this.item.isActive
-    } as EXPOSE
-  }
-
-  /**
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
@@ -100,13 +92,15 @@ export class SkeletonDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns expose object / объект expose
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {
+      isActive: this.item.isActive
+    } as EXPOSE
   }
 
   /**
@@ -129,5 +123,15 @@ export class SkeletonDesign<
       ),
       this.initSlot('default', undefined, this.item.classesSkeleton)
     )
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns styles object / объект стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

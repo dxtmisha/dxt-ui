@@ -1,9 +1,14 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { effectScope, nextTick, reactive, ref } from 'vue'
 
 import { ScrollbarBorder } from '../ScrollbarBorder'
 import type { ScrollbarProps } from '../props'
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 /**
  * Configures scroll metrics on a DOM element for deterministic boundary testing.
@@ -54,6 +59,7 @@ describe('ScrollbarBorder', () => {
       expect(ScrollbarBorder.is({ divider: true })).toBe(true)
       expect(ScrollbarBorder.is({ dividerTop: true })).toBe(true)
       expect(ScrollbarBorder.is({ dividerBottom: true })).toBe(true)
+      expectTypeOf(ScrollbarBorder.is).returns.toEqualTypeOf<boolean>()
     })
 
     it('should emit accurate initial edge state without stale undefined bottom flag on mount', () => {
@@ -334,6 +340,110 @@ describe('ScrollbarBorder', () => {
       expect(stopSpy).toHaveBeenCalledTimes(2)
 
       scope.stop()
+    })
+
+    it('should react to real DOM scroll events and disconnect listeners and ResizeObserver on unmount', () => {
+      const disconnectSpy = vi.fn()
+      const observedTargets: Element[] = []
+
+      /** Mock ResizeObserver tracking observed targets and cleanup / Мок ResizeObserver для отслеживания целей и очистки */
+      class MockResizeObserver {
+        observe(target: Element): void {
+          observedTargets.push(target)
+        }
+
+        unobserve(): void {}
+
+        disconnect(): void {
+          disconnectSpy()
+        }
+      }
+
+      vi.stubGlobal('ResizeObserver', MockResizeObserver)
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+        callback(16)
+        return 1
+      })
+
+      const scope = effectScope()
+      const props = reactive<ScrollbarProps>({ divider: true })
+      const element = document.createElement('div')
+      const child = document.createElement('div')
+      element.appendChild(child)
+      document.body.appendChild(element)
+      setScrollMetrics(element, { scrollTop: 0, scrollHeight: 200, clientHeight: 50 })
+
+      const addListenerSpy = vi.spyOn(element, 'addEventListener')
+      const removeListenerSpy = vi.spyOn(element, 'removeEventListener')
+      const emits = vi.fn()
+      const elementRef = ref<HTMLElement | undefined>(element)
+
+      try {
+        const border = scope.run(() => new ScrollbarBorder(props, elementRef, emits))!
+        expectTypeOf(border.start).toEqualTypeOf<() => void>()
+        expectTypeOf(border.stop).toEqualTypeOf<() => void>()
+        expectTypeOf(border.toggle).toEqualTypeOf<() => void>()
+        expectTypeOf(border.reset).toEqualTypeOf<() => void>()
+
+        border.onMounted()
+
+        expect(addListenerSpy).toHaveBeenCalled()
+        expect(observedTargets).toEqual([element, child])
+
+        // Jump directly from top (0) to bottom (150) via real scroll event
+        emits.mockClear()
+        element.scrollTop = 150
+        element.dispatchEvent(new Event('scroll'))
+
+        expect(element.dataset.top).toBe('top')
+        expect(element.dataset.bottom).toBe('none')
+        expect(emits).toHaveBeenCalledWith('leaveTop')
+        expect(emits).toHaveBeenCalledWith('edge', false, true, 'top')
+        expect(emits).toHaveBeenCalledWith('reachBottom')
+        expect(emits).toHaveBeenCalledWith('edge', false, true, 'bottom')
+
+        border.onUnmounted()
+        expect(removeListenerSpy).toHaveBeenCalled()
+        expect(disconnectSpy).toHaveBeenCalledTimes(2)
+      } finally {
+        scope.stop()
+        element.remove()
+      }
+    })
+
+    it('should isolate boundary states across independent ScrollbarBorder instances', () => {
+      const scope = effectScope()
+      const firstElement = document.createElement('div')
+      const secondElement = document.createElement('div')
+      setScrollMetrics(firstElement, { scrollTop: 20, scrollHeight: 200, clientHeight: 50 })
+      setScrollMetrics(secondElement, { scrollTop: 0, scrollHeight: 50, clientHeight: 50 })
+
+      try {
+        const firstBorder = scope.run(() => new ScrollbarBorder(
+          { divider: true },
+          ref<HTMLElement | undefined>(firstElement)
+        ))!
+        const secondBorder = scope.run(() => new ScrollbarBorder(
+          { divider: true },
+          ref<HTMLElement | undefined>(secondElement)
+        ))!
+
+        firstBorder.onMounted()
+        secondBorder.onMounted()
+
+        expect(firstElement.dataset.top).toBe('top')
+        expect(firstElement.dataset.bottom).toBe('bottom')
+        expect(firstElement.dataset.scrollbarDivider).toBe('divider')
+
+        expect(secondElement.dataset.top).toBe('none')
+        expect(secondElement.dataset.bottom).toBe('none')
+        expect(secondElement.dataset.scrollbarDivider).toBe('none')
+
+        firstBorder.onUnmounted()
+        secondBorder.onUnmounted()
+      } finally {
+        scope.stop()
+      }
     })
   })
 })

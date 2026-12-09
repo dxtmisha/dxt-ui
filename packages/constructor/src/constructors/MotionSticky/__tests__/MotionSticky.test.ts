@@ -11,6 +11,7 @@ import type {
 
 const MotionStickyComponent = defineComponent({
   name: 'D1MotionSticky',
+  inheritAttrs: false,
   props: {
     elementScroll: [String, Object] as unknown as () => MotionStickyPropsBasic['elementScroll'],
     classActivity: String,
@@ -229,5 +230,107 @@ describe('MotionSticky (integration)', () => {
 
     expect(removeSpy).toHaveBeenCalledWith('scroll', expect.any(Function), { passive: true })
     expect(cancelFrameSpy).toHaveBeenCalled()
+  })
+
+  it('should toggle multiple classActivity tokens, avoid duplicate sticky emits, and handle bottom sticky positioning', async () => {
+    const scrollContainer = document.createElement('div')
+    scrollContainer.id = 'sticky-bottom-scroll'
+    document.body.appendChild(scrollContainer)
+
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 })
+
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((target: Element) => {
+      if (target === scrollContainer) {
+        return { borderBottomWidth: '0px' } as CSSStyleDeclaration
+      }
+
+      return {
+        position: 'sticky',
+        top: 'auto',
+        bottom: '0px'
+      } as CSSStyleDeclaration
+    })
+
+    let elementBottom = 600
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this === scrollContainer) {
+        return {
+          top: 0,
+          bottom: 600,
+          left: 0,
+          right: 400,
+          width: 400,
+          height: 600,
+          x: 0,
+          y: 0,
+          toJSON: () => ({})
+        }
+      }
+
+      return {
+        top: elementBottom - 40,
+        bottom: elementBottom,
+        left: 0,
+        right: 400,
+        width: 400,
+        height: 40,
+        x: 0,
+        y: elementBottom - 40,
+        toJSON: () => ({})
+      }
+    })
+
+    const onSticky = vi.fn()
+
+    activeApp = createApp({
+      render: () => h(
+        MotionStickyComponent,
+        {
+          'elementScroll': '#sticky-bottom-scroll',
+          'classActivity': 'is-sticky  is-elevated',
+          'tag': 'footer',
+          'role': 'contentinfo',
+          'aria-label': 'Sticky footer',
+          onSticky
+        },
+        { default: () => h('span', 'Footer Bar') }
+      )
+    })
+    activeApp.mount(scrollContainer)
+
+    const rootElement = scrollContainer.firstElementChild as HTMLElement
+
+    vi.runAllTimers()
+    await nextTick()
+
+    expect(rootElement.tagName).toBe('FOOTER')
+    expect(rootElement.getAttribute('role')).toBe('contentinfo')
+    expect(rootElement.getAttribute('aria-label')).toBe('Sticky footer')
+    expect(rootElement.classList.contains('is-sticky')).toBe(true)
+    expect(rootElement.classList.contains('is-elevated')).toBe(true)
+    expect(rootElement.dataset.sticky).toBe('sticky')
+    expect(rootElement.dataset.stickyScroll).toBe('zero')
+    expect(onSticky).toHaveBeenCalledTimes(1)
+    expect(onSticky).toHaveBeenLastCalledWith(true)
+
+    // Scroll container while staying sticky at the bottom: should update stickyScroll without duplicate sticky emit
+    Object.defineProperty(scrollContainer, 'scrollTop', { configurable: true, value: 80 })
+    scrollContainer.dispatchEvent(new Event('scroll'))
+    await nextTick()
+
+    expect(rootElement.dataset.sticky).toBe('sticky')
+    expect(rootElement.dataset.stickyScroll).toBe('active')
+    expect(onSticky).toHaveBeenCalledTimes(1)
+
+    // Move element away from bottom boundary: should unstick and remove both classActivity tokens
+    elementBottom = 520
+    scrollContainer.dispatchEvent(new Event('scroll'))
+    await nextTick()
+
+    expect(rootElement.classList.contains('is-sticky')).toBe(false)
+    expect(rootElement.classList.contains('is-elevated')).toBe(false)
+    expect(rootElement.dataset.sticky).toBe('none')
+    expect(onSticky).toHaveBeenCalledTimes(2)
+    expect(onSticky).toHaveBeenLastCalledWith(false)
   })
 })

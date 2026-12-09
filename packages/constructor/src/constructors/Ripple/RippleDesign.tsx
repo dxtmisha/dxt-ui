@@ -8,15 +8,13 @@ import {
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { Ripple } from './Ripple'
 
-import {
-  type RipplePropsBasic
-} from './props'
-import {
-  type RippleClasses,
-  type RippleComponents,
-  type RippleEmits,
-  type RippleExpose,
-  type RippleSlots
+import type { RipplePropsBasic } from './props'
+import type {
+  RippleClasses,
+  RippleComponents,
+  RippleEmits,
+  RippleExpose,
+  RippleSlots
 } from './types'
 
 /**
@@ -27,6 +25,10 @@ import {
  * Класс рендеринга компонента Ripple.
  * Создаёт экземпляр класса логики, формирует CSS-классы и рендерит корневой span,
  * который отслеживает нажатия указателя и содержит элементы волн.
+ * @template COMP Connected components map / Карта подключенных компонентов
+ * @template EXPOSE Exposed API properties and methods / Экспортируемые свойства и методы API
+ * @template CLASSES Generated CSS classes map / Карта сгенерированных CSS-классов
+ * @template P Input properties interface / Интерфейс входных свойств
  */
 export class RippleDesign<
   COMP extends RippleComponents,
@@ -77,19 +79,6 @@ export class RippleDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties / открытые свойства
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      add: coordinator => this.item.i('item').add(coordinator),
-      addCenter: () => this.item.i('item').addCenter()
-    } as EXPOSE
-  }
-
-  /**
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
@@ -107,13 +96,16 @@ export class RippleDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns list of styles / список стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed properties / открытые свойства
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {
+      add: coordinator => this.item.i('item').add(coordinator),
+      addCenter: () => this.item.i('item').addCenter()
+    } as EXPOSE
   }
 
   /**
@@ -131,5 +123,15 @@ export class RippleDesign<
       onPointerdown: this.item.onPointerdown,
       ...AriaStaticInclude.hidden()
     }))
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns list of styles / список стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

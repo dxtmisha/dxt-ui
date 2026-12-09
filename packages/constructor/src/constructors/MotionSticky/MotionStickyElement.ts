@@ -101,11 +101,15 @@ export class MotionStickyElement {
       if (focusElement) {
         const targetRectangle = targetElement.getBoundingClientRect()
         const focusRectangle = focusElement.getBoundingClientRect()
-        const focusTop = focusRectangle.top > 0 ? focusRectangle.top + focusElement.clientTop : 0
+        const isDocumentScroll = focusElement === document.scrollingElement
+          || focusElement === document.documentElement
+        const focusTop = isDocumentScroll
+          ? (focusRectangle.top > 0 ? focusRectangle.top + focusElement.clientTop : 0)
+          : focusRectangle.top + focusElement.clientTop
         const focusBorderBottom = this.parsePositionOffset(
           getComputedStyle(focusElement).borderBottomWidth
         ) ?? 0
-        const focusBottom = focusRectangle.bottom > window.innerHeight
+        const focusBottom = isDocumentScroll && focusRectangle.bottom > window.innerHeight
           ? window.innerHeight
           : focusRectangle.bottom - focusBorderBottom
         const topOffset = Math.round(targetRectangle.top - focusTop)

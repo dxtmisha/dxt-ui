@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { createApp, defineComponent, effectScope, h, nextTick, reactive, ref } from 'vue'
-import { type ConstrEmit, DesignName, ScrollbarWidthRef } from '@dxtmisha/functional'
+import { type ConstrClassObject, type ConstrEmit, DesignName, ScrollbarWidthRef } from '@dxtmisha/functional'
 
 import { Scrollbar, type ScrollbarConstructors } from '../Scrollbar'
 import { ScrollbarBorder } from '../ScrollbarBorder'
@@ -60,10 +60,37 @@ describe('Scrollbar (unit)', () => {
 
       expect(border).toBeInstanceOf(ScrollbarBorder)
       expect(width).toBeInstanceOf(ScrollbarWidthRef)
+      expectTypeOf(orchestrator.classes).toEqualTypeOf<ConstrClassObject>()
+      expectTypeOf(orchestrator.tag).toEqualTypeOf<string>()
+      expectTypeOf(border).toEqualTypeOf<ScrollbarBorder>()
+      expectTypeOf(width).toEqualTypeOf<ScrollbarWidthRef>()
       expect(orchestrator.hasInstance('border')).toBe(true)
       expect(orchestrator.hasInstance('width')).toBe(true)
       expect(orchestrator.i('border')).toBe(border)
       expect(orchestrator.i('width')).toBe(width)
+
+      scope.stop()
+    })
+
+    it('should enforce canCreate lazy guards on callInstance for border and width', () => {
+      const { scope, orchestrator } = createOrchestrator({
+        props: {
+          divider: false,
+          dividerTop: false,
+          dividerBottom: false
+        }
+      })
+
+      const borderCallback = vi.fn()
+      const widthCallback = vi.fn()
+
+      orchestrator.callInstance('border', borderCallback)
+      orchestrator.callInstance('width', widthCallback)
+
+      expect(borderCallback).not.toHaveBeenCalled()
+      expect(widthCallback).not.toHaveBeenCalled()
+      expect(orchestrator.hasInstance('border')).toBe(false)
+      expect(orchestrator.hasInstance('width')).toBe(false)
 
       scope.stop()
     })
@@ -106,7 +133,10 @@ describe('Scrollbar (unit)', () => {
       props.tag = ''
       expect(orchestrator.tag).toBe('div')
 
-      props.tag = 'nav'
+      props.tag = '   '
+      expect(orchestrator.tag).toBe('div')
+
+      props.tag = ' nav '
       expect(orchestrator.tag).toBe('nav')
 
       scope.stop()
@@ -168,6 +198,92 @@ describe('Scrollbar (unit)', () => {
       })
 
       app.unmount()
+    })
+
+    it.each([
+      ['standard', { standard: true }],
+      ['visible', { visible: true }]
+    ] as const)('should keep width lazy while %s is enabled and activate lazily when disabled', async (propKey, initialProps) => {
+      /** Mock width ref always reporting thin scrollbar / Мок ширины скроллбара для тонкого скроллбара */
+      class ThinWidthRef extends ScrollbarWidthRef {
+        override readonly item = ref<boolean>(true)
+      }
+
+      const props = reactive<ScrollbarProps>({ ...initialProps })
+      const element = ref<HTMLElement | undefined>(document.createElement('div'))
+      const naming = new DesignName('d1.scrollbar')
+      let scrollbar!: Scrollbar
+
+      const HostComponent = defineComponent({
+        setup() {
+          scrollbar = new Scrollbar(
+            props,
+            element,
+            naming,
+            undefined,
+            undefined,
+            undefined,
+            { width: ThinWidthRef }
+          )
+          return () => h('div')
+        }
+      })
+
+      const container = document.createElement('div')
+      const app = createApp(HostComponent)
+
+      try {
+        app.mount(container)
+
+        expect(scrollbar.classes).toEqual({
+          'd1-scrollbar--disabled': false
+        })
+        expect(scrollbar.hasInstance('width')).toBe(false)
+
+        props[propKey] = false
+        await nextTick()
+
+        expect(scrollbar.classes).toEqual({
+          'd1-scrollbar--disabled': true
+        })
+        expect(scrollbar.hasInstance('width')).toBe(true)
+      } finally {
+        app.unmount()
+      }
+    })
+
+    it('should not throw when reading classes with an inactive or missing effect scope', () => {
+      const props = reactive<ScrollbarProps>({})
+      const element = ref<HTMLElement | undefined>(document.createElement('div'))
+      const naming = new DesignName('d1.scrollbar')
+      let mountedScrollbar!: Scrollbar
+
+      const HostComponent = defineComponent({
+        setup() {
+          mountedScrollbar = new Scrollbar(props, element, naming)
+          return () => h('div')
+        }
+      })
+
+      const container = document.createElement('div')
+      const app = createApp(HostComponent)
+      app.mount(container)
+      // Unmount before classes has ever instantiated width -> isMounted stays true while scope.active becomes false
+      app.unmount()
+
+      expect(() => mountedScrollbar.classes).not.toThrow()
+      expect(mountedScrollbar.classes).toEqual({
+        'd1-scrollbar--disabled': false
+      })
+      expect(mountedScrollbar.hasInstance('width')).toBe(false)
+
+      // Outside any effectScope
+      const detachedScrollbar = new Scrollbar(props, element, naming)
+      detachedScrollbar.isMounted.value = true
+      expect(() => detachedScrollbar.classes).not.toThrow()
+      expect(detachedScrollbar.classes).toEqual({
+        'd1-scrollbar--disabled': false
+      })
     })
   })
 

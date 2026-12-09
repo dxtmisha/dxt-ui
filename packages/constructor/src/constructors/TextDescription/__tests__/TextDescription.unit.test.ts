@@ -71,6 +71,10 @@ describe('TextDescription (isolated class)', () => {
       props.tag = undefined
       const fallbackNodes = instance.callInstance('description', item => item.render(), [])
       expect(fallbackNodes[0]?.type).toBe('div')
+
+      props.tag = '   '
+      const whitespaceTagNodes = instance.callInstance('description', item => item.render(), [])
+      expect(whitespaceTagNodes[0]?.type).toBe('div')
     })
 
     it('should support dependency injection overrides via constructors parameter', () => {
@@ -188,6 +192,23 @@ describe('TextDescription (isolated class)', () => {
       expect(mountedInstance?.isMounted.value).toBe(true)
       expect(standalone.isMounted.value).toBe(false)
       expect(warnSpy).not.toHaveBeenCalled()
+    })
+
+    it('should safely return fallback output when instantiated outside an active effectScope', () => {
+      const instance = new TextDescription(
+        reactive<TextDescriptionProps>({ description: 'Detached' }),
+        ref<HTMLElement | undefined>(undefined),
+        new DesignName('d1.textDescription'),
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        false
+      )
+
+      expect(instance.hasInstance('description')).toBe(false)
+      expect(instance.callInstance('description', item => item.render(), [])).toEqual([])
+      expect(instance.hasInstance('description')).toBe(false)
     })
   })
 })

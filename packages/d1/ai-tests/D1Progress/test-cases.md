@@ -4,8 +4,8 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/Progress` (конструктор: `packages/constructor/src/constructors/Progress`)
 - **Целевой URL**: `http://localhost:3000/component-progress`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
-- **Всего тест-кейсов**: `16`
+- **Последняя проверка / обновление**: `2026-12-09`
+- **Всего тест-кейсов**: `17`
 
 ---
 
@@ -14,7 +14,7 @@
 | Категория | Код | Кол-во | Распределение приоритетов | Область фокуса |
 | :--- | :--- | :--- | :--- | :--- |
 | **Визуал и токены** | `VIS` | 5 | P0, P1 | Режимы `linear`/`circular`/`point`, `indeterminate` (`type1`/`type2`/`type3`), `position` (`top`/`bottom`/`static`), `size` (`sm`/`md`/`lg`), все 24 `palette`, `dense` и `inverse` |
-| **Интерактив и функциональность** | `INT` | 4 | P0, P1 | Задержки `delay`/`delayHide`, динамическое переключение `value`, режима, `indeterminate`, `size`, `position`, `dense`, `point`, `inverse`, `visible`, компаньон `D1Button :loading` |
+| **Интерактив и функциональность** | `INT` | 5 | P0, P1 | Задержки `delay`/`delayHide`, динамическое переключение `value`, режима, `indeterminate`, `size`, `position`, `dense`, `point`, `inverse`, `visible`, компаньон `D1Button :loading`, покадровая плавность анимации и быстрые прерывания |
 | **Границы и крайние случаи** | `BND` | 3 | P1, P2 | `value="0"`, `value="-10"`, `max="0"`, `value > max`, дробные значения, `undefined`, пустые/XSS `ariaLabel`, узкий контейнер `240px` |
 | **Адаптивность и вьюпорты** | `RSP` | 2 | P1, P2 | Планшет (`768×1024`) и мобильный (`375×812`, `320×568`), отсутствие горизонтального переполнения и обрезания |
 | **Доступность (A11y)** | `A11Y` | 1 | P1 | `role="progressbar"` (определённый) vs `role="status"` (неопределённый), `aria-valuemin`/`aria-valuemax`/`aria-valuenow`, `ariaLabel`, `textLoading` (строка и функция), `aria-hidden="true"` на SVG-кругах |
@@ -116,9 +116,19 @@
 - **Категория**: `Interactive & Functional`
 - **Предусловия**: Открыть `http://localhost:3000/component-progress`, вьюпорт `1440×900`.
 - **Шаги теста**:
-  1. В группе `Dense, Inverse & Companion Integration` нажать кнопку `Companion Button Loading`.
-  2. Проверить появление встроенного `.d1-button__loading.d1-progress--circular` и блокировку повторных кликов.
-- **Ожидаемый результат**: `D1Button` отображает встроенный `D1Progress`, а `DemoValue` показывает `true`.
+  1. В группе `Dense, Inverse & Companion Integration` нажать кнопку `Boolean Loading` и проверить `Object Loading` / `Determinate 60%`.
+  2. Проверить появление встроенного `.d1-button__loading.d1-progress--circular` и линейного прогресса, а также блокировку повторных кликов.
+- **Ожидаемый результат**: `D1Button` отображает встроенный `D1Progress` без обрезания подписей, а `DemoValue` обновляется синхронно.
+- **Тип доказательства**: `Console/Log`
+
+#### [TC-INT-005] Покадровая плавность анимаций (`requestAnimationFrame`) и быстрое прерывание переходов
+- **Приоритет**: `P1 (High)`
+- **Категория**: `Interactive & Functional`
+- **Предусловия**: Открыть `http://localhost:3000/component-progress`, вьюпорт `1440×900`.
+- **Шаги теста**:
+  1. В группе `Delays & Visibility` запустить покадровый сбор через `requestAnimationFrame` при нормальном цикле `Show Progress` → `Hide Progress` (отслеживая `width`, `height`, `opacity`, `transform`, `--d1-progress-sys-value`, классы `--visible` / `--hide`).
+  2. Выполнить серию быстрых прерываний переключения видимости (интервалы `50–80ms`) и проверить отсутствие схлопывания размеров, дубликатов DOM и зависших классов `--hide` / `--visible` после стабилизации.
+- **Ожидаемый результат**: Во время анимаций нет непредвиденного схлопывания ширины линейной полосы или дубликатов узлов; после завершения переходов классы `--visible` и `--hide` чисто сбрасываются.
 - **Тип доказательства**: `Console/Log`
 
 ### 2.3 Граничные случаи (`BND`)

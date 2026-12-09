@@ -120,5 +120,24 @@ describe('MotionSticky (SSR)', () => {
     expect(stickyElement.focusElement).toBeUndefined()
     expect(stickyElement.getPositionStyle()).toBeUndefined()
     expect(stickyElement.getPositionElement()).toBeUndefined()
+    expect(() => stickyElement.setStatus(true)).not.toThrow()
+  })
+
+  it('should fall back to div tag for whitespace-only tag and render multilingual slot content in SSR', async () => {
+    const SsrComp = createSsrComponent()
+    const unicodeText = 'Липкий заголовок · Thanh cố định · 固定ヘッダー 🚀'
+    const app = createSSRApp({
+      render: () => h(
+        SsrComp,
+        { tag: '   ', classActivity: 'is-sticky' },
+        { default: () => unicodeText }
+      )
+    })
+
+    const html = await renderToString(app)
+
+    expect(html).toContain('<div')
+    expect(html).toContain(unicodeText)
+    expect(html).toContain('</div>')
   })
 })

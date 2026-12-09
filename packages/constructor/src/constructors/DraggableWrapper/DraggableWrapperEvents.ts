@@ -3,7 +3,8 @@
 import {
   type ConstrBind,
   DesignLifecycleAbstract,
-  getMouseClient
+  getMouseClient,
+  isDomRuntime
 } from '@dxtmisha/functional'
 import type { ImageCoordinator } from '@dxtmisha/functional-basic'
 
@@ -16,6 +17,12 @@ import type { DraggableWrapperSelection } from './DraggableWrapperSelection'
 import type { DraggableWrapperSquare } from './DraggableWrapperSquare'
 
 import type { DraggableWrapperProps } from './props'
+
+/** Minimum pointer travel in pixels before treating a gesture as a drag / Минимальное смещение указателя в пикселях для распознавания перетаскивания */
+const DRAG_THRESHOLD = 4
+
+/** Maximum fallback wait in milliseconds when return transitionend does not fire / Максимальное время ожидания фолбэка в миллисекундах, если transitionend возврата не сработал */
+const RETURN_FALLBACK_DELAY = 350
 
 /** Event types that terminate an active drag gesture / Типы событий, завершающие активный жест перетаскивания */
 const END_EVENTS = /* #__PURE__ */ new Set([
@@ -37,6 +44,21 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
 
   /** Active drag or return transition flag / Флаг активного перетаскивания или перехода возврата */
   protected hasActiveDrag = false
+
+  /** Whether pointer moved past drag threshold while an item drag was active / Сместился ли указатель за порог во время активного перетаскивания элемента */
+  protected hasDragged = false
+
+  /** Pointer coordinates recorded on mousedown / Координаты указателя, зафиксированные при mousedown */
+  protected startClient?: ImageCoordinator
+
+  /** Pending timer clearing the post-drag synthetic click suppressor / Таймер снятия подавления синтетического клика после перетаскивания */
+  protected clickSuppressTimer?: ReturnType<typeof setTimeout>
+
+  /** Fallback timer finishing return state if transitionend is skipped / Резервный таймер завершения возврата, если transitionend был пропущен */
+  protected returnFallbackTimer?: ReturnType<typeof setTimeout>
+
+  /** Animation frame ID monitoring external class overwrite during return / Идентификатор кадра анимации для проверки перезаписи классов во время возврата */
+  protected returnCheckFrame?: number
 
   /** Latest pointer coordinates queued for the next animation frame / Последние координаты указателя в очереди на следующий кадр анимации */
   protected pendingClient?: ImageCoordinator
@@ -65,45 +87,6 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
     protected readonly square: () => DraggableWrapperSquare
   ) {
     super()
-  }
-
-  /** Callback after component unmounting / Обработчик после демонтирования компонента */
-  override readonly onUnmounted = (): void => {
-    this.cancelMoveFrame()
-
-    if (
-      this.isListeners
-      || this.hasActiveDrag
-    ) {
-      this.delay()?.stop()
-      this.selection()?.stop()
-
-      const position = this.position()
-
-      if (position) {
-        position.abort()
-      } else {
-        const activeElement = this.item()?.getActive()?.get()
-
-        if (activeElement) {
-          const list = this.classes().getList()
-
-          activeElement.classList.remove(
-            list.active,
-            list.selection,
-            list.selectionMore,
-            list.return
-          )
-        }
-
-        this.square()?.reset()
-        this.item()?.reset()
-        this.client()?.reset()
-      }
-
-      this.removeListeners()
-      this.hasActiveDrag = false
-    }
   }
 
   /**
@@ -170,14 +153,25 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
       event.preventDefault()
     }
 
+    if (isDomRuntime()) {
+      window.getSelection()?.removeAllRanges()
+    }
+
+    this.cancelMoveFrame()
+    this.clearClickSuppress()
+    this.clearReturnFallback()
+    this.position().finalize?.()
+
+    const startClient = getMouseClient(event)
+
+    this.hasDragged = false
+    this.startClient = startClient
     this.hasActiveDrag = true
     this.item().getFocus().set(item)
 
     this.delay().start(() => {
-      const client = getMouseClient(event)
-
-      this.client().prepare(item, client)
-      this.item().getActive().prepare(item, client)
+      this.client().prepare(item, startClient)
+      this.item().getActive().prepare(item, startClient)
       this.square().prepare(item)
       this.selection().prepare()
     })
@@ -196,11 +190,59 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
       event.propertyName === 'transform'
       || event.propertyName === 'left'
     ) {
+      this.clearReturnFallback()
       this.position().reset()
 
       if (!this.item().getActive().is()) {
         this.hasActiveDrag = false
       }
+    }
+  }
+
+  /**
+   * Callback after component unmounting.
+   *
+   * Обработчик после демонтирования компонента.
+   */
+  override readonly onUnmounted = (): void => {
+    this.cancelMoveFrame()
+    this.clearClickSuppress()
+    this.clearReturnFallback()
+    this.hasDragged = false
+    this.startClient = undefined
+
+    if (
+      this.isListeners
+      || this.hasActiveDrag
+    ) {
+      this.delay()?.stop()
+      this.selection()?.stop()
+
+      const position = this.position()
+
+      if (position) {
+        position.abort()
+      } else {
+        const activeElement = this.item()?.getActive()?.get()
+
+        if (activeElement) {
+          const list = this.classes().getList()
+
+          activeElement.classList.remove(
+            list.active,
+            list.selection,
+            list.selectionMore,
+            list.return
+          )
+        }
+
+        this.square()?.reset()
+        this.item()?.reset()
+        this.client()?.reset()
+      }
+
+      this.removeListeners()
+      this.hasActiveDrag = false
     }
   }
 
@@ -212,13 +254,15 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
   protected addListeners(): void {
     this.isListeners = true
 
-    window.addEventListener('mousemove', this.handleMove)
-    window.addEventListener('mouseup', this.handleMove)
-    window.addEventListener('contextmenu', this.handleMove)
-    window.addEventListener('blur', this.handleMove)
-    window.addEventListener('touchmove', this.handleMove, { passive: false })
-    window.addEventListener('touchend', this.handleMove, { passive: false })
-    window.addEventListener('touchcancel', this.handleMove, { passive: false })
+    if (isDomRuntime()) {
+      window.addEventListener('mousemove', this.handleMove)
+      window.addEventListener('mouseup', this.handleMove)
+      window.addEventListener('contextmenu', this.handleMove)
+      window.addEventListener('blur', this.handleMove)
+      window.addEventListener('touchmove', this.handleMove, { passive: false })
+      window.addEventListener('touchend', this.handleMove, { passive: false })
+      window.addEventListener('touchcancel', this.handleMove, { passive: false })
+    }
   }
 
   /**
@@ -229,13 +273,15 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
   protected removeListeners(): void {
     this.isListeners = false
 
-    window.removeEventListener('mousemove', this.handleMove)
-    window.removeEventListener('mouseup', this.handleMove)
-    window.removeEventListener('contextmenu', this.handleMove)
-    window.removeEventListener('blur', this.handleMove)
-    window.removeEventListener('touchmove', this.handleMove)
-    window.removeEventListener('touchend', this.handleMove)
-    window.removeEventListener('touchcancel', this.handleMove)
+    if (isDomRuntime()) {
+      window.removeEventListener('mousemove', this.handleMove)
+      window.removeEventListener('mouseup', this.handleMove)
+      window.removeEventListener('contextmenu', this.handleMove)
+      window.removeEventListener('blur', this.handleMove)
+      window.removeEventListener('touchmove', this.handleMove)
+      window.removeEventListener('touchend', this.handleMove)
+      window.removeEventListener('touchcancel', this.handleMove)
+    }
   }
 
   /**
@@ -246,6 +292,44 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
   protected cancelMoveFrame(): void {
     this.stopAnimationFrame()
     this.pendingClient = undefined
+  }
+
+  /**
+   * Removes any active post-drag click suppressor listener and timer.
+   *
+   * Удаляет активный слушатель и таймер подавления клика после перетаскивания.
+   */
+  protected clearClickSuppress(): void {
+    if (this.clickSuppressTimer === undefined) {
+      return
+    }
+
+    clearTimeout(this.clickSuppressTimer)
+    this.clickSuppressTimer = undefined
+
+    if (isDomRuntime()) {
+      window.removeEventListener('click', this.onSuppressClick, true)
+    }
+  }
+
+  /**
+   * Clears any pending return transition fallback timer and animation frame check.
+   *
+   * Очищает ожидающий резервный таймер и проверку кадра анимации перехода возврата.
+   */
+  protected clearReturnFallback(): void {
+    if (this.returnCheckFrame !== undefined) {
+      if (typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(this.returnCheckFrame)
+      }
+
+      this.returnCheckFrame = undefined
+    }
+
+    if (this.returnFallbackTimer !== undefined) {
+      clearTimeout(this.returnFallbackTimer)
+      this.returnFallbackTimer = undefined
+    }
   }
 
   /**
@@ -297,7 +381,23 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
       this.item().getActive().is()
     ) {
       event.stopPropagation()
-      this.scheduleMove(getMouseClient(event as MouseEvent | TouchEvent))
+
+      const client = getMouseClient(event as MouseEvent | TouchEvent)
+
+      if (
+        !this.hasDragged
+        && (
+          Boolean(this.item().getGo?.().is())
+          || (
+            this.startClient !== undefined
+            && Math.hypot(client.x - this.startClient.x, client.y - this.startClient.y) >= DRAG_THRESHOLD
+          )
+        )
+      ) {
+        this.hasDragged = true
+      }
+
+      this.scheduleMove(client)
     } else {
       const item = this.classes().findClick(event.target)
 
@@ -308,6 +408,35 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
         this.stop()
       }
     }
+  }
+
+  /**
+   * Suppresses the trailing synthetic click event emitted immediately after a drag gesture.
+   *
+   * Подавляет синтетическое событие click, возникающее сразу после завершения перетаскивания.
+   * @param event click event / событие клика
+   */
+  protected readonly onSuppressClick = (event: MouseEvent): void => {
+    event.stopPropagation()
+    event.preventDefault()
+    this.clearClickSuppress()
+  }
+
+  /**
+   * Schedules a one-shot capture-phase click suppressor for the current browser event turn.
+   *
+   * Планирует одноразовое подавление события click в фазе захвата на текущий цикл событий браузера.
+   */
+  protected scheduleClickSuppress(): void {
+    if (!isDomRuntime()) {
+      return
+    }
+
+    this.clearClickSuppress()
+    window.addEventListener('click', this.onSuppressClick, true)
+    this.clickSuppressTimer = setTimeout(() => {
+      this.clearClickSuppress()
+    }, 0)
   }
 
   /**
@@ -329,6 +458,45 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
   }
 
   /**
+   * Schedules a fallback cleanup for return transitions in case transitionend is skipped
+   * (for example, when Vue patches element classes or reduced motion sets zero duration).
+   *
+   * Планирует резервную очистку для перехода возврата на случай пропуска transitionend
+   * (например, при перезаписи классов Vue или нулевой длительности в режиме reduced motion).
+   */
+  protected scheduleReturnFallback(): void {
+    this.clearReturnFallback()
+
+    const completeIfStillActive = (): void => {
+      this.clearReturnFallback()
+
+      if (this.item().getActive().is()) {
+        this.position().reset()
+
+        if (!this.item().getActive().is()) {
+          this.hasActiveDrag = false
+        }
+      }
+    }
+
+    if (typeof requestAnimationFrame === 'function') {
+      this.returnCheckFrame = requestAnimationFrame(() => {
+        this.returnCheckFrame = undefined
+
+        const activeElement = this.item().getActive().get?.()
+        if (
+          activeElement
+          && !this.classes().isReturn?.(activeElement)
+        ) {
+          completeIfStillActive()
+        }
+      })
+    }
+
+    this.returnFallbackTimer = setTimeout(completeIfStillActive, RETURN_FALLBACK_DELAY)
+  }
+
+  /**
    * Stops the drag process and cleans up event listeners.
    *
    * Останавливает процесс перетаскивания и очищает слушатели событий.
@@ -336,13 +504,23 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
   protected stop(): void {
     this.flushPendingMove()
 
+    const shouldSuppressClick = this.hasDragged || Boolean(this.item().getGo?.().is())
+    this.hasDragged = false
+    this.startClient = undefined
+
     if (this.delay().stop()) {
       this.hasActiveDrag = false
     } else {
+      if (shouldSuppressClick) {
+        this.scheduleClickSuppress()
+      }
+
       this.position().stop()
       this.selection().stop()
 
-      if (!this.item().getActive().is()) {
+      if (this.item().getActive().is()) {
+        this.scheduleReturnFallback()
+      } else {
         this.hasActiveDrag = false
       }
     }

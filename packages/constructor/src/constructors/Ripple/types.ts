@@ -1,5 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
-import type { ImageCoordinator } from '@dxtmisha/functional-basic'
+import type { ConstrClass, ImageCoordinator } from '@dxtmisha/functional'
 
 /**
  * Interface for describing which components need to be connected for work.
@@ -22,7 +21,7 @@ export type RippleEmits = {}
  */
 export interface RippleExpose {
   /** Adding a ripple element at coordinates or at the center / Добавление элемента волны по координатам или по центру */
-  add(coordinator?: ImageCoordinator): void
+  add(coordinator?: Readonly<ImageCoordinator>): void
   /** Adding a ripple element at the center / Добавление элемента волны по центру */
   addCenter(): void
 }

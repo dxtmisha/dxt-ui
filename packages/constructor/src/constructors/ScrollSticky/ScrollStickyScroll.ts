@@ -18,16 +18,11 @@ import type { ScrollStickyProps } from './props'
  * обновлениями размеров и реактивными наблюдателями элементов в течение жизненного цикла компонента.
  */
 export class ScrollStickyScroll extends DesignLifecycleAbstract {
-  /**
-   * Checks whether sticky scroll synchronization should be active.
-   *
-   * Проверяет, должна ли быть активна синхронизация липкой прокрутки.
-   * @param props component properties / свойства компонента
-   * @returns true when sticky scrollbar is visible / true, когда липкая полоса прокрутки видима
-   */
-  static is(props?: Readonly<ScrollStickyProps>): boolean {
-    return props?.visible !== false
-  }
+  /** Last scrollLeft programmatically applied to the main element / Последнее значение scrollLeft, программно применённое к основному элементу */
+  protected syncedMainLeft?: number
+
+  /** Last scrollLeft programmatically applied to the scroll element / Последнее значение scrollLeft, программно применённое к элементу прокрутки */
+  protected syncedScrollLeft?: number
 
   /**
    * Constructor.
@@ -50,33 +45,14 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
   }
 
   /**
-   * Initializes scroll listeners and reactive watchers on mount.
+   * Checks whether sticky scroll synchronization should be active.
    *
-   * Инициализирует слушатели прокрутки и реактивные наблюдатели при монтировании.
+   * Проверяет, должна ли быть активна синхронизация липкой прокрутки.
+   * @param props component properties / свойства компонента
+   * @returns true when sticky scrollbar is visible / true, когда липкая полоса прокрутки видима
    */
-  override readonly onMounted = (): void => {
-    this.update()
-
-    this.stopWatch()
-    this.registerWatch(
-      watch(
-        [
-          this.element,
-          this.scrollElement,
-          () => this.width().width.value
-        ],
-        this.update
-      )
-    )
-  }
-
-  /**
-   * Cleans up scroll listeners and reactive watchers on unmount.
-   *
-   * Очищает слушатели прокрутки и реактивные наблюдатели при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopAll()
+  static is(props?: Readonly<ScrollStickyProps>): boolean {
+    return props?.visible !== false
   }
 
   /**
@@ -97,8 +73,42 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
   readonly onMain = (): void => {
     this.onResize()
     this.checkScroll((element, scrollElement) => {
-      scrollElement.scrollLeft = element.scrollLeft
+      if (
+        this.syncedMainLeft !== undefined
+        && element.scrollLeft === this.syncedMainLeft
+      ) {
+        this.syncedMainLeft = undefined
+        return
+      }
+
+      this.syncedMainLeft = undefined
+
+      if (scrollElement.scrollLeft !== element.scrollLeft) {
+        scrollElement.scrollLeft = element.scrollLeft
+        this.syncedScrollLeft = scrollElement.scrollLeft
+      }
     })
+  }
+
+  /**
+   * Initializes scroll listeners and reactive watchers on mount.
+   *
+   * Инициализирует слушатели прокрутки и реактивные наблюдатели при монтировании.
+   */
+  override readonly onMounted = (): void => {
+    this.update()
+
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        [
+          this.element,
+          this.scrollElement,
+          () => this.width().width.value
+        ],
+        this.update
+      )
+    )
   }
 
   /**
@@ -126,8 +136,32 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
    */
   readonly onScroll = (): void => {
     this.checkScroll((element, scrollElement) => {
-      element.scrollLeft = scrollElement.scrollLeft
+      if (
+        this.syncedScrollLeft !== undefined
+        && scrollElement.scrollLeft === this.syncedScrollLeft
+      ) {
+        this.syncedScrollLeft = undefined
+        return
+      }
+
+      this.syncedScrollLeft = undefined
+
+      if (element.scrollLeft !== scrollElement.scrollLeft) {
+        element.scrollLeft = scrollElement.scrollLeft
+        this.syncedMainLeft = element.scrollLeft
+      }
     })
+  }
+
+  /**
+   * Cleans up scroll listeners and reactive watchers on unmount.
+   *
+   * Очищает слушатели прокрутки и реактивные наблюдатели при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.syncedMainLeft = undefined
+    this.syncedScrollLeft = undefined
+    this.stopAll()
   }
 
   /**
@@ -192,7 +226,7 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
         () => new EventRef(
           this.scrollElement,
           undefined,
-          this.getEventTypes(),
+          'scroll-sync',
           this.onScroll
         )
       )
@@ -227,6 +261,8 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
    * Останавливает прослушивание событий прокрутки на обоих элементах.
    */
   protected stop(): void {
+    this.syncedMainLeft = undefined
+    this.syncedScrollLeft = undefined
     this.stopEventItem()
   }
 }

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import type { ConstrBind } from '@dxtmisha/functional'
 
 import type { SelectableAreaClassesData } from '../SelectableAreaClassesData'
 import { SelectableAreaEvents } from '../SelectableAreaEvents'
@@ -10,6 +11,7 @@ import type { SelectableAreaProps } from '../props'
 describe('SelectableAreaEvents', () => {
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
     vi.useRealTimers()
   })
 
@@ -58,6 +60,9 @@ describe('SelectableAreaEvents', () => {
         onMousedown: events.onMousedown,
         onTouchstart: events.onMousedown
       })
+      expectTypeOf(events.binds).toEqualTypeOf<ConstrBind>()
+      expectTypeOf(events.isEnd).returns.toEqualTypeOf<boolean>()
+      expectTypeOf(events.isNoButtons).returns.toEqualTypeOf<boolean>()
     })
 
     it('should verify isEnd and isNoButtons including blur and contextmenu', () => {
@@ -297,6 +302,66 @@ describe('SelectableAreaEvents', () => {
       events.onUnmounted()
       expect(removeEventSpy).not.toHaveBeenCalled()
       expect(mockSquare.reset).not.toHaveBeenCalled()
+    })
+
+    it('should not prevent Escape default when selection is empty and should accept falsy values (0 and empty string)', () => {
+      const { events, mockClasses, mockItem } = createDeps()
+      mockItem.get.mockReturnValue([])
+
+      const emptyEscapeEvent = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })
+      events.onKeydown(emptyEscapeEvent)
+      expect(mockItem.reset).not.toHaveBeenCalled()
+      expect(emptyEscapeEvent.defaultPrevented).toBe(false)
+
+      const zeroElement = document.createElement('div')
+      zeroElement.dataset.value = '0'
+      const emptyElement = document.createElement('div')
+      emptyElement.dataset.value = ''
+
+      mockClasses.findClick.mockReturnValue(zeroElement)
+      mockClasses.findItem.mockReturnValue(zeroElement)
+      const zeroClick = new MouseEvent('click')
+      Object.defineProperty(zeroClick, 'target', { value: zeroElement })
+      events.onClick(zeroClick)
+      expect(mockItem.selectionByClick).toHaveBeenCalledWith('0')
+
+      mockClasses.findItem.mockReturnValue(emptyElement)
+      const emptyEnter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true })
+      Object.defineProperty(emptyEnter, 'target', { value: emptyElement })
+      events.onKeydown(emptyEnter)
+      expect(mockItem.selectionByClick).toHaveBeenCalledWith('')
+    })
+
+    it('should apply coalesced rAF move, support synchronous fallback without rAF, and guard missing rect or non-main target', () => {
+      vi.useFakeTimers()
+      const { events, mockClasses, mockItem, mockSquare } = createDeps()
+      const element = document.createElement('div')
+
+      // Non-main target or missing bounding rect ignores drag start
+      mockClasses.isMain.mockReturnValueOnce(false)
+      const ignoredEvent = new MouseEvent('mousedown', { button: 0, clientX: 20, clientY: 20 })
+      Object.defineProperty(ignoredEvent, 'target', { value: element })
+      events.onMousedown(ignoredEvent)
+      expect(mockSquare.start).not.toHaveBeenCalled()
+
+      mockClasses.getRect.mockReturnValueOnce(undefined)
+      events.onMousedown(ignoredEvent)
+      expect(mockSquare.start).not.toHaveBeenCalled()
+
+      // Active drag flushes on animation frame tick
+      events.onMousedown(ignoredEvent)
+      window.dispatchEvent(new MouseEvent('mousemove', { clientX: 35, clientY: 45, buttons: 1 }))
+      vi.advanceTimersByTime(16)
+      expect(mockSquare.move).toHaveBeenCalledWith({ x: 25, y: 35 })
+      expect(mockItem.set).toHaveBeenCalledWith(['val1', 'val2'])
+
+      // Synchronous fallback when requestAnimationFrame is unavailable
+      vi.stubGlobal('requestAnimationFrame', undefined)
+      mockSquare.move.mockClear()
+      window.dispatchEvent(new MouseEvent('mousemove', { clientX: 60, clientY: 70, buttons: 1 }))
+      expect(mockSquare.move).toHaveBeenCalledWith({ x: 50, y: 60 })
+
+      events.onUnmounted()
     })
   })
 })

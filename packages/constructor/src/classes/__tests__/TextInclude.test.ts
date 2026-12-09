@@ -143,6 +143,10 @@ describe('TextInclude', () => {
 
       expect(textInclude.get('toString' as keyof TextAllPropsInclude)).toBeUndefined()
       expect(textInclude.get('constructor' as keyof TextAllPropsInclude)).toBeUndefined()
+
+      const withProps = new TextInclude({ textLoading: 'Custom Loading' })
+      expect(withProps.get('toString' as keyof TextAllPropsInclude)).toBeUndefined()
+      expect(withProps.get('constructor' as keyof TextAllPropsInclude)).toBeUndefined()
     })
 
     it('should isolate global text mutations across separate SSR request contexts and support Unicode', () => {

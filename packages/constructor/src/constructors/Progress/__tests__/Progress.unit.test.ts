@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { effectScope, nextTick, reactive, ref } from 'vue'
-import { DesignName } from '@dxtmisha/functional'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { effectScope, nextTick, reactive, ref, type Ref } from 'vue'
+import { type ConstrBind, type ConstrClassObject, type ConstrStyles, DesignName } from '@dxtmisha/functional'
+
+import type { AriaList } from '../../../types/ariaTypes'
+import type { RoleType } from '../../../types/roleTypes'
 
 import { TextInclude } from '../../../classes/TextInclude'
 import { Progress, type ProgressConstructors } from '../Progress'
@@ -654,6 +657,42 @@ describe('Progress (isolated class)', () => {
 
         const customTextLoading = new Progress({ visible: true, textLoading: 'Đang xử lý...' }, element, naming)
         expect(customTextLoading.label).toBe('Đang xử lý...')
+      })
+
+      scope.stop()
+    })
+
+    it('should preserve exact public API types and isolate state across independent Progress instances', () => {
+      const scope = effectScope()
+      const firstElement = ref<HTMLDivElement>()
+      const secondElement = ref<HTMLDivElement>()
+
+      scope.run(() => {
+        const firstProgress = new Progress({ value: 25, max: 100 }, firstElement, naming)
+        const secondProgress = new Progress({ circular: true, visible: true }, secondElement, naming)
+
+        expectTypeOf(firstProgress.aria).toEqualTypeOf<AriaList>()
+        expectTypeOf(firstProgress.binds).toEqualTypeOf<ConstrBind>()
+        expectTypeOf(firstProgress.classes).toEqualTypeOf<ConstrClassObject>()
+        expectTypeOf(firstProgress.hide).toEqualTypeOf<Ref<boolean>>()
+        expectTypeOf(firstProgress.label).toEqualTypeOf<string | undefined>()
+        expectTypeOf(firstProgress.max).toEqualTypeOf<number>()
+        expectTypeOf(firstProgress.role).toEqualTypeOf<RoleType>()
+        expectTypeOf(firstProgress.styles).toEqualTypeOf<ConstrStyles>()
+        expectTypeOf(firstProgress.tag).toEqualTypeOf<string>()
+        expectTypeOf(firstProgress.value).toEqualTypeOf<number>()
+        expectTypeOf(firstProgress.valueInPercent).toEqualTypeOf<string | null>()
+        expectTypeOf(firstProgress.visible).toEqualTypeOf<Ref<boolean>>()
+        expectTypeOf(firstProgress.isRender()).toEqualTypeOf<boolean>()
+        expectTypeOf(firstProgress.isValue()).toEqualTypeOf<boolean>()
+        expectTypeOf(firstProgress.onAnimation).parameters.toEqualTypeOf<[AnimationEvent]>()
+        expectTypeOf(firstProgress.onAnimation).returns.toEqualTypeOf<void>()
+
+        secondProgress.visible.value = true
+        expect(firstProgress.visible.value).toBe(false)
+        expect(secondProgress.visible.value).toBe(true)
+        expect(firstProgress.tag).toBe('div')
+        expect(secondProgress.tag).toBe('svg')
       })
 
       scope.stop()

@@ -14,6 +14,7 @@ Every interactive item within the area must implement the following bindings:
 - `classClick` — the interactive zone identifier. Bound to the `class` attribute. Indicates the specific area of the element that should respond to mouse events.
 - `data-value` — the element's unique key (string or number). Passed as a standard HTML attribute. This precise value is pushed to the `selected` array upon selection.
 - `onClick` — the internal event handler. Bound to the `@click` directive. Responsible for processing single-click selections, as well as multi-selection using Shift and Cmd/Ctrl modifiers.
+- `onKeydown` — optional keyboard handler for accessibility. Bound to `@keydown` on focusable items (`tabindex="0"`) to support selection via `Enter`/`Space` (with `Shift`/`Ctrl`/`Meta`) and clearing via `Escape`.
 
 ### State and Visual Management
 

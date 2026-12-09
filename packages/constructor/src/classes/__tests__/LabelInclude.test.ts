@@ -257,6 +257,12 @@ describe('LabelInclude', () => {
       tagRef.value = ''
       expect(include.render()[0]?.type).toBe('span')
 
+      tagRef.value = '   \t\n'
+      expect(include.render()[0]?.type).toBe('span')
+
+      tagRef.value = '  h3  '
+      expect(include.render()[0]?.type).toBe('h3')
+
       tagRef.value = undefined
       expect(include.render()[0]?.type).toBe('span')
 

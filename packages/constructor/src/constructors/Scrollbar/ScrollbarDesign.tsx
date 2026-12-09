@@ -7,21 +7,23 @@ import {
 
 import { Scrollbar } from './Scrollbar'
 
-import {
-  type ScrollbarPropsBasic
-} from './props'
-import {
-  type ScrollbarClasses,
-  type ScrollbarComponents,
-  type ScrollbarEmits,
-  type ScrollbarExpose,
-  type ScrollbarSlots
+import type { ScrollbarPropsBasic } from './props'
+import type {
+  ScrollbarClasses,
+  ScrollbarComponents,
+  ScrollbarEmits,
+  ScrollbarExpose,
+  ScrollbarSlots
 } from './types'
 
 /**
  * ScrollbarDesign class handles rendering of the Scrollbar component.
  *
  * Класс ScrollbarDesign управляет рендерингом компонента Scrollbar.
+ * @template COMP Connected components map / Карта подключенных компонентов
+ * @template EXPOSE Exposed API properties and methods / Экспортируемые свойства и методы API
+ * @template CLASSES Generated CSS classes map / Карта сгенерированных CSS-классов
+ * @template P Input properties interface / Интерфейс входных свойств
  */
 export class ScrollbarDesign<
   COMP extends ScrollbarComponents,
@@ -72,16 +74,6 @@ export class ScrollbarDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties / открытые свойства
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
@@ -98,13 +90,13 @@ export class ScrollbarDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns list of styles / список стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed properties / открытые свойства
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {} as EXPOSE
   }
 
   /**
@@ -126,5 +118,15 @@ export class ScrollbarDesign<
       ),
       this.initSlot('default')
     )
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns list of styles / список стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

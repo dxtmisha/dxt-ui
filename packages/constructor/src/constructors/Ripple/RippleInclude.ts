@@ -6,7 +6,7 @@ import {
   type DesignName
 } from '@dxtmisha/functional'
 
-import { EnabledInclude } from '../../classes/EnabledInclude'
+import type { EnabledInclude } from '../../classes/EnabledInclude'
 
 import type { RippleComponentInclude, RipplePropsInclude } from './basicTypes'
 import type { RipplePropsBasic } from './props'

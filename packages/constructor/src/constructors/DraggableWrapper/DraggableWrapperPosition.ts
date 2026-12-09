@@ -14,6 +14,9 @@ import type { DraggableWrapperSquare } from './DraggableWrapperSquare'
  * Класс, координирующий движение перетаскивания, позиции, места сброса и изменение порядка элементов.
  */
 export class DraggableWrapperPosition {
+  /** Whether an active element is currently in return transition / Находится ли активный элемент в фазе возврата */
+  protected isReturning = false
+
   /**
    * Constructor.
    *
@@ -77,9 +80,12 @@ export class DraggableWrapperPosition {
       active
       && (
         classes.isReturn(active)
+        || this.isReturning
         || go
       )
     ) {
+      this.isReturning = false
+
       if (item.getGo().is()) {
         this.emit().on()
 
@@ -115,6 +121,7 @@ export class DraggableWrapperPosition {
    * Немедленно прерывает активную сессию перетаскивания без генерации событий и анимации возврата.
    */
   abort(): void {
+    this.isReturning = false
     const item = this.item()
     const classes = this.classes()
 
@@ -134,6 +141,22 @@ export class DraggableWrapperPosition {
 
     item?.reset()
     this.client()?.reset()
+  }
+
+  /**
+   * Finishes any in-flight return transition and flushes pending drop/position events.
+   *
+   * Завершает незавершённый переход возврата и немедленно отправляет ожидающие события сброса/позиции.
+   */
+  finalize(): void {
+    if (
+      this.isReturning
+      || this.item().getActive().is()
+    ) {
+      this.reset()
+    }
+
+    this.emit().flush?.()
   }
 
   /**
@@ -173,15 +196,17 @@ export class DraggableWrapperPosition {
    * @param item HTML element acting as target / HTML-элемент в качестве цели
    */
   protected updateDropTarget(item: HTMLElement): void {
+    const itemHelper = this.item()
+
+    if (!itemHelper.getGo().isByItem(item)) {
+      return
+    }
+
     this.resetDrop()
 
     const classes = this.classes()
-    const itemHelper = this.item()
 
-    if (
-      classes.isDrop(item)
-      && itemHelper.getGo().isByItem(item)
-    ) {
+    if (classes.isDrop(item)) {
       item.classList.add(classes.getList().dropActive)
       this.square().prepare()
 
@@ -289,6 +314,7 @@ export class DraggableWrapperPosition {
           rectSquare.top - rectElement.top
         )
 
+      this.isReturning = true
       activeElement.classList.add(classes.getList().return)
     }
   }

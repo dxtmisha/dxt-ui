@@ -65,6 +65,7 @@ export class SelectableArea extends DesignLogicAbstract<
     emit: {
       item: SelectableAreaEmit,
       conditions: () => SelectableAreaEmit.is(this.emits),
+      canCreate: () => SelectableAreaEmit.is(this.emits),
       parameters: () => [
         () => this.i('classesData'),
         () => this.i('item'),
@@ -156,14 +157,15 @@ export class SelectableArea extends DesignLogicAbstract<
    */
   get slotData(): SelectableAreaControl {
     const classesData = this.i('classesData')
+    const events = this.i('events')
 
     return {
       className: `${this.naming.getSubClass('item')} ${classesData.getId()}`,
       classSelection: classesData.list.selected,
       classClick: classesData.list.click,
       selected: this.i('item').get(),
-      onClick: this.i('events').onClick,
-      onKeydown: this.i('events').onKeydown
+      onClick: events.onClick,
+      onKeydown: events.onKeydown
     }
   }
 
@@ -174,7 +176,7 @@ export class SelectableArea extends DesignLogicAbstract<
    * @returns tag name / имя тега
    */
   get tag(): string {
-    return this.props.tag || 'div'
+    return this.props.tag?.trim() || 'div'
   }
 
   /**

@@ -1,6 +1,19 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick, reactive, ref } from 'vue'
+import * as functionalBasic from '@dxtmisha/functional-basic'
+
+import { DraggableWrapperDesign } from '../../DraggableWrapper/DraggableWrapperDesign'
+import type {
+  DraggableWrapperControl,
+  DraggableWrapperEventParameters
+} from '../../DraggableWrapper/basicTypes'
+import type { DraggableWrapperPropsBasic } from '../../DraggableWrapper/props'
+import type {
+  DraggableWrapperClasses,
+  DraggableWrapperComponents,
+  DraggableWrapperExpose
+} from '../../DraggableWrapper/types'
 
 import { SelectableArea } from '../SelectableArea'
 import { SelectableAreaDesign } from '../SelectableAreaDesign'
@@ -331,6 +344,654 @@ describe('SelectableArea (integration)', () => {
 
       vi.advanceTimersByTime(100)
       expect(emits).not.toHaveBeenCalled()
+    })
+
+    it('should accurately handle multiple consecutive randomized square drags across all directions and modifier modes', async () => {
+      vi.useFakeTimers()
+      const { rootElement, itemElements, squareElement } = mountSelectableArea()
+
+      // Bind square bounding rect dynamically to its live inline CSS custom properties
+      squareElement.getBoundingClientRect = () => {
+        const left = Number.parseFloat(squareElement.style.getPropertyValue('--d1-selectableArea-sys-square-x') || '0')
+        const top = Number.parseFloat(squareElement.style.getPropertyValue('--d1-selectableArea-sys-square-y') || '0')
+        const width = Number.parseFloat(squareElement.style.getPropertyValue('--d1-selectableArea-sys-square-width') || '0')
+        const height = Number.parseFloat(squareElement.style.getPropertyValue('--d1-selectableArea-sys-square-height') || '0')
+
+        return createRect(left, top, width, height)
+      }
+
+      // Deterministic pseudo-random generator for reproducible multi-drag coverage
+      let seed = 20261209
+      const nextRandom = (): number => {
+        seed = (seed * 1664525 + 1013904223) % 4294967296
+        return seed / 4294967296
+      }
+      const randomInt = (min: number, max: number): number => Math.floor(nextRandom() * (max - min + 1)) + min
+
+      const endEvents = ['mouseup', 'blur', 'contextmenu'] as const
+      let expectedSelected = new Set<string>()
+
+      for (let iteration = 0; iteration < 20; iteration++) {
+        const useMetaKey = iteration % 3 === 1
+        const startX = randomInt(0, 400)
+        const startY = randomInt(0, 300)
+        const waypointsCount = randomInt(2, 4)
+
+        rootElement.dispatchEvent(new MouseEvent('mousedown', {
+          bubbles: true,
+          button: 0,
+          clientX: startX,
+          clientY: startY,
+          metaKey: useMetaKey
+        }))
+
+        expect(squareElement.classList.contains('d1-selectableArea__square--show')).toBe(true)
+        expect(document.body.classList.contains('d1-selectableArea__blockSelection')).toBe(true)
+
+        let lastX = startX
+        let lastY = startY
+
+        for (let stepIndex = 0; stepIndex < waypointsCount; stepIndex++) {
+          lastX = randomInt(0, 400)
+          lastY = randomInt(0, 300)
+
+          window.dispatchEvent(new MouseEvent('mousemove', {
+            buttons: 1,
+            clientX: lastX,
+            clientY: lastY
+          }))
+
+          if (stepIndex % 2 === 0) {
+            vi.advanceTimersByTime(16)
+          }
+        }
+
+        const endEventType = endEvents[iteration % endEvents.length]
+        const endEvent = endEventType === 'mouseup'
+          ? new MouseEvent('mouseup', { buttons: 0, cancelable: true })
+          : new Event(endEventType, { cancelable: endEventType === 'contextmenu' })
+
+        window.dispatchEvent(endEvent)
+        await nextTick()
+        vi.advanceTimersByTime(16)
+
+        expect(squareElement.classList.contains('d1-selectableArea__square--show')).toBe(false)
+        expect(document.body.classList.contains('d1-selectableArea__blockSelection')).toBe(false)
+
+        const dragRectangle = createRect(
+          Math.min(startX, lastX),
+          Math.min(startY, lastY),
+          Math.abs(lastX - startX),
+          Math.abs(lastY - startY)
+        )
+
+        const nextExpected = new Set<string>(useMetaKey ? expectedSelected : [])
+
+        for (const itemElement of itemElements) {
+          const value = itemElement.dataset.value!
+          const itemRectangle = itemElement.getBoundingClientRect()
+          const intersects = !(
+            itemRectangle.right < dragRectangle.left
+            || itemRectangle.bottom < dragRectangle.top
+            || itemRectangle.left > dragRectangle.right
+            || itemRectangle.top > dragRectangle.bottom
+          )
+
+          if (intersects) {
+            if (nextExpected.has(value)) {
+              nextExpected.delete(value)
+            } else {
+              nextExpected.add(value)
+            }
+          }
+        }
+
+        expectedSelected = nextExpected
+
+        for (const itemElement of itemElements) {
+          const value = itemElement.dataset.value!
+          expect(itemElement.classList.contains('d1-selectableArea__item--selected')).toBe(expectedSelected.has(value))
+        }
+      }
+    })
+
+    it('should integrate SelectableArea with DraggableWrapper across multiple random lasso-select and multi-item drag cycles', async () => {
+      vi.useFakeTimers()
+
+      const itemsList = ref<Array<{ value: string }>>([
+        { value: 'card-1' },
+        { value: 'card-2' },
+        { value: 'card-3' },
+        { value: 'card-4' },
+        { value: 'card-5' },
+        { value: 'card-6' }
+      ])
+      const selectedValues = ref<string[]>([])
+      const selectableProps = reactive<SelectableAreaPropsBasic>({ selected: selectedValues.value })
+      const draggableProps = reactive<DraggableWrapperPropsBasic>({ delay: 0 })
+
+      const selectableClasses = ref<SelectableAreaClasses>({
+        main: { 'd1-selectableArea': true },
+        item: 'd1-selectableArea__item',
+        square: 'd1-selectableArea__square'
+      })
+      const draggableClasses = ref<DraggableWrapperClasses>({
+        main: { 'd1-draggableWrapper': true },
+        item: 'd1-draggableWrapper__item',
+        square: 'd1-draggableWrapper__square'
+      })
+
+      let draggableExpose: DraggableWrapperExpose | undefined
+      const positionPayloads: DraggableWrapperEventParameters[] = []
+
+      const selectableEmits = (event: string, value: unknown): void => {
+        if (event === 'update:selected' && Array.isArray(value)) {
+          selectedValues.value = [...(value as string[])]
+          selectableProps.selected = selectedValues.value
+        }
+      }
+
+      const draggableEmits = (event: string, parameters: DraggableWrapperEventParameters): void => {
+        if (event === 'position' && draggableExpose) {
+          positionPayloads.push(parameters)
+          itemsList.value = draggableExpose.toNewPosition(itemsList.value, parameters)
+        }
+      }
+
+      const SelectableInner = defineComponent({
+        setup() {
+          const design = new InspectableSelectableAreaDesign(
+            'd1.selectableArea',
+            selectableProps,
+            {
+              emits: selectableEmits as never,
+              classes: selectableClasses as never
+            }
+          )
+          return design.render()
+        }
+      })
+
+      const DraggableInner = defineComponent({
+        setup(_componentProps, { expose }) {
+          const design = new DraggableWrapperDesign<
+            DraggableWrapperComponents,
+            DraggableWrapperExpose,
+            DraggableWrapperClasses,
+            DraggableWrapperPropsBasic
+          >(
+            'd1.draggableWrapper',
+            draggableProps,
+            {
+              emits: draggableEmits as never,
+              classes: draggableClasses as never
+            }
+          )
+          draggableExpose = design.expose()
+          expose(draggableExpose)
+          return design.render()
+        }
+      })
+
+      const CombinedRoot = defineComponent({
+        setup() {
+          return () => h(
+            SelectableInner,
+            { 'data-testid': 'combined-selectable' },
+            {
+              default: (selectableControl: SelectableAreaControl) => [
+                h(
+                  DraggableInner,
+                  { 'data-testid': 'combined-draggable' },
+                  {
+                    default: (draggableControl: DraggableWrapperControl) => itemsList.value.map(entry => h(
+                      'div',
+                      {
+                        'key': entry.value,
+                        'class': [
+                          selectableControl.className,
+                          selectableControl.classClick,
+                          selectedValues.value.includes(entry.value) ? selectableControl.classSelection : undefined,
+                          draggableControl.className,
+                          draggableControl.classClick,
+                          draggableControl.classPosition,
+                          selectedValues.value.includes(entry.value) ? draggableControl.classSelected : undefined
+                        ],
+                        'data-value': entry.value,
+                        'onClick': selectableControl.onClick
+                      },
+                      entry.value
+                    ))
+                  }
+                )
+              ]
+            }
+          )
+        }
+      })
+
+      const container = document.createElement('div')
+      document.body.appendChild(container)
+      const app = createApp(CombinedRoot)
+      app.mount(container)
+      mountedApps.push({ unmount: () => app.unmount(), container })
+
+      const selectableRoot = container.querySelector<HTMLElement>('[data-testid="combined-selectable"]')!
+      const draggableRoot = container.querySelector<HTMLElement>('[data-testid="combined-draggable"]')!
+      const lassoSquare = selectableRoot.querySelector<HTMLElement>('.d1-selectableArea__square')!
+      const draggableSquare = draggableRoot.querySelector<HTMLElement>('.d1-draggableWrapper__square')!
+
+      selectableRoot.getBoundingClientRect = () => createRect(0, 0, 700, 120)
+      draggableRoot.getBoundingClientRect = () => createRect(0, 0, 700, 120)
+
+      lassoSquare.getBoundingClientRect = () => {
+        const left = Number.parseFloat(lassoSquare.style.getPropertyValue('--d1-selectableArea-sys-square-x') || '0')
+        const top = Number.parseFloat(lassoSquare.style.getPropertyValue('--d1-selectableArea-sys-square-y') || '0')
+        const width = Number.parseFloat(lassoSquare.style.getPropertyValue('--d1-selectableArea-sys-square-width') || '0')
+        const height = Number.parseFloat(lassoSquare.style.getPropertyValue('--d1-selectableArea-sys-square-height') || '0')
+
+        return createRect(left, top, width, height)
+      }
+
+      const syncItemRectangles = (): HTMLElement[] => {
+        const elements = Array.from(draggableRoot.querySelectorAll<HTMLElement>('[data-value]'))
+        elements.forEach((element, index) => {
+          element.getBoundingClientRect = () => createRect(index * 100 + 10, 20, 80, 60)
+        })
+        return elements
+      }
+
+      let seed = 20261210
+      const nextRandom = (): number => {
+        seed = (seed * 1664525 + 1013904223) % 4294967296
+        return seed / 4294967296
+      }
+      const randomInt = (min: number, max: number): number => Math.floor(nextRandom() * (max - min + 1)) + min
+
+      let activeTargetElement: HTMLElement | undefined
+      vi.spyOn(functionalBasic, 'domElementsFromPoint').mockImplementation(() => (
+        activeTargetElement ? [activeTargetElement, draggableRoot] : [draggableRoot]
+      ))
+
+      for (let cycle = 0; cycle < 10; cycle++) {
+        const currentElements = syncItemRectangles()
+        const startIndex = randomInt(0, 3)
+        const span = randomInt(1, Math.min(2, 5 - startIndex))
+        const endIndex = startIndex + span
+
+        // 1. Random lasso selection starting from empty wrapper space (left-to-right or right-to-left)
+        const dragRightToLeft = cycle % 2 === 0
+        const lassoStartX = dragRightToLeft ? endIndex * 100 + 95 : startIndex * 100 + 5
+        const lassoEndX = dragRightToLeft ? startIndex * 100 + 20 : endIndex * 100 + 70
+        const lassoStartY = randomInt(5, 30)
+        const lassoEndY = randomInt(55, 100)
+
+        selectableRoot.dispatchEvent(new MouseEvent('mousedown', {
+          bubbles: true,
+          button: 0,
+          clientX: lassoStartX,
+          clientY: lassoStartY
+        }))
+
+        expect(lassoSquare.classList.contains('d1-selectableArea__square--show')).toBe(true)
+        expect(draggableSquare.classList.contains('d1-draggableWrapper__square--show')).toBe(false)
+
+        window.dispatchEvent(new MouseEvent('mousemove', {
+          buttons: 1,
+          clientX: lassoEndX,
+          clientY: lassoEndY
+        }))
+        vi.advanceTimersByTime(16)
+        window.dispatchEvent(new MouseEvent('mouseup', { buttons: 0, cancelable: true }))
+        await nextTick()
+        vi.advanceTimersByTime(16)
+
+        expect(lassoSquare.classList.contains('d1-selectableArea__square--show')).toBe(false)
+        expect(document.body.classList.contains('d1-selectableArea__blockSelection')).toBe(false)
+
+        const expectedLassoGroup = currentElements
+          .slice(startIndex, endIndex + 1)
+          .map(element => element.dataset.value!)
+
+        expect(selectedValues.value).toEqual(expectedLassoGroup)
+
+        // Verify DraggableWrapper received synced classSelected on every selected item
+        const syncedElements = syncItemRectangles()
+        const unselectedElements = syncedElements.filter(element => !expectedLassoGroup.includes(element.dataset.value!))
+        const selectedElements = syncedElements.filter(element => expectedLassoGroup.includes(element.dataset.value!))
+
+        for (const element of selectedElements) {
+          expect(element.classList.contains('d1-draggableWrapper__item--selected')).toBe(true)
+        }
+
+        // 2. Drag one random selected card onto a random unselected target card via DraggableWrapper
+        const draggedElement = selectedElements[randomInt(0, selectedElements.length - 1)]!
+        const targetElement = unselectedElements[randomInt(0, unselectedElements.length - 1)]!
+        const draggedRect = draggedElement.getBoundingClientRect()
+        const targetRect = targetElement.getBoundingClientRect()
+        const dropBefore = cycle % 3 !== 0
+
+        activeTargetElement = targetElement
+
+        draggedElement.dispatchEvent(new MouseEvent('mousedown', {
+          bubbles: true,
+          cancelable: true,
+          button: 0,
+          clientX: draggedRect.left + 20,
+          clientY: draggedRect.top + 20
+        }))
+        vi.advanceTimersByTime(0)
+
+        expect(draggedElement.classList.contains('d1-draggableWrapper__item--active')).toBe(true)
+        expect(draggableSquare.classList.contains('d1-draggableWrapper__square--show')).toBe(true)
+        expect(lassoSquare.classList.contains('d1-selectableArea__square--show')).toBe(false)
+
+        window.dispatchEvent(new MouseEvent('mousemove', {
+          buttons: 1,
+          clientX: dropBefore ? targetRect.left + 10 : targetRect.right - 10,
+          clientY: targetRect.top + 30
+        }))
+        vi.advanceTimersByTime(16)
+
+        window.dispatchEvent(new MouseEvent('mouseup', { buttons: 0 }))
+        draggedElement.dispatchEvent(new TransitionEvent('transitionend', {
+          bubbles: true,
+          propertyName: 'transform'
+        }))
+        vi.advanceTimersByTime(240)
+        await nextTick()
+
+        expect(draggedElement.classList.contains('d1-draggableWrapper__item--active')).toBe(false)
+        expect(draggableSquare.classList.contains('d1-draggableWrapper__square--show')).toBe(false)
+        expect(document.body.classList.contains('d1-draggableWrapper__blockSelection')).toBe(false)
+        expect(itemsList.value).toHaveLength(6)
+        expect(new Set(itemsList.value.map(entry => entry.value)).size).toBe(6)
+
+        const lastPayload = positionPayloads[positionPayloads.length - 1]!
+        expect(lastPayload.valueSelection).toEqual(expectedLassoGroup)
+        expect(lastPayload.valueTo).toBe(targetElement.dataset.value)
+      }
+
+      expect(positionPayloads).toHaveLength(10)
+    })
+
+    it('should handle repeated drag -> click/Shift+Click/Meta+Click/lasso reselection -> drag cycles with jitter and interrupted return transitions', async () => {
+      vi.useFakeTimers()
+
+      const itemsList = ref<Array<{ value: string }>>([
+        { value: 'card-1' },
+        { value: 'card-2' },
+        { value: 'card-3' },
+        { value: 'card-4' },
+        { value: 'card-5' },
+        { value: 'card-6' }
+      ])
+      const selectedValues = ref<string[]>(['card-1', 'card-2'])
+      const selectableProps = reactive<SelectableAreaPropsBasic>({ selected: selectedValues.value })
+      const draggableProps = reactive<DraggableWrapperPropsBasic>({ delay: 0 })
+
+      const selectableClasses = ref<SelectableAreaClasses>({
+        main: { 'd1-selectableArea': true },
+        item: 'd1-selectableArea__item',
+        square: 'd1-selectableArea__square'
+      })
+      const draggableClasses = ref<DraggableWrapperClasses>({
+        main: { 'd1-draggableWrapper': true },
+        item: 'd1-draggableWrapper__item',
+        square: 'd1-draggableWrapper__square'
+      })
+
+      let draggableExpose: DraggableWrapperExpose | undefined
+      const positionPayloads: DraggableWrapperEventParameters[] = []
+
+      const selectableEmits = (event: string, value: unknown): void => {
+        if (event === 'update:selected' && Array.isArray(value)) {
+          selectedValues.value = [...(value as string[])]
+          selectableProps.selected = selectedValues.value
+        }
+      }
+
+      const draggableEmits = (event: string, parameters: DraggableWrapperEventParameters): void => {
+        if (event === 'position' && draggableExpose) {
+          positionPayloads.push(parameters)
+          itemsList.value = draggableExpose.toNewPosition(itemsList.value, parameters)
+        }
+      }
+
+      const SelectableInner = defineComponent({
+        setup() {
+          const design = new InspectableSelectableAreaDesign(
+            'd1.selectableArea',
+            selectableProps,
+            {
+              emits: selectableEmits as never,
+              classes: selectableClasses as never
+            }
+          )
+          return design.render()
+        }
+      })
+
+      const DraggableInner = defineComponent({
+        setup(_componentProps, { expose }) {
+          const design = new DraggableWrapperDesign<
+            DraggableWrapperComponents,
+            DraggableWrapperExpose,
+            DraggableWrapperClasses,
+            DraggableWrapperPropsBasic
+          >(
+            'd1.draggableWrapper',
+            draggableProps,
+            {
+              emits: draggableEmits as never,
+              classes: draggableClasses as never
+            }
+          )
+          draggableExpose = design.expose()
+          expose(draggableExpose)
+          return design.render()
+        }
+      })
+
+      const CombinedRoot = defineComponent({
+        setup() {
+          return () => h(
+            SelectableInner,
+            { 'data-testid': 'reselect-selectable' },
+            {
+              default: (selectableControl: SelectableAreaControl) => [
+                h(
+                  DraggableInner,
+                  { 'data-testid': 'reselect-draggable' },
+                  {
+                    default: (draggableControl: DraggableWrapperControl) => itemsList.value.map(entry => h(
+                      'div',
+                      {
+                        'key': entry.value,
+                        'class': [
+                          selectableControl.className,
+                          selectableControl.classClick,
+                          selectedValues.value.includes(entry.value) ? selectableControl.classSelection : undefined,
+                          draggableControl.className,
+                          draggableControl.classClick,
+                          draggableControl.classPosition,
+                          selectedValues.value.includes(entry.value) ? draggableControl.classSelected : undefined
+                        ],
+                        'data-value': entry.value,
+                        'onClick': selectableControl.onClick
+                      },
+                      entry.value
+                    ))
+                  }
+                )
+              ]
+            }
+          )
+        }
+      })
+
+      const container = document.createElement('div')
+      document.body.appendChild(container)
+      const app = createApp(CombinedRoot)
+      app.mount(container)
+      mountedApps.push({ unmount: () => app.unmount(), container })
+
+      const selectableRoot = container.querySelector<HTMLElement>('[data-testid="reselect-selectable"]')!
+      const draggableRoot = container.querySelector<HTMLElement>('[data-testid="reselect-draggable"]')!
+      const draggableSquare = draggableRoot.querySelector<HTMLElement>('.d1-draggableWrapper__square')!
+
+      selectableRoot.getBoundingClientRect = () => createRect(0, 0, 700, 120)
+      draggableRoot.getBoundingClientRect = () => createRect(0, 0, 700, 120)
+
+      const syncItemRectangles = (): HTMLElement[] => {
+        const elements = Array.from(draggableRoot.querySelectorAll<HTMLElement>('[data-value]'))
+        elements.forEach((element, index) => {
+          element.getBoundingClientRect = () => createRect(index * 100 + 10, 20, 80, 60)
+        })
+        return elements
+      }
+
+      let activeTargetElement: HTMLElement | undefined
+      vi.spyOn(functionalBasic, 'domElementsFromPoint').mockImplementation(() => (
+        activeTargetElement ? [activeTargetElement, draggableRoot] : [draggableRoot]
+      ))
+
+      const simulateHumanClick = async (
+        element: HTMLElement,
+        options: { shiftKey?: boolean, metaKey?: boolean, jitter?: number } = {}
+      ): Promise<void> => {
+        const rect = element.getBoundingClientRect()
+        const jitter = options.jitter ?? 2
+
+        activeTargetElement = element
+
+        element.dispatchEvent(new MouseEvent('mousedown', {
+          bubbles: true,
+          cancelable: true,
+          button: 0,
+          clientX: rect.left + 20,
+          clientY: rect.top + 20,
+          shiftKey: options.shiftKey,
+          metaKey: options.metaKey
+        }))
+        vi.advanceTimersByTime(0)
+
+        // Sub-threshold hand jitter (2px < 4px) must not suppress the click
+        window.dispatchEvent(new MouseEvent('mousemove', {
+          buttons: 1,
+          clientX: rect.left + 20 + jitter,
+          clientY: rect.top + 20 + jitter
+        }))
+        window.dispatchEvent(new MouseEvent('mouseup', { buttons: 0 }))
+
+        // Browser click triggers Vue :class patch while item is in --return (no transitionend!)
+        element.dispatchEvent(new MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+          shiftKey: options.shiftKey,
+          metaKey: options.metaKey
+        }))
+        await nextTick()
+        vi.advanceTimersByTime(400)
+        await nextTick()
+      }
+
+      const simulateDrag = async (
+        sourceElement: HTMLElement,
+        targetElement: HTMLElement,
+        finishMode: 'transition' | 'fast-interrupt' = 'transition'
+      ): Promise<void> => {
+        const sourceRect = sourceElement.getBoundingClientRect()
+        const targetRect = targetElement.getBoundingClientRect()
+
+        activeTargetElement = targetElement
+
+        sourceElement.dispatchEvent(new MouseEvent('mousedown', {
+          bubbles: true,
+          cancelable: true,
+          button: 0,
+          clientX: sourceRect.left + 20,
+          clientY: sourceRect.top + 20
+        }))
+        vi.advanceTimersByTime(0)
+
+        window.dispatchEvent(new MouseEvent('mousemove', {
+          buttons: 1,
+          clientX: targetRect.left + 10,
+          clientY: targetRect.top + 25
+        }))
+        vi.advanceTimersByTime(16)
+        window.dispatchEvent(new MouseEvent('mouseup', { buttons: 0 }))
+
+        // Trailing synthetic click right after drag must be suppressed (preserving multi-selection)
+        sourceElement.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+
+        if (finishMode === 'transition') {
+          sourceElement.dispatchEvent(new TransitionEvent('transitionend', {
+            bubbles: true,
+            propertyName: 'transform'
+          }))
+          vi.advanceTimersByTime(260)
+          await nextTick()
+        }
+      }
+
+      // Cycle 1: Drag initial group [card-1, card-2] onto card-4
+      let elements = syncItemRectangles()
+      await simulateDrag(elements[0]!, elements[3]!)
+      expect(selectedValues.value).toEqual(['card-1', 'card-2'])
+      expect(draggableSquare.classList.contains('d1-draggableWrapper__square--show')).toBe(false)
+      expect(document.body.classList.contains('d1-draggableWrapper__blockSelection')).toBe(false)
+
+      // Cycle 2: Human click with 2px jitter on card-5 -> changes selection without stuck square or body lock
+      elements = syncItemRectangles()
+      const card5 = elements.find(element => element.dataset.value === 'card-5')!
+      await simulateHumanClick(card5, { jitter: 2 })
+      expect(selectedValues.value).toEqual(['card-5'])
+      expect(draggableSquare.classList.contains('d1-draggableWrapper__square--show')).toBe(false)
+      expect(document.body.classList.contains('d1-draggableWrapper__blockSelection')).toBe(false)
+
+      // Cycle 3: Meta+Click card-3 -> expands multi-selection, then drag [card-5, card-3] onto card-6
+      elements = syncItemRectangles()
+      const card3 = elements.find(element => element.dataset.value === 'card-3')!
+      await simulateHumanClick(card3, { metaKey: true, jitter: 2 })
+      expect(selectedValues.value).toEqual(['card-5', 'card-3'])
+      expect(draggableSquare.classList.contains('d1-draggableWrapper__square--show')).toBe(false)
+
+      elements = syncItemRectangles()
+      const card5After = elements.find(element => element.dataset.value === 'card-5')!
+      const card6 = elements.find(element => element.dataset.value === 'card-6')!
+      await simulateDrag(card5After, card6, 'fast-interrupt')
+
+      // Cycle 4: Immediately click card-1 before previous transitionend/emit finishes -> previous drop flushes cleanly
+      const card1 = syncItemRectangles().find(element => element.dataset.value === 'card-1')!
+      await simulateHumanClick(card1, { jitter: 1 })
+      expect(selectedValues.value).toEqual(['card-1'])
+      expect(positionPayloads).toHaveLength(2)
+      expect(itemsList.value).toHaveLength(6)
+      expect(new Set(itemsList.value.map(entry => entry.value)).size).toBe(6)
+      expect(draggableSquare.classList.contains('d1-draggableWrapper__square--show')).toBe(false)
+      expect(document.body.classList.contains('d1-draggableWrapper__blockSelection')).toBe(false)
+
+      // Cycle 5: Shift+Click to select range after reorders, then drag range onto remaining unselected card
+      elements = syncItemRectangles()
+      const card1Index = elements.findIndex(element => element.dataset.value === 'card-1')
+      const rangeEndIndex = card1Index <= 3 ? card1Index + 2 : card1Index - 2
+      await simulateHumanClick(elements[rangeEndIndex]!, { shiftKey: true, jitter: 2 })
+      expect(selectedValues.value.length).toBeGreaterThanOrEqual(2)
+
+      elements = syncItemRectangles()
+      const draggedRangeItem = elements.find(element => selectedValues.value.includes(element.dataset.value!))!
+      const unselectedTarget = elements.find(element => !selectedValues.value.includes(element.dataset.value!))!
+      const expectedGroupBeforeDrag = [...selectedValues.value].sort()
+      await simulateDrag(draggedRangeItem, unselectedTarget)
+
+      expect([...selectedValues.value].sort()).toEqual(expectedGroupBeforeDrag)
+      expect(positionPayloads).toHaveLength(3)
+      expect(itemsList.value).toHaveLength(6)
+      expect(new Set(itemsList.value.map(entry => entry.value)).size).toBe(6)
+      expect(draggableSquare.classList.contains('d1-draggableWrapper__square--show')).toBe(false)
+      expect(document.body.classList.contains('d1-draggableWrapper__blockSelection')).toBe(false)
     })
   })
 })

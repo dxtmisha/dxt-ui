@@ -7,7 +7,7 @@
     position: relative;
   }
 
-  &--freeze>*:not(&__item) {
+  &--freeze > &--enter {
     opacity: 0;
   }
 
@@ -34,7 +34,7 @@
     }
   }
 
-  &--go>*:not(&__item) {
+  &--go > &--enter {
     opacity: 1;
 
     transition-property: opacity;

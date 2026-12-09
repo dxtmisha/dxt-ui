@@ -32,7 +32,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `naming: DesignName` — Помощник именования компонента для формирования подкласса `__description`.
 - `slots?: DescriptionSlots` — Необязательный объект слотов Vue со слотом `description`.
 - `skeleton?: () => SkeletonInclude | undefined` — Необязательная функция обратного вызова, возвращающая экземпляр `SkeletonInclude` для классов состояния загрузки.
-- `tag?: RefOrNormal<string | undefined>` — Необязательный HTML-тег или `Ref` для оборачивающего элемента (по умолчанию `'div'`).
+- `tag?: RefOrNormal<string | undefined>` — Необязательный HTML-тег или `Ref` для оборачивающего элемента (по умолчанию `'div'`, если не задан или пустой).
 
 **Возвращает:** `DescriptionInclude` — Инициализированный экземпляр помощника описания.
 
@@ -52,8 +52,8 @@ const description = new DescriptionInclude(
 
 ### Публичные свойства
 
-- `get is(): boolean` — Возвращает `DescriptionInclude.is(this.getProps(), this.slots)`.
 - `get id(): string` — Возвращает `this.getProps().descriptionId` либо сгенерированный `elementIdDefault`.
+- `get is(): boolean` — Возвращает `DescriptionInclude.is(this.getProps(), this.slots)`.
 
 ### Рендеринг
 

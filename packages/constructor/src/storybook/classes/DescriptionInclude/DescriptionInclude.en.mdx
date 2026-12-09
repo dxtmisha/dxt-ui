@@ -32,7 +32,7 @@ Initializes the description helper with reactive or getter-based properties, com
 - `naming: DesignName` — Component naming helper used to resolve the `__description` subclass.
 - `slots?: DescriptionSlots` — Optional Vue slots object containing the `description` slot.
 - `skeleton?: () => SkeletonInclude | undefined` — Optional callback returning a `SkeletonInclude` instance for loading state classes.
-- `tag?: RefOrNormal<string | undefined>` — Optional HTML tag or `Ref` for the wrapping element (defaults to `'div'`).
+- `tag?: RefOrNormal<string | undefined>` — Optional HTML tag or `Ref` for the wrapping element (defaults to `'div'` when omitted or blank).
 
 **Returns:** `DescriptionInclude` — Initialized description helper instance.
 
@@ -52,8 +52,8 @@ const description = new DescriptionInclude(
 
 ### Public Properties
 
-- `get is(): boolean` — Returns `DescriptionInclude.is(this.getProps(), this.slots)`.
 - `get id(): string` — Returns `this.getProps().descriptionId` or falls back to the generated `elementIdDefault`.
+- `get is(): boolean` — Returns `DescriptionInclude.is(this.getProps(), this.slots)`.
 
 ### Rendering
 

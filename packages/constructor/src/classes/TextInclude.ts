@@ -1,4 +1,4 @@
-import { type ShallowRef } from 'vue'
+import type { ShallowRef } from 'vue'
 import {
   executeFunction,
   executeFunctionRef,
@@ -299,7 +299,14 @@ export class TextInclude {
         String(name).replace(/^text/, '')
       )
 
-      getter = () => this.getText(code, this.getProps()?.[name])
+      getter = () => {
+        const props = this.getProps()
+
+        return this.getText(
+          code,
+          props && hasKey(props, name) ? props[name] : undefined
+        )
+      }
       this.texts[name] = getter
     }
 

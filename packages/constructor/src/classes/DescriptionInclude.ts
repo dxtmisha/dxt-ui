@@ -63,16 +63,6 @@ export class DescriptionInclude {
   }
 
   /**
-   * Check for the presence of a description.
-   *
-   * Проверка наличия описания.
-   * @returns checking result / результат проверки
-   */
-  get is(): boolean {
-    return DescriptionInclude.is(this.getProps(), this.slots)
-  }
-
-  /**
    * Unique identifier for the description element.
    *
    * Уникальный идентификатор для элемента описания.
@@ -80,6 +70,16 @@ export class DescriptionInclude {
    */
   get id(): string {
     return this.getProps().descriptionId || this.elementIdDefault
+  }
+
+  /**
+   * Check for the presence of a description.
+   *
+   * Проверка наличия описания.
+   * @returns checking result / результат проверки
+   */
+  get is(): boolean {
+    return DescriptionInclude.is(this.getProps(), this.slots)
   }
 
   /**
@@ -118,7 +118,7 @@ export class DescriptionInclude {
 
       return [
         render(
-          unref(this.tag) ?? 'div',
+          unref(this.tag)?.trim() || 'div',
           mergeProps(
             {
               id: this.id,

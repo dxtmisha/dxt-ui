@@ -4,9 +4,10 @@ import {
   type ConstrBind,
   DesignLifecycleAbstract,
   getKey,
-  getMouseClient
+  getMouseClient,
+  type ImageCoordinator,
+  isDomRuntime
 } from '@dxtmisha/functional'
-import { isDomRuntime, type ImageCoordinator } from '@dxtmisha/functional-basic'
 
 import type { SelectableAreaClassesData } from './SelectableAreaClassesData'
 import type { SelectableAreaItem } from './SelectableAreaItem'
@@ -52,21 +53,6 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
     protected readonly square: () => SelectableAreaSquare
   ) {
     super()
-  }
-
-  /**
-   * Cleans up active drag listeners, animation frames, and body selection lock on unmount.
-   *
-   * Очищает активные слушатели перетаскивания, кадры анимации и блокировку выделения body при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.cancelMoveFrame()
-
-    if (this.isListeners) {
-      this.square().reset()
-      this.classes().setBlockSelection(false)
-      this.removeListeners()
-    }
   }
 
   /**
@@ -122,7 +108,7 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
 
     if (click) {
       const item = classesData.findItem(target)
-      const value = item?.dataset?.value
+      const value = item?.dataset.value
 
       if (value !== undefined) {
         if (isDomRuntime()) {
@@ -173,7 +159,7 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
       const target = event.target
       const classesData = this.classes()
       const item = classesData.findItem(target)
-      const value = item?.dataset?.value
+      const value = item?.dataset.value
 
       if (value !== undefined) {
         if (key === ' ' || key === 'Space') {
@@ -215,10 +201,21 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
       return
     }
 
-    const rect = classesData.getRect()
+    const wrapperRectangle = classesData.getRect()
 
-    if (!rect) {
+    if (!wrapperRectangle) {
       return
+    }
+
+    if (
+      event instanceof MouseEvent
+      && event.cancelable
+    ) {
+      event.preventDefault()
+    }
+
+    if (isDomRuntime()) {
+      window.getSelection()?.removeAllRanges()
     }
 
     const selected = (event as MouseEvent).metaKey
@@ -229,8 +226,8 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
 
     this.square().start(
       {
-        x: client.x - rect.left,
-        y: client.y - rect.top
+        x: client.x - wrapperRectangle.left,
+        y: client.y - wrapperRectangle.top
       },
       selected
     )
@@ -271,6 +268,21 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
     }
 
     this.scheduleMove(getMouseClient(event as MouseEvent | TouchEvent))
+  }
+
+  /**
+   * Cleans up active drag listeners, animation frames, and body selection lock on unmount.
+   *
+   * Очищает активные слушатели перетаскивания, кадры анимации и блокировку выделения body при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.cancelMoveFrame()
+
+    if (this.isListeners) {
+      this.square().reset()
+      this.classes().setBlockSelection(false)
+      this.removeListeners()
+    }
   }
 
   /**
@@ -340,17 +352,17 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
       return
     }
 
-    const rect = this.classes().getRect()
+    const wrapperRectangle = this.classes().getRect()
 
-    if (!rect) {
+    if (!wrapperRectangle) {
       return
     }
 
     const square = this.square()
 
     square.move({
-      x: client.x - rect.left,
-      y: client.y - rect.top
+      x: client.x - wrapperRectangle.left,
+      y: client.y - wrapperRectangle.top
     })
     this.item().set(square.getSelectedCurrent())
   }
@@ -373,7 +385,7 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
    * Ставит обновление координат указателя в очередь на следующий кадр анимации.
    * @param client pointer coordinates / координаты указателя
    */
-  protected scheduleMove(client: ImageCoordinator): void {
+  protected scheduleMove(client: Readonly<ImageCoordinator>): void {
     this.pendingClient = client
 
     if (!this.animationFrameStops?.length) {

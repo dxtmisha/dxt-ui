@@ -32,7 +32,7 @@ Khởi tạo lớp trợ giúp mô tả với thuộc tính phản hồi hoặc 
 - `naming: DesignName` — Trình hỗ trợ đặt tên thành phần để tạo lớp con `__description`.
 - `slots?: DescriptionSlots` — Đối tượng slot Vue tùy chọn chứa slot `description`.
 - `skeleton?: () => SkeletonInclude | undefined` — Hàm gọi lại tùy chọn trả về thực thể `SkeletonInclude` cho các lớp trạng thái tải.
-- `tag?: RefOrNormal<string | undefined>` — Thẻ HTML hoặc `Ref` tùy chọn cho phần tử bao bọc (mặc định là `'div'`).
+- `tag?: RefOrNormal<string | undefined>` — Thẻ HTML hoặc `Ref` tùy chọn cho phần tử bao bọc (mặc định là `'div'` khi bỏ trống hoặc chỉ chứa khoảng trắng).
 
 **Trả về:** `DescriptionInclude` — Thực thể trợ giúp mô tả đã khởi tạo.
 
@@ -52,8 +52,8 @@ const description = new DescriptionInclude(
 
 ### Thuộc tính công khai
 
-- `get is(): boolean` — Trả về `DescriptionInclude.is(this.getProps(), this.slots)`.
 - `get id(): string` — Trả về `this.getProps().descriptionId` hoặc giá trị dự phòng `elementIdDefault`.
+- `get is(): boolean` — Trả về `DescriptionInclude.is(this.getProps(), this.slots)`.
 
 ### Kết xuất
 

@@ -21,21 +21,6 @@ const SCROLLBAR_SHIFT = 8
  * Он отслеживает события скролла и управляет визуальной обратной связью для верхней и нижней границ скролла.
  */
 export class ScrollbarBorder extends DesignLifecycleAbstract {
-  /**
-   * Checks if border tracking is enabled.
-   *
-   * Проверяет, включено ли отслеживание границ.
-   * @param props properties / свойства
-   * @returns true if border tracking is active / true, если отслеживание границ активно
-   */
-  static is(props?: Readonly<ScrollbarProps>): boolean {
-    return Boolean(
-      props?.divider
-      || props?.dividerTop
-      || props?.dividerBottom
-    )
-  }
-
   /** Top boundary state / Состояние верхней границы */
   protected top?: boolean
 
@@ -58,7 +43,39 @@ export class ScrollbarBorder extends DesignLifecycleAbstract {
     super()
   }
 
-  /** Callback after component mounting / Обработчик после монтирования компонента */
+  /**
+   * Checks if border tracking is enabled.
+   *
+   * Проверяет, включено ли отслеживание границ.
+   * @param props properties / свойства
+   * @returns true if border tracking is active / true, если отслеживание границ активно
+   */
+  static is(props?: Readonly<ScrollbarProps>): boolean {
+    return Boolean(
+      props?.divider
+      || props?.dividerTop
+      || props?.dividerBottom
+    )
+  }
+
+  /**
+   * Updating the monitoring element for the event object.
+   *
+   * Обновление элемента слежения для объекта события.
+   */
+  readonly reset = (): void => {
+    if (this.element.value) {
+      this.toggle()
+    } else {
+      this.stop()
+    }
+  }
+
+  /**
+   * Initializes border tracking and reactive watchers after component mount.
+   *
+   * Инициализирует отслеживание границ и реактивные наблюдатели после монтирования компонента.
+   */
   override readonly onMounted = (): void => {
     this.reset()
 
@@ -73,23 +90,14 @@ export class ScrollbarBorder extends DesignLifecycleAbstract {
     )
   }
 
-  /** Callback after component unmounting / Обработчик после демонтирования компонента */
+  /**
+   * Stops border tracking, resets boundary attributes, and disposes watchers on unmount.
+   *
+   * Останавливает отслеживание границ, сбрасывает атрибуты границ и очищает наблюдатели при демонтировании.
+   */
   override readonly onUnmounted = (): void => {
     this.stop()
     this.stopAll()
-  }
-
-  /**
-   * Updating the monitoring element for the event object.
-   *
-   * Обновление элемента слежения для объекта события.
-   */
-  readonly reset = (): void => {
-    if (this.element.value) {
-      this.toggle()
-    } else {
-      this.stop()
-    }
   }
 
   /**
@@ -114,7 +122,7 @@ export class ScrollbarBorder extends DesignLifecycleAbstract {
       )
     }
 
-    const firstChild = element.children?.[0]
+    const firstChild = element.children[0]
 
     if (firstChild instanceof HTMLElement) {
       if (this.hasEventItem('resize')) {

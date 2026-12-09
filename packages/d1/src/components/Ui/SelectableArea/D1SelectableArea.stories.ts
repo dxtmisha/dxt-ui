@@ -186,20 +186,23 @@ export const SelectableAreaTestModesAndExpose: Story = {
             tag="section"
             @selected="onSelected"
           >
-            <template #default="{ className, classClick, onClick }">
+            <template #default="{ className, classClick, onClick, onKeydown }">
               <div class="wiki-storybook-flex">
                 <div
                   v-for="item in 4"
                   :key="item"
+                  tabindex="0"
                   :class="['wiki-storybook-item wiki-storybook-item--auto', className, classClick]"
                   :data-value="'item-' + item"
                   @click="onClick"
+                  @keydown="onKeydown"
                 >
                   Active {{ item }}
                 </div>
               </div>
             </template>
           </D1SelectableArea>
+          <span data-testid="selectable-disabled-model">{{ disabledSelected.join(',') }}</span>
           <D1SelectableArea
             v-model:selected="disabledSelected"
             disabled
@@ -227,6 +230,25 @@ export const SelectableAreaTestModesAndExpose: Story = {
     const areas = canvasElement.querySelectorAll('.d1-selectableArea')
     await expect(areas.length).toBe(2)
     await expect(areas[0].tagName).toBe('SECTION')
+
+    await step('Active mode click accumulation and keyboard Escape reset', async () => {
+      await userEvent.click(canvas.getByText('Active 1'))
+      await userEvent.click(canvas.getByText('Active 2'))
+      await waitFor(() => {
+        expect(canvas.getByTestId('selectable-emitted')).toHaveTextContent('item-1,item-2')
+      })
+      const activeItem = canvas.getByText('Active 1')
+      activeItem.focus()
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => {
+        expect(canvas.getByTestId('selectable-emitted')).toHaveTextContent('')
+      })
+    })
+
+    await step('Disabled area ignores clicks', async () => {
+      await userEvent.click(canvas.getByText('Disabled 2'))
+      await expect(canvas.getByTestId('selectable-disabled-model')).toHaveTextContent('item-1')
+    })
 
     await step('Programmatic setSelected and reset via expose', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Expose Select' }))

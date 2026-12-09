@@ -142,8 +142,8 @@ await expect(scrollbar).toHaveClass('design-component--dividerBottom')
     {
       id: 'ScrollbarVisible',
       name: {
-        en: 'Always Visible Thumb',
-        ru: 'Постоянная видимость ползунка'
+        en: 'Always Visible Content',
+        ru: 'Всегда видимое содержимое'
       },
       propsName: ['visible'],
       template: `
@@ -151,7 +151,7 @@ await expect(scrollbar).toHaveClass('design-component--dividerBottom')
           <div class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--squared--sm">
             <div class="wiki-storybook-item__label">visible: true</div>
             <DesignComponent visible style="height: 140px;">
-              <p>The custom scrollbar thumb remains continuously visible regardless of user interaction.</p>
+              <p>The visible prop disables overflow clipping and sets height to auto so all content renders without scrolling.</p>
               <p>In the grand tapestry of the cosmos, our home planet is but a tiny, fragile speck of dust drifting in the vast, silent ocean of space.</p>
               <p>The observable universe spans an unimaginable ninety-three billion light-years, housing trillions of galaxies.</p>
               <p>For millennia, humanity gazed up at the night sky, weaving myths and stories about the luminous points of light.</p>
@@ -202,23 +202,29 @@ await expect(scrollbar).toHaveClass('design-component--standard')
       propsName: [],
       setup: `
       const eventName = ref('None')
-      const scrollbarRef = ref(null)
+      const scrollbarRef = ref<{ $el?: HTMLElement } | HTMLElement | null>(null)
 
       const onEvent = (name: string) => {
         eventName.value = name
       }
 
+      const resolveScrollElement = (): HTMLElement | null => {
+        const target = scrollbarRef.value
+        if (target instanceof HTMLElement) {
+          return target
+        }
+        return target?.$el instanceof HTMLElement ? target.$el : null
+      }
+
       const scrollToTop = () => {
-        const target = scrollbarRef.value as any
-        const element = target?.$el instanceof HTMLElement ? target.$el : (target instanceof HTMLElement ? target : null)
+        const element = resolveScrollElement()
         if (element) {
           element.scrollTop = 0
         }
       }
 
       const scrollToBottom = () => {
-        const target = scrollbarRef.value as any
-        const element = target?.$el instanceof HTMLElement ? target.$el : (target instanceof HTMLElement ? target : null)
+        const element = resolveScrollElement()
         if (element) {
           element.scrollTop = element.scrollHeight
         }
@@ -431,9 +437,15 @@ await waitFor(() => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Scrollbar'} type={'scrollbar'}/>
+<Canvas of={Component.ScrollbarBasic}/>
+<Canvas of={Component.ScrollbarDividers}/>
+<Canvas of={Component.ScrollbarInverse}/>
+<Canvas of={Component.ScrollbarVisible}/>
+<Canvas of={Component.ScrollbarStandard}/>
     `,
     events: `
 <StorybookDescriptions componentName={'Scrollbar'} type={'emits'}/>
+<Canvas of={Component.ScrollbarEvents}/>
     `,
     slots: `
 <StorybookDescriptions componentName={'Slot'} type={'default'}/>

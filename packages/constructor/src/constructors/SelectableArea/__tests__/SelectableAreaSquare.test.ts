@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import type { Ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 
 import type { SelectableAreaClassesData } from '../SelectableAreaClassesData'
@@ -27,6 +28,8 @@ describe('SelectableAreaSquare', () => {
       expect(classesFactory).not.toHaveBeenCalled()
       expect(square.getSquare()).toBe(square.squareElement)
       expect(square.getSelectedCurrent()).toEqual([])
+      expectTypeOf(square.getSelectedCurrent()).toEqualTypeOf<string[]>()
+      expectTypeOf(square.getSquare()).toEqualTypeOf<Ref<HTMLElement | undefined>>()
     })
 
     it('should update square CSS custom properties in all drag directions', () => {
@@ -35,7 +38,8 @@ describe('SelectableAreaSquare', () => {
       const element = document.createElement('div')
       square.squareElement.value = element
 
-      square.start({ x: 100, y: 150 }, [])
+      const startPoint = { x: 100, y: 150 } as const
+      square.start(startPoint, [])
 
       expect(element.classList.contains('d1-selectableArea__square--show')).toBe(true)
       expect(element.style.getPropertyValue('--my-selectable-sys-square-x')).toBe('100px')
@@ -139,6 +143,57 @@ describe('SelectableAreaSquare', () => {
       square.start({ x: 0, y: 0 }, [])
       square.selectionBySquare()
       expect(square.getSelectedCurrent()).toEqual([''])
+    })
+
+    it('should include exact boundary touches and exclude items 1px outside on all four sides', () => {
+      const makeItem = (value: string, box: { left: number, top: number, right: number, bottom: number }): HTMLElement => {
+        const node = document.createElement('div')
+        node.dataset.value = value
+        node.getBoundingClientRect = () => box as DOMRect
+        return node
+      }
+
+      const touchingItems = [
+        makeItem('touch-left', { left: 50, top: 120, right: 100, bottom: 140 }),
+        makeItem('touch-right', { left: 200, top: 120, right: 240, bottom: 140 }),
+        makeItem('touch-top', { left: 120, top: 50, right: 140, bottom: 100 }),
+        makeItem('touch-bottom', { left: 120, top: 200, right: 140, bottom: 240 })
+      ]
+      const outsideItems = [
+        makeItem('out-left', { left: 50, top: 120, right: 99, bottom: 140 }),
+        makeItem('out-right', { left: 201, top: 120, right: 240, bottom: 140 }),
+        makeItem('out-top', { left: 120, top: 50, right: 140, bottom: 99 }),
+        makeItem('out-bottom', { left: 120, top: 201, right: 140, bottom: 240 })
+      ]
+
+      const mockClasses = createMockClasses([...touchingItems, ...outsideItems])
+      const square = new SelectableAreaSquare(new DesignName('d1.selectableArea'), () => mockClasses)
+      const squareElement = document.createElement('div')
+      squareElement.getBoundingClientRect = () => ({ left: 100, top: 100, right: 200, bottom: 200 } as DOMRect)
+      square.squareElement.value = squareElement
+
+      square.start({ x: 100, y: 100 }, [])
+      square.selectionBySquare()
+
+      expect(square.getSelectedCurrent()).toEqual(['touch-left', 'touch-right', 'touch-top', 'touch-bottom'])
+    })
+
+    it('should isolate selection state and CSS property prefixes across independent instances', () => {
+      const firstSquare = new SelectableAreaSquare(new DesignName('d1.selectableArea'), () => createMockClasses())
+      const secondSquare = new SelectableAreaSquare(new DesignName('d2.selectableArea'), () => createMockClasses())
+
+      const firstElement = document.createElement('div')
+      const secondElement = document.createElement('div')
+      firstSquare.squareElement.value = firstElement
+      secondSquare.squareElement.value = secondElement
+
+      firstSquare.start({ x: 10, y: 20 }, ['a'])
+      secondSquare.start({ x: 30, y: 40 }, ['b'])
+
+      expect(firstSquare.getSelectedCurrent()).toEqual(['a'])
+      expect(secondSquare.getSelectedCurrent()).toEqual(['b'])
+      expect(firstElement.style.getPropertyValue('--d1-selectableArea-sys-square-x')).toBe('10px')
+      expect(secondElement.style.getPropertyValue('--d2-selectableArea-sys-square-x')).toBe('30px')
     })
   })
 })

@@ -174,26 +174,57 @@ describe('MotionStickyElement', () => {
       expect(stickyElement.getPositionElement()).toEqual({ top: 0, bottom: 350 })
     })
 
-    it('should clamp negative topOffset to 0, normalize subpixel -0 to +0, and clamp focusElement bottom to window.innerHeight', () => {
-      const container = document.createElement('div')
+    it('should clamp focusElement bounds to viewport for document scroll and normalize subpixel -0 to +0', () => {
       const target = document.createElement('div')
-      container.appendChild(target)
-      document.body.appendChild(container)
+      document.body.appendChild(target)
 
-      vi.spyOn(container, 'getBoundingClientRect').mockReturnValue(createRect(-100, 1200))
+      const documentFocus = document.scrollingElement ?? document.documentElement
+      vi.spyOn(documentFocus, 'getBoundingClientRect').mockReturnValue(createRect(-100, 1200))
       vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(createRect(-2, 780))
       Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 })
 
-      const stickyElement = new MotionStickyElement({ elementScroll: container }, ref(target))
-      expect(stickyElement.getPositionElement()).toEqual({ top: 0, bottom: 20 })
+      const documentSticky = new MotionStickyElement({}, ref(target))
+      expect(documentSticky.getPositionElement()).toEqual({ top: 0, bottom: 20 })
 
+      const container = document.createElement('div')
+      container.appendChild(target)
+      document.body.appendChild(container)
+
+      const containerSticky = new MotionStickyElement({ elementScroll: container }, ref(target))
       vi.spyOn(container, 'getBoundingClientRect').mockReturnValue(createRect(50.2, 400))
       vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(createRect(50, 400.2))
 
-      const subpixelResult = stickyElement.getPositionElement()
+      const subpixelResult = containerSticky.getPositionElement()
       expect(subpixelResult).toEqual({ top: 0, bottom: 0 })
       expect(Object.is(subpixelResult?.top, 0)).toBe(true)
       expect(Object.is(subpixelResult?.bottom, 0)).toBe(true)
+    })
+
+    it('should measure custom scroll container offsets relative to container edges even when container is scrolled outside viewport', () => {
+      const container = document.createElement('div')
+      const target = document.createElement('div')
+      container.style.borderTop = '1px solid black'
+      container.style.borderBottom = '2px solid black'
+      Object.defineProperty(container, 'clientTop', { configurable: true, value: 1 })
+      container.appendChild(target)
+      document.body.appendChild(container)
+
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 })
+      const containerSticky = new MotionStickyElement({ elementScroll: container }, ref(target))
+
+      // Container scrolled above viewport (top = -800), target resting 60px below container inner top (not stuck)
+      vi.spyOn(container, 'getBoundingClientRect').mockReturnValue(createRect(-800, -540))
+      vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(createRect(-739, -699))
+      expect(containerSticky.getPositionElement()).toEqual({ top: 60, bottom: 157 })
+
+      // Container scrolled above viewport (top = -800), target stuck at container inner top (-799)
+      vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(createRect(-799, -759))
+      expect(containerSticky.getPositionElement()).toEqual({ top: 0, bottom: 217 })
+
+      // Container extending below viewport (bottom = 1200 > innerHeight 800), target stuck at container inner bottom (1198)
+      vi.spyOn(container, 'getBoundingClientRect').mockReturnValue(createRect(940, 1200))
+      vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(createRect(1158, 1198))
+      expect(containerSticky.getPositionElement()).toEqual({ top: 217, bottom: 0 })
     })
 
     it('should account for container clientTop and bottom border in getPositionElement', () => {

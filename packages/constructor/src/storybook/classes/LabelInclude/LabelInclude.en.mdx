@@ -33,10 +33,10 @@ Initializes the label helper with reactive or getter-based properties, component
 - `classesExtra?: ConstrClass` — Additional CSS classes applied to the rendered label element.
 - `slots?: LabelSlots | LabelAlternativeSlots` — Optional Vue slots object containing `default` or `label`.
 - `elementsExtra?: () => VNode[]` — Optional callback returning extra VNode elements appended after slot content.
-- `labelReplacing?: Ref<string | number | undefined>` — Reactive reference replacing `props.label` when filled.
+- `labelReplacing?: Ref<string | number | undefined>` — Reactive reference replacing `props.label` when filled (rendered via `innerHTML`; callers must sanitize untrusted input).
 - `alternativeSlots?: boolean` — Flag switching slot lookup from `default` to `label`.
 - `skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>` — Optional loading skeleton include or resolver.
-- `tag?: RefOrNormalOrFunction<string | undefined>` — Optional HTML tag, `Ref`, or getter for the wrapping element (defaults to `'span'`).
+- `tag?: RefOrNormalOrFunction<string | undefined>` — Optional HTML tag, `Ref`, or getter for the wrapping element (defaults to `'span'` when omitted or blank).
 - `ignoreLabelIfSlot?: boolean` — Flag suppressing `props.label` and `labelReplacing` when the active slot is present.
 
 **Returns:** `LabelInclude<Props>` — Initialized label helper instance.
@@ -60,8 +60,8 @@ const label = new LabelInclude(
 
 ### Public Properties
 
-- `get is(): boolean` — Returns `true` if the active slot function exists, `props.label` is filled (including `0`), or `labelReplacing?.value` is filled.
 - `get id(): string` — Returns `this.getProps().labelId` or falls back to the per-instance `elementIdDefault`.
+- `get is(): boolean` — Returns `true` if the active slot function exists, `props.label` is filled (including `0`), or `labelReplacing?.value` is filled.
 
 ### Rendering
 

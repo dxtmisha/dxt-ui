@@ -31,6 +31,52 @@ const isLifecycleMounted = ref<boolean>(true)
 const multilineBoundaryValue = 'Line 1\nLine 2\nLine 3\nLine 4\nLine 5\nLine 6'
 const lifecycleValue = 'Mounted textarea autosize\nVerifies resize observer and frame cleanup on unmount.'
 
+const manipulationRef = ref<TextareaAutosizeExpose | null>(null)
+const containerWidth = ref<string>('600px')
+const valueManipulation = ref<string>(
+  'Resize this container from wide to narrow to verify automatic height recalculation when long text wraps onto multiple lines. You can also paste, cut, select, replace, press Enter, Backspace, Delete, or Undo/Redo.'
+)
+const lastManipulationAction = ref<string>('ready')
+const manipulationExposeValue = ref<string>('Not read yet')
+
+const handleManipulationInput = (event: InputEvent): void => {
+  const target = event.target as HTMLTextAreaElement | null
+  const nextValue = target?.value ?? ''
+  valueManipulation.value = nextValue
+  lastManipulationAction.value = `input (${event.inputType || 'native'}, len=${nextValue.length})`
+}
+
+const handleManipulationPaste = (): void => {
+  lastManipulationAction.value = 'paste'
+}
+
+const handleManipulationCut = (): void => {
+  lastManipulationAction.value = 'cut'
+}
+
+const handleManipulationFocus = (): void => {
+  lastManipulationAction.value = 'focus'
+}
+
+const handleManipulationBlur = (): void => {
+  lastManipulationAction.value = 'blur'
+}
+
+const handleFillLongParagraph = (): void => {
+  valueManipulation.value = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Автоматический перенос длинного текста при изменении ширины контейнера и вставке из буфера обмена. Học tiếng Việt — kiểm tra tự động điều chỉnh chiều cao khi thay đổi kích thước khung chứa.'
+  lastManipulationAction.value = 'fill-long'
+}
+
+const handleFillTenLines = (): void => {
+  valueManipulation.value = Array.from({ length: 10 }, (_, index) => `Line ${index + 1}: Autosize manipulation check`).join('\n')
+  lastManipulationAction.value = 'fill-10-lines'
+}
+
+const handleReadManipulationExpose = (): void => {
+  const value = manipulationRef.value?.getValue() ?? ''
+  manipulationExposeValue.value = `len=${value.length}, lines=${value === '' ? 0 : value.split('\n').length}`
+}
+
 const handleControlledInput = (event: InputEvent): void => {
   const target = event.target as HTMLTextAreaElement | null
   valueControlled.value = target?.value ?? ''
@@ -402,6 +448,43 @@ const handleFormReset = (): void => {
         </DemoBox>
       </D1Group>
 
+      <D1Group label="Container Resize & Field Manipulations (Resize, Paste, Cut, Select, Undo)">
+        <DemoFlex align="center">
+          <D1Button label="Width 200px" size="sm" outline @click="containerWidth = '200px'"/>
+          <D1Button label="Width 360px" size="sm" outline @click="containerWidth = '360px'"/>
+          <D1Button label="Width 600px" size="sm" outline @click="containerWidth = '600px'"/>
+          <D1Button label="Width 100%" size="sm" outline @click="containerWidth = '100%'"/>
+          <D1Button label="Fill Long Text" size="sm" outline @click="handleFillLongParagraph"/>
+          <D1Button label="Fill 10 Lines" size="sm" outline @click="handleFillTenLines"/>
+          <D1Button label="Read Manipulation Expose" size="sm" outline @click="handleReadManipulationExpose"/>
+          <D1Button label="Clear Field" size="sm" outline @click="valueManipulation = ''"/>
+        </DemoFlex>
+        <div
+          class="demo-textarea-autosize-page__resizable"
+          data-testid="resizable-container"
+          :style="{ width: containerWidth }"
+        >
+          <DemoBox>
+            <D1TextareaAutosize
+              ref="manipulationRef"
+              class="demo-textarea-autosize-page__field"
+              :value="valueManipulation"
+              placeholder="Paste, cut, select, type, or resize container..."
+              aria-label="Resizable and manipulatable textarea autosize"
+              @input="handleManipulationInput"
+              @paste="handleManipulationPaste"
+              @cut="handleManipulationCut"
+              @focus="handleManipulationFocus"
+              @blur="handleManipulationBlur"
+            />
+          </DemoBox>
+        </div>
+        <DemoValue label="Container Width" :value="containerWidth"/>
+        <DemoValue label="Last Action" :value="lastManipulationAction"/>
+        <DemoValue label="Manipulation Length" :value="valueManipulation.length"/>
+        <DemoValue label="Manipulation Expose" :value="manipulationExposeValue"/>
+      </D1Group>
+
       <D1Group label="Lifecycle & Conditional Mount (v-if)">
         <DemoFlex align="center">
           <D1Button
@@ -433,6 +516,10 @@ const handleFormReset = (): void => {
   &__narrow {
     width: 100%;
     max-width: 240px;
+  }
+
+  &__resizable {
+    max-width: 100%;
   }
 }
 </style>

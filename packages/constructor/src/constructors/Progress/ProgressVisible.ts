@@ -12,21 +12,6 @@ import { defaultsProgress, type ProgressProps } from './props'
  */
 export class ProgressVisible extends DesignLifecycleDelayAbstract {
   /**
-   * Checks whether delayed indeterminate visibility management should be active.
-   *
-   * Проверяет, должно ли быть активно управление отложенной видимостью для неопределённого прогресса.
-   * @param props input properties / входные свойства
-   * @param isValue whether determinate value mode is active / активен ли режим детерминированного значения
-   * @returns true if delayed visibility management is needed / true, если требуется управление отложенной видимостью
-   */
-  static is(
-    props?: Readonly<ProgressProps>,
-    isValue: boolean = false
-  ): boolean {
-    return Boolean(props?.visible) && !isValue
-  }
-
-  /**
    * Constructor for initializing ProgressVisible.
    *
    * Конструктор для инициализации ProgressVisible.
@@ -49,6 +34,21 @@ export class ProgressVisible extends DesignLifecycleDelayAbstract {
   readonly visible = ref<boolean>(false)
 
   /**
+   * Checks whether delayed indeterminate visibility management should be active.
+   *
+   * Проверяет, должно ли быть активно управление отложенной видимостью для неопределённого прогресса.
+   * @param props input properties / входные свойства
+   * @param isValue whether determinate value mode is active / активен ли режим детерминированного значения
+   * @returns true if delayed visibility management is needed / true, если требуется управление отложенной видимостью
+   */
+  static is(
+    props?: Readonly<ProgressProps>,
+    isValue: boolean = false
+  ): boolean {
+    return Boolean(props?.visible) && !isValue
+  }
+
+  /**
    * Monitors the animation event for hiding the element.
    *
    * Следит за событием анимации для скрытия элемента.
@@ -68,8 +68,15 @@ export class ProgressVisible extends DesignLifecycleDelayAbstract {
   override readonly onMounted = (): void => {
     this.stopWatch()
     this.switch()
-    this.registerWatch(watch(() => this.props.visible, this.switch))
-    this.registerWatch(watch(() => this.props.value, this.switch))
+    this.registerWatch(
+      watch(
+        [
+          () => this.props.visible,
+          () => this.props.value
+        ],
+        this.switch
+      )
+    )
   }
 
   /**

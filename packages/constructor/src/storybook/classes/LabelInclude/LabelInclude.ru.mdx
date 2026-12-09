@@ -33,10 +33,10 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - `classesExtra?: ConstrClass` — Дополнительные CSS-классы для элемента метки.
 - `slots?: LabelSlots | LabelAlternativeSlots` — Необязательный объект слотов Vue со слотом `default` или `label`.
 - `elementsExtra?: () => VNode[]` — Необязательный коллбэк дополнительных VNode-элементов, добавляемых после слота.
-- `labelReplacing?: Ref<string | number | undefined>` — Реактивная ссылка, заменяющая `props.label` при заполненном значении.
+- `labelReplacing?: Ref<string | number | undefined>` — Реактивная ссылка, заменяющая `props.label` при заполненном значении (рендерится через `innerHTML`; недоверенный ввод должен быть предварительно санитизирован).
 - `alternativeSlots?: boolean` — Флаг переключения поиска слота с `default` на `label`.
 - `skeleton?: RefOrNormalOrFunction<SkeletonInclude | undefined>` — Необязательный экземпляр или резолвер скелетона загрузки.
-- `tag?: RefOrNormalOrFunction<string | undefined>` — Необязательный HTML-тег, `Ref` или геттер оборачивающего элемента (по умолчанию `'span'`).
+- `tag?: RefOrNormalOrFunction<string | undefined>` — Необязательный HTML-тег, `Ref` или геттер оборачивающего элемента (по умолчанию `'span'`, если не задан или пустой).
 - `ignoreLabelIfSlot?: boolean` — Флаг подавления `props.label` и `labelReplacing` при наличии активного слота.
 
 **Возвращает:** `LabelInclude<Props>` — Инициализированный экземпляр помощника метки.
@@ -60,8 +60,8 @@ const label = new LabelInclude(
 
 ### Публичные свойства
 
-- `get is(): boolean` — Возвращает `true`, если присутствует активная функция слота, заполнено `props.label` (включая `0`) или заполнено `labelReplacing?.value`.
 - `get id(): string` — Возвращает `this.getProps().labelId` либо сгенерированный на уровне экземпляра `elementIdDefault`.
+- `get is(): boolean` — Возвращает `true`, если присутствует активная функция слота, заполнено `props.label` (включая `0`) или заполнено `labelReplacing?.value`.
 
 ### Рендеринг
 

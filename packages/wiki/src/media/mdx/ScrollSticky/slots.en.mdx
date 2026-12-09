@@ -1,14 +1,14 @@
-- `default(props: { onResize(): void }): any` — Main slot for placing the primary content that should trigger scroll synchronization.
-- `scroll(props: ScrollStickyBindItem): any` — Slot for custom scrollbar element replacement.
-- `context(props: ScrollStickyBindItem): any` — Slot for custom target container element wrapper.
+- `default(props: { onResize(): void }): VNode[]` — Main slot for placing the primary content that triggers horizontal scroll synchronization and receives the `onResize` recalculation helper.
+- `context(props: ScrollStickyBindItem): VNode[]` — Slot for custom target container element replacement.
+- `scroll(props: ScrollStickyBindItem): VNode[]` — Slot for custom sticky scrollbar element replacement (not rendered when `visible` is `false`).
 
 > **ScrollStickyBindItem:**
-> - `ref: Ref<HTMLDivElement | undefined>` — reactive reference to the custom element.
+> - `ref: Ref<HTMLElement | undefined>` — reactive reference to the bound element.
 > - `class: string | undefined` — class name for styling the element.
-> - `binds: ScrollStickyBind` — binding properties (ref & class) for the element.
-> - `bindsScroll: ScrollStickyBind` — binding properties (ref & class) for the scroll element.
-> - `bindsContext: ScrollStickyBind` — binding properties (ref & class) for the context element.
+> - `binds: ScrollStickyBind` — binding properties (`ref` & `class`) for the current slot element.
+> - `bindsScroll: ScrollStickyBind` — binding properties (`ref` & `class`) for the scroll element.
+> - `bindsContext: ScrollStickyBind` — binding properties (`ref` & `class`) for the context element.
 
 > **ScrollStickyBind:**
-> - `ref: Ref<HTMLDivElement | undefined>` — reactive reference to the custom element.
+> - `ref: Ref<HTMLElement | undefined>` — reactive reference to the element.
 > - `class: string | undefined` — class name for styling the element.

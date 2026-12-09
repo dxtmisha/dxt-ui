@@ -28,8 +28,9 @@ describe('MotionFlipAction', () => {
     } as unknown as MotionFlipElement
 
     const items = {
+      clear: vi.fn(),
       init: vi.fn(),
-      update: vi.fn(),
+      update: vi.fn(() => true),
       reset: vi.fn(),
       resetItem: vi.fn(() => false)
     } as unknown as MotionFlipItems
@@ -81,6 +82,7 @@ describe('MotionFlipAction', () => {
 
       expectTypeOf(action.isActive).returns.toEqualTypeOf<boolean>()
       expectTypeOf(action.isEnable).returns.toEqualTypeOf<boolean>()
+      expectTypeOf(action.isUpdate).returns.toEqualTypeOf<boolean>()
       expectTypeOf(action.update).parameters.toEqualTypeOf<[MotionFlipCallback]>()
       expectTypeOf(action.update).returns.toEqualTypeOf<Promise<void>>()
       expectTypeOf(action.reset).returns.toEqualTypeOf<void>()
@@ -271,9 +273,52 @@ describe('MotionFlipAction', () => {
       const toggleDeps = createDependencies(props, true)
       await toggleDeps.action.update(async () => {
         expect(toggleDeps.action.isActive()).toBe(true)
+        expect(toggleDeps.action.isUpdate()).toBe(true)
         props.disabled = true
       })
       expect(toggleDeps.action.isActive()).toBe(false)
+      expect(toggleDeps.action.isUpdate()).toBe(false)
+      expect(toggleDeps.items.clear).toHaveBeenCalledTimes(1)
+    })
+
+    it('should skip freeze/go/timeout and release state immediately when items.update returns false', () => {
+      const autoDeps = createDependencies({ auto: true }, true)
+      vi.mocked(autoDeps.items.update).mockReturnValue(false)
+
+      autoDeps.action.go()
+      expect(autoDeps.action.isActive()).toBe(true)
+
+      flushNextFrame()
+      expect(autoDeps.elementManager.addClassFreeze).not.toHaveBeenCalled()
+      expect(autoDeps.elementManager.addClassGo).not.toHaveBeenCalled()
+      expect(rafCallbacks.size).toBe(0)
+      expect(vi.getTimerCount()).toBe(0)
+      expect(autoDeps.action.isActive()).toBe(false)
+      expect(autoDeps.items.init).toHaveBeenCalledTimes(1)
+
+      const manualDeps = createDependencies({ auto: false }, true)
+      vi.mocked(manualDeps.items.update).mockReturnValue(false)
+
+      manualDeps.action.go()
+      flushNextFrame()
+      expect(manualDeps.action.isActive()).toBe(false)
+      expect(manualDeps.items.clear).toHaveBeenCalledTimes(1)
+    })
+
+    it('should clear tracked items on reset in manual mode and on unmount', () => {
+      const manualDeps = createDependencies({ auto: false }, true)
+
+      manualDeps.action.go()
+      flushNextFrame()
+      flushNextFrame()
+      vi.advanceTimersByTime(1024)
+      flushNextFrame()
+
+      expect(manualDeps.items.clear).toHaveBeenCalledTimes(1)
+      expect(manualDeps.items.init).not.toHaveBeenCalled()
+
+      manualDeps.action.onUnmounted()
+      expect(manualDeps.items.clear).toHaveBeenCalledTimes(2)
     })
   })
 
@@ -317,8 +362,9 @@ describe('MotionFlipAction', () => {
         resetStatus: vi.fn()
       } as unknown as MotionFlipElement
       const detachedItems = {
+        clear: vi.fn(),
         init: vi.fn(),
-        update: vi.fn(),
+        update: vi.fn(() => true),
         reset: vi.fn(),
         resetItem: vi.fn(() => false)
       } as unknown as MotionFlipItems
@@ -551,6 +597,11 @@ describe('MotionFlipAction', () => {
 
       await action.update(callback)
       action.go()
+      expect(action.isActive()).toBe(false)
+
+      action.reset()
+      expect(action.isActive()).toBe(false)
+
       action.stop()
       action.onUnmounted()
 
@@ -558,6 +609,142 @@ describe('MotionFlipAction', () => {
       expect(items.init).not.toHaveBeenCalled()
       expect(globalThis.requestAnimationFrame).not.toHaveBeenCalled()
       expect(vi.getTimerCount()).toBe(0)
+    })
+
+    it('should stop active animation and clear pending fallback timeout before re-initializing items on re-entrant update()', async () => {
+      const { action, elementManager, items } = createDependencies({ auto: false }, true)
+      const sequence: string[] = []
+
+      vi.mocked(elementManager.resetStatus).mockImplementation(() => {
+        sequence.push('resetStatus')
+      })
+      vi.mocked(items.reset).mockImplementation(() => {
+        sequence.push('items.reset')
+      })
+      vi.mocked(items.init).mockImplementation(() => {
+        sequence.push('items.init')
+      })
+
+      await action.update(async () => undefined)
+      flushNextFrame()
+      flushNextFrame()
+      expect(vi.getTimerCount()).toBe(1)
+      expect(action.isActive()).toBe(true)
+
+      sequence.length = 0
+      let resolveSecond!: () => void
+      const secondUpdate = action.update(() => new Promise<void>((resolve) => {
+        resolveSecond = resolve
+      }))
+
+      // stop() must run before items.init() so active item styles and stale timers are cleared
+      expect(sequence).toEqual(['resetStatus', 'items.reset', 'items.init'])
+      expect(vi.getTimerCount()).toBe(0)
+      expect(rafCallbacks.size).toBe(0)
+
+      // Advancing past 1024ms while second callback is awaiting must not trigger stale reset/clear
+      vi.advanceTimersByTime(2000)
+      expect(items.clear).not.toHaveBeenCalled()
+      expect(action.isActive()).toBe(true)
+      expect(action.isUpdate()).toBe(true)
+
+      resolveSecond()
+      await secondUpdate
+      expect(action.isUpdate()).toBe(false)
+      expect(rafCallbacks.size).toBe(1)
+    })
+
+    it('should preserve isUpdate() and active state across overlapping async update() calls and partial failures', async () => {
+      const { action, items } = createDependencies({ auto: false }, true)
+      let resolveFirst!: () => void
+      let rejectSecond!: (error: Error) => void
+
+      const firstUpdate = action.update(() => new Promise<void>((resolve) => {
+        resolveFirst = resolve
+      }))
+      const secondUpdate = action.update(() => new Promise<void>((_resolve, reject) => {
+        rejectSecond = reject
+      }))
+
+      expect(action.isUpdate()).toBe(true)
+      expect(action.isActive()).toBe(true)
+
+      // Failing second update must not clear isUpdate(), isActive(), or items while firstUpdate is still running
+      rejectSecond(new Error('Second failed'))
+      await expect(secondUpdate).rejects.toThrow('Second failed')
+
+      expect(action.isUpdate()).toBe(true)
+      expect(action.isActive()).toBe(true)
+      expect(items.clear).not.toHaveBeenCalled()
+
+      // Third update resolves before firstUpdate: isUpdate() must remain true until firstUpdate also finishes
+      await action.update(async () => undefined)
+      expect(action.isUpdate()).toBe(true)
+      expect(rafCallbacks.size).toBe(1)
+
+      resolveFirst()
+      await firstUpdate
+      expect(action.isUpdate()).toBe(false)
+      expect(action.isActive()).toBe(true)
+      expect(rafCallbacks.size).toBe(1)
+    })
+
+    it('should not clobber a scheduled animation when an earlier overlapping update() rejects after a newer update() called go()', async () => {
+      const { action, items } = createDependencies({ auto: false }, true)
+      let rejectFirst!: (error: Error) => void
+
+      const firstUpdate = action.update(() => new Promise<void>((_resolve, reject) => {
+        rejectFirst = reject
+      }))
+      await action.update(async () => undefined)
+      expect(rafCallbacks.size).toBe(1)
+
+      rejectFirst(new Error('Earlier failed'))
+      await expect(firstUpdate).rejects.toThrow('Earlier failed')
+
+      expect(action.isUpdate()).toBe(false)
+      expect(action.isActive()).toBe(true)
+      expect(items.clear).not.toHaveBeenCalled()
+      expect(rafCallbacks.size).toBe(1)
+    })
+
+    it('should abort go() immediately or between Frame 1 and Frame 2 when disabled', () => {
+      const props: MotionFlipProps = { auto: false, disabled: true }
+      const disabledDependencies = createDependencies(props, true)
+
+      disabledDependencies.action.go()
+      expect(disabledDependencies.action.isActive()).toBe(false)
+      expect(rafCallbacks.size).toBe(0)
+      expect(disabledDependencies.items.clear).toHaveBeenCalledTimes(1)
+
+      // Disabled before Frame 1
+      const frameOneProps: MotionFlipProps = { auto: false, disabled: false }
+      const frameOneDependencies = createDependencies(frameOneProps, true)
+      frameOneDependencies.action.go()
+      expect(rafCallbacks.size).toBe(1)
+
+      frameOneProps.disabled = true
+      flushNextFrame()
+      expect(frameOneDependencies.items.update).not.toHaveBeenCalled()
+      expect(frameOneDependencies.elementManager.addClassFreeze).not.toHaveBeenCalled()
+      expect(frameOneDependencies.action.isActive()).toBe(false)
+      expect(frameOneDependencies.items.clear).toHaveBeenCalledTimes(1)
+
+      // Disabled between Frame 1 and Frame 2
+      const frameTwoProps: MotionFlipProps = { auto: false, disabled: false }
+      const frameTwoDependencies = createDependencies(frameTwoProps, true)
+      frameTwoDependencies.action.go()
+      flushNextFrame()
+      expect(frameTwoDependencies.elementManager.addClassFreeze).toHaveBeenCalledTimes(1)
+      expect(rafCallbacks.size).toBe(1)
+
+      frameTwoProps.disabled = true
+      flushNextFrame()
+      expect(frameTwoDependencies.elementManager.addClassGo).not.toHaveBeenCalled()
+      expect(vi.getTimerCount()).toBe(0)
+      expect(frameTwoDependencies.action.isActive()).toBe(false)
+      expect(frameTwoDependencies.elementManager.resetStatus).toHaveBeenCalledTimes(2)
+      expect(frameTwoDependencies.items.clear).toHaveBeenCalledTimes(1)
     })
   })
 })

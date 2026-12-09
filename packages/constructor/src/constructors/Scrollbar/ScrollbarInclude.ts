@@ -36,7 +36,7 @@ import type {
  * Примечание: Намеренно не наследует ComponentIncludeAbstract, так как служит условным компонентом-обёрткой
  * с запасным рендерингом нативного элемента.
  *
- * @template Props - Properties interface extending ScrollbarPropsInclude
+ * @template Props Properties interface extending ScrollbarPropsInclude / Интерфейс свойств, расширяющий ScrollbarPropsInclude
  */
 export class ScrollbarInclude<Props extends ScrollbarPropsInclude = ScrollbarPropsInclude> {
   /**
@@ -84,7 +84,7 @@ export class ScrollbarInclude<Props extends ScrollbarPropsInclude = ScrollbarPro
     attrs: ConstrBind = {},
     tag: string = 'div'
   ): VNode[] {
-    const targetTag = tag || 'div'
+    const targetTag = tag.trim() || 'div'
 
     if (this.components) {
       const scrollbar = this.components.renderOne(

@@ -1,29 +1,27 @@
 import { Source } from '@storybook/addon-docs/blocks';
 
-ScrollSticky is a layout helper component that provides a sticky, synchronized horizontal scrollbar for scrollable content containers.
-It is typically used to render a custom scrollbar that remains visible at the bottom of the viewport even when the main content container is taller than the screen, improving readability and navigation on desktop platforms.
+The `ScrollSticky` component is a layout helper that provides a sticky, synchronized horizontal scrollbar for wide scrollable content containers.
 
-The component supports two-way synchronization: scrolling the sticky scrollbar scrolls the target container, and scrolling the target container updates the position of the sticky scrollbar.
+It renders a secondary horizontal scrollbar pinned to the bottom of the viewport or scroll container while keeping scroll positions synchronized in both directions, improving usability for tall data tables and wide layouts on desktop screens.
 
-**Key Features:**
+**Key features:**
 
-- Sticky positioning at the bottom of the container or viewport
-- Two-way scroll synchronization with a target scrollable element
-- Custom scroll element styling support
-- Built-in resize observation to dynamically adapt to element and window size changes
-- Hides the browser's standard scrollbar for clean presentation
-- Visibility control of the scrollbar via the `visible` property
+- **Sticky Bottom Positioning:** Pins the synchronized horizontal scrollbar to the bottom of the viewport or container
+- **Bidirectional Scroll Sync:** Synchronizes `scrollLeft` in both directions with echo protection against snapback
+- **Dynamic Resize Tracking:** Observes container size and content updates via `ResizeObserver` and exposes the `onResize` slot helper
+- **Visibility Control:** Toggles scrollbar rendering and lazily manages lifecycle listeners via the `visible` prop
+- **Custom Slot Replacements:** Supports custom `#context` and `#scroll` wrapper elements with ready-to-bind refs and classes
 
-**Typical Use Cases:**
+**Common use cases:**
 
-- Large data tables with many columns that require horizontal scrolling
-- Horizontal cards or grids inside tall content containers
-- Responsive list views requiring consistent scroll control visibility
+- Tall data tables with many columns requiring horizontal scrolling
+- Wide comparison grids and dashboards inside long pages
+- Responsive containers needing persistent horizontal scroll controls on desktop
 
 <Source
     code={`
 <template>
-  <ScrollSticky v-slot="{ onResize }">
+  <ScrollSticky v-slot="{ onResize }" :visible="true">
     <table class="data-table">
       <!-- Scrollable table content -->
     </table>
@@ -32,3 +30,5 @@ The component supports two-way synchronization: scrolling the sticky scrollbar s
   `}
     language="html"
 />
+
+> ScrollSticky keeps horizontal navigation effortlessly accessible on tall containers while preserving native scroll mechanics and keyboard accessibility.

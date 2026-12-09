@@ -174,6 +174,15 @@ describe('DescriptionInclude', () => {
 
       tag.value = undefined
       expect(include.render()[0]?.type).toBe('div')
+
+      tag.value = ''
+      expect(include.render()[0]?.type).toBe('div')
+
+      tag.value = '   \t\n'
+      expect(include.render()[0]?.type).toBe('div')
+
+      tag.value = '  p  '
+      expect(include.render()[0]?.type).toBe('p')
     })
   })
 

@@ -6,10 +6,10 @@
 - **Исходный код:** [`MotionFlip`](../../src/components/Ui/MotionFlip/D1MotionFlip.vue)
 - **URL демо-стенда:** `http://localhost:3000/component-motion-flip`
 - **Материалы:** `Нет`
-- **Дата тестирования (UTC):** `2026-12-09T00:53:50Z`
+- **Дата тестирования (UTC):** `2026-12-09T01:55:43Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсами:** 7 / 7 (`100%`)
-- **Итог:** **7 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провал) — автоматические и ручные FLIP-перестановки (`update()`, `stop()`), покадровая непрерывность анимации при обычных переходах и быстрых прерываниях (`60ms`), состояние `disabled`, граничные кейсы, доступность и адаптивность работают без ошибок.
+- **Итог:** **7 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провал) — автоматические и ручные FLIP-перестановки (`update()`, `stop()`), покадровая непрерывность анимации при обычных переходах, быстрых прерываниях (`60ms`), добавлении элементов (`--enter`) и прокрутке (`scrollY=1303px`), состояние `disabled`, граничные кейсы, доступность и адаптивность работают без ошибок.
 
 ---
 
@@ -19,14 +19,14 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Первичный рендеринг карточек, сетки и режимов `auto`/`disabled` | ✅ | Отрендерено 9 групп (`totalFlips=13`, `visibleFlips=12`), `scrollWidth=1425 <= innerWidth=1440`. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Первичный рендеринг карточек, сетки и режимов `auto`/`disabled` | ✅ | Отрендерено 9 групп (`totalFlips=13`, `visibleFlips=12`), `scrollWidth=1440 === innerWidth=1440`. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
 
 ### 2.2 Интерактивность и управление состоянием (`INT`)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-INT-001` | Автоматический `Reverse`/`Add Item`, ручной `update() Async 120ms`/`stop()`, `disabled` и `v-if` | ✅ | `Alpha..Epsilon` -> `Epsilon..Alpha`, `Add Item` (`count=6`), `manualAsyncCompleted=true`, после `Start & Immediate stop()` `freeze=false, go=false, itemCount=0`, в `disabled` порядок обновился без FLIP-классов, `v-if` цикл `13 -> 12 -> 13`. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
-| `TC-INT-002` | Покадровое RAF-сэмплирование FLIP (`normal`, `rapid 60ms`, `Expand Analytics`, `manual rapid`, пост-скролл `scrollY=1275px` / `1043px`, ресайз окна и контейнера) | ✅ | Во всех сериях подтверждены `sawFreeze=true`, `sawGo=true`, `sawSysVars=true`, отсутствие схлопывания (`minWidth >= 68px`, `minHeight >= 50px`), инвариантность к скроллу (`scrollY=1275px`: `sys-top=[70, -70, 0]`; `scrollY=1043px`: `sys-top=[0, 0, 0]`), точность дельт после ресайза окна (`1440px -> 375px`, 1 -> 2 ряда, `maxErrorPx=0.39px`) и контейнера (`maxWidth=260px`, 3 ряда, `maxErrorPx=0.45px`), сохранение анимации при росте высоты контейнера (`Add Item`: `174px -> 236px`) и чистый сброс `settledClean=true`. | ![TC-INT-002](./screenshots/TC-INT-002.png) |
+| `TC-INT-001` | Автоматический `Reverse`/`Add Item`, ручной `update() Async 120ms`/`stop()`, `disabled` и `v-if` | ✅ | `manualAsyncStatus=true`, после `Start & Immediate stop()` `freeze=false, go=false, itemCount=0`, в `disabled` порядок развернулся (`orderReversed=true`) без FLIP-классов (`freeze=false, go=false`), `v-if` цикл `13 -> 12 -> 13`. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
+| `TC-INT-002` | Покадровое RAF-сэмплирование FLIP (`normal`, `rapid 60ms`, `Add Item` `--enter`, `Expand Analytics`, `manual rapid`, пост-скролл `scrollY=1303px`) | ✅ | Во всех 6 сериях подтверждены `sawFreeze=true`, `sawGo=true`, отсутствие схлопывания (`minWidth >= 68px`, `minHeight >= 50px`), чистый сброс `settledClean=true`; `normal Reverse`: `346ms` (`43` кадра); `Add Item`: `sawEnter=true`, `settledAtMs=357ms`; `Expand Analytics`: `367ms`; пост-скролл (`scrollY=1303px`): `firstFreezeSysTop=[70, -70]` без смещения скролла и с пропуском неподвижной карточки (`settledAtMs=348ms`). | ![TC-INT-002](./screenshots/TC-INT-002.png) |
 
 ### 2.3 Граничные случаи (`BND`)
 
@@ -38,7 +38,7 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-RSP-001` | Проверка вьюпортов `1440×900`, `768×1024`, `375×812`, `320×568` | ✅ | `1440px`: `1425<=1440`; `768px`: `753<=768`; `375px`: `360<=375`; `320px`: `305<=320`; `overflowingSelf=0` на всех 4 вьюпортах. | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
+| `TC-RSP-001` | Проверка вьюпортов `1440×900`, `768×1024`, `375×812`, `320×568` | ✅ | `1440px`: `1440===1440`; `768px`: `768===768`; `375px`: `375===375`; `320px`: `320===320`; `overflowingSelf=0` на всех 4 вьюпортах. | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
 
 ### 2.5 Доступность (`A11Y`)
 
@@ -56,7 +56,6 @@
 
 ## 3. AI-аудит и рекомендации
 
-1. **Управление жизненным циклом и ленивая инициализация (`MotionFlip` / `MotionFlipObserver`):** Перенос `this.stop()` в начало `MotionFlipObserver.start()` и перевод `MotionFlip.update()` на `canCreate` + `this.callInstance(...)` гарантируют немедленное отключение `MutationObserver` при отсоединении элемента, нулевую утечку памяти при `v-if` и сохранение строгой ленивой инициализации подклассов.
-2. **Непрерывность FLIP-анимаций, инвариантность к скроллу, ресайз и быстрые прерывания:** Перевод координат в `MotionFlipElement.getOrigin()`, `MotionFlipItem.getRelativeRectangle()` и `MotionFlipItems` на контейнерную систему отсчёта (`itemRect - containerRect + container.scroll`) полностью устранил смещение карточек на величину скролла в режиме `auto: true` (подтверждено при `scrollY=1275px` -> `sys-top=[70, -70, 0]` и `scrollY=1043px` -> `sys-top=[0, 0, 0]`). Отслеживание изменения размеров контейнера (`ResizeObserver`) и окна (`window` `resize`) в `MotionFlipObserver` через `EventItem` с коалесценцией в один кадр `requestAnimationFrame` и защитой `isActive()` синхронизирует исходную геометрию в простое без разрушения активной анимации и без преждевременного создания `MotionFlipAction` (подтверждено в Headless Chrome: ресайз окна `1440px -> 375px` `maxErrorPx=0.39px`, ресайз контейнера `260px` `maxErrorPx=0.45px`, `Add Item` с ростом высоты `174px -> 236px` `settledClean=true`). Покадровое RAF-сэмплирование (`76–88` кадров на серию) подтвердило стабильную последовательность `--freeze` -> `--go`, отсутствие схлопывания размеров и чистый сброс даже при переключениях каждые `60ms`.
-3. **Адаптивность и безопасность:** Списки карточек с `flex-wrap` и `overflow-wrap: anywhere` перестраиваются без горизонтального переполнения вплоть до `320px`, а XSS-строки безопасно отображаются как экранированный текст (`injectedImgs=0`).
-4. **Чистота рантайма:** Все сценарии выполнены с нулевым количеством ошибок консоли, предупреждений `[Vue warn]`, исключений и неуспешных HTTP-запросов.
+1. **Управление жизненным циклом и ленивая инициализация (`MotionFlip` / `MotionFlipObserver`):** `MotionFlipObserver` чисто управляет `MutationObserver`, `ResizeObserver` и пассивным `window` `resize` через `DesignLifecycleAbstract`, а `MotionFlip.update()` использует `canCreate` + `callInstance(...)`, сохраняя строгую ленивость `action` и нулевые утечки при `v-if`.
+2. **Непрерывность FLIP-анимаций и инвариантность к скроллу:** Контейнерная система координат (`getOrigin()` + `getRelativeRectangle()`) исключает дрейф при прокрутке (`scrollY=1303px` -> `firstFreezeSysTop=[70, -70]`), пакетное чтение геометрии в `MotionFlipItems.update()` устраняет layout thrashing, неподвижные элементы пропускаются, а входящие элементы (`--enter`) корректно завершают переход по `opacity` `transitionend` за `~357ms`.
+3. **Адаптивность, безопасность и чистота рантайма:** Верстка адаптируется до `320px` без горизонтального переполнения (`overflowingSelf=0`), XSS-строки безопасно экранируются (`injectedImgs=0`), `consoleErrors=[]`, `vueWarnings=[]`, `pageErrors=[]`, `failedRequests=[]`.

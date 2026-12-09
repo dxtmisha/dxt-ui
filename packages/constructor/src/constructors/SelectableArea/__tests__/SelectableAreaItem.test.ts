@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { nextTick, reactive } from 'vue'
 
 import type { SelectableAreaClassesData } from '../SelectableAreaClassesData'
@@ -32,6 +32,9 @@ describe('SelectableAreaItem', () => {
       expect(manager.getNewArray()).toEqual(['1', '2'])
       expect(manager.getNewArray()).not.toBe(manager.get())
       expect(manager.get()).not.toBe(input)
+      expectTypeOf(manager.get()).toEqualTypeOf<string[]>()
+      expectTypeOf(manager.getNewArray()).toEqualTypeOf<string[]>()
+      expectTypeOf(manager.selectionByClick('1')).toEqualTypeOf<SelectableAreaItem>()
     })
 
     it('should initialize and react to props.modelSelected fallback', async () => {
@@ -201,6 +204,51 @@ describe('SelectableAreaItem', () => {
       props.selected = ['2']
       await nextTick()
       expect(element2.classList.contains('selected-class')).toBe(false)
+    })
+
+    it('should handle falsy string values (0 and empty string), skip items without data-value, and clear shift anchor on reset', async () => {
+      const zeroItem = document.createElement('div')
+      zeroItem.dataset.value = '0'
+      const missingValueItem = document.createElement('div')
+      const emptyItem = document.createElement('div')
+      emptyItem.dataset.value = ''
+
+      const props = reactive<SelectableAreaProps>({ selected: '0' })
+      const mockClasses = createMockClasses([zeroItem, missingValueItem, emptyItem])
+      const manager = new SelectableAreaItem(props, () => mockClasses)
+
+      manager.onMounted()
+      expect(manager.get()).toEqual(['0'])
+      expect(zeroItem.classList.contains('selected-class')).toBe(true)
+      expect(missingValueItem.classList.contains('selected-class')).toBe(false)
+      expect(emptyItem.classList.contains('selected-class')).toBe(false)
+
+      // Shift range across an item missing data-value skips the undefined item cleanly
+      manager.selectionByClick('0')
+      manager.selectionByShift('')
+      expect(manager.get()).toEqual(['0', ''])
+      await nextTick()
+      expect(zeroItem.classList.contains('selected-class')).toBe(true)
+      expect(missingValueItem.classList.contains('selected-class')).toBe(false)
+      expect(emptyItem.classList.contains('selected-class')).toBe(true)
+
+      // Reset clears lastSelection anchor so subsequent Shift falls back to single selection
+      manager.reset()
+      expect(manager.get()).toEqual([])
+      manager.selectionByShift('')
+      expect(manager.get()).toEqual([''])
+
+      manager.onUnmounted()
+    })
+
+    it('should isolate selection state across independent SelectableAreaItem instances', () => {
+      const firstManager = new SelectableAreaItem(reactive<SelectableAreaProps>({ selected: ['a'] }), () => createMockClasses())
+      const secondManager = new SelectableAreaItem(reactive<SelectableAreaProps>({ selected: ['b'] }), () => createMockClasses())
+
+      firstManager.selectionByMeta('c')
+
+      expect(firstManager.get()).toEqual(['a', 'c'])
+      expect(secondManager.get()).toEqual(['b'])
     })
   })
 })

@@ -26,6 +26,10 @@ import type {
  *
  * Класс дизайна для Progress.
  * Координирует классы, стили, атрибуты и структурные виртуальные узлы для визуализации процесса.
+ * @template COMP Connected components map / Карта подключенных компонентов
+ * @template EXPOSE Exposed API properties and methods / Экспортируемые свойства и методы API
+ * @template CLASSES Generated CSS classes map / Карта сгенерированных CSS-классов
+ * @template P Input properties interface / Интерфейс входных свойств
  */
 export class ProgressDesign<
   COMP extends ProgressComponents,

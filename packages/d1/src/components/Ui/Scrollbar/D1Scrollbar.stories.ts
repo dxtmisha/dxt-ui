@@ -137,7 +137,7 @@ export const ScrollbarInverse: Story = {
   }
 }
 export const ScrollbarVisible: Story = {
-  name: 'Постоянная видимость ползунка',
+  name: 'Всегда видимое содержимое',
   render: () => ({
     components: { D1Scrollbar },
     template: `
@@ -146,7 +146,7 @@ export const ScrollbarVisible: Story = {
           <div class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--squared--sm">
             <div class="wiki-storybook-item__label">visible: true</div>
             <D1Scrollbar visible style="height: 140px;">
-              <p>The custom scrollbar thumb remains continuously visible regardless of user interaction.</p>
+              <p>The visible prop disables overflow clipping and sets height to auto so all content renders without scrolling.</p>
               <p>In the grand tapestry of the cosmos, our home planet is but a tiny, fragile speck of dust drifting in the vast, silent ocean of space.</p>
               <p>The observable universe spans an unimaginable ninety-three billion light-years, housing trillions of galaxies.</p>
               <p>For millennia, humanity gazed up at the night sky, weaving myths and stories about the luminous points of light.</p>
@@ -196,23 +196,29 @@ export const ScrollbarEvents: Story = {
     components: { D1Scrollbar },
     setup() {
       const eventName = ref('None')
-      const scrollbarRef = ref(null)
+      const scrollbarRef = ref<{ $el?: HTMLElement } | HTMLElement | null>(null)
 
       const onEvent = (name: string) => {
         eventName.value = name
       }
 
+      const resolveScrollElement = (): HTMLElement | null => {
+        const target = scrollbarRef.value
+        if (target instanceof HTMLElement) {
+          return target
+        }
+        return target?.$el instanceof HTMLElement ? target.$el : null
+      }
+
       const scrollToTop = () => {
-        const target = scrollbarRef.value as any
-        const element = target?.$el instanceof HTMLElement ? target.$el : (target instanceof HTMLElement ? target : null)
+        const element = resolveScrollElement()
         if (element) {
           element.scrollTop = 0
         }
       }
 
       const scrollToBottom = () => {
-        const target = scrollbarRef.value as any
-        const element = target?.$el instanceof HTMLElement ? target.$el : (target instanceof HTMLElement ? target : null)
+        const element = resolveScrollElement()
         if (element) {
           element.scrollTop = element.scrollHeight
         }

@@ -117,4 +117,45 @@ describe('Progress component integration', () => {
     app.unmount()
     expect(vi.getTimerCount()).toBe(0)
   })
+
+  it('respects clientOnly mount readiness, ARIA label overrides, and indeterminate point gating', async () => {
+    const properties = reactive<ProgressProps>({
+      ...defaultsProgress,
+      position: 'top',
+      clientOnly: true,
+      visible: true,
+      point: true,
+      indeterminate: 'type1',
+      ariaLabel: 'Uploading documents'
+    })
+    const component = defineComponent({
+      inheritAttrs: false,
+      setup() {
+        const design = new ProgressDesign('d1.progress', properties, {
+          classes: computed(() => ({ main: { 'test-progress': true } }))
+        })
+        return design.render()
+      }
+    })
+    const container = document.createElement('div')
+    const app = createApp(component)
+    app.mount(container)
+    mountedCleanups.push(() => app.unmount())
+    await nextTick()
+
+    const progress = container.querySelector('.test-progress')
+    expect(progress).not.toBeNull()
+    expect(progress?.getAttribute('role')).toBe('status')
+    expect(progress?.getAttribute('aria-label')).toBe('Uploading documents')
+    expect(progress?.querySelector('.d1-progress__point')).not.toBeNull()
+
+    properties.indeterminate = 'type2'
+    await nextTick()
+    expect(progress?.querySelector('.d1-progress__point')).toBeNull()
+
+    properties.ariaLabel = undefined
+    properties.textLoading = 'Loading data...'
+    await nextTick()
+    expect(progress?.getAttribute('aria-label')).toBe('Loading data...')
+  })
 })

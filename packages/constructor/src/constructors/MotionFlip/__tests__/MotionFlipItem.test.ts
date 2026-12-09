@@ -48,9 +48,32 @@ describe('MotionFlipItem', () => {
 
       item.update({ top: 30, left: 40, width: 120, height: 60 })
       expect(managerGetter).toHaveBeenCalledTimes(1)
+      expect(item.isActive()).toBe(true)
 
       item.reset()
       expect(managerGetter).toHaveBeenCalledTimes(2)
+      expect(item.isActive()).toBe(false)
+
+      // Repeated reset when already clean is a strict no-op without calling elementManager
+      item.reset()
+      expect(managerGetter).toHaveBeenCalledTimes(2)
+    })
+
+    it('should check container attachment accurately via isAttached', () => {
+      const container = document.createElement('div')
+      const otherContainer = document.createElement('div')
+      const element = document.createElement('div')
+      const item = new MotionFlipItem(element, () => createElementManager())
+
+      expect(item.isAttached(container)).toBe(false)
+      expect(item.isAttached(undefined)).toBe(false)
+
+      container.append(element)
+      expect(item.isAttached(container)).toBe(true)
+      expect(item.isAttached(otherContainer)).toBe(false)
+
+      element.remove()
+      expect(item.isAttached(container)).toBe(false)
     })
 
     it('should match only the exact wrapped HTML element across HTMLElement, EventTarget, null, and undefined', () => {
@@ -141,16 +164,66 @@ describe('MotionFlipItem', () => {
       expect(element.style.getPropertyValue('--custom-flip-sys-height-to')).toBe('50px')
       expect(element.classList.contains('custom-flip__item')).toBe(true)
 
+      // Updating back to the identical original geometry resets and skips stationary DOM writes
       item.update(createRect(10, 20, 100, 50))
       expect(getRectSpy).toHaveBeenCalledTimes(1)
-      expect(element.style.getPropertyValue('--custom-flip-sys-top')).toBe('0px')
-      expect(element.style.getPropertyValue('--custom-flip-sys-left')).toBe('0px')
+      expect(item.isActive()).toBe(false)
+      expect(element.classList.contains('custom-flip__item')).toBe(false)
+      expect(element.style.getPropertyValue('--custom-flip-sys-top')).toBe('')
+    })
+
+    it('should skip applying styles and item sub-class when position and size deltas are below subpixel threshold', () => {
+      const element = document.createElement('div')
+      const manager = createElementManager('d1.motionFlip')
+      const managerGetter = vi.fn(() => manager)
+      const setPropertySpy = vi.spyOn(element.style, 'setProperty')
+
+      vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(createRect(10, 20, 100, 50))
+
+      const item = new MotionFlipItem(element, managerGetter)
+      item.initOriginalSize({ top: 0, left: 0 })
+
+      // Subpixel difference < 0.5px on laid-out elements -> stationary, zero DOM writes
+      item.update({ top: 10.2, left: 19.8, width: 100.1, height: 49.9 })
+
+      expect(item.isActive()).toBe(false)
+      expect(managerGetter).not.toHaveBeenCalled()
+      expect(setPropertySpy).not.toHaveBeenCalled()
+      expect(element.classList.contains('d1-motionFlip__item')).toBe(false)
+
+      // Zero-size fallback (e.g. jsdom without layout engine) still applies FLIP state
+      const zeroElement = document.createElement('div')
+      const zeroItem = new MotionFlipItem(zeroElement, () => manager)
+      zeroItem.initOriginalSize({ top: 0, left: 0 }).update({ top: 0, left: 0, width: 0, height: 0 })
+      expect(zeroItem.isActive()).toBe(true)
+      expect(zeroElement.classList.contains('d1-motionFlip__item')).toBe(true)
+    })
+
+    it.each([
+      ['top', { top: 10.49, left: 20, width: 100, height: 50 }, { top: 10.5, left: 20, width: 100, height: 50 }],
+      ['left', { top: 10, left: 20.49, width: 100, height: 50 }, { top: 10, left: 20.5, width: 100, height: 50 }],
+      ['width', { top: 10, left: 20, width: 100.49, height: 50 }, { top: 10, left: 20, width: 100.5, height: 50 }],
+      ['height', { top: 10, left: 20, width: 100, height: 50.49 }, { top: 10, left: 20, width: 100, height: 50.5 }]
+    ])('should distinguish 0.49px (stationary) from exact 0.5px threshold on %s axis', (_axis, belowThreshold, atThreshold) => {
+      const element = document.createElement('div')
+      vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(createRect(10, 20, 100, 50))
+      const item = new MotionFlipItem(element, () => createElementManager('d1.motionFlip'))
+
+      item.initOriginalSize({ top: 0, left: 0 })
+      item.update(belowThreshold)
+      expect(item.isActive()).toBe(false)
+
+      item.update(atThreshold)
+      expect(item.isActive()).toBe(true)
+      expect(element.classList.contains('d1-motionFlip__item')).toBe(true)
     })
 
     it('should preserve exact method return types', () => {
       const element = document.createElement('div')
       const item = new MotionFlipItem(element, () => createElementManager())
 
+      expectTypeOf(item.isActive()).toEqualTypeOf<boolean>()
+      expectTypeOf(item.isAttached()).toEqualTypeOf<boolean>()
       expectTypeOf(item.isElement(element)).toEqualTypeOf<boolean>()
       expectTypeOf(item.getRectangle()).toEqualTypeOf<DOMRect>()
       expectTypeOf(item.getRelativeRectangle()).toEqualTypeOf<MotionFlipElementSizeRect>()
@@ -235,7 +308,8 @@ describe('MotionFlipItem', () => {
       // Mutate the original DOMRect object returned earlier to verify defensive value copy
       ;(mutableRect as { top: number }).top = 999
       item.update({ top: 10, left: 20, width: 100, height: 50 })
-      expect(element.style.getPropertyValue('--d1-motionFlip-sys-top')).toBe('0px')
+      expect(item.isActive()).toBe(false)
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-top')).toBe('')
 
       getRectSpy.mockReturnValueOnce(createRect(200, 300, 400, 150))
       item.initOriginalSize()

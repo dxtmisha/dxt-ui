@@ -24,6 +24,10 @@ import type {
  *
  * Класс-конструктор TextDescriptionDesign, отвечающий за рендеринг текстовых описаний
  * с динамической оберткой тегом, объединением атрибутов и токенами классов/стилей.
+ * @template COMP Connected components map / Карта подключенных компонентов
+ * @template EXPOSE Exposed API properties and methods / Экспортируемые свойства и методы API
+ * @template CLASSES Generated CSS classes map / Карта сгенерированных CSS-классов
+ * @template P Input properties interface / Интерфейс входных свойств
  */
 export class TextDescriptionDesign<
   COMP extends TextDescriptionComponents,

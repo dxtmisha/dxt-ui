@@ -859,8 +859,8 @@ export const MotionStickyTestTagsAndSlots: Story = {
     const isJsdom = typeof navigator !== 'undefined' && navigator.userAgent.includes('jsdom')
     if (isJsdom && tagsScrollBox && defaultElement && headerElement && sectionElement && asideElement) {
       tagsScrollBox.getBoundingClientRect = () => ({ top: 0, bottom: 240, left: 0, right: 400, width: 400, height: 240, x: 0, y: 0, toJSON: () => ({}) })
-      for (const el of [defaultElement, headerElement, sectionElement, asideElement]) {
-        el.getBoundingClientRect = () => ({ top: 60, bottom: 100, left: 0, right: 400, width: 400, height: 40, x: 0, y: 60, toJSON: () => ({}) })
+      for (const element of [defaultElement, headerElement, sectionElement, asideElement]) {
+        element.getBoundingClientRect = () => ({ top: 60, bottom: 100, left: 0, right: 400, width: 400, height: 40, x: 0, y: 60, toJSON: () => ({}) })
       }
       tagsScrollBox.dispatchEvent(new Event('scroll'))
     }

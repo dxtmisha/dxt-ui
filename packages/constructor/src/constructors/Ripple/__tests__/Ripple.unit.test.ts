@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { effectScope, reactive, ref } from 'vue'
-import { DesignName } from '@dxtmisha/functional'
-import type { ImageCoordinator } from '@dxtmisha/functional-basic'
+import { DesignName, type ImageCoordinator } from '@dxtmisha/functional'
 
 import { Ripple, type RippleConstructors } from '../Ripple'
 import { RippleItem } from '../RippleItem'
@@ -68,6 +67,10 @@ function createPointerDownEvent(options: {
 }
 
 describe('Ripple', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   describe('Standard functional requirements (Happy path)', () => {
     it('should trigger RippleItem.add with pointer offsetX and offsetY on primary main-button press', () => {
       const scope = effectScope()
@@ -273,6 +276,38 @@ describe('Ripple', () => {
 
       expect(ripple.i('item')).toBeInstanceOf(CustomRippleItem)
       expect(recordedCoordinates).toEqual([{ x: 77, y: 88 }])
+
+      scope.stop()
+    })
+
+    it('should preserve exact public API types and isolate state across independent instances', () => {
+      const scope = effectScope()
+      const containerFirst = document.createElement('span')
+      const containerSecond = document.createElement('span')
+
+      const firstRipple = scope.run(() => new Ripple(
+        { disabled: false },
+        ref<HTMLSpanElement | undefined>(containerFirst),
+        new DesignName('d1.ripple')
+      ))!
+      const secondRipple = scope.run(() => new Ripple(
+        { disabled: false },
+        ref<HTMLSpanElement | undefined>(containerSecond),
+        new DesignName('d2.wave')
+      ))!
+
+      expectTypeOf(firstRipple.onPointerdown).parameters.toEqualTypeOf<[PointerEvent]>()
+      expectTypeOf(firstRipple.onPointerdown).returns.toEqualTypeOf<void>()
+      expectTypeOf(firstRipple.i('item')).toEqualTypeOf<RippleItem>()
+
+      firstRipple.onPointerdown(createPointerDownEvent({ offsetX: 11, offsetY: 22 }))
+      expect(containerFirst.children).toHaveLength(1)
+      expect(containerSecond.children).toHaveLength(0)
+
+      secondRipple.onPointerdown(createPointerDownEvent({ offsetX: 33, offsetY: 44 }))
+      expect(containerSecond.children).toHaveLength(1)
+      expect((containerFirst.children[0] as HTMLSpanElement).classList.contains('d1-ripple__item')).toBe(true)
+      expect((containerSecond.children[0] as HTMLSpanElement).classList.contains('d2-wave__item')).toBe(true)
 
       scope.stop()
     })

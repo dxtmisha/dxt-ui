@@ -7,25 +7,27 @@ import {
 
 import { ScrollSticky } from './ScrollSticky'
 
-import {
-  type ScrollStickyPropsBasic
-} from './props'
-import {
-  type ScrollStickyClasses,
-  type ScrollStickyComponents,
-  type ScrollStickyEmits,
-  type ScrollStickyExpose,
-  type ScrollStickySlots
+import type { ScrollStickyPropsBasic } from './props'
+import type {
+  ScrollStickyClasses,
+  ScrollStickyComponents,
+  ScrollStickyEmits,
+  ScrollStickyExpose,
+  ScrollStickySlots
 } from './types'
-import {
-  type ScrollStickyBind,
-  type ScrollStickyBindItem
+import type {
+  ScrollStickyBind,
+  ScrollStickyBindItem
 } from './basicTypes'
 
 /**
  * ScrollStickyDesign class implements the design layout and rendering logic for ScrollSticky.
  *
  * Класс ScrollStickyDesign реализует макет дизайна и логику рендеринга для ScrollSticky.
+ * @template COMP Connected components map / Карта подключенных компонентов
+ * @template EXPOSE Exposed API properties and methods / Экспортируемые свойства и методы API
+ * @template CLASSES Generated CSS classes map / Карта сгенерированных CSS-классов
+ * @template P Input properties interface / Интерфейс входных свойств
  */
 export class ScrollStickyDesign<
   COMP extends ScrollStickyComponents,
@@ -122,13 +124,65 @@ export class ScrollStickyDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
+   * Returns context element binding properties.
    *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties / открытые свойства
+   * Возвращает свойства привязки элемента контекста.
+   * @returns context properties object / объект свойств контекста
    */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
+  protected getContextBinds(): ScrollStickyBind {
+    return {
+      ref: this.element,
+      class: this.classes?.value.context
+    }
+  }
+
+  /**
+   * Returns properties to pass to the context slot.
+   *
+   * Возвращает свойства для передачи в слот контекста.
+   * @returns context slot properties / свойства слота контекста
+   */
+  protected getContextSlotProps(): ScrollStickyBindItem {
+    const context = this.getContextBinds()
+    const scroll = this.getScrollBinds()
+
+    return {
+      ...context,
+      binds: context,
+      bindsScroll: scroll,
+      bindsContext: context
+    }
+  }
+
+  /**
+   * Returns scroll element binding properties.
+   *
+   * Возвращает свойства привязки элемента прокрутки.
+   * @returns scroll properties object / объект свойств прокрутки
+   */
+  protected getScrollBinds(): ScrollStickyBind {
+    return {
+      ref: this.item.scrollElement,
+      class: this.classes?.value.scroll
+    }
+  }
+
+  /**
+   * Returns properties to pass to the scroll slot.
+   *
+   * Возвращает свойства для передачи в слот прокрутки.
+   * @returns scroll slot properties / свойства слота прокрутки
+   */
+  protected getScrollSlotProps(): ScrollStickyBindItem {
+    const context = this.getContextBinds()
+    const scroll = this.getScrollBinds()
+
+    return {
+      ...scroll,
+      binds: scroll,
+      bindsScroll: scroll,
+      bindsContext: context
+    }
   }
 
   /**
@@ -150,13 +204,13 @@ export class ScrollStickyDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns custom styles object / объект пользовательских стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed properties / открытые свойства
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {} as EXPOSE
   }
 
   /**
@@ -183,64 +237,12 @@ export class ScrollStickyDesign<
   }
 
   /**
-   * Returns properties to pass to the context slot.
+   * Refinement of the received list of styles.
    *
-   * Возвращает свойства для передачи в слот контекста.
-   * @returns context slot properties / свойства слота контекста
+   * Доработка полученного списка стилей.
+   * @returns custom styles object / объект пользовательских стилей
    */
-  protected getContextSlotProps(): ScrollStickyBindItem {
-    const context = this.getContextBinds()
-    const scroll = this.getScrollBinds()
-
-    return {
-      ...context,
-      binds: context,
-      bindsScroll: scroll,
-      bindsContext: context
-    }
-  }
-
-  /**
-   * Returns context element binding properties.
-   *
-   * Возвращает свойства привязки элемента контекста.
-   * @returns context properties object / объект свойств контекста
-   */
-  protected getContextBinds(): ScrollStickyBind {
-    return {
-      ref: this.element,
-      class: this.classes?.value.context
-    }
-  }
-
-  /**
-   * Returns properties to pass to the scroll slot.
-   *
-   * Возвращает свойства для передачи в слот прокрутки.
-   * @returns scroll slot properties / свойства слота прокрутки
-   */
-  protected getScrollSlotProps(): ScrollStickyBindItem {
-    const context = this.getContextBinds()
-    const scroll = this.getScrollBinds()
-
-    return {
-      ...scroll,
-      binds: scroll,
-      bindsScroll: scroll,
-      bindsContext: context
-    }
-  }
-
-  /**
-   * Returns scroll element binding properties.
-   *
-   * Возвращает свойства привязки элемента прокрутки.
-   * @returns scroll properties object / объект свойств прокрутки
-   */
-  protected getScrollBinds(): ScrollStickyBind {
-    return {
-      ref: this.item.scrollElement,
-      class: this.classes?.value.scroll
-    }
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

@@ -38,6 +38,7 @@ export class Scrollbar extends DesignLogicAbstract<
     border: {
       item: ScrollbarBorder,
       conditions: () => ScrollbarBorder.is(this.props),
+      canCreate: () => ScrollbarBorder.is(this.props),
       parameters: () => [
         this.props,
         this.element,
@@ -45,7 +46,8 @@ export class Scrollbar extends DesignLogicAbstract<
       ]
     },
     width: {
-      item: ScrollbarWidthRef
+      item: ScrollbarWidthRef,
+      canCreate: () => this.isWidth()
     }
   }
 
@@ -57,7 +59,8 @@ export class Scrollbar extends DesignLogicAbstract<
    */
   get classes(): ConstrClassObject {
     return {
-      [this.naming.getStatusClass('disabled')]: this.isMounted.value && Boolean(this.i('width').item.value)
+      [this.naming.getStatusClass('disabled')]: this.isWidth()
+        && this.callInstanceBoolean('width', item => Boolean(item.item.value))
     }
   }
 
@@ -68,6 +71,18 @@ export class Scrollbar extends DesignLogicAbstract<
    * @returns tag name / название тега
    */
   get tag(): string {
-    return this.props.tag || 'div'
+    return this.props.tag?.trim() || 'div'
+  }
+
+  /**
+   * Checks whether custom scrollbar width detection should be active.
+   *
+   * Проверяет, должно ли быть активно определение ширины кастомного скроллбара.
+   * @returns true if mounted and custom scrollbar styling is active / true, если смонтирован и активна кастомная стилизация скроллбара
+   */
+  protected isWidth(): boolean {
+    return this.isMounted.value
+      && !this.props.standard
+      && !this.props.visible
   }
 }

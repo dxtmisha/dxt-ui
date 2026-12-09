@@ -66,7 +66,7 @@ export class TextareaAutosize extends DesignLogicAbstract<
    */
   get binds(): ConstrBind {
     return {
-      value: this.i('value').item.value,
+      value: this.getValue(),
       onFocus: this.onFocus,
       onInput: this.onInput
     }
@@ -79,7 +79,7 @@ export class TextareaAutosize extends DesignLogicAbstract<
    * @returns current text value / текущее текстовое значение
    */
   getValue(): string {
-    return this.i('value').item.value
+    return this.callInstance('value', item => item.item.value, this.props.value ?? '')
   }
 
   /**
@@ -98,7 +98,7 @@ export class TextareaAutosize extends DesignLogicAbstract<
    * @param event invoked input event / вызываемое событие ввода
    */
   readonly onInput = (event: InputEvent): void => {
-    this.i('value').on(event)
+    this.callInstance('value', item => item.on(event))
     this.callInstance('resize', item => item.on())
   }
 }

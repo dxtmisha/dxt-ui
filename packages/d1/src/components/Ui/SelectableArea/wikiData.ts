@@ -17,7 +17,7 @@ const propsNames: StorybookProps = [
 
 const slotsNames: StorybookSlots = [
   // :slotsList [!] System label / Системная метка
-  { name: 'default', description: `Default slot containing the selectable children / Дефолтный слот, содержащий выделяемые дочерние элементы`, properties: [{ name: 'props', type: '(SelectableAreaControl) | undefined' }] }
+  { name: 'default', description: `Default slot containing the selectable children / Дефолтный слот, содержащий выделяемые дочерние элементы`, properties: [{ name: 'props', type: '((props: SelectableAreaControl) => VNode<RendererNode, RendererElement, { [key: string]: any; }>[]) | undefined' }] }
   // :slotsList [!] System label / Системная метка
 ]
 

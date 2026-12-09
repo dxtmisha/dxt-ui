@@ -9,15 +9,13 @@ import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 
 import { SelectableArea } from './SelectableArea'
 
-import {
-  type SelectableAreaPropsBasic
-} from './props'
-import {
-  type SelectableAreaClasses,
-  type SelectableAreaComponents,
-  type SelectableAreaEmits,
-  type SelectableAreaExpose,
-  type SelectableAreaSlots
+import type { SelectableAreaPropsBasic } from './props'
+import type {
+  SelectableAreaClasses,
+  SelectableAreaComponents,
+  SelectableAreaEmits,
+  SelectableAreaExpose,
+  SelectableAreaSlots
 } from './types'
 
 /**
@@ -26,6 +24,10 @@ import {
  *
  * Класс дизайна для компонента SelectableArea.
  * Обеспечивает рендеринг, управление классами и базовую функциональность компонента.
+ * @template COMP Connected components map / Карта подключенных компонентов
+ * @template EXPOSE Exposed API properties and methods / Экспортируемые свойства и методы API
+ * @template CLASSES Generated CSS classes map / Карта сгенерированных CSS-классов
+ * @template P Input properties interface / Интерфейс входных свойств
  */
 export class SelectableAreaDesign<
   COMP extends SelectableAreaComponents,
@@ -90,19 +92,6 @@ export class SelectableAreaDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties / экспортируемые свойства
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      reset: this.item.reset,
-      setSelected: this.item.setSelected
-    } as EXPOSE
-  }
-
-  /**
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
@@ -121,13 +110,16 @@ export class SelectableAreaDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed properties / экспортируемые свойства
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {
+      reset: this.item.reset,
+      setSelected: this.item.setSelected
+    } as EXPOSE
   }
 
   /**
@@ -155,5 +147,15 @@ export class SelectableAreaDesign<
       ),
       children
     )
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns styles object / объект стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

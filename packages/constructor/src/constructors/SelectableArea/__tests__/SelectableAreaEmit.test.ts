@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 
 import type { SelectableAreaClassesData } from '../SelectableAreaClassesData'
@@ -13,6 +13,7 @@ describe('SelectableAreaEmit', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
     vi.useRealTimers()
   })
 
@@ -20,6 +21,7 @@ describe('SelectableAreaEmit', () => {
     it('should evaluate static is() strictly on emitter availability', () => {
       expect(SelectableAreaEmit.is(vi.fn())).toBe(true)
       expect(SelectableAreaEmit.is(undefined)).toBe(false)
+      expectTypeOf(SelectableAreaEmit.is).returns.toEqualTypeOf<boolean>()
     })
 
     it('should not invoke dependency factories or register watchers in constructor', async () => {
@@ -188,8 +190,79 @@ describe('SelectableAreaEmit', () => {
 
       const noEmitManager = new SelectableAreaEmit(() => mockClasses, () => mockItem, undefined)
       expect(() => noEmitManager.on()).not.toThrow()
+    })
 
-      vi.unstubAllGlobals()
+    it('should preserve falsy focus values (0 and empty string) and support direct stop() cancellation', () => {
+      const mockClasses = {
+        findItems: vi.fn().mockReturnValue([]),
+        findSelection: vi.fn().mockReturnValue([])
+      } as unknown as SelectableAreaClassesData
+
+      let current: string[] = ['1', '0']
+      const mockItem = {
+        item: ref<string[]>([]),
+        getNewArray: vi.fn(() => [...current])
+      } as unknown as SelectableAreaItem
+
+      const emits = vi.fn()
+      const emitManager = new SelectableAreaEmit(() => mockClasses, () => mockItem, emits)
+      expectTypeOf(emitManager.on).toEqualTypeOf<() => void>()
+      expectTypeOf(emitManager.stop).toEqualTypeOf<() => void>()
+
+      emitManager.on()
+      vi.advanceTimersByTime(16)
+      expect(emits).toHaveBeenLastCalledWith('selected', expect.objectContaining({
+        selected: ['1', '0'],
+        focus: '0'
+      }))
+
+      current = ['']
+      emitManager.on()
+      vi.advanceTimersByTime(16)
+      expect(emits).toHaveBeenLastCalledWith('selected', expect.objectContaining({
+        selected: [''],
+        focus: ''
+      }))
+
+      emits.mockClear()
+      emitManager.on()
+      emitManager.stop()
+      vi.advanceTimersByTime(50)
+      expect(emits).not.toHaveBeenCalled()
+    })
+
+    it('should isolate pending animation frames and emissions across independent instances', () => {
+      const mockClasses = {
+        findItems: vi.fn().mockReturnValue([]),
+        findSelection: vi.fn().mockReturnValue([])
+      } as unknown as SelectableAreaClassesData
+
+      const firstItem = {
+        item: ref<string[]>(['first']),
+        getNewArray: vi.fn(() => ['first'])
+      } as unknown as SelectableAreaItem
+      const secondItem = {
+        item: ref<string[]>(['second']),
+        getNewArray: vi.fn(() => ['second'])
+      } as unknown as SelectableAreaItem
+
+      const firstEmits = vi.fn()
+      const secondEmits = vi.fn()
+
+      const firstManager = new SelectableAreaEmit(() => mockClasses, () => firstItem, firstEmits)
+      const secondManager = new SelectableAreaEmit(() => mockClasses, () => secondItem, secondEmits)
+
+      firstManager.on()
+      secondManager.on()
+      firstManager.stop()
+
+      vi.advanceTimersByTime(16)
+      expect(firstEmits).not.toHaveBeenCalled()
+      expect(secondEmits).toHaveBeenCalledTimes(1)
+      expect(secondEmits).toHaveBeenCalledWith('selected', expect.objectContaining({
+        selected: ['second'],
+        focus: 'second'
+      }))
     })
   })
 })

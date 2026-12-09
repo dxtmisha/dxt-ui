@@ -348,4 +348,161 @@ describe('TextareaAutosize (Integration)', () => {
       expect(scheduledFrames.size).toBe(0)
     })
   })
+
+  describe('Container resize and full field manipulations (paste, cut, selection replace, delete, undo/redo, IME)', () => {
+    it('should recalculate clone width and textarea height on container resize via ResizeObserver without infinite height loops', async () => {
+      let observerCallback: ResizeObserverCallback | undefined
+      const disconnectSpy = vi.fn()
+
+      class MockResizeObserver {
+        constructor(callback: ResizeObserverCallback) {
+          observerCallback = callback
+        }
+
+        observe = vi.fn()
+        unobserve = vi.fn()
+        disconnect = disconnectSpy
+      }
+
+      vi.stubGlobal('ResizeObserver', MockResizeObserver)
+
+      const harness = mountTextareaAutosize({
+        value: 'Long paragraph that wraps onto more lines when container narrows and fewer lines when container expands.'
+      })
+
+      try {
+        await nextTick()
+        flushFrames()
+        flushFrames()
+
+        expect(harness.clone.style.width).toBe('320px')
+        expect(harness.textarea.style.height).toBe('76px')
+
+        // Narrow container: width 320px -> 180px -> wrapped height grows 76px -> 152px
+        Object.defineProperty(harness.textarea, 'offsetWidth', { configurable: true, value: 180 })
+        Object.defineProperty(harness.clone, 'offsetHeight', { configurable: true, value: 152 })
+        observerCallback?.([], {} as ResizeObserver)
+        flushFrames()
+
+        expect(harness.clone.style.width).toBe('180px')
+        expect(harness.textarea.style.height).toBe('152px')
+
+        // Height-only ResizeObserver tick (same width 180px) must not re-schedule frames
+        observerCallback?.([], {} as ResizeObserver)
+        expect(scheduledFrames.size).toBe(0)
+
+        // Expand container: width 180px -> 600px -> wrapped height shrinks 152px -> 48px
+        Object.defineProperty(harness.textarea, 'offsetWidth', { configurable: true, value: 600 })
+        Object.defineProperty(harness.clone, 'offsetHeight', { configurable: true, value: 48 })
+        observerCallback?.([], {} as ResizeObserver)
+        flushFrames()
+
+        expect(harness.clone.style.width).toBe('600px')
+        expect(harness.textarea.style.height).toBe('48px')
+      } finally {
+        harness.cleanup()
+        expect(disconnectSpy).toHaveBeenCalledTimes(1)
+      }
+    })
+
+    it('should handle clipboard paste, cut, selection replacement, multiline Enter/Backspace, clear, undo/redo, and IME input seamlessly', async () => {
+      const pasteListener = vi.fn()
+      const cutListener = vi.fn()
+      const blurListener = vi.fn()
+
+      const harness = mountTextareaAutosize(
+        { value: 'Start' },
+        true,
+        {
+          onPaste: pasteListener,
+          onCut: cutListener,
+          onBlur: blurListener
+        }
+      )
+
+      try {
+        await nextTick()
+        flushFrames()
+        flushFrames()
+
+        // 1. Paste large multiline text from clipboard
+        const pastedText = 'Line 1\nLine 2\nLine 3\nLine 4\nLine 5\nLine 6'
+        Object.defineProperty(harness.clone, 'offsetHeight', { configurable: true, value: 168 })
+        harness.textarea.dispatchEvent(new Event('paste', { bubbles: true }))
+        harness.textarea.value = pastedText
+        harness.textarea.dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste', bubbles: true }))
+        flushFrames()
+
+        expect(pasteListener).toHaveBeenCalledTimes(1)
+        expect(harness.exposed.getValue()).toBe(pastedText)
+        expect(harness.clone.innerText).toBe(`${pastedText} --`)
+        expect(harness.textarea.style.height).toBe('168px')
+
+        // 2. Partial selection replace in the middle of the text
+        const replacedText = 'Line 1\nREPLACED\nLine 5\nLine 6'
+        Object.defineProperty(harness.clone, 'offsetHeight', { configurable: true, value: 112 })
+        harness.textarea.value = replacedText
+        harness.textarea.dispatchEvent(new InputEvent('input', { inputType: 'insertReplacementText', bubbles: true }))
+        flushFrames()
+
+        expect(harness.exposed.getValue()).toBe(replacedText)
+        expect(harness.textarea.style.height).toBe('112px')
+
+        // 3. Select all + Cut -> shrinks back to empty single-line height
+        Object.defineProperty(harness.clone, 'offsetHeight', { configurable: true, value: 36 })
+        harness.textarea.dispatchEvent(new Event('cut', { bubbles: true }))
+        harness.textarea.value = ''
+        harness.textarea.dispatchEvent(new InputEvent('input', { inputType: 'deleteByCut', bubbles: true }))
+        flushFrames()
+
+        expect(cutListener).toHaveBeenCalledTimes(1)
+        expect(harness.exposed.getValue()).toBe('')
+        expect(harness.clone.innerText).toBe(' --')
+        expect(harness.textarea.style.height).toBe('36px')
+
+        // 4. Undo restores previous multiline content and height
+        Object.defineProperty(harness.clone, 'offsetHeight', { configurable: true, value: 112 })
+        harness.textarea.value = replacedText
+        harness.textarea.dispatchEvent(new InputEvent('input', { inputType: 'historyUndo', bubbles: true }))
+        flushFrames()
+
+        expect(harness.exposed.getValue()).toBe(replacedText)
+        expect(harness.textarea.style.height).toBe('112px')
+
+        // 5. Redo re-applies cut back to empty
+        Object.defineProperty(harness.clone, 'offsetHeight', { configurable: true, value: 36 })
+        harness.textarea.value = ''
+        harness.textarea.dispatchEvent(new InputEvent('input', { inputType: 'historyRedo', bubbles: true }))
+        flushFrames()
+
+        expect(harness.exposed.getValue()).toBe('')
+        expect(harness.textarea.style.height).toBe('36px')
+
+        // 6. IME composition input (Vietnamese diacritics) + Backspace + Blur
+        const vietnameseText = 'Xin chào Việt Nam\nDòng hai'
+        Object.defineProperty(harness.clone, 'offsetHeight', { configurable: true, value: 84 })
+        harness.textarea.dispatchEvent(new Event('compositionstart'))
+        harness.textarea.value = vietnameseText
+        harness.textarea.dispatchEvent(new InputEvent('input', { inputType: 'insertCompositionText', bubbles: true }))
+        harness.textarea.dispatchEvent(new Event('compositionend'))
+        flushFrames()
+
+        expect(harness.exposed.getValue()).toBe(vietnameseText)
+        expect(harness.textarea.style.height).toBe('84px')
+
+        Object.defineProperty(harness.clone, 'offsetHeight', { configurable: true, value: 48 })
+        harness.textarea.value = 'Xin chào'
+        harness.textarea.dispatchEvent(new InputEvent('input', { inputType: 'deleteContentBackward', bubbles: true }))
+        harness.textarea.dispatchEvent(new Event('blur'))
+        flushFrames()
+
+        expect(harness.exposed.getValue()).toBe('Xin chào')
+        expect(harness.textarea.style.height).toBe('48px')
+        expect(blurListener).toHaveBeenCalledTimes(1)
+        expect(harness.emits).toHaveBeenCalledTimes(7)
+      } finally {
+        harness.cleanup()
+      }
+    })
+  })
 })

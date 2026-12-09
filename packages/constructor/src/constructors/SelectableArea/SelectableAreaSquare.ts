@@ -1,8 +1,7 @@
 // ai-none
 
 import { shallowRef, type Ref } from 'vue'
-import type { DesignName } from '@dxtmisha/functional'
-import type { ImageCoordinator } from '@dxtmisha/functional-basic'
+import type { DesignName, ImageCoordinator } from '@dxtmisha/functional'
 
 import type { SelectableAreaClassesData } from './SelectableAreaClassesData'
 
@@ -80,7 +79,7 @@ export class SelectableAreaSquare {
    * Обновляет размер и позицию квадрата.
    * @param coordinator current client position / текущая позиция клиента
    */
-  updateSquare(coordinator: ImageCoordinator): void {
+  updateSquare(coordinator: Readonly<ImageCoordinator>): void {
     const width = coordinator.x - this.client.x
     const height = coordinator.y - this.client.y
 
@@ -132,7 +131,7 @@ export class SelectableAreaSquare {
    * Обновляет положение и координаты квадрата при перемещении.
    * @param coordinator current coordinates / текущие координаты
    */
-  move(coordinator: ImageCoordinator): void {
+  move(coordinator: Readonly<ImageCoordinator>): void {
     this.updateSquare(coordinator)
     this.selectionBySquare()
   }
@@ -148,23 +147,23 @@ export class SelectableAreaSquare {
       return
     }
 
-    const squareRect = squareElement.getBoundingClientRect()
+    const squareRectangle = squareElement.getBoundingClientRect()
     const items = this.classes().findItems()
     const selectedSet = new Set<string>(this.selectedStart)
 
     for (const item of items) {
-      const value = item.dataset?.value
+      const value = item.dataset.value
       if (value === undefined) {
         continue
       }
 
-      const rect = item.getBoundingClientRect()
+      const itemRectangle = item.getBoundingClientRect()
 
       if (
-        rect.right < squareRect.left
-        || rect.bottom < squareRect.top
-        || rect.left > squareRect.right
-        || rect.top > squareRect.bottom
+        itemRectangle.right < squareRectangle.left
+        || itemRectangle.bottom < squareRectangle.top
+        || itemRectangle.left > squareRectangle.right
+        || itemRectangle.top > squareRectangle.bottom
       ) {
         continue
       }
@@ -186,7 +185,7 @@ export class SelectableAreaSquare {
    * @param client client starting coordinates / начальные координаты клиента
    * @param selected start selection values / начальные выбранные значения
    */
-  start(client: ImageCoordinator, selected: readonly string[]): void {
+  start(client: Readonly<ImageCoordinator>, selected: readonly string[]): void {
     const squareElement = this.squareElement.value
 
     this.client = { ...client }

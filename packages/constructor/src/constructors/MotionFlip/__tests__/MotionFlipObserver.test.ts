@@ -56,17 +56,20 @@ describe('MotionFlipObserver', () => {
     props: MotionFlipProps = reactive<MotionFlipProps>({ auto: true, disabled: false }),
     initialNode?: HTMLElement,
     actionEnabled = true,
-    isActive?: () => boolean
+    isActive?: () => boolean,
+    sizeChanged = true
   ) => {
     const elementRef = ref<HTMLElement | undefined>(initialNode)
 
     const action = {
       isEnable: vi.fn(() => actionEnabled),
+      isUpdate: vi.fn(() => false),
       go: vi.fn()
     } as unknown as MotionFlipAction
 
     const elementManager = {
-      getElement: vi.fn(() => elementRef.value)
+      getElement: vi.fn(() => elementRef.value),
+      hasSizeChanged: vi.fn(() => sizeChanged)
     } as unknown as MotionFlipElement
 
     const items = {
@@ -238,6 +241,64 @@ describe('MotionFlipObserver', () => {
 
       observer.onUnmounted()
       expect(getLatestResizeObserver()?.disconnect).toHaveBeenCalledTimes(1)
+    })
+
+    it('should skip redundant initial ResizeObserver notification when container size did not change on mount and after re-enable', async () => {
+      const node = createAttachedNode()
+      const props = reactive<MotionFlipProps>({ auto: true, disabled: false })
+      const { observer, elementManager, items } = createDependencies(
+        props,
+        node,
+        true,
+        () => false,
+        false
+      )
+
+      observer.onMounted()
+
+      // First ResizeObserver notification with unchanged mount dimensions is skipped
+      getLatestResizeObserver()?.callback([], {} as ResizeObserver)
+      expect(elementManager.hasSizeChanged).toHaveBeenCalledTimes(1)
+      expect(rafCallbacks.size).toBe(0)
+      expect(items.initOriginalSize).not.toHaveBeenCalled()
+
+      // Subsequent container resize schedules refresh normally without re-checking hasSizeChanged
+      getLatestResizeObserver()?.callback([], {} as ResizeObserver)
+      expect(elementManager.hasSizeChanged).toHaveBeenCalledTimes(1)
+      expect(rafCallbacks.size).toBe(1)
+      flushNextFrame()
+      expect(items.initOriginalSize).toHaveBeenCalledTimes(1)
+
+      // Disabling and re-enabling resets isResizeInitialized so the new initial mount notification is also skipped
+      props.disabled = true
+      await nextTick()
+      props.disabled = false
+      await nextTick()
+
+      getLatestResizeObserver()?.callback([], {} as ResizeObserver)
+      expect(elementManager.hasSizeChanged).toHaveBeenCalledTimes(2)
+      expect(rafCallbacks.size).toBe(0)
+      expect(items.initOriginalSize).toHaveBeenCalledTimes(1)
+
+      observer.onUnmounted()
+    })
+
+    it('should ignore mutations and drain records while manual action.update callback is running', () => {
+      const node = createAttachedNode()
+      const { observer, action } = createDependencies(
+        reactive<MotionFlipProps>({ auto: true, disabled: false }),
+        node,
+        true
+      )
+      vi.mocked(action.isUpdate).mockReturnValue(true)
+
+      observer.onMounted()
+      getLatestObserver()?.callback([], {} as MutationObserver)
+
+      expect(action.go).not.toHaveBeenCalled()
+      expect(getLatestObserver()?.takeRecords).toHaveBeenCalledTimes(1)
+
+      observer.onUnmounted()
     })
 
     it('should skip refreshing baseline geometry when FLIP animation is active at resize time or when frame executes', () => {

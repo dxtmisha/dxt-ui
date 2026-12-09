@@ -6,8 +6,8 @@
 - **Исходный код:** [`D1TextDescription`](../../src/components/Ui/TextDescription), [`TextDescription`](../../../../packages/constructor/src/constructors/TextDescription), [`DemoTextDescriptionPage`](../../../demo/src/pages/components/DemoTextDescriptionPage.vue)
 - **Демо / целевой URL:** `http://localhost:3000/component-text-description`
 - **Материалы:** `Нет`
-- **Дата тестирования (UTC):** `2026-11-26T14:10:41Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
+- **Дата тестирования (UTC):** `2026-12-09T06:27:09Z`
+- **Окружение:** `Headless Chrome (Puppeteer / CDP 127.0.0.1:9222; 1920x1080, 1440x900, 1024x768, 768x1024, 375x812, 320x568)`
 - **Покрытие тест-кейсов:** 10 / 10 (`100%`)
 - **Сводка:** **10 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — `D1TextDescription` прошёл все визуальные, интерактивные, граничные (пустой DOM, `0`, `240px`, Unicode, XSS), адаптивные (включая `320×568`), ARIA и рантайм-проверки без ошибок и предупреждений.
 
@@ -41,7 +41,7 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-RSP-001` | Вьюпорты `1440×900`, `768×1024`, `375×812`, `320×568` | ✅ | На всех 4 разрешениях `scrollWidth === innerWidth` (`1440/1440`, `768/768`, `375/375`, `320/320`), `overflowX: false`, `offenders: []`. | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
+| `TC-RSP-001` | Вьюпорты `1920×1080`, `1440×900`, `1024×768`, `768×1024`, `375×812`, `320×568` | ✅ | На всех 6 разрешениях `scrollWidth === clientWidth` (`1920/1920`, `1440/1440`, `1024/1024`, `768/768`, `375/375`, `320/320`), `overflowX: false`. | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
 
 ### 2.5 Доступность (`A11Y`)
 

@@ -21,6 +21,9 @@ const EMIT_DELAY = 240
  * Класс для обработки отправки событий перетаскивания.
  */
 export class DraggableWrapperEmit extends DesignLifecycleDelayAbstract {
+  /** Pending deferred emission callback / Ожидающий отложенный колбэк отправки события */
+  protected pendingCallback?: () => void
+
   /**
    * Constructor.
    *
@@ -37,6 +40,20 @@ export class DraggableWrapperEmit extends DesignLifecycleDelayAbstract {
     protected readonly emits?: ConstrEmit<DraggableWrapperEmits>
   ) {
     super()
+  }
+
+  /**
+   * Synchronously flushes any pending deferred event emission.
+   *
+   * Синхронно выполняет ожидающую отложенную отправку события.
+   */
+  flush(): void {
+    const callback = this.pendingCallback
+
+    if (callback) {
+      this.stopTimeout()
+      callback()
+    }
   }
 
   /**
@@ -70,13 +87,18 @@ export class DraggableWrapperEmit extends DesignLifecycleDelayAbstract {
         before: this.square().isBefore()
       }
 
-      this.startTimeout(() => {
+      const callback = (): void => {
+        this.pendingCallback = undefined
+
         if (isDrop) {
           this.emits?.('drop', parameters)
         } else {
           this.emits?.('position', parameters)
         }
-      }, EMIT_DELAY)
+      }
+
+      this.pendingCallback = callback
+      this.startTimeout(callback, EMIT_DELAY)
     }
   }
 
@@ -95,6 +117,18 @@ export class DraggableWrapperEmit extends DesignLifecycleDelayAbstract {
    * Очищает ожидающий таймер отложенной генерации события.
    */
   stop(): void {
+    this.pendingCallback = undefined
     this.stopTimeout()
+  }
+
+  /**
+   * Clears pending deferred emission callback along with all lifecycle timers and watchers.
+   *
+   * Очищает ожидающий колбэк отложенной отправки вместе со всеми таймерами и наблюдателями жизненного цикла.
+   * @returns current instance / текущий экземпляр
+   */
+  override stopAll(): this {
+    this.pendingCallback = undefined
+    return super.stopAll()
   }
 }

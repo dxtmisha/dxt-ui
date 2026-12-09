@@ -133,6 +133,32 @@ describe('TextareaAutosizeValue', () => {
 
       value.stopWatch()
     })
+
+    it('should dispose registered watcher via stopAll() and isolate independent instances', async () => {
+      const emitsFirst = vi.fn()
+      const emitsSecond = vi.fn()
+      const { value: first, props: propsFirst } = createTextareaAutosizeValue({ value: 'first' }, emitsFirst)
+      const { value: second, props: propsSecond } = createTextareaAutosizeValue({ value: 'second' }, emitsSecond)
+
+      first.onMounted()
+      second.onMounted()
+
+      first.on({ target: { value: 'first-edited' } } as unknown as InputEvent)
+      expect(first.item.value).toBe('first-edited')
+      expect(second.item.value).toBe('second')
+      expect(emitsFirst).toHaveBeenCalledTimes(1)
+      expect(emitsSecond).not.toHaveBeenCalled()
+
+      first.stopAll()
+      propsFirst.value = 'ignored-after-stopAll'
+      propsSecond.value = 'second-updated'
+      await nextTick()
+
+      expect(first.item.value).toBe('first-edited')
+      expect(second.item.value).toBe('second-updated')
+
+      second.stopAll()
+    })
   })
 
   describe('set() boundary values and deduplication', () => {

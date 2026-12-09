@@ -16,6 +16,7 @@ export const wikiDescriptionsSelectableArea: StorybookComponentsDescriptionItem 
       'lasso tool for rectangular selection of multiple elements',
       'shift-click for range selection',
       'ctrl/meta-click for selecting multiple independent elements',
+      'keyboard selection via Enter/Space (with Shift/Ctrl/Meta) and clearing via Escape',
       'disabling selection completely',
       'active mode for continuous selection without holding modifier keys',
       'programmatic control over selection state (reset, setSelected)',
@@ -25,6 +26,7 @@ export const wikiDescriptionsSelectableArea: StorybookComponentsDescriptionItem 
       'инструмент лассо для прямоугольного выделения нескольких элементов',
       'shift-клик для выделения диапазона',
       'ctrl/meta-клик для выделения нескольких независимых элементов',
+      'клавиатурное выделение по Enter/Space (с Shift/Ctrl/Meta) и сброс по Escape',
       'полное отключение выделения',
       'активный режим для непрерывного выделения без удержания клавиш-модификаторов',
       'программное управление состоянием выделения (reset, setSelected)',
@@ -191,20 +193,23 @@ await step('Select items 1-3 via button', async () => {
             tag="section"
             @selected="onSelected"
           >
-            <template #default="{ className, classClick, onClick }">
+            <template #default="{ className, classClick, onClick, onKeydown }">
               <div class="wiki-storybook-flex">
                 <div
                   v-for="item in 4"
                   :key="item"
+                  tabindex="0"
                   :class="['wiki-storybook-item wiki-storybook-item--auto', className, classClick]"
                   :data-value="'item-' + item"
                   @click="onClick"
+                  @keydown="onKeydown"
                 >
                   Active {{ item }}
                 </div>
               </div>
             </template>
           </DesignComponent>
+          <span data-testid="selectable-disabled-model">{{ disabledSelected.join(',') }}</span>
           <DesignComponent
             v-model:selected="disabledSelected"
             disabled
@@ -231,6 +236,25 @@ const areas = canvasElement.querySelectorAll('.design-component')
 await expect(areas.length).toBe(2)
 await expect(areas[0].tagName).toBe('SECTION')
 
+await step('Active mode click accumulation and keyboard Escape reset', async () => {
+  await userEvent.click(canvas.getByText('Active 1'))
+  await userEvent.click(canvas.getByText('Active 2'))
+  await waitFor(() => {
+    expect(canvas.getByTestId('selectable-emitted')).toHaveTextContent('item-1,item-2')
+  })
+  const activeItem = canvas.getByText('Active 1')
+  activeItem.focus()
+  await userEvent.keyboard('{Escape}')
+  await waitFor(() => {
+    expect(canvas.getByTestId('selectable-emitted')).toHaveTextContent('')
+  })
+})
+
+await step('Disabled area ignores clicks', async () => {
+  await userEvent.click(canvas.getByText('Disabled 2'))
+  await expect(canvas.getByTestId('selectable-disabled-model')).toHaveTextContent('item-1')
+})
+
 await step('Programmatic setSelected and reset via expose', async () => {
   await userEvent.click(canvas.getByRole('button', { name: 'Expose Select' }))
   await waitFor(() => {
@@ -247,6 +271,7 @@ await step('Programmatic setSelected and reset via expose', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'SelectableArea'} type={'selectableArea'}/>
+<Canvas of={Component.SelectableAreaBasic}/>
 
 <StorybookDescriptions componentName={'SelectableArea'} type={'howToWork'}/>
 
@@ -276,9 +301,9 @@ await step('Programmatic setSelected and reset via expose', async () => {
 </div>
     `,
     description: `
-Wrapper component for selecting multiple child elements. Supports lasso selection (drag to select), shift-click for ranges, and meta/ctrl-click for individual toggling.
-Elements must be rendered inside the default slot, include the class from \`slotProps.className\`, bind \`@click="slotProps.onClick"\`, and define a \`data-value\` attribute.
-Selection state can be tracked via \`selected\` prop and \`@selected\` event.
+Wrapper component for selecting multiple child elements. Supports lasso selection (drag to select), shift-click for ranges, meta/ctrl-click for individual toggling, and keyboard selection (Enter/Space/Escape).
+Elements must be rendered inside the default slot, include the class from \`slotProps.className\` and \`slotProps.classClick\`, bind \`@click="slotProps.onClick"\` (and optionally \`@keydown="slotProps.onKeydown"\` for keyboard accessibility), and define a \`data-value\` attribute.
+Selection state can be tracked via \`selected\` / \`modelSelected\` props and \`@selected\` event.
 Use \`active\` prop for continuous selection without modifier keys.
     `,
     hide: true

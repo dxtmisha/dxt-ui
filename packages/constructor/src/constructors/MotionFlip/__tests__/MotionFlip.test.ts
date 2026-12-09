@@ -382,4 +382,85 @@ describe('MotionFlip (Full Component Integration)', () => {
     resizedHost.unmount()
     expect(resizeDisconnectSpy).toHaveBeenCalled()
   })
+
+  it('should leave stationary items untouched, animate entering items via enter class and opacity transitionend, and avoid double go during manual update in auto mode', async () => {
+    const host = mountFlipHost({ auto: true })
+    host.items.value = ['A', 'B', 'C']
+    await nextTick()
+
+    const getCardElements = () => Array.from(host.rootElement.querySelectorAll('.flip-item')) as HTMLElement[]
+    const positions = new Map<string, DOMRect>([
+      ['A', createRect(0, 0, 100, 40)],
+      ['B', createRect(60, 0, 100, 40)],
+      ['C', createRect(120, 0, 100, 40)],
+      ['D', createRect(180, 0, 100, 40)]
+    ])
+
+    const rectSpy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains('flip-item')) {
+        const label = this.textContent?.trim() ?? ''
+        return positions.get(label) ?? createRect(0, 0, 100, 40)
+      }
+      if (this.querySelector('.flip-item')) {
+        return createRect(0, 0, 300, 240)
+      }
+      return createRect(0, 0, 0, 0)
+    })
+
+    // 1. Manual update() in auto:true mode with a mutation firing during callback must not double-trigger go()
+    const goSpy = vi.spyOn(host.getLogic().i('action'), 'go')
+    await host.getExpose().update(async () => {
+      positions.set('A', createRect(60, 0, 100, 40))
+      positions.set('B', createRect(0, 0, 100, 40))
+      host.items.value = ['B', 'A', 'C']
+      await nextTick()
+      mutationCallback?.([], {} as MutationObserver)
+    })
+
+    expect(goSpy).toHaveBeenCalledTimes(1)
+
+    // Frame 1: A and B moved -> get __item; stationary C stays completely untouched
+    flushNextFrame()
+    const [cardB, cardA, cardC] = getCardElements()
+    expect(cardA!.classList.contains('d1-motionFlip__item')).toBe(true)
+    expect(cardB!.classList.contains('d1-motionFlip__item')).toBe(true)
+    expect(cardC!.classList.contains('d1-motionFlip__item')).toBe(false)
+    expect(cardC!.style.getPropertyValue('--d1-motionFlip-sys-top')).toBe('')
+
+    // Complete first animation via transform transitionend
+    flushNextFrame()
+    const innerA = cardA!.querySelector('.flip-inner')!
+    const transformEnd = new Event('transitionend', { bubbles: true })
+    Object.defineProperty(transformEnd, 'propertyName', { value: 'transform' })
+    innerA.dispatchEvent(transformEnd)
+    flushNextFrame()
+
+    // 2. Append new card D: existing A/B/C stay stationary, only D gets --enter and settles on opacity transitionend
+    host.items.value = ['B', 'A', 'C', 'D']
+    await nextTick()
+    mutationCallback?.([], {} as MutationObserver)
+
+    flushNextFrame()
+    const cardsWithD = getCardElements()
+    const cardD = cardsWithD[3]!
+    expect(cardsWithD[0]!.classList.contains('d1-motionFlip__item')).toBe(false)
+    expect(cardsWithD[1]!.classList.contains('d1-motionFlip__item')).toBe(false)
+    expect(cardsWithD[2]!.classList.contains('d1-motionFlip__item')).toBe(false)
+    expect(cardD.classList.contains('d1-motionFlip--enter')).toBe(true)
+
+    flushNextFrame()
+    expect(host.rootElement.classList.contains('d1-motionFlip--go')).toBe(true)
+
+    const opacityEnd = new Event('transitionend', { bubbles: true })
+    Object.defineProperty(opacityEnd, 'propertyName', { value: 'opacity' })
+    cardD.dispatchEvent(opacityEnd)
+    expect(cardD.classList.contains('d1-motionFlip--enter')).toBe(false)
+
+    flushNextFrame()
+    expect(host.rootElement.classList.contains('d1-motionFlip--freeze')).toBe(false)
+    expect(host.rootElement.classList.contains('d1-motionFlip--go')).toBe(false)
+
+    rectSpy.mockRestore()
+    host.unmount()
+  })
 })

@@ -1,14 +1,14 @@
-- `default(props: { onResize(): void }): any` — Основной слот для размещения главного содержимого, которое должно синхронизировать прокрутку.
-- `scroll(props: ScrollStickyBindItem): any` — Слот для кастомной замены элемента скроллбара прокрутки.
-- `context(props: ScrollStickyBindItem): any` — Слот для кастомной замены обертки контейнера целевого элемента.
+- `default(props: { onResize(): void }): VNode[]` — Основной слот для размещения главного содержимого с поддержкой синхронизации прокрутки и колбэком `onResize` для ручного пересчёта ширины.
+- `context(props: ScrollStickyBindItem): VNode[]` — Слот для кастомной замены обёртки целевого контейнера.
+- `scroll(props: ScrollStickyBindItem): VNode[]` — Слот для кастомной замены элемента липкой полосы прокрутки (не рендерится при `visible: false`).
 
 > **ScrollStickyBindItem:**
-> - `ref: Ref<HTMLDivElement | undefined>` — реактивная ссылка на кастомный элемент.
+> - `ref: Ref<HTMLElement | undefined>` — реактивная ссылка на привязанный элемент.
 > - `class: string | undefined` — название класса для стилизации элемента.
-> - `binds: ScrollStickyBind` — свойства привязки (ref & class) для элемента.
-> - `bindsScroll: ScrollStickyBind` — свойства привязки (ref & class) для элемента прокрутки.
-> - `bindsContext: ScrollStickyBind` — свойства привязки (ref & class) для элемента контекста.
+> - `binds: ScrollStickyBind` — свойства привязки (`ref` и `class`) для текущего элемента слота.
+> - `bindsScroll: ScrollStickyBind` — свойства привязки (`ref` и `class`) для элемента прокрутки.
+> - `bindsContext: ScrollStickyBind` — свойства привязки (`ref` и `class`) для элемента контекста.
 
 > **ScrollStickyBind:**
-> - `ref: Ref<HTMLDivElement | undefined>` — реактивная ссылка на кастомный элемент.
+> - `ref: Ref<HTMLElement | undefined>` — реактивная ссылка на элемент.
 > - `class: string | undefined` — название класса для стилизации элемента.

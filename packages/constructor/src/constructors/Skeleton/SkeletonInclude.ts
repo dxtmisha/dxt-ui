@@ -45,7 +45,7 @@ export class SkeletonInclude {
   constructor(
     protected readonly props: Readonly<SkeletonPropsInclude>,
     protected readonly naming: DesignName,
-    protected readonly classesList?: (keyof SkeletonClassesList)[]
+    protected readonly classesList?: readonly (keyof SkeletonClassesList)[]
   ) {
     this.classesSkeleton = Skeleton.getClassesListByDesign(naming.getDesign())
   }

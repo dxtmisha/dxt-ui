@@ -78,6 +78,7 @@ const mountedCleanups: Array<() => void> = []
 
 afterEach(() => {
   mountedCleanups.splice(0).reverse().forEach(unmount => unmount())
+  vi.restoreAllMocks()
   vi.useRealTimers()
 })
 
@@ -169,11 +170,19 @@ describe('Skeleton (isolated class)', () => {
       })
 
       props.invisible = false
+      expect(skeleton.isInvisible()).toBe(false)
       expect(skeleton.classes).toEqual({
         'd1-skeleton--active': true,
         'd1-skeleton--visible': true,
         'd1-skeleton--invisible': false
       })
+      expect(skeleton.binds).toStrictEqual({
+        'aria-busy': 'true'
+      })
+      expect('inert' in skeleton.binds).toBe(false)
+
+      const { isActive } = skeleton
+      expect(isActive()).toBe(true)
 
       scope.stop()
     })
@@ -559,6 +568,85 @@ describe('Skeleton (isolated class)', () => {
 
       expect(visibleDuringSetup).toBe(true)
     })
+
+    it('should propagate parent delay and delayHide visibility transitions to nested child Skeleton', async () => {
+      vi.useFakeTimers()
+
+      const parentProps = reactive<SkeletonProps>({
+        ...defaultsSkeleton,
+        active: false,
+        delay: 200,
+        delayHide: 300
+      })
+      const childProps = reactive<SkeletonProps>({
+        ...defaultsSkeleton,
+        active: false,
+        delay: 0,
+        delayHide: 0
+      })
+
+      let parentSkeleton!: InspectableSkeleton
+      let childSkeleton!: InspectableSkeleton
+
+      const ChildComponent = defineComponent({
+        setup() {
+          childSkeleton = new InspectableSkeleton(
+            childProps,
+            ref<HTMLDivElement>(),
+            new DesignName('d1.skeleton')
+          )
+          return () => h('div')
+        }
+      })
+
+      const ParentComponent = defineComponent({
+        setup() {
+          parentSkeleton = new InspectableSkeleton(
+            parentProps,
+            ref<HTMLDivElement>(),
+            new DesignName('d1.skeleton')
+          )
+          return () => h('div', [h(ChildComponent)])
+        }
+      })
+
+      const container = document.createElement('div')
+      const app = createApp(ParentComponent)
+      app.mount(container)
+      mountedCleanups.push(() => app.unmount())
+
+      parentProps.active = true
+      await nextTick()
+
+      // Parent is active during delay, but not yet visible; child inherits parent's visible status
+      expect(parentSkeleton.isActive()).toBe(true)
+      expect(parentSkeleton.isVisibleState).toBe(false)
+      expect(childSkeleton.isActive()).toBe(false)
+      expect(childSkeleton.hasInstance('visible')).toBe(false)
+
+      vi.advanceTimersByTime(200)
+      await nextTick()
+
+      expect(parentSkeleton.isVisibleState).toBe(true)
+      expect(childSkeleton.isActive()).toBe(true)
+      expect(childSkeleton.isVisibleState).toBe(true)
+
+      parentProps.active = false
+      await nextTick()
+
+      // During parent delayHide, parent stays visible so child remains active and visible
+      expect(parentSkeleton.isActive()).toBe(false)
+      expect(parentSkeleton.isVisibleState).toBe(true)
+      expect(childSkeleton.isActive()).toBe(true)
+      expect(childSkeleton.isVisibleState).toBe(true)
+
+      vi.advanceTimersByTime(300)
+      await nextTick()
+
+      expect(parentSkeleton.isVisibleState).toBe(false)
+      expect(childSkeleton.isActive()).toBe(false)
+      expect(childSkeleton.isVisibleState).toBe(false)
+    })
   })
 
   describe('Lifecycle cleanup and headless safety', () => {
@@ -692,6 +780,36 @@ describe('Skeleton (isolated class)', () => {
       expect(skeleton.isVisibleState).toBe(true)
 
       scope.stop()
+    })
+
+    it('should safely handle headless instantiation outside an active effectScope without throwing', () => {
+      const props = reactive<SkeletonProps>({
+        ...defaultsSkeleton,
+        active: true,
+        invisible: true
+      })
+      const skeleton = new InspectableSkeleton(
+        props,
+        ref<HTMLDivElement>(),
+        new DesignName('d1.skeleton'),
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        false
+      )
+
+      expect(skeleton.hasInstance('visible')).toBe(false)
+      expect(skeleton.isActive()).toBe(true)
+      expect(skeleton.isVisibleState).toBe(false)
+      expect(skeleton.isInvisible()).toBe(true)
+      expect(skeleton.aria).toStrictEqual({ 'aria-busy': 'true' })
+      expect(skeleton.binds).toStrictEqual({ 'inert': true, 'aria-busy': 'true' })
+      expect(skeleton.classes).toEqual({
+        'd1-skeleton--active': true,
+        'd1-skeleton--visible': false,
+        'd1-skeleton--invisible': true
+      })
     })
   })
 })

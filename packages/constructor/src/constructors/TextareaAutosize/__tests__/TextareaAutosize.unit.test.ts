@@ -81,6 +81,33 @@ describe('TextareaAutosize (Unit)', () => {
 
       scope.stop()
     })
+
+    it('should safely fall back without throwing when accessed outside an active effectScope', () => {
+      const element = ref<HTMLTextAreaElement | undefined>(document.createElement('textarea'))
+      const props = reactive<TextareaAutosizeProps>({ autosize: true, value: 'detached' })
+
+      const instance = new InspectableTextareaAutosize(
+        props,
+        element,
+        new DesignName('d1.textareaAutosize'),
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        false
+      )
+
+      expect(instance.hasInstance('value')).toBe(false)
+      expect(instance.getValue()).toBe('detached')
+      expect(instance.binds.value).toBe('detached')
+      expect(() => instance.onFocus()).not.toThrow()
+      expect(() => instance.onInput({ target: { value: 'ignored' } } as unknown as InputEvent)).not.toThrow()
+      expect(instance.hasInstance('value')).toBe(false)
+      expect(instance.hasInstance('resize')).toBe(false)
+
+      props.value = undefined
+      expect(instance.getValue()).toBe('')
+    })
   })
 
   describe('Event delegation and canCreate gating', () => {

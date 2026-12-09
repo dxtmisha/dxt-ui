@@ -1,19 +1,23 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import {
   createApp,
   computed,
   defineComponent,
   h,
   nextTick,
-  reactive
+  reactive,
+  type ComputedRef,
+  type VNode
 } from 'vue'
-import { DesignComponents, DesignName } from '@dxtmisha/functional'
+import { type ConstrBind, DesignComponents, DesignName } from '@dxtmisha/functional'
 
+import type { AriaList } from '../../../types/ariaTypes'
 import { ProgressInclude } from '../ProgressInclude'
 import { ProgressDesign } from '../ProgressDesign'
 import type { ProgressPropsInclude } from '../basicTypes'
+import type { ProgressProps } from '../props'
 
 /** Mounted application cleanup callbacks / Обработчики очистки смонтированных приложений */
 const mountedCleanups: Array<() => void> = []
@@ -34,6 +38,18 @@ describe('ProgressInclude (isolated class)', () => {
       expect(ProgressInclude.is({ loading: { visible: true, circular: true } })).toBe(true)
       expect(ProgressInclude.is({ loading: { visible: false, circular: true } })).toBe(false)
       expect(ProgressInclude.is({ loading: { value: 65, max: 100 } })).toBe(true)
+      expect(ProgressInclude.is({ loading: { value: 0 } })).toBe(true)
+    })
+
+    it('should preserve exact public API types', () => {
+      const include = new ProgressInclude({ loading: true }, new DesignName('d1.button'))
+
+      expectTypeOf(ProgressInclude.is).parameters.toEqualTypeOf<[ProgressPropsInclude?]>()
+      expectTypeOf(ProgressInclude.is).returns.toEqualTypeOf<boolean>()
+      expectTypeOf(include.is).toEqualTypeOf<boolean>()
+      expectTypeOf(include.aria).toEqualTypeOf<ComputedRef<AriaList>>()
+      expectTypeOf(include.binds).toEqualTypeOf<ComputedRef<Partial<ConstrBind<ProgressProps>>>>()
+      expectTypeOf(include.render()).toEqualTypeOf<VNode[]>()
     })
 
     it('should determine reactive is property based on loading prop', () => {
@@ -99,6 +115,13 @@ describe('ProgressInclude (isolated class)', () => {
         class: 'd1-button__loading',
         value: 65,
         max: 100
+      })
+
+      props.loading = { value: 0 }
+      expect(include.is).toBe(true)
+      expect(include.binds.value).toEqual({
+        class: 'd1-button__loading',
+        value: 0
       })
 
       props.loading = { visible: false, circular: true }
@@ -235,6 +258,42 @@ describe('ProgressInclude (isolated class)', () => {
       expect(container.querySelector('.test-progress')).toBe(progress)
       expect(progress?.classList.contains('d1-progress--visible')).toBe(true)
       expect(container.firstElementChild?.getAttribute('aria-disabled')).toBe('true')
+    })
+
+    it('should support getter function props, callback extra, and isolate hasRendered across instances', () => {
+      const state = reactive({ loading: false, inverse: true })
+      const component = defineComponent({ render: () => null })
+      const components = new DesignComponents({ progress: component })
+
+      const first = new ProgressInclude(
+        () => ({ loading: state.loading }),
+        new DesignName('d1.button'),
+        components,
+        () => ({ inverse: state.inverse })
+      )
+      const second = new ProgressInclude(
+        { loading: false },
+        new DesignName('d1.chip'),
+        components
+      )
+
+      expect(first.is).toBe(false)
+      expect(first.render()).toEqual([])
+      expect(second.render()).toEqual([])
+
+      state.loading = true
+      expect(first.is).toBe(true)
+      expect(first.binds.value).toEqual({
+        class: 'd1-button__loading',
+        inverse: true,
+        visible: true
+      })
+      expect(first.render()).toHaveLength(1)
+      expect(second.render()).toEqual([])
+
+      state.loading = false
+      expect(first.render()).toHaveLength(1)
+      expect(second.render()).toEqual([])
     })
   })
 })

@@ -1,29 +1,47 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
+import type { DraggableWrapperClassesData } from '../DraggableWrapperClassesData'
+import type { DraggableWrapperClient } from '../DraggableWrapperClient'
+import type { DraggableWrapperDelay } from '../DraggableWrapperDelay'
 import { DraggableWrapperEvents } from '../DraggableWrapperEvents'
+import type { DraggableWrapperItem } from '../DraggableWrapperItem'
+import type { DraggableWrapperPosition } from '../DraggableWrapperPosition'
+import type { DraggableWrapperSelection } from '../DraggableWrapperSelection'
+import type { DraggableWrapperSquare } from '../DraggableWrapperSquare'
 
 describe('DraggableWrapperEvents', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
   const createMockDeps = (options: {
     disabled?: boolean
     clickItem?: HTMLElement
     hasActive?: boolean
     focusItem?: HTMLElement
+    isReturn?: boolean
+    delayStopReturnsTrue?: boolean
   } = {}) => {
     const props = { disabled: options.disabled ?? false }
+    let activeState = options.hasActive ?? true
     const mockClasses = {
-      findClick: vi.fn(() => options.clickItem)
+      findClick: vi.fn(() => options.clickItem),
+      isReturn: vi.fn(() => options.isReturn ?? true)
     }
     const mockClient = {
       prepare: vi.fn(),
       move: vi.fn()
     }
     const mockDelay = {
-      start: vi.fn((cb: () => void) => cb()),
-      stop: vi.fn(() => false)
+      start: vi.fn((callback: () => void) => callback()),
+      stop: vi.fn(() => options.delayStopReturnsTrue ?? false)
     }
     const activeObj = {
       prepare: vi.fn(),
-      is: vi.fn(() => options.hasActive ?? true)
+      get: vi.fn(() => options.clickItem),
+      is: vi.fn(() => activeState)
     }
     const focusObj = {
       set: vi.fn(),
@@ -34,8 +52,12 @@ describe('DraggableWrapperEvents', () => {
       getFocus: () => focusObj
     }
     const mockPosition = {
-      abort: vi.fn(),
-      reset: vi.fn(),
+      abort: vi.fn(() => {
+        activeState = false
+      }),
+      reset: vi.fn(() => {
+        activeState = false
+      }),
       update: vi.fn(),
       stop: vi.fn()
     }
@@ -49,13 +71,13 @@ describe('DraggableWrapperEvents', () => {
 
     const events = new DraggableWrapperEvents(
       props,
-      () => mockClasses as any,
-      () => mockClient as any,
-      () => mockDelay as any,
-      () => mockItem as any,
-      () => mockPosition as any,
-      () => mockSelection as any,
-      () => mockSquare as any
+      () => mockClasses as unknown as DraggableWrapperClassesData,
+      () => mockClient as unknown as DraggableWrapperClient,
+      () => mockDelay as unknown as DraggableWrapperDelay,
+      () => mockItem as unknown as DraggableWrapperItem,
+      () => mockPosition as unknown as DraggableWrapperPosition,
+      () => mockSelection as unknown as DraggableWrapperSelection,
+      () => mockSquare as unknown as DraggableWrapperSquare
     )
 
     return {
@@ -297,6 +319,103 @@ describe('DraggableWrapperEvents', () => {
       expect(mockPosition.stop).not.toHaveBeenCalled()
 
       removeEventListenerSpy.mockRestore()
+    })
+
+    it('should suppress the trailing synthetic click after a real drag while allowing subsequent normal clicks', () => {
+      vi.useFakeTimers()
+      const targetItem = document.createElement('div')
+      document.body.appendChild(targetItem)
+      const clickHandler = vi.fn()
+      targetItem.addEventListener('click', clickHandler)
+
+      const { events } = createMockDeps({
+        clickItem: targetItem,
+        hasActive: true
+      })
+
+      // 1. Real drag (mousedown -> mousemove -> mouseup) suppresses the immediate synthetic click
+      events.onMousedown(new MouseEvent('mousedown', { cancelable: true, button: 0 }))
+      window.dispatchEvent(new MouseEvent('mousemove', { buttons: 1, clientX: 50, clientY: 50 }))
+      window.dispatchEvent(new MouseEvent('mouseup', { buttons: 0 }))
+
+      targetItem.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+      expect(clickHandler).not.toHaveBeenCalled()
+
+      // 2. Subsequent normal click (no drag movement) propagates normally
+      events.onMousedown(new MouseEvent('mousedown', { cancelable: true, button: 0 }))
+      window.dispatchEvent(new MouseEvent('mouseup', { buttons: 0 }))
+      targetItem.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+      expect(clickHandler).toHaveBeenCalledTimes(1)
+
+      vi.advanceTimersByTime(16)
+      targetItem.remove()
+      vi.useRealTimers()
+    })
+
+    it('should complete return cleanup via 350ms fallback timer when transitionend never fires', () => {
+      vi.useFakeTimers()
+      const targetItem = document.createElement('div')
+      const { events, mockPosition } = createMockDeps({
+        clickItem: targetItem,
+        hasActive: true,
+        isReturn: true
+      })
+
+      events.onMousedown(new MouseEvent('mousedown', { cancelable: true, button: 0 }))
+      window.dispatchEvent(new MouseEvent('mouseup', { buttons: 0 }))
+
+      vi.advanceTimersByTime(349)
+      expect(mockPosition.reset).not.toHaveBeenCalled()
+
+      vi.advanceTimersByTime(1)
+      expect(mockPosition.reset).toHaveBeenCalledTimes(1)
+    })
+
+    it('should complete return cleanup on next animation frame when return class is stripped externally', () => {
+      vi.useFakeTimers()
+      const targetItem = document.createElement('div')
+      const { events, mockPosition } = createMockDeps({
+        clickItem: targetItem,
+        hasActive: true,
+        isReturn: false
+      })
+
+      events.onMousedown(new MouseEvent('mousedown', { cancelable: true, button: 0 }))
+      window.dispatchEvent(new MouseEvent('mouseup', { buttons: 0 }))
+
+      vi.advanceTimersByTime(16)
+      expect(mockPosition.reset).toHaveBeenCalledTimes(1)
+
+      vi.advanceTimersByTime(400)
+      expect(mockPosition.reset).toHaveBeenCalledTimes(1)
+    })
+
+    it('should cancel pre-activation drag when pointer leaves focused item or window loses focus', () => {
+      const targetItem = document.createElement('div')
+      const otherItem = document.createElement('div')
+      const { events, mockClasses, mockDelay, mockPosition } = createMockDeps({
+        clickItem: targetItem,
+        focusItem: targetItem,
+        hasActive: false,
+        delayStopReturnsTrue: true
+      })
+
+      events.onMousedown(new MouseEvent('mousedown', { cancelable: true, button: 0 }))
+      mockClasses.findClick.mockReturnValueOnce(otherItem)
+      window.dispatchEvent(new MouseEvent('mousemove', { buttons: 1 }))
+
+      expect(mockDelay.stop).toHaveBeenCalledTimes(1)
+      expect(mockPosition.stop).not.toHaveBeenCalled()
+
+      // Window blur terminates active drag
+      const blurContext = createMockDeps({
+        clickItem: targetItem,
+        hasActive: true
+      })
+      blurContext.events.onMousedown(new MouseEvent('mousedown', { cancelable: true, button: 0 }))
+      window.dispatchEvent(new Event('blur'))
+      expect(blurContext.mockPosition.stop).toHaveBeenCalledTimes(1)
+      blurContext.events.onUnmounted()
     })
   })
 })

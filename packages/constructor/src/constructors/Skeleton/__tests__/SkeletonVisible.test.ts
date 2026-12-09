@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { effectScope, nextTick, reactive, ref } from 'vue'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { effectScope, nextTick, reactive, ref, type Ref } from 'vue'
 import { DesignLifecycleDelayAbstract } from '@dxtmisha/functional'
 
 import { SkeletonVisible } from '../SkeletonVisible'
@@ -24,6 +24,8 @@ describe('SkeletonVisible', () => {
 
       expect(skeletonVisible).toBeInstanceOf(DesignLifecycleDelayAbstract)
       expect(skeletonVisible.visible.value).toBe(true)
+      expectTypeOf(skeletonVisible.visible).toEqualTypeOf<Ref<boolean>>()
+      expectTypeOf(skeletonVisible.onMounted).toEqualTypeOf<() => void>()
     })
 
     it('should initialize visible as false when inactive or when delay > 0', () => {
@@ -297,6 +299,36 @@ describe('SkeletonVisible', () => {
       await nextTick()
       expect(vi.getTimerCount()).toBe(0)
 
+      scope.stop()
+    })
+
+    it('should isolate visibility state and delay timers across independent SkeletonVisible instances', () => {
+      vi.useFakeTimers()
+      const scope = effectScope()
+      const firstActive = ref(true)
+      const secondActive = ref(true)
+
+      const firstVisible = scope.run(() => new SkeletonVisible(
+        reactive<SkeletonProps>({ delay: 100 }),
+        () => firstActive.value
+      ))!
+      const secondVisible = scope.run(() => new SkeletonVisible(
+        reactive<SkeletonProps>({ delay: 300 }),
+        () => secondActive.value
+      ))!
+
+      firstVisible.onMounted()
+      secondVisible.onMounted()
+
+      vi.advanceTimersByTime(100)
+      expect(firstVisible.visible.value).toBe(true)
+      expect(secondVisible.visible.value).toBe(false)
+
+      firstVisible.stopAll()
+      vi.advanceTimersByTime(200)
+      expect(secondVisible.visible.value).toBe(true)
+
+      secondVisible.stopAll()
       scope.stop()
     })
   })

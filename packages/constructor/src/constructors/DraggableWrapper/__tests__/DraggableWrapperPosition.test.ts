@@ -1,9 +1,19 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import * as functionalBasic from '@dxtmisha/functional-basic'
+
+import type { DraggableWrapperClassesData } from '../DraggableWrapperClassesData'
+import type { DraggableWrapperClient } from '../DraggableWrapperClient'
+import type { DraggableWrapperEmit } from '../DraggableWrapperEmit'
+import type { DraggableWrapperItem } from '../DraggableWrapperItem'
 import { DraggableWrapperPosition } from '../DraggableWrapperPosition'
+import type { DraggableWrapperSquare } from '../DraggableWrapperSquare'
 
 describe('DraggableWrapperPosition', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   const createMockClasses = (options: {
     findItem?: HTMLElement
     wrapper?: HTMLElement
@@ -13,9 +23,9 @@ describe('DraggableWrapperPosition', () => {
   } = {}) => ({
     findItemByPoints: vi.fn(() => options.findItem),
     getElement: vi.fn(() => options.wrapper),
-    isDrop: vi.fn((el: HTMLElement) => options.isDrop ?? el.classList.contains('is-drop')),
-    isPosition: vi.fn((el: HTMLElement) => options.isPosition ?? el.classList.contains('is-pos')),
-    isReturn: vi.fn((el: HTMLElement) => options.isReturn ?? el.classList.contains('is-ret')),
+    isDrop: vi.fn((element: HTMLElement) => options.isDrop ?? element.classList.contains('is-drop')),
+    isPosition: vi.fn((element: HTMLElement) => options.isPosition ?? element.classList.contains('is-pos')),
+    isReturn: vi.fn((element: HTMLElement) => options.isReturn ?? element.classList.contains('is-ret')),
     getList: () => ({
       active: 'item-active',
       selection: 'item-sel',
@@ -23,32 +33,32 @@ describe('DraggableWrapperPosition', () => {
       return: 'item-ret',
       dropActive: 'drop-active'
     })
-  } as any)
+  })
 
   const createMockItem = () => {
-    let activeEl: HTMLElement | undefined
-    let goEl: HTMLElement | undefined
+    let activeElement: HTMLElement | undefined
+    let goElement: HTMLElement | undefined
     const itemsList: HTMLElement[] = []
 
     return {
       getActive: () => ({
-        is: () => Boolean(activeEl),
-        get: () => activeEl,
-        set: (el?: HTMLElement) => { activeEl = el }
+        is: () => Boolean(activeElement),
+        get: () => activeElement,
+        set: (element?: HTMLElement) => { activeElement = element }
       }),
       getGo: () => ({
-        is: () => Boolean(goEl),
-        get: () => goEl,
-        set: (el?: HTMLElement) => { goEl = el },
-        reset: () => { goEl = undefined },
-        isByItem: (el: HTMLElement) => el !== goEl
+        is: () => Boolean(goElement),
+        get: () => goElement,
+        set: (element?: HTMLElement) => { goElement = element },
+        reset: () => { goElement = undefined },
+        isByItem: (element: HTMLElement) => element !== goElement
       }),
-      get: () => (activeEl ? [activeEl, ...itemsList] : itemsList),
+      get: () => (activeElement ? [activeElement, ...itemsList] : itemsList),
       reset: vi.fn(() => {
-        activeEl = undefined
-        goEl = undefined
+        activeElement = undefined
+        goElement = undefined
       })
-    } as any
+    }
   }
 
   const createMockClient = () => {
@@ -56,22 +66,37 @@ describe('DraggableWrapperPosition', () => {
 
     return {
       hasDrop: vi.fn(() => hasDropState),
-      setDrop: vi.fn((val: boolean) => { hasDropState = val }),
+      setDrop: vi.fn((value: boolean) => { hasDropState = value }),
       set: vi.fn().mockReturnThis(),
       update: vi.fn(),
       reset: vi.fn(() => { hasDropState = false })
-    } as any
+    }
   }
 
   const createMockEmit = () => ({
-    on: vi.fn()
-  } as any)
+    on: vi.fn(),
+    flush: vi.fn()
+  })
 
-  const createMockSquare = (squareEl?: HTMLElement) => ({
-    getElement: () => squareEl,
+  const createMockSquare = (squareElement?: HTMLElement) => ({
+    getElement: () => squareElement,
     prepare: vi.fn(),
     reset: vi.fn()
-  } as any)
+  })
+
+  const createPosition = (
+    mockClasses: ReturnType<typeof createMockClasses>,
+    mockClient: ReturnType<typeof createMockClient>,
+    mockEmit: ReturnType<typeof createMockEmit>,
+    mockItem: ReturnType<typeof createMockItem>,
+    mockSquare: ReturnType<typeof createMockSquare>
+  ) => new DraggableWrapperPosition(
+    () => mockClasses as unknown as DraggableWrapperClassesData,
+    () => mockClient as unknown as DraggableWrapperClient,
+    () => mockEmit as unknown as DraggableWrapperEmit,
+    () => mockItem as unknown as DraggableWrapperItem,
+    () => mockSquare as unknown as DraggableWrapperSquare
+  )
 
   describe('Standard functional requirements (Happy path)', () => {
     it('should update drop target when hovered over drop element', () => {
@@ -84,19 +109,19 @@ describe('DraggableWrapperPosition', () => {
       const mockSquare = createMockSquare()
       const mockEmit = createMockEmit()
 
-      const position = new DraggableWrapperPosition(
-        () => mockClasses,
-        () => mockClient,
-        () => mockEmit,
-        () => mockItem,
-        () => mockSquare
-      )
+      const position = createPosition(mockClasses, mockClient, mockEmit, mockItem, mockSquare)
 
       position.update({ x: 50, y: 50 })
 
       expect(dropEl.classList.contains('drop-active')).toBe(true)
       expect(mockItem.getGo().get()).toBe(dropEl)
       expect(mockClient.setDrop).toHaveBeenCalledWith(true)
+
+      // Repeated update over the same drop element must not redundantly reset/re-add dropActive
+      mockClient.setDrop.mockClear()
+      position.update({ x: 52, y: 52 })
+      expect(dropEl.classList.contains('drop-active')).toBe(true)
+      expect(mockClient.setDrop).not.toHaveBeenCalled()
     })
 
     it('should update position target when hovered over sortable position element', () => {
@@ -109,13 +134,7 @@ describe('DraggableWrapperPosition', () => {
       const mockSquare = createMockSquare()
       const mockEmit = createMockEmit()
 
-      const position = new DraggableWrapperPosition(
-        () => mockClasses,
-        () => mockClient,
-        () => mockEmit,
-        () => mockItem,
-        () => mockSquare
-      )
+      const position = createPosition(mockClasses, mockClient, mockEmit, mockItem, mockSquare)
 
       position.update({ x: 50, y: 50 })
 
@@ -131,13 +150,7 @@ describe('DraggableWrapperPosition', () => {
 
       const spy = vi.spyOn(functionalBasic, 'domElementsFromPoint').mockReturnValue([])
 
-      const position = new DraggableWrapperPosition(
-        () => mockClasses,
-        () => createMockClient(),
-        () => createMockEmit(),
-        () => mockItem,
-        () => mockSquare
-      )
+      const position = createPosition(mockClasses, createMockClient(), createMockEmit(), mockItem, mockSquare)
 
       position.update({ x: 999, y: 999 })
       expect(mockSquare.prepare).toHaveBeenCalled()
@@ -161,13 +174,7 @@ describe('DraggableWrapperPosition', () => {
       const mockEmit = createMockEmit()
       const mockSquare = createMockSquare()
 
-      const position = new DraggableWrapperPosition(
-        () => mockClasses,
-        () => mockClient,
-        () => mockEmit,
-        () => mockItem,
-        () => mockSquare
-      )
+      const position = createPosition(mockClasses, mockClient, mockEmit, mockItem, mockSquare)
 
       position.stop()
 
@@ -191,13 +198,7 @@ describe('DraggableWrapperPosition', () => {
       const mockClient = createMockClient()
       const mockSquare = createMockSquare(squareEl)
 
-      const position = new DraggableWrapperPosition(
-        () => mockClasses,
-        () => mockClient,
-        () => createMockEmit(),
-        () => mockItem,
-        () => mockSquare
-      )
+      const position = createPosition(mockClasses, mockClient, createMockEmit(), mockItem, mockSquare)
 
       position.stop()
 
@@ -210,13 +211,7 @@ describe('DraggableWrapperPosition', () => {
     it('should do nothing on stop() if no active element exists', () => {
       const mockItem = createMockItem()
       const mockClient = createMockClient()
-      const position = new DraggableWrapperPosition(
-        () => createMockClasses(),
-        () => mockClient,
-        () => createMockEmit(),
-        () => mockItem,
-        () => createMockSquare()
-      )
+      const position = createPosition(createMockClasses(), mockClient, createMockEmit(), mockItem, createMockSquare())
 
       position.stop()
       expect(mockClient.update).not.toHaveBeenCalled()
@@ -238,13 +233,7 @@ describe('DraggableWrapperPosition', () => {
       const mockSquare = createMockSquare(squareEl)
       const mockEmit = createMockEmit()
 
-      const position = new DraggableWrapperPosition(
-        () => mockClasses,
-        () => createMockClient(),
-        () => mockEmit,
-        () => mockItem,
-        () => mockSquare
-      )
+      const position = createPosition(mockClasses, createMockClient(), mockEmit, mockItem, mockSquare)
 
       position.reset(false)
 
@@ -268,13 +257,7 @@ describe('DraggableWrapperPosition', () => {
       const mockEmit = createMockEmit()
       const mockSquare = createMockSquare()
 
-      const position = new DraggableWrapperPosition(
-        () => mockClasses,
-        () => mockClient,
-        () => mockEmit,
-        () => mockItem,
-        () => mockSquare
-      )
+      const position = createPosition(mockClasses, mockClient, mockEmit, mockItem, mockSquare)
 
       position.abort()
 
@@ -294,17 +277,57 @@ describe('DraggableWrapperPosition', () => {
       positionElement.classList.add('is-pos')
       const spy = vi.spyOn(functionalBasic, 'domElementsFromPoint')
 
-      const position = new DraggableWrapperPosition(
-        () => createMockClasses({ findItem: positionElement }),
-        () => createMockClient(),
-        () => createMockEmit(),
-        () => createMockItem(),
-        () => createMockSquare()
+      const position = createPosition(
+        createMockClasses({ findItem: positionElement }),
+        createMockClient(),
+        createMockEmit(),
+        createMockItem(),
+        createMockSquare()
       )
 
       position.update({ x: 10, y: 10 })
       expect(spy).not.toHaveBeenCalled()
-      spy.mockRestore()
+    })
+
+    it('should finalize in-flight return transition even if return class was externally removed and flush emit', () => {
+      const parentElement = document.createElement('div')
+      const squareElement = document.createElement('div')
+      const wrapperElement = document.createElement('div')
+      const activeElement = document.createElement('div')
+      const targetElement = document.createElement('div')
+      parentElement.appendChild(squareElement)
+
+      wrapperElement.getBoundingClientRect = () => ({ left: 0, top: 0 } as DOMRect)
+      squareElement.getBoundingClientRect = () => ({ left: 20, top: 30 } as DOMRect)
+
+      const mockClasses = createMockClasses({ wrapper: wrapperElement, isReturn: false })
+      const mockItem = createMockItem()
+      mockItem.getActive().set(activeElement)
+      mockItem.getGo().set(targetElement)
+
+      const mockClient = createMockClient()
+      const mockEmit = createMockEmit()
+      const mockSquare = createMockSquare(squareElement)
+
+      const position = createPosition(mockClasses, mockClient, mockEmit, mockItem, mockSquare)
+
+      // Enter returning state via stop()
+      position.stop()
+      expect(activeElement.classList.contains('item-ret')).toBe(true)
+
+      // Simulate external class removal before finalize()
+      activeElement.classList.remove('item-ret')
+      position.finalize()
+
+      expect(mockEmit.on).toHaveBeenCalledTimes(1)
+      expect(mockEmit.flush).toHaveBeenCalledTimes(1)
+      expect(parentElement.firstChild).toBe(activeElement)
+      expect(mockItem.reset).toHaveBeenCalledTimes(1)
+
+      // Subsequent finalize when idle still flushes any pending emit safely without re-resetting
+      position.finalize()
+      expect(mockEmit.flush).toHaveBeenCalledTimes(2)
+      expect(mockItem.reset).toHaveBeenCalledTimes(1)
     })
   })
 })

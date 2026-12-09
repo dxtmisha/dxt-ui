@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 import * as functionalBasic from '@dxtmisha/functional-basic'
 
 import { SelectableAreaClassesData } from '../SelectableAreaClassesData'
+import type { SelectableAreaClassesList } from '../basicTypes'
 
 describe('SelectableAreaClassesData', () => {
   afterEach(() => {
@@ -28,6 +29,21 @@ describe('SelectableAreaClassesData', () => {
         selected: 'd1-selectableArea__item--selected',
         click: 'd1-selectableArea__click'
       })
+
+      expect(SelectableAreaClassesData.getClassesList('d2')).toEqual({
+        body: 'd2-selectableArea__blockSelection',
+        show: 'd2-selectableArea__square--show',
+        selected: 'd2-selectableArea__item--selected',
+        click: 'd2-selectableArea__click'
+      })
+
+      expectTypeOf(data.list).toEqualTypeOf<SelectableAreaClassesList>()
+      expectTypeOf(data.getElement()).toEqualTypeOf<HTMLElement | undefined>()
+      expectTypeOf(data.getId()).toEqualTypeOf<string>()
+      expectTypeOf(data.getName()).toEqualTypeOf<string>()
+      expectTypeOf(data.getRect()).toEqualTypeOf<DOMRect | undefined>()
+      expectTypeOf(data.findItems()).toEqualTypeOf<HTMLElement[]>()
+      expectTypeOf(data.findSelection()).toEqualTypeOf<HTMLElement[]>()
     })
 
     it('should return bounding client rect of the wrapper element', () => {
@@ -162,11 +178,37 @@ describe('SelectableAreaClassesData', () => {
       expect(document.body.classList.contains(data.list.body)).toBe(false)
     })
 
-    it('should generate unique IDs across distinct instances', () => {
-      const first = new SelectableAreaClassesData(ref<HTMLElement | undefined>(), new DesignName('d1.selectableArea'))
-      const second = new SelectableAreaClassesData(ref<HTMLElement | undefined>(), new DesignName('d1.selectableArea'))
+    it('should generate unique IDs and isolate DOM queries across distinct instances', () => {
+      const firstWrapper = document.createElement('div')
+      firstWrapper.className = 'd1-selectableArea'
+      const secondWrapper = document.createElement('div')
+      secondWrapper.className = 'd1-selectableArea'
+      firstWrapper.appendChild(secondWrapper)
+
+      const first = new SelectableAreaClassesData(ref<HTMLElement | undefined>(firstWrapper), new DesignName('d1.selectableArea'))
+      const second = new SelectableAreaClassesData(ref<HTMLElement | undefined>(secondWrapper), new DesignName('d1.selectableArea'))
 
       expect(first.getId()).not.toBe(second.getId())
+
+      const firstItem = document.createElement('div')
+      firstItem.className = `${first.getId()} ${first.list.selected}`
+      firstItem.dataset.value = 'shared'
+      firstWrapper.appendChild(firstItem)
+
+      const secondItem = document.createElement('div')
+      secondItem.className = `${second.getId()} ${second.list.selected} ${second.list.click}`
+      secondItem.dataset.value = 'shared'
+      secondWrapper.appendChild(secondItem)
+
+      expect(first.findItems()).toEqual([firstItem])
+      expect(second.findItems()).toEqual([secondItem])
+      expect(first.findSelection()).toEqual([firstItem])
+      expect(second.findSelection()).toEqual([secondItem])
+      expect(first.findByValue('shared')).toBe(firstItem)
+      expect(second.findByValue('shared')).toBe(secondItem)
+      expect(first.findItem(secondItem)).toBeUndefined()
+      expect(first.findClick(secondItem)).toBeUndefined()
+      expect(first.isMain(secondWrapper)).toBe(false)
     })
   })
 })

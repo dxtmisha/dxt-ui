@@ -3,9 +3,9 @@
 import { watch } from 'vue'
 import {
   type ConstrEmit,
-  DesignLifecycleAbstract
+  DesignLifecycleAbstract,
+  isFunction
 } from '@dxtmisha/functional'
-import { isFunction } from '@dxtmisha/functional-basic'
 
 import type { SelectableAreaClassesData } from './SelectableAreaClassesData'
 import type { SelectableAreaItem } from './SelectableAreaItem'
@@ -35,24 +35,14 @@ export class SelectableAreaEmit extends DesignLifecycleAbstract {
   }
 
   /**
-   * Registers the reactive watcher for selection changes on mount.
+   * Checks whether an event emitter callback is provided.
    *
-   * Регистрирует реактивный наблюдатель изменений выбора при монтировании.
+   * Проверяет, передана ли функция обратного вызова для генерации событий.
+   * @param emits event emitter callback / функция обратного вызова для генерации событий
+   * @returns true if emitter is available / true, если функция генерации событий доступна
    */
-  override readonly onMounted = (): void => {
-    this.stopWatch()
-    this.registerWatch(
-      watch(this.item().item, this.on)
-    )
-  }
-
-  /**
-   * Stops the reactive watcher and cancels any pending animation frame on unmount.
-   *
-   * Останавливает реактивный наблюдатель и отменяет ожидающий кадр анимации при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopAll()
+  static is(emits?: ConstrEmit<SelectableAreaEmits>): boolean {
+    return isFunction(emits)
   }
 
   /**
@@ -74,6 +64,27 @@ export class SelectableAreaEmit extends DesignLifecycleAbstract {
     } else {
       this.emitSelected()
     }
+  }
+
+  /**
+   * Registers the reactive watcher for selection changes on mount.
+   *
+   * Регистрирует реактивный наблюдатель изменений выбора при монтировании.
+   */
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.registerWatch(
+      watch(this.item().item, this.on)
+    )
+  }
+
+  /**
+   * Stops the reactive watcher and cancels any pending animation frame on unmount.
+   *
+   * Останавливает реактивный наблюдатель и отменяет ожидающий кадр анимации при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.stopAll()
   }
 
   /**
@@ -100,16 +111,5 @@ export class SelectableAreaEmit extends DesignLifecycleAbstract {
       selected: values,
       focus: values.length > 0 ? values[values.length - 1] : undefined
     })
-  }
-
-  /**
-   * Checks whether an event emitter callback is provided.
-   *
-   * Проверяет, передана ли функция обратного вызова для генерации событий.
-   * @param emits event emitter callback / функция обратного вызова для генерации событий
-   * @returns true if emitter is available / true, если функция генерации событий доступна
-   */
-  static is(emits?: ConstrEmit<SelectableAreaEmits>): boolean {
-    return isFunction(emits)
   }
 }
