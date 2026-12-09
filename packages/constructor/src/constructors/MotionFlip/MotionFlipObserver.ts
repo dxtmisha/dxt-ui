@@ -1,6 +1,7 @@
 // ai-none
 
 import { watch } from 'vue'
+import { EventItem, isDomRuntime } from '@dxtmisha/functional-basic'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 
 import type { MotionFlipAction } from './MotionFlipAction'
@@ -9,9 +10,11 @@ import type { MotionFlipItems } from './MotionFlipItems'
 import type { MotionFlipProps } from './props'
 
 /**
- * Class for managing DOM mutation observations to auto-trigger FLIP animations.
+ * Class for managing DOM mutation and resize observations to auto-trigger and keep FLIP animations synchronized.
+ * Watches reactive `auto`, `disabled`, and container element changes, observes `childList` mutations plus container/window resizes, and disconnects cleanly on unmount.
  *
- * Класс для управления наблюдением за изменениями DOM для автоматического запуска FLIP-анимаций.
+ * Класс для управления наблюдением за мутациями DOM и изменением размеров для автоматического запуска и синхронизации FLIP-анимаций.
+ * Отслеживает реактивные изменения `auto`, `disabled` и элемента-контейнера, наблюдает за мутациями `childList`, а также изменением размеров контейнера/окна, и корректно отключается при размонтировании.
  */
 export class MotionFlipObserver extends DesignLifecycleAbstract {
   /** Mutation observer instance / Экземпляр наблюдателя за мутациями */
@@ -25,12 +28,14 @@ export class MotionFlipObserver extends DesignLifecycleAbstract {
    * @param action action controller getter / геттер контроллера действий
    * @param elementManager element manager getter / геттер менеджера элемента
    * @param items item list controller getter / геттер контроллера списка элементов
+   * @param isActive optional active animation predicate getter / необязательный геттер проверки активности анимации
    */
   constructor(
     protected readonly props: Readonly<MotionFlipProps>,
     protected readonly action: () => MotionFlipAction,
     protected readonly elementManager: () => MotionFlipElement,
-    protected readonly items: () => MotionFlipItems
+    protected readonly items: () => MotionFlipItems,
+    protected readonly isActive?: () => boolean
   ) {
     super()
   }
@@ -42,7 +47,7 @@ export class MotionFlipObserver extends DesignLifecycleAbstract {
    * @param props component properties / свойства компонента
    * @returns true if automatic observation is active / true, если автоматическое наблюдение активно
    */
-  static is(props?: MotionFlipProps): boolean {
+  static is(props?: Readonly<MotionFlipProps>): boolean {
     return Boolean(props?.auto && !props?.disabled)
   }
 
@@ -105,30 +110,76 @@ export class MotionFlipObserver extends DesignLifecycleAbstract {
   }
 
   /**
-   * Starts DOM mutation observation on target element.
+   * Coalesces container and window resize events into a single animation frame to refresh baseline item geometry when idle.
    *
-   * Запускает наблюдение за мутациями DOM на целевом элементе.
+   * Объединяет события изменения размера контейнера и окна в один кадр анимации для обновления исходной геометрии элементов в простое.
+   */
+  protected readonly onResize = (): void => {
+    if (this.isActive?.()) {
+      return
+    }
+
+    this.startAnimationFrame(() => {
+      if (!this.isActive?.()) {
+        this.items().initOriginalSize()
+      }
+    })
+  }
+
+  /**
+   * Starts DOM mutation and resize observation on target element.
+   *
+   * Запускает наблюдение за мутациями DOM и изменением размеров на целевом элементе.
    */
   protected start(): void {
+    this.stop()
+
     const element = this.elementManager().getElement()
 
     if (element && typeof MutationObserver !== 'undefined') {
-      this.stop()
       this.items().init()
 
       this.observer = new MutationObserver(this.onMutation)
       this.observer.observe(element, {
         childList: true
       })
+
+      this.startResize(element)
     }
   }
 
   /**
-   * Stops DOM mutation observation.
+   * Starts container ResizeObserver and passive window resize listeners.
    *
-   * Останавливает наблюдение за мутациями DOM.
+   * Запускает ResizeObserver контейнера и пассивный слушатель изменения размера окна.
+   * @param element observed container HTML element / наблюдаемый HTML-элемент контейнера
+   */
+  protected startResize(element: HTMLElement): void {
+    this.registerEventItem(
+      'elementResize',
+      () => new EventItem<HTMLElement, Event>(element, 'resize', this.onResize),
+      true
+    )
+
+    if (isDomRuntime()) {
+      this.registerEventItem(
+        'windowResize',
+        () => new EventItem(window, 'resize', this.onResize, { passive: true })
+          .setElementControl(element),
+        true
+      )
+    }
+  }
+
+  /**
+   * Stops DOM mutation and resize observation and cancels pending frames.
+   *
+   * Останавливает наблюдение за мутациями DOM и изменением размеров и отменяет ожидающие кадры.
    */
   protected stop(): void {
+    this.stopAnimationFrame()
+    this.removeEventItem('elementResize', 'windowResize')
+
     if (this.observer) {
       this.observer.disconnect()
       this.observer = undefined

@@ -102,6 +102,67 @@ const toggleInDomSlide = (slideKey: string): void => {
 
 const motionAxisRef = ref<MotionAxisExpose | null>(null)
 const selectedExpose = ref<MotionAxisSelectedValue>('slide1')
+const modelSelectedDemo = ref<MotionAxisSelectedValue>('slide1')
+const selectedRtl = ref<string>('slide1')
+const selectedNestedOuter = ref<string>('outer1')
+const selectedNestedInner = ref<string>('inner1')
+
+const stressSlides = Array.from({ length: 100 }, (_, index) => {
+  const slideNumber = index + 1
+  const lineCount = (index % 4) + 1
+  return {
+    key: `slide-${slideNumber}`,
+    number: slideNumber,
+    title: `Slide #${slideNumber} of 100`,
+    lines: Array.from(
+      { length: lineCount },
+      (_, lineIndex) => `Stress slide ${slideNumber}, line ${lineIndex + 1}: verifying rapid transition cleanup and lazy DOM retention.`
+    )
+  }
+})
+
+const stressAxisRef = ref<MotionAxisExpose | null>(null)
+const selectedStress = ref<MotionAxisSelectedValue>('slide-1')
+const stressAxis = ref<NonNullable<MotionAxisProps['axis']>>('x')
+const stressAnimationHeight = ref<boolean>(true)
+const stressSwitchCount = ref<number>(0)
+
+const selectStressByIndex = (targetIndex: number): void => {
+  const normalized = ((targetIndex % stressSlides.length) + stressSlides.length) % stressSlides.length
+  const nextSlide = stressSlides[normalized]
+  if (nextSlide) {
+    selectedStress.value = nextSlide.key
+    stressSwitchCount.value += 1
+  }
+}
+
+const getCurrentStressIndex = (): number => {
+  const found = stressSlides.findIndex(slide => slide.key === selectedStress.value)
+  return found >= 0 ? found : 0
+}
+
+const jumpStressRandom = (): void => {
+  const currentIndex = getCurrentStressIndex()
+  let nextIndex = Math.floor(Math.random() * stressSlides.length)
+  if (nextIndex === currentIndex) {
+    nextIndex = (currentIndex + 1) % stressSlides.length
+  }
+  selectStressByIndex(nextIndex)
+}
+
+const jumpStressOffset = (offset: number): void => {
+  selectStressByIndex(getCurrentStressIndex() + offset)
+}
+
+const stepStressNext = (): void => {
+  stressAxisRef.value?.next()
+  stressSwitchCount.value += 1
+}
+
+const stepStressBack = (): void => {
+  stressAxisRef.value?.back()
+  stressSwitchCount.value += 1
+}
 
 const initialDynamicSlides: DemoDynamicSlide[] = [
   {
@@ -577,6 +638,209 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
           </template>
         </D1MotionAxis>
         <DemoValue label="v-model:selected" :value="selectedExpose"/>
+      </D1Group>
+
+      <D1Group label="Model Selected (v-model:model-selected)">
+        <DemoFlex>
+          <D1Button
+            v-for="slide in standardSlides"
+            :key="slide.value"
+            :label="`Model ${slide.label}`"
+            :primary="modelSelectedDemo === slide.value"
+            :outline="modelSelectedDemo !== slide.value"
+            size="sm"
+            @click="modelSelectedDemo = slide.value"
+          />
+        </DemoFlex>
+        <D1MotionAxis v-model:model-selected="modelSelectedDemo" selected="slide3">
+          <template #slide1>
+            <span>Model Selected Slide 1 (modelSelected takes precedence over selected)</span>
+          </template>
+          <template #slide2>
+            <span>Model Selected Slide 2 (synchronized via v-model:model-selected)</span>
+          </template>
+          <template #slide3>
+            <span>Model Selected Slide 3 (synchronized via v-model:model-selected)</span>
+          </template>
+        </D1MotionAxis>
+        <DemoValue label="v-model:model-selected" :value="modelSelectedDemo"/>
+      </D1Group>
+
+      <D1Group label="RTL Direction & Nested MotionAxis">
+        <DemoFlex>
+          <D1Button
+            v-for="slide in standardSlides"
+            :key="slide.value"
+            :label="`RTL ${slide.label}`"
+            :primary="selectedRtl === slide.value"
+            :outline="selectedRtl !== slide.value"
+            size="sm"
+            @click="selectedRtl = slide.value"
+          />
+        </DemoFlex>
+        <DemoBox dir="rtl">
+          <D1MotionAxis :selected="selectedRtl" axis="x">
+            <template #slide1>
+              <span>RTL Slide 1: Inline-start positioning in right-to-left layout.</span>
+            </template>
+            <template #slide2>
+              <span>RTL Slide 2: Reversed horizontal axis transition.</span>
+            </template>
+            <template #slide3>
+              <span>RTL Slide 3: Clean completion without horizontal clipping.</span>
+            </template>
+          </D1MotionAxis>
+        </DemoBox>
+        <DemoValue label="RTL Selected" :value="selectedRtl"/>
+
+        <DemoFlex>
+          <D1Button
+            label="Outer 1"
+            :primary="selectedNestedOuter === 'outer1'"
+            :outline="selectedNestedOuter !== 'outer1'"
+            size="sm"
+            @click="selectedNestedOuter = 'outer1'"
+          />
+          <D1Button
+            label="Outer 2"
+            :primary="selectedNestedOuter === 'outer2'"
+            :outline="selectedNestedOuter !== 'outer2'"
+            size="sm"
+            @click="selectedNestedOuter = 'outer2'"
+          />
+          <D1Button
+            label="Inner 1"
+            :secondary="selectedNestedInner === 'inner1'"
+            :outline="selectedNestedInner !== 'inner1'"
+            size="sm"
+            @click="selectedNestedInner = 'inner1'"
+          />
+          <D1Button
+            label="Inner 2"
+            :secondary="selectedNestedInner === 'inner2'"
+            :outline="selectedNestedInner !== 'inner2'"
+            size="sm"
+            @click="selectedNestedInner = 'inner2'"
+          />
+        </DemoFlex>
+        <D1MotionAxis :selected="selectedNestedOuter" axis="x">
+          <template #outer1>
+            <DemoBox>
+              <D1MotionAxis :selected="selectedNestedInner" axis="y">
+                <template #inner1>
+                  <span>Nested Inner Slide 1 inside Outer 1</span>
+                </template>
+                <template #inner2>
+                  <span>Nested Inner Slide 2 inside Outer 1</span>
+                </template>
+              </D1MotionAxis>
+            </DemoBox>
+          </template>
+          <template #outer2>
+            <span>Outer Slide 2 (Independent from inner transitions)</span>
+          </template>
+        </D1MotionAxis>
+        <DemoValue label="Nested State" :value="`${selectedNestedOuter} / ${selectedNestedInner}`"/>
+      </D1Group>
+
+      <D1Group label="Stress Test: 100 Slides & Rapid Random Switching">
+        <DemoFlex>
+          <D1Button
+            label="First (1)"
+            size="sm"
+            outline
+            @click="selectStressByIndex(0)"
+          />
+          <D1Button
+            label="Jump -15"
+            size="sm"
+            outline
+            @click="jumpStressOffset(-15)"
+          />
+          <D1Button
+            label="Prev (back)"
+            size="sm"
+            secondary
+            @click="stepStressBack"
+          />
+          <D1Button
+            label="Next (next)"
+            size="sm"
+            primary
+            @click="stepStressNext"
+          />
+          <D1Button
+            label="Jump +15"
+            size="sm"
+            outline
+            @click="jumpStressOffset(15)"
+          />
+          <D1Button
+            label="Last (100)"
+            size="sm"
+            outline
+            @click="selectStressByIndex(99)"
+          />
+          <D1Button
+            label="Random Slide"
+            size="sm"
+            primary
+            @click="jumpStressRandom"
+          />
+        </DemoFlex>
+        <DemoFlex>
+          <D1Button
+            label="Stress axis='x'"
+            :primary="stressAxis === 'x'"
+            :outline="stressAxis !== 'x'"
+            size="sm"
+            @click="stressAxis = 'x'"
+          />
+          <D1Button
+            label="Stress axis='y'"
+            :primary="stressAxis === 'y'"
+            :outline="stressAxis !== 'y'"
+            size="sm"
+            @click="stressAxis = 'y'"
+          />
+          <D1Button
+            label="Stress axis='z'"
+            :primary="stressAxis === 'z'"
+            :outline="stressAxis !== 'z'"
+            size="sm"
+            @click="stressAxis = 'z'"
+          />
+          <D1Button
+            :label="stressAnimationHeight ? 'Disable animationHeight' : 'Enable animationHeight'"
+            size="sm"
+            outline
+            @click="stressAnimationHeight = !stressAnimationHeight"
+          />
+        </DemoFlex>
+        <D1MotionAxis
+          ref="stressAxisRef"
+          v-model:selected="selectedStress"
+          :axis="stressAxis"
+          :animation-height="stressAnimationHeight"
+        >
+          <template
+            v-for="slide in stressSlides"
+            :key="slide.key"
+            #[slide.key]
+          >
+            <div>
+              <strong>{{ slide.title }}</strong>
+              <p
+                v-for="line in slide.lines"
+                :key="line"
+              >
+                {{ line }}
+              </p>
+            </div>
+          </template>
+        </D1MotionAxis>
+        <DemoValue label="Active Stress Slide" :value="selectedStress"/>
+        <DemoValue label="Stress Config" :value="`axis=${stressAxis} | animationHeight=${stressAnimationHeight} | switches=${stressSwitchCount}`"/>
       </D1Group>
 
       <D1Group label="Dynamic Slots">

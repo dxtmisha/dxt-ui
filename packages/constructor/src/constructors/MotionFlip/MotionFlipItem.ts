@@ -1,6 +1,9 @@
 // ai-none
 
-import type { MotionFlipElementSizeRect } from './basicTypes'
+import type {
+  MotionFlipElementOrigin,
+  MotionFlipElementSizeRect
+} from './basicTypes'
 import type { MotionFlipElement } from './MotionFlipElement'
 
 /**
@@ -47,7 +50,7 @@ export class MotionFlipItem {
    * @param target target element / целевой элемент
    * @returns true if elements match / true, если элементы совпадают
    */
-  isElement(target?: HTMLElement | null): boolean {
+  isElement(target?: EventTarget | null): boolean {
     return this.element === target
   }
 
@@ -62,24 +65,45 @@ export class MotionFlipItem {
   }
 
   /**
+   * Returns item rectangle normalized relative to the container scroll origin.
+   *
+   * Возвращает прямоугольник элемента, нормализованный относительно начала координат контейнера с учётом прокрутки.
+   * @param origin optional pre-calculated container origin / необязательное предварительно вычисленное начало координат контейнера
+   * @returns container-relative rectangle / прямоугольник относительно контейнера
+   */
+  getRelativeRectangle(
+    origin: MotionFlipElementOrigin | undefined = this.elementManager().getOrigin()
+  ): MotionFlipElementSizeRect {
+    const rectangle = this.getRectangle()
+
+    return {
+      top: rectangle.top - (origin?.top ?? 0),
+      left: rectangle.left - (origin?.left ?? 0),
+      width: rectangle.width,
+      height: rectangle.height
+    }
+  }
+
+  /**
    * Updates CSS position and size variables for the item element based on original rectangle.
    *
    * Обновляет переменные CSS положения и размера для элемента на основе исходного прямоугольника.
    * @param currentRectangle pre-calculated current rectangle / предварительно вычисленный текущий прямоугольник
    * @returns current instance / текущий экземпляр
    */
-  update(currentRectangle?: DOMRect): this {
+  update(currentRectangle?: MotionFlipElementSizeRect): this {
     if (this.original) {
-      const rectangle = currentRectangle ?? this.getRectangle()
+      const rectangle = currentRectangle ?? this.getRelativeRectangle()
+      const className = this.elementManager().getClassName()
 
       this
-        .setStyle('top', this.original.top - rectangle.top)
-        .setStyle('left', this.original.left - rectangle.left)
-        .setStyle('width', rectangle.width)
-        .setStyle('width-to', this.original.width)
-        .setStyle('height', rectangle.height)
-        .setStyle('height-to', this.original.height)
-        .addClass()
+        .setStyle('top', this.original.top - rectangle.top, className)
+        .setStyle('left', this.original.left - rectangle.left, className)
+        .setStyle('width', rectangle.width, className)
+        .setStyle('width-to', this.original.width, className)
+        .setStyle('height', rectangle.height, className)
+        .setStyle('height-to', this.original.height, className)
+        .addClass(className)
     }
 
     return this
@@ -92,26 +116,22 @@ export class MotionFlipItem {
    * @returns current instance / текущий экземпляр
    */
   reset(): this {
+    const className = this.elementManager().getClassName()
+
     return this
-      .resetStyle()
-      .removeClass()
+      .resetStyle(className)
+      .removeClass(className)
   }
 
   /**
-   * Initializes and caches the original size and position rectangle.
+   * Initializes and caches the original size and container-relative position rectangle.
    *
-   * Инициализирует и кэширует исходный прямоугольник размера и положения.
+   * Инициализирует и кэширует исходный прямоугольник размеров и положения относительно контейнера.
+   * @param origin optional pre-calculated container origin / необязательное предварительно вычисленное начало координат контейнера
    * @returns current instance / текущий экземпляр
    */
-  initOriginalSize(): this {
-    const rectangle = this.element.getBoundingClientRect()
-
-    this.original = {
-      top: rectangle.top,
-      left: rectangle.left,
-      width: rectangle.width,
-      height: rectangle.height
-    }
+  initOriginalSize(origin?: MotionFlipElementOrigin): this {
+    this.original = this.getRelativeRectangle(origin)
 
     return this
   }
@@ -120,10 +140,13 @@ export class MotionFlipItem {
    * Returns item sub-class name.
    *
    * Возвращает название подкласса элемента.
+   * @param className optional resolved base class name / необязательное вычисленное базовое имя класса
    * @returns item class name string / строка названия класса элемента
    */
-  protected getItemClassName(): string {
-    return `${this.elementManager().getClassName()}__item`
+  protected getItemClassName(
+    className: string = this.elementManager().getClassName()
+  ): string {
+    return `${className}__item`
   }
 
   /**
@@ -132,10 +155,14 @@ export class MotionFlipItem {
    * Устанавливает кастомное CSS-свойство для элемента.
    * @param name property name / название свойства
    * @param value property numeric value / числовое значение свойства
+   * @param className optional resolved base class name / необязательное вычисленное базовое имя класса
    * @returns current instance / текущий экземпляр
    */
-  protected setStyle(name: string, value: number): this {
-    const className = this.elementManager().getClassName()
+  protected setStyle(
+    name: string,
+    value: number,
+    className: string = this.elementManager().getClassName()
+  ): this {
     this.element.style.setProperty(`--${className}-sys-${name}`, `${value}px`)
     return this
   }
@@ -144,10 +171,13 @@ export class MotionFlipItem {
    * Adds item sub-class to the element.
    *
    * Добавляет подкласс элемента на элемент.
+   * @param className optional resolved base class name / необязательное вычисленное базовое имя класса
    * @returns current instance / текущий экземпляр
    */
-  protected addClass(): this {
-    this.element.classList.add(this.getItemClassName())
+  protected addClass(
+    className: string = this.elementManager().getClassName()
+  ): this {
+    this.element.classList.add(this.getItemClassName(className))
     return this
   }
 
@@ -155,10 +185,13 @@ export class MotionFlipItem {
    * Removes item sub-class from the element.
    *
    * Удаляет подкласс элемента с элемента.
+   * @param className optional resolved base class name / необязательное вычисленное базовое имя класса
    * @returns current instance / текущий экземпляр
    */
-  protected removeClass(): this {
-    this.element.classList.remove(this.getItemClassName())
+  protected removeClass(
+    className: string = this.elementManager().getClassName()
+  ): this {
+    this.element.classList.remove(this.getItemClassName(className))
     return this
   }
 
@@ -167,10 +200,13 @@ export class MotionFlipItem {
    *
    * Удаляет кастомное CSS-свойство с элемента.
    * @param name property name / название свойства
+   * @param className optional resolved base class name / необязательное вычисленное базовое имя класса
    * @returns current instance / текущий экземпляр
    */
-  protected removeStyle(name: string): this {
-    const className = this.elementManager().getClassName()
+  protected removeStyle(
+    name: string,
+    className: string = this.elementManager().getClassName()
+  ): this {
     this.element.style.removeProperty(`--${className}-sys-${name}`)
     return this
   }
@@ -179,10 +215,13 @@ export class MotionFlipItem {
    * Resets system CSS properties on the item element.
    *
    * Сбрасывает системные CSS-свойства с элемента.
+   * @param className optional resolved base class name / необязательное вычисленное базовое имя класса
    * @returns current instance / текущий экземпляр
    */
-  protected resetStyle(): this {
-    MOTION_FLIP_STYLE_PROPERTIES.forEach(name => this.removeStyle(name))
+  protected resetStyle(
+    className: string = this.elementManager().getClassName()
+  ): this {
+    MOTION_FLIP_STYLE_PROPERTIES.forEach(name => this.removeStyle(name, className))
     return this
   }
 }

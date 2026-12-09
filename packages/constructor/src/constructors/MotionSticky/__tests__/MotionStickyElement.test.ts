@@ -1,17 +1,40 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { ref } from 'vue'
 import * as functional from '@dxtmisha/functional'
+
+import type { MotionStickyPosition, MotionStickyStylePosition } from '../basicTypes'
 import { MotionStickyElement } from '../MotionStickyElement'
 
+const createRect = (
+  top: number,
+  bottom: number,
+  width = 300
+): DOMRect => ({
+  top,
+  bottom,
+  left: 0,
+  right: width,
+  width,
+  height: bottom - top,
+  x: 0,
+  y: top,
+  toJSON: () => ({})
+})
+
 describe('MotionStickyElement', () => {
+  const initialInnerHeight = window.innerHeight
+  const initialScrollY = window.scrollY
+
   afterEach(() => {
     vi.restoreAllMocks()
     document.body.innerHTML = ''
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: initialInnerHeight })
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: initialScrollY })
   })
 
-  describe('element resolution (getElement, eventElement, focusElement)', () => {
-    it('should return target element from ref or undefined when empty', () => {
+  describe('Element resolution (getElement, eventElement, focusElement)', () => {
+    it('should return target element from ref and normalize undefined or runtime null to undefined', () => {
       const target = document.createElement('div')
       const elementRef = ref<HTMLElement | undefined>(target)
       const stickyElement = new MotionStickyElement({}, elementRef)
@@ -19,6 +42,10 @@ describe('MotionStickyElement', () => {
       expect(stickyElement.getElement()).toBe(target)
 
       elementRef.value = undefined
+      expect(stickyElement.getElement()).toBeUndefined()
+
+      // Vue template refs assign null on unmount at runtime
+      ;(elementRef as { value: HTMLElement | null | undefined }).value = null
       expect(stickyElement.getElement()).toBeUndefined()
     })
 
@@ -43,20 +70,39 @@ describe('MotionStickyElement', () => {
       expect(missingSticky.eventElement).toBeUndefined()
     })
 
-    it('should resolve focusElement to custom container or fallback to document scrollingElement/documentElement', () => {
+    it('should resolve focusElement to custom container and consistently use scrollingElement for default and explicit window', () => {
       const container = document.createElement('div')
       container.id = 'focus-box'
       document.body.appendChild(container)
+
+      const expectedDocumentFocus = document.scrollingElement ?? document.documentElement
 
       const customSticky = new MotionStickyElement({ elementScroll: '#focus-box' }, ref())
       expect(customSticky.focusElement).toBe(container)
 
       const fallbackSticky = new MotionStickyElement({}, ref())
-      expect(fallbackSticky.focusElement).toBe(document.scrollingElement ?? document.documentElement)
+      expect(fallbackSticky.focusElement).toBe(expectedDocumentFocus)
+
+      const explicitWindowSticky = new MotionStickyElement({ elementScroll: window }, ref())
+      expect(explicitWindowSticky.focusElement).toBe(expectedDocumentFocus)
+
+      const missingSelectorSticky = new MotionStickyElement({ elementScroll: '#missing-box' }, ref())
+      expect(missingSelectorSticky.focusElement).toBe(expectedDocumentFocus)
+    })
+
+    it('should preserve exact method and getter types', () => {
+      const stickyElement = new MotionStickyElement({}, ref())
+
+      expectTypeOf(stickyElement.eventElement).toEqualTypeOf<HTMLElement | Window | undefined>()
+      expectTypeOf(stickyElement.focusElement).toEqualTypeOf<HTMLElement | Element | undefined>()
+      expectTypeOf(stickyElement.getElement()).toEqualTypeOf<HTMLElement | undefined>()
+      expectTypeOf(stickyElement.getPositionElement()).toEqualTypeOf<MotionStickyPosition | undefined>()
+      expectTypeOf(stickyElement.getPositionStyle()).toEqualTypeOf<MotionStickyStylePosition | undefined>()
+      expectTypeOf(stickyElement.setStatus(true)).toEqualTypeOf<void>()
     })
   })
 
-  describe('position calculations (getPositionStyle, getPositionElement)', () => {
+  describe('Position calculations (getPositionStyle, getPositionElement)', () => {
     it('should return undefined for getPositionStyle when element is missing or not sticky', () => {
       const emptySticky = new MotionStickyElement({}, ref())
       expect(emptySticky.getPositionStyle()).toBeUndefined()
@@ -83,18 +129,21 @@ describe('MotionStickyElement', () => {
       expect(stickyElement.getPositionStyle()).toEqual({ top: 16, bottom: 24 })
     })
 
-    it('should return undefined for auto offset while parsing numeric bottom offset', () => {
+    it('should return undefined for auto offset while parsing numeric zero and normalizing -0px', () => {
       const target = document.createElement('div')
       document.body.appendChild(target)
 
       vi.spyOn(window, 'getComputedStyle').mockReturnValue({
         position: 'sticky',
         top: 'auto',
-        bottom: '0px'
+        bottom: '-0px'
       } as CSSStyleDeclaration)
 
       const stickyElement = new MotionStickyElement({}, ref(target))
-      expect(stickyElement.getPositionStyle()).toEqual({ top: undefined, bottom: 0 })
+      const result = stickyElement.getPositionStyle()
+
+      expect(result).toEqual({ top: undefined, bottom: 0 })
+      expect(Object.is(result?.bottom, 0)).toBe(true)
     })
 
     it('should parse fractional and negative top and bottom CSS values accurately', () => {
@@ -117,70 +166,34 @@ describe('MotionStickyElement', () => {
       container.appendChild(target)
       document.body.appendChild(container)
 
-      vi.spyOn(container, 'getBoundingClientRect').mockReturnValue({
-        top: 50,
-        bottom: 450,
-        left: 0,
-        right: 300,
-        width: 300,
-        height: 400,
-        x: 0,
-        y: 50,
-        toJSON: () => ({})
-      })
-
-      vi.spyOn(target, 'getBoundingClientRect').mockReturnValue({
-        top: 50,
-        bottom: 100,
-        left: 0,
-        right: 300,
-        width: 300,
-        height: 50,
-        x: 0,
-        y: 50,
-        toJSON: () => ({})
-      })
-
+      vi.spyOn(container, 'getBoundingClientRect').mockReturnValue(createRect(50, 450))
+      vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(createRect(50, 100))
       Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 })
 
       const stickyElement = new MotionStickyElement({ elementScroll: container }, ref(target))
       expect(stickyElement.getPositionElement()).toEqual({ top: 0, bottom: 350 })
     })
 
-    it('should clamp negative topOffset to 0 and clamp focusElement bottom to window.innerHeight', () => {
+    it('should clamp negative topOffset to 0, normalize subpixel -0 to +0, and clamp focusElement bottom to window.innerHeight', () => {
       const container = document.createElement('div')
       const target = document.createElement('div')
       container.appendChild(target)
       document.body.appendChild(container)
 
-      vi.spyOn(container, 'getBoundingClientRect').mockReturnValue({
-        top: -100,
-        bottom: 1200,
-        left: 0,
-        right: 300,
-        width: 300,
-        height: 1300,
-        x: 0,
-        y: -100,
-        toJSON: () => ({})
-      })
-
-      vi.spyOn(target, 'getBoundingClientRect').mockReturnValue({
-        top: -2,
-        bottom: 780,
-        left: 0,
-        right: 300,
-        width: 300,
-        height: 782,
-        x: 0,
-        y: -2,
-        toJSON: () => ({})
-      })
-
+      vi.spyOn(container, 'getBoundingClientRect').mockReturnValue(createRect(-100, 1200))
+      vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(createRect(-2, 780))
       Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 })
 
       const stickyElement = new MotionStickyElement({ elementScroll: container }, ref(target))
       expect(stickyElement.getPositionElement()).toEqual({ top: 0, bottom: 20 })
+
+      vi.spyOn(container, 'getBoundingClientRect').mockReturnValue(createRect(50.2, 400))
+      vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(createRect(50, 400.2))
+
+      const subpixelResult = stickyElement.getPositionElement()
+      expect(subpixelResult).toEqual({ top: 0, bottom: 0 })
+      expect(Object.is(subpixelResult?.top, 0)).toBe(true)
+      expect(Object.is(subpixelResult?.bottom, 0)).toBe(true)
     })
 
     it('should account for container clientTop and bottom border in getPositionElement', () => {
@@ -192,43 +205,24 @@ describe('MotionStickyElement', () => {
       container.appendChild(target)
       document.body.appendChild(container)
 
-      vi.spyOn(container, 'getBoundingClientRect').mockReturnValue({
-        top: 100,
-        bottom: 400,
-        left: 0,
-        right: 300,
-        width: 300,
-        height: 300,
-        x: 0,
-        y: 100,
-        toJSON: () => ({})
-      })
-
-      vi.spyOn(target, 'getBoundingClientRect').mockReturnValue({
-        top: 102,
-        bottom: 152,
-        left: 0,
-        right: 300,
-        width: 300,
-        height: 50,
-        x: 0,
-        y: 102,
-        toJSON: () => ({})
-      })
-
+      vi.spyOn(container, 'getBoundingClientRect').mockReturnValue(createRect(100, 400))
+      vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(createRect(102, 152))
       Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 })
 
       const stickyElement = new MotionStickyElement({ elementScroll: container }, ref(target))
       expect(stickyElement.getPositionElement()).toEqual({ top: 0, bottom: 245 })
     })
 
-    it('should return undefined for getPositionElement when target element is missing', () => {
-      const stickyElement = new MotionStickyElement({}, ref())
+    it('should return undefined without querying DOM when target element is missing', () => {
+      const querySpy = vi.spyOn(document, 'querySelector')
+      const stickyElement = new MotionStickyElement({ elementScroll: '#missing' }, ref())
+
       expect(stickyElement.getPositionElement()).toBeUndefined()
+      expect(querySpy).not.toHaveBeenCalled()
     })
   })
 
-  describe('status and dataset updates (setStatus)', () => {
+  describe('Status and dataset updates (setStatus)', () => {
     it('should toggle classActivity, update dataset, and emit sticky only when state changes', () => {
       const target = document.createElement('div')
       const emits = vi.fn()
@@ -255,38 +249,64 @@ describe('MotionStickyElement', () => {
       expect(emits).toHaveBeenLastCalledWith('sticky', false)
     })
 
-    it('should toggle multiple space-separated classes in classActivity without throwing', () => {
+    it('should toggle multiple space-separated classes and safely ignore whitespace-only classActivity', () => {
       const target = document.createElement('div')
-      const stickyElement = new MotionStickyElement(
+      const multiClassSticky = new MotionStickyElement(
         { classActivity: '  active-sticky   is-pinned  ' },
         ref(target)
       )
 
-      expect(() => stickyElement.setStatus(true)).not.toThrow()
+      expect(() => multiClassSticky.setStatus(true)).not.toThrow()
       expect(target.classList.contains('active-sticky')).toBe(true)
       expect(target.classList.contains('is-pinned')).toBe(true)
 
-      stickyElement.setStatus(false)
+      multiClassSticky.setStatus(false)
       expect(target.classList.contains('active-sticky')).toBe(false)
       expect(target.classList.contains('is-pinned')).toBe(false)
+
+      const blankClassTarget = document.createElement('div')
+      const blankClassSticky = new MotionStickyElement(
+        { classActivity: '   \t\n  ' },
+        ref(blankClassTarget)
+      )
+
+      expect(() => blankClassSticky.setStatus(true)).not.toThrow()
+      expect(blankClassTarget.classList.length).toBe(0)
+      expect(blankClassTarget.dataset.sticky).toBe('sticky')
     })
 
-    it('should update stickyScroll dataset to active when scroll container is scrolled', () => {
+    it('should update stickyScroll dataset for HTMLElement scrollTop, window scrollY, and missing scroll container', () => {
       const container = document.createElement('div')
       Object.defineProperty(container, 'scrollTop', { configurable: true, value: 120 })
       const target = document.createElement('div')
 
-      const stickyElement = new MotionStickyElement(
+      const containerSticky = new MotionStickyElement(
         { elementScroll: container },
         ref(target)
       )
 
-      stickyElement.setStatus(true)
+      containerSticky.setStatus(true)
       expect(target.dataset.stickyScroll).toBe('active')
 
       Object.defineProperty(container, 'scrollTop', { configurable: true, value: 0 })
-      stickyElement.setStatus(false)
+      containerSticky.setStatus(true)
       expect(target.dataset.stickyScroll).toBe('zero')
+
+      const windowTarget = document.createElement('div')
+      const windowSticky = new MotionStickyElement({}, ref(windowTarget))
+
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: 45 })
+      windowSticky.setStatus(true)
+      expect(windowTarget.dataset.stickyScroll).toBe('active')
+
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
+      windowSticky.setStatus(false)
+      expect(windowTarget.dataset.stickyScroll).toBe('zero')
+
+      const missingTarget = document.createElement('div')
+      const missingSticky = new MotionStickyElement({ elementScroll: '#missing' }, ref(missingTarget))
+      missingSticky.setStatus(false)
+      expect(missingTarget.dataset.stickyScroll).toBe('active')
     })
 
     it('should safely do nothing when element ref is undefined', () => {
@@ -298,7 +318,34 @@ describe('MotionStickyElement', () => {
     })
   })
 
-  describe('non-DOM runtime safety', () => {
+  describe('Instance isolation and non-DOM runtime safety', () => {
+    it('should isolate status updates and events between independent instances', () => {
+      const targetA = document.createElement('div')
+      const targetB = document.createElement('div')
+      const emitsA = vi.fn()
+      const emitsB = vi.fn()
+
+      const stickyA = new MotionStickyElement({ classActivity: 'stuck-a' }, ref(targetA), emitsA)
+      const stickyB = new MotionStickyElement({ classActivity: 'stuck-b' }, ref(targetB), emitsB)
+
+      stickyA.setStatus(true)
+
+      expect(targetA.classList.contains('stuck-a')).toBe(true)
+      expect(targetA.dataset.sticky).toBe('sticky')
+      expect(emitsA).toHaveBeenCalledTimes(1)
+      expect(targetB.classList.contains('stuck-b')).toBe(false)
+      expect(targetB.dataset.sticky).toBeUndefined()
+      expect(emitsB).not.toHaveBeenCalled()
+
+      stickyB.setStatus(false)
+
+      expect(targetB.dataset.sticky).toBe('none')
+      expect(emitsB).toHaveBeenCalledWith('sticky', false)
+      expect(targetA.classList.contains('stuck-a')).toBe(true)
+      expect(targetA.dataset.sticky).toBe('sticky')
+      expect(emitsA).toHaveBeenCalledTimes(1)
+    })
+
     it('should return undefined from DOM getters when isDomRuntime returns false', () => {
       vi.spyOn(functional, 'isDomRuntime').mockReturnValue(false)
       const target = document.createElement('div')

@@ -2,6 +2,7 @@
 
 import { ref } from 'vue'
 
+import type { ModelInclude } from '../../classes/ModelInclude'
 import type { MotionAxisSelectedValue } from './basicTypes'
 import type { MotionAxisProps } from './props'
 
@@ -18,11 +19,13 @@ export class MotionAxisSelected {
    *
    * Конструктор для инициализации менеджеров выбора.
    * @param props input data / входные данные
+   * @param model optional lazy getter for model synchronization helper / необязательный ленивый геттер помощника синхронизации модели
    */
   constructor(
-    protected readonly props: Readonly<MotionAxisProps>
+    protected readonly props: Readonly<MotionAxisProps>,
+    protected readonly model?: () => ModelInclude<MotionAxisSelectedValue> | undefined
   ) {
-    this.item.value = props.selected
+    this.item.value = props.modelSelected ?? props.selected
   }
 
   /** Reactive reference to currently selected slide ID / Реактивная ссылка на ID текущего выбранного слайда */
@@ -40,14 +43,18 @@ export class MotionAxisSelected {
   }
 
   /**
-   * Changes the active slide identifier.
+   * Changes the active slide identifier and emits model updates when changed.
    *
-   * Изменяет активный слайд.
+   * Изменяет активный слайд и отправляет события обновления модели при изменении.
    * @param selected selected slide / выбранный слайд
    * @returns this instance / текущий экземпляр класса
    */
-  set(selected: MotionAxisProps['selected']): this {
-    this.item.value = selected
+  set(selected?: MotionAxisSelectedValue): this {
+    if (this.item.value !== selected) {
+      this.item.value = selected
+      this.model?.()?.emit(selected)
+    }
+
     return this
   }
 }

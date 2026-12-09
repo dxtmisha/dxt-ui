@@ -106,4 +106,49 @@ describe('MotionAxis (SSR)', () => {
       expect(html).toContain(`d1-motionAxis--direction--${props.direction}`)
     }
   })
+
+  it('should prioritize modelSelected in SSR and allocate zero lazy helpers during static server render', async () => {
+    const storage: Record<string, unknown> = {}
+    ServerStorage.init(() => storage)
+
+    const props: MotionAxisProps = {
+      axis: 'x',
+      direction: 'auto',
+      selected: 'slide-1',
+      modelSelected: 'slide-2'
+    }
+
+    let axisInstance: MotionAxis | undefined
+    const TestComponent = defineComponent({
+      setup() {
+        const design = new MotionAxisDesign('d1.motion-axis', props)
+        axisInstance = (design as unknown as { item: MotionAxis }).item
+        const render = design.render()
+        return () => h(render)
+      }
+    })
+
+    const app = createSSRApp({
+      render() {
+        return h(TestComponent, null, {
+          'slide-1': () => h('span', 'Slide 1'),
+          'slide-2': () => h('span', 'Slide 2')
+        })
+      }
+    })
+    const html = await renderToString(app)
+
+    expect(html).toContain('data-key="slide-2"')
+    expect(html).toContain('Slide 2')
+    expect(html).not.toContain('Slide 1')
+    expect(axisInstance).toBeDefined()
+    expect(axisInstance?.hasInstance('element')).toBe(false)
+    expect(axisInstance?.hasInstance('go')).toBe(false)
+    expect(axisInstance?.hasInstance('model')).toBe(false)
+    expect(axisInstance?.hasInstance('previous')).toBe(false)
+    expect(axisInstance?.hasInstance('selected')).toBe(false)
+    expect(axisInstance?.hasInstance('slides')).toBe(false)
+    expect(axisInstance?.hasInstance('status')).toBe(false)
+    expect(axisInstance?.hasInstance('styles')).toBe(false)
+  })
 })

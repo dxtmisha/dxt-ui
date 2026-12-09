@@ -26,8 +26,10 @@ export type MotionStickyConstructors = {
 
 /**
  * Class for working with the computation component when the element sticks.
+ * Orchestrates `MotionStickyElement` and `MotionStickyScroll` via `DesignLogicAbstract`, managing scroll lifecycle startup and dynamic host tag resolution.
  *
  * Класс для работы с компонентом вычисления, когда элемент прилипает.
+ * Координирует `MotionStickyElement` и `MotionStickyScroll` через `DesignLogicAbstract`, управляя жизненным циклом прокрутки и определением тега корневого элемента.
  */
 export class MotionSticky extends DesignLogicAbstract<
   HTMLElement,
@@ -97,6 +99,6 @@ export class MotionSticky extends DesignLogicAbstract<
    * @returns tag name / название тега
    */
   get tag(): string {
-    return this.props.tag ?? 'div'
+    return this.props.tag?.trim() || 'div'
   }
 }

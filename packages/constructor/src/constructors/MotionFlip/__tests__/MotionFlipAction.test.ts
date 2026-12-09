@@ -79,6 +79,7 @@ describe('MotionFlipAction', () => {
     it('should expose exact public method signatures', () => {
       const { action } = createDependencies()
 
+      expectTypeOf(action.isActive).returns.toEqualTypeOf<boolean>()
       expectTypeOf(action.isEnable).returns.toEqualTypeOf<boolean>()
       expectTypeOf(action.update).parameters.toEqualTypeOf<[MotionFlipCallback]>()
       expectTypeOf(action.update).returns.toEqualTypeOf<Promise<void>>()
@@ -90,12 +91,22 @@ describe('MotionFlipAction', () => {
       expectTypeOf(action.stop).returns.toEqualTypeOf<void>()
     })
 
-    it('should evaluate isEnable based on disabled prop and element availability', () => {
+    it('should evaluate isEnable based on disabled prop and element availability without calling elementManager when disabled', () => {
       expect(createDependencies({}, true).action.isEnable()).toBe(true)
       expect(createDependencies({ disabled: false }, true).action.isEnable()).toBe(true)
-      expect(createDependencies({ disabled: true }, true).action.isEnable()).toBe(false)
       expect(createDependencies({ disabled: false }, false).action.isEnable()).toBe(false)
-      expect(createDependencies({ disabled: true }, false).action.isEnable()).toBe(false)
+
+      const elementGetter = vi.fn(() => ({
+        isEnable: vi.fn(() => true)
+      } as unknown as MotionFlipElement))
+      const disabledAction = new MotionFlipAction(
+        { disabled: true },
+        elementGetter,
+        vi.fn()
+      )
+
+      expect(disabledAction.isEnable()).toBe(false)
+      expect(elementGetter).not.toHaveBeenCalled()
     })
 
     it('should run full two-frame FLIP cycle on update and reset after fallback timeout', async () => {
@@ -180,6 +191,90 @@ describe('MotionFlipAction', () => {
       expect(rafCallbacks.size).toBe(0)
       expect(elementManager.resetStatus).toHaveBeenCalledTimes(2)
     })
+
+    it('should coalesce multiple simultaneous onTransition matches and concurrent fallback timeout into a single reset frame', () => {
+      const { action, elementManager, items } = createDependencies({ auto: true }, true)
+      const event = {} as TransitionEvent
+
+      action.go()
+      flushNextFrame()
+      flushNextFrame()
+      expect(vi.getTimerCount()).toBe(1)
+
+      // Multiple items finishing transform transition in the same frame trigger reset() only once
+      vi.mocked(items.resetItem).mockReturnValue(true)
+      action.onTransition(event)
+      action.onTransition(event)
+      action.onTransition(event)
+      expect(rafCallbacks.size).toBe(1)
+      expect(globalThis.requestAnimationFrame).toHaveBeenCalledTimes(3)
+
+      // Even if fallback timeout fires before the reset frame runs, it does not reschedule RAF
+      vi.advanceTimersByTime(1024)
+      expect(rafCallbacks.size).toBe(1)
+      expect(globalThis.requestAnimationFrame).toHaveBeenCalledTimes(3)
+
+      flushNextFrame()
+      expect(elementManager.resetStatus).toHaveBeenCalledTimes(2)
+      expect(items.reset).toHaveBeenCalledTimes(2)
+      expect(items.init).toHaveBeenCalledTimes(1)
+      expect(vi.getTimerCount()).toBe(0)
+    })
+
+    it('should accurately track isActive across update, go, reset, stop, error, disabled, and unmount transitions', async () => {
+      const { action } = createDependencies({ auto: true }, true)
+      expect(action.isActive()).toBe(false)
+
+      let activeDuringCallback = false
+      await action.update(async () => {
+        activeDuringCallback = action.isActive()
+      })
+
+      expect(activeDuringCallback).toBe(true)
+      expect(action.isActive()).toBe(true)
+
+      // Active across Frame 1, Frame 2, and fallback timeout until reset frame completes
+      flushNextFrame()
+      expect(action.isActive()).toBe(true)
+
+      flushNextFrame()
+      expect(action.isActive()).toBe(true)
+
+      vi.advanceTimersByTime(1024)
+      expect(action.isActive()).toBe(true)
+
+      flushNextFrame()
+      expect(action.isActive()).toBe(false)
+
+      // Resets to false on stop() and onUnmounted()
+      action.go()
+      expect(action.isActive()).toBe(true)
+      action.stop()
+      expect(action.isActive()).toBe(false)
+
+      action.go()
+      expect(action.isActive()).toBe(true)
+      action.onUnmounted()
+      expect(action.isActive()).toBe(false)
+
+      // Resets to false if callback throws
+      await expect(
+        action.update(async () => {
+          expect(action.isActive()).toBe(true)
+          throw new Error('Callback failure')
+        })
+      ).rejects.toThrow('Callback failure')
+      expect(action.isActive()).toBe(false)
+
+      // Resets to false if disabled during async callback
+      const props: MotionFlipProps = { auto: false, disabled: false }
+      const toggleDeps = createDependencies(props, true)
+      await toggleDeps.action.update(async () => {
+        expect(toggleDeps.action.isActive()).toBe(true)
+        props.disabled = true
+      })
+      expect(toggleDeps.action.isActive()).toBe(false)
+    })
   })
 
   describe('Boundary values, disabled states, and error handling', () => {
@@ -203,7 +298,7 @@ describe('MotionFlipAction', () => {
       expect(rafCallbacks.size).toBe(0)
     })
 
-    it('should skip starting FLIP animation if component becomes disabled or unmounted during async update callback', async () => {
+    it('should skip starting FLIP animation if component becomes disabled or element detaches during async update callback', async () => {
       const props: MotionFlipProps = { auto: false, disabled: false }
       const { action, items } = createDependencies(props, true)
 
@@ -213,6 +308,33 @@ describe('MotionFlipAction', () => {
 
       expect(items.init).toHaveBeenCalledTimes(1)
       expect(rafCallbacks.size).toBe(0)
+
+      let isElementAvailable = true
+      const detachedElementManager = {
+        isEnable: vi.fn(() => isElementAvailable),
+        addClassFreeze: vi.fn(),
+        addClassGo: vi.fn(),
+        resetStatus: vi.fn()
+      } as unknown as MotionFlipElement
+      const detachedItems = {
+        init: vi.fn(),
+        update: vi.fn(),
+        reset: vi.fn(),
+        resetItem: vi.fn(() => false)
+      } as unknown as MotionFlipItems
+      const detachedAction = new MotionFlipAction(
+        { auto: false, disabled: false },
+        () => detachedElementManager,
+        () => detachedItems
+      )
+
+      await detachedAction.update(async () => {
+        isElementAvailable = false
+      })
+
+      expect(detachedItems.init).toHaveBeenCalledTimes(1)
+      expect(rafCallbacks.size).toBe(0)
+      expect(detachedElementManager.resetStatus).not.toHaveBeenCalled()
     })
 
     it('should propagate errors from update callback without triggering FLIP animation', async () => {
@@ -306,9 +428,28 @@ describe('MotionFlipAction', () => {
       expect(vi.getTimerCount()).toBe(1)
     })
 
-    it('should cancel all active RAFs and timers on unmount', () => {
+    it('should cancel all active RAFs and timers on unmount at any animation phase', () => {
       const { action, elementManager, items } = createDependencies({ auto: true }, true)
 
+      // Unmount during Frame 1 prevents freeze/go/timeout scheduling
+      action.go()
+      expect(rafCallbacks.size).toBe(1)
+      action.onUnmounted()
+      expect(rafCallbacks.size).toBe(0)
+      expect(elementManager.addClassFreeze).not.toHaveBeenCalled()
+      expect(vi.getTimerCount()).toBe(0)
+
+      // Unmount between Frame 1 and Frame 2 prevents go/timeout scheduling
+      action.go()
+      flushNextFrame()
+      expect(elementManager.addClassFreeze).toHaveBeenCalledTimes(1)
+      expect(rafCallbacks.size).toBe(1)
+      action.onUnmounted()
+      expect(rafCallbacks.size).toBe(0)
+      expect(elementManager.addClassGo).not.toHaveBeenCalled()
+      expect(vi.getTimerCount()).toBe(0)
+
+      // Unmount during active fallback timeout clears timer and resets DOM/items
       action.go()
       flushNextFrame()
       flushNextFrame()
@@ -318,8 +459,43 @@ describe('MotionFlipAction', () => {
 
       expect(vi.getTimerCount()).toBe(0)
       expect(rafCallbacks.size).toBe(0)
-      expect(elementManager.resetStatus).toHaveBeenCalledTimes(2)
-      expect(items.reset).toHaveBeenCalledTimes(2)
+      expect(elementManager.resetStatus).toHaveBeenCalledTimes(6)
+      expect(items.reset).toHaveBeenCalledTimes(6)
+    })
+
+    it('should handle overlapping async update() calls without leaking animation frames or timers', async () => {
+      const { action, elementManager, items } = createDependencies({ auto: false }, true)
+      let resolveFirst!: () => void
+      const firstPromise = new Promise<void>((resolve) => {
+        resolveFirst = resolve
+      })
+
+      const updateOne = action.update(() => firstPromise)
+      const updateTwo = action.update(async () => undefined)
+
+      await updateTwo
+      expect(rafCallbacks.size).toBe(1)
+      flushNextFrame()
+      flushNextFrame()
+      expect(vi.getTimerCount()).toBe(1)
+
+      // Resolving the earlier async callback restarts cleanly via go() -> stop() without leaking old timers
+      resolveFirst()
+      await updateOne
+
+      expect(vi.getTimerCount()).toBe(0)
+      expect(rafCallbacks.size).toBe(1)
+      expect(items.init).toHaveBeenCalledTimes(2)
+
+      flushNextFrame()
+      flushNextFrame()
+      expect(vi.getTimerCount()).toBe(1)
+
+      vi.advanceTimersByTime(1024)
+      flushNextFrame()
+      expect(vi.getTimerCount()).toBe(0)
+      expect(rafCallbacks.size).toBe(0)
+      expect(elementManager.addClassGo).toHaveBeenCalledTimes(2)
     })
 
     it('should cancel pending animation frame on consecutive go() calls and via DesignLifecycleAbstract.stopAll()', () => {

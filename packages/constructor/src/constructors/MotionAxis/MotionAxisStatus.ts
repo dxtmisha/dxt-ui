@@ -26,6 +26,9 @@ export class MotionAxisStatus extends DesignLifecycleAbstract {
   /** Indicates whether the instance has been unmounted / Указывает, был ли экземпляр размонтирован */
   protected isDestroyed = false
 
+  /** Indicates whether a slide transition is currently in progress / Указывает, выполняется ли сейчас переход слайда */
+  protected isTransitioning = false
+
   /**
    * Constructor for initializing status managers.
    *
@@ -46,7 +49,7 @@ export class MotionAxisStatus extends DesignLifecycleAbstract {
     protected readonly emits?: ConstrEmit<MotionAxisEmits>
   ) {
     super()
-    this.active.value = props.selected
+    this.active.value = props.modelSelected ?? props.selected
   }
 
   /** Element preparation status / Статус подготовки элемента */
@@ -62,7 +65,7 @@ export class MotionAxisStatus extends DesignLifecycleAbstract {
    * @param key element key / ключ элемента
    * @returns true if active / true если активен
    */
-  isActive(key: string): boolean {
+  isActive(key?: MotionAxisSelectedValue): boolean {
     return this.active.value === key
   }
 
@@ -73,7 +76,7 @@ export class MotionAxisStatus extends DesignLifecycleAbstract {
    * @param key element key / ключ элемента
    * @returns true if slide is in preparation / true если слайд готовится
    */
-  isPreparation(key: string): boolean {
+  isPreparation(key?: MotionAxisSelectedValue): boolean {
     return this.preparation.value === key
   }
 
@@ -94,7 +97,7 @@ export class MotionAxisStatus extends DesignLifecycleAbstract {
    * @param selected selected slide / выбранный слайд
    * @returns this instance / текущий экземпляр класса
    */
-  set(selected: MotionAxisProps['selected']): this {
+  set(selected?: MotionAxisSelectedValue): this {
     if (
       !this.selected().is(selected)
     ) {
@@ -112,7 +115,11 @@ export class MotionAxisStatus extends DesignLifecycleAbstract {
    * @param selected selected slide / выбранный слайд
    * @returns this instance / текущий экземпляр класса
    */
-  setFlash(selected: MotionAxisProps['selected']): this {
+  setFlash(selected?: MotionAxisSelectedValue): this {
+    if (this.isTransitioning) {
+      this.resetTransition()
+    }
+
     this.selected().set(selected)
     this.active.value = selected
 
@@ -135,6 +142,7 @@ export class MotionAxisStatus extends DesignLifecycleAbstract {
    */
   override readonly onUnmounted = (): void => {
     this.isDestroyed = true
+    this.isTransitioning = false
     this.stopAnimationFrame()
   }
 
@@ -144,14 +152,45 @@ export class MotionAxisStatus extends DesignLifecycleAbstract {
    * Начало активации.
    */
   start(): void {
+    const element = this.element()
+
     this.stopAnimationFrame()
-    this.element().toStart()
+    element.clearEvent()
+    element.toStop()
+
+    const selected = this.selected().item.value
+
+    if (selected === undefined) {
+      this.setFlash(undefined)
+      return
+    }
+
+    this.isTransitioning = true
+    element.toStart()
 
     this.previous().set(this.active.value)
-    this.preparation.value = this.selected().item.value
+    this.preparation.value = selected
 
-    this.element().blockScroll()
+    element.blockScroll()
     this.expectation()
+  }
+
+  /**
+   * Cancels an active or pending transition and restores clean DOM and scroll state without emitting end.
+   *
+   * Отменяет активный или ожидающий переход и восстанавливает чистое состояние DOM и прокрутки без вызова события end.
+   */
+  protected resetTransition(): void {
+    const element = this.element()
+
+    this.isTransitioning = false
+    this.stopAnimationFrame()
+    element.clearEvent()
+    element.toEnd()
+    element.toStop()
+    this.previous().set(undefined)
+    this.preparation.value = undefined
+    element.returnScroll()
   }
 
   /**
@@ -189,6 +228,7 @@ export class MotionAxisStatus extends DesignLifecycleAbstract {
    * Остановка и удаление всех данных.
    */
   protected readonly end = (): void => {
+    this.isTransitioning = false
     this.previous().set(undefined)
     this.preparation.value = undefined
 
@@ -203,7 +243,13 @@ export class MotionAxisStatus extends DesignLifecycleAbstract {
    * @param limit limit of checks / лимит проверок
    */
   protected expectation(limit: number = EXPECTATION_FRAME_LIMIT): void {
-    if (limit <= 0 || this.isDestroyed) {
+    if (this.isDestroyed) {
+      return
+    }
+
+    if (limit <= 0) {
+      this.active.value = this.selected().item.value
+      this.resetTransition()
       return
     }
 
@@ -213,11 +259,14 @@ export class MotionAxisStatus extends DesignLifecycleAbstract {
       }
 
       const element = this.element()
-      const preparation = element.getElementPreparation()
 
       if (!element.get()) {
+        this.active.value = this.selected().item.value
+        this.resetTransition()
         return
       }
+
+      const preparation = element.getElementPreparation()
 
       if (
         preparation

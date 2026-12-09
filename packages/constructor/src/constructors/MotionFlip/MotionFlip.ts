@@ -37,7 +37,7 @@ export type MotionFlipConstructors = {
  * Class for managing FLIP layout animations.
  * Performs smooth position and dimensions transitions during layout changes.
  *
- * Класс для управления FLIP анимациями макета.
+ * Класс для управления FLIP-анимациями макета.
  * Выполняет плавные переходы положения и размеров при изменениях макета.
  */
 export class MotionFlip extends DesignLogicAbstract<
@@ -52,6 +52,7 @@ export class MotionFlip extends DesignLogicAbstract<
   protected override readonly constructorItems: ConstrItems<MotionFlipConstructors> = {
     action: {
       item: MotionFlipAction,
+      canCreate: () => !this.props.disabled && Boolean(this.element.value),
       parameters: () => [
         this.props,
         () => this.i('elementManager'),
@@ -78,7 +79,8 @@ export class MotionFlip extends DesignLogicAbstract<
         this.props,
         () => this.i('action'),
         () => this.i('elementManager'),
-        () => this.i('items')
+        () => this.i('items'),
+        () => this.isActive()
       ]
     }
   }
@@ -96,23 +98,32 @@ export class MotionFlip extends DesignLogicAbstract<
   }
 
   /**
+   * Checks whether a FLIP animation is currently active without eagerly instantiating action.
+   *
+   * Проверяет, активна ли сейчас FLIP-анимация, без преждевременного создания action.
+   * @returns true if a FLIP animation is active / true, если FLIP-анимация активна
+   */
+  isActive(): boolean {
+    return this.hasInstance('action') && this.i('action').isActive()
+  }
+
+  /**
    * Updates the FLIP animation on layout changes.
    *
-   * Обновляет FLIP анимацию при изменениях макета.
+   * Обновляет FLIP-анимацию при изменениях макета.
    * @param callback function performing DOM updates / функция, выполняющая обновления DOM
    * @returns promise resolving when update sequence completes / промис, завершающийся при завершении обновления
    */
   readonly update = async (callback: MotionFlipCallback): Promise<void> => {
-    if (!this.props.disabled && this.element.value) {
-      await this.i('action').update(callback)
-      return
-    }
-
-    await callback()
+    await this.callInstance(
+      'action',
+      action => action.update(callback),
+      () => callback()
+    )
   }
 
   /**
-   * Handle transition end event to clear animation state.
+   * Handles transition end event to clear animation state.
    *
    * Обрабатывает событие окончания перехода для сброса состояния анимации.
    * @param event transition event / событие перехода

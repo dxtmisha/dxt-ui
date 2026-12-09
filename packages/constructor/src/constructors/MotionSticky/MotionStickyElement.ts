@@ -5,7 +5,8 @@ import {
   type ConstrEmit,
   getElement,
   getElementOrWindow,
-  isDomRuntime
+  isDomRuntime,
+  isWindow
 } from '@dxtmisha/functional'
 
 import type { MotionStickyPosition, MotionStickyStylePosition } from './basicTypes'
@@ -14,8 +15,10 @@ import type { MotionStickyEmits } from './types'
 
 /**
  * Class for working with sticky element position calculations.
+ * Resolves scroll containers, computes sticky CSS and viewport offsets, and updates sticky dataset states, activity classes, and events.
  *
  * Класс для работы с вычислениями положения липкого элемента.
+ * Определяет контейнеры прокрутки, вычисляет CSS- и viewport-смещения и обновляет dataset-состояния, классы активности и события прилипания.
  */
 export class MotionStickyElement {
   /**
@@ -58,7 +61,11 @@ export class MotionStickyElement {
    */
   get focusElement(): HTMLElement | Element | undefined {
     if (isDomRuntime()) {
-      return getElement(this.props.elementScroll)
+      const scrollElement = isWindow(this.props.elementScroll)
+        ? undefined
+        : getElement(this.props.elementScroll)
+
+      return scrollElement
         ?? document.scrollingElement
         ?? document.documentElement
     }
@@ -70,10 +77,10 @@ export class MotionStickyElement {
    * Returns target element.
    *
    * Возвращает целевой элемент.
-   * @returns DOM element value / значение DOM-элемента
+   * @returns DOM element or undefined / DOM-элемент или undefined
    */
   getElement(): HTMLElement | undefined {
-    return this.element.value
+    return this.element.value ?? undefined
   }
 
   /**
@@ -84,25 +91,30 @@ export class MotionStickyElement {
    */
   getPositionElement(): MotionStickyPosition | undefined {
     const targetElement = this.element.value
-    const focusElement = this.focusElement
 
     if (
       targetElement
-      && focusElement
       && isDomRuntime()
     ) {
-      const rectTarget = targetElement.getBoundingClientRect()
-      const rectFocus = focusElement.getBoundingClientRect()
-      const focusTop = rectFocus.top > 0 ? rectFocus.top + focusElement.clientTop : 0
-      const focusBorderBottom = parseFloat(getComputedStyle(focusElement).borderBottomWidth) || 0
-      const focusBottom = rectFocus.bottom > window.innerHeight
-        ? window.innerHeight
-        : rectFocus.bottom - focusBorderBottom
-      const topOffset = Math.round(rectTarget.top - focusTop)
+      const focusElement = this.focusElement
 
-      return {
-        top: topOffset <= -0.99 ? 0 : topOffset,
-        bottom: Math.round(focusBottom - rectTarget.bottom)
+      if (focusElement) {
+        const targetRectangle = targetElement.getBoundingClientRect()
+        const focusRectangle = focusElement.getBoundingClientRect()
+        const focusTop = focusRectangle.top > 0 ? focusRectangle.top + focusElement.clientTop : 0
+        const focusBorderBottom = this.parsePositionOffset(
+          getComputedStyle(focusElement).borderBottomWidth
+        ) ?? 0
+        const focusBottom = focusRectangle.bottom > window.innerHeight
+          ? window.innerHeight
+          : focusRectangle.bottom - focusBorderBottom
+        const topOffset = Math.round(targetRectangle.top - focusTop)
+        const bottomOffset = Math.round(focusBottom - targetRectangle.bottom)
+
+        return {
+          top: topOffset <= 0 ? 0 : topOffset,
+          bottom: bottomOffset === 0 ? 0 : bottomOffset
+        }
       }
     }
 
@@ -148,13 +160,10 @@ export class MotionStickyElement {
       const stickyValue = stickyStatus ? 'sticky' : 'none'
       const scrollState = this.getScrollState()
 
-      if (this.props.classActivity) {
-        const classes = this.props.classActivity
-          .trim()
-          .split(/\s+/)
-          .filter(Boolean)
+      const classActivity = this.props.classActivity?.trim()
 
-        for (const className of classes) {
+      if (classActivity) {
+        for (const className of classActivity.split(/\s+/)) {
           targetElement.classList.toggle(className, stickyStatus)
         }
       }
@@ -248,7 +257,7 @@ export class MotionStickyElement {
     const parsed = Number.parseFloat(value)
 
     if (Number.isFinite(parsed)) {
-      return parsed
+      return parsed === 0 ? 0 : parsed
     }
 
     return undefined

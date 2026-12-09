@@ -26,7 +26,10 @@ describe('MotionAxisGo', () => {
         const nextIndex = (index + step + slideOrder.length) % slideOrder.length
         return slideOrder[nextIndex]
       }),
-      findIndex: vi.fn((key: MotionAxisSelectedValue = active) => slideOrder.indexOf(key ?? ''))
+      findIndex: vi.fn((...args: [key?: MotionAxisSelectedValue]) => {
+        const key = args.length > 0 ? args[0] : active
+        return key === undefined ? -1 : slideOrder.indexOf(key)
+      })
     } as unknown as MotionAxisSlides
 
     const mockStatus = {
@@ -201,13 +204,28 @@ describe('MotionAxisGo', () => {
       expect(single.mockStatus.set).toHaveBeenCalledWith('only')
     })
 
-    it('should ignore missing, identical, empty-list, and undefined targets in to()', () => {
+    it('should reset axis and direction when setAxis() or setDirection() is called with no arguments', () => {
+      const { mockSlides, mockStatus } = createMocks()
+      const go = new MotionAxisGo({ axis: 'y', direction: 'next' }, () => mockSlides, () => mockStatus)
+
+      go.setAxis()
+      go.setDirection()
+
+      expect(go.axis.value).toBeUndefined()
+      expect(go.direction.value).toBeUndefined()
+    })
+
+    it('should ignore missing, identical, empty-list, and undefined targets in to() without instantiating status on missing targets', () => {
       const { mockSlides, mockStatus } = createMocks(['slide-1', 'slide-2'], 'slide-1')
-      const go = new MotionAxisGo({ axis: 'x', direction: 'auto' }, () => mockSlides, () => mockStatus)
+      const statusGetter = vi.fn(() => mockStatus)
+      const go = new MotionAxisGo({ axis: 'x', direction: 'auto' }, () => mockSlides, statusGetter)
 
       go.to('missing')
-      go.to('slide-1')
       go.to(undefined)
+      expect(statusGetter).not.toHaveBeenCalled()
+
+      go.to('slide-1')
+      expect(statusGetter).not.toHaveBeenCalled()
 
       expect(mockStatus.set).not.toHaveBeenCalled()
       expect(mockStatus.setFlash).not.toHaveBeenCalled()

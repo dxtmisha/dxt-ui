@@ -29,6 +29,9 @@ describe('MotionFlip (Full Component Integration)', () => {
   let observeSpy: ReturnType<typeof vi.fn>
   let disconnectSpy: ReturnType<typeof vi.fn>
   let mutationCallback: MutationCallback | undefined
+  let resizeObserveSpy: ReturnType<typeof vi.fn>
+  let resizeDisconnectSpy: ReturnType<typeof vi.fn>
+  let resizeCallback: ResizeObserverCallback | undefined
   const containers: HTMLElement[] = []
 
   const flushNextFrame = () => {
@@ -46,6 +49,9 @@ describe('MotionFlip (Full Component Integration)', () => {
     observeSpy = vi.fn()
     disconnectSpy = vi.fn()
     mutationCallback = undefined
+    resizeObserveSpy = vi.fn()
+    resizeDisconnectSpy = vi.fn()
+    resizeCallback = undefined
 
     vi.stubGlobal('requestAnimationFrame', vi.fn((callback: FrameRequestCallback) => {
       const id = nextFrameId++
@@ -67,7 +73,18 @@ describe('MotionFlip (Full Component Integration)', () => {
       takeRecords = vi.fn(() => [])
     }
 
+    class MockResizeObserver {
+      constructor(callback: ResizeObserverCallback) {
+        resizeCallback = callback
+      }
+
+      observe = resizeObserveSpy
+      disconnect = resizeDisconnectSpy
+      unobserve = vi.fn()
+    }
+
     vi.stubGlobal('MutationObserver', MockMutationObserver)
+    vi.stubGlobal('ResizeObserver', MockResizeObserver)
   })
 
   afterEach(() => {
@@ -281,5 +298,88 @@ describe('MotionFlip (Full Component Integration)', () => {
     expect(rootElement.classList.contains('d1-motionFlip--freeze')).toBe(false)
 
     unmount()
+  })
+
+  it('should keep auto-mode FLIP deltas accurate after page scroll without adding scroll offset', async () => {
+    let pageScrollY = 0
+    const containerSpy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains('flip-item')) {
+        const index = Array.from(this.parentElement?.children ?? []).indexOf(this)
+        return createRect(1200 - pageScrollY + index * 60, 0, 100, 40)
+      }
+      if (this.querySelector('.flip-item')) {
+        return createRect(1200 - pageScrollY, 0, 300, 120)
+      }
+      return createRect(0, 0, 0, 0)
+    })
+
+    const scrolledHost = mountFlipHost({ auto: true })
+    const scrolledItems = Array.from(scrolledHost.rootElement.querySelectorAll('.flip-item')) as HTMLElement[]
+
+    // User scrolls page down 1000px after initial mount
+    pageScrollY = 1000
+
+    scrolledHost.items.value = ['B', 'A']
+    await nextTick()
+    mutationCallback?.([], {} as MutationObserver)
+
+    flushNextFrame()
+    expect(scrolledItems[0]!.style.getPropertyValue('--d1-motionFlip-sys-top')).toBe('-60px')
+    expect(scrolledItems[1]!.style.getPropertyValue('--d1-motionFlip-sys-top')).toBe('60px')
+
+    containerSpy.mockRestore()
+    scrolledHost.unmount()
+  })
+
+  it('should refresh auto-mode baseline geometry on container and window resize without eagerly instantiating action', async () => {
+    let isCompactLayout = false
+    const rectSpy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains('flip-item')) {
+        const index = Array.from(this.parentElement?.children ?? []).indexOf(this)
+        return isCompactLayout
+          ? createRect(index * 60, 0, 100, 40)
+          : createRect(0, index * 120, 100, 40)
+      }
+      if (this.querySelector('.flip-item')) {
+        return isCompactLayout
+          ? createRect(0, 0, 120, 120)
+          : createRect(0, 0, 300, 40)
+      }
+      return createRect(0, 0, 0, 0)
+    })
+
+    const resizedHost = mountFlipHost({ auto: true })
+    const logic = resizedHost.getLogic()
+    const itemElements = Array.from(resizedHost.rootElement.querySelectorAll('.flip-item')) as HTMLElement[]
+
+    expect(resizeObserveSpy).toHaveBeenCalledWith(resizedHost.rootElement)
+    expect(logic.hasInstance('action')).toBe(false)
+
+    // Viewport/container shrinks so items reflow from horizontal row to vertical stack
+    isCompactLayout = true
+    resizeCallback?.([], {} as ResizeObserver)
+    window.dispatchEvent(new Event('resize'))
+    flushNextFrame()
+
+    // Resize must keep action strictly lazy
+    expect(logic.hasInstance('action')).toBe(false)
+
+    // Reorder items after resize: deltas should reflect only the new vertical layout, not stale horizontal left=120px
+    resizedHost.items.value = ['B', 'A']
+    await nextTick()
+    mutationCallback?.([], {} as MutationObserver)
+
+    // Container resize firing during active FLIP animation must not overwrite pre-mutation original geometry
+    resizeCallback?.([], {} as ResizeObserver)
+
+    flushNextFrame()
+    expect(itemElements[0]!.style.getPropertyValue('--d1-motionFlip-sys-top')).toBe('-60px')
+    expect(itemElements[0]!.style.getPropertyValue('--d1-motionFlip-sys-left')).toBe('0px')
+    expect(itemElements[1]!.style.getPropertyValue('--d1-motionFlip-sys-top')).toBe('60px')
+    expect(itemElements[1]!.style.getPropertyValue('--d1-motionFlip-sys-left')).toBe('0px')
+
+    rectSpy.mockRestore()
+    resizedHost.unmount()
+    expect(resizeDisconnectSpy).toHaveBeenCalled()
   })
 })

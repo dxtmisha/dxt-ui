@@ -18,10 +18,13 @@ const MOTION_FLIP_RESET_TIMEOUT_MS = 1024
  * Class for managing FLIP animation actions and updates.
  * Coordinates two-frame layout transitions (`freeze` -> `go`), transition-end resets, fallback timeout cleanup, and unmount disposal.
  *
- * Класс для управления действиями и обновлениями FLIP анимации.
+ * Класс для управления действиями и обновлениями FLIP-анимации.
  * Координирует двухкадровые переходы макета (`freeze` -> `go`), сброс по окончании перехода, запасной таймаут и очистку при размонтировании.
  */
 export class MotionFlipAction extends DesignLifecycleDelayAbstract {
+  /** Flag indicating whether a FLIP animation or update is currently active / Флаг активности FLIP-анимации или обновления */
+  protected isAnimating = false
+
   /** Flag indicating active transition cleanup / Флаг активности завершения перехода */
   protected isTransitioning = false
 
@@ -42,6 +45,16 @@ export class MotionFlipAction extends DesignLifecycleDelayAbstract {
   }
 
   /**
+   * Checks if a FLIP animation or update cycle is currently active.
+   *
+   * Проверяет, активна ли сейчас FLIP-анимация или цикл обновления.
+   * @returns true if animation or update is in progress / true, если анимация или обновление выполняется
+   */
+  isActive(): boolean {
+    return this.isAnimating
+  }
+
+  /**
    * Checks if element is available and animation is enabled.
    *
    * Проверяет, доступен ли элемент и включена ли анимация.
@@ -54,17 +67,26 @@ export class MotionFlipAction extends DesignLifecycleDelayAbstract {
   /**
    * FLIP update animation handler.
    *
-   * Обработчик обновления FLIP анимации.
+   * Обработчик обновления FLIP-анимации.
    * @param callback function performing DOM updates / функция, выполняющая обновления DOM
    * @returns promise resolving when update sequence completes / промис, завершающийся при завершении обновления
    */
   readonly update = async (callback: MotionFlipCallback): Promise<void> => {
     if (this.isEnable()) {
+      this.isAnimating = true
       this.items().init()
-      await callback()
+
+      try {
+        await callback()
+      } catch (error) {
+        this.isAnimating = false
+        throw error
+      }
 
       if (this.isEnable()) {
         this.go()
+      } else {
+        this.isAnimating = false
       }
 
       return
@@ -95,10 +117,11 @@ export class MotionFlipAction extends DesignLifecycleDelayAbstract {
   /**
    * Triggers the FLIP animation frame updates.
    *
-   * Запускает обновление кадров FLIP анимации.
+   * Запускает обновление кадров FLIP-анимации.
    */
   readonly go = (): void => {
     this.stop()
+    this.isAnimating = true
 
     this.startAnimationFrame(() => {
       this.items().update()
@@ -113,7 +136,7 @@ export class MotionFlipAction extends DesignLifecycleDelayAbstract {
   }
 
   /**
-   * Handle transition end event to clear animation state.
+   * Handles transition end event to clear animation state.
    *
    * Обрабатывает событие окончания перехода для сброса состояния анимации.
    * @param event transition event / событие перехода
@@ -134,14 +157,15 @@ export class MotionFlipAction extends DesignLifecycleDelayAbstract {
   }
 
   /**
-   * Stops active FLIP animation and clears animation frame timers.
+   * Stops active FLIP animation, cancels pending animation frames and fallback timeouts, and resets element and item states.
    *
-   * Останавливает активную FLIP-анимацию и очищает таймеры кадров анимации.
+   * Останавливает активную FLIP-анимацию, отменяет ожидающие кадры анимации и запасные таймеры, а также сбрасывает состояния элемента и дочерних элементов.
    */
   readonly stop = (): void => {
     this.stopAnimationFrame()
     this.stopTimeout()
 
+    this.isAnimating = false
     this.isTransitioning = false
     this.elementManager().resetStatus()
     this.items().reset()

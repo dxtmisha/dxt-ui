@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, vi } from 'vitest'
-import { computed, createApp, defineComponent, h, nextTick, ref, type Ref } from 'vue'
+import { describe, it, expect, expectTypeOf, afterEach, vi } from 'vitest'
+import { computed, type ComputedRef, createApp, defineComponent, h, nextTick, ref, type Ref } from 'vue'
 import type { ConstrClasses, ConstrOptions, ConstrStyles } from '@dxtmisha/functional'
 
 import { MotionFlip } from '../MotionFlip'
@@ -265,6 +265,47 @@ describe('MotionFlipDesign', () => {
         class: 'custom-main attr-class'
       })
     })
+
+    it('should reactively update root classes and styles when options computed tokens change', async () => {
+      const isHighlighted = ref(false)
+      const customGap = ref('8px')
+      const classesToken = computed<ConstrClasses>(() => ({
+        main: {
+          'd1-motionFlip': true,
+          'd1-motionFlip--highlighted': isHighlighted.value
+        }
+      }))
+      const stylesToken = computed<ConstrStyles>(() => ({
+        '--d1-motionFlip-gap': customGap.value
+      }))
+
+      const Component = createDesignHost(
+        'd1.motionFlip',
+        () => ({
+          classes: classesToken,
+          styles: stylesToken
+        })
+      )
+      const container = createContainer()
+
+      const app = createApp({
+        render: () => h(Component, { 'data-testid': 'reactive-tokens-flip' })
+      })
+
+      app.mount(container)
+      mountedCleanups.push(() => app.unmount())
+
+      const rootElement = container.querySelector('[data-testid="reactive-tokens-flip"]') as HTMLElement
+      expect(rootElement.classList.contains('d1-motionFlip--highlighted')).toBe(false)
+      expect(rootElement.style.getPropertyValue('--d1-motionFlip-gap')).toBe('8px')
+
+      isHighlighted.value = true
+      customGap.value = '16px'
+      await nextTick()
+
+      expect(rootElement.classList.contains('d1-motionFlip--highlighted')).toBe(true)
+      expect(rootElement.style.getPropertyValue('--d1-motionFlip-gap')).toBe('16px')
+    })
   })
 
   describe('Exposed API, Dependency Injection, and falsy prop boundaries', () => {
@@ -374,6 +415,55 @@ describe('MotionFlipDesign', () => {
       expect(firstRef.value?.elementHtml).not.toBe(secondRef.value?.elementHtml)
       expect(firstElement.textContent).toBe('A')
       expect(secondElement.textContent).toBe('B')
+    })
+
+    it('should expose exact public API types and preserve lazy subordinate instantiation during render and expose', () => {
+      let capturedLogic: MotionFlip | undefined
+      const registerLogic = (instance: MotionFlip) => {
+        capturedLogic = instance
+      }
+      let capturedDesign:
+        | MotionFlipDesign<MotionFlipComponents, MotionFlipExpose, MotionFlipClasses, MotionFlipPropsBasic>
+        | undefined
+
+      class TrackedMotionFlip extends MotionFlip {
+        constructor(...args: ConstructorParameters<typeof MotionFlip>) {
+          super(...args)
+          registerLogic(this)
+        }
+      }
+
+      const Component = createDesignHost(
+        'd1.motionFlip',
+        undefined,
+        TrackedMotionFlip,
+        (design) => {
+          capturedDesign = design
+        }
+      )
+      const container = createContainer()
+
+      const app = createApp({
+        render: () => h(Component, { auto: false, disabled: false }, { default: () => h('div', 'Item') })
+      })
+
+      app.mount(container)
+      mountedCleanups.push(() => app.unmount())
+
+      expect(capturedDesign).toBeDefined()
+      expect(capturedLogic).toBeDefined()
+
+      const exposed = capturedDesign!.expose()
+      expectTypeOf(exposed.stop).returns.toEqualTypeOf<void>()
+      expectTypeOf(exposed.update).returns.toEqualTypeOf<Promise<void>>()
+      expectTypeOf(exposed.elementHtml).toEqualTypeOf<ComputedRef<HTMLDivElement | undefined> | undefined>()
+      expectTypeOf(capturedDesign!.getKeyClass('item').class).toEqualTypeOf<string | undefined>()
+
+      // Mounting, rendering, and exposing in manual mode must not eagerly allocate any MotionFlip subordinate
+      expect(capturedLogic!.hasInstance('action')).toBe(false)
+      expect(capturedLogic!.hasInstance('elementManager')).toBe(false)
+      expect(capturedLogic!.hasInstance('items')).toBe(false)
+      expect(capturedLogic!.hasInstance('observer')).toBe(false)
     })
   })
 })

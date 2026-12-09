@@ -148,6 +148,40 @@ describe('MotionAxisDesign', () => {
       expect(typeof exposedResult.up).toBe('function')
     })
 
+    it('should keep all subordinate helpers uninstantiated on static mount until navigation occurs', async () => {
+      vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(() => 1)
+      vi.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(() => {})
+
+      const { designInstance, exposedResult } = await mountMotionAxisDesign({
+        initialProps: {
+          selected: 'slide-1',
+          animationHeight: true
+        }
+      })
+
+      const item = (designInstance as unknown as { item: MotionAxis }).item
+
+      expect(item.hasInstance('element')).toBe(false)
+      expect(item.hasInstance('go')).toBe(false)
+      expect(item.hasInstance('model')).toBe(false)
+      expect(item.hasInstance('previous')).toBe(false)
+      expect(item.hasInstance('selected')).toBe(false)
+      expect(item.hasInstance('slides')).toBe(false)
+      expect(item.hasInstance('status')).toBe(false)
+      expect(item.hasInstance('styles')).toBe(false)
+
+      exposedResult.next()
+      await nextTick()
+
+      expect(item.hasInstance('go')).toBe(true)
+      expect(item.hasInstance('slides')).toBe(true)
+      expect(item.hasInstance('status')).toBe(true)
+      expect(item.hasInstance('selected')).toBe(true)
+      expect(item.hasInstance('model')).toBe(true)
+      expect(item.hasInstance('element')).toBe(true)
+      expect(item.hasInstance('previous')).toBe(true)
+    })
+
     it('should provide design classes, empty initStyles, and merge external attrs, class, and style', async () => {
       const onRootClick = vi.fn()
       const { container, designInstance } = await mountMotionAxisDesign({

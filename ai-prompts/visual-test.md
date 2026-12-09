@@ -40,6 +40,7 @@ Before touching the browser, thoroughly read and analyze the source code at the 
   - **Interactive States**: Default, hover, focus / `focus-visible`, active/pressed, disabled, readonly, loading/progress, selected/checked/indeterminate, empty state, and error/invalid state.
   - **Slots & Emits**: All named/default slots, scoped slot bindings, `v-model` bindings, and emitted events (`click`, `change`, `update:modelValue`, etc.).
   - **Accessibility (A11y) & Keyboard**: Expected WAI-ARIA roles, `aria-*` attributes, `tabindex`, focus trapping, and keyboard handlers (`Enter`, `Space`, `Escape`, `Arrow` keys).
+  - **Animations, Transitions & Motion Continuity**: CSS transitions/animations (`transition`, `transform`, `translate`, `scale`, `opacity`, `height`, `@keyframes`), dynamic layout CSS custom properties (`--*-sys-*`), open/close or slide/FLIP/morphing phases, and `prefers-reduced-motion` behavior.
   - **SSR & Hydration Constraints**: Client-only vs SSR-safe rendering (`in-dom`, teleport targets, dynamic IDs).
 
 ### 4. Mandatory `materials/` Directory Discovery & Inspection
@@ -172,6 +173,9 @@ Every test suite in `test-cases.md` MUST systematically cover the following **6 
    - Full UI state machine transitions: `Default` -> `Hover` -> `Focus-Visible` -> `Active/Pressed` -> `Selected/Checked` -> `Disabled` -> `Readonly` -> `Loading/Progress` -> `Skeleton (is-skeleton)`.
    - User interactions: mouse clicks, double clicks, drag/drop, input typing, clearing, form submission, opening/closing modals/menus/popovers.
    - Props & Slots reactivity: dynamic prop switching, conditional slot rendering (`default`, `prefix`, `suffix`, `header`, `footer`), `v-model` synchronization, and event emissions.
+   - **Animations & Motion Continuity (Mandatory for Animated Components)**: Whenever the component performs CSS transitions, keyframe animations, sliding/scaling, height morphing, or animated open/close, include dedicated scenarios verifying:
+     - **Normal Transition Smoothness**: Smooth frame-by-frame progression without first-frame snapping, unintended width/height collapse (e.g., shrink-to-fit when switching to `position: absolute` before `--*-sys-width` is set), or `transform-origin` jumps.
+     - **Mid-Transition Interruption & Rapid Ping-Pong**: Rapid back-and-forth or random switches while transitions are in flight (`15–150ms` intervals) verifying zero position/scale teleports (e.g., active CSS `translate`/`scale` leaking into measured inline coordinates), zero ghost/duplicate elements, and complete cleanup of transitional classes, scroll locks, and inline styles after settling.
 3. **`BND` — Boundary Values, Edge Cases & Resilience (`TC-BND-xxx`)**:
    - **Empty & Nullish Inputs**: Empty strings `""`, whitespace-only `"   "`, `null`, `undefined`, empty arrays `[]` (placeholder/empty state rendering).
    - **Extreme Content Lengths**: Single character (`"A"`), very long multi-sentence text (1000+ chars), unbroken strings without spaces (`"AAAA...AAAA"` — checking `text-overflow: ellipsis` or `word-break` without breaking container bounds), multiline content.
@@ -280,16 +284,27 @@ Once `test-cases.md` is ready, execute **every single test case** systematically
      - `window.getComputedStyle(el)` (verifying CSS variables, colors, `outline`, `opacity`, `pointer-events`, `text-overflow`).
      - DOM attributes (`aria-*`, `disabled`, `inert`, `role`, `class`).
      - Console messages via `list_console_messages` (checking for errors, `[Vue warn]`, or expected log outputs).
-3. **Mandatory Multi-Device & Multi-Resolution Execution (Pages & Resolution-Dependent Elements)**:
+3. **Mandatory Frame-by-Frame Animation & Motion Verification (For Animated Components)**:
+   - **Never rely solely on post-transition checks**: Waiting `300–500ms+` after a click and inspecting only the final settled state misses mid-flight jumps, width collapses, flickering, and teleport defects.
+   - **Active `requestAnimationFrame` Sampling**: Whenever the tested component uses CSS transitions, `@keyframes`, height/layout morphing, sliding/scaling, or animated open/close states, run an in-browser `requestAnimationFrame` sampling loop during **both normal transitions and rapid mid-transition interruptions** (back-and-forth ping-pong and random switches at `15–150ms` intervals), recording per-frame:
+     - Container and animated element bounding boxes (`width`, `height`, relative offsets `rx = child.left - root.left`, `ry = child.top - root.top`),
+     - Computed styles (`position`, `opacity`, `transform`, `translate`, `scale`, `top`, `left`, `height`),
+     - Dynamic inline CSS custom properties (`--*-sys-*`) and transitional state classes.
+   - **Mandatory Motion Defect Checks (Fail with `❌` if violated)**:
+     - **No Dimension Collapse / Layout Snap**: Outgoing or morphing elements must never unexpectedly collapse width/height on frame 1 (e.g., shrinking to `min-content` when `position: absolute` is applied before `--*-sys-width`/`--*-sys-height` variables are set).
+     - **No Mid-Flight Teleport / Doubled Offsets**: Interrupting an active transition must continue smoothly without sudden backward/forward position jumps or squared scaling caused by measuring transformed `getBoundingClientRect()` coordinates on top of active CSS `translate`/`scale`.
+     - **Accurate Target Height / Scale Geometry**: Dynamic target variables (e.g., `--*-sys-next-height`) must reflect true untransformed layout height rather than scaled intermediate dimensions.
+     - **Clean Settle State**: Once transitions finish, verify `0` lingering transitional classes (`--previous`, `--preparation`, `--start`, `--move`, `--open`/`--close` intermediate flags), `0` stuck scroll locks, `0` leaked inline styles, and exact expected DOM node count (e.g., lazy slide unmounting).
+4. **Mandatory Multi-Device & Multi-Resolution Execution (Pages & Resolution-Dependent Elements)**:
    - Whenever testing a **full page / layout** or **any element dependent on screen resolution / breakpoints** (as defined in `RSP` above), you MUST actively resize the browser viewport (`resize_page` / CDP emulation / Xcode Simulator) across all target device resolutions (`1920×1080`, `1440×900`, `1024×768`, `768×1024`, `375×812`, `320×568`), inspect layout reflows and media query transitions at each size, and capture dedicated visual evidence (`screenshots/TC-RSP-xxx.png`) for the tested device viewports.
-4. **Smart Evidence Collection Rule (Screenshots vs. Console/Text Logs)**:
+5. **Smart Evidence Collection Rule (Screenshots vs. Console/Text Logs)**:
    - **When Visual Confirmation Matters (`Evidence Type: Screenshot` or `Both`)**:
      - Capture a screenshot of the relevant component/viewport and save it to `ai-tests/<entity-name>/screenshots/<TC-ID>.png` (e.g., `TC-VIS-001.png`).
      - If a visual or functional failure is detected on a visual case, capture the failure state screenshot (e.g., `TC-VIS-001.png` or `TC-VIS-001-fail.png`) so the developer can immediately see the defect.
    - **When Only Console / Event / Non-Visual Output Matters (`Evidence Type: Console/Log`)**:
      - If the test case verifies a console message, event emission payload, or internal state where a screenshot adds no visual value, **do NOT take a screenshot**.
      - Instead, record the exact console message, event output, or returned DOM value directly in the report.
-5. **Cross-Browser Verification (Firefox & Native Safari, When Requested)**:
+6. **Cross-Browser Verification (Firefox & Native Safari, When Requested)**:
    - When cross-browser checks are requested (or for components using engine-sensitive CSS such as `backdrop-filter`, `position: sticky`, custom scrollbars, `:focus-visible`, or complex grid/flex layouts), verify the key `VIS`, `INT`, and `RSP` scenarios in **Firefox Headless** (Gecko via Puppeteer) and **Native Safari** (`safaridriver` for desktop `Safari.app`, or Mobile Safari in **Apple Xcode Simulator**), saving engine-specific screenshots (e.g., `TC-VIS-001-firefox.png`, `TC-VIS-001-safari.png`) if differences or failures are found.
 
 ---
@@ -322,8 +337,8 @@ You MUST treat `test-report.md` and `screenshots/` as a **living document**, nev
 ### 2. Mandatory Advisory Section: Performance, Speed, Architecture & UX Audit
 
 Every `test-report.md` MUST include a concise, high-signal numbered engineering & UX audit section (**Section 3: AI Audit & Recommendations**) evaluating the component and calling out concrete findings across:
-- **Pain Points / Test-Stand Isolation**: Any sluggish interactions, layout shifts (CLS), flickering transitions, clipped elements, brittle DOM structures, or demo-stand wrapper artifacts vs. real component defects.
-- **Performance & Speed Optimizations**: Rendering efficiency, DOM weight, CSS/compositor animation behavior, reactivity/caching, lazy rendering (`in-dom`), and Core Web Vitals (LCP, INP, CLS).
+- **Pain Points / Test-Stand Isolation**: Any sluggish interactions, layout shifts (CLS), flickering or jumping transitions, mid-flight teleports/dimension collapses, clipped elements, brittle DOM structures, or demo-stand wrapper artifacts vs. real component defects.
+- **Performance & Speed Optimizations**: Rendering efficiency, DOM weight, CSS/compositor animation behavior (`transform`/`opacity` vs layout-triggering properties), frame-by-frame motion smoothness under rapid interruptions, reactivity/caching, lazy rendering (`in-dom`), and Core Web Vitals (LCP, INP, CLS).
 - **UX / UI, Semantics & Accessibility**: Prop contract clarity, keyboard/focus flow, mobile ergonomics, and console/network cleanliness.
 
 ### 3. Mandatory `test-report.md` Structure & Exact Table Format (STRICT)

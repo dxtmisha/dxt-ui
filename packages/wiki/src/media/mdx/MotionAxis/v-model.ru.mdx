@@ -2,10 +2,11 @@ import { Source } from '@storybook/addon-docs/blocks';
 
 ## Управление состоянием через v-model
 
-Двусторонняя привязка выбранного слайда через `v-model:selected` (а также события синхронизации для `v-model:modelSelected`).
+Двусторонняя привязка выбранного слайда через `v-model:selected` или `v-model:modelSelected`. Если одновременно переданы оба свойства, приоритет имеет `modelSelected`.
 
 **Параметры:**
 - `selected: string | undefined` — идентификатор выбранного слайда
+- `modelSelected: string | undefined` — идентификатор выбранного слайда для двусторонней модели (имеет приоритет над `selected`)
 
 <Source
     code={`

@@ -30,7 +30,12 @@ export class MotionFlipItems {
    * Обновляет положения и размеры для всех дочерних элементов.
    */
   update(): void {
-    const rectangles = this.items.map(item => item.getRectangle())
+    if (this.items.length === 0) {
+      return
+    }
+
+    const origin = this.elementManager().getOrigin()
+    const rectangles = this.items.map(item => item.getRelativeRectangle(origin))
     this.items.forEach((item, index) => item.update(rectangles[index]))
   }
 
@@ -52,11 +57,13 @@ export class MotionFlipItems {
    */
   resetItem(event: TransitionEvent): boolean {
     if (event.propertyName === 'transform') {
-      return Boolean(
-        this.find(
-          (event.target as HTMLElement)?.parentElement
-        )?.reset()
-      )
+      const target = event.target
+
+      if (target && 'parentElement' in target) {
+        return Boolean(
+          this.find(target.parentElement as EventTarget | null)?.reset()
+        )
+      }
     }
 
     return false
@@ -71,10 +78,11 @@ export class MotionFlipItems {
     const element = this.elementManager().getElement()
 
     if (element) {
+      const origin = this.elementManager().getOrigin()
       const children = Array.from(element.children) as HTMLElement[]
 
       this.items = children.map(childElement => (
-        new MotionFlipItem(childElement, this.elementManager).initOriginalSize()
+        new MotionFlipItem(childElement, this.elementManager).initOriginalSize(origin)
       ))
     } else {
       this.items = []
@@ -87,17 +95,26 @@ export class MotionFlipItems {
    * Инициализирует и кэширует исходные размеры для всех существующих дочерних элементов.
    */
   initOriginalSize(): void {
-    this.items.forEach(item => item.initOriginalSize())
+    if (this.items.length === 0) {
+      return
+    }
+
+    const origin = this.elementManager().getOrigin()
+    this.items.forEach(item => item.initOriginalSize(origin))
   }
 
   /**
    * Finds a MotionFlipItem instance by target HTML element.
    *
    * Находит экземпляр MotionFlipItem по целевому HTML-элементу.
-   * @param element target HTML element / целевой HTML-элемент
+   * @param element target element / целевой элемент
    * @returns item instance or undefined / экземпляр элемента или undefined
    */
-  protected find(element?: HTMLElement | null): MotionFlipItem | undefined {
+  protected find(element?: EventTarget | null): MotionFlipItem | undefined {
+    if (!element) {
+      return undefined
+    }
+
     return this.items.find(item => item.isElement(element))
   }
 }

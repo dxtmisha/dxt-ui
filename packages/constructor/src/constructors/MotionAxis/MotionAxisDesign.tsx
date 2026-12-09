@@ -8,8 +8,6 @@ import {
 } from '@dxtmisha/functional'
 
 import { MotionAxis } from './MotionAxis'
-import type { MotionAxisPrevious } from './MotionAxisPrevious'
-import type { MotionAxisStatus } from './MotionAxisStatus'
 
 import type { MotionAxisClassStatus } from './basicTypes'
 import type { MotionAxisPropsBasic } from './props'
@@ -50,6 +48,9 @@ export class MotionAxisDesign<
   /** Controller instance managing core business logic / Экземпляр контроллера, управляющий основной бизнес-логикой */
   protected readonly item: MotionAxis
 
+  /** Cached static slide CSS class names by transition state / Кэшированные статические имена CSS-классов слайда по состоянию перехода */
+  protected readonly slideClasses: MotionAxisClassStatus
+
   /**
    * Constructor
    *
@@ -79,12 +80,19 @@ export class MotionAxisDesign<
       this.slots,
       this.emits
     )
+
+    this.slideClasses = {
+      main: this.naming.getSubClass('slide'),
+      previous: this.naming.getSubClass('slide--previous'),
+      preparation: this.naming.getSubClass('slide--preparation'),
+      active: this.naming.getSubClass('slide--active')
+    }
   }
 
   /**
-   * Rendering active and transition slides.
+   * Rendering active and transition slides without eagerly instantiating transition helpers.
    *
-   * Рендеринг активных и переходных слайдов.
+   * Рендеринг активных и переходных слайдов без преждевременного создания помощников перехода.
    * @returns array of slide VNodes / массив VNode слайдов
    */
   readonly renderSlides = (): VNode[] => {
@@ -92,17 +100,15 @@ export class MotionAxisDesign<
 
     if (this.slots) {
       let classStatus: MotionAxisClassStatus | undefined
-      let previous: MotionAxisPrevious | undefined
-      let status: MotionAxisStatus | undefined
 
       forOwn(this.slots, (slot, key) => {
         if (
           isFunction(slot)
           && this.item.isInDom(key)
         ) {
-          classStatus ??= this.item.i('element').getClassStatus()
-          previous ??= this.item.i('previous')
-          status ??= this.item.i('status')
+          classStatus ??= this.item.hasInstance('element')
+            ? this.item.i('element').getClassStatus()
+            : this.slideClasses
 
           children.push(h(
             'div',
@@ -110,9 +116,9 @@ export class MotionAxisDesign<
               key,
               'class': {
                 [classStatus.main]: true,
-                [classStatus.previous]: previous.is(key),
-                [classStatus.preparation]: status.isPreparation(key),
-                [classStatus.active]: status.isActive(key)
+                [classStatus.previous]: this.item.isSlidePrevious(key),
+                [classStatus.preparation]: this.item.isSlidePreparation(key),
+                [classStatus.active]: this.item.isSlideActive(key)
               },
               'data-key': key
             },
@@ -143,25 +149,23 @@ export class MotionAxisDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
+   * Initialization of all the necessary properties for work with lazy navigation delegation.
    *
-   * Инициализация всех необходимых свойств для работы.
+   * Инициализация всех необходимых свойств для работы с ленивым делегированием навигации.
    * @returns exposed API map / экспортируемая карта API
    */
   protected initExpose(): EXPOSE {
-    const go = this.item.i('go')
-
     return {
-      next: go.next,
-      back: go.back,
-      to: go.to,
+      next: () => this.item.i('go').next(),
+      back: () => this.item.i('go').back(),
+      to: selected => this.item.i('go').to(selected),
 
-      top: go.top,
-      right: go.right,
-      bottom: go.bottom,
-      left: go.left,
-      down: go.down,
-      up: go.up
+      top: selected => this.item.i('go').top(selected),
+      right: selected => this.item.i('go').right(selected),
+      bottom: selected => this.item.i('go').bottom(selected),
+      left: selected => this.item.i('go').left(selected),
+      down: selected => this.item.i('go').down(selected),
+      up: selected => this.item.i('go').up(selected)
     } as EXPOSE
   }
 

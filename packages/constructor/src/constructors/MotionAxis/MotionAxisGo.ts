@@ -47,7 +47,7 @@ export class MotionAxisGo extends DesignLifecycleAbstract {
    * Явно устанавливает активную ось перехода.
    * @param axis axis name / название оси
    */
-  readonly setAxis = (axis: MotionAxisProps['axis']): void => {
+  readonly setAxis = (axis?: MotionAxisProps['axis']): void => {
     this.axis.value = axis
   }
 
@@ -57,7 +57,7 @@ export class MotionAxisGo extends DesignLifecycleAbstract {
    * Явно устанавливает активное направление перехода.
    * @param direction direction name / название направления
    */
-  readonly setDirection = (direction: MotionAxisProps['direction']): void => {
+  readonly setDirection = (direction?: MotionAxisProps['direction']): void => {
     this.direction.value = direction
   }
 
@@ -174,16 +174,19 @@ export class MotionAxisGo extends DesignLifecycleAbstract {
    */
   readonly to = (selected: MotionAxisSelectedValue): void => {
     const slides = this.slides()
-    const status = this.status()
-    const active = slides.findIndex()
     const to = slides.findIndex(selected)
 
-    if (
-      to === -1
-      || to === active
-    ) {
+    if (to === -1) {
       return
     }
+
+    const active = slides.findIndex()
+
+    if (to === active) {
+      return
+    }
+
+    const status = this.status()
 
     if (active === -1) {
       status.setFlash(selected)

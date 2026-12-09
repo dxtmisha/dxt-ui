@@ -1,11 +1,16 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, afterEach } from 'vitest'
-import type { MotionFlipElement } from '../MotionFlipElement'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { ref } from 'vue'
+import { DesignName } from '@dxtmisha/functional'
+
+import type { MotionFlipElementSizeRect } from '../basicTypes'
+import { MotionFlipElement } from '../MotionFlipElement'
 import { MotionFlipItem } from '../MotionFlipItem'
 
-const createMockElementManager = (className = 'd1-motion-flip'): MotionFlipElement => ({
-  getClassName: () => className
-} as unknown as MotionFlipElement)
+const createElementManager = (name = 'd1.motionFlip'): MotionFlipElement => {
+  const hostElement = ref<HTMLElement | undefined>(document.createElement('div'))
+  return new MotionFlipElement(hostElement, new DesignName(name))
+}
 
 const createRect = (top: number, left: number, width: number, height: number): DOMRect => ({
   top,
@@ -24,98 +29,254 @@ describe('MotionFlipItem', () => {
     vi.restoreAllMocks()
   })
 
-  describe('Lazy dependency access and identity matching', () => {
-    it('should not invoke elementManager getter during construction', () => {
+  describe('Standard functional requirements (Happy path & Lifecycle)', () => {
+    it('should lazily resolve elementManager only when needed and accept pre-calculated origin without extra lookups', () => {
       const element = document.createElement('div')
-      const managerGetter = vi.fn(() => createMockElementManager())
+      vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(createRect(10, 20, 100, 50))
 
-      new MotionFlipItem(element, managerGetter)
+      const manager = createElementManager()
+      const managerGetter = vi.fn(() => manager)
+      const item = new MotionFlipItem(element, managerGetter)
 
       expect(managerGetter).not.toHaveBeenCalled()
+
+      item.isElement(element)
+      item.getRectangle()
+      item.update()
+      item.initOriginalSize({ top: 0, left: 0 })
+      expect(managerGetter).not.toHaveBeenCalled()
+
+      item.update({ top: 30, left: 40, width: 120, height: 60 })
+      expect(managerGetter).toHaveBeenCalledTimes(1)
+
+      item.reset()
+      expect(managerGetter).toHaveBeenCalledTimes(2)
     })
 
-    it('should match only the exact wrapped HTML element in isElement', () => {
+    it('should match only the exact wrapped HTML element across HTMLElement, EventTarget, null, and undefined', () => {
       const element = document.createElement('div')
-      const other = document.createElement('div')
-      const item = new MotionFlipItem(element, () => createMockElementManager())
+      const otherElement = document.createElement('div')
+      const eventTarget = new EventTarget()
+      const item = new MotionFlipItem(element, () => createElementManager())
 
       expect(item.isElement(element)).toBe(true)
-      expect(item.isElement(other)).toBe(false)
+      expect(item.isElement(otherElement)).toBe(false)
+      expect(item.isElement(eventTarget)).toBe(false)
+      expect(item.isElement(document)).toBe(false)
       expect(item.isElement(null)).toBe(false)
       expect(item.isElement(undefined)).toBe(false)
     })
-  })
 
-  describe('Rectangle measurement, CSS variables, and reset', () => {
-    it('should skip CSS updates if update is called before initOriginalSize', () => {
+    it('should return current bounding rectangle from getRectangle', () => {
       const element = document.createElement('div')
-      const item = new MotionFlipItem(element, () => createMockElementManager())
+      const expectedRect = createRect(12, 34, 250, 90)
+      const getRectSpy = vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(expectedRect)
+      const item = new MotionFlipItem(element, () => createElementManager())
 
-      const result = item.update()
-
-      expect(result).toBe(item)
-      expect(element.classList.contains('d1-motion-flip__item')).toBe(false)
-      expect(element.style.getPropertyValue('--d1-motion-flip-sys-top')).toBe('')
+      expect(item.getRectangle()).toBe(expectedRect)
+      expect(getRectSpy).toHaveBeenCalledTimes(1)
     })
 
-    it('should calculate delta coordinates including zero and negative values and apply item class', () => {
+    it('should execute full initOriginalSize -> update -> reset lifecycle while preserving unrelated styles and classes', () => {
       const element = document.createElement('div')
+      element.classList.add('card-item', 'is-visible')
+      element.style.setProperty('opacity', '0.9')
+      element.style.setProperty('--custom-token', '42')
+
       const getRectSpy = vi.spyOn(element, 'getBoundingClientRect')
         .mockReturnValueOnce(createRect(100, 50, 200, 80))
-        .mockReturnValueOnce(createRect(100, 90, 0, 120))
+        .mockReturnValueOnce(createRect(140, 20, 180, 120))
 
-      const item = new MotionFlipItem(element, () => createMockElementManager())
+      const item = new MotionFlipItem(element, () => createElementManager())
 
       expect(item.initOriginalSize()).toBe(item)
       expect(item.update()).toBe(item)
 
       expect(getRectSpy).toHaveBeenCalledTimes(2)
-      expect(element.style.getPropertyValue('--d1-motion-flip-sys-top')).toBe('0px')
-      expect(element.style.getPropertyValue('--d1-motion-flip-sys-left')).toBe('-40px')
-      expect(element.style.getPropertyValue('--d1-motion-flip-sys-width')).toBe('0px')
-      expect(element.style.getPropertyValue('--d1-motion-flip-sys-width-to')).toBe('200px')
-      expect(element.style.getPropertyValue('--d1-motion-flip-sys-height')).toBe('120px')
-      expect(element.style.getPropertyValue('--d1-motion-flip-sys-height-to')).toBe('80px')
-      expect(element.classList.contains('d1-motion-flip__item')).toBe(true)
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-top')).toBe('-40px')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-left')).toBe('30px')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-width')).toBe('180px')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-width-to')).toBe('200px')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-height')).toBe('120px')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-height-to')).toBe('80px')
+      expect(element.classList.contains('d1-motionFlip__item')).toBe(true)
+
+      expect(item.reset()).toBe(item)
+
+      expect(element.classList.contains('d1-motionFlip__item')).toBe(false)
+      expect(element.classList.contains('card-item')).toBe(true)
+      expect(element.classList.contains('is-visible')).toBe(true)
+      expect(element.style.getPropertyValue('opacity')).toBe('0.9')
+      expect(element.style.getPropertyValue('--custom-token')).toBe('42')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-top')).toBe('')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-left')).toBe('')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-width')).toBe('')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-width-to')).toBe('')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-height')).toBe('')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-height-to')).toBe('')
     })
 
-    it('should use pre-calculated currentRectangle when passed to update without re-reading DOM', () => {
+    it('should accept pre-calculated DOMRect or MotionFlipElementSizeRect in update without re-reading DOM', () => {
       const element = document.createElement('div')
       const getRectSpy = vi.spyOn(element, 'getBoundingClientRect')
         .mockReturnValueOnce(createRect(10, 20, 100, 50))
 
-      const item = new MotionFlipItem(element, () => createMockElementManager('flip'))
+      const item = new MotionFlipItem(element, () => createElementManager('custom.flip'))
       item.initOriginalSize()
 
-      const preCalculated = createRect(30, 5, 150, 75)
-      item.update(preCalculated)
+      const lightweightRect: MotionFlipElementSizeRect = {
+        top: 30,
+        left: 5,
+        width: 150,
+        height: 75
+      }
+      item.update(lightweightRect)
 
       expect(getRectSpy).toHaveBeenCalledTimes(1)
-      expect(element.style.getPropertyValue('--flip-sys-top')).toBe('-20px')
-      expect(element.style.getPropertyValue('--flip-sys-left')).toBe('15px')
-      expect(element.style.getPropertyValue('--flip-sys-width')).toBe('150px')
-      expect(element.style.getPropertyValue('--flip-sys-width-to')).toBe('100px')
-      expect(element.style.getPropertyValue('--flip-sys-height')).toBe('75px')
-      expect(element.style.getPropertyValue('--flip-sys-height-to')).toBe('50px')
-      expect(element.classList.contains('flip__item')).toBe(true)
+      expect(element.style.getPropertyValue('--custom-flip-sys-top')).toBe('-20px')
+      expect(element.style.getPropertyValue('--custom-flip-sys-left')).toBe('15px')
+      expect(element.style.getPropertyValue('--custom-flip-sys-width')).toBe('150px')
+      expect(element.style.getPropertyValue('--custom-flip-sys-width-to')).toBe('100px')
+      expect(element.style.getPropertyValue('--custom-flip-sys-height')).toBe('75px')
+      expect(element.style.getPropertyValue('--custom-flip-sys-height-to')).toBe('50px')
+      expect(element.classList.contains('custom-flip__item')).toBe(true)
+
+      item.update(createRect(10, 20, 100, 50))
+      expect(getRectSpy).toHaveBeenCalledTimes(1)
+      expect(element.style.getPropertyValue('--custom-flip-sys-top')).toBe('0px')
+      expect(element.style.getPropertyValue('--custom-flip-sys-left')).toBe('0px')
     })
 
-    it('should remove all system CSS properties and item class on reset', () => {
+    it('should preserve exact method return types', () => {
       const element = document.createElement('div')
-      vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(createRect(10, 20, 100, 50))
+      const item = new MotionFlipItem(element, () => createElementManager())
 
-      const item = new MotionFlipItem(element, () => createMockElementManager())
-      item.initOriginalSize().update(createRect(40, 60, 120, 80))
+      expectTypeOf(item.isElement(element)).toEqualTypeOf<boolean>()
+      expectTypeOf(item.getRectangle()).toEqualTypeOf<DOMRect>()
+      expectTypeOf(item.getRelativeRectangle()).toEqualTypeOf<MotionFlipElementSizeRect>()
+      expectTypeOf(item.update()).toEqualTypeOf<MotionFlipItem>()
+      expectTypeOf(item.reset()).toEqualTypeOf<MotionFlipItem>()
+      expectTypeOf(item.initOriginalSize()).toEqualTypeOf<MotionFlipItem>()
+    })
+
+    it('should remain invariant to page, ancestor, and container scrolling between initOriginalSize and update', () => {
+      const container = document.createElement('div')
+      const element = document.createElement('div')
+      container.append(element)
+
+      let scrollY = 0
+      let containerScrollTop = 0
+      let itemLayoutTop = 0
+
+      vi.spyOn(container, 'getBoundingClientRect').mockImplementation(() => createRect(1200 - scrollY, 40, 400, 300))
+      Object.defineProperty(container, 'scrollTop', {
+        get: () => containerScrollTop,
+        configurable: true
+      })
+      vi.spyOn(element, 'getBoundingClientRect').mockImplementation(() => (
+        createRect(1200 - scrollY - containerScrollTop + itemLayoutTop, 40, 120, 50)
+      ))
+
+      const manager = new MotionFlipElement(ref<HTMLElement | undefined>(container), new DesignName('d1.motionFlip'))
+      const item = new MotionFlipItem(element, () => manager)
+
+      item.initOriginalSize()
+
+      // Simulate scrolling page down 1500px AND container scrolling down 200px while item moves down 60px
+      scrollY = 1500
+      containerScrollTop = 200
+      itemLayoutTop = 60
+
+      item.update()
+
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-top')).toBe('-60px')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-left')).toBe('0px')
+    })
+  })
+
+  describe('Boundary values, zero/negative/subpixel coordinates, and idempotency', () => {
+    it('should safely no-op update when called before initOriginalSize', () => {
+      const element = document.createElement('div')
+      const getRectSpy = vi.spyOn(element, 'getBoundingClientRect')
+      const item = new MotionFlipItem(element, () => createElementManager())
+
+      expect(item.update()).toBe(item)
+      expect(getRectSpy).not.toHaveBeenCalled()
+      expect(element.classList.contains('d1-motionFlip__item')).toBe(false)
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-top')).toBe('')
+    })
+
+    it('should handle zero, negative, and subpixel floating-point coordinates without falsy traps', () => {
+      const element = document.createElement('div')
+      vi.spyOn(element, 'getBoundingClientRect')
+        .mockReturnValueOnce(createRect(0, 10.5, 0, 80.25))
+        .mockReturnValueOnce(createRect(0, 25.25, 0, 0))
+
+      const item = new MotionFlipItem(element, () => createElementManager())
+      item.initOriginalSize().update()
+
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-top')).toBe('0px')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-left')).toBe('-14.75px')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-width')).toBe('0px')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-width-to')).toBe('0px')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-height')).toBe('0px')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-height-to')).toBe('80.25px')
+      expect(element.classList.contains('d1-motionFlip__item')).toBe(true)
+    })
+
+    it('should snapshot original rectangle values by copy and support re-initialization', () => {
+      const element = document.createElement('div')
+      const mutableRect = createRect(10, 20, 100, 50)
+      const getRectSpy = vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(mutableRect)
+
+      const item = new MotionFlipItem(element, () => createElementManager())
+      item.initOriginalSize()
+
+      // Mutate the original DOMRect object returned earlier to verify defensive value copy
+      ;(mutableRect as { top: number }).top = 999
+      item.update({ top: 10, left: 20, width: 100, height: 50 })
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-top')).toBe('0px')
+
+      getRectSpy.mockReturnValueOnce(createRect(200, 300, 400, 150))
+      item.initOriginalSize()
+      item.update({ top: 150, left: 250, width: 400, height: 150 })
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-top')).toBe('50px')
+      expect(element.style.getPropertyValue('--d1-motionFlip-sys-left')).toBe('50px')
+    })
+
+    it('should be idempotent on repeated reset calls including before initialization', () => {
+      const element = document.createElement('div')
+      const item = new MotionFlipItem(element, () => createElementManager())
 
       expect(item.reset()).toBe(item)
+      expect(item.reset()).toBe(item)
+      expect(element.classList.length).toBe(0)
+    })
+  })
 
-      expect(element.classList.contains('d1-motion-flip__item')).toBe(false)
-      expect(element.style.getPropertyValue('--d1-motion-flip-sys-top')).toBe('')
-      expect(element.style.getPropertyValue('--d1-motion-flip-sys-left')).toBe('')
-      expect(element.style.getPropertyValue('--d1-motion-flip-sys-width')).toBe('')
-      expect(element.style.getPropertyValue('--d1-motion-flip-sys-width-to')).toBe('')
-      expect(element.style.getPropertyValue('--d1-motion-flip-sys-height')).toBe('')
-      expect(element.style.getPropertyValue('--d1-motion-flip-sys-height-to')).toBe('')
+  describe('Instance isolation', () => {
+    it('should isolate rectangles, styles, and classes between independent item instances', () => {
+      const elementA = document.createElement('div')
+      const elementB = document.createElement('div')
+
+      vi.spyOn(elementA, 'getBoundingClientRect').mockReturnValue(createRect(0, 0, 100, 40))
+      vi.spyOn(elementB, 'getBoundingClientRect').mockReturnValue(createRect(50, 60, 200, 80))
+
+      const itemA = new MotionFlipItem(elementA, () => createElementManager('d1.motionFlip'))
+      const itemB = new MotionFlipItem(elementB, () => createElementManager('d2.gridFlip'))
+
+      itemA.initOriginalSize().update({ top: 20, left: 10, width: 120, height: 40 })
+      itemB.initOriginalSize().update({ top: 10, left: 30, width: 180, height: 90 })
+
+      expect(elementA.style.getPropertyValue('--d1-motionFlip-sys-top')).toBe('-20px')
+      expect(elementA.classList.contains('d1-motionFlip__item')).toBe(true)
+      expect(elementB.style.getPropertyValue('--d2-gridFlip-sys-top')).toBe('40px')
+      expect(elementB.classList.contains('d2-gridFlip__item')).toBe(true)
+
+      itemA.reset()
+      expect(elementA.classList.contains('d1-motionFlip__item')).toBe(false)
+      expect(elementB.classList.contains('d2-gridFlip__item')).toBe(true)
+      expect(elementB.style.getPropertyValue('--d2-gridFlip-sys-top')).toBe('40px')
     })
   })
 })

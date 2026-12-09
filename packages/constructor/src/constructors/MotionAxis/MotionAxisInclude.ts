@@ -71,9 +71,14 @@ export class MotionAxisInclude<
     super(props, naming, components, extra, index)
   }
 
-  /** Selected element / Выбранный элемент */
+  /**
+   * Returns the currently selected element identifier from explicit override or props.
+   *
+   * Возвращает текущий идентификатор выбранного элемента из явного переопределения или свойств.
+   * @returns selected element identifier / идентификатор выбранного элемента
+   */
   get selectedItem(): MotionAxisSelectedValue {
-    if (this.selected) {
+    if (this.selected !== undefined) {
       return executeFunctionRef(this.selected)
     }
 
@@ -120,11 +125,15 @@ export class MotionAxisInclude<
    * @returns resolved bindings / разрешенные привязки
    */
   protected override toBinds(): Partial<ConstrBind<PropsExtra>> {
-    return mergeProps(
-      super.toBinds(),
-      {
-        onMotionAxis: this.onMotionAxis
-      }
-    ) as Partial<ConstrBind<PropsExtra>>
+    if (this.emits) {
+      return mergeProps(
+        super.toBinds(),
+        {
+          onMotionAxis: this.onMotionAxis
+        }
+      ) as Partial<ConstrBind<PropsExtra>>
+    }
+
+    return super.toBinds()
   }
 }

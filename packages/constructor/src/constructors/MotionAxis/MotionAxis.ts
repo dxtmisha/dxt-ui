@@ -1,7 +1,8 @@
-import { getCurrentInstance, onUpdated, type Ref, watch, type WatchStopHandle } from 'vue'
+import { getCurrentInstance, onUpdated, type Ref, ref, watch, type WatchStopHandle } from 'vue'
 import {
   type ConstrClassObject,
   type ConstrEmit,
+  type ConstrInstance,
   type ConstrItems,
   type DesignComp,
   DesignLogicAbstract,
@@ -18,6 +19,7 @@ import { MotionAxisSlides } from './MotionAxisSlides'
 import { MotionAxisStatus } from './MotionAxisStatus'
 import { MotionAxisStyles } from './MotionAxisStyles'
 
+import type { MotionAxisSelectedValue } from './basicTypes'
 import type { MotionAxisComponents, MotionAxisEmits, MotionAxisSlots } from './types'
 import type { MotionAxisProps } from './props'
 
@@ -28,7 +30,7 @@ export type MotionAxisConstructors = {
   /** Axis movement and navigation constructor / Конструктор перемещения по осям и навигации */
   go: typeof MotionAxisGo
   /** Model synchronization constructor / Конструктор синхронизации модели */
-  model: typeof ModelInclude
+  model: typeof ModelInclude<MotionAxisSelectedValue>
   /** Previous slide tracker constructor / Конструктор отслеживания предыдущего слайда */
   previous: typeof MotionAxisPrevious
   /** Selected slide state constructor / Конструктор состояния выбранного слайда */
@@ -43,10 +45,10 @@ export type MotionAxisConstructors = {
 
 /**
  * Controller class for managing axis-based transition animations (MotionAxis).
- * It orchestrates DOM elements, slides, selection state, and style updates.
+ * It orchestrates DOM elements, slides, selection state, and style updates lazily on demand.
  *
  * Класс-контроллер для управления анимациями перехода по осям (MotionAxis).
- * Управляет DOM-элементами, слайдами, состоянием выбора и обновлением стилей.
+ * Лениво координирует DOM-элементы, слайды, состояние выбора и обновление стилей по мере необходимости.
  */
 export class MotionAxis extends DesignLogicAbstract<
   HTMLDivElement,
@@ -77,11 +79,11 @@ export class MotionAxis extends DesignLogicAbstract<
       ]
     },
     model: {
-      item: ModelInclude,
+      item: ModelInclude<MotionAxisSelectedValue>,
+      canCreate: () => Boolean(this.emits),
       parameters: () => [
         'selected',
-        this.emits,
-        this.i('selected').item
+        this.emits
       ]
     },
     previous: {
@@ -93,7 +95,8 @@ export class MotionAxis extends DesignLogicAbstract<
     selected: {
       item: MotionAxisSelected,
       parameters: () => [
-        this.props
+        this.props,
+        () => this.callInstance('model', item => item)
       ]
     },
     slides: {
@@ -155,8 +158,6 @@ export class MotionAxis extends DesignLogicAbstract<
       constructors
     )
 
-    this.i('model')
-
     if (getCurrentInstance()) {
       onUpdated(() => {
         if (this.hasInstance('slides')) {
@@ -166,36 +167,46 @@ export class MotionAxis extends DesignLogicAbstract<
     }
   }
 
+  /** Reactive version incremented whenever a lazy dependency is instantiated / Реактивная версия, увеличиваемая при создании ленивой зависимости */
+  protected readonly instanceVersion = ref(0)
+
   /**
-   * Returns a list of available CSS classes based on the motion configuration.
+   * Returns a list of available CSS classes based on the motion configuration without eagerly instantiating helpers.
    *
-   * Возвращает список доступных CSS-классов на основе конфигурации движения.
+   * Возвращает список доступных CSS-классов на основе конфигурации движения без преждевременного создания помощников.
    * @returns map of class names to boolean activation / карта имён классов и булевых значений активации
    */
   get classes(): ConstrClassObject {
-    const go = this.i('go')
+    void this.instanceVersion.value
+
+    const go = this.hasInstance('go') ? this.i('go') : undefined
+    const axis = go ? go.axis.value : this.props.axis
+    const direction = go ? go.direction.value : this.props.direction
+    const element = Boolean(this.props.animationHeight) && this.hasInstance('element')
+      ? this.i('element')
+      : undefined
 
     return {
-      [this.naming.getStatusClass('axis', go.axis.value)]: Boolean(go.axis.value),
-      [this.naming.getStatusClass('direction', go.direction.value)]: Boolean(go.direction.value),
-      [this.naming.getStatusClass('start')]: Boolean(this.props.animationHeight) && this.i('element').getStart(),
-      [this.naming.getStatusClass('move')]: Boolean(this.props.animationHeight) && this.i('element').getMove()
+      [this.naming.getStatusClass('axis', axis)]: Boolean(axis),
+      [this.naming.getStatusClass('direction', direction)]: Boolean(direction),
+      [this.naming.getStatusClass('start')]: Boolean(element?.getStart()),
+      [this.naming.getStatusClass('move')]: Boolean(element?.getMove())
     }
   }
 
   /**
-   * Checking the element for inclusion in the DOM by key.
+   * Checking the element for inclusion in the DOM by key without eagerly instantiating transition helpers.
    *
-   * Проверка элемента на включение в DOM по ключу.
+   * Проверка элемента на включение в DOM по ключу без преждевременного создания помощников перехода.
    * @param key element key / ключ элемента
    * @returns true if the element is included in the DOM / true если элемент включен в DOM
    */
   isInDom(key: string): boolean {
     return Boolean(this.props.inDom)
       || this.isInDomSlide(key)
-      || this.i('previous').is(key)
-      || this.i('status').isPreparation(key)
-      || this.i('status').isActive(key)
+      || this.isSlidePrevious(key)
+      || this.isSlidePreparation(key)
+      || this.isSlideActive(key)
   }
 
   /**
@@ -206,19 +217,108 @@ export class MotionAxis extends DesignLogicAbstract<
    * @returns true if the element is included in the DOM / true если элемент включен в DOM
    */
   isInDomSlide(key: string): boolean {
-    return Boolean(
-      this.props.inDomSlide
-      && this.props.inDomSlide.indexOf(key) !== -1
-    )
+    return Boolean(this.props.inDomSlide?.includes(key))
+  }
+
+  /**
+   * Checks whether the given slide key is currently active without eagerly creating status.
+   *
+   * Проверяет, активен ли указанный ключ слайда, без преждевременного создания статуса.
+   * @param key slide key / ключ слайда
+   * @returns true if slide is active / true если слайд активен
+   */
+  isSlideActive(key: string): boolean {
+    void this.instanceVersion.value
+
+    if (this.hasInstance('status')) {
+      return this.i('status').isActive(key)
+    }
+
+    return this.getPropsSelected() === key
+  }
+
+  /**
+   * Checks whether the given slide key is in preparation state without eagerly creating status.
+   *
+   * Проверяет, находится ли указанный ключ слайда в состоянии подготовки, без преждевременного создания статуса.
+   * @param key slide key / ключ слайда
+   * @returns true if slide is in preparation / true если слайд готовится
+   */
+  isSlidePreparation(key: string): boolean {
+    void this.instanceVersion.value
+
+    return this.hasInstance('status')
+      && this.i('status').isPreparation(key)
+  }
+
+  /**
+   * Checks whether the given slide key is the outgoing previous slide without eagerly creating previous.
+   *
+   * Проверяет, является ли указанный ключ слайда уходящим предыдущим слайдом, без преждевременного создания previous.
+   * @param key slide key / ключ слайда
+   * @returns true if slide is previous / true если слайд предыдущий
+   */
+  isSlidePrevious(key: string): boolean {
+    void this.instanceVersion.value
+
+    return this.hasInstance('previous')
+      && this.i('previous').is(key)
+  }
+
+  /**
+   * Returns a cached dependency or creates it lazily and notifies reactive readers on first creation.
+   *
+   * Возвращает кэшированную зависимость или создаёт её лениво и уведомляет реактивных подписчиков при первом создании.
+   * @param name string key of a dependency constructor / строковый ключ конструктора зависимости
+   * @returns cached or newly created dependency instance / кэшированный либо созданный экземпляр зависимости
+   */
+  override getInstance<K extends keyof MotionAxisConstructors & string>(
+    name: K
+  ): ConstrInstance<MotionAxisConstructors, K> {
+    const hadInstance = this.hasInstance(name)
+    const instance = super.getInstance(name)
+
+    if (
+      !hadInstance
+      && this.hasInstance(name)
+    ) {
+      this.instanceVersion.value++
+    }
+
+    return instance
+  }
+
+  /**
+   * Resolves the current external selected slide value from props (`modelSelected ?? selected`).
+   *
+   * Определяет текущее внешнее выбранное значение слайда из свойств (`modelSelected ?? selected`).
+   * @returns resolved slide identifier / итоговый идентификатор слайда
+   */
+  protected getPropsSelected(): MotionAxisSelectedValue {
+    return this.props.modelSelected ?? this.props.selected
   }
 
   /**
    * Updating data based on its status.
    *
    * Обновление данных по его статусу.
+   * @param selected incoming selected slide identifier / входящий идентификатор выбранного слайда
+   * @param previousSelected previous prop value before update / предыдущее значение свойства до обновления
    */
-  protected readonly updateSelected = (): void => {
-    const selected = this.props.selected
+  protected readonly updateSelected = (
+    selected: MotionAxisSelectedValue = this.getPropsSelected(),
+    previousSelected?: MotionAxisSelectedValue
+  ): void => {
+    if (
+      !this.hasInstance('selected')
+      && previousSelected !== selected
+    ) {
+      this.i('selected').item.value = previousSelected
+
+      if (!this.hasInstance('status')) {
+        this.i('status').active.value = previousSelected
+      }
+    }
 
     if (
       !this.i('selected').is(selected)
@@ -233,14 +333,23 @@ export class MotionAxis extends DesignLogicAbstract<
   }
 
   /**
-   * Synchronizes selected state on mount and starts watching prop changes.
+   * Starts watching selected and modelSelected prop changes on mount.
    *
-   * Синхронизирует выбранное состояние при монтировании и запускает отслеживание изменений свойств.
+   * Запускает отслеживание изменений свойств selected и modelSelected при монтировании.
    */
   protected override readonly onMounted = (): void => {
     this.onUnmounted()
-    this.updateSelected()
-    this.watchStop = watch(() => this.props.selected, this.updateSelected)
+
+    if (this.hasInstance('selected')) {
+      this.updateSelected()
+    }
+
+    this.watchStop = watch(
+      () => this.getPropsSelected(),
+      (value, oldValue) => {
+        this.updateSelected(value, oldValue)
+      }
+    )
   }
 
   /**

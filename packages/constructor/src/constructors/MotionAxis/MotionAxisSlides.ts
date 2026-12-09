@@ -1,6 +1,7 @@
 // ai-none
 
 import { type Ref, ref } from 'vue'
+import { isFunction } from '@dxtmisha/functional'
 
 import type { MotionAxisStatus } from './MotionAxisStatus'
 
@@ -45,12 +46,17 @@ export class MotionAxisSlides {
   /**
    * Returns the slide key adjacent to current active slide by step offset.
    *
-   * Возвращает выбранный слайд.
+   * Возвращает ключ слайда, смещённый относительно текущего активного на указанный шаг.
    * @param step change step number / номер шага изменения
    * @returns slide key or undefined / ключ слайда или undefined
    */
   getByIndex(step: number): string | undefined {
-    const slides = this.item.value ?? []
+    const slides = this.item.value
+
+    if (slides.length === 0) {
+      return undefined
+    }
+
     const selected = this.findIndex()
 
     if (selected === -1) {
@@ -71,23 +77,25 @@ export class MotionAxisSlides {
   }
 
   /**
-   * Manually adds a slide key to the list.
+   * Manually adds a unique slide key to the list.
    *
-   * Вручную добавляет ключ слайда в список.
+   * Вручную добавляет уникальный ключ слайда в список.
    * @param key slide key / ключ слайда
    */
   add(key: string): void {
-    this.item.value.push(key)
+    if (!this.item.value.includes(key)) {
+      this.item.value.push(key)
+    }
   }
 
   /**
-   * Updates slide list keys automatically based on current slots.
+   * Updates slide list keys automatically based on current functional slots.
    *
-   * Автоматически обновляет ключи списка слайдов на основе текущих слотов.
+   * Автоматически обновляет ключи списка слайдов на основе текущих функциональных слотов.
    */
   readonly update = (): void => {
     if (this.slots) {
-      this.item.value = Object.keys(this.slots)
+      this.item.value = Object.keys(this.slots).filter(key => isFunction(this.slots?.[key]))
     } else {
       this.item.value = []
     }
@@ -104,14 +112,22 @@ export class MotionAxisSlides {
 
   /**
    * Finds index of a slide key in the slide key list.
+   * Uses the current active slide from status when called with no arguments.
    *
    * Находит индекс ключа слайда в списке ключей слайдов.
+   * При вызове без аргументов использует текущий активный слайд из статуса.
    * @param selected selected item key / ключ выбранного элемента
    * @returns slide index or -1 if not found / индекс слайда или -1, если не найден
    */
   findIndex(
-    selected: MotionAxisSelectedValue = this.status().get()
+    selected?: MotionAxisSelectedValue
   ): number {
-    return this.item.value.findIndex(item => item === selected)
+    const value = arguments.length > 0 ? selected : this.status().get()
+
+    if (value === undefined) {
+      return -1
+    }
+
+    return this.item.value.indexOf(value)
   }
 }

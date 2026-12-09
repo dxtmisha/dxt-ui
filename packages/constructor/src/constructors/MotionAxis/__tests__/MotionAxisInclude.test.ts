@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick, reactive, ref } from 'vue'
 import { DesignComponents, DesignName } from '@dxtmisha/functional'
 
@@ -8,7 +8,8 @@ import { MotionAxisInclude } from '../MotionAxisInclude'
 import type {
   MotionAxisComponentInclude,
   MotionAxisEmitOptions,
-  MotionAxisPropsInclude
+  MotionAxisPropsInclude,
+  MotionAxisSelectedValue
 } from '../basicTypes'
 
 const mountedCleanups: Array<() => void> = []
@@ -49,6 +50,79 @@ describe('MotionAxisInclude', () => {
 
     const emptyInclude = new MotionAxisInclude(undefined, naming)
     expect(emptyInclude.selectedItem).toBeUndefined()
+    expectTypeOf(emptyInclude.selectedItem).toEqualTypeOf<MotionAxisSelectedValue>()
+  })
+
+  it('should respect falsy empty string and getter function in explicit selected override', () => {
+    const naming = new DesignName('d1.tabs')
+
+    const emptyStringOverride = new MotionAxisInclude(
+      { selected: 'fallback-tab' },
+      naming,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      ''
+    )
+    expect(emptyStringOverride.selectedItem).toBe('')
+
+    let dynamicSelected: MotionAxisSelectedValue = 'slide-a'
+    const getterOverride = new MotionAxisInclude(
+      { selected: 'fallback-tab' },
+      naming,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      () => dynamicSelected
+    )
+    expect(getterOverride.selectedItem).toBe('slide-a')
+
+    dynamicSelected = ''
+    expect(getterOverride.selectedItem).toBe('')
+
+    dynamicSelected = undefined
+    expect(getterOverride.selectedItem).toBeUndefined()
+  })
+
+  it('should omit onMotionAxis listener from binds when emits is not provided', () => {
+    const naming = new DesignName('d1.tabs')
+    const userHandler = vi.fn()
+
+    const plainInclude = new MotionAxisInclude({ selected: 'tab-1' }, naming)
+    expect(plainInclude.binds.value.onMotionAxis).toBeUndefined()
+
+    const withUserHandler = new MotionAxisInclude(
+      {
+        selected: 'tab-1',
+        motionAxisAttrs: {
+          onMotionAxis: userHandler
+        } as Record<string, unknown>
+      },
+      naming
+    )
+    expect(withUserHandler.binds.value.onMotionAxis).toBe(userHandler)
+  })
+
+  it('should merge explicit attrs with binds and apply defined selectedItem in getAttrs', () => {
+    const naming = new DesignName('d1.tabs')
+    const include = new MotionAxisInclude(
+      { selected: 'tab-2' },
+      naming,
+      undefined,
+      { direction: 'back' }
+    )
+
+    const merged = (
+      include as unknown as { getAttrs: (attrs?: Record<string, unknown>) => Record<string, unknown> }
+    ).getAttrs({ axis: 'y', class: 'custom-axis' })
+
+    expect(merged.axis).toBe('y')
+    expect(merged.direction).toBe('back')
+    expect(merged.selected).toBe('tab-2')
+    expect(String(merged.class)).toContain('custom-axis')
+    expect(String(merged.class)).toContain('d1-tabs__motionAxis')
   })
 
   it('should not overwrite motionAxisAttrs.selected with undefined when selectedItem is undefined', () => {

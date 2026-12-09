@@ -2,11 +2,14 @@
 
 import type { Ref } from 'vue'
 import type { DesignName } from '@dxtmisha/functional'
+import type { MotionFlipElementOrigin } from './basicTypes'
 
 /**
- * Class for managing the main HTML element and class modifications for MotionFlip.
+ * Class for managing the main HTML element and animation status classes for MotionFlip.
+ * Provides safe element access, base BEM class name resolution, and direct DOM toggles for `freeze` and `go` FLIP modifier classes.
  *
- * Класс для работы с основным HTML-элементом и модификациями классов для MotionFlip.
+ * Класс для управления основным HTML-элементом и статусными классами анимации для MotionFlip.
+ * Обеспечивает безопасный доступ к элементу, получение базового БЭМ-имени класса и прямое переключение DOM-модификаторов `freeze` и `go` для FLIP-анимации.
  */
 export class MotionFlipElement {
   /**
@@ -45,10 +48,31 @@ export class MotionFlipElement {
    * Returns target HTML element.
    *
    * Возвращает целевой HTML-элемент.
-   * @returns DOM element value / значение DOM-элемента
+   * @returns DOM element or undefined / DOM-элемент или undefined
    */
   getElement(): HTMLElement | undefined {
-    return this.element.value
+    return this.element.value ?? undefined
+  }
+
+  /**
+   * Returns the container coordinate origin adjusted for container scroll offset.
+   *
+   * Возвращает начало координат контейнера с учётом его смещения прокрутки.
+   * @returns container origin coordinates or undefined / координаты начала отсчёта контейнера или undefined
+   */
+  getOrigin(): MotionFlipElementOrigin | undefined {
+    const element = this.element.value
+
+    if (element) {
+      const rectangle = element.getBoundingClientRect()
+
+      return {
+        top: rectangle.top - element.scrollTop,
+        left: rectangle.left - element.scrollLeft
+      }
+    }
+
+    return undefined
   }
 
   /**

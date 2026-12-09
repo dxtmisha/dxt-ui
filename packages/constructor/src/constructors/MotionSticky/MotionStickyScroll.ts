@@ -7,13 +7,14 @@ import {
 } from '@dxtmisha/functional'
 
 import type { MotionStickyElement } from './MotionStickyElement'
-
 import type { MotionStickyProps } from './props'
 
 /**
  * Class for working with sticky element scrolling event bindings.
+ * Manages passive scroll listeners, reactive target/container rebinding, animation-frame coalescing, and sticky boundary evaluation.
  *
  * Класс для работы с привязкой событий прокрутки липкого элемента.
+ * Управляет пассивными слушателями прокрутки, реактивным перепривязыванием элемента/контейнера, объединением кадров анимации и вычислением границ прилипания.
  */
 export class MotionStickyScroll extends DesignLifecycleAbstract {
   /**
@@ -28,6 +29,16 @@ export class MotionStickyScroll extends DesignLifecycleAbstract {
     protected readonly stickyElement: () => MotionStickyElement
   ) {
     super()
+  }
+
+  /**
+   * Updates listeners and performs scroll position calculation.
+   *
+   * Обновляет слушатели и выполняет расчет позиции прокрутки.
+   */
+  readonly update = (): void => {
+    this.make()
+    this.startAnimationFrame(this.onScroll)
   }
 
   /**
@@ -60,49 +71,6 @@ export class MotionStickyScroll extends DesignLifecycleAbstract {
   }
 
   /**
-   * Updates listeners and performs scroll position calculation.
-   *
-   * Обновляет слушатели и выполняет расчет позиции прокрутки.
-   */
-  readonly update = (): void => {
-    this.make()
-    this.startAnimationFrame(this.onScroll)
-  }
-
-  /**
-   * Events for listening to scroll events.
-   *
-   * События для прослушивания события скролла.
-   */
-  protected readonly onScroll = (): void => {
-    const stickyElement = this.stickyElement()
-    const positionStyle = stickyElement.getPositionStyle()
-    const positionElement = stickyElement.getPositionElement()
-
-    if (
-      positionStyle
-      && positionElement
-    ) {
-      stickyElement.setStatus(
-        (
-          positionStyle.top !== undefined
-          && (
-            positionStyle.top === Math.round(positionElement.top)
-            || positionStyle.top === Math.floor(positionElement.top)
-          )
-        )
-        || (
-          positionStyle.bottom !== undefined
-          && (
-            positionStyle.bottom === Math.ceil(positionElement.bottom)
-            || positionStyle.bottom === Math.floor(positionElement.bottom)
-          )
-        )
-      )
-    }
-  }
-
-  /**
    * Initialize scroll event listener.
    *
    * Инициализация слушателя события прокрутки.
@@ -123,6 +91,39 @@ export class MotionStickyScroll extends DesignLifecycleAbstract {
         ),
         true
       )
+    }
+  }
+
+  /**
+   * Evaluates sticky boundaries and updates element status on scroll.
+   *
+   * Вычисляет границы прилипания и обновляет статус элемента при прокрутке.
+   */
+  protected readonly onScroll = (): void => {
+    const stickyElement = this.stickyElement()
+    const positionStyle = stickyElement.getPositionStyle()
+
+    if (positionStyle) {
+      const positionElement = stickyElement.getPositionElement()
+
+      if (positionElement) {
+        stickyElement.setStatus(
+          (
+            positionStyle.top !== undefined
+            && (
+              positionStyle.top === Math.round(positionElement.top)
+              || positionStyle.top === Math.floor(positionElement.top)
+            )
+          )
+          || (
+            positionStyle.bottom !== undefined
+            && (
+              positionStyle.bottom === Math.ceil(positionElement.bottom)
+              || positionStyle.bottom === Math.floor(positionElement.bottom)
+            )
+          )
+        )
+      }
     }
   }
 

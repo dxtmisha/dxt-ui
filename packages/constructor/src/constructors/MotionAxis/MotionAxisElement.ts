@@ -8,6 +8,9 @@ import type { MotionAxisClassStatus } from './basicTypes'
 /** Fallback timeout duration for transitionend listener in milliseconds / Длительность резервного таймаута для слушателя transitionend в миллисекундах */
 const TRANSITION_END_TIMEOUT_MS = 1024
 
+/** CSS transition property names that complete axis motion / Имена CSS-свойств перехода, завершающих движение по оси */
+const TRANSITION_PROPERTIES = /* #__PURE__ */ new Set(['transform', 'translate', 'scale'])
+
 /**
  * Class for managing element DOM states, styles, and animation cycles.
  * It encapsulates CSS class updates, transitions, and scroll block states.
@@ -18,6 +21,9 @@ const TRANSITION_END_TIMEOUT_MS = 1024
 export class MotionAxisElement extends DesignLifecycleDelayAbstract {
   /** Map of standard slide CSS class names for different states / Карта стандартных имён CSS-классов слайдов для различных состояний */
   protected readonly classStatus: MotionAxisClassStatus
+
+  /** Currently locked scroll ancestor element / Текущий заблокированный родительский элемент прокрутки */
+  protected scrollElement?: HTMLElement
 
   /** Cleanup callback for active transitionend listener / Функция очистки активного слушателя transitionend */
   protected stopListener?: () => void
@@ -83,11 +89,11 @@ export class MotionAxisElement extends DesignLifecycleDelayAbstract {
    * Returns the element for preparation to transition to the active element.
    *
    * Возвращает элемент для подготовки к переходу к активному элементу.
-   * @returns preparation element or null / элемент подготовки или null
+   * @returns preparation element, null, or undefined / элемент подготовки, null или undefined
    */
   getElementPreparation(): HTMLDivElement | null | undefined {
     return this.element.value
-      ?.querySelector<HTMLDivElement>(`.${this.classStatus.preparation}`)
+      ?.querySelector<HTMLDivElement>(`:scope > .${this.classStatus.preparation}`)
   }
 
   /**
@@ -118,7 +124,15 @@ export class MotionAxisElement extends DesignLifecycleDelayAbstract {
   blockScroll(): void {
     const scrollElement = this.getElementScroll()
 
+    if (
+      this.scrollElement
+      && this.scrollElement !== scrollElement
+    ) {
+      this.returnScroll()
+    }
+
     if (scrollElement) {
+      this.scrollElement = scrollElement
       scrollElement.classList.add(this.getClassScrollHidden())
     }
   }
@@ -129,11 +143,13 @@ export class MotionAxisElement extends DesignLifecycleDelayAbstract {
    * Восстанавливает прокрутку в ближайшем контейнере прокрутки.
    */
   returnScroll(): void {
-    const scrollElement = this.getElementScroll()
+    const scrollElement = this.scrollElement ?? this.getElementScroll()
 
     if (scrollElement) {
       scrollElement.classList.remove(this.getClassScrollHidden())
     }
+
+    this.scrollElement = undefined
   }
 
   /**
@@ -163,8 +179,9 @@ export class MotionAxisElement extends DesignLifecycleDelayAbstract {
 
     if (element) {
       const go = (): void => {
+        this.clearEvent()
+
         if (this.move.value) {
-          this.clearEvent()
           this.toStop()
           callback()
         }
@@ -185,12 +202,33 @@ export class MotionAxisElement extends DesignLifecycleDelayAbstract {
   }
 
   /**
-   * Cleans up pending transition listeners and timers on unmount.
+   * Cleans up pending transition listeners, timers, and scroll lock on unmount.
    *
-   * Очищает ожидающие слушатели переходов и таймеры при размонтировании.
+   * Очищает ожидающие слушатели переходов, таймеры и блокировку прокрутки при размонтировании.
    */
   override readonly onUnmounted = (): void => {
     this.clearEvent()
+
+    if (this.scrollElement) {
+      this.returnScroll()
+    }
+  }
+
+  /**
+   * Stops all active timers, transition listeners, and restores scroll lock if active.
+   *
+   * Останавливает все активные таймеры, слушатели переходов и восстанавливает прокрутку при наличии блокировки.
+   * @returns current instance / текущий экземпляр
+   */
+  override stopAll(): this {
+    super.stopAll()
+    this.clearEvent()
+
+    if (this.scrollElement) {
+      this.returnScroll()
+    }
+
+    return this
   }
 
   /**
@@ -237,8 +275,11 @@ export class MotionAxisElement extends DesignLifecycleDelayAbstract {
    * @returns true if it is valid transitionend / true если переход валидный
    */
   protected isTransitionend(event: TransitionEvent): boolean {
-    return ['transform', 'translate', 'scale'].indexOf(event.propertyName) !== -1
-      && this.isActive(event.target as HTMLElement | null)
+    const target = event.target as HTMLElement | null
+
+    return TRANSITION_PROPERTIES.has(event.propertyName)
+      && target?.parentElement === this.element.value
+      && this.isActive(target)
   }
 
   /**
@@ -276,7 +317,7 @@ export class MotionAxisElement extends DesignLifecycleDelayAbstract {
    * Returns the scroll element closest to the container.
    *
    * Возвращает элемент прокрутки, ближайший к контейнеру.
-   * @returns scroll HTMLElement / HTMLElement прокрутки
+   * @returns scroll HTMLElement or undefined / HTMLElement прокрутки или undefined
    */
   protected getElementScroll(): HTMLElement | undefined {
     return this.element.value?.closest(`.${this.getClassScroll()}`) ?? undefined

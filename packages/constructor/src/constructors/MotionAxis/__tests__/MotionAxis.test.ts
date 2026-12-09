@@ -207,4 +207,59 @@ describe('MotionAxis (integration)', () => {
     await nextTick()
     expect(root.classList.contains('d1-motionAxis--direction--back')).toBe(true)
   })
+
+  it('should prioritize modelSelected over selected and emit update:modelSelected on transition', async () => {
+    vi.useFakeTimers()
+    const rafQueue: FrameRequestCallback[] = []
+    vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((callback) => {
+      rafQueue.push(callback)
+      return rafQueue.length
+    })
+    vi.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(() => {})
+
+    const { container, props, emitted } = await mountMotionAxis({
+      selected: 'slide-1',
+      modelSelected: 'slide-2'
+    })
+
+    expect(container.querySelector('[data-key="slide-2"]')).not.toBeNull()
+    expect(container.querySelector('[data-key="slide-1"]')).toBeNull()
+
+    props.modelSelected = 'slide-3'
+    await nextTick()
+
+    rafQueue.shift()?.(0)
+    await nextTick()
+    rafQueue.shift()?.(16)
+    await nextTick()
+
+    vi.advanceTimersByTime(1024)
+    await nextTick()
+
+    expect(emitted.some(item => item.event === 'update:selected' && item.args[0] === 'slide-3')).toBe(true)
+    expect(emitted.some(item => item.event === 'update:modelSelected' && item.args[0] === 'slide-3')).toBe(true)
+    expect(container.querySelector('[data-key="slide-3"]')).not.toBeNull()
+  })
+
+  it('should release scroll lock class when unmounted mid-transition', async () => {
+    vi.useFakeTimers()
+    vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(() => 1)
+    vi.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(() => {})
+
+    const { scrollWrapper, props } = await mountMotionAxis({
+      selected: 'slide-1'
+    })
+
+    props.selected = 'slide-2'
+    await nextTick()
+
+    expect(scrollWrapper.classList.contains('d1-motionAxis__scroll--hidden')).toBe(true)
+
+    // Trigger app unmount (last pushed cleanup) while transition is still active
+    const unmountApp = mountedCleanups.pop()
+    unmountApp?.()
+    await nextTick()
+
+    expect(scrollWrapper.classList.contains('d1-motionAxis__scroll--hidden')).toBe(false)
+  })
 })

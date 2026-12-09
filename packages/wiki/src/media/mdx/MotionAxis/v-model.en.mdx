@@ -2,10 +2,11 @@ import { Source } from '@storybook/addon-docs/blocks';
 
 ## State Management via v-model
 
-Two-way binding of the selected slide via `v-model:selected` (and synchronization events for `v-model:modelSelected`).
+Two-way binding of the selected slide via `v-model:selected` or `v-model:modelSelected`. When both `modelSelected` and `selected` are provided, `modelSelected` takes precedence.
 
 **Parameters:**
 - `selected: string | undefined` — identifier of the selected slide
+- `modelSelected: string | undefined` — two-way model identifier of the selected slide (takes priority over `selected`)
 
 <Source
     code={`

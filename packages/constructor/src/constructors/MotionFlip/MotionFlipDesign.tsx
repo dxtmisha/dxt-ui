@@ -20,7 +20,7 @@ import type {
  * Integrates the FLIP animation orchestrator (`MotionFlip`) with Vue rendering, exposed methods, classes, and styles.
  *
  * Конструктор дизайна для компонента MotionFlip.
- * Интегрирует оркестратор FLIP анимации (`MotionFlip`) с рендерингом Vue, экспортируемыми методами, классами и стилями.
+ * Интегрирует оркестратор FLIP-анимации (`MotionFlip`) с рендерингом Vue, экспортируемыми методами, классами и стилями.
  * @template COMP Connected components map / Карта подключенных компонентов
  * @template EXPOSE Exposed API properties and methods / Экспортируемые свойства и методы API
  * @template CLASSES Generated CSS classes map / Карта сгенерированных CSS-классов
@@ -42,7 +42,7 @@ export class MotionFlipDesign<
     CLASSES,
     P
   > {
-  /** FLIP animation instance controller / Контроллер экземпляра FLIP анимации */
+  /** FLIP animation instance controller / Контроллер экземпляра FLIP-анимации */
   protected readonly item: MotionFlip
 
   /**

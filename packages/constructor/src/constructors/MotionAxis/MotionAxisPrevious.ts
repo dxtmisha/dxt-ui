@@ -36,7 +36,7 @@ export class MotionAxisPrevious extends DesignLifecycleAbstract {
    * @param value value to check / значение для проверки
    * @returns true if matches / true если совпадает
    */
-  is(value: string): boolean {
+  is(value?: MotionAxisSelectedValue): boolean {
     return this.item.value === value
   }
 
@@ -46,15 +46,15 @@ export class MotionAxisPrevious extends DesignLifecycleAbstract {
    * Возвращает предыдущий слайд.
    * @returns previous slide ID / ID предыдущего слайда
    */
-  get(): MotionAxisSelectedValue | undefined {
+  get(): MotionAxisSelectedValue {
     return this.item.value
   }
 
   /**
-   * Changing the display status.
+   * Sets the previous slide identifier.
    *
-   * Изменение статуса отображения.
-   * @param value values for change / значения для изменения
+   * Устанавливает идентификатор предыдущего слайда.
+   * @param value slide identifier to set / устанавливаемый идентификатор слайда
    * @returns this instance / текущий экземпляр класса
    */
   set(value?: MotionAxisSelectedValue): this {
@@ -70,13 +70,17 @@ export class MotionAxisPrevious extends DesignLifecycleAbstract {
   override readonly onMounted = (): void => {
     this.stopWatch()
     this.registerWatch(
-      watch(this.item, (value) => {
-        if (value) {
-          this.styles().add(value)
-        } else {
-          this.styles().remove()
-        }
-      })
+      watch(
+        this.item,
+        (value) => {
+          if (value !== undefined) {
+            this.styles().add(value)
+          } else {
+            this.styles().remove()
+          }
+        },
+        { flush: 'sync' }
+      )
     )
   }
 }

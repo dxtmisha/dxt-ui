@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { effectScope, nextTick, reactive, ref } from 'vue'
+import { computed, effectScope, nextTick, reactive, ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 
 import { MotionAxis, type MotionAxisConstructors } from '../MotionAxis'
@@ -31,6 +31,15 @@ class InspectableMotionAxis extends MotionAxis {
   triggerMount(): void {
     this.onMounted?.()
   }
+
+  /**
+   * Exposes protected onUnmounted hook for isolated unit verification.
+   *
+   * Открывает защищённый хук onUnmounted для изолированной модульной проверки.
+   */
+  triggerUnmount(): void {
+    this.onUnmounted?.()
+  }
 }
 
 describe('MotionAxis (unit)', () => {
@@ -42,7 +51,7 @@ describe('MotionAxis (unit)', () => {
     vi.restoreAllMocks()
   })
 
-  it('should instantiate only model and selected eagerly while keeping other dependencies lazy', () => {
+  it('should instantiate zero subordinate dependencies on static construction, classes, isInDom, and mount', () => {
     const scope = effectScope()
     cleanups.push(() => scope.stop())
 
@@ -50,24 +59,48 @@ describe('MotionAxis (unit)', () => {
     const props = reactive<MotionAxisProps>({
       axis: 'x',
       direction: 'auto',
-      selected: 'slide-1'
+      selected: 'slide-1',
+      animationHeight: true
     })
+    const emits = vi.fn()
 
     scope.run(() => {
-      const axis = new InspectableMotionAxis(props, element, naming)
+      const axis = new InspectableMotionAxis(
+        props,
+        element,
+        naming,
+        undefined,
+        { 'slide-1': () => null, 'slide-2': () => null },
+        emits
+      )
 
-      expect(axis.hasInstance('model')).toBe(true)
-      expect(axis.hasInstance('selected')).toBe(true)
+      // Reading classes, slide predicates, and running onMounted must allocate zero helpers
+      expect(axis.classes).toEqual({
+        'd1-motionAxis--axis--x': true,
+        'd1-motionAxis--direction--auto': true,
+        'd1-motionAxis--start': false,
+        'd1-motionAxis--move': false
+      })
+      expect(axis.isInDom('slide-1')).toBe(true)
+      expect(axis.isInDom('slide-2')).toBe(false)
+      expect(axis.isSlideActive('slide-1')).toBe(true)
+      expect(axis.isSlidePreparation('slide-1')).toBe(false)
+      expect(axis.isSlidePrevious('slide-1')).toBe(false)
+
+      axis.triggerMount()
+
       expect(axis.hasInstance('element')).toBe(false)
       expect(axis.hasInstance('go')).toBe(false)
+      expect(axis.hasInstance('model')).toBe(false)
       expect(axis.hasInstance('previous')).toBe(false)
+      expect(axis.hasInstance('selected')).toBe(false)
       expect(axis.hasInstance('slides')).toBe(false)
       expect(axis.hasInstance('status')).toBe(false)
       expect(axis.hasInstance('styles')).toBe(false)
     })
   })
 
-  it('should compute classes and short-circuit element instantiation when animationHeight is disabled', () => {
+  it('should reactively recompute classes when go or element are instantiated lazily after initial read', () => {
     const scope = effectScope()
     cleanups.push(() => scope.stop())
 
@@ -75,38 +108,48 @@ describe('MotionAxis (unit)', () => {
     const props = reactive<MotionAxisProps>({
       axis: 'y',
       direction: 'next',
-      animationHeight: false
+      animationHeight: true
     })
 
     scope.run(() => {
       const axis = new InspectableMotionAxis(props, element, naming)
+      const computedClasses = computed(() => axis.classes)
 
-      expect(axis.classes).toEqual({
+      expect(computedClasses.value).toEqual({
         'd1-motionAxis--axis--y': true,
         'd1-motionAxis--direction--next': true,
         'd1-motionAxis--start': false,
         'd1-motionAxis--move': false
       })
-      expect(axis.hasInstance('go')).toBe(true)
+      expect(axis.hasInstance('go')).toBe(false)
       expect(axis.hasInstance('element')).toBe(false)
 
-      props.animationHeight = true
+      // Lazily instantiate go and mutate its axis/direction -> computed classes must update
+      axis.i('go').setAxis('z')
+      axis.i('go').setDirection('back')
+      expect(computedClasses.value['d1-motionAxis--axis--z']).toBe(true)
+      expect(computedClasses.value['d1-motionAxis--direction--back']).toBe(true)
+
+      // Lazily instantiate element and toggle start/move -> computed classes must update
       axis.i('element').toStart()
       axis.i('element').toMove()
-
       expect(axis.hasInstance('element')).toBe(true)
-      expect(axis.classes['d1-motionAxis--start']).toBe(true)
-      expect(axis.classes['d1-motionAxis--move']).toBe(true)
+      expect(computedClasses.value['d1-motionAxis--start']).toBe(true)
+      expect(computedClasses.value['d1-motionAxis--move']).toBe(true)
+
+      props.animationHeight = false
+      expect(computedClasses.value['d1-motionAxis--start']).toBe(false)
+      expect(computedClasses.value['d1-motionAxis--move']).toBe(false)
     })
   })
 
-  it('should evaluate isInDom and isInDomSlide with short-circuiting', () => {
+  it('should evaluate isInDom and isInDomSlide accurately with modelSelected and inDomSlide', () => {
     const scope = effectScope()
     cleanups.push(() => scope.stop())
 
     const element = ref<HTMLDivElement>()
     const props = reactive<MotionAxisProps>({
-      selected: 'slide-1',
+      modelSelected: 'slide-1',
       inDom: false,
       inDomSlide: ['slide-3']
     })
@@ -117,22 +160,18 @@ describe('MotionAxis (unit)', () => {
       expect(axis.isInDomSlide('slide-3')).toBe(true)
       expect(axis.isInDomSlide('slide-2')).toBe(false)
 
-      // Matched via inDomSlide without instantiating previous or status
       expect(axis.isInDom('slide-3')).toBe(true)
+      expect(axis.isInDom('slide-1')).toBe(true)
+      expect(axis.isInDom('slide-2')).toBe(false)
       expect(axis.hasInstance('previous')).toBe(false)
       expect(axis.hasInstance('status')).toBe(false)
 
-      // Matched via active status
-      expect(axis.isInDom('slide-1')).toBe(true)
-      expect(axis.isInDom('slide-2')).toBe(false)
-
-      // Matched via global inDom
       props.inDom = true
       expect(axis.isInDom('slide-2')).toBe(true)
     })
   })
 
-  it('should emit update:selected and update:modelSelected through ModelInclude when selection changes', async () => {
+  it('should lazily emit update:selected and update:modelSelected on selected and modelSelected changes, and skip ModelInclude without emits', async () => {
     const scope = effectScope()
     cleanups.push(() => scope.stop())
 
@@ -149,21 +188,58 @@ describe('MotionAxis (unit)', () => {
         element,
         naming,
         undefined,
-        { 'slide-1': () => null, 'slide-2': () => null },
+        { 'slide-1': () => null, 'slide-2': () => null, 'slide-3': () => null },
         emits
       )
 
       axis.triggerMount()
+      expect(axis.hasInstance('model')).toBe(false)
+      expect(axis.hasInstance('selected')).toBe(false)
+
       props.selected = 'slide-2'
       await nextTick()
 
+      expect(axis.hasInstance('model')).toBe(true)
       expect(axis.i('selected').is('slide-2')).toBe(true)
       expect(emits).toHaveBeenCalledWith('update:selected', 'slide-2')
       expect(emits).toHaveBeenCalledWith('update:modelSelected', 'slide-2')
+
+      // Updating modelSelected reactively triggers transition as well
+      props.modelSelected = 'slide-3'
+      await nextTick()
+
+      expect(axis.i('selected').is('slide-3')).toBe(true)
+      expect(emits).toHaveBeenCalledWith('update:selected', 'slide-3')
+      expect(emits).toHaveBeenCalledWith('update:modelSelected', 'slide-3')
+
+      // Without emits, ModelInclude must never be instantiated even after selection changes
+      const noEmitsProps = reactive<MotionAxisProps>({
+        selected: 'slide-1',
+        direction: 'next'
+      })
+      let axisWithoutEmits!: InspectableMotionAxis
+
+      scope.run(() => {
+        axisWithoutEmits = new InspectableMotionAxis(
+          noEmitsProps,
+          ref<HTMLDivElement>(),
+          naming,
+          undefined,
+          { 'slide-1': () => null, 'slide-2': () => null }
+        )
+
+        axisWithoutEmits.triggerMount()
+      })
+
+      noEmitsProps.selected = 'slide-2'
+      await nextTick()
+
+      expect(axisWithoutEmits.i('selected').is('slide-2')).toBe(true)
+      expect(axisWithoutEmits.hasInstance('model')).toBe(false)
     })
   })
 
-  it('should support constructor DI overrides', () => {
+  it('should support constructor DI overrides lazily on demand', () => {
     const scope = effectScope()
     cleanups.push(() => scope.stop())
 
@@ -178,7 +254,7 @@ describe('MotionAxis (unit)', () => {
 
     scope.run(() => {
       const axis = new InspectableMotionAxis(
-        { axis: 'z', direction: 'back' },
+        { axis: 'x', direction: 'auto' },
         ref<HTMLDivElement>(),
         naming,
         undefined,
@@ -187,13 +263,20 @@ describe('MotionAxis (unit)', () => {
         { go: CustomGoConstructor }
       )
 
+      // Before go is accessed, CustomGoConstructor is not called and classes resolve from props
+      expect(axis.classes['d1-motionAxis--axis--x']).toBe(true)
+      expect(CustomGoConstructor).not.toHaveBeenCalled()
+
+      // On first access to go, DI override is instantiated and drives classes
+      axis.i('go').to('slide-2')
+      expect(CustomGoConstructor).toHaveBeenCalledTimes(1)
+      expect(customGo.to).toHaveBeenCalledWith('slide-2')
       expect(axis.classes['d1-motionAxis--axis--z']).toBe(true)
       expect(axis.classes['d1-motionAxis--direction--back']).toBe(true)
-      expect(CustomGoConstructor).toHaveBeenCalledTimes(1)
     })
   })
 
-  it('should not activate empty axis/direction classes when undefined and avoid duplicate watchers on repeated mount', async () => {
+  it('should not activate empty axis/direction classes when undefined and stop watcher cleanly on unmount', async () => {
     const scope = effectScope()
     cleanups.push(() => scope.stop())
 
@@ -218,6 +301,12 @@ describe('MotionAxis (unit)', () => {
       axis.triggerMount()
 
       props.selected = 'slide-1'
+      await nextTick()
+
+      expect(emits.mock.calls.filter(call => call[0] === 'update:selected')).toHaveLength(1)
+
+      axis.triggerUnmount()
+      props.selected = 'slide-2'
       await nextTick()
 
       expect(emits.mock.calls.filter(call => call[0] === 'update:selected')).toHaveLength(1)
