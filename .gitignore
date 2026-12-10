@@ -35,5 +35,6 @@ ai-packages-types
 
 ai-tmp
 ai-types-temp
+**/ai-tests/**/screenshots/
 logs/types.log.json
 logs/ui-build.log.json
