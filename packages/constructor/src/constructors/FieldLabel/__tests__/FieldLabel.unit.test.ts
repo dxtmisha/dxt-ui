@@ -183,6 +183,37 @@ describe('FieldLabel (unit)', () => {
       expect(nodes[0].props?.class).toBe('d1-fieldLabel__label custom-skeleton-class')
     })
 
+    it('should not instantiate fieldCounter or progress when their activation flags are falsy', () => {
+      const { instance, stop } = createFieldLabel({
+        counter: 5,
+        counterShow: false,
+        loading: false
+      })
+      cleanups.push(stop)
+
+      expect(instance.callInstance('fieldCounter', item => item.render(), [])).toEqual([])
+      expect(instance.callInstance('progress', item => item.render(), [])).toEqual([])
+      expect(instance.hasInstance('fieldCounter')).toBe(false)
+      expect(instance.hasInstance('progress')).toBe(false)
+    })
+
+    it('should treat counter value 0 as displayable and drop skeleton classes when skeleton is turned off', () => {
+      const { instance, props, stop } = createFieldLabel({
+        counterShow: true,
+        counter: 0
+      })
+      cleanups.push(stop)
+
+      instance.callInstance('fieldCounter', item => item.render(), [])
+      expect(instance.hasInstance('fieldCounter')).toBe(true)
+
+      props.isSkeleton = true
+      expect(instance.classes).toEqual({ 'd1-skeleton__textVariant': true })
+
+      props.isSkeleton = false
+      expect(instance.classes).toEqual({})
+    })
+
     it('should configure ProgressInclude with circular, static, and dense defaults', () => {
       const { instance, stop } = createFieldLabel({
         loading: true

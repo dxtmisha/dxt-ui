@@ -41,7 +41,7 @@ export const FieldLabel: Story = {
   play: async ({ canvasElement }) => {
     const component = canvasElement.querySelector<HTMLElement>('.d1-fieldLabel')
     if (component) {
-      expect(component.tagName).toBe('LABEL')
+      await expect(component.tagName).toBe('LABEL')
     }
   }
   // :story-main [!] System label / Системная метка
@@ -89,9 +89,9 @@ export const FieldLabelBasic: Story = {
   play: async ({ canvasElement }) => {
     const labels = canvasElement.querySelectorAll<HTMLLabelElement>('.d1-fieldLabel')
     await expect(labels.length).toBe(4)
-    expect(labels[0].textContent?.trim()).toBe('Username')
-    expect(labels[1].textContent?.trim()).toBe('42')
-    expect(labels[2].textContent?.trim()).toBe('Email Address*')
+    await expect(labels[0].textContent?.trim()).toBe('Username')
+    await expect(labels[1].textContent?.trim()).toBe('42')
+    await expect(labels[2].textContent?.trim()).toBe('Email Address*')
 
     const requiredMark = labels[2].querySelector<HTMLElement>('.d1-fieldLabel__required')
     await expect(requiredMark).toBeInTheDocument()
@@ -104,10 +104,8 @@ export const FieldLabelBasic: Story = {
 
     const targetInput = canvasElement.querySelector<HTMLInputElement>('#wiki-field-label-target')
     await expect(targetInput).toBeInTheDocument()
-    expect(targetInput?.labels?.[0]).toBe(linkedLabel)
-    linkedLabel.click()
-    targetInput?.focus()
-    expect(document.activeElement).toBe(targetInput)
+    await expect(targetInput?.labels?.[0]).toBe(linkedLabel)
+    await expect(linkedLabel.control).toBe(targetInput)
   }
 }
 export const FieldLabelCounter: Story = {
@@ -132,7 +130,7 @@ export const FieldLabelCounter: Story = {
               counter-show
               :counter="92"
               :maxlength="100"
-              :maxlength-once="10"
+              :field-counter-attrs="{ maxlengthOnce: 7 }"
               counter-template="[c] of [m] chars"
               counter-id="wiki-field-label-counter-custom"
             />
@@ -165,16 +163,17 @@ export const FieldLabelCounter: Story = {
 
     const customCounter = labels[2].querySelector<HTMLElement>('#wiki-field-label-counter-custom')
     await expect(customCounter).toBeInTheDocument()
-    expect(customCounter?.textContent?.trim()).toBe('92 of 100 chars')
+    await expect(customCounter?.textContent?.trim()).toBe('92 of 100 chars')
+    await expect(labels[2].querySelector('[aria-live]')).toBeNull()
 
     const customAttrCounter = labels[3].querySelector<HTMLElement>('.wiki-custom-counter-attr')
     await expect(customAttrCounter).toBeInTheDocument()
-    expect(customAttrCounter?.textContent?.trim()).toBe('12 / 30')
+    await expect(customAttrCounter?.textContent?.trim()).toBe('12 / 30')
 
-    expect(labels[4].querySelector('.d1-fieldLabel__label')).toBeNull()
-    expect(labels[4].textContent?.trim()).toBe('15 / 80')
+    await expect(labels[4].querySelector('.d1-fieldLabel__label')).toBeNull()
+    await expect(labels[4].textContent?.trim()).toBe('15 / 80')
 
-    expect(labels[5].textContent?.trim()).toBe('No Counter Shown')
+    await expect(labels[5].textContent?.trim()).toBe('No Counter Shown')
   }
 }
 export const FieldLabelLoadingSkeleton: Story = {
@@ -220,7 +219,7 @@ export const FieldLabelLoadingSkeleton: Story = {
     await expect(labels[0].querySelector('[role="progressbar"], svg, .d1-fieldLabel__loading')).toBeTruthy()
     await expect(labels[1].querySelector('.d1-fieldLabel__required')).toBeInTheDocument()
     await expect(labels[2].textContent?.trim()).toContain('Custom Progress')
-    expect(labels[3].className).toContain('skeleton')
+    await expect(labels[3].className).toContain('skeleton')
   }
 }
 export const FieldLabelSlots: Story = {
@@ -254,8 +253,8 @@ export const FieldLabelSlots: Story = {
     const labels = canvasElement.querySelectorAll<HTMLElement>('.d1-fieldLabel')
     await expect(labels.length).toBe(2)
     await expect(labels[0].querySelector('strong')).toBeInTheDocument()
-    expect(labels[0].textContent?.trim()).toContain('Custom Label Slot Content')
-    expect(labels[1].textContent?.trim()).toContain('Prefix: Appended Slot')
+    await expect(labels[0].textContent?.trim()).toContain('Custom Label Slot Content')
+    await expect(labels[1].textContent?.trim()).toContain('Prefix: Appended Slot')
   }
 }
 export const FieldLabelTestReactivity: Story = {
@@ -313,18 +312,18 @@ export const FieldLabelTestReactivity: Story = {
       const rootLabel = host.querySelector<HTMLElement>('.d1-fieldLabel')
       await expect(rootLabel).toBeInTheDocument()
       await expect(rootLabel?.querySelector('.d1-fieldLabel__required')).toBeInTheDocument()
-      expect(rootLabel?.textContent?.trim()).toContain('18 / 50')
+      await expect(rootLabel?.textContent?.trim()).toContain('18 / 50')
     })
 
     await step('Incrementing counter updates rendered counter text', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Increment Counter' }))
-      expect(host.textContent?.trim()).toContain('28 / 50')
+      await expect(host.textContent?.trim()).toContain('28 / 50')
     })
 
     await step('Toggling required removes and restores the asterisk', async () => {
       const toggleRequiredButton = canvas.getByRole('button', { name: 'Toggle Required' })
       await userEvent.click(toggleRequiredButton)
-      expect(host.querySelector('.d1-fieldLabel__required')).toBeNull()
+      await expect(host.querySelector('.d1-fieldLabel__required')).toBeNull()
       await userEvent.click(toggleRequiredButton)
       await expect(host.querySelector('.d1-fieldLabel__required')).toBeInTheDocument()
     })
@@ -334,7 +333,7 @@ export const FieldLabelTestReactivity: Story = {
       const toggleCounterButton = canvas.getByRole('button', { name: 'Toggle Counter' })
       await userEvent.click(toggleLabelButton)
       await userEvent.click(toggleCounterButton)
-      expect(host.querySelector('.d1-fieldLabel')).toBeNull()
+      await expect(host.querySelector('.d1-fieldLabel')).toBeNull()
       await userEvent.click(toggleLabelButton)
       await userEvent.click(toggleCounterButton)
       await expect(host.querySelector('.d1-fieldLabel')).toBeInTheDocument()
@@ -343,9 +342,9 @@ export const FieldLabelTestReactivity: Story = {
     await step('Toggling loading and skeleton applies and cleans up states', async () => {
       const toggleSkeletonButton = canvas.getByRole('button', { name: 'Toggle Skeleton' })
       await userEvent.click(toggleSkeletonButton)
-      expect(host.querySelector('.d1-fieldLabel')?.className).toContain('skeleton')
+      await expect(host.querySelector('.d1-fieldLabel')?.className).toContain('skeleton')
       await userEvent.click(toggleSkeletonButton)
-      expect(host.querySelector('.d1-fieldLabel')?.className).not.toContain('skeleton')
+      await expect(host.querySelector('.d1-fieldLabel')?.className).not.toContain('skeleton')
 
       const toggleLoadingButton = canvas.getByRole('button', { name: 'Toggle Loading' })
       await userEvent.click(toggleLoadingButton)
@@ -364,6 +363,9 @@ export const FieldLabelTestBoundaries: Story = {
         <div class="wiki-storybook-flex-column">
           <div class="empty-host">
             <D1FieldLabel label=""/>
+          </div>
+          <div class="zero-host">
+            <D1FieldLabel :label="0"/>
           </div>
           <div class="multilingual-host">
             <D1FieldLabel
@@ -392,24 +394,25 @@ export const FieldLabelTestBoundaries: Story = {
   }),
   play: async ({ canvasElement, step }) => {
     await step('Empty label without counter or loading renders nothing in DOM', async () => {
-      expect(canvasElement.querySelector('.empty-host .d1-fieldLabel')).toBeNull()
+      await expect(canvasElement.querySelector('.empty-host .d1-fieldLabel')).toBeNull()
+      await expect(canvasElement.querySelector('.zero-host .d1-fieldLabel__label')).toHaveTextContent('0')
     })
 
     await step('Multilingual diacritics, Cyrillic, Emoji, and RTL render cleanly', async () => {
       const multi = canvasElement.querySelector<HTMLElement>('.multilingual-host .d1-fieldLabel')
       await expect(multi).toBeInTheDocument()
-      expect(multi?.textContent?.trim()).toContain('Học tiếng Việt — Метка поля 🚀✨')
+      await expect(multi?.textContent?.trim()).toContain('Học tiếng Việt — Метка поля 🚀✨')
 
       const rtl = canvasElement.querySelector<HTMLElement>('.rtl-host .d1-fieldLabel')
       await expect(rtl).toBeInTheDocument()
-      expect(window.getComputedStyle(rtl!).direction).toBe('rtl')
+      await expect(window.getComputedStyle(rtl!).direction).toBe('rtl')
     })
 
     await step('HTML/XSS string renders strictly as escaped text', async () => {
       const xss = canvasElement.querySelector<HTMLElement>('.xss-host .d1-fieldLabel')
       await expect(xss).toBeInTheDocument()
-      expect(xss?.textContent?.trim()).toBe('<img src=x onerror=alert(1)>')
-      expect(xss?.querySelector('img')).toBeNull()
+      await expect(xss?.textContent?.trim()).toBe('<img src=x onerror=alert(1)>')
+      await expect(xss?.querySelector('img')).toBeNull()
     })
   }
 }

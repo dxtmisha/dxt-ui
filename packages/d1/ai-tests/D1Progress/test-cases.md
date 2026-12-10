@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/Progress` (конструктор: `packages/constructor/src/constructors/Progress`)
 - **Целевой URL**: `http://localhost:3000/component-progress`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-12-09`
+- **Последняя проверка / обновление**: `2026-12-10`
 - **Всего тест-кейсов**: `17`
 
 ---
@@ -118,6 +118,7 @@
 - **Шаги теста**:
   1. В группе `Dense, Inverse & Companion Integration` нажать кнопку `Boolean Loading` и проверить `Object Loading` / `Determinate 60%`.
   2. Проверить появление встроенного `.d1-button__loading.d1-progress--circular` и линейного прогресса, а также блокировку повторных кликов.
+  3. Убедиться, что кнопка `Default Loading Visibility` показывает спиннер при `loading.visible: undefined`.
 - **Ожидаемый результат**: `D1Button` отображает встроенный `D1Progress` без обрезания подписей, а `DemoValue` обновляется синхронно.
 - **Тип доказательства**: `Console/Log`
 

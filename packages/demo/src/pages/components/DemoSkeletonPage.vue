@@ -105,7 +105,7 @@ const readExposeState = (): void => {
 
 <template>
   <DemoLinkBlack/>
-  <D1Page label="Skeleton">
+  <D1Page label="Skeleton" class="demo-skeleton-page">
     <D1Section>
       <D1Group label="Basic & Active States (Interactive, Active, Inactive)">
         <DemoFlex align="center">

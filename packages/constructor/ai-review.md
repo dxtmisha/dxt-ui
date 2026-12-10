@@ -54,7 +54,6 @@ src/constructors/MotionFlip/MotionFlipObserver.ts
 src/classes/TextIncludeInstance.ts
 src/classes/TextInclude.ts
 src/constructors/Progress/ProgressVisible.ts
-src/constructors/Progress/ProgressInclude.ts
 src/constructors/Progress/Progress.ts
 src/constructors/Progress/ProgressDesign.tsx
 src/constructors/Ripple/RippleInclude.ts
@@ -97,3 +96,11 @@ src/constructors/BulletItem/BulletItemDesign.tsx
 src/constructors/BulletItem/BulletItemInclude.ts
 src/constructors/CarouselItem/CarouselItemData.ts
 src/constructors/CarouselItem/CarouselItem.ts
+src/classes/Plugin/PluginClean.ts
+src/constructors/FieldLabel/FieldLabelDesign.tsx
+src/constructors/FieldCounter/FieldCounter.ts
+src/constructors/FieldCounter/FieldCounterDesign.tsx
+src/constructors/FieldCounter/FieldCounterInclude.ts
+src/constructors/Progress/ProgressInclude.ts
+src/constructors/FieldLabel/FieldLabel.ts
+src/constructors/FieldLabel/FieldLabelInclude.ts

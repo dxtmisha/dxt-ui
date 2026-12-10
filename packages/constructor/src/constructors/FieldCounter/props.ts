@@ -3,11 +3,13 @@ import type {
   TextCharacterRemainingPropsInclude
 } from '../../types/textTypes'
 
+/** Generated counter token properties / Сгенерированные свойства токенов счётчика */
 export type FieldCounterPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }
 
+/** Base counter properties / Базовые свойства счётчика */
 export type FieldCounterPropsBasic = TextCharacterLimitPropsInclude
   & TextCharacterRemainingPropsInclude
   & {
@@ -21,7 +23,7 @@ export type FieldCounterPropsBasic = TextCharacterLimitPropsInclude
      */
     maxlengthOnce?: string | number
 
-    /** Template for formatting the counter display / Шаблон для форматирования отображения счетчика */
+    /** Counter template with [c] and [m] placeholders and trusted HTML / Шаблон счётчика с плейсхолдерами [c] и [m] и доверенным HTML */
     template?: string
 
     /** Technical / Технические свойства */

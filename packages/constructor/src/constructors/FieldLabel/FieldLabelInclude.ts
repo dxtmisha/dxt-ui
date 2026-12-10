@@ -1,5 +1,6 @@
 // ai-none
 
+import { mergeProps } from 'vue'
 import {
   type ConstrBind,
   type DesignComponents,
@@ -7,7 +8,7 @@ import {
   executeFunctionRef,
   getElementId,
   getObjectNoUndefined,
-  isFilled,
+  isFilledOrNumber,
   type RefOrNormalOrFunction
 } from '@dxtmisha/functional'
 
@@ -49,7 +50,7 @@ export class FieldLabelInclude extends ComponentIncludeAbstract<
     props?: FieldLabelPropsInclude,
     isCounter?: boolean
   ): boolean {
-    return isFilled(props?.label) || Boolean(isCounter)
+    return isFilledOrNumber(props?.label) || Boolean(isCounter)
   }
 
   /** Component name / Название компонента */
@@ -58,8 +59,8 @@ export class FieldLabelInclude extends ComponentIncludeAbstract<
   /** Name of the property for component attributes / Название свойства для атрибутов компонента */
   protected readonly propsAttrsName = 'fieldLabelAttrs'
 
-  /** Field counter include / Подключение счетчика поля */
-  protected readonly fieldCounter: FieldCounterInclude
+  /** Lazily created field counter include / Лениво создаваемое подключение счетчика поля */
+  protected fieldCounterItem?: FieldCounterInclude
 
   /** Unique identifier for the label / Уникальный идентификатор для метки */
   protected readonly labelId: string = getElementId()
@@ -89,8 +90,6 @@ export class FieldLabelInclude extends ComponentIncludeAbstract<
     protected readonly isCounter?: RefOrNormalOrFunction<boolean | undefined>
   ) {
     super(props, naming, components, extra, index)
-
-    this.fieldCounter = new FieldCounterInclude(props, naming)
   }
 
   /**
@@ -110,14 +109,13 @@ export class FieldLabelInclude extends ComponentIncludeAbstract<
    * @returns counter identifier or empty string / идентификатор счетчика или пустая строка
    */
   get id(): string {
-    if (
-      this.showCounter()
-      && this.fieldCounter.is
-    ) {
-      return this.getProps().counterId ?? this.counterId
+    if (!this.showCounter()) {
+      return ''
     }
 
-    return ''
+    const binds = this.binds.value
+
+    return FieldCounterInclude.is(binds) ? binds.counterId ?? '' : ''
   }
 
   /**
@@ -133,6 +131,16 @@ export class FieldLabelInclude extends ComponentIncludeAbstract<
   }
 
   /**
+   * Returns the field counter include, creating it on first access.
+   *
+   * Возвращает подключение счетчика поля, создавая его при первом обращении.
+   * @returns field counter include / подключение счетчика поля
+   */
+  protected get fieldCounter(): FieldCounterInclude {
+    return (this.fieldCounterItem ??= new FieldCounterInclude(this.props, this.naming))
+  }
+
+  /**
    * Combines input attributes with internal component bindings.
    *
    * Объединяет входные атрибуты со внутренними привязками компонента.
@@ -141,9 +149,9 @@ export class FieldLabelInclude extends ComponentIncludeAbstract<
   protected override toBinds(): Partial<ConstrBind<FieldLabelPropsBasic>> {
     const props = this.getProps()
     const superBinds = super.toBinds()
-    const binds: Partial<ConstrBind<FieldLabelPropsBasic>> = {
-      ...superBinds,
-      ...getObjectNoUndefined({
+    const binds: Partial<ConstrBind<FieldLabelPropsBasic>> = mergeProps(
+      superBinds,
+      getObjectNoUndefined({
         for: executeFunctionRef(this.forId),
         label: props.label,
         required: props.required,
@@ -151,13 +159,10 @@ export class FieldLabelInclude extends ComponentIncludeAbstract<
         labelId: props.labelId ?? superBinds.labelId ?? this.labelId,
         counterId: props.counterId ?? superBinds.counterId ?? this.counterId
       })
-    }
+    )
 
     if (this.showCounter()) {
-      return {
-        ...binds,
-        ...getObjectNoUndefined(this.fieldCounter.bindsIntermediary)
-      }
+      return mergeProps(binds, getObjectNoUndefined(this.fieldCounter.bindsIntermediary))
     }
 
     return binds

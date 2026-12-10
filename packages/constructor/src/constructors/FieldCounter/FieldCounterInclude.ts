@@ -1,5 +1,6 @@
 // ai-none
 
+import { mergeProps } from 'vue'
 import {
   type ConstrBind,
   getObjectNoUndefined,
@@ -83,16 +84,15 @@ export class FieldCounterInclude extends ComponentIncludeAbstract<
    */
   protected override toBinds(): Partial<ConstrBind<FieldCounterProps>> {
     const props = this.getProps()
-    const binds = super.toBinds()
 
-    return {
-      ...binds,
-      ...getObjectNoUndefined({
+    return mergeProps(
+      super.toBinds(),
+      getObjectNoUndefined({
         id: props.counterId,
         counter: props.counter,
         maxlength: props.maxlength,
         template: props.counterTemplate
       })
-    }
+    )
   }
 }

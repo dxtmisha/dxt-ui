@@ -9,8 +9,10 @@ const interactiveCounter = ref<number>(40)
 const interactiveMaxlength = ref<number>(100)
 const interactiveThreshold = ref<number>(15)
 const showHiddenCounter = ref<boolean>(false)
-const a11yCounter = ref<number>(35)
+const a11yText = ref<string | number>('a'.repeat(35))
 const isLifecycleMounted = ref<boolean>(true)
+
+const a11yCounter = computed<number>(() => String(a11yText.value).length)
 
 const remainingCharacters = computed<number>(() => {
   return interactiveMaxlength.value - interactiveCounter.value
@@ -58,6 +60,10 @@ const handleToggleMaxlength = (): void => {
 const handleReset = (): void => {
   interactiveCounter.value = 0
   interactiveMaxlength.value = 100
+}
+
+const setA11yCounter = (count: number): void => {
+  a11yText.value = 'a'.repeat(count)
 }
 </script>
 
@@ -253,6 +259,12 @@ const handleReset = (): void => {
 
       <D1Group label="Accessibility (ARIA Live & Describedby)">
         <DemoFlex direction="column">
+          <D1Input
+            v-model="a11yText"
+            label="Comment"
+            :maxlength="50"
+            :input-attrs="{ 'aria-describedby': 'demo-counter-a11y-target' }"
+          />
           <DemoFlex align="center">
             <D1FieldCounter
               id="demo-counter-a11y-target"
@@ -265,9 +277,9 @@ const handleReset = (): void => {
             />
           </DemoFlex>
           <DemoFlex align="center">
-            <D1Button size="sm" outline label="Safe (35)" @click="a11yCounter = 35"/>
-            <D1Button size="sm" outline label="Warning (45)" @click="a11yCounter = 45"/>
-            <D1Button size="sm" outline label="Limit (50)" @click="a11yCounter = 50"/>
+            <D1Button size="sm" outline label="Safe (35)" @click="setA11yCounter(35)"/>
+            <D1Button size="sm" outline label="Warning (45)" @click="setA11yCounter(45)"/>
+            <D1Button size="sm" outline label="Limit (50)" @click="setA11yCounter(50)"/>
           </DemoFlex>
           <DemoValue label="A11y Counter" :value="a11yCounter"/>
         </DemoFlex>

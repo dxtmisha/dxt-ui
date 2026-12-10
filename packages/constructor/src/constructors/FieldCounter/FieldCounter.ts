@@ -12,6 +12,9 @@ import { TextInclude } from '../../classes/TextInclude'
 import type { FieldCounterProps } from './props'
 import type { FieldCounterComponents, FieldCounterEmits, FieldCounterSlots } from './types'
 
+/** Share of the maximum length at which the screen reader starts announcing / Доля от максимальной длины, при которой скринридер начинает озвучивание */
+const MAXLENGTH_ONCE_RATIO = 0.1
+
 /** FieldCounter dependency constructors type / Тип конструкторов зависимостей FieldCounter */
 export type FieldCounterConstructors = {
   /** Localized text strings helper constructor / Конструктор помощника локализованных текстовых строк */
@@ -142,7 +145,7 @@ export class FieldCounter extends DesignLogicAbstract<
       return toNumber(this.props.maxlengthOnce)
     }
 
-    return Math.ceil(this.max * 0.1)
+    return Math.ceil(this.max * MAXLENGTH_ONCE_RATIO)
   }
 
   /**

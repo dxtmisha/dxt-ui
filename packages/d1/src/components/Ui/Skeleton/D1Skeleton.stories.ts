@@ -148,13 +148,13 @@ export const SkeletonBasic: Story = {
     const skeletons = canvasElement.querySelectorAll<HTMLElement>('.d1-skeleton')
     await expect(skeletons.length).toBe(6)
 
-    skeletons.forEach((skeleton) => {
-      expect(skeleton).toHaveClass('d1-skeleton--active')
-      expect(skeleton).toHaveClass('d1-skeleton--visible')
-      expect(skeleton).toHaveClass('d1-skeleton--invisible')
-      expect(skeleton).toHaveAttribute('aria-busy', 'true')
-      expect(skeleton).not.toHaveAttribute('aria-live')
-    })
+    for (const skeleton of skeletons) {
+      await expect(skeleton).toHaveClass('d1-skeleton--active')
+      await expect(skeleton).toHaveClass('d1-skeleton--visible')
+      await expect(skeleton).toHaveClass('d1-skeleton--invisible')
+      await expect(skeleton).toHaveAttribute('aria-busy', 'true')
+      await expect(skeleton).not.toHaveAttribute('aria-live')
+    }
 
     await expect(skeletons[0].querySelectorAll('.d1-skeleton__text').length).toBe(3)
     await expect(skeletons[1].querySelectorAll('.d1-skeleton__textVariant').length).toBe(3)
@@ -233,12 +233,12 @@ export const SkeletonDelays: Story = {
     await expect(skeletons.length).toBe(4)
 
     // Initial inactive state
-    skeletons.forEach((skeleton) => {
-      expect(skeleton).not.toHaveClass('d1-skeleton--active')
-      expect(skeleton).not.toHaveClass('d1-skeleton--visible')
-      expect(skeleton).not.toHaveClass('d1-skeleton--invisible')
-      expect(skeleton).toHaveAttribute('aria-busy', 'false')
-    })
+    for (const skeleton of skeletons) {
+      await expect(skeleton).not.toHaveClass('d1-skeleton--active')
+      await expect(skeleton).not.toHaveClass('d1-skeleton--visible')
+      await expect(skeleton).not.toHaveClass('d1-skeleton--invisible')
+      await expect(skeleton).toHaveAttribute('aria-busy', 'false')
+    }
 
     await step('Activate skeletons and verify immediate vs delayed visibility', async () => {
       const toggleButton = canvas.getByRole('button', { name: /Active:/i })
@@ -255,8 +255,8 @@ export const SkeletonDelays: Story = {
       await expect(skeletons[3]).toHaveClass('d1-skeleton--invisible')
 
       // Standard delay="360" skeleton (index 0) becomes visible after timer elapses
-      await waitFor(() => {
-        expect(skeletons[0]).toHaveClass('d1-skeleton--visible')
+      await waitFor(async () => {
+        await expect(skeletons[0]).toHaveClass('d1-skeleton--visible')
       })
     })
 
@@ -609,9 +609,9 @@ export const SkeletonTestExpose: Story = {
       await expect(exposedStatus).toHaveTextContent('isActive(): false')
       await expect(skeleton).toHaveClass('d1-skeleton--invisible')
 
-      await waitFor(() => {
-        expect(skeleton).not.toHaveClass('d1-skeleton--visible')
-        expect(skeleton).not.toHaveClass('d1-skeleton--invisible')
+      await waitFor(async () => {
+        await expect(skeleton).not.toHaveClass('d1-skeleton--visible')
+        await expect(skeleton).not.toHaveClass('d1-skeleton--invisible')
       })
     })
 
@@ -622,8 +622,8 @@ export const SkeletonTestExpose: Story = {
       await expect(exposedStatus).toHaveTextContent('isActive(): true')
       await expect(skeleton).toHaveClass('d1-skeleton--invisible')
 
-      await waitFor(() => {
-        expect(skeleton).toHaveClass('d1-skeleton--visible')
+      await waitFor(async () => {
+        await expect(skeleton).toHaveClass('d1-skeleton--visible')
       })
     })
   }
@@ -667,8 +667,8 @@ export const SkeletonTestEmptyAndUnmount: Story = {
 
     await step('Remount and allow the new instance to become visible', async () => {
       await userEvent.click(toggleButton)
-      await waitFor(() => {
-        expect(canvas.getByTestId('delayed-mount')).toHaveClass('d1-skeleton--visible')
+      await waitFor(async () => {
+        await expect(canvas.getByTestId('delayed-mount')).toHaveClass('d1-skeleton--visible')
       })
       await userEvent.click(toggleButton)
       await expect(canvas.queryByTestId('delayed-mount')).not.toBeInTheDocument()

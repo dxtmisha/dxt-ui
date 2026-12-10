@@ -141,13 +141,13 @@ await expect(component?.querySelector('.design-component__textVariant')).toBeInT
 const skeletons = canvasElement.querySelectorAll<HTMLElement>('.design-component')
 await expect(skeletons.length).toBe(6)
 
-skeletons.forEach((skeleton) => {
-  expect(skeleton).toHaveClass('design-component--active')
-  expect(skeleton).toHaveClass('design-component--visible')
-  expect(skeleton).toHaveClass('design-component--invisible')
-  expect(skeleton).toHaveAttribute('aria-busy', 'true')
-  expect(skeleton).not.toHaveAttribute('aria-live')
-})
+for (const skeleton of skeletons) {
+  await expect(skeleton).toHaveClass('design-component--active')
+  await expect(skeleton).toHaveClass('design-component--visible')
+  await expect(skeleton).toHaveClass('design-component--invisible')
+  await expect(skeleton).toHaveAttribute('aria-busy', 'true')
+  await expect(skeleton).not.toHaveAttribute('aria-live')
+}
 
 await expect(skeletons[0].querySelectorAll('.design-component__text').length).toBe(3)
 await expect(skeletons[1].querySelectorAll('.design-component__textVariant').length).toBe(3)
@@ -225,12 +225,12 @@ const skeletons = canvasElement.querySelectorAll<HTMLElement>('.design-component
 await expect(skeletons.length).toBe(4)
 
 // Initial inactive state
-skeletons.forEach((skeleton) => {
-  expect(skeleton).not.toHaveClass('design-component--active')
-  expect(skeleton).not.toHaveClass('design-component--visible')
-  expect(skeleton).not.toHaveClass('design-component--invisible')
-  expect(skeleton).toHaveAttribute('aria-busy', 'false')
-})
+for (const skeleton of skeletons) {
+  await expect(skeleton).not.toHaveClass('design-component--active')
+  await expect(skeleton).not.toHaveClass('design-component--visible')
+  await expect(skeleton).not.toHaveClass('design-component--invisible')
+  await expect(skeleton).toHaveAttribute('aria-busy', 'false')
+}
 
 await step('Activate skeletons and verify immediate vs delayed visibility', async () => {
   const toggleButton = canvas.getByRole('button', { name: /Active:/i })
@@ -247,8 +247,8 @@ await step('Activate skeletons and verify immediate vs delayed visibility', asyn
   await expect(skeletons[3]).toHaveClass('design-component--invisible')
 
   // Standard delay="360" skeleton (index 0) becomes visible after timer elapses
-  await waitFor(() => {
-    expect(skeletons[0]).toHaveClass('design-component--visible')
+  await waitFor(async () => {
+    await expect(skeletons[0]).toHaveClass('design-component--visible')
   })
 })
 
@@ -599,9 +599,9 @@ await step('Deactivate and verify delayHide keeps visible briefly then hides', a
   await expect(exposedStatus).toHaveTextContent('isActive(): false')
   await expect(skeleton).toHaveClass('design-component--invisible')
 
-  await waitFor(() => {
-    expect(skeleton).not.toHaveClass('design-component--visible')
-    expect(skeleton).not.toHaveClass('design-component--invisible')
+  await waitFor(async () => {
+    await expect(skeleton).not.toHaveClass('design-component--visible')
+    await expect(skeleton).not.toHaveClass('design-component--invisible')
   })
 })
 
@@ -612,8 +612,8 @@ await step('Activate with 120ms delay and wait for visible state', async () => {
   await expect(exposedStatus).toHaveTextContent('isActive(): true')
   await expect(skeleton).toHaveClass('design-component--invisible')
 
-  await waitFor(() => {
-    expect(skeleton).toHaveClass('design-component--visible')
+  await waitFor(async () => {
+    await expect(skeleton).toHaveClass('design-component--visible')
   })
 })
       `
@@ -656,8 +656,8 @@ await step('Unmount while the appearance timer is pending', async () => {
 
 await step('Remount and allow the new instance to become visible', async () => {
   await userEvent.click(toggleButton)
-  await waitFor(() => {
-    expect(canvas.getByTestId('delayed-mount')).toHaveClass('design-component--visible')
+  await waitFor(async () => {
+    await expect(canvas.getByTestId('delayed-mount')).toHaveClass('design-component--visible')
   })
   await userEvent.click(toggleButton)
   await expect(canvas.queryByTestId('delayed-mount')).not.toBeInTheDocument()

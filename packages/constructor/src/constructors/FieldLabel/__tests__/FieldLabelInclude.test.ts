@@ -13,6 +13,23 @@ afterEach(() => {
   mountedCleanups.splice(0).reverse().forEach(unmount => unmount())
 })
 
+/**
+ * Subclass exposing the lazily created protected counter for testing.
+ *
+ * Подкласс, раскрывающий лениво создаваемый защищённый счетчик для тестов.
+ */
+class InspectableFieldLabelInclude extends FieldLabelInclude {
+  /**
+   * Checks whether the counter include has been created.
+   *
+   * Проверяет, создан ли счетчик.
+   * @returns true if created / true, если создан
+   */
+  hasFieldCounter(): boolean {
+    return this.fieldCounterItem !== undefined
+  }
+}
+
 describe('FieldLabelInclude (isolated class)', () => {
   describe('Standard functional requirements (Happy path)', () => {
     it('should evaluate static is and instance is getter correctly', () => {
@@ -22,7 +39,7 @@ describe('FieldLabelInclude (isolated class)', () => {
       expect(FieldLabelInclude.is({ label: '' }, false)).toBe(false)
       expect(FieldLabelInclude.is({ label: '' }, true)).toBe(true)
       expect(FieldLabelInclude.is({ label: 123 })).toBe(true)
-      expect(FieldLabelInclude.is({ label: 0 })).toBe(false)
+      expect(FieldLabelInclude.is({ label: 0 })).toBe(true)
 
       const props = reactive<FieldLabelPropsInclude>({})
       const isCounter = ref(false)
@@ -82,6 +99,35 @@ describe('FieldLabelInclude (isolated class)', () => {
       expect(include.id).toBe('')
     })
 
+    it('should expose the id of a counter configured through fieldLabelAttrs', () => {
+      const props = reactive<FieldLabelPropsInclude>({
+        label: 'Name',
+        fieldLabelAttrs: {
+          counter: 0,
+          counterShow: true,
+          counterId: 'name-counter'
+        }
+      })
+      const include = new FieldLabelInclude(
+        props,
+        new DesignName('d1.field'),
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        true
+      )
+
+      expect(include.id).toBe('name-counter')
+      expect(include.id).toBe(include.binds.value.counterId)
+
+      props.counterId = 'explicit-counter'
+      expect(include.id).toBe('explicit-counter')
+
+      props.counterShow = false
+      expect(include.id).toBe('')
+    })
+
     it('should compute binds with forId, label, required, labelId, counterId, fieldLabelAttrs, and counter bindings', () => {
       const forId = ref('input-1')
       const isCounter = ref(true)
@@ -127,6 +173,54 @@ describe('FieldLabelInclude (isolated class)', () => {
   })
 
   describe('Edge cases, fallback preservation, and lazy rendering', () => {
+    it('should create the field counter include lazily and keep a single instance', () => {
+      const props = reactive<FieldLabelPropsInclude>({
+        label: 'Name',
+        counterShow: true,
+        counter: 0
+      })
+      const isCounter = ref(false)
+      const include = new InspectableFieldLabelInclude(
+        props,
+        new DesignName('d1.field'),
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        isCounter
+      )
+
+      expect(include.hasFieldCounter()).toBe(false)
+      expect(include.binds.value.counterShow).toBeUndefined()
+      expect(include.id).toBe('')
+      expect(include.hasFieldCounter()).toBe(false)
+
+      isCounter.value = true
+      expect(include.id).not.toBe('')
+      expect(include.hasFieldCounter()).toBe(true)
+      expect(include.binds.value.counter).toBe(0)
+    })
+
+    it('should keep generated labelId and counterId stable and distinct across reads', () => {
+      const include = new FieldLabelInclude(
+        { label: 'Name', counterShow: true, counter: 1 },
+        new DesignName('d1.field'),
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        true
+      )
+      const first = include.binds.value
+      const second = include.binds.value
+
+      expect(first.labelId).toBeTruthy()
+      expect(first.counterId).toBeTruthy()
+      expect(first.labelId).not.toBe(first.counterId)
+      expect(second.labelId).toBe(first.labelId)
+      expect(second.counterId).toBe(first.counterId)
+    })
+
     it('should preserve fieldLabelAttrs values when direct props are undefined', () => {
       const props: FieldLabelPropsInclude = {
         label: 'From direct',

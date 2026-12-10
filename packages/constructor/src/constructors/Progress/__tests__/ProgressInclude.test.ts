@@ -109,6 +109,10 @@ describe('ProgressInclude (isolated class)', () => {
         visible: true
       })
 
+      props.loading = { visible: undefined, circular: true }
+      expect(include.is).toBe(true)
+      expect(include.binds.value.visible).toBe(true)
+
       props.loading = { value: 65, max: 100 }
       expect(include.is).toBe(true)
       expect(include.binds.value).toEqual({

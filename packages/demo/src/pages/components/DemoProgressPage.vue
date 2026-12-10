@@ -120,7 +120,7 @@ const isLifecycleMounted = ref<boolean>(true)
 
 <template>
   <DemoLinkBlack/>
-  <D1Page label="Progress">
+  <D1Page label="Progress" class="demo-progress-page">
     <D1Section>
       <D1Group label="Mode: Linear">
         <D1Grid>
@@ -297,6 +297,10 @@ const isLifecycleMounted = ref<boolean>(true)
           <D1Button
             label="Determinate 60%"
             :loading="{ circular: false, linear: true, value: 60 }"
+          />
+          <D1Button
+            label="Default Loading Visibility"
+            :loading="{ visible: undefined, circular: true, delay: 0 }"
           />
           <D1Button
             :label="`Toggle Object Loading (${isObjectButtonLoading})`"

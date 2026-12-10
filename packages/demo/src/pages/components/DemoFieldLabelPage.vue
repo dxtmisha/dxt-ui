@@ -226,6 +226,18 @@ const incrementCounter = (): void => {
               aria-required="true"
             />
           </DemoBox>
+          <DemoBox>
+            <D1Input
+              data-testid="composed-field-label"
+              label="Short biography"
+              model-value="Bio"
+              classic
+              counter-show
+              counter-top
+              :maxlength="40"
+              :field-label-attrs="{ counterId: 'demo-composed-counter' }"
+            />
+          </DemoBox>
         </DemoFlex>
       </D1Group>
 
@@ -251,6 +263,9 @@ const incrementCounter = (): void => {
               <D1FieldLabel :label="3.14"/>
               <D1FieldLabel label="A"/>
             </DemoFlex>
+          </DemoBox>
+          <DemoBox>
+            <D1Input data-testid="numeric-field-label" classic :label="0"/>
           </DemoBox>
 
           <DemoBox class="demo-field-label-page__narrow" size="sm">

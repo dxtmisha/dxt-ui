@@ -1,6 +1,7 @@
 import type { SourceMap } from 'magic-string'
 import type { Plugin as VitePlugin, Rolldown } from 'vite'
 
+import { PluginClean } from './PluginClean'
 import { PluginCode } from './PluginCode'
 import { PluginComponents } from './PluginComponents'
 import { PluginData } from './PluginData'
@@ -78,6 +79,12 @@ export class Plugin {
       transform: (code: string, id: string): Rolldown.TransformResult => {
         return this.transform(code, id)
       },
+      generateBundle: {
+        order: 'post',
+        handler: (_options: unknown, bundle: Rolldown.OutputBundle): void => {
+          this.cleanBundle(bundle)
+        }
+      },
       ...this.options?.viteOptions
     }
   }
@@ -100,6 +107,19 @@ export class Plugin {
    */
   protected isMap(): boolean {
     return Boolean(this.options?.map ?? this.sourcemap)
+  }
+
+  /**
+   * Checks if unused custom CSS properties should be removed after the build.
+   * Cleaning is skipped when source maps are enabled, because removing declarations would shift them.
+   *
+   * Проверяет, нужно ли удалять неиспользуемые пользовательские CSS-свойства после сборки.
+   * Очистка пропускается, если карты исходного кода включены, так как удаление объявлений сдвинет их.
+   * @returns true if cleaning is enabled / true, если очистка включена
+   */
+  protected isStyleClean(): boolean {
+    return Boolean(this.options?.styleClean ?? true)
+      && !this.isMap()
   }
 
   /**
@@ -135,6 +155,25 @@ export class Plugin {
     }
 
     return null
+  }
+
+  /**
+   * Removes unused custom CSS properties from the built CSS files.
+   *
+   * Удаляет неиспользуемые пользовательские CSS-свойства из собранных CSS-файлов.
+   * @param bundle output bundle / выходной бандл
+   * @returns current instance / текущий экземпляр
+   */
+  protected cleanBundle(bundle: Rolldown.OutputBundle): this {
+    if (this.isStyleClean()) {
+      new PluginClean(
+        bundle,
+        this.options.styleCleanKeep,
+        this.options.styleCleanRemove
+      ).make()
+    }
+
+    return this
   }
 
   /**

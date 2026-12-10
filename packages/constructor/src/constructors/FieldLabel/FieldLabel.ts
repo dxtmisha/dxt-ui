@@ -91,9 +91,8 @@ export class FieldLabel extends DesignLogicAbstract<
   }
 
   /**
-   * Values for the class.
+   * Returns the class object including skeleton classes when the skeleton is active.
    *
-   * Значения для класса.
    * Возвращает объект классов, включающий классы скелетона, если он активен.
    * @returns object of class names / объект названий классов
    */

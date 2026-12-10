@@ -163,4 +163,51 @@ describe('FieldLabelDesign (unit & DOM)', () => {
 
     expect(container.querySelector('.d1-fieldLabel__required')?.textContent).toBe('*')
   })
+
+  it('should render progress and counter children lazily when their conditions become active', async () => {
+    const props = reactive<FieldLabelProps>({
+      label: 'Name',
+      counterShow: true,
+      counter: 0
+    })
+    const MockProgress = defineComponent({
+      setup: () => () => h('i', { class: 'mock-progress' })
+    })
+    const MockCounter = defineComponent({
+      props: { counter: [String, Number] },
+      setup: componentProps => () => h('b', { class: 'mock-counter' }, String(componentProps.counter ?? ''))
+    })
+
+    const Component = defineComponent({
+      setup() {
+        const design = new FieldLabelDesign<
+          FieldLabelComponents,
+          FieldLabelExpose,
+          FieldLabelClasses,
+          FieldLabelProps
+        >('d1.fieldLabel', props, {
+          components: {
+            fieldCounter: MockCounter,
+            progress: MockProgress
+          } as unknown as FieldLabelComponents
+        })
+
+        return design.render()
+      }
+    })
+
+    const container = document.createElement('div')
+    const app = createApp(Component)
+    app.mount(container)
+    mountedCleanups.push(() => app.unmount())
+    await nextTick()
+
+    expect(container.querySelector('.mock-progress')).toBeNull()
+    expect(container.querySelector('.mock-counter')?.textContent).toBe('0')
+
+    props.loading = true
+    await nextTick()
+
+    expect(container.querySelector('.mock-progress')).not.toBeNull()
+  })
 })

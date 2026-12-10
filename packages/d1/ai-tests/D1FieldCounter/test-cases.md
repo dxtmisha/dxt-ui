@@ -4,7 +4,7 @@
 - **Путь к исходному коду:** `packages/d1/src/components/Ui/FieldCounter` (`packages/constructor/src/constructors/FieldCounter`)
 - **Целевой URL:** `http://localhost:3000/component-field-counter`
 - **Справочные материалы:** `Нет`
-- **Последняя проверка / обновление:** `2026-11-25`
+- **Последняя проверка / обновление:** `2026-12-10`
 - **Всего тест-кейсов:** `12`
 
 ---
@@ -137,7 +137,8 @@
 - **Шаги тестирования:**
   1. Нажимать `Safe (35)`, `Warning (45)`, `Limit (50)` около `#demo-counter-a11y-target`.
   2. Проверить соседний `.d1-fieldCounter__aria` (`aria-live="polite"`, `position: absolute`, `<span role="img" aria-label="...">`).
-- **Ожидаемый результат:** В безопасном диапазоне live-регион отсутствует, при `45` появляется `5 characters remaining`, при `50` — `Character limit reached`.
+  3. Проверить связь поля `Comment` со счётчиком через `aria-describedby` и заменить содержимое поля с клавиатуры.
+- **Ожидаемый результат:** В безопасном диапазоне live-регион отсутствует, при `45` появляется `5 characters remaining`, при `50` — `Character limit reached`. После редактирования поля счётчик отображает новую длину.
 - **Тип подтверждения:** `Console/Log`
 
 ### 2.6 Консоль и рантайм (`LOG`)

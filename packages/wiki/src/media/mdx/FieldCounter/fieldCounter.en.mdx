@@ -8,9 +8,14 @@ It automatically resolves visual formatting between `[c] / [m]` (when `maxlength
 
 - **Automatic Conditional Visibility:** Renders only when `counter` or `maxlength` is defined (including `0`)
 - **Dual Display Modes:** Displays `counter / maxlength` when limit is provided, or `counter` alone otherwise
-- **Flexible Templates:** Customizable via `template` with `[c]` and `[m]` placeholders and inline HTML support
+- `template` accepts `[c]` and `[m]` placeholders and renders inline HTML. Use a trusted template string.
 - **Smart ARIA Live Announcements:** Automatically activates `aria-live="polite"` warnings within `maxlengthOnce` threshold (default 10%) and at limit
 - **Zero-Config & Custom Accessibility Texts:** Built-in fallback messages overridable via `textCharacterRemaining` (with `[left]`) and `textCharacterLimit`
+
+**Common use cases**
+
+- Show the current character count and limit below an editable field.
+- Link an input to its counter with `aria-describedby` and the counter's `id`.
 
 <Source
     code={`
@@ -44,3 +49,5 @@ const valueLength = ref(42)
   `}
     language="html"
 />
+
+> Set `maxlengthOnce` to control how early the counter starts reporting the remaining characters.

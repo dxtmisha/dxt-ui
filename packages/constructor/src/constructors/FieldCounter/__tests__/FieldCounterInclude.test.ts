@@ -114,6 +114,25 @@ describe('FieldCounterInclude (isolated class)', () => {
       })
     })
 
+    it('should retain custom classes and listeners when the count overrides an attribute', () => {
+      const onClick = (): void => {}
+      const include = new FieldCounterInclude({
+        counterShow: true,
+        counter: 0,
+        fieldCounterAttrs: {
+          counter: 5,
+          class: 'custom-counter',
+          onClick
+        }
+      }, new DesignName('d1.input'))
+
+      expect(include.binds.value).toMatchObject({
+        counter: 0,
+        class: 'custom-counter d1-input__fieldCounter',
+        onClick
+      })
+    })
+
     it('should render lazily when component is registered and isShow condition passes', async () => {
       const props = reactive<FieldCounterPropsInclude>({
         counterShow: false,

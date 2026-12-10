@@ -1,6 +1,6 @@
 // ai-none
 
-import { computed, type VNode } from 'vue'
+import { computed, mergeProps, type VNode } from 'vue'
 import { type ConstrBind, getBind, isObjectNotArray } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -129,10 +129,7 @@ export class ProgressInclude extends ComponentIncludeAbstract<
       && loading.value === undefined
     ) {
       return getBind(
-        {
-          visible: true,
-          ...loading
-        },
+        mergeProps(loading, { visible: true }),
         extra,
         'visible',
         true

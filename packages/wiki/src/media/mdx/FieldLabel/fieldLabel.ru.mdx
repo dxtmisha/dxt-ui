@@ -8,7 +8,7 @@ import { Source } from '@storybook/addon-docs/blocks';
 
 - Семантический тег `<label>` с поддержкой `for` и явного `labelId` для внутреннего элемента текста
 - Индикатор обязательности (`required`) со скрытой от скринридеров звёздочкой (`aria-hidden="true"`)
-- Встроенный `FieldCounter` при `counterShow` (`counter`, `maxlength`, `maxlengthOnce`, `counterTemplate`, `counterId`, `fieldCounterAttrs`)
+- Встроенный `FieldCounter` при `counterShow` поддерживает `counter`, `maxlength`, `counterTemplate` и `counterId`. Передавайте `maxlengthOnce` и собственный текст счётчика через `fieldCounterAttrs`.
 - Круговой статичный индикатор прогресса через `loading` (`boolean` или объект `ProgressProps` с полем `visible`)
 - Поддержка режима скелетона через `isSkeleton`
 - Кастомизация содержимого через слот `#label`

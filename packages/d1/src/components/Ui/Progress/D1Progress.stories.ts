@@ -322,23 +322,23 @@ export const ProgressDelays: Story = {
 
     await step('Toggle visibility on', async () => {
       await userEvent.click(toggleButton)
-      await waitFor(() => {
+      await waitFor(async () => {
         // No-delay item becomes visible immediately
-        expect(items[2]).toHaveClass('d1-progress--visible')
+        await expect(items[2]).toHaveClass('d1-progress--visible')
       })
     })
 
     await step('Wait for delayed items to become visible', async () => {
-      await waitFor(() => {
-        expect(items[0]).toHaveClass('d1-progress--visible')
-        expect(items[1]).toHaveClass('d1-progress--visible')
+      await waitFor(async () => {
+        await expect(items[0]).toHaveClass('d1-progress--visible')
+        await expect(items[1]).toHaveClass('d1-progress--visible')
       }, { timeout: 1500 })
     })
 
     await step('Toggle visibility off', async () => {
       await userEvent.click(toggleButton)
-      await waitFor(() => {
-        expect(items[2]).not.toHaveClass('d1-progress--visible')
+      await waitFor(async () => {
+        await expect(items[2]).not.toHaveClass('d1-progress--visible')
       })
     })
   }
@@ -371,32 +371,32 @@ export const ProgressTestStates: Story = {
     `
   }),
   play: async ({ canvasElement }) => {
-    await waitFor(() => {
+    await waitFor(async () => {
       const items = canvasElement.querySelectorAll('.d1-progress')
-      expect(items.length).toBe(4)
+      await expect(items.length).toBe(4)
 
       // 1. inverse linear
       const itemInverse = items[0]
-      expect(itemInverse).toHaveClass('d1-progress--inverse')
-      expect(itemInverse).toHaveClass('d1-progress--linear')
-      expect(itemInverse).toHaveAttribute('role', 'progressbar')
+      await expect(itemInverse).toHaveClass('d1-progress--inverse')
+      await expect(itemInverse).toHaveClass('d1-progress--linear')
+      await expect(itemInverse).toHaveAttribute('role', 'progressbar')
 
       // 2. circular dense inverse
       const itemCircularDenseInverse = items[1]
-      expect(itemCircularDenseInverse).toHaveClass('d1-progress--circular')
-      expect(itemCircularDenseInverse).toHaveClass('d1-progress--dense')
-      expect(itemCircularDenseInverse).toHaveClass('d1-progress--inverse')
+      await expect(itemCircularDenseInverse).toHaveClass('d1-progress--circular')
+      await expect(itemCircularDenseInverse).toHaveClass('d1-progress--dense')
+      await expect(itemCircularDenseInverse).toHaveClass('d1-progress--inverse')
 
       // 3. point + inverse
       const itemPointInverse = items[2]
-      expect(itemPointInverse).toHaveClass('d1-progress--point')
-      expect(itemPointInverse).toHaveClass('d1-progress--inverse')
-      expect(itemPointInverse.querySelector('span')).toBeInTheDocument()
+      await expect(itemPointInverse).toHaveClass('d1-progress--point')
+      await expect(itemPointInverse).toHaveClass('d1-progress--inverse')
+      await expect(itemPointInverse.querySelector('span')).toBeInTheDocument()
 
       // 4. value 0 is a determinate progress value
       const itemValueZero = items[3]
-      expect(itemValueZero).toHaveAttribute('role', 'progressbar')
-      expect(itemValueZero).toHaveAttribute('aria-valuenow', '0')
+      await expect(itemValueZero).toHaveAttribute('role', 'progressbar')
+      await expect(itemValueZero).toHaveAttribute('aria-valuenow', '0')
     })
   }
 }
@@ -432,33 +432,33 @@ export const ProgressTestAriaAndPositions: Story = {
     `
   }),
   play: async ({ canvasElement }) => {
-    await waitFor(() => {
+    await waitFor(async () => {
       const items = canvasElement.querySelectorAll('.d1-progress')
-      expect(items.length).toBe(5)
+      await expect(items.length).toBe(5)
 
       // 1. Custom ariaLabel
       const itemCustomLabel = items[0]
-      expect(itemCustomLabel).toHaveAttribute('aria-label', 'Custom file upload in progress')
-      expect(itemCustomLabel).toHaveAttribute('role', 'progressbar')
+      await expect(itemCustomLabel).toHaveAttribute('aria-label', 'Custom file upload in progress')
+      await expect(itemCustomLabel).toHaveAttribute('role', 'progressbar')
 
       // 2. Custom textLoading
       const itemCustomTextLoading = items[1]
-      expect(itemCustomTextLoading).toHaveAttribute('aria-label', 'Loading files')
-      expect(itemCustomTextLoading).toHaveAttribute('role', 'status')
+      await expect(itemCustomTextLoading).toHaveAttribute('aria-label', 'Loading files')
+      await expect(itemCustomTextLoading).toHaveAttribute('role', 'status')
 
       // 3. Default loading aria-label
       const itemDefaultLabel = items[2]
-      expect(itemDefaultLabel).toHaveAttribute('aria-label')
-      expect(itemDefaultLabel).toHaveAttribute('role', 'status')
+      await expect(itemDefaultLabel).toHaveAttribute('aria-label')
+      await expect(itemDefaultLabel).toHaveAttribute('role', 'status')
 
       // 4. position: top
       const itemPositionTop = items[3]
-      expect(itemPositionTop).toHaveClass('d1-progress--position--top')
+      await expect(itemPositionTop).toHaveClass('d1-progress--position--top')
 
       // 5. clientOnly: false
       const itemClientOnlyFalse = items[4]
-      expect(itemClientOnlyFalse).toHaveAttribute('role', 'progressbar')
-      expect(itemClientOnlyFalse).toHaveAttribute('aria-valuenow', '30')
+      await expect(itemClientOnlyFalse).toHaveAttribute('role', 'progressbar')
+      await expect(itemClientOnlyFalse).toHaveAttribute('aria-valuenow', '30')
     })
   }
 }
@@ -540,34 +540,34 @@ export const ProgressTestInteractive: Story = {
 
     await step('Increment progress value by 25', async () => {
       await userEvent.click(incrementButton)
-      await waitFor(() => {
-        expect(linearDynamic).toHaveAttribute('aria-valuenow', '35')
-        expect(circularDynamic).toHaveAttribute('aria-valuenow', '35')
+      await waitFor(async () => {
+        await expect(linearDynamic).toHaveAttribute('aria-valuenow', '35')
+        await expect(circularDynamic).toHaveAttribute('aria-valuenow', '35')
       })
     })
 
     await step('Toggle Point mode on linear progress', async () => {
       await userEvent.click(pointButton)
-      await waitFor(() => {
-        expect(linearDynamic).toHaveClass('d1-progress--point')
-        expect(linearDynamic.querySelector('span')).toBeInTheDocument()
+      await waitFor(async () => {
+        await expect(linearDynamic).toHaveClass('d1-progress--point')
+        await expect(linearDynamic.querySelector('span')).toBeInTheDocument()
       })
     })
 
     await step('Toggle Dense mode on circular progress', async () => {
       await userEvent.click(denseButton)
-      await waitFor(() => {
-        expect(circularDynamic).toHaveClass('d1-progress--dense')
+      await waitFor(async () => {
+        await expect(circularDynamic).toHaveClass('d1-progress--dense')
       })
     })
 
     await step('Reset progress value to zero', async () => {
       await userEvent.click(resetButton)
-      await waitFor(() => {
-        expect(linearDynamic).toHaveAttribute('role', 'progressbar')
-        expect(linearDynamic).toHaveAttribute('aria-valuenow', '0')
-        expect(circularDynamic).toHaveAttribute('role', 'progressbar')
-        expect(circularDynamic).toHaveAttribute('aria-valuenow', '0')
+      await waitFor(async () => {
+        await expect(linearDynamic).toHaveAttribute('role', 'progressbar')
+        await expect(linearDynamic).toHaveAttribute('aria-valuenow', '0')
+        await expect(circularDynamic).toHaveAttribute('role', 'progressbar')
+        await expect(circularDynamic).toHaveAttribute('aria-valuenow', '0')
       })
     })
   }

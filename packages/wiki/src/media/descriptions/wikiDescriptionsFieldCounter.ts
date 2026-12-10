@@ -131,6 +131,11 @@ await expect(counters[4].textContent?.trim()).toBe('Entered: 42 chars')
         en: 'Thresholds & Accessibility',
         ru: 'Пороги и доступность (ARIA)'
       },
+      setup: `
+const remainingText = (): string => 'Remaining: [left]'
+const limitText = (): string => 'Character limit reached!'
+return { remainingText, limitText }
+      `,
       template: `
         <div class="wiki-storybook-group">
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
@@ -139,6 +144,7 @@ await expect(counters[4].textContent?.trim()).toBe('Entered: 42 chars')
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
             <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Custom Remaining Text (maxlengthOnce="15")</div>
+            <label>Comment <input aria-describedby="custom-counter-id" /></label>
             <DesignComponent
               id="custom-counter-id"
               :counter="88"
@@ -152,25 +158,31 @@ await expect(counters[4].textContent?.trim()).toBe('Entered: 42 chars')
             <DesignComponent
               :counter="105"
               :maxlength="100"
-              text-character-limit="Character limit reached!"
+              :text-character-limit="limitText"
             />
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Function-based remaining text</div>
+            <DesignComponent :counter="94" :maxlength="100" :text-character-remaining="remainingText"/>
           </div>
         </div>
       `,
       play: `
 const items = canvasElement.querySelectorAll<HTMLElement>('.wiki-storybook-item')
-await expect(items.length).toBe(3)
+await expect(items.length).toBe(4)
 
 const customCounter = canvasElement.querySelector<HTMLElement>('#custom-counter-id')
 await expect(customCounter).toBeInTheDocument()
 await expect(customCounter?.textContent?.trim()).toBe('88 / 100')
+await expect(within(canvasElement).getByRole('textbox', { name: 'Comment' })).toHaveAccessibleDescription('88 / 100')
 
 const ariaRegions = canvasElement.querySelectorAll<HTMLElement>('.design-component__aria')
-await expect(ariaRegions.length).toBe(3)
+await expect(ariaRegions.length).toBe(4)
 await expect(ariaRegions[0]).toHaveAttribute('aria-live', 'polite')
 await expect(ariaRegions[0].querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('Remaining 8 characters')
 await expect(ariaRegions[1].querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('Only 12 chars left')
 await expect(ariaRegions[2].querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('Character limit reached!')
+await expect(ariaRegions[3].querySelector('[aria-label]')?.getAttribute('aria-label')).toBe('Remaining: 6')
       `
     },
 

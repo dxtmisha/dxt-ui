@@ -15,14 +15,14 @@ export const wikiDescriptionsFieldLabel: StorybookComponentsDescriptionItem = {
     en: [
       'rendering a semantic <label> element linked via `for` and optional `labelId`',
       'displaying an accessible `required` asterisk marker (`aria-hidden="true"`)',
-      'integrating a right-aligned character counter (`counterShow`, `counter`, `maxlength`, `maxlengthOnce`, `counterTemplate`, `counterId`, `fieldCounterAttrs`)',
+      'integrating a character counter with `counterShow`, `counter`, `maxlength`, `counterTemplate`, and `counterId`; use `fieldCounterAttrs` to set `maxlengthOnce`',
       'showing a circular static progress spinner (`loading`) that stays mounted once shown for smooth hiding',
       'applying skeleton styling classes (`isSkeleton`) and custom content through the `#label` slot'
     ],
     ru: [
       'рендер семантического элемента <label> со связкой `for` и опциональным `labelId`',
       'отображение маркера обязательности `required` со звёздочкой `aria-hidden="true"`',
-      'интеграция счётчика символов справа (`counterShow`, `counter`, `maxlength`, `maxlengthOnce`, `counterTemplate`, `counterId`, `fieldCounterAttrs`)',
+      'интеграция счётчика символов с параметрами `counterShow`, `counter`, `maxlength`, `counterTemplate` и `counterId`; передача `maxlengthOnce` через `fieldCounterAttrs`',
       'круговой статичный индикатор загрузки (`loading`), сохраняющийся в DOM после первого показа',
       'применение классов скелетона (`isSkeleton`) и кастомизация через слот `#label`'
     ]
@@ -35,7 +35,7 @@ export const wikiDescriptionsFieldLabel: StorybookComponentsDescriptionItem = {
   play: `
 const component = canvasElement.querySelector<HTMLElement>('.design-component')
 if (component) {
-  expect(component.tagName).toBe('LABEL')
+  await expect(component.tagName).toBe('LABEL')
 }
   `,
   import: [
@@ -85,9 +85,9 @@ if (component) {
       play: `
 const labels = canvasElement.querySelectorAll<HTMLLabelElement>('.design-component')
 await expect(labels.length).toBe(4)
-expect(labels[0].textContent?.trim()).toBe('Username')
-expect(labels[1].textContent?.trim()).toBe('42')
-expect(labels[2].textContent?.trim()).toBe('Email Address*')
+await expect(labels[0].textContent?.trim()).toBe('Username')
+await expect(labels[1].textContent?.trim()).toBe('42')
+await expect(labels[2].textContent?.trim()).toBe('Email Address*')
 
 const requiredMark = labels[2].querySelector<HTMLElement>('.design-component__required')
 await expect(requiredMark).toBeInTheDocument()
@@ -100,10 +100,8 @@ await expect(headingSpan).toBeInTheDocument()
 
 const targetInput = canvasElement.querySelector<HTMLInputElement>('#wiki-field-label-target')
 await expect(targetInput).toBeInTheDocument()
-expect(targetInput?.labels?.[0]).toBe(linkedLabel)
-linkedLabel.click()
-targetInput?.focus()
-expect(document.activeElement).toBe(targetInput)
+await expect(targetInput?.labels?.[0]).toBe(linkedLabel)
+await expect(linkedLabel.control).toBe(targetInput)
       `
     },
     {
@@ -129,7 +127,7 @@ expect(document.activeElement).toBe(targetInput)
               counter-show
               :counter="92"
               :maxlength="100"
-              :maxlength-once="10"
+              :field-counter-attrs="{ maxlengthOnce: 7 }"
               counter-template="[c] of [m] chars"
               counter-id="wiki-field-label-counter-custom"
             />
@@ -160,16 +158,17 @@ await expect(labels.length).toBe(6)
 
 const customCounter = labels[2].querySelector<HTMLElement>('#wiki-field-label-counter-custom')
 await expect(customCounter).toBeInTheDocument()
-expect(customCounter?.textContent?.trim()).toBe('92 of 100 chars')
+await expect(customCounter?.textContent?.trim()).toBe('92 of 100 chars')
+await expect(labels[2].querySelector('[aria-live]')).toBeNull()
 
 const customAttrCounter = labels[3].querySelector<HTMLElement>('.wiki-custom-counter-attr')
 await expect(customAttrCounter).toBeInTheDocument()
-expect(customAttrCounter?.textContent?.trim()).toBe('12 / 30')
+await expect(customAttrCounter?.textContent?.trim()).toBe('12 / 30')
 
-expect(labels[4].querySelector('.design-component__label')).toBeNull()
-expect(labels[4].textContent?.trim()).toBe('15 / 80')
+await expect(labels[4].querySelector('.design-component__label')).toBeNull()
+await expect(labels[4].textContent?.trim()).toBe('15 / 80')
 
-expect(labels[5].textContent?.trim()).toBe('No Counter Shown')
+await expect(labels[5].textContent?.trim()).toBe('No Counter Shown')
       `
     },
     {
@@ -214,7 +213,7 @@ await expect(labels.length).toBe(4)
 await expect(labels[0].querySelector('[role="progressbar"], svg, .design-component__loading')).toBeTruthy()
 await expect(labels[1].querySelector('.design-component__required')).toBeInTheDocument()
 await expect(labels[2].textContent?.trim()).toContain('Custom Progress')
-expect(labels[3].className).toContain('skeleton')
+await expect(labels[3].className).toContain('skeleton')
       `
     },
     {
@@ -247,8 +246,8 @@ expect(labels[3].className).toContain('skeleton')
 const labels = canvasElement.querySelectorAll<HTMLElement>('.design-component')
 await expect(labels.length).toBe(2)
 await expect(labels[0].querySelector('strong')).toBeInTheDocument()
-expect(labels[0].textContent?.trim()).toContain('Custom Label Slot Content')
-expect(labels[1].textContent?.trim()).toContain('Prefix: Appended Slot')
+await expect(labels[0].textContent?.trim()).toContain('Custom Label Slot Content')
+await expect(labels[1].textContent?.trim()).toContain('Prefix: Appended Slot')
       `
     },
 
@@ -309,18 +308,18 @@ await step('Initial state renders label, required marker, and counter', async ()
   const rootLabel = host.querySelector<HTMLElement>('.design-component')
   await expect(rootLabel).toBeInTheDocument()
   await expect(rootLabel?.querySelector('.design-component__required')).toBeInTheDocument()
-  expect(rootLabel?.textContent?.trim()).toContain('18 / 50')
+  await expect(rootLabel?.textContent?.trim()).toContain('18 / 50')
 })
 
 await step('Incrementing counter updates rendered counter text', async () => {
   await userEvent.click(canvas.getByRole('button', { name: 'Increment Counter' }))
-  expect(host.textContent?.trim()).toContain('28 / 50')
+  await expect(host.textContent?.trim()).toContain('28 / 50')
 })
 
 await step('Toggling required removes and restores the asterisk', async () => {
   const toggleRequiredButton = canvas.getByRole('button', { name: 'Toggle Required' })
   await userEvent.click(toggleRequiredButton)
-  expect(host.querySelector('.design-component__required')).toBeNull()
+  await expect(host.querySelector('.design-component__required')).toBeNull()
   await userEvent.click(toggleRequiredButton)
   await expect(host.querySelector('.design-component__required')).toBeInTheDocument()
 })
@@ -330,7 +329,7 @@ await step('Turning off label and counterShow before loading unmounts root compl
   const toggleCounterButton = canvas.getByRole('button', { name: 'Toggle Counter' })
   await userEvent.click(toggleLabelButton)
   await userEvent.click(toggleCounterButton)
-  expect(host.querySelector('.design-component')).toBeNull()
+  await expect(host.querySelector('.design-component')).toBeNull()
   await userEvent.click(toggleLabelButton)
   await userEvent.click(toggleCounterButton)
   await expect(host.querySelector('.design-component')).toBeInTheDocument()
@@ -339,9 +338,9 @@ await step('Turning off label and counterShow before loading unmounts root compl
 await step('Toggling loading and skeleton applies and cleans up states', async () => {
   const toggleSkeletonButton = canvas.getByRole('button', { name: 'Toggle Skeleton' })
   await userEvent.click(toggleSkeletonButton)
-  expect(host.querySelector('.design-component')?.className).toContain('skeleton')
+  await expect(host.querySelector('.design-component')?.className).toContain('skeleton')
   await userEvent.click(toggleSkeletonButton)
-  expect(host.querySelector('.design-component')?.className).not.toContain('skeleton')
+  await expect(host.querySelector('.design-component')?.className).not.toContain('skeleton')
 
   const toggleLoadingButton = canvas.getByRole('button', { name: 'Toggle Loading' })
   await userEvent.click(toggleLoadingButton)
@@ -361,6 +360,9 @@ await step('Toggling loading and skeleton applies and cleans up states', async (
         <div class="wiki-storybook-flex-column">
           <div class="empty-host">
             <DesignComponent label=""/>
+          </div>
+          <div class="zero-host">
+            <DesignComponent :label="0"/>
           </div>
           <div class="multilingual-host">
             <DesignComponent
@@ -387,24 +389,25 @@ await step('Toggling loading and skeleton applies and cleans up states', async (
       `,
       play: `
 await step('Empty label without counter or loading renders nothing in DOM', async () => {
-  expect(canvasElement.querySelector('.empty-host .design-component')).toBeNull()
+  await expect(canvasElement.querySelector('.empty-host .design-component')).toBeNull()
+  await expect(canvasElement.querySelector('.zero-host .design-component__label')).toHaveTextContent('0')
 })
 
 await step('Multilingual diacritics, Cyrillic, Emoji, and RTL render cleanly', async () => {
   const multi = canvasElement.querySelector<HTMLElement>('.multilingual-host .design-component')
   await expect(multi).toBeInTheDocument()
-  expect(multi?.textContent?.trim()).toContain('Học tiếng Việt — Метка поля 🚀✨')
+  await expect(multi?.textContent?.trim()).toContain('Học tiếng Việt — Метка поля 🚀✨')
 
   const rtl = canvasElement.querySelector<HTMLElement>('.rtl-host .design-component')
   await expect(rtl).toBeInTheDocument()
-  expect(window.getComputedStyle(rtl!).direction).toBe('rtl')
+  await expect(window.getComputedStyle(rtl!).direction).toBe('rtl')
 })
 
 await step('HTML/XSS string renders strictly as escaped text', async () => {
   const xss = canvasElement.querySelector<HTMLElement>('.xss-host .design-component')
   await expect(xss).toBeInTheDocument()
-  expect(xss?.textContent?.trim()).toBe('<img src=x onerror=alert(1)>')
-  expect(xss?.querySelector('img')).toBeNull()
+  await expect(xss?.textContent?.trim()).toBe('<img src=x onerror=alert(1)>')
+  await expect(xss?.querySelector('img')).toBeNull()
 })
       `
     }
@@ -437,7 +440,7 @@ await step('HTML/XSS string renders strictly as escaped text', async () => {
     description: `
 Subcomponent of the Field wrapper responsible for rendering semantic form field labels, required markers, character counters, loading progress indicators, and skeleton states.
 Unmounts completely from DOM when label text, #label slot, loading indicator, and active counterShow counter are all absent.
-Controlled via label, labelId, for, required, counterShow, counter, maxlength, maxlengthOnce, counterTemplate, counterId, fieldCounterAttrs, loading, isSkeleton, and #label slot. Primarily used within Input, Textarea, Select, and Field-based components.
+Controlled via label, labelId, for, required, counterShow, counter, maxlength, counterTemplate, counterId, fieldCounterAttrs, loading, isSkeleton, and the #label slot. Set maxlengthOnce through fieldCounterAttrs. Primarily used within Input, Textarea, Select, and Field-based components.
     `,
     hide: true
   }
