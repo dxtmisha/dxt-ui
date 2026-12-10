@@ -92,3 +92,8 @@ src/classes/DescriptionInclude.ts
 src/constructors/TextDescription/TextDescriptionDesign.tsx
 src/classes/LabelInclude.ts
 src/constructors/TextLabel/TextLabelDesign.tsx
+src/constructors/BulletItem/BulletItem.ts
+src/constructors/BulletItem/BulletItemDesign.tsx
+src/constructors/BulletItem/BulletItemInclude.ts
+src/constructors/CarouselItem/CarouselItemData.ts
+src/constructors/CarouselItem/CarouselItem.ts

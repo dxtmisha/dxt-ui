@@ -49,6 +49,40 @@ describe('BulletItemInclude (isolated class)', () => {
     expect(frozen).toHaveLength(2)
   })
 
+  it('should merge constructor defaults, shared attributes and render overrides for each list entry', () => {
+    const list = Object.freeze([0, 'Второй пункт'] as const)
+    const props = { list, itemAttrs: { class: 'shared', isSkeleton: false } }
+    const defaults = reactive({ class: 'preset', title: 'First', isSkeleton: true })
+    const include = new BulletItemInclude(
+      props,
+      new DesignName('d1.bullet'),
+      new DesignComponents({ bulletItem: MockBulletItem }),
+      () => defaults
+    )
+
+    const items = include.render(undefined, { class: 'override', title: undefined, description: 'Fallback' })
+    expect(items.map(item => item.props?.description)).toEqual(list)
+    for (const item of items) {
+      expect(item.props).toMatchObject({
+        class: 'd1-bullet__item preset shared override',
+        title: 'First',
+        isSkeleton: false
+      })
+    }
+
+    defaults.title = 'Updated'
+    expect(include.render()[0]?.props?.title).toBe('Updated')
+    expect(include.render(undefined, { title: 'Explicit' })[0]?.props?.title).toBe('Explicit')
+  })
+
+  it('should render nothing for an absent component, empty list or hidden list', () => {
+    const naming = new DesignName('d1.bullet')
+    const components = new DesignComponents({ bulletItem: MockBulletItem })
+    expect(new BulletItemInclude({ list: [0] }, naming).render()).toEqual([])
+    expect(new BulletItemInclude({}, naming, components).render(undefined, undefined, () => true)).toEqual([])
+    expect(new BulletItemInclude({ list: [0] }, naming, components).render(undefined, undefined, () => false)).toEqual([])
+  })
+
   it('should render BulletItem list merging itemAttrs, isSkeleton, and numeric 0 without shared ref collisions', async () => {
     const state = reactive<BulletItemPropsInclude & SkeletonPropsInclude>({
       isSkeleton: false,

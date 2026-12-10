@@ -98,6 +98,18 @@ export const wikiStyle: StorybookArgsToList = {
     },
     hide: true
   },
+  blur: {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.style,
+      description: {
+        en: 'Enables background blur (backdrop filter) behind the component',
+        ru: 'Включает размытие фона (backdrop-filter) под компонентом'
+      }
+    },
+    isDemo: true,
+    hide: true
+  },
   closeButton: {
     type: StorybookControl.boolean,
     options: {

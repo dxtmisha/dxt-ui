@@ -63,6 +63,10 @@ export const BulletItemBasic: Story = {
           <D1BulletItem data-testid="bi-default-slot">
             <span>Bullet item from default slot</span>
           </D1BulletItem>
+          <D1BulletItem data-testid="bi-combined" description="Description">
+            <template #description><strong> and named slot</strong></template>
+            <span> and default slot</span>
+          </D1BulletItem>
         </ul>
       
     `
@@ -71,6 +75,9 @@ export const BulletItemBasic: Story = {
     await expect(canvasElement.querySelector('[data-testid="bi-prop"]')).toHaveTextContent('Bullet item from description prop')
     await expect(canvasElement.querySelector('[data-testid="bi-desc-slot"]')).toHaveTextContent('Bullet item from description slot')
     await expect(canvasElement.querySelector('[data-testid="bi-default-slot"]')).toHaveTextContent('Bullet item from default slot')
+    const combined = canvasElement.querySelector('[data-testid="bi-combined"]')
+    await expect(combined).toHaveTextContent('Description and named slot and default slot')
+    await expect(combined?.querySelector('.d1-bulletItem__description strong')).toHaveTextContent('and named slot')
   }
 }
 export const BulletItemSkeleton: Story = {
@@ -82,6 +89,7 @@ export const BulletItemSkeleton: Story = {
         <D1Skeleton :active="true">
           <ul style="margin: 0; padding: 0; list-style: none">
             <D1BulletItem data-testid="bi-skeleton" isSkeleton description="Loading bullet item" />
+            <D1BulletItem data-testid="bi-no-skeleton" :is-skeleton="false" description="Regular bullet item" />
           </ul>
         </D1Skeleton>
       
@@ -89,8 +97,13 @@ export const BulletItemSkeleton: Story = {
   }),
   play: async ({ canvasElement }) => {
     const item = canvasElement.querySelector('[data-testid="bi-skeleton"]')
-    await expect(item).toBeInTheDocument()
-    await expect(item?.querySelector('.d1-bulletItem__description')).toBeInTheDocument()
+    const description = item?.querySelector('.d1-bulletItem__description')
+    const regular = canvasElement.querySelector('[data-testid="bi-no-skeleton"] .d1-bulletItem__description')
+    await expect(item?.closest('[aria-busy]')).toHaveAttribute('aria-busy', 'true')
+    await expect(description).toHaveTextContent('Loading bullet item')
+    await expect(description?.className).toMatch(/skeleton__textVariant/)
+    await expect(regular).toHaveTextContent('Regular bullet item')
+    await expect(regular?.className).not.toMatch(/skeleton__textVariant/)
   }
 }
 export const BulletItemTestBoundaries: Story = {
@@ -109,6 +122,9 @@ export const BulletItemTestBoundaries: Story = {
             data-testid="bi-zero"
             :description="0"
           />
+          <D1BulletItem data-testid="bi-string-zero" description="0" />
+          <D1BulletItem data-testid="bi-decimal" :description="-12.34" />
+          <D1BulletItem data-testid="bi-whitespace" description="   " />
           <D1BulletItem data-testid="bi-empty" />
         </ul>
       
@@ -117,6 +133,9 @@ export const BulletItemTestBoundaries: Story = {
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('#wiki-bullet-desc-id')).toHaveTextContent('Identified bullet')
     await expect(canvasElement.querySelector('[data-testid="bi-zero"]')).toHaveTextContent('0')
+    await expect(canvasElement.querySelector('[data-testid="bi-string-zero"]')).toHaveTextContent('0')
+    await expect(canvasElement.querySelector('[data-testid="bi-decimal"]')).toHaveTextContent('-12.34')
+    await expect(canvasElement.querySelector('[data-testid="bi-whitespace"] .d1-bulletItem__description')).toBeNull()
     await expect(canvasElement.querySelector('[data-testid="bi-empty"] .d1-bulletItem__description')).toBeNull()
   }
 }

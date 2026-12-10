@@ -3,8 +3,7 @@
 @mixin mixinCheckboxBasic {
   display: inline-flex;
   position: relative;
-  min-width: 0;
-  max-width: 100%;
+  @include ui.fluid;
 
   &__input {
     @include ui.absolute;
@@ -19,8 +18,7 @@
   &__body {
     display: flex;
     align-items: flex-start;
-    min-width: 0;
-    max-width: 100%;
+    @include ui.fluid;
 
     transition-timing-function: linear;
     transition-duration: ui.v('d.sys.transitionDuration.sm');
@@ -44,21 +42,18 @@
 
   &__info {
     @include ui.flexDynamic;
-    min-width: 0;
-    max-width: 100%;
+    @include ui.fluid;
   }
 
   &__label {
     display: block;
     position: relative;
     z-index: 4;
-    min-width: 0;
-    overflow-wrap: anywhere;
+    @include ui.wrapAnywhere;
   }
 
   &__description {
-    min-width: 0;
-    overflow-wrap: anywhere;
+    @include ui.wrapAnywhere;
   }
 
   &--required {

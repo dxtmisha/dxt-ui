@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { userEvent, within } from 'storybook/test'
 import {
   computed,
   createApp,
@@ -10,7 +11,8 @@ import {
   nextTick,
   reactive
 } from 'vue'
-import type { ConstrClasses, ConstrExpose } from '@dxtmisha/functional'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { type ConstrClasses, type ConstrExpose, RouterItemRef } from '@dxtmisha/functional'
 
 import { CarouselItemDesign } from '../CarouselItemDesign'
 import type { CarouselItemSlotDefault } from '../basicTypes'
@@ -124,6 +126,43 @@ async function mountCarouselItem(
 
 describe('CarouselItem (integration)', () => {
   describe('Full rendering, image integration, and scoped default slot', () => {
+    it('should keep an unselected slide action available to keyboard and pointer users', async () => {
+      const openDetails = vi.fn()
+      const { container, props } = await mountCarouselItem(
+        { selected: false, slide: 2 },
+        { default: () => [h('button', { onClick: openDetails }, 'Open slide details')] }
+      )
+      const button = within(container).getByRole('button', { hidden: true })
+      const user = userEvent.setup()
+
+      await user.tab()
+      expect(document.activeElement).toBe(button)
+      expect(button.closest('[aria-hidden="true"], [inert]')).toBeNull()
+
+      await user.keyboard('{Enter}')
+      expect(openDetails).toHaveBeenCalledTimes(1)
+
+      props.selected = true
+      await nextTick()
+      props.selected = false
+      await nextTick()
+
+      expect(document.activeElement).toBe(button)
+      expect(button.closest('[aria-hidden="true"], [inert]')).toBeNull()
+      await user.click(button)
+      expect(openDetails).toHaveBeenCalledTimes(2)
+
+      props.hideUnselected = true
+      await nextTick()
+      expect(button.closest('[aria-hidden="true"][inert]')).toBe(container.querySelector('.d1-carouselItem'))
+      expect(within(container).queryByRole('button')).toBeNull()
+
+      props.selected = true
+      await nextTick()
+      expect(within(container).getByRole('button')).toBe(button)
+      expect(button.closest('[aria-hidden="true"], [inert]')).toBeNull()
+    })
+
     it('should render image and default slot with reactive selected and slide slot props', async () => {
       const { container, props, exposed } = await mountCarouselItem(
         {
@@ -149,7 +188,7 @@ describe('CarouselItem (integration)', () => {
       expect(root?.getAttribute('role')).toBe('group')
       expect(root?.getAttribute('aria-roledescription')).toBe('slide')
       expect(root?.getAttribute('aria-label')).toBe('1 / 3')
-      expect(root?.getAttribute('aria-hidden')).toBe('false')
+      expect(root?.hasAttribute('aria-hidden')).toBe(false)
       expect(root?.hasAttribute('tabindex')).toBe(false)
       expect(root?.getAttribute('data-value')).toBe('hero-1')
 
@@ -167,8 +206,8 @@ describe('CarouselItem (integration)', () => {
       props.slide = 2
       await nextTick()
 
-      expect(root?.getAttribute('aria-hidden')).toBe('true')
-      expect(root?.getAttribute('tabindex')).toBe('-1')
+      expect(root?.hasAttribute('aria-hidden')).toBe(false)
+      expect(root?.hasAttribute('tabindex')).toBe(false)
       expect(root?.getAttribute('aria-label')).toBe('2 / 3')
       expect(container.querySelector('.slide-caption')?.textContent).toBe('2:false')
       expect(exposed.isSelected()).toBe(false)
@@ -259,6 +298,8 @@ describe('CarouselItem (integration)', () => {
       const anchor = container.querySelector('a.d1-carouselItem')
       expect(anchor).not.toBeNull()
       expect(anchor?.getAttribute('href')).toBe('https://example.com/offer')
+      expect(within(container).getByRole('link')).toBe(anchor)
+      expect(anchor?.hasAttribute('aria-roledescription')).toBe(false)
 
       props.href = undefined
       props.to = '/catalog'
@@ -272,19 +313,63 @@ describe('CarouselItem (integration)', () => {
       expect(container.querySelector('article.d1-carouselItem')).not.toBeNull()
     })
 
+    it('should expose a router-resolved link and navigate through the router on Enter', async () => {
+      const Page = defineComponent({ render: () => h('div') })
+      const router = createRouter({
+        history: createMemoryHistory('/demo/'),
+        routes: [
+          { path: '/', component: Page },
+          { path: '/catalog', component: Page, name: 'catalog' }
+        ]
+      })
+      await router.push('/')
+      vi.spyOn(RouterItemRef, 'get').mockReturnValue(router)
+
+      const { container, props } = await mountCarouselItem(
+        { to: '/catalog?sort=name#items', click: true },
+        { default: () => [h('span', 'Open catalog')] }
+      )
+      const link = within(container).getByRole('link', { name: 'Open catalog' })
+      expect(link.getAttribute('href')).toBe('/demo/catalog?sort=name#items')
+      expect(link.hasAttribute('aria-roledescription')).toBe(false)
+
+      const user = userEvent.setup()
+      await user.tab()
+      expect(document.activeElement).toBe(link)
+      await user.keyboard('{Enter}')
+      await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe('/catalog?sort=name#items'))
+
+      props.to = { name: 'catalog', query: { sort: 'date' } }
+      props.role = 'button'
+      await nextTick()
+      expect(link.getAttribute('href')).toBe('/demo/catalog?sort=date')
+      expect(within(container).getByRole('button', { name: 'Open catalog' })).toBe(link)
+    })
+
     it('should emit click events on click and Enter keydown while guarding IME composition', async () => {
-      const { container, emitted } = await mountCarouselItem({
+      const { container, emitted, props } = await mountCarouselItem({
         selected: true,
         value: 'slide-interactive'
       })
 
       const root = container.querySelector('.d1-carouselItem') as HTMLDivElement
+      root.click()
+      root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
+      expect(emitted).toHaveLength(0)
+
+      props.click = true
+      await nextTick()
       root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true }))
       expect(emitted).toHaveLength(0)
 
       root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
       expect(emitted.map(item => item.event)).toEqual(['click', 'clickLite'])
 
+      root.click()
+      expect(emitted).toHaveLength(4)
+
+      props.click = false
+      await nextTick()
       root.click()
       expect(emitted).toHaveLength(4)
     })
@@ -294,6 +379,7 @@ describe('CarouselItem (integration)', () => {
       const { container, emitted } = await mountCarouselItem(
         {
           selected: true,
+          click: true,
           value: 'slide-merged'
         },
         {},

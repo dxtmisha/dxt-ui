@@ -56,12 +56,19 @@ await expect(component?.tagName).toBe('LI')
           <DesignComponent data-testid="bi-default-slot">
             <span>Bullet item from default slot</span>
           </DesignComponent>
+          <DesignComponent data-testid="bi-combined" description="Description">
+            <template #description><strong> and named slot</strong></template>
+            <span> and default slot</span>
+          </DesignComponent>
         </ul>
       `,
       play: `
 await expect(canvasElement.querySelector('[data-testid="bi-prop"]')).toHaveTextContent('Bullet item from description prop')
 await expect(canvasElement.querySelector('[data-testid="bi-desc-slot"]')).toHaveTextContent('Bullet item from description slot')
 await expect(canvasElement.querySelector('[data-testid="bi-default-slot"]')).toHaveTextContent('Bullet item from default slot')
+const combined = canvasElement.querySelector('[data-testid="bi-combined"]')
+await expect(combined).toHaveTextContent('Description and named slot and default slot')
+await expect(combined?.querySelector('.design-component__description strong')).toHaveTextContent('and named slot')
       `
     },
     {
@@ -76,13 +83,19 @@ await expect(canvasElement.querySelector('[data-testid="bi-default-slot"]')).toH
         <DesignSkeleton :active="true">
           <ul style="margin: 0; padding: 0; list-style: none">
             <DesignComponent data-testid="bi-skeleton" isSkeleton description="Loading bullet item" />
+            <DesignComponent data-testid="bi-no-skeleton" :is-skeleton="false" description="Regular bullet item" />
           </ul>
         </DesignSkeleton>
       `,
       play: `
 const item = canvasElement.querySelector('[data-testid="bi-skeleton"]')
-await expect(item).toBeInTheDocument()
-await expect(item?.querySelector('.design-component__description')).toBeInTheDocument()
+const description = item?.querySelector('.design-component__description')
+const regular = canvasElement.querySelector('[data-testid="bi-no-skeleton"] .design-component__description')
+await expect(item?.closest('[aria-busy]')).toHaveAttribute('aria-busy', 'true')
+await expect(description).toHaveTextContent('Loading bullet item')
+await expect(description?.className).toMatch(/skeleton__textVariant/)
+await expect(regular).toHaveTextContent('Regular bullet item')
+await expect(regular?.className).not.toMatch(/skeleton__textVariant/)
       `
     },
 
@@ -107,12 +120,18 @@ await expect(item?.querySelector('.design-component__description')).toBeInTheDoc
             data-testid="bi-zero"
             :description="0"
           />
+          <DesignComponent data-testid="bi-string-zero" description="0" />
+          <DesignComponent data-testid="bi-decimal" :description="-12.34" />
+          <DesignComponent data-testid="bi-whitespace" description="   " />
           <DesignComponent data-testid="bi-empty" />
         </ul>
       `,
       play: `
 await expect(canvasElement.querySelector('#wiki-bullet-desc-id')).toHaveTextContent('Identified bullet')
 await expect(canvasElement.querySelector('[data-testid="bi-zero"]')).toHaveTextContent('0')
+await expect(canvasElement.querySelector('[data-testid="bi-string-zero"]')).toHaveTextContent('0')
+await expect(canvasElement.querySelector('[data-testid="bi-decimal"]')).toHaveTextContent('-12.34')
+await expect(canvasElement.querySelector('[data-testid="bi-whitespace"] .design-component__description')).toBeNull()
 await expect(canvasElement.querySelector('[data-testid="bi-empty"] .design-component__description')).toBeNull()
       `
     }

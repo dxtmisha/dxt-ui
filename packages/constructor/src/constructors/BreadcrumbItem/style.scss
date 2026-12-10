@@ -2,8 +2,7 @@
 
 @mixin mixinBreadcrumbItem {
   @include ui.flexX;
-  min-width: 0;
-  max-width: 100%;
+  @include ui.fluid;
 
   text-decoration: none;
   color: inherit;
@@ -13,8 +12,7 @@
   }
 
   &__label {
-    min-width: 0;
-    overflow-wrap: anywhere;
+    @include ui.wrapAnywhere;
   }
 
   &--back {

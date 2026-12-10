@@ -15,9 +15,7 @@
   &__context {
     display: flex;
     flex-wrap: wrap;
-    @include ui.flexDynamic;
-    min-width: 0;
-    overflow-wrap: anywhere;
+    @include ui.flexDynamicText;
 
     order: 4;
   }
@@ -26,26 +24,22 @@
     @include ui.flex;
     align-self: center;
     flex-basis: auto;
-    min-width: 0;
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    @include ui.fluid;
+    @include ui.wrapAnywhere;
     gap: inherit;
   }
 
   &__caption {
     align-self: center;
-    @include ui.flexDynamic;
-    min-width: 0;
-    overflow-wrap: anywhere;
+    @include ui.flexDynamicText;
   }
 
   &__description {
     @include ui.flex;
     grid-area: description;
     flex-basis: 100%;
-    min-width: 0;
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    @include ui.fluid;
+    @include ui.wrapAnywhere;
     gap: inherit;
   }
 
@@ -59,8 +53,7 @@
 
   &__body {
     flex-basis: 100%;
-    min-width: 0;
-    max-width: 100%;
+    @include ui.fluid;
     order: 1999999;
   }
 

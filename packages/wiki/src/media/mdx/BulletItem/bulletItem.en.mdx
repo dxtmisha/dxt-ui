@@ -7,9 +7,14 @@ It renders a custom bullet marker (`•`) positioned via logical inline-start CS
 **Key features:**
 
 - **Semantic List Item:** Renders a standard `<li>` element with logical RTL/LTR marker alignment
-- **Flexible Content Input:** Supports `description` (string or number, including `0`), `#description` slot, and `#default` slot
-- **Stable Accessibility ID:** Binds explicit or generated `descriptionId` on the inner description element
-- **Zero-Duplication Skeleton:** Applies skeleton text placeholders automatically when `isSkeleton` is enabled
+- **Content order.** The description element displays `description` followed by the `#description` slot. The `#default` slot follows the description element. Both the number `0` and the string `"0"` display as text.
+- **Accessible description.** The inner description element uses the supplied `descriptionId` or a generated ID. Set an explicit ID to reference it with `aria-describedby`.
+- **Loading state.** Use `isSkeleton` inside an active `Skeleton` to mask the description in place.
+
+**Common use cases**
+
+- Display text or numbers in a semantic list.
+- Add inline markup to an item or reference its description from a related control.
 
 <Source
     code={`

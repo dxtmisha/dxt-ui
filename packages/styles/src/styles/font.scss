@@ -61,3 +61,10 @@
 @mixin paragraphSpacing($value) {
   --sys-paragraph-spacing: #{$value};
 }
+
+/// Allows text to shrink and wrap at any point to prevent overflow
+/// Разрешает сжатие текста и перенос в любом месте для предотвращения переполнения
+@mixin wrapAnywhere {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

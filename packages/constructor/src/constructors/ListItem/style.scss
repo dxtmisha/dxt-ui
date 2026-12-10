@@ -5,8 +5,7 @@
   display: flex;
   align-items: center;
   position: relative;
-  min-width: 0;
-  max-width: 100%;
+  @include ui.fluid;
 
   padding: 0;
 
@@ -53,36 +52,31 @@
   &__context {
     @include ui.flexX;
     flex-wrap: wrap;
-    min-width: 0;
-    max-width: 100%;
+    @include ui.fluid;
     order: 16;
 
     @include ui.subclass('prefix') {
-      min-width: 0;
-      max-width: 100%;
+      @include ui.fluid;
       order: 8;
       overflow-wrap: anywhere;
     }
 
     @include ui.subclass('label') {
-      min-width: 0;
-      max-width: 100%;
+      @include ui.fluid;
       order: 16;
       overflow-wrap: anywhere;
     }
 
     @include ui.subclass('caption') {
       @include ui.flexDynamic;
-      min-width: 0;
-      max-width: 100%;
+      @include ui.fluid;
       order: 24;
       overflow-wrap: anywhere;
     }
 
     @include ui.subclass('suffix') {
       @include ui.flexDynamic;
-      min-width: 0;
-      max-width: 100%;
+      @include ui.fluid;
       order: 32;
       overflow-wrap: anywhere;
 
@@ -96,9 +90,8 @@
   }
 
   &__description {
-    min-width: 0;
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    @include ui.fluid;
+    @include ui.wrapAnywhere;
   }
 
   &__trailing {

@@ -17,8 +17,7 @@
   }
 
   &__context {
-    min-width: 0;
-    overflow-wrap: anywhere;
+    @include ui.wrapAnywhere;
   }
 
   &__context > &__label {

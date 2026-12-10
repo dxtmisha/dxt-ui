@@ -123,6 +123,13 @@ const allPaletteOptions: ReadonlyArray<NonNullable<BulletItemProps['palette']>> 
             >
               <span> + trailing #default slot</span>
             </D1BulletItem>
+            <D1BulletItem
+              data-testid="demo-bullet-item-all-content"
+              description="Description from prop"
+            >
+              <template #description> + named slot</template>
+              <span> + default slot</span>
+            </D1BulletItem>
           </ul>
         </DemoBox>
       </D1Group>
@@ -182,6 +189,7 @@ const allPaletteOptions: ReadonlyArray<NonNullable<BulletItemProps['palette']>> 
             <D1BulletItem data-testid="demo-bullet-item-empty-string" description=""/>
             <D1BulletItem data-testid="demo-bullet-item-whitespace" description="   "/>
             <D1BulletItem data-testid="demo-bullet-item-zero" :description="0"/>
+            <D1BulletItem data-testid="demo-bullet-item-string-zero" description="0"/>
             <D1BulletItem data-testid="demo-bullet-item-negative" :description="-99"/>
             <D1BulletItem data-testid="demo-bullet-item-decimal" :description="12.34"/>
             <D1BulletItem data-testid="demo-bullet-item-single-char" description="A"/>

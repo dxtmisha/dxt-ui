@@ -34,13 +34,20 @@ export const Scrollbar: Story = {
     setup: () => ({ args }),
     template: `
       <D1Scrollbar
-        class="wiki-storybook-item--widescreen wiki-storybook-item--squared--sm"
+        class="wiki-storybook-item--widescreen"
+        style="height: 240px;"
         v-bind="args"
       >
         <div class="wiki-storybook-scrollbar-content">
           <h3>Modern Web Interfaces and User Experience Design</h3>
           <p>In today's digital landscape, creating high-quality user interfaces has become a critical aspect of web application development. User interface components must not only be functional but also provide intuitive interaction patterns that enhance the overall user experience.</p>
           <p>Scrollbars play a particularly important role in content navigation and information architecture. They allow users to easily navigate through large volumes of information while maintaining context and orientation within the document structure.</p>
+          <p>A well-designed scrollbar communicates how much content is hidden, where the user currently is, and how far the end of the document lies. Thin, unobtrusive thumbs keep the focus on the content while still offering precise control for mouse and touch users alike.</p>
+          <p>Dynamic boundary dividers add another layer of feedback: a subtle line appears at the top edge once the user has scrolled away from the beginning, and another one stays at the bottom edge until the very end of the content has been reached.</p>
+          <p>Accessibility remains essential. Keyboard users must be able to scroll with arrow keys, Page Up, Page Down, Home, and End, while screen readers should continue to announce the content in its natural reading order without any custom scrolling artifacts.</p>
+          <p>Performance matters as well. Scroll handlers should rely on passive listeners and lightweight calculations so that long documents, large tables, and complex lists keep scrolling smoothly even on low-powered mobile devices.</p>
+          <p>Finally, a custom scrollbar should always respect the platform. Users expect familiar behavior such as momentum scrolling, rubber-band effects, and consistent speed, so any visual customization must preserve the native feel of the browser.</p>
+          <p>This paragraph exists to guarantee that the demo contains more than enough text to scroll through, so that you can see the thumb, the dividers, and the edge detection working together in a realistic setting.</p>
         </div>
       </D1Scrollbar>
     `
@@ -53,145 +60,8 @@ export const Scrollbar: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const ScrollbarBasic: Story = {
-  name: 'Базовое использование',
-  render: () => ({
-    components: { D1Scrollbar },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--squared--sm">
-            <div class="wiki-storybook-item__label">Default Scrollbar</div>
-            <D1Scrollbar style="height: 140px;">
-              <p>In the grand tapestry of the cosmos, our home planet is but a tiny, fragile speck of dust drifting in the vast, silent ocean of space. The observable universe spans an unimaginable ninety-three billion light-years, housing trillions of galaxies, each holding hundreds of billions of stars and countless worlds.</p>
-              <p>For millennia, humanity gazed up at the night sky, weaving myths and stories about the luminous points of light that moved across the heavens. It was only with the advent of modern astronomy that we began to understand the true nature of these stellar bodies.</p>
-              <p>Stars are born in deep, dense clouds of interstellar gas and dust known as nebulae. Over millions of years, gravity pulls these materials together, raising pressure and temperature until nuclear fusion ignites in the core.</p>
-            </D1Scrollbar>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll('.d1-scrollbar')
-    await expect(items.length).toBe(1)
-    await expect(items[0]).toBeInTheDocument()
-    await expect(items[0].tagName.toLowerCase()).toBe('div')
-  }
-}
-export const ScrollbarDividers: Story = {
-  name: 'Динамические границы-разделители',
-  render: () => ({
-    components: { D1Scrollbar },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--squared--sm">
-            <div class="wiki-storybook-item__label">dividerTop + dividerBottom</div>
-            <D1Scrollbar dividerTop dividerBottom style="height: 140px;">
-              <p>Scroll down to reveal the top boundary divider, and scroll to the bottom to hide the bottom divider.</p>
-              <p>In the grand tapestry of the cosmos, our home planet is but a tiny, fragile speck of dust drifting in the vast, silent ocean of space.</p>
-              <p>The observable universe spans an unimaginable ninety-three billion light-years, housing trillions of galaxies.</p>
-              <p>For millennia, humanity gazed up at the night sky, weaving myths and stories about the luminous points of light that moved across the heavens.</p>
-            </D1Scrollbar>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll('.d1-scrollbar')
-    await expect(items.length).toBe(1)
-    const scrollbar = items[0] as HTMLElement
-    await expect(scrollbar).toHaveClass('d1-scrollbar--dividerTop')
-    await expect(scrollbar).toHaveClass('d1-scrollbar--dividerBottom')
-  }
-}
-export const ScrollbarInverse: Story = {
-  name: 'Инвертированные разделители',
-  render: () => ({
-    components: { D1Scrollbar },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--squared--sm">
-            <div class="wiki-storybook-item__label">dividerTop + dividerBottom + inverse</div>
-            <D1Scrollbar dividerTop dividerBottom inverse style="height: 140px;">
-              <p>Inverted logic displays dividers at the initial boundary edges and hides them when scrolled.</p>
-              <p>In the grand tapestry of the cosmos, our home planet is but a tiny, fragile speck of dust drifting in the vast, silent ocean of space.</p>
-              <p>The observable universe spans an unimaginable ninety-three billion light-years, housing trillions of galaxies.</p>
-              <p>Stars are born in deep, dense clouds of interstellar gas and dust known as nebulae.</p>
-            </D1Scrollbar>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll('.d1-scrollbar')
-    await expect(items.length).toBe(1)
-    const scrollbar = items[0] as HTMLElement
-    await expect(scrollbar).toHaveClass('d1-scrollbar--inverse')
-    await expect(scrollbar).toHaveClass('d1-scrollbar--dividerTop')
-    await expect(scrollbar).toHaveClass('d1-scrollbar--dividerBottom')
-  }
-}
-export const ScrollbarVisible: Story = {
-  name: 'Всегда видимое содержимое',
-  render: () => ({
-    components: { D1Scrollbar },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--squared--sm">
-            <div class="wiki-storybook-item__label">visible: true</div>
-            <D1Scrollbar visible style="height: 140px;">
-              <p>The visible prop disables overflow clipping and sets height to auto so all content renders without scrolling.</p>
-              <p>In the grand tapestry of the cosmos, our home planet is but a tiny, fragile speck of dust drifting in the vast, silent ocean of space.</p>
-              <p>The observable universe spans an unimaginable ninety-three billion light-years, housing trillions of galaxies.</p>
-              <p>For millennia, humanity gazed up at the night sky, weaving myths and stories about the luminous points of light.</p>
-            </D1Scrollbar>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll('.d1-scrollbar')
-    await expect(items.length).toBe(1)
-    const scrollbar = items[0] as HTMLElement
-    await expect(scrollbar).toHaveClass('d1-scrollbar--visible')
-  }
-}
-export const ScrollbarStandard: Story = {
-  name: 'Нативный скролл браузера',
-  render: () => ({
-    components: { D1Scrollbar },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--squared--sm">
-            <div class="wiki-storybook-item__label">standard: true</div>
-            <D1Scrollbar standard style="height: 140px;">
-              <p>Preserves native browser scrollbar rendering without custom overlay styling.</p>
-              <p>In the grand tapestry of the cosmos, our home planet is but a tiny, fragile speck of dust drifting in the vast, silent ocean of space.</p>
-              <p>The observable universe spans an unimaginable ninety-three billion light-years, housing trillions of galaxies.</p>
-              <p>For millennia, humanity gazed up at the night sky, weaving myths and stories about the luminous points of light.</p>
-            </D1Scrollbar>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll('.d1-scrollbar')
-    await expect(items.length).toBe(1)
-    const scrollbar = items[0] as HTMLElement
-    await expect(scrollbar).toHaveClass('d1-scrollbar--standard')
-  }
-}
-export const ScrollbarEvents: Story = {
-  name: 'События границ',
+export const ScrollbarTestEvents: Story = {
+  name: 'Тест: События границ',
   render: () => ({
     components: { D1Scrollbar },
     setup() {

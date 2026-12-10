@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, expectTypeOf, vi, beforeEach, afterEach } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { type ConstrHrefProps, RouterItemRef } from '@dxtmisha/functional'
 
 import { EventClickInclude } from '../EventClickInclude'
@@ -11,6 +12,7 @@ vi.mock('@dxtmisha/functional', async () => {
   return {
     ...actual,
     RouterItemRef: {
+      get: vi.fn(),
       rawToHref: vi.fn().mockReturnValue({ href: '/mock-href' }),
       push: vi.fn()
     }
@@ -45,6 +47,21 @@ describe('EventClickInclude', () => {
       const includeStringTo = new EventClickInclude({ to: '/string-path', href: '/fallback-href' })
       expect(includeStringTo.href).toEqual({ href: '/fallback-href' })
       expect(RouterItemRef.rawToHref).not.toHaveBeenCalled()
+    })
+
+    it('should resolve a string route with the router base, query, and hash', () => {
+      const router = createRouter({
+        history: createMemoryHistory('/app/'),
+        routes: [{ path: '/profile', component: {} }]
+      })
+      vi.mocked(RouterItemRef.get).mockReturnValueOnce(router)
+
+      const include = new EventClickInclude({
+        to: '/profile?tab=activity#recent',
+        href: '/fallback'
+      })
+
+      expect(include.binds.href).toBe('/app/profile?tab=activity#recent')
     })
 
     it('should return exposed value (falling back to index) and detail', () => {

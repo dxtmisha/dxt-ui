@@ -8,8 +8,7 @@
   container-type: inline-size;
   box-sizing: border-box;
   width: 100%;
-  min-width: 0;
-  max-width: 100%;
+  @include ui.fluid;
 
   &__body {
     box-sizing: border-box;
@@ -18,8 +17,7 @@
     grid-template-columns: repeat(ui.v('??columns'), minmax(min(ui.v('??cell-size'), calc((100% - (ui.v('??columns') - 1) * ui.v('??gap')) / ui.v('??columns'))), 1fr));
     grid-template-rows: auto;
     width: 100%;
-    min-width: 0;
-    max-width: 100%;
+    @include ui.fluid;
   }
 
   &--variant {

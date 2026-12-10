@@ -13,9 +13,7 @@
 
   &__context {
     @include ui.flexStretchY;
-    @include ui.flexDynamic;
-    min-width: 0;
-    overflow-wrap: anywhere;
+    @include ui.flexDynamicText;
     gap: inherit;
     order: 4;
   }

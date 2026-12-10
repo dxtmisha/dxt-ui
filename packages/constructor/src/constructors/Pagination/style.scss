@@ -6,23 +6,20 @@
   @include ui.flexStretchY;
   flex-wrap: wrap;
   justify-content: space-evenly;
-  min-width: 0;
-  max-width: 100%;
+  @include ui.fluid;
 
   &__menuRows,
   &__navigation {
     @include ui.flexX;
-    min-width: 0;
-    max-width: 100%;
+    @include ui.fluid;
   }
 
   &__menuRows {
     flex-wrap: wrap;
 
     &__label {
-      min-width: 0;
-      max-width: 100%;
-      overflow-wrap: anywhere;
+      @include ui.fluid;
+      @include ui.wrapAnywhere;
     }
   }
 
@@ -34,15 +31,13 @@
 
   &__info {
     @include ui.flexX;
-    min-width: 0;
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    @include ui.fluid;
+    @include ui.wrapAnywhere;
   }
 
   &__ellipsis {
-    min-width: 0;
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    @include ui.fluid;
+    @include ui.wrapAnywhere;
   }
 
   &__spacer {

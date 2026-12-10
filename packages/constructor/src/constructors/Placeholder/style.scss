@@ -3,8 +3,7 @@
 @mixin mixinPlaceholder {
   @include ui.flexY;
   justify-content: center;
-  min-width: 0;
-  max-width: 100%;
+  @include ui.fluid;
 
   text-align: center;
 
@@ -16,8 +15,7 @@
   &__label,
   &__description,
   &__actions {
-    min-width: 0;
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    @include ui.fluid;
+    @include ui.wrapAnywhere;
   }
 }

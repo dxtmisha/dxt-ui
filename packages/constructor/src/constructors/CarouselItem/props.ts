@@ -30,6 +30,12 @@ export type CarouselItemPropsBasic<
     /** Total slides count for accessibility / Общее количество слайдов для доступности */
     total?: number | string
 
+    /** Hides unselected slides from assistive technology and disables their interaction / Скрывает невыбранные слайды от вспомогательных технологий и отключает взаимодействие */
+    hideUnselected?: boolean
+
+    /** Enables the standard click and keyboard listeners / Включает стандартные обработчики кликов и клавиатуры */
+    click?: boolean
+
     /** HTML tag for the container / HTML-тег для контейнера */
     tag?: string
   }
@@ -47,7 +53,6 @@ export type CarouselItemProps = CarouselItemPropsBasic & CarouselItemPropsToken
  * Значение по умолчанию для свойства.
  */
 export const defaultsCarouselItem = {
-  role: 'group',
   ...{
     // :default [!] System label / Системная метка
     snap: 'start'

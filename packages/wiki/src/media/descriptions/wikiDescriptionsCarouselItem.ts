@@ -16,10 +16,10 @@ export const wikiDescriptionsCarouselItem: StorybookComponentsDescriptionItem = 
       'scroll snap alignment options: start, center, end, and none (snap)',
       'built-in image presentation with sizing, positioning, and cropping (image, imageAttrs)',
       'active slide selection state management (selected)',
-      'WAI-ARIA carousel pattern accessibility compliance with automated roles and labels (role, ariaLabel)',
+      'slide labels, native link semantics, and optional hiding of unselected slides (role, ariaLabel, hideUnselected)',
       'slide index and total slides count for accessible screen reader output (slide, total)',
       'skeleton loading state integration (isSkeleton)',
-      'interactive click handling and link navigation (value, detail, href, to)',
+      'opt-in click and Enter handling, event data, and native or router links (click, value, index, detail, href, to)',
       'customizable container HTML tag (tag)',
       'scoped default slot with selected and slide parameters'
     ],
@@ -27,10 +27,10 @@ export const wikiDescriptionsCarouselItem: StorybookComponentsDescriptionItem = 
       'варианты выравнивания scroll-snap: start, center, end и none (snap)',
       'встроенное отображение изображения с масштабированием, позиционированием и кадрированием (image, imageAttrs)',
       'управление состоянием активности/выбора слайда (selected)',
-      'соответствие шаблону доступности WAI-ARIA для слайдов карусели с автоматическими ролями и метками (role, ariaLabel)',
+      'метки слайдов, нативная семантика ссылок и скрытие невыбранных слайдов (role, ariaLabel, hideUnselected)',
       'индексация номера и общего количества слайдов для скринридеров (slide, total)',
       'интеграция состояния загрузки через скелетон (isSkeleton)',
-      'интерактивная обработка кликов и навигация по ссылкам (value, detail, href, to)',
+      'включаемая обработка клика и Enter, данные событий, обычные ссылки и маршруты (click, value, index, detail, href, to)',
       'настройка HTML-тега контейнера (tag)',
       'слот по умолчанию с передачей параметров selected и slide'
     ]
@@ -153,9 +153,11 @@ await expect(noneElement).toHaveClass('design-component--snap--none')
         en: 'Test: Click events and exposed API',
         ru: 'Тест: События клика и публичный API (expose)'
       },
-      propsName: ['value', 'detail', 'slide', 'selected'],
+      propsName: ['click', 'value', 'detail', 'slide', 'selected'],
       setup: `
       const itemRef = ref<CarouselItemExpose>()
+      const eventsEnabled = ref(false)
+      const clickCount = ref(0)
       const clickedValue = ref<unknown>('none')
       const exposeResult = ref<string>('')
       const onClickLite = (payload: { value?: unknown }) => {
@@ -165,9 +167,14 @@ await expect(noneElement).toHaveClass('design-component--snap--none')
         if (!itemRef.value) {
           return
         }
-        exposeResult.value = String(itemRef.value.isSelected()) + ':' + String(itemRef.value.getSlide()) + ':' + String(itemRef.value.getValue?.())
+        exposeResult.value = JSON.stringify({
+          selected: itemRef.value.isSelected(),
+          slide: itemRef.value.getSlide(),
+          value: itemRef.value.getValue?.(),
+          detail: itemRef.value.getDetail?.()
+        })
       }
-      return { itemRef, clickedValue, exposeResult, onClickLite, readExpose }
+      return { itemRef, eventsEnabled, clickCount, clickedValue, exposeResult, onClickLite, readExpose }
       `,
       template: `
         <div class="wiki-storybook-flex-column">
@@ -178,29 +185,83 @@ await expect(noneElement).toHaveClass('design-component--snap--none')
               :slide="3"
               :total="6"
               selected
+              :click="eventsEnabled"
+              tabindex="0"
               value="slide-three"
               :detail="{ source: 'test' }"
+              @click="clickCount++"
               @click-lite="onClickLite"
             >
               <span>Clickable slide</span>
             </DesignComponent>
           </div>
+          <button data-testid="ci-enable-events" class="wiki-storybook-button" @click="eventsEnabled = true">Enable events</button>
           <button data-testid="ci-read-expose" class="wiki-storybook-button" @click="readExpose">Read Expose</button>
+          <output data-testid="ci-click-count">{{ clickCount }}</output>
           <output data-testid="ci-clicked-value">{{ String(clickedValue) }}</output>
           <output data-testid="ci-expose-result">{{ exposeResult }}</output>
         </div>
       `,
       play: `
-const slideElement = canvasElement.querySelector('[data-testid="ci-events"]')
-const exposeButton = canvasElement.querySelector('[data-testid="ci-read-expose"]')
-if (slideElement) {
-  await userEvent.click(slideElement)
-}
-if (exposeButton) {
-  await userEvent.click(exposeButton)
-}
-await expect(canvasElement.querySelector('[data-testid="ci-clicked-value"]')).toHaveTextContent('slide-three')
-await expect(canvasElement.querySelector('[data-testid="ci-expose-result"]')).toHaveTextContent('true:3:slide-three')
+const canvas = within(canvasElement)
+const slideElement = canvas.getByTestId('ci-events')
+await userEvent.click(slideElement)
+await expect(canvas.getByTestId('ci-click-count')).toHaveTextContent('0')
+await expect(canvas.getByTestId('ci-clicked-value')).toHaveTextContent('none')
+await userEvent.click(canvas.getByRole('button', { name: 'Enable events' }))
+await userEvent.click(slideElement)
+await userEvent.keyboard('{Enter}')
+await expect(canvas.getByTestId('ci-click-count')).toHaveTextContent('2')
+await expect(canvas.getByTestId('ci-clicked-value')).toHaveTextContent('slide-three')
+await userEvent.click(canvas.getByRole('button', { name: 'Read Expose' }))
+await expect(canvas.getByTestId('ci-expose-result')).toHaveTextContent('{"selected":true,"slide":3,"value":"slide-three","detail":{"source":"test"}}')
+      `
+    },
+    {
+      id: 'CarouselItemTestLinksAndVisibility',
+      name: {
+        en: 'Test: Native links and visibility',
+        ru: 'Тест: Нативные ссылки и видимость'
+      },
+      setup: `
+      const selected = ref(false)
+      return { selected }
+      `,
+      template: `
+        <div class="wiki-storybook-flex-column">
+          <DesignComponent href="#carousel-details" aria-label="Carousel details" :index="2">
+            <span>Read details</span>
+          </DesignComponent>
+          <DesignComponent tag="a" data-testid="ci-anchor-placeholder">Pending destination</DesignComponent>
+          <DesignComponent :selected="selected" hide-unselected tabindex="0" data-testid="ci-hidden-slide">
+            <button type="button">Slide action</button>
+          </DesignComponent>
+          <button type="button" @click="selected = !selected">Toggle selection</button>
+        </div>
+      `,
+      play: `
+const canvas = within(canvasElement)
+const link = canvas.getByRole('link', { name: 'Carousel details' })
+await expect(link).toHaveAttribute('href', '#carousel-details')
+await expect(link).not.toHaveAttribute('role')
+await expect(link).not.toHaveAttribute('aria-roledescription')
+
+const placeholder = canvas.getByTestId('ci-anchor-placeholder')
+await expect(placeholder.tagName).toBe('A')
+await expect(placeholder).not.toHaveAttribute('href')
+await expect(placeholder).not.toHaveAttribute('role')
+await expect(placeholder).not.toHaveAttribute('aria-roledescription')
+
+const slideElement = canvas.getByTestId('ci-hidden-slide')
+const toggle = canvas.getByRole('button', { name: 'Toggle selection' })
+await expect(slideElement).toHaveAttribute('aria-hidden', 'true')
+await expect(slideElement).toHaveAttribute('inert')
+await expect(slideElement).toHaveAttribute('tabindex', '-1')
+await userEvent.click(toggle)
+await expect(slideElement).not.toHaveAttribute('aria-hidden')
+await expect(slideElement).not.toHaveAttribute('inert')
+await expect(slideElement).toHaveAttribute('tabindex', '0')
+await expect(canvas.getByRole('button', { name: 'Slide action' })).toBeInTheDocument()
       `
     }
   ],
@@ -229,7 +290,7 @@ await expect(canvasElement.querySelector('[data-testid="ci-expose-result"]')).to
   ai: {
     description: `
 Individual slide item component for carousels, sliders, and walkthrough viewports.
-Supports image rendering with sizing and positioning, scroll snap alignment (snap: 'start' | 'center' | 'end' | 'none'), active selection state (selected), WAI-ARIA carousel pattern accessibility (slide, total, aria-label, role), skeleton loading state (isSkeleton), click routing (href, to), and scoped default slot with selected and slide props.
+Supports image rendering, scroll snap alignment (snap: 'start' | 'center' | 'end' | 'none'), slide selection (selected), optional inert unselected slides (hideUnselected), native link semantics, opt-in click and Enter handling (click), skeleton loading (isSkeleton), and a scoped default slot with selected and slide props.
 Must be used inside a carousel container or scroll viewport.
     `,
     hide: true

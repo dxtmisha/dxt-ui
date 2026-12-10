@@ -60,26 +60,6 @@ export class BulletItemInclude<
   }
 
   /**
-   * Returns the parent component's base BEM block name.
-   *
-   * Возвращает базовое имя BEM-блока родительского компонента.
-   * @returns component name / имя компонента
-   */
-  getName(): string {
-    return this.naming.getName()
-  }
-
-  /**
-   * Returns the standalone BulletItem BEM block class name (e.g. `d1-bulletItem`).
-   *
-   * Возвращает имя BEM-класса компонента BulletItem (например, `d1-bulletItem`).
-   * @returns item class name / имя класса элемента
-   */
-  getItemClass(): string {
-    return `${this.getName()}Item`
-  }
-
-  /**
    * Returns the parent container's item sub-element class name (e.g. `d1-bullet__item`).
    *
    * Возвращает имя субкласса элемента родительского контейнера (например, `d1-bullet__item`).
@@ -100,9 +80,29 @@ export class BulletItemInclude<
   }
 
   /**
-   * Renders the list of BulletItem VNodes with non-destructive attribute merging.
+   * Returns the standalone BulletItem BEM block class name (e.g. `d1-bulletItem`).
    *
-   * Рендерит список VNode компонентов BulletItem с неразрушающим слиянием атрибутов.
+   * Возвращает имя BEM-класса компонента BulletItem (например, `d1-bulletItem`).
+   * @returns item class name / имя класса элемента
+   */
+  getItemClass(): string {
+    return `${this.getName()}Item`
+  }
+
+  /**
+   * Returns the parent component's base BEM block name.
+   *
+   * Возвращает базовое имя BEM-блока родительского компонента.
+   * @returns component name / имя компонента
+   */
+  getName(): string {
+    return this.naming.getName()
+  }
+
+  /**
+   * Renders the list of BulletItem VNodes using constructor defaults, shared item attributes and render overrides.
+   *
+   * Рендерит список VNode компонентов BulletItem с учётом атрибутов конструктора, общих атрибутов элементов и параметров рендеринга.
    * @param slotsChildren child slots / слоты дочерних элементов
    * @param attrs optional override attributes / необязательные переопределяющие атрибуты
    * @param isShow function returning visibility state / функция, возвращающая состояние видимости
@@ -113,47 +113,36 @@ export class BulletItemInclude<
     attrs?: Partial<ConstrBind<PropsExtra>>,
     isShow: () => boolean = () => this.is
   ): VNode[] {
-    if (
-      this.components
-      && isShow()
-    ) {
-      const props = this.getProps()
-      const list = props.list
-      const length = list?.length ?? 0
-
-      if (length === 0) {
-        return []
-      }
-
-      const listElements: VNode[] = []
-      const propsAttrs = getObjectNoUndefined((this.getPropsAttrs() ?? {}) as Record<string, unknown>)
-      const extraAttrs = getObjectNoUndefined((attrs ?? {}) as Record<string, unknown>)
-
-      for (let index = 0; index < length; index++) {
-        const description = list![index]
-
-        this.components.renderAdd(
-          listElements,
-          this.name,
-          mergeProps(
-            getObjectNoUndefined({
-              isSkeleton: props.isSkeleton,
-              class: this.getBulletItemClass()
-            }),
-            propsAttrs,
-            extraAttrs,
-            getObjectNoUndefined({
-              description
-            })
-          ),
-          slotsChildren as RawSlots,
-          `bulletItem-${index}`
-        )
-      }
-
-      return listElements
+    if (!this.components || !isShow()) {
+      return []
     }
 
-    return []
+    const props = this.getProps()
+    const list = props.list
+
+    if (!list?.length) {
+      return []
+    }
+
+    const sharedAttrs = mergeProps(
+      getObjectNoUndefined({ isSkeleton: props.isSkeleton, class: this.getBulletItemClass() }),
+      getObjectNoUndefined(this.getExtra()),
+      getObjectNoUndefined(this.getPropsAttrs()),
+      getObjectNoUndefined(attrs)
+    )
+    const listElements: VNode[] = []
+    const length = list.length
+
+    for (let index = 0; index < length; index++) {
+      this.components.renderAdd(
+        listElements,
+        this.name,
+        mergeProps(sharedAttrs, getObjectNoUndefined({ description: list[index] })),
+        slotsChildren as RawSlots,
+        `bulletItem-${index}`
+      )
+    }
+
+    return listElements
   }
 }

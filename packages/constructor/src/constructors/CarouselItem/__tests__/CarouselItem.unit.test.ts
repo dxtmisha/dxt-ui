@@ -46,17 +46,16 @@ describe('CarouselItem (unit)', () => {
       scope.run(() => {
         const item = new CarouselItem(props, element, naming)
 
-        expect(item.tag).toBe('div')
-        expect(item.aria).toEqual({
+        expect(item.i('data').tag).toBe('div')
+        expect(item.binds).toMatchObject({
           'role': 'group',
-          'aria-roledescription': 'slide',
-          'aria-hidden': 'true',
-          'tabindex': -1
+          'aria-roledescription': 'slide'
         })
+        expect(item.binds.tabindex).toBeUndefined()
         expect(item.binds['data-value']).toBeUndefined()
         expect('data-value' in item.binds).toBe(false)
-        expect(typeof item.binds.onClick).toBe('function')
-        expect(typeof item.binds.onKeydown).toBe('function')
+        expect(item.binds.onClick).toBeUndefined()
+        expect(item.binds.onKeydown).toBeUndefined()
         expect(item.slotData).toEqual({
           selected: false,
           slide: undefined
@@ -65,7 +64,7 @@ describe('CarouselItem (unit)', () => {
       })
     })
 
-    it('should omit tabindex when selected is true and include -1 when unselected', () => {
+    it('should make only unselected slides inert when hideUnselected is enabled', () => {
       const scope = effectScope()
       cleanups.push(() => scope.stop())
       const element = ref<HTMLDivElement>()
@@ -78,22 +77,36 @@ describe('CarouselItem (unit)', () => {
       scope.run(() => {
         const item = new CarouselItem(props, element, naming)
 
-        expect(item.aria).toEqual({
+        expect(item.binds).toMatchObject({
           'role': 'group',
           'aria-roledescription': 'slide',
-          'aria-label': '1 / 4',
-          'aria-hidden': 'false'
+          'aria-label': '1 / 4'
         })
-        expect('tabindex' in item.aria).toBe(false)
         expect(item.slotData).toEqual({
           selected: true,
           slide: 1
         })
 
         props.selected = false
-        expect(item.aria.tabindex).toBe(-1)
-        expect(item.aria['aria-hidden']).toBe('true')
+        expect(item.binds.tabindex).toBeUndefined()
+        expect(item.binds['aria-hidden']).toBeUndefined()
         expect(item.slotData.selected).toBe(false)
+
+        props.hideUnselected = true
+        expect(item.binds.tabindex).toBe(-1)
+        expect(item.binds['aria-hidden']).toBe('true')
+        expect(item.binds.inert).toBe(true)
+
+        props.selected = true
+        expect(item.binds.tabindex).toBeUndefined()
+        expect(item.binds['aria-hidden']).toBeUndefined()
+        expect(item.binds.inert).toBeUndefined()
+
+        props.selected = false
+        props.hideUnselected = false
+        expect(item.binds.tabindex).toBeUndefined()
+        expect(item.binds['aria-hidden']).toBeUndefined()
+        expect(item.binds.inert).toBeUndefined()
       })
     })
 
@@ -108,18 +121,18 @@ describe('CarouselItem (unit)', () => {
       scope.run(() => {
         const item = new CarouselItem(props, element, naming)
 
-        expect(item.tag).toBe('a')
+        expect(item.i('data').tag).toBe('a')
         expect(item.binds.href).toBe('https://example.com/slide')
 
         props.href = undefined
         props.to = '/slides/2'
-        expect(item.tag).toBe('a')
+        expect(item.i('data').tag).toBe('a')
 
         props.to = { name: 'slides' }
-        expect(item.tag).toBe('a')
+        expect(item.i('data').tag).toBe('a')
 
         props.tag = 'article'
-        expect(item.tag).toBe('article')
+        expect(item.i('data').tag).toBe('article')
       })
     })
 
@@ -234,6 +247,12 @@ describe('CarouselItem (unit)', () => {
       class CustomData {
         readonly aria = { 'role': 'region', 'aria-label': 'Custom Data' }
         readonly slide = 'override-slide'
+        readonly tag = 'div'
+
+        isHidden(): boolean {
+          return false
+        }
+
         isSelected(): boolean {
           return true
         }
@@ -252,7 +271,7 @@ describe('CarouselItem (unit)', () => {
           }
         )
 
-        expect(item.aria).toEqual({
+        expect(item.binds).toMatchObject({
           'role': 'region',
           'aria-label': 'Custom Data'
         })
@@ -286,6 +305,9 @@ describe('CarouselItem (unit)', () => {
         )
 
         const clickEvent = new MouseEvent('click')
+        expect(item.binds.onClick).toBeUndefined()
+        props.click = true
+        expect(typeof item.binds.onKeydown).toBe('function')
         item.binds.onClick(clickEvent)
 
         expect(emitSpy).toHaveBeenCalledTimes(2)

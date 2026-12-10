@@ -359,7 +359,7 @@ export const MaskEvents: Story = {
               @change-lite="onChangeLite"
             />
           </div>
-          <div class="wiki-storybook-card">
+          <div class="wiki-storybook-card wiki-storybook-item--padding">
             <div>Last Event: <span class="mask-event-log">{{ eventLog }}</span></div>
             <div>Last Value: <span class="mask-event-value">{{ lastValue }}</span></div>
           </div>
@@ -433,7 +433,7 @@ export const MaskExpose: Story = {
             <button class="wiki-storybook-button expose-set" @click="applyPreset">Set 987654</button>
             <button class="wiki-storybook-button expose-clear" @click="clearMask">Clear</button>
           </div>
-          <div class="wiki-storybook-card">
+          <div class="wiki-storybook-card wiki-storybook-item--padding">
             <div>getValue: <span class="expose-formatted">{{ currentFormatted }}</span></div>
             <div>getValueBasic: <span class="expose-basic">{{ currentBasic }}</span></div>
           </div>

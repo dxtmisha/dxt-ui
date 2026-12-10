@@ -6,26 +6,22 @@
   @include ui.flexX;
   justify-content: space-between;
   width: 100%;
-  min-width: 0;
-  max-width: 100%;
+  @include ui.fluid;
 
   &__context {
     @include ui.flexStretchY;
     @include ui.flexDynamic;
-    min-width: 0;
-    max-width: 100%;
+    @include ui.fluid;
   }
 
   &__label {
     @include ui.clamp(2);
-    min-width: 0;
-    overflow-wrap: anywhere;
+    @include ui.wrapAnywhere;
   }
 
   &__description {
     @include ui.clamp(3);
-    min-width: 0;
-    overflow-wrap: anywhere;
+    @include ui.wrapAnywhere;
   }
 
   &--position {

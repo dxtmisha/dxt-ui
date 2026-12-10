@@ -41,7 +41,7 @@ describe('CarouselItemData', () => {
       expect(data.slide).toBeUndefined()
     })
 
-    it('should resolve ARIA role with default "group" fallback', () => {
+    it('should resolve ARIA role from the explicit role or root tag', () => {
       const props = reactive<CarouselItemProps>({})
       const data = new CarouselItemData(props)
 
@@ -52,6 +52,21 @@ describe('CarouselItemData', () => {
 
       props.role = 'listitem'
       expect(data.role).toBe('listitem')
+
+      props.href = '/slides/2'
+      expect(data.role).toBe('listitem')
+
+      props.role = undefined
+      expect(data.role).toBeUndefined()
+      expect(data.aria).toEqual({})
+
+      props.href = undefined
+      props.tag = 'a'
+      expect(data.role).toBeUndefined()
+      expect(data.aria).toEqual({})
+
+      props.tag = 'article'
+      expect(data.role).toBe('group')
     })
 
     it('should compute accessible label in priority order: ariaLabel -> slide / total -> slide -> undefined', () => {
@@ -74,7 +89,7 @@ describe('CarouselItemData', () => {
       expect(data.label).toBeUndefined()
     })
 
-    it('should return complete WAI-ARIA Carousel attributes dictionary', () => {
+    it('should keep the slide role and label available as selection changes', () => {
       const props = reactive<CarouselItemProps>({
         slide: 1,
         total: 3,
@@ -85,16 +100,14 @@ describe('CarouselItemData', () => {
       expect(data.aria).toEqual({
         'role': 'group',
         'aria-roledescription': 'slide',
-        'aria-label': '1 / 3',
-        'aria-hidden': 'false'
+        'aria-label': '1 / 3'
       })
 
       props.selected = false
       expect(data.aria).toEqual({
         'role': 'group',
         'aria-roledescription': 'slide',
-        'aria-label': '1 / 3',
-        'aria-hidden': 'true'
+        'aria-label': '1 / 3'
       })
 
       props.role = 'tabpanel'
@@ -142,6 +155,19 @@ describe('CarouselItemData', () => {
       expect(data.aria['aria-label']).toBe('2')
     })
 
+    it('should fall back from whitespace labels while preserving string and numeric zero', () => {
+      const props = reactive<CarouselItemProps>({ ariaLabel: ' \t ', slide: '0', total: 0 })
+      const data = new CarouselItemData(props)
+
+      expect(data.aria['aria-label']).toBe('0 / 0')
+
+      props.total = ' '
+      expect(data.label).toBe('0')
+
+      props.slide = '\n '
+      expect(data.aria['aria-label']).toBeUndefined()
+    })
+
     it('should omit aria-label from aria dictionary when neither ariaLabel nor slide is provided', () => {
       const props = reactive<CarouselItemProps>({
         total: 10
@@ -151,8 +177,7 @@ describe('CarouselItemData', () => {
       expect(data.label).toBeUndefined()
       expect(data.aria).toEqual({
         'role': 'group',
-        'aria-roledescription': 'slide',
-        'aria-hidden': 'true'
+        'aria-roledescription': 'slide'
       })
       expect('aria-label' in data.aria).toBe(false)
     })
@@ -166,8 +191,7 @@ describe('CarouselItemData', () => {
       expect(data.label).toBeUndefined()
       expect(data.aria).toEqual({
         'role': 'group',
-        'aria-roledescription': 'slide',
-        'aria-hidden': 'true'
+        'aria-roledescription': 'slide'
       })
     })
   })

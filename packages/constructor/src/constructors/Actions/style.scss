@@ -3,12 +3,10 @@
 @mixin mixinActions {
   display: flex;
   align-items: center;
-  min-width: 0;
-  max-width: 100%;
+  @include ui.fluid;
 
   &__item {
-    min-width: 0;
-    max-width: 100%;
+    @include ui.fluid;
   }
 
   &__spacer {

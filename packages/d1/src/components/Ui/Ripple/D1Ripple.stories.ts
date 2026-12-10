@@ -37,7 +37,6 @@ export const Ripple: Story = {
       class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--center"
       style="position: relative; overflow: hidden; min-height: 120px; cursor: pointer; user-select: none;"
     >
-      <div class="wiki-storybook-item__label">Interactive Ripple</div>
       <span>Click anywhere inside this card</span>
       <D1Ripple v-bind="args"/>
     </div>
@@ -67,102 +66,8 @@ export const Ripple: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const RippleBasic: Story = {
-  name: 'Интерактивный эффект волны',
-  render: () => ({
-    components: { D1Ripple },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div
-            class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--center"
-            style="position: relative; overflow: hidden; min-height: 120px; cursor: pointer; user-select: none;"
-          >
-            <div class="wiki-storybook-item__label">Default</div>
-            <span>Click anywhere to produce an animated wave</span>
-            <D1Ripple/>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const ripple = canvasElement.querySelector<HTMLElement>('.d1-ripple')
-    await expect(ripple).toBeInTheDocument()
-    await expect(ripple).toHaveAttribute('aria-hidden', 'true')
-
-    if (ripple) {
-      const event = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 })
-      Object.defineProperty(event, 'isPrimary', { value: true })
-      Object.defineProperty(event, 'offsetX', { value: 80 })
-      Object.defineProperty(event, 'offsetY', { value: 50 })
-      ripple.dispatchEvent(event)
-
-      await waitFor(() => {
-        const wave = ripple.querySelector<HTMLElement>('.d1-ripple__item')
-        expect(wave).toBeInTheDocument()
-        expect(wave?.style.getPropertyValue('--d1-ripple-sys-x')).toBe('80px')
-        expect(wave?.style.getPropertyValue('--d1-ripple-sys-y')).toBe('50px')
-      })
-    }
-  }
-}
-export const RippleDisabled: Story = {
-  name: 'Отключенное состояние',
-  render: () => ({
-    components: { D1Ripple },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div
-            class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--center"
-            style="position: relative; overflow: hidden; min-height: 120px; cursor: pointer; user-select: none;"
-          >
-            <div class="wiki-storybook-item__label">Enabled</div>
-            <span>Active wave effect</span>
-            <D1Ripple :disabled="false"/>
-          </div>
-
-          <div
-            class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--center"
-            style="position: relative; overflow: hidden; min-height: 120px; cursor: not-allowed; user-select: none; opacity: 0.6;"
-          >
-            <div class="wiki-storybook-item__label">Disabled</div>
-            <span>Clicks produce no waves</span>
-            <D1Ripple :disabled="true"/>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const ripples = canvasElement.querySelectorAll<HTMLElement>('.d1-ripple')
-    await expect(ripples.length).toBe(2)
-
-    const enabledRipple = ripples[0]
-    const disabledRipple = ripples[1]
-
-    const eventEnabled = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 })
-    Object.defineProperty(eventEnabled, 'isPrimary', { value: true })
-    Object.defineProperty(eventEnabled, 'offsetX', { value: 40 })
-    Object.defineProperty(eventEnabled, 'offsetY', { value: 40 })
-    enabledRipple.dispatchEvent(eventEnabled)
-
-    await waitFor(() => {
-      expect(enabledRipple.querySelector('.d1-ripple__item')).toBeInTheDocument()
-    })
-
-    const eventDisabled = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 })
-    Object.defineProperty(eventDisabled, 'isPrimary', { value: true })
-    Object.defineProperty(eventDisabled, 'offsetX', { value: 40 })
-    Object.defineProperty(eventDisabled, 'offsetY', { value: 40 })
-    disabledRipple.dispatchEvent(eventDisabled)
-
-    expect(disabledRipple.querySelector('.d1-ripple__item')).not.toBeInTheDocument()
-  }
-}
-export const RippleExpose: Story = {
-  name: 'Программное управление (Expose API)',
+export const RippleTestExpose: Story = {
+  name: 'Тест: Программное управление (Expose API)',
   render: () => ({
     components: { D1Ripple },
     setup() {

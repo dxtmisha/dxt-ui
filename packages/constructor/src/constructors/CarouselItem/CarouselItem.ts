@@ -11,7 +11,6 @@ import { SkeletonInclude } from '../Skeleton'
 
 import { CarouselItemData } from './CarouselItemData'
 
-import type { AriaList } from '../../types/ariaTypes'
 import type { CarouselItemSlotDefault } from './basicTypes'
 import type { CarouselItemProps } from './props'
 import type { CarouselItemComponents, CarouselItemEmits, CarouselItemSlots } from './types'
@@ -81,34 +80,22 @@ export class CarouselItem extends DesignLogicAbstract<
   }
 
   /**
-   * Returns aggregated ARIA attributes and tabindex for the root slide element.
-   *
-   * Возвращает агрегированные ARIA-атрибуты и tabindex для корневого элемента слайда.
-   * @returns ARIA attribute dictionary / словарь ARIA-атрибутов
-   */
-  get aria(): AriaList {
-    const data = this.i('data')
-    const aria: AriaList = {
-      ...data.aria
-    }
-
-    if (!data.isSelected()) {
-      aria.tabindex = -1
-    }
-
-    return aria
-  }
-
-  /**
    * Returns HTML, event, and ARIA attribute bindings for the root element.
    *
    * Возвращает привязки HTML-атрибутов, событий и ARIA для корневого элемента.
    * @returns bindings dictionary / словарь привязок
    */
   get binds(): ConstrBind {
+    const event = this.i('event')
+    const data = this.i('data')
     const binds: ConstrBind = {
-      ...this.i('event').binds,
-      ...this.aria
+      ...(this.props.click ? event.binds : event.href),
+      ...data.aria
+    }
+
+    if (data.isHidden()) {
+      binds.tabindex = -1
+      binds.inert = true
     }
 
     if (this.props.value !== undefined) {
@@ -141,26 +128,5 @@ export class CarouselItem extends DesignLogicAbstract<
       selected: data.isSelected(),
       slide: data.slide
     }
-  }
-
-  /**
-   * Resolves the HTML tag for the container.
-   *
-   * Определяет HTML-тег для контейнера.
-   * @returns HTML tag name / имя HTML-тега
-   */
-  get tag(): string {
-    if (this.props.tag) {
-      return this.props.tag
-    }
-
-    if (
-      this.props.to
-      || this.props.href
-    ) {
-      return 'a'
-    }
-
-    return 'div'
   }
 }

@@ -2,8 +2,7 @@
 
 @mixin mixinFieldCounter {
   display: inline-block;
-  min-width: 0;
-  max-width: 100%;
+  @include ui.fluid;
   overflow: hidden;
   text-overflow: ellipsis;
   vertical-align: middle;

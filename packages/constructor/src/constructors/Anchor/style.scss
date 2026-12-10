@@ -2,8 +2,7 @@
 
 @mixin mixinAnchor {
   display: inline-flex;
-  min-width: 0;
-  max-width: 100%;
+  @include ui.fluid;
 
   color: inherit;
   text-decoration: none;
@@ -11,7 +10,6 @@
   cursor: pointer;
 
   &__label {
-    min-width: 0;
-    overflow-wrap: anywhere;
+    @include ui.wrapAnywhere;
   }
 }

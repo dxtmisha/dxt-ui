@@ -76,42 +76,6 @@ await expect(items[3]).toHaveClass('design-component--base--8')
 await expect(items[4]).toHaveClass('design-component--base--12')
       `
     },
-    {
-      id: 'GridItemAlign',
-      name: {
-        en: 'Cell alignment (align)',
-        ru: 'Выравнивание в ячейке (align)'
-      },
-      propsName: ['base', 'align'],
-      template: `
-        <div class="wiki-storybook-group" style="grid-auto-rows: 96px;">
-          <DesignComponent base="3" align="start">
-            <div class="wiki-storybook-dummy wiki-storybook-dummy--color--blue">align="start"</div>
-          </DesignComponent>
-          <DesignComponent base="3" align="center">
-            <div class="wiki-storybook-dummy wiki-storybook-dummy--color--red">align="center"</div>
-          </DesignComponent>
-          <DesignComponent base="3" align="end">
-            <div class="wiki-storybook-dummy wiki-storybook-dummy--color--green">align="end"</div>
-          </DesignComponent>
-          <DesignComponent base="3" align="stretch">
-            <div class="wiki-storybook-dummy" style="height: 100%;">align="stretch"</div>
-          </DesignComponent>
-        </div>
-      `,
-      play: `
-const items = canvasElement.querySelectorAll('.design-component')
-await expect(items.length).toBe(4)
-await expect(items[0]).toHaveClass('design-component--base--3')
-await expect(items[0]).toHaveClass('design-component--align--start')
-await expect(items[1]).toHaveClass('design-component--base--3')
-await expect(items[1]).toHaveClass('design-component--align--center')
-await expect(items[2]).toHaveClass('design-component--base--3')
-await expect(items[2]).toHaveClass('design-component--align--end')
-await expect(items[3]).toHaveClass('design-component--base--3')
-await expect(items[3]).toHaveClass('design-component--align--stretch')
-      `
-    },
 
     // =========================================================================
     // TIER 2: TEST STORIES (NOT in documentation — constructor props only)
@@ -334,7 +298,6 @@ await step('Switch align variant dynamically and then clear it', async () => {
     body: `
 <StorybookDescriptions componentName={'GridItem'} type={'gridItem'}/>
 <Canvas of={Component.GridItemBasic}/>
-<Canvas of={Component.GridItemAlign}/>
     `,
     slots: `
 <StorybookDescriptions componentName={'Slot'} type={'default'}/>

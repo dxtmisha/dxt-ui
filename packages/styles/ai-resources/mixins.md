@@ -40,6 +40,7 @@ Complete reference of available SCSS mixins and utilities in `@dxtmisha/styles`.
 - **`@include flexInlineCenter`** / **`@include flexInlineBetween`** — Inline flex centered or space-between.
 - **`@include flexPosition($value)`** — Dynamic flex position preset (`'x'`, `'y'`, `'center'`, `'between'`, `'inline-*'`).
 - **`@include flexDynamic`** — Flexible child item (`flex: 1 1 1px`).
+- **`@include flexDynamicText`** — `flexDynamic` plus `min-width: 0` and `overflow-wrap: anywhere` for shrinking, wrapping text items.
 - **`@include justifyContent($value)`** — Direction-aware `justify-content`.
 
 ---
@@ -62,6 +63,7 @@ Complete reference of available SCSS mixins and utilities in `@dxtmisha/styles`.
 - **`@include widthBasis($value)`** / **`@include heightBasis($value)`** — Sets width/height and `flex-basis` with 100% max boundary.
 - **`@include aspectRatio($value)`** / **`@include aspectRatioWidth($value)`** / **`@include aspectRatioHeight($value)`** — Sets `aspect-ratio`.
 - **`@include squared($value)`** — Sets width and 1:1 aspect ratio.
+- **`@include fluid`** — `min-width: 0; max-width: 100%` (shrinkable block limited by its parent).
 - **`@include circle($value)`** — Square with `border-radius: 100%`.
 
 ---
@@ -99,6 +101,7 @@ Complete reference of available SCSS mixins and utilities in `@dxtmisha/styles`.
 - **`@include textSelectNone`** — Disables text selection (`user-select: none`).
 - **`@include clamp($clamp)`** — Multi-line text clamping with ellipsis.
 - **`@include truncate`** — Single-line text truncation with ellipsis.
+- **`@include wrapAnywhere`** — `min-width: 0; overflow-wrap: anywhere` (shrink and wrap long text at any point).
 - **`@include paragraphSpacing($value)`** — Sets paragraph spacing CSS variable (`--sys-paragraph-spacing`).
 - **`@include initParagraphSpacing`** — Initializes paragraph sibling spacing (`p + p`).
 

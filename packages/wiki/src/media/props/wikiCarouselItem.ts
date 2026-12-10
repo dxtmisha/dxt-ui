@@ -10,6 +10,26 @@ import {
  * Объект wikiCarouselItem содержит описание всех свойств для компонента CarouselItem
  */
 export const wikiCarouselItem: StorybookArgsToList = {
+  'carouselItem.click': {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.option,
+      description: {
+        en: 'Enables the standard click and keyboard handlers',
+        ru: 'Включает стандартные обработчики клика и клавиатуры'
+      }
+    }
+  },
+  'carouselItem.hideUnselected': {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.status,
+      description: {
+        en: 'Applies aria-hidden and inert to unselected slides',
+        ru: 'Добавляет aria-hidden и inert невыбранным слайдам'
+      }
+    }
+  },
   'carouselItem.image': {
     type: StorybookControl.string,
     options: {

@@ -6,8 +6,7 @@
   grid-template-rows: auto;
   align-content: stretch;
 
-  min-width: 0;
-  max-width: 100%;
+  @include ui.fluid;
 
   &--align {
     &--center {

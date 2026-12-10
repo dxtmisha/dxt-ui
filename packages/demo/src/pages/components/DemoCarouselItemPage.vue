@@ -24,12 +24,25 @@ const slideImageSecondary = createSlideDataUri('Slide 2', '#0d9488')
 const slideImageTertiary = createSlideDataUri('Slide 3', '#7c3aed')
 
 const activeSlide = ref<number>(1)
+const selectionTrack = ref<HTMLElement>()
 const isSkeleton = ref<boolean>(true)
 const isExposeSelected = ref<boolean>(true)
+const hideUnselectedSlides = ref(false)
+const enableSlideEvents = ref(false)
 const isLifecycleMounted = ref<boolean>(true)
 
 const exposeReference = ref<CarouselItemExpose | null>(null)
 const exposeOutput = ref<string>('Click a button to inspect exposed API')
+
+const selectSlide = (slide: number): void => {
+  activeSlide.value = slide
+  const track = selectionTrack.value
+  const item = track?.querySelector(`[data-slide="${slide}"]`)
+
+  if (track && item) {
+    track.scrollBy({ left: item.getBoundingClientRect().left - track.getBoundingClientRect().left })
+  }
+}
 
 const handleClickEvent = (
   mouseEvent: MouseEvent,
@@ -82,15 +95,17 @@ const toggleExposeSelected = async (): Promise<void> => {
   <D1Page label="CarouselItem">
     <D1Section>
       <D1Group label="Basic & Selection States (Scoped Default Slot)">
-        <div class="demo-carousel-item-page__track">
+        <div ref="selectionTrack" class="demo-carousel-item-page__track">
           <D1CarouselItem
             class="demo-carousel-item-page__slide"
             :slide="1"
+            data-slide="1"
             :total="3"
             :selected="activeSlide === 1"
             value="slide-1"
             :image="slideImagePrimary"
-            @click="activeSlide = 1"
+            click
+            @click="selectSlide(1)"
           >
             <template #default="{ selected, slide }">
               <div class="demo-carousel-item-page__caption">
@@ -102,11 +117,13 @@ const toggleExposeSelected = async (): Promise<void> => {
           <D1CarouselItem
             class="demo-carousel-item-page__slide"
             :slide="2"
+            data-slide="2"
             :total="3"
             :selected="activeSlide === 2"
             value="slide-2"
             :image="slideImageSecondary"
-            @click="activeSlide = 2"
+            click
+            @click="selectSlide(2)"
           >
             <template #default="{ selected, slide }">
               <div class="demo-carousel-item-page__caption">
@@ -118,11 +135,13 @@ const toggleExposeSelected = async (): Promise<void> => {
           <D1CarouselItem
             class="demo-carousel-item-page__slide"
             :slide="0"
+            data-slide="0"
             :total="3"
             :selected="activeSlide === 0"
             :value="0"
             :image="slideImageTertiary"
-            @click="activeSlide = 0"
+            click
+            @click="selectSlide(0)"
           >
             <template #default="{ selected, slide }">
               <div class="demo-carousel-item-page__caption">
@@ -132,9 +151,9 @@ const toggleExposeSelected = async (): Promise<void> => {
           </D1CarouselItem>
         </div>
         <DemoFlex>
-          <D1Button size="sm" outline label="Select Slide 1" @click="activeSlide = 1"/>
-          <D1Button size="sm" outline label="Select Slide 2" @click="activeSlide = 2"/>
-          <D1Button size="sm" outline label="Select Slide 0" @click="activeSlide = 0"/>
+          <D1Button size="sm" outline label="Select Slide 1" @click="selectSlide(1)"/>
+          <D1Button size="sm" outline label="Select Slide 2" @click="selectSlide(2)"/>
+          <D1Button size="sm" outline label="Select Slide 0" @click="selectSlide(0)"/>
         </DemoFlex>
         <DemoValue label="Active Slide" :value="activeSlide"/>
       </D1Group>
@@ -162,13 +181,13 @@ const toggleExposeSelected = async (): Promise<void> => {
             :total="2"
             selected
             :image="slideImagePrimary"
-            :image-attrs="{ alt: 'Primary banner', size: 'cover' }"
+            :image-attrs="{ tagImg: true, alt: 'Primary banner', size: 'cover' }"
           />
           <D1CarouselItem
             class="demo-carousel-item-page__slide"
             :slide="2"
             :total="2"
-            :image="{ value: slideImageSecondary, alt: 'Object image banner', size: 'contain' }"
+            :image="{ value: slideImageSecondary, tagImg: true, alt: 'Object image banner', size: 'contain' }"
           />
         </div>
       </D1Group>
@@ -177,7 +196,7 @@ const toggleExposeSelected = async (): Promise<void> => {
         <div class="demo-carousel-item-page__grid">
           <D1CarouselItem
             :slide="1"
-            :total="4"
+            :total="5"
             selected
             href="https://example.com"
             target="_blank"
@@ -188,18 +207,20 @@ const toggleExposeSelected = async (): Promise<void> => {
 
           <D1CarouselItem
             :slide="2"
-            :total="4"
+            :total="5"
             selected
-            to="/component-carousel-item"
+            to="/component-carousel-item?slide=string"
+            click
           >
             <DemoBox>Router Link String (to -> tag a)</DemoBox>
           </D1CarouselItem>
 
           <D1CarouselItem
             :slide="3"
-            :total="4"
+            :total="5"
             selected
-            :to="{ name: 'home' }"
+            :to="{ name: 'component-carousel-item', query: { slide: 'object' } }"
+            click
           >
             <DemoBox>Router Link Object (to -> tag a)</DemoBox>
           </D1CarouselItem>
@@ -209,10 +230,14 @@ const toggleExposeSelected = async (): Promise<void> => {
             role="listitem"
             aria-label="Featured promotional slide"
             :slide="4"
-            :total="4"
+            :total="5"
             selected
           >
             <DemoBox>Custom tag="article", role="listitem", custom aria-label</DemoBox>
+          </D1CarouselItem>
+
+          <D1CarouselItem tag="a" :slide="5" :total="5">
+            <DemoBox>Anchor placeholder without a destination</DemoBox>
           </D1CarouselItem>
         </div>
       </D1Group>
@@ -236,7 +261,7 @@ const toggleExposeSelected = async (): Promise<void> => {
               selected
               :image="slideImagePrimary"
             >
-              <DemoBox>Skeleton slide content</DemoBox>
+              <DemoBox class="demo-carousel-item-page__caption">Skeleton slide content</DemoBox>
             </D1CarouselItem>
           </div>
         </D1Skeleton>
@@ -251,6 +276,9 @@ const toggleExposeSelected = async (): Promise<void> => {
             :index="4"
             :total="10"
             :selected="isExposeSelected"
+            :hide-unselected="hideUnselectedSlides"
+            :click="enableSlideEvents"
+            tabindex="0"
             value="promo-4"
             :detail="{ section: 'hero' }"
             :image="slideImageTertiary"
@@ -258,10 +286,18 @@ const toggleExposeSelected = async (): Promise<void> => {
             @click-lite="handleClickLiteEvent"
             @load="handleLoadEvent"
           >
-            <div class="demo-carousel-item-page__caption">Click slide to trigger events</div>
+            <div class="demo-carousel-item-page__caption">Enable slide events to use click or Enter</div>
+            <D1Button size="sm" label="Focusable Slide Content"/>
           </D1CarouselItem>
         </div>
         <DemoFlex>
+          <D1Button
+            size="sm"
+            outline
+            :label="hideUnselectedSlides ? 'Show Unselected Slides' : 'Hide Unselected Slides'"
+            @click="hideUnselectedSlides = !hideUnselectedSlides"
+          />
+          <D1Button size="sm" outline :label="enableSlideEvents ? 'Disable Slide Events' : 'Enable Slide Events'" @click="enableSlideEvents = !enableSlideEvents"/>
           <D1Button size="sm" outline label="Read Expose API" @click="readAllExpose"/>
           <D1Button size="sm" outline label="Toggle Selected & Read" @click="toggleExposeSelected"/>
         </DemoFlex>
@@ -342,6 +378,7 @@ const toggleExposeSelected = async (): Promise<void> => {
   }
 
   &__caption {
+    position: relative;
     padding: 8px 12px;
     color: #ffffff;
     font-weight: 600;

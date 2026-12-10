@@ -77,3 +77,10 @@
   @include squared($value);
   border-radius: 100%;
 }
+
+/// Fluid block: allows shrinking inside flex/grid and limits width to the parent
+/// Гибкий блок: разрешает сжатие внутри flex/grid и ограничивает ширину родителем
+@mixin fluid {
+  min-width: 0;
+  max-width: 100%;
+}

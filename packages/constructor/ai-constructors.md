@@ -48,25 +48,25 @@ Dependency levels are computed from all direct inter-constructor references acro
 16. + `Form`
 17. + `FormattedNumber`
 18. + `FormattedUnit`
-19. `Grid`
-20. `GridItem`
-21. `Headroom`
-22. `HorizontalScroll`
-23. `Image`
-24. `InputFile`
-25. `Mask`
-26. `MotionAxis`
-27. `MotionFlip`
-28. `MotionSticky`
-29. `Progress`
-30. `Ripple`
-31. `ScrollSticky`
-32. `Scrollbar`
-33. `SelectableArea`
-34. `Skeleton`
-35. `TextDescription`
-36. `TextLabel`
-37. `TextareaAutosize`
+19. + `Grid`
+20. + `GridItem`
+21. + `Headroom`
+22. + `HorizontalScroll`
+23. + `Image`
+24. - `InputFile`
+25. + `Mask`
+26. + `MotionAxis`
+27. + `MotionFlip`
+28. + `MotionSticky`
+29. + `Progress`
+30. + `Ripple`
+31. + `ScrollSticky`
+32. + `Scrollbar`
+33. + `SelectableArea`
+34. + `Skeleton`
+35. + `TextDescription`
+36. + `TextLabel`
+37. + `TextareaAutosize`
 
 ---
 

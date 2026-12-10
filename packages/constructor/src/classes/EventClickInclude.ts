@@ -3,6 +3,7 @@ import {
   type ConstrHrefProps,
   isEnter,
   isObjectNotArray,
+  isString,
   RouterItemRef
 } from '@dxtmisha/functional'
 
@@ -69,9 +70,9 @@ export class EventClickInclude {
   }
 
   /**
-   * Link value properties.
+   * Resolves a router destination or the native link address.
    *
-   * Свойства значения ссылки.
+   * Разрешает маршрут роутера или адрес обычной ссылки.
    * @returns computed link properties / вычисленные свойства ссылки
    */
   get href(): ConstrHrefProps {
@@ -84,9 +85,17 @@ export class EventClickInclude {
       return RouterItemRef.rawToHref(to)
     }
 
-    return {
-      href: this.props?.href
+    let href = this.props?.href
+
+    if (isString(to) && to) {
+      const routeHref = RouterItemRef.get()?.resolve(to).href
+
+      if (routeHref !== undefined) {
+        href = routeHref
+      }
     }
+
+    return { href }
   }
 
   /**

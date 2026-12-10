@@ -304,10 +304,10 @@ await step('Call exposed stop() method', async () => {
       `
     },
     {
-      id: 'MotionFlipSlots',
+      id: 'MotionFlipTestSlots',
       name: {
-        en: 'Default slot',
-        ru: 'Слот по умолчанию'
+        en: 'Test: Default slot',
+        ru: 'Тест: Слот по умолчанию'
       },
       setup: `
       const cards = ref<string[]>(['Card A', 'Card B', 'Card C'])
@@ -688,7 +688,6 @@ await step('update(callback) executes callback when disabled=true without adding
     `,
     slots: `
 <StorybookDescriptions componentName={'Slot'} type={'default'}/>
-<Canvas of={Component.MotionFlipSlots}/>
     `
   },
   ai: {

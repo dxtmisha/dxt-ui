@@ -5,6 +5,7 @@ import { computed, createApp, defineComponent, h, nextTick, reactive, type Ref }
 import type { ConstrClasses, ConstrEmit, ConstrExpose } from '@dxtmisha/functional'
 
 import { CarouselItem } from '../CarouselItem'
+import { CarouselItemData } from '../CarouselItemData'
 import { CarouselItemDesign } from '../CarouselItemDesign'
 import type { CarouselItemProps } from '../props'
 import type {
@@ -75,7 +76,7 @@ describe('CarouselItemDesign', () => {
     expect(rootElement?.getAttribute('role')).toBe('group')
     expect(rootElement?.getAttribute('aria-roledescription')).toBe('slide')
     expect(rootElement?.getAttribute('aria-label')).toBe('2 / 5')
-    expect(rootElement?.getAttribute('aria-hidden')).toBe('false')
+    expect(rootElement?.hasAttribute('aria-hidden')).toBe(false)
     expect(rootElement?.hasAttribute('tabindex')).toBe(false)
     expect(elementHtmlRef.value).toBe(rootElement)
 
@@ -139,6 +140,7 @@ describe('CarouselItemDesign', () => {
       setup() {
         const props = reactive<CarouselItemProps>({
           selected: true,
+          click: true,
           value: 'merge-slide'
         })
 
@@ -204,9 +206,16 @@ describe('CarouselItemDesign', () => {
     document.body.appendChild(container)
     cleanups.push(() => container.remove())
 
-    class CustomCarouselItem extends CarouselItem {
+    class CustomCarouselItemData extends CarouselItemData {
       override get tag(): string {
         return 'section'
+      }
+    }
+
+    class CustomCarouselItem extends CarouselItem {
+      constructor(...args: ConstructorParameters<typeof CarouselItem>) {
+        args[6] = { ...args[6], data: CustomCarouselItemData }
+        super(...args)
       }
     }
 

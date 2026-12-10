@@ -306,8 +306,8 @@ export const MotionFlipExpose: Story = {
     })
   }
 }
-export const MotionFlipSlots: Story = {
-  name: 'Слот по умолчанию',
+export const MotionFlipTestSlots: Story = {
+  name: 'Тест: Слот по умолчанию',
   render: () => ({
     components: { D1MotionFlip },
     setup() {

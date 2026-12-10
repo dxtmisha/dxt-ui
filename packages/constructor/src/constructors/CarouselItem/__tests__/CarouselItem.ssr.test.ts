@@ -3,7 +3,8 @@ import './testWarnings'
 import { describe, expect, it } from 'vitest'
 import { createSSRApp, defineComponent, effectScope, h, reactive, ref } from 'vue'
 import { renderToString } from '@vue/server-renderer'
-import { DesignName, ServerStorage } from '@dxtmisha/functional'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { DesignName, RouterItemRef, ServerStorage } from '@dxtmisha/functional'
 
 import { CarouselItem } from '../CarouselItem'
 import { CarouselItemDesign } from '../CarouselItemDesign'
@@ -42,10 +43,10 @@ describe('CarouselItem (SSR)', () => {
     scope.run(() => {
       const item = new CarouselItem(props, element, naming)
 
-      expect(item.tag).toBe('div')
+      expect(item.i('data').tag).toBe('div')
       expect(item.binds['data-value']).toBe('ssr-slide')
       expect(item.binds['aria-label']).toBe('1 / 4')
-      expect(item.binds['aria-hidden']).toBe('false')
+      expect(item.binds['aria-hidden']).toBeUndefined()
       expect(item.binds['aria-roledescription']).toBe('slide')
       expect(item.binds.role).toBe('group')
       expect(item.binds.tabindex).toBeUndefined()
@@ -103,7 +104,7 @@ describe('CarouselItem (SSR)', () => {
     expect(html).toContain('role="group"')
     expect(html).toContain('aria-roledescription="slide"')
     expect(html).toContain('aria-label="2 / 5"')
-    expect(html).toContain('aria-hidden="false"')
+    expect(html).not.toContain('aria-hidden=')
     expect(html).toContain('<img')
     expect(html).toContain('src="/ssr-hero.jpg"')
     expect(html).toContain('d1-carouselItem__image')
@@ -115,7 +116,12 @@ describe('CarouselItem (SSR)', () => {
       {
         props: { selected: false, slide: 1, total: 3 },
         expectedTag: '<div',
-        expectedFragment: 'tabindex="-1"'
+        expectedFragment: 'aria-label="1 / 3"'
+      },
+      {
+        props: { hideUnselected: true, slide: 1 },
+        expectedTag: '<div',
+        expectedFragment: 'aria-hidden="true" tabindex="-1" inert'
       },
       {
         props: { href: 'https://example.com', selected: true },
@@ -123,9 +129,9 @@ describe('CarouselItem (SSR)', () => {
         expectedFragment: 'href="https://example.com"'
       },
       {
-        props: { to: '/slides/3', selected: true },
+        props: { to: '/slides/3', slide: 3, selected: true },
         expectedTag: '<a',
-        expectedFragment: 'aria-hidden="false"'
+        expectedFragment: 'aria-label="3"'
       },
       {
         props: { tag: 'article', isSkeleton: true },
@@ -161,6 +167,39 @@ describe('CarouselItem (SSR)', () => {
 
       expect(html).toContain(variant.expectedTag)
       expect(html).toContain(variant.expectedFragment)
+
+      if (variant.expectedTag === '<a') {
+        expect(html).not.toContain(' role=')
+        expect(html).not.toContain(' aria-roledescription=')
+      }
+    }
+  })
+
+  it('should resolve a string route to a native link in SSR', async () => {
+    const Page = defineComponent({ render: () => h('div') })
+    const router = createRouter({
+      history: createMemoryHistory('/demo/'),
+      routes: [{ path: '/catalog', component: Page }]
+    })
+    await router.push('/catalog')
+
+    const storage: Record<string, unknown> = {}
+    ServerStorage.init(() => storage)
+    RouterItemRef.set(router)
+
+    try {
+      const app = createSSRApp({
+        setup() {
+          return new CarouselItemDesign('d1.carouselItem', { to: '/catalog#items', click: true }).render()
+        }
+      })
+      const html = await renderToString(app)
+
+      expect(html).toMatch(/<a\b[^>]*href="\/demo\/catalog#items"/)
+      expect(html).not.toContain('role="group"')
+      expect(html).not.toContain('aria-roledescription=')
+    } finally {
+      ServerStorage.reset()
     }
   })
 })

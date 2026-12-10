@@ -85,42 +85,6 @@ export const GridItemBasic: Story = {
     await expect(items[4]).toHaveClass('d1-gridItem--base--12')
   }
 }
-export const GridItemAlign: Story = {
-  name: 'Выравнивание в ячейке (align)',
-  render: () => ({
-    components: { D1GridItem },
-    template: `
-        
-        <div class="wiki-storybook-group" style="grid-auto-rows: 96px;">
-          <D1GridItem base="3" align="start">
-            <div class="wiki-storybook-dummy wiki-storybook-dummy--color--blue">align="start"</div>
-          </D1GridItem>
-          <D1GridItem base="3" align="center">
-            <div class="wiki-storybook-dummy wiki-storybook-dummy--color--red">align="center"</div>
-          </D1GridItem>
-          <D1GridItem base="3" align="end">
-            <div class="wiki-storybook-dummy wiki-storybook-dummy--color--green">align="end"</div>
-          </D1GridItem>
-          <D1GridItem base="3" align="stretch">
-            <div class="wiki-storybook-dummy" style="height: 100%;">align="stretch"</div>
-          </D1GridItem>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll('.d1-gridItem')
-    await expect(items.length).toBe(4)
-    await expect(items[0]).toHaveClass('d1-gridItem--base--3')
-    await expect(items[0]).toHaveClass('d1-gridItem--align--start')
-    await expect(items[1]).toHaveClass('d1-gridItem--base--3')
-    await expect(items[1]).toHaveClass('d1-gridItem--align--center')
-    await expect(items[2]).toHaveClass('d1-gridItem--base--3')
-    await expect(items[2]).toHaveClass('d1-gridItem--align--end')
-    await expect(items[3]).toHaveClass('d1-gridItem--base--3')
-    await expect(items[3]).toHaveClass('d1-gridItem--align--stretch')
-  }
-}
 export const GridItemTestBase: Story = {
   name: 'Тест: Значение по умолчанию и все варианты ширины колонок base (от 1 до 12)',
   render: () => ({

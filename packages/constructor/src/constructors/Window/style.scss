@@ -136,8 +136,7 @@
     @include ui.contentVisibility(visible);
     position: static;
 
-    min-width: 0;
-    max-width: 100%;
+    @include ui.fluid;
     padding: 0;
 
     background-color: transparent;

@@ -93,3 +93,11 @@
   flex-grow: 1;
   flex-shrink: 1;
 }
+
+/// Flexible text item: dynamic flex size that shrinks and wraps long text
+/// Гибкий текстовый элемент: динамический размер flex со сжатием и переносом длинного текста
+@mixin flexDynamicText {
+  @include flexDynamic;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

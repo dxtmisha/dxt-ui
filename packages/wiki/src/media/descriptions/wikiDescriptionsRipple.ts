@@ -34,7 +34,6 @@ export const wikiDescriptionsRipple: StorybookComponentsDescriptionItem = {
       class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--center"
       style="position: relative; overflow: hidden; min-height: 120px; cursor: pointer; user-select: none;"
     >
-      <div class="wiki-storybook-item__label">Interactive Ripple</div>
       <span>Click anywhere inside this card</span>
       <DesignComponent v-bind="args"/>
     </div>
@@ -64,106 +63,13 @@ if (ripple) {
   ],
   stories: [
     // =========================================================================
-    // TIER 1: DOCUMENTATION STORIES (Included in documentation.body / expose)
+    // TEST STORIES (Prefixed with RippleTest... and "Test: " / "Тест: ")
     // =========================================================================
     {
-      id: 'RippleBasic',
+      id: 'RippleTestExpose',
       name: {
-        en: 'Interactive ripple wave',
-        ru: 'Интерактивный эффект волны'
-      },
-      template: `
-        <div class="wiki-storybook-group">
-          <div
-            class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--center"
-            style="position: relative; overflow: hidden; min-height: 120px; cursor: pointer; user-select: none;"
-          >
-            <div class="wiki-storybook-item__label">Default</div>
-            <span>Click anywhere to produce an animated wave</span>
-            <DesignComponent/>
-          </div>
-        </div>
-      `,
-      play: `
-const ripple = canvasElement.querySelector<HTMLElement>('.design-component')
-await expect(ripple).toBeInTheDocument()
-await expect(ripple).toHaveAttribute('aria-hidden', 'true')
-
-if (ripple) {
-  const event = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 })
-  Object.defineProperty(event, 'isPrimary', { value: true })
-  Object.defineProperty(event, 'offsetX', { value: 80 })
-  Object.defineProperty(event, 'offsetY', { value: 50 })
-  ripple.dispatchEvent(event)
-
-  await waitFor(() => {
-    const wave = ripple.querySelector<HTMLElement>('.design-component__item')
-    expect(wave).toBeInTheDocument()
-    expect(wave?.style.getPropertyValue('--design-component-sys-x')).toBe('80px')
-    expect(wave?.style.getPropertyValue('--design-component-sys-y')).toBe('50px')
-  })
-}
-      `
-    },
-    {
-      id: 'RippleDisabled',
-      name: {
-        en: 'Disabled state',
-        ru: 'Отключенное состояние'
-      },
-      propsName: ['disabled'],
-      template: `
-        <div class="wiki-storybook-group">
-          <div
-            class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--center"
-            style="position: relative; overflow: hidden; min-height: 120px; cursor: pointer; user-select: none;"
-          >
-            <div class="wiki-storybook-item__label">Enabled</div>
-            <span>Active wave effect</span>
-            <DesignComponent :disabled="false"/>
-          </div>
-
-          <div
-            class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--center"
-            style="position: relative; overflow: hidden; min-height: 120px; cursor: not-allowed; user-select: none; opacity: 0.6;"
-          >
-            <div class="wiki-storybook-item__label">Disabled</div>
-            <span>Clicks produce no waves</span>
-            <DesignComponent :disabled="true"/>
-          </div>
-        </div>
-      `,
-      play: `
-const ripples = canvasElement.querySelectorAll<HTMLElement>('.design-component')
-await expect(ripples.length).toBe(2)
-
-const enabledRipple = ripples[0]
-const disabledRipple = ripples[1]
-
-const eventEnabled = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 })
-Object.defineProperty(eventEnabled, 'isPrimary', { value: true })
-Object.defineProperty(eventEnabled, 'offsetX', { value: 40 })
-Object.defineProperty(eventEnabled, 'offsetY', { value: 40 })
-enabledRipple.dispatchEvent(eventEnabled)
-
-await waitFor(() => {
-  expect(enabledRipple.querySelector('.design-component__item')).toBeInTheDocument()
-})
-
-const eventDisabled = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 })
-Object.defineProperty(eventDisabled, 'isPrimary', { value: true })
-Object.defineProperty(eventDisabled, 'offsetX', { value: 40 })
-Object.defineProperty(eventDisabled, 'offsetY', { value: 40 })
-disabledRipple.dispatchEvent(eventDisabled)
-
-expect(disabledRipple.querySelector('.design-component__item')).not.toBeInTheDocument()
-      `
-    },
-    {
-      id: 'RippleExpose',
-      name: {
-        en: 'Programmatic control (Expose API)',
-        ru: 'Программное управление (Expose API)'
+        en: 'Test: Programmatic control (Expose API)',
+        ru: 'Тест: Программное управление (Expose API)'
       },
       setup: `
       const rippleRef = ref<{ add: (coordinator?: { x: number, y: number }) => void, addCenter: () => void } | null>(null)
@@ -250,10 +156,6 @@ await step('Preserve zero coordinates', async () => {
       `
     },
 
-    // =========================================================================
-    // TIER 2: TEST STORIES (Prefixed with RippleTest... and "Test: " / "Тест: ")
-    // NEVER add Tier 2 stories to the documentation section below!
-    // =========================================================================
     {
       id: 'RippleTestEventFiltering',
       name: {
@@ -403,15 +305,12 @@ await step('Re-enable component - clicks work again', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Ripple'} type={'ripple'}/>
-<Canvas of={Component.RippleBasic}/>
 
 <StorybookDescriptions componentName={'Status'} type={'disabled'}/>
-<Canvas of={Component.RippleDisabled}/>
     `,
     expose: `
 <StorybookDescriptions componentName={'Ripple'} type={'expose.add'}/>
 <StorybookDescriptions componentName={'Ripple'} type={'expose.addCenter'}/>
-<Canvas of={Component.RippleExpose}/>
     `
   },
   ai: {

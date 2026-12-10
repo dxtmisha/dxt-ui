@@ -9,10 +9,11 @@ import { Source } from '@storybook/addon-docs/blocks';
 - Режимы выравнивания scroll-snap через `snap`: `start`, `center`, `end` и `none`
 - Встроенное отображение медиа с кадрированием, масштабированием и позиционированием (`image`, `coordinator`, `x`, `y`, `size`)
 - Управление состоянием активности слайда через свойство `selected`
-- Полное соответствие шаблону доступности WAI-ARIA Carousel: автоматические атрибуты `role="group"`, `roledescription="slide"`, `aria-label` и `aria-hidden`
+- Слайд с тегом, отличным от `a`, по умолчанию получает `role="group"` и `aria-roledescription="slide"`. Тег `a` сохраняет нативную семантику. Свойство `role` задаёт явную роль, а `aria-label` переопределяет метку, сформированную из `slide` и `total`.
+- При включённом `hideUnselected` невыбранные слайды получают `aria-hidden="true"`, `inert` и `tabindex="-1"`. Клавиша Tab пропускает такой слайд и его содержимое. Остальные слайды следуют обычному порядку фокуса браузера.
 - Индексация номера слайда и общего количества для скринридеров (`slide`, `total`)
 - Встроенная поддержка состояния загрузки через скелетон (`isSkeleton`)
-- Интерактивная обработка кликов и навигация по ссылкам (`href`, `to`)
+- Свойство `click` включает стандартные обработчики клика и Enter, в том числе переход через роутер по строке или объекту именованного маршрута в `to`. По умолчанию оно выключено. Ссылка с `href` при выключенных обработчиках работает как обычная ссылка. В события передаётся `value` с запасным значением из `index`, а также `detail`, если оно задано.
 - Настраиваемый HTML-тег контейнера (`tag`: по умолчанию `a` при наличии `href`/`to`, либо `div`)
 - Параметризованный слот по умолчанию с реактивными переменными `{ selected, slide }`
 
@@ -39,12 +40,16 @@ const activeSlide = ref(1)
       :selected="activeSlide === 1"
       snap="start"
       image="https://example.com/banner-1.jpg"
+      tag="button"
+      type="button"
+      role="button"
+      click
       @click="activeSlide = 1"
     >
       <template #default="{ selected, slide }">
-        <div class="slide-caption">
+        <span class="slide-caption">
           Слайд {{ slide }} — Активен: {{ selected }}
-        </div>
+        </span>
       </template>
     </CarouselItem>
 
@@ -54,6 +59,10 @@ const activeSlide = ref(1)
       :selected="activeSlide === 2"
       snap="start"
       image="https://example.com/banner-2.jpg"
+      tag="button"
+      type="button"
+      role="button"
+      click
       @click="activeSlide = 2"
     />
 
@@ -63,6 +72,10 @@ const activeSlide = ref(1)
       :selected="activeSlide === 3"
       snap="start"
       image="https://example.com/banner-3.jpg"
+      tag="button"
+      type="button"
+      role="button"
+      click
       @click="activeSlide = 3"
     />
   </div>

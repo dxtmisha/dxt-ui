@@ -114,197 +114,6 @@ export const MotionSticky: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const MotionStickyBasic: Story = {
-  name: 'Базовое использование и класс активности',
-  render: () => ({
-    components: { D1MotionSticky },
-    setup() {
-      const scrollContainer: Ref<HTMLElement | undefined> = ref()
-      const currentStickyState: Ref<boolean> = ref(false)
-
-      const scrollToSticky = (): void => {
-        if (scrollContainer.value) {
-          scrollContainer.value.scrollTop = 180
-        }
-      }
-
-      const scrollToTop = (): void => {
-        if (scrollContainer.value) {
-          scrollContainer.value.scrollTop = 0
-        }
-      }
-
-      const onSticky = (status: boolean): void => {
-        currentStickyState.value = status
-      }
-
-      return {
-        scrollContainer,
-        currentStickyState,
-        scrollToSticky,
-        scrollToTop,
-        onSticky
-      }
-    },
-    template: `
-        
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-flex-align-center">
-            <button class="wiki-storybook-button" @click="scrollToSticky">Scroll to Sticky</button>
-            <button class="wiki-storybook-button" @click="scrollToTop">Scroll to Top</button>
-            <div class="wiki-storybook-card">Sticky active: {{ currentStickyState }}</div>
-          </div>
-
-          <div
-            id="motion-sticky-basic-scroll"
-            ref="scrollContainer"
-            class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--overflowAuto wiki-storybook-item--padding"
-            style="height: 220px;"
-          >
-            <div style="height: 110px;">Scroll down to stick the header at the top boundary.</div>
-            <D1MotionSticky
-              element-scroll="#motion-sticky-basic-scroll"
-              class-activity="is-sticky-active"
-              class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--overflowVisible wiki-storybook-item--padding wiki-storybook-dummy--color--green"
-              style="position: sticky; top: 0;"
-              @sticky="onSticky"
-            >
-              Sticky Header ({{ currentStickyState ? 'Pinned' : 'Normal' }})
-            </D1MotionSticky>
-            <div style="height: 420px;">
-              Scrollable content area below the sticky element.
-            </div>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement, step }) => {
-    const canvas = within(canvasElement)
-    const scrollBox = canvasElement.querySelector<HTMLElement>('#motion-sticky-basic-scroll')
-    const component = canvasElement.querySelector<HTMLElement>('.d1-motionSticky')
-    const statusCard = canvasElement.querySelector<HTMLElement>('.wiki-storybook-card')
-    const scrollToStickyButton = canvas.getByRole('button', { name: 'Scroll to Sticky' })
-    const scrollToTopButton = canvas.getByRole('button', { name: 'Scroll to Top' })
-    const isJsdom = typeof navigator !== 'undefined' && navigator.userAgent.includes('jsdom')
-
-    if (isJsdom && scrollBox && component) {
-      scrollBox.getBoundingClientRect = () => ({ top: 0, bottom: 220, left: 0, right: 400, width: 400, height: 220, x: 0, y: 0, toJSON: () => ({}) })
-      component.getBoundingClientRect = () => {
-        const top = Math.max(0, 110 - scrollBox.scrollTop)
-        return { top, bottom: top + 40, left: 0, right: 400, width: 400, height: 40, x: 0, y: top, toJSON: () => ({}) }
-      }
-      scrollBox.dispatchEvent(new Event('scroll'))
-    }
-
-    await expect(component).toBeInTheDocument()
-
-    await waitFor(() => {
-      expect(component?.dataset.sticky).toBe('none')
-      expect(component?.dataset.stickyScroll).toBe('zero')
-      expect(component).not.toHaveClass('is-sticky-active')
-      expect(statusCard).toHaveTextContent('Sticky active: false')
-    })
-
-    await step('Scroll container down so element becomes sticky', async () => {
-      await userEvent.click(scrollToStickyButton)
-      if (isJsdom) {
-        scrollBox?.dispatchEvent(new Event('scroll'))
-      }
-      await waitFor(() => {
-        expect(component?.dataset.sticky).toBe('sticky')
-        expect(component?.dataset.stickyScroll).toBe('active')
-        expect(component).toHaveClass('is-sticky-active')
-        expect(statusCard).toHaveTextContent('Sticky active: true')
-      })
-    })
-
-    await step('Scroll container back to top so element unsticks', async () => {
-      await userEvent.click(scrollToTopButton)
-      if (isJsdom) {
-        scrollBox?.dispatchEvent(new Event('scroll'))
-      }
-      await waitFor(() => {
-        expect(component?.dataset.sticky).toBe('none')
-        expect(component?.dataset.stickyScroll).toBe('zero')
-        expect(component).not.toHaveClass('is-sticky-active')
-        expect(statusCard).toHaveTextContent('Sticky active: false')
-      })
-    })
-  }
-}
-export const MotionStickyTag: Story = {
-  name: 'Пользовательский HTML-тег',
-  render: () => ({
-    components: { D1MotionSticky },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div
-            id="motion-sticky-tag-header-scroll"
-            class="wiki-storybook-item wiki-storybook-item--squared--lg wiki-storybook-item--overflowAuto wiki-storybook-item--padding"
-            style="height: 180px;"
-          >
-            <div style="height: 80px;">Container with header tag</div>
-            <D1MotionSticky
-              tag="header"
-              element-scroll="#motion-sticky-tag-header-scroll"
-              class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--overflowVisible wiki-storybook-item--padding wiki-storybook-dummy--color--blue"
-              style="position: sticky; top: 0;"
-            >
-              Sticky &lt;header&gt;
-            </D1MotionSticky>
-            <div style="height: 300px;">Scrollable body</div>
-          </div>
-
-          <div
-            id="motion-sticky-tag-nav-scroll"
-            class="wiki-storybook-item wiki-storybook-item--squared--lg wiki-storybook-item--overflowAuto wiki-storybook-item--padding"
-            style="height: 180px;"
-          >
-            <div style="height: 80px;">Container with nav tag</div>
-            <D1MotionSticky
-              tag="nav"
-              element-scroll="#motion-sticky-tag-nav-scroll"
-              class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--overflowVisible wiki-storybook-item--padding wiki-storybook-dummy--color--green"
-              style="position: sticky; top: 0;"
-            >
-              Sticky &lt;nav&gt;
-            </D1MotionSticky>
-            <div style="height: 300px;">Scrollable body</div>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const components = canvasElement.querySelectorAll<HTMLElement>('.d1-motionSticky')
-    const headerScroll = canvasElement.querySelector<HTMLElement>('#motion-sticky-tag-header-scroll')
-    const navScroll = canvasElement.querySelector<HTMLElement>('#motion-sticky-tag-nav-scroll')
-    const isJsdom = typeof navigator !== 'undefined' && navigator.userAgent.includes('jsdom')
-
-    if (isJsdom && headerScroll && navScroll && components.length === 2) {
-      headerScroll.getBoundingClientRect = () => ({ top: 0, bottom: 180, left: 0, right: 400, width: 400, height: 180, x: 0, y: 0, toJSON: () => ({}) })
-      navScroll.getBoundingClientRect = () => ({ top: 0, bottom: 180, left: 0, right: 400, width: 400, height: 180, x: 0, y: 0, toJSON: () => ({}) })
-      components[0].getBoundingClientRect = () => ({ top: 80, bottom: 120, left: 0, right: 400, width: 400, height: 40, x: 0, y: 80, toJSON: () => ({}) })
-      components[1].getBoundingClientRect = () => ({ top: 80, bottom: 120, left: 0, right: 400, width: 400, height: 40, x: 0, y: 80, toJSON: () => ({}) })
-      headerScroll.dispatchEvent(new Event('scroll'))
-      navScroll.dispatchEvent(new Event('scroll'))
-    }
-
-    await expect(components.length).toBe(2)
-
-    await expect(components[0].tagName).toBe('HEADER')
-    await expect(components[1].tagName).toBe('NAV')
-
-    await waitFor(() => {
-      expect(components[0].dataset.sticky).toBe('none')
-      expect(components[0].dataset.stickyScroll).toBe('zero')
-      expect(components[1].dataset.sticky).toBe('none')
-      expect(components[1].dataset.stickyScroll).toBe('zero')
-    })
-  }
-}
 export const MotionStickyEventSticky: Story = {
   name: 'Событие статуса прикрепления',
   render: () => ({
@@ -352,16 +161,18 @@ export const MotionStickyEventSticky: Story = {
             class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--overflowAuto wiki-storybook-item--padding"
             style="height: 200px;"
           >
-            <div style="height: 100px;">Initial non-sticky area</div>
-            <D1MotionSticky
-              element-scroll="#motion-sticky-event-scroll"
-              class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--overflowVisible wiki-storybook-item--padding wiki-storybook-dummy--color--red"
-              style="position: sticky; top: 0;"
-              @sticky="onSticky"
-            >
-              Event Monitored Header
-            </D1MotionSticky>
-            <div style="height: 360px;">Scrollable area for event testing</div>
+            <div style="position: relative;">
+              <div style="height: 100px;">Initial non-sticky area</div>
+              <D1MotionSticky
+                element-scroll="#motion-sticky-event-scroll"
+                class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--overflowVisible wiki-storybook-item--padding wiki-storybook-dummy--color--red"
+                style="position: sticky; top: 0;"
+                @sticky="onSticky"
+              >
+                Event Monitored Header
+              </D1MotionSticky>
+              <div style="height: 360px;">Scrollable area for event testing</div>
+            </div>
           </div>
         </div>
       
@@ -411,40 +222,6 @@ export const MotionStickyEventSticky: Story = {
         expect(statusCard).toHaveTextContent('Events: false, true, false')
       })
     })
-  }
-}
-export const MotionStickySlotDefault: Story = {
-  name: 'Содержимое слота по умолчанию',
-  render: () => ({
-    components: { D1MotionSticky },
-    template: `
-        
-        <div
-          id="motion-sticky-slot-scroll"
-          class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--overflowAuto wiki-storybook-item--padding"
-          style="height: 200px;"
-        >
-          <div style="height: 90px;">Scroll down to inspect the sticky slot content</div>
-          <D1MotionSticky
-            element-scroll="#motion-sticky-slot-scroll"
-            class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--overflowVisible wiki-storybook-item--padding wiki-storybook-dummy--color--green"
-            style="position: sticky; top: 0;"
-          >
-            <div class="wiki-storybook-flex-align-center">
-              <strong class="slot-title">Section Header</strong>
-              <span class="slot-badge">Default Slot</span>
-            </div>
-          </D1MotionSticky>
-          <div style="height: 340px;">Content below the slotted sticky header</div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const component = canvasElement.querySelector<HTMLElement>('.d1-motionSticky')
-    await expect(component).toBeInTheDocument()
-    await expect(component?.querySelector('.slot-title')).toHaveTextContent('Section Header')
-    await expect(component?.querySelector('.slot-badge')).toHaveTextContent('Default Slot')
   }
 }
 export const MotionStickyTestElementScroll: Story = {

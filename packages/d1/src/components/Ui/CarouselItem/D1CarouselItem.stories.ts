@@ -8,7 +8,7 @@ import D1Skeleton from '../Skeleton/D1Skeleton.vue'
 import { ref } from 'vue'
 import { image1 } from '@dxtmisha/wiki/media'
 import type { CarouselItemExpose } from '@dxtmisha/constructor/CarouselItem'
-import { expect, userEvent } from 'storybook/test'
+import { expect, within, userEvent } from 'storybook/test'
 // :story-import [!] System label / Системная метка
 
 const meta = {
@@ -146,6 +146,8 @@ export const CarouselItemTestEventsAndExpose: Story = {
     components: { D1CarouselItem },
     setup() {
       const itemRef = ref<CarouselItemExpose>()
+      const eventsEnabled = ref(false)
+      const clickCount = ref(0)
       const clickedValue = ref<unknown>('none')
       const exposeResult = ref<string>('')
       const onClickLite = (payload: { value?: unknown }) => {
@@ -155,9 +157,14 @@ export const CarouselItemTestEventsAndExpose: Story = {
         if (!itemRef.value) {
           return
         }
-        exposeResult.value = String(itemRef.value.isSelected()) + ':' + String(itemRef.value.getSlide()) + ':' + String(itemRef.value.getValue?.())
+        exposeResult.value = JSON.stringify({
+          selected: itemRef.value.isSelected(),
+          slide: itemRef.value.getSlide(),
+          value: itemRef.value.getValue?.(),
+          detail: itemRef.value.getDetail?.()
+        })
       }
-      return { itemRef, clickedValue, exposeResult, onClickLite, readExpose }
+      return { itemRef, eventsEnabled, clickCount, clickedValue, exposeResult, onClickLite, readExpose }
     },
     template: `
         
@@ -169,14 +176,19 @@ export const CarouselItemTestEventsAndExpose: Story = {
               :slide="3"
               :total="6"
               selected
+              :click="eventsEnabled"
+              tabindex="0"
               value="slide-three"
               :detail="{ source: 'test' }"
+              @click="clickCount++"
               @click-lite="onClickLite"
             >
               <span>Clickable slide</span>
             </D1CarouselItem>
           </div>
+          <button data-testid="ci-enable-events" class="wiki-storybook-button" @click="eventsEnabled = true">Enable events</button>
           <button data-testid="ci-read-expose" class="wiki-storybook-button" @click="readExpose">Read Expose</button>
+          <output data-testid="ci-click-count">{{ clickCount }}</output>
           <output data-testid="ci-clicked-value">{{ String(clickedValue) }}</output>
           <output data-testid="ci-expose-result">{{ exposeResult }}</output>
         </div>
@@ -184,16 +196,64 @@ export const CarouselItemTestEventsAndExpose: Story = {
     `
   }),
   play: async ({ canvasElement }) => {
-    const slideElement = canvasElement.querySelector('[data-testid="ci-events"]')
-    const exposeButton = canvasElement.querySelector('[data-testid="ci-read-expose"]')
-    if (slideElement) {
-      await userEvent.click(slideElement)
-    }
-    if (exposeButton) {
-      await userEvent.click(exposeButton)
-    }
-    await expect(canvasElement.querySelector('[data-testid="ci-clicked-value"]')).toHaveTextContent('slide-three')
-    await expect(canvasElement.querySelector('[data-testid="ci-expose-result"]')).toHaveTextContent('true:3:slide-three')
+    const canvas = within(canvasElement)
+    const slideElement = canvas.getByTestId('ci-events')
+    await userEvent.click(slideElement)
+    await expect(canvas.getByTestId('ci-click-count')).toHaveTextContent('0')
+    await expect(canvas.getByTestId('ci-clicked-value')).toHaveTextContent('none')
+    await userEvent.click(canvas.getByRole('button', { name: 'Enable events' }))
+    await userEvent.click(slideElement)
+    await userEvent.keyboard('{Enter}')
+    await expect(canvas.getByTestId('ci-click-count')).toHaveTextContent('2')
+    await expect(canvas.getByTestId('ci-clicked-value')).toHaveTextContent('slide-three')
+    await userEvent.click(canvas.getByRole('button', { name: 'Read Expose' }))
+    await expect(canvas.getByTestId('ci-expose-result')).toHaveTextContent('{"selected":true,"slide":3,"value":"slide-three","detail":{"source":"test"}}')
+  }
+}
+export const CarouselItemTestLinksAndVisibility: Story = {
+  name: 'Тест: Нативные ссылки и видимость',
+  render: () => ({
+    components: { D1CarouselItem },
+    setup() {
+      const selected = ref(false)
+      return { selected }
+    },
+    template: `
+        <div class="wiki-storybook-flex-column">
+          <D1CarouselItem href="#carousel-details" aria-label="Carousel details" :index="2">
+            <span>Read details</span>
+          </D1CarouselItem>
+          <D1CarouselItem tag="a" data-testid="ci-anchor-placeholder">Pending destination</D1CarouselItem>
+          <D1CarouselItem :selected="selected" hide-unselected tabindex="0" data-testid="ci-hidden-slide">
+            <button type="button">Slide action</button>
+          </D1CarouselItem>
+          <button type="button" @click="selected = !selected">Toggle selection</button>
+        </div>
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const link = canvas.getByRole('link', { name: 'Carousel details' })
+    await expect(link).toHaveAttribute('href', '#carousel-details')
+    await expect(link).not.toHaveAttribute('role')
+    await expect(link).not.toHaveAttribute('aria-roledescription')
+
+    const placeholder = canvas.getByTestId('ci-anchor-placeholder')
+    await expect(placeholder.tagName).toBe('A')
+    await expect(placeholder).not.toHaveAttribute('href')
+    await expect(placeholder).not.toHaveAttribute('role')
+    await expect(placeholder).not.toHaveAttribute('aria-roledescription')
+
+    const slideElement = canvas.getByTestId('ci-hidden-slide')
+    const toggle = canvas.getByRole('button', { name: 'Toggle selection' })
+    await expect(slideElement).toHaveAttribute('aria-hidden', 'true')
+    await expect(slideElement).toHaveAttribute('inert')
+    await expect(slideElement).toHaveAttribute('tabindex', '-1')
+    await userEvent.click(toggle)
+    await expect(slideElement).not.toHaveAttribute('aria-hidden')
+    await expect(slideElement).not.toHaveAttribute('inert')
+    await expect(slideElement).toHaveAttribute('tabindex', '0')
+    await expect(canvas.getByRole('button', { name: 'Slide action' })).toBeInTheDocument()
   }
 }
 // :story-items [!] System label / Системная метка

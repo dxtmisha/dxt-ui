@@ -270,10 +270,10 @@ await step('Deactivate skeletons and verify immediate vs delayed hiding', async 
       `
     },
     {
-      id: 'SkeletonSlot',
+      id: 'SkeletonTestSlot',
       name: {
-        en: 'Scoped slot classes',
-        ru: 'Классы scoped-слота'
+        en: 'Test: Scoped slot classes',
+        ru: 'Тест: Классы scoped-слота'
       },
       template: `
         <div class="wiki-storybook-group">
@@ -517,10 +517,10 @@ await step('Restore initial state', async () => {
       `
     },
     {
-      id: 'SkeletonExpose',
+      id: 'SkeletonTestExpose',
       name: {
-        en: 'Exposed isActive method and delay transitions',
-        ru: 'Метод isActive и переходы с задержкой'
+        en: 'Test: Exposed isActive method and delay transitions',
+        ru: 'Тест: Метод isActive и переходы с задержкой'
       },
       setup: `
       const skeletonRef = ref<{ isActive: () => boolean }>()
@@ -676,11 +676,9 @@ await step('Remount and allow the new instance to become visible', async () => {
     `,
     expose: `
 <StorybookDescriptions componentName={'Skeleton'} type={'expose.isActive'}/>
-<Canvas of={Component.SkeletonExpose}/>
     `,
     slots: `
 <StorybookDescriptions componentName={'Slot'} type={'default'}/>
-<Canvas of={Component.SkeletonSlot}/>
     `
   },
   ai: {

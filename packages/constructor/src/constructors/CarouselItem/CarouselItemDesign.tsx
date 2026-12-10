@@ -125,7 +125,7 @@ export class CarouselItemDesign<
     this.initSlot('default', children, this.item.slotData)
 
     return h(
-      this.item.tag,
+      this.item.i('data').tag,
       mergeProps(
         this.getAttrs(),
         this.item.binds,

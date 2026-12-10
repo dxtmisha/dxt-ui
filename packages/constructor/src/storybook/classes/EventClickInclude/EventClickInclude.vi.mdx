@@ -9,7 +9,7 @@ Lớp `EventClickInclude` là **lớp tiện ích tích hợp (Inclusion Class)*
 ## Các tính năng chính
 
 - **Ràng buộc phần tử thống nhất** — getter `binds` gộp `href`, `onClick` và `onKeydown` thành một đối tượng duy nhất sẵn sàng gắn lên phần tử gốc.
-- **Tích hợp Router và liên kết** — getter `href` chuyển đổi đối tượng `RouteLocationRaw` có tên (`to` chứa `name`) qua `RouterItemRef.rawToHref(to)` hoặc quay về `props.href`; `onClick` gọi `RouterItemRef.push(to)` khi khả dụng và thực thi `event.preventDefault()`.
+- **Tích hợp Router và liên kết** — getter `href` dùng Vue Router để phân giải chuỗi đích không rỗng và tuyến đường có tên. Với `to` dạng chuỗi, getter dùng `props.href` khi không có router. Khi nhấp, `RouterItemRef.push(to)` thực hiện điều hướng và trình xử lý gọi `event.preventDefault()`.
 - **Bảo vệ thẻ liên kết lồng nhau** — `isTargetHref` phát hiện thao tác nhấp hoặc nhấn phím trên phần tử `<a>` có `href` trùng với `props.href` (khi không có `props.to`) để trình duyệt tự điều hướng mà không phát trùng sự kiện.
 - **Nhận biết trạng thái khả dụng và chỉ đọc** — đánh giá lười hàm gọi lại `enabled` (`EnabledInclude`) ở mỗi tương tác, chặn phần tử bị vô hiệu hóa (`preventDefault()`) nhưng vẫn cho phép nhấp vào `icon-trailing` ở chế độ `readonly` (`!isDisabled` và `!isEnabled`).
 - **Trích xuất giá trị và loại mục tiêu** — đọc `data-event-type` từ phần tử cha gần nhất (mặc định `'click'`) và bảo toàn các giá trị falsy (`0`, `false`, `''`) nhờ toán tử `??` (`props.value ?? props.index`).
@@ -45,7 +45,7 @@ const eventClick = new EventClickInclude(
 
 - `get binds(): ConstrHrefProps & { onClick: (event: MouseEvent, options?: EventClickValue) => void; onKeydown: (event: KeyboardEvent, options?: EventClickValue) => void }` — Trả về `{ ...this.href, onClick: this.onClick, onKeydown: this.onKeydown }` để gắn vào phần tử gốc.
 - `get expose(): EventClickExpose` — Trả về `{ getValue: () => this.getValue(), getDetail: () => this.props?.detail }` để tích hợp với `defineExpose`.
-- `get href(): ConstrHrefProps` — Trả về `RouterItemRef.rawToHref(to)` khi `props.to` là đối tượng có thuộc tính `name`, ngược lại trả về `{ href: this.props?.href }`.
+- `get href(): ConstrHrefProps` — Phân giải `to` dạng chuỗi với `router.resolve(to).href` hoặc dùng `props.href` khi không có router. Trả về `RouterItemRef.rawToHref(to)` cho đối tượng tuyến đường có tên và `{ href: this.props?.href }` cho các đầu vào khác.
 
 ### Trình xử lý sự kiện
 

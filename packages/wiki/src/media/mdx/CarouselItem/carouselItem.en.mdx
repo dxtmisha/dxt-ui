@@ -9,10 +9,11 @@ The component encapsulates layout positioning, image cropping and scaling, skele
 - Scroll snap alignment modes via `snap`: `start`, `center`, `end`, and `none`
 - Integrated media presentation with image cropping, scaling, and positioning (`image`, `coordinator`, `x`, `y`, `size`)
 - Active slide state management with `selected`
-- Full WAI-ARIA Carousel Pattern compliance: automated `role="group"`, `roledescription="slide"`, `aria-label`, and `aria-hidden` attributes
+- A non-anchor slide defaults to `role="group"` and `aria-roledescription="slide"`. Anchors use native semantics. Set `role` to override the default and `aria-label` to override the label derived from `slide` and `total`.
+- With `hideUnselected`, unselected slides receive `aria-hidden="true"`, `inert` and `tabindex="-1"`. This removes the slide and its descendants from sequential keyboard focus. Other slides use the browser's normal Tab order.
 - Slide indexing and total slides count for screen reader accessibility (`slide`, `total`)
 - Built-in skeleton loading support (`isSkeleton`)
-- Interactive click handling and navigation routing (`href`, `to`)
+- Set `click` to enable the standard click and Enter handlers, including router navigation via a string or named-route object in `to`. It defaults to `false`. An `href` retains native link behavior when the handlers are off. Event payloads use `value` or fall back to `index`, and include `detail` when supplied.
 - Customizable container HTML tag (`tag`: defaults to `a` when `to`/`href` is provided, or `div`)
 - Scoped default slot with reactive `{ selected, slide }` parameters
 
@@ -39,12 +40,16 @@ const activeSlide = ref(1)
       :selected="activeSlide === 1"
       snap="start"
       image="https://example.com/banner-1.jpg"
+      tag="button"
+      type="button"
+      role="button"
+      click
       @click="activeSlide = 1"
     >
       <template #default="{ selected, slide }">
-        <div class="slide-caption">
+        <span class="slide-caption">
           Slide {{ slide }} — Active: {{ selected }}
-        </div>
+        </span>
       </template>
     </CarouselItem>
 
@@ -54,6 +59,10 @@ const activeSlide = ref(1)
       :selected="activeSlide === 2"
       snap="start"
       image="https://example.com/banner-2.jpg"
+      tag="button"
+      type="button"
+      role="button"
+      click
       @click="activeSlide = 2"
     />
 
@@ -63,6 +72,10 @@ const activeSlide = ref(1)
       :selected="activeSlide === 3"
       snap="start"
       image="https://example.com/banner-3.jpg"
+      tag="button"
+      type="button"
+      role="button"
+      click
       @click="activeSlide = 3"
     />
   </div>

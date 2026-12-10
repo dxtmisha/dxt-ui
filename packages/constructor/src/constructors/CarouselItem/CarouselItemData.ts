@@ -24,58 +24,67 @@ export class CarouselItemData {
   ) {}
 
   /**
-   * Returns the ARIA attribute dictionary according to WAI-ARIA Carousel Pattern.
+   * Returns the slide's role, accessible label, and optional hidden state.
    *
-   * Возвращает словарь ARIA-атрибутов в соответствии с шаблоном WAI-ARIA Carousel.
+   * Возвращает роль, доступную метку и признак скрытого слайда.
    * @returns ARIA attribute dictionary / словарь ARIA-атрибутов
    */
   get aria(): AriaList {
-    const isSelected = this.isSelected()
-
-    return {
-      ...AriaStaticInclude.role(this.role),
-      ...AriaStaticInclude.roledescription('slide'),
-      ...AriaStaticInclude.label(this.label),
-      ...AriaStaticInclude.hidden(!isSelected)
+    const role = this.role
+    const aria: AriaList = {
+      ...AriaStaticInclude.role(role),
+      ...AriaStaticInclude.label(this.label)
     }
+
+    if (role && role !== 'link') {
+      Object.assign(aria, AriaStaticInclude.roledescription('slide'))
+    }
+
+    if (this.isHidden()) {
+      Object.assign(aria, AriaStaticInclude.hidden())
+    }
+
+    return aria
   }
 
   /**
-   * Generates or retrieves the accessible label for the slide.
+   * Uses the explicit label or falls back to the slide identifier and total, treating blank strings as absent.
    *
-   * Генерирует или получает метку доступности для слайда.
+   * Использует явную метку либо номер слайда и общее число слайдов, пропуская строки из пробелов.
    * @returns label string or undefined / строка метки или undefined
    */
   get label(): string | undefined {
-    if (this.props.ariaLabel) {
-      return this.props.ariaLabel
+    const { ariaLabel, slide, total } = this.props
+
+    if (ariaLabel?.trim()) {
+      return ariaLabel
     }
 
-    if (
-      !isNull(this.props.slide)
-      && this.props.slide !== ''
-    ) {
-      if (
-        !isNull(this.props.total)
-        && this.props.total !== ''
-      ) {
-        return `${this.props.slide} / ${this.props.total}`
-      }
-
-      return String(this.props.slide)
+    if (isNull(slide) || String(slide).trim() === '') {
+      return undefined
     }
 
-    return undefined
+    return !isNull(total) && String(total).trim() !== ''
+      ? `${slide} / ${total}`
+      : String(slide)
   }
 
   /**
-   * Returns the ARIA role of the slide container.
+   * Returns the explicit or default ARIA role, leaving anchors with native semantics by default.
    *
-   * Возвращает ARIA-роль контейнера слайда.
-   * @returns role string / строка роли
+   * Возвращает явную роль или роль по умолчанию, сохраняя нативную семантику тега a.
+   * @returns role string or undefined / строка роли или undefined
    */
-  get role(): RoleType {
-    return this.props.role || 'group'
+  get role(): RoleType | undefined {
+    if (this.props.role) {
+      return this.props.role
+    }
+
+    if (this.tag === 'a') {
+      return undefined
+    }
+
+    return 'group'
   }
 
   /**
@@ -86,6 +95,37 @@ export class CarouselItemData {
    */
   get slide(): number | string | undefined {
     return this.props.slide
+  }
+
+  /**
+   * Resolves the HTML tag for the container.
+   *
+   * Определяет HTML-тег для контейнера.
+   * @returns HTML tag name / имя HTML-тега
+   */
+  get tag(): string {
+    if (this.props.tag) {
+      return this.props.tag
+    }
+
+    if (
+      this.props.to
+      || this.props.href
+    ) {
+      return 'a'
+    }
+
+    return 'div'
+  }
+
+  /**
+   * Checks whether the unselected slide is configured to be hidden.
+   *
+   * Проверяет, нужно ли скрыть невыбранный слайд.
+   * @returns true if the slide is hidden / true, если слайд скрыт
+   */
+  isHidden(): boolean {
+    return Boolean(this.props.hideUnselected && !this.isSelected())
   }
 
   /**

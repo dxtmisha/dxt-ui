@@ -1,8 +1,7 @@
 @use "@dxtmisha/styles/properties" as ui;
 
 @mixin mixinList {
-  min-width: 0;
-  max-width: 100%;
+  @include ui.fluid;
 
   &__filterInput {
     position: sticky;

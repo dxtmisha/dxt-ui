@@ -277,8 +277,8 @@ export const SkeletonDelays: Story = {
     })
   }
 }
-export const SkeletonSlot: Story = {
-  name: 'Классы scoped-слота',
+export const SkeletonTestSlot: Story = {
+  name: 'Тест: Классы scoped-слота',
   render: () => ({
     components: { D1Skeleton },
     template: `
@@ -525,8 +525,8 @@ export const SkeletonTestProviderAndChildren: Story = {
     })
   }
 }
-export const SkeletonExpose: Story = {
-  name: 'Метод isActive и переходы с задержкой',
+export const SkeletonTestExpose: Story = {
+  name: 'Тест: Метод isActive и переходы с задержкой',
   render: () => ({
     components: { D1Skeleton },
     setup() {
