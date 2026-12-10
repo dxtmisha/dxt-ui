@@ -13,6 +13,23 @@ afterEach(() => {
   mountedCleanups.splice(0).reverse().forEach(unmount => unmount())
 })
 
+/**
+ * Exposes counter initialization for isolated tests.
+ *
+ * Открывает состояние инициализации счётчика для изолированных тестов.
+ */
+class InspectableFieldMessageInclude extends FieldMessageInclude {
+  /**
+   * Checks whether counter properties are being forwarded through a helper.
+   *
+   * Проверяет, создан ли помощник для передачи свойств счётчика.
+   * @returns whether the helper exists / создан ли помощник
+   */
+  hasCounterHelper(): boolean {
+    return this.fieldCounterItem !== undefined
+  }
+}
+
 describe('FieldMessageInclude (isolated class)', () => {
   describe('Standard functional requirements (Happy path)', () => {
     it('should compute id from active helper, validation, and counter parts', () => {
@@ -135,6 +152,55 @@ describe('FieldMessageInclude (isolated class)', () => {
   })
 
   describe('Fallback IDs and component rendering', () => {
+    it('should expose ids from the effective message and counter attributes', () => {
+      const props = reactive<FieldMessagePropsInclude>({
+        disabled: true,
+        fieldMessageAttrs: {
+          forceShow: true,
+          counterShow: true,
+          counter: 0,
+          counterId: 'counter-from-attrs',
+          class: 'custom-message'
+        }
+      })
+      const include = new FieldMessageInclude(
+        props,
+        new DesignName('d1.field'),
+        undefined,
+        { helperMessage: '0', helperId: 'helper-from-extra' }
+      )
+
+      expect(include.id).toBe('helper-from-extra counter-from-attrs')
+      expect(include.binds.value.class).toBe('custom-message d1-field__fieldMessage')
+
+      props.forceShowMessage = false
+      expect(include.id).toBe('')
+
+      props.disabled = false
+      expect(include.id).toBe('helper-from-extra counter-from-attrs')
+    })
+
+    it('should defer initializing the counter helper until counter props are forwarded', () => {
+      const showCounter = ref(false)
+      const include = new InspectableFieldMessageInclude(
+        { helperMessage: 'Hint', counterShow: true, counter: 0 },
+        new DesignName('d1.field'),
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        showCounter
+      )
+
+      expect(include.id).toBe(include.helperId)
+      expect(include.hasCounterHelper()).toBe(false)
+
+      showCounter.value = true
+      expect(include.binds.value.counter).toBe(0)
+      expect(include.id).toBe(`${include.helperId} ${include.counterId}`)
+      expect(include.hasCounterHelper()).toBe(true)
+    })
+
     it('should fall back to fieldMessageAttrs IDs and default IDs when direct props are omitted', () => {
       const includeWithAttrs = new FieldMessageInclude(
         {

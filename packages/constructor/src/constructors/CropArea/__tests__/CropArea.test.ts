@@ -184,6 +184,41 @@ describe('CropArea (integrated component)', () => {
       expect(document.body.classList.contains('d1-cropArea__blockSelection')).toBe(false)
     })
 
+    it('should cancel an active drag when readonly is enabled', async () => {
+      const { getRoot, mockRect, props, emits, exposed } = mountCropArea({
+        value: [10, 10, 10, 10]
+      })
+
+      mockRect(200, 200)
+      const handle = getRoot()!.querySelector('[data-value="top"]')!
+      handle.dispatchEvent(new MouseEvent('mousedown', {
+        bubbles: true,
+        cancelable: true,
+        clientY: 50,
+        buttons: 1
+      }))
+      window.dispatchEvent(new MouseEvent('mousemove', { clientY: 70, buttons: 1 }))
+      expect(exposed.get()).toEqual([20, 10, 10, 10])
+      expect(document.body.classList.contains('d1-cropArea__blockSelection')).toBe(true)
+      emits.mockClear()
+
+      props.readonly = true
+      await nextTick()
+      expect(getRoot()).toBeNull()
+      expect(document.body.classList.contains('d1-cropArea__blockSelection')).toBe(false)
+
+      window.dispatchEvent(new MouseEvent('mousemove', { clientY: 90, buttons: 1 }))
+      expect(exposed.get()).toEqual([20, 10, 10, 10])
+      expect(emits).not.toHaveBeenCalled()
+
+      props.readonly = false
+      await nextTick()
+
+      window.dispatchEvent(new MouseEvent('mousemove', { clientY: 100, buttons: 1 }))
+      expect(exposed.get()).toEqual([20, 10, 10, 10])
+      expect(emits).not.toHaveBeenCalled()
+    })
+
     it('should move and resize via keyboard arrows and ignore IME composition', () => {
       const { getRoot, emits, exposed } = mountCropArea({
         value: [10, 10, 10, 10],

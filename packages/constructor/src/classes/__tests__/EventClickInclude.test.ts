@@ -49,7 +49,10 @@ describe('EventClickInclude', () => {
       expect(RouterItemRef.rawToHref).not.toHaveBeenCalled()
     })
 
-    it('should resolve a string route with the router base, query, and hash', () => {
+    it.each([
+      '/profile?tab=activity#recent',
+      { path: '/profile', query: { tab: 'activity' }, hash: '#recent' }
+    ])('should resolve %j with the router base, query, and hash', (to) => {
       const router = createRouter({
         history: createMemoryHistory('/app/'),
         routes: [{ path: '/profile', component: {} }]
@@ -57,7 +60,7 @@ describe('EventClickInclude', () => {
       vi.mocked(RouterItemRef.get).mockReturnValueOnce(router)
 
       const include = new EventClickInclude({
-        to: '/profile?tab=activity#recent',
+        to,
         href: '/fallback'
       })
 

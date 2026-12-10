@@ -12,12 +12,40 @@ describe('ImageCropImage', () => {
     vi.restoreAllMocks()
   })
 
-  it('should initialize with empty styles and non-loading state', () => {
+  it('should initialize with empty styles and loading state while image is set', () => {
     const props = reactive<ImageCropProps>({ image: 'photo.jpg' })
     const cropImage = new ImageCropImage(props, new DesignName('d1.imageCrop'))
 
     expect(cropImage.styles).toEqual({})
+    expect(cropImage.isLoading()).toBe(true)
+  })
+
+  it('should not be loading when image is empty or omitted', () => {
+    expect(new ImageCropImage(reactive<ImageCropProps>({}), new DesignName('d1.imageCrop')).isLoading()).toBe(false)
+    expect(new ImageCropImage(reactive<ImageCropProps>({ image: '' }), new DesignName('d1.imageCrop')).isLoading()).toBe(false)
+  })
+
+  it('should stop loading on load and restart loading when image changes', async () => {
+    const props = reactive<ImageCropProps>({ image: 'first.jpg' })
+    const scope = effectScope()
+    let cropImage!: ImageCropImage
+
+    scope.run(() => {
+      cropImage = new ImageCropImage(props, new DesignName('d1.imageCrop'))
+      cropImage.onMounted()
+    })
+
+    cropImage.onLoad({ type: undefined, image: { width: 10, height: 10, image: {} as HTMLImageElement, src: 'first.jpg' } })
     expect(cropImage.isLoading()).toBe(false)
+
+    props.image = 'second.jpg'
+    await nextTick()
+    expect(cropImage.isLoading()).toBe(true)
+
+    props.image = ''
+    await nextTick()
+    expect(cropImage.isLoading()).toBe(false)
+    scope.stop()
   })
 
   it('should calculate aspect ratio styles and emit load for valid image dimensions', () => {

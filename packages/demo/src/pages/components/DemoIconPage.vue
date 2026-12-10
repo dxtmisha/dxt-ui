@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Icons, isDomRuntime, isObjectNotArray } from '@dxtmisha/functional'
+import { image1 as demoImage1, image2 as demoImage2 } from '@dxtmisha/wiki/media'
 import { UsSvg, VnSvg } from '@dxtmisha/media/flags'
 import type { IconExpose } from '@dxtmisha/constructor/Icon'
 import type { ImageEventData, ImageProps } from '@dxtmisha/constructor/Image'
@@ -10,11 +11,6 @@ import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
 import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
-
-/** Sample image URL 1 for icon media testing / Тестовый URL изображения 1 для проверки медиа-иконки */
-const demoImage1 = 'https://picsum.photos/200/200?random=11'
-/** Sample image URL 2 for active icon media testing / Тестовый URL изображения 2 для проверки активной медиа-иконки */
-const demoImage2 = 'https://picsum.photos/200/200?random=12'
 
 /** Inline SVG markup for binary, File, and registered icon demonstrations / SVG-разметка для демонстрации бинарных данных, File и зарегистрированных иконок */
 const svgMarkup = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><path fill-rule="evenodd" clip-rule="evenodd" d="M24 0H96C109.255 0 120 10.7452 120 24V96C120 109.255 109.255 120 96 120H24C10.7452 120 0 109.255 0 96V24C0 10.7452 10.7452 0 24 0ZM60 92C77.6731 92 92 77.6731 92 60C92 42.3269 77.6731 28 60 28C42.3269 28 28 42.3269 28 60C28 77.6731 42.3269 92 60 92Z" fill="#00897B"/></svg>'
@@ -477,6 +473,7 @@ const handleIconLoad = (event: ImageEventData): void => {
             size="2xl"
             overlay
             href="https://example.com"
+            role="link"
             aria-label="External link"
           />
           <D1Icon
@@ -486,6 +483,7 @@ const handleIconLoad = (event: ImageEventData): void => {
             size="2xl"
             overlay
             href="https://example.com"
+            role="link"
             aria-label="Disabled external link"
           />
           <D1Icon
@@ -494,6 +492,7 @@ const handleIconLoad = (event: ImageEventData): void => {
             size="2xl"
             overlay
             to="/"
+            role="link"
             aria-label="Router link home"
           />
           <D1Icon
@@ -501,8 +500,10 @@ const handleIconLoad = (event: ImageEventData): void => {
             dynamic
             size="2xl"
             overlay
-            :to="{ path: '/' }"
+            :to="{ path: '/', query: { from: 'icon' }, hash: '#components' }"
+            role="link"
             aria-label="Router object link home"
+            data-testid="icon-route-object"
           />
           <D1Icon
             icon="block"
@@ -605,14 +606,11 @@ const handleIconLoad = (event: ImageEventData): void => {
             dynamic
             size="2xl"
             overlay
-            aria-label="<img src=x onerror=alert(1)>"
+            aria-label="<b>Literal label</b>"
           />
-          <D1Icon
-            icon="<img src=x onerror=alert(1)>"
-            size="2xl"
-            overlay
-            aria-label="Escaped icon path"
-          />
+          <D1Icon size="2xl" overlay>
+            <span>{{ '<b>' }}</span>
+          </D1Icon>
         </DemoFlex>
         <DemoBox class="demo-icon-page__narrow" size="sm">
           <DemoFlex align="center">

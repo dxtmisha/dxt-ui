@@ -72,11 +72,11 @@ Dependency levels are computed from all direct inter-constructor references acro
 
 ## Level 1 (12)
 
-1. `BulletItem` → `Skeleton`
-2. `CarouselItem` → `Image`, `Skeleton`
-3. `FieldLabel` → `FieldCounter`, `Progress`, `Skeleton`
-4. `FieldMessage` → `FieldCounter`, `Skeleton`
-5. `Icon` → `Image`, `Skeleton`
+1. + `BulletItem` → `Skeleton`
+2. + `CarouselItem` → `Image`, `Skeleton`
+3. + `FieldLabel` → `FieldCounter`, `Progress`, `Skeleton`
+4. + `FieldMessage` → `FieldCounter`, `Skeleton`
+5. + `Icon` → `Image`, `Skeleton`
 6. `ImageCrop` → `CropArea`, `Image`, `Progress`
 7. `InputCodeItem` → `Skeleton`
 8. `ProgressBar` → `Skeleton`

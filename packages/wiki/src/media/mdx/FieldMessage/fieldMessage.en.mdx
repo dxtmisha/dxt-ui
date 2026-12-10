@@ -9,8 +9,8 @@ Component for displaying helper text, non-blocking warnings, validation messages
 - **Helper, Warning & Validation Modes:** Separate `helperMessage`, `warningMessage`, and `validationMessage` regions with automatic CSS priority (`validation` > `warning` > `helper`)
 - **Accessible Semantics:** `role="alert"` on error nodes and configurable `helperId`, `warningId`, `validationId`, and `counterId` for `aria-describedby`
 - **Visibility Control:** Automatic unmounting when empty or `disabled`, overridden via `forceShow`
-- **Safe HTML & Slots:** Escaped text by default, opt-in `hasHtmlCode` markup, and `#helper` / `#warning` / `#validation` scoped slots
-- **Counter & Skeleton Integration:** Built-in character counter support (`counterShow`, `counter`, `maxlength`, `counterTemplate`) and `isSkeleton` state
+- **Message content:** Text is escaped by default. Enable `hasHtmlCode` only for trusted HTML. Use the `#helper`, `#warning`, and `#validation` scoped slots for custom Vue content.
+- **Counter and Skeleton integration.** Pass `counterShow`, `counter`, and `maxlength` to display a character count. Use `counterTemplate` for formatting and `fieldCounterAttrs` for counter options such as `maxlengthOnce`. Set `isSkeleton` to participate in an active Skeleton.
 
 **Common use cases:**
 

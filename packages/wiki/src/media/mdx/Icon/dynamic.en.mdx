@@ -9,12 +9,14 @@ By default, `Icon` renders as a decorative element with `aria-hidden="true"`. Se
 - `dynamic` — enables interactive mode (`role="button"` by default, `tabindex="0"`, click and `Enter`/`Space` keyboard handlers)
 - `ariaLabel` — accessible label applied as `aria-label` when `dynamic` is enabled
 - `role` — custom ARIA role overriding the default `'button'` role in `dynamic` mode
-- `tabindex` — custom tab order index (omitted automatically when `disabled` is `true`)
+- `tabindex` — custom tab order index. Disabled links use `-1`. Other disabled icons omit the attribute.
 - `value` / `detail` — payload data emitted with `@click` and `@clickLite` and accessible via `getValue()` / `getDetail()`
 - `href` — optional link URL attribute bound in `dynamic` mode
-- `to` — router navigation target handled in `dynamic` mode
+- `to` — Vue Router destination for a dynamic icon. Use a string, a named route, or an object with `path`. With a router installed, strings and objects with `path` resolve to an `href` that includes the query and fragment.
 
 Providing either `to` or `href` selects an `<a>` root instead of `<span>`, independently of `dynamic`.
+
+For an icon that navigates, set `dynamic`, `role="link"`, and a descriptive `aria-label`.
 
 <Source
     code={`
@@ -27,6 +29,14 @@ Providing either `to` or `href` selects an `<a>` root instead of `<span>`, indep
   value="password-toggle"
   :detail="{ field: 'password' }"
   @click="isVisible = !isVisible"
+/>
+
+<Icon
+  icon="settings"
+  dynamic
+  role="link"
+  aria-label="Open notification settings"
+  :to="{ path: '/settings', query: { tab: 'notifications' }, hash: '#preferences' }"
 />
   `}
     language="html"

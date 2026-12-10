@@ -121,5 +121,58 @@ describe('FieldMessageMessage', () => {
       expect(withError.isWarning()).toBe(true)
       expect(withError.isValidation()).toBe(true)
     })
+
+    it('should treat explicitly undefined messages as inactive', () => {
+      const nullish = new FieldMessageMessage({
+        helperMessage: undefined,
+        warningMessage: undefined,
+        validationMessage: undefined
+      })
+
+      expect(nullish.item).toBeUndefined()
+      expect(nullish.is()).toBe(false)
+    })
+  })
+
+  describe('Slots and instance isolation', () => {
+    it('should not expose slot content through item and should ignore absent slots', () => {
+      const slotsOnly = new FieldMessageMessage({}, {
+        helper: () => [],
+        warning: () => [],
+        validation: () => []
+      })
+
+      expect(slotsOnly.item).toBeUndefined()
+      expect(slotsOnly.is()).toBe(true)
+
+      const emptySlots = new FieldMessageMessage({}, {})
+      expect(emptySlots.is()).toBe(false)
+      expect(emptySlots.isHelper()).toBe(false)
+      expect(emptySlots.isWarning()).toBe(false)
+      expect(emptySlots.isValidation()).toBe(false)
+    })
+
+    it('should activate a flag by slot even when the message text is whitespace-only', () => {
+      const instance = new FieldMessageMessage(
+        { helperMessage: '   ' },
+        { helper: () => [] }
+      )
+
+      expect(instance.isHelper()).toBe(true)
+      expect(instance.item).toBeUndefined()
+    })
+
+    it('should keep instances isolated and reflect the latest props values', () => {
+      const props = { helperMessage: 'First' }
+      const first = new FieldMessageMessage(props)
+      const second = new FieldMessageMessage({ validationMessage: 'Second' })
+
+      expect(first.item).toBe('First')
+      expect(second.item).toBe('Second')
+
+      props.helperMessage = 'Changed'
+      expect(first.item).toBe('Changed')
+      expect(second.isHelper()).toBe(false)
+    })
   })
 })

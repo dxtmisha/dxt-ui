@@ -31,15 +31,15 @@ export class FieldMessageMessage {
    * @returns message text / текст сообщения
    */
   get item(): string | undefined {
-    if (isFilled(this.props.validationMessage)) {
+    if (isFilled(this.props.validationMessage, true)) {
       return this.props.validationMessage
     }
 
-    if (isFilled(this.props.warningMessage)) {
+    if (isFilled(this.props.warningMessage, true)) {
       return this.props.warningMessage
     }
 
-    if (isFilled(this.props.helperMessage)) {
+    if (isFilled(this.props.helperMessage, true)) {
       return this.props.helperMessage
     }
 
@@ -64,7 +64,7 @@ export class FieldMessageMessage {
    */
   isHelper(): boolean {
     return Boolean(
-      isFilled(this.props.helperMessage)
+      isFilled(this.props.helperMessage, true)
       || this.slots?.helper
     )
   }
@@ -77,7 +77,7 @@ export class FieldMessageMessage {
    */
   isWarning(): boolean {
     return Boolean(
-      isFilled(this.props.warningMessage)
+      isFilled(this.props.warningMessage, true)
       || this.slots?.warning
     )
   }
@@ -90,7 +90,7 @@ export class FieldMessageMessage {
    */
   isValidation(): boolean {
     return Boolean(
-      isFilled(this.props.validationMessage)
+      isFilled(this.props.validationMessage, true)
       || this.slots?.validation
     )
   }

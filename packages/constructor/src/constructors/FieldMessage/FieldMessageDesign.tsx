@@ -172,16 +172,11 @@ export class FieldMessageDesign<
     attrs: Record<string, unknown> = {}
   ): VNode {
     const children: VNode[] = []
-    const props: Record<string, unknown> = {
-      key,
-      id,
-      class: className,
-      ...attrs
-    }
+    const props = mergeProps({ key, id, class: className }, attrs)
 
     this.initSlot(slotName, children, slotData)
 
-    if (isFilled(message)) {
+    if (isFilled(message, true)) {
       if (
         this.props.hasHtmlCode
         && children.length < 1

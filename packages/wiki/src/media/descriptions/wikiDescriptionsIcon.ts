@@ -14,7 +14,7 @@ export const wikiDescriptionsIcon: StorybookComponentsDescriptionItem = {
   possibilities: {
     en: [
       'rendering icons by identifier or `Image` property bindings',
-      'using an anchor root when `to` or `href` is provided, and a span otherwise',
+      'using an anchor root for `to` or `href` and resolving string and object routes in interactive mode',
       'toggling between primary (`icon`) and active (`iconActive`) icons based on the `active` state',
       'interactive mode (`dynamic`) with `@click` / `@clickLite` events, keyboard navigation (`tabindex`), and automatic ARIA attributes (`role`, `ariaLabel`, `aria-disabled`)',
       'visual state transformations via 180-degree rotation (`turn`), automatic RTL mirroring (`dir`), `hide`, `disabled`, and `noPointerEvents`',
@@ -24,7 +24,7 @@ export const wikiDescriptionsIcon: StorybookComponentsDescriptionItem = {
     ],
     ru: [
       'рендеринг иконок по идентификатору или объекту свойств `Image`',
-      'использование корневого тега ссылки при переданном `to` или `href`, иначе span',
+      'использование корневого тега ссылки для `to` или `href` и разрешение строковых и объектных маршрутов в интерактивном режиме',
       'переключение между основной (`icon`) и активной (`iconActive`) иконками в зависимости от состояния `active`',
       'интерактивный режим (`dynamic`) с событиями `@click` / `@clickLite`, навигацией с клавиатуры (`tabindex`) и автоматическими ARIA-атрибутами (`role`, `ariaLabel`, `aria-disabled`)',
       'визуальные трансформации состояния с помощью поворота на 180 градусов (`turn`), автоматического зеркалирования для RTL (`dir`), `hide`, `disabled` и `noPointerEvents`',
@@ -48,9 +48,9 @@ const mainIcon = component?.querySelector<HTMLElement>('.design-component__icon'
 const activeIcon = component?.querySelector<HTMLElement>('.design-component__iconActive')
 await expect(mainIcon).toBeInTheDocument()
 await expect(activeIcon).toBeInTheDocument()
-expect(mainIcon?.textContent?.trim()).toBe('visibility')
-expect(activeIcon?.textContent?.trim()).toBe('visibility_off')
-expect(activeIcon?.className).toContain('--hide')
+await expect(mainIcon?.textContent?.trim()).toBe('visibility')
+await expect(activeIcon?.textContent?.trim()).toBe('visibility_off')
+await expect(activeIcon?.className).toContain('--hide')
   `,
   import: [
     'import { ref } from \'vue\'',
@@ -96,8 +96,8 @@ await expect(icons.length).toBe(4)
 await expect(icons[0]).toHaveAttribute('aria-hidden', 'true')
 const defaultMain = icons[0].querySelector<HTMLElement>('.design-component__icon')
 await expect(defaultMain).toBeInTheDocument()
-expect(defaultMain?.textContent?.trim()).toBe('home')
-expect(defaultMain?.className).not.toContain('--hide')
+await expect(defaultMain?.textContent?.trim()).toBe('home')
+await expect(defaultMain?.className).not.toContain('--hide')
 await expect(icons[0].querySelector('.design-component__iconActive')).toBeNull()
 
 // 1. Active state: main icon hidden, active icon visible
@@ -105,20 +105,20 @@ const activeMain = icons[1].querySelector<HTMLElement>('.design-component__icon'
 const activeSecondary = icons[1].querySelector<HTMLElement>('.design-component__iconActive')
 await expect(activeMain).toBeInTheDocument()
 await expect(activeSecondary).toBeInTheDocument()
-expect(activeMain?.textContent?.trim()).toBe('heart_minus')
-expect(activeMain?.className).toContain('--hide')
-expect(activeSecondary?.textContent?.trim()).toBe('favorite')
-expect(activeSecondary?.className).not.toContain('--hide')
+await expect(activeMain?.textContent?.trim()).toBe('heart_minus')
+await expect(activeMain?.className).toContain('--hide')
+await expect(activeSecondary?.textContent?.trim()).toBe('favorite')
+await expect(activeSecondary?.className).not.toContain('--hide')
 
 // 2. Turn (180° rotation) propagated to root and child Image
 await expect(icons[2]).toHaveClass('design-component--turn')
 const turnedMain = icons[2].querySelector<HTMLElement>('.design-component__icon')
-expect(turnedMain?.className).toContain('--turn')
+await expect(turnedMain?.className).toContain('--turn')
 
 // 3. Disabled state propagated to root and child Image
 await expect(icons[3]).toHaveClass('design-component--disabled')
 const disabledMain = icons[3].querySelector<HTMLElement>('.design-component__icon')
-expect(disabledMain?.className).toContain('--disabled')
+await expect(disabledMain?.className).toContain('--disabled')
       `
     },
     {
@@ -181,19 +181,19 @@ await expect(interactiveIcon).not.toHaveAttribute('aria-hidden')
 
 const mainIcon = interactiveIcon.querySelector<HTMLElement>('.design-component__icon')
 const activeIcon = interactiveIcon.querySelector<HTMLElement>('.design-component__iconActive')
-expect(mainIcon?.className).not.toContain('--hide')
-expect(activeIcon?.className).toContain('--hide')
+await expect(mainIcon?.className).not.toContain('--hide')
+await expect(activeIcon?.className).toContain('--hide')
 
 await step('Click dynamic icon to toggle active state', async () => {
   await userEvent.click(interactiveIcon)
-  expect(mainIcon?.className).toContain('--hide')
-  expect(activeIcon?.className).not.toContain('--hide')
+  await expect(mainIcon?.className).toContain('--hide')
+  await expect(activeIcon?.className).not.toContain('--hide')
 })
 
 await step('Click dynamic icon again to restore initial state', async () => {
   await userEvent.click(interactiveIcon)
-  expect(mainIcon?.className).not.toContain('--hide')
-  expect(activeIcon?.className).toContain('--hide')
+  await expect(mainIcon?.className).not.toContain('--hide')
+  await expect(activeIcon?.className).toContain('--hide')
 })
 
 // 1. Disabled dynamic icon: aria-disabled="true" and tabindex omitted
@@ -230,8 +230,8 @@ await expect(icons.length).toBe(2)
 
 await expect(icons[0]).toHaveClass('design-component--dir')
 await expect(icons[1]).toHaveClass('design-component--dir')
-expect(icons[0].querySelector('.design-component__icon')?.textContent?.trim()).toBe('arrow_forward')
-expect(icons[1].querySelector('.design-component__icon')?.textContent?.trim()).toBe('arrow_forward')
+await expect(icons[0].querySelector('.design-component__icon')?.textContent?.trim()).toBe('arrow_forward')
+await expect(icons[1].querySelector('.design-component__icon')?.textContent?.trim()).toBe('arrow_forward')
 await expect(icons[1].closest('.wiki-storybook-item--rtl')).toBeInTheDocument()
       `
     },
@@ -286,7 +286,7 @@ await expect(icons[2]).toHaveClass('design-component--overlay')
       play: `
 const component = canvasElement.querySelector<HTMLElement>('.design-component')
 await expect(component).toBeInTheDocument()
-expect(component?.className).toContain('skeleton__backgroundVariant')
+await expect(component?.className).toContain('skeleton__backgroundVariant')
       `
     },
 
@@ -306,19 +306,30 @@ expect(component?.className).toContain('skeleton__backgroundVariant')
           <DesignComponent icon="open_in_new" dynamic href="https://example.com" aria-label="External link"/>
           <DesignComponent icon="home" dynamic to="/" aria-label="Router link"/>
           <DesignComponent icon="settings" :to="{ path: '/settings' }"/>
+          <DesignComponent
+            icon="settings"
+            dynamic
+            role="link"
+            :to="{ path: '/settings', query: { tab: 'notifications' } }"
+            href="/settings?tab=notifications"
+            aria-label="Notification settings"
+          />
           <DesignComponent icon="open_in_new" href="https://example.com"/>
         </div>
       `,
       play: `
-await waitFor(() => {
+await waitFor(async () => {
   const icons = canvasElement.querySelectorAll<HTMLElement>('.design-component')
-  expect(icons.length).toBe(5)
-  expect(icons[0].tagName).toBe('SPAN')
-  expect(icons[1].tagName).toBe('A')
-  expect(icons[1]).toHaveAttribute('href', 'https://example.com')
-  expect(icons[2].tagName).toBe('A')
-  expect(icons[3].tagName).toBe('A')
-  expect(icons[4].tagName).toBe('A')
+  await expect(icons.length).toBe(6)
+  await expect(icons[0].tagName).toBe('SPAN')
+  await expect(icons[1].tagName).toBe('A')
+  await expect(icons[1]).toHaveAttribute('href', 'https://example.com')
+  await expect(icons[2].tagName).toBe('A')
+  await expect(icons[3].tagName).toBe('A')
+  await expect(icons[4].tagName).toBe('A')
+  await expect(icons[4]).toHaveAttribute('role', 'link')
+  await expect(icons[4]).toHaveAttribute('href', '/settings?tab=notifications')
+  await expect(icons[5].tagName).toBe('A')
 })
       `
     },
@@ -399,82 +410,82 @@ await waitFor(() => {
         </div>
       `,
       play: `
-await waitFor(() => {
+await waitFor(async () => {
   const icons = canvasElement.querySelectorAll<HTMLElement>('.design-component')
-  expect(icons.length).toBe(10)
+  await expect(icons.length).toBe(10)
 
   // 0. Outlined -> Filled (active=false): main visible, active hidden
   const main0 = icons[0].querySelector<HTMLElement>('.design-component__icon')
   const active0 = icons[0].querySelector<HTMLElement>('.design-component__iconActive')
-  expect(main0).toHaveClass('material-symbols-outlined')
-  expect(main0?.className).not.toContain('--hide')
-  expect(active0).toHaveClass('material-icons')
-  expect(active0?.className).toContain('--hide')
+  await expect(main0).toHaveClass('material-symbols-outlined')
+  await expect(main0?.className).not.toContain('--hide')
+  await expect(active0).toHaveClass('material-icons')
+  await expect(active0?.className).toContain('--hide')
 
   // 1. Round -> Sharp (active=true): main hidden, active visible
   const main1 = icons[1].querySelector<HTMLElement>('.design-component__icon')
   const active1 = icons[1].querySelector<HTMLElement>('.design-component__iconActive')
-  expect(main1).toHaveClass('material-symbols-rounded')
-  expect(main1?.className).toContain('--hide')
-  expect(active1).toHaveClass('material-symbols-sharp')
-  expect(active1?.className).not.toContain('--hide')
+  await expect(main1).toHaveClass('material-symbols-rounded')
+  await expect(main1?.className).toContain('--hide')
+  await expect(active1).toHaveClass('material-symbols-sharp')
+  await expect(active1?.className).not.toContain('--hide')
 
   // 2. active=true WITHOUT iconActive: isActive() is false, so main icon remains visible!
   const main2 = icons[2].querySelector<HTMLElement>('.design-component__icon')
-  expect(main2).toHaveClass('material-icons')
-  expect(main2?.className).not.toContain('--hide')
-  expect(icons[2].querySelector('.design-component__iconActive')).toBeNull()
+  await expect(main2).toHaveClass('material-icons')
+  await expect(main2?.className).not.toContain('--hide')
+  await expect(icons[2].querySelector('.design-component__iconActive')).toBeNull()
 
   // 3. Flag icons (active=true)
   const main3 = icons[3].querySelector<HTMLElement>('.design-component__icon')
   const active3 = icons[3].querySelector<HTMLElement>('.design-component__iconActive')
-  expect(main3?.className).toContain('--type--flag')
-  expect(main3?.className).toContain('--hide')
-  expect(active3?.className).toContain('--type--flag')
-  expect(active3?.className).not.toContain('--hide')
+  await expect(main3?.className).toContain('--type--flag')
+  await expect(main3?.className).toContain('--hide')
+  await expect(active3?.className).toContain('--type--flag')
+  await expect(active3?.className).not.toContain('--hide')
 
   // 4. Compressed flags f-us -> f-vn (active=true)
   const main4 = icons[4].querySelector<HTMLElement>('.design-component__icon')
   const active4 = icons[4].querySelector<HTMLElement>('.design-component__iconActive')
-  expect(main4?.querySelector('.ui-sys-flags--US')).toBeInTheDocument()
-  expect(main4?.className).toContain('--hide')
-  expect(active4?.querySelector('.ui-sys-flags--VN')).toBeInTheDocument()
-  expect(active4?.className).not.toContain('--hide')
+  await expect(main4?.querySelector('.ui-sys-flags--US')).toBeInTheDocument()
+  await expect(main4?.className).toContain('--hide')
+  await expect(active4?.querySelector('.ui-sys-flags--VN')).toBeInTheDocument()
+  await expect(active4?.className).not.toContain('--hide')
 
   // 5. Color swatches (active=true)
   const main5 = icons[5].querySelector<HTMLElement>('.design-component__icon')
   const active5 = icons[5].querySelector<HTMLElement>('.design-component__iconActive')
-  expect(main5?.className).toContain('--type--color')
-  expect(main5?.className).toContain('--hide')
-  expect(active5?.className).toContain('--type--color')
-  expect(active5?.className).not.toContain('--hide')
+  await expect(main5?.className).toContain('--type--color')
+  await expect(main5?.className).toContain('--hide')
+  await expect(active5?.className).toContain('--type--color')
+  await expect(active5?.className).not.toContain('--hide')
 
   // 6. ImageProps objects (active=false)
   const main6 = icons[6].querySelector<HTMLElement>('.design-component__icon')
   const active6 = icons[6].querySelector<HTMLElement>('.design-component__iconActive')
-  expect(main6?.querySelector('img')?.getAttribute('alt')).toBe('Primary icon image')
-  expect(main6?.className).not.toContain('--hide')
-  expect(active6?.querySelector('img')?.getAttribute('alt')).toBe('Active icon image')
-  expect(active6?.className).toContain('--hide')
+  await expect(main6?.querySelector('img')?.getAttribute('alt')).toBe('Primary icon image')
+  await expect(main6?.className).not.toContain('--hide')
+  await expect(active6?.querySelector('img')?.getAttribute('alt')).toBe('Active icon image')
+  await expect(active6?.className).toContain('--hide')
 
   // 7. ImageProps objects (active=true)
   const main7 = icons[7].querySelector<HTMLElement>('.design-component__icon')
   const active7 = icons[7].querySelector<HTMLElement>('.design-component__iconActive')
-  expect(main7?.className).toContain('--hide')
-  expect(active7?.className).not.toContain('--hide')
+  await expect(main7?.className).toContain('--hide')
+  await expect(active7?.className).not.toContain('--hide')
 
   // 8. Uint8Array and File objects (active=true)
   const main8 = icons[8].querySelector<HTMLElement>('.design-component__icon')
   const active8 = icons[8].querySelector<HTMLElement>('.design-component__iconActive')
-  expect(main8?.className).toContain('--type--array')
-  expect(main8?.className).toContain('--hide')
-  expect(active8?.className).toContain('--type--file')
-  expect(active8?.className).not.toContain('--hide')
+  await expect(main8?.className).toContain('--type--array')
+  await expect(main8?.className).toContain('--hide')
+  await expect(active8?.className).toContain('--type--file')
+  await expect(active8?.className).not.toContain('--hide')
 
   // 9. Default slot alongside icon
   const slotBadge = icons[9].querySelector('.custom-slot-badge')
-  expect(slotBadge?.textContent).toBe('3')
-  expect(icons[9].querySelector('.design-component__icon')?.textContent?.trim()).toBe('notifications')
+  await expect(slotBadge?.textContent).toBe('3')
+  await expect(icons[9].querySelector('.design-component__icon')?.textContent?.trim()).toBe('notifications')
 })
       `
     },
@@ -564,13 +575,13 @@ await expect(icons[0]).not.toHaveClass('design-component--hide')
 
 // 1. turn propagated to root, main icon, and active icon
 await expect(icons[1]).toHaveClass('design-component--turn')
-expect(icons[1].querySelector('.design-component__icon')?.className).toContain('--turn')
-expect(icons[1].querySelector('.design-component__iconActive')?.className).toContain('--turn')
+await expect(icons[1].querySelector('.design-component__icon')?.className).toContain('--turn')
+await expect(icons[1].querySelector('.design-component__iconActive')?.className).toContain('--turn')
 
 // 2. disabled propagated to root, main icon, and active icon
 await expect(icons[2]).toHaveClass('design-component--disabled')
-expect(icons[2].querySelector('.design-component__icon')?.className).toContain('--disabled')
-expect(icons[2].querySelector('.design-component__iconActive')?.className).toContain('--disabled')
+await expect(icons[2].querySelector('.design-component__icon')?.className).toContain('--disabled')
+await expect(icons[2].querySelector('.design-component__iconActive')?.className).toContain('--disabled')
 
 // 3. hide modifier
 await expect(icons[3]).toHaveClass('design-component--hide')
@@ -618,7 +629,7 @@ await expect(icons[12]).toHaveClass('design-component--hide')
 await expect(icons[12]).toHaveClass('design-component--animationShow')
 
 // 13. Custom CSS variable --design-component-width
-expect(icons[13].style.getPropertyValue('--design-component-width')).toBe('36px')
+await expect(icons[13].style.getPropertyValue('--design-component-width')).toBe('36px')
 
 // 14. Static noPointerEvents modifier
 await expect(icons[0]).not.toHaveClass('design-component--noPointerEvents')
@@ -706,7 +717,7 @@ await expect(icons[4]).toHaveAttribute('tabindex', '0')
 await expect(icons[4]).toHaveAttribute('aria-label', 'Menu')
 
 // 5. Dynamic + href
-expect(icons[5].tagName).toBe('A')
+await expect(icons[5].tagName).toBe('A')
 await expect(icons[5]).toHaveAttribute('role', 'button')
 await expect(icons[5]).toHaveAttribute('href', 'https://example.com/docs')
 await expect(icons[5]).toHaveAttribute('aria-label', 'External docs')
@@ -827,9 +838,9 @@ await step('Inspect initial exposed methods (isActive, getValue, getDetail)', as
   const readButton = canvas.getByRole('button', { name: 'Read Expose' })
   await userEvent.click(readButton)
   const exposeStats = canvasElement.querySelector('.expose-stats')
-  expect(exposeStats?.textContent).toContain('Active: false')
-  expect(exposeStats?.textContent).toContain('getValue: bookmark-action')
-  expect(exposeStats?.textContent).toContain('getDetail: toolbar')
+  await expect(exposeStats?.textContent).toContain('Active: false')
+  await expect(exposeStats?.textContent).toContain('getValue: bookmark-action')
+  await expect(exposeStats?.textContent).toContain('getDetail: toolbar')
 })
 
 await step('Trigger @click and @clickLite via mouse click and verify active state', async () => {
@@ -841,11 +852,11 @@ await step('Trigger @click and @clickLite via mouse click and verify active stat
 
   const eventStats = canvasElement.querySelector('.event-stats')
   const exposeStats = canvasElement.querySelector('.expose-stats')
-  expect(eventStats?.textContent).toContain('Clicks: 1')
-  expect(eventStats?.textContent).toContain('Lite: 1')
-  expect(eventStats?.textContent).toContain('Value: bookmark-action')
-  expect(eventStats?.textContent).toContain('Detail: toolbar')
-  expect(exposeStats?.textContent).toContain('Active: true')
+  await expect(eventStats?.textContent).toContain('Clicks: 1')
+  await expect(eventStats?.textContent).toContain('Lite: 1')
+  await expect(eventStats?.textContent).toContain('Value: bookmark-action')
+  await expect(eventStats?.textContent).toContain('Detail: toolbar')
+  await expect(exposeStats?.textContent).toContain('Active: true')
 })
 
 await step('Trigger @click via Enter keyboard keydown in dynamic mode', async () => {
@@ -856,8 +867,8 @@ await step('Trigger @click via Enter keyboard keydown in dynamic mode', async ()
 
   const eventStats = canvasElement.querySelector('.event-stats')
   const exposeStats = canvasElement.querySelector('.expose-stats')
-  expect(eventStats?.textContent).toContain('Clicks: 2')
-  expect(exposeStats?.textContent).toContain('Active: false')
+  await expect(eventStats?.textContent).toContain('Clicks: 2')
+  await expect(exposeStats?.textContent).toContain('Active: false')
 })
 
 await step('Disable icon and verify clicks are blocked', async () => {
@@ -869,7 +880,7 @@ await step('Disable icon and verify clicks are blocked', async () => {
     await userEvent.click(component)
   }
   const eventStats = canvasElement.querySelector('.event-stats')
-  expect(eventStats?.textContent).toContain('Clicks: 2')
+  await expect(eventStats?.textContent).toContain('Clicks: 2')
 })
       `
     }

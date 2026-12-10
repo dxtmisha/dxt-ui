@@ -9,7 +9,7 @@ The `EventClickInclude` class is a **Utility Inclusion Class** in `@dxtmisha/con
 ## Key Features
 
 - **Unified Element Bindings** — `binds` aggregates `href`, `onClick`, and `onKeydown` into a single object ready to spread onto interactive root elements.
-- **Router & Link Resolution** — `href` uses Vue Router to resolve nonempty string destinations and named routes. A string destination uses `props.href` as a fallback when the router is unavailable. `onClick` delegates active `to` navigation to `RouterItemRef.push(to)` and calls `event.preventDefault()`.
+- **Router & Link Resolution** — `href` uses Vue Router to resolve nonempty strings, objects with `path`, and named routes. A string or path destination uses `props.href` as a fallback when the router is unavailable. `onClick` delegates active `to` navigation to `RouterItemRef.push(to)` and calls `event.preventDefault()`.
 - **Nested Anchor Guard** — `isTargetHref` detects clicks or keyboard activations targeting an `<a>` element whose `href` matches `props.href` (when `props.to` is absent) so native link behavior proceeds without duplicate custom emits.
 - **Activity & Readonly Awareness** — lazily evaluates the `enabled` callback (`EnabledInclude`) on every interaction, blocking disabled elements (`preventDefault()`) while still allowing `icon-trailing` clicks in readonly mode (`!isDisabled` and `!isEnabled`).
 - **Value & Target Type Extraction** — resolves `data-event-type` from the closest ancestor element (defaulting to `'click'`) and preserves falsy values (`0`, `false`, `''`) via nullish coalescing (`props.value ?? props.index`).
@@ -45,7 +45,7 @@ const eventClick = new EventClickInclude(
 
 - `get binds(): ConstrHrefProps & { onClick: (event: MouseEvent, options?: EventClickValue) => void; onKeydown: (event: KeyboardEvent, options?: EventClickValue) => void }` — Returns `{ ...this.href, onClick: this.onClick, onKeydown: this.onKeydown }` for binding onto the root element.
 - `get expose(): EventClickExpose` — Returns `{ getValue: () => this.getValue(), getDetail: () => this.props?.detail }` for component `defineExpose` integration.
-- `get href(): ConstrHrefProps` — Resolves string `to` with `router.resolve(to).href` or falls back to `props.href` when the router is unavailable. Returns `RouterItemRef.rawToHref(to)` for a named route object and `{ href: this.props?.href }` for other inputs.
+- `get href(): ConstrHrefProps` — Resolves string `to` and objects with `path` using `router.resolve(to).href` or falls back to `props.href` when the router is unavailable. Returns `RouterItemRef.rawToHref(to)` for a named route object and `{ href: this.props?.href }` for other inputs.
 
 ### Event Handlers
 

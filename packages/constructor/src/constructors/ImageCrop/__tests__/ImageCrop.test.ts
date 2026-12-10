@@ -174,10 +174,13 @@ describe('ImageCrop (Integration)', () => {
       value: [0, 0, 0, 0]
     })
 
+    expect(rootElement.querySelector('[data-testid="mock-progress"]')?.getAttribute('visible')).toBe('true')
+
     ;(rootElement.querySelector('[data-testid="mock-image"]') as HTMLElement).click()
     await nextTick()
     expect(emitted.load).toBeTruthy()
     expect(rootElement.style.getPropertyValue('--d1-imageCrop-sys-aspect-ratio')).toBe('1200 / 600')
+    expect(rootElement.querySelector('[data-testid="mock-progress"]')?.getAttribute('visible')).toBe('false')
 
     ;(rootElement.querySelector('[data-testid="mock-crop-area"]') as HTMLElement).click()
     await nextTick()

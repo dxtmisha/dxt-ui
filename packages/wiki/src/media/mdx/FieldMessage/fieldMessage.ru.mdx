@@ -9,8 +9,8 @@ import { Source } from '@storybook/addon-docs/blocks';
 - **Подсказки, предупреждения и валидация:** Раздельные области для `helperMessage`, `warningMessage` и `validationMessage` с CSS-приоритетом ошибка > предупреждение > подсказка
 - **Доступность (A11y):** Атрибут `role="alert"` на узле ошибки и настраиваемые `helperId`, `warningId`, `validationId`, `counterId` для `aria-describedby`
 - **Управление видимостью:** Автоматическое скрытие при пустых значениях или `disabled` с возможностью принудительного показа через `forceShow`
-- **Безопасный HTML и слоты:** Экранирование текста по умолчанию, явный `hasHtmlCode` и scoped-слоты `#helper` / `#warning` / `#validation`
-- **Интеграция счётчика и скелетона:** Поддержка `counterShow`, `counter`, `maxlength`, `counterTemplate` и состояния `isSkeleton`
+- **Содержимое сообщений.** По умолчанию текст экранируется. Включайте `hasHtmlCode` только для доверенного HTML. Для собственного содержимого Vue используйте слоты `#helper`, `#warning` и `#validation`.
+- **Счётчик и скелетон.** Для вывода счётчика задайте `counterShow`, `counter` и `maxlength`. Формат задаётся через `counterTemplate`, а параметры счётчика, например `maxlengthOnce`, передаются через `fieldCounterAttrs`. Для участия в активном Skeleton включите `isSkeleton`.
 
 **Типичные сценарии использования:**
 

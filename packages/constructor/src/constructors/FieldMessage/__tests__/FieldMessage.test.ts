@@ -81,6 +81,12 @@ async function mountFieldMessage(initialProps: FieldMessageProps = {}) {
 }
 
 describe('FieldMessage component integration', () => {
+  it('should render the text zero as a validation message', async () => {
+    const { container } = await mountFieldMessage({ validationMessage: '0' })
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('0')
+  })
+
   it('should integrate helper message, validation message, skeleton, and counter reactively', async () => {
     const { container, props } = await mountFieldMessage({
       helperMessage: 'Use digits only',

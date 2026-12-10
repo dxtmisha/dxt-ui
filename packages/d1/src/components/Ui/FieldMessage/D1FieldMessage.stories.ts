@@ -41,7 +41,7 @@ export const FieldMessage: Story = {
   play: async ({ canvasElement }) => {
     const component = canvasElement.querySelector<HTMLElement>('.d1-fieldMessage')
     if (component) {
-      expect(component.tagName).toBe('DIV')
+      await expect(component.tagName).toBe('DIV')
     }
   }
   // :story-main [!] System label / Системная метка
@@ -83,20 +83,20 @@ export const FieldMessageBasic: Story = {
     const messages = canvasElement.querySelectorAll<HTMLElement>('.d1-fieldMessage')
     await expect(messages.length).toBe(4)
 
-    expect(messages[0].classList.contains('d1-fieldMessage--validation')).toBe(false)
-    expect(messages[0].querySelector('#wiki-field-message-helper')?.textContent?.trim()).toBe('Enter your email address')
+    await expect(messages[0].classList.contains('d1-fieldMessage--validation')).toBe(false)
+    await expect(messages[0].querySelector('#wiki-field-message-helper')?.textContent?.trim()).toBe('Enter your email address')
 
-    expect(messages[1].classList.contains('d1-fieldMessage--warning')).toBe(true)
-    expect(messages[1].classList.contains('d1-fieldMessage--validation')).toBe(false)
-    expect(messages[1].querySelector('#wiki-field-message-warning')?.textContent?.trim()).toBe('Phone from legacy profile needs confirmation')
+    await expect(messages[1].classList.contains('d1-fieldMessage--warning')).toBe(true)
+    await expect(messages[1].classList.contains('d1-fieldMessage--validation')).toBe(false)
+    await expect(messages[1].querySelector('#wiki-field-message-warning')?.textContent?.trim()).toBe('Phone from legacy profile needs confirmation')
 
-    expect(messages[2].classList.contains('d1-fieldMessage--validation')).toBe(true)
+    await expect(messages[2].classList.contains('d1-fieldMessage--validation')).toBe(true)
     const errorElement = messages[2].querySelector<HTMLElement>('#wiki-field-message-validation')
     await expect(errorElement).toBeInTheDocument()
     await expect(errorElement).toHaveAttribute('role', 'alert')
 
-    expect(messages[3].classList.contains('d1-fieldMessage--validation')).toBe(true)
-    expect(messages[3].classList.contains('d1-fieldMessage--warning')).toBe(true)
+    await expect(messages[3].classList.contains('d1-fieldMessage--validation')).toBe(true)
+    await expect(messages[3].classList.contains('d1-fieldMessage--warning')).toBe(true)
     const fourthInfo = messages[3].querySelector<HTMLElement>('.d1-fieldMessage__info')
     const fourthWarning = messages[3].querySelector<HTMLElement>('.d1-fieldMessage__warning')
     const fourthError = messages[3].querySelector<HTMLElement>('.d1-fieldMessage__error')
@@ -135,13 +135,13 @@ export const FieldMessageStates: Story = {
   }),
   play: async ({ canvasElement }) => {
     const disabledHost = canvasElement.querySelector<HTMLElement>('.disabled-host')
-    expect(disabledHost?.querySelector('.d1-fieldMessage')).toBeNull()
+    await expect(disabledHost?.querySelector('.d1-fieldMessage')).toBeNull()
 
     const messages = canvasElement.querySelectorAll<HTMLElement>('.d1-fieldMessage')
     await expect(messages.length).toBe(3)
-    expect(messages[0].textContent?.trim()).toBe('Forced visible message')
+    await expect(messages[0].textContent?.trim()).toBe('Forced visible message')
     await expect(messages[1].querySelector('strong')).toBeInTheDocument()
-    expect(messages[2].querySelector('.d1-fieldMessage__info')?.className).toContain('skeleton')
+    await expect(messages[2].querySelector('.d1-fieldMessage__info')?.className).toContain('skeleton')
   }
 }
 export const FieldMessageCounter: Story = {
@@ -157,7 +157,7 @@ export const FieldMessageCounter: Story = {
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
             <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Zero Counter</div>
-            <D1FieldMessage helper-message="Zero value" counter-show :counter="0" :maxlength="50"/>
+            <D1FieldMessage helper-message="Zero value" counter-show counter="0" maxlength="50"/>
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
             <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Template, ID & Attrs</div>
@@ -166,10 +166,13 @@ export const FieldMessageCounter: Story = {
               counter-show
               :counter="95"
               :maxlength="100"
-              :maxlength-once="10"
               counter-template="[c] of [m]"
               counter-id="wiki-field-message-counter"
-              :field-counter-attrs="{ class: 'wiki-custom-message-counter' }"
+              :field-counter-attrs="{
+                class: 'wiki-custom-message-counter',
+                maxlengthOnce: 6,
+                textCharacterRemaining: '[left] characters left'
+              }"
             />
           </div>
         </div>
@@ -180,13 +183,14 @@ export const FieldMessageCounter: Story = {
     const messages = canvasElement.querySelectorAll<HTMLElement>('.d1-fieldMessage')
     await expect(messages.length).toBe(3)
 
-    expect(messages[0].textContent).toContain('14 / 100')
-    expect(messages[1].textContent).toContain('0 / 50')
+    await expect(messages[0].textContent).toContain('14 / 100')
+    await expect(messages[1].textContent).toContain('0 / 50')
 
     const customCounter = messages[2].querySelector<HTMLElement>('#wiki-field-message-counter')
     await expect(customCounter).toBeInTheDocument()
-    expect(customCounter?.classList.contains('wiki-custom-message-counter')).toBe(true)
-    expect(customCounter?.textContent?.trim()).toBe('95 of 100')
+    await expect(customCounter?.classList.contains('wiki-custom-message-counter')).toBe(true)
+    await expect(customCounter?.textContent?.trim()).toBe('95 of 100')
+    await expect(messages[2].querySelector('[aria-live="polite"] [role="img"]')).toHaveAttribute('aria-label', '5 characters left')
   }
 }
 export const FieldMessageSlots: Story = {
@@ -229,14 +233,14 @@ export const FieldMessageSlots: Story = {
   play: async ({ canvasElement }) => {
     const messages = canvasElement.querySelectorAll<HTMLElement>('.d1-fieldMessage')
     await expect(messages.length).toBe(4)
-    expect(messages[0].textContent?.trim()).toBe('Helper: You can use Latin letters')
-    expect(messages[1].classList.contains('d1-fieldMessage--warning')).toBe(true)
-    expect(messages[1].textContent?.trim()).toBe('Warning: Value needs confirmation')
-    expect(messages[2].classList.contains('d1-fieldMessage--validation')).toBe(true)
-    expect(messages[2].textContent?.trim()).toBe('Validation: Please fill out this field')
-    expect(messages[3].querySelector('.d1-fieldMessage__info')?.textContent?.trim()).toBe('Scoped (Details): Details')
-    expect(messages[3].querySelector('.d1-fieldMessage__warning')?.textContent?.trim()).toBe('Warn (Check): Check')
-    expect(messages[3].querySelector('.d1-fieldMessage__error')?.textContent?.trim()).toBe('Error (Required): Required')
+    await expect(messages[0].textContent?.trim()).toBe('Helper: You can use Latin letters')
+    await expect(messages[1].classList.contains('d1-fieldMessage--warning')).toBe(true)
+    await expect(messages[1].textContent?.trim()).toBe('Warning: Value needs confirmation')
+    await expect(messages[2].classList.contains('d1-fieldMessage--validation')).toBe(true)
+    await expect(messages[2].textContent?.trim()).toBe('Validation: Please fill out this field')
+    await expect(messages[3].querySelector('.d1-fieldMessage__info')?.textContent?.trim()).toBe('Scoped (Details): Details')
+    await expect(messages[3].querySelector('.d1-fieldMessage__warning')?.textContent?.trim()).toBe('Warn (Check): Check')
+    await expect(messages[3].querySelector('.d1-fieldMessage__error')?.textContent?.trim()).toBe('Error (Required): Required')
   }
 }
 export const FieldMessageTestReactivity: Story = {
@@ -305,31 +309,31 @@ export const FieldMessageTestReactivity: Story = {
     await step('Initial state renders helper message and counter', async () => {
       const root = host.querySelector<HTMLElement>('.d1-fieldMessage')
       await expect(root).toBeInTheDocument()
-      expect(root?.querySelector('.d1-fieldMessage__info')?.textContent?.trim()).toBe('Initial helper')
-      expect(root?.textContent).toContain('5 / 40')
+      await expect(root?.querySelector('.d1-fieldMessage__info')?.textContent?.trim()).toBe('Initial helper')
+      await expect(root?.textContent).toContain('5 / 40')
     })
 
     await step('Toggling warning and validation switches modifiers and alert element', async () => {
       const toggleWarningButton = canvas.getByRole('button', { name: 'Toggle Warning' })
       const toggleValidationButton = canvas.getByRole('button', { name: 'Toggle Validation' })
       await userEvent.click(toggleWarningButton)
-      expect(host.querySelector('.d1-fieldMessage')?.classList.contains('d1-fieldMessage--warning')).toBe(true)
-      expect(host.querySelector('.d1-fieldMessage__warning')?.textContent?.trim()).toBe('Warning text')
+      await expect(host.querySelector('.d1-fieldMessage')?.classList.contains('d1-fieldMessage--warning')).toBe(true)
+      await expect(host.querySelector('.d1-fieldMessage__warning')?.textContent?.trim()).toBe('Warning text')
       await userEvent.click(toggleValidationButton)
-      expect(host.querySelector('.d1-fieldMessage')?.classList.contains('d1-fieldMessage--validation')).toBe(true)
-      expect(host.querySelector('.d1-fieldMessage')?.classList.contains('d1-fieldMessage--warning')).toBe(true)
+      await expect(host.querySelector('.d1-fieldMessage')?.classList.contains('d1-fieldMessage--validation')).toBe(true)
+      await expect(host.querySelector('.d1-fieldMessage')?.classList.contains('d1-fieldMessage--warning')).toBe(true)
       await expect(host.querySelector('.d1-fieldMessage__error')).toHaveAttribute('role', 'alert')
       await userEvent.click(toggleValidationButton)
-      expect(host.querySelector('.d1-fieldMessage')?.classList.contains('d1-fieldMessage--validation')).toBe(false)
+      await expect(host.querySelector('.d1-fieldMessage')?.classList.contains('d1-fieldMessage--validation')).toBe(false)
       await userEvent.click(toggleWarningButton)
-      expect(host.querySelector('.d1-fieldMessage')?.classList.contains('d1-fieldMessage--warning')).toBe(false)
+      await expect(host.querySelector('.d1-fieldMessage')?.classList.contains('d1-fieldMessage--warning')).toBe(false)
     })
 
     await step('Toggling disabled hides root until forceShow is enabled', async () => {
       const toggleDisabledButton = canvas.getByRole('button', { name: 'Toggle Disabled' })
       const toggleForceShowButton = canvas.getByRole('button', { name: 'Toggle Force Show' })
       await userEvent.click(toggleDisabledButton)
-      expect(host.querySelector('.d1-fieldMessage')).toBeNull()
+      await expect(host.querySelector('.d1-fieldMessage')).toBeNull()
       await userEvent.click(toggleForceShowButton)
       await expect(host.querySelector('.d1-fieldMessage')).toBeInTheDocument()
       await userEvent.click(toggleForceShowButton)
@@ -338,21 +342,21 @@ export const FieldMessageTestReactivity: Story = {
 
     await step('Incrementing counter, toggling skeleton, and clearing all content updates DOM', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Increment Counter' }))
-      expect(host.textContent).toContain('10 / 40')
+      await expect(host.textContent).toContain('10 / 40')
 
       const toggleSkeletonButton = canvas.getByRole('button', { name: 'Toggle Skeleton' })
       await userEvent.click(toggleSkeletonButton)
-      expect(host.querySelector('.d1-fieldMessage__info')?.className).toContain('skeleton')
+      await expect(host.querySelector('.d1-fieldMessage__info')?.className).toContain('skeleton')
       await userEvent.click(toggleSkeletonButton)
 
       await userEvent.click(canvas.getByRole('button', { name: 'Toggle Helper' }))
       await userEvent.click(canvas.getByRole('button', { name: 'Toggle Counter' }))
-      expect(host.querySelector('.d1-fieldMessage')).toBeNull()
+      await expect(host.querySelector('.d1-fieldMessage')).toBeNull()
     })
   }
 }
 export const FieldMessageTestBoundaries: Story = {
-  name: 'Тест: Граничные значения, RTL и безопасность XSS',
+  name: 'Тест: Ноль, экранирование текста, многоязычный текст и RTL',
   render: () => ({
     components: { D1FieldMessage },
     template: `
@@ -378,8 +382,11 @@ export const FieldMessageTestBoundaries: Story = {
               :maxlength="40"
             />
           </div>
-          <div class="xss-host">
-            <D1FieldMessage helper-message="<img src=x onerror=alert(1)>"/>
+          <div class="zero-host">
+            <D1FieldMessage validation-message="0"/>
+          </div>
+          <div class="escaped-text-host">
+            <D1FieldMessage helper-message="<b>Literal text</b>"/>
           </div>
         </div>
       
@@ -387,25 +394,29 @@ export const FieldMessageTestBoundaries: Story = {
   }),
   play: async ({ canvasElement, step }) => {
     await step('Empty and whitespace-only messages render nothing in DOM', async () => {
-      expect(canvasElement.querySelector('.empty-host .d1-fieldMessage')).toBeNull()
+      await expect(canvasElement.querySelector('.empty-host .d1-fieldMessage')).toBeNull()
     })
 
     await step('Multilingual diacritics, Cyrillic, Emoji, and RTL render cleanly', async () => {
       const multi = canvasElement.querySelector<HTMLElement>('.multilingual-host .d1-fieldMessage')
       await expect(multi).toBeInTheDocument()
-      expect(multi?.querySelector('.d1-fieldMessage__info')?.textContent?.trim()).toBe('Học tiếng Việt — Подсказка поля 🚀')
-      expect(multi?.querySelector('.d1-fieldMessage__error')?.textContent?.trim()).toBe('Lỗi xác thực — Ошибка ввода 🔒')
+      await expect(multi?.querySelector('.d1-fieldMessage__info')?.textContent?.trim()).toBe('Học tiếng Việt — Подсказка поля 🚀')
+      await expect(multi?.querySelector('.d1-fieldMessage__error')?.textContent?.trim()).toBe('Lỗi xác thực — Ошибка ввода 🔒')
 
       const rtl = canvasElement.querySelector<HTMLElement>('.rtl-host .d1-fieldMessage')
       await expect(rtl).toBeInTheDocument()
-      expect(window.getComputedStyle(rtl!).direction).toBe('rtl')
+      await expect(window.getComputedStyle(rtl!).direction).toBe('rtl')
     })
 
-    await step('HTML/XSS string renders strictly as escaped text when hasHtmlCode is false', async () => {
-      const xss = canvasElement.querySelector<HTMLElement>('.xss-host .d1-fieldMessage')
-      await expect(xss).toBeInTheDocument()
-      expect(xss?.textContent?.trim()).toBe('<img src=x onerror=alert(1)>')
-      expect(xss?.querySelector('img')).toBeNull()
+    await step('The text zero remains a validation message', async () => {
+      await expect(canvasElement.querySelector('.zero-host [role="alert"]')).toHaveTextContent('0')
+    })
+
+    await step('Markup renders as plain text when hasHtmlCode is false', async () => {
+      const escapedText = canvasElement.querySelector<HTMLElement>('.escaped-text-host .d1-fieldMessage')
+      await expect(escapedText).toBeInTheDocument()
+      await expect(escapedText?.textContent?.trim()).toBe('<b>Literal text</b>')
+      await expect(escapedText?.querySelector('b')).toBeNull()
     })
   }
 }

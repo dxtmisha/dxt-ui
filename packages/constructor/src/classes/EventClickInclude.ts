@@ -85,17 +85,11 @@ export class EventClickInclude {
       return RouterItemRef.rawToHref(to)
     }
 
-    let href = this.props?.href
-
-    if (isString(to) && to) {
-      const routeHref = RouterItemRef.get()?.resolve(to).href
-
-      if (routeHref !== undefined) {
-        href = routeHref
-      }
+    if ((isString(to) && to) || (isObjectNotArray(to) && 'path' in to)) {
+      return { href: RouterItemRef.get()?.resolve(to).href ?? this.props?.href }
     }
 
-    return { href }
+    return { href: this.props?.href }
   }
 
   /**

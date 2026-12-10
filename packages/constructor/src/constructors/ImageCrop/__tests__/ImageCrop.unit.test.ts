@@ -107,4 +107,77 @@ describe('ImageCrop (Unit)', () => {
 
     scope.stop()
   })
+
+  it('should create progress while image is loading and support DI constructor overrides', () => {
+    const elementRef = ref<HTMLDivElement | undefined>(document.createElement('div'))
+    const props = reactive<ImageCropProps>({
+      image: 'photo.jpg',
+      alt: 'Avatar',
+      disabled: false,
+      readonly: false
+    })
+    const scope = effectScope()
+    let instance!: ImageCrop
+
+    scope.run(() => {
+      instance = new ImageCrop(
+        props,
+        elementRef,
+        new DesignName('d1.imageCrop')
+      )
+    })
+
+    expect(instance.callInstance('progress', () => true, false)).toBe(true)
+    expect(instance.callInstance('image', () => true, false)).toBe(true)
+    expect(instance.callInstance('cropArea', () => true, false)).toBe(true)
+    expect(instance.i('image').binds.value).toMatchObject({
+      alt: 'Avatar',
+      size: 'contain',
+      static: true,
+      tagImg: true
+    })
+
+    instance.i('cropImage').onLoad({
+      type: undefined,
+      image: {
+        width: 100,
+        height: 100,
+        image: {} as HTMLImageElement,
+        src: 'photo.jpg'
+      }
+    })
+
+    expect(instance.i('cropImage').isLoading()).toBe(false)
+    scope.stop()
+  })
+
+  it('should accept constructor overrides via constructors DI parameter', () => {
+    const elementRef = ref<HTMLDivElement | undefined>(document.createElement('div'))
+    const props = reactive<ImageCropProps>({ image: 'photo.jpg' })
+    const mockEmit = vi.fn()
+
+    class MockModel {
+      emit = mockEmit
+    }
+
+    const scope = effectScope()
+    let instance!: ImageCrop
+
+    scope.run(() => {
+      instance = new ImageCrop(
+        props,
+        elementRef,
+        new DesignName('d1.imageCrop'),
+        undefined,
+        undefined,
+        undefined,
+        { model: MockModel as never }
+      )
+    })
+
+    instance.i('model').emit([1, 2, 3, 4])
+    expect(mockEmit).toHaveBeenCalledExactlyOnceWith([1, 2, 3, 4])
+
+    scope.stop()
+  })
 })

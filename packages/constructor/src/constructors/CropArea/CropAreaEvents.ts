@@ -1,5 +1,6 @@
 // ai-none
 
+import { watch } from 'vue'
 import { eventStopPropagation, isDomRuntime } from '@dxtmisha/functional-basic'
 import {
   type ConstrBind,
@@ -199,6 +200,25 @@ export class CropAreaEvents extends DesignLifecycleAbstract {
   }
 
   /**
+   * Cancels the active drag when the crop area becomes readonly.
+   *
+   * Отменяет активное перетаскивание при переходе области кадрирования в режим только для чтения.
+   */
+  override readonly onMounted = (): void => {
+    this.registerWatch(
+      watch(
+        () => this.props.readonly,
+        (readonly) => {
+          if (readonly) {
+            this.onCancel()
+          }
+        },
+        { flush: 'sync' }
+      )
+    )
+  }
+
+  /**
    * Cleans up active drag state and listeners when the component unmounts.
    *
    * Очищает активное состояние перетаскивания и слушатели при размонтировании компонента.
@@ -250,9 +270,9 @@ export class CropAreaEvents extends DesignLifecycleAbstract {
   }
 
   /**
-   * Cancels active drag interaction on window blur.
+   * Cancels an active drag and releases its resources.
    *
-   * Отменяет активное перетаскивание при потере фокуса окна.
+   * Отменяет активное перетаскивание и освобождает связанные ресурсы.
    */
   protected readonly onCancel = (): void => {
     if (this.isListeners) {

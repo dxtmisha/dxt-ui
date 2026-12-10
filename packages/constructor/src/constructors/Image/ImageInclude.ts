@@ -33,6 +33,14 @@ export class ImageInclude extends ComponentIncludeAbstract<
     return Boolean(props?.image)
   }
 
+  /**
+   * Handles the image load event and propagates it via emits.
+   *
+   * Обрабатывает событие загрузки изображения и передает его через emits.
+   * @param event image event payload data / данные события изображения
+   */
+  readonly onLoad = (event: ImageEventData): void => this.emits?.('load', event)
+
   /** Sub-component key identifier / Идентификатор ключа субкомпонента */
   protected override readonly name = 'image'
   /** Property name containing image attributes / Имя свойства, содержащего атрибуты изображения */
@@ -69,14 +77,6 @@ export class ImageInclude extends ComponentIncludeAbstract<
   override get is(): boolean {
     return ImageInclude.is(this.getProps())
   }
-
-  /**
-   * Handles the image load event and propagates it via emits.
-   *
-   * Обрабатывает событие загрузки изображения и передает его через emits.
-   * @param event image event payload data / данные события изображения
-   */
-  readonly onLoad = (event: ImageEventData): void => this.emits?.('load', event)
 
   /**
    * Resolves and returns design properties specifically bound for the image.

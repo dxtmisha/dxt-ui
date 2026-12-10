@@ -20,7 +20,7 @@ export const wikiDescriptionsCropArea: StorybookComponentsDescriptionItem = {
       'configurable minimum and maximum side dimensions via min and max props',
       'keyboard navigation and resizing with configurable step and tabindex',
       'selective direction disabling (disabledTop, disabledRight, disabledBottom, disabledLeft)',
-      'readonly mode to hide the crop overlay completely',
+      'readonly mode hides the crop overlay and cancels active drags while preserving coordinates',
       'programmatic control via expose methods (get, set, reset)'
     ],
     ru: [
@@ -31,7 +31,7 @@ export const wikiDescriptionsCropArea: StorybookComponentsDescriptionItem = {
       'настройка минимального и максимального размера сторон через свойства min и max',
       'клавиатурная навигация и изменение размера с настраиваемыми step и tabindex',
       'выборочное отключение направлений (disabledTop, disabledRight, disabledBottom, disabledLeft)',
-      'режим readonly для полного скрытия оверлея кадрирования',
+      'режим readonly скрывает рамку и отменяет активное перетаскивание с сохранением координат',
       'программное управление через методы expose (get, set, reset)'
     ]
   },
@@ -174,7 +174,12 @@ await step('Call expose().reset()', async () => {
         ru: 'Тест: Отключение, readonly, блокировки сторон, кастомный tag и min'
       },
       propsName: ['disabled', 'readonly', 'disabledTop', 'disabledRight', 'disabledBottom', 'disabledLeft', 'tag', 'min'],
+      setup: `
+      const isReadonly = ref(false)
+      return { isReadonly }
+      `,
       template: `
+        <button type="button" class="wiki-storybook-button" @click="isReadonly = !isReadonly">Toggle readonly</button>
         <div class="wiki-storybook-group">
           <div
             class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-dummy--color--blue"
@@ -194,6 +199,7 @@ await step('Call expose().reset()', async () => {
           >
             <DesignComponent
               :value="[10, 10, 10, 10]"
+              :readonly="isReadonly"
               :min="20"
               tag="section"
               disabled-top
@@ -222,6 +228,18 @@ await expect(lockedCrop).toHaveClass('design-component--disabledRight')
 await expect(lockedCrop).toHaveClass('design-component--disabledBottom')
 await expect(lockedCrop).toHaveClass('design-component--disabledLeft')
 await expect(lockedCrop).not.toHaveAttribute('aria-disabled')
+
+await step('Cancel the active drag on readonly', async () => {
+  const center = lockedCrop?.querySelector<HTMLElement>('[data-value="center"]')
+  await expect(center).toBeInTheDocument()
+  await fireEvent.mouseDown(center!, { buttons: 1 })
+  await expect(canvasElement.ownerDocument.body).toHaveClass('design-component__blockSelection')
+
+  const toggle = within(canvasElement).getByRole('button', { name: 'Toggle readonly' })
+  await fireEvent.click(toggle)
+  await expect(lockedCrop).not.toBeInTheDocument()
+  await expect(canvasElement.ownerDocument.body).not.toHaveClass('design-component__blockSelection')
+})
       `
     },
     {

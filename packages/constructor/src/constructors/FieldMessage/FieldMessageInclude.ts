@@ -1,5 +1,6 @@
 // ai-none
 
+import { mergeProps } from 'vue'
 import {
   type ConstrBind,
   type DesignComponents,
@@ -46,14 +47,14 @@ export class FieldMessageInclude<
   /** Default unique identifier for the counter / Уникальный идентификатор по умолчанию для счетчика */
   readonly counterIdDefault: string = getElementId()
 
-  /** Field counter include / Подключение счетчика поля */
-  protected readonly fieldCounter: FieldCounterInclude
-
   /** Component name / Название компонента */
   protected readonly name = 'fieldMessage'
 
   /** Name of the property for component attributes / Название свойства для атрибутов компонента */
   protected readonly propsAttrsName = 'fieldMessageAttrs'
+
+  /** Counter bindings helper, initialized on demand / Помощник привязок счётчика, создаваемый по запросу */
+  protected fieldCounterItem?: FieldCounterInclude
 
   /**
    * Constructor
@@ -77,8 +78,6 @@ export class FieldMessageInclude<
     protected readonly isCounter?: RefOrNormalOrFunction<boolean | undefined>
   ) {
     super(props, naming, components, extra, index)
-
-    this.fieldCounter = new FieldCounterInclude(this.props, this.naming)
   }
 
   /**
@@ -88,32 +87,27 @@ export class FieldMessageInclude<
    * @returns unique space-separated ID list / список уникальных идентификаторов через пробел
    */
   get id(): string {
-    const props = this.getProps()
-    const propsAttrs = this.getPropsAttrs()
+    const binds = this.binds.value
     const ids: string[] = []
 
-    if (
-      !props.disabled
-      || props.forceShowMessage
-    ) {
-      if (isFilled(props.helperMessage ?? propsAttrs?.helperMessage)) {
-        ids.push(this.helperId)
-      }
+    if (binds.disabled && !binds.forceShow) {
+      return ''
+    }
 
-      if (isFilled(props.warningMessage ?? propsAttrs?.warningMessage)) {
-        ids.push(this.warningId)
-      }
+    if (isFilled(binds.helperMessage, true)) {
+      ids.push(binds.helperId ?? this.helperIdDefault)
+    }
 
-      if (isFilled(this.validation ?? propsAttrs?.validationMessage)) {
-        ids.push(this.validationId)
-      }
+    if (isFilled(binds.warningMessage, true)) {
+      ids.push(binds.warningId ?? this.warningIdDefault)
+    }
 
-      if (
-        this.showCounter()
-        && this.fieldCounter.is
-      ) {
-        ids.push(this.counterId)
-      }
+    if (isFilled(binds.validationMessage, true)) {
+      ids.push(binds.validationId ?? this.validationIdDefault)
+    }
+
+    if (FieldCounterInclude.is(binds)) {
+      ids.push(binds.counterId ?? this.counterIdDefault)
     }
 
     return ids.join(' ')
@@ -168,7 +162,7 @@ export class FieldMessageInclude<
   get validation(): string | undefined {
     const props = this.getProps()
 
-    return isFilled(props.validationMessage)
+    return isFilled(props.validationMessage, true)
       ? props.validationMessage
       : executeFunctionRef(this.validationMessage)
   }
@@ -184,6 +178,16 @@ export class FieldMessageInclude<
   }
 
   /**
+   * Returns the helper for forwarding counter properties, creating it on first use.
+   *
+   * Возвращает помощник для передачи свойств счётчика, создавая его при первом обращении.
+   * @returns counter bindings helper / помощник привязок счётчика
+   */
+  protected get fieldCounter(): FieldCounterInclude {
+    return (this.fieldCounterItem ??= new FieldCounterInclude(this.props, this.naming))
+  }
+
+  /**
    * Combines input attributes with internal component bindings.
    *
    * Объединяет входные атрибуты со внутренними привязками компонента.
@@ -192,9 +196,9 @@ export class FieldMessageInclude<
   protected override toBinds(): Partial<ConstrBind<PropsExtra>> {
     const props = this.getProps()
     const superBinds = super.toBinds()
-    const binds = {
-      ...superBinds,
-      ...getObjectNoUndefined({
+    const binds = mergeProps(
+      superBinds,
+      getObjectNoUndefined({
         disabled: props.disabled,
         forceShow: props.forceShowMessage,
         hasHtmlCode: props.hasHtmlCode,
@@ -207,13 +211,10 @@ export class FieldMessageInclude<
         validationId: props.validationId ?? superBinds.validationId ?? this.validationIdDefault,
         counterId: props.counterId ?? superBinds.counterId ?? this.counterIdDefault
       })
-    } as Partial<ConstrBind<PropsExtra>>
+    ) as Partial<ConstrBind<PropsExtra>>
 
     if (this.showCounter()) {
-      return {
-        ...binds,
-        ...getObjectNoUndefined(this.fieldCounter.bindsIntermediary)
-      } as Partial<ConstrBind<PropsExtra>>
+      return mergeProps(binds, getObjectNoUndefined(this.fieldCounter.bindsIntermediary)) as Partial<ConstrBind<PropsExtra>>
     }
 
     return binds

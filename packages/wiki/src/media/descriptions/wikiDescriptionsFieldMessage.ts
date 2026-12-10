@@ -16,15 +16,15 @@ export const wikiDescriptionsFieldMessage: StorybookComponentsDescriptionItem = 
       'displaying helper text (`helperMessage`), non-blocking warnings (`warningMessage`), and validation errors (`validationMessage`) with CSS priority `--validation` > `--warning` > helper',
       'adding `role="alert"` on error nodes and custom `helperId`, `warningId`, `validationId`, and `counterId` identifiers',
       'hiding output when `disabled` unless `forceShow` is active, and unmounting when inactive',
-      'supporting safe text escaping by default, opt-in `hasHtmlCode`, and `#helper` / `#warning` / `#validation` slots',
-      'integrating character counters (`counterShow`, `counter`, `maxlength`, `maxlengthOnce`, `counterTemplate`, `fieldCounterAttrs`) and `isSkeleton`'
+      'escaping text by default, rendering trusted HTML with `hasHtmlCode`, and `#helper` / `#warning` / `#validation` slots',
+      'integrating character counters (`counterShow`, `counter`, `maxlength`, `counterTemplate`, `fieldCounterAttrs`) and `isSkeleton`'
     ],
     ru: [
       'отображение вспомогательного текста (`helperMessage`), неблокирующих предупреждений (`warningMessage`) и ошибок валидации (`validationMessage`) с CSS-приоритетом `--validation` > `--warning` > подсказка',
       'добавление `role="alert"` для ошибок и настраиваемых идентификаторов `helperId`, `warningId`, `validationId` и `counterId`',
       'скрытие вывода при `disabled` без `forceShow` и полное размонтирование при отсутствии активного содержимого',
-      'экранирование текста по умолчанию, явный `hasHtmlCode` и поддержка слотов `#helper` / `#warning` / `#validation`',
-      'интеграция счётчика символов (`counterShow`, `counter`, `maxlength`, `maxlengthOnce`, `counterTemplate`, `fieldCounterAttrs`) и `isSkeleton`'
+      'экранирование текста по умолчанию, вывод доверенного HTML через `hasHtmlCode` и поддержка слотов `#helper` / `#warning` / `#validation`',
+      'интеграция счётчика символов (`counterShow`, `counter`, `maxlength`, `counterTemplate`, `fieldCounterAttrs`) и `isSkeleton`'
     ]
   },
   render: `
@@ -35,7 +35,7 @@ export const wikiDescriptionsFieldMessage: StorybookComponentsDescriptionItem = 
   play: `
 const component = canvasElement.querySelector<HTMLElement>('.design-component')
 if (component) {
-  expect(component.tagName).toBe('DIV')
+  await expect(component.tagName).toBe('DIV')
 }
   `,
   import: [
@@ -79,20 +79,20 @@ if (component) {
 const messages = canvasElement.querySelectorAll<HTMLElement>('.design-component')
 await expect(messages.length).toBe(4)
 
-expect(messages[0].classList.contains('design-component--validation')).toBe(false)
-expect(messages[0].querySelector('#wiki-field-message-helper')?.textContent?.trim()).toBe('Enter your email address')
+await expect(messages[0].classList.contains('design-component--validation')).toBe(false)
+await expect(messages[0].querySelector('#wiki-field-message-helper')?.textContent?.trim()).toBe('Enter your email address')
 
-expect(messages[1].classList.contains('design-component--warning')).toBe(true)
-expect(messages[1].classList.contains('design-component--validation')).toBe(false)
-expect(messages[1].querySelector('#wiki-field-message-warning')?.textContent?.trim()).toBe('Phone from legacy profile needs confirmation')
+await expect(messages[1].classList.contains('design-component--warning')).toBe(true)
+await expect(messages[1].classList.contains('design-component--validation')).toBe(false)
+await expect(messages[1].querySelector('#wiki-field-message-warning')?.textContent?.trim()).toBe('Phone from legacy profile needs confirmation')
 
-expect(messages[2].classList.contains('design-component--validation')).toBe(true)
+await expect(messages[2].classList.contains('design-component--validation')).toBe(true)
 const errorElement = messages[2].querySelector<HTMLElement>('#wiki-field-message-validation')
 await expect(errorElement).toBeInTheDocument()
 await expect(errorElement).toHaveAttribute('role', 'alert')
 
-expect(messages[3].classList.contains('design-component--validation')).toBe(true)
-expect(messages[3].classList.contains('design-component--warning')).toBe(true)
+await expect(messages[3].classList.contains('design-component--validation')).toBe(true)
+await expect(messages[3].classList.contains('design-component--warning')).toBe(true)
 const fourthInfo = messages[3].querySelector<HTMLElement>('.design-component__info')
 const fourthWarning = messages[3].querySelector<HTMLElement>('.design-component__warning')
 const fourthError = messages[3].querySelector<HTMLElement>('.design-component__error')
@@ -130,13 +130,13 @@ await expect(fourthError).toHaveAttribute('role', 'alert')
       `,
       play: `
 const disabledHost = canvasElement.querySelector<HTMLElement>('.disabled-host')
-expect(disabledHost?.querySelector('.design-component')).toBeNull()
+await expect(disabledHost?.querySelector('.design-component')).toBeNull()
 
 const messages = canvasElement.querySelectorAll<HTMLElement>('.design-component')
 await expect(messages.length).toBe(3)
-expect(messages[0].textContent?.trim()).toBe('Forced visible message')
+await expect(messages[0].textContent?.trim()).toBe('Forced visible message')
 await expect(messages[1].querySelector('strong')).toBeInTheDocument()
-expect(messages[2].querySelector('.design-component__info')?.className).toContain('skeleton')
+await expect(messages[2].querySelector('.design-component__info')?.className).toContain('skeleton')
       `
     },
     {
@@ -153,7 +153,7 @@ expect(messages[2].querySelector('.design-component__info')?.className).toContai
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
             <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Zero Counter</div>
-            <DesignComponent helper-message="Zero value" counter-show :counter="0" :maxlength="50"/>
+            <DesignComponent helper-message="Zero value" counter-show counter="0" maxlength="50"/>
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
             <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Template, ID & Attrs</div>
@@ -162,10 +162,13 @@ expect(messages[2].querySelector('.design-component__info')?.className).toContai
               counter-show
               :counter="95"
               :maxlength="100"
-              :maxlength-once="10"
               counter-template="[c] of [m]"
               counter-id="wiki-field-message-counter"
-              :field-counter-attrs="{ class: 'wiki-custom-message-counter' }"
+              :field-counter-attrs="{
+                class: 'wiki-custom-message-counter',
+                maxlengthOnce: 6,
+                textCharacterRemaining: '[left] characters left'
+              }"
             />
           </div>
         </div>
@@ -174,13 +177,14 @@ expect(messages[2].querySelector('.design-component__info')?.className).toContai
 const messages = canvasElement.querySelectorAll<HTMLElement>('.design-component')
 await expect(messages.length).toBe(3)
 
-expect(messages[0].textContent).toContain('14 / 100')
-expect(messages[1].textContent).toContain('0 / 50')
+await expect(messages[0].textContent).toContain('14 / 100')
+await expect(messages[1].textContent).toContain('0 / 50')
 
 const customCounter = messages[2].querySelector<HTMLElement>('#wiki-field-message-counter')
 await expect(customCounter).toBeInTheDocument()
-expect(customCounter?.classList.contains('wiki-custom-message-counter')).toBe(true)
-expect(customCounter?.textContent?.trim()).toBe('95 of 100')
+await expect(customCounter?.classList.contains('wiki-custom-message-counter')).toBe(true)
+await expect(customCounter?.textContent?.trim()).toBe('95 of 100')
+await expect(messages[2].querySelector('[aria-live="polite"] [role="img"]')).toHaveAttribute('aria-label', '5 characters left')
       `
     },
     {
@@ -222,14 +226,14 @@ expect(customCounter?.textContent?.trim()).toBe('95 of 100')
       play: `
 const messages = canvasElement.querySelectorAll<HTMLElement>('.design-component')
 await expect(messages.length).toBe(4)
-expect(messages[0].textContent?.trim()).toBe('Helper: You can use Latin letters')
-expect(messages[1].classList.contains('design-component--warning')).toBe(true)
-expect(messages[1].textContent?.trim()).toBe('Warning: Value needs confirmation')
-expect(messages[2].classList.contains('design-component--validation')).toBe(true)
-expect(messages[2].textContent?.trim()).toBe('Validation: Please fill out this field')
-expect(messages[3].querySelector('.design-component__info')?.textContent?.trim()).toBe('Scoped (Details): Details')
-expect(messages[3].querySelector('.design-component__warning')?.textContent?.trim()).toBe('Warn (Check): Check')
-expect(messages[3].querySelector('.design-component__error')?.textContent?.trim()).toBe('Error (Required): Required')
+await expect(messages[0].textContent?.trim()).toBe('Helper: You can use Latin letters')
+await expect(messages[1].classList.contains('design-component--warning')).toBe(true)
+await expect(messages[1].textContent?.trim()).toBe('Warning: Value needs confirmation')
+await expect(messages[2].classList.contains('design-component--validation')).toBe(true)
+await expect(messages[2].textContent?.trim()).toBe('Validation: Please fill out this field')
+await expect(messages[3].querySelector('.design-component__info')?.textContent?.trim()).toBe('Scoped (Details): Details')
+await expect(messages[3].querySelector('.design-component__warning')?.textContent?.trim()).toBe('Warn (Check): Check')
+await expect(messages[3].querySelector('.design-component__error')?.textContent?.trim()).toBe('Error (Required): Required')
       `
     },
 
@@ -301,31 +305,31 @@ const host = canvasElement.querySelector<HTMLElement>('.reactive-host')!
 await step('Initial state renders helper message and counter', async () => {
   const root = host.querySelector<HTMLElement>('.design-component')
   await expect(root).toBeInTheDocument()
-  expect(root?.querySelector('.design-component__info')?.textContent?.trim()).toBe('Initial helper')
-  expect(root?.textContent).toContain('5 / 40')
+  await expect(root?.querySelector('.design-component__info')?.textContent?.trim()).toBe('Initial helper')
+  await expect(root?.textContent).toContain('5 / 40')
 })
 
 await step('Toggling warning and validation switches modifiers and alert element', async () => {
   const toggleWarningButton = canvas.getByRole('button', { name: 'Toggle Warning' })
   const toggleValidationButton = canvas.getByRole('button', { name: 'Toggle Validation' })
   await userEvent.click(toggleWarningButton)
-  expect(host.querySelector('.design-component')?.classList.contains('design-component--warning')).toBe(true)
-  expect(host.querySelector('.design-component__warning')?.textContent?.trim()).toBe('Warning text')
+  await expect(host.querySelector('.design-component')?.classList.contains('design-component--warning')).toBe(true)
+  await expect(host.querySelector('.design-component__warning')?.textContent?.trim()).toBe('Warning text')
   await userEvent.click(toggleValidationButton)
-  expect(host.querySelector('.design-component')?.classList.contains('design-component--validation')).toBe(true)
-  expect(host.querySelector('.design-component')?.classList.contains('design-component--warning')).toBe(true)
+  await expect(host.querySelector('.design-component')?.classList.contains('design-component--validation')).toBe(true)
+  await expect(host.querySelector('.design-component')?.classList.contains('design-component--warning')).toBe(true)
   await expect(host.querySelector('.design-component__error')).toHaveAttribute('role', 'alert')
   await userEvent.click(toggleValidationButton)
-  expect(host.querySelector('.design-component')?.classList.contains('design-component--validation')).toBe(false)
+  await expect(host.querySelector('.design-component')?.classList.contains('design-component--validation')).toBe(false)
   await userEvent.click(toggleWarningButton)
-  expect(host.querySelector('.design-component')?.classList.contains('design-component--warning')).toBe(false)
+  await expect(host.querySelector('.design-component')?.classList.contains('design-component--warning')).toBe(false)
 })
 
 await step('Toggling disabled hides root until forceShow is enabled', async () => {
   const toggleDisabledButton = canvas.getByRole('button', { name: 'Toggle Disabled' })
   const toggleForceShowButton = canvas.getByRole('button', { name: 'Toggle Force Show' })
   await userEvent.click(toggleDisabledButton)
-  expect(host.querySelector('.design-component')).toBeNull()
+  await expect(host.querySelector('.design-component')).toBeNull()
   await userEvent.click(toggleForceShowButton)
   await expect(host.querySelector('.design-component')).toBeInTheDocument()
   await userEvent.click(toggleForceShowButton)
@@ -334,24 +338,24 @@ await step('Toggling disabled hides root until forceShow is enabled', async () =
 
 await step('Incrementing counter, toggling skeleton, and clearing all content updates DOM', async () => {
   await userEvent.click(canvas.getByRole('button', { name: 'Increment Counter' }))
-  expect(host.textContent).toContain('10 / 40')
+  await expect(host.textContent).toContain('10 / 40')
 
   const toggleSkeletonButton = canvas.getByRole('button', { name: 'Toggle Skeleton' })
   await userEvent.click(toggleSkeletonButton)
-  expect(host.querySelector('.design-component__info')?.className).toContain('skeleton')
+  await expect(host.querySelector('.design-component__info')?.className).toContain('skeleton')
   await userEvent.click(toggleSkeletonButton)
 
   await userEvent.click(canvas.getByRole('button', { name: 'Toggle Helper' }))
   await userEvent.click(canvas.getByRole('button', { name: 'Toggle Counter' }))
-  expect(host.querySelector('.design-component')).toBeNull()
+  await expect(host.querySelector('.design-component')).toBeNull()
 })
       `
     },
     {
       id: 'FieldMessageTestBoundaries',
       name: {
-        en: 'Test: Boundaries, Multilingual, RTL & XSS Safety',
-        ru: 'Тест: Граничные значения, RTL и безопасность XSS'
+        en: 'Test: Zero, Escaped Text, Multilingual Text & RTL',
+        ru: 'Тест: Ноль, экранирование текста, многоязычный текст и RTL'
       },
       template: `
         <div class="wiki-storybook-flex-column">
@@ -375,32 +379,39 @@ await step('Incrementing counter, toggling skeleton, and clearing all content up
               :maxlength="40"
             />
           </div>
-          <div class="xss-host">
-            <DesignComponent helper-message="<img src=x onerror=alert(1)>"/>
+          <div class="zero-host">
+            <DesignComponent validation-message="0"/>
+          </div>
+          <div class="escaped-text-host">
+            <DesignComponent helper-message="<b>Literal text</b>"/>
           </div>
         </div>
       `,
       play: `
 await step('Empty and whitespace-only messages render nothing in DOM', async () => {
-  expect(canvasElement.querySelector('.empty-host .design-component')).toBeNull()
+  await expect(canvasElement.querySelector('.empty-host .design-component')).toBeNull()
 })
 
 await step('Multilingual diacritics, Cyrillic, Emoji, and RTL render cleanly', async () => {
   const multi = canvasElement.querySelector<HTMLElement>('.multilingual-host .design-component')
   await expect(multi).toBeInTheDocument()
-  expect(multi?.querySelector('.design-component__info')?.textContent?.trim()).toBe('Học tiếng Việt — Подсказка поля 🚀')
-  expect(multi?.querySelector('.design-component__error')?.textContent?.trim()).toBe('Lỗi xác thực — Ошибка ввода 🔒')
+  await expect(multi?.querySelector('.design-component__info')?.textContent?.trim()).toBe('Học tiếng Việt — Подсказка поля 🚀')
+  await expect(multi?.querySelector('.design-component__error')?.textContent?.trim()).toBe('Lỗi xác thực — Ошибка ввода 🔒')
 
   const rtl = canvasElement.querySelector<HTMLElement>('.rtl-host .design-component')
   await expect(rtl).toBeInTheDocument()
-  expect(window.getComputedStyle(rtl!).direction).toBe('rtl')
+  await expect(window.getComputedStyle(rtl!).direction).toBe('rtl')
 })
 
-await step('HTML/XSS string renders strictly as escaped text when hasHtmlCode is false', async () => {
-  const xss = canvasElement.querySelector<HTMLElement>('.xss-host .design-component')
-  await expect(xss).toBeInTheDocument()
-  expect(xss?.textContent?.trim()).toBe('<img src=x onerror=alert(1)>')
-  expect(xss?.querySelector('img')).toBeNull()
+await step('The text zero remains a validation message', async () => {
+  await expect(canvasElement.querySelector('.zero-host [role="alert"]')).toHaveTextContent('0')
+})
+
+await step('Markup renders as plain text when hasHtmlCode is false', async () => {
+  const escapedText = canvasElement.querySelector<HTMLElement>('.escaped-text-host .design-component')
+  await expect(escapedText).toBeInTheDocument()
+  await expect(escapedText?.textContent?.trim()).toBe('<b>Literal text</b>')
+  await expect(escapedText?.querySelector('b')).toBeNull()
 })
       `
     }
@@ -429,8 +440,8 @@ await step('HTML/XSS string renders strictly as escaped text when hasHtmlCode is
     `,
     description: `
 Subcomponent of the Field wrapper used to display helper text, non-blocking warning messages, validation errors, and character counters beneath input fields.
-Automatically activates validation state (--validation) when validationMessage or #validation slot is present, and warning state (--warning) when warningMessage or #warning slot is present (CSS priority: validation > warning > helper). Adds role="alert" to error nodes, hides output when disabled unless forceShow is true, supports opt-in hasHtmlCode markup, and integrates FieldCounter and isSkeleton.
-Controlled via helperMessage, warningMessage, validationMessage, helperId, warningId, validationId, disabled, forceShow, hasHtmlCode, isSkeleton, counterShow, counter, maxlength, maxlengthOnce, counterTemplate, counterId, fieldCounterAttrs, and #helper/#warning/#validation slots.
+Automatically activates validation state (--validation) when validationMessage or #validation slot is present, and warning state (--warning) when warningMessage or #warning slot is present (CSS priority: validation > warning > helper). Adds role="alert" to error nodes, hides output when disabled unless forceShow is true, renders trusted HTML when hasHtmlCode is enabled, and integrates FieldCounter and isSkeleton.
+Controlled via helperMessage, warningMessage, validationMessage, helperId, warningId, validationId, disabled, forceShow, hasHtmlCode, isSkeleton, counterShow, counter, maxlength, counterTemplate, counterId, fieldCounterAttrs, and #helper/#warning/#validation slots.
     `,
     hide: true
   }

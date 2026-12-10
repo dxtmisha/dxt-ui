@@ -141,7 +141,7 @@ const incrementCounter = (): void => {
         <DemoFlex direction="column">
           <DemoBox>
             <D1FieldMessage
-              helper-message="Escaped markup: <strong>not bold</strong> &amp; <img src=x onerror=alert(1)>"
+              helper-message="Escaped markup: <strong>not bold</strong> &amp; <em>not italic</em>"
               :has-html-code="false"
             />
           </DemoBox>
@@ -317,6 +317,19 @@ const incrementCounter = (): void => {
             validation-id="demo-field-message-validation"
           />
         </DemoBox>
+        <DemoBox data-testid="composed-field-message">
+          <D1Input
+            label="Short bio"
+            model-value="Vue"
+            counter-show
+            :maxlength="40"
+            :field-message-attrs="{
+              helperMessage: 'Write a short bio',
+              helperId: 'demo-composed-field-message-hint',
+              counterId: 'demo-composed-field-message-counter'
+            }"
+          />
+        </DemoBox>
       </D1Group>
 
       <D1Group label="Boundary & Multilingual">
@@ -336,7 +349,7 @@ const incrementCounter = (): void => {
             <DemoFlex direction="column">
               <D1FieldMessage helper-message="A"/>
               <D1FieldMessage helper-message="0" validation-message="0"/>
-              <D1FieldMessage validation-message="<img src=x onerror=alert(1)>"/>
+              <D1FieldMessage validation-message="<b>Literal text</b>"/>
             </DemoFlex>
           </DemoBox>
 
@@ -432,28 +445,30 @@ const incrementCounter = (): void => {
           </DemoFlex>
 
           <DemoBox data-testid="interactive-preview">
-            <D1FieldMessage
-              :helper-message="interactiveHelper"
-              :warning-message="interactiveWarning"
-              :validation-message="interactiveValidation"
-              :disabled="interactiveDisabled"
-              :force-show="interactiveForceShow"
-              :has-html-code="interactiveHasHtmlCode"
-              :is-skeleton="interactiveSkeleton"
-              :counter-show="interactiveCounterShow"
-              :counter="interactiveCounter"
-              :maxlength="50"
-            >
-              <template v-if="interactiveUseSlots" #helper>
-                <span><strong>Slot Helper:</strong> {{ interactiveHelper || 'Empty' }}</span>
-              </template>
-              <template v-if="interactiveUseSlots && interactiveWarning" #warning>
-                <span><strong>Slot Warning:</strong> {{ interactiveWarning }}</span>
-              </template>
-              <template v-if="interactiveUseSlots && interactiveValidation" #validation>
-                <span><strong>Slot Validation:</strong> {{ interactiveValidation }}</span>
-              </template>
-            </D1FieldMessage>
+            <D1Skeleton :active="interactiveSkeleton">
+              <D1FieldMessage
+                :helper-message="interactiveHelper"
+                :warning-message="interactiveWarning"
+                :validation-message="interactiveValidation"
+                :disabled="interactiveDisabled"
+                :force-show="interactiveForceShow"
+                :has-html-code="interactiveHasHtmlCode"
+                :is-skeleton="interactiveSkeleton"
+                :counter-show="interactiveCounterShow"
+                :counter="interactiveCounter"
+                :maxlength="50"
+              >
+                <template v-if="interactiveUseSlots" #helper>
+                  <span><strong>Slot Helper:</strong>{{ ' ' }}</span>
+                </template>
+                <template v-if="interactiveUseSlots && interactiveWarning" #warning>
+                  <span><strong>Slot Warning:</strong>{{ ' ' }}</span>
+                </template>
+                <template v-if="interactiveUseSlots && interactiveValidation" #validation>
+                  <span><strong>Slot Validation:</strong>{{ ' ' }}</span>
+                </template>
+              </D1FieldMessage>
+            </D1Skeleton>
           </DemoBox>
 
           <DemoValue label="State" :value="stateSummary"/>

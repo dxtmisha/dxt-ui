@@ -6,7 +6,7 @@ import { CropAreaWikiStorybook } from './wiki'
 // :story-import [!] System label / Системная метка
 import { ref } from 'vue'
 import type { CropAreaCoordinator, CropAreaEventParameters, CropAreaExpose } from '@dxtmisha/constructor/CropArea'
-import { expect, within, userEvent } from 'storybook/test'
+import { expect, within, userEvent, fireEvent } from 'storybook/test'
 // :story-import [!] System label / Системная метка
 
 const meta = {
@@ -163,8 +163,13 @@ export const CropAreaTestStatesAndOptions: Story = {
   name: 'Тест: Отключение, readonly, блокировки сторон, кастомный tag и min',
   render: () => ({
     components: { D1CropArea },
+    setup() {
+      const isReadonly = ref(false)
+      return { isReadonly }
+    },
     template: `
         
+        <button type="button" class="wiki-storybook-button" @click="isReadonly = !isReadonly">Toggle readonly</button>
         <div class="wiki-storybook-group">
           <div
             class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-dummy--color--blue"
@@ -184,6 +189,7 @@ export const CropAreaTestStatesAndOptions: Story = {
           >
             <D1CropArea
               :value="[10, 10, 10, 10]"
+              :readonly="isReadonly"
               :min="20"
               tag="section"
               disabled-top
@@ -196,7 +202,7 @@ export const CropAreaTestStatesAndOptions: Story = {
       
     `
   }),
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, step }) => {
     const disabledCrop = canvasElement.querySelector<HTMLElement>('[data-testid="crop-host-disabled"] .d1-cropArea')
     const readonlyCrop = canvasElement.querySelector<HTMLElement>('[data-testid="crop-host-readonly"] .d1-cropArea')
     const lockedCrop = canvasElement.querySelector<HTMLElement>('[data-testid="crop-host-locks"] .d1-cropArea')
@@ -214,6 +220,18 @@ export const CropAreaTestStatesAndOptions: Story = {
     await expect(lockedCrop).toHaveClass('d1-cropArea--disabledBottom')
     await expect(lockedCrop).toHaveClass('d1-cropArea--disabledLeft')
     await expect(lockedCrop).not.toHaveAttribute('aria-disabled')
+
+    await step('Cancel the active drag on readonly', async () => {
+      const center = lockedCrop?.querySelector<HTMLElement>('[data-value="center"]')
+      await expect(center).toBeInTheDocument()
+      await fireEvent.mouseDown(center!, { buttons: 1 })
+      await expect(canvasElement.ownerDocument.body).toHaveClass('d1-cropArea__blockSelection')
+
+      const toggle = within(canvasElement).getByRole('button', { name: 'Toggle readonly' })
+      await fireEvent.click(toggle)
+      await expect(lockedCrop).not.toBeInTheDocument()
+      await expect(canvasElement.ownerDocument.body).not.toHaveClass('d1-cropArea__blockSelection')
+    })
   }
 }
 export const CropAreaTestConstraintsKeyboardAndEvents: Story = {
