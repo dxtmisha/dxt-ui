@@ -7,5 +7,8 @@
   "border-width": "{sys.spacing.outline}",
   "border-color": "{sys.palette.outline}",
   "border-opacity": "{sys.opacity.outline}",
-  "border-radius": "{sys.rounded.lg}"
+  "border-radius": "{sys.rounded.lg}",
+  "~blur": {
+    "backdrop-filter": "{sys.blur.xl}"
+  }
 }

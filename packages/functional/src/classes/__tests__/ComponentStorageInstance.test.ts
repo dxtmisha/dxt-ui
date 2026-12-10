@@ -221,4 +221,38 @@ describe('ComponentStorageInstance', () => {
       expect(storage.get('constructor')?.props).toEqual({ label: 'Safe' })
     })
   })
+
+  describe('render()', () => {
+    it('should return a render function that returns undefined when component is not registered', () => {
+      const storage = new ComponentStorageInstance()
+      const renderFn = storage.render('missing')
+
+      expect(typeof renderFn).toBe('function')
+      expect(renderFn()).toBeUndefined()
+    })
+
+    it('should return a render function that creates a VNode with merged props, children, and default key', () => {
+      const storage = new ComponentStorageInstance()
+      storage.add('button', ButtonStub, {
+        label: 'Default',
+        disabled: false
+      })
+
+      const renderFn = storage.render(
+        'button',
+        { disabled: true },
+        'Click me'
+      )
+
+      const vnode = renderFn()
+      expect(vnode).toBeDefined()
+      expect(vnode?.type).toBe(ButtonStub)
+      expect(vnode?.props).toMatchObject({
+        label: 'Default',
+        disabled: true,
+        key: '.button'
+      })
+      expect(vnode?.children).toBe('Click me')
+    })
+  })
 })

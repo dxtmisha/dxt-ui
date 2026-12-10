@@ -24,6 +24,10 @@
     border-width: var(--d1-sys-spacing-outline);
     @include ui.borderColor(#{var(--d1-sys-palette-outline)});
     @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)});
+    
+    &--blur {
+      backdrop-filter: var(--d1-sys-blur-xl);
+    }
   }
   // :style [!] System label / Системная метка
 

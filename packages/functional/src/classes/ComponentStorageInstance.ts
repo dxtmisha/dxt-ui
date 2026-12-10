@@ -1,8 +1,13 @@
-import type { Component } from 'vue'
+import type { Component, VNode } from 'vue'
 import { forEach, type ItemList } from '@dxtmisha/functional-basic'
 
+import { render } from '../functions/ref/render'
 import { toBind } from '../functions/toBind'
 
+import type {
+  RawChildren,
+  RawSlots
+} from '../types/refTypes'
 import type {
   ComponentStorageData,
   ComponentStorageList,
@@ -110,5 +115,40 @@ export class ComponentStorageInstance {
     })
 
     return this
+  }
+
+  /**
+   * Returns a render function that renders the registered component by name with merged properties and children.
+   *
+   * Возвращает функцию рендеринга, которая рендерит зарегистрированный компонент по имени с объединёнными свойствами и дочерними элементами.
+   * @param name component name / название компонента
+   * @param props additional properties to merge with defaults / дополнительные свойства для объединения со свойствами по умолчанию
+   * @param children child content or slots / дочернее содержимое или слоты
+   * @param index external identifier used for the automatic key / внешний идентификатор для автоматического ключа
+   * @returns render function returning VNode or undefined if not found / функция рендеринга, возвращающая VNode или undefined, если компонент не найден
+   */
+  render<
+    C extends Component = Component,
+    P extends ItemList = ItemList
+  >(
+    name: string,
+    props?: P,
+    children?: RawChildren | RawSlots,
+    index?: string
+  ): () => VNode | undefined {
+    return () => {
+      const item = this.get<C, P>(name, props)
+
+      if (item) {
+        return render(
+          item.component,
+          item.props,
+          children,
+          index ?? name
+        )
+      }
+
+      return undefined
+    }
   }
 }

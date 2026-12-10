@@ -26,7 +26,8 @@ const props = withDefaults(defineProps<SurfaceProps>(), defaults)
 const classesToken = computed<ConstrClasses>(() => ({
   main: {
     // :classes-values [!] System label / Системная метка
-    'd1-surface': true
+    'd1-surface': true,
+    'd1-surface--blur': props.blur
     // :classes-values [!] System label / Системная метка
   }
 }))

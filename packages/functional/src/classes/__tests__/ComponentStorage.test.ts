@@ -99,4 +99,39 @@ describe('ComponentStorage', () => {
       expect(ComponentStorage.get('badge', { count: 0 })?.props).toEqual({ count: 0 })
     })
   })
+
+  describe('render()', () => {
+    it('should return a render function that returns undefined when component is not registered', () => {
+      const renderFn = ComponentStorage.render('missing')
+
+      expect(typeof renderFn).toBe('function')
+      expect(renderFn()).toBeUndefined()
+    })
+
+    it('should return a render function that renders the registered component with merged props, children, and key', () => {
+      ComponentStorage.add('card', CardStub, {
+        title: 'Default',
+        elevated: true
+      })
+
+      const renderFn = ComponentStorage.render(
+        'card',
+        { title: 'Custom' },
+        'Card Content',
+        'custom-index'
+      )
+
+      expect(typeof renderFn).toBe('function')
+
+      const vnode = renderFn()
+      expect(vnode).toBeDefined()
+      expect(vnode?.type).toBe(CardStub)
+      expect(vnode?.props).toMatchObject({
+        title: 'Custom',
+        elevated: true,
+        key: '.custom-index'
+      })
+      expect(vnode?.children).toBe('Card Content')
+    })
+  })
 })

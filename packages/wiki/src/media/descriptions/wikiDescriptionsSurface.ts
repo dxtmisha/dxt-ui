@@ -203,9 +203,6 @@ await waitFor(() => {
   ],
   documentation: {
     body: `
-<Story of={Component.Surface}/>
-<Controls />
-
 <StorybookDescriptions componentName={'Surface'} type={'surface'}/>
 <Canvas of={Component.SurfaceBasic}/>
 `,
