@@ -3,7 +3,7 @@
 import {
   type Ref,
   ref,
-  type WatchHandle,
+  shallowRef,
   watch
 } from 'vue'
 import {
@@ -12,6 +12,9 @@ import {
 } from '@dxtmisha/functional'
 
 import type { ImageProps } from './props'
+
+/** Preload distance when no offset is supplied / Расстояние предзагрузки при отсутствии отступа */
+const DEFAULT_PRELOAD_OFFSET = '256px'
 
 /**
  * Class for managing lazy loading of image elements.
@@ -34,12 +37,6 @@ export class ImageLazy extends DesignLifecycleAbstract {
     return Boolean(props?.lazy)
   }
 
-  /** Item tracking instance / Экземпляр отслеживания появления */
-  protected item?: ReturnType<typeof useLazyItemByMarginRef>
-
-  /** Watch handle for tracking status / Дескриптор наблюдения за статусом */
-  protected status?: WatchHandle
-
   /**
    * Constructor for creating a lazy loading manager.
    *
@@ -57,27 +54,8 @@ export class ImageLazy extends DesignLifecycleAbstract {
   /** Initialization status / Статус инициализации */
   protected readonly init = ref<boolean>(false)
 
-  /** Callback after component mounting / Обработчик после монтирования компонента */
-  override readonly onMounted = (): void => {
-    this.stopWatch()
-    this.registerWatch(
-      watch(
-        [
-          this.element,
-          () => this.props.lazy,
-          () => this.props.preloadOffset
-        ],
-        () => this.update(),
-        { immediate: true }
-      )
-    )
-  }
-
-  /** Callback after component unmounting / Обработчик после демонтирования компонента */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch()
-    this.reset()
-  }
+  /** Active visibility registration / Активная подписка на видимость */
+  protected readonly item = shallowRef<ReturnType<typeof useLazyItemByMarginRef>>()
 
   /**
    * Determines whether lazy loading is enabled.
@@ -106,9 +84,9 @@ export class ImageLazy extends DesignLifecycleAbstract {
   }
 
   /**
-   * Resets lazy loading status and stops the active watcher.
+   * Resets lazy loading status and releases the visibility registration.
    *
-   * Сбрасывает статус ленивой загрузки и останавливает активный наблюдатель.
+   * Сбрасывает статус ленивой загрузки и снимает подписку на видимость.
    */
   reset(): void {
     this.init.value = false
@@ -123,30 +101,61 @@ export class ImageLazy extends DesignLifecycleAbstract {
   make(): void {
     this.reset()
 
-    const preloadOffset = this.props.preloadOffset ?? '256px'
-    this.item = useLazyItemByMarginRef(this.element, `${preloadOffset} 0px`)
-    this.status = watch(this.item.lazyItemStatus, (status) => {
-      if (status) {
-        this.init.value = true
-        this.stop()
-      }
-    }, { immediate: true })
+    const preloadOffset = this.props.preloadOffset ?? DEFAULT_PRELOAD_OFFSET
+    this.item.value = useLazyItemByMarginRef(this.element, `${preloadOffset} 0px`)
+
+    if (this.item.value.lazyItemStatus.value) {
+      this.onVisible()
+    }
+  }
+
+  /** Callback after component mounting / Обработчик после монтирования компонента */
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        [
+          this.element,
+          () => this.props.lazy,
+          () => this.props.preloadOffset
+        ],
+        () => this.update(),
+        { immediate: true }
+      ),
+      watch(
+        () => this.item.value?.lazyItemStatus.value,
+        (visible) => {
+          if (visible) {
+            this.onVisible()
+          }
+        }
+      )
+    )
+  }
+
+  /** Callback after component unmounting / Обработчик после демонтирования компонента */
+  override readonly onUnmounted = (): void => {
+    this.stopWatch()
+    this.reset()
   }
 
   /**
-   * Stops lazy tracking and active watcher.
+   * Releases the current visibility registration.
    *
-   * Останавливает отслеживание ленивой загрузки и активный наблюдатель.
+   * Снимает текущую подписку на видимость.
    */
   stop(): void {
-    if (this.status) {
-      this.status.stop()
-      this.status = undefined
-    }
+    this.item.value?.removeLazyItem()
+    this.item.value = undefined
+  }
 
-    if (this.item) {
-      this.item.removeLazyItem()
-      this.item = undefined
-    }
+  /**
+   * Enables loading and releases this image's visibility subscription.
+   *
+   * Разрешает загрузку и снимает подписку на видимость этого изображения.
+   */
+  protected readonly onVisible = (): void => {
+    this.init.value = true
+    this.stop()
   }
 }

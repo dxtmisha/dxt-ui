@@ -127,7 +127,10 @@ export class ImageDesign<
    * @returns rendered img item VNode / отрендеренный VNode элемента img
    */
   readonly renderImgItem = (): VNode => {
-    return h('img', this.item.i('img').binds.value)
+    return h('img', mergeProps(
+      { ...this.item.i('img').binds.value },
+      this.item.responsiveBinds ?? {}
+    ))
   }
 
   /**
@@ -202,7 +205,7 @@ export class ImageDesign<
   protected initExpose(): EXPOSE {
     return {
       getType: (): ImageTypeItem => this.item.i('type').get(),
-      getData: (): ImageEventItem => this.item.i('data').image.value
+      getData: (): ImageEventItem => this.item.data
     } as EXPOSE
   }
 

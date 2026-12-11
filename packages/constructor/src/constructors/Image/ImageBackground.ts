@@ -12,6 +12,8 @@ import { type ImageProps } from './props'
 
 /** Regular expression to detect a percentage suffix / Регулярное выражение для определения суффикса процента */
 const REGEXP_PERCENT = /%$/
+/** Characters that can escape or break a quoted CSS URL / Символы, нарушающие синтаксис CSS-адреса в кавычках */
+const REGEXP_CSS_URL = /["\\\n\r\f]/g
 
 /**
  * Computes CSS background-related values for an image component.
@@ -91,18 +93,18 @@ export class ImageBackground {
   })
 
   /**
-   * Returns the CSS `url(...)` string for the background-image property,
-   * or `null` if no image source is available.
+   * Encodes CSS string delimiters in background and mask URLs without changing the native image source.
    *
-   * Возвращает строку CSS `url(...)` для свойства background-image,
-   * или `null`, если источник изображения отсутствует.
+   * Кодирует разделители CSS-строки в адресах фона и маски, сохраняя исходный адрес для тега img.
    * @returns formatted CSS url string or null / отформатированная строка CSS url или null
    */
   get image(): string | null {
     const image = this.imageSrc
 
     if (image) {
-      return `url("${image}")`
+      const source = image.replace(REGEXP_CSS_URL, encodeURIComponent)
+
+      return `url("${source}")`
     }
 
     return null

@@ -111,6 +111,24 @@ describe('ImageType', () => {
   })
 
   describe('SSR / unmounted state vs mounted client state and reactivity', () => {
+    it('should classify paths and buffers without a global File constructor', () => {
+      vi.stubGlobal('File', undefined)
+      try {
+        expect(new ImageType({ value: '/photo.png' }, isMounted).get()).toBe(ImageTypeValue.image)
+        expect(new ImageType({ value: new ArrayBuffer(1) }, isMounted).get()).toBe(ImageTypeValue.array)
+      } finally {
+        vi.unstubAllGlobals()
+      }
+    })
+
+    it('should keep HTML data URLs out of PDF mode before and after mounting', () => {
+      const mounted = ref(false)
+      const type = new ImageType({ value: 'data:text/html,preview.pdf' }, mounted)
+      expect(type.get()).toBe(ImageTypeValue.image)
+      mounted.value = true
+      expect(type.get()).toBe(ImageTypeValue.image)
+    })
+
     it('should recognize an explicit image: source even before client mounting', () => {
       const mounted = ref(false)
       expect(new ImageType({ value: 'image:photo.png' }, mounted).get()).toBe(ImageTypeValue.image)

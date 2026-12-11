@@ -1,5 +1,5 @@
 import type { Ref } from 'vue'
-import type { ListRecord, NumberOrString, NumberOrStringOrBoolean } from '@dxtmisha/functional'
+import type { ConstrBind, ListRecord, NumberOrString, NumberOrStringOrBoolean } from '@dxtmisha/functional'
 import type { FieldInputCheckInclude } from '../classes/Field/FieldInputCheckInclude'
 import type { CropAreaCoordinator } from '../constructors/CropArea'
 import type { ListItemPropsBasic } from '../constructors/ListItem'
@@ -302,7 +302,7 @@ export type FieldBasicProps<Value = any>
     match?: FieldMatch
 
     /** Additional attributes for the input element/ Дополнительные атрибуты для элемента инпута */
-    inputAttrs?: Record<string, any>
+    inputAttrs?: ConstrBind<Record<string, any>>
   }
 
 /**

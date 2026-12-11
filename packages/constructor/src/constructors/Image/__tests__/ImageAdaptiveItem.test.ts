@@ -396,11 +396,13 @@ describe('ImageAdaptiveItem', () => {
       expect(fixture.item.backgroundSize).toBe('100% auto')
 
       fixture.item.remove()
+      const lookup = vi.spyOn(ImageCalculationList, 'get')
       expect(fixture.item.isBeyond()).toBe(false)
       expect(fixture.item.type).toBeUndefined()
       expect(fixture.item.size.value).toBe(0)
       expect(fixture.item.factor.value).toBe(1)
       expect(fixture.item.backgroundSize).toBeNull()
+      expect(lookup).not.toHaveBeenCalled()
 
       fixture.element.value?.remove()
       expect(fixture.item.is()).toBe(false)
@@ -470,6 +472,24 @@ describe('ImageAdaptiveItem', () => {
 
       expect(fixture.item.isBeyond()).toBe(false)
       expect(ImageCalculationList.get('gallery').width).toBe(0)
+    })
+
+    it('should observe visibility again after adaptive mode is re-enabled', async () => {
+      const fixture = await createAdaptive({ adaptiveAlways: false })
+      notifyIntersection(fixture.element.value, true)
+      await flushCalculations()
+      expect(fixture.item.isBeyond()).toBe(true)
+
+      fixture.props.adaptive = false
+      await flushCalculations()
+      expect(intersections.every(item => item.targets.size === 0)).toBe(true)
+      fixture.props.adaptive = true
+      await flushCalculations()
+      expect(fixture.item.isBeyond()).toBe(false)
+
+      notifyIntersection(fixture.element.value, true)
+      await flushCalculations()
+      expect(fixture.item.isBeyond()).toBe(true)
     })
 
     it('should remove unloaded image data and reactivate after loading', async () => {

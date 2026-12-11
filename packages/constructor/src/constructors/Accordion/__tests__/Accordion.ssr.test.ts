@@ -118,9 +118,8 @@ async function renderAccordionSsr(
   const Component = defineComponent({
     setup() {
       const props = reactive<AccordionProps>({ ...properties })
-      // @ts-expect-error TS2589 workaround for mock components in test
       const design = new AccordionDesign('d1.accordion', props, {
-        components: defaultComponents as any
+        components: defaultComponents
       })
 
       return design.render()

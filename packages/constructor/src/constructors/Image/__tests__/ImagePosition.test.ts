@@ -74,13 +74,15 @@ describe('ImagePosition', () => {
     })
   })
 
-  describe('Empty and nullish inputs', () => {
+  describe('Empty or unsafe positions', () => {
     it.each([
+      [{ x: '25%;position:fixed', y: 0 }, 'center', '0'],
+      [{ x: 'calc(50% - 1px)', y: 'top;inset:0' }, 'calc(50% - 1px)', 'center'],
       [{ x: undefined, y: undefined }, 'center', 'center'],
       [{ x: '', y: '' }, 'center', 'center'],
       [{ x: '10%', y: '' }, '10%', 'center'],
       [{ x: '', y: '90%' }, 'center', '90%']
-    ] satisfies Array<[ImageProps, string, string]>)('should fall back to "center" for empty or undefined axis in %j', (props, expectedX, expectedY) => {
+    ] satisfies Array<[ImageProps, string, string]>)('should fall back to "center" only for the affected axis in %j', (props, expectedX, expectedY) => {
       const position = new ImagePosition(props, () => new ImageCoordinator(props))
       expect([position.x, position.y]).toEqual([expectedX, expectedY])
     })

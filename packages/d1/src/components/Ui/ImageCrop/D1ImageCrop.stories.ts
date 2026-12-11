@@ -5,8 +5,8 @@ import { ImageCropWikiStorybook } from './wiki'
 
 // :story-import [!] System label / Системная метка
 import { ref } from 'vue'
-import { image1 } from '@dxtmisha/wiki/media'
-import { expect, within, userEvent } from 'storybook/test'
+import { image1, image2 } from '@dxtmisha/wiki/media'
+import { expect, within, userEvent, waitFor } from 'storybook/test'
 // :story-import [!] System label / Системная метка
 
 const meta = {
@@ -120,7 +120,7 @@ export const ImageCropTestStatesAndProps: Story = {
             alt="Readonly crop alt"
             :value="[20, 20, 20, 20]"
             readonly
-            :crop-area-attrs="{ locked: 'top' }"
+            :crop-area-attrs="{ disabledTop: true }"
           />
         </div>
       
@@ -135,6 +135,44 @@ export const ImageCropTestStatesAndProps: Story = {
     await expect(disabledComponent?.querySelector('img')).toHaveAttribute('alt', 'Disabled crop alt')
 
     await expect(readonlyComponent?.querySelector('.d1-imageCrop__cropArea')).toBeNull()
+  }
+}
+export const ImageCropTestResponsiveSources: Story = {
+  name: 'Тест: Адаптивные источники и резервное изображение',
+  render: () => ({
+    components: { D1ImageCrop },
+    setup() {
+      return {
+        picture: { value: image1, picture: [{ media: '(min-width: 640px)', srcset: image2 }] },
+        srcset: { value: image1, srcset: image2 + ' 2x' }
+      }
+    },
+    template: `
+        <div class="wiki-storybook-group">
+          <D1ImageCrop
+            class="wiki-storybook-item wiki-storybook-item--rectangle"
+            :image="picture"
+            alt="Responsive picture"
+          />
+          <D1ImageCrop
+            class="wiki-storybook-item wiki-storybook-item--rectangle"
+            :image="srcset"
+            alt="Responsive density"
+          />
+        </div>
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    await waitFor(async () => {
+      const picture = canvasElement.querySelector('picture')
+      const candidate = picture?.querySelector('source')
+      const density = canvasElement.querySelector('img[alt="Responsive density"]')
+      await expect(candidate).toHaveAttribute('media', '(min-width: 640px)')
+      await expect(candidate).toHaveAttribute('srcset', image2)
+      await expect(picture?.querySelector('img')).toHaveAttribute('alt', 'Responsive picture')
+      await expect(density).toHaveAttribute('srcset', image2 + ' 2x')
+      await expect(density).toHaveAttribute('src', image1)
+    })
   }
 }
 // :story-items [!] System label / Системная метка

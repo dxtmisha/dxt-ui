@@ -1,6 +1,7 @@
 // ai-none
 
 import { ImageCoordinator } from './ImageCoordinator'
+import { ImagePositionValue } from './ImagePositionValue'
 
 import type { ImageProps } from './props'
 
@@ -36,7 +37,7 @@ export class ImagePosition {
       return `${coordinator.coordinator[3] + (coordinator.size.width / 2)}%`
     }
 
-    return this.props.x?.toString() || 'center'
+    return ImagePositionValue.get(this.props.x)
   }
 
   /**
@@ -52,6 +53,6 @@ export class ImagePosition {
       return `${coordinator.coordinator[0] + (coordinator.size.height / 2)}%`
     }
 
-    return this.props.y?.toString() || 'center'
+    return ImagePositionValue.get(this.props.y)
   }
 }

@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import './testWarnings'
 import { describe, expect, it, vi } from 'vitest'
-import { nextTick, ref } from 'vue'
+import { nextTick, reactive, ref } from 'vue'
 import { ImageEvent } from '../ImageEvent'
 import { ImageTypeValue } from '../basicTypes'
 import type { ImageData } from '../ImageData'
 import type { ImageType } from '../ImageType'
+import type { ImageProps } from '../props'
+import { browser, flushUpdates, loadImage, mountImageGraph } from './domFixtures'
 
 describe('ImageEvent', () => {
   describe('Decoded source activation', () => {
@@ -142,6 +144,33 @@ describe('ImageEvent', () => {
   })
 
   describe('Optional dependency and lifecycle safety', () => {
+    it('should leave responsive loads to the browser and stop watching after cleanup', async () => {
+      const props = reactive<ImageProps>({ value: '/photo.png', tagImg: true, srcset: '/large.png 2x' })
+      const emits = vi.fn()
+      const { item } = mountImageGraph(props, emits)
+      await flushUpdates()
+      expect(item.data.image.value).toBe('/photo.png')
+      await flushUpdates()
+      loadImage(browser.images[0]!)
+      await flushUpdates()
+      item.event.onLoad()
+      expect(emits).not.toHaveBeenCalled()
+
+      props.srcset = undefined
+      await flushUpdates()
+      expect(emits).toHaveBeenCalledExactlyOnceWith('load', {
+        type: ImageTypeValue.image,
+        image: item.data.image.value
+      })
+
+      item.event.stopAll()
+      props.value = '/next.png'
+      await flushUpdates()
+      loadImage(browser.images[1]!)
+      await flushUpdates()
+      expect(emits).toHaveBeenCalledTimes(1)
+    })
+
     it('should safely execute onMounted and onLoad when emits callback is undefined', () => {
       const typeMock = {
         get: vi.fn().mockReturnValue(ImageTypeValue.image)

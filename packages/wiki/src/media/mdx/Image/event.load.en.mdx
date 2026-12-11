@@ -4,6 +4,8 @@ import { Source } from '@storybook/addon-docs/blocks';
 
 Event fires after the image is loaded.
 
+When `tagImg` renders a `picture` or `srcset` image, `load` reports the browser-selected source and its natural dimensions. It fires again when a different candidate finishes loading.
+
 **Parameters:**
 - `image: ImageEventData` — object with image data
 

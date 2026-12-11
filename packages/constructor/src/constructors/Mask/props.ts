@@ -1,3 +1,4 @@
+import type { ConstrBind } from '@dxtmisha/functional'
 import type { FieldPatternItemOrFunction } from '../../types/fieldTypes'
 import type {
   MaskFractionItem,
@@ -56,7 +57,7 @@ export type MaskPropsBasic = {
   view?: string
 
   /** Additional attributes for the input element/ Дополнительные атрибуты для элемента ввода */
-  inputAttrs?: Partial<HTMLInputElement>
+  inputAttrs?: ConstrBind<Partial<HTMLInputElement>>
 
   /** Representation language/ Язык представления */
   language?: string

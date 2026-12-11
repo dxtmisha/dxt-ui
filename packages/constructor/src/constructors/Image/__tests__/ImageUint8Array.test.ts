@@ -123,6 +123,19 @@ describe('ImageUint8Array', () => {
   })
 
   describe('Statefulness, Object URL replacement, and lifecycle cleanup', () => {
+    it('should revoke a pending URL once even if decoding fails after unmount', async () => {
+      const helper = new ImageUint8Array({ value: new Uint8Array([1, 2]) })
+      helper.onMounted()
+      const pending = helper.createImage()
+      helper.onUnmounted()
+      expect(URL.revokeObjectURL).toHaveBeenCalledExactlyOnceWith('blob:image-1')
+
+      browser.images[0]!.dispatchEvent(new Event('error'))
+      expect(await pending).toBeUndefined()
+      helper.reset()
+      expect(URL.revokeObjectURL).toHaveBeenCalledTimes(1)
+    })
+
     it('should revoke the previous URL before replacement and dispose the final URL once', async () => {
       const props = { value: new Uint8Array([1]) }
       const helper = new ImageUint8Array(props)

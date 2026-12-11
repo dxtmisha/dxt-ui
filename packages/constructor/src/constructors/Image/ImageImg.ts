@@ -11,12 +11,13 @@ import {
   isString
 } from '@dxtmisha/functional'
 
+import { ImageData } from './ImageData'
 import { ImageLazy } from './ImageLazy'
 import type { ImageBackground } from './ImageBackground'
 import type { ImagePosition } from './ImagePosition'
 import type { ImageType } from './ImageType'
 
-import { type ImageAttrs, type ImagePictureItem, type ImagePictureList, ImageTypeValue } from './basicTypes'
+import type { ImageAttrs, ImagePictureItem, ImagePictureList } from './basicTypes'
 import type { ImageProps } from './props'
 
 /**
@@ -156,11 +157,11 @@ export class ImageImg {
    * @returns styles object / объект стилей
    */
   get styles(): CSSProperties {
-    const position = this.position()
+    const { x, y } = this.position()
     const styles: CSSProperties = {
-      'object-position': `${position.x} ${position.y}`,
-      '--sys-transform-originX': position.x,
-      '--sys-transform-originY': position.y
+      'object-position': `${x} ${y}`,
+      '--sys-transform-originX': x,
+      '--sys-transform-originY': y
     }
 
     if (this.isSize()) {
@@ -211,11 +212,7 @@ export class ImageImg {
    * @returns true if type matches / true, если тип совпадает
    */
   protected isType(): boolean {
-    const type = this.type().get()
-
-    return type === ImageTypeValue.file
-      || type === ImageTypeValue.image
-      || type === ImageTypeValue.array
+    return ImageData.isImage(this.type().get())
   }
 
   /**
@@ -227,7 +224,7 @@ export class ImageImg {
   protected getSize(): string | undefined {
     return this.background().size.value
       ?.replace('auto', '')
-      ?.trim()
+      .trim()
   }
 
   /**

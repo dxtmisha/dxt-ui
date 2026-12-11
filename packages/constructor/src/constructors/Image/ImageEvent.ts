@@ -8,6 +8,7 @@ import {
 } from '@dxtmisha/functional'
 
 import { ImageData } from './ImageData'
+import type { ImageResponsive } from './ImageResponsive'
 import type { ImageType } from './ImageType'
 
 import type { ImageEmits } from './types'
@@ -37,11 +38,13 @@ export class ImageEvent extends DesignLifecycleAbstract {
    * @param data function returning ImageData object / функция, возвращающая объект ImageData
    * @param type function returning ImageType object / функция, возвращающая объект ImageType
    * @param emits the function is called when an event is triggered / функция вызывается, когда срабатывает событие
+   * @param responsive function returning the active ImageResponsive object / функция, возвращающая активный объект ImageResponsive
    */
   constructor(
     protected readonly data: () => ImageData,
     protected readonly type: () => ImageType,
-    protected readonly emits?: ConstrEmit<ImageEmits>
+    protected readonly emits?: ConstrEmit<ImageEmits>,
+    protected readonly responsive?: () => ImageResponsive | undefined
   ) {
     super()
   }
@@ -50,7 +53,11 @@ export class ImageEvent extends DesignLifecycleAbstract {
   override readonly onMounted = (): void => {
     this.stopWatch()
     this.registerWatch(
-      watch(this.data().image, this.onLoad, { immediate: true })
+      watch(
+        () => this.responsive?.()?.is() ? undefined : this.data().image.value,
+        this.onLoad,
+        { immediate: true }
+      )
     )
   }
 
@@ -60,6 +67,10 @@ export class ImageEvent extends DesignLifecycleAbstract {
    * Вызывает событие load при загрузке данных изображения.
    */
   readonly onLoad = (): void => {
+    if (this.responsive?.()?.is()) {
+      return
+    }
+
     const image = this.data().image.value
 
     if (isObject(image)) {

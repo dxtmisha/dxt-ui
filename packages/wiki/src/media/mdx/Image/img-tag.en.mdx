@@ -23,9 +23,9 @@ The `picture` property enables the use of the HTML `<picture>` tag for art direc
 
 > **Warning:** when passing an object to `picture`, all keys must be **either only numbers** (in which case the source list is automatically reversed in descending order from largest to smallest screen) **or only strings with units** (for example, `'64rem'`, `'768px'` — in which case sources are rendered in the exact specified order and should be listed from largest to smallest resolution). Do not mix numeric and string keys in the same object.
 
-The `lazy` property activates native browser lazy loading via the `loading="lazy"` attribute. Images with this attribute are loaded only when approaching the visible screen area, which significantly speeds up initial page load and reduces traffic consumption. It is especially effective for pages with a large number of images or long lists.
+With `lazy` enabled, the component defers background image loading until the element enters the preload area. In `tagImg` mode the browser receives `loading="lazy"`, which changes to `auto` on entry. The browser decides when to start the request.
 
-The `preloadOffset` property sets the viewport margin used by deferred loading. It accepts a string in pixels or percentages, such as `'1024px'` (the default) or `'50%'`. In background mode the observer starts loading when the element reaches that area; in img mode native loading also follows the browser's scheduling.
+`preloadOffset` extends the observation area above and below the viewport. It defaults to `1024px` and accepts values such as `256px` or `50%`. Text icons need no visibility tracking. If you replace an icon with a photo, `lazy` applies to the new source.
 
 The `fetchPriority` property allows you to control the browser's image loading priority. It accepts three values: `high` — high priority for critical images (such as hero images or main banners), `low` — low priority for secondary images, `auto` — the browser determines the priority automatically (default value). Proper use of this property helps optimize page loading by ensuring fast loading of important content.
 

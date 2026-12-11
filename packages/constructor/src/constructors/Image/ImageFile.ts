@@ -22,13 +22,13 @@ const REGEX_IMAGE = /^image\//
  */
 export class ImageFile {
   /**
-   * Checks if the file is an image.
+   * Checks whether a Blob or File has an image MIME type.
    *
-   * Проверяет, является ли файл изображением.
-   * @param file verified file / проверяемый файл
+   * Проверяет, указан ли у Blob или File MIME-тип изображения.
+   * @param file binary data to check / проверяемые двоичные данные
    * @returns true if the file is an image / true, если файл является изображением
    */
-  static isImage(file: File): boolean {
+  static isImage(file: Blob): boolean {
     return REGEX_IMAGE.test(file.type)
   }
 
@@ -41,7 +41,7 @@ export class ImageFile {
    * @param file the Blob or File from which to read / Blob или File для чтения
    * @returns loaded file content as a Data URL string / загруженное содержимое файла в виде строки Data URL
    */
-  static getFileReader(file: File): Promise<string> {
+  static getFileReader(file: Blob): Promise<string> {
     return new Promise((resolve) => {
       const reader = new FileReader()
 
@@ -58,10 +58,10 @@ export class ImageFile {
    *
    * Асинхронно читает файл изображения и возвращает его содержимое в виде Data URL (Base64).
    * Возвращает пустую строку, если файл не является изображением.
-   * @param file image file to read / файл изображения для чтения
+   * @param file image Blob or File to read / Blob или File с изображением для чтения
    * @returns Data URL string or empty string / строка Data URL или пустая строка
    */
-  static async getImageDataUrl(file: File): Promise<string> {
+  static async getImageDataUrl(file: Blob): Promise<string> {
     if (this.isImage(file)) {
       return await this.getFileReader(file)
     }
@@ -77,10 +77,10 @@ export class ImageFile {
    * Создает изображение на основе файла или ссылки.
    * Возвращает undefined для пустых источников или ошибок загрузки изображения.
    * Отклоняет промис, если подготовка источника или обработка изображения выбрасывает исключение.
-   * @param src file or link / файл или ссылка
+   * @param src optional file or link, empty to skip loading / необязательный файл или ссылка, пустое значение пропускает загрузку
    * @returns image item or undefined / элемент изображения или undefined
    */
-  static async createImage(src: string | File): Promise<ImageItem | undefined> {
+  static async createImage(src?: string | File | null): Promise<ImageItem | undefined> {
     if (!src) {
       return undefined
     }

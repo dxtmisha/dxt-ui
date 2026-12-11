@@ -1,6 +1,6 @@
 // ai-none
 
-import type { ComputedRef, Ref } from 'vue'
+import { computed, type ComputedRef, type Ref } from 'vue'
 import {
   computedAsync,
   ErrorCenter,
@@ -80,11 +80,22 @@ export class ImageData {
     protected readonly uint8Array: () => ImageUint8Array,
     protected readonly isMounted: Ref<boolean>
   ) {
-    this.image = computedAsync<ImageEventItem>(
-      () => this.init(),
-      () => this.initSsr(),
-      null as unknown as ImageEventItem
+    const result = computedAsync(
+      async () => ({ source: this.props.value, image: await this.init() }),
+      () => ({ source: this.props.value, image: this.initSsr() })
     )
+
+    this.image = computed(() => {
+      const current = result.value
+
+      // Never embed a previous image as a PDF while the new source loads.
+      // Пока загружается PDF, не передаём в него предыдущее изображение.
+      if (this.type().get() === ImageTypeValue.pdf && current?.source !== this.props.value) {
+        return undefined
+      }
+
+      return current?.image
+    })
   }
 
   /** Image data / Данные изображения */

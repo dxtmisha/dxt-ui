@@ -77,6 +77,35 @@ describe('ImageDesign', () => {
     expect(fixture.item.getRoot().children).toBeNull()
   })
 
+  it('should move the accessible name to the native image and clear it for a decorative icon', async () => {
+    const props = reactive<ImageProps>({ value: '/photo.png', alt: 'Ảnh đại diện' })
+    const fixture = mountHelper(
+      () => {
+        const design = new ImageDesignFixture('test.image', props)
+        design.render()
+        return design
+      },
+      design => design.getRoot()
+    )
+    const root = fixture.host.querySelector('span')!
+    expect(root.getAttribute('role')).toBe('img')
+    expect(root.getAttribute('aria-label')).toBe('Ảnh đại diện')
+
+    props.tagImg = true
+    await flushUpdates()
+    expect(root.hasAttribute('role')).toBe(false)
+    expect(root.hasAttribute('aria-label')).toBe(false)
+    expect(root.querySelector('img')?.alt).toBe('Ảnh đại diện')
+
+    props.value = '$home'
+    props.alt = undefined
+    await flushUpdates()
+    expect(root.querySelector('img')).toBeNull()
+    expect(root.textContent).toBe('home')
+    expect(root.hasAttribute('aria-label')).toBe(false)
+    expect(root.getAttribute('aria-hidden')).toBe('true')
+  })
+
   it('should keep exposed helper access lazy and return the current source type', async () => {
     const props = reactive<ImageProps>({ value: '$home' })
     const fixture = mountHelper(() => {

@@ -5,6 +5,8 @@
 
 - `getData(): ImageEventItem` — Returns information about the loaded image, including its source and metadata.
 
+For `picture` and `srcset` rendered with `tagImg`, this method returns the loaded browser-selected candidate, or `undefined` while no candidate is available.
+
 > **ImageEventItem can be:**
 > - `undefined` — If no image data is loaded or available.
 > - `string` — If only the URL, path, or text representation is available (e.g., for some icon types).

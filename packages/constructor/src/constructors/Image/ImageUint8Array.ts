@@ -38,24 +38,6 @@ export class ImageUint8Array extends DesignLifecycleAbstract {
     super()
   }
 
-  /** Callback after component mounting / Обработчик после монтирования компонента */
-  override readonly onMounted = (): void => {
-    this.stopWatch()
-    this.registerWatch(
-      watch(() => this.props.value, (value) => {
-        if (!ImageUint8Array.is(value)) {
-          this.reset()
-        }
-      })
-    )
-  }
-
-  /** Callback after component unmounting / Обработчик после демонтирования компонента */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch()
-    this.reset()
-  }
-
   /**
    * Check if the value is an image in Uint8Array or ArrayBuffer format.
    *
@@ -97,6 +79,24 @@ export class ImageUint8Array extends DesignLifecycleAbstract {
     this.src = URL.createObjectURL(blob)
 
     return this.initImage(this.src)
+  }
+
+  /** Callback after component mounting / Обработчик после монтирования компонента */
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.registerWatch(
+      watch(() => this.props.value, (value) => {
+        if (!ImageUint8Array.is(value)) {
+          this.reset()
+        }
+      })
+    )
+  }
+
+  /** Callback after component unmounting / Обработчик после демонтирования компонента */
+  override readonly onUnmounted = (): void => {
+    this.stopWatch()
+    this.reset()
   }
 
   /**

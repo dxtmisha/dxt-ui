@@ -644,6 +644,48 @@ describe('ImageAdaptiveGroup', () => {
   })
 
   describe('Statefulness, SSR safety, and request isolation', () => {
+    it('should release old group names while keeping registered groups outside the viewport', async () => {
+      const props = reactive({
+        value: '/gallery.png',
+        adaptive: true,
+        adaptiveAlways: true,
+        objectWidth: 200,
+        adaptiveGroup: 'gallery'
+      })
+      const fixture = mountAdaptiveUnit(props)
+      const neighbor = mountAdaptiveUnit(reactive({ ...props, adaptiveGroup: 'neighbor', adaptiveAlways: false }))
+
+      await flushUpdates()
+      loadImage(browser.images[0]!)
+      loadImage(browser.images[1]!)
+      await flushUpdates()
+      intersect(neighbor.element.value!, true)
+      await flushUpdates()
+
+      const previous = ImageCalculationList.get('gallery')
+      const retained = ImageCalculationList.get('neighbor')
+      expect(previous.width).toBe(200)
+      expect(retained.width).toBe(200)
+
+      intersect(neighbor.element.value!, false)
+      props.adaptiveGroup = 'next'
+      await flushUpdates()
+
+      expect(previous.width).toBe(0)
+      expect(ImageCalculationList.get('gallery')).not.toBe(previous)
+      expect(ImageCalculationList.get('neighbor')).toBe(retained)
+      expect(retained.width).toBe(0)
+      expect(ImageCalculationList.get('next').width).toBe(200)
+
+      fixture.unmount()
+      intersect(neighbor.element.value!, true)
+      await flushUpdates()
+      expect(ImageCalculationList.get('neighbor')).toBe(retained)
+      expect(retained.width).toBe(200)
+      neighbor.unmount()
+      expect(ImageCalculationList.get('neighbor')).not.toBe(retained)
+    })
+
     it('should not schedule requestAnimationFrame when DOM runtime is unavailable (SSR environment)', async () => {
       const fixture = mountAdaptiveUnit(reactive({
         value: '/photo.png',

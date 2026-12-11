@@ -43,7 +43,9 @@ export class ImageCropDesign<
   protected readonly item: ImageCrop
 
   /**
-   * Constructor
+   * Initializes the crop renderer and its logic constructor.
+   *
+   * Инициализирует рендерер области кадрирования и его логический конструктор.
    * @param name class name / название класса
    * @param props properties / свойства
    * @param options list of additional parameters / список дополнительных параметров

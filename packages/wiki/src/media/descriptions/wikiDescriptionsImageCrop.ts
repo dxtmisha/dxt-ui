@@ -17,7 +17,7 @@ export const wikiDescriptionsImageCrop: StorybookComponentsDescriptionItem = {
       'two-way reactive crop coordinate synchronization via v-model',
       '8-directional boundary handles for precise edge and corner resizing',
       'central panning zone for repositioning the crop frame without resizing',
-      'support for multiple image source formats (URL, File, icon)',
+      'automatic frame sizing for the source selected by the browser via picture or srcset',
       'support for disabled and readonly interaction states',
       'accessible ARIA attribute bindings'
     ],
@@ -26,14 +26,14 @@ export const wikiDescriptionsImageCrop: StorybookComponentsDescriptionItem = {
       'двусторонняя реактивная синхронизация координат кадрирования через v-model',
       '8 направлений маркеров для точного изменения размера краев и углов',
       'центральная зона перемещения для сдвига рамки без изменения ее размера',
-      'поддержка различных форматов источников изображений (URL, File, иконки)',
+      'автоматический расчёт пропорций рамки по варианту, выбранному браузером через picture или srcset',
       'поддержка интерактивных состояний disabled и readonly',
       'доступные атрибуты доступности ARIA'
     ]
   },
   import: [
     'import { ref } from \'vue\'',
-    'import { image1 } from \'@dxtmisha/wiki/media\''
+    'import { image1, image2 } from \'@dxtmisha/wiki/media\''
   ],
   render: `
     <DesignComponent
@@ -126,7 +126,7 @@ await step('Update coordinates via Center 50% and Reset buttons', async () => {
             alt="Readonly crop alt"
             :value="[20, 20, 20, 20]"
             readonly
-            :crop-area-attrs="{ locked: 'top' }"
+            :crop-area-attrs="{ disabledTop: true }"
           />
         </div>
       `,
@@ -139,6 +139,43 @@ await expect(disabledComponent?.querySelector('[data-testid="ic-test-slot"]')).t
 await expect(disabledComponent?.querySelector('img')).toHaveAttribute('alt', 'Disabled crop alt')
 
 await expect(readonlyComponent?.querySelector('.design-component__cropArea')).toBeNull()
+      `
+    },
+    {
+      id: 'ImageCropTestResponsiveSources',
+      name: {
+        en: 'Test: Responsive image sources and fallback',
+        ru: 'Тест: Адаптивные источники и резервное изображение'
+      },
+      setup: `
+      return {
+        picture: { value: image1, picture: [{ media: '(min-width: 640px)', srcset: image2 }] },
+        srcset: { value: image1, srcset: image2 + ' 2x' }
+      }
+      `,
+      template: `<div class="wiki-storybook-group">
+          <DesignComponent
+            class="wiki-storybook-item wiki-storybook-item--rectangle"
+            :image="picture"
+            alt="Responsive picture"
+          />
+          <DesignComponent
+            class="wiki-storybook-item wiki-storybook-item--rectangle"
+            :image="srcset"
+            alt="Responsive density"
+          />
+        </div>`,
+      play: `
+await waitFor(() => {
+  const picture = canvasElement.querySelector('picture')
+  const candidate = picture?.querySelector('source')
+  const density = canvasElement.querySelector('img[alt="Responsive density"]')
+  expect(candidate).toHaveAttribute('media', '(min-width: 640px)')
+  expect(candidate).toHaveAttribute('srcset', image2)
+  expect(picture?.querySelector('img')).toHaveAttribute('alt', 'Responsive picture')
+  expect(density).toHaveAttribute('srcset', image2 + ' 2x')
+  expect(density).toHaveAttribute('src', image1)
+})
       `
     }
   ],

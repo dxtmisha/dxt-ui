@@ -48,6 +48,14 @@ describe('ImageFile', () => {
       expect(await pending).toEqual({ image, src: image.src, width: 600, height: 400 })
     })
 
+    it('should read image blobs without requiring a filename', async () => {
+      const image = new Blob(['abc'], { type: 'image/png' })
+      expect(ImageFile.isImage(image)).toBe(true)
+      expect(await ImageFile.getFileReader(image)).toBe('data:image/png;base64,YWJj')
+      expect(await ImageFile.getImageDataUrl(image)).toBe('data:image/png;base64,YWJj')
+      expect(await ImageFile.getImageDataUrl(new Blob(['abc'], { type: 'text/plain' }))).toBe('')
+    })
+
     it('should read both populated and empty Files as Data URLs', async () => {
       expect(await ImageFile.getFileReader(new File(['abc'], 'photo.png', { type: 'image/png' })))
         .toBe('data:image/png;base64,YWJj')
@@ -103,6 +111,8 @@ describe('ImageFile', () => {
 
   describe('Empty, non-image, and non-string FileReader results', () => {
     it('should not allocate image elements for an empty source or unsupported File', async () => {
+      expect(await ImageFile.createImage()).toBeUndefined()
+      expect(await ImageFile.createImage(null)).toBeUndefined()
       expect(await ImageFile.createImage('')).toBeUndefined()
       expect(await ImageFile.createImage(new File(['pdf'], 'document.pdf', { type: 'application/pdf' }))).toBeUndefined()
       expect(browser.images).toHaveLength(0)

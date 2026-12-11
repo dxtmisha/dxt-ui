@@ -15,7 +15,7 @@ export type ImageComponents = {}
  * Тип, описывающий доступные события.
  */
 export type ImageEmits = {
-  /** Event triggered when the image is loaded / Событие, срабатывающее при загрузке изображения */
+  /** Event for the loaded source, including browser-selected responsive candidates / Событие загрузки источника, включая выбранные браузером адаптивные варианты */
   load: [image: ImageEventData]
 }
 
@@ -27,7 +27,7 @@ export type ImageEmits = {
 export type ImageExpose = {
   /** Current image type / Текущий тип изображения */
   getType: () => ImageTypeItem
-  /** Current image data / Текущие данные изображения */
+  /** Data for the current source, including the loaded responsive candidate / Данные текущего источника, включая загруженный адаптивный вариант */
   getData: () => ImageEventItem
 }
 

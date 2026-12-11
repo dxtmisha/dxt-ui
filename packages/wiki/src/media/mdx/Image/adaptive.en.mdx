@@ -12,24 +12,14 @@ The `adaptive`, `adaptiveGroup`, `adaptiveAlways`, `objectWidth`, and `objectHei
 - `objectHeight` — physical height of the object in the image in millimeters
 - `adaptiveAlways` — perform calculations even for invisible elements
 
-Properties work together to ensure proportional display of images with objects of different physical sizes. When `adaptive` is activated, the component starts tracking element dimensions and comparing them with other images in the same group, automatically selecting the optimal scale for each element.
+To compare products, supply their widths or heights in the same units and give them the same `adaptiveGroup`. For example, phones measuring 76.2 mm and 71.9 mm across retain their relative sizes. Use a separate group to compare tablets independently.
 
-The `objectWidth` or `objectHeight` properties specify the real physical dimensions of the object in the image in millimeters. These values are necessary for calculating the scaling coefficient — the component uses them to determine how much to enlarge or reduce the image so that objects in different images appear the same size. It is sufficient to specify only one property — either width or height.
-
-The component automatically determines which axis (horizontal or vertical) to scale on, based on available dimensions and image proportions. If `objectWidth` is specified, scaling will occur horizontally, if `objectHeight` — vertically. This allows flexible work with images of different orientations.
-
-Elements with the same `adaptiveGroup` value scale synchronously, ensuring consistent visual object sizes across all images in the group. This is especially useful when displaying product galleries or comparison tables where maintaining visual size correspondence is important.
-
-For performance optimization, scaling calculations are performed only for visible elements within the viewport plus a small margin. If an element is outside the visible area, calculations are paused until the element appears on screen. The `adaptiveAlways` property disables this optimization and forces the component to constantly recalculate the scale regardless of element visibility.
+When both dimensions are available, the component uses `objectWidth` first. By default, the group includes items in the viewport and within 512 px above or below it. Re-enabling `adaptive` checks visibility and recalculates the size. Enable `adaptiveAlways` to include items farther away.
 
 <Source
     code={`
 <script setup>
-import { ref } from 'vue'
-
-const phone1 = ref('/images/phone-model-a.png')
-const phone2 = ref('/images/phone-model-b.png')
-const phone3 = ref('/images/phone-model-c.png')
+import { phone1, phone2, phone3 } from '@dxtmisha/wiki/media'
 </script>
 
 <template>

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
-import { computed, reactive, type VNodeChild } from 'vue'
+import { computed, nextTick, reactive, type VNodeChild } from 'vue'
 import { DesignName, Icons, type ConstrEmit } from '@dxtmisha/functional'
 import { Image } from '../Image'
 import { ImageDesign } from '../ImageDesign'
@@ -174,6 +174,72 @@ describe('Image (complete component)', () => {
     })
 
     it.each([
+      { picture: [{ srcset: '/wide.png', media: '(min-width: 600px)' }] },
+      { srcset: '/wide.png 600w, /small.png 320w' }
+    ])('should emit and expose the loaded browser candidate for %j', async (responsive) => {
+      const emits = vi.fn()
+      const fixture = mountImage(reactive<ImageProps>({
+        value: '/fallback.png',
+        tagImg: true,
+        ...responsive
+      }), emits)
+      const image = fixture.host.querySelector('img')!
+      const data = computed(() => fixture.item.expose().getData())
+      await flushUpdates()
+
+      const decoder = browser.images[0]!
+      loadImage(decoder, 400, 300)
+      await flushUpdates()
+      expect(fixture.item.expose().getData()).toBeUndefined()
+      expect(data.value).toBeUndefined()
+      expect(emits).not.toHaveBeenCalled()
+      expect(image.getAttribute('src')).toBe(decoder.src)
+
+      Object.defineProperties(image, {
+        complete: { configurable: true, value: true },
+        currentSrc: { configurable: true, value: '/wide.png' }
+      })
+      loadImage(image, 600, 400)
+
+      const wide = { image, src: '/wide.png', width: 600, height: 400 }
+      expect(fixture.item.expose().getData()).toEqual(wide)
+      expect(data.value).toEqual(wide)
+      expect(emits).toHaveBeenCalledExactlyOnceWith('load', { type: ImageTypeValue.image, image: wide })
+
+      loadImage(image, 600, 400)
+      expect(emits).toHaveBeenCalledTimes(1)
+
+      Object.defineProperties(image, {
+        naturalWidth: { configurable: true, value: 450 },
+        naturalHeight: { configurable: true, value: 300 }
+      })
+      expect(fixture.item.expose().getData()).toEqual({ ...wide, width: 450, height: 300 })
+      expect(emits).toHaveBeenCalledTimes(1)
+
+      Object.defineProperty(image, 'currentSrc', { configurable: true, value: '/small.png' })
+      loadImage(image, 320, 240)
+
+      const small = { image, src: '/small.png', width: 320, height: 240 }
+      expect(fixture.item.expose().getData()).toEqual(small)
+      expect(data.value).toEqual(small)
+      expect(emits).toHaveBeenCalledTimes(2)
+      expect(emits).toHaveBeenLastCalledWith('load', { type: ImageTypeValue.image, image: small })
+      expect(image.getAttribute('src')).toBe(decoder.src)
+
+      Object.defineProperties(image, {
+        naturalWidth: { configurable: true, value: 0 },
+        naturalHeight: { configurable: true, value: 0 }
+      })
+      image.dispatchEvent(new Event('error'))
+      expect(fixture.item.expose().getData()).toBeUndefined()
+      expect(data.value).toBeUndefined()
+      expect(emits).toHaveBeenCalledTimes(2)
+
+      loadImage(image, 320, 240)
+      expect(emits).toHaveBeenCalledTimes(3)
+    })
+
+    it.each([
       [768, '(width >= 768px)'],
       ['1024', '(width >= 1024px)'],
       [767.5, '(width >= 767.5px)'],
@@ -199,6 +265,35 @@ describe('Image (complete component)', () => {
       expect(fixture.host.querySelector('object')?.getAttribute('data')).toBe(source)
       expect(fixture.item.expose().getType()).toBe(ImageTypeValue.pdf)
       expect(fixture.item.expose().getData()).toBe(source)
+    })
+
+    it('should never mount an object for an HTML data URL ending in .pdf', async () => {
+      const props = reactive({ value: 'data:text/html,%3Cscript%3Ealert(1)%3C%2Fscript%3E.pdf' })
+      const fixture = mountImage(props)
+      await flushUpdates()
+      expect(fixture.host.querySelector('object')).toBeNull()
+      expect(fixture.item.expose().getType()).not.toBe(ImageTypeValue.pdf)
+
+      props.value = '/safe.pdf'
+      await flushUpdates()
+      expect(fixture.host.querySelector('object')?.getAttribute('data')).toBe('/safe.pdf#toolbar=0&scrollbar=1')
+
+      props.value = 'data:text/html,preview.pdf'
+      await flushUpdates()
+      expect(fixture.host.querySelector('object')).toBeNull()
+    })
+
+    it('should not bind the previous image URL while the PDF viewer is loading', async () => {
+      const props = reactive({ value: 'data:text/html,preview.png', lazy: true, tagImg: true })
+      const fixture = mountImage(props)
+      await flushUpdates()
+      expect(fixture.host.querySelector('img')?.getAttribute('src')).toBe(props.value)
+
+      props.value = '/safe.pdf'
+      await nextTick()
+      expect(fixture.host.querySelector('object[data]')).toBeNull()
+      await flushUpdates()
+      expect(fixture.host.querySelector('object')?.getAttribute('data')).toBe('/safe.pdf#toolbar=0&scrollbar=1')
     })
 
     it('should activate adaptive background scaling through the full Image lifecycle', async () => {
@@ -400,6 +495,30 @@ describe('Image (complete component)', () => {
       expect(browser.intersections.every(item => item.targets.size === 0)).toBe(true)
     })
 
+    it('should switch exposed data between the browser candidate and decoded fallback', async () => {
+      const props = reactive<ImageProps>({ value: '/fallback.png', tagImg: true, srcset: '/wide.png 2x' })
+      const fixture = mountImage(props)
+      const exposed = fixture.item.expose()
+      await flushUpdates()
+      const fallback = browser.images[0]!
+      loadImage(fallback)
+      await flushUpdates()
+      const image = fixture.host.querySelector('img')!
+      Object.defineProperties(image, {
+        complete: { configurable: true, value: true },
+        currentSrc: { configurable: true, value: '/wide.png' }
+      })
+      loadImage(image, 640, 480)
+      expect(exposed.getData()).toMatchObject({ image, src: '/wide.png' })
+
+      props.srcset = undefined
+      await flushUpdates()
+      expect(exposed.getData()).toMatchObject({ image: fallback, src: fallback.src })
+      props.srcset = '/wide.png 2x'
+      await flushUpdates()
+      expect(exposed.getData()).toMatchObject({ image, src: '/wide.png' })
+    })
+
     it('should not initialize ImageImg unless tagImg is enabled', async () => {
       const props = reactive<ImageProps>({ value: '/photo.png', tagImg: false })
       const fixture = mountImage(props)
@@ -412,6 +531,20 @@ describe('Image (complete component)', () => {
       await flushUpdates()
 
       expect(getInstances()).toHaveProperty('img')
+    })
+
+    it('should not initialize ImageResponsive unless picture or srcset is enabled', async () => {
+      const props = reactive<ImageProps>({ value: '/photo.png', tagImg: true })
+      const fixture = mountImage(props)
+      const getInstances = (): Record<string, unknown> =>
+        (fixture.item as unknown as { item: { instances: Record<string, unknown> } }).item.instances
+
+      await flushUpdates()
+      expect(getInstances()).not.toHaveProperty('responsive')
+
+      props.srcset = '/wide.png 800w'
+      await flushUpdates()
+      expect(getInstances()).toHaveProperty('responsive')
     })
 
     it('should not initialize ImageBackground or ImageData for icons, colors, compressed flags or empty values', async () => {

@@ -152,6 +152,20 @@ describe('ImageImg', () => {
   })
 
   describe('CSS styles, transform scale, and crop / adaptive positioning', () => {
+    it('should update the position and both transform origins together for zero coordinates', () => {
+      const props = reactive<ImageProps>({ value: '/photo.png', tagImg: true, x: '25%', y: '75%' })
+      const { item } = mountImageGraph(props)
+      expect(item.img.binds.value.style).toMatchObject({ 'object-position': '25% 75%' })
+
+      props.x = 0
+      props.y = 0
+      expect(item.img.binds.value.style).toMatchObject({
+        'object-position': '0 0',
+        '--sys-transform-originX': '0',
+        '--sys-transform-originY': '0'
+      })
+    })
+
     it('should derive object-position and --sys-transform-scale from crop coordinates and image proportions', async () => {
       const fixture = mountImageGraph(reactive({ value: '/photo.png', tagImg: true, coordinator: [10, 20, 30, 40] }))
       await flushUpdates()

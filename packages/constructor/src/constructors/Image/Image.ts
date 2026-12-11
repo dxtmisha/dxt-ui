@@ -18,12 +18,13 @@ import { ImageEvent } from './ImageEvent'
 import { ImageImg } from './ImageImg'
 import { ImageLazy } from './ImageLazy'
 import { ImagePosition } from './ImagePosition'
+import { ImageResponsive } from './ImageResponsive'
 import { ImageText } from './ImageText'
 import { ImageType } from './ImageType'
 import { ImageUint8Array } from './ImageUint8Array'
 
 import type { AriaList } from '../../types/ariaTypes'
-import { ImageTypeValue } from './basicTypes'
+import { type ImageEventItem, ImageTypeValue } from './basicTypes'
 import type { ImageProps } from './props'
 import type { ImageComponents, ImageEmits, ImageSlots } from './types'
 
@@ -45,6 +46,8 @@ export type ImageConstructors = {
   lazy: typeof ImageLazy
   /** Position constructor / Конструктор позиции */
   position: typeof ImagePosition
+  /** Responsive constructor / Конструктор адаптивного изображения */
+  responsive: typeof ImageResponsive
   /** Text constructor / Конструктор текста */
   text: typeof ImageText
   /** Type constructor / Конструктор типа */
@@ -104,11 +107,18 @@ export class Image extends DesignLogicAbstract<
     },
     event: {
       item: ImageEvent,
-      conditions: () => ImageEvent.is(this.i('type').get()) && this.i('data').isImage(),
+      conditions: () => {
+        const type = this.i('type').get()
+
+        return ImageEvent.is(type)
+          && !ImageResponsive.is(this.props, type)
+          && this.i('data').isImage()
+      },
       parameters: () => [
         () => this.i('data'),
         () => this.i('type'),
-        this.emits
+        this.emits,
+        () => this.callInstance('responsive', item => item)
       ]
     },
     img: {
@@ -124,7 +134,6 @@ export class Image extends DesignLogicAbstract<
     },
     lazy: {
       item: ImageLazy,
-      conditions: () => ImageLazy.is(this.props),
       parameters: () => [
         this.props,
         this.element
@@ -135,6 +144,15 @@ export class Image extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         () => this.i('coordinator')
+      ]
+    },
+    responsive: {
+      item: ImageResponsive,
+      canCreate: () => ImageResponsive.is(this.props, this.i('type').get()),
+      parameters: () => [
+        this.props,
+        () => this.i('type'),
+        this.emits
       ]
     },
     text: {
@@ -152,7 +170,6 @@ export class Image extends DesignLogicAbstract<
     },
     uint8Array: {
       item: ImageUint8Array,
-      conditions: () => ImageUint8Array.is(this.props.value),
       parameters: () => [this.props]
     }
   }
@@ -164,20 +181,9 @@ export class Image extends DesignLogicAbstract<
    * @returns image ARIA attributes / ARIA-атрибуты изображения
    */
   get aria(): AriaList {
-    const data: AriaList = {
-      ...AriaStaticInclude.role('img')
-    }
-
-    if (isFilled(this.props.alt)) {
-      return {
-        ...data,
-        ...AriaStaticInclude.label(this.props.alt)
-      }
-    }
-
     return {
-      ...data,
-      ...AriaStaticInclude.hidden()
+      ...AriaStaticInclude.role('img'),
+      ...(isFilled(this.props.alt) ? AriaStaticInclude.label(this.props.alt) : AriaStaticInclude.hidden())
     }
   }
 
@@ -229,6 +235,30 @@ export class Image extends DesignLogicAbstract<
     }
 
     return data
+  }
+
+  /**
+   * Returns data for the loaded image, including the browser-selected responsive candidate.
+   *
+   * Возвращает данные загруженного изображения с учётом выбранного браузером адаптивного варианта.
+   * @returns loaded image data / данные загруженного изображения
+   */
+  get data(): ImageEventItem {
+    if (ImageResponsive.is(this.props, this.i('type').get())) {
+      return this.callInstance('responsive', item => item.selectedImage)
+    }
+
+    return this.i('data').image.value
+  }
+
+  /**
+   * Returns native bindings used to track the selected responsive source.
+   *
+   * Возвращает нативные привязки для отслеживания выбранного адаптивного источника.
+   * @returns image bindings when the browser selects the source / привязки при выборе источника браузером
+   */
+  get responsiveBinds(): ConstrBind | undefined {
+    return this.callInstance('responsive', item => item.binds)
   }
 
   /**

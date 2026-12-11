@@ -263,7 +263,7 @@ describe('SliderFieldDesign (Design Layer Unit)', () => {
       inputAttrs: {
         class: 'custom-input-class',
         onInput: customInputSpy
-      } as unknown as Partial<HTMLInputElement>
+      }
     })
     await nextTick()
 

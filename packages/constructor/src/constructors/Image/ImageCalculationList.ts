@@ -38,12 +38,24 @@ export class ImageCalculationList {
   }
 
   /**
-   * Resets all parameters for all groups.
+   * Resets all calculations and optionally releases groups without registered images.
    *
-   * Сбрасывает все параметры для всех групп.
+   * Сбрасывает все расчёты и при необходимости освобождает группы без зарегистрированных изображений.
+   * @param groups names to retain, all if omitted / сохраняемые группы, по умолчанию все
    */
-  static reset(): void {
-    this.items.forEach(item => item.reset())
+  static reset(groups?: ReadonlySet<string>): void {
+    const items = this.items
+    let retained = 0
+
+    for (const item of items) {
+      item.reset()
+
+      if (!groups || item.isIn(groups)) {
+        items[retained++] = item
+      }
+    }
+
+    items.length = retained
   }
 
   /**

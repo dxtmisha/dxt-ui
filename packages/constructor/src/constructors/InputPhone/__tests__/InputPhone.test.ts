@@ -584,7 +584,7 @@ describe('InputPhone (Integration)', () => {
         validationMessage: 'Phone is required',
         inputAttrs: {
           'data-custom-input': 'yes'
-        } as Partial<HTMLInputElement>
+        }
       },
       {
         prefix: () => h('span', { class: 'slot-prefix' }, 'Tel:'),

@@ -4,6 +4,7 @@ import { Icons, isDomRuntime, isObjectNotArray } from '@dxtmisha/functional'
 import { UsSvg, VnSvg } from '@dxtmisha/media/flags'
 import type {
   ImageEventData,
+  ImageEventItem,
   ImageExpose,
   ImagePictureList,
   ImageProps
@@ -43,8 +44,8 @@ const svgFile = isDomRuntime()
 
 /** Minimal valid PDF document content / Минимальное валидное содержимое PDF-документа */
 const pdfContent = '%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 150] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n4 0 obj\n<< /Length 40 >>\nstream\nBT\n/F1 18 Tf\n24 70 Td\n(DXT UI PDF) Tj\nET\nendstream\nendobj\n5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\nxref\n0 6\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000241 00000 n \n0000000331 00000 n \ntrailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n401\n%%EOF'
-/** Sample PDF data URI / Тестовый Data URI PDF-документа */
-const demoPdf = `data:application/pdf;utf8,${encodeURIComponent(pdfContent)}`
+/** Sample PDF URL / Тестовый URL PDF-документа */
+const demoPdf = '/image-demo.pdf'
 /** File instance with PDF document / Экземпляр File с PDF-документом */
 const pdfFile = isDomRuntime()
   ? new File([pdfContent], 'document.pdf', { type: 'application/pdf' })
@@ -117,15 +118,32 @@ const isDynamicStatic = ref<boolean>(false)
 const isDynamicTagImg = ref<boolean>(false)
 const dynamicSize = ref<NonNullable<ImageProps['size']>>('cover')
 const isLifecycleMounted = ref<boolean>(true)
+const isLifecycleLazy = ref(true)
+const isLifecycleAdaptive = ref(true)
+
+const pictureTarget = ref<ImageExpose>()
+const pictureLoad = ref<string>()
+const pictureData = ref<string>()
+const srcsetTarget = ref<ImageExpose>()
+const srcsetLoad = ref<string>()
+const srcsetData = ref<string>()
+
+/**
+ * Formats the source and intrinsic dimensions for the demo readouts.
+ *
+ * Форматирует источник и исходные размеры для отображения в демо.
+ * @param data currently loaded image data / данные текущего загруженного изображения
+ * @returns source and dimensions if available / источник и размеры при наличии
+ */
+const formatImageData = (data: ImageEventItem): string | undefined => {
+  return isObjectNotArray(data) ? `${data.src} (${data.width}x${data.height})` : data
+}
 
 /** Formatted expose state string / Форматированная строка состояния expose-методов */
 const statusValue = computed<string>(() => {
   if (imageTarget.value) {
     const type = imageTarget.value.getType()
-    const data = imageTarget.value.getData()
-    const sourceText = isObjectNotArray(data)
-      ? `${data.src} (${data.width}x${data.height})`
-      : data
+    const sourceText = formatImageData(imageTarget.value.getData())
     return `getType(): "${type}", getData(): ${sourceText ? `"${sourceText}"` : 'undefined'}`
   }
 
@@ -432,13 +450,27 @@ const handleImageLoad = (event: ImageEventData): void => {
             <D1Image :value="demoImage1" tag-img lazy alt="Responsive density image" :srcset="srcsetDensityRecord"/>
           </D1GridItem>
           <D1GridItem :base="'2'" class="demo-image-page__item">
-            <D1Image :value="demoImage1" tag-img alt="Width descriptor srcset" :srcset="srcsetWidthRecord"/>
+            <D1Image
+              ref="srcsetTarget"
+              :value="demoImage1"
+              tag-img
+              alt="Width descriptor srcset"
+              :srcset="srcsetWidthRecord"
+              @load="srcsetLoad = formatImageData($event.image)"
+            />
           </D1GridItem>
           <D1GridItem :base="'2'" class="demo-image-page__item">
             <D1Image :value="demoImage1" tag-img :srcset="srcsetDensityString"/>
           </D1GridItem>
           <D1GridItem :base="'2'" class="demo-image-page__item">
-            <D1Image :value="demoImage1" :picture="pictureSourcesList" tag-img alt="Art direction picture"/>
+            <D1Image
+              ref="pictureTarget"
+              :value="demoImage1"
+              :picture="pictureSourcesList"
+              tag-img
+              alt="Art direction picture"
+              @load="pictureLoad = formatImageData($event.image)"
+            />
           </D1GridItem>
           <D1GridItem :base="'2'" class="demo-image-page__item">
             <D1Image :value="demoImage1" :picture="pictureUnitBreakpointsRecord" tag-img alt="CSS unit breakpoint picture"/>
@@ -478,6 +510,24 @@ const handleImageLoad = (event: ImageEventData): void => {
             <D1Image :value="demoImage2" lazy preload-offset="256px" size="contain" alt="Lazy background"/>
           </D1GridItem>
         </D1Grid>
+        <DemoFlex>
+          <D1Button
+            label="Read Picture Data"
+            size="sm"
+            outline
+            @click="pictureData = formatImageData(pictureTarget?.getData())"
+          />
+          <D1Button
+            label="Read Srcset Data"
+            size="sm"
+            outline
+            @click="srcsetData = formatImageData(srcsetTarget?.getData())"
+          />
+        </DemoFlex>
+        <DemoValue label="Picture Load" :value="pictureLoad"/>
+        <DemoValue label="Picture Data" :value="pictureData"/>
+        <DemoValue label="Srcset Load" :value="srcsetLoad"/>
+        <DemoValue label="Srcset Data" :value="srcsetData"/>
       </D1Group>
 
       <D1Group label="Adaptive Scaling (adaptive, objectWidth, objectHeight, adaptiveGroup, adaptiveAlways)">
@@ -711,20 +761,23 @@ const handleImageLoad = (event: ImageEventData): void => {
             outline
             @click="isLifecycleMounted = !isLifecycleMounted"
           />
+          <D1Button label="Toggle Lazy" size="sm" outline @click="isLifecycleLazy = !isLifecycleLazy"/>
+          <D1Button label="Toggle Adaptive" size="sm" outline @click="isLifecycleAdaptive = !isLifecycleAdaptive"/>
         </DemoFlex>
         <div v-if="isLifecycleMounted" class="demo-image-page__item">
           <D1Image
             data-testid="demo-image-lifecycle"
             :value="demoImage2"
-            lazy
-            adaptive
+            :lazy="isLifecycleLazy"
+            :adaptive="isLifecycleAdaptive"
             :object-width="100"
             adaptive-group="lifecycle-group"
-            adaptive-always
             alt="Mounted lifecycle image"
           />
         </div>
         <DemoValue label="Mounted" :value="isLifecycleMounted"/>
+        <DemoValue label="Lazy" :value="isLifecycleLazy"/>
+        <DemoValue label="Adaptive" :value="isLifecycleAdaptive"/>
       </D1Group>
     </D1Section>
   </D1Page>

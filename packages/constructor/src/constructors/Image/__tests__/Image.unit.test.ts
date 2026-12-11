@@ -318,6 +318,19 @@ describe('Image', () => {
       scope.stop()
     })
 
+    it('should wait for an image source before observing a lazy icon', async () => {
+      const props = reactive<ImageProps>({ value: '$home', lazy: true })
+      const fixture = mountHelper(element => new Image(props, element, new DesignName('d1.image')))
+      await flushUpdates()
+      expect(fixture.item.hasInstance('lazy')).toBe(false)
+      expect(browser.intersections).toHaveLength(0)
+
+      props.value = '/photo.png'
+      await flushUpdates()
+      expect(fixture.item.hasInstance('lazy')).toBe(true)
+      expect(browser.intersections.some(item => item.targets.has(fixture.element.value!))).toBe(true)
+    })
+
     it('should initialize adaptiveItem and event on mount only when their activation conditions are met', async () => {
       const props = reactive<ImageProps>({
         value: '/photo.png',

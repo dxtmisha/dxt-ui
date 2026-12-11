@@ -6,6 +6,7 @@ import { ImageFile } from '../ImageFile'
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 describe('ImagePdf', () => {
@@ -13,6 +14,9 @@ describe('ImagePdf', () => {
     it.each([
       'document.pdf',
       'DOCUMENT.PDF',
+      '../folder/document.pdf',
+      'http://example.test/document.pdf',
+      '//example.test/document.pdf',
       '/document.pdf',
       'https://example.test/document.pdf',
       '/document.pdf?token=test',
@@ -63,6 +67,35 @@ describe('ImagePdf', () => {
 
       expect(await ImagePdf.get(file)).toBe('data:application/pdf;base64,AA#toolbar=0&scrollbar=1')
       expect(readFile).toHaveBeenCalledExactlyOnceWith(file)
+    })
+  })
+
+  describe('PDF viewer source validation', () => {
+    it.each([
+      'data:text/html,%3Cscript%3Ealert(1)%3C%2Fscript%3E.pdf',
+      '\u00a0DaTa:text/html,preview.pdf#page=1',
+      'java\nscript:alert(1)//preview.pdf',
+      'blob:https://example.test/document.pdf',
+      'file:///private/document.pdf',
+      'https://[invalid/document.pdf',
+      'https://example.pdf',
+      '/preview?filename=document.pdf',
+      '/photo.png'
+    ])('should reject %j for both detection and direct viewer access', async (source) => {
+      expect.soft(ImagePdf.isPdf(source)).toBe(false)
+      expect(await ImagePdf.get(source)).toBe('')
+    })
+
+    it('should reject an HTML file with a misleading MIME parameter', async () => {
+      const file = new File(['<p>HTML</p>'], 'preview.pdf', { type: 'text/html;name=/pdf' })
+      expect(ImagePdf.isPdf(file)).toBe(false)
+      expect(await ImagePdf.get(file)).toBe('')
+    })
+
+    it('should validate strings without the browser File API', async () => {
+      vi.stubGlobal('File', undefined)
+      expect(ImagePdf.isPdf({})).toBe(false)
+      expect(await ImagePdf.get('../docs/ảnh.PDF?download=1')).toBe('../docs/ảnh.PDF?download=1#toolbar=0&scrollbar=1')
     })
   })
 

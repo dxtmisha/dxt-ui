@@ -77,7 +77,7 @@ export class ImageAdaptiveGroup {
   static make(): void {
     if (this.objects.length < 1) {
       this.objectsAdaptive = []
-      ImageCalculationList.reset()
+      ImageCalculationList.reset(new Set<string>())
       return
     }
 
@@ -157,21 +157,23 @@ export class ImageAdaptiveGroup {
   }
 
   /**
-   * Updates the list of elements available for calculation. These are the
-   * elements that are close to the border of the visible area.
+   * Selects visible items for measurement and keeps calculations for all registered groups.
    *
-   * Обновляет список доступных для вычисления элементов. Это те элементы,
-   * которые близки к границе видимой области.
+   * Выбирает видимые элементы для измерения и сохраняет расчёты всех зарегистрированных групп.
    */
   protected static makeAdaptive(): void {
+    const groups = new Set<string>()
     this.objectsAdaptive = []
     this.objects.forEach((item) => {
+      groups.add(item.group)
       item.make()
 
       if (item.isBeyond()) {
         this.objectsAdaptive.push(item)
       }
     })
+
+    ImageCalculationList.reset(groups)
   }
 
   /**
@@ -226,8 +228,6 @@ export class ImageAdaptiveGroup {
    * размера элемента и его физического расположения на изображении.
    */
   protected static makeSize(): void {
-    ImageCalculationList.reset()
-
     this.objectsAdaptive.forEach((item) => {
       const element = item.getElement()
 

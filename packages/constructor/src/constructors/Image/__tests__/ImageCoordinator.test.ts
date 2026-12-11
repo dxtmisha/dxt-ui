@@ -12,14 +12,15 @@ describe('ImageCoordinator', () => {
       [[10, 20, 30], [10, 20, 30, 20]],
       [[10, 20, 30, 40], [10, 20, 30, 40]],
       [[0, 100, 25.5, 42], [0, 100, 25.5, 42]]
-    ] satisfies Array<[number[], number[]]>)('should normalize valid tuple %j to [top, right, bottom, left] without mutating input', (values, expected) => {
-      const input = Object.freeze([...values]) as unknown as ImageProps['coordinator']
+    ] satisfies Array<[NonNullable<ImageProps['coordinator']>, number[]]>)('should normalize valid tuple %j to [top, right, bottom, left] without mutating input', (values, expected) => {
+      const original = [...values]
+      const input = Object.freeze(values)
       const coordinator = new ImageCoordinator({ coordinator: input })
 
       expect(ImageCoordinator.is({ coordinator: input })).toBe(true)
       expect(coordinator.is()).toBe(true)
       expect(coordinator.coordinator).toEqual(expected)
-      expect(input).toEqual(values)
+      expect(input).toEqual(original)
     })
   })
 

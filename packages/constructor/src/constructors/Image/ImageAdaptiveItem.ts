@@ -6,8 +6,8 @@ import {
   type EffectScope,
   type Ref,
   ref,
-  watch,
-  type WatchHandle
+  shallowRef,
+  watch
 } from 'vue'
 import {
   DesignLifecycleAbstract,
@@ -62,12 +62,6 @@ export class ImageAdaptiveItem extends DesignLifecycleAbstract {
   /** Scope of reactive resize watchers / Область реактивных наблюдателей resize */
   protected resizeScope?: EffectScope
 
-  /** Lazy item tracking instance / Экземпляр отслеживания появления */
-  protected lazy?: ReturnType<typeof useLazyItemByMarginRef>
-
-  /** Watch handle for lazy loading / Дескриптор наблюдения за ленивой загрузкой */
-  protected lazyStatus?: WatchHandle
-
   /** Checks if the element is within the active calculation area / Проверяет, находится ли элемент в активной зоне вычисления */
   protected beyond: boolean = false
 
@@ -97,6 +91,9 @@ export class ImageAdaptiveItem extends DesignLifecycleAbstract {
 
   /** Reactive DOM dimensions / Реактивные размеры DOM */
   protected readonly elementSize = ref<ImageSize>({ width: 0, height: 0 })
+
+  /** Active visibility registration / Активная подписка на видимость */
+  protected readonly lazy = shallowRef<ReturnType<typeof useLazyItemByMarginRef>>()
 
   /**
    * Calculation of the base size of the image to determine how to scale the image.
@@ -183,6 +180,10 @@ export class ImageAdaptiveItem extends DesignLifecycleAbstract {
           }
         },
         { immediate: true }
+      ),
+      watch(
+        () => this.lazy.value?.lazyItemStatus.value,
+        () => ImageAdaptiveGroup.make()
       )
     )
   }
@@ -215,16 +216,20 @@ export class ImageAdaptiveItem extends DesignLifecycleAbstract {
    * @returns background size string or null / строка размера фона или null
    */
   get backgroundSize(): string | null {
+    const type = this.type
+
+    if (!type) {
+      return null
+    }
+
     const factorMax = ImageCalculationList.get(this.group).factorMax
 
-    switch (this.type) {
+    switch (type) {
       case ImageAdaptiveItemType.x:
         return `${100 * this.percent.value.width * factorMax}% auto`
       case ImageAdaptiveItemType.y:
         return `auto ${100 * this.percent.value.height * factorMax}%`
     }
-
-    return null
   }
 
   /**
@@ -409,7 +414,7 @@ export class ImageAdaptiveItem extends DesignLifecycleAbstract {
     this.beyond = false
 
     if (this.is()) {
-      this.beyond = Boolean(this.props.adaptiveAlways || this.lazy?.lazyItemStatus.value)
+      this.beyond = Boolean(this.props.adaptiveAlways || this.lazy.value?.lazyItemStatus.value)
     }
 
     return this
@@ -436,21 +441,14 @@ export class ImageAdaptiveItem extends DesignLifecycleAbstract {
   }
 
   /**
-   * Resets lazy tracking and stops the active watcher.
+   * Releases the current visibility registration.
    *
-   * Сбрасывает ленивое отслеживание и останавливает активный наблюдатель.
+   * Снимает текущую подписку на видимость.
    * @returns instance of this class / экземпляр этого класса
    */
   protected resetLazy(): this {
-    if (this.lazyStatus) {
-      this.lazyStatus()
-      this.lazyStatus = undefined
-    }
-
-    if (this.lazy) {
-      this.lazy.removeLazyItem()
-      this.lazy = undefined
-    }
+    this.lazy.value?.removeLazyItem()
+    this.lazy.value = undefined
 
     return this
   }
@@ -477,12 +475,7 @@ export class ImageAdaptiveItem extends DesignLifecycleAbstract {
    * @returns instance of this class / экземпляр этого класса
    */
   protected initLazy(): this {
-    if (!this.lazy) {
-      this.lazy = useLazyItemByMarginRef(this.element, `${MAX_BEYOND}px 0px`)
-      this.lazyStatus = watch(this.lazy.lazyItemStatus, () => {
-        ImageAdaptiveGroup.make()
-      })
-    }
+    this.lazy.value ??= useLazyItemByMarginRef(this.element, `${MAX_BEYOND}px 0px`)
 
     return this
   }

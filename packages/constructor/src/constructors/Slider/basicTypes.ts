@@ -1,4 +1,5 @@
 import type {
+  ConstrBind,
   ConstrStyles,
   NumberOrString,
   NumberOrStringOrBoolean
@@ -81,5 +82,5 @@ export type SliderPropsInclude<
 > = SliderPropsBasic
   & {
     /** Additional attributes for slider component / Дополнительные атрибуты для компонента слайдера */
-    sliderAttrs?: Slider
+    sliderAttrs?: ConstrBind<Slider>
   }

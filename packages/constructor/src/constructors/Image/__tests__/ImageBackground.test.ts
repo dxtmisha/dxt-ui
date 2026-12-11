@@ -65,6 +65,19 @@ describe('ImageBackground', () => {
     })
   })
 
+  describe('CSS URL encoding', () => {
+    it.each([
+      ['/a"b\\c\nd\re\ff.png', '/a%22b%5Cc%0Ad%0De%0Cf.png'],
+      ['/ảnh/фото (1).png?a=%22&b=1#preview', '/ảnh/фото (1).png?a=%22&b=1#preview'],
+      ['data:image/png;base64,YWJj', 'data:image/png;base64,YWJj'],
+      ['blob:https://example.test/id', 'blob:https://example.test/id']
+    ])('should isolate CSS delimiters without rewriting the raw source %j', (value, expected) => {
+      const { background } = mountImageGraph(reactive({ value })).item
+      expect(background.image).toBe(`url("${expected}")`)
+      expect(background.imageSrc).toBe(value)
+    })
+  })
+
   describe('Aspect-aware percentage sizing and crop coordinates', () => {
     it.each([
       [400, 200, 'auto 80%'],

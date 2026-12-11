@@ -1,14 +1,14 @@
 // ai-none
 
-import { isString, strSplit } from '@dxtmisha/functional'
+import { isFile, isString, strSplit } from '@dxtmisha/functional'
 
 import { ImageFile } from './ImageFile'
 
-/** Regular expression to check PDF extension / Регулярное выражение для проверки расширения PDF */
+/** Fast filter before parsing a possible PDF URL / Быстрый отбор возможных адресов PDF перед разбором URL */
 const REGEX_EXTENSION = /^[^?#]*\.pdf(?:[?#]|$)/i
 
-/** Regular expression to check PDF mime type / Регулярное выражение для проверки mime-типа PDF */
-const REGEX_TYPE = /\/pdf$/i
+/** Base for validating relative paths without a browser / База для проверки относительных путей без браузера */
+const PDF_URL_BASE = 'https://example.invalid/'
 
 /**
  * Class for working with PDF files.
@@ -21,23 +21,26 @@ const REGEX_TYPE = /\/pdf$/i
  */
 export class ImagePdf {
   /**
-   * Checks if the file is a PDF.
+   * Accepts relative or HTTP(S) PDF paths and uploaded files with the PDF MIME type.
    *
-   * Проверяет, является ли файл PDF.
+   * Принимает относительные и HTTP(S) пути к PDF и загруженные файлы с MIME-типом PDF.
    * @param file verified file / проверяемый файл
    * @returns returns true if the file is a PDF / возвращает true, если файл является PDF
    */
   static isPdf(file?: unknown): boolean {
-    if (!file) {
-      return false
-    }
-
     if (isString(file)) {
-      return REGEX_EXTENSION.test(file)
+      const source = file.trim()
+
+      if (!REGEX_EXTENSION.test(source) || !URL.canParse(source, PDF_URL_BASE)) {
+        return false
+      }
+
+      const url = new URL(source, PDF_URL_BASE)
+      return (url.protocol === 'https:' || url.protocol === 'http:')
+        && url.pathname.toLowerCase().endsWith('.pdf')
     }
 
-    return file instanceof File
-      && REGEX_TYPE.test(file.type ?? '')
+    return isFile(file) && file.type === 'application/pdf'
   }
 
   /**
@@ -48,21 +51,12 @@ export class ImagePdf {
    * @returns PDF source with viewer parameters or an empty string / источник PDF с параметрами просмотра или пустая строка
    */
   static async get(file: string | File): Promise<string> {
-    if (!file) {
+    if (!this.isPdf(file)) {
       return ''
     }
 
-    if (isString(file)) {
-      return this.getSource(file)
-    }
-
-    if (this.isPdf(file)) {
-      const source = await ImageFile.getFileReader(file)
-
-      return source ? this.getSource(source) : ''
-    }
-
-    return ''
+    const source = isString(file) ? file : await ImageFile.getFileReader(file)
+    return source ? this.getSource(source) : ''
   }
 
   /**

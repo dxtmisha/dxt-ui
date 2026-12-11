@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import './testWarnings'
 import { describe, expect, it } from 'vitest'
 import { computed, reactive, ref } from 'vue'
 import { ImageText } from '../ImageText'
@@ -7,6 +6,7 @@ import { ImageType } from '../ImageType'
 import { ImageTypeValue } from '../basicTypes'
 import type { ImageData } from '../ImageData'
 import type { ImageProps } from '../props'
+import { flushUpdates, mountImageGraph } from './domFixtures'
 
 describe('ImageText', () => {
   /** Component mounted state for type classification / Состояние монтирования компонента для определения типа */
@@ -116,6 +116,19 @@ describe('ImageText', () => {
   })
 
   describe('Statefulness and Vue reactivity', () => {
+    it('should release the PDF source when switching to a font icon and back', async () => {
+      const props = reactive<ImageProps>({ value: '/first.pdf' })
+      const { item } = mountImageGraph(props)
+      await flushUpdates()
+      expect(item.text.get()).toBe('/first.pdf#toolbar=0&scrollbar=1')
+      props.value = '$home'
+      expect(item.text.get()).toBe('home')
+      props.value = '/second.pdf'
+      expect(item.text.get()).toBeUndefined()
+      await flushUpdates()
+      expect(item.text.get()).toBe('/second.pdf#toolbar=0&scrollbar=1')
+    })
+
     it('should reactively update text output when props.value changes across types', () => {
       const props = reactive<ImageProps>({ value: '$home' })
       const type = new ImageType(props, isMounted)

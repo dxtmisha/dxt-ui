@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
-import { reactive } from 'vue'
+import { nextTick, reactive } from 'vue'
 import { ErrorCenter, Icons } from '@dxtmisha/functional'
 import { ImageData } from '../ImageData'
 import { ImageFile } from '../ImageFile'
@@ -86,6 +86,19 @@ describe('ImageData', () => {
       expect(fixture.item.type.get()).toBe(ImageTypeValue.pdf)
       expect(fixture.item.text.get()).toBe('/document.pdf?token=test#page=2&toolbar=0&scrollbar=1')
       expect(browser.images).toHaveLength(0)
+    })
+
+    it('should clear a previous PDF while the next viewer source is pending', async () => {
+      const props = reactive({ value: '/first.pdf' })
+      const fixture = mountImageGraph(props)
+      await flushUpdates()
+      expect(fixture.item.data.image.value).toBe('/first.pdf#toolbar=0&scrollbar=1')
+
+      props.value = '/second.pdf'
+      await nextTick()
+      expect(fixture.item.data.image.value).toBeUndefined()
+      await flushUpdates()
+      expect(fixture.item.data.image.value).toBe('/second.pdf#toolbar=0&scrollbar=1')
     })
 
     it('should read a PDF File through its FileReader workflow', async () => {

@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, shallowRef } from 'vue'
+import { isObjectNotArray } from '@dxtmisha/functional'
 import type { CropAreaCoordinator } from '@dxtmisha/constructor/CropArea'
+import type { ImageEventData } from '@dxtmisha/constructor/Image'
+import type { ImageCropProps } from '@dxtmisha/constructor/ImageCrop'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
@@ -23,6 +26,26 @@ const demoImageStandard = makeSampleSvg(600, 400, '#2563eb', '#9333ea')
 const demoImageLandscape = makeSampleSvg(800, 400, '#0f766e', '#0284c7')
 const demoImagePortrait = makeSampleSvg(400, 600, '#be185d', '#f97316')
 const demoImageSquare = makeSampleSvg(480, 480, '#4f46e5', '#06b6d4')
+
+const pictureImage = {
+  value: demoImageSquare,
+  picture: [{ media: '(min-width: 640px)', srcset: demoImageLandscape }]
+}
+const srcsetImage = { value: demoImageSquare, srcset: demoImagePortrait + ' 1x' }
+const responsiveSource = shallowRef<ImageCropProps['image']>(pictureImage)
+const loadedSize = ref<string>()
+
+/**
+ * Displays the dimensions reported by the selected image.
+ *
+ * Показывает размеры, полученные при загрузке выбранного изображения.
+ * @param event image load details / данные события загрузки изображения
+ */
+const showLoadedSize = (event: ImageEventData): void => {
+  if (isObjectNotArray(event.image)) {
+    loadedSize.value = `${event.image.width} × ${event.image.height}`
+  }
+}
 
 const coordinator = ref<CropAreaCoordinator>([15, 20, 15, 20])
 const valueCoord = ref<CropAreaCoordinator>([10, 10, 10, 10])
@@ -128,7 +151,7 @@ const { eventName, onEvent } = useDemoEvent()
             alt="Accessible alt text"
             :value="[12, 12, 12, 12]"
             :image-attrs="{ class: 'demo-image-crop-page__custom-img' }"
-            :crop-area-attrs="{ locked: 'left' }"
+            :crop-area-attrs="{ disabledLeft: true }"
           >
             <div class="demo-image-crop-page__badge">Slot Overlay</div>
           </D1ImageCrop>
@@ -181,6 +204,24 @@ const { eventName, onEvent } = useDemoEvent()
           />
         </div>
       </D1Group>
+
+      <D1Group label="Responsive image sources">
+        <DemoFlex>
+          <D1Button label="Picture" data-testid="ic-picture" @click="responsiveSource = pictureImage"/>
+          <D1Button label="Srcset" data-testid="ic-srcset" @click="responsiveSource = srcsetImage"/>
+          <D1Button label="Clear image" data-testid="ic-clear" @click="responsiveSource = undefined"/>
+        </DemoFlex>
+        <div class="demo-image-crop-page__item">
+          <D1ImageCrop
+            data-testid="ic-responsive"
+            :image="responsiveSource"
+            alt="Responsive crop sample"
+            :value="[10, 15, 10, 15]"
+            @load="showLoadedSize"
+          />
+        </div>
+        <DemoValue label="Loaded size" :value="responsiveSource ? loadedSize : 'No image'"/>
+      </D1Group>
     </D1Section>
   </D1Page>
 </template>
@@ -191,13 +232,11 @@ const { eventName, onEvent } = useDemoEvent()
     position: relative;
     width: 100%;
     max-width: 600px;
-    height: 360px;
   }
 
   &__grid {
     position: relative;
     width: 100%;
-    height: 260px;
   }
 
   &__badge {

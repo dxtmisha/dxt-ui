@@ -1,4 +1,4 @@
-import type { ListRecord, NumberOrString } from '@dxtmisha/functional'
+import type { ConstrBind, ListRecord, NumberOrString } from '@dxtmisha/functional'
 
 import type { EnabledProps } from '../../types/enabledTypes'
 import type { FieldStepProps } from '../../types/fieldTypes'
@@ -56,7 +56,7 @@ export type SliderPropsBasic = ModelProps<number | string | [number | string, nu
     showThumbLabel?: boolean
 
     /** Additional attributes for the input element / Дополнительные атрибуты для элемента ввода */
-    inputAttrs?: Partial<HTMLInputElement>
+    inputAttrs?: ConstrBind<Partial<HTMLInputElement>>
   }
 
 /**

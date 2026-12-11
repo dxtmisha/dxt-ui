@@ -188,7 +188,7 @@ describe('Mask (unit)', () => {
           class: 'external-input',
           inputMode: 'numeric',
           onFocus: externalFocus
-        } as Partial<HTMLInputElement>
+        }
       })
       cleanups.push(stop)
 

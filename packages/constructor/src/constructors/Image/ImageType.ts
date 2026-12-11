@@ -1,7 +1,7 @@
 // ai-none
 
 import { computed, type Ref } from 'vue'
-import { Icons, isFilled, isString } from '@dxtmisha/functional'
+import { Icons, isFile, isFilled, isString } from '@dxtmisha/functional'
 
 import { ImagePdf } from './ImagePdf'
 import { ImageSource } from './ImageSource'
@@ -69,7 +69,7 @@ export class ImageType {
         return ImageTypeValue.pdf
       }
 
-      if (image instanceof File) {
+      if (isFile(image)) {
         return ImageTypeValue.file
       }
 

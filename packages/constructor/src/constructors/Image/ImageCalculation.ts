@@ -117,6 +117,17 @@ export class ImageCalculation {
   }
 
   /**
+   * Checks whether this calculation still belongs to a registered group.
+   *
+   * Проверяет, осталась ли группа расчёта среди зарегистрированных.
+   * @param groups registered group names / имена зарегистрированных групп
+   * @returns whether the group is registered / зарегистрирована ли группа
+   */
+  isIn(groups: ReadonlySet<string>): boolean {
+    return groups.has(this.name)
+  }
+
+  /**
    * Checks if the group has elements with sizes. It is used to check if there is data for work.
    *
    * Проверяет, есть ли у группы элементы с размерами. Используется для проверки, есть ли данные для работы.

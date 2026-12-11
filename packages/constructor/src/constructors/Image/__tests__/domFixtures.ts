@@ -10,6 +10,7 @@ import { ImageEvent } from '../ImageEvent'
 import { ImageImg } from '../ImageImg'
 import { ImageLazy } from '../ImageLazy'
 import { ImagePosition } from '../ImagePosition'
+import { ImageResponsive } from '../ImageResponsive'
 import { ImageText } from '../ImageText'
 import { ImageType } from '../ImageType'
 import { ImageUint8Array } from '../ImageUint8Array'
@@ -50,6 +51,8 @@ export interface ImageGraph {
   background: ImageBackground
   /** Native image bindings / Привязки нативного изображения */
   img: ImageImg
+  /** Responsive source tracking / Отслеживание адаптивного источника */
+  responsive: ImageResponsive
   /** Text representation / Текстовое представление */
   text: ImageText
   /** Manager for images in Uint8Array format / Менеджер для изображений в формате Uint8Array */
@@ -244,10 +247,12 @@ export function mountImageGraph(
       () => uint8Array,
       isMounted
     )
+    const responsive = new ImageResponsive(props, () => type, emits)
     const event = new ImageEvent(
       () => data,
       () => type,
-      emits
+      emits,
+      () => responsive
     )
     const coordinator = new ImageCoordinator(props)
     const position = new ImagePosition(props, () => coordinator)
@@ -261,15 +266,17 @@ export function mountImageGraph(
       lazy.onMounted?.()
       uint8Array.onMounted?.()
       event.onMounted?.()
+      responsive.onMounted?.()
     })
 
     onUnmounted(() => {
       lazy.onUnmounted?.()
       uint8Array.onUnmounted()
       event.onUnmounted?.()
+      responsive.onUnmounted?.()
     })
 
-    return { isMounted, lazy, type, data, event, coordinator, position, adaptive, background, img, text, uint8Array }
+    return { isMounted, lazy, type, data, event, coordinator, position, adaptive, background, img, responsive, text, uint8Array }
   }, render)
 }
 

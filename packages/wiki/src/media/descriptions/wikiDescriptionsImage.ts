@@ -45,9 +45,9 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
   `,
 
   import: [
-    'import { ref } from \'vue\'',
+    'import { computed, ref } from \'vue\'',
     'import { demoPdf, image1, image2, phone1, phone2, phone3 } from \'@dxtmisha/wiki/media\'',
-    'import type { ImageEventData } from \'@dxtmisha/constructor/Image\''
+    'import type { ImageEventData, ImageExpose } from \'@dxtmisha/constructor/Image\''
   ],
   stories: [
     {
@@ -73,7 +73,7 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
             <DesignComponent value="flag-us"/>
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--squared--lg">
-            <div class="wiki-storybook-item__label">Image/ contain</div>
+            <div class="wiki-storybook-item__label">Image</div>
             <DesignComponent :value="image1"/>
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--rectangle wiki-storybook-item--squared--max">
@@ -1060,7 +1060,7 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--md">
             <div class="wiki-storybook-item__label">adaptive + turn + disabled (tag-img)</div>
-            <DesignComponent :value="phone2" adaptive object-width="71.9" adaptive-group="phones-state" adaptive-always tag-img turn disabled alt="Adaptive rotated disabled"/>
+            <DesignComponent :value="phone2" adaptive :object-width="71.9" :object-height="150" adaptive-group="phones-state" adaptive-always tag-img turn disabled alt="Adaptive rotated disabled"/>
           </div>
         </div>
       `,
@@ -1102,23 +1102,17 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         ru: 'Тест: Событие load и публичные методы'
       },
       setup: `
-      const imageRef = ref()
+      const imageRef = ref<ImageExpose>()
       const currentSource = ref<string | null>(image1)
       const loadEventInfo = ref('Waiting for load...')
-      const exposedType = ref('')
-      const hasExposedData = ref(false)
-
-      const updateExposed = () => {
-        exposedType.value = String(imageRef.value?.getType?.() ?? '')
-        hasExposedData.value = Boolean(imageRef.value?.getData?.())
-      }
+      const exposedType = computed(() => imageRef.value?.getType() ?? 'empty')
+      const hasExposedData = computed(() => Boolean(imageRef.value?.getData()))
 
       const onLoad = (event: ImageEventData) => {
         const dimensions = typeof event.image === 'object' && event.image
           ? \`\${event.image.width}x\${event.image.height}\`
           : String(event.image ?? '')
         loadEventInfo.value = \`type: \${event.type}, data: \${dimensions}\`
-        updateExposed()
       }
 
       return {
@@ -1129,23 +1123,30 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         loadEventInfo,
         exposedType,
         hasExposedData,
-        onLoad,
-        updateExposed
+        onLoad
       }
       `,
       template: `
         <div class="wiki-storybook-flex-column">
           <div class="wiki-storybook-flex-align-center">
-            <button class="wiki-storybook-button" @click="currentSource = image1; updateExposed()">Image 1</button>
-            <button class="wiki-storybook-button" @click="currentSource = image2; updateExposed()">Image 2</button>
-            <button class="wiki-storybook-button" @click="currentSource = 'home'; updateExposed()">Icon</button>
-            <button class="wiki-storybook-button" @click="currentSource = 'flag-vn'; updateExposed()">Flag</button>
-            <button class="wiki-storybook-button" @click="currentSource = null; updateExposed()">Clear</button>
+            <button class="wiki-storybook-button" @click="currentSource = image1">Image 1</button>
+            <button class="wiki-storybook-button" @click="currentSource = image2">Image 2</button>
+            <button class="wiki-storybook-button" @click="currentSource = 'home'">Icon</button>
+            <button class="wiki-storybook-button" @click="currentSource = 'flag-vn'">Flag</button>
+            <button class="wiki-storybook-button" @click="currentSource = null">Clear</button>
             <span>Last @load: {{ loadEventInfo }}</span>
             <span class="exposed-value">Type: {{ exposedType }} | Data: {{ hasExposedData }}</span>
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--widescreen wiki-storybook-item--squared--md">
-            <DesignComponent ref="imageRef" :value="currentSource" size="contain" @load="onLoad"/>
+            <DesignComponent
+              ref="imageRef"
+              :value="currentSource"
+              :srcset="currentSource ? { '1x': currentSource } : undefined"
+              size="contain"
+              tag-img
+              lazy
+              @load="onLoad"
+            />
           </div>
         </div>
       `,
@@ -1156,24 +1157,49 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         await expect(component).toHaveClass('design-component--size--contain')
         await expect(component).toHaveClass('design-component--type--image')
 
+        const exposed = canvasElement.querySelector('.exposed-value')
+        const checkLoad = async (source: string, width: number, height: number) => {
+          const image = canvas.getByAltText<HTMLImageElement>('')
+          await expect(image).toHaveAttribute('srcset', source + ' 1x')
+          // JSDOM does not decode images. Supply the fixture dimensions on this element only.
+          if ('jsdom' in globalThis) {
+            Object.defineProperties(image, {
+              complete: { value: true },
+              currentSrc: { value: source },
+              naturalWidth: { value: width },
+              naturalHeight: { value: height }
+            })
+            await fireEvent.load(image)
+          }
+          await waitFor(async () => {
+            await expect(canvasElement).toHaveTextContent('Last @load: type: image, data: ' + width + 'x' + height)
+            await expect(exposed).toHaveTextContent('Type: image | Data: true')
+          })
+        }
+
+        await checkLoad(image1, 1419, 2048)
+
         await step('Switch source to Icon', async () => {
           const iconButton = canvas.getByRole('button', { name: 'Icon' })
           await userEvent.click(iconButton)
           await expect(component).toHaveClass('design-component--type--outlined')
           await expect(component).toHaveClass('material-symbols-outlined')
           await expect(component?.textContent?.trim()).toBe('home')
+          await waitFor(() => expect(exposed).toHaveTextContent('Type: outlined | Data: false'))
         })
 
         await step('Switch source to Flag', async () => {
           const flagButton = canvas.getByRole('button', { name: 'Flag' })
           await userEvent.click(flagButton)
           await expect(component).toHaveClass('design-component--type--flag')
+          await waitFor(() => expect(exposed).toHaveTextContent('Type: flag | Data: true'))
         })
 
         await step('Switch source to Image 2', async () => {
           const image2Button = canvas.getByRole('button', { name: 'Image 2' })
           await userEvent.click(image2Button)
           await expect(component).toHaveClass('design-component--type--image')
+          await checkLoad(image2, 2048, 1346)
         })
 
         await step('Clear source with null', async () => {
@@ -1182,12 +1208,14 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
           await expect(component).not.toHaveClass('design-component--type--image')
           await expect(component).not.toHaveClass('design-component--type--outlined')
           await expect(component).not.toHaveClass('design-component--type--flag')
+          await waitFor(() => expect(exposed).toHaveTextContent('Type: empty | Data: false'))
         })
 
         await step('Switch back to Image 1', async () => {
           const image1Button = canvas.getByRole('button', { name: 'Image 1' })
           await userEvent.click(image1Button)
           await expect(component).toHaveClass('design-component--type--image')
+          await checkLoad(image1, 1419, 2048)
         })
       `
     }

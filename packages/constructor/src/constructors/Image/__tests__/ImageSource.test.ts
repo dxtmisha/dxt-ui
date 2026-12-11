@@ -8,6 +8,7 @@ describe('ImageSource', () => {
     it.each([
       ['image:photo.png', 'photo.png'],
       ['image:/assets/photo.png', '/assets/photo.png'],
+      ['image:/preview.pdf#page=1', '/preview.pdf#page=1'],
       ['image:https://example.test/photo.png', 'https://example.test/photo.png'],
       ['image:data:image/png;base64,dGVzdA==', 'data:image/png;base64,dGVzdA=='],
       ['image:image:photo.png', 'image:photo.png'],

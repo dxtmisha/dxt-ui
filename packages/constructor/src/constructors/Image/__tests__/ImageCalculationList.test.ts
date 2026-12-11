@@ -48,6 +48,29 @@ describe('ImageCalculationList', () => {
       }
     })
 
+    it('should discard unused groups and reset retained instances only in the current request', () => {
+      const firstRequest = request
+      const first = ImageCalculationList.get('gallery').makeWidth(240)
+      request = {}
+      const removed = ImageCalculationList.get('gallery').makeWidth(120)
+      const retained = ImageCalculationList.get('').makeFactorMax(0.5)
+      const groups = new Set([''])
+
+      ImageCalculationList.reset(groups)
+
+      expect(removed.width).toBe(0)
+      expect(ImageCalculationList.get('gallery')).not.toBe(removed)
+      expect(ImageCalculationList.get('')).toBe(retained)
+      expect(retained.factorMax).toBe(1)
+      expect(groups).toEqual(new Set(['']))
+
+      ImageCalculationList.reset(new Set())
+      expect(ImageCalculationList.get('')).not.toBe(retained)
+      request = firstRequest
+      expect(ImageCalculationList.get('gallery')).toBe(first)
+      expect(first.width).toBe(240)
+    })
+
     it('should preserve exact return types for static methods', () => {
       expectTypeOf(ImageCalculationList.get('gallery')).toEqualTypeOf<ImageCalculation>()
       expectTypeOf(ImageCalculationList.isSize()).toEqualTypeOf<boolean>()

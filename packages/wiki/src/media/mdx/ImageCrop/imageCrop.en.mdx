@@ -12,8 +12,9 @@ An interactive image cropping component that seamlessly pairs an underlying imag
 - Two-way reactive coordinate binding via `v-model` (`[top, right, bottom, left]` in percentages)
 - Automatic coordination with `CropArea` and `Image` sub-components
 - Image customization via `image` and `imageAttrs` props
+- For `picture` and `srcset`, the crop frame uses the natural aspect ratio of the image selected by the browser
 - Accessible ARIA attributes and keyboard/pointer navigation support
-- Interactive state controls: `disabled` to disable all interactions, `readonly` to lock crop boundaries
+- `disabled` blocks interaction. `readonly` hides the frame and cancels the active drag while preserving the coordinates
 
 **Common Use Cases:**
 
@@ -42,3 +43,5 @@ const cropCoordinates = ref([15, 20, 15, 20])
   `}
     language="html"
 />
+
+> The four coordinates are percentage insets relative to the displayed image.

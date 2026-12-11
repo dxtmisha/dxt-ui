@@ -8,6 +8,7 @@ import type { ImageCoordinator } from '../ImageCoordinator'
 import type { ImageData } from '../ImageData'
 import type { ImageDesign } from '../ImageDesign'
 import type { ImageImg } from '../ImageImg'
+import type { ImageResponsive } from '../ImageResponsive'
 import type { ImageAttrs, ImageEventData, ImageItem, ImagePictureItem, ImagePictureList, ImagePropsInclude } from '../basicTypes'
 import type { ImageProps } from '../props'
 import type { ImageClasses, ImageComponents, ImageEmits, ImageExpose } from '../types'
@@ -54,6 +55,9 @@ describe('Image (contracts checked by TypeScript)', () => {
       expectTypeOf<ImageImg['binds']['value']>().toEqualTypeOf<ImageAttrs>()
       expectTypeOf<ImageImg['picture']['value']>().toEqualTypeOf<ImagePictureList | undefined>()
       expectTypeOf<ImageImg['styles']>().toEqualTypeOf<CSSProperties>()
+      expectTypeOf<ImageResponsive['binds']>().toEqualTypeOf<ConstrBind | undefined>()
+      expectTypeOf<ImageResponsive['selectedImage']>().toEqualTypeOf<ImageItem | undefined>()
+      expectTypeOf<ImageResponsive['is']>().toEqualTypeOf<() => boolean>()
       expectTypeOf<ImageEmits['load']>().toEqualTypeOf<[event: ImageEventData]>()
       expectTypeOf<ReturnType<ImageExpose['getType']>>().not.toBeAny()
       expectTypeOf<ReturnType<ImageExpose['getData']>>().not.toBeAny()

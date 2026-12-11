@@ -1,5 +1,5 @@
 import './testWarnings'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 import { computed } from 'vue'
 import { ImageCalculation, MAX_IMAGE_OFFSET } from '../ImageCalculation'
 
@@ -10,6 +10,8 @@ describe('ImageCalculation', () => {
 
       expect(calculation.is(name)).toBe(true)
       expect(calculation.is(`${name}-other`)).toBe(false)
+      expect(calculation.isIn(new Set([name]))).toBe(true)
+      expect(calculation.isIn(new Set())).toBe(false)
       expect(calculation.isSize()).toBe(false)
       expect([calculation.width, calculation.height, calculation.factorMax]).toEqual([0, 0, 1])
       expect([calculation.offsetWidth, calculation.offsetHeight]).toEqual([MAX_IMAGE_OFFSET, MAX_IMAGE_OFFSET])
@@ -87,6 +89,17 @@ describe('ImageCalculation', () => {
   })
 
   describe('Statefulness, isolation, and Vue reactivity', () => {
+    it('should preserve a zero scale for a collapsed container until the next calculation', () => {
+      const calculation = new ImageCalculation('gallery')
+      const other = new ImageCalculation('gallery')
+
+      expectTypeOf(calculation.makeFactorMax).returns.toEqualTypeOf<ImageCalculation>()
+      expectTypeOf(calculation.factorMax).toEqualTypeOf<number>()
+      expect(calculation.makeFactorMax(0).makeFactorMax(0.5).factorMax).toBe(0)
+      expect(other.factorMax).toBe(1)
+      expect(calculation.reset().makeFactorMax(0.5).factorMax).toBe(0.5)
+    })
+
     it('should invalidate reactive consumers when factorMax changes or reset() is called', () => {
       const calculation = new ImageCalculation('gallery')
       const scale = computed(() => calculation.factorMax * 100)

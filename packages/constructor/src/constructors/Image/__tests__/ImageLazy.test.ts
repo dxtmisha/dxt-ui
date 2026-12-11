@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import { reactive, ref } from 'vue'
+import { useLazyItemByMarginRef } from '@dxtmisha/functional'
 import { ImageLazy } from '../ImageLazy'
 import { browser, flushUpdates, intersect, mountHelper } from './domFixtures'
 import type { ImageProps } from '../props'
@@ -117,6 +118,31 @@ describe('ImageLazy', () => {
   })
 
   describe('Statefulness, isolation, and lifecycle cleanup', () => {
+    it('should reuse known visibility without releasing another observer registration', async () => {
+      const props = reactive({ lazy: false, preloadOffset: '100px' })
+      const fixture = mountHelper(element => new ImageLazy(props, element))
+      const shared = useLazyItemByMarginRef(fixture.element, '100px 0px')
+
+      try {
+        intersect(fixture.element.value!, true)
+        await flushUpdates()
+        expect(shared.lazyItemStatus.value).toBe(true)
+
+        props.lazy = true
+        await flushUpdates()
+        expect(fixture.item.isLazy()).toBe(false)
+        expect(shared.lazyItem).toBeDefined()
+
+        intersect(fixture.element.value!, false)
+        await flushUpdates()
+        expect(shared.lazyItemStatus.value).toBe(false)
+        expect(fixture.item.isLazy()).toBe(false)
+      } finally {
+        shared.removeLazyItem()
+      }
+      expect(browser.intersections.every(item => item.targets.size === 0)).toBe(true)
+    })
+
     it('should detach observers and ignore intersection events after unmount', async () => {
       const fixture = mountHelper(element => new ImageLazy(reactive({ lazy: true, preloadOffset: '0px' }), element))
       await flushUpdates()
