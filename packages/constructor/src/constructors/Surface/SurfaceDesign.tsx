@@ -84,6 +84,26 @@ export class SurfaceDesign<
   }
 
   /**
+   * Renders the main body container with the default slot content when present.
+   *
+   * Рендерит основной контейнер тела с содержимым слота по умолчанию при его наличии.
+   * @returns array of virtual nodes / массив виртуальных узлов
+   */
+  readonly renderBody = (): VNode[] => {
+    if (this.slots?.default) {
+      return [
+        h(
+          'div',
+          this.getKeyClass('body'),
+          this.initSlot('default')
+        )
+      ]
+    }
+
+    return []
+  }
+
+  /**
    * Initialization of all the necessary properties for work.
    *
    * Инициализация всех необходимых свойств для работы.
@@ -104,6 +124,7 @@ export class SurfaceDesign<
       main: {},
       ...{
         // :classes [!] System label / Системная метка
+        body: this.naming.getSubClass('body')
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
@@ -127,10 +148,9 @@ export class SurfaceDesign<
    */
   protected initRender(): VNode {
     const children: VNode[] = [
-      ...this.renderHead()
+      ...this.renderHead(),
+      ...this.renderBody()
     ]
-
-    this.initSlot('default', children)
 
     return h(
       this.item.tag,

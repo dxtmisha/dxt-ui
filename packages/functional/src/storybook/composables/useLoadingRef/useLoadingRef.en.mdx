@@ -1,22 +1,39 @@
-import {Meta} from '@storybook/addon-docs/blocks'
+import { Meta } from '@storybook/addon-docs/blocks'
 
 <Meta title='@dxtmisha/en/functional/Composables/useLoadingRef - Loading status'/>
 
 # `useLoadingRef`
 
-Composable for obtaining the global loading status.
+Composable for subscribing to the global loading state in **Vue 3**. It reads the initial state from `Loading.is()`, listens for global loading events in the browser, and exposes a **read-only** reactive reference backed by `computed`.
 
-The listener is removed automatically when the component unmounts or the current `effectScope` stops. Outside a component, create the composable inside an `effectScope` and call `scope.stop()` when the subscription is no longer needed.
+## Key Features
 
-**Returns:**
-- `ShallowRef<boolean>` — a reactive reference to the current loading status.
+- **Read-only reactivity**: Returns a `ShallowRef<boolean>` wrapped in `computed`, preventing accidental external mutation.
+- **Automatic cleanup**: When called inside a component or an active `effectScope`, the event listener is automatically unregistered via `onScopeDispose`.
+- **Unscoped fallback**: When called outside an active `effectScope`, the browser event listener remains active for the lifetime of the page.
+- **SSR-safe**: Uses `isDomRuntime()` to skip DOM event registration on the server while still reading the initial loading status.
 
-## Usage Example
+**Returns (`ShallowRef<boolean>`):**
+- A read-only reactive reference to the current global loading status.
+
+## Example
 
 ```typescript
+import { effectScope } from 'vue'
 import { useLoadingRef } from '@dxtmisha/functional'
 
+// Inside a component setup() — cleaned up automatically on unmount
 const isLoading = useLoadingRef()
 
-// Use isLoading.value in your template or logic
+// Outside a component — manage lifecycle manually with effectScope
+const scope = effectScope()
+const scopedLoading = scope.run(() => useLoadingRef())
+
+// Stop listening when no longer needed
+scope.stop()
 ```
+
+## SSR & Lifecycle
+
+- **Server-side (SSR)**: `isDomRuntime()` evaluates to `false`. Only the initial value from `Loading.is()` is read; no browser event listeners are registered.
+- **Client-side (DOM)**: Registers a listener via `Loading.registrationEvent` to update the internal `shallowRef` whenever a `CustomEvent<LoadingDetail>` is dispatched. If `getCurrentScope()` returns an active scope, `Loading.unregistrationEvent` is scheduled on `onScopeDispose`.

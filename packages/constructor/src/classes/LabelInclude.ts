@@ -5,6 +5,7 @@ import {
   type DesignName,
   executeFunctionRef,
   getElementId,
+  isArray,
   isFilledOrNumber,
   isFunction,
   type RefOrNormalOrFunction,
@@ -194,7 +195,11 @@ export class LabelInclude<
     const skeleton = this.getSkeleton()
 
     if (this.classesExtra) {
-      classes.push(this.classesExtra)
+      if (isArray(this.classesExtra)) {
+        classes.push(...this.classesExtra)
+      } else {
+        classes.push(this.classesExtra)
+      }
     }
 
     if (skeleton) {

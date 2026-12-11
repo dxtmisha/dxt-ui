@@ -44,5 +44,6 @@ export type SurfaceClasses = {
   /** Root element classes / Классы корневого элемента */
   main: ConstrClass
   // :classes [!] System label / Системная метка
+  body: string
   // :classes [!] System label / Системная метка
 }

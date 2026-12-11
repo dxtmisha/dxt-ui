@@ -1,22 +1,39 @@
-import {Meta} from '@storybook/addon-docs/blocks'
+import { Meta } from '@storybook/addon-docs/blocks'
 
 <Meta title='@dxtmisha/vi/functional/Composables/useLoadingRef - Trạng thái tải'/>
 
 # `useLoadingRef`
 
-Composable để lấy trạng thái tải toàn cục.
+Composable dùng để đăng ký theo dõi trạng thái tải toàn cục trong **Vue 3**. Hàm đọc trạng thái ban đầu từ `Loading.is()`, lắng nghe các sự kiện tải toàn cục trên trình duyệt và trả về một tham chiếu phản ứng **chỉ đọc** được bọc bởi `computed`.
 
-Trình lắng nghe được tự động gỡ bỏ khi component bị unmount hoặc `effectScope` hiện tại dừng. Bên ngoài component, hãy tạo composable bên trong một `effectScope` và gọi `scope.stop()` khi không còn cần đăng ký nữa.
+## Tính năng chính
 
-**Trả về:**
-- `ShallowRef<boolean>` — một tham chiếu phản ứng đến trạng thái tải hiện tại.
+- **Phản ứng chỉ đọc**: Trả về `ShallowRef<boolean>` thông qua `computed`, giúp ngăn chặn việc thay đổi giá trị trực tiếp từ bên ngoài.
+- **Tự động dọn dẹp**: Khi được gọi bên trong component hoặc một `effectScope` đang hoạt động, trình lắng nghe sự kiện sẽ tự động được gỡ bỏ qua `onScopeDispose`.
+- **Hoạt động ngoài scope**: Khi được gọi bên ngoài `effectScope` đang hoạt động, trình lắng nghe sự kiện trên trình duyệt sẽ tồn tại trong suốt vòng đời của trang.
+- **An toàn cho SSR**: Sử dụng `isDomRuntime()` để bỏ qua việc đăng ký sự kiện DOM trên máy chủ nhưng vẫn đọc được trạng thái tải ban đầu.
 
-## Ví dụ sử dụng
+**Trả về (`ShallowRef<boolean>`):**
+- Tham chiếu phản ứng chỉ đọc tới trạng thái tải toàn cục hiện tại.
+
+## Ví dụ
 
 ```typescript
+import { effectScope } from 'vue'
 import { useLoadingRef } from '@dxtmisha/functional'
 
+// Bên trong setup() của component — tự động dọn dẹp khi unmount
 const isLoading = useLoadingRef()
 
-// Sử dụng isLoading.value trong template hoặc logic của bạn
+// Bên ngoài component — quản lý vòng đời thủ công bằng effectScope
+const scope = effectScope()
+const scopedLoading = scope.run(() => useLoadingRef())
+
+// Dừng lắng nghe khi không còn cần thiết
+scope.stop()
 ```
+
+## SSR và khởi tạo
+
+- **Phía máy chủ (SSR)**: `isDomRuntime()` trả về `false`. Chỉ giá trị ban đầu từ `Loading.is()` được đọc; không có trình lắng nghe sự kiện nào được đăng ký trên trình duyệt.
+- **Phía trình duyệt (DOM)**: Đăng ký trình lắng nghe qua `Loading.registrationEvent` để cập nhật `shallowRef` nội bộ mỗi khi có `CustomEvent<LoadingDetail>`. Nếu `getCurrentScope()` trả về một scope đang hoạt động, `Loading.unregistrationEvent` sẽ được lên lịch gọi trong `onScopeDispose`.

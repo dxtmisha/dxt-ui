@@ -93,11 +93,17 @@ export type ConstrEmit<T extends ConstrItem = ConstrItem> = UnionToIntersection<
 /** Object type for CSS class names with boolean values / Тип объекта для CSS классов с булевыми значениями */
 export type ConstrClassObject = Record<string, boolean | undefined>
 
+/** Single CSS class value (string, object, or undefined) / Одиночное значение CSS-класса (строка, объект или undefined) */
+export type ConstrClassValue = string | ConstrClassObject | Undefined
+
 /**
- * Constructor class type supporting strings, arrays, and objects /
- * Тип класса конструктора, поддерживающий строки, массивы и объекты
+ * Constructor class type supporting strings, objects, and up to 2 levels of nested arrays /
+ * Тип класса конструктора, поддерживающий строки, объекты и до 2 уровней вложенности массивов
  */
-export type ConstrClass = string | (string | ConstrClass | Undefined)[] | ConstrClassObject
+export type ConstrClass =
+  | string
+  | ConstrClassObject
+  | (ConstrClassValue | ConstrClassValue[])[]
 
 /** Record type for mapping class names to class definitions / Тип записи для сопоставления имен классов с определениями классов */
 export type ConstrClassList = Record<string, ConstrClass>
@@ -111,11 +117,16 @@ export type ConstrClasses = {
 /** Constructor style item type for individual style properties / Тип элемента стиля конструктора для отдельных свойств стиля */
 export type ConstrStylesItem = string | number | null | Undefined
 
+/** Record of CSS style properties / Объект CSS-свойств стиля */
+export type ConstrStylesObject = Record<string, ConstrStylesItem>
+
 /**
- * Constructor styles type supporting objects and arrays of style definitions /
- * Тип стилей конструктора, поддерживающий объекты и массивы определений стилей
+ * Constructor styles type supporting objects and up to 2 levels of nested arrays /
+ * Тип стилей конструктора, поддерживающий объекты и до 2 уровней вложенности массивов
  */
-export type ConstrStyles = Record<string, ConstrStylesItem> | ConstrStyles[]
+export type ConstrStyles =
+  | ConstrStylesObject
+  | (ConstrStylesObject | ConstrStylesObject[])[]
 
 // --- Component Options & Setup / Опции и настройка компонентов ---
 
