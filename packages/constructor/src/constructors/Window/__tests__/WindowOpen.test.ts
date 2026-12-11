@@ -65,6 +65,7 @@ describe('WindowOpen', () => {
       isMain: vi.fn().mockReturnValue(true)
     }
     mockTabIndex = {
+      updateOldElement: vi.fn(),
       goTo: vi.fn(),
       reset: vi.fn()
     }
@@ -372,5 +373,17 @@ describe('WindowOpen', () => {
     mockStatus.isOpen.mockReturnValue(false)
     windowOpen.closeForEvent()
     expect(mockHook.closing).toHaveBeenCalled()
+  })
+
+  it('should save previously focused element when opening via toggle() and not when closing', async () => {
+    windowOpen.onMounted()
+
+    await windowOpen.open()
+    expect(mockTabIndex.updateOldElement).toHaveBeenCalledTimes(1)
+
+    mockTabIndex.updateOldElement.mockClear()
+    mockFlash.isOpen.mockReturnValue(true)
+    await windowOpen.close()
+    expect(mockTabIndex.updateOldElement).not.toHaveBeenCalled()
   })
 })

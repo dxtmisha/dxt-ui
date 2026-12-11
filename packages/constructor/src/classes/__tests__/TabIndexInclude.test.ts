@@ -139,6 +139,25 @@ describe('TabIndexInclude', () => {
       expect(document.activeElement).toBe(targetInput)
     })
 
+    it('should return focus to oldElement on reset() when activeElement is still inside the container', () => {
+      const previousButton = document.createElement('button')
+      document.body.appendChild(previousButton)
+      previousButton.focus()
+
+      const tabIndexInclude = createInstance(ref(parentElement))
+      tabIndexInclude.updateOldElement()
+      buttonFirst.focus()
+
+      expect(document.activeElement).toBe(buttonFirst)
+
+      tabIndexInclude.reset()
+      vi.runAllTimers()
+
+      expect(document.activeElement).toBe(previousButton)
+
+      previousButton.remove()
+    })
+
     it('should toggle focus management via toggle(true) and toggle(false)', () => {
       const previousButton = document.createElement('button')
       document.body.appendChild(previousButton)

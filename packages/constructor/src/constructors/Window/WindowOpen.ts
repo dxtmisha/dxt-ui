@@ -260,6 +260,10 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
     const toOpen = !this.item.value
     const beforeSequence = this.frameSequence
 
+    if (toOpen) {
+      this.tabIndex().updateOldElement()
+    }
+
     if (await this.hook().before(toOpen)) {
       if (beforeSequence !== this.frameSequence || this.unmounted) {
         return

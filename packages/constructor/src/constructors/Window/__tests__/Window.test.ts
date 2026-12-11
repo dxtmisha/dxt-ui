@@ -312,6 +312,33 @@ describe('Window (integration)', () => {
       expect(exposed.getOpen()).toBe(true)
     })
 
+    it('should return focus to the external trigger button when opened via props.open and closed via Escape', async () => {
+      const triggerButton = document.createElement('button')
+      triggerButton.setAttribute('data-testid', 'external-trigger')
+      document.body.appendChild(triggerButton)
+      triggerButton.focus()
+
+      const { exposed, props } = mountWindow({ open: false })
+      await flush()
+
+      props.open = true
+      await nextTick()
+      await flush()
+
+      expect(exposed.getOpen()).toBe(true)
+
+      document.querySelector<HTMLButtonElement>('[data-test="content"]')!.focus()
+      expect(document.activeElement).not.toBe(triggerButton)
+
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }))
+      await finishClosing()
+
+      expect(exposed.getOpen()).toBe(false)
+      expect(document.activeElement).toBe(triggerButton)
+
+      triggerButton.remove()
+    })
+
     it('should ignore Enter on the control while IME composition is active', async () => {
       const { exposed } = mountWindow()
       await flush()

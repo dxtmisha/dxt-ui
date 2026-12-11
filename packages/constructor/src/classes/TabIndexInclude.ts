@@ -124,6 +124,7 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
           && (
             !document.activeElement?.closest('body')
             || document.activeElement === document.body
+            || Boolean(this.getElement()?.contains(document.activeElement))
           )
         ) {
           (this.oldElement as HTMLElement).focus()
