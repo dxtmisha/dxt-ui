@@ -5,7 +5,6 @@ import {
   type ConstrBind,
   type DesignComponents,
   type DesignName,
-  forEach,
   getObjectNoUndefined,
   isFilled,
   isObject
@@ -40,6 +39,8 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
   protected override readonly name = 'inputCodeItem'
   /** Property name containing raw attributes to pass / Имя свойства, содержащего сырые атрибуты для передачи */
   protected override readonly propsAttrsName = 'itemAttrs'
+  /** Last code sent to the parent / Последний код, переданный родителю */
+  protected lastInput?: string
 
   /**
    * Constructor
@@ -74,32 +75,38 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
     const match = this.getProps().match
 
     if (match) {
-      return forEach(
-        String(text ?? '').split(''),
-        (char) => {
-          if (char.match(match)) {
-            return char
-          }
-        }
-      ) as string[]
+      return String(text ?? '').split('').filter(character => character.search(match) !== -1)
     }
 
     return []
   }
 
   /**
-   * Bulk updates the value of the items.
+   * Updates cells without overriding keyboard focus when the model echoes the current code.
    *
-   * Групповое обновление значений элементов.
+   * Обновляет ячейки, сохраняя фокус при возврате текущего кода из модели.
    * @param value new code string / новая строка кода
    */
   readonly update = (value?: string | number | null): void => {
     const values = this.getValue(value)
+    let changed = false
 
-    this.items.value.forEach((item, index) => item.set(values[index] ?? ''))
+    this.items.value.forEach((item, index) => {
+      const nextValue = values[index] ?? ''
+
+      if (item.getValue() !== nextValue) {
+        item.set(nextValue)
+        changed = true
+      }
+    })
 
     this.updateTabindex()
-    this.focus()
+
+    if (changed || value !== this.lastInput || values.length === 0) {
+      this.focus()
+    }
+
+    this.lastInput = undefined
   }
 
   /**
@@ -194,14 +201,17 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
     let value = ''
 
     for (const item of this.items.value) {
-      if (!isFilled(item.getValue(), true)) {
+      const itemValue = item.getValue()
+
+      if (!isFilled(itemValue, true)) {
         break
       }
 
-      value += item.getValue()
+      value += itemValue
     }
 
     this.updateTabindex()
+    this.lastInput = value
     this.onUpdate?.(value)
   }
 
@@ -243,6 +253,7 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
    * Очищает собранные ссылки элементов при размонтировании компонента.
    */
   override readonly onUnmounted = (): void => {
+    this.lastInput = undefined
     this.reset()
   }
 

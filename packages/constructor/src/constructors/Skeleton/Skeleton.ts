@@ -190,7 +190,7 @@ export class Skeleton extends DesignLogicAbstract<
    * Проверяет, включен ли режим загрузки.
    * @returns status of the loading mode / статус режима загрузки
    */
-  readonly isActive = (): boolean => Boolean(this.status?.value || this.props.active)
+  readonly isActive = (): boolean => SkeletonVisible.is(this.props, this.status?.value)
 
   /**
    * Checks if the invisible mode is enabled.

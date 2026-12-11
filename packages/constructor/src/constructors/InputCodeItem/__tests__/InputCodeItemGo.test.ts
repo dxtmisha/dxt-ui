@@ -22,6 +22,26 @@ describe('InputCodeItemGo', () => {
     return { container, input }
   }
 
+  it('should respect move changes and never focus an unrelated sibling input', () => {
+    const parent = document.createElement('div')
+    const current = createCell('0')
+    const next = createCell()
+    const props = { move: false }
+    const focus = vi.spyOn(next.input, 'focus')
+    const go = new InputCodeItemGo(props, ref(current.container))
+    parent.append(current.container, next.container)
+    go.focusToNext()
+    props.move = true
+    next.input.removeAttribute('data-code')
+    go.focusToNext()
+    expect(focus).not.toHaveBeenCalled()
+    next.input.setAttribute('data-code', '1')
+    go.focusToNext()
+    expect(focus).toHaveBeenCalledOnce()
+    go.onUnmounted()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
   it('should navigate next, back, focusToPrevious, focusToNext, and select text after delay', () => {
     const parent = document.createElement('div')
     const cell1 = createCell('1')

@@ -11,6 +11,18 @@ import { defaultsSkeleton, type SkeletonProps } from './props'
  * Наследует `DesignLifecycleDelayAbstract` для автоматической очистки таймеров и наблюдателей при размонтировании.
  */
 export class SkeletonVisible extends DesignLifecycleDelayAbstract {
+  /**
+   * Checks whether this skeleton or its parent requests a loading state.
+   *
+   * Проверяет, активирована ли загрузка локально или родительским скелетоном.
+   * @param props local loading properties / локальные свойства загрузки
+   * @param parentVisible parent visibility after its delay / видимость родителя с учётом задержки
+   * @returns whether loading is active / активна ли загрузка
+   */
+  static is(props: Readonly<SkeletonProps>, parentVisible?: boolean): boolean {
+    return Boolean(parentVisible || props.active)
+  }
+
   /** Reactive state for visible status / Реактивное состояние статуса видимости */
   readonly visible: Ref<boolean>
 

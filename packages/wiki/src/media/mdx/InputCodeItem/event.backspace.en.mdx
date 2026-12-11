@@ -1,0 +1,28 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `backspace`
+
+Deleting a character clears the cell, then emits `backspace(index)` followed by `input(index, "")`. An empty cell emits neither event. During IME composition the input method handles the key.
+
+**Parameters**
+
+- `index: number | string` — the cell index or `"none"` when omitted.
+
+<Source
+    code={`
+<script setup>
+import { ref } from 'vue'
+
+const removedAt = ref()
+const onBackspace = (index) => {
+  removedAt.value = index
+}
+</script>
+
+<template>
+  <InputCodeItem :index="0" text-symbol="Digit [index]" @backspace="onBackspace"/>
+  <output>{{ removedAt }}</output>
+</template>
+    `}
+    language="html"
+/>

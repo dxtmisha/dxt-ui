@@ -1,6 +1,5 @@
-- `index: number | string` — Index of the input cell.
-- `getValue(): string` — Returns the current input cell value.
-- `set(value: string): void` — Programmatically sets the input cell value.
-- `setTabindex(value: number | string | undefined): void` — Programmatically updates the tabindex of the cell.
-- `reset(): void` — Resets the input cell value to empty.
-- `focusInput(): void` — Sets keyboard focus onto the cell's input element.
+- `index: number | string | undefined` — the original cell index.
+- `getValue(): string` — returns the character or an empty string.
+- `set(value: string): void` — writes the supplied string directly. Pass one valid character because the method skips `match` and emits no `input` event.
+- `setTabindex(value: number | string | undefined): void` — changes tab order. Pass `undefined` to remove the attribute.
+- `focusInput(): void` — focuses the inner field.

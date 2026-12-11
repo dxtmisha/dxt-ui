@@ -4,11 +4,45 @@ import { effectScope, reactive, ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 
 import { InputCodeItem } from '../InputCodeItem'
+import { InputCodeItemEvent } from '../InputCodeItemEvent'
 import type { InputCodeItemProps } from '../props'
 
 describe('InputCodeItem (Unit)', () => {
   afterEach(() => {
     vi.restoreAllMocks()
+  })
+
+  it('binds the injected event controller once and reads the current index on focus', () => {
+    class CustomEvent extends InputCodeItemEvent {
+      override readonly onClick = vi.fn()
+    }
+
+    const props = reactive<InputCodeItemProps>({ index: 0 })
+    const emits = vi.fn()
+    const scope = effectScope()
+    scope.run(() => {
+      const instance = new InputCodeItem(
+        props,
+        ref(),
+        new DesignName('d1.inputCodeItem'),
+        undefined,
+        undefined,
+        emits,
+        { event: CustomEvent }
+      )
+      const binds = instance.inputBinds
+      expect(instance.getName()).toBeUndefined()
+      expect(vi.isMockFunction(binds.onClick)).toBe(true)
+      expect(binds.onCompositionend).toBe(instance.inputBinds.onCompositionend)
+      expect(binds.onFocus).toBeTypeOf('function')
+      if (typeof binds.onFocus === 'function') {
+        binds.onFocus()
+        props.index = 'last'
+        binds.onFocus()
+      }
+      expect(emits.mock.calls).toEqual([['focus', 0], ['focus', 'last']])
+    })
+    scope.stop()
   })
 
   it('should lazily instantiate skeleton and text only when enabled by canCreate', () => {

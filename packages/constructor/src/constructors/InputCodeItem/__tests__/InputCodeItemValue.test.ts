@@ -4,6 +4,18 @@ import { ref } from 'vue'
 import { InputCodeItemValue } from '../InputCodeItemValue'
 
 describe('InputCodeItemValue', () => {
+  it('keeps zero and whitespace distinct and isolates cells after reset', () => {
+    const first = new InputCodeItemValue(ref())
+    const second = new InputCodeItemValue(ref())
+    first.set('0')
+    second.set(' ')
+    expect(first.is()).toBe(true)
+    expect(second.is()).toBe(false)
+    second.reset()
+    expect(first.get()).toBe('0')
+    expect(second.get()).toBe('')
+  })
+
   it('should check filled state, get, set, and reset values', () => {
     const div = document.createElement('div')
     const input = document.createElement('input')

@@ -1,0 +1,29 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `paste`
+
+Ячейка передаёт исходный текст из буфера или несколько символов, полученных за один ввод. Распределением символов по ячейкам занимается родитель.
+
+**Параметры**
+
+- `index: number | string` — индекс ячейки или `"none"`, если индекс не задан.
+- `value: string` — полный текст до фильтрации.
+
+<Source
+    code={`
+<script setup>
+import { ref } from 'vue'
+
+const pastedLength = ref(0)
+const onPaste = (index, value) => {
+  pastedLength.value = value.length
+}
+</script>
+
+<template>
+  <InputCodeItem :index="0" text-symbol="Цифра [index]" @paste="onPaste"/>
+  <output>{{ pastedLength }}</output>
+</template>
+    `}
+    language="html"
+/>

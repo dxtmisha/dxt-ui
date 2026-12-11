@@ -8,6 +8,29 @@ import type { InputCodeItemProps } from '../props'
 import type { InputCodeItemClasses, InputCodeItemComponents, InputCodeItemExpose } from '../types'
 
 describe('InputCodeItem (SSR)', () => {
+  it('isolates simultaneous renders and escapes accessible labels and names', async () => {
+    const renderCell = (props: InputCodeItemProps) => renderToString(createSSRApp({
+      setup() {
+        const design = new InputCodeItemDesign('d1.inputCodeItem', props)
+        design.expose().focusInput()
+        return design.render()
+      }
+    }))
+    const [disabled, active] = await Promise.all([
+      renderCell({ index: 0, disabled: true, error: true, name: 'pin"', textSymbol: '<digit [index]>' }),
+      renderCell({ index: 'end', name: 'otp', textSymbol: 'Code [index]', placeholder: '*' })
+    ])
+    expect(disabled).toContain('aria-label="&lt;digit 1&gt;"')
+    expect(disabled).toContain('name="pin&quot;__0"')
+    expect(disabled).toContain('aria-disabled="true"')
+    expect(disabled).toContain('aria-invalid="true"')
+    expect(active).toContain('aria-label="Code end"')
+    expect(active).toContain('placeholder="*"')
+    expect(active).not.toContain('disabled')
+    expect(active).not.toContain('aria-invalid')
+    expect(active).not.toContain('onCompositionend')
+  })
+
   it('should render valid SSR HTML including hide sub-element and skeleton class without browser globals', async () => {
     const SsrComponent = defineComponent({
       props: {

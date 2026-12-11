@@ -1,18 +1,38 @@
 import { Source } from '@storybook/addon-docs/blocks';
 
-An individual input field cell representing a single character or digit within the larger verification code input sequence.
+`InputCodeItem` holds one character of a verification code. Use `InputCode` for the entire code. It collects the cells, distributes pasted text and synchronizes the combined value through `v-model`.
 
-InputCodeItem is typically managed and rendered by its parent container, `InputCode`. It supports focus control, keystroke intercepting (like handling arrow keys or backspace navigation), character formatting constraints (using regular expressions via `match`), and optional hidden masking (`hide` property, e.g. for secure PIN passcodes).
+Each cell contains an `input` with `maxlength="1"`. Place cells next to each other in one container and give each an `index`. With `name="pin"` and `:index="0"` the field name is `pin__0` and the label `Digit [index]` becomes “Digit 1”.
 
-**Key Features:**
+**Key features**
 
-- Represents a single digit/character entry field
-- Custom character checking via RegExp (`match` property)
-- Keyboard navigation hooks (focus control, backspace tracking, paste handling)
-- Secure/hidden mode support via the `hide` property
-- Access control with the `disabled` state
+- **Input.** By default, `match` accepts digits 0 through 9, `inputMode` is `numeric` and `autocomplete` is `one-time-code`. To accept letters, change both the keyboard hint and the regular expression. IME input is checked on commit.
+- **Navigation.** Entering a character advances focus. The arrow keys move between cells. Backspace clears the current cell and moves back. On an empty cell it only moves focus. Use `:move="false"` for an independent cell.
+- **States.** `hide` masks the character with a dot. `getValue()` still returns the character. `success` and `error` show validation results. `disabled` blocks input and removes the `placeholder`.
+- **Accessibility.** `textSymbol` accepts a string or a function returning a string. Labels count numeric indices from one and preserve letter indices. Set `tabindex` to control tab order.
 
-**Typical Usage Scenarios:**
+**Common use cases**
 
-- Inner cell elements rendering inside passcode input fields
-- Individual letter/digit slots in OTP verification patterns
+- Collect two check digits in adjacent fields.
+- Accept a letter in a specific position of a booking code.
+
+**Cell events**
+
+The first argument is the cell index (number or string). Without an index the cell sends **"none"**.
+
+- **focus(index)** fires when the inner input receives focus.
+- **input(index, value)** sends the accepted character or an empty string after deletion.
+
+<Source
+    code={`
+<template>
+  <div>
+    <InputCodeItem name="pin" :index="0" text-symbol="Digit [index]"/>
+    <InputCodeItem name="pin" :index="1" text-symbol="Digit [index]"/>
+  </div>
+</template>
+    `}
+    language="html"
+/>
+
+> Listen to `input(index, value)` on an individual cell. Use a component ref to read or change its value programmatically.

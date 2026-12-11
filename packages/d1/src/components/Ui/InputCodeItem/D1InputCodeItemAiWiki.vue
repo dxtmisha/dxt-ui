@@ -18,6 +18,11 @@ defineOptions({
     :component="D1InputCodeItem"
   >
     <!-- :component-render [!] System label / Системная метка -->
+    <template #render="{ args, classDemo }">
+    <div :class="classDemo.item">
+        <D1InputCodeItem v-bind="args" :index="0" text-symbol="Digit [index]" placeholder="0"/>
+      </div>
+    </template>
     <!-- :component-render [!] System label / Системная метка -->
   </DxtTestWiki>
 </template>

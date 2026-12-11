@@ -32,15 +32,6 @@ export class InputCodeItemGo extends DesignLifecycleDelayAbstract {
   }
 
   /**
-   * Clears pending selection timer on unmount.
-   *
-   * Очищает активный таймер выделения при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopTimeout()
-  }
-
-  /**
    * Get the key for identification.
    *
    * Получить ключ для определения.
@@ -48,6 +39,15 @@ export class InputCodeItemGo extends DesignLifecycleDelayAbstract {
    */
   getKey(): string {
     return 'data-code'
+  }
+
+  /**
+   * Return to the previous element.
+   *
+   * Вернуться на предыдущий элемент.
+   */
+  back(): void {
+    this.toFocus(this.element.value?.previousElementSibling)
   }
 
   /**
@@ -60,12 +60,57 @@ export class InputCodeItemGo extends DesignLifecycleDelayAbstract {
   }
 
   /**
-   * Return to the previous element.
+   * Focus to the next element.
    *
-   * Вернуться на предыдущий элемент.
+   * Сфокусироваться на следующем элементе.
    */
-  back(): void {
-    this.toFocus(this.element.value?.previousElementSibling)
+  focusToNext(): void {
+    this.next()
+  }
+
+  /**
+   * Focus to the next unfilled element.
+   *
+   * Сфокусироваться на следующем незаполненном элементе.
+   */
+  focusToNextEmpty(): void {
+    if (
+      this.isMove()
+      && this.element.value
+    ) {
+      let maximum = MAX_SIBLING_TRAVERSAL
+      let element: InputCodeItemElement = this.element.value.nextElementSibling
+
+      while (maximum-- > 0) {
+        if (!element) {
+          break
+        }
+
+        const input = this.getInput(element)
+
+        if (
+          !element.nextElementSibling
+          || (
+            input
+            && !isFilled(input.value, true)
+          )
+        ) {
+          this.toFocus(element)
+          break
+        }
+
+        element = element.nextElementSibling
+      }
+    }
+  }
+
+  /**
+   * Focus to the previous element.
+   *
+   * Сфокусироваться на предыдущем элементе.
+   */
+  focusToPrevious(): void {
+    this.back()
   }
 
   /**
@@ -106,67 +151,12 @@ export class InputCodeItemGo extends DesignLifecycleDelayAbstract {
   }
 
   /**
-   * Focus to the previous element.
+   * Clears pending selection timer on unmount.
    *
-   * Сфокусироваться на предыдущем элементе.
+   * Очищает активный таймер выделения при размонтировании.
    */
-  focusToPrevious(): void {
-    if (
-      this.isMove()
-      && this.element.value
-    ) {
-      this.toFocus(this.element.value.previousElementSibling)
-    }
-  }
-
-  /**
-   * Focus to the next unfilled element.
-   *
-   * Сфокусироваться на следующем незаполненном элементе.
-   */
-  focusToNextEmpty(): void {
-    if (
-      this.isMove()
-      && this.element.value
-    ) {
-      let maximum = MAX_SIBLING_TRAVERSAL
-      let element: InputCodeItemElement = this.element.value.nextElementSibling
-
-      while (maximum-- > 0) {
-        if (!element) {
-          break
-        }
-
-        const input = this.getInput(element)
-
-        if (
-          !element.nextElementSibling
-          || (
-            input
-            && !isFilled(input.value, true)
-          )
-        ) {
-          this.toFocus(element)
-          break
-        }
-
-        element = element.nextElementSibling
-      }
-    }
-  }
-
-  /**
-   * Focus to the next element.
-   *
-   * Сфокусироваться на следующем элементе.
-   */
-  focusToNext(): void {
-    if (
-      this.isMove()
-      && this.element.value
-    ) {
-      this.toFocus(this.element.value.nextElementSibling)
-    }
+  override readonly onUnmounted = (): void => {
+    this.stopTimeout()
   }
 
   /**

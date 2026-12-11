@@ -1,2 +1,2 @@
-- `isActive(): boolean` — Returns a boolean state indicating whether the skeleton loading mode is currently active (either via the `active` prop or inherited from an active parent `Skeleton` provider).
+- `isActive(): boolean` returns `true` when the local `active` prop is set or the parent skeleton is visible. The parent passes its state down after `delay` and keeps it during `delayHide`. If the child is still loading when the parent disappears, the child stays active.
 

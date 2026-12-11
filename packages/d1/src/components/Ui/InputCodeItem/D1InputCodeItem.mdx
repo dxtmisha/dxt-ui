@@ -30,7 +30,9 @@ import {InputCodeItemWikiStorybook} from './wiki'
 [//]: # (:documentation-events [!] System label / Системная метка)
 ## Events
 
-<StorybookDescriptions componentName={'InputCodeItem'} type={'events'}/>
+<StorybookDescriptions componentName={'InputCodeItem'} type={'event.backspace'}/>
+<StorybookDescriptions componentName={'InputCodeItem'} type={'event.paste'}/>
+<Canvas of={InputCodeItem.InputCodeItemEvents}/>
     
 [//]: # (:documentation-events [!] System label / Системная метка)
 
@@ -38,6 +40,8 @@ import {InputCodeItemWikiStorybook} from './wiki'
 ## Expose
 
 <StorybookDescriptions componentName={'InputCodeItem'} type={'expose'}/>
+<StorybookDescriptions componentName={'Expose'} type={'reset'}/>
+<Canvas of={InputCodeItem.InputCodeItemMethods}/>
     
 [//]: # (:documentation-expose [!] System label / Системная метка)
 

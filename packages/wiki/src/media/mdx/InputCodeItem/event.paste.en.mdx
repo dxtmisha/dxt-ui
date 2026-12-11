@@ -1,0 +1,29 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `paste`
+
+The cell forwards the original clipboard text or multiple characters committed together. The parent distributes the characters across cells.
+
+**Parameters**
+
+- `index: number | string` — the cell index or `"none"` when omitted.
+- `value: string` — the complete text before filtering.
+
+<Source
+    code={`
+<script setup>
+import { ref } from 'vue'
+
+const pastedLength = ref(0)
+const onPaste = (index, value) => {
+  pastedLength.value = value.length
+}
+</script>
+
+<template>
+  <InputCodeItem :index="0" text-symbol="Digit [index]" @paste="onPaste"/>
+  <output>{{ pastedLength }}</output>
+</template>
+    `}
+    language="html"
+/>

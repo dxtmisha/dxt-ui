@@ -7,7 +7,7 @@ import { InputCodeItemWikiStorybook } from './wiki'
 import D1Skeleton from '../Skeleton/D1Skeleton.vue'
 import { ref } from 'vue'
 import type { InputCodeItemExpose } from '@dxtmisha/constructor/InputCodeItem'
-import { expect, within, userEvent, waitFor } from 'storybook/test'
+import { expect, within, userEvent, waitFor, fireEvent } from 'storybook/test'
 // :story-import [!] System label / Системная метка
 
 const meta = {
@@ -35,147 +35,401 @@ export const InputCodeItem: Story = {
     components: { D1InputCodeItem },
     setup: () => ({ args }),
     template: `
-      <D1InputCodeItem v-bind="args" />
+      <D1InputCodeItem v-bind="args" :index="args.index ?? 0" :text-symbol="args.textSymbol || 'Digit [index]'"/>
     `
   }),
-  play: async ({ canvasElement }) => {
-    const component = canvasElement.querySelector('.d1-inputCodeItem')
-    await expect(component).toBeInTheDocument()
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement)
+    const input = canvas.getByRole('textbox', { name: 'Digit 1' })
+    await expect(input.tagName).toBe('INPUT')
+    await expect(input.parentElement?.tagName).toBe('DIV')
+    await expect(input.parentElement).toHaveClass('d1-inputCodeItem')
+    await expect(input).toHaveClass('d1-inputCodeItem__input')
+    await expect(input).toHaveAttribute('maxlength', '1')
+    await step('Enter a digit including zero', async () => {
+      await userEvent.click(input)
+      await userEvent.keyboard('0')
+      await expect(input).toHaveValue('0')
+    })
   }
   // :story-main [!] System label / Системная метка
 }
 
 // :story-items [!] System label / Системная метка
 export const InputCodeItemBasic: Story = {
-  name: 'Базовый',
+  name: 'Ввод и состояния проверки',
   render: () => ({
     components: { D1InputCodeItem },
     template: `
-        
         <div class="wiki-storybook-flex">
-          <D1InputCodeItem placeholder="0" :index="0" text-symbol="Digit [index]" />
-          <D1InputCodeItem hide placeholder="1" :index="1" text-symbol="Digit [index]" />
-          <D1InputCodeItem success placeholder="2" :index="2" text-symbol="Digit [index]" />
-          <D1InputCodeItem error placeholder="3" :index="3" text-symbol="Digit [index]" />
-          <D1InputCodeItem disabled placeholder="4" :index="4" text-symbol="Digit [index]" />
+          <D1InputCodeItem placeholder="0" :index="0" text-symbol="Digit [index]"/>
+          <D1InputCodeItem hide placeholder="1" :index="1" text-symbol="Digit [index]"/>
+          <D1InputCodeItem success placeholder="2" :index="2" text-symbol="Digit [index]"/>
+          <D1InputCodeItem error placeholder="3" :index="3" text-symbol="Digit [index]"/>
+          <D1InputCodeItem disabled placeholder="4" :index="4" text-symbol="Digit [index]"/>
         </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll('.d1-inputCodeItem')
-    await expect(items.length).toBe(5)
-    await expect(items[1].querySelector('.d1-inputCodeItem__sub')).toBeInTheDocument()
-    await expect(items[3].querySelector('input')).toHaveAttribute('aria-invalid', 'true')
-    await expect(items[4].querySelector('input')).toHaveAttribute('aria-disabled', 'true')
-    await expect(items[0].querySelector('input')).toHaveAttribute('aria-label', 'Digit 1')
-  }
-}
-export const InputCodeItemSkeleton: Story = {
-  name: 'Скелетон',
-  render: () => ({
-    components: { D1InputCodeItem, D1Skeleton },
-    template: `
-        
-        <D1Skeleton :active="true" style="max-width:320px">
-          <div class="wiki-storybook-flex">
-            <D1InputCodeItem is-skeleton placeholder="0" />
-            <D1InputCodeItem is-skeleton placeholder="1" />
-            <D1InputCodeItem is-skeleton placeholder="2" />
-          </div>
-        </D1Skeleton>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll('.d1-inputCodeItem')
-    await expect(items.length).toBe(3)
-  }
-}
-export const InputCodeItemTestPropsAndExpose: Story = {
-  name: 'Тест: Свойства, события и expose API',
-  render: () => ({
-    components: { D1InputCodeItem },
-    setup() {
-      const itemReference = ref<InputCodeItemExpose | null>(null)
-      const currentValue = ref<string>('')
-      const lastEvent = ref<string>('')
-
-      const setValue = (): void => {
-        itemReference.value?.set('8')
-        currentValue.value = itemReference.value?.getValue() ?? ''
-      }
-
-      const resetValue = (): void => {
-        itemReference.value?.reset()
-        currentValue.value = itemReference.value?.getValue() ?? ''
-      }
-
-      const onInput = (index: string | number | undefined, value: string): void => {
-        currentValue.value = value
-        lastEvent.value = 'input:' + String(index) + ':' + value
-      }
-
-      return {
-        itemReference,
-        currentValue,
-        lastEvent,
-        setValue,
-        resetValue,
-        onInput
-      }
-    },
-    template: `
-        
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-flex wiki-storybook-flex-align-center">
-            <button type="button" class="wiki-storybook-button" @click="setValue">Set 8</button>
-            <button type="button" class="wiki-storybook-button" @click="resetValue">Reset</button>
-            <span data-testid="ici-test-value">{{ currentValue }}</span>
-            <span data-testid="ici-test-event">{{ lastEvent }}</span>
-          </div>
-
-          <D1InputCodeItem
-            ref="itemReference"
-            :index="2"
-            :move="false"
-            name="otp-cell"
-            autocomplete="off"
-            :match="/[a-zA-Z0-9]/"
-            input-mode="text"
-            placeholder="_"
-            :tabindex="0"
-            text-symbol="Code char [index]"
-            @input="onInput"
-          />
-        </div>
-      
     `
   }),
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement)
-    const input = canvasElement.querySelector('input') as HTMLInputElement
-
-    await expect(input).toHaveAttribute('name', 'otp-cell__2')
-    await expect(input).toHaveAttribute('autocomplete', 'off')
-    await expect(input).toHaveAttribute('inputmode', 'text')
-    await expect(input).toHaveAttribute('placeholder', '_')
-    await expect(input).toHaveAttribute('tabindex', '0')
-    await expect(input).toHaveAttribute('aria-label', 'Code char 3')
-
-    await step('Test expose set and reset', async () => {
-      await userEvent.click(canvas.getByRole('button', { name: 'Set 8' }))
-      await expect(canvas.getByTestId('ici-test-value')).toHaveTextContent('8')
-
-      await userEvent.click(canvas.getByRole('button', { name: 'Reset' }))
-      await expect(canvas.getByTestId('ici-test-value')).toHaveTextContent('')
+    const inputs = canvas.getAllByRole('textbox')
+    await expect(inputs).toHaveLength(5)
+    await expect(inputs[0]).toHaveAccessibleName('Digit 1')
+    await expect(inputs[0]).toHaveAttribute('placeholder', '0')
+    await expect(inputs[1]?.parentElement).toHaveClass('d1-inputCodeItem--hide')
+    await expect(inputs[1]?.nextElementSibling?.tagName).toBe('SPAN')
+    await expect(inputs[1]?.nextElementSibling).toHaveClass('d1-inputCodeItem__sub')
+    await expect(inputs[2]?.parentElement).toHaveClass('d1-inputCodeItem--success')
+    await expect(inputs[3]?.parentElement).toHaveClass('d1-inputCodeItem--error')
+    await expect(inputs[3]).toHaveAttribute('aria-invalid', 'true')
+    await expect(inputs[4]).toBeDisabled()
+    await expect(inputs[4]).toHaveAttribute('aria-disabled', 'true')
+    await expect(inputs[4]).not.toHaveAttribute('placeholder')
+    await step('Enter digits across the enabled cells', async () => {
+      await userEvent.click(canvas.getByRole('textbox', { name: 'Digit 1' }))
+      await userEvent.keyboard('0123')
+      await expect(inputs.map(input => (input as HTMLInputElement).value)).toEqual(['0', '1', '2', '3', ''])
     })
-
-    await step('Test typing emits input event', async () => {
-      await userEvent.type(input, 'A')
-      await waitFor(() => {
-        expect(canvas.getByTestId('ici-test-event')).toHaveTextContent('input:2:A')
-      })
+  }
+}
+export const InputCodeItemEvents: Story = {
+  name: 'Навигация и события',
+  render: () => ({
+    components: { D1InputCodeItem },
+    setup() {
+      const events = ref<string[]>([])
+      const onFocus = (index: InputCodeItemExpose['index']): void => {
+        events.value.push('focus ' + index)
+      }
+      const onInput = (index: InputCodeItemExpose['index'], value: string): void => {
+        events.value.push('input ' + index + ' ' + (value || 'empty'))
+      }
+      const onBackspace = (index: InputCodeItemExpose['index']): void => {
+        events.value.push('backspace ' + index)
+      }
+      const onPaste = (index: InputCodeItemExpose['index'], value: string): void => {
+        events.value.push('paste ' + index + ' ' + value)
+      }
+      return { events, onFocus, onInput, onBackspace, onPaste }
+    },
+    template: `
+        <div class="wiki-storybook-flex-column">
+          <div class="wiki-storybook-flex">
+            <D1InputCodeItem
+              v-for="index in [0, 1, 2]"
+              :key="index"
+              :index="index"
+              text-symbol="Letter [index]"
+              :match="/[A-Z]/"
+              input-mode="text"
+              @focus="onFocus"
+              @input="onInput"
+              @backspace="onBackspace"
+              @paste="onPaste"
+            />
+          </div>
+          <output class="wiki-storybook-card" data-testid="events">{{ events.slice(-6).join(' / ') }}</output>
+        </div>
+    `
+  }),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement)
+    const first = canvas.getByRole('textbox', { name: 'Letter 1' })
+    const second = canvas.getByRole('textbox', { name: 'Letter 2' })
+    const third = canvas.getByRole('textbox', { name: 'Letter 3' })
+    const events = canvas.getByTestId('events')
+    await step('Reject digits and move between letters', async () => {
+      await userEvent.click(first)
+      await expect(events).toHaveTextContent('focus 0')
+      await userEvent.keyboard('1AB')
+      await expect(first).toHaveValue('A')
+      await expect(second).toHaveValue('B')
+      await expect(third).toHaveFocus()
+      await expect(events).toHaveTextContent('input 0 A / focus 1 / input 1 B / focus 2')
+      await userEvent.keyboard('{ArrowLeft}{ArrowRight}')
+      await expect(third).toHaveFocus()
+    })
+    await step('Backspace clears only the selected letter', async () => {
+      await userEvent.keyboard('{ArrowLeft}')
+      await expect(second).toHaveFocus()
+      await userEvent.keyboard('{Backspace}')
+      await expect(first).toHaveValue('A')
+      await expect(second).toHaveValue('')
+      await expect(first).toHaveFocus()
+      await expect(events).toHaveTextContent('backspace 1 / input 1 empty / focus 0')
+      await userEvent.keyboard('{ArrowRight}{Backspace}')
+      await expect(first).toHaveFocus()
+      await expect(first).toHaveValue('A')
+      await expect(events).toHaveTextContent('focus 0 / focus 1 / focus 0')
+    })
+    await step('Forward the full clipboard text to the parent', async () => {
+      await userEvent.paste('AB2')
+      await waitFor(() => expect(events).toHaveTextContent('paste 0 AB2'))
+      await expect(first).toHaveValue('A')
+    })
+  }
+}
+export const InputCodeItemMethods: Story = {
+  name: 'Чтение, запись и фокус',
+  render: () => ({
+    components: { D1InputCodeItem },
+    setup() {
+      const cell = ref<InputCodeItemExpose>()
+      const result = ref('')
+      const read = (): void => {
+        result.value = String(cell.value?.index) + ' = ' + (cell.value?.getValue() || 'empty')
+      }
+      return { cell, result, read }
+    },
+    template: `
+        <div class="wiki-storybook-flex-column">
+          <D1InputCodeItem ref="cell" :index="0" text-symbol="Digit [index]" :move="false"/>
+          <div class="wiki-storybook-flex">
+            <button class="wiki-storybook-button" type="button" @click="cell?.set('0')">Set 0</button>
+            <button class="wiki-storybook-button" type="button" @click="read">Read</button>
+            <button class="wiki-storybook-button" type="button" @click="cell?.reset()">Reset</button>
+            <button class="wiki-storybook-button" type="button" @click="cell?.setTabindex(-1)">Skip</button>
+            <button class="wiki-storybook-button" type="button" @click="cell?.setTabindex('0')">Include</button>
+            <button class="wiki-storybook-button" type="button" @click="cell?.setTabindex(undefined)">Default</button>
+            <button class="wiki-storybook-button" type="button" @click="cell?.focusInput()">Focus</button>
+          </div>
+          <output class="wiki-storybook-card">{{ result }}</output>
+        </div>
+    `
+  }),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement)
+    const input = canvas.getByRole('textbox')
+    const click = async (name: string) => userEvent.click(canvas.getByRole('button', { name }))
+    await step('Read the index and value before and after reset', async () => {
+      await click('Set 0')
+      await expect(input).toHaveValue('0')
+      await click('Read')
+      await expect(canvas.getByRole('status')).toHaveTextContent('0 = 0')
+      await click('Reset')
+      await expect(input).toHaveValue('')
+      await click('Read')
+      await expect(canvas.getByRole('status')).toHaveTextContent('0 = empty')
+    })
+    await step('Override tab order and focus the native input', async () => {
+      await click('Skip')
+      await expect(input).toHaveAttribute('tabindex', '-1')
+      await click('Include')
+      await expect(input).toHaveAttribute('tabindex', '0')
+      await click('Default')
+      await expect(input).not.toHaveAttribute('tabindex')
+      await click('Focus')
+      await expect(input).toHaveFocus()
+    })
+  }
+}
+export const InputCodeItemSkeleton: Story = {
+  name: 'Ячейка во время загрузки',
+  render: () => ({
+    components: { D1InputCodeItem, D1Skeleton },
+    setup() {
+      const loading = ref(true)
+      return { loading }
+    },
+    template: `
+        <div class="wiki-storybook-flex-column">
+          <D1Skeleton :active="loading">
+            <D1InputCodeItem is-skeleton :disabled="loading" :index="0" text-symbol="Digit [index]"/>
+          </D1Skeleton>
+          <button type="button" class="wiki-storybook-button" @click="loading = !loading">Toggle loading</button>
+        </div>
+    `
+  }),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement)
+    const input = canvasElement.querySelector('input')!
+    const toggle = canvas.getByRole('button')
+    await step('Keep the same field when loading ends', async () => {
+      await expect(input).toBeDisabled()
+      await expect(input.parentElement?.className).toContain('skeleton__background')
+      await userEvent.click(toggle)
+      await waitFor(() => expect(input).toBeEnabled())
+      await userEvent.click(input)
+      await userEvent.keyboard('4')
+      await expect(input).toHaveValue('4')
+      await userEvent.click(toggle)
+      await expect(input).toBeDisabled()
+      await expect(input).toHaveValue('4')
+    })
+  }
+}
+export const InputCodeItemTestPropsAndExpose: Story = {
+  name: 'Тест: Атрибуты поля и форматы индекса',
+  render: () => ({
+    components: { D1InputCodeItem },
+    setup() {
+      const lastInput = ref('')
+      const onInput = (index: InputCodeItemExpose['index'], value: string): void => {
+        lastInput.value = index + '/' + value
+      }
+      return { lastInput, onInput }
+    },
+    template: `
+        <div class="wiki-storybook-flex">
+          <D1InputCodeItem @input="onInput"/>
+          <D1InputCodeItem
+            index="A"
+            name="otp"
+            :text-symbol="() => 'Segment [index]'"
+            autocomplete="off"
+            placeholder="_"
+            tabindex="-1"
+            :move="false"
+            :match="/[A-F]/g"
+            input-mode="text"
+            @input="onInput"
+          />
+          <D1InputCodeItem index="2" :tabindex="0" text-symbol="Digit [index]" placeholder=""/>
+          <output>{{ lastInput }}</output>
+        </div>
+    `
+  }),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement)
+    const first = canvas.getAllByRole('textbox')[0]!
+    const letter = canvas.getByRole('textbox', { name: 'Segment A' })
+    const digit = canvas.getByRole('textbox', { name: 'Digit 3' })
+    await expect(first).toHaveAttribute('name', 'item-code')
+    await expect(first).toHaveAttribute('autocomplete', 'one-time-code')
+    await expect(first).toHaveAttribute('inputmode', 'numeric')
+    await expect(first).toHaveAttribute('placeholder', ' ')
+    await expect(first).not.toHaveAttribute('data-code')
+    await expect(first).not.toHaveAttribute('aria-label')
+    await expect(letter).toHaveAttribute('data-code', 'A')
+    await expect(letter).toHaveAttribute('name', 'otp__A')
+    await expect(letter).toHaveAttribute('autocomplete', 'off')
+    await expect(letter).toHaveAttribute('placeholder', '_')
+    await expect(letter).toHaveAttribute('tabindex', '-1')
+    await expect(digit).toHaveAttribute('tabindex', '0')
+    await expect(digit).toHaveAttribute('placeholder', '')
+    await step('Use the fallback event index', async () => {
+      await userEvent.click(first)
+      await userEvent.keyboard('0')
+      await expect(canvas.getByRole('status')).toHaveTextContent('none/0')
+    })
+    await step('Keep focus while deleting and matching characters repeatedly', async () => {
+      await userEvent.click(letter)
+      await userEvent.keyboard('GA')
+      await expect(letter).toHaveValue('A')
+      await expect(canvas.getByRole('status')).toHaveTextContent('A/A')
+      await userEvent.keyboard('{Backspace}')
+      await expect(letter).toHaveFocus()
+      await expect(letter).toHaveValue('')
+      await userEvent.keyboard('F{ArrowRight}')
+      await expect(letter).toHaveFocus()
+      await expect(letter).toHaveValue('F')
+    })
+  }
+}
+export const InputCodeItemTestComposition: Story = {
+  name: 'Тест: Композиция, отмена и прямой ввод',
+  render: () => ({
+    components: { D1InputCodeItem },
+    setup() {
+      const inputs = ref<string[]>([])
+      const pasted = ref('')
+      const onInput = (index: InputCodeItemExpose['index'], value: string): void => {
+        inputs.value.push(index + '/' + value)
+      }
+      const onPaste = (index: InputCodeItemExpose['index'], value: string): void => {
+        pasted.value = index + '/' + value
+      }
+      return { inputs, pasted, onInput, onPaste }
+    },
+    template: `
+        <div class="wiki-storybook-flex-column">
+          <D1InputCodeItem
+            :index="0"
+            :move="false"
+            :match="/[a-zế]/"
+            input-mode="text"
+            text-symbol="Letter [index]"
+            @input="onInput"
+            @paste="onPaste"
+          />
+          <output data-testid="confirmed">{{ inputs.join(',') }}</output>
+          <output data-testid="paste">{{ pasted }}</output>
+        </div>
+    `
+  }),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement)
+    const input = canvas.getByRole('textbox')
+    const confirmed = canvas.getByTestId('confirmed')
+    await step('Wait for the committed Vietnamese letter', async () => {
+      await userEvent.click(input)
+      await fireEvent.compositionStart(input)
+      await fireEvent.input(input, { target: { value: 'e' }, isComposing: true })
+      await fireEvent.keyDown(input, { key: 'Backspace', isComposing: true })
+      await expect(confirmed).toBeEmptyDOMElement()
+      await fireEvent.compositionEnd(input, { data: 'ế' })
+      await fireEvent.input(input, { target: { value: 'ế' }, inputType: 'insertFromComposition' })
+      await expect(input).toHaveValue('ế')
+      await expect(confirmed).toHaveTextContent(/^0[/]ế$/)
+    })
+    await step('Restore the last character on cancellation or invalid direct input', async () => {
+      await fireEvent.compositionStart(input)
+      await fireEvent.input(input, { target: { value: 'x' }, isComposing: true })
+      await fireEvent.compositionEnd(input, { data: '' })
+      await expect(input).toHaveValue('ế')
+      await fireEvent.input(input, { target: { value: '9' } })
+      await expect(input).toHaveValue('ế')
+      await fireEvent.input(input, { target: { value: 'ab' } })
+      await expect(input).toHaveValue('ế')
+      await expect(canvas.getByTestId('paste')).toHaveTextContent('0/ab')
+      await expect(confirmed).toHaveTextContent(/^0[/]ế$/)
+    })
+  }
+}
+export const InputCodeItemTestModes: Story = {
+  name: 'Тест: Режимы клавиатуры и сочетания состояний',
+  render: () => ({
+    components: { D1InputCodeItem },
+    template: `
+        <div class="wiki-storybook-group">
+          <D1InputCodeItem
+            v-for="mode in ['none', 'text', 'decimal', 'numeric', 'tel', 'search', 'email', 'url']"
+            :key="mode"
+            :index="mode"
+            :input-mode="mode"
+            :move="false"
+            text-symbol="Mode [index]"
+          />
+          <D1InputCodeItem :index="0" text-symbol="Locked [index]" disabled hide error placeholder="-"/>
+          <D1InputCodeItem :index="1" text-symbol="Valid [index]" success hide :move="false"/>
+        </div>
+    `
+  }),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement)
+    await step('The keyboard hint does not change the numeric filter', async () => {
+      for (const mode of ['none', 'text', 'decimal', 'numeric', 'tel', 'search', 'email', 'url']) {
+        const input = canvas.getByRole('textbox', { name: 'Mode ' + mode })
+        await expect(input).toHaveAttribute('inputmode', mode)
+        await userEvent.click(input)
+        await userEvent.keyboard('x0')
+        await expect(input).toHaveValue('0')
+      }
+    })
+    await step('Check disabled, invalid and masked states together', async () => {
+      const locked = canvas.getByRole('textbox', { name: 'Locked 1' })
+      const valid = canvas.getByRole('textbox', { name: 'Valid 2' })
+      await expect(locked.parentElement).toHaveClass('d1-inputCodeItem--disabled', 'd1-inputCodeItem--error', 'd1-inputCodeItem--hide')
+      await expect(locked).toBeDisabled()
+      await expect(locked).toHaveAttribute('aria-invalid', 'true')
+      await expect(locked).not.toHaveAttribute('placeholder')
+      await userEvent.click(locked)
+      await expect(locked).not.toHaveFocus()
+      await expect(valid.parentElement).toHaveClass('d1-inputCodeItem--success', 'd1-inputCodeItem--hide')
+      await userEvent.click(valid)
+      await userEvent.keyboard('9')
+      await expect(valid).toHaveValue('9')
+      await expect(valid.nextElementSibling).toBeVisible()
     })
   }
 }

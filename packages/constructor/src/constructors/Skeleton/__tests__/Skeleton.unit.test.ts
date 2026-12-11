@@ -525,6 +525,19 @@ describe('Skeleton (isolated class)', () => {
 
       expect(skeleton.isActive()).toBe(true)
       expect(skeleton.isVisibleState).toBe(true)
+
+      props.active = true
+      await nextTick()
+      externalActive.value = false
+      await nextTick()
+
+      expect(skeleton.isActive()).toBe(true)
+      expect(skeleton.isVisibleState).toBe(true)
+
+      props.active = false
+      await nextTick()
+      expect(skeleton.isActive()).toBe(false)
+      expect(skeleton.isVisibleState).toBe(false)
     })
 
     it('should synchronously initialize visible=true in constructor when parent SKELETON_NAME_STATUS is already true (SSR / pre-mount)', () => {

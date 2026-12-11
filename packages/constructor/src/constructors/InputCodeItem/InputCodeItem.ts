@@ -10,12 +10,12 @@ import {
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
-import { TextInclude } from '../../classes/TextInclude'
 import { InputCodeItemEvent } from './InputCodeItemEvent'
 import { InputCodeItemGo } from './InputCodeItemGo'
 import { InputCodeItemTabIndex } from './InputCodeItemTabIndex'
 import { InputCodeItemValue } from './InputCodeItemValue'
 import { SkeletonInclude } from '../Skeleton'
+import { TextInclude } from '../../classes/TextInclude'
 
 import type { AriaList } from '../../types/ariaTypes'
 import type {
@@ -43,9 +43,9 @@ export type InputCodeItemConstructors = {
 }
 
 /**
- * Class for handling code input.
+ * Coordinates the bindings, accessible label and public controls of one code cell.
  *
- * Класс для работы с вводом кода.
+ * Объединяет привязки, доступное имя и публичные методы одной ячейки кода.
  */
 export class InputCodeItem extends DesignLogicAbstract<
   HTMLDivElement,
@@ -185,14 +185,14 @@ export class InputCodeItem extends DesignLogicAbstract<
    * Данные для элемента ввода.
    * @returns bindings for input element / привязки для элемента ввода
    */
-  get inputBinds(): ConstrBind<Partial<HTMLInputElement>> {
+  get inputBinds(): ConstrBind {
     const event = this.i('event')
 
     return {
       key: 'input',
       class: this.naming.getSubClass('input'),
       name: this.getName(),
-      autocomplete: this.props.autocomplete as AutoFill,
+      autocomplete: this.props.autocomplete,
       inputMode: this.props.inputMode,
       maxLength: 1,
       placeholder: this.props.disabled ? undefined : this.props.placeholder,
@@ -203,6 +203,7 @@ export class InputCodeItem extends DesignLogicAbstract<
       onFocus: event.onFocus,
       onClick: event.onClick,
       onKeydown: event.onKeydown,
+      onCompositionend: event.onCompositionend,
       onInput: event.onInput,
       onPaste: event.onPaste,
 

@@ -243,17 +243,35 @@ describe('InputCodeItemDesign', () => {
   })
 
   describe('Dependency Injection (Custom ItemConstructor) and event emissions', () => {
+    it('keeps the same input while its match, input mode and focus payload change', async () => {
+      const { rootElement, emitted, reactiveProps, exposed } = mountDesign({ index: 0 })
+      const input = rootElement.querySelector('input')!
+      input.focus()
+      input.value = 'A'
+      input.dispatchEvent(new InputEvent('input'))
+      expect(input.value).toBe('')
+      expect(emitted.input).toBeUndefined()
+      input.blur()
+      reactiveProps.match = /^[A-Z]$/
+      reactiveProps.inputMode = 'text'
+      reactiveProps.index = 'letter'
+      await nextTick()
+      expect(rootElement.querySelector('input')).toBe(input)
+      expect(input.inputMode).toBe('text')
+      input.focus()
+      input.value = 'A'
+      input.dispatchEvent(new InputEvent('input'))
+      expect(emitted.focus).toEqual([[0], ['letter']])
+      expect(emitted.input).toEqual([['letter', 'A']])
+      expect(exposed.value?.getValue()).toBe('A')
+    })
+
     it('should support custom ItemConstructor injection and emit input/paste/backspace events', async () => {
       class CustomInputCodeItem extends InputCodeItem {
         override getName(): string | undefined {
           return 'custom-injected-name'
         }
       }
-
-      vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
-        callback(0)
-        return 1
-      })
 
       const { rootElement, emitted } = mountDesign(
         {

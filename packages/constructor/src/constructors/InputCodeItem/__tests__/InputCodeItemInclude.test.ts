@@ -120,6 +120,26 @@ describe('InputCodeItemInclude', () => {
       expect(item2.focusInput).toHaveBeenCalledTimes(2)
     })
 
+    it('preserves keyboard focus when the parent echoes the compacted code', () => {
+      const onUpdate = vi.fn()
+      const include = new InputCodeItemInclude({ match: /[0-9]/ }, new DesignName('base.class'), undefined, onUpdate)
+      const first = createMockItem(0, '4')
+      const second = createMockItem(1, '2')
+      const third = createMockItem(2)
+      include.items.value = [first, second, third]
+
+      include.onBackspace()
+      expect(onUpdate).toHaveBeenCalledWith('42')
+      include.update('42')
+      expect(third.focusInput).not.toHaveBeenCalled()
+      expect(first.set).not.toHaveBeenCalled()
+      include.update('40')
+      expect(second.getValue()).toBe('0')
+      expect(third.focusInput).toHaveBeenCalledOnce()
+      include.resetValue()
+      expect(first.focusInput).toHaveBeenCalledOnce()
+    })
+
     it('should forward all InputCodeItemPropsInclude fields, extra, and compose itemAttrs via mergeProps', () => {
       const externalOnInput = vi.fn()
       const matchRegex = /[0-9]/
@@ -387,6 +407,14 @@ describe('InputCodeItemInclude', () => {
   })
 
   describe('Multilingual and Unicode handling', () => {
+    it.each([/[0-9]/g, /[0-9]/y])('filters every character independently with %s', (match) => {
+      const include = new InputCodeItemInclude({ match }, new DesignName('base.class'))
+      match.lastIndex = 1
+      expect(include.getValue('001a23')).toEqual(['0', '0', '1', '2', '3'])
+      expect(match.lastIndex).toBe(1)
+      match.lastIndex = 0
+    })
+
     it('should filter out Cyrillic, Vietnamese diacritics, CJK, and Emoji when match is numeric, and allow matching scripts', () => {
       const numericInclude = new InputCodeItemInclude({ match: /[0-9]/ }, new DesignName('base.class'))
       expect(numericInclude.getValue('Привет 1 tiếng Việt 2 你好 🚀 3')).toEqual(['1', '2', '3'])

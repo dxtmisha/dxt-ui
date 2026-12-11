@@ -110,6 +110,64 @@ describe('InputCodeItem (Integration)', () => {
     expect(exposed.value?.getValue()).toBe('')
   })
 
+  it('keeps focus and the last valid digit when input bypasses keydown', () => {
+    const { rootElement, exposed, emitted } = mountInputCodeItem({ index: 0 })
+    const input = rootElement.querySelector('input')!
+    exposed.value?.focusInput()
+    expect(document.activeElement).toBe(input)
+    expect(emitted.focus).toEqual([[0]])
+    exposed.value?.set('7')
+    input.value = 'x'
+    input.dispatchEvent(new InputEvent('input', { inputType: 'insertText', data: 'x' }))
+    expect(input.value).toBe('7')
+    expect(exposed.value?.getValue()).toBe('7')
+    expect(emitted.input).toBeUndefined()
+    expect(document.activeElement).toBe(input)
+    expect(input.selectionStart).toBe(0)
+    expect(input.selectionEnd).toBe(1)
+  })
+
+  it('publishes the confirmed IME character once, including a trailing browser input event', () => {
+    const { rootElement, exposed, emitted } = mountInputCodeItem({ index: 'A', match: /^ế$/u })
+    const input = rootElement.querySelector('input')!
+    input.focus()
+    expect(emitted.focus).toEqual([['A']])
+    input.dispatchEvent(new CompositionEvent('compositionstart'))
+    for (const data of ['e', 'ê', 'ế']) {
+      input.value = data
+      input.dispatchEvent(new InputEvent('input', { data, isComposing: true }))
+      expect(exposed.value?.getValue()).toBe('')
+      expect(emitted.input).toBeUndefined()
+    }
+    input.dispatchEvent(new CompositionEvent('compositionend', { data: 'ế' }))
+    expect(emitted.input).toEqual([['A', 'ế']])
+    input.dispatchEvent(new InputEvent('input', { inputType: 'insertFromComposition', data: 'ế' }))
+    expect(emitted.input).toEqual([['A', 'ế']])
+    expect(exposed.value?.getValue()).toBe('ế')
+    expect(input.value).toBe('ế')
+  })
+
+  it('clears only the selected cell and keeps focus when move is disabled', () => {
+    const { rootElement, exposed, emitted } = mountInputCodeItem({ index: 0, move: false })
+    const input = rootElement.querySelector('input')!
+    exposed.value?.set('0')
+    input.focus()
+    input.select()
+    const press = () => input.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Backspace',
+      bubbles: true,
+      cancelable: true
+    }))
+
+    expect(press()).toBe(false)
+    expect(document.activeElement).toBe(input)
+    expect(input.value).toBe('')
+    expect(exposed.value?.getValue()).toBe('')
+    expect(press()).toBe(false)
+    expect(emitted.backspace).toEqual([[0]])
+    expect(emitted.input).toEqual([[0, '']])
+  })
+
   it('should render mask sub element when hide is true and support skeleton/disabled/error states', () => {
     const { rootElement } = mountInputCodeItem(
       {

@@ -13,6 +13,21 @@ afterEach(() => {
 })
 
 describe('SkeletonVisible', () => {
+  describe('Local and inherited loading state', () => {
+    it('defaults to inactive without a parent or an active prop', () => {
+      expect(SkeletonVisible.is({})).toBe(false)
+    })
+
+    it.each([
+      [false, false, false],
+      [false, true, true],
+      [true, false, true],
+      [true, true, true]
+    ])('resolves active=%s with parent visibility=%s', (active, parentVisible, expected) => {
+      expect(SkeletonVisible.is({ active }, parentVisible)).toBe(expected)
+    })
+  })
+
   describe('Standard functional requirements (Happy path)', () => {
     it('should extend DesignLifecycleDelayAbstract and initialize visible synchronously when active and delay <= 0', () => {
       const props = reactive<SkeletonProps>({

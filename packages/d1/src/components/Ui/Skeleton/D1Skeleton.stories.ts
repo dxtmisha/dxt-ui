@@ -488,6 +488,21 @@ export const SkeletonTestProviderAndChildren: Story = {
     await expect(childIcon).toHaveClass('d1-skeleton__backgroundVariant')
     await expect(childSkeletonItem).toHaveClass('d1-skeleton__text')
 
+    await step('Keep the nested Skeleton busy when local loading outlasts the parent', async () => {
+      const parentButton = canvas.getByRole('button', { name: /Parent Active:/i })
+      const childButton = canvas.getByRole('button', { name: /Child Active:/i })
+      await userEvent.click(childButton)
+      await userEvent.click(parentButton)
+
+      await expect(parentSkeleton).toHaveAttribute('aria-busy', 'false')
+      await expect(nestedSkeleton).toHaveAttribute('aria-busy', 'true')
+      await expect(nestedSkeleton).toHaveAttribute('inert')
+      await expect(nestedSkeleton).toHaveClass('d1-skeleton--visible')
+
+      await userEvent.click(parentButton)
+      await userEvent.click(childButton)
+    })
+
     await step('Deactivate parent Skeleton and verify nested Skeleton also deactivates', async () => {
       const parentButton = canvas.getByRole('button', { name: /Parent Active:/i })
       await userEvent.click(parentButton)

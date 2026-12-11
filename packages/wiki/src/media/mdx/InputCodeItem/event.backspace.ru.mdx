@@ -1,0 +1,28 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `backspace`
+
+При удалении символа ячейка сначала очищается, затем вызывает `backspace(index)` и `input(index, "")`. На пустой ячейке оба события пропускаются. Во время композиции IME клавишу обрабатывает редактор ввода.
+
+**Параметры**
+
+- `index: number | string` — индекс ячейки или `"none"`, если индекс не задан.
+
+<Source
+    code={`
+<script setup>
+import { ref } from 'vue'
+
+const removedAt = ref()
+const onBackspace = (index) => {
+  removedAt.value = index
+}
+</script>
+
+<template>
+  <InputCodeItem :index="0" text-symbol="Цифра [index]" @backspace="onBackspace"/>
+  <output>{{ removedAt }}</output>
+</template>
+    `}
+    language="html"
+/>

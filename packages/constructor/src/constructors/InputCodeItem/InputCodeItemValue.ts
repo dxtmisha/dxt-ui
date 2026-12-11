@@ -23,16 +23,6 @@ export class InputCodeItemValue {
   ) { }
 
   /**
-   * Checks if the data is filled.
-   *
-   * Проверяет, заполнены ли данные.
-   * @returns check status / статус проверки
-   */
-  is(): boolean {
-    return isFilled(this.value.value, true)
-  }
-
-  /**
    * Get the current value.
    *
    * Получить текущее значение.
@@ -53,6 +43,16 @@ export class InputCodeItemValue {
       this.value.value = value
       this.update()
     }
+  }
+
+  /**
+   * Checks if the data is filled.
+   *
+   * Проверяет, заполнены ли данные.
+   * @returns check status / статус проверки
+   */
+  is(): boolean {
+    return isFilled(this.value.value, true)
   }
 
   /**

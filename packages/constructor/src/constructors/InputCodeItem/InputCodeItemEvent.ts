@@ -3,6 +3,7 @@
 import {
   type ConstrEmit,
   DesignLifecycleAbstract,
+  ErrorCenter,
   eventStopPropagation,
   getClipboardData,
   isMetaKey
@@ -12,7 +13,7 @@ import type { InputCodeItemGo } from './InputCodeItemGo'
 import type { InputCodeItemValue } from './InputCodeItemValue'
 
 import type { InputCodeItemEmits } from './types'
-import type { InputCodeItemProps } from './props'
+import { defaultsInputCodeItem, type InputCodeItemProps } from './props'
 
 /**
  * Class for handling events.
@@ -39,12 +40,30 @@ export class InputCodeItemEvent extends DesignLifecycleAbstract {
   }
 
   /**
-   * Cancels any scheduled backspace animation frame on unmount.
+   * Click event handler.
    *
-   * Отменяет запланированный кадр анимации backspace при размонтировании.
+   * Обработчик события клика.
    */
-  override readonly onUnmounted = (): void => {
-    this.stopAnimationFrame()
+  readonly onClick = (): void => {
+    if (this.value().is()) {
+      this.go().focusToNextEmpty()
+    }
+  }
+
+  /**
+   * Applies the confirmed IME text or restores the cell after cancellation.
+   *
+   * Применяет подтверждённый текст IME или восстанавливает ячейку после отмены.
+   * @param event composition completion event / событие завершения композиции
+   */
+  readonly onCompositionend = (event: CompositionEvent): void => {
+    const input = event.target as HTMLInputElement
+
+    if (event.data) {
+      this.commit(input, event.data)
+    } else {
+      input.value = this.value().get()
+    }
   }
 
   /**
@@ -53,6 +72,8 @@ export class InputCodeItemEvent extends DesignLifecycleAbstract {
    * Обработчик события фокуса.
    */
   readonly onFocus = (): void => {
+    this.emits?.('focus', this.getIndex())
+
     if (this.value().is()) {
       this.go().selection()
     } else {
@@ -61,9 +82,27 @@ export class InputCodeItemEvent extends DesignLifecycleAbstract {
   }
 
   /**
+   * Event for character change.
+   *
+   * Событие для изменения символа.
+   * @param event invoked event / вызываемое событие
+   */
+  readonly onInput = (event: InputEvent): void => {
+    if (event.isComposing) {
+      return
+    }
+
+    const input = event.target as HTMLInputElement
+
+    if (event.inputType !== 'insertFromComposition' || input.value !== this.value().get()) {
+      this.commit(input, input.value)
+    }
+  }
+
+  /**
    * Keyboard key press event listener.
    *
-   * Событий нажатия клавиш клавиатуры.
+   * Обработчик нажатия клавиши.
    * @param event invoked event / вызываемое событие
    */
   readonly onKeydown = (event: KeyboardEvent): void => {
@@ -78,6 +117,7 @@ export class InputCodeItemEvent extends DesignLifecycleAbstract {
       case 'Tab':
         return
       case 'Backspace':
+        event.preventDefault()
         this.backspace()
         return
       case 'ArrowLeft':
@@ -98,41 +138,6 @@ export class InputCodeItemEvent extends DesignLifecycleAbstract {
   }
 
   /**
-   * Click event handler.
-   *
-   * Обработчик события клика.
-   */
-  readonly onClick = (): void => {
-    if (this.value().is()) {
-      this.go().focusToNextEmpty()
-    }
-  }
-
-  /**
-   * Event for character change.
-   *
-   * Событие для изменения символа.
-   * @param event invoked event / вызываемое событие
-   */
-  readonly onInput = (event: InputEvent): void => {
-    const inputValue = (event.target as HTMLInputElement).value
-
-    if (inputValue.length > 1) {
-      this.emits?.('paste', this.getIndex(), inputValue)
-      return
-    }
-
-    const valueInstance = this.value()
-
-    valueInstance.set(inputValue)
-    this.emits?.('input', this.getIndex(), inputValue)
-
-    if (valueInstance.is()) {
-      this.go().next()
-    }
-  }
-
-  /**
    * Intercepting the event of data insertion from the buffer.
    *
    * Перехват события вставки данных из буфера.
@@ -143,7 +148,9 @@ export class InputCodeItemEvent extends DesignLifecycleAbstract {
       .then((data) => {
         this.emits?.('paste', this.getIndex(), data)
       })
-      .catch(() => undefined)
+      .catch((error) => {
+        ErrorCenter.on({ group: 'clipboard', code: 'error', details: error })
+      })
 
     eventStopPropagation(event)
   }
@@ -156,12 +163,9 @@ export class InputCodeItemEvent extends DesignLifecycleAbstract {
    * @returns status / статус
    */
   protected isMatch(key?: string): boolean {
-    return Boolean(
-      this.props.match
-      && key
-      && key.length === 1
-      && key.match(this.props.match)
-    )
+    const match = this.props.match ?? defaultsInputCodeItem.match
+
+    return key?.length === 1 && key.search(match) !== -1
   }
 
   /**
@@ -175,17 +179,53 @@ export class InputCodeItemEvent extends DesignLifecycleAbstract {
   }
 
   /**
-   * Value deletion.
+   * Clears the active cell before moving focus. The group shifts remaining
+   * characters on backspace before collecting the updated code on input.
    *
-   * Удаление значения.
+   * Очищает текущую ячейку до перевода фокуса. Группа сдвигает оставшиеся
+   * символы по событию backspace до сборки обновлённого кода по событию input.
    */
   protected backspace(): void {
-    if (this.value().is()) {
-      this.startAnimationFrame(() => {
-        this.emits?.('backspace', this.getIndex())
-      })
+    const value = this.value()
+
+    if (value.is()) {
+      const index = this.getIndex()
+
+      value.reset()
+      this.emits?.('backspace', index)
+      this.emits?.('input', index, '')
     }
 
     this.go().back()
+  }
+
+  /**
+   * Validates committed text before publishing a change or moving focus.
+   *
+   * Проверяет подтверждённый текст перед отправкой события и переводом фокуса.
+   * @param input active cell / активная ячейка
+   * @param text committed text / подтверждённый текст
+   */
+  protected commit(input: HTMLInputElement, text: string): void {
+    const value = this.value()
+
+    if (text.length > 1) {
+      input.value = value.get()
+      this.emits?.('paste', this.getIndex(), text)
+      return
+    }
+
+    if (text && !this.isMatch(text)) {
+      input.value = value.get()
+      input.setSelectionRange(0, input.value.length)
+      return
+    }
+
+    value.set(text)
+    this.emits?.('input', this.getIndex(), text)
+
+    if (value.is()) {
+      this.go().next()
+    }
   }
 }

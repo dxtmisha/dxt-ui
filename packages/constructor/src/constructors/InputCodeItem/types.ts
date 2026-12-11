@@ -32,7 +32,7 @@ export type InputCodeItemEmits = {
 export interface InputCodeItemExpose {
   /** Item index / Индекс элемента */
   index: InputCodeItemPropsBasic['index']
-  /** Reactive reference to the value / Реактивная ссылка на значение */
+  /** Current cell value / Текущее значение ячейки */
   getValue(): string
   /** Set the item's value / Установить значение элемента */
   set(value: string): void

@@ -74,8 +74,6 @@ src/constructors/SelectableArea/SelectableAreaEmit.ts
 src/constructors/SelectableArea/SelectableAreaEvents.ts
 src/constructors/SelectableArea/SelectableArea.ts
 src/constructors/SelectableArea/SelectableAreaDesign.tsx
-src/constructors/Skeleton/SkeletonVisible.ts
-src/constructors/Skeleton/Skeleton.ts
 src/constructors/Skeleton/SkeletonDesign.tsx
 src/constructors/Skeleton/SkeletonInclude.ts
 src/constructors/TextDescription/TextDescription.ts
@@ -150,3 +148,12 @@ src/constructors/Image/ImageDesign.tsx
 src/constructors/Image/ImageAdaptiveItem.ts
 src/constructors/Image/ImageLazy.ts
 src/constructors/Image/Image.ts
+src/constructors/Skeleton/SkeletonVisible.ts
+src/constructors/Skeleton/Skeleton.ts
+src/constructors/InputCodeItem/InputCodeItemGo.ts
+src/constructors/InputCodeItem/InputCodeItemTabIndex.ts
+src/constructors/InputCodeItem/InputCodeItemValue.ts
+src/constructors/InputCodeItem/InputCodeItemEvent.ts
+src/constructors/InputCodeItem/InputCodeItem.ts
+src/constructors/InputCodeItem/InputCodeItemDesign.tsx
+src/constructors/InputCodeItem/InputCodeItemInclude.ts

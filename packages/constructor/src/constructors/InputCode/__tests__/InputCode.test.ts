@@ -140,7 +140,7 @@ describe('InputCode (Integration)', () => {
         name: { type: String, default: undefined }
       },
       emits: ['update:value', 'update:modelValue', 'input'],
-      setup(componentProps, { expose }) {
+      setup(componentProps, { emit, expose }) {
         const design = new InputCodeDesign<
           InputCodeComponents,
           InputCodeExpose,
@@ -150,7 +150,10 @@ describe('InputCode (Integration)', () => {
           'd1.inputCode',
           componentProps as Readonly<InputCodeProps>,
           {
-            emits: recordEmit as never,
+            emits: (name, value) => {
+              recordEmit(name, value)
+              emit(name, value)
+            },
             classes: computed(() => ({
               main: {
                 'd1-inputCode': true,
@@ -213,6 +216,66 @@ describe('InputCode (Integration)', () => {
     const inputs = rootElement.querySelectorAll('.d1-inputCodeItem input')
     expect(inputs.length).toBe(4)
     expect(inputs[0]?.getAttribute('aria-invalid')).toBe('true')
+  })
+
+  it('keeps Backspace on the previous digit after each v-model round trip', async () => {
+    const model = ref('4291')
+    const { rootElement } = mountInputCode({}, {
+      get 'modelValue'() {
+        return model.value
+      },
+      'onUpdate:modelValue': (value: string) => {
+        model.value = value
+      }
+    })
+    await nextTick()
+    const inputs = Array.from(rootElement.querySelectorAll<HTMLInputElement>('.d1-inputCodeItem input'))
+    expect(document.activeElement).toBe(inputs[3])
+    for (const code of ['429', '42']) {
+      document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 'Backspace',
+        bubbles: true,
+        cancelable: true
+      }))
+      await nextTick()
+      expect(model.value).toBe(code)
+      expect(inputs.map(input => input.value).join('')).toBe(code)
+      expect(document.activeElement).toBe(inputs[code.length - 1])
+    }
+  })
+
+  it('removes only the targeted digit and emits one input per deletion without a truncated prefix', async () => {
+    const { rootElement, exposed, emitted } = mountInputCode({ value: '1023' })
+    await nextTick()
+    const inputs = Array.from(rootElement.querySelectorAll<HTMLInputElement>('.d1-inputCodeItem input'))
+    const press = (input: HTMLInputElement) => input.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Backspace',
+      bubbles: true,
+      cancelable: true
+    }))
+
+    inputs[1]!.focus()
+    inputs[1]!.select()
+    expect(press(inputs[1]!)).toBe(false)
+    await nextTick()
+    expect(inputs.map(input => input.value)).toEqual(['1', '2', '3', ''])
+    expect(document.activeElement).toBe(inputs[0])
+    expect(exposed.value?.getValue()).toBe('123')
+    expect(emitted['update:modelValue']).toEqual([['123']])
+    expect(emitted.input).toEqual([['123']])
+
+    inputs[3]!.focus()
+    expect(press(inputs[3]!)).toBe(false)
+    expect(document.activeElement).toBe(inputs[2])
+    expect(inputs.map(input => input.value)).toEqual(['1', '2', '3', ''])
+    expect(press(inputs[2]!)).toBe(false)
+    expect(press(inputs[1]!)).toBe(false)
+    expect(emitted['update:modelValue']).toEqual([['123'], ['12'], ['1']])
+    await nextTick()
+    expect(inputs.map(input => input.value)).toEqual(['1', '', '', ''])
+    expect(emitted.input).toEqual([['123'], ['12'], ['1']])
+    expect(emitted['update:modelValue']?.at(-1)).toEqual(['1'])
+    expect(exposed.value?.getValue()).toBe('1')
   })
 
   it('should support custom length, typing across cells, and exposed set/reset/focus methods', async () => {

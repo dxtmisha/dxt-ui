@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import type { InputCodeItemExpose } from '@dxtmisha/constructor/InputCodeItem'
 import type { InputCodeItemProps } from '@dxtmisha/d1/D1InputCodeItem'
 import { useDemoEvent } from '../../composables/useDemoEvent'
@@ -51,6 +51,8 @@ const paletteItems: readonly PaletteDemoItem[] = paletteNames.map(palette => ({
 const siblingIndices = [0, 1, 2, 3] as const
 
 const { eventName, onEvent } = useDemoEvent()
+const { onEvent: logNumeric } = useDemoEvent()
+const { onEvent: logAlphanumeric } = useDemoEvent()
 const eventPayload = ref<string>('No events triggered yet')
 
 const recordEvent = (name: string, payload: unknown): void => {
@@ -58,6 +60,7 @@ const recordEvent = (name: string, payload: unknown): void => {
   eventPayload.value = JSON.stringify(payload)
 }
 
+const dynamicBlur = ref(false)
 const dynamicDisabled = ref<boolean>(false)
 const dynamicHide = ref<boolean>(false)
 const dynamicSuccess = ref<boolean>(false)
@@ -65,14 +68,15 @@ const dynamicError = ref<boolean>(false)
 const dynamicSkeleton = ref<boolean>(false)
 
 const dynamicStateSummary = computed<string>(() => JSON.stringify({
-  disabled: dynamicDisabled.value,
+  blur: dynamicBlur.value,
+  disabled: dynamicDisabled.value || dynamicSkeleton.value,
   hide: dynamicHide.value,
   success: dynamicSuccess.value,
   error: dynamicError.value,
   isSkeleton: dynamicSkeleton.value
 }))
 
-const numericSiblingRefs = ref<(InputCodeItemExpose | null)[]>([])
+const numericSiblingRefs = shallowRef<(InputCodeItemExpose | null)[]>([])
 const numericSiblingValues = ref<string[]>(['', '', '', ''])
 const numericLastEvent = ref<string>('No sibling event yet')
 const numericSiblingCode = computed<string>(() => numericSiblingValues.value.join('') || 'Empty')
@@ -87,26 +91,22 @@ const onNumericSiblingInput = (index: string | number | undefined, value: string
     numericSiblingValues.value[numericIndex] = value
   }
   numericLastEvent.value = `input(${String(index)}, "${value}")`
-  recordEvent('input', { group: 'numeric-siblings', index, value })
+  logNumeric('input', { group: 'numeric-siblings', index, value })
 }
 
 const onNumericSiblingBackspace = (index: string | number | undefined): void => {
-  const numericIndex = Number(index)
-  if (!Number.isNaN(numericIndex) && numericIndex >= 0 && numericIndex < numericSiblingValues.value.length) {
-    numericSiblingValues.value[numericIndex] = ''
-  }
   numericLastEvent.value = `backspace(${String(index)})`
-  recordEvent('backspace', { group: 'numeric-siblings', index })
+  logNumeric('backspace', { group: 'numeric-siblings', index })
 }
 
 const onNumericSiblingPaste = (index: string | number | undefined, value: string): void => {
   numericLastEvent.value = `paste(${String(index)}, "${value}")`
-  recordEvent('paste', { group: 'numeric-siblings', index, value })
+  logNumeric('paste', { group: 'numeric-siblings', index, value })
 }
 
 const onNumericSiblingFocus = (index: string | number | undefined): void => {
   numericLastEvent.value = `focus(${String(index)})`
-  recordEvent('focus', { group: 'numeric-siblings', index })
+  logNumeric('focus', { group: 'numeric-siblings', index })
 }
 
 const resetNumericSiblings = (): void => {
@@ -115,7 +115,7 @@ const resetNumericSiblings = (): void => {
   numericLastEvent.value = 'Cleared'
 }
 
-const alphanumericSiblingRefs = ref<(InputCodeItemExpose | null)[]>([])
+const alphanumericSiblingRefs = shallowRef<(InputCodeItemExpose | null)[]>([])
 const alphanumericSiblingValues = ref<string[]>(['', '', '', ''])
 const alphanumericLastEvent = ref<string>('No alphanumeric event yet')
 const alphanumericSiblingCode = computed<string>(() => alphanumericSiblingValues.value.join('') || 'Empty')
@@ -130,26 +130,22 @@ const onAlphanumericInput = (index: string | number | undefined, value: string):
     alphanumericSiblingValues.value[numericIndex] = value
   }
   alphanumericLastEvent.value = `input(${String(index)}, "${value}")`
-  recordEvent('input', { group: 'alphanumeric-siblings', index, value })
+  logAlphanumeric('input', { group: 'alphanumeric-siblings', index, value })
 }
 
 const onAlphanumericBackspace = (index: string | number | undefined): void => {
-  const numericIndex = Number(index)
-  if (!Number.isNaN(numericIndex) && numericIndex >= 0 && numericIndex < alphanumericSiblingValues.value.length) {
-    alphanumericSiblingValues.value[numericIndex] = ''
-  }
   alphanumericLastEvent.value = `backspace(${String(index)})`
-  recordEvent('backspace', { group: 'alphanumeric-siblings', index })
+  logAlphanumeric('backspace', { group: 'alphanumeric-siblings', index })
 }
 
 const onAlphanumericPaste = (index: string | number | undefined, value: string): void => {
   alphanumericLastEvent.value = `paste(${String(index)}, "${value}")`
-  recordEvent('paste', { group: 'alphanumeric-siblings', index, value })
+  logAlphanumeric('paste', { group: 'alphanumeric-siblings', index, value })
 }
 
 const onAlphanumericFocus = (index: string | number | undefined): void => {
   alphanumericLastEvent.value = `focus(${String(index)})`
-  recordEvent('focus', { group: 'alphanumeric-siblings', index })
+  logAlphanumeric('focus', { group: 'alphanumeric-siblings', index })
 }
 
 const resetAlphanumericSiblings = (): void => {
@@ -158,7 +154,7 @@ const resetAlphanumericSiblings = (): void => {
   alphanumericLastEvent.value = 'Cleared'
 }
 
-const exposeRef = ref<InputCodeItemExpose>()
+const exposeRef = shallowRef<InputCodeItemExpose>()
 const exposeValue = ref<string>('')
 const exposeReadout = ref<string>('No expose method called yet')
 
@@ -200,8 +196,10 @@ const onExposePaste = (index: string | number | undefined, value: string): void 
   recordEvent('paste', { index, value })
 }
 
+const deletedIndex = ref<string>('None')
+
 const onExposeBackspace = (index: string | number | undefined): void => {
-  exposeValue.value = exposeRef.value?.getValue() ?? ''
+  deletedIndex.value = String(index)
   recordEvent('backspace', { index })
 }
 
@@ -209,8 +207,17 @@ const onExposeFocus = (index: string | number | undefined): void => {
   recordEvent('focus', { index })
 }
 
+const omittedEvent = ref('')
+const composedValue = ref('')
+const compositionCount = ref(0)
+
+const onComposedInput = (index: string | number | undefined, value: string): void => {
+  composedValue.value = JSON.stringify({ index, value })
+  compositionCount.value += 1
+}
+
 const onOmittedIndexInput = (index: string | number | undefined, value: string): void => {
-  recordEvent('input', { group: 'omitted-index', index, value })
+  omittedEvent.value = JSON.stringify({ index, value })
 }
 
 const blockedEventCount = ref<number>(0)
@@ -219,7 +226,7 @@ const onBlockedEvent = (): void => {
   blockedEventCount.value += 1
 }
 
-const formRefs = ref<(InputCodeItemExpose | null)[]>([])
+const formRefs = shallowRef<(InputCodeItemExpose | null)[]>([])
 const formDigits = ref<string[]>(['', '', '', ''])
 const formHasError = ref<boolean>(false)
 const formStatus = ref<string>('Not submitted')
@@ -234,13 +241,6 @@ const onFormCellInput = (index: string | number | undefined, value: string): voi
     formDigits.value[numericIndex] = value
   }
   formHasError.value = false
-}
-
-const onFormCellBackspace = (index: string | number | undefined): void => {
-  const numericIndex = Number(index)
-  if (!Number.isNaN(numericIndex) && numericIndex >= 0 && numericIndex < formDigits.value.length) {
-    formDigits.value[numericIndex] = ''
-  }
 }
 
 const handleFormSubmit = (): void => {
@@ -271,14 +271,14 @@ const isMounted = ref<boolean>(true)
     <D1Section>
       <D1Group label="Basic & Sizes">
         <DemoFlex align="center">
-          <D1InputCodeItem size="sm" placeholder="S" :index="0" text-symbol="Small cell [index]"/>
-          <D1InputCodeItem size="md" placeholder="M" :index="1" text-symbol="Medium cell [index]"/>
-          <D1InputCodeItem size="lg" placeholder="L" :index="2" text-symbol="Large cell [index]"/>
-          <D1InputCodeItem size="display" placeholder="D" :index="3" text-symbol="Display cell [index]"/>
+          <D1InputCodeItem :move="false" size="sm" placeholder="S" :index="0" text-symbol="Small cell [index]"/>
+          <D1InputCodeItem :move="false" size="md" placeholder="M" :index="1" text-symbol="Medium cell [index]"/>
+          <D1InputCodeItem :move="false" size="lg" placeholder="L" :index="2" text-symbol="Large cell [index]"/>
+          <D1InputCodeItem :move="false" size="display" placeholder="D" :index="3" text-symbol="Display cell [index]"/>
         </DemoFlex>
       </D1Group>
 
-      <D1Group label="States (Default, Hide, Success, Error, Disabled, Skeleton)">
+      <D1Group label="States (Default, Hide, Success, Error, Disabled, Blur, Skeleton)">
         <DemoFlex>
           <D1Button
             :label="dynamicDisabled ? 'Enable Cell' : 'Disable Cell'"
@@ -309,6 +309,14 @@ const isMounted = ref<boolean>(true)
             @click="dynamicError = !dynamicError"
           />
           <D1Button
+            label="Blur"
+            size="sm"
+            :selected="dynamicBlur"
+            outline
+            data-testid="ici-toggle-blur"
+            @click="dynamicBlur = !dynamicBlur"
+          />
+          <D1Button
             label="Skeleton"
             size="sm"
             :selected="dynamicSkeleton"
@@ -317,11 +325,12 @@ const isMounted = ref<boolean>(true)
           />
         </DemoFlex>
         <DemoFlex align="center">
-          <D1Skeleton :active="dynamicSkeleton">
+          <D1Skeleton :active="dynamicSkeleton" class="demo-input-code-item-page__sample">
             <D1InputCodeItem
               placeholder="0"
               :index="0"
-              :disabled="dynamicDisabled"
+              :disabled="dynamicDisabled || dynamicSkeleton"
+              :blur="dynamicBlur"
               :hide="dynamicHide"
               :success="dynamicSuccess"
               :error="dynamicError"
@@ -330,15 +339,15 @@ const isMounted = ref<boolean>(true)
               data-testid="ici-state-toggle"
             />
           </D1Skeleton>
-          <D1InputCodeItem hide placeholder="*" :index="1" text-symbol="Hidden cell [index]" data-testid="ici-state-hide"/>
-          <D1InputCodeItem success placeholder="✓" :index="2" text-symbol="Success cell [index]" data-testid="ici-state-success"/>
-          <D1InputCodeItem error placeholder="!" :index="3" text-symbol="Error cell [index]" data-testid="ici-state-error"/>
+          <D1InputCodeItem :move="false" hide placeholder="*" :index="1" text-symbol="Hidden cell [index]" data-testid="ici-state-hide"/>
+          <D1InputCodeItem :move="false" success placeholder="✓" :index="2" text-symbol="Success cell [index]" data-testid="ici-state-success"/>
+          <D1InputCodeItem :move="false" error placeholder="!" :index="3" text-symbol="Error cell [index]" data-testid="ici-state-error"/>
           <D1InputCodeItem disabled placeholder="×" :index="4" text-symbol="Disabled cell [index]" data-testid="ici-state-disabled"/>
         </DemoFlex>
         <D1Skeleton :active="true">
           <DemoFlex>
-            <D1InputCodeItem is-skeleton :index="0" data-testid="ici-state-skeleton"/>
-            <D1InputCodeItem is-skeleton :index="1"/>
+            <D1InputCodeItem is-skeleton disabled :index="0" data-testid="ici-state-skeleton"/>
+            <D1InputCodeItem is-skeleton disabled :index="1"/>
           </DemoFlex>
         </D1Skeleton>
         <DemoValue label="Interactive States" :value="dynamicStateSummary"/>
@@ -350,6 +359,8 @@ const isMounted = ref<boolean>(true)
             v-for="(item, paletteIndex) in paletteItems"
             :key="item.palette"
             :palette="item.palette"
+            :move="false"
+            class="demo-input-code-item-page__sample"
             :index="paletteIndex"
             :placeholder="item.initial"
             :text-symbol="item.textSymbol"
@@ -430,6 +441,25 @@ const isMounted = ref<boolean>(true)
         </DemoFlex>
       </D1Group>
 
+      <D1Group label="IME composition">
+        <DemoFlex>
+          <D1InputCodeItem
+            index="letter"
+            name="composed"
+            :match="/^\p{L}$/u"
+            input-mode="text"
+            autocomplete="off"
+            :move="false"
+            placeholder="A"
+            text-symbol="Composed [index]"
+            data-testid="ici-composition"
+            @input="onComposedInput"
+          />
+        </DemoFlex>
+        <DemoValue label="Confirmed input" :value="composedValue"/>
+        <DemoValue label="Input events" :value="compositionCount"/>
+      </D1Group>
+
       <D1Group label="Expose API & Events">
         <DemoFlex>
           <D1Button label="Set '7'" size="sm" data-testid="ici-btn-set" @click="callSet('7')"/>
@@ -460,6 +490,7 @@ const isMounted = ref<boolean>(true)
         <DemoValue :value="exposeReadout" label="Expose Output"/>
         <DemoValue :value="eventName" label="Last Event"/>
         <DemoValue :value="eventPayload" label="Last Event Payload"/>
+        <DemoValue :value="deletedIndex" label="Last Backspace Index"/>
       </D1Group>
 
       <D1Group label="Blocked & Guarded Actions">
@@ -470,6 +501,7 @@ const isMounted = ref<boolean>(true)
             placeholder="×"
             text-symbol="Blocked disabled cell [index]"
             data-testid="ici-blocked-disabled"
+            @focus="onBlockedEvent"
             @input="onBlockedEvent"
             @paste="onBlockedEvent"
             @backspace="onBlockedEvent"
@@ -493,7 +525,6 @@ const isMounted = ref<boolean>(true)
                 placeholder="•"
                 text-symbol="OTP digit [index]"
                 @input="onFormCellInput"
-                @backspace="onFormCellBackspace"
               />
             </DemoFlex>
             <DemoFlex>
@@ -507,27 +538,35 @@ const isMounted = ref<boolean>(true)
 
       <D1Group label="Accessibility (ARIA, String Index & Roving Tabindex)">
         <DemoFlex align="center">
-          <D1InputCodeItem :index="0" :tabindex="0" text-symbol="Verification digit [index]" placeholder="1"/>
-          <D1InputCodeItem index="A" tabindex="0" text-symbol="Segment [index]" placeholder="A"/>
-          <D1InputCodeItem :index="2" :tabindex="-1" error text-symbol="Invalid digit [index]" placeholder="!"/>
-          <D1InputCodeItem :index="3" disabled text-symbol="Disabled digit [index]" placeholder="×"/>
-          <D1InputCodeItem aria-label="Standalone verification cell" placeholder="?"/>
+          <D1InputCodeItem :move="false" :index="0" :tabindex="0" text-symbol="Verification digit [index]" placeholder="1"/>
+          <D1InputCodeItem :move="false" index="A" tabindex="0" text-symbol="Segment [index]" placeholder="A"/>
+          <D1InputCodeItem :move="false" :index="2" :tabindex="-1" error text-symbol="Invalid digit [index]" placeholder="!"/>
+          <D1InputCodeItem :move="false" :index="3" disabled text-symbol="Disabled digit [index]" placeholder="×"/>
+          <D1InputCodeItem :move="false" :index="4" text-symbol="Standalone verification cell" placeholder="?"/>
         </DemoFlex>
       </D1Group>
 
       <D1Group label="Boundary, Input Modes & Narrow Container">
         <DemoFlex align="center">
-          <D1InputCodeItem :index="0" placeholder="" text-symbol="Empty placeholder [index]"/>
-          <D1InputCodeItem :index="1" placeholder="   " text-symbol="Whitespace placeholder [index]"/>
-          <D1InputCodeItem :index="2" name="" input-mode="decimal" placeholder="0" text-symbol="Decimal mode [index]"/>
-          <D1InputCodeItem :index="3" input-mode="tel" placeholder="#" text-symbol="Tel mode [index]"/>
-          <D1InputCodeItem :index="4" input-mode="none" placeholder="★" text-symbol="No virtual keyboard [index]"/>
+          <D1InputCodeItem :move="false" :index="0" placeholder="" text-symbol="Empty placeholder [index]"/>
+          <D1InputCodeItem :move="false" :index="1" placeholder="   " text-symbol="Whitespace placeholder [index]"/>
+          <D1InputCodeItem :move="false" :index="2" name="" input-mode="decimal" placeholder="0" text-symbol="Decimal mode [index]"/>
+          <D1InputCodeItem :move="false" :index="3" input-mode="tel" placeholder="#" text-symbol="Tel mode [index]"/>
+          <D1InputCodeItem :move="false" :index="4" input-mode="none" placeholder="★" text-symbol="No virtual keyboard [index]"/>
+        </DemoFlex>
+        <DemoFlex align="center">
+          <D1InputCodeItem :move="false" :index="5" input-mode="search" placeholder="S" text-symbol="Search mode [index]"/>
+          <D1InputCodeItem :move="false" :index="6" input-mode="email" placeholder="@" text-symbol="Email mode [index]"/>
+          <D1InputCodeItem :move="false" :index="7" input-mode="url" placeholder="/" text-symbol="URL mode [index]"/>
+        </DemoFlex>
+        <DemoFlex>
           <D1InputCodeItem
-            placeholder="?"
-            aria-label="Omitted index cell"
+            placeholder="Code digit"
+            data-testid="ici-omitted"
             @input="onOmittedIndexInput"
           />
         </DemoFlex>
+        <DemoValue label="Input without index" :value="omittedEvent"/>
         <DemoBox class="demo-input-code-item-page__narrow">
           <DemoFlex>
             <D1InputCodeItem
@@ -561,7 +600,13 @@ const isMounted = ref<boolean>(true)
 </template>
 
 <style lang="scss">
+@use '@dxtmisha/d1/ui-properties' as ui;
+
 .demo-input-code-item-page {
+  &__sample {
+    min-width: ui.v('?ref.spacing.12');
+  }
+
   &__narrow {
     max-width: 240px;
   }

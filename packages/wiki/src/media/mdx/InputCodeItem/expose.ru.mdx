@@ -1,6 +1,5 @@
-- `index: number | string` — Индекс ячейки ввода.
-- `getValue(): string` — Возвращает текущее значение ячейки ввода.
-- `set(value: string): void` — Программно устанавливает значение ячейки ввода.
-- `setTabindex(value: number | string | undefined): void` — Программно изменяет значение tabindex для ячейки.
-- `reset(): void` — Сбрасывает текущее значение ячейки ввода до пустого состояния.
-- `focusInput(): void` — Устанавливает фокус ввода на элемент input внутри ячейки.
+- `index: number | string | undefined` — исходный индекс ячейки.
+- `getValue(): string` — возвращает символ или пустую строку.
+- `set(value: string): void` — записывает переданную строку напрямую. Передавайте один допустимый символ, так как метод пропускает проверку `match` и не вызывает `input`.
+- `setTabindex(value: number | string | undefined): void` — меняет порядок обхода. Значение `undefined` удаляет атрибут.
+- `focusInput(): void` — переводит фокус на внутреннее поле.

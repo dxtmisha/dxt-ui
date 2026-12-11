@@ -2,6 +2,7 @@ import type { NumberOrString } from '@dxtmisha/functional'
 import type { TextSymbolPropsInclude } from '../../types/textTypes'
 import type { SkeletonPropsInclude } from '../Skeleton'
 
+/** Generated cell state modifiers / Генерируемые модификаторы состояния ячейки */
 type InputCodeItemPropsToken = {
   // :type [!] System label / Системная метка
   disabled?: boolean
@@ -11,6 +12,7 @@ type InputCodeItemPropsToken = {
   // :type [!] System label / Системная метка
 }
 
+/** Input, navigation and accessible label options / Настройки ввода, навигации и доступного имени */
 export type InputCodeItemPropsBasic = TextSymbolPropsInclude
   & SkeletonPropsInclude
   & {
