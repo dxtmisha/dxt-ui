@@ -155,17 +155,23 @@ export class CellDesign<
    * @returns array of virtual nodes (VNode) / массив виртуальных узлов (VNode)
    */
   readonly renderContext = (): VNode[] => {
-    return [
-      h(
-        'div',
-        this.getKeyClass('context'),
-        [
-          ...this.item.callInstance('label', item => item.render(), []),
-          ...this.item.callInstance('caption', item => item.render(), []),
-          ...this.item.callInstance('description', item => item.render(), [])
-        ]
-      )
+    const children: VNode[] = [
+      ...this.item.callInstance('label', item => item.render(), []),
+      ...this.item.callInstance('caption', item => item.render(), []),
+      ...this.item.callInstance('description', item => item.render(), [])
     ]
+
+    if (children.length > 0) {
+      return [
+        h(
+          'div',
+          this.getKeyClass('context'),
+          children
+        )
+      ]
+    }
+
+    return []
   }
 
   /**

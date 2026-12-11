@@ -4,9 +4,9 @@
 
 - **Компонент:** `D1Cell` (`@dxtmisha/d1`)
 - **Исходный код:** [`D1Cell`](../../src/components/Ui/Cell), [`Cell`](../../../constructor/src/constructors/Cell), [`DemoCellPage.vue`](../../../demo/src/pages/components/DemoCellPage.vue)
-- **Целевой URL:** `http://localhost:3000/component-cell`
+- **Целевой URL:** `http://localhost:3001/component-cell`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T05:47:16Z`
+- **Дата тестирования (UTC):** `2026-12-11T17:47:26Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
 - **Покрытие тест-кейсов:** `16 / 16` (`100%`)
 - **Итог:** **16 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 16 визуальных, интерактивных, граничных, адаптивных, A11y и runtime-сценариев `D1Cell` пройдены успешно; SSR вернул `HTTP 200`, узкий контейнер `.demo-cell-page__narrow` не переполняется (`218 === 218`), все 4 вьюпорта (`1440×900`, `768×1024`, `375×812`, `320×568`) без горизонтального скролла при `0` ошибок консоли, Vue и сети.
@@ -29,7 +29,7 @@
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
 | `TC-INT-001` | Статические состояния (`focus`, `selected`, `readonly`, `disabled`, `dynamic`, `dynamicHover`) | ✅ | Применены все модификаторы `.d1-cell--focus`, `.d1-cell--selected`, `.d1-cell--readonly`, `.d1-cell--disabled`, `.d1-cell--dynamic`, `.d1-cell--dynamicHover` с корректным `cursor`. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
-| `TC-INT-002` | Динамические переключатели состояний (`Interactive State Toggles`) | ✅ | Кнопки `Toggle Selected`, `Toggle Disabled`, `Toggle Readonly`, `Toggle Loading`, `Toggle Dynamic` и `Toggle Skeleton` реактивно обновляют классы целевого `D1Cell` и `State Flags`. | ![TC-INT-002](./screenshots/TC-INT-002.png) |
+| `TC-INT-002` | Динамические переключатели состояний (`Interactive State Toggles`) | ✅ | Кнопки `Toggle Selected`, `Toggle Disabled`, `Toggle Readonly`, `Toggle Loading`, `Toggle Dynamic` и `Toggle Skeleton` реактивно обновляют классы целевого `D1Cell`; проверены все 12 переходов, включая появление `.d1-progress--visible` при `loading` и его скрытие после выключения (с учётом `delay: 360` / `delayHide: 200`). | ![TC-INT-002](./screenshots/TC-INT-002.png) |
 | `TC-INT-003` | Блокировка кликов в состояниях `disabled`, `readonly` и `loading` (`Blocked & Guarded Actions`) | ✅ | После кликов по `Blocked Disabled Cell`, `Blocked Readonly Cell` и `Blocked Loading Cell` счётчик в блоке остался неизменным: `Blocked Click Count: 0`. | — |
 | `TC-INT-004` | Слоты (`#caption`, `#default`, `#description`) и scoped-привязки (`#trailing`, `#body`) | ✅ | Пользовательские слоты и scoped-классы `d1-cell__trailing`, `d1-cell__description`, `d1-cell__label` корректно отрендерены в DOM. | ![TC-INT-004](./screenshots/TC-INT-004.png) |
 | `TC-INT-005` | Методы `expose` (`getValue`, `getDetail`), переключение данных и жизненный цикл `v-if` | ✅ | После переключения `Expose Output`: `getValue(): "updated-cell-value", getDetail(): {"category":"demo","step":2}`; `Toggle Mount` чисто размонтирует (`Mounted: false`) и повторно монтирует (`Mounted: true`) `Mounted Cell`. | ![TC-INT-005](./screenshots/TC-INT-005.png) |
@@ -53,7 +53,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-A11Y-001` | WAI-ARIA роли, `labelId`/`descriptionId`, `captionDecorative`, `tabindex` и клавиатура (`Enter`) | ✅ | Интерактивные ячейки имеют `role="button"` и `tabindex="0"`, `captionDecorative` помечен `aria-hidden="true"`, заданы явные роли и ID, активация клавишей `Enter` срабатывает штатно. | — |
+| `TC-A11Y-001` | WAI-ARIA роли, `labelId`/`descriptionId`, `captionDecorative`, `tabindex` и клавиатура (`Enter`) | ✅ | `Dynamic Only` имеет `role="button"` и `tabindex="0"`, декоративный `caption` — `aria-hidden="true"`, заданы `id="demo-cell-custom-label"` / `id="demo-cell-custom-description"` и явные `role="listitem"`/`menuitem`/`option`; фокус на `Interactive Cell` и `Enter` вызывают клик (`Event Name: click`/`clickLite`). | — |
 
 ### 2.6 Консоль и стабильность runtime (`LOG`)
 

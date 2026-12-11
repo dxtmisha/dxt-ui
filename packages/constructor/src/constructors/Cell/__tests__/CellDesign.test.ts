@@ -116,6 +116,41 @@ describe('CellDesign', () => {
     expect(styles).toEqual({})
   })
 
+  it('should omit the empty context container and keep trailing slots rendered', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    cleanups.push(() => container.remove())
+
+    let designInstance!: InspectableCellDesign
+
+    const Component = defineComponent({
+      setup() {
+        const props: CellPropsBasic = reactive({ icon: 'home' })
+        designInstance = new InspectableCellDesign('d1.cell', props)
+
+        return designInstance.render()
+      }
+    })
+
+    const Root = defineComponent({
+      setup() {
+        return () => h(Component, null, {
+          trailing: () => h('span', 'Trail')
+        })
+      }
+    })
+
+    const app = createApp(Root)
+    app.mount(container)
+    cleanups.push(() => app.unmount())
+
+    await nextTick()
+
+    expect(designInstance.renderContext()).toEqual([])
+    expect(container.querySelector('.d1-cell__context')).toBeNull()
+    expect(container.querySelector('.d1-cell__contextTrailing')?.textContent).toBe('Trail')
+  })
+
   it('should render context, trailing, and body sub-render methods cleanly', async () => {
     const container = document.createElement('div')
     document.body.appendChild(container)

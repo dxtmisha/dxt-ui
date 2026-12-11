@@ -87,7 +87,6 @@ src/constructors/TextareaAutosize/TextareaAutosize.ts
 src/constructors/TextareaAutosize/TextareaAutosizeDesign.tsx
 src/classes/DescriptionInclude.ts
 src/constructors/TextDescription/TextDescriptionDesign.tsx
-src/classes/LabelInclude.ts
 src/constructors/TextLabel/TextLabelDesign.tsx
 src/constructors/BulletItem/BulletItem.ts
 src/constructors/BulletItem/BulletItemDesign.tsx
@@ -157,3 +156,9 @@ src/constructors/InputCodeItem/InputCodeItemEvent.ts
 src/constructors/InputCodeItem/InputCodeItem.ts
 src/constructors/InputCodeItem/InputCodeItemDesign.tsx
 src/constructors/InputCodeItem/InputCodeItemInclude.ts
+src/functions/getClassTagAStatic.ts
+src/classes/CaptionInclude.ts
+src/classes/LabelInclude.ts
+src/constructors/Cell/Cell.ts
+src/constructors/Cell/CellDesign.tsx
+src/constructors/Cell/CellInclude.ts

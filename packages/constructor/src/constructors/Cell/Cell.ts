@@ -22,6 +22,7 @@ import { ProgressInclude } from '../Progress'
 import { RippleInclude } from '../Ripple'
 import { SkeletonInclude } from '../Skeleton'
 
+import type { AriaList } from '../../types/ariaTypes'
 import type { CellClassesSub } from './basicTypes'
 import type { CellComponents, CellEmits, CellSlots } from './types'
 import type { CellProps } from './props'
@@ -259,6 +260,16 @@ export class Cell extends DesignLogicAbstract<
   }
 
   /**
+   * List of ARIA attributes for the cell element.
+   *
+   * Список ARIA-атрибутов для элемента ячейки.
+   * @returns ARIA attributes object / объект ARIA-атрибутов
+   */
+  get aria(): AriaList {
+    return AriaStaticInclude.role(this.role)
+  }
+
+  /**
    * Computed HTML attributes and bindings for the main cell element.
    *
    * Вычисляемые HTML-атрибуты и привязки для главного элемента ячейки.
@@ -269,7 +280,7 @@ export class Cell extends DesignLogicAbstract<
       'data-value': this.props.value,
       'data-divider': this.props.divider ? 'active' : undefined,
       ...this.i('event').binds,
-      ...AriaStaticInclude.role(this.role)
+      ...this.aria
     }
 
     if (this.props.dynamic) {
