@@ -2,12 +2,18 @@ import { type SurfacePropsBasic, defaultsSurface } from '@dxtmisha/constructor/S
 
 export const propsValues = {
   // :values [!] System label / Системная метка
+  elevation: ['sm', 'md', 'lg'],
+  palette: ['red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black', 'white']
   // :values [!] System label / Системная метка
 }
 
 type PropsToken = {
   // :type [!] System label / Системная метка
+  primary?: boolean
+  secondary?: boolean
   blur?: boolean
+  elevation?: 'sm' | 'md' | 'lg'
+  palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white'
   // :type [!] System label / Системная метка
 }
 
@@ -23,6 +29,7 @@ export const defaults: Record<never, never> = {
   ...defaultsSurface,
   ...{
     // :default [!] System label / Системная метка
+    elevation: 'sm'
     // :default [!] System label / Системная метка
   }
 }

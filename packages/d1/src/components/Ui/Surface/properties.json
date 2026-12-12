@@ -4,13 +4,42 @@
   "border-width": "{sys.spacing.outline}",
   "border-color": "{sys.palette.outline}",
   "border-opacity": "{sys.opacity.outline}",
-  "border-radius": "{sys.rounded.lg}",
-  "box-shadow": "{sys.shadow.sm}",
   "#body": {
     "paddingX": "{layout.paddingX}",
     "paddingY": "{layout.paddingY}"
   },
+  "~primary": {
+    "color": "{sys.palette.onPrimary}",
+    "color-opacity": "{sys.opacity.primary.high}",
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.primary.high}",
+    "border-opacity": "0",
+    "_category": "style"
+  },
+  "~secondary": {
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.overlay}",
+    "palette-border": "{sys.palette.primary}",
+    "border-opacity": "{sys.opacity.outline}",
+    "_category": "style"
+  },
   "~blur": {
     "backdrop-filter": "{sys.blur.xl}"
-  }
+  },
+  "~elevation": {
+    "~sm": {
+      "box-shadow": "{sys.shadow.sm}",
+      "border-radius": "{sys.rounded.lg}"
+    },
+    "~md": {
+      "box-shadow": "{sys.shadow.md}",
+      "border-radius": "{sys.rounded.xl}"
+    },
+    "~lg": {
+      "box-shadow": "{sys.shadow.lg}",
+      "border-radius": "{sys.rounded.2xl}"
+    },
+    "_default": "sm"
+  },
+  "@@palette": "{palette}"
 }

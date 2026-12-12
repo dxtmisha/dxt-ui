@@ -216,5 +216,18 @@ describe('CellInclude', () => {
       const noSlots = new CellInclude({}, naming, components)
       expect(noSlots.is).toBe(false)
     })
+
+    it('should ignore the parent default (content) slot when computing visibility', () => {
+      const props = reactive<CellPropsInclude>({ label: 'Title' })
+      const parentSlots: CellSlotsInclude & { default: () => VNode[] } = {
+        default: () => [h('p', 'Parent body content')]
+      }
+      const include = new CellInclude(props, new DesignName('d1.surface'), undefined, undefined, parentSlots)
+
+      expect(include.is).toBe(true)
+
+      props.label = undefined
+      expect(include.is).toBe(false)
+    })
   })
 })

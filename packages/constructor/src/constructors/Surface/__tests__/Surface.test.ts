@@ -281,4 +281,95 @@ describe('Surface (integrated component)', () => {
       expect(surfaceWithHead.hasInstance('cell')).toBe(true)
     })
   })
+
+  it('should render head from slots only (no head props) while keeping the body separate', async () => {
+    const state = reactive<SurfaceProps>({ ...defaultsSurface })
+
+    const InnerSurface = defineComponent({
+      setup() {
+        const classes = computed<ConstrClasses>(() => ({ main: { 'd1-surface': true } }))
+        const design = new SurfaceDesign<SurfaceComponents, SurfaceExpose, SurfaceClasses, SurfacePropsBasic>(
+          'd1.surface',
+          state,
+          {
+            classes,
+            components: { cell: RealCellComponent }
+          }
+        )
+        return design.render()
+      }
+    })
+
+    const root = document.createElement('div')
+    document.body.appendChild(root)
+
+    const app = createApp({
+      render: () => h(InnerSurface, null, {
+        label: () => [h('strong', 'Slot Head')],
+        default: () => [h('p', { class: 'body-content' }, 'Body')]
+      })
+    })
+
+    app.mount(root)
+    cleanups.push(() => {
+      app.unmount()
+      root.remove()
+    })
+
+    await nextTick()
+
+    const surfaceEl = root.querySelector('.d1-surface')
+    const head = surfaceEl?.querySelector('.d1-surface__head')
+    expect(head).toBeTruthy()
+    expect(head?.querySelector('strong')?.textContent).toBe('Slot Head')
+
+    const body = surfaceEl?.querySelector('.d1-surface__body .body-content')
+    expect(body?.textContent).toBe('Body')
+    expect(head?.contains(body!)).toBe(false)
+  })
+
+  it('should hide the head when head props are cleared while a default body slot exists', async () => {
+    const state = reactive<SurfaceProps>({ ...defaultsSurface, label: 'Head' })
+
+    const InnerSurface = defineComponent({
+      setup() {
+        const classes = computed<ConstrClasses>(() => ({ main: { 'd1-surface': true } }))
+        const design = new SurfaceDesign<SurfaceComponents, SurfaceExpose, SurfaceClasses, SurfacePropsBasic>(
+          'd1.surface',
+          state,
+          {
+            classes,
+            components: { cell: RealCellComponent }
+          }
+        )
+        return design.render()
+      }
+    })
+
+    const root = document.createElement('div')
+    document.body.appendChild(root)
+
+    const app = createApp({
+      render: () => h(InnerSurface, null, {
+        default: () => [h('p', { class: 'body-content' }, 'Body')]
+      })
+    })
+
+    app.mount(root)
+    cleanups.push(() => {
+      app.unmount()
+      root.remove()
+    })
+
+    await nextTick()
+
+    const surfaceEl = root.querySelector('.d1-surface')
+    expect(surfaceEl?.querySelector('.d1-surface__head')).toBeTruthy()
+
+    state.label = undefined
+    await nextTick()
+
+    expect(surfaceEl?.querySelector('.d1-surface__head')).toBeNull()
+    expect(surfaceEl?.querySelector('.d1-surface__body .body-content')?.textContent).toBe('Body')
+  })
 })

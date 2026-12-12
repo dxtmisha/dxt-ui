@@ -219,6 +219,7 @@ export const CarouselItemTestLinksAndVisibility: Story = {
       return { selected }
     },
     template: `
+        
         <div class="wiki-storybook-flex-column">
           <D1CarouselItem href="#carousel-details" aria-label="Carousel details" :index="2">
             <span>Read details</span>
@@ -229,6 +230,7 @@ export const CarouselItemTestLinksAndVisibility: Story = {
           </D1CarouselItem>
           <button type="button" @click="selected = !selected">Toggle selection</button>
         </div>
+      
     `
   }),
   play: async ({ canvasElement }) => {

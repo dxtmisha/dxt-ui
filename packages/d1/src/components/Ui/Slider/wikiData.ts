@@ -6,7 +6,7 @@ import { defaults } from './props'
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'disabled', type: 'boolean' },
-  { name: 'inputAttrs', type: 'Partial<HTMLInputElement>' },
+  { name: 'inputAttrs', type: 'ConstrBind<Partial<HTMLInputElement>>' },
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'keyLabel', type: 'string' },
   { name: 'keyValue', type: 'string' },

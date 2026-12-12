@@ -22,7 +22,7 @@ const propsNames: StorybookProps = [
   { name: 'icon', type: 'IconValue<IconProps>' },
   { name: 'iconArrowDown', type: 'IconValue<IconProps>' },
   { name: 'id', type: 'string | number' },
-  { name: 'inputAttrs', type: 'Record<string, any>' },
+  { name: 'inputAttrs', type: 'ConstrBind<Record<string, any>>' },
   { name: 'inputMode', type: 'string', option: ['none', 'text', 'decimal', 'numeric', 'tel', 'search', 'email', 'url'] },
   { name: 'label', type: 'NumberOrString' },
   { name: 'labelId', type: 'string' },

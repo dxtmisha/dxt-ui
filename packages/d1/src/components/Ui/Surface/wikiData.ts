@@ -11,6 +11,7 @@ const propsNames: StorybookProps = [
   { name: 'cellAttrs', type: 'ConstrBind<CellPropsBasic>' },
   { name: 'description', type: 'string | number' },
   { name: 'descriptionId', type: 'string' },
+  { name: 'elevation', type: 'string', option: ['sm', 'md', 'lg'] },
   { name: 'icon', type: 'IconValue<IconPropsBasic>' },
   { name: 'iconAttrs', type: 'ConstrBind<IconPropsBasic>' },
   { name: 'iconDir', type: 'boolean' },
@@ -23,6 +24,9 @@ const propsNames: StorybookProps = [
   { name: 'iconTurn', type: 'boolean' },
   { name: 'label', type: 'NumberOrString' },
   { name: 'labelId', type: 'string' },
+  { name: 'palette', type: 'string', option: ['red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black', 'white'] },
+  { name: 'primary', type: 'boolean' },
+  { name: 'secondary', type: 'boolean' },
   { name: 'selected', type: 'boolean' },
   { name: 'tag', type: 'string' }
   // :propsList [!] System label / Системная метка

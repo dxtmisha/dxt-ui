@@ -156,7 +156,6 @@ export const ProgressBarTestValuesFocusAndBoundary: Story = {
     await expect(zeroMaxItem?.getAttribute('style') ?? '').not.toContain('NaN')
   }
 }
-
 export const ProgressBarTestPaletteFormatsAndClamp: Story = {
   name: 'Тест: Приоритет palette/color, объектные/строковые значения и ограничение диапазона ARIA',
   render: () => ({

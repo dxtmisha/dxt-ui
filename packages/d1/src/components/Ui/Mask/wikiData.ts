@@ -13,7 +13,7 @@ const propsNames: StorybookProps = [
   { name: 'fraction', type: 'MaskFractionItem' },
   { name: 'fullOnly', type: 'boolean' },
   { name: 'groupSave', type: 'boolean' },
-  { name: 'inputAttrs', type: 'Partial<HTMLInputElement>' },
+  { name: 'inputAttrs', type: 'ConstrBind<Partial<HTMLInputElement>>' },
   { name: 'language', type: 'string' },
   { name: 'mask', type: 'MaskList' },
   { name: 'match', type: 'MaskMatchItem' },

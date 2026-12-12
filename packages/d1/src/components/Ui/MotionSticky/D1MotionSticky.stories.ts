@@ -105,9 +105,9 @@ export const MotionSticky: Story = {
     await expect(component?.tagName).toBe('DIV')
     await expect(component).toHaveTextContent('Sticky Header')
 
-    await waitFor(() => {
-      expect(component?.dataset.sticky).toBeDefined()
-      expect(component?.dataset.stickyScroll).toBeDefined()
+    await waitFor(async () => {
+      await expect(component?.dataset.sticky).toBeDefined()
+      await expect(component?.dataset.stickyScroll).toBeDefined()
     })
   }
   // :story-main [!] System label / Системная метка
@@ -158,7 +158,7 @@ export const MotionStickyEventSticky: Story = {
           <div
             id="motion-sticky-event-scroll"
             ref="scrollContainer"
-            class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--overflowAuto wiki-storybook-item--padding"
+            class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--overflowAuto"
             style="height: 200px;"
           >
             <div style="position: relative;">
@@ -196,9 +196,9 @@ export const MotionStickyEventSticky: Story = {
       scrollBox.dispatchEvent(new Event('scroll'))
     }
 
-    await waitFor(() => {
-      expect(component?.dataset.sticky).toBe('none')
-      expect(statusCard).toHaveTextContent('Events: false')
+    await waitFor(async () => {
+      await expect(component?.dataset.sticky).toBe('none')
+      await expect(statusCard).toHaveTextContent('Events: false')
     })
 
     await step('Emit sticky(true) on scroll down', async () => {
@@ -206,9 +206,9 @@ export const MotionStickyEventSticky: Story = {
       if (isJsdom) {
         scrollBox?.dispatchEvent(new Event('scroll'))
       }
-      await waitFor(() => {
-        expect(component?.dataset.sticky).toBe('sticky')
-        expect(statusCard).toHaveTextContent('Events: false, true')
+      await waitFor(async () => {
+        await expect(component?.dataset.sticky).toBe('sticky')
+        await expect(statusCard).toHaveTextContent('Events: false, true')
       })
     })
 
@@ -217,9 +217,9 @@ export const MotionStickyEventSticky: Story = {
       if (isJsdom) {
         scrollBox?.dispatchEvent(new Event('scroll'))
       }
-      await waitFor(() => {
-        expect(component?.dataset.sticky).toBe('none')
-        expect(statusCard).toHaveTextContent('Events: false, true, false')
+      await waitFor(async () => {
+        await expect(component?.dataset.sticky).toBe('none')
+        await expect(statusCard).toHaveTextContent('Events: false, true, false')
       })
     })
   }
@@ -362,15 +362,15 @@ export const MotionStickyTestElementScroll: Story = {
     await expect(windowSticky).toBeInTheDocument()
     await expect(defaultSticky).toBeInTheDocument()
 
-    await waitFor(() => {
-      expect(selectorSticky?.dataset.sticky).toBe('none')
-      expect(selectorSticky?.dataset.stickyScroll).toBe('zero')
-      expect(elementSticky?.dataset.sticky).toBe('none')
-      expect(elementSticky?.dataset.stickyScroll).toBe('zero')
-      expect(windowSticky?.dataset.sticky).toBeDefined()
-      expect(windowSticky?.dataset.stickyScroll).toBeDefined()
-      expect(defaultSticky?.dataset.sticky).toBeDefined()
-      expect(defaultSticky?.dataset.stickyScroll).toBeDefined()
+    await waitFor(async () => {
+      await expect(selectorSticky?.dataset.sticky).toBe('none')
+      await expect(selectorSticky?.dataset.stickyScroll).toBe('zero')
+      await expect(elementSticky?.dataset.sticky).toBe('none')
+      await expect(elementSticky?.dataset.stickyScroll).toBe('zero')
+      await expect(windowSticky?.dataset.sticky).toBeDefined()
+      await expect(windowSticky?.dataset.stickyScroll).toBeDefined()
+      await expect(defaultSticky?.dataset.sticky).toBeDefined()
+      await expect(defaultSticky?.dataset.stickyScroll).toBeDefined()
     })
 
     await step('Scroll selector and HTMLElement containers down', async () => {
@@ -379,14 +379,14 @@ export const MotionStickyTestElementScroll: Story = {
         selectorBox?.dispatchEvent(new Event('scroll'))
         elementBox?.dispatchEvent(new Event('scroll'))
       }
-      await waitFor(() => {
-        expect(selectorSticky?.dataset.sticky).toBe('sticky')
-        expect(selectorSticky?.dataset.stickyScroll).toBe('active')
-        expect(selectorSticky).toHaveClass('test-selector-active')
+      await waitFor(async () => {
+        await expect(selectorSticky?.dataset.sticky).toBe('sticky')
+        await expect(selectorSticky?.dataset.stickyScroll).toBe('active')
+        await expect(selectorSticky).toHaveClass('test-selector-active')
 
-        expect(elementSticky?.dataset.sticky).toBe('sticky')
-        expect(elementSticky?.dataset.stickyScroll).toBe('active')
-        expect(elementSticky).toHaveClass('test-element-active')
+        await expect(elementSticky?.dataset.sticky).toBe('sticky')
+        await expect(elementSticky?.dataset.stickyScroll).toBe('active')
+        await expect(elementSticky).toHaveClass('test-element-active')
       })
     })
 
@@ -396,13 +396,13 @@ export const MotionStickyTestElementScroll: Story = {
         selectorBox?.dispatchEvent(new Event('scroll'))
         elementBox?.dispatchEvent(new Event('scroll'))
       }
-      await waitFor(() => {
-        expect(selectorSticky?.dataset.sticky).toBe('none')
-        expect(selectorSticky?.dataset.stickyScroll).toBe('zero')
+      await waitFor(async () => {
+        await expect(selectorSticky?.dataset.sticky).toBe('none')
+        await expect(selectorSticky?.dataset.stickyScroll).toBe('zero')
         expect(selectorSticky).not.toHaveClass('test-selector-active')
 
-        expect(elementSticky?.dataset.sticky).toBe('none')
-        expect(elementSticky?.dataset.stickyScroll).toBe('zero')
+        await expect(elementSticky?.dataset.sticky).toBe('none')
+        await expect(elementSticky?.dataset.stickyScroll).toBe('zero')
         expect(elementSticky).not.toHaveClass('test-element-active')
       })
     })
@@ -500,15 +500,15 @@ export const MotionStickyTestClassActivityAndDataset: Story = {
       scrollBox.dispatchEvent(new Event('scroll'))
     }
 
-    await waitFor(() => {
-      expect(withClassSticky?.dataset.sticky).toBe('none')
-      expect(withClassSticky?.dataset.stickyScroll).toBe('zero')
+    await waitFor(async () => {
+      await expect(withClassSticky?.dataset.sticky).toBe('none')
+      await expect(withClassSticky?.dataset.stickyScroll).toBe('zero')
       expect(withClassSticky).not.toHaveClass('test-sticky-active')
 
-      expect(withoutClassSticky?.dataset.sticky).toBe('none')
-      expect(withoutClassSticky?.dataset.stickyScroll).toBe('zero')
+      await expect(withoutClassSticky?.dataset.sticky).toBe('none')
+      await expect(withoutClassSticky?.dataset.stickyScroll).toBe('zero')
 
-      expect(statusCard).toHaveTextContent('Count: 1 | Last: false')
+      await expect(statusCard).toHaveTextContent('Count: 1 | Last: false')
     })
 
     await step('Scroll to 150 to activate first sticky element', async () => {
@@ -516,11 +516,11 @@ export const MotionStickyTestClassActivityAndDataset: Story = {
       if (isJsdom) {
         scrollBox?.dispatchEvent(new Event('scroll'))
       }
-      await waitFor(() => {
-        expect(withClassSticky?.dataset.sticky).toBe('sticky')
-        expect(withClassSticky?.dataset.stickyScroll).toBe('active')
-        expect(withClassSticky).toHaveClass('test-sticky-active')
-        expect(statusCard).toHaveTextContent('Count: 2 | Last: true')
+      await waitFor(async () => {
+        await expect(withClassSticky?.dataset.sticky).toBe('sticky')
+        await expect(withClassSticky?.dataset.stickyScroll).toBe('active')
+        await expect(withClassSticky).toHaveClass('test-sticky-active')
+        await expect(statusCard).toHaveTextContent('Count: 2 | Last: true')
       })
     })
 
@@ -529,12 +529,12 @@ export const MotionStickyTestClassActivityAndDataset: Story = {
       if (isJsdom) {
         scrollBox?.dispatchEvent(new Event('scroll'))
       }
-      await waitFor(() => {
-        expect(withClassSticky?.dataset.sticky).toBe('sticky')
-        expect(withClassSticky?.dataset.stickyScroll).toBe('active')
-        expect(withoutClassSticky?.dataset.sticky).toBe('sticky')
-        expect(withoutClassSticky?.dataset.stickyScroll).toBe('active')
-        expect(statusCard).toHaveTextContent('Count: 2 | Last: true')
+      await waitFor(async () => {
+        await expect(withClassSticky?.dataset.sticky).toBe('sticky')
+        await expect(withClassSticky?.dataset.stickyScroll).toBe('active')
+        await expect(withoutClassSticky?.dataset.sticky).toBe('sticky')
+        await expect(withoutClassSticky?.dataset.stickyScroll).toBe('active')
+        await expect(statusCard).toHaveTextContent('Count: 2 | Last: true')
       })
     })
 
@@ -543,15 +543,15 @@ export const MotionStickyTestClassActivityAndDataset: Story = {
       if (isJsdom) {
         scrollBox?.dispatchEvent(new Event('scroll'))
       }
-      await waitFor(() => {
-        expect(withClassSticky?.dataset.sticky).toBe('none')
-        expect(withClassSticky?.dataset.stickyScroll).toBe('zero')
+      await waitFor(async () => {
+        await expect(withClassSticky?.dataset.sticky).toBe('none')
+        await expect(withClassSticky?.dataset.stickyScroll).toBe('zero')
         expect(withClassSticky).not.toHaveClass('test-sticky-active')
 
-        expect(withoutClassSticky?.dataset.sticky).toBe('none')
-        expect(withoutClassSticky?.dataset.stickyScroll).toBe('zero')
+        await expect(withoutClassSticky?.dataset.sticky).toBe('none')
+        await expect(withoutClassSticky?.dataset.stickyScroll).toBe('zero')
 
-        expect(statusCard).toHaveTextContent('Count: 3 | Last: false')
+        await expect(statusCard).toHaveTextContent('Count: 3 | Last: false')
       })
     })
   }
@@ -642,11 +642,11 @@ export const MotionStickyTestTagsAndSlots: Story = {
       tagsScrollBox.dispatchEvent(new Event('scroll'))
     }
 
-    await waitFor(() => {
-      expect(defaultElement?.dataset.sticky).toBe('none')
-      expect(headerElement?.dataset.sticky).toBe('none')
-      expect(sectionElement?.dataset.sticky).toBe('none')
-      expect(asideElement?.dataset.sticky).toBe('none')
+    await waitFor(async () => {
+      await expect(defaultElement?.dataset.sticky).toBe('none')
+      await expect(headerElement?.dataset.sticky).toBe('none')
+      await expect(sectionElement?.dataset.sticky).toBe('none')
+      await expect(asideElement?.dataset.sticky).toBe('none')
     })
   }
 }

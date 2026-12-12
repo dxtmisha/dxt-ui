@@ -33,7 +33,7 @@ const propsNames: StorybookProps = [
   { name: 'iconIndeterminate', type: 'string | ConstrBind<ImageProps> | null' },
   { name: 'id', type: 'string | number' },
   { name: 'indeterminate', type: 'boolean' },
-  { name: 'inputAttrs', type: 'Record<string, any>' },
+  { name: 'inputAttrs', type: 'ConstrBind<Record<string, any>>' },
   { name: 'inputMode', type: 'string', option: ['none', 'text', 'decimal', 'numeric', 'tel', 'search', 'email', 'url'] },
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'itemCenter', type: 'boolean' },

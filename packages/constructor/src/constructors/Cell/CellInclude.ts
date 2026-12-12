@@ -135,7 +135,7 @@ export class CellInclude extends ComponentIncludeAbstract<
    * @returns visibility status / статус видимости
    */
   override get is(): boolean {
-    return CellInclude.is(this.getProps(), this.slots)
+    return CellInclude.is(this.getProps(), CellInclude.getCellSlots(this.slots))
   }
 
   /**

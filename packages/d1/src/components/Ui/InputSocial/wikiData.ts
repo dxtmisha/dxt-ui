@@ -41,7 +41,7 @@ const propsNames: StorybookProps = [
   { name: 'iconTurn', type: 'boolean' },
   { name: 'id', type: 'string | number' },
   { name: 'index', type: 'string | number' },
-  { name: 'inputAttrs', type: 'Record<string, any>' },
+  { name: 'inputAttrs', type: 'ConstrBind<Record<string, any>>' },
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'label', type: 'NumberOrString' },
   { name: 'labelId', type: 'string' },

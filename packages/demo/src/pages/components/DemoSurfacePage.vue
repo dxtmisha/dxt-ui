@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import type { SurfaceProps } from '@dxtmisha/d1'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
@@ -11,6 +12,35 @@ const headDescription = ref<string>('Manage your profile and security preference
 const isBlur = ref<boolean>(false)
 const isMounted = ref<boolean>(true)
 const showHead = ref<boolean>(true)
+
+const elevationOptions: ReadonlyArray<NonNullable<SurfaceProps['elevation']>> = ['sm', 'md', 'lg']
+
+const allPaletteOptions: ReadonlyArray<NonNullable<SurfaceProps['palette']>> = [
+  'red',
+  'orange',
+  'amber',
+  'yellow',
+  'lime',
+  'green',
+  'emerald',
+  'teal',
+  'cyan',
+  'sky',
+  'blue',
+  'indigo',
+  'violet',
+  'purple',
+  'fuchsia',
+  'pink',
+  'rose',
+  'slate',
+  'gray',
+  'zinc',
+  'neutral',
+  'stone',
+  'black',
+  'white'
+]
 </script>
 
 <template>
@@ -52,6 +82,131 @@ const showHead = ref<boolean>(true)
           <template #label><strong>Slots-Only Header</strong></template>
           <p>Body with a slots-only header.</p>
         </D1Surface>
+      </D1Group>
+
+      <D1Group label="Head State & Icon Properties">
+        <div class="demo-surface-page__stack">
+          <D1Surface
+            data-testid="surface-selected"
+            label="Selected with icon object"
+            :icon="{ icon: 'settings', iconActive: 'star' }"
+            selected
+          >
+            <p>selected + icon object (iconActive)</p>
+          </D1Surface>
+          <D1Surface
+            data-testid="surface-icon-transform"
+            label="Icon turn / dir"
+            icon="chevron_right"
+            icon-turn
+            icon-dir
+          >
+            <p>iconTurn + iconDir</p>
+          </D1Surface>
+          <D1Surface
+            data-testid="surface-icon-hide"
+            label="Icon hide"
+            icon="settings"
+            icon-hide
+          >
+            <p>iconHide</p>
+          </D1Surface>
+          <D1Surface
+            data-testid="surface-icon-palette"
+            label="Icon palette"
+            icon="settings"
+            icon-palette
+          >
+            <p>iconPalette</p>
+          </D1Surface>
+          <D1Surface
+            data-testid="surface-icon-attrs"
+            label="Icon attrs"
+            icon="settings"
+            :icon-attrs="{ 'data-surface-icon': 'marked' }"
+          >
+            <p>iconAttrs</p>
+          </D1Surface>
+          <D1Surface
+            data-testid="surface-caption-decorative"
+            label="Caption decorative"
+            caption="(decorative)"
+            caption-decorative
+          >
+            <p>captionDecorative</p>
+          </D1Surface>
+          <D1Surface
+            data-testid="surface-trailing-variants"
+            label="Trailing variants"
+            icon-trailing="chevron_right"
+            icon-trailing-turn-only
+            icon-trailing-dir-only
+            icon-trailing-palette
+          >
+            <p>iconTrailingTurnOnly + DirOnly + Palette</p>
+          </D1Surface>
+        </div>
+      </D1Group>
+
+      <D1Group label="Appearances (primary, secondary) & Blur">
+        <div class="demo-surface-page__stack">
+          <D1Surface data-testid="surface-appearance-default" label="Default" description="Base surface.">
+            <p>Default appearance</p>
+          </D1Surface>
+          <D1Surface
+            data-testid="surface-appearance-primary"
+            primary
+            label="Primary"
+            description="Emphasized surface."
+          >
+            <p>Primary appearance</p>
+          </D1Surface>
+          <D1Surface
+            data-testid="surface-appearance-secondary"
+            secondary
+            label="Secondary"
+            description="Tonal surface."
+          >
+            <p>Secondary appearance</p>
+          </D1Surface>
+          <D1Surface
+            data-testid="surface-appearance-blur"
+            blur
+            label="Blur"
+            description="Backdrop blur."
+          >
+            <p>Blur effect</p>
+          </D1Surface>
+        </div>
+      </D1Group>
+
+      <D1Group label="Elevation (sm, md, lg)">
+        <div class="demo-surface-page__stack">
+          <D1Surface
+            v-for="elevationName in elevationOptions"
+            :key="elevationName"
+            :data-testid="`surface-elevation-${elevationName}`"
+            :elevation="elevationName"
+            :label="`Elevation ${elevationName}`"
+          >
+            <p>box-shadow + border-radius per elevation</p>
+          </D1Surface>
+        </div>
+      </D1Group>
+
+      <D1Group label="Palettes (All 24 Tokens, primary appearance)">
+        <div class="demo-surface-page__stack">
+          <D1Surface
+            v-for="paletteName in allPaletteOptions"
+            :key="paletteName"
+            :data-testid="`surface-palette-${paletteName}`"
+            :palette="paletteName"
+            primary
+            :label="paletteName"
+          >
+            <p>primary + palette {{ paletteName }}</p>
+          </D1Surface>
+        </div>
       </D1Group>
 
       <D1Group label="Container Tag Variants">

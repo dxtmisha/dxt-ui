@@ -38,7 +38,7 @@ const propsNames: StorybookProps = [
   { name: 'iconUpload', type: 'string' },
   { name: 'id', type: 'string | number' },
   { name: 'imageCropAttrs', type: 'ConstrBind<ImageCropProps>' },
-  { name: 'inputAttrs', type: 'Record<string, any>' },
+  { name: 'inputAttrs', type: 'ConstrBind<Record<string, any>>' },
   { name: 'inputMode', type: 'string', option: ['none', 'text', 'decimal', 'numeric', 'tel', 'search', 'email', 'url'] },
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'label', type: 'NumberOrString' },

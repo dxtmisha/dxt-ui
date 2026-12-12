@@ -163,6 +163,6 @@ src/constructors/Cell/Cell.ts
 src/constructors/Cell/CellDesign.tsx
 src/constructors/ProgressBar/ProgressBar.ts
 src/constructors/ProgressBar/ProgressBarDesign.tsx
+src/constructors/Cell/CellInclude.ts
 src/constructors/Surface/Surface.ts
 src/constructors/Surface/SurfaceDesign.tsx
-src/constructors/Cell/CellInclude.ts

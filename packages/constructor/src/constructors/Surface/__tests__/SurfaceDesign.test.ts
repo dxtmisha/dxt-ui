@@ -126,4 +126,20 @@ describe('SurfaceDesign (isolated class)', () => {
     expect(head.querySelector('.cell-label')?.textContent).toBe('Updated')
     expect(head.getAttribute('data-dynamic')).toBe('true')
   })
+
+  it('hides the head when head props are cleared even though a default body slot exists', async () => {
+    const { container, state } = mountSurfaceDesign(
+      { label: 'Head' },
+      { default: () => [h('p', { class: 'body-content' }, 'Body')] }
+    )
+
+    const root = container.querySelector('.d1-surface') as HTMLElement
+    expect(root.querySelector('.d1-surface__head')).toBeTruthy()
+
+    state.label = undefined
+    await nextTick()
+
+    expect(root.querySelector('.d1-surface__head')).toBeNull()
+    expect(root.querySelector('.d1-surface__body .body-content')?.textContent).toBe('Body')
+  })
 })

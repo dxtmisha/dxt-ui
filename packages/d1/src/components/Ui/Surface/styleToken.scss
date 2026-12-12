@@ -13,20 +13,55 @@
   & {
     background: var(--d1-sys-background-1);
     
-    border-radius: var(--d1-sys-rounded-lg);
     border-width: var(--d1-sys-spacing-outline);
     @include ui.borderColor(#{var(--d1-sys-palette-outline)});
     @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)});
-    
-    box-shadow: var(--d1-sys-shadow-sm);
     
     &__body {
       @include ui.paddingX(#{var(--d1-layout-paddingX)});
       @include ui.paddingY(#{var(--d1-layout-paddingY)});
     }
     
+    &--primary {
+      @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
+      
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+      
+      @include ui.borderOpacity(#{0}); @include ui.borderColor('init');
+    }
+    
+    &--secondary {
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+      
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)}); @include ui.borderColor('init');
+      @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
+    }
+    
     &--blur {
       backdrop-filter: var(--d1-sys-blur-xl);
+    }
+    
+    &--elevation {
+      &--sm {
+        border-radius: var(--d1-sys-rounded-lg);
+        
+        box-shadow: var(--d1-sys-shadow-sm);
+      }
+      
+      &--md {
+        border-radius: var(--d1-sys-rounded-xl);
+        
+        box-shadow: var(--d1-sys-shadow-md);
+      }
+      
+      &--lg {
+        border-radius: var(--d1-sys-rounded-2xl);
+        
+        box-shadow: var(--d1-sys-shadow-lg);
+      }
     }
   }
   // :style [!] System label / Системная метка
