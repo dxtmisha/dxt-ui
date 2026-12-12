@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LibraryAiMcp } from '../LibraryAiMcp'
 import { LibraryAiMcpItem } from '../LibraryAiMcpItem'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 describe('LibraryAiMcp and LibraryAiMcpItem', () => {
   afterEach(() => {
@@ -12,8 +12,8 @@ describe('LibraryAiMcp and LibraryAiMcpItem', () => {
     it('checks existence and reads JSON definitions with isMcp() and make()', () => {
       const item = new LibraryAiMcpItem(['packages', 'core'])
 
-      vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-      vi.spyOn(PropertiesFile, 'readFile').mockReturnValue([
+      vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+      vi.spyOn(FileSystem, 'readFile').mockReturnValue([
         { uri: 'resource://core', name: 'Core Resources' }
       ])
 
@@ -26,7 +26,7 @@ describe('LibraryAiMcp and LibraryAiMcpItem', () => {
     it('returns undefined if mcp file does not exist or has empty data', () => {
       const item = new LibraryAiMcpItem(['packages', 'empty'])
 
-      vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
+      vi.spyOn(FileSystem, 'is').mockReturnValue(false)
       expect(item.isMcp()).toBe(false)
       expect(item.make()).toBeUndefined()
     })
@@ -38,7 +38,7 @@ describe('LibraryAiMcp and LibraryAiMcpItem', () => {
         { uri: 'resource://custom', name: 'Custom' }
       ]
       const mcp = new LibraryAiMcp(customResources)
-      vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
+      vi.spyOn(FileSystem, 'is').mockReturnValue(false)
 
       const res = mcp.getResources()
       expect(res).toEqual(customResources)
@@ -54,8 +54,8 @@ describe('LibraryAiMcp and LibraryAiMcpItem', () => {
         }
       ]
       const mcp = new LibraryAiMcp(customResources)
-      vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
-      const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'is').mockReturnValue(false)
+      const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
       mcp.make()
       expect(writeSpy).toHaveBeenCalledWith(

@@ -1,5 +1,5 @@
 import { forEach, isFilled } from '@dxtmisha/functional-basic'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { DesignTypesPromptsAbstract } from './DesignTypesPromptsAbstract'
 
 import type {
@@ -36,12 +36,12 @@ export class DesignTypesPrompts extends DesignTypesPromptsAbstract {
   getCacheList(): DesignTypesPromptCacheList {
     if (this.cacheList === undefined) {
       const cacheDir = this.getCacheDir()
-      const files = PropertiesFile.readDirRecursive(cacheDir)
+      const files = FileSystem.readDirRecursive(cacheDir)
       const list: DesignTypesPromptCacheList = []
 
       for (const file of files) {
         if (file.endsWith('.json')) {
-          const item = PropertiesFile.readFile<DesignTypesPromptCacheItem>([cacheDir, file])
+          const item = FileSystem.readFile<DesignTypesPromptCacheItem>([cacheDir, file])
 
           if (
             item
@@ -68,7 +68,7 @@ export class DesignTypesPrompts extends DesignTypesPromptsAbstract {
    */
   getListPrompts(): DesignTypesList {
     if (this.listPrompts === undefined) {
-      const files = PropertiesFile.readDirRecursive(this.promptsDir)
+      const files = FileSystem.readDirRecursive(this.promptsDir)
 
       this.listPrompts = forEach(
         files,
@@ -78,7 +78,7 @@ export class DesignTypesPrompts extends DesignTypesPromptsAbstract {
           }
 
           const path = `${this.promptsDir}/${file}`
-          const content = PropertiesFile.readFileOnly(path)
+          const content = FileSystem.readFileOnly(path)
 
           if (content) {
             return {
@@ -159,7 +159,7 @@ export class DesignTypesPrompts extends DesignTypesPromptsAbstract {
    * @returns cache directory path / путь к директории кэша
    */
   protected getCacheDir(): string {
-    return PropertiesFile.joinPath([UI_DIR_AI_TYPES_LIST, UI_DIR_RESOURCES])
+    return FileSystem.joinPath([UI_DIR_AI_TYPES_LIST, UI_DIR_RESOURCES])
   }
 
   /**
@@ -174,7 +174,7 @@ export class DesignTypesPrompts extends DesignTypesPromptsAbstract {
       .replace(new RegExp(`^${this.promptsDir}/`), '')
       .replace(/\.[^/.]+$/, '.json')
 
-    return PropertiesFile.joinPath([
+    return FileSystem.joinPath([
       this.getCacheDir(),
       relativePath
     ])
@@ -213,7 +213,7 @@ export class DesignTypesPrompts extends DesignTypesPromptsAbstract {
    * @param item prompt cache item to save / элемент кэша промпта для сохранения
    */
   protected saveCacheItem(item: DesignTypesPromptCacheItem): void {
-    PropertiesFile.writeByPath(
+    FileSystem.writeByPath(
       this.getCachePath(item.path),
       item
     )

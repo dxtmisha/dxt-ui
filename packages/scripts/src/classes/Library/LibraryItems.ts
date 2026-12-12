@@ -3,7 +3,7 @@
 import { toCamelCaseFirst, toKebabCase } from '@dxtmisha/functional-basic'
 
 import { PropertiesConfig } from '../Properties/PropertiesConfig'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 import type { LibraryData, LibraryAll } from '../../types/libraryTypes'
 
@@ -94,7 +94,7 @@ export class LibraryItems {
           ''
         ]
 
-    PropertiesFile.write(
+    FileSystem.write(
       UI_DIRS_LIBRARY,
       name,
       file.join('\n'),
@@ -110,11 +110,11 @@ export class LibraryItems {
    */
   protected getComponents(): LibraryData[] {
     const list: LibraryData[] = []
-    const dirs = PropertiesFile.readDir(this.getComponentsPath())
+    const dirs = FileSystem.readDir(this.getComponentsPath())
     const design = PropertiesConfig.getDesignName()
 
     dirs.forEach((dir) => {
-      if (PropertiesFile.isDir(dir)) {
+      if (FileSystem.isDir(dir)) {
         const name = toKebabCase(dir).trim()
 
         list.push({

@@ -1,4 +1,4 @@
-import { executeFunction, Geo, isObjectNotArray } from '@dxtmisha/functional'
+import { executeFunction, Geo, isObjectNotArray } from '@dxtmisha/functional-basic'
 
 import type {
   StorybookComponentsDescriptionItem,

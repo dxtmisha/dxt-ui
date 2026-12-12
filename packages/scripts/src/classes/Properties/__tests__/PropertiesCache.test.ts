@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PropertiesCache } from '../PropertiesCache'
-import { PropertiesFile } from '../PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 describe('PropertiesCache', () => {
   afterEach(() => {
@@ -9,8 +9,8 @@ describe('PropertiesCache', () => {
   })
 
   it('computes and caches values with callback on cache miss', () => {
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
-    vi.spyOn(PropertiesFile, 'write').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'is').mockReturnValue(false)
+    vi.spyOn(FileSystem, 'write').mockImplementation(() => {})
 
     const generator = vi.fn().mockReturnValue({ tokens: 42 })
     const result1 = PropertiesCache.get(['test'], 'tokens', generator)
@@ -20,8 +20,8 @@ describe('PropertiesCache', () => {
   })
 
   it('reads and tracks files with PropertiesCache.read', () => {
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({ key: 'val' })
+    vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue({ key: 'val' })
 
     const data = PropertiesCache.read('config.json')
     expect(data).toEqual({ key: 'val' })

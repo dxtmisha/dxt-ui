@@ -45,6 +45,8 @@
     "postinstall": "npm run prompt"
   },
   "files": [
+    "packages/config/dist",
+    "packages/config/package.json",
     "packages/cms-nitro/dist",
     "packages/cms-nitro/package.json",
     "packages/cms-api/dist",
@@ -64,6 +66,10 @@
     "LICENSE"
   ],
   "exports": {
+    "./config": {
+      "import": "./dist/config.js",
+      "types": "./dist/config.d.ts"
+    },
     "./cms-nitro": {
       "import": "./dist/cms-nitro.js",
       "types": "./dist/cms-nitro.d.ts"
@@ -165,6 +171,7 @@
     "@microsoft/api-extractor": "^7.60.2"
   },
   "dependencies": {
+    "@dxtmisha/config": "workspace:*",
     "@dxtmisha/cms": "workspace:*",
     "@dxtmisha/cms-api": "workspace:*",
     "@dxtmisha/cms-nitro": "workspace:*",

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { WikiDataItem } from '@dxtmisha/wiki'
-import { PropertiesFile, type PropertiesFilePath } from '../../Properties/PropertiesFile'
+import { FileSystem, type FileSystemPath } from '@dxtmisha/config'
 import { DesignWikiStormItem } from '../DesignWikiStormItem'
 import type { LibraryData } from '../../../types/libraryTypes'
 
@@ -100,12 +100,12 @@ export const defaults = {
 }
 `
 
-    vi.spyOn(PropertiesFile, 'is').mockImplementation((path: PropertiesFilePath) => {
+    vi.spyOn(FileSystem, 'is').mockImplementation((path: FileSystemPath) => {
       const pathString = Array.isArray(path) ? path.join('/') : String(path)
       return pathString.includes('wikiData.ts') || pathString.includes('props.ts')
     })
 
-    vi.spyOn(PropertiesFile, 'readFileOnly').mockImplementation(<R = string>(path: PropertiesFilePath): R | undefined => {
+    vi.spyOn(FileSystem, 'readFileOnly').mockImplementation(<R = string>(path: FileSystemPath): R | undefined => {
       const pathString = Array.isArray(path) ? path.join('/') : String(path)
       if (pathString.includes('wikiData.ts')) {
         return mockWikiDataContent as R
@@ -160,12 +160,12 @@ export const wikiStyle = {
 }
 `
 
-    vi.spyOn(PropertiesFile, 'is').mockImplementation((path: PropertiesFilePath) => {
+    vi.spyOn(FileSystem, 'is').mockImplementation((path: FileSystemPath) => {
       const pathString = Array.isArray(path) ? path.join('/') : String(path)
       return pathString.includes('wiki')
     })
 
-    vi.spyOn(PropertiesFile, 'readDirRecursive').mockImplementation((path: PropertiesFilePath) => {
+    vi.spyOn(FileSystem, 'readDirRecursive').mockImplementation((path: FileSystemPath) => {
       const pathString = Array.isArray(path) ? path.join('/') : String(path)
       if (pathString.includes('wiki')) {
         return ['wikiStyle.ts']
@@ -173,7 +173,7 @@ export const wikiStyle = {
       return []
     })
 
-    vi.spyOn(PropertiesFile, 'readFileOnly').mockImplementation(<R = string>(path: PropertiesFilePath): R | undefined => {
+    vi.spyOn(FileSystem, 'readFileOnly').mockImplementation(<R = string>(path: FileSystemPath): R | undefined => {
       const pathString = Array.isArray(path) ? path.join('/') : String(path)
       if (pathString.includes('wikiStyle.ts')) {
         return mockWikiStyleContent as R

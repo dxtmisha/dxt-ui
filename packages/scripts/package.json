@@ -98,13 +98,12 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "@dxtmisha/functional": ">=2.7.1",
+    "@dxtmisha/config": ">=0.0.0",
     "@dxtmisha/functional-basic": ">=2.5.0",
     "@dxtmisha/media": ">=1.2.0",
     "sass": ">=1.108.2",
     "typescript": ">=6.0.3",
-    "vite-node": ">=6.0.0",
-    "vue": ">=3.5.47"
+    "vite-node": ">=6.0.0"
   },
   "devDependencies": {
     "puppeteer": ">=26.0.0"

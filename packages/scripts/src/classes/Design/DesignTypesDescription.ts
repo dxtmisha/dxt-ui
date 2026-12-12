@@ -1,6 +1,6 @@
 import { isFilled } from '@dxtmisha/functional-basic'
 
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { DesignTypesAi } from './DesignTypesAi'
 import type { DesignTypesMakeAbstract } from './DesignTypesMakeAbstract'
 import type { DesignTypesPromptsAbstract } from './DesignTypesPromptsAbstract'
@@ -39,7 +39,7 @@ export class DesignTypesDescription {
    * @returns true if description file exists / true, если файл описания существует
    */
   is(): boolean {
-    return PropertiesFile.is(UI_FILE_AI_DESCRIPTION)
+    return FileSystem.is(UI_FILE_AI_DESCRIPTION)
   }
 
   /**
@@ -79,7 +79,7 @@ export class DesignTypesDescription {
    * @param content content to save / контент для сохранения
    */
   protected saveDescription(content: string): void {
-    PropertiesFile.writeByPath(
+    FileSystem.writeByPath(
       UI_FILE_AI_DESCRIPTION,
       content
     )

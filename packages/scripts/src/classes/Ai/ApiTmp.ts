@@ -1,4 +1,4 @@
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 /** Temporary directory path for prompt files / Путь к временной директории для файлов промптов */
 const TEMPORARY_DIR = './ai-tmp'
@@ -40,7 +40,7 @@ export class ApiTmp {
     const name = this.getFileName()
 
     this.createdFiles.push(name)
-    PropertiesFile.writeByPath(name, content.trim())
+    FileSystem.writeByPath(name, content.trim())
 
     return `Please read the following file as it contains the prompt instructions: @${name}`
   }
@@ -52,7 +52,7 @@ export class ApiTmp {
    */
   removeFile(): void {
     for (const name of this.createdFiles) {
-      PropertiesFile.removeFile(name)
+      FileSystem.removeFile(name)
     }
 
     this.createdFiles.length = 0

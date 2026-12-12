@@ -3,7 +3,7 @@ import ts from 'typescript'
 import { isFilled, toArray } from '@dxtmisha/functional-basic'
 
 import { PropertiesConfig } from '../Properties/PropertiesConfig'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { DesignTypesBuildAbstract } from './DesignTypesBuildAbstract'
 
 /**
@@ -34,7 +34,7 @@ export class DesignTypesBuild extends DesignTypesBuildAbstract {
    * @returns true if temporary directory exists / true, если временная директория существует
    */
   is(): boolean {
-    return PropertiesFile.is(this.getTemporaryDirectory())
+    return FileSystem.is(this.getTemporaryDirectory())
   }
 
   /**
@@ -54,11 +54,11 @@ export class DesignTypesBuild extends DesignTypesBuildAbstract {
     for (const directory of paths) {
       const sourceDirectory = this.resolveDirectory(directory)
 
-      if (PropertiesFile.is(sourceDirectory)) {
-        const files = PropertiesFile.readDirRecursive(sourceDirectory)
+      if (FileSystem.is(sourceDirectory)) {
+        const files = FileSystem.readDirRecursive(sourceDirectory)
 
         for (const file of files) {
-          const fullPath = PropertiesFile.joinPath([sourceDirectory, file])
+          const fullPath = FileSystem.joinPath([sourceDirectory, file])
 
           if (file.endsWith('.vue') && this.isAllowed(fullPath)) {
             return true
@@ -97,8 +97,8 @@ export class DesignTypesBuild extends DesignTypesBuildAbstract {
   clean(): this {
     const temporaryDirectory = this.getTemporaryDirectory()
 
-    if (PropertiesFile.is(temporaryDirectory)) {
-      PropertiesFile.removeDir(temporaryDirectory)
+    if (FileSystem.is(temporaryDirectory)) {
+      FileSystem.removeDir(temporaryDirectory)
     }
 
     return this
@@ -275,11 +275,11 @@ export class DesignTypesBuild extends DesignTypesBuildAbstract {
    * @returns configuration file name or undefined / имя файла конфигурации или undefined
    */
   protected getTsConfigName(): string | undefined {
-    if (PropertiesFile.is('tsconfig.app.json')) {
+    if (FileSystem.is('tsconfig.app.json')) {
       return 'tsconfig.app.json'
     }
 
-    if (PropertiesFile.is('tsconfig.json')) {
+    if (FileSystem.is('tsconfig.json')) {
       return 'tsconfig.json'
     }
 
@@ -297,7 +297,7 @@ export class DesignTypesBuild extends DesignTypesBuildAbstract {
       return this.configuration
     }
 
-    const root = PropertiesFile.getRoot()
+    const root = FileSystem.getRoot()
     const configName = this.getTsConfigName()
 
     if (configName) {
@@ -310,7 +310,7 @@ export class DesignTypesBuild extends DesignTypesBuildAbstract {
           this.configuration = ts.parseJsonConfigFileContent(
             configFile.config,
             ts.sys,
-            PropertiesFile.getPathDir(configPath),
+            FileSystem.getPathDir(configPath),
             undefined,
             configPath,
             undefined,
@@ -348,11 +348,11 @@ export class DesignTypesBuild extends DesignTypesBuildAbstract {
     for (const directory of paths) {
       const sourceDirectory = this.resolveDirectory(directory)
 
-      if (PropertiesFile.is(sourceDirectory)) {
-        const files = PropertiesFile.readDirRecursive(sourceDirectory)
+      if (FileSystem.is(sourceDirectory)) {
+        const files = FileSystem.readDirRecursive(sourceDirectory)
 
         for (const file of files) {
-          const fullPath = PropertiesFile.joinPath([sourceDirectory, file])
+          const fullPath = FileSystem.joinPath([sourceDirectory, file])
 
           if (this.isAllowed(fullPath)) {
             result.push(fullPath)
@@ -377,7 +377,7 @@ export class DesignTypesBuild extends DesignTypesBuildAbstract {
 
     if (sourceFiles.length > 0) {
       const rootDir = parsedConfiguration?.options?.rootDir
-        ?? (PropertiesFile.is('src') ? 'src' : undefined)
+        ?? (FileSystem.is('src') ? 'src' : undefined)
 
       const compilerOptions: ts.CompilerOptions = {
         ...(parsedConfiguration?.options ?? {}),
@@ -413,7 +413,7 @@ export class DesignTypesBuild extends DesignTypesBuildAbstract {
 
       try {
         execSync(command, {
-          cwd: PropertiesFile.getRoot(),
+          cwd: FileSystem.getRoot(),
           stdio: 'pipe'
         })
       } catch (error) {
@@ -437,12 +437,12 @@ export class DesignTypesBuild extends DesignTypesBuildAbstract {
   protected cleanExcess(): this {
     const temporaryDirectory = this.getTemporaryDirectory()
 
-    if (PropertiesFile.is(temporaryDirectory)) {
-      const files = PropertiesFile.readDirRecursive(temporaryDirectory)
+    if (FileSystem.is(temporaryDirectory)) {
+      const files = FileSystem.readDirRecursive(temporaryDirectory)
 
       for (const file of files) {
         if (!this.isAllowedDeclaration(file)) {
-          PropertiesFile.removeFile([temporaryDirectory, file])
+          FileSystem.removeFile([temporaryDirectory, file])
         }
       }
     }
@@ -460,16 +460,16 @@ export class DesignTypesBuild extends DesignTypesBuildAbstract {
   protected resolveDirectory(directory: string): string {
     const cleanDir = directory.replace(/^[./\\]+/, '').replace(/[/\\]+$/, '')
 
-    if (PropertiesFile.is(cleanDir)) {
+    if (FileSystem.is(cleanDir)) {
       return cleanDir
     }
 
-    const srcDir = PropertiesFile.joinPath(['src', cleanDir])
+    const srcDir = FileSystem.joinPath(['src', cleanDir])
 
-    if (PropertiesFile.is(srcDir)) {
+    if (FileSystem.is(srcDir)) {
       return srcDir
     }
 
-    return PropertiesFile.joinPath(cleanDir)
+    return FileSystem.joinPath(cleanDir)
   }
 }

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LibraryList } from '../LibraryList'
 import { LibraryItems } from '../LibraryItems'
 import { PropertiesConfig } from '../../Properties/PropertiesConfig'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 class TestLibraryList extends LibraryList {
   public testGetDesigns() {
@@ -61,7 +61,7 @@ describe('LibraryList', () => {
   it('extracts CSS variables and creates vars regular expression', () => {
     vi.spyOn(PropertiesConfig, 'getDesignName').mockReturnValue('dxt')
     vi.spyOn(PropertiesConfig, 'getProjectName').mockReturnValue('ui')
-    vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue(`
+    vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue(`
       :root {
         --dxt-button-color: #fff;
         --dxt-badge-bg: #000;

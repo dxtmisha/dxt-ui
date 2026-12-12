@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ComponentCreator } from '../ComponentCreator'
 import { ComponentItem } from '../ComponentItem'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 class TestComponentCreator extends ComponentCreator {
   public testGetDirs() {
@@ -15,12 +15,12 @@ describe('ComponentCreator', () => {
   })
 
   it('collects only empty component directories in getDirs()', () => {
-    vi.spyOn(PropertiesFile, 'readDirOnlyRecursive').mockReturnValue([
+    vi.spyOn(FileSystem, 'readDirOnlyRecursive').mockReturnValue([
       'src/components/C1',
       'src/components/C2'
     ])
 
-    vi.spyOn(PropertiesFile, 'readDir').mockImplementation((paths: any) => {
+    vi.spyOn(FileSystem, 'readDir').mockImplementation((paths: any) => {
       const pathStr = Array.isArray(paths) ? paths.join('/') : paths
       if (pathStr.includes('C1')) {
         return [] // empty
@@ -35,10 +35,10 @@ describe('ComponentCreator', () => {
   })
 
   it('scaffolds component templates for discovered empty directories', () => {
-    vi.spyOn(PropertiesFile, 'readDirOnlyRecursive').mockReturnValue([
+    vi.spyOn(FileSystem, 'readDirOnlyRecursive').mockReturnValue([
       'src/components/Button'
     ])
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue([])
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue([])
     const makeSpy = vi.spyOn(ComponentItem.prototype, 'make').mockImplementation(() => {})
 
     const creator = new ComponentCreator()
@@ -48,10 +48,10 @@ describe('ComponentCreator', () => {
   })
 
   it('passes isLibrary parameter to ComponentItem', () => {
-    vi.spyOn(PropertiesFile, 'readDirOnlyRecursive').mockReturnValue([
+    vi.spyOn(FileSystem, 'readDirOnlyRecursive').mockReturnValue([
       'src/components/Button'
     ])
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue([])
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue([])
     const makeSpy = vi.spyOn(ComponentItem.prototype, 'make').mockImplementation(() => {})
 
     const creator = new ComponentCreator(true)

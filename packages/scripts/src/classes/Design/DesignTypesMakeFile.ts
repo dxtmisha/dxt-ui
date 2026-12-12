@@ -1,7 +1,7 @@
 import { forEach, isFilled } from '@dxtmisha/functional-basic'
 import { getPackageJson } from '../../functions/getPackageJson'
 import { PropertiesConfig } from '../Properties/PropertiesConfig'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import type { DesignTypesAi } from './DesignTypesAi'
 
 import type { DesignTypesItem, DesignTypesList } from '../../types/designTypes'
@@ -97,7 +97,7 @@ export class DesignTypesMakeFile {
    */
   getListAi(files: DesignTypesList): DesignTypesList {
     return forEach(files, (item) => {
-      const raw = PropertiesFile.readFileOnly([UI_DIR_AI_TYPES_LIST, item.path])
+      const raw = FileSystem.readFileOnly([UI_DIR_AI_TYPES_LIST, item.path])
       const content = raw ? raw.replace(/^\/\/ md5:[^\n]*\n?/, '') : item.content
 
       return {
@@ -137,7 +137,7 @@ export class DesignTypesMakeFile {
    * @returns file content or undefined / содержимое файла или undefined
    */
   readFile(path: string, directory: string = this.getTemporaryDirectory()): string | undefined {
-    return PropertiesFile.readFileOnly(this.getPath(path, directory))
+    return FileSystem.readFileOnly(this.getPath(path, directory))
   }
 
   /**
@@ -156,7 +156,7 @@ export class DesignTypesMakeFile {
         ? trimmed
         : `\`\`\`typescript\n${trimmed}\n\`\`\``
 
-      PropertiesFile.writeByPath(
+      FileSystem.writeByPath(
         UI_FILE_AI_TYPES,
         [
           `All these methods are in the ${packageJson.name}${versionStr} library.`,
@@ -175,7 +175,7 @@ export class DesignTypesMakeFile {
    * @param isProcessed flag indicating if file is AI-processed / флаг, указывающий, обработан ли файл ИИ
    */
   saveFile(item: DesignTypesItem, isProcessed: boolean = false): void {
-    PropertiesFile.writeByPath(
+    FileSystem.writeByPath(
       [UI_DIR_AI_TYPES_LIST, item.path],
       `${this.getMd5Header(item.md5, isProcessed)}\n${item.content}`
     )
@@ -195,7 +195,7 @@ export class DesignTypesMakeFile {
       files,
       (item) => {
         const targetPath = [UI_DIR_AI_TYPES_LIST, item.path]
-        const oldContent = PropertiesFile.readFileOnly(targetPath)
+        const oldContent = FileSystem.readFileOnly(targetPath)
 
         if (
           !isFilled(oldContent)
@@ -239,7 +239,7 @@ export class DesignTypesMakeFile {
    * @returns array of relative file paths / массив относительных путей к файлам
    */
   protected getList(directory: string = this.getTemporaryDirectory()): string[] {
-    return PropertiesFile.is(directory) ? PropertiesFile.readDirRecursive(directory) : []
+    return FileSystem.is(directory) ? FileSystem.readDirRecursive(directory) : []
   }
 
   /**
@@ -293,16 +293,16 @@ export class DesignTypesMakeFile {
    */
   protected getSourceContent(filePath: string): string | undefined {
     let srcPath = filePath.replace(/\.d\.ts$/, '.ts')
-    let content = PropertiesFile.readFileOnly(['src', srcPath])
+    let content = FileSystem.readFileOnly(['src', srcPath])
 
     if (!isFilled(content)) {
       srcPath = filePath.replace(/\.d\.ts$/, '.vue')
-      content = PropertiesFile.readFileOnly(['src', srcPath])
+      content = FileSystem.readFileOnly(['src', srcPath])
     }
 
     if (!isFilled(content)) {
       srcPath = filePath.replace(/\.d\.ts$/, '.tsx')
-      content = PropertiesFile.readFileOnly(['src', srcPath])
+      content = FileSystem.readFileOnly(['src', srcPath])
     }
 
     return content

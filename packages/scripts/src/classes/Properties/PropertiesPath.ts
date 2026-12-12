@@ -4,7 +4,7 @@ import { replaceRecursive, toKebabCase } from '@dxtmisha/functional-basic'
 
 import { PropertiesConfig } from './PropertiesConfig'
 import { PropertiesTool } from './PropertiesTool'
-import { PropertiesFile } from './PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PropertiesCache } from './PropertiesCache'
 
 import {
@@ -170,7 +170,7 @@ export class PropertiesPath {
       return undefined
     }
 
-    return [PropertiesFile.getRoot(), ...UI_DIRS_TOKENS]
+    return [FileSystem.getRoot(), ...UI_DIRS_TOKENS]
   }
 
   /**
@@ -185,7 +185,7 @@ export class PropertiesPath {
     }
 
     return [
-      PropertiesFile.getRoot(),
+      FileSystem.getRoot(),
       ...UI_DIRS_COMPONENTS,
       PropertiesConfig.getProjectName()
     ]

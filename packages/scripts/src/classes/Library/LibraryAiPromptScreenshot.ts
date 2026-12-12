@@ -1,5 +1,5 @@
 import { isArray, isFilled } from '@dxtmisha/functional-basic'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 import type { DesignScreenshotList } from '../../types/screenshotTypes'
 
@@ -43,7 +43,7 @@ export class LibraryAiPromptScreenshot {
    * @returns true if screenshot directory exists / true, если директория скриншотов существует
    */
   isScreenshot(): boolean {
-    return PropertiesFile.is(this.getPath(UI_DIR_AI_PROMPT_SCREENSHOT))
+    return FileSystem.is(this.getPath(UI_DIR_AI_PROMPT_SCREENSHOT))
   }
 
   /**
@@ -130,8 +130,8 @@ ${lines.join('\n')}
       const map = new Map<string, string>()
       const jsonPath = this.getScreenshotPath(UI_FILE_AI_PROMPT_SCREENSHOT_JSON)
 
-      if (PropertiesFile.is(jsonPath)) {
-        const data = PropertiesFile.readFile<DesignScreenshotList>(jsonPath)
+      if (FileSystem.is(jsonPath)) {
+        const data = FileSystem.readFile<DesignScreenshotList>(jsonPath)
 
         if (isArray(data)) {
           data.forEach((item) => {
@@ -187,7 +187,7 @@ ${lines.join('\n')}
    */
   protected getScreenshotList(): string[] | undefined {
     if (this.isScreenshot()) {
-      return PropertiesFile.readDir(this.getPath(UI_DIR_AI_PROMPT_SCREENSHOT))
+      return FileSystem.readDir(this.getPath(UI_DIR_AI_PROMPT_SCREENSHOT))
     }
 
     return undefined
@@ -298,9 +298,9 @@ ${lines.join('\n')}
         sourceFileName !== targetFileName
         && sourceFileName.endsWith('.gz')
       ) {
-        PropertiesFile.copyGunzip(targetPath, sourcePath)
+        FileSystem.copyGunzip(targetPath, sourcePath)
       } else {
-        PropertiesFile.copy(targetPath, sourcePath)
+        FileSystem.copy(targetPath, sourcePath)
       }
     } catch (error) {
       console.warn(`LibraryAiPromptScreenshot: failed to copy ${sourceFileName} to ${targetPath.join('/')}`, error)

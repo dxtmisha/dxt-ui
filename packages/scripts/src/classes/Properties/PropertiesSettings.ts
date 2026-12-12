@@ -4,7 +4,7 @@ import { isFilled, replaceRecursive, toKebabCase } from '@dxtmisha/functional-ba
 import { getConstructorProperties } from '../../functions/getConstructorProperties'
 
 import { PropertiesConfig } from './PropertiesConfig'
-import { PropertiesFile } from './PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PropertiesPath } from './PropertiesPath'
 import { PropertiesStandard } from './PropertiesStandard'
 import { PropertiesTool } from './PropertiesTool'
@@ -60,7 +60,7 @@ export class PropertiesSettings {
       paths = [...UI_DIRS_CONSTRUCTOR]
     }
 
-    PropertiesFile.readDir(paths).forEach(dir => list.push(dir))
+    FileSystem.readDir(paths).forEach(dir => list.push(dir))
 
     return list
   }
@@ -79,7 +79,7 @@ export class PropertiesSettings {
       let data: PropertyList = {}
 
       if (path) {
-        PropertiesFile.readDir(path).forEach((dir) => {
+        FileSystem.readDir(path).forEach((dir) => {
           const properties = PropertiesTool.readFile(design, [...path, dir])
 
           if (isFilled(properties)) {

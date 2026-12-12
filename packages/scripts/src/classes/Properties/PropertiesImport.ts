@@ -3,9 +3,9 @@
 import { forEach, isFilled, isObjectNotArray, replaceRecursive } from '@dxtmisha/functional-basic'
 
 import {
-  PropertiesFile,
-  type PropertiesFilePath
-} from './PropertiesFile'
+  FileSystem,
+  type FileSystemPath
+} from '@dxtmisha/config'
 import { PropertiesCache } from './PropertiesCache'
 import { PropertiesTypes } from './PropertiesTypes'
 
@@ -70,7 +70,7 @@ export class PropertiesImport {
 
           data = replaceRecursive(data, this.to(
             PropertiesStandard.to(read),
-            [PropertiesFile.getPathDir(path)]
+            [FileSystem.getPathDir(path)]
           ))
         }
       } else if (isObjectNotArray(item.value)) {
@@ -124,8 +124,8 @@ export class PropertiesImport {
    * Читает файл или всю директорию.
    * @param path path to file/ путь к файлу
    */
-  private read(path: PropertiesFilePath): PropertyListOrData | undefined {
-    if (PropertiesFile.isDir(path)) {
+  private read(path: FileSystemPath): PropertyListOrData | undefined {
+    if (FileSystem.isDir(path)) {
       return this.readByDir(path)
     }
 
@@ -164,13 +164,13 @@ export class PropertiesImport {
    * Читает директорию.
    * @param path path to file/ путь к файлу
    */
-  private readByDir(path: PropertiesFilePath): PropertyListOrData {
-    const files = PropertiesFile.readDir(path)
+  private readByDir(path: FileSystemPath): PropertyListOrData {
+    const files = FileSystem.readDir(path)
     const data: PropertyListOrData = {}
 
     files?.sort()
     files?.forEach((file) => {
-      const parse = PropertiesFile.parse(file)
+      const parse = FileSystem.parse(file)
 
       if (parse.ext === '.json') {
         data[parse.name] = PropertiesCache.read<PropertyListOrData>([...path, file]) ?? {}

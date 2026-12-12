@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PropertiesConfig } from '../PropertiesConfig'
-import { PropertiesFile } from '../PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 class TestPropertiesConfig extends PropertiesConfig {
   static testGetLocalPath(path: string): string
@@ -111,7 +111,7 @@ describe('PropertiesConfig', () => {
 
   describe('getExtends with local override', () => {
     it('merges base and local configs with priority to local', () => {
-      vi.spyOn(PropertiesFile, 'readFile').mockImplementation((path: any) => {
+      vi.spyOn(FileSystem, 'readFile').mockImplementation((path: any) => {
         const pathString = Array.isArray(path) ? path.join('/') : path
         if (pathString.includes('design.config.local.json')) {
           return {
@@ -139,7 +139,7 @@ describe('PropertiesConfig', () => {
     })
 
     it('recursively merges parent extends and applies local overrides', () => {
-      vi.spyOn(PropertiesFile, 'readFile').mockImplementation((path: any) => {
+      vi.spyOn(FileSystem, 'readFile').mockImplementation((path: any) => {
         const pathString = Array.isArray(path) ? path.join('/') : path
 
         if (pathString.includes('parent.config.local.json')) {

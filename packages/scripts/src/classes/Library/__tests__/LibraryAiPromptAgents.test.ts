@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LibraryAiPromptAgents } from '../LibraryAiPromptAgents'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 class TestLibraryAiPromptAgents extends LibraryAiPromptAgents {
   constructor(
@@ -58,8 +58,8 @@ describe('LibraryAiPromptAgents', () => {
   })
 
   it('creates new AGENTS.md if it does not exist', () => {
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
-    const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'is').mockReturnValue(false)
+    const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
     const agents = new TestLibraryAiPromptAgents('AGENTS.md', 'prompt instructions')
     agents.make()
@@ -78,9 +78,9 @@ describe('LibraryAiPromptAgents', () => {
     const md5 = agents.getMd5()
     const existing = `# AI Agent Rules\n\n<!-- START:ai-prompt md5:${md5} -->\n${content}\n<!-- END:ai-prompt -->\n`
 
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-    vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue(existing)
-    const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue(existing)
+    const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
     agents.make()
     expect(writeSpy).not.toHaveBeenCalled()
@@ -96,9 +96,9 @@ describe('LibraryAiPromptAgents', () => {
 
     const existing = `# Header\n\n## Custom User Rules\n- Custom Rule 1\n\n<!-- START:ai-prompt md5:${oldMd5} -->\n${oldContent}\n<!-- END:ai-prompt -->\n\n## Footer Rules\n- Footer Rule 1\n`
 
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-    vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue(existing)
-    const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue(existing)
+    const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
     newAgents.make()
     expect(writeSpy).toHaveBeenCalledTimes(1)
@@ -115,9 +115,9 @@ describe('LibraryAiPromptAgents', () => {
     const agents = new TestLibraryAiPromptAgents('AGENTS.md', 'new instructions')
     const existing = `# Custom Project Rules\n\n- Rule A\n- Rule B\n`
 
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-    vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue(existing)
-    const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue(existing)
+    const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
     agents.make()
     expect(writeSpy).toHaveBeenCalledTimes(1)

@@ -4,7 +4,7 @@ import { toCamelCaseFirst, toKebabCase } from '@dxtmisha/functional-basic'
 import { getPackageJson } from '../../functions/getPackageJson'
 
 import { PropertiesConfig } from '../Properties/PropertiesConfig'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PropertiesCache } from '../Properties/PropertiesCache'
 import { DesignComponent } from './DesignComponent'
 import { LibraryItems } from '../Library/LibraryItems'
@@ -140,7 +140,7 @@ export class DesignUi {
         '**/*.scss'
       ]
 
-      PropertiesFile.writeByPath(UI_FILE_PACKAGE, packageJson)
+      FileSystem.writeByPath(UI_FILE_PACKAGE, packageJson)
     }
 
     return this
@@ -155,7 +155,7 @@ export class DesignUi {
   protected makeUiProperties(): this {
     const projectName = toCamelCaseFirst(PropertiesConfig.getProjectName())
 
-    PropertiesFile.writeByPath(
+    FileSystem.writeByPath(
       UI_FILE_STYLE_PROPERTIES,
       `@forward "./src/styles/${projectName}/style.scss";`
     )

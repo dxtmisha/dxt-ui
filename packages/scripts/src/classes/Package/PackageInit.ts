@@ -1,4 +1,4 @@
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PackageInitItem } from './PackageItem'
 
 import { UI_DIR_PACKAGES } from '../../config'
@@ -45,9 +45,9 @@ export class PackageInit {
    * @returns array of empty package directory names / массив имен пустых директорий пакетов
    */
   protected getDirs(): string[] {
-    return PropertiesFile.readDir(this.dir)
+    return FileSystem.readDir(this.dir)
       .filter(
-        path => PropertiesFile.readDir([this.dir, path]).length === 0
+        path => FileSystem.readDir([this.dir, path]).length === 0
       )
   }
 }

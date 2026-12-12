@@ -2,7 +2,7 @@
 
 import { toCamelCase, toCamelCaseFirst } from '@dxtmisha/functional-basic'
 
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 import { DesignCommand } from './DesignCommand'
 import { constructorTemplates } from '../../media/templates/constructorTemplates'
@@ -57,7 +57,7 @@ export class DesignConstructor extends DesignCommand {
     super(command, options)
 
     this.dir = [
-      PropertiesFile.getRoot(),
+      FileSystem.getRoot(),
       UI_DIR_IN,
       this.mark,
       this.getStructure().getComponentNameFirst()
@@ -237,7 +237,7 @@ export class DesignConstructor extends DesignCommand {
   protected makeLibrary(): this {
     const name = toCamelCase(this.getCommand())
 
-    PropertiesFile.writeByPath(
+    FileSystem.writeByPath(
       [...UI_DIRS_LIBRARY, `${name}.ts`],
       `export * from '../${UI_DIR_CONSTRUCTOR}/${toCamelCaseFirst(this.getCommand())}/index'
 `

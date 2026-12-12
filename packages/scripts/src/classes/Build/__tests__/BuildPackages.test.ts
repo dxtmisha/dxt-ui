@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BuildPackages } from '../BuildPackages'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PackageFile } from '../../Package/PackageFile'
 import { GitIgnore } from '../../Git/GitIgnore'
 import * as runModule from '../../../functions/run'
@@ -53,7 +53,7 @@ describe('BuildPackages', () => {
   })
 
   it('loads existing build log on constructor initialization', () => {
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue({
       '@dxtmisha/core': '1.0.0',
       '@dxtmisha/modern': {
         version: '2.0.0',
@@ -71,7 +71,7 @@ describe('BuildPackages', () => {
   })
 
   it('checks version consistency in isUpdate', () => {
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue({
       '@dxtmisha/pkg-a': '1.0.0'
     })
 
@@ -90,7 +90,7 @@ describe('BuildPackages', () => {
   })
 
   it('checks date comparison in isUpdate when date option is enabled', () => {
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue({
       '@dxtmisha/pkg-date': {
         version: '1.0.0',
         date: '2026-10-06 12:00:00 +0700'
@@ -114,8 +114,8 @@ describe('BuildPackages', () => {
   })
 
   it('updates memory log and writes to file on saveLog', () => {
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({})
-    const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue({})
+    const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
     const builder = new TestBuildPackages()
     const pkg = new PackageFile(['packages', 'my-pkg'])
@@ -139,9 +139,9 @@ describe('BuildPackages', () => {
   })
 
   it('scans packages, filters, sorts by ui-priority and builds packages that need updates', async () => {
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue(['pkg-2', 'pkg-1', 'pkg-test'] as any)
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({})
-    vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue(['pkg-2', 'pkg-1', 'pkg-test'] as any)
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue({})
+    vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
     vi.spyOn(GitIgnore.prototype, 'make').mockReturnValue(true)
     const runSpy = vi.spyOn(runModule, 'run').mockResolvedValue(true)
 
@@ -211,9 +211,9 @@ describe('BuildPackages', () => {
   })
 
   it('executes custom build command during make when code is specified', async () => {
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue(['pkg-1'] as any)
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({})
-    vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue(['pkg-1'] as any)
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue({})
+    vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
     vi.spyOn(GitIgnore.prototype, 'make').mockReturnValue(true)
     const runSpy = vi.spyOn(runModule, 'run').mockResolvedValue(true)
 

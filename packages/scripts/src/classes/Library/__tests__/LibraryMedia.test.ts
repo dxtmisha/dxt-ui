@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LibraryMedia } from '../LibraryMedia'
 import { LibraryItems } from '../LibraryItems'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PropertiesConfig } from '../../Properties/PropertiesConfig'
 
 describe('LibraryMedia', () => {
@@ -12,13 +12,13 @@ describe('LibraryMedia', () => {
   it('generates style entry and icon registration when icons are present', () => {
     vi.spyOn(PropertiesConfig, 'getProjectName').mockReturnValue('ui')
     vi.spyOn(PropertiesConfig, 'getDesignName').mockReturnValue('dxt')
-    vi.spyOn(PropertiesFile, 'getRoot').mockReturnValue('.')
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue([])
-    vi.spyOn(PropertiesFile, 'is').mockImplementation((path: any) => {
+    vi.spyOn(FileSystem, 'getRoot').mockReturnValue('.')
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue([])
+    vi.spyOn(FileSystem, 'is').mockImplementation((path: any) => {
       const p = Array.isArray(path) ? path.join('/') : path
       return p.includes('icons')
     })
-    vi.spyOn(PropertiesFile, 'readDirRecursive').mockReturnValue(['navigation/arrow.svg'])
+    vi.spyOn(FileSystem, 'readDirRecursive').mockReturnValue(['navigation/arrow.svg'])
 
     const items = new LibraryItems()
     const writeSpy = vi.spyOn(items, 'write').mockImplementation(() => {})

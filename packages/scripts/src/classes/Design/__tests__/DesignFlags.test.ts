@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DesignFlags } from '../DesignFlags'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 class TestDesignFlags extends DesignFlags {
   public testInitList() {
@@ -54,7 +54,7 @@ describe('DesignFlags', () => {
   })
 
   it('calculates square, dimensions, and lines correctly based on factor', () => {
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue([
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue([
       'us.svg',
       'vn.svg',
       'ru.svg',
@@ -70,7 +70,7 @@ describe('DesignFlags', () => {
   })
 
   it('increments grid position x and y on next()', () => {
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue([])
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue([])
     const flags = new TestDesignFlags('dir', 100, 100, 2)
 
     expect(flags.getX()).toBe(0)
@@ -86,7 +86,7 @@ describe('DesignFlags', () => {
   })
 
   it('generates style item and full style CSS', () => {
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue([])
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue([])
     const flags = new TestDesignFlags('dir', 96, 72, 10)
 
     const item = flags.testAddData('vn.svg')

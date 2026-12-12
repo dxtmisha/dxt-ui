@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LibraryAiWiki } from '../LibraryAiWiki'
 import { LibraryAiWikiItem } from '../LibraryAiWikiItem'
 import { LibraryItems } from '../LibraryItems'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PropertiesConfig } from '../../Properties/PropertiesConfig'
 
 describe('LibraryAiWiki and LibraryAiWikiItem', () => {
@@ -36,10 +36,10 @@ describe('LibraryAiWiki and LibraryAiWikiItem', () => {
         dir: 'Button'
       })
 
-      vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
+      vi.spyOn(FileSystem, 'is').mockReturnValue(true)
       expect(item.isAiWiki()).toBe(true)
 
-      vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
+      vi.spyOn(FileSystem, 'is').mockReturnValue(false)
       expect(item.isAiWiki()).toBe(false)
     })
   })
@@ -56,9 +56,9 @@ describe('LibraryAiWiki and LibraryAiWikiItem', () => {
           dir: 'Button'
         }
       ])
-      vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
+      vi.spyOn(FileSystem, 'is').mockReturnValue(true)
       const writeSpy = vi.spyOn(items, 'write').mockImplementation(() => {})
-      const writeByPathSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+      const writeByPathSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
       const wiki = new LibraryAiWiki(items)
       wiki.make()

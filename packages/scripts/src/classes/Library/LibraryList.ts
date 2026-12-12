@@ -6,7 +6,7 @@ import { forEach, toCamelCase, toKebabCase, uniqueArray } from '@dxtmisha/functi
 import { getPackageJson } from '../../functions/getPackageJson'
 
 import { PropertiesConfig } from '../Properties/PropertiesConfig'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 import { UI_DIRS_STYLES, UI_FILE_NAME_DESIGN } from '../../config'
 
@@ -162,7 +162,7 @@ export class LibraryList {
   protected getVars(): string[] {
     const design: string = toCamelCase(PropertiesConfig.getDesignName())
     const path = [...UI_DIRS_STYLES, PropertiesConfig.getProjectName(), 'vars.scss']
-    const context = PropertiesFile.readFileOnly(path)
+    const context = FileSystem.readFileOnly(path)
     const data: string[] = []
 
     if (context) {

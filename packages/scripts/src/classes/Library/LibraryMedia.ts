@@ -3,7 +3,7 @@
 import { toCamelCase, toCamelCaseFirst } from '@dxtmisha/functional-basic'
 
 import { PropertiesConfig } from '../Properties/PropertiesConfig'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 import { LibraryItems } from './LibraryItems'
 
@@ -68,10 +68,10 @@ export class LibraryMedia {
    */
   private getIconImport(): LibraryIconItem[] {
     const data: LibraryIconItem[] = []
-    const path = [PropertiesFile.getRoot(), ...UI_DIRS_ICONS]
+    const path = [FileSystem.getRoot(), ...UI_DIRS_ICONS]
 
-    if (PropertiesFile.is(path)) {
-      PropertiesFile
+    if (FileSystem.is(path)) {
+      FileSystem
         .readDirRecursive(path)
         .forEach((iconPath) => {
           const icon = iconPath.replace('/', '-')
@@ -107,7 +107,7 @@ export class LibraryMedia {
    * @returns relative path string / строка относительного пути
    */
   private getIconPath(icon: string): string {
-    return PropertiesFile.joinPath(['.', '..', '..', ...UI_DIRS_ICONS, icon])
+    return FileSystem.joinPath(['.', '..', '..', ...UI_DIRS_ICONS, icon])
   }
 
   /**

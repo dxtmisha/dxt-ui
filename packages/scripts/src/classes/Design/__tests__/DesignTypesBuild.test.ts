@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PropertiesConfig } from '../../Properties/PropertiesConfig'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { DesignTypesBuild } from '../DesignTypesBuild'
 import { DesignTypesBuildAbstract } from '../DesignTypesBuildAbstract'
 
@@ -119,18 +119,18 @@ describe('DesignTypesBuild', () => {
 
     vi.spyOn(PropertiesConfig, 'isTypesWithoutVue').mockReturnValue(false)
     vi.spyOn(PropertiesConfig, 'getTypesPaths').mockReturnValue(['src'])
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-    vi.spyOn(PropertiesFile, 'readDirRecursive').mockReturnValue(['Button.vue', 'index.ts'])
-    vi.spyOn(PropertiesFile, 'joinPath').mockImplementation((p: any) => Array.isArray(p) ? p.join('/') : String(p))
+    vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'readDirRecursive').mockReturnValue(['Button.vue', 'index.ts'])
+    vi.spyOn(FileSystem, 'joinPath').mockImplementation((p: any) => Array.isArray(p) ? p.join('/') : String(p))
 
     expect(build.isVue()).toBe(true)
 
-    vi.spyOn(PropertiesFile, 'readDirRecursive').mockReturnValue(['index.ts', 'Button.d.ts'])
+    vi.spyOn(FileSystem, 'readDirRecursive').mockReturnValue(['index.ts', 'Button.d.ts'])
     expect(build.isVue()).toBe(false)
   })
 
   it('checks if temporary directory exists via is()', () => {
-    const isSpy = vi.spyOn(PropertiesFile, 'is')
+    const isSpy = vi.spyOn(FileSystem, 'is')
     isSpy.mockReturnValueOnce(true)
     expect(build.is()).toBe(true)
 
@@ -145,8 +145,8 @@ describe('DesignTypesBuild', () => {
   })
 
   it('executes clean() and removes temporary directory if it exists', () => {
-    const isSpy = vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-    const removeDirSpy = vi.spyOn(PropertiesFile, 'removeDir').mockImplementation(() => {})
+    const isSpy = vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+    const removeDirSpy = vi.spyOn(FileSystem, 'removeDir').mockImplementation(() => {})
 
     const result = build.clean()
     expect(result).toBe(build)
@@ -187,7 +187,7 @@ describe('DesignTypesBuild', () => {
   })
 
   it('resolves TypeScript config name with fallback hierarchy', () => {
-    const isSpy = vi.spyOn(PropertiesFile, 'is')
+    const isSpy = vi.spyOn(FileSystem, 'is')
 
     isSpy.mockImplementation((file: any) => file === 'tsconfig.app.json')
     expect(build.testGetTsConfigName()).toBe('tsconfig.app.json')
@@ -235,7 +235,7 @@ describe('DesignTypesBuild', () => {
   })
 
   it('handles buildVue falling back to buildTs when tsconfig is absent', () => {
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
+    vi.spyOn(FileSystem, 'is').mockReturnValue(false)
     const buildTsSpy = vi.spyOn(build as any, 'buildTs').mockReturnValue(build)
 
     const result = build.testBuildVue()
@@ -262,15 +262,15 @@ describe('DesignTypesBuild', () => {
   })
 
   it('cleans excess declaration files in temporary directory with cleanExcess', () => {
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-    vi.spyOn(PropertiesFile, 'readDirRecursive').mockReturnValue([
+    vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'readDirRecursive').mockReturnValue([
       'components/Ui/Button/props.d.ts',
       'main.d.ts',
       'App.d.ts',
       'components/Ui/Button/Button.stories.d.ts'
     ])
 
-    const removeFileSpy = vi.spyOn(PropertiesFile, 'removeFile').mockImplementation(() => {})
+    const removeFileSpy = vi.spyOn(FileSystem, 'removeFile').mockImplementation(() => {})
 
     const result = build.testCleanExcess()
     expect(result).toBe(build)
@@ -282,8 +282,8 @@ describe('DesignTypesBuild', () => {
   })
 
   it('resolves directories with resolveDirectory fallback to src', () => {
-    vi.spyOn(PropertiesFile, 'joinPath').mockImplementation((p: any) => Array.isArray(p) ? p.join('/') : String(p))
-    const isSpy = vi.spyOn(PropertiesFile, 'is')
+    vi.spyOn(FileSystem, 'joinPath').mockImplementation((p: any) => Array.isArray(p) ? p.join('/') : String(p))
+    const isSpy = vi.spyOn(FileSystem, 'is')
 
     isSpy.mockImplementation((dir: any) => dir === 'src/constructors')
     expect(build.testResolveDirectory('/constructors/')).toBe('src/constructors')

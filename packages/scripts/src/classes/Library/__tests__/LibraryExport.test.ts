@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LibraryExport } from '../LibraryExport'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { UI_DIRS_FILE_EXPORT, UI_DIRS_FILE_EXPORT_SUB } from '../../../config'
 
 class TestLibraryExport extends LibraryExport {
@@ -51,18 +51,18 @@ describe('LibraryExport', () => {
 
   it('checks if file is eligible for export', () => {
     const exporter = new TestLibraryExport()
-    vi.spyOn(PropertiesFile, 'joinPath').mockReturnValue('src/components/Button.ts')
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue('export const Button = {}')
+    vi.spyOn(FileSystem, 'joinPath').mockReturnValue('src/components/Button.ts')
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue('export const Button = {}')
 
     expect(exporter.testIsExport('src/components/Button.ts')).toBe(true)
 
-    vi.spyOn(PropertiesFile, 'joinPath').mockReturnValue('src/components/Button.test.ts')
+    vi.spyOn(FileSystem, 'joinPath').mockReturnValue('src/components/Button.test.ts')
     expect(exporter.testIsExport('src/components/Button.test.ts')).toBe(false)
   })
 
   it('generates style imports in testInitStyles()', () => {
     const exporter = new TestLibraryExport()
-    vi.spyOn(PropertiesFile, 'is').mockImplementation((path: any) => {
+    vi.spyOn(FileSystem, 'is').mockImplementation((path: any) => {
       return path[1] === 'style.scss'
     })
 
@@ -90,7 +90,7 @@ describe('LibraryExport', () => {
 
   it('excludes components and uses parent path prefix when isSub is true in initFile()', () => {
     const exporter = new TestLibraryExport(true, true)
-    vi.spyOn(PropertiesFile, 'readDirRecursiveWithIndex').mockImplementation((path: any) => {
+    vi.spyOn(FileSystem, 'readDirRecursiveWithIndex').mockImplementation((path: any) => {
       if (path[1] === 'components') {
         return ['Button/Button.vue']
       }
@@ -99,9 +99,9 @@ describe('LibraryExport', () => {
       }
       return []
     })
-    vi.spyOn(PropertiesFile, 'joinPath').mockReturnValue('src/classes/MyClass.ts')
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue('export class MyClass {}')
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'joinPath').mockReturnValue('src/classes/MyClass.ts')
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue('export class MyClass {}')
+    vi.spyOn(FileSystem, 'is').mockReturnValue(true)
 
     const content = exporter.testInitFile(true)
     expect(content).toContain('export * from \'../classes/MyClass\'')
@@ -112,9 +112,9 @@ describe('LibraryExport', () => {
 
   it('writes exported index file in make()', () => {
     const exporter = new LibraryExport()
-    vi.spyOn(PropertiesFile, 'readDirRecursiveWithIndex').mockReturnValue([])
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
-    const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'readDirRecursiveWithIndex').mockReturnValue([])
+    vi.spyOn(FileSystem, 'is').mockReturnValue(false)
+    const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
     exporter.make()
     expect(writeSpy).toHaveBeenCalledTimes(1)
@@ -126,9 +126,9 @@ describe('LibraryExport', () => {
 
   it('writes both library and sub-library files when sub is true in make()', () => {
     const exporter = new LibraryExport(true, true)
-    vi.spyOn(PropertiesFile, 'readDirRecursiveWithIndex').mockReturnValue([])
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
-    const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'readDirRecursiveWithIndex').mockReturnValue([])
+    vi.spyOn(FileSystem, 'is').mockReturnValue(false)
+    const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
     exporter.make()
     expect(writeSpy).toHaveBeenCalledTimes(2)

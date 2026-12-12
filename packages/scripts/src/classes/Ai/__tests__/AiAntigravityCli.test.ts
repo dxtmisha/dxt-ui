@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process'
 import { AiAntigravityCli } from '../AiAntigravityCli'
 import { AiAntigravityCliLite } from '../AiAntigravityCliLite'
 import { PropertiesConfig } from '../../Properties/PropertiesConfig'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 vi.mock('node:child_process', () => ({
   execFile: vi.fn()
@@ -39,7 +39,7 @@ describe('AiAntigravityCliLite and AiAntigravityCli', () => {
   })
 
   it('creates temporary prompt files in toContents()', () => {
-    const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+    const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
     const ai = new TestAiAntigravityCliLite('key', 'gemini-2.5-flash')
     ai.addContent('Antigravity CLI content block')
 
@@ -50,8 +50,8 @@ describe('AiAntigravityCliLite and AiAntigravityCli', () => {
   })
 
   it('executes child_process.execFile with agy command and returns stdout', async () => {
-    vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
-    const removeFileSpy = vi.spyOn(PropertiesFile, 'removeFile').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
+    const removeFileSpy = vi.spyOn(FileSystem, 'removeFile').mockImplementation(() => {})
 
     vi.mocked(execFile).mockImplementation(((
       file: string,
@@ -80,8 +80,8 @@ describe('AiAntigravityCliLite and AiAntigravityCli', () => {
   })
 
   it('handles child_process.execFile error gracefully', async () => {
-    vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
-    const removeFileSpy = vi.spyOn(PropertiesFile, 'removeFile').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
+    const removeFileSpy = vi.spyOn(FileSystem, 'removeFile').mockImplementation(() => {})
 
     vi.mocked(execFile).mockImplementation(((
       _file: string,

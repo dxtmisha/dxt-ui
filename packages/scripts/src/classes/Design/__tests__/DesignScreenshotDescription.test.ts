@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { DesignScreenshotDescription } from '../DesignScreenshotDescription'
 import * as useAiModule from '../../../composables/useAi'
 
@@ -19,10 +19,10 @@ describe('DesignScreenshotDescription', () => {
   it('checks if JSON file exists with is()', () => {
     const instance = new DesignScreenshotDescription()
 
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'is').mockReturnValue(true)
     expect(instance.is()).toBe(true)
 
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
+    vi.spyOn(FileSystem, 'is').mockReturnValue(false)
     expect(instance.is()).toBe(false)
   })
 
@@ -32,8 +32,8 @@ describe('DesignScreenshotDescription', () => {
       { name: 'Button', description: 'Interactive button component' }
     ]
 
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue(mockData)
+    vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue(mockData)
 
     expect(instance.getItems()).toEqual(mockData)
   })
@@ -41,14 +41,14 @@ describe('DesignScreenshotDescription', () => {
   it('returns empty array when getItems() is called and file does not exist', () => {
     const instance = new DesignScreenshotDescription()
 
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
+    vi.spyOn(FileSystem, 'is').mockReturnValue(false)
     expect(instance.getItems()).toEqual([])
   })
 
   it('handles make() gracefully when no images are found', async () => {
     const instance = new DesignScreenshotDescription()
 
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
+    vi.spyOn(FileSystem, 'is').mockReturnValue(false)
     const result = await instance.make()
 
     expect(result).toBe(instance)
@@ -62,13 +62,13 @@ describe('DesignScreenshotDescription', () => {
       description: 'Button, Card, Alert, Avatar'
     })
 
-    vi.spyOn(PropertiesFile, 'is').mockImplementation((path) => {
+    vi.spyOn(FileSystem, 'is').mockImplementation((path) => {
       if (typeof path === 'string' && (path.includes('screenshot') || path.includes('ai-screenshot'))) return true
       return false
     })
 
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue(mockImages)
-    vi.spyOn(PropertiesFile, 'getPathDir').mockReturnValue('./ai-screenshot')
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue(mockImages)
+    vi.spyOn(FileSystem, 'getPathDir').mockReturnValue('./ai-screenshot')
 
     const mockAi = {
       addImage: vi.fn(),
@@ -78,7 +78,7 @@ describe('DesignScreenshotDescription', () => {
 
     vi.spyOn(useAiModule, 'useAi').mockReturnValue(mockAi as any)
 
-    const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => { })
+    const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => { })
 
     // Mock readFileSync
     const mockBuffer = Buffer.from('fake-image-bytes')

@@ -11,7 +11,7 @@ import type {
 import ts from 'typescript'
 
 import { PropertiesConfig } from '../Properties/PropertiesConfig'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 import type { LibraryData } from '../../types/libraryTypes'
 import type {
@@ -287,8 +287,8 @@ export class DesignWikiStormItem {
     if (!this.dataComponent) {
       const filePath = this.getPaths(['wikiData.ts'])
 
-      if (PropertiesFile.is(filePath)) {
-        const content = PropertiesFile.readFileOnly(filePath)
+      if (FileSystem.is(filePath)) {
+        const content = FileSystem.readFileOnly(filePath)
 
         if (content) {
           const sourceFile = ts.createSourceFile(
@@ -355,8 +355,8 @@ export class DesignWikiStormItem {
   protected getDefaultsFromProps(): Record<string, any> {
     const propsPath = this.getPaths(['props.ts'])
 
-    if (PropertiesFile.is(propsPath)) {
-      const content = PropertiesFile.readFileOnly(propsPath)
+    if (FileSystem.is(propsPath)) {
+      const content = FileSystem.readFileOnly(propsPath)
 
       if (content) {
         const sourceFile = ts.createSourceFile(
@@ -656,21 +656,21 @@ export class DesignWikiStormItem {
       ['src', 'wiki']
     ]
 
-    const targetDir = wikiDirs.find(dir => PropertiesFile.is(dir))
+    const targetDir = wikiDirs.find(dir => FileSystem.is(dir))
 
     if (!targetDir) {
       DesignWikiStormItem.wikiDesignCache = {}
       return
     }
 
-    const files = PropertiesFile.readDirRecursive(targetDir)
+    const files = FileSystem.readDirRecursive(targetDir)
       .filter(file => file.endsWith('.ts') || file.endsWith('.js'))
 
     const allVariablesMap = new Map<string, ts.Node>()
 
     for (const file of files) {
       const filePath = [...targetDir, file]
-      const content = PropertiesFile.readFileOnly(filePath)
+      const content = FileSystem.readFileOnly(filePath)
 
       if (content) {
         const sourceFile = ts.createSourceFile(

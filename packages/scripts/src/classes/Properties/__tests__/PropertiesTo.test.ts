@@ -3,7 +3,7 @@ import { PropertiesItems } from '../PropertiesItems'
 import { PropertiesToRemove } from '../to/PropertiesToRemove'
 import { PropertiesToRoot } from '../to/PropertiesToRoot'
 import { PropertiesToProperty } from '../to/PropertiesToProperty'
-import { PropertiesFile } from '../PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 describe('Properties To Transformers', () => {
   afterEach(() => {
@@ -11,7 +11,7 @@ describe('Properties To Transformers', () => {
   })
 
   it('PropertiesToRemove filters out empty or invalid items', () => {
-    vi.spyOn(PropertiesFile, 'write').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'write').mockImplementation(() => {})
 
     const items = new PropertiesItems({
       'valid.item': { value: '#fff' },
@@ -25,7 +25,7 @@ describe('Properties To Transformers', () => {
   })
 
   it('PropertiesToRoot processes root design token items', () => {
-    vi.spyOn(PropertiesFile, 'write').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'write').mockImplementation(() => {})
 
     const items = new PropertiesItems({
       'root.item': { value: '16px' }
@@ -38,7 +38,7 @@ describe('Properties To Transformers', () => {
   })
 
   it('PropertiesToProperty assigns property metadata', () => {
-    vi.spyOn(PropertiesFile, 'write').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'write').mockImplementation(() => {})
 
     const items = new PropertiesItems({
       'button.color': { value: '#123456' }

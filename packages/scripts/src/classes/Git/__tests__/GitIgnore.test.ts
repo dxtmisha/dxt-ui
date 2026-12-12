@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GitIgnore } from '../GitIgnore'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { UI_FILE_GITIGNORE } from '../../../config'
 
 describe('GitIgnore', () => {
@@ -10,8 +10,8 @@ describe('GitIgnore', () => {
 
   describe('make', () => {
     it('creates .gitignore with paths when file is empty or does not exist', () => {
-      vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue(undefined)
-      const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue(undefined)
+      const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
       const result = new GitIgnore(['ai-prompt.md', 'ai-packages-types']).make()
 
@@ -24,8 +24,8 @@ describe('GitIgnore', () => {
     })
 
     it('appends only missing entries to existing .gitignore content', () => {
-      vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue('node_modules\nai-prompt.md\n')
-      const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue('node_modules\nai-prompt.md\n')
+      const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
       const result = new GitIgnore(['ai-prompt.md', 'ai-packages-types']).make()
 
@@ -38,8 +38,8 @@ describe('GitIgnore', () => {
     })
 
     it('prepends comment header when comment is provided', () => {
-      vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue(undefined)
-      const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue(undefined)
+      const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
       const result = new GitIgnore(['ai-prompt.md'], 'AI Resources').make()
 
@@ -52,8 +52,8 @@ describe('GitIgnore', () => {
     })
 
     it('adds blank line separator before comment when appending to existing content', () => {
-      vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue('node_modules\n')
-      const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue('node_modules\n')
+      const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
       const result = new GitIgnore(['ai-prompt.md'], '# AI').make()
 
@@ -66,8 +66,8 @@ describe('GitIgnore', () => {
     })
 
     it('does not duplicate existing comment header in .gitignore', () => {
-      vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue('# AI\nai-prompt.md\n')
-      const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue('# AI\nai-prompt.md\n')
+      const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
       const result = new GitIgnore(['ai-packages-types'], 'AI').make()
 
@@ -80,7 +80,7 @@ describe('GitIgnore', () => {
     })
 
     it('returns false when empty paths are provided', () => {
-      const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+      const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
       const result = new GitIgnore(['', '   ']).make()
 
@@ -89,8 +89,8 @@ describe('GitIgnore', () => {
     })
 
     it('returns false when all paths already exist', () => {
-      vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue('ai-prompt.md\n')
-      const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue('ai-prompt.md\n')
+      const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
       const result = new GitIgnore('ai-prompt.md').make()
 
@@ -132,7 +132,7 @@ describe('GitIgnore', () => {
 
     it('caches content in getContent and resets on resetContent or setGitignorePath', () => {
       const gitIgnore = new GitIgnore()
-      const readSpy = vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue('cached-content\n')
+      const readSpy = vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue('cached-content\n')
 
       expect(gitIgnore.getContent()).toBe('cached-content')
       expect(gitIgnore.getContent()).toBe('cached-content')
@@ -157,7 +157,7 @@ describe('GitIgnore', () => {
       }
 
       const instance = new TestGitIgnore(['  ai-prompt.md  ', '', 'ai-prompt.md', 'dist', 'src'])
-      vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue('node_modules\n/dist/\n')
+      vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue('node_modules\n/dist/\n')
 
       expect(instance.testToPaths()).toEqual(['ai-prompt.md', 'src'])
     })
@@ -172,7 +172,7 @@ describe('GitIgnore', () => {
       }
 
       const instance = new TestGitIgnore()
-      vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue('  node_modules  \r\n\r\n  dist\n\n')
+      vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue('  node_modules  \r\n\r\n  dist\n\n')
       expect(instance.testToLines()).toEqual([
         'node_modules',
         '',
@@ -189,10 +189,10 @@ describe('GitIgnore', () => {
       }
 
       const instance = new TestGitIgnore([], 'AI Resources')
-      vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue('node_modules\n')
+      vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue('node_modules\n')
       expect(instance.testGetCommentLines()).toEqual(['# AI Resources'])
 
-      vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue('# AI Resources\nnode_modules\n')
+      vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue('# AI Resources\nnode_modules\n')
       instance.resetContent()
       expect(instance.testGetCommentLines()).toEqual([])
 

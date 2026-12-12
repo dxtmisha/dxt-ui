@@ -1,6 +1,6 @@
 import { isFilled } from '@dxtmisha/functional-basic'
 
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { DesignTypesAi } from './DesignTypesAi'
 import type { DesignTypesPromptsAbstract } from './DesignTypesPromptsAbstract'
 
@@ -38,7 +38,7 @@ export class DesignTypesMcp {
    * @returns true if MCP resources file exists / true, если файл ресурсов MCP-сервера существует
    */
   is(): boolean {
-    return PropertiesFile.is(UI_FILE_AI_MCP)
+    return FileSystem.is(UI_FILE_AI_MCP)
   }
 
   /**
@@ -136,8 +136,8 @@ export class DesignTypesMcp {
   protected getScreenshotList(projectName: string): DesignMcpResourceItem[] {
     const resources: DesignMcpResourceItem[] = []
 
-    if (PropertiesFile.is(UI_DIR_AI_PROMPT_SCREENSHOT)) {
-      const screenshotFiles = PropertiesFile.readDir(UI_DIR_AI_PROMPT_SCREENSHOT)
+    if (FileSystem.is(UI_DIR_AI_PROMPT_SCREENSHOT)) {
+      const screenshotFiles = FileSystem.readDir(UI_DIR_AI_PROMPT_SCREENSHOT)
 
       for (const file of screenshotFiles) {
         if (!file.startsWith('.')) {
@@ -161,7 +161,7 @@ export class DesignTypesMcp {
    * @param data data to save / данные для сохранения
    */
   protected saveMcp(data: object): void {
-    PropertiesFile.writeByPath(
+    FileSystem.writeByPath(
       UI_FILE_AI_MCP,
       JSON.stringify(data, null, 2)
     )

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Styles } from '../Styles'
 import { Properties } from '../../Properties/Properties'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PropertiesItems } from '../../Properties/PropertiesItems'
 import { PropertiesConfig } from '../../Properties/PropertiesConfig'
 import { PropertyCategory, PropertyKey, PropertyType } from '../../../types/propertyTypes'
@@ -41,10 +41,10 @@ describe('Styles', () => {
     vi.spyOn(PropertiesItems.prototype, 'getDesigns').mockReturnValue(['dxt', 'c2'])
 
     const writtenFiles: { path: any, name: string, ext?: string, content?: any }[] = []
-    vi.spyOn(PropertiesFile, 'write').mockImplementation((path, name, content, ext) => {
+    vi.spyOn(FileSystem, 'write').mockImplementation((path, name, content, ext) => {
       writtenFiles.push({ path, name, ext, content })
     })
-    vi.spyOn(PropertiesFile, 'is').mockImplementation((path) => {
+    vi.spyOn(FileSystem, 'is').mockImplementation((path) => {
       // Return false specifically for main.scss so it generates
       return false
     })
@@ -84,10 +84,10 @@ describe('Styles', () => {
     vi.spyOn(PropertiesItems.prototype, 'getDesigns').mockReturnValue(['dxt'])
 
     const writtenFiles: { name: string }[] = []
-    vi.spyOn(PropertiesFile, 'write').mockImplementation((path, name) => {
+    vi.spyOn(FileSystem, 'write').mockImplementation((path, name) => {
       writtenFiles.push({ name })
     })
-    vi.spyOn(PropertiesFile, 'is').mockImplementation((path) => {
+    vi.spyOn(FileSystem, 'is').mockImplementation((path) => {
       // Simulate that main.scss exists
       return true
     })

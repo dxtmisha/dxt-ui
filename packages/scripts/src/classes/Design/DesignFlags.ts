@@ -1,7 +1,7 @@
 // export:none
 
 import type { Canvas, SKRSContext2D } from '@napi-rs/canvas'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 import type { DesignFlagsItem, DesignFlagsList } from '../../types/designTypes'
 
@@ -190,7 +190,7 @@ ${DESIGN_FLAGS_CLASS_NAME}--${item.name} {
    * @param file filename of SVG flag / имя файла SVG-флага
    */
   protected async addImage(file: string): Promise<void> {
-    const path = PropertiesFile.joinPath([this.dir, file])
+    const path = FileSystem.joinPath([this.dir, file])
     const { loadImage } = await import('@napi-rs/canvas')
     const image = await loadImage(path)
 
@@ -241,7 +241,7 @@ ${DESIGN_FLAGS_CLASS_NAME}--${item.name} {
     const buffer = this.canvas.toBuffer(DESIGN_FLAGS_MIME, 64)
 
     if (buffer) {
-      PropertiesFile.writeByPath(
+      FileSystem.writeByPath(
         DESIGN_FLAGS_FILE_NAME,
         buffer,
         false
@@ -255,7 +255,7 @@ ${DESIGN_FLAGS_CLASS_NAME}--${item.name} {
    * Сохраняет сгенерированные CSS-стили в файл.
    */
   protected saveStyle(): void {
-    PropertiesFile.writeByPath(
+    FileSystem.writeByPath(
       DESIGN_FLAGS_FILE_STYLE_NAME,
       this.getStyle()
     )
@@ -294,7 +294,7 @@ ${DESIGN_FLAGS_CLASS_NAME}--${item.name} {
    * @returns list of SVG filenames / список имен SVG-файлов
    */
   protected initList(): string[] {
-    return PropertiesFile.readDir(this.dir)
+    return FileSystem.readDir(this.dir)
       .filter(dir => dir.endsWith('.svg'))
   }
 

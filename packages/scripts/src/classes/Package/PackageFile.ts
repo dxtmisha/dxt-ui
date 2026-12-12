@@ -1,5 +1,5 @@
 import { toArray } from '@dxtmisha/functional-basic'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { UI_FILE_PACKAGE } from '../../config'
 
 /** Parsed package.json data / Данные package.json */
@@ -32,7 +32,7 @@ export class PackageFile {
   constructor(
     protected readonly path: string | string[]
   ) {
-    this.data = PropertiesFile.readFile<PackageJsonData>(this.getPath()) ?? {}
+    this.data = FileSystem.readFile<PackageJsonData>(this.getPath()) ?? {}
   }
 
   /**
@@ -42,7 +42,7 @@ export class PackageFile {
    * @returns true if package.json exists in directory / true, если package.json существует в директории
    */
   is(): boolean {
-    return PropertiesFile.is(this.getPath())
+    return FileSystem.is(this.getPath())
   }
 
   /**
@@ -94,7 +94,7 @@ export class PackageFile {
    * @returns package name from package.json or directory path / имя пакета из package.json или путь директории
    */
   getName(): string {
-    return this.get()?.name ?? PropertiesFile.joinPath(this.getDir())
+    return this.get()?.name ?? FileSystem.joinPath(this.getDir())
   }
 
   /**

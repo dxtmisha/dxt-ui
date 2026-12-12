@@ -6,7 +6,7 @@ import {
   toCamelCaseFirst
 } from '@dxtmisha/functional-basic'
 
-import { PropertiesFile, type PropertiesFilePath } from '../Properties/PropertiesFile'
+import { FileSystem, type FileSystemPath } from '@dxtmisha/config'
 
 import {
   UI_FILE_AI_MCP_ALL,
@@ -23,9 +23,9 @@ import {
  */
 export class LibraryAiMcp {
   /** Source data array or path to JSON file. / Массив исходных данных или путь к JSON файлу. */
-  protected readonly source: PropertiesFilePath | Record<string, unknown>[]
+  protected readonly source: FileSystemPath | Record<string, unknown>[]
   /** Path to the target TypeScript file. / Путь к целевому TypeScript файлу. */
-  protected readonly fileTs: PropertiesFilePath
+  protected readonly fileTs: FileSystemPath
 
   /**
    * Constructor for LibraryAiMcp.
@@ -35,8 +35,8 @@ export class LibraryAiMcp {
    * @param fileTs Path to output TypeScript file / Путь к выходному TypeScript файлу
    */
   constructor(
-    source: PropertiesFilePath | Record<string, unknown>[] = UI_FILE_AI_MCP_ALL,
-    fileTs: PropertiesFilePath = UI_FILE_AI_MCP_ALL_TS
+    source: FileSystemPath | Record<string, unknown>[] = UI_FILE_AI_MCP_ALL,
+    fileTs: FileSystemPath = UI_FILE_AI_MCP_ALL_TS
   ) {
     this.source = source
     this.fileTs = fileTs
@@ -49,7 +49,7 @@ export class LibraryAiMcp {
    * @returns true if ai-prompt.md exists / true, если ai-prompt.md существует
    */
   isPrompt(): boolean {
-    return PropertiesFile.is(UI_FILE_AI_PROMPT_PROMPT)
+    return FileSystem.is(UI_FILE_AI_PROMPT_PROMPT)
   }
 
   /**
@@ -72,10 +72,10 @@ export class LibraryAiMcp {
       return list
     }
 
-    const filePath = this.source as PropertiesFilePath
+    const filePath = this.source as FileSystemPath
 
-    if (PropertiesFile.is(filePath)) {
-      const data = PropertiesFile.readFile<Record<string, unknown>[]>(filePath)
+    if (FileSystem.is(filePath)) {
+      const data = FileSystem.readFile<Record<string, unknown>[]>(filePath)
 
       if (isArray(data) && data.length > 0) {
         list.push(...data)
@@ -99,7 +99,7 @@ export class LibraryAiMcp {
     if (resources.length > 0) {
       const content = this.initFile(resources)
       this.write(content)
-      console.log(`Generated ${resources.length} MCP resources in ${PropertiesFile.joinPath(this.fileTs)}`)
+      console.log(`Generated ${resources.length} MCP resources in ${FileSystem.joinPath(this.fileTs)}`)
     } else {
       console.log('No MCP resources found to generate.')
     }
@@ -344,7 +344,7 @@ export class LibraryAiMcp {
    * @protected
    */
   protected write(content: string): this {
-    PropertiesFile.writeByPath(
+    FileSystem.writeByPath(
       this.fileTs,
       content,
       false

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DesignComponent } from '../DesignComponent'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PropertiesConfig } from '../../Properties/PropertiesConfig'
 
 describe('DesignComponent', () => {
@@ -9,7 +9,7 @@ describe('DesignComponent', () => {
   })
 
   it('initializes DesignComponent with command name and options', () => {
-    vi.spyOn(PropertiesFile, 'getRoot').mockReturnValue('.')
+    vi.spyOn(FileSystem, 'getRoot').mockReturnValue('.')
     vi.spyOn(PropertiesConfig, 'getDesignName').mockReturnValue('dxt')
     vi.spyOn(PropertiesConfig, 'getProjectName').mockReturnValue('dxt-ui')
 

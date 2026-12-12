@@ -67,7 +67,6 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "@dxtmisha/functional": ">=2.7.1",
     "@dxtmisha/functional-basic": ">=2.5.0",
     "@dxtmisha/styles": ">=1.1.0",
     "@storybook/addon-docs": ">=11.0.2",

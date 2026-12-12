@@ -4,7 +4,7 @@ import requirePath from 'node:path'
 import { forEach, isFilled } from '@dxtmisha/functional-basic'
 
 import { PropertiesConfig } from '../Properties/PropertiesConfig'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 import { packageTemplates } from '../../media/templates/packageTemplates'
 import { UI_DIR_PACKAGES, UI_DIRS_LIBRARY, UI_FILE_PACKAGE } from '../../config'
@@ -81,8 +81,8 @@ export class PackageInitItem {
    * @returns current instance / текущий экземпляр
    */
   makeStorybook(): this {
-    if (PropertiesFile.is(DIR_STORYBOOK)) {
-      let storybook = PropertiesFile.readFileOnly(DIR_STORYBOOK)
+    if (FileSystem.is(DIR_STORYBOOK)) {
+      let storybook = FileSystem.readFileOnly(DIR_STORYBOOK)
       const name = this.getCode()
 
       if (
@@ -98,7 +98,7 @@ export class PackageInitItem {
     '../../${name}/src/**/*.stories.@(js|jsx|mjs|ts|tsx)',`
         )
 
-        PropertiesFile.writeByPath(DIR_STORYBOOK, storybook)
+        FileSystem.writeByPath(DIR_STORYBOOK, storybook)
       }
     }
 
@@ -130,9 +130,9 @@ export class PackageInitItem {
     path: string[]
   ): PackageInitItemFile {
     return {
-      file: PropertiesFile.joinPath([...this.dir, file]),
-      path: PropertiesFile.joinPath(path),
-      content: String(PropertiesFile.readFileOnly(path))
+      file: FileSystem.joinPath([...this.dir, file]),
+      path: FileSystem.joinPath(path),
+      content: String(FileSystem.readFileOnly(path))
     }
   }
 
@@ -145,7 +145,7 @@ export class PackageInitItem {
    * @protected
    */
   protected getFileByList(dir: string[]): PackageInitItemFile[] {
-    const list = PropertiesFile.readDirRecursive(dir)
+    const list = FileSystem.readDirRecursive(dir)
     const data: PackageInitItemFile[] = []
 
     list.forEach((item) => {
@@ -214,7 +214,7 @@ export class PackageInitItem {
 
       forEach(templates, (content, file) => {
         data.push({
-          file: PropertiesFile.joinPath([...this.dir, file]),
+          file: FileSystem.joinPath([...this.dir, file]),
           path: file,
           content
         })
@@ -249,7 +249,7 @@ export class PackageInitItem {
    * @protected
    */
   protected readPackage(): Record<string, any> {
-    return PropertiesFile.readFile(UI_FILE_PACKAGE) ?? {}
+    return FileSystem.readFile(UI_FILE_PACKAGE) ?? {}
   }
 
   /**
@@ -264,12 +264,12 @@ export class PackageInitItem {
     const path: string[] = [...UI_DIRS_LIBRARY, name]
 
     if (
-      PropertiesFile.is(UI_DIRS_LIBRARY)
-      && !PropertiesFile.is(path)
+      FileSystem.is(UI_DIRS_LIBRARY)
+      && !FileSystem.is(path)
     ) {
       console.log('Generate library...')
 
-      PropertiesFile.writeByPath(
+      FileSystem.writeByPath(
         path,
         `import '${this.getProjectName()}/style.css'
 export * from '${this.getProjectName()}'
@@ -288,7 +288,7 @@ export * from '${this.getProjectName()}'
    * @protected
    */
   protected makePackage(): this {
-    let packageFile = PropertiesFile.readFileOnly(UI_FILE_PACKAGE)
+    let packageFile = FileSystem.readFileOnly(UI_FILE_PACKAGE)
     const name = this.getCode()
 
     if (
@@ -335,7 +335,7 @@ export * from '${this.getProjectName()}'
       }
 
       if (edit) {
-        PropertiesFile.writeByPath(UI_FILE_PACKAGE, packageFile)
+        FileSystem.writeByPath(UI_FILE_PACKAGE, packageFile)
       }
     }
 
@@ -355,7 +355,7 @@ export * from '${this.getProjectName()}'
       .replace(/@packages\/library/g, this.getProjectName())
       .replace(/\[name]/g, this.getName())
 
-    PropertiesFile.writeByPath(path, contentEdit)
-    PropertiesFile.chmod(path)
+    FileSystem.writeByPath(path, contentEdit)
+    FileSystem.chmod(path)
   }
 }

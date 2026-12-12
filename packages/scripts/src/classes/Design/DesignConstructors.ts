@@ -2,7 +2,7 @@
 
 import { isFilled, toCamelCaseFirst } from '@dxtmisha/functional-basic'
 
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PropertiesCache } from '../Properties/PropertiesCache'
 import { DesignConstructor } from './DesignConstructor'
 
@@ -54,7 +54,7 @@ export class DesignConstructors {
    * @returns list of component names / список имен компонентов
    */
   getComponents(): string[] {
-    return PropertiesFile.readDir(this.getDir())
+    return FileSystem.readDir(this.getDir())
   }
 
   /**
@@ -83,7 +83,7 @@ export class DesignConstructors {
    */
   protected getDir(): string[] {
     return [
-      PropertiesFile.getRoot(),
+      FileSystem.getRoot(),
       UI_DIR_IN,
       UI_DIR_CONSTRUCTOR
     ]
@@ -98,6 +98,6 @@ export class DesignConstructors {
     const path: string[] = [...UI_DIRS_LIBRARY, UI_FILE_STYLE_SCSS]
     const styles = this.getComponentsStyle()
 
-    PropertiesFile.writeByPath(path, styles.join('\n'))
+    FileSystem.writeByPath(path, styles.join('\n'))
   }
 }

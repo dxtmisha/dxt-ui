@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LibraryAiPrompt } from '../LibraryAiPrompt'
 import { LibraryAiPromptItem } from '../LibraryAiPromptItem'
 import { PropertiesConfig } from '../../Properties/PropertiesConfig'
-import { PropertiesFile, type PropertiesFilePath } from '../../Properties/PropertiesFile'
+import { FileSystem, type FileSystemPath } from '@dxtmisha/config'
 
 class TestLibraryAiPromptItem extends LibraryAiPromptItem {
   public testGetDescription() {
@@ -32,15 +32,15 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
       const item = new TestLibraryAiPromptItem(['packages', 'scripts'])
       expect(item.getDir()).toEqual(['packages', 'scripts'])
 
-      vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
+      vi.spyOn(FileSystem, 'is').mockReturnValue(false)
       expect(item.isPrompt()).toBe(false)
     })
 
     it('formats description and info sections when files exist', () => {
       const item = new TestLibraryAiPromptItem(['packages', 'scripts'])
 
-      vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-      vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue('Custom package description')
+      vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+      vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue('Custom package description')
 
       const description = item.testGetDescription()
       expect(description).toContain('## Package Description & Module Overview')
@@ -53,10 +53,10 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
     it('formats developer rules and types sections', () => {
       const item = new TestLibraryAiPromptItem(['packages', 'scripts'])
 
-      vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-      vi.spyOn(PropertiesFile, 'isDir').mockReturnValue(true)
-      vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({ name: '@dxtmisha/scripts' })
-      const copySpy = vi.spyOn(PropertiesFile, 'copy').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+      vi.spyOn(FileSystem, 'isDir').mockReturnValue(true)
+      vi.spyOn(FileSystem, 'readFile').mockReturnValue({ name: '@dxtmisha/scripts' })
+      const copySpy = vi.spyOn(FileSystem, 'copy').mockImplementation(() => {})
 
       const developer = item.testGetDeveloper()
       expect(developer).toContain('## Developer Rules')
@@ -71,12 +71,12 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
     it('combines all sections into unified prompt string in make()', () => {
       const item = new LibraryAiPromptItem(['packages', 'scripts'])
 
-      vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-      vi.spyOn(PropertiesFile, 'isDir').mockReturnValue(true)
-      vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({ name: '@dxtmisha/scripts' })
-      vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue('Section content')
-      vi.spyOn(PropertiesFile, 'readDir').mockReturnValue(['screen.png'])
-      vi.spyOn(PropertiesFile, 'copy').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+      vi.spyOn(FileSystem, 'isDir').mockReturnValue(true)
+      vi.spyOn(FileSystem, 'readFile').mockReturnValue({ name: '@dxtmisha/scripts' })
+      vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue('Section content')
+      vi.spyOn(FileSystem, 'readDir').mockReturnValue(['screen.png'])
+      vi.spyOn(FileSystem, 'copy').mockImplementation(() => {})
 
       const result = item.make()
       expect(result).toBeDefined()
@@ -116,13 +116,13 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
         }
       }
 
-      vi.spyOn(PropertiesFile, 'readDir').mockReturnValue([])
-      vi.spyOn(PropertiesFile, 'is').mockImplementation((path: PropertiesFilePath) => {
+      vi.spyOn(FileSystem, 'readDir').mockReturnValue([])
+      vi.spyOn(FileSystem, 'is').mockImplementation((path: FileSystemPath) => {
         const pathString = Array.isArray(path) ? path.join('/') : path
         return pathString === 'ai-types.md' || pathString === 'package.json'
       })
-      vi.spyOn(PropertiesFile, 'isDir').mockReturnValue(true)
-      vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({ name: '@dxtmisha/root-pkg' })
+      vi.spyOn(FileSystem, 'isDir').mockReturnValue(true)
+      vi.spyOn(FileSystem, 'readFile').mockReturnValue({ name: '@dxtmisha/root-pkg' })
 
       const prompt = new TestLibraryAiPrompt()
       const list = prompt.testGetList()
@@ -140,13 +140,13 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
       }
 
       vi.spyOn(PropertiesConfig, 'getPromptExclude').mockReturnValue(['@dxtmisha/excluded-pkg'])
-      vi.spyOn(PropertiesFile, 'readDir').mockReturnValue([])
-      vi.spyOn(PropertiesFile, 'is').mockImplementation((path: PropertiesFilePath) => {
+      vi.spyOn(FileSystem, 'readDir').mockReturnValue([])
+      vi.spyOn(FileSystem, 'is').mockImplementation((path: FileSystemPath) => {
         const pathString = Array.isArray(path) ? path.join('/') : path
         return pathString === 'ai-types.md' || pathString === 'package.json'
       })
-      vi.spyOn(PropertiesFile, 'isDir').mockReturnValue(true)
-      vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({ name: '@dxtmisha/excluded-pkg' })
+      vi.spyOn(FileSystem, 'isDir').mockReturnValue(true)
+      vi.spyOn(FileSystem, 'readFile').mockReturnValue({ name: '@dxtmisha/excluded-pkg' })
 
       const prompt = new TestLibraryAiPrompt()
       const list = prompt.testGetList()
@@ -165,7 +165,7 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
       const itemStyles = new LibraryAiPromptItem(['packages', 'styles'])
       const itemFunctional = new LibraryAiPromptItem(['packages', 'functional'])
 
-      vi.spyOn(PropertiesFile, 'readFile').mockImplementation((path: PropertiesFilePath) => {
+      vi.spyOn(FileSystem, 'readFile').mockImplementation((path: FileSystemPath) => {
         const pathString = Array.isArray(path) ? path.join('/') : path
         if (pathString.includes('styles')) {
           return { name: '@dxtmisha/styles' }
@@ -192,7 +192,7 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
       const itemStyles = new LibraryAiPromptItem(['packages', 'styles'])
       const itemFunctional = new LibraryAiPromptItem(['packages', 'functional'])
 
-      vi.spyOn(PropertiesFile, 'readFile').mockImplementation((path: PropertiesFilePath) => {
+      vi.spyOn(FileSystem, 'readFile').mockImplementation((path: FileSystemPath) => {
         const pathString = Array.isArray(path) ? path.join('/') : path
         if (pathString.includes('styles')) {
           return { name: '@dxtmisha/styles' }
@@ -215,7 +215,7 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
         }
       }
 
-      vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({
+      vi.spyOn(FileSystem, 'readFile').mockReturnValue({
         name: 'dxt-ui',
         dependencies: {
           '@dxtmisha/styles': '^1.0.0',
@@ -251,7 +251,7 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
         }
       }
 
-      vi.spyOn(PropertiesFile, 'readFile').mockImplementation((path: PropertiesFilePath) => {
+      vi.spyOn(FileSystem, 'readFile').mockImplementation((path: FileSystemPath) => {
         const pathString = Array.isArray(path) ? path.join('/') : path
         if (pathString === 'package.json') {
           return {
@@ -291,7 +291,7 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
 
       vi.spyOn(PropertiesConfig, 'getPromptExclude').mockReturnValue([])
       vi.spyOn(PropertiesConfig, 'isPromptPackageOnly').mockReturnValue(true)
-      vi.spyOn(PropertiesFile, 'readFile').mockImplementation((path: PropertiesFilePath) => {
+      vi.spyOn(FileSystem, 'readFile').mockImplementation((path: FileSystemPath) => {
         const pathString = Array.isArray(path) ? path.join('/') : path
         if (pathString === 'package.json') {
           return {
@@ -327,15 +327,15 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
 
       vi.spyOn(PropertiesConfig, 'getPromptExclude').mockReturnValue([])
       vi.spyOn(PropertiesConfig, 'isPromptPackageOnly').mockReturnValue(true)
-      vi.spyOn(PropertiesFile, 'is').mockImplementation((path: PropertiesFilePath) => {
+      vi.spyOn(FileSystem, 'is').mockImplementation((path: FileSystemPath) => {
         const pathString = Array.isArray(path) ? path.join('/') : path
         return pathString === 'package.json' || pathString.endsWith('ai-types.md')
       })
-      vi.spyOn(PropertiesFile, 'isDir').mockImplementation((path: PropertiesFilePath) => {
+      vi.spyOn(FileSystem, 'isDir').mockImplementation((path: FileSystemPath) => {
         const pathString = Array.isArray(path) ? path.join('/') : path
         return !pathString.endsWith('.md') && !pathString.endsWith('.json')
       })
-      vi.spyOn(PropertiesFile, 'readDir').mockImplementation((path: PropertiesFilePath) => {
+      vi.spyOn(FileSystem, 'readDir').mockImplementation((path: FileSystemPath) => {
         const pathString = Array.isArray(path) ? path.join('/') : path
         if (pathString === 'node_modules') {
           return ['@dxtmisha']
@@ -351,7 +351,7 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
         }
         return []
       })
-      vi.spyOn(PropertiesFile, 'readFile').mockImplementation((path: PropertiesFilePath) => {
+      vi.spyOn(FileSystem, 'readFile').mockImplementation((path: FileSystemPath) => {
         const pathString = Array.isArray(path) ? path.join('/') : path
         if (pathString === 'package.json') {
           return {
@@ -386,15 +386,15 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
       }
 
       vi.spyOn(PropertiesConfig, 'getPromptInclude').mockReturnValue(['@dxtmisha/styles'])
-      vi.spyOn(PropertiesFile, 'is').mockImplementation((path: PropertiesFilePath) => {
+      vi.spyOn(FileSystem, 'is').mockImplementation((path: FileSystemPath) => {
         const pathString = Array.isArray(path) ? path.join('/') : path
         return pathString === 'package.json' || pathString.endsWith('ai-types.md')
       })
-      vi.spyOn(PropertiesFile, 'isDir').mockImplementation((path: PropertiesFilePath) => {
+      vi.spyOn(FileSystem, 'isDir').mockImplementation((path: FileSystemPath) => {
         const pathString = Array.isArray(path) ? path.join('/') : path
         return !pathString.endsWith('.md') && !pathString.endsWith('.json')
       })
-      vi.spyOn(PropertiesFile, 'readDir').mockImplementation((path: PropertiesFilePath) => {
+      vi.spyOn(FileSystem, 'readDir').mockImplementation((path: FileSystemPath) => {
         const pathString = Array.isArray(path) ? path.join('/') : path
         if (pathString === 'node_modules') {
           return ['@dxtmisha']
@@ -410,7 +410,7 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
         }
         return []
       })
-      vi.spyOn(PropertiesFile, 'readFile').mockImplementation((path: PropertiesFilePath) => {
+      vi.spyOn(FileSystem, 'readFile').mockImplementation((path: FileSystemPath) => {
         const pathString = Array.isArray(path) ? path.join('/') : path
         if (pathString.includes('styles')) {
           return { name: '@dxtmisha/styles' }
@@ -436,8 +436,8 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
         }
       }
 
-      vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue('')
-      const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue('')
+      const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
       const promptMcp = new TestLibraryAiPrompt([], true)
       promptMcp.testInitGitIgnore()
@@ -501,12 +501,12 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
     })
 
     it('cleans up and recreates types directory in make()', () => {
-      const removeDirSpy = vi.spyOn(PropertiesFile, 'removeDir').mockImplementation(() => {})
-      const createDirSpy = vi.spyOn(PropertiesFile, 'createDir').mockImplementation(() => {})
-      vi.spyOn(PropertiesFile, 'readDir').mockReturnValue([])
-      vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
-      vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
-      vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue('')
+      const removeDirSpy = vi.spyOn(FileSystem, 'removeDir').mockImplementation(() => {})
+      const createDirSpy = vi.spyOn(FileSystem, 'createDir').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'readDir').mockReturnValue([])
+      vi.spyOn(FileSystem, 'is').mockReturnValue(false)
+      vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue('')
 
       const prompt = new LibraryAiPrompt()
       prompt.make()
@@ -516,12 +516,12 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
     })
 
     it('includes ai-prompts section in make() when getPrompts returns content', () => {
-      vi.spyOn(PropertiesFile, 'removeDir').mockImplementation(() => {})
-      vi.spyOn(PropertiesFile, 'createDir').mockImplementation(() => {})
-      vi.spyOn(PropertiesFile, 'readDir').mockReturnValue([])
-      vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
-      const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
-      vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue('')
+      vi.spyOn(FileSystem, 'removeDir').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'createDir').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'readDir').mockReturnValue([])
+      vi.spyOn(FileSystem, 'is').mockReturnValue(false)
+      const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue('')
 
       class TestLibraryAiPrompt extends LibraryAiPrompt {
         protected override getPrompts(): string | undefined {
@@ -544,12 +544,12 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
       const rootItem = new TestLibraryAiPromptItem([])
       expect(rootItem.getDir()).toEqual([])
 
-      vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-      vi.spyOn(PropertiesFile, 'isDir').mockReturnValue(true)
-      vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({ name: '@dxtmisha/root-pkg' })
-      vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue('Root description with ./ai-resources/test')
-      vi.spyOn(PropertiesFile, 'readDir').mockReturnValue(['root-screenshot.webp'])
-      vi.spyOn(PropertiesFile, 'copy').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+      vi.spyOn(FileSystem, 'isDir').mockReturnValue(true)
+      vi.spyOn(FileSystem, 'readFile').mockReturnValue({ name: '@dxtmisha/root-pkg' })
+      vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue('Root description with ./ai-resources/test')
+      vi.spyOn(FileSystem, 'readDir').mockReturnValue(['root-screenshot.webp'])
+      vi.spyOn(FileSystem, 'copy').mockImplementation(() => {})
 
       expect(rootItem.testGetDeveloper()).toContain('\'ai-developer.md\'')
       expect(rootItem.testGetTypes()).toContain('ai-packages-types/dxtmisha-root-pkg/ai-types.md')

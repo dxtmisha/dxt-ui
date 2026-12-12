@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BuildPublishPackages } from '../BuildPublishPackages'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PackageFile } from '../../Package/PackageFile'
 import * as runModule from '../../../functions/run'
 
@@ -52,7 +52,7 @@ describe('BuildPublishPackages', () => {
   })
 
   it('scans packages and publishes unrecorded or updated packages', async () => {
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue(['pkg-1', 'pkg-no-publish'] as any)
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue(['pkg-1', 'pkg-no-publish'] as any)
     const runSpy = vi.spyOn(runModule, 'run').mockResolvedValue(true)
 
     vi.spyOn(PackageFile.prototype, 'is').mockReturnValue(true)

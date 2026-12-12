@@ -1,5 +1,5 @@
 import { isFilled, toArray, uniqueArray } from '@dxtmisha/functional-basic'
-import { PropertiesFile, type PropertiesFilePath } from '../Properties/PropertiesFile'
+import { FileSystem, type FileSystemPath } from '@dxtmisha/config'
 import { UI_FILE_GITIGNORE } from '../../config'
 
 /** Regular expression to trim leading and trailing slashes / Регулярное выражение для удаления начальных и конечных слешей */
@@ -16,7 +16,7 @@ export class GitIgnore {
   /** Cached content of the .gitignore file / Кэшированное содержимое файла .gitignore */
   protected content?: string
   /** Path to .gitignore file / Путь к файлу .gitignore */
-  protected gitignorePath: PropertiesFilePath = UI_FILE_GITIGNORE
+  protected gitignorePath: FileSystemPath = UI_FILE_GITIGNORE
   /** List of paths to ignore / Список путей для игнорирования */
   protected paths: string[] = []
 
@@ -31,7 +31,7 @@ export class GitIgnore {
   constructor(
     paths?: string | string[],
     comment?: string,
-    gitignorePath: PropertiesFilePath = UI_FILE_GITIGNORE
+    gitignorePath: FileSystemPath = UI_FILE_GITIGNORE
   ) {
     if (paths) {
       this.addPaths(paths)
@@ -70,7 +70,7 @@ export class GitIgnore {
    */
   getContent(): string {
     if (this.content === undefined) {
-      this.content = String(PropertiesFile.readFileOnly(this.gitignorePath) ?? '').trim()
+      this.content = String(FileSystem.readFileOnly(this.gitignorePath) ?? '').trim()
     }
 
     return this.content
@@ -82,7 +82,7 @@ export class GitIgnore {
    * Возвращает путь к файлу .gitignore.
    * @returns path to .gitignore / путь к .gitignore
    */
-  getGitignorePath(): PropertiesFilePath {
+  getGitignorePath(): FileSystemPath {
     return this.gitignorePath
   }
 
@@ -93,7 +93,7 @@ export class GitIgnore {
    * @param gitignorePath path to .gitignore file / путь к файлу .gitignore
    * @returns this instance / этот экземпляр
    */
-  setGitignorePath(gitignorePath: PropertiesFilePath): this {
+  setGitignorePath(gitignorePath: FileSystemPath): this {
     this.gitignorePath = gitignorePath
     this.content = undefined
     return this
@@ -170,7 +170,7 @@ export class GitIgnore {
 
     const newContent = `${linesToInsert.join('\n')}\n`
 
-    PropertiesFile.writeByPath(this.gitignorePath, newContent, false)
+    FileSystem.writeByPath(this.gitignorePath, newContent, false)
     this.content = undefined
 
     return true

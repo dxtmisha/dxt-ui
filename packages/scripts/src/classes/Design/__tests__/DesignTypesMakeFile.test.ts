@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { UI_DIR_AI_TYPES_LIST } from '../../../config'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { DesignTypesAi } from '../DesignTypesAi'
 import { DesignTypesMakeFile } from '../DesignTypesMakeFile'
 
@@ -63,12 +63,12 @@ describe('DesignTypesMakeFile', () => {
   })
 
   it('reads cached files via getListCache()', () => {
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-    vi.spyOn(PropertiesFile, 'readDirRecursive').mockImplementation((path) => {
+    vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'readDirRecursive').mockImplementation((path) => {
       if (path === UI_DIR_AI_TYPES_LIST) return ['file1.d.ts']
       return []
     })
-    vi.spyOn(PropertiesFile, 'readFileOnly').mockImplementation((path) => {
+    vi.spyOn(FileSystem, 'readFileOnly').mockImplementation((path) => {
       if (Array.isArray(path) && path[0] === UI_DIR_AI_TYPES_LIST && path[1] === 'file1.d.ts') {
         return '// md5:abc\nexport type File1 = string;'
       }
@@ -84,8 +84,8 @@ describe('DesignTypesMakeFile', () => {
   })
 
   it('saves content wrapped in ```typescript markdown code block', () => {
-    const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({
+    const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue({
       name: '@dxtmisha/test-pkg',
       version: '1.0.0'
     } as any)

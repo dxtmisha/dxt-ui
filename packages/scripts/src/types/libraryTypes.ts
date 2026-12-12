@@ -1,4 +1,4 @@
-import type { PropertiesFilePath } from '../classes/Properties/PropertiesFile'
+import type { FileSystemPath } from '@dxtmisha/config'
 
 /**
  * Library component data with design and path information.
@@ -52,7 +52,7 @@ export type LibraryFilesItem = {
   name: string
 
   /** File directory path / Путь к директории файлов */
-  path: PropertiesFilePath
+  path: FileSystemPath
 
   /** Array of file names / Массив имён файлов */
   files: string[]

@@ -2,7 +2,7 @@
 
 import { forEach } from '@dxtmisha/functional-basic'
 
-import { PropertiesFile } from '../classes/Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import type { PropertyItem, PropertyList } from '../types/propertyTypes'
 
 import {
@@ -22,8 +22,8 @@ export const getConstructorProperties = (names: string[]): PropertyList => {
   const data: PropertyList = {}
 
   try {
-    const root = PropertiesFile.getRoot()
-    const rootProject = PropertiesFile.getRootProject()
+    const root = FileSystem.getRoot()
+    const rootProject = FileSystem.getRootProject()
 
     const candidateBases: string[][] = [
       [root, ...UI_DIRS_CONSTRUCTOR],
@@ -31,11 +31,11 @@ export const getConstructorProperties = (names: string[]): PropertyList => {
       ...(rootProject ? [[rootProject, UI_PROJECT_CONSTRUCTOR_NAME, ...UI_DIRS_CONSTRUCTOR]] : [])
     ]
 
-    const base = candidateBases.find(item => PropertiesFile.is(item))
+    const base = candidateBases.find(item => FileSystem.is(item))
 
     if (base) {
       forEach(names, (name) => {
-        const item = PropertiesFile.readFile<PropertyItem>([...base, name, UI_FILE_PROPERTY])
+        const item = FileSystem.readFile<PropertyItem>([...base, name, UI_FILE_PROPERTY])
 
         if (item) {
           data[name] = item

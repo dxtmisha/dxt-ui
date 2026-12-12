@@ -1,4 +1,4 @@
-import { Geo, isArray, isObjectNotArray } from '@dxtmisha/functional'
+import { Geo, isArray, isObjectNotArray } from '@dxtmisha/functional-basic'
 
 import {
   type StorybookArgsItem,

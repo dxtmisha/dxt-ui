@@ -2,7 +2,7 @@ import { promisify } from 'node:util'
 import { execFile } from 'node:child_process'
 
 import { PackageFile } from '../classes/Package/PackageFile'
-import { PropertiesFile } from '../classes/Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 const execFileAsync = /* #__PURE__ */ promisify(execFile)
 
@@ -27,7 +27,7 @@ export async function run(
 
   try {
     const { stdout, stderr } = await execFileAsync(executable, args, {
-      cwd: PropertiesFile.joinPath(packageFile.getDir())
+      cwd: FileSystem.joinPath(packageFile.getDir())
     })
 
     console.log(`Command ${command} for ${name}`)

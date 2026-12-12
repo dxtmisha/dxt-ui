@@ -1,4 +1,4 @@
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 import type { LibraryFiles } from '../../types/libraryTypes'
 
@@ -37,7 +37,7 @@ export class LibraryExport {
   make(): void {
     console.log('Library export')
 
-    PropertiesFile.writeByPath(
+    FileSystem.writeByPath(
       UI_DIRS_FILE_EXPORT,
       `${this.initFile().trim()}\n`
     )
@@ -45,7 +45,7 @@ export class LibraryExport {
     if (this.isSub()) {
       console.log('Library sub export')
 
-      PropertiesFile.writeByPath(
+      FileSystem.writeByPath(
         UI_DIRS_FILE_EXPORT_SUB,
         `${this.initFile(true).trim()}\n`
       )
@@ -73,7 +73,7 @@ export class LibraryExport {
    * @returns true if file is eligible for export / true, если файл подлежит экспорту
    */
   protected isExport(path: string | string[]): boolean {
-    return !PropertiesFile.joinPath(path).match('.test.') && !this.getFile(path).match(UI_FLAG_NOT_EXPORT)
+    return !FileSystem.joinPath(path).match('.test.') && !this.getFile(path).match(UI_FLAG_NOT_EXPORT)
   }
 
   /**
@@ -108,7 +108,7 @@ export class LibraryExport {
     UI_DIRS_LIST_EXPORT
       .forEach((directory) => {
         const path = this.getPath(directory)
-        const list = PropertiesFile.readDirRecursiveWithIndex(path)
+        const list = FileSystem.readDirRecursiveWithIndex(path)
 
         if (list.length > 0) {
           files.push({
@@ -141,7 +141,7 @@ export class LibraryExport {
    * @returns file content string / строка содержимого файла
    */
   protected getFile(path: string | string[]): string {
-    return PropertiesFile.readFile<string>(path) ?? ''
+    return FileSystem.readFile<string>(path) ?? ''
   }
 
   /**
@@ -229,7 +229,7 @@ export class LibraryExport {
     paths.forEach((path) => {
       const fullPath = [UI_DIR_IN, path]
 
-      if (PropertiesFile.is(fullPath)) {
+      if (FileSystem.is(fullPath)) {
         imports.push(`import './${path}'`)
       }
     })

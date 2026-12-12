@@ -1,7 +1,7 @@
 import { promisify } from 'node:util'
 import { execFile } from 'node:child_process'
 
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PackageFile } from '../Package/PackageFile'
 import { run } from '../../functions/run'
 import { UI_DIR_PACKAGES } from '../../config'
@@ -32,7 +32,7 @@ export class BuildPublishPackages {
    * Сканирует директорию пакетов и публикует каждый пакет с новой версией.
    */
   async make(): Promise<void> {
-    const list = PropertiesFile.readDir(this.path)
+    const list = FileSystem.readDir(this.path)
     let changed = 0
 
     console.info(`Publish packages(${list.length})...`)

@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process'
 import { ServerStorage } from '@dxtmisha/functional-basic'
 
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { BrowserItem } from '../BrowserItem'
 import { DesignScreenshotDescription } from './DesignScreenshotDescription'
 
@@ -50,10 +50,10 @@ export class DesignScreenshot {
   async make(): Promise<this> {
     console.info('Screenshot')
 
-    const pathDir = PropertiesFile.getPathDir(`${this.file}.file`)
+    const pathDir = FileSystem.getPathDir(`${this.file}.file`)
 
-    PropertiesFile.removeDir(pathDir)
-    PropertiesFile.createDir(pathDir)
+    FileSystem.removeDir(pathDir)
+    FileSystem.createDir(pathDir)
 
     this.makeServer()
 
@@ -82,11 +82,11 @@ export class DesignScreenshot {
       })
       await browser.screenshot(this.file)
 
-      PropertiesFile.writeGzip(
+      FileSystem.writeGzip(
         `${this.file}-code.html.gz`,
         await browser.getBody()
       )
-      PropertiesFile.writeGzip(
+      FileSystem.writeGzip(
         `${this.file}-styles.css.gz`,
         await browser.getStyles()
       )

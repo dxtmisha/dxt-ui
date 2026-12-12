@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DesignUi } from '../DesignUi'
 import { DesignWiki } from '../DesignWiki'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PropertiesConfig } from '../../Properties/PropertiesConfig'
 
 class TestDesignUi extends DesignUi {
@@ -21,9 +21,9 @@ describe('DesignUi and DesignWiki', () => {
   })
 
   it('initializes wiki file if not already present in DesignWiki', () => {
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
+    vi.spyOn(FileSystem, 'is').mockReturnValue(false)
     vi.spyOn(PropertiesConfig, 'getDesignName').mockReturnValue('c2')
-    const writeSpy = vi.spyOn(PropertiesFile, 'write').mockImplementation(() => {})
+    const writeSpy = vi.spyOn(FileSystem, 'write').mockImplementation(() => {})
 
     const wiki = new DesignWiki()
     wiki.make()
@@ -37,8 +37,8 @@ describe('DesignUi and DesignWiki', () => {
   })
 
   it('skips writing wiki file if already present', () => {
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-    const writeSpy = vi.spyOn(PropertiesFile, 'write').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+    const writeSpy = vi.spyOn(FileSystem, 'write').mockImplementation(() => {})
 
     const wiki = new DesignWiki()
     wiki.make()

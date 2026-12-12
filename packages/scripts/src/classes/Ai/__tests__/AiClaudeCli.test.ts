@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process'
 import { AiClaudeCli } from '../AiClaudeCli'
 import { AiClaudeCliLite } from '../AiClaudeCliLite'
 import { PropertiesConfig } from '../../Properties/PropertiesConfig'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 vi.mock('node:child_process', () => ({
   execFile: vi.fn()
@@ -39,7 +39,7 @@ describe('AiClaudeCliLite and AiClaudeCli', () => {
   })
 
   it('creates temporary prompt files in toContents()', () => {
-    const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+    const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
     const ai = new TestAiClaudeCliLite('key', 'claude-3-5-sonnet')
     ai.addContent('Cli content block')
 
@@ -50,8 +50,8 @@ describe('AiClaudeCliLite and AiClaudeCli', () => {
   })
 
   it('executes child_process.execFile and returns stdout', async () => {
-    vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
-    const removeFileSpy = vi.spyOn(PropertiesFile, 'removeFile').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
+    const removeFileSpy = vi.spyOn(FileSystem, 'removeFile').mockImplementation(() => {})
 
     vi.mocked(execFile).mockImplementation(((
       _file: string,
@@ -73,8 +73,8 @@ describe('AiClaudeCliLite and AiClaudeCli', () => {
   })
 
   it('handles child_process.execFile error gracefully', async () => {
-    vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
-    const removeFileSpy = vi.spyOn(PropertiesFile, 'removeFile').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
+    const removeFileSpy = vi.spyOn(FileSystem, 'removeFile').mockImplementation(() => {})
 
     vi.mocked(execFile).mockImplementation(((
       _file: string,

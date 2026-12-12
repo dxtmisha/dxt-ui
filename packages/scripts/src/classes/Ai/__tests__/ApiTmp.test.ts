@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiTmp } from '../ApiTmp'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 describe('ApiTmp', () => {
   afterEach(() => {
@@ -8,7 +8,7 @@ describe('ApiTmp', () => {
   })
 
   it('creates temporary prompt files with incremented IDs and formatted CLI instruction', () => {
-    const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+    const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
     const apiTmp = new ApiTmp()
     const result1 = apiTmp.createFile('First prompt instruction')
@@ -22,9 +22,9 @@ describe('ApiTmp', () => {
   })
 
   it('cleans up only the temporary files created by the instance', () => {
-    vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
-    const removeFileSpy = vi.spyOn(PropertiesFile, 'removeFile').mockImplementation(() => {})
-    const removeDirSpy = vi.spyOn(PropertiesFile, 'removeDir').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
+    const removeFileSpy = vi.spyOn(FileSystem, 'removeFile').mockImplementation(() => {})
+    const removeDirSpy = vi.spyOn(FileSystem, 'removeDir').mockImplementation(() => {})
 
     const apiTmp = new ApiTmp()
     const result = apiTmp.createFile('Instruction to remove')

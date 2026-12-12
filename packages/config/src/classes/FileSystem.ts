@@ -4,19 +4,21 @@ import requireZlib from 'node:zlib'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { Datetime, forEach, toArray, toKebabCase, transformation } from '@dxtmisha/functional-basic'
 
-import { UI_FILE_INDEX, UI_MODULES, UI_PROJECT_NAME } from '../../config'
+const UI_PROJECT_NAME = '@dxtmisha'
+const UI_MODULES = 'node_modules'
+const UI_FILE_INDEX = 'index.ts'
 
-export type PropertiesFilePath = string | string[]
-export type PropertiesFileValue<T = any> = string | Record<string, T> | Buffer
+export type FileSystemPath = string | string[]
+export type FileSystemValue<T = any> = string | Record<string, T> | Buffer
 
 /**
  * Universal static utility for filesystem orchestration.
  * This class provides a standardized interface for all IO operations within the design system, including path normalization, recursive directory traversal, synchronized file reading/writing, and metadata retrieval. It abstracts platform-specific path differences and ensures consistent data handling across the toolchain.
  *
  * Универсальная статическая утилита для оркестрации файловой системы.
- * Этот класс предоставляет стандартизированный интерфейс для всех операций ввода-вывода в рамках дизайн-системы, включая нормализацию путей, рекурсивный обход директорий, синхронное чтение/запись файлов и получение метаданных. Он абстрагирует различия путей в разных ОС и обеспечивает согласованную обработку данных во всей цепочке инструментов.
+ * Этот класс предоставляет стандартизированный интерфейс для всех операций ввода-вывода в рамках дизайн-системы, включая нормализацию путей, рекурсивный обход директорий, синхронное чтение/запись файлов и получение метанных. Он абстрагирует различия путей в разных ОС и обеспечивает согласованную обработку данных во всей цепочке инструментов.
  */
-export class PropertiesFile {
+export class FileSystem {
   protected static _root?: string
   protected static _module?: boolean
 
@@ -79,7 +81,7 @@ export class PropertiesFile {
    * Синхронно проверяет существование файла или директории по указанному пути.
    * @param path target filesystem path to verify / целевой путь в файловой системе для проверки
    */
-  static is(path: PropertiesFilePath): boolean {
+  static is(path: FileSystemPath): boolean {
     return requireFs.existsSync(this.joinPath(path))
   }
 
@@ -89,7 +91,7 @@ export class PropertiesFile {
    * Определяет, указывает ли указанный путь на директорию.
    * @param path path to the filesystem element / путь к элементу файловой системы
    */
-  static isDir(path: PropertiesFilePath): boolean {
+  static isDir(path: FileSystemPath): boolean {
     if (this.is(path)) {
       return requireFs.statSync(this.joinPath(path))?.isDirectory() ?? false
     }
@@ -112,7 +114,7 @@ export class PropertiesFile {
    * Объединяет несколько сегментов пути в одну нормализованную строку пути, используя разделитель ОС.
    * @param path array or string of path segments / массив или строка сегментов пути
    */
-  static joinPath(path: PropertiesFilePath): string {
+  static joinPath(path: FileSystemPath): string {
     const pathArray = forEach(
       toArray(path),
       item => this.toSep(item)
@@ -130,7 +132,7 @@ export class PropertiesFile {
    * @param extension file extension by default is json/ расширение файла по умолчанию - json
    */
   static joinPathByName(
-    path: PropertiesFilePath,
+    path: FileSystemPath,
     name: string,
     extension = 'json'
   ): string {
@@ -198,7 +200,7 @@ export class PropertiesFile {
    * Возвращает путь к директории, убрав название файла из пути.
    * @param path path to the file/ путь к файлу
    */
-  static getPathDir(path: PropertiesFilePath): string {
+  static getPathDir(path: FileSystemPath): string {
     if (this.isDir(path)) {
       return this.joinPath(path)
     } else {
@@ -215,7 +217,7 @@ export class PropertiesFile {
    * @param extension file extension by default is json/ расширение файла по умолчанию - json
    */
   static getPathFile(
-    path: PropertiesFilePath,
+    path: FileSystemPath,
     name: string,
     extension = 'json'
   ): string[] {
@@ -228,7 +230,7 @@ export class PropertiesFile {
    * Метод разбивает путь на массив компонентов.
    * @param path path to the directory/ путь к директории
    */
-  static splitForDir(path: PropertiesFilePath): string[] {
+  static splitForDir(path: FileSystemPath): string[] {
     const dir = this.isDir(path) ? path : this.parse(path)?.dir
     return (this.joinPath(dir || '')).split(requirePath.sep)
   }
@@ -239,7 +241,7 @@ export class PropertiesFile {
    * Метод возвращает объект, свойства которого представляют существенные элементы пути.
    * @param path filename/ имя файла
    */
-  static parse(path: PropertiesFilePath): requirePath.ParsedPath {
+  static parse(path: FileSystemPath): requirePath.ParsedPath {
     return requirePath.parse(this.joinPath(path))
   }
 
@@ -258,7 +260,7 @@ export class PropertiesFile {
    * Получение информации о файле.
    * @param path path to the file/ путь к файлу
    */
-  static stat(path: PropertiesFilePath): requireFs.Stats | undefined {
+  static stat(path: FileSystemPath): requireFs.Stats | undefined {
     if (this.is(path)) {
       return { ...requireFs.statSync(this.joinPath(path)) }
     }
@@ -272,7 +274,7 @@ export class PropertiesFile {
    * Возвращает время последнего изменения файла.
    * @param path path to the file/ путь к файлу
    */
-  static getTime(path: PropertiesFilePath): string | undefined {
+  static getTime(path: FileSystemPath): string | undefined {
     return new Datetime(this.stat(path)?.mtimeMs, 'full').standard()
   }
 
@@ -282,7 +284,7 @@ export class PropertiesFile {
    * Преобразует путь для использования текущего разделителя ОС.
    * @param path path to the directory/ путь к директории
    */
-  static toSep(path: string): PropertiesFilePath {
+  static toSep(path: string): FileSystemPath {
     const sep = this.sep()
 
     if (sep === '/') {
@@ -299,7 +301,7 @@ export class PropertiesFile {
    * @param path path to the file or directory / путь к файлу или директории
    * @returns file URL string / строка file URL
    */
-  static toUrl(path: PropertiesFilePath): string {
+  static toUrl(path: FileSystemPath): string {
     return pathToFileURL(requirePath.resolve(this.root, this.joinPath(path))).href
   }
 
@@ -309,7 +311,7 @@ export class PropertiesFile {
    * Читает содержимое директории.
    * @param path path to the directory/ путь к директории
    */
-  static readDir(path: PropertiesFilePath): string[] {
+  static readDir(path: FileSystemPath): string[] {
     return this.is(path) ? requireFs.readdirSync(this.joinPath(path)) : []
   }
 
@@ -320,7 +322,7 @@ export class PropertiesFile {
    * @param path path to the directory/ путь к директории
    */
   static readDirRecursive(
-    path: PropertiesFilePath
+    path: FileSystemPath
   ): string[] {
     return this
       .readDirAndFileRecursive(path)
@@ -334,7 +336,7 @@ export class PropertiesFile {
    * @param path path to the directory/ путь к директории
    */
   static readDirRecursiveWithIndex(
-    path: PropertiesFilePath
+    path: FileSystemPath
   ): string[] {
     return this
       .readDirAndFileRecursive(path, undefined, true)
@@ -348,7 +350,7 @@ export class PropertiesFile {
    * @param path path to the directory/ путь к директории
    */
   static readDirOnlyRecursive(
-    path: PropertiesFilePath
+    path: FileSystemPath
   ): string[] {
     return this
       .readDirAndFileRecursive(path)
@@ -364,8 +366,8 @@ export class PropertiesFile {
    * @param isIndex whether to include the root directory in the list/ включать ли корневую директорию в список
    */
   static readDirAndFileRecursive(
-    path: PropertiesFilePath,
-    fullPath: PropertiesFilePath = [],
+    path: FileSystemPath,
+    fullPath: FileSystemPath = [],
     isIndex: boolean = false
   ): string[] {
     const dirs = this.readDir(path)
@@ -401,7 +403,7 @@ export class PropertiesFile {
    * Синхронно читает и парсит содержимое файла (JSON или обычный текст).
    * @param path path to the target file / путь к целевому файлу
    */
-  static readFile<R>(path: PropertiesFilePath): R | undefined {
+  static readFile<R>(path: FileSystemPath): R | undefined {
     if (this.is(path)) {
       try {
         return transformation(
@@ -421,7 +423,7 @@ export class PropertiesFile {
    * Возвращает содержимое файла, без преобразования значения.
    * @param path filename/ имя файла
    */
-  static readFileOnly(path: PropertiesFilePath): string | undefined {
+  static readFileOnly(path: FileSystemPath): string | undefined {
     if (this.is(path)) {
       try {
         return requireFs.readFileSync(this.joinPath(path)).toString()
@@ -439,7 +441,7 @@ export class PropertiesFile {
    * Синхронно создает директорию.
    * @param path path to the directory/ путь к директории
    */
-  static createDir(path: PropertiesFilePath): void {
+  static createDir(path: FileSystemPath): void {
     const dir: string[] = [this.root]
 
     this.splitForDir(this.removeRootInPath(path)).forEach((name) => {
@@ -459,8 +461,8 @@ export class PropertiesFile {
    * @param value data to be stored / данные для хранения
    * @param extension file extension (defaults to 'json') / расширение файла (по умолчанию 'json')
    */
-  static write<T extends PropertiesFileValue>(
-    path: PropertiesFilePath,
+  static write<T extends FileSystemValue>(
+    path: FileSystemPath,
     name: string,
     value: T,
     extension = 'json'
@@ -479,8 +481,8 @@ export class PropertiesFile {
    * @param value values for storage/ значения для хранения
    * @param transform whether to transform the value/ преобразовывать ли значение
    */
-  static writeByPath<T extends PropertiesFileValue>(
-    path: PropertiesFilePath,
+  static writeByPath<T extends FileSystemValue>(
+    path: FileSystemPath,
     value: T,
     transform: boolean = true
   ): void {
@@ -505,7 +507,7 @@ export class PropertiesFile {
    * @param level gzip compression level (0-9, default 9) / уровень сжатия gzip (0-9, по умолчанию 9)
    */
   static writeGzip(
-    path: PropertiesFilePath,
+    path: FileSystemPath,
     value: string | Buffer,
     level: number = requireZlib.constants.Z_BEST_COMPRESSION
   ): void {
@@ -530,8 +532,8 @@ export class PropertiesFile {
    * @param pathsSrc source filename to copy/ исходное имя файла для копирования
    */
   static copy(
-    path: PropertiesFilePath,
-    pathsSrc: PropertiesFilePath
+    path: FileSystemPath,
+    pathsSrc: FileSystemPath
   ): void {
     this.createDir(path)
 
@@ -549,8 +551,8 @@ export class PropertiesFile {
    * @param pathsSrc source gzip file path / исходный путь к gzip-файлу
    */
   static copyGunzip(
-    path: PropertiesFilePath,
-    pathsSrc: PropertiesFilePath
+    path: FileSystemPath,
+    pathsSrc: FileSystemPath
   ): void {
     this.createDir(path)
 
@@ -570,7 +572,7 @@ export class PropertiesFile {
    * @param path path to the directory/ путь к директории
    */
   static removeDir(
-    path: PropertiesFilePath
+    path: FileSystemPath
   ): void {
     if (this.isDir(path)) {
       requireFs.rmSync(this.joinPath(path), {
@@ -587,7 +589,7 @@ export class PropertiesFile {
    * @param path path to the file/ путь к файлу
    */
   static removeFile(
-    path: PropertiesFilePath
+    path: FileSystemPath
   ): void {
     if (this.is(path)) {
       requireFs.unlinkSync(this.joinPath(path))
@@ -595,8 +597,8 @@ export class PropertiesFile {
   }
 
   static rename(
-    path: PropertiesFilePath,
-    newPath: PropertiesFilePath
+    path: FileSystemPath,
+    newPath: FileSystemPath
   ): void {
     requireFs.renameSync(
       this.joinPath(path),
@@ -612,7 +614,7 @@ export class PropertiesFile {
    * @param mode file permissions/ права доступа к файлу
    */
   static chmod(
-    path: PropertiesFilePath,
+    path: FileSystemPath,
     mode: string | number = 0o755
   ): void {
     requireFs.chmodSync(
@@ -627,7 +629,7 @@ export class PropertiesFile {
    * Удаление root из пути.
    * @param path path to the directory/ путь к директории
    */
-  private static removeRootInPath(path: PropertiesFilePath): string {
+  private static removeRootInPath(path: FileSystemPath): string {
     return this.joinPath(path)
       .replace(`${this.root}${requirePath.sep}`, '')
       .replace(`${this.root}`, '')

@@ -4,7 +4,7 @@ import { toArray, toCamelCase, toCamelCaseFirst, toKebabCase } from '@dxtmisha/f
 import { getPackageJson } from '../../functions/getPackageJson'
 
 import { PropertiesConfig } from '../Properties/PropertiesConfig'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { DesignStructure } from './DesignStructure'
 import { DesignReplace } from './DesignReplace'
 
@@ -77,7 +77,7 @@ export abstract class DesignCommand {
    * @returns true if file exists / true, если файл существует
    */
   protected isFile(name: string | string[]): boolean {
-    return PropertiesFile.is([...this.dir, ...toArray(name)])
+    return FileSystem.is([...this.dir, ...toArray(name)])
   }
 
   /**
@@ -177,7 +177,7 @@ export abstract class DesignCommand {
    * @returns file content or undefined / содержимое файла или undefined
    */
   protected read(name: string | string[]): string | undefined {
-    return PropertiesFile.readFile<string>([...this.dir, ...toArray(name)])
+    return FileSystem.readFile<string>([...this.dir, ...toArray(name)])
   }
 
   /**
@@ -229,7 +229,7 @@ export abstract class DesignCommand {
   protected write(name: string, value: string): void {
     this.console(name)
 
-    PropertiesFile.write(
+    FileSystem.write(
       this.dir,
       name,
       value,
@@ -260,7 +260,7 @@ export abstract class DesignCommand {
         focus[key] = value
       }
 
-      PropertiesFile.writeByPath(UI_FILE_PACKAGE, packageFile)
+      FileSystem.writeByPath(UI_FILE_PACKAGE, packageFile)
     }
 
     return this

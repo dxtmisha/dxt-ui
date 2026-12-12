@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ComponentItem } from '../ComponentItem'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 class TestComponentItem extends ComponentItem {
   public testGetName() {
@@ -43,17 +43,17 @@ describe('ComponentItem', () => {
   })
 
   it('reads project name from package.json or defaults to Project', () => {
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({ name: '@dxtmisha/ui' })
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue({ name: '@dxtmisha/ui' })
     const item = new TestComponentItem('src/components/MyButton')
     expect(item.testGetProjectName()).toBe('@dxtmisha/ui')
 
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue(undefined)
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue(undefined)
     const itemDefault = new TestComponentItem('src/components/MyButton')
     expect(itemDefault.testGetProjectName()).toBe('Project')
   })
 
   it('replaces template placeholders correctly', () => {
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({ name: 'my-project' })
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue({ name: 'my-project' })
     const item = new TestComponentItem('src/components/UserCard')
 
     const input = 'import { UserCard } from \'[project]\'\nconst cls = \'component-doc\'\n// [path]\n_.gitignore.txt'
@@ -67,9 +67,9 @@ describe('ComponentItem', () => {
   })
 
   it('generates and writes files for all sample templates in make() without library entry by default', () => {
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({ name: 'my-project' })
-    const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
-    const chmodSpy = vi.spyOn(PropertiesFile, 'chmod').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue({ name: 'my-project' })
+    const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
+    const chmodSpy = vi.spyOn(FileSystem, 'chmod').mockImplementation(() => {})
 
     const item = new TestComponentItem('src/components/CustomBadge')
     item.setSample({
@@ -84,9 +84,9 @@ describe('ComponentItem', () => {
   })
 
   it('generates library entry file when isLibrary is true', () => {
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue({ name: 'my-project' })
-    const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
-    const chmodSpy = vi.spyOn(PropertiesFile, 'chmod').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue({ name: 'my-project' })
+    const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
+    const chmodSpy = vi.spyOn(FileSystem, 'chmod').mockImplementation(() => {})
 
     const item = new TestComponentItem('src/components/CustomBadge', true)
     item.setSample({
@@ -101,8 +101,8 @@ describe('ComponentItem', () => {
   })
 
   it('generates library entry file for component in makeLibrary()', () => {
-    const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
-    const chmodSpy = vi.spyOn(PropertiesFile, 'chmod').mockImplementation(() => {})
+    const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
+    const chmodSpy = vi.spyOn(FileSystem, 'chmod').mockImplementation(() => {})
 
     const item = new TestComponentItem('Ui/Button')
     item.testMakeLibrary()

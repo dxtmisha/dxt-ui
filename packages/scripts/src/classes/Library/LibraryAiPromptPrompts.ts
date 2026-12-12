@@ -1,4 +1,4 @@
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { UI_DIR_AI_PROMPTS } from '../../config'
 import type { LibraryAiPromptItemMetadata } from '../../types/libraryTypes'
 
@@ -61,11 +61,11 @@ ${list.join('\n')}
    * @protected
    */
   protected getList(): string[] {
-    if (!PropertiesFile.isDir(this.dir)) {
+    if (!FileSystem.isDir(this.dir)) {
       return []
     }
 
-    const files = PropertiesFile.readDir(this.dir)
+    const files = FileSystem.readDir(this.dir)
     const result: string[] = []
 
     files.sort()
@@ -76,7 +76,7 @@ ${list.join('\n')}
       }
 
       const filePath = `${this.dir}/${file}`
-      const content = PropertiesFile.readFileOnly(filePath)
+      const content = FileSystem.readFileOnly(filePath)
 
       if (content) {
         const metadata = this.getMetadata(content)

@@ -1,4 +1,4 @@
-import { forEach, Geo, isObjectNotArray, toCamelCase } from '@dxtmisha/functional'
+import { forEach, Geo, isObjectNotArray, toCamelCase } from '@dxtmisha/functional-basic'
 
 import { WikiStorybookItem } from './WikiStorybookItem'
 import { WikiStorybookProp } from './WikiStorybookProp'

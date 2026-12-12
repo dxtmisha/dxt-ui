@@ -4,7 +4,7 @@ import { ServerStorage, toCamelCaseFirst } from '@dxtmisha/functional-basic'
 import { getPackageJson } from '../../functions/getPackageJson'
 
 import { PropertiesConfig } from '../Properties/PropertiesConfig'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { LibraryItems } from '../Library/LibraryItems'
 import { DesignWikiStormItem } from './DesignWikiStormItem'
 
@@ -59,7 +59,7 @@ export class DesignWikiStorm {
         }
       }
 
-      PropertiesFile.writeByPath(
+      FileSystem.writeByPath(
         [this.dir, 'web-types.json'],
         data
       )

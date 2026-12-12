@@ -3,7 +3,7 @@
 import { toCamelCaseFirst } from '@dxtmisha/functional-basic'
 
 import { PropertiesConfig } from '../Properties/PropertiesConfig'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 import {
   UI_DIRS_WIKI,
@@ -33,10 +33,10 @@ export class DesignWiki {
    * Создает файл с описанием компонентов для wiki.
    */
   protected initWikiFile(): void {
-    if (!PropertiesFile.is([...UI_DIRS_WIKI, `${UI_FILE_NAME_WIKI}.ts`])) {
+    if (!FileSystem.is([...UI_DIRS_WIKI, `${UI_FILE_NAME_WIKI}.ts`])) {
       const designName = PropertiesConfig.getDesignName()
 
-      PropertiesFile.write(
+      FileSystem.write(
         UI_DIRS_WIKI,
         UI_FILE_NAME_WIKI,
         [

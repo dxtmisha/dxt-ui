@@ -1,7 +1,7 @@
 import requireFs from 'node:fs'
 import { forEach, isArray, isFilled, isObject, isString } from '@dxtmisha/functional-basic'
 
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { useAi } from '../../composables/useAi'
 
 import type { AiImageItem } from '../../types/aiTypes'
@@ -37,7 +37,7 @@ export class DesignScreenshotDescription {
    * @returns true if description file exists / true, если файл описания существует
    */
   is(): boolean {
-    return PropertiesFile.is(this.getJsonPath())
+    return FileSystem.is(this.getJsonPath())
   }
 
   /**
@@ -47,7 +47,7 @@ export class DesignScreenshotDescription {
    * @returns directory path / путь к директории
    */
   getDir(): string {
-    return PropertiesFile.getPathDir(this.getJsonPath())
+    return FileSystem.getPathDir(this.getJsonPath())
   }
 
   /**
@@ -70,8 +70,8 @@ export class DesignScreenshotDescription {
     if (this.items === undefined) {
       const path = this.getJsonPath()
 
-      if (PropertiesFile.is(path)) {
-        const data = PropertiesFile.readFile<DesignScreenshotList>(path)
+      if (FileSystem.is(path)) {
+        const data = FileSystem.readFile<DesignScreenshotList>(path)
 
         if (isArray(data)) {
           this.items = data
@@ -134,7 +134,7 @@ export class DesignScreenshotDescription {
    * @protected
    */
   protected getImage(fileName: string): AiImageItem | undefined {
-    const filePath = PropertiesFile.joinPath([this.getDir(), fileName])
+    const filePath = FileSystem.joinPath([this.getDir(), fileName])
 
     try {
       const buffer = requireFs.readFileSync(filePath)
@@ -164,11 +164,11 @@ export class DesignScreenshotDescription {
   protected getImageFiles(): string[] {
     const dir = this.getDir()
 
-    if (!PropertiesFile.is(dir)) {
+    if (!FileSystem.is(dir)) {
       return []
     }
 
-    const files = PropertiesFile.readDir(dir)
+    const files = FileSystem.readDir(dir)
     const imageFiles = forEach(
       files,
       (fileName) => {
@@ -208,7 +208,7 @@ export class DesignScreenshotDescription {
    * @protected
    */
   protected saveJson(items: DesignScreenshotList): void {
-    PropertiesFile.writeByPath(
+    FileSystem.writeByPath(
       this.getJsonPath(),
       items
     )

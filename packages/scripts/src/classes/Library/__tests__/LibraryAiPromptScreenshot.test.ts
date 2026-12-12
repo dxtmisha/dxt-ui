@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LibraryAiPromptScreenshot } from '../LibraryAiPromptScreenshot'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 class TestLibraryAiPromptScreenshot extends LibraryAiPromptScreenshot {
   public testGetDescriptionsMap() {
@@ -28,10 +28,10 @@ describe('LibraryAiPromptScreenshot', () => {
   it('checks screenshot directory existence in isScreenshot()', () => {
     const screenshot = new LibraryAiPromptScreenshot(['packages', 'd1'])
 
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'is').mockReturnValue(true)
     expect(screenshot.isScreenshot()).toBe(true)
 
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
+    vi.spyOn(FileSystem, 'is').mockReturnValue(false)
     expect(screenshot.isScreenshot()).toBe(false)
   })
 
@@ -61,11 +61,11 @@ describe('LibraryAiPromptScreenshot', () => {
   it('reads descriptions map from screenshot.json', () => {
     const screenshot = new TestLibraryAiPromptScreenshot(['packages', 'd1'])
 
-    vi.spyOn(PropertiesFile, 'is').mockImplementation((path: any) => {
+    vi.spyOn(FileSystem, 'is').mockImplementation((path: any) => {
       const pathString = Array.isArray(path) ? path.join('/') : path
       return pathString.endsWith('screenshot.json')
     })
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue([
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue([
       { name: 'screenshot-8_1.webp', description: 'Showcase grid' },
       { name: 'screenshot-8_2.webp', description: 'Button and icon components' }
     ] as any)
@@ -79,18 +79,18 @@ describe('LibraryAiPromptScreenshot', () => {
   it('formats screenshot prompt with descriptions, copies HTML/CSS artifacts, and excludes JSON file', () => {
     const screenshot = new LibraryAiPromptScreenshot(['packages', 'd1'], '@dxtmisha/d1')
 
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue([
+    vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue([
       'screenshot-8_1.webp',
       'screenshot-8_2.webp',
       'screenshot-code.html',
       'screenshot-styles.css',
       'screenshot.json'
     ])
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue([
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue([
       { name: 'screenshot-8_1.webp', description: 'Showcase grid overview' }
     ] as any)
-    const copySpy = vi.spyOn(PropertiesFile, 'copy').mockImplementation(() => {})
+    const copySpy = vi.spyOn(FileSystem, 'copy').mockImplementation(() => {})
 
     const result = screenshot.make()
     expect(result).toBeDefined()
@@ -114,16 +114,16 @@ describe('LibraryAiPromptScreenshot', () => {
   it('decompresses gzipped HTML/CSS artifacts into uncompressed files in types directory', () => {
     const screenshot = new LibraryAiPromptScreenshot(['packages', 'd1'], '@dxtmisha/d1')
 
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue([
+    vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue([
       'screenshot-8_1.webp',
       'screenshot-code.html.gz',
       'screenshot-styles.css.gz',
       'screenshot.json'
     ])
-    vi.spyOn(PropertiesFile, 'readFile').mockReturnValue([])
-    const gunzipSpy = vi.spyOn(PropertiesFile, 'copyGunzip').mockImplementation(() => {})
-    const copySpy = vi.spyOn(PropertiesFile, 'copy').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'readFile').mockReturnValue([])
+    const gunzipSpy = vi.spyOn(FileSystem, 'copyGunzip').mockImplementation(() => {})
+    const copySpy = vi.spyOn(FileSystem, 'copy').mockImplementation(() => {})
 
     const result = screenshot.make()
     expect(result).toBeDefined()
@@ -145,7 +145,7 @@ describe('LibraryAiPromptScreenshot', () => {
   it('returns undefined when no screenshot files exist', () => {
     const screenshot = new LibraryAiPromptScreenshot(['packages', 'd1'])
 
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
+    vi.spyOn(FileSystem, 'is').mockReturnValue(false)
     expect(screenshot.make()).toBeUndefined()
   })
 })

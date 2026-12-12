@@ -2,7 +2,7 @@ import { run } from '../../functions/run'
 
 import { GitIgnore } from '../Git/GitIgnore'
 import { GitRead } from '../Git/GitRead'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PackageFile } from '../Package/PackageFile'
 
 import { UI_DIR_PACKAGES } from '../../config'
@@ -71,7 +71,7 @@ export class BuildPackages {
     this.code = options.code
     this.logFile = options.logFile
     this.date = options.date
-    this.log = PropertiesFile.readFile(this.getLogPath()) ?? {}
+    this.log = FileSystem.readFile(this.getLogPath()) ?? {}
   }
 
   /**
@@ -153,14 +153,14 @@ export class BuildPackages {
    * @returns commit date string / строка даты коммита
    */
   protected getDate(packageFile: PackageFile): string {
-    const path = PropertiesFile.joinPath(packageFile.getDir())
+    const path = FileSystem.joinPath(packageFile.getDir())
     const date = GitRead.getFileDate(path)
 
     if (date) {
       return date
     }
 
-    return PropertiesFile.getTime(packageFile.getDir()) ?? ''
+    return FileSystem.getTime(packageFile.getDir()) ?? ''
   }
 
   /**
@@ -268,7 +268,7 @@ export class BuildPackages {
    * Добавляет файл лога сборки в .gitignore.
    */
   protected initGitIgnore(): void {
-    const logPath = PropertiesFile.joinPath(this.getLogPath())
+    const logPath = FileSystem.joinPath(this.getLogPath())
     new GitIgnore(logPath, 'Logs').make()
   }
 
@@ -278,7 +278,7 @@ export class BuildPackages {
    * Сохраняет лог сборки в файл.
    */
   protected saveLog(): void {
-    PropertiesFile.writeByPath(this.getLogPath(), this.log)
+    FileSystem.writeByPath(this.getLogPath(), this.log)
   }
 
   /**
@@ -290,7 +290,7 @@ export class BuildPackages {
    * @returns sorted list of package files / отсортированный список файлов пакетов
    */
   private getList(): PackageFile[] {
-    const list = PropertiesFile.readDir(this.path)
+    const list = FileSystem.readDir(this.path)
     const packages: PackageFile[] = []
 
     for (const folder of list) {

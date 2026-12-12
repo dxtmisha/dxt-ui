@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PackageInit } from '../PackageInit'
 import { PackageInitItem } from '../PackageItem'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PropertiesConfig } from '../../Properties/PropertiesConfig'
 
 class TestPackageInitItem extends PackageInitItem {
@@ -57,8 +57,8 @@ describe('PackageInit and PackageInitItem', () => {
 
     it('writes files with content substitution and chmod', () => {
       vi.spyOn(PropertiesConfig, 'getPackagePrefix').mockReturnValue('@dxtmisha')
-      const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
-      const chmodSpy = vi.spyOn(PropertiesFile, 'chmod').mockImplementation(() => {})
+      const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
+      const chmodSpy = vi.spyOn(FileSystem, 'chmod').mockImplementation(() => {})
 
       const item = new TestPackageInitItem('widget', ['packages', 'widget'], 'ui')
       item.testWriteFile('packages/widget/src/index.ts', 'export * from \'@packages/library\'; name: [name]')
@@ -71,9 +71,9 @@ describe('PackageInit and PackageInitItem', () => {
     })
 
     it('initializes package files on make()', () => {
-      vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
-      vi.spyOn(PropertiesFile, 'chmod').mockImplementation(() => {})
-      vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
+      vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'chmod').mockImplementation(() => {})
+      vi.spyOn(FileSystem, 'is').mockReturnValue(false)
 
       const item = new PackageInitItem('core', ['packages', 'core'], 'ui')
       item.make()
@@ -82,7 +82,7 @@ describe('PackageInit and PackageInitItem', () => {
 
   describe('PackageInit', () => {
     it('discovers empty package directories and invokes PackageInitItem', () => {
-      vi.spyOn(PropertiesFile, 'readDir').mockImplementation((path: any) => {
+      vi.spyOn(FileSystem, 'readDir').mockImplementation((path: any) => {
         if (Array.isArray(path)) return [] // subdirs are empty
         return ['empty-pkg']
       })

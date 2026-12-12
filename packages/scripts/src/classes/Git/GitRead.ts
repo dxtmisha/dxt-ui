@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process'
 import { Datetime, forEach, removeCommonPrefix } from '@dxtmisha/functional-basic'
 
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 import { type GitFileList, GitStatus } from '../../types/gitTypes'
 
@@ -78,7 +78,7 @@ export class GitRead {
 
         const pathCommonPrefix = removeCommonPrefix(path, prefix)
         const pathByOS = this.splitPath(pathCommonPrefix)
-        const fileDate = PropertiesFile.getTime(pathByOS)
+        const fileDate = FileSystem.getTime(pathByOS)
 
         return {
           path: pathCommonPrefix,

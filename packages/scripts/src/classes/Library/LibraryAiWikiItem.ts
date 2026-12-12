@@ -3,7 +3,7 @@
 import type { LibraryData } from '../../types/libraryTypes'
 
 import { PropertiesConfig } from '../Properties/PropertiesConfig'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 import { UI_DIRS_COMPONENTS } from '../../config'
 
@@ -29,7 +29,7 @@ export class LibraryAiWikiItem {
    * @returns true if AI wiki component file exists / true, если файл компонента AI wiki существует
    */
   isAiWiki(): boolean {
-    return PropertiesFile.is(this.getPath())
+    return FileSystem.is(this.getPath())
   }
 
   /**

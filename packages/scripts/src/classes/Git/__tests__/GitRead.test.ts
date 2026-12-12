@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GitRead } from '../GitRead'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 describe('GitRead', () => {
   afterEach(() => {
@@ -78,7 +78,7 @@ describe('GitRead', () => {
       if (cmd.includes('status')) return 'M  packages/scripts/src/file.ts'
       return ''
     })
-    vi.spyOn(PropertiesFile, 'getTime').mockReturnValue('2026-08-29 07:00:00')
+    vi.spyOn(FileSystem, 'getTime').mockReturnValue('2026-08-29 07:00:00')
 
     const list = GitRead.getListPorcelain()
     expect(list).toHaveLength(1)

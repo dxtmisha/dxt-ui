@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 import { UI_FILE_AI_AGENTS } from '../../config'
 import agentsPromptText from '../../media/templates/prompts/aiPromptAgents.en.md?raw'
@@ -34,13 +34,13 @@ export class LibraryAiPromptAgents {
   make(): void {
     const section = this.getSection()
 
-    if (!PropertiesFile.is(this.targetFile)) {
+    if (!FileSystem.is(this.targetFile)) {
       console.log(`-- Creating ${this.targetFile} with ai-prompt section...`)
       this.write(this.getInitial(section))
       return
     }
 
-    const existingContent = PropertiesFile.readFileOnly(this.targetFile) ?? ''
+    const existingContent = FileSystem.readFileOnly(this.targetFile) ?? ''
 
     if (this.isMarker(existingContent)) {
       this.updateMarker(existingContent, section)
@@ -175,7 +175,7 @@ export class LibraryAiPromptAgents {
    * @protected
    */
   protected write(content: string): this {
-    PropertiesFile.writeByPath(
+    FileSystem.writeByPath(
       this.targetFile,
       content
     )

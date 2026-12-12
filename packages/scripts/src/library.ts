@@ -46,7 +46,6 @@ export * from './classes/Library/LibraryAiPromptScreenshot'
 export * from './classes/Library/LibraryExport'
 export * from './classes/Package/PackageFile'
 export * from './classes/Package/PackageInit'
-export * from './classes/Properties/PropertiesFile'
 
 // Composables
 export * from './composables/useAi'

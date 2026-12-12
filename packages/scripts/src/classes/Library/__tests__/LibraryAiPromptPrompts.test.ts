@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LibraryAiPromptPrompts } from '../LibraryAiPromptPrompts'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 class TestLibraryAiPromptPrompts extends LibraryAiPromptPrompts {
   public testGetList(): string[] {
@@ -22,15 +22,15 @@ describe('LibraryAiPromptPrompts', () => {
   })
 
   it('returns undefined from make() when directory does not exist', () => {
-    vi.spyOn(PropertiesFile, 'isDir').mockReturnValue(false)
+    vi.spyOn(FileSystem, 'isDir').mockReturnValue(false)
 
     const instance = new LibraryAiPromptPrompts('ai-prompts')
     expect(instance.make()).toBeUndefined()
   })
 
   it('returns undefined from make() when no markdown files with frontmatter exist', () => {
-    vi.spyOn(PropertiesFile, 'isDir').mockReturnValue(true)
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue(['notes.txt', 'image.png'])
+    vi.spyOn(FileSystem, 'isDir').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue(['notes.txt', 'image.png'])
 
     const instance = new LibraryAiPromptPrompts('ai-prompts')
     expect(instance.make()).toBeUndefined()
@@ -95,9 +95,9 @@ description: only-description
   })
 
   it('generates consolidated prompts markdown section in make()', () => {
-    vi.spyOn(PropertiesFile, 'isDir').mockReturnValue(true)
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue(['jdoc.md', 'changelog.md', 'other.txt'])
-    vi.spyOn(PropertiesFile, 'readFileOnly').mockImplementation((path: any) => {
+    vi.spyOn(FileSystem, 'isDir').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue(['jdoc.md', 'changelog.md', 'other.txt'])
+    vi.spyOn(FileSystem, 'readFileOnly').mockImplementation((path: any) => {
       const pathString = Array.isArray(path) ? path.join('/') : path
       if (pathString.includes('jdoc.md')) {
         return `---

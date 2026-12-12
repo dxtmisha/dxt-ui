@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { DesignTypes } from '../DesignTypes'
 import { DesignTypesAi } from '../DesignTypesAi'
 import { DesignTypesBuild } from '../DesignTypesBuild'
@@ -69,8 +69,8 @@ describe('DesignTypes', () => {
       }
     }
 
-    vi.spyOn(PropertiesFile, 'readFileOnly').mockReturnValue('')
-    const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'readFileOnly').mockReturnValue('')
+    const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
 
     const designTypes = new TestDesignTypes()
     designTypes.testInitGitIgnore()

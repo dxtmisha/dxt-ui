@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PropertiesItems } from '../PropertiesItems'
 import { PropertiesKeys } from '../PropertiesKeys'
-import { PropertiesFile } from '../PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 describe('PropertiesItems and PropertiesKeys', () => {
   afterEach(() => {
@@ -33,7 +33,7 @@ describe('PropertiesItems and PropertiesKeys', () => {
     })
 
     it('writes step cache via write()', () => {
-      const writeSpy = vi.spyOn(PropertiesFile, 'write').mockImplementation(() => {})
+      const writeSpy = vi.spyOn(FileSystem, 'write').mockImplementation(() => {})
 
       const items = new PropertiesItems({})
       items.write('step-1')

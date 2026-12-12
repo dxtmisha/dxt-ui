@@ -1,4 +1,4 @@
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 import {
   UI_FILE_AI_MCP
@@ -29,7 +29,7 @@ export class LibraryAiMcpItem {
    * @returns true if ai-mcp-resources.json file exists / true, если файл ai-mcp-resources.json существует
    */
   isMcp(): boolean {
-    return PropertiesFile.is(this.getPath(UI_FILE_AI_MCP))
+    return FileSystem.is(this.getPath(UI_FILE_AI_MCP))
   }
 
   /**
@@ -40,7 +40,7 @@ export class LibraryAiMcpItem {
    */
   make(): Record<string, any>[] | undefined {
     if (this.isMcp()) {
-      const data = PropertiesFile.readFile<Record<string, any>[]>(this.getPath(UI_FILE_AI_MCP))
+      const data = FileSystem.readFile<Record<string, any>[]>(this.getPath(UI_FILE_AI_MCP))
 
       if (
         Array.isArray(data)

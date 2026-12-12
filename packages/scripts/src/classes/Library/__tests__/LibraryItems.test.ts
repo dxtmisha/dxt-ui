@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LibraryItems } from '../LibraryItems'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PropertiesConfig } from '../../Properties/PropertiesConfig'
 
 class TestLibraryItems extends LibraryItems {
@@ -21,8 +21,8 @@ describe('LibraryItems', () => {
   it('scans components directory and populates component metadata', () => {
     vi.spyOn(PropertiesConfig, 'getDesignName').mockReturnValue('dxt')
     vi.spyOn(PropertiesConfig, 'getProjectName').mockReturnValue('ui-core')
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue(['Button', 'UserBadge'])
-    vi.spyOn(PropertiesFile, 'isDir').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue(['Button', 'UserBadge'])
+    vi.spyOn(FileSystem, 'isDir').mockReturnValue(true)
 
     const items = new TestLibraryItems()
     const components = items.testGetComponents()
@@ -48,8 +48,8 @@ describe('LibraryItems', () => {
   it('calculates counts and retrieves flat component list', () => {
     vi.spyOn(PropertiesConfig, 'getDesignName').mockReturnValue('dxt')
     vi.spyOn(PropertiesConfig, 'getProjectName').mockReturnValue('ui-core')
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue(['Card'])
-    vi.spyOn(PropertiesFile, 'isDir').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue(['Card'])
+    vi.spyOn(FileSystem, 'isDir').mockReturnValue(true)
 
     const items = new LibraryItems()
     expect(items.getCount()).toBe(1)
@@ -57,8 +57,8 @@ describe('LibraryItems', () => {
     expect(items.get()[0].name).toBe('dxt')
   })
 
-  it('writes generated files via PropertiesFile.write', () => {
-    const writeSpy = vi.spyOn(PropertiesFile, 'write').mockImplementation(() => {})
+  it('writes generated files via FileSystem.write', () => {
+    const writeSpy = vi.spyOn(FileSystem, 'write').mockImplementation(() => {})
 
     const items = new LibraryItems()
     items.write('my-file', ['export const a = 1'], 'ts')

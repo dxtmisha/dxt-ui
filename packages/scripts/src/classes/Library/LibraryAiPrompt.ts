@@ -2,7 +2,7 @@ import { getPackageJson } from '../../functions/getPackageJson'
 import { GitIgnore } from '../Git/GitIgnore'
 
 import { PropertiesConfig } from '../Properties/PropertiesConfig'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { LibraryAiMcp } from './LibraryAiMcp'
 import { LibraryAiPromptAgents } from './LibraryAiPromptAgents'
 import { LibraryAiPromptItem } from './LibraryAiPromptItem'
@@ -70,8 +70,8 @@ export class LibraryAiPrompt {
   make(): void {
     console.log('Generating AI prompt...')
 
-    PropertiesFile.removeDir(UI_DIR_AI_TYPES)
-    PropertiesFile.createDir(UI_DIR_AI_TYPES)
+    FileSystem.removeDir(UI_DIR_AI_TYPES)
+    FileSystem.createDir(UI_DIR_AI_TYPES)
 
     const list = this.getList()
     const prompts = [
@@ -240,10 +240,10 @@ Consolidated documentation, architectural guidelines, and mandatory rules for th
    * @protected
    */
   protected getInstruction(): string | undefined {
-    if (PropertiesFile.is(UI_FILE_AI_PROMPT_INSTRUCTION)) {
+    if (FileSystem.is(UI_FILE_AI_PROMPT_INSTRUCTION)) {
       return `
 ## High-Priority Directives (Overrides Base Rules)
-${PropertiesFile.readFileOnly(UI_FILE_AI_PROMPT_INSTRUCTION)}
+${FileSystem.readFileOnly(UI_FILE_AI_PROMPT_INSTRUCTION)}
       `.trim()
     }
   }
@@ -328,7 +328,7 @@ ${globalPromptText}
       }
 
       const pathDir = [...path, dir]
-      const list = PropertiesFile.readDir(pathDir)
+      const list = FileSystem.readDir(pathDir)
 
       if (
         !this.isFileOnDirs(list)
@@ -435,7 +435,7 @@ ${globalPromptText}
    * @protected
    */
   protected write(prompts: string[]): this {
-    PropertiesFile.writeByPath(
+    FileSystem.writeByPath(
       UI_FILE_AI_PROMPT_PROMPT,
       prompts.join(`
 
@@ -456,7 +456,7 @@ ${globalPromptText}
    * @protected
    */
   protected writeMcp(mcpData: Record<string, any>[]): this {
-    PropertiesFile.writeByPath(
+    FileSystem.writeByPath(
       UI_FILE_AI_MCP_ALL,
       mcpData
     )

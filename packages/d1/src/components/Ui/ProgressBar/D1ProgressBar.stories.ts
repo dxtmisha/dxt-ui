@@ -146,9 +146,9 @@ export const ProgressBarTestValuesFocusAndBoundary: Story = {
     await expect(canvasElement.querySelector('[data-testid="pb-reactive"] .d1-progressBar__item--space')).toHaveAttribute('aria-hidden', 'true')
 
     await userEvent.click(canvas.getByRole('button', { name: 'Update Progress' }))
-    await waitFor(async () => {
-      await expect(canvasElement.querySelector('[data-testid="pb-reactive"] [role="progressbar"]')).toHaveAttribute('aria-valuenow', '75')
-      await expect(canvasElement.querySelector('[data-testid="pb-focus"] [data-index="seg-b"]')).toHaveClass('d1-progressBar__item--focus')
+    await waitFor(() => {
+      expect(canvasElement.querySelector('[data-testid="pb-reactive"] [role="progressbar"]')).toHaveAttribute('aria-valuenow', '75')
+      expect(canvasElement.querySelector('[data-testid="pb-focus"] [data-index="seg-b"]')).toHaveClass('d1-progressBar__item--focus')
     })
 
     const zeroMaxItem = canvasElement.querySelector('[data-testid="pb-zero-max"] [role="progressbar"]')

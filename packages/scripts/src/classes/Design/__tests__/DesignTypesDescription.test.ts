@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { DesignTypesAi } from '../DesignTypesAi'
 import { DesignTypesDescription } from '../DesignTypesDescription'
 import { DesignTypesMakeAbstract } from '../DesignTypesMakeAbstract'
@@ -44,10 +44,10 @@ describe('DesignTypesDescription', () => {
   const description = new DesignTypesDescription(ai, makeTypes, prompts)
 
   it('checks if description file exists with is()', () => {
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'is').mockReturnValue(true)
     expect(description.is()).toBe(true)
 
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(false)
+    vi.spyOn(FileSystem, 'is').mockReturnValue(false)
     expect(description.is()).toBe(false)
   })
 

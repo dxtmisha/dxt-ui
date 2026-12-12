@@ -163,15 +163,15 @@ export const ImageCropTestResponsiveSources: Story = {
     `
   }),
   play: async ({ canvasElement }) => {
-    await waitFor(async () => {
+    await waitFor(() => {
       const picture = canvasElement.querySelector('picture')
       const candidate = picture?.querySelector('source')
       const density = canvasElement.querySelector('img[alt="Responsive density"]')
-      await expect(candidate).toHaveAttribute('media', '(min-width: 640px)')
-      await expect(candidate).toHaveAttribute('srcset', image2)
-      await expect(picture?.querySelector('img')).toHaveAttribute('alt', 'Responsive picture')
-      await expect(density).toHaveAttribute('srcset', image2 + ' 2x')
-      await expect(density).toHaveAttribute('src', image1)
+      expect(candidate).toHaveAttribute('media', '(min-width: 640px)')
+      expect(candidate).toHaveAttribute('srcset', image2)
+      expect(picture?.querySelector('img')).toHaveAttribute('alt', 'Responsive picture')
+      expect(density).toHaveAttribute('srcset', image2 + ' 2x')
+      expect(density).toHaveAttribute('src', image1)
     })
   }
 }

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getConstructorProperties } from '../getConstructorProperties'
-import { PropertiesFile } from '../../classes/Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 describe('getConstructorProperties', () => {
   afterEach(() => {
@@ -10,9 +10,9 @@ describe('getConstructorProperties', () => {
   it('reads constructor property files and maps them by name', () => {
     const mockPropertyItem = { name: 'Button', value: { color: { value: '#000' } } }
 
-    vi.spyOn(PropertiesFile, 'getRootProject').mockReturnValue(undefined)
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-    vi.spyOn(PropertiesFile, 'readFile').mockImplementation((path) => {
+    vi.spyOn(FileSystem, 'getRootProject').mockReturnValue(undefined)
+    vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'readFile').mockImplementation((path) => {
       if (Array.isArray(path) && path.includes('Button')) {
         return mockPropertyItem as any
       }
@@ -26,9 +26,9 @@ describe('getConstructorProperties', () => {
   })
 
   it('handles read errors gracefully without throwing', () => {
-    vi.spyOn(PropertiesFile, 'getRootProject').mockReturnValue(undefined)
-    vi.spyOn(PropertiesFile, 'is').mockReturnValue(true)
-    vi.spyOn(PropertiesFile, 'readFile').mockImplementation(() => {
+    vi.spyOn(FileSystem, 'getRootProject').mockReturnValue(undefined)
+    vi.spyOn(FileSystem, 'is').mockReturnValue(true)
+    vi.spyOn(FileSystem, 'readFile').mockImplementation(() => {
       throw new Error('Read error')
     })
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})

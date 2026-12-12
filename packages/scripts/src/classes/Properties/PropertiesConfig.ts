@@ -2,7 +2,7 @@
 
 import { toPathStandardSep } from '../../functions/toPathStandardSep'
 
-import { PropertiesFile } from './PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 import type { AiType, DesignUiConfig } from '../../types/configTypes'
 
@@ -350,8 +350,8 @@ export class PropertiesConfig {
   ): DesignUiConfig {
     const path = [...dir, toPathStandardSep(file)]
     const pathLocal = this.getLocalPath(path)
-    const read = PropertiesFile.readFile<DesignUiConfig>(path)
-    const readLocal = PropertiesFile.readFile<DesignUiConfig>(pathLocal)
+    const read = FileSystem.readFile<DesignUiConfig>(path)
+    const readLocal = FileSystem.readFile<DesignUiConfig>(pathLocal)
 
     const extendsFile = readLocal?.extends ?? read?.extends
 
@@ -359,7 +359,7 @@ export class PropertiesConfig {
       return {
         ...this.getExtends(
           extendsFile,
-          [PropertiesFile.getPathDir(path)]
+          [FileSystem.getPathDir(path)]
         ),
         ...read,
         ...readLocal
@@ -416,16 +416,16 @@ export class PropertiesConfig {
       const currentPaths = [...searchPath, UI_CONFIG_FILE]
       const currentPathsLocal = this.getLocalPath(currentPaths)
 
-      if (PropertiesFile.is(currentPaths) || PropertiesFile.is(currentPathsLocal)) {
-        const file = PropertiesFile.readFile<DesignUiConfig>(currentPaths)
-        const fileLocal = PropertiesFile.readFile<DesignUiConfig>(currentPathsLocal)
+      if (FileSystem.is(currentPaths) || FileSystem.is(currentPathsLocal)) {
+        const file = FileSystem.readFile<DesignUiConfig>(currentPaths)
+        const fileLocal = FileSystem.readFile<DesignUiConfig>(currentPathsLocal)
 
         if (file || fileLocal) {
           const extendsFile = fileLocal?.extends ?? file?.extends
 
           if (extendsFile) {
             return {
-              ...this.getExtends(extendsFile, [PropertiesFile.getPathDir(currentPaths)]),
+              ...this.getExtends(extendsFile, [FileSystem.getPathDir(currentPaths)]),
               ...file,
               ...fileLocal
             }

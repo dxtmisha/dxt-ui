@@ -3,10 +3,10 @@
 import { toArray } from '@dxtmisha/functional-basic'
 
 import {
-  PropertiesFile,
-  type PropertiesFilePath,
-  type PropertiesFileValue
-} from './PropertiesFile'
+  FileSystem,
+  type FileSystemPath,
+  type FileSystemValue
+} from '@dxtmisha/config'
 
 const DIR_CACHE = ['.cache']
 const DIR_STEP = ['step']
@@ -49,8 +49,8 @@ export class PropertiesCache {
    * @param extension the file extension, typically 'json' / расширение файла, обычно 'json'
    * @returns cached or freshly computed value / кэшированное или заново вычисленное значение
    */
-  static get<T extends PropertiesFileValue>(
-    path: PropertiesFilePath,
+  static get<T extends FileSystemValue>(
+    path: FileSystemPath,
     name: string,
     callback: () => T,
     extension = 'json'
@@ -80,9 +80,9 @@ export class PropertiesCache {
    * @param path the path to the file to be read / путь к считываемому файлу
    * @returns file content or undefined / содержимое файла или undefined
    */
-  static read<R>(path: PropertiesFilePath): R | undefined {
-    if (PropertiesFile.is(path)) {
-      const value = PropertiesFile.joinPath(path)
+  static read<R>(path: FileSystemPath): R | undefined {
+    if (FileSystem.is(path)) {
+      const value = FileSystem.joinPath(path)
 
       this.listenerName.forEach((name) => {
         if (!(name in this.files)) {
@@ -93,7 +93,7 @@ export class PropertiesCache {
       })
     }
 
-    return PropertiesFile.readFile<R>(path)
+    return FileSystem.readFile<R>(path)
   }
 
   /**
@@ -103,7 +103,7 @@ export class PropertiesCache {
    * @param name the name of the cached step result / название кэшированного результата шага
    * @param value the data structure to persist / структура данных для сохранения
    */
-  static write<T extends PropertiesFileValue>(name: string, value: T): void {
+  static write<T extends FileSystemValue>(name: string, value: T): void {
     this.writeFile<T>(DIR_STEP, name, value)
   }
 
@@ -113,7 +113,7 @@ export class PropertiesCache {
    * Рекурсивно удаляет все кэшированные данные из директории `.cache`.
    */
   static clear(): void {
-    PropertiesFile.removeDir(this.getPath([]))
+    FileSystem.removeDir(this.getPath([]))
   }
 
   /**
@@ -125,11 +125,11 @@ export class PropertiesCache {
    * @param extension file extension by default is json/ расширение файла по умолчанию - json
    */
   private static is(
-    path: PropertiesFilePath,
+    path: FileSystemPath,
     name: string,
     extension = 'json'
   ): boolean {
-    return PropertiesFile.is(this.getPathName(path, name, extension))
+    return FileSystem.is(this.getPathName(path, name, extension))
   }
 
   /**
@@ -143,7 +143,7 @@ export class PropertiesCache {
 
     if (name in this.files) {
       this.files?.[name]?.forEach((path) => {
-        const stat = PropertiesFile.stat(path)
+        const stat = FileSystem.stat(path)
 
         if (stat && stat.mtimeMs > this.time) {
           notUpdate = false
@@ -161,8 +161,8 @@ export class PropertiesCache {
    * Возвращает путь к файлу.
    * @param path path to the file/ путь к файлу
    */
-  private static getPath(path: PropertiesFilePath): string[] {
-    return [PropertiesFile.getRoot(), ...DIR_CACHE, ...toArray(path)]
+  private static getPath(path: FileSystemPath): string[] {
+    return [FileSystem.getRoot(), ...DIR_CACHE, ...toArray(path)]
   }
 
   /**
@@ -174,11 +174,11 @@ export class PropertiesCache {
    * @param extension file extension by default is json/ расширение файла по умолчанию - json
    */
   private static getPathName(
-    path: PropertiesFilePath,
+    path: FileSystemPath,
     name: string,
     extension = 'json'
   ): string[] {
-    return PropertiesFile.getPathFile(this.getPath(path), name, extension)
+    return FileSystem.getPathFile(this.getPath(path), name, extension)
   }
 
   /**
@@ -190,11 +190,11 @@ export class PropertiesCache {
    * @param extension file extension by default is json/ расширение файла по умолчанию - json
    */
   private static readFile<R>(
-    path: PropertiesFilePath,
+    path: FileSystemPath,
     name: string,
     extension = 'json'
   ): R | undefined {
-    return PropertiesFile.readFile<R>(this.getPathName(path, name, extension))
+    return FileSystem.readFile<R>(this.getPathName(path, name, extension))
   }
 
   /**
@@ -206,13 +206,13 @@ export class PropertiesCache {
    * @param value values for storage/ значения для хранения
    * @param extension file extension by default is json/ расширение файла по умолчанию - json
    */
-  private static writeFile<T extends PropertiesFileValue>(
-    path: PropertiesFilePath,
+  private static writeFile<T extends FileSystemValue>(
+    path: FileSystemPath,
     name: string,
     value: T,
     extension = 'json'
   ): void {
-    PropertiesFile.write(this.getPath(path), name, value, extension)
+    FileSystem.write(this.getPath(path), name, value, extension)
   }
 
   /**

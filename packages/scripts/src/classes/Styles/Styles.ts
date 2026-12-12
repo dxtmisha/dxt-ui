@@ -3,7 +3,7 @@
 import { forEach, isFilled, isObjectNotArray } from '@dxtmisha/functional-basic'
 
 import { Properties } from '../Properties/Properties'
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PropertiesItems } from '../Properties/PropertiesItems'
 import { PropertiesScss } from '../Properties/PropertiesScss'
 
@@ -95,7 +95,7 @@ export class Styles {
   ): this {
     const data = StylesTool.join(new StylesRoot(items).init())
 
-    PropertiesFile.write(
+    FileSystem.write(
       StylesTool.getDir(),
       FILE_VAR,
       data,
@@ -121,7 +121,7 @@ export class Styles {
     } = new StylesClasses(items).init()
 
     forEach(classes, (item, name) => {
-      PropertiesFile.write(
+      FileSystem.write(
         [...StylesTool.getDir(), DIR_CLASS],
         name,
         StylesTool.join(item),
@@ -129,7 +129,7 @@ export class Styles {
       )
     })
 
-    PropertiesFile.write(
+    FileSystem.write(
       StylesTool.getDir(),
       FILE_CLASS,
       StylesTool.join(data),
@@ -151,7 +151,7 @@ export class Styles {
   ): this {
     const scss = new PropertiesScss(items)
 
-    PropertiesFile.write(
+    FileSystem.write(
       StylesTool.getDir(),
       FILE_PROPERTIES,
       scss.get(),
@@ -171,7 +171,7 @@ export class Styles {
   protected initList(
     items: PropertiesItems
   ): this {
-    PropertiesFile.write(
+    FileSystem.write(
       StylesTool.getDir(),
       FILE_LIST,
       this.removeExcess(items.get())
@@ -190,7 +190,7 @@ export class Styles {
   protected initBasic(design: string): this {
     const dir = StylesTool.getDir()
 
-    PropertiesFile.write(
+    FileSystem.write(
       dir,
       FILE_BASIC,
       [
@@ -201,7 +201,7 @@ export class Styles {
       UI_EXTENSION_STYLE
     )
 
-    PropertiesFile.write(
+    FileSystem.write(
       dir,
       FILE_STYLE,
       [
@@ -216,8 +216,8 @@ export class Styles {
       UI_EXTENSION_STYLE
     )
 
-    if (!PropertiesFile.is([...dir, `${FILE_MAIN}.${UI_EXTENSION_STYLE}`])) {
-      PropertiesFile.write(
+    if (!FileSystem.is([...dir, `${FILE_MAIN}.${UI_EXTENSION_STYLE}`])) {
+      FileSystem.write(
         dir,
         FILE_MAIN,
         [

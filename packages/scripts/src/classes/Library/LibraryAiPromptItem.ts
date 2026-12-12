@@ -1,4 +1,4 @@
-import { PropertiesFile } from '../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { LibraryAiMcpItem } from './LibraryAiMcpItem'
 import { LibraryAiPromptScreenshot } from './LibraryAiPromptScreenshot'
 import { getPackageJson } from '../../functions/getPackageJson'
@@ -92,7 +92,7 @@ export class LibraryAiPromptItem {
    * @returns true if description file exists / true, если файл описания существует
    */
   isDescription(): boolean {
-    return PropertiesFile.is(this.getPath(UI_FILE_AI_PROMPT_DESCRIPTION))
+    return FileSystem.is(this.getPath(UI_FILE_AI_PROMPT_DESCRIPTION))
   }
 
   /**
@@ -102,7 +102,7 @@ export class LibraryAiPromptItem {
    * @returns true if developer prompt file exists / true, если файл промпта разработчика существует
    */
   isDeveloper(): boolean {
-    return PropertiesFile.is(this.getPath(UI_FILE_AI_PROMPT_DEVELOPER))
+    return FileSystem.is(this.getPath(UI_FILE_AI_PROMPT_DEVELOPER))
   }
 
   /**
@@ -112,7 +112,7 @@ export class LibraryAiPromptItem {
    * @returns true if info file exists / true, если файл информации существует
    */
   isInfo(): boolean {
-    return PropertiesFile.is(this.getPath(UI_FILE_AI_PROMPT_INFO))
+    return FileSystem.is(this.getPath(UI_FILE_AI_PROMPT_INFO))
   }
 
   /**
@@ -142,7 +142,7 @@ export class LibraryAiPromptItem {
    * @returns true if types file exists / true, если файл типов существует
    */
   isTypes(): boolean {
-    return PropertiesFile.is(this.getPath(UI_FILE_AI_PROMPT_TYPES))
+    return FileSystem.is(this.getPath(UI_FILE_AI_PROMPT_TYPES))
   }
 
   /**
@@ -334,7 +334,7 @@ ${this.readFile(UI_FILE_AI_PROMPT_INFO)}
    */
   protected copyTypes(targetPath: string[]): void {
     try {
-      PropertiesFile.copy(targetPath, this.getPath(UI_FILE_AI_PROMPT_TYPES))
+      FileSystem.copy(targetPath, this.getPath(UI_FILE_AI_PROMPT_TYPES))
     } catch (error) {
       console.warn(`LibraryAiPromptItem: failed to copy types to ${targetPath.join('/')}`, error)
     }
@@ -349,7 +349,7 @@ ${this.readFile(UI_FILE_AI_PROMPT_INFO)}
    * @protected
    */
   protected readFile(dirFile: string): string {
-    const file = PropertiesFile.readFileOnly(this.getPath(dirFile))
+    const file = FileSystem.readFileOnly(this.getPath(dirFile))
 
     if (file) {
       if (this.dir.length > 0) {

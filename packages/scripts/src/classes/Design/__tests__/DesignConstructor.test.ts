@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DesignConstructor } from '../DesignConstructor'
 import { DesignConstructors } from '../DesignConstructors'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 import { PropertiesCache } from '../../Properties/PropertiesCache'
 
 describe('DesignConstructor and DesignConstructors', () => {
@@ -11,7 +11,7 @@ describe('DesignConstructor and DesignConstructors', () => {
   })
 
   it('initializes DesignConstructor with command name and options', () => {
-    vi.spyOn(PropertiesFile, 'getRoot').mockReturnValue('.')
+    vi.spyOn(FileSystem, 'getRoot').mockReturnValue('.')
     const constructor = new DesignConstructor('Button', { variant: 'solid' })
 
     expect(constructor).toBeDefined()
@@ -19,9 +19,9 @@ describe('DesignConstructor and DesignConstructors', () => {
 
   it('runs individual constructor when name is provided to DesignConstructors', async () => {
     const makeSpy = vi.spyOn(DesignConstructor.prototype, 'make').mockImplementation(async () => { })
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue(['Button'])
-    vi.spyOn(PropertiesFile, 'write').mockImplementation(() => { })
-    vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => { })
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue(['Button'])
+    vi.spyOn(FileSystem, 'write').mockImplementation(() => { })
+    vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => { })
 
     const constructors = new DesignConstructors('Button')
     await constructors.make()
@@ -31,9 +31,9 @@ describe('DesignConstructor and DesignConstructors', () => {
 
   it('runs all discovered components when no name is provided to DesignConstructors', async () => {
     const makeSpy = vi.spyOn(DesignConstructor.prototype, 'make').mockImplementation(async () => { })
-    vi.spyOn(PropertiesFile, 'readDir').mockReturnValue(['Button', 'Input', 'Card'])
-    vi.spyOn(PropertiesFile, 'write').mockImplementation(() => { })
-    vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => { })
+    vi.spyOn(FileSystem, 'readDir').mockReturnValue(['Button', 'Input', 'Card'])
+    vi.spyOn(FileSystem, 'write').mockImplementation(() => { })
+    vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => { })
 
     const constructors = new DesignConstructors()
     await constructors.make()

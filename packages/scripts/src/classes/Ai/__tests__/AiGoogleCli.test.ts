@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process'
 import { AiGoogleCli } from '../AiGoogleCli'
 import { AiGoogleCliLite } from '../AiGoogleCliLite'
 import { PropertiesConfig } from '../../Properties/PropertiesConfig'
-import { PropertiesFile } from '../../Properties/PropertiesFile'
+import { FileSystem } from '@dxtmisha/config'
 
 vi.mock('node:child_process', () => ({
   execFile: vi.fn()
@@ -39,7 +39,7 @@ describe('AiGoogleCliLite and AiGoogleCli', () => {
   })
 
   it('creates temporary prompt files in toContents()', () => {
-    const writeSpy = vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
+    const writeSpy = vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
     const ai = new TestAiGoogleCliLite('key', 'gemini-2.5-flash')
     ai.addContent('Google CLI content block')
 
@@ -50,8 +50,8 @@ describe('AiGoogleCliLite and AiGoogleCli', () => {
   })
 
   it('executes child_process.execFile and returns stdout', async () => {
-    vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
-    const removeFileSpy = vi.spyOn(PropertiesFile, 'removeFile').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
+    const removeFileSpy = vi.spyOn(FileSystem, 'removeFile').mockImplementation(() => {})
 
     vi.mocked(execFile).mockImplementation(((
       _file: string,
@@ -73,8 +73,8 @@ describe('AiGoogleCliLite and AiGoogleCli', () => {
   })
 
   it('handles child_process.execFile error gracefully', async () => {
-    vi.spyOn(PropertiesFile, 'writeByPath').mockImplementation(() => {})
-    const removeFileSpy = vi.spyOn(PropertiesFile, 'removeFile').mockImplementation(() => {})
+    vi.spyOn(FileSystem, 'writeByPath').mockImplementation(() => {})
+    const removeFileSpy = vi.spyOn(FileSystem, 'removeFile').mockImplementation(() => {})
 
     vi.mocked(execFile).mockImplementation(((
       _file: string,
