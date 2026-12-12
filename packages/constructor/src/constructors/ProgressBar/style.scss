@@ -60,7 +60,7 @@
         }
       }
 
-      @include ui.state('space') {
+      &--space {
         @include ui.subclass('item__progress') {
           @include ui.backgroundColor(
                   ui.v('??backgroundColor'),

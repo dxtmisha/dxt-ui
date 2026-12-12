@@ -157,6 +157,50 @@ export const wikiDescriptionsProgressBar: StorybookComponentsDescriptionItem = {
         await expect(zeroMaxItem).toHaveAttribute('aria-label', '0%')
         await expect(zeroMaxItem?.getAttribute('style') ?? '').not.toContain('NaN')
       `
+    },
+    {
+      id: 'ProgressBarTestPaletteFormatsAndClamp',
+      name: {
+        en: 'Test: Palette/color precedence, object/string values and ARIA range clamp',
+        ru: 'Тест: Приоритет palette/color, объектные/строковые значения и ограничение диапазона ARIA'
+      },
+      template: `
+        <div class="wiki-storybook-flex-column">
+          <DesignComponent
+            data-testid="pb-precedence"
+            palette="blue"
+            :max="100"
+            :value="[
+              { value: 30, color: '#7c3aed' },
+              { value: 30, palette: 'green' },
+              { value: 20 }
+            ]"
+          />
+          <DesignComponent data-testid="pb-object" :value="{ value: 40 }" :max="100" />
+          <DesignComponent data-testid="pb-string" value="65" max="100" />
+          <DesignComponent data-testid="pb-overflow" :value="150" :max="100" />
+          <DesignComponent data-testid="pb-negative" :value="-20" :max="100" />
+        </div>
+      `,
+      play: `
+        const precedenceSegments = canvasElement.querySelectorAll('[data-testid="pb-precedence"] .design-component__item:not(.design-component__item--space)')
+        await expect(precedenceSegments.length).toBe(3)
+        await expect(precedenceSegments[0]).toHaveClass('design-component__item--color')
+        await expect(precedenceSegments[1]).toHaveClass('design-component__item--palette')
+        await expect(precedenceSegments[2]).toHaveClass('design-component__item--palette')
+
+        const objectItem = canvasElement.querySelector('[data-testid="pb-object"] [role="progressbar"]')
+        await expect(objectItem).toHaveAttribute('aria-valuenow', '40')
+        const stringItem = canvasElement.querySelector('[data-testid="pb-string"] [role="progressbar"]')
+        await expect(stringItem).toHaveAttribute('aria-valuenow', '65')
+
+        const overflowItem = canvasElement.querySelector('[data-testid="pb-overflow"] [role="progressbar"]')
+        await expect(overflowItem).toHaveAttribute('aria-valuenow', '100')
+        await expect(overflowItem).toHaveAttribute('aria-valuemax', '100')
+        const negativeItem = canvasElement.querySelector('[data-testid="pb-negative"] [role="progressbar"]')
+        await expect(negativeItem).toHaveAttribute('aria-valuenow', '0')
+        await expect(negativeItem).toHaveAttribute('aria-valuemin', '0')
+      `
     }
   ],
   documentation: {

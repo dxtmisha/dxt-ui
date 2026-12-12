@@ -18,6 +18,8 @@
     @include ui.borderColor(#{var(--d1-sys-palette-outline)});
     @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)});
     
+    box-shadow: var(--d1-sys-shadow-sm);
+    
     &__body {
       @include ui.paddingX(#{var(--d1-layout-paddingX)});
       @include ui.paddingY(#{var(--d1-layout-paddingY)});

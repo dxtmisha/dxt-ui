@@ -80,7 +80,7 @@ export class SurfaceDesign<
    * @returns array of virtual nodes / массив виртуальных узлов
    */
   readonly renderHead = (): VNode[] => {
-    return this.item.callInstance('cell', item => item.render(this.slots), [])
+    return this.item.callInstance('cell', item => item.render(), [])
   }
 
   /**

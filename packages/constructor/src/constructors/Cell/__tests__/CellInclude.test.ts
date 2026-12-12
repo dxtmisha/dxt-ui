@@ -66,6 +66,45 @@ describe('CellInclude', () => {
     })
   })
 
+  describe('Slot normalization (getCellSlots)', () => {
+    it('should preserve exact public API types', () => {
+      expectTypeOf(CellInclude.getCellSlots).parameters.toEqualTypeOf<[CellSlotsInclude?]>()
+      expectTypeOf(CellInclude.getCellSlots).returns.toEqualTypeOf<CellSlotsInclude | undefined>()
+    })
+
+    it('should return undefined when slots are omitted', () => {
+      expect(CellInclude.getCellSlots()).toBeUndefined()
+      expect(CellInclude.getCellSlots(undefined)).toBeUndefined()
+    })
+
+    it('should copy only defined known slots into a new object', () => {
+      const labelSlot = () => [h('span', 'Label')]
+      const bodySlot = () => [h('div', 'Body')]
+      const slots: CellSlotsInclude = {
+        label: labelSlot,
+        description: undefined,
+        caption: undefined,
+        trailing: undefined,
+        body: bodySlot
+      }
+
+      const result = CellInclude.getCellSlots(slots)
+
+      expect(result).toEqual({ label: labelSlot, body: bodySlot })
+      expect(Object.keys(result ?? {}).sort()).toEqual(['body', 'label'])
+      expect(result).not.toBe(slots)
+    })
+
+    it('should not mutate the caller slots dictionary', () => {
+      const slots: CellSlotsInclude = { label: () => [], trailing: undefined }
+      const snapshot = { ...slots }
+
+      CellInclude.getCellSlots(slots)
+
+      expect(slots).toEqual(snapshot)
+    })
+  })
+
   describe('Edge cases, optional dependencies, and non-destructive merges', () => {
     it('should skip rendering without a component registry, for unknown keys, or when hidden', () => {
       const naming = new DesignName('d1.surface')
@@ -146,6 +185,36 @@ describe('CellInclude', () => {
 
       expect(include.binds.value.label).toBe('Title')
       expect(props).toEqual(snapshot)
+    })
+  })
+
+  describe('Parent slots (constructor slots)', () => {
+    it('should consider parent slots in visibility and render without explicit slotsChildren', () => {
+      const naming = new DesignName('d1.surface')
+      const components = new DesignComponents<CellComponentInclude, CellPropsBasic>({
+        cell: defineComponent({ name: 'TestCell' })
+      })
+      const slots = reactive<CellSlotsInclude>({})
+      const include = new CellInclude({}, naming, components, undefined, slots)
+
+      expect(include.is).toBe(false)
+      expect(include.render()).toEqual([])
+
+      slots.label = () => [h('span', 'Slot Label')]
+      expect(include.is).toBe(true)
+      expect(include.render()).toHaveLength(1)
+    })
+
+    it('should stay hidden when slots are empty or omitted', () => {
+      const naming = new DesignName('d1.surface')
+      const components = new DesignComponents<CellComponentInclude, CellPropsBasic>({
+        cell: defineComponent({ name: 'TestCell' })
+      })
+      const empty = new CellInclude({}, naming, components, undefined, {})
+      expect(empty.is).toBe(false)
+
+      const noSlots = new CellInclude({}, naming, components)
+      expect(noSlots.is).toBe(false)
     })
   })
 })

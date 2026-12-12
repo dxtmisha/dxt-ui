@@ -1,6 +1,8 @@
 import { mergeProps, type VNode } from 'vue'
 import {
   type ConstrBind,
+  type DesignComponents,
+  type DesignName,
   getObjectNoUndefined,
   isFilled,
   isFunction,
@@ -14,6 +16,11 @@ import { LabelInclude } from '../../classes/LabelInclude'
 import { IconTrailingInclude } from '../Icon'
 
 import type {
+  ComponentIncludeExtra,
+  ComponentIncludeProps
+} from '../../types/componentInclude'
+import type {
+  CellComponentInclude,
   CellPropsInclude,
   CellSlotsInclude
 } from './basicTypes'
@@ -43,6 +50,29 @@ export class CellInclude extends ComponentIncludeAbstract<
   CellSlotsInclude
 > {
   /**
+   * Returns slots forwarded to Cell, excluding parent content slots.
+   *
+   * Возвращает слоты, передаваемые в Cell, исключая слоты содержимого родителя.
+   * @param slots parent slots dictionary / объект слотов родителя
+   * @returns cell slots object / объект слотов ячейки
+   */
+  static getCellSlots(slots?: CellSlotsInclude): CellSlotsInclude | undefined {
+    if (!slots) {
+      return undefined
+    }
+
+    const data: Record<string, unknown> = {}
+
+    for (const name of CELL_SLOTS) {
+      if (slots[name] !== undefined) {
+        data[name] = slots[name]
+      }
+    }
+
+    return data as CellSlotsInclude
+  }
+
+  /**
    * Checks whether cell content is present in properties or cell slots.
    *
    * Проверяет наличие содержимого ячейки в свойствах или слотах ячейки.
@@ -71,20 +101,48 @@ export class CellInclude extends ComponentIncludeAbstract<
   protected override readonly propsAttrsName = 'cellAttrs'
 
   /**
-   * Checks whether cell should be displayed.
+   * Constructor for initializing Cell inclusion with optional parent slots.
    *
-   * Проверяет, нужно ли отображать ячейку.
+   * Конструктор для инициализации включения Cell с опциональными слотами родителя.
+   * @param props input properties / входные свойства
+   * @param naming component naming helper / помощник именования компонента
+   * @param components design components registry / реестр дизайн-компонентов
+   * @param extra additional properties or attributes / дополнительные свойства или атрибуты
+   * @param slots slots dictionary forwarded to Cell / объект слотов, передаваемых в Cell
+   * @param index unique index key for rendering / уникальный ключ индекса для рендеринга
+   */
+  constructor(
+    props: ComponentIncludeProps<CellPropsInclude>,
+    naming: DesignName,
+    components?: DesignComponents<CellComponentInclude, CellPropsInclude>,
+    extra?: ComponentIncludeExtra<CellProps>,
+    protected readonly slots?: CellSlotsInclude,
+    index?: string
+  ) {
+    super(
+      props,
+      naming,
+      components,
+      extra,
+      index
+    )
+  }
+
+  /**
+   * Checks whether cell should be displayed, considering both properties and parent slots.
+   *
+   * Проверяет, нужно ли отображать ячейку, учитывая как свойства, так и слоты родителя.
    * @returns visibility status / статус видимости
    */
   override get is(): boolean {
-    return CellInclude.is(this.getProps())
+    return CellInclude.is(this.getProps(), this.slots)
   }
 
   /**
    * Renders the included Cell component, remapping parent `label` slot to `default`.
    *
    * Рендерит включённый компонент Cell, перенаправляя родительский слот `label` в `default`.
-   * @param slotsChildren sub-component slots / слоты субкомпонента
+   * @param slotsChildren sub-component slots, falling back to constructor slots / слоты субкомпонента с откатом к слотам конструктора
    * @param attrs additional override attributes / дополнительные переопределяющие атрибуты
    * @param isShow function returning visibility state / функция, возвращающая состояние видимости
    * @param index unique rendering key / уникальный ключ рендеринга
@@ -97,12 +155,13 @@ export class CellInclude extends ComponentIncludeAbstract<
     index?: string
   ): VNode[] => {
     const children: RawSlots = {}
+    const slots = CellInclude.getCellSlots(slotsChildren ?? this.slots)
 
-    if (slotsChildren) {
+    if (slots) {
       for (const name of CELL_SLOTS) {
-        if (isFunction(slotsChildren[name])) {
+        if (isFunction(slots[name])) {
           const targetSlot = name === 'label' ? 'default' : name
-          children[targetSlot] = slotsChildren[name]
+          children[targetSlot] = slots[name]
         }
       }
     }

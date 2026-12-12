@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import type { ProgressBarProps } from '@dxtmisha/d1'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
@@ -13,6 +14,33 @@ const showLabel = ref<boolean>(true)
 const focusedSegment = ref<string | undefined>('item-2')
 const isSkeletonActive = ref<boolean>(true)
 const lifecycleMounted = ref<boolean>(true)
+
+const allPaletteOptions: ReadonlyArray<NonNullable<ProgressBarProps['palette']>> = [
+  'red',
+  'orange',
+  'amber',
+  'yellow',
+  'lime',
+  'green',
+  'emerald',
+  'teal',
+  'cyan',
+  'sky',
+  'blue',
+  'indigo',
+  'violet',
+  'purple',
+  'fuchsia',
+  'pink',
+  'rose',
+  'slate',
+  'gray',
+  'zinc',
+  'neutral',
+  'stone',
+  'black',
+  'white'
+]
 </script>
 
 <template>
@@ -87,6 +115,53 @@ const lifecycleMounted = ref<boolean>(true)
               { value: 30, color: '#13c2c2' }
             ]"
           />
+          <D1ProgressBar
+            data-testid="pb-precedence"
+            palette="blue"
+            :max="100"
+            :value="[
+              { value: 30, color: '#7c3aed' },
+              { value: 30, palette: 'green' },
+              { value: 20 }
+            ]"
+          />
+        </div>
+      </D1Group>
+
+      <D1Group label="Palettes (All 24 Tokens)">
+        <div class="demo-progress-bar-page__stack">
+          <D1ProgressBar
+            v-for="paletteName in allPaletteOptions"
+            :key="paletteName"
+            :data-testid="`pb-palette-${paletteName}`"
+            :palette="paletteName"
+            :value="60"
+            :max="100"
+          />
+        </div>
+      </D1Group>
+
+      <D1Group label="Custom Tokens (height, border-radius, background)">
+        <div class="demo-progress-bar-page__stack">
+          <D1ProgressBar
+            class="demo-progress-bar-page__token-height"
+            data-testid="pb-token-height"
+            :value="60"
+            :max="100"
+          />
+          <D1ProgressBar
+            class="demo-progress-bar-page__token-radius"
+            data-testid="pb-token-radius"
+            :value="60"
+            :max="100"
+          />
+          <D1ProgressBar
+            class="demo-progress-bar-page__token-background"
+            data-testid="pb-token-background"
+            overlay
+            :value="40"
+            :max="100"
+          />
         </div>
       </D1Group>
 
@@ -140,6 +215,8 @@ const lifecycleMounted = ref<boolean>(true)
           <D1ProgressBar data-testid="pb-zero" :value="0" :max="0" show-label/>
           <D1ProgressBar data-testid="pb-empty-array" :value="[]" :max="100"/>
           <D1ProgressBar data-testid="pb-undefined" :value="undefined"/>
+          <D1ProgressBar data-testid="pb-overflow" :value="150" :max="100"/>
+          <D1ProgressBar data-testid="pb-negative" :value="-20" :max="100"/>
           <D1ProgressBar
             data-testid="pb-unicode-xss"
             show-label
@@ -190,6 +267,19 @@ const lifecycleMounted = ref<boolean>(true)
 
   &__narrow {
     max-width: 240px;
+  }
+
+  &__token-height {
+    --d1-progressBar-height: 16px;
+  }
+
+  &__token-radius {
+    --d1-progressBar-borderRadius: 4px;
+  }
+
+  &__token-background {
+    --d1-progressBar-backgroundColor: 124, 58, 237;
+    --d1-progressBar-backgroundOpacity: 0.3;
   }
 }
 </style>

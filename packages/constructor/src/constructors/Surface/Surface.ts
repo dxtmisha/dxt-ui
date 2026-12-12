@@ -3,7 +3,7 @@ import {
   DesignLogicAbstract
 } from '@dxtmisha/functional'
 
-import { CellInclude, type CellSlotsInclude } from '../Cell'
+import { CellInclude } from '../Cell'
 
 import type { SurfaceProps } from './props'
 import type {
@@ -37,14 +37,15 @@ export class Surface extends DesignLogicAbstract<
   protected override readonly constructorItems: ConstrItems<SurfaceConstructors> = {
     cell: {
       item: CellInclude,
-      canCreate: () => CellInclude.is(this.props, this.getCellSlots()),
+      canCreate: () => CellInclude.is(this.props, CellInclude.getCellSlots(this.slots)),
       parameters: () => [
         this.props,
         this.naming,
         this.components,
         () => ({
           class: this.naming.getSubClass('head')
-        })
+        }),
+        this.slots
       ]
     }
   }
@@ -57,25 +58,5 @@ export class Surface extends DesignLogicAbstract<
    */
   get tag(): string {
     return this.props.tag || 'div'
-  }
-
-  /**
-   * Returns slots forwarded to Cell, excluding Surface's `default` content slot.
-   *
-   * Возвращает слоты, передаваемые в Cell, исключая основной слот содержимого `default` панели.
-   * @returns cell slots object / объект слотов ячейки
-   */
-  protected getCellSlots(): CellSlotsInclude | undefined {
-    if (!this.slots) {
-      return undefined
-    }
-
-    return {
-      label: this.slots.label,
-      description: this.slots.description,
-      caption: this.slots.caption,
-      trailing: this.slots.trailing,
-      body: this.slots.body
-    }
   }
 }

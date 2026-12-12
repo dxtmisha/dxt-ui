@@ -86,6 +86,34 @@ describe('ProgressBar (isolated class)', () => {
       props.value = 50
       props.max = 0
       expect(instance.item.value[0]?.percent).toBe(0)
+      expect(instance.item.value[0]?.aria['aria-valuenow']).toBe(0)
+    })
+
+    it('clamps aria-valuenow into the [0, max] range for overflow and negative values', () => {
+      const props = reactive<ProgressBarProps>({ value: 150, max: 100 })
+      const instance = createProgressBar(props)
+
+      expect(instance.item.value[0]?.aria['aria-valuenow']).toBe(100)
+      expect(instance.item.value[0]?.aria['aria-valuemax']).toBe(100)
+      expect(instance.item.value[0]?.percent).toBe(150)
+
+      props.value = -20
+      expect(instance.item.value[0]?.aria['aria-valuenow']).toBe(0)
+      expect(instance.item.value[0]?.percent).toBe(0)
+      expect(instance.item.value[1]?.percent).toBe(100)
+    })
+
+    it('does not mutate caller-passed value items and preserves Unicode labels', () => {
+      const items = [
+        { index: 'a', value: 30, label: 'tiếng Việt 🚀' },
+        { index: 'b', value: 20 }
+      ]
+      const snapshot = items.map(item => ({ ...item }))
+      const instance = createProgressBar(reactive<ProgressBarProps>({ value: items, max: 100 }))
+
+      expect(instance.item.value[0]?.aria['aria-label']).toBe('tiếng Việt 🚀')
+      expect(instance.item.value).toHaveLength(3)
+      expect(items).toEqual(snapshot)
     })
   })
 

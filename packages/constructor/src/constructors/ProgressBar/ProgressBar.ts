@@ -44,74 +44,9 @@ export class ProgressBar extends DesignLogicAbstract<
       canCreate: () => SkeletonInclude.is(this.props),
       parameters: () => [
         this.props,
-        this.naming,
-        ['classBackgroundVariant']
+        this.naming
       ]
     }
-  }
-
-  /**
-   * Returns the current total value across all progress segments.
-   *
-   * Возвращает текущее суммарное значение по всем сегментам прогресса.
-   * @returns total numeric value / суммарное числовое значение
-   */
-  get value(): number {
-    let total = 0
-
-    this.standard.forEach((item) => {
-      total += toNumber(item.value ?? 0)
-    })
-
-    return total
-  }
-
-  /**
-   * Returns the maximum available value.
-   *
-   * Возвращает максимальное доступное значение.
-   * @returns maximum numeric value / максимальное числовое значение
-   */
-  get max(): number {
-    if (isFilledOrNumber(this.props.max)) {
-      return toNumber(this.props.max)
-    }
-
-    let maximumValue = 0
-
-    this.standard.forEach((item) => {
-      maximumValue += toNumber(item.value ?? 0)
-    })
-
-    return maximumValue
-  }
-
-  /**
-   * Returns the normalized list of progress segments.
-   *
-   * Возвращает нормализованный список сегментов прогресса.
-   * @returns list of normalized progress items / список нормализованных элементов прогресса
-   */
-  protected get standard(): ProgressBarList {
-    const value = this.props.value
-
-    if (isArray(value)) {
-      return value
-    }
-
-    if (isObjectNotArray(value)) {
-      return [value]
-    }
-
-    if (typeof value === 'number') {
-      return [{ value }]
-    }
-
-    if (typeof value === 'string') {
-      return [{ value: toNumber(value) }]
-    }
-
-    return []
   }
 
   /**
@@ -140,13 +75,33 @@ export class ProgressBar extends DesignLogicAbstract<
   })
 
   /**
-   * Returns the skeleton text class when skeleton mode is active.
+   * Returns the maximum available value.
    *
-   * Возвращает класс текста скелетона при активном режиме скелетона.
-   * @returns text skeleton class name / имя класса текста скелетона
+   * Возвращает максимальное доступное значение.
+   * @returns maximum numeric value / максимальное числовое значение
    */
-  getSkeletonTextClass(): string {
-    return this.callInstance('skeleton', item => item.classesSkeleton.classText, '')
+  get max(): number {
+    if (isFilledOrNumber(this.props.max)) {
+      return toNumber(this.props.max)
+    }
+
+    return this.value
+  }
+
+  /**
+   * Returns the current total value across all progress segments.
+   *
+   * Возвращает текущее суммарное значение по всем сегментам прогресса.
+   * @returns total numeric value / суммарное числовое значение
+   */
+  get value(): number {
+    let total = 0
+
+    this.standard.forEach((item) => {
+      total += toNumber(item.value ?? 0)
+    })
+
+    return total
   }
 
   /**
@@ -160,13 +115,41 @@ export class ProgressBar extends DesignLogicAbstract<
   }
 
   /**
-   * Returns the class name of the progress item.
+   * Returns the skeleton text class when skeleton mode is active.
    *
-   * Возвращает название класса элемента прогресса.
-   * @returns class name / название класса
+   * Возвращает класс текста скелетона при активном режиме скелетона.
+   * @returns text skeleton class name / имя класса текста скелетона
    */
-  protected getItemClassName(): string {
-    return this.naming.getSubClass('item')
+  getSkeletonTextClass(): string {
+    return this.callInstance('skeleton', item => item.classesSkeleton.classText, '')
+  }
+
+  /**
+   * Returns the normalized list of progress segments.
+   *
+   * Возвращает нормализованный список сегментов прогресса.
+   * @returns list of normalized progress items / список нормализованных элементов прогресса
+   */
+  protected get standard(): ProgressBarList {
+    const value = this.props.value
+
+    if (isArray(value)) {
+      return value
+    }
+
+    if (isObjectNotArray(value)) {
+      return [value]
+    }
+
+    if (typeof value === 'number') {
+      return [{ value }]
+    }
+
+    if (typeof value === 'string') {
+      return [{ value: toNumber(value) }]
+    }
+
+    return []
   }
 
   /**
@@ -200,13 +183,23 @@ export class ProgressBar extends DesignLogicAbstract<
       aria: {
         ...AriaStaticInclude.role('progressbar'),
         ...AriaStaticInclude.valueMinMax(
-          numericValue,
+          Math.max(0, Math.min(numericValue, max)),
           0,
           max
         ),
         ...AriaStaticInclude.label(item.label ?? `${Math.round(percent)}%`)
       }
     }
+  }
+
+  /**
+   * Returns the class name of the progress item.
+   *
+   * Возвращает название класса элемента прогресса.
+   * @returns class name / название класса
+   */
+  protected getItemClassName(): string {
+    return this.naming.getSubClass('item')
   }
 
   /**

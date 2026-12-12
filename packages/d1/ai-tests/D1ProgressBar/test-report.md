@@ -1,43 +1,64 @@
-# Отчет о визуальном тестировании: D1ProgressBar
+# Отчёт о визуальном и функциональном тестировании: D1ProgressBar
 
-## 1. Сводка тестирования
-- **Компонент**: `D1ProgressBar`
-- **URL**: `http://localhost:3000/component-progress-bar`
-- **Статус**: ✅ Пройдено
-- **Дата тестирования**: `2026-11-26T07:21:07.506Z`
-- **Охват**: `19` экземпляров компонента (`28` элементов `role="progressbar"`), `4` разрешения экрана
+## 1. Сводка
 
-## 2. Результаты тестирования
+- **Компонент:** `D1ProgressBar` (`@dxtmisha/d1`)
+- **Исходный код:** [`ProgressBar`](../../src/components/Ui/ProgressBar/), [`constructor/ProgressBar`](../../../constructor/src/constructors/ProgressBar/)
+- **Demo / Целевой URL:** `http://localhost:3000/component-progress-bar`
+- **Материалы:** отсутствуют
+- **Дата тестирования (UTC):** `2026-12-12T01:30:30Z`
+- **Окружение:** `Headless Chrome (puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
+- **Покрытие тест-кейсов:** 11 / 11 (`100%`)
+- **Итог:** **11 ✅, 0 ⚠️, 0 ❌** — рендеринг, интерактив, граничные значения, адаптивность, доступность и runtime-здоровье полностью соответствуют контракту; обнаруженный и исправленный дефект селектора space-трека в overlay подтверждён повторным прогоном.
 
-### 2.1. Визуальный осмотр и рендеринг (VIS)
+---
+
+## 2. Базовая матрица
+
+### 2.1 Визуальный рендеринг (`VIS`)
+
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| TC-VIS-001 | Первичный рендеринг одиночных, многосегментных и skeleton-шкал | ✅ | Отображено `19` экземпляров `.d1-progressBar`, сегменты и метки пропорциональны, без артефактов | [TC-VIS-001.png](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/ai-tests/D1ProgressBar/screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Базовый рендеринг всех форматов значения и состояний | ✅ | `49` экземпляров `.d1-progressBar`, `106` сегментов, `0` нулевых ширин, skeleton-классы (`3` text / `5` background), `NaN` отсутствует | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-002` | Все 24 палитры и приоритет color/palette | ✅ | `24` палитры, `0` отсутствующих классов, `24` различных вычисленных цвета; приоритет item.color (`#7c3aed`) > item.palette (`green`) > root (`blue`) соблюдён | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
+| `TC-VIS-003` | Кастомные токены height / border-radius / background | ✅ | height `16px`, border-radius `4px`, space-фон overlay `rgba(124, 58, 237, 0.3)` (кастомный RGB-триплет применён после исправления селектора) | ![TC-VIS-003](./screenshots/TC-VIS-003.png) |
 
-### 2.2. Интерактивность, состояния, события и жизненный цикл (INT)
+### 2.2 Интерактив и состояния (`INT`)
+
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| TC-INT-001 | Интерактивный контроль `overlay`, `focus`, `max`, `showLabel` и `mount/unmount` | ✅ | Режим `overlay` включен, активен фокус первого сегмента (`firstAriaNow: "75"`, `firstFocused: true`), `Mounted: false` → `Mounted: true` подтвержден | [TC-INT-001.png](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/ai-tests/D1ProgressBar/screenshots/TC-INT-001.png) |
+| `TC-INT-001` | Управление value/max/overlay/showLabel/focus/skeleton и lifecycle | ✅ | «75/100» → `aria-valuenow=75`, percent `75%`; overlay-класс включён; метки скрываются; фокус `item-1` применяется и очищается; skeleton вкл/выкл; lifecycle `49→48→49` | ![TC-INT-001](./screenshots/TC-INT-001.png) |
+| `TC-INT-002` | Непрерывность анимации при быстрых переключениях (ping-pong 60мс) | ✅ | `73` кадра, minWidth `320` (без коллапса), maxRxJump `0` (без телепортов), `0` нулевых кадров, финал `75%` / `aria-valuenow=75`, остаточных классов нет | ![TC-INT-002](./screenshots/TC-INT-002.png) |
 
-### 2.3. Граничные значения и защита от некорректных данных (BND)
+### 2.3 Граничные случаи (`BND`)
+
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| TC-BND-001 | Нулевое значение (`0`), защита от деления на `0`, узкий контейнер и XSS | ✅ | Стиль `--d1-progressBar-sys-percent:0%`, `zeroAriaLabel: "0%"`, `hasNaN: false`, `xssInjected: false` | [TC-BND-001.png](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/ai-tests/D1ProgressBar/screenshots/TC-BND-001.png) |
+| `TC-BND-001` | Нулевые/пустые значения, узкий контейнер, Unicode, XSS | ✅ | `0%` / `aria-label="0%"`, `hasNaN=false`; пустой массив и `undefined` → только `--space`; Unicode-метка сохранена; XSS экранирован (`img` отсутствует); узкий бокс `240px`, метка обрезается ellipsis | ![TC-BND-001](./screenshots/TC-BND-001.png) |
+| `TC-BND-002` | Переполнение value > max и отрицательные значения | ✅ | overflow `aria-valuenow=100` (=max), сегмент в границах контейнера; negative `aria-valuenow=0`, percent `0%`, space `100%` | ![TC-BND-002](./screenshots/TC-BND-002.png) |
 
-### 2.4. Адаптивность (Responsive) (RSP)
+### 2.4 Адаптивность (`RSP`)
+
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| TC-RSP-001 | Проверка верстки на `1440×900`, `768×1024`, `375×812`, `320×568` | ✅ | Переполнения нет на всех `4` вьюпортах (`1440/1440`, `768/768`, `375/375`, `320/320`, `overflowingSelf: 0`) | [TC-RSP-001.png](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/ai-tests/D1ProgressBar/screenshots/TC-RSP-001.png) |
+| `TC-RSP-001` | Отсутствие переполнений на 4 вьюпортах | ✅ | `1440/1440`, `768/768`, `375/375`, `320/320` (scrollWidth = innerWidth), `overflowing=0` на каждом | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
 
-### 2.5. Базовая доступность (A11Y)
+### 2.5 Доступность (`A11Y`)
+
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| TC-A11Y-001 | Проверка ARIA-атрибутов `role="progressbar"` и декоративных отступов | ✅ | Обнаружено `28` элементов с `role="progressbar"` и `17` элементов `--space` с `aria-hidden="true"` | — |
+| `TC-A11Y-001` | ARIA-контракт progressbar на всех сегментах | ✅ | `60` progressbar, `0` вне диапазона [min,max], `0` без label, `0` без min/max; `46` space-сегментов, все `46` с `aria-hidden="true"` | — |
 
-### 2.6. Консоль, ошибки и сеть (LOG)
+### 2.6 Консоль и runtime (`LOG`)
+
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| TC-LOG-001 | Мониторинг ошибок консоли, Vue, runtime и сети | ✅ | `consoleErrors: 0`, `vueWarnings: 0`, `pageErrors: 0`, `networkErrors: 0` | — |
+| `TC-LOG-001` | Ноль ошибок консоли, Vue, runtime, сети | ✅ | `consoleErrors=0`, `vueWarnings=0`, `pageErrors=0`, `networkErrors=0` | — |
 
-## 3. Выявленные проблемы
-Проблем не выявлено.
+---
+
+## 3. AI-аудит и рекомендации
+
+1. **Исправленный дефект селектора (overlay space):** миксин `ui.state('space')` в `constructor/ProgressBar/style.scss` генерировал блочный модификатор `.d1-progressBar--space`, не совпадающий с элементным `d1-progressBar__item--space` из оркестратора. Кастомные токены `backgroundColor`/`backgroundOpacity` были мертвы. Исправлено на `&--space`, пересобрано, подтверждено в браузере (`rgba(124, 58, 237, 0.3)`). Рекомендация: при использовании `ui.state` внутри `ui.subclass` проверять, что модификатор соответствует BEM-уровню элемента (элементный `&--name`, а не блочный).
+2. **Производительность и анимация:** переходы ограничены `color, background-color, border-color, opacity, transform` (композитор-дружественные), изменение процентов (`flex-basis`/`max-width`) не анимируется — покадровое сэмплирование подтвердило отсутствие коллапсов и телепортов при быстрых переключениях. DOM-вес умеренный (`106` сегментов на `49` шкал). Рекомендация: сохранять текущий набор transition-свойств, не добавляя layout-триггеры.
+3. **Доступность и семантика:** полный ARIA-контракт (`role`, `valuemin/max/now`, `label`) на всех сегментах, декоративный остаток скрыт (`aria-hidden`). Значения ограничены диапазоном `[0, max]` после фикса. Консоль и сеть чистые. Рекомендация: поддерживать ограничение `aria-valuenow` при любых будущих изменениях расчёта процентов.
