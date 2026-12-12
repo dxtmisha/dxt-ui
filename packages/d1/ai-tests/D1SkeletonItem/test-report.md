@@ -6,7 +6,7 @@
 - **Исходный код:** [`SkeletonItem`](../../../constructor/src/constructors/SkeletonItem), [`D1SkeletonItem`](../../src/components/Ui/SkeletonItem)
 - **URL демо:** `http://localhost:3000/component-skeleton-item`
 - **Материалы:** Нет
-- **Дата тестирования (UTC):** `2026-11-26T09:16:59Z`
+- **Дата тестирования (UTC):** `2026-12-12T08:08:27Z`
 - **Окружение:** `Headless Chrome (puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
 - **Покрытие тест-кейсов:** 6 / 6 (`100%`)
 - **Итог:** **6 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — `D1SkeletonItem` корректно рендерит все 6 токенов скелетона, объектные и функциональные Vue-компоненты, безопасно экранирует XSS, сохраняет нулевой `Hydration mismatch` при SSR-гидрации и проходит все 4 вьюпорта без переполнения и ошибок.

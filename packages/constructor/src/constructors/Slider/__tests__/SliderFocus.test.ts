@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 import { SliderFocusType } from '../basicTypes'
 import { SliderFocus } from '../SliderFocus'
 
@@ -10,6 +10,12 @@ describe('SliderFocus', () => {
     expect(focus.get()).toBe(SliderFocusType.max)
     expect(focus.isMax()).toBe(true)
     expect(focus.isMin()).toBe(false)
+  })
+
+  it('should return the exact SliderFocusType type from get()', () => {
+    const focus = new SliderFocus()
+
+    expectTypeOf(focus.get()).toEqualTypeOf<SliderFocusType>()
   })
 
   it('should update focus type when set is called', () => {
@@ -26,6 +32,20 @@ describe('SliderFocus', () => {
     expect(focus.get()).toBe(SliderFocusType.max)
     expect(focus.isMax()).toBe(true)
     expect(focus.isMin()).toBe(false)
+  })
+
+  it('should keep the reactive value ref synchronized with get() and set()', () => {
+    const focus = new SliderFocus()
+
+    expect(focus.value.value).toBe(SliderFocusType.max)
+
+    focus.set(SliderFocusType.min)
+
+    expect(focus.value.value).toBe(SliderFocusType.min)
+
+    focus.value.value = SliderFocusType.max
+
+    expect(focus.get()).toBe(SliderFocusType.max)
   })
 
   it('should keep state isolated between separate instances', () => {

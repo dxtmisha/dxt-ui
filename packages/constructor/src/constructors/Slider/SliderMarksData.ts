@@ -105,16 +105,6 @@ export class SliderMarksData {
   }
 
   /**
-   * Checks if mark items list is present and non-empty.
-   *
-   * Проверяет, присутствует ли список элементов меток и не пуст ли он.
-   * @returns true if marks exist / true, если метки присутствуют
-   */
-  is(): this is { data: ComputedRef<SliderMarkList> } {
-    return Boolean(this.data.value)
-  }
-
-  /**
    * Returns list of normalized mark items.
    *
    * Возвращает список нормализованных элементов меток.
@@ -122,6 +112,16 @@ export class SliderMarksData {
    */
   get(): SliderMarkList | undefined {
     return this.data.value
+  }
+
+  /**
+   * Checks if mark items list is present and non-empty.
+   *
+   * Проверяет, присутствует ли список элементов меток и не пуст ли он.
+   * @returns true if marks exist / true, если метки присутствуют
+   */
+  is(): this is { data: ComputedRef<SliderMarkList> } {
+    return Boolean(this.data.value)
   }
 
   /**
@@ -229,10 +229,10 @@ export class SliderMarksData {
   protected getItemMark(item: unknown): number {
     if (isObjectNotArray(item)) {
       const record = item as Record<string, unknown>
-      return toNumber((record.mark ?? record[this.keyValue] ?? record.value ?? 0) as string | number)
+      return toNumber(record.mark ?? record[this.keyValue] ?? record.value ?? 0)
     }
 
-    return toNumber(item as string | number)
+    return toNumber(item)
   }
 
   /**

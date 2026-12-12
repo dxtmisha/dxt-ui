@@ -16,6 +16,9 @@ import type { SliderValue } from './SliderValue'
 
 import { SliderFocusType } from './basicTypes'
 
+/** Page step fraction of the total value range (10%) / Доля шага страницы от общего диапазона значений (10%) */
+const PAGE_STEP_FRACTION = 0.1
+
 /**
  * Class for handling slider events and keyboard interaction.
  *
@@ -264,7 +267,7 @@ export class SliderEvent {
     const marksData = this.marksData()
     const range = marksData.maxNumber - marksData.minNumber
     const step = marksData.stepNumber
-    const pageStep = Math.max(step, Math.round((range * 0.1) / step) * step)
+    const pageStep = Math.max(step, Math.round((range * PAGE_STEP_FRACTION) / step) * step)
     const currentValue = this.focus().isMin() ? this.value().min : this.value().max
     const targetValue = marksData.roundValue(
       isIncrease ? currentValue + pageStep : currentValue - pageStep

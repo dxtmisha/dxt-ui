@@ -1,59 +1,47 @@
-// @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
+// @vitest-environment node
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { type ConstrEmit, DesignName } from '@dxtmisha/functional'
+
 import { ModelValueInclude } from '../../../classes/ModelValueInclude'
-import type { SliderMarkItem, SliderValueType } from '../basicTypes'
+
 import { SliderEmit } from '../SliderEmit'
 import { SliderFocus } from '../SliderFocus'
 import { SliderMarks } from '../SliderMarks'
 import { SliderMarksData } from '../SliderMarksData'
-import type { SliderThumbMax } from '../SliderThumbMax'
-import type { SliderThumbMin } from '../SliderThumbMin'
+import { SliderThumbMax } from '../SliderThumbMax'
+import { SliderThumbMin } from '../SliderThumbMin'
 import { SliderValue } from '../SliderValue'
+
+import type { SliderValueType } from '../basicTypes'
 import type { SliderProps } from '../props'
 import type { SliderEmits } from '../types'
 
 function createSliderEmit(
   initialValue: SliderValueType | undefined,
-  props: Partial<SliderProps> = {},
-  mockEmits?: ReturnType<typeof vi.fn>
+  props: SliderProps = {},
+  emits?: ConstrEmit<SliderEmits>
 ) {
-  const fullProps = { min: 0, max: 100, ...props } as SliderProps
   const naming = new DesignName('dxt.slider')
   const focus = new SliderFocus()
-  const marksData = new SliderMarksData(fullProps, naming)
-  const marks = new SliderMarks(fullProps, () => marksData)
-  const model = new ModelValueInclude<SliderValueType>('modelValue', undefined, undefined, ref(initialValue))
-  const sliderValue = new SliderValue(fullProps, () => focus, () => marks, () => marksData, () => model)
+  const marksData = new SliderMarksData(props, naming)
+  const marks = new SliderMarks(props, () => marksData)
+  const model = new ModelValueInclude<SliderValueType>('modelValue')
+  model.value.value = initialValue
 
-  const mockMinItem: SliderMarkItem = { mark: 10, value: 10, label: '10' }
-  const mockMaxItem: SliderMarkItem = {
-    mark: typeof initialValue === 'number' ? initialValue : 80,
-    value: typeof initialValue === 'number' ? initialValue : 80,
-    label: String(typeof initialValue === 'number' ? initialValue : 80)
-  }
-
-  const minElement = {
-    item: ref(mockMinItem),
-    getItem: () => mockMinItem
-  } as unknown as SliderThumbMin
-
-  const maxElement = {
-    item: ref(mockMaxItem),
-    getItem: () => mockMaxItem
-  } as unknown as SliderThumbMax
+  const sliderValue = new SliderValue(props, () => focus, () => marks, () => marksData, () => model)
+  const minimumThumb = new SliderThumbMin(props, () => marks, () => marksData, () => sliderValue)
+  const maximumThumb = new SliderThumbMax(props, () => marks, () => marksData, () => sliderValue)
 
   const sliderEmit = new SliderEmit(
-    fullProps,
-    () => maxElement,
-    () => minElement,
+    props,
+    () => maximumThumb,
+    () => minimumThumb,
     () => model,
     () => sliderValue,
-    mockEmits as unknown as ConstrEmit<SliderEmits>
+    emits
   )
 
-  return { sliderEmit, model, mockEmits }
+  return { sliderEmit, sliderValue }
 }
 
 describe('SliderEmit', () => {
@@ -61,58 +49,80 @@ describe('SliderEmit', () => {
     vi.restoreAllMocks()
   })
 
-  it('should emit single mode detail and changeLite when emit is called', () => {
-    const mockEmits = vi.fn()
-    const { sliderEmit } = createSliderEmit(80, { multiple: false }, mockEmits)
+  it.each([
+    ['input', 'inputLite'],
+    ['change', 'changeLite']
+  ] as const)('emits %s before %s for a single thumb at zero', (event, lightweightEvent) => {
+    const emits = vi.fn()
+    const { sliderEmit } = createSliderEmit(0, {}, emits)
 
-    sliderEmit.emit('change')
+    sliderEmit.emit(event)
 
-    expect(mockEmits).toHaveBeenCalledWith('change', {
-      mark: 80,
-      item: { mark: 80, value: 80, label: '80' },
-      value: 80
-    })
-    expect(mockEmits).toHaveBeenCalledWith('changeLite', 80)
+    expect(emits.mock.calls).toEqual([
+      [event, { mark: 0, item: { mark: 0, value: 0, label: '0' }, value: 0 }],
+      [lightweightEvent, 0]
+    ])
   })
 
-  it('should emit multiple range mode detail and changeLite when emit is called', () => {
-    const mockEmits = vi.fn()
-    const { sliderEmit } = createSliderEmit([10, 80], { multiple: true }, mockEmits)
+  it.each([
+    ['input', 'inputLite'],
+    ['change', 'changeLite']
+  ] as const)('emits %s and %s with distinct mark positions and values', (event, lightweightEvent) => {
+    const emits = vi.fn()
+    const minimumMark = { mark: 10, value: false, label: 'Tắt' }
+    const maximumMark = { mark: 80, value: 'cao', label: 'Cao' }
+    const range: SliderValueType = [10, 80]
+    const { sliderEmit } = createSliderEmit(range, {
+      min: 0,
+      max: 100,
+      multiple: true,
+      marks: [minimumMark, maximumMark]
+    }, emits)
 
-    sliderEmit.emit('change')
+    sliderEmit.emit(event)
 
-    expect(mockEmits).toHaveBeenCalledWith('change', {
-      mark: [10, 80],
-      item: [
-        { mark: 10, value: 10, label: '10' },
-        { mark: 80, value: 80, label: '80' }
-      ],
-      value: [10, 80]
-    })
-    expect(mockEmits).toHaveBeenCalledWith('changeLite', [10, 80])
+    expect(emits.mock.calls).toEqual([
+      [event, {
+        mark: [10, 80],
+        item: [expect.objectContaining(minimumMark), expect.objectContaining(maximumMark)],
+        value: [false, 'cao']
+      }],
+      [lightweightEvent, [10, 80]]
+    ])
+    expect(range).toEqual([10, 80])
   })
 
-  it('should emit input and inputLite including falsy numeric zero value', () => {
-    const mockEmits = vi.fn()
-    const { sliderEmit } = createSliderEmit(0, { min: -50, max: 50, multiple: false }, mockEmits)
-
-    sliderEmit.emit('input')
-
-    expect(mockEmits).toHaveBeenCalledWith('input', {
-      mark: 0,
-      item: { mark: 0, value: 0, label: '0' },
-      value: 0
-    })
-    expect(mockEmits).toHaveBeenCalledWith('inputLite', 0)
-  })
-
-  it('should not emit when model value is undefined', () => {
-    const mockEmits = vi.fn()
-    const { sliderEmit } = createSliderEmit(undefined, { multiple: false }, mockEmits)
+  it('emits neither event when the model value is undefined', () => {
+    const emits = vi.fn()
+    const { sliderEmit } = createSliderEmit(undefined, {}, emits)
 
     sliderEmit.emit('input')
     sliderEmit.emit('change')
 
-    expect(mockEmits).not.toHaveBeenCalled()
+    expect(emits).not.toHaveBeenCalled()
+  })
+
+  it('supports using the dispatcher without an emitter', () => {
+    const { sliderEmit } = createSliderEmit(25)
+
+    expect(() => sliderEmit.emit('change')).not.toThrow()
+  })
+
+  it('reads the latest model value independently for each instance', () => {
+    const firstEmits = vi.fn()
+    const secondEmits = vi.fn()
+    const first = createSliderEmit(10, {}, firstEmits)
+    const second = createSliderEmit(40, {}, secondEmits)
+
+    first.sliderValue.set(25)
+    first.sliderEmit.emit('input')
+    second.sliderEmit.emit('input')
+
+    expect(firstEmits).toHaveBeenNthCalledWith(2, 'inputLite', 25)
+    expect(secondEmits).toHaveBeenNthCalledWith(2, 'inputLite', 40)
+  })
+
+  it('exposes a typed dispatcher for input and change', () => {
+    expectTypeOf<SliderEmit['emit']>().toEqualTypeOf<(event: 'input' | 'change') => void>()
   })
 })

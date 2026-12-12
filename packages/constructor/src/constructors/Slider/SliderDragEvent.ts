@@ -50,7 +50,7 @@ export class SliderDragEvent extends DesignLifecycleAbstract {
   }
 
   /**
-   * Extracts coordinate pointer value from MouseEvent or TouchEvent.
+   * Extracts pointer coordinate value from MouseEvent or TouchEvent.
    *
    * Извлекает значение координаты указателя из MouseEvent или TouchEvent.
    * @param event pointer or touch event / событие указателя или касания

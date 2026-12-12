@@ -166,3 +166,17 @@ src/constructors/ProgressBar/ProgressBarDesign.tsx
 src/constructors/Cell/CellInclude.ts
 src/constructors/Surface/Surface.ts
 src/constructors/Surface/SurfaceDesign.tsx
+src/constructors/SkeletonItem/SkeletonItem.ts
+src/constructors/SkeletonItem/SkeletonItemDesign.tsx
+src/constructors/Slider/SliderMarks.ts
+src/constructors/Slider/SliderValue.ts
+src/constructors/Slider/SliderThumb.ts
+src/constructors/Slider/SliderThumbMin.ts
+src/constructors/Slider/SliderThumbMax.ts
+src/constructors/Slider/SliderDragEvent.ts
+src/constructors/Slider/SliderEvent.ts
+src/constructors/Slider/SliderFocus.ts
+src/constructors/Slider/SliderMarksData.ts
+src/constructors/Slider/SliderElement.ts
+src/constructors/Slider/SliderEmit.ts
+src/constructors/Slider/SliderGo.ts

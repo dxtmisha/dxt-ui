@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 import { DesignName } from '@dxtmisha/functional'
 import { SliderMarksData } from '../SliderMarksData'
+import type { SliderMarkList } from '../basicTypes'
 import type { SliderPropsBasic } from '../props'
 
 function createSliderMarksData(
@@ -115,5 +116,20 @@ describe('SliderMarksData', () => {
     const emptyData = createSliderMarksData({ marks: [] })
     expect(emptyData.is()).toBe(false)
     expect(emptyData.get()).toBeUndefined()
+  })
+
+  it('should infer the exact SliderMarkList compound type from get()', () => {
+    const marksData = createSliderMarksData({ marks: [10, 20] })
+
+    expectTypeOf(marksData.get()).toEqualTypeOf<SliderMarkList | undefined>()
+  })
+
+  it('should narrow data to a non-undefined list after is() type guard', () => {
+    const marksData = createSliderMarksData({ marks: [10, 20] })
+
+    if (marksData.is()) {
+      expectTypeOf(marksData.data.value).toEqualTypeOf<SliderMarkList>()
+      expect(marksData.data.value).toBeDefined()
+    }
   })
 })

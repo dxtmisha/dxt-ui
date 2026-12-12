@@ -127,7 +127,7 @@ export class SliderElement {
    */
   getTypeByCoordinate(
     coordinate: number,
-    isVertical: boolean = Boolean(this.props.vertical)
+    isVertical: boolean = this.isVertical()
   ): SliderFocusType {
     if (this.props.multiple) {
       const minRectangle = this.minElement().rectangle

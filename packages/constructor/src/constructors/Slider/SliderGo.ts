@@ -9,16 +9,18 @@ import type { SliderMarks } from './SliderMarks'
 import type { SliderValue } from './SliderValue'
 
 /**
- * Class for handling slider value navigation, stepping, and coordinate-based updates.
+ * Moves the active slider thumb from keyboard steps or pointer coordinates.
+ * Step navigation emits input and change events, while pointer movement emits input events.
  *
- * Класс для обработки навигации по значениям слайдера, шагам и обновлениям по координатам.
+ * Перемещает активный ползунок шагами с клавиатуры или по координатам указателя.
+ * При пошаговом перемещении отправляет события input и change, а при движении указателя — input.
  */
 export class SliderGo {
   /**
-   * Constructor.
+   * Initializes navigation with lazy access to slider state, geometry, and events.
    *
-   * Конструктор.
-   * @param emitsItem getter returning event emission manager / функция, возвращающая менеджер эмита событий
+   * Настраивает навигацию с отложенным доступом к состоянию, геометрии и событиям слайдера.
+   * @param emitsItem getter returning the slider event dispatcher / функция, возвращающая диспетчер событий слайдера
    * @param enabled getter returning enabled state manager / функция, возвращающая менеджер активности
    * @param focus getter returning handle focus manager / функция, возвращающая менеджер фокуса ползунков
    * @param marks getter returning marks calculation manager / функция, возвращающая менеджер вычисления меток
@@ -35,10 +37,28 @@ export class SliderGo {
   ) { }
 
   /**
-   * Position update from pointer coordinate.
+   * Moves the active thumb one step down or to the preceding mark when snapping is enabled.
    *
-   * Обновление позиции по координате указателя.
-   * @param coordinate pointer coordinate / координата указателя
+   * Перемещает активный ползунок на шаг вниз или на предыдущую метку при включённой привязке.
+   */
+  decrease(): void {
+    this.go(false)
+  }
+
+  /**
+   * Moves the active thumb one step up or to the next mark when snapping is enabled.
+   *
+   * Перемещает активный ползунок на шаг вверх или на следующую метку при включённой привязке.
+   */
+  increase(): void {
+    this.go(true)
+  }
+
+  /**
+   * Updates the active thumb and emits input when the slider is enabled and its track can be measured.
+   *
+   * Обновляет активный ползунок и отправляет input, когда слайдер активен и доступны размеры дорожки.
+   * @param coordinate pointer client coordinate along the track axis / координата указателя в области просмотра вдоль оси дорожки
    */
   updateFromCoordinate(coordinate: number): void {
     if (!this.enabled().isEnabled) {
@@ -58,28 +78,10 @@ export class SliderGo {
   }
 
   /**
-   * Decreases active thumb value by step or neighbor mark.
-   *
-   * Уменьшает значение активного ползунка на шаг или соседнюю метку.
-   */
-  decrease(): void {
-    this.go(false)
-  }
-
-  /**
-   * Increases active thumb value by step or neighbor mark.
-   *
-   * Увеличивает значение активного ползунка на шаг или соседнюю метку.
-   */
-  increase(): void {
-    this.go(true)
-  }
-
-  /**
    * Navigates active thumb value by direction.
    *
    * Изменяет значение активного ползунка в указанном направлении.
-   * @param isIncrease direction multiplier flag (true for next, false for previous) / флаг направления (true — вперёд, false — назад)
+   * @param isIncrease true to move to a higher value, false to move to a lower value / true для увеличения значения, false для уменьшения
    */
   protected go(isIncrease: boolean): void {
     if (this.enabled().isEnabled) {

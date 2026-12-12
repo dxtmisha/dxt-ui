@@ -13,21 +13,23 @@ import type { SliderEmits } from './types'
 import type { SliderProps } from './props'
 
 /**
- * Class for managing slider event emission and event detail generation.
+ * Dispatches slider input and change events in detailed and lightweight forms.
+ * The detailed event includes mark positions and metadata, while the lightweight event carries the model value.
  *
- * Класс для управления отправкой событий слайдера и генерации объекта деталей событий.
+ * Отправляет подробные и упрощённые события ввода и изменения слайдера.
+ * Подробное событие содержит позиции и данные меток, а упрощённое передаёт значение модели.
  */
 export class SliderEmit {
   /**
-   * Constructor.
+   * Initializes the event dispatcher with lazy access to the slider state.
    *
-   * Конструктор.
+   * Настраивает отправку событий с отложенным доступом к состоянию слайдера.
    * @param props input properties / входящие свойства
    * @param maxElement getter returning max thumb handle manager / функция, возвращающая менеджер максимального ползунка
    * @param minElement getter returning min thumb handle manager / функция, возвращающая менеджер минимального ползунка
    * @param model getter returning model value helper / функция, возвращающая помощник значения модели
-   * @param value getter returning slider value bounds manager / функция, возвращающая менеджер значений слайдера
-   * @param emits event emitter function / функция генерации событий
+   * @param value getter returning the source of current mark positions / функция, возвращающая источник текущих позиций меток
+   * @param emits optional event dispatcher / необязательная функция отправки событий
    */
   constructor(
     protected readonly props: Readonly<SliderProps>,
@@ -40,10 +42,10 @@ export class SliderEmit {
   }
 
   /**
-   * Emits input and change events with detail payload.
+   * Sends the detailed event first and then its lightweight counterpart when the model has a value.
    *
-   * Испускает события input и change с объектом деталей.
-   * @param eventName event key / имя события
+   * При наличии значения модели сначала отправляет подробное событие, затем упрощённое.
+   * @param eventName input for live updates or change for commits / input для текущих изменений или change для подтверждения
    */
   emit(eventName: 'input' | 'change'): void {
     const value = this.model().get()
