@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LibraryMedia } from '../LibraryMedia'
 import { LibraryItems } from '../LibraryItems'
 import { FileSystem } from '@dxtmisha/config'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 describe('LibraryMedia', () => {
   afterEach(() => {

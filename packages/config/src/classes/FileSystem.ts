@@ -4,76 +4,25 @@ import requireZlib from 'node:zlib'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { Datetime, forEach, toArray, toKebabCase, transformation } from '@dxtmisha/functional-basic'
 
-const UI_PROJECT_NAME = '@dxtmisha'
-const UI_MODULES = 'node_modules'
 const UI_FILE_INDEX = 'index.ts'
 
-export type FileSystemPath = string | string[]
-export type FileSystemValue<T = any> = string | Record<string, T> | Buffer
+/** Path segment or array of path segments / Сегмент пути или массив сегментов пути */
+export type FileSystemPath = string | readonly string[]
+/** Value type supported for file writing / Тип значения, поддерживаемый для записи в файл */
+export type FileSystemValue<T = unknown> = string | Record<string, T> | readonly T[] | Buffer
 
 /**
  * Universal static utility for filesystem orchestration.
  * This class provides a standardized interface for all IO operations within the design system, including path normalization, recursive directory traversal, synchronized file reading/writing, and metadata retrieval. It abstracts platform-specific path differences and ensures consistent data handling across the toolchain.
  *
  * Универсальная статическая утилита для оркестрации файловой системы.
- * Этот класс предоставляет стандартизированный интерфейс для всех операций ввода-вывода в рамках дизайн-системы, включая нормализацию путей, рекурсивный обход директорий, синхронное чтение/запись файлов и получение метанных. Он абстрагирует различия путей в разных ОС и обеспечивает согласованную обработку данных во всей цепочке инструментов.
+ * Этот класс предоставляет стандартизированный интерфейс для всех операций ввода-вывода в рамках дизайн-системы, включая нормализацию путей, рекурсивный обход директорий, синхронное чтение/запись файлов и получение метаданных. Он абстрагирует различия путей в разных ОС и обеспечивает согласованную обработку данных во всей цепочке инструментов.
  */
 export class FileSystem {
+  /** Cached root directory path / Кэшированный корневой путь директории */
   protected static _root?: string
+  /** Cached module flag / Кэшированный флаг подключения как модуля */
   protected static _module?: boolean
-
-  /**
-   * Root directory path (lazily evaluated).
-   *
-   * Корневой путь директории (ленивая инициализация).
-   * @returns root path / корневой путь
-   * @protected
-   */
-  protected static get root(): string {
-    if (this._root === undefined) {
-      this._root = process.cwd()
-    }
-
-    return this._root
-  }
-
-  /**
-   * Sets the root directory path.
-   *
-   * Устанавливает корневой путь директории.
-   * @param value root path / корневой путь
-   * @protected
-   */
-  protected static set root(value: string | undefined) {
-    this._root = value
-  }
-
-  /**
-   * Whether the package is connected as a module (lazily evaluated).
-   *
-   * Подключен ли пакет как модуль (ленивая инициализация).
-   * @returns boolean
-   * @protected
-   */
-  protected static get module(): boolean {
-    if (this._module === undefined) {
-      const dirnamePath = requirePath.dirname(fileURLToPath(import.meta.url))
-      this._module = Boolean(dirnamePath.match('node_modules'))
-    }
-
-    return this._module
-  }
-
-  /**
-   * Sets whether the package is connected as a module.
-   *
-   * Устанавливает, подключен ли пакет как модуль.
-   * @param value boolean
-   * @protected
-   */
-  protected static set module(value: boolean | undefined) {
-    this._module = value
-  }
 
   /**
    * Synchronously checks for the existence of a file or directory at the specified path.
@@ -146,34 +95,6 @@ export class FileSystem {
    */
   static getRoot(): string {
     return this.root
-  }
-
-  /**
-   * Returns the root project path
-   *
-   * Возвращает корневой путь проекта
-   * @param rootProject root project path/ путь к корневому проекту
-   * @param maxDepth maximum depth of search for the root project/ максимальная глубина поиска корневого проекта
-   */
-  static getRootProject(
-    rootProject: string = this.root,
-    maxDepth: number = 10
-  ): string | undefined {
-    const path = this.joinPath([rootProject, UI_MODULES, UI_PROJECT_NAME])
-
-    if (this.readDir(path).length > 0) {
-      return path
-    } else if (
-      rootProject.match(requirePath.sep)
-      && maxDepth > 0
-    ) {
-      return this.getRootProject(
-        rootProject.replace(/\/[^/]+$/, ''),
-        maxDepth - 1
-      )
-    }
-
-    return undefined
   }
 
   /**
@@ -284,14 +205,14 @@ export class FileSystem {
    * Преобразует путь для использования текущего разделителя ОС.
    * @param path path to the directory/ путь к директории
    */
-  static toSep(path: string): FileSystemPath {
+  static toSep(path: string): string {
     const sep = this.sep()
 
     if (sep === '/') {
       return path
     }
 
-    return path.replace('/', this.sep())
+    return path.replaceAll('/', sep)
   }
 
   /**
@@ -494,7 +415,7 @@ export class FileSystem {
 
     requireFs.writeFileSync(
       this.joinPath(path),
-      content as any
+      content as Parameters<typeof requireFs.writeFileSync>[1]
     )
   }
 
@@ -525,11 +446,11 @@ export class FileSystem {
   }
 
   /**
-   * Copy a file from the source path to the destination path.
+   * Copies a file from the source path to the destination path.
    *
-   * Копирования файла из исходного пути в целевой путь.
-   * @param path path to the file/ путь к файлу
-   * @param pathsSrc source filename to copy/ исходное имя файла для копирования
+   * Копирование файла из исходного пути в целевой путь.
+   * @param path destination file path / целевой путь к файлу
+   * @param pathsSrc source file path to copy / исходный путь к файлу для копирования
    */
   static copy(
     path: FileSystemPath,
@@ -596,6 +517,13 @@ export class FileSystem {
     }
   }
 
+  /**
+   * Renames or moves a file or directory.
+   *
+   * Переименовывает или перемещает файл или директорию.
+   * @param path current path / текущий путь
+   * @param newPath target new path / новый целевой путь
+   */
   static rename(
     path: FileSystemPath,
     newPath: FileSystemPath
@@ -624,10 +552,64 @@ export class FileSystem {
   }
 
   /**
+   * Root directory path (lazily evaluated).
+   *
+   * Корневой путь директории (ленивая инициализация).
+   * @returns root path / корневой путь
+   * @protected
+   */
+  protected static get root(): string {
+    if (this._root === undefined) {
+      this._root = process.cwd()
+    }
+
+    return this._root
+  }
+
+  /**
+   * Sets the root directory path.
+   *
+   * Устанавливает корневой путь директории.
+   * @param value root path / корневой путь
+   * @protected
+   */
+  protected static set root(value: string | undefined) {
+    this._root = value
+  }
+
+  /**
+   * Whether the package is connected as a module (lazily evaluated).
+   *
+   * Подключен ли пакет как модуль (ленивая инициализация).
+   * @returns boolean / логическое значение
+   * @protected
+   */
+  protected static get module(): boolean {
+    if (this._module === undefined) {
+      const dirnamePath = requirePath.dirname(fileURLToPath(import.meta.url))
+      this._module = Boolean(dirnamePath.match('node_modules'))
+    }
+
+    return this._module
+  }
+
+  /**
+   * Sets whether the package is connected as a module.
+   *
+   * Устанавливает, подключен ли пакет как модуль.
+   * @param value boolean / логическое значение
+   * @protected
+   */
+  protected static set module(value: boolean | undefined) {
+    this._module = value
+  }
+
+  /**
    * Removing root from the path.
    *
    * Удаление root из пути.
-   * @param path path to the directory/ путь к директории
+   * @param path path to the directory / путь к директории
+   * @returns path without root / путь без root
    */
   private static removeRootInPath(path: FileSystemPath): string {
     return this.joinPath(path)

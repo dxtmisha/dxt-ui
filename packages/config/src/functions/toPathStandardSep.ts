@@ -1,6 +1,6 @@
 // export:none
 
-import requirePath from 'path'
+import requirePath from 'node:path'
 
 /**
  * Converts path forward slashes to standard path separators for the current operating system.
@@ -10,5 +10,5 @@ import requirePath from 'path'
  * @returns normalized path string with OS-specific separators / нормализованная строка пути с системными разделителями
  */
 export function toPathStandardSep(path: string): string {
-  return path.replace(/\//g, requirePath.sep)
+  return path.replaceAll('/', requirePath.sep)
 }

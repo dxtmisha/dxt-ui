@@ -2,7 +2,7 @@
 
 import { toCamelCaseFirst, toKebabCase } from '@dxtmisha/functional-basic'
 
-import { PropertiesConfig } from '../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { LibraryItems } from './LibraryItems'
 
 import { UI_FILE_NAME_PLUGIN } from '../../config'

@@ -2,7 +2,7 @@
 
 import { forEach, isObjectNotArray, replaceRecursive } from '@dxtmisha/functional-basic'
 
-import { PropertiesConfig } from './PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { PropertiesKeys } from './PropertiesKeys'
 
 import {

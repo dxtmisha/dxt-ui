@@ -3,6 +3,7 @@
 import { forEach } from '@dxtmisha/functional-basic'
 
 import { FileSystem } from '@dxtmisha/config'
+import { PropertiesConstructor } from '../classes/Properties/PropertiesConstructor'
 import type { PropertyItem, PropertyList } from '../types/propertyTypes'
 
 import {
@@ -23,7 +24,7 @@ export const getConstructorProperties = (names: string[]): PropertyList => {
 
   try {
     const root = FileSystem.getRoot()
-    const rootProject = FileSystem.getRootProject()
+    const rootProject = PropertiesConstructor.getRootProject()
 
     const candidateBases: string[][] = [
       [root, ...UI_DIRS_CONSTRUCTOR],

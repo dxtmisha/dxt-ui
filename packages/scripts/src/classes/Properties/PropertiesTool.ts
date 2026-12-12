@@ -2,7 +2,7 @@
 
 import { copyObject, toCamelCase } from '@dxtmisha/functional-basic'
 
-import { PropertiesConfig } from './PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { PropertiesCache } from './PropertiesCache'
 
 import type { PropertyList } from '../../types/propertyTypes'

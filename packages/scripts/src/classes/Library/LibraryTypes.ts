@@ -1,6 +1,6 @@
 // export:none
 
-import { PropertiesConfig } from '../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { LibraryItems } from './LibraryItems'
 
 import type { LibraryData } from '../../types/libraryTypes'

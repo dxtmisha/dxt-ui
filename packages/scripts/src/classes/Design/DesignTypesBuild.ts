@@ -2,7 +2,7 @@ import { execSync } from 'node:child_process'
 import ts from 'typescript'
 import { isFilled, toArray } from '@dxtmisha/functional-basic'
 
-import { PropertiesConfig } from '../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { FileSystem } from '@dxtmisha/config'
 import { DesignTypesBuildAbstract } from './DesignTypesBuildAbstract'
 

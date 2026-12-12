@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DesignUi } from '../DesignUi'
 import { DesignWiki } from '../DesignWiki'
 import { FileSystem } from '@dxtmisha/config'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 class TestDesignUi extends DesignUi {
   public testGetComponent() {

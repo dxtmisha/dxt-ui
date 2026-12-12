@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LibraryItems } from '../LibraryItems'
 import { FileSystem } from '@dxtmisha/config'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 class TestLibraryItems extends LibraryItems {
   public testGetComponents() {

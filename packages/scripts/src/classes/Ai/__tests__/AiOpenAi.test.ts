@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AiOpenAi } from '../AiOpenAi'
 import { AiOpenAiLite } from '../AiOpenAiLite'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 class TestAiOpenAiLite extends AiOpenAiLite {
   public testToImages() {

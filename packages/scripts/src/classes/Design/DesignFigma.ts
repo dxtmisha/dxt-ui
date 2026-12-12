@@ -1,7 +1,7 @@
 // export:none
 
 import { FigmaApi } from '../FigmaApi'
-import { PropertiesConfig } from '../Properties/PropertiesConfig.ts'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 /**
  * Class for downloading and processing design assets from Figma API.

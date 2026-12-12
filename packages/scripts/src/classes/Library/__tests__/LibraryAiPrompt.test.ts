@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LibraryAiPrompt } from '../LibraryAiPrompt'
 import { LibraryAiPromptItem } from '../LibraryAiPromptItem'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { FileSystem, type FileSystemPath } from '@dxtmisha/config'
 
 class TestLibraryAiPromptItem extends LibraryAiPromptItem {

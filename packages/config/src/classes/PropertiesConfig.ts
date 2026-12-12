@@ -1,53 +1,26 @@
-// export:none
+import { toPathStandardSep } from '../functions/toPathStandardSep'
 
-import { toPathStandardSep } from '../../functions/toPathStandardSep'
+import { FileSystem } from './FileSystem'
 
-import { FileSystem } from '@dxtmisha/config'
+import type { AiType, DesignUiConfig } from '../types/configTypes'
 
-import type { AiType, DesignUiConfig } from '../../types/configTypes'
-
-import {
-  UI_CONFIG_FILE,
-  UI_DIR_AI_TYPES_TEMPORARY,
-  UI_DIR_DIST
-} from '../../config'
+/** File name of the design system configuration / Имя файла конфигурации дизайн-системы */
+const UI_CONFIG_FILE = 'design.config.json'
+/** Temporary directory name for AI types / Имя временной директории для типов AI */
+const UI_DIR_AI_TYPES_TEMPORARY = 'ai-types-temp'
+/** Distribution directory name / Имя директории сборки */
+const UI_DIR_DIST = 'dist'
 
 /**
  * Static configuration orchestrator for the design system.
- * Responsible for locating, loading, and merging the `design-ui.json` configuration file, handling recursive extensions, and providing a centralized interface for accessing project-wide settings including naming, separators, and AI integration parameters.
+ * Responsible for locating, loading, and merging the `design.config.json` configuration file, handling recursive extensions, and providing a centralized interface for accessing project-wide settings including naming, separators, and AI integration parameters.
  *
  * Статический оркестратор конфигурации для дизайн-системы.
- * Отвечает за поиск, загрузку и слияние файла конфигурации `design-ui.json`, обработку рекурсивных расширений и предоставление централизованного интерфейса для доступа к общепроектным настройкам, включая именование, разделители и параметры интеграции ИИ.
+ * Отвечает за поиск, загрузку и слияние файла конфигурации `design.config.json`, обработку рекурсивных расширений и предоставление централизованного интерфейса для доступа к общепроектным настройкам, включая именование, разделители и параметры интеграции ИИ.
  */
 export class PropertiesConfig {
-  /** Cached design-ui.json configuration object / Кэшированный объект конфигурации design-ui.json */
+  /** Cached design.config.json configuration object / Кэшированный объект конфигурации design.config.json */
   protected static _config?: DesignUiConfig
-
-  /**
-   * Loaded design-ui.json configuration object.
-   *
-   * Загруженный объект конфигурации design-ui.json.
-   * @returns loaded configuration / загруженная конфигурация
-   * @protected
-   */
-  protected static get config(): DesignUiConfig {
-    if (!this._config) {
-      this._config = this.loadConfig()
-    }
-
-    return this._config
-  }
-
-  /**
-   * Sets the design-ui.json configuration object.
-   *
-   * Устанавливает объект конфигурации design-ui.json.
-   * @param value configuration object / объект конфигурации
-   * @protected
-   */
-  protected static set config(value: DesignUiConfig | undefined) {
-    this._config = value
-  }
 
   /**
    * Checks whether only packages listed in package.json should be included in ai-prompt.md.
@@ -336,6 +309,32 @@ export class PropertiesConfig {
   }
 
   /**
+   * Loaded design.config.json configuration object.
+   *
+   * Загруженный объект конфигурации design.config.json.
+   * @returns loaded configuration / загруженная конфигурация
+   * @protected
+   */
+  protected static get config(): DesignUiConfig {
+    if (!this._config) {
+      this._config = this.loadConfig()
+    }
+
+    return this._config
+  }
+
+  /**
+   * Sets the design.config.json configuration object.
+   *
+   * Устанавливает объект конфигурации design.config.json.
+   * @param value configuration object / объект конфигурации
+   * @protected
+   */
+  protected static set config(value: DesignUiConfig | undefined) {
+    this._config = value
+  }
+
+  /**
    * Recursively retrieves and merges extended configuration files.
    *
    * Рекурсивно получает и объединяет расширенные файлы конфигурации.
@@ -380,26 +379,27 @@ export class PropertiesConfig {
    * @returns local configuration file path / путь к локальному файлу конфигурации
    * @protected
    */
-  protected static getLocalPath(path: string): string
-  protected static getLocalPath(path: string[]): string[]
-  protected static getLocalPath(path: string | string[]): string | string[] {
+  protected static getLocalPath<T extends string | readonly string[]>(
+    path: T
+  ): T extends string ? string : string[] {
     if (Array.isArray(path)) {
       if (path.length === 0) {
-        return []
+        return [] as unknown as T extends string ? string : string[]
       }
 
       const lastIndex = path.length - 1
       const copy = [...path]
-      copy[lastIndex] = this.getLocalPath(copy[lastIndex]) as string
+      copy[lastIndex] = this.getLocalPath(copy[lastIndex])
 
-      return copy
+      return copy as unknown as T extends string ? string : string[]
     }
 
-    if (path.match(/(\.[^./\\]+)$/)) {
-      return path.replace(/(\.[^./\\]+)$/, '.local$1')
+    const pathString = path as string
+    if (pathString.match(/(\.[^./\\]+)$/)) {
+      return pathString.replace(/(\.[^./\\]+)$/, '.local$1') as T extends string ? string : string[]
     }
 
-    return `${path}.local`
+    return `${pathString}.local` as T extends string ? string : string[]
   }
 
   /**

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { execFile } from 'node:child_process'
 import { AiGoogleCli } from '../AiGoogleCli'
 import { AiGoogleCliLite } from '../AiGoogleCliLite'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { FileSystem } from '@dxtmisha/config'
 
 vi.mock('node:child_process', () => ({

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { execFile } from 'node:child_process'
 import { AiClaudeCli } from '../AiClaudeCli'
 import { AiClaudeCliLite } from '../AiClaudeCliLite'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { FileSystem } from '@dxtmisha/config'
 
 vi.mock('node:child_process', () => ({

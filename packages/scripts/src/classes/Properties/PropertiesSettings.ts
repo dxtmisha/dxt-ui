@@ -3,7 +3,7 @@
 import { isFilled, replaceRecursive, toKebabCase } from '@dxtmisha/functional-basic'
 import { getConstructorProperties } from '../../functions/getConstructorProperties'
 
-import { PropertiesConfig } from './PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { FileSystem } from '@dxtmisha/config'
 import { PropertiesPath } from './PropertiesPath'
 import { PropertiesStandard } from './PropertiesStandard'

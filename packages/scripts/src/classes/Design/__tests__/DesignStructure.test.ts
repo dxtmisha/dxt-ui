@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DesignStructure } from '../DesignStructure'
 import { DesignStructureStyles } from '../DesignStructureStyles'
 import { PropertiesCache } from '../../Properties/PropertiesCache'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 class TestDesignStructure extends DesignStructure {
   public testGetPathName() {

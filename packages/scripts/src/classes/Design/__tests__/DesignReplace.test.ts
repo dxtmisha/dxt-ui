@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DesignReplace } from '../DesignReplace'
 import { DesignStructure } from '../DesignStructure'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 describe('DesignReplace', () => {
   afterEach(() => {

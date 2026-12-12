@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PackageInit } from '../PackageInit'
 import { PackageInitItem } from '../PackageItem'
 import { FileSystem } from '@dxtmisha/config'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 class TestPackageInitItem extends PackageInitItem {
   public testGetCode() {

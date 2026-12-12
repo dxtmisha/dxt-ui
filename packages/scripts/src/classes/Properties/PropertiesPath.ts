@@ -2,7 +2,7 @@
 
 import { replaceRecursive, toKebabCase } from '@dxtmisha/functional-basic'
 
-import { PropertiesConfig } from './PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { PropertiesTool } from './PropertiesTool'
 import { FileSystem } from '@dxtmisha/config'
 import { PropertiesCache } from './PropertiesCache'

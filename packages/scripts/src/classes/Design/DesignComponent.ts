@@ -9,7 +9,8 @@ import {
 } from '@dxtmisha/functional-basic'
 import type { StorybookComponentsDescriptionItem } from '@dxtmisha/wiki'
 
-import { PropertiesConfig } from '../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
+import { PropertiesConstructor } from '../Properties/PropertiesConstructor'
 import { FileSystem } from '@dxtmisha/config'
 import { DesignCommand } from './DesignCommand'
 
@@ -465,7 +466,7 @@ export class DesignComponent extends DesignCommand {
    * @returns paths for the typescript compiler / пути для компилятора typescript
    */
   private getTypescriptPaths(): string[] | undefined {
-    const root = FileSystem.getRootProject()
+    const root = PropertiesConstructor.getRootProject()
     const componentName = this.getStructure().getComponentNameFirst()
 
     if (root) {

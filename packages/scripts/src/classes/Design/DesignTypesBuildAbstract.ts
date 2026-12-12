@@ -1,4 +1,4 @@
-import { PropertiesConfig } from '../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 /**
  * Abstract class for compiling TypeScript declarations into a temporary directory.

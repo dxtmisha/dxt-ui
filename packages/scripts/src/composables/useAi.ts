@@ -1,4 +1,4 @@
-import { PropertiesConfig } from '../classes/Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 import { AiAbstract } from '../classes/Ai/AiAbstract'
 import { AiAntigravityCli } from '../classes/Ai/AiAntigravityCli'

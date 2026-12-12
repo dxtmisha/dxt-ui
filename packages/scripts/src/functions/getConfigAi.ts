@@ -1,6 +1,6 @@
 // export:none
 
-import { PropertiesConfig } from '../classes/Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 /**
  * Retrieves AI client configuration parameters including API key, model name, and extra options.

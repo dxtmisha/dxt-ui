@@ -1,0 +1,82 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/config/Classes/FileSystem - Filesystem Path Orchestrator'/>
+
+# FileSystem Class
+
+The `FileSystem` class is a comprehensive static utility designed to orchestrate all filesystem-related tasks across the toolchain. It provides a platform-agnostic interface for path manipulation, synchronized IO, gzip compression, and recursive directory management, ensuring consistent file discovery and data persistence across operating systems.
+
+## Key Features
+
+- **Path Normalization** — Automatically resolves OS-specific path separators and joins `string | readonly string[]` segments into standardized strings.
+- **Recursive Traversal** — Provides specialized methods for deep exploration of directory structures with optional `index.ts` shortcutting.
+- **Synchronized IO & Compression** — Handles file reading (JSON/Text), writing with automatic directory synthesis, and gzip/gunzip streaming.
+- **Metadata Discovery** — Retrieves file timestamps and `fs.Stats` metadata for cache invalidation logic.
+- **Safe Operations** — Includes built-in checks for entry existence, type (file vs directory), and module status.
+
+## Initialization
+
+As a static class, `FileSystem` is self-initializing and ready for use upon import.
+
+```typescript
+import { FileSystem } from '@dxtmisha/config'
+
+// Check if a configuration exists
+if (FileSystem.is('design.config.json')) {
+  const config = FileSystem.readFile('design.config.json')
+}
+
+// Join paths safely (supports readonly tuples)
+const fullPath = FileSystem.joinPath(['src', 'tokens', 'colors.json'] as const)
+```
+
+## Types
+
+### `FileSystemPath`
+`string | readonly string[]` — A path string or readonly array of path segments.
+
+### `FileSystemValue<T = unknown>`
+`string | Record<string, T> | Buffer` — Supported data types for writing files.
+
+## Methods
+
+### Verification & System
+- `is(path: FileSystemPath): boolean` — Synchronously checks for the existence of a file or directory.
+- `isDir(path: FileSystemPath): boolean` — Determines if the specified path points to a directory.
+- `isModule(): boolean` — Determines if the package is connected as an external `node_modules` module.
+- `getRoot(): string` — Returns the current root directory path (`process.cwd()`).
+- `stat(path: FileSystemPath): Stats | undefined` — Returns `fs.Stats` information for the file.
+- `getTime(path: FileSystemPath): string | undefined` — Returns the last modified timestamp in standard format.
+- `toUrl(path: FileSystemPath): string` — Converts the path to an absolute `file://` URL for dynamic ESM imports.
+
+### Path Management
+- `joinPath(path: FileSystemPath): string` — Joins path segments into a normalized OS path string.
+- `joinPathByName(path: FileSystemPath, name: string, extension?: string): string` — Joins directory path with a kebab-cased filename and extension (default `'json'`).
+- `getFileName(name: string, extension?: string): string` — Formats a filename in kebab-case with the given extension.
+- `getPathDir(path: FileSystemPath): string` — Returns the directory path, stripping any filename.
+- `getPathFile(path: FileSystemPath, name: string, extension?: string): string[]` — Returns an array of path segments ending with the formatted filename.
+- `splitForDir(path: FileSystemPath): string[]` — Splits a directory path into individual segments.
+- `parse(path: FileSystemPath): ParsedPath` — Parses a path into its constituent components (`root`, `dir`, `base`, `ext`, `name`).
+- `sep(): string` — Returns the OS directory separator symbol.
+- `toSep(path: string): string` — Replaces `/` separators with the current OS separator.
+
+### Directory Traversal
+- `readDir(path: FileSystemPath): string[]` — Reads entries in a directory.
+- `readDirRecursive(path: FileSystemPath): string[]` — Recursively collects all file paths in a directory.
+- `readDirRecursiveWithIndex(path: FileSystemPath): string[]` — Recursively collects file paths, stopping at `index.ts` when present in a subdirectory.
+- `readDirOnlyRecursive(path: FileSystemPath): string[]` — Recursively collects directory paths only.
+- `readDirAndFileRecursive(path: FileSystemPath, fullPath?: FileSystemPath, isIndex?: boolean): string[]` — Recursively collects both directory and file paths.
+
+### File IO, Compression & Mutations
+- `readFile<R>(path: FileSystemPath): R | undefined` — Reads and parses a file (JSON or raw text), returning `undefined` on missing or unreadable files.
+- `readFileOnly(path: FileSystemPath): string | undefined` — Reads raw text content without parsing.
+- `createDir(path: FileSystemPath): void` — Synchronously creates missing directories along the path.
+- `write<T extends FileSystemValue>(path: FileSystemPath, name: string, value: T, extension?: string): void` — Writes data to a named file, creating parent directories and formatting objects as JSON.
+- `writeByPath<T extends FileSystemValue>(path: FileSystemPath, value: T, transform?: boolean): void` — Writes string, JSON object, or `Buffer` to the exact path with LF line-ending normalization.
+- `writeGzip(path: FileSystemPath, value: string | Buffer, level?: number): void` — Compresses content with gzip and writes to disk.
+- `copy(path: FileSystemPath, pathsSrc: FileSystemPath): void` — Copies a file from `pathsSrc` to `path`.
+- `copyGunzip(path: FileSystemPath, pathsSrc: FileSystemPath): void` — Decompresses a gzip file from `pathsSrc` and writes to `path`.
+- `removeDir(path: FileSystemPath): void` — Recursively removes a directory.
+- `removeFile(path: FileSystemPath): void` — Deletes a file if it exists.
+- `rename(path: FileSystemPath, newPath: FileSystemPath): void` — Renames or moves a file or directory.
+- `chmod(path: FileSystemPath, mode?: string | number): void` — Changes file permissions (default `0o755`).

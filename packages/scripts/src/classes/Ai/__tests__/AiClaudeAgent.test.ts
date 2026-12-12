@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AiClaudeAgent } from '../AiClaudeAgent'
 import { AiClaudeAgentLite } from '../AiClaudeAgentLite'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 class TestAiClaudeAgentLite extends AiClaudeAgentLite {
   public testToImages() {

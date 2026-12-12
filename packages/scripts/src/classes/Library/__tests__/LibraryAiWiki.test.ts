@@ -3,7 +3,7 @@ import { LibraryAiWiki } from '../LibraryAiWiki'
 import { LibraryAiWikiItem } from '../LibraryAiWikiItem'
 import { LibraryItems } from '../LibraryItems'
 import { FileSystem } from '@dxtmisha/config'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 describe('LibraryAiWiki and LibraryAiWikiItem', () => {
   afterEach(() => {

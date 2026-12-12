@@ -10,7 +10,7 @@ import type {
 } from '@dxtmisha/wiki'
 import ts from 'typescript'
 
-import { PropertiesConfig } from '../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { FileSystem } from '@dxtmisha/config'
 
 import type { LibraryData } from '../../types/libraryTypes'

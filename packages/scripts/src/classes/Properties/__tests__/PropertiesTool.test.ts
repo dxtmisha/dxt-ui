@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PropertiesTool } from '../PropertiesTool'
 import { PropertiesPath } from '../PropertiesPath'
 import { PropertiesSettings } from '../PropertiesSettings'
-import { PropertiesConfig } from '../PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { PropertiesCache } from '../PropertiesCache'
 
 describe('Properties Utilities (Tool, Path, Settings)', () => {

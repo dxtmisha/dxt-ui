@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useAi } from '../useAi'
-import { PropertiesConfig } from '../../classes/Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { AiAntigravityCli } from '../../classes/Ai/AiAntigravityCli'
 import { AiClaude } from '../../classes/Ai/AiClaude'
 import { AiClaudeAgent } from '../../classes/Ai/AiClaudeAgent'

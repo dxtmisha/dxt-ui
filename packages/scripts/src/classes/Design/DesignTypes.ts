@@ -1,7 +1,7 @@
 import { ServerStorage } from '@dxtmisha/functional-basic'
 import { GitIgnore } from '../Git/GitIgnore'
 
-import { PropertiesConfig } from '../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { DesignTypesAi } from './DesignTypesAi'
 import { DesignTypesBuild } from './DesignTypesBuild'
 import { DesignTypesDescription } from './DesignTypesDescription'

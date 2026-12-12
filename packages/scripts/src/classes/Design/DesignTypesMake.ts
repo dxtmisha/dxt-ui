@@ -1,5 +1,5 @@
 import { isFilled } from '@dxtmisha/functional-basic'
-import { PropertiesConfig } from '../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { DesignTypesAi } from './DesignTypesAi'
 import { DesignTypesMakeAbstract } from './DesignTypesMakeAbstract'
 import { DesignTypesMakeFile } from './DesignTypesMakeFile'

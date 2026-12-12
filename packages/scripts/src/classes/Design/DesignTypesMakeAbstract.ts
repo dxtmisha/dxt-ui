@@ -1,5 +1,5 @@
 import type { DesignTypesAi } from './DesignTypesAi'
-import { PropertiesConfig } from '../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 /**
  * Abstract class for declaration file processing, MD5 tracking, and generating AI-optimized TypeScript type definitions.

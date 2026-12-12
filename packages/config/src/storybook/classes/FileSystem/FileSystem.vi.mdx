@@ -1,0 +1,82 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/config/Classes/FileSystem - Bộ điều phối đường dẫn hệ thống tệp'/>
+
+# Lớp FileSystem
+
+Lớp `FileSystem` là một tiện ích tĩnh toàn diện được thiết kế để điều phối tất cả các tác vụ liên quan đến hệ thống tệp trong bộ công cụ. Nó cung cấp một giao diện không phụ thuộc vào nền tảng để thao tác đường dẫn, IO đồng bộ, nén gzip và quản lý thư mục đệ quy, đảm bảo tính nhất quán trên các hệ điều hành khác nhau.
+
+## Các tính năng chính
+
+- **Chuẩn hóa đường dẫn** — Tự động phân giải các ký tự phân tách theo hệ điều hành và hợp nhất các phân đoạn `string | readonly string[]` thành chuỗi chuẩn.
+- **Duyệt đệ quy** — Cung cấp các phương thức chuyên biệt để khám phá sâu cấu trúc thư mục với tính năng rút gọn qua `index.ts`.
+- **IO đồng bộ và nén** — Xử lý đọc tệp (JSON/Văn bản), ghi tệp với tự động tạo thư mục và nén/giải nén gzip.
+- **Khám phá siêu dữ liệu** — Truy xuất dấu thời gian của tệp và `fs.Stats` cho logic vô hiệu hóa bộ nhớ đệm.
+- **Hoạt động an toàn** — Bao gồm các kiểm tra tích hợp về sự tồn tại của mục nhập, loại (tệp hay thư mục) và trạng thái mô-đun.
+
+## Khởi tạo
+
+Là một lớp tĩnh, `FileSystem` tự khởi tạo và sẵn sàng sử dụng ngay khi import.
+
+```typescript
+import { FileSystem } from '@dxtmisha/config'
+
+// Kiểm tra xem cấu hình có tồn tại không
+if (FileSystem.is('design.config.json')) {
+  const config = FileSystem.readFile('design.config.json')
+}
+
+// Hợp nhất đường dẫn an toàn (hỗ trợ readonly tuple)
+const fullPath = FileSystem.joinPath(['src', 'tokens', 'colors.json'] as const)
+```
+
+## Kiểu dữ liệu
+
+### `FileSystemPath`
+`string | readonly string[]` — Chuỗi đường dẫn hoặc mảng readonly các phân đoạn đường dẫn.
+
+### `FileSystemValue<T = unknown>`
+`string | Record<string, T> | Buffer` — Các kiểu dữ liệu được hỗ trợ khi ghi tệp.
+
+## Phương thức
+
+### Kiểm tra và hệ thống
+- `is(path: FileSystemPath): boolean` — Kiểm tra đồng bộ sự tồn tại của tệp hoặc thư mục.
+- `isDir(path: FileSystemPath): boolean` — Xác định xem đường dẫn có trỏ đến một thư mục hay không.
+- `isModule(): boolean` — Xác định xem gói có được kết nối dưới dạng mô-đun ngoài từ `node_modules` hay không.
+- `getRoot(): string` — Trả về đường dẫn thư mục gốc hiện tại (`process.cwd()`).
+- `stat(path: FileSystemPath): Stats | undefined` — Trả về thông tin `fs.Stats` của tệp.
+- `getTime(path: FileSystemPath): string | undefined` — Trả về thời gian sửa đổi cuối cùng theo định dạng chuẩn.
+- `toUrl(path: FileSystemPath): string` — Chuyển đổi đường dẫn thành `file://` URL tuyệt đối cho dynamic import ESM.
+
+### Quản lý đường dẫn
+- `joinPath(path: FileSystemPath): string` — Hợp nhất các phân đoạn đường dẫn thành chuỗi đường dẫn chuẩn theo hệ điều hành.
+- `joinPathByName(path: FileSystemPath, name: string, extension?: string): string` — Hợp nhất đường dẫn thư mục với tên tệp dạng kebab-case và phần mở rộng (mặc định `'json'`).
+- `getFileName(name: string, extension?: string): string` — Định dạng tên tệp theo kebab-case với phần mở rộng tương ứng.
+- `getPathDir(path: FileSystemPath): string` — Trả về đường dẫn thư mục, loại bỏ tên tệp.
+- `getPathFile(path: FileSystemPath, name: string, extension?: string): string[]` — Trả về mảng các phân đoạn đường dẫn kết thúc bằng tên tệp đã định dạng.
+- `splitForDir(path: FileSystemPath): string[]` — Chia đường dẫn thư mục thành các phân đoạn riêng lẻ.
+- `parse(path: FileSystemPath): ParsedPath` — Phân tích đường dẫn thành các thành phần (`root`, `dir`, `base`, `ext`, `name`).
+- `sep(): string` — Trả về ký tự phân tách thư mục của hệ điều hành.
+- `toSep(path: string): string` — Thay thế các dấu `/` bằng ký tự phân tách của hệ điều hành hiện tại.
+
+### Duyệt thư mục
+- `readDir(path: FileSystemPath): string[]` — Đọc các mục trong thư mục.
+- `readDirRecursive(path: FileSystemPath): string[]` — Thu thập đệ quy tất cả đường dẫn tệp trong thư mục.
+- `readDirRecursiveWithIndex(path: FileSystemPath): string[]` — Thu thập đệ quy đường dẫn tệp, dừng ở `index.ts` khi có trong thư mục con.
+- `readDirOnlyRecursive(path: FileSystemPath): string[]` — Chỉ thu thập đệ quy đường dẫn thư mục.
+- `readDirAndFileRecursive(path: FileSystemPath, fullPath?: FileSystemPath, isIndex?: boolean): string[]` — Thu thập đệ quy cả đường dẫn thư mục và tệp.
+
+### Đọc/ghi tệp, nén và chỉnh sửa
+- `readFile<R>(path: FileSystemPath): R | undefined` — Đọc và phân tích tệp (JSON hoặc văn bản thô), trả về `undefined` nếu thiếu hoặc lỗi đọc.
+- `readFileOnly(path: FileSystemPath): string | undefined` — Đọc nội dung văn bản thô mà không phân tích.
+- `createDir(path: FileSystemPath): void` — Tạo đồng bộ các thư mục còn thiếu theo đường dẫn.
+- `write<T extends FileSystemValue>(path: FileSystemPath, name: string, value: T, extension?: string): void` — Ghi dữ liệu vào tệp được đặt tên, tự động tạo thư mục cha và định dạng đối tượng thành JSON.
+- `writeByPath<T extends FileSystemValue>(path: FileSystemPath, value: T, transform?: boolean): void` — Ghi chuỗi, đối tượng JSON hoặc `Buffer` vào đường dẫn chính xác với chuẩn hóa kết thúc dòng LF.
+- `writeGzip(path: FileSystemPath, value: string | Buffer, level?: number): void` — Nén nội dung bằng gzip và ghi ra đĩa.
+- `copy(path: FileSystemPath, pathsSrc: FileSystemPath): void` — Sao chép tệp từ `pathsSrc` sang `path`.
+- `copyGunzip(path: FileSystemPath, pathsSrc: FileSystemPath): void` — Giải nén tệp gzip từ `pathsSrc` và ghi vào `path`.
+- `removeDir(path: FileSystemPath): void` — Xóa đệ quy một thư mục.
+- `removeFile(path: FileSystemPath): void` — Xóa tệp nếu tồn tại.
+- `rename(path: FileSystemPath, newPath: FileSystemPath): void` — Đổi tên hoặc di chuyển tệp hoặc thư mục.
+- `chmod(path: FileSystemPath, mode?: string | number): void` — Thay đổi quyền truy cập tệp (mặc định `0o755`).

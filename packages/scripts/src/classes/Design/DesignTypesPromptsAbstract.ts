@@ -1,5 +1,5 @@
 import type { DesignTypesAi } from './DesignTypesAi'
-import { PropertiesConfig } from '../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import type { DesignTypesPromptCacheList } from '../../types/designTypes'
 
 /**

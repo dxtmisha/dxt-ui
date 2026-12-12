@@ -2,7 +2,7 @@
 
 import type { LibraryData } from '../../types/libraryTypes'
 
-import { PropertiesConfig } from '../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { FileSystem } from '@dxtmisha/config'
 
 import { UI_DIRS_COMPONENTS } from '../../config'

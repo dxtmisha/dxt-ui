@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { StylesTool } from '../StylesTool'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { UI_DIRS_STYLES } from '../../../config'
 
 describe('StylesTool', () => {

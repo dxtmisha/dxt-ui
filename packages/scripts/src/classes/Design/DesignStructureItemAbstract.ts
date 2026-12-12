@@ -1,7 +1,7 @@
 // export:none
 
 import { Properties } from '../Properties/Properties'
-import { PropertiesConfig } from '../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 import type { PropertyItemsItem } from '../../types/propertyTypes'
 

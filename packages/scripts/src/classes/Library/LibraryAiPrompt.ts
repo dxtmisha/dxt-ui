@@ -1,7 +1,7 @@
 import { getPackageJson } from '../../functions/getPackageJson'
 import { GitIgnore } from '../Git/GitIgnore'
 
-import { PropertiesConfig } from '../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { FileSystem } from '@dxtmisha/config'
 import { LibraryAiMcp } from './LibraryAiMcp'
 import { LibraryAiPromptAgents } from './LibraryAiPromptAgents'

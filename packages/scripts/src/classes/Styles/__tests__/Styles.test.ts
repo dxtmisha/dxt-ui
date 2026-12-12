@@ -3,7 +3,7 @@ import { Styles } from '../Styles'
 import { Properties } from '../../Properties/Properties'
 import { FileSystem } from '@dxtmisha/config'
 import { PropertiesItems } from '../../Properties/PropertiesItems'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { PropertyCategory, PropertyKey, PropertyType } from '../../../types/propertyTypes'
 
 describe('Styles', () => {

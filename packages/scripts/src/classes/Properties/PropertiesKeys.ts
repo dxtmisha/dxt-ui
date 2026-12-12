@@ -2,7 +2,7 @@
 
 import { toCamelCase } from '@dxtmisha/functional-basic'
 
-import { PropertiesConfig } from './PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { PropertiesTypes } from './PropertiesTypes'
 
 import { type PropertyItem } from '../../types/propertyTypes'

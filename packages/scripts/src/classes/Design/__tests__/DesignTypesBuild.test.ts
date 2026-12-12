@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { FileSystem } from '@dxtmisha/config'
 import { DesignTypesBuild } from '../DesignTypesBuild'
 import { DesignTypesBuildAbstract } from '../DesignTypesBuildAbstract'

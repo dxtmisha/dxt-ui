@@ -1,25 +1,30 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PropertiesConfig } from '../PropertiesConfig'
-import { FileSystem } from '@dxtmisha/config'
+import { FileSystem } from '../FileSystem'
 
 class TestPropertiesConfig extends PropertiesConfig {
-  static testGetLocalPath(path: string): string
-  static testGetLocalPath(path: string[]): string[]
-  static testGetLocalPath(path: string | string[]): string | string[] {
-    return this.getLocalPath(path as any)
+  static testGetLocalPath<T extends string | readonly string[]>(path: T) {
+    return this.getLocalPath(path)
   }
 
   static testGetExtends(file: string, dir: string[] = []) {
     return this.getExtends(file, dir)
   }
+
+  static testLoadConfig() {
+    return this.loadConfig()
+  }
 }
 
 describe('PropertiesConfig', () => {
   afterEach(() => {
+    ;(PropertiesConfig as unknown as { config: undefined }).config = undefined
     vi.restoreAllMocks()
   })
 
   it('returns valid default configuration values', () => {
+    vi.spyOn(FileSystem, 'is').mockReturnValue(false)
+
     expect(typeof PropertiesConfig.getProjectName()).toBe('string')
     expect(typeof PropertiesConfig.getDesignName()).toBe('string')
     expect(typeof PropertiesConfig.getSeparator()).toBe('string')
@@ -42,6 +47,12 @@ describe('PropertiesConfig', () => {
     expect(PropertiesConfig.isPromptPackageOnly()).toBe(false)
     expect(typeof PropertiesConfig.getAiTypesConcurrency()).toBe('number')
     expect(PropertiesConfig.getAiTypesConcurrency()).toBe(8)
+    expect(PropertiesConfig.getAiConfig()).toEqual({})
+    expect(PropertiesConfig.getAiKey()).toBe('')
+    expect(PropertiesConfig.getAiModel()).toBe('')
+    expect(PropertiesConfig.getDesignAlternativeName()).toBeUndefined()
+    expect(PropertiesConfig.getFigmaToken()).toBe('')
+    expect(PropertiesConfig.getPackagePrefix()).toBeUndefined()
   })
 
   describe('getPromptExclude', () => {
@@ -176,6 +187,35 @@ describe('PropertiesConfig', () => {
         name: 'child-local-name',
         separator: '-'
       })
+    })
+  })
+
+  describe('loadConfig', () => {
+    it('loads and merges design.config.json and design.config.local.json when found', () => {
+      vi.spyOn(FileSystem, 'is').mockImplementation((path) => {
+        const pathString = Array.isArray(path) ? path.join('/') : String(path)
+        return pathString === 'design.config.json' || pathString === 'design.config.local.json'
+      })
+      vi.spyOn(FileSystem, 'readFile').mockImplementation((path) => {
+        const pathString = Array.isArray(path) ? path.join('/') : String(path)
+        if (pathString === 'design.config.local.json') {
+          return { aiModel: 'custom-model' } as any
+        }
+        if (pathString === 'design.config.json') {
+          return { project: 'Demo', aiModel: 'base-model' } as any
+        }
+        return undefined
+      })
+
+      expect(TestPropertiesConfig.testLoadConfig()).toEqual({
+        project: 'Demo',
+        aiModel: 'custom-model'
+      })
+    })
+
+    it('returns empty object when no configuration file exists', () => {
+      vi.spyOn(FileSystem, 'is').mockReturnValue(false)
+      expect(TestPropertiesConfig.testLoadConfig()).toEqual({})
     })
   })
 })

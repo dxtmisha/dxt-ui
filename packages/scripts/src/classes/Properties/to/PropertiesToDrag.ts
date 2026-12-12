@@ -2,7 +2,7 @@
 
 import { forEach, isFilled, isObjectNotArray } from '@dxtmisha/functional-basic'
 
-import { PropertiesConfig } from '../PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { PropertiesToAbstract } from './PropertiesToAbstract'
 
 import {

@@ -2,7 +2,7 @@
 
 import { toCamelCase, toCamelCaseFirst } from '@dxtmisha/functional-basic'
 
-import { PropertiesConfig } from '../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { PropertiesCache } from '../Properties/PropertiesCache'
 import { DesignStructureRead } from './DesignStructureRead'
 import { DesignStructureClasses } from './DesignStructureClasses'

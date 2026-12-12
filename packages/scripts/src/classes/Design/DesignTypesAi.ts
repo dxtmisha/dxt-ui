@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { getPackageJson } from '../../functions/getPackageJson'
 import { useAi } from '../../composables/useAi'
-import { PropertiesConfig } from '../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 /**
  * Class for handling low-level AI interactions, directory configuration, and prompt execution.

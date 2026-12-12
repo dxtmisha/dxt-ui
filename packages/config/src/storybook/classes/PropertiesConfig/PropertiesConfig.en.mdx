@@ -1,15 +1,15 @@
 import {Meta} from '@storybook/addon-docs/blocks'
 
-<Meta title='@dxtmisha/en/scripts/Classes/PropertiesConfig - Global Configuration Orchestrator'/>
+<Meta title='@dxtmisha/en/config/Classes/PropertiesConfig - Global Configuration Orchestrator'/>
 
 # PropertiesConfig Class
 
-The `PropertiesConfig` class is a centralized static utility responsible for managing the design system's operational parameters. It handles the discovery and recursive merging of `design-ui.json` configuration files, providing a consistent API for accessing naming conventions, AI integration keys, and documentation routing rules across the entire library.
+The `PropertiesConfig` class is a centralized static utility responsible for managing the design system's operational parameters. It handles the discovery and recursive merging of `design.config.json` configuration files, providing a consistent API for accessing naming conventions, AI integration keys, and documentation routing rules across the entire library.
 
 ## Key Features
 
 - **Recursive Extension** — Supports an `extends` mechanism, allowing configurations to inherit and override settings from parent directories.
-- **Auto-Discovery** — Searches up the directory tree to find the nearest `design-ui.json` entry point.
+- **Auto-Discovery** — Searches up the directory tree to find the nearest `design.config.json` entry point.
 - **Centralized Settings** — Provides unified access to project identifiers, design names, and path separators.
 - **AI Integration** — Manages credentials and model parameters for AI-driven documentation and code generation.
 - **Documentation Routing** — Configures target directories and Storybook paths for the automated wiki system.
@@ -19,7 +19,7 @@ The `PropertiesConfig` class is a centralized static utility responsible for man
 As a static class, `PropertiesConfig` initializes itself automatically upon the first import. You don't need to call a constructor.
 
 ```typescript
-import { PropertiesConfig } from '@dxtmisha/scripts'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 // Access global settings
 const designName = PropertiesConfig.getDesignName()
@@ -32,7 +32,7 @@ const separator = PropertiesConfig.getSeparator()
 
 - `getProjectName(): string` — retrieves the root project identifier.
 - `getDesignName(): string` — returns the primary design system identifier.
-- `getDesignAlternativeName(): string[]` — returns alternative aliases for the design system.
+- `getDesignAlternativeName(): string[] | undefined` — returns alternative aliases for the design system.
 - `getPackagePrefix(): string | undefined` — returns the workspace npm package prefix.
 - `getSeparator(): string` — returns token path separator character.
 - `getSeparatorBasicName(): string` — returns the basic token separator name.
@@ -72,7 +72,7 @@ const separator = PropertiesConfig.getSeparator()
 ### The Configuration Resolution Flow
 
 `PropertiesConfig` uses a robust strategy to resolve system settings:
-1. **File Discovery**: Upon loading, it attempts to find `design-ui.json` by traversing upwards from the current working directory (up to 32 levels).
+1. **File Discovery**: Upon loading, it attempts to find `design.config.json` by traversing upwards from the current working directory (up to 32 levels).
 2. **Recursive Merging**: If the discovered file contains an `extends` property:
     - It recursively loads the referenced parent configuration.
     - It intelligently merges settings, where local properties override inherited ones.

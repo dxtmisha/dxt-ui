@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { GoogleGenAI } from '@google/genai'
 import { AiGoogle } from '../AiGoogle'
 import { AiGoogleLite } from '../AiGoogleLite'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 class TestAiGoogleLite extends AiGoogleLite {
   public testToImages() {

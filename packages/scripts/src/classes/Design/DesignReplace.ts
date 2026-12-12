@@ -12,7 +12,7 @@ import type {
 } from '../../types/designTypes'
 
 import { UI_KEY_CUSTOM } from '../../config'
-import { PropertiesConfig } from '../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 /**
  * Engine for systematic text replacement within file templates based on component structure.

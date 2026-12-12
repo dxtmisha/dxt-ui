@@ -46,6 +46,7 @@ export * from './classes/Library/LibraryAiPromptScreenshot'
 export * from './classes/Library/LibraryExport'
 export * from './classes/Package/PackageFile'
 export * from './classes/Package/PackageInit'
+export * from './classes/Properties/PropertiesConstructor'
 
 // Composables
 export * from './composables/useAi'
@@ -56,7 +57,6 @@ export * from './functions/run'
 
 // Types
 export * from './types/aiTypes'
-export * from './types/configTypes'
 export * from './types/designTypes'
 export * from './types/figmaApiTypes'
 export * from './types/gitTypes'

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AiZAi } from '../AiZAi'
 import { AiZAiLite } from '../AiZAiLite'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 class TestAiZAiLite extends AiZAiLite {
   public testToImages() {

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LibraryTypes } from '../LibraryTypes'
 import { LibraryItems } from '../LibraryItems'
-import { PropertiesConfig } from '../../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 
 describe('LibraryTypes', () => {
   afterEach(() => {

@@ -3,7 +3,7 @@
 import { toCamelCaseFirst, toKebabCase } from '@dxtmisha/functional-basic'
 import { getPackageJson } from '../../functions/getPackageJson'
 
-import { PropertiesConfig } from '../Properties/PropertiesConfig'
+import { PropertiesConfig } from '@dxtmisha/config'
 import { FileSystem } from '@dxtmisha/config'
 import { PropertiesCache } from '../Properties/PropertiesCache'
 import { DesignComponent } from './DesignComponent'
