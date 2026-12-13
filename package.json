@@ -45,6 +45,8 @@
     "postinstall": "npm run prompt"
   },
   "files": [
+    "packages/ai/dist",
+    "packages/ai/package.json",
     "packages/config/dist",
     "packages/config/package.json",
     "packages/cms-nitro/dist",
@@ -66,6 +68,10 @@
     "LICENSE"
   ],
   "exports": {
+    "./ai": {
+      "import": "./dist/ai.js",
+      "types": "./dist/ai.d.ts"
+    },
     "./config": {
       "import": "./dist/config.js",
       "types": "./dist/config.d.ts"
@@ -171,6 +177,7 @@
     "@microsoft/api-extractor": "^7.60.2"
   },
   "dependencies": {
+    "@dxtmisha/ai": "workspace:*",
     "@dxtmisha/config": "workspace:*",
     "@dxtmisha/cms": "workspace:*",
     "@dxtmisha/cms-api": "workspace:*",
@@ -195,6 +202,9 @@
     "vue-router": "^5.6.1"
   },
   "devDependencies": {
+    "@ai-sdk/anthropic": "^4.0.120",
+    "@ai-sdk/google": "^4.0.133",
+    "@ai-sdk/openai": "^4.0.130",
     "@ai-sdk/xai": "^5.0.57",
     "@anthropic-ai/claude-agent-sdk": "^0.3.337",
     "@anthropic-ai/sdk": "^1.17.0",
