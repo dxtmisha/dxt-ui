@@ -259,6 +259,28 @@ describe('FieldValueInclude', () => {
       expect(multiValue.get()).toEqual([])
     })
 
+    it('should enforce maxlength in multiple mode without mutating caller arrays', () => {
+      const initialList = ['en']
+      const snapshot = [...initialList]
+      const multiValue = new FieldValueInclude<string[]>({
+        value: initialList,
+        multiple: true,
+        maxlength: '2'
+      })
+
+      multiValue.set('ru')
+      expect(multiValue.get()).toEqual(['en', 'ru'])
+      expect(initialList).toEqual(snapshot)
+
+      // Exceeding maxlength keeps current selection unchanged
+      multiValue.set('vi')
+      expect(multiValue.get()).toEqual(['en', 'ru'])
+
+      // Deselecting an existing item is still allowed when at maxlength
+      multiValue.set('en')
+      expect(multiValue.get()).toEqual(['ru'])
+    })
+
     it('should clear value, reset flags, and forward clear/setValue to element safely', () => {
       const clearSpy = vi.fn()
       const setValueSpy = vi.fn()
@@ -314,6 +336,19 @@ describe('FieldValueInclude', () => {
       valueInclude.setByTarget(checkboxInput)
       expect(valueInclude.get()).toBe(true)
 
+      const textareaElement = document.createElement('textarea')
+      textareaElement.value = 'multiline text'
+      valueInclude.setByTarget(textareaElement)
+      expect(valueInclude.get()).toBe('multiline text')
+
+      const selectElement = document.createElement('select')
+      const option = document.createElement('option')
+      option.value = 'selected-option'
+      option.selected = true
+      selectElement.appendChild(option)
+      valueInclude.setByTarget(selectElement)
+      expect(valueInclude.get()).toBe('selected-option')
+
       valueInclude.setByChecked({ target: { checked: false } } as unknown as Event)
       expect(valueInclude.get()).toBe(false)
 
@@ -326,6 +361,19 @@ describe('FieldValueInclude', () => {
       valueInclude.setValueByRadio('v1')
       expect(valueInclude.get()).toBe(true)
 
+      // Boundary payloads in setByEvent: null is no-op; 0, false, and '' are applied
+      valueInclude.setByEvent(null)
+      expect(valueInclude.get()).toBe(true)
+
+      valueInclude.setByEvent({ value: 0 })
+      expect(valueInclude.get()).toBe(0)
+
+      valueInclude.setByEvent({ value: false })
+      expect(valueInclude.get()).toBe(false)
+
+      valueInclude.setByEvent({ value: '' })
+      expect(valueInclude.get()).toBe('')
+
       valueInclude.setToOriginal()
       expect(valueInclude.get()).toBe('orig')
 
@@ -335,6 +383,51 @@ describe('FieldValueInclude', () => {
         valueInclude.setByChecked(new Event('change'))
         valueInclude.setByRadio(new Event('change'))
       }).not.toThrow()
+    })
+
+    it('should preserve falsy valueVariant (0 / false), prioritize value over modelValue, handle Unicode/negative numbers, and isolate instances', () => {
+      const zeroVariant = new FieldValueInclude<boolean>(
+        { value: true, valueVariant: 0 },
+        undefined,
+        undefined,
+        false,
+        true
+      )
+      expect(zeroVariant.itemByFull.value).toBe(0)
+
+      const falseVariant = new FieldValueInclude<boolean>(
+        { value: true, valueVariant: false },
+        undefined,
+        undefined,
+        false,
+        true
+      )
+      expect(falseVariant.itemByFull.value).toBe(false)
+
+      const prioritized = new FieldValueInclude<number>({ value: 0, modelValue: 99 })
+      expect(prioritized.get()).toBe(0)
+
+      const unicodeValue = new FieldValueInclude<string>({ modelValue: 'Học tiếng Việt — Привет 🚀' })
+      expect(unicodeValue.string).toBe('Học tiếng Việt — Привет 🚀')
+      expect(unicodeValue.boolean).toBe(true)
+      expect(unicodeValue.length).toBe('Học tiếng Việt — Привет 🚀'.length)
+
+      const negativeNumber = new FieldValueInclude<string>({ modelValue: '-42.5' })
+      expect(negativeNumber.number).toBe(-42.5)
+
+      const whitespaceOnly = new FieldValueInclude<string>({ modelValue: '   ' })
+      expect(whitespaceOnly.boolean).toBe(false)
+      expect(whitespaceOnly.number).toBe(0)
+
+      // Instance isolation
+      const instanceA = new FieldValueInclude<string>({ modelValue: 'alpha' })
+      const instanceB = new FieldValueInclude<string>({ modelValue: 'beta' })
+      instanceA.set('changed')
+      instanceA.setFull(false)
+      instanceA.setHasEdit(true)
+      expect(instanceB.get()).toBe('beta')
+      expect(instanceB.isFull.value).toBe(true)
+      expect(instanceB.isValue()).toBe(true)
     })
   })
 

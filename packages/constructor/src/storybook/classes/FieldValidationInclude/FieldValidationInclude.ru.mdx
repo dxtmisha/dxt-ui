@@ -56,7 +56,7 @@ const validation = new FieldValidationInclude(
 ### Методы валидации и экспонирование
 
 - `isError(): boolean` — Возвращает `true`, если `!item.value.status`.
-- `set(validation: Record<string, any> | FieldValidationItem): this` — Устанавливает ручной `FieldValidationItem`, проверяет нативный `HTMLInputElement`/`HTMLTextAreaElement` с `minLength` (кэшируя только ошибки) или сбрасывает кэш.
+- `set(validation: Event | Record<string, unknown> | FieldValidationItem): this` — Устанавливает ручной `FieldValidationItem`, проверяет нативный `HTMLInputElement`/`HTMLTextAreaElement` с `minLength` (кэшируя только ошибки) или сбрасывает кэш.
 - `checkValidity(): boolean` — Возвращает `!isError()`.
 - `expose(): Pick<FieldBasicExpose, 'checkValidity' | 'getValidationMessage' | 'isChanged'>` — Возвращает стандартные методы валидации для `defineExpose` компонента и `FieldFormInclude`.
 

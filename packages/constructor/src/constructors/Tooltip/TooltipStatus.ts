@@ -1,7 +1,7 @@
 // ai-none
 
 import { ref } from 'vue'
-import { isFilledOrNumber } from '@dxtmisha/functional'
+import { isFilledOrNumber, isFunction } from '@dxtmisha/functional'
 
 import type { TooltipSlots } from './types'
 import type { TooltipProps } from './props'
@@ -78,9 +78,9 @@ export class TooltipStatus {
         || (
           this.slots
           && (
-            'default' in this.slots
-            || 'description' in this.slots
-            || 'body' in this.slots
+            isFunction(this.slots.default)
+            || isFunction(this.slots.description)
+            || isFunction(this.slots.body)
           )
         )
       )

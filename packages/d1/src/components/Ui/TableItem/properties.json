@@ -29,7 +29,6 @@
   },
   "~stickyLeft": {
     "background-color": "{sys.palette.surface}",
-    "background-opacity": "{sys.opacity.primary.high}",
-    "backdrop-filter": "{sys.blur.md}"
+    "background-opacity": "1"
   }
 }

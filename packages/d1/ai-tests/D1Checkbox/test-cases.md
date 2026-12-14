@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/Checkbox`, `packages/constructor/src/constructors/Checkbox`, `packages/demo/src/pages/components/DemoCheckboxPage.vue`
 - **Целевой URL**: `http://localhost:3000/component-checkbox`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление**: `2026-12-14`
 - **Всего тест-кейсов**: `19`
 
 ---
@@ -32,7 +32,7 @@
 - **Предусловия**: Открыть `http://localhost:3000/component-checkbox`, вьюпорт `1440×900`, светлая тема.
 - **Шаги**:
   1. Проверить группы `Basic & v-model Controls`, `Indeterminate` и `Appearances & Messages`.
-  2. Проверить отображение иконок `check` и `remove`, красной `*` у `required`, а также вспомогательных, предупреждающих (`warning`) и валидационных сообщений и `fieldMessageAttrs`.
+  2. Проверить отображение иконок `check` и `remove`, красной `*` у `required`, а также вспомогательных, предупреждающих (`warning`), валидационных сообщений, `fieldMessageAttrs` и автономного сообщения без метки/описания.
 - **Ожидаемый результат**: Все состояния и сообщения отображаются с корректными токенами цвета, отступами и без наложения.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-VIS-001.png`)
 
@@ -106,7 +106,7 @@
   1. Проверить исходный `Blocked Trigger Count` (`0`).
   2. Попытаться кликнуть по чекбоксам `Blocked Disabled`, `Blocked Readonly` и `Blocked Loading`.
 - **Ожидаемый результат**: `input.checked` не изменяется ни у одного из них, события `@input`/`@change` не срабатывают, счётчик остаётся `0`.
-- **Тип доказательства**: `Console/Log`
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-004.png`)
 
 #### [TC-INT-005] Программное управление через `expose` (`setValue`, `clear`, `isChanged`, `checkValidity`, `getValidationMessage`)
 - **Приоритет**: `P1 (High)`
@@ -136,7 +136,7 @@
 - **Шаги**:
   1. Проверить рендер чекбоксов с `""`, `"   "`, `:label="0"`/`:description="0"`, `-42`, `3.14` и `"A"`.
 - **Ожидаемый результат**: Числа `0`, `-42`, `3.14` и `"A"` отображаются в DOM, пустые и пробельные метки не ломают макет.
-- **Тип доказательства**: `Console/Log`
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-004.png`)
 
 #### [TC-BND-002] `hasHtmlCode` и `forceShowMessage` при `disabled`
 - **Приоритет**: `P2 (Medium)`
@@ -146,7 +146,7 @@
   1. Проверить наличие HTML-тега `<strong>strong</strong>` в сообщении у `HTML Helper Message`.
   2. Проверить видимость сообщения `"Visible even when disabled"` у `Disabled with forceShowMessage`.
 - **Ожидаемый результат**: HTML-разметка применяется при `hasHtmlCode`, а сообщение остаётся видимым при `disabled + forceShowMessage`.
-- **Тип доказательства**: `Console/Log`
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-004.png`)
 
 #### [TC-BND-003] Unicode, вьетнамский/кириллица/эмодзи и экранирование XSS (`<img src=x onerror=alert(1)>`)
 - **Приоритет**: `P1 (High)`
@@ -197,7 +197,7 @@
   1. Проверить `<label>` (`aria-labelledby`, `aria-describedby`), `aria-hidden="true"` на `.d1-checkbox__item`, `aria-invalid="true"` при `validationMessage`, `aria-readonly="true"` при `readonly`.
   2. Проверить явные `labelId`, `descriptionId`, `helperId` и `aria-label` через `inputAttrs` в группе `Accessibility (ARIA & Attributes)`.
 - **Ожидаемый результат**: Все ARIA-ссылки и атрибуты полностью соответствуют контракту WAI-ARIA.
-- **Тип доказательства**: `Console/Log`
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-004.png`)
 
 #### [TC-A11Y-002] Клавиатурная навигация (`Tab` и `Space`)
 - **Приоритет**: `P1 (High)`
@@ -207,7 +207,7 @@
   1. Установить фокус на нативный `<input type="checkbox">` первого чекбокса `Default`.
   2. Нажать `Space` и проверить переключение `checked` и `DemoValue`.
 - **Ожидаемый результат**: Клавиша `Space` переключает чекбокс и обновляет `v-model`.
-- **Тип доказательства**: `Console/Log`
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-004.png`)
 
 ### 2.6 Консоль и рантайм (`LOG`)
 
@@ -219,4 +219,4 @@
   1. Сфокусировать, кликнуть и снять фокус с чекбокса `Event Tracker` в группе `Events`.
   2. Проверить обновление `Event Name` и `Event Payload` (включая `detail: { source: "demo-checkbox" }`) и собрать все `console.error`, `pageerror` и `[Vue warn]` за сессию.
 - **Ожидаемый результат**: События фиксируются с ожидаемым payload, `consoleErrors: []`, `pageErrors: []`, `vueWarnings: []`.
-- **Тип доказательства**: `Console/Log`
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-004.png`)

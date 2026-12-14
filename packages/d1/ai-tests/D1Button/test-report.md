@@ -6,8 +6,8 @@
 - **Исходный код:** [`D1Button`](../../src/components/Ui/Button), [`Button`](../../../constructor/src/constructors/Button), [`DemoButtonPage.vue`](../../../demo/src/pages/components/DemoButtonPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-button`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-12-07T16:25:17Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-14T13:14:20Z`
+- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568); Firefox Headless (Gecko, Puppeteer, 1440×900 / 375×812); Safari Mobile WebKit (Xcode iOS Simulator — iPhone 18 Pro, iOS 27.2)`
 - **Покрытие тест-кейсов:** `15 / 15` (`100%`)
 - **Итог:** **15 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все визуальные, интерактивные, граничные, адаптивные, A11y и runtime-сценарии `D1Button` (после перевода на `defineRender(render)` без `<template><render/></template>`) выполнены на 100% успешно без ошибок консоли, предупреждений Vue и горизонтального переполнения.
 

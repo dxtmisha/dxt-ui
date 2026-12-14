@@ -244,11 +244,13 @@ describe('CheckboxDesign', () => {
     expect(container.querySelector('.mock-image')?.getAttribute('data-value')).toBe('')
     expect(container.querySelector('.mock-progress')).not.toBeNull()
     expect(container.querySelector('.mock-ripple')).toBeNull()
+    expect(container.querySelector('input[type="checkbox"]')?.getAttribute('aria-disabled')).toBe('true')
 
     props.loading = false
     props.disabled = true
     await nextTick()
     expect(container.querySelector('.mock-ripple')).toBeNull()
+    expect(container.querySelector('input[type="checkbox"]')?.hasAttribute('aria-disabled')).toBe(false)
   })
 
   it('should expose value, getValue, setValue, clear, checkValidity, and getValidationMessage', async () => {
@@ -287,5 +289,45 @@ describe('CheckboxDesign', () => {
     expect(hidden.value).toBe('declined')
     expect(input.value).toBe('accepted')
     expect(exposed.getValue()).toBe('accepted')
+  })
+
+  it('should render aria-readonly, skeleton classes when isSkeleton is true, and default/description slots', () => {
+    const { container } = mountCheckboxDesign(
+      {
+        readonly: true,
+        isSkeleton: true
+      },
+      {
+        default: () => h('span', { class: 'slot-label' }, 'Slot Label'),
+        description: () => h('span', { class: 'slot-desc' }, 'Slot Description')
+      }
+    )
+
+    const input = container.querySelector('input[type="checkbox"]') as HTMLInputElement
+    const item = container.querySelector('.d1-checkbox__item') as HTMLElement
+
+    expect(input.getAttribute('aria-readonly')).toBe('true')
+    expect(item.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelector('.d1-checkbox__icon')?.classList.contains('d1-skeleton__background')).toBe(true)
+    expect(container.querySelector('.slot-label')?.textContent).toBe('Slot Label')
+    expect(container.querySelector('.slot-desc')?.textContent).toBe('Slot Description')
+  })
+
+  it('should render info container and message when helperMessage or validationMessage is provided without label or description', async () => {
+    const { container, props } = mountCheckboxDesign({
+      helperMessage: 'Standalone hint'
+    })
+
+    expect(container.querySelector('.d1-checkbox__info')).not.toBeNull()
+    expect(container.querySelector('.mock-field-message')?.textContent).toBe('Standalone hint')
+
+    props.helperMessage = undefined
+    await nextTick()
+    expect(container.querySelector('.d1-checkbox__info')).toBeNull()
+
+    props.validationMessage = 'Standalone error'
+    await nextTick()
+    expect(container.querySelector('.d1-checkbox__info')).not.toBeNull()
+    expect(container.querySelector('.mock-field-message')?.textContent).toBe('Standalone error')
   })
 })

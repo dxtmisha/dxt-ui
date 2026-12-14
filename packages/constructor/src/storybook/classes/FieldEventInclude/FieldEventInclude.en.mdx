@@ -20,7 +20,7 @@ The `FieldEventInclude` class in `@dxtmisha/constructor` extends `DesignLifecycl
 
 #### `constructor`
 
-Initializes the field event manager with lazy dependency getters and an internal `ModelInclude` instance bound to `'value'`.
+Initializes the field event manager with lazy dependency getters and an internal `ModelInclude<unknown>` instance bound to `'value'`.
 
 **Parameters:**
 - `props: Readonly<FieldAllProps>` — Read-only field properties (`disabled`, `readonly`, `name`, `detail`).
@@ -119,7 +119,7 @@ eventItem.onAndChange(changeEvent)
 
 ## Orchestrator Integration Architecture
 
-`FieldEventInclude` is registered in `DesignLogicAbstract.constructorItems` across `Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Select`, `SelectAbstract`, `InputImage`, `InputPhone` (via `InputPhoneEvent` subclass), `InputSearch`, `InputSocial`, `MenuChip`, and `SliderField`:
+`FieldEventInclude` is registered in `DesignLogicAbstract.constructorItems` across `Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Select`, `SelectAbstract`, `InputImage`, `InputPhone` (via `InputPhoneEvent` subclass), `InputSearch`, `InputSocial`, `MenuButton`, `MenuChip`, and `SliderField`:
 
 ```typescript
 import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'

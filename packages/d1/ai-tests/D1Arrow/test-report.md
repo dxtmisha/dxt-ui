@@ -4,10 +4,10 @@
 
 - **Компонент:** `D1Arrow` (`@dxtmisha/d1`)
 - **Исходный код:** [`D1Arrow`](../../src/components/Ui/Arrow), [`Arrow`](../../../constructor/src/constructors/Arrow), [`DemoArrowPage.vue`](../../../demo/src/pages/components/DemoArrowPage.vue)
-- **Целевой URL:** `http://localhost:5173/component-arrow`
+- **Целевой URL:** `http://localhost:3000/component-arrow`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-12-06T16:55:00Z`
-- **Окружение:** `Headless Chrome (CDP, Desktop 1920×1080 / 1440×900, Tablet 1024×768 / 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-14T10:50:48Z`
+- **Окружение:** `Headless Chrome (CDP, Desktop 1920×1080 / 1440×900, Tablet 1024×768 / 768×1024, Mobile 375×812 / 320×568); Firefox Headless (Gecko): бинарник Puppeteer Firefox не кэширован на хосте; Safari (WebKit): safaridriver не активирован / симулятор не запущен`
 - **Покрытие тест-кейсов:** `15 / 15` (`100%`)
 - **Итог:** **15 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 15 сценариев `D1Arrow` пройдены успешно без ошибок: статические позиции, размеры `sm`/`md`/`lg`, наследование поверхности/рамки/скругления, тёмная тема (`TC-VIS-005`), автопозиционирование и `expose.update()`, компенсация `transform: scale(0.4)` на родителе (`TC-BND-003`, `deltaFromTarget: 0px`), адаптивность без переполнения на всех 6 вьюпортах, SSR `HTTP 200` и `0` ошибок консоли, Vue и сети.
 
@@ -67,4 +67,4 @@
 1. **Устранение переполнения демо-стенда на `320×568`:** Перенос элементов в `.demo-arrow-page__auto-row` (`flex-wrap: wrap`) и ограничение ширины `.demo-arrow-page__arena` (`width: 100%; max-width: 420px; overflow: hidden;`) в [DemoArrowPage.vue](../../../demo/src/pages/components/DemoArrowPage.vue#L485-L571) полностью устранили прежнее переполнение на компактном мобильном экране (`scrollWidth: 320 === 320`).
 2. **Адаптация к светлой и тёмной темам:** Стрелка считывает вычисленные цвета фона и границы родителя и корректно воспроизводит их в светлом и тёмном режимах (`TC-VIS-005`).
 3. **Семантика и чистота runtime:** Все 26 декоративных указателей скрыты от ассистивных технологий (`aria-hidden="true"`), а цикл монтирования `v-if` и частые вызовы `update()` проходят при `0` ошибок консоли и `[Vue warn]`.
-4. **Повторная визуальная верификация (`2026-12-06T16:55:00Z`):** добавлен и подтверждён выделенный регрессионный кейс `TC-BND-003` на работу `ArrowElement.getRectUnscaled()` под `transform: scale(0.4)` (`shiftWhileScaled: 110px`, `deltaFromTarget: 0px` после снятия `scale`), а также наследование рамки `ArrowParent` (`solidDataArrow: null`, `borderedDataArrow: "border"`), `27/27` `aria-hidden="true"`, `0` переполнений на 6 вьюпортах (`1920×1080`–`320×568`) и `0` ошибок консоли/`[Vue warn]`.
+4. **Повторная визуальная верификация (`2026-12-14T10:35:16Z`):** повторно пройдены все 15 сценариев `D1Arrow` после последних обновлений (`defineRender`, `inheritAttrs: false`, `ArrowElement.getRectUnscaled()`): компенсация `transform: scale(0.4)` (`shift: 110px`, `deltaFromTarget: 0px`), наследование рамки (`Solid Surface`: `null`, `Bordered 2px`/`Rounded`: `"border"`), `27/27` `aria-hidden="true"`, `0` переполнений на 6 вьюпортах (`1920×1080`–`320×568`) и `0` ошибок консоли, `[Vue warn]` и сети.

@@ -16,7 +16,7 @@ import {
 
 import type { FieldElementInclude } from './FieldElementInclude'
 
-import type { FieldBasicExpose, FieldValueProps } from '../../types/fieldTypes'
+import type { FieldBasicExpose, FieldElementDom, FieldValueProps } from '../../types/fieldTypes'
 
 /**
  * Class for working with input values.
@@ -74,30 +74,6 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
   })
 
   /**
-   * Returns the current value, converted to a number.
-   *
-   * Возвращает текущее значение, преобразованное в число.
-   * @returns numeric representation of the value / числовое представление значения
-   */
-  get number(): number {
-    if (this.boolean) {
-      return toNumber(this.string)
-    }
-
-    return 0
-  }
-
-  /**
-   * Returns the current value of type string.
-   *
-   * Возвращает текущее значение типа string.
-   * @returns string representation of the value / строковое представление значения
-   */
-  get string(): string {
-    return anyToString(this.item.value)
-  }
-
-  /**
    * Returns the current value of type boolean.
    *
    * Возвращает текущее значение типа boolean.
@@ -119,6 +95,30 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
    */
   get length(): number {
     return getLength(this.item.value)
+  }
+
+  /**
+   * Returns the current value, converted to a number.
+   *
+   * Возвращает текущее значение, преобразованное в число.
+   * @returns numeric representation of the value / числовое представление значения
+   */
+  get number(): number {
+    if (this.boolean) {
+      return toNumber(this.string)
+    }
+
+    return 0
+  }
+
+  /**
+   * Returns the current value of type string.
+   *
+   * Возвращает текущее значение типа string.
+   * @returns string representation of the value / строковое представление значения
+   */
+  get string(): string {
+    return anyToString(this.item.value)
   }
 
   /**
@@ -186,16 +186,32 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
         }
       ) as Value
 
-      const element = this.element?.()?.getElement()
+      const elementValue = this.element?.()?.getElement().value
 
       if (
-        element
-        && element.value
-        && 'setValue' in element.value
-        && isFunction(element.value.setValue)
+        elementValue
+        && 'setValue' in elementValue
+        && isFunction(elementValue.setValue)
       ) {
-        element.value.setValue(this.item.value)
+        elementValue.setValue(this.item.value)
       }
+    }
+
+    return this
+  }
+
+  /**
+   * Changes the value by the checked property.
+   *
+   * Изменяет значение по свойству checked.
+   * @param event event object / объект события
+   * @returns current instance / текущий экземпляр
+   */
+  setByChecked(event: Event): this {
+    const input = event.target as HTMLInputElement | null
+
+    if (input) {
+      return this.set(input.checked)
     }
 
     return this
@@ -220,7 +236,7 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
           ) {
             this.set(data.value)
           } else if ('target' in data) {
-            this.setByTarget(data.target as HTMLInputElement | null | undefined)
+            this.setByTarget(data.target as FieldElementDom | HTMLSelectElement | null | undefined)
           }
 
           if (
@@ -248,42 +264,6 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
   }
 
   /**
-   * Changes the values by the selected element.
-   *
-   * Изменяет значения по выбранному элементу.
-   * @param target selected element / выбранный элемент
-   * @returns current instance / текущий экземпляр
-   */
-  setByTarget(target?: HTMLInputElement | null): this {
-    if (target) {
-      return this.set(
-        this.isCheckbox(target)
-          ? target.checked
-          : target.value
-      )
-    }
-
-    return this
-  }
-
-  /**
-   * Changes the value by the checked property.
-   *
-   * Изменяет значение по свойству checked.
-   * @param event event object / объект события
-   * @returns current instance / текущий экземпляр
-   */
-  setByChecked(event: Event): this {
-    const input = event.target as HTMLInputElement | null
-
-    if (input) {
-      return this.set(input.checked)
-    }
-
-    return this
-  }
-
-  /**
    * Changes the value for radio type.
    *
    * Изменяет значение для типа radio.
@@ -303,16 +283,22 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
   }
 
   /**
-   * Sets the value for radio type.
+   * Changes the values by the selected element.
    *
-   * Устанавливает значение для типа radio.
-   * @param value value / значение
+   * Изменяет значения по выбранному элементу.
+   * @param target selected element / выбранный элемент
    * @returns current instance / текущий экземпляр
    */
-  readonly setValueByRadio = (
-    value: unknown
-  ): this => {
-    return this.set(value === this.props.valueVariant)
+  setByTarget(target?: FieldElementDom | HTMLSelectElement | null): this {
+    if (target) {
+      return this.set(
+        this.isCheckbox(target)
+          ? target.checked
+          : target.value
+      )
+    }
+
+    return this
   }
 
   /**
@@ -344,6 +330,19 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
   setToOriginal(): this {
     this.item.value = this.getOriginal()
     return this
+  }
+
+  /**
+   * Sets the value for radio type.
+   *
+   * Устанавливает значение для типа radio.
+   * @param value external value to compare with props.valueVariant / внешнее значение для сравнения с props.valueVariant
+   * @returns current instance / текущий экземпляр
+   */
+  readonly setValueByRadio = (
+    value: unknown
+  ): this => {
+    return this.set(value === this.props.valueVariant)
   }
 
   /**
@@ -411,7 +410,7 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
    * @param target selected element / выбранный элемент
    * @returns true if target is checkbox / true, если элемент чекбокс
    */
-  protected isCheckbox(target: HTMLInputElement): boolean {
+  protected isCheckbox(target: FieldElementDom | HTMLSelectElement): target is HTMLInputElement {
     return target.type === 'checkbox'
   }
 

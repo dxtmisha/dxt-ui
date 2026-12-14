@@ -31,6 +31,62 @@ class InspectableFieldMessageInclude extends FieldMessageInclude {
 }
 
 describe('FieldMessageInclude (isolated class)', () => {
+  describe('Static and instance visibility predicates (is)', () => {
+    it('should detect active messages, attrs, external validationMessage, and counter via static is()', () => {
+      expect(FieldMessageInclude.is()).toBe(false)
+      expect(FieldMessageInclude.is({})).toBe(false)
+      expect(FieldMessageInclude.is({ disabled: true })).toBe(false)
+      expect(FieldMessageInclude.is({ helperMessage: '   ' })).toBe(false)
+
+      expect(FieldMessageInclude.is({ helperMessage: 'Hint' })).toBe(true)
+      expect(FieldMessageInclude.is({ helperMessage: '0' })).toBe(true)
+      expect(FieldMessageInclude.is({ warningMessage: 'Warn' })).toBe(true)
+      expect(FieldMessageInclude.is({ validationMessage: 'Error' })).toBe(true)
+      expect(FieldMessageInclude.is({}, () => 'Dynamic error')).toBe(true)
+      expect(FieldMessageInclude.is({}, ref('Ref error'))).toBe(true)
+      expect(FieldMessageInclude.is({}, () => '')).toBe(false)
+
+      expect(FieldMessageInclude.is({ fieldMessageAttrs: { helperMessage: 'From attrs' } })).toBe(true)
+      expect(FieldMessageInclude.is({ fieldMessageAttrs: { warningMessage: 'Warn attrs' } })).toBe(true)
+      expect(FieldMessageInclude.is({ fieldMessageAttrs: { validationMessage: 'Err attrs' } })).toBe(true)
+      expect(FieldMessageInclude.is({ fieldMessageAttrs: { counterShow: true, counter: 0 } })).toBe(true)
+
+      expect(FieldMessageInclude.is({ counterShow: true, counter: 0 }, undefined, false)).toBe(false)
+      expect(FieldMessageInclude.is({ counterShow: true, counter: 0 }, undefined, true)).toBe(true)
+      expect(FieldMessageInclude.is({ counterShow: true, maxlength: 10 }, undefined, () => true)).toBe(true)
+    })
+
+    it('should evaluate instance is getter reactively across props, extra, validation callback, and counter', () => {
+      const props = reactive<FieldMessagePropsInclude>({})
+      const validationMessage = ref('')
+      const isCounter = ref(false)
+      const include = new FieldMessageInclude(
+        props,
+        new DesignName('d1.field'),
+        undefined,
+        undefined,
+        undefined,
+        validationMessage,
+        isCounter
+      )
+
+      expect(include.is).toBe(false)
+
+      validationMessage.value = 'Required'
+      expect(include.is).toBe(true)
+
+      validationMessage.value = ''
+      expect(include.is).toBe(false)
+
+      props.counterShow = true
+      props.counter = 0
+      expect(include.is).toBe(false)
+
+      isCounter.value = true
+      expect(include.is).toBe(true)
+    })
+  })
+
   describe('Standard functional requirements (Happy path)', () => {
     it('should compute id from active helper, validation, and counter parts', () => {
       const props = reactive<FieldMessagePropsInclude>({

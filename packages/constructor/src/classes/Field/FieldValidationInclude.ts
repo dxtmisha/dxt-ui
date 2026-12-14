@@ -17,9 +17,17 @@ import {
 } from '../../types/fieldTypes'
 
 /**
- * Class for working with validity.
+ * Class for coordinating reactive field validation state.
+ * Combines explicit `props.validationMessage` overrides, manual/native `set()` updates
+ * (including live `minLength` checks), native HTML5 constraint validation via `FieldInputCheckInclude`,
+ * cross-field matching via `FieldMatchInclude`, and custom messages via `FieldCodeInclude`,
+ * while deferring DOM checks until client mount for hydration-safe SSR.
  *
- * Класс для работы с валидностью.
+ * Класс для координации реактивного состояния валидации поля.
+ * Объединяет явное переопределение `props.validationMessage`, ручные и нативные обновления через `set()`
+ * (включая живую проверку `minLength`), нативную HTML5-валидацию через `FieldInputCheckInclude`,
+ * проверку совпадений через `FieldMatchInclude` и пользовательские сообщения через `FieldCodeInclude`,
+ * откладывая DOM-проверки до монтирования на клиенте для безопасной гидратации SSR.
  */
 export class FieldValidationInclude {
   /** Internal validation state / Внутреннее состояние валидации */
@@ -124,7 +132,7 @@ export class FieldValidationInclude {
    * @param validation values for validity / значения для валидности
    * @returns current instance / текущий экземпляр
    */
-  set(validation: Record<string, any> | FieldValidationItem): this {
+  set(validation: Event | Record<string, unknown> | FieldValidationItem): this {
     if (!isObject(validation)) {
       this.validation.value = undefined
       return this

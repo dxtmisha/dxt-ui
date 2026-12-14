@@ -23,7 +23,7 @@ import {
  */
 export class FieldEventInclude extends DesignLifecycleAbstract {
   /** Model inclusion instance / Экземпляр включения модели */
-  protected readonly model: ModelInclude
+  protected readonly model: ModelInclude<unknown>
 
   /**
    * Constructor
@@ -46,7 +46,7 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
   ) {
     super()
 
-    this.model = new ModelInclude(
+    this.model = new ModelInclude<unknown>(
       'value',
       this.emits
     )
@@ -210,6 +210,7 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
    * Triggering the event.
    *
    * Вызов события.
+   * @template E event object type / тип объекта события
    * @param event event object / объект события
    * @param type event type / тип события
    * @returns current instance / текущий экземпляр
@@ -231,7 +232,7 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
     this.emits?.(`${type}Lite` as 'inputLite', data)
 
     if (this.props.name) {
-      this.form?.()?.updateData(data, event as InputEvent)
+      this.form?.()?.updateData(data, event as InputEvent | Event | undefined)
     }
 
     return this

@@ -119,7 +119,17 @@ export class DesignTypes {
     this.makeTypes.makeSave()
 
     if (!this.description.is()) {
-      await this.description.make()
+      const aiType = PropertiesConfig.getAiType()
+      const hasModel = Boolean(PropertiesConfig.getAiModel())
+      const hasAuth = Boolean(PropertiesConfig.getAiKey())
+        || aiType.endsWith('-cli')
+        || aiType === 'claude-agent'
+
+      if (hasModel && hasAuth) {
+        await this.description.make()
+      } else {
+        console.warn('DesignTypes: AI is not configured, skipping ai-description.md generation.')
+      }
     }
 
     if (!this.mcp.is()) {

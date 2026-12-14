@@ -8,8 +8,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 ## Ключевые особенности
 
-- **Специализированные наборы атрибутов** — предоставляет отдельные геттеры (`list`, `listForCheck`, `listForInput`, `listForCheckbox`, `listForTextarea`) для валидации, текстовых полей, чекбоксов/переключателей и многострочных полей (исключая `type` для `<textarea>`).
-- **Безопасная нормализация для валидации (`listForCheck`)** — выставляет `type: 'number'` для текстово-числовых типов (`'text'`, `'number'`, `'number-format'`, `'currency'`) при заполненных `min`, `max` или `step` (включая `0`), сохраняя типы даты/времени (`'date'`, `'time'`, `'datetime'`, `'year-month'`, `'hour-minute'`), `'email'`, `'file'`, `'checkbox'` и игнорируя пустые/пробельные/`NaN` границы.
+- **Специализированные наборы атрибутов** — предоставляет отдельные геттеры (`list`, `listForCheck`, `listForCheckbox`, `listForInput`, `listForTextarea`) для валидации, чекбоксов/переключателей, текстовых полей и многострочных полей (исключая `type` для `<textarea>`).
+- **Безопасная нормализация для валидации (`listForCheck`)** — приводит `'text'`, `'number-format'` и `'currency'` к `type: 'number'` (не клонируя повторно `'number'`) при заполненных вычисленных `min`, `max` или `step` (из `props` или `inputAttrs`, включая `0`), сохраняя типы даты/времени (`'date'`, `'time'`, `'datetime'`, `'year-month'`, `'hour-minute'`), `'email'`, `'file'`, `'checkbox'` и игнорируя пустые/пробельные/`NaN` границы.
 - **Неразрушающее слияние `inputAttrs`** — очищает `undefined`-ключи и ключи prototype pollution через `getObjectNoUndefined` перед `mergeProps`, исключая случайную перезапись вычисленных атрибутов.
 - **Поддержка `RefOrNormalOrFunction` и опциональных помощников** — принимает обычные/реактивные объекты, Vue `Ref` или функции-геттеры для `props`, а также безопасно обрабатывает отсутствующие или возвращающие `undefined` колбэки (`type`, `pattern`, `inputMode`).
 - **SSR-изоморфность и расширяемость** — не обращается к браузерному DOM и предоставляет `protected`-методы (`getAttributes`, `getInputAttributes`, `getTextareaAttributes`, `getData`) для переопределения в наследниках.
@@ -55,9 +55,9 @@ const attributes = new FieldAttributesInclude(
 ### Геттеры наборов атрибутов
 
 - `get list(): Record<string, any>` — Возвращает базовые атрибуты валидации (`type`, `name`, `required`, `multiple`, `step`, `min`, `max`, `minlength`, `maxlength`, `accept`, `pattern`), объединённые с очищенными `inputAttrs`.
-- `get listForCheck(): Record<string, any>` — Возвращает `list` для нативной проверки ограничений HTML5, переводя `type` в `'number'` для `'text'`, `'number'`, `'number-format'` и `'currency'` при заполненном `min`, `max` или `step` (`isFilledOrNumber`).
+- `get listForCheck(): Record<string, any>` — Возвращает `list` для нативной проверки ограничений HTML5, приводя `type` к `'number'` для `'text'`, `'number-format'` и `'currency'` при заполненном вычисленном `min`, `max` или `step` (`isFilledOrNumber`).
+- `get listForCheckbox(): Record<string, any>` — Возвращает `listForInput` с добавлением `value: props.valueVariant`, если `valueVariant` задан (сохраняя `0`, `false` и `''`).
 - `get listForInput(): Record<string, any>` — Возвращает полный набор атрибутов `<input>` (базовые плюс `list`, `capture`, `placeholder`, `readonly`, `disabled`, `autofocus`, `tabindex`, `form`, `autocomplete`, `autocapitalize`, `inputMode`, `enterKeyHint`, `spellcheck`, `autocorrect`), объединённый с очищенными `inputAttrs`.
-- `get listForCheckbox(): Record<string, any>` — Возвращает `listForInput` с добавлением `value: props.valueVariant`, если `valueVariant` задан (сохраняя `0` и `false`).
 - `get listForTextarea(): Record<string, any>` — Возвращает `listForInput` без атрибута `type` для нативного элемента `<textarea>`.
 
 ## Типы

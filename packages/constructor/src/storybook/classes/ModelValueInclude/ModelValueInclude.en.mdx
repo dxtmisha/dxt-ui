@@ -88,7 +88,7 @@ model.onUpdate('option-b')
 
 #### `destroy`
 
-Stops the reactive `inputValue` watcher and destroys the internal `ModelInclude` instance. Safe to invoke multiple times.
+Stops the reactive `inputValue` watcher and destroys the internal `ModelInclude` instance. Safe to invoke multiple times. Calling `destroy()` before the next Vue tick also cancels pending synchronization and model events. The local value remains available through `get()`.
 
 **Parameters:** None.
 

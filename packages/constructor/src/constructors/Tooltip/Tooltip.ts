@@ -1,7 +1,11 @@
+import type { Ref } from 'vue'
 import {
   type ConstrBind,
+  type ConstrEmit,
   type ConstrItems,
-  DesignLogicAbstract
+  type DesignComponents,
+  DesignLogicAbstract,
+  type DesignName
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -144,6 +148,47 @@ export class Tooltip extends DesignLogicAbstract<
     },
     teleport: {
       item: TeleportInclude
+    }
+  }
+
+  /**
+   * Constructor for Tooltip.
+   * Eagerly initializes `TeleportInclude` during `setup` when not embedded so Vue `inject` captures any SSR teleport target.
+   *
+   * Конструктор для Tooltip.
+   * Немедленно инициализирует `TeleportInclude` во время `setup`, если компонент не встроен (`!embedded`), чтобы `inject` Vue захватил SSR-цель телепорта.
+   * @param props input properties / входные свойства
+   * @param element root HTML element reference / ссылка на корневой HTML-элемент
+   * @param naming component naming helper / помощник именования компонента
+   * @param components object for working with sub-components / объект для работы с вложенными компонентами
+   * @param slots object for working with slots / объект для работы со слотами
+   * @param emits event emitter function / функция вызова событий
+   * @param constructors dependency constructors override map / карта переопределения конструкторов зависимостей
+   * @param hasLifecycle whether to register component lifecycle hooks / регистрировать ли хуки жизненного цикла компонента
+   */
+  constructor(
+    props: Readonly<TooltipProps>,
+    element: Ref<HTMLDivElement | undefined>,
+    naming: DesignName,
+    components?: DesignComponents<TooltipComponents, TooltipProps>,
+    slots?: TooltipSlots,
+    emits?: ConstrEmit<TooltipEmits>,
+    constructors?: Partial<TooltipConstructors>,
+    hasLifecycle?: boolean
+  ) {
+    super(
+      props,
+      element,
+      naming,
+      components,
+      slots,
+      emits,
+      constructors,
+      hasLifecycle
+    )
+
+    if (!this.props.embedded) {
+      this.i('teleport')
     }
   }
 

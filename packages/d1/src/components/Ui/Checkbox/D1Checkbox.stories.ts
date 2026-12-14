@@ -172,23 +172,32 @@ export const CheckboxTestStates: Story = {
     await expect(readonlyInput?.checked).toBe(false)
 
     await expect(items[3].querySelector('.d1-checkbox__loading')).toBeInTheDocument()
+    const loadingInput = items[3].querySelector<HTMLInputElement>('input[type="checkbox"]')
+    await expect(loadingInput).toHaveAttribute('aria-disabled', 'true')
+    await expect(loadingInput?.checked).toBe(true)
+    if (loadingInput) {
+      await userEvent.click(loadingInput)
+    }
+    await expect(loadingInput?.checked).toBe(true)
+
     await expect(items[4].querySelector('.d1-checkbox__loading')).toBeInTheDocument()
     await expect(items[6]).toHaveTextContent('Forced message')
   }
 }
 export const CheckboxTestSelected: Story = {
-  name: 'Тест: Синхронизация selected и valueVariant',
+  name: 'Тест: Синхронизация selected, modelSelected и valueVariant',
   render: () => ({
     components: { D1Checkbox },
     setup() {
       return {
-        selectedValue: ref('alpha')
+        selectedValue: ref('alpha'),
+        modelSelectedValue: ref('first')
       }
     },
     template: `
         
         <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-card">Selected: {{ selectedValue }}</div>
+          <div class="wiki-storybook-card">Selected: {{ selectedValue }} | ModelSelected: {{ modelSelectedValue }}</div>
           <D1Checkbox
             v-model:selected="selectedValue"
             name="group-test"
@@ -203,6 +212,20 @@ export const CheckboxTestSelected: Story = {
             valueVariantHide="none"
             label="Beta"
           />
+          <D1Checkbox
+            v-model:modelSelected="modelSelectedValue"
+            name="group-model-test"
+            valueVariant="first"
+            valueVariantHide="0"
+            label="First"
+          />
+          <D1Checkbox
+            v-model:modelSelected="modelSelectedValue"
+            name="group-model-test"
+            valueVariant="second"
+            valueVariantHide="0"
+            label="Second"
+          />
         </div>
       
     `
@@ -214,14 +237,23 @@ export const CheckboxTestSelected: Story = {
 
     await expect(inputs[0].checked).toBe(true)
     await expect(inputs[1].checked).toBe(false)
+    await expect(inputs[2].checked).toBe(true)
+    await expect(inputs[3].checked).toBe(false)
     await expect(hiddenInputs[0].value).toBe('none')
-    await expect(card).toHaveTextContent('Selected: alpha')
+    await expect(card).toHaveTextContent('Selected: alpha | ModelSelected: first')
 
     await userEvent.click(inputs[1])
     await waitFor(async () => {
       await expect(inputs[0].checked).toBe(false)
       await expect(inputs[1].checked).toBe(true)
-      await expect(card).toHaveTextContent('Selected: beta')
+      await expect(card).toHaveTextContent('Selected: beta | ModelSelected: first')
+    })
+
+    await userEvent.click(inputs[3])
+    await waitFor(async () => {
+      await expect(inputs[2].checked).toBe(false)
+      await expect(inputs[3].checked).toBe(true)
+      await expect(card).toHaveTextContent('Selected: beta | ModelSelected: second')
     })
   }
 }
@@ -238,13 +270,14 @@ export const CheckboxTestLayoutAndBoundaries: Story = {
           <D1Checkbox label="Warning" warningMessage="Check this setting" />
           <D1Checkbox label="HTML helper" hasHtmlCode helperMessage="Helper <strong>bold</strong> text" />
           <D1Checkbox label="Object icon" :iconCheckbox="{ value: 'verified' }" :modelValue="true" />
+          <D1Checkbox helperMessage="Standalone message without label" />
         </div>
       
     `
   }),
   play: async ({ canvasElement }) => {
     const items = canvasElement.querySelectorAll('.d1-checkbox')
-    await expect(items.length).toBe(6)
+    await expect(items.length).toBe(7)
 
     await expect(items[0].querySelector('.d1-checkbox__label')).toHaveTextContent('0')
     await expect(items[0].querySelector('.d1-checkbox__description')).toHaveTextContent('0')
@@ -261,6 +294,8 @@ export const CheckboxTestLayoutAndBoundaries: Story = {
     await expect(items[3]).toHaveTextContent('Check this setting')
 
     await expect(items[4].querySelector('strong')).toHaveTextContent('bold')
+    await expect(items[6].querySelector('.d1-checkbox__label')).toBeNull()
+    await expect(items[6].querySelector('.d1-checkbox__info')).toHaveTextContent('Standalone message without label')
   }
 }
 export const CheckboxTestCombinationsAndAttributes: Story = {

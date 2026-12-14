@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { createApp, defineComponent, effectScope, h, nextTick, provide, reactive, ref } from 'vue'
-import { DesignComponents, DesignName } from '@dxtmisha/functional'
+import { type ConstrBind, DesignComponents, DesignName } from '@dxtmisha/functional'
 
 import { Checkbox, type CheckboxConstructors } from '../Checkbox'
 import { CheckboxIcon } from '../CheckboxIcon'
@@ -110,7 +110,9 @@ describe('Checkbox (unit)', () => {
       const { instance, stop } = createCheckbox({})
       cleanups.push(stop)
 
+      expect(instance.type).toBe('checkbox')
       expect(instance.binds).toEqual({})
+      expectTypeOf(instance.binds).toEqualTypeOf<ConstrBind>()
       expect(instance.hasInstance('label')).toBe(false)
       expect(instance.hasInstance('description')).toBe(false)
     })
@@ -209,6 +211,66 @@ describe('Checkbox (unit)', () => {
       expect(emits).toHaveBeenCalledWith('update:modelValue', true)
       expect(emits).toHaveBeenCalledWith('input', expect.anything(), expect.objectContaining({ value: true }))
       expect(emits).toHaveBeenCalledWith('change', expect.anything(), expect.objectContaining({ value: true }))
+    })
+
+    it('should prevent native click and restore checked state on input when readonly, and allow clicks otherwise', () => {
+      const emits = vi.fn()
+      const { instance, props, stop } = createCheckbox(
+        { modelValue: false, readonly: true },
+        undefined,
+        undefined,
+        emits
+      )
+      cleanups.push(stop)
+
+      const readonlyClick = new MouseEvent('click', { cancelable: true })
+      instance.onClick(readonlyClick)
+      expect(readonlyClick.defaultPrevented).toBe(true)
+
+      const inputElement = document.createElement('input')
+      inputElement.type = 'checkbox'
+      inputElement.checked = true
+      instance.onInput({ target: inputElement } as unknown as Event)
+
+      expect(inputElement.checked).toBe(false)
+      expect(emits).not.toHaveBeenCalled()
+
+      // Safe when target is not an HTMLInputElement (e.g., synthetic/SSR event)
+      instance.onInput({ target: null } as unknown as Event)
+      expect(emits).not.toHaveBeenCalled()
+
+      props.readonly = false
+      const interactiveClick = new MouseEvent('click', { cancelable: true })
+      instance.onClick(interactiveClick)
+      expect(interactiveClick.defaultPrevented).toBe(false)
+    })
+
+    it('should prevent native click and restore checked state on input when loading is active', () => {
+      const emits = vi.fn()
+      const { instance, props, stop } = createCheckbox(
+        { modelValue: false, loading: true },
+        undefined,
+        undefined,
+        emits
+      )
+      cleanups.push(stop)
+
+      const loadingClick = new MouseEvent('click', { cancelable: true })
+      instance.onClick(loadingClick)
+      expect(loadingClick.defaultPrevented).toBe(true)
+
+      const inputElement = document.createElement('input')
+      inputElement.type = 'checkbox'
+      inputElement.checked = true
+      instance.onInput({ target: inputElement } as unknown as Event)
+
+      expect(inputElement.checked).toBe(false)
+      expect(emits).not.toHaveBeenCalled()
+
+      props.loading = { visible: false }
+      const resumedClick = new MouseEvent('click', { cancelable: true })
+      instance.onClick(resumedClick)
+      expect(resumedClick.defaultPrevented).toBe(false)
     })
 
     it('should allow overriding subordinate constructors via DI', () => {

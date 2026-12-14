@@ -2,7 +2,8 @@ import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
   type ConstrStyles,
-  DesignConstructorAbstract
+  DesignConstructorAbstract,
+  isFunction
 } from '@dxtmisha/functional'
 
 import { Tooltip } from './Tooltip'
@@ -99,10 +100,12 @@ export class TooltipDesign<
    * @returns array of VNodes / массив VNode
    */
   readonly renderControl = (): VNode[] => {
-    const control = this.initSlot('control', undefined, this.item.slotData)
+    if (isFunction(this.slots?.control)) {
+      const control = this.initSlot('control', undefined, this.item.slotData)
 
-    if (control) {
-      return [control]
+      if (control) {
+        return [control]
+      }
     }
 
     return []

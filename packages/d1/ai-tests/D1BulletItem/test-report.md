@@ -6,8 +6,8 @@
 - **Исходный код:** [`D1BulletItem`](../../src/components/Ui/BulletItem), [`BulletItem`](../../../constructor/src/constructors/BulletItem), [`DemoBulletItemPage.vue`](../../../demo/src/pages/components/DemoBulletItemPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-bullet-item`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-12-09T15:50:19Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, 1920×1080, 1440×900, 1024×768, 768×1024, 375×812 и 320×568)`
+- **Дата тестирования (UTC):** `2026-12-14T12:53:40Z`
+- **Окружение:** `Headless Chrome (Puppeteer / CDP, 1440×900, 768×1024, 375×812, 320×568); Firefox Headless (Gecko, Puppeteer, 1440×900 / 375×812); Safari Mobile WebKit (Xcode iOS Simulator — iPhone 18 Pro, iOS 27.2)`
 - **Покрытие тест-кейсов:** `13 / 13` (`100%`)
 - **Итог:** **13 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — Проверены размеры, 24 палитры, RTL, скелетон, слоты, семантика списка и адаптивность на шести размерах окна. Сервер вернул `HTTP 200` с разметкой `<li>`.
 

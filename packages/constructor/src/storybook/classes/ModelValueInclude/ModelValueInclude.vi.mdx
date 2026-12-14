@@ -88,7 +88,7 @@ model.onUpdate('option-b')
 
 #### `destroy`
 
-Dừng bộ theo dõi phản hồi trên `inputValue` và giải phóng thực thể `ModelInclude` nội bộ. An toàn khi gọi nhiều lần.
+Dừng bộ theo dõi phản hồi trên `inputValue` và giải phóng thực thể `ModelInclude` nội bộ. An toàn khi gọi nhiều lần. Gọi `destroy()` trước nhịp cập nhật tiếp theo của Vue sẽ hủy việc đồng bộ và các sự kiện mô hình đang chờ. Bạn vẫn có thể đọc giá trị cục bộ qua `get()`.
 
 **Tham số:** Không có.
 

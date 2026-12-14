@@ -18,7 +18,7 @@ const boundaryUnbroken = 'SuperLongUnbrokenIdentifierWithoutAnySpaces_0123456789
 
 <template>
   <DemoLinkBlack/>
-  <D1Page label="TableItem">
+  <D1Page class="demo-table-item-page" label="TableItem">
     <D1Section>
       <D1Group label="Basic Usage & Data Formats">
         <table class="demo-table-item-page__table" aria-label="Basic table item examples">
@@ -272,8 +272,8 @@ const boundaryUnbroken = 'SuperLongUnbrokenIdentifierWithoutAnySpaces_0123456789
   }
 
   &__scroll {
-    max-width: 100%;
-    max-height: 140px;
+    max-inline-size: min(100%, 36rem);
+    max-block-size: 6rem;
     overflow: auto;
   }
 

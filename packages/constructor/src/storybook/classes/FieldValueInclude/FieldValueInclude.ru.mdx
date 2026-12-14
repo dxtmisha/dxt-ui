@@ -50,10 +50,10 @@ const valueItem = new FieldValueInclude<string>(
 - `readonly item: Ref<Value | undefined>` — Текущее сырое реактивное значение.
 - `readonly isFull: Ref<boolean>` — Признак полноты введённого значения (используется масками и телефонными полями).
 - `readonly itemByFull: ComputedRef<Value | undefined>` — Текущее значение (или `props.valueVariant` при активном `isValueVariant`), если `isFull` равно `true`, иначе `undefined`.
-- `get number(): number` — Числовое представление текущего значения или `0`, если поле пустое.
-- `get string(): string` — Строковое представление через `anyToString(item.value)`.
 - `get boolean(): boolean` — Флаг заполненности с учётом `isZeroTrue`.
 - `get length(): number` — Длина строки/массива/коллекции через `getLength(item.value)`.
+- `get number(): number` — Числовое представление текущего значения или `0`, если поле пустое.
+- `get string(): string` — Строковое представление через `anyToString(item.value)`.
 
 ### Состояние и доступ к значению
 
@@ -65,14 +65,14 @@ const valueItem = new FieldValueInclude<string>(
 ### Изменение значения и действия
 
 - `set(value: unknown): this` — Обновляет `item.value` через `setValues()` (с учётом `multiple` и `maxlength`) и пробрасывает `setValue()` во вложенный элемент.
-- `setByEvent(eventValue: unknown): this` — Применяет значение, `hasEdit` и `isFull` из объекта события, объекта данных или примитива.
-- `setByTarget(target?: HTMLInputElement | null): this` — Устанавливает `target.checked` для checkbox или `target.value` для остальных инпутов.
 - `setByChecked(event: Event): this` — Устанавливает `input.checked` из `event.target`.
+- `setByEvent(eventValue: unknown): this` — Применяет значение, `hasEdit` и `isFull` из объекта события, объекта данных или примитива.
 - `setByRadio(event: Event): this` — Устанавливает `input.value` при выборе или `''` при снятии выбора.
-- `setValueByRadio(value: unknown): this` — Устанавливает булево `value === props.valueVariant`.
+- `setByTarget(target?: FieldElementDom | HTMLSelectElement | null): this` — Устанавливает `target.checked` для checkbox или `target.value` для остальных элементов input, textarea и select.
 - `setFull(isFull: boolean): void` — Обновляет `isFull.value`.
 - `setHasEdit(hasEdit: boolean): void` — Обновляет `hasEdit.value`.
 - `setToOriginal(): this` — Сбрасывает `item.value` к `getOriginal()`.
+- `setValueByRadio(value: unknown): this` — Устанавливает булево `value === props.valueVariant`.
 - `clear(): this` — Сбрасывает `item.value` к `unref(original)`, вызывает `element?.()?.clear()` и восстанавливает `hasEdit = false` и `isFull = true`.
 - `expose(): Pick<FieldBasicExpose<Value | undefined>, 'value' | 'getValue' | 'setValue' | 'clear'>` — Возвращает стандартный интерфейс экспонирования значения поля.
 

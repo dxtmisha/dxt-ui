@@ -14,30 +14,78 @@ import type {
 } from '../types'
 
 const createMockFileList = (names: string[]): FileList => {
-  const files = names.map(name => new File(['content'], name, { type: 'text/plain' }))
+  const files = names.map(name => new File(['content'], name, {
+    type: name.endsWith('.pdf')
+      ? 'application/pdf'
+      : name.endsWith('.png')
+        ? 'image/png'
+        : name.endsWith('.json')
+          ? 'application/json'
+          : 'text/plain'
+  }))
 
-  return {
-    length: files.length,
-    item: (index: number) => files[index] ?? null,
-    [Symbol.iterator]: function* () {
-      for (const file of files) {
-        yield file
-      }
+  const fileList = Object.create(FileList.prototype) as Record<number | string | symbol, unknown>
+  files.forEach((file, index) => {
+    fileList[index] = file
+  })
+  Object.defineProperty(fileList, 'length', {
+    value: files.length,
+    enumerable: false
+  })
+  fileList.item = (index: number) => files[index] ?? null
+  fileList[Symbol.iterator] = function* () {
+    for (const file of files) {
+      yield file
     }
-  } as unknown as FileList
+  }
+
+  return fileList as unknown as FileList
 }
 
 describe('Dropzone (integrated component)', () => {
   const cleanups: Array<() => void> = []
   let warnSpy: ReturnType<typeof vi.spyOn>
+  const originalDataTransfer = globalThis.DataTransfer
 
   beforeEach(() => {
     warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    class MockDataTransfer {
+      private readonly list: File[] = []
+
+      readonly items = {
+        add: (file: File): void => {
+          this.list.push(file)
+        }
+      }
+
+      get files(): FileList {
+        const list = this.list
+        const fileList = Object.create(FileList.prototype) as Record<number | string | symbol, unknown>
+        list.forEach((file, index) => {
+          fileList[index] = file
+        })
+        Object.defineProperty(fileList, 'length', {
+          value: list.length,
+          enumerable: false
+        })
+        fileList.item = (index: number) => list[index] ?? null
+        fileList[Symbol.iterator] = function* () {
+          for (const file of list) {
+            yield file
+          }
+        }
+        return fileList as unknown as FileList
+      }
+    }
+
+    globalThis.DataTransfer = MockDataTransfer as unknown as typeof DataTransfer
   })
 
   afterEach(() => {
     cleanups.splice(0).forEach(cleanup => cleanup())
     document.body.innerHTML = ''
+    globalThis.DataTransfer = originalDataTransfer
     expect(warnSpy).not.toHaveBeenCalled()
     vi.restoreAllMocks()
   })
@@ -252,6 +300,72 @@ describe('Dropzone (integrated component)', () => {
       input.dispatchEvent(blurEvent)
       expect(emits).toHaveBeenCalledWith('blur', blurEvent)
     })
+
+    it('should preserve uploaded input.files across focus events and synchronize external files / modelFiles resets and HTML5 drop', async () => {
+      const { container, props, emits, orchestrator } = mountIntegrated({
+        accept: '.txt,.pdf',
+        multiple: false
+      })
+      const input = container.querySelector('input') as HTMLInputElement
+      let nativeFiles: FileList | null = null
+      Object.defineProperty(input, 'files', {
+        configurable: true,
+        get: () => nativeFiles,
+        set: (next: FileList | null) => {
+          nativeFiles = next
+        }
+      })
+
+      // 1. Dragover activates --enter and prevents default; drop extracts first accepted file
+      const dragOverEvent = new Event('dragover', { bubbles: true, cancelable: true })
+      input.dispatchEvent(dragOverEvent)
+      await nextTick()
+      expect(dragOverEvent.defaultPrevented).toBe(true)
+      expect((container.firstElementChild as HTMLLabelElement).classList.contains('d1-dropzone--enter')).toBe(true)
+
+      const droppedFiles = createMockFileList(['ignored.json', 'invoice.pdf', 'extra.txt'])
+      const dropEvent = new Event('drop', { bubbles: true, cancelable: true })
+      Object.defineProperty(dropEvent, 'dataTransfer', {
+        value: { files: droppedFiles }
+      })
+      input.dispatchEvent(dropEvent)
+      await nextTick()
+
+      expect(dropEvent.defaultPrevented).toBe(true)
+      expect((container.firstElementChild as HTMLLabelElement).classList.contains('d1-dropzone--enter')).toBe(false)
+      expect(orchestrator.i('files').get()?.length).toBe(1)
+      expect(orchestrator.i('files').get()?.item(0)?.name).toBe('invoice.pdf')
+      expect(input.files?.length).toBe(1)
+      expect(emits).toHaveBeenCalledWith('update:files', expect.objectContaining({ length: 1 }))
+
+      // Simulate v-model:files updating props.files in parent
+      props.files = orchestrator.i('files').get()
+      await nextTick()
+
+      // 2. Focusing input (e.g. Tab through form) MUST NOT wipe input.files!
+      input.dispatchEvent(new FocusEvent('focus'))
+      await nextTick()
+      expect(input.files?.length).toBe(1)
+      expect(orchestrator.i('files').get()?.item(0)?.name).toBe('invoice.pdf')
+
+      // 3. Clearing props.files externally resets both DropzoneFiles and native input.files
+      emits.mockClear()
+      props.files = undefined
+      await nextTick()
+      expect(orchestrator.i('files').get()).toBeUndefined()
+      expect(input.files).toBeNull()
+      expect(emits).not.toHaveBeenCalled()
+
+      // 4. Re-dropping the exact same file works cleanly after external reset
+      const reDropEvent = new Event('drop', { bubbles: true, cancelable: true })
+      Object.defineProperty(reDropEvent, 'dataTransfer', {
+        value: { files: createMockFileList(['invoice.pdf']) }
+      })
+      input.dispatchEvent(reDropEvent)
+      await nextTick()
+      expect(orchestrator.i('files').get()?.item(0)?.name).toBe('invoice.pdf')
+      expect(emits).toHaveBeenCalledWith('update:files', expect.objectContaining({ length: 1 }))
+    })
   })
 
   describe('Disabled, readonly, skeleton, slots, and Unicode reactivity', () => {
@@ -306,6 +420,22 @@ describe('Dropzone (integrated component)', () => {
       expect(root.querySelector('.mock-icon')?.getAttribute('data-icon')).toBe('cloud_upload')
       expect(root.classList.contains('d1-skeleton__background')).toBe(true)
       expect(label.classList.contains('d1-skeleton__background')).toBe(true)
+      expect(description.classList.contains('d1-skeleton__background')).toBe(true)
+    })
+
+    it('should keep file input disabled under readonly even when inputAttrs passes disabled: false', () => {
+      const { container } = mountIntegrated({
+        disabled: false,
+        readonly: true,
+        inputAttrs: {
+          disabled: false,
+          readonly: true,
+          type: 'file'
+        }
+      })
+
+      const input = container.querySelector('input[type="file"]') as HTMLInputElement
+      expect(input.disabled).toBe(true)
     })
 
     it('should project default and description slots without duplicate rendering', () => {

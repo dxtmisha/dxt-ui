@@ -88,7 +88,7 @@ describe('Slider (SSR)', () => {
     const props: SliderProps = {
       min: 0,
       max: 100,
-      value: 40,
+      value: '040.0',
       name: 'volume',
       showThumbLabel: true
     }

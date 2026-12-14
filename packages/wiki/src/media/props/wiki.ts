@@ -89,6 +89,7 @@ import { wikiSnackbarItem } from './wikiSnackbarItem'
 import { wikiSkeletonItem } from './wikiSkeletonItem'
 import { wikiSlider } from './wikiSlider'
 import { wikiSliderField } from './wikiSliderField'
+import { wikiSurface } from './wikiSurface'
 import { wikiSwitch } from './wikiSwitch'
 import { wikiTabs } from './wikiTabs'
 import { wikiSegmentControl } from './wikiSegmentControl'
@@ -192,6 +193,7 @@ export const wiki: StorybookArgsToList = {
   ...wikiSkeletonItem,
   ...wikiSlider,
   ...wikiSliderField,
+  ...wikiSurface,
   ...wikiSwitch,
   ...wikiTabs,
   ...wikiSegmentControl,

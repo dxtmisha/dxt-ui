@@ -184,6 +184,17 @@ describe('FieldEventInclude', () => {
 
       expect(changeToSpy).not.toHaveBeenCalled()
       expect(emitsCalls).toEqual([])
+
+      // Omitted optional FocusEvent argument
+      const omittedEventInstance = createInstance()
+      omittedEventInstance.onFocus()
+      omittedEventInstance.onBlur()
+
+      expect(changeToSpy).toHaveBeenCalledTimes(1)
+      expect(emitsCalls).toEqual([
+        { event: 'focus', args: [undefined] },
+        { event: 'blur', args: [undefined] }
+      ])
     })
 
     it('should handle onInput with native Event, InputEvent, and custom data payload', () => {
@@ -320,6 +331,29 @@ describe('FieldEventInclude', () => {
       unnamed.on(inputEvent)
       expect(formUpdateDataSpy).not.toHaveBeenCalled()
     })
+
+    it('should preserve non-string, falsy, and multilingual values in model and event payloads', () => {
+      const eventInclude = createInstance({ name: 'field', detail: { locale: 'vi' } })
+
+      for (const sample of [0, false, '', 'tiếng Việt 🚀', 'Привет', ['a', 'b']]) {
+        emitsCalls.length = 0
+        formUpdateDataSpy.mockClear()
+
+        itemByFullRef.value = sample
+        itemRef.value = sample
+
+        eventInclude.on(new Event('input'))
+
+        expect(emitsCalls[0]).toEqual({ event: 'update:value', args: [sample] })
+        expect(emitsCalls[1]).toEqual({ event: 'update:modelValue', args: [sample] })
+        expect((emitsCalls[3]?.args[0] as FieldValidationItem).value).toEqual(sample)
+        expect((emitsCalls[3]?.args[0] as FieldValidationItem).valueInput).toEqual(sample)
+        expect(formUpdateDataSpy).toHaveBeenCalledWith(
+          expect.objectContaining({ value: sample, valueInput: sample }),
+          expect.any(Event)
+        )
+      }
+    })
   })
 
   describe('Boundary values, falsy traps, and disabled/readonly guards', () => {
@@ -448,7 +482,56 @@ describe('FieldEventInclude', () => {
       expect(emitsCalls).toEqual([])
     })
 
+    it('should emit falsy values from itemByFull watcher and stop cleanly via stopAll()', async () => {
+      const eventInclude = createInstance()
+      eventInclude.onMounted()
+
+      for (const sample of [0, false, '', undefined]) {
+        emitsCalls.length = 0
+        itemByFullRef.value = sample
+        await nextTick()
+
+        expect(emitsCalls).toEqual([
+          { event: 'update:value', args: [sample] },
+          { event: 'update:modelValue', args: [sample] }
+        ])
+      }
+
+      emitsCalls.length = 0
+      eventInclude.stopAll()
+
+      itemByFullRef.value = 'after-stop-all'
+      await nextTick()
+
+      expect(emitsCalls).toEqual([])
+    })
+
+    it('should isolate state and emitted events across independent instances', () => {
+      const secondEmitsCalls: Array<{ event: string, args: unknown[] }> = []
+      const secondEmits = ((event: string, ...args: unknown[]) => {
+        secondEmitsCalls.push({ event, args })
+      }) as unknown as ConstrEmit<FieldBasicEmits>
+
+      const first = createInstance({ disabled: true })
+      const second = createInstance({ disabled: false }, { emits: secondEmits })
+
+      expect(first.isEnabled()).toBe(false)
+      expect(second.isEnabled()).toBe(true)
+
+      first.onInput(new InputEvent('input'))
+      second.onInput(new InputEvent('input'))
+
+      expect(emitsCalls).toEqual([])
+      expect(secondEmitsCalls.map(entry => entry.event)).toEqual([
+        'update:value',
+        'update:modelValue',
+        'input',
+        'inputLite'
+      ])
+    })
+
     it('should render safely during SSR without throwing or leaking watchers', async () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
       const TestComponent = defineComponent({
         setup() {
           const eventInclude = createInstance({ name: 'ssrField' })
@@ -458,6 +541,7 @@ describe('FieldEventInclude', () => {
 
       const html = await renderToString(createSSRApp(TestComponent))
       expect(html).toBe('<div>true</div>')
+      expect(warnSpy).not.toHaveBeenCalled()
     })
   })
 })

@@ -6,8 +6,8 @@
 - **Исходный код:** [`D1Anchor`](../../src/components/Ui/Anchor), [`Anchor`](../../../constructor/src/constructors/Anchor), [`DemoAnchorPage.vue`](../../../demo/src/pages/components/DemoAnchorPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-anchor`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-12-06T14:56:38Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-14T10:57:05Z`
+- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568); Firefox Headless (Gecko, Puppeteer, 1440×900 / 375×812); Safari Mobile WebKit (Xcode iOS Simulator — iPhone 18 Pro, iOS 27.2)`
 - **Покрытие тест-кейсов:** `12 / 12` (`100%`)
 - **Итог:** **12 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 12 тест-кейсов пройдены успешно: базовый рендеринг, навигация, режим копирования с тултипом, программный `expose.go()`, цикл `v-if`, перенос неразрывной строки в узком контейнере (`240 === 240`) и на всех 4 вьюпортах (`overflowX: false`), A11y и чистота консоли (`SSR 200`, `0` ошибок консоли, Vue, страницы и сети).
 

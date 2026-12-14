@@ -75,6 +75,24 @@ describe('FieldCodeInclude', () => {
         tooShort: true
       })).toBe('Minimum length not met')
     })
+
+    it('should resolve message for minimal partial state when valid property is omitted', () => {
+      const codeInclude = new FieldCodeInclude({
+        validationCode: {
+          valueMissing: 'Required value'
+        }
+      })
+
+      expect(codeInclude.get({ valueMissing: true })).toBe('Required value')
+    })
+
+    it('should isolate state across separate instances', () => {
+      const firstInclude = new FieldCodeInclude({ validationCode: { valueMissing: 'First error' } })
+      const secondInclude = new FieldCodeInclude({ validationCode: { valueMissing: 'Second error' } })
+
+      expect(firstInclude.get({ valid: false, valueMissing: true })).toBe('First error')
+      expect(secondInclude.get({ valid: false, valueMissing: true })).toBe('Second error')
+    })
   })
 
   describe('Boundary values, prototype safety, non-object runtime inputs, and Unicode', () => {
@@ -90,7 +108,7 @@ describe('FieldCodeInclude', () => {
       expect(emptyGlobalCode.get({ valid: false, valueMissing: true })).toBeUndefined()
     })
 
-    it('should safely ignore inherited prototype keys and non-object runtime validationCode without throwing', () => {
+    it('should safely ignore inherited prototype keys, arrays, null-prototype maps, and non-object runtime inputs without throwing', () => {
       const codeInclude = new FieldCodeInclude({
         validationCode: {
           valueMissing: 'Required'
@@ -99,15 +117,55 @@ describe('FieldCodeInclude', () => {
 
       const stateWithPrototypeFlag = Object.assign(
         { valid: false },
-        { toString: true }
+        { toString: true, constructor: true }
       ) as unknown as Partial<ValidityState>
       expect(codeInclude.get(stateWithPrototypeFlag)).toBeUndefined()
+
+      const nullProtoMap = Object.create(null) as Record<string, string>
+      nullProtoMap.valueMissing = 'Null-proto required'
+      const nullProtoInclude = new FieldCodeInclude({ validationCode: nullProtoMap })
+      expect(nullProtoInclude.get({ valid: false, valueMissing: true })).toBe('Null-proto required')
 
       const invalidRuntimeCode = new FieldCodeInclude({
         validationCode: true as unknown as FieldValidityCode
       })
       expect(() => invalidRuntimeCode.get({ valid: false, valueMissing: true })).not.toThrow()
       expect(invalidRuntimeCode.get({ valid: false, valueMissing: true })).toBeUndefined()
+
+      const arrayRuntimeCode = new FieldCodeInclude({
+        validationCode: ['Array error'] as unknown as FieldValidityCode
+      })
+      expect(arrayRuntimeCode.get({ valid: false, 0: true } as unknown as Partial<ValidityState>)).toBeUndefined()
+
+      expect(codeInclude.get(null as unknown as Partial<ValidityState>)).toBeUndefined()
+      expect(codeInclude.get('invalid' as unknown as Partial<ValidityState>)).toBeUndefined()
+      expect(codeInclude.get(123 as unknown as Partial<ValidityState>)).toBeUndefined()
+    })
+
+    it('should handle protected getIndex directly and guard against non-string entries in subclasses', () => {
+      class SubFieldCodeInclude extends FieldCodeInclude {
+        publicGetIndex(state: Readonly<Partial<ValidityState>>): keyof ValidityState | undefined {
+          return this.getIndex(state)
+        }
+      }
+
+      const stringCodeInclude = new SubFieldCodeInclude({ validationCode: 'Global' })
+      expect(stringCodeInclude.publicGetIndex({ valid: false, rangeOverflow: true })).toBe('rangeOverflow')
+      expect(stringCodeInclude.publicGetIndex({ valid: true })).toBeUndefined()
+      expect(stringCodeInclude.publicGetIndex('invalid' as unknown as Partial<ValidityState>)).toBeUndefined()
+
+      class ForcedIndexInclude extends FieldCodeInclude {
+        protected override getIndex(): keyof ValidityState | undefined {
+          return 'valueMissing'
+        }
+      }
+
+      const nonStringValueInclude = new ForcedIndexInclude({
+        validationCode: {
+          valueMissing: 42 as unknown as string
+        }
+      })
+      expect(nonStringValueInclude.get({ valid: false, valueMissing: true })).toBeUndefined()
     })
 
     it('should support Unicode/multilingual messages, readonly frozen props, and reactive updates', () => {

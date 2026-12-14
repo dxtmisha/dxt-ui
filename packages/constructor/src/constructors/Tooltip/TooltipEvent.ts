@@ -201,7 +201,8 @@ export class TooltipEvent extends DesignLifecycleDelayAbstract {
    */
   readonly onTransitionend = (event: TransitionEvent): void => {
     if (
-      event.propertyName === 'transform'
+      !this.unmounted
+      && event.propertyName === 'transform'
       && this.status().open.value
     ) {
       this.style().setMove(true)

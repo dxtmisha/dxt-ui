@@ -79,6 +79,40 @@ describe('Slider (Full Component Integration)', () => {
     return { container, props, emitsSpy, logicInstance, exposed, unmount }
   }
 
+  it('normalizes numeric strings before exposing and emitting the model', async () => {
+    const { props, exposed, emitsSpy } = mountSlider({ value: '40', modelValue: '0' })
+
+    expect(exposed.getValue()).toBe(0)
+    expect(emitsSpy).not.toHaveBeenCalled()
+
+    props.modelValue = '50'
+    await nextTick()
+    expect(exposed.getValue()).toBe(50)
+    expect(emitsSpy).toHaveBeenCalledWith('update:value', 50)
+    expect(emitsSpy).toHaveBeenCalledWith('update:modelValue', 50)
+
+    props.modelValue = undefined
+    await nextTick()
+    expect(exposed.getValue()).toBe(40)
+  })
+
+  it('normalizes both range endpoints without mutating inputs or echoing equal pairs', async () => {
+    const { props, exposed, emitsSpy } = mountSlider({ multiple: true, value: ['20', 40] })
+
+    expect(exposed.getValue()).toEqual([20, 40])
+    expect(props.value).toEqual(['20', 40])
+    props.modelValue = ['30', '50']
+    await nextTick()
+    expect(exposed.getValue()).toEqual([30, 50])
+    expect(emitsSpy).toHaveBeenCalledWith('update:value', [30, 50])
+    expect(emitsSpy).toHaveBeenCalledWith('update:modelValue', [30, 50])
+
+    emitsSpy.mockClear()
+    props.modelValue = [30, 50]
+    await nextTick()
+    expect(emitsSpy).not.toHaveBeenCalled()
+  })
+
   it('supports keyboard navigation, IME composition guard, and reactive v-model synchronization', async () => {
     const { container, props, emitsSpy, logicInstance, exposed } = mountSlider({
       min: 0,

@@ -12,6 +12,10 @@ The baseline table cell component representing a `<td>` or other custom tags. Us
 - Sticky columns and headers support (`stickyLeft`, `stickyTop`)
 - Selectable and interactive states (`selected`, `disabled`)
 
+`stickyTop` pins the cell to the top of its scroll container. `stickyLeft` pins it to the inline start edge, which is the right edge in right-to-left layouts. Use both on the corner cell when the table scrolls in two directions.
+
+When a table row supplies cell values, a missing value preserves the label configured for that column. An explicit `0` or empty string overrides the configured label.
+
 <Source
     code={`
 <script setup>

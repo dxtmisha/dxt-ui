@@ -11,7 +11,7 @@ export class TooltipClassesData {
   /** Identification of the current tooltip / Идентификация текущего тултипа */
   protected readonly id = `tooltip--${getElementId()}`
   /** Identification of the current item / Идентификация текущего элемента */
-  protected readonly idItem = `tooltip--${getElementId()}-item`
+  protected readonly idItem = `${this.id}-item`
 
   /**
    * Constructor.
@@ -71,7 +71,7 @@ export class TooltipClassesData {
    * @returns selector of the control / селектор управления
    */
   getSelectorControl(): string {
-    return `.${this.getClassControl()}.${this.id}`
+    return `.${this.getClassControl()}.${this.getId()}`
   }
 
   /**

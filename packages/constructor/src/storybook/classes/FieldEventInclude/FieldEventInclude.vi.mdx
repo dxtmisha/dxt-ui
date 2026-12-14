@@ -20,7 +20,7 @@ Lớp `FieldEventInclude` trong `@dxtmisha/constructor` kế thừa `DesignLifec
 
 #### `constructor`
 
-Khởi tạo trình quản lý sự kiện trường với các getter phụ thuộc lười (lazy) và một thể hiện `ModelInclude` nội bộ gắn với `'value'`.
+Khởi tạo trình quản lý sự kiện trường với các getter phụ thuộc lười (lazy) và một thể hiện `ModelInclude<unknown>` nội bộ gắn với `'value'`.
 
 **Tham số:**
 - `props: Readonly<FieldAllProps>` — Thuộc tính đầu vào chỉ đọc của trường (`disabled`, `readonly`, `name`, `detail`).
@@ -119,7 +119,7 @@ eventItem.onAndChange(changeEvent)
 
 ## Kiến trúc tích hợp trong bộ điều phối
 
-`FieldEventInclude` được đăng ký trong `DesignLogicAbstract.constructorItems` trên `Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Select`, `SelectAbstract`, `InputImage`, `InputPhone` (qua lớp con `InputPhoneEvent`), `InputSearch`, `InputSocial`, `MenuChip` và `SliderField`:
+`FieldEventInclude` được đăng ký trong `DesignLogicAbstract.constructorItems` trên `Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Select`, `SelectAbstract`, `InputImage`, `InputPhone` (qua lớp con `InputPhoneEvent`), `InputSearch`, `InputSocial`, `MenuButton`, `MenuChip` và `SliderField`:
 
 ```typescript
 import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'

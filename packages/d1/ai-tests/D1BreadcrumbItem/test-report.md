@@ -6,8 +6,8 @@
 - **Исходный код:** [`D1BreadcrumbItem`](../../src/components/Ui/BreadcrumbItem), [`BreadcrumbItem`](../../../constructor/src/constructors/BreadcrumbItem), [`DemoBreadcrumbItemPage.vue`](../../../demo/src/pages/components/DemoBreadcrumbItemPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-breadcrumb-item`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T05:02:47Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-14T11:02:18Z`
+- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568); Safari Mobile WebKit (Xcode iOS Simulator — iPhone 18 Pro, iOS 27.2); Firefox Headless (Puppeteer) — бинарник Firefox не кэширован на хосте`
 - **Покрытие тест-кейсов:** `16 / 16` (`100%`)
 - **Итог:** **16 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все визуальные, функциональные, граничные, адаптивные (`1440×900`, `768×1024`, `375×812`, `320×568`), A11y, SSR (`HTTP 200`) и runtime-сценарии пройдены полностью без ошибок (`consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`, `networkErrors: []`), переполнение неразрывной строкой устранено после правок в `packages/constructor/src/constructors/BreadcrumbItem/style.scss`.
 

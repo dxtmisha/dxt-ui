@@ -56,7 +56,7 @@ const validation = new FieldValidationInclude(
 ### Hành động xác thực & Expose
 
 - `isError(): boolean` — Trả về `true` khi `!item.value.status`.
-- `set(validation: Record<string, any> | FieldValidationItem): this` — Áp dụng `FieldValidationItem` thủ công, đánh giá `HTMLInputElement`/`HTMLTextAreaElement` có `minLength` (chỉ lưu đệm khi lỗi), hoặc xóa trạng thái lưu đệm.
+- `set(validation: Event | Record<string, unknown> | FieldValidationItem): this` — Áp dụng `FieldValidationItem` thủ công, đánh giá `HTMLInputElement`/`HTMLTextAreaElement` có `minLength` (chỉ lưu đệm khi lỗi), hoặc xóa trạng thái lưu đệm.
 - `checkValidity(): boolean` — Trả về `!isError()`.
 - `expose(): Pick<FieldBasicExpose, 'checkValidity' | 'getValidationMessage' | 'isChanged'>` — Trả về các phương thức xác thực tiêu chuẩn cho `defineExpose` và `FieldFormInclude`.
 

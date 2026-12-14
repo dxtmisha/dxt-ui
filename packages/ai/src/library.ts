@@ -1,5 +1,4 @@
 // Classes
-export * from './classes/Ai'
 export * from './classes/Ai/AiConfig'
 export * from './classes/Ai/AiContents'
 export * from './classes/Ai/AiFiles'
@@ -8,6 +7,7 @@ export * from './classes/Ai/AiLogger'
 export * from './classes/Ai/AiModel'
 export * from './classes/Ai/AiPrompt'
 export * from './classes/Ai/AiProviders'
+export * from './classes/Ai'
 
 // Composables
 

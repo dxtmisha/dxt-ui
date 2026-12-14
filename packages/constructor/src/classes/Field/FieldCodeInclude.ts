@@ -1,4 +1,4 @@
-import { hasKey, isObject, isString } from '@dxtmisha/functional'
+import { hasKey, isObject, isObjectNotArray, isString } from '@dxtmisha/functional'
 
 import type { FieldAllProps } from '../../types/fieldTypes'
 
@@ -34,7 +34,7 @@ export class FieldCodeInclude {
     const validationCode = this.props.validationCode
 
     if (
-      state
+      isObject(state)
       && validationCode
       && !state.valid
     ) {
@@ -42,14 +42,18 @@ export class FieldCodeInclude {
         return validationCode
       }
 
-      if (isObject(validationCode)) {
+      if (isObjectNotArray(validationCode)) {
         const index = this.getIndex(state)
 
         if (
           index
           && hasKey(validationCode, index)
         ) {
-          return validationCode[index]
+          const message = validationCode[index]
+
+          if (isString(message)) {
+            return message
+          }
         }
       }
     }
@@ -65,8 +69,12 @@ export class FieldCodeInclude {
    * @returns validation key or undefined / ключ валидации или undefined
    */
   protected getIndex(state: Readonly<Partial<ValidityState>>): keyof ValidityState | undefined {
+    if (!isObject(state)) {
+      return undefined
+    }
+
     const validationCode = this.props.validationCode
-    const isMap = isObject(validationCode)
+    const isMap = isObjectNotArray(validationCode)
 
     for (const code in state) {
       const index = code as keyof ValidityState

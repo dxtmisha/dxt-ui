@@ -12,10 +12,9 @@ import type { FieldInputModeInclude } from './FieldInputModeInclude'
 
 import type { FieldAllProps } from '../../types/fieldTypes'
 
-/** Input types eligible for numeric range constraint checking / Типы ввода, для которых применима числовая проверка диапазона */
+/** Non-number input types coerced to `number` during numeric range constraint checking / Нечисловые типы ввода, приводимые к `number` при проверке числового диапазона */
 const NUMERIC_CHECK_TYPES = /* #__PURE__ */ new Set([
   'text',
-  'number',
   'number-format',
   'currency'
 ])
@@ -117,15 +116,14 @@ export class FieldAttributesInclude {
    * @returns data record / объект с данными
    */
   get listForCheck(): Record<string, any> {
-    const props = this.getProps()
-    const data = this.getData(this.getAttributes(), props)
+    const data = this.list
 
     if (
       NUMERIC_CHECK_TYPES.has(String(data.type ?? ''))
       && (
-        isFilledOrNumber(props.min)
-        || isFilledOrNumber(props.max)
-        || isFilledOrNumber(props.step)
+        isFilledOrNumber(data.min)
+        || isFilledOrNumber(data.max)
+        || isFilledOrNumber(data.step)
       )
     ) {
       return {
@@ -135,16 +133,6 @@ export class FieldAttributesInclude {
     }
 
     return data
-  }
-
-  /**
-   * Returns data for the input element.
-   *
-   * Возвращает данные для элемента ввода.
-   * @returns data record / объект с данными
-   */
-  get listForInput(): Record<string, any> {
-    return this.getData(this.getInputAttributes())
   }
 
   /**
@@ -169,6 +157,16 @@ export class FieldAttributesInclude {
   }
 
   /**
+   * Returns data for the input element.
+   *
+   * Возвращает данные для элемента ввода.
+   * @returns data record / объект с данными
+   */
+  get listForInput(): Record<string, any> {
+    return this.getData(this.getInputAttributes())
+  }
+
+  /**
    * Returns data for the textarea element without the `type` attribute.
    *
    * Возвращает данные для элемента textarea без атрибута `type`.
@@ -179,43 +177,13 @@ export class FieldAttributesInclude {
   }
 
   /**
-   * Returns properties resolving functions or refs if needed.
+   * Returns the list of base validation attributes.
    *
-   * Возвращает свойства, разрешая функции или ссылки при необходимости.
-   * @returns properties object / объект свойств
-   */
-  protected getProps(): Readonly<FieldAllProps> {
-    return executeFunctionRef(this.props)
-  }
-
-  /**
-   * Returns the list of attributes to be set on the input element.
-   *
-   * Возвращает список атрибутов, которые нужно установить на элемент ввода.
+   * Возвращает список базовых атрибутов валидации.
    * @returns array of attribute keys / массив ключей атрибутов
    */
   protected getAttributes(): readonly (keyof FieldAllProps)[] {
     return BASE_ATTRIBUTES
-  }
-
-  /**
-   * Returns the list of attributes to be set on the input element.
-   *
-   * Возвращает список атрибутов, которые нужно установить на элемент ввода.
-   * @returns array of input attribute keys / массив ключей атрибутов ввода
-   */
-  protected getInputAttributes(): readonly (keyof FieldAllProps)[] {
-    return INPUT_ATTRIBUTES
-  }
-
-  /**
-   * Returns the list of attributes to be set on the textarea element.
-   *
-   * Возвращает список атрибутов, которые нужно установить на элемент textarea.
-   * @returns array of textarea attribute keys / массив ключей атрибутов textarea
-   */
-  protected getTextareaAttributes(): readonly (keyof FieldAllProps)[] {
-    return TEXTAREA_ATTRIBUTES
   }
 
   /**
@@ -287,5 +255,35 @@ export class FieldAttributesInclude {
     }
 
     return data
+  }
+
+  /**
+   * Returns the list of attributes to be set on the input element.
+   *
+   * Возвращает список атрибутов, которые нужно установить на элемент ввода.
+   * @returns array of input attribute keys / массив ключей атрибутов ввода
+   */
+  protected getInputAttributes(): readonly (keyof FieldAllProps)[] {
+    return INPUT_ATTRIBUTES
+  }
+
+  /**
+   * Returns properties resolving functions or refs if needed.
+   *
+   * Возвращает свойства, разрешая функции или ссылки при необходимости.
+   * @returns properties object / объект свойств
+   */
+  protected getProps(): Readonly<FieldAllProps> {
+    return executeFunctionRef(this.props)
+  }
+
+  /**
+   * Returns the list of attributes to be set on the textarea element.
+   *
+   * Возвращает список атрибутов, которые нужно установить на элемент textarea.
+   * @returns array of textarea attribute keys / массив ключей атрибутов textarea
+   */
+  protected getTextareaAttributes(): readonly (keyof FieldAllProps)[] {
+    return TEXTAREA_ATTRIBUTES
   }
 }

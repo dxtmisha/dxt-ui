@@ -34,6 +34,7 @@ export class DropzoneEvents {
   get binds(): ConstrBind {
     return {
       onDragenter: this.onDragenter,
+      onDragover: this.onDragover,
       onDragleave: this.onDragleave,
       onDrop: this.onDrop
     }
@@ -60,11 +61,29 @@ export class DropzoneEvents {
   }
 
   /**
-   * Drop event handler.
+   * Dragover event handler allowing file drop when the dropzone is interactive.
    *
-   * Обработчик события drop.
+   * Обработчик события dragover, разрешающий сброс файлов для активной области загрузки.
+   * @param event dragover event / событие перетаскивания
    */
-  protected readonly onDrop = (): void => {
+  protected readonly onDragover = (event?: DragEvent): void => {
+    if (!this.props.disabled && !this.props.readonly) {
+      event?.preventDefault()
+      this.enter.value = true
+    }
+  }
+
+  /**
+   * Drop event handler preventing default browser file navigation and resetting hover state.
+   *
+   * Обработчик события drop, предотвращающий навигацию браузера к файлу и сбрасывающий состояние наведения.
+   * @param event drop event / событие сброса
+   */
+  protected readonly onDrop = (event?: DragEvent): void => {
+    if (!this.props.disabled && !this.props.readonly) {
+      event?.preventDefault()
+    }
+
     this.enter.value = false
   }
 }

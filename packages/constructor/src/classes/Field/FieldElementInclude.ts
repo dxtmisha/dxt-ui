@@ -1,5 +1,5 @@
 import { type Ref, unref } from 'vue'
-import { isDomRuntime, isFunction } from '@dxtmisha/functional'
+import { isDomRuntime, isFunction, isObject, isString } from '@dxtmisha/functional'
 
 import type { FieldAllProps, FieldElementInput } from '../../types/fieldTypes'
 
@@ -35,16 +35,16 @@ export class FieldElementInclude {
   get(): HTMLInputElement | undefined {
     const element = this.element.value
 
-    if (element) {
+    if (isObject(element)) {
       if ('input' in element) {
-        return unref(element.input) as HTMLInputElement | undefined
+        return (unref(element.input) as HTMLInputElement | null | undefined) ?? undefined
       }
 
       if ('elementHtml' in element) {
-        return unref(element.elementHtml) as HTMLInputElement | undefined
+        return (unref(element.elementHtml) as HTMLInputElement | null | undefined) ?? undefined
       }
 
-      return element as HTMLInputElement
+      return element as unknown as HTMLInputElement
     }
 
     return undefined
@@ -70,7 +70,7 @@ export class FieldElementInclude {
     const element = this.element.value
 
     if (
-      element
+      isObject(element)
       && 'clear' in element
       && isFunction(element.clear)
     ) {
@@ -99,8 +99,15 @@ export class FieldElementInclude {
       return undefined
     }
 
-    if (nameSelectors instanceof Element) {
+    if (
+      typeof Element !== 'undefined'
+      && nameSelectors instanceof Element
+    ) {
       return nameSelectors
+    }
+
+    if (!isString(nameSelectors)) {
+      return undefined
     }
 
     const item = this.findByForm(nameSelectors)
@@ -117,6 +124,22 @@ export class FieldElementInclude {
   }
 
   /**
+   * Escapes special characters for safe interpolation inside a double-quoted CSS attribute selector value.
+   *
+   * Экранирует специальные символы для безопасной подстановки внутрь значения CSS-селектора атрибута в двойных кавычках.
+   * @param value raw attribute value / исходное значение атрибута
+   * @returns escaped CSS string value / экранированное строковое значение для CSS
+   */
+  protected escapeAttributeValue(value: string): string {
+    return value
+      .replace(/\\/g, '\\\\')
+      .replace(/"/g, '\\"')
+      .replace(/\n/g, '\\a ')
+      .replace(/\r/g, '\\d ')
+      .replace(/\f/g, '\\c ')
+  }
+
+  /**
    * Searches for an input element by name within the parent form.
    *
    * Ищет элемент ввода по имени внутри родительской формы.
@@ -127,7 +150,7 @@ export class FieldElementInclude {
     const form = this.get()?.form
 
     if (form) {
-      return this.querySelector(`[name="${nameSelectors}"]`, form)
+      return this.querySelector(`[name="${this.escapeAttributeValue(nameSelectors)}"]`, form)
     }
 
     return undefined
@@ -145,7 +168,10 @@ export class FieldElementInclude {
     selectors: string,
     element?: ParentNode
   ): HTMLInputElement | undefined {
-    if (!isDomRuntime()) {
+    if (
+      !isDomRuntime()
+      || !selectors
+    ) {
       return undefined
     }
 

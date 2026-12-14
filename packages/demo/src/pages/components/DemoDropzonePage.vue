@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { createFileList } from '@dxtmisha/functional'
 import type { FieldValidationItem } from '@dxtmisha/constructor'
 import type { DropzoneExpose } from '@dxtmisha/constructor/Dropzone'
 import { useDemoEvent } from '../../composables/useDemoEvent'
@@ -10,6 +11,8 @@ import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
 const eventPayload = ref<string>('No events triggered yet')
+const eventHistory = ref<string[]>([])
+const inputAttrsHookCount = ref<number>(0)
 
 const singleFiles = ref<FileList | undefined>(undefined)
 const multipleFiles = ref<FileList | undefined>(undefined)
@@ -27,6 +30,8 @@ const isDynamicSkeleton = ref<boolean>(false)
 const isDynamicMultiple = ref<boolean>(true)
 const isDynamicIconTurn = ref<boolean>(false)
 const isDynamicIconHide = ref<boolean>(false)
+const isDynamicIconDir = ref<boolean>(false)
+const isDynamicIconPalette = ref<boolean>(false)
 const isDynamicSelected = ref<boolean>(false)
 const isLifecycleMounted = ref<boolean>(true)
 
@@ -38,7 +43,9 @@ const formatFileList = (files?: FileList): string => {
     return 'No files selected'
   }
 
-  return Array.from(files).map(fileItem => fileItem.name).join(', ')
+  return Array.from(files)
+    .map(fileItem => `${fileItem.name} (${fileItem.type || 'unknown'}, ${fileItem.size} B)`)
+    .join(', ')
 }
 
 const singleFilesLabel = computed<string>(() => formatFileList(singleFiles.value))
@@ -55,6 +62,32 @@ const trackEvent = (
 ): void => {
   onEvent(name, payload)
   eventPayload.value = JSON.stringify(payload)
+  eventHistory.value = [...eventHistory.value.slice(-7), name]
+}
+
+const handleInputAttrsHook = (): void => {
+  inputAttrsHookCount.value += 1
+}
+
+const setProgrammaticSingleFile = (): void => {
+  if (typeof File === 'function') {
+    singleFiles.value = createFileList(
+      new File(['Programmatic sample payload'], 'programmatic-sample.txt', { type: 'text/plain' }),
+      false
+    )
+  }
+}
+
+const setProgrammaticModelFiles = (): void => {
+  if (typeof File === 'function') {
+    modelFiles.value = createFileList(
+      [
+        new File(['First model file'], 'model-doc-1.pdf', { type: 'application/pdf' }),
+        new File(['Second model file'], 'model-doc-2.txt', { type: 'text/plain' })
+      ],
+      true
+    )
+  }
 }
 
 const handleUpdateFiles = (files?: FileList): void => {
@@ -127,10 +160,17 @@ const attemptBlockedOpen = (target: DropzoneExpose | null): void => {
   target?.open()
 }
 
-const handleFormSubmit = (): void => {
-  const hasFiles = Boolean(formFiles.value && formFiles.value.length > 0)
+const handleFormSubmit = (submitEvent: Event): void => {
+  const formElement = submitEvent.target as HTMLFormElement | null
+  const formData = formElement ? new FormData(formElement) : undefined
+  const nativeEntry = formData?.get('attachment')
+  const nativeFileName = nativeEntry instanceof File && nativeEntry.name
+    ? `${nativeEntry.name} (${nativeEntry.size} B)`
+    : ''
+
+  const hasFiles = Boolean(formFiles.value && formFiles.value.length > 0 && nativeFileName)
   formStatus.value = hasFiles
-    ? `Form submitted with: ${formFilesLabel.value}`
+    ? `Form submitted with FormData: ${nativeFileName}`
     : 'Form blocked (file required)'
 }
 
@@ -175,9 +215,10 @@ const handleFormReset = (): void => {
           </div>
           <div class="demo-dropzone-page__item">
             <D1Dropzone
-              :icon="{ icon: 'image', palette: 'blue' }"
-              label="Upload images"
-              description="PNG, JPG, WEBP"
+              :icon="{ icon: 'cloud_upload', iconActive: 'cloud_done' }"
+              selected
+              label="Active selected icon"
+              description="Object icon with iconActive + selected"
               accept="image/png,image/jpeg,image/webp"
             />
           </div>
@@ -188,9 +229,17 @@ const handleFormReset = (): void => {
               icon-dir
               icon-palette
               selected
-              :icon-attrs="{ size: 'xl' }"
+              :icon-attrs="{ size: 'xl', high: true }"
               label="Turned & styled icon"
-              description="iconTurn, iconPalette, selected"
+              description="iconTurn, iconDir, iconPalette, high"
+            />
+          </div>
+          <div class="demo-dropzone-page__item" dir="rtl">
+            <D1Dropzone
+              icon="send"
+              icon-dir
+              label="RTL mirrored icon (iconDir)"
+              description="Directional icon inside dir=rtl"
             />
           </div>
           <div class="demo-dropzone-page__item">
@@ -213,24 +262,26 @@ const handleFormReset = (): void => {
 
       <D1Group label="Single, Multiple & Two-Way Bindings">
         <DemoFlex>
-          <div class="demo-dropzone-page__item">
+          <div class="demo-dropzone-page__item" data-testid="demo-single-dropzone-wrap">
             <D1Dropzone
               v-model:files="singleFiles"
               icon="upload"
               label="Single file (v-model:files)"
+              description="Accepts .txt, .pdf, .png"
               accept=".txt,.pdf,.png"
             />
           </div>
-          <div class="demo-dropzone-page__item">
+          <div class="demo-dropzone-page__item" data-testid="demo-multiple-dropzone-wrap">
             <D1Dropzone
               v-model:files="multipleFiles"
               icon="upload"
               label="Multiple files (v-model:files)"
-              description="Select one or more files"
+              description="Select or drop one or more files"
+              accept="image/*,.pdf,.txt"
               multiple
             />
           </div>
-          <div class="demo-dropzone-page__item">
+          <div class="demo-dropzone-page__item" data-testid="demo-modelfiles-dropzone-wrap">
             <D1Dropzone
               v-model:model-files="modelFiles"
               icon="upload"
@@ -241,8 +292,10 @@ const handleFormReset = (): void => {
           </div>
         </DemoFlex>
         <DemoFlex align="center">
+          <D1Button label="Set Sample Single" size="sm" primary @click="setProgrammaticSingleFile"/>
           <D1Button label="Clear Single" size="sm" outline @click="singleFiles = undefined"/>
           <D1Button label="Clear Multiple" size="sm" outline @click="multipleFiles = undefined"/>
+          <D1Button label="Set Sample ModelFiles" size="sm" primary @click="setProgrammaticModelFiles"/>
           <D1Button label="Clear ModelFiles" size="sm" outline @click="modelFiles = undefined"/>
         </DemoFlex>
         <DemoValue label="Single Files" :value="singleFilesLabel"/>
@@ -269,6 +322,15 @@ const handleFormReset = (): void => {
             />
           </div>
           <div class="demo-dropzone-page__item">
+            <D1Dropzone
+              icon="upload"
+              label="Disabled + Readonly"
+              description="Combined non-interactive flags"
+              disabled
+              readonly
+            />
+          </div>
+          <div class="demo-dropzone-page__item">
             <D1Skeleton active>
               <D1Dropzone
                 icon="upload"
@@ -278,18 +340,20 @@ const handleFormReset = (): void => {
               />
             </D1Skeleton>
           </div>
-          <div class="demo-dropzone-page__item">
+          <div class="demo-dropzone-page__item" data-testid="demo-dynamic-dropzone-wrap">
             <D1Skeleton :active="isDynamicSkeleton">
               <D1Dropzone
-                icon="upload"
+                :icon="{ icon: 'cloud_upload', iconActive: 'cloud_done' }"
                 label="Dynamic target dropzone"
-                description="Toggle props dynamically"
+                description="Toggle all state & icon props dynamically"
                 :disabled="isDynamicDisabled"
                 :readonly="isDynamicReadonly"
                 :is-skeleton="isDynamicSkeleton"
                 :multiple="isDynamicMultiple"
                 :icon-turn="isDynamicIconTurn"
                 :icon-hide="isDynamicIconHide"
+                :icon-dir="isDynamicIconDir"
+                :icon-palette="isDynamicIconPalette"
                 :selected="isDynamicSelected"
               />
             </D1Skeleton>
@@ -302,6 +366,8 @@ const handleFormReset = (): void => {
           <D1Button label="Toggle Multiple" size="sm" outline @click="isDynamicMultiple = !isDynamicMultiple"/>
           <D1Button label="Toggle Icon Turn" size="sm" outline @click="isDynamicIconTurn = !isDynamicIconTurn"/>
           <D1Button label="Toggle Icon Hide" size="sm" outline @click="isDynamicIconHide = !isDynamicIconHide"/>
+          <D1Button label="Toggle Icon Dir" size="sm" outline @click="isDynamicIconDir = !isDynamicIconDir"/>
+          <D1Button label="Toggle Icon Palette" size="sm" outline @click="isDynamicIconPalette = !isDynamicIconPalette"/>
           <D1Button label="Toggle Selected" size="sm" outline @click="isDynamicSelected = !isDynamicSelected"/>
         </DemoFlex>
         <DemoValue
@@ -313,6 +379,8 @@ const handleFormReset = (): void => {
             multiple: isDynamicMultiple,
             iconTurn: isDynamicIconTurn,
             iconHide: isDynamicIconHide,
+            iconDir: isDynamicIconDir,
+            iconPalette: isDynamicIconPalette,
             selected: isDynamicSelected
           }"
         />
@@ -325,7 +393,7 @@ const handleFormReset = (): void => {
               ref="disabledExposeTarget"
               icon="upload"
               label="Guarded Disabled"
-              description="Blocks click, dragenter, and open()"
+              description="Blocks click, dragenter, drop, and open()"
               disabled
               @input="handleBlockedTrigger"
               @change="handleBlockedTrigger"
@@ -337,7 +405,7 @@ const handleFormReset = (): void => {
               ref="readonlyExposeTarget"
               icon="upload"
               label="Guarded Readonly"
-              description="Blocks click, dragenter, and open()"
+              description="Blocks click, dragenter, drop, and open()"
               readonly
               @input="handleBlockedTrigger"
               @change="handleBlockedTrigger"
@@ -375,9 +443,9 @@ const handleFormReset = (): void => {
             </D1Dropzone>
           </div>
           <div class="demo-dropzone-page__item">
-            <D1Dropzone icon="upload" label="Ignored when default slot exists">
+            <D1Dropzone icon="upload" label="Label + Default Slot">
               <template #default>
-                <span>Slot takes precedence over fallback</span>
+                <span> — appended slot content</span>
               </template>
             </D1Dropzone>
           </div>
@@ -385,15 +453,22 @@ const handleFormReset = (): void => {
       </D1Group>
 
       <D1Group label="Events, inputAttrs & Exposed Controls">
-        <div class="demo-dropzone-page__item">
+        <div class="demo-dropzone-page__item" data-testid="demo-controlled-dropzone-wrap">
           <D1Dropzone
             ref="exposeTarget"
             v-model:files="controlledFiles"
             icon="upload"
             label="Event & Expose Tracker"
-            description="Drop files or use buttons below"
+            description="Drop files, upload via picker, or use buttons below"
             multiple
-            :input-attrs="{ 'data-testid': 'demo-dropzone-input', name: 'controlled-dropzone' }"
+            :input-attrs="{
+              'data-testid': 'demo-dropzone-input',
+              'name': 'controlled-dropzone',
+              'class': 'demo-custom-file-input',
+              'onFocus': handleInputAttrsHook,
+              'onChange': handleInputAttrsHook,
+              'onDrop': handleInputAttrsHook
+            }"
             @update:files="handleUpdateFiles"
             @update:model-files="handleUpdateModelFiles"
             @input="handleInputEvent"
@@ -411,6 +486,8 @@ const handleFormReset = (): void => {
         <DemoValue label="Controlled Files" :value="controlledFilesLabel"/>
         <DemoValue label="Event Name" :value="eventName"/>
         <DemoValue label="Event Payload" :value="eventPayload"/>
+        <DemoValue label="Event History" :value="eventHistory"/>
+        <DemoValue label="inputAttrs Hook Count" :value="inputAttrsHookCount"/>
       </D1Group>
 
       <D1Group label="Form Integration">
@@ -420,7 +497,7 @@ const handleFormReset = (): void => {
               v-model:files="formFiles"
               icon="upload"
               label="Required form attachment"
-              description="Select a file before submitting"
+              description="Select or drop a file, Tab through, and submit"
               :input-attrs="{ name: 'attachment', required: true }"
             />
           </div>

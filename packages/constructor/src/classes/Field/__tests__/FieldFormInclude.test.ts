@@ -196,6 +196,39 @@ describe('FieldFormInclude', () => {
       expect(result).toBe('testValue')
     })
 
+    it('should preserve falsy values returned by context.getValue() and support Unicode names', () => {
+      const { instance } = mountWithContext({
+        props: { name: 'tên_người_dùng' },
+        context: mockContext
+      })
+
+      expect(instance.getElement()?.name).toBe('tên_người_dùng')
+
+      for (const falsyValue of [0, false, '', null]) {
+        getValueSpy.mockReturnValueOnce(falsyValue)
+        expect(instance.getValue('target')).toBe(falsyValue)
+      }
+    })
+
+    it('should support app.runWithContext() injection without an active component instance', () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const app = createApp(defineComponent({ render: () => h('div') }))
+      app.provide<FormElementRegistration>(FORM_NAME_ELEMENT, mockContext)
+
+      const instance = app.runWithContext(() => new FieldFormInclude(
+        { name: 'appProvidedField' },
+        valueGetterSpy,
+        validationGetterSpy
+      ))
+
+      expect(warnSpy).not.toHaveBeenCalled()
+      expect(registerSpy).toHaveBeenCalledTimes(1)
+      expect(registerSpy.mock.calls[0]?.[0]?.name).toBe('appProvidedField')
+
+      instance.unregister()
+      expect(unregisterSpy).toHaveBeenCalledWith(instance.id)
+    })
+
     it('should forward updateData calls with instance id, data, and InputEvent or Event', () => {
       const { instance } = mountWithContext({
         props: { name: 'username' },
@@ -227,16 +260,35 @@ describe('FieldFormInclude', () => {
     })
 
     it('should not eagerly evaluate value/validation or throw when no Form context is provided', () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
       const { instance } = mountWithContext({
         props: { name: 'standalone' },
         context: undefined
       })
 
+      expect(warnSpy).not.toHaveBeenCalled()
       expect(valueGetterSpy).not.toHaveBeenCalled()
       expect(validationGetterSpy).not.toHaveBeenCalled()
       expect(instance.getValue('other')).toBeUndefined()
       expect(() => instance.updateData({ value: 'x', status: true })).not.toThrow()
       expect(() => instance.unregister()).not.toThrow()
+    })
+
+    it('should instantiate cleanly outside any Vue injection context without warnings', () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const standalone = new FieldFormInclude(
+        { name: 'outsideSetup' },
+        valueGetterSpy,
+        validationGetterSpy
+      )
+
+      expect(warnSpy).not.toHaveBeenCalled()
+      expect(valueGetterSpy).not.toHaveBeenCalled()
+      expect(validationGetterSpy).not.toHaveBeenCalled()
+      expect(standalone.getValue('sibling')).toBeUndefined()
+      expect(() => standalone.updateData({ value: 'x', status: true })).not.toThrow()
+      expect(() => standalone.unregister()).not.toThrow()
+      expect(standalone.getElement()?.name).toBe('outsideSetup')
     })
 
     it('should tolerate form context without optional unregister callback', () => {
@@ -291,7 +343,30 @@ describe('FieldFormInclude', () => {
       expect(unregisterSpy).toHaveBeenCalledWith(instance.id)
     })
 
+    it('should isolate distinct instances within the same Form context', () => {
+      const first = mountWithContext({
+        props: { name: 'firstField' },
+        context: mockContext
+      })
+      const second = mountWithContext({
+        props: { name: 'secondField' },
+        context: mockContext
+      })
+
+      expect(first.instance.id).not.toBe(second.instance.id)
+      expect(registerSpy).toHaveBeenCalledTimes(2)
+
+      first.instance.unregister()
+      expect(unregisterSpy).toHaveBeenCalledTimes(1)
+      expect(unregisterSpy).toHaveBeenCalledWith(first.instance.id)
+
+      second.instance.unregister()
+      expect(unregisterSpy).toHaveBeenCalledTimes(2)
+      expect(unregisterSpy).toHaveBeenLastCalledWith(second.instance.id)
+    })
+
     it('should register and dispose cleanly during SSR rendering', async () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
       const Child = defineComponent({
         setup() {
           const form = new FieldFormInclude(
@@ -314,6 +389,7 @@ describe('FieldFormInclude', () => {
       const html = await renderToString(createSSRApp(Parent))
       expect(html).toBe('<div>ssrField</div>')
       expect(registerSpy).toHaveBeenCalledTimes(1)
+      expect(warnSpy).not.toHaveBeenCalled()
     })
   })
 })

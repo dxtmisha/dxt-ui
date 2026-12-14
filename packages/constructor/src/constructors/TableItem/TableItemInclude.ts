@@ -74,9 +74,10 @@ export class TableItemInclude extends ComponentIncludeAbstract<
    * Renders the table item with default logic.
    *
    * Рендерит ячейку таблицы со стандартной логикой.
+   * При отсутствии значения сохраняет метку, заданную в атрибутах.
    * @param key unique rendering key / уникальный ключ рендеринга
    * @param index column index / индекс колонки
-   * @param value cell value / значение ячейки
+   * @param value cell value, with undefined preserving the configured label / значение ячейки, при undefined сохраняется заданная метка
    * @param attrs additional cell properties/attributes / дополнительные свойства/атрибуты ячейки
    * @returns rendered virtual node or undefined / отрендеренная виртуальная нода или undefined
    */
@@ -92,7 +93,7 @@ export class TableItemInclude extends ComponentIncludeAbstract<
       this.name,
       mergeProps(
         this.getBinds(index),
-        this.getCellAttrs(value) ?? { label: value },
+        this.getCellAttrs(value) ?? getObjectNoUndefined({ label: value }),
         extraAttrs ?? {}
       ),
       undefined,

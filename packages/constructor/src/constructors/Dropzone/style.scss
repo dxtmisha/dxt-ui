@@ -21,16 +21,19 @@
     @include ui.absolute;
     max-width: 100%;
     opacity: 0;
+    z-index: 18;
   }
 
   &__label {
     @include ui.fluid;
+    pointer-events: none;
     text-align: center;
     overflow-wrap: anywhere;
   }
 
   &__description {
     @include ui.fluid;
+    pointer-events: none;
     text-align: center;
     overflow-wrap: anywhere;
   }

@@ -44,9 +44,7 @@
     
     &--stickyLeft {
       @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
-      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
-      
-      backdrop-filter: var(--d1-sys-blur-md);
+      @include ui.backgroundOpacity(#{1});
     }
   }
   // :style [!] System label / Системная метка
