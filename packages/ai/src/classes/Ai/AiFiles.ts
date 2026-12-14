@@ -14,13 +14,17 @@ export class AiFiles<TItem extends AiFileItem = AiFileItem> {
   protected items: TItem[] = []
 
   /**
-   * Returns shallow copy of the accumulated file list.
+   * Returns shallow copy of the accumulated file list with cloned items.
    *
-   * Возвращает поверхностную копию накопленного списка файлов.
+   * Возвращает поверхностную копию накопленного списка файлов с клонированными элементами.
    * @returns accumulated file list / накопленный список файлов
    */
   get(): TItem[] {
-    return [...this.items]
+    if (this.items.length === 0) {
+      return []
+    }
+
+    return this.items.map(item => ({ ...item }))
   }
 
   /**
@@ -31,7 +35,7 @@ export class AiFiles<TItem extends AiFileItem = AiFileItem> {
    * @returns current instance / текущий экземпляр
    */
   add(file: TItem): this {
-    this.items.push(file)
+    this.items.push({ ...file })
     return this
   }
 

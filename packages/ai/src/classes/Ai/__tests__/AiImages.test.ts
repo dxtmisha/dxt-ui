@@ -1,6 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ErrorCenter } from '@dxtmisha/functional-basic'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { AiConfig } from '../AiConfig'
 import { AiImages } from '../AiImages'
+import { AI_IMAGE_COMPRESS_MAX_SIZE, type AiImageItem } from '../../../types/aiTypes'
 
 const { resizeImageMock } = vi.hoisted(() => ({
   resizeImageMock: vi.fn()
@@ -17,84 +19,147 @@ vi.mock('@dxtmisha/functional-basic', async (importOriginal) => {
 describe('AiImages', () => {
   afterEach(() => {
     vi.clearAllMocks()
+    vi.restoreAllMocks()
   })
 
-  it('adds, returns defensive copy, converts to FilePart[], and resets images', () => {
-    const images = new AiImages(new AiConfig())
+  describe('Standard functional requirements (Inherited file operations and compression)', () => {
+    it('adds, returns defensive copies, converts to FilePart[], and resets images', () => {
+      const images = new AiImages(new AiConfig())
 
-    images
-      .add({ mime: 'image/png', base64: 'abc' })
-      .add({ mime: 'image/jpeg', url: 'https://example.com/pic.jpg' })
+      images
+        .add({ mime: 'image/png', base64: 'abc' })
+        .add({ mime: 'image/jpeg', url: 'https://example.com/pic.jpg' })
 
-    expect(images.get()).toEqual([
-      { mime: 'image/png', base64: 'abc' },
-      { mime: 'image/jpeg', url: 'https://example.com/pic.jpg' }
-    ])
+      expect(images.get()).toEqual([
+        { mime: 'image/png', base64: 'abc' },
+        { mime: 'image/jpeg', url: 'https://example.com/pic.jpg' }
+      ])
 
-    // Immutability of returned array
-    images.get().push({ mime: 'image/webp', base64: 'mutated' })
-    expect(images.get()).toHaveLength(2)
+      const snapshot = images.get()
+      snapshot.push({ mime: 'image/webp', base64: 'mutated' })
+      snapshot[0]!.mime = 'image/gif'
+      expect(images.get()).toEqual([
+        { mime: 'image/png', base64: 'abc' },
+        { mime: 'image/jpeg', url: 'https://example.com/pic.jpg' }
+      ])
 
-    expect(images.toParts()).toEqual([
-      { type: 'file', mediaType: 'image/png', data: 'abc' },
-      { type: 'file', mediaType: 'image/jpeg', data: new URL('https://example.com/pic.jpg') }
-    ])
+      expect(images.toParts()).toEqual([
+        { type: 'file', mediaType: 'image/png', data: 'abc' },
+        { type: 'file', mediaType: 'image/jpeg', data: new URL('https://example.com/pic.jpg') }
+      ])
 
-    images.reset()
-    expect(images.get()).toEqual([])
-    expect(images.toParts()).toEqual([])
+      images.reset()
+      expect(images.get()).toEqual([])
+      expect(images.toParts()).toEqual([])
+    })
+
+    it('compresses accumulated images via resizeImage using AiConfig compression options', async () => {
+      resizeImageMock
+        .mockResolvedValueOnce('data:image/jpeg;base64,compressedBase64')
+        .mockResolvedValueOnce('https://example.com/unchanged.jpg')
+        .mockResolvedValueOnce('https://cdn.example.com/resized.webp')
+
+      const config = new AiConfig({ compress: { maxSize: 800, mime: 'image/jpeg' } })
+      const images = new AiImages(config)
+
+      images
+        .add({ mime: 'image/png', base64: 'rawPng' })
+        .add({ mime: 'image/jpeg', url: 'https://example.com/unchanged.jpg' })
+        .add({ mime: 'image/png', url: 'https://example.com/original.png' })
+
+      const result = await images.compress()
+
+      expect(result).toBe(images)
+      expect(resizeImageMock).toHaveBeenNthCalledWith(1, 'data:image/png;base64,rawPng', 800, 'image/jpeg')
+      expect(resizeImageMock).toHaveBeenNthCalledWith(2, 'https://example.com/unchanged.jpg', 800, 'image/jpeg')
+      expect(resizeImageMock).toHaveBeenNthCalledWith(3, 'https://example.com/original.png', 800, 'image/jpeg')
+      expect(images.get()).toEqual([
+        { mime: 'image/jpeg', base64: 'compressedBase64' },
+        { mime: 'image/jpeg', url: 'https://example.com/unchanged.jpg' },
+        { mime: 'image/jpeg', url: 'https://cdn.example.com/resized.webp' }
+      ])
+    })
+
+    it('preserves existing data: prefix, optional filename, and multiline base64 payloads, exposing exact return types', async () => {
+      resizeImageMock
+        .mockResolvedValueOnce('data:image/webp;base64,compressed\r\nWebp')
+        .mockResolvedValueOnce('https://cdn.example.com/screen.webp')
+
+      const images = new AiImages(new AiConfig({ compress: { maxSize: 640, mime: 'image/webp' } }))
+      const compressed = await images.compressItem({
+        mime: 'image/png',
+        filename: 'mockup-desktop.png',
+        base64: 'data:image/png;base64,alreadyPrefixed'
+      })
+      const compressedUrl = await images.compressItem({
+        mime: 'image/png',
+        filename: 'mockup-mobile.png',
+        url: 'https://example.com/screen.png'
+      })
+
+      expectTypeOf(compressed).toEqualTypeOf<AiImageItem>()
+      expect(resizeImageMock).toHaveBeenNthCalledWith(1, 'data:image/png;base64,alreadyPrefixed', 640, 'image/webp')
+      expect(compressed).toEqual({
+        mime: 'image/webp',
+        filename: 'mockup-desktop.png',
+        base64: 'compressed\r\nWebp'
+      })
+      expect(compressedUrl).toEqual({
+        mime: 'image/webp',
+        filename: 'mockup-mobile.png',
+        url: 'https://cdn.example.com/screen.webp'
+      })
+    })
   })
 
-  it('compresses accumulated images via resizeImage using AiConfig compression options', async () => {
-    resizeImageMock
-      .mockResolvedValueOnce('data:image/jpeg;base64,compressedBase64')
-      .mockResolvedValueOnce('https://example.com/unchanged.jpg')
+  describe('Boundary values, fallbacks, and error resilience', () => {
+    it('skips resizeImage on empty list, empty base64, whitespace url, or missing source', async () => {
+      const images = new AiImages(new AiConfig({ compress: true }))
 
-    const config = new AiConfig()
-    const images = new AiImages(config)
-    expect(config.isCompress()).toBe(false)
-    expect(config.getCompress()).toEqual({})
+      await images.compress()
+      expect(resizeImageMock).not.toHaveBeenCalled()
 
-    config.setCompress({ maxSize: 800, mime: 'image/jpeg' })
-    expect(config.isCompress()).toBe(true)
-    expect(config.getCompress()).toEqual({ maxSize: 800, mime: 'image/jpeg' })
+      expect(await images.compressItem({ mime: 'image/png' })).toEqual({ mime: 'image/png' })
+      expect(await images.compressItem({ mime: 'image/png', base64: '' })).toEqual({ mime: 'image/png', base64: '' })
+      expect(await images.compressItem({ mime: 'image/png', url: '   ' })).toEqual({ mime: 'image/png', url: '   ' })
+      expect(resizeImageMock).not.toHaveBeenCalled()
+    })
 
-    images
-      .add({ mime: 'image/png', base64: 'rawPng' })
-      .add({ mime: 'image/jpeg', url: 'https://example.com/unchanged.jpg' })
+    it('falls back to AI_IMAGE_COMPRESS_MAX_SIZE when maxSize is 0, negative, NaN, or Infinity', async () => {
+      resizeImageMock.mockResolvedValue('data:image/png;base64,resized')
 
-    await images.compress()
+      const images = new AiImages(new AiConfig())
+      const item: AiImageItem = { mime: 'image/png', base64: 'raw' }
 
-    expect(resizeImageMock).toHaveBeenNthCalledWith(1, 'data:image/png;base64,rawPng', 800, 'image/jpeg')
-    expect(resizeImageMock).toHaveBeenNthCalledWith(2, 'https://example.com/unchanged.jpg', 800, 'image/jpeg')
-    expect(images.get()).toEqual([
-      { mime: 'image/jpeg', base64: 'compressedBase64' },
-      { mime: 'image/jpeg', url: 'https://example.com/unchanged.jpg' }
-    ])
+      for (const invalidSize of [0, -100, Number.NaN, Number.POSITIVE_INFINITY]) {
+        await images.compressItem(item, { maxSize: invalidSize })
+        expect(resizeImageMock).toHaveBeenLastCalledWith(
+          'data:image/png;base64,raw',
+          AI_IMAGE_COMPRESS_MAX_SIZE,
+          'image/png'
+        )
+      }
+    })
 
-    config.setCompress(false)
-    expect(config.isCompress()).toBe(false)
-    expect(config.getCompress()).toEqual({})
-  })
+    it('returns original item when resizeImage returns empty or throws, logging errors via ErrorCenter', async () => {
+      const errorSpy = vi.spyOn(ErrorCenter, 'on').mockImplementation(() => {})
+      resizeImageMock
+        .mockResolvedValueOnce('')
+        .mockRejectedValueOnce(new Error('Canvas unavailable'))
 
-  it('initializes automatic compression options from AiConfig constructor argument', async () => {
-    resizeImageMock.mockResolvedValueOnce('data:image/webp;base64,compressedWebp')
+      const images = new AiImages(new AiConfig({ compress: true }))
+      const first: AiImageItem = { mime: 'image/png', base64: 'firstRaw' }
+      const second: AiImageItem = { mime: 'image/jpeg', url: 'https://example.com/broken.jpg' }
 
-    const optionsConfig = new AiConfig({ compress: { maxSize: 640, mime: 'image/webp' } })
-    const withOptions = new AiImages(optionsConfig)
-    withOptions.add({ mime: 'image/png', base64: 'raw' })
-    await withOptions.compress()
+      images.add(first).add(second)
+      await images.compress()
 
-    expect(optionsConfig.isCompress()).toBe(true)
-    expect(optionsConfig.getCompress()).toEqual({ maxSize: 640, mime: 'image/webp' })
-    expect(resizeImageMock).toHaveBeenCalledWith('data:image/png;base64,raw', 640, 'image/webp')
-
-    const sharedConfig = new AiConfig({ compress: true })
-    new AiImages(sharedConfig)
-    expect(sharedConfig.isCompress()).toBe(true)
-    expect(sharedConfig.getCompress()).toEqual({})
-
-    sharedConfig.setCompress({ maxSize: 1024 })
-    expect(sharedConfig.getCompress()).toEqual({ maxSize: 1024 })
+      expect(images.get()).toEqual([first, second])
+      expect(errorSpy).toHaveBeenCalledTimes(1)
+      expect(errorSpy).toHaveBeenCalledWith(expect.objectContaining({
+        group: 'ai-images',
+        code: 'compress'
+      }))
+    })
   })
 })

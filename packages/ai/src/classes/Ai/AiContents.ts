@@ -52,6 +52,10 @@ export class AiContents {
    * @returns array of text parts / массив текстовых частей
    */
   toParts(): TextPart[] {
+    if (this.contents.length === 0) {
+      return []
+    }
+
     return forEach(this.contents, content => ({
       type: 'text',
       text: content

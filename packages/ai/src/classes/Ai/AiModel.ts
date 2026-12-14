@@ -1,6 +1,7 @@
+import { isFunction } from '@dxtmisha/functional-basic'
 import type { LanguageModel } from 'ai'
-import { AiConfig } from './AiConfig'
-import { AiLogger } from './AiLogger'
+import type { AiConfig } from './AiConfig'
+import type { AiLogger } from './AiLogger'
 import { AiProviders } from './AiProviders'
 import type { AiProviderFactory } from '../../types/aiTypes'
 
@@ -17,6 +18,12 @@ export class AiModel {
 
   /** Resolved provider factory when wrapper returns a factory function / Фабрика провайдера, если обёртка возвращает функцию-фабрику */
   protected providerFactory?: AiProviderFactory
+
+  /** In-flight initialization promise deduplicating concurrent `ensure()` calls / Текущий промис инициализации для дедупликации параллельных вызовов `ensure()` */
+  protected initPromise?: Promise<void>
+
+  /** Monotonic invalidation counter guarding against stale async initializations / Монотонный счётчик сбросов для защиты от устаревших асинхронных инициализаций */
+  protected initVersion: number = 0
 
   /**
    * Constructor binds `AiModel` to `AiConfig` and `AiLogger`.
@@ -49,13 +56,17 @@ export class AiModel {
    */
   async ensure(): Promise<LanguageModel | undefined> {
     if (!this.ai) {
-      await this.init()
-
-      if (this.ai) {
-        this.logger.log(
-          `Initialized AI client with model: ${this.config.getModel() ?? ''}${this.config.getDetails()}`
-        )
+      if (!this.initPromise) {
+        const version = this.initVersion
+        const promise = this.init(version).finally(() => {
+          if (this.initPromise === promise) {
+            this.initPromise = undefined
+          }
+        })
+        this.initPromise = promise
       }
+
+      await this.initPromise
     }
 
     return this.ai
@@ -69,18 +80,15 @@ export class AiModel {
    */
   invalidate(resetClient?: boolean): void {
     if (resetClient) {
+      this.initVersion += 1
+      this.initPromise = undefined
       this.ai = undefined
       this.providerFactory = undefined
       return
     }
 
-    const model = this.config.getModel()
-
-    if (
-      this.providerFactory
-      && model !== undefined
-    ) {
-      this.ai = this.providerFactory(model)
+    if (this.providerFactory) {
+      this.ai = this.providerFactory(this.config.getModel() ?? '')
     } else if (!this.config.getProvider()) {
       this.ai = undefined
     }
@@ -90,21 +98,30 @@ export class AiModel {
    * Initializes Vercel AI SDK `LanguageModel` from the resolved provider wrapper.
    *
    * Инициализирует `LanguageModel` Vercel AI SDK из выбранной функции-обёртки провайдера.
+   * @param version invalidation version captured when initialization started / версия сброса на момент запуска инициализации
    */
-  protected async init(): Promise<void> {
+  protected async init(version: number = this.initVersion): Promise<void> {
     const configOptions = this.config.get()
     const loaded = await AiProviders.resolve(configOptions)
 
-    if (!loaded) {
+    if (version !== this.initVersion || !loaded) {
       return
     }
 
-    if (typeof loaded === 'function') {
+    const currentModel = this.config.getModel() ?? ''
+
+    if (isFunction(loaded)) {
       this.providerFactory = loaded
-      this.ai = loaded(configOptions.model ?? '')
+      this.ai = loaded(currentModel)
     } else {
       this.providerFactory = undefined
       this.ai = loaded
+    }
+
+    if (this.ai) {
+      this.logger.log(
+        `Initialized AI client with model: ${currentModel}${this.config.getDetails()}`
+      )
     }
   }
 }

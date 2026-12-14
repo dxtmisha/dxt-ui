@@ -1,0 +1,72 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiAntigravityCLI - Оркестратор провайдера Antigravity CLI'/>
+
+# Класс AiAntigravityCLI
+
+Класс `AiAntigravityCLI` наследует `AiCli<AiAntigravityCliConfig, AiAntigravityCliParser>` и интегрирует Google Antigravity CLI (`agy`) как нативную модель `LanguageModel` стандарта Vercel AI SDK v4. Он лениво объединяет `AiAntigravityCliConfig`, `AiAntigravityCliParser`, `AiCliPrompt`, `AiCliProcess`, `AiCliGenerate` и `AiCliStream`.
+
+## Ключевые особенности
+
+- **Ленивая композиция подменеджеров** — наследует ленивую архитектуру `AiCli`, создавая сериализатор prompt, менеджер процессов, парсер, непотоковый и потоковый исполнители только при первом обращении.
+- **Совместимость с Vercel AI SDK v4** — создаёт объекты `AiCliLanguageModel` (`specificationVersion: 'v4'`) и фабрики `AiProviderFactory` для работы с `Ai`, `AiProviders`, `generateText()` и `streamText()`.
+- **Прямая передача HTTP(S) ссылок** — задаёт `supportedUrls` (`/^https?:\/\//i`), благодаря чему URL-вложения файлов и изображений передаются напрямую в prompt CLI без предварительного скачивания по сети внутри SDK.
+- **Поддержка модели CLI по умолчанию** — при вызове без `modelId` (или с пустой/пробельной строкой) автоматически использует модель `agy`, настроенную по умолчанию (`modelId: 'default'`).
+
+## Конструктор
+
+```typescript
+new AiAntigravityCLI(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Параметры:**
+- `providerOptions?: AiCallOptions['providerOptions']` — опциональные параметры провайдера с секцией `antigravity` (`command`, `cwd`, `args`, `env`, `timeoutMs`).
+
+## Методы
+
+### Доступ к менеджерам
+- `getConfig(): AiAntigravityCliConfig` — Возвращает менеджер конфигурации `AiAntigravityCliConfig`.
+- `getGenerator(): AiCliGenerate` — Лениво инициализирует и возвращает непотоковый исполнитель `AiCliGenerate`.
+- `getParser(): AiAntigravityCliParser` — Лениво инициализирует и возвращает парсер вывода `AiAntigravityCliParser`.
+- `getProcessManager(): AiCliProcess` — Лениво инициализирует и возвращает менеджер процессов `AiCliProcess`.
+- `getPrompt(): AiCliPrompt` — Лениво инициализирует и возвращает сериализатор `AiCliPrompt`.
+- `getStreamer(): AiCliStream` — Лениво инициализирует и возвращает потоковый исполнитель `AiCliStream`.
+
+### Создание провайдера и модели
+
+#### `createFactory`
+Проверяет доступность `node:child_process` и возвращает вызываемую фабрику `AiProviderFactory` (`(modelId: string) => AiCliLanguageModel`).
+
+**Возвращает:** `Promise<AiProviderFactory>` — функция-фабрика провайдера для `AiProviders`.
+
+```typescript
+const cli = new AiAntigravityCLI({ antigravity: { cwd: '/workspace/app' } })
+const factory = await cli.createFactory()
+const model = factory('gemini-4-hydrogen')
+```
+
+#### `createModel`
+Создаёт объект `LanguageModel` стандарта Vercel AI SDK v4 для указанного идентификатора модели (`doGenerate` и `doStream` автоматически инициализируют `node:child_process`).
+
+**Параметры:**
+- `modelId: string = ''` — идентификатор модели CLI (по умолчанию `''` — модель `agy` по умолчанию).
+
+**Возвращает:** `AiCliLanguageModel` — экземпляр `LanguageModel` версии v4.
+
+```typescript
+import { Ai, AiProviders, aiProviderAntigravity } from '@dxtmisha/ai'
+
+AiProviders.add('antigravity', aiProviderAntigravity)
+
+const ai = new Ai({
+  provider: 'antigravity',
+  model: 'gemini-4-hydrogen',
+  options: {
+    providerOptions: {
+      antigravity: { cwd: process.cwd(), timeoutMs: 60000 }
+    }
+  }
+})
+
+const reply = await ai.generate('Опиши структуру репозитория.', false)
+```

@@ -1,5 +1,5 @@
-import { resizeImage } from '@dxtmisha/functional-basic'
-import { AiConfig } from './AiConfig'
+import { ErrorCenter, resizeImage } from '@dxtmisha/functional-basic'
+import type { AiConfig } from './AiConfig'
 import { AiFiles } from './AiFiles'
 import {
   AI_IMAGE_COMPRESS_MAX_SIZE,
@@ -8,7 +8,7 @@ import {
 } from '../../types/aiTypes'
 
 /** Regex matching base64 data URLs / Регулярное выражение для base64 data URL */
-const DATA_URL_REGEX = /^data:([^;,]+);base64,(.+)$/i
+const DATA_URL_REGEX = /^data:([^;,]+);base64,(.+)$/is
 
 /**
  * Manages accumulated AI image attachments (`add`, `get`, `reset`, `compress`)
@@ -71,9 +71,26 @@ export class AiImages extends AiFiles<AiImageItem> {
       return image
     }
 
-    const maxSize = options.maxSize ?? AI_IMAGE_COMPRESS_MAX_SIZE
+    const maxSize = typeof options.maxSize === 'number'
+      && Number.isFinite(options.maxSize)
+      && options.maxSize > 0
+      ? options.maxSize
+      : AI_IMAGE_COMPRESS_MAX_SIZE
     const targetMime = options.mime ?? image.mime
-    const resized = await resizeImage(source, maxSize, targetMime)
+    let resized: string | undefined
+
+    try {
+      resized = await resizeImage(source, maxSize, targetMime)
+    } catch (error) {
+      ErrorCenter.on({
+        group: 'ai-images',
+        code: 'compress',
+        message: 'Failed to compress image',
+        details: error
+      })
+
+      return image
+    }
 
     if (
       !resized
@@ -82,16 +99,19 @@ export class AiImages extends AiFiles<AiImageItem> {
       return image
     }
 
+    const filename = image.filename ? { filename: image.filename } : {}
     const match = DATA_URL_REGEX.exec(resized)
 
     if (match) {
       return {
+        ...filename,
         mime: match[1] ?? targetMime,
         base64: match[2] ?? ''
       }
     }
 
     return {
+      ...filename,
       mime: targetMime,
       url: resized
     }
@@ -105,11 +125,13 @@ export class AiImages extends AiFiles<AiImageItem> {
    * @returns source string or undefined / строка источника или undefined
    */
   protected toSourceString(image: AiImageItem): string | undefined {
-    if (image.url) {
-      return image.url
+    const trimmedUrl = image.url?.trim()
+
+    if (trimmedUrl && trimmedUrl.length > 0) {
+      return trimmedUrl
     }
 
-    if (image.base64 !== undefined) {
+    if (image.base64 && image.base64.length > 0) {
       return image.base64.startsWith('data:')
         ? image.base64
         : `data:${image.mime};base64,${image.base64}`

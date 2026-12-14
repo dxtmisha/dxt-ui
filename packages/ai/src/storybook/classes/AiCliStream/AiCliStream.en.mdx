@@ -1,0 +1,66 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiCliStream - Streaming NDJSON CLI Executor'/>
+
+# AiCliStream Class
+
+The `AiCliStream` class executes streaming CLI requests (`--output-format stream-json`), decodes incremental UTF-8 `stdout` chunks into NDJSON lines, converts parsed `AiCliStreamAction` events into a Vercel AI SDK v4 `ReadableStream<AiCliStreamPart>`, and terminates child processes cleanly on consumer cancellation or failure.
+
+## Key Features
+
+- **Vercel AI SDK v4 Stream Protocol** — emits ordered `stream-start`, `response-metadata`, `text-start`, `text-delta`, `text-end`, and `finish` chunks (with `usage` and `finishReason`).
+- **Mid-Byte UTF-8 & Line Buffering** — uses stateful `TextDecoder('utf-8')` and line buffering so NDJSON lines split across binary `Buffer` chunks parse cleanly without corruption.
+- **Plain-Text & Fallback Response Support** — treats unrecognized non-JSON lines as plain text deltas and falls back to `result.response` when a provider emits no incremental deltas.
+- **Leak-Free Cancellation & Error Termination** — both consumer `reader.cancel()` and stream failures (`failStream`) clean up abort/timeout hooks, terminate the active child process (`SIGTERM`), and suppress late `stderr`/`error` events.
+
+## Constructor
+
+```typescript
+new AiCliStream(
+  prompt: AiCliPrompt,
+  processManager: AiCliProcess,
+  parser: AiCliParser,
+  descriptor: AiCliDescriptor
+)
+```
+
+**Parameters:**
+- `prompt: AiCliPrompt` — CLI prompt serializer.
+- `processManager: AiCliProcess` — CLI child process lifecycle manager.
+- `parser: AiCliParser` — Provider-specific CLI output parser.
+- `descriptor: AiCliDescriptor` — CLI provider metadata descriptor.
+
+## Methods
+
+### `execute`
+Runs a streaming generation call via CLI `--output-format stream-json` and returns a Web `ReadableStream<AiCliStreamPart>` wrapped in `AiCliStreamResult`.
+
+**Parameters:**
+- `resolvedModelId: string` — Resolved CLI model identifier passed to `--model`.
+- `displayModelId: string` — Model identifier reported in `response-metadata` chunks.
+- `callOptions: AiCliCallOptions` — Vercel AI SDK v4 call options (`prompt`, `abortSignal`, etc.).
+
+**Returns:** `Promise<AiCliStreamResult>` — Stream result containing `{ stream }`.
+
+```typescript
+import {
+  AI_ANTIGRAVITY_CLI_DESCRIPTOR,
+  AiAntigravityCliConfig,
+  AiAntigravityCliParser,
+  AiCliProcess,
+  AiCliPrompt,
+  AiCliStream
+} from '@dxtmisha/ai'
+
+const config = new AiAntigravityCliConfig()
+const streamer = new AiCliStream(
+  new AiCliPrompt(),
+  new AiCliProcess(config),
+  new AiAntigravityCliParser(),
+  AI_ANTIGRAVITY_CLI_DESCRIPTOR
+)
+
+const { stream } = await streamer.execute('gemini-4-hydrogen', 'gemini-4-hydrogen', {
+  prompt: [{ role: 'user', content: [{ type: 'text', text: 'Stream an architectural summary' }] }]
+})
+```

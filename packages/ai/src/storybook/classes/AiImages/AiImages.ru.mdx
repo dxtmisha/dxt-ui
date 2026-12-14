@@ -1,0 +1,65 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiImages - Менеджер изображений и сжатия'/>
+
+# Класс AiImages
+
+Класс `AiImages` наследуется от `AiFiles<AiImageItem>` для управления накопленными изображениями (`add`, `get`, `reset`, `toParts`) и добавляет автоматическое сжатие изображений через `resizeImage` из `@dxtmisha/functional-basic` с использованием настроек `AiConfig`.
+
+## Ключевые особенности
+
+- **Наследование от `AiFiles<AiImageItem>`** — наследует защитное клонирование элементов, методы `add()`, `get()`, `reset()` и преобразование `toParts()` в `FilePart[]` Vercel AI SDK.
+- **Пакетное сжатие изображений** — `compress()` параллельно сжимает все накопленные изображения по параметрам `maxSize` и `mime` из `AiConfig`.
+- **Устойчивые откаты и маршрутизация ошибок** — использует `AI_IMAGE_COMPRESS_MAX_SIZE` (`1280`) при некорректном `maxSize`, пропускает пустые источники и направляет сбои `resizeImage` в `ErrorCenter`, сохраняя исходный элемент.
+- **Поддержка Data URL и URL** — работает с сырыми строками base64, `data:` URL и внешними HTTP(S) URL.
+
+## Конструктор
+
+```typescript
+new AiImages(config: AiConfig)
+```
+
+**Параметры:**
+- `config: AiConfig` — менеджер конфигурации AI-клиента, предоставляющий настройки сжатия (`maxSize`, `mime`).
+
+## Методы
+
+### Сжатие изображений
+- `compress(): Promise<this>` — Параллельно сжимает все накопленные изображения с настройками из `AiConfig.getCompress()` и возвращает текущий экземпляр.
+- `compressItem(image: AiImageItem, options?: AiImageCompressOptions): Promise<AiImageItem>` — Сжимает отдельный элемент `AiImageItem` (по умолчанию используя `config.getCompress()`) и возвращает сжатый элемент либо исходный при пустом результате или ошибке.
+
+### Унаследованы от `AiFiles<AiImageItem>`
+- `get(): AiImageItem[]` — Возвращает поверхностную копию списка изображений с клонированными элементами.
+- `add(file: AiImageItem): this` — Добавляет копию изображения в список и возвращает текущий экземпляр.
+- `reset(): this` — Очищает список накопленных изображений и возвращает текущий экземпляр.
+- `toParts(): FilePart[]` — Преобразует накопленные изображения в блоки `FilePart[]` Vercel AI SDK.
+
+## Пример использования
+
+```typescript
+import { AiConfig, AiImages } from '@dxtmisha/ai'
+
+const config = new AiConfig({
+  compress: { maxSize: 1024, mime: 'image/webp' }
+})
+const images = new AiImages(config)
+
+images
+  .add({ mime: 'image/png', base64: 'iVBORw0KGgo...' })
+  .add({ mime: 'image/jpeg', url: 'https://example.com/photo.jpg' })
+
+await images.compress()
+const parts = images.toParts()
+```
+
+## Типы
+
+### AiImageItem
+- `mime: string` — MIME-тип изображения (например, `'image/png'`, `'image/jpeg'`, `'image/webp'`).
+- `filename?: string` — Опциональное имя файла изображения (сохраняется при сжатии в `compress()` и `compressItem()`).
+- `base64?: string` — Base64-строка изображения или `data:` URL.
+- `url?: string` — Строка URL изображения.
+
+### AiImageCompressOptions
+- `maxSize?: number` — Максимальная ширина или высота в пикселях (по умолчанию `AI_IMAGE_COMPRESS_MAX_SIZE = 1280`).
+- `mime?: string` — Целевой MIME-тип результата (например, `'image/jpeg'`, `'image/webp'`).

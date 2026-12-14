@@ -1,0 +1,106 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiConfig - Trình quản lý cấu hình client'/>
+
+# Lớp AiConfig
+
+Lớp `AiConfig` quản lý cấu hình thời gian chạy cho client `@dxtmisha/ai` (`provider`, `key`, `model`, `baseURL`, `headers`, `id`, nén hình ảnh, giới hạn thử lại, ghi nhật ký và các tùy chọn gọi Vercel AI SDK). Lớp cô lập trạng thái nội bộ thông qua sao chép nông và thông báo cho các trình quản lý phụ thuộc (như `AiModel`) qua `onInvalidate` mỗi khi thiết lập thay đổi.
+
+## Các tính năng chính
+
+- **Cô lập bản sao cấu hình** — sao chép các đối tượng đầu vào và đầu ra (`headers`, `compress`, `options`, bao gồm `stopSequences` và các khóa cấp cao nhất của `providerOptions`) để các thay đổi bên ngoài không làm biến đổi âm thầm trạng thái nội bộ.
+- **Hủy bộ nhớ đệm theo mức độ** — gọi `onInvalidate(true)` khi thay đổi thông số kết nối (`provider`, `key`, `baseURL`, `headers`, `id`, `options`, `set`) và `onInvalidate(false)` cho các cập nhật nhẹ (`model`, `compress`, `maxRetries`, `timeoutMs`, `shouldRetry`, `logger`).
+- **Giá trị mặc định số học & ghi nhật ký an toàn** — chuẩn hóa `maxRetries` và `timeoutMs` trước các giá trị âm, thập phân, `NaN`, `Infinity` và định dạng chuỗi `getDetails()` an toàn mà không làm lộ `key` hay `headers`.
+- **Gọi nối tiếp & xóa giá trị** — mọi setter đều trả về `this`, và các trường kết nối tùy chọn có thể được xóa bằng cách gọi setter không có tham số.
+
+## Hàm khởi tạo
+
+```typescript
+new AiConfig(
+  config?: AiConfigOptions,
+  onInvalidate?: (resetClient?: boolean) => void
+)
+```
+
+**Tham số:**
+- `config: AiConfigOptions = {}` — các tùy chọn cấu hình ban đầu cho AI client.
+- `onInvalidate?: (resetClient?: boolean) => void` — hàm callback tùy chọn được gọi sau khi cập nhật (`true` yêu cầu khởi tạo lại provider client; `false` cho phép tái sử dụng).
+
+## Các phương thức
+
+### Kiểm tra trạng thái
+- `isCompress(): boolean` — Trả về `true` khi tính năng nén hình ảnh đang được bật (`compress` khác `undefined` và `false`).
+- `isLogger(): boolean` — Trả về `true` khi ghi nhật ký chẩn đoán đang được bật (`logger !== false`).
+
+### Đọc cấu hình
+- `get(): AiConfigOptions` — Trả về bản sao nông độc lập của đối tượng cấu hình hiện tại kèm bản sao của `options`.
+- `getBaseURL(): string | undefined` — Trả về URL gốc tùy chỉnh của nhà cung cấp nếu đã cấu hình.
+- `getCompress(): AiImageCompressOptions` — Trả về bản sao nông của tùy chọn nén hình ảnh, hoặc `{}` khi bị tắt hoặc đặt dạng boolean.
+- `getDetails(): string` — Trả về chuỗi `options` đã định dạng (ví dụ: `' (temperature: 0.3)'`) cho ghi nhật ký chẩn đoán, bỏ qua các mục `undefined` và xử lý an toàn các giá trị không thể tuần tự hóa.
+- `getHeaders(): Record<string, string> | undefined` — Trả về bản sao nông của các HTTP header tùy chỉnh nếu đã cấu hình.
+- `getId(): string | undefined` — Trả về mã định danh bộ nhớ đệm nhà cung cấp duy nhất nếu đã đặt.
+- `getKey(): string | undefined` — Trả về khóa API của nhà cung cấp nếu đã cấu hình.
+- `getLogger(): AiLoggerOption` — Trả về thiết lập logger hiện hành (`true`, `false` hoặc hàm xử lý tùy chỉnh; mặc định `true`).
+- `getMaxRetries(): number` — Trả về số lần thử lại nguyên không âm đã chuẩn hóa (`0` cho giá trị âm, `NaN`, `Infinity` hoặc chưa thiết lập).
+- `getModel(): string | undefined` — Trả về mã định danh mô hình nếu đã cấu hình.
+- `getOptions(): AiCallOptions` — Trả về bản sao nông của các tùy chọn gọi và `providerOptions` bổ sung cho Vercel AI SDK.
+- `getProvider(): string | undefined` — Trả về tên nhà cung cấp đã đăng ký trong `AiProviders` nếu đã đặt.
+- `getShouldRetry(): AiShouldRetry | undefined` — Trả về hàm kiểm tra thử lại tùy chỉnh nếu đã cấu hình.
+- `getTimeoutMs(): number | undefined` — Trả về thời gian chờ yêu cầu nguyên dương đã chuẩn hóa theo mili-giây, hoặc `undefined` nếu chưa đặt hoặc không dương.
+
+### Cập nhật cấu hình
+- `set(config?: AiConfigOptions): this` — Thay thế toàn bộ cấu hình (mặc định `{}`) và kích hoạt `onInvalidate(true)`.
+- `setBaseURL(baseURL?: string): this` — Đặt hoặc xóa URL gốc tùy chỉnh của nhà cung cấp và kích hoạt `onInvalidate(true)`.
+- `setCompress(compress?: AiImageCompressOptions | boolean): this` — Bật (mặc định `true`), cấu hình hoặc tắt (`false`) nén hình ảnh và kích hoạt `onInvalidate(false)`.
+- `setHeaders(headers?: Record<string, string>): this` — Đặt hoặc xóa các HTTP header tùy chỉnh (có sao chép) và kích hoạt `onInvalidate(true)`.
+- `setId(id?: string): this` — Đặt hoặc xóa mã định danh bộ nhớ đệm nhà cung cấp duy nhất và kích hoạt `onInvalidate(true)`.
+- `setKey(key?: string): this` — Đặt hoặc xóa khóa API của nhà cung cấp và kích hoạt `onInvalidate(true)`.
+- `setLogger(logger?: AiLoggerOption): this` — Bật (mặc định `true`), tắt (`false`) hoặc thay thế hàm xử lý ghi nhật ký và kích hoạt `onInvalidate(false)`.
+- `setMaxRetries(maxRetries?: number): this` — Đặt hoặc đặt lại (mặc định `0`) số lần thử lại tối đa khi tạo nội dung thất bại và kích hoạt `onInvalidate(false)`.
+- `setModel(model?: string): this` — Đặt hoặc xóa mã định danh mô hình mục tiêu và kích hoạt `onInvalidate(false)`.
+- `setOptions(options?: AiCallOptions): this` — Thay thế các tùy chọn tạo nội dung và nhà cung cấp bổ sung (mặc định `{}`) và kích hoạt `onInvalidate(true)`.
+- `setProvider(provider?: string): this` — Đặt hoặc xóa tên nhà cung cấp đang hoạt động và kích hoạt `onInvalidate(true)`.
+- `setShouldRetry(shouldRetry?: AiShouldRetry): this` — Đặt hoặc xóa hàm kiểm tra thử lại tùy chỉnh mà không đặt lại client và kích hoạt `onInvalidate(false)`.
+- `setTimeoutMs(timeoutMs?: number): this` — Đặt hoặc xóa thời gian chờ yêu cầu theo mili-giây mà không đặt lại client và kích hoạt `onInvalidate(false)`.
+
+## Ví dụ sử dụng
+
+```typescript
+import { AiConfig } from '@dxtmisha/ai'
+
+const config = new AiConfig(
+  {
+    provider: 'openai',
+    key: process.env.OPENAI_API_KEY,
+    model: 'gpt-4o',
+    maxRetries: 2,
+    options: { temperature: 0.3 }
+  },
+  (resetClient) => {
+    console.log('Cấu hình đã cập nhật, đặt lại client:', resetClient)
+  }
+)
+
+config
+  .setModel('gpt-4.1')
+  .setCompress({ maxSize: 1280, mime: 'image/webp' })
+
+console.log(config.getModel())   // 'gpt-4.1'
+console.log(config.getDetails()) // ' (temperature: 0.3)'
+```
+
+## Kiểu dữ liệu
+
+### AiConfigOptions
+- `id?: string` — Mã định danh duy nhất tùy chọn để lưu bộ nhớ đệm thực thể nhà cung cấp trong `AiProviders`.
+- `provider?: string` — Tên nhà cung cấp đã đăng ký trong `AiProviders`.
+- `key?: string` — Khóa API của nhà cung cấp.
+- `model?: string` — Mã định danh mô hình mục tiêu.
+- `baseURL?: string` — URL gốc API tùy chỉnh của nhà cung cấp.
+- `headers?: Record<string, string>` — Các HTTP header tùy chỉnh cho yêu cầu tới nhà cung cấp.
+- `compress?: AiImageCompressOptions | boolean` — Tùy chọn hoặc công tắc nén hình ảnh (`true` cho mặc định, `false` để tắt).
+- `maxRetries?: number` — Số lần thử lại tối đa khi tạo nội dung thất bại (mặc định `0`).
+- `timeoutMs?: number` — Thời gian chờ yêu cầu tùy chọn theo mili-giây.
+- `shouldRetry?: AiShouldRetry` — Hàm kiểm tra tùy chọn xác định có nên thử lại sau khi thất bại hay không.
+- `logger?: AiLoggerOption` — Công tắc logger (`true` / `false`) hoặc hàm xử lý tùy chỉnh (mặc định `true`).
+- `options?: AiCallOptions` — Các tùy chọn bổ sung của Vercel AI SDK và `providerOptions`.

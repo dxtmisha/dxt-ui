@@ -1,0 +1,99 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiMessages - Менеджер истории диалога'/>
+
+# Класс AiMessages
+
+Класс `AiMessages` управляет историей многоходового диалога (`ModelMessage[]` в паре с сериализуемыми метаданными `AiMessageEntry`) для чат-сессий `@dxtmisha/ai`. Поддерживает защитное клонирование, вспомогательные методы ролей, поиск последнего хода пользователя, откат и ветвление диалога, JSON-сериализацию, а также ограничение истории через `maxMessages` и `trimToUserStart`.
+
+## Ключевые особенности
+
+- **Защитное клонирование** — клонирует входящие и исходящие объекты `ModelMessage` и массивы частей содержимого, исключая внешние мутации истории.
+- **Учёт метаданных** — хранит `id`, `createdAt`, `usage` и `model` для каждой записи через `AiMessageEntry` и `AiMessageMeta`.
+- **Скользящее окно истории** — применяет лимит `maxMessages` (положительные целые числа), удаляет сиротские начальные сообщения `'tool'` и опционально отбрасывает начальные сообщения не от `'user'` при включённом `trimToUserStart`.
+- **Откат и сериализация** — предоставляет `removeLast()`, `updateAt()`, `truncateFrom()`, `toJSON()` и `fromJSON()` для сохранения и восстановления сессий.
+
+## Конструктор
+
+```typescript
+new AiMessages(
+  messages?: ModelMessage[],
+  maxMessages?: number,
+  trimToUserStart?: boolean
+)
+```
+
+**Параметры:**
+- `messages: ModelMessage[] = []` — начальный список сообщений диалога.
+- `maxMessages?: number` — опциональный лимит количества сообщений (только положительные целые числа).
+- `trimToUserStart: boolean = false` — удалять ли начальные сообщения не от `'user'` при обрезке.
+
+## Методы
+
+### Проверки состояния
+- `isEmpty(): boolean` — Возвращает `true`, если история диалога пуста.
+- `isTrimToUserStart(): boolean` — Возвращает `true`, если при обрезке удаляются начальные сообщения не от `'user'`.
+
+### Чтение истории
+- `get(): ModelMessage[]` — Возвращает защитную копию всех сохранённых сообщений `ModelMessage`.
+- `getEntries(): AiMessageEntry[]` — Возвращает защитные копии всех записей `AiMessageEntry` с метаданными.
+- `getEntry(index: number): AiMessageEntry | undefined` — Возвращает копию записи по индексу `index` или `undefined`, если индекс вне диапазона.
+- `getLast(): ModelMessage | undefined` — Возвращает копию последнего сообщения или `undefined`, если история пуста.
+- `getLastUserIndex(): number` — Возвращает индекс последнего сообщения с ролью `'user'` или `-1`, если его нет.
+- `getLength(): number` — Возвращает текущее количество сохранённых сообщений.
+- `getMaxMessages(): number | undefined` — Возвращает настроенный лимит `maxMessages`, если он задан.
+
+### Обновление и добавление
+- `set(messages?: ModelMessage[]): this` — Заменяет всю историю копиями `messages` (по умолчанию `[]`) и выполняет обрезку.
+- `setEntries(entries?: AiMessageEntry[]): this` — Заменяет всю историю копиями записей `AiMessageEntry` (по умолчанию `[]`) и выполняет обрезку.
+- `setMaxMessages(maxMessages?: number): this` — Устанавливает или снимает лимит `maxMessages` и немедленно обрезает историю.
+- `setTrimToUserStart(trimToUserStart: boolean): this` — Включает или отключает удаление начальных не-пользовательских сообщений и обрезает историю.
+- `add(message: ModelMessage, meta?: AiMessageMeta): this` — Добавляет сообщение с опциональными метаданными и применяет обрезку.
+- `addAssistant(content: string, meta?: AiMessageMeta): this` — Добавляет текстовое сообщение ассистента (`'assistant'`) с опциональными метаданными.
+- `addList(messages: ModelMessage[], meta?: AiMessageMeta): this` — Добавляет список сообщений (применяя `meta` к последнему сообщению) и обрезает историю.
+- `addUser(content: string | Array<FilePart | TextPart>, meta?: AiMessageMeta): this` — Добавляет текстовое или мультимодальное сообщение пользователя (`'user'`).
+
+### Откат и сериализация
+- `removeLast(): ModelMessage | undefined` — Удаляет и возвращает копию последнего сообщения или `undefined`, если история пуста.
+- `updateAt(index: number, message: ModelMessage, meta?: AiMessageMeta): boolean` — Заменяет сообщение по индексу `index`, сохраняя `id` и `createdAt`, если они не переопределены в `meta`.
+- `reset(): this` — Очищает все сохранённые сообщения диалога.
+- `truncateFrom(index: number): this` — Удаляет все сообщения начиная с индекса `index` (включительно).
+- `toJSON(): AiMessagesSnapshot` — Экспортирует записи истории и параметры обрезки в JSON-сериализуемый снимок.
+- `fromJSON(snapshot: AiMessagesSnapshot): this` — Восстанавливает записи истории и параметры обрезки из сериализованного снимка `AiMessagesSnapshot`.
+
+## Пример использования
+
+```typescript
+import { AiMessages } from '@dxtmisha/ai'
+
+const history = new AiMessages([], 10, true)
+
+history
+  .addUser('Кратко опиши строгий режим TypeScript.')
+  .addAssistant('Строгий режим включает усиленные проверки типов.', { model: 'gpt-4.1' })
+
+const snapshot = history.toJSON()
+const restored = new AiMessages().fromJSON(snapshot)
+
+console.log(restored.getLength()) // 2
+```
+
+## Типы
+
+### AiMessageMeta
+- `id?: string` — Опциональный уникальный идентификатор сообщения (генерируется автоматически, если не указан).
+- `createdAt?: number` — Опциональная метка времени создания в миллисекундах (по умолчанию `Date.now()`).
+- `usage?: LanguageModelUsage` — Опциональный расход токенов для данного сообщения.
+- `model?: string` — Опциональный идентификатор модели, создавшей сообщение.
+
+### AiMessageEntry
+- `id: string` — Уникальный идентификатор сообщения.
+- `createdAt: number` — Метка времени создания в миллисекундах.
+- `message: ModelMessage` — Сообщение модели Vercel AI SDK.
+- `usage?: LanguageModelUsage` — Опциональный расход токенов для данного сообщения.
+- `model?: string` — Опциональный идентификатор модели, создавшей сообщение.
+
+### AiMessagesSnapshot
+- `messages: AiMessageEntry[]` — Сохранённые записи сообщений с метаданными.
+- `maxMessages?: number` — Опциональный лимит количества сообщений.
+- `trimToUserStart?: boolean` — Удалять ли начальные сообщения не от пользователя при обрезке.

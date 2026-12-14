@@ -1,0 +1,56 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiCliParser - Abstract Base CLI Output Parser'/>
+
+# AiCliParser Class
+
+The `AiCliParser` class is the **abstract base parser** converting raw JSON and NDJSON outputs emitted by CLI providers into standardized Vercel AI SDK v4 structures (`AiCliGenerateResult`, `AiCliStreamAction`, and `AiCliUsage`).
+
+## Key Features
+
+- **Unified Parser Contract** — requires concrete subclasses to implement `parseStreamLine()` for streaming NDJSON lines and `toGenerateResult()` for non-streaming `stdout` envelopes.
+- **Standardized SDK Result Builders** — provides protected helpers (`createGenerateResult()`, `toTextGenerateResult()`, `toEmptyUsage()`) guaranteeing consistent `LanguageModelV4GenerateResult` shapes.
+- **Safe Numeric Filtering** — `toFiniteNumber()` retains valid `0` counters while rejecting `NaN`, `Infinity`, and non-numeric inputs.
+- **Centralized Error Routing** — `reportStatusError()` emits structured errors through `ErrorCenter` (`group: descriptor.providerId`, `code: 'status'`) before throwing.
+
+## Constructor
+
+```typescript
+new ConcreteCliParser(descriptor: AiCliDescriptor)
+```
+
+**Parameters:**
+- `descriptor: AiCliDescriptor` — CLI provider metadata descriptor used for error messages and `ErrorCenter` grouping.
+
+## Methods
+
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — *(Abstract)* Parses a single trimmed NDJSON line into a normalized `AiCliStreamAction`, or returns `undefined` to treat the line as plain text fallback.
+- `toEmptyUsage(): AiCliUsage` — Returns a fresh empty normalized Vercel AI SDK v4 token usage object.
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — *(Abstract)* Parses raw `stdout` from non-streaming execution into `AiCliGenerateResult`.
+
+## Extending AiCliParser
+
+```typescript
+import { AiCliParser, type AiCliGenerateResult, type AiCliStreamAction } from '@dxtmisha/ai'
+
+class CustomCliParser extends AiCliParser {
+  parseStreamLine(rawLine: string): AiCliStreamAction | undefined {
+    if (rawLine.startsWith('DELTA:')) {
+      return { type: 'text-delta', delta: rawLine.slice(6) }
+    }
+    return undefined
+  }
+
+  toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult {
+    return this.toTextGenerateResult(stdoutText.trim(), displayModelId)
+  }
+}
+```
+
+## Types
+
+### AiCliStreamAction
+- `{ type: 'ignore' }` — Recognized protocol event that emits no stream output.
+- `{ type: 'metadata', id: string }` — Response metadata event with session or conversation ID.
+- `{ type: 'text-delta', delta: string }` — Incremental text chunk.
+- `{ type: 'result', response?: string, finishStatus?: string, usage?: AiCliUsage, errorMessage?: string, errorDetails?: unknown }` — Terminal execution summary or error payload.

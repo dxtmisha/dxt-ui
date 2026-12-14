@@ -1,0 +1,66 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiCliStream - Потоковый исполнитель NDJSON CLI'/>
+
+# Класс AiCliStream
+
+Класс `AiCliStream` выполняет потоковые запросы к CLI (`--output-format stream-json`), декодирует инкрементальные UTF-8 чанки `stdout` в строки NDJSON, преобразует события `AiCliStreamAction` в `ReadableStream<AiCliStreamPart>` стандарта Vercel AI SDK v4 и корректно завершает дочерние процессы при отмене или ошибке.
+
+## Ключевые особенности
+
+- **Протокол потока Vercel AI SDK v4** — формирует упорядоченную последовательность `stream-start`, `response-metadata`, `text-start`, `text-delta`, `text-end` и `finish` (с `usage` и `finishReason`).
+- **Буферизация строк и многобайтового UTF-8** — использует потоковый `TextDecoder('utf-8')` и построчный буфер, исключая повреждение строк NDJSON на границах `Buffer`-чанков.
+- **Поддержка обычного текста и фолбэк-ответа** — обрабатывает нераспознанные не-JSON строки как текстовые фрагменты и использует `result.response`, если инкрементальных дельт не было.
+- **Очистка ресурсов без утечек** — как отмена потребителем (`reader.cancel()`), так и ошибки потока (`failStream`) освобождают таймеры/слушатели, останавливают активный дочерний процесс (`SIGTERM`) и подавляют поздние события `stderr`/`error`.
+
+## Конструктор
+
+```typescript
+new AiCliStream(
+  prompt: AiCliPrompt,
+  processManager: AiCliProcess,
+  parser: AiCliParser,
+  descriptor: AiCliDescriptor
+)
+```
+
+**Параметры:**
+- `prompt: AiCliPrompt` — сериализатор prompt для CLI.
+- `processManager: AiCliProcess` — менеджер жизненного цикла дочернего процесса CLI.
+- `parser: AiCliParser` — парсер вывода конкретного CLI-провайдера.
+- `descriptor: AiCliDescriptor` — дескриптор метаданных CLI-провайдера.
+
+## Методы
+
+### `execute`
+Выполняет потоковую генерацию через CLI `--output-format stream-json` и возвращает `ReadableStream<AiCliStreamPart>` в составе `AiCliStreamResult`.
+
+**Параметры:**
+- `resolvedModelId: string` — итоговый идентификатор модели для флага `--model`.
+- `displayModelId: string` — идентификатор модели для событий `response-metadata`.
+- `callOptions: AiCliCallOptions` — опции вызова Vercel AI SDK v4 (`prompt`, `abortSignal` и др.).
+
+**Возвращает:** `Promise<AiCliStreamResult>` — объект потока `{ stream }`.
+
+```typescript
+import {
+  AI_ANTIGRAVITY_CLI_DESCRIPTOR,
+  AiAntigravityCliConfig,
+  AiAntigravityCliParser,
+  AiCliProcess,
+  AiCliPrompt,
+  AiCliStream
+} from '@dxtmisha/ai'
+
+const config = new AiAntigravityCliConfig()
+const streamer = new AiCliStream(
+  new AiCliPrompt(),
+  new AiCliProcess(config),
+  new AiAntigravityCliParser(),
+  AI_ANTIGRAVITY_CLI_DESCRIPTOR
+)
+
+const { stream } = await streamer.execute('gemini-4-hydrogen', 'gemini-4-hydrogen', {
+  prompt: [{ role: 'user', content: [{ type: 'text', text: 'Потоково опиши архитектуру' }] }]
+})
+```

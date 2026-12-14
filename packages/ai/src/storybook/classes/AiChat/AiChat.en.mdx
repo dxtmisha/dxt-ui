@@ -1,0 +1,189 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiChat - Multi-Turn Chat Client'/>
+
+# AiChat Class
+
+The `AiChat` class is the **Stateful Multi-Turn AI Chat Client** in `@dxtmisha/ai`. Extending `AiBase` with `AiMessages` conversation history management, it delivers transactional turn commits, schema-validated structured outputs, multi-step and client-side tool-calling history preservation, message editing and branching, regeneration, four concurrency policies (`'reject'`, `'abort-previous'`, `'queue'`, `'allow'`), headless UI lifecycle callbacks, partial-on-abort persistence, request cancellation (`abort()`), and lossless JSON session serialization (`toJSON()` / `fromJSON()`).
+
+## Key Features
+
+- **Transactional Multi-Turn History** — appends user and assistant turns (including tool-call and tool-result steps) to `AiMessages` and clears per-turn attachments only upon successful completion (or partial abort when `commitPartialOnAbort` is enabled).
+- **Regeneration & Branch Editing** — `regenerate*()` and `editMessage*()` atomically rewrite or replace history from a target turn without corrupting existing messages if the request fails or is cancelled.
+- **Configurable Concurrency Control** — supports `'reject'` (default), `'abort-previous'`, `'queue'` (FIFO execution), and `'allow'` for overlapping chat actions.
+- **Framework-Agnostic Lifecycle Hooks & Serialization** — notifies `AiChatCallbacks` (`onMessagesChange`, `onStatusChange`, `onToolCall`, `onToolResult`, `onFinish`, `onError`) and serializes complete chat sessions via `toJSON()` and `fromJSON()`.
+
+## Constructor
+
+```typescript
+new AiChat(config?: AiChatConfigOptions)
+```
+
+**Parameters:**
+- `config: AiChatConfigOptions = {}` — Initial client, tool, history (`messages`, `maxMessages`, `trimToUserStart`), `concurrency`, `commitPartialOnAbort`, and `callbacks` options.
+
+## Methods
+
+### State & Manager Accessors
+- `isCommitPartialOnAbort(): boolean` — Returns `true` when partial streamed text is committed to history on abort.
+- `isGenerating(): boolean` — Returns `true` when at least one chat generation or stream is currently active.
+- `getCallbacks(): AiChatCallbacks` — Returns a shallow copy of registered lifecycle callbacks.
+- `getConcurrency(): AiChatConcurrency` — Returns the active concurrency policy (`'reject'`, `'abort-previous'`, `'queue'`, or `'allow'`).
+- `getConfig(): AiConfig` — Returns the inherited `AiConfig` configuration manager.
+- `getContents(): AiContents` — Lazily creates and returns the `AiContents` static text manager.
+- `getFiles(): AiFiles` — Lazily creates and returns the `AiFiles` file attachments manager.
+- `getImages(): AiImages` — Lazily creates and returns the `AiImages` image attachments manager.
+- `getLastResult(): AiGenerateResult<unknown> | undefined` — Returns a defensive copy of the most recent generation or stream result.
+- `getLogger(): AiLogger` — Lazily creates and returns the `AiLogger` diagnostic logger.
+- `getMessages(): AiMessages` — Lazily creates and returns the `AiMessages` conversation history manager.
+- `getModel(): AiModel` — Lazily creates and returns the `AiModel` language model manager.
+- `getPrompt(): AiPrompt` — Lazily creates and returns the `AiPrompt` system prompt manager.
+- `getRunner(): AiRunner` — Lazily creates and returns the `AiRunner` execution engine.
+- `getStatus(): AiChatStatus` — Returns the current chat lifecycle status (`'idle'`, `'loading'`, `'streaming'`, or `'error'`).
+- `getTools(): AiTools` — Lazily creates and returns the `AiTools` tool manager.
+- `getTotalUsage(): AiTotalUsage` — Returns cumulative token usage statistics across completed requests.
+
+### Configuration, Lifecycle & Session Serialization
+- `setCallbacks(callbacks?: AiChatCallbacks): this` — Replaces registered lifecycle callbacks.
+- `setCommitPartialOnAbort(commitPartialOnAbort: boolean): this` — Enables or disables committing partial streamed text when aborted.
+- `setConcurrency(concurrency: AiChatConcurrency): this` — Updates the concurrency policy for overlapping requests.
+- `reset(): this` — Clears system prompt, per-turn attachments, and conversation message history.
+- `resetMessages(): this` — Clears only conversation message history while preserving system prompt, tools, and configuration.
+- `resetTotalUsage(): this` — Resets cumulative token usage statistics to zero.
+- `abort(reason?: unknown): this` — Cancels all currently active `send*()`, `regenerate*()`, and `editMessage*()` requests.
+- `toJSON(): AiChatSnapshot` — Exports system prompt, message entries with metadata, history limits, and cumulative token usage as a JSON-serializable snapshot.
+- `fromJSON(snapshot: AiChatSnapshot): this` — Restores session history, system prompt, and cumulative token usage (clearing stale prompt/usage when omitted in `snapshot`).
+
+### Sending Messages
+
+#### `send`
+Sends a user message, commits the user/assistant turn to `AiMessages` on success, clears per-turn attachments, and returns the assistant reply string.
+
+**Parameters:**
+- `contents: string = ''` — Dynamic user message text (optional when attachments/contents are queued).
+- `exitOnError: boolean = false` — Whether to terminate the process on unrecoverable failure.
+- `abortSignal?: AbortSignal` — Optional external abort signal.
+
+**Returns:** `Promise<string>` — Assistant response text (or `''` on failure/abort).
+
+```typescript
+const answer = await chat.send('Explain TypeScript conditional types.')
+```
+
+#### `sendResult`
+Sends a user message and returns the full `AiGenerateResult` (`status`, `text`, `usage`, `finishReason`, tool steps, and `error`), committing the turn on success.
+
+**Parameters:**
+- `contents: string = ''` — Dynamic user message text.
+- `exitOnError: boolean = false` — Whether to terminate the process on unrecoverable failure.
+- `abortSignal?: AbortSignal` — Optional external abort signal.
+
+**Returns:** `Promise<AiGenerateResult>` — Full structured generation result.
+
+```typescript
+const turn = await chat.sendResult('Check inventory for SKU-10.')
+```
+
+#### `sendObject`
+Sends a user message, generates a schema-validated JSON object via `Output.object()`, commits the turn on success, and returns the parsed object.
+
+**Parameters:**
+- `schema: AiObjectSchema<TOutput>` — Target validation schema (Zod, Standard Schema, AI SDK `Schema`, `JSONSchema7`, or `AiSchemaOptions`).
+- `contents: string = ''` — Dynamic user message text.
+- `exitOnError: boolean = false` — Whether to terminate the process on unrecoverable failure.
+- `abortSignal?: AbortSignal` — Optional external abort signal.
+
+**Returns:** `Promise<TOutput | undefined>` — Parsed object matching `schema`, or `undefined` on error/abort.
+
+```typescript
+const summary = await chat.sendObject<{ action: string }>(
+  {
+    type: 'object',
+    properties: { action: { type: 'string' } },
+    required: ['action']
+  },
+  'Recommend next step.'
+)
+```
+
+#### `sendObjectResult`
+Sends a user message, generates a schema-validated JSON object, commits the turn on success, and returns the full `AiGenerateResult<TOutput>`.
+
+**Parameters:**
+- `schema: AiObjectSchema<TOutput>` — Target validation schema or schema options.
+- `contents: string = ''` — Dynamic user message text.
+- `exitOnError: boolean = false` — Whether to terminate the process on unrecoverable failure.
+- `abortSignal?: AbortSignal` — Optional external abort signal.
+
+**Returns:** `Promise<AiGenerateResult<TOutput>>` — Full structured generation result including `output` and `usage`.
+
+```typescript
+const result = await chat.sendObjectResult<{ approved: boolean }>(
+  {
+    type: 'object',
+    properties: { approved: { type: 'boolean' } },
+    required: ['approved']
+  },
+  'Approve deployment?'
+)
+```
+
+#### `sendStream`
+Streams assistant response chunks incrementally and commits the completed turn once the stream finishes without errors.
+
+**Parameters:**
+- `contents: string = ''` — Dynamic user message text.
+- `abortSignal?: AbortSignal` — Optional external abort signal.
+
+**Returns:** `AsyncGenerator<string>` — Async generator yielding non-empty text chunks.
+
+```typescript
+for await (const chunk of chat.sendStream('Write a haiku.')) {
+  process.stdout.write(chunk)
+}
+```
+
+#### `sendFullStream`
+Streams typed `AiStreamEvent` objects (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`), dispatches tool callbacks, and commits the turn upon completion.
+
+**Parameters:**
+- `contents: string = ''` — Dynamic user message text.
+- `abortSignal?: AbortSignal` — Optional external abort signal.
+
+**Returns:** `AsyncGenerator<AiStreamEvent>` — Async generator yielding typed stream events.
+
+```typescript
+for await (const event of chat.sendFullStream('Analyze order #7.')) {
+  if (event.type === 'text') {
+    process.stdout.write(event.text)
+  }
+}
+```
+
+### Regeneration & Message Editing
+- `regenerate(exitOnError?: boolean, abortSignal?: AbortSignal): Promise<string>` — Regenerates the assistant reply for the most recent `'user'` message and returns the text response.
+- `regenerateResult(exitOnError?: boolean, abortSignal?: AbortSignal): Promise<AiGenerateResult>` — Regenerates the assistant reply for the most recent `'user'` message and returns the full `AiGenerateResult`.
+- `regenerateStream(abortSignal?: AbortSignal): AsyncGenerator<string>` — Streams a regenerated text response for the most recent `'user'` message.
+- `regenerateFullStream(abortSignal?: AbortSignal): AsyncGenerator<AiStreamEvent>` — Streams typed `AiStreamEvent` objects while regenerating the last assistant reply.
+- `editMessage(index: number, contents: string, exitOnError?: boolean, abortSignal?: AbortSignal): Promise<string>` — Updates the `'user'` message at `index`, truncates subsequent turns on success, and returns the new assistant reply.
+- `editMessageResult(index: number, contents: string, exitOnError?: boolean, abortSignal?: AbortSignal): Promise<AiGenerateResult>` — Updates the `'user'` message at `index` and returns the full `AiGenerateResult`.
+- `editMessageStream(index: number, contents: string, abortSignal?: AbortSignal): AsyncGenerator<string>` — Streams a new assistant response after editing the `'user'` message at `index`.
+
+## Types
+
+### AiChatConfigOptions
+- `...AiBaseConfigOptions` — All `AiConfig` and initial `AiTools` options.
+- `messages?: ModelMessage[]` — Initial conversation history.
+- `maxMessages?: number` — Optional sliding-window message limit.
+- `trimToUserStart?: boolean` — Whether trimming drops leading non-`'user'` turns.
+- `concurrency?: AiChatConcurrency` — Policy for overlapping requests (`'reject'`, `'abort-previous'`, `'queue'`, `'allow'`).
+- `commitPartialOnAbort?: boolean` — Whether partial streamed text is saved on abort (defaults to `false`).
+- `callbacks?: AiChatCallbacks` — Optional lifecycle callbacks (`onMessagesChange`, `onStatusChange`, `onToolCall`, `onToolResult`, `onFinish`, `onError`).
+
+### AiChatSnapshot
+- `version: 1` — Snapshot schema version.
+- `system?: string` — Optional system prompt text.
+- `messages: AiMessageEntry[]` — Stored message entries with `id`, `createdAt`, `usage`, and `model` metadata.
+- `maxMessages?: number` — Optional sliding-window message limit.
+- `trimToUserStart?: boolean` — Optional user-start trimming flag.
+- `totalUsage?: AiTotalUsage` — Optional cumulative session token usage.

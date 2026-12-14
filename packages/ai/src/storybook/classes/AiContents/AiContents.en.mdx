@@ -1,0 +1,44 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiContents - Text Contents Manager'/>
+
+# AiContents Class
+
+The `AiContents` class manages accumulated text context blocks for `@dxtmisha/ai` requests (`add`, `get`, `reset`) and converts them into Vercel AI SDK `TextPart[]` arrays for multimodal user messages.
+
+## Key Features
+
+- **Defensive Immutability** — `get()` returns a shallow copy of the internal array so external mutations never affect accumulated state.
+- **Vercel AI SDK Integration** — `toParts()` maps each accumulated string into a `{ type: 'text', text }` `TextPart` object.
+- **Fluent Chaining** — `add()` and `reset()` return `this` for concise sequential calls.
+- **SSR Isomorphic** — lightweight in-memory manager with zero browser dependencies or global state.
+
+## Methods
+
+- `get(): string[]` — Returns a shallow copy of the accumulated text contents.
+- `add(content: string): this` — Appends a text content string to the accumulated list and returns the current instance.
+- `reset(): this` — Clears all accumulated text contents and returns the current instance.
+- `toParts(): TextPart[]` — Converts all accumulated strings into Vercel AI SDK `TextPart[]` blocks (`{ type: 'text', text }`).
+
+## Usage Example
+
+```typescript
+import { AiContents } from '@dxtmisha/ai'
+
+const contents = new AiContents()
+
+contents
+  .add('Project guidelines: use strict TypeScript.')
+  .add('Target framework: Vue 3.')
+
+console.log(contents.get())
+// ['Project guidelines: use strict TypeScript.', 'Target framework: Vue 3.']
+
+console.log(contents.toParts())
+// [
+//   { type: 'text', text: 'Project guidelines: use strict TypeScript.' },
+//   { type: 'text', text: 'Target framework: Vue 3.' }
+// ]
+
+contents.reset()
+```

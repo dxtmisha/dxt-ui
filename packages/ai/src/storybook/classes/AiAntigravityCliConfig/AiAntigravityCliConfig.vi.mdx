@@ -1,0 +1,70 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiAntigravityCliConfig - Trình quản lý cấu hình Antigravity CLI'/>
+
+# Lớp AiAntigravityCliConfig
+
+Lớp `AiAntigravityCliConfig` kế thừa `AiCliConfig` để quản lý các thiết lập thực thi cho tiến trình con Google Antigravity CLI (`agy`) gồm `command`, `cwd`, `args`, `env` và `timeoutMs` trích xuất từ `providerOptions.antigravity`, đồng thời tạo mảng đối số CLI an toàn (`toArgs`).
+
+## Các tính năng chính
+
+- **Gắn sẵn bộ mô tả Antigravity** — sử dụng `AI_ANTIGRAVITY_CLI_DESCRIPTOR` (`providerId: 'antigravity-cli'`, `optionsKey: 'antigravity'`, `defaultCommand: 'agy'`).
+- **Chuẩn hóa tùy chọn an toàn** — chuẩn hóa `command` (mặc định `'agy'`), `cwd` đã cắt khoảng trắng, mảng chuỗi `args`, `env` gộp với `process.env` (lọc khóa prototype) và `timeoutMs` dương hữu hạn.
+- **Tính bất biến phòng vệ** — `getArgs()`, `getDescriptor()` và `getEnv()` trả về bản sao nông để mọi thay đổi bên ngoài không ảnh hưởng trạng thái nội bộ.
+- **Mảng đối số chống chèn lệnh** — `toArgs()` tạo mảng `string[]` tường minh (`--output-format`, tùy chọn `--model`, `args` bổ sung, `-p`) cho `spawn()` không qua shell.
+
+## Hàm khởi tạo
+
+```typescript
+new AiAntigravityCliConfig(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Tham số:**
+- `providerOptions?: AiCallOptions['providerOptions']` — tùy chọn nhà cung cấp Vercel AI SDK chứa khối cấu hình `antigravity`.
+
+## Các phương thức
+
+### Đọc cấu hình
+- `getArgs(): string[] | undefined` — Trả về bản sao nông của các đối số CLI bổ sung nếu có.
+- `getCommand(): string` — Trả về lệnh hoặc đường dẫn thực thi `agy` (mặc định `'agy'`).
+- `getCwd(): string | undefined` — Trả về thư mục làm việc đã chuẩn hóa của tiến trình CLI nếu đã đặt.
+- `getDescriptor(): AiCliDescriptor` — Trả về bản sao nông của `AI_ANTIGRAVITY_CLI_DESCRIPTOR`.
+- `getEnv(): NodeJS.ProcessEnv | undefined` — Trả về bản sao nông của biến môi trường tiến trình con nếu đã cấu hình.
+- `getTimeoutMs(): number | undefined` — Trả về thời gian chờ thực thi dương hữu hạn (mili giây) nếu đã đặt.
+
+### Cập nhật cấu hình
+- `set(providerOptions?: AiCallOptions['providerOptions']): this` — Trích xuất và áp dụng cấu hình từ `providerOptions.antigravity`.
+- `setArgs(args?: unknown): this` — Đặt danh sách đối số CLI bổ sung (lọc bỏ phần tử không phải chuỗi) hoặc xóa.
+- `setCommand(command?: unknown): this` — Đặt lệnh thực thi CLI (quay về `'agy'` nếu rỗng hoặc không hợp lệ).
+- `setCwd(cwd?: unknown): this` — Đặt đường dẫn thư mục làm việc (cắt khoảng trắng và xóa nếu rỗng).
+- `setEnv(env?: unknown): this` — Gộp các biến môi trường chuỗi an toàn với `process.env` hoặc xóa.
+- `setTimeoutMs(timeoutMs?: unknown): this` — Đặt thời gian chờ thực thi dương hữu hạn (ms) hoặc xóa giá trị không hợp lệ.
+- `reset(): this` — Đặt lại toàn bộ thuộc tính cấu hình CLI về mặc định.
+
+### Tạo mảng đối số
+
+#### `toArgs`
+Tạo mảng đối số dòng lệnh đầy đủ để gọi `agy`.
+
+**Tham số:**
+- `outputFormat: AiCliOutputFormat` — định dạng đầu ra CLI (`'json'` hoặc `'stream-json'`).
+- `modelId: string` — mã định danh mô hình mục tiêu (bỏ qua `--model` khi rỗng).
+- `promptText: string` — chuỗi prompt đã tuần tự hóa truyền sau cờ `-p`.
+
+**Trả về:** `string[]` — mảng đối số CLI theo đúng thứ tự.
+
+```typescript
+import { AiAntigravityCliConfig } from '@dxtmisha/ai'
+
+const config = new AiAntigravityCliConfig({
+  antigravity: {
+    command: '/usr/local/bin/agy',
+    cwd: '/workspace/project',
+    args: ['--no-color'],
+    timeoutMs: 30000
+  }
+})
+
+const argv = config.toArgs('json', 'gemini-4-hydrogen', 'Giải thích kiến trúc')
+// ['--output-format', 'json', '--model', 'gemini-4-hydrogen', '--no-color', '-p', 'Giải thích kiến trúc']
+```

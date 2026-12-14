@@ -1,0 +1,58 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiLogger - Диагностический логгер'/>
+
+# Класс AiLogger
+
+Класс `AiLogger` управляет диагностическим логированием (`error`, `log`) в `@dxtmisha/ai` на основе актуальной настройки `logger` из `AiConfig`. Он добавляет префикс `[Ai]` и отправляет сообщения в `console`, пользовательский обработчик `AiLoggerHandler` либо отключает вывод.
+
+## Ключевые особенности
+
+- **Динамическая связь с конфигурацией** — читает `config.getLogger()` при каждом вызове, поэтому переключение `logger` в рантайме применяется немедленно.
+- **Подключаемый обработчик вывода** — поддерживает `true` (`console.log` / `console.error` по умолчанию), `false` (отключено) или пользовательский обработчик `(level, message, ...args) => void`.
+- **Единый префикс** — автоматически добавляет `[Ai]` ко всем диагностическим сообщениям и передаёт дополнительные аргументы без изменений.
+- **SSR-изоморфность** — без браузерных зависимостей, слушателей и глобального состояния.
+
+## Конструктор
+
+```typescript
+new AiLogger(config: AiConfig)
+```
+
+**Параметры:**
+- `config: AiConfig` — менеджер конфигурации AI-клиента, предоставляющий активную настройку `logger`.
+
+## Методы
+
+- `error(message: string, ...args: unknown[]): void` — Записывает сообщение об ошибке (уровень `'error'`), если логирование включено.
+- `log(message: string, ...args: unknown[]): void` — Записывает информационное сообщение (уровень `'log'`), если логирование включено.
+
+## Пример использования
+
+```typescript
+import { AiConfig, AiLogger } from '@dxtmisha/ai'
+
+const config = new AiConfig({
+  logger: (level, message, ...args) => {
+    console[level](`[Custom:${level}] ${message}`, ...args)
+  }
+})
+
+const logger = new AiLogger(config)
+logger.log('Клиент инициализирован')
+logger.error('Ошибка запроса', { status: 500 })
+
+config.setLogger(false)
+logger.log('Это сообщение будет подавлено')
+```
+
+## Типы
+
+### AiLogLevel
+- `'log' | 'error'` — Поддерживаемые уровни диагностического логирования.
+
+### AiLoggerHandler
+- `(level: AiLogLevel, message: string, ...args: unknown[]) => void` — Сигнатура пользовательского обработчика логов.
+
+### AiLoggerOption
+- `boolean | AiLoggerHandler` — Включает вывод в консоль (`true`), отключает логирование (`false`) или задаёт пользовательский обработчик.

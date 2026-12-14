@@ -1,0 +1,39 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/toAiFileParts - Chuyển đổi tệp sang FilePart[]'/>
+
+# `toAiFileParts`
+
+Chuyển đổi danh sách chỉ đọc các mục `AiFileItem` (tệp hoặc hình ảnh xác định bằng `url` hoặc `base64`) thành mảng khối `FilePart[]` của Vercel AI SDK dùng cho tin nhắn người dùng đa phương thức.
+
+## Cách thức hoạt động
+
+- Trả về `[]` ngay lập tức khi danh sách đầu vào rỗng.
+- Khi có `url`, cắt khoảng trắng thừa và phân tích thành đối tượng `URL`. Nếu URL không hợp lệ, ghi nhận lỗi qua `ErrorCenter` (`group: 'ai-files'`, `code: 'invalidUrl'`) và tự động chuyển sang `base64` (nếu có) hoặc bỏ qua mục lỗi.
+- Khi `base64` được cung cấp (`!== undefined`), tự động tách chuỗi `data:[mime];base64,<payload>` (lấy MIME nhúng hoặc dự phòng về `mime`) hoặc tạo `FilePart` với chuỗi dữ liệu thô.
+- Chỉ đính kèm `filename` khi có giá trị.
+
+**Tham số:**
+- `items: readonly AiFileItem[]` — Danh sách tệp hoặc hình ảnh cần chuyển đổi:
+  - `mime: string` — Kiểu MIME của tệp (ví dụ: `'application/pdf'`, `'image/png'`).
+  - `filename?: string` — Tên tệp tùy chọn.
+  - `base64?: string` — Nội dung tệp mã hóa base64.
+  - `url?: string` — Chuỗi URL của tệp (ưu tiên hơn `base64` khi hợp lệ).
+
+**Trả về:** `FilePart[]` — Mảng các phần tệp chuẩn hóa của Vercel AI SDK (`{ type: 'file', mediaType, data, filename? }`).
+
+## Ví dụ
+
+```typescript
+import { toAiFileParts } from '@dxtmisha/ai'
+
+const parts = toAiFileParts([
+  { mime: 'application/pdf', filename: 'spec.pdf', base64: 'JVBERi0xLjQ=' },
+  { mime: 'text/plain', url: 'https://example.com/notes.txt' }
+])
+
+// [
+//   { type: 'file', mediaType: 'application/pdf', filename: 'spec.pdf', data: 'JVBERi0xLjQ=' },
+//   { type: 'file', mediaType: 'text/plain', data: URL('https://example.com/notes.txt') }
+// ]
+```

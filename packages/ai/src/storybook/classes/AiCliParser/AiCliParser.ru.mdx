@@ -1,0 +1,56 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiCliParser - Абстрактный базовый парсер вывода CLI'/>
+
+# Класс AiCliParser
+
+Класс `AiCliParser` — это **абстрактный базовый парсер**, преобразующий сырой JSON и NDJSON вывод CLI-провайдеров в стандартизированные структуры Vercel AI SDK v4 (`AiCliGenerateResult`, `AiCliStreamAction` и `AiCliUsage`).
+
+## Ключевые особенности
+
+- **Единый контракт парсера** — обязывает подклассы реализовать `parseStreamLine()` для потоковых строк NDJSON и `toGenerateResult()` для непотокового вывода `stdout`.
+- **Стандартизированные конструкторы ответов** — предоставляет защищённые методы (`createGenerateResult()`, `toTextGenerateResult()`, `toEmptyUsage()`) для формирования корректной структуры `LanguageModelV4GenerateResult`.
+- **Безопасная фильтрация чисел** — `toFiniteNumber()` сохраняет валидное значение `0` и отбрасывает `NaN`, `Infinity` и нечисловые значения.
+- **Централизованная маршрутизация ошибок** — `reportStatusError()` регистрирует ошибки статуса в `ErrorCenter` (`group: descriptor.providerId`, `code: 'status'`) и выбрасывает исключение.
+
+## Конструктор
+
+```typescript
+new ConcreteCliParser(descriptor: AiCliDescriptor)
+```
+
+**Параметры:**
+- `descriptor: AiCliDescriptor` — дескриптор метаданных CLI-провайдера для сообщений об ошибках и группы `ErrorCenter`.
+
+## Методы
+
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — *(Абстрактный)* Парсит очищенную строку NDJSON в нормализованное действие `AiCliStreamAction` либо возвращает `undefined` для обработки как обычный текст.
+- `toEmptyUsage(): AiCliUsage` — Возвращает новый пустой нормализованный объект статистики токенов Vercel AI SDK v4.
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — *(Абстрактный)* Парсит сырой `stdout` непотокового запуска в `AiCliGenerateResult`.
+
+## Наследование от AiCliParser
+
+```typescript
+import { AiCliParser, type AiCliGenerateResult, type AiCliStreamAction } from '@dxtmisha/ai'
+
+class CustomCliParser extends AiCliParser {
+  parseStreamLine(rawLine: string): AiCliStreamAction | undefined {
+    if (rawLine.startsWith('DELTA:')) {
+      return { type: 'text-delta', delta: rawLine.slice(6) }
+    }
+    return undefined
+  }
+
+  toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult {
+    return this.toTextGenerateResult(stdoutText.trim(), displayModelId)
+  }
+}
+```
+
+## Типы
+
+### AiCliStreamAction
+- `{ type: 'ignore' }` — распознанное событие протокола без вывода в поток.
+- `{ type: 'metadata', id: string }` — событие метаданных ответа с идентификатором сессии или диалога.
+- `{ type: 'text-delta', delta: string }` — инкрементальный фрагмент текста.
+- `{ type: 'result', response?: string, finishStatus?: string, usage?: AiCliUsage, errorMessage?: string, errorDetails?: unknown }` — итоговое событие результата или ошибки.

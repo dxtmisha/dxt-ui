@@ -1,0 +1,157 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/Ai - Основной AI-клиент'/>
+
+# Класс Ai
+
+Класс `Ai` — это **основной однозапросовый AI-клиент** пакета `@dxtmisha/ai`, построенный поверх Vercel AI SDK (`generateText`, `streamText`, `Output.object`). Он спроектирован специально для одиночных stateless-запросов и лениво объединяет `AiConfig`, `AiLogger`, `AiModel`, `AiRunner`, `AiTools`, `AiImages`, `AiFiles`, `AiContents` и `AiPrompt`, поддерживая мультимодальный ввод, гарантированную генерацию JSON по схеме, многошаговый вызов инструментов (`tools`, `stopWhen`), сжатие изображений, кэширование провайдеров через `AiProviders`, экспоненциальные повторы и прозрачный доступ к статусу, ошибкам и расходу токенов.
+
+## Ключевые особенности
+
+- **Однозапросовая архитектура (Stateless Single-Shot)** — выполняет изолированный запрос без накопления истории диалога; метод `reset()` очищает буферы контекста, сохраняя инициализированную модель и инструменты.
+- **Прозрачные ошибки, статус и расход токенов** — методы `generateResult()`, `generateObjectResult()` и `getLastResult()` возвращают `{ status, completed, text, output, usage, finishReason, toolCalls, toolResults, error }` без проглатывания ошибок.
+- **Гарантированный JSON по схеме (Structured Output)** — `generateObject()` и `generateObjectResult()` возвращают строго типизированный объект по схеме Zod, Standard Schema, `Schema` AI SDK или `JSONSchema7` через `Output.object()`.
+- **Инструменты и цикл шагов (`tools`, `stopWhen`)** — управление инструментами через `getTools()` или опции конструктора с автоматическим циклом выполнения (`stepCountIs(5)` по умолчанию при активных инструментах).
+- **Повторы, потоковая генерация и сжатие** — повторяет неудачные запросы до `maxRetries` раз (`1000мс`, `× 1.6` на попытку), отдаёт поток через `generateStream()` и сжимает изображения при включённом `compress`.
+
+## Конструктор
+
+```typescript
+new Ai(config?: AiBaseConfigOptions)
+```
+
+**Параметры:**
+- `config: AiBaseConfigOptions = {}` — начальные опции конфигурации AI-клиента (`id`, `provider`, `key`, `model`, `baseURL`, `headers`, `compress`, `maxRetries`, `timeoutMs`, `shouldRetry`, `logger`, `options`, `tools`, `toolChoice`, `stopWhen`).
+
+## Методы
+
+### Доступ к менеджерам
+- `getConfig(): AiConfig` — Возвращает менеджер `AiConfig` для чтения и изменения настроек клиента.
+- `getContents(): AiContents` — Лениво инициализирует и возвращает менеджер текстового контекста `AiContents`.
+- `getFiles(): AiFiles` — Лениво инициализирует и возвращает менеджер файловых вложений `AiFiles`.
+- `getImages(): AiImages` — Лениво инициализирует и возвращает менеджер изображений и сжатия `AiImages`.
+- `getLastResult(): AiGenerateResult<unknown> | undefined` — Возвращает защитную копию результата последнего запроса или потока (`status`, `text`, `usage`, `finishReason`, `error`).
+- `getLogger(): AiLogger` — Лениво инициализирует и возвращает диагностический логгер `AiLogger`.
+- `getModel(): AiModel` — Лениво инициализирует и возвращает менеджер языковой модели `AiModel`.
+- `getPrompt(): AiPrompt` — Лениво инициализирует и возвращает менеджер системного prompt `AiPrompt`.
+- `getRunner(): AiRunner` — Лениво инициализирует и возвращает исполнитель запросов `AiRunner`.
+- `getTools(): AiTools` — Лениво инициализирует и возвращает менеджер инструментов `AiTools` (`tools`, `toolChoice`, `stopWhen`).
+- `getTotalUsage(): AiTotalUsage` — Возвращает суммарную статистику расхода токенов по завершённым запросам данного клиента.
+
+### Жизненный цикл
+- `reset(): this` — Очищает накопленные prompt, изображения, файлы и текстовое содержимое и возвращает текущий экземпляр.
+- `resetTotalUsage(): this` — Сбрасывает суммарную статистику расхода токенов в ноль.
+
+### Генерация
+
+#### `generate`
+Выполняет одиночный запрос генерации ИИ через `generateText()` и возвращает сгенерированный текст ответа.
+
+**Параметры:**
+- `contents: string = ''` — динамический пользовательский ввод (опционален при заполненном контексте или вложениях).
+- `exitOnError: boolean = true` — завершать ли процесс Node.js (`process.exit(1)`) после исчерпания всех попыток.
+- `abortSignal?: AbortSignal` — опциональный сигнал отмены генерации и повторов.
+
+**Возвращает:** `Promise<string>` — сгенерированный текст ответа (или `''` при отмене, отсутствии провайдера или ошибке при `exitOnError = false`).
+
+```typescript
+const reply = await ai.generate('Опиши архитектуру.', false)
+```
+
+#### `generateFullStream`
+Потоково возвращает типизированные события генерации (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`) через `streamText()`.
+
+**Параметры:**
+- `contents: string = ''` — динамический пользовательский ввод.
+- `abortSignal?: AbortSignal` — опциональный сигнал отмены потоковой генерации.
+
+**Возвращает:** `AsyncGenerator<AiStreamEvent>` — асинхронный генератор типизированных событий потока.
+
+```typescript
+for await (const event of ai.generateFullStream('Вычисли и объясни.')) {
+  if (event.type === 'text') {
+    process.stdout.write(event.text)
+  }
+}
+```
+
+#### `generateResult`
+Выполняет одиночный запрос генерации и возвращает полный объект `AiGenerateResult` со статусом, текстом, расходом токенов (`usage`), причиной завершения (`finishReason`), вызовами инструментов и объектом ошибки (`error`).
+
+**Параметры:**
+- `contents: string = ''` — динамический пользовательский ввод.
+- `exitOnError: boolean = false` — завершать ли процесс при неустранимой ошибке.
+- `abortSignal?: AbortSignal` — опциональный сигнал отмены генерации.
+
+**Возвращает:** `Promise<AiGenerateResult>` — структурированный объект результата генерации.
+
+```typescript
+const result = await ai.generateResult('Классифицируй обращение.')
+if (result.status === 'success') {
+  console.log(result.text, result.usage?.totalTokens, result.finishReason)
+} else {
+  console.error(result.status, result.error)
+}
+```
+
+#### `generateObject`
+Генерирует валидированный по схеме JSON-объект через `Output.object()` Vercel AI SDK и возвращает распарсенный объект.
+
+**Параметры:**
+- `schema: AiObjectSchema<TOutput>` — целевая схема валидации (Zod, Standard Schema, `Schema` AI SDK, `JSONSchema7` или `{ schema, name?, description? }`).
+- `contents: string = ''` — динамический пользовательский ввод.
+- `exitOnError: boolean = false` — завершать ли процесс при неустранимой ошибке.
+- `abortSignal?: AbortSignal` — опциональный сигнал отмены генерации.
+
+**Возвращает:** `Promise<TOutput | undefined>` — распарсенный объект по схеме или `undefined` при ошибке/отмене.
+
+```typescript
+const lead = await ai.generateObject<{ name: string, urgent: boolean }>(
+  {
+    type: 'object',
+    properties: {
+      name: { type: 'string' },
+      urgent: { type: 'boolean' }
+    },
+    required: ['name', 'urgent']
+  },
+  'Привет, я Алексей, у нас упал сервер!'
+)
+```
+
+#### `generateObjectResult`
+Генерирует валидированный по схеме объект и возвращает полный результат `AiGenerateResult<TOutput>`, включающий `status`, `output`, `text`, `usage`, `finishReason` и `error`.
+
+**Параметры:**
+- `schema: AiObjectSchema<TOutput>` — целевая схема ответа или опции схемы.
+- `contents: string = ''` — динамический пользовательский ввод.
+- `exitOnError: boolean = false` — завершать ли процесс при неустранимой ошибке.
+- `abortSignal?: AbortSignal` — опциональный сигнал отмены генерации.
+
+**Возвращает:** `Promise<AiGenerateResult<TOutput>>` — полный структурированный результат генерации.
+
+```typescript
+const objectResult = await ai.generateObjectResult<{ category: string }>(
+  {
+    type: 'object',
+    properties: { category: { type: 'string' } },
+    required: ['category']
+  },
+  'Где мой возврат средств?'
+)
+```
+
+#### `generateStream`
+Потоково возвращает непустые текстовые фрагменты через `streamText()`, пробрасывая зарегистрированные инструменты и сохраняя итоговые метаданные в `getLastResult()`.
+
+**Параметры:**
+- `contents: string = ''` — динамический пользовательский ввод.
+- `abortSignal?: AbortSignal` — опциональный сигнал отмены потоковой генерации.
+
+**Возвращает:** `AsyncGenerator<string>` — асинхронный генератор непустых текстовых чанков.
+
+```typescript
+for await (const chunk of ai.generateStream('Назови 3 улучшения.')) {
+  process.stdout.write(chunk)
+}
+```

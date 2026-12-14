@@ -1,0 +1,56 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiCliParser - Trình phân tích đầu ra CLI cơ sở trừu tượng'/>
+
+# Lớp AiCliParser
+
+Lớp `AiCliParser` là **trình phân tích cơ sở trừu tượng** chuyển đổi đầu ra JSON và NDJSON thô từ các nhà cung cấp CLI thành các cấu trúc chuẩn Vercel AI SDK v4 (`AiCliGenerateResult`, `AiCliStreamAction` và `AiCliUsage`).
+
+## Các tính năng chính
+
+- **Hợp đồng phân tích thống nhất** — yêu cầu lớp con triển khai `parseStreamLine()` cho từng dòng NDJSON phát luồng và `toGenerateResult()` cho đầu ra `stdout` không phát luồng.
+- **Trình dựng kết quả chuẩn hóa** — cung cấp các phương thức bảo vệ (`createGenerateResult()`, `toTextGenerateResult()`, `toEmptyUsage()`) đảm bảo đúng cấu trúc `LanguageModelV4GenerateResult`.
+- **Lọc số an toàn** — `toFiniteNumber()` giữ nguyên giá trị `0` hợp lệ đồng thời loại bỏ `NaN`, `Infinity` và kiểu không phải số.
+- **Định tuyến lỗi tập trung** — `reportStatusError()` ghi nhận lỗi trạng thái qua `ErrorCenter` (`group: descriptor.providerId`, `code: 'status'`) trước khi ném ngoại lệ.
+
+## Hàm khởi tạo
+
+```typescript
+new ConcreteCliParser(descriptor: AiCliDescriptor)
+```
+
+**Tham số:**
+- `descriptor: AiCliDescriptor` — bộ mô tả siêu dữ liệu nhà cung cấp CLI dùng cho thông báo lỗi và nhóm `ErrorCenter`.
+
+## Các phương thức
+
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — *(Trừu tượng)* Phân tích một dòng NDJSON đã cắt khoảng trắng thành `AiCliStreamAction` chuẩn hóa, hoặc trả về `undefined` để xử lý như văn bản thuần.
+- `toEmptyUsage(): AiCliUsage` — Trả về đối tượng thống kê token Vercel AI SDK v4 rỗng mới.
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — *(Trừu tượng)* Phân tích `stdout` thô từ lần chạy không phát luồng thành `AiCliGenerateResult`.
+
+## Kế thừa AiCliParser
+
+```typescript
+import { AiCliParser, type AiCliGenerateResult, type AiCliStreamAction } from '@dxtmisha/ai'
+
+class CustomCliParser extends AiCliParser {
+  parseStreamLine(rawLine: string): AiCliStreamAction | undefined {
+    if (rawLine.startsWith('DELTA:')) {
+      return { type: 'text-delta', delta: rawLine.slice(6) }
+    }
+    return undefined
+  }
+
+  toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult {
+    return this.toTextGenerateResult(stdoutText.trim(), displayModelId)
+  }
+}
+```
+
+## Các kiểu dữ liệu
+
+### AiCliStreamAction
+- `{ type: 'ignore' }` — sự kiện giao thức được nhận dạng nhưng không phát dữ liệu ra luồng.
+- `{ type: 'metadata', id: string }` — sự kiện siêu dữ liệu phản hồi kèm mã phiên hoặc hội thoại.
+- `{ type: 'text-delta', delta: string }` — mảnh văn bản tăng dần.
+- `{ type: 'result', response?: string, finishStatus?: string, usage?: AiCliUsage, errorMessage?: string, errorDetails?: unknown }` — sự kiện kết quả cuối cùng hoặc lỗi.

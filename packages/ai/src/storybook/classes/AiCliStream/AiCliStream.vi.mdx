@@ -1,0 +1,66 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiCliStream - Bộ thực thi CLI phát luồng NDJSON'/>
+
+# Lớp AiCliStream
+
+Lớp `AiCliStream` thực thi các yêu cầu phát luồng qua CLI (`--output-format stream-json`), giải mã các chunk UTF-8 của `stdout` thành từng dòng NDJSON, chuyển đổi sự kiện `AiCliStreamAction` sang `ReadableStream<AiCliStreamPart>` chuẩn Vercel AI SDK v4 và dừng tiến trình con sạch sẽ khi người dùng hủy hoặc xảy ra lỗi.
+
+## Các tính năng chính
+
+- **Giao thức luồng Vercel AI SDK v4** — phát tuần tự các phần `stream-start`, `response-metadata`, `text-start`, `text-delta`, `text-end` và `finish` (kèm `usage` và `finishReason`).
+- **Đệm dòng & giải mã UTF-8 đa byte** — dùng `TextDecoder('utf-8')` có trạng thái kết hợp bộ đệm dòng để các dòng NDJSON bị cắt ngang giữa các chunk `Buffer` vẫn được phân tích chính xác.
+- **Hỗ trợ văn bản thuần & phản hồi dự phòng** — xử lý dòng không phải JSON như đoạn văn bản thuần và dùng `result.response` nếu nhà cung cấp không phát delta tăng dần.
+- **Hủy & dừng tiến trình không rò rỉ** — cả `reader.cancel()` lẫn lỗi luồng (`failStream`) đều dọn dẹp hook hủy/quá giờ, gửi `SIGTERM` cho tiến trình con đang chạy và bỏ qua sự kiện `stderr`/`error` đến muộn.
+
+## Hàm khởi tạo
+
+```typescript
+new AiCliStream(
+  prompt: AiCliPrompt,
+  processManager: AiCliProcess,
+  parser: AiCliParser,
+  descriptor: AiCliDescriptor
+)
+```
+
+**Tham số:**
+- `prompt: AiCliPrompt` — bộ tuần tự hóa prompt CLI.
+- `processManager: AiCliProcess` — trình quản lý vòng đời tiến trình con CLI.
+- `parser: AiCliParser` — trình phân tích đầu ra CLI theo nhà cung cấp.
+- `descriptor: AiCliDescriptor` — bộ mô tả siêu dữ liệu nhà cung cấp CLI.
+
+## Các phương thức
+
+### `execute`
+Thực thi một lượt tạo văn bản phát luồng qua CLI `--output-format stream-json` và trả về `ReadableStream<AiCliStreamPart>` trong `AiCliStreamResult`.
+
+**Tham số:**
+- `resolvedModelId: string` — mã định danh mô hình truyền cho `--model`.
+- `displayModelId: string` — mã định danh mô hình báo cáo trong `response-metadata`.
+- `callOptions: AiCliCallOptions` — tùy chọn gọi Vercel AI SDK v4 (`prompt`, `abortSignal`, v.v.).
+
+**Trả về:** `Promise<AiCliStreamResult>` — kết quả luồng gồm `{ stream }`.
+
+```typescript
+import {
+  AI_ANTIGRAVITY_CLI_DESCRIPTOR,
+  AiAntigravityCliConfig,
+  AiAntigravityCliParser,
+  AiCliProcess,
+  AiCliPrompt,
+  AiCliStream
+} from '@dxtmisha/ai'
+
+const config = new AiAntigravityCliConfig()
+const streamer = new AiCliStream(
+  new AiCliPrompt(),
+  new AiCliProcess(config),
+  new AiAntigravityCliParser(),
+  AI_ANTIGRAVITY_CLI_DESCRIPTOR
+)
+
+const { stream } = await streamer.execute('gemini-4-hydrogen', 'gemini-4-hydrogen', {
+  prompt: [{ role: 'user', content: [{ type: 'text', text: 'Phát luồng tóm tắt kiến trúc' }] }]
+})
+```

@@ -1,0 +1,39 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/toAiFileParts - Convert File Items to FilePart[]'/>
+
+# `toAiFileParts`
+
+Converts a readonly list of `AiFileItem` entries (files or images defined by `url` or `base64`) into Vercel AI SDK `FilePart[]` blocks suitable for multimodal user messages.
+
+## How it works
+
+- Returns `[]` immediately when the input list is empty.
+- When `url` is provided, trims whitespace and parses it into a `URL` instance. If the URL is malformed, logs the error via `ErrorCenter` (`group: 'ai-files'`, `code: 'invalidUrl'`) and safely falls back to `base64` (if defined) or omits the invalid entry.
+- When `base64` is defined (`!== undefined`), automatically unwraps `data:[mime];base64,<payload>` strings (using the embedded MIME or falling back to `mime`) or emits a `FilePart` with the raw string payload.
+- Attaches `filename` only when provided.
+
+**Parameters:**
+- `items: readonly AiFileItem[]` — File or image items to convert:
+  - `mime: string` — MIME type of the file (e.g. `'application/pdf'`, `'image/png'`).
+  - `filename?: string` — Optional file name.
+  - `base64?: string` — Base64-encoded file content.
+  - `url?: string` — File URL string (preferred over `base64` when valid).
+
+**Returns:** `FilePart[]` — Array of normalized Vercel AI SDK file parts (`{ type: 'file', mediaType, data, filename? }`).
+
+## Examples
+
+```typescript
+import { toAiFileParts } from '@dxtmisha/ai'
+
+const parts = toAiFileParts([
+  { mime: 'application/pdf', filename: 'spec.pdf', base64: 'JVBERi0xLjQ=' },
+  { mime: 'text/plain', url: 'https://example.com/notes.txt' }
+])
+
+// [
+//   { type: 'file', mediaType: 'application/pdf', filename: 'spec.pdf', data: 'JVBERi0xLjQ=' },
+//   { type: 'file', mediaType: 'text/plain', data: URL('https://example.com/notes.txt') }
+// ]
+```

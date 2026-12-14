@@ -1,0 +1,60 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiClaudeCliParser - Парсер вывода Claude Code CLI'/>
+
+# Класс AiClaudeCliParser
+
+Класс `AiClaudeCliParser` наследует `AiCliParser` и преобразует JSON-конверты результата (`claude --output-format json`), потоковые строки NDJSON (`claude --output-format stream-json --verbose --include-partial-messages`) и метрики кэша токенов Anthropic в стандартизированные структуры Vercel AI SDK v4.
+
+## Ключевые особенности
+
+- **Различение конверта CLI и пользовательского JSON** — распознаёт подлинные конверты `type: 'result'` и сохраняет обычный текст, JSON-массивы и произвольный пользовательский JSON как текст ответа.
+- **Парсинг вложенных событий Anthropic SSE** — `parseStreamLine()` извлекает метаданные `system`/`init` (при непустом `session_id`), инкрементальные фрагменты `stream_event` (`content_block_delta` / `text_delta`) и итоговые события `result` (включая проверку `is_error`).
+- **Агрегация токенов кэша** — `toUsage()` суммирует `input_tokens`, `cache_read_input_tokens` и `cache_creation_input_tokens`, корректно сохраняя нулевые счётчики (`0`) и отсеивая нечисловые/неконечные значения.
+- **Централизованная маршрутизация ошибок** — отправляет `is_error: true` и пустые не-`success` подтипы в `ErrorCenter` (`group: 'claude-cli'`, `code: 'status'`).
+
+## Методы
+
+- `parseStreamEvent(rawLine: string): AiClaudeCliStreamEvent | undefined` — Парсит строку NDJSON при наличии строкового поля `type`, возвращая `undefined` для обычного текста или прочего JSON.
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Преобразует очищенную строку NDJSON в нормализованное действие `AiCliStreamAction` либо `undefined` для обычного текста.
+- `toEmptyUsage(): AiCliUsage` — Возвращает пустой нормализованный объект статистики токенов Vercel AI SDK v4 (наследуется от `AiCliParser`).
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Парсит сырой `stdout` в `AiCliGenerateResult`, откатываясь к обычному тексту при отсутствии конверта Claude CLI.
+- `toUsage(usage?: AiClaudeCliUsage): AiCliUsage` — Преобразует счётчики токенов Claude CLI (`input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `output_tokens`) в нормализованный `AiCliUsage`.
+
+## Пример использования
+
+```typescript
+import { AiClaudeCliParser } from '@dxtmisha/ai'
+
+const parser = new AiClaudeCliParser()
+
+const result = parser.toGenerateResult(
+  JSON.stringify({
+    type: 'result',
+    subtype: 'success',
+    is_error: false,
+    session_id: 'sess-1',
+    result: 'Готово.',
+    usage: {
+      input_tokens: 100,
+      cache_read_input_tokens: 25,
+      cache_creation_input_tokens: 15,
+      output_tokens: 30
+    }
+  }),
+  'claude-sonnet-4-5'
+)
+
+const action = parser.parseStreamLine('{"type":"system","subtype":"init","session_id":"sess-1"}')
+// { type: 'metadata', id: 'sess-1' }
+```
+
+## Типы
+
+### AiClaudeCliResultPayload
+- `type?: string` — тип события (`'result'`).
+- `subtype?: string` — подтип результата (например, `'success'`, `'error_during_execution'`, `'error_max_turns'`).
+- `is_error?: boolean` — завершилось ли выполнение с ошибкой.
+- `result?: string` — сгенерированный текст ответа или сообщение об ошибке.
+- `session_id?: string` — идентификатор сессии.
+- `usage?: AiClaudeCliUsage` — сырые метрики токенов.

@@ -1,0 +1,58 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiLogger - Diagnostic Logger'/>
+
+# AiLogger Class
+
+The `AiLogger` class manages diagnostic logging (`error`, `log`) for `@dxtmisha/ai` based on the live `logger` configuration in `AiConfig`. It prefixes messages with `[Ai]` and dispatches entries to `console`, a custom `AiLoggerHandler`, or suppresses output when disabled.
+
+## Key Features
+
+- **Dynamic Configuration Binding** — reads `config.getLogger()` on every call so toggling `logger` at runtime takes effect immediately.
+- **Pluggable Output Handler** — supports `true` (default `console.log` / `console.error`), `false` (silent), or a custom `(level, message, ...args) => void` handler.
+- **Consistent Prefixing** — automatically prepends `[Ai]` to all diagnostic messages while forwarding extra arguments untouched.
+- **SSR Isomorphic** — zero browser-specific dependencies, listeners, or global state.
+
+## Constructor
+
+```typescript
+new AiLogger(config: AiConfig)
+```
+
+**Parameters:**
+- `config: AiConfig` — AI client configuration manager supplying the active `logger` setting.
+
+## Methods
+
+- `error(message: string, ...args: unknown[]): void` — Writes an error log entry (level `'error'`) when logging is enabled.
+- `log(message: string, ...args: unknown[]): void` — Writes an informational log entry (level `'log'`) when logging is enabled.
+
+## Usage Example
+
+```typescript
+import { AiConfig, AiLogger } from '@dxtmisha/ai'
+
+const config = new AiConfig({
+  logger: (level, message, ...args) => {
+    console[level](`[Custom:${level}] ${message}`, ...args)
+  }
+})
+
+const logger = new AiLogger(config)
+logger.log('Initialized client')
+logger.error('Request failed', { status: 500 })
+
+config.setLogger(false)
+logger.log('This message is suppressed')
+```
+
+## Types
+
+### AiLogLevel
+- `'log' | 'error'` — Supported diagnostic log levels.
+
+### AiLoggerHandler
+- `(level: AiLogLevel, message: string, ...args: unknown[]) => void` — Custom log output callback signature.
+
+### AiLoggerOption
+- `boolean | AiLoggerHandler` — Enables default console logging (`true`), disables logging (`false`), or sets a custom handler.

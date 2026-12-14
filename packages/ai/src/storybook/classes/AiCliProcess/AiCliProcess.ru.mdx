@@ -1,0 +1,85 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiCliProcess - Менеджер дочерних процессов CLI'/>
+
+# Класс AiCliProcess
+
+Класс `AiCliProcess` управляет полным жизненным циклом дочерних процессов CLI: ленивой загрузкой `node:child_process`, запуском процессов без shell-интерполяции, взаимоисключающей обработкой `AbortSignal` и `timeoutMs`, корректной остановкой через `SIGTERM` и маршрутизацией ошибок через `ErrorCenter`.
+
+## Ключевые особенности
+
+- **Ленивая и дедуплицированная загрузка `node:child_process`** — `ensureSpawn()` загружает `spawn` по требованию и объединяет параллельные вызовы, сохраняя изоморфность модуля.
+- **Взаимоисключающая очистка `abort` и `timeout`** — срабатывание отмены или таймаута немедленно освобождает второй обработчик, а при заранее отменённом `abortSignal` таймер не создаётся.
+- **Идемпотентное завершение** — `terminate()` отправляет `SIGTERM` только при `!childProcess.killed`.
+- **Централизованная телеметрия ошибок** — отправляет события `spawnNotInitialized`, `aborted`, `timeout` и `exit` в `ErrorCenter` с группой `descriptor.providerId`.
+
+## Конструктор
+
+```typescript
+new AiCliProcess(config: AiCliConfig)
+```
+
+**Параметры:**
+- `config: AiCliConfig` — менеджер конфигурации CLI с командой, аргументами, рабочей директорией, переменными окружения, таймаутом и дескриптором.
+
+## Методы
+
+### `createExitError`
+Создаёт информативный объект `Error` и регистрирует событие `exit` в `ErrorCenter` при завершении процесса с ненулевым кодом (предпочитая очищенный `stderr`, затем `stdout`).
+
+**Параметры:**
+- `exitCode: number | null` — код завершения процесса (`'unknown'` при `null`).
+- `stderrText: string` — собранный вывод stderr.
+- `stdoutText: string` — собранный вывод stdout.
+
+**Возвращает:** `Error` — экземпляр ошибки.
+
+```typescript
+const error = processManager.createExitError(1, 'Authentication failed', '')
+```
+
+### `ensureSpawn`
+Лениво импортирует и кэширует `spawn` из `node:child_process`, объединяя параллельные вызовы.
+
+**Возвращает:** `Promise<typeof nodeSpawn>` — кэшированная функция `spawn` из Node.js.
+
+```typescript
+await processManager.ensureSpawn()
+```
+
+### `spawn`
+Запускает дочерний процесс CLI с аргументами из `config.toArgs(...)` и подключает взаимоисключающие обработчики `abortSignal` и `timeoutMs`. Требует предварительного вызова `ensureSpawn()`.
+
+**Параметры:**
+- `outputFormat: AiCliOutputFormat` — формат вывода CLI (`'json'` или `'stream-json'`).
+- `modelId: string` — итоговый идентификатор модели.
+- `promptText: string` — сериализованный текст prompt.
+- `abortSignal: AbortSignal | undefined` — опциональный сигнал отмены.
+- `onCancel: (error: unknown) => void` — колбэк отмены или таймаута.
+
+**Возвращает:** `AiCliSpawnedProcess` — объект с полями `childProcess` и `cleanup()`.
+
+```typescript
+import { AiCliConfig, AiCliProcess } from '@dxtmisha/ai'
+
+const config = new AiCliConfig(descriptor, { customCli: { timeoutMs: 30000 } })
+const processManager = new AiCliProcess(config)
+await processManager.ensureSpawn()
+
+const { childProcess, cleanup } = processManager.spawn('json', 'model-1', 'Ping', undefined, (error) => {
+  console.error(error)
+})
+childProcess.on('close', () => cleanup())
+```
+
+### `terminate`
+Корректно завершает работающий дочерний процесс сигналом `SIGTERM`, если он ещё не был остановлен.
+
+**Параметры:**
+- `childProcess: ChildProcess` — запущенный дочерний процесс.
+
+**Возвращает:** `void`.
+
+```typescript
+processManager.terminate(childProcess)
+```

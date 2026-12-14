@@ -13,6 +13,7 @@ Mandatory instructions for AI coding assistants on configuring, discovering, and
 - **Automatic `devMode`**: Every call to `ApiResponseEmulator.add(...)` automatically enables `Api.getResponse().setDevMode(true)` so repeated requests, mutating HTTP methods (`POST`, `PUT`, `PATCH`, `DELETE`), and `remove()` / `reset()` work reliably.
 - **Default Wildcard Matching (`request: '*any'`)**: `ApiResponseEmulator.add(...)` defaults `emulator.request` to `'*any'` whenever omitted, so endpoints match any request parameters automatically (pass an explicit `emulator.request` only when restricting an emulator to a specific payload).
 - **Deterministic Latency (`lag`)**: `ApiResponseItem.lag` accepts `boolean | number`. Pass a fixed number in milliseconds (e.g., `lag: 500`) for deterministic loading/skeleton visual tests; `lag: true` uses a random `0–2000ms` delay.
+- **Already-Processed Return Value (Bypasses `ApiDataReturn`)**: `ApiInstance.fetch()` returns the emulated value directly without passing it through `ApiDataReturn` (`toData` unwrapping of `data.data`, metadata copying, or `statusObject` / `errorObject` attachment). Author mock payloads in the **final processed shape** expected by `Api.request()` / `useApi*` consumers (not the raw wrapped backend envelope, unless the caller expects `toData: false` or `data` is already part of the final contract).
 
 ---
 

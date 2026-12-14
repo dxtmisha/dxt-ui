@@ -1,0 +1,33 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/aiProviderGoogle - Фабрика провайдера Google AI Gemini'/>
+
+# `aiProviderGoogle`
+
+Ленивая функция-обёртка провайдера **Google AI (Gemini)** через `@ai-sdk/google`. Динамически импортирует `@ai-sdk/google` во время выполнения и инициализирует `createGoogleGenerativeAI` с настройками, извлечёнными через `toAiProviderSettings`.
+
+## Как это работает
+
+- Лениво загружает `@ai-sdk/google` с помощью динамического `import()`, оставляя пакет опциональной peer-зависимостью до момента фактического вызова.
+- Извлекает `apiKey`, `baseURL` и `headers` из `options` с помощью `toAiProviderSettings(options)`.
+- Инициализирует и возвращает фабрику `AiProviderFactory`, созданную вызовом `createGoogleGenerativeAI(...)`.
+
+**Параметры:**
+- `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:
+  - `key?: string` — API-ключ Google Generative AI (если не указан, используется `GOOGLE_GENERATIVE_AI_API_KEY`).
+  - `baseURL?: string` — Опциональный пользовательский базовый URL API Google AI.
+  - `headers?: Record<string, string>` — Опциональные пользовательские HTTP-заголовки.
+
+**Возвращает:** `Promise<AiProviderFactory>` — Промис с инициализированной фабрикой провайдера Google AI.
+
+## Примеры
+
+```typescript
+import { aiProviderGoogle } from '@dxtmisha/ai'
+
+const factory = await aiProviderGoogle({
+  key: process.env.GOOGLE_GENERATIVE_AI_API_KEY
+})
+
+const model = factory('gemini-2.5-pro')
+```

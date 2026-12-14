@@ -48,6 +48,6 @@ export class AiPrompt {
    */
   toSystem(): string | undefined {
     const trimmed = this.prompt.trim()
-    return trimmed || undefined
+    return trimmed.length > 0 ? trimmed : undefined
   }
 }

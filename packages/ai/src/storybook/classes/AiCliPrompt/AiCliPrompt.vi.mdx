@@ -1,0 +1,46 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiCliPrompt - Bộ tuần tự hóa prompt cho CLI'/>
+
+# Lớp AiCliPrompt
+
+Lớp `AiCliPrompt` tuần tự hóa mảng tin nhắn prompt chuẩn Vercel AI SDK v4 (`readonly AiCliPromptMessage[]`) thành chuỗi văn bản thuần phù hợp để truyền làm đối số cho các nhà cung cấp CLI.
+
+## Các tính năng chính
+
+- **Giữ nguyên văn bản khi chỉ có một `User`** — nếu prompt chỉ gồm một tin nhắn người dùng, trả về trực tiếp nội dung mà không thêm tiêu đề vai trò.
+- **Định dạng đa vai trò** — phân tách các phần `System`, `User`, `Assistant` và `Tool` bằng dòng trống, bỏ qua tin nhắn hệ thống rỗng hoặc chỉ có khoảng trắng (nhưng vẫn giữ các chuỗi hợp lệ như `'0'` hoặc `'false'`).
+- **Hỗ trợ đầy đủ phần nội dung v4** — xử lý `text`, `reasoning`, `file`, `reasoning-file` (`URL` và các biến thể `SharedV4FileData`), `tool-call` và `tool-result`.
+- **Tuần tự hóa chống lỗi** — xử lý an toàn tham chiếu vòng, `BigInt`, `undefined` và đối tượng không có prototype mà không ném lỗi hay làm biến đổi mảng đầu vào.
+
+## Các phương thức
+
+### `toText`
+Chuyển đổi mảng tin nhắn prompt Vercel AI SDK v4 thành chuỗi prompt đã định dạng cho CLI.
+
+**Tham số:**
+- `prompt: readonly AiCliPromptMessage[]` — danh sách tin nhắn prompt theo thứ tự (`system`, `user`, `assistant`, `tool`).
+
+**Trả về:** `string` — chuỗi prompt đã tuần tự hóa (hoặc `''` khi không có phần nội dung nào).
+
+```typescript
+import { AiCliPrompt } from '@dxtmisha/ai'
+
+const serializer = new AiCliPrompt()
+
+const text = serializer.toText([
+  { role: 'system', content: 'Trả lời ngắn gọn.' },
+  {
+    role: 'user',
+    content: [
+      {
+        type: 'file',
+        mediaType: 'application/pdf',
+        filename: 'spec.pdf',
+        data: { type: 'url', url: new URL('https://example.com/spec.pdf') }
+      },
+      { type: 'text', text: 'Tóm tắt tài liệu đặc tả.' }
+    ]
+  }
+])
+```

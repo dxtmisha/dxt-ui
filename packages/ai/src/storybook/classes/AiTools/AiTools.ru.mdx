@@ -1,0 +1,82 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiTools - Менеджер инструментов и шагов'/>
+
+# Класс AiTools
+
+Класс `AiTools` управляет **инструментами Vercel AI SDK (`ToolSet`)**, стратегией **`toolChoice`** и условиями остановки многошагового цикла **`stopWhen`** для клиентов `Ai` и `AiChat`. Если инструменты зарегистрированы без явного `stopWhen`, `AiTools` автоматически применяет `stepCountIs(5)`, чтобы результаты выполнения инструментов возвращались модели для генерации финального текстового ответа.
+
+## Ключевые особенности
+
+- **Автоматический многошаговый цикл** — по умолчанию применяет `stepCountIs(AI_DEFAULT_TOOL_MAX_STEPS)` (`5` шагов) при наличии инструментов, предотвращая обрыв генерации сразу после первого вызова функции.
+- **Гибкая настройка `stopWhen`** — принимает положительное число шагов (преобразуется через `stepCountIs`), одиночный `StopCondition` или `ReadonlyArray<StopCondition>` (включая `as const`).
+- **Защитное копирование и фильтрация ключей** — изолирует внутренний словарь инструментов, массивы `stopWhen` и объектную форму `toolChoice` от внешних мутаций и блокирует опасные ключи (`__proto__`, `constructor`, `prototype`).
+- **Чистая сериализация пустого состояния** — `toCallParams()` возвращает `{}`, если инструменты и условия остановки не заданы.
+
+## Конструктор
+
+```typescript
+new AiTools(
+  tools?: ToolSet,
+  stopWhen?: AiStopWhen,
+  toolChoice?: ToolChoice<ToolSet>
+)
+```
+
+**Параметры:**
+- `tools?: ToolSet` — опциональный начальный словарь инструментов Vercel AI SDK.
+- `stopWhen?: AiStopWhen` — опциональное число шагов, `StopCondition` или `StopCondition[]`.
+- `toolChoice?: ToolChoice<ToolSet>` — опциональная стратегия выбора инструмента (`'auto'`, `'none'`, `'required'` или `{ type: 'tool', toolName }`).
+
+## Методы
+
+### Проверки состояния
+- `isEmpty(): boolean` — Возвращает `true`, если ни один инструмент не зарегистрирован.
+- `has(name: string): boolean` — Возвращает `true`, если инструмент с именем `name` зарегистрирован.
+
+### Чтение инструментов и настроек
+- `get(): ToolSet` — Возвращает поверхностную копию всех зарегистрированных инструментов.
+- `getNames(): string[]` — Возвращает массив имён зарегистрированных инструментов.
+- `getStopWhen(): AiStopWhen | undefined` — Возвращает текущее значение `stopWhen` (копируя массив).
+- `getToolChoice(): ToolChoice<ToolSet> | undefined` — Возвращает стратегию `toolChoice` (копируя объектную форму).
+
+### Изменение инструментов и настроек
+- `set(tools?: ToolSet): this` — Заменяет все зарегистрированные инструменты копией `tools` (по умолчанию `{}`).
+- `setStopWhen(stopWhen?: AiStopWhen): this` — Устанавливает или сбрасывает условие остановки либо лимит шагов.
+- `setToolChoice(toolChoice?: ToolChoice<ToolSet>): this` — Устанавливает или сбрасывает стратегию выбора инструмента.
+- `add(name: string, definition: ToolSet[string]): this` — Регистрирует или заменяет один инструмент по имени.
+- `addList(tools: ToolSet): this` — Добавляет несколько инструментов в текущий реестр.
+- `remove(name: string): this` — Удаляет инструмент по имени.
+- `reset(): this` — Очищает все зарегистрированные инструменты, `stopWhen` и `toolChoice`.
+
+### Сериализация для SDK
+- `toCallParams(): AiToolCallParams` — Формирует объект `{ tools?, toolChoice?, stopWhen? }` для передачи в `generateText()` или `streamText()`.
+
+## Пример использования
+
+```typescript
+import { jsonSchema, tool } from 'ai'
+import { AiChat, AiProviders, aiProviderOpenAi } from '@dxtmisha/ai'
+
+AiProviders.add('openai', aiProviderOpenAi)
+
+const chat = new AiChat({
+  provider: 'openai',
+  key: process.env.OPENAI_API_KEY,
+  model: 'gpt-4o'
+})
+
+chat.getTools()
+  .add('checkOrder', tool({
+    description: 'Проверка статуса заказа по номеру',
+    inputSchema: jsonSchema<{ orderId: string }>({
+      type: 'object',
+      properties: { orderId: { type: 'string' } },
+      required: ['orderId']
+    }),
+    execute: async ({ orderId }) => ({ orderId, status: 'shipped' })
+  }))
+  .setStopWhen(4)
+
+const answer = await chat.send('Где заказ #1042?')
+```

@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/aiProviderAntigravity - Google Antigravity CLI Provider Factory'/>
+
+# `aiProviderAntigravity`
+
+Lazy provider wrapper for **Google Antigravity CLI (`agy`)**. Initializes `AiAntigravityCLI` with `options?.options?.providerOptions` and returns its **Vercel AI SDK v4** provider factory (`AiProviderFactory`).
+
+## How it works
+
+- Instantiates `new AiAntigravityCLI(options?.options?.providerOptions)`.
+- Calls `.createFactory()` to return a callable `AiProviderFactory` backed by the local `agy` CLI process.
+- Works out of the box with `AiConfig` / `Ai` (as a custom provider function or built-in `'antigravity'` provider) without requiring any external SDK package or API key.
+
+**Parameters:**
+- `options?: AiConfigOptions` — Optional client configuration options:
+  - `options?: AiOptions` — Additional generation options:
+    - `providerOptions?: AiAntigravityCliOptions` — Options forwarded to `AiAntigravityCLI` (e.g. `binary`, `cwd`, `timeout`, `model`, `extraArgs`).
+
+**Returns:** `Promise<AiProviderFactory>` — Promise resolving to the initialized Antigravity CLI provider factory.
+
+## Examples
+
+```typescript
+import { aiProviderAntigravity } from '@dxtmisha/ai'
+
+const factory = await aiProviderAntigravity({
+  options: {
+    providerOptions: {
+      cwd: '/path/to/workspace',
+      timeout: 60_000
+    }
+  }
+})
+
+const model = factory('gemini-2.5-pro')
+```

@@ -1,0 +1,106 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiConfig - Менеджер конфигурации клиента'/>
+
+# Класс AiConfig
+
+Класс `AiConfig` управляет конфигурацией клиента `@dxtmisha/ai` (`provider`, `key`, `model`, `baseURL`, `headers`, `id`, сжатием изображений, числом повторных попыток, логированием и опциями вызовов Vercel AI SDK). Он изолирует внутреннее состояние через поверхностное клонирование и уведомляет зависимые менеджеры (например, `AiModel`) через колбэк `onInvalidate` при каждом изменении параметров.
+
+## Ключевые особенности
+
+- **Изоляция снимков конфигурации** — клонирует входящие и возвращаемые объекты (`headers`, `compress`, `options`, включая вложенные `stopSequences` и верхний уровень `providerOptions`), исключая скрытые внешние мутации внутреннего состояния.
+- **Гранулярная инвалидация** — вызывает `onInvalidate(true)` при изменении параметров подключения (`provider`, `key`, `baseURL`, `headers`, `id`, `options`, `set`) и `onInvalidate(false)` при лёгких обновлениях (`model`, `compress`, `maxRetries`, `timeoutMs`, `shouldRetry`, `logger`).
+- **Безопасные значения по умолчанию и логирование** — нормализует `maxRetries` и `timeoutMs` при отрицательных, дробных значениях, `NaN` и `Infinity`, а также безопасно форматирует строку `getDetails()` без утечки `key` и `headers`.
+- **Цепочка вызовов и сброс полей** — все сеттеры возвращают `this`, а опциональные параметры подключения можно сбросить вызовом сеттера без аргументов.
+
+## Конструктор
+
+```typescript
+new AiConfig(
+  config?: AiConfigOptions,
+  onInvalidate?: (resetClient?: boolean) => void
+)
+```
+
+**Параметры:**
+- `config: AiConfigOptions = {}` — начальные параметры конфигурации AI-клиента.
+- `onInvalidate?: (resetClient?: boolean) => void` — необязательный колбэк, вызываемый после изменений (`true` требует пересоздания клиента провайдера; `false` позволяет переиспользовать его).
+
+## Методы
+
+### Проверки состояния
+- `isCompress(): boolean` — Возвращает `true`, если сжатие изображений включено (`compress` не равен `undefined` и `false`).
+- `isLogger(): boolean` — Возвращает `true`, если диагностическое логирование включено (`logger !== false`).
+
+### Чтение конфигурации
+- `get(): AiConfigOptions` — Возвращает изолированную поверхностную копию текущего объекта конфигурации с клонированным объектом `options`.
+- `getBaseURL(): string | undefined` — Возвращает настроенный пользовательский базовый URL провайдера, если он задан.
+- `getCompress(): AiImageCompressOptions` — Возвращает поверхностную копию опций сжатия изображений или `{}`, если сжатие отключено либо задано булевым флагом.
+- `getDetails(): string` — Возвращает отформатированную строку `options` (например, `' (temperature: 0.3)'`) для диагностического логирования, пропуская поля со значением `undefined` и безопасно обрабатывая несериализуемые значения.
+- `getHeaders(): Record<string, string> | undefined` — Возвращает поверхностную копию пользовательских HTTP-заголовков, если они заданы.
+- `getId(): string | undefined` — Возвращает уникальный идентификатор кэширования провайдера, если он задан.
+- `getKey(): string | undefined` — Возвращает настроенный API-ключ провайдера, если он задан.
+- `getLogger(): AiLoggerOption` — Возвращает активную настройку логгера (`true`, `false` или пользовательскую функцию-обработчик; по умолчанию `true`).
+- `getMaxRetries(): number` — Возвращает нормализованное неотрицательное целое число повторных попыток (`0` для отрицательных значений, `NaN`, `Infinity` или отсутствующего параметра).
+- `getModel(): string | undefined` — Возвращает настроенный идентификатор модели, если он задан.
+- `getOptions(): AiCallOptions` — Возвращает поверхностную копию дополнительных опций генерации и провайдера Vercel AI SDK.
+- `getProvider(): string | undefined` — Возвращает имя провайдера, зарегистрированного в `AiProviders`, если оно задано.
+- `getShouldRetry(): AiShouldRetry | undefined` — Возвращает настроенный пользовательский предикат повторных попыток, если он задан.
+- `getTimeoutMs(): number | undefined` — Возвращает нормализованный положительный целочисленный таймаут запроса в миллисекундах или `undefined`, если он не задан или неположителен.
+
+### Изменение конфигурации
+- `set(config?: AiConfigOptions): this` — Полностью заменяет объект конфигурации (по умолчанию `{}`) и вызывает `onInvalidate(true)`.
+- `setBaseURL(baseURL?: string): this` — Устанавливает или сбрасывает пользовательский базовый URL провайдера и вызывает `onInvalidate(true)`.
+- `setCompress(compress?: AiImageCompressOptions | boolean): this` — Включает (`true` по умолчанию), настраивает или отключает (`false`) сжатие изображений и вызывает `onInvalidate(false)`.
+- `setHeaders(headers?: Record<string, string>): this` — Устанавливает или сбрасывает пользовательские HTTP-заголовки (с клонированием) и вызывает `onInvalidate(true)`.
+- `setId(id?: string): this` — Устанавливает или сбрасывает уникальный идентификатор кэширования провайдера и вызывает `onInvalidate(true)`.
+- `setKey(key?: string): this` — Устанавливает или сбрасывает API-ключ провайдера и вызывает `onInvalidate(true)`.
+- `setLogger(logger?: AiLoggerOption): this` — Включает (`true` по умолчанию), отключает (`false`) или заменяет обработчик логирования и вызывает `onInvalidate(false)`.
+- `setMaxRetries(maxRetries?: number): this` — Устанавливает или сбрасывает (по умолчанию `0`) максимальное количество повторных попыток при ошибке генерации и вызывает `onInvalidate(false)`.
+- `setModel(model?: string): this` — Устанавливает или сбрасывает идентификатор целевой модели и вызывает `onInvalidate(false)`.
+- `setOptions(options?: AiCallOptions): this` — Заменяет дополнительные опции генерации и провайдера (по умолчанию `{}`) и вызывает `onInvalidate(true)`.
+- `setProvider(provider?: string): this` — Устанавливает или сбрасывает имя активного провайдера и вызывает `onInvalidate(true)`.
+- `setShouldRetry(shouldRetry?: AiShouldRetry): this` — Устанавливает или сбрасывает пользовательский предикат повторных попыток без сброса клиента и вызывает `onInvalidate(false)`.
+- `setTimeoutMs(timeoutMs?: number): this` — Устанавливает или сбрасывает таймаут запроса в миллисекундах без сброса клиента и вызывает `onInvalidate(false)`.
+
+## Пример использования
+
+```typescript
+import { AiConfig } from '@dxtmisha/ai'
+
+const config = new AiConfig(
+  {
+    provider: 'openai',
+    key: process.env.OPENAI_API_KEY,
+    model: 'gpt-4o',
+    maxRetries: 2,
+    options: { temperature: 0.3 }
+  },
+  (resetClient) => {
+    console.log('Конфигурация обновлена, сброс клиента:', resetClient)
+  }
+)
+
+config
+  .setModel('gpt-4.1')
+  .setCompress({ maxSize: 1280, mime: 'image/webp' })
+
+console.log(config.getModel())   // 'gpt-4.1'
+console.log(config.getDetails()) // ' (temperature: 0.3)'
+```
+
+## Типы
+
+### AiConfigOptions
+- `id?: string` — Опциональный уникальный идентификатор для кэширования экземпляра провайдера в `AiProviders`.
+- `provider?: string` — Имя провайдера, зарегистрированного в `AiProviders`.
+- `key?: string` — API-ключ провайдера.
+- `model?: string` — Идентификатор целевой модели.
+- `baseURL?: string` — Пользовательский базовый URL API провайдера.
+- `headers?: Record<string, string>` — Пользовательские HTTP-заголовки для запросов к провайдеру.
+- `compress?: AiImageCompressOptions | boolean` — Опции или переключатель сжатия изображений (`true` для настроек по умолчанию, `false` для отключения).
+- `maxRetries?: number` — Максимальное количество повторных попыток при ошибке генерации (по умолчанию `0`).
+- `timeoutMs?: number` — Опциональный таймаут запроса в миллисекундах.
+- `shouldRetry?: AiShouldRetry` — Опциональный пользовательский предикат, определяющий необходимость повторной попытки.
+- `logger?: AiLoggerOption` — Переключатель логгера (`true` / `false`) или пользовательская функция-обработчик (`true` по умолчанию).
+- `options?: AiCallOptions` — Дополнительные параметры генерации Vercel AI SDK и `providerOptions`.

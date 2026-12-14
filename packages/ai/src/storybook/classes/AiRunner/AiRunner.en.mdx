@@ -1,0 +1,105 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiRunner - Generation & Streaming Engine'/>
+
+# AiRunner Class
+
+The `AiRunner` class is the core **Generation & Streaming Execution Engine** in `@dxtmisha/ai`. It coordinates lazy model resolution (`AiModel`), pre-request hooks (such as image compression), Vercel AI SDK `generateText()` and `streamText()` calls, deterministic exponential backoff retries (`1000ms`, `× 1.6`), combined `AbortSignal` and `timeoutMs` handling, cumulative token usage tracking, and diagnostic logging (`AiLogger`).
+
+## Key Features
+
+- **Unified Execution Pipeline** — powers stateless (`Ai`) and multi-turn (`AiChat`) text, structured-schema, tool-calling, text-stream, and typed event-stream requests.
+- **Smart Retry & Interruptible Backoff** — automatically skips non-retryable client/validation errors (`400`, `401`, `403`, `404`, `405`, `422`, `AbortError`, `AI_NoOutputGeneratedError`, etc.), supports custom `shouldRetry` predicates, and cancels retry sleep immediately when aborted.
+- **Combined Signal & Timeout Distinction** — merges `config.options.abortSignal`, per-call `abortSignal`, and `timeoutMs`, cleanly distinguishing caller cancellation (`status: 'aborted'`) from request timeouts (`status: 'error'`).
+- **Cumulative Usage & Last Result Snapshots** — tracks `getTotalUsage()` across completed requests and returns defensive copies from `getLastResult()`.
+
+## Constructor
+
+```typescript
+new AiRunner(
+  config: AiConfig,
+  model: AiModel,
+  logger: AiLogger
+)
+```
+
+**Parameters:**
+- `config: AiConfig` — Client configuration manager supplying retries, timeouts, headers, and call options.
+- `model: AiModel` — Language model manager resolving the active `LanguageModel`.
+- `logger: AiLogger` — Diagnostic logger instance.
+
+## Methods
+
+### Result & Usage State
+- `getLastResult(): AiGenerateResult<unknown> | undefined` — Returns a defensive shallow copy of the most recent completed, failed, or aborted result.
+- `getTotalUsage(): AiTotalUsage` — Returns a defensive copy of cumulative token usage (`inputTokens`, `outputTokens`, `totalTokens`, `requests`).
+- `setTotalUsage(usage?: Partial<AiTotalUsage>): this` — Restores or overwrites cumulative token usage statistics (normalizing invalid numbers to `0`).
+- `resetTotalUsage(): this` — Resets cumulative token usage statistics to zero.
+
+### Execution
+
+#### `generate`
+Executes non-streaming generation via `generateText()` with exponential backoff retries, optional structured `output`, tool parameters, and timeout enforcement.
+
+**Parameters:**
+- `createMessages: () => ModelMessage[]` — Callback constructing `ModelMessage[]` after `onBeforeRequest` finishes.
+- `options: AiRunnerGenerateOptions<TOutput> = {}` — Optional `system`, `tools`, `output`, `abortSignal`, `exitOnError`, and `onBeforeRequest` settings.
+
+**Returns:** `Promise<AiGenerateResult<TOutput>>` — Structured generation result with `status`, `completed`, `text`, `output`, `usage`, `finishReason`, tool steps, and `error`.
+
+```typescript
+const result = await runner.generate(
+  () => [{ role: 'user', content: 'Summarize clean architecture.' }],
+  { system: 'Answer in two sentences.' }
+)
+```
+
+#### `generateFullStream`
+Executes streaming generation via `streamText()` and yields normalized `AiStreamEvent` objects (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`).
+
+**Parameters:**
+- `createMessages: () => ModelMessage[]` — Callback constructing `ModelMessage[]` after `onBeforeRequest` finishes.
+- `options: AiRunnerStreamOptions = {}` — Optional `system`, `tools`, `abortSignal`, `onBeforeRequest`, `onStart`, and `onError` callbacks.
+
+**Returns:** `AsyncGenerator<AiStreamEvent>` — Async generator yielding typed stream events and recording the final result.
+
+```typescript
+for await (const event of runner.generateFullStream(() => [{ role: 'user', content: 'Solve 12 * 14' }])) {
+  if (event.type === 'text') {
+    process.stdout.write(event.text)
+  }
+}
+```
+
+#### `generateStream`
+Executes streaming generation via `streamText()`, yielding non-empty text chunks and recording final metadata in `getLastResult()`.
+
+**Parameters:**
+- `createMessages: () => ModelMessage[]` — Callback constructing `ModelMessage[]` after `onBeforeRequest` finishes.
+- `options: AiRunnerStreamOptions = {}` — Optional stream execution settings and lifecycle hooks.
+
+**Returns:** `AsyncGenerator<string>` — Async generator yielding non-empty text deltas.
+
+```typescript
+for await (const chunk of runner.generateStream(() => [{ role: 'user', content: 'Hello!' }])) {
+  process.stdout.write(chunk)
+}
+```
+
+## Types
+
+### AiRunnerGenerateOptions
+- `system?: string` — Optional system prompt string.
+- `tools?: AiToolCallParams` — Optional resolved tool call parameters (`tools`, `toolChoice`, `stopWhen`).
+- `output?: OutputInterface<TOutput>` — Optional Vercel AI SDK structured output specification.
+- `abortSignal?: AbortSignal` — Optional external abort signal cancelling generation and retry delays.
+- `exitOnError?: boolean` — Whether to call `process.exit(1)` after unrecoverable failure in Node.js.
+- `onBeforeRequest?: () => Promise<void>` — Optional async hook executed once before the first attempt.
+
+### AiRunnerStreamOptions
+- `system?: string` — Optional system prompt string.
+- `tools?: AiToolCallParams` — Optional resolved tool call parameters.
+- `abortSignal?: AbortSignal` — Optional external abort signal cancelling the stream.
+- `onBeforeRequest?: () => Promise<void>` — Optional async hook executed before starting the stream.
+- `onStart?: () => void` — Optional callback invoked when `streamText()` begins.
+- `onError?: (error: unknown) => void` — Optional callback invoked once when the stream reports an error.

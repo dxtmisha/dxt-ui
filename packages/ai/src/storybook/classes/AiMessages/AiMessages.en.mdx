@@ -1,0 +1,99 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiMessages - Conversation History Manager'/>
+
+# AiMessages Class
+
+The `AiMessages` class manages multi-turn conversation history (`ModelMessage[]` paired with serializable `AiMessageEntry` metadata) for `@dxtmisha/ai` chat sessions. It supports defensive cloning, role helpers, user-turn lookup, rollback/branching, JSON serialization, and sliding-window truncation via `maxMessages` and `trimToUserStart`.
+
+## Key Features
+
+- **Defensive Cloning** — clones incoming and outgoing `ModelMessage` objects and content part arrays so external mutations never corrupt stored history.
+- **Metadata Tracking** — stores `id`, `createdAt`, `usage`, and `model` per entry via `AiMessageEntry` and `AiMessageMeta`.
+- **Sliding-Window Trimming** — enforces `maxMessages` (positive finite integers), removes leading orphan `'tool'` messages, and optionally drops leading non-`'user'` turns when `trimToUserStart` is enabled.
+- **Rollback & Serialization** — supports `removeLast()`, `updateAt()`, `truncateFrom()`, `toJSON()`, and `fromJSON()` for persistent multi-turn chat sessions.
+
+## Constructor
+
+```typescript
+new AiMessages(
+  messages?: ModelMessage[],
+  maxMessages?: number,
+  trimToUserStart?: boolean
+)
+```
+
+**Parameters:**
+- `messages: ModelMessage[] = []` — initial conversation messages.
+- `maxMessages?: number` — optional sliding-window message limit (positive finite integers only).
+- `trimToUserStart: boolean = false` — whether trimming drops leading non-`'user'` messages.
+
+## Methods
+
+### State Checks
+- `isEmpty(): boolean` — Returns `true` when the conversation history contains no messages.
+- `isTrimToUserStart(): boolean` — Returns `true` when leading non-`'user'` messages are dropped during trimming.
+
+### Reading History
+- `get(): ModelMessage[]` — Returns a defensive copy of all stored `ModelMessage` items.
+- `getEntries(): AiMessageEntry[]` — Returns defensive copies of all stored `AiMessageEntry` records with metadata.
+- `getEntry(index: number): AiMessageEntry | undefined` — Returns a defensive copy of the entry at `index`, or `undefined` if out of bounds.
+- `getLast(): ModelMessage | undefined` — Returns a defensive copy of the most recent message, or `undefined` if empty.
+- `getLastUserIndex(): number` — Returns the zero-based index of the most recent `'user'` message, or `-1` if none exists.
+- `getLength(): number` — Returns the current number of stored messages.
+- `getMaxMessages(): number | undefined` — Returns the configured `maxMessages` limit, if set.
+
+### Updating & Appending
+- `set(messages?: ModelMessage[]): this` — Replaces the entire history with cloned copies of `messages` (defaults to `[]`) and applies trimming.
+- `setEntries(entries?: AiMessageEntry[]): this` — Replaces the entire history with cloned copies of `AiMessageEntry` records (defaults to `[]`) and applies trimming.
+- `setMaxMessages(maxMessages?: number): this` — Sets or clears the `maxMessages` limit and immediately trims history.
+- `setTrimToUserStart(trimToUserStart: boolean): this` — Enables or disables dropping leading non-`'user'` turns on trim and immediately trims history.
+- `add(message: ModelMessage, meta?: AiMessageMeta): this` — Appends a message with optional metadata and applies trimming.
+- `addAssistant(content: string, meta?: AiMessageMeta): this` — Appends an `'assistant'` text message with optional metadata.
+- `addList(messages: ModelMessage[], meta?: AiMessageMeta): this` — Appends multiple messages (applying `meta` to the last message) and trims history.
+- `addUser(content: string | Array<FilePart | TextPart>, meta?: AiMessageMeta): this` — Appends a `'user'` text or multimodal message with optional metadata.
+
+### Rollback & Serialization
+- `removeLast(): ModelMessage | undefined` — Removes and returns a clone of the most recent message, or `undefined` if empty.
+- `updateAt(index: number, message: ModelMessage, meta?: AiMessageMeta): boolean` — Replaces the message at `index`, preserving `id` and `createdAt` unless overridden in `meta`.
+- `reset(): this` — Clears all stored conversation messages.
+- `truncateFrom(index: number): this` — Removes all messages starting from `index` (inclusive).
+- `toJSON(): AiMessagesSnapshot` — Exports history entries and trimming settings as a JSON-serializable snapshot.
+- `fromJSON(snapshot: AiMessagesSnapshot): this` — Restores history entries and trimming settings from a serialized `AiMessagesSnapshot`.
+
+## Usage Example
+
+```typescript
+import { AiMessages } from '@dxtmisha/ai'
+
+const history = new AiMessages([], 10, true)
+
+history
+  .addUser('Summarize TypeScript strict mode.')
+  .addAssistant('Strict mode enables stronger type-checking flags.', { model: 'gpt-4.1' })
+
+const snapshot = history.toJSON()
+const restored = new AiMessages().fromJSON(snapshot)
+
+console.log(restored.getLength()) // 2
+```
+
+## Types
+
+### AiMessageMeta
+- `id?: string` — Optional unique message identifier (auto-generated if omitted).
+- `createdAt?: number` — Optional creation timestamp in milliseconds (defaults to `Date.now()`).
+- `usage?: LanguageModelUsage` — Optional token usage recorded for this message.
+- `model?: string` — Optional model identifier that produced this message.
+
+### AiMessageEntry
+- `id: string` — Unique message identifier.
+- `createdAt: number` — Creation timestamp in milliseconds.
+- `message: ModelMessage` — Vercel AI SDK model message payload.
+- `usage?: LanguageModelUsage` — Optional token usage recorded for this message.
+- `model?: string` — Optional model identifier that produced this message.
+
+### AiMessagesSnapshot
+- `messages: AiMessageEntry[]` — Stored message entries with metadata.
+- `maxMessages?: number` — Optional sliding-window message limit.
+- `trimToUserStart?: boolean` — Whether trimming drops leading non-user messages.

@@ -1,0 +1,47 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiProviders - Provider Registry & Cache (Static)'/>
+
+# AiProviders Class
+
+The `AiProviders` class is a **Static Registry & Connection Cache** for lazy AI provider wrapper functions (`AiProviderWrapper`) used with `@dxtmisha/ai` and the Vercel AI SDK. It manages provider registration, deterministic connection-key caching, and automatic cache eviction on provider updates or failed initializations.
+
+## Key Features
+
+- **Lazy Provider Registration** — registers dynamic SDK import wrappers (`aiProviderOpenAi`, `aiProviderClaude`, `aiProviderGoogle`, `aiProviderAntigravity`, or custom wrappers) without eagerly loading unused SDKs.
+- **Deterministic Bounded LRU Caching** — caches up to `128` resolved client promises (LRU) by `id`, `provider`, `key`, `baseURL`, recursively sorted `headers`, and recursively sorted `options.providerOptions` (distinguishing shared DAG objects from circular references).
+- **Failure-Safe Eviction** — automatically removes rejected initialization promises from the cache so subsequent calls retry cleanly.
+- **Fluent Static API** — `add()`, `addList()`, `remove()`, and `reset()` return `AiProviders` for concise setup chains.
+
+## Methods
+
+### Inspection
+- `AiProviders.has(name: string): boolean` — Checks whether a provider wrapper is registered under `name`.
+- `AiProviders.get(name: string): AiProviderWrapper | undefined` — Returns the registered provider wrapper function by `name`, if present.
+- `AiProviders.getAll(): AiProviderMap` — Returns a shallow copy record of all registered provider wrappers.
+- `AiProviders.getNames(): string[]` — Returns an array of all registered provider names.
+
+### Registration & Lifecycle
+- `AiProviders.add(name: string, wrapper: AiProviderWrapper): typeof AiProviders` — Adds or replaces a provider wrapper and clears cached instances for that provider.
+- `AiProviders.addList(wrappers: AiProviderMap): typeof AiProviders` — Registers multiple provider wrappers from a record.
+- `AiProviders.remove(name: string): typeof AiProviders` — Removes a provider wrapper and clears its cached instances.
+- `AiProviders.reset(): typeof AiProviders` — Clears all registered wrappers and cached client instances.
+
+### Resolution
+- `AiProviders.resolve(config: AiConfigOptions): Promise<AiProviderClient | undefined>` — Resolves and caches a provider factory or `LanguageModel` for the given connection configuration, returning `undefined` if `config.provider` is unregistered.
+
+## Usage Example
+
+```typescript
+import { AiProviders, aiProviderAntigravity, aiProviderOpenAi } from '@dxtmisha/ai'
+
+AiProviders.addList({
+  openai: aiProviderOpenAi,
+  antigravity: aiProviderAntigravity
+})
+
+const factory = await AiProviders.resolve({
+  provider: 'openai',
+  key: process.env.OPENAI_API_KEY
+})
+```

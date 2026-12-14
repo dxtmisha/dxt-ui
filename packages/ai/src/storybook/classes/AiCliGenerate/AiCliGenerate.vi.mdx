@@ -1,0 +1,66 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiCliGenerate - Bộ thực thi CLI không phát luồng'/>
+
+# Lớp AiCliGenerate
+
+Lớp `AiCliGenerate` thực thi các yêu cầu tạo văn bản không phát luồng qua CLI (`--output-format json`), giải mã UTF-8 đa byte trên bộ đệm `stdout`/`stderr`, kiểm tra trạng thái hủy và ủy quyền phân tích đầu ra cho lớp `AiCliParser`.
+
+## Các tính năng chính
+
+- **Giải mã UTF-8 theo luồng** — sử dụng `TextDecoder('utf-8')` với `{ stream: true }` và xả bộ đệm khi `close` để ký tự tiếng Việt, Cyrillic, CJK và Emoji không bị lỗi khi bị cắt ngang giữa các chunk.
+- **Bảo vệ hủy trước khi chạy tiến trình** — kiểm tra `abortSignal` trước và sau `processManager.ensureSpawn()` để không khởi chạy tiến trình con khi yêu cầu đã bị hủy.
+- **Hoàn tất lũy đẳng & chặn sự kiện muộn** — sau khi kết thúc do `close`, `error`, `abort` hoặc `timeout`, dọn dẹp tài nguyên và bỏ qua các sự kiện `stdout`, `stderr`, `error` đến sau.
+- **Định tuyến lỗi tập trung** — gửi sự kiện `aborted` và `processError` qua `ErrorCenter` theo nhóm `descriptor.providerId`.
+
+## Hàm khởi tạo
+
+```typescript
+new AiCliGenerate(
+  prompt: AiCliPrompt,
+  processManager: AiCliProcess,
+  parser: AiCliParser,
+  descriptor: AiCliDescriptor
+)
+```
+
+**Tham số:**
+- `prompt: AiCliPrompt` — bộ tuần tự hóa prompt CLI.
+- `processManager: AiCliProcess` — trình quản lý vòng đời tiến trình con CLI.
+- `parser: AiCliParser` — trình phân tích đầu ra CLI theo nhà cung cấp.
+- `descriptor: AiCliDescriptor` — bộ mô tả siêu dữ liệu nhà cung cấp CLI.
+
+## Các phương thức
+
+### `execute`
+Thực thi một lượt tạo văn bản không phát luồng qua CLI `--output-format json` và trả về `AiCliGenerateResult` chuẩn Vercel AI SDK v4.
+
+**Tham số:**
+- `resolvedModelId: string` — mã định danh mô hình truyền cho `--model`.
+- `displayModelId: string` — mã định danh mô hình ghi trong siêu dữ liệu phản hồi (`'default'` nếu để trống).
+- `callOptions: AiCliCallOptions` — tùy chọn gọi Vercel AI SDK v4 (`prompt`, `abortSignal`, v.v.).
+
+**Trả về:** `Promise<AiCliGenerateResult>` — kết quả tạo văn bản đã phân tích.
+
+```typescript
+import {
+  AI_ANTIGRAVITY_CLI_DESCRIPTOR,
+  AiAntigravityCliConfig,
+  AiAntigravityCliParser,
+  AiCliGenerate,
+  AiCliProcess,
+  AiCliPrompt
+} from '@dxtmisha/ai'
+
+const config = new AiAntigravityCliConfig()
+const generator = new AiCliGenerate(
+  new AiCliPrompt(),
+  new AiCliProcess(config),
+  new AiAntigravityCliParser(),
+  AI_ANTIGRAVITY_CLI_DESCRIPTOR
+)
+
+const result = await generator.execute('gemini-4-hydrogen', 'gemini-4-hydrogen', {
+  prompt: [{ role: 'user', content: [{ type: 'text', text: 'Giải thích async iterator' }] }]
+})
+```

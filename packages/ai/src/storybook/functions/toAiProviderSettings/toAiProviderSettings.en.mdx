@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/toAiProviderSettings - Extract Provider SDK Settings'/>
+
+# `toAiProviderSettings`
+
+Extracts standard **Vercel AI SDK** provider initialization settings (`apiKey`, `baseURL`, `headers`) from `AiConfigOptions`.
+
+## How it works
+
+- Maps `options.key` to `apiKey` and `options.baseURL` to `baseURL` only when they are non-empty strings (omitting empty or undefined values so provider SDKs can fall back to environment variables).
+- Shallow-clones `options.headers` (`{ ...options.headers }`) when provided to prevent accidental mutation of the caller's object.
+- Returns an empty object `{}` when `options` is omitted or contains no relevant fields.
+
+**Parameters:**
+- `options?: AiConfigOptions` — Optional client configuration options:
+  - `key?: string` — Provider API key (mapped to `apiKey`).
+  - `baseURL?: string` — Custom API endpoint base URL.
+  - `headers?: Record<string, string>` — Custom HTTP request headers.
+
+**Returns:** `AiProviderSettings` — Normalized provider SDK settings object:
+- `apiKey?: string` — Extracted API key (present only when `options.key` is non-empty).
+- `baseURL?: string` — Extracted base URL (present only when `options.baseURL` is non-empty).
+- `headers?: Record<string, string>` — Shallow copy of custom HTTP headers (present only when `options.headers` is defined).
+
+## Examples
+
+```typescript
+import { toAiProviderSettings } from '@dxtmisha/ai'
+
+const settings = toAiProviderSettings({
+  key: 'sk-example',
+  baseURL: 'https://api.example.com/v1',
+  headers: { 'X-App': 'dxt-ui' }
+})
+
+// {
+//   apiKey: 'sk-example',
+//   baseURL: 'https://api.example.com/v1',
+//   headers: { 'X-App': 'dxt-ui' }
+// }
+```

@@ -1,0 +1,106 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiConfig - Client Configuration Manager'/>
+
+# AiConfig Class
+
+The `AiConfig` class manages runtime configuration for the `@dxtmisha/ai` client (`provider`, `key`, `model`, `baseURL`, `headers`, `id`, image compression, retry limits, logging, and Vercel AI SDK call options). It isolates internal state via shallow cloning and notifies dependent managers (such as `AiModel`) via `onInvalidate` whenever connection or runtime settings change.
+
+## Key Features
+
+- **Immutable Snapshot Isolation** — clones incoming and outgoing configuration objects (`headers`, `compress`, `options`, including nested `stopSequences` and top-level `providerOptions` entries) so external mutations never silently alter internal state.
+- **Granular Invalidation** — invokes `onInvalidate(true)` for connection-level changes (`provider`, `key`, `baseURL`, `headers`, `id`, `options`, `set`) and `onInvalidate(false)` for lightweight updates (`model`, `compress`, `maxRetries`, `timeoutMs`, `shouldRetry`, `logger`).
+- **Safe Numeric & Logging Defaults** — normalizes `maxRetries` and `timeoutMs` against negative, fractional, `NaN`, and `Infinity` values, and formats diagnostic `getDetails()` strings safely without exposing `key` or `headers`.
+- **Fluent Chaining & Clearing** — every setter returns `this`, and optional connection fields can be cleared by calling the setter with no arguments.
+
+## Constructor
+
+```typescript
+new AiConfig(
+  config?: AiConfigOptions,
+  onInvalidate?: (resetClient?: boolean) => void
+)
+```
+
+**Parameters:**
+- `config: AiConfigOptions = {}` — initial AI client configuration options.
+- `onInvalidate?: (resetClient?: boolean) => void` — optional callback triggered after updates (`true` requires recreating the provider client; `false` allows reusing it).
+
+## Methods
+
+### State Checks
+- `isCompress(): boolean` — Returns `true` when image compression is enabled (`compress` is neither `undefined` nor `false`).
+- `isLogger(): boolean` — Returns `true` when diagnostic logging is enabled (`logger !== false`).
+
+### Reading Configuration
+- `get(): AiConfigOptions` — Returns an isolated shallow copy of the current configuration object with a cloned `options` record.
+- `getBaseURL(): string | undefined` — Returns the configured custom provider base URL, if set.
+- `getCompress(): AiImageCompressOptions` — Returns a shallow copy of image compression options, or `{}` when disabled or set to a boolean.
+- `getDetails(): string` — Returns formatted `options` entries (e.g. `' (temperature: 0.3)'`) for diagnostic logging, skipping `undefined` entries and handling non-serializable values safely.
+- `getHeaders(): Record<string, string> | undefined` — Returns a shallow copy of custom HTTP headers, if configured.
+- `getId(): string | undefined` — Returns the unique provider cache identifier, if set.
+- `getKey(): string | undefined` — Returns the configured provider API key, if set.
+- `getLogger(): AiLoggerOption` — Returns the active logger setting (`true`, `false`, or custom handler function; defaults to `true`).
+- `getMaxRetries(): number` — Returns a normalized non-negative integer retry count (`0` for negative, `NaN`, `Infinity`, or unset values).
+- `getModel(): string | undefined` — Returns the configured model identifier, if set.
+- `getOptions(): AiCallOptions` — Returns a shallow copy of additional Vercel AI SDK call and provider options.
+- `getProvider(): string | undefined` — Returns the configured provider name registered in `AiProviders`, if set.
+- `getShouldRetry(): AiShouldRetry | undefined` — Returns the configured custom retry predicate function, if set.
+- `getTimeoutMs(): number | undefined` — Returns the normalized positive integer request timeout in milliseconds, or `undefined` if unset or non-positive.
+
+### Updating Configuration
+- `set(config?: AiConfigOptions): this` — Replaces the entire configuration snapshot (defaults to `{}`) and triggers `onInvalidate(true)`.
+- `setBaseURL(baseURL?: string): this` — Sets or clears the custom provider base URL and triggers `onInvalidate(true)`.
+- `setCompress(compress?: AiImageCompressOptions | boolean): this` — Enables (`true` by default), configures, or disables (`false`) image compression and triggers `onInvalidate(false)`.
+- `setHeaders(headers?: Record<string, string>): this` — Sets or clears custom HTTP headers (cloned) and triggers `onInvalidate(true)`.
+- `setId(id?: string): this` — Sets or clears the unique provider cache identifier and triggers `onInvalidate(true)`.
+- `setKey(key?: string): this` — Sets or clears the provider API key and triggers `onInvalidate(true)`.
+- `setLogger(logger?: AiLoggerOption): this` — Enables (`true` by default), disables (`false`), or replaces the logger handler and triggers `onInvalidate(false)`.
+- `setMaxRetries(maxRetries?: number): this` — Sets or resets (defaults to `0`) the maximum retry attempts on generation failure and triggers `onInvalidate(false)`.
+- `setModel(model?: string): this` — Sets or clears the target model identifier and triggers `onInvalidate(false)`.
+- `setOptions(options?: AiCallOptions): this` — Replaces additional generation/provider options (defaults to `{}`) and triggers `onInvalidate(true)`.
+- `setProvider(provider?: string): this` — Sets or clears the active provider name and triggers `onInvalidate(true)`.
+- `setShouldRetry(shouldRetry?: AiShouldRetry): this` — Sets or clears a custom retry predicate without resetting the client and triggers `onInvalidate(false)`.
+- `setTimeoutMs(timeoutMs?: number): this` — Sets or clears the request timeout in milliseconds without resetting the client and triggers `onInvalidate(false)`.
+
+## Usage Example
+
+```typescript
+import { AiConfig } from '@dxtmisha/ai'
+
+const config = new AiConfig(
+  {
+    provider: 'openai',
+    key: process.env.OPENAI_API_KEY,
+    model: 'gpt-4o',
+    maxRetries: 2,
+    options: { temperature: 0.3 }
+  },
+  (resetClient) => {
+    console.log('Config updated, reset client:', resetClient)
+  }
+)
+
+config
+  .setModel('gpt-4.1')
+  .setCompress({ maxSize: 1280, mime: 'image/webp' })
+
+console.log(config.getModel())   // 'gpt-4.1'
+console.log(config.getDetails()) // ' (temperature: 0.3)'
+```
+
+## Types
+
+### AiConfigOptions
+- `id?: string` — Optional unique identifier for provider instance caching in `AiProviders`.
+- `provider?: string` — Provider name registered in `AiProviders`.
+- `key?: string` — Provider API key.
+- `model?: string` — Target model identifier.
+- `baseURL?: string` — Custom provider API base URL.
+- `headers?: Record<string, string>` — Custom HTTP headers for provider requests.
+- `compress?: AiImageCompressOptions | boolean` — Image compression options or toggle (`true` for defaults, `false` to disable).
+- `maxRetries?: number` — Maximum number of retry attempts on generation failure (defaults to `0`).
+- `timeoutMs?: number` — Optional request timeout in milliseconds.
+- `shouldRetry?: AiShouldRetry` — Optional custom predicate determining whether a failed attempt should be retried.
+- `logger?: AiLoggerOption` — Logger toggle (`true` / `false`) or custom handler function (`true` by default).
+- `options?: AiCallOptions` — Additional Vercel AI SDK generation and `providerOptions` settings.

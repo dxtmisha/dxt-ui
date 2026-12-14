@@ -1,0 +1,47 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiModel - Ленивый менеджер языковой модели'/>
+
+# Класс AiModel
+
+Класс `AiModel` управляет ленивой инициализацией, кэшированием, переключением и сбросом экземпляра `LanguageModel` Vercel AI SDK на основе `AiProviders`, `AiConfig` и `AiLogger`.
+
+## Ключевые особенности
+
+- **Ленивая инициализация** — загружает клиент провайдера только при первом вызове `ensure()` и записывает диагностическую информацию через `AiLogger`.
+- **Быстрое переключение модели** — если обёртка провайдера возвращает фабрику (`AiProviderFactory`), вызов `invalidate(false)` синхронно переключает модель без пересоздания клиента провайдера.
+- **Защита от гонок и дублирования (Concurrency & Race Conditions)** — дедуплицирует параллельные вызовы `ensure()` через `initPromise`, читает актуальный `config.getModel()` после загрузки провайдера и отслеживает счётчик сбросов (`initVersion`), исключая перезапись состояния устаревшими промисами.
+- **Поддержка фабрик и готовых моделей** — прозрачно работает как с `AiProviderFactory`, так и с готовым экземпляром `LanguageModel`.
+
+## Конструктор
+
+```typescript
+new AiModel(config: AiConfig, logger: AiLogger)
+```
+
+**Параметры:**
+- `config: AiConfig` — менеджер конфигурации AI-клиента.
+- `logger: AiLogger` — диагностический логгер, связанный с той же конфигурацией.
+
+## Методы
+
+- `get(): LanguageModel | undefined` — Возвращает текущий инициализированный экземпляр `LanguageModel` или `undefined`.
+- `ensure(): Promise<LanguageModel | undefined>` — Лениво инициализирует и кэширует `LanguageModel` через `AiProviders.resolve()`, логируя метаданные при успехе.
+- `invalidate(resetClient?: boolean): void` — Полностью сбрасывает `LanguageModel` и кэшированную `providerFactory` при `resetClient = true`, иначе переключает модель через кэшированную фабрику по `config.getModel()`.
+
+## Пример использования
+
+```typescript
+import { AiConfig, AiLogger, AiModel, AiProviders, aiProviderOpenAi } from '@dxtmisha/ai'
+
+AiProviders.add('openai', aiProviderOpenAi)
+
+const config = new AiConfig(
+  { provider: 'openai', key: process.env.OPENAI_API_KEY, model: 'gpt-4o' },
+  resetClient => aiModel.invalidate(resetClient)
+)
+const aiModel = new AiModel(config, new AiLogger(config))
+
+const model = await aiModel.ensure()
+config.setModel('gpt-4.1') // Переиспользует кэшированную фабрику провайдера
+```

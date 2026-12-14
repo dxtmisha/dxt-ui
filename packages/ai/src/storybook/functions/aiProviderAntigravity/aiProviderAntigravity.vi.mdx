@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/aiProviderAntigravity - Factory nhà cung cấp Google Antigravity CLI'/>
+
+# `aiProviderAntigravity`
+
+Hàm bọc khởi tạo lười cho nhà cung cấp **Google Antigravity CLI (`agy`)**. Khởi tạo `AiAntigravityCLI` với `options?.options?.providerOptions` và trả về factory nhà cung cấp **Vercel AI SDK v4** (`AiProviderFactory`).
+
+## Cách thức hoạt động
+
+- Khởi tạo đối tượng `new AiAntigravityCLI(options?.options?.providerOptions)`.
+- Gọi `.createFactory()` để trả về `AiProviderFactory` có thể gọi trực tiếp, hoạt động dựa trên tiến trình `agy` CLI cục bộ.
+- Tương thích sẵn với `AiConfig` / `Ai` (dưới dạng nhà cung cấp `'antigravity'` tích hợp hoặc hàm tùy chỉnh) mà không cần cài thêm gói SDK ngoài hay khóa API.
+
+**Tham số:**
+- `options?: AiConfigOptions` — Tùy chọn cấu hình client:
+  - `options?: AiOptions` — Tùy chọn sinh nội dung bổ sung:
+    - `providerOptions?: AiAntigravityCliOptions` — Các tùy chọn truyền vào `AiAntigravityCLI` (ví dụ: `binary`, `cwd`, `timeout`, `model`, `extraArgs`).
+
+**Trả về:** `Promise<AiProviderFactory>` — Promise trả về factory nhà cung cấp Antigravity CLI đã khởi tạo.
+
+## Ví dụ
+
+```typescript
+import { aiProviderAntigravity } from '@dxtmisha/ai'
+
+const factory = await aiProviderAntigravity({
+  options: {
+    providerOptions: {
+      cwd: '/path/to/workspace',
+      timeout: 60_000
+    }
+  }
+})
+
+const model = factory('gemini-2.5-pro')
+```
