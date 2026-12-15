@@ -1,0 +1,72 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiAntigravityCLI - Bộ điều phối nhà cung cấp Antigravity CLI'/>
+
+# Lớp AiAntigravityCLI
+
+Lớp `AiAntigravityCLI` kế thừa `AiCli<AiAntigravityCliConfig, AiAntigravityCliParser>` để tích hợp Google Antigravity CLI (`agy`) như một nhà cung cấp `LanguageModel` chuẩn Vercel AI SDK v4. Lớp kết hợp lười `AiAntigravityCliConfig`, `AiAntigravityCliParser`, `AiCliPrompt`, `AiCliProcess`, `AiCliGenerate` và `AiCliStream`.
+
+## Các tính năng chính
+
+- **Kiến trúc trình quản lý con khởi tạo lười** — kế thừa cơ chế khởi tạo lười của `AiCli`, chỉ tạo bộ tuần tự hóa prompt, trình quản lý tiến trình, bộ phân tích đầu ra, bộ thực thi tạo văn bản và phát luồng khi cần.
+- **Tương thích Vercel AI SDK v4** — tạo thực thể `AiCliLanguageModel` (`specificationVersion: 'v4'`) và hàm nhà máy `AiProviderFactory` dùng trực tiếp với `Ai`, `AiProviders`, `generateText()` và `streamText()`.
+- **Chuyển tiếp trực tiếp URL HTTP(S)** — khai báo `supportedUrls` (`/^https?:\/\//i`) để URL tệp và hình ảnh được đưa thẳng vào prompt CLI mà không bị SDK tải trước qua mạng.
+- **Dự phòng mô hình CLI mặc định** — khi bỏ trống hoặc truyền chuỗi khoảng trắng cho `modelId`, lớp tự động dùng mô hình mặc định của `agy` (`modelId: 'default'`).
+
+## Hàm khởi tạo
+
+```typescript
+new AiAntigravityCLI(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Tham số:**
+- `providerOptions?: AiCallOptions['providerOptions']` — tùy chọn cấu hình nhà cung cấp chứa khối `antigravity` (`command`, `cwd`, `args`, `env`, `timeoutMs`).
+
+## Các phương thức
+
+### Truy cập trình quản lý
+- `getConfig(): AiAntigravityCliConfig` — Trả về trình quản lý cấu hình `AiAntigravityCliConfig`.
+- `getGenerator(): AiCliGenerate` — Khởi tạo lười và trả về bộ thực thi không phát luồng `AiCliGenerate`.
+- `getParser(): AiAntigravityCliParser` — Khởi tạo lười và trả về bộ phân tích đầu ra `AiAntigravityCliParser`.
+- `getProcessManager(): AiCliProcess` — Khởi tạo lười và trả về trình quản lý tiến trình `AiCliProcess`.
+- `getPrompt(): AiCliPrompt` — Khởi tạo lười và trả về bộ tuần tự hóa prompt `AiCliPrompt`.
+- `getStreamer(): AiCliStream` — Khởi tạo lười và trả về bộ thực thi phát luồng `AiCliStream`.
+
+### Tạo nhà cung cấp & mô hình
+
+#### `createFactory`
+Đảm bảo `node:child_process` sẵn sàng và trả về hàm nhà máy `AiProviderFactory` (`(modelId: string) => AiCliLanguageModel`).
+
+**Trả về:** `Promise<AiProviderFactory>` — hàm nhà máy tương thích với `AiProviders`.
+
+```typescript
+const cli = new AiAntigravityCLI({ antigravity: { cwd: '/workspace/app' } })
+const factory = await cli.createFactory()
+const model = factory('gemini-4-hydrogen')
+```
+
+#### `createModel`
+Tạo đối tượng `LanguageModel` chuẩn Vercel AI SDK v4 gắn với mã định danh mô hình được chỉ định (`doGenerate` và `doStream` tự động khởi tạo `node:child_process`).
+
+**Tham số:**
+- `modelId: string = ''` — mã định danh mô hình CLI mục tiêu (mặc định `''`, sử dụng mô hình mặc định của `agy`).
+
+**Trả về:** `AiCliLanguageModel` — đối tượng `LanguageModel` phiên bản v4.
+
+```typescript
+import { Ai, AiProviders, aiProviderAntigravity } from '@dxtmisha/ai'
+
+AiProviders.add('antigravity', aiProviderAntigravity)
+
+const ai = new Ai({
+  provider: 'antigravity',
+  model: 'gemini-4-hydrogen',
+  options: {
+    providerOptions: {
+      antigravity: { cwd: process.cwd(), timeoutMs: 60000 }
+    }
+  }
+})
+
+const reply = await ai.generate('Tóm tắt cấu trúc kho mã.', false)
+```

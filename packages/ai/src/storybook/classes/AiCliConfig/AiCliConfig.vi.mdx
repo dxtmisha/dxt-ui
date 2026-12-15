@@ -1,0 +1,89 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiCliConfig - Trình quản lý cấu hình CLI cơ sở'/>
+
+# Lớp AiCliConfig
+
+Lớp `AiCliConfig` là **trình quản lý cấu hình cơ sở** cho các nhà cung cấp AI chạy qua CLI. Lớp trích xuất `command`, `cwd`, `args`, `env` và `timeoutMs` từ `providerOptions[descriptor.optionsKey]`, bảo vệ trạng thái khỏi dữ liệu không hợp lệ hoặc đột biến từ bên ngoài và xây dựng mảng đối số an toàn (`toArgs`) cho `node:child_process`.
+
+## Các tính năng chính
+
+- **Trích xuất theo bộ mô tả** — đọc cấu hình theo khóa `descriptor.optionsKey` và quay về `descriptor.defaultCommand` khi `command` trống.
+- **Tính bất biến phòng vệ** — `getArgs()`, `getDescriptor()` và `getEnv()` trả về bản sao nông để ngăn thay đổi ngoài ý muốn lên trạng thái nội bộ hoặc hằng số dùng chung.
+- **Chuẩn hóa & bảo mật an toàn** — cắt bỏ khoảng trắng/rỗng ở `command` và `cwd`, kiểm tra `timeoutMs` dương hữu hạn, lọc khóa prototype (`__proto__`, `constructor`, `prototype`) trong `env` và tạo mảng `string[]` không qua shell.
+- **Điểm mở rộng cờ lệnh** — lớp con có thể ghi đè `protected toFormatArgs(outputFormat)` hoặc `toArgs(...)`.
+
+## Hàm khởi tạo
+
+```typescript
+new AiCliConfig(
+  descriptor: AiCliDescriptor,
+  providerOptions?: AiCallOptions['providerOptions']
+)
+```
+
+**Tham số:**
+- `descriptor: AiCliDescriptor` — bộ mô tả siêu dữ liệu CLI (`providerId`, `displayName`, `optionsKey`, `defaultCommand`).
+- `providerOptions?: AiCallOptions['providerOptions']` — đối tượng tùy chọn nhà cung cấp Vercel AI SDK tùy chọn.
+
+## Các phương thức
+
+### Đọc cấu hình
+- `getArgs(): string[] | undefined` — Trả về bản sao nông của các đối số CLI bổ sung nếu có.
+- `getCommand(): string` — Trả về lệnh hoặc đường dẫn thực thi CLI đã cấu hình.
+- `getCwd(): string | undefined` — Trả về thư mục làm việc đã chuẩn hóa cho tiến trình CLI nếu có.
+- `getDescriptor(): AiCliDescriptor` — Trả về bản sao nông của bộ mô tả siêu dữ liệu nhà cung cấp CLI.
+- `getEnv(): NodeJS.ProcessEnv | undefined` — Trả về bản sao nông của biến môi trường tiến trình con nếu có.
+- `getTimeoutMs(): number | undefined` — Trả về thời gian chờ dương hữu hạn (mili giây) nếu đã đặt.
+
+### Cập nhật cấu hình
+- `set(providerOptions?: AiCallOptions['providerOptions']): this` — Trích xuất và áp dụng cấu hình từ `providerOptions[descriptor.optionsKey]`.
+- `setArgs(args?: unknown): this` — Đặt đối số CLI bổ sung (lọc bỏ phần tử không phải chuỗi) hoặc xóa.
+- `setCommand(command?: unknown): this` — Đặt lệnh thực thi CLI (quay về `descriptor.defaultCommand` khi rỗng hoặc không phải chuỗi).
+- `setCwd(cwd?: unknown): this` — Đặt thư mục làm việc (cắt khoảng trắng và xóa nếu rỗng).
+- `setEnv(env?: unknown): this` — Gộp biến môi trường chuỗi an toàn với `process.env` hoặc xóa.
+- `setTimeoutMs(timeoutMs?: unknown): this` — Đặt thời gian chờ dương hữu hạn (ms) hoặc xóa giá trị không hợp lệ.
+- `reset(): this` — Đặt lại toàn bộ thuộc tính cấu hình CLI về mặc định.
+
+### Tạo mảng đối số
+
+#### `toArgs`
+Xây dựng mảng đối số CLI theo thứ tự để gọi tệp thực thi CLI đã cấu hình.
+
+**Tham số:**
+- `outputFormat: AiCliOutputFormat` — định dạng đầu ra CLI (`'json'` hoặc `'stream-json'`).
+- `modelId: string` — mã định danh mô hình mục tiêu (bỏ qua `--model` khi rỗng hoặc chỉ gồm khoảng trắng).
+- `promptText: string` — chuỗi prompt đã tuần tự hóa truyền sau cờ `-p`.
+
+**Trả về:** `string[]` — mảng đối số CLI theo đúng thứ tự.
+
+```typescript
+import { AiCliConfig } from '@dxtmisha/ai'
+
+const config = new AiCliConfig(
+  {
+    providerId: 'custom-cli',
+    displayName: 'Custom CLI',
+    optionsKey: 'customCli',
+    defaultCommand: 'custom-cli'
+  },
+  {
+    customCli: {
+      cwd: '/workspace/app',
+      args: ['--no-color'],
+      timeoutMs: 30000
+    }
+  }
+)
+
+const argv = config.toArgs('json', 'model-v1', 'Tóm tắt thay đổi')
+// ['--output-format', 'json', '--model', 'model-v1', '--no-color', '-p', 'Tóm tắt thay đổi']
+```
+
+## Các kiểu dữ liệu
+
+### AiCliDescriptor
+- `providerId: string` — mã định danh nhà cung cấp trong siêu dữ liệu Vercel AI SDK v4 và nhóm `ErrorCenter`.
+- `displayName: string` — tên hiển thị dễ đọc của CLI dùng trong thông báo lỗi.
+- `optionsKey: string` — khóa trong `providerOptions` chứa cài đặt riêng của CLI.
+- `defaultCommand: string` — lệnh thực thi CLI mặc định.

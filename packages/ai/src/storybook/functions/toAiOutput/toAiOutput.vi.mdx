@@ -1,0 +1,43 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/toAiOutput - Tạo đặc tả đầu ra có cấu trúc'/>
+
+# `toAiOutput`
+
+Chuyển đổi `AiObjectSchema<TOutput>` (Zod, Standard Schema, `Schema` AI SDK, `LazySchema`, đối tượng `JSONSchema7` thuần hoặc `AiSchemaOptions`) thành đặc tả **Vercel AI SDK `Output.object(...)`** để tạo dữ liệu JSON đảm bảo đúng schema.
+
+## Cách thức hoạt động
+
+- Nhận diện đối tượng bọc `AiSchemaOptions` (`{ schema, name?, description? }`) và chuyển tiếp `name`, `description` tùy chọn vào `Output.object()`.
+- Giữ nguyên các `FlexibleSchema` gốc (hàm `LazySchema`, `~standard` Standard Schema, thực thể `jsonSchema()`/`zodSchema()`) và chuyển đổi schema Zod v3 cũ qua `zodSchema()`.
+- Tự động bọc các đối tượng `JSONSchema7` thuần bằng `jsonSchema<TOutput>()`, cho phép khai báo cấu trúc JSON mà không cần cài thêm thư viện xác thực bên ngoài.
+
+**Tham số:**
+- `input: AiObjectSchema<TOutput>` — Schema mục tiêu hoặc đối tượng tùy chọn schema:
+  - `schema: AiSchemaInput<TOutput>` — schema xác thực hoặc `JSONSchema7` (khi truyền `AiSchemaOptions`).
+  - `name?: string` — tên schema tùy chọn để hướng dẫn mô hình của nhà cung cấp.
+  - `description?: string` — mô tả schema tùy chọn để hướng dẫn mô hình của nhà cung cấp.
+
+### Ràng buộc Generic (Generic Constraints)
+- `TOutput = Record<string, unknown>` — kiểu TypeScript mong đợi của đối tượng JSON sau khi phân tích.
+
+**Trả về:** `OutputInterface<TOutput>` — đặc tả đầu ra đối tượng có cấu trúc của Vercel AI SDK tương thích với `generateText({ output })`.
+
+## Ví dụ
+
+```typescript
+import { toAiOutput } from '@dxtmisha/ai'
+
+const output = toAiOutput({
+  schema: {
+    type: 'object',
+    properties: {
+      intent: { type: 'string', enum: ['sales', 'support'] },
+      priority: { type: 'number' }
+    },
+    required: ['intent', 'priority']
+  },
+  name: 'TicketClassification',
+  description: 'Phân loại yêu cầu khách hàng'
+})
+```

@@ -1,0 +1,51 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiAntigravityCliParser - Trình phân tích đầu ra Antigravity CLI'/>
+
+# Lớp AiAntigravityCliParser
+
+Lớp `AiAntigravityCliParser` kế thừa `AiCliParser` để phân tích gói kết quả JSON (`agy --output-format json`), các dòng phát luồng NDJSON (`agy --output-format stream-json`) và thống kê token của Antigravity thành cấu trúc chuẩn Vercel AI SDK v4.
+
+## Các tính năng chính
+
+- **Phân biệt gói kết quả CLI và JSON người dùng** — tách bạch gói kết quả CLI (`response`, `status`, `conversation_id`, `usage`) với văn bản thuần, mảng JSON hoặc JSON tùy ý của người dùng mà không làm mất nội dung.
+- **Chuẩn hóa sự kiện NDJSON** — `parseStreamLine()` ánh xạ `init` (với `conversation_id` không rỗng), `step_update` (`agent_response`) và `result` sang `AiCliStreamAction`, trả về `undefined` cho văn bản thuần.
+- **Chuẩn hóa thống kê token** — `toUsage()` chuyển đổi `input_tokens`, `output_tokens`, `thinking_tokens` và `cache_read_tokens` sang `AiCliUsage` (tách `text` và `reasoning`).
+- **Định tuyến lỗi tập trung** — báo cáo trạng thái khác `SUCCESS` kèm phản hồi rỗng qua `ErrorCenter` (`group: 'antigravity-cli'`, `code: 'status'`).
+
+## Các phương thức
+
+- `parseStreamEvent(rawLine: string): AiAntigravityCliStreamEvent | undefined` — Phân tích một dòng NDJSON khi có trường chuỗi `event`, trả về `undefined` cho văn bản thuần hoặc JSON không phải sự kiện.
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Ánh xạ một dòng NDJSON đã cắt khoảng trắng thành `AiCliStreamAction`, hoặc `undefined` cho văn bản thuần.
+- `toEmptyUsage(): AiCliUsage` — Trả về đối tượng thống kê token rỗng chuẩn Vercel AI SDK v4 (kế thừa từ `AiCliParser`).
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Phân tích `stdout` thô thành `AiCliGenerateResult`, giữ nguyên văn bản thuần nếu không phải gói kết quả CLI.
+- `toUsage(usage?: AiAntigravityCliUsage): AiCliUsage` — Chuyển đổi bộ đếm token thô sang đối tượng `AiCliUsage` chuẩn hóa.
+
+## Ví dụ sử dụng
+
+```typescript
+import { AiAntigravityCliParser } from '@dxtmisha/ai'
+
+const parser = new AiAntigravityCliParser()
+
+const result = parser.toGenerateResult(
+  JSON.stringify({
+    conversation_id: 'conv-1',
+    status: 'SUCCESS',
+    response: 'Hoàn tất.',
+    usage: { input_tokens: 20, output_tokens: 5, thinking_tokens: 2 }
+  }),
+  'gemini-4-hydrogen'
+)
+
+const action = parser.parseStreamLine('{"event":"init","conversation_id":"conv-1"}')
+// { type: 'metadata', id: 'conv-1' }
+```
+
+## Các kiểu dữ liệu
+
+### AiAntigravityCliResultPayload
+- `conversation_id?: string` — mã định danh hội thoại của phiên.
+- `status?: string` — trạng thái thực thi CLI (ví dụ `'SUCCESS'`).
+- `response?: string` — văn bản phản hồi được tạo.
+- `usage?: AiAntigravityCliUsage` — số liệu sử dụng token thô của CLI.

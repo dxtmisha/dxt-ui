@@ -1,0 +1,85 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiCliProcess - Trình quản lý tiến trình con CLI'/>
+
+# Lớp AiCliProcess
+
+Lớp `AiCliProcess` quản lý toàn bộ vòng đời tiến trình con CLI: tải lười `node:child_process`, khởi chạy tiến trình không qua shell, điều phối cơ chế hủy `AbortSignal` và `timeoutMs` loại trừ lẫn nhau, gửi `SIGTERM` và định tuyến lỗi qua `ErrorCenter`.
+
+## Các tính năng chính
+
+- **Tải lười & khử trùng lặp `node:child_process`** — `ensureSpawn()` chỉ nạp `spawn` khi cần và gộp các lời gọi khởi tạo đồng thời, đảm bảo an toàn SSR.
+- **Dọn dẹp hủy & quá giờ loại trừ lẫn nhau** — khi `AbortSignal` hoặc `timeoutMs` kích hoạt, cơ chế còn lại được dọn ngay lập tức; nếu `abortSignal` đã hủy trước đó thì không tạo bộ hẹn giờ.
+- **Kết thúc tiến trình lũy đẳng** — `terminate()` chỉ gửi `SIGTERM` khi `!childProcess.killed`.
+- **Định tuyến lỗi tập trung** — ghi nhận các lỗi `spawnNotInitialized`, `aborted`, `timeout` và `exit` qua `ErrorCenter` theo nhóm `descriptor.providerId`.
+
+## Hàm khởi tạo
+
+```typescript
+new AiCliProcess(config: AiCliConfig)
+```
+
+**Tham số:**
+- `config: AiCliConfig` — trình quản lý cấu hình CLI cung cấp lệnh, đối số, thư mục làm việc, biến môi trường, thời gian chờ và bộ mô tả.
+
+## Các phương thức
+
+### `createExitError`
+Tạo `Error` mô tả chi tiết và ghi nhận sự kiện `exit` vào `ErrorCenter` khi tiến trình CLI thoát với mã khác 0 (ưu tiên `stderr` trước `stdout`).
+
+**Tham số:**
+- `exitCode: number | null` — mã thoát của tiến trình (hiển thị `'unknown'` khi `null`).
+- `stderrText: string` — dữ liệu stderr thu được.
+- `stdoutText: string` — dữ liệu stdout thu được.
+
+**Trả về:** `Error` — đối tượng lỗi đã định dạng.
+
+```typescript
+const error = processManager.createExitError(1, 'Authentication failed', '')
+```
+
+### `ensureSpawn`
+Tải lười và lưu đệm hàm `spawn` từ `node:child_process`, gộp các lời gọi đồng thời.
+
+**Trả về:** `Promise<typeof nodeSpawn>` — hàm `spawn` của Node.js.
+
+```typescript
+await processManager.ensureSpawn()
+```
+
+### `spawn`
+Khởi chạy tiến trình con CLI với mảng đối số từ `config.toArgs(...)` và gắn các hook hủy `abortSignal` / `timeoutMs`. Cần gọi `ensureSpawn()` trước đó.
+
+**Tham số:**
+- `outputFormat: AiCliOutputFormat` — định dạng đầu ra CLI (`'json'` hoặc `'stream-json'`).
+- `modelId: string` — mã định danh mô hình đã chuẩn hóa.
+- `promptText: string` — chuỗi prompt đã tuần tự hóa.
+- `abortSignal: AbortSignal | undefined` — tín hiệu hủy tùy chọn.
+- `onCancel: (error: unknown) => void` — hàm gọi lại khi hủy hoặc quá giờ.
+
+**Trả về:** `AiCliSpawnedProcess` — đối tượng gồm `childProcess` và hàm `cleanup()`.
+
+```typescript
+import { AiCliConfig, AiCliProcess } from '@dxtmisha/ai'
+
+const config = new AiCliConfig(descriptor, { customCli: { timeoutMs: 30000 } })
+const processManager = new AiCliProcess(config)
+await processManager.ensureSpawn()
+
+const { childProcess, cleanup } = processManager.spawn('json', 'model-1', 'Ping', undefined, (error) => {
+  console.error(error)
+})
+childProcess.on('close', () => cleanup())
+```
+
+### `terminate`
+Kết thúc tiến trình con đang chạy một cách an toàn bằng `SIGTERM` nếu chưa bị dừng.
+
+**Tham số:**
+- `childProcess: ChildProcess` — tiến trình con đã khởi chạy.
+
+**Trả về:** `void`.
+
+```typescript
+processManager.terminate(childProcess)
+```

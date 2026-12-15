@@ -1,0 +1,85 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiCliProcess - CLI Child Process Manager'/>
+
+# AiCliProcess Class
+
+The `AiCliProcess` class manages the complete lifecycle of CLI child processes: lazily loading `node:child_process`, spawning processes without shell interpolation, coordinating mutually exclusive `AbortSignal` and `timeoutMs` cancellation hooks, sending `SIGTERM`, and routing exit/abort/timeout errors through `ErrorCenter`.
+
+## Key Features
+
+- **Lazy & Deduplicated `node:child_process` Import** — `ensureSpawn()` loads `spawn` on demand and deduplicates concurrent initialization calls, keeping module import SSR- and bundle-safe.
+- **Mutually Exclusive Abort & Timeout Cleanup** — firing either `AbortSignal` or `timeoutMs` immediately cleans up the other hook and skips timer creation if `abortSignal` is already aborted.
+- **Idempotent Termination** — `terminate()` sends `SIGTERM` only when `!childProcess.killed`.
+- **Centralized Error Telemetry** — routes `spawnNotInitialized`, `aborted`, `timeout`, and `exit` errors through `ErrorCenter` under `descriptor.providerId`.
+
+## Constructor
+
+```typescript
+new AiCliProcess(config: AiCliConfig)
+```
+
+**Parameters:**
+- `config: AiCliConfig` — CLI configuration manager supplying command, arguments, working directory, environment variables, timeout, and provider descriptor.
+
+## Methods
+
+### `createExitError`
+Creates a descriptive `Error` and logs an `exit` event to `ErrorCenter` when a CLI child process exits with a non-zero code (preferring trimmed `stderr` over `stdout`).
+
+**Parameters:**
+- `exitCode: number | null` — Process exit code (formatted as `'unknown'` when `null`).
+- `stderrText: string` — Captured stderr output.
+- `stdoutText: string` — Captured stdout output.
+
+**Returns:** `Error` — Formatted error instance.
+
+```typescript
+const error = processManager.createExitError(1, 'Authentication failed', '')
+```
+
+### `ensureSpawn`
+Lazily imports and caches `spawn` from `node:child_process`, deduplicating concurrent calls.
+
+**Returns:** `Promise<typeof nodeSpawn>` — Cached Node.js `spawn` function.
+
+```typescript
+await processManager.ensureSpawn()
+```
+
+### `spawn`
+Spawns the CLI child process using `config.toArgs(...)` and attaches mutually exclusive `abortSignal` and `timeoutMs` cancellation hooks. Requires `ensureSpawn()` to have resolved beforehand.
+
+**Parameters:**
+- `outputFormat: AiCliOutputFormat` — CLI output format (`'json'` or `'stream-json'`).
+- `modelId: string` — Resolved model identifier.
+- `promptText: string` — Serialized prompt text.
+- `abortSignal: AbortSignal | undefined` — Optional abort signal.
+- `onCancel: (error: unknown) => void` — Cancellation callback invoked on abort or timeout.
+
+**Returns:** `AiCliSpawnedProcess` — Handle containing `childProcess` and `cleanup()`.
+
+```typescript
+import { AiCliConfig, AiCliProcess } from '@dxtmisha/ai'
+
+const config = new AiCliConfig(descriptor, { customCli: { timeoutMs: 30000 } })
+const processManager = new AiCliProcess(config)
+await processManager.ensureSpawn()
+
+const { childProcess, cleanup } = processManager.spawn('json', 'model-1', 'Ping', undefined, (error) => {
+  console.error(error)
+})
+childProcess.on('close', () => cleanup())
+```
+
+### `terminate`
+Terminates a running child process gracefully via `SIGTERM` if it has not already been killed.
+
+**Parameters:**
+- `childProcess: ChildProcess` — Spawned child process handle.
+
+**Returns:** `void`.
+
+```typescript
+processManager.terminate(childProcess)
+```

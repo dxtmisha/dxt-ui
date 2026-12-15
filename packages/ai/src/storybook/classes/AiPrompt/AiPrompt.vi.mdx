@@ -1,0 +1,39 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiPrompt - Trình quản lý System Prompt'/>
+
+# Lớp AiPrompt
+
+Lớp `AiPrompt` quản lý các chỉ dẫn system prompt tích lũy cho yêu cầu `@dxtmisha/ai` (`add`, `get`, `reset`, `toSystem`). Lớp nối từng dòng mới và tạo chuỗi `system` đã cắt khoảng trắng (hoặc `undefined` khi rỗng) cho các lời gọi Vercel AI SDK.
+
+## Các tính năng chính
+
+- **Xây dựng prompt từng bước** — `add()` nối mỗi chỉ dẫn trên một dòng mới và trả về `this` để gọi nối tiếp.
+- **Định dạng `system` gọn gàng** — `toSystem()` cắt khoảng trắng đầu/cuối và trả về `undefined` khi không có nội dung.
+- **Tái sử dụng linh hoạt** — `reset()` xóa bộ đệm tích lũy để tái sử dụng cùng thực thể cho yêu cầu tiếp theo.
+- **Không phụ thuộc & an toàn SSR** — trình quản lý chuỗi thuần trong bộ nhớ, không có biến toàn cục trình duyệt hay trạng thái dùng chung.
+
+## Các phương thức
+
+- `get(): string` — Trả về chuỗi prompt thô đã tích lũy.
+- `add(prompt: string): this` — Nối `\n${prompt}` vào bộ đệm prompt và trả về thực thể hiện tại.
+- `reset(): this` — Xóa toàn bộ chuỗi prompt (`''`) và trả về thực thể hiện tại.
+- `toSystem(): string | undefined` — Trả về chuỗi prompt đã cắt khoảng trắng, hoặc `undefined` nếu rỗng hay chỉ chứa khoảng trắng.
+
+## Ví dụ sử dụng
+
+```typescript
+import { AiPrompt } from '@dxtmisha/ai'
+
+const prompt = new AiPrompt()
+
+prompt
+  .add('Bạn là người đánh giá TypeScript nghiêm ngặt.')
+  .add('Trả lời ngắn gọn.')
+
+console.log(prompt.toSystem())
+// 'Bạn là người đánh giá TypeScript nghiêm ngặt.\nTrả lời ngắn gọn.'
+
+prompt.reset()
+console.log(prompt.toSystem()) // undefined
+```

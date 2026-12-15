@@ -1,0 +1,46 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiCliPrompt - CLI Prompt Serializer'/>
+
+# AiCliPrompt Class
+
+The `AiCliPrompt` class serializes Vercel AI SDK v4 prompt message arrays (`readonly AiCliPromptMessage[]`) into a clean plain-text prompt string suitable for CLI provider arguments.
+
+## Key Features
+
+- **Single-User Unwrapping** — when the prompt contains only a single `User` message, returns the raw message text without redundant role headers.
+- **Multi-Role Formatting** — formats `System`, `User`, `Assistant`, and `Tool` sections separated by blank lines while skipping empty or whitespace-only system prompts (preserving valid falsy strings such as `'0'` or `'false'`).
+- **Full v4 Content Part Support** — handles `text`, `reasoning`, `file`, `reasoning-file` (raw `URL` and tagged `SharedV4FileData` variants), `tool-call`, and `tool-result` parts.
+- **Crash-Safe Serialization** — safely serializes circular structures, `BigInt`, `undefined`, and null-prototype objects without throwing or mutating caller arrays.
+
+## Methods
+
+### `toText`
+Converts a Vercel AI SDK v4 prompt message array into a formatted CLI prompt string.
+
+**Parameters:**
+- `prompt: readonly AiCliPromptMessage[]` — Ordered list of prompt messages (`system`, `user`, `assistant`, `tool`).
+
+**Returns:** `string` — Serialized prompt text (or `''` when no non-empty sections exist).
+
+```typescript
+import { AiCliPrompt } from '@dxtmisha/ai'
+
+const serializer = new AiCliPrompt()
+
+const text = serializer.toText([
+  { role: 'system', content: 'Answer concisely.' },
+  {
+    role: 'user',
+    content: [
+      {
+        type: 'file',
+        mediaType: 'application/pdf',
+        filename: 'spec.pdf',
+        data: { type: 'url', url: new URL('https://example.com/spec.pdf') }
+      },
+      { type: 'text', text: 'Summarize the specification.' }
+    ]
+  }
+])
+```

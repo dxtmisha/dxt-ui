@@ -1,0 +1,33 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/aiProviderGoogle - Factory nhà cung cấp Google AI Gemini'/>
+
+# `aiProviderGoogle`
+
+Hàm bọc khởi tạo lười cho nhà cung cấp **Google AI (Gemini)** thông qua `@ai-sdk/google`. Tự động nạp động `@ai-sdk/google` tại thời điểm chạy và khởi tạo `createGoogleGenerativeAI` bằng các cài đặt đã chuẩn hóa từ `toAiProviderSettings`.
+
+## Cách thức hoạt động
+
+- Nạp lười `@ai-sdk/google` bằng `import()` động, giữ gói này như một peer dependency tùy chọn cho đến khi thực sự được gọi.
+- Trích xuất `apiKey`, `baseURL` và `headers` từ `options` thông qua `toAiProviderSettings(options)`.
+- Khởi tạo và trả về `AiProviderFactory` do `createGoogleGenerativeAI(...)` tạo ra.
+
+**Tham số:**
+- `options?: AiConfigOptions` — Tùy chọn cấu hình client:
+  - `key?: string` — Khóa API Google Generative AI (mặc định dùng `GOOGLE_GENERATIVE_AI_API_KEY` nếu bỏ trống).
+  - `baseURL?: string` — URL gốc API Google AI tùy chỉnh.
+  - `headers?: Record<string, string>` — Các tiêu đề HTTP tùy chỉnh.
+
+**Trả về:** `Promise<AiProviderFactory>` — Promise trả về factory nhà cung cấp Google AI đã khởi tạo.
+
+## Ví dụ
+
+```typescript
+import { aiProviderGoogle } from '@dxtmisha/ai'
+
+const factory = await aiProviderGoogle({
+  key: process.env.GOOGLE_GENERATIVE_AI_API_KEY
+})
+
+const model = factory('gemini-2.5-pro')
+```

@@ -1,0 +1,47 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiModel - Trình quản lý mô hình ngôn ngữ khởi tạo lười'/>
+
+# Lớp AiModel
+
+Lớp `AiModel` quản lý quá trình khởi tạo lười, lưu bộ nhớ đệm, chuyển đổi mô hình và làm mới thực thể `LanguageModel` của Vercel AI SDK thông qua `AiProviders`, `AiConfig` và `AiLogger`.
+
+## Các tính năng chính
+
+- **Khởi tạo lười** — chỉ khởi tạo provider client ở lần gọi `ensure()` đầu tiên và ghi thông tin chẩn đoán qua `AiLogger`.
+- **Chuyển đổi mô hình nhanh** — khi hàm bọc trả về nhà máy (`AiProviderFactory`), `invalidate(false)` chuyển sang `model` mới đồng bộ mà không cần tạo lại provider client.
+- **Chống tranh chấp & gọi trùng đồng thời** — gộp các lệnh gọi `ensure()` song song qua `initPromise`, đọc `config.getModel()` mới nhất sau khi tải xong và theo dõi bộ đếm hủy đơn điệu (`initVersion`) để các lệnh khởi tạo cũ không ghi đè trạng thái mới.
+- **Hỗ trợ cả Factory và Model trực tiếp** — tương thích mượt mà với cả `AiProviderFactory` lẫn `LanguageModel` cụ thể.
+
+## Hàm khởi tạo
+
+```typescript
+new AiModel(config: AiConfig, logger: AiLogger)
+```
+
+**Tham số:**
+- `config: AiConfig` — trình quản lý cấu hình AI client.
+- `logger: AiLogger` — trình ghi nhật ký chẩn đoán gắn với cùng cấu hình.
+
+## Các phương thức
+
+- `get(): LanguageModel | undefined` — Trả về thực thể `LanguageModel` hiện tại hoặc `undefined` nếu chưa khởi tạo.
+- `ensure(): Promise<LanguageModel | undefined>` — Khởi tạo lười và lưu bộ nhớ đệm `LanguageModel` qua `AiProviders.resolve()`, ghi nhật ký thông tin khi thành công.
+- `invalidate(resetClient?: boolean): void` — Đặt lại cả `LanguageModel` và `providerFactory` khi `resetClient` là `true`; ngược lại gọi lại nhà máy đã lưu với `config.getModel()` mới.
+
+## Ví dụ sử dụng
+
+```typescript
+import { AiConfig, AiLogger, AiModel, AiProviders, aiProviderOpenAi } from '@dxtmisha/ai'
+
+AiProviders.add('openai', aiProviderOpenAi)
+
+const config = new AiConfig(
+  { provider: 'openai', key: process.env.OPENAI_API_KEY, model: 'gpt-4o' },
+  resetClient => aiModel.invalidate(resetClient)
+)
+const aiModel = new AiModel(config, new AiLogger(config))
+
+const model = await aiModel.ensure()
+config.setModel('gpt-4.1') // Tái sử dụng nhà máy nhà cung cấp đã lưu đệm
+```

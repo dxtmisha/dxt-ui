@@ -1,0 +1,46 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiFiles - Менеджер файловых вложений'/>
+
+# Класс AiFiles
+
+Класс `AiFiles<TItem extends AiFileItem = AiFileItem>` управляет накопленными файловыми вложениями для запросов `@dxtmisha/ai` (`add`, `get`, `reset`) и преобразует их в блоки `FilePart[]` Vercel AI SDK с помощью `toAiFileParts`. Также служит базовым классом для `AiImages`.
+
+## Ключевые особенности
+
+- **Дженерик-типизация элементов** — параметризуется типом `TItem extends AiFileItem = AiFileItem`, сохраняя точные типы элементов в наследниках (например, `AiImages`).
+- **Защитная иммутабельность** — клонирует объекты элементов при `add()` и возвращает копии элементов в новом массиве при `get()`, защищая внутреннее состояние от внешних мутаций.
+- **Интеграция с Vercel AI SDK** — делегирует преобразование функции `toAiFileParts`, безопасно обрабатывая вложения по `url` и `base64`.
+- **Цепочка вызовов и SSR-безопасность** — `add()` и `reset()` возвращают `this`; класс полностью изоморфен и не зависит от браузерных API.
+
+## Методы
+
+- `get(): TItem[]` — Возвращает поверхностную копию накопленного списка файлов с клонированными элементами.
+- `add(file: TItem): this` — Добавляет копию элемента файла в накопленный список и возвращает текущий экземпляр.
+- `reset(): this` — Очищает весь накопленный список файлов и возвращает текущий экземпляр.
+- `toParts(): FilePart[]` — Преобразует накопленные файлы в блоки `FilePart[]` Vercel AI SDK с помощью `toAiFileParts`.
+
+## Пример использования
+
+```typescript
+import { AiFiles } from '@dxtmisha/ai'
+
+const files = new AiFiles()
+
+files
+  .add({ mime: 'application/pdf', filename: 'spec.pdf', base64: 'JVBERi0xLjQ=' })
+  .add({ mime: 'text/plain', url: 'https://example.com/notes.txt' })
+
+console.log(files.get())
+console.log(files.toParts())
+
+files.reset()
+```
+
+## Типы
+
+### AiFileItem
+- `mime: string` — MIME-тип файла.
+- `filename?: string` — Опциональное имя файла.
+- `base64?: string` — Строка файла в кодировке base64.
+- `url?: string` — Строка URL файла.

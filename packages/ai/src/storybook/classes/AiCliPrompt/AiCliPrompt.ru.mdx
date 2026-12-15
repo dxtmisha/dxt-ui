@@ -1,0 +1,46 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiCliPrompt - Сериализатор prompt для CLI'/>
+
+# Класс AiCliPrompt
+
+Класс `AiCliPrompt` сериализует массив сообщений prompt стандарта Vercel AI SDK v4 (`readonly AiCliPromptMessage[]`) в плоскую текстовую строку, готовую для передачи CLI-провайдерам.
+
+## Ключевые особенности
+
+- **Развёртывание одиночного `User`** — если в prompt присутствует только одно сообщение пользователя, возвращает чистый текст без заголовка роли.
+- **Мультиролевое форматирование** — разделяет секции `System`, `User`, `Assistant` и `Tool` пустой строкой, пропуская пустые и пробельные системные сообщения (при этом сохраняя валидные строки вроде `'0'` и `'false'`).
+- **Поддержка всех частей v4** — обрабатывает `text`, `reasoning`, `file`, `reasoning-file` (`URL` и тегированный `SharedV4FileData`), `tool-call` и `tool-result`.
+- **Отказоустойчивая сериализация** — безопасно обрабатывает циклические ссылки, `BigInt`, `undefined` и объекты без прототипа, не изменяя исходные массивы вызывающего кода.
+
+## Методы
+
+### `toText`
+Преобразует массив сообщений prompt Vercel AI SDK v4 в отформатированную строку для CLI.
+
+**Параметры:**
+- `prompt: readonly AiCliPromptMessage[]` — упорядоченный список сообщений prompt (`system`, `user`, `assistant`, `tool`).
+
+**Возвращает:** `string` — сериализованный текст prompt (либо `''`, если непустых секций нет).
+
+```typescript
+import { AiCliPrompt } from '@dxtmisha/ai'
+
+const serializer = new AiCliPrompt()
+
+const text = serializer.toText([
+  { role: 'system', content: 'Отвечай кратко.' },
+  {
+    role: 'user',
+    content: [
+      {
+        type: 'file',
+        mediaType: 'application/pdf',
+        filename: 'spec.pdf',
+        data: { type: 'url', url: new URL('https://example.com/spec.pdf') }
+      },
+      { type: 'text', text: 'Подготовь краткое резюме спецификации.' }
+    ]
+  }
+])
+```

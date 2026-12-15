@@ -1,0 +1,34 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/aiProviderOpenAi - Factory nhà cung cấp OpenAI'/>
+
+# `aiProviderOpenAi`
+
+Hàm bọc khởi tạo lười cho nhà cung cấp **OpenAI (ChatGPT)** thông qua `@ai-sdk/openai`. Tự động nạp động `@ai-sdk/openai` tại thời điểm chạy và khởi tạo `createOpenAI` bằng các cài đặt đã chuẩn hóa từ `toAiProviderSettings`.
+
+## Cách thức hoạt động
+
+- Nạp lười `@ai-sdk/openai` bằng `import()` động, giữ gói này như một peer dependency tùy chọn cho đến khi thực sự được gọi.
+- Trích xuất `apiKey`, `baseURL` và `headers` từ `options` thông qua `toAiProviderSettings(options)`.
+- Khởi tạo và trả về `AiProviderFactory` do `createOpenAI(...)` tạo ra.
+
+**Tham số:**
+- `options?: AiConfigOptions` — Tùy chọn cấu hình client:
+  - `key?: string` — Khóa API OpenAI (mặc định dùng `OPENAI_API_KEY` nếu bỏ trống).
+  - `baseURL?: string` — URL gốc API tương thích OpenAI tùy chỉnh.
+  - `headers?: Record<string, string>` — Các tiêu đề HTTP tùy chỉnh.
+
+**Trả về:** `Promise<AiProviderFactory>` — Promise trả về factory nhà cung cấp OpenAI đã khởi tạo.
+
+## Ví dụ
+
+```typescript
+import { aiProviderOpenAi } from '@dxtmisha/ai'
+
+const factory = await aiProviderOpenAi({
+  key: process.env.OPENAI_API_KEY,
+  baseURL: 'https://api.openai.com/v1'
+})
+
+const model = factory('gpt-4o')
+```

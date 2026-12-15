@@ -1,0 +1,46 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiFiles - File Attachments Manager'/>
+
+# AiFiles Class
+
+The `AiFiles<TItem extends AiFileItem = AiFileItem>` class manages accumulated file attachments for `@dxtmisha/ai` requests (`add`, `get`, `reset`) and converts them into Vercel AI SDK `FilePart[]` blocks via `toAiFileParts`. It also serves as the base class for `AiImages`.
+
+## Key Features
+
+- **Generic Item Typing** — parameterized with `TItem extends AiFileItem = AiFileItem` so specialized subclasses (such as `AiImages`) retain exact item types.
+- **Defensive Immutability** — clones item objects on `add()` and returns cloned items in a fresh array on `get()`, preventing external state mutation.
+- **Vercel AI SDK Integration** — delegates conversion to `toAiFileParts`, safely handling both `url` and `base64` attachments.
+- **Fluent Chaining & SSR Safety** — `add()` and `reset()` return `this`; completely isomorphic with zero browser dependencies.
+
+## Methods
+
+- `get(): TItem[]` — Returns a shallow copy of the accumulated file list with cloned item objects.
+- `add(file: TItem): this` — Appends a cloned copy of the file item to the accumulated list and returns the current instance.
+- `reset(): this` — Clears all accumulated file items and returns the current instance.
+- `toParts(): FilePart[]` — Converts all accumulated files into Vercel AI SDK `FilePart[]` blocks using `toAiFileParts`.
+
+## Usage Example
+
+```typescript
+import { AiFiles } from '@dxtmisha/ai'
+
+const files = new AiFiles()
+
+files
+  .add({ mime: 'application/pdf', filename: 'spec.pdf', base64: 'JVBERi0xLjQ=' })
+  .add({ mime: 'text/plain', url: 'https://example.com/notes.txt' })
+
+console.log(files.get())
+console.log(files.toParts())
+
+files.reset()
+```
+
+## Types
+
+### AiFileItem
+- `mime: string` — File MIME type.
+- `filename?: string` — Optional file name.
+- `base64?: string` — Base64-encoded file string.
+- `url?: string` — File URL string.

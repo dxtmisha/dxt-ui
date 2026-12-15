@@ -1,0 +1,75 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiBase - Абстрактный базовый клиент'/>
+
+# Класс AiBase
+
+Абстрактный класс `AiBase` служит **общим базовым оркестратором** для AI-клиентов в `@dxtmisha/ai` (расширяется однозапросовым клиентом `Ai` и многоходовым чат-клиентом `AiChat`). Он лениво инициализирует и связывает менеджеры `AiConfig`, `AiLogger`, `AiModel`, `AiRunner`, `AiTools`, `AiPrompt`, `AiImages`, `AiFiles` и `AiContents`, а также предоставляет защищённые методы сборки мультимодальных сообщений пользователя, условного сжатия изображений и сброса буферов ввода.
+
+## Ключевые особенности
+
+- **Ленивая инициализация подсистем** — создаёт вспомогательные менеджеры (`logger`, `model`, `runner`, `tools`, `images`, `files`, `prompt`, `contents`) только при первом обращении, экономя память.
+- **Автоматическая инвалидация модели** — связывает обновления `AiConfig` напрямую с `AiModel.invalidate(resetClient)`, сбрасывая клиент при смене ключа/провайдера и переиспользуя фабрику провайдера при переключении модели.
+- **Сборка мультимодальных сообщений** — объединяет изображения, файлы, статический текстовый контекст и динамический ввод пользователя в корректный объект `ModelMessage` для Vercel AI SDK.
+- **Чтение статистики без лишних аллокаций** — `getTotalUsage()` и `getLastResult()` безопасно возвращают нулевые значения / `undefined` без создания `AiRunner`, если запросы ещё не выполнялись.
+
+## Конструктор
+
+```typescript
+new AiBase(config?: AiBaseConfigOptions) // через класс-наследник
+```
+
+**Параметры:**
+- `config: AiBaseConfigOptions = {}` — начальные опции конфигурации клиента (`id`, `provider`, `key`, `model`, `baseURL`, `headers`, `compress`, `maxRetries`, `timeoutMs`, `shouldRetry`, `logger`, `options`, `tools`, `toolChoice`, `stopWhen`).
+
+## Методы
+
+### Доступ к менеджерам и статистике
+- `getConfig(): AiConfig` — Возвращает менеджер конфигурации `AiConfig`.
+- `getContents(): AiContents` — Лениво создаёт и возвращает менеджер статического текста `AiContents`.
+- `getFiles(): AiFiles` — Лениво создаёт и возвращает менеджер файловых вложений `AiFiles`.
+- `getImages(): AiImages` — Лениво создаёт и возвращает менеджер изображений и сжатия `AiImages`.
+- `getLastResult(): AiGenerateResult<unknown> | undefined` — Возвращает защитную копию результата последней генерации или потока, если она выполнялась.
+- `getLogger(): AiLogger` — Лениво создаёт и возвращает диагностический логгер `AiLogger`.
+- `getModel(): AiModel` — Лениво создаёт и возвращает менеджер языковой модели `AiModel`.
+- `getPrompt(): AiPrompt` — Лениво создаёт и возвращает менеджер системного prompt `AiPrompt`.
+- `getRunner(): AiRunner` — Лениво создаёт и возвращает движок выполнения `AiRunner`.
+- `getTools(): AiTools` — Лениво создаёт и возвращает менеджер инструментов `AiTools`.
+- `getTotalUsage(): AiTotalUsage` — Возвращает суммарную статистику расхода токенов по завершённым запросам данного клиента.
+
+### Жизненный цикл и сброс
+- `reset(): this` — Очищает накопленные системный prompt, изображения, файлы и статическое содержимое, сохраняя зарегистрированные инструменты и конфигурацию.
+- `resetTotalUsage(): this` — Сбрасывает суммарную статистику расхода токенов в ноль.
+
+## Пример расширения классом-наследником
+
+```typescript
+import { AiBase, type AiGenerateResult } from '@dxtmisha/ai'
+
+class CustomSingleTurnClient extends AiBase {
+  async run(input: string = ''): Promise<AiGenerateResult> {
+    return this.getRunner().generate(
+      () => [this.createUserMessage(input)],
+      {
+        system: this.prompt?.toSystem(),
+        tools: this.getToolParams(),
+        onBeforeRequest: () => this.compressImages()
+      }
+    )
+  }
+}
+```
+
+## Типы
+
+### AiBaseConfigOptions
+- `...AiConfigOptions` — все параметры подключения, повторов, таймаутов, сжатия, логирования и генерации из `AiConfig`.
+- `tools?: ToolSet` — начальный набор инструментов Vercel AI SDK.
+- `toolChoice?: ToolChoice<ToolSet>` — начальная стратегия выбора инструмента.
+- `stopWhen?: AiStopWhen` — начальное условие остановки или лимит шагов цикла инструментов.
+
+### AiTotalUsage
+- `inputTokens: number` — суммарное количество входных токенов.
+- `outputTokens: number` — суммарное количество выходных токенов.
+- `totalTokens: number` — общее суммарное количество токенов.
+- `requests: number` — количество завершённых запросов, вернувших статистику токенов.

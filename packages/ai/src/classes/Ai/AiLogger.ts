@@ -1,11 +1,15 @@
-import { AiConfig } from './AiConfig'
+import { isFunction } from '@dxtmisha/functional-basic'
+import type { AiConfig } from './AiConfig'
 import type { AiLogLevel } from '../../types/aiTypes'
 
+/** Default diagnostic prefix for `AiLogger` messages / Префикс диагностических сообщений `AiLogger` по умолчанию */
+const AI_LOG_PREFIX = '[Ai]'
+
 /**
- * Manages AI diagnostic logging (`log`, `error`) using settings from `AiConfig`.
+ * Manages AI diagnostic logging (`error`, `log`) using settings from `AiConfig`.
  * Supports enabling, disabling, or replacing the output handler via `AiConfig`.
  *
- * Управляет диагностическим логированием AI (`log`, `error`) на основе настроек `AiConfig`.
+ * Управляет диагностическим логированием AI (`error`, `log`) на основе настроек `AiConfig`.
  * Поддерживает включение, отключение или замену обработчика вывода через `AiConfig`.
  */
 export class AiLogger {
@@ -21,17 +25,6 @@ export class AiLogger {
   }
 
   /**
-   * Writes an informational log message if logging is enabled.
-   *
-   * Выводит информационное сообщение, если логирование включено.
-   * @param message message text / текст сообщения
-   * @param args additional arguments / дополнительные аргументы
-   */
-  log(message: string, ...args: unknown[]): void {
-    this.write('log', message, ...args)
-  }
-
-  /**
    * Writes an error log message if logging is enabled.
    *
    * Выводит сообщение об ошибке, если логирование включено.
@@ -40,6 +33,17 @@ export class AiLogger {
    */
   error(message: string, ...args: unknown[]): void {
     this.write('error', message, ...args)
+  }
+
+  /**
+   * Writes an informational log message if logging is enabled.
+   *
+   * Выводит информационное сообщение, если логирование включено.
+   * @param message message text / текст сообщения
+   * @param args additional arguments / дополнительные аргументы
+   */
+  log(message: string, ...args: unknown[]): void {
+    this.write('log', message, ...args)
   }
 
   /**
@@ -61,9 +65,9 @@ export class AiLogger {
       return
     }
 
-    const formatted = `[Ai] ${message}`
+    const formatted = `${AI_LOG_PREFIX} ${message}`
 
-    if (typeof logger === 'function') {
+    if (isFunction(logger)) {
       logger(level, formatted, ...args)
       return
     }

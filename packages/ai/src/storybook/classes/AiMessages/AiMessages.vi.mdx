@@ -1,0 +1,99 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiMessages - Trình quản lý lịch sử hội thoại'/>
+
+# Lớp AiMessages
+
+Lớp `AiMessages` quản lý lịch sử hội thoại nhiều lượt (`ModelMessage[]` kèm siêu dữ liệu có thể tuần tự hóa `AiMessageEntry`) cho các phiên trò chuyện `@dxtmisha/ai`. Lớp hỗ trợ sao chép phòng vệ, các phương thức theo vai trò, tìm lượt người dùng cuối, hoàn tác/phân nhánh, tuần tự hóa JSON và cắt bớt theo cửa sổ trượt thông qua `maxMessages` và `trimToUserStart`.
+
+## Các tính năng chính
+
+- **Sao chép phòng vệ** — sao chép các đối tượng `ModelMessage` và mảng thành phần nội dung ở đầu vào lẫn đầu ra để tránh biến đổi trạng thái từ bên ngoài.
+- **Theo dõi siêu dữ liệu** — lưu trữ `id`, `createdAt`, `usage` và `model` cho từng mục thông qua `AiMessageEntry` và `AiMessageMeta`.
+- **Cắt bớt theo cửa sổ trượt** — áp dụng giới hạn `maxMessages` (số nguyên dương hữu hạn), loại bỏ tin nhắn `'tool'` mồ côi ở đầu và tùy chọn bỏ các lượt không phải `'user'` ở đầu khi bật `trimToUserStart`.
+- **Hoàn tác & tuần tự hóa** — hỗ trợ `removeLast()`, `updateAt()`, `truncateFrom()`, `toJSON()` và `fromJSON()` để lưu và khôi phục phiên trò chuyện.
+
+## Hàm khởi tạo
+
+```typescript
+new AiMessages(
+  messages?: ModelMessage[],
+  maxMessages?: number,
+  trimToUserStart?: boolean
+)
+```
+
+**Tham số:**
+- `messages: ModelMessage[] = []` — danh sách tin nhắn ban đầu.
+- `maxMessages?: number` — giới hạn số lượng tin nhắn tối đa (chỉ nhận số nguyên dương hữu hạn).
+- `trimToUserStart: boolean = false` — có bỏ các tin nhắn không phải `'user'` ở đầu khi cắt bớt hay không.
+
+## Các phương thức
+
+### Kiểm tra trạng thái
+- `isEmpty(): boolean` — Trả về `true` khi lịch sử hội thoại không có tin nhắn nào.
+- `isTrimToUserStart(): boolean` — Trả về `true` khi các tin nhắn không phải `'user'` ở đầu bị loại bỏ lúc cắt bớt.
+
+### Đọc lịch sử
+- `get(): ModelMessage[]` — Trả về bản sao phòng vệ của toàn bộ `ModelMessage` đã lưu.
+- `getEntries(): AiMessageEntry[]` — Trả về bản sao phòng vệ của toàn bộ bản ghi `AiMessageEntry` kèm siêu dữ liệu.
+- `getEntry(index: number): AiMessageEntry | undefined` — Trả về bản sao của bản ghi tại `index`, hoặc `undefined` nếu ngoài phạm vi.
+- `getLast(): ModelMessage | undefined` — Trả về bản sao của tin nhắn gần nhất, hoặc `undefined` nếu rỗng.
+- `getLastUserIndex(): number` — Trả về chỉ mục (từ 0) của tin nhắn `'user'` gần nhất, hoặc `-1` nếu không có.
+- `getLength(): number` — Trả về số lượng tin nhắn đang lưu trữ.
+- `getMaxMessages(): number | undefined` — Trả về giới hạn `maxMessages` đã cấu hình nếu có.
+
+### Cập nhật & thêm tin nhắn
+- `set(messages?: ModelMessage[]): this` — Thay thế toàn bộ lịch sử bằng bản sao của `messages` (mặc định `[]`) và áp dụng cắt bớt.
+- `setEntries(entries?: AiMessageEntry[]): this` — Thay thế toàn bộ lịch sử bằng bản sao các bản ghi `AiMessageEntry` (mặc định `[]`) và áp dụng cắt bớt.
+- `setMaxMessages(maxMessages?: number): this` — Đặt hoặc xóa giới hạn `maxMessages` và cắt bớt lịch sử ngay lập tức.
+- `setTrimToUserStart(trimToUserStart: boolean): this` — Bật hoặc tắt việc bỏ các lượt không phải `'user'` ở đầu và cắt bớt lịch sử.
+- `add(message: ModelMessage, meta?: AiMessageMeta): this` — Thêm một tin nhắn kèm siêu dữ liệu tùy chọn và áp dụng cắt bớt.
+- `addAssistant(content: string, meta?: AiMessageMeta): this` — Thêm tin nhắn văn bản của trợ lý (`'assistant'`) kèm siêu dữ liệu tùy chọn.
+- `addList(messages: ModelMessage[], meta?: AiMessageMeta): this` — Thêm nhiều tin nhắn (áp dụng `meta` cho tin nhắn cuối) và cắt bớt lịch sử.
+- `addUser(content: string | Array<FilePart | TextPart>, meta?: AiMessageMeta): this` — Thêm tin nhắn văn bản hoặc đa phương thức của người dùng (`'user'`).
+
+### Hoàn tác & tuần tự hóa
+- `removeLast(): ModelMessage | undefined` — Xóa và trả về bản sao của tin nhắn gần nhất, hoặc `undefined` nếu rỗng.
+- `updateAt(index: number, message: ModelMessage, meta?: AiMessageMeta): boolean` — Thay thế tin nhắn tại `index`, giữ nguyên `id` và `createdAt` trừ khi được ghi đè trong `meta`.
+- `reset(): this` — Xóa toàn bộ tin nhắn hội thoại đã lưu.
+- `truncateFrom(index: number): this` — Xóa toàn bộ tin nhắn bắt đầu từ vị trí `index` (bao gồm cả `index`).
+- `toJSON(): AiMessagesSnapshot` — Xuất các bản ghi lịch sử và thiết lập cắt bớt thành bản chụp có thể tuần tự hóa JSON.
+- `fromJSON(snapshot: AiMessagesSnapshot): this` — Khôi phục các bản ghi lịch sử và thiết lập cắt bớt từ `AiMessagesSnapshot`.
+
+## Ví dụ sử dụng
+
+```typescript
+import { AiMessages } from '@dxtmisha/ai'
+
+const history = new AiMessages([], 10, true)
+
+history
+  .addUser('Tóm tắt chế độ strict của TypeScript.')
+  .addAssistant('Chế độ strict bật các kiểm tra kiểu chặt chẽ hơn.', { model: 'gpt-4.1' })
+
+const snapshot = history.toJSON()
+const restored = new AiMessages().fromJSON(snapshot)
+
+console.log(restored.getLength()) // 2
+```
+
+## Kiểu dữ liệu
+
+### AiMessageMeta
+- `id?: string` — Mã định danh tin nhắn duy nhất tùy chọn (tự động tạo nếu bỏ qua).
+- `createdAt?: number` — Dấu thời gian tạo theo mili-giây tùy chọn (mặc định `Date.now()`).
+- `usage?: LanguageModelUsage` — Mức tiêu thụ token tùy chọn được ghi nhận cho tin nhắn này.
+- `model?: string` — Mã định danh mô hình đã tạo ra tin nhắn này.
+
+### AiMessageEntry
+- `id: string` — Mã định danh tin nhắn duy nhất.
+- `createdAt: number` — Dấu thời gian tạo theo mili-giây.
+- `message: ModelMessage` — Dữ liệu tin nhắn mô hình Vercel AI SDK.
+- `usage?: LanguageModelUsage` — Mức tiêu thụ token tùy chọn được ghi nhận cho tin nhắn này.
+- `model?: string` — Mã định danh mô hình đã tạo ra tin nhắn này.
+
+### AiMessagesSnapshot
+- `messages: AiMessageEntry[]` — Các bản ghi tin nhắn đã lưu kèm siêu dữ liệu.
+- `maxMessages?: number` — Giới hạn số lượng tin nhắn theo cửa sổ trượt tùy chọn.
+- `trimToUserStart?: boolean` — Có loại bỏ các tin nhắn không phải người dùng ở đầu khi cắt bớt hay không.

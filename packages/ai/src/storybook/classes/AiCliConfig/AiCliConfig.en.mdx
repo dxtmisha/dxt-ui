@@ -1,0 +1,89 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiCliConfig - Base CLI Configuration Manager'/>
+
+# AiCliConfig Class
+
+The `AiCliConfig` class is the **base configuration manager** for CLI-backed AI providers. It extracts `command`, `cwd`, `args`, `env`, and `timeoutMs` from `providerOptions[descriptor.optionsKey]`, guards against invalid values and external mutations, and constructs shell-free argument vectors (`toArgs`) for `node:child_process`.
+
+## Key Features
+
+- **Descriptor-Driven Extraction** — reads provider-specific settings using `descriptor.optionsKey` and falls back to `descriptor.defaultCommand` when `command` is empty or omitted.
+- **Defensive Immutability** — `getArgs()`, `getDescriptor()`, and `getEnv()` return shallow copies so external modifications never mutate internal state or shared descriptor constants.
+- **Safe Normalization & Security** — trims empty/whitespace `command` and `cwd`, validates positive finite `timeoutMs`, filters prototype keys (`__proto__`, `constructor`, `prototype`) in `env`, and builds explicit `string[]` vectors without shell interpolation.
+- **Extensible Format Hook** — subclasses can override `protected toFormatArgs(outputFormat)` or `toArgs(...)` to customize CLI flags.
+
+## Constructor
+
+```typescript
+new AiCliConfig(
+  descriptor: AiCliDescriptor,
+  providerOptions?: AiCallOptions['providerOptions']
+)
+```
+
+**Parameters:**
+- `descriptor: AiCliDescriptor` — CLI provider metadata descriptor (`providerId`, `displayName`, `optionsKey`, `defaultCommand`).
+- `providerOptions?: AiCallOptions['providerOptions']` — optional Vercel AI SDK provider options object.
+
+## Methods
+
+### Reading Configuration
+- `getArgs(): string[] | undefined` — Returns a shallow copy of additional CLI arguments, if configured.
+- `getCommand(): string` — Returns the configured CLI executable command or path.
+- `getCwd(): string | undefined` — Returns the normalized working directory for spawning the CLI process, if set.
+- `getDescriptor(): AiCliDescriptor` — Returns a shallow copy of the CLI provider metadata descriptor.
+- `getEnv(): NodeJS.ProcessEnv | undefined` — Returns a shallow copy of merged environment variables for the child process, if configured.
+- `getTimeoutMs(): number | undefined` — Returns the positive finite execution timeout in milliseconds, if set.
+
+### Updating Configuration
+- `set(providerOptions?: AiCallOptions['providerOptions']): this` — Extracts and applies all CLI settings from `providerOptions[descriptor.optionsKey]`.
+- `setArgs(args?: unknown): this` — Sets additional CLI arguments (filtering non-string elements) or clears them.
+- `setCommand(command?: unknown): this` — Sets the CLI executable command (falling back to `descriptor.defaultCommand` on empty or non-string input).
+- `setCwd(cwd?: unknown): this` — Sets the working directory path (trimming and clearing empty/whitespace values).
+- `setEnv(env?: unknown): this` — Merges safe string environment variables with `process.env` or clears them.
+- `setTimeoutMs(timeoutMs?: unknown): this` — Sets a positive finite timeout in milliseconds or clears invalid values.
+- `reset(): this` — Resets all CLI configuration properties back to their defaults.
+
+### Argument Building
+
+#### `toArgs`
+Builds the ordered CLI argument vector for invoking the configured CLI executable.
+
+**Parameters:**
+- `outputFormat: AiCliOutputFormat` — CLI output format (`'json'` or `'stream-json'`).
+- `modelId: string` — Target model identifier (omits `--model` when empty or whitespace-only).
+- `promptText: string` — Serialized prompt string passed after `-p`.
+
+**Returns:** `string[]` — Ordered CLI arguments array.
+
+```typescript
+import { AiCliConfig } from '@dxtmisha/ai'
+
+const config = new AiCliConfig(
+  {
+    providerId: 'custom-cli',
+    displayName: 'Custom CLI',
+    optionsKey: 'customCli',
+    defaultCommand: 'custom-cli'
+  },
+  {
+    customCli: {
+      cwd: '/workspace/app',
+      args: ['--no-color'],
+      timeoutMs: 30000
+    }
+  }
+)
+
+const argv = config.toArgs('json', 'model-v1', 'Summarize changes')
+// ['--output-format', 'json', '--model', 'model-v1', '--no-color', '-p', 'Summarize changes']
+```
+
+## Types
+
+### AiCliDescriptor
+- `providerId: string` — Provider identifier reported in Vercel AI SDK v4 metadata and `ErrorCenter` group.
+- `displayName: string` — Human-readable CLI display name used in error messages.
+- `optionsKey: string` — Key under `providerOptions` containing CLI-specific settings.
+- `defaultCommand: string` — Default CLI executable command.

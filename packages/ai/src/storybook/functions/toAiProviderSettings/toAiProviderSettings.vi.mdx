@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/toAiProviderSettings - Trích xuất cài đặt SDK nhà cung cấp'/>
+
+# `toAiProviderSettings`
+
+Trích xuất các cài đặt khởi tạo SDK nhà cung cấp chuẩn của **Vercel AI SDK** (`apiKey`, `baseURL`, `headers`) từ `AiConfigOptions`.
+
+## Cách thức hoạt động
+
+- Ánh xạ `options.key` sang `apiKey` và `options.baseURL` sang `baseURL` chỉ khi chúng là chuỗi không rỗng (bỏ qua giá trị rỗng hoặc `undefined` để SDK nhà cung cấp có thể dùng biến môi trường mặc định).
+- Sao chép nông `options.headers` (`{ ...options.headers }`) khi được cung cấp nhằm tránh làm biến đổi đối tượng gốc của người gọi.
+- Trả về đối tượng rỗng `{}` khi `options` không được truyền hoặc không có trường phù hợp.
+
+**Tham số:**
+- `options?: AiConfigOptions` — Tùy chọn cấu hình client:
+  - `key?: string` — Khóa API của nhà cung cấp (ánh xạ sang `apiKey`).
+  - `baseURL?: string` — URL gốc API tùy chỉnh.
+  - `headers?: Record<string, string>` — Các tiêu đề HTTP tùy chỉnh cho yêu cầu.
+
+**Trả về:** `AiProviderSettings` — Đối tượng cài đặt SDK nhà cung cấp đã chuẩn hóa:
+- `apiKey?: string` — Khóa API đã trích xuất (chỉ có khi `options.key` không rỗng).
+- `baseURL?: string` — URL gốc đã trích xuất (chỉ có khi `options.baseURL` không rỗng).
+- `headers?: Record<string, string>` — Bản sao nông của các tiêu đề HTTP tùy chỉnh (chỉ có khi `options.headers` được định nghĩa).
+
+## Ví dụ
+
+```typescript
+import { toAiProviderSettings } from '@dxtmisha/ai'
+
+const settings = toAiProviderSettings({
+  key: 'sk-example',
+  baseURL: 'https://api.example.com/v1',
+  headers: { 'X-App': 'dxt-ui' }
+})
+
+// {
+//   apiKey: 'sk-example',
+//   baseURL: 'https://api.example.com/v1',
+//   headers: { 'X-App': 'dxt-ui' }
+// }
+```

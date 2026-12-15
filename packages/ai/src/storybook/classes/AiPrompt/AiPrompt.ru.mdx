@@ -1,0 +1,39 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiPrompt - Менеджер системного prompt'/>
+
+# Класс AiPrompt
+
+Класс `AiPrompt` управляет накопленными системными инструкциями (prompt) для запросов `@dxtmisha/ai` (`add`, `get`, `reset`, `toSystem`). Он последовательно добавляет строки и формирует очищенную строку `system` (или `undefined`, если prompt пуст) для вызовов Vercel AI SDK.
+
+## Ключевые особенности
+
+- **Поэтапная сборка prompt** — метод `add()` добавляет каждую инструкцию с новой строки и возвращает `this` для цепочки вызовов.
+- **Чистое форматирование `system`** — `toSystem()` обрезает крайние пробелы и переносы строк и возвращает `undefined`, если текст отсутствует.
+- **Повторное использование** — `reset()` полностью очищает буфер для последующих запросов.
+- **Нулевые зависимости и SSR-безопасность** — чистый менеджер строк в памяти без браузерных глобалов и разделяемого состояния.
+
+## Методы
+
+- `get(): string` — Возвращает сырую накопленную строку prompt.
+- `add(prompt: string): this` — Добавляет `\n${prompt}` к накопленному буферу и возвращает текущий экземпляр.
+- `reset(): this` — Очищает накопленный prompt (`''`) и возвращает текущий экземпляр.
+- `toSystem(): string | undefined` — Возвращает очищенную от пробелов строку prompt или `undefined`, если она пуста.
+
+## Пример использования
+
+```typescript
+import { AiPrompt } from '@dxtmisha/ai'
+
+const prompt = new AiPrompt()
+
+prompt
+  .add('Вы — строгий ревьюер TypeScript.')
+  .add('Отвечайте кратко.')
+
+console.log(prompt.toSystem())
+// 'Вы — строгий ревьюер TypeScript.\nОтвечайте кратко.'
+
+prompt.reset()
+console.log(prompt.toSystem()) // undefined
+```

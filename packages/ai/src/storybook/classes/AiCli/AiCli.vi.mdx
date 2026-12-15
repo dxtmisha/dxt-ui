@@ -1,0 +1,60 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiCli - Bộ điều phối nhà cung cấp CLI trừu tượng'/>
+
+# Lớp AiCli
+
+Lớp `AiCli` là **bộ điều phối nhà cung cấp trừu tượng** tích hợp các công cụ AI CLI (`agy`, `claude`, `codex`, `copilot`, `agent`, `gemini`, `opencode`, `qwen`) với Vercel AI SDK v4 (`LanguageModel`). Lớp kết hợp lười `AiCliConfig`, `AiCliPrompt`, `AiCliProcess`, `AiCliParser`, `AiCliGenerate` và `AiCliStream`.
+
+## Các tính năng chính
+
+- **Kết hợp trình quản lý con khởi tạo lười** — chỉ tạo `AiCliPrompt`, `AiCliProcess`, `TParser`, `AiCliGenerate` và `AiCliStream` khi được gọi lần đầu.
+- **Hợp đồng Vercel AI SDK v4 chuẩn** — tạo đối tượng `LanguageModel` (`specificationVersion: 'v4'`) và hàm nhà máy `AiProviderFactory` tương thích với `Ai`, `AiProviders`, `generateText()` và `streamText()`.
+- **Chuyển tiếp trực tiếp URL HTTP(S)** — khai báo `supportedUrls: { '*/*': [/^https?:\/\//i] }` để URL từ xa đi thẳng vào prompt mà không bị SDK tải trước.
+- **Mở rộng theo mẫu phương thức** — các lớp điều phối cụ thể chỉ cần truyền `TConfig` vào `super(config)` và triển khai `protected abstract createParser(): TParser`.
+
+## Hàm khởi tạo
+
+```typescript
+new ConcreteCli(config: TConfig)
+```
+
+**Tham số:**
+- `config: TConfig` — trình quản lý cấu hình riêng của nhà cung cấp kế thừa `AiCliConfig`.
+
+## Các phương thức
+
+### Truy cập trình quản lý
+- `getConfig(): TConfig` — Trả về trình quản lý cấu hình CLI.
+- `getGenerator(): AiCliGenerate` — Khởi tạo lười và trả về bộ thực thi không phát luồng `AiCliGenerate`.
+- `getParser(): TParser` — Khởi tạo lười và trả về trình phân tích đầu ra tạo bởi `createParser()`.
+- `getProcessManager(): AiCliProcess` — Khởi tạo lười và trả về trình quản lý tiến trình `AiCliProcess`.
+- `getPrompt(): AiCliPrompt` — Khởi tạo lười và trả về bộ tuần tự hóa prompt `AiCliPrompt`.
+- `getStreamer(): AiCliStream` — Khởi tạo lười và trả về bộ thực thi phát luồng `AiCliStream`.
+
+### Tạo nhà cung cấp & mô hình
+
+#### `createFactory`
+Kiểm tra lười khả năng tải `node:child_process` qua `ensureSpawn()` và trả về hàm nhà máy `AiProviderFactory`.
+
+**Trả về:** `Promise<AiProviderFactory>` — hàm nhà máy `(modelId: string) => AiCliLanguageModel`.
+
+```typescript
+const factory = await cli.createFactory()
+const model = factory('model-name')
+```
+
+#### `createModel`
+Tạo đối tượng `LanguageModel` chuẩn Vercel AI SDK v4 gắn với mã định danh mô hình được chỉ định (mặc định `'default'` khi trống hoặc chỉ có khoảng trắng).
+
+**Tham số:**
+- `modelId: string = ''` — mã định danh mô hình CLI mục tiêu (tùy chọn).
+
+**Trả về:** `AiCliLanguageModel` — đối tượng `LanguageModel` phiên bản v4.
+
+```typescript
+const model = cli.createModel('model-name')
+const result = await model.doGenerate({
+  prompt: [{ role: 'user', content: [{ type: 'text', text: 'Xin chào!' }] }]
+})
+```

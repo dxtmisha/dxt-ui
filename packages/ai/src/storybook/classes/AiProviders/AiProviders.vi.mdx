@@ -1,0 +1,47 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiProviders - Sổ đăng ký & Bộ nhớ đệm nhà cung cấp (Static)'/>
+
+# Lớp AiProviders
+
+Lớp `AiProviders` là **sổ đăng ký tĩnh & bộ nhớ đệm kết nối** cho các hàm bọc nhà cung cấp AI khởi tạo lười (`AiProviderWrapper`) dùng với `@dxtmisha/ai` và Vercel AI SDK. Lớp quản lý việc đăng ký nhà cung cấp, lưu bộ nhớ đệm tất định theo thông số kết nối và tự động xóa bộ nhớ đệm khi cập nhật hoặc khởi tạo thất bại.
+
+## Các tính năng chính
+
+- **Đăng ký nhà cung cấp khởi tạo lười** — lưu các hàm nhập SDK động (`aiProviderOpenAi`, `aiProviderClaude`, `aiProviderGoogle`, `aiProviderAntigravity` hoặc hàm tùy chỉnh) mà không tải sẵn các SDK không dùng.
+- **Bộ nhớ đệm kết nối LRU tất định** — lưu tối đa `128` promise client (LRU) theo `id`, `provider`, `key`, `baseURL`, `headers` và `options.providerOptions` đã sắp xếp khóa đệ quy (phân biệt chính xác tham chiếu dùng chung DAG và vòng lặp).
+- **Tự xóa khi lỗi** — tự động loại bỏ promise bị từ chối khỏi bộ nhớ đệm để lần gọi sau có thể thử lại bình thường.
+- **API tĩnh nối tiếp** — `add()`, `addList()`, `remove()` và `reset()` đều trả về `AiProviders`.
+
+## Các phương thức
+
+### Kiểm tra sổ đăng ký
+- `AiProviders.has(name: string): boolean` — Kiểm tra xem hàm bọc nhà cung cấp có được đăng ký dưới tên `name` hay không.
+- `AiProviders.get(name: string): AiProviderWrapper | undefined` — Trả về hàm bọc nhà cung cấp theo `name` nếu tồn tại.
+- `AiProviders.getAll(): AiProviderMap` — Trả về bản sao nông của toàn bộ từ điển hàm bọc đã đăng ký.
+- `AiProviders.getNames(): string[]` — Trả về mảng tên các nhà cung cấp đã đăng ký.
+
+### Đăng ký & Vòng đời
+- `AiProviders.add(name: string, wrapper: AiProviderWrapper): typeof AiProviders` — Thêm hoặc thay thế hàm bọc nhà cung cấp và xóa bộ nhớ đệm của nhà cung cấp đó.
+- `AiProviders.addList(wrappers: AiProviderMap): typeof AiProviders` — Đăng ký nhiều hàm bọc nhà cung cấp từ một đối tượng.
+- `AiProviders.remove(name: string): typeof AiProviders` — Xóa hàm bọc nhà cung cấp và bộ nhớ đệm liên quan.
+- `AiProviders.reset(): typeof AiProviders` — Xóa toàn bộ hàm bọc đã đăng ký và bộ nhớ đệm thực thể.
+
+### Khởi tạo
+- `AiProviders.resolve(config: AiConfigOptions): Promise<AiProviderClient | undefined>` — Khởi tạo và lưu bộ nhớ đệm nhà máy cung cấp hoặc `LanguageModel` theo cấu hình kết nối, trả về `undefined` nếu `config.provider` chưa đăng ký.
+
+## Ví dụ sử dụng
+
+```typescript
+import { AiProviders, aiProviderAntigravity, aiProviderOpenAi } from '@dxtmisha/ai'
+
+AiProviders.addList({
+  openai: aiProviderOpenAi,
+  antigravity: aiProviderAntigravity
+})
+
+const factory = await AiProviders.resolve({
+  provider: 'openai',
+  key: process.env.OPENAI_API_KEY
+})
+```

@@ -1,0 +1,65 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiImages - Trình quản lý hình ảnh và nén ảnh'/>
+
+# Lớp AiImages
+
+Lớp `AiImages` kế thừa `AiFiles<AiImageItem>` để quản lý danh sách hình ảnh đính kèm tích lũy (`add`, `get`, `reset`, `toParts`) và bổ sung tính năng tự động nén ảnh qua `resizeImage` từ `@dxtmisha/functional-basic` dựa trên thiết lập của `AiConfig`.
+
+## Các tính năng chính
+
+- **Kế thừa `AiFiles<AiImageItem>`** — thừa hưởng sao chép phần tử phòng vệ, `add()`, `get()`, `reset()` và chuyển đổi `toParts()` sang `FilePart[]` của Vercel AI SDK.
+- **Nén hàng loạt song song** — `compress()` nén đồng thời toàn bộ hình ảnh đã tích lũy bằng `maxSize` và `mime` từ `AiConfig`.
+- **Dự phòng bền bỉ & định tuyến lỗi** — tự động dùng `AI_IMAGE_COMPRESS_MAX_SIZE` (`1280`) khi `maxSize` không hợp lệ, bỏ qua nguồn rỗng và ghi nhận lỗi `resizeImage` qua `ErrorCenter` đồng thời giữ nguyên ảnh gốc.
+- **Hỗ trợ Data URL & URL** — xử lý chuỗi base64 thô, `data:` URL và URL HTTP(S) từ xa.
+
+## Hàm khởi tạo
+
+```typescript
+new AiImages(config: AiConfig)
+```
+
+**Tham số:**
+- `config: AiConfig` — trình quản lý cấu hình AI client cung cấp các tùy chọn nén (`maxSize`, `mime`).
+
+## Các phương thức
+
+### Nén hình ảnh
+- `compress(): Promise<this>` — Nén đồng thời tất cả hình ảnh đã tích lũy theo `AiConfig.getCompress()` và trả về thực thể hiện tại.
+- `compressItem(image: AiImageItem, options?: AiImageCompressOptions): Promise<AiImageItem>` — Nén một `AiImageItem` đơn lẻ (mặc định `options` lấy từ `config.getCompress()`) và trả về ảnh đã nén, hoặc giữ nguyên ảnh gốc nếu không thay đổi hay xảy ra lỗi.
+
+### Kế thừa từ `AiFiles<AiImageItem>`
+- `get(): AiImageItem[]` — Trả về bản sao nông của danh sách hình ảnh kèm bản sao từng phần tử.
+- `add(file: AiImageItem): this` — Thêm bản sao phần tử hình ảnh và trả về thực thể hiện tại.
+- `reset(): this` — Xóa toàn bộ hình ảnh đã tích lũy và trả về thực thể hiện tại.
+- `toParts(): FilePart[]` — Chuyển đổi hình ảnh đã tích lũy thành các khối `FilePart[]` của Vercel AI SDK.
+
+## Ví dụ sử dụng
+
+```typescript
+import { AiConfig, AiImages } from '@dxtmisha/ai'
+
+const config = new AiConfig({
+  compress: { maxSize: 1024, mime: 'image/webp' }
+})
+const images = new AiImages(config)
+
+images
+  .add({ mime: 'image/png', base64: 'iVBORw0KGgo...' })
+  .add({ mime: 'image/jpeg', url: 'https://example.com/photo.jpg' })
+
+await images.compress()
+const parts = images.toParts()
+```
+
+## Kiểu dữ liệu
+
+### AiImageItem
+- `mime: string` — Kiểu MIME của hình ảnh (ví dụ: `'image/png'`, `'image/jpeg'`, `'image/webp'`).
+- `filename?: string` — Tên tệp hình ảnh tùy chọn (được giữ nguyên qua `compress()` và `compressItem()`).
+- `base64?: string` — Chuỗi ảnh mã hóa base64 hoặc `data:` URL.
+- `url?: string` — Chuỗi URL hình ảnh.
+
+### AiImageCompressOptions
+- `maxSize?: number` — Chiều rộng hoặc chiều cao tối đa tính bằng pixel (mặc định `AI_IMAGE_COMPRESS_MAX_SIZE = 1280`).
+- `mime?: string` — Kiểu MIME đầu ra mong muốn (ví dụ: `'image/jpeg'`, `'image/webp'`).

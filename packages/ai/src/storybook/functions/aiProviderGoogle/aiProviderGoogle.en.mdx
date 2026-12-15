@@ -1,0 +1,33 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/aiProviderGoogle - Google AI Gemini Provider Factory'/>
+
+# `aiProviderGoogle`
+
+Lazy provider wrapper for **Google AI (Gemini)** via `@ai-sdk/google`. Dynamically imports `@ai-sdk/google` at runtime and initializes `createGoogleGenerativeAI` with normalized settings extracted by `toAiProviderSettings`.
+
+## How it works
+
+- Lazily loads `@ai-sdk/google` using dynamic `import()`, keeping it an optional peer dependency until actually invoked.
+- Extracts `apiKey`, `baseURL`, and `headers` from `options` via `toAiProviderSettings(options)`.
+- Initializes and returns the `AiProviderFactory` created by `createGoogleGenerativeAI(...)`.
+
+**Parameters:**
+- `options?: AiConfigOptions` — Optional client configuration options:
+  - `key?: string` — Google Generative AI API key (falls back to `GOOGLE_GENERATIVE_AI_API_KEY` when omitted).
+  - `baseURL?: string` — Optional custom Google AI API base URL.
+  - `headers?: Record<string, string>` — Optional custom HTTP headers.
+
+**Returns:** `Promise<AiProviderFactory>` — Promise resolving to the initialized Google AI provider factory.
+
+## Examples
+
+```typescript
+import { aiProviderGoogle } from '@dxtmisha/ai'
+
+const factory = await aiProviderGoogle({
+  key: process.env.GOOGLE_GENERATIVE_AI_API_KEY
+})
+
+const model = factory('gemini-2.5-pro')
+```

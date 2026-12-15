@@ -1,0 +1,47 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiProviders - Реестр и кэш провайдеров (Static)'/>
+
+# Класс AiProviders
+
+Класс `AiProviders` — это **статический реестр и кэш подключений** для ленивых функций-обёрток AI-провайдеров (`AiProviderWrapper`), используемых с `@dxtmisha/ai` и Vercel AI SDK. Он управляет регистрацией провайдеров, детерминированным кэшированием по параметрам подключения и автоматической очисткой кэша при обновлении или ошибке инициализации.
+
+## Ключевые особенности
+
+- **Ленивая регистрация провайдеров** — хранит динамические импорты SDK (`aiProviderOpenAi`, `aiProviderClaude`, `aiProviderGoogle`, `aiProviderAntigravity` или пользовательские обёртки) без загрузки неиспользуемых пакетов.
+- **Детерминированный LRU-кэш подключений** — кэширует до `128` промисов клиентов (LRU) по `id`, `provider`, `key`, `baseURL`, рекурсивно отсортированным `headers` и `options.providerOptions` (корректно различая общие DAG-ссылки и циклы).
+- **Очистка при сбое** — автоматически удаляет отклонённый промис из кэша, чтобы следующий вызов повторил инициализацию.
+- **Статическая цепочка вызовов** — методы `add()`, `addList()`, `remove()` и `reset()` возвращают `AiProviders`.
+
+## Методы
+
+### Чтение реестра
+- `AiProviders.has(name: string): boolean` — Проверяет, зарегистрирована ли обёртка провайдера под именем `name`.
+- `AiProviders.get(name: string): AiProviderWrapper | undefined` — Возвращает зарегистрированную функцию-обёртку по имени `name`.
+- `AiProviders.getAll(): AiProviderMap` — Возвращает поверхностную копию словаря всех зарегистрированных обёрток.
+- `AiProviders.getNames(): string[]` — Возвращает массив имён всех зарегистрированных провайдеров.
+
+### Регистрация и жизненный цикл
+- `AiProviders.add(name: string, wrapper: AiProviderWrapper): typeof AiProviders` — Добавляет или заменяет обёртку провайдера и очищает кэш для этого имени.
+- `AiProviders.addList(wrappers: AiProviderMap): typeof AiProviders` — Регистрирует сразу несколько обёрток из словаря.
+- `AiProviders.remove(name: string): typeof AiProviders` — Удаляет обёртку провайдера и связанные записи кэша.
+- `AiProviders.reset(): typeof AiProviders` — Очищает все зарегистрированные обёртки и кэш экземпляров.
+
+### Инициализация
+- `AiProviders.resolve(config: AiConfigOptions): Promise<AiProviderClient | undefined>` — Инициализирует и кэширует фабрику провайдера или `LanguageModel` для заданной конфигурации, возвращая `undefined`, если провайдер не зарегистрирован.
+
+## Пример использования
+
+```typescript
+import { AiProviders, aiProviderAntigravity, aiProviderOpenAi } from '@dxtmisha/ai'
+
+AiProviders.addList({
+  openai: aiProviderOpenAi,
+  antigravity: aiProviderAntigravity
+})
+
+const factory = await AiProviders.resolve({
+  provider: 'openai',
+  key: process.env.OPENAI_API_KEY
+})
+```

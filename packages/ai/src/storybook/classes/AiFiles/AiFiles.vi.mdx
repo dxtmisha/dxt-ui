@@ -1,0 +1,46 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiFiles - Trình quản lý tệp đính kèm'/>
+
+# Lớp AiFiles
+
+Lớp `AiFiles<TItem extends AiFileItem = AiFileItem>` quản lý danh sách tệp đính kèm tích lũy cho yêu cầu `@dxtmisha/ai` (`add`, `get`, `reset`) và chuyển đổi chúng thành các khối `FilePart[]` của Vercel AI SDK thông qua `toAiFileParts`. Đây cũng là lớp cơ sở cho `AiImages`.
+
+## Các tính năng chính
+
+- **Kiểu phần tử tổng quát (Generic)** — tham số hóa bằng `TItem extends AiFileItem = AiFileItem` để các lớp con chuyên biệt (như `AiImages`) giữ nguyên kiểu phần tử chính xác.
+- **Tính bất biến phòng vệ** — sao chép đối tượng phần tử khi gọi `add()` và trả về bản sao mới trong `get()`, ngăn chặn biến đổi trạng thái từ bên ngoài.
+- **Tích hợp Vercel AI SDK** — ủy quyền chuyển đổi cho `toAiFileParts`, xử lý an toàn cả tệp dạng `url` và `base64`.
+- **Gọi nối tiếp & an toàn SSR** — `add()` và `reset()` trả về `this`; hoàn toàn đẳng cấu và không phụ thuộc API trình duyệt.
+
+## Các phương thức
+
+- `get(): TItem[]` — Trả về bản sao nông của danh sách tệp đã tích lũy kèm bản sao của từng phần tử.
+- `add(file: TItem): this` — Thêm bản sao của phần tử tệp vào danh sách tích lũy và trả về thực thể hiện tại.
+- `reset(): this` — Xóa toàn bộ danh sách tệp đã tích lũy và trả về thực thể hiện tại.
+- `toParts(): FilePart[]` — Chuyển đổi toàn bộ tệp đã tích lũy thành các khối `FilePart[]` của Vercel AI SDK bằng `toAiFileParts`.
+
+## Ví dụ sử dụng
+
+```typescript
+import { AiFiles } from '@dxtmisha/ai'
+
+const files = new AiFiles()
+
+files
+  .add({ mime: 'application/pdf', filename: 'spec.pdf', base64: 'JVBERi0xLjQ=' })
+  .add({ mime: 'text/plain', url: 'https://example.com/notes.txt' })
+
+console.log(files.get())
+console.log(files.toParts())
+
+files.reset()
+```
+
+## Kiểu dữ liệu
+
+### AiFileItem
+- `mime: string` — Kiểu MIME của tệp.
+- `filename?: string` — Tên tệp tùy chọn.
+- `base64?: string` — Chuỗi tệp mã hóa base64.
+- `url?: string` — Chuỗi URL tệp.

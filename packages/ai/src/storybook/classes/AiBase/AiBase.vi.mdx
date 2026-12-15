@@ -1,0 +1,75 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiBase - Lớp cơ sở trừu tượng cho AI Client'/>
+
+# Lớp AiBase
+
+Lớp trừu tượng `AiBase` là **Nền tảng điều phối dùng chung** cho các AI client trong `@dxtmisha/ai` (được kế thừa bởi `Ai` đơn yêu cầu và `AiChat` nhiều lượt). Lớp khởi tạo lười và kết nối `AiConfig`, `AiLogger`, `AiModel`, `AiRunner`, `AiTools`, `AiPrompt`, `AiImages`, `AiFiles` và `AiContents`, đồng thời cung cấp các phương thức bảo vệ để tạo tin nhắn người dùng đa phương thức, nén ảnh có điều kiện và xóa bộ đệm đầu vào.
+
+## Các tính năng chính
+
+- **Khởi tạo lười các hệ thống con** — chỉ tạo các trình quản lý tùy chọn (`logger`, `model`, `runner`, `tools`, `images`, `files`, `prompt`, `contents`) khi được truy cập lần đầu để tối ưu bộ nhớ.
+- **Vô hiệu hóa mô hình tự động** — liên kết cập nhật `AiConfig` trực tiếp với `AiModel.invalidate(resetClient)` để tự đặt lại client khi đổi API key/nhà cung cấp và tái sử dụng factory khi chỉ đổi tên mô hình.
+- **Lắp ráp tin nhắn đa phương thức** — kết hợp hình ảnh, tệp đính kèm, nội dung văn bản tĩnh và đầu vào động thành đối tượng `ModelMessage` chuẩn của Vercel AI SDK.
+- **Đọc thống kê không cấp phát thừa** — `getTotalUsage()` và `getLastResult()` trả về giá trị mặc định an toàn ngay cả khi `AiRunner` chưa được khởi tạo.
+
+## Hàm khởi tạo
+
+```typescript
+new AiBase(config?: AiBaseConfigOptions) // thông qua lớp kế thừa
+```
+
+**Tham số:**
+- `config: AiBaseConfigOptions = {}` — tùy chọn cấu hình ban đầu (`id`, `provider`, `key`, `model`, `baseURL`, `headers`, `compress`, `maxRetries`, `timeoutMs`, `shouldRetry`, `logger`, `options`, `tools`, `toolChoice`, `stopWhen`).
+
+## Các phương thức
+
+### Truy cập trình quản lý & siêu dữ liệu
+- `getConfig(): AiConfig` — Trả về trình quản lý cấu hình `AiConfig`.
+- `getContents(): AiContents` — Khởi tạo lười và trả về trình quản lý văn bản ngữ cảnh `AiContents`.
+- `getFiles(): AiFiles` — Khởi tạo lười và trả về trình quản lý tệp đính kèm `AiFiles`.
+- `getImages(): AiImages` — Khởi tạo lười và trả về trình quản lý hình ảnh & nén `AiImages`.
+- `getLastResult(): AiGenerateResult<unknown> | undefined` — Trả về bản sao kết quả tạo nội dung hoặc phát luồng gần nhất (nếu có).
+- `getLogger(): AiLogger` — Khởi tạo lười và trả về trình ghi nhật ký chẩn đoán `AiLogger`.
+- `getModel(): AiModel` — Khởi tạo lười và trả về trình phân giải mô hình ngôn ngữ `AiModel`.
+- `getPrompt(): AiPrompt` — Khởi tạo lười và trả về trình quản lý system prompt `AiPrompt`.
+- `getRunner(): AiRunner` — Khởi tạo lười và trả về bộ thực thi `AiRunner`.
+- `getTools(): AiTools` — Khởi tạo lười và trả về trình quản lý công cụ `AiTools`.
+- `getTotalUsage(): AiTotalUsage` — Trả về thống kê tổng token tích lũy của client hiện tại.
+
+### Vòng đời & đặt lại
+- `reset(): this` — Xóa toàn bộ system prompt, hình ảnh, tệp và văn bản tĩnh đã tích lũy nhưng giữ nguyên công cụ và cấu hình client.
+- `resetTotalUsage(): this` — Đặt lại thống kê tổng token tích lũy về không.
+
+## Ví dụ mở rộng lớp con
+
+```typescript
+import { AiBase, type AiGenerateResult } from '@dxtmisha/ai'
+
+class CustomSingleTurnClient extends AiBase {
+  async run(input: string = ''): Promise<AiGenerateResult> {
+    return this.getRunner().generate(
+      () => [this.createUserMessage(input)],
+      {
+        system: this.prompt?.toSystem(),
+        tools: this.getToolParams(),
+        onBeforeRequest: () => this.compressImages()
+      }
+    )
+  }
+}
+```
+
+## Kiểu dữ liệu
+
+### AiBaseConfigOptions
+- `...AiConfigOptions` — toàn bộ tùy chọn kết nối, thử lại, timeout, nén ảnh, ghi nhật ký và tạo nội dung từ `AiConfig`.
+- `tools?: ToolSet` — bộ công cụ Vercel AI SDK đăng ký ban đầu.
+- `toolChoice?: ToolChoice<ToolSet>` — chiến lược chọn công cụ ban đầu.
+- `stopWhen?: AiStopWhen` — điều kiện dừng hoặc giới hạn số bước vòng lặp công cụ ban đầu.
+
+### AiTotalUsage
+- `inputTokens: number` — tổng số token đầu vào tích lũy.
+- `outputTokens: number` — tổng số token đầu ra tích lũy.
+- `totalTokens: number` — tổng số token tích lũy.
+- `requests: number` — số lượng yêu cầu hoàn tất có báo cáo token.

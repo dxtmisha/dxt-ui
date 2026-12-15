@@ -1,0 +1,60 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiCli - Abstract CLI Provider Orchestrator'/>
+
+# AiCli Class
+
+The `AiCli` class is the **abstract provider orchestrator** integrating CLI-based AI tools (`agy`, `claude`, `codex`, `copilot`, `agent`, `gemini`, `opencode`, `qwen`) with the Vercel AI SDK v4 (`LanguageModel`). It lazily composes `AiCliConfig`, `AiCliPrompt`, `AiCliProcess`, `AiCliParser`, `AiCliGenerate`, and `AiCliStream`.
+
+## Key Features
+
+- **Lazy Sub-Manager Composition** — instantiates `AiCliPrompt`, `AiCliProcess`, `TParser`, `AiCliGenerate`, and `AiCliStream` strictly on first access.
+- **Native Vercel AI SDK v4 Contract** — produces `specificationVersion: 'v4'` `LanguageModel` instances and callable `AiProviderFactory` functions compatible with `Ai`, `AiProviders`, `generateText()`, and `streamText()`.
+- **Direct HTTP(S) URL Forwarding** — declares `supportedUrls: { '*/*': [/^https?:\/\//i] }` so remote URLs pass directly into prompt serialization without SDK pre-downloading.
+- **Template Method Extension** — concrete CLI orchestrators only pass a `TConfig` instance to `super(config)` and implement `protected abstract createParser(): TParser`.
+
+## Constructor
+
+```typescript
+new ConcreteCli(config: TConfig)
+```
+
+**Parameters:**
+- `config: TConfig` — Provider-specific configuration manager extending `AiCliConfig`.
+
+## Methods
+
+### Manager Accessors
+- `getConfig(): TConfig` — Returns the CLI configuration manager instance.
+- `getGenerator(): AiCliGenerate` — Lazily initializes and returns the non-streaming `AiCliGenerate` executor.
+- `getParser(): TParser` — Lazily initializes and returns the provider-specific output parser created via `createParser()`.
+- `getProcessManager(): AiCliProcess` — Lazily initializes and returns the `AiCliProcess` child process manager.
+- `getPrompt(): AiCliPrompt` — Lazily initializes and returns the `AiCliPrompt` serializer.
+- `getStreamer(): AiCliStream` — Lazily initializes and returns the streaming `AiCliStream` executor.
+
+### Provider & Model Creation
+
+#### `createFactory`
+Lazily verifies `node:child_process` availability via `ensureSpawn()` and returns a callable `AiProviderFactory` function.
+
+**Returns:** `Promise<AiProviderFactory>` — Provider factory function `(modelId: string) => AiCliLanguageModel`.
+
+```typescript
+const factory = await cli.createFactory()
+const model = factory('model-name')
+```
+
+#### `createModel`
+Creates a Vercel AI SDK v4 `LanguageModel` bound to the specified model identifier (falling back to `'default'` when empty or whitespace-only).
+
+**Parameters:**
+- `modelId: string = ''` — Optional target CLI model identifier.
+
+**Returns:** `AiCliLanguageModel` — Vercel AI SDK v4 `LanguageModel` object.
+
+```typescript
+const model = cli.createModel('model-name')
+const result = await model.doGenerate({
+  prompt: [{ role: 'user', content: [{ type: 'text', text: 'Hello!' }] }]
+})
+```

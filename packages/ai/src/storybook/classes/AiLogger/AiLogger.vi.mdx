@@ -1,0 +1,58 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiLogger - Trình ghi nhật ký chẩn đoán'/>
+
+# Lớp AiLogger
+
+Lớp `AiLogger` quản lý việc ghi nhật ký chẩn đoán (`error`, `log`) cho `@dxtmisha/ai` dựa trên cấu hình `logger` hiện hành trong `AiConfig`. Lớp tự động thêm tiền tố `[Ai]` và chuyển tiếp bản ghi tới `console`, hàm xử lý tùy chỉnh `AiLoggerHandler` hoặc tắt đầu ra khi bị vô hiệu hóa.
+
+## Các tính năng chính
+
+- **Liên kết cấu hình động** — đọc `config.getLogger()` ở mỗi lần gọi nên việc bật/tắt `logger` lúc chạy có hiệu lực ngay lập tức.
+- **Trình xử lý đầu ra linh hoạt** — hỗ trợ `true` (`console.log` / `console.error` mặc định), `false` (im lặng) hoặc hàm tùy chỉnh `(level, message, ...args) => void`.
+- **Tiền tố nhất quán** — tự động thêm `[Ai]` vào mọi thông điệp chẩn đoán và giữ nguyên các tham số bổ sung.
+- **An toàn SSR** — không phụ thuộc API trình duyệt, không có listener hay trạng thái toàn cục.
+
+## Hàm khởi tạo
+
+```typescript
+new AiLogger(config: AiConfig)
+```
+
+**Tham số:**
+- `config: AiConfig` — trình quản lý cấu hình AI client cung cấp thiết lập `logger` đang hoạt động.
+
+## Các phương thức
+
+- `error(message: string, ...args: unknown[]): void` — Ghi thông điệp lỗi (mức `'error'`) khi ghi nhật ký đang bật.
+- `log(message: string, ...args: unknown[]): void` — Ghi thông điệp thông tin (mức `'log'`) khi ghi nhật ký đang bật.
+
+## Ví dụ sử dụng
+
+```typescript
+import { AiConfig, AiLogger } from '@dxtmisha/ai'
+
+const config = new AiConfig({
+  logger: (level, message, ...args) => {
+    console[level](`[Custom:${level}] ${message}`, ...args)
+  }
+})
+
+const logger = new AiLogger(config)
+logger.log('Đã khởi tạo client')
+logger.error('Yêu cầu thất bại', { status: 500 })
+
+config.setLogger(false)
+logger.log('Thông điệp này sẽ bị ẩn')
+```
+
+## Kiểu dữ liệu
+
+### AiLogLevel
+- `'log' | 'error'` — Các mức ghi nhật ký chẩn đoán được hỗ trợ.
+
+### AiLoggerHandler
+- `(level: AiLogLevel, message: string, ...args: unknown[]) => void` — Chữ ký hàm xử lý nhật ký tùy chỉnh.
+
+### AiLoggerOption
+- `boolean | AiLoggerHandler` — Bật ghi ra console mặc định (`true`), tắt ghi nhật ký (`false`) hoặc chỉ định hàm xử lý tùy chỉnh.

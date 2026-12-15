@@ -1,0 +1,105 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiRunner - Bộ thực thi tạo nội dung & phát luồng'/>
+
+# Lớp AiRunner
+
+Lớp `AiRunner` là **Bộ thực thi tạo nội dung & phát luồng cốt lõi** trong `@dxtmisha/ai`. Lớp điều phối khởi tạo mô hình lười (`AiModel`), hook tiền xử lý (như nén hình ảnh), lời gọi `generateText()` và `streamText()` của Vercel AI SDK, thử lại lũy thừa (`1000ms`, `× 1.6`), kết hợp `AbortSignal` với `timeoutMs`, thống kê tổng token và ghi nhật ký chẩn đoán (`AiLogger`).
+
+## Các tính năng chính
+
+- **Đường ống thực thi thống nhất** — vận hành tạo văn bản, JSON theo schema, gọi công cụ, luồng văn bản và luồng sự kiện định kiểu cho cả `Ai` và `AiChat`.
+- **Thử lại thông minh & ngắt chờ tức thì** — tự động bỏ qua các lỗi client/xác thực không thể thử lại (`400`, `401`, `403`, `404`, `405`, `422`, `AbortError`, `AI_NoOutputGeneratedError`, v.v.), hỗ trợ hàm `shouldRetry` tùy chỉnh và hủy thời gian chờ ngay lập tức khi có tín hiệu hủy.
+- **Phân biệt hủy chủ động & hết thời gian chờ** — kết hợp `config.options.abortSignal`, `abortSignal` của lời gọi và `timeoutMs`, phân biệt rõ hủy từ người gọi (`status: 'aborted'`) với lỗi quá hạn thời gian (`status: 'error'`).
+- **Tích lũy token & bản chụp kết quả cuối** — theo dõi tổng token qua `getTotalUsage()` và trả về bản sao phòng thủ từ `getLastResult()`.
+
+## Hàm khởi tạo
+
+```typescript
+new AiRunner(
+  config: AiConfig,
+  model: AiModel,
+  logger: AiLogger
+)
+```
+
+**Tham số:**
+- `config: AiConfig` — trình quản lý cấu hình client cung cấp số lần thử lại, timeout, headers và tùy chọn gọi.
+- `model: AiModel` — trình quản lý mô hình ngôn ngữ phân giải `LanguageModel`.
+- `logger: AiLogger` — thực thể trình ghi nhật ký chẩn đoán.
+
+## Các phương thức
+
+### Trạng thái kết quả & mức dùng token
+- `getLastResult(): AiGenerateResult<unknown> | undefined` — Trả về bản sao nông của kết quả hoàn tất, lỗi hoặc bị hủy gần nhất.
+- `getTotalUsage(): AiTotalUsage` — Trả về bản sao thống kê tổng token tích lũy (`inputTokens`, `outputTokens`, `totalTokens`, `requests`).
+- `setTotalUsage(usage?: Partial<AiTotalUsage>): this` — Khôi phục hoặc ghi đè thống kê tổng token (chuẩn hóa giá trị không hợp lệ về `0`).
+- `resetTotalUsage(): this` — Đặt lại thống kê tổng token về không.
+
+### Thực thi tạo nội dung
+
+#### `generate`
+Thực thi tạo nội dung không phát luồng qua `generateText()` kèm thử lại lũy thừa, đầu ra có cấu trúc `output`, tham số công cụ và giới hạn `timeoutMs`.
+
+**Tham số:**
+- `createMessages: () => ModelMessage[]` — hàm tạo mảng `ModelMessage[]` sau khi `onBeforeRequest` hoàn tất.
+- `options: AiRunnerGenerateOptions<TOutput> = {}` — các tùy chọn `system`, `tools`, `output`, `abortSignal`, `exitOnError` và `onBeforeRequest`.
+
+**Trả về:** `Promise<AiGenerateResult<TOutput>>` — kết quả có cấu trúc gồm `status`, `completed`, `text`, `output`, `usage`, `finishReason`, thông tin công cụ và `error`.
+
+```typescript
+const result = await runner.generate(
+  () => [{ role: 'user', content: 'Tóm tắt kiến trúc sạch.' }],
+  { system: 'Trả lời trong hai câu.' }
+)
+```
+
+#### `generateFullStream`
+Thực thi phát luồng qua `streamText()` và trả về các sự kiện `AiStreamEvent` chuẩn hóa (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`).
+
+**Tham số:**
+- `createMessages: () => ModelMessage[]` — hàm tạo mảng `ModelMessage[]` sau khi `onBeforeRequest` hoàn tất.
+- `options: AiRunnerStreamOptions = {}` — các tùy chọn `system`, `tools`, `abortSignal`, `onBeforeRequest`, `onStart` và `onError`.
+
+**Trả về:** `AsyncGenerator<AiStreamEvent>` — bộ sinh bất đồng bộ trả về các sự kiện luồng định kiểu.
+
+```typescript
+for await (const event of runner.generateFullStream(() => [{ role: 'user', content: 'Tính 12 * 14' }])) {
+  if (event.type === 'text') {
+    process.stdout.write(event.text)
+  }
+}
+```
+
+#### `generateStream`
+Thực thi phát luồng qua `streamText()`, trả về các đoạn văn bản không rỗng và lưu siêu dữ liệu cuối cùng vào `getLastResult()`.
+
+**Tham số:**
+- `createMessages: () => ModelMessage[]` — hàm tạo mảng `ModelMessage[]` sau khi `onBeforeRequest` hoàn tất.
+- `options: AiRunnerStreamOptions = {}` — tùy chọn thực thi luồng và callback vòng đời.
+
+**Trả về:** `AsyncGenerator<string>` — bộ sinh bất đồng bộ trả về các đoạn văn bản không rỗng.
+
+```typescript
+for await (const chunk of runner.generateStream(() => [{ role: 'user', content: 'Xin chào!' }])) {
+  process.stdout.write(chunk)
+}
+```
+
+## Kiểu dữ liệu
+
+### AiRunnerGenerateOptions
+- `system?: string` — chuỗi system prompt tùy chọn.
+- `tools?: AiToolCallParams` — tham số gọi công cụ (`tools`, `toolChoice`, `stopWhen`).
+- `output?: OutputInterface<TOutput>` — đặc tả đầu ra có cấu trúc của Vercel AI SDK.
+- `abortSignal?: AbortSignal` — tín hiệu hủy quá trình tạo và thời gian chờ thử lại.
+- `exitOnError?: boolean` — có gọi `process.exit(1)` khi lỗi không thể phục hồi trên Node.js hay không.
+- `onBeforeRequest?: () => Promise<void>` — hook bất đồng bộ chạy một lần trước lần thử đầu tiên.
+
+### AiRunnerStreamOptions
+- `system?: string` — chuỗi system prompt tùy chọn.
+- `tools?: AiToolCallParams` — tham số gọi công cụ.
+- `abortSignal?: AbortSignal` — tín hiệu hủy luồng.
+- `onBeforeRequest?: () => Promise<void>` — hook bất đồng bộ chạy trước khi bắt đầu luồng.
+- `onStart?: () => void` — callback được gọi khi `streamText()` bắt đầu.
+- `onError?: (error: unknown) => void` — callback được gọi một lần khi luồng phát sinh lỗi.

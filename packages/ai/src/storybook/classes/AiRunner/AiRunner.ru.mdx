@@ -1,0 +1,105 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiRunner - Движок генерации и потоков'/>
+
+# Класс AiRunner
+
+Класс `AiRunner` — это базовый **движок выполнения генерации и потоковой передачи** в пакете `@dxtmisha/ai`. Он координирует ленивую инициализацию модели (`AiModel`), хуки подготовки перед запросом (например, сжатие изображений), вызовы `generateText()` и `streamText()` из Vercel AI SDK, экспоненциальные повторные попытки (`1000мс`, `× 1.6`), объединение `AbortSignal` с `timeoutMs`, суммарный учёт токенов и диагностическое логирование (`AiLogger`).
+
+## Ключевые особенности
+
+- **Единый конвейер выполнения** — обслуживает текстовую, структурированную (JSON по схеме), инструментальную и потоковую генерацию для `Ai` и `AiChat`.
+- **Умная фильтрация повторов и прерываемая задержка** — автоматически пропускает неповторяемые ошибки клиента и валидации (`400`, `401`, `403`, `404`, `405`, `422`, `AbortError`, `AI_NoOutputGeneratedError` и др.), поддерживает пользовательский `shouldRetry` и мгновенно прерывает ожидание при отмене.
+- **Разделение отмены и таймаута** — объединяет `config.options.abortSignal`, сигнал вызова `abortSignal` и `timeoutMs`, чётко различая отмену пользователем (`status: 'aborted'`) и истечение времени ожидания (`status: 'error'`).
+- **Накопление токенов и снимок последнего ответа** — суммирует статистику в `getTotalUsage()` и возвращает защитные копии из `getLastResult()`.
+
+## Конструктор
+
+```typescript
+new AiRunner(
+  config: AiConfig,
+  model: AiModel,
+  logger: AiLogger
+)
+```
+
+**Параметры:**
+- `config: AiConfig` — менеджер конфигурации клиента (повторы, таймауты, заголовки, параметры вызова).
+- `model: AiModel` — менеджер языковой модели, разрешающий активный `LanguageModel`.
+- `logger: AiLogger` — экземпляр диагностического логгера.
+
+## Методы
+
+### Состояние результата и токенов
+- `getLastResult(): AiGenerateResult<unknown> | undefined` — Возвращает защитную копию результата последнего завершённого, ошибочного или отменённого запроса.
+- `getTotalUsage(): AiTotalUsage` — Возвращает защитную копию суммарного расхода токенов (`inputTokens`, `outputTokens`, `totalTokens`, `requests`).
+- `setTotalUsage(usage?: Partial<AiTotalUsage>): this` — Восстанавливает или перезаписывает суммарную статистику токенов (нормализуя некорректные числа в `0`).
+- `resetTotalUsage(): this` — Сбрасывает суммарную статистику токенов в ноль.
+
+### Выполнение генерации
+
+#### `generate`
+Выполняет непотоковую генерацию через `generateText()` с экспоненциальными повторами, опциональным структурированным `output`, инструментами и контролем `timeoutMs`.
+
+**Параметры:**
+- `createMessages: () => ModelMessage[]` — функция сборки `ModelMessage[]` после завершения `onBeforeRequest`.
+- `options: AiRunnerGenerateOptions<TOutput> = {}` — опциональные настройки `system`, `tools`, `output`, `abortSignal`, `exitOnError` и `onBeforeRequest`.
+
+**Возвращает:** `Promise<AiGenerateResult<TOutput>>` — структурированный результат со статусом, текстом, `output`, `usage`, `finishReason`, шагами инструментов и `error`.
+
+```typescript
+const result = await runner.generate(
+  () => [{ role: 'user', content: 'Кратко опиши чистую архитектуру.' }],
+  { system: 'Ответь в двух предложениях.' }
+)
+```
+
+#### `generateFullStream`
+Выполняет потоковую генерацию через `streamText()` и отдаёт нормализованные события `AiStreamEvent` (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`).
+
+**Параметры:**
+- `createMessages: () => ModelMessage[]` — функция сборки `ModelMessage[]` после завершения `onBeforeRequest`.
+- `options: AiRunnerStreamOptions = {}` — опциональные настройки `system`, `tools`, `abortSignal`, `onBeforeRequest`, `onStart` и `onError`.
+
+**Возвращает:** `AsyncGenerator<AiStreamEvent>` — асинхронный генератор типизированных событий потока.
+
+```typescript
+for await (const event of runner.generateFullStream(() => [{ role: 'user', content: 'Вычисли 12 * 14' }])) {
+  if (event.type === 'text') {
+    process.stdout.write(event.text)
+  }
+}
+```
+
+#### `generateStream`
+Выполняет потоковую генерацию через `streamText()`, отдавая непустые текстовые фрагменты и сохраняя итоговые метаданные в `getLastResult()`.
+
+**Параметры:**
+- `createMessages: () => ModelMessage[]` — функция сборки `ModelMessage[]` после завершения `onBeforeRequest`.
+- `options: AiRunnerStreamOptions = {}` — опциональные параметры потока и колбэки жизненного цикла.
+
+**Возвращает:** `AsyncGenerator<string>` — асинхронный генератор непустых текстовых чанков.
+
+```typescript
+for await (const chunk of runner.generateStream(() => [{ role: 'user', content: 'Привет!' }])) {
+  process.stdout.write(chunk)
+}
+```
+
+## Типы
+
+### AiRunnerGenerateOptions
+- `system?: string` — опциональный системный prompt.
+- `tools?: AiToolCallParams` — опциональные параметры инструментов (`tools`, `toolChoice`, `stopWhen`).
+- `output?: OutputInterface<TOutput>` — опциональная спецификация структурированного вывода Vercel AI SDK.
+- `abortSignal?: AbortSignal` — опциональный внешний сигнал отмены генерации и retry-задержек.
+- `exitOnError?: boolean` — завершать ли процесс через `process.exit(1)` при неустранимой ошибке в Node.js.
+- `onBeforeRequest?: () => Promise<void>` — опциональный асинхронный хук перед первой попыткой запроса.
+
+### AiRunnerStreamOptions
+- `system?: string` — опциональный системный prompt.
+- `tools?: AiToolCallParams` — опциональные параметры инструментов.
+- `abortSignal?: AbortSignal` — опциональный сигнал отмены потока.
+- `onBeforeRequest?: () => Promise<void>` — опциональный асинхронный хук перед запуском потока.
+- `onStart?: () => void` — колбэк при старте `streamText()`.
+- `onError?: (error: unknown) => void` — колбэк, вызываемый один раз при ошибке потока.

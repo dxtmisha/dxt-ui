@@ -1,0 +1,189 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiChat - Многоходовый AI чат-клиент'/>
+
+# Класс AiChat
+
+Класс `AiChat` — это **многоходовый AI чат-клиент с управлением состоянием** в пакете `@dxtmisha/ai`. Расширяя `AiBase` менеджером истории диалога `AiMessages`, он обеспечивает транзакционное сохранение ходов, генерацию JSON по схеме, сохранение многошаговых и клиентских `tool-call` вызовов в истории, редактирование прошлых сообщений с ветвлением, перегенерацию последнего ответа, четыре политики конкурентности (`'reject'`, `'abort-previous'`, `'queue'`, `'allow'`), headless-колбэки жизненного цикла, отмену активных запросов (`abort()`) и полную JSON-сериализацию сессии (`toJSON()` / `fromJSON()`).
+
+## Ключевые особенности
+
+- **Транзакционная история диалога** — добавляет сообщения пользователя, инструментов и ассистента в `AiMessages` и очищает вложения текущего хода только после успешного завершения (или частичной отмены при `commitPartialOnAbort: true`).
+- **Перегенерация и редактирование ветки** — методы `regenerate*()` и `editMessage*()` атомарно обновляют историю с выбранного хода, не повреждая текущий диалог при ошибке или отмене.
+- **Гибкий контроль конкурентности** — поддерживает режимы `'reject'` (по умолчанию), `'abort-previous'`, `'queue'` (очередь FIFO) и `'allow'` для перекрывающихся запросов.
+- **Headless-колбэки и сериализация** — уведомляет `AiChatCallbacks` (`onMessagesChange`, `onStatusChange`, `onToolCall`, `onToolResult`, `onFinish`, `onError`) и сохраняет/восстанавливает сессию через `toJSON()` и `fromJSON()`.
+
+## Конструктор
+
+```typescript
+new AiChat(config?: AiChatConfigOptions)
+```
+
+**Параметры:**
+- `config: AiChatConfigOptions = {}` — начальные опции конфигурации клиента, инструментов, истории (`messages`, `maxMessages`, `trimToUserStart`), `concurrency`, `commitPartialOnAbort` и `callbacks`.
+
+## Методы
+
+### Проверки состояния и доступ к менеджерам
+- `isCommitPartialOnAbort(): boolean` — Возвращает `true`, если частичный текст потока сохраняется в историю при отмене.
+- `isGenerating(): boolean` — Возвращает `true`, если в данный момент выполняется хотя бы один запрос чата.
+- `getCallbacks(): AiChatCallbacks` — Возвращает поверхностную копию зарегистрированных колбэков жизненного цикла.
+- `getConcurrency(): AiChatConcurrency` — Возвращает активную политику конкурентности (`'reject'`, `'abort-previous'`, `'queue'` или `'allow'`).
+- `getConfig(): AiConfig` — Возвращает унаследованный менеджер конфигурации `AiConfig`.
+- `getContents(): AiContents` — Лениво создаёт и возвращает менеджер текстового контекста `AiContents`.
+- `getFiles(): AiFiles` — Лениво создаёт и возвращает менеджер файловых вложений `AiFiles`.
+- `getImages(): AiImages` — Лениво создаёт и возвращает менеджер изображений `AiImages`.
+- `getLastResult(): AiGenerateResult<unknown> | undefined` — Возвращает защитную копию результата последнего запроса или потока.
+- `getLogger(): AiLogger` — Лениво создаёт и возвращает диагностический логгер `AiLogger`.
+- `getMessages(): AiMessages` — Лениво создаёт и возвращает менеджер истории сообщений `AiMessages`.
+- `getModel(): AiModel` — Лениво создаёт и возвращает менеджер языковой модели `AiModel`.
+- `getPrompt(): AiPrompt` — Лениво создаёт и возвращает менеджер системного prompt `AiPrompt`.
+- `getRunner(): AiRunner` — Лениво создаёт и возвращает движок выполнения `AiRunner`.
+- `getStatus(): AiChatStatus` — Возвращает текущий статус чата (`'idle'`, `'loading'`, `'streaming'` или `'error'`).
+- `getTools(): AiTools` — Лениво создаёт и возвращает менеджер инструментов `AiTools`.
+- `getTotalUsage(): AiTotalUsage` — Возвращает суммарную статистику расхода токенов за сессию.
+
+### Настройка, жизненный цикл и сериализация сессии
+- `setCallbacks(callbacks?: AiChatCallbacks): this` — Заменяет зарегистрированные колбэки жизненного цикла.
+- `setCommitPartialOnAbort(commitPartialOnAbort: boolean): this` — Включает или отключает сохранение частичного текста при отмене потока.
+- `setConcurrency(concurrency: AiChatConcurrency): this` — Изменяет политику конкурентности для одновременных запросов.
+- `reset(): this` — Очищает системный prompt, вложения ввода и всю историю сообщений диалога.
+- `resetMessages(): this` — Очищает только историю сообщений, сохраняя системный prompt, инструменты и конфигурацию.
+- `resetTotalUsage(): this` — Сбрасывает суммарную статистику расхода токенов в ноль.
+- `abort(reason?: unknown): this` — Отменяет все активные вызовы `send*()`, `regenerate*()` и `editMessage*()`.
+- `toJSON(): AiChatSnapshot` — Экспортирует системный prompt, сообщения с метаданными, лимиты истории и расход токенов в JSON-снимок.
+- `fromJSON(snapshot: AiChatSnapshot): this` — Восстанавливает историю, системный prompt и счётчики токенов из снимка (очищая старый prompt/usage, если они отсутствуют в `snapshot`).
+
+### Отправка сообщений
+
+#### `send`
+Отправляет сообщение пользователя, сохраняет ход в `AiMessages` при успехе, очищает вложения хода и возвращает текст ответа ассистента.
+
+**Параметры:**
+- `contents: string = ''` — текст сообщения пользователя (опционален при наличии вложений/контекста).
+- `exitOnError: boolean = false` — завершать ли процесс при неустранимой ошибке.
+- `abortSignal?: AbortSignal` — опциональный внешний сигнал отмены.
+
+**Возвращает:** `Promise<string>` — текст ответа ассистента (или `''` при ошибке/отмене).
+
+```typescript
+const answer = await chat.send('Объясни условные типы в TypeScript.')
+```
+
+#### `sendResult`
+Отправляет сообщение пользователя и возвращает полный объект `AiGenerateResult` (`status`, `text`, `usage`, `finishReason`, шаги инструментов и `error`), фиксируя ход при успехе.
+
+**Параметры:**
+- `contents: string = ''` — текст сообщения пользователя.
+- `exitOnError: boolean = false` — завершать ли процесс при неустранимой ошибке.
+- `abortSignal?: AbortSignal` — опциональный внешний сигнал отмены.
+
+**Возвращает:** `Promise<AiGenerateResult>` — полный структурированный результат генерации.
+
+```typescript
+const turn = await chat.sendResult('Проверь наличие артикула SKU-10.')
+```
+
+#### `sendObject`
+Отправляет сообщение пользователя, генерирует валидированный по схеме JSON-объект через `Output.object()`, сохраняет ход в историю и возвращает распарсенный объект.
+
+**Параметры:**
+- `schema: AiObjectSchema<TOutput>` — целевая схема валидации (Zod, Standard Schema, `Schema` AI SDK, `JSONSchema7` или `AiSchemaOptions`).
+- `contents: string = ''` — текст сообщения пользователя.
+- `exitOnError: boolean = false` — завершать ли процесс при неустранимой ошибке.
+- `abortSignal?: AbortSignal` — опциональный внешний сигнал отмены.
+
+**Возвращает:** `Promise<TOutput | undefined>` — распарсенный объект по схеме или `undefined` при ошибке/отмене.
+
+```typescript
+const summary = await chat.sendObject<{ action: string }>(
+  {
+    type: 'object',
+    properties: { action: { type: 'string' } },
+    required: ['action']
+  },
+  'Предложи следующий шаг.'
+)
+```
+
+#### `sendObjectResult`
+Отправляет сообщение пользователя, генерирует объект по схеме, фиксирует ход при успехе и возвращает полный `AiGenerateResult<TOutput>`.
+
+**Параметры:**
+- `schema: AiObjectSchema<TOutput>` — целевая схема или опции схемы.
+- `contents: string = ''` — текст сообщения пользователя.
+- `exitOnError: boolean = false` — завершать ли процесс при неустранимой ошибке.
+- `abortSignal?: AbortSignal` — опциональный внешний сигнал отмены.
+
+**Возвращает:** `Promise<AiGenerateResult<TOutput>>` — полный результат генерации, включая `output` и `usage`.
+
+```typescript
+const result = await chat.sendObjectResult<{ approved: boolean }>(
+  {
+    type: 'object',
+    properties: { approved: { type: 'boolean' } },
+    required: ['approved']
+  },
+  'Разрешить деплой?'
+)
+```
+
+#### `sendStream`
+Потоково отдаёт текстовые фрагменты ответа ассистента и фиксирует ход в `AiMessages` после успешного завершения потока.
+
+**Параметры:**
+- `contents: string = ''` — текст сообщения пользователя.
+- `abortSignal?: AbortSignal` — опциональный внешний сигнал отмены.
+
+**Возвращает:** `AsyncGenerator<string>` — асинхронный генератор непустых текстовых фрагментов.
+
+```typescript
+for await (const chunk of chat.sendStream('Напиши хокку.')) {
+  process.stdout.write(chunk)
+}
+```
+
+#### `sendFullStream`
+Потоково отдаёт типизированные события `AiStreamEvent` (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`), вызывает колбэки инструментов и фиксирует ход при завершении.
+
+**Параметры:**
+- `contents: string = ''` — текст сообщения пользователя.
+- `abortSignal?: AbortSignal` — опциональный внешний сигнал отмены.
+
+**Возвращает:** `AsyncGenerator<AiStreamEvent>` — асинхронный генератор типизированных событий потока.
+
+```typescript
+for await (const event of chat.sendFullStream('Проанализируй заказ #7.')) {
+  if (event.type === 'text') {
+    process.stdout.write(event.text)
+  }
+}
+```
+
+### Перегенерация и редактирование сообщений
+- `regenerate(exitOnError?: boolean, abortSignal?: AbortSignal): Promise<string>` — Перегенерирует ответ ассистента на последнее сообщение `'user'` и возвращает текст ответа.
+- `regenerateResult(exitOnError?: boolean, abortSignal?: AbortSignal): Promise<AiGenerateResult>` — Перегенерирует ответ на последнее сообщение `'user'` и возвращает полный `AiGenerateResult`.
+- `regenerateStream(abortSignal?: AbortSignal): AsyncGenerator<string>` — Потоково перегенерирует текстовый ответ на последнее сообщение `'user'`.
+- `regenerateFullStream(abortSignal?: AbortSignal): AsyncGenerator<AiStreamEvent>` — Потоково отдаёт события `AiStreamEvent` при перегенерации последнего ответа.
+- `editMessage(index: number, contents: string, exitOnError?: boolean, abortSignal?: AbortSignal): Promise<string>` — Обновляет сообщение `'user'` по индексу `index`, отсекает последующие ходы при успехе и возвращает новый ответ ассистента.
+- `editMessageResult(index: number, contents: string, exitOnError?: boolean, abortSignal?: AbortSignal): Promise<AiGenerateResult>` — Обновляет сообщение `'user'` по индексу `index` и возвращает полный `AiGenerateResult`.
+- `editMessageStream(index: number, contents: string, abortSignal?: AbortSignal): AsyncGenerator<string>` — Потоково генерирует новый ответ ассистента после редактирования сообщения `'user'` по индексу `index`.
+
+## Типы
+
+### AiChatConfigOptions
+- `...AiBaseConfigOptions` — все опции `AiConfig` и начальной настройки `AiTools`.
+- `messages?: ModelMessage[]` — начальная история сообщений диалога.
+- `maxMessages?: number` — опциональный лимит сообщений в скользящем окне истории.
+- `trimToUserStart?: boolean` — удалять ли начальные не-пользовательские сообщения при обрезке.
+- `concurrency?: AiChatConcurrency` — политика конкурентности (`'reject'`, `'abort-previous'`, `'queue'`, `'allow'`).
+- `commitPartialOnAbort?: boolean` — сохранять ли частичный текст потока при отмене (по умолчанию `false`).
+- `callbacks?: AiChatCallbacks` — колбэки жизненного цикла (`onMessagesChange`, `onStatusChange`, `onToolCall`, `onToolResult`, `onFinish`, `onError`).
+
+### AiChatSnapshot
+- `version: 1` — версия формата снимка сессии.
+- `system?: string` — опциональный текст системного prompt.
+- `messages: AiMessageEntry[]` — массив записей сообщений с метаданными `id`, `createdAt`, `usage` и `model`.
+- `maxMessages?: number` — опциональный лимит количества сообщений.
+- `trimToUserStart?: boolean` — опциональный флаг обрезки до сообщения пользователя.
+- `totalUsage?: AiTotalUsage` — опциональная суммарная статистика токенов за сессию.

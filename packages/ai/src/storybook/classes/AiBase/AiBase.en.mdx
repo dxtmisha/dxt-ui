@@ -1,0 +1,75 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiBase - Abstract Client Base'/>
+
+# AiBase Class
+
+The `AiBase` abstract class is the **Shared Orchestration Foundation** for AI clients in `@dxtmisha/ai` (extended by stateless `Ai` and stateful `AiChat`). It lazily initializes and connects `AiConfig`, `AiLogger`, `AiModel`, `AiRunner`, `AiTools`, `AiPrompt`, `AiImages`, `AiFiles`, and `AiContents`, while providing protected helpers for multimodal user message construction, conditional image compression, and input buffer resets.
+
+## Key Features
+
+- **Lazy Subsystem Allocation** — instantiates optional managers (`logger`, `model`, `runner`, `tools`, `images`, `files`, `prompt`, `contents`) only on first access to minimize memory overhead.
+- **Automatic Model Invalidation** — links `AiConfig` updates directly to `AiModel.invalidate(resetClient)` so API key/provider changes reset the cached client while model switches reuse the loaded provider factory.
+- **Multimodal Message Assembly** — combines queued images, files, static text contents, and dynamic user input into clean Vercel AI SDK `ModelMessage` payloads.
+- **Zero-Allocation Usage Inspection** — `getTotalUsage()` and `getLastResult()` safely return empty/undefined defaults before `AiRunner` is ever created.
+
+## Constructor
+
+```typescript
+new AiBase(config?: AiBaseConfigOptions) // via subclass
+```
+
+**Parameters:**
+- `config: AiBaseConfigOptions = {}` — Initial client configuration options (`id`, `provider`, `key`, `model`, `baseURL`, `headers`, `compress`, `maxRetries`, `timeoutMs`, `shouldRetry`, `logger`, `options`, `tools`, `toolChoice`, `stopWhen`).
+
+## Methods
+
+### Manager & Metadata Accessors
+- `getConfig(): AiConfig` — Returns the `AiConfig` manager instance.
+- `getContents(): AiContents` — Lazily creates and returns the `AiContents` static text context manager.
+- `getFiles(): AiFiles` — Lazily creates and returns the `AiFiles` file attachments manager.
+- `getImages(): AiImages` — Lazily creates and returns the `AiImages` image attachments and compression manager.
+- `getLastResult(): AiGenerateResult<unknown> | undefined` — Returns a defensive snapshot of the most recent generation or stream result, if any.
+- `getLogger(): AiLogger` — Lazily creates and returns the `AiLogger` diagnostic logger.
+- `getModel(): AiModel` — Lazily creates and returns the `AiModel` language model resolver.
+- `getPrompt(): AiPrompt` — Lazily creates and returns the `AiPrompt` system prompt manager.
+- `getRunner(): AiRunner` — Lazily creates and returns the `AiRunner` execution engine.
+- `getTools(): AiTools` — Lazily creates and returns the `AiTools` tool and multi-step loop manager.
+- `getTotalUsage(): AiTotalUsage` — Returns cumulative token usage statistics across completed requests on this client.
+
+### Lifecycle & Reset
+- `reset(): this` — Clears accumulated system prompt, images, files, and static text contents while preserving registered tools and client config.
+- `resetTotalUsage(): this` — Resets cumulative token usage statistics to zero.
+
+## Subclass Extension Example
+
+```typescript
+import { AiBase, type AiGenerateResult } from '@dxtmisha/ai'
+
+class CustomSingleTurnClient extends AiBase {
+  async run(input: string = ''): Promise<AiGenerateResult> {
+    return this.getRunner().generate(
+      () => [this.createUserMessage(input)],
+      {
+        system: this.prompt?.toSystem(),
+        tools: this.getToolParams(),
+        onBeforeRequest: () => this.compressImages()
+      }
+    )
+  }
+}
+```
+
+## Types
+
+### AiBaseConfigOptions
+- `...AiConfigOptions` — All connection, retry, timeout, compression, logging, and generation options supported by `AiConfig`.
+- `tools?: ToolSet` — Initial registered Vercel AI SDK tools.
+- `toolChoice?: ToolChoice<ToolSet>` — Initial tool selection strategy.
+- `stopWhen?: AiStopWhen` — Initial multi-step loop stop condition or positive integer step count.
+
+### AiTotalUsage
+- `inputTokens: number` — Cumulative input tokens across completed requests.
+- `outputTokens: number` — Cumulative output tokens across completed requests.
+- `totalTokens: number` — Cumulative total tokens across completed requests.
+- `requests: number` — Number of completed requests that reported usage.

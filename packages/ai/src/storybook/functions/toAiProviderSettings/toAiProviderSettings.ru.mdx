@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/toAiProviderSettings - Извлечение настроек SDK провайдера'/>
+
+# `toAiProviderSettings`
+
+Извлекает стандартные настройки инициализации SDK провайдера **Vercel AI SDK** (`apiKey`, `baseURL`, `headers`) из объекта `AiConfigOptions`.
+
+## Как это работает
+
+- Преобразует `options.key` в `apiKey` и `options.baseURL` в `baseURL` только для непустых строк (пустые и `undefined` значения опускаются, чтобы SDK провайдеров могли использовать переменные окружения по умолчанию).
+- Выполняет поверхностное копирование `options.headers` (`{ ...options.headers }`), защищая исходный объект заголовков от случайных мутаций.
+- Возвращает пустой объект `{}`, если `options` не передан или не содержит соответствующих полей.
+
+**Параметры:**
+- `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:
+  - `key?: string` — API-ключ провайдера (преобразуется в `apiKey`).
+  - `baseURL?: string` — Пользовательский базовый URL API.
+  - `headers?: Record<string, string>` — Пользовательские HTTP-заголовки запросов.
+
+**Возвращает:** `AiProviderSettings` — Нормализованный объект настроек SDK провайдера:
+- `apiKey?: string` — Извлечённый API-ключ (присутствует только если `options.key` не пустой).
+- `baseURL?: string` — Извлечённый базовый URL (присутствует только если `options.baseURL` не пустой).
+- `headers?: Record<string, string>` — Поверхностная копия HTTP-заголовков (присутствует только если `options.headers` задан).
+
+## Примеры
+
+```typescript
+import { toAiProviderSettings } from '@dxtmisha/ai'
+
+const settings = toAiProviderSettings({
+  key: 'sk-example',
+  baseURL: 'https://api.example.com/v1',
+  headers: { 'X-App': 'dxt-ui' }
+})
+
+// {
+//   apiKey: 'sk-example',
+//   baseURL: 'https://api.example.com/v1',
+//   headers: { 'X-App': 'dxt-ui' }
+// }
+```

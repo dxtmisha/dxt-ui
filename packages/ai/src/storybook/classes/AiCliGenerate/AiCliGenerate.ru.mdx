@@ -1,0 +1,66 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiCliGenerate - Непотоковый исполнитель CLI'/>
+
+# Класс AiCliGenerate
+
+Класс `AiCliGenerate` выполняет непотоковые запросы генерации через CLI (`--output-format json`), декодирует многобайтовый UTF-8 в буферах `stdout`/`stderr`, проверяет состояние отмены и делегирует парсинг ответа реализации `AiCliParser`.
+
+## Ключевые особенности
+
+- **Потоковое декодирование UTF-8** — использует `TextDecoder('utf-8')` с `{ stream: true }` и финальным сбросом при `close`, предотвращая повреждение многобайтовых символов (кириллицы, вьетнамской диакритики, CJK, эмодзи) на границах чанков.
+- **Защита от отмены до запуска** — проверяет `abortSignal` до и после `processManager.ensureSpawn()`, исключая запуск процесса для уже отменённого запроса.
+- **Идемпотентное завершение** — после завершения по `close`, `error`, `abort` или `timeout` освобождает ресурсы и игнорирует поздние события `stdout`, `stderr` и `error`.
+- **Централизованная маршрутизация ошибок** — передаёт события `aborted` и `processError` в `ErrorCenter` под группой `descriptor.providerId`.
+
+## Конструктор
+
+```typescript
+new AiCliGenerate(
+  prompt: AiCliPrompt,
+  processManager: AiCliProcess,
+  parser: AiCliParser,
+  descriptor: AiCliDescriptor
+)
+```
+
+**Параметры:**
+- `prompt: AiCliPrompt` — сериализатор prompt для CLI.
+- `processManager: AiCliProcess` — менеджер жизненного цикла дочернего процесса CLI.
+- `parser: AiCliParser` — парсер вывода конкретного CLI-провайдера.
+- `descriptor: AiCliDescriptor` — дескриптор метаданных CLI-провайдера.
+
+## Методы
+
+### `execute`
+Выполняет непотоковую генерацию через CLI `--output-format json` и возвращает стандартизированный `AiCliGenerateResult` формата Vercel AI SDK v4.
+
+**Параметры:**
+- `resolvedModelId: string` — итоговый идентификатор модели для флага `--model`.
+- `displayModelId: string` — идентификатор модели для метаданных ответа (`'default'` по умолчанию).
+- `callOptions: AiCliCallOptions` — опции вызова Vercel AI SDK v4 (`prompt`, `abortSignal` и др.).
+
+**Возвращает:** `Promise<AiCliGenerateResult>` — распарсенный результат генерации.
+
+```typescript
+import {
+  AI_ANTIGRAVITY_CLI_DESCRIPTOR,
+  AiAntigravityCliConfig,
+  AiAntigravityCliParser,
+  AiCliGenerate,
+  AiCliProcess,
+  AiCliPrompt
+} from '@dxtmisha/ai'
+
+const config = new AiAntigravityCliConfig()
+const generator = new AiCliGenerate(
+  new AiCliPrompt(),
+  new AiCliProcess(config),
+  new AiAntigravityCliParser(),
+  AI_ANTIGRAVITY_CLI_DESCRIPTOR
+)
+
+const result = await generator.execute('gemini-4-hydrogen', 'gemini-4-hydrogen', {
+  prompt: [{ role: 'user', content: [{ type: 'text', text: 'Объясни асинхронные итераторы' }] }]
+})
+```

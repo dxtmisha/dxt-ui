@@ -1,0 +1,39 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiPrompt - System Prompt Manager'/>
+
+# AiPrompt Class
+
+The `AiPrompt` class manages accumulated system prompt instructions for `@dxtmisha/ai` requests (`add`, `get`, `reset`, `toSystem`). It appends lines incrementally and produces a trimmed `system` prompt string (or `undefined` when empty) for Vercel AI SDK calls.
+
+## Key Features
+
+- **Incremental Prompt Composition** — `add()` appends each instruction on a new line while returning `this` for fluent chaining.
+- **Clean System Formatting** — `toSystem()` trims leading/trailing whitespace and returns `undefined` when no meaningful text is present.
+- **Reusable Lifecycle** — `reset()` clears the accumulated buffer so the same instance can be reused across requests.
+- **Zero Dependencies & SSR Safe** — pure in-memory string manager with no browser globals or shared state.
+
+## Methods
+
+- `get(): string` — Returns the raw accumulated prompt string.
+- `add(prompt: string): this` — Appends `\n${prompt}` to the accumulated prompt buffer and returns the current instance.
+- `reset(): this` — Clears the accumulated prompt string (`''`) and returns the current instance.
+- `toSystem(): string | undefined` — Returns the trimmed prompt string, or `undefined` if empty or whitespace-only.
+
+## Usage Example
+
+```typescript
+import { AiPrompt } from '@dxtmisha/ai'
+
+const prompt = new AiPrompt()
+
+prompt
+  .add('You are a strict TypeScript reviewer.')
+  .add('Keep answers concise.')
+
+console.log(prompt.toSystem())
+// 'You are a strict TypeScript reviewer.\nKeep answers concise.'
+
+prompt.reset()
+console.log(prompt.toSystem()) // undefined
+```

@@ -1,0 +1,60 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiClaudeCliParser - Claude Code CLI Output Parser'/>
+
+# AiClaudeCliParser Class
+
+The `AiClaudeCliParser` class extends `AiCliParser` to parse JSON result envelopes (`claude --output-format json`), NDJSON streaming lines (`claude --output-format stream-json --verbose --include-partial-messages`), and Anthropic prompt-cache token metrics into standardized Vercel AI SDK v4 structures.
+
+## Key Features
+
+- **Envelope vs User JSON Discrimination** — matches genuine Claude `type: 'result'` envelopes while preserving plain text, JSON arrays, and arbitrary user-generated JSON objects as response text.
+- **Nested Anthropic SSE Stream Parsing** — `parseStreamLine()` extracts `system`/`init` metadata (when `session_id` is non-empty), nested `stream_event` (`content_block_delta` / `text_delta`) chunks, and terminal `result` payloads (including `is_error` detection).
+- **Prompt Cache Usage Aggregation** — `toUsage()` computes total input tokens by summing `input_tokens`, `cache_read_input_tokens`, and `cache_creation_input_tokens` while preserving `0` values and rejecting non-finite numbers.
+- **Centralized Error Routing** — routes `is_error: true` and empty non-`success` subtypes through `ErrorCenter` (`group: 'claude-cli'`, `code: 'status'`).
+
+## Methods
+
+- `parseStreamEvent(rawLine: string): AiClaudeCliStreamEvent | undefined` — Parses a single NDJSON line when it contains a string `type` field, returning `undefined` for plain text or non-event JSON.
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Maps a single trimmed NDJSON line into a normalized `AiCliStreamAction`, or `undefined` for plain text fallback.
+- `toEmptyUsage(): AiCliUsage` — Returns an empty normalized Vercel AI SDK v4 token usage object (inherited from `AiCliParser`).
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Parses raw `stdout` into `AiCliGenerateResult`, falling back to plain text when `stdout` is not a Claude CLI result envelope.
+- `toUsage(usage?: AiClaudeCliUsage): AiCliUsage` — Converts Claude CLI token counters (`input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `output_tokens`) into normalized `AiCliUsage`.
+
+## Usage Example
+
+```typescript
+import { AiClaudeCliParser } from '@dxtmisha/ai'
+
+const parser = new AiClaudeCliParser()
+
+const result = parser.toGenerateResult(
+  JSON.stringify({
+    type: 'result',
+    subtype: 'success',
+    is_error: false,
+    session_id: 'sess-1',
+    result: 'Done.',
+    usage: {
+      input_tokens: 100,
+      cache_read_input_tokens: 25,
+      cache_creation_input_tokens: 15,
+      output_tokens: 30
+    }
+  }),
+  'claude-sonnet-4-5'
+)
+
+const action = parser.parseStreamLine('{"type":"system","subtype":"init","session_id":"sess-1"}')
+// { type: 'metadata', id: 'sess-1' }
+```
+
+## Types
+
+### AiClaudeCliResultPayload
+- `type?: string` — Event type (`'result'`).
+- `subtype?: string` — Result subtype (e.g. `'success'`, `'error_during_execution'`, `'error_max_turns'`).
+- `is_error?: boolean` — Whether the execution ended with an error.
+- `result?: string` — Generated response text or error message.
+- `session_id?: string` — Session identifier.
+- `usage?: AiClaudeCliUsage` — Raw token usage metrics.

@@ -1,0 +1,189 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiChat - AI Chat Client nhiều lượt'/>
+
+# Lớp AiChat
+
+Lớp `AiChat` là **AI Chat Client nhiều lượt có trạng thái (Stateful Multi-Turn)** trong `@dxtmisha/ai`. Kế thừa `AiBase` và tích hợp trình quản lý lịch sử hội thoại `AiMessages`, lớp hỗ trợ lưu lượt hội thoại theo giao dịch nguyên tử, tạo đối tượng JSON theo schema, bảo toàn lịch sử gọi công cụ nhiều bước lẫn công cụ phía client, chỉnh sửa và phân nhánh tin nhắn cũ, tạo lại câu trả lời cuối, bốn chính sách đồng thời (`'reject'`, `'abort-previous'`, `'queue'`, `'allow'`), callback vòng đời độc lập UI framework, hủy yêu cầu (`abort()`) và tuần tự hóa phiên JSON không mất dữ liệu (`toJSON()` / `fromJSON()`).
+
+## Các tính năng chính
+
+- **Lịch sử nhiều lượt theo giao dịch** — chỉ ghi cặp tin nhắn người dùng/trợ lý (bao gồm các bước `tool-call` và `tool-result`) vào `AiMessages` và xóa tệp đính kèm của lượt khi hoàn tất thành công (hoặc lưu một phần khi bật `commitPartialOnAbort`).
+- **Tạo lại & chỉnh sửa phân nhánh** — `regenerate*()` và `editMessage*()` cập nhật nguyên tử lịch sử từ lượt chỉ định mà không làm hỏng hội thoại hiện tại nếu yêu cầu gặp lỗi hoặc bị hủy.
+- **Kiểm soát đồng thời linh hoạt** — hỗ trợ `'reject'` (mặc định), `'abort-previous'`, `'queue'` (hàng đợi FIFO) và `'allow'` cho các yêu cầu chồng lấp.
+- **Hook vòng đời Headless & tuần tự hóa phiên** — thông báo qua `AiChatCallbacks` (`onMessagesChange`, `onStatusChange`, `onToolCall`, `onToolResult`, `onFinish`, `onError`) và lưu/khôi phục toàn bộ phiên qua `toJSON()` và `fromJSON()`.
+
+## Hàm khởi tạo
+
+```typescript
+new AiChat(config?: AiChatConfigOptions)
+```
+
+**Tham số:**
+- `config: AiChatConfigOptions = {}` — các tùy chọn cấu hình client, công cụ, lịch sử (`messages`, `maxMessages`, `trimToUserStart`), `concurrency`, `commitPartialOnAbort` và `callbacks`.
+
+## Các phương thức
+
+### Kiểm tra trạng thái & truy cập trình quản lý
+- `isCommitPartialOnAbort(): boolean` — Trả về `true` khi văn bản luồng dang dở được lưu vào lịch sử lúc hủy.
+- `isGenerating(): boolean` — Trả về `true` khi có ít nhất một yêu cầu chat đang chạy.
+- `getCallbacks(): AiChatCallbacks` — Trả về bản sao nông của các callback vòng đời đã đăng ký.
+- `getConcurrency(): AiChatConcurrency` — Trả về chính sách đồng thời hiện tại (`'reject'`, `'abort-previous'`, `'queue'` hoặc `'allow'`).
+- `getConfig(): AiConfig` — Trả về trình quản lý cấu hình `AiConfig` kế thừa từ `AiBase`.
+- `getContents(): AiContents` — Khởi tạo lười và trả về trình quản lý văn bản tĩnh `AiContents`.
+- `getFiles(): AiFiles` — Khởi tạo lười và trả về trình quản lý tệp đính kèm `AiFiles`.
+- `getImages(): AiImages` — Khởi tạo lười và trả về trình quản lý hình ảnh `AiImages`.
+- `getLastResult(): AiGenerateResult<unknown> | undefined` — Trả về bản sao phòng thủ của kết quả tạo hoặc phát luồng gần nhất.
+- `getLogger(): AiLogger` — Khởi tạo lười và trả về trình ghi nhật ký chẩn đoán `AiLogger`.
+- `getMessages(): AiMessages` — Khởi tạo lười và trả về trình quản lý lịch sử hội thoại `AiMessages`.
+- `getModel(): AiModel` — Khởi tạo lười và trả về trình quản lý mô hình ngôn ngữ `AiModel`.
+- `getPrompt(): AiPrompt` — Khởi tạo lười và trả về trình quản lý system prompt `AiPrompt`.
+- `getRunner(): AiRunner` — Khởi tạo lười và trả về bộ thực thi `AiRunner`.
+- `getStatus(): AiChatStatus` — Trả về trạng thái vòng đời hiện tại của phiên chat (`'idle'`, `'loading'`, `'streaming'` hoặc `'error'`).
+- `getTools(): AiTools` — Khởi tạo lười và trả về trình quản lý công cụ `AiTools`.
+- `getTotalUsage(): AiTotalUsage` — Trả về thống kê tổng token tích lũy của phiên.
+
+### Cấu hình, vòng đời & tuần tự hóa phiên
+- `setCallbacks(callbacks?: AiChatCallbacks): this` — Thay thế các callback vòng đời đã đăng ký.
+- `setCommitPartialOnAbort(commitPartialOnAbort: boolean): this` — Bật hoặc tắt lưu văn bản luồng một phần khi bị hủy.
+- `setConcurrency(concurrency: AiChatConcurrency): this` — Cập nhật chính sách đồng thời cho các yêu cầu chồng lấp.
+- `reset(): this` — Xóa system prompt, tệp đính kèm đầu vào và toàn bộ lịch sử hội thoại.
+- `resetMessages(): this` — Chỉ xóa lịch sử tin nhắn nhưng giữ nguyên system prompt, công cụ và cấu hình.
+- `resetTotalUsage(): this` — Đặt lại thống kê tổng token tích lũy về không.
+- `abort(reason?: unknown): this` — Hủy tất cả các yêu cầu `send*()`, `regenerate*()` và `editMessage*()` đang chạy.
+- `toJSON(): AiChatSnapshot` — Xuất system prompt, danh sách tin nhắn kèm siêu dữ liệu, giới hạn lịch sử và tổng token thành bản chụp JSON.
+- `fromJSON(snapshot: AiChatSnapshot): this` — Khôi phục lịch sử, system prompt và bộ đếm token từ bản chụp (tự xóa prompt/usage cũ nếu không có trong `snapshot`).
+
+### Gửi tin nhắn
+
+#### `send`
+Gửi tin nhắn người dùng, lưu lượt hỏi/đáp vào `AiMessages` khi thành công, xóa tệp đính kèm của lượt và trả về chuỗi phản hồi.
+
+**Tham số:**
+- `contents: string = ''` — văn bản tin nhắn người dùng (tùy chọn khi đã có tệp đính kèm/ngữ cảnh).
+- `exitOnError: boolean = false` — có kết thúc tiến trình khi gặp lỗi không thể phục hồi hay không.
+- `abortSignal?: AbortSignal` — tín hiệu hủy bên ngoài tùy chọn.
+
+**Trả về:** `Promise<string>` — văn bản phản hồi của trợ lý (hoặc `''` khi thất bại/hủy).
+
+```typescript
+const answer = await chat.send('Giải thích kiểu có điều kiện trong TypeScript.')
+```
+
+#### `sendResult`
+Gửi tin nhắn người dùng và trả về đối tượng `AiGenerateResult` đầy đủ (`status`, `text`, `usage`, `finishReason`, thông tin công cụ và `error`), lưu lượt vào lịch sử khi thành công.
+
+**Tham số:**
+- `contents: string = ''` — văn bản tin nhắn người dùng.
+- `exitOnError: boolean = false` — có kết thúc tiến trình khi gặp lỗi không thể phục hồi hay không.
+- `abortSignal?: AbortSignal` — tín hiệu hủy bên ngoài tùy chọn.
+
+**Trả về:** `Promise<AiGenerateResult>` — kết quả tạo nội dung đầy đủ.
+
+```typescript
+const turn = await chat.sendResult('Kiểm tra tồn kho cho mã SKU-10.')
+```
+
+#### `sendObject`
+Gửi tin nhắn người dùng, tạo đối tượng JSON tuân thủ schema qua `Output.object()`, lưu lượt vào lịch sử và trả về đối tượng đã phân tích.
+
+**Tham số:**
+- `schema: AiObjectSchema<TOutput>` — schema xác thực mục tiêu (Zod, Standard Schema, `Schema` AI SDK, `JSONSchema7` hoặc `AiSchemaOptions`).
+- `contents: string = ''` — văn bản tin nhắn người dùng.
+- `exitOnError: boolean = false` — có kết thúc tiến trình khi gặp lỗi không thể phục hồi hay không.
+- `abortSignal?: AbortSignal` — tín hiệu hủy bên ngoài tùy chọn.
+
+**Trả về:** `Promise<TOutput | undefined>` — đối tượng khớp `schema` hoặc `undefined` khi lỗi/hủy.
+
+```typescript
+const summary = await chat.sendObject<{ action: string }>(
+  {
+    type: 'object',
+    properties: { action: { type: 'string' } },
+    required: ['action']
+  },
+  'Đề xuất bước tiếp theo.'
+)
+```
+
+#### `sendObjectResult`
+Gửi tin nhắn người dùng, tạo đối tượng theo schema, lưu lượt khi thành công và trả về đầy đủ `AiGenerateResult<TOutput>`.
+
+**Tham số:**
+- `schema: AiObjectSchema<TOutput>` — schema mục tiêu hoặc tùy chọn schema.
+- `contents: string = ''` — văn bản tin nhắn người dùng.
+- `exitOnError: boolean = false` — có kết thúc tiến trình khi gặp lỗi không thể phục hồi hay không.
+- `abortSignal?: AbortSignal` — tín hiệu hủy bên ngoài tùy chọn.
+
+**Trả về:** `Promise<AiGenerateResult<TOutput>>` — kết quả tạo đối tượng đầy đủ gồm `output` và `usage`.
+
+```typescript
+const result = await chat.sendObjectResult<{ approved: boolean }>(
+  {
+    type: 'object',
+    properties: { approved: { type: 'boolean' } },
+    required: ['approved']
+  },
+  'Phê duyệt triển khai?'
+)
+```
+
+#### `sendStream`
+Phát luồng từng đoạn phản hồi của trợ lý và lưu lượt hoàn chỉnh vào `AiMessages` khi luồng kết thúc không lỗi.
+
+**Tham số:**
+- `contents: string = ''` — văn bản tin nhắn người dùng.
+- `abortSignal?: AbortSignal` — tín hiệu hủy bên ngoài tùy chọn.
+
+**Trả về:** `AsyncGenerator<string>` — bộ sinh bất đồng bộ trả về các đoạn văn bản không rỗng.
+
+```typescript
+for await (const chunk of chat.sendStream('Viết một bài thơ haiku.')) {
+  process.stdout.write(chunk)
+}
+```
+
+#### `sendFullStream`
+Phát luồng các sự kiện `AiStreamEvent` định kiểu (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`), kích hoạt callback công cụ và lưu lượt khi hoàn tất.
+
+**Tham số:**
+- `contents: string = ''` — văn bản tin nhắn người dùng.
+- `abortSignal?: AbortSignal` — tín hiệu hủy bên ngoài tùy chọn.
+
+**Trả về:** `AsyncGenerator<AiStreamEvent>` — bộ sinh bất đồng bộ trả về các sự kiện luồng định kiểu.
+
+```typescript
+for await (const event of chat.sendFullStream('Phân tích đơn hàng #7.')) {
+  if (event.type === 'text') {
+    process.stdout.write(event.text)
+  }
+}
+```
+
+### Tạo lại & chỉnh sửa tin nhắn
+- `regenerate(exitOnError?: boolean, abortSignal?: AbortSignal): Promise<string>` — Tạo lại câu trả lời cho tin nhắn `'user'` gần nhất và trả về chuỗi văn bản.
+- `regenerateResult(exitOnError?: boolean, abortSignal?: AbortSignal): Promise<AiGenerateResult>` — Tạo lại câu trả lời cho tin nhắn `'user'` gần nhất và trả về đầy đủ `AiGenerateResult`.
+- `regenerateStream(abortSignal?: AbortSignal): AsyncGenerator<string>` — Phát luồng văn bản tạo lại cho tin nhắn `'user'` gần nhất.
+- `regenerateFullStream(abortSignal?: AbortSignal): AsyncGenerator<AiStreamEvent>` — Phát luồng các sự kiện `AiStreamEvent` khi tạo lại câu trả lời cuối.
+- `editMessage(index: number, contents: string, exitOnError?: boolean, abortSignal?: AbortSignal): Promise<string>` — Cập nhật tin nhắn `'user'` tại `index`, cắt bỏ các lượt sau khi thành công và trả về câu trả lời mới.
+- `editMessageResult(index: number, contents: string, exitOnError?: boolean, abortSignal?: AbortSignal): Promise<AiGenerateResult>` — Cập nhật tin nhắn `'user'` tại `index` và trả về đầy đủ `AiGenerateResult`.
+- `editMessageStream(index: number, contents: string, abortSignal?: AbortSignal): AsyncGenerator<string>` — Phát luồng câu trả lời mới sau khi chỉnh sửa tin nhắn `'user'` tại `index`.
+
+## Kiểu dữ liệu
+
+### AiChatConfigOptions
+- `...AiBaseConfigOptions` — toàn bộ tùy chọn của `AiConfig` và thiết lập `AiTools` ban đầu.
+- `messages?: ModelMessage[]` — lịch sử hội thoại ban đầu.
+- `maxMessages?: number` — giới hạn số tin nhắn cửa sổ trượt tùy chọn.
+- `trimToUserStart?: boolean` — có bỏ các tin nhắn đầu không phải `'user'` khi cắt lịch sử hay không.
+- `concurrency?: AiChatConcurrency` — chính sách đồng thời (`'reject'`, `'abort-previous'`, `'queue'`, `'allow'`).
+- `commitPartialOnAbort?: boolean` — có lưu văn bản luồng dang dở khi hủy hay không (mặc định `false`).
+- `callbacks?: AiChatCallbacks` — các callback vòng đời (`onMessagesChange`, `onStatusChange`, `onToolCall`, `onToolResult`, `onFinish`, `onError`).
+
+### AiChatSnapshot
+- `version: 1` — phiên bản định dạng bản chụp phiên.
+- `system?: string` — văn bản system prompt tùy chọn.
+- `messages: AiMessageEntry[]` — danh sách bản ghi tin nhắn kèm siêu dữ liệu `id`, `createdAt`, `usage` và `model`.
+- `maxMessages?: number` — giới hạn số lượng tin nhắn tùy chọn.
+- `trimToUserStart?: boolean` — cờ cắt bắt đầu từ lượt người dùng tùy chọn.
+- `totalUsage?: AiTotalUsage` — thống kê tổng token tích lũy của phiên.

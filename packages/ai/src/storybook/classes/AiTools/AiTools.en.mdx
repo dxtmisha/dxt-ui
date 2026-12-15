@@ -1,0 +1,82 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiTools - Tool & Multi-Step Manager'/>
+
+# AiTools Class
+
+The `AiTools` class manages **Vercel AI SDK Tools (`ToolSet`)**, **`toolChoice`**, and **multi-step `stopWhen` conditions** for both stateless (`Ai`) and multi-turn (`AiChat`) clients. When tools are registered without an explicit `stopWhen`, `AiTools` automatically applies `stepCountIs(5)` so tool outputs are returned to the model to produce a final natural-language answer.
+
+## Key Features
+
+- **Automatic Multi-Step Default** — defaults to `stepCountIs(AI_DEFAULT_TOOL_MAX_STEPS)` (`5` steps) when tools are active, preventing premature single-step termination after tool execution.
+- **Flexible `stopWhen` Input** — accepts a positive integer step count (normalized via `stepCountIs`), a single `StopCondition`, or a `ReadonlyArray<StopCondition>` (`as const` supported).
+- **Defensive Snapshot & Prototype Protection** — shallow-clones tool sets, `stopWhen` arrays, and object-form `toolChoice` settings while rejecting unsafe prototype keys (`__proto__`, `constructor`, `prototype`).
+- **Clean Empty-State Passthrough** — `toCallParams()` returns `{}` when no tools or stop conditions are configured.
+
+## Constructor
+
+```typescript
+new AiTools(
+  tools?: ToolSet,
+  stopWhen?: AiStopWhen,
+  toolChoice?: ToolChoice<ToolSet>
+)
+```
+
+**Parameters:**
+- `tools?: ToolSet` — Optional initial map of Vercel AI SDK tool definitions.
+- `stopWhen?: AiStopWhen` — Optional step count integer, `StopCondition`, or `StopCondition[]`.
+- `toolChoice?: ToolChoice<ToolSet>` — Optional tool selection strategy (`'auto'`, `'none'`, `'required'`, or `{ type: 'tool', toolName }`).
+
+## Methods
+
+### State Checks
+- `isEmpty(): boolean` — Returns `true` when no tools are registered.
+- `has(name: string): boolean` — Returns `true` when a tool is registered under `name`.
+
+### Reading Tools & Settings
+- `get(): ToolSet` — Returns a shallow copy of all registered tool definitions.
+- `getNames(): string[]` — Returns an array of registered tool names.
+- `getStopWhen(): AiStopWhen | undefined` — Returns the configured `stopWhen` value (cloning arrays).
+- `getToolChoice(): ToolChoice<ToolSet> | undefined` — Returns the configured `toolChoice` strategy (cloning object form).
+
+### Updating Tools & Settings
+- `set(tools?: ToolSet): this` — Replaces all registered tools with a shallow copy of `tools` (defaults to `{}`).
+- `setStopWhen(stopWhen?: AiStopWhen): this` — Sets or clears the multi-step stop condition or positive integer step count.
+- `setToolChoice(toolChoice?: ToolChoice<ToolSet>): this` — Sets or clears the tool selection strategy.
+- `add(name: string, definition: ToolSet[string]): this` — Registers or replaces a single tool by name.
+- `addList(tools: ToolSet): this` — Merges multiple tool definitions into the current registry.
+- `remove(name: string): this` — Removes a registered tool by name.
+- `reset(): this` — Clears all registered tools, `stopWhen`, and `toolChoice` settings.
+
+### SDK Serialization
+- `toCallParams(): AiToolCallParams` — Produces `{ tools?, toolChoice?, stopWhen? }` ready to spread into `generateText()` or `streamText()`.
+
+## Usage Example
+
+```typescript
+import { jsonSchema, tool } from 'ai'
+import { AiChat, AiProviders, aiProviderOpenAi } from '@dxtmisha/ai'
+
+AiProviders.add('openai', aiProviderOpenAi)
+
+const chat = new AiChat({
+  provider: 'openai',
+  key: process.env.OPENAI_API_KEY,
+  model: 'gpt-4o'
+})
+
+chat.getTools()
+  .add('checkOrder', tool({
+    description: 'Check order delivery status by ID',
+    inputSchema: jsonSchema<{ orderId: string }>({
+      type: 'object',
+      properties: { orderId: { type: 'string' } },
+      required: ['orderId']
+    }),
+    execute: async ({ orderId }) => ({ orderId, status: 'shipped' })
+  }))
+  .setStopWhen(4)
+
+const answer = await chat.send('Where is order #1042?')
+```

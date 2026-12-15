@@ -1,0 +1,43 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/toAiOutput - Создание спецификации структурированного вывода'/>
+
+# `toAiOutput`
+
+Преобразует `AiObjectSchema<TOutput>` (Zod, Standard Schema, `Schema` AI SDK, `LazySchema`, чистый `JSONSchema7` или `AiSchemaOptions`) в спецификацию **Vercel AI SDK `Output.object(...)`** для гарантированной генерации JSON по схеме.
+
+## Как это работает
+
+- Распознаёт обёртку `AiSchemaOptions` (`{ schema, name?, description? }`) и передаёт опциональные `name` и `description` в `Output.object()`.
+- Передаёт нативные схемы `FlexibleSchema` (функции `LazySchema`, `~standard` Standard Schema, объекты `jsonSchema()`/`zodSchema()`) напрямую, а схемы Zod v3 адаптирует через `zodSchema()`.
+- Автоматически оборачивает обычные объекты `JSONSchema7` через `jsonSchema<TOutput>()`, позволяя описывать JSON-ответы без установки сторонних библиотек валидации.
+
+**Параметры:**
+- `input: AiObjectSchema<TOutput>` — Целевая схема или объект опций схемы:
+  - `schema: AiSchemaInput<TOutput>` — схема валидации или объект `JSONSchema7` (при передаче `AiSchemaOptions`).
+  - `name?: string` — опциональное имя схемы для подсказки провайдеру.
+  - `description?: string` — опциональное описание схемы для подсказки провайдеру.
+
+### Ограничения дженериков (Generic Constraints)
+- `TOutput = Record<string, unknown>` — ожидаемый TypeScript-тип распарсенного JSON-объекта.
+
+**Возвращает:** `OutputInterface<TOutput>` — спецификация структурированного вывода Vercel AI SDK, совместимая с `generateText({ output })`.
+
+## Примеры
+
+```typescript
+import { toAiOutput } from '@dxtmisha/ai'
+
+const output = toAiOutput({
+  schema: {
+    type: 'object',
+    properties: {
+      intent: { type: 'string', enum: ['sales', 'support'] },
+      priority: { type: 'number' }
+    },
+    required: ['intent', 'priority']
+  },
+  name: 'TicketClassification',
+  description: 'Классификация клиентского обращения'
+})
+```

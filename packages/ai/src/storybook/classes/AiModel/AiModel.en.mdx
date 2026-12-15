@@ -1,0 +1,47 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiModel - Lazy Language Model Manager'/>
+
+# AiModel Class
+
+The `AiModel` class manages lazy initialization, caching, model switching, and invalidation of a Vercel AI SDK `LanguageModel` instance resolved through `AiProviders`, `AiConfig`, and `AiLogger`.
+
+## Key Features
+
+- **Lazy Resolution** — initializes the provider client only on the first `ensure()` call and logs diagnostic details via `AiLogger`.
+- **Fast Model Switching** — when the provider wrapper returns a factory function (`AiProviderFactory`), `invalidate(false)` switches to the new `model` synchronously without recreating the underlying provider client.
+- **Race-Condition & Concurrency Protection** — deduplicates concurrent `ensure()` calls via `initPromise`, reads the latest `config.getModel()` after resolution, and tracks a monotonic invalidation counter (`initVersion`) so invalidated initializations never overwrite newer state.
+- **Direct Model & Factory Support** — seamlessly supports wrappers returning either a callable `AiProviderFactory` or a concrete `LanguageModel`.
+
+## Constructor
+
+```typescript
+new AiModel(config: AiConfig, logger: AiLogger)
+```
+
+**Parameters:**
+- `config: AiConfig` — AI client configuration manager.
+- `logger: AiLogger` — Diagnostic logger bound to the same configuration.
+
+## Methods
+
+- `get(): LanguageModel | undefined` — Returns the currently initialized `LanguageModel` instance, or `undefined` if not yet initialized.
+- `ensure(): Promise<LanguageModel | undefined>` — Lazily resolves and caches the `LanguageModel` via `AiProviders.resolve()`, logging initialization metadata on success.
+- `invalidate(resetClient?: boolean): void` — Resets both `LanguageModel` and cached `providerFactory` when `resetClient` is `true`; otherwise re-invokes the cached factory with the updated `config.getModel()` value.
+
+## Usage Example
+
+```typescript
+import { AiConfig, AiLogger, AiModel, AiProviders, aiProviderOpenAi } from '@dxtmisha/ai'
+
+AiProviders.add('openai', aiProviderOpenAi)
+
+const config = new AiConfig(
+  { provider: 'openai', key: process.env.OPENAI_API_KEY, model: 'gpt-4o' },
+  resetClient => aiModel.invalidate(resetClient)
+)
+const aiModel = new AiModel(config, new AiLogger(config))
+
+const model = await aiModel.ensure()
+config.setModel('gpt-4.1') // Reuses cached provider factory
+```
