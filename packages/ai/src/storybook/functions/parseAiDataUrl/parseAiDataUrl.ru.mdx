@@ -1,0 +1,39 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/parseAiDataUrl - Разбор Base64 Data URL'/>
+
+# `parseAiDataUrl`
+
+Разбирает base64 `data:` URL по RFC 2397 (`data:<mime>[;<param>...];base64,<payload>`) на извлечённый MIME-тип и сырую полезную нагрузку base64. Возвращает `undefined`, если входная строка не является валидным непустым base64 data URL.
+
+## Как это работает
+
+- Обрезает ведущие и завершающие пробелы входной строки и сразу возвращает `undefined` для пустой строки.
+- Сопоставляет схему `data:` и маркер `;base64,` **без учёта регистра** (`DATA:`, `;BASE64,`), поддерживая опциональные параметры MIME-типа по RFC 2397 (например, `;charset=utf-8`) перед `;base64,`.
+- Сохраняет **многострочные base64-данные RFC 2045** (`\r\n` / `\n`), обрезая крайние пробелы вокруг полезной нагрузки; возвращает `undefined`, если полезная нагрузка пуста или состоит только из пробелов.
+- Обрезает пробелы вокруг MIME-типа и полностью опускает свойство `mime`, если сегмент MIME пуст или состоит только из пробелов (например, `data:;base64,...`).
+
+**Параметры:**
+- `value: string` — Проверяемая строка data URL для разбора.
+
+**Возвращает:** `AiParsedDataUrl | undefined` — Объект с разобранными компонентами или `undefined`, если строка не является валидным непустым base64 data URL:
+- `mime?: string` — Извлечённый MIME-тип, если он указан и не пуст.
+- `base64: string` — Сырые данные base64 без префикса `data:` URL.
+
+## Примеры
+
+```typescript
+import { parseAiDataUrl } from '@dxtmisha/ai'
+
+parseAiDataUrl('data:image/png;base64,iVBORw0KGgo=')
+// { mime: 'image/png', base64: 'iVBORw0KGgo=' }
+
+parseAiDataUrl('data:text/plain;charset=utf-8;base64,SGVsbG8=')
+// { mime: 'text/plain', base64: 'SGVsbG8=' }
+
+parseAiDataUrl('data:;base64,SGVsbG8=')
+// { base64: 'SGVsbG8=' }
+
+parseAiDataUrl('https://example.com/image.png')
+// undefined
+```

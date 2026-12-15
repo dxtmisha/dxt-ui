@@ -1,7 +1,8 @@
 import { isArray, isObjectNotArray } from '@dxtmisha/functional-basic'
-import type { ModelMessage } from 'ai'
+import type { ModelMessage, OutputInterface } from 'ai'
 import { AiBase } from './Ai/AiBase'
 import { AiMessages } from './Ai/AiMessages'
+import { AiChatLifecycle } from './AiChat/AiChatLifecycle'
 import { toAiOutput } from '../functions/toAiOutput'
 import type {
   AiChatCallbacks,
@@ -14,6 +15,58 @@ import type {
   AiObjectSchema,
   AiStreamEvent
 } from '../types/aiTypes'
+
+/**
+ * Parameters for executing a single non-streaming chat turn /
+ * Параметры выполнения одного непотокового хода чата
+ */
+export type AiChatNonStreamTurnOptions<TOutput> = {
+  /** Optional pre-flight validation returning an error message when invalid / Опциональная предварительная валидация, возвращающая текст ошибки */
+  validate?: () => string | undefined
+
+  /** Builds the message list passed to `AiRunner.generate()` / Формирует массив сообщений для `AiRunner.generate()` */
+  createMessages: () => ModelMessage[]
+
+  /** Commits the completed turn to `AiMessages` / Сохраняет завершённый ход в `AiMessages` */
+  onCommit: (result: AiGenerateResult<TOutput>) => void
+
+  /** Optional structured output specification / Опциональная спецификация структурированного вывода */
+  output?: OutputInterface<TOutput>
+
+  /** Optional pre-request hook (e.g. image compression) / Опциональный хук перед запросом (например, сжатие изображений) */
+  onBeforeRequest?: () => Promise<void>
+
+  /** Whether to terminate the process on unrecoverable failure / Завершать ли процесс при неустранимой ошибке */
+  exitOnError: boolean
+
+  /** Optional external abort signal / Опциональный внешний сигнал отмены */
+  abortSignal?: AbortSignal
+}
+
+/**
+ * Parameters for executing a single streaming chat turn /
+ * Параметры выполнения одного потокового хода чата
+ */
+export type AiChatStreamTurnOptions = {
+  /** Optional pre-flight validation returning an error message when invalid / Опциональная предварительная валидация, возвращающая текст ошибки */
+  validate?: () => string | undefined
+
+  /** Builds the message list passed to `AiRunner` / Формирует массив сообщений для `AiRunner` */
+  createMessages: () => ModelMessage[]
+
+  /** Commits completed or partial turn to `AiMessages` / Сохраняет завершённый или частичный ход в `AiMessages` */
+  onCommit: (
+    fullText: string,
+    responseMessages?: ModelMessage[],
+    meta?: AiMessageMeta
+  ) => void
+
+  /** Optional pre-request hook (e.g. image compression) / Опциональный хук перед запросом (например, сжатие изображений) */
+  onBeforeRequest?: () => Promise<void>
+
+  /** Optional external abort signal / Опциональный внешний сигнал отмены */
+  abortSignal?: AbortSignal
+}
 
 /**
  * Stateful multi-turn AI chat client extending `AiBase` with conversation history (`AiMessages`),
@@ -31,26 +84,17 @@ import type {
  * Совместим с SDK-провайдерами, HTTP/SSE-эндпоинтами (`aiProviderEndpoint`) и CLI-провайдерами.
  */
 export class AiChat extends AiBase {
+  /** Chat concurrency, status, and active abort controller manager / Менеджер конкурентности, статуса и активных контроллеров отмены */
+  protected readonly lifecycle: AiChatLifecycle
+
   /** Conversation message history manager (lazily initialized unless pre-configured) / Менеджер истории сообщений диалога (ленивая инициализация, если не задана заранее) */
   protected messages?: AiMessages
-
-  /** Active abort controllers for currently executing requests / Активные контроллеры отмены для текущих выполняемых запросов */
-  protected readonly activeControllers: Set<AbortController> = new Set()
-
-  /** Current chat lifecycle status / Текущий статус жизненного цикла чата */
-  protected status: AiChatStatus = 'idle'
-
-  /** Concurrency policy for overlapping chat requests / Политика конкурентности для одновременных запросов чата */
-  protected concurrency: AiChatConcurrency = 'reject'
 
   /** Whether partial streamed assistant text is committed on abort / Сохранять ли частичный текст потока в историю при отмене */
   protected commitPartialOnAbort: boolean = false
 
   /** Optional lifecycle event callbacks / Опциональные колбэки жизненного цикла чата */
   protected callbacks: AiChatCallbacks = {}
-
-  /** Tail promise for sequential request queuing when `concurrency === 'queue'` / Хвост очереди промисов при `concurrency === 'queue'` */
-  protected queueTail: Promise<void> = Promise.resolve()
 
   /**
    * Constructor initializes chat configuration, optional initial conversation history,
@@ -72,12 +116,10 @@ export class AiChat extends AiBase {
     } = config
     super(baseConfig)
 
+    this.lifecycle = new AiChatLifecycle(concurrency)
+
     if (messages !== undefined || maxMessages !== undefined || trimToUserStart !== undefined) {
       this.messages = new AiMessages(messages, maxMessages, trimToUserStart)
-    }
-
-    if (concurrency !== undefined) {
-      this.concurrency = concurrency
     }
 
     if (commitPartialOnAbort !== undefined) {
@@ -106,7 +148,7 @@ export class AiChat extends AiBase {
    * @returns true if a request is active / true, если запрос выполняется
    */
   isGenerating(): boolean {
-    return this.activeControllers.size > 0
+    return this.lifecycle.isGenerating()
   }
 
   /**
@@ -126,7 +168,17 @@ export class AiChat extends AiBase {
    * @returns concurrency policy / политика конкурентности
    */
   getConcurrency(): AiChatConcurrency {
-    return this.concurrency
+    return this.lifecycle.getConcurrency()
+  }
+
+  /**
+   * Returns the `AiChatLifecycle` manager instance controlling status, concurrency, and active abort controllers.
+   *
+   * Возвращает экземпляр менеджера `AiChatLifecycle`, управляющего статусом, конкурентностью и контроллерами отмены.
+   * @returns lifecycle manager instance / экземпляр менеджера жизненного цикла
+   */
+  getLifecycle(): AiChatLifecycle {
+    return this.lifecycle
   }
 
   /**
@@ -150,7 +202,7 @@ export class AiChat extends AiBase {
    * @returns current chat status / текущий статус чата
    */
   getStatus(): AiChatStatus {
-    return this.status
+    return this.lifecycle.getStatus()
   }
 
   /**
@@ -185,7 +237,7 @@ export class AiChat extends AiBase {
    * @returns current instance / текущий экземпляр
    */
   setConcurrency(concurrency: AiChatConcurrency): this {
-    this.concurrency = concurrency
+    this.lifecycle.setConcurrency(concurrency)
     return this
   }
 
@@ -232,12 +284,7 @@ export class AiChat extends AiBase {
    * @returns current instance / текущий экземпляр
    */
   abort(reason?: unknown): this {
-    for (const controller of this.activeControllers) {
-      if (!controller.signal.aborted) {
-        controller.abort(reason)
-      }
-    }
-
+    this.lifecycle.abort(reason)
     return this
   }
 
@@ -281,48 +328,17 @@ export class AiChat extends AiBase {
     exitOnError: boolean = false,
     abortSignal?: AbortSignal
   ): Promise<AiGenerateResult> {
-    const slot = await this.acquireTurnSlot()
+    let editedUserMessage: ModelMessage | undefined
 
-    if (!slot.allowed) {
-      return this.createBusyResult()
-    }
-
-    try {
-      const targetEntry = this.getMessages().getEntry(index)
-
-      if (!targetEntry || targetEntry.message.role !== 'user') {
-        const errorResult: AiGenerateResult = {
-          status: 'error',
-          completed: false,
-          text: '',
-          error: new Error(`Cannot edit message: index ${index} does not reference a user message.`)
-        }
-        this.callbacks.onError?.(errorResult.error)
-        return errorResult
-      }
-
-      const abortContext = this.createAbortContext(abortSignal)
-      const prefixHistory = this.getMessages().get().slice(0, index)
-      let editedUserMessage: ModelMessage | undefined
-
-      this.setStatus('loading')
-
-      try {
-        const result = await this.getRunner().generate(
-          () => {
-            editedUserMessage = this.createUserMessage(contents)
-            return [...prefixHistory, editedUserMessage]
-          },
-          {
-            system: this.prompt?.toSystem(),
-            tools: this.getToolParams(),
-            exitOnError,
-            abortSignal: abortContext.controller.signal,
-            onBeforeRequest: () => this.compressImages()
-          }
-        )
-
-        if (result.completed && editedUserMessage) {
+    return this.executeNonStreamTurn({
+      validate: () => this.validateEditIndex(index),
+      createMessages: () => {
+        const prefixHistory = this.getMessages().get().slice(0, index)
+        editedUserMessage = this.createUserMessage(contents)
+        return [...prefixHistory, editedUserMessage]
+      },
+      onCommit: (result) => {
+        if (editedUserMessage) {
           this.commitEditedTurn(
             index,
             editedUserMessage,
@@ -331,16 +347,11 @@ export class AiChat extends AiBase {
             this.createAssistantMeta(result)
           )
         }
-
-        abortContext.cleanup()
-        this.finalizeNonStreamResult(result)
-        return result
-      } finally {
-        abortContext.cleanup()
-      }
-    } finally {
-      slot.release()
-    }
+      },
+      onBeforeRequest: () => this.compressImages(),
+      exitOnError,
+      abortSignal
+    })
   }
 
   /**
@@ -359,85 +370,23 @@ export class AiChat extends AiBase {
     contents: string,
     abortSignal?: AbortSignal
   ): AsyncGenerator<string> {
-    const slot = await this.acquireTurnSlot()
+    let editedUserMessage: ModelMessage | undefined
 
-    if (!slot.allowed) {
-      this.createBusyResult()
-      return
-    }
-
-    try {
-      const targetEntry = this.getMessages().getEntry(index)
-
-      if (!targetEntry || targetEntry.message.role !== 'user') {
-        const error = new Error(`Cannot edit message: index ${index} does not reference a user message.`)
-        this.callbacks.onError?.(error)
-        return
-      }
-
-      const prefixHistory = this.getMessages().get().slice(0, index)
-      const abortContext = this.createAbortContext(abortSignal)
-      let editedUserMessage: ModelMessage | undefined
-      let hasStarted = false
-      let hasError = false
-      let completed = false
-      let fullText = ''
-
-      this.setStatus('loading')
-
-      try {
-        const stream = this.getRunner().generateStream(
-          () => {
-            editedUserMessage = this.createUserMessage(contents)
-            return [...prefixHistory, editedUserMessage]
-          },
-          {
-            system: this.prompt?.toSystem(),
-            tools: this.getToolParams(),
-            abortSignal: abortContext.controller.signal,
-            onBeforeRequest: () => this.compressImages(),
-            onStart: () => {
-              hasStarted = true
-              this.setStatus('streaming')
-            },
-            onError: (error) => {
-              hasError = true
-              this.callbacks.onError?.(error)
-            }
-          }
-        )
-
-        for await (const chunk of stream) {
-          fullText += chunk
-          yield chunk
+    yield* this.executeTextStreamTurn({
+      validate: () => this.validateEditIndex(index),
+      createMessages: () => {
+        const prefixHistory = this.getMessages().get().slice(0, index)
+        editedUserMessage = this.createUserMessage(contents)
+        return [...prefixHistory, editedUserMessage]
+      },
+      onCommit: (fullText, responseMessages, meta) => {
+        if (editedUserMessage) {
+          this.commitEditedTurn(index, editedUserMessage, fullText, responseMessages, meta)
         }
-
-        completed = true
-      } finally {
-        const wasAborted = abortContext.controller.signal.aborted
-        abortContext.cleanup()
-
-        const lastResult = this.getLastResult()
-        const shouldCommitComplete = completed && hasStarted && !hasError && !wasAborted && editedUserMessage
-        const shouldCommitPartial = wasAborted && this.commitPartialOnAbort && fullText.length > 0 && editedUserMessage
-
-        if (shouldCommitComplete && editedUserMessage) {
-          this.commitEditedTurn(
-            index,
-            editedUserMessage,
-            fullText,
-            lastResult?.responseMessages,
-            this.createAssistantMeta(lastResult)
-          )
-        } else if (shouldCommitPartial && editedUserMessage) {
-          this.commitEditedTurn(index, editedUserMessage, fullText)
-        }
-
-        this.finalizeStreamStatus(hasError, lastResult)
-      }
-    } finally {
-      slot.release()
-    }
+      },
+      onBeforeRequest: () => this.compressImages(),
+      abortSignal
+    })
   }
 
   /**
@@ -500,97 +449,21 @@ export class AiChat extends AiBase {
   async* regenerateFullStream(
     abortSignal?: AbortSignal
   ): AsyncGenerator<AiStreamEvent> {
-    const slot = await this.acquireTurnSlot()
+    let baseHistory: ModelMessage[] | undefined
 
-    if (!slot.allowed) {
-      const busy = this.createBusyResult()
-      yield { type: 'error', error: busy.error }
-      yield { type: 'finish', result: busy }
-      return
-    }
-
-    try {
-      const lastUserIndex = this.getMessages().getLastUserIndex()
-
-      if (lastUserIndex < 0) {
-        const errorResult: AiGenerateResult = {
-          status: 'error',
-          completed: false,
-          text: '',
-          error: new Error('Cannot regenerate: conversation history contains no user message.')
+    yield* this.executeFullStreamTurn({
+      validate: () => this.validateRegenerateHistory(),
+      createMessages: () => {
+        baseHistory = this.sliceHistoryToLastUser()
+        return baseHistory
+      },
+      onCommit: (fullText, responseMessages, meta) => {
+        if (baseHistory) {
+          this.commitRegeneratedTurn(baseHistory, fullText, responseMessages, meta)
         }
-        this.callbacks.onError?.(errorResult.error)
-        yield { type: 'error', error: errorResult.error }
-        yield { type: 'finish', result: errorResult }
-        return
-      }
-
-      const baseHistory = this.getMessages().get().slice(0, lastUserIndex + 1)
-      const abortContext = this.createAbortContext(abortSignal)
-      let hasStarted = false
-      let hasError = false
-      let completed = false
-      let fullText = ''
-
-      this.setStatus('loading')
-
-      try {
-        const stream = this.getRunner().generateFullStream(
-          () => baseHistory,
-          {
-            system: this.prompt?.toSystem(),
-            tools: this.getToolParams(),
-            abortSignal: abortContext.controller.signal,
-            onStart: () => {
-              hasStarted = true
-              this.setStatus('streaming')
-            },
-            onError: (error) => {
-              hasError = true
-              this.callbacks.onError?.(error)
-            }
-          }
-        )
-
-        for await (const event of stream) {
-          if (event.type === 'text') {
-            fullText += event.text
-          } else if (event.type === 'tool-call') {
-            this.callbacks.onToolCall?.(event.toolCall)
-          } else if (event.type === 'tool-result') {
-            this.callbacks.onToolResult?.(event.toolResult)
-          } else if (event.type === 'error') {
-            hasError = true
-          }
-
-          yield event
-        }
-
-        completed = true
-      } finally {
-        const wasAborted = abortContext.controller.signal.aborted
-        abortContext.cleanup()
-
-        const lastResult = this.getLastResult()
-        const shouldCommitComplete = completed && hasStarted && !hasError && !wasAborted
-        const shouldCommitPartial = wasAborted && this.commitPartialOnAbort && fullText.length > 0
-
-        if (shouldCommitComplete) {
-          this.commitRegeneratedTurn(
-            baseHistory,
-            fullText,
-            lastResult?.responseMessages,
-            this.createAssistantMeta(lastResult)
-          )
-        } else if (shouldCommitPartial) {
-          this.commitRegeneratedTurn(baseHistory, fullText)
-        }
-
-        this.finalizeStreamStatus(hasError, lastResult)
-      }
-    } finally {
-      slot.release()
-    }
+      },
+      abortSignal
+    })
   }
 
   /**
@@ -609,43 +482,16 @@ export class AiChat extends AiBase {
     exitOnError: boolean = false,
     abortSignal?: AbortSignal
   ): Promise<AiGenerateResult> {
-    const slot = await this.acquireTurnSlot()
+    let baseHistory: ModelMessage[] | undefined
 
-    if (!slot.allowed) {
-      return this.createBusyResult()
-    }
-
-    try {
-      const lastUserIndex = this.getMessages().getLastUserIndex()
-
-      if (lastUserIndex < 0) {
-        const errorResult: AiGenerateResult = {
-          status: 'error',
-          completed: false,
-          text: '',
-          error: new Error('Cannot regenerate: conversation history contains no user message.')
-        }
-        this.callbacks.onError?.(errorResult.error)
-        return errorResult
-      }
-
-      const baseHistory = this.getMessages().get().slice(0, lastUserIndex + 1)
-      const abortContext = this.createAbortContext(abortSignal)
-
-      this.setStatus('loading')
-
-      try {
-        const result = await this.getRunner().generate(
-          () => baseHistory,
-          {
-            system: this.prompt?.toSystem(),
-            tools: this.getToolParams(),
-            exitOnError,
-            abortSignal: abortContext.controller.signal
-          }
-        )
-
-        if (result.completed) {
+    return this.executeNonStreamTurn({
+      validate: () => this.validateRegenerateHistory(),
+      createMessages: () => {
+        baseHistory = this.sliceHistoryToLastUser()
+        return baseHistory
+      },
+      onCommit: (result) => {
+        if (baseHistory) {
           this.commitRegeneratedTurn(
             baseHistory,
             result.text,
@@ -653,16 +499,10 @@ export class AiChat extends AiBase {
             this.createAssistantMeta(result)
           )
         }
-
-        abortContext.cleanup()
-        this.finalizeNonStreamResult(result)
-        return result
-      } finally {
-        abortContext.cleanup()
-      }
-    } finally {
-      slot.release()
-    }
+      },
+      exitOnError,
+      abortSignal
+    })
   }
 
   /**
@@ -679,80 +519,21 @@ export class AiChat extends AiBase {
   async* regenerateStream(
     abortSignal?: AbortSignal
   ): AsyncGenerator<string> {
-    const slot = await this.acquireTurnSlot()
+    let baseHistory: ModelMessage[] | undefined
 
-    if (!slot.allowed) {
-      this.createBusyResult()
-      return
-    }
-
-    try {
-      const lastUserIndex = this.getMessages().getLastUserIndex()
-
-      if (lastUserIndex < 0) {
-        this.callbacks.onError?.(
-          new Error('Cannot regenerate: conversation history contains no user message.')
-        )
-        return
-      }
-
-      const baseHistory = this.getMessages().get().slice(0, lastUserIndex + 1)
-      const abortContext = this.createAbortContext(abortSignal)
-      let hasStarted = false
-      let hasError = false
-      let completed = false
-      let fullText = ''
-
-      this.setStatus('loading')
-
-      try {
-        const stream = this.getRunner().generateStream(
-          () => baseHistory,
-          {
-            system: this.prompt?.toSystem(),
-            tools: this.getToolParams(),
-            abortSignal: abortContext.controller.signal,
-            onStart: () => {
-              hasStarted = true
-              this.setStatus('streaming')
-            },
-            onError: (error) => {
-              hasError = true
-              this.callbacks.onError?.(error)
-            }
-          }
-        )
-
-        for await (const chunk of stream) {
-          fullText += chunk
-          yield chunk
+    yield* this.executeTextStreamTurn({
+      validate: () => this.validateRegenerateHistory(),
+      createMessages: () => {
+        baseHistory = this.sliceHistoryToLastUser()
+        return baseHistory
+      },
+      onCommit: (fullText, responseMessages, meta) => {
+        if (baseHistory) {
+          this.commitRegeneratedTurn(baseHistory, fullText, responseMessages, meta)
         }
-
-        completed = true
-      } finally {
-        const wasAborted = abortContext.controller.signal.aborted
-        abortContext.cleanup()
-
-        const lastResult = this.getLastResult()
-        const shouldCommitComplete = completed && hasStarted && !hasError && !wasAborted
-        const shouldCommitPartial = wasAborted && this.commitPartialOnAbort && fullText.length > 0
-
-        if (shouldCommitComplete) {
-          this.commitRegeneratedTurn(
-            baseHistory,
-            fullText,
-            lastResult?.responseMessages,
-            this.createAssistantMeta(lastResult)
-          )
-        } else if (shouldCommitPartial) {
-          this.commitRegeneratedTurn(baseHistory, fullText)
-        }
-
-        this.finalizeStreamStatus(hasError, lastResult)
-      }
-    } finally {
-      slot.release()
-    }
+      },
+      abortSignal
+    })
   }
 
   /**
@@ -789,86 +570,21 @@ export class AiChat extends AiBase {
     contents: string = '',
     abortSignal?: AbortSignal
   ): AsyncGenerator<AiStreamEvent> {
-    const slot = await this.acquireTurnSlot()
+    let pendingUserMessage: ModelMessage | undefined
 
-    if (!slot.allowed) {
-      const busy = this.createBusyResult()
-      yield { type: 'error', error: busy.error }
-      yield { type: 'finish', result: busy }
-      return
-    }
-
-    try {
-      const abortContext = this.createAbortContext(abortSignal)
-      let pendingUserMessage: ModelMessage | undefined
-      let hasStarted = false
-      let hasError = false
-      let completed = false
-      let fullText = ''
-
-      this.setStatus('loading')
-
-      try {
-        const stream = this.getRunner().generateFullStream(
-          () => {
-            pendingUserMessage = this.createUserMessage(contents)
-            return [...this.getMessages().get(), pendingUserMessage]
-          },
-          {
-            system: this.prompt?.toSystem(),
-            tools: this.getToolParams(),
-            abortSignal: abortContext.controller.signal,
-            onBeforeRequest: () => this.compressImages(),
-            onStart: () => {
-              hasStarted = true
-              this.setStatus('streaming')
-            },
-            onError: (error) => {
-              hasError = true
-              this.callbacks.onError?.(error)
-            }
-          }
-        )
-
-        for await (const event of stream) {
-          if (event.type === 'text') {
-            fullText += event.text
-          } else if (event.type === 'tool-call') {
-            this.callbacks.onToolCall?.(event.toolCall)
-          } else if (event.type === 'tool-result') {
-            this.callbacks.onToolResult?.(event.toolResult)
-          } else if (event.type === 'error') {
-            hasError = true
-          }
-
-          yield event
+    yield* this.executeFullStreamTurn({
+      createMessages: () => {
+        pendingUserMessage = this.createUserMessage(contents)
+        return [...this.getMessages().get(), pendingUserMessage]
+      },
+      onCommit: (fullText, responseMessages, meta) => {
+        if (pendingUserMessage) {
+          this.commitTurn(pendingUserMessage, fullText, responseMessages, meta)
         }
-
-        completed = true
-      } finally {
-        const wasAborted = abortContext.controller.signal.aborted
-        abortContext.cleanup()
-
-        const lastResult = this.getLastResult()
-        const shouldCommitComplete = completed && hasStarted && !hasError && !wasAborted && pendingUserMessage
-        const shouldCommitPartial = wasAborted && this.commitPartialOnAbort && fullText.length > 0 && pendingUserMessage
-
-        if (shouldCommitComplete && pendingUserMessage) {
-          this.commitTurn(
-            pendingUserMessage,
-            fullText,
-            lastResult?.responseMessages,
-            this.createAssistantMeta(lastResult)
-          )
-        } else if (shouldCommitPartial && pendingUserMessage) {
-          this.commitTurn(pendingUserMessage, fullText)
-        }
-
-        this.finalizeStreamStatus(hasError, lastResult)
-      }
-    } finally {
-      slot.release()
-    }
+      },
+      onBeforeRequest: () => this.compressImages(),
+      abortSignal
+    })
   }
 
   /**
@@ -911,35 +627,15 @@ export class AiChat extends AiBase {
     exitOnError: boolean = false,
     abortSignal?: AbortSignal
   ): Promise<AiGenerateResult<TOutput>> {
-    const slot = await this.acquireTurnSlot()
+    let pendingUserMessage: ModelMessage | undefined
 
-    if (!slot.allowed) {
-      return this.createBusyResult<TOutput>()
-    }
-
-    try {
-      const abortContext = this.createAbortContext(abortSignal)
-      let pendingUserMessage: ModelMessage | undefined
-
-      this.setStatus('loading')
-
-      try {
-        const result = await this.getRunner().generate<TOutput>(
-          () => {
-            pendingUserMessage = this.createUserMessage(contents)
-            return [...this.getMessages().get(), pendingUserMessage]
-          },
-          {
-            system: this.prompt?.toSystem(),
-            tools: this.getToolParams(),
-            output: toAiOutput<TOutput>(schema),
-            exitOnError,
-            abortSignal: abortContext.controller.signal,
-            onBeforeRequest: () => this.compressImages()
-          }
-        )
-
-        if (result.completed && pendingUserMessage) {
+    return this.executeNonStreamTurn<TOutput>({
+      createMessages: () => {
+        pendingUserMessage = this.createUserMessage(contents)
+        return [...this.getMessages().get(), pendingUserMessage]
+      },
+      onCommit: (result) => {
+        if (pendingUserMessage) {
           const assistantText = result.text.length > 0
             ? result.text
             : result.output !== undefined
@@ -953,16 +649,12 @@ export class AiChat extends AiBase {
             this.createAssistantMeta(result)
           )
         }
-
-        abortContext.cleanup()
-        this.finalizeNonStreamResult(result)
-        return result
-      } finally {
-        abortContext.cleanup()
-      }
-    } finally {
-      slot.release()
-    }
+      },
+      output: toAiOutput<TOutput>(schema),
+      onBeforeRequest: () => this.compressImages(),
+      exitOnError,
+      abortSignal
+    })
   }
 
   /**
@@ -983,34 +675,15 @@ export class AiChat extends AiBase {
     exitOnError: boolean = false,
     abortSignal?: AbortSignal
   ): Promise<AiGenerateResult> {
-    const slot = await this.acquireTurnSlot()
+    let pendingUserMessage: ModelMessage | undefined
 
-    if (!slot.allowed) {
-      return this.createBusyResult()
-    }
-
-    try {
-      const abortContext = this.createAbortContext(abortSignal)
-      let pendingUserMessage: ModelMessage | undefined
-
-      this.setStatus('loading')
-
-      try {
-        const result = await this.getRunner().generate(
-          () => {
-            pendingUserMessage = this.createUserMessage(contents)
-            return [...this.getMessages().get(), pendingUserMessage]
-          },
-          {
-            system: this.prompt?.toSystem(),
-            tools: this.getToolParams(),
-            exitOnError,
-            abortSignal: abortContext.controller.signal,
-            onBeforeRequest: () => this.compressImages()
-          }
-        )
-
-        if (result.completed && pendingUserMessage) {
+    return this.executeNonStreamTurn({
+      createMessages: () => {
+        pendingUserMessage = this.createUserMessage(contents)
+        return [...this.getMessages().get(), pendingUserMessage]
+      },
+      onCommit: (result) => {
+        if (pendingUserMessage) {
           this.commitTurn(
             pendingUserMessage,
             result.text,
@@ -1018,16 +691,11 @@ export class AiChat extends AiBase {
             this.createAssistantMeta(result)
           )
         }
-
-        abortContext.cleanup()
-        this.finalizeNonStreamResult(result)
-        return result
-      } finally {
-        abortContext.cleanup()
-      }
-    } finally {
-      slot.release()
-    }
+      },
+      onBeforeRequest: () => this.compressImages(),
+      exitOnError,
+      abortSignal
+    })
   }
 
   /**
@@ -1046,75 +714,21 @@ export class AiChat extends AiBase {
     contents: string = '',
     abortSignal?: AbortSignal
   ): AsyncGenerator<string> {
-    const slot = await this.acquireTurnSlot()
+    let pendingUserMessage: ModelMessage | undefined
 
-    if (!slot.allowed) {
-      this.createBusyResult()
-      return
-    }
-
-    try {
-      const abortContext = this.createAbortContext(abortSignal)
-      let pendingUserMessage: ModelMessage | undefined
-      let hasStarted = false
-      let hasError = false
-      let completed = false
-      let fullText = ''
-
-      this.setStatus('loading')
-
-      try {
-        const stream = this.getRunner().generateStream(
-          () => {
-            pendingUserMessage = this.createUserMessage(contents)
-            return [...this.getMessages().get(), pendingUserMessage]
-          },
-          {
-            system: this.prompt?.toSystem(),
-            tools: this.getToolParams(),
-            abortSignal: abortContext.controller.signal,
-            onBeforeRequest: () => this.compressImages(),
-            onStart: () => {
-              hasStarted = true
-              this.setStatus('streaming')
-            },
-            onError: (error) => {
-              hasError = true
-              this.callbacks.onError?.(error)
-            }
-          }
-        )
-
-        for await (const chunk of stream) {
-          fullText += chunk
-          yield chunk
+    yield* this.executeTextStreamTurn({
+      createMessages: () => {
+        pendingUserMessage = this.createUserMessage(contents)
+        return [...this.getMessages().get(), pendingUserMessage]
+      },
+      onCommit: (fullText, responseMessages, meta) => {
+        if (pendingUserMessage) {
+          this.commitTurn(pendingUserMessage, fullText, responseMessages, meta)
         }
-
-        completed = true
-      } finally {
-        const wasAborted = abortContext.controller.signal.aborted
-        abortContext.cleanup()
-
-        const lastResult = this.getLastResult()
-        const shouldCommitComplete = completed && hasStarted && !hasError && !wasAborted && pendingUserMessage
-        const shouldCommitPartial = wasAborted && this.commitPartialOnAbort && fullText.length > 0 && pendingUserMessage
-
-        if (shouldCommitComplete && pendingUserMessage) {
-          this.commitTurn(
-            pendingUserMessage,
-            fullText,
-            lastResult?.responseMessages,
-            this.createAssistantMeta(lastResult)
-          )
-        } else if (shouldCommitPartial && pendingUserMessage) {
-          this.commitTurn(pendingUserMessage, fullText)
-        }
-
-        this.finalizeStreamStatus(hasError, lastResult)
-      }
-    } finally {
-      slot.release()
-    }
+      },
+      onBeforeRequest: () => this.compressImages(),
+      abortSignal
+    })
   }
 
   /**
@@ -1175,50 +789,7 @@ export class AiChat extends AiBase {
    * @param status next chat lifecycle status / следующий статус чата
    */
   protected setStatus(status: AiChatStatus): void {
-    if (this.status !== status) {
-      this.status = status
-      this.callbacks.onStatusChange?.(status)
-    }
-  }
-
-  /**
-   * Acquires an execution slot according to the configured `concurrency` policy.
-   *
-   * Захватывает слот выполнения запроса согласно настроенной политике `concurrency`.
-   * @returns slot authorization flag and release callback / флаг разрешения и функция освобождения слота
-   */
-  protected async acquireTurnSlot(): Promise<{ allowed: boolean, release: () => void }> {
-    if (this.concurrency === 'allow') {
-      return { allowed: true, release: () => {} }
-    }
-
-    if (this.concurrency === 'reject') {
-      if (this.isGenerating()) {
-        return { allowed: false, release: () => {} }
-      }
-
-      return { allowed: true, release: () => {} }
-    }
-
-    if (this.concurrency === 'abort-previous') {
-      if (this.isGenerating()) {
-        this.abort(new Error('Superseded by a newer chat request.'))
-      }
-
-      return { allowed: true, release: () => {} }
-    }
-
-    const previousTail = this.queueTail
-    let releaseQueue: () => void = () => {}
-    this.queueTail = new Promise<void>((resolve) => {
-      releaseQueue = resolve
-    })
-
-    await previousTail
-    return {
-      allowed: true,
-      release: releaseQueue
-    }
+    this.lifecycle.setStatus(status, this.callbacks.onStatusChange)
   }
 
   /**
@@ -1309,54 +880,6 @@ export class AiChat extends AiBase {
   }
 
   /**
-   * Creates an `AbortController` registered in `activeControllers` and linked to configured and external `AbortSignal`s.
-   *
-   * Создаёт `AbortController`, регистрирует его в `activeControllers` и связывает с настроенным и внешним `AbortSignal`.
-   * @param externalSignal optional external abort signal / опциональный внешний сигнал отмены
-   * @returns abort controller and cleanup callback / контроллер отмены и функция очистки
-   */
-  protected createAbortContext(externalSignal?: AbortSignal): {
-    controller: AbortController
-    cleanup: () => void
-  } {
-    const controller = new AbortController()
-    const configSignal = this.config.getOptions().abortSignal
-    const linkedSignals = [configSignal, externalSignal].filter(
-      (signal): signal is AbortSignal => signal !== undefined
-    )
-
-    this.activeControllers.add(controller)
-
-    const listeners: Array<{ signal: AbortSignal, handler: () => void }> = []
-
-    for (const signal of linkedSignals) {
-      if (signal.aborted) {
-        controller.abort(signal.reason)
-        break
-      }
-
-      const handler = (): void => {
-        if (!controller.signal.aborted) {
-          controller.abort(signal.reason)
-        }
-      }
-
-      signal.addEventListener('abort', handler, { once: true })
-      listeners.push({ signal, handler })
-    }
-
-    return {
-      controller,
-      cleanup: () => {
-        for (const { signal, handler } of listeners) {
-          signal.removeEventListener('abort', handler)
-        }
-        this.activeControllers.delete(controller)
-      }
-    }
-  }
-
-  /**
    * Extracts `AiMessageMeta` (`usage`, `model`) from a generation result for assistant message persistence.
    *
    * Извлекает метаданные `AiMessageMeta` (`usage`, `model`) из результата генерации для сохранения в сообщении ассистента.
@@ -1386,7 +909,18 @@ export class AiChat extends AiBase {
    * @returns busy error generation result / результат ошибки занятости чата
    */
   protected createBusyResult<TOutput = undefined>(): AiGenerateResult<TOutput> {
-    const error = new Error('Chat request rejected: another generation is already in progress.')
+    return this.createErrorResult<TOutput>('Chat request rejected: another generation is already in progress.')
+  }
+
+  /**
+   * Builds a standardized error result and notifies `callbacks.onError`.
+   *
+   * Формирует стандартизированный результат ошибки и уведомляет `callbacks.onError`.
+   * @param message error description / описание ошибки
+   * @returns error generation result / результат с ошибкой
+   */
+  protected createErrorResult<TOutput = undefined>(message: string): AiGenerateResult<TOutput> {
+    const error = new Error(message)
     this.callbacks.onError?.(error)
 
     return {
@@ -1394,6 +928,238 @@ export class AiChat extends AiBase {
       completed: false,
       text: '',
       error
+    }
+  }
+
+  /**
+   * Executes a single full-event streaming turn (`AiStreamEvent`) with concurrency control, callbacks, and atomic history commit.
+   *
+   * Выполняет потоковый ход с типизированными событиями `AiStreamEvent`, контролем конкурентности, колбэками и сохранением в историю.
+   * @param options stream turn options / параметры потокового хода
+   * @returns async generator yielding typed stream events / асинхронный генератор типизированных событий потока
+   */
+  protected async* executeFullStreamTurn(
+    options: AiChatStreamTurnOptions
+  ): AsyncGenerator<AiStreamEvent> {
+    const slot = await this.lifecycle.acquireSlot()
+
+    if (!slot.allowed) {
+      const busy = this.createBusyResult()
+      yield { type: 'error', error: busy.error }
+      yield { type: 'finish', result: busy }
+      return
+    }
+
+    try {
+      const validationError = options.validate?.()
+
+      if (validationError) {
+        const errorResult = this.createErrorResult(validationError)
+        yield { type: 'error', error: errorResult.error }
+        yield { type: 'finish', result: errorResult }
+        return
+      }
+
+      const abortContext = this.lifecycle.createAbortContext([
+        slot.signal,
+        this.config.getOptions().abortSignal,
+        options.abortSignal
+      ])
+      let hasStarted = false
+      let hasError = false
+      let completed = false
+      let fullText = ''
+      let finishResult: AiGenerateResult<unknown> | undefined
+
+      this.setStatus('loading')
+
+      try {
+        const stream = this.getRunner().generateFullStream(
+          options.createMessages,
+          {
+            system: this.prompt?.toSystem(),
+            tools: this.getToolParams(),
+            abortSignal: abortContext.controller.signal,
+            ...(options.onBeforeRequest ? { onBeforeRequest: options.onBeforeRequest } : {}),
+            onStart: () => {
+              hasStarted = true
+              this.setStatus('streaming')
+            },
+            onError: (error) => {
+              hasError = true
+              this.callbacks.onError?.(error)
+            }
+          }
+        )
+
+        for await (const event of stream) {
+          if (event.type === 'text') {
+            fullText += event.text
+          } else if (event.type === 'tool-call') {
+            this.callbacks.onToolCall?.(event.toolCall)
+          } else if (event.type === 'tool-result') {
+            this.callbacks.onToolResult?.(event.toolResult)
+          } else if (event.type === 'error') {
+            hasError = true
+          } else if (event.type === 'finish') {
+            finishResult = event.result
+          }
+
+          yield event
+        }
+
+        completed = true
+      } finally {
+        const wasAborted = abortContext.controller.signal.aborted
+        abortContext.cleanup()
+        this.finalizeStreamTurn(options, {
+          completed,
+          hasStarted,
+          hasError,
+          wasAborted,
+          fullText,
+          finishResult
+        })
+      }
+    } finally {
+      slot.release()
+    }
+  }
+
+  /**
+   * Executes a single non-streaming turn with concurrency slot management, abort linking, commit, and status finalization.
+   *
+   * Выполняет один непотоковый ход с управлением слотом конкурентности, связыванием отмены, сохранением и финализацией статуса.
+   * @param options turn execution options / параметры выполнения хода
+   * @returns generation result / результат генерации
+   */
+  protected async executeNonStreamTurn<TOutput = undefined>(
+    options: AiChatNonStreamTurnOptions<TOutput>
+  ): Promise<AiGenerateResult<TOutput>> {
+    const slot = await this.lifecycle.acquireSlot()
+
+    if (!slot.allowed) {
+      return this.createBusyResult<TOutput>()
+    }
+
+    try {
+      const validationError = options.validate?.()
+
+      if (validationError) {
+        return this.createErrorResult<TOutput>(validationError)
+      }
+
+      const abortContext = this.lifecycle.createAbortContext([
+        slot.signal,
+        this.config.getOptions().abortSignal,
+        options.abortSignal
+      ])
+
+      this.setStatus('loading')
+
+      try {
+        const result = await this.getRunner().generate<TOutput>(
+          options.createMessages,
+          {
+            system: this.prompt?.toSystem(),
+            tools: this.getToolParams(),
+            ...(options.output ? { output: options.output } : {}),
+            exitOnError: options.exitOnError,
+            abortSignal: abortContext.controller.signal,
+            ...(options.onBeforeRequest ? { onBeforeRequest: options.onBeforeRequest } : {})
+          }
+        )
+
+        if (result.completed) {
+          options.onCommit(result)
+        }
+
+        abortContext.cleanup()
+        this.finalizeNonStreamResult(result)
+        return result
+      } finally {
+        abortContext.cleanup()
+      }
+    } finally {
+      slot.release()
+    }
+  }
+
+  /**
+   * Executes a single text-only streaming turn (`string`) with concurrency control, callbacks, and atomic history commit.
+   *
+   * Выполняет текстовый потоковый ход (`string`) с контролем конкурентности, колбэками и сохранением в историю.
+   * @param options stream turn options / параметры потокового хода
+   * @returns async generator yielding text chunks / асинхронный генератор текстовых фрагментов
+   */
+  protected async* executeTextStreamTurn(
+    options: AiChatStreamTurnOptions
+  ): AsyncGenerator<string> {
+    const slot = await this.lifecycle.acquireSlot()
+
+    if (!slot.allowed) {
+      this.createBusyResult()
+      return
+    }
+
+    try {
+      const validationError = options.validate?.()
+
+      if (validationError) {
+        this.createErrorResult(validationError)
+        return
+      }
+
+      const abortContext = this.lifecycle.createAbortContext([
+        slot.signal,
+        this.config.getOptions().abortSignal,
+        options.abortSignal
+      ])
+      let hasStarted = false
+      let hasError = false
+      let completed = false
+      let fullText = ''
+
+      this.setStatus('loading')
+
+      try {
+        const stream = this.getRunner().generateStream(
+          options.createMessages,
+          {
+            system: this.prompt?.toSystem(),
+            tools: this.getToolParams(),
+            abortSignal: abortContext.controller.signal,
+            ...(options.onBeforeRequest ? { onBeforeRequest: options.onBeforeRequest } : {}),
+            onStart: () => {
+              hasStarted = true
+              this.setStatus('streaming')
+            },
+            onError: (error) => {
+              hasError = true
+              this.callbacks.onError?.(error)
+            }
+          }
+        )
+
+        for await (const chunk of stream) {
+          fullText += chunk
+          yield chunk
+        }
+
+        completed = true
+      } finally {
+        const wasAborted = abortContext.controller.signal.aborted
+        abortContext.cleanup()
+        this.finalizeStreamTurn(options, {
+          completed,
+          hasStarted,
+          hasError,
+          wasAborted,
+          fullText
+        })
+      }
+    } finally {
+      slot.release()
     }
   }
 
@@ -1455,6 +1221,41 @@ export class AiChat extends AiBase {
   }
 
   /**
+   * Commits completed or partial streamed assistant output and finalizes chat status after a stream turn exits.
+   *
+   * Сохраняет завершённый или частичный потоковый ответ ассистента и финализирует статус чата после выхода из потока.
+   * @param options stream turn options / параметры потокового хода
+   * @param state final stream execution flags and collected text / итоговые флаги и собранный текст потока
+   */
+  protected finalizeStreamTurn(
+    options: AiChatStreamTurnOptions,
+    state: {
+      completed: boolean
+      hasStarted: boolean
+      hasError: boolean
+      wasAborted: boolean
+      fullText: string
+      finishResult?: AiGenerateResult<unknown>
+    }
+  ): void {
+    const lastResult = state.finishResult ?? this.getLastResult()
+    const shouldCommitComplete = state.completed && state.hasStarted && !state.hasError && !state.wasAborted
+    const shouldCommitPartial = state.wasAborted && this.commitPartialOnAbort && state.fullText.length > 0
+
+    if (shouldCommitComplete) {
+      options.onCommit(
+        state.fullText,
+        lastResult?.responseMessages,
+        this.createAssistantMeta(lastResult)
+      )
+    } else if (shouldCommitPartial) {
+      options.onCommit(state.fullText)
+    }
+
+    this.finalizeStreamStatus(state.hasError, lastResult)
+  }
+
+  /**
    * Notifies `callbacks.onMessagesChange` with defensive copies of messages and entries.
    *
    * Уведомляет `callbacks.onMessagesChange` защитными копиями сообщений и записей.
@@ -1464,5 +1265,47 @@ export class AiChat extends AiBase {
       const messages = this.getMessages()
       this.callbacks.onMessagesChange(messages.get(), messages.getEntries())
     }
+  }
+
+  /**
+   * Returns a slice of conversation history ending with the most recent `'user'` message.
+   *
+   * Возвращает срез истории диалога, заканчивающийся последним сообщением с ролью `'user'`.
+   * @returns history prefix ending with the last user turn / префикс истории до последнего сообщения пользователя
+   */
+  protected sliceHistoryToLastUser(): ModelMessage[] {
+    const lastUserIndex = this.getMessages().getLastUserIndex()
+    return this.getMessages().get().slice(0, lastUserIndex + 1)
+  }
+
+  /**
+   * Validates that `index` points to an existing `'user'` message in conversation history.
+   *
+   * Проверяет, что `index` указывает на существующее сообщение `'user'` в истории диалога.
+   * @param index target message index / индекс целевого сообщения
+   * @returns error message or undefined when valid / сообщение об ошибке или undefined при успехе
+   */
+  protected validateEditIndex(index: number): string | undefined {
+    const targetEntry = this.getMessages().getEntry(index)
+
+    if (!targetEntry || targetEntry.message.role !== 'user') {
+      return `Cannot edit message: index ${index} does not reference a user message.`
+    }
+
+    return undefined
+  }
+
+  /**
+   * Validates that conversation history contains at least one `'user'` message for regeneration.
+   *
+   * Проверяет, что в истории диалога есть хотя бы одно сообщение `'user'` для перегенерации.
+   * @returns error message or undefined when valid / сообщение об ошибке или undefined при успехе
+   */
+  protected validateRegenerateHistory(): string | undefined {
+    if (this.getMessages().getLastUserIndex() < 0) {
+      return 'Cannot regenerate: conversation history contains no user message.'
+    }
+
+    return undefined
   }
 }

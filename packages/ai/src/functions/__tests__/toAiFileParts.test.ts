@@ -91,7 +91,24 @@ describe('toAiFileParts', () => {
       ])
     })
 
-    it('unwraps base64 data: URLs (including multiline RFC 2045 payloads and empty MIME fallback)', () => {
+    it('omits filename property completely when filename is absent or empty string', () => {
+      const result = toAiFileParts([
+        { mime: 'text/plain', base64: 'YWJj' },
+        { mime: 'text/plain', filename: '', base64: 'ZGVm' },
+        { mime: 'image/png', filename: '', url: 'https://example.com/a.png' }
+      ])
+
+      expect(result).toEqual([
+        { type: 'file', mediaType: 'text/plain', data: 'YWJj' },
+        { type: 'file', mediaType: 'text/plain', data: 'ZGVm' },
+        { type: 'file', mediaType: 'image/png', data: new URL('https://example.com/a.png') }
+      ])
+      for (const part of result) {
+        expect('filename' in part).toBe(false)
+      }
+    })
+
+    it('unwraps base64 data: URLs (including RFC 2397 params, case-insensitivity, whitespace, multiline RFC 2045, and empty MIME fallback)', () => {
       const result = toAiFileParts([
         {
           mime: 'image/png',
@@ -99,8 +116,24 @@ describe('toAiFileParts', () => {
           base64: 'data:image/webp;base64,YWJj\r\nZGVm'
         },
         {
+          mime: 'application/octet-stream',
+          base64: 'data:text/plain;charset=utf-8;base64,SGVsbG8='
+        },
+        {
+          mime: 'application/octet-stream',
+          base64: 'data:text/csv;charset=UTF-8;name=report.csv;base64,YSxi'
+        },
+        {
+          mime: 'text/plain',
+          base64: 'data:;charset=utf-8;base64,SGVsbG8='
+        },
+        {
           mime: 'text/plain',
           base64: 'data:;base64,SGVsbG8='
+        },
+        {
+          mime: 'image/png',
+          base64: '  DATA: Image/JPEG ;BASE64, YWJj  '
         }
       ])
 
@@ -115,36 +148,106 @@ describe('toAiFileParts', () => {
           type: 'file',
           mediaType: 'text/plain',
           data: 'SGVsbG8='
+        },
+        {
+          type: 'file',
+          mediaType: 'text/csv',
+          data: 'YSxi'
+        },
+        {
+          type: 'file',
+          mediaType: 'text/plain',
+          data: 'SGVsbG8='
+        },
+        {
+          type: 'file',
+          mediaType: 'text/plain',
+          data: 'SGVsbG8='
+        },
+        {
+          type: 'file',
+          mediaType: 'Image/JPEG',
+          data: 'YWJj'
         }
+      ])
+    })
+
+    it('falls back from malformed url to base64 data: URL unwrapping', () => {
+      const errorSpy = vi.spyOn(ErrorCenter, 'on').mockImplementation(() => {})
+
+      const result = toAiFileParts([
+        {
+          mime: 'application/octet-stream',
+          url: 'not a url',
+          base64: 'data:application/pdf;charset=utf-8;base64,JVBERi0xLjQ='
+        }
+      ])
+
+      expect(errorSpy).toHaveBeenCalledTimes(1)
+      expect(result).toEqual([
+        {
+          type: 'file',
+          mediaType: 'application/pdf',
+          data: 'JVBERi0xLjQ='
+        }
+      ])
+    })
+
+    it('passes through non-matching or empty-payload data URLs as raw base64 strings with item mime', () => {
+      const result = toAiFileParts([
+        { mime: 'image/png', base64: 'data:image/png;base64,' },
+        { mime: 'image/png', base64: 'data:image/png;base64,   ' },
+        { mime: 'text/plain', base64: 'data:text/plain,Hello%20World' }
+      ])
+
+      expect(result).toEqual([
+        { type: 'file', mediaType: 'image/png', data: 'data:image/png;base64,' },
+        { type: 'file', mediaType: 'image/png', data: 'data:image/png;base64,   ' },
+        { type: 'file', mediaType: 'text/plain', data: 'data:text/plain,Hello%20World' }
       ])
     })
   })
 
-  describe('Immutability and Unicode filenames', () => {
-    it('does not mutate caller input array or item objects and preserves Unicode filenames', () => {
+  describe('Immutability, determinism, and Unicode handling', () => {
+    it('does not mutate caller input array or item objects and preserves Unicode filenames and RFC 2397 params', () => {
       const item: AiFileItem = {
         mime: 'application/pdf',
         filename: 'Отчёт_Nguyễn_🚀.pdf',
         base64: 'data123'
       }
-      const items = [item]
+      const unicodeDataUrlItem: AiFileItem = {
+        mime: 'application/octet-stream',
+        filename: '日本語_café.txt',
+        base64: 'data:text/plain;charset=utf-8;name=Отчёт_Nguyễn_🚀.txt;base64,SGVsbG8='
+      }
+      const items = [item, unicodeDataUrlItem]
 
-      const result = toAiFileParts(items)
+      const first = toAiFileParts(items)
+      const second = toAiFileParts(items)
 
-      expect(items).toHaveLength(1)
+      expect(items).toHaveLength(2)
       expect(item).toEqual({
         mime: 'application/pdf',
         filename: 'Отчёт_Nguyễn_🚀.pdf',
         base64: 'data123'
       })
-      expect(result).toEqual([
+      expect(first).toEqual([
         {
           type: 'file',
           mediaType: 'application/pdf',
           filename: 'Отчёт_Nguyễn_🚀.pdf',
           data: 'data123'
+        },
+        {
+          type: 'file',
+          mediaType: 'text/plain',
+          filename: '日本語_café.txt',
+          data: 'SGVsbG8='
         }
       ])
+      expect(second).toEqual(first)
+      expect(second).not.toBe(first)
+      expect(second[0]).not.toBe(first[0])
     })
   })
 })

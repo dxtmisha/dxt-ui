@@ -1,0 +1,55 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/linkAbortSignals - Link AbortSignals to an AbortController'/>
+
+# `linkAbortSignals`
+
+Links one or more optional `AbortSignal` instances to a target `AbortController` so that aborting any source signal immediately aborts the controller with the exact same `reason`. Returns both the `controller` and an idempotent `cleanup()` callback to detach listeners and prevent memory leaks.
+
+## How it works
+
+- Returns immediately with a no-op `cleanup()` if the target `controller` is already aborted or the input list is empty.
+- Ignores `undefined`, `null`, and self-references (`signal === controller.signal`), and deduplicates repeated signal references in `O(n)` time via `Set`.
+- Checks all source signals for pre-aborted state **before** registering any event listeners: if any signal is already aborted, immediately aborts the controller with the first pre-aborted signal's `reason` and attaches zero listeners.
+- Subscribes to each unique active signal using `{ once: true }`. As soon as any source signal aborts, automatically detaches all sibling listeners first and forwards `signal.reason` (including falsy reasons such as `0`, `false`, `''`, or `null`) to `controller.abort()`.
+- Calling `cleanup()` detaches all remaining `abort` listeners and clears internal references, making repeated calls safe no-ops.
+
+**Parameters:**
+- `signals: ReadonlyArray<AbortSignal | null | undefined>` — Source abort signals to observe. `undefined`, `null`, duplicates, and `controller.signal` itself are safely ignored.
+- `controller?: AbortController` — Optional existing `AbortController` to link into (default: `new AbortController()`).
+
+**Returns (`AiLinkedAbortController`):**
+- `controller: AbortController` — Target abort controller aborted whenever any linked source signal aborts.
+- `cleanup: () => void` — Idempotent callback that detaches all registered `abort` listeners from the source signals.
+
+## Examples
+
+```typescript
+import { linkAbortSignals } from '@dxtmisha/ai'
+
+// Link multiple optional signals to a new AbortController with guaranteed cleanup
+const requestController = new AbortController()
+const timeoutSignal = AbortSignal.timeout(5000)
+
+const { controller, cleanup } = linkAbortSignals([
+  requestController.signal,
+  timeoutSignal,
+  undefined
+])
+
+try {
+  await fetch('/api/generate', { signal: controller.signal })
+} finally {
+  cleanup()
+}
+
+// Link into an existing custom AbortController
+const sharedController = new AbortController()
+const linked = linkAbortSignals([requestController.signal], sharedController)
+
+requestController.abort(new Error('User cancelled'))
+// sharedController.signal.aborted === true
+// sharedController.signal.reason.message === 'User cancelled'
+
+linked.cleanup()
+```

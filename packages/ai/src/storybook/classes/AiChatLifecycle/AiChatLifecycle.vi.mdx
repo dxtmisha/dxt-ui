@@ -1,0 +1,147 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiChatLifecycle - Trình quản lý vòng đời lượt trò chuyện'/>
+
+# Lớp AiChatLifecycle
+
+Lớp `AiChatLifecycle` quản lý trạng thái vòng đời tạo phản hồi cho `AiChat`, bao gồm theo dõi trạng thái lượt (`status`), kiểm soát đồng thời cho các yêu cầu chồng chéo (`concurrency`), đặt chỗ slot đồng bộ, hàng đợi promise tuần tự theo thứ tự FIFO và điều phối tập trung các `AbortController`.
+
+## Các tính năng chính
+
+- **Chính sách đồng thời không xung đột** — áp dụng đồng bộ các chính sách `'reject'`, `'abort-previous'`, `'queue'` và `'allow'` ngay tại thời điểm lấy slot (`activeSlots` và `pendingSlotControllers`), loại bỏ race condition trong cùng một microtask tick.
+- **Điều phối hủy thống nhất** — theo dõi cả bộ điều khiển yêu cầu đang hoạt động và bộ điều khiển slot đang chờ, hủy an toàn tất cả thông qua duyệt bản sao (snapshot) trong `abort()`.
+- **Liên kết tín hiệu hủy không rò rỉ bộ nhớ** — ủy quyền ghép tín hiệu cho `linkAbortSignals()` trong `createAbortContext()` và cung cấp callback `cleanup()` bất biến để gỡ bỏ listener và giải phóng tham chiếu.
+- **Loại bỏ trùng lặp trạng thái & gọi nối tiếp** — chỉ gọi `onStatusChange` khi `status` thực sự thay đổi sang giá trị mới; các setter và `abort()` trả về `this` để gọi nối tiếp.
+- **Cách ly thực thể an toàn SSR** — chỉ sử dụng `AbortController` chuẩn của Web/Node và trạng thái riêng của từng thực thể, không phụ thuộc DOM hay biến toàn cục dùng chung.
+
+## Hàm khởi tạo
+
+```typescript
+new AiChatLifecycle(concurrency?: AiChatConcurrency)
+```
+
+**Tham số:**
+- `concurrency: AiChatConcurrency = 'reject'` — chính sách đồng thời ban đầu kiểm soát các lượt trò chuyện chồng chéo (`'reject'`, `'abort-previous'`, `'queue'` hoặc `'allow'`).
+
+## Các phương thức
+
+### Trạng thái & Cấu hình
+- `isGenerating(): boolean` — Trả về `true` khi có ít nhất một bộ điều khiển yêu cầu đang hoạt động được đăng ký qua `createAbortContext()`.
+- `getConcurrency(): AiChatConcurrency` — Trả về chính sách đồng thời hiện hành cho các lượt trò chuyện chồng chéo.
+- `getStatus(): AiChatStatus` — Trả về trạng thái vòng đời trò chuyện hiện tại (`'idle'`, `'loading'`, `'streaming'` hoặc `'error'`).
+- `setConcurrency(concurrency: AiChatConcurrency): this` — Cập nhật chính sách đồng thời cho các lần gọi `acquireSlot()` tiếp theo và trả về `this`.
+- `setStatus(status: AiChatStatus, onStatusChange?: (status: AiChatStatus) => void): this` — Cập nhật trạng thái vòng đời, chỉ gọi `onStatusChange(status)` nếu giá trị thực sự thay đổi và trả về `this`.
+
+### Đồng thời & Điều phối hủy
+
+#### `abort`
+Hủy tất cả bộ điều khiển yêu cầu đang hoạt động (`activeControllers`) và bộ điều khiển slot đang chờ (`pendingSlotControllers`) bằng cách duyệt bản sao (snapshot), đảm bảo các bộ điều khiển được đăng ký lại bên trong listener `abort` không bị ảnh hưởng.
+
+**Tham số:**
+- `reason?: unknown` — lý do hủy tùy chọn được truyền tới từng `AbortController` chưa bị hủy.
+
+**Trả về:** `this` — thực thể `AiChatLifecycle` hiện tại.
+
+```typescript
+lifecycle.abort(new Error('Người dùng đã hủy quá trình tạo phản hồi'))
+```
+
+#### `acquireSlot`
+Lấy một slot thực thi theo chính sách `concurrency` đã cấu hình:
+- `'allow'` — lập tức trả về `{ allowed: true, release }`.
+- `'reject'` — đặt chỗ slot đồng bộ nếu không có slot hoặc phiên tạo phản hồi nào đang chạy; ngược lại trả về `{ allowed: false, release }`.
+- `'abort-previous'` — lập tức hủy mọi yêu cầu đang hoạt động và slot đang chờ với `Error('Superseded by a newer chat request.')`, tạo bộ điều khiển slot mới và trả về `AbortSignal` của nó qua `slot.signal`.
+- `'queue'` — nối lượt vào chuỗi promise FIFO nội bộ, đăng ký bộ điều khiển hủy theo slot (để `abort()` cũng hủy các lượt đang chờ trong hàng đợi) và hoàn tất với `{ allowed: true, signal, release }` sau khi tất cả lượt trước đó đã giải phóng slot.
+
+**Tham số:** Không có.
+
+**Trả về:** `Promise<AiChatTurnSlot>` — cờ cho phép (`allowed`), `signal` tùy chọn theo phạm vi slot và callback `release()` bất biến.
+
+```typescript
+const slot = await lifecycle.acquireSlot()
+
+if (!slot.allowed) {
+  return
+}
+
+try {
+  // Thực thi lượt trò chuyện
+} finally {
+  slot.release()
+}
+```
+
+#### `createAbortContext`
+Tạo một `AbortController` liên kết thông qua `linkAbortSignals()`, đăng ký nó vào `activeControllers` (làm `isGenerating()` trả về `true`) và trả về đối tượng dọn dẹp giúp gỡ bỏ mọi listener `abort` nguồn cũng như hủy đăng ký bộ điều khiển.
+
+**Tham số:**
+- `signals: ReadonlyArray<AbortSignal | null | undefined> = []` — các tín hiệu hủy nguồn tùy chọn (như `slot.signal` và tín hiệu yêu cầu từ người gọi) để liên kết với bộ điều khiển đang được theo dõi.
+
+**Trả về:** `AiLinkedAbortController` — đối tượng chứa `controller` đang theo dõi và callback `cleanup()` bất biến.
+
+```typescript
+const abortContext = lifecycle.createAbortContext([slot.signal, externalController.signal])
+
+try {
+  await runModelRequest({ abortSignal: abortContext.controller.signal })
+} finally {
+  abortContext.cleanup()
+}
+```
+
+## Ví dụ sử dụng
+
+```typescript
+import { AiChatLifecycle } from '@dxtmisha/ai'
+
+const lifecycle = new AiChatLifecycle('abort-previous')
+
+async function runTurn(
+  execute: (signal: AbortSignal) => Promise<void>,
+  externalSignal?: AbortSignal
+): Promise<void> {
+  const slot = await lifecycle.acquireSlot()
+
+  if (!slot.allowed) {
+    return
+  }
+
+  try {
+    const abortContext = lifecycle.createAbortContext([slot.signal, externalSignal])
+    lifecycle.setStatus('loading', (status) => {
+      console.log('Trạng thái đã thay đổi:', status)
+    })
+
+    try {
+      await execute(abortContext.controller.signal)
+    } finally {
+      abortContext.cleanup()
+      if (!lifecycle.isGenerating()) {
+        lifecycle.setStatus('idle')
+      }
+    }
+  } finally {
+    slot.release()
+  }
+}
+```
+
+## Kiểu dữ liệu
+
+### AiChatTurnSlot
+- `allowed: boolean` — Lượt có được phép tiếp tục theo chính sách đồng thời hiện hành hay không.
+- `signal?: AbortSignal` — Tín hiệu hủy tùy chọn theo phạm vi slot (được cung cấp ở chế độ `'abort-previous'`), sẽ bị hủy nếu một lượt mới hơn thay thế slot này trước khi bắt đầu thực thi.
+- `release: () => void` — Callback bất biến giải phóng slot đã lấy và đẩy hàng đợi tiến lên.
+
+### AiChatStatus
+- `'idle' | 'loading' | 'streaming' | 'error'` — Các trạng thái vòng đời của một phiên `AiChat`.
+
+### AiChatConcurrency
+- `'reject'` — Từ chối các lượt chồng chéo với `{ allowed: false }` khi đang có slot hoặc quá trình tạo phản hồi hoạt động (mặc định).
+- `'abort-previous'` — Hủy các lượt đang hoạt động và đang chờ, đồng thời cho phép lượt mới nhất thực thi ngay lập tức.
+- `'queue'` — Tuần tự hóa các lượt chồng chéo đúng theo thứ tự FIFO; gọi `abort()` sẽ hủy yêu cầu đang hoạt động trong khi các lượt đang chờ sẽ tiếp tục sau khi slot hiện tại được giải phóng.
+- `'allow'` — Cho phép các lượt chồng chéo chạy song song không giới hạn.
+
+### AiLinkedAbortController
+- `controller: AbortController` — Bộ điều khiển hủy được theo dõi, kích hoạt khi gọi `lifecycle.abort()` hoặc khi bất kỳ tín hiệu nguồn liên kết nào bị hủy.
+- `cleanup: () => void` — Callback bất biến gỡ bỏ các listener khỏi tín hiệu nguồn và xóa `controller` khỏi `activeControllers`.

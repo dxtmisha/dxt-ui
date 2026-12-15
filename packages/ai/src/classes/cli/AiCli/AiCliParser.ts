@@ -1,4 +1,5 @@
-import { ErrorCenter } from '@dxtmisha/functional-basic'
+import { ErrorCenter, hasKey, isObjectNotArray, isString, transformation } from '@dxtmisha/functional-basic'
+import { toAiUsage, toFiniteNumber } from '../../../functions/toAiUsage'
 import type {
   AiCliDescriptor,
   AiCliGenerateResult,
@@ -70,19 +71,7 @@ export abstract class AiCliParser {
    * @returns empty usage metrics / пустые метрики токенов
    */
   toEmptyUsage(): AiCliUsage {
-    return {
-      inputTokens: {
-        total: undefined,
-        noCache: undefined,
-        cacheRead: undefined,
-        cacheWrite: undefined
-      },
-      outputTokens: {
-        total: undefined,
-        text: undefined,
-        reasoning: undefined
-      }
-    }
+    return toAiUsage()
   }
 
   /**
@@ -99,13 +88,40 @@ export abstract class AiCliParser {
   ): AiCliGenerateResult
 
   /**
+   * Parses a single NDJSON line into a typed JSON object carrying a string discriminator field (default `'type'`).
+   * Returns `undefined` when the line is plain text or lacks a valid string discriminator.
+   *
+   * Парсит одну строку NDJSON в типизированный JSON-объект со строковым полем-дискриминатором (по умолчанию `'type'`).
+   * Возвращает `undefined`, если строка является обычным текстом или не содержит строкового дискриминатора.
+   * @param rawLine raw NDJSON line / сырая строка NDJSON
+   * @param discriminatorKey discriminator property name (defaults to `'type'`) / имя поля-дискриминатора (по умолчанию `'type'`)
+   * @returns parsed event object or undefined / распарсенный объект события или undefined
+   */
+  protected parseJsonEvent<TEvent>(
+    rawLine: string,
+    discriminatorKey: string = 'type'
+  ): TEvent | undefined {
+    const parsed = transformation<unknown>(rawLine)
+
+    if (
+      isObjectNotArray(parsed)
+      && hasKey(parsed, discriminatorKey)
+      && isString(parsed[discriminatorKey])
+    ) {
+      return parsed as TEvent
+    }
+
+    return undefined
+  }
+
+  /**
    * Reports a CLI status error via `ErrorCenter` and throws an `Error`.
    *
    * Регистрирует ошибку статуса CLI через `ErrorCenter` и выбрасывает `Error`.
    * @param message error message / сообщение об ошибке
-   * @param details raw payload details / сырые детали полезной нагрузки
+   * @param details optional raw payload details / опциональные сырые детали полезной нагрузки
    */
-  protected reportStatusError(message: string, details: unknown): never {
+  protected reportStatusError(message: string, details?: unknown): never {
     ErrorCenter.on({
       group: this.descriptor.providerId,
       code: 'status',
@@ -123,10 +139,100 @@ export abstract class AiCliParser {
    * @param value arbitrary value / произвольное значение
    * @returns finite number or undefined / конечное число или undefined
    */
-  protected toFiniteNumber(value: unknown): number | undefined {
-    return typeof value === 'number' && Number.isFinite(value)
-      ? value
-      : undefined
+  protected toFiniteNumber(value?: unknown): number | undefined {
+    return toFiniteNumber(value)
+  }
+
+  /**
+   * Aggregates an NDJSON `stdout` stream into a `LanguageModelV4GenerateResult` using `parseStreamLine()`.
+   * Uses `result.response` as fallback when no text deltas are emitted, and falls back to plain text when no recognized JSON events are present.
+   *
+   * Агрегирует NDJSON-поток `stdout` в `LanguageModelV4GenerateResult` с помощью `parseStreamLine()`.
+   * Использует `result.response` как запасной текст при отсутствии дельт и возвращает обычный текст при отсутствии распознанных JSON-событий.
+   * @param stdoutText captured stdout text / собранный текст stdout
+   * @param displayModelId model identifier reported in metadata / идентификатор модели для метаданных
+   * @returns generation result / результат генерации
+   */
+  protected toNdjsonGenerateResult(
+    stdoutText: string,
+    displayModelId: string
+  ): AiCliGenerateResult {
+    const trimmedOutput = stdoutText.trim()
+
+    if (trimmedOutput.length === 0) {
+      return this.toTextGenerateResult('', displayModelId)
+    }
+
+    const lines = trimmedOutput.split('\n')
+    const messages: string[] = []
+    let hasEvents = false
+    let sessionId: string | undefined
+    let finishStatus: string | undefined
+    let usage: AiCliUsage | undefined
+    let fallbackResponse: string | undefined
+    let errorMessage: string | undefined
+    let errorDetails: unknown
+
+    for (const line of lines) {
+      const trimmedLine = line.trim()
+
+      if (trimmedLine.length === 0) {
+        continue
+      }
+
+      const action = this.parseStreamLine(trimmedLine)
+
+      if (!action) {
+        continue
+      }
+
+      hasEvents = true
+
+      if (action.type === 'metadata') {
+        if (action.id.length > 0) {
+          sessionId = action.id
+        }
+      } else if (action.type === 'text-delta') {
+        if (action.delta.length > 0) {
+          messages.push(action.delta)
+        }
+      } else if (action.type === 'result') {
+        if (action.finishStatus !== undefined) {
+          finishStatus = action.finishStatus
+        }
+
+        if (action.usage !== undefined) {
+          usage = action.usage
+        }
+
+        if (isString(action.response) && action.response.length > 0) {
+          fallbackResponse = action.response
+        }
+
+        if (action.errorMessage) {
+          errorMessage = action.errorMessage
+          errorDetails = action.errorDetails
+        }
+      }
+    }
+
+    if (!hasEvents) {
+      return this.toTextGenerateResult(trimmedOutput, displayModelId)
+    }
+
+    const responseText = messages.length > 0
+      ? messages.join('\n\n')
+      : (fallbackResponse ?? '')
+
+    if (errorMessage && responseText.length === 0) {
+      this.reportStatusError(errorMessage, errorDetails)
+    }
+
+    return this.createGenerateResult(responseText, displayModelId, {
+      id: sessionId,
+      rawFinishReason: finishStatus,
+      usage
+    })
   }
 
   /**

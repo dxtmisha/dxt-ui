@@ -150,12 +150,6 @@ export type AiCallOptions = Omit<CallSettings, 'headers'>
   & Pick<Parameters<typeof generateText>[0], 'providerOptions'>
 
 /**
- * Custom retry predicate determining whether a failed generation attempt should be retried /
- * Пользовательский предикат, определяющий, следует ли повторять запрос после ошибки
- */
-export type AiShouldRetry = (error: unknown, attempt: number) => boolean
-
-/**
  * Aggregated cumulative token usage across multiple generation requests /
  * Накопленная суммарная статистика расхода токенов за несколько запросов генерации
  */
@@ -475,9 +469,6 @@ export type AiConfigOptions = {
 
   /** Optional request timeout in milliseconds / Опциональный таймаут запроса в миллисекундах */
   timeoutMs?: number
-
-  /** Optional custom predicate determining whether a failed attempt should be retried / Опциональный предикат, определяющий необходимость повторной попытки */
-  shouldRetry?: AiShouldRetry
 
   /** Logger toggle or custom handler (`true` by default, `false` to disable) / Переключатель логгера или пользовательский обработчик (`true` по умолчанию, `false` для отключения) */
   logger?: AiLoggerOption

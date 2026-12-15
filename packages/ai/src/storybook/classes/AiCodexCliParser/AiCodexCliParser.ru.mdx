@@ -1,0 +1,71 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiCodexCliParser - Парсер вывода OpenAI Codex CLI'/>
+
+# Класс AiCodexCliParser
+
+Класс `AiCodexCliParser` наследует `AiCliParser` и преобразует потоковые события NDJSON, возвращаемые OpenAI Codex CLI (`codex exec --json`), а также метрики токенов Codex в стандартизированные структуры Vercel AI SDK v4.
+
+## Ключевые особенности
+
+- **Нормализация потока NDJSON** — `parseStreamLine()` преобразует события `thread.started` (с непустым `thread_id`), `item.completed` (`agent_message`), `turn.completed`, `turn.failed` и верхнеуровневые `error` в действия `AiCliStreamAction`, возвращая `undefined` для обычного текста.
+- **Единый откат при непотоковой генерации** — `toGenerateResult()` агрегирует распознанные события NDJSON в `AiCliGenerateResult`, сохраняя обычный текст, JSON-массивы и сторонние JSON-объекты при отсутствии событий Codex.
+- **Нормализация статистики токенов** — `toUsage()` переводит `input_tokens`, `cached_input_tokens` и `output_tokens` в формат `AiCliUsage` (с ограничением `noCache` снизу нулём, сохранением `0` и фильтрацией неконечных чисел).
+- **Централизованная маршрутизация ошибок** — преобразует события `turn.failed` и `error` в итоговые ошибки и регистрирует пустые сбойные ответы в `ErrorCenter` (`group: 'codex-cli'`, `code: 'status'`).
+
+## Методы
+
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Формирует нормализованный объект `AiCliGenerateResult` (наследуется от `AiCliParser`).
+- `parseStreamEvent(rawLine: string): AiCodexCliStreamEvent | undefined` — Парсит строку NDJSON при наличии собственного строкового поля `type`, возвращая `undefined` для обычного текста или прочего JSON.
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Преобразует очищенную строку NDJSON в нормализованное действие `AiCliStreamAction` либо `undefined` для обычного текста.
+- `toEmptyUsage(): AiCliUsage` — Возвращает пустой нормализованный объект статистики токенов Vercel AI SDK v4 (наследуется от `AiCliParser`).
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Парсит сырой NDJSON `stdout` в `AiCliGenerateResult`, откатываясь к обычному тексту при отсутствии распознанных событий Codex.
+- `toUsage(usage?: Readonly<AiCodexCliUsage> | null): AiCliUsage` — Преобразует сырые счётчики токенов Codex CLI в нормализованный объект `AiCliUsage`.
+
+## Пример использования
+
+```typescript
+import { AiCodexCliParser } from '@dxtmisha/ai'
+
+const parser = new AiCodexCliParser()
+
+const stdout = [
+  JSON.stringify({ type: 'thread.started', thread_id: 'thread-42' }),
+  JSON.stringify({
+    type: 'item.completed',
+    item: { id: 'item_1', type: 'agent_message', text: 'Готово.' }
+  }),
+  JSON.stringify({
+    type: 'turn.completed',
+    usage: { input_tokens: 100, cached_input_tokens: 40, output_tokens: 30 }
+  })
+].join('\n')
+
+const result = parser.toGenerateResult(stdout, 'gpt-5-codex')
+
+const action = parser.parseStreamLine('{"type":"thread.started","thread_id":"thread-42"}')
+// { type: 'metadata', id: 'thread-42' }
+```
+
+## Типы
+
+### AiCodexCliUsage
+- `input_tokens?: number` — общее количество входных токенов.
+- `cached_input_tokens?: number` — количество кэшированных входных токенов.
+- `output_tokens?: number` — количество выходных токенов.
+
+### AiCodexCliItem
+- `id?: string` — уникальный идентификатор элемента.
+- `type?: string` — тип элемента (например, `'agent_message'`, `'reasoning'`, `'command_execution'`).
+- `text?: string` — текстовое содержимое для сообщений или рассуждений.
+
+### AiCodexCliTurnError
+- `message?: string` — человекочитаемое сообщение об ошибке внутри событий `turn.failed`.
+
+### AiCodexCliStreamEvent
+- `type?: string` — тип события (`'thread.started'`, `'turn.started'`, `'item.completed'`, `'turn.completed'`, `'turn.failed'`, `'error'`).
+- `thread_id?: string` — идентификатор треда в событиях `thread.started`.
+- `item?: AiCodexCliItem` — данные элемента в событиях `item.*`.
+- `usage?: AiCodexCliUsage` — метрики токенов в событиях `turn.completed`.
+- `error?: AiCodexCliTurnError` — данные ошибки в событиях `turn.failed`.
+- `message?: string` — сообщение об ошибке в верхнеуровневых событиях `error`.

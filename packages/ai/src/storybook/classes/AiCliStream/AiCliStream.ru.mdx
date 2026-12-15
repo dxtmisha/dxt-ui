@@ -4,14 +4,14 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс AiCliStream
 
-Класс `AiCliStream` выполняет потоковые запросы к CLI (`--output-format stream-json`), декодирует инкрементальные UTF-8 чанки `stdout` в строки NDJSON, преобразует события `AiCliStreamAction` в `ReadableStream<AiCliStreamPart>` стандарта Vercel AI SDK v4 и корректно завершает дочерние процессы при отмене или ошибке.
+Класс `AiCliStream` выполняет потоковые запросы к CLI (`--output-format stream-json`), декодирует инкрементальные UTF-8 чанки `stdout` и `stderr` в строки NDJSON, преобразует события `AiCliStreamAction` в `ReadableStream<AiCliStreamPart>` стандарта Vercel AI SDK v4 и корректно завершает дочерние процессы при отмене потребителем, прерывании, таймауте или ошибке парсера/процесса.
 
 ## Ключевые особенности
 
-- **Протокол потока Vercel AI SDK v4** — формирует упорядоченную последовательность `stream-start`, `response-metadata`, `text-start`, `text-delta`, `text-end` и `finish` (с `usage` и `finishReason`).
-- **Буферизация строк и многобайтового UTF-8** — использует потоковый `TextDecoder('utf-8')` и построчный буфер, исключая повреждение строк NDJSON на границах `Buffer`-чанков.
-- **Поддержка обычного текста и фолбэк-ответа** — обрабатывает нераспознанные не-JSON строки как текстовые фрагменты и использует `result.response`, если инкрементальных дельт не было.
-- **Очистка ресурсов без утечек** — как отмена потребителем (`reader.cancel()`), так и ошибки потока (`failStream`) освобождают таймеры/слушатели, останавливают активный дочерний процесс (`SIGTERM`) и подавляют поздние события `stderr`/`error`.
+- **Протокол потока Vercel AI SDK v4** — формирует упорядоченную последовательность `stream-start`, `response-metadata` (пропуская пустой `id`), `text-start`, `text-delta`, `text-end` и `finish` (с `usage` и `finishReason`).
+- **Буферизация строк и многобайтового UTF-8** — использует потоковые декодеры `TextDecoder('utf-8')` для `stdout` и `stderr` вместе с построчной буферизацией, исключая повреждение многобайтовых символов и строк NDJSON на границах `Buffer`-чанков.
+- **Устойчивость к обычному тексту, фолбэку и частичному выводу** — обрабатывает нераспознанные не-JSON строки как текстовые фрагменты, использует `result.response` при отсутствии инкрементальных дельт и сохраняет уже отправленный текст при ошибке в итоговом `result`.
+- **Изоляция сбоев и очистка ресурсов без утечек** — оборачивает вызовы `parser.parseStreamLine()` в перехват исключений, немедленно прерывает цикл разбора буфера при закрытии потока, идемпотентно освобождает таймеры/слушатели и ссылки на процесс, останавливает дочерний процесс (`SIGTERM`) и подавляет поздние события.
 
 ## Конструктор
 
@@ -33,7 +33,7 @@ new AiCliStream(
 ## Методы
 
 ### `execute`
-Выполняет потоковую генерацию через CLI `--output-format stream-json` и возвращает `ReadableStream<AiCliStreamPart>` в составе `AiCliStreamResult`.
+Выполняет потоковую генерацию через CLI `--output-format stream-json`, проверяет `abortSignal` до и после ленивой загрузки `spawn` и возвращает `ReadableStream<AiCliStreamPart>` в составе `AiCliStreamResult`.
 
 **Параметры:**
 - `resolvedModelId: string` — итоговый идентификатор модели для флага `--model`.
@@ -64,3 +64,27 @@ const { stream } = await streamer.execute('gemini-4-hydrogen', 'gemini-4-hydroge
   prompt: [{ role: 'user', content: [{ type: 'text', text: 'Потоково опиши архитектуру' }] }]
 })
 ```
+
+## Типы
+
+### AiCliStreamResult
+- `stream: ReadableStream<AiCliStreamPart>` — веб-поток, испускающий нормализованные события Vercel AI SDK v4.
+
+### AiCliStreamPart
+- Объединение типов событий потока `LanguageModel` Vercel AI SDK v4, возвращаемых методом `doStream()` (`stream-start`, `response-metadata`, `text-start`, `text-delta`, `text-end`, `finish` и сопутствующие события).
+
+### AiCliStreamState
+- `controller: ReadableStreamDefaultController<AiCliStreamPart>` — активный контроллер веб-потока.
+- `displayModelId: string` — идентификатор модели для событий `response-metadata`.
+- `textBlockId: string` — идентификатор текстового блока (`'text-0'`).
+- `lineBuffer: string` — буфер незавершённой строки NDJSON до переноса строки или закрытия процесса.
+- `stderrText: string` — накопленный UTF-8 вывод `stderr` для формирования ошибок ненулевого кода выхода.
+- `textStarted: boolean` — признак отправки `text-start`.
+- `hasEmittedText: boolean` — признак отправки хотя бы одного непустого текстового фрагмента.
+- `closed: boolean` — признак закрытия, отмены или завершения потока с ошибкой.
+- `stdoutDecoder?: TextDecoder` — потоковый декодер UTF-8 для чанков `stdout`.
+- `stderrDecoder?: TextDecoder` — потоковый декодер UTF-8 для чанков `stderr`.
+- `finishStatus?: string` — сырой статус завершения из события `result`.
+- `usage?: AiCliUsage` — нормализованные метрики токенов из события `result`.
+- `activeProcess?: ChildProcess` — ссылка на активный дочерний процесс (очищается при завершении).
+- `activeCleanup?: () => void` — функция очистки обработчиков отмены и таймеров таймаута (очищается при завершении).

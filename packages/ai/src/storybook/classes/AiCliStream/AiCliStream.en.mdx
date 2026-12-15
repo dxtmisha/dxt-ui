@@ -4,14 +4,14 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # AiCliStream Class
 
-The `AiCliStream` class executes streaming CLI requests (`--output-format stream-json`), decodes incremental UTF-8 `stdout` chunks into NDJSON lines, converts parsed `AiCliStreamAction` events into a Vercel AI SDK v4 `ReadableStream<AiCliStreamPart>`, and terminates child processes cleanly on consumer cancellation or failure.
+The `AiCliStream` class executes streaming CLI requests (`--output-format stream-json`), decodes incremental UTF-8 `stdout` and `stderr` chunks into NDJSON lines, converts parsed `AiCliStreamAction` events into a Vercel AI SDK v4 `ReadableStream<AiCliStreamPart>`, and terminates child processes cleanly on consumer cancellation, abort, timeout, or parser/process failure.
 
 ## Key Features
 
-- **Vercel AI SDK v4 Stream Protocol** — emits ordered `stream-start`, `response-metadata`, `text-start`, `text-delta`, `text-end`, and `finish` chunks (with `usage` and `finishReason`).
-- **Mid-Byte UTF-8 & Line Buffering** — uses stateful `TextDecoder('utf-8')` and line buffering so NDJSON lines split across binary `Buffer` chunks parse cleanly without corruption.
-- **Plain-Text & Fallback Response Support** — treats unrecognized non-JSON lines as plain text deltas and falls back to `result.response` when a provider emits no incremental deltas.
-- **Leak-Free Cancellation & Error Termination** — both consumer `reader.cancel()` and stream failures (`failStream`) clean up abort/timeout hooks, terminate the active child process (`SIGTERM`), and suppress late `stderr`/`error` events.
+- **Vercel AI SDK v4 Stream Protocol** — emits ordered `stream-start`, `response-metadata` (omitting empty `id` values), `text-start`, `text-delta`, `text-end`, and `finish` chunks (with `usage` and `finishReason`).
+- **Mid-Byte UTF-8 & Line Buffering** — uses stateful `TextDecoder('utf-8')` decoders for both `stdout` and `stderr` along with incremental line buffering, preventing corruption when multi-byte characters or NDJSON lines split across `Buffer` chunks.
+- **Plain-Text, Fallback & Partial-Text Resilience** — treats unrecognized non-JSON lines as plain text deltas, falls back to `result.response` when no incremental deltas arrived, and preserves already streamed text when a trailing `result` event reports an error.
+- **Fault-Isolated & Leak-Free Teardown** — wraps `parser.parseStreamLine()` calls in exception guards, stops iterating buffered lines immediately once closed, cleans up abort/timeout hooks idempotently, releases active process references, terminates child processes (`SIGTERM`), and suppresses late events.
 
 ## Constructor
 
@@ -33,7 +33,7 @@ new AiCliStream(
 ## Methods
 
 ### `execute`
-Runs a streaming generation call via CLI `--output-format stream-json` and returns a Web `ReadableStream<AiCliStreamPart>` wrapped in `AiCliStreamResult`.
+Runs a streaming generation call via CLI `--output-format stream-json`, checks `abortSignal` before and after lazily loading `spawn`, and returns a Web `ReadableStream<AiCliStreamPart>` wrapped in `AiCliStreamResult`.
 
 **Parameters:**
 - `resolvedModelId: string` — Resolved CLI model identifier passed to `--model`.
@@ -64,3 +64,27 @@ const { stream } = await streamer.execute('gemini-4-hydrogen', 'gemini-4-hydroge
   prompt: [{ role: 'user', content: [{ type: 'text', text: 'Stream an architectural summary' }] }]
 })
 ```
+
+## Types
+
+### AiCliStreamResult
+- `stream: ReadableStream<AiCliStreamPart>` — Web stream emitting normalized Vercel AI SDK v4 stream parts.
+
+### AiCliStreamPart
+- Union of Vercel AI SDK v4 `LanguageModel` stream chunk objects emitted by `doStream()` (`stream-start`, `response-metadata`, `text-start`, `text-delta`, `text-end`, `finish`, and related parts).
+
+### AiCliStreamState
+- `controller: ReadableStreamDefaultController<AiCliStreamPart>` — Active Web stream controller.
+- `displayModelId: string` — Model identifier reported in `response-metadata`.
+- `textBlockId: string` — Text block identifier (`'text-0'`).
+- `lineBuffer: string` — Buffered incomplete NDJSON line awaiting a newline or process close.
+- `stderrText: string` — Captured UTF-8 `stderr` text used for non-zero exit errors.
+- `textStarted: boolean` — Whether `text-start` has been emitted.
+- `hasEmittedText: boolean` — Whether at least one non-empty text delta has been emitted.
+- `closed: boolean` — Whether the stream has been closed, cancelled, or errored.
+- `stdoutDecoder?: TextDecoder` — Stateful UTF-8 decoder for incremental `stdout` chunks.
+- `stderrDecoder?: TextDecoder` — Stateful UTF-8 decoder for incremental `stderr` chunks.
+- `finishStatus?: string` — Raw finish status captured from a `result` event.
+- `usage?: AiCliUsage` — Normalized token usage metrics captured from a `result` event.
+- `activeProcess?: ChildProcess` — Active spawned child process reference (cleared on teardown).
+- `activeCleanup?: () => void` — Cleanup callback removing abort listeners and timeout timers (cleared on teardown).

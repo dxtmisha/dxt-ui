@@ -1,4 +1,5 @@
 import { ErrorCenter, resizeImage } from '@dxtmisha/functional-basic'
+import { parseAiDataUrl } from '../../functions/parseAiDataUrl'
 import type { AiConfig } from './AiConfig'
 import { AiFiles } from './AiFiles'
 import {
@@ -7,8 +8,8 @@ import {
   type AiImageItem
 } from '../../types/aiTypes'
 
-/** Regex matching base64 data URLs / Регулярное выражение для base64 data URL */
-const DATA_URL_REGEX = /^data:([^;,]+);base64,(.+)$/is
+/** Regex matching case-insensitive RFC 2397 `data:` URL scheme prefix / Регулярное выражение для регистронезависимой проверки префикса `data:` по RFC 2397 */
+const AI_DATA_URL_PREFIX_REGEX = /^data:/i
 
 /**
  * Manages accumulated AI image attachments (`add`, `get`, `reset`, `compress`)
@@ -43,11 +44,20 @@ export class AiImages extends AiFiles<AiImageItem> {
       return this
     }
 
+    const sourceItems = this.items
+    const snapshot = [...sourceItems]
     const options = this.config.getCompress()
-
-    this.items = await Promise.all(
-      this.items.map(image => this.compressItem(image, options))
+    const compressed = await Promise.all(
+      snapshot.map(image => this.compressItem(image, options))
     )
+
+    if (this.items === sourceItems) {
+      this.items = [
+        ...compressed,
+        ...sourceItems.slice(snapshot.length)
+      ]
+    }
+
     return this
   }
 
@@ -76,7 +86,7 @@ export class AiImages extends AiFiles<AiImageItem> {
       && options.maxSize > 0
       ? options.maxSize
       : AI_IMAGE_COMPRESS_MAX_SIZE
-    const targetMime = options.mime ?? image.mime
+    const targetMime = options.mime?.trim() || image.mime
     let resized: string | undefined
 
     try {
@@ -92,28 +102,30 @@ export class AiImages extends AiFiles<AiImageItem> {
       return image
     }
 
+    const trimmedResized = resized?.trim()
+
     if (
-      !resized
-      || resized === source
+      !trimmedResized
+      || trimmedResized === source
     ) {
       return image
     }
 
     const filename = image.filename ? { filename: image.filename } : {}
-    const match = DATA_URL_REGEX.exec(resized)
+    const parsedDataUrl = parseAiDataUrl(trimmedResized)
 
-    if (match) {
+    if (parsedDataUrl) {
       return {
         ...filename,
-        mime: match[1] ?? targetMime,
-        base64: match[2] ?? ''
+        mime: parsedDataUrl.mime || targetMime,
+        base64: parsedDataUrl.base64
       }
     }
 
     return {
       ...filename,
       mime: targetMime,
-      url: resized
+      url: trimmedResized
     }
   }
 
@@ -127,14 +139,20 @@ export class AiImages extends AiFiles<AiImageItem> {
   protected toSourceString(image: AiImageItem): string | undefined {
     const trimmedUrl = image.url?.trim()
 
-    if (trimmedUrl && trimmedUrl.length > 0) {
+    if (trimmedUrl) {
       return trimmedUrl
     }
 
-    if (image.base64 && image.base64.length > 0) {
-      return image.base64.startsWith('data:')
-        ? image.base64
-        : `data:${image.mime};base64,${image.base64}`
+    const trimmedBase64 = image.base64?.trim()
+
+    if (trimmedBase64) {
+      if (AI_DATA_URL_PREFIX_REGEX.test(trimmedBase64)) {
+        return trimmedBase64.startsWith('data:')
+          ? trimmedBase64
+          : `data:${trimmedBase64.slice(5)}`
+      }
+
+      return `data:${image.mime};base64,${trimmedBase64}`
     }
 
     return undefined

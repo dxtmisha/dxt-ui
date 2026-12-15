@@ -1,4 +1,4 @@
-import { isArray, isFunction, isObjectNotArray, isString, sleep } from '@dxtmisha/functional-basic'
+import { isArray, isFunction, isObjectNotArray, isString } from '@dxtmisha/functional-basic'
 import {
   generateText,
   streamText,
@@ -11,6 +11,7 @@ import {
   type TypedToolCall,
   type TypedToolResult
 } from 'ai'
+import { linkAbortSignals } from '../../functions/linkAbortSignals'
 import type { AiConfig } from './AiConfig'
 import type { AiLogger } from './AiLogger'
 import type { AiModel } from './AiModel'
@@ -22,35 +23,9 @@ import type {
   AiTotalUsage
 } from '../../types/aiTypes'
 
-/** Initial retry backoff delay in milliseconds / Начальная задержка повторной попытки в миллисекундах */
-const AI_RETRY_INITIAL_DELAY_MS = 1000
-
-/** Exponential backoff multiplier between retry attempts / Множитель экспоненциальной задержки между повторами */
-const AI_RETRY_BACKOFF_MULTIPLIER = 1.6
-
-/** Non-retryable HTTP client status codes / Неповторяемые HTTP-коды ошибок клиента */
-const AI_NON_RETRYABLE_STATUS_CODES = /* #__PURE__ */ new Set([400, 401, 403, 404, 405, 422])
-
-/** Non-retryable Vercel AI SDK error names / Имена неповторяемых ошибок Vercel AI SDK */
-const AI_NON_RETRYABLE_ERROR_NAMES = /* #__PURE__ */ new Set([
-  'AbortError',
-  'AI_InvalidArgumentError',
-  'AI_InvalidDataContentError',
-  'AI_InvalidMessageRoleError',
-  'AI_InvalidPromptError',
-  'AI_LoadAPIKeyError',
-  'AI_NoObjectGeneratedError',
-  'AI_NoOutputGeneratedError',
-  'AI_NoSuchModelError',
-  'AI_NoSuchProviderError',
-  'AI_TypeValidationError',
-  'AI_UnsupportedFunctionalityError',
-  'AI_UnsupportedModelVersionError'
-])
-
 /**
- * Combined execution abort signal context distinguishing caller cancellation from `timeoutMs` expiration /
- * Контекст объединённого сигнала отмены, различающий отмену вызывающим кодом и истечение `timeoutMs`
+ * Combined execution abort signal context for caller cancellation /
+ * Контекст объединённого сигнала отмены вызывающего кода
  */
 type AiExecutionSignalContext = {
   /** Combined abort signal passed to Vercel AI SDK / Объединённый сигнал отмены для Vercel AI SDK */
@@ -62,22 +37,19 @@ type AiExecutionSignalContext = {
   /** Returns the first caller signal that triggered cancellation, if any / Возвращает первый сработавший внешний сигнал отмены */
   getCallerAbortSignal: () => AbortSignal | undefined
 
-  /** Checks whether cancellation was triggered by `timeoutMs` / Проверяет, сработал ли таймаут `timeoutMs` */
-  isTimedOut: () => boolean
-
-  /** Clears internal timeout timers and detaches external signal listeners / Очищает таймер и снимает слушатели сигналов */
+  /** Detaches external signal listeners / Снимает слушатели сигналов */
   cleanup: () => void
 }
 
 /**
  * Executes text, structured-output, tool-calling, and streaming generation requests
  * against a resolved Vercel AI SDK `LanguageModel`.
- * Encapsulates model resolution, pre-request hooks (such as image compression), exponential backoff retries,
- * abort signal forwarding, token usage and finish-reason metadata collection, and diagnostic logging.
+ * Encapsulates model resolution, pre-request hooks (such as image compression), `maxRetries` forwarding,
+ * abort signal and timeout forwarding, token usage and finish-reason metadata collection, and diagnostic logging.
  *
  * Выполняет запросы текстовой, структурированной, инструментальной и потоковой генерации через `LanguageModel` Vercel AI SDK.
- * Инкапсулирует инициализацию модели, хуки перед запросом (например, сжатие изображений), повторные попытки
- * с экспоненциальной задержкой, проброс сигнала отмены, сбор метаданных (`usage`, `finishReason`) и логирование.
+ * Инкапсулирует инициализацию модели, хуки перед запросом (например, сжатие изображений), проброс `maxRetries`,
+ * сигнала отмены и таймаута, сбор метаданных (`usage`, `finishReason`) и логирование.
  */
 export class AiRunner {
   /** Snapshot of the most recent completed, failed, or aborted generation result / Снимок результата последнего завершённого, ошибочного или отменённого запроса */
@@ -172,12 +144,12 @@ export class AiRunner {
   }
 
   /**
-   * Executes non-streaming generation via Vercel AI SDK `generateText()` with exponential backoff retries,
-   * optional structured `output`, optional `tools`/`stopWhen`, request timeout, smart retry filtering,
+   * Executes non-streaming generation via Vercel AI SDK `generateText()` with `maxRetries` forwarding,
+   * optional structured `output`, optional `tools`/`stopWhen`, request timeout,
    * and full status/usage/error reporting.
    *
-   * Выполняет непотоковую генерацию через `generateText()` Vercel AI SDK с повторными попытками и экспоненциальной задержкой,
-   * опциональным структурированным `output`, инструментами `tools`/`stopWhen`, таймаутом запроса, умной фильтрацией повторов
+   * Выполняет непотоковую генерацию через `generateText()` Vercel AI SDK с пробросом `maxRetries`,
+   * опциональным структурированным `output`, инструментами `tools`/`stopWhen`, таймаутом запроса
    * и полным отчётом о статусе, токенах и ошибках.
    * @param createMessages callback constructing `ModelMessage[]` after `onBeforeRequest` runs / функция формирования `ModelMessage[]` после выполнения `onBeforeRequest`
    * @param options generation execution options / параметры выполнения генерации
@@ -187,100 +159,70 @@ export class AiRunner {
     createMessages: () => ModelMessage[],
     options: AiRunnerGenerateOptions<TOutput> = {}
   ): Promise<AiGenerateResult<TOutput>> {
-    const totalAttempts = 1 + this.config.getMaxRetries()
     const exitOnError = options.exitOnError ?? false
-    let delayMs = AI_RETRY_INITIAL_DELAY_MS
-    let isPrepared = false
-    let lastError: unknown
+    const executionSignal = this.createExecutionSignal(options.abortSignal)
 
-    for (let attempt = 1; attempt <= totalAttempts; attempt++) {
-      const executionSignal = this.createExecutionSignal(options.abortSignal)
-
-      try {
-        if (executionSignal.isCallerAborted()) {
-          return this.recordResult(this.createAbortedResult<TOutput>(executionSignal.getCallerAbortSignal()))
-        }
-
-        const model = await this.model.ensure()
-
-        if (executionSignal.isCallerAborted()) {
-          return this.recordResult(this.createAbortedResult<TOutput>(executionSignal.getCallerAbortSignal()))
-        }
-
-        if (executionSignal.isTimedOut()) {
-          throw executionSignal.signal?.reason ?? new Error('AI request timed out.')
-        }
-
-        if (!model) {
-          return this.recordResult({
-            status: 'no-model',
-            completed: false,
-            text: ''
-          })
-        }
-
-        if (!isPrepared && options.onBeforeRequest) {
-          await options.onBeforeRequest()
-          isPrepared = true
-
-          if (executionSignal.isCallerAborted()) {
-            return this.recordResult(this.createAbortedResult<TOutput>(executionSignal.getCallerAbortSignal()))
-          }
-
-          if (executionSignal.isTimedOut()) {
-            throw executionSignal.signal?.reason ?? new Error('AI request timed out.')
-          }
-        }
-
-        this.logger.log(`Generating${totalAttempts > 1 ? ` (attempt ${attempt}/${totalAttempts})` : ''}`)
-
-        const executed = await this.executeGenerateText<TOutput>(
-          model,
-          createMessages(),
-          {
-            ...options,
-            ...(executionSignal.signal ? { abortSignal: executionSignal.signal } : {})
-          }
-        )
-        this.logger.log(`End (length: ${executed.text.length})`)
-
-        return this.recordResult(executed)
-      } catch (error) {
-        if (executionSignal.isCallerAborted()) {
-          return this.recordResult(this.createAbortedResult<TOutput>(executionSignal.getCallerAbortSignal()))
-        }
-
-        const timedOut = executionSignal.isTimedOut()
-        const resolvedError = timedOut
-          ? (executionSignal.signal?.reason ?? error)
-          : error
-        lastError = resolvedError
-        this.logger.error(`Generation error (attempt ${attempt}/${totalAttempts}):`, resolvedError)
-
-        const retryable = this.isRetryableError(resolvedError, attempt, timedOut)
-
-        if (attempt < totalAttempts && retryable) {
-          executionSignal.cleanup()
-          this.logger.log(`Retrying in ${Math.round(delayMs)}ms...`)
-          await this.waitRetryDelay(delayMs, options.abortSignal)
-          delayMs = Math.round(delayMs * AI_RETRY_BACKOFF_MULTIPLIER)
-        } else if (exitOnError && typeof process !== 'undefined' && isFunction(process.exit)) {
-          process.exit(1)
-          break
-        } else {
-          break
-        }
-      } finally {
-        executionSignal.cleanup()
+    try {
+      if (executionSignal.isCallerAborted()) {
+        return this.recordResult(this.createAbortedResult<TOutput>(executionSignal.getCallerAbortSignal()))
       }
-    }
 
-    return this.recordResult({
-      status: 'error',
-      completed: false,
-      text: '',
-      ...(lastError !== undefined ? { error: lastError } : {})
-    })
+      const model = await this.model.ensure()
+
+      if (executionSignal.isCallerAborted()) {
+        return this.recordResult(this.createAbortedResult<TOutput>(executionSignal.getCallerAbortSignal()))
+      }
+
+      if (!model) {
+        return this.recordResult({
+          status: 'no-model',
+          completed: false,
+          text: ''
+        })
+      }
+
+      if (options.onBeforeRequest) {
+        await options.onBeforeRequest()
+
+        if (executionSignal.isCallerAborted()) {
+          return this.recordResult(this.createAbortedResult<TOutput>(executionSignal.getCallerAbortSignal()))
+        }
+      }
+
+      this.logger.log('Generating')
+
+      const executed = await this.executeGenerateText<TOutput>(
+        model,
+        createMessages(),
+        {
+          ...options,
+          ...(executionSignal.signal ? { abortSignal: executionSignal.signal } : {})
+        }
+      )
+      this.logger.log(`End (length: ${executed.text.length})`)
+
+      return this.recordResult(executed)
+    } catch (error) {
+      if (executionSignal.isCallerAborted()) {
+        return this.recordResult(this.createAbortedResult<TOutput>(executionSignal.getCallerAbortSignal()))
+      }
+
+      const failedResult = this.recordResult<TOutput>({
+        status: 'error',
+        completed: false,
+        text: '',
+        ...(error !== undefined ? { error } : {})
+      })
+      this.logger.error('Generation error:', error)
+
+      if (exitOnError && typeof process !== 'undefined' && isFunction(process.exit)) {
+        process.exit(1)
+      }
+
+      return failedResult
+    } finally {
+      executionSignal.cleanup()
+    }
   }
 
   /**
@@ -297,253 +239,7 @@ export class AiRunner {
     createMessages: () => ModelMessage[],
     options: AiRunnerStreamOptions = {}
   ): AsyncGenerator<AiStreamEvent> {
-    const executionSignal = this.createExecutionSignal(options.abortSignal)
-    let fullText = ''
-    let isRecorded = false
-
-    try {
-      if (executionSignal.isCallerAborted()) {
-        const aborted = this.recordResult(this.createAbortedResult(executionSignal.getCallerAbortSignal()))
-        isRecorded = true
-        yield { type: 'finish', result: aborted }
-        return
-      }
-
-      let model: LanguageModel | undefined
-
-      try {
-        model = await this.model.ensure()
-      } catch (error) {
-        if (executionSignal.isCallerAborted()) {
-          const aborted = this.recordResult(this.createAbortedResult(executionSignal.getCallerAbortSignal()))
-          isRecorded = true
-          yield { type: 'finish', result: aborted }
-          return
-        }
-
-        const resolvedError = executionSignal.isTimedOut()
-          ? (executionSignal.signal?.reason ?? error)
-          : error
-        this.logger.error('Stream generation error:', resolvedError)
-        options.onError?.(resolvedError)
-        const recorded = this.recordResult({
-          status: 'error',
-          completed: false,
-          text: '',
-          ...(resolvedError !== undefined ? { error: resolvedError } : {})
-        })
-        isRecorded = true
-        yield { type: 'error', error: resolvedError }
-        yield { type: 'finish', result: recorded }
-        return
-      }
-
-      if (executionSignal.isCallerAborted()) {
-        const aborted = this.recordResult(this.createAbortedResult(executionSignal.getCallerAbortSignal()))
-        isRecorded = true
-        yield { type: 'finish', result: aborted }
-        return
-      }
-
-      if (executionSignal.isTimedOut()) {
-        const timeoutError = executionSignal.signal?.reason ?? new Error('AI request timed out.')
-        this.logger.error('Stream generation error:', timeoutError)
-        options.onError?.(timeoutError)
-        const recorded = this.recordResult({
-          status: 'error',
-          completed: false,
-          text: '',
-          error: timeoutError
-        })
-        isRecorded = true
-        yield { type: 'error', error: timeoutError }
-        yield { type: 'finish', result: recorded }
-        return
-      }
-
-      if (!model) {
-        const noModel = this.recordResult({
-          status: 'no-model',
-          completed: false,
-          text: ''
-        })
-        isRecorded = true
-        yield { type: 'finish', result: noModel }
-        return
-      }
-
-      let streamError: unknown
-      let hasStreamError = false
-      let errorNotified = false
-      let errorEventYielded = false
-
-      try {
-        if (options.onBeforeRequest) {
-          await options.onBeforeRequest()
-
-          if (executionSignal.isCallerAborted()) {
-            const aborted = this.recordResult(this.createAbortedResult(executionSignal.getCallerAbortSignal()))
-            isRecorded = true
-            yield { type: 'finish', result: aborted }
-            return
-          }
-
-          if (executionSignal.isTimedOut()) {
-            throw executionSignal.signal?.reason ?? new Error('AI request timed out.')
-          }
-        }
-
-        const headers = this.config.getHeaders()
-        const system = options.system
-        const abortSignal = executionSignal.signal
-        const toolParams = options.tools
-
-        options.onStart?.()
-
-        const result = streamText({
-          maxRetries: this.config.getMaxRetries(),
-          ...(this.config.getOptions()),
-          ...(toolParams ?? {}),
-          ...(headers ? { headers } : {}),
-          ...(abortSignal ? { abortSignal } : {}),
-          model,
-          ...(system ? { system } : {}),
-          messages: createMessages(),
-          onError: ({ error }) => {
-            hasStreamError = true
-            streamError = error
-            if (!errorNotified) {
-              errorNotified = true
-              this.logger.error('Stream generation error:', error)
-              options.onError?.(error)
-            }
-          }
-        })
-
-        if (isObjectNotArray(result) && 'fullStream' in result && result.fullStream) {
-          for await (const part of result.fullStream as AsyncIterable<Record<string, unknown>>) {
-            const event = this.toStreamEvent(part)
-
-            if (!event) {
-              continue
-            }
-
-            if (event.type === 'text') {
-              fullText += event.text
-            } else if (event.type === 'error') {
-              hasStreamError = true
-              streamError = event.error
-              errorEventYielded = true
-
-              if (!errorNotified) {
-                errorNotified = true
-                this.logger.error('Stream generation error:', event.error)
-                options.onError?.(event.error)
-              }
-            }
-
-            yield event
-          }
-        } else {
-          for await (const chunk of result.textStream) {
-            if (chunk) {
-              fullText += chunk
-              yield { type: 'text', text: chunk }
-            }
-          }
-        }
-
-        let finalResult: AiGenerateResult<undefined>
-
-        if (executionSignal.isCallerAborted()) {
-          finalResult = this.recordResult(
-            this.createAbortedResult(executionSignal.getCallerAbortSignal(), fullText)
-          )
-        } else if (executionSignal.isTimedOut()) {
-          const timeoutError = executionSignal.signal?.reason ?? new Error('AI request timed out.')
-          if (!errorNotified) {
-            errorNotified = true
-            this.logger.error('Stream generation error:', timeoutError)
-            options.onError?.(timeoutError)
-          }
-          if (!errorEventYielded) {
-            errorEventYielded = true
-            yield { type: 'error', error: timeoutError }
-          }
-          finalResult = this.recordResult({
-            status: 'error',
-            completed: false,
-            text: fullText,
-            error: timeoutError
-          })
-        } else if (hasStreamError) {
-          finalResult = this.recordResult({
-            status: 'error',
-            completed: false,
-            text: fullText,
-            ...(streamError !== undefined ? { error: streamError } : {})
-          })
-        } else {
-          const metadata = await this.collectStreamMetadata(result)
-          finalResult = this.recordResult({
-            status: 'success',
-            completed: true,
-            text: fullText,
-            ...metadata
-          })
-        }
-
-        isRecorded = true
-        yield { type: 'finish', result: finalResult }
-      } catch (error) {
-        if (executionSignal.isCallerAborted()) {
-          const finalResult = this.recordResult(
-            this.createAbortedResult(executionSignal.getCallerAbortSignal(), fullText)
-          )
-          isRecorded = true
-          yield { type: 'finish', result: finalResult }
-          return
-        }
-
-        const resolvedError = executionSignal.isTimedOut()
-          ? (executionSignal.signal?.reason ?? error)
-          : error
-
-        if (!errorNotified) {
-          errorNotified = true
-          this.logger.error('Stream generation error:', resolvedError)
-          options.onError?.(resolvedError)
-        }
-
-        const finalResult = this.recordResult({
-          status: 'error',
-          completed: false,
-          text: fullText,
-          ...(resolvedError !== undefined ? { error: resolvedError } : {})
-        })
-        isRecorded = true
-
-        if (!errorEventYielded) {
-          yield { type: 'error', error: resolvedError }
-        }
-
-        yield { type: 'finish', result: finalResult }
-      }
-    } finally {
-      if (!isRecorded) {
-        this.recordResult(
-          executionSignal.isCallerAborted()
-            ? this.createAbortedResult(executionSignal.getCallerAbortSignal(), fullText)
-            : {
-                status: 'aborted',
-                completed: false,
-                text: fullText
-              }
-        )
-      }
-
-      executionSignal.cleanup()
-    }
+    yield* this.executeStream(createMessages, options, true)
   }
 
   /**
@@ -560,256 +256,11 @@ export class AiRunner {
     createMessages: () => ModelMessage[],
     options: AiRunnerStreamOptions = {}
   ): AsyncGenerator<string> {
-    const executionSignal = this.createExecutionSignal(options.abortSignal)
-    let fullText = ''
-    let isRecorded = false
-
-    try {
-      if (executionSignal.isCallerAborted()) {
-        this.recordResult(this.createAbortedResult(executionSignal.getCallerAbortSignal()))
-        isRecorded = true
-        return
-      }
-
-      let model: LanguageModel | undefined
-
-      try {
-        model = await this.model.ensure()
-      } catch (error) {
-        if (executionSignal.isCallerAborted()) {
-          this.recordResult(this.createAbortedResult(executionSignal.getCallerAbortSignal()))
-          isRecorded = true
-          return
-        }
-
-        const resolvedError = executionSignal.isTimedOut()
-          ? (executionSignal.signal?.reason ?? error)
-          : error
-        this.logger.error('Stream generation error:', resolvedError)
-        options.onError?.(resolvedError)
-        this.recordResult({
-          status: 'error',
-          completed: false,
-          text: '',
-          ...(resolvedError !== undefined ? { error: resolvedError } : {})
-        })
-        isRecorded = true
-        return
-      }
-
-      if (executionSignal.isCallerAborted()) {
-        this.recordResult(this.createAbortedResult(executionSignal.getCallerAbortSignal()))
-        isRecorded = true
-        return
-      }
-
-      if (executionSignal.isTimedOut()) {
-        const timeoutError = executionSignal.signal?.reason ?? new Error('AI request timed out.')
-        this.logger.error('Stream generation error:', timeoutError)
-        options.onError?.(timeoutError)
-        this.recordResult({
-          status: 'error',
-          completed: false,
-          text: '',
-          error: timeoutError
-        })
-        isRecorded = true
-        return
-      }
-
-      if (!model) {
-        this.recordResult({
-          status: 'no-model',
-          completed: false,
-          text: ''
-        })
-        isRecorded = true
-        return
-      }
-
-      let streamError: unknown
-      let hasStreamError = false
-      let errorNotified = false
-
-      try {
-        if (options.onBeforeRequest) {
-          await options.onBeforeRequest()
-
-          if (executionSignal.isCallerAborted()) {
-            this.recordResult(this.createAbortedResult(executionSignal.getCallerAbortSignal()))
-            isRecorded = true
-            return
-          }
-
-          if (executionSignal.isTimedOut()) {
-            throw executionSignal.signal?.reason ?? new Error('AI request timed out.')
-          }
-        }
-
-        const headers = this.config.getHeaders()
-        const system = options.system
-        const abortSignal = executionSignal.signal
-        const toolParams = options.tools
-
-        options.onStart?.()
-
-        const result = streamText({
-          maxRetries: this.config.getMaxRetries(),
-          ...(this.config.getOptions()),
-          ...(toolParams ?? {}),
-          ...(headers ? { headers } : {}),
-          ...(abortSignal ? { abortSignal } : {}),
-          model,
-          ...(system ? { system } : {}),
-          messages: createMessages(),
-          onError: ({ error }) => {
-            hasStreamError = true
-            streamError = error
-            if (!errorNotified) {
-              errorNotified = true
-              this.logger.error('Stream generation error:', error)
-              options.onError?.(error)
-            }
-          }
-        })
-
-        for await (const chunk of result.textStream) {
-          if (chunk) {
-            fullText += chunk
-            yield chunk
-          }
-        }
-
-        if (executionSignal.isCallerAborted()) {
-          this.recordResult(
-            this.createAbortedResult(executionSignal.getCallerAbortSignal(), fullText)
-          )
-        } else if (executionSignal.isTimedOut()) {
-          const timeoutError = executionSignal.signal?.reason ?? new Error('AI request timed out.')
-          if (!errorNotified) {
-            errorNotified = true
-            this.logger.error('Stream generation error:', timeoutError)
-            options.onError?.(timeoutError)
-          }
-          this.recordResult({
-            status: 'error',
-            completed: false,
-            text: fullText,
-            error: timeoutError
-          })
-        } else if (hasStreamError) {
-          this.recordResult({
-            status: 'error',
-            completed: false,
-            text: fullText,
-            ...(streamError !== undefined ? { error: streamError } : {})
-          })
-        } else {
-          const metadata = await this.collectStreamMetadata(result)
-          this.recordResult({
-            status: 'success',
-            completed: true,
-            text: fullText,
-            ...metadata
-          })
-        }
-
-        isRecorded = true
-      } catch (error) {
-        if (executionSignal.isCallerAborted()) {
-          this.recordResult(
-            this.createAbortedResult(executionSignal.getCallerAbortSignal(), fullText)
-          )
-          isRecorded = true
-          return
-        }
-
-        const resolvedError = executionSignal.isTimedOut()
-          ? (executionSignal.signal?.reason ?? error)
-          : error
-
-        if (!errorNotified) {
-          errorNotified = true
-          this.logger.error('Stream generation error:', resolvedError)
-          options.onError?.(resolvedError)
-        }
-
-        this.recordResult({
-          status: 'error',
-          completed: false,
-          text: fullText,
-          ...(resolvedError !== undefined ? { error: resolvedError } : {})
-        })
-        isRecorded = true
-      }
-    } finally {
-      if (!isRecorded) {
-        this.recordResult(
-          executionSignal.isCallerAborted()
-            ? this.createAbortedResult(executionSignal.getCallerAbortSignal(), fullText)
-            : {
-                status: 'aborted',
-                completed: false,
-                text: fullText
-              }
-        )
-      }
-
-      executionSignal.cleanup()
-    }
-  }
-
-  /**
-   * Determines whether an error from a failed attempt should be retried.
-   * Uses `config.getShouldRetry()` when provided, treats `timeoutMs` expirations as retryable by default,
-   * and skips non-retryable client errors (HTTP 400/401/403/404/405/422, `isRetryable === false`, schema/prompt validation errors).
-   *
-   * Определяет, следует ли повторять попытку после ошибки.
-   * Использует `config.getShouldRetry()`, если задан, по умолчанию повторяет запросы при истечении `timeoutMs`,
-   * и пропускает неповторяемые ошибки клиента (HTTP 400/401/403/404/405/422, `isRetryable === false`, ошибки валидации схемы/prompt).
-   * @param error caught error value / перехваченная ошибка
-   * @param attempt 1-based failed attempt index / номер неудачной попытки (с 1)
-   * @param isTimedOut whether the attempt failed due to `timeoutMs` / завершилась ли попытка по таймауту `timeoutMs`
-   * @returns true if attempt should be retried / true, если попытку следует повторить
-   */
-  protected isRetryableError(
-    error: unknown,
-    attempt: number,
-    isTimedOut: boolean = false
-  ): boolean {
-    const customPredicate = this.config.getShouldRetry()
-
-    if (customPredicate) {
-      return customPredicate(error, attempt)
-    }
-
-    if (isTimedOut) {
-      return true
-    }
-
-    if (isObjectNotArray(error)) {
-      if ('isRetryable' in error && typeof error.isRetryable === 'boolean') {
-        return error.isRetryable
-      }
-
-      if ('name' in error && isString(error.name) && AI_NON_RETRYABLE_ERROR_NAMES.has(error.name)) {
-        return false
-      }
-
-      const statusCode = this.extractStatusCode(error)
-
-      if (statusCode !== undefined) {
-        if (AI_NON_RETRYABLE_STATUS_CODES.has(statusCode)) {
-          return false
-        }
-
-        if (statusCode === 408 || statusCode === 409 || statusCode === 429 || statusCode >= 500) {
-          return true
-        }
+    for await (const event of this.executeStream(createMessages, options, false)) {
+      if (event.type === 'text') {
+        yield event.text
       }
     }
-
-    return true
   }
 
   /**
@@ -853,39 +304,62 @@ export class AiRunner {
       return {}
     }
 
+    const [
+      finishReasonSettled,
+      usageSettled,
+      toolCallsSettled,
+      toolResultsSettled,
+      responseMessagesSettled
+    ] = await Promise.allSettled([
+      'finishReason' in result && result.finishReason !== undefined
+        ? Promise.resolve(result.finishReason as PromiseLike<FinishReason>)
+        : Promise.resolve(undefined),
+      'usage' in result && result.usage !== undefined
+        ? Promise.resolve(result.usage as PromiseLike<LanguageModelUsage>)
+        : Promise.resolve(undefined),
+      'toolCalls' in result && result.toolCalls !== undefined
+        ? Promise.resolve(result.toolCalls as PromiseLike<Array<TypedToolCall<ToolSet>>>)
+        : Promise.resolve(undefined),
+      'toolResults' in result && result.toolResults !== undefined
+        ? Promise.resolve(result.toolResults as PromiseLike<Array<TypedToolResult<ToolSet>>>)
+        : Promise.resolve(undefined),
+      'responseMessages' in result && result.responseMessages !== undefined
+        ? Promise.resolve(result.responseMessages as PromiseLike<ModelMessage[]>)
+        : Promise.resolve(undefined)
+    ])
+
     const metadata: Partial<AiGenerateResult<undefined>> = {}
 
-    try {
-      if ('finishReason' in result && result.finishReason !== undefined) {
-        metadata.finishReason = await (result.finishReason as PromiseLike<FinishReason>)
-      }
+    if (finishReasonSettled.status === 'fulfilled' && finishReasonSettled.value !== undefined) {
+      metadata.finishReason = finishReasonSettled.value
+    }
 
-      if ('usage' in result && result.usage !== undefined) {
-        metadata.usage = await (result.usage as PromiseLike<LanguageModelUsage>)
-      }
+    if (usageSettled.status === 'fulfilled' && usageSettled.value !== undefined) {
+      metadata.usage = usageSettled.value
+    }
 
-      if ('toolCalls' in result && result.toolCalls !== undefined) {
-        const toolCalls = await (result.toolCalls as PromiseLike<Array<TypedToolCall<ToolSet>>>)
-        if (isArray(toolCalls) && toolCalls.length > 0) {
-          metadata.toolCalls = [...toolCalls]
-        }
-      }
+    if (
+      toolCallsSettled.status === 'fulfilled'
+      && isArray(toolCallsSettled.value)
+      && toolCallsSettled.value.length > 0
+    ) {
+      metadata.toolCalls = [...toolCallsSettled.value]
+    }
 
-      if ('toolResults' in result && result.toolResults !== undefined) {
-        const toolResults = await (result.toolResults as PromiseLike<Array<TypedToolResult<ToolSet>>>)
-        if (isArray(toolResults) && toolResults.length > 0) {
-          metadata.toolResults = [...toolResults]
-        }
-      }
+    if (
+      toolResultsSettled.status === 'fulfilled'
+      && isArray(toolResultsSettled.value)
+      && toolResultsSettled.value.length > 0
+    ) {
+      metadata.toolResults = [...toolResultsSettled.value]
+    }
 
-      if ('responseMessages' in result && result.responseMessages !== undefined) {
-        const responseMessages = await (result.responseMessages as PromiseLike<ModelMessage[]>)
-        if (isArray(responseMessages) && responseMessages.length > 0) {
-          metadata.responseMessages = [...responseMessages]
-        }
-      }
-    } catch {
-      // Metadata promises may reject if the stream implementation omits them or closes abruptly
+    if (
+      responseMessagesSettled.status === 'fulfilled'
+      && isArray(responseMessagesSettled.value)
+      && responseMessagesSettled.value.length > 0
+    ) {
+      metadata.responseMessages = [...responseMessagesSettled.value]
     }
 
     return metadata
@@ -912,9 +386,9 @@ export class AiRunner {
   }
 
   /**
-   * Builds an execution `AbortSignal` combining optional external and configured `options.abortSignal`s with `timeoutMs`.
+   * Builds an execution `AbortSignal` combining optional external and configured `options.abortSignal`s.
    *
-   * Формирует `AbortSignal` выполнения, объединяя внешний и конфигурационный сигналы отмены с `timeoutMs`.
+   * Формирует `AbortSignal` выполнения, объединяя внешний и конфигурационный сигналы отмены.
    * @param externalSignal optional external abort signal / опциональный внешний сигнал отмены
    * @returns combined execution signal context / контекст объединённого сигнала выполнения
    */
@@ -932,68 +406,63 @@ export class AiRunner {
 
     const getCallerAbortSignal = (): AbortSignal | undefined => callerSignals.find(signal => signal.aborted)
     const isCallerAborted = (): boolean => getCallerAbortSignal() !== undefined
-    const timeoutMs = this.config.getTimeoutMs()
 
-    if (!timeoutMs && callerSignals.length <= 1) {
+    if (callerSignals.length <= 1) {
       return {
         ...(callerSignals[0] ? { signal: callerSignals[0] } : {}),
         isCallerAborted,
         getCallerAbortSignal,
-        isTimedOut: () => false,
         cleanup: () => {}
       }
     }
 
-    const controller = new AbortController()
-    let timedOut = false
-    const listeners: Array<{ signal: AbortSignal, handler: () => void }> = []
-
-    for (const signal of callerSignals) {
-      if (signal.aborted) {
-        controller.abort(signal.reason)
-        break
-      }
-
-      const handler = (): void => {
-        if (!controller.signal.aborted) {
-          controller.abort(signal.reason)
-        }
-      }
-
-      signal.addEventListener('abort', handler, { once: true })
-      listeners.push({ signal, handler })
-    }
-
-    const timer = controller.signal.aborted || !timeoutMs
-      ? undefined
-      : setTimeout(() => {
-          timedOut = true
-          if (!controller.signal.aborted) {
-            controller.abort(new Error(`AI request timed out after ${timeoutMs}ms.`))
-          }
-        }, timeoutMs)
+    const linked = linkAbortSignals(callerSignals)
 
     return {
-      signal: controller.signal,
+      signal: linked.controller.signal,
       isCallerAborted,
       getCallerAbortSignal,
-      isTimedOut: () => timedOut,
-      cleanup: () => {
-        if (timer !== undefined) {
-          clearTimeout(timer)
-        }
-        for (const { signal, handler } of listeners) {
-          signal.removeEventListener('abort', handler)
-        }
-      }
+      cleanup: linked.cleanup
     }
   }
 
   /**
-   * Invokes Vercel AI SDK `generateText()` for a single attempt and extracts text, structured output, usage,
+   * Builds shared Vercel AI SDK request options (`maxRetries`, headers, timeout, abort signal, tools, system prompt).
+   *
+   * Формирует общие параметры запроса Vercel AI SDK (`maxRetries`, заголовки, таймаут, сигнал отмены, инструменты, системный prompt).
+   * @param model active language model / активная языковая модель
+   * @param messages message array to send / массив сообщений для отправки
+   * @param options shared request options / общие параметры запроса
+   * @returns normalized request payload for `generateText()` / `streamText()` / нормализованный объект параметров запроса
+   */
+  protected createRequestParams(
+    model: LanguageModel,
+    messages: ModelMessage[],
+    options: Pick<AiRunnerStreamOptions, 'system' | 'tools' | 'abortSignal'>
+  ): Parameters<typeof generateText>[0] {
+    const configOptions = this.config.getOptions()
+    const maxRetries = configOptions.maxRetries ?? this.config.getMaxRetries()
+    const headers = this.config.getHeaders()
+    const timeoutMs = this.config.getTimeoutMs()
+
+    return {
+      ...configOptions,
+      maxRetries,
+      ...(options.tools ?? {}),
+      ...(headers ? { headers } : {}),
+      ...(options.abortSignal ? { abortSignal: options.abortSignal } : {}),
+      ...(timeoutMs !== undefined ? { timeout: timeoutMs } : {}),
+      model,
+      ...(options.system ? { system: options.system } : {}),
+      messages
+    }
+  }
+
+  /**
+   * Invokes Vercel AI SDK `generateText()` and extracts text, structured output, usage,
    * finish reason, and tool execution details.
    *
-   * Вызывает `generateText()` Vercel AI SDK для одной попытки и извлекает текст, структурированный вывод,
+   * Вызывает `generateText()` Vercel AI SDK и извлекает текст, структурированный вывод,
    * расход токенов, причину завершения и детали вызова инструментов.
    * @param model active language model / активная языковая модель
    * @param messages message array to send / массив сообщений для отправки
@@ -1005,22 +474,11 @@ export class AiRunner {
     messages: ModelMessage[],
     options: AiRunnerGenerateOptions<TOutput>
   ): Promise<AiGenerateResult<TOutput>> {
-    const headers = this.config.getHeaders()
-    const system = options.system
-    const abortSignal = options.abortSignal
-    const toolParams = options.tools
     const output = options.output
 
     const result = await generateText({
-      ...(this.config.getOptions()),
-      ...(toolParams ?? {}),
-      ...(output ? { output } : {}),
-      maxRetries: 0,
-      ...(headers ? { headers } : {}),
-      ...(abortSignal ? { abortSignal } : {}),
-      model,
-      ...(system ? { system } : {}),
-      messages
+      ...this.createRequestParams(model, messages, options),
+      ...(output ? { output } : {})
     })
 
     const text = result.text ?? ''
@@ -1048,26 +506,227 @@ export class AiRunner {
   }
 
   /**
-   * Extracts an HTTP status code from an error object (`statusCode`, `status`, or nested `cause`).
+   * Executes unified streaming lifecycle via Vercel AI SDK `streamText()` for both `generateFullStream()` and `generateStream()`.
    *
-   * Извлекает HTTP-код статуса из объекта ошибки (`statusCode`, `status` или вложенного `cause`).
-   * @param error error object / объект ошибки
-   * @returns HTTP status code or undefined / HTTP-код статуса или undefined
+   * Выполняет единый жизненный цикл потоковой генерации через `streamText()` Vercel AI SDK для `generateFullStream()` и `generateStream()`.
+   * @param createMessages callback constructing `ModelMessage[]` after `onBeforeRequest` runs / функция формирования `ModelMessage[]` после `onBeforeRequest`
+   * @param options stream execution options / параметры выполнения потока
+   * @param preferFullStream whether to consume `result.stream` / `result.fullStream` when available / использовать ли `result.stream` / `result.fullStream` при наличии
+   * @returns async generator yielding typed stream events / асинхронный генератор типизированных событий потока
    */
-  protected extractStatusCode(error: Record<string, unknown>): number | undefined {
-    if ('statusCode' in error && typeof error.statusCode === 'number') {
-      return error.statusCode
-    }
+  protected async* executeStream(
+    createMessages: () => ModelMessage[],
+    options: AiRunnerStreamOptions,
+    preferFullStream: boolean
+  ): AsyncGenerator<AiStreamEvent> {
+    const executionSignal = this.createExecutionSignal(options.abortSignal)
+    let fullText = ''
+    let isRecorded = false
 
-    if ('status' in error && typeof error.status === 'number') {
-      return error.status
-    }
+    try {
+      if (executionSignal.isCallerAborted()) {
+        const aborted = this.recordResult(this.createAbortedResult(executionSignal.getCallerAbortSignal()))
+        isRecorded = true
+        yield { type: 'finish', result: aborted }
+        return
+      }
 
-    if ('cause' in error && isObjectNotArray(error.cause)) {
-      return this.extractStatusCode(error.cause)
-    }
+      let model: LanguageModel | undefined
 
-    return undefined
+      try {
+        model = await this.model.ensure()
+      } catch (error) {
+        if (executionSignal.isCallerAborted()) {
+          const aborted = this.recordResult(this.createAbortedResult(executionSignal.getCallerAbortSignal()))
+          isRecorded = true
+          yield { type: 'finish', result: aborted }
+          return
+        }
+
+        this.logger.error('Stream generation error:', error)
+        options.onError?.(error)
+        const recorded = this.recordResult({
+          status: 'error',
+          completed: false,
+          text: '',
+          ...(error !== undefined ? { error } : {})
+        })
+        isRecorded = true
+        yield { type: 'error', error }
+        yield { type: 'finish', result: recorded }
+        return
+      }
+
+      if (executionSignal.isCallerAborted()) {
+        const aborted = this.recordResult(this.createAbortedResult(executionSignal.getCallerAbortSignal()))
+        isRecorded = true
+        yield { type: 'finish', result: aborted }
+        return
+      }
+
+      if (!model) {
+        const noModel = this.recordResult({
+          status: 'no-model',
+          completed: false,
+          text: ''
+        })
+        isRecorded = true
+        yield { type: 'finish', result: noModel }
+        return
+      }
+
+      let streamError: unknown
+      let hasStreamError = false
+      let errorNotified = false
+      let errorEventYielded = false
+
+      const notifyError = (error: unknown): void => {
+        if (!errorNotified) {
+          errorNotified = true
+          this.logger.error('Stream generation error:', error)
+          options.onError?.(error)
+        }
+      }
+
+      try {
+        if (options.onBeforeRequest) {
+          await options.onBeforeRequest()
+
+          if (executionSignal.isCallerAborted()) {
+            const aborted = this.recordResult(this.createAbortedResult(executionSignal.getCallerAbortSignal()))
+            isRecorded = true
+            yield { type: 'finish', result: aborted }
+            return
+          }
+        }
+
+        options.onStart?.()
+
+        const result = streamText({
+          ...this.createRequestParams(model, createMessages(), {
+            ...options,
+            abortSignal: executionSignal.signal
+          }),
+          onError: ({ error }) => {
+            if (executionSignal.isCallerAborted()) {
+              return
+            }
+
+            hasStreamError = true
+            streamError = error
+            notifyError(error)
+          }
+        })
+
+        const eventStream = preferFullStream && isObjectNotArray(result)
+          ? (('stream' in result && result.stream) || ('fullStream' in result && result.fullStream))
+          : undefined
+
+        if (eventStream) {
+          for await (const part of eventStream as AsyncIterable<Record<string, unknown>>) {
+            const event = this.toStreamEvent(part)
+
+            if (!event) {
+              continue
+            }
+
+            if (event.type === 'text') {
+              fullText += event.text
+            } else if (event.type === 'error') {
+              if (executionSignal.isCallerAborted()) {
+                continue
+              }
+
+              hasStreamError = true
+              streamError = event.error
+              errorEventYielded = true
+              notifyError(event.error)
+            }
+
+            yield event
+          }
+        } else {
+          for await (const chunk of result.textStream) {
+            if (chunk) {
+              fullText += chunk
+              yield { type: 'text', text: chunk }
+            }
+          }
+        }
+
+        let finalResult: AiGenerateResult<undefined>
+
+        if (executionSignal.isCallerAborted()) {
+          finalResult = this.recordResult(
+            this.createAbortedResult(executionSignal.getCallerAbortSignal(), fullText)
+          )
+          isRecorded = true
+        } else if (hasStreamError) {
+          finalResult = this.recordResult({
+            status: 'error',
+            completed: false,
+            text: fullText,
+            ...(streamError !== undefined ? { error: streamError } : {})
+          })
+          isRecorded = true
+
+          if (!errorEventYielded) {
+            errorEventYielded = true
+            yield { type: 'error', error: streamError }
+          }
+        } else {
+          const metadata = await this.collectStreamMetadata(result)
+          finalResult = this.recordResult({
+            status: 'success',
+            completed: true,
+            text: fullText,
+            ...metadata
+          })
+          isRecorded = true
+        }
+
+        yield { type: 'finish', result: finalResult }
+      } catch (error) {
+        if (executionSignal.isCallerAborted()) {
+          const finalResult = this.recordResult(
+            this.createAbortedResult(executionSignal.getCallerAbortSignal(), fullText)
+          )
+          isRecorded = true
+          yield { type: 'finish', result: finalResult }
+          return
+        }
+
+        notifyError(error)
+
+        const finalResult = this.recordResult({
+          status: 'error',
+          completed: false,
+          text: fullText,
+          ...(error !== undefined ? { error } : {})
+        })
+        isRecorded = true
+
+        if (!errorEventYielded) {
+          yield { type: 'error', error }
+        }
+
+        yield { type: 'finish', result: finalResult }
+      }
+    } finally {
+      if (!isRecorded) {
+        this.recordResult(
+          executionSignal.isCallerAborted()
+            ? this.createAbortedResult(executionSignal.getCallerAbortSignal(), fullText)
+            : {
+                status: 'aborted',
+                completed: false,
+                text: fullText
+              }
+        )
+      }
+
+      executionSignal.cleanup()
+    }
   }
 
   /**
@@ -1103,10 +762,10 @@ export class AiRunner {
   }
 
   /**
-   * Maps a raw Vercel AI SDK `fullStream` chunk into a normalized `AiStreamEvent`, or `undefined` if irrelevant.
+   * Maps a raw Vercel AI SDK `stream` / `fullStream` chunk into a normalized `AiStreamEvent`, or `undefined` if irrelevant.
    *
-   * Преобразует сырой элемент `fullStream` Vercel AI SDK в нормализованное событие `AiStreamEvent` или `undefined`.
-   * @param part raw fullStream part / сырой элемент fullStream
+   * Преобразует сырой элемент `stream` / `fullStream` Vercel AI SDK в нормализованное событие `AiStreamEvent` или `undefined`.
+   * @param part raw stream part / сырой элемент потока
    * @returns normalized stream event or undefined / нормализованное событие потока или undefined
    */
   protected toStreamEvent(part: Record<string, unknown>): AiStreamEvent | undefined {
@@ -1154,62 +813,5 @@ export class AiRunner {
     }
 
     return undefined
-  }
-
-  /**
-   * Waits for the retry backoff duration while waking immediately and clearing timers if a caller `AbortSignal` cancels.
-   *
-   * Ожидает задержку перед повторной попыткой, немедленно завершая ожидание и очищая таймер при отмене по `AbortSignal`.
-   * @param delayMs delay duration in milliseconds / длительность задержки в миллисекундах
-   * @param externalSignal optional external abort signal / опциональный внешний сигнал отмены
-   */
-  protected async waitRetryDelay(
-    delayMs: number,
-    externalSignal?: AbortSignal
-  ): Promise<void> {
-    const configSignal = this.config.getOptions().abortSignal
-    const signals: AbortSignal[] = []
-
-    if (externalSignal) {
-      signals.push(externalSignal)
-    }
-
-    if (configSignal && configSignal !== externalSignal) {
-      signals.push(configSignal)
-    }
-
-    if (signals.length === 0) {
-      await sleep(delayMs)
-      return
-    }
-
-    if (signals.some(signal => signal.aborted)) {
-      return
-    }
-
-    await new Promise<void>((resolve) => {
-      const listeners: Array<{ signal: AbortSignal, handler: () => void }> = []
-
-      const cleanup = (): void => {
-        for (const { signal, handler } of listeners) {
-          signal.removeEventListener('abort', handler)
-        }
-      }
-
-      const timer = setTimeout(() => {
-        cleanup()
-        resolve()
-      }, delayMs)
-
-      for (const signal of signals) {
-        const handler = (): void => {
-          clearTimeout(timer)
-          cleanup()
-          resolve()
-        }
-        signal.addEventListener('abort', handler, { once: true })
-        listeners.push({ signal, handler })
-      }
-    })
   }
 }

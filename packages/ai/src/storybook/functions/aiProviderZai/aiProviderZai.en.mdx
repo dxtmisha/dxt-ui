@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/aiProviderZai - Z.ai Provider Factory'/>
+
+# `aiProviderZai`
+
+Lazy provider wrapper for **Z.ai (GLM / Zhipu)** via `@ai-sdk/openai` Chat Completions API. Dynamically imports `@ai-sdk/openai` at runtime, configures `createOpenAI` with `name: 'zai'` and the Z.ai base URL, isolates API key resolution to `ZAI_API_KEY` or `ZHIPU_API_KEY` (never falling back to `OPENAI_API_KEY`), and returns a `LanguageModel` factory routed through `.chat(modelId)`.
+
+## How it works
+
+- Lazily loads `@ai-sdk/openai` using dynamic `import()`, keeping it an optional peer dependency until actually invoked.
+- Extracts `apiKey`, `baseURL`, and `headers` from `options` via `toAiProviderSettings(options)`.
+- Initializes `createOpenAI(...)` with `name: 'zai'` and defaults `baseURL` to `'https://api.z.ai/api/paas/v4'`.
+- Uses `options.key` when provided; otherwise passes an SSR-safe lazy resolver that reads and trims `process.env.ZAI_API_KEY` (falling back to `process.env.ZHIPU_API_KEY`) and throws a clear error when neither is set, preventing accidental `OPENAI_API_KEY` fallback.
+- Returns an `AiProviderFactory` delegating every `modelId` to `provider.chat(modelId)` (Chat Completions API).
+
+**Parameters:**
+- `options?: AiConfigOptions` — Optional client configuration options:
+  - `key?: string` — Z.ai API key (falls back to `ZAI_API_KEY`, then `ZHIPU_API_KEY` when omitted or empty; throws an error if none is set).
+  - `baseURL?: string` — Optional custom Z.ai / Zhipu OpenAI-compatible API base URL (defaults to `'https://api.z.ai/api/paas/v4'`).
+  - `headers?: Record<string, string>` — Optional custom HTTP headers.
+
+**Returns:** `Promise<AiProviderFactory>` — Promise resolving to the initialized Z.ai provider factory.
+
+## Examples
+
+```typescript
+import { aiProviderZai } from '@dxtmisha/ai'
+
+// Explicit key with default Z.ai base URL
+const factory = await aiProviderZai({
+  key: process.env.ZAI_API_KEY
+})
+
+const mainModel = factory('glm-4.5')
+const airModel = factory('glm-4.5-air')
+
+// Or resolve ZAI_API_KEY / ZHIPU_API_KEY automatically from the environment
+const envFactory = await aiProviderZai({
+  baseURL: 'https://open.bigmodel.cn/api/paas/v4'
+})
+```

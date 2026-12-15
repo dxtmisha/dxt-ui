@@ -3,8 +3,7 @@ import type {
   AiCallOptions,
   AiConfigOptions,
   AiImageCompressOptions,
-  AiLoggerOption,
-  AiShouldRetry
+  AiLoggerOption
 } from '../../types/aiTypes'
 
 /**
@@ -23,7 +22,7 @@ export class AiConfig {
    *
    * Конструктор инициализирует объект конфигурации и опциональный колбэк сброса клиента.
    * @param config configuration options / опции конфигурации
-   * @param onInvalidate optional callback invoked when config changes (`resetClient: true` resets client instance) / опциональный колбэк при изменении конфигурации
+   * @param onInvalidate optional callback invoked when config changes (`resetClient: true` resets client instance) / опциональный колбэк при изменении конфигурации (`resetClient: true` сбрасывает экземпляр клиента)
    */
   constructor(
     config: AiConfigOptions = {},
@@ -59,10 +58,13 @@ export class AiConfig {
    * @returns configuration options copy / копия опций конфигурации
    */
   get(): AiConfigOptions {
-    return {
-      ...this.cloneConfig(this.config),
-      options: this.getOptions()
+    const cloned = this.cloneConfig(this.config)
+
+    if (!cloned.options) {
+      cloned.options = {}
     }
+
+    return cloned
   }
 
   /**
@@ -96,22 +98,20 @@ export class AiConfig {
   getDetails(): string {
     const options = this.config.options
 
-    if (
-      options
-      && isFilled(options)
-    ) {
-      const entries = Object.entries(options)
-        .filter(([, value]) => value !== undefined)
+    if (isFilled(options)) {
+      const details: string[] = []
 
-      if (entries.length === 0) {
+      for (const [key, value] of Object.entries(options)) {
+        if (value !== undefined) {
+          details.push(`${key}: ${this.formatDetailValue(value)}`)
+        }
+      }
+
+      if (details.length === 0) {
         return ''
       }
 
-      const details = entries
-        .map(([key, value]) => `${key}: ${this.formatDetailValue(value)}`)
-        .join(', ')
-
-      return ` (${details})`
+      return ` (${details.join(', ')})`
     }
 
     return ''
@@ -201,16 +201,6 @@ export class AiConfig {
    */
   getProvider(): string | undefined {
     return this.config.provider
-  }
-
-  /**
-   * Returns configured custom retry predicate, if set.
-   *
-   * Возвращает настроенный пользовательский предикат повторных попыток, если он задан.
-   * @returns retry predicate or undefined / предикат повторных попыток или undefined
-   */
-  getShouldRetry(): AiShouldRetry | undefined {
-    return this.config.shouldRetry
   }
 
   /**
@@ -326,9 +316,9 @@ export class AiConfig {
   }
 
   /**
-   * Sets / switches current model identifier for generation.
+   * Sets / switches current model identifier for generation without resetting the client.
    *
-   * Устанавливает / переключает идентификатор текущей модели для генерации.
+   * Устанавливает / переключает идентификатор текущей модели для генерации без сброса клиента.
    * @param model model identifier / идентификатор модели
    * @returns current instance / текущий экземпляр
    */
@@ -356,17 +346,6 @@ export class AiConfig {
    */
   setProvider(provider?: string): this {
     return this.update({ provider })
-  }
-
-  /**
-   * Sets or clears a custom retry predicate without resetting the initialized client.
-   *
-   * Устанавливает или сбрасывает пользовательский предикат повторных попыток без сброса клиента.
-   * @param shouldRetry retry predicate function or undefined to use defaults / предикат повтора или undefined для поведения по умолчанию
-   * @returns current instance / текущий экземпляр
-   */
-  setShouldRetry(shouldRetry?: AiShouldRetry): this {
-    return this.update({ shouldRetry }, false)
   }
 
   /**

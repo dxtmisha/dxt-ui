@@ -1,4 +1,5 @@
-import { isObjectNotArray, isString, transformation } from '@dxtmisha/functional-basic'
+import { isObjectNotArray, isString } from '@dxtmisha/functional-basic'
+import { toAiUsage } from '../../../functions/toAiUsage'
 import type {
   AiCliGenerateResult,
   AiCliStreamAction,
@@ -36,13 +37,7 @@ export class AiCodexCliParser extends AiCliParser {
    * @returns parsed stream event or undefined for plain text / распарсенное событие потока или undefined для обычного текста
    */
   parseStreamEvent(rawLine: string): AiCodexCliStreamEvent | undefined {
-    const parsed = transformation<unknown>(rawLine)
-
-    if (isObjectNotArray(parsed) && isString(parsed.type)) {
-      return parsed as AiCodexCliStreamEvent
-    }
-
-    return undefined
+    return this.parseJsonEvent<AiCodexCliStreamEvent>(rawLine)
   }
 
   /**
@@ -61,7 +56,7 @@ export class AiCodexCliParser extends AiCliParser {
       return undefined
     }
 
-    if (parsed.type === 'thread.started' && isString(parsed.thread_id)) {
+    if (parsed.type === 'thread.started' && isString(parsed.thread_id) && parsed.thread_id.length > 0) {
       return {
         type: 'metadata',
         id: parsed.thread_id
@@ -70,7 +65,8 @@ export class AiCodexCliParser extends AiCliParser {
 
     if (
       parsed.type === 'item.completed'
-      && parsed.item?.type === 'agent_message'
+      && isObjectNotArray(parsed.item)
+      && parsed.item.type === 'agent_message'
       && isString(parsed.item.text)
     ) {
       return {
@@ -90,8 +86,11 @@ export class AiCodexCliParser extends AiCliParser {
     }
 
     if (parsed.type === 'turn.failed') {
-      const detail = isString(parsed.error?.message) && parsed.error.message.trim().length > 0
-        ? `: ${parsed.error.message.trim()}`
+      const trimmedMessage = isObjectNotArray(parsed.error) && isString(parsed.error.message)
+        ? parsed.error.message.trim()
+        : ''
+      const detail = trimmedMessage.length > 0
+        ? `: ${trimmedMessage}`
         : ''
 
       return {
@@ -103,8 +102,11 @@ export class AiCodexCliParser extends AiCliParser {
     }
 
     if (parsed.type === 'error') {
-      const detail = isString(parsed.message) && parsed.message.trim().length > 0
-        ? `: ${parsed.message.trim()}`
+      const trimmedMessage = isString(parsed.message)
+        ? parsed.message.trim()
+        : ''
+      const detail = trimmedMessage.length > 0
+        ? `: ${trimmedMessage}`
         : ''
 
       return {
@@ -132,69 +134,7 @@ export class AiCodexCliParser extends AiCliParser {
     stdoutText: string,
     displayModelId: string
   ): AiCliGenerateResult {
-    const trimmedOutput = stdoutText.trim()
-
-    if (trimmedOutput.length === 0) {
-      return this.toTextGenerateResult('', displayModelId)
-    }
-
-    const lines = trimmedOutput.split('\n')
-    const messages: string[] = []
-    let hasCodexEvents = false
-    let threadId: string | undefined
-    let finishStatus: string | undefined
-    let usage: AiCliUsage | undefined
-    let errorMessage: string | undefined
-    let errorDetails: unknown
-
-    for (const line of lines) {
-      const trimmedLine = line.trim()
-
-      if (trimmedLine.length === 0) {
-        continue
-      }
-
-      const action = this.parseStreamLine(trimmedLine)
-
-      if (!action) {
-        continue
-      }
-
-      hasCodexEvents = true
-
-      if (action.type === 'metadata') {
-        threadId = action.id
-      } else if (action.type === 'text-delta') {
-        messages.push(action.delta)
-      } else if (action.type === 'result') {
-        if (action.finishStatus !== undefined) {
-          finishStatus = action.finishStatus
-        }
-
-        if (action.usage !== undefined) {
-          usage = action.usage
-        }
-
-        if (action.errorMessage) {
-          errorMessage = action.errorMessage
-          errorDetails = action.errorDetails
-        }
-      }
-    }
-
-    if (!hasCodexEvents) {
-      return this.toTextGenerateResult(trimmedOutput, displayModelId)
-    }
-
-    if (errorMessage && messages.length === 0) {
-      this.reportStatusError(errorMessage, errorDetails)
-    }
-
-    return this.createGenerateResult(messages.join('\n\n'), displayModelId, {
-      id: threadId,
-      rawFinishReason: finishStatus,
-      usage
-    })
+    return this.toNdjsonGenerateResult(stdoutText, displayModelId)
   }
 
   /**
@@ -204,7 +144,7 @@ export class AiCodexCliParser extends AiCliParser {
    * @param usage raw CLI usage metrics / сырые метрики токенов CLI
    * @returns normalized usage object / нормализованный объект статистики токенов
    */
-  toUsage(usage?: AiCodexCliUsage): AiCliUsage {
+  toUsage(usage?: Readonly<AiCodexCliUsage> | null): AiCliUsage {
     const inputTotal = this.toFiniteNumber(usage?.input_tokens)
     const cacheRead = this.toFiniteNumber(usage?.cached_input_tokens)
     const noCache = inputTotal !== undefined && cacheRead !== undefined
@@ -212,18 +152,12 @@ export class AiCodexCliParser extends AiCliParser {
       : undefined
     const outputTotal = this.toFiniteNumber(usage?.output_tokens)
 
-    return {
-      inputTokens: {
-        total: inputTotal,
-        noCache,
-        cacheRead,
-        cacheWrite: undefined
-      },
-      outputTokens: {
-        total: outputTotal,
-        text: outputTotal,
-        reasoning: undefined
-      }
-    }
+    return toAiUsage({
+      inputTotal,
+      inputNoCache: noCache,
+      inputCacheRead: cacheRead,
+      outputTotal,
+      outputText: outputTotal
+    })
   }
 }

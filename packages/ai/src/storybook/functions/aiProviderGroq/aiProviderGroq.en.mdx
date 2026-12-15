@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/aiProviderGroq - Groq Provider Factory'/>
+
+# `aiProviderGroq`
+
+Lazy provider wrapper for **Groq** via `@ai-sdk/openai` Chat Completions API. Dynamically imports `@ai-sdk/openai` at runtime, initializes `createOpenAI` with normalized settings extracted by `toAiProviderSettings` (defaulting `baseURL` to `https://api.groq.com/openai/v1` and `name` to `'groq'`), and returns a `LanguageModel` factory delegating to `.chat(modelId)`.
+
+## How it works
+
+- Lazily loads `@ai-sdk/openai` using dynamic `import()`, keeping it an optional peer dependency until actually invoked.
+- Extracts `apiKey`, `baseURL`, and `headers` from `options` via `toAiProviderSettings(options)`.
+- Sets the provider identifier `name: 'groq'` and defaults `baseURL` to `https://api.groq.com/openai/v1` when omitted or empty.
+- Uses `options.key` when explicitly provided; otherwise lazily resolves `process.env.GROQ_API_KEY` (trimmed, SSR-safe) and throws an explicit error when missing — never falling back to `OPENAI_API_KEY`.
+- Returns an `AiProviderFactory` that creates models via `provider.chat(modelId)`.
+
+**Parameters:**
+- `options?: AiConfigOptions` — Optional client configuration options:
+  - `key?: string` — Groq API key (lazily resolved from `GROQ_API_KEY` when omitted).
+  - `baseURL?: string` — Optional custom Groq-compatible API base URL (defaults to `https://api.groq.com/openai/v1`).
+  - `headers?: Record<string, string>` — Optional custom HTTP headers.
+
+**Returns:** `Promise<AiProviderFactory>` — Promise resolving to the initialized Groq provider factory.
+
+## Examples
+
+```typescript
+import { aiProviderGroq } from '@dxtmisha/ai'
+
+const factory = await aiProviderGroq({
+  key: process.env.GROQ_API_KEY
+})
+
+const model = factory('llama-3.3-70b-versatile')
+```

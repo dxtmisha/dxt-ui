@@ -1,4 +1,5 @@
-import { isObjectNotArray, isString, transformation } from '@dxtmisha/functional-basic'
+import { hasKey, isObjectNotArray, isString, transformation } from '@dxtmisha/functional-basic'
+import { toAiUsage } from '../../../functions/toAiUsage'
 import {
   AI_ANTIGRAVITY_CLI_DESCRIPTOR,
   type AiAntigravityCliResultPayload,
@@ -37,13 +38,7 @@ export class AiAntigravityCliParser extends AiCliParser {
    * @returns parsed stream event or undefined for plain text / распарсенное событие потока или undefined для обычного текста
    */
   parseStreamEvent(rawLine: string): AiAntigravityCliStreamEvent | undefined {
-    const parsed = transformation<unknown>(rawLine)
-
-    if (isObjectNotArray(parsed) && isString(parsed.event)) {
-      return parsed as AiAntigravityCliStreamEvent
-    }
-
-    return undefined
+    return this.parseJsonEvent<AiAntigravityCliStreamEvent>(rawLine, 'event')
   }
 
   /**
@@ -71,7 +66,8 @@ export class AiAntigravityCliParser extends AiCliParser {
 
     if (
       parsed.event === 'step_update'
-      && parsed.step_update?.step_type === 'agent_response'
+      && isObjectNotArray(parsed.step_update)
+      && parsed.step_update.step_type === 'agent_response'
       && isString(parsed.step_update.text_delta)
     ) {
       return {
@@ -90,7 +86,7 @@ export class AiAntigravityCliParser extends AiCliParser {
       const hasStatusError = Boolean(
         finishStatus
         && finishStatus !== 'SUCCESS'
-        && (!response || response.length === 0)
+        && !response
       )
 
       return {
@@ -125,6 +121,11 @@ export class AiAntigravityCliParser extends AiCliParser {
     displayModelId: string
   ): AiCliGenerateResult {
     const trimmedOutput = stdoutText.trim()
+
+    if (trimmedOutput.length === 0) {
+      return this.toTextGenerateResult('', displayModelId)
+    }
+
     const parsed = transformation<unknown>(trimmedOutput)
 
     if (this.isResultEnvelope(parsed)) {
@@ -141,7 +142,7 @@ export class AiAntigravityCliParser extends AiCliParser {
    * @param usage raw CLI usage metrics / сырые метрики токенов CLI
    * @returns normalized usage object / нормализованный объект статистики токенов
    */
-  toUsage(usage?: AiAntigravityCliUsage): AiCliUsage {
+  toUsage(usage?: Readonly<AiAntigravityCliUsage> | null): AiCliUsage {
     const inputTotal = this.toFiniteNumber(usage?.input_tokens)
     const cacheRead = this.toFiniteNumber(usage?.cache_read_tokens)
     const outputTotal = this.toFiniteNumber(usage?.output_tokens)
@@ -150,19 +151,13 @@ export class AiAntigravityCliParser extends AiCliParser {
       ? (reasoning !== undefined ? Math.max(0, outputTotal - reasoning) : outputTotal)
       : undefined
 
-    return {
-      inputTokens: {
-        total: inputTotal,
-        noCache: undefined,
-        cacheRead,
-        cacheWrite: undefined
-      },
-      outputTokens: {
-        total: outputTotal,
-        text: textTokens,
-        reasoning
-      }
-    }
+    return toAiUsage({
+      inputTotal,
+      inputCacheRead: cacheRead,
+      outputTotal,
+      outputText: textTokens,
+      outputReasoning: reasoning
+    })
   }
 
   /**
@@ -175,10 +170,10 @@ export class AiAntigravityCliParser extends AiCliParser {
   protected isResultEnvelope(value: unknown): value is AiAntigravityCliResultPayload {
     return isObjectNotArray(value)
       && (
-        'response' in value
-        || 'status' in value
-        || 'conversation_id' in value
-        || 'usage' in value
+        (hasKey(value, 'response') && isString(value.response))
+        || (hasKey(value, 'status') && isString(value.status))
+        || (hasKey(value, 'conversation_id') && isString(value.conversation_id))
+        || (hasKey(value, 'usage') && isObjectNotArray(value.usage))
       )
   }
 

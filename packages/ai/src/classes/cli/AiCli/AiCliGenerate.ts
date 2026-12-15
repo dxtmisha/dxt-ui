@@ -1,4 +1,4 @@
-import { ErrorCenter, isString } from '@dxtmisha/functional-basic'
+import { isString } from '@dxtmisha/functional-basic'
 import type {
   AiCliCallOptions,
   AiCliDescriptor,
@@ -12,8 +12,12 @@ import type { AiCliPrompt } from './AiCliPrompt'
 
 /**
  * Executes non-streaming CLI (`--output-format json`) generation requests.
+ * Streams and decodes UTF-8 `stdout`/`stderr` buffers, enforces abort and timeout lifecycle guards,
+ * and delegates final output parsing to an `AiCliParser` implementation.
  *
  * Выполняет непотоковые запросы генерации через CLI (`--output-format json`).
+ * Потоково декодирует буферы `stdout`/`stderr` в UTF-8, контролирует жизненный цикл отмены и таймаутов
+ * и делегирует финальный парсинг вывода реализации `AiCliParser`.
  */
 export class AiCliGenerate {
   /**
@@ -47,9 +51,9 @@ export class AiCliGenerate {
     displayModelId: string,
     callOptions: AiCliCallOptions
   ): Promise<AiCliGenerateResult> {
-    this.assertNotAborted(callOptions.abortSignal)
+    this.processManager.assertNotAborted(callOptions.abortSignal)
     await this.processManager.ensureSpawn()
-    this.assertNotAborted(callOptions.abortSignal)
+    this.processManager.assertNotAborted(callOptions.abortSignal)
 
     const promptText = this.prompt.toText(callOptions.prompt)
 
@@ -57,28 +61,6 @@ export class AiCliGenerate {
       const state = this.createGenerateState(displayModelId, resolve, reject)
       this.startProcess(state, resolvedModelId, promptText, callOptions.abortSignal)
     })
-  }
-
-  /**
-   * Throws and reports an abort error if `abortSignal` is already aborted.
-   *
-   * Выбрасывает и регистрирует ошибку отмены, если `abortSignal` уже прерван.
-   * @param abortSignal optional abort signal / опциональный сигнал отмены
-   */
-  protected assertNotAborted(abortSignal?: AbortSignal): void {
-    if (abortSignal?.aborted) {
-      const message = `${this.descriptor.displayName} request was aborted`
-      const error = abortSignal.reason ?? new Error(message)
-
-      ErrorCenter.on({
-        group: this.descriptor.providerId,
-        code: 'aborted',
-        message,
-        details: error
-      })
-
-      throw error
-    }
   }
 
   /**
@@ -94,7 +76,7 @@ export class AiCliGenerate {
   ): void {
     const { childProcess } = spawned
 
-    childProcess.stdout?.on('data', (chunk: Buffer | string) => {
+    childProcess.stdout?.on('data', (chunk: Buffer | Uint8Array | string) => {
       if (state.settled) {
         return
       }
@@ -104,7 +86,7 @@ export class AiCliGenerate {
         : (state.stdoutDecoder ??= new TextDecoder('utf-8')).decode(chunk, { stream: true })
     })
 
-    childProcess.stderr?.on('data', (chunk: Buffer | string) => {
+    childProcess.stderr?.on('data', (chunk: Buffer | Uint8Array | string) => {
       if (state.settled) {
         return
       }
@@ -119,12 +101,7 @@ export class AiCliGenerate {
         return
       }
 
-      ErrorCenter.on({
-        group: this.descriptor.providerId,
-        code: 'processError',
-        message: error.message,
-        details: error
-      })
+      this.processManager.reportProcessError(error)
       this.failGenerate(state, error)
     })
 
@@ -184,11 +161,11 @@ export class AiCliGenerate {
    *
    * Завершает промис генерации при закрытии дочернего процесса.
    * @param state generate state / состояние генерации
-   * @param exitCode process exit code / код завершения процесса
+   * @param exitCode optional process exit code / опциональный код завершения процесса
    */
   protected handleProcessClose(
     state: AiCliGenerateState,
-    exitCode: number | null
+    exitCode?: number | null
   ): void {
     if (state.settled) {
       return
@@ -242,6 +219,7 @@ export class AiCliGenerate {
     state.cleanup = spawned.cleanup
 
     if (state.settled) {
+      spawned.childProcess.on('error', () => {})
       spawned.cleanup()
       return
     }

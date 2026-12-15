@@ -1,0 +1,39 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/aiProviderOpenRouter - OpenRouter Provider Factory'/>
+
+# `aiProviderOpenRouter`
+
+Lazy provider wrapper for **OpenRouter** via the `@ai-sdk/openai` Chat Completions API. Dynamically imports `@ai-sdk/openai` at runtime, initializes `createOpenAI` with `name: 'openrouter'` and the OpenRouter base URL, isolates API key resolution strictly to `OPENROUTER_API_KEY`, and returns a `LanguageModel` factory backed by `provider.chat(modelId)`.
+
+## How it works
+
+- Lazily loads `@ai-sdk/openai` using dynamic `import()`, keeping it an optional peer dependency until actually invoked.
+- Extracts `apiKey`, `baseURL`, and cloned `headers` from `options` via `toAiProviderSettings(options)`.
+- Configures `createOpenAI(...)` with `name: 'openrouter'` and defaults `baseURL` to `'https://openrouter.ai/api/v1'` when omitted or empty.
+- When `options.key` is omitted or empty, passes an SSR-safe lazy `apiKey` resolver that reads and trims `process.env.OPENROUTER_API_KEY` and throws a clear error if missing — **never falling back to `OPENAI_API_KEY`**.
+- Returns `(modelId: string) => provider.chat(modelId)` so requests target OpenRouter's Chat Completions endpoint.
+
+**Parameters:**
+- `options?: AiConfigOptions` — Optional client configuration options:
+  - `key?: string` — OpenRouter API key (lazily falls back to `OPENROUTER_API_KEY` when omitted).
+  - `baseURL?: string` — Optional custom OpenRouter-compatible API base URL (defaults to `'https://openrouter.ai/api/v1'`).
+  - `headers?: Record<string, string>` — Optional custom HTTP headers (e.g. `HTTP-Referer`, `X-Title`).
+
+**Returns:** `Promise<AiProviderFactory>` — Promise resolving to the initialized OpenRouter provider factory.
+
+## Examples
+
+```typescript
+import { aiProviderOpenRouter } from '@dxtmisha/ai'
+
+const factory = await aiProviderOpenRouter({
+  key: process.env.OPENROUTER_API_KEY,
+  headers: {
+    'HTTP-Referer': 'https://example.com',
+    'X-Title': 'My App'
+  }
+})
+
+const model = factory('anthropic/claude-sonnet-4')
+```

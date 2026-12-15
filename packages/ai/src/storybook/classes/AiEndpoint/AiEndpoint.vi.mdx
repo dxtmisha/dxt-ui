@@ -1,0 +1,90 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiEndpoint - Nhà cung cấp Proxy HTTP & SSE'/>
+
+# Lớp AiEndpoint
+
+Lớp `AiEndpoint` là nhà cung cấp proxy backend HTTP/SSE an toàn cho trình duyệt và SSR, triển khai hợp đồng `LanguageModel` của Vercel AI SDK v4. Lớp định tuyến các yêu cầu không phát luồng (`generateText()`) và phát luồng (`streamText()`) qua một endpoint backend tùy chỉnh của ứng dụng (như `/api/chat`) để khóa API của nhà cung cấp và prompt nội bộ không bao giờ bị lộ trong bundle phía trình duyệt.
+
+## Các tính năng chính
+
+- **An toàn cho trình duyệt & SSR** — xây dựng thuần trên các Web API chuẩn (`fetch`, `ReadableStream`, `TextDecoder`), không phụ thuộc biến toàn cục của Node.js hay DOM.
+- **Đầy đủ hợp đồng Vercel AI SDK v4** — tạo các thể hiện `LanguageModel` hỗ trợ cả `doGenerate()` (JSON / `+json` / văn bản thuần) và `doStream()` (SSE / văn bản phân mảnh / dự phòng JSON).
+- **Hợp nhất tùy chọn & header an toàn** — phân giải `endpoint` / `providerOptions.endpoint` / `baseURL` không ghi đè mất dữ liệu, loại bỏ trùng lặp HTTP header không phân biệt hoa thường và lọc khóa prototype nguy hiểm.
+- **Hủy luồng sạch sẽ** — đánh dấu đóng `AiStreamWriter` và hủy/giải phóng `reader` nguồn khi người dùng hủy luồng mà không gây lỗi `ERR_INVALID_STATE` hay phân tích khung SSE bị cắt cụt.
+- **Hook giao thức tùy chỉnh** — hỗ trợ các hàm tùy biến `fetch`, `buildBody`, `parseResponse` và `parseSseEvent` qua `AiEndpointOptions`.
+
+## Hàm khởi tạo
+
+```typescript
+new AiEndpoint(config?: AiConfigOptions & AiEndpointOptions)
+```
+
+**Tham số:**
+- `config: AiConfigOptions & AiEndpointOptions = {}` — cấu hình client và các tùy chọn ghi đè của endpoint (hỗ trợ `options.providerOptions.endpoint` lồng nhau và dự phòng `baseURL`).
+
+## Các phương thức
+
+### Trình phân tích & Nhà máy mô hình
+
+#### `getParser`
+Khởi tạo lười và trả về thể hiện `AiEndpointParser` gắn với các hook `parseResponse` và `parseSseEvent` của endpoint.
+
+**Tham số:** Không có.
+
+**Trả về:** `AiEndpointParser` — thể hiện trình phân tích phản hồi và sự kiện SSE đã lưu đệm.
+
+```typescript
+const endpoint = new AiEndpoint({ endpoint: '/api/chat' })
+const parser = endpoint.getParser()
+```
+
+#### `createFactory`
+Trả về hàm nhà máy nhà cung cấp Vercel AI SDK (`AiProviderFactory`) dùng để tạo các thể hiện `LanguageModel` gắn với endpoint này.
+
+**Tham số:** Không có.
+
+**Trả về:** `AiProviderFactory` — hàm nhà máy nhà cung cấp `(modelId: string) => LanguageModel`.
+
+```typescript
+const endpoint = new AiEndpoint({
+  endpoint: '/api/chat',
+  credentials: 'include'
+})
+const provider = endpoint.createFactory()
+const model = provider('support-bot')
+```
+
+#### `createModel`
+Tạo mô hình ngôn ngữ tương thích Vercel AI SDK v4 (`AiCliLanguageModel`) gắn với mã định danh mô hình được chỉ định (mặc định là `'default'` khi bỏ trống hoặc chỉ gồm khoảng trắng).
+
+**Tham số:**
+- `modelId: string = ''` — mã định danh mô hình mục tiêu (mặc định `'default'` nếu rỗng).
+
+**Trả về:** `AiCliLanguageModel` — mô hình ngôn ngữ Vercel AI SDK v4 triển khai `doGenerate()` và `doStream()`.
+
+```typescript
+const endpoint = new AiEndpoint({
+  endpoint: '/api/chat',
+  headers: { 'x-csrf': 'token-1' }
+})
+const model = endpoint.createModel('chat-v1')
+```
+
+## Kiểu dữ liệu
+
+### `AiEndpointOptions`
+- `endpoint?: string` — URL endpoint backend (dự phòng sang `options.providerOptions.endpoint.endpoint`, sau đó `AiConfigOptions.baseURL`).
+- `method?: string` — phương thức HTTP (mặc định `'POST'`; bỏ qua phần thân yêu cầu với `'GET'` và `'HEAD'`).
+- `credentials?: RequestCredentials` — chế độ gửi credentials của `fetch` (ví dụ `'include'` cho cookie phiên).
+- `headers?: Record<string, string>` — các HTTP header bổ sung được hợp nhất không phân biệt hoa thường với header mặc định và header của từng lời gọi.
+- `fetch?: typeof fetch` — triển khai `fetch` tùy chỉnh cho SSR, middleware hoặc kiểm thử đơn vị.
+- `buildBody?: (payload: AiEndpointRequestPayload) => unknown` — hàm tùy biến thân yêu cầu gửi đi.
+- `parseResponse?: (data: unknown) => AiEndpointResponsePayload` — hàm phân tích tùy chỉnh cho phản hồi không phát luồng và phản hồi JSON dự phòng.
+- `parseSseEvent?: (data: string, event?: string) => AiEndpointStreamChunk | undefined` — hàm phân tích sự kiện SSE tùy chỉnh.
+
+### `AiEndpointRequestPayload`
+- `model: string` — mã định danh mô hình đã phân giải (`'default'` nếu không truyền).
+- `stream: boolean` — `true` cho `doStream()`, `false` cho `doGenerate()`.
+- `prompt: unknown[]` — danh sách tin nhắn prompt đã tuần tự hóa theo định dạng Vercel AI SDK v4.
+- `options?: Record<string, unknown>` — các tùy chọn sinh nội dung đã xác định ở cấp lời gọi (đã loại bỏ `abortSignal` và `headers`).

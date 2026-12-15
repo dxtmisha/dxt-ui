@@ -8,13 +8,13 @@ Chuyển đổi `AiObjectSchema<TOutput>` (Zod, Standard Schema, `Schema` AI SDK
 
 ## Cách thức hoạt động
 
-- Nhận diện đối tượng bọc `AiSchemaOptions` (`{ schema, name?, description? }`) và chuyển tiếp `name`, `description` tùy chọn vào `Output.object()`.
-- Giữ nguyên các `FlexibleSchema` gốc (hàm `LazySchema`, `~standard` Standard Schema, thực thể `jsonSchema()`/`zodSchema()`) và chuyển đổi schema Zod v3 cũ qua `zodSchema()`.
-- Tự động bọc các đối tượng `JSONSchema7` thuần bằng `jsonSchema<TOutput>()`, cho phép khai báo cấu trúc JSON mà không cần cài thêm thư viện xác thực bên ngoài.
+- Nhận diện đối tượng bọc `AiSchemaOptions` (`{ schema, name?, description? }`) và chỉ chuyển tiếp `name`, `description` tùy chọn vào `Output.object()` khi chúng được xác định, đồng thời tránh nhận nhầm các schema có trường `.schema`, `~standard`, `$schema`, `properties` hoặc `type`.
+- Giữ nguyên các `FlexibleSchema` gốc (hàm `LazySchema`, `~standard` Standard Schema bao gồm Zod v4 và Zod v3.24+, thực thể `jsonSchema()`/`zodSchema()`) mà không bọc lại, và chuyển đổi các schema Zod v3 cũ (không có `~standard`) qua `zodSchema()`.
+- Tự động bọc các đối tượng `JSONSchema7` thuần (và `AiJsonSchema` dạng `as const` chỉ đọc) bằng `jsonSchema<TOutput>()`, cho phép khai báo cấu trúc JSON mà không cần cài thêm thư viện xác thực bên ngoài.
 
 **Tham số:**
-- `input: AiObjectSchema<TOutput>` — Schema mục tiêu hoặc đối tượng tùy chọn schema:
-  - `schema: AiSchemaInput<TOutput>` — schema xác thực hoặc `JSONSchema7` (khi truyền `AiSchemaOptions`).
+- `input: AiObjectSchema<TOutput>` — Schema mục tiêu hoặc đối tượng tùy chọn schema (`AiSchemaInput<TOutput> | AiSchemaOptions<TOutput>`):
+  - `schema: AiSchemaInput<TOutput>` — schema xác thực (`FlexibleSchema<TOutput>`) hoặc `JSONSchema7` thuần/chỉ đọc (`AiJsonSchema`) khi truyền `AiSchemaOptions`.
   - `name?: string` — tên schema tùy chọn để hướng dẫn mô hình của nhà cung cấp.
   - `description?: string` — mô tả schema tùy chọn để hướng dẫn mô hình của nhà cung cấp.
 
@@ -28,6 +28,16 @@ Chuyển đổi `AiObjectSchema<TOutput>` (Zod, Standard Schema, `Schema` AI SDK
 ```typescript
 import { toAiOutput } from '@dxtmisha/ai'
 
+// Truyền trực tiếp JSON Schema thuần
+const directOutput = toAiOutput({
+  type: 'object',
+  properties: {
+    summary: { type: 'string' }
+  },
+  required: ['summary']
+})
+
+// Đối tượng tùy chọn schema kèm gợi ý name và description
 const output = toAiOutput({
   schema: {
     type: 'object',

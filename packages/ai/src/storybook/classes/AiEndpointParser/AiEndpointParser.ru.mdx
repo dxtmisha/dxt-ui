@@ -1,0 +1,94 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiEndpointParser - Парсер HTTP и SSE ответов'/>
+
+# Класс AiEndpointParser
+
+Класс `AiEndpointParser` парсит непотоковые JSON- и текстовые ответы, сырые фреймы Server-Sent Events (SSE), полезные нагрузки `data:` и упрощённую статистику токенов от бэкенда `AiEndpoint` в нормализованные структуры, совместимые с Vercel AI SDK v4.
+
+## Ключевые особенности
+
+- **Гибкий парсинг непотоковых ответов** — извлекает текст ответа из полей `text`, `content` или `message` (либо обычной строки), а также валидированный `finishReason`, опциональный `reasoning` и `usage`.
+- **Соответствие спецификации WHATWG SSE** — разбирает строки `event:` и `data:` с окончаниями LF/CRLF, объединяет многострочные блоки `data:` через `\n` и удаляет не более одного пробела после `data:`, сохраняя ведущие пробелы текстовых токенов.
+- **Поддержка всех форматов SSE** — обрабатывает `[DONE]`, `finish` / `done`, `reasoning` / `reasoning-delta`, `error`, текстовые дельты (`delta` / `text` / `content`), JSON-строки и обычный текст.
+- **Пользовательские хуки** — поддерживает опциональные функции `parseResponse` и `parseSseEvent` с защитным клонированием опций в конструкторе.
+- **Изоморфность для браузера и SSR** — чистая TypeScript-логика без зависимостей от DOM и Node.js.
+
+## Конструктор
+
+```typescript
+new AiEndpointParser(
+  options?: Pick<AiEndpointOptions, 'parseResponse' | 'parseSseEvent'>
+)
+```
+
+**Параметры:**
+- `options: Pick<AiEndpointOptions, 'parseResponse' | 'parseSseEvent'> = {}` — опциональные пользовательские хуки парсинга из `AiEndpointOptions`.
+
+## Методы
+
+### Парсинг и нормализация
+
+#### `parseGeneratePayload`
+Парсит тело непотокового JSON- или текстового ответа в нормализованный объект `AiEndpointResponsePayload`.
+
+**Параметры:**
+- `data: unknown` — распарсенный JSON-объект или текстовая строка от бэкенда.
+
+**Возвращает:** `AiEndpointResponsePayload` — нормализованный ответ с полем `text` и опциональными `reasoning`, валидированным `finishReason` и `usage`.
+
+```typescript
+const parser = new AiEndpointParser()
+const payload = parser.parseGeneratePayload({
+  text: 'Заказ подтверждён',
+  finishReason: 'stop',
+  usage: { inputTokens: 15, outputTokens: 6 }
+})
+```
+
+#### `parseSseChunk`
+Парсит строку полезной нагрузки одного SSE-события `data:` в нормализованный `AiEndpointStreamChunk` (`text`, `reasoning`, `finish` или `error`), либо возвращает `undefined` для пустых/игнорируемых данных.
+
+**Параметры:**
+- `data: string` — сырая строка данных SSE.
+- `event?: string` — опциональное имя SSE-события `event:`, используемое как резервный тип при отсутствии `type` в JSON.
+
+**Возвращает:** `AiEndpointStreamChunk | undefined` — нормализованный фрагмент потока или `undefined`.
+
+```typescript
+const chunk = parser.parseSseChunk('{"type":"reasoning-delta","delta":"Думаю..."}')
+// { type: 'reasoning', text: 'Думаю...' }
+```
+
+#### `parseSseFrame`
+Парсит сырой SSE-фрейм со строками `event:` и `data:` в нормализованный `AiEndpointStreamChunk`. Игнорирует пустые фреймы и комментарии без строк `data:`.
+
+**Параметры:**
+- `frame: string` — сырой текст SSE-фрейма, разделённого пустыми строками.
+
+**Возвращает:** `AiEndpointStreamChunk | undefined` — нормализованный фрагмент потока или `undefined`.
+
+```typescript
+const chunk = parser.parseSseFrame('event: finish\ndata: {"finishReason":"stop"}')
+// { type: 'finish', finishReason: 'stop' }
+```
+
+#### `toSdkUsage`
+Преобразует опциональные упрощённые счётчики токенов (`inputTokens`, `outputTokens`) в нормализованный объект `LanguageModelV4Usage` (`AiCliUsage`) Vercel AI SDK v4 через `toAiUsage()`.
+
+**Параметры:**
+- `usage?: AiEndpointResponsePayload['usage']` — опциональные счётчики токенов эндпоинта.
+
+**Возвращает:** `AiCliUsage` — нормализованные метрики токенов Vercel AI SDK v4.
+
+```typescript
+const usage = parser.toSdkUsage({ inputTokens: 10, outputTokens: 4 })
+```
+
+## Типы
+
+### `AiEndpointResponsePayload`
+- `text: string` — текст ответа ассистента.
+- `reasoning?: string` — опциональный текст рассуждений.
+- `finishReason?: 'stop' | 'length' | 'content-filter' | 'tool-calls' | 'error' | 'other'` — опциональная валидированная причина завершения.
+- `usage?: { inputTokens?: number; outputTokens?: number; totalTokens?: number }` — опциональные счётчики токенов.

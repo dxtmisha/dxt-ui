@@ -4,15 +4,15 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp Ai
 
-Lớp `Ai` là **AI Client đơn yêu cầu (Single-Request) chính** trong `@dxtmisha/ai`, được xây dựng trên Vercel AI SDK (`generateText`, `streamText`, `Output.object`). Được thiết kế chuyên biệt cho các tác vụ tạo nội dung đơn lẻ phi trạng thái, lớp kết hợp lười `AiConfig`, `AiLogger`, `AiModel`, `AiRunner`, `AiTools`, `AiImages`, `AiFiles`, `AiContents` và `AiPrompt` để hỗ trợ lắp ráp yêu cầu đa phương thức, tạo dữ liệu JSON theo schema, gọi công cụ nhiều bước (`tools`, `stopWhen`), nén hình ảnh tự động, lưu bộ nhớ đệm qua `AiProviders`, thử lại lũy thừa và truy xuất đầy đủ trạng thái, lỗi cũng như mức tiêu thụ token.
+Lớp `Ai` là **AI Client đơn yêu cầu (Single-Request) chính** trong `@dxtmisha/ai`, được xây dựng trên Vercel AI SDK (`generateText`, `streamText`, `Output.object`). Được thiết kế chuyên biệt cho các tác vụ tạo nội dung đơn lẻ phi trạng thái, lớp kết hợp lười `AiConfig`, `AiLogger`, `AiModel`, `AiRunner`, `AiTools`, `AiImages`, `AiFiles`, `AiContents` và `AiPrompt` để hỗ trợ lắp ráp yêu cầu đa phương thức, tạo dữ liệu JSON theo schema, gọi công cụ nhiều bước (`tools`, `stopWhen`), nén hình ảnh tự động, lưu bộ nhớ đệm qua `AiProviders`, thử lại và giới hạn thời gian gốc của Vercel AI SDK (`maxRetries`, `timeoutMs`) và truy xuất đầy đủ trạng thái, lỗi cũng như mức tiêu thụ token.
 
 ## Các tính năng chính
 
 - **Thực thi đơn yêu cầu phi trạng thái (Stateless Single-Shot)** — gửi yêu cầu độc lập mà không lưu lịch sử hội thoại; gọi `reset()` để xóa bộ đệm ngữ cảnh nhưng vẫn giữ lại mô hình và công cụ đã cấu hình.
-- **Báo cáo lỗi, trạng thái & token minh bạch** — `generateResult()`, `generateObjectResult()` và `getLastResult()` trả về `{ status, completed, text, output, usage, finishReason, toolCalls, toolResults, error }` mà không nuốt lỗi.
+- **Báo cáo lỗi, trạng thái & token minh bạch** — `generateResult()`, `generateObjectResult()` và `getLastResult()` trả về `{ status, completed, text, output, usage, finishReason, toolCalls, toolResults, responseMessages, error }` mà không nuốt lỗi.
 - **Đầu ra có cấu trúc theo Schema (Structured Output)** — `generateObject()` và `generateObjectResult()` đảm bảo trả về đối tượng JSON khớp với Zod, Standard Schema, `Schema` AI SDK hoặc `JSONSchema7` qua `Output.object()`.
 - **Công cụ & vòng lặp nhiều bước (`tools`, `stopWhen`)** — quản lý công cụ qua `getTools()` hoặc tùy chọn khởi tạo, tự động áp dụng vòng lặp nhiều bước (`stepCountIs(5)` mặc định khi có công cụ).
-- **Thử lại lũy thừa, phát luồng & nén ảnh** — tự động thử lại tối đa `maxRetries` lần (`1000ms`, `× 1.6` mỗi lần), phát luồng qua `generateStream()` và tự động nén hình ảnh khi bật `compress`.
+- **Thử lại & thời gian chờ gốc của SDK, phát luồng & nén ảnh** — chuyển tiếp trực tiếp `maxRetries` và `timeoutMs` (dưới dạng `timeout`) tới `generateText()` và `streamText()` của Vercel AI SDK, phát luồng văn bản hoặc sự kiện định kiểu qua `generateStream()` và `generateFullStream()`, đồng thời tự động nén hình ảnh khi bật `compress`.
 
 ## Hàm khởi tạo
 
@@ -21,7 +21,7 @@ new Ai(config?: AiBaseConfigOptions)
 ```
 
 **Tham số:**
-- `config: AiBaseConfigOptions = {}` — các tùy chọn cấu hình ban đầu (`id`, `provider`, `key`, `model`, `baseURL`, `headers`, `compress`, `maxRetries`, `timeoutMs`, `shouldRetry`, `logger`, `options`, `tools`, `toolChoice`, `stopWhen`).
+- `config: AiBaseConfigOptions = {}` — các tùy chọn cấu hình ban đầu (`id`, `provider`, `key`, `model`, `baseURL`, `headers`, `compress`, `maxRetries`, `timeoutMs`, `logger`, `options`, `tools`, `toolChoice`, `stopWhen`).
 
 ## Các phương thức
 
@@ -45,11 +45,11 @@ new Ai(config?: AiBaseConfigOptions)
 ### Tạo nội dung
 
 #### `generate`
-Thực thi một yêu cầu tạo nội dung AI đơn lẻ qua `generateText()` và trả về chuỗi văn bản phản hồi.
+Thực thi một yêu cầu tạo nội dung AI đơn lẻ qua `generateText()` với chuyển tiếp `maxRetries` và `timeout` gốc của Vercel AI SDK và trả về chuỗi văn bản phản hồi.
 
 **Tham số:**
 - `contents: string = ''` — chuỗi đầu vào động của người dùng (tùy chọn khi ngữ cảnh hoặc tệp đính kèm đã được thêm).
-- `exitOnError: boolean = true` — có kết thúc tiến trình Node.js (`process.exit(1)`) sau khi hết số lần thử lại hay không.
+- `exitOnError: boolean = true` — có kết thúc tiến trình Node.js (`process.exit(1)`) khi gặp lỗi không thể phục hồi hay không.
 - `abortSignal?: AbortSignal` — tín hiệu hủy yêu cầu tùy chọn.
 
 **Trả về:** `Promise<string>` — chuỗi văn bản phản hồi (hoặc `''` khi bị hủy, chưa cấu hình nhà cung cấp hoặc lỗi khi `exitOnError = false`).
@@ -59,10 +59,10 @@ const reply = await ai.generate('Tóm tắt kiến trúc.', false)
 ```
 
 #### `generateFullStream`
-Phát luồng các sự kiện tạo nội dung định kiểu (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`) qua `streamText()`.
+Phát luồng các sự kiện tạo nội dung định kiểu (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`) qua `streamText()`, chuyển tiếp các công cụ đã đăng ký và ghi lại siêu dữ liệu cuối cùng vào `getLastResult()`.
 
 **Tham số:**
-- `contents: string = ''` — chuỗi đầu vào động của người dùng.
+- `contents: string = ''` — chuỗi đầu vào động của người dùng (tùy chọn khi ngữ cảnh hoặc tệp đính kèm đã được thêm).
 - `abortSignal?: AbortSignal` — tín hiệu hủy luồng tùy chọn.
 
 **Trả về:** `AsyncGenerator<AiStreamEvent>` — bộ sinh bất đồng bộ trả về các sự kiện luồng định kiểu.
@@ -75,31 +75,12 @@ for await (const event of ai.generateFullStream('Tính toán và giải thích.'
 }
 ```
 
-#### `generateResult`
-Thực thi tạo nội dung đơn lẻ và trả về đối tượng `AiGenerateResult` đầy đủ gồm `status`, `text`, `usage`, `finishReason`, siêu dữ liệu công cụ và `error`.
-
-**Tham số:**
-- `contents: string = ''` — chuỗi đầu vào động của người dùng.
-- `exitOnError: boolean = false` — có kết thúc tiến trình khi gặp lỗi không thể phục hồi hay không.
-- `abortSignal?: AbortSignal` — tín hiệu hủy yêu cầu tùy chọn.
-
-**Trả về:** `Promise<AiGenerateResult>` — kết quả tạo nội dung có cấu trúc kèm trạng thái, token và lỗi.
-
-```typescript
-const result = await ai.generateResult('Phân loại yêu cầu này.')
-if (result.status === 'success') {
-  console.log(result.text, result.usage?.totalTokens, result.finishReason)
-} else {
-  console.error(result.status, result.error)
-}
-```
-
 #### `generateObject`
 Tạo đối tượng JSON tuân thủ schema qua `Output.object()` của Vercel AI SDK và trả về đối tượng đã phân tích.
 
 **Tham số:**
 - `schema: AiObjectSchema<TOutput>` — schema xác thực mục tiêu (Zod, Standard Schema, `Schema` AI SDK, `JSONSchema7` hoặc `{ schema, name?, description? }`).
-- `contents: string = ''` — chuỗi đầu vào động của người dùng.
+- `contents: string = ''` — chuỗi đầu vào động của người dùng (tùy chọn khi ngữ cảnh hoặc tệp đính kèm đã được thêm).
 - `exitOnError: boolean = false` — có kết thúc tiến trình khi gặp lỗi không thể phục hồi hay không.
 - `abortSignal?: AbortSignal` — tín hiệu hủy yêu cầu tùy chọn.
 
@@ -120,11 +101,11 @@ const lead = await ai.generateObject<{ name: string, urgent: boolean }>(
 ```
 
 #### `generateObjectResult`
-Tạo đối tượng tuân thủ schema và trả về đầy đủ `AiGenerateResult<TOutput>` gồm `status`, `output`, `text`, `usage`, `finishReason` và `error`.
+Tạo đối tượng tuân thủ schema và trả về đầy đủ `AiGenerateResult<TOutput>` gồm `status`, `output`, `text`, `usage`, `finishReason`, siêu dữ liệu công cụ và `error`.
 
 **Tham số:**
 - `schema: AiObjectSchema<TOutput>` — schema mục tiêu hoặc tùy chọn schema.
-- `contents: string = ''` — chuỗi đầu vào động của người dùng.
+- `contents: string = ''` — chuỗi đầu vào động của người dùng (tùy chọn khi ngữ cảnh hoặc tệp đính kèm đã được thêm).
 - `exitOnError: boolean = false` — có kết thúc tiến trình khi gặp lỗi không thể phục hồi hay không.
 - `abortSignal?: AbortSignal` — tín hiệu hủy yêu cầu tùy chọn.
 
@@ -141,11 +122,30 @@ const objectResult = await ai.generateObjectResult<{ category: string }>(
 )
 ```
 
+#### `generateResult`
+Thực thi tạo nội dung đơn lẻ và trả về đối tượng `AiGenerateResult` đầy đủ gồm `status`, `text`, `usage`, `finishReason`, siêu dữ liệu công cụ và `error`.
+
+**Tham số:**
+- `contents: string = ''` — chuỗi đầu vào động của người dùng (tùy chọn khi ngữ cảnh hoặc tệp đính kèm đã được thêm).
+- `exitOnError: boolean = false` — có kết thúc tiến trình khi gặp lỗi không thể phục hồi hay không.
+- `abortSignal?: AbortSignal` — tín hiệu hủy yêu cầu tùy chọn.
+
+**Trả về:** `Promise<AiGenerateResult>` — kết quả tạo nội dung có cấu trúc kèm trạng thái, token và lỗi.
+
+```typescript
+const result = await ai.generateResult('Phân loại yêu cầu này.')
+if (result.status === 'success') {
+  console.log(result.text, result.usage?.totalTokens, result.finishReason)
+} else {
+  console.error(result.status, result.error)
+}
+```
+
 #### `generateStream`
 Phát luồng từng đoạn văn bản không rỗng qua `streamText()`, chuyển tiếp các công cụ đã đăng ký và ghi lại siêu dữ liệu cuối cùng vào `getLastResult()`.
 
 **Tham số:**
-- `contents: string = ''` — chuỗi đầu vào động của người dùng.
+- `contents: string = ''` — chuỗi đầu vào động của người dùng (tùy chọn khi ngữ cảnh hoặc tệp đính kèm đã được thêm).
 - `abortSignal?: AbortSignal` — tín hiệu hủy luồng tùy chọn.
 
 **Trả về:** `AsyncGenerator<string>` — bộ sinh bất đồng bộ trả về các đoạn văn bản không rỗng.
@@ -155,3 +155,33 @@ for await (const chunk of ai.generateStream('Liệt kê 3 cải tiến.')) {
   process.stdout.write(chunk)
 }
 ```
+
+## Kiểu dữ liệu
+
+### AiBaseConfigOptions
+- `id?: string` — định danh duy nhất tùy chọn để lưu bộ nhớ đệm thực thể nhà cung cấp.
+- `provider?: string` — tên nhà cung cấp đã đăng ký trong `AiProviders`.
+- `key?: string` — khóa API của nhà cung cấp.
+- `model?: string` — định danh mô hình.
+- `baseURL?: string` — URL gốc API tùy chỉnh của nhà cung cấp.
+- `headers?: Record<string, string>` — tiêu đề HTTP tùy chỉnh gửi kèm yêu cầu.
+- `compress?: AiImageCompressOptions | boolean` — tùy chọn hoặc công tắc nén hình ảnh (`true` cho mặc định, `false` để tắt).
+- `maxRetries?: number` — số lần thử lại tối đa được chuyển tiếp tới Vercel AI SDK (mặc định `0`).
+- `timeoutMs?: number` — thời gian chờ yêu cầu tùy chọn tính bằng mili giây, chuyển tiếp thành `timeout` của Vercel AI SDK.
+- `logger?: AiLoggerOption` — công tắc ghi nhật ký hoặc hàm xử lý tùy chỉnh (`true` mặc định, `false` để tắt).
+- `options?: AiCallOptions` — các tùy chọn bổ sung cho nhà cung cấp và quá trình tạo nội dung của Vercel AI SDK.
+- `tools?: ToolSet` — tập công cụ ban đầu khả dụng cho mô hình.
+- `toolChoice?: ToolChoice<ToolSet>` — chiến lược chọn công cụ ban đầu.
+- `stopWhen?: AiStopWhen` — điều kiện dừng hoặc số bước tối đa ban đầu của vòng lặp gọi công cụ.
+
+### AiGenerateResult
+- `status: AiGenerateStatus` — trạng thái kết quả thực thi (`'success' | 'error' | 'aborted' | 'no-model'`).
+- `completed: boolean` — quá trình tạo nội dung có hoàn tất thành công hay không (`status === 'success'`).
+- `text: string` — văn bản phản hồi được tạo (chuỗi rỗng nếu bị hủy hoặc lỗi).
+- `output?: TOutput` — đối tượng có cấu trúc đã phân tích khi tạo theo schema thành công.
+- `finishReason?: FinishReason` — lý do kết thúc của mô hình.
+- `usage?: LanguageModelUsage` — thống kê tổng hợp mức tiêu thụ token qua tất cả các bước.
+- `toolCalls?: Array<TypedToolCall<ToolSet>>` — danh sách lượt gọi công cụ đã thực thi qua các bước, nếu có.
+- `toolResults?: Array<TypedToolResult<ToolSet>>` — kết quả thực thi công cụ qua các bước, nếu có.
+- `responseMessages?: ModelMessage[]` — các thông điệp phản hồi qua tất cả các bước, nếu có.
+- `error?: unknown` — lỗi hoặc lý do hủy được ghi nhận khi không thành công.

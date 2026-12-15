@@ -20,7 +20,7 @@ new AiBase(config?: AiBaseConfigOptions) // via subclass
 ```
 
 **Parameters:**
-- `config: AiBaseConfigOptions = {}` — Initial client configuration options (`id`, `provider`, `key`, `model`, `baseURL`, `headers`, `compress`, `maxRetries`, `timeoutMs`, `shouldRetry`, `logger`, `options`, `tools`, `toolChoice`, `stopWhen`).
+- `config: AiBaseConfigOptions = {}` — Initial client configuration options (`id`, `provider`, `key`, `model`, `baseURL`, `headers`, `compress`, `maxRetries`, `timeoutMs`, `logger`, `options`, `tools`, `toolChoice`, `stopWhen`).
 
 ## Methods
 
@@ -40,6 +40,12 @@ new AiBase(config?: AiBaseConfigOptions) // via subclass
 ### Lifecycle & Reset
 - `reset(): this` — Clears accumulated system prompt, images, files, and static text contents while preserving registered tools and client config.
 - `resetTotalUsage(): this` — Resets cumulative token usage statistics to zero.
+
+### Protected Subclass Helpers
+- `getToolParams(): AiToolCallParams | undefined` — Returns resolved tool call parameters when `AiTools` is configured, or `undefined` when empty.
+- `resetInput(): this` — Clears accumulated per-request attachments (`images`, `files`, `contents`) without touching `prompt` or `tools`.
+- `compressImages(): Promise<void>` — Compresses accumulated images in place when `AiImages` is initialized and compression is enabled in `AiConfig`.
+- `createUserMessage(contents?: string): ModelMessage` — Builds a Vercel AI SDK user `ModelMessage` combining queued images, files, static contents, and dynamic input.
 
 ## Subclass Extension Example
 

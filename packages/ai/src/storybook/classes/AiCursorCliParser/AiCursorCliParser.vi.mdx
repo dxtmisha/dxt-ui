@@ -1,0 +1,110 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiCursorCliParser - Trình phân tích đầu ra Cursor Agent CLI'/>
+
+# Lớp AiCursorCliParser
+
+Lớp `AiCursorCliParser` kế thừa `AiStreamJsonCliParser` (mở rộng từ `AiCliParser`) và gắn bộ mô tả `AI_CURSOR_CLI_DESCRIPTOR` để phân tích gói kết quả JSON của Cursor Agent CLI (`agent --output-format json`), các dòng phát luồng NDJSON (`agent --output-format stream-json --stream-partial-output`), các khối nội dung tin nhắn `assistant` đặc thù của Cursor và số liệu token thành cấu trúc chuẩn Vercel AI SDK v4.
+
+## Các tính năng chính
+
+- **Kế thừa Stream-JSON thống nhất** — chuyên biệt hóa `AiStreamJsonCliParser<AiCursorCliStreamEvent, AiCursorCliResultPayload, AiCursorCliUsage>` với `AI_CURSOR_CLI_DESCRIPTOR` (`providerId: 'cursor-cli'`, `displayName: 'Cursor Agent CLI'`).
+- **Trích xuất sự kiện `assistant` của Cursor** — ghi đè `parseExtraStreamEvent()` để trích xuất các mảnh `text-delta` không rỗng từ sự kiện `type: 'assistant'`, hỗ trợ cả `message.content` dạng chuỗi thuần và mảng các khối `{ type: 'text', text }` đồng thời bỏ qua an toàn các phần tử không phải văn bản hoặc sai cấu trúc.
+- **Hỗ trợ kép các mảnh luồng** — xử lý cả tin nhắn `assistant` của Cursor và sự kiện lồng nhau `stream_event` (`content_block_delta` / `text_delta`) bên cạnh siêu dữ liệu phiên `system`/`init` và sự kiện `result` cuối cùng.
+- **Phân biệt gói kết quả CLI và JSON người dùng** — nhận diện đúng gói `type: 'result'` của Cursor có các khóa sở hữu trực tiếp đồng thời giữ nguyên văn bản thuần, mảng JSON và JSON tùy ý của người dùng làm nội dung phản hồi.
+- **Tổng hợp token bộ đệm** — `toUsage()` cộng dồn `input_tokens`, `cache_read_input_tokens` và `cache_creation_input_tokens`, bảo toàn giá trị `0`, hỗ trợ đầu vào `Readonly` / `null` và bỏ qua giá trị không hữu hạn.
+- **Định tuyến lỗi tập trung** — báo cáo `is_error: true` và các `subtype` khác `'success'` kèm nội dung rỗng qua `ErrorCenter` (`group: 'cursor-cli'`, `code: 'status'`).
+
+## Các phương thức
+
+### Phương thức công khai
+
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Tạo đối tượng `LanguageModelV4GenerateResult` chuẩn hóa (kế thừa từ `AiCliParser`).
+- `parseStreamEvent(rawLine: string): AiCursorCliStreamEvent | undefined` — Phân tích một dòng NDJSON khi có trường chuỗi `type` sở hữu trực tiếp, trả về `undefined` cho văn bản thuần hoặc JSON không phải sự kiện (kế thừa từ `AiStreamJsonCliParser`).
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Ánh xạ một dòng NDJSON đã cắt khoảng trắng thành `AiCliStreamAction`, hoặc `undefined` cho văn bản thuần (kế thừa từ `AiStreamJsonCliParser`).
+- `toEmptyUsage(): AiCliUsage` — Trả về đối tượng thống kê token rỗng chuẩn Vercel AI SDK v4 (kế thừa từ `AiCliParser`).
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Phân tích `stdout` thô thành `AiCliGenerateResult`, giữ nguyên văn bản thuần nếu không phải gói kết quả Cursor Agent CLI (kế thừa từ `AiStreamJsonCliParser`).
+- `toUsage(usage?: Readonly<AiCursorCliUsage> | null): AiCliUsage` — Chuyển đổi bộ đếm token Cursor Agent CLI (`input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `output_tokens`) sang `AiCliUsage` chuẩn hóa (kế thừa từ `AiStreamJsonCliParser`).
+
+### Phương thức được bảo vệ
+
+- `parseExtraStreamEvent(event: AiCursorCliStreamEvent): AiCliStreamAction | undefined` — Xử lý các sự kiện luồng Cursor `type === 'assistant'` và trả về `{ type: 'text-delta', delta }` khi văn bản trích xuất không rỗng.
+- `toAssistantText(message?: Readonly<AiCursorCliAssistantMessage> | null): string` — Trích xuất và ghép nối văn bản từ payload tin nhắn `assistant` của Cursor (chuỗi hoặc mảng phần tử `{ type: 'text', text }`), trả về `''` cho đầu vào nullish, rỗng hoặc không phải văn bản.
+
+## Ví dụ sử dụng
+
+```typescript
+import { AiCursorCliParser } from '@dxtmisha/ai'
+
+const parser = new AiCursorCliParser()
+
+const result = parser.toGenerateResult(
+  JSON.stringify({
+    type: 'result',
+    subtype: 'success',
+    is_error: false,
+    session_id: 'cursor-sess-1',
+    result: 'Phản hồi từ Cursor',
+    usage: {
+      input_tokens: 100,
+      cache_read_input_tokens: 30,
+      cache_creation_input_tokens: 10,
+      output_tokens: 45
+    }
+  }),
+  'gpt-5'
+)
+
+const action = parser.parseStreamLine(
+  JSON.stringify({
+    type: 'assistant',
+    message: {
+      role: 'assistant',
+      content: [{ type: 'text', text: 'Xin chào Cursor!' }]
+    }
+  })
+)
+// { type: 'text-delta', delta: 'Xin chào Cursor!' }
+```
+
+## Các kiểu dữ liệu
+
+### AiCursorCliUsage
+- `input_tokens?: number` — số lượng token đầu vào không lưu bộ đệm.
+- `output_tokens?: number` — số lượng token đầu ra.
+- `cache_read_input_tokens?: number` — số lượng token đầu vào đọc từ bộ đệm.
+- `cache_creation_input_tokens?: number` — số lượng token đầu vào ghi vào bộ đệm.
+
+### AiCursorCliResultPayload
+- `type?: string` — loại sự kiện (`'result'`).
+- `subtype?: string` — phân loại kết quả (ví dụ `'success'`, `'error'`).
+- `is_error?: boolean` — cho biết quá trình thực thi có kết thúc bằng lỗi hay không.
+- `result?: string` — văn bản phản hồi được tạo hoặc thông báo lỗi.
+- `session_id?: string` — mã định danh phiên.
+- `usage?: AiCursorCliUsage` — số liệu sử dụng token thô.
+
+### AiCursorCliMessageContentPart
+- `type?: string` — loại phần nội dung (ví dụ `'text'`).
+- `text?: string` — nội dung văn bản.
+
+### AiCursorCliAssistantMessage
+- `role?: string` — vai trò tin nhắn (`'assistant'`).
+- `content?: AiCursorCliMessageContentPart[] | string` — mảng các phần nội dung hoặc chuỗi văn bản trực tiếp.
+
+### AiCursorCliStreamDelta
+- `type?: string` — loại mảnh delta (ví dụ `'text_delta'`).
+- `text?: string` — mảnh văn bản tăng dần.
+
+### AiCursorCliStreamInnerEvent
+- `type?: string` — loại sự kiện bên trong (ví dụ `'content_block_delta'`).
+- `delta?: AiCursorCliStreamDelta` — dữ liệu mảnh tăng dần.
+
+### AiCursorCliStreamEvent
+- `type?: string` — loại sự kiện (`'system'`, `'user'`, `'thinking'`, `'assistant'`, `'tool_call'`, `'stream_event'`, `'result'`).
+- `subtype?: string` — phân loại sự kiện (ví dụ `'init'`, `'success'`).
+- `session_id?: string` — mã định danh phiên.
+- `is_error?: boolean` — cho biết sự kiện `result` cuối cùng có báo lỗi hay không.
+- `result?: string` — văn bản kết quả cuối cùng trong sự kiện `result`.
+- `usage?: AiCursorCliUsage` — số liệu token trong sự kiện `result` cuối cùng.
+- `message?: AiCursorCliAssistantMessage` — dữ liệu tin nhắn trợ lý khi `type === 'assistant'`.
+- `event?: AiCursorCliStreamInnerEvent` — sự kiện luồng lồng nhau khi `type === 'stream_event'`.

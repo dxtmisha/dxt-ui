@@ -1,0 +1,89 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiStreamWriter - Писатель потоков AI SDK v4'/>
+
+# Класс AiStreamWriter
+
+Класс `AiStreamWriter` — это писатель состояния поверх Web Streams `ReadableStreamDefaultController<AiCliStreamPart>`, реализующий потоковый протокол `LanguageModel` Vercel AI SDK v4. Он автоматически управляет переходами блоков (`stream-start`, `response-metadata`, `reasoning-start`/`delta`/`end`, `text-start`/`delta`/`end`, `error` и `finish`), идемпотентным завершением потока и защитой от записи в закрытый контроллер для провайдеров вроде `AiEndpoint` и `AiClaudeAgent`.
+
+## Ключевые особенности
+
+- **Автоматические переходы блоков** — лениво открывает блоки `reasoning` и `text` при первом непустом фрагменте и автоматически закрывает активный противоположный блок при переключении между рассуждениями и текстом.
+- **Фильтрация пустых фрагментов** — пропускает пустые строки `''` без открытия или закрытия блоков, но сохраняет значимые пробельные токены (`' '`, `'\n'`, `'\t'`) и строки вроде `'0'`.
+- **Идемпотентное завершение и защита закрытия** — отправляет финальное событие `finish` не более одного раза, позволяет повторному вызову `finish(..., true)` закрыть поток без дублирования `finish` и безопасно игнорирует все операции записи после закрытия или сбоя потока.
+- **Поддержка отмены потребителем** — предоставляет `markClosed()` для обработчика `cancel()` потока `ReadableStream`, превращая последующие записи продюсера в безопасные no-op без исключений.
+- **Цепочка вызовов и SSR-изоляция** — все изменяющие методы возвращают `this`, а состояние строго привязано к экземпляру без глобальных переменных и зависимостей от DOM.
+
+## Конструктор
+
+```typescript
+new AiStreamWriter(
+  controller: ReadableStreamDefaultController<AiCliStreamPart>,
+  textBlockId?: string,
+  reasoningBlockId?: string
+)
+```
+
+**Параметры:**
+- `controller: ReadableStreamDefaultController<AiCliStreamPart>` — контроллер Web Streams, принимающий элементы потока Vercel AI SDK v4.
+- `textBlockId: string = 'text-0'` — идентификатор, передаваемый в события `text-start`, `text-delta` и `text-end`.
+- `reasoningBlockId: string = 'reasoning-0'` — идентификатор, передаваемый в события `reasoning-start`, `reasoning-delta` и `reasoning-end`.
+
+## Методы
+
+### Проверки состояния
+- `isClosed(): boolean` — Возвращает `true`, если контроллер потока уже закрыт, завершён с ошибкой или помечен как закрытый.
+- `isFinished(): boolean` — Возвращает `true`, если завершающее событие `finish` уже было отправлено.
+- `hasEmittedText(): boolean` — Возвращает `true`, если был отправлен хотя бы один непустой текстовый фрагмент.
+
+### Запись событий потока
+- `start(): this` — Отправляет начальное событие `{ type: 'stream-start', warnings: [] }`, если поток открыт.
+- `metadata(modelId: string, id?: string): this` — Отправляет событие `response-metadata` с `modelId`, текущим `timestamp: new Date()` и опциональным непустым `id`.
+- `reasoning(delta: string): this` — Пропускает пустые строки; иначе закрывает активный текстовый блок, лениво отправляет `reasoning-start` и добавляет `reasoning-delta`.
+- `text(delta: string): this` — Пропускает пустые строки; иначе закрывает активный блок рассуждений, лениво отправляет `text-start`, устанавливает флаг `hasEmittedText()` и добавляет `text-delta`.
+- `closeBlocks(): this` — Закрывает открытые блоки рассуждений и текста (`reasoning-end` / `text-end`) без закрытия самого контроллера (безопасный no-op, если поток уже закрыт).
+- `error(error: unknown, closeStream?: boolean): this` — Отправляет событие `{ type: 'error', error }`; при `closeStream = true` (по умолчанию `false`) предварительно закрывает открытые блоки, а затем закрывает контроллер потока.
+
+### Завершение и закрытие потока
+- `finish(finishReason?: AiCliGenerateResult['finishReason'], usage?: AiCliUsage, closeStream?: boolean): this` — Закрывает открытые блоки и однократно отправляет событие `finish` (по умолчанию `{ unified: 'stop', raw: undefined }` и `toAiUsage()`). При `closeStream = true` (по умолчанию `false`) также закрывает контроллер потока, даже если `finish` уже отправлялся ранее.
+- `close(): this` — Однократно закрывает `controller` и помечает писатель как закрытый.
+- `fail(error: unknown): this` — Однократно завершает `controller` с ошибкой через `controller.error(error)` и помечает писатель как закрытый.
+- `markClosed(): this` — Помечает писатель как закрытый без вызова `controller.close()` (предназначен для колбэка `cancel()` потока `ReadableStream`).
+
+## Пример использования
+
+```typescript
+import { AiStreamWriter, toAiUsage, type AiCliStreamPart } from '@dxtmisha/ai'
+
+let writer: AiStreamWriter | undefined
+
+const stream = new ReadableStream<AiCliStreamPart>({
+  start: (controller) => {
+    writer = new AiStreamWriter(controller)
+
+    writer
+      .start()
+      .metadata('gpt-4o', 'session-42')
+      .reasoning('Анализ запроса...')
+      .text('Привет, ')
+      .text('мир!')
+      .finish(
+        { unified: 'stop', raw: 'stop' },
+        toAiUsage({ inputTotal: 12, outputTotal: 8 }),
+        true
+      )
+  },
+  cancel: () => {
+    writer?.markClosed()
+  }
+})
+```
+
+## Типы
+
+### AiCliStreamPart
+- Объединение типов событий потока Vercel AI SDK v4, возвращаемых `LanguageModel.doStream()` (`stream-start`, `response-metadata`, `reasoning-start`, `reasoning-delta`, `reasoning-end`, `text-start`, `text-delta`, `text-end`, `error`, `finish` и сопутствующие события).
+
+### AiCliUsage
+- `inputTokens: { total?: number, noCache?: number, cacheRead?: number, cacheWrite?: number }` — Нормализованные счётчики входных токенов (формируются через `toAiUsage()`).
+- `outputTokens: { total?: number, text?: number, reasoning?: number }` — Нормализованные счётчики выходных токенов (формируются через `toAiUsage()`).

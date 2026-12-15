@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/aiProviderDeepSeek - Factory nhà cung cấp DeepSeek'/>
+
+# `aiProviderDeepSeek`
+
+Hàm bọc khởi tạo lười cho nhà cung cấp **DeepSeek** thông qua Chat Completions API của `@ai-sdk/openai`. Tự động nạp động `@ai-sdk/openai` tại thời điểm chạy, cấu hình `createOpenAI` với `name: 'deepseek'` và URL gốc của DeepSeek, cô lập việc đọc khóa API sang `DEEPSEEK_API_KEY` (không bao giờ rơi về `OPENAI_API_KEY`), đồng thời trả về factory `LanguageModel` định tuyến qua `.chat(modelId)`.
+
+## Cách thức hoạt động
+
+- Nạp lười `@ai-sdk/openai` bằng `import()` động, giữ gói này như một peer dependency tùy chọn cho đến khi thực sự được gọi.
+- Trích xuất `apiKey`, `baseURL` và `headers` từ `options` thông qua `toAiProviderSettings(options)`.
+- Khởi tạo `createOpenAI(...)` với `name: 'deepseek'` và mặc định `baseURL` là `'https://api.deepseek.com'`.
+- Sử dụng `options.key` khi được truyền vào; nếu bỏ trống sẽ dùng hàm giải quyết lười an toàn với SSR để đọc và cắt khoảng trắng `process.env.DEEPSEEK_API_KEY`, ném lỗi rõ ràng khi thiếu khóa và ngăn hoàn toàn việc dùng nhầm `OPENAI_API_KEY`.
+- Trả về `AiProviderFactory` chuyển tiếp mọi `modelId` tới `provider.chat(modelId)` (Chat Completions API).
+
+**Tham số:**
+- `options?: AiConfigOptions` — Tùy chọn cấu hình client:
+  - `key?: string` — Khóa API DeepSeek (mặc định dùng `DEEPSEEK_API_KEY` khi bỏ trống; ném lỗi nếu cả hai đều không được thiết lập).
+  - `baseURL?: string` — URL gốc API tương thích DeepSeek tùy chỉnh (mặc định `'https://api.deepseek.com'`).
+  - `headers?: Record<string, string>` — Các tiêu đề HTTP tùy chỉnh.
+
+**Trả về:** `Promise<AiProviderFactory>` — Promise trả về factory nhà cung cấp DeepSeek đã khởi tạo.
+
+## Ví dụ
+
+```typescript
+import { aiProviderDeepSeek } from '@dxtmisha/ai'
+
+// Truyền khóa tường minh với URL gốc DeepSeek mặc định
+const factory = await aiProviderDeepSeek({
+  key: process.env.DEEPSEEK_API_KEY
+})
+
+const chatModel = factory('deepseek-chat')
+const reasonerModel = factory('deepseek-reasoner')
+
+// Hoặc tự động đọc DEEPSEEK_API_KEY từ biến môi trường
+const envFactory = await aiProviderDeepSeek()
+```

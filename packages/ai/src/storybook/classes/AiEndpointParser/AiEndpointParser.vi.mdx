@@ -1,0 +1,94 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiEndpointParser - Trình phân tích phản hồi HTTP & SSE'/>
+
+# Lớp AiEndpointParser
+
+Lớp `AiEndpointParser` phân tích các phản hồi JSON hoặc văn bản thuần không phát luồng, khung Server-Sent Events (SSE) thô, dữ liệu `data:` của SSE và thống kê token đơn giản từ backend `AiEndpoint` sang các cấu trúc chuẩn hóa tương thích Vercel AI SDK v4.
+
+## Các tính năng chính
+
+- **Phân tích phản hồi không phát luồng linh hoạt** — trích xuất văn bản phản hồi từ các trường `text`, `content` hoặc `message` (hoặc chuỗi thuần), kèm `finishReason` đã xác thực, `reasoning` và `usage` tùy chọn.
+- **Tuân thủ chuẩn WHATWG SSE** — tách các dòng `event:` và `data:` theo cả LF/CRLF, nối nhiều dòng `data:` bằng `\n` và chỉ loại bỏ tối đa một dấu cách đầu sau `data:` để bảo toàn khoảng trắng đầu của token văn bản thuần.
+- **Hỗ trợ đa dạng sự kiện SSE** — xử lý `[DONE]`, `finish` / `done`, `reasoning` / `reasoning-delta`, `error`, các delta văn bản (`delta` / `text` / `content`), chuỗi JSON và văn bản thuần dự phòng.
+- **Hook tùy chỉnh** — hỗ trợ các hàm tùy chọn `parseResponse` và `parseSseEvent` được sao chép bảo vệ trong hàm khởi tạo.
+- **Đẳng cấu cho trình duyệt & SSR** — thuần TypeScript, không phụ thuộc DOM hay API riêng của Node.js.
+
+## Hàm khởi tạo
+
+```typescript
+new AiEndpointParser(
+  options?: Pick<AiEndpointOptions, 'parseResponse' | 'parseSseEvent'>
+)
+```
+
+**Tham số:**
+- `options: Pick<AiEndpointOptions, 'parseResponse' | 'parseSseEvent'> = {}` — các hook phân tích tùy chọn từ `AiEndpointOptions`.
+
+## Các phương thức
+
+### Phân tích & Chuẩn hóa
+
+#### `parseGeneratePayload`
+Phân tích nội dung phản hồi JSON hoặc văn bản thuần không phát luồng thành `AiEndpointResponsePayload` chuẩn hóa.
+
+**Tham số:**
+- `data: unknown` — đối tượng JSON đã phân tích hoặc chuỗi văn bản thuần từ backend.
+
+**Trả về:** `AiEndpointResponsePayload` — dữ liệu chuẩn hóa gồm `text` và các trường tùy chọn `reasoning`, `finishReason` đã xác thực và `usage`.
+
+```typescript
+const parser = new AiEndpointParser()
+const payload = parser.parseGeneratePayload({
+  text: 'Đơn hàng đã được xác nhận',
+  finishReason: 'stop',
+  usage: { inputTokens: 15, outputTokens: 6 }
+})
+```
+
+#### `parseSseChunk`
+Phân tích chuỗi dữ liệu `data:` của một sự kiện SSE thành `AiEndpointStreamChunk` (`text`, `reasoning`, `finish` hoặc `error`), hoặc `undefined` nếu rỗng/bỏ qua.
+
+**Tham số:**
+- `data: string` — chuỗi dữ liệu SSE thô.
+- `event?: string` — tên sự kiện SSE `event:` tùy chọn dùng làm loại dự phòng khi JSON không có trường `type`.
+
+**Trả về:** `AiEndpointStreamChunk | undefined` — mảnh luồng đã chuẩn hóa hoặc `undefined`.
+
+```typescript
+const chunk = parser.parseSseChunk('{"type":"reasoning-delta","delta":"Đang suy luận..."}')
+// { type: 'reasoning', text: 'Đang suy luận...' }
+```
+
+#### `parseSseFrame`
+Phân tích khung SSE thô gồm các dòng `event:` và `data:` thành `AiEndpointStreamChunk`. Bỏ qua các khung rỗng hoặc chỉ có bình luận mà không có dòng `data:`.
+
+**Tham số:**
+- `frame: string` — văn bản khung SSE thô được ngăn cách bởi dòng trống.
+
+**Trả về:** `AiEndpointStreamChunk | undefined` — mảnh luồng đã chuẩn hóa hoặc `undefined`.
+
+```typescript
+const chunk = parser.parseSseFrame('event: finish\ndata: {"finishReason":"stop"}')
+// { type: 'finish', finishReason: 'stop' }
+```
+
+#### `toSdkUsage`
+Chuyển đổi bộ đếm token đơn giản (`inputTokens`, `outputTokens`) sang đối tượng `LanguageModelV4Usage` (`AiCliUsage`) chuẩn hóa của Vercel AI SDK v4 thông qua `toAiUsage()`.
+
+**Tham số:**
+- `usage?: AiEndpointResponsePayload['usage']` — bộ đếm token tùy chọn từ endpoint.
+
+**Trả về:** `AiCliUsage` — thống kê token chuẩn hóa theo Vercel AI SDK v4.
+
+```typescript
+const usage = parser.toSdkUsage({ inputTokens: 10, outputTokens: 4 })
+```
+
+## Kiểu dữ liệu
+
+### `AiEndpointResponsePayload`
+- `text: string` — văn bản phản hồi của trợ lý.
+- `reasoning?: string` — văn bản suy luận tùy chọn.
+- `finishReason?: 'stop' | 'length' | 'content-filter' | 'tool-calls' | 'error' | 'other'` — lý do kết thúc đã xác thực tùy chọn.
+- `usage?: { inputTokens?: number; outputTokens?: number; totalTokens?: number }` — bộ đếm token tùy chọn.

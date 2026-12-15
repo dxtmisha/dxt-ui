@@ -1,0 +1,54 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/aiProviderClaudeAgent - Фабрика провайдера Claude Agent SDK'/>
+
+# `aiProviderClaudeAgent`
+
+Ленивая функция-обёртка провайдера **Claude Agent SDK** (`@anthropic-ai/claude-agent-sdk`). Создаёт экземпляр `AiClaudeAgent` с переданными `AiConfigOptions` и возвращает фабрику провайдера **Vercel AI SDK v4** (`AiProviderFactory`).
+
+## Как это работает
+
+- Создаёт изолированный экземпляр `AiClaudeAgent(options)` на каждый вызов и делегирует инициализацию методу `createFactory()`, исключая общее изменяемое состояние между вызовами и SSR-запросами.
+- Лениво загружает `@anthropic-ai/claude-agent-sdk` с помощью динамического `import()`, оставляя пакет опциональной peer-зависимостью до момента фактического вызова.
+- Проверяет экспортируемую функцию `query` (маршрутизируя ошибки отсутствующего или некорректного экспорта через `ErrorCenter`) и возвращает вызываемую фабрику `AiProviderFactory` с поддержкой `doGenerate()` и `doStream()`.
+- Передаёт `options.key` (или `options.providerOptions.claudeAgent.apiKey`) в `env.ANTHROPIC_API_KEY`, недеструктивно объединяет `providerOptions.claudeAgent` с параметрами конкретного вызова и фильтрует опасные для прототипа ключи в пользовательском `env`.
+
+**Параметры:**
+- `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:
+  - `key?: string` — Опциональный API-ключ Anthropic, передаваемый в `env.ANTHROPIC_API_KEY` (если не указан, используется `process.env.ANTHROPIC_API_KEY`).
+  - `options?: AiCallOptions` — Опциональные параметры вызова, включая `providerOptions.claudeAgent` (`cwd`, `env`, `permissionMode`, `allowDangerouslySkipPermissions`, `maxTurns`, `allowedTools`, `disallowedTools` и др.).
+
+**Возвращает:** `Promise<AiProviderFactory>` — Промис с инициализированной фабрикой провайдера Claude Agent SDK (`(modelId: string) => LanguageModel`).
+
+## Примеры
+
+```typescript
+import { Ai, AiProviders, aiProviderClaudeAgent } from '@dxtmisha/ai'
+
+// Прямое использование фабрики
+const factory = await aiProviderClaudeAgent({
+  key: process.env.ANTHROPIC_API_KEY,
+  options: {
+    providerOptions: {
+      claudeAgent: {
+        cwd: process.cwd(),
+        permissionMode: 'acceptEdits',
+        maxTurns: 5
+      }
+    }
+  }
+})
+
+const model = factory('claude-sonnet-4-5')
+
+// Регистрация в качестве ленивого провайдера в AiProviders
+AiProviders.add('claude-agent', aiProviderClaudeAgent)
+
+const ai = new Ai({
+  provider: 'claude-agent',
+  key: process.env.ANTHROPIC_API_KEY,
+  model: 'claude-sonnet-4-5'
+})
+
+const reply = await ai.generate('Проверь структуру репозитория.')
+```

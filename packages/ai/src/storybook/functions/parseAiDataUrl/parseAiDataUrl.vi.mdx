@@ -1,0 +1,39 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/parseAiDataUrl - Phân tích Base64 Data URL'/>
+
+# `parseAiDataUrl`
+
+Phân tích một base64 `data:` URL theo chuẩn RFC 2397 (`data:<mime>[;<param>...];base64,<payload>`) thành kiểu MIME đã trích xuất và chuỗi dữ liệu base64 thô. Trả về `undefined` khi đầu vào không phải là một base64 data URL hợp lệ và khác rỗng.
+
+## Cách thức hoạt động
+
+- Cắt bỏ khoảng trắng đầu và cuối chuỗi đầu vào và trả về `undefined` ngay lập tức nếu chuỗi rỗng.
+- Khớp lược đồ `data:` và thẻ `;base64,` **không phân biệt chữ hoa/thường** (`DATA:`, `;BASE64,`), hỗ trợ các tham số kiểu MIME tùy chọn theo RFC 2397 (như `;charset=utf-8`) trước `;base64,`.
+- Giữ nguyên **dữ liệu base64 nhiều dòng theo RFC 2045** (`\r\n` / `\n`) đồng thời cắt bỏ khoảng trắng thừa ở hai đầu payload; trả về `undefined` nếu payload rỗng hoặc chỉ chứa khoảng trắng.
+- Cắt khoảng trắng ở kiểu MIME đã trích xuất và bỏ hoàn toàn thuộc tính `mime` khi phần MIME rỗng hoặc chỉ gồm khoảng trắng (ví dụ: `data:;base64,...`).
+
+**Tham số:**
+- `value: string` — Chuỗi data URL cần phân tích.
+
+**Trả về:** `AiParsedDataUrl | undefined` — Đối tượng chứa các thành phần đã phân tích hoặc `undefined` nếu chuỗi không khớp base64 data URL hợp lệ khác rỗng:
+- `mime?: string` — Kiểu MIME đã trích xuất nếu có và không rỗng.
+- `base64: string` — Dữ liệu base64 thô không kèm tiền tố `data:` URL.
+
+## Ví dụ
+
+```typescript
+import { parseAiDataUrl } from '@dxtmisha/ai'
+
+parseAiDataUrl('data:image/png;base64,iVBORw0KGgo=')
+// { mime: 'image/png', base64: 'iVBORw0KGgo=' }
+
+parseAiDataUrl('data:text/plain;charset=utf-8;base64,SGVsbG8=')
+// { mime: 'text/plain', base64: 'SGVsbG8=' }
+
+parseAiDataUrl('data:;base64,SGVsbG8=')
+// { base64: 'SGVsbG8=' }
+
+parseAiDataUrl('https://example.com/image.png')
+// undefined
+```

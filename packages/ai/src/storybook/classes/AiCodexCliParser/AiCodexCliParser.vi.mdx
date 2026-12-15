@@ -1,0 +1,71 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiCodexCliParser - Trình phân tích đầu ra OpenAI Codex CLI'/>
+
+# Lớp AiCodexCliParser
+
+Lớp `AiCodexCliParser` kế thừa `AiCliParser` để phân tích luồng sự kiện NDJSON từ OpenAI Codex CLI (`codex exec --json`) và số liệu sử dụng token của Codex thành cấu trúc chuẩn Vercel AI SDK v4.
+
+## Các tính năng chính
+
+- **Chuẩn hóa luồng sự kiện NDJSON** — `parseStreamLine()` ánh xạ `thread.started` (với `thread_id` không rỗng), `item.completed` (`agent_message`), `turn.completed`, `turn.failed` và `error` cấp cao nhất sang `AiCliStreamAction`, trả về `undefined` cho văn bản thuần.
+- **Dự phòng văn bản thuần khi tạo phản hồi** — `toGenerateResult()` tổng hợp các sự kiện NDJSON đã nhận diện thành `AiCliGenerateResult`, đồng thời giữ nguyên văn bản thuần, mảng JSON và JSON tùy ý không phải của Codex khi không có sự kiện Codex nào.
+- **Chuẩn hóa thống kê token** — `toUsage()` chuyển đổi `input_tokens`, `cached_input_tokens` và `output_tokens` sang `AiCliUsage` (giới hạn `noCache` không âm, giữ nguyên giá trị `0` và lọc các số không hữu hạn).
+- **Định tuyến lỗi tập trung** — ánh xạ sự kiện `turn.failed` và `error` sang chi tiết lỗi kết quả và báo cáo lỗi khi phản hồi rỗng qua `ErrorCenter` (`group: 'codex-cli'`, `code: 'status'`).
+
+## Các phương thức
+
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Tạo đối tượng `AiCliGenerateResult` chuẩn hóa (kế thừa từ `AiCliParser`).
+- `parseStreamEvent(rawLine: string): AiCodexCliStreamEvent | undefined` — Phân tích một dòng NDJSON khi có trường chuỗi riêng `type`, trả về `undefined` cho văn bản thuần hoặc JSON không phải sự kiện.
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Ánh xạ một dòng NDJSON đã cắt khoảng trắng thành `AiCliStreamAction`, hoặc `undefined` cho văn bản thuần.
+- `toEmptyUsage(): AiCliUsage` — Trả về đối tượng thống kê token rỗng chuẩn Vercel AI SDK v4 (kế thừa từ `AiCliParser`).
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Phân tích `stdout` NDJSON thô thành `AiCliGenerateResult`, giữ nguyên văn bản thuần nếu không có sự kiện Codex hợp lệ.
+- `toUsage(usage?: Readonly<AiCodexCliUsage> | null): AiCliUsage` — Chuyển đổi bộ đếm token thô của Codex CLI sang đối tượng `AiCliUsage` chuẩn hóa.
+
+## Ví dụ sử dụng
+
+```typescript
+import { AiCodexCliParser } from '@dxtmisha/ai'
+
+const parser = new AiCodexCliParser()
+
+const stdout = [
+  JSON.stringify({ type: 'thread.started', thread_id: 'thread-42' }),
+  JSON.stringify({
+    type: 'item.completed',
+    item: { id: 'item_1', type: 'agent_message', text: 'Hoàn tất.' }
+  }),
+  JSON.stringify({
+    type: 'turn.completed',
+    usage: { input_tokens: 100, cached_input_tokens: 40, output_tokens: 30 }
+  })
+].join('\n')
+
+const result = parser.toGenerateResult(stdout, 'gpt-5-codex')
+
+const action = parser.parseStreamLine('{"type":"thread.started","thread_id":"thread-42"}')
+// { type: 'metadata', id: 'thread-42' }
+```
+
+## Các kiểu dữ liệu
+
+### AiCodexCliUsage
+- `input_tokens?: number` — tổng số lượng token đầu vào.
+- `cached_input_tokens?: number` — số lượng token đầu vào được đọc từ bộ nhớ đệm.
+- `output_tokens?: number` — số lượng token đầu ra.
+
+### AiCodexCliItem
+- `id?: string` — mã định danh duy nhất của phần tử.
+- `type?: string` — loại phần tử (ví dụ `'agent_message'`, `'reasoning'`, `'command_execution'`).
+- `text?: string` — nội dung văn bản cho tin nhắn hoặc suy luận.
+
+### AiCodexCliTurnError
+- `message?: string` — thông báo lỗi dễ đọc bên trong sự kiện `turn.failed`.
+
+### AiCodexCliStreamEvent
+- `type?: string` — loại sự kiện (`'thread.started'`, `'turn.started'`, `'item.completed'`, `'turn.completed'`, `'turn.failed'`, `'error'`).
+- `thread_id?: string` — mã định danh luồng hội thoại trong sự kiện `thread.started`.
+- `item?: AiCodexCliItem` — dữ liệu phần tử trong các sự kiện `item.*`.
+- `usage?: AiCodexCliUsage` — số liệu sử dụng token trong sự kiện `turn.completed`.
+- `error?: AiCodexCliTurnError` — dữ liệu lỗi trong sự kiện `turn.failed`.
+- `message?: string` — thông báo lỗi trong sự kiện `error` cấp cao nhất.

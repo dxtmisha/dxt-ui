@@ -1,8 +1,10 @@
-import type {
-  AiCliCallOptions,
-  AiCliGenerateResult,
-  AiCliLanguageModel,
-  AiCliStreamResult
+import { isString } from '@dxtmisha/functional-basic'
+import {
+  AI_SUPPORTED_HTTP_URLS,
+  type AiCliCallOptions,
+  type AiCliGenerateResult,
+  type AiCliLanguageModel,
+  type AiCliStreamResult
 } from '../../types/aiCliTypes'
 import type { AiProviderFactory } from '../../types/aiTypes'
 import type { AiCliConfig } from './AiCli/AiCliConfig'
@@ -11,11 +13,6 @@ import type { AiCliParser } from './AiCli/AiCliParser'
 import { AiCliProcess } from './AiCli/AiCliProcess'
 import { AiCliPrompt } from './AiCli/AiCliPrompt'
 import { AiCliStream } from './AiCli/AiCliStream'
-
-/** Supported HTTP(S) URL patterns forwarded directly to prompt serialization without SDK pre-download / Шаблоны HTTP(S) URL, передаваемые напрямую без предварительного скачивания SDK */
-const CLI_SUPPORTED_URLS: AiCliLanguageModel['supportedUrls'] = {
-  '*/*': [/^https?:\/\//i]
-}
 
 /**
  * Abstract provider orchestrator integrating a CLI executable with the Vercel AI SDK v4 (`LanguageModel`).
@@ -161,15 +158,15 @@ export abstract class AiCli<
    * @param modelId model identifier (optional; defaults to CLI default model) / идентификатор модели (опционально; по умолчанию модель CLI)
    * @returns language model instance / экземпляр языковой модели
    */
-  createModel(modelId: string = ''): AiCliLanguageModel {
-    const resolvedModelId = modelId.trim()
+  createModel(modelId?: string | null): AiCliLanguageModel {
+    const resolvedModelId = isString(modelId) ? modelId.trim() : ''
     const displayModelId = resolvedModelId || 'default'
 
     return {
       specificationVersion: 'v4',
       provider: this.config.getDescriptor().providerId,
       modelId: displayModelId,
-      supportedUrls: CLI_SUPPORTED_URLS,
+      supportedUrls: AI_SUPPORTED_HTTP_URLS,
       doGenerate: (callOptions: AiCliCallOptions): Promise<AiCliGenerateResult> =>
         this.getGenerator().execute(resolvedModelId, displayModelId, callOptions),
       doStream: (callOptions: AiCliCallOptions): Promise<AiCliStreamResult> =>

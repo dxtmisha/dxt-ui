@@ -1,0 +1,64 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/aiProviderClaudeCli - Claude Code CLI Provider Factory'/>
+
+# `aiProviderClaudeCli`
+
+Lazy provider wrapper for **Claude Code CLI (`claude`)**. Initializes `AiClaudeCLI` with `options?.options?.providerOptions` and returns its **Vercel AI SDK v4** provider factory (`AiProviderFactory`).
+
+## How it works
+
+- Instantiates `new AiClaudeCLI(options?.options?.providerOptions)`.
+- Calls `.createFactory()`, lazily verifying `node:child_process` (`spawn`) availability and returning a callable `AiProviderFactory` backed by the local `claude` CLI process (`--output-format json` for non-streaming calls and `--output-format stream-json --verbose --include-partial-messages` for token-level NDJSON streaming).
+- Registers directly with `AiProviders` (e.g., `AiProviders.add('claude-cli', aiProviderClaudeCli)`) for use with `Ai` / `AiChat` or can be called standalone with `generateText()` / `streamText()`, without requiring an external SDK package or API key.
+
+**Parameters:**
+- `options?: AiConfigOptions` — Optional client configuration options:
+  - `options?: AiCallOptions` — Additional generation options:
+    - `providerOptions?: AiCallOptions['providerOptions']` — Provider-specific options containing the `claudeCli` configuration object:
+      - `command?: string` — CLI executable name or path (defaults to `'claude'`).
+      - `cwd?: string` — Working directory for spawning the CLI process.
+      - `args?: string[]` — Additional CLI arguments forwarded to `claude`.
+      - `env?: Record<string, string>` — Custom environment variables merged with `process.env`.
+      - `timeoutMs?: number` — Execution timeout in milliseconds (positive finite value).
+
+**Returns:** `Promise<AiProviderFactory>` — Promise resolving to the initialized Claude Code CLI provider factory.
+
+## Examples
+
+```typescript
+import { Ai, AiProviders, aiProviderClaudeCli } from '@dxtmisha/ai'
+
+// Direct provider factory initialization
+const factory = await aiProviderClaudeCli({
+  options: {
+    providerOptions: {
+      claudeCli: {
+        cwd: '/path/to/workspace',
+        args: ['--permission-mode', 'plan'],
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const model = factory('claude-sonnet-4-5')
+
+// Registration with AiProviders and Ai client
+AiProviders.add('claude-cli', aiProviderClaudeCli)
+
+const ai = new Ai({
+  provider: 'claude-cli',
+  model: 'claude-sonnet-4-5',
+  options: {
+    providerOptions: {
+      claudeCli: {
+        cwd: process.cwd(),
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const reply = await ai.generate('Summarize repository architecture.', false)
+```

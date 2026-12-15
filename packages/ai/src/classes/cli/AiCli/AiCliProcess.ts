@@ -1,4 +1,4 @@
-import { ErrorCenter } from '@dxtmisha/functional-basic'
+import { ErrorCenter, isFunction, isNull } from '@dxtmisha/functional-basic'
 import type { ChildProcess, spawn as nodeSpawn } from 'node:child_process'
 import type {
   AiCliOutputFormat,
@@ -28,6 +28,29 @@ export class AiCliProcess {
   }
 
   /**
+   * Throws and reports an abort error via `ErrorCenter` if `abortSignal` is already aborted.
+   *
+   * Выбрасывает и регистрирует ошибку отмены через `ErrorCenter`, если `abortSignal` уже прерван.
+   * @param abortSignal optional abort signal / опциональный сигнал отмены
+   */
+  assertNotAborted(abortSignal?: AbortSignal): void {
+    if (abortSignal?.aborted) {
+      const descriptor = this.config.getDescriptor()
+      const message = `${descriptor.displayName} request was aborted`
+      const error = abortSignal.reason ?? new Error(message)
+
+      ErrorCenter.on({
+        group: descriptor.providerId,
+        code: 'aborted',
+        message,
+        details: error
+      })
+
+      throw error
+    }
+  }
+
+  /**
    * Creates a descriptive error when a CLI process exits with a non-zero status.
    *
    * Создаёт информативную ошибку при завершении процесса CLI с ненулевым кодом.
@@ -37,9 +60,9 @@ export class AiCliProcess {
    * @returns error instance / экземпляр ошибки
    */
   createExitError(
-    exitCode: number | null,
-    stderrText: string,
-    stdoutText: string
+    exitCode?: number | null,
+    stderrText: string = '',
+    stdoutText: string = ''
   ): Error {
     const descriptor = this.config.getDescriptor()
     const details = stderrText.trim() || stdoutText.trim()
@@ -70,6 +93,19 @@ export class AiCliProcess {
     if (!this.spawnPromise) {
       this.spawnPromise = import('node:child_process')
         .then(({ spawn }) => {
+          if (!isFunction(spawn)) {
+            const descriptor = this.config.getDescriptor()
+            const message = `${descriptor.displayName} requires Node.js child_process.spawn`
+
+            ErrorCenter.on({
+              group: descriptor.providerId,
+              code: 'spawnUnavailable',
+              message
+            })
+
+            throw new Error(message)
+          }
+
           this.spawnFunction = spawn
           return spawn
         })
@@ -82,6 +118,24 @@ export class AiCliProcess {
   }
 
   /**
+   * Reports a child process spawn or runtime error via `ErrorCenter`.
+   *
+   * Регистрирует ошибку запуска или выполнения дочернего процесса через `ErrorCenter`.
+   * @param error child process error / ошибка дочернего процесса
+   */
+  reportProcessError(error: unknown): void {
+    const descriptor = this.config.getDescriptor()
+    const message = error instanceof Error ? error.message : String(error)
+
+    ErrorCenter.on({
+      group: descriptor.providerId,
+      code: 'processError',
+      message,
+      details: error
+    })
+  }
+
+  /**
    * Spawns the CLI process and attaches `abortSignal` and `timeoutMs` cancellation hooks.
    * Requires `ensureSpawn()` to have been resolved beforehand.
    *
@@ -91,15 +145,15 @@ export class AiCliProcess {
    * @param modelId resolved model identifier / итоговый идентификатор модели
    * @param promptText serialized prompt text / сериализованный текст prompt
    * @param abortSignal optional abort signal / опциональный сигнал отмены
-   * @param onCancel cancellation callback / колбэк при отмене или таймауте
+   * @param onCancel optional cancellation callback / опциональный колбэк при отмене или таймауте
    * @returns spawned child process and cleanup handler / запущенный процесс и функция очистки
    */
   spawn(
     outputFormat: AiCliOutputFormat,
     modelId: string,
     promptText: string,
-    abortSignal: AbortSignal | undefined,
-    onCancel: (error: unknown) => void
+    abortSignal?: AbortSignal,
+    onCancel?: (error: unknown) => void
   ): AiCliSpawnedProcess {
     const childProcess = this.createChildProcess(outputFormat, modelId, promptText)
     let cleanupAbort: () => void = () => {}
@@ -112,7 +166,7 @@ export class AiCliProcess {
 
     const handleCancel = (error: unknown): void => {
       cleanup()
-      onCancel(error)
+      onCancel?.(error)
     }
 
     cleanupAbort = this.attachAbort(childProcess, abortSignal, handleCancel)
@@ -131,7 +185,11 @@ export class AiCliProcess {
    * @param childProcess spawned child process / запущенный дочерний процесс
    */
   terminate(childProcess: ChildProcess): void {
-    if (!childProcess.killed) {
+    if (
+      !childProcess.killed
+      && isNull(childProcess.exitCode)
+      && isNull(childProcess.signalCode)
+    ) {
       childProcess.kill('SIGTERM')
     }
   }
@@ -195,7 +253,7 @@ export class AiCliProcess {
   ): () => void {
     const timeoutMs = this.config.getTimeoutMs()
 
-    if (!timeoutMs || !Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    if (isNull(timeoutMs) || !Number.isFinite(timeoutMs) || timeoutMs <= 0) {
       return () => {}
     }
 

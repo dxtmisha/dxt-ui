@@ -1,0 +1,82 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiClaudeAgent - Оркестратор провайдера Claude Agent SDK'/>
+
+# Класс AiClaudeAgent
+
+Класс `AiClaudeAgent` интегрирует `@anthropic-ai/claude-agent-sdk` с контрактом `LanguageModel` стандарта Vercel AI SDK v4. Он лениво загружает опциональную зависимость SDK и поддерживает как `doGenerate()`, так и `doStream()` через асинхронный итератор `query()`.
+
+## Ключевые особенности
+
+- **Ленивая загрузка опционального SDK** — динамически импортирует `@anthropic-ai/claude-agent-sdk` при первом вызове, дедуплицирует параллельные импорты, проверяет экспорт `query` и отправляет ошибки в `ErrorCenter`.
+- **Недеструктивное слияние опций и безопасный `env`** — объединяет базовые `config.options.providerOptions.claudeAgent` с параметрами конкретного вызова (пропуская `undefined`), безопасно объединяет словари `env` (блокируя `__proto__`, `constructor`, `prototype`) и передаёт `apiKey` исключительно через `env.ANTHROPIC_API_KEY`.
+- **Надёжная отмена и жизненный цикл потока** — связывает `abortSignal` вызова и пользовательский `abortController` в единый `AbortController` для `query()`, немедленно прерывая сессию агента и закрывая `AiStreamWriter` при `ReadableStream.cancel()`.
+- **Единая обработка ошибок и токенов** — нормализует статистику токенов и кэша Anthropic через `AiClaudeCliParser` и маршрутизирует ошибки терминальных сообщений `result` в `ErrorCenter` в обоих режимах.
+- **Прямая передача HTTP(S) ссылок** — объявляет `supportedUrls` (`/^https?:\/\//i`) для прямой сериализации URL через `AiCliPrompt`.
+
+## Конструктор
+
+```typescript
+new AiClaudeAgent(config?: AiConfigOptions)
+```
+
+**Параметры:**
+- `config?: AiConfigOptions` — опциональная базовая конфигурация клиента (включая `key` и `options.providerOptions.claudeAgent`).
+
+## Методы
+
+### Доступ к менеджерам
+- `getParser(): AiClaudeCliParser` — Лениво инициализирует и возвращает экземпляр `AiClaudeCliParser` для нормализации результатов и статистики токенов.
+- `getPrompt(): AiCliPrompt` — Лениво инициализирует и возвращает сериализатор `AiCliPrompt`.
+
+### Создание провайдера и модели
+
+#### `createFactory`
+Лениво импортирует `@anthropic-ai/claude-agent-sdk` и возвращает вызываемую фабрику `AiProviderFactory` (`(modelId: string) => AiCliLanguageModel`).
+
+**Возвращает:** `Promise<AiProviderFactory>` — функция-фабрика провайдера для `AiProviders`.
+
+```typescript
+const agent = new AiClaudeAgent({
+  key: process.env.ANTHROPIC_API_KEY,
+  options: {
+    providerOptions: {
+      claudeAgent: { cwd: '/workspace/app', permissionMode: 'acceptEdits' }
+    }
+  }
+})
+
+const factory = await agent.createFactory()
+const model = factory('claude-sonnet-4-5')
+```
+
+#### `createModel`
+Создаёт объект `LanguageModel` стандарта Vercel AI SDK v4, привязанный к указанному идентификатору модели.
+
+**Параметры:**
+- `modelId?: string | null` — опциональный идентификатор модели (при отсутствии, `null`, пустой или пробельной строке используется `'default'`).
+
+**Возвращает:** `AiCliLanguageModel` — экземпляр `LanguageModel` версии v4 с поддержкой `doGenerate()` и `doStream()`.
+
+```typescript
+import { Ai, AiProviders, aiProviderClaudeAgent } from '@dxtmisha/ai'
+
+AiProviders.add('claude-agent', aiProviderClaudeAgent)
+
+const ai = new Ai({
+  provider: 'claude-agent',
+  key: process.env.ANTHROPIC_API_KEY,
+  model: 'claude-sonnet-4-5',
+  options: {
+    providerOptions: {
+      claudeAgent: {
+        cwd: process.cwd(),
+        permissionMode: 'default',
+        maxTurns: 5
+      }
+    }
+  }
+})
+
+const reply = await ai.generate('Проверь структуру репозитория.', false)
+```

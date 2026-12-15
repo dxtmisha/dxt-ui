@@ -1,0 +1,57 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/aiProviderEndpoint - Factory nhà cung cấp Endpoint HTTP & SSE'/>
+
+# `aiProviderEndpoint`
+
+Hàm bọc nhà cung cấp an toàn cho trình duyệt và SSR dành cho các **endpoint backend HTTP/SSE** tùy chỉnh (như `/api/chat`). Khởi tạo `AiEndpoint` với `AiConfigOptions & AiEndpointOptions` và trả về đồng bộ factory nhà cung cấp chuẩn **Vercel AI SDK v4** (`AiProviderFactory`), giúp giữ khóa API của nhà cung cấp và system prompt nội bộ hoàn toàn trên máy chủ trong khi vẫn cung cấp đầy đủ API `Ai` và `AiChat` ở phía client.
+
+## Cách thức hoạt động
+
+- Tạo một thực thể `AiEndpoint(options)` độc lập cho mỗi lần gọi và ủy quyền cho `createFactory()`, đảm bảo không chia sẻ trạng thái có thể thay đổi giữa các lời gọi hoặc các yêu cầu SSR đồng thời.
+- Chạy thuần trên các Web API chuẩn (`fetch`, `ReadableStream`, `TextDecoder`), không phụ thuộc biến toàn cục của Node.js, DOM hay peer dependency SDK tùy chọn nào.
+- Phân giải URL đích theo thứ tự ưu tiên: `options.endpoint` -> `options.options.providerOptions.endpoint.endpoint` -> `options.baseURL`.
+- Hỗ trợ sinh nội dung không phát luồng `doGenerate()` (JSON, `+json`, văn bản thuần) và phát luồng `doStream()` (Server-Sent Events, văn bản phân mảnh hoặc dự phòng JSON), loại bỏ trùng lặp header không phân biệt hoa thường và lọc bỏ các khóa header gây ô nhiễm prototype.
+- Tuân thủ hợp đồng `AiProviderWrapper`, có thể gọi trực tiếp hoặc đăng ký vào `AiProviders`.
+
+**Tham số:**
+- `options?: AiConfigOptions & AiEndpointOptions` — Tùy chọn cấu hình client và ghi đè endpoint:
+  - `endpoint?: string` — URL endpoint backend (dự phòng sang `options.providerOptions.endpoint.endpoint`, sau đó là `baseURL`).
+  - `baseURL?: string` — URL endpoint dự phòng khi không chỉ định `endpoint`.
+  - `method?: string` — Phương thức HTTP (mặc định `'POST'`; bỏ qua thân yêu cầu và `content-type` với `'GET'` và `'HEAD'`).
+  - `credentials?: RequestCredentials` — Chế độ gửi credentials của `fetch` (ví dụ `'include'` cho cookie phiên).
+  - `headers?: Record<string, string>` — Các HTTP header tùy chỉnh được gộp không phân biệt hoa thường với header mặc định và header của từng lời gọi.
+  - `fetch?: typeof fetch` — Triển khai `fetch` tùy chỉnh (hữu ích cho SSR, middleware hoặc kiểm thử đơn vị).
+  - `buildBody?: (payload: AiEndpointRequestPayload) => unknown` — Hàm tùy biến thân yêu cầu gửi đi.
+  - `parseResponse?: (data: unknown) => AiEndpointResponsePayload` — Hàm phân tích phản hồi JSON/văn bản không phát luồng tùy chỉnh.
+  - `parseSseEvent?: (data: string, event?: string) => AiEndpointStreamChunk | undefined` — Hàm phân tích sự kiện SSE tùy chỉnh.
+  - `options?: AiCallOptions` — Cài đặt cuộc gọi tùy chọn, bao gồm các ghi đè lồng nhau trong `providerOptions.endpoint`.
+
+**Trả về:** `AiProviderFactory` — Factory nhà cung cấp đồng bộ `(modelId: string) => LanguageModel` tạo các mô hình Vercel AI SDK v4 gắn với endpoint đã cấu hình.
+
+## Ví dụ
+
+```typescript
+import { Ai, AiProviders, aiProviderEndpoint } from '@dxtmisha/ai'
+
+// Sử dụng factory trực tiếp
+const factory = aiProviderEndpoint({
+  endpoint: '/api/chat',
+  credentials: 'include',
+  headers: { 'x-csrf-token': 'token-123' }
+})
+
+const model = factory('support-bot')
+
+// Đăng ký trong AiProviders để dùng cùng Ai / AiChat
+AiProviders.add('endpoint', aiProviderEndpoint)
+
+const ai = new Ai({
+  provider: 'endpoint',
+  baseURL: '/api/chat',
+  model: 'support-bot',
+  headers: { 'x-csrf-token': 'token-123' }
+})
+
+const reply = await ai.generate('Xin chào từ trình duyệt!')
+```

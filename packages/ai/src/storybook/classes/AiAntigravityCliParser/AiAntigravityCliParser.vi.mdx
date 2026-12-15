@@ -8,18 +8,19 @@ Lớp `AiAntigravityCliParser` kế thừa `AiCliParser` để phân tích gói 
 
 ## Các tính năng chính
 
-- **Phân biệt gói kết quả CLI và JSON người dùng** — tách bạch gói kết quả CLI (`response`, `status`, `conversation_id`, `usage`) với văn bản thuần, mảng JSON hoặc JSON tùy ý của người dùng mà không làm mất nội dung.
+- **Phân biệt gói kết quả CLI và JSON người dùng** — kiểm tra thuộc tính riêng và kiểu giá trị (`response`, `status`, `conversation_id`, `usage`) để tách bạch gói kết quả CLI với văn bản thuần, mảng JSON hoặc JSON tùy ý của người dùng mà không làm mất nội dung.
 - **Chuẩn hóa sự kiện NDJSON** — `parseStreamLine()` ánh xạ `init` (với `conversation_id` không rỗng), `step_update` (`agent_response`) và `result` sang `AiCliStreamAction`, trả về `undefined` cho văn bản thuần.
 - **Chuẩn hóa thống kê token** — `toUsage()` chuyển đổi `input_tokens`, `output_tokens`, `thinking_tokens` và `cache_read_tokens` sang `AiCliUsage` (tách `text` và `reasoning`).
 - **Định tuyến lỗi tập trung** — báo cáo trạng thái khác `SUCCESS` kèm phản hồi rỗng qua `ErrorCenter` (`group: 'antigravity-cli'`, `code: 'status'`).
 
 ## Các phương thức
 
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Tạo đối tượng `AiCliGenerateResult` chuẩn hóa (kế thừa từ `AiCliParser`).
 - `parseStreamEvent(rawLine: string): AiAntigravityCliStreamEvent | undefined` — Phân tích một dòng NDJSON khi có trường chuỗi `event`, trả về `undefined` cho văn bản thuần hoặc JSON không phải sự kiện.
 - `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Ánh xạ một dòng NDJSON đã cắt khoảng trắng thành `AiCliStreamAction`, hoặc `undefined` cho văn bản thuần.
 - `toEmptyUsage(): AiCliUsage` — Trả về đối tượng thống kê token rỗng chuẩn Vercel AI SDK v4 (kế thừa từ `AiCliParser`).
 - `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Phân tích `stdout` thô thành `AiCliGenerateResult`, giữ nguyên văn bản thuần nếu không phải gói kết quả CLI.
-- `toUsage(usage?: AiAntigravityCliUsage): AiCliUsage` — Chuyển đổi bộ đếm token thô sang đối tượng `AiCliUsage` chuẩn hóa.
+- `toUsage(usage?: Readonly<AiAntigravityCliUsage> | null): AiCliUsage` — Chuyển đổi bộ đếm token thô sang đối tượng `AiCliUsage` chuẩn hóa.
 
 ## Ví dụ sử dụng
 
@@ -44,8 +45,21 @@ const action = parser.parseStreamLine('{"event":"init","conversation_id":"conv-1
 
 ## Các kiểu dữ liệu
 
+### AiAntigravityCliUsage
+- `input_tokens?: number` — số lượng token đầu vào.
+- `output_tokens?: number` — số lượng token đầu ra.
+- `thinking_tokens?: number` — số lượng token suy luận.
+- `cache_read_tokens?: number` — số lượng token đọc từ bộ nhớ đệm.
+- `total_tokens?: number` — tổng số token.
+
 ### AiAntigravityCliResultPayload
 - `conversation_id?: string` — mã định danh hội thoại của phiên.
 - `status?: string` — trạng thái thực thi CLI (ví dụ `'SUCCESS'`).
 - `response?: string` — văn bản phản hồi được tạo.
 - `usage?: AiAntigravityCliUsage` — số liệu sử dụng token thô của CLI.
+
+### AiAntigravityCliStreamEvent
+- `event?: string` — loại sự kiện (`'init'`, `'step_update'`, `'result'`).
+- `conversation_id?: string` — mã định danh hội thoại của phiên.
+- `step_update?: { step_type?: string; text_delta?: string }` — dữ liệu cập nhật từng bước.
+- `result?: AiAntigravityCliResultPayload` — dữ liệu kết quả cuối cùng.

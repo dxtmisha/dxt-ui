@@ -4,22 +4,24 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp AiClaudeCliParser
 
-Lớp `AiClaudeCliParser` kế thừa `AiCliParser` để phân tích gói kết quả JSON (`claude --output-format json`), các dòng phát luồng NDJSON (`claude --output-format stream-json --verbose --include-partial-messages`) và thống kê token bộ đệm Anthropic thành cấu trúc chuẩn Vercel AI SDK v4.
+Lớp `AiClaudeCliParser` kế thừa `AiStreamJsonCliParser` (mở rộng từ `AiCliParser`) và gắn bộ mô tả `AI_CLAUDE_CLI_DESCRIPTOR` để phân tích gói kết quả JSON (`claude --output-format json`), các dòng phát luồng NDJSON (`claude --output-format stream-json --verbose --include-partial-messages`) và thống kê token bộ đệm Anthropic thành cấu trúc chuẩn Vercel AI SDK v4.
 
 ## Các tính năng chính
 
-- **Phân biệt gói kết quả CLI và JSON người dùng** — nhận diện đúng gói `type: 'result'` của Claude đồng thời giữ nguyên văn bản thuần, mảng JSON và JSON tùy ý của người dùng làm nội dung phản hồi.
+- **Kế thừa Stream-JSON thống nhất** — chuyên biệt hóa `AiStreamJsonCliParser<AiClaudeCliStreamEvent, AiClaudeCliResultPayload, AiClaudeCliUsage>` với `AI_CLAUDE_CLI_DESCRIPTOR` (`providerId: 'claude-cli'`, `displayName: 'Claude Code CLI'`).
+- **Phân biệt gói kết quả CLI và JSON người dùng** — nhận diện đúng gói `type: 'result'` của Claude có các khóa sở hữu trực tiếp đồng thời giữ nguyên văn bản thuần, mảng JSON và JSON tùy ý của người dùng làm nội dung phản hồi.
 - **Phân tích sự kiện SSE lồng nhau của Anthropic** — `parseStreamLine()` trích xuất siêu dữ liệu `system`/`init` (khi `session_id` không rỗng), mảnh `stream_event` (`content_block_delta` / `text_delta`) và sự kiện `result` cuối cùng (bao gồm kiểm tra `is_error`).
-- **Tổng hợp token bộ đệm** — `toUsage()` cộng dồn `input_tokens`, `cache_read_input_tokens` và `cache_creation_input_tokens`, bảo toàn giá trị `0` và bỏ qua giá trị không hữu hạn.
+- **Tổng hợp token bộ đệm** — `toUsage()` cộng dồn `input_tokens`, `cache_read_input_tokens` và `cache_creation_input_tokens`, bảo toàn giá trị `0`, hỗ trợ đầu vào `Readonly` / `null` và bỏ qua giá trị không hữu hạn.
 - **Định tuyến lỗi tập trung** — báo cáo `is_error: true` và các `subtype` khác `'success'` kèm nội dung rỗng qua `ErrorCenter` (`group: 'claude-cli'`, `code: 'status'`).
 
 ## Các phương thức
 
-- `parseStreamEvent(rawLine: string): AiClaudeCliStreamEvent | undefined` — Phân tích một dòng NDJSON khi có trường chuỗi `type`, trả về `undefined` cho văn bản thuần hoặc JSON không phải sự kiện.
-- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Ánh xạ một dòng NDJSON đã cắt khoảng trắng thành `AiCliStreamAction`, hoặc `undefined` cho văn bản thuần.
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Tạo đối tượng `LanguageModelV4GenerateResult` chuẩn hóa (kế thừa từ `AiCliParser`).
+- `parseStreamEvent(rawLine: string): AiClaudeCliStreamEvent | undefined` — Phân tích một dòng NDJSON khi có trường chuỗi `type` sở hữu trực tiếp, trả về `undefined` cho văn bản thuần hoặc JSON không phải sự kiện (kế thừa từ `AiStreamJsonCliParser`).
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Ánh xạ một dòng NDJSON đã cắt khoảng trắng thành `AiCliStreamAction`, hoặc `undefined` cho văn bản thuần (kế thừa từ `AiStreamJsonCliParser`).
 - `toEmptyUsage(): AiCliUsage` — Trả về đối tượng thống kê token rỗng chuẩn Vercel AI SDK v4 (kế thừa từ `AiCliParser`).
-- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Phân tích `stdout` thô thành `AiCliGenerateResult`, giữ nguyên văn bản thuần nếu không phải gói kết quả Claude CLI.
-- `toUsage(usage?: AiClaudeCliUsage): AiCliUsage` — Chuyển đổi bộ đếm token Claude CLI (`input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `output_tokens`) sang `AiCliUsage` chuẩn hóa.
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Phân tích `stdout` thô thành `AiCliGenerateResult`, giữ nguyên văn bản thuần nếu không phải gói kết quả Claude CLI (kế thừa từ `AiStreamJsonCliParser`).
+- `toUsage(usage?: Readonly<AiClaudeCliUsage> | null): AiCliUsage` — Chuyển đổi bộ đếm token Claude CLI (`input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `output_tokens`) sang `AiCliUsage` chuẩn hóa (kế thừa từ `AiStreamJsonCliParser`).
 
 ## Ví dụ sử dụng
 
@@ -51,6 +53,12 @@ const action = parser.parseStreamLine('{"type":"system","subtype":"init","sessio
 
 ## Các kiểu dữ liệu
 
+### AiClaudeCliUsage
+- `input_tokens?: number` — số lượng token đầu vào không lưu bộ đệm.
+- `output_tokens?: number` — số lượng token đầu ra.
+- `cache_read_input_tokens?: number` — số lượng token đầu vào đọc từ bộ đệm.
+- `cache_creation_input_tokens?: number` — số lượng token đầu vào ghi vào bộ đệm.
+
 ### AiClaudeCliResultPayload
 - `type?: string` — loại sự kiện (`'result'`).
 - `subtype?: string` — phân loại kết quả (ví dụ `'success'`, `'error_during_execution'`, `'error_max_turns'`).
@@ -58,3 +66,12 @@ const action = parser.parseStreamLine('{"type":"system","subtype":"init","sessio
 - `result?: string` — văn bản phản hồi được tạo hoặc thông báo lỗi.
 - `session_id?: string` — mã định danh phiên.
 - `usage?: AiClaudeCliUsage` — số liệu sử dụng token thô.
+
+### AiClaudeCliStreamEvent
+- `type?: string` — loại sự kiện (`'system'`, `'stream_event'`, `'assistant'`, `'user'`, `'result'`).
+- `subtype?: string` — phân loại sự kiện (ví dụ `'init'`, `'success'`).
+- `session_id?: string` — mã định danh phiên.
+- `is_error?: boolean` — cho biết sự kiện `result` cuối cùng có báo lỗi hay không.
+- `result?: string` — văn bản kết quả cuối cùng trong sự kiện `result`.
+- `usage?: AiClaudeCliUsage` — số liệu token trong sự kiện `result` cuối cùng.
+- `event?: AiClaudeCliStreamInnerEvent` — sự kiện SSE lồng nhau của Anthropic khi `type === 'stream_event'`.

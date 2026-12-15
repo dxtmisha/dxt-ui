@@ -1,4 +1,5 @@
-import { isObjectNotArray, isString, transformation } from '@dxtmisha/functional-basic'
+import { isObjectNotArray, isString } from '@dxtmisha/functional-basic'
+import { toAiUsage } from '../../../functions/toAiUsage'
 import type {
   AiCliGenerateResult,
   AiCliStreamAction,
@@ -36,13 +37,7 @@ export class AiOpenCodeCliParser extends AiCliParser {
    * @returns parsed stream event or undefined for plain text / распарсенное событие потока или undefined для обычного текста
    */
   parseStreamEvent(rawLine: string): AiOpenCodeCliStreamEvent | undefined {
-    const parsed = transformation<unknown>(rawLine)
-
-    if (isObjectNotArray(parsed) && isString(parsed.type)) {
-      return parsed as AiOpenCodeCliStreamEvent
-    }
-
-    return undefined
+    return this.parseJsonEvent<AiOpenCodeCliStreamEvent>(rawLine)
   }
 
   /**
@@ -124,69 +119,7 @@ export class AiOpenCodeCliParser extends AiCliParser {
     stdoutText: string,
     displayModelId: string
   ): AiCliGenerateResult {
-    const trimmedOutput = stdoutText.trim()
-
-    if (trimmedOutput.length === 0) {
-      return this.toTextGenerateResult('', displayModelId)
-    }
-
-    const lines = trimmedOutput.split('\n')
-    const messages: string[] = []
-    let hasOpenCodeEvents = false
-    let sessionId: string | undefined
-    let finishStatus: string | undefined
-    let usage: AiCliUsage | undefined
-    let errorMessage: string | undefined
-    let errorDetails: unknown
-
-    for (const line of lines) {
-      const trimmedLine = line.trim()
-
-      if (trimmedLine.length === 0) {
-        continue
-      }
-
-      const action = this.parseStreamLine(trimmedLine)
-
-      if (!action) {
-        continue
-      }
-
-      hasOpenCodeEvents = true
-
-      if (action.type === 'metadata') {
-        sessionId = action.id
-      } else if (action.type === 'text-delta') {
-        messages.push(action.delta)
-      } else if (action.type === 'result') {
-        if (action.finishStatus !== undefined) {
-          finishStatus = action.finishStatus
-        }
-
-        if (action.usage !== undefined) {
-          usage = action.usage
-        }
-
-        if (action.errorMessage) {
-          errorMessage = action.errorMessage
-          errorDetails = action.errorDetails
-        }
-      }
-    }
-
-    if (!hasOpenCodeEvents) {
-      return this.toTextGenerateResult(trimmedOutput, displayModelId)
-    }
-
-    if (errorMessage && messages.length === 0) {
-      this.reportStatusError(errorMessage, errorDetails)
-    }
-
-    return this.createGenerateResult(messages.join('\n\n'), displayModelId, {
-      id: sessionId,
-      rawFinishReason: finishStatus,
-      usage
-    })
+    return this.toNdjsonGenerateResult(stdoutText, displayModelId)
   }
 
   /**
@@ -210,19 +143,15 @@ export class AiOpenCodeCliParser extends AiCliParser {
       ? (outputText ?? 0) + (reasoning ?? 0)
       : undefined
 
-    return {
-      inputTokens: {
-        total: inputTotal,
-        noCache,
-        cacheRead,
-        cacheWrite
-      },
-      outputTokens: {
-        total: outputTotal,
-        text: outputText,
-        reasoning
-      }
-    }
+    return toAiUsage({
+      inputTotal,
+      inputNoCache: noCache,
+      inputCacheRead: cacheRead,
+      inputCacheWrite: cacheWrite,
+      outputTotal,
+      outputText,
+      outputReasoning: reasoning
+    })
   }
 
   /**

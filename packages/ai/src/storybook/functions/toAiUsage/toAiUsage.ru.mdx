@@ -1,0 +1,63 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/toAiUsage - Нормализация статистики токенов'/>
+
+# `toAiUsage`
+
+Формирует нормализованный объект `LanguageModelV4Usage` (`AiCliUsage`) формата Vercel AI SDK v4 из опциональных счётчиков токенов. Используется в CLI-парсерах и парсере HTTP/SSE-эндпоинта для гарантии единой и валидной структуры статистики.
+
+## Как это работает
+
+- Принимает опциональный или допускающий `null` объект `Readonly<AiUsageInput>` (если аргумент не передан либо равен `undefined`/`null`, все поля токенов заполняются `undefined`).
+- Пропускает каждую метрику через **`toFiniteNumber()`**, сохраняя валидные нулевые счётчики `0` и преобразуя `NaN`, `Infinity`, `-Infinity` и нечисловые значения в `undefined`.
+- Не мутирует входной объект и при каждом вызове создаёт новые экземпляры `inputTokens` и `outputTokens`, исключая разделяемое состояние.
+
+**Параметры:**
+- `metrics?: Readonly<AiUsageInput> | null` — Опциональные частичные счётчики токенов:
+  - `inputTotal?: number` — Общее число входных токенов.
+  - `inputNoCache?: number` — Входные токены без кэша.
+  - `inputCacheRead?: number` — Входные токены, прочитанные из кэша.
+  - `inputCacheWrite?: number` — Входные токены, записанные в кэш.
+  - `outputTotal?: number` — Общее число выходных токенов.
+  - `outputText?: number` — Текстовые выходные токены.
+  - `outputReasoning?: number` — Выходные токены рассуждений.
+
+**Возвращает:** `AiCliUsage` — Нормализованный объект статистики токенов Vercel AI SDK v4:
+- `inputTokens`: `{ total, noCache, cacheRead, cacheWrite }` (`number | undefined` для каждого поля).
+- `outputTokens`: `{ total, text, reasoning }` (`number | undefined` для каждого поля).
+
+## Вспомогательная функция: `toFiniteNumber`
+
+Возвращает числовое значение без изменений, если `typeof value === 'number'` и `Number.isFinite(value)` истинно, иначе возвращает `undefined`. **Не** выполняет приведение строк, булевых значений или `bigint`.
+
+**Параметры:**
+- `value?: unknown` — Произвольное значение для проверки.
+
+**Возвращает:** `number | undefined` — Конечное число (включая `0` и отрицательные числа) либо `undefined`.
+
+## Примеры
+
+```typescript
+import { toAiUsage, toFiniteNumber } from '@dxtmisha/ai'
+
+const usage = toAiUsage({
+  inputTotal: 1500,
+  inputNoCache: 1200,
+  inputCacheRead: 300,
+  outputTotal: 420,
+  outputText: 320,
+  outputReasoning: 100
+})
+
+// {
+//   inputTokens: { total: 1500, noCache: 1200, cacheRead: 300, cacheWrite: undefined },
+//   outputTokens: { total: 420, text: 320, reasoning: 100 }
+// }
+
+const empty = toAiUsage()
+// Все поля в inputTokens и outputTokens равны undefined
+
+toFiniteNumber(0)          // 0
+toFiniteNumber(Number.NaN) // undefined
+toFiniteNumber('42')       // undefined
+```

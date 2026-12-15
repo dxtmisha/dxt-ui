@@ -1,0 +1,39 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/parseAiDataUrl - Parse Base64 Data URL'/>
+
+# `parseAiDataUrl`
+
+Parses an RFC 2397 base64 `data:` URL (`data:<mime>[;<param>...];base64,<payload>`) into its extracted MIME type and raw base64 payload. Returns `undefined` when the input is not a valid non-empty base64 data URL.
+
+## How it works
+
+- Trims leading and trailing whitespace from the input string and exits early with `undefined` if empty.
+- Matches the `data:` scheme and `;base64,` marker **case-insensitively** (`DATA:`, `;BASE64,`), allowing optional RFC 2397 media-type parameters (such as `;charset=utf-8`) before `;base64,`.
+- Preserves **multiline RFC 2045** base64 payloads (`\r\n` / `\n`) while trimming leading/trailing whitespace around the payload; returns `undefined` if the payload is empty or whitespace-only.
+- Trims the extracted MIME type and omits the `mime` property completely when the MIME segment is empty or whitespace-only (e.g., `data:;base64,...`).
+
+**Parameters:**
+- `value: string` — Candidate data URL string to parse.
+
+**Returns:** `AiParsedDataUrl | undefined` — Parsed components object or `undefined` if the string does not match a valid non-empty base64 data URL:
+- `mime?: string` — Extracted MIME type if present and non-empty.
+- `base64: string` — Raw base64 payload without the `data:` URL prefix.
+
+## Examples
+
+```typescript
+import { parseAiDataUrl } from '@dxtmisha/ai'
+
+parseAiDataUrl('data:image/png;base64,iVBORw0KGgo=')
+// { mime: 'image/png', base64: 'iVBORw0KGgo=' }
+
+parseAiDataUrl('data:text/plain;charset=utf-8;base64,SGVsbG8=')
+// { mime: 'text/plain', base64: 'SGVsbG8=' }
+
+parseAiDataUrl('data:;base64,SGVsbG8=')
+// { base64: 'SGVsbG8=' }
+
+parseAiDataUrl('https://example.com/image.png')
+// undefined
+```

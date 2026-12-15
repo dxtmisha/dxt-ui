@@ -1,0 +1,39 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/aiProviderOpenRouter - Factory nhà cung cấp OpenRouter'/>
+
+# `aiProviderOpenRouter`
+
+Hàm bọc khởi tạo lười cho nhà cung cấp **OpenRouter** thông qua Chat Completions API của `@ai-sdk/openai`. Tự động nạp động `@ai-sdk/openai` tại thời điểm chạy, khởi tạo `createOpenAI` với `name: 'openrouter'` cùng URL gốc của OpenRouter, cô lập hoàn toàn việc lấy khóa API vào `OPENROUTER_API_KEY` và trả về factory `LanguageModel` thông qua `provider.chat(modelId)`.
+
+## Cách thức hoạt động
+
+- Nạp lười `@ai-sdk/openai` bằng `import()` động, giữ gói này như một peer dependency tùy chọn cho đến khi thực sự được gọi.
+- Trích xuất `apiKey`, `baseURL` và bản sao `headers` từ `options` thông qua `toAiProviderSettings(options)`.
+- Cấu hình `createOpenAI(...)` với `name: 'openrouter'` và mặc định `baseURL` là `'https://openrouter.ai/api/v1'` khi bỏ trống.
+- Khi `options.key` bị bỏ trống, truyền hàm phân giải `apiKey` lười an toàn SSR để đọc và cắt khoảng trắng từ `process.env.OPENROUTER_API_KEY`, ném lỗi rõ ràng nếu thiếu — **không bao giờ tự động quay về `OPENAI_API_KEY`**.
+- Trả về `(modelId: string) => provider.chat(modelId)` để gửi yêu cầu tới endpoint Chat Completions của OpenRouter.
+
+**Tham số:**
+- `options?: AiConfigOptions` — Tùy chọn cấu hình client:
+  - `key?: string` — Khóa API OpenRouter (mặc định đọc lười từ `OPENROUTER_API_KEY` nếu bỏ trống).
+  - `baseURL?: string` — URL gốc API tương thích OpenRouter tùy chỉnh (mặc định `'https://openrouter.ai/api/v1'`).
+  - `headers?: Record<string, string>` — Các tiêu đề HTTP tùy chỉnh (ví dụ `HTTP-Referer`, `X-Title`).
+
+**Trả về:** `Promise<AiProviderFactory>` — Promise trả về factory nhà cung cấp OpenRouter đã khởi tạo.
+
+## Ví dụ
+
+```typescript
+import { aiProviderOpenRouter } from '@dxtmisha/ai'
+
+const factory = await aiProviderOpenRouter({
+  key: process.env.OPENROUTER_API_KEY,
+  headers: {
+    'HTTP-Referer': 'https://example.com',
+    'X-Title': 'My App'
+  }
+})
+
+const model = factory('anthropic/claude-sonnet-4')
+```

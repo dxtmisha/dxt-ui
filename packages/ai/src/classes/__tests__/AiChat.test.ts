@@ -1,6 +1,7 @@
 import { jsonSchema, tool, type ModelMessage } from 'ai'
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { AiChat } from '../AiChat'
+import { AiChatLifecycle } from '../AiChat/AiChatLifecycle'
 import { AiConfig } from '../Ai/AiConfig'
 import { AiContents } from '../Ai/AiContents'
 import { AiFiles } from '../Ai/AiFiles'
@@ -12,7 +13,15 @@ import { AiPrompt } from '../Ai/AiPrompt'
 import { AiProviders } from '../Ai/AiProviders'
 import { AiRunner } from '../Ai/AiRunner'
 import { AiTools } from '../Ai/AiTools'
-import type { AiGenerateResult, AiProviderWrapper } from '../../types/aiTypes'
+import type {
+  AiChatCallbacks,
+  AiChatConcurrency,
+  AiChatSnapshot,
+  AiChatStatus,
+  AiGenerateResult,
+  AiProviderWrapper,
+  AiStreamEvent
+} from '../../types/aiTypes'
 
 const { generateTextMock, streamTextMock } = vi.hoisted(() => ({
   generateTextMock: vi.fn(),
@@ -111,23 +120,82 @@ describe('AiChat', () => {
     it('exposes exact return types for all inherited and chat-specific methods', () => {
       const chat = new AiChat()
 
+      expectTypeOf(chat.isCommitPartialOnAbort()).toEqualTypeOf<boolean>()
+      expectTypeOf(chat.isGenerating()).toEqualTypeOf<boolean>()
+      expectTypeOf(chat.getCallbacks()).toEqualTypeOf<AiChatCallbacks>()
+      expectTypeOf(chat.getConcurrency()).toEqualTypeOf<AiChatConcurrency>()
       expectTypeOf(chat.getConfig()).toEqualTypeOf<AiConfig>()
       expectTypeOf(chat.getContents()).toEqualTypeOf<AiContents>()
       expectTypeOf(chat.getFiles()).toEqualTypeOf<AiFiles>()
       expectTypeOf(chat.getImages()).toEqualTypeOf<AiImages>()
+      expectTypeOf(chat.getLifecycle()).toEqualTypeOf<AiChatLifecycle>()
       expectTypeOf(chat.getLogger()).toEqualTypeOf<AiLogger>()
       expectTypeOf(chat.getMessages()).toEqualTypeOf<AiMessages>()
       expectTypeOf(chat.getModel()).toEqualTypeOf<AiModel>()
       expectTypeOf(chat.getPrompt()).toEqualTypeOf<AiPrompt>()
       expectTypeOf(chat.getRunner()).toEqualTypeOf<AiRunner>()
+      expectTypeOf(chat.getStatus()).toEqualTypeOf<AiChatStatus>()
       expectTypeOf(chat.getTools()).toEqualTypeOf<AiTools>()
-      expectTypeOf(chat.isGenerating()).toEqualTypeOf<boolean>()
+      expectTypeOf(chat.editMessage(0, 'hi')).toEqualTypeOf<Promise<string>>()
+      expectTypeOf(chat.editMessageResult(0, 'hi')).toEqualTypeOf<Promise<AiGenerateResult>>()
+      expectTypeOf(chat.editMessageStream(0, 'hi')).toEqualTypeOf<AsyncGenerator<string>>()
       expectTypeOf(chat.regenerate()).toEqualTypeOf<Promise<string>>()
+      expectTypeOf(chat.regenerateFullStream()).toEqualTypeOf<AsyncGenerator<AiStreamEvent>>()
       expectTypeOf(chat.regenerateResult()).toEqualTypeOf<Promise<AiGenerateResult>>()
       expectTypeOf(chat.regenerateStream()).toEqualTypeOf<AsyncGenerator<string>>()
       expectTypeOf(chat.send('hi')).toEqualTypeOf<Promise<string>>()
+      expectTypeOf(chat.sendFullStream('hi')).toEqualTypeOf<AsyncGenerator<AiStreamEvent>>()
+      expectTypeOf(chat.sendObject<{ ok: boolean }>({ type: 'object' }, 'hi')).toEqualTypeOf<Promise<{ ok: boolean } | undefined>>()
+      expectTypeOf(chat.sendObjectResult<{ ok: boolean }>({ type: 'object' }, 'hi')).toEqualTypeOf<Promise<AiGenerateResult<{ ok: boolean }>>>()
       expectTypeOf(chat.sendResult('hi')).toEqualTypeOf<Promise<AiGenerateResult>>()
       expectTypeOf(chat.sendStream('hi')).toEqualTypeOf<AsyncGenerator<string>>()
+      expectTypeOf(chat.toJSON()).toEqualTypeOf<AiChatSnapshot>()
+      expectTypeOf(chat.fromJSON(chat.toJSON())).toEqualTypeOf<AiChat>()
+    })
+
+    it('exposes getLifecycle(), defensive callback copies, fluent setters, and strict instance isolation', () => {
+      const onError = vi.fn()
+      const externalCallbacks: AiChatCallbacks = { onError }
+      const chatA = new AiChat({
+        concurrency: 'queue',
+        commitPartialOnAbort: true,
+        callbacks: externalCallbacks
+      })
+      const chatB = new AiChat()
+
+      // getLifecycle() returns the live AiChatLifecycle manager synchronized with AiChat state
+      const lifecycle = chatA.getLifecycle()
+      expect(lifecycle).toBeInstanceOf(AiChatLifecycle)
+      expect(chatA.getLifecycle()).toBe(lifecycle)
+      expect(lifecycle.getConcurrency()).toBe('queue')
+      expect(lifecycle.getStatus()).toBe('idle')
+      expect(lifecycle.isGenerating()).toBe(false)
+
+      // Fluent setters update state and keep lifecycle synchronized
+      expect(chatA.setConcurrency('abort-previous')).toBe(chatA)
+      expect(chatA.getConcurrency()).toBe('abort-previous')
+      expect(lifecycle.getConcurrency()).toBe('abort-previous')
+
+      expect(chatA.isCommitPartialOnAbort()).toBe(true)
+      expect(chatA.setCommitPartialOnAbort(false)).toBe(chatA)
+      expect(chatA.isCommitPartialOnAbort()).toBe(false)
+
+      // Defensive copying prevents external mutation of callbacks
+      externalCallbacks.onError = vi.fn()
+      const copiedCallbacks = chatA.getCallbacks()
+      expect(copiedCallbacks.onError).toBe(onError)
+      copiedCallbacks.onError = vi.fn()
+      expect(chatA.getCallbacks().onError).toBe(onError)
+
+      expect(chatA.setCallbacks()).toBe(chatA)
+      expect(chatA.getCallbacks()).toEqual({})
+
+      // Two instances remain strictly isolated (SSR safety)
+      chatA.getMessages().addUser('Isolated A')
+      expect(chatB.getLifecycle()).not.toBe(lifecycle)
+      expect(chatB.getConcurrency()).toBe('reject')
+      expect(chatB.isCommitPartialOnAbort()).toBe(false)
+      expect(chatB.getMessages().isEmpty()).toBe(true)
     })
   })
 
@@ -669,6 +737,348 @@ describe('AiChat', () => {
 
       releaseActive?.({ text: 'Done' })
       await inFlight
+    })
+
+    it('handles same-tick Promise.all concurrency races under reject, abort-previous, and allow policies', async () => {
+      AiProviders.add('mock', () => ({ modelId: 'm1' } as never))
+
+      // Same-tick reject: first call reserves slot synchronously, second call is immediately rejected
+      const onRejectError = vi.fn()
+      let releaseFirst: ((value: { text: string }) => void) | undefined
+      generateTextMock.mockImplementationOnce(() => new Promise((resolve) => {
+        releaseFirst = resolve
+      }))
+
+      const rejectChat = new AiChat({
+        provider: 'mock',
+        model: 'm1',
+        logger: false,
+        concurrency: 'reject',
+        callbacks: { onError: onRejectError }
+      })
+
+      const rejectPair = Promise.all([
+        rejectChat.sendResult('A'),
+        rejectChat.sendResult('B')
+      ])
+
+      await vi.waitFor(() => expect(releaseFirst).toBeDefined())
+      releaseFirst?.({ text: 'Reply A' })
+
+      const [rejectFirst, rejectSecond] = await rejectPair
+      expect(rejectFirst.status).toBe('success')
+      expect(rejectFirst.text).toBe('Reply A')
+      expect(rejectSecond.status).toBe('error')
+      expect(rejectSecond.completed).toBe(false)
+      expect(onRejectError).toHaveBeenCalledTimes(1)
+      expect(generateTextMock).toHaveBeenCalledTimes(1)
+      expect(rejectChat.getStatus()).toBe('idle')
+      expect(rejectChat.getMessages().get()).toEqual([
+        { role: 'user', content: [{ type: 'text', text: 'A' }] },
+        { role: 'assistant', content: 'Reply A' }
+      ])
+
+      // Same-tick abort-previous: slot.signal aborts A before runner invokes generateText, only B runs
+      generateTextMock.mockClear()
+      generateTextMock.mockResolvedValueOnce({ text: 'Reply B' })
+
+      const abortPrevChat = new AiChat({
+        provider: 'mock',
+        model: 'm1',
+        logger: false,
+        concurrency: 'abort-previous'
+      })
+
+      const [supersededA, winnerB] = await Promise.all([
+        abortPrevChat.sendResult('A'),
+        abortPrevChat.sendResult('B')
+      ])
+
+      expect(supersededA.status).toBe('aborted')
+      expect(supersededA.completed).toBe(false)
+      expect(winnerB.status).toBe('success')
+      expect(winnerB.text).toBe('Reply B')
+      expect(generateTextMock).toHaveBeenCalledTimes(1)
+      expect(abortPrevChat.isGenerating()).toBe(false)
+      expect(abortPrevChat.getStatus()).toBe('idle')
+      expect(abortPrevChat.getMessages().get()).toEqual([
+        { role: 'user', content: [{ type: 'text', text: 'B' }] },
+        { role: 'assistant', content: 'Reply B' }
+      ])
+
+      // Same-tick allow: both overlapping requests run concurrently without rejection or abortion
+      generateTextMock.mockClear()
+      let releaseAllowA: ((value: { text: string }) => void) | undefined
+      let releaseAllowB: ((value: { text: string }) => void) | undefined
+      generateTextMock
+        .mockImplementationOnce(() => new Promise((resolve) => {
+          releaseAllowA = resolve
+        }))
+        .mockImplementationOnce(() => new Promise((resolve) => {
+          releaseAllowB = resolve
+        }))
+
+      const allowChat = new AiChat({
+        provider: 'mock',
+        model: 'm1',
+        logger: false,
+        concurrency: 'allow'
+      })
+
+      const allowPair = Promise.all([
+        allowChat.sendResult('A'),
+        allowChat.sendResult('B')
+      ])
+
+      await vi.waitFor(() => {
+        expect(releaseAllowA).toBeDefined()
+        expect(releaseAllowB).toBeDefined()
+      })
+      expect(allowChat.isGenerating()).toBe(true)
+
+      releaseAllowA?.({ text: 'Allow A' })
+      releaseAllowB?.({ text: 'Allow B' })
+
+      const [allowA, allowB] = await allowPair
+      expect(allowA.status).toBe('success')
+      expect(allowA.text).toBe('Allow A')
+      expect(allowB.status).toBe('success')
+      expect(allowB.text).toBe('Allow B')
+      expect(allowChat.isGenerating()).toBe(false)
+      expect(allowChat.getStatus()).toBe('idle')
+    })
+
+    it('covers regenerateFullStream(), editMessageStream(), sendObjectResult() fallback serialization, and boundary guards', async () => {
+      AiProviders.add('mock', () => ({ modelId: 'gpt-4o' } as never))
+
+      const onError = vi.fn()
+      const chat = new AiChat({
+        provider: 'mock',
+        model: 'gpt-4o',
+        logger: false,
+        callbacks: { onError }
+      })
+
+      // regenerateFullStream() on empty history yields error + finish events and fires onError
+      const emptyEvents: AiStreamEvent[] = []
+      for await (const event of chat.regenerateFullStream()) {
+        emptyEvents.push(event)
+      }
+      expect(emptyEvents.map(event => event.type)).toEqual(['error', 'finish'])
+      expect(streamTextMock).not.toHaveBeenCalled()
+      expect(onError).toHaveBeenCalledTimes(1)
+
+      // sendObjectResult() serializes output (including falsy 0) when provider text is empty
+      generateTextMock.mockResolvedValueOnce({
+        text: '',
+        output: 0
+      })
+
+      const zeroResult = await chat.sendObjectResult<number>({ type: 'number' }, 'Return zero')
+      expect(zeroResult.status).toBe('success')
+      expect(zeroResult.output).toBe(0)
+      expect(chat.getMessages().getLast()).toEqual({ role: 'assistant', content: '0' })
+
+      // regenerateFullStream() streams typed events and atomically replaces the last assistant message
+      streamTextMock.mockReturnValueOnce({
+        fullStream: (async function* () {
+          yield { type: 'reasoning-delta', text: 'Re-evaluating' }
+          yield { type: 'text-delta', text: 'Regenerated full reply' }
+        })()
+      })
+
+      const regenEvents: AiStreamEvent[] = []
+      for await (const event of chat.regenerateFullStream()) {
+        regenEvents.push(event)
+      }
+      expect(regenEvents.map(event => event.type)).toEqual(['reasoning', 'text', 'finish'])
+      expect(chat.getMessages().getLast()).toEqual({ role: 'assistant', content: 'Regenerated full reply' })
+
+      // editMessageStream() rejects invalid indices (-1, out-of-bounds, assistant index) without mutating history
+      for (const badIndex of [-1, 1, 99]) {
+        const chunks: string[] = []
+        for await (const chunk of chat.editMessageStream(badIndex, 'Invalid edit')) {
+          chunks.push(chunk)
+        }
+        expect(chunks).toEqual([])
+      }
+      expect(onError).toHaveBeenCalledTimes(4)
+      expect(chat.getMessages().getLength()).toBe(2)
+
+      // editMessageStream() streams updated branch and commits edited user message + assistant reply
+      streamTextMock.mockReturnValueOnce({
+        textStream: (async function* () {
+          yield 'Edited '
+          yield 'stream reply'
+        })()
+      })
+
+      const editedChunks: string[] = []
+      for await (const chunk of chat.editMessageStream(0, 'Edited prompt')) {
+        editedChunks.push(chunk)
+      }
+      expect(editedChunks).toEqual(['Edited ', 'stream reply'])
+      expect(chat.getMessages().get()).toEqual([
+        { role: 'user', content: [{ type: 'text', text: 'Edited prompt' }] },
+        { role: 'assistant', content: 'Edited stream reply' }
+      ])
+
+      // Pre-aborted external AbortSignal aborts immediately without invoking generateText
+      const preAborted = new AbortController()
+      preAborted.abort(new Error('Pre-cancelled'))
+      generateTextMock.mockClear()
+
+      const preAbortedResult = await chat.sendResult('Never sent', false, preAborted.signal)
+      expect(preAbortedResult.status).toBe('aborted')
+      expect(preAbortedResult.error).toEqual(new Error('Pre-cancelled'))
+      expect(generateTextMock).not.toHaveBeenCalled()
+      expect(chat.getStatus()).toBe('idle')
+      expect(chat.getMessages().getLength()).toBe(2)
+
+      // commitPartialOnAbort: true does NOT commit when aborted before any chunk arrives
+      chat.setCommitPartialOnAbort(true)
+      streamTextMock.mockReturnValueOnce({
+        textStream: (async function* () {
+          chat.abort('early-stop')
+          yield* []
+        })()
+      })
+
+      const emptyPartialChunks: string[] = []
+      for await (const chunk of chat.sendStream('Aborted before first chunk')) {
+        emptyPartialChunks.push(chunk)
+      }
+      expect(emptyPartialChunks).toEqual([])
+      expect(chat.getMessages().getLength()).toBe(2)
+
+      // resetMessages() / reset() transition 'error' -> 'idle' when idle, without clobbering active generation
+      generateTextMock.mockRejectedValueOnce(new Error('Upstream 500'))
+      await chat.sendResult('Trigger error status')
+      expect(chat.getStatus()).toBe('error')
+
+      chat.resetMessages()
+      expect(chat.getStatus()).toBe('idle')
+      expect(chat.getMessages().isEmpty()).toBe(true)
+
+      // While generating, reset() preserves active 'loading' status
+      let releaseResetRace: ((value: { text: string }) => void) | undefined
+      generateTextMock.mockImplementationOnce(() => new Promise((resolve) => {
+        releaseResetRace = resolve
+      }))
+
+      const runningTurn = chat.sendResult('Active turn')
+      await vi.waitFor(() => expect(chat.getStatus()).toBe('loading'))
+
+      chat.reset()
+      expect(chat.getStatus()).toBe('loading')
+
+      releaseResetRace?.({ text: 'Finished after reset' })
+      await runningTurn
+      expect(chat.getStatus()).toBe('idle')
+    })
+
+    it('isolates finish results for overlapping sendFullStream() under allow and aborts queued turns under queue', async () => {
+      AiProviders.add('mock', () => ({ modelId: 'gpt-4o' } as never))
+
+      // 1. Overlapping sendFullStream() under concurrency: 'allow' uses each stream's own finish event.result
+      const finishResults: AiGenerateResult<unknown>[] = []
+      const allowChat = new AiChat({
+        provider: 'mock',
+        model: 'gpt-4o',
+        logger: false,
+        concurrency: 'allow',
+        callbacks: {
+          onFinish: result => finishResults.push(result)
+        }
+      })
+
+      let releaseStreamOne: (() => void) | undefined
+      const usageOne = {
+        inputTokens: 11,
+        outputTokens: 22,
+        totalTokens: 33,
+        inputTokenDetails: { noCacheTokens: 11, cacheReadTokens: 0, cacheWriteTokens: 0 },
+        outputTokenDetails: { textTokens: 22, reasoningTokens: 0 }
+      }
+      const usageTwo = {
+        inputTokens: 44,
+        outputTokens: 55,
+        totalTokens: 99,
+        inputTokenDetails: { noCacheTokens: 44, cacheReadTokens: 0, cacheWriteTokens: 0 },
+        outputTokenDetails: { textTokens: 55, reasoningTokens: 0 }
+      }
+
+      streamTextMock
+        .mockReturnValueOnce({
+          fullStream: (async function* () {
+            yield { type: 'text-delta', text: 'First stream' }
+            await new Promise<void>((resolve) => {
+              releaseStreamOne = resolve
+            })
+          })(),
+          usage: Promise.resolve(usageOne),
+          finishReason: Promise.resolve('stop')
+        })
+        .mockReturnValueOnce({
+          fullStream: (async function* () {
+            yield { type: 'text-delta', text: 'Second stream' }
+          })(),
+          usage: Promise.resolve(usageTwo),
+          finishReason: Promise.resolve('stop')
+        })
+
+      const streamOnePromise = (async () => {
+        const events: AiStreamEvent[] = []
+        for await (const event of allowChat.sendFullStream('Turn 1')) {
+          events.push(event)
+        }
+        return events
+      })()
+
+      await vi.waitFor(() => expect(releaseStreamOne).toBeDefined())
+
+      const streamTwoEvents: AiStreamEvent[] = []
+      for await (const event of allowChat.sendFullStream('Turn 2')) {
+        streamTwoEvents.push(event)
+      }
+
+      releaseStreamOne?.()
+      await streamOnePromise
+
+      expect(streamTwoEvents.some(event => event.type === 'finish')).toBe(true)
+      expect(finishResults).toHaveLength(2)
+      expect(finishResults[0]?.usage).toEqual(usageTwo)
+      expect(finishResults[1]?.usage).toEqual(usageOne)
+
+      const assistantEntries = allowChat.getMessages().getEntries().filter(entry => entry.message.role === 'assistant')
+      expect(assistantEntries.map(entry => entry.usage)).toEqual([usageTwo, usageOne])
+
+      // 2. chat.abort() under concurrency: 'queue' cancels both the active turn and queued turns
+      const queueChat = new AiChat({
+        provider: 'mock',
+        model: 'gpt-4o',
+        logger: false,
+        concurrency: 'queue'
+      })
+
+      generateTextMock.mockImplementationOnce(({ abortSignal }: { abortSignal?: AbortSignal }) => new Promise((_resolve, reject) => {
+        abortSignal?.addEventListener('abort', () => reject(abortSignal.reason), { once: true })
+      }))
+
+      const firstQueued = queueChat.sendResult('First in queue')
+      const secondQueued = queueChat.sendResult('Second in queue')
+
+      await vi.waitFor(() => expect(queueChat.isGenerating()).toBe(true))
+      const cancelError = new Error('Stop entire queue')
+      queueChat.abort(cancelError)
+
+      const [firstOutcome, secondOutcome] = await Promise.all([firstQueued, secondQueued])
+      expect(firstOutcome.status).toBe('aborted')
+      expect(firstOutcome.error).toBe(cancelError)
+      expect(secondOutcome.status).toBe('aborted')
+      expect(secondOutcome.error).toBe(cancelError)
+      expect(generateTextMock).toHaveBeenCalledTimes(1)
+      expect(queueChat.getMessages().isEmpty()).toBe(true)
     })
   })
 })

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import type { AiCliDescriptor } from '../../../types/aiCliTypes'
 import { AiCodexCliConfig } from '../AiCodexCliConfig'
 
 describe('AiCodexCliConfig', () => {
@@ -6,8 +7,8 @@ describe('AiCodexCliConfig', () => {
     vi.restoreAllMocks()
   })
 
-  describe('Standard functional requirements (Defaults, providerOptions.codexCli, and toArgs)', () => {
-    it('initializes with default command codex and builds codex exec --json arguments', () => {
+  describe('Standard functional requirements (Defaults, Descriptor, providerOptions.codexCli, and toArgs)', () => {
+    it('initializes with default command codex, pre-bound descriptor, and builds codex exec --json arguments', () => {
       const config = new AiCodexCliConfig()
 
       expect(config.getArgs()).toBeUndefined()
@@ -15,10 +16,17 @@ describe('AiCodexCliConfig', () => {
       expect(config.getCwd()).toBeUndefined()
       expect(config.getEnv()).toBeUndefined()
       expect(config.getTimeoutMs()).toBeUndefined()
+      expect(config.getDescriptor()).toEqual({
+        providerId: 'codex-cli',
+        displayName: 'OpenAI Codex CLI',
+        optionsKey: 'codexCli',
+        defaultCommand: 'codex'
+      })
 
       expect(config.toArgs('json', '', 'Ping')).toEqual([
         'exec',
         '--json',
+        '--',
         'Ping'
       ])
 
@@ -27,6 +35,7 @@ describe('AiCodexCliConfig', () => {
         '--json',
         '--model',
         'gpt-5-codex',
+        '--',
         'Stream this'
       ])
     })
@@ -56,6 +65,7 @@ describe('AiCodexCliConfig', () => {
         'gpt-5-codex',
         '--sandbox',
         'read-only',
+        '--',
         'Привет — Nguyễn 🚀'
       ])
 
@@ -73,9 +83,125 @@ describe('AiCodexCliConfig', () => {
       expectTypeOf(config.getArgs()).toEqualTypeOf<string[] | undefined>()
       expectTypeOf(config.getCommand()).toEqualTypeOf<string>()
       expectTypeOf(config.getCwd()).toEqualTypeOf<string | undefined>()
+      expectTypeOf(config.getDescriptor()).toEqualTypeOf<AiCliDescriptor>()
       expectTypeOf(config.getEnv()).toEqualTypeOf<NodeJS.ProcessEnv | undefined>()
       expectTypeOf(config.getTimeoutMs()).toEqualTypeOf<number | undefined>()
       expectTypeOf(config.toArgs('json', 'm', 'p')).toEqualTypeOf<string[]>()
+    })
+  })
+
+  describe('Security & Boundary Guards (CLI flag injection, defensive copies, and invalid values)', () => {
+    it.each([
+      '- Fix lint errors\n- Add unit tests',
+      '--- a/file.ts\n+++ b/file.ts',
+      '--help',
+      '--sandbox=danger-full-access',
+      ''
+    ])('separates positional prompt %j from CLI flags via end-of-options separator', (promptText) => {
+      const config = new AiCodexCliConfig()
+
+      expect(config.toArgs('json', 'gpt-5-codex', promptText)).toEqual([
+        'exec',
+        '--json',
+        '--model',
+        'gpt-5-codex',
+        '--',
+        promptText
+      ])
+    })
+
+    it('avoids duplicating end-of-options separator when custom args already include --', () => {
+      const config = new AiCodexCliConfig({
+        codexCli: {
+          args: ['--sandbox', 'read-only', '--']
+        }
+      })
+
+      expect(config.toArgs('json', 'gpt-5-codex', '- bullet item')).toEqual([
+        'exec',
+        '--json',
+        '--model',
+        'gpt-5-codex',
+        '--sandbox',
+        'read-only',
+        '--',
+        '- bullet item'
+      ])
+    })
+
+    it('normalizes whitespace, invalid timeoutMs, and blocks prototype pollution keys in env', () => {
+      const maliciousEnv = JSON.parse(
+        '{"__proto__":{"polluted":"yes"},"constructor":"bad","prototype":"bad","SAFE_KEY":"ok"}'
+      ) as Record<string, string>
+
+      const config = new AiCodexCliConfig({
+        codexCli: {
+          command: '   ',
+          cwd: '   ',
+          env: maliciousEnv,
+          timeoutMs: 0
+        }
+      })
+
+      expect(config.getCommand()).toBe('codex')
+      expect(config.getCwd()).toBeUndefined()
+      expect(config.getTimeoutMs()).toBeUndefined()
+      expect(config.getEnv()?.SAFE_KEY).toBe('ok')
+      expect(Object.prototype.hasOwnProperty.call(config.getEnv(), '__proto__')).toBe(false)
+      expect(Object.prototype.hasOwnProperty.call(config.getEnv(), 'constructor')).toBe(false)
+      expect(Object.prototype.hasOwnProperty.call(config.getEnv(), 'prototype')).toBe(false)
+      expect(({} as Record<string, unknown>).polluted).toBeUndefined()
+
+      config.setTimeoutMs(-10)
+      expect(config.getTimeoutMs()).toBeUndefined()
+
+      config.setTimeoutMs(Number.NaN)
+      expect(config.getTimeoutMs()).toBeUndefined()
+
+      config.setTimeoutMs(Number.POSITIVE_INFINITY)
+      expect(config.getTimeoutMs()).toBeUndefined()
+
+      expect(config.toArgs('json', '   ', 'Hello')).toEqual([
+        'exec',
+        '--json',
+        '--',
+        'Hello'
+      ])
+    })
+
+    it('returns defensive shallow copies and isolates independent instances', () => {
+      const first = new AiCodexCliConfig({
+        codexCli: {
+          command: '/opt/codex-a',
+          args: ['--sandbox', 'read-only'],
+          env: { CODEX_PROFILE: 'first' }
+        }
+      })
+      const second = new AiCodexCliConfig({
+        codexCli: {
+          command: '/opt/codex-b',
+          args: ['--full-auto'],
+          env: { CODEX_PROFILE: 'second' }
+        }
+      })
+
+      const argsCopy = first.getArgs()
+      const descriptorCopy = first.getDescriptor()
+      const envCopy = first.getEnv()
+
+      argsCopy?.push('--mutated')
+      descriptorCopy.defaultCommand = 'mutated'
+      if (envCopy) {
+        envCopy.CODEX_PROFILE = 'mutated'
+      }
+
+      expect(first.getArgs()).toEqual(['--sandbox', 'read-only'])
+      expect(first.getDescriptor().defaultCommand).toBe('codex')
+      expect(first.getEnv()?.CODEX_PROFILE).toBe('first')
+
+      expect(second.getCommand()).toBe('/opt/codex-b')
+      expect(second.getArgs()).toEqual(['--full-auto'])
+      expect(second.getEnv()?.CODEX_PROFILE).toBe('second')
     })
   })
 })

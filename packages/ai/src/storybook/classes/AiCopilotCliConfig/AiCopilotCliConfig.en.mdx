@@ -1,0 +1,69 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiCopilotCliConfig - GitHub Copilot CLI Configuration Manager'/>
+
+# AiCopilotCliConfig Class
+
+The `AiCopilotCliConfig` class extends `AiCliConfig` to manage execution settings for the GitHub Copilot CLI (`copilot`) subprocess (`command`, `cwd`, `args`, `env`, and `timeoutMs`) extracted from `providerOptions.copilotCli`, always passing `--output-format json` (JSONL event stream) for both generate and stream modes.
+
+## Key Features
+
+- **Pre-Bound Copilot CLI Descriptor** — binds `AI_COPILOT_CLI_DESCRIPTOR` (`providerId: 'copilot-cli'`, `optionsKey: 'copilotCli'`, `defaultCommand: 'copilot'`).
+- **Unified JSONL Output Flags** — overrides `toFormatArgs()` to always emit `['--output-format', 'json']` for both `'json'` and `'stream-json'` modes.
+- **Safe Normalization & Defensive Immutability** — inherits trimmed `command`/`cwd`, string-filtered `args`, prototype-safe `env` merging, positive finite `timeoutMs` validation, and shallow copies from `getArgs()`, `getDescriptor()`, and `getEnv()`.
+- **Injection-Safe Argument Vector** — `toArgs()` builds an explicit `string[]` array without shell interpolation.
+
+## Constructor
+
+```typescript
+new AiCopilotCliConfig(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Parameters:**
+- `providerOptions?: AiCallOptions['providerOptions']` — optional Vercel AI SDK provider options containing a `copilotCli` configuration block.
+
+## Methods
+
+### Reading Configuration
+- `getArgs(): string[] | undefined` — Returns a shallow copy of additional CLI arguments, if configured.
+- `getCommand(): string` — Returns the configured `copilot` executable command or path (defaults to `'copilot'`).
+- `getCwd(): string | undefined` — Returns the normalized working directory for spawning the CLI process, if set.
+- `getDescriptor(): AiCliDescriptor` — Returns a shallow copy of `AI_COPILOT_CLI_DESCRIPTOR`.
+- `getEnv(): NodeJS.ProcessEnv | undefined` — Returns a shallow copy of merged environment variables for the child process, if configured.
+- `getTimeoutMs(): number | undefined` — Returns the positive finite execution timeout in milliseconds, if set.
+
+### Updating Configuration
+- `set(providerOptions?: AiCallOptions['providerOptions']): this` — Extracts and applies settings from `providerOptions.copilotCli`.
+- `setArgs(args?: unknown): this` — Sets additional CLI arguments (filtering non-string elements) or clears them.
+- `setCommand(command?: unknown): this` — Sets the CLI executable command (falling back to `'copilot'` when empty or non-string).
+- `setCwd(cwd?: unknown): this` — Sets the working directory path (trimming and clearing empty/whitespace values).
+- `setEnv(env?: unknown): this` — Merges safe string environment variables with `process.env` or clears them.
+- `setTimeoutMs(timeoutMs?: unknown): this` — Sets a positive finite execution timeout in milliseconds or clears invalid values.
+- `reset(): this` — Resets all CLI configuration properties back to their defaults.
+
+### Argument Building
+
+#### `toArgs`
+Builds the complete CLI argument vector for invoking `copilot` with `--output-format json` in both `json` and `stream-json` modes.
+
+**Parameters:**
+- `outputFormat: AiCliOutputFormat` — CLI output format (`'json'` or `'stream-json'`; Copilot uses `--output-format json` JSONL for both).
+- `modelId: string` — Target model identifier (omits `--model` when empty or whitespace-only).
+- `promptText: string` — Serialized prompt string passed after `-p`.
+
+**Returns:** `string[]` — Ordered CLI arguments array.
+
+```typescript
+import { AiCopilotCliConfig } from '@dxtmisha/ai'
+
+const config = new AiCopilotCliConfig({
+  copilotCli: {
+    cwd: '/workspace/app',
+    args: ['--allow-all-tools'],
+    timeoutMs: 25000
+  }
+})
+
+const argv = config.toArgs('stream-json', 'gpt-5', 'Analyze architecture')
+// ['--output-format', 'json', '--model', 'gpt-5', '--allow-all-tools', '-p', 'Analyze architecture']
+```

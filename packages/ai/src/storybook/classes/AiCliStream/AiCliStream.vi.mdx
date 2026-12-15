@@ -4,14 +4,14 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp AiCliStream
 
-Lớp `AiCliStream` thực thi các yêu cầu phát luồng qua CLI (`--output-format stream-json`), giải mã các chunk UTF-8 của `stdout` thành từng dòng NDJSON, chuyển đổi sự kiện `AiCliStreamAction` sang `ReadableStream<AiCliStreamPart>` chuẩn Vercel AI SDK v4 và dừng tiến trình con sạch sẽ khi người dùng hủy hoặc xảy ra lỗi.
+Lớp `AiCliStream` thực thi các yêu cầu phát luồng qua CLI (`--output-format stream-json`), giải mã các chunk UTF-8 của `stdout` và `stderr` thành từng dòng NDJSON, chuyển đổi sự kiện `AiCliStreamAction` sang `ReadableStream<AiCliStreamPart>` chuẩn Vercel AI SDK v4 và dừng tiến trình con sạch sẽ khi người dùng hủy, ngắt qua tín hiệu, quá giờ hoặc xảy ra lỗi phân tích/tiến trình.
 
 ## Các tính năng chính
 
-- **Giao thức luồng Vercel AI SDK v4** — phát tuần tự các phần `stream-start`, `response-metadata`, `text-start`, `text-delta`, `text-end` và `finish` (kèm `usage` và `finishReason`).
-- **Đệm dòng & giải mã UTF-8 đa byte** — dùng `TextDecoder('utf-8')` có trạng thái kết hợp bộ đệm dòng để các dòng NDJSON bị cắt ngang giữa các chunk `Buffer` vẫn được phân tích chính xác.
-- **Hỗ trợ văn bản thuần & phản hồi dự phòng** — xử lý dòng không phải JSON như đoạn văn bản thuần và dùng `result.response` nếu nhà cung cấp không phát delta tăng dần.
-- **Hủy & dừng tiến trình không rò rỉ** — cả `reader.cancel()` lẫn lỗi luồng (`failStream`) đều dọn dẹp hook hủy/quá giờ, gửi `SIGTERM` cho tiến trình con đang chạy và bỏ qua sự kiện `stderr`/`error` đến muộn.
+- **Giao thức luồng Vercel AI SDK v4** — phát tuần tự các phần `stream-start`, `response-metadata` (bỏ qua `id` rỗng), `text-start`, `text-delta`, `text-end` và `finish` (kèm `usage` và `finishReason`).
+- **Đệm dòng & giải mã UTF-8 đa byte** — dùng bộ giải mã `TextDecoder('utf-8')` có trạng thái cho cả `stdout` và `stderr` kết hợp bộ đệm dòng để tránh hỏng ký tự đa byte hoặc dòng NDJSON bị cắt ngang giữa các chunk `Buffer`.
+- **Hỗ trợ văn bản thuần, dự phòng & bảo toàn nội dung từng phần** — xử lý dòng không phải JSON như đoạn văn bản thuần, dùng `result.response` nếu chưa có delta tăng dần và giữ lại văn bản đã phát nếu sự kiện `result` cuối cùng báo lỗi.
+- **Cô lập lỗi & dọn dẹp không rò rỉ** — bọc `parser.parseStreamLine()` bằng khối bắt lỗi, dừng duyệt các dòng còn lại ngay khi luồng đóng, dọn dẹp lũy đẳng các hook hủy/quá giờ, giải phóng tham chiếu tiến trình, gửi `SIGTERM` cho tiến trình con và bỏ qua sự kiện đến muộn.
 
 ## Hàm khởi tạo
 
@@ -33,7 +33,7 @@ new AiCliStream(
 ## Các phương thức
 
 ### `execute`
-Thực thi một lượt tạo văn bản phát luồng qua CLI `--output-format stream-json` và trả về `ReadableStream<AiCliStreamPart>` trong `AiCliStreamResult`.
+Thực thi một lượt tạo văn bản phát luồng qua CLI `--output-format stream-json`, kiểm tra `abortSignal` trước và sau khi tải lười `spawn`, rồi trả về `ReadableStream<AiCliStreamPart>` trong `AiCliStreamResult`.
 
 **Tham số:**
 - `resolvedModelId: string` — mã định danh mô hình truyền cho `--model`.
@@ -64,3 +64,27 @@ const { stream } = await streamer.execute('gemini-4-hydrogen', 'gemini-4-hydroge
   prompt: [{ role: 'user', content: [{ type: 'text', text: 'Phát luồng tóm tắt kiến trúc' }] }]
 })
 ```
+
+## Các kiểu dữ liệu
+
+### AiCliStreamResult
+- `stream: ReadableStream<AiCliStreamPart>` — luồng Web phát các phần tử chuẩn Vercel AI SDK v4.
+
+### AiCliStreamPart
+- Hợp kiểu các đối tượng phần tử luồng `LanguageModel` Vercel AI SDK v4 trả về bởi `doStream()` (`stream-start`, `response-metadata`, `text-start`, `text-delta`, `text-end`, `finish` và các phần tử liên quan).
+
+### AiCliStreamState
+- `controller: ReadableStreamDefaultController<AiCliStreamPart>` — bộ điều khiển luồng Web đang hoạt động.
+- `displayModelId: string` — mã định danh mô hình báo cáo trong `response-metadata`.
+- `textBlockId: string` — mã định danh khối văn bản (`'text-0'`).
+- `lineBuffer: string` — bộ đệm dòng NDJSON chưa hoàn chỉnh đang chờ ký tự xuống dòng hoặc sự kiện đóng tiến trình.
+- `stderrText: string` — nội dung `stderr` UTF-8 đã thu thập để tạo thông báo lỗi khi mã thoát khác `0`.
+- `textStarted: boolean` — đã phát `text-start` hay chưa.
+- `hasEmittedText: boolean` — đã phát ít nhất một đoạn văn bản không rỗng hay chưa.
+- `closed: boolean` — luồng đã đóng, bị hủy hoặc kết thúc với lỗi hay chưa.
+- `stdoutDecoder?: TextDecoder` — bộ giải mã UTF-8 có trạng thái cho các chunk `stdout`.
+- `stderrDecoder?: TextDecoder` — bộ giải mã UTF-8 có trạng thái cho các chunk `stderr`.
+- `finishStatus?: string` — trạng thái kết thúc thô lấy từ sự kiện `result`.
+- `usage?: AiCliUsage` — số liệu token đã chuẩn hóa lấy từ sự kiện `result`.
+- `activeProcess?: ChildProcess` — tham chiếu đến tiến trình con đang chạy (được giải phóng khi dọn dẹp).
+- `activeCleanup?: () => void` — hàm dọn dẹp trình lắng nghe hủy và bộ đếm quá giờ (được giải phóng khi dọn dẹp).

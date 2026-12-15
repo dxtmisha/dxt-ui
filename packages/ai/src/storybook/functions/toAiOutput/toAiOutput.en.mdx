@@ -8,13 +8,13 @@ Converts an `AiObjectSchema<TOutput>` (Zod, Standard Schema, AI SDK `Schema`, `L
 
 ## How it works
 
-- Detects `AiSchemaOptions` wrappers (`{ schema, name?, description? }`) and forwards optional `name` and `description` hints to `Output.object()`.
-- Passes native `FlexibleSchema` values (`LazySchema` functions, `~standard` Standard Schemas, AI SDK `jsonSchema()`/`zodSchema()` instances) directly without re-wrapping, and adapts legacy Zod v3 schemas via `zodSchema()`.
-- Automatically wraps plain `JSONSchema7` objects using `jsonSchema<TOutput>()` so callers can define structured outputs without extra schema dependencies.
+- Detects `AiSchemaOptions` wrappers (`{ schema, name?, description? }`) and forwards optional `name` and `description` hints to `Output.object()` only when defined, while guarding against misclassifying schemas that expose `.schema`, `~standard`, `$schema`, `properties`, or `type`.
+- Passes native `FlexibleSchema` values (`LazySchema` functions, `~standard` Standard Schemas including Zod v4 and Zod v3.24+, and AI SDK `jsonSchema()`/`zodSchema()` instances) directly without re-wrapping, and adapts legacy Zod v3 schemas (without `~standard`) via `zodSchema()`.
+- Automatically wraps plain `JSONSchema7` (and readonly `as const` `AiJsonSchema`) objects using `jsonSchema<TOutput>()` so callers can define structured outputs without extra schema dependencies.
 
 **Parameters:**
-- `input: AiObjectSchema<TOutput>` — Target schema or options wrapper:
-  - `schema: AiSchemaInput<TOutput>` — Validation schema or raw `JSONSchema7` (when passing `AiSchemaOptions`).
+- `input: AiObjectSchema<TOutput>` — Target schema or options wrapper (`AiSchemaInput<TOutput> | AiSchemaOptions<TOutput>`):
+  - `schema: AiSchemaInput<TOutput>` — Validation schema (`FlexibleSchema<TOutput>`) or raw/readonly `JSONSchema7` (`AiJsonSchema`) when passing `AiSchemaOptions`.
   - `name?: string` — Optional schema identifier for provider LLM guidance.
   - `description?: string` — Optional schema description for provider LLM guidance.
 
@@ -28,6 +28,16 @@ Converts an `AiObjectSchema<TOutput>` (Zod, Standard Schema, AI SDK `Schema`, `L
 ```typescript
 import { toAiOutput } from '@dxtmisha/ai'
 
+// Direct raw JSON Schema
+const directOutput = toAiOutput({
+  type: 'object',
+  properties: {
+    summary: { type: 'string' }
+  },
+  required: ['summary']
+})
+
+// Schema options wrapper with name and description hints
 const output = toAiOutput({
   schema: {
     type: 'object',

@@ -4,14 +4,14 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # AiRunner Class
 
-The `AiRunner` class is the core **Generation & Streaming Execution Engine** in `@dxtmisha/ai`. It coordinates lazy model resolution (`AiModel`), pre-request hooks (such as image compression), Vercel AI SDK `generateText()` and `streamText()` calls, deterministic exponential backoff retries (`1000ms`, `× 1.6`), combined `AbortSignal` and `timeoutMs` handling, cumulative token usage tracking, and diagnostic logging (`AiLogger`).
+The `AiRunner` class is the core **Generation & Streaming Execution Engine** in `@dxtmisha/ai`. It coordinates lazy model resolution (`AiModel`), pre-request hooks (such as image compression), Vercel AI SDK `generateText()` and `streamText()` calls, native SDK `maxRetries` and `timeout` forwarding, combined `AbortSignal` linking via `linkAbortSignals`, unified streaming (`generateStream()` / `generateFullStream()`), cumulative token usage tracking, and diagnostic logging (`AiLogger`).
 
 ## Key Features
 
-- **Unified Execution Pipeline** — powers stateless (`Ai`) and multi-turn (`AiChat`) text, structured-schema, tool-calling, text-stream, and typed event-stream requests.
-- **Smart Retry & Interruptible Backoff** — automatically skips non-retryable client/validation errors (`400`, `401`, `403`, `404`, `405`, `422`, `AbortError`, `AI_NoOutputGeneratedError`, etc.), supports custom `shouldRetry` predicates, and cancels retry sleep immediately when aborted.
-- **Combined Signal & Timeout Distinction** — merges `config.options.abortSignal`, per-call `abortSignal`, and `timeoutMs`, cleanly distinguishing caller cancellation (`status: 'aborted'`) from request timeouts (`status: 'error'`).
-- **Cumulative Usage & Last Result Snapshots** — tracks `getTotalUsage()` across completed requests and returns defensive copies from `getLastResult()`.
+- **Unified Execution Pipeline** — powers stateless (`Ai`) and multi-turn (`AiChat`) text, structured-schema, tool-calling, text-stream, and typed event-stream requests through a shared `executeStream()` lifecycle.
+- **Native Vercel AI SDK Retries & Timeouts** — forwards normalized `maxRetries` and `timeoutMs` (as `timeout`) directly to Vercel AI SDK `generateText()` and `streamText()`, preserving `config.options` overrides non-destructively.
+- **Linked Abort Signals & Timeout Distinction** — merges `config.options.abortSignal` and per-call `abortSignal` using `linkAbortSignals` with automatic listener cleanup in `finally`, cleanly distinguishing caller cancellation (`status: 'aborted'`) from SDK timeouts and provider errors (`status: 'error'`).
+- **Resilient Metadata & Defensive Snapshots** — collects stream metadata (`finishReason`, `usage`, `toolCalls`, `toolResults`, `responseMessages`) concurrently via `Promise.allSettled`, tracks cumulative totals in `getTotalUsage()`, and returns defensive shallow copies from `getLastResult()`.
 
 ## Constructor
 
@@ -24,7 +24,7 @@ new AiRunner(
 ```
 
 **Parameters:**
-- `config: AiConfig` — Client configuration manager supplying retries, timeouts, headers, and call options.
+- `config: AiConfig` — Client configuration manager supplying `maxRetries`, `timeoutMs`, headers, and call options.
 - `model: AiModel` — Language model manager resolving the active `LanguageModel`.
 - `logger: AiLogger` — Diagnostic logger instance.
 
@@ -39,13 +39,13 @@ new AiRunner(
 ### Execution
 
 #### `generate`
-Executes non-streaming generation via `generateText()` with exponential backoff retries, optional structured `output`, tool parameters, and timeout enforcement.
+Executes non-streaming generation via Vercel AI SDK `generateText()` with native `maxRetries` and `timeout` forwarding, optional structured `output`, tool parameters, linked abort signals, and full status/usage/error reporting.
 
 **Parameters:**
 - `createMessages: () => ModelMessage[]` — Callback constructing `ModelMessage[]` after `onBeforeRequest` finishes.
 - `options: AiRunnerGenerateOptions<TOutput> = {}` — Optional `system`, `tools`, `output`, `abortSignal`, `exitOnError`, and `onBeforeRequest` settings.
 
-**Returns:** `Promise<AiGenerateResult<TOutput>>` — Structured generation result with `status`, `completed`, `text`, `output`, `usage`, `finishReason`, tool steps, and `error`.
+**Returns:** `Promise<AiGenerateResult<TOutput>>` — Structured generation result with `status`, `completed`, `text`, `output`, `usage`, `finishReason`, tool steps, `responseMessages`, and `error`.
 
 ```typescript
 const result = await runner.generate(
@@ -55,7 +55,7 @@ const result = await runner.generate(
 ```
 
 #### `generateFullStream`
-Executes streaming generation via `streamText()` and yields normalized `AiStreamEvent` objects (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`).
+Executes streaming generation via Vercel AI SDK `streamText()` (preferring `result.stream` and falling back to `result.fullStream` / `result.textStream`) and yields normalized `AiStreamEvent` objects (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`).
 
 **Parameters:**
 - `createMessages: () => ModelMessage[]` — Callback constructing `ModelMessage[]` after `onBeforeRequest` finishes.
@@ -72,7 +72,7 @@ for await (const event of runner.generateFullStream(() => [{ role: 'user', conte
 ```
 
 #### `generateStream`
-Executes streaming generation via `streamText()`, yielding non-empty text chunks and recording final metadata in `getLastResult()`.
+Executes streaming generation via Vercel AI SDK `streamText()` through the unified stream lifecycle, yielding non-empty text chunks and recording final metadata in `getLastResult()`.
 
 **Parameters:**
 - `createMessages: () => ModelMessage[]` — Callback constructing `ModelMessage[]` after `onBeforeRequest` finishes.
@@ -92,14 +92,14 @@ for await (const chunk of runner.generateStream(() => [{ role: 'user', content: 
 - `system?: string` — Optional system prompt string.
 - `tools?: AiToolCallParams` — Optional resolved tool call parameters (`tools`, `toolChoice`, `stopWhen`).
 - `output?: OutputInterface<TOutput>` — Optional Vercel AI SDK structured output specification.
-- `abortSignal?: AbortSignal` — Optional external abort signal cancelling generation and retry delays.
+- `abortSignal?: AbortSignal` — Optional external abort signal linked with `config.options.abortSignal` to cancel generation.
 - `exitOnError?: boolean` — Whether to call `process.exit(1)` after unrecoverable failure in Node.js.
-- `onBeforeRequest?: () => Promise<void>` — Optional async hook executed once before the first attempt.
+- `onBeforeRequest?: () => Promise<void>` — Optional async hook executed once before `generateText()` runs.
 
 ### AiRunnerStreamOptions
 - `system?: string` — Optional system prompt string.
 - `tools?: AiToolCallParams` — Optional resolved tool call parameters.
-- `abortSignal?: AbortSignal` — Optional external abort signal cancelling the stream.
+- `abortSignal?: AbortSignal` — Optional external abort signal linked with `config.options.abortSignal` to cancel the stream.
 - `onBeforeRequest?: () => Promise<void>` — Optional async hook executed before starting the stream.
 - `onStart?: () => void` — Optional callback invoked when `streamText()` begins.
-- `onError?: (error: unknown) => void` — Optional callback invoked once when the stream reports an error.
+- `onError?: (error: unknown) => void` — Optional callback invoked once when the stream reports a non-abort error.

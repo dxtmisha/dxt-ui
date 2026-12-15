@@ -4,22 +4,24 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс AiClaudeCliParser
 
-Класс `AiClaudeCliParser` наследует `AiCliParser` и преобразует JSON-конверты результата (`claude --output-format json`), потоковые строки NDJSON (`claude --output-format stream-json --verbose --include-partial-messages`) и метрики кэша токенов Anthropic в стандартизированные структуры Vercel AI SDK v4.
+Класс `AiClaudeCliParser` наследует `AiStreamJsonCliParser` (который расширяет `AiCliParser`) и привязывает дескриптор `AI_CLAUDE_CLI_DESCRIPTOR` для преобразования JSON-конвертов результата (`claude --output-format json`), потоковых строк NDJSON (`claude --output-format stream-json --verbose --include-partial-messages`) и метрик кэша токенов Anthropic в стандартизированные структуры Vercel AI SDK v4.
 
 ## Ключевые особенности
 
-- **Различение конверта CLI и пользовательского JSON** — распознаёт подлинные конверты `type: 'result'` и сохраняет обычный текст, JSON-массивы и произвольный пользовательский JSON как текст ответа.
+- **Единое наследование Stream-JSON** — специализирует `AiStreamJsonCliParser<AiClaudeCliStreamEvent, AiClaudeCliResultPayload, AiClaudeCliUsage>` с дескриптором `AI_CLAUDE_CLI_DESCRIPTOR` (`providerId: 'claude-cli'`, `displayName: 'Claude Code CLI'`).
+- **Различение конверта CLI и пользовательского JSON** — распознаёт подлинные конверты `type: 'result'` с собственными ключами конверта и сохраняет обычный текст, JSON-массивы и произвольный пользовательский JSON как текст ответа.
 - **Парсинг вложенных событий Anthropic SSE** — `parseStreamLine()` извлекает метаданные `system`/`init` (при непустом `session_id`), инкрементальные фрагменты `stream_event` (`content_block_delta` / `text_delta`) и итоговые события `result` (включая проверку `is_error`).
-- **Агрегация токенов кэша** — `toUsage()` суммирует `input_tokens`, `cache_read_input_tokens` и `cache_creation_input_tokens`, корректно сохраняя нулевые счётчики (`0`) и отсеивая нечисловые/неконечные значения.
+- **Агрегация токенов кэша** — `toUsage()` суммирует `input_tokens`, `cache_read_input_tokens` и `cache_creation_input_tokens`, корректно сохраняя нулевые счётчики (`0`), поддерживая `Readonly` / `null` и отсеивая нечисловые/неконечные значения.
 - **Централизованная маршрутизация ошибок** — отправляет `is_error: true` и пустые не-`success` подтипы в `ErrorCenter` (`group: 'claude-cli'`, `code: 'status'`).
 
 ## Методы
 
-- `parseStreamEvent(rawLine: string): AiClaudeCliStreamEvent | undefined` — Парсит строку NDJSON при наличии строкового поля `type`, возвращая `undefined` для обычного текста или прочего JSON.
-- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Преобразует очищенную строку NDJSON в нормализованное действие `AiCliStreamAction` либо `undefined` для обычного текста.
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Формирует нормализованный объект `LanguageModelV4GenerateResult` (наследуется от `AiCliParser`).
+- `parseStreamEvent(rawLine: string): AiClaudeCliStreamEvent | undefined` — Парсит строку NDJSON при наличии собственного строкового поля `type`, возвращая `undefined` для обычного текста или прочего JSON (наследуется от `AiStreamJsonCliParser`).
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Преобразует очищенную строку NDJSON в нормализованное действие `AiCliStreamAction` либо `undefined` для обычного текста (наследуется от `AiStreamJsonCliParser`).
 - `toEmptyUsage(): AiCliUsage` — Возвращает пустой нормализованный объект статистики токенов Vercel AI SDK v4 (наследуется от `AiCliParser`).
-- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Парсит сырой `stdout` в `AiCliGenerateResult`, откатываясь к обычному тексту при отсутствии конверта Claude CLI.
-- `toUsage(usage?: AiClaudeCliUsage): AiCliUsage` — Преобразует счётчики токенов Claude CLI (`input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `output_tokens`) в нормализованный `AiCliUsage`.
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Парсит сырой `stdout` в `AiCliGenerateResult`, откатываясь к обычному тексту при отсутствии конверта Claude CLI (наследуется от `AiStreamJsonCliParser`).
+- `toUsage(usage?: Readonly<AiClaudeCliUsage> | null): AiCliUsage` — Преобразует счётчики токенов Claude CLI (`input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `output_tokens`) в нормализованный `AiCliUsage` (наследуется от `AiStreamJsonCliParser`).
 
 ## Пример использования
 
@@ -51,6 +53,12 @@ const action = parser.parseStreamLine('{"type":"system","subtype":"init","sessio
 
 ## Типы
 
+### AiClaudeCliUsage
+- `input_tokens?: number` — количество некэшированных входных токенов.
+- `output_tokens?: number` — количество выходных токенов.
+- `cache_read_input_tokens?: number` — количество входных токенов, прочитанных из кэша.
+- `cache_creation_input_tokens?: number` — количество входных токенов, записанных в кэш.
+
 ### AiClaudeCliResultPayload
 - `type?: string` — тип события (`'result'`).
 - `subtype?: string` — подтип результата (например, `'success'`, `'error_during_execution'`, `'error_max_turns'`).
@@ -58,3 +66,12 @@ const action = parser.parseStreamLine('{"type":"system","subtype":"init","sessio
 - `result?: string` — сгенерированный текст ответа или сообщение об ошибке.
 - `session_id?: string` — идентификатор сессии.
 - `usage?: AiClaudeCliUsage` — сырые метрики токенов.
+
+### AiClaudeCliStreamEvent
+- `type?: string` — тип события (`'system'`, `'stream_event'`, `'assistant'`, `'user'`, `'result'`).
+- `subtype?: string` — подтип события (например, `'init'`, `'success'`).
+- `session_id?: string` — идентификатор сессии.
+- `is_error?: boolean` — указывает ли итоговое событие `result` на ошибку.
+- `result?: string` — итоговый текст результата в событии `result`.
+- `usage?: AiClaudeCliUsage` — метрики токенов в итоговом событии `result`.
+- `event?: AiClaudeCliStreamInnerEvent` — вложенное событие Anthropic SSE при `type === 'stream_event'`.

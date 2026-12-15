@@ -45,10 +45,10 @@ const model = factory('model-name')
 ```
 
 #### `createModel`
-Tạo đối tượng `LanguageModel` chuẩn Vercel AI SDK v4 gắn với mã định danh mô hình được chỉ định (mặc định `'default'` khi trống hoặc chỉ có khoảng trắng).
+Tạo đối tượng `LanguageModel` chuẩn Vercel AI SDK v4 gắn với mã định danh mô hình được chỉ định (mặc định `'default'` khi không truyền, `null`, trống hoặc chỉ có khoảng trắng).
 
 **Tham số:**
-- `modelId: string = ''` — mã định danh mô hình CLI mục tiêu (tùy chọn).
+- `modelId?: string | null` — mã định danh mô hình CLI mục tiêu (tùy chọn).
 
 **Trả về:** `AiCliLanguageModel` — đối tượng `LanguageModel` phiên bản v4.
 
@@ -57,4 +57,23 @@ const model = cli.createModel('model-name')
 const result = await model.doGenerate({
   prompt: [{ role: 'user', content: [{ type: 'text', text: 'Xin chào!' }] }]
 })
+```
+
+### Hook mở rộng bảo vệ
+- `protected abstract createParser(): TParser` — Khởi tạo và trả về trình phân tích `AiCliParser` đặc thù của nhà cung cấp trong lần truy cập đầu tiên.
+
+## Mở rộng AiCli
+
+```typescript
+import { AiCli, AiCliConfig, type AiCallOptions } from '@dxtmisha/ai'
+
+class CustomCli extends AiCli<CustomCliConfig, CustomCliParser> {
+  constructor(providerOptions?: AiCallOptions['providerOptions']) {
+    super(new CustomCliConfig(providerOptions))
+  }
+
+  protected createParser(): CustomCliParser {
+    return new CustomCliParser()
+  }
+}
 ```

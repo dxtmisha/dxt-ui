@@ -10,14 +10,14 @@ Converts a readonly list of `AiFileItem` entries (files or images defined by `ur
 
 - Returns `[]` immediately when the input list is empty.
 - When `url` is provided, trims whitespace and parses it into a `URL` instance. If the URL is malformed, logs the error via `ErrorCenter` (`group: 'ai-files'`, `code: 'invalidUrl'`) and safely falls back to `base64` (if defined) or omits the invalid entry.
-- When `base64` is defined (`!== undefined`), automatically unwraps `data:[mime];base64,<payload>` strings (using the embedded MIME or falling back to `mime`) or emits a `FilePart` with the raw string payload.
-- Attaches `filename` only when provided.
+- When `base64` is defined (`!== undefined`), delegates to `parseAiDataUrl` to unwrap **RFC 2397** base64 `data:<mime>[;<param>...];base64,<payload>` URLs (supporting media-type parameters such as `;charset=utf-8`, case-insensitive `data:` / `;base64,` tokens, surrounding whitespace trimming, multiline RFC 2045 payloads, and fallback to `mime` when the embedded MIME is empty). Non-matching or raw strings are emitted directly as a `FilePart` with `mime`.
+- Attaches `filename` only when non-empty.
 
 **Parameters:**
 - `items: readonly AiFileItem[]` — File or image items to convert:
   - `mime: string` — MIME type of the file (e.g. `'application/pdf'`, `'image/png'`).
   - `filename?: string` — Optional file name.
-  - `base64?: string` — Base64-encoded file content.
+  - `base64?: string` — Raw base64 content or RFC 2397 base64 `data:` URL.
   - `url?: string` — File URL string (preferred over `base64` when valid).
 
 **Returns:** `FilePart[]` — Array of normalized Vercel AI SDK file parts (`{ type: 'file', mediaType, data, filename? }`).
@@ -29,11 +29,13 @@ import { toAiFileParts } from '@dxtmisha/ai'
 
 const parts = toAiFileParts([
   { mime: 'application/pdf', filename: 'spec.pdf', base64: 'JVBERi0xLjQ=' },
+  { mime: 'application/octet-stream', base64: 'data:text/plain;charset=utf-8;base64,SGVsbG8=' },
   { mime: 'text/plain', url: 'https://example.com/notes.txt' }
 ])
 
 // [
 //   { type: 'file', mediaType: 'application/pdf', filename: 'spec.pdf', data: 'JVBERi0xLjQ=' },
+//   { type: 'file', mediaType: 'text/plain', data: 'SGVsbG8=' },
 //   { type: 'file', mediaType: 'text/plain', data: URL('https://example.com/notes.txt') }
 // ]
 ```

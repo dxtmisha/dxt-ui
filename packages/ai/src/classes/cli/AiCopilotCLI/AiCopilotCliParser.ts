@@ -1,4 +1,5 @@
-import { isObjectNotArray, isString, transformation } from '@dxtmisha/functional-basic'
+import { isObjectNotArray, isString } from '@dxtmisha/functional-basic'
+import { toAiUsage } from '../../../functions/toAiUsage'
 import type {
   AiCliGenerateResult,
   AiCliStreamAction,
@@ -36,13 +37,7 @@ export class AiCopilotCliParser extends AiCliParser {
    * @returns parsed stream event or undefined for plain text / распарсенное событие потока или undefined для обычного текста
    */
   parseStreamEvent(rawLine: string): AiCopilotCliStreamEvent | undefined {
-    const parsed = transformation<unknown>(rawLine)
-
-    if (isObjectNotArray(parsed) && isString(parsed.type)) {
-      return parsed as AiCopilotCliStreamEvent
-    }
-
-    return undefined
+    return this.parseJsonEvent<AiCopilotCliStreamEvent>(rawLine)
   }
 
   /**
@@ -227,18 +222,13 @@ export class AiCopilotCliParser extends AiCliParser {
       : undefined
     const outputTotal = this.toFiniteNumber(usage?.outputTokens ?? usage?.output_tokens)
 
-    return {
-      inputTokens: {
-        total: inputTotal,
-        noCache,
-        cacheRead,
-        cacheWrite
-      },
-      outputTokens: {
-        total: outputTotal,
-        text: outputTotal,
-        reasoning: undefined
-      }
-    }
+    return toAiUsage({
+      inputTotal,
+      inputNoCache: noCache,
+      inputCacheRead: cacheRead,
+      inputCacheWrite: cacheWrite,
+      outputTotal,
+      outputText: outputTotal
+    })
   }
 }

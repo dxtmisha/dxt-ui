@@ -1,0 +1,76 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiCodexCLI - Оркестратор провайдера OpenAI Codex CLI'/>
+
+# Класс AiCodexCLI
+
+Класс `AiCodexCLI` наследует `AiCli<AiCodexCliConfig, AiCodexCliParser>` и интегрирует OpenAI Codex CLI (`codex`) как нативную модель `LanguageModel` стандарта Vercel AI SDK v4. Он лениво объединяет `AiCodexCliConfig`, `AiCodexCliParser`, `AiCliPrompt`, `AiCliProcess`, `AiCliGenerate` и `AiCliStream`.
+
+## Ключевые особенности
+
+- **Ленивая композиция подменеджеров** — наследует ленивую архитектуру `AiCli`, создавая сериализатор prompt, менеджер процессов, парсер, непотоковый и потоковый исполнители только при первом обращении.
+- **Совместимость с Vercel AI SDK v4** — создаёт объекты `AiCliLanguageModel` (`specificationVersion: 'v4'`) и фабрики `AiProviderFactory` для работы с `Ai`, `AiProviders`, `generateText()` и `streamText()`.
+- **NDJSON-события Codex и метрики кэша токенов** — использует `AiCodexCliConfig` (`codex exec --json -- <prompt>`) и `AiCodexCliParser` для разбора `thread.started`, `item.completed`, `turn.completed`, `turn.failed`, `error` и подсчёта `cached_input_tokens`.
+- **Прямая передача HTTP(S) ссылок** — задаёт `supportedUrls` (`/^https?:\/\//i`), благодаря чему URL-вложения файлов и изображений передаются напрямую в prompt CLI без предварительного скачивания по сети внутри SDK.
+- **Поддержка модели CLI по умолчанию** — при вызове без `modelId` (или с `null`, пустой либо пробельной строкой) автоматически использует модель `codex`, настроенную по умолчанию (`modelId: 'default'`).
+
+## Конструктор
+
+```typescript
+new AiCodexCLI(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Параметры:**
+- `providerOptions?: AiCallOptions['providerOptions']` — опциональные параметры провайдера с секцией `codexCli` (`command`, `cwd`, `args`, `env`, `timeoutMs`).
+
+## Методы
+
+### Доступ к менеджерам
+- `getConfig(): AiCodexCliConfig` — Возвращает менеджер конфигурации `AiCodexCliConfig`.
+- `getGenerator(): AiCliGenerate` — Лениво инициализирует и возвращает непотоковый исполнитель `AiCliGenerate`.
+- `getParser(): AiCodexCliParser` — Лениво инициализирует и возвращает парсер вывода `AiCodexCliParser`.
+- `getProcessManager(): AiCliProcess` — Лениво инициализирует и возвращает менеджер процессов `AiCliProcess`.
+- `getPrompt(): AiCliPrompt` — Лениво инициализирует и возвращает сериализатор `AiCliPrompt`.
+- `getStreamer(): AiCliStream` — Лениво инициализирует и возвращает потоковый исполнитель `AiCliStream`.
+
+### Создание провайдера и модели
+
+#### `createFactory`
+Проверяет доступность `node:child_process` и возвращает вызываемую фабрику `AiProviderFactory` (`(modelId: string) => AiCliLanguageModel`).
+
+**Возвращает:** `Promise<AiProviderFactory>` — функция-фабрика провайдера для `AiProviders`.
+
+```typescript
+const cli = new AiCodexCLI({ codexCli: { cwd: '/workspace/app' } })
+const factory = await cli.createFactory()
+const model = factory('gpt-5-codex')
+```
+
+#### `createModel`
+Создаёт объект `LanguageModel` стандарта Vercel AI SDK v4 для указанного идентификатора модели (`doGenerate` и `doStream` автоматически инициализируют `node:child_process`).
+
+**Параметры:**
+- `modelId?: string | null` — опциональный идентификатор модели CLI (при отсутствии, `null`, пустой или пробельной строке используется `'default'`).
+
+**Возвращает:** `AiCliLanguageModel` — экземпляр `LanguageModel` версии v4.
+
+```typescript
+import { Ai, AiProviders, aiProviderCodexCli } from '@dxtmisha/ai'
+
+AiProviders.add('codex-cli', aiProviderCodexCli)
+
+const ai = new Ai({
+  provider: 'codex-cli',
+  model: 'gpt-5-codex',
+  options: {
+    providerOptions: {
+      codexCli: { cwd: process.cwd(), timeoutMs: 60000 }
+    }
+  }
+})
+
+const reply = await ai.generate('Опиши структуру репозитория.', false)
+```
+
+### Защищённый хук расширения
+- `protected createParser(): AiCodexCliParser` — Создаёт и возвращает новый экземпляр `AiCodexCliParser` при первом вызове `getParser()`.

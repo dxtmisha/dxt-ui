@@ -1,0 +1,94 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiEndpointParser - HTTP & SSE Response Parser'/>
+
+# AiEndpointParser Class
+
+The `AiEndpointParser` class parses non-streaming JSON or plain-text responses, raw Server-Sent Events (SSE) frames, SSE `data:` payloads, and simplified token usage objects returned by an `AiEndpoint` backend into normalized structures compatible with Vercel AI SDK v4.
+
+## Key Features
+
+- **Flexible Non-Streaming Parsing** — extracts response text from `text`, `content`, or `message` fields (or plain strings), along with validated `finishReason`, optional `reasoning`, and `usage`.
+- **WHATWG-Compliant SSE Framing** — splits `event:` and `data:` lines across LF/CRLF boundaries, joins multi-line `data:` blocks with `\n`, and strips at most one leading space after `data:` so plain-text token whitespace is preserved.
+- **Unified SSE Event Support** — handles `[DONE]`, `finish` / `done`, `reasoning` / `reasoning-delta`, `error`, text deltas (`delta` / `text` / `content`), JSON strings, and plain-text fallbacks.
+- **Custom Hook Overrides** — supports optional `parseResponse` and `parseSseEvent` hooks cloned defensively at construction time.
+- **SSR & Browser Isomorphic** — pure TypeScript logic with zero DOM or Node-specific dependencies.
+
+## Constructor
+
+```typescript
+new AiEndpointParser(
+  options?: Pick<AiEndpointOptions, 'parseResponse' | 'parseSseEvent'>
+)
+```
+
+**Parameters:**
+- `options: Pick<AiEndpointOptions, 'parseResponse' | 'parseSseEvent'> = {}` — optional custom parsing hooks forwarded from `AiEndpointOptions`.
+
+## Methods
+
+### Parsing & Normalization
+
+#### `parseGeneratePayload`
+Parses a non-streaming JSON or plain-text response body into a normalized `AiEndpointResponsePayload`.
+
+**Parameters:**
+- `data: unknown` — parsed JSON object or plain-text string returned by the backend.
+
+**Returns:** `AiEndpointResponsePayload` — normalized payload containing `text` and optional `reasoning`, validated `finishReason`, and `usage`.
+
+```typescript
+const parser = new AiEndpointParser()
+const payload = parser.parseGeneratePayload({
+  text: 'Order confirmed',
+  finishReason: 'stop',
+  usage: { inputTokens: 15, outputTokens: 6 }
+})
+```
+
+#### `parseSseChunk`
+Parses a single SSE `data:` payload string into a normalized `AiEndpointStreamChunk` (`text`, `reasoning`, `finish`, or `error`), or `undefined` when empty or ignorable.
+
+**Parameters:**
+- `data: string` — raw SSE data payload string.
+- `event?: string` — optional SSE `event:` name used as a fallback discriminator when JSON omits `type`.
+
+**Returns:** `AiEndpointStreamChunk | undefined` — normalized stream chunk or `undefined`.
+
+```typescript
+const chunk = parser.parseSseChunk('{"type":"reasoning-delta","delta":"Thinking..."}')
+// { type: 'reasoning', text: 'Thinking...' }
+```
+
+#### `parseSseFrame`
+Parses a raw SSE frame containing `event:` and `data:` lines into a normalized `AiEndpointStreamChunk`. Ignores empty and comment-only frames without `data:` lines.
+
+**Parameters:**
+- `frame: string` — raw SSE frame text delimited by blank lines.
+
+**Returns:** `AiEndpointStreamChunk | undefined` — normalized stream chunk or `undefined`.
+
+```typescript
+const chunk = parser.parseSseFrame('event: finish\ndata: {"finishReason":"stop"}')
+// { type: 'finish', finishReason: 'stop' }
+```
+
+#### `toSdkUsage`
+Converts optional simplified endpoint token counts (`inputTokens`, `outputTokens`) into a normalized Vercel AI SDK v4 `LanguageModelV4Usage` (`AiCliUsage`) object via `toAiUsage()`.
+
+**Parameters:**
+- `usage?: AiEndpointResponsePayload['usage']` — optional endpoint token counts.
+
+**Returns:** `AiCliUsage` — normalized Vercel AI SDK v4 usage metrics.
+
+```typescript
+const usage = parser.toSdkUsage({ inputTokens: 10, outputTokens: 4 })
+```
+
+## Types
+
+### `AiEndpointResponsePayload`
+- `text: string` — assistant response text.
+- `reasoning?: string` — optional reasoning text.
+- `finishReason?: 'stop' | 'length' | 'content-filter' | 'tool-calls' | 'error' | 'other'` — optional validated finish reason.
+- `usage?: { inputTokens?: number; outputTokens?: number; totalTokens?: number }` — optional token counts.

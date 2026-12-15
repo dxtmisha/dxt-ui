@@ -4,14 +4,14 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp AiCliProcess
 
-Lớp `AiCliProcess` quản lý toàn bộ vòng đời tiến trình con CLI: tải lười `node:child_process`, khởi chạy tiến trình không qua shell, điều phối cơ chế hủy `AbortSignal` và `timeoutMs` loại trừ lẫn nhau, gửi `SIGTERM` và định tuyến lỗi qua `ErrorCenter`.
+Lớp `AiCliProcess` quản lý toàn bộ vòng đời tiến trình con CLI: tải lười `node:child_process`, kiểm tra trạng thái hủy trước khi khởi chạy, khởi chạy tiến trình không qua shell, điều phối cơ chế hủy `AbortSignal` và `timeoutMs` loại trừ lẫn nhau, gửi `SIGTERM` và định tuyến lỗi hủy, thoát, quá giờ và tiến trình qua `ErrorCenter`.
 
 ## Các tính năng chính
 
-- **Tải lười & khử trùng lặp `node:child_process`** — `ensureSpawn()` chỉ nạp `spawn` khi cần và gộp các lời gọi khởi tạo đồng thời, đảm bảo an toàn SSR.
+- **Tải lười & khử trùng lặp `node:child_process`** — `ensureSpawn()` chỉ nạp `spawn` khi cần, xác thực tính khả dụng của hàm và gộp các lời gọi khởi tạo đồng thời, đảm bảo an toàn SSR.
 - **Dọn dẹp hủy & quá giờ loại trừ lẫn nhau** — khi `AbortSignal` hoặc `timeoutMs` kích hoạt, cơ chế còn lại được dọn ngay lập tức; nếu `abortSignal` đã hủy trước đó thì không tạo bộ hẹn giờ.
-- **Kết thúc tiến trình lũy đẳng** — `terminate()` chỉ gửi `SIGTERM` khi `!childProcess.killed`.
-- **Định tuyến lỗi tập trung** — ghi nhận các lỗi `spawnNotInitialized`, `aborted`, `timeout` và `exit` qua `ErrorCenter` theo nhóm `descriptor.providerId`.
+- **Kết thúc tiến trình lũy đẳng** — `terminate()` chỉ gửi `SIGTERM` khi tiến trình chưa bị dừng và chưa có `exitCode` hoặc `signalCode`.
+- **Định tuyến lỗi tập trung** — ghi nhận các lỗi `spawnNotInitialized`, `spawnUnavailable`, `aborted`, `timeout`, `processError` và `exit` qua `ErrorCenter` theo nhóm `descriptor.providerId`.
 
 ## Hàm khởi tạo
 
@@ -24,13 +24,25 @@ new AiCliProcess(config: AiCliConfig)
 
 ## Các phương thức
 
+### `assertNotAborted`
+Ném lỗi hủy và ghi nhận sự kiện `aborted` vào `ErrorCenter` nếu `abortSignal` đã ở trạng thái hủy.
+
+**Tham số:**
+- `abortSignal?: AbortSignal` — tín hiệu hủy tùy chọn cần kiểm tra trước khi khởi chạy tiến trình con.
+
+**Trả về:** `void`.
+
+```typescript
+processManager.assertNotAborted(callOptions.abortSignal)
+```
+
 ### `createExitError`
 Tạo `Error` mô tả chi tiết và ghi nhận sự kiện `exit` vào `ErrorCenter` khi tiến trình CLI thoát với mã khác 0 (ưu tiên `stderr` trước `stdout`).
 
 **Tham số:**
-- `exitCode: number | null` — mã thoát của tiến trình (hiển thị `'unknown'` khi `null`).
-- `stderrText: string` — dữ liệu stderr thu được.
-- `stdoutText: string` — dữ liệu stdout thu được.
+- `exitCode?: number | null` — mã thoát của tiến trình (hiển thị `'unknown'` khi `null` hoặc `undefined`).
+- `stderrText?: string` — dữ liệu stderr thu được (mặc định `''`).
+- `stdoutText?: string` — dữ liệu stdout thu được (mặc định `''`).
 
 **Trả về:** `Error` — đối tượng lỗi đã định dạng.
 
@@ -39,12 +51,26 @@ const error = processManager.createExitError(1, 'Authentication failed', '')
 ```
 
 ### `ensureSpawn`
-Tải lười và lưu đệm hàm `spawn` từ `node:child_process`, gộp các lời gọi đồng thời.
+Tải lười, xác thực và lưu đệm hàm `spawn` từ `node:child_process`, gộp các lời gọi đồng thời và xóa promise sau khi hoàn tất để cho phép thử lại khi thất bại.
 
 **Trả về:** `Promise<typeof nodeSpawn>` — hàm `spawn` của Node.js.
 
 ```typescript
 await processManager.ensureSpawn()
+```
+
+### `reportProcessError`
+Ghi nhận lỗi khởi chạy hoặc thực thi tiến trình con qua `ErrorCenter` với mã `processError`.
+
+**Tham số:**
+- `error: unknown` — đối tượng lỗi tiến trình con hoặc dữ liệu lỗi không xác định.
+
+**Trả về:** `void`.
+
+```typescript
+childProcess.on('error', (error) => {
+  processManager.reportProcessError(error)
+})
 ```
 
 ### `spawn`
@@ -54,8 +80,8 @@ Khởi chạy tiến trình con CLI với mảng đối số từ `config.toArgs
 - `outputFormat: AiCliOutputFormat` — định dạng đầu ra CLI (`'json'` hoặc `'stream-json'`).
 - `modelId: string` — mã định danh mô hình đã chuẩn hóa.
 - `promptText: string` — chuỗi prompt đã tuần tự hóa.
-- `abortSignal: AbortSignal | undefined` — tín hiệu hủy tùy chọn.
-- `onCancel: (error: unknown) => void` — hàm gọi lại khi hủy hoặc quá giờ.
+- `abortSignal?: AbortSignal` — tín hiệu hủy tùy chọn.
+- `onCancel?: (error: unknown) => void` — hàm gọi lại tùy chọn khi hủy hoặc quá giờ.
 
 **Trả về:** `AiCliSpawnedProcess` — đối tượng gồm `childProcess` và hàm `cleanup()`.
 
@@ -67,13 +93,13 @@ const processManager = new AiCliProcess(config)
 await processManager.ensureSpawn()
 
 const { childProcess, cleanup } = processManager.spawn('json', 'model-1', 'Ping', undefined, (error) => {
-  console.error(error)
+  processManager.reportProcessError(error)
 })
 childProcess.on('close', () => cleanup())
 ```
 
 ### `terminate`
-Kết thúc tiến trình con đang chạy một cách an toàn bằng `SIGTERM` nếu chưa bị dừng.
+Kết thúc tiến trình con đang chạy một cách an toàn bằng `SIGTERM` nếu chưa bị dừng hoặc chưa thoát.
 
 **Tham số:**
 - `childProcess: ChildProcess` — tiến trình con đã khởi chạy.
@@ -83,3 +109,12 @@ Kết thúc tiến trình con đang chạy một cách an toàn bằng `SIGTERM`
 ```typescript
 processManager.terminate(childProcess)
 ```
+
+## Kiểu dữ liệu
+
+### AiCliOutputFormat
+- `'json' | 'stream-json'` — định dạng đầu ra được các nhà cung cấp CLI hỗ trợ.
+
+### AiCliSpawnedProcess
+- `childProcess: ChildProcess` — thực thể tiến trình con của Node.js.
+- `cleanup: () => void` — hàm dọn dẹp gỡ bỏ trình lắng nghe hủy và xóa bộ hẹn giờ quá giờ.

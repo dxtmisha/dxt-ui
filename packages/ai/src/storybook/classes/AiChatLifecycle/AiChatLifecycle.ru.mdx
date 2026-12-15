@@ -1,0 +1,147 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiChatLifecycle - Менеджер жизненного цикла ходов чата'/>
+
+# Класс AiChatLifecycle
+
+Класс `AiChatLifecycle` управляет состоянием жизненного цикла генерации для `AiChat`, включая отслеживание статуса хода (`status`), контроль конкурентности одновременных запросов (`concurrency`), синхронное резервирование слотов, последовательную FIFO-очередь промисов и централизованную оркестрацию `AbortController`.
+
+## Ключевые особенности
+
+- **Политики конкурентности без гонок** — синхронно применяет политики `'reject'`, `'abort-previous'`, `'queue'` и `'allow'` в момент захвата слота (`activeSlots` и `pendingSlotControllers`), исключая microtask race conditions при вызовах в одном тике.
+- **Единая оркестрация отмены** — отслеживает как активные контроллеры запросов, так и ожидающие контроллеры зарезервированных слотов, безопасно отменяя их по снимку коллекций в `abort()`.
+- **Связывание сигналов без утечек памяти** — делегирует композицию сигналов функции `linkAbortSignals()` внутри `createAbortContext()` и возвращает идемпотентный колбэк `cleanup()` для снятия слушателей и освобождения ссылок.
+- **Дедупликация смены статуса и цепочка вызовов** — вызывает `onStatusChange` только при фактическом изменении `status`; все сеттеры и `abort()` возвращают `this`.
+- **SSR-безопасная изоляция экземпляров** — использует только стандартный Web/Node `AbortController` и состояние экземпляра без зависимостей от DOM и разделяемых глобальных переменных.
+
+## Конструктор
+
+```typescript
+new AiChatLifecycle(concurrency?: AiChatConcurrency)
+```
+
+**Параметры:**
+- `concurrency: AiChatConcurrency = 'reject'` — начальная политика конкурентности для пересекающихся ходов чата (`'reject'`, `'abort-previous'`, `'queue'` или `'allow'`).
+
+## Методы
+
+### Состояние и конфигурация
+- `isGenerating(): boolean` — Возвращает `true`, если в данный момент зарегистрирован хотя бы один активный контроллер запроса через `createAbortContext()`.
+- `getConcurrency(): AiChatConcurrency` — Возвращает текущую политику конкурентности для одновременных ходов чата.
+- `getStatus(): AiChatStatus` — Возвращает текущий статус жизненного цикла чата (`'idle'`, `'loading'`, `'streaming'` или `'error'`).
+- `setConcurrency(concurrency: AiChatConcurrency): this` — Обновляет политику конкурентности для последующих вызовов `acquireSlot()` и возвращает `this`.
+- `setStatus(status: AiChatStatus, onStatusChange?: (status: AiChatStatus) => void): this` — Обновляет статус жизненного цикла, вызывает `onStatusChange(status)` только при фактическом изменении значения и возвращает `this`.
+
+### Конкурентность и оркестрация отмены
+
+#### `abort`
+Отменяет все активные отслеживаемые контроллеры запросов (`activeControllers`) и ожидающие контроллеры зарезервированных слотов (`pendingSlotControllers`) через итерацию по снимку коллекций, чтобы контроллеры, зарегистрированные повторно внутри обработчиков события `abort`, не затрагивались.
+
+**Параметры:**
+- `reason?: unknown` — необязательная причина отмены, передаваемая в каждый неотменённый `AbortController`.
+
+**Возвращает:** `this` — текущий экземпляр `AiChatLifecycle`.
+
+```typescript
+lifecycle.abort(new Error('Пользователь отменил генерацию'))
+```
+
+#### `acquireSlot`
+Захватывает слот выполнения хода согласно настроенной политике `concurrency`:
+- `'allow'` — немедленно возвращает `{ allowed: true, release }`.
+- `'reject'` — синхронно резервирует слот, если нет активных слотов или выполняемой генерации; иначе возвращает `{ allowed: false, release }`.
+- `'abort-previous'` — немедленно отменяет активные запросы и ожидающие слоты с ошибкой `Error('Superseded by a newer chat request.')`, резервирует новый контроллер слота и возвращает его `AbortSignal` в поле `slot.signal`.
+- `'queue'` — добавляет ход во внутреннюю FIFO-цепочку промисов, регистрирует контроллер отмены слота (чтобы `abort()` отменял и поставленные в очередь ходы) и разрешается с `{ allowed: true, signal, release }` после освобождения всех предыдущих слотов.
+
+**Параметры:** Нет.
+
+**Возвращает:** `Promise<AiChatTurnSlot>` — флаг разрешения (`allowed`), опциональный `signal` слота и идемпотентную функцию освобождения `release()`.
+
+```typescript
+const slot = await lifecycle.acquireSlot()
+
+if (!slot.allowed) {
+  return
+}
+
+try {
+  // Выполнение хода
+} finally {
+  slot.release()
+}
+```
+
+#### `createAbortContext`
+Создаёт связанный `AbortController` с помощью `linkAbortSignals()`, регистрирует его в `activeControllers` (после чего `isGenerating()` возвращает `true`) и возвращает дескриптор очистки для снятия всех слушателей `abort` и удаления контроллера из отслеживания.
+
+**Параметры:**
+- `signals: ReadonlyArray<AbortSignal | null | undefined> = []` — опциональные исходные сигналы отмены (например, `slot.signal` и пользовательские сигналы запроса), связываемые с отслеживаемым контроллером.
+
+**Возвращает:** `AiLinkedAbortController` — объект с отслеживаемым `controller` и идемпотентным колбэком `cleanup()`.
+
+```typescript
+const abortContext = lifecycle.createAbortContext([slot.signal, externalController.signal])
+
+try {
+  await runModelRequest({ abortSignal: abortContext.controller.signal })
+} finally {
+  abortContext.cleanup()
+}
+```
+
+## Пример использования
+
+```typescript
+import { AiChatLifecycle } from '@dxtmisha/ai'
+
+const lifecycle = new AiChatLifecycle('abort-previous')
+
+async function runTurn(
+  execute: (signal: AbortSignal) => Promise<void>,
+  externalSignal?: AbortSignal
+): Promise<void> {
+  const slot = await lifecycle.acquireSlot()
+
+  if (!slot.allowed) {
+    return
+  }
+
+  try {
+    const abortContext = lifecycle.createAbortContext([slot.signal, externalSignal])
+    lifecycle.setStatus('loading', (status) => {
+      console.log('Статус изменён:', status)
+    })
+
+    try {
+      await execute(abortContext.controller.signal)
+    } finally {
+      abortContext.cleanup()
+      if (!lifecycle.isGenerating()) {
+        lifecycle.setStatus('idle')
+      }
+    }
+  } finally {
+    slot.release()
+  }
+}
+```
+
+## Типы
+
+### AiChatTurnSlot
+- `allowed: boolean` — Разрешено ли выполнение хода согласно активной политике конкурентности.
+- `signal?: AbortSignal` — Опциональный сигнал отмены слота (возвращается в режиме `'abort-previous'`), который отменяется, если новый ход вытеснил данный слот до начала выполнения.
+- `release: () => void` — Идемпотентная функция освобождения захваченного слота и продвижения очереди.
+
+### AiChatStatus
+- `'idle' | 'loading' | 'streaming' | 'error'` — Состояния жизненного цикла сессии `AiChat`.
+
+### AiChatConcurrency
+- `'reject'` — Отклоняет пересекающиеся ходы с `{ allowed: false }`, пока активен слот или выполняется генерация (по умолчанию).
+- `'abort-previous'` — Отменяет активные и ожидающие ходы и немедленно запускает самый новый ход.
+- `'queue'` — Выстраивает пересекающиеся ходы строго в FIFO-очередь; вызов `abort()` отменяет текущий активный запрос, а ожидающие ходы запускаются после освобождения активного слота.
+- `'allow'` — Разрешает параллельное выполнение пересекающихся ходов без ограничений.
+
+### AiLinkedAbortController
+- `controller: AbortController` — Отслеживаемый контроллер отмены, срабатывающий при вызове `lifecycle.abort()` или при отмене любого связанного исходного сигнала.
+- `cleanup: () => void` — Идемпотентный колбэк, снимающий слушатели с исходных сигналов и удаляющий `controller` из `activeControllers`.

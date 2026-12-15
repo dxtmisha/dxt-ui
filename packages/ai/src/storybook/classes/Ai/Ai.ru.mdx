@@ -4,15 +4,15 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс Ai
 
-Класс `Ai` — это **основной однозапросовый AI-клиент** пакета `@dxtmisha/ai`, построенный поверх Vercel AI SDK (`generateText`, `streamText`, `Output.object`). Он спроектирован специально для одиночных stateless-запросов и лениво объединяет `AiConfig`, `AiLogger`, `AiModel`, `AiRunner`, `AiTools`, `AiImages`, `AiFiles`, `AiContents` и `AiPrompt`, поддерживая мультимодальный ввод, гарантированную генерацию JSON по схеме, многошаговый вызов инструментов (`tools`, `stopWhen`), сжатие изображений, кэширование провайдеров через `AiProviders`, экспоненциальные повторы и прозрачный доступ к статусу, ошибкам и расходу токенов.
+Класс `Ai` — это **основной однозапросовый AI-клиент** пакета `@dxtmisha/ai`, построенный поверх Vercel AI SDK (`generateText`, `streamText`, `Output.object`). Он спроектирован специально для одиночных stateless-запросов и лениво объединяет `AiConfig`, `AiLogger`, `AiModel`, `AiRunner`, `AiTools`, `AiImages`, `AiFiles`, `AiContents` и `AiPrompt`, поддерживая мультимодальный ввод, гарантированную генерацию JSON по схеме, многошаговый вызов инструментов (`tools`, `stopWhen`), сжатие изображений, кэширование провайдеров через `AiProviders`, нативные повторы и таймауты Vercel AI SDK (`maxRetries`, `timeoutMs`) и прозрачный доступ к статусу, ошибкам и расходу токенов.
 
 ## Ключевые особенности
 
 - **Однозапросовая архитектура (Stateless Single-Shot)** — выполняет изолированный запрос без накопления истории диалога; метод `reset()` очищает буферы контекста, сохраняя инициализированную модель и инструменты.
-- **Прозрачные ошибки, статус и расход токенов** — методы `generateResult()`, `generateObjectResult()` и `getLastResult()` возвращают `{ status, completed, text, output, usage, finishReason, toolCalls, toolResults, error }` без проглатывания ошибок.
+- **Прозрачные ошибки, статус и расход токенов** — методы `generateResult()`, `generateObjectResult()` и `getLastResult()` возвращают `{ status, completed, text, output, usage, finishReason, toolCalls, toolResults, responseMessages, error }` без проглатывания ошибок.
 - **Гарантированный JSON по схеме (Structured Output)** — `generateObject()` и `generateObjectResult()` возвращают строго типизированный объект по схеме Zod, Standard Schema, `Schema` AI SDK или `JSONSchema7` через `Output.object()`.
 - **Инструменты и цикл шагов (`tools`, `stopWhen`)** — управление инструментами через `getTools()` или опции конструктора с автоматическим циклом выполнения (`stepCountIs(5)` по умолчанию при активных инструментах).
-- **Повторы, потоковая генерация и сжатие** — повторяет неудачные запросы до `maxRetries` раз (`1000мс`, `× 1.6` на попытку), отдаёт поток через `generateStream()` и сжимает изображения при включённом `compress`.
+- **Нативные повторы, таймауты, потоковая генерация и сжатие** — нативно пробрасывает `maxRetries` и `timeoutMs` (как `timeout`) в `generateText()` и `streamText()` Vercel AI SDK, отдаёт текст и типизированные события через `generateStream()` и `generateFullStream()` и сжимает изображения при включённом `compress`.
 
 ## Конструктор
 
@@ -21,7 +21,7 @@ new Ai(config?: AiBaseConfigOptions)
 ```
 
 **Параметры:**
-- `config: AiBaseConfigOptions = {}` — начальные опции конфигурации AI-клиента (`id`, `provider`, `key`, `model`, `baseURL`, `headers`, `compress`, `maxRetries`, `timeoutMs`, `shouldRetry`, `logger`, `options`, `tools`, `toolChoice`, `stopWhen`).
+- `config: AiBaseConfigOptions = {}` — начальные опции конфигурации AI-клиента (`id`, `provider`, `key`, `model`, `baseURL`, `headers`, `compress`, `maxRetries`, `timeoutMs`, `logger`, `options`, `tools`, `toolChoice`, `stopWhen`).
 
 ## Методы
 
@@ -45,12 +45,12 @@ new Ai(config?: AiBaseConfigOptions)
 ### Генерация
 
 #### `generate`
-Выполняет одиночный запрос генерации ИИ через `generateText()` и возвращает сгенерированный текст ответа.
+Выполняет одиночный запрос генерации ИИ через `generateText()` с нативным пробросом `maxRetries` и `timeout` в Vercel AI SDK и возвращает сгенерированный текст ответа.
 
 **Параметры:**
 - `contents: string = ''` — динамический пользовательский ввод (опционален при заполненном контексте или вложениях).
-- `exitOnError: boolean = true` — завершать ли процесс Node.js (`process.exit(1)`) после исчерпания всех попыток.
-- `abortSignal?: AbortSignal` — опциональный сигнал отмены генерации и повторов.
+- `exitOnError: boolean = true` — завершать ли процесс Node.js (`process.exit(1)`) при неустранимой ошибке.
+- `abortSignal?: AbortSignal` — опциональный сигнал отмены генерации.
 
 **Возвращает:** `Promise<string>` — сгенерированный текст ответа (или `''` при отмене, отсутствии провайдера или ошибке при `exitOnError = false`).
 
@@ -59,10 +59,10 @@ const reply = await ai.generate('Опиши архитектуру.', false)
 ```
 
 #### `generateFullStream`
-Потоково возвращает типизированные события генерации (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`) через `streamText()`.
+Потоково возвращает типизированные события генерации (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`) через `streamText()`, пробрасывая зарегистрированные инструменты и сохраняя итоговые метаданные в `getLastResult()`.
 
 **Параметры:**
-- `contents: string = ''` — динамический пользовательский ввод.
+- `contents: string = ''` — динамический пользовательский ввод (опционален при заполненном контексте или вложениях).
 - `abortSignal?: AbortSignal` — опциональный сигнал отмены потоковой генерации.
 
 **Возвращает:** `AsyncGenerator<AiStreamEvent>` — асинхронный генератор типизированных событий потока.
@@ -75,31 +75,12 @@ for await (const event of ai.generateFullStream('Вычисли и объясн�
 }
 ```
 
-#### `generateResult`
-Выполняет одиночный запрос генерации и возвращает полный объект `AiGenerateResult` со статусом, текстом, расходом токенов (`usage`), причиной завершения (`finishReason`), вызовами инструментов и объектом ошибки (`error`).
-
-**Параметры:**
-- `contents: string = ''` — динамический пользовательский ввод.
-- `exitOnError: boolean = false` — завершать ли процесс при неустранимой ошибке.
-- `abortSignal?: AbortSignal` — опциональный сигнал отмены генерации.
-
-**Возвращает:** `Promise<AiGenerateResult>` — структурированный объект результата генерации.
-
-```typescript
-const result = await ai.generateResult('Классифицируй обращение.')
-if (result.status === 'success') {
-  console.log(result.text, result.usage?.totalTokens, result.finishReason)
-} else {
-  console.error(result.status, result.error)
-}
-```
-
 #### `generateObject`
 Генерирует валидированный по схеме JSON-объект через `Output.object()` Vercel AI SDK и возвращает распарсенный объект.
 
 **Параметры:**
 - `schema: AiObjectSchema<TOutput>` — целевая схема валидации (Zod, Standard Schema, `Schema` AI SDK, `JSONSchema7` или `{ schema, name?, description? }`).
-- `contents: string = ''` — динамический пользовательский ввод.
+- `contents: string = ''` — динамический пользовательский ввод (опционален при заполненном контексте или вложениях).
 - `exitOnError: boolean = false` — завершать ли процесс при неустранимой ошибке.
 - `abortSignal?: AbortSignal` — опциональный сигнал отмены генерации.
 
@@ -120,11 +101,11 @@ const lead = await ai.generateObject<{ name: string, urgent: boolean }>(
 ```
 
 #### `generateObjectResult`
-Генерирует валидированный по схеме объект и возвращает полный результат `AiGenerateResult<TOutput>`, включающий `status`, `output`, `text`, `usage`, `finishReason` и `error`.
+Генерирует валидированный по схеме объект и возвращает полный результат `AiGenerateResult<TOutput>`, включающий `status`, `output`, `text`, `usage`, `finishReason`, метаданные инструментов и `error`.
 
 **Параметры:**
 - `schema: AiObjectSchema<TOutput>` — целевая схема ответа или опции схемы.
-- `contents: string = ''` — динамический пользовательский ввод.
+- `contents: string = ''` — динамический пользовательский ввод (опционален при заполненном контексте или вложениях).
 - `exitOnError: boolean = false` — завершать ли процесс при неустранимой ошибке.
 - `abortSignal?: AbortSignal` — опциональный сигнал отмены генерации.
 
@@ -141,11 +122,30 @@ const objectResult = await ai.generateObjectResult<{ category: string }>(
 )
 ```
 
+#### `generateResult`
+Выполняет одиночный запрос генерации и возвращает полный объект `AiGenerateResult` со статусом, текстом, расходом токенов (`usage`), причиной завершения (`finishReason`), вызовами инструментов и объектом ошибки (`error`).
+
+**Параметры:**
+- `contents: string = ''` — динамический пользовательский ввод (опционален при заполненном контексте или вложениях).
+- `exitOnError: boolean = false` — завершать ли процесс при неустранимой ошибке.
+- `abortSignal?: AbortSignal` — опциональный сигнал отмены генерации.
+
+**Возвращает:** `Promise<AiGenerateResult>` — структурированный объект результата генерации.
+
+```typescript
+const result = await ai.generateResult('Классифицируй обращение.')
+if (result.status === 'success') {
+  console.log(result.text, result.usage?.totalTokens, result.finishReason)
+} else {
+  console.error(result.status, result.error)
+}
+```
+
 #### `generateStream`
 Потоково возвращает непустые текстовые фрагменты через `streamText()`, пробрасывая зарегистрированные инструменты и сохраняя итоговые метаданные в `getLastResult()`.
 
 **Параметры:**
-- `contents: string = ''` — динамический пользовательский ввод.
+- `contents: string = ''` — динамический пользовательский ввод (опционален при заполненном контексте или вложениях).
 - `abortSignal?: AbortSignal` — опциональный сигнал отмены потоковой генерации.
 
 **Возвращает:** `AsyncGenerator<string>` — асинхронный генератор непустых текстовых чанков.
@@ -155,3 +155,33 @@ for await (const chunk of ai.generateStream('Назови 3 улучшения.'
   process.stdout.write(chunk)
 }
 ```
+
+## Типы
+
+### AiBaseConfigOptions
+- `id?: string` — опциональный уникальный идентификатор для кэширования экземпляра провайдера.
+- `provider?: string` — имя провайдера, зарегистрированного в `AiProviders`.
+- `key?: string` — API-ключ провайдера.
+- `model?: string` — идентификатор модели.
+- `baseURL?: string` — пользовательский базовый URL API провайдера.
+- `headers?: Record<string, string>` — пользовательские HTTP-заголовки для запросов к провайдеру.
+- `compress?: AiImageCompressOptions | boolean` — опции или переключатель сжатия изображений (`true` для настроек по умолчанию, `false` для отключения).
+- `maxRetries?: number` — максимальное количество повторных попыток, пробрасываемое в Vercel AI SDK (по умолчанию `0`).
+- `timeoutMs?: number` — опциональный таймаут запроса в миллисекундах, пробрасываемый как `timeout` в Vercel AI SDK.
+- `logger?: AiLoggerOption` — переключатель логгера или пользовательский обработчик (`true` по умолчанию, `false` для отключения).
+- `options?: AiCallOptions` — дополнительные опции провайдера и генерации Vercel AI SDK.
+- `tools?: ToolSet` — начальный набор инструментов, доступных модели.
+- `toolChoice?: ToolChoice<ToolSet>` — начальная стратегия выбора инструмента.
+- `stopWhen?: AiStopWhen` — начальное условие остановки или лимит шагов цикла инструментов.
+
+### AiGenerateResult
+- `status: AiGenerateStatus` — статус результата выполнения (`'success' | 'error' | 'aborted' | 'no-model'`).
+- `completed: boolean` — завершилась ли генерация успешно (`status === 'success'`).
+- `text: string` — сгенерированный текст ответа (пустая строка при отмене или ошибке).
+- `output?: TOutput` — сгенерированный структурированный объект при успешной генерации по схеме.
+- `finishReason?: FinishReason` — причина завершения генерации модели.
+- `usage?: LanguageModelUsage` — суммарная статистика расхода токенов по всем шагам.
+- `toolCalls?: Array<TypedToolCall<ToolSet>>` — вызовы инструментов по всем шагам, если выполнялись.
+- `toolResults?: Array<TypedToolResult<ToolSet>>` — результаты выполнения инструментов по всем шагам, если выполнялись.
+- `responseMessages?: ModelMessage[]` — сообщения ответа по всем шагам, если присутствуют.
+- `error?: unknown` — перехваченная ошибка или причина отмены при неуспешной генерации.

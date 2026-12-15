@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/aiProviderGroq - Factory nhà cung cấp Groq'/>
+
+# `aiProviderGroq`
+
+Hàm bọc khởi tạo lười cho nhà cung cấp **Groq** thông qua Chat Completions API của `@ai-sdk/openai`. Tự động nạp động `@ai-sdk/openai` tại thời điểm chạy, khởi tạo `createOpenAI` bằng các cài đặt đã chuẩn hóa từ `toAiProviderSettings` (mặc định `baseURL` là `https://api.groq.com/openai/v1` và `name` là `'groq'`), và trả về factory `LanguageModel` ủy quyền cho `.chat(modelId)`.
+
+## Cách thức hoạt động
+
+- Nạp lười `@ai-sdk/openai` bằng `import()` động, giữ gói này như một peer dependency tùy chọn cho đến khi thực sự được gọi.
+- Trích xuất `apiKey`, `baseURL` và `headers` từ `options` thông qua `toAiProviderSettings(options)`.
+- Đặt tên nhà cung cấp `name: 'groq'` và mặc định `baseURL` là `https://api.groq.com/openai/v1` khi bỏ trống hoặc là chuỗi rỗng.
+- Sử dụng `options.key` khi được cung cấp rõ ràng; nếu bỏ trống sẽ đọc lười và an toàn cho SSR từ `process.env.GROQ_API_KEY` (đã cắt khoảng trắng) và ném lỗi rõ ràng khi thiếu — không bao giờ quay về dùng `OPENAI_API_KEY`.
+- Trả về `AiProviderFactory` tạo mô hình thông qua `provider.chat(modelId)`.
+
+**Tham số:**
+- `options?: AiConfigOptions` — Tùy chọn cấu hình client:
+  - `key?: string` — Khóa API Groq (nếu bỏ trống sẽ tự động lấy lười từ `GROQ_API_KEY`).
+  - `baseURL?: string` — URL gốc API tương thích Groq tùy chỉnh (mặc định `https://api.groq.com/openai/v1`).
+  - `headers?: Record<string, string>` — Các tiêu đề HTTP tùy chỉnh.
+
+**Trả về:** `Promise<AiProviderFactory>` — Promise trả về factory nhà cung cấp Groq đã khởi tạo.
+
+## Ví dụ
+
+```typescript
+import { aiProviderGroq } from '@dxtmisha/ai'
+
+const factory = await aiProviderGroq({
+  key: process.env.GROQ_API_KEY
+})
+
+const model = factory('llama-3.3-70b-versatile')
+```

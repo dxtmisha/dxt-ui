@@ -1,0 +1,55 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/linkAbortSignals - Liên kết AbortSignal với AbortController'/>
+
+# `linkAbortSignals`
+
+Liên kết một hoặc nhiều đối tượng `AbortSignal` tùy chọn với một `AbortController` đích để khi bất kỳ tín hiệu nguồn nào bị hủy, bộ điều khiển đích lập tức bị hủy cùng chính xác `reason` đó. Trả về cả `controller` và hàm `cleanup()` lũy đẳng giúp gỡ bỏ trình lắng nghe và ngăn chặn rò rỉ bộ nhớ.
+
+## Cách thức hoạt động
+
+- Trả về ngay lập tức với `cleanup()` rỗng nếu `controller` đích đã bị hủy sẵn hoặc danh sách đầu vào rỗng.
+- Tự động bỏ qua `undefined`, `null`, tham chiếu trùng chính nó (`signal === controller.signal`), và khử trùng lặp các tín hiệu theo độ phức tạp `O(n)` bằng `Set`.
+- Kiểm tra trạng thái đã hủy của tất cả tín hiệu nguồn **trước khi** đăng ký bất kỳ trình lắng nghe nào: nếu có tín hiệu đã bị hủy trước, lập tức gọi `controller.abort(signal.reason)` với lý do của tín hiệu bị hủy đầu tiên mà không gắn thêm trình lắng nghe nào.
+- Đăng ký lắng nghe sự kiện `abort` trên từng tín hiệu duy nhất đang hoạt động với `{ once: true }`. Ngay khi một tín hiệu nguồn bị hủy, tự động gỡ bỏ toàn bộ trình lắng nghe anh em trước rồi chuyển tiếp `signal.reason` (bao gồm cả giá trị falsy như `0`, `false`, `''`, hoặc `null`) tới `controller.abort()`.
+- Gọi `cleanup()` sẽ gỡ bỏ tất cả trình lắng nghe `abort` còn lại và xóa sạch tham chiếu nội bộ, đảm bảo việc gọi lặp lại hoàn toàn an toàn.
+
+**Tham số:**
+- `signals: ReadonlyArray<AbortSignal | null | undefined>` — Danh sách tín hiệu hủy nguồn cần theo dõi. `undefined`, `null`, tín hiệu trùng lặp và chính `controller.signal` được bỏ qua an toàn.
+- `controller?: AbortController` — `AbortController` có sẵn tùy chọn để liên kết vào (mặc định: `new AbortController()`).
+
+**Trả về (`AiLinkedAbortController`):**
+- `controller: AbortController` — Bộ điều khiển hủy đích sẽ kích hoạt bất cứ khi nào có tín hiệu nguồn liên kết bị hủy.
+- `cleanup: () => void` — Hàm lũy đẳng gỡ bỏ toàn bộ trình lắng nghe sự kiện `abort` đã đăng ký khỏi các tín hiệu nguồn.
+
+## Ví dụ
+
+```typescript
+import { linkAbortSignals } from '@dxtmisha/ai'
+
+// Liên kết nhiều tín hiệu tùy chọn vào một AbortController mới kèm dọn dẹp an toàn
+const requestController = new AbortController()
+const timeoutSignal = AbortSignal.timeout(5000)
+
+const { controller, cleanup } = linkAbortSignals([
+  requestController.signal,
+  timeoutSignal,
+  undefined
+])
+
+try {
+  await fetch('/api/generate', { signal: controller.signal })
+} finally {
+  cleanup()
+}
+
+// Liên kết vào một AbortController có sẵn
+const sharedController = new AbortController()
+const linked = linkAbortSignals([requestController.signal], sharedController)
+
+requestController.abort(new Error('Người dùng đã hủy'))
+// sharedController.signal.aborted === true
+// sharedController.signal.reason.message === 'Người dùng đã hủy'
+
+linked.cleanup()
+```

@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/aiProviderZai - Factory nhà cung cấp Z.ai'/>
+
+# `aiProviderZai`
+
+Hàm bọc khởi tạo lười cho nhà cung cấp **Z.ai (GLM / Zhipu)** thông qua Chat Completions API của `@ai-sdk/openai`. Tự động nạp động `@ai-sdk/openai` tại thời điểm chạy, cấu hình `createOpenAI` với `name: 'zai'` và URL gốc của Z.ai, cô lập việc đọc khóa API sang `ZAI_API_KEY` hoặc `ZHIPU_API_KEY` (không bao giờ rơi về `OPENAI_API_KEY`), đồng thời trả về factory `LanguageModel` định tuyến qua `.chat(modelId)`.
+
+## Cách thức hoạt động
+
+- Nạp lười `@ai-sdk/openai` bằng `import()` động, giữ gói này như một peer dependency tùy chọn cho đến khi thực sự được gọi.
+- Trích xuất `apiKey`, `baseURL` và `headers` từ `options` thông qua `toAiProviderSettings(options)`.
+- Khởi tạo `createOpenAI(...)` với `name: 'zai'` và mặc định `baseURL` là `'https://api.z.ai/api/paas/v4'`.
+- Sử dụng `options.key` khi được truyền vào; nếu bỏ trống sẽ dùng hàm giải quyết lười an toàn với SSR để đọc và cắt khoảng trắng `process.env.ZAI_API_KEY` (dự phòng sang `process.env.ZHIPU_API_KEY`), ném lỗi rõ ràng khi thiếu khóa và ngăn hoàn toàn việc dùng nhầm `OPENAI_API_KEY`.
+- Trả về `AiProviderFactory` chuyển tiếp mọi `modelId` tới `provider.chat(modelId)` (Chat Completions API).
+
+**Tham số:**
+- `options?: AiConfigOptions` — Tùy chọn cấu hình client:
+  - `key?: string` — Khóa API Z.ai (mặc định dùng `ZAI_API_KEY`, sau đó `ZHIPU_API_KEY` khi bỏ trống; ném lỗi nếu không có biến nào được thiết lập).
+  - `baseURL?: string` — URL gốc API tương thích OpenAI của Z.ai / Zhipu tùy chỉnh (mặc định `'https://api.z.ai/api/paas/v4'`).
+  - `headers?: Record<string, string>` — Các tiêu đề HTTP tùy chỉnh.
+
+**Trả về:** `Promise<AiProviderFactory>` — Promise trả về factory nhà cung cấp Z.ai đã khởi tạo.
+
+## Ví dụ
+
+```typescript
+import { aiProviderZai } from '@dxtmisha/ai'
+
+// Truyền khóa tường minh với URL gốc Z.ai mặc định
+const factory = await aiProviderZai({
+  key: process.env.ZAI_API_KEY
+})
+
+const mainModel = factory('glm-4.5')
+const airModel = factory('glm-4.5-air')
+
+// Hoặc tự động đọc ZAI_API_KEY / ZHIPU_API_KEY từ biến môi trường
+const envFactory = await aiProviderZai({
+  baseURL: 'https://open.bigmodel.cn/api/paas/v4'
+})
+```

@@ -3,6 +3,7 @@ import type {
   AiCliCallOptions,
   AiCliDescriptor,
   AiCliSpawnedProcess,
+  AiCliStreamAction,
   AiCliStreamPart,
   AiCliStreamResult,
   AiCliStreamState
@@ -50,9 +51,9 @@ export class AiCliStream {
     displayModelId: string,
     callOptions: AiCliCallOptions
   ): Promise<AiCliStreamResult> {
-    this.assertNotAborted(callOptions.abortSignal)
+    this.processManager.assertNotAborted(callOptions.abortSignal)
     await this.processManager.ensureSpawn()
-    this.assertNotAborted(callOptions.abortSignal)
+    this.processManager.assertNotAborted(callOptions.abortSignal)
 
     const promptText = this.prompt.toText(callOptions.prompt)
     let streamState: AiCliStreamState | undefined
@@ -70,28 +71,6 @@ export class AiCliStream {
     })
 
     return { stream }
-  }
-
-  /**
-   * Throws and reports an abort error if `abortSignal` is already aborted.
-   *
-   * Выбрасывает и регистрирует ошибку отмены, если `abortSignal` уже прерван.
-   * @param abortSignal optional abort signal / опциональный сигнал отмены
-   */
-  protected assertNotAborted(abortSignal?: AbortSignal): void {
-    if (abortSignal?.aborted) {
-      const message = `${this.descriptor.displayName} request was aborted`
-      const error = abortSignal.reason ?? new Error(message)
-
-      ErrorCenter.on({
-        group: this.descriptor.providerId,
-        code: 'aborted',
-        message,
-        details: error
-      })
-
-      throw error
-    }
   }
 
   /**
@@ -126,12 +105,7 @@ export class AiCliStream {
         return
       }
 
-      ErrorCenter.on({
-        group: this.descriptor.providerId,
-        code: 'processError',
-        message: error.message,
-        details: error
-      })
+      this.processManager.reportProcessError(error)
       this.failStream(state, error)
     })
 
@@ -147,11 +121,17 @@ export class AiCliStream {
    * @param state stream state / состояние потока
    */
   protected cancelStream(state: AiCliStreamState): void {
+    if (state.closed) {
+      return
+    }
+
     state.closed = true
     state.activeCleanup?.()
+    state.activeCleanup = undefined
 
     if (state.activeProcess) {
       this.processManager.terminate(state.activeProcess)
+      state.activeProcess = undefined
     }
   }
 
@@ -226,9 +206,11 @@ export class AiCliStream {
 
     state.closed = true
     state.activeCleanup?.()
+    state.activeCleanup = undefined
 
     if (state.activeProcess) {
       this.processManager.terminate(state.activeProcess)
+      state.activeProcess = undefined
     }
 
     state.controller.error(error instanceof Error ? error : new Error(String(error)))
@@ -262,6 +244,10 @@ export class AiCliStream {
 
       for (const line of remainingLines) {
         this.processLine(state, line)
+
+        if (state.closed) {
+          break
+        }
       }
     }
 
@@ -276,6 +262,8 @@ export class AiCliStream {
 
     state.closed = true
     state.activeCleanup?.()
+    state.activeCleanup = undefined
+    state.activeProcess = undefined
 
     if (state.textStarted) {
       state.controller.enqueue({ type: 'text-end', id: state.textBlockId })
@@ -313,6 +301,10 @@ export class AiCliStream {
 
     for (const line of lines) {
       this.processLine(state, line)
+
+      if (state.closed) {
+        break
+      }
     }
   }
 
@@ -327,13 +319,24 @@ export class AiCliStream {
     state: AiCliStreamState,
     rawLine: string
   ): void {
-    const trimmedLine = rawLine.trim()
-
-    if (trimmedLine.length === 0 || state.closed) {
+    if (state.closed) {
       return
     }
 
-    const action = this.parser.parseStreamLine(trimmedLine)
+    const trimmedLine = rawLine.trim()
+
+    if (trimmedLine.length === 0) {
+      return
+    }
+
+    let action: AiCliStreamAction | undefined
+
+    try {
+      action = this.parser.parseStreamLine(trimmedLine)
+    } catch (error) {
+      this.failStream(state, error)
+      return
+    }
 
     if (!action) {
       this.emitTextDelta(state, trimmedLine)
@@ -347,7 +350,7 @@ export class AiCliStream {
     if (action.type === 'metadata') {
       state.controller.enqueue({
         type: 'response-metadata',
-        id: action.id,
+        ...(action.id ? { id: action.id } : {}),
         modelId: state.displayModelId,
         timestamp: new Date()
       })
@@ -414,7 +417,10 @@ export class AiCliStream {
     state.activeCleanup = spawned.cleanup
 
     if (state.closed) {
+      spawned.childProcess.on('error', () => {})
       spawned.cleanup()
+      state.activeCleanup = undefined
+      state.activeProcess = undefined
       return
     }
 

@@ -9,7 +9,8 @@ The `AiCliParser` class is the **abstract base parser** converting raw JSON and 
 ## Key Features
 
 - **Unified Parser Contract** — requires concrete subclasses to implement `parseStreamLine()` for streaming NDJSON lines and `toGenerateResult()` for non-streaming `stdout` envelopes.
-- **Standardized SDK Result Builders** — provides protected helpers (`createGenerateResult()`, `toTextGenerateResult()`, `toEmptyUsage()`) guaranteeing consistent `LanguageModelV4GenerateResult` shapes.
+- **Standardized SDK Result Builders** — provides public builders (`createGenerateResult()`, `toEmptyUsage()`) and protected helpers (`toTextGenerateResult()`, `toNdjsonGenerateResult()`) guaranteeing consistent `LanguageModelV4GenerateResult` shapes.
+- **Shared NDJSON Parsing & Aggregation** — `parseJsonEvent()` safely decodes JSON event lines with own-property discriminator validation, while `toNdjsonGenerateResult()` aggregates NDJSON streams into a single generation result with `result.response` and plain-text fallbacks.
 - **Safe Numeric Filtering** — `toFiniteNumber()` retains valid `0` counters while rejecting `NaN`, `Infinity`, and non-numeric inputs.
 - **Centralized Error Routing** — `reportStatusError()` emits structured errors through `ErrorCenter` (`group: descriptor.providerId`, `code: 'status'`) before throwing.
 
@@ -24,25 +25,53 @@ new ConcreteCliParser(descriptor: AiCliDescriptor)
 
 ## Methods
 
+### Public Methods
+
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Builds a normalized `LanguageModelV4GenerateResult` object with optional conversation ID, raw finish status, and token usage.
 - `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — *(Abstract)* Parses a single trimmed NDJSON line into a normalized `AiCliStreamAction`, or returns `undefined` to treat the line as plain text fallback.
-- `toEmptyUsage(): AiCliUsage` — Returns a fresh empty normalized Vercel AI SDK v4 token usage object.
+- `toEmptyUsage(): AiCliUsage` — Returns a fresh empty normalized Vercel AI SDK v4 token usage object via `toAiUsage()`.
 - `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — *(Abstract)* Parses raw `stdout` from non-streaming execution into `AiCliGenerateResult`.
+
+### Protected Methods
+
+- `parseJsonEvent<TEvent>(rawLine: string, discriminatorKey?: string): TEvent | undefined` — Parses a single NDJSON line into a typed JSON object containing an own string discriminator property (defaults to `'type'`), or returns `undefined` for plain text or invalid payloads.
+- `reportStatusError(message: string, details?: unknown): never` — Registers a CLI status error via `ErrorCenter` under `descriptor.providerId` and throws an `Error`.
+- `toFiniteNumber(value?: unknown): number | undefined` — Returns the numeric value when finite (preserving `0`), otherwise `undefined`.
+- `toNdjsonGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Aggregates an NDJSON `stdout` stream into `AiCliGenerateResult` using `parseStreamLine()`, supporting `result.response` fallback and plain-text fallback when no recognized events are present.
+- `toTextGenerateResult(text: string, displayModelId: string): AiCliGenerateResult` — Converts plain text CLI output into `AiCliGenerateResult`.
 
 ## Extending AiCliParser
 
 ```typescript
 import { AiCliParser, type AiCliGenerateResult, type AiCliStreamAction } from '@dxtmisha/ai'
 
+type CustomCliEvent = {
+  type: string
+  delta?: string
+  sessionId?: string
+}
+
 class CustomCliParser extends AiCliParser {
   parseStreamLine(rawLine: string): AiCliStreamAction | undefined {
-    if (rawLine.startsWith('DELTA:')) {
-      return { type: 'text-delta', delta: rawLine.slice(6) }
+    const event = this.parseJsonEvent<CustomCliEvent>(rawLine)
+
+    if (!event) {
+      return undefined
     }
-    return undefined
+
+    if (event.type === 'init' && event.sessionId) {
+      return { type: 'metadata', id: event.sessionId }
+    }
+
+    if (event.type === 'delta' && typeof event.delta === 'string') {
+      return { type: 'text-delta', delta: event.delta }
+    }
+
+    return { type: 'ignore' }
   }
 
   toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult {
-    return this.toTextGenerateResult(stdoutText.trim(), displayModelId)
+    return this.toNdjsonGenerateResult(stdoutText, displayModelId)
   }
 }
 ```

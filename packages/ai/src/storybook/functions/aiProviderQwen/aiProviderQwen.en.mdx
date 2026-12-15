@@ -1,0 +1,45 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/aiProviderQwen - Qwen Provider Factory'/>
+
+# `aiProviderQwen`
+
+Lazy provider wrapper for **Qwen (Alibaba Cloud DashScope)** via `@ai-sdk/openai` Chat Completions API. Dynamically imports `@ai-sdk/openai` at runtime, configures `createOpenAI` with `name: 'qwen'` and the DashScope OpenAI-compatible base URL, isolates API key resolution to `DASHSCOPE_API_KEY` / `QWEN_API_KEY` (never falling back to `OPENAI_API_KEY`), and returns a `LanguageModel` factory routed through `.chat(modelId)`.
+
+## How it works
+
+- Lazily loads `@ai-sdk/openai` using dynamic `import()`, keeping it an optional peer dependency until actually invoked.
+- Extracts `apiKey`, `baseURL`, and `headers` from `options` via `toAiProviderSettings(options)`.
+- Initializes `createOpenAI(...)` with `name: 'qwen'` and defaults `baseURL` to `'https://dashscope-intl.aliyuncs.com/compatible-mode/v1'`.
+- Uses `options.key` when provided; otherwise passes an SSR-safe lazy resolver that reads and trims `process.env.DASHSCOPE_API_KEY` (falling back to `process.env.QWEN_API_KEY`) and throws a clear error when missing, preventing accidental `OPENAI_API_KEY` fallback.
+- Returns an `AiProviderFactory` delegating every `modelId` to `provider.chat(modelId)` (Chat Completions API).
+
+**Parameters:**
+- `options?: AiConfigOptions` — Optional client configuration options:
+  - `key?: string` — Qwen (DashScope) API key (falls back to `DASHSCOPE_API_KEY`, then `QWEN_API_KEY` when omitted or empty; throws an error if none is set).
+  - `baseURL?: string` — Optional custom DashScope/Qwen-compatible API base URL (defaults to `'https://dashscope-intl.aliyuncs.com/compatible-mode/v1'`).
+  - `headers?: Record<string, string>` — Optional custom HTTP headers.
+
+**Returns:** `Promise<AiProviderFactory>` — Promise resolving to the initialized Qwen provider factory.
+
+## Examples
+
+```typescript
+import { aiProviderQwen } from '@dxtmisha/ai'
+
+// Explicit key with default international DashScope base URL
+const factory = await aiProviderQwen({
+  key: process.env.DASHSCOPE_API_KEY
+})
+
+const plusModel = factory('qwen-plus')
+const maxModel = factory('qwen-max')
+
+// Or resolve DASHSCOPE_API_KEY / QWEN_API_KEY automatically from the environment
+const envFactory = await aiProviderQwen()
+
+// Mainland China DashScope endpoint override
+const cnFactory = await aiProviderQwen({
+  baseURL: 'https://dashscope.aliyuncs.com/compatible-mode/v1'
+})
+```

@@ -1,0 +1,54 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/aiProviderClaudeAgent - Claude Agent SDK Provider Factory'/>
+
+# `aiProviderClaudeAgent`
+
+Lazy provider wrapper for **Claude Agent SDK** (`@anthropic-ai/claude-agent-sdk`). Instantiates `AiClaudeAgent` with `AiConfigOptions` and returns its **Vercel AI SDK v4** provider factory (`AiProviderFactory`).
+
+## How it works
+
+- Creates an isolated `AiClaudeAgent(options)` instance per invocation and delegates to `createFactory()`, ensuring zero shared mutable state across calls or SSR requests.
+- Lazily loads `@anthropic-ai/claude-agent-sdk` using dynamic `import()`, keeping it an optional peer dependency until actually invoked.
+- Validates the exported `query` function (routing invalid or missing exports through `ErrorCenter`) and returns a callable `AiProviderFactory` supporting both `doGenerate()` and `doStream()`.
+- Maps `options.key` (or `options.providerOptions.claudeAgent.apiKey`) to `env.ANTHROPIC_API_KEY`, safely merges `providerOptions.claudeAgent` with per-call overrides, and strips prototype-polluting keys from custom `env` maps.
+
+**Parameters:**
+- `options?: AiConfigOptions` — Optional client configuration options:
+  - `key?: string` — Optional Anthropic API key forwarded to `env.ANTHROPIC_API_KEY` (falls back to `process.env.ANTHROPIC_API_KEY` when omitted).
+  - `options?: AiCallOptions` — Optional call settings, including `providerOptions.claudeAgent` (`cwd`, `env`, `permissionMode`, `allowDangerouslySkipPermissions`, `maxTurns`, `allowedTools`, `disallowedTools`, etc.).
+
+**Returns:** `Promise<AiProviderFactory>` — Promise resolving to the initialized Claude Agent SDK provider factory (`(modelId: string) => LanguageModel`).
+
+## Examples
+
+```typescript
+import { Ai, AiProviders, aiProviderClaudeAgent } from '@dxtmisha/ai'
+
+// Direct factory usage
+const factory = await aiProviderClaudeAgent({
+  key: process.env.ANTHROPIC_API_KEY,
+  options: {
+    providerOptions: {
+      claudeAgent: {
+        cwd: process.cwd(),
+        permissionMode: 'acceptEdits',
+        maxTurns: 5
+      }
+    }
+  }
+})
+
+const model = factory('claude-sonnet-4-5')
+
+// Registering as a lazy provider in AiProviders
+AiProviders.add('claude-agent', aiProviderClaudeAgent)
+
+const ai = new Ai({
+  provider: 'claude-agent',
+  key: process.env.ANTHROPIC_API_KEY,
+  model: 'claude-sonnet-4-5'
+})
+
+const reply = await ai.generate('Inspect repository structure.')
+```

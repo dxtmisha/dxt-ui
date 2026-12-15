@@ -9,9 +9,9 @@ The `AiImages` class extends `AiFiles<AiImageItem>` to manage accumulated image 
 ## Key Features
 
 - **Extends `AiFiles<AiImageItem>`** — inherits defensive item cloning, `add()`, `get()`, `reset()`, and `toParts()` conversion to Vercel AI SDK `FilePart[]`.
-- **Automatic Batch Compression** — `compress()` resizes all accumulated images concurrently using `maxSize` and `mime` settings from `AiConfig`.
-- **Resilient Fallbacks & Error Routing** — falls back to `AI_IMAGE_COMPRESS_MAX_SIZE` (`1280`) for invalid `maxSize` values, skips empty sources, and routes `resizeImage` failures through `ErrorCenter` while preserving original items.
-- **Data URL & URL Support** — supports raw base64 strings, `data:` URLs, and remote HTTP(S) URLs.
+- **Automatic Batch Compression** — `compress()` resizes all accumulated images concurrently using `maxSize` and `mime` settings from `AiConfig`, safely discarding stale results if `reset()` runs in flight and preserving concurrently added items.
+- **Resilient Fallbacks & Error Routing** — falls back to `AI_IMAGE_COMPRESS_MAX_SIZE` (`1280`) for invalid `maxSize` values, skips empty or whitespace-only sources, trims blank `options.mime` back to `image.mime`, and routes `resizeImage` failures through `ErrorCenter` while preserving original items.
+- **RFC 2397 Data URL & URL Support** — supports raw base64 strings, case-insensitive `data:` URLs (parsed via `parseAiDataUrl` with parameterized MIME and MIME-less fallback support), and remote HTTP(S) URLs.
 
 ## Constructor
 
@@ -25,8 +25,8 @@ new AiImages(config: AiConfig)
 ## Methods
 
 ### Image Compression
-- `compress(): Promise<this>` — Compresses all accumulated images concurrently using `AiConfig.getCompress()` settings and returns the current instance.
-- `compressItem(image: AiImageItem, options?: AiImageCompressOptions): Promise<AiImageItem>` — Compresses a single `AiImageItem` (defaulting `options` to `config.getCompress()`) and returns the compressed item, or falls back to the original item on empty output or error.
+- `compress(): Promise<this>` — Compresses all accumulated images concurrently using `AiConfig.getCompress()` settings, respects concurrent `reset()` and `add()` calls, and returns the current instance.
+- `compressItem(image: AiImageItem, options?: AiImageCompressOptions): Promise<AiImageItem>` — Compresses a single `AiImageItem` (defaulting `options` to `config.getCompress()`), parses `data:` URL output via `parseAiDataUrl`, and returns the compressed item or falls back to the original item on empty/whitespace output or error.
 
 ### Inherited from `AiFiles<AiImageItem>`
 - `get(): AiImageItem[]` — Returns a shallow copy of the accumulated image list with cloned items.

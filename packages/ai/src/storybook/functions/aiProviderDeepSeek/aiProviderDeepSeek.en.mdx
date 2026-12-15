@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/aiProviderDeepSeek - DeepSeek Provider Factory'/>
+
+# `aiProviderDeepSeek`
+
+Lazy provider wrapper for **DeepSeek** via `@ai-sdk/openai` Chat Completions API. Dynamically imports `@ai-sdk/openai` at runtime, configures `createOpenAI` with `name: 'deepseek'` and the DeepSeek base URL, isolates API key resolution to `DEEPSEEK_API_KEY` (never falling back to `OPENAI_API_KEY`), and returns a `LanguageModel` factory routed through `.chat(modelId)`.
+
+## How it works
+
+- Lazily loads `@ai-sdk/openai` using dynamic `import()`, keeping it an optional peer dependency until actually invoked.
+- Extracts `apiKey`, `baseURL`, and `headers` from `options` via `toAiProviderSettings(options)`.
+- Initializes `createOpenAI(...)` with `name: 'deepseek'` and defaults `baseURL` to `'https://api.deepseek.com'`.
+- Uses `options.key` when provided; otherwise passes an SSR-safe lazy resolver that reads and trims `process.env.DEEPSEEK_API_KEY` and throws a clear error when missing, preventing accidental `OPENAI_API_KEY` fallback.
+- Returns an `AiProviderFactory` delegating every `modelId` to `provider.chat(modelId)` (Chat Completions API).
+
+**Parameters:**
+- `options?: AiConfigOptions` — Optional client configuration options:
+  - `key?: string` — DeepSeek API key (falls back to `DEEPSEEK_API_KEY` when omitted or empty; throws an error if neither is set).
+  - `baseURL?: string` — Optional custom DeepSeek-compatible API base URL (defaults to `'https://api.deepseek.com'`).
+  - `headers?: Record<string, string>` — Optional custom HTTP headers.
+
+**Returns:** `Promise<AiProviderFactory>` — Promise resolving to the initialized DeepSeek provider factory.
+
+## Examples
+
+```typescript
+import { aiProviderDeepSeek } from '@dxtmisha/ai'
+
+// Explicit key with default DeepSeek base URL
+const factory = await aiProviderDeepSeek({
+  key: process.env.DEEPSEEK_API_KEY
+})
+
+const chatModel = factory('deepseek-chat')
+const reasonerModel = factory('deepseek-reasoner')
+
+// Or resolve DEEPSEEK_API_KEY automatically from the environment
+const envFactory = await aiProviderDeepSeek()
+```

@@ -1,0 +1,34 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/aiProviderXai - xAI (Grok) Provider Factory'/>
+
+# `aiProviderXai`
+
+Lazy provider wrapper for **xAI (Grok)** via `@ai-sdk/xai`. Dynamically imports `@ai-sdk/xai` at runtime and initializes `createXai` with normalized settings extracted by `toAiProviderSettings`.
+
+## How it works
+
+- Lazily loads `@ai-sdk/xai` using dynamic `import()`, keeping it an optional peer dependency until actually invoked.
+- Extracts `apiKey`, `baseURL`, and shallow-cloned `headers` from `options` via `toAiProviderSettings(options)`.
+- Initializes and returns the `AiProviderFactory` created by `createXai(...)`.
+
+**Parameters:**
+- `options?: AiConfigOptions` — Optional client configuration options:
+  - `key?: string` — xAI API key (falls back to `XAI_API_KEY` when omitted).
+  - `baseURL?: string` — Optional custom xAI API base URL (defaults to `'https://api.x.ai/v1'`).
+  - `headers?: Record<string, string>` — Optional custom HTTP headers.
+
+**Returns:** `Promise<AiProviderFactory>` — Promise resolving to the initialized xAI provider factory.
+
+## Examples
+
+```typescript
+import { aiProviderXai } from '@dxtmisha/ai'
+
+const factory = await aiProviderXai({
+  key: process.env.XAI_API_KEY,
+  baseURL: 'https://api.x.ai/v1'
+})
+
+const model = factory('grok-3')
+```

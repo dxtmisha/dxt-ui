@@ -4,15 +4,15 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Ai Class
 
-The `Ai` class is the **Primary Single-Request AI Client** in `@dxtmisha/ai`, built on top of the Vercel AI SDK (`generateText`, `streamText`, `Output.object`). Designed specifically for stateless one-shot generation workflows, it lazily composes `AiConfig`, `AiLogger`, `AiModel`, `AiRunner`, `AiTools`, `AiImages`, `AiFiles`, `AiContents`, and `AiPrompt` to support multimodal request assembly, structured JSON schema generation, multi-step tool calling (`tools`, `stopWhen`), automatic image compression, provider caching via `AiProviders`, deterministic exponential retry backoff, and rich status/token-usage metadata inspection.
+The `Ai` class is the **Primary Single-Request AI Client** in `@dxtmisha/ai`, built on top of the Vercel AI SDK (`generateText`, `streamText`, `Output.object`). Designed specifically for stateless one-shot generation workflows, it lazily composes `AiConfig`, `AiLogger`, `AiModel`, `AiRunner`, `AiTools`, `AiImages`, `AiFiles`, `AiContents`, and `AiPrompt` to support multimodal request assembly, structured JSON schema generation, multi-step tool calling (`tools`, `stopWhen`), automatic image compression, provider caching via `AiProviders`, native Vercel AI SDK retries and timeouts (`maxRetries`, `timeoutMs`), and rich status/token-usage metadata inspection.
 
 ## Key Features
 
 - **Stateless Single-Request Execution** — sends a clean one-shot request without retaining multi-turn chat history; call `reset()` to clear accumulated prompt and attachments while preserving the initialized model and tools.
-- **Transparent Status, Error & Usage Metadata** — `generateResult()`, `generateObjectResult()`, and `getLastResult()` expose `{ status, completed, text, output, usage, finishReason, toolCalls, toolResults, error }` without swallowing errors.
+- **Transparent Status, Error & Usage Metadata** — `generateResult()`, `generateObjectResult()`, and `getLastResult()` expose `{ status, completed, text, output, usage, finishReason, toolCalls, toolResults, responseMessages, error }` without swallowing errors.
 - **Schema-Validated Structured Output** — `generateObject()` and `generateObjectResult()` guarantee typed JSON output matching Zod, Standard Schema, AI SDK `Schema`, or raw `JSONSchema7` definitions via `Output.object()`.
 - **Tools & Multi-Step Loop (`tools`, `stopWhen`)** — manages callable tools via `getTools()` or constructor options, automatically applying multi-step execution (`stepCountIs(5)` by default when tools are active).
-- **Deterministic Retries, Streaming & Compression** — retries failed requests up to `maxRetries` times (`1000ms`, `× 1.6` per attempt), streams chunks via `generateStream()`, and compresses queued images when `compress` is enabled.
+- **Native SDK Retries, Timeouts, Streaming & Compression** — forwards `maxRetries` and `timeoutMs` (as `timeout`) natively to Vercel AI SDK `generateText()` and `streamText()`, streams text or typed events via `generateStream()` and `generateFullStream()`, and compresses queued images when `compress` is enabled.
 
 ## Constructor
 
@@ -21,7 +21,7 @@ new Ai(config?: AiBaseConfigOptions)
 ```
 
 **Parameters:**
-- `config: AiBaseConfigOptions = {}` — Initial AI client configuration options (`id`, `provider`, `key`, `model`, `baseURL`, `headers`, `compress`, `maxRetries`, `timeoutMs`, `shouldRetry`, `logger`, `options`, `tools`, `toolChoice`, `stopWhen`).
+- `config: AiBaseConfigOptions = {}` — Initial AI client configuration options (`id`, `provider`, `key`, `model`, `baseURL`, `headers`, `compress`, `maxRetries`, `timeoutMs`, `logger`, `options`, `tools`, `toolChoice`, `stopWhen`).
 
 ## Methods
 
@@ -45,12 +45,12 @@ new Ai(config?: AiBaseConfigOptions)
 ### Generation
 
 #### `generate`
-Executes a single-shot AI generation request via `generateText()` and returns the generated text string.
+Executes a single-shot AI generation request via `generateText()` with native Vercel AI SDK `maxRetries` and `timeout` forwarding, and returns the generated text string.
 
 **Parameters:**
 - `contents: string = ''` — Dynamic user input string (optional when context or attachments are already populated via managers).
-- `exitOnError: boolean = true` — Whether to terminate the Node.js process (`process.exit(1)`) after exhausting all retry attempts.
-- `abortSignal?: AbortSignal` — Optional abort signal cancelling generation and retries.
+- `exitOnError: boolean = true` — Whether to terminate the Node.js process (`process.exit(1)`) on unrecoverable failure.
+- `abortSignal?: AbortSignal` — Optional abort signal cancelling generation.
 
 **Returns:** `Promise<string>` — Generated response text (or `''` when aborted, unconfigured, or failed with `exitOnError = false`).
 
@@ -59,10 +59,10 @@ const reply = await ai.generate('Summarize the architecture.', false)
 ```
 
 #### `generateFullStream`
-Streams typed generation events (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`) via `streamText()`.
+Streams typed generation events (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`) via `streamText()`, forwarding configured tools and recording final metadata in `getLastResult()`.
 
 **Parameters:**
-- `contents: string = ''` — Dynamic user input string.
+- `contents: string = ''` — Dynamic user input string (optional when context or attachments are already populated via managers).
 - `abortSignal?: AbortSignal` — Optional abort signal cancelling streaming.
 
 **Returns:** `AsyncGenerator<AiStreamEvent>` — Async generator yielding typed stream events.
@@ -75,31 +75,12 @@ for await (const event of ai.generateFullStream('Compute and explain.')) {
 }
 ```
 
-#### `generateResult`
-Executes single-shot AI generation and returns the full `AiGenerateResult` object containing `status`, `text`, `usage`, `finishReason`, tool execution metadata, and `error`.
-
-**Parameters:**
-- `contents: string = ''` — Dynamic user input string.
-- `exitOnError: boolean = false` — Whether to terminate the process on unrecoverable failure.
-- `abortSignal?: AbortSignal` — Optional abort signal cancelling generation.
-
-**Returns:** `Promise<AiGenerateResult>` — Structured generation result with status, metadata, and error details.
-
-```typescript
-const result = await ai.generateResult('Classify this ticket.')
-if (result.status === 'success') {
-  console.log(result.text, result.usage?.totalTokens, result.finishReason)
-} else {
-  console.error(result.status, result.error)
-}
-```
-
 #### `generateObject`
 Generates a schema-validated structured JSON object via Vercel AI SDK `Output.object()` and returns the parsed object.
 
 **Parameters:**
 - `schema: AiObjectSchema<TOutput>` — Target validation schema (Zod, Standard Schema, AI SDK `Schema`, raw `JSONSchema7`, or `{ schema, name?, description? }`).
-- `contents: string = ''` — Dynamic user input string.
+- `contents: string = ''` — Dynamic user input string (optional when context or attachments are already populated via managers).
 - `exitOnError: boolean = false` — Whether to terminate the process on unrecoverable failure.
 - `abortSignal?: AbortSignal` — Optional abort signal cancelling generation.
 
@@ -120,11 +101,11 @@ const lead = await ai.generateObject<{ name: string, urgent: boolean }>(
 ```
 
 #### `generateObjectResult`
-Generates a schema-validated structured object and returns the full `AiGenerateResult<TOutput>` including `status`, `output`, `text`, `usage`, `finishReason`, and `error`.
+Generates a schema-validated structured object and returns the full `AiGenerateResult<TOutput>` including `status`, `output`, `text`, `usage`, `finishReason`, tool metadata, and `error`.
 
 **Parameters:**
 - `schema: AiObjectSchema<TOutput>` — Target validation schema or schema options.
-- `contents: string = ''` — Dynamic user input string.
+- `contents: string = ''` — Dynamic user input string (optional when context or attachments are already populated via managers).
 - `exitOnError: boolean = false` — Whether to terminate the process on unrecoverable failure.
 - `abortSignal?: AbortSignal` — Optional abort signal cancelling generation.
 
@@ -141,11 +122,30 @@ const objectResult = await ai.generateObjectResult<{ category: string }>(
 )
 ```
 
+#### `generateResult`
+Executes single-shot AI generation and returns the full `AiGenerateResult` object containing `status`, `text`, `usage`, `finishReason`, tool execution metadata, and `error`.
+
+**Parameters:**
+- `contents: string = ''` — Dynamic user input string (optional when context or attachments are already populated via managers).
+- `exitOnError: boolean = false` — Whether to terminate the process on unrecoverable failure.
+- `abortSignal?: AbortSignal` — Optional abort signal cancelling generation.
+
+**Returns:** `Promise<AiGenerateResult>` — Structured generation result with status, metadata, and error details.
+
+```typescript
+const result = await ai.generateResult('Classify this ticket.')
+if (result.status === 'success') {
+  console.log(result.text, result.usage?.totalTokens, result.finishReason)
+} else {
+  console.error(result.status, result.error)
+}
+```
+
 #### `generateStream`
 Streams non-empty generated text chunks incrementally for a single-shot request via `streamText()`, forwarding configured tools and recording final metadata in `getLastResult()`.
 
 **Parameters:**
-- `contents: string = ''` — Dynamic user input string.
+- `contents: string = ''` — Dynamic user input string (optional when context or attachments are already populated via managers).
 - `abortSignal?: AbortSignal` — Optional abort signal cancelling streaming.
 
 **Returns:** `AsyncGenerator<string>` — Async generator yielding non-empty text chunks.
@@ -155,3 +155,33 @@ for await (const chunk of ai.generateStream('List 3 improvements.')) {
   process.stdout.write(chunk)
 }
 ```
+
+## Types
+
+### AiBaseConfigOptions
+- `id?: string` — Optional unique identifier for provider instance caching.
+- `provider?: string` — Provider name registered in `AiProviders`.
+- `key?: string` — Provider API key.
+- `model?: string` — Model identifier.
+- `baseURL?: string` — Custom provider API base URL.
+- `headers?: Record<string, string>` — Custom HTTP headers for provider requests.
+- `compress?: AiImageCompressOptions | boolean` — Image compression options or toggle (`true` for defaults, `false` to disable).
+- `maxRetries?: number` — Maximum number of retry attempts forwarded to Vercel AI SDK (defaults to `0`).
+- `timeoutMs?: number` — Optional request timeout in milliseconds forwarded as Vercel AI SDK `timeout`.
+- `logger?: AiLoggerOption` — Logger toggle or custom handler (`true` by default, `false` to disable).
+- `options?: AiCallOptions` — Additional Vercel AI SDK provider and generation options.
+- `tools?: ToolSet` — Initial registered tools available to the model.
+- `toolChoice?: ToolChoice<ToolSet>` — Initial tool selection strategy.
+- `stopWhen?: AiStopWhen` — Initial multi-step tool loop stop condition or step count.
+
+### AiGenerateResult
+- `status: AiGenerateStatus` — Execution outcome (`'success' | 'error' | 'aborted' | 'no-model'`).
+- `completed: boolean` — Whether generation completed successfully (`status === 'success'`).
+- `text: string` — Generated response text (empty string if aborted or failed).
+- `output?: TOutput` — Parsed structured object when schema generation succeeds.
+- `finishReason?: FinishReason` — Unified reason why model generation finished.
+- `usage?: LanguageModelUsage` — Aggregated token usage statistics across all steps.
+- `toolCalls?: Array<TypedToolCall<ToolSet>>` — Tool calls executed across all steps, when present.
+- `toolResults?: Array<TypedToolResult<ToolSet>>` — Tool execution results across all steps, when present.
+- `responseMessages?: ModelMessage[]` — Response messages generated across all steps, when present.
+- `error?: unknown` — Captured error or abort reason when generation did not succeed.

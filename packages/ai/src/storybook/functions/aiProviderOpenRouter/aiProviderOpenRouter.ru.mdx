@@ -1,0 +1,39 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/aiProviderOpenRouter - Фабрика провайдера OpenRouter'/>
+
+# `aiProviderOpenRouter`
+
+Ленивая функция-обёртка провайдера **OpenRouter** через Chat Completions API из `@ai-sdk/openai`. Динамически импортирует `@ai-sdk/openai` во время выполнения, инициализирует `createOpenAI` с `name: 'openrouter'` и базовым URL OpenRouter, строго изолирует получение API-ключа переменной `OPENROUTER_API_KEY` и возвращает фабрику `LanguageModel` через `provider.chat(modelId)`.
+
+## Как это работает
+
+- Лениво загружает `@ai-sdk/openai` с помощью динамического `import()`, оставляя пакет опциональной peer-зависимостью до момента фактического вызова.
+- Извлекает `apiKey`, `baseURL` и клонированные `headers` из `options` с помощью `toAiProviderSettings(options)`.
+- Передаёт в `createOpenAI(...)` имя `name: 'openrouter'` и подставляет `baseURL: 'https://openrouter.ai/api/v1'`, если базовый URL не указан или пуст.
+- Если `options.key` не указан или пуст, передаёт SSR-безопасный ленивый резолвер `apiKey`, который читает и очищает от пробелов `process.env.OPENROUTER_API_KEY` и выбрасывает понятную ошибку при его отсутствии — **без отката к `OPENAI_API_KEY`**.
+- Возвращает `(modelId: string) => provider.chat(modelId)`, направляя запросы на эндпоинт Chat Completions OpenRouter.
+
+**Параметры:**
+- `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:
+  - `key?: string` — API-ключ OpenRouter (если не указан, лениво читается из `OPENROUTER_API_KEY`).
+  - `baseURL?: string` — Опциональный пользовательский базовый URL OpenRouter-совместимого API (по умолчанию `'https://openrouter.ai/api/v1'`).
+  - `headers?: Record<string, string>` — Опциональные пользовательские HTTP-заголовки (например, `HTTP-Referer`, `X-Title`).
+
+**Возвращает:** `Promise<AiProviderFactory>` — Промис с инициализированной фабрикой провайдера OpenRouter.
+
+## Примеры
+
+```typescript
+import { aiProviderOpenRouter } from '@dxtmisha/ai'
+
+const factory = await aiProviderOpenRouter({
+  key: process.env.OPENROUTER_API_KEY,
+  headers: {
+    'HTTP-Referer': 'https://example.com',
+    'X-Title': 'My App'
+  }
+})
+
+const model = factory('anthropic/claude-sonnet-4')
+```

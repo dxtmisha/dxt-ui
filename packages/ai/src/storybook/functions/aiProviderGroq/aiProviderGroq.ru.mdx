@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/aiProviderGroq - Фабрика провайдера Groq'/>
+
+# `aiProviderGroq`
+
+Ленивая функция-обёртка провайдера **Groq** через Chat Completions API из `@ai-sdk/openai`. Динамически импортирует `@ai-sdk/openai` во время выполнения, инициализирует `createOpenAI` с настройками из `toAiProviderSettings` (по умолчанию `baseURL` равен `https://api.groq.com/openai/v1`, а `name` — `'groq'`) и возвращает фабрику `LanguageModel`, делегирующую вызовы в `.chat(modelId)`.
+
+## Как это работает
+
+- Лениво загружает `@ai-sdk/openai` с помощью динамического `import()`, оставляя пакет опциональной peer-зависимостью до момента фактического вызова.
+- Извлекает `apiKey`, `baseURL` и `headers` из `options` с помощью `toAiProviderSettings(options)`.
+- Задаёт имя провайдера `name: 'groq'` и подставляет `baseURL` по умолчанию `https://api.groq.com/openai/v1`, если параметр не передан или пуст.
+- Использует явно переданный `options.key`; при его отсутствии лениво и SSR-безопасно читает `process.env.GROQ_API_KEY` (с очисткой пробелов) и выбрасывает явную ошибку при отсутствии ключа — никогда не откатываясь к `OPENAI_API_KEY`.
+- Возвращает фабрику `AiProviderFactory`, создающую модели через `provider.chat(modelId)`.
+
+**Параметры:**
+- `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:
+  - `key?: string` — API-ключ Groq (если не указан, лениво извлекается из `GROQ_API_KEY`).
+  - `baseURL?: string` — Опциональный пользовательский базовый URL Groq-совместимого API (по умолчанию `https://api.groq.com/openai/v1`).
+  - `headers?: Record<string, string>` — Опциональные пользовательские HTTP-заголовки.
+
+**Возвращает:** `Promise<AiProviderFactory>` — Промис с инициализированной фабрикой провайдера Groq.
+
+## Примеры
+
+```typescript
+import { aiProviderGroq } from '@dxtmisha/ai'
+
+const factory = await aiProviderGroq({
+  key: process.env.GROQ_API_KEY
+})
+
+const model = factory('llama-3.3-70b-versatile')
+```

@@ -48,6 +48,10 @@ export class AiCodexCliConfig extends AiCliConfig {
       argumentsList.push(...this.args)
     }
 
+    if (!this.args?.includes('--')) {
+      argumentsList.push('--')
+    }
+
     argumentsList.push(promptText)
 
     return argumentsList

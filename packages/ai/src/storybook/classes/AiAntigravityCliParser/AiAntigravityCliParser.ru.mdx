@@ -8,18 +8,19 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 ## Ключевые особенности
 
-- **Различение конверта CLI и пользовательского JSON** — отделяет конверты результата (`response`, `status`, `conversation_id`, `usage`) от обычного текста, JSON-массивов и произвольного пользовательского JSON без потери данных.
+- **Различение конверта CLI и пользовательского JSON** — проверяет собственные свойства и типы значений (`response`, `status`, `conversation_id`, `usage`), отделяя конверты результата от обычного текста, JSON-массивов и произвольного пользовательского JSON без потери данных.
 - **Нормализация потока NDJSON** — `parseStreamLine()` преобразует события `init` (с непустым `conversation_id`), `step_update` (`agent_response`) и `result` в `AiCliStreamAction`, возвращая `undefined` для обычного текста.
 - **Нормализация статистики токенов** — `toUsage()` переводит `input_tokens`, `output_tokens`, `thinking_tokens` и `cache_read_tokens` в формат `AiCliUsage` (с разделением `text` и `reasoning`).
 - **Централизованная маршрутизация ошибок** — регистрирует не-`SUCCESS` пустые статусы в `ErrorCenter` (`group: 'antigravity-cli'`, `code: 'status'`).
 
 ## Методы
 
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Формирует нормализованный объект `AiCliGenerateResult` (наследуется от `AiCliParser`).
 - `parseStreamEvent(rawLine: string): AiAntigravityCliStreamEvent | undefined` — Парсит строку NDJSON при наличии строкового поля `event`, возвращая `undefined` для обычного текста или прочего JSON.
 - `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Преобразует очищенную строку NDJSON в нормализованное действие `AiCliStreamAction` либо `undefined` для обычного текста.
 - `toEmptyUsage(): AiCliUsage` — Возвращает пустой нормализованный объект статистики токенов Vercel AI SDK v4 (наследуется от `AiCliParser`).
 - `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Парсит сырой `stdout` в `AiCliGenerateResult`, откатываясь к обычному тексту при отсутствии конверта CLI.
-- `toUsage(usage?: AiAntigravityCliUsage): AiCliUsage` — Преобразует сырые счётчики токенов в нормализованный объект `AiCliUsage`.
+- `toUsage(usage?: Readonly<AiAntigravityCliUsage> | null): AiCliUsage` — Преобразует сырые счётчики токенов в нормализованный объект `AiCliUsage`.
 
 ## Пример использования
 
@@ -44,8 +45,21 @@ const action = parser.parseStreamLine('{"event":"init","conversation_id":"conv-1
 
 ## Типы
 
+### AiAntigravityCliUsage
+- `input_tokens?: number` — количество входных токенов.
+- `output_tokens?: number` — количество выходных токенов.
+- `thinking_tokens?: number` — количество токенов рассуждения.
+- `cache_read_tokens?: number` — количество токенов, прочитанных из кэша.
+- `total_tokens?: number` — общее количество токенов.
+
 ### AiAntigravityCliResultPayload
 - `conversation_id?: string` — идентификатор диалога сессии.
 - `status?: string` — статус выполнения CLI (например, `'SUCCESS'`).
 - `response?: string` — сгенерированный текст ответа.
 - `usage?: AiAntigravityCliUsage` — сырые метрики токенов CLI.
+
+### AiAntigravityCliStreamEvent
+- `event?: string` — тип события (`'init'`, `'step_update'`, `'result'`).
+- `conversation_id?: string` — идентификатор диалога сессии.
+- `step_update?: { step_type?: string; text_delta?: string }` — данные пошагового обновления.
+- `result?: AiAntigravityCliResultPayload` — итоговые данные результата.

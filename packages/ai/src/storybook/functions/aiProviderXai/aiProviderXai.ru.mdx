@@ -1,0 +1,34 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/aiProviderXai - Фабрика провайдера xAI (Grok)'/>
+
+# `aiProviderXai`
+
+Ленивая функция-обёртка провайдера **xAI (Grok)** через `@ai-sdk/xai`. Динамически импортирует `@ai-sdk/xai` во время выполнения и инициализирует `createXai` с настройками, извлечёнными через `toAiProviderSettings`.
+
+## Как это работает
+
+- Лениво загружает `@ai-sdk/xai` с помощью динамического `import()`, оставляя пакет опциональной peer-зависимостью до момента фактического вызова.
+- Извлекает `apiKey`, `baseURL` и поверхностно клонированные `headers` из `options` с помощью `toAiProviderSettings(options)`.
+- Инициализирует и возвращает фабрику `AiProviderFactory`, созданную вызовом `createXai(...)`.
+
+**Параметры:**
+- `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:
+  - `key?: string` — API-ключ xAI (если не указан, используется `XAI_API_KEY`).
+  - `baseURL?: string` — Опциональный пользовательский базовый URL API xAI (по умолчанию `'https://api.x.ai/v1'`).
+  - `headers?: Record<string, string>` — Опциональные пользовательские HTTP-заголовки.
+
+**Возвращает:** `Promise<AiProviderFactory>` — Промис с инициализированной фабрикой провайдера xAI.
+
+## Примеры
+
+```typescript
+import { aiProviderXai } from '@dxtmisha/ai'
+
+const factory = await aiProviderXai({
+  key: process.env.XAI_API_KEY,
+  baseURL: 'https://api.x.ai/v1'
+})
+
+const model = factory('grok-3')
+```

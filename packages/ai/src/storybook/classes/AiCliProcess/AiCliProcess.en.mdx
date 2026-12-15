@@ -4,14 +4,14 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # AiCliProcess Class
 
-The `AiCliProcess` class manages the complete lifecycle of CLI child processes: lazily loading `node:child_process`, spawning processes without shell interpolation, coordinating mutually exclusive `AbortSignal` and `timeoutMs` cancellation hooks, sending `SIGTERM`, and routing exit/abort/timeout errors through `ErrorCenter`.
+The `AiCliProcess` class manages the complete lifecycle of CLI child processes: lazily loading `node:child_process`, verifying abort state before spawning, spawning processes without shell interpolation, coordinating mutually exclusive `AbortSignal` and `timeoutMs` cancellation hooks, sending `SIGTERM`, and routing abort, exit, timeout, and process errors through `ErrorCenter`.
 
 ## Key Features
 
-- **Lazy & Deduplicated `node:child_process` Import** — `ensureSpawn()` loads `spawn` on demand and deduplicates concurrent initialization calls, keeping module import SSR- and bundle-safe.
+- **Lazy & Deduplicated `node:child_process` Import** — `ensureSpawn()` loads `spawn` on demand, validates function availability, and deduplicates concurrent initialization calls, keeping module import SSR- and bundle-safe.
 - **Mutually Exclusive Abort & Timeout Cleanup** — firing either `AbortSignal` or `timeoutMs` immediately cleans up the other hook and skips timer creation if `abortSignal` is already aborted.
-- **Idempotent Termination** — `terminate()` sends `SIGTERM` only when `!childProcess.killed`.
-- **Centralized Error Telemetry** — routes `spawnNotInitialized`, `aborted`, `timeout`, and `exit` errors through `ErrorCenter` under `descriptor.providerId`.
+- **Idempotent Termination** — `terminate()` sends `SIGTERM` only when the process has not been killed and has neither `exitCode` nor `signalCode`.
+- **Centralized Error Telemetry** — routes `spawnNotInitialized`, `spawnUnavailable`, `aborted`, `timeout`, `processError`, and `exit` errors through `ErrorCenter` under `descriptor.providerId`.
 
 ## Constructor
 
@@ -24,13 +24,25 @@ new AiCliProcess(config: AiCliConfig)
 
 ## Methods
 
-### `createExitError`
-Creates a descriptive `Error` and logs an `exit` event to `ErrorCenter` when a CLI child process exits with a non-zero code (preferring trimmed `stderr` over `stdout`).
+### `assertNotAborted`
+Throws and reports an `aborted` error via `ErrorCenter` if `abortSignal` is already aborted.
 
 **Parameters:**
-- `exitCode: number | null` — Process exit code (formatted as `'unknown'` when `null`).
-- `stderrText: string` — Captured stderr output.
-- `stdoutText: string` — Captured stdout output.
+- `abortSignal?: AbortSignal` — Optional abort signal to check before launching a child process.
+
+**Returns:** `void`.
+
+```typescript
+processManager.assertNotAborted(callOptions.abortSignal)
+```
+
+### `createExitError`
+Creates a descriptive `Error` and logs an `exit` event to `ErrorCenter` when a CLI child process exits with a non-zero status (preferring trimmed `stderr` over `stdout`).
+
+**Parameters:**
+- `exitCode?: number | null` — Process exit code (formatted as `'unknown'` when `null` or `undefined`).
+- `stderrText?: string` — Captured stderr output (defaults to `''`).
+- `stdoutText?: string` — Captured stdout output (defaults to `''`).
 
 **Returns:** `Error` — Formatted error instance.
 
@@ -39,12 +51,26 @@ const error = processManager.createExitError(1, 'Authentication failed', '')
 ```
 
 ### `ensureSpawn`
-Lazily imports and caches `spawn` from `node:child_process`, deduplicating concurrent calls.
+Lazily imports, validates, and caches `spawn` from `node:child_process`, deduplicating concurrent calls and clearing the pending promise on settlement so failed loads can be retried.
 
 **Returns:** `Promise<typeof nodeSpawn>` — Cached Node.js `spawn` function.
 
 ```typescript
 await processManager.ensureSpawn()
+```
+
+### `reportProcessError`
+Reports a child process spawn or runtime error via `ErrorCenter` under `code: 'processError'`.
+
+**Parameters:**
+- `error: unknown` — Child process error instance or unknown failure payload.
+
+**Returns:** `void`.
+
+```typescript
+childProcess.on('error', (error) => {
+  processManager.reportProcessError(error)
+})
 ```
 
 ### `spawn`
@@ -54,8 +80,8 @@ Spawns the CLI child process using `config.toArgs(...)` and attaches mutually ex
 - `outputFormat: AiCliOutputFormat` — CLI output format (`'json'` or `'stream-json'`).
 - `modelId: string` — Resolved model identifier.
 - `promptText: string` — Serialized prompt text.
-- `abortSignal: AbortSignal | undefined` — Optional abort signal.
-- `onCancel: (error: unknown) => void` — Cancellation callback invoked on abort or timeout.
+- `abortSignal?: AbortSignal` — Optional abort signal.
+- `onCancel?: (error: unknown) => void` — Optional cancellation callback invoked on abort or timeout.
 
 **Returns:** `AiCliSpawnedProcess` — Handle containing `childProcess` and `cleanup()`.
 
@@ -67,13 +93,13 @@ const processManager = new AiCliProcess(config)
 await processManager.ensureSpawn()
 
 const { childProcess, cleanup } = processManager.spawn('json', 'model-1', 'Ping', undefined, (error) => {
-  console.error(error)
+  processManager.reportProcessError(error)
 })
 childProcess.on('close', () => cleanup())
 ```
 
 ### `terminate`
-Terminates a running child process gracefully via `SIGTERM` if it has not already been killed.
+Terminates a running child process gracefully via `SIGTERM` if it has not already been killed or exited.
 
 **Parameters:**
 - `childProcess: ChildProcess` — Spawned child process handle.
@@ -83,3 +109,12 @@ Terminates a running child process gracefully via `SIGTERM` if it has not alread
 ```typescript
 processManager.terminate(childProcess)
 ```
+
+## Types
+
+### AiCliOutputFormat
+- `'json' | 'stream-json'` — Output format supported by CLI providers.
+
+### AiCliSpawnedProcess
+- `childProcess: ChildProcess` — Spawned Node.js child process instance.
+- `cleanup: () => void` — Cleanup callback removing abort listeners and clearing timeout timers.

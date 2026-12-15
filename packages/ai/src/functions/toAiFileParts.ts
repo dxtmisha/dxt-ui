@@ -1,9 +1,7 @@
 import { ErrorCenter, forEach } from '@dxtmisha/functional-basic'
 import type { FilePart } from 'ai'
+import { parseAiDataUrl } from './parseAiDataUrl'
 import type { AiFileItem } from '../types/aiTypes'
-
-/** Regex matching base64 data URLs / Регулярное выражение для base64 data URL */
-const DATA_URL_REGEX = /^data:([^;,]*);base64,(.+)$/is
 
 /**
  * Safely parses a file URL string into a `URL` instance, reporting malformed URLs via `ErrorCenter`.
@@ -34,6 +32,36 @@ function parseFileUrl(url: string): URL | undefined {
 }
 
 /**
+ * Builds a normalized Vercel AI SDK `FilePart` object, attaching `filename` only when non-empty.
+ *
+ * Формирует нормализованный объект `FilePart` Vercel AI SDK, добавляя `filename` только при его наличии.
+ * @param mediaType resolved MIME type / итоговый MIME-тип
+ * @param data parsed URL or base64 string payload / разобранный URL или строка base64
+ * @param filename optional file name / опциональное имя файла
+ * @returns normalized file part / нормализованная часть файла
+ */
+function toFilePart(
+  mediaType: string,
+  data: URL | string,
+  filename?: string
+): FilePart {
+  if (filename) {
+    return {
+      type: 'file',
+      mediaType,
+      data,
+      filename
+    }
+  }
+
+  return {
+    type: 'file',
+    mediaType,
+    data
+  }
+}
+
+/**
  * Converts a list of `AiFileItem` entries into Vercel AI SDK `FilePart[]` blocks.
  *
  * Преобразует список элементов `AiFileItem` в блоки `FilePart[]` Vercel AI SDK.
@@ -45,40 +73,27 @@ export function toAiFileParts(items: readonly AiFileItem[]): FilePart[] {
     return []
   }
 
-  return forEach(items as AiFileItem[], (file): FilePart | undefined => {
-    const filename = file.filename ? { filename: file.filename } : {}
-
+  return forEach(items, (file): FilePart | undefined => {
     if (file.url) {
       const parsedUrl = parseFileUrl(file.url)
 
       if (parsedUrl) {
-        return {
-          type: 'file',
-          mediaType: file.mime,
-          data: parsedUrl,
-          ...filename
-        }
+        return toFilePart(file.mime, parsedUrl, file.filename)
       }
     }
 
     if (file.base64 !== undefined) {
-      const match = DATA_URL_REGEX.exec(file.base64)
+      const parsedDataUrl = parseAiDataUrl(file.base64)
 
-      if (match) {
-        return {
-          type: 'file',
-          mediaType: match[1] || file.mime,
-          data: match[2] ?? '',
-          ...filename
-        }
+      if (parsedDataUrl) {
+        return toFilePart(
+          parsedDataUrl.mime || file.mime,
+          parsedDataUrl.base64,
+          file.filename
+        )
       }
 
-      return {
-        type: 'file',
-        mediaType: file.mime,
-        data: file.base64,
-        ...filename
-      }
+      return toFilePart(file.mime, file.base64, file.filename)
     }
 
     return undefined

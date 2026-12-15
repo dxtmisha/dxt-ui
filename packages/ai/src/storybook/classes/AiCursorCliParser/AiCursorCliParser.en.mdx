@@ -1,0 +1,110 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiCursorCliParser - Cursor Agent CLI Output Parser'/>
+
+# AiCursorCliParser Class
+
+The `AiCursorCliParser` class extends `AiStreamJsonCliParser` (which inherits from `AiCliParser`) and binds `AI_CURSOR_CLI_DESCRIPTOR` to parse Cursor Agent CLI JSON result envelopes (`agent --output-format json`), NDJSON streaming lines (`agent --output-format stream-json --stream-partial-output`), Cursor-specific `assistant` message content blocks, and token usage metrics into standardized Vercel AI SDK v4 structures.
+
+## Key Features
+
+- **Unified Stream-JSON Inheritance** — specializes `AiStreamJsonCliParser<AiCursorCliStreamEvent, AiCursorCliResultPayload, AiCursorCliUsage>` with `AI_CURSOR_CLI_DESCRIPTOR` (`providerId: 'cursor-cli'`, `displayName: 'Cursor Agent CLI'`).
+- **Cursor `assistant` Event Extraction** — overrides `parseExtraStreamEvent()` to extract non-empty `text-delta` chunks from `type: 'assistant'` events, supporting both plain string `message.content` and arrays of `{ type: 'text', text }` content blocks while safely skipping non-text or malformed entries.
+- **Dual Stream Delta Support** — handles both Cursor `assistant` message payloads and Anthropic-style `stream_event` (`content_block_delta` / `text_delta`) events alongside `system`/`init` session metadata and terminal `result` events.
+- **Envelope vs User JSON Discrimination** — matches genuine Cursor `type: 'result'` envelopes carrying own envelope keys while preserving plain text, JSON arrays, and arbitrary user-generated JSON objects as response text.
+- **Prompt Cache Usage Aggregation** — `toUsage()` computes total input tokens by summing `input_tokens`, `cache_read_input_tokens`, and `cache_creation_input_tokens` while preserving `0` values, accepting `Readonly` / `null` inputs, and rejecting non-finite numbers.
+- **Centralized Error Routing** — routes `is_error: true` and empty non-`success` subtypes through `ErrorCenter` (`group: 'cursor-cli'`, `code: 'status'`).
+
+## Methods
+
+### Public Methods
+
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Builds a normalized `LanguageModelV4GenerateResult` object (inherited from `AiCliParser`).
+- `parseStreamEvent(rawLine: string): AiCursorCliStreamEvent | undefined` — Parses a single NDJSON line when it contains an own string `type` field, returning `undefined` for plain text or non-event JSON (inherited from `AiStreamJsonCliParser`).
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Maps a single trimmed NDJSON line into a normalized `AiCliStreamAction`, or `undefined` for plain text fallback (inherited from `AiStreamJsonCliParser`).
+- `toEmptyUsage(): AiCliUsage` — Returns an empty normalized Vercel AI SDK v4 token usage object (inherited from `AiCliParser`).
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Parses raw `stdout` into `AiCliGenerateResult`, falling back to plain text when `stdout` is not a Cursor Agent CLI result envelope (inherited from `AiStreamJsonCliParser`).
+- `toUsage(usage?: Readonly<AiCursorCliUsage> | null): AiCliUsage` — Converts Cursor Agent CLI token counters (`input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `output_tokens`) into normalized `AiCliUsage` (inherited from `AiStreamJsonCliParser`).
+
+### Protected Methods
+
+- `parseExtraStreamEvent(event: AiCursorCliStreamEvent): AiCliStreamAction | undefined` — Intercepts Cursor `type === 'assistant'` stream events and emits `{ type: 'text-delta', delta }` when extracted text is non-empty.
+- `toAssistantText(message?: Readonly<AiCursorCliAssistantMessage> | null): string` — Extracts and concatenates text from a Cursor `assistant` message payload (`string` or `{ type: 'text', text }` content parts), returning `''` for nullish, empty, or non-text inputs.
+
+## Usage Example
+
+```typescript
+import { AiCursorCliParser } from '@dxtmisha/ai'
+
+const parser = new AiCursorCliParser()
+
+const result = parser.toGenerateResult(
+  JSON.stringify({
+    type: 'result',
+    subtype: 'success',
+    is_error: false,
+    session_id: 'cursor-sess-1',
+    result: 'Cursor response',
+    usage: {
+      input_tokens: 100,
+      cache_read_input_tokens: 30,
+      cache_creation_input_tokens: 10,
+      output_tokens: 45
+    }
+  }),
+  'gpt-5'
+)
+
+const action = parser.parseStreamLine(
+  JSON.stringify({
+    type: 'assistant',
+    message: {
+      role: 'assistant',
+      content: [{ type: 'text', text: 'Hello Cursor!' }]
+    }
+  })
+)
+// { type: 'text-delta', delta: 'Hello Cursor!' }
+```
+
+## Types
+
+### AiCursorCliUsage
+- `input_tokens?: number` — Non-cached input tokens count.
+- `output_tokens?: number` — Output tokens count.
+- `cache_read_input_tokens?: number` — Cache read input tokens count.
+- `cache_creation_input_tokens?: number` — Cache creation input tokens count.
+
+### AiCursorCliResultPayload
+- `type?: string` — Event type (`'result'`).
+- `subtype?: string` — Result subtype (e.g. `'success'`, `'error'`).
+- `is_error?: boolean` — Whether the execution ended with an error.
+- `result?: string` — Generated response text or error message.
+- `session_id?: string` — Session identifier.
+- `usage?: AiCursorCliUsage` — Raw token usage metrics.
+
+### AiCursorCliMessageContentPart
+- `type?: string` — Content part type (e.g. `'text'`).
+- `text?: string` — Text content.
+
+### AiCursorCliAssistantMessage
+- `role?: string` — Message role (`'assistant'`).
+- `content?: AiCursorCliMessageContentPart[] | string` — Content parts array or direct text string.
+
+### AiCursorCliStreamDelta
+- `type?: string` — Delta kind (e.g. `'text_delta'`).
+- `text?: string` — Incremental text chunk.
+
+### AiCursorCliStreamInnerEvent
+- `type?: string` — Inner event type (e.g. `'content_block_delta'`).
+- `delta?: AiCursorCliStreamDelta` — Incremental delta payload.
+
+### AiCursorCliStreamEvent
+- `type?: string` — Event type (`'system'`, `'user'`, `'thinking'`, `'assistant'`, `'tool_call'`, `'stream_event'`, `'result'`).
+- `subtype?: string` — Event subtype (e.g. `'init'`, `'success'`).
+- `session_id?: string` — Session identifier.
+- `is_error?: boolean` — Whether a terminal `result` event indicates an error.
+- `result?: string` — Final result text in terminal `result` events.
+- `usage?: AiCursorCliUsage` — Token usage metrics in terminal `result` events.
+- `message?: AiCursorCliAssistantMessage` — Assistant message payload for `type === 'assistant'`.
+- `event?: AiCursorCliStreamInnerEvent` — Nested stream event for `type === 'stream_event'`.

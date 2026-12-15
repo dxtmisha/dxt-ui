@@ -1,0 +1,89 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiStreamWriter - Trình ghi luồng AI SDK v4'/>
+
+# Lớp AiStreamWriter
+
+Lớp `AiStreamWriter` là trình ghi có trạng thái bọc quanh `ReadableStreamDefaultController<AiCliStreamPart>` của Web Streams theo giao thức luồng `LanguageModel` Vercel AI SDK v4. Lớp tự động quản lý vòng đời chuyển đổi khối (`stream-start`, `response-metadata`, `reasoning-start`/`delta`/`end`, `text-start`/`delta`/`end`, `error` và `finish`), hoàn tất lũy đẳng và bảo vệ an toàn khi luồng đã đóng cho các nhà cung cấp như `AiEndpoint` và `AiClaudeAgent`.
+
+## Các tính năng chính
+
+- **Chuyển đổi khối tự động** — mở lười các khối `reasoning` và `text` ngay khi nhận đoạn dữ liệu không rỗng đầu tiên và tự động đóng khối đối diện đang mở khi chuyển đổi giữa suy luận và văn bản.
+- **Lọc đoạn rỗng** — bỏ qua chuỗi rỗng `''` mà không mở hoặc đóng khối, đồng thời giữ nguyên các token khoảng trắng có ý nghĩa (`' '`, `'\n'`, `'\t'`) và chuỗi như `'0'`.
+- **Hoàn tất lũy đẳng & đóng luồng an toàn** — phát sự kiện kết thúc `finish` tối đa một lần, cho phép lời gọi `finish(..., true)` tiếp theo đóng luồng mà không lặp lại `finish`, và bỏ qua an toàn mọi thao tác ghi sau khi luồng đã đóng, lỗi hoặc được đánh dấu đóng.
+- **Hỗ trợ hủy từ phía người tiêu thụ** — cung cấp `markClosed()` cho callback `cancel()` của `ReadableStream`, biến các lệnh ghi tiếp theo từ nguồn phát thành no-op an toàn không phát sinh ngoại lệ.
+- **Gọi nối tiếp & cách ly SSR** — mọi phương thức thay đổi trạng thái đều trả về `this`, và toàn bộ trạng thái được cô lập theo từng thực thể, không có biến toàn cục hay phụ thuộc DOM.
+
+## Hàm khởi tạo
+
+```typescript
+new AiStreamWriter(
+  controller: ReadableStreamDefaultController<AiCliStreamPart>,
+  textBlockId?: string,
+  reasoningBlockId?: string
+)
+```
+
+**Tham số:**
+- `controller: ReadableStreamDefaultController<AiCliStreamPart>` — bộ điều khiển Web Streams nhận các phần tử luồng Vercel AI SDK v4.
+- `textBlockId: string = 'text-0'` — mã định danh gắn vào các sự kiện `text-start`, `text-delta` và `text-end`.
+- `reasoningBlockId: string = 'reasoning-0'` — mã định danh gắn vào các sự kiện `reasoning-start`, `reasoning-delta` và `reasoning-end`.
+
+## Các phương thức
+
+### Kiểm tra trạng thái
+- `isClosed(): boolean` — Trả về `true` nếu bộ điều khiển luồng đã đóng, đã báo lỗi hoặc đã được đánh dấu đóng.
+- `isFinished(): boolean` — Trả về `true` nếu sự kiện kết thúc `finish` đã được phát.
+- `hasEmittedText(): boolean` — Trả về `true` nếu ít nhất một đoạn văn bản không rỗng đã được phát.
+
+### Ghi các phần tử luồng
+- `start(): this` — Phát sự kiện khởi đầu `{ type: 'stream-start', warnings: [] }` khi luồng còn mở.
+- `metadata(modelId: string, id?: string): this` — Phát sự kiện `response-metadata` với `modelId`, `timestamp: new Date()` hiện tại và `id` tùy chọn không rỗng.
+- `reasoning(delta: string): this` — Bỏ qua đoạn rỗng; ngược lại đóng khối văn bản đang mở (nếu có), phát lười `reasoning-start` và đưa `reasoning-delta` vào hàng đợi.
+- `text(delta: string): this` — Bỏ qua đoạn rỗng; ngược lại đóng khối suy luận đang mở (nếu có), phát lười `text-start`, đánh dấu `hasEmittedText()` và đưa `text-delta` vào hàng đợi.
+- `closeBlocks(): this` — Đóng mọi khối suy luận hoặc văn bản đang mở (`reasoning-end` / `text-end`) mà không đóng bộ điều khiển luồng (an toàn bỏ qua nếu luồng đã đóng).
+- `error(error: unknown, closeStream?: boolean): this` — Phát sự kiện `{ type: 'error', error }`; khi `closeStream` là `true` (mặc định `false`), đóng các khối đang mở trước rồi đóng bộ điều khiển luồng.
+
+### Hoàn tất và đóng luồng
+- `finish(finishReason?: AiCliGenerateResult['finishReason'], usage?: AiCliUsage, closeStream?: boolean): this` — Đóng các khối đang mở và phát sự kiện kết thúc `finish` một lần duy nhất (mặc định `{ unified: 'stop', raw: undefined }` và `toAiUsage()`). Khi `closeStream` là `true` (mặc định `false`), cũng đóng bộ điều khiển luồng ngay cả khi `finish` đã được phát trước đó.
+- `close(): this` — Đóng `controller` một lần duy nhất và đánh dấu trình ghi đã đóng.
+- `fail(error: unknown): this` — Kết thúc `controller` với lỗi thông qua `controller.error(error)` một lần duy nhất và đánh dấu trình ghi đã đóng.
+- `markClosed(): this` — Đánh dấu trình ghi đã đóng mà không gọi `controller.close()` (dùng trong callback `cancel()` của `ReadableStream`).
+
+## Ví dụ sử dụng
+
+```typescript
+import { AiStreamWriter, toAiUsage, type AiCliStreamPart } from '@dxtmisha/ai'
+
+let writer: AiStreamWriter | undefined
+
+const stream = new ReadableStream<AiCliStreamPart>({
+  start: (controller) => {
+    writer = new AiStreamWriter(controller)
+
+    writer
+      .start()
+      .metadata('gpt-4o', 'session-42')
+      .reasoning('Đang phân tích yêu cầu...')
+      .text('Xin chào, ')
+      .text('thế giới!')
+      .finish(
+        { unified: 'stop', raw: 'stop' },
+        toAiUsage({ inputTotal: 12, outputTotal: 8 }),
+        true
+      )
+  },
+  cancel: () => {
+    writer?.markClosed()
+  }
+})
+```
+
+## Kiểu dữ liệu
+
+### AiCliStreamPart
+- Hợp kiểu các đối tượng phần tử luồng Vercel AI SDK v4 trả về bởi `LanguageModel.doStream()` (`stream-start`, `response-metadata`, `reasoning-start`, `reasoning-delta`, `reasoning-end`, `text-start`, `text-delta`, `text-end`, `error`, `finish` và các phần tử liên quan).
+
+### AiCliUsage
+- `inputTokens: { total?: number, noCache?: number, cacheRead?: number, cacheWrite?: number }` — Bộ đếm token đầu vào đã chuẩn hóa (tạo qua `toAiUsage()`).
+- `outputTokens: { total?: number, text?: number, reasoning?: number }` — Bộ đếm token đầu ra đã chuẩn hóa (tạo qua `toAiUsage()`).

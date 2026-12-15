@@ -6,21 +6,21 @@ import type { AiGenerateResult, AiObjectSchema, AiStreamEvent } from '../types/a
 /**
  * Concrete stateless AI client class powered by the `ai` (Vercel AI SDK) library, `AiConfig`, and `AiProviders`.
  * Extends `AiBase` for single-request text, structured-object, tool-calling, and streaming generation
- * with retry and exponential backoff.
+ * with native Vercel AI SDK `maxRetries` and `timeout` forwarding.
  *
  * Конкретный класс AI-клиента для одиночных запросов на базе `ai` (Vercel AI SDK), `AiConfig` и `AiProviders`.
  * Расширяет `AiBase` для непотоковой, структурированной (JSON по схеме), инструментальной и потоковой генерации
- * с повторными попытками и экспоненциальной задержкой.
+ * с нативным пробросом `maxRetries` и `timeout` в Vercel AI SDK.
  */
 export class Ai extends AiBase {
   /**
    * Generates AI response text using active model, accumulated context, and Vercel AI SDK `generateText()`.
-   * Supports retry with exponential delay, optional abort signal, and configurable error handling.
+   * Forwards `maxRetries` and `timeoutMs` natively to Vercel AI SDK, and supports abort signals and configurable error handling.
    *
    * Генерирует текстовый отклик ИИ, используя активную модель, собранный контекст и `generateText()` из Vercel AI SDK.
-   * Поддерживает повторные попытки с экспоненциальной задержкой, сигнал отмены и настраиваемую обработку ошибок.
+   * Нативно пробрасывает `maxRetries` и `timeoutMs` в Vercel AI SDK, поддерживает сигнал отмены и настраиваемую обработку ошибок.
    * @param contents input contents for generation (optional when context/attachments are pre-populated) / входное содержимое для генерации (опционально при заполненном контексте/вложениях)
-   * @param exitOnError whether to terminate the process on unrecoverable failure / завершать ли процесс при неустранимой ошибке
+   * @param exitOnError whether to terminate the process on unrecoverable failure (defaults to `true`) / завершать ли процесс при неустранимой ошибке (по умолчанию `true`)
    * @param abortSignal optional abort signal cancelling generation / опциональный сигнал отмены генерации
    * @returns generated response text / сгенерированный текст ответа
    */
@@ -39,7 +39,7 @@ export class Ai extends AiBase {
    *
    * Потоково возвращает типизированные события генерации (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`)
    * через `streamText()` из Vercel AI SDK.
-   * @param contents input contents for generation (optional when context/attachments are pre-populated) / входное содержимое для генерации
+   * @param contents input contents for generation (optional when context/attachments are pre-populated) / входное содержимое для генерации (опционально при заполненном контексте/вложениях)
    * @param abortSignal optional abort signal cancelling streaming / опциональный сигнал отмены потоковой генерации
    * @returns async generator yielding typed stream events / асинхронный генератор типизированных событий потока
    */
@@ -64,8 +64,8 @@ export class Ai extends AiBase {
    *
    * Генерирует валидированный по схеме JSON-объект через `Output.object()` Vercel AI SDK и возвращает распарсенный объект
    * (или `undefined` при отмене, отсутствии провайдера или ошибке).
-   * @param schema target validation schema (Zod, Standard Schema, AI SDK `Schema`, `JSONSchema7`, or `AiSchemaOptions`) / целевая схема ответа
-   * @param contents input contents for generation (optional when context/attachments are pre-populated) / входное содержимое для генерации
+   * @param schema target validation schema (Zod, Standard Schema, AI SDK `Schema`, `JSONSchema7`, or `AiSchemaOptions`) / целевая схема ответа (Zod, Standard Schema, `Schema` AI SDK, `JSONSchema7` или `AiSchemaOptions`)
+   * @param contents input contents for generation (optional when context/attachments are pre-populated) / входное содержимое для генерации (опционально при заполненном контексте/вложениях)
    * @param exitOnError whether to terminate the process on unrecoverable failure (defaults to `false`) / завершать ли процесс при неустранимой ошибке (по умолчанию `false`)
    * @param abortSignal optional abort signal cancelling generation / опциональный сигнал отмены генерации
    * @returns parsed structured object or undefined / распарсенный объект по схеме или undefined
@@ -91,8 +91,8 @@ export class Ai extends AiBase {
    *
    * Генерирует валидированный по схеме объект и возвращает полный результат `AiGenerateResult<TOutput>`,
    * включающий `status`, `output`, сырой `text`, `usage`, `finishReason`, вызовы инструментов и `error`.
-   * @param schema target validation schema (Zod, Standard Schema, AI SDK `Schema`, `JSONSchema7`, or `AiSchemaOptions`) / целевая схема ответа
-   * @param contents input contents for generation (optional when context/attachments are pre-populated) / входное содержимое для генерации
+   * @param schema target validation schema (Zod, Standard Schema, AI SDK `Schema`, `JSONSchema7`, or `AiSchemaOptions`) / целевая схема ответа (Zod, Standard Schema, `Schema` AI SDK, `JSONSchema7` или `AiSchemaOptions`)
+   * @param contents input contents for generation (optional when context/attachments are pre-populated) / входное содержимое для генерации (опционально при заполненном контексте/вложениях)
    * @param exitOnError whether to terminate the process on unrecoverable failure (defaults to `false`) / завершать ли процесс при неустранимой ошибке (по умолчанию `false`)
    * @param abortSignal optional abort signal cancelling generation / опциональный сигнал отмены генерации
    * @returns full structured generation result / полный структурированный результат генерации

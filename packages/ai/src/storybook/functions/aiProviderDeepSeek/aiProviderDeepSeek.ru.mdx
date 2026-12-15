@@ -1,0 +1,40 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/aiProviderDeepSeek - Фабрика провайдера DeepSeek'/>
+
+# `aiProviderDeepSeek`
+
+Ленивая функция-обёртка провайдера **DeepSeek** через Chat Completions API из `@ai-sdk/openai`. Динамически импортирует `@ai-sdk/openai` во время выполнения, настраивает `createOpenAI` с именем `name: 'deepseek'` и базовым URL DeepSeek, изолирует чтение ключа переменной `DEEPSEEK_API_KEY` (без отката к `OPENAI_API_KEY`) и возвращает фабрику `LanguageModel`, маршрутизирующую вызовы через `.chat(modelId)`.
+
+## Как это работает
+
+- Лениво загружает `@ai-sdk/openai` с помощью динамического `import()`, оставляя пакет опциональной peer-зависимостью до момента фактического вызова.
+- Извлекает `apiKey`, `baseURL` и `headers` из `options` с помощью `toAiProviderSettings(options)`.
+- Инициализирует `createOpenAI(...)` с `name: 'deepseek'` и значением `baseURL` по умолчанию `'https://api.deepseek.com'`.
+- Использует `options.key`, если ключ передан; в противном случае передаёт SSR-безопасную ленивую функцию, которая читает и обрезает `process.env.DEEPSEEK_API_KEY` и выбрасывает понятную ошибку при отсутствии ключа, полностью исключая случайную утечку `OPENAI_API_KEY`.
+- Возвращает `AiProviderFactory`, делегирующую каждый `modelId` в `provider.chat(modelId)` (Chat Completions API).
+
+**Параметры:**
+- `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:
+  - `key?: string` — API-ключ DeepSeek (если не указан или пуст, используется `DEEPSEEK_API_KEY`; при отсутствии обоих выбрасывается ошибка).
+  - `baseURL?: string` — Опциональный пользовательский базовый URL DeepSeek-совместимого API (по умолчанию `'https://api.deepseek.com'`).
+  - `headers?: Record<string, string>` — Опциональные пользовательские HTTP-заголовки.
+
+**Возвращает:** `Promise<AiProviderFactory>` — Промис с инициализированной фабрикой провайдера DeepSeek.
+
+## Примеры
+
+```typescript
+import { aiProviderDeepSeek } from '@dxtmisha/ai'
+
+// Явный ключ с базовым URL DeepSeek по умолчанию
+const factory = await aiProviderDeepSeek({
+  key: process.env.DEEPSEEK_API_KEY
+})
+
+const chatModel = factory('deepseek-chat')
+const reasonerModel = factory('deepseek-reasoner')
+
+// Или автоматическое чтение DEEPSEEK_API_KEY из окружения
+const envFactory = await aiProviderDeepSeek()
+```

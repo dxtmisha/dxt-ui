@@ -1,0 +1,55 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/linkAbortSignals - Связывание AbortSignal с AbortController'/>
+
+# `linkAbortSignals`
+
+Связывает один или несколько опциональных экземпляров `AbortSignal` с целевым `AbortController`, чтобы отмена любого исходного сигнала немедленно прерывала контроллер с тем же `reason`. Возвращает `controller` и идемпотентную функцию `cleanup()` для снятия слушателей и предотвращения утечек памяти.
+
+## Как это работает
+
+- Немедленно возвращает объект с пустым `cleanup()`, если целевой `controller` уже отменён или передан пустой массив сигналов.
+- Безопасно игнорирует `undefined`, `null` и ссылки на собственный сигнал (`signal === controller.signal`), а также устраняет дубликаты за `O(n)` через `Set`.
+- Проверяет все исходные сигналы на состояние отмены **до** регистрации слушателей: если хотя бы один сигнал уже отменён, немедленно вызывает `controller.abort(signal.reason)` с причиной первого отменённого сигнала и не навешивает ни одного слушателя.
+- Подписывается на каждый уникальный активный сигнал с опцией `{ once: true }`. При отмене любого из них сразу снимает все соседние слушатели и передаёт `signal.reason` (включая falsy-значения вроде `0`, `false`, `''` или `null`) в `controller.abort()`.
+- Вызов `cleanup()` снимает все оставшиеся слушатели `abort` и очищает внутренние ссылки, благодаря чему повторные вызовы безопасны и не выполняют лишней работы.
+
+**Параметры:**
+- `signals: ReadonlyArray<AbortSignal | null | undefined>` — Исходные сигналы отмены для отслеживания. `undefined`, `null`, дубликаты и сам `controller.signal` безопасно игнорируются.
+- `controller?: AbortController` — Опциональный существующий `AbortController` для связывания (по умолчанию: `new AbortController()`).
+
+**Возвращает (`AiLinkedAbortController`):**
+- `controller: AbortController` — Целевой контроллер отмены, срабатывающий при отмене любого связанного исходного сигнала.
+- `cleanup: () => void` — Идемпотентная функция, снимающая все зарегистрированные слушатели события `abort` с исходных сигналов.
+
+## Примеры
+
+```typescript
+import { linkAbortSignals } from '@dxtmisha/ai'
+
+// Связывание нескольких опциональных сигналов с новым AbortController и гарантированной очисткой
+const requestController = new AbortController()
+const timeoutSignal = AbortSignal.timeout(5000)
+
+const { controller, cleanup } = linkAbortSignals([
+  requestController.signal,
+  timeoutSignal,
+  undefined
+])
+
+try {
+  await fetch('/api/generate', { signal: controller.signal })
+} finally {
+  cleanup()
+}
+
+// Связывание с существующим пользовательским AbortController
+const sharedController = new AbortController()
+const linked = linkAbortSignals([requestController.signal], sharedController)
+
+requestController.abort(new Error('Отменено пользователем'))
+// sharedController.signal.aborted === true
+// sharedController.signal.reason.message === 'Отменено пользователем'
+
+linked.cleanup()
+```

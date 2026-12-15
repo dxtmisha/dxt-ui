@@ -1,0 +1,106 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiStreamJsonCliParser - Абстрактный парсер Stream-JSON CLI'/>
+
+# Класс AiStreamJsonCliParser
+
+Класс `AiStreamJsonCliParser` — это **абстрактный базовый парсер**, расширяющий `AiCliParser` для Claude-совместимых CLI с форматами `--output-format json` и `--output-format stream-json` (таких как `AiClaudeCliParser`, `AiCursorCliParser` и `AiQwenCliParser`).
+
+## Ключевые особенности
+
+- **Единый парсинг Claude-совместимого протокола** — нормализует события метаданных `system/init`, инкрементальные текстовые дельты `stream_event` в формате Anthropic и итоговые конверты `result` в структуры Vercel AI SDK v4.
+- **Типизированная специализация подклассов** — параметризован дженериками `<TEvent, TPayload, TUsage>` (с поддержкой опционального `type?: string`), сохраняя точные типы событий, конвертов и метрик токенов для каждого провайдера.
+- **Расширяемые шаблонные хуки** — предоставляет `parseExtraStreamEvent()` для провайдер-специфичных событий потока (например, сообщений `assistant` в Cursor) и `resolveResultEnvelope()` для нестандартных JSON-обёрток (например, массивов событий в Qwen).
+- **Безопасная нормализация конвертов и токенов** — проверяет собственные свойства конверта через `hasKey`, сохраняет обычный текст и пользовательский JSON без конверта, нормализует пустой `subtype` и суммирует входные токены (без кэша, чтение и запись кэша) с сохранением `0`.
+- **Централизованная обработка ошибок статуса** — формирует сообщения об ошибках в `toResultErrorMessage()` и отправляет ошибки выполнения JSON через `ErrorCenter`, сохраняя непустые частичные ответы при `is_error: false`.
+
+## Конструктор
+
+Наследуется от `AiCliParser`:
+
+```typescript
+new ConcreteStreamJsonCliParser(descriptor: AiCliDescriptor)
+```
+
+**Параметры:**
+- `descriptor: AiCliDescriptor` — дескриптор метаданных CLI-провайдера для сообщений об ошибках и группы `ErrorCenter`.
+
+## Методы
+
+### Публичные методы
+
+- `parseStreamEvent(rawLine: string): TEvent | undefined` — Парсит одну строку NDJSON из `--output-format stream-json`, возвращая `undefined` для обычного текста или объектов без собственного строкового дискриминатора `type`.
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Преобразует строку NDJSON в нормализованное действие `AiCliStreamAction` (`metadata`, `text-delta`, `result` или `ignore`) либо возвращает `undefined` для обработки как обычный текст.
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Парсит сырой `stdout` от `--output-format json` в `LanguageModelV4GenerateResult`, используя обычный текст при отсутствии распознанного конверта результата.
+- `toUsage(usage?: Readonly<TUsage> | null): AiCliUsage` — Преобразует счётчики токенов Claude-совместимого CLI в нормализованный объект `AiCliUsage` Vercel AI SDK v4, сохраняя `0` и отфильтровывая неконечные значения.
+
+### Защищённые методы
+
+- `isResultEnvelope(value: unknown): value is TPayload` — Проверяет, является ли распарсенное JSON-значение объектом (не массивом) с собственным полем `type === 'result'` и хотя бы одним собственным ключом конверта (`result`, `subtype`, `is_error`, `session_id` или `usage`).
+- `parseExtraStreamEvent(_event: TEvent): AiCliStreamAction | undefined` — Опциональный хук для перехвата специфичных событий потока в подклассах до стандартной обработки `result` и `ignore`.
+- `resolveResultEnvelope(value: unknown): TPayload | undefined` — Извлекает конверт результата из распарсенного JSON `stdout`; переопределяется в подклассах, если CLI возвращает массив событий.
+- `toJsonGenerateResult(payload: TPayload, displayModelId: string): AiCliGenerateResult` — Преобразует проверенный JSON-конверт результата в `AiCliGenerateResult`, регистрируя терминальные ошибки через `ErrorCenter` перед выбросом исключения.
+- `toResultErrorMessage(isError: boolean, subtype?: string, responseText?: string): string | undefined` — Формирует сообщение об ошибке при `is_error === true` или пустом тексте для статуса, отличного от `'success'`, иначе возвращает `undefined`.
+
+## Наследование от AiStreamJsonCliParser
+
+```typescript
+import {
+  AiStreamJsonCliParser,
+  type AiCliDescriptor,
+  type AiCliStreamAction,
+  type AiStreamJsonCliResultPayload,
+  type AiStreamJsonCliStreamEvent,
+  type AiStreamJsonCliUsage
+} from '@dxtmisha/ai'
+
+const CUSTOM_DESCRIPTOR: AiCliDescriptor = {
+  providerId: 'custom-stream-cli',
+  displayName: 'Custom Stream CLI',
+  optionsKey: 'customStreamCli',
+  defaultCommand: 'custom-cli'
+}
+
+type CustomStreamEvent = AiStreamJsonCliStreamEvent & {
+  text?: string
+}
+
+class CustomStreamJsonCliParser extends AiStreamJsonCliParser<
+  CustomStreamEvent,
+  AiStreamJsonCliResultPayload,
+  AiStreamJsonCliUsage
+> {
+  constructor() {
+    super(CUSTOM_DESCRIPTOR)
+  }
+
+  protected override parseExtraStreamEvent(event: CustomStreamEvent): AiCliStreamAction | undefined {
+    if (event.type === 'assistant' && typeof event.text === 'string' && event.text.length > 0) {
+      return { type: 'text-delta', delta: event.text }
+    }
+
+    return undefined
+  }
+}
+```
+
+## Типы
+
+### AiStreamJsonCliUsage
+- `input_tokens?: number` — количество входных токенов без кэша.
+- `cache_read_input_tokens?: number` — количество входных токенов из кэша.
+- `cache_creation_input_tokens?: number` — количество входных токенов, записанных в кэш.
+- `output_tokens?: number` — количество выходных токенов.
+
+### AiStreamJsonCliResultPayload
+- `type?: string` — тип события (`'result'`).
+- `subtype?: string` — подтип результата (например, `'success'`, `'error_max_turns'`).
+- `is_error?: boolean` — признак ошибки CLI.
+- `result?: string` — итоговый текст ответа или описание ошибки.
+- `session_id?: string` — идентификатор сессии.
+- `usage?: AiStreamJsonCliUsage` — метрики расхода токенов.
+
+### AiStreamJsonCliStreamEvent
+Расширяет `AiStreamJsonCliResultPayload` полями:
+- `type?: string` — дискриминатор типа события потока.
+- `event?: { type?: string; delta?: { type?: string; text?: string } }` — вложенное событие дельты потока в формате Anthropic.

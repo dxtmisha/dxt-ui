@@ -290,17 +290,13 @@ describe('Ai', () => {
     })
   })
 
-  describe('Retries, backoff, error handling, and streaming', () => {
-    it('supports exponential backoff retries using fake timers and handles exitOnError', async () => {
-      vi.useFakeTimers()
+  describe('Retries forwarding, error handling, and streaming', () => {
+    it('forwards maxRetries to generateText() and handles exitOnError', async () => {
       vi.spyOn(console, 'log').mockImplementation(() => {})
       vi.spyOn(console, 'error').mockImplementation(() => {})
       const exitSpy = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never)
 
-      generateTextMock
-        .mockRejectedValueOnce(new Error('temporary error 1'))
-        .mockRejectedValueOnce(new Error('temporary error 2'))
-        .mockResolvedValueOnce({ text: 'recovered' })
+      generateTextMock.mockResolvedValueOnce({ text: 'recovered' })
 
       AiProviders.add('mock', () => ({ modelId: 'model-1' } as never))
 
@@ -311,12 +307,10 @@ describe('Ai', () => {
         maxRetries: 2
       })
 
-      const pending = ai.generate('Ping', false)
-      await vi.advanceTimersByTimeAsync(1000)
-      await vi.advanceTimersByTimeAsync(1600)
-
-      expect(await pending).toBe('recovered')
-      expect(generateTextMock).toHaveBeenCalledTimes(3)
+      expect(await ai.generate('Ping', false)).toBe('recovered')
+      expect(generateTextMock).toHaveBeenCalledWith(expect.objectContaining({
+        maxRetries: 2
+      }))
 
       ai.getConfig().setMaxRetries(0)
       generateTextMock.mockRejectedValueOnce(new Error('fatal'))
@@ -425,8 +419,7 @@ describe('Ai', () => {
       })
     })
 
-    it('retries transient provider initialization failures in generate() and routes streamText onError via AiLogger', async () => {
-      vi.useFakeTimers()
+    it('routes generate() and streamText() errors via AiLogger while forwarding maxRetries', async () => {
       const customLogger = vi.fn()
       const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
@@ -436,7 +429,7 @@ describe('Ai', () => {
         .mockResolvedValueOnce(model)
 
       AiProviders.add('flaky-sdk', flakyWrapper)
-      generateTextMock.mockResolvedValueOnce({ text: 'ok after init retry' })
+      generateTextMock.mockResolvedValueOnce({ text: 'ok after init' })
 
       const ai = new Ai({
         provider: 'flaky-sdk',
@@ -445,12 +438,14 @@ describe('Ai', () => {
         logger: customLogger
       })
 
-      const pending = ai.generate('Run task', false)
-      await vi.advanceTimersByTimeAsync(1000)
+      expect(await ai.generate('Run task', false)).toBe('')
+      expect(flakyWrapper).toHaveBeenCalledTimes(1)
+      expect(customLogger).toHaveBeenCalledWith('error', '[Ai] Generation error:', expect.any(Error))
 
-      expect(await pending).toBe('ok after init retry')
-      expect(flakyWrapper).toHaveBeenCalledTimes(2)
-      expect(customLogger).toHaveBeenCalledWith('error', '[Ai] Generation error (attempt 1/2):', expect.any(Error))
+      expect(await ai.generate('Run task', false)).toBe('ok after init')
+      expect(generateTextMock).toHaveBeenCalledWith(expect.objectContaining({
+        maxRetries: 1
+      }))
 
       // Stream error routing through AiLogger instead of raw console.error
       streamTextMock.mockImplementationOnce((options: { onError?: (event: { error: unknown }) => void }) => {
@@ -511,6 +506,318 @@ describe('Ai', () => {
       })
       ai.resetTotalUsage()
       expect(ai.getTotalUsage().requests).toBe(0)
+    })
+
+    it('forwards timeoutMs as native timeout across generate, generateObjectResult, generateStream, and generateFullStream', async () => {
+      const model = { modelId: 'gpt-4o' } as never
+      AiProviders.add('mock', () => model)
+
+      generateTextMock
+        .mockResolvedValueOnce({ text: 'timed text', finishReason: 'stop' })
+        .mockResolvedValueOnce({ text: '{"ok":true}', output: { ok: true }, finishReason: 'stop' })
+
+      streamTextMock
+        .mockReturnValueOnce({
+          textStream: (async function* () {
+            yield 'chunk'
+          })()
+        })
+        .mockReturnValueOnce({
+          fullStream: (async function* () {
+            yield { type: 'text-delta', text: 'event' }
+          })(),
+          finishReason: Promise.resolve('stop')
+        })
+
+      const ai = new Ai({
+        provider: 'mock',
+        model: 'gpt-4o',
+        timeoutMs: 15000,
+        logger: false
+      })
+
+      expect(await ai.generate('Hello', false)).toBe('timed text')
+      expect(generateTextMock).toHaveBeenNthCalledWith(1, expect.objectContaining({
+        timeout: 15000
+      }))
+
+      const objectResult = await ai.generateObjectResult<{ ok: boolean }>(
+        { type: 'object', properties: { ok: { type: 'boolean' } }, required: ['ok'] },
+        'Check'
+      )
+      expect(objectResult.output).toEqual({ ok: true })
+      expect(generateTextMock).toHaveBeenNthCalledWith(2, expect.objectContaining({
+        timeout: 15000
+      }))
+
+      const chunks: string[] = []
+      for await (const chunk of ai.generateStream('Stream')) {
+        chunks.push(chunk)
+      }
+      expect(chunks).toEqual(['chunk'])
+      expect(streamTextMock).toHaveBeenNthCalledWith(1, expect.objectContaining({
+        timeout: 15000
+      }))
+
+      const events: AiStreamEvent[] = []
+      for await (const event of ai.generateFullStream('Full stream')) {
+        events.push(event)
+      }
+      expect(events.map(event => event.type)).toEqual(['text', 'finish'])
+      expect(streamTextMock).toHaveBeenNthCalledWith(2, expect.objectContaining({
+        timeout: 15000
+      }))
+    })
+  })
+
+  describe('AbortSignal cancellation, early stream termination, and boundary conditions', () => {
+    it('aborts cleanly without calling provider or process.exit when AbortSignal is already aborted', async () => {
+      const model = { modelId: 'gpt-4o' } as never
+      AiProviders.add('mock', () => model)
+      const exitSpy = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never)
+
+      const ai = new Ai({ provider: 'mock', model: 'gpt-4o', logger: false })
+      const controller = new AbortController()
+      const abortReason = new Error('User cancelled')
+      controller.abort(abortReason)
+
+      expect(await ai.generate('Cancelled', true, controller.signal)).toBe('')
+      expect(exitSpy).not.toHaveBeenCalled()
+      expect(ai.getLastResult()).toEqual({
+        status: 'aborted',
+        completed: false,
+        text: '',
+        error: abortReason
+      })
+
+      const objectValue = await ai.generateObject<{ ok: boolean }>(
+        { type: 'object', properties: { ok: { type: 'boolean' } } },
+        'Cancelled object',
+        true,
+        controller.signal
+      )
+      expect(objectValue).toBeUndefined()
+      expect(exitSpy).not.toHaveBeenCalled()
+      expect(ai.getLastResult()?.status).toBe('aborted')
+
+      const streamChunks: string[] = []
+      for await (const chunk of ai.generateStream('Cancelled stream', controller.signal)) {
+        streamChunks.push(chunk)
+      }
+      expect(streamChunks).toEqual([])
+      expect(ai.getLastResult()?.status).toBe('aborted')
+
+      const fullEvents: AiStreamEvent[] = []
+      for await (const event of ai.generateFullStream('Cancelled full stream', controller.signal)) {
+        fullEvents.push(event)
+      }
+      expect(fullEvents).toEqual([
+        {
+          type: 'finish',
+          result: {
+            status: 'aborted',
+            completed: false,
+            text: '',
+            error: abortReason
+          }
+        }
+      ])
+
+      expect(generateTextMock).not.toHaveBeenCalled()
+      expect(streamTextMock).not.toHaveBeenCalled()
+    })
+
+    it('records aborted status with partial text when consumer breaks out of generateStream() or generateFullStream() early', async () => {
+      AiProviders.add('mock', () => ({ modelId: 'gpt-4o' } as never))
+
+      streamTextMock
+        .mockReturnValueOnce({
+          textStream: (async function* () {
+            yield 'Part 1 '
+            yield 'Part 2'
+          })()
+        })
+        .mockReturnValueOnce({
+          fullStream: (async function* () {
+            yield { type: 'text-delta', text: 'Alpha ' }
+            yield { type: 'text-delta', text: 'Beta' }
+          })()
+        })
+
+      const ai = new Ai({ provider: 'mock', model: 'gpt-4o', logger: false })
+
+      for await (const chunk of ai.generateStream('Break early')) {
+        expect(chunk).toBe('Part 1 ')
+        break
+      }
+      expect(ai.getLastResult()).toEqual({
+        status: 'aborted',
+        completed: false,
+        text: 'Part 1 '
+      })
+
+      for await (const event of ai.generateFullStream('Break full early')) {
+        expect(event).toEqual({ type: 'text', text: 'Alpha ' })
+        break
+      }
+      expect(ai.getLastResult()).toEqual({
+        status: 'aborted',
+        completed: false,
+        text: 'Alpha '
+      })
+    })
+
+    it('returns undefined from generateObject() when unconfigured and compresses images before building messages', async () => {
+      const unconfigured = new Ai({ logger: false })
+      const schema = {
+        type: 'object',
+        properties: { title: { type: 'string' } },
+        required: ['title']
+      } as const
+
+      expect(await unconfigured.generateObject<{ title: string }>(schema, 'Extract')).toBeUndefined()
+      expect(unconfigured.getLastResult()).toEqual({
+        status: 'no-model',
+        completed: false,
+        text: ''
+      })
+
+      const model = { modelId: 'gpt-4o' } as never
+      AiProviders.add('mock', () => model)
+      generateTextMock.mockResolvedValueOnce({
+        text: '{"title":"Compressed"}',
+        output: { title: 'Compressed' },
+        finishReason: 'stop'
+      })
+
+      const ai = new Ai({
+        provider: 'mock',
+        model: 'gpt-4o',
+        compress: true,
+        logger: false
+      })
+      ai.getPrompt().add('Extract title')
+      ai.getImages().add({ mime: 'image/png', base64: 'raw-data' })
+      const compressSpy = vi.spyOn(ai.getImages(), 'compress').mockImplementation(async () => {
+        ai.getImages().reset().add({ mime: 'image/webp', base64: 'compressed-data' })
+        return ai.getImages()
+      })
+
+      const result = await ai.generateObject<{ title: string }>(schema, 'Inspect image')
+      expect(result).toEqual({ title: 'Compressed' })
+      expect(compressSpy).toHaveBeenCalledTimes(1)
+      expect(generateTextMock).toHaveBeenCalledWith(expect.objectContaining({
+        model,
+        system: 'Extract title',
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'file', mediaType: 'image/webp', data: 'compressed-data' },
+              { type: 'text', text: 'Inspect image' }
+            ]
+          }
+        ]
+      }))
+    })
+  })
+
+  describe('Multilingual Unicode inputs and instance isolation', () => {
+    it('preserves Cyrillic, Vietnamese diacritics, CJK, and Emoji across prompt, contents, and structured output', async () => {
+      const model = { modelId: 'gpt-4o' } as never
+      AiProviders.add('mock', () => model)
+
+      const multilingualPayload = {
+        greeting: 'Привет, Nguyễn! Học tiếng Việt 🚀 👨‍👩‍👧‍👦 你好'
+      }
+
+      generateTextMock.mockResolvedValueOnce({
+        text: JSON.stringify(multilingualPayload),
+        output: multilingualPayload,
+        finishReason: 'stop'
+      })
+
+      const ai = new Ai({ provider: 'mock', model: 'gpt-4o', logger: false })
+      ai.getPrompt().add('Отвечай на tiếng Việt и 日本語')
+
+      const output = await ai.generateObject<{ greeting: string }>(
+        {
+          type: 'object',
+          properties: { greeting: { type: 'string' } },
+          required: ['greeting']
+        },
+        'Привет Nguyễn 🚀 你好'
+      )
+
+      expect(output).toEqual(multilingualPayload)
+      expect(generateTextMock).toHaveBeenCalledWith(expect.objectContaining({
+        system: 'Отвечай на tiếng Việt и 日本語',
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: 'Привет Nguyễn 🚀 你好' }
+            ]
+          }
+        ]
+      }))
+    })
+
+    it('keeps state, results, and cumulative usage isolated across separate Ai instances', async () => {
+      AiProviders.add('mock', () => ({ modelId: 'gpt-4o' } as never))
+
+      generateTextMock
+        .mockResolvedValueOnce({
+          text: 'reply-A',
+          finishReason: 'stop',
+          usage: {
+            inputTokens: 10,
+            outputTokens: 5,
+            totalTokens: 15,
+            inputTokenDetails: { noCacheTokens: 10, cacheReadTokens: 0, cacheWriteTokens: 0 },
+            outputTokenDetails: { textTokens: 5, reasoningTokens: 0 }
+          }
+        })
+        .mockResolvedValueOnce({
+          text: 'reply-B',
+          finishReason: 'stop',
+          usage: {
+            inputTokens: 20,
+            outputTokens: 10,
+            totalTokens: 30,
+            inputTokenDetails: { noCacheTokens: 20, cacheReadTokens: 0, cacheWriteTokens: 0 },
+            outputTokenDetails: { textTokens: 10, reasoningTokens: 0 }
+          }
+        })
+
+      const firstClient = new Ai({ provider: 'mock', model: 'gpt-4o', logger: false })
+      const secondClient = new Ai({ provider: 'mock', model: 'gpt-4o', logger: false })
+
+      firstClient.getPrompt().add('Prompt A')
+      firstClient.getContents().add('Context A')
+      secondClient.getPrompt().add('Prompt B')
+
+      expect(await firstClient.generate('Input A', false)).toBe('reply-A')
+      expect(await secondClient.generate('Input B', false)).toBe('reply-B')
+
+      expect(firstClient.getLastResult()?.text).toBe('reply-A')
+      expect(secondClient.getLastResult()?.text).toBe('reply-B')
+      expect(firstClient.getTotalUsage()).toEqual({
+        inputTokens: 10,
+        outputTokens: 5,
+        totalTokens: 15,
+        requests: 1
+      })
+      expect(secondClient.getTotalUsage()).toEqual({
+        inputTokens: 20,
+        outputTokens: 10,
+        totalTokens: 30,
+        requests: 1
+      })
+
+      firstClient.reset()
+      expect(firstClient.getPrompt().get()).toBe('')
+      expect(secondClient.getPrompt().get()).toBe('\nPrompt B')
     })
   })
 })

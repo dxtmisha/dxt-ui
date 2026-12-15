@@ -4,14 +4,14 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # AiCliGenerate Class
 
-The `AiCliGenerate` class executes non-streaming CLI generation requests (`--output-format json`), streaming-decodes multi-byte UTF-8 `stdout`/`stderr` buffers, guards against pre-aborted or settled states, and delegates final parsing to an `AiCliParser` implementation.
+The `AiCliGenerate` class executes non-streaming CLI generation requests (`--output-format json`), streaming-decodes multi-byte UTF-8 `stdout`/`stderr` buffers, enforces abort and timeout lifecycle guards, and delegates final output parsing to an `AiCliParser` implementation.
 
 ## Key Features
 
-- **Streaming UTF-8 Decoding** — uses stateful `TextDecoder('utf-8')` instances with `{ stream: true }` and final flush on `close` so multi-byte Cyrillic, Vietnamese, CJK, and Emoji characters split across chunks are never corrupted.
+- **Streaming UTF-8 Decoding** — uses stateful `TextDecoder('utf-8')` instances with `{ stream: true }` across `Buffer`, `Uint8Array`, and `string` chunks, with a final flush on `close` so multi-byte Cyrillic, Vietnamese, CJK, and Emoji characters split across chunks are never corrupted.
 - **Pre-Spawn Abort Guard** — validates `abortSignal` both before and after `processManager.ensureSpawn()` so aborted calls never spawn child processes.
-- **Idempotent Settlement & Suppression** — once settled by `close`, `error`, `abort`, or `timeout`, cleans up hooks and ignores late `stdout`, `stderr`, and `error` events.
-- **Centralized Error Routing** — reports `aborted` and `processError` events through `ErrorCenter` under `descriptor.providerId`.
+- **Idempotent Settlement & Concurrency Isolation** — allocates isolated per-call `AiCliGenerateState`, cleans up abort/timeout hooks on settlement (`close`, `error`, `abort`, or `timeout`), suppresses late events, and guards against unhandled child-process `'error'` events on synchronously settled spawns.
+- **Delegated Error Telemetry** — routes `aborted`, `timeout`, `processError`, and `exit` errors through `AiCliProcess`, and status errors through `AiCliParser` into `ErrorCenter`.
 
 ## Constructor
 
@@ -36,8 +36,8 @@ new AiCliGenerate(
 Runs a non-streaming generation call via CLI `--output-format json` and resolves to a standardized Vercel AI SDK v4 `AiCliGenerateResult`.
 
 **Parameters:**
-- `resolvedModelId: string` — Resolved CLI model identifier passed to `--model`.
-- `displayModelId: string` — Model identifier reported in response metadata (`'default'` when omitted).
+- `resolvedModelId: string` — Resolved CLI model identifier passed to `--model` (empty string uses the CLI default).
+- `displayModelId: string` — Model identifier reported in response metadata (for example `'default'` when called via `AiCli.createModel()`).
 - `callOptions: AiCliCallOptions` — Vercel AI SDK v4 call options (`prompt`, `abortSignal`, etc.).
 
 **Returns:** `Promise<AiCliGenerateResult>` — Parsed generation result.
@@ -64,3 +64,16 @@ const result = await generator.execute('gemini-4-hydrogen', 'gemini-4-hydrogen',
   prompt: [{ role: 'user', content: [{ type: 'text', text: 'Explain async iterators' }] }]
 })
 ```
+
+## Types
+
+### AiCliGenerateState
+- `displayModelId: string` — Model identifier reported in response metadata.
+- `stdoutText: string` — Captured `stdout` output.
+- `stderrText: string` — Captured `stderr` output.
+- `settled: boolean` — Whether the generation promise has already settled.
+- `resolve: (value: AiCliGenerateResult) => void` — Promise resolve callback.
+- `reject: (reason: Error) => void` — Promise reject callback.
+- `stdoutDecoder?: TextDecoder` — Streaming UTF-8 decoder for `stdout` chunks.
+- `stderrDecoder?: TextDecoder` — Streaming UTF-8 decoder for `stderr` chunks.
+- `cleanup?: () => void` — Cleanup callback removing abort listeners and timeout timers.

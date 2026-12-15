@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/aiProviderZai - Фабрика провайдера Z.ai'/>
+
+# `aiProviderZai`
+
+Ленивая функция-обёртка провайдера **Z.ai (GLM / Zhipu)** через Chat Completions API из `@ai-sdk/openai`. Динамически импортирует `@ai-sdk/openai` во время выполнения, настраивает `createOpenAI` с именем `name: 'zai'` и базовым URL Z.ai, изолирует чтение ключа переменными `ZAI_API_KEY` и `ZHIPU_API_KEY` (без отката к `OPENAI_API_KEY`) и возвращает фабрику `LanguageModel`, маршрутизирующую вызовы через `.chat(modelId)`.
+
+## Как это работает
+
+- Лениво загружает `@ai-sdk/openai` с помощью динамического `import()`, оставляя пакет опциональной peer-зависимостью до момента фактического вызова.
+- Извлекает `apiKey`, `baseURL` и `headers` из `options` с помощью `toAiProviderSettings(options)`.
+- Инициализирует `createOpenAI(...)` с `name: 'zai'` и значением `baseURL` по умолчанию `'https://api.z.ai/api/paas/v4'`.
+- Использует `options.key`, если ключ передан; в противном случае передаёт SSR-безопасную ленивую функцию, которая читает и обрезает `process.env.ZAI_API_KEY` (с резервным чтением `process.env.ZHIPU_API_KEY`) и выбрасывает понятную ошибку при отсутствии ключа, полностью исключая случайную утечку `OPENAI_API_KEY`.
+- Возвращает `AiProviderFactory`, делегирующую каждый `modelId` в `provider.chat(modelId)` (Chat Completions API).
+
+**Параметры:**
+- `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:
+  - `key?: string` — API-ключ Z.ai (если не указан или пуст, используется `ZAI_API_KEY`, затем `ZHIPU_API_KEY`; при отсутствии всех выбрасывается ошибка).
+  - `baseURL?: string` — Опциональный пользовательский базовый URL OpenAI-совместимого API Z.ai / Zhipu (по умолчанию `'https://api.z.ai/api/paas/v4'`).
+  - `headers?: Record<string, string>` — Опциональные пользовательские HTTP-заголовки.
+
+**Возвращает:** `Promise<AiProviderFactory>` — Промис с инициализированной фабрикой провайдера Z.ai.
+
+## Примеры
+
+```typescript
+import { aiProviderZai } from '@dxtmisha/ai'
+
+// Явный ключ с базовым URL Z.ai по умолчанию
+const factory = await aiProviderZai({
+  key: process.env.ZAI_API_KEY
+})
+
+const mainModel = factory('glm-4.5')
+const airModel = factory('glm-4.5-air')
+
+// Или автоматическое чтение ZAI_API_KEY / ZHIPU_API_KEY из окружения
+const envFactory = await aiProviderZai({
+  baseURL: 'https://open.bigmodel.cn/api/paas/v4'
+})
+```

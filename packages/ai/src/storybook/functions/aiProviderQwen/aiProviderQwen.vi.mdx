@@ -1,0 +1,45 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/aiProviderQwen - Factory nhà cung cấp Qwen'/>
+
+# `aiProviderQwen`
+
+Hàm bọc khởi tạo lười cho nhà cung cấp **Qwen (Alibaba Cloud DashScope)** thông qua Chat Completions API của `@ai-sdk/openai`. Tự động nạp động `@ai-sdk/openai` tại thời điểm chạy, cấu hình `createOpenAI` với `name: 'qwen'` và URL gốc API tương thích OpenAI của DashScope, cô lập việc đọc khóa API sang `DASHSCOPE_API_KEY` / `QWEN_API_KEY` (không bao giờ rơi về `OPENAI_API_KEY`), đồng thời trả về factory `LanguageModel` định tuyến qua `.chat(modelId)`.
+
+## Cách thức hoạt động
+
+- Nạp lười `@ai-sdk/openai` bằng `import()` động, giữ gói này như một peer dependency tùy chọn cho đến khi thực sự được gọi.
+- Trích xuất `apiKey`, `baseURL` và `headers` từ `options` thông qua `toAiProviderSettings(options)`.
+- Khởi tạo `createOpenAI(...)` với `name: 'qwen'` và mặc định `baseURL` là `'https://dashscope-intl.aliyuncs.com/compatible-mode/v1'`.
+- Sử dụng `options.key` khi được truyền vào; nếu bỏ trống sẽ dùng hàm giải quyết lười an toàn với SSR để đọc và cắt khoảng trắng `process.env.DASHSCOPE_API_KEY` (dự phòng bằng `process.env.QWEN_API_KEY`), ném lỗi rõ ràng khi thiếu khóa và ngăn hoàn toàn việc dùng nhầm `OPENAI_API_KEY`.
+- Trả về `AiProviderFactory` chuyển tiếp mọi `modelId` tới `provider.chat(modelId)` (Chat Completions API).
+
+**Tham số:**
+- `options?: AiConfigOptions` — Tùy chọn cấu hình client:
+  - `key?: string` — Khóa API Qwen (DashScope) (mặc định dùng `DASHSCOPE_API_KEY`, sau đó `QWEN_API_KEY` khi bỏ trống; ném lỗi nếu không có khóa nào được thiết lập).
+  - `baseURL?: string` — URL gốc API tương thích DashScope/Qwen tùy chỉnh (mặc định `'https://dashscope-intl.aliyuncs.com/compatible-mode/v1'`).
+  - `headers?: Record<string, string>` — Các tiêu đề HTTP tùy chỉnh.
+
+**Trả về:** `Promise<AiProviderFactory>` — Promise trả về factory nhà cung cấp Qwen đã khởi tạo.
+
+## Ví dụ
+
+```typescript
+import { aiProviderQwen } from '@dxtmisha/ai'
+
+// Truyền khóa tường minh với URL gốc DashScope quốc tế mặc định
+const factory = await aiProviderQwen({
+  key: process.env.DASHSCOPE_API_KEY
+})
+
+const plusModel = factory('qwen-plus')
+const maxModel = factory('qwen-max')
+
+// Hoặc tự động đọc DASHSCOPE_API_KEY / QWEN_API_KEY từ biến môi trường
+const envFactory = await aiProviderQwen()
+
+// Ghi đè bằng endpoint DashScope cho Trung Quốc đại lục
+const cnFactory = await aiProviderQwen({
+  baseURL: 'https://dashscope.aliyuncs.com/compatible-mode/v1'
+})
+```

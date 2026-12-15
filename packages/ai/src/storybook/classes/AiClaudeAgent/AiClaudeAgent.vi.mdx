@@ -1,0 +1,82 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiClaudeAgent - Bộ điều phối nhà cung cấp Claude Agent SDK'/>
+
+# Lớp AiClaudeAgent
+
+Lớp `AiClaudeAgent` tích hợp `@anthropic-ai/claude-agent-sdk` theo chuẩn `LanguageModel` của Vercel AI SDK v4. Lớp tải lười phụ thuộc tùy chọn của SDK và hỗ trợ cả `doGenerate()` lẫn `doStream()` thông qua bộ lặp bất đồng bộ `query()`.
+
+## Các tính năng chính
+
+- **Tải lười SDK tùy chọn** — nạp động `@anthropic-ai/claude-agent-sdk` ở lần gọi đầu tiên, khử trùng lặp lời gọi đồng thời, xác thực hàm `query` và định tuyến lỗi qua `ErrorCenter`.
+- **Gộp tùy chọn không ghi đè & `env` an toàn** — gộp `config.options.providerOptions.claudeAgent` với tùy chọn theo từng lần gọi (bỏ qua giá trị `undefined`), lọc an toàn bản đồ `env` (chặn `__proto__`, `constructor`, `prototype`) và chỉ chuyển `apiKey` vào `env.ANTHROPIC_API_KEY`.
+- **Hủy luồng & vòng đời `AbortController` an toàn** — liên kết `abortSignal` và `abortController` tùy chỉnh vào một `AbortController` duy nhất truyền cho `query()`, lập tức hủy phiên agent và đánh dấu đóng `AiStreamWriter` khi `ReadableStream.cancel()` được gọi.
+- **Xử lý lỗi & thống kê token đồng nhất** — chuẩn hóa token bộ nhớ đệm Anthropic qua `AiClaudeCliParser` và báo lỗi thông điệp `result` thất bại qua `ErrorCenter` ở cả chế độ tạo văn bản và phát luồng.
+- **Chuyển tiếp trực tiếp URL HTTP(S)** — khai báo `supportedUrls` (`/^https?:\/\//i`) để tuần tự hóa URL trực tiếp qua `AiCliPrompt`.
+
+## Hàm khởi tạo
+
+```typescript
+new AiClaudeAgent(config?: AiConfigOptions)
+```
+
+**Tham số:**
+- `config?: AiConfigOptions` — cấu hình cơ sở tùy chọn của client (bao gồm `key` và `options.providerOptions.claudeAgent`).
+
+## Các phương thức
+
+### Truy cập trình quản lý
+- `getParser(): AiClaudeCliParser` — Khởi tạo lười và trả về thực thể `AiClaudeCliParser` dùng để chuẩn hóa kết quả và thống kê token.
+- `getPrompt(): AiCliPrompt` — Khởi tạo lười và trả về bộ tuần tự hóa prompt `AiCliPrompt`.
+
+### Tạo nhà cung cấp & mô hình
+
+#### `createFactory`
+Nạp lười `@anthropic-ai/claude-agent-sdk` và trả về hàm nhà máy `AiProviderFactory` (`(modelId: string) => AiCliLanguageModel`).
+
+**Trả về:** `Promise<AiProviderFactory>` — hàm nhà máy tương thích với `AiProviders`.
+
+```typescript
+const agent = new AiClaudeAgent({
+  key: process.env.ANTHROPIC_API_KEY,
+  options: {
+    providerOptions: {
+      claudeAgent: { cwd: '/workspace/app', permissionMode: 'acceptEdits' }
+    }
+  }
+})
+
+const factory = await agent.createFactory()
+const model = factory('claude-sonnet-4-5')
+```
+
+#### `createModel`
+Tạo đối tượng `LanguageModel` tương thích Vercel AI SDK v4 gắn với mã định danh mô hình được chỉ định.
+
+**Tham số:**
+- `modelId?: string | null` — mã định danh mô hình mục tiêu (tùy chọn; quay về `'default'` khi bỏ trống, `null`, rỗng hoặc chỉ chứa khoảng trắng).
+
+**Trả về:** `AiCliLanguageModel` — thực thể `LanguageModel` phiên bản v4 hỗ trợ `doGenerate()` và `doStream()`.
+
+```typescript
+import { Ai, AiProviders, aiProviderClaudeAgent } from '@dxtmisha/ai'
+
+AiProviders.add('claude-agent', aiProviderClaudeAgent)
+
+const ai = new Ai({
+  provider: 'claude-agent',
+  key: process.env.ANTHROPIC_API_KEY,
+  model: 'claude-sonnet-4-5',
+  options: {
+    providerOptions: {
+      claudeAgent: {
+        cwd: process.cwd(),
+        permissionMode: 'default',
+        maxTurns: 5
+      }
+    }
+  }
+})
+
+const reply = await ai.generate('Kiểm tra cấu trúc kho mã.', false)
+```

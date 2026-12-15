@@ -4,14 +4,14 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс AiCliGenerate
 
-Класс `AiCliGenerate` выполняет непотоковые запросы генерации через CLI (`--output-format json`), декодирует многобайтовый UTF-8 в буферах `stdout`/`stderr`, проверяет состояние отмены и делегирует парсинг ответа реализации `AiCliParser`.
+Класс `AiCliGenerate` выполняет непотоковые запросы генерации через CLI (`--output-format json`), потоково декодирует многобайтовый UTF-8 в буферах `stdout`/`stderr`, контролирует жизненный цикл отмены и таймаутов и делегирует финальный парсинг ответа реализации `AiCliParser`.
 
 ## Ключевые особенности
 
-- **Потоковое декодирование UTF-8** — использует `TextDecoder('utf-8')` с `{ stream: true }` и финальным сбросом при `close`, предотвращая повреждение многобайтовых символов (кириллицы, вьетнамской диакритики, CJK, эмодзи) на границах чанков.
-- **Защита от отмены до запуска** — проверяет `abortSignal` до и после `processManager.ensureSpawn()`, исключая запуск процесса для уже отменённого запроса.
-- **Идемпотентное завершение** — после завершения по `close`, `error`, `abort` или `timeout` освобождает ресурсы и игнорирует поздние события `stdout`, `stderr` и `error`.
-- **Централизованная маршрутизация ошибок** — передаёт события `aborted` и `processError` в `ErrorCenter` под группой `descriptor.providerId`.
+- **Потоковое декодирование UTF-8** — использует `TextDecoder('utf-8')` с `{ stream: true }` для чанков `Buffer`, `Uint8Array` и `string` с финальным сбросом при `close`, предотвращая повреждение многобайтовых символов (кириллицы, вьетнамской диакритики, CJK, эмодзи) на границах фрагментов.
+- **Защита от отмены до запуска** — проверяет `abortSignal` до и после `processManager.ensureSpawn()`, исключая запуск дочернего процесса для уже отменённого запроса.
+- **Идемпотентное завершение и изоляция вызовов** — создаёт изолированное состояние `AiCliGenerateState` на каждый вызов, освобождает обработчики отмены/таймаута при завершении (`close`, `error`, `abort`, `timeout`), подавляет поздние события и защищает от необработанных событий `'error'` при синхронном завершении запуска.
+- **Делегированная телеметрия ошибок** — маршрутизирует ошибки `aborted`, `timeout`, `processError` и `exit` через `AiCliProcess`, а ошибки статуса — через `AiCliParser` в `ErrorCenter`.
 
 ## Конструктор
 
@@ -36,8 +36,8 @@ new AiCliGenerate(
 Выполняет непотоковую генерацию через CLI `--output-format json` и возвращает стандартизированный `AiCliGenerateResult` формата Vercel AI SDK v4.
 
 **Параметры:**
-- `resolvedModelId: string` — итоговый идентификатор модели для флага `--model`.
-- `displayModelId: string` — идентификатор модели для метаданных ответа (`'default'` по умолчанию).
+- `resolvedModelId: string` — итоговый идентификатор модели для флага `--model` (пустая строка использует модель CLI по умолчанию).
+- `displayModelId: string` — идентификатор модели для метаданных ответа (например, `'default'` при вызове через `AiCli.createModel()`).
 - `callOptions: AiCliCallOptions` — опции вызова Vercel AI SDK v4 (`prompt`, `abortSignal` и др.).
 
 **Возвращает:** `Promise<AiCliGenerateResult>` — распарсенный результат генерации.
@@ -64,3 +64,16 @@ const result = await generator.execute('gemini-4-hydrogen', 'gemini-4-hydrogen',
   prompt: [{ role: 'user', content: [{ type: 'text', text: 'Объясни асинхронные итераторы' }] }]
 })
 ```
+
+## Типы
+
+### AiCliGenerateState
+- `displayModelId: string` — идентификатор модели для метаданных ответа.
+- `stdoutText: string` — собранный вывод `stdout`.
+- `stderrText: string` — собранный вывод `stderr`.
+- `settled: boolean` — признак того, что промис генерации уже завершён.
+- `resolve: (value: AiCliGenerateResult) => void` — колбэк успешного завершения промиса.
+- `reject: (reason: Error) => void` — колбэк отклонения промиса.
+- `stdoutDecoder?: TextDecoder` — потоковый UTF-8 декодер для чанков `stdout`.
+- `stderrDecoder?: TextDecoder` — потоковый UTF-8 декодер для чанков `stderr`.
+- `cleanup?: () => void` — функция очистки обработчиков отмены и таймеров таймаута.

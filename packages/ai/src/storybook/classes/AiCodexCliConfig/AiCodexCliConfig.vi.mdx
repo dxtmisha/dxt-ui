@@ -1,0 +1,69 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiCodexCliConfig - Trình quản lý cấu hình OpenAI Codex CLI'/>
+
+# Lớp AiCodexCliConfig
+
+Lớp `AiCodexCliConfig` kế thừa `AiCliConfig` để quản lý các thiết lập thực thi cho tiến trình con OpenAI Codex CLI (`codex`) gồm `command`, `cwd`, `args`, `env` và `timeoutMs` trích xuất từ `providerOptions.codexCli`, đồng thời tạo mảng đối số `codex exec --json` với dấu phân cách kết thúc tùy chọn `--` trước prompt vị trí.
+
+## Các tính năng chính
+
+- **Gắn sẵn bộ mô tả Codex CLI** — sử dụng `AI_CODEX_CLI_DESCRIPTOR` (`providerId: 'codex-cli'`, `optionsKey: 'codexCli'`, `defaultCommand: 'codex'`).
+- **Tạo đối số `codex exec --json`** — ghi đè `toArgs()` để phát `['exec', '--json', ...]` cho cả `'json'` lẫn `'stream-json'`, chèn `--` trước `promptText` (không lặp lại nếu `args` đã có `--`) giúp prompt bắt đầu bằng `-` hoặc `--` không bị hiểu nhầm thành cờ CLI.
+- **Chuẩn hóa an toàn & bất biến phòng vệ** — kế thừa chuẩn hóa `command`/`cwd`, lọc `args`, gộp `env` an toàn prototype, kiểm tra `timeoutMs` và trả về bản sao nông từ `getArgs()`, `getDescriptor()`, `getEnv()`.
+- **Mảng đối số chống chèn lệnh** — `toArgs()` tạo mảng `string[]` tường minh không qua shell.
+
+## Hàm khởi tạo
+
+```typescript
+new AiCodexCliConfig(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Tham số:**
+- `providerOptions?: AiCallOptions['providerOptions']` — tùy chọn nhà cung cấp Vercel AI SDK chứa khối cấu hình `codexCli`.
+
+## Các phương thức
+
+### Đọc cấu hình
+- `getArgs(): string[] | undefined` — Trả về bản sao nông của các đối số CLI bổ sung nếu có.
+- `getCommand(): string` — Trả về lệnh hoặc đường dẫn thực thi `codex` (mặc định `'codex'`).
+- `getCwd(): string | undefined` — Trả về thư mục làm việc đã chuẩn hóa của tiến trình CLI nếu đã đặt.
+- `getDescriptor(): AiCliDescriptor` — Trả về bản sao nông của `AI_CODEX_CLI_DESCRIPTOR`.
+- `getEnv(): NodeJS.ProcessEnv | undefined` — Trả về bản sao nông của biến môi trường tiến trình con nếu đã cấu hình.
+- `getTimeoutMs(): number | undefined` — Trả về thời gian chờ thực thi dương hữu hạn (mili giây) nếu đã đặt.
+
+### Cập nhật cấu hình
+- `set(providerOptions?: AiCallOptions['providerOptions']): this` — Trích xuất và áp dụng cấu hình từ `providerOptions.codexCli`.
+- `setArgs(args?: unknown): this` — Đặt danh sách đối số CLI bổ sung (lọc bỏ phần tử không phải chuỗi) hoặc xóa.
+- `setCommand(command?: unknown): this` — Đặt lệnh thực thi CLI (quay về `'codex'` nếu rỗng hoặc không hợp lệ).
+- `setCwd(cwd?: unknown): this` — Đặt đường dẫn thư mục làm việc (cắt khoảng trắng và xóa nếu rỗng).
+- `setEnv(env?: unknown): this` — Gộp các biến môi trường chuỗi an toàn với `process.env` hoặc xóa.
+- `setTimeoutMs(timeoutMs?: unknown): this` — Đặt thời gian chờ thực thi dương hữu hạn (ms) hoặc xóa giá trị không hợp lệ.
+- `reset(): this` — Đặt lại toàn bộ thuộc tính cấu hình CLI về mặc định.
+
+### Tạo mảng đối số
+
+#### `toArgs`
+Tạo mảng đối số dòng lệnh đầy đủ để gọi `codex exec --json`.
+
+**Tham số:**
+- `_outputFormat: AiCliOutputFormat` — định dạng đầu ra CLI (`'json'` hoặc `'stream-json'`; Codex dùng `--json` cho cả hai).
+- `modelId: string` — mã định danh mô hình mục tiêu (bỏ qua `--model` khi rỗng).
+- `promptText: string` — chuỗi prompt đã tuần tự hóa truyền làm đối số vị trí sau `--`.
+
+**Trả về:** `string[]` — mảng đối số CLI theo đúng thứ tự.
+
+```typescript
+import { AiCodexCliConfig } from '@dxtmisha/ai'
+
+const config = new AiCodexCliConfig({
+  codexCli: {
+    cwd: '/workspace/app',
+    args: ['--sandbox', 'read-only'],
+    timeoutMs: 30000
+  }
+})
+
+const argv = config.toArgs('json', 'gpt-5-codex', '- Sửa lỗi lint')
+// ['exec', '--json', '--model', 'gpt-5-codex', '--sandbox', 'read-only', '--', '- Sửa lỗi lint']
+```

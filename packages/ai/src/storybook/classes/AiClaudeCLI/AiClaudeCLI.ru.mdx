@@ -1,0 +1,76 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiClaudeCLI - Оркестратор провайдера Claude Code CLI'/>
+
+# Класс AiClaudeCLI
+
+Класс `AiClaudeCLI` наследует `AiCli<AiClaudeCliConfig, AiClaudeCliParser>` и интегрирует Claude Code CLI (`claude`) как нативную модель `LanguageModel` стандарта Vercel AI SDK v4. Он лениво объединяет `AiClaudeCliConfig`, `AiClaudeCliParser`, `AiCliPrompt`, `AiCliProcess`, `AiCliGenerate` и `AiCliStream`.
+
+## Ключевые особенности
+
+- **Ленивая композиция подменеджеров** — наследует ленивую архитектуру `AiCli`, создавая сериализатор prompt, менеджер процессов, парсер, непотоковый и потоковый исполнители только при первом обращении.
+- **Совместимость с Vercel AI SDK v4** — создаёт объекты `AiCliLanguageModel` (`specificationVersion: 'v4'`) и фабрики `AiProviderFactory` для работы с `Ai`, `AiProviders`, `generateText()` и `streamText()`.
+- **Потоковый NDJSON-вывод и метрики кэша токенов** — использует `AiClaudeCliConfig` (`--verbose --include-partial-messages`) и `AiClaudeCliParser` для разбора вложенных `stream_event` текстовых дельт и подсчёта метрик кэширования prompt Anthropic.
+- **Прямая передача HTTP(S) ссылок** — задаёт `supportedUrls` (`/^https?:\/\//i`), благодаря чему URL-вложения файлов и изображений передаются напрямую в prompt CLI без предварительного скачивания по сети внутри SDK.
+- **Поддержка модели CLI по умолчанию** — при вызове без `modelId` (или с `null`, пустой либо пробельной строкой) автоматически использует модель `claude`, настроенную по умолчанию (`modelId: 'default'`).
+
+## Конструктор
+
+```typescript
+new AiClaudeCLI(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Параметры:**
+- `providerOptions?: AiCallOptions['providerOptions']` — опциональные параметры провайдера с секцией `claudeCli` (`command`, `cwd`, `args`, `env`, `timeoutMs`).
+
+## Методы
+
+### Доступ к менеджерам
+- `getConfig(): AiClaudeCliConfig` — Возвращает менеджер конфигурации `AiClaudeCliConfig`.
+- `getGenerator(): AiCliGenerate` — Лениво инициализирует и возвращает непотоковый исполнитель `AiCliGenerate`.
+- `getParser(): AiClaudeCliParser` — Лениво инициализирует и возвращает парсер вывода `AiClaudeCliParser`.
+- `getProcessManager(): AiCliProcess` — Лениво инициализирует и возвращает менеджер процессов `AiCliProcess`.
+- `getPrompt(): AiCliPrompt` — Лениво инициализирует и возвращает сериализатор `AiCliPrompt`.
+- `getStreamer(): AiCliStream` — Лениво инициализирует и возвращает потоковый исполнитель `AiCliStream`.
+
+### Создание провайдера и модели
+
+#### `createFactory`
+Проверяет доступность `node:child_process` и возвращает вызываемую фабрику `AiProviderFactory` (`(modelId: string) => AiCliLanguageModel`).
+
+**Возвращает:** `Promise<AiProviderFactory>` — функция-фабрика провайдера для `AiProviders`.
+
+```typescript
+const cli = new AiClaudeCLI({ claudeCli: { cwd: '/workspace/app' } })
+const factory = await cli.createFactory()
+const model = factory('claude-sonnet-4-5')
+```
+
+#### `createModel`
+Создаёт объект `LanguageModel` стандарта Vercel AI SDK v4 для указанного идентификатора модели (`doGenerate` и `doStream` автоматически инициализируют `node:child_process`).
+
+**Параметры:**
+- `modelId?: string | null` — опциональный идентификатор модели CLI (при отсутствии, `null`, пустой или пробельной строке используется `'default'`).
+
+**Возвращает:** `AiCliLanguageModel` — экземпляр `LanguageModel` версии v4.
+
+```typescript
+import { Ai, AiProviders, aiProviderClaudeCli } from '@dxtmisha/ai'
+
+AiProviders.add('claude-cli', aiProviderClaudeCli)
+
+const ai = new Ai({
+  provider: 'claude-cli',
+  model: 'claude-sonnet-4-5',
+  options: {
+    providerOptions: {
+      claudeCli: { cwd: process.cwd(), timeoutMs: 60000 }
+    }
+  }
+})
+
+const reply = await ai.generate('Опиши структуру репозитория.', false)
+```
+
+### Защищённый хук расширения
+- `protected createParser(): AiClaudeCliParser` — Создаёт и возвращает новый экземпляр `AiClaudeCliParser` при первом вызове `getParser()`.

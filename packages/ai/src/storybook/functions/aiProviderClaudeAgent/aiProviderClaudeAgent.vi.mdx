@@ -1,0 +1,54 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/aiProviderClaudeAgent - Factory nhà cung cấp Claude Agent SDK'/>
+
+# `aiProviderClaudeAgent`
+
+Hàm bọc khởi tạo lười cho nhà cung cấp **Claude Agent SDK** (`@anthropic-ai/claude-agent-sdk`). Khởi tạo `AiClaudeAgent` với `AiConfigOptions` và trả về factory nhà cung cấp chuẩn **Vercel AI SDK v4** (`AiProviderFactory`).
+
+## Cách thức hoạt động
+
+- Tạo một thực thể `AiClaudeAgent(options)` độc lập cho mỗi lần gọi và ủy quyền cho `createFactory()`, đảm bảo không chia sẻ trạng thái có thể thay đổi giữa các lời gọi hoặc các yêu cầu SSR.
+- Nạp lười `@anthropic-ai/claude-agent-sdk` bằng `import()` động, giữ gói này như một peer dependency tùy chọn cho đến khi thực sự được gọi.
+- Xác thực hàm `query` được xuất ra (định tuyến lỗi thiếu hoặc sai định dạng qua `ErrorCenter`) và trả về `AiProviderFactory` có thể gọi được, hỗ trợ cả `doGenerate()` lẫn `doStream()`.
+- Chuyển `options.key` (hoặc `options.providerOptions.claudeAgent.apiKey`) vào `env.ANTHROPIC_API_KEY`, gộp không ghi đè `providerOptions.claudeAgent` với tùy chọn theo từng lần gọi và lọc bỏ các khóa gây ô nhiễm prototype trong bản đồ `env` tùy chỉnh.
+
+**Tham số:**
+- `options?: AiConfigOptions` — Tùy chọn cấu hình client:
+  - `key?: string` — Khóa API Anthropic tùy chọn được chuyển vào `env.ANTHROPIC_API_KEY` (mặc định dùng `process.env.ANTHROPIC_API_KEY` nếu bỏ trống).
+  - `options?: AiCallOptions` — Cài đặt cuộc gọi tùy chọn, bao gồm `providerOptions.claudeAgent` (`cwd`, `env`, `permissionMode`, `allowDangerouslySkipPermissions`, `maxTurns`, `allowedTools`, `disallowedTools`, v.v.).
+
+**Trả về:** `Promise<AiProviderFactory>` — Promise trả về factory nhà cung cấp Claude Agent SDK đã khởi tạo (`(modelId: string) => LanguageModel`).
+
+## Ví dụ
+
+```typescript
+import { Ai, AiProviders, aiProviderClaudeAgent } from '@dxtmisha/ai'
+
+// Sử dụng factory trực tiếp
+const factory = await aiProviderClaudeAgent({
+  key: process.env.ANTHROPIC_API_KEY,
+  options: {
+    providerOptions: {
+      claudeAgent: {
+        cwd: process.cwd(),
+        permissionMode: 'acceptEdits',
+        maxTurns: 5
+      }
+    }
+  }
+})
+
+const model = factory('claude-sonnet-4-5')
+
+// Đăng ký làm nhà cung cấp nạp lười trong AiProviders
+AiProviders.add('claude-agent', aiProviderClaudeAgent)
+
+const ai = new Ai({
+  provider: 'claude-agent',
+  key: process.env.ANTHROPIC_API_KEY,
+  model: 'claude-sonnet-4-5'
+})
+
+const reply = await ai.generate('Kiểm tra cấu trúc kho mã.')
+```

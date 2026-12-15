@@ -8,18 +8,19 @@ The `AiAntigravityCliParser` class extends `AiCliParser` to parse JSON result en
 
 ## Key Features
 
-- **Envelope vs User JSON Discrimination** — distinguishes genuine CLI result envelopes (`response`, `status`, `conversation_id`, `usage`) from plain text, JSON arrays, or arbitrary user-generated JSON objects without losing content.
+- **Envelope vs User JSON Discrimination** — validates own properties and value types (`response`, `status`, `conversation_id`, `usage`) to distinguish genuine CLI result envelopes from plain text, JSON arrays, or arbitrary user-generated JSON objects without losing content.
 - **Normalized NDJSON Stream Mapping** — `parseStreamLine()` converts `init` (with non-empty `conversation_id`), `step_update` (`agent_response`), and `result` events into `AiCliStreamAction` records, returning `undefined` for plain-text lines.
 - **Token Usage Normalization** — `toUsage()` converts CLI `input_tokens`, `output_tokens`, `thinking_tokens`, and `cache_read_tokens` into `AiCliUsage` (with clamped `text` vs `reasoning` breakdown).
 - **Centralized Error Routing** — reports non-`SUCCESS` empty CLI statuses to `ErrorCenter` (`group: 'antigravity-cli'`, `code: 'status'`).
 
 ## Methods
 
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Builds a normalized `AiCliGenerateResult` object (inherited from `AiCliParser`).
 - `parseStreamEvent(rawLine: string): AiAntigravityCliStreamEvent | undefined` — Parses a single NDJSON line when it contains a string `event` field, returning `undefined` for plain text or non-event JSON.
 - `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Maps a single trimmed NDJSON line into a normalized `AiCliStreamAction`, or `undefined` for plain text fallback.
 - `toEmptyUsage(): AiCliUsage` — Returns an empty normalized Vercel AI SDK v4 token usage object (inherited from `AiCliParser`).
 - `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Parses raw `stdout` into `AiCliGenerateResult`, falling back to plain text when `stdout` is not a CLI result envelope.
-- `toUsage(usage?: AiAntigravityCliUsage): AiCliUsage` — Converts raw CLI token counters into normalized Vercel AI SDK v4 `inputTokens` and `outputTokens` metrics.
+- `toUsage(usage?: Readonly<AiAntigravityCliUsage> | null): AiCliUsage` — Converts raw CLI token counters into normalized Vercel AI SDK v4 `inputTokens` and `outputTokens` metrics.
 
 ## Usage Example
 
@@ -44,8 +45,21 @@ const action = parser.parseStreamLine('{"event":"init","conversation_id":"conv-1
 
 ## Types
 
+### AiAntigravityCliUsage
+- `input_tokens?: number` — Input tokens count.
+- `output_tokens?: number` — Output tokens count.
+- `thinking_tokens?: number` — Reasoning/thinking tokens count.
+- `cache_read_tokens?: number` — Cache read tokens count.
+- `total_tokens?: number` — Total tokens count.
+
 ### AiAntigravityCliResultPayload
 - `conversation_id?: string` — Session conversation identifier.
 - `status?: string` — CLI execution status (e.g. `'SUCCESS'`).
 - `response?: string` — Generated response text.
 - `usage?: AiAntigravityCliUsage` — Raw CLI token usage metrics.
+
+### AiAntigravityCliStreamEvent
+- `event?: string` — Event kind (`'init'`, `'step_update'`, `'result'`).
+- `conversation_id?: string` — Session conversation identifier.
+- `step_update?: { step_type?: string; text_delta?: string }` — Incremental step update payload.
+- `result?: AiAntigravityCliResultPayload` — Terminal result payload.

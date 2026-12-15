@@ -1,0 +1,106 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiStreamJsonCliParser - Trình phân tích Stream-JSON CLI trừu tượng'/>
+
+# Lớp AiStreamJsonCliParser
+
+Lớp `AiStreamJsonCliParser` là **trình phân tích cơ sở trừu tượng** kế thừa từ `AiCliParser` dành cho các CLI tương thích Claude phát đầu ra `--output-format json` và `--output-format stream-json` (như `AiClaudeCliParser`, `AiCursorCliParser` và `AiQwenCliParser`).
+
+## Các tính năng chính
+
+- **Phân tích giao thức tương thích Claude thống nhất** — chuẩn hóa siêu dữ liệu phiên `system/init`, mảnh văn bản `stream_event` kiểu Anthropic và gói kết quả cuối `result` sang cấu trúc Vercel AI SDK v4.
+- **Chuyên biệt hóa lớp con bằng generic** — tham số hóa bằng `<TEvent, TPayload, TUsage>` (tương thích `type?: string` tùy chọn) giúp các trình phân tích nhà cung cấp giữ nguyên kiểu sự kiện, tải trọng và thống kê token chính xác.
+- **Các hook mở rộng linh hoạt** — cung cấp `parseExtraStreamEvent()` cho sự kiện luồng riêng của nhà cung cấp (ví dụ tin nhắn `assistant` của Cursor) và `resolveResultEnvelope()` cho cấu trúc JSON tùy chỉnh (ví dụ mảng sự kiện của Qwen).
+- **Chuẩn hóa gói kết quả và token an toàn** — kiểm tra thuộc tính riêng qua `hasKey`, bảo toàn văn bản thuần và JSON người dùng không phải gói kết quả, chuẩn hóa chuỗi `subtype` rỗng và tính tổng token đầu vào (không cache, đọc cache, ghi cache) đồng thời giữ nguyên giá trị `0`.
+- **Xử lý lỗi trạng thái tập trung** — định dạng thông báo lỗi qua `toResultErrorMessage()` và định tuyến lỗi thực thi JSON qua `ErrorCenter`, đồng thời giữ lại phản hồi từng phần không rỗng khi `is_error: false`.
+
+## Hàm khởi tạo
+
+Kế thừa từ `AiCliParser`:
+
+```typescript
+new ConcreteStreamJsonCliParser(descriptor: AiCliDescriptor)
+```
+
+**Tham số:**
+- `descriptor: AiCliDescriptor` — bộ mô tả siêu dữ liệu nhà cung cấp CLI dùng cho thông báo lỗi và nhóm `ErrorCenter`.
+
+## Các phương thức
+
+### Phương thức công khai
+
+- `parseStreamEvent(rawLine: string): TEvent | undefined` — Phân tích một dòng NDJSON từ `--output-format stream-json`, trả về `undefined` cho văn bản thuần hoặc đối tượng thiếu trường phân biệt chuỗi riêng `type`.
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Chuyển đổi một dòng NDJSON thành `AiCliStreamAction` chuẩn hóa (`metadata`, `text-delta`, `result` hoặc `ignore`), hoặc trả về `undefined` để xử lý như văn bản thuần.
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Phân tích `stdout` thô từ `--output-format json` thành `LanguageModelV4GenerateResult`, dự phòng về văn bản thuần nếu không tìm thấy gói kết quả hợp lệ.
+- `toUsage(usage?: Readonly<TUsage> | null): AiCliUsage` — Chuyển đổi bộ đếm token CLI tương thích Claude sang `AiCliUsage` chuẩn Vercel AI SDK v4, giữ nguyên `0` và loại bỏ giá trị không hữu hạn.
+
+### Phương thức bảo vệ
+
+- `isResultEnvelope(value: unknown): value is TPayload` — Kiểm tra giá trị JSON đã phân tích có phải đối tượng không phải mảng sở hữu `type === 'result'` và ít nhất một khóa gói kết quả riêng (`result`, `subtype`, `is_error`, `session_id` hoặc `usage`).
+- `parseExtraStreamEvent(_event: TEvent): AiCliStreamAction | undefined` — Hook tùy chọn cho phép lớp con xử lý các loại sự kiện luồng riêng của nhà cung cấp trước nhánh `result` và `ignore` mặc định.
+- `resolveResultEnvelope(value: unknown): TPayload | undefined` — Trích xuất gói kết quả từ JSON `stdout` đã phân tích; có thể ghi đè khi CLI bọc kết quả trong một mảng.
+- `toJsonGenerateResult(payload: TPayload, displayModelId: string): AiCliGenerateResult` — Chuyển đổi gói kết quả JSON hợp lệ thành `AiCliGenerateResult`, báo cáo lỗi kết thúc qua `ErrorCenter` trước khi ném ngoại lệ.
+- `toResultErrorMessage(isError: boolean, subtype?: string, responseText?: string): string | undefined` — Tạo thông báo lỗi khi `is_error` là `true` hoặc trạng thái khác `'success'` có văn bản rỗng, ngược lại trả về `undefined`.
+
+## Kế thừa AiStreamJsonCliParser
+
+```typescript
+import {
+  AiStreamJsonCliParser,
+  type AiCliDescriptor,
+  type AiCliStreamAction,
+  type AiStreamJsonCliResultPayload,
+  type AiStreamJsonCliStreamEvent,
+  type AiStreamJsonCliUsage
+} from '@dxtmisha/ai'
+
+const CUSTOM_DESCRIPTOR: AiCliDescriptor = {
+  providerId: 'custom-stream-cli',
+  displayName: 'Custom Stream CLI',
+  optionsKey: 'customStreamCli',
+  defaultCommand: 'custom-cli'
+}
+
+type CustomStreamEvent = AiStreamJsonCliStreamEvent & {
+  text?: string
+}
+
+class CustomStreamJsonCliParser extends AiStreamJsonCliParser<
+  CustomStreamEvent,
+  AiStreamJsonCliResultPayload,
+  AiStreamJsonCliUsage
+> {
+  constructor() {
+    super(CUSTOM_DESCRIPTOR)
+  }
+
+  protected override parseExtraStreamEvent(event: CustomStreamEvent): AiCliStreamAction | undefined {
+    if (event.type === 'assistant' && typeof event.text === 'string' && event.text.length > 0) {
+      return { type: 'text-delta', delta: event.text }
+    }
+
+    return undefined
+  }
+}
+```
+
+## Các kiểu dữ liệu
+
+### AiStreamJsonCliUsage
+- `input_tokens?: number` — số lượng token đầu vào không cache.
+- `cache_read_input_tokens?: number` — số lượng token đầu vào đọc từ cache.
+- `cache_creation_input_tokens?: number` — số lượng token đầu vào ghi vào cache.
+- `output_tokens?: number` — số lượng token đầu ra.
+
+### AiStreamJsonCliResultPayload
+- `type?: string` — loại sự kiện (`'result'`).
+- `subtype?: string` — loại phụ kết quả (ví dụ `'success'`, `'error_max_turns'`).
+- `is_error?: boolean` — cờ báo lỗi từ CLI.
+- `result?: string` — văn bản phản hồi cuối cùng hoặc chi tiết lỗi.
+- `session_id?: string` — mã định danh phiên.
+- `usage?: AiStreamJsonCliUsage` — thống kê sử dụng token.
+
+### AiStreamJsonCliStreamEvent
+Kế thừa `AiStreamJsonCliResultPayload` và bổ sung:
+- `type?: string` — trường phân biệt loại sự kiện luồng.
+- `event?: { type?: string; delta?: { type?: string; text?: string } }` — sự kiện mảnh luồng lồng nhau kiểu Anthropic.

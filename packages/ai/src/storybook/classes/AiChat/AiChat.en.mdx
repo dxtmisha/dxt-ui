@@ -4,7 +4,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # AiChat Class
 
-The `AiChat` class is the **Stateful Multi-Turn AI Chat Client** in `@dxtmisha/ai`. Extending `AiBase` with `AiMessages` conversation history management, it delivers transactional turn commits, schema-validated structured outputs, multi-step and client-side tool-calling history preservation, message editing and branching, regeneration, four concurrency policies (`'reject'`, `'abort-previous'`, `'queue'`, `'allow'`), headless UI lifecycle callbacks, partial-on-abort persistence, request cancellation (`abort()`), and lossless JSON session serialization (`toJSON()` / `fromJSON()`).
+The `AiChat` class is the **Stateful Multi-Turn AI Chat Client** in `@dxtmisha/ai`. Extending `AiBase` with `AiMessages` conversation history management and `AiChatLifecycle` status/concurrency/abort coordination, it delivers transactional turn commits, schema-validated structured outputs, multi-step and client-side tool-calling history preservation, message editing and branching, regeneration, four concurrency policies (`'reject'`, `'abort-previous'`, `'queue'`, `'allow'`), headless UI lifecycle callbacks, partial-on-abort persistence, request cancellation (`abort()`), and lossless JSON session serialization (`toJSON()` / `fromJSON()`).
 
 ## Key Features
 
@@ -34,6 +34,7 @@ new AiChat(config?: AiChatConfigOptions)
 - `getFiles(): AiFiles` — Lazily creates and returns the `AiFiles` file attachments manager.
 - `getImages(): AiImages` — Lazily creates and returns the `AiImages` image attachments manager.
 - `getLastResult(): AiGenerateResult<unknown> | undefined` — Returns a defensive copy of the most recent generation or stream result.
+- `getLifecycle(): AiChatLifecycle` — Returns the `AiChatLifecycle` manager controlling status, concurrency slots, and active abort controllers.
 - `getLogger(): AiLogger` — Lazily creates and returns the `AiLogger` diagnostic logger.
 - `getMessages(): AiMessages` — Lazily creates and returns the `AiMessages` conversation history manager.
 - `getModel(): AiModel` — Lazily creates and returns the `AiModel` language model manager.

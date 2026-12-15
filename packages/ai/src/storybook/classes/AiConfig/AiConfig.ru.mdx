@@ -9,7 +9,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Ключевые особенности
 
 - **Изоляция снимков конфигурации** — клонирует входящие и возвращаемые объекты (`headers`, `compress`, `options`, включая вложенные `stopSequences` и верхний уровень `providerOptions`), исключая скрытые внешние мутации внутреннего состояния.
-- **Гранулярная инвалидация** — вызывает `onInvalidate(true)` при изменении параметров подключения (`provider`, `key`, `baseURL`, `headers`, `id`, `options`, `set`) и `onInvalidate(false)` при лёгких обновлениях (`model`, `compress`, `maxRetries`, `timeoutMs`, `shouldRetry`, `logger`).
+- **Гранулярная инвалидация** — вызывает `onInvalidate(true)` при изменении параметров подключения (`provider`, `key`, `baseURL`, `headers`, `id`, `options`, `set`) и `onInvalidate(false)` при лёгких обновлениях (`model`, `compress`, `maxRetries`, `timeoutMs`, `logger`).
 - **Безопасные значения по умолчанию и логирование** — нормализует `maxRetries` и `timeoutMs` при отрицательных, дробных значениях, `NaN` и `Infinity`, а также безопасно форматирует строку `getDetails()` без утечки `key` и `headers`.
 - **Цепочка вызовов и сброс полей** — все сеттеры возвращают `this`, а опциональные параметры подключения можно сбросить вызовом сеттера без аргументов.
 
@@ -45,7 +45,6 @@ new AiConfig(
 - `getModel(): string | undefined` — Возвращает настроенный идентификатор модели, если он задан.
 - `getOptions(): AiCallOptions` — Возвращает поверхностную копию дополнительных опций генерации и провайдера Vercel AI SDK.
 - `getProvider(): string | undefined` — Возвращает имя провайдера, зарегистрированного в `AiProviders`, если оно задано.
-- `getShouldRetry(): AiShouldRetry | undefined` — Возвращает настроенный пользовательский предикат повторных попыток, если он задан.
 - `getTimeoutMs(): number | undefined` — Возвращает нормализованный положительный целочисленный таймаут запроса в миллисекундах или `undefined`, если он не задан или неположителен.
 
 ### Изменение конфигурации
@@ -60,7 +59,6 @@ new AiConfig(
 - `setModel(model?: string): this` — Устанавливает или сбрасывает идентификатор целевой модели и вызывает `onInvalidate(false)`.
 - `setOptions(options?: AiCallOptions): this` — Заменяет дополнительные опции генерации и провайдера (по умолчанию `{}`) и вызывает `onInvalidate(true)`.
 - `setProvider(provider?: string): this` — Устанавливает или сбрасывает имя активного провайдера и вызывает `onInvalidate(true)`.
-- `setShouldRetry(shouldRetry?: AiShouldRetry): this` — Устанавливает или сбрасывает пользовательский предикат повторных попыток без сброса клиента и вызывает `onInvalidate(false)`.
 - `setTimeoutMs(timeoutMs?: number): this` — Устанавливает или сбрасывает таймаут запроса в миллисекундах без сброса клиента и вызывает `onInvalidate(false)`.
 
 ## Пример использования
@@ -101,6 +99,5 @@ console.log(config.getDetails()) // ' (temperature: 0.3)'
 - `compress?: AiImageCompressOptions | boolean` — Опции или переключатель сжатия изображений (`true` для настроек по умолчанию, `false` для отключения).
 - `maxRetries?: number` — Максимальное количество повторных попыток при ошибке генерации (по умолчанию `0`).
 - `timeoutMs?: number` — Опциональный таймаут запроса в миллисекундах.
-- `shouldRetry?: AiShouldRetry` — Опциональный пользовательский предикат, определяющий необходимость повторной попытки.
 - `logger?: AiLoggerOption` — Переключатель логгера (`true` / `false`) или пользовательская функция-обработчик (`true` по умолчанию).
 - `options?: AiCallOptions` — Дополнительные параметры генерации Vercel AI SDK и `providerOptions`.

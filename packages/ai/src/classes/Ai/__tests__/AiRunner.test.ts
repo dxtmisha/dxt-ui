@@ -234,9 +234,8 @@ describe('AiRunner', () => {
     })
   })
 
-  describe('Smart retry, request timeout, cumulative totalUsage, and generateFullStream()', () => {
-    it('skips retries for non-retryable HTTP client errors (401/400) and supports custom shouldRetry()', async () => {
-      vi.useFakeTimers()
+  describe('maxRetries forwarding, request timeout, cumulative totalUsage, and generateFullStream()', () => {
+    it('forwards configured maxRetries to generateText() and returns error result on failure', async () => {
       AiProviders.add('mock', () => ({ modelId: 'm1' } as never))
 
       const unauthorized = Object.assign(new Error('Invalid API key'), { statusCode: 401 })
@@ -247,44 +246,25 @@ describe('AiRunner', () => {
       expect(result.status).toBe('error')
       expect(result.error).toBe(unauthorized)
       expect(generateTextMock).toHaveBeenCalledTimes(1)
-
-      // Custom shouldRetry overrides default heuristic
-      const shouldRetry = vi.fn().mockReturnValue(true)
-      const customRunner = createRunner({
-        provider: 'mock',
-        model: 'm1',
-        maxRetries: 1,
-        shouldRetry
-      })
-      generateTextMock
-        .mockRejectedValueOnce(unauthorized)
-        .mockResolvedValueOnce({ text: 'retried-ok' })
-
-      const pending = customRunner.generate(() => [{ role: 'user', content: 'retry me' }])
-      await vi.advanceTimersByTimeAsync(1000)
-
-      expect((await pending).text).toBe('retried-ok')
-      expect(shouldRetry).toHaveBeenCalledWith(unauthorized, 1)
+      expect(generateTextMock).toHaveBeenCalledWith(expect.objectContaining({
+        maxRetries: 3
+      }))
     })
 
-    it('enforces timeoutMs by aborting hanging generate() calls', async () => {
-      vi.useFakeTimers()
+    it('forwards timeoutMs as native timeout option to generateText() and records error on timeout', async () => {
       AiProviders.add('mock', () => ({ modelId: 'm1' } as never))
 
-      generateTextMock.mockImplementationOnce((params: { abortSignal?: AbortSignal }) => new Promise((_resolve, reject) => {
-        params.abortSignal?.addEventListener('abort', () => {
-          reject(params.abortSignal?.reason ?? new Error('timed out'))
-        })
-      }))
+      const timeoutError = new Error('Request timed out after 250ms')
+      generateTextMock.mockRejectedValueOnce(timeoutError)
 
       const runner = createRunner({ provider: 'mock', model: 'm1', timeoutMs: 250 })
-      const pending = runner.generate(() => [{ role: 'user', content: 'slow' }])
-      await vi.advanceTimersByTimeAsync(250)
+      const result = await runner.generate(() => [{ role: 'user', content: 'slow' }])
 
-      const result = await pending
+      expect(generateTextMock).toHaveBeenCalledWith(expect.objectContaining({
+        timeout: 250
+      }))
       expect(result.status).toBe('error')
-      expect(result.error).toBeInstanceOf(Error)
-      expect((result.error as Error).message).toContain('250ms')
+      expect(result.error).toBe(timeoutError)
     })
 
     it('accumulates getTotalUsage() across completed requests and emits typed events from generateFullStream()', async () => {
@@ -348,7 +328,7 @@ describe('AiRunner', () => {
       })
     })
 
-    it('combines config.options.abortSignal with timeoutMs, interrupts retry sleep on abort, and classifies stream timeout as error', async () => {
+    it('combines config.options.abortSignal with timeoutMs and classifies stream timeout as error', async () => {
       vi.useFakeTimers()
       AiProviders.add('mock', () => ({ modelId: 'm1' } as never))
 
@@ -379,68 +359,38 @@ describe('AiRunner', () => {
         error: 'config-cancelled'
       })
 
-      // 2. Aborting during exponential retry backoff resolves immediately without waiting for full backoff timer
-      const backoffAbort = new AbortController()
-      const retryRunner = createRunner({
-        provider: 'mock',
-        model: 'm1',
-        maxRetries: 3
-      })
-      generateTextMock.mockRejectedValueOnce(new Error('503 Unavailable'))
-
-      const retryPending = retryRunner.generate(
-        () => [{ role: 'user', content: 'retry' }],
-        { abortSignal: backoffAbort.signal }
-      )
-      await vi.advanceTimersByTimeAsync(50)
-      backoffAbort.abort('cancelled-during-sleep')
-
-      const cancelledDuringSleep = await retryPending
-      expect(cancelledDuringSleep).toEqual({
-        status: 'aborted',
-        completed: false,
-        text: '',
-        error: 'cancelled-during-sleep'
-      })
-      expect(generateTextMock).toHaveBeenCalledTimes(2)
-
-      // 3. Stream timeoutMs records status: 'error' (not 'aborted') and fires onError once
+      // 2. Stream timeoutMs forwards native timeout and classifies timeout error as 'error' (not 'aborted')
       const onStreamError = vi.fn()
+      const streamTimeoutError = new Error('stream timed out')
       const streamTimeoutRunner = createRunner({
         provider: 'mock',
         model: 'm1',
         timeoutMs: 200
       })
-      streamTextMock.mockImplementationOnce((params: { abortSignal?: AbortSignal }) => ({
+      streamTextMock.mockImplementationOnce(() => ({
         fullStream: (async function* () {
           yield { type: 'text-delta', text: 'Partial' }
-          await new Promise((_resolve, reject) => {
-            params.abortSignal?.addEventListener('abort', () => {
-              reject(params.abortSignal?.reason ?? new Error('timed out'))
-            })
-          })
+          throw streamTimeoutError
         })()
       }))
 
-      const streamPromise = (async () => {
-        const collected = []
-        for await (const event of streamTimeoutRunner.generateFullStream(
-          () => [{ role: 'user', content: 'slow stream' }],
-          { onError: onStreamError }
-        )) {
-          collected.push(event)
-        }
-        return collected
-      })()
+      const collectedEvents = []
+      for await (const event of streamTimeoutRunner.generateFullStream(
+        () => [{ role: 'user', content: 'slow stream' }],
+        { onError: onStreamError }
+      )) {
+        collectedEvents.push(event)
+      }
 
-      await vi.advanceTimersByTimeAsync(200)
-      const collectedEvents = await streamPromise
+      expect(streamTextMock).toHaveBeenCalledWith(expect.objectContaining({
+        timeout: 200
+      }))
       expect(collectedEvents.map(event => event.type)).toEqual(['text', 'error', 'finish'])
       expect(onStreamError).toHaveBeenCalledTimes(1)
       expect(streamTimeoutRunner.getLastResult()?.status).toBe('error')
       expect(streamTimeoutRunner.getLastResult()?.text).toBe('Partial')
 
-      // 4. setTotalUsage sanitizes negative / NaN / Infinity values to 0
+      // 3. setTotalUsage sanitizes negative / NaN / Infinity values to 0
       streamTimeoutRunner.setTotalUsage({
         inputTokens: -5,
         outputTokens: Number.NaN,
@@ -452,6 +402,327 @@ describe('AiRunner', () => {
         outputTokens: 0,
         totalTokens: 0,
         requests: 3
+      })
+    })
+  })
+
+  describe('Non-destructive options merging, structured output, tools, and defensive copies', () => {
+    it('preserves config maxRetries when config.options.maxRetries is undefined and honors falsy 0', async () => {
+      AiProviders.add('mock', () => ({ modelId: 'm1' } as never))
+      generateTextMock.mockResolvedValue({ text: 'ok' })
+
+      const runnerWithUndefinedOption = createRunner({
+        provider: 'mock',
+        model: 'm1',
+        maxRetries: 4,
+        options: { maxRetries: undefined, temperature: 0.2 }
+      })
+      await runnerWithUndefinedOption.generate(() => [{ role: 'user', content: 'hi' }])
+      expect(generateTextMock).toHaveBeenLastCalledWith(expect.objectContaining({
+        maxRetries: 4,
+        temperature: 0.2
+      }))
+
+      const runnerWithZeroOverride = createRunner({
+        provider: 'mock',
+        model: 'm1',
+        maxRetries: 4,
+        options: { maxRetries: 0 }
+      })
+      await runnerWithZeroOverride.generate(() => [{ role: 'user', content: 'hi' }])
+      expect(generateTextMock).toHaveBeenLastCalledWith(expect.objectContaining({
+        maxRetries: 0
+      }))
+    })
+
+    it('returns typed structured output, tool metadata, headers, and defensive copies from getLastResult() / getTotalUsage()', async () => {
+      AiProviders.add('mock', () => ({ modelId: 'm1' } as never))
+
+      const usage = {
+        inputTokens: 10,
+        outputTokens: 6,
+        totalTokens: undefined as unknown as number,
+        inputTokenDetails: { noCacheTokens: 10, cacheReadTokens: 0, cacheWriteTokens: 0 },
+        outputTokenDetails: { textTokens: 6, reasoningTokens: 0 }
+      }
+      const toolCalls = [{ type: 'tool-call', toolCallId: 'c1', toolName: 'ping', input: {} }]
+      const toolResults = [{ type: 'tool-result', toolCallId: 'c1', toolName: 'ping', input: {}, output: 'pong' }]
+      const responseMessages = [{ role: 'assistant', content: 'Привет tiếng Việt 🚀' }]
+      const outputSpec = { type: 'object' } as never
+
+      generateTextMock.mockResolvedValueOnce({
+        text: '{"answer":"Привет tiếng Việt 🚀"}',
+        output: { answer: 'Привет tiếng Việt 🚀' },
+        finishReason: 'stop',
+        usage,
+        toolCalls,
+        toolResults,
+        responseMessages
+      })
+
+      const runner = createRunner({
+        provider: 'mock',
+        model: 'm1',
+        headers: { 'x-trace': 'abc' }
+      })
+
+      const result = await runner.generate<{ answer: string }>(
+        () => [{ role: 'user', content: 'ping' }],
+        {
+          output: outputSpec,
+          tools: { toolChoice: 'auto' }
+        }
+      )
+
+      expectTypeOf(result).toEqualTypeOf<AiGenerateResult<{ answer: string }>>()
+      expect(result.output).toEqual({ answer: 'Привет tiếng Việt 🚀' })
+      expect(result.toolCalls).toEqual(toolCalls)
+      expect(result.toolResults).toEqual(toolResults)
+      expect(result.responseMessages).toEqual(responseMessages)
+      expect(generateTextMock).toHaveBeenCalledWith(expect.objectContaining({
+        headers: { 'x-trace': 'abc' },
+        output: outputSpec,
+        toolChoice: 'auto'
+      }))
+
+      // totalTokens falls back to inputTokens + outputTokens when omitted
+      expect(runner.getTotalUsage()).toEqual({
+        inputTokens: 10,
+        outputTokens: 6,
+        totalTokens: 16,
+        requests: 1
+      })
+
+      // Defensive copy isolation
+      const snapshot = runner.getLastResult()
+      snapshot?.toolCalls?.push({} as never)
+      snapshot?.responseMessages?.push({ role: 'user', content: 'mutated' })
+      const usageSnapshot = runner.getTotalUsage()
+      usageSnapshot.totalTokens = 9999
+
+      expect(runner.getLastResult()?.toolCalls).toHaveLength(1)
+      expect(runner.getLastResult()?.responseMessages).toHaveLength(1)
+      expect(runner.getTotalUsage().totalTokens).toBe(16)
+    })
+
+    it('records error result before calling process.exit(1) when exitOnError is true and isolates instances', async () => {
+      AiProviders.add('mock', () => ({ modelId: 'm1' } as never))
+      const failure = new Error('fatal')
+      generateTextMock.mockRejectedValueOnce(failure)
+
+      const runnerA = createRunner({ provider: 'mock', model: 'm1' })
+      const runnerB = createRunner({ provider: 'mock', model: 'm1' })
+
+      let lastResultAtExit: AiGenerateResult<unknown> | undefined
+      const exitSpy = vi.spyOn(process, 'exit').mockImplementation((() => {
+        lastResultAtExit = runnerA.getLastResult()
+        return undefined as never
+      }) as typeof process.exit)
+
+      const result = await runnerA.generate(() => [{ role: 'user', content: 'boom' }], { exitOnError: true })
+
+      expect(exitSpy).toHaveBeenCalledWith(1)
+      expect(lastResultAtExit).toEqual({
+        status: 'error',
+        completed: false,
+        text: '',
+        error: failure
+      })
+      expect(result).toEqual(lastResultAtExit)
+      expect(runnerB.getLastResult()).toBeUndefined()
+    })
+  })
+
+  describe('Unified streaming edge cases, linkAbortSignals cleanup, and partial metadata resilience', () => {
+    it('links distinct config and call abortSignals and cleans up listeners after completion', async () => {
+      AiProviders.add('mock', () => ({ modelId: 'm1' } as never))
+
+      const configController = new AbortController()
+      const callController = new AbortController()
+      const configRemoveSpy = vi.spyOn(configController.signal, 'removeEventListener')
+      const callRemoveSpy = vi.spyOn(callController.signal, 'removeEventListener')
+
+      generateTextMock.mockResolvedValueOnce({ text: 'completed' })
+
+      const runner = createRunner({
+        provider: 'mock',
+        model: 'm1',
+        options: { abortSignal: configController.signal }
+      })
+
+      const result = await runner.generate(
+        () => [{ role: 'user', content: 'hello' }],
+        { abortSignal: callController.signal }
+      )
+
+      expect(result.status).toBe('success')
+      expect(configRemoveSpy).toHaveBeenCalledWith('abort', expect.any(Function))
+      expect(callRemoveSpy).toHaveBeenCalledWith('abort', expect.any(Function))
+    })
+
+    it('supports AI SDK v7 result.stream, early consumer break cleanup, and partial metadata recovery', async () => {
+      AiProviders.add('mock', () => ({ modelId: 'm1' } as never))
+
+      // 1. Prefers modern result.stream and preserves fulfilled metadata even when usage rejects
+      streamTextMock.mockReturnValueOnce({
+        stream: (async function* () {
+          yield { type: 'text-delta', text: 'Привет ' }
+          yield { type: 'text-delta', text: 'мир' }
+        })(),
+        finishReason: Promise.resolve('stop'),
+        usage: Promise.reject(new Error('usage unavailable')),
+        responseMessages: Promise.resolve([{ role: 'assistant', content: 'Привет мир' }])
+      })
+
+      const runner = createRunner({ provider: 'mock', model: 'm1' })
+      const events = []
+      for await (const event of runner.generateFullStream(() => [{ role: 'user', content: 'hi' }])) {
+        events.push(event)
+      }
+
+      expect(events.map(event => event.type)).toEqual(['text', 'text', 'finish'])
+      expect(runner.getLastResult()).toEqual({
+        status: 'success',
+        completed: true,
+        text: 'Привет мир',
+        finishReason: 'stop',
+        responseMessages: [{ role: 'assistant', content: 'Привет мир' }]
+      })
+
+      // 2. Early consumer break records aborted partial text and runs cleanup
+      const configAbort = new AbortController()
+      const callAbort = new AbortController()
+      const removeSpy = vi.spyOn(callAbort.signal, 'removeEventListener')
+      const runnerWithAbort = createRunner({
+        provider: 'mock',
+        model: 'm1',
+        options: { abortSignal: configAbort.signal }
+      })
+
+      streamTextMock.mockReturnValueOnce({
+        textStream: (async function* () {
+          yield 'part-1'
+          yield 'part-2'
+        })()
+      })
+
+      const collected: string[] = []
+      for await (const chunk of runnerWithAbort.generateStream(
+        () => [{ role: 'user', content: 'cut' }],
+        { abortSignal: callAbort.signal }
+      )) {
+        collected.push(chunk)
+        break
+      }
+
+      expect(collected).toEqual(['part-1'])
+      expect(runnerWithAbort.getLastResult()).toEqual({
+        status: 'aborted',
+        completed: false,
+        text: 'part-1'
+      })
+      expect(removeSpy).toHaveBeenCalledWith('abort', expect.any(Function))
+    })
+
+    it('emits error event on stream onError without inline error part and ignores spurious onError on caller abort', async () => {
+      AiProviders.add('mock', () => ({ modelId: 'm1' } as never))
+
+      const runner = createRunner({ provider: 'mock', model: 'm1' })
+      const streamFailure = new Error('upstream dropped')
+      const onError = vi.fn()
+
+      streamTextMock.mockImplementationOnce((params: { onError?: (event: { error: unknown }) => void }) => {
+        params.onError?.({ error: streamFailure })
+        return {
+          textStream: (async function* () {
+            yield 'partial'
+          })()
+        }
+      })
+
+      const events = []
+      for await (const event of runner.generateFullStream(() => [{ role: 'user', content: 'hi' }], { onError })) {
+        events.push(event)
+      }
+
+      expect(events.map(event => event.type)).toEqual(['text', 'error', 'finish'])
+      expect(onError).toHaveBeenCalledTimes(1)
+      expect(runner.getLastResult()).toEqual({
+        status: 'error',
+        completed: false,
+        text: 'partial',
+        error: streamFailure
+      })
+
+      // Caller abort suppresses onError callback and records 'aborted'
+      const abortController = new AbortController()
+      const onAbortError = vi.fn()
+      streamTextMock.mockImplementationOnce((params: { onError?: (event: { error: unknown }) => void }) => ({
+        fullStream: (async function* () {
+          yield { type: 'text-delta', text: 'half' }
+          abortController.abort('user-stop')
+          params.onError?.({ error: new Error('AbortError') })
+          yield { type: 'error', error: new Error('AbortError') }
+        })()
+      }))
+
+      const abortedEvents = []
+      for await (const event of runner.generateFullStream(
+        () => [{ role: 'user', content: 'stop' }],
+        { abortSignal: abortController.signal, onError: onAbortError }
+      )) {
+        abortedEvents.push(event)
+      }
+
+      expect(onAbortError).not.toHaveBeenCalled()
+      expect(abortedEvents.map(event => event.type)).toEqual(['text', 'finish'])
+      expect(runner.getLastResult()).toEqual({
+        status: 'aborted',
+        completed: false,
+        text: 'half',
+        error: 'user-stop'
+      })
+    })
+
+    it('handles missing model and model.ensure() rejection cleanly during streaming', async () => {
+      const noProviderRunner = createRunner()
+      const noModelEvents = []
+      for await (const event of noProviderRunner.generateFullStream(() => [{ role: 'user', content: 'hi' }])) {
+        noModelEvents.push(event)
+      }
+
+      expect(noModelEvents).toEqual([
+        {
+          type: 'finish',
+          result: {
+            status: 'no-model',
+            completed: false,
+            text: ''
+          }
+        }
+      ])
+
+      const initError = new Error('provider bootstrap failed')
+      AiProviders.add('broken', () => {
+        throw initError
+      })
+      const onError = vi.fn()
+      const brokenRunner = createRunner({ provider: 'broken', model: 'm1' })
+      const errorEvents = []
+      for await (const event of brokenRunner.generateFullStream(
+        () => [{ role: 'user', content: 'hi' }],
+        { onError }
+      )) {
+        errorEvents.push(event)
+      }
+
+      expect(onError).toHaveBeenCalledWith(initError)
+      expect(errorEvents.map(event => event.type)).toEqual(['error', 'finish'])
+      expect(brokenRunner.getLastResult()).toEqual({
+        status: 'error',
+        completed: false,
+        text: '',
+        error: initError
       })
     })
   })

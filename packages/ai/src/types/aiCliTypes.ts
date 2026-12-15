@@ -4,6 +4,11 @@ import type { LanguageModel } from 'ai'
 /** Vercel AI SDK v4 `LanguageModel` contract / Контракт `LanguageModel` версии v4 из Vercel AI SDK */
 export type AiCliLanguageModel = Extract<LanguageModel, { specificationVersion: 'v4' }>
 
+/** Supported HTTP(S) URL patterns forwarded directly without SDK pre-download / Шаблоны HTTP(S) URL, передаваемые напрямую без предварительного скачивания SDK */
+export const AI_SUPPORTED_HTTP_URLS: AiCliLanguageModel['supportedUrls'] = {
+  '*/*': [/^https?:\/\//i]
+}
+
 /** Call options passed to `doGenerate` and `doStream` / Параметры вызова, передаваемые в `doGenerate` и `doStream` */
 export type AiCliCallOptions = Parameters<AiCliLanguageModel['doGenerate']>[0]
 

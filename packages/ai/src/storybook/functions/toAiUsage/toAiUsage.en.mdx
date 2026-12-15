@@ -1,0 +1,63 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/toAiUsage - Normalize Token Usage Metrics'/>
+
+# `toAiUsage`
+
+Builds a normalized Vercel AI SDK v4 `LanguageModelV4Usage` (`AiCliUsage`) object from optional token usage counters. Used across CLI and HTTP/SSE endpoint parsers to guarantee a consistent, strictly validated usage shape.
+
+## How it works
+
+- Accepts an optional or nullable `Readonly<AiUsageInput>` object (when omitted, `undefined`, or `null`, all token fields default to `undefined`).
+- Validates every metric through **`toFiniteNumber()`**, preserving valid `0` counters while converting `NaN`, `Infinity`, `-Infinity`, and non-numeric runtime values to `undefined`.
+- Never mutates caller input and always allocates fresh `inputTokens` and `outputTokens` objects so repeated calls remain completely isolated.
+
+**Parameters:**
+- `metrics?: Readonly<AiUsageInput> | null` — Optional partial token usage counts:
+  - `inputTotal?: number` — Total input tokens.
+  - `inputNoCache?: number` — Non-cached input tokens.
+  - `inputCacheRead?: number` — Cached input tokens read.
+  - `inputCacheWrite?: number` — Input tokens written to cache.
+  - `outputTotal?: number` — Total output tokens.
+  - `outputText?: number` — Text output tokens.
+  - `outputReasoning?: number` — Reasoning output tokens.
+
+**Returns:** `AiCliUsage` — Normalized Vercel AI SDK v4 usage object:
+- `inputTokens`: `{ total, noCache, cacheRead, cacheWrite }` (`number | undefined` for each field).
+- `outputTokens`: `{ total, text, reasoning }` (`number | undefined` for each field).
+
+## Helper: `toFiniteNumber`
+
+Returns the numeric value as-is when `typeof value === 'number'` and `Number.isFinite(value)` is `true`, otherwise returns `undefined`. Does **not** coerce strings, booleans, or `bigint` values.
+
+**Parameters:**
+- `value?: unknown` — Arbitrary value to validate.
+
+**Returns:** `number | undefined` — Finite number (including `0` and negative numbers) or `undefined`.
+
+## Examples
+
+```typescript
+import { toAiUsage, toFiniteNumber } from '@dxtmisha/ai'
+
+const usage = toAiUsage({
+  inputTotal: 1500,
+  inputNoCache: 1200,
+  inputCacheRead: 300,
+  outputTotal: 420,
+  outputText: 320,
+  outputReasoning: 100
+})
+
+// {
+//   inputTokens: { total: 1500, noCache: 1200, cacheRead: 300, cacheWrite: undefined },
+//   outputTokens: { total: 420, text: 320, reasoning: 100 }
+// }
+
+const empty = toAiUsage()
+// All fields in inputTokens and outputTokens are undefined
+
+toFiniteNumber(0)         // 0
+toFiniteNumber(Number.NaN) // undefined
+toFiniteNumber('42')      // undefined
+```

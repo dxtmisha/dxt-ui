@@ -9,7 +9,8 @@ Lớp `AiCliParser` là **trình phân tích cơ sở trừu tượng** chuyển
 ## Các tính năng chính
 
 - **Hợp đồng phân tích thống nhất** — yêu cầu lớp con triển khai `parseStreamLine()` cho từng dòng NDJSON phát luồng và `toGenerateResult()` cho đầu ra `stdout` không phát luồng.
-- **Trình dựng kết quả chuẩn hóa** — cung cấp các phương thức bảo vệ (`createGenerateResult()`, `toTextGenerateResult()`, `toEmptyUsage()`) đảm bảo đúng cấu trúc `LanguageModelV4GenerateResult`.
+- **Trình dựng kết quả chuẩn hóa** — cung cấp các phương thức công khai (`createGenerateResult()`, `toEmptyUsage()`) và phương thức bảo vệ (`toTextGenerateResult()`, `toNdjsonGenerateResult()`) đảm bảo đúng cấu trúc `LanguageModelV4GenerateResult`.
+- **Phân tích và tổng hợp NDJSON dùng chung** — `parseJsonEvent()` giải mã an toàn dòng sự kiện JSON với kiểm tra thuộc tính phân biệt riêng, còn `toNdjsonGenerateResult()` tổng hợp luồng NDJSON thành một kết quả duy nhất có hỗ trợ `result.response` dự phòng và văn bản thuần.
 - **Lọc số an toàn** — `toFiniteNumber()` giữ nguyên giá trị `0` hợp lệ đồng thời loại bỏ `NaN`, `Infinity` và kiểu không phải số.
 - **Định tuyến lỗi tập trung** — `reportStatusError()` ghi nhận lỗi trạng thái qua `ErrorCenter` (`group: descriptor.providerId`, `code: 'status'`) trước khi ném ngoại lệ.
 
@@ -24,25 +25,53 @@ new ConcreteCliParser(descriptor: AiCliDescriptor)
 
 ## Các phương thức
 
+### Phương thức công khai
+
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Tạo đối tượng `LanguageModelV4GenerateResult` chuẩn hóa với mã hội thoại, trạng thái kết thúc thô và thống kê token tùy chọn.
 - `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — *(Trừu tượng)* Phân tích một dòng NDJSON đã cắt khoảng trắng thành `AiCliStreamAction` chuẩn hóa, hoặc trả về `undefined` để xử lý như văn bản thuần.
-- `toEmptyUsage(): AiCliUsage` — Trả về đối tượng thống kê token Vercel AI SDK v4 rỗng mới.
+- `toEmptyUsage(): AiCliUsage` — Trả về đối tượng thống kê token Vercel AI SDK v4 rỗng mới thông qua `toAiUsage()`.
 - `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — *(Trừu tượng)* Phân tích `stdout` thô từ lần chạy không phát luồng thành `AiCliGenerateResult`.
+
+### Phương thức bảo vệ
+
+- `parseJsonEvent<TEvent>(rawLine: string, discriminatorKey?: string): TEvent | undefined` — Phân tích một dòng NDJSON thành đối tượng JSON có kiểu với trường phân biệt chuỗi riêng (mặc định `'type'`), hoặc trả về `undefined` cho văn bản thuần hay dữ liệu không hợp lệ.
+- `reportStatusError(message: string, details?: unknown): never` — Ghi nhận lỗi trạng thái CLI qua `ErrorCenter` dưới nhóm `descriptor.providerId` rồi ném `Error`.
+- `toFiniteNumber(value?: unknown): number | undefined` — Trả về giá trị số hữu hạn (giữ nguyên `0`), ngược lại trả về `undefined`.
+- `toNdjsonGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Tổng hợp luồng NDJSON từ `stdout` thành `AiCliGenerateResult` bằng `parseStreamLine()`, hỗ trợ `result.response` dự phòng và văn bản thuần khi không có sự kiện được nhận dạng.
+- `toTextGenerateResult(text: string, displayModelId: string): AiCliGenerateResult` — Chuyển đổi đầu ra văn bản thuần CLI thành `AiCliGenerateResult`.
 
 ## Kế thừa AiCliParser
 
 ```typescript
 import { AiCliParser, type AiCliGenerateResult, type AiCliStreamAction } from '@dxtmisha/ai'
 
+type CustomCliEvent = {
+  type: string
+  delta?: string
+  sessionId?: string
+}
+
 class CustomCliParser extends AiCliParser {
   parseStreamLine(rawLine: string): AiCliStreamAction | undefined {
-    if (rawLine.startsWith('DELTA:')) {
-      return { type: 'text-delta', delta: rawLine.slice(6) }
+    const event = this.parseJsonEvent<CustomCliEvent>(rawLine)
+
+    if (!event) {
+      return undefined
     }
-    return undefined
+
+    if (event.type === 'init' && event.sessionId) {
+      return { type: 'metadata', id: event.sessionId }
+    }
+
+    if (event.type === 'delta' && typeof event.delta === 'string') {
+      return { type: 'text-delta', delta: event.delta }
+    }
+
+    return { type: 'ignore' }
   }
 
   toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult {
-    return this.toTextGenerateResult(stdoutText.trim(), displayModelId)
+    return this.toNdjsonGenerateResult(stdoutText, displayModelId)
   }
 }
 ```

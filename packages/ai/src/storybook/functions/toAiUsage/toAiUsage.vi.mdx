@@ -1,0 +1,63 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/toAiUsage - Chuẩn hóa thống kê token'/>
+
+# `toAiUsage`
+
+Tạo đối tượng `LanguageModelV4Usage` (`AiCliUsage`) chuẩn hóa của Vercel AI SDK v4 từ các bộ đếm token tùy chọn. Được dùng trong các trình phân tích CLI và endpoint HTTP/SSE để đảm bảo cấu trúc thống kê đồng nhất và hợp lệ.
+
+## Cách thức hoạt động
+
+- Nhận đối tượng `Readonly<AiUsageInput>` tùy chọn hoặc `null` (khi bỏ qua, `undefined` hoặc `null`, tất cả các trường token mặc định là `undefined`).
+- Kiểm tra mọi chỉ số thông qua **`toFiniteNumber()`**, giữ nguyên giá trị `0` hợp lệ đồng thời chuyển đổi `NaN`, `Infinity`, `-Infinity` và các giá trị không phải số thành `undefined`.
+- Không làm biến đổi dữ liệu đầu vào và luôn khởi tạo mới các đối tượng `inputTokens` và `outputTokens` ở mỗi lần gọi để đảm bảo cô lập trạng thái.
+
+**Tham số:**
+- `metrics?: Readonly<AiUsageInput> | null` — Các bộ đếm token tùy chọn:
+  - `inputTotal?: number` — Tổng số token đầu vào.
+  - `inputNoCache?: number` — Số token đầu vào không dùng bộ nhớ đệm.
+  - `inputCacheRead?: number` — Số token đầu vào đọc từ bộ nhớ đệm.
+  - `inputCacheWrite?: number` — Số token đầu vào ghi vào bộ nhớ đệm.
+  - `outputTotal?: number` — Tổng số token đầu ra.
+  - `outputText?: number` — Số token đầu ra dạng văn bản.
+  - `outputReasoning?: number` — Số token đầu ra cho suy luận.
+
+**Trả về:** `AiCliUsage` — Đối tượng thống kê token chuẩn hóa của Vercel AI SDK v4:
+- `inputTokens`: `{ total, noCache, cacheRead, cacheWrite }` (`number | undefined` cho từng trường).
+- `outputTokens`: `{ total, text, reasoning }` (`number | undefined` cho từng trường).
+
+## Hàm hỗ trợ: `toFiniteNumber`
+
+Trả về nguyên giá trị số khi `typeof value === 'number'` và `Number.isFinite(value)` đúng, ngược lại trả về `undefined`. **Không** ép kiểu chuỗi, giá trị boolean hoặc `bigint`.
+
+**Tham số:**
+- `value?: unknown` — Giá trị bất kỳ cần kiểm tra.
+
+**Trả về:** `number | undefined` — Số hữu hạn (bao gồm `0` và số âm) hoặc `undefined`.
+
+## Ví dụ
+
+```typescript
+import { toAiUsage, toFiniteNumber } from '@dxtmisha/ai'
+
+const usage = toAiUsage({
+  inputTotal: 1500,
+  inputNoCache: 1200,
+  inputCacheRead: 300,
+  outputTotal: 420,
+  outputText: 320,
+  outputReasoning: 100
+})
+
+// {
+//   inputTokens: { total: 1500, noCache: 1200, cacheRead: 300, cacheWrite: undefined },
+//   outputTokens: { total: 420, text: 320, reasoning: 100 }
+// }
+
+const empty = toAiUsage()
+// Mọi trường trong inputTokens và outputTokens đều là undefined
+
+toFiniteNumber(0)          // 0
+toFiniteNumber(Number.NaN) // undefined
+toFiniteNumber('42')       // undefined
+```

@@ -1,0 +1,57 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/aiProviderEndpoint - HTTP & SSE Endpoint Provider Factory'/>
+
+# `aiProviderEndpoint`
+
+Browser-safe and SSR-safe provider wrapper for custom **HTTP/SSE backend endpoints** (such as `/api/chat`). Instantiates `AiEndpoint` with `AiConfigOptions & AiEndpointOptions` and synchronously returns its **Vercel AI SDK v4** provider factory (`AiProviderFactory`), allowing provider API keys and private system prompts to stay strictly on the server while exposing the full `Ai` and `AiChat` API on the client.
+
+## How it works
+
+- Creates an isolated `AiEndpoint(options)` instance per invocation and delegates to `createFactory()`, ensuring zero shared mutable state across calls or concurrent SSR requests.
+- Runs purely on standard Web APIs (`fetch`, `ReadableStream`, `TextDecoder`) with zero Node.js globals, DOM dependencies, or optional SDK peer dependencies.
+- Resolves the target URL in order: `options.endpoint` -> `options.options.providerOptions.endpoint.endpoint` -> `options.baseURL`.
+- Supports non-streaming `doGenerate()` (JSON, `+json`, plain text) and streaming `doStream()` (Server-Sent Events, chunked text, or JSON fallback), deduplicates headers case-insensitively, and filters prototype-polluting header keys.
+- Conforms to `AiProviderWrapper` so it can be called directly or registered synchronously in `AiProviders`.
+
+**Parameters:**
+- `options?: AiConfigOptions & AiEndpointOptions` — Optional client configuration and endpoint overrides:
+  - `endpoint?: string` — Backend endpoint URL (falls back to `options.providerOptions.endpoint.endpoint`, then `baseURL`).
+  - `baseURL?: string` — Fallback endpoint URL when `endpoint` is not set.
+  - `method?: string` — HTTP method (defaults to `'POST'`; body and `content-type` are omitted for `'GET'` and `'HEAD'`).
+  - `credentials?: RequestCredentials` — `fetch` credentials mode (e.g. `'include'` for session cookies).
+  - `headers?: Record<string, string>` — Custom HTTP headers merged case-insensitively with defaults and per-call headers.
+  - `fetch?: typeof fetch` — Custom `fetch` implementation (useful for SSR, middleware, or unit tests).
+  - `buildBody?: (payload: AiEndpointRequestPayload) => unknown` — Custom request body builder.
+  - `parseResponse?: (data: unknown) => AiEndpointResponsePayload` — Custom non-streaming JSON/text response parser.
+  - `parseSseEvent?: (data: string, event?: string) => AiEndpointStreamChunk | undefined` — Custom SSE event parser.
+  - `options?: AiCallOptions` — Optional call settings, including nested `providerOptions.endpoint` overrides.
+
+**Returns:** `AiProviderFactory` — Synchronous provider factory `(modelId: string) => LanguageModel` creating Vercel AI SDK v4 models bound to the configured endpoint.
+
+## Examples
+
+```typescript
+import { Ai, AiProviders, aiProviderEndpoint } from '@dxtmisha/ai'
+
+// Direct factory usage
+const factory = aiProviderEndpoint({
+  endpoint: '/api/chat',
+  credentials: 'include',
+  headers: { 'x-csrf-token': 'token-123' }
+})
+
+const model = factory('support-bot')
+
+// Registering in AiProviders for use with Ai / AiChat
+AiProviders.add('endpoint', aiProviderEndpoint)
+
+const ai = new Ai({
+  provider: 'endpoint',
+  baseURL: '/api/chat',
+  model: 'support-bot',
+  headers: { 'x-csrf-token': 'token-123' }
+})
+
+const reply = await ai.generate('Hello from the browser!')
+```

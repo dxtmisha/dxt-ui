@@ -45,10 +45,10 @@ const model = factory('model-name')
 ```
 
 #### `createModel`
-Creates a Vercel AI SDK v4 `LanguageModel` bound to the specified model identifier (falling back to `'default'` when empty or whitespace-only).
+Creates a Vercel AI SDK v4 `LanguageModel` bound to the specified model identifier (falling back to `'default'` when omitted, `null`, empty, or whitespace-only).
 
 **Parameters:**
-- `modelId: string = ''` — Optional target CLI model identifier.
+- `modelId?: string | null` — Optional target CLI model identifier.
 
 **Returns:** `AiCliLanguageModel` — Vercel AI SDK v4 `LanguageModel` object.
 
@@ -57,4 +57,23 @@ const model = cli.createModel('model-name')
 const result = await model.doGenerate({
   prompt: [{ role: 'user', content: [{ type: 'text', text: 'Hello!' }] }]
 })
+```
+
+### Protected Extension Hook
+- `protected abstract createParser(): TParser` — Creates and returns the provider-specific `AiCliParser` instance on first parser access.
+
+## Extending AiCli
+
+```typescript
+import { AiCli, AiCliConfig, type AiCallOptions } from '@dxtmisha/ai'
+
+class CustomCli extends AiCli<CustomCliConfig, CustomCliParser> {
+  constructor(providerOptions?: AiCallOptions['providerOptions']) {
+    super(new CustomCliConfig(providerOptions))
+  }
+
+  protected createParser(): CustomCliParser {
+    return new CustomCliParser()
+  }
+}
 ```

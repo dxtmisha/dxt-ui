@@ -1,4 +1,5 @@
 import { isObjectNotArray, isString, transformation } from '@dxtmisha/functional-basic'
+import { toAiUsage } from '../../../functions/toAiUsage'
 import type {
   AiCliGenerateResult,
   AiCliStreamAction,
@@ -39,13 +40,7 @@ export class AiGeminiCliParser extends AiCliParser {
    * @returns parsed stream event or undefined for plain text / распарсенное событие потока или undefined для обычного текста
    */
   parseStreamEvent(rawLine: string): AiGeminiCliStreamEvent | undefined {
-    const parsed = transformation<unknown>(rawLine)
-
-    if (isObjectNotArray(parsed) && isString(parsed.type)) {
-      return parsed as AiGeminiCliStreamEvent
-    }
-
-    return undefined
+    return this.parseJsonEvent<AiGeminiCliStreamEvent>(rawLine)
   }
 
   /**
@@ -177,19 +172,14 @@ export class AiGeminiCliParser extends AiCliParser {
       ? (outputText ?? 0) + (reasoning ?? 0)
       : undefined
 
-    return {
-      inputTokens: {
-        total: inputTotal,
-        noCache,
-        cacheRead,
-        cacheWrite: undefined
-      },
-      outputTokens: {
-        total: outputTotal,
-        text: outputText,
-        reasoning
-      }
-    }
+    return toAiUsage({
+      inputTotal,
+      inputNoCache: noCache,
+      inputCacheRead: cacheRead,
+      outputTotal,
+      outputText,
+      outputReasoning: reasoning
+    })
   }
 
   /**

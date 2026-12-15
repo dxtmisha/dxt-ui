@@ -1,0 +1,45 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/aiProviderQwen - Фабрика провайдера Qwen'/>
+
+# `aiProviderQwen`
+
+Ленивая функция-обёртка провайдера **Qwen (Alibaba Cloud DashScope)** через Chat Completions API из `@ai-sdk/openai`. Динамически импортирует `@ai-sdk/openai` во время выполнения, настраивает `createOpenAI` с именем `name: 'qwen'` и базовым URL OpenAI-совместимого API DashScope, изолирует чтение ключа переменными `DASHSCOPE_API_KEY` / `QWEN_API_KEY` (без отката к `OPENAI_API_KEY`) и возвращает фабрику `LanguageModel`, маршрутизирующую вызовы через `.chat(modelId)`.
+
+## Как это работает
+
+- Лениво загружает `@ai-sdk/openai` с помощью динамического `import()`, оставляя пакет опциональной peer-зависимостью до момента фактического вызова.
+- Извлекает `apiKey`, `baseURL` и `headers` из `options` с помощью `toAiProviderSettings(options)`.
+- Инициализирует `createOpenAI(...)` с `name: 'qwen'` и значением `baseURL` по умолчанию `'https://dashscope-intl.aliyuncs.com/compatible-mode/v1'`.
+- Использует `options.key`, если ключ передан; в противном случае передаёт SSR-безопасную ленивую функцию, которая читает и обрезает `process.env.DASHSCOPE_API_KEY` (с резервным чтением `process.env.QWEN_API_KEY`) и выбрасывает понятную ошибку при отсутствии ключа, полностью исключая случайную утечку `OPENAI_API_KEY`.
+- Возвращает `AiProviderFactory`, делегирующую каждый `modelId` в `provider.chat(modelId)` (Chat Completions API).
+
+**Параметры:**
+- `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:
+  - `key?: string` — API-ключ Qwen (DashScope) (если не указан или пуст, используется `DASHSCOPE_API_KEY`, затем `QWEN_API_KEY`; при отсутствии обоих выбрасывается ошибка).
+  - `baseURL?: string` — Опциональный пользовательский базовый URL DashScope/Qwen-совместимого API (по умолчанию `'https://dashscope-intl.aliyuncs.com/compatible-mode/v1'`).
+  - `headers?: Record<string, string>` — Опциональные пользовательские HTTP-заголовки.
+
+**Возвращает:** `Promise<AiProviderFactory>` — Промис с инициализированной фабрикой провайдера Qwen.
+
+## Примеры
+
+```typescript
+import { aiProviderQwen } from '@dxtmisha/ai'
+
+// Явный ключ с международным базовым URL DashScope по умолчанию
+const factory = await aiProviderQwen({
+  key: process.env.DASHSCOPE_API_KEY
+})
+
+const plusModel = factory('qwen-plus')
+const maxModel = factory('qwen-max')
+
+// Или автоматическое чтение DASHSCOPE_API_KEY / QWEN_API_KEY из окружения
+const envFactory = await aiProviderQwen()
+
+// Переопределение на региональный endpoint DashScope для материкового Китая
+const cnFactory = await aiProviderQwen({
+  baseURL: 'https://dashscope.aliyuncs.com/compatible-mode/v1'
+})
+```

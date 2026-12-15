@@ -20,7 +20,7 @@ new AiBase(config?: AiBaseConfigOptions) // через класс-наследн
 ```
 
 **Параметры:**
-- `config: AiBaseConfigOptions = {}` — начальные опции конфигурации клиента (`id`, `provider`, `key`, `model`, `baseURL`, `headers`, `compress`, `maxRetries`, `timeoutMs`, `shouldRetry`, `logger`, `options`, `tools`, `toolChoice`, `stopWhen`).
+- `config: AiBaseConfigOptions = {}` — начальные опции конфигурации клиента (`id`, `provider`, `key`, `model`, `baseURL`, `headers`, `compress`, `maxRetries`, `timeoutMs`, `logger`, `options`, `tools`, `toolChoice`, `stopWhen`).
 
 ## Методы
 
@@ -40,6 +40,12 @@ new AiBase(config?: AiBaseConfigOptions) // через класс-наследн
 ### Жизненный цикл и сброс
 - `reset(): this` — Очищает накопленные системный prompt, изображения, файлы и статическое содержимое, сохраняя зарегистрированные инструменты и конфигурацию.
 - `resetTotalUsage(): this` — Сбрасывает суммарную статистику расхода токенов в ноль.
+
+### Защищённые методы для наследников
+- `getToolParams(): AiToolCallParams | undefined` — Возвращает параметры вызова инструментов, если `AiTools` настроен, либо `undefined`, если инструменты не заданы.
+- `resetInput(): this` — Очищает накопленные вложения запроса (`images`, `files`, `contents`), не затрагивая `prompt` и `tools`.
+- `compressImages(): Promise<void>` — Сжимает накопленные изображения, если `AiImages` инициализирован и сжатие включено в `AiConfig`.
+- `createUserMessage(contents?: string): ModelMessage` — Собирает пользовательское сообщение `ModelMessage` Vercel AI SDK из накопленных изображений, файлов, статического контента и динамического ввода.
 
 ## Пример расширения классом-наследником
 

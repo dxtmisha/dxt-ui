@@ -4,7 +4,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp AiChat
 
-Lớp `AiChat` là **AI Chat Client nhiều lượt có trạng thái (Stateful Multi-Turn)** trong `@dxtmisha/ai`. Kế thừa `AiBase` và tích hợp trình quản lý lịch sử hội thoại `AiMessages`, lớp hỗ trợ lưu lượt hội thoại theo giao dịch nguyên tử, tạo đối tượng JSON theo schema, bảo toàn lịch sử gọi công cụ nhiều bước lẫn công cụ phía client, chỉnh sửa và phân nhánh tin nhắn cũ, tạo lại câu trả lời cuối, bốn chính sách đồng thời (`'reject'`, `'abort-previous'`, `'queue'`, `'allow'`), callback vòng đời độc lập UI framework, hủy yêu cầu (`abort()`) và tuần tự hóa phiên JSON không mất dữ liệu (`toJSON()` / `fromJSON()`).
+Lớp `AiChat` là **AI Chat Client nhiều lượt có trạng thái (Stateful Multi-Turn)** trong `@dxtmisha/ai`. Kế thừa `AiBase` và tích hợp trình quản lý lịch sử hội thoại `AiMessages` cùng trình quản lý vòng đời `AiChatLifecycle` (trạng thái, đồng thời và hủy yêu cầu), lớp hỗ trợ lưu lượt hội thoại theo giao dịch nguyên tử, tạo đối tượng JSON theo schema, bảo toàn lịch sử gọi công cụ nhiều bước lẫn công cụ phía client, chỉnh sửa và phân nhánh tin nhắn cũ, tạo lại câu trả lời cuối, bốn chính sách đồng thời (`'reject'`, `'abort-previous'`, `'queue'`, `'allow'`), callback vòng đời độc lập UI framework, hủy yêu cầu (`abort()`) và tuần tự hóa phiên JSON không mất dữ liệu (`toJSON()` / `fromJSON()`).
 
 ## Các tính năng chính
 
@@ -34,6 +34,7 @@ new AiChat(config?: AiChatConfigOptions)
 - `getFiles(): AiFiles` — Khởi tạo lười và trả về trình quản lý tệp đính kèm `AiFiles`.
 - `getImages(): AiImages` — Khởi tạo lười và trả về trình quản lý hình ảnh `AiImages`.
 - `getLastResult(): AiGenerateResult<unknown> | undefined` — Trả về bản sao phòng thủ của kết quả tạo hoặc phát luồng gần nhất.
+- `getLifecycle(): AiChatLifecycle` — Trả về trình quản lý vòng đời `AiChatLifecycle` điều phối trạng thái, khe đồng thời và bộ điều khiển hủy yêu cầu.
 - `getLogger(): AiLogger` — Khởi tạo lười và trả về trình ghi nhật ký chẩn đoán `AiLogger`.
 - `getMessages(): AiMessages` — Khởi tạo lười và trả về trình quản lý lịch sử hội thoại `AiMessages`.
 - `getModel(): AiModel` — Khởi tạo lười và trả về trình quản lý mô hình ngôn ngữ `AiModel`.

@@ -9,7 +9,8 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Ключевые особенности
 
 - **Единый контракт парсера** — обязывает подклассы реализовать `parseStreamLine()` для потоковых строк NDJSON и `toGenerateResult()` для непотокового вывода `stdout`.
-- **Стандартизированные конструкторы ответов** — предоставляет защищённые методы (`createGenerateResult()`, `toTextGenerateResult()`, `toEmptyUsage()`) для формирования корректной структуры `LanguageModelV4GenerateResult`.
+- **Стандартизированные конструкторы ответов** — предоставляет публичные конструкторы (`createGenerateResult()`, `toEmptyUsage()`) и защищённые методы (`toTextGenerateResult()`, `toNdjsonGenerateResult()`) для формирования корректной структуры `LanguageModelV4GenerateResult`.
+- **Общий парсинг и агрегация NDJSON** — `parseJsonEvent()` безопасно разбирает JSON-события с проверкой собственного строкового дискриминатора, а `toNdjsonGenerateResult()` собирает поток NDJSON в итоговый ответ с поддержкой запасного `result.response` и fallback в обычный текст.
 - **Безопасная фильтрация чисел** — `toFiniteNumber()` сохраняет валидное значение `0` и отбрасывает `NaN`, `Infinity` и нечисловые значения.
 - **Централизованная маршрутизация ошибок** — `reportStatusError()` регистрирует ошибки статуса в `ErrorCenter` (`group: descriptor.providerId`, `code: 'status'`) и выбрасывает исключение.
 
@@ -24,25 +25,53 @@ new ConcreteCliParser(descriptor: AiCliDescriptor)
 
 ## Методы
 
+### Публичные методы
+
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Формирует нормализованный объект `LanguageModelV4GenerateResult` с опциональным ID диалога, сырым статусом завершения и статистикой токенов.
 - `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — *(Абстрактный)* Парсит очищенную строку NDJSON в нормализованное действие `AiCliStreamAction` либо возвращает `undefined` для обработки как обычный текст.
-- `toEmptyUsage(): AiCliUsage` — Возвращает новый пустой нормализованный объект статистики токенов Vercel AI SDK v4.
+- `toEmptyUsage(): AiCliUsage` — Возвращает новый пустой нормализованный объект статистики токенов Vercel AI SDK v4 через `toAiUsage()`.
 - `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — *(Абстрактный)* Парсит сырой `stdout` непотокового запуска в `AiCliGenerateResult`.
+
+### Защищённые методы
+
+- `parseJsonEvent<TEvent>(rawLine: string, discriminatorKey?: string): TEvent | undefined` — Парсит строку NDJSON в типизированный JSON-объект с собственным строковым полем-дискриминатором (по умолчанию `'type'`) либо возвращает `undefined` для обычного текста и некорректных данных.
+- `reportStatusError(message: string, details?: unknown): never` — Регистрирует ошибку статуса CLI через `ErrorCenter` в группе `descriptor.providerId` и выбрасывает `Error`.
+- `toFiniteNumber(value?: unknown): number | undefined` — Возвращает конечное числовое значение (сохраняя `0`), иначе `undefined`.
+- `toNdjsonGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Агрегирует поток NDJSON из `stdout` в `AiCliGenerateResult` с помощью `parseStreamLine()`, поддерживая запасной `result.response` и возврат обычного текста при отсутствии распознанных событий.
+- `toTextGenerateResult(text: string, displayModelId: string): AiCliGenerateResult` — Преобразует обычный текстовый вывод CLI в `AiCliGenerateResult`.
 
 ## Наследование от AiCliParser
 
 ```typescript
 import { AiCliParser, type AiCliGenerateResult, type AiCliStreamAction } from '@dxtmisha/ai'
 
+type CustomCliEvent = {
+  type: string
+  delta?: string
+  sessionId?: string
+}
+
 class CustomCliParser extends AiCliParser {
   parseStreamLine(rawLine: string): AiCliStreamAction | undefined {
-    if (rawLine.startsWith('DELTA:')) {
-      return { type: 'text-delta', delta: rawLine.slice(6) }
+    const event = this.parseJsonEvent<CustomCliEvent>(rawLine)
+
+    if (!event) {
+      return undefined
     }
-    return undefined
+
+    if (event.type === 'init' && event.sessionId) {
+      return { type: 'metadata', id: event.sessionId }
+    }
+
+    if (event.type === 'delta' && typeof event.delta === 'string') {
+      return { type: 'text-delta', delta: event.delta }
+    }
+
+    return { type: 'ignore' }
   }
 
   toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult {
-    return this.toTextGenerateResult(stdoutText.trim(), displayModelId)
+    return this.toNdjsonGenerateResult(stdoutText, displayModelId)
   }
 }
 ```

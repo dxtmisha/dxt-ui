@@ -4,8 +4,7 @@ import type {
   AiCallOptions,
   AiConfigOptions,
   AiImageCompressOptions,
-  AiLoggerOption,
-  AiShouldRetry
+  AiLoggerOption
 } from '../../../types/aiTypes'
 
 describe('AiConfig', () => {
@@ -31,7 +30,6 @@ describe('AiConfig', () => {
       expect(config.getModel()).toBeUndefined()
       expect(config.getOptions()).toEqual({})
       expect(config.getProvider()).toBeUndefined()
-      expect(config.getShouldRetry()).toBeUndefined()
       expect(config.getTimeoutMs()).toBeUndefined()
     })
 
@@ -123,13 +121,8 @@ describe('AiConfig', () => {
       expect(onInvalidate).toHaveBeenNthCalledWith(14, true)
       expect(config.getId()).toBe('tenant-a')
 
-      const shouldRetry: AiShouldRetry = (_error, attempt) => attempt < 2
-      expect(config.setShouldRetry(shouldRetry)).toBe(config)
-      expect(onInvalidate).toHaveBeenNthCalledWith(15, false)
-      expect(config.getShouldRetry()).toBe(shouldRetry)
-
       expect(config.setTimeoutMs(5000)).toBe(config)
-      expect(onInvalidate).toHaveBeenNthCalledWith(16, false)
+      expect(onInvalidate).toHaveBeenNthCalledWith(15, false)
       expect(config.getTimeoutMs()).toBe(5000)
     })
 
@@ -144,8 +137,7 @@ describe('AiConfig', () => {
         options: { temperature: 0.5 },
         compress: false,
         logger: false,
-        timeoutMs: 3000,
-        shouldRetry: () => true
+        timeoutMs: 3000
       })
 
       config
@@ -160,7 +152,6 @@ describe('AiConfig', () => {
         .setLogger()
         .setMaxRetries(4)
         .setMaxRetries()
-        .setShouldRetry()
         .setTimeoutMs()
 
       expect(config.getId()).toBeUndefined()
@@ -175,7 +166,6 @@ describe('AiConfig', () => {
       expect(config.isLogger()).toBe(true)
       expect(config.getLogger()).toBe(true)
       expect(config.getMaxRetries()).toBe(0)
-      expect(config.getShouldRetry()).toBeUndefined()
       expect(config.getTimeoutMs()).toBeUndefined()
 
       config.set()
@@ -190,7 +180,6 @@ describe('AiConfig', () => {
       expectTypeOf(config.getOptions()).toEqualTypeOf<AiCallOptions>()
       expectTypeOf(config.getLogger()).toEqualTypeOf<AiLoggerOption>()
       expectTypeOf(config.getMaxRetries()).toEqualTypeOf<number>()
-      expectTypeOf(config.getShouldRetry()).toEqualTypeOf<AiShouldRetry | undefined>()
       expectTypeOf(config.getTimeoutMs()).toEqualTypeOf<number | undefined>()
       expectTypeOf(config.getDetails()).toEqualTypeOf<string>()
     })
@@ -228,6 +217,9 @@ describe('AiConfig', () => {
       config.setTimeoutMs(0.9)
       expect(config.getTimeoutMs()).toBeUndefined()
 
+      config.setTimeoutMs(1)
+      expect(config.getTimeoutMs()).toBe(1)
+
       config.setTimeoutMs(1500.9)
       expect(config.getTimeoutMs()).toBe(1500)
 
@@ -262,6 +254,34 @@ describe('AiConfig', () => {
       circular.self = circular
       config.setOptions({ providerOptions: circular as AiCallOptions['providerOptions'] })
       expect(config.getDetails()).toBe(' (providerOptions: [object Object])')
+    })
+
+    it('never exposes key or headers in getDetails() and preserves Unicode values', () => {
+      const config = new AiConfig({
+        key: 'sk-super-secret-token',
+        headers: { Authorization: 'Bearer secret-header' },
+        options: {
+          stopSequences: ['Конец', 'Kết thúc 🚀'],
+          providerOptions: {
+            custom: { label: 'Привет, tiếng Việt' }
+          }
+        }
+      })
+
+      const details = config.getDetails()
+
+      expect(details).not.toContain('sk-super-secret-token')
+      expect(details).not.toContain('secret-header')
+      expect(details).not.toContain('Authorization')
+      expect(details).toContain('stopSequences: ["Конец","Kết thúc 🚀"]')
+      expect(details).toContain('Привет, tiếng Việt')
+    })
+
+    it('treats compress: true in constructor as enabled with empty options object', () => {
+      const config = new AiConfig({ compress: true })
+
+      expect(config.isCompress()).toBe(true)
+      expect(config.getCompress()).toEqual({})
     })
   })
 
@@ -301,6 +321,34 @@ describe('AiConfig', () => {
       expect(config.getProvider()).toBe('openai')
       expect(config.getHeaders()).toEqual({ 'x-a': '1' })
       expect(config.getOptions()).toEqual({ temperature: 0.4 })
+
+      const returnedHeaders = config.getHeaders()
+      if (returnedHeaders) {
+        returnedHeaders['x-a'] = 'mutated-via-getter'
+      }
+      const returnedCompress = config.getCompress()
+      returnedCompress.maxSize = 42
+
+      expect(config.getHeaders()).toEqual({ 'x-a': '1' })
+      expect(config.getCompress()).toEqual({ maxSize: 1024, mime: 'image/webp' })
+
+      const setterHeaders: Record<string, string> = { 'x-b': '2' }
+      const setterCompress: AiImageCompressOptions = { maxSize: 640, mime: 'image/jpeg' }
+      const setterOptions: AiCallOptions = { temperature: 0.2, stopSequences: ['END'] }
+
+      config
+        .setHeaders(setterHeaders)
+        .setCompress(setterCompress)
+        .setOptions(setterOptions)
+
+      setterHeaders['x-b'] = 'mutated-after-set'
+      setterCompress.maxSize = 10
+      setterOptions.temperature = 0.99
+      setterOptions.stopSequences?.push('MUTATED')
+
+      expect(config.getHeaders()).toEqual({ 'x-b': '2' })
+      expect(config.getCompress()).toEqual({ maxSize: 640, mime: 'image/jpeg' })
+      expect(config.getOptions()).toEqual({ temperature: 0.2, stopSequences: ['END'] })
     })
 
     it('isolates nested options.stopSequences and options.providerOptions while preserving AbortSignal', () => {

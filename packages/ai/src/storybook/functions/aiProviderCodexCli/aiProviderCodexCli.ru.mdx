@@ -1,0 +1,59 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/aiProviderCodexCli - Фабрика провайдера OpenAI Codex CLI'/>
+
+# `aiProviderCodexCli`
+
+Ленивая функция-обёртка провайдера **OpenAI Codex CLI (`codex`)**. Инициализирует `AiCodexCLI` с параметрами `options?.options?.providerOptions` и возвращает его фабрику провайдера **Vercel AI SDK v4** (`AiProviderFactory`).
+
+## Как это работает
+
+- Создаёт экземпляр `new AiCodexCLI(options?.options?.providerOptions)`.
+- Вызывает `.createFactory()`, который лениво проверяет доступность `node:child_process` и возвращает вызываемую фабрику `AiProviderFactory`, работающую поверх локального процесса `codex exec --json`.
+- Совместима с `AiProviders.add('codex-cli', aiProviderCodexCli)` и клиентами `Ai` / `AiChat`, а также напрямую с функциями Vercel AI SDK (`generateText`, `streamText`) и не требует установки дополнительных SDK-пакетов или API-ключа.
+
+**Параметры:**
+- `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:
+  - `options?: AiCallOptions` — Дополнительные параметры генерации и провайдера:
+    - `providerOptions?: AiCallOptions['providerOptions']` — Опции конкретного провайдера, передаваемые в `AiCodexCLI` под ключом `codexCli`:
+      - `command?: string` — Имя или путь к исполняемому файлу CLI (по умолчанию `'codex'`).
+      - `cwd?: string` — Рабочая директория для запуска процесса CLI.
+      - `args?: string[]` — Дополнительные аргументы CLI, добавляемые перед `-- <prompt>`.
+      - `env?: Record<string, string>` — Дополнительные переменные окружения, объединяемые с `process.env`.
+      - `timeoutMs?: number` — Опциональный таймаут выполнения процесса в миллисекундах (положительное конечное число).
+
+**Возвращает:** `Promise<AiProviderFactory>` — Промис с инициализированной фабрикой провайдера OpenAI Codex CLI.
+
+## Примеры
+
+```typescript
+import { Ai, AiProviders, aiProviderCodexCli } from '@dxtmisha/ai'
+
+// Прямое использование с Vercel AI SDK
+const factory = await aiProviderCodexCli({
+  options: {
+    providerOptions: {
+      codexCli: {
+        cwd: '/path/to/workspace',
+        args: ['--sandbox', 'read-only'],
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const model = factory('gpt-5-codex')
+
+// Регистрация в AiProviders и использование с клиентом Ai
+AiProviders.add('codex-cli', aiProviderCodexCli)
+
+const ai = new Ai({
+  provider: 'codex-cli',
+  model: 'gpt-5-codex',
+  options: {
+    providerOptions: {
+      codexCli: { cwd: process.cwd() }
+    }
+  }
+})
+```

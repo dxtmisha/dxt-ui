@@ -1,0 +1,57 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/aiProviderEndpoint - Фабрика HTTP/SSE провайдера эндпоинта'/>
+
+# `aiProviderEndpoint`
+
+Безопасная для браузера и SSR функция-обёртка провайдера для собственных **HTTP/SSE бэкенд-эндпоинтов** (например, `/api/chat`). Создаёт экземпляр `AiEndpoint` с `AiConfigOptions & AiEndpointOptions` и синхронно возвращает фабрику провайдера **Vercel AI SDK v4** (`AiProviderFactory`), позволяя хранить API-ключи и приватные системные промпты строго на сервере при сохранении полного API `Ai` и `AiChat` на клиенте.
+
+## Как это работает
+
+- Создаёт изолированный экземпляр `AiEndpoint(options)` на каждый вызов и делегирует инициализацию методу `createFactory()`, исключая общее изменяемое состояние между вызовами и параллельными SSR-запросами.
+- Работает исключительно на стандартных Web API (`fetch`, `ReadableStream`, `TextDecoder`) без зависимостей от Node.js, DOM или опциональных peer-пакетов SDK.
+- Разрешает целевой URL в порядке приоритета: `options.endpoint` -> `options.options.providerOptions.endpoint.endpoint` -> `options.baseURL`.
+- Поддерживает непотоковую генерацию `doGenerate()` (JSON, `+json`, обычный текст) и потоковую `doStream()` (Server-Sent Events, потоковый текст или JSON-резерв), дедуплицирует заголовки без учёта регистра и фильтрует опасные для прототипа ключи заголовков.
+- Соответствует контракту `AiProviderWrapper`, поэтому может вызываться напрямую или регистрироваться в `AiProviders`.
+
+**Параметры:**
+- `options?: AiConfigOptions & AiEndpointOptions` — Опциональные параметры конфигурации клиента и эндпоинта:
+  - `endpoint?: string` — URL бэкенд-эндпоинта (по умолчанию берётся из `options.providerOptions.endpoint.endpoint`, затем из `baseURL`).
+  - `baseURL?: string` — Резервный URL эндпоинта, если `endpoint` не задан.
+  - `method?: string` — HTTP-метод (по умолчанию `'POST'`; для `'GET'` и `'HEAD'` тело запроса и заголовок `content-type` не отправляются).
+  - `credentials?: RequestCredentials` — Режим передачи credentials в `fetch` (например, `'include'` для cookie сессии).
+  - `headers?: Record<string, string>` — Пользовательские HTTP-заголовки, объединяемые без учёта регистра с базовыми и заголовками вызова.
+  - `fetch?: typeof fetch` — Пользовательская реализация `fetch` (удобна для SSR, middleware или юнит-тестов).
+  - `buildBody?: (payload: AiEndpointRequestPayload) => unknown` — Пользовательский построитель тела запроса.
+  - `parseResponse?: (data: unknown) => AiEndpointResponsePayload` — Пользовательский парсер непотокового JSON/текстового ответа.
+  - `parseSseEvent?: (data: string, event?: string) => AiEndpointStreamChunk | undefined` — Пользовательский парсер SSE-событий.
+  - `options?: AiCallOptions` — Опциональные параметры вызова, включая вложенные переопределения `providerOptions.endpoint`.
+
+**Возвращает:** `AiProviderFactory` — Синхронная фабрика провайдера `(modelId: string) => LanguageModel`, создающая модели Vercel AI SDK v4 для настроенного эндпоинта.
+
+## Примеры
+
+```typescript
+import { Ai, AiProviders, aiProviderEndpoint } from '@dxtmisha/ai'
+
+// Прямое использование фабрики
+const factory = aiProviderEndpoint({
+  endpoint: '/api/chat',
+  credentials: 'include',
+  headers: { 'x-csrf-token': 'token-123' }
+})
+
+const model = factory('support-bot')
+
+// Регистрация в AiProviders для работы с Ai / AiChat
+AiProviders.add('endpoint', aiProviderEndpoint)
+
+const ai = new Ai({
+  provider: 'endpoint',
+  baseURL: '/api/chat',
+  model: 'support-bot',
+  headers: { 'x-csrf-token': 'token-123' }
+})
+
+const reply = await ai.generate('Привет из браузера!')
+```

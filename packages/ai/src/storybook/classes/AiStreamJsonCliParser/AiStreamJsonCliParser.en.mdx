@@ -1,0 +1,106 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiStreamJsonCliParser - Abstract Stream-JSON CLI Parser'/>
+
+# AiStreamJsonCliParser Class
+
+The `AiStreamJsonCliParser` class is an **abstract base parser** extending `AiCliParser` for Claude-compatible CLIs that emit `--output-format json` and `--output-format stream-json` outputs (such as `AiClaudeCliParser`, `AiCursorCliParser`, and `AiQwenCliParser`).
+
+## Key Features
+
+- **Unified Claude-Compatible Protocol Parsing** — normalizes `system/init` session metadata, Anthropic-style `stream_event` text deltas, and terminal `result` envelopes into Vercel AI SDK v4 structures.
+- **Generic Subclass Specialization** — parameterized with `<TEvent, TPayload, TUsage>` (with optional `type?: string` compatibility) so provider parsers retain exact stream event, payload, and usage typings.
+- **Extensible Template Hooks** — exposes `parseExtraStreamEvent()` for provider-specific stream events (e.g., Cursor `assistant` messages) and `resolveResultEnvelope()` for custom JSON layouts (e.g., Qwen event arrays).
+- **Safe Envelope & Usage Normalization** — verifies own envelope properties via `hasKey`, preserves plain-text and non-envelope user JSON outputs, normalizes empty `subtype` strings, and computes total input tokens across non-cached, cache-read, and cache-write metrics while preserving `0`.
+- **Centralized Status Error Handling** — formats failed CLI statuses via `toResultErrorMessage()` and routes JSON execution errors through `ErrorCenter` while allowing non-empty partial responses on non-`is_error` statuses.
+
+## Constructor
+
+Inherited from `AiCliParser`:
+
+```typescript
+new ConcreteStreamJsonCliParser(descriptor: AiCliDescriptor)
+```
+
+**Parameters:**
+- `descriptor: AiCliDescriptor` — CLI provider metadata descriptor used for error messages and `ErrorCenter` grouping.
+
+## Methods
+
+### Public Methods
+
+- `parseStreamEvent(rawLine: string): TEvent | undefined` — Parses a single NDJSON line from `--output-format stream-json`, returning `undefined` for plain text or payloads lacking an own string `type` discriminator.
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Converts a single NDJSON line into a normalized `AiCliStreamAction` (`metadata`, `text-delta`, `result`, or `ignore`), or returns `undefined` for plain text fallback.
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Parses raw `stdout` from `--output-format json` into `LanguageModelV4GenerateResult`, falling back to plain text when no recognized result envelope is found.
+- `toUsage(usage?: Readonly<TUsage> | null): AiCliUsage` — Converts Claude-compatible CLI token counters into normalized Vercel AI SDK v4 `AiCliUsage`, preserving `0` and filtering non-finite values.
+
+### Protected Methods
+
+- `isResultEnvelope(value: unknown): value is TPayload` — Checks whether a parsed JSON value is a non-array object with own `type === 'result'` and at least one own envelope key (`result`, `subtype`, `is_error`, `session_id`, or `usage`).
+- `parseExtraStreamEvent(_event: TEvent): AiCliStreamAction | undefined` — Optional hook allowing subclasses to intercept provider-specific stream event types before default `result` and `ignore` handling.
+- `resolveResultEnvelope(value: unknown): TPayload | undefined` — Extracts a result envelope from parsed `stdout` JSON; overridable by subclasses whose CLI wraps results in an array.
+- `toJsonGenerateResult(payload: TPayload, displayModelId: string): AiCliGenerateResult` — Converts a validated JSON result payload into `AiCliGenerateResult`, reporting terminal errors through `ErrorCenter` before throwing.
+- `toResultErrorMessage(isError: boolean, subtype?: string, responseText?: string): string | undefined` — Formats an error message when `is_error` is `true` or a non-`success` subtype has empty text, returning `undefined` on valid outputs.
+
+## Extending AiStreamJsonCliParser
+
+```typescript
+import {
+  AiStreamJsonCliParser,
+  type AiCliDescriptor,
+  type AiCliStreamAction,
+  type AiStreamJsonCliResultPayload,
+  type AiStreamJsonCliStreamEvent,
+  type AiStreamJsonCliUsage
+} from '@dxtmisha/ai'
+
+const CUSTOM_DESCRIPTOR: AiCliDescriptor = {
+  providerId: 'custom-stream-cli',
+  displayName: 'Custom Stream CLI',
+  optionsKey: 'customStreamCli',
+  defaultCommand: 'custom-cli'
+}
+
+type CustomStreamEvent = AiStreamJsonCliStreamEvent & {
+  text?: string
+}
+
+class CustomStreamJsonCliParser extends AiStreamJsonCliParser<
+  CustomStreamEvent,
+  AiStreamJsonCliResultPayload,
+  AiStreamJsonCliUsage
+> {
+  constructor() {
+    super(CUSTOM_DESCRIPTOR)
+  }
+
+  protected override parseExtraStreamEvent(event: CustomStreamEvent): AiCliStreamAction | undefined {
+    if (event.type === 'assistant' && typeof event.text === 'string' && event.text.length > 0) {
+      return { type: 'text-delta', delta: event.text }
+    }
+
+    return undefined
+  }
+}
+```
+
+## Types
+
+### AiStreamJsonCliUsage
+- `input_tokens?: number` — Non-cached input token count.
+- `cache_read_input_tokens?: number` — Cached input tokens read.
+- `cache_creation_input_tokens?: number` — Input tokens written to cache.
+- `output_tokens?: number` — Output token count.
+
+### AiStreamJsonCliResultPayload
+- `type?: string` — Event type (`'result'`).
+- `subtype?: string` — Result subtype (e.g. `'success'`, `'error_max_turns'`).
+- `is_error?: boolean` — Whether the CLI reported an error.
+- `result?: string` — Final response text or error detail.
+- `session_id?: string` — Session identifier.
+- `usage?: AiStreamJsonCliUsage` — Token usage metrics.
+
+### AiStreamJsonCliStreamEvent
+Extends `AiStreamJsonCliResultPayload` with:
+- `type?: string` — Stream event discriminator.
+- `event?: { type?: string; delta?: { type?: string; text?: string } }` — Nested Anthropic-style stream delta event.

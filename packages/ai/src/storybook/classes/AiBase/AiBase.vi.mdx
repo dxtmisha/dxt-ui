@@ -20,7 +20,7 @@ new AiBase(config?: AiBaseConfigOptions) // thông qua lớp kế thừa
 ```
 
 **Tham số:**
-- `config: AiBaseConfigOptions = {}` — tùy chọn cấu hình ban đầu (`id`, `provider`, `key`, `model`, `baseURL`, `headers`, `compress`, `maxRetries`, `timeoutMs`, `shouldRetry`, `logger`, `options`, `tools`, `toolChoice`, `stopWhen`).
+- `config: AiBaseConfigOptions = {}` — tùy chọn cấu hình ban đầu (`id`, `provider`, `key`, `model`, `baseURL`, `headers`, `compress`, `maxRetries`, `timeoutMs`, `logger`, `options`, `tools`, `toolChoice`, `stopWhen`).
 
 ## Các phương thức
 
@@ -40,6 +40,12 @@ new AiBase(config?: AiBaseConfigOptions) // thông qua lớp kế thừa
 ### Vòng đời & đặt lại
 - `reset(): this` — Xóa toàn bộ system prompt, hình ảnh, tệp và văn bản tĩnh đã tích lũy nhưng giữ nguyên công cụ và cấu hình client.
 - `resetTotalUsage(): this` — Đặt lại thống kê tổng token tích lũy về không.
+
+### Phương thức bảo vệ cho lớp con
+- `getToolParams(): AiToolCallParams | undefined` — Trả về tham số gọi công cụ đã chuẩn hóa khi `AiTools` có cấu hình, hoặc `undefined` khi trống.
+- `resetInput(): this` — Xóa các tệp đính kèm đầu vào theo lượt (`images`, `files`, `contents`) mà không ảnh hưởng đến `prompt` hoặc `tools`.
+- `compressImages(): Promise<void>` — Nén các hình ảnh đã tích lũy khi `AiImages` được khởi tạo và tính năng nén được bật trong `AiConfig`.
+- `createUserMessage(contents?: string): ModelMessage` — Tạo tin nhắn `ModelMessage` của người dùng cho Vercel AI SDK kết hợp hình ảnh, tệp, nội dung tĩnh và đầu vào động.
 
 ## Ví dụ mở rộng lớp con
 

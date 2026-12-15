@@ -1,0 +1,89 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiStreamWriter - AI SDK v4 Stream Writer'/>
+
+# AiStreamWriter Class
+
+The `AiStreamWriter` class is a stateful writer over a Web Streams `ReadableStreamDefaultController<AiCliStreamPart>` implementing the Vercel AI SDK v4 `LanguageModel` streaming protocol. It manages automatic block lifecycle transitions (`stream-start`, `response-metadata`, `reasoning-start`/`delta`/`end`, `text-start`/`delta`/`end`, `error`, and `finish`), idempotent terminal completion, and closed-stream safety guards for custom providers such as `AiEndpoint` and `AiClaudeAgent`.
+
+## Key Features
+
+- **Automatic Block Transitions** — opens `reasoning` and `text` blocks lazily on the first non-empty delta and automatically closes the active opposite block when switching between reasoning and text chunks.
+- **Empty Delta Filtering** — skips empty `''` strings without opening or closing blocks, while preserving meaningful whitespace tokens (`' '`, `'\n'`, `'\t'`) and falsy-looking strings such as `'0'`.
+- **Idempotent Completion & Safe Termination** — emits the terminal `finish` part at most once, allows a follow-up `finish(..., true)` call to close the stream without duplicating `finish`, and guards every enqueue/close operation once the stream is closed, failed, or marked closed.
+- **Consumer Cancellation Support** — provides `markClosed()` for `ReadableStream` `cancel()` handlers so subsequent producer writes become safe no-ops without throwing on a cancelled controller.
+- **Fluent Chaining & SSR Isolation** — every mutating method returns `this`, and all state is strictly instance-scoped with zero globals or DOM dependencies.
+
+## Constructor
+
+```typescript
+new AiStreamWriter(
+  controller: ReadableStreamDefaultController<AiCliStreamPart>,
+  textBlockId?: string,
+  reasoningBlockId?: string
+)
+```
+
+**Parameters:**
+- `controller: ReadableStreamDefaultController<AiCliStreamPart>` — underlying Web Streams controller that receives Vercel AI SDK v4 stream parts.
+- `textBlockId: string = 'text-0'` — identifier attached to `text-start`, `text-delta`, and `text-end` events.
+- `reasoningBlockId: string = 'reasoning-0'` — identifier attached to `reasoning-start`, `reasoning-delta`, and `reasoning-end` events.
+
+## Methods
+
+### State Checks
+- `isClosed(): boolean` — Returns `true` if the underlying stream controller has been closed, errored, or marked closed.
+- `isFinished(): boolean` — Returns `true` if a terminal `finish` event has already been emitted.
+- `hasEmittedText(): boolean` — Returns `true` if at least one non-empty text delta has been emitted.
+
+### Writing Stream Parts
+- `start(): this` — Emits the initial `{ type: 'stream-start', warnings: [] }` part if the stream is open.
+- `metadata(modelId: string, id?: string): this` — Emits a `response-metadata` part with `modelId`, current `timestamp: new Date()`, and optional non-empty `id`.
+- `reasoning(delta: string): this` — Skips empty deltas; otherwise closes any active text block, lazily emits `reasoning-start`, and enqueues `reasoning-delta`.
+- `text(delta: string): this` — Skips empty deltas; otherwise closes any active reasoning block, lazily emits `text-start`, marks `hasEmittedText()`, and enqueues `text-delta`.
+- `closeBlocks(): this` — Closes any currently open reasoning or text block (`reasoning-end` / `text-end`) without closing the stream controller (safe no-op if already closed).
+- `error(error: unknown, closeStream?: boolean): this` — Emits an `{ type: 'error', error }` part; when `closeStream` is `true` (defaults to `false`), closes open blocks first and closes the stream controller afterwards.
+
+### Completing & Closing the Stream
+- `finish(finishReason?: AiCliGenerateResult['finishReason'], usage?: AiCliUsage, closeStream?: boolean): this` — Closes open blocks and emits the terminal `finish` part once (defaulting to `{ unified: 'stop', raw: undefined }` and `toAiUsage()`). When `closeStream` is `true` (defaults to `false`), also closes the stream controller even if `finish` was already emitted earlier.
+- `close(): this` — Closes the underlying `controller` once and marks the writer as closed.
+- `fail(error: unknown): this` — Fails the underlying `controller` via `controller.error(error)` once and marks the writer as closed.
+- `markClosed(): this` — Marks the writer as closed without invoking `controller.close()` (intended for `ReadableStream` `cancel()` hooks).
+
+## Usage Example
+
+```typescript
+import { AiStreamWriter, toAiUsage, type AiCliStreamPart } from '@dxtmisha/ai'
+
+let writer: AiStreamWriter | undefined
+
+const stream = new ReadableStream<AiCliStreamPart>({
+  start: (controller) => {
+    writer = new AiStreamWriter(controller)
+
+    writer
+      .start()
+      .metadata('gpt-4o', 'session-42')
+      .reasoning('Analyzing request...')
+      .text('Hello, ')
+      .text('world!')
+      .finish(
+        { unified: 'stop', raw: 'stop' },
+        toAiUsage({ inputTotal: 12, outputTotal: 8 }),
+        true
+      )
+  },
+  cancel: () => {
+    writer?.markClosed()
+  }
+})
+```
+
+## Types
+
+### AiCliStreamPart
+- Union of Vercel AI SDK v4 stream part objects produced by `LanguageModel.doStream()` (`stream-start`, `response-metadata`, `reasoning-start`, `reasoning-delta`, `reasoning-end`, `text-start`, `text-delta`, `text-end`, `error`, `finish`, and related parts).
+
+### AiCliUsage
+- `inputTokens: { total?: number, noCache?: number, cacheRead?: number, cacheWrite?: number }` — Normalized input token counts (built via `toAiUsage()`).
+- `outputTokens: { total?: number, text?: number, reasoning?: number }` — Normalized output token counts (built via `toAiUsage()`).

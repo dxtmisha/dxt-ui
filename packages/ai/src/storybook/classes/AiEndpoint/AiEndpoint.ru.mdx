@@ -1,0 +1,90 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiEndpoint - HTTP и SSE прокси-провайдер'/>
+
+# Класс AiEndpoint
+
+Класс `AiEndpoint` — это безопасный для браузера и SSR HTTP/SSE прокси-провайдер, реализующий контракт `LanguageModel` Vercel AI SDK v4. Он направляет непотоковые (`generateText()`) и потоковые (`streamText()`) запросы через собственный бэкенд-эндпоинт приложения (например, `/api/chat`), чтобы API-ключи провайдеров и закрытые промпты не попадали в клиентский бандл.
+
+## Ключевые особенности
+
+- **Безопасность для браузера и SSR** — использует только стандартные Web API (`fetch`, `ReadableStream`, `TextDecoder`) без зависимостей от Node.js и DOM.
+- **Полный контракт Vercel AI SDK v4** — создаёт модели `LanguageModel`, поддерживающие `doGenerate()` (JSON / `+json` / обычный текст) и `doStream()` (SSE / потоковый текст / JSON-резерв).
+- **Надёжное объединение опций и заголовков** — неразрушающе разрешает `endpoint` / `providerOptions.endpoint` / `baseURL`, дедуплицирует HTTP-заголовки без учёта регистра и фильтрует запрещённые ключи прототипа.
+- **Корректная отмена потоков** — помечает `AiStreamWriter` закрытым и отменяет/освобождает `reader` ответа при отмене потребителем без ошибок `ERR_INVALID_STATE` и разбора обрезанных SSE-фреймов.
+- **Гибкие хуки протокола** — поддерживает пользовательские `fetch`, `buildBody`, `parseResponse` и `parseSseEvent` через `AiEndpointOptions`.
+
+## Конструктор
+
+```typescript
+new AiEndpoint(config?: AiConfigOptions & AiEndpointOptions)
+```
+
+**Параметры:**
+- `config: AiConfigOptions & AiEndpointOptions = {}` — конфигурация клиента и переопределения эндпоинта (поддерживает вложенные `options.providerOptions.endpoint` и резервный `baseURL`).
+
+## Методы
+
+### Парсер и фабрика моделей
+
+#### `getParser`
+Лениво инициализирует и возвращает экземпляр `AiEndpointParser`, связанный с хуками `parseResponse` и `parseSseEvent` данного эндпоинта.
+
+**Параметры:** Нет.
+
+**Возвращает:** `AiEndpointParser` — кэшированный экземпляр парсера ответов и SSE-событий.
+
+```typescript
+const endpoint = new AiEndpoint({ endpoint: '/api/chat' })
+const parser = endpoint.getParser()
+```
+
+#### `createFactory`
+Возвращает функцию-фабрику провайдера Vercel AI SDK (`AiProviderFactory`), создающую экземпляры `LanguageModel` для данного эндпоинта.
+
+**Параметры:** Нет.
+
+**Возвращает:** `AiProviderFactory` — вызываемая фабрика провайдера `(modelId: string) => LanguageModel`.
+
+```typescript
+const endpoint = new AiEndpoint({
+  endpoint: '/api/chat',
+  credentials: 'include'
+})
+const provider = endpoint.createFactory()
+const model = provider('support-bot')
+```
+
+#### `createModel`
+Создаёт совместимую с Vercel AI SDK v4 языковую модель (`AiCliLanguageModel`), привязанную к указанному идентификатору модели (по умолчанию `'default'`, если идентификатор пустой или состоит из пробелов).
+
+**Параметры:**
+- `modelId: string = ''` — целевой идентификатор модели (по умолчанию `'default'`, если пуст).
+
+**Возвращает:** `AiCliLanguageModel` — языковая модель Vercel AI SDK v4 с методами `doGenerate()` и `doStream()`.
+
+```typescript
+const endpoint = new AiEndpoint({
+  endpoint: '/api/chat',
+  headers: { 'x-csrf': 'token-1' }
+})
+const model = endpoint.createModel('chat-v1')
+```
+
+## Типы
+
+### `AiEndpointOptions`
+- `endpoint?: string` — URL бэкенд-эндпоинта (по умолчанию берётся из `options.providerOptions.endpoint.endpoint`, затем из `AiConfigOptions.baseURL`).
+- `method?: string` — HTTP-метод (по умолчанию `'POST'`; для `'GET'` и `'HEAD'` тело запроса не отправляется).
+- `credentials?: RequestCredentials` — режим передачи credentials в `fetch` (например, `'include'` для cookie сессии).
+- `headers?: Record<string, string>` — дополнительные HTTP-заголовки, объединяемые без учёта регистра с базовыми и заголовками вызова.
+- `fetch?: typeof fetch` — пользовательская реализация `fetch` для SSR, middleware или юнит-тестов.
+- `buildBody?: (payload: AiEndpointRequestPayload) => unknown` — пользовательский преобразователь тела запроса.
+- `parseResponse?: (data: unknown) => AiEndpointResponsePayload` — пользовательский парсер непотокового ответа и JSON-резерва.
+- `parseSseEvent?: (data: string, event?: string) => AiEndpointStreamChunk | undefined` — пользовательский парсер SSE-событий.
+
+### `AiEndpointRequestPayload`
+- `model: string` — итоговый идентификатор модели (`'default'`, если не указан).
+- `stream: boolean` — `true` для `doStream()`, `false` для `doGenerate()`.
+- `prompt: unknown[]` — сериализованные сообщения prompt в формате Vercel AI SDK v4.
+- `options?: Record<string, unknown>` — определённые параметры генерации вызова (за исключением `abortSignal` и `headers`).

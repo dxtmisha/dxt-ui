@@ -10,14 +10,14 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 - Немедленно возвращает `[]` для пустого массива.
 - Если задан `url`, обрезает пробелы и парсит строку в экземпляр `URL`. При некорректном URL регистрирует ошибку через `ErrorCenter` (`group: 'ai-files'`, `code: 'invalidUrl'`) и безопасно переходит к `base64` (если задан) либо пропускает элемент.
-- Если задан `base64` (`!== undefined`), автоматически распаковывает строки `data:[mime];base64,<payload>` (извлекая MIME из заголовка с фолбэком на `mime`) либо формирует `FilePart` с исходной строкой.
-- Добавляет поле `filename` только при его наличии.
+- Если задан `base64` (`!== undefined`), делегирует разбор функции `parseAiDataUrl` для распаковки base64 `data:<mime>[;<param>...];base64,<payload>` URL по **RFC 2397** (с поддержкой параметров MIME-типа, например `;charset=utf-8`, регистронезависимых токенов `data:` / `;base64,`, обрезки крайних пробелов, многострочных данных RFC 2045 и фолбэка на `mime` при пустом MIME в заголовке). Несовпадающие или сырые строки передаются в `FilePart` напрямую с исходным `mime`.
+- Добавляет поле `filename` только при его непустом значении.
 
 **Параметры:**
 - `items: readonly AiFileItem[]` — Список файлов или изображений для преобразования:
   - `mime: string` — MIME-тип файла (например, `'application/pdf'`, `'image/png'`).
   - `filename?: string` — Опциональное имя файла.
-  - `base64?: string` — Содержимое файла в кодировке base64.
+  - `base64?: string` — Сырое содержимое в кодировке base64 или base64 `data:` URL по RFC 2397.
   - `url?: string` — Строка URL файла (имеет приоритет над `base64`, если валидна).
 
 **Возвращает:** `FilePart[]` — Массив нормализованных файловых частей Vercel AI SDK (`{ type: 'file', mediaType, data, filename? }`).
@@ -29,11 +29,13 @@ import { toAiFileParts } from '@dxtmisha/ai'
 
 const parts = toAiFileParts([
   { mime: 'application/pdf', filename: 'spec.pdf', base64: 'JVBERi0xLjQ=' },
+  { mime: 'application/octet-stream', base64: 'data:text/plain;charset=utf-8;base64,SGVsbG8=' },
   { mime: 'text/plain', url: 'https://example.com/notes.txt' }
 ])
 
 // [
 //   { type: 'file', mediaType: 'application/pdf', filename: 'spec.pdf', data: 'JVBERi0xLjQ=' },
+//   { type: 'file', mediaType: 'text/plain', data: 'SGVsbG8=' },
 //   { type: 'file', mediaType: 'text/plain', data: URL('https://example.com/notes.txt') }
 // ]
 ```

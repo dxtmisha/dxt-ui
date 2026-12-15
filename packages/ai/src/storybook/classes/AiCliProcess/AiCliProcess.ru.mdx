@@ -4,14 +4,14 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс AiCliProcess
 
-Класс `AiCliProcess` управляет полным жизненным циклом дочерних процессов CLI: ленивой загрузкой `node:child_process`, запуском процессов без shell-интерполяции, взаимоисключающей обработкой `AbortSignal` и `timeoutMs`, корректной остановкой через `SIGTERM` и маршрутизацией ошибок через `ErrorCenter`.
+Класс `AiCliProcess` управляет полным жизненным циклом дочерних процессов CLI: ленивой загрузкой `node:child_process`, предварительной проверкой статуса отмены, запуском процессов без shell-интерполяции, взаимоисключающей обработкой `AbortSignal` и `timeoutMs`, корректной остановкой через `SIGTERM` и маршрутизацией ошибок через `ErrorCenter`.
 
 ## Ключевые особенности
 
-- **Ленивая и дедуплицированная загрузка `node:child_process`** — `ensureSpawn()` загружает `spawn` по требованию и объединяет параллельные вызовы, сохраняя изоморфность модуля.
+- **Ленивая и дедуплицированная загрузка `node:child_process`** — `ensureSpawn()` загружает `spawn` по требованию, проверяет доступность функции и объединяет параллельные вызовы, сохраняя изоморфность модуля.
 - **Взаимоисключающая очистка `abort` и `timeout`** — срабатывание отмены или таймаута немедленно освобождает второй обработчик, а при заранее отменённом `abortSignal` таймер не создаётся.
-- **Идемпотентное завершение** — `terminate()` отправляет `SIGTERM` только при `!childProcess.killed`.
-- **Централизованная телеметрия ошибок** — отправляет события `spawnNotInitialized`, `aborted`, `timeout` и `exit` в `ErrorCenter` с группой `descriptor.providerId`.
+- **Идемпотентное завершение** — `terminate()` отправляет `SIGTERM` только если процесс ещё не остановлен и не имеет `exitCode` или `signalCode`.
+- **Централизованная телеметрия ошибок** — отправляет события `spawnNotInitialized`, `spawnUnavailable`, `aborted`, `timeout`, `processError` и `exit` в `ErrorCenter` с группой `descriptor.providerId`.
 
 ## Конструктор
 
@@ -24,13 +24,25 @@ new AiCliProcess(config: AiCliConfig)
 
 ## Методы
 
+### `assertNotAborted`
+Выбрасывает ошибку отмены и регистрирует событие `aborted` в `ErrorCenter`, если `abortSignal` уже находится в прерванном состоянии.
+
+**Параметры:**
+- `abortSignal?: AbortSignal` — опциональный сигнал отмены для проверки до запуска процесса.
+
+**Возвращает:** `void`.
+
+```typescript
+processManager.assertNotAborted(callOptions.abortSignal)
+```
+
 ### `createExitError`
 Создаёт информативный объект `Error` и регистрирует событие `exit` в `ErrorCenter` при завершении процесса с ненулевым кодом (предпочитая очищенный `stderr`, затем `stdout`).
 
 **Параметры:**
-- `exitCode: number | null` — код завершения процесса (`'unknown'` при `null`).
-- `stderrText: string` — собранный вывод stderr.
-- `stdoutText: string` — собранный вывод stdout.
+- `exitCode?: number | null` — код завершения процесса (`'unknown'` при `null` или `undefined`).
+- `stderrText?: string` — собранный вывод stderr (по умолчанию `''`).
+- `stdoutText?: string` — собранный вывод stdout (по умолчанию `''`).
 
 **Возвращает:** `Error` — экземпляр ошибки.
 
@@ -39,12 +51,26 @@ const error = processManager.createExitError(1, 'Authentication failed', '')
 ```
 
 ### `ensureSpawn`
-Лениво импортирует и кэширует `spawn` из `node:child_process`, объединяя параллельные вызовы.
+Лениво импортирует, проверяет и кэширует `spawn` из `node:child_process`, объединяя параллельные вызовы и сбрасывая промис после завершения для возможности повторной попытки.
 
 **Возвращает:** `Promise<typeof nodeSpawn>` — кэшированная функция `spawn` из Node.js.
 
 ```typescript
 await processManager.ensureSpawn()
+```
+
+### `reportProcessError`
+Регистрирует ошибку запуска или выполнения дочернего процесса в `ErrorCenter` с кодом `processError`.
+
+**Параметры:**
+- `error: unknown` — экземпляр ошибки дочернего процесса или произвольное значение ошибки.
+
+**Возвращает:** `void`.
+
+```typescript
+childProcess.on('error', (error) => {
+  processManager.reportProcessError(error)
+})
 ```
 
 ### `spawn`
@@ -54,8 +80,8 @@ await processManager.ensureSpawn()
 - `outputFormat: AiCliOutputFormat` — формат вывода CLI (`'json'` или `'stream-json'`).
 - `modelId: string` — итоговый идентификатор модели.
 - `promptText: string` — сериализованный текст prompt.
-- `abortSignal: AbortSignal | undefined` — опциональный сигнал отмены.
-- `onCancel: (error: unknown) => void` — колбэк отмены или таймаута.
+- `abortSignal?: AbortSignal` — опциональный сигнал отмены.
+- `onCancel?: (error: unknown) => void` — опциональный колбэк отмены или таймаута.
 
 **Возвращает:** `AiCliSpawnedProcess` — объект с полями `childProcess` и `cleanup()`.
 
@@ -67,13 +93,13 @@ const processManager = new AiCliProcess(config)
 await processManager.ensureSpawn()
 
 const { childProcess, cleanup } = processManager.spawn('json', 'model-1', 'Ping', undefined, (error) => {
-  console.error(error)
+  processManager.reportProcessError(error)
 })
 childProcess.on('close', () => cleanup())
 ```
 
 ### `terminate`
-Корректно завершает работающий дочерний процесс сигналом `SIGTERM`, если он ещё не был остановлен.
+Корректно завершает работающий дочерний процесс сигналом `SIGTERM`, если он ещё не был остановлен и не завершился ранее.
 
 **Параметры:**
 - `childProcess: ChildProcess` — запущенный дочерний процесс.
@@ -83,3 +109,12 @@ childProcess.on('close', () => cleanup())
 ```typescript
 processManager.terminate(childProcess)
 ```
+
+## Типы
+
+### AiCliOutputFormat
+- `'json' | 'stream-json'` — формат вывода, поддерживаемый CLI-провайдерами.
+
+### AiCliSpawnedProcess
+- `childProcess: ChildProcess` — экземпляр дочернего процесса Node.js.
+- `cleanup: () => void` — функция очистки, удаляющая обработчики отмены и сбрасывающая таймеры таймаута.

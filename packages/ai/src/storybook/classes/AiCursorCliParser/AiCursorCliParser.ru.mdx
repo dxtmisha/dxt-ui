@@ -1,0 +1,110 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiCursorCliParser - Парсер вывода Cursor Agent CLI'/>
+
+# Класс AiCursorCliParser
+
+Класс `AiCursorCliParser` наследует `AiStreamJsonCliParser` (который расширяет `AiCliParser`) и привязывает дескриптор `AI_CURSOR_CLI_DESCRIPTOR` для преобразования JSON-конвертов результата Cursor Agent CLI (`agent --output-format json`), потоковых строк NDJSON (`agent --output-format stream-json --stream-partial-output`), специфичных для Cursor блоков сообщений `assistant` и метрик токенов в стандартизированные структуры Vercel AI SDK v4.
+
+## Ключевые особенности
+
+- **Единое наследование Stream-JSON** — специализирует `AiStreamJsonCliParser<AiCursorCliStreamEvent, AiCursorCliResultPayload, AiCursorCliUsage>` с дескриптором `AI_CURSOR_CLI_DESCRIPTOR` (`providerId: 'cursor-cli'`, `displayName: 'Cursor Agent CLI'`).
+- **Извлечение событий `assistant` Cursor** — переопределяет `parseExtraStreamEvent()` для извлечения непустых фрагментов `text-delta` из событий `type: 'assistant'`, поддерживая как строковый `message.content`, так и массив блоков `{ type: 'text', text }` с безопасным пропуском нетекстовых и некорректных элементов.
+- **Двойная поддержка потоковых дельт** — обрабатывает как сообщения `assistant` Cursor, так и вложенные события `stream_event` (`content_block_delta` / `text_delta`) наряду с метаданными сессии `system`/`init` и итоговыми событиями `result`.
+- **Различение конверта CLI и пользовательского JSON** — распознаёт подлинные конверты `type: 'result'` с собственными ключами конверта и сохраняет обычный текст, JSON-массивы и произвольный пользовательский JSON как текст ответа.
+- **Агрегация токенов кэша** — `toUsage()` суммирует `input_tokens`, `cache_read_input_tokens` и `cache_creation_input_tokens`, корректно сохраняя нулевые счётчики (`0`), поддерживая `Readonly` / `null` и отсеивая нечисловые/неконечные значения.
+- **Централизованная маршрутизация ошибок** — отправляет `is_error: true` и пустые не-`success` подтипы в `ErrorCenter` (`group: 'cursor-cli'`, `code: 'status'`).
+
+## Методы
+
+### Публичные методы
+
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Формирует нормализованный объект `LanguageModelV4GenerateResult` (наследуется от `AiCliParser`).
+- `parseStreamEvent(rawLine: string): AiCursorCliStreamEvent | undefined` — Парсит строку NDJSON при наличии собственного строкового поля `type`, возвращая `undefined` для обычного текста или прочего JSON (наследуется от `AiStreamJsonCliParser`).
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Преобразует очищенную строку NDJSON в нормализованное действие `AiCliStreamAction` либо `undefined` для обычного текста (наследуется от `AiStreamJsonCliParser`).
+- `toEmptyUsage(): AiCliUsage` — Возвращает пустой нормализованный объект статистики токенов Vercel AI SDK v4 (наследуется от `AiCliParser`).
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Парсит сырой `stdout` в `AiCliGenerateResult`, откатываясь к обычному тексту при отсутствии конверта Cursor Agent CLI (наследуется от `AiStreamJsonCliParser`).
+- `toUsage(usage?: Readonly<AiCursorCliUsage> | null): AiCliUsage` — Преобразует счётчики токенов Cursor Agent CLI (`input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `output_tokens`) в нормализованный `AiCliUsage` (наследуется от `AiStreamJsonCliParser`).
+
+### Защищённые методы
+
+- `parseExtraStreamEvent(event: AiCursorCliStreamEvent): AiCliStreamAction | undefined` — Перехватывает потоковые события Cursor `type === 'assistant'` и возвращает `{ type: 'text-delta', delta }`, если извлечённый текст не пуст.
+- `toAssistantText(message?: Readonly<AiCursorCliAssistantMessage> | null): string` — Извлекает и объединяет текст из полезной нагрузки сообщения `assistant` Cursor (строка или массив частей `{ type: 'text', text }`), возвращая `''` для пустых, nullish или нетекстовых данных.
+
+## Пример использования
+
+```typescript
+import { AiCursorCliParser } from '@dxtmisha/ai'
+
+const parser = new AiCursorCliParser()
+
+const result = parser.toGenerateResult(
+  JSON.stringify({
+    type: 'result',
+    subtype: 'success',
+    is_error: false,
+    session_id: 'cursor-sess-1',
+    result: 'Ответ Cursor',
+    usage: {
+      input_tokens: 100,
+      cache_read_input_tokens: 30,
+      cache_creation_input_tokens: 10,
+      output_tokens: 45
+    }
+  }),
+  'gpt-5'
+)
+
+const action = parser.parseStreamLine(
+  JSON.stringify({
+    type: 'assistant',
+    message: {
+      role: 'assistant',
+      content: [{ type: 'text', text: 'Привет, Cursor!' }]
+    }
+  })
+)
+// { type: 'text-delta', delta: 'Привет, Cursor!' }
+```
+
+## Типы
+
+### AiCursorCliUsage
+- `input_tokens?: number` — количество некэшированных входных токенов.
+- `output_tokens?: number` — количество выходных токенов.
+- `cache_read_input_tokens?: number` — количество входных токенов, прочитанных из кэша.
+- `cache_creation_input_tokens?: number` — количество входных токенов, записанных в кэш.
+
+### AiCursorCliResultPayload
+- `type?: string` — тип события (`'result'`).
+- `subtype?: string` — подтип результата (например, `'success'`, `'error'`).
+- `is_error?: boolean` — завершилось ли выполнение с ошибкой.
+- `result?: string` — сгенерированный текст ответа или сообщение об ошибке.
+- `session_id?: string` — идентификатор сессии.
+- `usage?: AiCursorCliUsage` — сырые метрики токенов.
+
+### AiCursorCliMessageContentPart
+- `type?: string` — тип части содержимого (например, `'text'`).
+- `text?: string` — текстовое содержимое.
+
+### AiCursorCliAssistantMessage
+- `role?: string` — роль сообщения (`'assistant'`).
+- `content?: AiCursorCliMessageContentPart[] | string` — массив частей содержимого или строка текста.
+
+### AiCursorCliStreamDelta
+- `type?: string` — тип фрагмента (например, `'text_delta'`).
+- `text?: string` — инкрементальный фрагмент текста.
+
+### AiCursorCliStreamInnerEvent
+- `type?: string` — тип внутреннего события (например, `'content_block_delta'`).
+- `delta?: AiCursorCliStreamDelta` — данные инкрементального фрагмента.
+
+### AiCursorCliStreamEvent
+- `type?: string` — тип события (`'system'`, `'user'`, `'thinking'`, `'assistant'`, `'tool_call'`, `'stream_event'`, `'result'`).
+- `subtype?: string` — подтип события (например, `'init'`, `'success'`).
+- `session_id?: string` — идентификатор сессии.
+- `is_error?: boolean` — указывает ли итоговое событие `result` на ошибку.
+- `result?: string` — итоговый текст результата в событии `result`.
+- `usage?: AiCursorCliUsage` — метрики токенов в итоговом событии `result`.
+- `message?: AiCursorCliAssistantMessage` — данные сообщения ассистента при `type === 'assistant'`.
+- `event?: AiCursorCliStreamInnerEvent` — вложенное событие потока при `type === 'stream_event'`.

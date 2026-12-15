@@ -248,17 +248,6 @@ export abstract class AiBase {
   }
 
   /**
-   * Combines persistent prompt prefix with provided contents.
-   *
-   * Объединяет постоянный префикс prompt с переданным содержимым.
-   * @param contents input contents / входное содержимое
-   * @returns combined prompt content / объединенное содержимое prompt
-   */
-  protected getMainContents(contents: string = ''): string {
-    return `${this.prompt?.get() ?? ''}\n${contents}`
-  }
-
-  /**
    * Returns resolved tool execution parameters when `AiTools` is configured, or `undefined` when empty.
    *
    * Возвращает параметры вызова инструментов, если `AiTools` настроен, либо `undefined`, если инструменты не заданы.

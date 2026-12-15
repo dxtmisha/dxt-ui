@@ -9,9 +9,9 @@ Lớp `AiImages` kế thừa `AiFiles<AiImageItem>` để quản lý danh sách 
 ## Các tính năng chính
 
 - **Kế thừa `AiFiles<AiImageItem>`** — thừa hưởng sao chép phần tử phòng vệ, `add()`, `get()`, `reset()` và chuyển đổi `toParts()` sang `FilePart[]` của Vercel AI SDK.
-- **Nén hàng loạt song song** — `compress()` nén đồng thời toàn bộ hình ảnh đã tích lũy bằng `maxSize` và `mime` từ `AiConfig`.
-- **Dự phòng bền bỉ & định tuyến lỗi** — tự động dùng `AI_IMAGE_COMPRESS_MAX_SIZE` (`1280`) khi `maxSize` không hợp lệ, bỏ qua nguồn rỗng và ghi nhận lỗi `resizeImage` qua `ErrorCenter` đồng thời giữ nguyên ảnh gốc.
-- **Hỗ trợ Data URL & URL** — xử lý chuỗi base64 thô, `data:` URL và URL HTTP(S) từ xa.
+- **Nén hàng loạt song song** — `compress()` nén đồng thời toàn bộ hình ảnh đã tích lũy bằng `maxSize` và `mime` từ `AiConfig`, an toàn loại bỏ kết quả cũ nếu `reset()` được gọi trong khi đang nén và giữ lại các ảnh được thêm song song.
+- **Dự phòng bền bỉ & định tuyến lỗi** — tự động dùng `AI_IMAGE_COMPRESS_MAX_SIZE` (`1280`) khi `maxSize` không hợp lệ, bỏ qua nguồn rỗng hoặc chỉ chứa khoảng trắng, dự phòng về `image.mime` khi `options.mime` rỗng và ghi nhận lỗi `resizeImage` qua `ErrorCenter` đồng thời giữ nguyên ảnh gốc.
+- **Hỗ trợ RFC 2397 Data URL & URL** — xử lý chuỗi base64 thô, `data:` URL không phân biệt hoa thường (phân tích qua `parseAiDataUrl`, hỗ trợ MIME có tham số và dự phòng khi thiếu MIME) cùng URL HTTP(S) từ xa.
 
 ## Hàm khởi tạo
 
@@ -25,8 +25,8 @@ new AiImages(config: AiConfig)
 ## Các phương thức
 
 ### Nén hình ảnh
-- `compress(): Promise<this>` — Nén đồng thời tất cả hình ảnh đã tích lũy theo `AiConfig.getCompress()` và trả về thực thể hiện tại.
-- `compressItem(image: AiImageItem, options?: AiImageCompressOptions): Promise<AiImageItem>` — Nén một `AiImageItem` đơn lẻ (mặc định `options` lấy từ `config.getCompress()`) và trả về ảnh đã nén, hoặc giữ nguyên ảnh gốc nếu không thay đổi hay xảy ra lỗi.
+- `compress(): Promise<this>` — Nén đồng thời tất cả hình ảnh đã tích lũy theo `AiConfig.getCompress()`, xử lý an toàn các lệnh gọi `reset()` và `add()` đồng thời, rồi trả về thực thể hiện tại.
+- `compressItem(image: AiImageItem, options?: AiImageCompressOptions): Promise<AiImageItem>` — Nén một `AiImageItem` đơn lẻ (mặc định `options` lấy từ `config.getCompress()`), phân tích kết quả `data:` URL qua `parseAiDataUrl` và trả về ảnh đã nén, hoặc giữ nguyên ảnh gốc nếu kết quả rỗng/khoảng trắng hay xảy ra lỗi.
 
 ### Kế thừa từ `AiFiles<AiImageItem>`
 - `get(): AiImageItem[]` — Trả về bản sao nông của danh sách hình ảnh kèm bản sao từng phần tử.

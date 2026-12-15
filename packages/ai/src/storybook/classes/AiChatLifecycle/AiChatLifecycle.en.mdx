@@ -1,0 +1,147 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiChatLifecycle - Chat Turn Lifecycle Manager'/>
+
+# AiChatLifecycle Class
+
+The `AiChatLifecycle` class manages generation lifecycle state for `AiChat`, including turn status tracking (`status`), overlapping request concurrency control (`concurrency`), synchronous slot reservation, sequential FIFO promise queuing, and centralized `AbortController` orchestration.
+
+## Key Features
+
+- **Race-Free Concurrency Policies** — enforces `'reject'`, `'abort-previous'`, `'queue'`, and `'allow'` policies synchronously at slot acquisition time (`activeSlots` and `pendingSlotControllers`), preventing same-tick microtask races.
+- **Unified Abort Orchestration** — tracks both active request controllers and pending reserved slot controllers, cancelling all of them safely via snapshot iteration in `abort()`.
+- **Leak-Free Abort Signal Linking** — delegates signal composition to `linkAbortSignals()` inside `createAbortContext()` and exposes an idempotent `cleanup()` callback to detach listeners and release controller references.
+- **Status Change Deduplication & Fluent API** — emits `onStatusChange` strictly when `status` transitions to a new value; setters and `abort()` return `this` for chaining.
+- **SSR-Safe Instance Isolation** — relies exclusively on standard Web/Node `AbortController` and per-instance state with zero DOM dependencies or shared globals.
+
+## Constructor
+
+```typescript
+new AiChatLifecycle(concurrency?: AiChatConcurrency)
+```
+
+**Parameters:**
+- `concurrency: AiChatConcurrency = 'reject'` — initial concurrency policy controlling overlapping chat turns (`'reject'`, `'abort-previous'`, `'queue'`, or `'allow'`).
+
+## Methods
+
+### State & Configuration
+- `isGenerating(): boolean` — Returns `true` when at least one active request controller is currently registered via `createAbortContext()`.
+- `getConcurrency(): AiChatConcurrency` — Returns the active concurrency policy for overlapping chat turns.
+- `getStatus(): AiChatStatus` — Returns the current chat lifecycle status (`'idle'`, `'loading'`, `'streaming'`, or `'error'`).
+- `setConcurrency(concurrency: AiChatConcurrency): this` — Updates the concurrency policy for subsequent `acquireSlot()` calls and returns `this`.
+- `setStatus(status: AiChatStatus, onStatusChange?: (status: AiChatStatus) => void): this` — Updates the lifecycle status, invokes `onStatusChange(status)` only if the value actually changed, and returns `this`.
+
+### Concurrency & Abort Orchestration
+
+#### `abort`
+Aborts all currently active tracked request controllers (`activeControllers`) and pending reserved slot controllers (`pendingSlotControllers`) using snapshot iteration so controllers registered re-entrantly inside abort listeners are not affected.
+
+**Parameters:**
+- `reason?: unknown` — optional abort reason forwarded to each non-aborted `AbortController`.
+
+**Returns:** `this` — current `AiChatLifecycle` instance.
+
+```typescript
+lifecycle.abort(new Error('User cancelled generation'))
+```
+
+#### `acquireSlot`
+Acquires an execution slot according to the configured `concurrency` policy:
+- `'allow'` — immediately resolves `{ allowed: true, release }`.
+- `'reject'` — synchronously reserves a slot if no slot or active generation is in progress; otherwise resolves `{ allowed: false, release }`.
+- `'abort-previous'` — immediately aborts any active requests and pending slots with `Error('Superseded by a newer chat request.')`, reserves a fresh slot controller, and returns its `AbortSignal` as `slot.signal`.
+- `'queue'` — appends the turn to an internal FIFO promise chain, registers a slot-scoped abort controller so `abort()` also cancels queued turns, and resolves `{ allowed: true, signal, release }` once all earlier turns release their slots.
+
+**Parameters:** None.
+
+**Returns:** `Promise<AiChatTurnSlot>` — slot authorization flag (`allowed`), optional slot-scoped `signal`, and an idempotent `release()` callback.
+
+```typescript
+const slot = await lifecycle.acquireSlot()
+
+if (!slot.allowed) {
+  return
+}
+
+try {
+  // Execute turn
+} finally {
+  slot.release()
+}
+```
+
+#### `createAbortContext`
+Creates a linked `AbortController` via `linkAbortSignals()`, registers it in `activeControllers` (making `isGenerating()` return `true`), and returns a cleanup handle that detaches all source `abort` listeners and removes the controller from tracking.
+
+**Parameters:**
+- `signals: ReadonlyArray<AbortSignal | null | undefined> = []` — optional source abort signals (such as `slot.signal` and user-provided request signals) to link into the tracked controller.
+
+**Returns:** `AiLinkedAbortController` — object containing the tracked `controller` and an idempotent `cleanup()` callback.
+
+```typescript
+const abortContext = lifecycle.createAbortContext([slot.signal, externalController.signal])
+
+try {
+  await runModelRequest({ abortSignal: abortContext.controller.signal })
+} finally {
+  abortContext.cleanup()
+}
+```
+
+## Usage Example
+
+```typescript
+import { AiChatLifecycle } from '@dxtmisha/ai'
+
+const lifecycle = new AiChatLifecycle('abort-previous')
+
+async function runTurn(
+  execute: (signal: AbortSignal) => Promise<void>,
+  externalSignal?: AbortSignal
+): Promise<void> {
+  const slot = await lifecycle.acquireSlot()
+
+  if (!slot.allowed) {
+    return
+  }
+
+  try {
+    const abortContext = lifecycle.createAbortContext([slot.signal, externalSignal])
+    lifecycle.setStatus('loading', (status) => {
+      console.log('Status changed:', status)
+    })
+
+    try {
+      await execute(abortContext.controller.signal)
+    } finally {
+      abortContext.cleanup()
+      if (!lifecycle.isGenerating()) {
+        lifecycle.setStatus('idle')
+      }
+    }
+  } finally {
+    slot.release()
+  }
+}
+```
+
+## Types
+
+### AiChatTurnSlot
+- `allowed: boolean` — Whether the turn is permitted to proceed under the active concurrency policy.
+- `signal?: AbortSignal` — Optional slot-scoped abort signal (provided in `'abort-previous'` mode) aborted if a newer turn supersedes this slot before execution starts.
+- `release: () => void` — Idempotent callback releasing the acquired slot and advancing queued turns.
+
+### AiChatStatus
+- `'idle' | 'loading' | 'streaming' | 'error'` — Lifecycle states of an `AiChat` session.
+
+### AiChatConcurrency
+- `'reject'` — Rejects overlapping turns with `{ allowed: false }` while a slot or generation is active (default).
+- `'abort-previous'` — Cancels active and pending turns and lets the newest turn proceed immediately.
+- `'queue'` — Serializes overlapping turns strictly in FIFO order; calling `abort()` cancels the currently active request while queued turns advance once the active slot releases.
+- `'allow'` — Permits overlapping turns to execute concurrently without restriction.
+
+### AiLinkedAbortController
+- `controller: AbortController` — Tracked abort controller cancelled when `lifecycle.abort()` is invoked or any linked source signal aborts.
+- `cleanup: () => void` — Idempotent callback that detaches source signal listeners and unregisters `controller` from `activeControllers`.

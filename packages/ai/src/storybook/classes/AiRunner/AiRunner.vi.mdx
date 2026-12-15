@@ -4,14 +4,14 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Lớp AiRunner
 
-Lớp `AiRunner` là **Bộ thực thi tạo nội dung & phát luồng cốt lõi** trong `@dxtmisha/ai`. Lớp điều phối khởi tạo mô hình lười (`AiModel`), hook tiền xử lý (như nén hình ảnh), lời gọi `generateText()` và `streamText()` của Vercel AI SDK, thử lại lũy thừa (`1000ms`, `× 1.6`), kết hợp `AbortSignal` với `timeoutMs`, thống kê tổng token và ghi nhật ký chẩn đoán (`AiLogger`).
+Lớp `AiRunner` là **Bộ thực thi tạo nội dung & phát luồng cốt lõi** trong `@dxtmisha/ai`. Lớp điều phối khởi tạo mô hình lười (`AiModel`), hook tiền xử lý (như nén hình ảnh), lời gọi `generateText()` và `streamText()` của Vercel AI SDK, chuyển tiếp trực tiếp `maxRetries` và `timeout` sang SDK, liên kết `AbortSignal` qua `linkAbortSignals`, luồng thống nhất (`generateStream()` / `generateFullStream()`), thống kê tổng token và ghi nhật ký chẩn đoán (`AiLogger`).
 
 ## Các tính năng chính
 
-- **Đường ống thực thi thống nhất** — vận hành tạo văn bản, JSON theo schema, gọi công cụ, luồng văn bản và luồng sự kiện định kiểu cho cả `Ai` và `AiChat`.
-- **Thử lại thông minh & ngắt chờ tức thì** — tự động bỏ qua các lỗi client/xác thực không thể thử lại (`400`, `401`, `403`, `404`, `405`, `422`, `AbortError`, `AI_NoOutputGeneratedError`, v.v.), hỗ trợ hàm `shouldRetry` tùy chỉnh và hủy thời gian chờ ngay lập tức khi có tín hiệu hủy.
-- **Phân biệt hủy chủ động & hết thời gian chờ** — kết hợp `config.options.abortSignal`, `abortSignal` của lời gọi và `timeoutMs`, phân biệt rõ hủy từ người gọi (`status: 'aborted'`) với lỗi quá hạn thời gian (`status: 'error'`).
-- **Tích lũy token & bản chụp kết quả cuối** — theo dõi tổng token qua `getTotalUsage()` và trả về bản sao phòng thủ từ `getLastResult()`.
+- **Đường ống thực thi thống nhất** — vận hành tạo văn bản, JSON theo schema, gọi công cụ, luồng văn bản và luồng sự kiện định kiểu cho cả `Ai` và `AiChat` thông qua vòng đời `executeStream()` dùng chung.
+- **Thử lại & giới hạn thời gian gốc của Vercel AI SDK** — chuyển tiếp `maxRetries` đã chuẩn hóa và `timeoutMs` (dưới dạng `timeout`) trực tiếp vào `generateText()` và `streamText()`, giữ nguyên các ghi đè hợp lệ trong `config.options`.
+- **Liên kết tín hiệu hủy & phân biệt với quá hạn** — hợp nhất `config.options.abortSignal` và `abortSignal` của lời gọi bằng `linkAbortSignals` kèm tự động dọn listener trong `finally`, phân biệt rõ hủy từ người gọi (`status: 'aborted'`) với lỗi quá hạn thời gian hoặc lỗi nhà cung cấp (`status: 'error'`).
+- **Thu thập siêu dữ liệu bền vững & bản chụp phòng thủ** — phân giải song song siêu dữ liệu luồng (`finishReason`, `usage`, `toolCalls`, `toolResults`, `responseMessages`) qua `Promise.allSettled`, tích lũy tổng token trong `getTotalUsage()` và trả về bản sao nông từ `getLastResult()`.
 
 ## Hàm khởi tạo
 
@@ -24,7 +24,7 @@ new AiRunner(
 ```
 
 **Tham số:**
-- `config: AiConfig` — trình quản lý cấu hình client cung cấp số lần thử lại, timeout, headers và tùy chọn gọi.
+- `config: AiConfig` — trình quản lý cấu hình client cung cấp `maxRetries`, `timeoutMs`, headers và tùy chọn gọi.
 - `model: AiModel` — trình quản lý mô hình ngôn ngữ phân giải `LanguageModel`.
 - `logger: AiLogger` — thực thể trình ghi nhật ký chẩn đoán.
 
@@ -39,13 +39,13 @@ new AiRunner(
 ### Thực thi tạo nội dung
 
 #### `generate`
-Thực thi tạo nội dung không phát luồng qua `generateText()` kèm thử lại lũy thừa, đầu ra có cấu trúc `output`, tham số công cụ và giới hạn `timeoutMs`.
+Thực thi tạo nội dung không phát luồng qua `generateText()` của Vercel AI SDK với chuyển tiếp trực tiếp `maxRetries` và `timeout`, đầu ra có cấu trúc `output`, tham số công cụ, tín hiệu hủy liên kết và báo cáo đầy đủ trạng thái, token, lỗi.
 
 **Tham số:**
 - `createMessages: () => ModelMessage[]` — hàm tạo mảng `ModelMessage[]` sau khi `onBeforeRequest` hoàn tất.
 - `options: AiRunnerGenerateOptions<TOutput> = {}` — các tùy chọn `system`, `tools`, `output`, `abortSignal`, `exitOnError` và `onBeforeRequest`.
 
-**Trả về:** `Promise<AiGenerateResult<TOutput>>` — kết quả có cấu trúc gồm `status`, `completed`, `text`, `output`, `usage`, `finishReason`, thông tin công cụ và `error`.
+**Trả về:** `Promise<AiGenerateResult<TOutput>>` — kết quả có cấu trúc gồm `status`, `completed`, `text`, `output`, `usage`, `finishReason`, thông tin công cụ, `responseMessages` và `error`.
 
 ```typescript
 const result = await runner.generate(
@@ -55,7 +55,7 @@ const result = await runner.generate(
 ```
 
 #### `generateFullStream`
-Thực thi phát luồng qua `streamText()` và trả về các sự kiện `AiStreamEvent` chuẩn hóa (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`).
+Thực thi phát luồng qua `streamText()` của Vercel AI SDK (ưu tiên `result.stream` và dự phòng `result.fullStream` / `result.textStream`) và trả về các sự kiện `AiStreamEvent` chuẩn hóa (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`).
 
 **Tham số:**
 - `createMessages: () => ModelMessage[]` — hàm tạo mảng `ModelMessage[]` sau khi `onBeforeRequest` hoàn tất.
@@ -72,7 +72,7 @@ for await (const event of runner.generateFullStream(() => [{ role: 'user', conte
 ```
 
 #### `generateStream`
-Thực thi phát luồng qua `streamText()`, trả về các đoạn văn bản không rỗng và lưu siêu dữ liệu cuối cùng vào `getLastResult()`.
+Thực thi phát luồng qua `streamText()` của Vercel AI SDK theo vòng đời luồng thống nhất, trả về các đoạn văn bản không rỗng và lưu siêu dữ liệu cuối cùng vào `getLastResult()`.
 
 **Tham số:**
 - `createMessages: () => ModelMessage[]` — hàm tạo mảng `ModelMessage[]` sau khi `onBeforeRequest` hoàn tất.
@@ -92,14 +92,14 @@ for await (const chunk of runner.generateStream(() => [{ role: 'user', content: 
 - `system?: string` — chuỗi system prompt tùy chọn.
 - `tools?: AiToolCallParams` — tham số gọi công cụ (`tools`, `toolChoice`, `stopWhen`).
 - `output?: OutputInterface<TOutput>` — đặc tả đầu ra có cấu trúc của Vercel AI SDK.
-- `abortSignal?: AbortSignal` — tín hiệu hủy quá trình tạo và thời gian chờ thử lại.
+- `abortSignal?: AbortSignal` — tín hiệu hủy bên ngoài được liên kết với `config.options.abortSignal` để hủy quá trình tạo.
 - `exitOnError?: boolean` — có gọi `process.exit(1)` khi lỗi không thể phục hồi trên Node.js hay không.
-- `onBeforeRequest?: () => Promise<void>` — hook bất đồng bộ chạy một lần trước lần thử đầu tiên.
+- `onBeforeRequest?: () => Promise<void>` — hook bất đồng bộ chạy một lần trước khi gọi `generateText()`.
 
 ### AiRunnerStreamOptions
 - `system?: string` — chuỗi system prompt tùy chọn.
 - `tools?: AiToolCallParams` — tham số gọi công cụ.
-- `abortSignal?: AbortSignal` — tín hiệu hủy luồng.
+- `abortSignal?: AbortSignal` — tín hiệu hủy luồng bên ngoài được liên kết với `config.options.abortSignal`.
 - `onBeforeRequest?: () => Promise<void>` — hook bất đồng bộ chạy trước khi bắt đầu luồng.
 - `onStart?: () => void` — callback được gọi khi `streamText()` bắt đầu.
-- `onError?: (error: unknown) => void` — callback được gọi một lần khi luồng phát sinh lỗi.
+- `onError?: (error: unknown) => void` — callback được gọi một lần khi luồng phát sinh lỗi (không gọi khi người dùng chủ động hủy).

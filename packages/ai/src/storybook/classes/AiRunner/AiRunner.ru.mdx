@@ -4,14 +4,14 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Класс AiRunner
 
-Класс `AiRunner` — это базовый **движок выполнения генерации и потоковой передачи** в пакете `@dxtmisha/ai`. Он координирует ленивую инициализацию модели (`AiModel`), хуки подготовки перед запросом (например, сжатие изображений), вызовы `generateText()` и `streamText()` из Vercel AI SDK, экспоненциальные повторные попытки (`1000мс`, `× 1.6`), объединение `AbortSignal` с `timeoutMs`, суммарный учёт токенов и диагностическое логирование (`AiLogger`).
+Класс `AiRunner` — это базовый **движок выполнения генерации и потоковой передачи** в пакете `@dxtmisha/ai`. Он координирует ленивую инициализацию модели (`AiModel`), хуки подготовки перед запросом (например, сжатие изображений), вызовы `generateText()` и `streamText()` из Vercel AI SDK, нативный проброс `maxRetries` и `timeout`, связывание `AbortSignal` через `linkAbortSignals`, унифицированную потоковую передачу (`generateStream()` / `generateFullStream()`), суммарный учёт токенов и диагностическое логирование (`AiLogger`).
 
 ## Ключевые особенности
 
-- **Единый конвейер выполнения** — обслуживает текстовую, структурированную (JSON по схеме), инструментальную и потоковую генерацию для `Ai` и `AiChat`.
-- **Умная фильтрация повторов и прерываемая задержка** — автоматически пропускает неповторяемые ошибки клиента и валидации (`400`, `401`, `403`, `404`, `405`, `422`, `AbortError`, `AI_NoOutputGeneratedError` и др.), поддерживает пользовательский `shouldRetry` и мгновенно прерывает ожидание при отмене.
-- **Разделение отмены и таймаута** — объединяет `config.options.abortSignal`, сигнал вызова `abortSignal` и `timeoutMs`, чётко различая отмену пользователем (`status: 'aborted'`) и истечение времени ожидания (`status: 'error'`).
-- **Накопление токенов и снимок последнего ответа** — суммирует статистику в `getTotalUsage()` и возвращает защитные копии из `getLastResult()`.
+- **Единый конвейер выполнения** — обслуживает текстовую, структурированную (JSON по схеме), инструментальную и потоковую генерацию для `Ai` и `AiChat` через единый жизненный цикл `executeStream()`.
+- **Нативные повторы и таймауты Vercel AI SDK** — передаёт нормализованные `maxRetries` и `timeoutMs` (как `timeout`) напрямую в `generateText()` и `streamText()`, не затирая пользовательские переопределения из `config.options`.
+- **Связывание сигналов отмены и разделение с таймаутом** — объединяет `config.options.abortSignal` и сигнал вызова `abortSignal` через `linkAbortSignals` с автоматической очисткой слушателей в `finally`, чётко различая отмену пользователем (`status: 'aborted'`) и таймауты/ошибки провайдера (`status: 'error'`).
+- **Устойчивый сбор метаданных и защитные снимки** — параллельно извлекает метаданные потока (`finishReason`, `usage`, `toolCalls`, `toolResults`, `responseMessages`) через `Promise.allSettled`, суммирует расход токенов в `getTotalUsage()` и возвращает защитные копии из `getLastResult()`.
 
 ## Конструктор
 
@@ -24,7 +24,7 @@ new AiRunner(
 ```
 
 **Параметры:**
-- `config: AiConfig` — менеджер конфигурации клиента (повторы, таймауты, заголовки, параметры вызова).
+- `config: AiConfig` — менеджер конфигурации клиента (`maxRetries`, `timeoutMs`, заголовки, параметры вызова).
 - `model: AiModel` — менеджер языковой модели, разрешающий активный `LanguageModel`.
 - `logger: AiLogger` — экземпляр диагностического логгера.
 
@@ -39,13 +39,13 @@ new AiRunner(
 ### Выполнение генерации
 
 #### `generate`
-Выполняет непотоковую генерацию через `generateText()` с экспоненциальными повторами, опциональным структурированным `output`, инструментами и контролем `timeoutMs`.
+Выполняет непотоковую генерацию через `generateText()` Vercel AI SDK с нативным пробросом `maxRetries` и `timeout`, опциональным структурированным `output`, инструментами, связанными сигналами отмены и полным отчётом о статусе, токенах и ошибках.
 
 **Параметры:**
 - `createMessages: () => ModelMessage[]` — функция сборки `ModelMessage[]` после завершения `onBeforeRequest`.
 - `options: AiRunnerGenerateOptions<TOutput> = {}` — опциональные настройки `system`, `tools`, `output`, `abortSignal`, `exitOnError` и `onBeforeRequest`.
 
-**Возвращает:** `Promise<AiGenerateResult<TOutput>>` — структурированный результат со статусом, текстом, `output`, `usage`, `finishReason`, шагами инструментов и `error`.
+**Возвращает:** `Promise<AiGenerateResult<TOutput>>` — структурированный результат со статусом, текстом, `output`, `usage`, `finishReason`, шагами инструментов, `responseMessages` и `error`.
 
 ```typescript
 const result = await runner.generate(
@@ -55,7 +55,7 @@ const result = await runner.generate(
 ```
 
 #### `generateFullStream`
-Выполняет потоковую генерацию через `streamText()` и отдаёт нормализованные события `AiStreamEvent` (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`).
+Выполняет потоковую генерацию через `streamText()` Vercel AI SDK (предпочитая `result.stream` с откатом на `result.fullStream` / `result.textStream`) и отдаёт нормализованные события `AiStreamEvent` (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`).
 
 **Параметры:**
 - `createMessages: () => ModelMessage[]` — функция сборки `ModelMessage[]` после завершения `onBeforeRequest`.
@@ -72,7 +72,7 @@ for await (const event of runner.generateFullStream(() => [{ role: 'user', conte
 ```
 
 #### `generateStream`
-Выполняет потоковую генерацию через `streamText()`, отдавая непустые текстовые фрагменты и сохраняя итоговые метаданные в `getLastResult()`.
+Выполняет потоковую генерацию через `streamText()` Vercel AI SDK по единому жизненному циклу потока, отдавая непустые текстовые фрагменты и сохраняя итоговые метаданные в `getLastResult()`.
 
 **Параметры:**
 - `createMessages: () => ModelMessage[]` — функция сборки `ModelMessage[]` после завершения `onBeforeRequest`.
@@ -92,14 +92,14 @@ for await (const chunk of runner.generateStream(() => [{ role: 'user', content: 
 - `system?: string` — опциональный системный prompt.
 - `tools?: AiToolCallParams` — опциональные параметры инструментов (`tools`, `toolChoice`, `stopWhen`).
 - `output?: OutputInterface<TOutput>` — опциональная спецификация структурированного вывода Vercel AI SDK.
-- `abortSignal?: AbortSignal` — опциональный внешний сигнал отмены генерации и retry-задержек.
+- `abortSignal?: AbortSignal` — опциональный внешний сигнал отмены, объединяемый с `config.options.abortSignal`.
 - `exitOnError?: boolean` — завершать ли процесс через `process.exit(1)` при неустранимой ошибке в Node.js.
-- `onBeforeRequest?: () => Promise<void>` — опциональный асинхронный хук перед первой попыткой запроса.
+- `onBeforeRequest?: () => Promise<void>` — опциональный асинхронный хук перед вызовом `generateText()`.
 
 ### AiRunnerStreamOptions
 - `system?: string` — опциональный системный prompt.
 - `tools?: AiToolCallParams` — опциональные параметры инструментов.
-- `abortSignal?: AbortSignal` — опциональный сигнал отмены потока.
+- `abortSignal?: AbortSignal` — опциональный внешний сигнал отмены потока, объединяемый с `config.options.abortSignal`.
 - `onBeforeRequest?: () => Promise<void>` — опциональный асинхронный хук перед запуском потока.
 - `onStart?: () => void` — колбэк при старте `streamText()`.
-- `onError?: (error: unknown) => void` — колбэк, вызываемый один раз при ошибке потока.
+- `onError?: (error: unknown) => void` — колбэк, вызываемый один раз при ошибке потока (не вызывается при отмене пользователем).
