@@ -58,7 +58,7 @@
   &__labelSlider+&__slider,
   &__input+&__slider,
   &__value+&__slider {
-    margin-left: ui.v('??sliderMargin');
+    margin-inline-start: ui.v('??sliderMargin');
   }
 
   &--vertical {
@@ -81,7 +81,7 @@
   &--vertical &__labelSlider+&__slider,
   &--vertical &__input+&__slider,
   &--vertical &__value+&__slider {
-    margin-left: unset;
+    margin-inline-start: unset;
     margin-top: ui.v('??sliderMargin');
   }
 }

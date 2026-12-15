@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { computed, createApp, defineComponent, h, nextTick, ref, type App } from 'vue'
+import { computed, createApp, defineComponent, h, nextTick, ref, type App, type Slots } from 'vue'
 
 import { InputCodeDesign } from '../InputCodeDesign'
 import type { InputCodeProps } from '../props'
@@ -60,14 +60,19 @@ const InputCodeItemWrapper = defineComponent({
 
 const FieldLabelStub = defineComponent({
   props: {
-    label: { type: String, default: undefined },
+    label: { type: [String, Number], default: undefined },
+    labelId: { type: String, default: undefined },
     loading: { type: Boolean, default: false }
   },
-  setup(props) {
+  setup(props, { slots }) {
     return () => h(
       'label',
       { 'class': 'd1-fieldLabel', 'data-loading': String(Boolean(props.loading)) },
-      props.label
+      [
+        (props.label !== undefined && props.label !== '') || slots.label
+          ? h('span', { id: props.labelId, class: 'd1-fieldLabel__label' }, slots.label ? slots.label() : String(props.label))
+          : null
+      ]
     )
   }
 })
@@ -107,7 +112,8 @@ describe('InputCode (Integration)', () => {
 
   const mountInputCode = (
     props: InputCodeProps = {},
-    attrs: Record<string, unknown> = {}
+    attrs: Record<string, unknown> = {},
+    slots?: Slots | Record<string, () => unknown>
   ) => {
     const container = document.createElement('div')
     document.body.appendChild(container)
@@ -126,7 +132,8 @@ describe('InputCode (Integration)', () => {
         length: { type: Number, default: 4 },
         value: { type: String, default: undefined },
         modelValue: { type: String, default: undefined },
-        label: { type: String, default: undefined },
+        label: { type: [String, Number], default: undefined },
+        labelId: { type: String, default: undefined },
         helperMessage: { type: String, default: undefined },
         warningMessage: { type: String, default: undefined },
         validationMessage: { type: String, default: undefined },
@@ -175,7 +182,7 @@ describe('InputCode (Integration)', () => {
     })
 
     const app = createApp({
-      render: () => h(Component as never, { ...props, ...attrs, ref: exposedRef })
+      render: () => h(Component as never, { ...props, ...attrs, ref: exposedRef }, slots as never)
     })
 
     app.mount(container)
@@ -189,7 +196,7 @@ describe('InputCode (Integration)', () => {
     }
   }
 
-  it('should render group container with default 4 items, label, and field message ARIA binding', async () => {
+  it('should render group container with default 4 items, matching aria-labelledby and aria-describedby, without stealing focus on mount', async () => {
     const { rootElement } = mountInputCode(
       {
         label: 'PIN code',
@@ -204,13 +211,19 @@ describe('InputCode (Integration)', () => {
 
     await nextTick()
 
+    expect(document.activeElement).toBe(document.body)
     expect(rootElement.getAttribute('role')).toBe('group')
     expect(rootElement.getAttribute('id')).toBe('custom-code')
     expect(rootElement.classList.contains('d1-inputCode')).toBe(true)
     expect(rootElement.classList.contains('extra-code-class')).toBe(true)
-    expect(rootElement.getAttribute('aria-describedby')).toBeTruthy()
 
-    expect(rootElement.querySelector('.d1-fieldLabel')?.textContent).toBe('PIN code')
+    const labelSpan = rootElement.querySelector('.d1-fieldLabel__label')
+    const labelledby = rootElement.getAttribute('aria-labelledby')
+    expect(labelledby).toBeTruthy()
+    expect(labelSpan?.getAttribute('id')).toBe(labelledby)
+    expect(labelSpan?.textContent).toBe('PIN code')
+
+    expect(rootElement.getAttribute('aria-describedby')).toBeTruthy()
     expect(rootElement.querySelector('.d1-fieldMessage')?.textContent).toBe('Wrong PIN')
 
     const inputs = rootElement.querySelectorAll('.d1-inputCodeItem input')
@@ -218,9 +231,9 @@ describe('InputCode (Integration)', () => {
     expect(inputs[0]?.getAttribute('aria-invalid')).toBe('true')
   })
 
-  it('keeps Backspace on the previous digit after each v-model round trip', async () => {
+  it('keeps Backspace on the previous digit after each v-model round trip without duplicate model emissions', async () => {
     const model = ref('4291')
-    const { rootElement } = mountInputCode({}, {
+    const { rootElement, exposed, emitted } = mountInputCode({}, {
       get 'modelValue'() {
         return model.value
       },
@@ -229,8 +242,13 @@ describe('InputCode (Integration)', () => {
       }
     })
     await nextTick()
+
     const inputs = Array.from(rootElement.querySelectorAll<HTMLInputElement>('.d1-inputCodeItem input'))
+    expect(document.activeElement).toBe(document.body)
+
+    exposed.value?.focus()
     expect(document.activeElement).toBe(inputs[3])
+
     for (const code of ['429', '42']) {
       document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', {
         key: 'Backspace',
@@ -242,9 +260,19 @@ describe('InputCode (Integration)', () => {
       expect(inputs.map(input => input.value).join('')).toBe(code)
       expect(document.activeElement).toBe(inputs[code.length - 1])
     }
+
+    expect(emitted['update:modelValue']).toEqual([['429'], ['42']])
+    expect(emitted['update:value']).toEqual([['429'], ['42']])
+    expect(emitted.input).toEqual([['429'], ['42']])
+
+    // External model update does not fire reverse emissions or steal focus
+    model.value = '7788'
+    await nextTick()
+    expect(inputs.map(input => input.value).join('')).toBe('7788')
+    expect(emitted['update:modelValue']).toEqual([['429'], ['42']])
   })
 
-  it('removes only the targeted digit and emits one input per deletion without a truncated prefix', async () => {
+  it('removes only the targeted digit and emits one input and one model update per deletion without a truncated prefix', async () => {
     const { rootElement, exposed, emitted } = mountInputCode({ value: '1023' })
     await nextTick()
     const inputs = Array.from(rootElement.querySelectorAll<HTMLInputElement>('.d1-inputCodeItem input'))
@@ -270,15 +298,14 @@ describe('InputCode (Integration)', () => {
     expect(inputs.map(input => input.value)).toEqual(['1', '2', '3', ''])
     expect(press(inputs[2]!)).toBe(false)
     expect(press(inputs[1]!)).toBe(false)
-    expect(emitted['update:modelValue']).toEqual([['123'], ['12'], ['1']])
     await nextTick()
     expect(inputs.map(input => input.value)).toEqual(['1', '', '', ''])
     expect(emitted.input).toEqual([['123'], ['12'], ['1']])
-    expect(emitted['update:modelValue']?.at(-1)).toEqual(['1'])
+    expect(emitted['update:modelValue']).toEqual([['123'], ['12'], ['1']])
     expect(exposed.value?.getValue()).toBe('1')
   })
 
-  it('should support custom length, typing across cells, and exposed set/reset/focus methods', async () => {
+  it('should support custom length, typing across cells, and synchronized exposed set/reset/focus methods', async () => {
     const { rootElement, exposed, emitted } = mountInputCode({
       length: 6,
       value: '12'
@@ -295,6 +322,9 @@ describe('InputCode (Integration)', () => {
     exposed.value?.set('987654')
     await nextTick()
     expect(Array.from(inputs).map(input => input.value)).toEqual(['9', '8', '7', '6', '5', '4'])
+    expect(exposed.value?.getValue()).toBe('987654')
+    expect(emitted['update:modelValue']?.at(-1)).toEqual(['987654'])
+    expect(emitted.input?.at(-1)).toEqual(['987654'])
 
     exposed.value?.reset()
     await nextTick()
@@ -315,5 +345,75 @@ describe('InputCode (Integration)', () => {
     const firstFocusSpy = vi.spyOn(inputs[0]!, 'focus')
     exposed.value?.focus()
     expect(firstFocusSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('should re-synchronize cells and tabindex when length changes dynamically and support #label slot', async () => {
+    const length = ref(4)
+    const { rootElement } = mountInputCode(
+      { value: '123456' },
+      {
+        get length() {
+          return length.value
+        }
+      },
+      {
+        label: () => h('em', 'Slotted OTP Label')
+      }
+    )
+
+    await nextTick()
+
+    const labelledby = rootElement.getAttribute('aria-labelledby')
+    expect(labelledby).toBeTruthy()
+    expect(rootElement.querySelector(`#${labelledby}`)?.textContent).toBe('Slotted OTP Label')
+
+    let inputs = Array.from(rootElement.querySelectorAll<HTMLInputElement>('.d1-inputCodeItem input'))
+    expect(inputs.map(input => input.value)).toEqual(['1', '2', '3', '4'])
+
+    length.value = 6
+    await nextTick()
+    await nextTick()
+
+    inputs = Array.from(rootElement.querySelectorAll<HTMLInputElement>('.d1-inputCodeItem input'))
+    expect(inputs.map(input => input.value)).toEqual(['1', '2', '3', '4', '5', '6'])
+    expect(document.activeElement).toBe(document.body)
+  })
+
+  it('should submit a single aggregated code entry via native FormData without per-cell fields', async () => {
+    const disabled = ref(false)
+    const { container, rootElement, exposed } = mountInputCode(
+      { name: 'otp', value: '4821' },
+      {
+        get disabled() {
+          return disabled.value
+        }
+      }
+    )
+
+    await nextTick()
+
+    const form = document.createElement('form')
+    form.appendChild(rootElement)
+    container.appendChild(form)
+
+    const cellInputs = Array.from(rootElement.querySelectorAll<HTMLInputElement>('.d1-inputCodeItem input'))
+    expect(cellInputs.every(input => !input.hasAttribute('name'))).toBe(true)
+
+    const hiddenInput = rootElement.querySelector<HTMLInputElement>('input[type="hidden"]')
+    expect(hiddenInput?.name).toBe('otp')
+    expect(hiddenInput?.value).toBe('4821')
+    expect(Array.from(new FormData(form).entries())).toEqual([['otp', '4821']])
+
+    exposed.value?.set('9012')
+    await nextTick()
+    expect(Array.from(new FormData(form).entries())).toEqual([['otp', '9012']])
+
+    exposed.value?.reset()
+    await nextTick()
+    expect(Array.from(new FormData(form).entries())).toEqual([['otp', '']])
+
+    disabled.value = true
+    await nextTick()
+    expect(Array.from(new FormData(form).entries())).toEqual([])
   })
 })

@@ -1,6 +1,6 @@
 // ai-none
 
-import type { ConstrBind } from '@dxtmisha/functional'
+import { type ConstrBind, toNumber } from '@dxtmisha/functional'
 
 import type { FieldEventInclude } from '../../classes/Field/FieldEventInclude'
 import type { SliderValueType } from '../Slider'
@@ -59,6 +59,14 @@ export class SliderFieldEvent {
   readonly onBlur = (event: FocusEvent): void => {
     const target = event.target as HTMLInputElement | null
 
+    if (
+      target
+      && !this.props.disabled
+      && !this.props.readonly
+    ) {
+      this.normalizeValue(target)
+    }
+
     if (target) {
       target.value = ''
     }
@@ -80,6 +88,8 @@ export class SliderFieldEvent {
       return
     }
 
+    const target = event.target as HTMLInputElement | null
+    this.normalizeValue(target)
     this.event().onChange(event)
   }
 
@@ -162,5 +172,91 @@ export class SliderFieldEvent {
       new InputEvent('input'),
       { value }
     )
+  }
+
+  /**
+   * Clamps and orders the committed numeric value against min, max, and minimumDistance bounds.
+   *
+   * Ограничивает и упорядочивает подтверждённое числовое значение по границам min, max и minimumDistance.
+   * @param target optional numeric input element that triggered commit / необязательный числовой элемент ввода, вызвавший подтверждение
+   */
+  protected normalizeValue(target?: HTMLInputElement | null): void {
+    const minBound = toNumber(this.props.min ?? 0)
+    const maxBound = toNumber(this.props.max ?? 100)
+
+    if (maxBound < minBound) {
+      return
+    }
+
+    const valueItem = this.valueItem()
+
+    if (this.props.multiple) {
+      const currentMin = valueItem.min
+      const currentMax = valueItem.max
+      const minDistance = Math.min(
+        Math.max(0, toNumber(this.props.minimumDistance ?? 1)),
+        maxBound - minBound
+      )
+      let nextMin = Math.min(maxBound, Math.max(minBound, currentMin))
+      let nextMax = Math.min(maxBound, Math.max(minBound, currentMax))
+
+      if (nextMin > nextMax - minDistance) {
+        switch (target?.dataset?.type) {
+          case 'min':
+            nextMin = Math.max(minBound, nextMax - minDistance)
+            break
+          case 'max':
+            nextMax = Math.min(maxBound, nextMin + minDistance)
+            break
+          default: {
+            if (nextMin > nextMax) {
+              const swappedMin = nextMax
+              nextMax = nextMin
+              nextMin = swappedMin
+            }
+
+            if (nextMin > nextMax - minDistance) {
+              nextMax = Math.min(maxBound, nextMin + minDistance)
+              nextMin = Math.max(minBound, nextMax - minDistance)
+            }
+            break
+          }
+        }
+      }
+
+      if (
+        nextMin !== currentMin
+        || nextMax !== currentMax
+      ) {
+        const normalizedRange: SliderValueType = [nextMin, nextMax]
+
+        if (target) {
+          target.value = String(target.dataset?.type === 'min' ? nextMin : nextMax)
+        }
+
+        valueItem.set(normalizedRange)
+        this.event().onInput(
+          new InputEvent('input'),
+          { value: normalizedRange }
+        )
+      }
+
+      return
+    }
+
+    const currentMax = valueItem.max
+    const nextValue = Math.min(maxBound, Math.max(minBound, currentMax))
+
+    if (nextValue !== currentMax) {
+      if (target) {
+        target.value = String(nextValue)
+      }
+
+      valueItem.set(nextValue)
+      this.event().onInput(
+        new InputEvent('input'),
+        { value: nextValue }
+      )
+    }
   }
 }

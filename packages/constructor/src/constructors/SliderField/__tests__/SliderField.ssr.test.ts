@@ -178,6 +178,9 @@ describe('SliderField (SSR)', () => {
     // Deterministic output across repeated SSR renders
     expect(htmlFirst).toBe(htmlSecond)
     expect(htmlFirst).toContain('d1-sliderField')
+    expect(htmlFirst).toContain('role="group"')
+    expect(htmlFirst).not.toContain('aria-labelledby=')
+    expect(htmlFirst).not.toContain('aria-describedby=')
     expect(htmlFirst).toContain('d1-sliderField__body')
     expect(htmlFirst).toContain('d1-sliderField__valueMax')
     expect(htmlFirst).toContain('>40<')
@@ -188,6 +191,7 @@ describe('SliderField (SSR)', () => {
     expect(logicInstance.hasInstance('sliderEvent')).toBe(false)
     expect(logicInstance.hasInstance('icon')).toBe(false)
     expect(logicInstance.hasInstance('fieldLabel')).toBe(false)
+    expect(logicInstance.hasInstance('fieldMessage')).toBe(false)
     expect(logicInstance.hasInstance('form')).toBe(false)
   })
 
@@ -254,6 +258,7 @@ describe('SliderField (SSR)', () => {
 
       if (props.icon) {
         expect(html).toContain('d1-icon')
+        expect(html).toContain('aria-describedby=')
       }
     }
   })

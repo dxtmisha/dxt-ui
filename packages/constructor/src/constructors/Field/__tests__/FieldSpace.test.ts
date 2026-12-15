@@ -1,53 +1,74 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { describe, it, expect, vi } from 'vitest'
+import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { ref } from 'vue'
 import type { FieldElement } from '../FieldElement'
 import { FieldSpace } from '../FieldSpace'
 
 describe('FieldSpace', () => {
-  it('should return correct minWidth when inputElement is set and keep fieldElement lazy until accessed', () => {
-    const mockInput = document.createElement('input')
-    Object.defineProperty(mockInput, 'offsetWidth', { value: 120, configurable: true })
+  describe('Standard functional requirements (Happy path & Reactivity)', () => {
+    it('should return correct minWidth when inputElement is set and keep fieldElement lazy until accessed', () => {
+      const mockInput = document.createElement('input')
+      Object.defineProperty(mockInput, 'offsetWidth', { value: 120, configurable: true })
 
-    const getFieldElement = vi.fn(() => ({
-      inputElement: ref(mockInput)
-    }) as unknown as FieldElement)
+      const getFieldElement = vi.fn(() => ({
+        inputElement: ref(mockInput)
+      }) as unknown as FieldElement)
 
-    const space = new FieldSpace({}, getFieldElement)
-    expect(getFieldElement).not.toHaveBeenCalled()
-    expect(space.minWidth).toBe('120px')
-    expect(getFieldElement).toHaveBeenCalledTimes(1)
+      const space = new FieldSpace({}, getFieldElement)
+      expect(getFieldElement).not.toHaveBeenCalled()
+      expect(space.minWidth).toBe('120px')
+      expect(getFieldElement).toHaveBeenCalledTimes(1)
+
+      expectTypeOf(space.minWidth).toEqualTypeOf<string | undefined>()
+      expectTypeOf(space.value).toEqualTypeOf<string>()
+    })
+
+    it('should react dynamically when inputElement transitions between undefined and mounted element', () => {
+      const inputRef = ref<HTMLInputElement | undefined>(undefined)
+      const space = new FieldSpace({ value: 'Tiếng Việt 🚀' }, () => ({
+        inputElement: inputRef
+      }) as unknown as FieldElement)
+
+      expect(space.minWidth).toBeUndefined()
+      expect(space.value).toBe('Tiếng Việt 🚀')
+
+      const mockInput = document.createElement('input')
+      Object.defineProperty(mockInput, 'offsetWidth', { value: 84, configurable: true })
+      inputRef.value = mockInput
+
+      expect(space.minWidth).toBe('84px')
+      expect(space.value).toBe('')
+
+      inputRef.value = undefined
+      expect(space.minWidth).toBeUndefined()
+      expect(space.value).toBe('Tiếng Việt 🚀')
+    })
   })
 
-  it('should return undefined minWidth when inputElement is undefined', () => {
-    const getFieldElement = () => ({
-      inputElement: ref(undefined)
-    }) as unknown as FieldElement
+  describe('Boundary values and zero/falsy traps', () => {
+    it('should return "0px" when inputElement offsetWidth is 0', () => {
+      const mockInput = document.createElement('input')
+      Object.defineProperty(mockInput, 'offsetWidth', { value: 0, configurable: true })
 
-    const space = new FieldSpace({}, getFieldElement)
-    expect(space.minWidth).toBeUndefined()
-  })
+      const space = new FieldSpace({}, () => ({
+        inputElement: ref(mockInput)
+      }) as unknown as FieldElement)
 
-  it('should return correct value text when inputElement is missing and value prop is string', () => {
-    const getFieldElement = () => ({
-      inputElement: ref(undefined)
-    }) as unknown as FieldElement
+      expect(space.minWidth).toBe('0px')
+    })
 
-    const space = new FieldSpace({ value: 'hello' }, getFieldElement)
-    expect(space.value).toBe('hello')
-  })
+    it('should preserve "0" and empty string values while returning empty string for non-string values', () => {
+      const createEmptyElement = () => ({
+        inputElement: ref(undefined)
+      }) as unknown as FieldElement
 
-  it('should return empty string when inputElement is present or value is non-string', () => {
-    const mockInput = document.createElement('input')
-    const spaceWithInput = new FieldSpace({ value: 'hello' }, () => ({
-      inputElement: ref(mockInput)
-    }) as unknown as FieldElement)
-    expect(spaceWithInput.value).toBe('')
-
-    const spaceWithNumber = new FieldSpace({ value: 123 }, () => ({
-      inputElement: ref(undefined)
-    }) as unknown as FieldElement)
-    expect(spaceWithNumber.value).toBe('')
+      expect(new FieldSpace({ value: '0' }, createEmptyElement).value).toBe('0')
+      expect(new FieldSpace({ value: '' }, createEmptyElement).value).toBe('')
+      expect(new FieldSpace({ value: 123 }, createEmptyElement).value).toBe('')
+      expect(new FieldSpace({ value: 0 }, createEmptyElement).value).toBe('')
+      expect(new FieldSpace({ value: null }, createEmptyElement).value).toBe('')
+      expect(new FieldSpace({ value: undefined }, createEmptyElement).value).toBe('')
+    })
   })
 })

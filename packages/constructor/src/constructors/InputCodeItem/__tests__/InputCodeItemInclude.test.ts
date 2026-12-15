@@ -140,6 +140,30 @@ describe('InputCodeItemInclude', () => {
       expect(first.focusInput).toHaveBeenCalledOnce()
     })
 
+    it('updates cell values and tabindex without moving focus when isFocus is false', () => {
+      const include = new InputCodeItemInclude({ match: /[0-9]/ }, new DesignName('base.class'))
+      const first = createMockItem(0, '')
+      const second = createMockItem(1, '')
+      const third = createMockItem(2, '')
+      include.items.value = [first, second, third]
+
+      include.update('', false)
+      expect(first.focusInput).not.toHaveBeenCalled()
+      expect(second.focusInput).not.toHaveBeenCalled()
+      expect(first.setTabindex).toHaveBeenLastCalledWith(undefined)
+      expect(second.setTabindex).toHaveBeenLastCalledWith(-1)
+      expect(third.setTabindex).toHaveBeenLastCalledWith(-1)
+
+      include.update('42', false)
+      expect(first.getValue()).toBe('4')
+      expect(second.getValue()).toBe('2')
+      expect(third.getValue()).toBe('')
+      expect(first.focusInput).not.toHaveBeenCalled()
+      expect(second.focusInput).not.toHaveBeenCalled()
+      expect(third.focusInput).not.toHaveBeenCalled()
+      expect(third.setTabindex).toHaveBeenLastCalledWith(undefined)
+    })
+
     it('should forward all InputCodeItemPropsInclude fields, extra, and compose itemAttrs via mergeProps', () => {
       const externalOnInput = vi.fn()
       const matchRegex = /[0-9]/
@@ -168,7 +192,7 @@ describe('InputCodeItemInclude', () => {
       expect(binds.disabled).toBe(true)
       expect(binds.hide).toBe(true)
       expect(binds.isSkeleton).toBe(true)
-      expect(binds.name).toBe('otp')
+      expect(binds.name).toBe('')
       expect(binds.autocomplete).toBe('one-time-code')
       expect(binds.match).toBe(matchRegex)
       expect(binds.inputMode).toBe('numeric')

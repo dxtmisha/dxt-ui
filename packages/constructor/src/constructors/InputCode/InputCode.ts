@@ -61,11 +61,14 @@ export class InputCode extends DesignLogicAbstract<
   /** Stop handle for value props watcher / Функция остановки наблюдателя за свойствами значения */
   protected stopWatch?: () => void
 
+  /** Stop handle for length prop watcher / Функция остановки наблюдателя за свойством длины кода */
+  protected stopWatchLength?: () => void
+
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<InputCodeConstructors> = {
     fieldLabel: {
       item: FieldLabelInclude,
-      canCreate: () => FieldLabelInclude.is(this.props),
+      canCreate: () => FieldLabelInclude.is(this.props, undefined, this.slots) || Boolean(this.props.loading),
       parameters: () => [
         this.props,
         this.naming,
@@ -75,12 +78,7 @@ export class InputCode extends DesignLogicAbstract<
     },
     fieldMessage: {
       item: FieldMessageInclude,
-      canCreate: () => (
-        isFilled(this.props.helperMessage)
-        || isFilled(this.props.warningMessage)
-        || isFilled(this.props.validationMessage)
-        || Boolean(this.props.fieldMessageAttrs)
-      ),
+      canCreate: () => FieldMessageInclude.is(this.props),
       parameters: () => [
         this.props,
         this.naming,
@@ -100,8 +98,7 @@ export class InputCode extends DesignLogicAbstract<
       item: ModelInclude,
       parameters: () => [
         'value',
-        this.emits,
-        this.value
+        this.emits
       ]
     }
   }
@@ -119,7 +116,7 @@ export class InputCode extends DesignLogicAbstract<
    * @param constructors override constructors map / объект переопределения конструкторов
    */
   constructor(
-    props: InputCodeProps,
+    props: Readonly<InputCodeProps>,
     element: Ref<HTMLDivElement | undefined>,
     naming: DesignName,
     components?: DesignComponents<InputCodeComponents, InputCodeProps>,
@@ -136,6 +133,8 @@ export class InputCode extends DesignLogicAbstract<
       emits,
       constructors
     )
+
+    this.value.value = this.props.value ?? this.props.modelValue ?? ''
   }
 
   /**
@@ -145,9 +144,15 @@ export class InputCode extends DesignLogicAbstract<
    * @returns object containing ARIA attributes / объект, содержащий ARIA-атрибуты
    */
   get aria(): AriaList {
+    const hasLabel = FieldLabelInclude.is(this.props, undefined, this.slots)
+
     return {
       ...AriaStaticInclude.role('group'),
-      ...AriaStaticInclude.labelledby(this.callInstance('fieldLabel', item => item.id)),
+      ...AriaStaticInclude.labelledby(
+        hasLabel
+          ? this.callInstance('fieldLabel', item => item.labelId)
+          : undefined
+      ),
       ...AriaStaticInclude.describedby(this.callInstance('fieldMessage', item => item.id))
     }
   }
@@ -161,7 +166,7 @@ export class InputCode extends DesignLogicAbstract<
   get expose(): InputCodeExpose {
     return {
       getValue: () => this.value.value,
-      set: (value: string | number) => this.i('inputCodeItem').update(String(value)),
+      set: this.set,
       reset: () => this.i('inputCodeItem').resetValue(),
       focus: () => this.i('inputCodeItem').focus()
     }
@@ -181,43 +186,29 @@ export class InputCode extends DesignLogicAbstract<
   }
 
   /**
+   * Sets a new code value, synchronizes child cells, and emits update events.
+   *
+   * Устанавливает новое значение кода, синхронизирует дочерние ячейки и испускает события обновления.
+   * @param value new code value / новое значение кода
+   */
+  readonly set = (value: string | number): void => {
+    const inputCodeItem = this.i('inputCodeItem')
+
+    inputCodeItem.update(String(value), false)
+    inputCodeItem.onInput()
+  }
+
+  /**
    * Updates current code value and synchronizes code items.
    *
    * Обновляет текущее значение кода и синхронизирует элементы кода.
+   * @param isFocus whether to focus the target input cell after syncing / переводить ли фокус на целевую ячейку после синхронизации
    */
-  readonly update = (): void => {
+  readonly update = (isFocus: boolean = false): void => {
     const value = this.props.value ?? this.props.modelValue ?? ''
 
     this.value.value = value
-    this.i('inputCodeItem').update(value)
-  }
-
-  /**
-   * Synchronizes initial code value and registers reactive value watchers after mount.
-   *
-   * Синхронизирует начальное значение кода и регистрирует реактивные наблюдатели после монтирования.
-   */
-  protected override readonly onMounted = (): void => {
-    this.update()
-
-    this.stopWatch?.()
-    this.stopWatch = watch(
-      [
-        () => this.props.value,
-        () => this.props.modelValue
-      ],
-      this.update
-    )
-  }
-
-  /**
-   * Cleans up reactive watchers on component unmount.
-   *
-   * Очищает реактивные наблюдатели при размонтировании компонента.
-   */
-  protected override readonly onUnmounted = (): void => {
-    this.stopWatch?.()
-    this.stopWatch = undefined
+    this.i('inputCodeItem').update(value, isFocus)
   }
 
   /**
@@ -234,5 +225,52 @@ export class InputCode extends DesignLogicAbstract<
       this.i('model').emit(value)
       this.emits?.('input', value)
     }
+  }
+
+  /**
+   * Synchronizes initial code value and registers reactive value watchers after mount.
+   *
+   * Синхронизирует начальное значение кода и регистрирует реактивные наблюдатели после монтирования.
+   */
+  protected override readonly onMounted = (): void => {
+    this.update(false)
+
+    this.stopWatch?.()
+    this.stopWatch = watch(
+      [
+        () => this.props.value,
+        () => this.props.modelValue
+      ],
+      () => this.update(false)
+    )
+
+    this.stopWatchLength?.()
+    this.stopWatchLength = watch(
+      () => this.props.length,
+      () => this.syncLength(),
+      { flush: 'post' }
+    )
+  }
+
+  /**
+   * Cleans up reactive watchers on component unmount.
+   *
+   * Очищает реактивные наблюдатели при размонтировании компонента.
+   */
+  protected override readonly onUnmounted = (): void => {
+    this.stopWatch?.()
+    this.stopWatch = undefined
+
+    this.stopWatchLength?.()
+    this.stopWatchLength = undefined
+  }
+
+  /**
+   * Re-synchronizes child cell values and tabindex after code length changes.
+   *
+   * Повторно синхронизирует значения ячеек и tabindex после изменения длины кода.
+   */
+  protected readonly syncLength = (): void => {
+    this.i('inputCodeItem').update(this.value.value, false)
   }
 }

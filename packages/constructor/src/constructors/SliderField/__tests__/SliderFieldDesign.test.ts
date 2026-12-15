@@ -73,7 +73,8 @@ const SliderStub = defineComponent({
     step: { type: [Number, String], default: undefined },
     disabled: { type: Boolean, default: false },
     readonly: { type: Boolean, default: false },
-    multiple: { type: Boolean, default: false }
+    multiple: { type: Boolean, default: false },
+    inputAttrs: { type: Object, default: undefined }
   },
   emits: ['inputLite', 'changeLite'],
   setup(props, { attrs, emit, slots }) {
@@ -85,6 +86,7 @@ const SliderStub = defineComponent({
         'data-disabled': String(props.disabled),
         'data-readonly': String(props.readonly),
         'data-custom': String(attrs['data-custom'] ?? ''),
+        'data-has-input-attrs': String(Boolean(props.inputAttrs)),
         'onClick': () => {
           emit('inputLite', props.multiple ? [30, 70] : 65)
           emit('changeLite', props.multiple ? [30, 70] : 65)
@@ -194,9 +196,13 @@ describe('SliderFieldDesign (Design Layer Unit)', () => {
 
     // Optional helpers remain unallocated when not used
     expect(logicInstance.hasInstance('fieldLabel')).toBe(false)
+    expect(logicInstance.hasInstance('fieldMessage')).toBe(false)
     expect(logicInstance.hasInstance('icon')).toBe(false)
     expect(logicInstance.hasInstance('form')).toBe(false)
     expect(logicInstance.hasInstance('sliderEvent')).toBe(false)
+    expect(root.getAttribute('role')).toBe('group')
+    expect(root.getAttribute('aria-labelledby')).toBeNull()
+    expect(root.getAttribute('aria-describedby')).toBeNull()
 
     // Value display rendered for single mode
     expect(container.querySelector('.d1-sliderField__valueMax')?.textContent).toBe('40')
@@ -284,6 +290,7 @@ describe('SliderFieldDesign (Design Layer Unit)', () => {
     expect(inputMax.placeholder).toBe('800')
     expect(inputMax.classList.contains('d1-sliderField__inputMax')).toBe(true)
     expect(inputMax.classList.contains('custom-input-class')).toBe(true)
+    expect(container.querySelector('.slider-stub')?.getAttribute('data-has-input-attrs')).toBe('false')
 
     // Both internal and inputAttrs onInput handlers run via mergeProps and emit input/change events
     customInputSpy.mockClear()
@@ -347,5 +354,33 @@ describe('SliderFieldDesign (Design Layer Unit)', () => {
     expect(customInputLite).toHaveBeenCalledWith([30, 70])
     expect(emitsSpy).toHaveBeenCalledWith('inputLite', expect.objectContaining({ value: [30, 70] }))
     expect(emitsSpy).toHaveBeenCalledWith('changeLite', expect.objectContaining({ value: [30, 70] }))
+  })
+
+  it('should render standalone #label slot without label prop and forward inputAttrs to Slider when showInput is false', async () => {
+    const { container, logicInstance } = mountDesign(
+      {
+        min: 0,
+        max: 100,
+        value: 50,
+        labelId: 'custom-slot-label-id',
+        helperMessage: 'Helper info',
+        helperId: 'custom-slot-helper-id',
+        inputAttrs: { id: 'hidden-slider-input' }
+      },
+      {
+        slots: {
+          label: () => h('strong', 'Standalone Slotted Label')
+        }
+      }
+    )
+    await nextTick()
+
+    const root = container.firstElementChild as HTMLElement
+    expect(logicInstance.hasInstance('fieldLabel')).toBe(true)
+    expect(container.querySelector('.field-label-stub')?.textContent).toBe('Standalone Slotted Label')
+    expect(root.getAttribute('role')).toBe('group')
+    expect(root.getAttribute('aria-labelledby')).toBe('custom-slot-label-id')
+    expect(root.getAttribute('aria-describedby')).toBe('custom-slot-helper-id')
+    expect(container.querySelector('.slider-stub')?.getAttribute('data-has-input-attrs')).toBe('true')
   })
 })

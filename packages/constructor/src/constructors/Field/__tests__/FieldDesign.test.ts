@@ -165,7 +165,8 @@ describe('FieldDesign', () => {
     expect(root.querySelector('.mock-field-label')?.textContent).toBe('Classic Label')
     expect(root.querySelector('.mock-field-label')?.getAttribute('for')).toBe('classic-id')
     expect(root.querySelector('.d1-field__body')).not.toBeNull()
-    expect(root.querySelector('.d1-field__required')).not.toBeNull()
+    expect(root.querySelector('.d1-field__body__title')?.getAttribute('aria-hidden')).toBe('true')
+    expect(root.querySelector('.d1-field__required')?.getAttribute('aria-hidden')).toBe('true')
     expect(root.querySelector('.d1-field__body__border')).not.toBeNull()
   })
 
@@ -193,10 +194,11 @@ describe('FieldDesign', () => {
     expect(root.classList.contains('external-class')).toBe(true)
     expect(root.style.marginTop).toBe('8px')
     expect(root.getAttribute('data-test')).toBe('field-attr')
+    expect(root.querySelector('.d1-field__body__title')?.getAttribute('aria-hidden')).toBeNull()
     expect(root.querySelector('.mock-field-label')).toBeNull()
   })
 
-  it('should omit invalid min-width inline style when inputElement is absent for caption space', async () => {
+  it('should omit invalid min-width inline style and mark space input aria-hidden when inputElement is absent for caption space', async () => {
     const { container } = await mountFieldDesign({
       classic: true,
       caption: 'Optional',
@@ -207,6 +209,28 @@ describe('FieldDesign', () => {
     expect(spaceInput).not.toBeNull()
     expect(spaceInput.textContent).toBe('typed')
     expect(spaceInput.getAttribute('style')).toBeNull()
+    expect(spaceInput.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('should skip empty scoreboard wrappers when leading or trailing slot values are undefined and render arrow controls', async () => {
+    const { container } = await mountFieldDesign(
+      {
+        classic: true,
+        arrowStepper: true,
+        iconMinus: 'remove',
+        iconPlus: 'add'
+      },
+      {
+        leading: undefined,
+        trailing: undefined
+      }
+    )
+
+    expect(container.querySelector('.d1-field__body__scoreboard__left')).toBeNull()
+    expect(container.querySelector('.d1-field__body__scoreboard__right')).toBeNull()
+    expect(container.querySelector('[data-event-type="previous"]')).not.toBeNull()
+    expect(container.querySelector('[data-event-type="next"]')).not.toBeNull()
+    expect(container.querySelector('.mock-field-message')).toBeNull()
   })
 
   it('should render cancel, arrow, leading/trailing slots, prefix, suffix, progress, and message', async () => {

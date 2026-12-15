@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { effectScope, nextTick, ref } from 'vue'
+import * as functional from '@dxtmisha/functional'
 import { DesignName } from '@dxtmisha/functional'
 import { FieldSize } from '../FieldSize'
 
@@ -22,141 +23,232 @@ describe('FieldSize', () => {
     vi.restoreAllMocks()
   })
 
-  it('should compute offsets and update element CSS variables on mount', () => {
-    window.requestAnimationFrame = (callback) => {
-      callback(0)
-      return 1
-    }
+  describe('Standard functional requirements (Happy path & Layout measurements)', () => {
+    it('should compute offsets and update element CSS variables on mount', () => {
+      window.requestAnimationFrame = (callback) => {
+        callback(0)
+        return 1
+      }
 
-    const label = document.createElement('label')
-    const spaceEl = document.createElement('div')
-    spaceEl.className = 'field-class__body__scoreboard__space'
-    Object.defineProperty(spaceEl, 'offsetLeft', { value: 10, configurable: true })
-    Object.defineProperty(spaceEl, 'offsetWidth', { value: 50, configurable: true })
+      const label = document.createElement('label')
+      const spaceElement = document.createElement('span')
+      spaceElement.className = 'field-class__body__scoreboard__space'
+      Object.defineProperty(spaceElement, 'offsetLeft', { value: 10, configurable: true })
+      Object.defineProperty(spaceElement, 'offsetWidth', { value: 50, configurable: true })
 
-    const parentEl = document.createElement('div')
-    Object.defineProperty(parentEl, 'offsetWidth', { value: 200, configurable: true })
+      const parentElement = document.createElement('span')
+      Object.defineProperty(parentElement, 'offsetWidth', { value: 200, configurable: true })
 
-    label.appendChild(parentEl)
-    parentEl.appendChild(spaceEl)
+      label.appendChild(parentElement)
+      parentElement.appendChild(spaceElement)
 
-    const prefixEl = document.createElement('div')
-    prefixEl.className = 'field-class__prefix'
-    Object.defineProperty(prefixEl, 'offsetLeft', { value: 5, configurable: true })
-    label.appendChild(prefixEl)
+      const prefixElement = document.createElement('div')
+      prefixElement.className = 'field-class__prefix'
+      Object.defineProperty(prefixElement, 'offsetLeft', { value: 5, configurable: true })
+      label.appendChild(prefixElement)
 
-    const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
-    fieldSize.onMounted()
+      const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
+      expectTypeOf(fieldSize.update).toEqualTypeOf<(limit?: number) => void>()
 
-    expect(label.style.getPropertyValue('--field-class-sys-left')).toBe('10px')
-    expect(label.style.getPropertyValue('--field-class-sys-right')).toBe('140px')
-    expect(label.style.getPropertyValue('--field-class-sys-title')).toBe('5px')
-    expect(label.classList.contains('field-class--show')).toBe(true)
-
-    fieldSize.onUnmounted()
-  })
-
-  it('should register resize listener via EventItem, cancel pending animation frames, and clean up on unmount', () => {
-    const queuedCallbacks: FrameRequestCallback[] = []
-    const cancelSpy = vi.fn()
-    const addListenerSpy = vi.spyOn(window, 'addEventListener')
-    const removeListenerSpy = vi.spyOn(window, 'removeEventListener')
-
-    window.requestAnimationFrame = (callback) => {
-      queuedCallbacks.push(callback)
-      return queuedCallbacks.length
-    }
-    window.cancelAnimationFrame = cancelSpy
-
-    const scope = effectScope()
-    const label = document.createElement('label')
-    let fieldSize!: FieldSize
-
-    scope.run(() => {
-      fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
       fieldSize.onMounted()
+
+      expect(label.style.getPropertyValue('--field-class-sys-left')).toBe('10px')
+      expect(label.style.getPropertyValue('--field-class-sys-right')).toBe('140px')
+      expect(label.style.getPropertyValue('--field-class-sys-title')).toBe('5px')
+      expect(label.classList.contains('field-class--show')).toBe(true)
+
+      fieldSize.onUnmounted()
     })
-    cleanups.push(() => scope.stop())
 
-    expect(addListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function), undefined)
-    expect(queuedCallbacks).toHaveLength(1)
+    it('should fall back to space offsetLeft for title when prefix element is absent and avoid rescheduling show class', () => {
+      let rafCount = 0
+      window.requestAnimationFrame = (callback) => {
+        rafCount += 1
+        callback(0)
+        return rafCount
+      }
 
-    fieldSize.onUnmounted()
+      const label = document.createElement('label')
+      const spaceElement = document.createElement('span')
+      spaceElement.className = 'field-class__body__scoreboard__space'
+      Object.defineProperty(spaceElement, 'offsetLeft', { value: 16, configurable: true })
+      Object.defineProperty(spaceElement, 'offsetWidth', { value: 100, configurable: true })
 
-    expect(removeListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function), undefined)
-    expect(cancelSpy).toHaveBeenCalledWith(1)
+      const parentElement = document.createElement('span')
+      Object.defineProperty(parentElement, 'offsetWidth', { value: 160, configurable: true })
+      parentElement.appendChild(spaceElement)
+      label.appendChild(parentElement)
+
+      const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
+      fieldSize.onMounted()
+
+      expect(label.style.getPropertyValue('--field-class-sys-title')).toBe('16px')
+      expect(label.classList.contains('field-class--show')).toBe(true)
+      expect(rafCount).toBe(2)
+
+      fieldSize.update()
+      expect(rafCount).toBe(3)
+
+      fieldSize.onUnmounted()
+    })
   })
 
-  it('should stop retrying once recursion limit is exhausted when offsetLeft stays 0', () => {
-    let rafCalls = 0
-    window.requestAnimationFrame = (callback) => {
-      rafCalls += 1
-      callback(0)
-      return rafCalls
-    }
+  describe('Boundary values, recursion guards, and stale state protection', () => {
+    it('should ignore update calls with limit <= 0 and stop retrying once recursion limit is exhausted', () => {
+      let rafCalls = 0
+      window.requestAnimationFrame = (callback) => {
+        rafCalls += 1
+        callback(0)
+        return rafCalls
+      }
 
-    const label = document.createElement('label')
-    const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
-    fieldSize.update(3)
+      const label = document.createElement('label')
+      const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
 
-    expect(rafCalls).toBe(3)
-    expect(label.style.getPropertyValue('--field-class-sys-left')).toBe('')
+      fieldSize.update(0)
+      fieldSize.update(-5)
+      expect(rafCalls).toBe(0)
+
+      fieldSize.update(3)
+      expect(rafCalls).toBe(3)
+      expect(label.style.getPropertyValue('--field-class-sys-left')).toBe('')
+    })
+
+    it('should reset stale offsets and retry instead of writing title 0px when space element disappears', () => {
+      let rafCalls = 0
+      window.requestAnimationFrame = (callback) => {
+        rafCalls += 1
+        callback(0)
+        return rafCalls
+      }
+
+      const label = document.createElement('label')
+      const spaceElement = document.createElement('span')
+      spaceElement.className = 'field-class__body__scoreboard__space'
+      Object.defineProperty(spaceElement, 'offsetLeft', { value: 12, configurable: true })
+      Object.defineProperty(spaceElement, 'offsetWidth', { value: 60, configurable: true })
+
+      const parentElement = document.createElement('span')
+      Object.defineProperty(parentElement, 'offsetWidth', { value: 120, configurable: true })
+      parentElement.appendChild(spaceElement)
+      label.appendChild(parentElement)
+
+      const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
+      fieldSize.update(2)
+      expect(label.style.getPropertyValue('--field-class-sys-left')).toBe('12px')
+      expect(label.style.getPropertyValue('--field-class-sys-title')).toBe('12px')
+
+      parentElement.remove()
+      rafCalls = 0
+      fieldSize.update(2)
+      expect(rafCalls).toBe(2)
+      expect(label.style.getPropertyValue('--field-class-sys-title')).toBe('12px')
+    })
   })
 
-  it('should stop element watcher on unmount so subsequent element ref changes do not trigger update', async () => {
-    const rafSpy = vi.fn(() => 1)
-    window.requestAnimationFrame = rafSpy
-    window.cancelAnimationFrame = vi.fn()
+  describe('Lifecycle, SSR safety, and resource cleanup', () => {
+    it('should register resize listener via EventItem, cancel pending animation frames, and clean up on unmount', () => {
+      const queuedCallbacks: FrameRequestCallback[] = []
+      const cancelSpy = vi.fn()
+      const addListenerSpy = vi.spyOn(window, 'addEventListener')
+      const removeListenerSpy = vi.spyOn(window, 'removeEventListener')
 
-    const firstLabel = document.createElement('label')
-    const secondLabel = document.createElement('label')
-    const elementRef = ref<HTMLLabelElement | undefined>(firstLabel)
-    const fieldSize = new FieldSize(elementRef, new DesignName('field.class'))
+      window.requestAnimationFrame = (callback) => {
+        queuedCallbacks.push(callback)
+        return queuedCallbacks.length
+      }
+      window.cancelAnimationFrame = cancelSpy
 
-    fieldSize.onMounted()
-    expect(rafSpy).toHaveBeenCalledTimes(1)
+      const scope = effectScope()
+      const label = document.createElement('label')
+      let fieldSize!: FieldSize
 
-    fieldSize.onUnmounted()
-    elementRef.value = secondLabel
-    await nextTick()
+      scope.run(() => {
+        fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
+        fieldSize.onMounted()
+      })
+      cleanups.push(() => scope.stop())
 
-    expect(rafSpy).toHaveBeenCalledTimes(1)
-  })
+      expect(addListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function), undefined)
+      expect(queuedCallbacks).toHaveLength(1)
 
-  it('should trigger update on window resize while mounted and stop reacting after unmount', () => {
-    const rafSpy = vi.fn(() => 1)
-    window.requestAnimationFrame = rafSpy
-    window.cancelAnimationFrame = vi.fn()
+      fieldSize.onUnmounted()
 
-    const label = document.createElement('label')
-    const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
+      expect(removeListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function), undefined)
+      expect(cancelSpy).toHaveBeenCalledWith(1)
+    })
 
-    fieldSize.onMounted()
-    expect(rafSpy).toHaveBeenCalledTimes(1)
+    it('should stop element watcher on unmount so subsequent element ref changes do not trigger update', async () => {
+      const rafSpy = vi.fn(() => 1)
+      window.requestAnimationFrame = rafSpy
+      window.cancelAnimationFrame = vi.fn()
 
-    window.dispatchEvent(new Event('resize'))
-    expect(rafSpy).toHaveBeenCalledTimes(2)
+      const firstLabel = document.createElement('label')
+      const secondLabel = document.createElement('label')
+      const elementRef = ref<HTMLLabelElement | undefined>(firstLabel)
+      const fieldSize = new FieldSize(elementRef, new DesignName('field.class'))
 
-    fieldSize.onUnmounted()
-    window.dispatchEvent(new Event('resize'))
-    expect(rafSpy).toHaveBeenCalledTimes(2)
-  })
+      fieldSize.onMounted()
+      expect(rafSpy).toHaveBeenCalledTimes(1)
 
-  it('should clean up prior listeners and watchers via stopAll when onMounted is invoked repeatedly', () => {
-    const rafSpy = vi.fn(() => 1)
-    window.requestAnimationFrame = rafSpy
-    window.cancelAnimationFrame = vi.fn()
+      fieldSize.onUnmounted()
+      elementRef.value = secondLabel
+      await nextTick()
 
-    const label = document.createElement('label')
-    const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
+      expect(rafSpy).toHaveBeenCalledTimes(1)
+    })
 
-    fieldSize.onMounted()
-    fieldSize.onMounted()
-    expect(rafSpy).toHaveBeenCalledTimes(2)
+    it('should trigger update on window resize while mounted and stop reacting after unmount', () => {
+      const rafSpy = vi.fn(() => 1)
+      window.requestAnimationFrame = rafSpy
+      window.cancelAnimationFrame = vi.fn()
 
-    window.dispatchEvent(new Event('resize'))
-    expect(rafSpy).toHaveBeenCalledTimes(3)
+      const label = document.createElement('label')
+      const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
 
-    fieldSize.onUnmounted()
+      fieldSize.onMounted()
+      expect(rafSpy).toHaveBeenCalledTimes(1)
+
+      window.dispatchEvent(new Event('resize'))
+      expect(rafSpy).toHaveBeenCalledTimes(2)
+
+      fieldSize.onUnmounted()
+      window.dispatchEvent(new Event('resize'))
+      expect(rafSpy).toHaveBeenCalledTimes(2)
+    })
+
+    it('should clean up prior listeners and watchers via stopAll when onMounted is invoked repeatedly', () => {
+      const rafSpy = vi.fn(() => 1)
+      window.requestAnimationFrame = rafSpy
+      window.cancelAnimationFrame = vi.fn()
+
+      const label = document.createElement('label')
+      const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
+
+      fieldSize.onMounted()
+      fieldSize.onMounted()
+      expect(rafSpy).toHaveBeenCalledTimes(2)
+
+      window.dispatchEvent(new Event('resize'))
+      expect(rafSpy).toHaveBeenCalledTimes(3)
+
+      fieldSize.onUnmounted()
+    })
+
+    it('should skip window resize registration and animation frames when isDomRuntime returns false', () => {
+      vi.spyOn(functional, 'isDomRuntime').mockReturnValue(false)
+      const addListenerSpy = vi.spyOn(window, 'addEventListener')
+      const rafSpy = vi.fn(() => 1)
+      window.requestAnimationFrame = rafSpy
+
+      const label = document.createElement('label')
+      const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
+
+      expect(() => fieldSize.onMounted()).not.toThrow()
+      expect(addListenerSpy).not.toHaveBeenCalled()
+      expect(rafSpy).not.toHaveBeenCalled()
+
+      expect(() => fieldSize.onUnmounted()).not.toThrow()
+    })
   })
 })

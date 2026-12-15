@@ -1,1 +1,40 @@
-SliderField is a comprehensive form control that wraps a slider track with label, validation messages, and numeric textboxes for enhanced form interactions.
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `SliderField` component is a form control that combines an interactive slider track with integrated field labels, validation messages, static value badges, and optional numeric input fields.
+
+It connects a single-value or dual-handle range slider directly into the form field lifecycle with two-way `v-model` binding, automatic clamping and range ordering on manual numeric input commit (`change`/`blur`), localized WAI-ARIA group and input accessibility attributes, and RTL-ready logical layout spacing.
+
+**Key features:**
+
+- **Single & Range Selection:** Supports both single numeric values and `[min, max]` range tuples (`multiple` and `minimumDistance`)
+- **Optional Numeric Inputs (`showInput`):** Direct number entry synced with the slider track, automatically clamped against `min`, `max`, and `minimumDistance` on commit
+- **Flexible Value & Label Display:** Static value badges (`showValue`), inline label values (`showValueInLabel`, `labelSeparator`), leading/trailing labels and icons, and standalone `#label` slot support
+- **Marks, Magnet & Orientation:** Customizable tick marks (`marks`), magnetic snapping (`magnet`), step granularity (`step`), and horizontal or vertical (`vertical`) layout
+- **Form, Validation & Accessibility:** Native form integration (`name`, `required`, `helperMessage`, `warningMessage`, `validationMessage`), exposed programmatic API (`getValue`, `setValue`, `clear`, `checkValidity`), and `role="group"` with `aria-labelledby` / `aria-describedby`
+
+**Common use cases:**
+
+- Price, budget, and distance range filters in search forms
+- Audio volume, brightness, gain, and equalizer controls
+- Numeric configuration fields requiring both visual dragging and exact keyboard entry
+
+<Source
+    code={`
+<template>
+  <SliderField
+    v-model="range"
+    label="Price Range"
+    multiple
+    show-input
+    show-value-in-label
+    :min="0"
+    :max="100"
+    :minimum-distance="10"
+    helper-message="Choose minimum and maximum price"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> SliderField pairs smooth interactive range selection with precise numeric input, form validation, and complete WAI-ARIA accessibility.

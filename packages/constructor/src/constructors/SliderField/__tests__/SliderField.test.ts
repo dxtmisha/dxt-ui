@@ -310,4 +310,58 @@ describe('SliderField (Full Component Integration)', () => {
     unmount()
     expect(formRegistration.unregister).toHaveBeenCalledTimes(1)
   })
+
+  it('prevents duplicate inputAttrs IDs when showInput is true and clamps out-of-range numeric edits on commit', async () => {
+    const { container, props, emitsSpy, exposed } = mountSliderField({
+      name: 'range',
+      label: 'Bounded Range',
+      labelId: 'bounded-range-label',
+      helperMessage: 'Between 0 and 100',
+      helperId: 'bounded-range-helper',
+      multiple: true,
+      showInput: true,
+      min: 0,
+      max: 100,
+      minimumDistance: 5,
+      modelValue: [20, 80],
+      inputAttrs: {
+        id: 'unique-range-input'
+      }
+    })
+    emitsSpy.mockImplementation((eventName: string, payload: unknown) => {
+      if (eventName === 'update:modelValue') {
+        props.modelValue = payload as [number, number]
+      }
+    })
+    await nextTick()
+
+    const root = container.firstElementChild as HTMLElement
+    expect(root.getAttribute('role')).toBe('group')
+    expect(root.getAttribute('aria-labelledby')).toBe('bounded-range-label')
+    expect(root.getAttribute('aria-describedby')).toBe('bounded-range-helper')
+
+    // inputAttrs.id must only appear on inputMax, never duplicated onto Slider's hidden input
+    expect(container.querySelectorAll('#unique-range-input')).toHaveLength(1)
+    const inputMin = container.querySelector('.d1-sliderField__inputMin') as HTMLInputElement
+    const inputMax = container.querySelector('.d1-sliderField__inputMax') as HTMLInputElement
+    expect(inputMax.id).toBe('unique-range-input')
+
+    // Typing inverted min (95 > 80) clamps to max - minimumDistance (75) on change and syncs v-model
+    inputMin.value = '95'
+    inputMin.dispatchEvent(new Event('input'))
+    inputMin.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(exposed.getValue()).toEqual([75, 80])
+    expect(props.modelValue).toEqual([75, 80])
+    expect(emitsSpy).toHaveBeenCalledWith('update:modelValue', [75, 80])
+
+    // Typing out-of-range max (500 > 100) clamps to 100 on blur and syncs v-model
+    inputMax.value = '500'
+    inputMax.dispatchEvent(new Event('input'))
+    inputMax.dispatchEvent(new FocusEvent('blur'))
+    await nextTick()
+    expect(exposed.getValue()).toEqual([75, 100])
+    expect(props.modelValue).toEqual([75, 100])
+    expect(emitsSpy).toHaveBeenCalledWith('update:modelValue', [75, 100])
+  })
 })

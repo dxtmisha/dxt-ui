@@ -2,7 +2,7 @@ import type { ConstrClass } from '@dxtmisha/functional'
 
 import type { ModelEmits } from '../../types/modelTypes'
 
-import type { FieldLabelComponentInclude } from '../FieldLabel'
+import type { FieldLabelComponentInclude, FieldLabelSlotsInclude } from '../FieldLabel'
 import type { FieldMessageComponentInclude } from '../FieldMessage'
 import type { InputCodeItemComponentInclude } from '../InputCodeItem'
 
@@ -66,7 +66,7 @@ export interface InputCodeExpose {
  *
  * Тип, описывающий доступные слоты.
  */
-export interface InputCodeSlots {
+export interface InputCodeSlots extends FieldLabelSlotsInclude {
 }
 
 /**

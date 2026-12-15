@@ -1,7 +1,7 @@
 // ai-none
 
 import { type Ref, watch } from 'vue'
-import { EventItem, type DesignName } from '@dxtmisha/functional'
+import { EventItem, isDomRuntime, type DesignName } from '@dxtmisha/functional'
 import { FrameAbstract } from '../../classes/FrameAbstract'
 
 /** Default recursion limit for layout measurement frames / Лимит рекурсии по умолчанию для кадров расчёта разметки */
@@ -38,22 +38,38 @@ export class FieldSize extends FrameAbstract {
     super()
   }
 
-  /** Callback after component mounting / Обработчик после монтирования компонента */
+  /**
+   * Lifecycle hook executed after component mounting.
+   * Registers element watcher, window resize listener, and triggers initial layout offset measurement.
+   *
+   * Хук жизненного цикла, выполняемый после монтирования компонента.
+   * Регистрирует наблюдатель элемента, слушатель resize окна и запускает первичный расчёт отступов разметки.
+   */
   override readonly onMounted = (): void => {
     this.stopAll()
 
     this.registerWatch(
       watch(this.element, () => this.update())
     )
-    this.registerEventItem(
-      'resize',
-      () => new EventItem(window, 'resize', () => this.update()),
-      true
-    )
+
+    if (isDomRuntime()) {
+      this.registerEventItem(
+        'resize',
+        () => new EventItem(window, 'resize', () => this.update()),
+        true
+      )
+    }
+
     this.update()
   }
 
-  /** Callback after component unmounting / Обработчик после демонтирования компонента */
+  /**
+   * Lifecycle hook executed after component unmounting.
+   * Stops registered watchers, event listeners, and pending animation frames.
+   *
+   * Хук жизненного цикла, выполняемый после демонтирования компонента.
+   * Останавливает зарегистрированные наблюдатели, слушатели событий и ожидающие кадры анимации.
+   */
   override readonly onUnmounted = (): void => {
     this.stopAll()
     this.stopFrame()
@@ -77,6 +93,9 @@ export class FieldSize extends FrameAbstract {
       if (elementSpace) {
         this.left = elementSpace.offsetLeft
         this.right = (elementSpace.parentElement?.offsetWidth ?? 0) - this.left - elementSpace.offsetWidth
+      } else {
+        this.left = 0
+        this.right = 0
       }
 
       this.title = elementPrefix?.offsetLeft ?? elementSpace?.offsetLeft ?? 0
@@ -95,8 +114,8 @@ export class FieldSize extends FrameAbstract {
    * Возвращает элемент с префиксом.
    * @returns prefix DOM element / элемент DOM префикса
    */
-  protected getElementPrefix(): HTMLDivElement | undefined {
-    return this.element.value?.querySelector(`.${this.naming.getSubClass('prefix')}`) ?? undefined
+  protected getElementPrefix(): HTMLElement | undefined {
+    return this.element.value?.querySelector<HTMLElement>(`.${this.naming.getSubClass('prefix')}`) ?? undefined
   }
 
   /**
@@ -105,8 +124,8 @@ export class FieldSize extends FrameAbstract {
    * Возвращает элемент-разделитель (пробел).
    * @returns space DOM element / элемент DOM разделителя
    */
-  protected getElementSpace(): HTMLDivElement | undefined {
-    return this.element.value?.querySelector(`.${this.naming.getSubClass('body', 'scoreboard', 'space')}`) ?? undefined
+  protected getElementSpace(): HTMLElement | undefined {
+    return this.element.value?.querySelector<HTMLElement>(`.${this.naming.getSubClass('body', 'scoreboard', 'space')}`) ?? undefined
   }
 
   /**

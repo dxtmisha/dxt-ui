@@ -2,22 +2,23 @@ import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
   type ConstrStyles,
-  DesignConstructorAbstract
+  DesignConstructorAbstract,
+  isFunction
 } from '@dxtmisha/functional'
+
+import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 
 import { Field } from './Field'
 import { FieldElement } from './FieldElement'
 import { FieldIcons } from './FieldIcons'
 
-import {
-  type FieldPropsBasic
-} from './props'
-import {
-  type FieldClasses,
-  type FieldComponents,
-  type FieldEmits,
-  type FieldExpose,
-  type FieldSlots
+import type { FieldPropsBasic } from './props'
+import type {
+  FieldClasses,
+  FieldComponents,
+  FieldEmits,
+  FieldExpose,
+  FieldSlots
 } from './types'
 
 /**
@@ -122,13 +123,19 @@ export class FieldDesign<
     if (this.props.required) {
       children.push(h(
         'span',
-        this.getKeyClass('required')
+        {
+          ...this.getKeyClass('required'),
+          ...AriaStaticInclude.hidden()
+        }
       ))
     }
 
     return h(
       'span',
-      this.getKeyClass('bodyTitle'),
+      {
+        ...this.getKeyClass('bodyTitle'),
+        ...(FieldElement.isClassic(this.props) ? AriaStaticInclude.hidden() : {})
+      },
       h(
         'span',
         this.getKeyClass('bodyTitleLabel'),
@@ -171,21 +178,25 @@ export class FieldDesign<
    */
   readonly renderBodyScoreboardSlot = (): VNode[] => {
     const slots: VNode[] = []
+    const hasLeading = isFunction(this.slots?.leading)
+    const hasTrailing = isFunction(this.slots?.trailing)
 
-    if (this.slots) {
-      if ('leading' in this.slots) {
+    if (hasLeading || hasTrailing) {
+      const control = this.item.control
+
+      if (hasLeading) {
         slots.push(h(
           'span',
           this.getKeyClass('bodyScoreboardLeft'),
-          this.initSlot('leading', undefined, this.item.control)
+          this.initSlot('leading', undefined, control)
         ))
       }
 
-      if ('trailing' in this.slots) {
+      if (hasTrailing) {
         slots.push(h(
           'span',
           this.getKeyClass('bodyScoreboardRight'),
-          this.initSlot('trailing', undefined, this.item.control)
+          this.initSlot('trailing', undefined, control)
         ))
       }
     }
@@ -256,7 +267,8 @@ export class FieldDesign<
             class: this.classes?.value.bodyScoreboardInput,
             style: {
               minWidth: space.minWidth
-            }
+            },
+            ...AriaStaticInclude.hidden()
           },
           space.value
         ),
@@ -347,7 +359,7 @@ export class FieldDesign<
 
     children.push(
       ...this.renderBody(),
-      ...this.item.i('fieldMessage').render()
+      ...this.item.callInstance('fieldMessage', item => item.render(), [])
     )
 
     return h(

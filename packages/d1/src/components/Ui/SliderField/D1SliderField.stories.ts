@@ -7,7 +7,7 @@ import { SliderFieldWikiStorybook } from './wiki'
 import D1Skeleton from '../Skeleton/D1Skeleton.vue'
 import { ref } from 'vue'
 import type { SliderFieldExpose } from '@dxtmisha/constructor/SliderField'
-import { expect, within, userEvent } from 'storybook/test'
+import { expect, within, userEvent, fireEvent } from 'storybook/test'
 // :story-import [!] System label / Системная метка
 
 const meta = {
@@ -66,6 +66,7 @@ export const SliderFieldOrientation: Story = {
   play: async ({ canvasElement }) => {
     const fields = canvasElement.querySelectorAll('.d1-sliderField')
     await expect(fields.length).toBe(2)
+    await expect(fields[0]).toHaveAttribute('role', 'group')
     await expect(fields[1]).toHaveClass('d1-sliderField--vertical')
   }
 }
@@ -79,6 +80,8 @@ export const SliderFieldMultiple: Story = {
           label="Range selection"
           multiple
           showInput
+          showValueInLabel
+          :minimumDistance="10"
           :value="[20, 80]"
         />
       
@@ -210,13 +213,21 @@ export const SliderFieldTestStatesSlotsExpose: Story = {
       const checkExpose = () => {
         validResult.value = String(fieldReference.value?.checkValidity())
       }
-      return { fieldReference, controlledValue, validResult, checkExpose }
+      const setExpose = () => {
+        fieldReference.value?.setValue(25)
+      }
+      const clearExpose = () => {
+        fieldReference.value?.clear()
+      }
+      return { fieldReference, controlledValue, validResult, checkExpose, setExpose, clearExpose }
     },
     template: `
         
         <div class="wiki-storybook-flex-column">
           <div class="wiki-storybook-flex">
             <button class="wiki-storybook-button" @click="checkExpose">Check Validity</button>
+            <button class="wiki-storybook-button" @click="setExpose">Set 25</button>
+            <button class="wiki-storybook-button" @click="clearExpose">Clear</button>
             <span data-testid="slider-field-valid">{{ validResult }}</span>
           </div>
           <D1SliderField
@@ -234,6 +245,17 @@ export const SliderFieldTestStatesSlotsExpose: Story = {
           <D1SliderField :value="40" label="Disabled" showInput disabled/>
           <D1SliderField :value="60" label="Readonly" showInput readonly/>
           <D1SliderField :value="20" label="Error" validationMessage="Out of bounds"/>
+          <D1SliderField :value="50" :showValue="false">
+            <template #label>
+              <span data-testid="standalone-label-slot">Standalone Slot Label</span>
+            </template>
+            <template #leading>
+              <span data-testid="leading-slot">Low</span>
+            </template>
+            <template #trailing>
+              <span data-testid="trailing-slot">High</span>
+            </template>
+          </D1SliderField>
         </div>
       
     `
@@ -241,15 +263,99 @@ export const SliderFieldTestStatesSlotsExpose: Story = {
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement)
     const fields = canvasElement.querySelectorAll('.d1-sliderField')
-    await expect(fields.length).toBe(4)
+    await expect(fields.length).toBe(5)
     await expect(fields[0]).toHaveTextContent('Gain: 0')
+    await expect(fields[0]).toHaveAttribute('role', 'group')
+    await expect(fields[0]).toHaveAttribute('aria-labelledby')
+    await expect(fields[0]).toHaveAttribute('aria-describedby')
     await expect(fields[1].querySelector('input[type="number"]')).toBeDisabled()
     await expect(fields[2].querySelector('input[type="number"]')).toHaveAttribute('readonly')
     await expect(fields[3]).toHaveTextContent('Out of bounds')
+    await expect(canvas.getByTestId('standalone-label-slot')).toHaveTextContent('Standalone Slot Label')
+    await expect(canvas.getByTestId('leading-slot')).toHaveTextContent('Low')
+    await expect(canvas.getByTestId('trailing-slot')).toHaveTextContent('High')
 
-    await step('Call exposed checkValidity()', async () => {
+    await step('Call exposed checkValidity(), setValue(), and clear()', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Check Validity' }))
       await expect(canvas.getByTestId('slider-field-valid')).toHaveTextContent('true')
+      await userEvent.click(canvas.getByRole('button', { name: 'Set 25' }))
+      await expect(fields[0]).toHaveTextContent('Gain: 25')
+      await userEvent.click(canvas.getByRole('button', { name: 'Clear' }))
+    })
+  }
+}
+export const SliderFieldTestInputClampingAndA11y: Story = {
+  name: 'Тест: Нормализация числового ввода и уникальность inputAttrs ID',
+  render: () => ({
+    components: { D1SliderField },
+    setup() {
+      const singleClampedValue = ref<number>(50)
+      const rangeClampedValue = ref<[number, number]>([20, 80])
+
+      return { singleClampedValue, rangeClampedValue }
+    },
+    template: `
+        
+        <div class="wiki-storybook-flex-column">
+          <span data-testid="single-clamped-value">{{ singleClampedValue }}</span>
+          <D1SliderField
+            v-model="singleClampedValue"
+            label="Single Clamped"
+            showInput
+            :min="0"
+            :max="100"
+            :inputAttrs="{ id: 'storybook-unique-input', 'data-testid': 'unique-numeric-input' }"
+          />
+          <span data-testid="range-clamped-value">{{ rangeClampedValue.join(',') }}</span>
+          <D1SliderField
+            v-model="rangeClampedValue"
+            label="Range Clamped"
+            multiple
+            showInput
+            textMin="Minimum"
+            textMax="Maximum"
+            :min="0"
+            :max="100"
+            :minimumDistance="10"
+          />
+          <D1SliderField
+            :value="40"
+            label="Hidden Input Attrs"
+            :showInput="false"
+            :inputAttrs="{ id: 'storybook-hidden-input' }"
+          />
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement)
+
+    await step('Verify unique inputAttrs ID when showInput is true vs false', async () => {
+      const numericMatches = canvasElement.querySelectorAll('#storybook-unique-input')
+      await expect(numericMatches.length).toBe(1)
+      await expect(numericMatches[0]).toHaveAttribute('type', 'number')
+
+      const hiddenMatches = canvasElement.querySelectorAll('#storybook-hidden-input')
+      await expect(hiddenMatches.length).toBe(1)
+      await expect(hiddenMatches[0]).toHaveAttribute('type', 'hidden')
+    })
+
+    await step('Clamp out-of-range single numeric input on change and blur', async () => {
+      const numericInput = canvas.getByTestId('unique-numeric-input')
+      await fireEvent.focus(numericInput)
+      await fireEvent.input(numericInput, { target: { value: '500' } })
+      await fireEvent.change(numericInput)
+      await fireEvent.blur(numericInput)
+      await expect(canvas.getByTestId('single-clamped-value')).toHaveTextContent('100')
+    })
+
+    await step('Clamp inverted range minimum input with minimumDistance on change', async () => {
+      const minimumInput = canvas.getByLabelText('Range Clamped (Minimum)')
+      await fireEvent.focus(minimumInput)
+      await fireEvent.input(minimumInput, { target: { value: '95' } })
+      await fireEvent.change(minimumInput)
+      await expect(canvas.getByTestId('range-clamped-value')).toHaveTextContent('70,80')
     })
   }
 }

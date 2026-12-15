@@ -59,26 +59,6 @@ export class SuffixInclude {
   }
 
   /**
-   * Returns true if the suffix is filled.
-   *
-   * Возвращает true, если suffix заполнен.
-   * @returns checking state / состояние проверки
-   */
-  get is(): boolean {
-    return SuffixInclude.is(this.getProps(), this.slots)
-  }
-
-  /**
-   * Unique identifier.
-   *
-   * Уникальный идентификатор.
-   * @returns unique identifier string / строка уникального идентификатора
-   */
-  get id(): string {
-    return this.getProps().suffixId || this.elementIdDefault
-  }
-
-  /**
    * Returns the identifier if the element exists.
    *
    * Возвращает идентификатор, если элемент существует.
@@ -93,16 +73,32 @@ export class SuffixInclude {
   }
 
   /**
+   * Unique identifier.
+   *
+   * Уникальный идентификатор.
+   * @returns unique identifier string / строка уникального идентификатора
+   */
+  get id(): string {
+    return this.getProps().suffixId || this.elementIdDefault
+  }
+
+  /**
+   * Returns true if the suffix is filled.
+   *
+   * Возвращает true, если suffix заполнен.
+   * @returns checking state / состояние проверки
+   */
+  get is(): boolean {
+    return SuffixInclude.is(this.getProps(), this.slots)
+  }
+
+  /**
    * Renders suffix element with content from props or slots.
    *
    * Отображает элемент suffix с содержимым из props или slots.
    * @returns list of virtual nodes / список виртуальных узлов
    */
   render(): VNode[] {
-    if (!this.is) {
-      return []
-    }
-
     const props = this.getProps()
     const children: VNodeArrayChildren = []
 

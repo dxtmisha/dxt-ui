@@ -2,16 +2,17 @@ import { Source } from '@storybook/addon-docs/blocks';
 
 A verification code input component designed for entering OTP (One-Time Password) codes, SMS verification codes, or PINs.
 
-InputCode coordinates a sequence of individual input cells (InputCodeItem), automatically managing active focus transition (focusing the next cell as digits are typed, or focusing the previous cell when backspacing). It supports success and validation states, loading state styling, customized verification regex (match), and variable code length (defaults to 4).
+InputCode coordinates a sequence of individual input cells (InputCodeItem), automatically managing active focus transitions (moving focus to the next cell as characters are typed, moving backward on Backspace, and distributing pasted values across cells without stealing focus on initial mount). It supports dynamic code length, success and validation states, loading indicators with or without label text, custom `#label` slots, regex filtering (`match`), and accessible ARIA group wiring (`role="group"`, `aria-labelledby`, `aria-describedby`).
 
 **Key Features:**
 
-- Coordinated cell-by-cell code input with automatic focus movement
-- Customizable code length (`length` property)
-- Custom validation support (`validation` and `success` states)
-- Loading state handling
-- Input regex restriction (e.g., numeric only via `match`)
-- Integration with standard Field components for label and message management
+- **Coordinated Cell-by-Cell Input:** Automatic focus movement, Backspace navigation, and clipboard paste distribution
+- **Dynamic Code Length:** Configurable and reactive number of cells via `length` (defaults to `4`)
+- **Validation & Feedback States:** Built-in support for `validation`, `success`, `warning`, `loading`, `disabled`, `hide`, and `isSkeleton`
+- **Input Filtering:** Restrict accepted characters with custom regular expressions (`match`), `inputMode`, and `autocomplete`
+- **Accessible Field Anatomy:** Seamless integration with field labels (including `#label` slot), validation/helper messages, and valid `aria-labelledby` / `aria-describedby` bindings
+- **Native Form Integration:** When `name` is provided, renders a single hidden `<input type="hidden">` carrying the aggregated code value for native `FormData` submission
+- **Programmatic Control:** Exposed `getValue()`, `set()`, `reset()`, and `focus()` methods synchronized with `v-model` and `@input`
 
 **Typical Usage Scenarios:**
 
@@ -43,3 +44,5 @@ const handleInput = (value) => {
   `}
     language="html"
 />
+
+> InputCode combines coordinated multi-cell code entry with accessible field labeling, validation feedback, and two-way model synchronization.

@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { effectScope, reactive, ref } from 'vue'
-import { DesignComponents, DesignName } from '@dxtmisha/functional'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { createApp, defineComponent, effectScope, h, nextTick, reactive, ref } from 'vue'
+import { type ConstrClassObject, DesignComponents, DesignName } from '@dxtmisha/functional'
 
 import { Field, type FieldConstructors } from '../Field'
 import { FieldElement } from '../FieldElement'
 import { FieldSize } from '../FieldSize'
+import type { FieldControl } from '../basicTypes'
 import type { FieldProps } from '../props'
 import type { FieldComponents, FieldSlots } from '../types'
 
@@ -133,13 +134,18 @@ describe('Field (unit)', () => {
       expect(instance.hasInstance('prefix')).toBe(false)
       expect(instance.hasInstance('suffix')).toBe(false)
       expect(instance.hasInstance('fieldLabel')).toBe(false)
+      expect(instance.hasInstance('fieldMessage')).toBe(false)
+
+      expectTypeOf(instance.classes).toEqualTypeOf<ConstrClassObject>()
+      expectTypeOf(instance.control).toEqualTypeOf<FieldControl>()
+      expectTypeOf(instance.describedby).toEqualTypeOf<string>()
 
       props.isSkeleton = true
       expect(instance.control.className).toBe('d1-field__body__input d1-skeleton__text')
       expect(instance.hasInstance('skeleton')).toBe(true)
     })
 
-    it('should instantiate prefix, suffix, icons, text, and fieldLabel only when their canCreate guards pass', () => {
+    it('should instantiate prefix, suffix, icons, text, fieldLabel, and fieldMessage only when their canCreate guards pass', () => {
       const { instance, props, stop } = createField({
         classic: true,
         cancel: 'auto',
@@ -151,13 +157,14 @@ describe('Field (unit)', () => {
       expect(instance.hasInstance('prefix')).toBe(false)
       expect(instance.hasInstance('suffix')).toBe(false)
       expect(instance.hasInstance('fieldLabel')).toBe(false)
+      expect(instance.hasInstance('fieldMessage')).toBe(false)
       expect(instance.hasInstance('icons')).toBe(false)
       expect(instance.hasInstance('text')).toBe(false)
 
-      props.prefix = '+84'
-      props.prefixId = 'pref-vn'
-      props.suffix = 'kg'
-      props.suffixId = 'suf-kg'
+      props.prefix = 0
+      props.prefixId = 'pref-zero'
+      props.suffix = 0
+      props.suffixId = 'suf-zero'
       props.counterTop = true
       props.counter = 3
       props.counterShow = true
@@ -172,18 +179,25 @@ describe('Field (unit)', () => {
       })
       expect(instance.hasInstance('icons')).toBe(false)
       expect(instance.hasInstance('text')).toBe(false)
+      expect(instance.hasInstance('fieldMessage')).toBe(false)
 
       expect(instance.i('icons').cancelBind.ariaLabel).toBeTruthy()
       expect(instance.hasInstance('icons')).toBe(true)
       expect(instance.hasInstance('text')).toBe(true)
 
-      expect(instance.describedby).toBe('pref-vn suf-kg top-counter')
+      expect(instance.describedby).toBe('pref-zero suf-zero top-counter')
       expect(instance.hasInstance('prefix')).toBe(true)
       expect(instance.hasInstance('suffix')).toBe(true)
       expect(instance.hasInstance('fieldLabel')).toBe(true)
+      expect(instance.hasInstance('fieldMessage')).toBe(false)
+
+      props.helperMessage = 'Hint'
+      props.helperId = 'bottom-hint'
+      expect(instance.describedby).toBe('pref-zero suf-zero top-counter bottom-hint')
+      expect(instance.hasInstance('fieldMessage')).toBe(true)
 
       props.classic = false
-      expect(instance.describedby).toBe('pref-vn suf-kg')
+      expect(instance.describedby).toBe('pref-zero suf-zero bottom-hint')
     })
 
     it('should avoid instantiating progress from enabled when loading is falsy', () => {
@@ -281,6 +295,48 @@ describe('Field (unit)', () => {
 
       expect(instance.control.id).toBe('injected-id')
       expect(instance.i('size')).toBeInstanceOf(CustomFieldSize)
+    })
+
+    it('should preserve numeric 0 id in control binds and invoke size.update on component onUpdated', async () => {
+      const updateSpy = vi.fn()
+      class SpyFieldSize extends FieldSize {
+        override readonly update = updateSpy
+      }
+
+      const props = reactive<FieldProps>({ id: 0, label: 'Initial' })
+      let fieldInstance!: InspectableField
+
+      const Host = defineComponent({
+        setup() {
+          const element = ref<HTMLLabelElement | undefined>()
+          fieldInstance = new InspectableField(
+            props,
+            element,
+            new DesignName('d1.field'),
+            undefined,
+            undefined,
+            undefined,
+            { size: SpyFieldSize }
+          )
+
+          return () => h('label', { ref: element }, String(props.label ?? ''))
+        }
+      })
+
+      const container = document.createElement('div')
+      const app = createApp(Host)
+      app.mount(container)
+      cleanups.push(() => app.unmount())
+      await nextTick()
+
+      expect(fieldInstance.control.id).toBe('0')
+      expect(fieldInstance.control.binds.id).toBe('0')
+      expect(fieldInstance.control.binds['data-input']).toBe('0')
+
+      const callsBeforeUpdate = updateSpy.mock.calls.length
+      props.label = 'Updated'
+      await nextTick()
+      expect(updateSpy.mock.calls.length).toBeGreaterThan(callsBeforeUpdate)
     })
   })
 })

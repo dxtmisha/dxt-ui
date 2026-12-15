@@ -1,7 +1,7 @@
 // ai-none
 
 import { nextTick, shallowRef, watch, type Ref } from 'vue'
-import { DesignLifecycleAbstract, getElementId, isFilled } from '@dxtmisha/functional'
+import { DesignLifecycleAbstract, getElementId, isFilled, isFilledOrNumber } from '@dxtmisha/functional'
 
 import type { FieldProps } from './props'
 
@@ -51,7 +51,13 @@ export class FieldElement extends DesignLifecycleAbstract {
   /** Reactive reference to the input element / Реактивная ссылка на элемент ввода */
   readonly inputElement = shallowRef<HTMLInputElement | undefined>()
 
-  /** Callback after component mounting / Обработчик после монтирования компонента */
+  /**
+   * Lifecycle hook executed after component mounting.
+   * Watches the root element reference and resolves the inner input element on the next tick.
+   *
+   * Хук жизненного цикла, выполняемый после монтирования компонента.
+   * Отслеживает ссылку на корневой элемент и находит внутренний элемент ввода на следующем тике.
+   */
   override readonly onMounted = (): void => {
     this.stopWatch()
     this.registerWatch(
@@ -81,7 +87,7 @@ export class FieldElement extends DesignLifecycleAbstract {
    * @returns unique identifier / уникальный идентификатор
    */
   get id(): string {
-    return isFilled(this.props.id) ? String(this.props.id) : this.elementIdDefault
+    return isFilledOrNumber(this.props.id) ? String(this.props.id) : this.elementIdDefault
   }
 
   /**
@@ -102,14 +108,8 @@ export class FieldElement extends DesignLifecycleAbstract {
    */
   isValidation(): boolean {
     return Boolean(
-      isFilled(this.props.validationMessage)
-      && (
-        this.props.forceShowMessage
-        || (
-          !this.props.readonly
-          && !this.props.disabled
-        )
-      )
+      this.isShowMessage()
+      && isFilled(this.props.validationMessage, true)
     )
   }
 
@@ -121,18 +121,12 @@ export class FieldElement extends DesignLifecycleAbstract {
    */
   isWarning(): boolean {
     return Boolean(
-      !this.isValidation()
+      this.isShowMessage()
       && (
         this.props.warning
-        || isFilled(this.props.warningMessage)
+        || isFilled(this.props.warningMessage, true)
       )
-      && (
-        this.props.forceShowMessage
-        || (
-          !this.props.readonly
-          && !this.props.disabled
-        )
-      )
+      && !this.isValidation()
     )
   }
 
@@ -143,6 +137,22 @@ export class FieldElement extends DesignLifecycleAbstract {
    */
   readonly update = (): void => {
     this.inputElement.value = this.element.value
-      ?.querySelector<HTMLInputElement>('*[data-length]') ?? undefined
+      ?.querySelector<HTMLInputElement>('[data-length]') ?? undefined
+  }
+
+  /**
+   * Checks whether field messages can be displayed for the current interactivity state.
+   *
+   * Проверяет, могут ли сообщения поля отображаться в текущем состоянии интерактивности.
+   * @returns true if messages are allowed / true, если отображение сообщений разрешено
+   */
+  protected isShowMessage(): boolean {
+    return Boolean(
+      this.props.forceShowMessage
+      || (
+        !this.props.readonly
+        && !this.props.disabled
+      )
+    )
   }
 }

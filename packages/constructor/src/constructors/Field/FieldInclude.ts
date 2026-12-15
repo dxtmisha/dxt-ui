@@ -51,10 +51,10 @@ export class FieldInclude extends ComponentIncludeAbstract<
    * @param value function returning object for working with values / функция, возвращающая объект для работы со значениями
    * @param event function returning object for working with events / функция, возвращающая объект для работы с событиями
    * @param arrow function returning object for working with arrows / функция, возвращающая объект для работы со стрелками
-   * @param onIcon Collection icon click handler / Обработчик клика по иконке коллекции
-   * @param onTrailing Trailing icon click handler / Обработчик клика по иконке трейлинга
-   * @param onNext Next arrow click handler / Обработчик клика по следующей стрелке
-   * @param onPrevious Previous arrow click handler / Обработчик клика по предыдущей стрелке
+   * @param onIcon leading icon click handler / обработчик клика по основной иконке
+   * @param onTrailing trailing icon click handler / обработчик клика по завершающей иконке
+   * @param onNext next arrow click handler / обработчик клика по следующей стрелке
+   * @param onPrevious previous arrow click handler / обработчик клика по предыдущей стрелке
    */
   constructor(
     props: ComponentIncludeProps<FieldPropsInclude & FieldArrowProps>,
@@ -62,9 +62,9 @@ export class FieldInclude extends ComponentIncludeAbstract<
     components?: DesignComponents<FieldComponentInclude, FieldPropsInclude & FieldArrowProps>,
     extra?: ComponentIncludeExtra<FieldPropsBasic>,
     index?: string,
-    protected readonly value?: () => FieldValueInclude,
-    protected readonly event?: () => FieldEventInclude,
-    protected readonly arrow?: () => FieldArrowInclude,
+    protected readonly value?: () => FieldValueInclude | undefined,
+    protected readonly event?: () => FieldEventInclude | undefined,
+    protected readonly arrow?: () => FieldArrowInclude | undefined,
     protected readonly onIcon?: () => void,
     protected readonly onTrailing?: () => void,
     protected readonly onNext?: () => void,
@@ -86,7 +86,9 @@ export class FieldInclude extends ComponentIncludeAbstract<
    * @param attrs attributes to merge / атрибуты для объединения
    * @returns merged binding attributes / объединенные атрибуты привязки
    */
-  protected override getAttrs(attrs?: FieldPropsBasic): Partial<ConstrBind<FieldPropsBasic>> {
+  protected override getAttrs(
+    attrs?: Partial<ConstrBind<FieldPropsBasic>>
+  ): Partial<ConstrBind<FieldPropsBasic>> {
     const value = this.value?.()
     const arrow = this.arrow?.()
 
@@ -122,6 +124,58 @@ export class FieldInclude extends ComponentIncludeAbstract<
   }
 
   /**
+   * Handles scoreboard click/keyboard actions and returns whether a known action was executed.
+   *
+   * Обрабатывает действия клика и клавиатуры в области scoreboard и возвращает признак выполнения известного действия.
+   * @param event event object / объект события
+   * @param options clicked element configuration / конфигурация кликнутого элемента
+   * @returns true if a scoreboard action was handled / true, если действие scoreboard было обработано
+   */
+  protected handleAction(
+    event: MouseEvent,
+    options?: EventClickValue
+  ): boolean {
+    const type = options?.type
+    const eventItem = this.event?.()
+
+    if (
+      type
+      && (event.target as HTMLElement | null)?.closest?.('[data-element="scoreboard"]')
+      && (eventItem?.isEnabled() ?? true)
+    ) {
+      switch (type) {
+        case 'icon':
+          this.onIcon?.()
+          eventStopPropagation(event)
+          return true
+        case 'icon-trailing':
+          this.onTrailing?.()
+          eventStopPropagation(event)
+          return true
+        case 'cancel':
+          eventItem?.onClear(event)
+          this.resetFocus()
+          eventStopPropagation(event)
+          return true
+        case 'next':
+          this.onNext?.()
+          this.arrow?.()?.next()
+          eventItem?.on(event)
+          eventStopPropagation(event)
+          return true
+        case 'previous':
+          this.onPrevious?.()
+          this.arrow?.()?.previous()
+          eventItem?.on(event)
+          eventStopPropagation(event)
+          return true
+      }
+    }
+
+    return false
+  }
+
+  /**
    * Event listener handler for field-related user clicks and actions.
    *
    * Обработчик событий для кликов пользователей и действий с полем.
@@ -130,42 +184,9 @@ export class FieldInclude extends ComponentIncludeAbstract<
    */
   protected readonly on = (
     event: MouseEvent,
-    { type }: EventClickValue
+    options?: EventClickValue
   ): void => {
-    const eventItem = this.event?.()
-
-    if (
-      (event.target as HTMLElement | null)?.closest?.('[data-element="scoreboard"]')
-      && (eventItem?.isEnabled() ?? true)
-    ) {
-      switch (type) {
-        case 'icon':
-          this.onIcon?.()
-          eventStopPropagation(event)
-          break
-        case 'icon-trailing':
-          this.onTrailing?.()
-          eventStopPropagation(event)
-          break
-        case 'cancel':
-          eventItem?.onClear(event)
-          this.resetFocus()
-          eventStopPropagation(event)
-          break
-        case 'next':
-          this.onNext?.()
-          this.arrow?.().next()
-          eventItem?.on(event)
-          eventStopPropagation(event)
-          break
-        case 'previous':
-          this.onPrevious?.()
-          this.arrow?.().previous()
-          eventItem?.on(event)
-          eventStopPropagation(event)
-          break
-      }
-    }
+    this.handleAction(event, options)
   }
 
   /**
@@ -183,8 +204,10 @@ export class FieldInclude extends ComponentIncludeAbstract<
       return
     }
 
-    if (isEnter(event)) {
-      this.on(event as unknown as MouseEvent, options ?? {} as EventClickValue)
+    if (
+      isEnter(event)
+      && this.handleAction(event as unknown as MouseEvent, options)
+    ) {
       event.preventDefault()
     }
   }

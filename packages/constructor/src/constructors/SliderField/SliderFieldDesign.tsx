@@ -98,62 +98,6 @@ export class SliderFieldDesign<
   }
 
   /**
-   * Renders leading label element and leading slot content.
-   *
-   * Рендерит элемент ведущей метки и содержимое слота leading.
-   * @returns leading elements virtual nodes / виртуальные узлы ведущих элементов
-   */
-  readonly renderLabelLeading = (): VNode[] => {
-    const children: VNode[] = []
-
-    if (this.props.labelLeading) {
-      children.push(
-        h('span', {
-          key: 'labelLeading',
-          class: [
-            this.classes?.value.labelSlider,
-            this.classes?.value.labelLeading
-          ]
-        }, this.props.labelLeading)
-      )
-    }
-
-    this.initSlot('leading', children)
-
-    return children
-  }
-
-  /**
-   * Renders trailing label element and trailing slot content.
-   *
-   * Рендерит элемент замыкающей метки и содержимое слота trailing.
-   * @returns trailing elements virtual nodes / виртуальные узлы замыкающих элементов
-   */
-  readonly renderLabelTrailing = (): VNode[] => {
-    const children: VNode[] = []
-
-    if (this.props.labelTrailing) {
-      children.push(
-        h(
-          'span',
-          {
-            key: 'labelTrailing',
-            class: [
-              this.classes?.value.labelSlider,
-              this.classes?.value.labelTrailing
-            ]
-          },
-          this.props.labelTrailing
-        )
-      )
-    }
-
-    this.initSlot('trailing', children)
-
-    return children
-  }
-
-  /**
    * Renders minimum value input field.
    *
    * Рендерит поле ввода минимального значения.
@@ -222,6 +166,126 @@ export class SliderFieldDesign<
   }
 
   /**
+   * Renders leading label element and leading slot content.
+   *
+   * Рендерит элемент ведущей метки и содержимое слота leading.
+   * @returns leading elements virtual nodes / виртуальные узлы ведущих элементов
+   */
+  readonly renderLabelLeading = (): VNode[] => {
+    const children: VNode[] = []
+
+    if (this.props.labelLeading) {
+      children.push(
+        h('span', {
+          key: 'labelLeading',
+          class: [
+            this.classes?.value.labelSlider,
+            this.classes?.value.labelLeading
+          ]
+        }, this.props.labelLeading)
+      )
+    }
+
+    this.initSlot('leading', children)
+
+    return children
+  }
+
+  /**
+   * Renders trailing label element and trailing slot content.
+   *
+   * Рендерит элемент замыкающей метки и содержимое слота trailing.
+   * @returns trailing elements virtual nodes / виртуальные узлы замыкающих элементов
+   */
+  readonly renderLabelTrailing = (): VNode[] => {
+    const children: VNode[] = []
+
+    if (this.props.labelTrailing) {
+      children.push(
+        h(
+          'span',
+          {
+            key: 'labelTrailing',
+            class: [
+              this.classes?.value.labelSlider,
+              this.classes?.value.labelTrailing
+            ]
+          },
+          this.props.labelTrailing
+        )
+      )
+    }
+
+    this.initSlot('trailing', children)
+
+    return children
+  }
+
+  /**
+   * Renders embedded slider component via components manager.
+   *
+   * Рендерит встроенный компонент слайдера через менеджер компонентов.
+   * @returns slider virtual nodes / виртуальные узлы слайдера
+   */
+  readonly renderSlider = (): VNode[] => {
+    const sliderSlots: RawSlots | undefined = this.slots && (
+      this.slots.mark
+      || this.slots.minLabel
+      || this.slots.maxLabel
+    )
+      ? getObjectNoUndefined({
+        mark: this.slots.mark,
+        minLabel: this.slots.minLabel,
+        maxLabel: this.slots.maxLabel
+      }) as RawSlots
+      : undefined
+
+    const slider = this.components?.renderOne(
+      'slider',
+      mergeProps(
+        {
+          readonly: this.props.readonly,
+          disabled: this.props.disabled,
+          selected: this.props.selected,
+
+          name: this.props.name,
+          marks: this.props.marks,
+          magnet: this.props.magnet,
+
+          keyLabel: this.props.keyLabel,
+          keyValue: this.props.keyValue,
+
+          required: this.props.required,
+          step: this.props.step,
+          min: this.props.min,
+          max: this.props.max,
+          multiple: this.props.multiple,
+          minimumDistance: this.props.minimumDistance,
+
+          showThumbLabel: this.props.showThumbLabel,
+          vertical: this.props.vertical,
+          isSkeleton: this.props.isSkeleton,
+          inputAttrs: this.props.showInput ? undefined : this.props.inputAttrs
+        },
+        (this.props.sliderAttrs ?? {}) as ConstrBind,
+        {
+          class: this.classes?.value.slider,
+          value: this.item.i('value').item.value,
+          onInputLite: this.item.onSliderInput,
+          onChangeLite: this.item.onSliderChange
+        }
+      ),
+      sliderSlots
+    )
+
+    if (slider) {
+      return [slider]
+    }
+
+    return []
+  }
+
+  /**
    * Renders minimum value display text.
    *
    * Рендерит отображение минимального значения.
@@ -275,70 +339,6 @@ export class SliderFieldDesign<
           this.item.i('label').max
         )
       ]
-    }
-
-    return []
-  }
-
-  /**
-   * Renders embedded slider component via components manager.
-   *
-   * Рендерит встроенный компонент слайдера через менеджер компонентов.
-   * @returns slider virtual nodes / виртуальные узлы слайдера
-   */
-  readonly renderSlider = (): VNode[] => {
-    const sliderSlots: RawSlots | undefined = this.slots && (
-      this.slots.mark
-      || this.slots.minLabel
-      || this.slots.maxLabel
-    )
-      ? getObjectNoUndefined({
-        mark: this.slots.mark,
-        minLabel: this.slots.minLabel,
-        maxLabel: this.slots.maxLabel
-      }) as RawSlots
-      : undefined
-
-    const slider = this.components?.renderOne(
-      'slider',
-      mergeProps(
-        {
-          readonly: this.props.readonly,
-          disabled: this.props.disabled,
-          selected: this.props.selected,
-
-          name: this.props.name,
-          marks: this.props.marks,
-          magnet: this.props.magnet,
-
-          keyLabel: this.props.keyLabel,
-          keyValue: this.props.keyValue,
-
-          required: this.props.required,
-          step: this.props.step,
-          min: this.props.min,
-          max: this.props.max,
-          multiple: this.props.multiple,
-          minimumDistance: this.props.minimumDistance,
-
-          showThumbLabel: this.props.showThumbLabel,
-          vertical: this.props.vertical,
-          isSkeleton: this.props.isSkeleton,
-          inputAttrs: this.props.inputAttrs
-        },
-        (this.props.sliderAttrs ?? {}) as ConstrBind,
-        {
-          class: this.classes?.value.slider,
-          value: this.item.i('value').item.value,
-          onInputLite: this.item.onSliderInput,
-          onChangeLite: this.item.onSliderChange
-        }
-      ),
-      sliderSlots
-    )
-
-    if (slider) {
-      return [slider]
     }
 
     return []
@@ -406,6 +406,7 @@ export class SliderFieldDesign<
       'div',
       mergeProps(
         this.getAttrs(),
+        this.item.aria,
         {
           ref: this.element,
           key: 'main',
@@ -416,7 +417,7 @@ export class SliderFieldDesign<
       [
         ...this.item.callInstance('fieldLabel', item => item.render(this.slots), []),
         ...this.renderBody(),
-        ...this.item.i('fieldMessage').render()
+        ...this.item.callInstance('fieldMessage', item => item.render(), [])
       ]
     )
   }

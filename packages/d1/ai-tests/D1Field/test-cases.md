@@ -4,7 +4,7 @@
 - **Путь к исходному коду:** `packages/d1/src/components/Ui/Field` (`packages/constructor/src/constructors/Field`)
 - **Целевой URL:** `http://localhost:3000/component-field`
 - **Справочные материалы:** `Нет`
-- **Последняя проверка / обновление:** `2026-11-25`
+- **Последняя проверка / обновление:** `2026-12-15`
 - **Всего тест-кейсов:** `16`
 
 ---
@@ -13,11 +13,11 @@
 
 | Категория | Код | Кол-во | Распределение приоритетов | Область фокуса |
 | :--- | :--- | :--- | :--- | :--- |
-| **Визуальное соответствие и токены** | `VIS` | 4 | P0, P1 | 6 стилей (`classic`, `basic`, `boxed`, `tonal`, `filled`, `outlined`), размеры (`sm`–`display`), ширины (`260px`/`custom`/`block`), 24 палитры, тёмная тема, иконки/модификаторы, `loading` (boolean и объект), `is-skeleton`, `warning` и приоритет `validation > warning` |
+| **Визуальное соответствие и токены** | `VIS` | 4 | P0, P1 | 6 стилей (`classic`, `basic`, `boxed`, `tonal`, `filled`, `outlined`) и модификатор `blur`, размеры (`sm`–`display`), ширины (`260px`/`custom`/`block`), 24 палитры, тёмная тема, иконки/модификаторы, `loading` (boolean и объект), `is-skeleton`, `warning` и приоритет `validation > warning` |
 | **Интерактивность и функциональность** | `INT` | 5 | P0, P1 | Интерактивные переключатели, ввод/очистка (`cancel="auto|always|none"`), `@click` и `@clickLite` (`detail`/`index`/`value`), `FieldSize`, слоты и scoped-биндинги (`FieldControl`), делегированные `*Attrs`, `disabled`/`readonly`, `href`, форма и `v-if` |
 | **Границы и крайние случаи** | `BND` | 3 | P1, P2 | `disabled` vs `forceShowMessage`, `hasHtmlCode`, `align="left|center|right"`, многоязычность и `dir="rtl"`, `""`/`"   "`/`0`/`"A"`/длинный текст/XSS/узкий контейнер `240px` |
 | **Адаптивность и вьюпорты** | `RSP` | 1 | P1 | Корректная геометрия без переполнения на `1440×900`, `768×1024`, `375×812`, `320×568` |
-| **Доступность (A11y)** | `A11Y` | 2 | P1 | Теги `div`/`label[for]`, `aria-invalid`, `aria-describedby` (`labelId`/`prefixId`/`suffixId`/`helperId`/`counterId`/`validationId`), `captionDecorative`, клавиатурная навигация `Tab` и `Enter` |
+| **Доступность (A11y)** | `A11Y` | 2 | P1 | Теги `div`/`label[for]`, `aria-invalid`, `aria-describedby` (`labelId`/`prefixId`/`suffixId`/`helperId`/`counterId`/`validationId`), `captionDecorative`, `aria-hidden="true"` у декоративных `required`/`bodyTitle`/`bodyScoreboardInput`, клавиатурная навигация `Tab` и `Enter` |
 | **Консоль и рантайм** | `LOG` | 1 | P0 | Отсутствие `console.error`, `pageerror` и `[Vue warn]` |
 
 ---
@@ -26,14 +26,14 @@
 
 ### 2.1 Визуальное соответствие и дизайн-система (`VIS`)
 
-#### [TC-VIS-001] Базовый рендеринг всех вариантов стиля (`classic`, `basic`, `boxed`, `tonal`, `filled`, `outlined`)
+#### [TC-VIS-001] Базовый рендеринг всех вариантов стиля (`classic`, `basic`, `boxed`, `tonal`, `filled`, `outlined`) и модификатора `blur`
 - **Приоритет:** `P0 (Critical)`
 - **Категория:** `Визуальное соответствие`
 - **Предусловия:** Открыть `http://localhost:3000/component-field`, вьюпорт `1440×900`, светлая тема.
 - **Шаги тестирования:**
   1. Найти группу `Visual Styles (All 6)`.
-  2. Проверить классы `.d1-field--classic`, `.d1-field--basic`, `.d1-field--boxed`, `.d1-field--tonal`, `.d1-field--filled`, `.d1-field--outlined` и отсутствие наложений между лейблом, полем ввода и рамкой.
-- **Ожидаемый результат:** Все 6 вариантов отображаются корректно с соответствующими цветами, границами и скруглениями.
+  2. Проверить классы `.d1-field--classic`, `.d1-field--basic`, `.d1-field--boxed`, `.d1-field--tonal`, `.d1-field--filled`, `.d1-field--outlined`, `.d1-field--blur` (карточка `Blur Surface`) и отсутствие наложений между лейблом, полем ввода и рамкой.
+- **Ожидаемый результат:** Все 6 вариантов и модификатор `blur` отображаются корректно с соответствующими цветами, границами, размытием фона и скруглениями.
 - **Тип подтверждения:** `Screenshot` (`./screenshots/TC-VIS-001.png`)
 
 #### [TC-VIS-002] Размеры (`sm`–`display`), ширина (`260px`, `custom`, `block`), все 24 палитры и тёмная тема
@@ -73,7 +73,7 @@
 - **Категория:** `Интерактивность`
 - **Предусловия:** Прокрутить к группе `Interactive Controls, Events & Href`.
 - **Шаги тестирования:**
-  1. Последовательно нажать `Style`, `Focus`, `Selected`, `Disabled`, `Readonly`, `Loading`, `Warning`, `Validation`, `Force Show`, `Skeleton`, `Counter Top`.
+  1. Последовательно нажать `Style`, `Blur`, `Focus`, `Selected`, `Disabled`, `Readonly`, `Loading`, `Warning`, `Validation`, `Force Show`, `Skeleton`, `Counter Top`.
   2. Проверить классы в `[data-testid="interactive-field-box"]` и JSON-сводку `State`.
 - **Ожидаемый результат:** Все состояния переключаются реактивно без визуальных артефактов.
 - **Тип подтверждения:** `Screenshot` (`./screenshots/TC-INT-001.png`)
@@ -146,8 +146,8 @@
 - **Категория:** `Граничные случаи`
 - **Предусловия:** Открыта группа `Boundary, RTL & Edge Cases`.
 - **Шаги тестирования:**
-  1. Проверить поля с `label=""`, `label="   "`, `:label="0"`/`:prefix="0"`/`:suffix="0"`/`:caption="0"`/`:value="0"`, `"A"`, длинным текстом, `<img src=x onerror=alert(1)>` и узким контейнером `.demo-field-page__narrow` (`240px`).
-- **Ожидаемый результат:** Нулевые значения отображаются корректно, XSS-строка экранируется, узкий контейнер не вызывает горизонтального переполнения.
+  1. Проверить поля с `label=""`, `label="   "`, `:id="0"`/`:label="0"`/`:prefix="0"`/`:suffix="0"`/`:caption="0"`/`:value="0"`, `"A"`, длинным текстом, `<img src=x onerror=alert(1)>` и узким контейнером `.demo-field-page__narrow` (`240px`).
+- **Ожидаемый результат:** Нулевые значения (включая `id="0"` и `for="0"`) отображаются корректно, XSS-строка экранируется, узкий контейнер не вызывает горизонтального переполнения.
 - **Тип подтверждения:** `Screenshot` (`./screenshots/TC-BND-003.png`)
 
 ### 2.4 Адаптивность и вьюпорты (`RSP`)
@@ -171,7 +171,7 @@
 - **Шаги тестирования:**
   1. Проверить, что `classic` рендерится как `<div>`, а `outlined`/`filled`/`tonal`/`boxed`/`basic` — как `<label for="...">`.
   2. Проверить `aria-describedby` в `#demo-field-a11y` (объединение `prefixId`, `suffixId`, `labelId`, `helperId`, `counterId`) и `aria-invalid="true"` при `validationMessage`.
-  3. Проверить `aria-hidden="true"` при `captionDecorative`.
+  3. Проверить `aria-hidden="true"` при `captionDecorative`, а также на декоративных узлах `required`, `bodyTitle` (в `classic`) и `bodyScoreboardInput`.
 - **Ожидаемый результат:** Все ARIA-связи валидны, теги соответствуют режиму стиля.
 - **Тип подтверждения:** `Console/Log`
 

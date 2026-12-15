@@ -129,6 +129,7 @@ export class Field extends DesignLogicAbstract<
     },
     fieldMessage: {
       item: FieldMessageInclude,
+      canCreate: () => FieldMessageInclude.is(this.props, undefined, !this.props.counterTop),
       parameters: () => [
         this.props,
         this.naming,
@@ -286,7 +287,7 @@ export class Field extends DesignLogicAbstract<
     const classText = this.callInstance(
       'skeleton',
       item => item.classesSkeleton.classText,
-      Skeleton.getClassesListByDesign(this.naming.getDesign()).classText
+      () => Skeleton.getClassesListByDesign(this.naming.getDesign()).classText
     )
     const className = `${this.naming.getSubClass('body', 'input')} ${classText}`
 
@@ -320,7 +321,7 @@ export class Field extends DesignLogicAbstract<
       FieldElement.isClassic(this.props)
         ? this.callInstance('fieldLabel', item => item.id, '')
         : '',
-      this.i('fieldMessage').id
+      this.callInstance('fieldMessage', item => item.id, '')
     ]
 
     return list.filter(Boolean).join(' ')

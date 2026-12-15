@@ -2,7 +2,7 @@
 
 import type { ConstrBind, DesignName } from '@dxtmisha/functional'
 
-import { type TextInclude } from '../../classes/TextInclude'
+import type { TextInclude } from '../../classes/TextInclude'
 
 import type { IconProps } from '../Icon'
 import type { FieldProps } from './props'

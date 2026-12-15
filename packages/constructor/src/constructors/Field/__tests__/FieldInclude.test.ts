@@ -229,4 +229,83 @@ describe('FieldInclude', () => {
     expect(onIcon).toHaveBeenCalledTimes(2)
     expect(preventSpy).toHaveBeenCalled()
   })
+
+  it('should safely ignore undefined options, non-scoreboard targets, disabled events, and lazy undefined factories without calling preventDefault', () => {
+    const onIcon = vi.fn()
+    const onNext = vi.fn()
+    const disabledEvent = {
+      isEnabled: () => false,
+      onClear: vi.fn(),
+      on: vi.fn()
+    } as unknown as FieldEventInclude
+
+    const fieldIncludeDisabled = new FieldInclude(
+      {},
+      new DesignName('field.class'),
+      undefined,
+      undefined,
+      undefined,
+      () => undefined,
+      () => disabledEvent,
+      () => undefined,
+      onIcon,
+      undefined,
+      onNext
+    )
+
+    const scoreboardTarget = document.createElement('div')
+    scoreboardTarget.setAttribute('data-element', 'scoreboard')
+
+    // Missing options must not throw
+    const nativeClick = new MouseEvent('click')
+    Object.defineProperty(nativeClick, 'target', { value: scoreboardTarget })
+    expect(() => {
+      ;(fieldIncludeDisabled as unknown as { on: (event: MouseEvent, options?: { type: string }) => void }).on(nativeClick)
+    }).not.toThrow()
+
+    // Disabled event must block click and not preventDefault on Enter
+    const disabledEnter = new KeyboardEvent('keydown', { key: 'Enter', isComposing: false })
+    Object.defineProperty(disabledEnter, 'target', { value: scoreboardTarget })
+    const disabledPreventSpy = vi.spyOn(disabledEnter, 'preventDefault')
+    ;(fieldIncludeDisabled as unknown as { onKeydown: (event: KeyboardEvent, options?: { type: string }) => void }).onKeydown(disabledEnter, { type: 'icon' })
+    expect(onIcon).not.toHaveBeenCalled()
+    expect(disabledPreventSpy).not.toHaveBeenCalled()
+
+    // Native Enter without options or outside scoreboard must not call preventDefault
+    const enabledInclude = new FieldInclude(
+      {},
+      new DesignName('field.class'),
+      undefined,
+      undefined,
+      undefined,
+      () => undefined,
+      () => undefined,
+      () => undefined,
+      onIcon,
+      undefined,
+      onNext
+    )
+
+    const outsideTarget = document.createElement('button')
+    const outsideEnter = new KeyboardEvent('keydown', { key: 'Enter', isComposing: false })
+    Object.defineProperty(outsideEnter, 'target', { value: outsideTarget })
+    const outsidePreventSpy = vi.spyOn(outsideEnter, 'preventDefault')
+    ;(enabledInclude as unknown as { onKeydown: (event: KeyboardEvent, options?: { type: string }) => void }).onKeydown(outsideEnter, { type: 'icon' })
+    expect(onIcon).not.toHaveBeenCalled()
+    expect(outsidePreventSpy).not.toHaveBeenCalled()
+
+    const noOptionsEnter = new KeyboardEvent('keydown', { key: 'Enter', isComposing: false })
+    Object.defineProperty(noOptionsEnter, 'target', { value: scoreboardTarget })
+    const noOptionsPreventSpy = vi.spyOn(noOptionsEnter, 'preventDefault')
+    ;(enabledInclude as unknown as { onKeydown: (event: KeyboardEvent, options?: { type: string }) => void }).onKeydown(noOptionsEnter)
+    expect(noOptionsPreventSpy).not.toHaveBeenCalled()
+
+    // Scoreboard next click with lazy undefined arrow factory must still fire onNext without throwing
+    const nextClick = new MouseEvent('click')
+    Object.defineProperty(nextClick, 'target', { value: scoreboardTarget })
+    expect(() => {
+      ;(enabledInclude as unknown as { on: (event: MouseEvent, options?: { type: string }) => void }).on(nextClick, { type: 'next' })
+    }).not.toThrow()
+    expect(onNext).toHaveBeenCalledTimes(1)
+  })
 })

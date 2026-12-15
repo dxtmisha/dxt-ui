@@ -59,26 +59,6 @@ export class PrefixInclude {
   }
 
   /**
-   * Returns true if the prefix is filled.
-   *
-   * Возвращает true, если prefix заполнен.
-   * @returns checking state / состояние проверки
-   */
-  get is(): boolean {
-    return PrefixInclude.is(this.getProps(), this.slots)
-  }
-
-  /**
-   * Unique identifier.
-   *
-   * Уникальный идентификатор.
-   * @returns unique identifier string / строка уникального идентификатора
-   */
-  get id(): string {
-    return this.getProps().prefixId || this.elementIdDefault
-  }
-
-  /**
    * Returns the identifier if the element exists.
    *
    * Возвращает идентификатор, если элемент существует.
@@ -93,16 +73,32 @@ export class PrefixInclude {
   }
 
   /**
+   * Unique identifier.
+   *
+   * Уникальный идентификатор.
+   * @returns unique identifier string / строка уникального идентификатора
+   */
+  get id(): string {
+    return this.getProps().prefixId || this.elementIdDefault
+  }
+
+  /**
+   * Returns true if the prefix is filled.
+   *
+   * Возвращает true, если prefix заполнен.
+   * @returns checking state / состояние проверки
+   */
+  get is(): boolean {
+    return PrefixInclude.is(this.getProps(), this.slots)
+  }
+
+  /**
    * Renders prefix element with content from props or slots.
    *
    * Отображает элемент prefix с содержимым из props или slots.
    * @returns list of virtual nodes / список виртуальных узлов
    */
   render(): VNode[] {
-    if (!this.is) {
-      return []
-    }
-
     const props = this.getProps()
     const children: VNodeArrayChildren = []
 

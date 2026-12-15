@@ -97,16 +97,16 @@ export const DropzoneVModel: Story = {
     await step('Upload and reset v-model:files without leaking attribute onto root label', async () => {
       const sampleFile = new File(['Sample text file'], 'sample.txt', { type: 'text/plain' })
       await userEvent.upload(inputElement, sampleFile)
-      await waitFor(async () => {
-        await expect(canvas.getByTestId('files-count')).toHaveTextContent('Files count: 1')
-        await expect(inputElement.files?.length).toBe(1)
+      await waitFor(() => {
+        expect(canvas.getByTestId('files-count')).toHaveTextContent('Files count: 1')
+        expect(inputElement.files?.length).toBe(1)
         expect(dropzoneElement).not.toHaveAttribute('files')
       })
 
       await userEvent.click(canvas.getByTestId('reset-files-button'))
-      await waitFor(async () => {
-        await expect(canvas.getByTestId('files-count')).toHaveTextContent('Files count: 0')
-        await expect(inputElement.files?.length ?? 0).toBe(0)
+      await waitFor(() => {
+        expect(canvas.getByTestId('files-count')).toHaveTextContent('Files count: 0')
+        expect(inputElement.files?.length ?? 0).toBe(0)
       })
     })
   }
@@ -219,14 +219,14 @@ export const DropzoneControl: Story = {
 
     await step('Upload a file and invoke exposed clear()', async () => {
       await userEvent.upload(inputElement, new File(['Expose test'], 'expose.txt', { type: 'text/plain' }))
-      await waitFor(async () => {
-        await expect(canvas.getByTestId('expose-files-count')).toHaveTextContent('Selected: 1')
+      await waitFor(() => {
+        expect(canvas.getByTestId('expose-files-count')).toHaveTextContent('Selected: 1')
       })
 
       await userEvent.click(canvas.getByTestId('expose-clear-button'))
-      await waitFor(async () => {
-        await expect(canvas.getByTestId('expose-files-count')).toHaveTextContent('Selected: 0')
-        await expect(inputElement.value).toBe('')
+      await waitFor(() => {
+        expect(canvas.getByTestId('expose-files-count')).toHaveTextContent('Selected: 0')
+        expect(inputElement.value).toBe('')
       })
     })
   }
@@ -519,8 +519,8 @@ export const DropzoneTestDropAcceptMultipleAndEvents: Story = {
 
     await step('Dragover activates --enter class and dragleave clears it', async () => {
       await fireEvent.dragOver(singleInput)
-      await waitFor(async () => {
-        await expect(dropzoneList[0]).toHaveClass('d1-dropzone--enter')
+      await waitFor(() => {
+        expect(dropzoneList[0]).toHaveClass('d1-dropzone--enter')
       })
       await fireEvent.dragLeave(singleInput)
       await waitFor(() => {
@@ -541,10 +541,10 @@ export const DropzoneTestDropAcceptMultipleAndEvents: Story = {
       await fireEvent.drop(singleInput, {
         dataTransfer: { files: acceptedFiles }
       })
-      await waitFor(async () => {
-        await expect(canvas.getByTestId('single-result')).toHaveTextContent('Single: graphic.svg (1)')
+      await waitFor(() => {
+        expect(canvas.getByTestId('single-result')).toHaveTextContent('Single: graphic.svg (1)')
         if (typeof DataTransfer === 'function') {
-          await expect(singleInput.files?.length).toBe(1)
+          expect(singleInput.files?.length).toBe(1)
         }
       })
 
@@ -568,9 +568,9 @@ export const DropzoneTestDropAcceptMultipleAndEvents: Story = {
 
     await step('Uploading multiple files to modelFiles dropzone accepts all matching files', async () => {
       await userEvent.upload(multiInput, [validSvgFile, validTextFile])
-      await waitFor(async () => {
-        await expect(canvas.getByTestId('multi-result')).toHaveTextContent('Multi: 2')
-        await expect(multiInput.files?.length).toBe(2)
+      await waitFor(() => {
+        expect(canvas.getByTestId('multi-result')).toHaveTextContent('Multi: 2')
+        expect(multiInput.files?.length).toBe(2)
       })
     })
   }

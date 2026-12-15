@@ -59,6 +59,7 @@ const interactiveWarning = ref<string>('')
 const interactiveValidation = ref<string>('')
 const interactiveForceShow = ref<boolean>(false)
 const interactiveSkeleton = ref<boolean>(false)
+const interactiveBlur = ref<boolean>(false)
 const interactiveCounterTop = ref<boolean>(false)
 const interactiveStyle = ref<FieldStyleVariant>('outlined')
 
@@ -79,6 +80,7 @@ const interactiveSummary = computed<string>(() => JSON.stringify({
   validation: interactiveValidation.value,
   forceShowMessage: interactiveForceShow.value,
   isSkeleton: interactiveSkeleton.value,
+  blur: interactiveBlur.value,
   counterTop: interactiveCounterTop.value
 }))
 
@@ -214,6 +216,14 @@ const handleFormReset = (): void => {
             <D1Field outlined selected label="Selected" is-value>
               <template #default="{ binds }">
                 <input v-bind="binds" value="Selected state" readonly/>
+              </template>
+            </D1Field>
+          </DemoBox>
+
+          <DemoBox>
+            <D1Field tonal blur is-value label="Blur Surface" helper-message="Backdrop blur modifier">
+              <template #default="{ binds }">
+                <input v-bind="binds" value="Blurred tonal field" readonly/>
               </template>
             </D1Field>
           </DemoBox>
@@ -383,8 +393,7 @@ const handleFormReset = (): void => {
               </D1Field>
               <D1Field
                 outlined
-                width="custom"
-                class="demo-field-page__custom-width"
+                width="min(100%, 320px)"
                 label="Custom width token (320px)"
                 is-value
               >
@@ -604,6 +613,7 @@ const handleFormReset = (): void => {
               :maxlength="60"
               counter-id="demo-field-top-counter"
               helper-message="Counter positioned inside top label"
+              :field-label-attrs="{ 'data-testid': 'field-label-attrs-target' }"
             >
               <template #default="{ binds }">
                 <input v-bind="binds" value="Sample description text" readonly/>
@@ -697,6 +707,7 @@ const handleFormReset = (): void => {
             <D1Button label="Validation" size="sm" :selected="Boolean(interactiveValidation)" outline @click="toggleValidation"/>
             <D1Button label="Force Show" size="sm" :selected="interactiveForceShow" outline @click="interactiveForceShow = !interactiveForceShow"/>
             <D1Button label="Skeleton" size="sm" :selected="interactiveSkeleton" outline @click="interactiveSkeleton = !interactiveSkeleton"/>
+            <D1Button label="Blur" size="sm" :selected="interactiveBlur" outline @click="interactiveBlur = !interactiveBlur"/>
             <D1Button label="Counter Top" size="sm" :selected="interactiveCounterTop" outline @click="interactiveCounterTop = !interactiveCounterTop"/>
           </DemoFlex>
 
@@ -718,6 +729,7 @@ const handleFormReset = (): void => {
               :validation-message="interactiveValidation"
               :force-show-message="interactiveForceShow"
               :is-skeleton="interactiveSkeleton"
+              :blur="interactiveBlur"
               :counter-top="interactiveCounterTop"
               :is-value="Boolean(interactiveValue)"
               :cancel-show="Boolean(interactiveValue)"
@@ -999,10 +1011,6 @@ const handleFormReset = (): void => {
     flex-wrap: wrap;
     gap: 12px 16px;
     max-width: 100%;
-  }
-
-  &__custom-width {
-    --d1-field-sys-width: 320px;
   }
 
   &__narrow {
