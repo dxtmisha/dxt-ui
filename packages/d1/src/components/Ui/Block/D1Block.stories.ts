@@ -6,7 +6,7 @@ import { BlockWikiStorybook } from './wiki'
 // :story-import [!] System label / Системная метка
 import { defineComponent, h, ref } from 'vue'
 import { getAreaValue } from '@dxtmisha/constructor'
-import { expect, within, userEvent, waitFor } from 'storybook/test'
+import { expect, within, userEvent } from 'storybook/test'
 // :story-import [!] System label / Системная метка
 
 const meta = {
@@ -155,25 +155,23 @@ export const BlockTestSemanticsAndHeaderProps: Story = {
     `
   }),
   play: async ({ canvasElement }) => {
-    await waitFor(() => {
-      const semantic = canvasElement.querySelector('[data-testid="block-semantic"]')
-      expect(semantic?.tagName).toBe('SECTION')
-      expect(semantic).toHaveAttribute('aria-labelledby', 'wiki-block-lbl-id')
-      expect(semantic).toHaveAttribute('aria-describedby', 'wiki-block-desc-id')
-      expect(semantic?.querySelector('#wiki-block-lbl-id')?.tagName).toBe('H2')
-      expect(semantic?.querySelector('#wiki-block-desc-id')).toHaveTextContent('Explicit description ID')
-      expect(semantic?.querySelector('.d1-block__header')).toHaveClass('wiki-custom-block-header')
-      expect(semantic?.querySelector('[data-blk-icon="ok"]')).toBeInTheDocument()
+    const semantic = canvasElement.querySelector('[data-testid="block-semantic"]')
+    await expect(semantic?.tagName).toBe('SECTION')
+    await expect(semantic).toHaveAttribute('aria-labelledby', 'wiki-block-lbl-id')
+    await expect(semantic).toHaveAttribute('aria-describedby', 'wiki-block-desc-id')
+    await expect(semantic?.querySelector('#wiki-block-lbl-id')?.tagName).toBe('H2')
+    await expect(semantic?.querySelector('#wiki-block-desc-id')).toHaveTextContent('Explicit description ID')
+    await expect(semantic?.querySelector('.d1-block__header')).toHaveClass('wiki-custom-block-header')
+    await expect(semantic?.querySelector('[data-blk-icon="ok"]')).toBeInTheDocument()
 
-      const minimal = canvasElement.querySelector('[data-testid="block-minimal"]')
-      expect(minimal).toHaveClass('wiki-custom-block')
-      expect(minimal?.querySelector('.d1-block__body')).toBeNull()
-      expect(minimal).not.toHaveAttribute('aria-labelledby')
+    const minimal = canvasElement.querySelector('[data-testid="block-minimal"]')
+    await expect(minimal).toHaveClass('wiki-custom-block')
+    await expect(minimal?.querySelector('.d1-block__body')).toBeNull()
+    await expect(minimal).not.toHaveAttribute('aria-labelledby')
 
-      const zeroBlock = canvasElement.querySelector('[data-testid="block-zero"]')
-      expect(zeroBlock?.querySelector('.d1-block__headline')).toHaveTextContent('0')
-      expect(zeroBlock?.querySelector('.d1-block__description')).toHaveTextContent('0')
-    })
+    const zeroBlock = canvasElement.querySelector('[data-testid="block-zero"]')
+    await expect(zeroBlock?.querySelector('.d1-block__headline')).toHaveTextContent('0')
+    await expect(zeroBlock?.querySelector('.d1-block__description')).toHaveTextContent('0')
   }
 }
 export const BlockTestAreaContext: Story = {

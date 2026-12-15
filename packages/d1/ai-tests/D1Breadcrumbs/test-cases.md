@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/Breadcrumbs` (`packages/constructor/src/constructors/Breadcrumbs`, `packages/demo/src/pages/components/DemoBreadcrumbsPage.vue`)
 - **Целевой URL**: `http://localhost:3000/component-breadcrumbs`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление**: `2026-12-15`
 - **Всего тест-кейсов**: `14`
 
 ---

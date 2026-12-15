@@ -243,3 +243,13 @@ src/constructors/SliderField/SliderFieldLabel.ts
 src/constructors/SliderField/SliderField.ts
 src/constructors/SliderField/SliderFieldDesign.tsx
 src/constructors/SliderField/SliderFieldEvent.ts
+src/constructors/Badge/BadgeInclude.ts
+
+src/constructors/Block/Block.ts
+src/constructors/Block/BlockDesign.tsx
+
+src/constructors/Breadcrumbs/Breadcrumbs.ts
+src/constructors/Breadcrumbs/BreadcrumbsDesign.tsx
+
+src/constructors/ButtonGroup/ButtonGroup.ts
+src/constructors/ButtonGroup/ButtonGroupDesign.tsx

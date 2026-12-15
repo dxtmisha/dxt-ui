@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/ButtonGroup`, `packages/constructor/src/constructors/ButtonGroup`, `packages/demo/src/pages/components/DemoButtonGroupPage.vue`
 - **Целевой URL**: `http://localhost:3000/component-button-group`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление**: `2026-12-15`
 - **Всего тест-кейсов**: `12`
 
 ---
