@@ -1,0 +1,76 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiCopilotCLI - Bộ điều phối nhà cung cấp GitHub Copilot CLI'/>
+
+# Lớp AiCopilotCLI
+
+Lớp `AiCopilotCLI` kế thừa `AiCli<AiCopilotCliConfig, AiCopilotCliParser>` để tích hợp GitHub Copilot CLI (`copilot`) như một nhà cung cấp `LanguageModel` chuẩn Vercel AI SDK v4. Lớp kết hợp lười `AiCopilotCliConfig`, `AiCopilotCliParser`, `AiCliPrompt`, `AiCliProcess`, `AiCliGenerate` và `AiCliStream`.
+
+## Các tính năng chính
+
+- **Kiến trúc trình quản lý con khởi tạo lười** — kế thừa cơ chế khởi tạo lười của `AiCli`, chỉ tạo bộ tuần tự hóa prompt, trình quản lý tiến trình, bộ phân tích đầu ra, bộ thực thi tạo văn bản và phát luồng khi cần.
+- **Tương thích Vercel AI SDK v4** — tạo thực thể `AiCliLanguageModel` (`specificationVersion: 'v4'`) và hàm nhà máy `AiProviderFactory` dùng trực tiếp với `Ai`, `AiProviders`, `generateText()` và `streamText()`.
+- **Phát luồng sự kiện JSONL thống nhất & thống kê bộ nhớ đệm** — sử dụng `AiCopilotCliConfig` (`--output-format json`) và `AiCopilotCliParser` để phân tích các sự kiện `session.start`, `assistant.message_delta`, `assistant.message`, `session.error` và `result` mà không lặp lại văn bản đã phát luồng, đồng thời tổng hợp số lượng token đầu vào, bộ nhớ đệm và đầu ra.
+- **Chuyển tiếp trực tiếp URL HTTP(S)** — khai báo `supportedUrls` (`/^https?:\/\//i`) để URL tệp và hình ảnh được đưa thẳng vào prompt CLI mà không bị SDK tải trước qua mạng.
+- **Dự phòng mô hình CLI mặc định** — khi bỏ trống hoặc truyền `null`, chuỗi rỗng hay chỉ chứa khoảng trắng cho `modelId`, lớp tự động dùng mô hình mặc định của `copilot` (`modelId: 'default'`).
+
+## Hàm khởi tạo
+
+```typescript
+new AiCopilotCLI(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Tham số:**
+- `providerOptions?: AiCallOptions['providerOptions']` — tùy chọn cấu hình nhà cung cấp chứa khối `copilotCli` (`command`, `cwd`, `args`, `env`, `timeoutMs`).
+
+## Các phương thức
+
+### Truy cập trình quản lý
+- `getConfig(): AiCopilotCliConfig` — Trả về trình quản lý cấu hình `AiCopilotCliConfig`.
+- `getGenerator(): AiCliGenerate` — Khởi tạo lười và trả về bộ thực thi không phát luồng `AiCliGenerate`.
+- `getParser(): AiCopilotCliParser` — Khởi tạo lười và trả về bộ phân tích đầu ra `AiCopilotCliParser`.
+- `getProcessManager(): AiCliProcess` — Khởi tạo lười và trả về trình quản lý tiến trình `AiCliProcess`.
+- `getPrompt(): AiCliPrompt` — Khởi tạo lười và trả về bộ tuần tự hóa prompt `AiCliPrompt`.
+- `getStreamer(): AiCliStream` — Khởi tạo lười và trả về bộ thực thi phát luồng `AiCliStream`.
+
+### Tạo nhà cung cấp & mô hình
+
+#### `createFactory`
+Đảm bảo `node:child_process` sẵn sàng và trả về hàm nhà máy `AiProviderFactory` (`(modelId: string) => AiCliLanguageModel`).
+
+**Trả về:** `Promise<AiProviderFactory>` — hàm nhà máy tương thích với `AiProviders`.
+
+```typescript
+const cli = new AiCopilotCLI({ copilotCli: { cwd: '/workspace/app' } })
+const factory = await cli.createFactory()
+const model = factory('gpt-5')
+```
+
+#### `createModel`
+Tạo đối tượng `LanguageModel` chuẩn Vercel AI SDK v4 gắn với mã định danh mô hình được chỉ định (`doGenerate` và `doStream` tự động khởi tạo `node:child_process`).
+
+**Tham số:**
+- `modelId?: string | null` — mã định danh mô hình CLI mục tiêu (tùy chọn; quay về `'default'` khi bỏ trống, `null`, rỗng hoặc chỉ chứa khoảng trắng).
+
+**Trả về:** `AiCliLanguageModel` — đối tượng `LanguageModel` phiên bản v4.
+
+```typescript
+import { Ai, AiProviders, aiProviderCopilotCli } from '@dxtmisha/ai'
+
+AiProviders.add('copilot-cli', aiProviderCopilotCli)
+
+const ai = new Ai({
+  provider: 'copilot-cli',
+  model: 'gpt-5',
+  options: {
+    providerOptions: {
+      copilotCli: { cwd: process.cwd(), timeoutMs: 60000 }
+    }
+  }
+})
+
+const reply = await ai.generate('Tóm tắt cấu trúc kho mã.', false)
+```
+
+### Điểm mở rộng protected
+- `protected createParser(): AiCopilotCliParser` — Khởi tạo và trả về thực thể `AiCopilotCliParser` mới ở lần gọi `getParser()` đầu tiên.

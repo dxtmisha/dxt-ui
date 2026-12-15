@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/createAiByConfig - Khởi tạo client Ai từ cấu hình'/>
+
+# `createAiByConfig`
+
+Khởi tạo đồng bộ thực thể client `Ai` dựa trên thiết lập từ `design.config.json` thông qua `PropertiesConfig` (`@dxtmisha/config`). Được xuất qua điểm vào riêng `@dxtmisha/ai/config` để phụ thuộc Node `@dxtmisha/config` (`node:fs`) không lọt vào gói chính `@dxtmisha/ai`.
+
+## Cách thức hoạt động
+
+- Nhập `PropertiesConfig` từ `@dxtmisha/config` thông qua điểm vào riêng `@dxtmisha/ai/config`.
+- Đọc `aiType`, `aiKey`, `aiModel` và `aiConfig` qua `PropertiesConfig.getAiType()`, `getAiKey()`, `getAiModel()` và `getAiConfig()`.
+- Cắt bỏ khoảng trắng thừa ở các trường chuỗi (`aiType`, `aiKey`, `aiModel`), bỏ qua giá trị rỗng hoặc không phải chuỗi, và chỉ truyền `aiConfig` vào `options` khi đó là đối tượng thuần không rỗng.
+- **Không tự động đăng ký** nhà cung cấp vào `AiProviders` — cần đăng ký trước bằng `AiProviders.add(...)`.
+
+**Trả về:** `Ai` — Thực thể client `Ai` đã cấu hình.
+
+## Ví dụ
+
+```typescript
+import { AiProviders, aiProviderGeminiCli } from '@dxtmisha/ai'
+import { createAiByConfig } from '@dxtmisha/ai/config'
+
+AiProviders.add('gemini-cli', aiProviderGeminiCli)
+
+const ai = createAiByConfig()
+const reply = await ai.generate('Tóm tắt mô-đun này.', false)
+```

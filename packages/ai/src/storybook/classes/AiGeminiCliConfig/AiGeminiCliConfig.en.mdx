@@ -1,0 +1,69 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiGeminiCliConfig - Google Gemini CLI Configuration Manager'/>
+
+# AiGeminiCliConfig Class
+
+The `AiGeminiCliConfig` class extends `AiCliConfig` to manage execution settings for the Google Gemini CLI (`gemini`) subprocess (`command`, `cwd`, `args`, `env`, and `timeoutMs`) extracted from `providerOptions.geminiCli`.
+
+## Key Features
+
+- **Pre-Bound Gemini CLI Descriptor** — binds `AI_GEMINI_CLI_DESCRIPTOR` (`providerId: 'gemini-cli'`, `optionsKey: 'geminiCli'`, `defaultCommand: 'gemini'`).
+- **Standard JSON & NDJSON Streaming Flags** — uses base `AiCliConfig.toFormatArgs()` to emit `['--output-format', 'json']` or `['--output-format', 'stream-json']`.
+- **Safe Normalization & Defensive Immutability** — inherits trimmed `command`/`cwd`, string-filtered `args`, prototype-safe `env` merging, positive finite `timeoutMs` validation, and shallow copies from `getArgs()`, `getDescriptor()`, and `getEnv()`.
+- **Injection-Safe Argument Vector** — `toArgs()` builds an explicit `string[]` array without shell interpolation.
+
+## Constructor
+
+```typescript
+new AiGeminiCliConfig(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Parameters:**
+- `providerOptions?: AiCallOptions['providerOptions']` — optional Vercel AI SDK provider options containing a `geminiCli` configuration block.
+
+## Methods
+
+### Reading Configuration
+- `getArgs(): string[] | undefined` — Returns a shallow copy of additional CLI arguments, if configured.
+- `getCommand(): string` — Returns the configured `gemini` executable command or path (defaults to `'gemini'`).
+- `getCwd(): string | undefined` — Returns the normalized working directory for spawning the CLI process, if set.
+- `getDescriptor(): AiCliDescriptor` — Returns a shallow copy of `AI_GEMINI_CLI_DESCRIPTOR`.
+- `getEnv(): NodeJS.ProcessEnv | undefined` — Returns a shallow copy of merged environment variables for the child process, if configured.
+- `getTimeoutMs(): number | undefined` — Returns the positive finite execution timeout in milliseconds, if set.
+
+### Updating Configuration
+- `set(providerOptions?: AiCallOptions['providerOptions']): this` — Extracts and applies settings from `providerOptions.geminiCli`.
+- `setArgs(args?: unknown): this` — Sets additional CLI arguments (filtering non-string elements) or clears them.
+- `setCommand(command?: unknown): this` — Sets the CLI executable command (falling back to `'gemini'` when empty or non-string).
+- `setCwd(cwd?: unknown): this` — Sets the working directory path (trimming and clearing empty/whitespace values).
+- `setEnv(env?: unknown): this` — Merges safe string environment variables with `process.env` or clears them.
+- `setTimeoutMs(timeoutMs?: unknown): this` — Sets a positive finite execution timeout in milliseconds or clears invalid values.
+- `reset(): this` — Resets all CLI configuration properties back to their defaults.
+
+### Argument Building
+
+#### `toArgs`
+Builds the complete CLI argument vector for invoking `gemini` in either `json` or `stream-json` mode.
+
+**Parameters:**
+- `outputFormat: AiCliOutputFormat` — CLI output format (`'json'` or `'stream-json'`).
+- `modelId: string` — Target model identifier (omits `--model` when empty or whitespace-only).
+- `promptText: string` — Serialized prompt string passed after `-p`.
+
+**Returns:** `string[]` — Ordered CLI arguments array.
+
+```typescript
+import { AiGeminiCliConfig } from '@dxtmisha/ai'
+
+const config = new AiGeminiCliConfig({
+  geminiCli: {
+    cwd: '/workspace/app',
+    args: ['--sandbox'],
+    timeoutMs: 25000
+  }
+})
+
+const argv = config.toArgs('stream-json', 'gemini-2.5-pro', 'Review module')
+// ['--output-format', 'stream-json', '--model', 'gemini-2.5-pro', '--sandbox', '-p', 'Review module']
+```

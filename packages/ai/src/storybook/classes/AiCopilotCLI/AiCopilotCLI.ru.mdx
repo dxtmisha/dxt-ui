@@ -1,0 +1,76 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiCopilotCLI - Оркестратор провайдера GitHub Copilot CLI'/>
+
+# Класс AiCopilotCLI
+
+Класс `AiCopilotCLI` наследует `AiCli<AiCopilotCliConfig, AiCopilotCliParser>` и интегрирует GitHub Copilot CLI (`copilot`) как нативную модель `LanguageModel` стандарта Vercel AI SDK v4. Он лениво объединяет `AiCopilotCliConfig`, `AiCopilotCliParser`, `AiCliPrompt`, `AiCliProcess`, `AiCliGenerate` и `AiCliStream`.
+
+## Ключевые особенности
+
+- **Ленивая композиция подменеджеров** — наследует ленивую архитектуру `AiCli`, создавая сериализатор prompt, менеджер процессов, парсер, непотоковый и потоковый исполнители только при первом обращении.
+- **Совместимость с Vercel AI SDK v4** — создаёт объекты `AiCliLanguageModel` (`specificationVersion: 'v4'`) и фабрики `AiProviderFactory` для работы с `Ai`, `AiProviders`, `generateText()` и `streamText()`.
+- **Единый поток JSONL-событий и метрики кэша** — использует `AiCopilotCliConfig` (`--output-format json`) и `AiCopilotCliParser` для разбора событий `session.start`, `assistant.message_delta`, `assistant.message`, `session.error` и `result` без дублирования потокового текста и с агрегацией входных, кэшированных и выходных токенов.
+- **Прямая передача HTTP(S) ссылок** — задаёт `supportedUrls` (`/^https?:\/\//i`), благодаря чему URL-вложения файлов и изображений передаются напрямую в prompt CLI без предварительного скачивания по сети внутри SDK.
+- **Поддержка модели CLI по умолчанию** — при вызове без `modelId` (или с `null`, пустой либо пробельной строкой) автоматически использует модель `copilot`, настроенную по умолчанию (`modelId: 'default'`).
+
+## Конструктор
+
+```typescript
+new AiCopilotCLI(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Параметры:**
+- `providerOptions?: AiCallOptions['providerOptions']` — опциональные параметры провайдера с секцией `copilotCli` (`command`, `cwd`, `args`, `env`, `timeoutMs`).
+
+## Методы
+
+### Доступ к менеджерам
+- `getConfig(): AiCopilotCliConfig` — Возвращает менеджер конфигурации `AiCopilotCliConfig`.
+- `getGenerator(): AiCliGenerate` — Лениво инициализирует и возвращает непотоковый исполнитель `AiCliGenerate`.
+- `getParser(): AiCopilotCliParser` — Лениво инициализирует и возвращает парсер вывода `AiCopilotCliParser`.
+- `getProcessManager(): AiCliProcess` — Лениво инициализирует и возвращает менеджер процессов `AiCliProcess`.
+- `getPrompt(): AiCliPrompt` — Лениво инициализирует и возвращает сериализатор `AiCliPrompt`.
+- `getStreamer(): AiCliStream` — Лениво инициализирует и возвращает потоковый исполнитель `AiCliStream`.
+
+### Создание провайдера и модели
+
+#### `createFactory`
+Проверяет доступность `node:child_process` и возвращает вызываемую фабрику `AiProviderFactory` (`(modelId: string) => AiCliLanguageModel`).
+
+**Возвращает:** `Promise<AiProviderFactory>` — функция-фабрика провайдера для `AiProviders`.
+
+```typescript
+const cli = new AiCopilotCLI({ copilotCli: { cwd: '/workspace/app' } })
+const factory = await cli.createFactory()
+const model = factory('gpt-5')
+```
+
+#### `createModel`
+Создаёт объект `LanguageModel` стандарта Vercel AI SDK v4 для указанного идентификатора модели (`doGenerate` и `doStream` автоматически инициализируют `node:child_process`).
+
+**Параметры:**
+- `modelId?: string | null` — опциональный идентификатор модели CLI (при отсутствии, `null`, пустой или пробельной строке используется `'default'`).
+
+**Возвращает:** `AiCliLanguageModel` — экземпляр `LanguageModel` версии v4.
+
+```typescript
+import { Ai, AiProviders, aiProviderCopilotCli } from '@dxtmisha/ai'
+
+AiProviders.add('copilot-cli', aiProviderCopilotCli)
+
+const ai = new Ai({
+  provider: 'copilot-cli',
+  model: 'gpt-5',
+  options: {
+    providerOptions: {
+      copilotCli: { cwd: process.cwd(), timeoutMs: 60000 }
+    }
+  }
+})
+
+const reply = await ai.generate('Опиши структуру репозитория.', false)
+```
+
+### Защищённый хук расширения
+- `protected createParser(): AiCopilotCliParser` — Создаёт и возвращает новый экземпляр `AiCopilotCliParser` при первом вызове `getParser()`.

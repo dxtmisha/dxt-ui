@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import type { AiCliDescriptor } from '../../../types/aiCliTypes'
+import type { AiCliDescriptor } from '../../../../types/aiCliTypes'
 import { AiCodexCliConfig } from '../AiCodexCliConfig'
 
 describe('AiCodexCliConfig', () => {

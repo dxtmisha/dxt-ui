@@ -1,0 +1,155 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/4. Server-Side & Browser Proxy'/>
+
+# Server-Side Usage & Browser Proxy
+
+Never expose LLM API keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, etc.) or private system prompts in browser bundles. Keep real provider credentials strictly on the server, and connect browser clients (`Ai` / `AiChat`) through `aiProviderEndpoint` (`AiEndpoint`).
+
+## 1. Per-Request Isolation on the Server
+
+Register stateless provider wrappers **once** during server startup, then create a fresh `Ai` or `AiChat` instance **per HTTP request** so concurrent users never share history, prompts, or attachments:
+
+```typescript
+// server/plugins/ai.ts (runs once at startup)
+import { AiProviders, aiProviderOpenAi, aiProviderClaude } from '@dxtmisha/ai'
+
+AiProviders.addList({
+  openai: aiProviderOpenAi,
+  claude: aiProviderClaude
+})
+```
+
+## 2. Backend API Route (JSON + SSE Streaming)
+
+The example below works with Nitro, H3, or any Web Fetch `Request`/`Response` server handler and matches the default request/response protocol of `AiEndpoint`:
+
+```typescript
+// server/api/chat.post.ts
+import { Ai } from '@dxtmisha/ai'
+import type { AiEndpointRequestPayload } from '@dxtmisha/ai'
+
+export default async function handler(request: Request): Promise<Response> {
+  const payload = await request.json() as AiEndpointRequestPayload
+
+  const ai = new Ai({
+    provider: 'openai',
+    key: process.env.OPENAI_API_KEY,
+    model: payload.model && payload.model !== 'default' ? payload.model : 'gpt-4o-mini',
+    logger: false
+  })
+
+  ai.getPrompt().set('You are a helpful product assistant.')
+
+  // Forward prompt text (or serialize payload.prompt as needed)
+  const userText = JSON.stringify(payload.prompt)
+
+  // Non-streaming JSON response
+  if (!payload.stream) {
+    const result = await ai.generateResult(userText, false, request.signal)
+
+    if (result.status !== 'success') {
+      return Response.json({ error: String(result.error ?? 'Generation failed') }, { status: 500 })
+    }
+
+    return Response.json({
+      text: result.text,
+      finishReason: result.finishReason,
+      usage: result.usage
+    })
+  }
+
+  // Streaming SSE response (`text/event-stream`)
+  const encoder = new TextEncoder()
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      try {
+        for await (const event of ai.generateFullStream(userText, request.signal)) {
+          if (event.type === 'text') {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'text', text: event.text })}\n\n`))
+          } else if (event.type === 'reasoning') {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'reasoning', text: event.text })}\n\n`))
+          } else if (event.type === 'finish') {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+              type: 'finish',
+              finishReason: event.result.finishReason,
+              usage: event.result.usage
+            })}\n\n`))
+          } else if (event.type === 'error') {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+              type: 'error',
+              error: String(event.error)
+            })}\n\n`))
+          }
+        }
+        controller.enqueue(encoder.encode('data: [DONE]\n\n'))
+      } finally {
+        controller.close()
+      }
+    }
+  })
+
+  return new Response(stream, {
+    headers: {
+      'content-type': 'text/event-stream; charset=utf-8',
+      'cache-control': 'no-cache, no-transform'
+    }
+  })
+}
+```
+
+## 3. Connecting the Browser Client (`aiProviderEndpoint`)
+
+On the frontend, register `aiProviderEndpoint` and point `Ai` or `AiChat` at `/api/chat`. No API keys are present in client code:
+
+```typescript
+// client/chat.ts
+import { AiChat, AiProviders, aiProviderEndpoint } from '@dxtmisha/ai'
+
+AiProviders.add('endpoint', aiProviderEndpoint)
+
+const chat = new AiChat({
+  provider: 'endpoint',
+  model: 'gpt-4o-mini',
+  baseURL: '/api/chat',
+  logger: false,
+  options: {
+    providerOptions: {
+      endpoint: {
+        credentials: 'include',
+        headers: { 'x-client-version': '1.0.0' }
+      }
+    }
+  }
+})
+
+for await (const chunk of chat.sendStream('Hello from the browser!')) {
+  // Append chunk to reactive UI state
+  console.log(chunk)
+}
+```
+
+## 4. Node.js CLI, Agent SDK & `design.config.json`
+
+For build scripts, code generators, or backend workers running in Node.js:
+
+- **Local CLI providers** (`aiProviderClaudeCli`, `aiProviderAntigravity`, `aiProviderCodexCli`, `aiProviderGeminiCli`, etc.) spawn local executables via `node:child_process` with `timeoutMs` and `AbortSignal` cleanup.
+- **Claude Agent SDK** (`aiProviderClaudeAgent`) runs `@anthropic-ai/claude-agent-sdk` with sandboxed `cwd`, `permissionMode`, and `disallowedTools`.
+- **Project config initialization** (`createAiByConfig()` from `@dxtmisha/ai/config`) reads `aiType`, `aiKey`, `aiModel`, and `aiConfig` from `design.config.json`:
+
+```typescript
+import { AiProviders, aiProviderAntigravity } from '@dxtmisha/ai'
+import { createAiByConfig } from '@dxtmisha/ai/config'
+
+AiProviders.add('antigravity-cli', aiProviderAntigravity)
+
+const ai = createAiByConfig()
+const result = await ai.generateResult('Generate release notes from git log.', false)
+```
+
+## Server Security Checklist
+
+- **Keep secrets server-side** — pass API keys only on the server or via environment variables; use `aiProviderEndpoint` in browsers.
+- **Isolate per-request instances** — never store a shared `AiChat` in a module-level variable on an SSR/API server.
+- **Forward `request.signal`** — pass `request.signal` into `generateResult` / `generateFullStream` so cancelled HTTP connections terminate upstream LLM calls and CLI processes immediately.
+- **Pass `exitOnError: false`** — prevent `ai.generate()` from terminating the server process on transient provider errors.

@@ -1,0 +1,76 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiQwenCLI - Qwen Code CLI Provider Orchestrator'/>
+
+# AiQwenCLI Class
+
+The `AiQwenCLI` class extends `AiCli<AiQwenCliConfig, AiQwenCliParser>` to integrate Qwen Code CLI (`qwen`) as a native Vercel AI SDK v4 `LanguageModel` provider. It lazily composes `AiQwenCliConfig`, `AiQwenCliParser`, `AiCliPrompt`, `AiCliProcess`, `AiCliGenerate`, and `AiCliStream`.
+
+## Key Features
+
+- **Lazy Sub-Manager Architecture** — inherits `AiCli` lazy composition so prompt serialization, process management, output parsing, non-streaming generation, and NDJSON streaming managers are created only on demand.
+- **Vercel AI SDK v4 Compatibility** — produces `specificationVersion: 'v4'` `AiCliLanguageModel` instances and callable `AiProviderFactory` functions ready for `Ai`, `AiProviders`, `generateText()`, and `streamText()`.
+- **Token-Level NDJSON Streaming & Array Envelope Parsing** — uses `AiQwenCliConfig` (`--output-format stream-json --include-partial-messages`) and `AiQwenCliParser` to parse nested `stream_event` text deltas, resolve `result` envelopes from single JSON objects or event arrays, and aggregate prompt-cache token metrics.
+- **Direct HTTP(S) URL Forwarding** — declares `supportedUrls` (`/^https?:\/\//i`) so file and image URLs are serialized directly into the CLI prompt without redundant SDK network pre-downloads.
+- **Default CLI Model Fallback** — omitting or passing `null`, empty, or whitespace-only `modelId` automatically uses the configured default `qwen` model (`modelId: 'default'`).
+
+## Constructor
+
+```typescript
+new AiQwenCLI(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Parameters:**
+- `providerOptions?: AiCallOptions['providerOptions']` — optional provider configuration containing `qwenCli` CLI options (`command`, `cwd`, `args`, `env`, `timeoutMs`).
+
+## Methods
+
+### Manager Accessors
+- `getConfig(): AiQwenCliConfig` — Returns the `AiQwenCliConfig` configuration manager.
+- `getGenerator(): AiCliGenerate` — Lazily initializes and returns the non-streaming `AiCliGenerate` executor.
+- `getParser(): AiQwenCliParser` — Lazily initializes and returns the `AiQwenCliParser` output parser.
+- `getProcessManager(): AiCliProcess` — Lazily initializes and returns the `AiCliProcess` child process manager.
+- `getPrompt(): AiCliPrompt` — Lazily initializes and returns the `AiCliPrompt` prompt serializer.
+- `getStreamer(): AiCliStream` — Lazily initializes and returns the streaming `AiCliStream` executor.
+
+### Provider & Model Creation
+
+#### `createFactory`
+Ensures `node:child_process` is available and returns a callable `AiProviderFactory` (`(modelId: string) => AiCliLanguageModel`).
+
+**Returns:** `Promise<AiProviderFactory>` — Provider factory function compatible with `AiProviders`.
+
+```typescript
+const cli = new AiQwenCLI({ qwenCli: { cwd: '/workspace/app' } })
+const factory = await cli.createFactory()
+const model = factory('qwen3-coder-plus')
+```
+
+#### `createModel`
+Creates a Vercel AI SDK v4 `LanguageModel` bound to the given model identifier (lazily initializes `node:child_process` automatically on `doGenerate`/`doStream`).
+
+**Parameters:**
+- `modelId?: string | null` — Optional target CLI model identifier (falls back to `'default'` when omitted, `null`, empty, or whitespace-only).
+
+**Returns:** `AiCliLanguageModel` — Vercel AI SDK v4 `LanguageModel` object.
+
+```typescript
+import { Ai, AiProviders, aiProviderQwenCli } from '@dxtmisha/ai'
+
+AiProviders.add('qwen-cli', aiProviderQwenCli)
+
+const ai = new Ai({
+  provider: 'qwen-cli',
+  model: 'qwen3-coder-plus',
+  options: {
+    providerOptions: {
+      qwenCli: { cwd: process.cwd(), timeoutMs: 60000 }
+    }
+  }
+})
+
+const reply = await ai.generate('Summarize repository structure.', false)
+```
+
+### Protected Extension Hook
+- `protected createParser(): AiQwenCliParser` — Creates and returns a new `AiQwenCliParser` instance on first `getParser()` call.

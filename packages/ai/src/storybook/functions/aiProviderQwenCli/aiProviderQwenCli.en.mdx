@@ -1,0 +1,64 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/aiProviderQwenCli - Qwen Code CLI Provider Factory'/>
+
+# `aiProviderQwenCli`
+
+Lazy provider wrapper for **Qwen Code CLI (`qwen`)**. Initializes `AiQwenCLI` with `options?.options?.providerOptions` and returns its **Vercel AI SDK v4** provider factory (`AiProviderFactory`).
+
+## How it works
+
+- Instantiates `new AiQwenCLI(options?.options?.providerOptions)`.
+- Calls `.createFactory()`, lazily verifying `node:child_process` (`spawn`) availability and returning a callable `AiProviderFactory` backed by the local `qwen` CLI process (`--output-format json` for non-streaming calls and `--output-format stream-json --include-partial-messages` for token-level NDJSON streaming).
+- Registers directly with `AiProviders` (e.g., `AiProviders.add('qwen-cli', aiProviderQwenCli)`) for use with `Ai` / `AiChat` or can be called standalone with `generateText()` / `streamText()`, without requiring an external SDK package or API key.
+
+**Parameters:**
+- `options?: AiConfigOptions` — Optional client configuration options:
+  - `options?: AiCallOptions` — Additional generation options:
+    - `providerOptions?: AiCallOptions['providerOptions']` — Provider-specific options containing the `qwenCli` configuration object:
+      - `command?: string` — CLI executable name or path (defaults to `'qwen'`).
+      - `cwd?: string` — Working directory for spawning the CLI process.
+      - `args?: string[]` — Additional CLI arguments forwarded to `qwen`.
+      - `env?: Record<string, string>` — Custom environment variables merged with `process.env`.
+      - `timeoutMs?: number` — Execution timeout in milliseconds (positive finite value).
+
+**Returns:** `Promise<AiProviderFactory>` — Promise resolving to the initialized Qwen Code CLI provider factory.
+
+## Examples
+
+```typescript
+import { Ai, AiProviders, aiProviderQwenCli } from '@dxtmisha/ai'
+
+// Direct provider factory initialization
+const factory = await aiProviderQwenCli({
+  options: {
+    providerOptions: {
+      qwenCli: {
+        cwd: '/path/to/workspace',
+        args: ['--approval-mode', 'plan'],
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const model = factory('qwen3-coder-plus')
+
+// Registration with AiProviders and Ai client
+AiProviders.add('qwen-cli', aiProviderQwenCli)
+
+const ai = new Ai({
+  provider: 'qwen-cli',
+  model: 'qwen3-coder-plus',
+  options: {
+    providerOptions: {
+      qwenCli: {
+        cwd: process.cwd(),
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const reply = await ai.generate('Summarize repository architecture.', false)
+```

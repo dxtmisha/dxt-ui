@@ -1,0 +1,76 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiCursorCLI - Оркестратор провайдера Cursor Agent CLI'/>
+
+# Класс AiCursorCLI
+
+Класс `AiCursorCLI` наследует `AiCli<AiCursorCliConfig, AiCursorCliParser>` и интегрирует Cursor Agent CLI (`agent`) как нативную модель `LanguageModel` стандарта Vercel AI SDK v4. Он лениво объединяет `AiCursorCliConfig`, `AiCursorCliParser`, `AiCliPrompt`, `AiCliProcess`, `AiCliGenerate` и `AiCliStream`.
+
+## Ключевые особенности
+
+- **Ленивая композиция подменеджеров** — наследует ленивую архитектуру `AiCli`, создавая сериализатор prompt, менеджер процессов, парсер, непотоковый и потоковый исполнители только при первом обращении.
+- **Совместимость с Vercel AI SDK v4** — создаёт объекты `AiCliLanguageModel` (`specificationVersion: 'v4'`) и фабрики `AiProviderFactory` для работы с `Ai`, `AiProviders`, `generateText()` и `streamText()`.
+- **Потоковый NDJSON-вывод и события `assistant`** — использует `AiCursorCliConfig` (`--output-format stream-json --stream-partial-output`) и `AiCursorCliParser` для разбора вложенных `stream_event` текстовых дельт, специфичных для Cursor сообщений `assistant` и метрик кэширования токенов.
+- **Прямая передача HTTP(S) ссылок** — задаёт `supportedUrls` (`/^https?:\/\//i`), благодаря чему URL-вложения файлов и изображений передаются напрямую в prompt CLI без предварительного скачивания по сети внутри SDK.
+- **Поддержка модели CLI по умолчанию** — при вызове без `modelId` (или с `null`, пустой либо пробельной строкой) автоматически использует модель `agent`, настроенную по умолчанию (`modelId: 'default'`).
+
+## Конструктор
+
+```typescript
+new AiCursorCLI(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Параметры:**
+- `providerOptions?: AiCallOptions['providerOptions']` — опциональные параметры провайдера с секцией `cursorCli` (`command`, `cwd`, `args`, `env`, `timeoutMs`).
+
+## Методы
+
+### Доступ к менеджерам
+- `getConfig(): AiCursorCliConfig` — Возвращает менеджер конфигурации `AiCursorCliConfig`.
+- `getGenerator(): AiCliGenerate` — Лениво инициализирует и возвращает непотоковый исполнитель `AiCliGenerate`.
+- `getParser(): AiCursorCliParser` — Лениво инициализирует и возвращает парсер вывода `AiCursorCliParser`.
+- `getProcessManager(): AiCliProcess` — Лениво инициализирует и возвращает менеджер процессов `AiCliProcess`.
+- `getPrompt(): AiCliPrompt` — Лениво инициализирует и возвращает сериализатор `AiCliPrompt`.
+- `getStreamer(): AiCliStream` — Лениво инициализирует и возвращает потоковый исполнитель `AiCliStream`.
+
+### Создание провайдера и модели
+
+#### `createFactory`
+Проверяет доступность `node:child_process` и возвращает вызываемую фабрику `AiProviderFactory` (`(modelId: string) => AiCliLanguageModel`).
+
+**Возвращает:** `Promise<AiProviderFactory>` — функция-фабрика провайдера для `AiProviders`.
+
+```typescript
+const cli = new AiCursorCLI({ cursorCli: { cwd: '/workspace/app' } })
+const factory = await cli.createFactory()
+const model = factory('gpt-5')
+```
+
+#### `createModel`
+Создаёт объект `LanguageModel` стандарта Vercel AI SDK v4 для указанного идентификатора модели (`doGenerate` и `doStream` автоматически инициализируют `node:child_process`).
+
+**Параметры:**
+- `modelId?: string | null` — опциональный идентификатор модели CLI (при отсутствии, `null`, пустой или пробельной строке используется `'default'`).
+
+**Возвращает:** `AiCliLanguageModel` — экземпляр `LanguageModel` версии v4.
+
+```typescript
+import { Ai, AiProviders, aiProviderCursorCli } from '@dxtmisha/ai'
+
+AiProviders.add('cursor-cli', aiProviderCursorCli)
+
+const ai = new Ai({
+  provider: 'cursor-cli',
+  model: 'gpt-5',
+  options: {
+    providerOptions: {
+      cursorCli: { cwd: process.cwd(), timeoutMs: 60000 }
+    }
+  }
+})
+
+const reply = await ai.generate('Опиши структуру репозитория.', false)
+```
+
+### Защищённый хук расширения
+- `protected createParser(): AiCursorCliParser` — Создаёт и возвращает новый экземпляр `AiCursorCliParser` при первом вызове `getParser()`.

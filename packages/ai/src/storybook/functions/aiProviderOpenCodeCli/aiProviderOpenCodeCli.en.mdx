@@ -1,0 +1,59 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/aiProviderOpenCodeCli - OpenCode CLI Provider Factory'/>
+
+# `aiProviderOpenCodeCli`
+
+Lazy provider wrapper for **OpenCode CLI (`opencode`)**. Initializes `AiOpenCodeCLI` with `options?.options?.providerOptions` and returns its **Vercel AI SDK v4** provider factory (`AiProviderFactory`).
+
+## How it works
+
+- Instantiates `new AiOpenCodeCLI(options?.options?.providerOptions)`.
+- Calls `.createFactory()`, which lazily verifies `node:child_process` availability and returns a callable `AiProviderFactory` backed by the local `opencode run --format json` CLI process.
+- Works seamlessly with `AiProviders.add('opencode-cli', aiProviderOpenCodeCli)` and `Ai` / `AiChat` clients, or directly with Vercel AI SDK functions (`generateText`, `streamText`), without requiring an external SDK package or API key.
+
+**Parameters:**
+- `options?: AiConfigOptions` — Optional client configuration options:
+  - `options?: AiCallOptions` — Additional generation and provider options:
+    - `providerOptions?: AiCallOptions['providerOptions']` — Provider-specific options forwarded to `AiOpenCodeCLI` under the `openCodeCli` key:
+      - `command?: string` — CLI executable name or path (defaults to `'opencode'`).
+      - `cwd?: string` — Working directory for spawning the CLI process.
+      - `args?: string[]` — Additional CLI arguments appended before `-- <prompt>`.
+      - `env?: Record<string, string>` — Additional environment variables merged with `process.env`.
+      - `timeoutMs?: number` — Optional process execution timeout in milliseconds (positive finite number).
+
+**Returns:** `Promise<AiProviderFactory>` — Promise resolving to the initialized OpenCode CLI provider factory.
+
+## Examples
+
+```typescript
+import { Ai, AiProviders, aiProviderOpenCodeCli } from '@dxtmisha/ai'
+
+// Direct usage with Vercel AI SDK
+const factory = await aiProviderOpenCodeCli({
+  options: {
+    providerOptions: {
+      openCodeCli: {
+        cwd: '/path/to/workspace',
+        args: ['--agent', 'plan'],
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const model = factory('anthropic/claude-sonnet-4-5')
+
+// Registration with AiProviders and Ai client
+AiProviders.add('opencode-cli', aiProviderOpenCodeCli)
+
+const ai = new Ai({
+  provider: 'opencode-cli',
+  model: 'anthropic/claude-sonnet-4-5',
+  options: {
+    providerOptions: {
+      openCodeCli: { cwd: process.cwd() }
+    }
+  }
+})
+```

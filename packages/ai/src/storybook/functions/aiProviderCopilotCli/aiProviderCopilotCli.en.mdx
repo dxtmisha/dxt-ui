@@ -1,0 +1,64 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/aiProviderCopilotCli - GitHub Copilot CLI Provider Factory'/>
+
+# `aiProviderCopilotCli`
+
+Lazy provider wrapper for **GitHub Copilot CLI (`copilot`)**. Initializes `AiCopilotCLI` with `options?.options?.providerOptions` and returns its **Vercel AI SDK v4** provider factory (`AiProviderFactory`).
+
+## How it works
+
+- Instantiates `new AiCopilotCLI(options?.options?.providerOptions)`.
+- Calls `.createFactory()`, lazily verifying `node:child_process` (`spawn`) availability and returning a callable `AiProviderFactory` backed by the local `copilot` CLI process (`--output-format json` JSONL event stream for both non-streaming and streaming calls).
+- Registers directly with `AiProviders` (e.g., `AiProviders.add('copilot-cli', aiProviderCopilotCli)`) for use with `Ai` / `AiChat` or can be called standalone with `generateText()` / `streamText()`, without requiring an external SDK package or API key.
+
+**Parameters:**
+- `options?: AiConfigOptions` — Optional client configuration options:
+  - `options?: AiCallOptions` — Additional generation options:
+    - `providerOptions?: AiCallOptions['providerOptions']` — Provider-specific options containing the `copilotCli` configuration object:
+      - `command?: string` — CLI executable name or path (defaults to `'copilot'`).
+      - `cwd?: string` — Working directory for spawning the CLI process.
+      - `args?: string[]` — Additional CLI arguments forwarded to `copilot`.
+      - `env?: Record<string, string>` — Custom environment variables merged with `process.env`.
+      - `timeoutMs?: number` — Execution timeout in milliseconds (positive finite value).
+
+**Returns:** `Promise<AiProviderFactory>` — Promise resolving to the initialized GitHub Copilot CLI provider factory.
+
+## Examples
+
+```typescript
+import { Ai, AiProviders, aiProviderCopilotCli } from '@dxtmisha/ai'
+
+// Direct provider factory initialization
+const factory = await aiProviderCopilotCli({
+  options: {
+    providerOptions: {
+      copilotCli: {
+        cwd: '/path/to/workspace',
+        args: ['--allow-all-tools'],
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const model = factory('gpt-5')
+
+// Registration with AiProviders and Ai client
+AiProviders.add('copilot-cli', aiProviderCopilotCli)
+
+const ai = new Ai({
+  provider: 'copilot-cli',
+  model: 'gpt-5',
+  options: {
+    providerOptions: {
+      copilotCli: {
+        cwd: process.cwd(),
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const reply = await ai.generate('Summarize repository architecture.', false)
+```

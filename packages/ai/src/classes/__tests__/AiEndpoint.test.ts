@@ -299,7 +299,7 @@ describe('AiEndpoint & aiProviderEndpoint', () => {
               endpoint: '/api/provider-endpoint',
               method: 'put',
               credentials: 'same-origin',
-              fetch: customFetch,
+              fetch: customFetch as never,
               headers: { authorization: 'Bearer override' }
             }
           }

@@ -163,8 +163,8 @@ describe('toAiOutput', () => {
         type: 'json',
         schema: rawSchema
       })
-      expect('name' in minimalFormat).toBe(false)
-      expect('description' in minimalFormat).toBe(false)
+      expect(minimalFormat && 'name' in minimalFormat).toBe(false)
+      expect(minimalFormat && 'description' in minimalFormat).toBe(false)
 
       const undefinedMetaSpec = toAiOutput({
         schema: rawSchema,
@@ -172,8 +172,8 @@ describe('toAiOutput', () => {
         description: undefined
       })
       const undefinedMetaFormat = await undefinedMetaSpec.responseFormat
-      expect('name' in undefinedMetaFormat).toBe(false)
-      expect('description' in undefinedMetaFormat).toBe(false)
+      expect(undefinedMetaFormat && 'name' in undefinedMetaFormat).toBe(false)
+      expect(undefinedMetaFormat && 'description' in undefinedMetaFormat).toBe(false)
 
       const emptyStringMetaSpec = toAiOutput({
         schema: rawSchema,
@@ -245,8 +245,8 @@ describe('toAiOutput', () => {
         description: 'Legacy Zod v3 schema'
       })
       const format = await wrappedSpec.responseFormat
-      expect(format.type).toBe('json')
-      if (format.type === 'json') {
+      expect(format?.type).toBe('json')
+      if (format?.type === 'json') {
         expect(format.name).toBe('LegacyZod')
         expect(format.description).toBe('Legacy Zod v3 schema')
       }
@@ -353,8 +353,8 @@ describe('toAiOutput', () => {
       })
 
       const format = await spec.responseFormat
-      expect(format.type).toBe('json')
-      if (format.type === 'json') {
+      expect(format?.type).toBe('json')
+      if (format?.type === 'json') {
         expect(format.description).toBe('Привет Мир / Học tiếng Việt / 你好 🚀')
       }
 

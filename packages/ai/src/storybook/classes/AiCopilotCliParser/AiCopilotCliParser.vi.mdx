@@ -1,0 +1,74 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiCopilotCliParser - Trình phân tích đầu ra GitHub Copilot CLI'/>
+
+# Lớp AiCopilotCliParser
+
+Lớp `AiCopilotCliParser` kế thừa `AiCliParser` để phân tích luồng sự kiện NDJSON từ GitHub Copilot CLI (`copilot -p ... --output-format json`) và số liệu sử dụng token của Copilot thành cấu trúc chuẩn Vercel AI SDK v4.
+
+## Các tính năng chính
+
+- **Chuẩn hóa luồng NDJSON không trùng lặp** — `parseStreamLine()` ánh xạ `session.start` (với `sessionId` không rỗng), các đoạn tăng dần `assistant.message_delta` (`text-delta`), văn bản dự phòng cuối cùng `assistant.message` (`result.response`), `session.error`, `session.task_complete`, `session.shutdown` và `result` sang `AiCliStreamAction`, trả về `undefined` cho văn bản thuần.
+- **Tổng hợp một lượt cho tạo phản hồi** — `toGenerateResult()` phân tích mỗi dòng NDJSON đúng một lần qua `parseStreamEvent()` và `parseEventAction()`, ưu tiên các đoạn `assistant.message_delta` không rỗng, dự phòng bằng `assistant.message` khi không có delta không rỗng và giữ nguyên văn bản thuần khi không có sự kiện Copilot nào.
+- **Chuẩn hóa thống kê token** — `toUsage()` hỗ trợ cả bộ đếm camelCase (`inputTokens`, `outputTokens`, `cacheReadTokens`, `cacheWriteTokens`) và snake_case (`input_tokens`, `output_tokens`), giữ nguyên giá trị `0` và lọc các số không hữu hạn.
+- **Định tuyến lỗi tập trung** — ánh xạ `session.error` và `result.exitCode` khác 0 sang chi tiết lỗi kết quả, giữ nguyên trạng thái `'error'` trước sự kiện `session.shutdown` tiếp theo và báo cáo lỗi khi phản hồi rỗng qua `ErrorCenter` (`group: 'copilot-cli'`, `code: 'status'`).
+
+## Các phương thức
+
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Tạo đối tượng `AiCliGenerateResult` chuẩn hóa (kế thừa từ `AiCliParser`).
+- `parseStreamEvent(rawLine: string): AiCopilotCliStreamEvent | undefined` — Phân tích một dòng NDJSON khi có trường chuỗi riêng `type`, trả về `undefined` cho văn bản thuần hoặc JSON không phải sự kiện.
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Ánh xạ một dòng NDJSON đã cắt khoảng trắng thành `AiCliStreamAction`, hoặc `undefined` cho văn bản thuần.
+- `toEmptyUsage(): AiCliUsage` — Trả về đối tượng thống kê token rỗng chuẩn Vercel AI SDK v4 (kế thừa từ `AiCliParser`).
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Phân tích `stdout` NDJSON thô thành `AiCliGenerateResult`, giữ nguyên văn bản thuần nếu không có sự kiện Copilot hợp lệ.
+- `toUsage(usage?: Readonly<AiCopilotCliUsage> | null): AiCliUsage` — Chuyển đổi bộ đếm token thô của Copilot CLI sang đối tượng `AiCliUsage` chuẩn hóa.
+
+## Ví dụ sử dụng
+
+```typescript
+import { AiCopilotCliParser } from '@dxtmisha/ai'
+
+const parser = new AiCopilotCliParser()
+
+const stdout = [
+  JSON.stringify({ type: 'session.start', data: { sessionId: 'copilot-sess-1' } }),
+  JSON.stringify({ type: 'assistant.message_delta', data: { deltaContent: 'Xin chào ' } }),
+  JSON.stringify({ type: 'assistant.message_delta', data: { deltaContent: 'Copilot' } }),
+  JSON.stringify({ type: 'assistant.message', data: { content: 'Xin chào Copilot' } }),
+  JSON.stringify({
+    type: 'result',
+    exitCode: 0,
+    usage: { inputTokens: 120, cacheReadTokens: 40, outputTokens: 35 }
+  })
+].join('\n')
+
+const result = parser.toGenerateResult(stdout, 'gpt-5')
+
+const action = parser.parseStreamLine('{"type":"assistant.message","data":{"content":"Xin chào Copilot"}}')
+// { type: 'result', response: 'Xin chào Copilot' }
+```
+
+## Các kiểu dữ liệu
+
+### AiCopilotCliUsage
+- `inputTokens?: number` — số lượng token đầu vào (biến thể `inputTokens`).
+- `outputTokens?: number` — số lượng token đầu ra (biến thể `outputTokens`).
+- `cacheReadTokens?: number` — số lượng token đọc từ bộ nhớ đệm.
+- `cacheWriteTokens?: number` — số lượng token ghi vào bộ nhớ đệm.
+- `input_tokens?: number` — số lượng token đầu vào (biến thể `input_tokens`).
+- `output_tokens?: number` — số lượng token đầu ra (biến thể `output_tokens`).
+
+### AiCopilotCliEventData
+- `sessionId?: string` — mã định danh phiên trong sự kiện `session.start`.
+- `selectedModel?: string` — mã định danh mô hình được chọn.
+- `content?: string` — nội dung phản hồi đầy đủ trong sự kiện `assistant.message`.
+- `deltaContent?: string` — đoạn văn bản tăng dần trong sự kiện `assistant.message_delta`.
+- `message?: string` — thông báo lỗi trong sự kiện `session.error`.
+- `summary?: string` — văn bản tóm tắt trong sự kiện `session.task_complete`.
+
+### AiCopilotCliStreamEvent
+- `id?: string` — mã định danh duy nhất của sự kiện.
+- `type?: string` — loại sự kiện (`'session.start'`, `'assistant.message'`, `'assistant.message_delta'`, `'session.task_complete'`, `'session.shutdown'`, `'session.error'`, `'result'`).
+- `timestamp?: string` — dấu thời gian ISO-8601.
+- `data?: AiCopilotCliEventData` — dữ liệu riêng của từng sự kiện.
+- `exitCode?: number` — mã thoát tiến trình trong sự kiện `result`.
+- `usage?: AiCopilotCliUsage` — số liệu sử dụng token trong sự kiện `result`, `session.task_complete` hoặc `session.shutdown`.

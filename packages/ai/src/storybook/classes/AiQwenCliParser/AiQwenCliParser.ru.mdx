@@ -1,0 +1,80 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiQwenCliParser - Парсер вывода Qwen Code CLI'/>
+
+# Класс AiQwenCliParser
+
+Класс `AiQwenCliParser` наследует `AiStreamJsonCliParser` (который расширяет `AiCliParser`) и привязывает дескриптор `AI_QWEN_CLI_DESCRIPTOR` для преобразования одиночных JSON-конвертов результата или JSON-массивов событий (`qwen --output-format json`), потоковых строк NDJSON (`qwen --output-format stream-json --include-partial-messages`) и метрик кэша токенов в стандартизированные структуры Vercel AI SDK v4.
+
+## Ключевые особенности
+
+- **Единое наследование Stream-JSON** — специализирует `AiStreamJsonCliParser<AiQwenCliStreamEvent, AiQwenCliResultPayload, AiQwenCliUsage>` с дескриптором `AI_QWEN_CLI_DESCRIPTOR` (`providerId: 'qwen-cli'`, `displayName: 'Qwen Code CLI'`).
+- **Извлечение конверта из объекта или массива событий** — переопределяет `resolveResultEnvelope()` для распознавания как одиночного конверта `type: 'result'`, так и обратного обхода JSON-массива событий (например, `[system, assistant, result]`) с выбором последнего конверта `result`, сохраняя обычный текст и произвольные пользовательские JSON-массивы/объекты как текст ответа.
+- **Парсинг вложенных потоковых событий** — `parseStreamLine()` извлекает метаданные `system`/`init` (при непустом `session_id`), инкрементальные фрагменты `stream_event` (`content_block_delta` / `text_delta`) и итоговые события `result` (включая проверку `is_error`).
+- **Агрегация токенов кэша** — `toUsage()` суммирует `input_tokens`, `cache_read_input_tokens` и `cache_creation_input_tokens`, корректно сохраняя нулевые счётчики (`0`), поддерживая `Readonly` / `null` и отсеивая нечисловые/неконечные значения.
+- **Централизованная маршрутизация ошибок** — отправляет `is_error: true` и пустые не-`success` подтипы в `ErrorCenter` (`group: 'qwen-cli'`, `code: 'status'`).
+
+## Методы
+
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Формирует нормализованный объект `LanguageModelV4GenerateResult` (наследуется от `AiCliParser`).
+- `parseStreamEvent(rawLine: string): AiQwenCliStreamEvent | undefined` — Парсит строку NDJSON при наличии собственного строкового поля `type`, возвращая `undefined` для обычного текста или прочего JSON (наследуется от `AiStreamJsonCliParser`).
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Преобразует очищенную строку NDJSON в нормализованное действие `AiCliStreamAction` либо `undefined` для обычного текста (наследуется от `AiStreamJsonCliParser`).
+- `toEmptyUsage(): AiCliUsage` — Возвращает пустой нормализованный объект статистики токенов Vercel AI SDK v4 (наследуется от `AiCliParser`).
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Парсит сырой `stdout` (одиночный JSON-конверт или массив событий) в `AiCliGenerateResult`, откатываясь к обычному тексту при отсутствии конверта Qwen CLI (наследуется от `AiStreamJsonCliParser` с переопределённым `resolveResultEnvelope()`).
+- `toUsage(usage?: Readonly<AiQwenCliUsage> | null): AiCliUsage` — Преобразует счётчики токенов Qwen CLI (`input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `output_tokens`) в нормализованный `AiCliUsage` (наследуется от `AiStreamJsonCliParser`).
+
+## Пример использования
+
+```typescript
+import { AiQwenCliParser } from '@dxtmisha/ai'
+
+const parser = new AiQwenCliParser()
+
+const result = parser.toGenerateResult(
+  JSON.stringify([
+    { type: 'system', subtype: 'init', session_id: 'qwen-sess-1' },
+    {
+      type: 'result',
+      subtype: 'success',
+      is_error: false,
+      session_id: 'qwen-sess-1',
+      result: 'Готово.',
+      usage: {
+        input_tokens: 90,
+        cache_read_input_tokens: 20,
+        cache_creation_input_tokens: 5,
+        output_tokens: 35
+      }
+    }
+  ]),
+  'qwen3-coder-plus'
+)
+
+const action = parser.parseStreamLine('{"type":"system","subtype":"init","session_id":"qwen-sess-1"}')
+// { type: 'metadata', id: 'qwen-sess-1' }
+```
+
+## Типы
+
+### AiQwenCliUsage
+- `input_tokens?: number` — количество некэшированных входных токенов.
+- `output_tokens?: number` — количество выходных токенов.
+- `cache_read_input_tokens?: number` — количество входных токенов, прочитанных из кэша.
+- `cache_creation_input_tokens?: number` — количество входных токенов, записанных в кэш.
+
+### AiQwenCliResultPayload
+- `type?: string` — тип события (`'result'`).
+- `subtype?: string` — подтип результата (например, `'success'`, `'error_during_execution'`, `'error_max_turns'`).
+- `is_error?: boolean` — завершилось ли выполнение с ошибкой.
+- `result?: string` — сгенерированный текст ответа или сообщение об ошибке.
+- `session_id?: string` — идентификатор сессии.
+- `usage?: AiQwenCliUsage` — сырые метрики токенов.
+
+### AiQwenCliStreamEvent
+- `type?: string` — тип события (`'system'`, `'stream_event'`, `'assistant'`, `'user'`, `'result'`).
+- `subtype?: string` — подтип события (например, `'init'`, `'success'`).
+- `session_id?: string` — идентификатор сессии.
+- `is_error?: boolean` — указывает ли итоговое событие `result` на ошибку.
+- `result?: string` — итоговый текст результата в событии `result`.
+- `usage?: AiQwenCliUsage` — метрики токенов в итоговом событии `result`.
+- `event?: AiQwenCliStreamInnerEvent` — вложенное потоковое событие при `type === 'stream_event'`.

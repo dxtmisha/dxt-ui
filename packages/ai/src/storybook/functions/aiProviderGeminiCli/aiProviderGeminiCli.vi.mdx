@@ -1,0 +1,64 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/aiProviderGeminiCli - Factory nhà cung cấp Google Gemini CLI'/>
+
+# `aiProviderGeminiCli`
+
+Hàm bọc khởi tạo lười cho nhà cung cấp **Google Gemini CLI (`gemini`)**. Khởi tạo `AiGeminiCLI` với `options?.options?.providerOptions` và trả về factory nhà cung cấp **Vercel AI SDK v4** (`AiProviderFactory`).
+
+## Cách thức hoạt động
+
+- Khởi tạo đối tượng `new AiGeminiCLI(options?.options?.providerOptions)`.
+- Gọi `.createFactory()` để kiểm tra lười khả năng truy cập `node:child_process` (`spawn`) và trả về `AiProviderFactory` có thể gọi trực tiếp, hoạt động dựa trên tiến trình `gemini` CLI cục bộ (`--output-format json` cho gọi thông thường và `--output-format stream-json` cho phát luồng NDJSON).
+- Đăng ký trực tiếp với `AiProviders` (ví dụ: `AiProviders.add('gemini-cli', aiProviderGeminiCli)`) để dùng với `Ai` / `AiChat` hoặc gọi độc lập cùng `generateText()` / `streamText()` mà không cần cài thêm gói SDK ngoài hay khóa API.
+
+**Tham số:**
+- `options?: AiConfigOptions` — Tùy chọn cấu hình client:
+  - `options?: AiCallOptions` — Tùy chọn sinh nội dung bổ sung:
+    - `providerOptions?: AiCallOptions['providerOptions']` — Tùy chọn riêng của nhà cung cấp chứa đối tượng cấu hình `geminiCli`:
+      - `command?: string` — Tên lệnh hoặc đường dẫn tệp thực thi CLI (mặc định `'gemini'`).
+      - `cwd?: string` — Thư mục làm việc khi khởi chạy tiến trình CLI.
+      - `args?: string[]` — Các tham số dòng lệnh bổ sung truyền vào `gemini`.
+      - `env?: Record<string, string>` — Biến môi trường tùy chỉnh được gộp với `process.env`.
+      - `timeoutMs?: number` — Thời gian chờ thực thi tính bằng mili-giây (số hữu hạn dương).
+
+**Trả về:** `Promise<AiProviderFactory>` — Promise trả về factory nhà cung cấp Google Gemini CLI đã khởi tạo.
+
+## Ví dụ
+
+```typescript
+import { Ai, AiProviders, aiProviderGeminiCli } from '@dxtmisha/ai'
+
+// Khởi tạo trực tiếp factory nhà cung cấp
+const factory = await aiProviderGeminiCli({
+  options: {
+    providerOptions: {
+      geminiCli: {
+        cwd: '/path/to/workspace',
+        args: ['--sandbox'],
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const model = factory('gemini-2.5-pro')
+
+// Đăng ký với AiProviders và sử dụng cùng client Ai
+AiProviders.add('gemini-cli', aiProviderGeminiCli)
+
+const ai = new Ai({
+  provider: 'gemini-cli',
+  model: 'gemini-2.5-flash',
+  options: {
+    providerOptions: {
+      geminiCli: {
+        cwd: process.cwd(),
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const reply = await ai.generate('Tóm tắt kiến trúc kho mã.', false)
+```

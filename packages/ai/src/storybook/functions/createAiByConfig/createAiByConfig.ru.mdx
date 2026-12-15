@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/createAiByConfig - Инициализация клиента Ai из конфигурации'/>
+
+# `createAiByConfig`
+
+Синхронно инициализирует экземпляр клиента `Ai` на основе настроек из `design.config.json`, загружаемых через `PropertiesConfig` (`@dxtmisha/config`). Экспортируется через отдельную точку входа `@dxtmisha/ai/config`, чтобы Node-зависимость `@dxtmisha/config` (`node:fs`) не попадала в основной бандл `@dxtmisha/ai`.
+
+## Как это работает
+
+- Импортирует `PropertiesConfig` из `@dxtmisha/config` в рамках отдельной точки входа `@dxtmisha/ai/config`.
+- Считывает `aiType`, `aiKey`, `aiModel` и `aiConfig` через `PropertiesConfig.getAiType()`, `getAiKey()`, `getAiModel()` и `getAiConfig()`.
+- Обрезает пробелы в строковых полях (`aiType`, `aiKey`, `aiModel`), пропускает пустые или нестроковые значения и передаёт `aiConfig` в `options` только если это непустой обычный объект.
+- **Не регистрирует** провайдеры в `AiProviders` автоматически — необходимые обёртки провайдеров нужно предварительно подключить через `AiProviders.add(...)`.
+
+**Возвращает:** `Ai` — Инициализированный экземпляр клиента `Ai`.
+
+## Примеры
+
+```typescript
+import { AiProviders, aiProviderGeminiCli } from '@dxtmisha/ai'
+import { createAiByConfig } from '@dxtmisha/ai/config'
+
+AiProviders.add('gemini-cli', aiProviderGeminiCli)
+
+const ai = createAiByConfig()
+const reply = await ai.generate('Опиши назначение этого модуля.', false)
+```

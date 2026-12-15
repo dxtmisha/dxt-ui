@@ -1,0 +1,76 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiCopilotCLI - GitHub Copilot CLI Provider Orchestrator'/>
+
+# AiCopilotCLI Class
+
+The `AiCopilotCLI` class extends `AiCli<AiCopilotCliConfig, AiCopilotCliParser>` to integrate GitHub Copilot CLI (`copilot`) as a native Vercel AI SDK v4 `LanguageModel` provider. It lazily composes `AiCopilotCliConfig`, `AiCopilotCliParser`, `AiCliPrompt`, `AiCliProcess`, `AiCliGenerate`, and `AiCliStream`.
+
+## Key Features
+
+- **Lazy Sub-Manager Architecture** — inherits `AiCli` lazy composition so prompt serialization, process management, output parsing, non-streaming generation, and NDJSON streaming managers are created only on demand.
+- **Vercel AI SDK v4 Compatibility** — produces `specificationVersion: 'v4'` `AiCliLanguageModel` instances and callable `AiProviderFactory` functions ready for `Ai`, `AiProviders`, `generateText()`, and `streamText()`.
+- **Unified JSONL Event Streaming & Cache Metrics** — uses `AiCopilotCliConfig` (`--output-format json`) and `AiCopilotCliParser` to parse `session.start`, `assistant.message_delta`, `assistant.message`, `session.error`, and `result` events without duplicating streamed text while aggregating input/cache/output token counts.
+- **Direct HTTP(S) URL Forwarding** — declares `supportedUrls` (`/^https?:\/\//i`) so file and image URLs are serialized directly into the CLI prompt without redundant SDK network pre-downloads.
+- **Default CLI Model Fallback** — omitting or passing `null`, empty, or whitespace-only `modelId` automatically uses the configured default `copilot` model (`modelId: 'default'`).
+
+## Constructor
+
+```typescript
+new AiCopilotCLI(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Parameters:**
+- `providerOptions?: AiCallOptions['providerOptions']` — optional provider configuration containing `copilotCli` CLI options (`command`, `cwd`, `args`, `env`, `timeoutMs`).
+
+## Methods
+
+### Manager Accessors
+- `getConfig(): AiCopilotCliConfig` — Returns the `AiCopilotCliConfig` configuration manager.
+- `getGenerator(): AiCliGenerate` — Lazily initializes and returns the non-streaming `AiCliGenerate` executor.
+- `getParser(): AiCopilotCliParser` — Lazily initializes and returns the `AiCopilotCliParser` output parser.
+- `getProcessManager(): AiCliProcess` — Lazily initializes and returns the `AiCliProcess` child process manager.
+- `getPrompt(): AiCliPrompt` — Lazily initializes and returns the `AiCliPrompt` prompt serializer.
+- `getStreamer(): AiCliStream` — Lazily initializes and returns the streaming `AiCliStream` executor.
+
+### Provider & Model Creation
+
+#### `createFactory`
+Ensures `node:child_process` is available and returns a callable `AiProviderFactory` (`(modelId: string) => AiCliLanguageModel`).
+
+**Returns:** `Promise<AiProviderFactory>` — Provider factory function compatible with `AiProviders`.
+
+```typescript
+const cli = new AiCopilotCLI({ copilotCli: { cwd: '/workspace/app' } })
+const factory = await cli.createFactory()
+const model = factory('gpt-5')
+```
+
+#### `createModel`
+Creates a Vercel AI SDK v4 `LanguageModel` bound to the given model identifier (lazily initializes `node:child_process` automatically on `doGenerate`/`doStream`).
+
+**Parameters:**
+- `modelId?: string | null` — Optional target CLI model identifier (falls back to `'default'` when omitted, `null`, empty, or whitespace-only).
+
+**Returns:** `AiCliLanguageModel` — Vercel AI SDK v4 `LanguageModel` object.
+
+```typescript
+import { Ai, AiProviders, aiProviderCopilotCli } from '@dxtmisha/ai'
+
+AiProviders.add('copilot-cli', aiProviderCopilotCli)
+
+const ai = new Ai({
+  provider: 'copilot-cli',
+  model: 'gpt-5',
+  options: {
+    providerOptions: {
+      copilotCli: { cwd: process.cwd(), timeoutMs: 60000 }
+    }
+  }
+})
+
+const reply = await ai.generate('Summarize repository structure.', false)
+```
+
+### Protected Extension Hook
+- `protected createParser(): AiCopilotCliParser` — Creates and returns a new `AiCopilotCliParser` instance on first `getParser()` call.

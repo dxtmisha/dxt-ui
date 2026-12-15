@@ -1,0 +1,88 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiOpenCodeCliParser - Trình phân tích đầu ra OpenCode CLI'/>
+
+# Lớp AiOpenCodeCliParser
+
+Lớp `AiOpenCodeCliParser` kế thừa `AiCliParser` để phân tích luồng sự kiện NDJSON từ OpenCode CLI (`opencode run --format json`) và số liệu sử dụng token của OpenCode thành cấu trúc chuẩn Vercel AI SDK v4.
+
+## Các tính năng chính
+
+- **Chuẩn hóa luồng sự kiện NDJSON** — `parseStreamLine()` ánh xạ `step_start` (với `sessionID` không rỗng), `text` (`part.text`), `step_finish` (bỏ qua bước trung gian `'tool-calls'`) và `error` sang `AiCliStreamAction`, trả về `undefined` cho văn bản thuần.
+- **Dự phòng văn bản thuần khi tạo phản hồi** — `toGenerateResult()` tổng hợp các sự kiện NDJSON đã nhận diện thành `AiCliGenerateResult`, đồng thời giữ nguyên văn bản thuần, mảng JSON và JSON tùy ý không phải của OpenCode khi không có sự kiện OpenCode nào.
+- **Chuẩn hóa thống kê token** — `toUsage()` chuyển đổi bộ đếm `input`, `output`, `reasoning` và `cache` (`read` / `write`) sang `AiCliUsage` với tổng `inputTokens.total` và `outputTokens.total`, giữ nguyên giá trị `0` và lọc các số không hữu hạn.
+- **Định tuyến lỗi tập trung** — trích xuất chi tiết lỗi từ chuỗi `error`, `error.data.message`, `error.message` hoặc `message` cấp cao nhất và báo cáo lỗi khi phản hồi rỗng qua `ErrorCenter` (`group: 'opencode-cli'`, `code: 'status'`).
+
+## Các phương thức
+
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Tạo đối tượng `AiCliGenerateResult` chuẩn hóa (kế thừa từ `AiCliParser`).
+- `parseStreamEvent(rawLine: string): AiOpenCodeCliStreamEvent | undefined` — Phân tích một dòng NDJSON khi có trường chuỗi riêng `type`, trả về `undefined` cho văn bản thuần hoặc JSON không phải sự kiện.
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Ánh xạ một dòng NDJSON đã cắt khoảng trắng thành `AiCliStreamAction`, hoặc `undefined` cho văn bản thuần.
+- `toEmptyUsage(): AiCliUsage` — Trả về đối tượng thống kê token rỗng chuẩn Vercel AI SDK v4 (kế thừa từ `AiCliParser`).
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Phân tích `stdout` NDJSON thô thành `AiCliGenerateResult`, giữ nguyên văn bản thuần nếu không có sự kiện OpenCode hợp lệ.
+- `toUsage(tokens?: Readonly<AiOpenCodeCliTokens> | null): AiCliUsage` — Chuyển đổi bộ đếm token thô của OpenCode CLI sang đối tượng `AiCliUsage` chuẩn hóa.
+
+## Ví dụ sử dụng
+
+```typescript
+import { AiOpenCodeCliParser } from '@dxtmisha/ai'
+
+const parser = new AiOpenCodeCliParser()
+
+const stdout = [
+  JSON.stringify({ type: 'step_start', sessionID: 'ses_123' }),
+  JSON.stringify({
+    type: 'text',
+    sessionID: 'ses_123',
+    part: { type: 'text', text: 'Hoàn tất.' }
+  }),
+  JSON.stringify({
+    type: 'step_finish',
+    sessionID: 'ses_123',
+    part: {
+      reason: 'stop',
+      tokens: { input: 200, output: 50, reasoning: 10, cache: { read: 100, write: 20 } }
+    }
+  })
+].join('\n')
+
+const result = parser.toGenerateResult(stdout, 'openai/gpt-4o-mini')
+
+const action = parser.parseStreamLine('{"type":"step_start","sessionID":"ses_123"}')
+// { type: 'metadata', id: 'ses_123' }
+```
+
+## Các kiểu dữ liệu
+
+### AiOpenCodeCliCacheUsage
+- `read?: number` — số lượng token đầu vào được đọc từ bộ nhớ đệm.
+- `write?: number` — số lượng token đầu vào được ghi vào bộ nhớ đệm.
+
+### AiOpenCodeCliTokens
+- `total?: number` — tổng số lượng token.
+- `input?: number` — số lượng token đầu vào không dùng bộ nhớ đệm.
+- `output?: number` — số lượng token văn bản đầu ra.
+- `reasoning?: number` — số lượng token suy luận.
+- `cache?: AiOpenCodeCliCacheUsage` — bộ đếm đọc và ghi bộ nhớ đệm.
+
+### AiOpenCodeCliError
+- `name?: string` — tên hoặc lớp lỗi.
+- `message?: string` — thông báo lỗi.
+- `data?: { message?: string }` — dữ liệu lỗi lồng nhau chứa thông báo chi tiết.
+
+### AiOpenCodeCliPart
+- `id?: string` — mã định danh duy nhất của phần tử.
+- `sessionID?: string` — mã định danh phiên.
+- `messageID?: string` — mã định danh tin nhắn.
+- `type?: string` — loại phần tử (`'text'`, `'step-start'`, `'step-finish'`, `'tool'`).
+- `text?: string` — nội dung văn bản được tạo trong phần `text`.
+- `reason?: string` — lý do hoàn tất bước (`'stop'`, `'tool-calls'`, v.v.).
+- `tokens?: AiOpenCodeCliTokens` — chi tiết sử dụng token trong phần `step-finish`.
+
+### AiOpenCodeCliStreamEvent
+- `type?: string` — loại sự kiện (`'step_start'`, `'text'`, `'tool_use'`, `'step_finish'`, `'error'`).
+- `timestamp?: number` — dấu thời gian Unix tính bằng mili giây.
+- `sessionID?: string` — mã định danh phiên.
+- `part?: AiOpenCodeCliPart` — dữ liệu phần của sự kiện.
+- `error?: AiOpenCodeCliError | string` — đối tượng hoặc chuỗi lỗi trong sự kiện `error`.
+- `message?: string` — thông báo lỗi cấp cao nhất.

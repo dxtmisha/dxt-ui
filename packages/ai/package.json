@@ -37,6 +37,10 @@
       "import": "./dist/library.js",
       "types": "./dist/library.d.ts"
     },
+    "./config": {
+      "import": "./dist/config.js",
+      "types": "./dist/config.d.ts"
+    },
     "./ai-types.md": "./ai-types.md",
     "./ai-description.md": "./ai-description.md",
     "./ai-resources/*": "./ai-resources/*",
@@ -53,7 +57,8 @@
     "@ai-sdk/google": ">=4.0.133",
     "@ai-sdk/openai": ">=4.0.130",
     "@ai-sdk/xai": ">=5.0.57",
-    "@anthropic-ai/claude-agent-sdk": ">=0.3.337"
+    "@anthropic-ai/claude-agent-sdk": ">=0.3.337",
+    "@dxtmisha/config": ">=0.0.0"
   },
   "peerDependenciesMeta": {
     "@ai-sdk/anthropic": {
@@ -69,6 +74,9 @@
       "optional": true
     },
     "@anthropic-ai/claude-agent-sdk": {
+      "optional": true
+    },
+    "@dxtmisha/config": {
       "optional": true
     }
   },

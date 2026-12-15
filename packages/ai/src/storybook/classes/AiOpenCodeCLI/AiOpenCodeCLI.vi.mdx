@@ -1,0 +1,76 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiOpenCodeCLI - Bộ điều phối nhà cung cấp OpenCode CLI'/>
+
+# Lớp AiOpenCodeCLI
+
+Lớp `AiOpenCodeCLI` kế thừa `AiCli<AiOpenCodeCliConfig, AiOpenCodeCliParser>` để tích hợp OpenCode CLI (`opencode`) như một nhà cung cấp `LanguageModel` chuẩn Vercel AI SDK v4. Lớp kết hợp lười `AiOpenCodeCliConfig`, `AiOpenCodeCliParser`, `AiCliPrompt`, `AiCliProcess`, `AiCliGenerate` và `AiCliStream`.
+
+## Các tính năng chính
+
+- **Kiến trúc trình quản lý con khởi tạo lười** — kế thừa cơ chế khởi tạo lười của `AiCli`, chỉ tạo bộ tuần tự hóa prompt, trình quản lý tiến trình, bộ phân tích đầu ra, bộ thực thi tạo văn bản và phát luồng khi cần.
+- **Tương thích Vercel AI SDK v4** — tạo thực thể `AiCliLanguageModel` (`specificationVersion: 'v4'`) và hàm nhà máy `AiProviderFactory` dùng trực tiếp với `Ai`, `AiProviders`, `generateText()` và `streamText()`.
+- **Sự kiện NDJSON của OpenCode & thống kê token** — sử dụng `AiOpenCodeCliConfig` (`opencode run --format json -- <prompt>`) và `AiOpenCodeCliParser` để phân tích `step_start`, `text`, `step_finish`, `error` cùng các chỉ số bộ nhớ đệm (đọc/ghi) và token suy luận.
+- **Chuyển tiếp trực tiếp URL HTTP(S)** — khai báo `supportedUrls` (`/^https?:\/\//i`) để URL tệp và hình ảnh được đưa thẳng vào prompt CLI mà không bị SDK tải trước qua mạng.
+- **Dự phòng mô hình CLI mặc định** — khi bỏ trống hoặc truyền `null`, chuỗi rỗng hay chỉ chứa khoảng trắng cho `modelId`, lớp tự động dùng mô hình mặc định của `opencode` (`modelId: 'default'`).
+
+## Hàm khởi tạo
+
+```typescript
+new AiOpenCodeCLI(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Tham số:**
+- `providerOptions?: AiCallOptions['providerOptions']` — tùy chọn cấu hình nhà cung cấp chứa khối `openCodeCli` (`command`, `cwd`, `args`, `env`, `timeoutMs`).
+
+## Các phương thức
+
+### Truy cập trình quản lý
+- `getConfig(): AiOpenCodeCliConfig` — Trả về trình quản lý cấu hình `AiOpenCodeCliConfig`.
+- `getGenerator(): AiCliGenerate` — Khởi tạo lười và trả về bộ thực thi không phát luồng `AiCliGenerate`.
+- `getParser(): AiOpenCodeCliParser` — Khởi tạo lười và trả về bộ phân tích đầu ra `AiOpenCodeCliParser`.
+- `getProcessManager(): AiCliProcess` — Khởi tạo lười và trả về trình quản lý tiến trình `AiCliProcess`.
+- `getPrompt(): AiCliPrompt` — Khởi tạo lười và trả về bộ tuần tự hóa prompt `AiCliPrompt`.
+- `getStreamer(): AiCliStream` — Khởi tạo lười và trả về bộ thực thi phát luồng `AiCliStream`.
+
+### Tạo nhà cung cấp & mô hình
+
+#### `createFactory`
+Đảm bảo `node:child_process` sẵn sàng và trả về hàm nhà máy `AiProviderFactory` (`(modelId: string) => AiCliLanguageModel`).
+
+**Trả về:** `Promise<AiProviderFactory>` — hàm nhà máy tương thích với `AiProviders`.
+
+```typescript
+const cli = new AiOpenCodeCLI({ openCodeCli: { cwd: '/workspace/app' } })
+const factory = await cli.createFactory()
+const model = factory('openai/gpt-4o-mini')
+```
+
+#### `createModel`
+Tạo đối tượng `LanguageModel` chuẩn Vercel AI SDK v4 gắn với mã định danh mô hình được chỉ định (`doGenerate` và `doStream` tự động khởi tạo `node:child_process`).
+
+**Tham số:**
+- `modelId?: string | null` — mã định danh mô hình CLI mục tiêu theo định dạng `provider/model` (tùy chọn; quay về `'default'` khi bỏ trống, `null`, rỗng hoặc chỉ chứa khoảng trắng).
+
+**Trả về:** `AiCliLanguageModel` — đối tượng `LanguageModel` phiên bản v4.
+
+```typescript
+import { Ai, AiProviders, aiProviderOpenCodeCli } from '@dxtmisha/ai'
+
+AiProviders.add('opencode-cli', aiProviderOpenCodeCli)
+
+const ai = new Ai({
+  provider: 'opencode-cli',
+  model: 'openai/gpt-4o-mini',
+  options: {
+    providerOptions: {
+      openCodeCli: { cwd: process.cwd(), timeoutMs: 60000 }
+    }
+  }
+})
+
+const reply = await ai.generate('Tóm tắt cấu trúc kho mã.', false)
+```
+
+### Điểm mở rộng protected
+- `protected createParser(): AiOpenCodeCliParser` — Khởi tạo và trả về thực thể `AiOpenCodeCliParser` mới ở lần gọi `getParser()` đầu tiên.

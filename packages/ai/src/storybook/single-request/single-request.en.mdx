@@ -1,0 +1,134 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/2. Single Request (Ai)'/>
+
+# Single Request (`Ai`)
+
+Use the `Ai` class for stateless, one-shot requests: text generation, streaming, structured JSON objects, multimodal analysis (images/files), and tool calling.
+
+## Basic Text Generation
+
+```typescript
+import { Ai, AiProviders, aiProviderOpenAi } from '@dxtmisha/ai'
+
+AiProviders.add('openai', aiProviderOpenAi)
+
+const ai = new Ai({
+  provider: 'openai',
+  key: process.env.OPENAI_API_KEY,
+  model: 'gpt-4o-mini',
+  maxRetries: 2,
+  timeoutMs: 30000,
+  logger: false
+})
+
+const text = await ai.generate('Explain TypeScript generics in two sentences.', false)
+```
+
+> By default, `generate(prompt, exitOnError = true)` terminates the Node.js process on unrecoverable failure for CLI scripts. Pass `false` as the second argument in web apps, servers, and libraries, or use `generateResult()` which returns a structured status object.
+
+## Full Result & Token Usage (`generateResult`)
+
+```typescript
+const result = await ai.generateResult('Summarize this paragraph.', false)
+
+if (result.status === 'success') {
+  console.log(result.text)
+  console.log(result.usage)        // { inputTokens, outputTokens, totalTokens, ... }
+  console.log(result.finishReason) // 'stop' | 'length' | 'tool-calls' | ...
+} else {
+  console.error(result.status, result.error)
+}
+```
+
+## Streaming (`generateStream` & `generateFullStream`)
+
+Stream plain text chunks with `generateStream()`:
+
+```typescript
+for await (const chunk of ai.generateStream('Write a haiku about TypeScript.')) {
+  process.stdout.write(chunk)
+}
+```
+
+Stream typed events (`text`, `reasoning`, `tool-call`, `tool-result`, `error`, `finish`) with `generateFullStream()`:
+
+```typescript
+for await (const event of ai.generateFullStream('Solve 17 * 24 step by step.')) {
+  if (event.type === 'reasoning') {
+    console.log('[thinking]', event.text)
+  } else if (event.type === 'text') {
+    process.stdout.write(event.text)
+  } else if (event.type === 'finish') {
+    console.log('\nDone:', event.result.usage)
+  }
+}
+```
+
+## Structured JSON Output (`generateObject`)
+
+Pass a **Zod**, **Standard Schema**, **Vercel AI SDK `Schema`**, or raw **`JSONSchema7`** schema to get a validated typed object:
+
+```typescript
+import { z } from 'zod'
+
+const ReviewSchema = z.object({
+  score: z.number(),
+  summary: z.string(),
+  issues: z.array(z.string())
+})
+
+const review = await ai.generateObject(ReviewSchema, 'Review this pull request...')
+// review is typed as { score: number; summary: string; issues: string[] } | undefined
+```
+
+Use `generateObjectResult(schema, prompt)` when you also need `status`, `usage`, raw `text`, or `error`.
+
+## System Prompts, Context, Images & Files
+
+```typescript
+ai.getPrompt().set('You are a concise technical reviewer.')
+ai.getContents().add('Module: src/auth.ts')
+
+// Attach images (automatically compressed when `compress: true` or options are set)
+ai.getImages().add({
+  mime: 'image/png',
+  url: 'https://example.com/ui-screenshot.png'
+})
+
+// Attach documents (PDF, CSV, Markdown, etc.)
+ai.getFiles().add({
+  mime: 'application/pdf',
+  url: 'https://example.com/spec.pdf'
+})
+
+const reply = await ai.generate('Check visual alignment against the spec.', false)
+
+// Clear accumulated context/attachments before reusing the same instance
+ai.reset()
+```
+
+## Tool Calling (`getTools`)
+
+```typescript
+import { tool } from 'ai'
+import { z } from 'zod'
+
+ai.getTools().add('getWeather', tool({
+  description: 'Get current weather for a city',
+  inputSchema: z.object({ city: z.string() }),
+  execute: async ({ city }) => ({ city, temperatureC: 28, condition: 'sunny' })
+}))
+
+const answer = await ai.generate('What is the weather in Ho Chi Minh City?', false)
+```
+
+## Cancellation (`AbortSignal`)
+
+```typescript
+const controller = new AbortController()
+setTimeout(() => controller.abort(new Error('Cancelled by user')), 5000)
+
+const result = await ai.generateResult('Long analysis...', false, controller.signal)
+// result.status === 'aborted'
+```

@@ -1,0 +1,80 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiQwenCliParser - Trình phân tích đầu ra Qwen Code CLI'/>
+
+# Lớp AiQwenCliParser
+
+Lớp `AiQwenCliParser` kế thừa `AiStreamJsonCliParser` (mở rộng từ `AiCliParser`) và gắn bộ mô tả `AI_QWEN_CLI_DESCRIPTOR` để phân tích gói kết quả JSON đơn hoặc mảng JSON các sự kiện (`qwen --output-format json`), các dòng phát luồng NDJSON (`qwen --output-format stream-json --include-partial-messages`) và thống kê token bộ đệm thành cấu trúc chuẩn Vercel AI SDK v4.
+
+## Các tính năng chính
+
+- **Kế thừa Stream-JSON thống nhất** — chuyên biệt hóa `AiStreamJsonCliParser<AiQwenCliStreamEvent, AiQwenCliResultPayload, AiQwenCliUsage>` với `AI_QWEN_CLI_DESCRIPTOR` (`providerId: 'qwen-cli'`, `displayName: 'Qwen Code CLI'`).
+- **Nhận diện gói kết quả đơn và mảng sự kiện** — ghi đè `resolveResultEnvelope()` để nhận diện cả gói `type: 'result'` độc lập lẫn duyệt ngược mảng sự kiện JSON (như `[system, assistant, result]`) nhằm lấy gói `result` mới nhất, đồng thời giữ nguyên văn bản thuần và mảng/đối tượng JSON tùy ý của người dùng làm nội dung phản hồi.
+- **Phân tích sự kiện luồng lồng nhau** — `parseStreamLine()` trích xuất siêu dữ liệu `system`/`init` (khi `session_id` không rỗng), mảnh `stream_event` (`content_block_delta` / `text_delta`) và sự kiện `result` cuối cùng (bao gồm kiểm tra `is_error`).
+- **Tổng hợp token bộ đệm** — `toUsage()` cộng dồn `input_tokens`, `cache_read_input_tokens` và `cache_creation_input_tokens`, bảo toàn giá trị `0`, hỗ trợ đầu vào `Readonly` / `null` và bỏ qua giá trị không hữu hạn.
+- **Định tuyến lỗi tập trung** — báo cáo `is_error: true` và các `subtype` khác `'success'` kèm nội dung rỗng qua `ErrorCenter` (`group: 'qwen-cli'`, `code: 'status'`).
+
+## Các phương thức
+
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Tạo đối tượng `LanguageModelV4GenerateResult` chuẩn hóa (kế thừa từ `AiCliParser`).
+- `parseStreamEvent(rawLine: string): AiQwenCliStreamEvent | undefined` — Phân tích một dòng NDJSON khi có trường chuỗi `type` sở hữu trực tiếp, trả về `undefined` cho văn bản thuần hoặc JSON không phải sự kiện (kế thừa từ `AiStreamJsonCliParser`).
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Ánh xạ một dòng NDJSON đã cắt khoảng trắng thành `AiCliStreamAction`, hoặc `undefined` cho văn bản thuần (kế thừa từ `AiStreamJsonCliParser`).
+- `toEmptyUsage(): AiCliUsage` — Trả về đối tượng thống kê token rỗng chuẩn Vercel AI SDK v4 (kế thừa từ `AiCliParser`).
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Phân tích `stdout` thô (gói kết quả JSON đơn hoặc mảng sự kiện JSON) thành `AiCliGenerateResult`, giữ nguyên văn bản thuần nếu không tìm thấy gói kết quả Qwen CLI (kế thừa từ `AiStreamJsonCliParser`, sử dụng `resolveResultEnvelope()` đã ghi đè).
+- `toUsage(usage?: Readonly<AiQwenCliUsage> | null): AiCliUsage` — Chuyển đổi bộ đếm token Qwen CLI (`input_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `output_tokens`) sang `AiCliUsage` chuẩn hóa (kế thừa từ `AiStreamJsonCliParser`).
+
+## Ví dụ sử dụng
+
+```typescript
+import { AiQwenCliParser } from '@dxtmisha/ai'
+
+const parser = new AiQwenCliParser()
+
+const result = parser.toGenerateResult(
+  JSON.stringify([
+    { type: 'system', subtype: 'init', session_id: 'qwen-sess-1' },
+    {
+      type: 'result',
+      subtype: 'success',
+      is_error: false,
+      session_id: 'qwen-sess-1',
+      result: 'Hoàn tất.',
+      usage: {
+        input_tokens: 90,
+        cache_read_input_tokens: 20,
+        cache_creation_input_tokens: 5,
+        output_tokens: 35
+      }
+    }
+  ]),
+  'qwen3-coder-plus'
+)
+
+const action = parser.parseStreamLine('{"type":"system","subtype":"init","session_id":"qwen-sess-1"}')
+// { type: 'metadata', id: 'qwen-sess-1' }
+```
+
+## Các kiểu dữ liệu
+
+### AiQwenCliUsage
+- `input_tokens?: number` — số lượng token đầu vào không lưu bộ đệm.
+- `output_tokens?: number` — số lượng token đầu ra.
+- `cache_read_input_tokens?: number` — số lượng token đầu vào đọc từ bộ đệm.
+- `cache_creation_input_tokens?: number` — số lượng token đầu vào ghi vào bộ đệm.
+
+### AiQwenCliResultPayload
+- `type?: string` — loại sự kiện (`'result'`).
+- `subtype?: string` — phân loại kết quả (ví dụ `'success'`, `'error_during_execution'`, `'error_max_turns'`).
+- `is_error?: boolean` — cho biết quá trình thực thi có kết thúc bằng lỗi hay không.
+- `result?: string` — văn bản phản hồi được tạo hoặc thông báo lỗi.
+- `session_id?: string` — mã định danh phiên.
+- `usage?: AiQwenCliUsage` — số liệu sử dụng token thô.
+
+### AiQwenCliStreamEvent
+- `type?: string` — loại sự kiện (`'system'`, `'stream_event'`, `'assistant'`, `'user'`, `'result'`).
+- `subtype?: string` — phân loại sự kiện (ví dụ `'init'`, `'success'`).
+- `session_id?: string` — mã định danh phiên.
+- `is_error?: boolean` — cho biết sự kiện `result` cuối cùng có báo lỗi hay không.
+- `result?: string` — văn bản kết quả cuối cùng trong sự kiện `result`.
+- `usage?: AiQwenCliUsage` — số liệu token trong sự kiện `result` cuối cùng.
+- `event?: AiQwenCliStreamInnerEvent` — sự kiện luồng lồng nhau khi `type === 'stream_event'`.

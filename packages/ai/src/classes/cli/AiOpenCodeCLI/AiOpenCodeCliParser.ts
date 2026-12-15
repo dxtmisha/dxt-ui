@@ -67,7 +67,11 @@ export class AiOpenCodeCliParser extends AiCliParser {
       return { type: 'ignore' }
     }
 
-    if (parsed.type === 'text' && isString(parsed.part?.text)) {
+    if (
+      parsed.type === 'text'
+      && isObjectNotArray(parsed.part)
+      && isString(parsed.part.text)
+    ) {
       return {
         type: 'text-delta',
         delta: parsed.part.text
@@ -75,7 +79,8 @@ export class AiOpenCodeCliParser extends AiCliParser {
     }
 
     if (parsed.type === 'step_finish') {
-      const finishStatus = isString(parsed.part?.reason) ? parsed.part.reason : undefined
+      const part = isObjectNotArray(parsed.part) ? parsed.part : undefined
+      const finishStatus = isString(part?.reason) ? part.reason : undefined
 
       if (finishStatus === 'tool-calls') {
         return { type: 'ignore' }
@@ -84,8 +89,8 @@ export class AiOpenCodeCliParser extends AiCliParser {
       return {
         type: 'result',
         finishStatus,
-        usage: isObjectNotArray(parsed.part?.tokens)
-          ? this.toUsage(parsed.part.tokens)
+        usage: isObjectNotArray(part?.tokens)
+          ? this.toUsage(part.tokens)
           : undefined
       }
     }
@@ -129,7 +134,7 @@ export class AiOpenCodeCliParser extends AiCliParser {
    * @param tokens raw CLI token metrics / сырые метрики токенов CLI
    * @returns normalized usage object / нормализованный объект статистики токенов
    */
-  toUsage(tokens?: AiOpenCodeCliTokens): AiCliUsage {
+  toUsage(tokens?: Readonly<AiOpenCodeCliTokens> | null): AiCliUsage {
     const noCache = this.toFiniteNumber(tokens?.input)
     const cacheRead = this.toFiniteNumber(tokens?.cache?.read)
     const cacheWrite = this.toFiniteNumber(tokens?.cache?.write)
@@ -162,22 +167,38 @@ export class AiOpenCodeCliParser extends AiCliParser {
    * @returns error detail string or undefined / строка деталей ошибки или undefined
    */
   protected toErrorDetail(event: AiOpenCodeCliStreamEvent): string | undefined {
-    if (isString(event.error) && event.error.trim().length > 0) {
-      return event.error.trim()
+    if (isString(event.error)) {
+      const trimmedError = event.error.trim()
+
+      if (trimmedError.length > 0) {
+        return trimmedError
+      }
     }
 
     if (isObjectNotArray(event.error)) {
-      if (isString(event.error.data?.message) && event.error.data.message.trim().length > 0) {
-        return event.error.data.message.trim()
+      if (isObjectNotArray(event.error.data) && isString(event.error.data.message)) {
+        const trimmedDataMessage = event.error.data.message.trim()
+
+        if (trimmedDataMessage.length > 0) {
+          return trimmedDataMessage
+        }
       }
 
-      if (isString(event.error.message) && event.error.message.trim().length > 0) {
-        return event.error.message.trim()
+      if (isString(event.error.message)) {
+        const trimmedErrorMessage = event.error.message.trim()
+
+        if (trimmedErrorMessage.length > 0) {
+          return trimmedErrorMessage
+        }
       }
     }
 
-    if (isString(event.message) && event.message.trim().length > 0) {
-      return event.message.trim()
+    if (isString(event.message)) {
+      const trimmedMessage = event.message.trim()
+
+      if (trimmedMessage.length > 0) {
+        return trimmedMessage
+      }
     }
 
     return undefined

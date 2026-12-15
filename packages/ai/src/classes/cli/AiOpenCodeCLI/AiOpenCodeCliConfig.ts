@@ -48,7 +48,11 @@ export class AiOpenCodeCliConfig extends AiCliConfig {
       argumentsList.push(...this.args)
     }
 
-    argumentsList.push('--', promptText)
+    if (!this.args?.includes('--')) {
+      argumentsList.push('--')
+    }
+
+    argumentsList.push(promptText)
 
     return argumentsList
   }

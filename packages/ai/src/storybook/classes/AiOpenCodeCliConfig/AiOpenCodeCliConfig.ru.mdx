@@ -1,0 +1,69 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiOpenCodeCliConfig - Менеджер конфигурации OpenCode CLI'/>
+
+# Класс AiOpenCodeCliConfig
+
+Класс `AiOpenCodeCliConfig` наследует `AiCliConfig` и управляет параметрами запуска дочернего процесса OpenCode CLI (`opencode`) — `command`, `cwd`, `args`, `env` и `timeoutMs`, извлекаемыми из `providerOptions.openCodeCli`, формируя массив аргументов `opencode run --format json` с разделителем `--` перед позиционным prompt.
+
+## Ключевые особенности
+
+- **Привязанный дескриптор OpenCode CLI** — использует `AI_OPENCODE_CLI_DESCRIPTOR` (`providerId: 'opencode-cli'`, `optionsKey: 'openCodeCli'`, `defaultCommand: 'opencode'`).
+- **Сборка аргументов `opencode run --format json`** — переопределяет `toArgs()` для обоих режимов (`'json'` и `'stream-json'`) и добавляет разделитель `--` перед `promptText` (не дублируя его, если `--` уже передан в `args`), защищая от ошибочного разбора строк с ведущим `-` или `--` как CLI-флагов.
+- **Безопасная нормализация и иммутабельность** — наследует очистку `command`/`cwd`, фильтрацию `args`, безопасное объединение `env`, проверку `timeoutMs` и поверхностные копии из `getArgs()`, `getDescriptor()`, `getEnv()`.
+- **Защита от инъекций команд** — `toArgs()` строит явный массив `string[]` без участия shell.
+
+## Конструктор
+
+```typescript
+new AiOpenCodeCliConfig(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Параметры:**
+- `providerOptions?: AiCallOptions['providerOptions']` — опциональные параметры провайдера Vercel AI SDK с секцией `openCodeCli`.
+
+## Методы
+
+### Чтение конфигурации
+- `getArgs(): string[] | undefined` — Возвращает поверхностную копию дополнительных аргументов CLI, если они заданы.
+- `getCommand(): string` — Возвращает команду или путь запуска `opencode` (по умолчанию `'opencode'`).
+- `getCwd(): string | undefined` — Возвращает нормализованную рабочую директорию процесса CLI, если она задана.
+- `getDescriptor(): AiCliDescriptor` — Возвращает поверхностную копию `AI_OPENCODE_CLI_DESCRIPTOR`.
+- `getEnv(): NodeJS.ProcessEnv | undefined` — Возвращает поверхностную копию переменных окружения дочернего процесса, если они настроены.
+- `getTimeoutMs(): number | undefined` — Возвращает конечный положительный таймаут выполнения в миллисекундах, если он задан.
+
+### Изменение конфигурации
+- `set(providerOptions?: AiCallOptions['providerOptions']): this` — Извлекает и применяет настройки из `providerOptions.openCodeCli`.
+- `setArgs(args?: unknown): this` — Устанавливает дополнительные аргументы CLI (отфильтровывая нестроковые значения) или очищает их.
+- `setCommand(command?: unknown): this` — Устанавливает исполняемую команду CLI (с откатом к `'opencode'` при пустом значении).
+- `setCwd(cwd?: unknown): this` — Устанавливает путь рабочей директории (обрезая пробелы и сбрасывая пустые значения).
+- `setEnv(env?: unknown): this` — Объединяет безопасные строковые переменные окружения с `process.env` или сбрасывает их.
+- `setTimeoutMs(timeoutMs?: unknown): this` — Устанавливает конечный положительный таймаут в миллисекундах либо очищает некорректные значения.
+- `reset(): this` — Сбрасывает все параметры конфигурации CLI к значениям по умолчанию.
+
+### Сборка аргументов
+
+#### `toArgs`
+Формирует полный массив аргументов командной строки для вызова `opencode run --format json`.
+
+**Параметры:**
+- `_outputFormat: AiCliOutputFormat` — формат вывода CLI (`'json'` или `'stream-json'`; OpenCode использует `--format json` для обоих).
+- `modelId: string` — идентификатор целевой модели в формате `provider/model` (пропускает `--model`, если строка пуста).
+- `promptText: string` — сериализованный текст prompt, передаваемый позиционным аргументом после `--`.
+
+**Возвращает:** `string[]` — упорядоченный массив аргументов CLI.
+
+```typescript
+import { AiOpenCodeCliConfig } from '@dxtmisha/ai'
+
+const config = new AiOpenCodeCliConfig({
+  openCodeCli: {
+    cwd: '/workspace/app',
+    args: ['--agent', 'build'],
+    timeoutMs: 30000
+  }
+})
+
+const argv = config.toArgs('json', 'anthropic/claude-sonnet-4-5', '- Исправь ошибки lint')
+// ['run', '--format', 'json', '--model', 'anthropic/claude-sonnet-4-5', '--agent', 'build', '--', '- Исправь ошибки lint']
+```

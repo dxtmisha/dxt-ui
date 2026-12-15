@@ -1,0 +1,155 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/4. Использование на сервере и прокси'/>
+
+# Использование на сервере и браузерный прокси
+
+Никогда не храните API-ключи провайдеров (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY` и т.д.) и закрытые системные промпты в клиентском бандле. Выполняйте обращения к LLM на сервере, а браузерные клиенты (`Ai` / `AiChat`) подключайте через `aiProviderEndpoint` (`AiEndpoint`).
+
+## 1. Изоляция запросов на сервере
+
+Регистрируйте обёртки провайдеров **один раз** при старте сервера, а экземпляры `Ai` или `AiChat` создавайте **на каждый HTTP-запрос**, чтобы параллельные пользователи не делили общую историю, промпты или вложения:
+
+```typescript
+// server/plugins/ai.ts (выполняется один раз при старте)
+import { AiProviders, aiProviderOpenAi, aiProviderClaude } from '@dxtmisha/ai'
+
+AiProviders.addList({
+  openai: aiProviderOpenAi,
+  claude: aiProviderClaude
+})
+```
+
+## 2. Серверный API-маршрут (JSON + потоковый SSE)
+
+Пример ниже совместим с Nitro, H3 и любым Web Fetch обработчиком (`Request`/`Response`) и соответствует стандартному протоколу `AiEndpoint`:
+
+```typescript
+// server/api/chat.post.ts
+import { Ai } from '@dxtmisha/ai'
+import type { AiEndpointRequestPayload } from '@dxtmisha/ai'
+
+export default async function handler(request: Request): Promise<Response> {
+  const payload = await request.json() as AiEndpointRequestPayload
+
+  const ai = new Ai({
+    provider: 'openai',
+    key: process.env.OPENAI_API_KEY,
+    model: payload.model && payload.model !== 'default' ? payload.model : 'gpt-4o-mini',
+    logger: false
+  })
+
+  ai.getPrompt().set('Ты полезный продуктовый ассистент.')
+
+  // Передайте текст запроса (или преобразуйте payload.prompt под ваш формат)
+  const userText = JSON.stringify(payload.prompt)
+
+  // Непотоковый JSON-ответ
+  if (!payload.stream) {
+    const result = await ai.generateResult(userText, false, request.signal)
+
+    if (result.status !== 'success') {
+      return Response.json({ error: String(result.error ?? 'Ошибка генерации') }, { status: 500 })
+    }
+
+    return Response.json({
+      text: result.text,
+      finishReason: result.finishReason,
+      usage: result.usage
+    })
+  }
+
+  // Потоковый SSE-ответ (`text/event-stream`)
+  const encoder = new TextEncoder()
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      try {
+        for await (const event of ai.generateFullStream(userText, request.signal)) {
+          if (event.type === 'text') {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'text', text: event.text })}\n\n`))
+          } else if (event.type === 'reasoning') {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'reasoning', text: event.text })}\n\n`))
+          } else if (event.type === 'finish') {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+              type: 'finish',
+              finishReason: event.result.finishReason,
+              usage: event.result.usage
+            })}\n\n`))
+          } else if (event.type === 'error') {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+              type: 'error',
+              error: String(event.error)
+            })}\n\n`))
+          }
+        }
+        controller.enqueue(encoder.encode('data: [DONE]\n\n'))
+      } finally {
+        controller.close()
+      }
+    }
+  })
+
+  return new Response(stream, {
+    headers: {
+      'content-type': 'text/event-stream; charset=utf-8',
+      'cache-control': 'no-cache, no-transform'
+    }
+  })
+}
+```
+
+## 3. Подключение браузерного клиента (`aiProviderEndpoint`)
+
+На фронтенде зарегистрируйте `aiProviderEndpoint` и направьте `Ai` или `AiChat` на `/api/chat`. В клиентском коде нет никаких секретных ключей:
+
+```typescript
+// client/chat.ts
+import { AiChat, AiProviders, aiProviderEndpoint } from '@dxtmisha/ai'
+
+AiProviders.add('endpoint', aiProviderEndpoint)
+
+const chat = new AiChat({
+  provider: 'endpoint',
+  model: 'gpt-4o-mini',
+  baseURL: '/api/chat',
+  logger: false,
+  options: {
+    providerOptions: {
+      endpoint: {
+        credentials: 'include',
+        headers: { 'x-client-version': '1.0.0' }
+      }
+    }
+  }
+})
+
+for await (const chunk of chat.sendStream('Привет из браузера!')) {
+  // Добавляйте чанк в реактивное состояние UI
+  console.log(chunk)
+}
+```
+
+## 4. Node.js CLI, Agent SDK и `design.config.json`
+
+Для скриптов сборки, кодогенераторов и серверных воркеров в Node.js:
+
+- **Локальные CLI-провайдеры** (`aiProviderClaudeCli`, `aiProviderAntigravity`, `aiProviderCodexCli`, `aiProviderGeminiCli` и др.) запускают локальные бинарники через `node:child_process` с поддержкой `timeoutMs` и отмены по `AbortSignal`.
+- **Claude Agent SDK** (`aiProviderClaudeAgent`) запускает `@anthropic-ai/claude-agent-sdk` с настройками песочницы `cwd`, `permissionMode` и `disallowedTools`.
+- **Инициализация из конфига проекта** (`createAiByConfig()` из `@dxtmisha/ai/config`) считывает `aiType`, `aiKey`, `aiModel` и `aiConfig` из `design.config.json`:
+
+```typescript
+import { AiProviders, aiProviderAntigravity } from '@dxtmisha/ai'
+import { createAiByConfig } from '@dxtmisha/ai/config'
+
+AiProviders.add('antigravity-cli', aiProviderAntigravity)
+
+const ai = createAiByConfig()
+const result = await ai.generateResult('Сформируй список изменений по git log.', false)
+```
+
+## Чек-лист безопасности на сервере
+
+- **Храните ключи только на сервере** — передавайте API-ключи через переменные окружения на бэкенде; в браузере используйте `aiProviderEndpoint`.
+- **Изолируйте экземпляры по запросам** — не храните общий `AiChat` в глобальной переменной модуля на SSR/API-сервере.
+- **Пробрасывайте `request.signal`** — передавайте `request.signal` в `generateResult` / `generateFullStream`, чтобы разрыв HTTP-соединения немедленно прерывал генерацию и дочерние CLI-процессы.
+- **Передавайте `exitOnError: false`** — чтобы ошибки внешнего провайдера не завершали процесс сервера через `process.exit()`.

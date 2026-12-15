@@ -1,4 +1,4 @@
-import { isObjectNotArray, isString, transformation } from '@dxtmisha/functional-basic'
+import { hasKey, isObjectNotArray, isString, transformation } from '@dxtmisha/functional-basic'
 import { toAiUsage } from '../../../functions/toAiUsage'
 import type {
   AiCliGenerateResult,
@@ -139,6 +139,11 @@ export class AiGeminiCliParser extends AiCliParser {
     displayModelId: string
   ): AiCliGenerateResult {
     const trimmedOutput = stdoutText.trim()
+
+    if (trimmedOutput.length === 0) {
+      return this.toTextGenerateResult('', displayModelId)
+    }
+
     const parsed = transformation<unknown>(trimmedOutput)
 
     if (this.isJsonEnvelope(parsed)) {
@@ -159,14 +164,14 @@ export class AiGeminiCliParser extends AiCliParser {
    * @param stats raw CLI statistics payload / сырые данные статистики CLI
    * @returns normalized usage object / нормализованный объект статистики токенов
    */
-  toUsage(stats?: AiGeminiCliStats): AiCliUsage {
+  toUsage(stats?: Readonly<AiGeminiCliStats> | null): AiCliUsage {
     const tokenStats = this.resolveTokenStats(stats)
-    const inputTotal = this.toFiniteNumber(stats?.input_tokens ?? tokenStats?.prompt)
-    const cacheRead = this.toFiniteNumber(stats?.cached ?? tokenStats?.cached)
+    const inputTotal = this.toFiniteNumber(stats?.input_tokens) ?? this.toFiniteNumber(tokenStats?.prompt)
+    const cacheRead = this.toFiniteNumber(stats?.cached) ?? this.toFiniteNumber(tokenStats?.cached)
     const noCache = inputTotal !== undefined && cacheRead !== undefined
       ? Math.max(0, inputTotal - cacheRead)
       : undefined
-    const outputText = this.toFiniteNumber(stats?.output_tokens ?? tokenStats?.candidates)
+    const outputText = this.toFiniteNumber(stats?.output_tokens) ?? this.toFiniteNumber(tokenStats?.candidates)
     const reasoning = this.toFiniteNumber(tokenStats?.thoughts)
     const outputTotal = outputText !== undefined || reasoning !== undefined
       ? (outputText ?? 0) + (reasoning ?? 0)
@@ -192,9 +197,9 @@ export class AiGeminiCliParser extends AiCliParser {
   protected isJsonEnvelope(value: unknown): value is AiGeminiCliJsonPayload {
     return isObjectNotArray(value)
       && (
-        isString(value.response)
-        || isObjectNotArray(value.error)
-        || isObjectNotArray(value.stats)
+        (hasKey(value, 'response') && isString(value.response))
+        || (hasKey(value, 'error') && isObjectNotArray(value.error))
+        || (hasKey(value, 'stats') && isObjectNotArray(value.stats))
       )
   }
 
@@ -205,7 +210,7 @@ export class AiGeminiCliParser extends AiCliParser {
    * @param stats raw CLI statistics payload / сырые данные статистики CLI
    * @returns aggregated token stats or undefined / агрегированная статистика токенов или undefined
    */
-  protected resolveTokenStats(stats?: AiGeminiCliStats): AiGeminiCliTokenStats | undefined {
+  protected resolveTokenStats(stats?: Readonly<AiGeminiCliStats> | null): AiGeminiCliTokenStats | undefined {
     if (isObjectNotArray(stats?.tokens)) {
       return stats.tokens
     }
@@ -281,7 +286,7 @@ export class AiGeminiCliParser extends AiCliParser {
    */
   protected toErrorMessage(
     status?: string,
-    error?: AiGeminiCliError,
+    error?: Readonly<AiGeminiCliError> | null,
     fallbackMessage?: string
   ): string {
     const detail = isObjectNotArray(error) && isString(error.message) && error.message.trim().length > 0
@@ -319,7 +324,7 @@ export class AiGeminiCliParser extends AiCliParser {
 
     return this.createGenerateResult(responseText, displayModelId, {
       id: isString(payload.session_id) ? payload.session_id : undefined,
-      rawFinishReason: hasError ? 'error' : 'stop',
+      rawFinishReason: 'stop',
       usage: isObjectNotArray(payload.stats) ? this.toUsage(payload.stats) : undefined
     })
   }

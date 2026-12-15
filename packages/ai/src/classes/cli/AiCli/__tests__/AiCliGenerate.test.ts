@@ -32,8 +32,8 @@ function createFakeProcess(options?: {
 }): FakeChildProcess {
   const withStdio = options?.withStdio ?? true
   const childProcess = new EventEmitter() as FakeChildProcess
-  childProcess.stdout = withStdio ? new EventEmitter() : null
-  childProcess.stderr = withStdio ? new EventEmitter() : null
+  childProcess.stdout = withStdio ? (new EventEmitter() as FakeChildProcess['stdout']) : null
+  childProcess.stderr = withStdio ? (new EventEmitter() as FakeChildProcess['stderr']) : null
   childProcess.killed = false
   childProcess.exitCode = null
   childProcess.signalCode = null

@@ -1,0 +1,64 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/aiProviderCursorCli - Factory nhà cung cấp Cursor Agent CLI'/>
+
+# `aiProviderCursorCli`
+
+Hàm bọc khởi tạo lười cho nhà cung cấp **Cursor Agent CLI (`agent`)**. Khởi tạo `AiCursorCLI` với `options?.options?.providerOptions` và trả về factory nhà cung cấp **Vercel AI SDK v4** (`AiProviderFactory`).
+
+## Cách thức hoạt động
+
+- Khởi tạo đối tượng `new AiCursorCLI(options?.options?.providerOptions)`.
+- Gọi `.createFactory()` để kiểm tra lười khả năng truy cập `node:child_process` (`spawn`) và trả về `AiProviderFactory` có thể gọi trực tiếp, hoạt động dựa trên tiến trình `agent` CLI cục bộ (`--output-format json` cho gọi thông thường và `--output-format stream-json --stream-partial-output` cho phát luồng NDJSON từng token).
+- Đăng ký trực tiếp với `AiProviders` (ví dụ: `AiProviders.add('cursor-cli', aiProviderCursorCli)`) để dùng với `Ai` / `AiChat` hoặc gọi độc lập cùng `generateText()` / `streamText()` mà không cần cài thêm gói SDK ngoài hay khóa API.
+
+**Tham số:**
+- `options?: AiConfigOptions` — Tùy chọn cấu hình client:
+  - `options?: AiCallOptions` — Tùy chọn sinh nội dung bổ sung:
+    - `providerOptions?: AiCallOptions['providerOptions']` — Tùy chọn riêng của nhà cung cấp chứa đối tượng cấu hình `cursorCli`:
+      - `command?: string` — Tên lệnh hoặc đường dẫn tệp thực thi CLI (mặc định `'agent'`).
+      - `cwd?: string` — Thư mục làm việc khi khởi chạy tiến trình CLI.
+      - `args?: string[]` — Các tham số dòng lệnh bổ sung truyền vào `agent`.
+      - `env?: Record<string, string>` — Biến môi trường tùy chỉnh được gộp với `process.env`.
+      - `timeoutMs?: number` — Thời gian chờ thực thi tính bằng mili-giây (số hữu hạn dương).
+
+**Trả về:** `Promise<AiProviderFactory>` — Promise trả về factory nhà cung cấp Cursor Agent CLI đã khởi tạo.
+
+## Ví dụ
+
+```typescript
+import { Ai, AiProviders, aiProviderCursorCli } from '@dxtmisha/ai'
+
+// Khởi tạo trực tiếp factory nhà cung cấp
+const factory = await aiProviderCursorCli({
+  options: {
+    providerOptions: {
+      cursorCli: {
+        cwd: '/path/to/workspace',
+        args: ['--mode', 'ask'],
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const model = factory('gpt-5')
+
+// Đăng ký với AiProviders và sử dụng cùng client Ai
+AiProviders.add('cursor-cli', aiProviderCursorCli)
+
+const ai = new Ai({
+  provider: 'cursor-cli',
+  model: 'gpt-5',
+  options: {
+    providerOptions: {
+      cursorCli: {
+        cwd: process.cwd(),
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const reply = await ai.generate('Tóm tắt kiến trúc kho mã.', false)
+```

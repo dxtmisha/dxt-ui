@@ -1,0 +1,64 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/aiProviderQwenCli - Фабрика провайдера Qwen Code CLI'/>
+
+# `aiProviderQwenCli`
+
+Ленивая функция-обёртка провайдера **Qwen Code CLI (`qwen`)**. Инициализирует `AiQwenCLI` с параметрами `options?.options?.providerOptions` и возвращает его фабрику провайдера **Vercel AI SDK v4** (`AiProviderFactory`).
+
+## Как это работает
+
+- Создаёт экземпляр `new AiQwenCLI(options?.options?.providerOptions)`.
+- Вызывает `.createFactory()`, лениво проверяя доступность `node:child_process` (`spawn`) и возвращая вызываемую фабрику `AiProviderFactory`, работающую поверх локального процесса `qwen` CLI (`--output-format json` для непотоковых вызовов и `--output-format stream-json --include-partial-messages` для потокового NDJSON-вывода).
+- Регистрируется в `AiProviders` (например, `AiProviders.add('qwen-cli', aiProviderQwenCli)`) для работы с `Ai` / `AiChat` или вызывается напрямую с `generateText()` / `streamText()` без установки дополнительных SDK-пакетов и без API-ключа.
+
+**Параметры:**
+- `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:
+  - `options?: AiCallOptions` — Дополнительные параметры генерации:
+    - `providerOptions?: AiCallOptions['providerOptions']` — Опции конкретного провайдера, содержащие секцию конфигурации `qwenCli`:
+      - `command?: string` — Имя или путь к исполняемому файлу CLI (по умолчанию `'qwen'`).
+      - `cwd?: string` — Рабочая директория для запуска процесса CLI.
+      - `args?: string[]` — Дополнительные аргументы CLI, передаваемые в `qwen`.
+      - `env?: Record<string, string>` — Пользовательские переменные окружения, объединяемые с `process.env`.
+      - `timeoutMs?: number` — Таймаут выполнения в миллисекундах (положительное конечное число).
+
+**Возвращает:** `Promise<AiProviderFactory>` — Промис с инициализированной фабрикой провайдера Qwen Code CLI.
+
+## Примеры
+
+```typescript
+import { Ai, AiProviders, aiProviderQwenCli } from '@dxtmisha/ai'
+
+// Прямая инициализация фабрики провайдера
+const factory = await aiProviderQwenCli({
+  options: {
+    providerOptions: {
+      qwenCli: {
+        cwd: '/path/to/workspace',
+        args: ['--approval-mode', 'plan'],
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const model = factory('qwen3-coder-plus')
+
+// Регистрация в AiProviders и использование с клиентом Ai
+AiProviders.add('qwen-cli', aiProviderQwenCli)
+
+const ai = new Ai({
+  provider: 'qwen-cli',
+  model: 'qwen3-coder-plus',
+  options: {
+    providerOptions: {
+      qwenCli: {
+        cwd: process.cwd(),
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const reply = await ai.generate('Опиши архитектуру репозитория.', false)
+```

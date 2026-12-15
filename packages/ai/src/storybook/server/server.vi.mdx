@@ -1,0 +1,155 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/4. Sử dụng phía máy chủ và proxy'/>
+
+# Sử dụng phía máy chủ & Proxy trình duyệt
+
+Không bao giờ đặt khóa API của LLM (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, v.v.) hoặc system prompt nội bộ trong gói mã trình duyệt. Hãy giữ khóa API hoàn toàn ở phía máy chủ và kết nối client trình duyệt (`Ai` / `AiChat`) thông qua `aiProviderEndpoint` (`AiEndpoint`).
+
+## 1. Cô lập theo từng yêu cầu trên máy chủ
+
+Đăng ký các hàm bọc nhà cung cấp **một lần** khi khởi động máy chủ, sau đó tạo thực thể `Ai` hoặc `AiChat` mới **cho từng yêu cầu HTTP** để các người dùng đồng thời không dùng chung lịch sử, prompt hoặc tệp đính kèm:
+
+```typescript
+// server/plugins/ai.ts (chạy một lần khi khởi động)
+import { AiProviders, aiProviderOpenAi, aiProviderClaude } from '@dxtmisha/ai'
+
+AiProviders.addList({
+  openai: aiProviderOpenAi,
+  claude: aiProviderClaude
+})
+```
+
+## 2. Route API phía máy chủ (JSON + SSE Streaming)
+
+Ví dụ dưới đây hoạt động với Nitro, H3 hoặc bất kỳ handler chuẩn Web Fetch (`Request`/`Response`) nào và tương thích trực tiếp với giao thức mặc định của `AiEndpoint`:
+
+```typescript
+// server/api/chat.post.ts
+import { Ai } from '@dxtmisha/ai'
+import type { AiEndpointRequestPayload } from '@dxtmisha/ai'
+
+export default async function handler(request: Request): Promise<Response> {
+  const payload = await request.json() as AiEndpointRequestPayload
+
+  const ai = new Ai({
+    provider: 'openai',
+    key: process.env.OPENAI_API_KEY,
+    model: payload.model && payload.model !== 'default' ? payload.model : 'gpt-4o-mini',
+    logger: false
+  })
+
+  ai.getPrompt().set('Bạn là trợ lý sản phẩm hữu ích.')
+
+  // Chuyển tiếp nội dung prompt (hoặc chuẩn hóa payload.prompt theo định dạng của bạn)
+  const userText = JSON.stringify(payload.prompt)
+
+  // Phản hồi JSON không phát luồng
+  if (!payload.stream) {
+    const result = await ai.generateResult(userText, false, request.signal)
+
+    if (result.status !== 'success') {
+      return Response.json({ error: String(result.error ?? 'Lỗi tạo phản hồi') }, { status: 500 })
+    }
+
+    return Response.json({
+      text: result.text,
+      finishReason: result.finishReason,
+      usage: result.usage
+    })
+  }
+
+  // Phản hồi phát luồng SSE (`text/event-stream`)
+  const encoder = new TextEncoder()
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      try {
+        for await (const event of ai.generateFullStream(userText, request.signal)) {
+          if (event.type === 'text') {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'text', text: event.text })}\n\n`))
+          } else if (event.type === 'reasoning') {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'reasoning', text: event.text })}\n\n`))
+          } else if (event.type === 'finish') {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+              type: 'finish',
+              finishReason: event.result.finishReason,
+              usage: event.result.usage
+            })}\n\n`))
+          } else if (event.type === 'error') {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+              type: 'error',
+              error: String(event.error)
+            })}\n\n`))
+          }
+        }
+        controller.enqueue(encoder.encode('data: [DONE]\n\n'))
+      } finally {
+        controller.close()
+      }
+    }
+  })
+
+  return new Response(stream, {
+    headers: {
+      'content-type': 'text/event-stream; charset=utf-8',
+      'cache-control': 'no-cache, no-transform'
+    }
+  })
+}
+```
+
+## 3. Kết nối client trình duyệt (`aiProviderEndpoint`)
+
+Ở phía frontend, đăng ký `aiProviderEndpoint` và trỏ `Ai` hoặc `AiChat` tới `/api/chat`. Không có bất kỳ khóa API nào xuất hiện trên trình duyệt:
+
+```typescript
+// client/chat.ts
+import { AiChat, AiProviders, aiProviderEndpoint } from '@dxtmisha/ai'
+
+AiProviders.add('endpoint', aiProviderEndpoint)
+
+const chat = new AiChat({
+  provider: 'endpoint',
+  model: 'gpt-4o-mini',
+  baseURL: '/api/chat',
+  logger: false,
+  options: {
+    providerOptions: {
+      endpoint: {
+        credentials: 'include',
+        headers: { 'x-client-version': '1.0.0' }
+      }
+    }
+  }
+})
+
+for await (const chunk of chat.sendStream('Xin chào từ trình duyệt!')) {
+  // Nối chunk vào trạng thái UI phản ứng
+  console.log(chunk)
+}
+```
+
+## 4. Node.js CLI, Agent SDK và `design.config.json`
+
+Đối với script build, trình sinh mã hoặc worker chạy trong Node.js:
+
+- **Nhà cung cấp CLI cục bộ** (`aiProviderClaudeCli`, `aiProviderAntigravity`, `aiProviderCodexCli`, `aiProviderGeminiCli`, v.v.) chạy tiến trình cục bộ qua `node:child_process` với `timeoutMs` và dọn dẹp theo `AbortSignal`.
+- **Claude Agent SDK** (`aiProviderClaudeAgent`) chạy `@anthropic-ai/claude-agent-sdk` với cấu hình sandbox `cwd`, `permissionMode` và `disallowedTools`.
+- **Khởi tạo từ cấu hình dự án** (`createAiByConfig()` từ `@dxtmisha/ai/config`) đọc `aiType`, `aiKey`, `aiModel` và `aiConfig` từ `design.config.json`:
+
+```typescript
+import { AiProviders, aiProviderAntigravity } from '@dxtmisha/ai'
+import { createAiByConfig } from '@dxtmisha/ai/config'
+
+AiProviders.add('antigravity-cli', aiProviderAntigravity)
+
+const ai = createAiByConfig()
+const result = await ai.generateResult('Tạo ghi chú phát hành từ git log.', false)
+```
+
+## Danh sách kiểm tra bảo mật phía máy chủ
+
+- **Giữ khóa bí mật trên máy chủ** — chỉ truyền khóa API qua biến môi trường ở backend; dùng `aiProviderEndpoint` trên trình duyệt.
+- **Cô lập thực thể theo yêu cầu** — không lưu chung một `AiChat` ở biến toàn cục cấp mô-đun trên máy chủ SSR/API.
+- **Chuyển tiếp `request.signal`** — truyền `request.signal` vào `generateResult` / `generateFullStream` để khi kết nối HTTP bị ngắt, luồng LLM hoặc tiến trình CLI được hủy ngay lập tức.
+- **Truyền `exitOnError: false`** — tránh để lỗi nhà cung cấp làm dừng tiến trình máy chủ qua `process.exit()`.

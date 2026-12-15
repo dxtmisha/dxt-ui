@@ -2,5 +2,9 @@ import { viteBasicFunction } from '@dxtmisha/configuration/viteBasicFunction'
 
 // https://vite.dev/config/
 export default viteBasicFunction({
-  target: 'node20'
+  target: 'node20',
+  entry: [
+    'src/library.ts',
+    'src/config.ts'
+  ]
 })

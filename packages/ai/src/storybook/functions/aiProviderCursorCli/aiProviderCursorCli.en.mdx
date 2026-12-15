@@ -1,0 +1,64 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/aiProviderCursorCli - Cursor Agent CLI Provider Factory'/>
+
+# `aiProviderCursorCli`
+
+Lazy provider wrapper for **Cursor Agent CLI (`agent`)**. Initializes `AiCursorCLI` with `options?.options?.providerOptions` and returns its **Vercel AI SDK v4** provider factory (`AiProviderFactory`).
+
+## How it works
+
+- Instantiates `new AiCursorCLI(options?.options?.providerOptions)`.
+- Calls `.createFactory()`, lazily verifying `node:child_process` (`spawn`) availability and returning a callable `AiProviderFactory` backed by the local `agent` CLI process (`--output-format json` for non-streaming calls and `--output-format stream-json --stream-partial-output` for token-level NDJSON streaming).
+- Registers directly with `AiProviders` (e.g., `AiProviders.add('cursor-cli', aiProviderCursorCli)`) for use with `Ai` / `AiChat` or can be called standalone with `generateText()` / `streamText()`, without requiring an external SDK package or API key.
+
+**Parameters:**
+- `options?: AiConfigOptions` — Optional client configuration options:
+  - `options?: AiCallOptions` — Additional generation options:
+    - `providerOptions?: AiCallOptions['providerOptions']` — Provider-specific options containing the `cursorCli` configuration object:
+      - `command?: string` — CLI executable name or path (defaults to `'agent'`).
+      - `cwd?: string` — Working directory for spawning the CLI process.
+      - `args?: string[]` — Additional CLI arguments forwarded to `agent`.
+      - `env?: Record<string, string>` — Custom environment variables merged with `process.env`.
+      - `timeoutMs?: number` — Execution timeout in milliseconds (positive finite value).
+
+**Returns:** `Promise<AiProviderFactory>` — Promise resolving to the initialized Cursor Agent CLI provider factory.
+
+## Examples
+
+```typescript
+import { Ai, AiProviders, aiProviderCursorCli } from '@dxtmisha/ai'
+
+// Direct provider factory initialization
+const factory = await aiProviderCursorCli({
+  options: {
+    providerOptions: {
+      cursorCli: {
+        cwd: '/path/to/workspace',
+        args: ['--mode', 'ask'],
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const model = factory('gpt-5')
+
+// Registration with AiProviders and Ai client
+AiProviders.add('cursor-cli', aiProviderCursorCli)
+
+const ai = new Ai({
+  provider: 'cursor-cli',
+  model: 'gpt-5',
+  options: {
+    providerOptions: {
+      cursorCli: {
+        cwd: process.cwd(),
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const reply = await ai.generate('Summarize repository architecture.', false)
+```

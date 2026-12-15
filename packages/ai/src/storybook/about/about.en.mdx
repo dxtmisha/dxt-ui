@@ -1,0 +1,58 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/# About the Library'/>
+
+# [@dxtmisha/ai](https://github.com/dxtmisha/dxt-ui/tree/main/packages/ai)
+
+`@dxtmisha/ai` is a modular TypeScript library for working with AI models on top of the **Vercel AI SDK** (`ai`). It provides a unified API for single-turn generation, multi-turn chat conversations, structured JSON outputs, tool calling, multimodal attachments, local CLI/Agent providers, and browser-safe server proxy endpoints.
+
+## Installation
+
+Install the core package together with the `ai` peer/runtime dependency and only the provider SDKs you actually need:
+
+```bash
+npm i @dxtmisha/ai ai
+```
+
+Optional provider SDKs (install only what you use):
+
+```bash
+# Cloud API providers
+npm i @ai-sdk/openai
+npm i @ai-sdk/anthropic
+npm i @ai-sdk/google
+npm i @ai-sdk/xai
+
+# Claude Agent SDK (Node.js)
+npm i @anthropic-ai/claude-agent-sdk
+
+# Optional design.config.json integration (Node.js, via @dxtmisha/ai/config)
+npm i @dxtmisha/config
+```
+
+## Why this library?
+
+Working directly with multiple LLM vendors often leads to repetitive boilerplate: switching SDKs, normalizing token usage, managing chat history, preventing concurrent stream races, compressing images, or hiding API keys behind a backend proxy.
+
+`@dxtmisha/ai` wraps these tasks into predictable, strictly typed classes while keeping every provider SDK lazily loaded and tree-shakeable.
+
+## What's inside?
+
+- **Single-Request Client (`Ai`)** — stateless text generation, streaming, schema-validated JSON output (`Output.object()`), tool calling, prompt/context builders, and automatic image compression.
+- **Multi-Turn Chat (`AiChat`)** — conversation history management, rolling history trimming, streaming turns, abort support, and configurable concurrency policies (`reject`, `queue`, `abort-previous`, `allow`).
+- **Lazy Provider Registry (`AiProviders`)** — register only the providers you need with built-in LRU caching for initialized provider clients.
+- **Cloud API Wrappers** — OpenAI, Anthropic Claude, Google Gemini, DeepSeek, Groq, OpenRouter, Qwen (DashScope), xAI (Grok), and Z.ai (GLM) with isolated per-provider environment keys.
+- **Local CLI & Agent Providers (Node.js)** — integrate local CLI tools (`agy`, `claude`, `codex`, `copilot`, `agent`, `gemini`, `opencode`, `qwen`) and `@anthropic-ai/claude-agent-sdk` as standard Vercel AI SDK v4 `LanguageModel` providers.
+- **Browser-Safe Backend Proxy (`AiEndpoint` / `aiProviderEndpoint`)** — route `Ai` and `AiChat` calls through your own `/api/chat` JSON/SSE endpoint so API keys never reach browser bundles.
+- **Config Entry Point (`@dxtmisha/ai/config`)** — dedicated Node-only entry exporting `createAiByConfig()` to initialize `Ai` from `design.config.json` without pulling `node:fs` into browser bundles.
+
+## Principles
+
+- **Provider Agnostic** — switch between OpenAI, Claude, Gemini, OpenAI-compatible APIs, local CLIs, or a custom backend endpoint without changing business logic.
+- **Strict TypeScript** — full typing across configs, streaming events, structured outputs, tools, and usage metrics.
+- **SSR & Browser Safe** — core clients (`Ai`, `AiChat`, `AiEndpoint`) run cleanly in browsers, Edge, and Node.js SSR without cross-request state leaks.
+- **Zero Eager SDK Overhead** — provider SDKs are imported dynamically only when invoked.
+
+## Git
+
+[https://github.com/dxtmisha/dxt-ui/tree/main/packages/ai](https://github.com/dxtmisha/dxt-ui/tree/main/packages/ai)

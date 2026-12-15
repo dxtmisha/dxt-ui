@@ -1,0 +1,114 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/3. Trò chuyện nhiều lượt (AiChat)'/>
+
+# Trò chuyện nhiều lượt (`AiChat`)
+
+Sử dụng `AiChat` cho các cuộc hội thoại nhiều lượt có lưu trạng thái. Lớp tự động lưu tin nhắn người dùng và trợ lý vào lịch sử, hỗ trợ phát luồng từng lượt, kiểm soát chính sách đồng thời và dọn dẹp an toàn khi lượt bị hủy hoặc lỗi.
+
+## Hội thoại nhiều lượt cơ bản
+
+```typescript
+import { AiChat, AiProviders, aiProviderClaude } from '@dxtmisha/ai'
+
+AiProviders.add('claude', aiProviderClaude)
+
+const chat = new AiChat({
+  provider: 'claude',
+  key: process.env.ANTHROPIC_API_KEY,
+  model: 'claude-sonnet-4-5',
+  system: 'Bạn là trợ lý lập trình hữu ích.',
+  maxMessages: 40,
+  concurrency: 'queue',
+  logger: false
+})
+
+const first = await chat.send('Xin chào! Tôi tên là Alex.')
+const second = await chat.send('Tôi tên là gì?') // Ghi nhớ "Alex"
+```
+
+## Phát luồng trong hội thoại (`sendStream` và `sendFullStream`)
+
+```typescript
+for await (const chunk of chat.sendStream('Viết hàm debounce ngắn gọn bằng TypeScript.')) {
+  process.stdout.write(chunk)
+}
+```
+
+Để nhận đầy đủ các sự kiện có kiểu dữ liệu (`reasoning`, `tool-call`, `finish`, `error`):
+
+```typescript
+for await (const event of chat.sendFullStream('Bổ sung hỗ trợ AbortSignal.')) {
+  if (event.type === 'text') {
+    process.stdout.write(event.text)
+  } else if (event.type === 'tool-call') {
+    console.log('Đã gọi công cụ:', event.toolName)
+  } else if (event.type === 'finish') {
+    console.log('\nToken của lượt:', event.result.usage)
+  }
+}
+```
+
+## Chính sách đồng thời (`concurrency`)
+
+Kiểm soát hành vi khi một lượt mới được gọi trong lúc lượt trước chưa hoàn tất:
+
+| Chính sách | Hành vi |
+| :--- | :--- |
+| `'reject'` *(mặc định)* | Từ chối ngay lập tức lượt chồng chéo (`status: 'error'`). |
+| `'queue'` | Xếp hàng tuần tự FIFO; lượt sau chờ lượt trước hoàn thành. |
+| `'abort-previous'` | Hủy lượt đang chạy và bắt đầu ngay lượt mới. |
+| `'allow'` | Cho phép chạy song song (mỗi luồng theo dõi kết quả riêng). |
+
+## Hủy lượt đang chạy và đang chờ (`abort`)
+
+Gọi `chat.abort()` để hủy yêu cầu đang chạy cùng tất cả các lượt đang chờ trong hàng đợi `'queue'`:
+
+```typescript
+const pending = chat.sendResult('Tạo một báo cáo rất dài...')
+
+// Người dùng bấm "Dừng"
+chat.abort()
+
+const result = await pending
+// result.status === 'aborted'
+```
+
+## Quản lý và lưu trữ lịch sử
+
+```typescript
+// Đọc lịch sử hội thoại hiện tại (ModelMessage[])
+const history = chat.getMessages().getList()
+
+// Lưu vào cơ sở dữ liệu hoặc localStorage
+const serialized = JSON.stringify(history)
+
+// Khôi phục trong phiên mới
+const restoredChat = new AiChat({
+  provider: 'claude',
+  model: 'claude-sonnet-4-5',
+  history: JSON.parse(serialized),
+  logger: false
+})
+
+// Chỉ xóa lịch sử tin nhắn (giữ nguyên system prompt và công cụ)
+restoredChat.clearHistory()
+
+// Đặt lại toàn bộ (lịch sử, tệp đính kèm, prompt và ngữ cảnh)
+restoredChat.reset()
+```
+
+## Tệp đính kèm theo từng lượt
+
+Hình ảnh hoặc tệp thêm qua `getImages()` / `getFiles()` trước `send()` hoặc `sendStream()` sẽ được gửi kèm lượt hiện tại và tự động xóa sau đó để không bị gửi lặp lại ở các lượt kế tiếp:
+
+```typescript
+chat.getImages().add({
+  mime: 'image/png',
+  url: 'https://example.com/error-dialog.png'
+})
+
+const diagnosis = await chat.send('Tại sao hộp thoại này bị lệch?')
+// Lượt tiếp theo chỉ gửi văn bản; hình ảnh đã nằm trong lịch sử
+const followUp = await chat.send('Cho tôi đoạn CSS sửa lỗi.')
+```

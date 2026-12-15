@@ -1,0 +1,69 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiQwenCliConfig - Qwen Code CLI Configuration Manager'/>
+
+# AiQwenCliConfig Class
+
+The `AiQwenCliConfig` class extends `AiCliConfig` to manage execution settings for the Qwen Code CLI (`qwen`) subprocess (`command`, `cwd`, `args`, `env`, and `timeoutMs`) extracted from `providerOptions.qwenCli`, automatically appending `--include-partial-messages` in `stream-json` mode.
+
+## Key Features
+
+- **Pre-Bound Qwen CLI Descriptor** — binds `AI_QWEN_CLI_DESCRIPTOR` (`providerId: 'qwen-cli'`, `optionsKey: 'qwenCli'`, `defaultCommand: 'qwen'`).
+- **Token-Level Streaming Flags** — overrides `toFormatArgs()` so `'stream-json'` automatically emits `['--output-format', 'stream-json', '--include-partial-messages']`.
+- **Safe Normalization & Defensive Immutability** — inherits trimmed `command`/`cwd`, string-filtered `args`, prototype-safe `env` merging, positive finite `timeoutMs` validation, and shallow copies from `getArgs()`, `getDescriptor()`, and `getEnv()`.
+- **Injection-Safe Argument Vector** — `toArgs()` builds an explicit `string[]` array without shell interpolation.
+
+## Constructor
+
+```typescript
+new AiQwenCliConfig(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Parameters:**
+- `providerOptions?: AiCallOptions['providerOptions']` — optional Vercel AI SDK provider options containing a `qwenCli` configuration block.
+
+## Methods
+
+### Reading Configuration
+- `getArgs(): string[] | undefined` — Returns a shallow copy of additional CLI arguments, if configured.
+- `getCommand(): string` — Returns the configured `qwen` executable command or path (defaults to `'qwen'`).
+- `getCwd(): string | undefined` — Returns the normalized working directory for spawning the CLI process, if set.
+- `getDescriptor(): AiCliDescriptor` — Returns a shallow copy of `AI_QWEN_CLI_DESCRIPTOR`.
+- `getEnv(): NodeJS.ProcessEnv | undefined` — Returns a shallow copy of merged environment variables for the child process, if configured.
+- `getTimeoutMs(): number | undefined` — Returns the positive finite execution timeout in milliseconds, if set.
+
+### Updating Configuration
+- `set(providerOptions?: AiCallOptions['providerOptions']): this` — Extracts and applies settings from `providerOptions.qwenCli`.
+- `setArgs(args?: unknown): this` — Sets additional CLI arguments (filtering non-string elements) or clears them.
+- `setCommand(command?: unknown): this` — Sets the CLI executable command (falling back to `'qwen'` when empty or non-string).
+- `setCwd(cwd?: unknown): this` — Sets the working directory path (trimming and clearing empty/whitespace values).
+- `setEnv(env?: unknown): this` — Merges safe string environment variables with `process.env` or clears them.
+- `setTimeoutMs(timeoutMs?: unknown): this` — Sets a positive finite execution timeout in milliseconds or clears invalid values.
+- `reset(): this` — Resets all CLI configuration properties back to their defaults.
+
+### Argument Building
+
+#### `toArgs`
+Builds the complete CLI argument vector for invoking `qwen` in either `json` or `stream-json` mode.
+
+**Parameters:**
+- `outputFormat: AiCliOutputFormat` — CLI output format (`'json'` or `'stream-json'`).
+- `modelId: string` — Target model identifier (omits `--model` when empty or whitespace-only).
+- `promptText: string` — Serialized prompt string passed after `-p`.
+
+**Returns:** `string[]` — Ordered CLI arguments array.
+
+```typescript
+import { AiQwenCliConfig } from '@dxtmisha/ai'
+
+const config = new AiQwenCliConfig({
+  qwenCli: {
+    cwd: '/workspace/app',
+    args: ['--yolo'],
+    timeoutMs: 25000
+  }
+})
+
+const argv = config.toArgs('stream-json', 'qwen3-coder-plus', 'Review module')
+// ['--output-format', 'stream-json', '--include-partial-messages', '--model', 'qwen3-coder-plus', '--yolo', '-p', 'Review module']
+```

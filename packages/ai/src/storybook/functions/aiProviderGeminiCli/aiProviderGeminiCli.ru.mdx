@@ -1,0 +1,64 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/aiProviderGeminiCli - Фабрика провайдера Google Gemini CLI'/>
+
+# `aiProviderGeminiCli`
+
+Ленивая функция-обёртка провайдера **Google Gemini CLI (`gemini`)**. Инициализирует `AiGeminiCLI` с параметрами `options?.options?.providerOptions` и возвращает его фабрику провайдера **Vercel AI SDK v4** (`AiProviderFactory`).
+
+## Как это работает
+
+- Создаёт экземпляр `new AiGeminiCLI(options?.options?.providerOptions)`.
+- Вызывает `.createFactory()`, лениво проверяя доступность `node:child_process` (`spawn`) и возвращая вызываемую фабрику `AiProviderFactory`, работающую поверх локального процесса `gemini` CLI (`--output-format json` для непотоковых вызовов и `--output-format stream-json` для потокового NDJSON-вывода).
+- Регистрируется в `AiProviders` (например, `AiProviders.add('gemini-cli', aiProviderGeminiCli)`) для работы с `Ai` / `AiChat` или вызывается напрямую с `generateText()` / `streamText()` без установки дополнительных SDK-пакетов и без API-ключа.
+
+**Параметры:**
+- `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:
+  - `options?: AiCallOptions` — Дополнительные параметры генерации:
+    - `providerOptions?: AiCallOptions['providerOptions']` — Опции конкретного провайдера, содержащие секцию конфигурации `geminiCli`:
+      - `command?: string` — Имя или путь к исполняемому файлу CLI (по умолчанию `'gemini'`).
+      - `cwd?: string` — Рабочая директория для запуска процесса CLI.
+      - `args?: string[]` — Дополнительные аргументы CLI, передаваемые в `gemini`.
+      - `env?: Record<string, string>` — Пользовательские переменные окружения, объединяемые с `process.env`.
+      - `timeoutMs?: number` — Таймаут выполнения в миллисекундах (положительное конечное число).
+
+**Возвращает:** `Promise<AiProviderFactory>` — Промис с инициализированной фабрикой провайдера Google Gemini CLI.
+
+## Примеры
+
+```typescript
+import { Ai, AiProviders, aiProviderGeminiCli } from '@dxtmisha/ai'
+
+// Прямая инициализация фабрики провайдера
+const factory = await aiProviderGeminiCli({
+  options: {
+    providerOptions: {
+      geminiCli: {
+        cwd: '/path/to/workspace',
+        args: ['--sandbox'],
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const model = factory('gemini-2.5-pro')
+
+// Регистрация в AiProviders и использование с клиентом Ai
+AiProviders.add('gemini-cli', aiProviderGeminiCli)
+
+const ai = new Ai({
+  provider: 'gemini-cli',
+  model: 'gemini-2.5-flash',
+  options: {
+    providerOptions: {
+      geminiCli: {
+        cwd: process.cwd(),
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const reply = await ai.generate('Опиши архитектуру репозитория.', false)
+```

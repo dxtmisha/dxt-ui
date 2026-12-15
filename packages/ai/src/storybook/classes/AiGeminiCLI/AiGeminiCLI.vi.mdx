@@ -1,0 +1,76 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Classes/AiGeminiCLI - Bộ điều phối nhà cung cấp Google Gemini CLI'/>
+
+# Lớp AiGeminiCLI
+
+Lớp `AiGeminiCLI` kế thừa `AiCli<AiGeminiCliConfig, AiGeminiCliParser>` để tích hợp Google Gemini CLI (`gemini`) như một nhà cung cấp `LanguageModel` chuẩn Vercel AI SDK v4. Lớp kết hợp lười `AiGeminiCliConfig`, `AiGeminiCliParser`, `AiCliPrompt`, `AiCliProcess`, `AiCliGenerate` và `AiCliStream`.
+
+## Các tính năng chính
+
+- **Kiến trúc trình quản lý con khởi tạo lười** — kế thừa cơ chế khởi tạo lười của `AiCli`, chỉ tạo bộ tuần tự hóa prompt, trình quản lý tiến trình, bộ phân tích đầu ra, bộ thực thi tạo văn bản và phát luồng khi cần.
+- **Tương thích Vercel AI SDK v4** — tạo thực thể `AiCliLanguageModel` (`specificationVersion: 'v4'`) và hàm nhà máy `AiProviderFactory` dùng trực tiếp với `Ai`, `AiProviders`, `generateText()` và `streamText()`.
+- **Phát luồng NDJSON & thống kê token đa cấu trúc** — sử dụng `AiGeminiCliConfig` (`--output-format json` / `--output-format stream-json`) và `AiGeminiCliParser` để phân tích các sự kiện `init`, `message`, `error`, `result` đồng thời chuẩn hóa số liệu từ `stats` phẳng, `stats.tokens` và `stats.models` (bao gồm token bộ nhớ đệm và token suy luận `thoughts`).
+- **Chuyển tiếp trực tiếp URL HTTP(S)** — khai báo `supportedUrls` (`/^https?:\/\//i`) để URL tệp và hình ảnh được đưa thẳng vào prompt CLI mà không bị SDK tải trước qua mạng.
+- **Dự phòng mô hình CLI mặc định** — khi bỏ trống hoặc truyền `null`, chuỗi rỗng hay chỉ chứa khoảng trắng cho `modelId`, lớp tự động dùng mô hình mặc định của `gemini` (`modelId: 'default'`).
+
+## Hàm khởi tạo
+
+```typescript
+new AiGeminiCLI(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Tham số:**
+- `providerOptions?: AiCallOptions['providerOptions']` — tùy chọn cấu hình nhà cung cấp chứa khối `geminiCli` (`command`, `cwd`, `args`, `env`, `timeoutMs`).
+
+## Các phương thức
+
+### Truy cập trình quản lý
+- `getConfig(): AiGeminiCliConfig` — Trả về trình quản lý cấu hình `AiGeminiCliConfig`.
+- `getGenerator(): AiCliGenerate` — Khởi tạo lười và trả về bộ thực thi không phát luồng `AiCliGenerate`.
+- `getParser(): AiGeminiCliParser` — Khởi tạo lười và trả về bộ phân tích đầu ra `AiGeminiCliParser`.
+- `getProcessManager(): AiCliProcess` — Khởi tạo lười và trả về trình quản lý tiến trình `AiCliProcess`.
+- `getPrompt(): AiCliPrompt` — Khởi tạo lười và trả về bộ tuần tự hóa prompt `AiCliPrompt`.
+- `getStreamer(): AiCliStream` — Khởi tạo lười và trả về bộ thực thi phát luồng `AiCliStream`.
+
+### Tạo nhà cung cấp & mô hình
+
+#### `createFactory`
+Đảm bảo `node:child_process` sẵn sàng và trả về hàm nhà máy `AiProviderFactory` (`(modelId: string) => AiCliLanguageModel`).
+
+**Trả về:** `Promise<AiProviderFactory>` — hàm nhà máy tương thích với `AiProviders`.
+
+```typescript
+const cli = new AiGeminiCLI({ geminiCli: { cwd: '/workspace/app' } })
+const factory = await cli.createFactory()
+const model = factory('gemini-2.5-pro')
+```
+
+#### `createModel`
+Tạo đối tượng `LanguageModel` chuẩn Vercel AI SDK v4 gắn với mã định danh mô hình được chỉ định (`doGenerate` và `doStream` tự động khởi tạo `node:child_process`).
+
+**Tham số:**
+- `modelId?: string | null` — mã định danh mô hình CLI mục tiêu (tùy chọn; quay về `'default'` khi bỏ trống, `null`, rỗng hoặc chỉ chứa khoảng trắng).
+
+**Trả về:** `AiCliLanguageModel` — đối tượng `LanguageModel` phiên bản v4.
+
+```typescript
+import { Ai, AiProviders, aiProviderGeminiCli } from '@dxtmisha/ai'
+
+AiProviders.add('gemini-cli', aiProviderGeminiCli)
+
+const ai = new Ai({
+  provider: 'gemini-cli',
+  model: 'gemini-2.5-pro',
+  options: {
+    providerOptions: {
+      geminiCli: { cwd: process.cwd(), timeoutMs: 60000 }
+    }
+  }
+})
+
+const reply = await ai.generate('Tóm tắt cấu trúc kho mã.', false)
+```
+
+### Điểm mở rộng protected
+- `protected createParser(): AiGeminiCliParser` — Khởi tạo và trả về thực thể `AiGeminiCliParser` mới ở lần gọi `getParser()` đầu tiên.

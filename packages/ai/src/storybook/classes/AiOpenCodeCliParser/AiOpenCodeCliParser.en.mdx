@@ -1,0 +1,88 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiOpenCodeCliParser - OpenCode CLI Output Parser'/>
+
+# AiOpenCodeCliParser Class
+
+The `AiOpenCodeCliParser` class extends `AiCliParser` to parse NDJSON event streams emitted by OpenCode CLI (`opencode run --format json`) and OpenCode token usage metrics into standardized Vercel AI SDK v4 data structures.
+
+## Key Features
+
+- **Normalized NDJSON Stream Mapping** — `parseStreamLine()` converts `step_start` (with non-empty `sessionID`), `text` (`part.text`), `step_finish` (ignoring intermediate `'tool-calls'` steps), and `error` events into `AiCliStreamAction` records, returning `undefined` for plain-text lines.
+- **Unified NDJSON Generation Fallback** — `toGenerateResult()` aggregates recognized NDJSON events into `AiCliGenerateResult` while preserving plain text, JSON arrays, and non-OpenCode JSON objects when no OpenCode events are present.
+- **Token Usage Normalization** — `toUsage()` converts CLI `input`, `output`, `reasoning`, and `cache` (`read` / `write`) counters into `AiCliUsage` with combined `inputTokens.total` and `outputTokens.total`, `0` preservation, and non-finite filtering.
+- **Centralized Error Routing** — extracts nested error details (`error` string, `error.data.message`, `error.message`, or top-level `message`) and reports empty failed generations to `ErrorCenter` (`group: 'opencode-cli'`, `code: 'status'`).
+
+## Methods
+
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Builds a normalized `AiCliGenerateResult` object (inherited from `AiCliParser`).
+- `parseStreamEvent(rawLine: string): AiOpenCodeCliStreamEvent | undefined` — Parses a single NDJSON line when it contains an own string `type` field, returning `undefined` for plain text or non-event JSON.
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Maps a single trimmed NDJSON line into a normalized `AiCliStreamAction`, or `undefined` for plain text fallback.
+- `toEmptyUsage(): AiCliUsage` — Returns an empty normalized Vercel AI SDK v4 token usage object (inherited from `AiCliParser`).
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Parses raw NDJSON `stdout` into `AiCliGenerateResult`, falling back to plain text when no recognized OpenCode events are present.
+- `toUsage(tokens?: Readonly<AiOpenCodeCliTokens> | null): AiCliUsage` — Converts raw OpenCode CLI token counters into normalized Vercel AI SDK v4 `inputTokens` and `outputTokens` metrics.
+
+## Usage Example
+
+```typescript
+import { AiOpenCodeCliParser } from '@dxtmisha/ai'
+
+const parser = new AiOpenCodeCliParser()
+
+const stdout = [
+  JSON.stringify({ type: 'step_start', sessionID: 'ses_123' }),
+  JSON.stringify({
+    type: 'text',
+    sessionID: 'ses_123',
+    part: { type: 'text', text: 'Done.' }
+  }),
+  JSON.stringify({
+    type: 'step_finish',
+    sessionID: 'ses_123',
+    part: {
+      reason: 'stop',
+      tokens: { input: 200, output: 50, reasoning: 10, cache: { read: 100, write: 20 } }
+    }
+  })
+].join('\n')
+
+const result = parser.toGenerateResult(stdout, 'openai/gpt-4o-mini')
+
+const action = parser.parseStreamLine('{"type":"step_start","sessionID":"ses_123"}')
+// { type: 'metadata', id: 'ses_123' }
+```
+
+## Types
+
+### AiOpenCodeCliCacheUsage
+- `read?: number` — Cached input tokens read.
+- `write?: number` — Cached input tokens written.
+
+### AiOpenCodeCliTokens
+- `total?: number` — Total tokens count.
+- `input?: number` — Non-cached input tokens count.
+- `output?: number` — Output text tokens count.
+- `reasoning?: number` — Reasoning tokens count.
+- `cache?: AiOpenCodeCliCacheUsage` — Cache read/write token counts.
+
+### AiOpenCodeCliError
+- `name?: string` — Error class or name.
+- `message?: string` — Error message.
+- `data?: { message?: string }` — Nested error data payload with a detailed message.
+
+### AiOpenCodeCliPart
+- `id?: string` — Unique part identifier.
+- `sessionID?: string` — Session identifier.
+- `messageID?: string` — Message identifier.
+- `type?: string` — Part kind (`'text'`, `'step-start'`, `'step-finish'`, `'tool'`).
+- `text?: string` — Generated text content in `text` parts.
+- `reason?: string` — Step completion reason (`'stop'`, `'tool-calls'`, etc.).
+- `tokens?: AiOpenCodeCliTokens` — Token usage breakdown in `step-finish` parts.
+
+### AiOpenCodeCliStreamEvent
+- `type?: string` — Event type (`'step_start'`, `'text'`, `'tool_use'`, `'step_finish'`, `'error'`).
+- `timestamp?: number` — Unix timestamp in milliseconds.
+- `sessionID?: string` — Session identifier.
+- `part?: AiOpenCodeCliPart` — Event part payload.
+- `error?: AiOpenCodeCliError | string` — Error payload or message in `error` events.
+- `message?: string` — Top-level error message.

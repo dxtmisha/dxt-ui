@@ -56,64 +56,7 @@ export class AiCopilotCliParser extends AiCliParser {
       return undefined
     }
 
-    if (parsed.type === 'session.start' && isString(parsed.data?.sessionId) && parsed.data.sessionId.length > 0) {
-      return {
-        type: 'metadata',
-        id: parsed.data.sessionId
-      }
-    }
-
-    if (parsed.type === 'assistant.message_delta' && isString(parsed.data?.deltaContent)) {
-      return {
-        type: 'text-delta',
-        delta: parsed.data.deltaContent
-      }
-    }
-
-    if (parsed.type === 'assistant.message' && isString(parsed.data?.content) && parsed.data.content.length > 0) {
-      return {
-        type: 'text-delta',
-        delta: parsed.data.content
-      }
-    }
-
-    if (parsed.type === 'session.error') {
-      const detail = isString(parsed.data?.message) && parsed.data.message.trim().length > 0
-        ? `: ${parsed.data.message.trim()}`
-        : ''
-
-      return {
-        type: 'result',
-        finishStatus: 'error',
-        errorMessage: `${this.descriptor.displayName} returned error${detail}`,
-        errorDetails: parsed
-      }
-    }
-
-    if (parsed.type === 'session.task_complete' || parsed.type === 'session.shutdown' || parsed.type === 'result') {
-      const hasFailedExit = parsed.type === 'result'
-        && typeof parsed.exitCode === 'number'
-        && parsed.exitCode !== 0
-
-      if (hasFailedExit) {
-        return {
-          type: 'result',
-          finishStatus: 'error',
-          errorMessage: `${this.descriptor.displayName} exited with code ${parsed.exitCode}`,
-          errorDetails: parsed
-        }
-      }
-
-      return {
-        type: 'result',
-        finishStatus: 'stop',
-        usage: isObjectNotArray(parsed.usage)
-          ? this.toUsage(parsed.usage)
-          : undefined
-      }
-    }
-
-    return { type: 'ignore' }
+    return this.parseEventAction(parsed)
   }
 
   /**
@@ -154,29 +97,32 @@ export class AiCopilotCliParser extends AiCliParser {
       }
 
       const event = this.parseStreamEvent(trimmedLine)
-      const action = this.parseStreamLine(trimmedLine)
 
-      if (!event || !action) {
+      if (!event) {
         continue
       }
+
+      const action = this.parseEventAction(event)
 
       hasCopilotEvents = true
 
       if (action.type === 'metadata') {
         sessionId = action.id
       } else if (action.type === 'text-delta') {
-        if (event.type === 'assistant.message_delta') {
+        if (action.delta.length > 0) {
           deltaChunks.push(action.delta)
-        } else {
-          fullMessages.push(action.delta)
         }
       } else if (action.type === 'result') {
-        if (action.finishStatus !== undefined) {
+        if (action.finishStatus !== undefined && finishStatus !== 'error') {
           finishStatus = action.finishStatus
         }
 
         if (action.usage !== undefined) {
           usage = action.usage
+        }
+
+        if (isString(action.response) && action.response.length > 0) {
+          fullMessages.push(action.response)
         }
 
         if (action.errorMessage) {
@@ -212,15 +158,15 @@ export class AiCopilotCliParser extends AiCliParser {
    * @param usage raw CLI usage metrics / сырые метрики токенов CLI
    * @returns normalized usage object / нормализованный объект статистики токенов
    */
-  toUsage(usage?: AiCopilotCliUsage): AiCliUsage {
-    const noCache = this.toFiniteNumber(usage?.inputTokens ?? usage?.input_tokens)
+  toUsage(usage?: Readonly<AiCopilotCliUsage> | null): AiCliUsage {
+    const noCache = this.toFiniteNumber(usage?.inputTokens) ?? this.toFiniteNumber(usage?.input_tokens)
     const cacheRead = this.toFiniteNumber(usage?.cacheReadTokens)
     const cacheWrite = this.toFiniteNumber(usage?.cacheWriteTokens)
     const hasInputMetrics = noCache !== undefined || cacheRead !== undefined || cacheWrite !== undefined
     const inputTotal = hasInputMetrics
       ? (noCache ?? 0) + (cacheRead ?? 0) + (cacheWrite ?? 0)
       : undefined
-    const outputTotal = this.toFiniteNumber(usage?.outputTokens ?? usage?.output_tokens)
+    const outputTotal = this.toFiniteNumber(usage?.outputTokens) ?? this.toFiniteNumber(usage?.output_tokens)
 
     return toAiUsage({
       inputTotal,
@@ -230,5 +176,78 @@ export class AiCopilotCliParser extends AiCliParser {
       outputTotal,
       outputText: outputTotal
     })
+  }
+
+  /**
+   * Maps a parsed Copilot CLI NDJSON stream event into a normalized `AiCliStreamAction`.
+   *
+   * Преобразует распарсенное NDJSON-событие Copilot CLI в нормализованное действие `AiCliStreamAction`.
+   * @param parsed parsed Copilot CLI event object / распарсенный объект события Copilot CLI
+   * @returns normalized stream action / нормализованное потоковое действие
+   */
+  protected parseEventAction(parsed: AiCopilotCliStreamEvent): AiCliStreamAction {
+    const data = isObjectNotArray(parsed.data) ? parsed.data : undefined
+
+    if (parsed.type === 'session.start' && data && isString(data.sessionId) && data.sessionId.length > 0) {
+      return {
+        type: 'metadata',
+        id: data.sessionId
+      }
+    }
+
+    if (parsed.type === 'assistant.message_delta' && data && isString(data.deltaContent)) {
+      return {
+        type: 'text-delta',
+        delta: data.deltaContent
+      }
+    }
+
+    if (parsed.type === 'assistant.message' && data && isString(data.content) && data.content.length > 0) {
+      return {
+        type: 'result',
+        response: data.content
+      }
+    }
+
+    if (parsed.type === 'session.error') {
+      const trimmedMessage = data && isString(data.message)
+        ? data.message.trim()
+        : ''
+      const detail = trimmedMessage.length > 0
+        ? `: ${trimmedMessage}`
+        : ''
+
+      return {
+        type: 'result',
+        finishStatus: 'error',
+        errorMessage: `${this.descriptor.displayName} returned error${detail}`,
+        errorDetails: parsed
+      }
+    }
+
+    if (parsed.type === 'session.task_complete' || parsed.type === 'session.shutdown' || parsed.type === 'result') {
+      const exitCode = parsed.type === 'result'
+        ? this.toFiniteNumber(parsed.exitCode)
+        : undefined
+
+      if (exitCode !== undefined && exitCode !== 0) {
+        return {
+          type: 'result',
+          finishStatus: 'error',
+          errorMessage: `${this.descriptor.displayName} exited with code ${exitCode}`,
+          errorDetails: parsed
+        }
+      }
+
+      return {
+        type: 'result',
+        finishStatus: 'stop',
+        usage: isObjectNotArray(parsed.usage)
+          ? this.toUsage(parsed.usage)
+          : undefined
+      }
+    }
+
+    return { type: 'ignore' }
   }
 }

@@ -1,0 +1,116 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/1. Providers & Setup'/>
+
+# Providers & Setup
+
+`@dxtmisha/ai` does not bundle or register provider SDKs automatically. Before creating `Ai` or `AiChat` instances, register only the providers your application uses in `AiProviders`.
+
+## Registering Providers
+
+Call `AiProviders.add(name, wrapper)` once at application startup (or per module):
+
+```typescript
+import {
+  AiProviders,
+  aiProviderOpenAi,
+  aiProviderClaude,
+  aiProviderGoogle,
+  aiProviderDeepSeek
+} from '@dxtmisha/ai'
+
+AiProviders.add('openai', aiProviderOpenAi)
+AiProviders.add('claude', aiProviderClaude)
+AiProviders.add('gemini', aiProviderGoogle)
+AiProviders.add('deepseek', aiProviderDeepSeek)
+```
+
+You can register multiple providers simultaneously with `AiProviders.addList()`:
+
+```typescript
+import { AiProviders, aiProviderOpenAi, aiProviderClaude } from '@dxtmisha/ai'
+
+AiProviders.addList({
+  openai: aiProviderOpenAi,
+  claude: aiProviderClaude
+})
+```
+
+## Available Cloud API Providers
+
+| Function | Peer Dependency | Default Base URL | Fallback Env Variable |
+| :--- | :--- | :--- | :--- |
+| `aiProviderOpenAi` | `@ai-sdk/openai` | OpenAI default | `OPENAI_API_KEY` |
+| `aiProviderClaude` | `@ai-sdk/anthropic` | Anthropic default | `ANTHROPIC_API_KEY` |
+| `aiProviderGoogle` | `@ai-sdk/google` | Google default | `GOOGLE_GENERATIVE_AI_API_KEY` |
+| `aiProviderXai` | `@ai-sdk/xai` | xAI default | `XAI_API_KEY` |
+| `aiProviderDeepSeek` | `@ai-sdk/openai` | `https://api.deepseek.com` | `DEEPSEEK_API_KEY` |
+| `aiProviderGroq` | `@ai-sdk/openai` | `https://api.groq.com/openai/v1` | `GROQ_API_KEY` |
+| `aiProviderOpenRouter` | `@ai-sdk/openai` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
+| `aiProviderQwen` | `@ai-sdk/openai` | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` | `DASHSCOPE_API_KEY` / `QWEN_API_KEY` |
+| `aiProviderZai` | `@ai-sdk/openai` | `https://api.z.ai/api/paas/v4` | `ZAI_API_KEY` / `ZHIPU_API_KEY` |
+
+> OpenAI-compatible wrappers (`DeepSeek`, `Groq`, `OpenRouter`, `Qwen`, `Z.ai`) strictly isolate their API key lookup and **never** fall back to `OPENAI_API_KEY`.
+
+## Available Local CLI & Agent Providers (Node.js)
+
+These providers spawn local CLI tools or wrap `@anthropic-ai/claude-agent-sdk` as Vercel AI SDK v4 `LanguageModel` instances:
+
+| Function | Executable / SDK | `providerOptions` Key |
+| :--- | :--- | :--- |
+| `aiProviderAntigravity` | `agy` | `antigravity` |
+| `aiProviderClaudeCli` | `claude` | `claudeCli` |
+| `aiProviderClaudeAgent` | `@anthropic-ai/claude-agent-sdk` | `claudeAgent` |
+| `aiProviderCodexCli` | `codex` | `codexCli` |
+| `aiProviderCopilotCli` | `copilot` | `copilotCli` |
+| `aiProviderCursorCli` | `agent` | `cursorCli` |
+| `aiProviderGeminiCli` | `gemini` | `geminiCli` |
+| `aiProviderOpenCodeCli` | `opencode` | `openCodeCli` |
+| `aiProviderQwenCli` | `qwen` | `qwenCli` |
+
+Example with a CLI provider:
+
+```typescript
+import { Ai, AiProviders, aiProviderClaudeCli } from '@dxtmisha/ai'
+
+AiProviders.add('claude-cli', aiProviderClaudeCli)
+
+const ai = new Ai({
+  provider: 'claude-cli',
+  model: 'claude-sonnet-4-5',
+  options: {
+    providerOptions: {
+      claudeCli: {
+        cwd: process.cwd(),
+        timeoutMs: 60000
+      }
+    }
+  }
+})
+```
+
+## Browser-Safe Endpoint Proxy
+
+For browser applications, use `aiProviderEndpoint` so requests go to your own server route (`/api/chat`) instead of calling LLM vendors directly:
+
+```typescript
+import { AiProviders, aiProviderEndpoint } from '@dxtmisha/ai'
+
+AiProviders.add('endpoint', aiProviderEndpoint)
+```
+
+## Initializing from `design.config.json` (Node.js)
+
+In Node.js scripts and build tools that use `@dxtmisha/config`, import `createAiByConfig` from the dedicated `@dxtmisha/ai/config` entry point:
+
+```typescript
+import { AiProviders, aiProviderClaudeCli } from '@dxtmisha/ai'
+import { createAiByConfig } from '@dxtmisha/ai/config'
+
+AiProviders.add('claude-cli', aiProviderClaudeCli)
+
+const ai = createAiByConfig()
+const reply = await ai.generate('Summarize this file.', false)
+```
+
+> `createAiByConfig()` is intentionally excluded from the main `@dxtmisha/ai` entry so `@dxtmisha/config` (`node:fs`) is never pulled into browser builds, and it does not register providers in `AiProviders` automatically.

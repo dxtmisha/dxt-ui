@@ -1,0 +1,88 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiOpenCodeCliParser - Парсер вывода OpenCode CLI'/>
+
+# Класс AiOpenCodeCliParser
+
+Класс `AiOpenCodeCliParser` наследует `AiCliParser` и преобразует потоковые события NDJSON, возвращаемые OpenCode CLI (`opencode run --format json`), а также метрики токенов OpenCode в стандартизированные структуры Vercel AI SDK v4.
+
+## Ключевые особенности
+
+- **Нормализация потока NDJSON** — `parseStreamLine()` преобразует события `step_start` (с непустым `sessionID`), `text` (`part.text`), `step_finish` (игнорируя промежуточные шаги `'tool-calls'`) и `error` в действия `AiCliStreamAction`, возвращая `undefined` для обычного текста.
+- **Единый откат при непотоковой генерации** — `toGenerateResult()` агрегирует распознанные события NDJSON в `AiCliGenerateResult`, сохраняя обычный текст, JSON-массивы и сторонние JSON-объекты при отсутствии событий OpenCode.
+- **Нормализация статистики токенов** — `toUsage()` переводит счётчики `input`, `output`, `reasoning` и `cache` (`read` / `write`) в формат `AiCliUsage` с суммарными `inputTokens.total` и `outputTokens.total`, сохранением `0` и фильтрацией неконечных чисел.
+- **Централизованная маршрутизация ошибок** — извлекает детали ошибки из `error` (строка), `error.data.message`, `error.message` или верхнеуровневого `message` и регистрирует пустые сбойные ответы в `ErrorCenter` (`group: 'opencode-cli'`, `code: 'status'`).
+
+## Методы
+
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Формирует нормализованный объект `AiCliGenerateResult` (наследуется от `AiCliParser`).
+- `parseStreamEvent(rawLine: string): AiOpenCodeCliStreamEvent | undefined` — Парсит строку NDJSON при наличии собственного строкового поля `type`, возвращая `undefined` для обычного текста или прочего JSON.
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Преобразует очищенную строку NDJSON в нормализованное действие `AiCliStreamAction` либо `undefined` для обычного текста.
+- `toEmptyUsage(): AiCliUsage` — Возвращает пустой нормализованный объект статистики токенов Vercel AI SDK v4 (наследуется от `AiCliParser`).
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Парсит сырой NDJSON `stdout` в `AiCliGenerateResult`, откатываясь к обычному тексту при отсутствии распознанных событий OpenCode.
+- `toUsage(tokens?: Readonly<AiOpenCodeCliTokens> | null): AiCliUsage` — Преобразует сырые счётчики токенов OpenCode CLI в нормализованный объект `AiCliUsage`.
+
+## Пример использования
+
+```typescript
+import { AiOpenCodeCliParser } from '@dxtmisha/ai'
+
+const parser = new AiOpenCodeCliParser()
+
+const stdout = [
+  JSON.stringify({ type: 'step_start', sessionID: 'ses_123' }),
+  JSON.stringify({
+    type: 'text',
+    sessionID: 'ses_123',
+    part: { type: 'text', text: 'Готово.' }
+  }),
+  JSON.stringify({
+    type: 'step_finish',
+    sessionID: 'ses_123',
+    part: {
+      reason: 'stop',
+      tokens: { input: 200, output: 50, reasoning: 10, cache: { read: 100, write: 20 } }
+    }
+  })
+].join('\n')
+
+const result = parser.toGenerateResult(stdout, 'openai/gpt-4o-mini')
+
+const action = parser.parseStreamLine('{"type":"step_start","sessionID":"ses_123"}')
+// { type: 'metadata', id: 'ses_123' }
+```
+
+## Типы
+
+### AiOpenCodeCliCacheUsage
+- `read?: number` — прочитанные кэшированные входные токены.
+- `write?: number` — записанные кэшированные входные токены.
+
+### AiOpenCodeCliTokens
+- `total?: number` — общее количество токенов.
+- `input?: number` — количество некэшированных входных токенов.
+- `output?: number` — количество выходных текстовых токенов.
+- `reasoning?: number` — количество токенов рассуждений.
+- `cache?: AiOpenCodeCliCacheUsage` — счётчики чтения и записи кэша.
+
+### AiOpenCodeCliError
+- `name?: string` — имя или класс ошибки.
+- `message?: string` — сообщение об ошибке.
+- `data?: { message?: string }` — вложенные данные ошибки с детальным сообщением.
+
+### AiOpenCodeCliPart
+- `id?: string` — уникальный идентификатор части.
+- `sessionID?: string` — идентификатор сессии.
+- `messageID?: string` — идентификатор сообщения.
+- `type?: string` — тип части (`'text'`, `'step-start'`, `'step-finish'`, `'tool'`).
+- `text?: string` — сгенерированный текст в частях `text`.
+- `reason?: string` — причина завершения шага (`'stop'`, `'tool-calls'` и др.).
+- `tokens?: AiOpenCodeCliTokens` — разбивка токенов в частях `step-finish`.
+
+### AiOpenCodeCliStreamEvent
+- `type?: string` — тип события (`'step_start'`, `'text'`, `'tool_use'`, `'step_finish'`, `'error'`).
+- `timestamp?: number` — временная метка Unix в миллисекундах.
+- `sessionID?: string` — идентификатор сессии.
+- `part?: AiOpenCodeCliPart` — данные части события.
+- `error?: AiOpenCodeCliError | string` — объект или строка ошибки в событиях `error`.
+- `message?: string` — сообщение об ошибке верхнего уровня.

@@ -1,0 +1,59 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/aiProviderOpenCodeCli - Factory nhà cung cấp OpenCode CLI'/>
+
+# `aiProviderOpenCodeCli`
+
+Hàm bọc khởi tạo lười cho nhà cung cấp **OpenCode CLI (`opencode`)**. Khởi tạo `AiOpenCodeCLI` với `options?.options?.providerOptions` và trả về factory nhà cung cấp **Vercel AI SDK v4** (`AiProviderFactory`).
+
+## Cách thức hoạt động
+
+- Khởi tạo đối tượng `new AiOpenCodeCLI(options?.options?.providerOptions)`.
+- Gọi `.createFactory()` để kiểm tra lười tính sẵn sàng của `node:child_process` và trả về `AiProviderFactory` có thể gọi trực tiếp, hoạt động dựa trên tiến trình `opencode run --format json` cục bộ.
+- Tương thích liền mạch với `AiProviders.add('opencode-cli', aiProviderOpenCodeCli)` và client `Ai` / `AiChat`, hoặc dùng trực tiếp với các hàm của Vercel AI SDK (`generateText`, `streamText`) mà không cần cài thêm gói SDK ngoài hay khóa API.
+
+**Tham số:**
+- `options?: AiConfigOptions` — Tùy chọn cấu hình client:
+  - `options?: AiCallOptions` — Tùy chọn sinh nội dung và nhà cung cấp bổ sung:
+    - `providerOptions?: AiCallOptions['providerOptions']` — Các tùy chọn riêng của nhà cung cấp truyền vào `AiOpenCodeCLI` dưới khóa `openCodeCli`:
+      - `command?: string` — Tên hoặc đường dẫn tới tệp thực thi CLI (mặc định `'opencode'`).
+      - `cwd?: string` — Thư mục làm việc khi khởi chạy tiến trình CLI.
+      - `args?: string[]` — Các tham số CLI bổ sung được thêm trước `-- <prompt>`.
+      - `env?: Record<string, string>` — Các biến môi trường bổ sung được gộp với `process.env`.
+      - `timeoutMs?: number` — Thời gian chờ tối đa thực thi tiến trình tính bằng mili-giây (số hữu hạn dương).
+
+**Trả về:** `Promise<AiProviderFactory>` — Promise trả về factory nhà cung cấp OpenCode CLI đã khởi tạo.
+
+## Ví dụ
+
+```typescript
+import { Ai, AiProviders, aiProviderOpenCodeCli } from '@dxtmisha/ai'
+
+// Sử dụng trực tiếp với Vercel AI SDK
+const factory = await aiProviderOpenCodeCli({
+  options: {
+    providerOptions: {
+      openCodeCli: {
+        cwd: '/path/to/workspace',
+        args: ['--agent', 'plan'],
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const model = factory('anthropic/claude-sonnet-4-5')
+
+// Đăng ký với AiProviders và sử dụng cùng client Ai
+AiProviders.add('opencode-cli', aiProviderOpenCodeCli)
+
+const ai = new Ai({
+  provider: 'opencode-cli',
+  model: 'anthropic/claude-sonnet-4-5',
+  options: {
+    providerOptions: {
+      openCodeCli: { cwd: process.cwd() }
+    }
+  }
+})
+```

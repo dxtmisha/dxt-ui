@@ -1,0 +1,74 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiCopilotCliParser - GitHub Copilot CLI Output Parser'/>
+
+# AiCopilotCliParser Class
+
+The `AiCopilotCliParser` class extends `AiCliParser` to parse NDJSON event streams emitted by GitHub Copilot CLI (`copilot -p ... --output-format json`) and Copilot token usage metrics into standardized Vercel AI SDK v4 data structures.
+
+## Key Features
+
+- **Deduplicated NDJSON Stream Mapping** — `parseStreamLine()` maps `session.start` (with non-empty `sessionId`), incremental `assistant.message_delta` chunks (`text-delta`), final `assistant.message` fallback responses (`result.response`), `session.error`, `session.task_complete`, `session.shutdown`, and `result` events into `AiCliStreamAction` records, returning `undefined` for plain-text lines.
+- **Single-Pass Generation Aggregation** — `toGenerateResult()` parses each NDJSON line once via `parseStreamEvent()` + `parseEventAction()`, prioritizes non-empty `assistant.message_delta` chunks, falls back to `assistant.message` blocks when no non-empty deltas were emitted, and preserves plain text when no Copilot events are present.
+- **Token Usage Normalization** — `toUsage()` converts both camelCase (`inputTokens`, `outputTokens`, `cacheReadTokens`, `cacheWriteTokens`) and snake_case (`input_tokens`, `output_tokens`) counters into `AiCliUsage`, preserving `0` and filtering non-finite values.
+- **Centralized Error Routing** — maps `session.error` and non-zero `result.exitCode` events to terminal error details, preserves `'error'` finish status across subsequent shutdown events, and reports empty failed generations to `ErrorCenter` (`group: 'copilot-cli'`, `code: 'status'`).
+
+## Methods
+
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Builds a normalized `AiCliGenerateResult` object (inherited from `AiCliParser`).
+- `parseStreamEvent(rawLine: string): AiCopilotCliStreamEvent | undefined` — Parses a single NDJSON line when it contains an own string `type` field, returning `undefined` for plain text or non-event JSON.
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Maps a single trimmed NDJSON line into a normalized `AiCliStreamAction`, or `undefined` for plain text fallback.
+- `toEmptyUsage(): AiCliUsage` — Returns an empty normalized Vercel AI SDK v4 token usage object (inherited from `AiCliParser`).
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Parses raw NDJSON `stdout` into `AiCliGenerateResult`, falling back to plain text when no recognized Copilot events are present.
+- `toUsage(usage?: Readonly<AiCopilotCliUsage> | null): AiCliUsage` — Converts raw Copilot CLI token counters into normalized Vercel AI SDK v4 `inputTokens` and `outputTokens` metrics.
+
+## Usage Example
+
+```typescript
+import { AiCopilotCliParser } from '@dxtmisha/ai'
+
+const parser = new AiCopilotCliParser()
+
+const stdout = [
+  JSON.stringify({ type: 'session.start', data: { sessionId: 'copilot-sess-1' } }),
+  JSON.stringify({ type: 'assistant.message_delta', data: { deltaContent: 'Hello ' } }),
+  JSON.stringify({ type: 'assistant.message_delta', data: { deltaContent: 'Copilot' } }),
+  JSON.stringify({ type: 'assistant.message', data: { content: 'Hello Copilot' } }),
+  JSON.stringify({
+    type: 'result',
+    exitCode: 0,
+    usage: { inputTokens: 120, cacheReadTokens: 40, outputTokens: 35 }
+  })
+].join('\n')
+
+const result = parser.toGenerateResult(stdout, 'gpt-5')
+
+const action = parser.parseStreamLine('{"type":"assistant.message","data":{"content":"Hello Copilot"}}')
+// { type: 'result', response: 'Hello Copilot' }
+```
+
+## Types
+
+### AiCopilotCliUsage
+- `inputTokens?: number` — Input tokens count (`inputTokens` variant).
+- `outputTokens?: number` — Output tokens count (`outputTokens` variant).
+- `cacheReadTokens?: number` — Cached read tokens count.
+- `cacheWriteTokens?: number` — Cached write tokens count.
+- `input_tokens?: number` — Input tokens count (`input_tokens` variant).
+- `output_tokens?: number` — Output tokens count (`output_tokens` variant).
+
+### AiCopilotCliEventData
+- `sessionId?: string` — Session identifier in `session.start` events.
+- `selectedModel?: string` — Selected model identifier.
+- `content?: string` — Complete assistant message text in `assistant.message` events.
+- `deltaContent?: string` — Incremental delta text in `assistant.message_delta` events.
+- `message?: string` — Error message in `session.error` events.
+- `summary?: string` — Summary text in `session.task_complete` events.
+
+### AiCopilotCliStreamEvent
+- `id?: string` — Unique event identifier.
+- `type?: string` — Event type (`'session.start'`, `'assistant.message'`, `'assistant.message_delta'`, `'session.task_complete'`, `'session.shutdown'`, `'session.error'`, `'result'`).
+- `timestamp?: string` — ISO-8601 timestamp.
+- `data?: AiCopilotCliEventData` — Event-specific payload.
+- `exitCode?: number` — Process exit code in `result` events.
+- `usage?: AiCopilotCliUsage` — Token usage metrics in `result`, `session.task_complete`, or `session.shutdown` events.

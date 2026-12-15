@@ -1,0 +1,114 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/3. Чат и диалоги (AiChat)'/>
+
+# Чат и диалоги (`AiChat`)
+
+Используйте `AiChat` для многошаговых диалогов с сохранением контекста. Класс автоматически добавляет сообщения пользователя и ассистента в историю, поддерживает потоковую генерацию, управляет политиками конкурентности и корректно очищает отменённые или завершившиеся ошибкой ходы.
+
+## Базовый диалог
+
+```typescript
+import { AiChat, AiProviders, aiProviderClaude } from '@dxtmisha/ai'
+
+AiProviders.add('claude', aiProviderClaude)
+
+const chat = new AiChat({
+  provider: 'claude',
+  key: process.env.ANTHROPIC_API_KEY,
+  model: 'claude-sonnet-4-5',
+  system: 'Ты полезный ассистент разработчика.',
+  maxMessages: 40,
+  concurrency: 'queue',
+  logger: false
+})
+
+const first = await chat.send('Привет! Меня зовут Алекс.')
+const second = await chat.send('Как меня зовут?') // Помнит «Алекс»
+```
+
+## Потоковые ответы в чате (`sendStream` и `sendFullStream`)
+
+```typescript
+for await (const chunk of chat.sendStream('Напиши короткий debounce на TypeScript.')) {
+  process.stdout.write(chunk)
+}
+```
+
+Для типизированных событий потока (`reasoning`, `tool-call`, `finish`, `error`):
+
+```typescript
+for await (const event of chat.sendFullStream('Добавь поддержку AbortSignal.')) {
+  if (event.type === 'text') {
+    process.stdout.write(event.text)
+  } else if (event.type === 'tool-call') {
+    console.log('Вызван инструмент:', event.toolName)
+  } else if (event.type === 'finish') {
+    console.log('\nТокены хода:', event.result.usage)
+  }
+}
+```
+
+## Политики конкурентности (`concurrency`)
+
+Определяют поведение при запуске нового хода, пока предыдущий ещё выполняется:
+
+| Политика | Поведение |
+| :--- | :--- |
+| `'reject'` *(по умолчанию)* | Немедленно отклоняет перекрывающийся ход (`status: 'error'`). |
+| `'queue'` | Выстраивает ходы в очередь FIFO; каждый следующий ждёт завершения предыдущего. |
+| `'abort-previous'` | Отменяет текущий активный ход и сразу запускает новый. |
+| `'allow'` | Разрешает параллельное выполнение (каждый поток изолированно фиксирует свой итог). |
+
+## Отмена активного и ожидающих ходов (`abort`)
+
+Вызов `chat.abort()` отменяет текущий выполняемый запрос и все ходы, ожидающие в очереди `'queue'`:
+
+```typescript
+const pending = chat.sendResult('Сгенерируй подробный отчёт...')
+
+// Пользователь нажал «Остановить»
+chat.abort()
+
+const result = await pending
+// result.status === 'aborted'
+```
+
+## Управление и сохранение истории
+
+```typescript
+// Получить текущую историю сообщений (ModelMessage[])
+const history = chat.getMessages().getList()
+
+// Сохранить в БД или localStorage
+const serialized = JSON.stringify(history)
+
+// Восстановить в новой сессии
+const restoredChat = new AiChat({
+  provider: 'claude',
+  model: 'claude-sonnet-4-5',
+  history: JSON.parse(serialized),
+  logger: false
+})
+
+// Очистить только историю сообщений (системный промпт и инструменты сохраняются)
+restoredChat.clearHistory()
+
+// Полный сброс (история, вложения, промпт и контекст)
+restoredChat.reset()
+```
+
+## Вложения на один ход
+
+Изображения и файлы, добавленные через `getImages()` / `getFiles()` перед `send()` или `sendStream()`, прикрепляются к текущему ходу и автоматически очищаются после отправки, чтобы не дублироваться в следующих сообщениях:
+
+```typescript
+chat.getImages().add({
+  mime: 'image/png',
+  url: 'https://example.com/error-dialog.png'
+})
+
+const diagnosis = await chat.send('Почему диалог смещён?')
+// Следующий ход отправит только текст; изображение уже сохранено в истории
+const followUp = await chat.send('Дай CSS-исправление.')
+```

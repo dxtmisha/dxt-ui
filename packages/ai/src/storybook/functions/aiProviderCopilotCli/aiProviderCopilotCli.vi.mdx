@@ -1,0 +1,64 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/aiProviderCopilotCli - Factory nhà cung cấp GitHub Copilot CLI'/>
+
+# `aiProviderCopilotCli`
+
+Hàm bọc khởi tạo lười cho nhà cung cấp **GitHub Copilot CLI (`copilot`)**. Khởi tạo `AiCopilotCLI` với `options?.options?.providerOptions` và trả về factory nhà cung cấp **Vercel AI SDK v4** (`AiProviderFactory`).
+
+## Cách thức hoạt động
+
+- Khởi tạo đối tượng `new AiCopilotCLI(options?.options?.providerOptions)`.
+- Gọi `.createFactory()` để kiểm tra lười khả năng truy cập `node:child_process` (`spawn`) và trả về `AiProviderFactory` có thể gọi trực tiếp, hoạt động dựa trên tiến trình `copilot` CLI cục bộ (luồng sự kiện JSONL `--output-format json` cho cả gọi thông thường và phát luồng).
+- Đăng ký trực tiếp với `AiProviders` (ví dụ: `AiProviders.add('copilot-cli', aiProviderCopilotCli)`) để dùng với `Ai` / `AiChat` hoặc gọi độc lập cùng `generateText()` / `streamText()` mà không cần cài thêm gói SDK ngoài hay khóa API.
+
+**Tham số:**
+- `options?: AiConfigOptions` — Tùy chọn cấu hình client:
+  - `options?: AiCallOptions` — Tùy chọn sinh nội dung bổ sung:
+    - `providerOptions?: AiCallOptions['providerOptions']` — Tùy chọn riêng của nhà cung cấp chứa đối tượng cấu hình `copilotCli`:
+      - `command?: string` — Tên lệnh hoặc đường dẫn tệp thực thi CLI (mặc định `'copilot'`).
+      - `cwd?: string` — Thư mục làm việc khi khởi chạy tiến trình CLI.
+      - `args?: string[]` — Các tham số dòng lệnh bổ sung truyền vào `copilot`.
+      - `env?: Record<string, string>` — Biến môi trường tùy chỉnh được gộp với `process.env`.
+      - `timeoutMs?: number` — Thời gian chờ thực thi tính bằng mili-giây (số hữu hạn dương).
+
+**Trả về:** `Promise<AiProviderFactory>` — Promise trả về factory nhà cung cấp GitHub Copilot CLI đã khởi tạo.
+
+## Ví dụ
+
+```typescript
+import { Ai, AiProviders, aiProviderCopilotCli } from '@dxtmisha/ai'
+
+// Khởi tạo trực tiếp factory nhà cung cấp
+const factory = await aiProviderCopilotCli({
+  options: {
+    providerOptions: {
+      copilotCli: {
+        cwd: '/path/to/workspace',
+        args: ['--allow-all-tools'],
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const model = factory('gpt-5')
+
+// Đăng ký với AiProviders và sử dụng cùng client Ai
+AiProviders.add('copilot-cli', aiProviderCopilotCli)
+
+const ai = new Ai({
+  provider: 'copilot-cli',
+  model: 'gpt-5',
+  options: {
+    providerOptions: {
+      copilotCli: {
+        cwd: process.cwd(),
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const reply = await ai.generate('Tóm tắt kiến trúc kho mã.', false)
+```

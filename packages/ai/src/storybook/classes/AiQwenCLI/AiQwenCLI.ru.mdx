@@ -1,0 +1,76 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiQwenCLI - Оркестратор провайдера Qwen Code CLI'/>
+
+# Класс AiQwenCLI
+
+Класс `AiQwenCLI` наследует `AiCli<AiQwenCliConfig, AiQwenCliParser>` и интегрирует Qwen Code CLI (`qwen`) как нативную модель `LanguageModel` стандарта Vercel AI SDK v4. Он лениво объединяет `AiQwenCliConfig`, `AiQwenCliParser`, `AiCliPrompt`, `AiCliProcess`, `AiCliGenerate` и `AiCliStream`.
+
+## Ключевые особенности
+
+- **Ленивая композиция подменеджеров** — наследует ленивую архитектуру `AiCli`, создавая сериализатор prompt, менеджер процессов, парсер, непотоковый и потоковый исполнители только при первом обращении.
+- **Совместимость с Vercel AI SDK v4** — создаёт объекты `AiCliLanguageModel` (`specificationVersion: 'v4'`) и фабрики `AiProviderFactory` для работы с `Ai`, `AiProviders`, `generateText()` и `streamText()`.
+- **Потоковый NDJSON-вывод и разбор массивов событий** — использует `AiQwenCliConfig` (`--output-format stream-json --include-partial-messages`) и `AiQwenCliParser` для разбора вложенных `stream_event` текстовых дельт, извлечения конверта `result` из одиночного JSON-объекта или массива событий и подсчёта метрик кэширования токенов.
+- **Прямая передача HTTP(S) ссылок** — задаёт `supportedUrls` (`/^https?:\/\//i`), благодаря чему URL-вложения файлов и изображений передаются напрямую в prompt CLI без предварительного скачивания по сети внутри SDK.
+- **Поддержка модели CLI по умолчанию** — при вызове без `modelId` (или с `null`, пустой либо пробельной строкой) автоматически использует модель `qwen`, настроенную по умолчанию (`modelId: 'default'`).
+
+## Конструктор
+
+```typescript
+new AiQwenCLI(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Параметры:**
+- `providerOptions?: AiCallOptions['providerOptions']` — опциональные параметры провайдера с секцией `qwenCli` (`command`, `cwd`, `args`, `env`, `timeoutMs`).
+
+## Методы
+
+### Доступ к менеджерам
+- `getConfig(): AiQwenCliConfig` — Возвращает менеджер конфигурации `AiQwenCliConfig`.
+- `getGenerator(): AiCliGenerate` — Лениво инициализирует и возвращает непотоковый исполнитель `AiCliGenerate`.
+- `getParser(): AiQwenCliParser` — Лениво инициализирует и возвращает парсер вывода `AiQwenCliParser`.
+- `getProcessManager(): AiCliProcess` — Лениво инициализирует и возвращает менеджер процессов `AiCliProcess`.
+- `getPrompt(): AiCliPrompt` — Лениво инициализирует и возвращает сериализатор `AiCliPrompt`.
+- `getStreamer(): AiCliStream` — Лениво инициализирует и возвращает потоковый исполнитель `AiCliStream`.
+
+### Создание провайдера и модели
+
+#### `createFactory`
+Проверяет доступность `node:child_process` и возвращает вызываемую фабрику `AiProviderFactory` (`(modelId: string) => AiCliLanguageModel`).
+
+**Возвращает:** `Promise<AiProviderFactory>` — функция-фабрика провайдера для `AiProviders`.
+
+```typescript
+const cli = new AiQwenCLI({ qwenCli: { cwd: '/workspace/app' } })
+const factory = await cli.createFactory()
+const model = factory('qwen3-coder-plus')
+```
+
+#### `createModel`
+Создаёт объект `LanguageModel` стандарта Vercel AI SDK v4 для указанного идентификатора модели (`doGenerate` и `doStream` автоматически инициализируют `node:child_process`).
+
+**Параметры:**
+- `modelId?: string | null` — опциональный идентификатор модели CLI (при отсутствии, `null`, пустой или пробельной строке используется `'default'`).
+
+**Возвращает:** `AiCliLanguageModel` — экземпляр `LanguageModel` версии v4.
+
+```typescript
+import { Ai, AiProviders, aiProviderQwenCli } from '@dxtmisha/ai'
+
+AiProviders.add('qwen-cli', aiProviderQwenCli)
+
+const ai = new Ai({
+  provider: 'qwen-cli',
+  model: 'qwen3-coder-plus',
+  options: {
+    providerOptions: {
+      qwenCli: { cwd: process.cwd(), timeoutMs: 60000 }
+    }
+  }
+})
+
+const reply = await ai.generate('Опиши структуру репозитория.', false)
+```
+
+### Защищённый хук расширения
+- `protected createParser(): AiQwenCliParser` — Создаёт и возвращает новый экземпляр `AiQwenCliParser` при первом вызове `getParser()`.

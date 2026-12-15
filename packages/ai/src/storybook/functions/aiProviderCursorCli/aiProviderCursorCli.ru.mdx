@@ -1,0 +1,64 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Functions/aiProviderCursorCli - Фабрика провайдера Cursor Agent CLI'/>
+
+# `aiProviderCursorCli`
+
+Ленивая функция-обёртка провайдера **Cursor Agent CLI (`agent`)**. Инициализирует `AiCursorCLI` с параметрами `options?.options?.providerOptions` и возвращает его фабрику провайдера **Vercel AI SDK v4** (`AiProviderFactory`).
+
+## Как это работает
+
+- Создаёт экземпляр `new AiCursorCLI(options?.options?.providerOptions)`.
+- Вызывает `.createFactory()`, лениво проверяя доступность `node:child_process` (`spawn`) и возвращая вызываемую фабрику `AiProviderFactory`, работающую поверх локального процесса `agent` CLI (`--output-format json` для непотоковых вызовов и `--output-format stream-json --stream-partial-output` для потокового NDJSON-вывода).
+- Регистрируется в `AiProviders` (например, `AiProviders.add('cursor-cli', aiProviderCursorCli)`) для работы с `Ai` / `AiChat` или вызывается напрямую с `generateText()` / `streamText()` без установки дополнительных SDK-пакетов и без API-ключа.
+
+**Параметры:**
+- `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:
+  - `options?: AiCallOptions` — Дополнительные параметры генерации:
+    - `providerOptions?: AiCallOptions['providerOptions']` — Опции конкретного провайдера, содержащие секцию конфигурации `cursorCli`:
+      - `command?: string` — Имя или путь к исполняемому файлу CLI (по умолчанию `'agent'`).
+      - `cwd?: string` — Рабочая директория для запуска процесса CLI.
+      - `args?: string[]` — Дополнительные аргументы CLI, передаваемые в `agent`.
+      - `env?: Record<string, string>` — Пользовательские переменные окружения, объединяемые с `process.env`.
+      - `timeoutMs?: number` — Таймаут выполнения в миллисекундах (положительное конечное число).
+
+**Возвращает:** `Promise<AiProviderFactory>` — Промис с инициализированной фабрикой провайдера Cursor Agent CLI.
+
+## Примеры
+
+```typescript
+import { Ai, AiProviders, aiProviderCursorCli } from '@dxtmisha/ai'
+
+// Прямая инициализация фабрики провайдера
+const factory = await aiProviderCursorCli({
+  options: {
+    providerOptions: {
+      cursorCli: {
+        cwd: '/path/to/workspace',
+        args: ['--mode', 'ask'],
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const model = factory('gpt-5')
+
+// Регистрация в AiProviders и использование с клиентом Ai
+AiProviders.add('cursor-cli', aiProviderCursorCli)
+
+const ai = new Ai({
+  provider: 'cursor-cli',
+  model: 'gpt-5',
+  options: {
+    providerOptions: {
+      cursorCli: {
+        cwd: process.cwd(),
+        timeoutMs: 60_000
+      }
+    }
+  }
+})
+
+const reply = await ai.generate('Опиши архитектуру репозитория.', false)
+```

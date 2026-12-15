@@ -1,0 +1,76 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/ai/Classes/AiGeminiCLI - Оркестратор провайдера Google Gemini CLI'/>
+
+# Класс AiGeminiCLI
+
+Класс `AiGeminiCLI` наследует `AiCli<AiGeminiCliConfig, AiGeminiCliParser>` и интегрирует Google Gemini CLI (`gemini`) как нативную модель `LanguageModel` стандарта Vercel AI SDK v4. Он лениво объединяет `AiGeminiCliConfig`, `AiGeminiCliParser`, `AiCliPrompt`, `AiCliProcess`, `AiCliGenerate` и `AiCliStream`.
+
+## Ключевые особенности
+
+- **Ленивая композиция подменеджеров** — наследует ленивую архитектуру `AiCli`, создавая сериализатор prompt, менеджер процессов, парсер, непотоковый и потоковый исполнители только при первом обращении.
+- **Совместимость с Vercel AI SDK v4** — создаёт объекты `AiCliLanguageModel` (`specificationVersion: 'v4'`) и фабрики `AiProviderFactory` для работы с `Ai`, `AiProviders`, `generateText()` и `streamText()`.
+- **Потоковый NDJSON-вывод и многоформатные метрики токенов** — использует `AiGeminiCliConfig` (`--output-format json` / `--output-format stream-json`) и `AiGeminiCliParser` для разбора событий `init`, `message`, `error` и `result` с нормализацией плоских `stats`, `stats.tokens` и `stats.models` (включая кэшированные и reasoning-токены `thoughts`).
+- **Прямая передача HTTP(S) ссылок** — задаёт `supportedUrls` (`/^https?:\/\//i`), благодаря чему URL-вложения файлов и изображений передаются напрямую в prompt CLI без предварительного скачивания по сети внутри SDK.
+- **Поддержка модели CLI по умолчанию** — при вызове без `modelId` (или с `null`, пустой либо пробельной строкой) автоматически использует модель `gemini`, настроенную по умолчанию (`modelId: 'default'`).
+
+## Конструктор
+
+```typescript
+new AiGeminiCLI(providerOptions?: AiCallOptions['providerOptions'])
+```
+
+**Параметры:**
+- `providerOptions?: AiCallOptions['providerOptions']` — опциональные параметры провайдера с секцией `geminiCli` (`command`, `cwd`, `args`, `env`, `timeoutMs`).
+
+## Методы
+
+### Доступ к менеджерам
+- `getConfig(): AiGeminiCliConfig` — Возвращает менеджер конфигурации `AiGeminiCliConfig`.
+- `getGenerator(): AiCliGenerate` — Лениво инициализирует и возвращает непотоковый исполнитель `AiCliGenerate`.
+- `getParser(): AiGeminiCliParser` — Лениво инициализирует и возвращает парсер вывода `AiGeminiCliParser`.
+- `getProcessManager(): AiCliProcess` — Лениво инициализирует и возвращает менеджер процессов `AiCliProcess`.
+- `getPrompt(): AiCliPrompt` — Лениво инициализирует и возвращает сериализатор `AiCliPrompt`.
+- `getStreamer(): AiCliStream` — Лениво инициализирует и возвращает потоковый исполнитель `AiCliStream`.
+
+### Создание провайдера и модели
+
+#### `createFactory`
+Проверяет доступность `node:child_process` и возвращает вызываемую фабрику `AiProviderFactory` (`(modelId: string) => AiCliLanguageModel`).
+
+**Возвращает:** `Promise<AiProviderFactory>` — функция-фабрика провайдера для `AiProviders`.
+
+```typescript
+const cli = new AiGeminiCLI({ geminiCli: { cwd: '/workspace/app' } })
+const factory = await cli.createFactory()
+const model = factory('gemini-2.5-pro')
+```
+
+#### `createModel`
+Создаёт объект `LanguageModel` стандарта Vercel AI SDK v4 для указанного идентификатора модели (`doGenerate` и `doStream` автоматически инициализируют `node:child_process`).
+
+**Параметры:**
+- `modelId?: string | null` — опциональный идентификатор модели CLI (при отсутствии, `null`, пустой или пробельной строке используется `'default'`).
+
+**Возвращает:** `AiCliLanguageModel` — экземпляр `LanguageModel` версии v4.
+
+```typescript
+import { Ai, AiProviders, aiProviderGeminiCli } from '@dxtmisha/ai'
+
+AiProviders.add('gemini-cli', aiProviderGeminiCli)
+
+const ai = new Ai({
+  provider: 'gemini-cli',
+  model: 'gemini-2.5-pro',
+  options: {
+    providerOptions: {
+      geminiCli: { cwd: process.cwd(), timeoutMs: 60000 }
+    }
+  }
+})
+
+const reply = await ai.generate('Опиши структуру репозитория.', false)
+```
+
+### Защищённый хук расширения
+- `protected createParser(): AiGeminiCliParser` — Создаёт и возвращает новый экземпляр `AiGeminiCliParser` при первом вызове `getParser()`.

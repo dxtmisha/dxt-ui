@@ -1,0 +1,89 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Classes/AiGeminiCliParser - Gemini CLI Output Parser'/>
+
+# AiGeminiCliParser Class
+
+The `AiGeminiCliParser` class extends `AiCliParser` to parse JSON result envelopes (`gemini --output-format json`), NDJSON streaming lines (`gemini --output-format stream-json`), and Gemini CLI token usage statistics into standardized Vercel AI SDK v4 data structures.
+
+## Key Features
+
+- **Envelope vs User JSON Discrimination** — validates own properties and value types (`response`, `error`, `stats`) to distinguish genuine Gemini CLI result envelopes from plain text, JSON arrays, or arbitrary user-generated JSON objects without losing content.
+- **Normalized NDJSON Stream Mapping** — `parseStreamLine()` converts `init` (`session_id` / `sessionId`), assistant `message` deltas, `error` (ignoring `severity: 'warning'`), and `result` events into `AiCliStreamAction` records, returning `undefined` for plain-text lines.
+- **Multi-Format Token Usage Normalization** — `toUsage()` supports flat `stats` fields (`input_tokens`, `output_tokens`, `cached`), nested `stats.tokens` (`prompt`, `candidates`, `cached`, `thoughts`), and automatic aggregation across `stats.models`.
+- **Centralized Error Routing** — reports JSON error envelopes to `ErrorCenter` (`group: 'gemini-cli'`, `code: 'status'`) and throws a formatted `Error`.
+
+## Methods
+
+- `createGenerateResult(text: string, displayModelId: string, metadata?: { id?: string; rawFinishReason?: string; usage?: AiCliUsage }): AiCliGenerateResult` — Builds a normalized `AiCliGenerateResult` object (inherited from `AiCliParser`).
+- `parseStreamEvent(rawLine: string): AiGeminiCliStreamEvent | undefined` — Parses a single NDJSON line when it contains a string `type` field, returning `undefined` for plain text or non-event JSON.
+- `parseStreamLine(rawLine: string): AiCliStreamAction | undefined` — Maps a single trimmed NDJSON line into a normalized `AiCliStreamAction`, or `undefined` for plain text fallback.
+- `toEmptyUsage(): AiCliUsage` — Returns an empty normalized Vercel AI SDK v4 token usage object (inherited from `AiCliParser`).
+- `toGenerateResult(stdoutText: string, displayModelId: string): AiCliGenerateResult` — Parses raw `stdout` into `AiCliGenerateResult`, falling back to plain text when `stdout` is not a Gemini CLI result envelope.
+- `toUsage(stats?: Readonly<AiGeminiCliStats> | null): AiCliUsage` — Converts raw Gemini CLI statistics into normalized Vercel AI SDK v4 `inputTokens` and `outputTokens` metrics.
+
+## Usage Example
+
+```typescript
+import { AiGeminiCliParser } from '@dxtmisha/ai'
+
+const parser = new AiGeminiCliParser()
+
+const result = parser.toGenerateResult(
+  JSON.stringify({
+    session_id: 'session-1',
+    response: 'Done.',
+    stats: {
+      models: {
+        'gemini-2.5-pro': {
+          tokens: { prompt: 100, candidates: 40, cached: 20, thoughts: 10 }
+        }
+      }
+    }
+  }),
+  'gemini-2.5-pro'
+)
+
+const action = parser.parseStreamLine('{"type":"init","session_id":"session-1"}')
+// { type: 'metadata', id: 'session-1' }
+```
+
+## Types
+
+### AiGeminiCliTokenStats
+- `prompt?: number` — Prompt / input tokens count.
+- `candidates?: number` — Generated candidate / output tokens count.
+- `total?: number` — Total tokens count.
+- `cached?: number` — Cached input tokens count.
+- `thoughts?: number` — Reasoning / thoughts tokens count.
+
+### AiGeminiCliStats
+- `input_tokens?: number` — Total input tokens in stream-json `result` events.
+- `output_tokens?: number` — Total output tokens in stream-json `result` events.
+- `total_tokens?: number` — Total tokens in stream-json `result` events.
+- `cached?: number` — Cached input tokens in stream-json `result` events.
+- `tokens?: AiGeminiCliTokenStats` — Aggregated token counts in JSON output.
+- `models?: Record<string, AiGeminiCliModelStats>` — Per-model token statistics in JSON output.
+- `duration_ms?: number` — Execution duration in milliseconds.
+- `latencyMs?: number` — API latency in milliseconds.
+
+### AiGeminiCliJsonPayload
+- `session_id?: string` — Session identifier.
+- `response?: string` — Generated response text.
+- `stats?: AiGeminiCliStats` — Token usage and latency statistics.
+- `error?: AiGeminiCliError` — Error details when execution fails.
+
+### AiGeminiCliStreamEvent
+- `type?: string` — Event type (`'init'`, `'message'`, `'tool_use'`, `'tool_result'`, `'error'`, `'result'`).
+- `session_id?: string` — Session identifier (`session_id` variant).
+- `sessionId?: string` — Session identifier (`sessionId` variant).
+- `model?: string` — Active model identifier.
+- `role?: string` — Message author role (`'assistant'` or `'user'`).
+- `content?: string` — Message text content or delta.
+- `delta?: boolean` — Whether `content` is an incremental delta.
+- `status?: string` — Terminal execution status (`'success'` or `'error'`).
+- `response?: string` — Optional final response text in `result` events.
+- `stats?: AiGeminiCliStats` — Token usage and latency statistics in `result` events.
+- `error?: AiGeminiCliError` — Error payload in `result` or `error` events.
+- `message?: string` — Error or warning message in `error` events.
+- `severity?: string` — Severity level in `error` events (`'warning'` or `'error'`).
