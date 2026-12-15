@@ -112,7 +112,6 @@ src/constructors/Icon/Icon.ts
 src/constructors/Icon/IconDesign.tsx
 src/constructors/ImageCrop/ImageCropImage.ts
 src/constructors/CropArea/CropAreaInclude.ts
-src/constructors/Image/ImageInclude.ts
 src/constructors/ImageCrop/ImageCrop.ts
 src/constructors/CropArea/CropAreaCoordinates.ts
 src/constructors/CropArea/CropAreaElement.ts
@@ -133,7 +132,6 @@ src/constructors/Image/ImageFile.ts
 src/constructors/Image/ImagePdf.ts
 src/constructors/Image/ImageSource.ts
 src/constructors/Image/ImageData.ts
-src/constructors/Image/ImageEvent.ts
 src/constructors/Image/ImageImg.ts
 src/constructors/Image/ImagePositionValue.ts
 src/constructors/Image/ImagePosition.ts
@@ -144,7 +142,6 @@ src/constructors/Image/ImageType.ts
 src/constructors/Image/ImageDesign.tsx
 src/constructors/Image/ImageAdaptiveItem.ts
 src/constructors/Image/ImageLazy.ts
-src/constructors/Image/Image.ts
 src/constructors/Skeleton/SkeletonVisible.ts
 src/constructors/Skeleton/Skeleton.ts
 src/constructors/InputCodeItem/InputCodeItemGo.ts
@@ -253,3 +250,18 @@ src/constructors/Breadcrumbs/BreadcrumbsDesign.tsx
 
 src/constructors/ButtonGroup/ButtonGroup.ts
 src/constructors/ButtonGroup/ButtonGroupDesign.tsx
+src/constructors/Image/ImageEvent.ts
+src/constructors/Image/ImageInclude.ts
+src/constructors/Image/Image.ts
+src/constructors/CollageBar/CollageBar.ts
+src/constructors/CollageBar/CollageBarDesign.tsx
+src/constructors/CollageBar/CollageBarInclude.ts
+src/classes/Field/FieldVisibilityInclude.ts
+src/classes/Field/FieldTypeInclude.ts
+src/classes/Field/FieldArrowInclude.ts
+src/classes/Field/FieldInputModeInclude.ts
+src/classes/Field/FieldMatchInclude.ts
+src/classes/Field/FieldPatternInclude.ts
+src/constructors/Input/InputPassword.ts
+src/constructors/Input/Input.ts
+src/constructors/Input/InputDesign.tsx

@@ -6,10 +6,10 @@
 - **Исходный код:** [`D1CollageBar`](../../src/components/Ui/CollageBar), [`CollageBar`](../../../constructor/src/constructors/CollageBar), [`DemoCollageBarPage.vue`](../../../demo/src/pages/components/DemoCollageBarPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-collage-bar`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T05:47:16Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-15T11:31:17Z`
+- **Окружение:** `Headless Chrome (CDP/Puppeteer, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568), Firefox Headless (Gecko), Safari (WebKit / Xcode Simulator недоступен в текущей среде)`
 - **Покрытие тест-кейсов:** `12 / 12` (`100%`)
-- **Итог:** **12 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все визуальные, интерактивные, граничные, адаптивные, A11y и runtime-сценарии `D1CollageBar` пройдены успешно; SSR-ответ `HTTP 200`, горизонтальное переполнение отсутствует на всех 4 вьюпортах и в узком контейнере (`narrowBad: 0`), ошибки консоли, Vue, сети и диалогов равны `0`.
+- **Итог:** **12 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все визуальные, интерактивные, граничные, адаптивные, A11y и runtime-сценарии `D1CollageBar` пройдены успешно в Chrome (Blink) и Firefox (Gecko); SSR-ответ `HTTP 200`, горизонтальное переполнение отсутствует на всех 4 вьюпортах и в узком контейнере (`narrowClientWidth: 238 === narrowScrollWidth: 238`), ошибки консоли, Vue, сети и диалогов равны `0`.
 
 ---
 

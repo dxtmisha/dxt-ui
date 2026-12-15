@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1Field`](../../src/components/Ui/Field), [`Field`](../../../../packages/constructor/src/constructors/Field), [`DemoFieldPage`](../../../demo/src/pages/components/DemoFieldPage.vue)
 - **Демо / целевой URL:** `http://localhost:3000/component-field`
 - **Материалы:** `Нет`
-- **Дата тестирования (UTC):** `2026-12-15T01:26:35Z`
+- **Дата тестирования (UTC):** `2026-12-15T12:49:25Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568), Firefox Headless (Gecko via Puppeteer), Safari (WebKit via safaridriver)`
 - **Покрытие тест-кейсов:** 16 / 16 (`100%`)
 - **Сводка:** **16 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — `D1Field` корректно отрабатывает все 6 стилевых вариантов, `blur`, размеры, палитры, тёмную тему (включая наследование `color: inherit` для `<input>`), состояния (`warning`, приоритет `validation > warning`, `loading`, `is-skeleton`), `id="0"`, `aria-hidden` декоративных узлов, очистку кнопкой `cancel`, события `clickLite`, слоты, RTL, узкий контейнер `240px`, все 4 вьюпорта до `320px`, ARIA и жизненный цикл `v-if` без единой ошибки в Chrome, Firefox и Safari.

@@ -20,7 +20,7 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
       'precise positioning via `x` and `y` offsets',
       'adaptive scaling with physical object size synchronization (`adaptive`, `objectWidth`, `objectHeight`)',
       'visual state transformations via `turn`, `hide`, and `disabled`',
-      'lifecycle tracking via `load` event and programmatic inspection via `getType()` and `getData()`'
+      'load events and access to the current source and dimensions via `getType()` and `getData()`, including browser-selected responsive sources'
     ],
     ru: [
       'поддержка множества типов источников: URL, `File`, бинарный буфер (`Uint8Array`), PDF, флаги стран и Material-иконки',
@@ -30,7 +30,7 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
       'точное позиционирование с помощью смещений `x` и `y`',
       'адаптивное масштабирование с синхронизацией физических размеров объектов (`adaptive`, `objectWidth`, `objectHeight`)',
       'визуальные трансформации состояния с помощью `turn`, `hide` и `disabled`',
-      'отслеживание жизненного цикла через событие `load` и программный доступ через `getType()` и `getData()`'
+      'событие `load` и доступ к текущему источнику и размерам через `getType()` и `getData()`, в том числе при выборе адаптивного источника браузером'
     ]
   },
   render: `

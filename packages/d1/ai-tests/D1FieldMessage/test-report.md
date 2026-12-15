@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1FieldMessage`](../../src/components/Ui/FieldMessage/D1FieldMessage.vue), [`FieldMessage`](../../../constructor/src/constructors/FieldMessage/FieldMessage.ts)
 - **Демо / целевой URL:** `http://localhost:3000/component-field-message`
 - **Материалы:** `Нет`
-- **Дата тестирования (UTC):** `2026-12-14T14:10:23Z`
+- **Дата тестирования (UTC):** `2026-12-15T12:47:52Z`
 - **Окружение:** `Headless Chrome (CDP, 1920×1080, 1440×900, 1024×768, 768×1024, 375×812, 320×568), Firefox Headless (Gecko, 1440×900), Mobile Safari (iOS 27.2 Simulator iPhone 18 Pro)`
 - **Покрытие тест-кейсов:** `12 / 12` (`100%`)
 - **Итог:** **12 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 12 сценариев пройдены в Chrome, Firefox и iOS Safari; SSR вернул `HTTP 200` с разметкой компонента, ошибок консоли и предупреждений Vue нет.

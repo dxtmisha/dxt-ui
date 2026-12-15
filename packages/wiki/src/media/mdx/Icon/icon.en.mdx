@@ -8,7 +8,7 @@ It provides a unified interface on top of the `Image` component, managing both a
 
 - **Navigation Tag:** Uses an `<a>` root when `to` or `href` is provided, otherwise a `<span>`. Interactive bindings and handlers remain controlled by `dynamic`.
 - **Dual-Icon State Management:** Seamless switching between primary (`icon`) and active (`iconActive`) icons based on `active` with transition animations (`animationType`, `animationShow`)
-- **Interactive Mode & Accessibility:** Full keyboard navigation (`tabindex`, `Enter`, `Space`), click events (`@click`, `@clickLite`), link support (`href`), and automatic ARIA attributes (`role`, `ariaLabel`, `aria-disabled`) when `dynamic` is enabled
+- **Interactive Mode & Accessibility:** Keyboard navigation (`tabindex`, `Enter`, `Space`), click events (`@click`, `@click-lite`), and navigation via `href` or `to` when `dynamic` is enabled. Icons with `iconActive` expose `aria-pressed` for the `button` role and `aria-checked` for `switch` and `checkbox`. Disabled links leave the tab order.
 - **Decorative Default:** Renders with `aria-hidden="true"` and zero extraneous ARIA attributes when `dynamic` is not enabled
 - **Visual Transformations:** Built-in 180-degree rotation (`turn`), automatic RTL mirroring (`dir`), background substrate (`overlay`), and color palette inheritance (`asPalette`)
 - **Layout & Stacking Control:** Flex layout ordering (`start`, `end`), elevated stacking context (`high`), and pointer-event pass-through (`noPointerEvents`)

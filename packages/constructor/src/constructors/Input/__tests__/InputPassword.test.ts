@@ -1,77 +1,130 @@
-import { describe, it, expect, vi } from 'vitest'
-import { ref } from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { reactive, ref } from 'vue'
 import { InputPassword } from '../InputPassword'
 import type { TextInclude } from '../../../classes/TextInclude'
 import type { FieldVisibilityInclude } from '../../../classes/Field/FieldVisibilityInclude'
+import type { InputProps } from '../props'
 
 describe('InputPassword', () => {
-  const mockText = {
-    show: 'Show Password',
-    hide: 'Hide Password'
-  } as unknown as TextInclude
-
-  it('should return correct status when type is not password', () => {
-    const props = { type: 'text' as const }
-    const mockVisibility = {
-      item: ref(false),
-      toggle: vi.fn()
-    } as unknown as FieldVisibilityInclude
-
-    expect(InputPassword.is(props)).toBe(false)
-
-    const inputPassword = new InputPassword(
-      props,
-      () => mockText,
-      () => mockVisibility
-    )
-    expect(inputPassword.is()).toBe(false)
-    expect(inputPassword.icon).toBeUndefined()
-
-    inputPassword.toggle()
-    expect(mockVisibility.toggle).not.toHaveBeenCalled()
+  afterEach(() => {
+    vi.restoreAllMocks()
   })
 
-  it('should return correct status when type is password', () => {
-    const props = {
-      type: 'password' as const,
-      iconVisibility: 'eye-open',
-      iconVisibilityOff: 'eye-closed'
-    }
-    const mockVisibilityValue = ref(false)
+  const createDependencies = () => {
+    const visibilityRef = ref(false)
+    const mockText = {
+      show: 'Show Password',
+      hide: 'Hide Password'
+    } as unknown as TextInclude
     const mockVisibility = {
-      item: mockVisibilityValue,
+      item: visibilityRef,
       toggle: vi.fn(() => {
-        mockVisibilityValue.value = !mockVisibilityValue.value
+        visibilityRef.value = !visibilityRef.value
       })
     } as unknown as FieldVisibilityInclude
+    const getText = vi.fn(() => mockText)
+    const getVisibility = vi.fn(() => mockVisibility)
 
-    expect(InputPassword.is(props)).toBe(true)
+    return {
+      visibilityRef,
+      mockText,
+      mockVisibility,
+      getText,
+      getVisibility
+    }
+  }
 
-    const inputPassword = new InputPassword(
-      props,
-      () => mockText,
-      () => mockVisibility
-    )
-    expect(inputPassword.is()).toBe(true)
-
-    expect(inputPassword.icon).toEqual({
-      active: false,
-      icon: 'eye-open',
-      iconActive: 'eye-closed',
-      dynamic: true,
-      ariaLabel: 'Show Password'
+  describe('Static predicate and type detection', () => {
+    it('should evaluate InputPassword.is accurately for password, non-password, and omitted props', () => {
+      expect(InputPassword.is(undefined)).toBe(false)
+      expect(InputPassword.is({})).toBe(false)
+      expect(InputPassword.is({ type: 'text' })).toBe(false)
+      expect(InputPassword.is({ type: 'email' })).toBe(false)
+      expect(InputPassword.is({ type: 'number' })).toBe(false)
+      expect(InputPassword.is({ type: 'password' })).toBe(true)
     })
 
-    inputPassword.toggle()
-    expect(mockVisibility.toggle).toHaveBeenCalled()
-    expect(mockVisibilityValue.value).toBe(true)
+    it('should keep text and visibility getters lazy until needed on password type', () => {
+      const props = reactive<InputProps>({ type: 'text' })
+      const { getText, getVisibility, mockVisibility } = createDependencies()
+      const inputPassword = new InputPassword(props, getText, getVisibility)
 
-    expect(inputPassword.icon).toEqual({
-      active: true,
-      icon: 'eye-open',
-      iconActive: 'eye-closed',
-      dynamic: true,
-      ariaLabel: 'Hide Password'
+      expect(getText).not.toHaveBeenCalled()
+      expect(getVisibility).not.toHaveBeenCalled()
+      expect(inputPassword.is()).toBe(false)
+      expect(inputPassword.icon).toBeUndefined()
+
+      inputPassword.toggle()
+      expect(getText).not.toHaveBeenCalled()
+      expect(getVisibility).not.toHaveBeenCalled()
+      expect(mockVisibility.toggle).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('Password visibility toggle and icon configuration', () => {
+    it('should return interactive icon properties and toggle visibility state back and forth', () => {
+      const props = reactive<InputProps>({
+        type: 'password',
+        iconVisibility: 'eye-open',
+        iconVisibilityOff: 'eye-closed'
+      })
+      const { visibilityRef, mockVisibility, getText, getVisibility } = createDependencies()
+      const inputPassword = new InputPassword(props, getText, getVisibility)
+
+      expect(inputPassword.is()).toBe(true)
+      expect(inputPassword.icon).toEqual({
+        active: false,
+        icon: 'eye-open',
+        iconActive: 'eye-closed',
+        dynamic: true,
+        ariaLabel: 'Show Password'
+      })
+
+      inputPassword.toggle()
+      expect(mockVisibility.toggle).toHaveBeenCalledTimes(1)
+      expect(visibilityRef.value).toBe(true)
+      expect(inputPassword.icon).toEqual({
+        active: true,
+        icon: 'eye-open',
+        iconActive: 'eye-closed',
+        dynamic: true,
+        ariaLabel: 'Hide Password'
+      })
+
+      inputPassword.toggle()
+      expect(mockVisibility.toggle).toHaveBeenCalledTimes(2)
+      expect(visibilityRef.value).toBe(false)
+      expect(inputPassword.icon?.active).toBe(false)
+      expect(inputPassword.icon?.ariaLabel).toBe('Show Password')
+    })
+
+    it('should react to dynamic props.type transitions and handle omitted icon names', () => {
+      const props = reactive<InputProps>({ type: 'text' })
+      const { mockVisibility, getText, getVisibility } = createDependencies()
+      const inputPassword = new InputPassword(props, getText, getVisibility)
+
+      expect(inputPassword.is()).toBe(false)
+      expect(inputPassword.icon).toBeUndefined()
+
+      props.type = 'password'
+      expect(inputPassword.is()).toBe(true)
+      expect(inputPassword.icon).toEqual({
+        active: false,
+        icon: undefined,
+        iconActive: undefined,
+        dynamic: true,
+        ariaLabel: 'Show Password'
+      })
+
+      inputPassword.toggle()
+      expect(mockVisibility.toggle).toHaveBeenCalledTimes(1)
+
+      props.type = 'text'
+      expect(inputPassword.is()).toBe(false)
+      expect(inputPassword.icon).toBeUndefined()
+
+      inputPassword.toggle()
+      expect(mockVisibility.toggle).toHaveBeenCalledTimes(1)
     })
   })
 })

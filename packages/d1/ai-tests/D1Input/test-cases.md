@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/Input`, `packages/constructor/src/constructors/Input`, `packages/demo/src/pages/components/DemoInputPage.vue`
 - **Целевой URL**: `http://localhost:3000/component-input`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление**: `2026-12-15`
 - **Всего тест-кейсов**: `21`
 
 ---

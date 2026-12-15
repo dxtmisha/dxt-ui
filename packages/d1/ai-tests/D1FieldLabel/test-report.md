@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1FieldLabel`](../../src/components/Ui/FieldLabel/D1FieldLabel.vue), [`FieldLabel`](../../../constructor/src/constructors/FieldLabel/FieldLabel.ts)
 - **Демо / целевой URL:** `http://localhost:3000/component-field-label`
 - **Материалы:** `Нет`
-- **Дата тестирования (UTC):** `2026-12-15T06:10:37Z`
+- **Дата тестирования (UTC):** `2026-12-15T12:47:52Z`
 - **Окружение:** `Headless Chrome 159.0.8154.59 (CDP, 6 вьюпортов 1920×1080–320×568), Firefox Headless 161.0 (Gecko / Puppeteer), Mobile Safari (iOS WebKit, Xcode Simulator iPhone 18 Pro)`
 - **Покрытие тест-кейсов:** 14 / 14 (`100%`)
 - **Итог:** **14 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` сбой) — `D1FieldLabel` успешно прошёл SSR-проверку (`HTTP 200`), все визуальные, интерактивные, граничные, адаптивные (`1920×1080`–`320×568`, узкие контейнеры `238px`), A11y и рантайм-сценарии в Chrome, Firefox и Mobile Safari при нулевом числе ошибок консоли, предупреждений Vue и сетевых сбоев.
