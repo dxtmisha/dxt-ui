@@ -106,18 +106,24 @@ export class WindowDesign<
    */
   readonly renderBodyClose = (): VNode[] => {
     if (this.props.closeButton) {
-      return this.components?.render(
-        'button',
-        {
-          key: 'button-close',
-          class: [
-            this.classes?.value.close,
-            this.item.i('classesData').list.close
-          ],
-          icon: this.props.iconClose,
-          ...AriaStaticInclude.label(this.item.i('text').close)
-        }
-      ) ?? []
+      return [
+        h(
+          'div',
+          {
+            key: 'close',
+            class: this.classes?.value.close
+          },
+          this.components?.render(
+            'button',
+            {
+              key: 'button-close',
+              class: this.item.i('classesData').list.close,
+              icon: this.props.iconClose,
+              ...AriaStaticInclude.label(this.item.i('text').close)
+            }
+          ) ?? []
+        )
+      ]
     }
 
     return []
@@ -200,25 +206,6 @@ export class WindowDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed methods and properties / экспонированные методы и свойства
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      getId: () => this.item.i('classesData').getId(),
-      getOpen: () => this.item.i('open').item.value,
-      getControl: () => this.item.slotData,
-
-      setOpen: this.item.i('open').set,
-      toOpen: this.item.i('open').open,
-      toClose: this.item.i('open').close,
-      toggle: this.item.i('open').toggle
-    } as EXPOSE
-  }
-
-  /**
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
@@ -242,13 +229,22 @@ export class WindowDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed methods and properties / экспонированные методы и свойства
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {
+      getId: () => this.item.i('classesData').getId(),
+      getOpen: () => this.item.i('open').item.value,
+      getControl: () => this.item.slotData,
+
+      setOpen: this.item.i('open').set,
+      toOpen: this.item.i('open').open,
+      toClose: this.item.i('open').close,
+      toggle: this.item.i('open').toggle
+    } as EXPOSE
   }
 
   /**
@@ -288,5 +284,15 @@ export class WindowDesign<
     }
 
     return main
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns styles object / объект стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

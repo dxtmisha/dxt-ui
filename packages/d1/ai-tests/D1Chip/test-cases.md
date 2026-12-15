@@ -2,9 +2,9 @@
 
 - **Сущность**: `D1Chip`
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/Chip`, `packages/constructor/src/constructors/Chip`, `packages/demo/src/pages/components/DemoChipPage.vue`
-- **Целевой URL**: `http://localhost:3000/component-chip`
+- **Целевой URL**: `http://127.0.0.1:3002/component-chip`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление (UTC)**: `2026-12-15`
 - **Всего тест-кейсов**: `16`
 
 ---
@@ -13,7 +13,7 @@
 
 | Категория | Код | Количество | Распределение приоритетов | Область фокуса |
 | :--- | :--- | :--- | :--- | :--- |
-| **Визуальное соответствие и дизайн-система** | `VIS` | 4 | P0, P1 | Иконки и модификаторы, все 4 размера (`xs`–`lg`), все 24 `palette` и `inverse`, `roundedFull`/`grid`/`textAlign`, все 13 `adaptive`, все 10 `container`, `input`/`assistive`, `isSkeleton` |
+| **Визуальное соответствие и дизайн-система** | `VIS` | 4 | P0, P1 | Иконки и модификаторы, все 4 размера (`xs`–`lg`), все 24 `palette` и `inverse`, `roundedFull`/`grid`/`textAlign`/`blur`, все 13 `adaptive`, все 10 `container`, `input`/`assistive`, `isSkeleton` |
 | **Интерактивность и функциональный контракт** | `INT` | 5 | P0, P1 | Переключение `selected`, переключатели состояний, блокировка `disabled`/`readonly`/`loading`, `tag`/`href`/`to`/`<form>`, `expose` и `v-if` |
 | **Граничные значения и краевые случаи** | `BND` | 3 | P1, P2 | `""`/`"   "`/без пропов, `0`/`-42`/`3.14`/`"A"`, Unicode/эмодзи, XSS, длинная строка и узкий `DemoBox`, слот `#default` |
 | **Адаптивность и вьюпорты** | `RSP` | 2 | P1 | Десктоп (`1440×900`), планшет (`768×1024`), мобильный (`375×812`, `320×568`), адаптивные и контейнерные режимы |
@@ -29,27 +29,28 @@
 #### [TC-VIS-001] Иконки, модификаторы (`iconTurn`, `iconDir`, `iconPalette`, `iconHide`, `iconAttrs`) и все 4 размера (`xs`–`lg`)
 - **Приоритет**: `P0 (Critical)`
 - **Категория**: `Визуальное соответствие и дизайн-система`
-- **Предусловия**: Открыть `http://localhost:3000/component-chip`, вьюпорт `1440×900`, светлая тема.
+- **Предусловия**: Открыть `http://127.0.0.1:3002/component-chip`, вьюпорт `1440×900`, светлая тема.
 - **Шаги**:
   1. Проверить секции `Basic & Icons` и `Sizes (All 4)`.
   2. Проверить высоту чипов (`xs` -> `lg`), отображение иконок строкой/объектом, скрытие при `iconHide` и поворот при клике по `Icon Turn`.
 - **Ожидаемый результат**: Все размеры и модификаторы иконок рендерятся корректно без обрезания.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-VIS-001.png`)
 
-#### [TC-VIS-002] Все 24 палитры (`palette`), `inverse`, формы (`roundedFull`, `grid`, `textAlign`) и `input`/`assistive`
+#### [TC-VIS-002] Все 24 палитры (`palette`), `inverse`, формы (`roundedFull`, `grid`, `textAlign`), `blur` и `input`/`assistive`
 - **Приоритет**: `P0 (Critical)`
 - **Категория**: `Визуальное соответствие и дизайн-система`
-- **Предусловия**: Открыть `http://localhost:3000/component-chip`, вьюпорт `1440×900`.
+- **Предусловия**: Открыть `http://127.0.0.1:3002/component-chip`, вьюпорт `1440×900`.
 - **Шаги**:
   1. Проверить секции `Palettes (All 24) & Inverse`, `Shapes, Grid & Text Align` и `Input, Assistive, Tags & Form`.
   2. Проверить применение всех 24 классов `.d1-palette--*`, `.d1-chip--inverse`, `.d1-chip--roundedFull`, `.d1-chip--grid`, `.d1-chip--textAlign--*` и `.d1-chip--input` / `.d1-chip--assistive`.
+  3. Проверить класс `.d1-chip--blur` и вычисленное значение фильтра `backdrop-filter` у примера `Blur`.
 - **Ожидаемый результат**: Все токены оформления, выравнивания и скругления соответствуют дизайн-системе.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-VIS-002.png`)
 
 #### [TC-VIS-003] Все 13 режимов `adaptive` и все 10 режимов `container`
 - **Приоритет**: `P1 (High)`
 - **Категория**: `Визуальное соответствие и дизайн-система`
-- **Предусловия**: Открыть `http://localhost:3000/component-chip`, вьюпорт `1440×900`.
+- **Предусловия**: Открыть `http://127.0.0.1:3002/component-chip`, вьюпорт `1440×900`.
 - **Шаги**:
   1. Прокрутить к группам `Adaptive Modes (All 13)` и `Container Modes (All 10)`.
   2. Проверить классы `.d1-chip--adaptive--*` и `.d1-chip--container--*` внутри `DemoBox container`.
@@ -59,7 +60,7 @@
 #### [TC-VIS-004] Состояния (`focus`, `selected`, `disabled`, `readonly`, `loading`) и `isSkeleton` внутри `D1Skeleton`
 - **Приоритет**: `P1 (High)`
 - **Категория**: `Визуальное соответствие и дизайн-система`
-- **Предусловия**: Открыть `http://localhost:3000/component-chip`, вьюпорт `1440×900`.
+- **Предусловия**: Открыть `http://127.0.0.1:3002/component-chip`, вьюпорт `1440×900`.
 - **Шаги**:
   1. Проверить секции `States & Combinations` и `Interactive State Toggles`.
   2. Проверить `.d1-progress` при `loading` (булево и объект) и `.d1-skeleton__background` на `[data-testid="demo-chip-skeleton"]` при активном `D1Skeleton`.
@@ -85,6 +86,7 @@
 - **Шаги**:
   1. Нажать `[data-testid="demo-chip-skeleton-toggle"]` и проверить снятие `.d1-skeleton__background`.
   2. Проверить кнопки `Toggle Selected`, `Toggle Disabled`, `Toggle Readonly`, `Toggle Loading`, `Toggle Assistive`, `Toggle Rounded`.
+  3. Записать кадры через `requestAnimationFrame` во время обычного переключения выбора и серии переключений с интервалами 40–100 мс. Проверить размеры, положение, трансформацию, CSS-токен и возврат в исходное состояние.
 - **Ожидаемый результат**: `[data-testid="demo-chip-skeleton"]` реактивно меняет все модификаторы и обновляет `State Flags`.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-002.png`)
 
@@ -104,7 +106,8 @@
 - **Предусловия**: Группа `Input, Assistive, Tags & Form` видима.
 - **Шаги**:
   1. Проверить теги `button` и `a` у соответствующих чипов.
-  2. Нажать `Submit Chip` (`type="submit"`), затем `Reset Chip` (`type="reset"`), проверяя `Form Status`.
+  2. Проверить адреса двух ссылок на основе `to` (строка и объект маршрута).
+  3. Нажать `Submit Chip` (`type="submit"`), затем `Reset Chip` (`type="reset"`), проверяя `Form Status`.
 - **Ожидаемый результат**: `Form Status` переключается на `"Form submitted"`, затем на `"Form reset"`.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-004.png`)
 
@@ -185,7 +188,7 @@
 #### [TC-LOG-001] События `click` / `clickLite` (`value=0`, `index=9`, `detail`) и чистота консоли
 - **Приоритет**: `P0 (Critical)`
 - **Категория**: `Консоль и рантайм`
-- **Предусловия**: Открыть `http://localhost:3000/component-chip`, очистить буфер консоли.
+- **Предусловия**: Открыть `http://127.0.0.1:3002/component-chip`, очистить буфер консоли.
 - **Шаги**:
   1. Кликнуть по `[data-testid="demo-chip-event-target"]`, `[data-testid="demo-chip-event-zero"]` (`value=0`) и `Index Fallback` (`index=9`).
   2. Проверить `[data-testid="demo-chip-event-output"]`, `Event Payload` и собрать `consoleErrors`, `vueWarnings`, `pageErrors`.

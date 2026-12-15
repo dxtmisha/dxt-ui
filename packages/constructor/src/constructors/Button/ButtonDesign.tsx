@@ -74,18 +74,6 @@ export class ButtonDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties object / объект экспортируемых свойств
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      ...this.item.i('event').expose
-    } as EXPOSE
-  }
-
-  /**
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
@@ -106,13 +94,15 @@ export class ButtonDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns custom styles object / объект пользовательских стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed properties object / объект экспортируемых свойств
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {
+      ...this.item.i('event').expose
+    } as EXPOSE
   }
 
   /**
@@ -141,5 +131,15 @@ export class ButtonDesign<
         ...this.item.callInstance('ripple', item => item.render(), [])
       ]
     )
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns custom styles object / объект пользовательских стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

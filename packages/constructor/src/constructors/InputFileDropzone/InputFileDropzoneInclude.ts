@@ -1,5 +1,6 @@
 // ai-none
 
+import { mergeProps } from 'vue'
 import { type ConstrBind, getObjectNoUndefined } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
@@ -40,14 +41,14 @@ export class InputFileDropzoneInclude extends ComponentIncludeAbstract<
     const props = this.getProps()
     const binds = super.toBinds()
 
-    return {
-      ...binds,
-      ...getObjectNoUndefined({
+    return mergeProps(
+      binds,
+      getObjectNoUndefined({
         accept: props.accept,
         multiple: props.multiple,
         maxFileSize: props.maxFileSize,
         textDropzone: props.textDropzone
       })
-    }
+    )
   }
 }

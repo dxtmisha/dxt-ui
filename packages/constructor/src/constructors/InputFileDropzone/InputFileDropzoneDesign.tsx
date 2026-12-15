@@ -128,9 +128,9 @@ export class InputFileDropzoneDesign<
         }
       ),
       [
-        ...(this.item.callInstance('label', item => item.render(this.slots)) ?? []),
+        ...this.item.callInstance('label', item => item.render(this.slots), []),
         ...this.renderBody(),
-        ...(this.item.callInstance('message', item => item.render()) ?? [])
+        ...this.item.callInstance('message', item => item.render(), [])
       ]
     )
   }

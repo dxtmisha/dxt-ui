@@ -10,12 +10,14 @@ import type { DescriptionProps } from '../../types/descriptionTypes'
 import type { LabelProps } from '../../types/labelTypes'
 import type { TextClosePropsInclude } from '../../types/textTypes'
 
+/** Token properties for Alert / Токен-свойства компонента Alert */
 type AlertPropsToken = {
   // :type [!] System label / Системная метка
   itemCenter?: boolean
   // :type [!] System label / Системная метка
 }
 
+/** Basic properties for Alert / Базовые свойства компонента Alert */
 export type AlertPropsBasic<
   Icon extends IconPropsBasic = IconPropsBasic,
   AlertLink extends AlertLinkPropsBasic = AlertLinkPropsBasic,

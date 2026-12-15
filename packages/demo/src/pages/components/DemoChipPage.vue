@@ -301,6 +301,7 @@ const switchDynamicPayload = async (): Promise<void> => {
         <DemoFlex data-testid="demo-chip-variants" align="center">
           <D1Chip label="Standard Rounded"/>
           <D1Chip label="Rounded Full" rounded-full/>
+          <D1Chip label="Blur" blur icon="blur_on"/>
           <D1Chip label="Grid Layout" grid icon="star" icon-trailing="close" text-align="center"/>
           <D1Chip
             v-for="alignment in textAlignList"
@@ -348,11 +349,12 @@ const switchDynamicPayload = async (): Promise<void> => {
       <D1Group label="Input, Assistive, Tags & Form">
         <DemoFlex data-testid="demo-chip-semantic" align="center">
           <D1Chip label="Input (closable)" input icon-trailing="close"/>
+          <D1Chip label="Without Input Styling" :input="false"/>
           <D1Chip label="Assistive" assistive icon="settings"/>
           <D1Chip data-testid="demo-chip-button-tag" label="Native Button Tag" tag="button" type="button"/>
           <D1Chip data-testid="demo-chip-link" label="Anchor Link" tag="a" href="#chip-link"/>
-          <D1Chip label="Router Link (String)" to="/component-chip"/>
-          <D1Chip label="Router Link (Object)" :to="{ name: 'home' }"/>
+          <D1Chip label="Router Link (String)" tag="a" to="/component-chip"/>
+          <D1Chip label="Router Link (Object)" tag="a" :to="{ name: 'home' }"/>
         </DemoFlex>
         <form @submit.prevent="handleFormSubmit" @reset="handleFormReset">
           <DemoFlex align="center">

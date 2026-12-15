@@ -19,7 +19,7 @@ export class InputFileDropzoneFiles {
    * @param emits event callback function / функция вызова событий
    */
   constructor(
-    protected readonly props: InputFileDropzoneProps,
+    protected readonly props: Readonly<InputFileDropzoneProps>,
     protected readonly emits?: ConstrEmit<InputFileDropzoneEmits>
   ) {
   }
@@ -40,7 +40,7 @@ export class InputFileDropzoneFiles {
     const validFiles: File[] = []
     const rejectedFiles: File[] = []
 
-    if (maxFileSize) {
+    if (maxFileSize !== undefined) {
       for (const file of Array.from(files)) {
         if (file.size <= maxFileSize) {
           validFiles.push(file)

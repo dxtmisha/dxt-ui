@@ -6,8 +6,8 @@
 - **Исходный код:** [`D1AlertLink`](../../src/components/Ui/AlertLink), [`AlertLink`](../../../constructor/src/constructors/AlertLink), [`DemoAlertLinkPage.vue`](../../../demo/src/pages/components/DemoAlertLinkPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-alert-link`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-12-02T16:36:58Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-15T17:31:57Z`
+- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568); Firefox Headless (Gecko, Puppeteer); Safari Mobile WebKit (Xcode iOS Simulator — iPhone 18 Pro)`
 - **Покрытие тест-кейсов:** `14 / 14` (`100%`)
 - **Итог:** **14 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все визуальные, интерактивные, граничные, адаптивные, A11y и runtime-сценарии `D1AlertLink` (включая все типы `value`, составное использование внутри `D1Alert`, `nextTick`-обновление `expose` и `v-if` жизненный цикл) пройдены без ошибок и предупреждений (`consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`, `networkErrors: []`).
 

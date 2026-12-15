@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1Actions`](../../src/components/Ui/Actions), [`Actions`](../../../constructor/src/constructors/Actions), [`DemoActionsPage.vue`](../../../demo/src/pages/components/DemoActionsPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-actions`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-12-15T08:44:52Z`
+- **Дата тестирования (UTC):** `2026-12-15T17:30:50Z`
 - **Окружение:** `Headless Chrome 159 (CDP, 1920×1080, 1440×900, 1024×768, 768×1024, 375×812, 320×568), Headless Firefox (Puppeteer Gecko), Mobile Safari (Xcode Simulator iPhone 18 Pro / iOS WebKit)`
 - **Покрытие тест-кейсов:** `17 / 17` (`100%`)
 - **Итог:** **17 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 10 режимов `flexible`, состояния блокировки (`disabled`/`readonly`/`loading`), скелетон, события с payload, A11y, граничные кейсы с усечением длинных меток (`ellipsis`) на мобильных вьюпортах и runtime-здоровье пройдены на 100% без ошибок и предупреждений (`consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`, `networkErrors: []`).

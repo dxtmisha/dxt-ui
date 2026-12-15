@@ -37,8 +37,8 @@ export class WindowClassesData {
    * Returns the list of available classes.
    *
    * Возвращает список доступных классов.
-   * @param className class name/ название класса
-   * @param id identification of the current window/ идентификация текущего окна
+   * @param className class name / название класса
+   * @param id identification of the current window / идентификация текущего окна
    * @returns classes list / список классов
    */
   static getClassesList(className: string, id: string = 'id'): WindowClassesList {
@@ -74,7 +74,7 @@ export class WindowClassesData {
    * Checks if the selected element is a window.
    *
    * Проверяет, является ли выбранный элемент окном.
-   * @param target selected item/ выбранный элемент
+   * @param target selected item / выбранный элемент
    * @returns true if element is a window / true, если элемент является окном
    */
   isWindow(target?: HTMLElement): boolean {
@@ -88,7 +88,7 @@ export class WindowClassesData {
    * Checks if the selected element is a window teleport.
    *
    * Проверяет, является ли выбранный элемент телепортом окна.
-   * @param target selected item/ выбранный элемент
+   * @param target selected item / выбранный элемент
    * @returns true if element is a window teleport / true, если элемент является телепортом окна
    */
   isWindowTeleport(target?: HTMLElement): boolean {
@@ -102,7 +102,7 @@ export class WindowClassesData {
    * Checks if the selected element is a window or a window teleport.
    *
    * Проверяет, является ли выбранный элемент окном или телепортом окна.
-   * @param target selected item/ выбранный элемент
+   * @param target selected item / выбранный элемент
    * @returns true if element is a window or teleport / true, если элемент является окном или телепортом
    */
   isWindowOrTeleport(target?: HTMLElement): boolean {
@@ -175,7 +175,7 @@ export class WindowClassesData {
    * Find the control at the selected window.
    *
    * Найди элемент управления у выбранного окна.
-   * @param element window element/ элемент окна
+   * @param element window element / элемент окна
    * @returns control element or undefined / элемент управления или undefined
    */
   findControlByElement(element?: HTMLElement): HTMLElement | undefined {
@@ -212,8 +212,8 @@ export class WindowClassesData {
    *
    * Поиск и возврат элемента тела окна для других компонентов (не текущего)
    * с дополнительными селекторами.
-   * @param selectors additional CSS selectors/ дополнительные CSS селекторы
-   * @param status status of the window/ статус окна
+   * @param selectors additional CSS selectors / дополнительные CSS селекторы
+   * @param status status of the window / статус окна
    * @returns matching element inside another window or undefined / найденный элемент внутри другого окна или undefined
    */
   findBodyOther(selectors: string, status: WindowStatusItem = WindowStatusItem.open): HTMLDivElement | undefined {

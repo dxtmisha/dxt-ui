@@ -386,4 +386,36 @@ describe('WindowOpen', () => {
     await windowOpen.close()
     expect(mockTabIndex.updateOldElement).not.toHaveBeenCalled()
   })
+
+  it('should call toClose immediately when closing during display/preparation (not yet open)', async () => {
+    await windowOpen.setOpen(true)
+    mockStatus.isOpen.mockReturnValue(false)
+    mockFlash.isOpen.mockReturnValue(false)
+
+    await windowOpen.close()
+
+    expect(mockStatus.toClose).toHaveBeenCalledTimes(1)
+    expect(mockStatus.toHide).not.toHaveBeenCalled()
+
+    vi.advanceTimersByTime(48)
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(windowOpen.item.value).toBe(false)
+    expect(mockEmit.on).toHaveBeenCalledWith(false)
+  })
+
+  it('should allow reopening via set(true) while closing animation (hide) is in progress', async () => {
+    await windowOpen.setOpen(true)
+    mockStatus.isHide.mockReturnValue(true)
+
+    await windowOpen.open()
+    for (let index = 0; index < 10; index++) {
+      await Promise.resolve()
+    }
+
+    expect(mockHook.before).toHaveBeenCalledWith(true)
+    expect(mockStatus.toDisplay).toHaveBeenCalled()
+    expect(windowOpen.item.value).toBe(true)
+  })
 })

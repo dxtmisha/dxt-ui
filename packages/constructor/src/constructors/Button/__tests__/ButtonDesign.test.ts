@@ -46,7 +46,7 @@ describe('ButtonDesign', () => {
         })
 
         exposedResult = design.expose()
-        elementHtmlRef = (exposedResult as any).elementHtml
+        elementHtmlRef = (exposedResult as ButtonExpose & { elementHtml: Ref<HTMLElement | undefined> }).elementHtml
 
         return design.render()
       }
@@ -88,7 +88,7 @@ describe('ButtonDesign', () => {
           ButtonPropsBasic
         >('d1.button', props)
 
-        designClasses = (design as any).initClasses()
+        designClasses = (design as unknown as { initClasses(): Partial<ButtonClasses> }).initClasses()
 
         return design.render()
       }

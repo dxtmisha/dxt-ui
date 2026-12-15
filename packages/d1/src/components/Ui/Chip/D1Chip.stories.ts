@@ -6,7 +6,8 @@ import { ChipWikiStorybook } from './wiki'
 // :story-import [!] System label / Системная метка
 import D1Skeleton from '../Skeleton/D1Skeleton.vue'
 import { ref } from 'vue'
-import { expect, userEvent } from 'storybook/test'
+import type { ChipExpose } from '@dxtmisha/constructor/Chip'
+import { expect, within, userEvent } from 'storybook/test'
 // :story-import [!] System label / Системная метка
 
 const meta = {
@@ -122,6 +123,41 @@ export const ChipSkeleton: Story = {
     await expect(canvasElement.querySelector('[data-testid="chip-skeleton"]')).toBeInTheDocument()
   }
 }
+export const ChipReadExpose: Story = {
+  name: 'Чтение текущего значения и данных',
+  render: () => ({
+    components: { D1Chip },
+    setup() {
+      const chipReference = ref<ChipExpose>()
+      const chipValue = ref<string | number>('filter')
+      const output = ref('')
+      const inspectChip = () => {
+        output.value = JSON.stringify({
+          value: chipReference.value?.getValue?.(),
+          detail: chipReference.value?.getDetail?.()
+        })
+      }
+      return { chipReference, chipValue, output, inspectChip }
+    },
+    template: `
+        <div class="wiki-storybook-flex">
+          <D1Chip ref="chipReference" :value="chipValue" :detail="{ active: chipValue === 0 }" label="Filter"/>
+          <button type="button" class="wiki-storybook-button" data-testid="chip-update" @click="chipValue = 0">Update filter</button>
+          <button type="button" class="wiki-storybook-button" data-testid="chip-inspect" @click="inspectChip">Inspect filter</button>
+          <output data-testid="chip-exposed">{{ output }}</output>
+        </div>
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const inspect = canvas.getByTestId('chip-inspect')
+    await userEvent.click(inspect)
+    await expect(canvas.getByTestId('chip-exposed')).toHaveTextContent('{"value":"filter","detail":{"active":false}}')
+    await userEvent.click(canvas.getByTestId('chip-update'))
+    await userEvent.click(inspect)
+    await expect(canvas.getByTestId('chip-exposed')).toHaveTextContent('{"value":0,"detail":{"active":true}}')
+  }
+}
 export const ChipTestStatesAndCombinations: Story = {
   name: 'Тест: Состояния, иконки, теги и комбинации свойств',
   render: () => ({
@@ -132,9 +168,14 @@ export const ChipTestStatesAndCombinations: Story = {
           <D1Chip data-testid="chip-default-span" label="Default" icon="home" icon-trailing="close" />
           <D1Chip data-testid="chip-disabled-selected" label="Disabled Selected" disabled selected />
           <D1Chip data-testid="chip-readonly" label="Readonly" readonly focus />
-          <D1Chip data-testid="chip-loading" label="Loading" loading inverse />
+          <D1Chip data-testid="chip-loading" label="Loading" :loading="{ visible: true }" inverse />
           <D1Chip data-testid="chip-grid" label="Grid" grid text-align="center" />
-          <D1Chip data-testid="chip-button" label="Native Button" tag="button" />
+          <D1Chip data-testid="chip-button" label="Native Button" tag="button" type="submit" />
+          <D1Chip data-testid="chip-anchor" tag="a" href="/" label-id="chip-link-label" aria-label="All filters">Filters</D1Chip>
+          <D1Chip data-testid="chip-hidden-icons" :icon="{ icon: 'star' }" :icon-trailing="{ icon: 'close' }" icon-hide/>
+          <D1Chip data-testid="chip-trailing-turn" icon="star" icon-trailing="expand_more" icon-turn icon-trailing-turn-only/>
+          <D1Chip data-testid="chip-leading-dir" icon="arrow_forward" icon-dir icon-palette :icon-attrs="{ title: 'Direction' }"/>
+          <D1Chip data-testid="chip-trailing-dir" icon="star" icon-trailing="arrow_forward" icon-dir icon-trailing-dir-only icon-trailing-palette/>
           <D1Chip data-testid="chip-zero" :label="0" :value="0" />
         </div>
       
@@ -161,9 +202,30 @@ export const ChipTestStatesAndCombinations: Story = {
     await expect(readonlyChip).toHaveClass('d1-chip--focus')
 
     await expect(loadingChip).toHaveClass('d1-chip--inverse')
+    await expect(loadingChip).toHaveAttribute('aria-disabled', 'true')
     await expect(gridChip).toHaveClass('d1-chip--grid')
     await expect(gridChip).toHaveClass('d1-chip--textAlign--center')
     await expect(buttonChip?.tagName).toBe('BUTTON')
+    await expect(buttonChip).toHaveAttribute('type', 'submit')
+    const link = canvasElement.querySelector('[data-testid="chip-anchor"]')
+    await expect(link?.tagName).toBe('A')
+    await expect(link).toHaveAttribute('href', '/')
+    await expect(link).toHaveAccessibleName('All filters')
+    await expect(link?.querySelector('#chip-link-label')).toHaveTextContent('Filters')
+    const hiddenIcons = canvasElement.querySelector('[data-testid="chip-hidden-icons"]')
+    await expect(hiddenIcons?.querySelector('[data-event-type="icon"]')?.className).toMatch(/--hide(?: |$)/)
+    const trailingTurn = canvasElement.querySelector('[data-testid="chip-trailing-turn"]')
+    await expect(trailingTurn?.querySelector('[data-event-type="icon"]')?.className).not.toMatch(/--turn(?: |$)/)
+    await expect(trailingTurn?.querySelector('[data-event-type="icon-trailing"]')?.className).toMatch(/--turn(?: |$)/)
+    const leadingDirection = canvasElement.querySelector('[data-testid="chip-leading-dir"] [data-event-type="icon"]')
+    await expect(leadingDirection?.className).toMatch(/--dir(?: |$)/)
+    await expect(leadingDirection?.className).toMatch(/--asPalette(?: |$)/)
+    await expect(leadingDirection).toHaveAttribute('title', 'Direction')
+    const trailingDirection = canvasElement.querySelector('[data-testid="chip-trailing-dir"]')
+    await expect(trailingDirection?.querySelector('[data-event-type="icon"]')?.className).not.toMatch(/--dir(?: |$)/)
+    const trailingIcon = trailingDirection?.querySelector('[data-event-type="icon-trailing"]')
+    await expect(trailingIcon?.className).toMatch(/--dir(?: |$)/)
+    await expect(trailingIcon?.className).toMatch(/--asPalette(?: |$)/)
     await expect(zeroChip).toHaveTextContent('0')
     await expect(zeroChip).toHaveAttribute('data-value', '0')
   }
@@ -173,35 +235,46 @@ export const ChipTestEvents: Story = {
   render: () => ({
     components: { D1Chip },
     setup() {
-      const lastClicked = ref<unknown>('none')
-      const onClickLite = (payload: { value?: unknown }) => {
-        lastClicked.value = payload?.value
+      const lastClicked = ref('none')
+      const clickCount = ref(0)
+      const onClick = () => {
+        clickCount.value++
       }
-      return { lastClicked, onClickLite }
+      const onClickLite = (payload: { value?: unknown, detail?: Record<string, unknown> }) => {
+        lastClicked.value = JSON.stringify({ value: payload.value, detail: payload.detail })
+      }
+      return { lastClicked, clickCount, onClick, onClickLite }
     },
     template: `
         
         <div class="wiki-storybook-flex-column">
           <div class="wiki-storybook-flex">
-            <D1Chip data-testid="chip-click-active" label="Active" :value="0" @click-lite="onClickLite" />
-            <D1Chip data-testid="chip-click-disabled" label="Disabled" value="blocked" disabled @click-lite="onClickLite" />
+            <D1Chip data-testid="chip-click-active" label="Active" :index="9" :detail="{ selected: true }" @click="onClick" @click-lite="onClickLite" />
+            <D1Chip data-testid="chip-click-zero" label="Zero" :value="0" :index="9" @click="onClick" @click-lite="onClickLite" />
+            <D1Chip data-testid="chip-click-disabled" label="Disabled" value="blocked" disabled @click="onClick" @click-lite="onClickLite" />
           </div>
-          <output data-testid="chip-last-clicked">{{ String(lastClicked) }}</output>
+          <output data-testid="chip-last-clicked">{{ lastClicked }}</output>
+          <output data-testid="chip-click-count">{{ clickCount }}</output>
         </div>
       
     `
   }),
   play: async ({ canvasElement }) => {
-    const activeChip = canvasElement.querySelector('[data-testid="chip-click-active"]')
-    const disabledChip = canvasElement.querySelector('[data-testid="chip-click-disabled"]')
-    if (activeChip) {
-      await userEvent.click(activeChip)
-    }
-    await expect(canvasElement.querySelector('[data-testid="chip-last-clicked"]')).toHaveTextContent('0')
-    if (disabledChip) {
-      await userEvent.click(disabledChip)
-    }
-    await expect(canvasElement.querySelector('[data-testid="chip-last-clicked"]')).toHaveTextContent('0')
+    const canvas = within(canvasElement)
+    const activeChip = canvas.getByTestId('chip-click-active')
+    const disabledChip = canvas.getByTestId('chip-click-disabled')
+    await userEvent.click(activeChip)
+    await expect(canvas.getByTestId('chip-last-clicked')).toHaveTextContent('{"value":9,"detail":{"selected":true}}')
+    await expect(canvas.getByTestId('chip-click-count')).toHaveTextContent('1')
+    await userEvent.keyboard('{Enter}')
+    await userEvent.keyboard(' ')
+    await expect(canvas.getByTestId('chip-click-count')).toHaveTextContent('3')
+    await userEvent.click(disabledChip)
+    await expect(canvas.getByTestId('chip-click-count')).toHaveTextContent('3')
+    await expect(canvas.getByTestId('chip-last-clicked')).toHaveTextContent('{"value":9,"detail":{"selected":true}}')
+    await userEvent.click(canvas.getByTestId('chip-click-zero'))
+    await expect(canvas.getByTestId('chip-click-count')).toHaveTextContent('4')
+    await expect(canvas.getByTestId('chip-last-clicked')).toHaveTextContent('{"value":0}')
   }
 }
 // :story-items [!] System label / Системная метка

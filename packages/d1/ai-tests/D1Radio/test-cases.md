@@ -4,8 +4,8 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/Radio` (конструктор: `packages/constructor/src/constructors/Radio`)
 - **Целевой URL**: `http://localhost:3000/component-radio`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
-- **Всего тест-кейсов**: `19`
+- **Последняя проверка / обновление**: `2026-12-15`
+- **Всего тест-кейсов**: `18`
 
 ---
 
@@ -15,7 +15,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **Визуал и токены** | `VIS` | 4 | P0, P1 | Базовый рендеринг, `required`, описания и сообщения (`helperMessage`, `warning`, `warningMessage`, `validationMessage`, `fieldMessageAttrs`), макет (`block`/`itemCenter`/все 5 `container`/все 6 `adaptive`), состояния (`disabled`/`readonly`/`focus`/`indeterminate`/`loading`/`isSkeleton`), все 24 `palette`, иконки (`iconCheckbox`, `iconIndeterminate`, `null`) и слоты |
 | **Интерактив и функциональность** | `INT` | 6 | P0, P1 | Переключение `v-model`, группа `v-model:selected` / `v-model:modelSelected` + `valueVariant`, динамические переключатели состояний, блокировка в `disabled`/`readonly`/`loading`, методы `expose` (`setValue`, `clear`, `isChanged`, `checkValidity`, `getValidationMessage`), интеграция с `<form>` (`submit`/`reset`) |
-| **Границы и крайние случаи** | `BND` | 4 | P1, P2 | Числовой `0`, `-42`, `3.14` в `label`/`description`/`valueVariant`, пустые/пробельные строки, `hasHtmlCode` и `forceShowMessage`, многоязычие и XSS, длинный и неразрывный текст в узком контейнере `240px` |
+| **Границы и крайние случаи** | `BND` | 3 | P1, P2 | Числовой `0`, `-42`, `3.14` в `label`/`description`/`valueVariant`, пустые/пробельные строки, `hasHtmlCode` и `forceShowMessage`, многоязычие и XSS, длинный и неразрывный текст в узком контейнере `240px` |
 | **Адаптивность и вьюпорты** | `RSP` | 2 | P1, P2 | Планшет (`768×1024`) и мобильный (`375×812`, `320×568`), переключение `adaptive="rightSm"` и отсутствие горизонтального переполнения |
 | **Доступность (A11y)** | `A11Y` | 2 | P1, P2 | `aria-labelledby`, `aria-describedby`, явные `labelId`/`descriptionId`/`helperId`, `tabindex`, `inputAttrs`, `aria-invalid`, `aria-readonly`, клавиатурная навигация (`Tab`, `Space`, `Arrow`) |
 | **Консоль и рантайм** | `LOG` | 1 | P0 | Все события (`update:modelValue`, `update:value`, `update:selected`, `update:modelSelected`, `input`, `inputLite`, `change`, `changeLite`, `focus`, `blur`), жизненный цикл `v-if`, `0` ошибок консоли и `[Vue warn]` |

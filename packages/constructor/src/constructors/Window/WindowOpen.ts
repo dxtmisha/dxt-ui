@@ -97,32 +97,6 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
   protected readonly first = ref<boolean>(false)
 
   /**
-   * Setup lifecycle listeners and watchers on mount.
-   *
-   * Настройка слушателей жизненного цикла и наблюдателей при монтировании.
-   */
-  override readonly onMounted = (): void => {
-    this.unmounted = false
-    this.stopWatch()
-    this.registerWatch(watch(() => this.props.open, () => this.set(this.props.open)))
-
-    if (this.props.open) {
-      this.set(this.props.open)
-    }
-  }
-
-  /**
-   * Cleanup lifecycle listeners on unmount.
-   *
-   * Очистка слушателей жизненного цикла при размонтировании.
-   */
-  override readonly onUnmounted = (): void => {
-    this.unmounted = true
-    this.stopAll()
-    this.clearAsync()
-  }
-
-  /**
    * Checks whether the element should be kept in the DOM.
    *
    * Проверяет, надо ли элемент оставить в DOM.
@@ -155,7 +129,16 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
    * @returns promise that resolves when the state is toggled / промис, который разрешается при переключении состояния
    */
   readonly set = async (open?: boolean): Promise<void> => {
-    if (this.item.value !== Boolean(open)) {
+    const targetOpen = Boolean(open)
+
+    if (targetOpen && this.status().isHide()) {
+      this.item.value = false
+    }
+
+    if (
+      this.item.value !== targetOpen
+      && !(!targetOpen && this.status().isHide())
+    ) {
       await this.toggle()
     }
   }
@@ -231,6 +214,53 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
   }
 
   /**
+   * Closes the window.
+   *
+   * Закрывает окно.
+   * @returns promise that resolves when the window is closed / промис, который разрешается при закрытии окна
+   */
+  readonly close = async (): Promise<void> => this.set(false)
+
+  /**
+   * Close handler on animation end.
+   *
+   * Обработчик закрытия по окончании анимации.
+   */
+  closeForEvent(): void {
+    if (this.status().isHide()) {
+      this.toClose()
+    } else if (!this.status().isOpen()) {
+      this.hook().closing().then()
+    }
+  }
+
+  /**
+   * Setup lifecycle listeners and watchers on mount.
+   *
+   * Настройка слушателей жизненного цикла и наблюдателей при монтировании.
+   */
+  override readonly onMounted = (): void => {
+    this.unmounted = false
+    this.stopWatch()
+    this.registerWatch(watch(() => this.props.open, () => this.set(this.props.open)))
+
+    if (this.props.open) {
+      this.set(this.props.open)
+    }
+  }
+
+  /**
+   * Cleanup lifecycle listeners on unmount.
+   *
+   * Очистка слушателей жизненного цикла при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.unmounted = true
+    this.stopAll()
+    this.clearAsync()
+  }
+
+  /**
    * Opens the window.
    *
    * Открывает окно.
@@ -239,12 +269,18 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
   readonly open = async (): Promise<void> => this.set(true)
 
   /**
-   * Closes the window.
+   * The method increases the number of clicks.
    *
-   * Закрывает окно.
-   * @returns promise that resolves when the window is closed / промис, который разрешается при закрытии окна
+   * Метод увеличивает количество кликов.
+   * @returns this instance / текущий экземпляр класса
    */
-  readonly close = async (): Promise<void> => this.set(false)
+  pressed(): this {
+    this.clicks++
+    this.startTimeout(() => {
+      this.resetClicks()
+    }, DELAY_CLICKS_RESET, TIMEOUT_CLICKS_NAME)
+    return this
+  }
 
   /**
    * Switches the state, that is, opens or closes the window, depending on the value of item.
@@ -345,7 +381,10 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
       } else {
         this.client().reset()
 
-        if (this.flash().isOpen()) {
+        if (
+          this.flash().isOpen()
+          || !this.status().isOpen()
+        ) {
           this.toClose()
         } else {
           this.startAnimationFrame(() => {
@@ -359,33 +398,6 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
         }
       }
     }
-  }
-
-  /**
-   * Close handler on animation end.
-   *
-   * Обработчик закрытия по окончании анимации.
-   */
-  closeForEvent(): void {
-    if (this.status().isHide()) {
-      this.toClose()
-    } else if (!this.status().isOpen()) {
-      this.hook().closing().then()
-    }
-  }
-
-  /**
-   * The method increases the number of clicks.
-   *
-   * Метод увеличивает количество кликов.
-   * @returns this instance / текущий экземпляр класса
-   */
-  pressed(): this {
-    this.clicks++
-    this.startTimeout(() => {
-      this.resetClicks()
-    }, DELAY_CLICKS_RESET, TIMEOUT_CLICKS_NAME)
-    return this
   }
 
   /**

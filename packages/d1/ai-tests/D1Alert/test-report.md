@@ -6,10 +6,10 @@
 - **Исходный код:** [`D1Alert`](../../src/components/Ui/Alert), [`Alert`](../../../constructor/src/constructors/Alert), [`DemoAlertPage.vue`](../../../demo/src/pages/components/DemoAlertPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-alert`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T04:03:54Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-15T17:41:15Z`
+- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568); Firefox Headless (Gecko, Puppeteer, 1440×900 / 375×812); Safari Mobile WebKit (Xcode iOS Simulator — iPhone 18 Pro)`
 - **Покрытие тест-кейсов:** `14 / 14` (`100%`)
-- **Итог:** **14 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 24 палитры, строковые/объектные иконки, блокировка `disabled` на кнопке, скелетон, `v-if` жизненный цикл, граничные значения, все 4 вьюпорта и A11y пройдены без единой ошибки или предупреждения (`consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`, `networkErrors: []`).
+- **Итог:** **14 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 24 палитры, строковые/объектные иконки, блокировка `disabled` на кнопке, плавное скрытие `opacity` с последующим удалением, скелетон, `v-if` жизненный цикл, граничные значения, все 4 вьюпорта и A11y пройдены без ошибок и предупреждений в Chrome, Firefox и Mobile Safari (`consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`, `networkErrors: []`).
 
 ---
 
@@ -19,7 +19,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Базовые варианты (`label`, `description`, только `label`, только `description`, числовые `0`) | ✅ | Отрендерены все `4` варианта; числовые `0`/`0` отображаются, пользовательские ID `#demo-alert-zero-label` и `#demo-alert-zero-description` присутствуют в DOM. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Базовые варианты (`label`, `description`, только `label`, только `description`, числовые `0`) | ✅ | Отрендерены все `4` варианта (`62` экземпляра `.d1-alert` на странице в Chrome и Firefox); числовые `0`/`0` отображаются, пользовательские ID `#demo-alert-zero-label` и `#demo-alert-zero-description` присутствуют в DOM; Mobile Safari (`iPhone 18 Pro`) без дефектов. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) ![TC-VIS-001-firefox](./screenshots/TC-VIS-001-firefox.png) ![TC-VIS-001-safari](./screenshots/TC-VIS-001-safari.png) |
 | `TC-VIS-002` | Иконки (`icon`, `iconTrailing`, объектные иконки, `iconTurn`, `iconDir`, `iconHide`, `iconAttrs`) | ✅ | В группе `4` алерта и `6` иконок (включая объектные `verified` с `palette: 'green'` и `arrow_forward` с `palette: 'blue'`). | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
 | `TC-VIS-003` | Хвостовая кнопка (`Trailing Button`) и выравнивание (`itemCenter`) | ✅ | Отрендерены `5` вариантов кнопки (строка, `0`, объект, `disabledCount: 1`, icon-only) без дубля класса `d1-alert__button`. | ![TC-VIS-003](./screenshots/TC-VIS-003.png) |
 | `TC-VIS-004` | Оформления (`primary`, `secondary`) и все `24` палитры | ✅ | Отрендерено `27` алертов (`primary`, `secondary`, `red + primary` и все `24` палитры; `paletteClassesCount: 25`) с корректным контрастом. | ![TC-VIS-004](./screenshots/TC-VIS-004.png) |
@@ -29,7 +29,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-INT-001` | Закрытие алерта (`closeButton`) и восстановление | ✅ | Клик по `.d1-alert__buttonClose` плавно удалил алерт из DOM (`2 -> 1`), сгенерировав событие `close`; `Restore Dismissed Alerts` восстановил оба алерта (`2`). | ![TC-INT-001](./screenshots/TC-INT-001.png) |
+| `TC-INT-001` | Закрытие алерта (`closeButton`) и восстановление | ✅ | Клик по `.d1-alert__buttonClose` плавно снизил `opacity` (`6` `requestAnimationFrame`-замеров с падением `opacity < 1`) и удалил алерт из DOM (`2 -> 1`), сгенерировав событие `close`; `Restore Dismissed Alerts` восстановил оба алерта (`2`). | ![TC-INT-001](./screenshots/TC-INT-001.png) |
 | `TC-INT-002` | События хвостовой кнопки, блокировка `disabled` и отображение `Payload` | ✅ | Клик по `Disabled Action` заблокирован (состояние `DemoValue` не изменилось); клик по `Trigger` обновил `DemoValue` на `Value: clickLite` и `Payload: [{"type":"click","value":"trigger-click"}]`. | ![TC-INT-002](./screenshots/TC-INT-002.png) |
 | `TC-INT-003` | События ссылок, действий и переключатели `actionsHide`, `iconTurn`, `iconHide` | ✅ | Переключатели применили классы `.d1-icon--turn`, `.d1-icon--hide` и скрыли/показали `.d1-actions`. | — |
 | `TC-INT-004` | Переключение `D1Skeleton` и жизненный цикл `v-if` | ✅ | `Unmount Alert` удалил алерт из DOM (`Mounted: false`), `Mount Alert` восстановил его без ошибок. | — |

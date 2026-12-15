@@ -4,8 +4,8 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/Button`, `packages/constructor/src/constructors/Button`, `packages/demo/src/pages/components/DemoButtonPage.vue`
 - **Целевой URL**: `http://localhost:3000/component-button`
 - **Справочные материалы**: `Отсутствуют`
-- **Последняя проверка / обновление**: `2026-11-25`
-- **Всего тест-кейсов**: `14`
+- **Последняя проверка / обновление**: `2026-12-15`
+- **Всего тест-кейсов**: `15`
 
 ---
 
@@ -13,7 +13,7 @@
 
 | Категория | Код | Кол-во | Распределение приоритетов | Область фокуса |
 | :--- | :--- | :--- | :--- | :--- |
-| **Визуал и токены** | `VIS` | 4 | P0, P1 | Варианты (`primary`, `secondary`, `outline`, `text`), размеры (`xs`–`xl`), все 24 палитры, формы (`roundedFull`, `hasLabelMinWidth`, `inverse`, `grid`), `textAlign` |
+| **Визуал и токены** | `VIS` | 4 | P0, P1 | Варианты (`primary`, `secondary`, `outline`, `text`), размеры (`xs`–`xl`), все 24 палитры, формы (`roundedFull`, `hasLabelMinWidth`, `inverse`, `blur`, `grid`), `textAlign` |
 | **Интерактивность и функционал** | `INT` | 5 | P0, P1 | Состояния и динамические переключения, блокировка кликов (`disabled`, `readonly`, `loading`), `noPointerEvents` иконки, события `click`/`clickLite` с payload, `expose` (`getValue`, `getDetail`), форма (`submit`/`reset`), жизненный цикл `v-if` |
 | **Границы и крайние случаи** | `BND` | 2 | P1 | Пустые/пробельные `label`, числовые `0`, отрицательные/дробные числа, одиночный символ, длинный и неразрывный текст в узком `DemoBox`, Unicode, XSS-экранирование, слот `#default`, теги `button`/`a`/`span` |
 | **Адаптивность и viewport** | `RSP` | 2 | P1 | Десктоп (`1440×900`), планшет (`768×1024`), мобильный (`375×812` / `320×568`), все 13 режимов `adaptive` и все 10 режимов `container` |
@@ -36,14 +36,14 @@
 - **Ожидаемый результат**: Все 4 варианта и 5 размеров отображаются корректно без обрезания текста и наложения.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-VIS-001.png`)
 
-#### [TC-VIS-002] Все 24 палитры, иконки, формы, `inverse`, `grid` и выравнивание текста
+#### [TC-VIS-002] Все 24 палитры, иконки, формы, `inverse`, `blur`, `grid` и выравнивание текста
 - **Приоритет**: `P1 (High)`
 - **Категория**: `Визуал и дизайн-система`
 - **Предусловия**: Открыть `http://localhost:3000/component-button`, viewport `1440×900`.
 - **Шаги теста**:
   1. Проверить группу `Palettes (All 24)` на наличие всех 24 палитр (`.d1-palette--*`).
-  2. Проверить группы `Icons & Icon Modifiers` (`icon`, `iconTrailing`, объекты, `iconTurn`, `iconTrailingTurnOnly`, `iconDir`, `iconTrailingDirOnly`, `iconPalette`, `iconTrailingPalette`, `iconHide`, `iconAttrs`) и `Shapes, Inverse, Grid & Text Alignment` (`roundedFull`, `hasLabelMinWidth`, `inverse`, `grid`, `textAlign` `left`/`center`/`right`).
-- **Ожидаемый результат**: Все палитры, модификаторы иконок, формы, режимы сетки и выравнивания применяются согласно токенам D1.
+  2. Проверить группы `Icons & Icon Modifiers` (`icon`, `iconTrailing`, объекты, `iconTurn`, `iconTrailingTurnOnly`, `iconDir`, `iconTrailingDirOnly`, `iconPalette`, `iconTrailingPalette`, `iconHide`, `iconAttrs`) и `Shapes, Inverse, Blur, Grid & Text Alignment` (`roundedFull`, `hasLabelMinWidth`, `inverse`, `blur`, `grid`, `textAlign` `left`/`center`/`right`).
+- **Ожидаемый результат**: Все палитры, модификаторы иконок, формы, `blur`, режимы сетки и выравнивания применяются согласно токенам D1.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-VIS-002.png`)
 
 #### [TC-VIS-003] Состояния компонента (Focus, Selected, Disabled, Readonly, Loading, Skeleton) и комбинации

@@ -42,8 +42,8 @@ describe('AlertDesign', () => {
           AlertProps
         >('d1.alert', props, { classes: classesToken })
 
-        designClasses = (design as any).initClasses()
-        elementHtmlRef = (design.expose() as any).elementHtml
+        designClasses = (design as unknown as { initClasses(): Partial<AlertClasses> }).initClasses()
+        elementHtmlRef = (design.expose() as AlertExpose & { elementHtml: Ref<HTMLDivElement | undefined> }).elementHtml
         return design.render()
       }
     })
@@ -64,10 +64,49 @@ describe('AlertDesign', () => {
     expect(designClasses.description).toBe('d1-alert__description')
     expect(designClasses.body).toBe('d1-alert__body')
     expect(designClasses.button).toBe('d1-alert__button')
+    expect(designClasses.buttons).toBe('d1-alert__buttons')
     expect(designClasses.buttonClose).toBe('d1-alert__buttonClose')
     expect(designClasses.links).toBe('d1-alert__links')
     expect(designClasses.linksItem).toBe('d1-alert__links__item')
     expect(designClasses.actions).toBe('d1-alert__actions')
+  })
+
+  it('should ignore undefined body and trailing slots without rendering empty wrappers', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    cleanups.push(() => container.remove())
+
+    const AlertHost = defineComponent({
+      setup() {
+        const props: AlertProps = reactive({
+          role: 'alert',
+          label: 'Slots Guard'
+        })
+        const design = new AlertDesign<
+          AlertComponents,
+          AlertExpose,
+          AlertClasses,
+          AlertProps
+        >('d1.alert', props)
+
+        return design.render()
+      }
+    })
+
+    const app = createApp({
+      render() {
+        return h(AlertHost, null, {
+          body: undefined,
+          trailing: undefined
+        })
+      }
+    })
+    app.mount(container)
+    cleanups.push(() => app.unmount())
+    await nextTick()
+
+    expect(container.querySelector('.d1-alert__body')).toBeNull()
+    expect(container.querySelector('.d1-alert__trailing')).toBeNull()
   })
 
   it('should merge external attrs class, style, and onTransitionend via mergeProps', async () => {

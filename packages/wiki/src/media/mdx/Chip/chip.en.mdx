@@ -1,10 +1,10 @@
 import { Source } from '@storybook/addon-docs/blocks';
 
-## Description
-
 Compact interactive element for representing input, attributes, actions, and filters in the user interface.
 
 Chip provides a unified component for displaying discrete information in a compact format with support for selection states, icons, and adaptive behavior. Inherits Button functionality while adding specialized styling and semantics for working with tags, filters, and statuses. Ensures a consistent API for creating interactive chips with support for clicks, disabled/selected states, and icon integration.
+
+Chip renders a `<span role="button">` by default and supports Enter and Space. Use `tag="button"` for native button or form behavior, or `tag="a"` with `href` or `to` for navigation.
 
 **Core capabilities:**
 
@@ -29,7 +29,11 @@ Chip provides a unified component for displaying discrete information in a compa
 import { ref } from 'vue'
 
 const selectedFilters = ref(['active', 'verified'])
-const tags = ref(['Vue', 'TypeScript', 'UI'])
+const lastAction = ref()
+
+const handleChipClick = (action) => {
+  lastAction.value = action.detail
+}
 
 const toggleFilter = (filter) => {
   const index = selectedFilters.value.indexOf(filter)
@@ -62,10 +66,13 @@ const toggleFilter = (filter) => {
   <Chip
     value="filter-tag"
     :detail="{ category: 'status', type: 'active' }"
-    @click="handleChipClick"
+    @click-lite="handleChipClick"
   >
     Active
   </Chip>
+
+  <output v-if="lastAction">{{ lastAction.category }}</output>
+  <Chip tag="a" href="/">View all filters</Chip>
 </template>
   `}
     language="html"

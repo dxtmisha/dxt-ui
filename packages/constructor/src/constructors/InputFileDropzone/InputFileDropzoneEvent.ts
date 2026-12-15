@@ -14,12 +14,12 @@ export class InputFileDropzoneEvent {
    * Constructor.
    *
    * Конструктор.
-   * @param files file manager instance / экземпляр менеджера файлов
-   * @param dropzone dropzone instance / экземпляр области сброса
+   * @param dropzone dropzone instance getter / геттер экземпляра области сброса
+   * @param files file manager instance getter / геттер экземпляра менеджера файлов
    */
   constructor(
-    protected readonly files: InputFileDropzoneFiles,
-    protected readonly dropzone: DropzoneInclude
+    protected readonly dropzone: () => DropzoneInclude,
+    protected readonly files: () => InputFileDropzoneFiles
   ) { }
 
   /**
@@ -28,7 +28,7 @@ export class InputFileDropzoneEvent {
    * Открывает диалог выбора файла.
    */
   readonly open = (): void => {
-    this.dropzone.expose.open?.()
+    this.dropzone().expose.open?.()
   }
 
   /**
@@ -42,6 +42,6 @@ export class InputFileDropzoneEvent {
     _event: Event,
     validationData: FieldValidationItem<FileList | undefined>
   ): void => {
-    this.files.setFiles(validationData.value)
+    this.files().setFiles(validationData.value)
   }
 }
