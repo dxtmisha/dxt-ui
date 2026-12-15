@@ -50,10 +50,10 @@ const valueItem = new FieldValueInclude<string>(
 - `readonly item: Ref<Value | undefined>` — Giá trị phản ứng thô hiện tại.
 - `readonly isFull: Ref<boolean>` — Cho biết giá trị hiện tại đã hoàn chỉnh hay chưa (dùng cho mặt nạ và số điện thoại).
 - `readonly itemByFull: ComputedRef<Value | undefined>` — Giá trị hiện tại (hoặc `props.valueVariant` khi bật `isValueVariant`) nếu `isFull` là `true`, ngược lại là `undefined`.
-- `get number(): number` — Giá trị chuyển đổi sang số, hoặc `0` khi rỗng.
-- `get string(): string` — Biểu diễn chuỗi qua `anyToString(item.value)`.
 - `get boolean(): boolean` — Trạng thái có dữ liệu có xét `isZeroTrue`.
 - `get length(): number` — Độ dài chuỗi/mảng/tập hợp qua `getLength(item.value)`.
+- `get number(): number` — Giá trị chuyển đổi sang số, hoặc `0` khi rỗng.
+- `get string(): string` — Biểu diễn chuỗi qua `anyToString(item.value)`.
 
 ### Trạng thái & Truy xuất
 
@@ -65,14 +65,14 @@ const valueItem = new FieldValueInclude<string>(
 ### Thay đổi giá trị & Hành động
 
 - `set(value: unknown): this` — Cập nhật `item.value` qua `setValues()` (tuân thủ `multiple` và `maxlength`) và chuyển tiếp `setValue()` cho thành phần bọc ngoài.
-- `setByEvent(eventValue: unknown): this` — Áp dụng giá trị, `hasEdit` và `isFull` từ đối tượng sự kiện, payload dữ liệu hoặc giá trị nguyên thủy.
-- `setByTarget(target?: HTMLInputElement | null): this` — Gán `target.checked` cho checkbox hoặc `target.value` cho các input khác.
 - `setByChecked(event: Event): this` — Gán `input.checked` từ `event.target`.
+- `setByEvent(eventValue: unknown): this` — Áp dụng giá trị, `hasEdit` và `isFull` từ đối tượng sự kiện, payload dữ liệu hoặc giá trị nguyên thủy.
 - `setByRadio(event: Event): this` — Gán `input.value` khi được chọn hoặc `''` khi bỏ chọn.
-- `setValueByRadio(value: unknown): this` — Gán giá trị boolean `value === props.valueVariant`.
+- `setByTarget(target?: FieldElementDom | HTMLSelectElement | null): this` — Gán `target.checked` cho checkbox hoặc `target.value` cho các phần tử input, textarea và select khác.
 - `setFull(isFull: boolean): void` — Cập nhật `isFull.value`.
 - `setHasEdit(hasEdit: boolean): void` — Cập nhật `hasEdit.value`.
 - `setToOriginal(): this` — Khôi phục `item.value` về `getOriginal()`.
+- `setValueByRadio(value: unknown): this` — Gán giá trị boolean `value === props.valueVariant`.
 - `clear(): this` — Đặt lại `item.value` về `unref(original)`, gọi `element?.()?.clear()`, đặt `hasEdit = false` và `isFull = true`.
 - `expose(): Pick<FieldBasicExpose<Value | undefined>, 'value' | 'getValue' | 'setValue' | 'clear'>` — Trả về giao diện expose giá trị tiêu chuẩn.
 

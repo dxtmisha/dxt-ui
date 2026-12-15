@@ -177,9 +177,9 @@ await expect(canvas.getByText('Custom dropzone content slot')).toBeInTheDocument
       `,
       play: `
 const canvas = within(canvasElement)
-const valEl = canvas.getByTestId('ifd-test-validation')
-await expect(valEl).toHaveAttribute('aria-describedby')
-await expect(valEl.querySelector('input[type="file"]')).toHaveAttribute('multiple')
+const validationElement = canvas.getByTestId('ifd-test-validation')
+await expect(validationElement).toHaveAttribute('aria-describedby')
+await expect(validationElement.querySelector('input[type="file"]')).toHaveAttribute('multiple')
 
 await userEvent.click(canvas.getByRole('button', { name: 'Call open()' }))
 await expect(canvas.getByTestId('ifd-test-opened')).toHaveTextContent('true')

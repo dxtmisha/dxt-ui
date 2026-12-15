@@ -69,7 +69,8 @@ export class Dropzone extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         this.naming,
-        this.slots
+        this.slots,
+        () => this.callInstance('skeleton', item => item)
       ]
     },
     events: {
@@ -80,7 +81,10 @@ export class Dropzone extends DesignLogicAbstract<
     },
     files: {
       item: DropzoneFiles,
+      conditions: () => DropzoneFiles.is(this.props),
       parameters: () => [
+        this.props,
+        () => this.i('input'),
         () => this.i('model'),
         this.emits
       ]
@@ -91,7 +95,11 @@ export class Dropzone extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         this.naming,
-        this.components
+        this.components,
+        () => ({
+          disabled: this.props.disabled,
+          noPointerEvents: true
+        })
       ]
     },
     input: {

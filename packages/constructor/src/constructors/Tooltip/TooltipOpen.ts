@@ -1,7 +1,7 @@
 // ai-none
 
 import { nextTick, watch } from 'vue'
-import { type ConstrEmit, DesignLifecycleDelayAbstract, EventItem } from '@dxtmisha/functional'
+import { type ConstrEmit, DesignLifecycleDelayAbstract, EventItem, isDomRuntime } from '@dxtmisha/functional'
 
 import type { TooltipPosition } from './TooltipPosition'
 import type { TooltipStatus } from './TooltipStatus'
@@ -109,7 +109,7 @@ export class TooltipOpen extends DesignLifecycleDelayAbstract {
    * Запуск прослушивания событий скролла и ухода мыши.
    */
   eventStart(): void {
-    if (!this.props.embedded) {
+    if (!this.props.embedded && isDomRuntime()) {
       this.startEventItem()
     }
   }
@@ -155,7 +155,7 @@ export class TooltipOpen extends DesignLifecycleDelayAbstract {
     const status = this.status()
 
     if (
-      status.isText()
+      (!open || status.isText())
       && !status.isMatch(open)
     ) {
       this.clearAsync()

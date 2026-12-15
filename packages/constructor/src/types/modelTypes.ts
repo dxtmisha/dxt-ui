@@ -138,12 +138,14 @@ export type ModelPropsE164<Value = string | undefined> = {
  * Свойства для файлов модели, используемых с v-model
  */
 export type ModelPropsFiles<Value = FileList | undefined> = {
+  /** Files prop/ Свойство файлов */
+  'files'?: Value
   /** Model files prop/ Свойство файлов модели */
   'modelFiles'?: Value
   /** Update files handler/ Обработчик обновления файлов */
-  'onUpdate:files'?: (value: Value) => void
+  'onUpdate:files'?: ((value: Value) => void) | (((value: Value) => void)[])
   /** Update model files handler/ Обработчик обновления файлов модели */
-  'onUpdate:modelFiles'?: (value: Value) => void
+  'onUpdate:modelFiles'?: ((value: Value) => void) | (((value: Value) => void)[])
 }
 
 /**

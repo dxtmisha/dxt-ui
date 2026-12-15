@@ -322,6 +322,46 @@ describe('Checkbox (integration)', () => {
     expect(input.checked).toBe(false)
     expect(exposed.getValue()).toBe(false)
     expect(emitted).toEqual([])
+
+    props.readonly = false
+    props.loading = true
+    await nextTick()
+
+    expect(input.getAttribute('aria-disabled')).toBe('true')
+    const loadingClickEvent = new MouseEvent('click', { bubbles: true, cancelable: true })
+    input.dispatchEvent(loadingClickEvent)
+    await nextTick()
+    expect(loadingClickEvent.defaultPrevented).toBe(true)
+
+    input.checked = true
+    input.dispatchEvent(new Event('input'))
+    await nextTick()
+
+    expect(input.checked).toBe(false)
+    expect(exposed.getValue()).toBe(false)
+    expect(emitted).toEqual([])
+  })
+
+  it('should synchronize modelSelected and valueVariant on initial render and updates', async () => {
+    const { container, props, emitted } = mountCheckbox({
+      label: 'First Variant',
+      modelSelected: 'first',
+      valueVariant: 'first'
+    })
+
+    const input = container.querySelector('input[type="checkbox"]') as HTMLInputElement
+    expect(input.checked).toBe(true)
+
+    props.modelSelected = 'second'
+    await nextTick()
+    expect(input.checked).toBe(false)
+
+    input.checked = true
+    input.dispatchEvent(new Event('input'))
+    await nextTick()
+
+    expect(emitted).toContainEqual(['update:selected', 'first'])
+    expect(emitted).toContainEqual(['update:modelSelected', 'first'])
   })
 
   it('should synchronize selected and valueVariant in both directions', async () => {
@@ -372,6 +412,25 @@ describe('Checkbox (integration)', () => {
     const input = container.querySelector('input[type="checkbox"]') as HTMLInputElement
     expect(input.getAttribute('aria-invalid')).toBe('true')
     expect(container.querySelector('.d1-fieldMessage__error')?.textContent).toBe('Field is required')
+  })
+
+  it('should render helper and validation messages without label or description and keep message lazy when absent', async () => {
+    const { container, props, logicInstance } = mountCheckbox({
+      label: 'Only label'
+    })
+
+    expect(logicInstance.hasInstance('message')).toBe(false)
+
+    props.label = undefined
+    await nextTick()
+    expect(container.querySelector('.d1-checkbox__info')).toBeNull()
+    expect(logicInstance.hasInstance('message')).toBe(false)
+
+    props.validationMessage = 'Must confirm'
+    await nextTick()
+    expect(logicInstance.hasInstance('message')).toBe(true)
+    expect(container.querySelector('.d1-checkbox__info')).not.toBeNull()
+    expect(container.querySelector('.d1-fieldMessage__error')?.textContent).toBe('Must confirm')
   })
 
   it('should apply skeleton classes and integrate with Form context', async () => {

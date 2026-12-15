@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { reactive } from 'vue'
 
 import { DropzoneEvents } from '../DropzoneEvents'
@@ -6,7 +6,7 @@ import type { DropzoneProps } from '../props'
 
 describe('DropzoneEvents', () => {
   describe('Initial state and event bindings', () => {
-    it('should initialize with enter set to false and expose drag event handlers', () => {
+    it('should initialize with enter set to false and expose drag event handlers including onDragover', () => {
       const props = reactive<DropzoneProps>({})
       const events = new DropzoneEvents(props)
 
@@ -14,50 +14,75 @@ describe('DropzoneEvents', () => {
 
       const binds = events.binds
       expect(typeof binds.onDragenter).toBe('function')
+      expect(typeof binds.onDragover).toBe('function')
       expect(typeof binds.onDragleave).toBe('function')
       expect(typeof binds.onDrop).toBe('function')
     })
   })
 
-  describe('Drag-and-drop state transitions', () => {
-    it('should toggle enter to true on dragenter and back to false on dragleave', () => {
+  describe('Drag-and-drop state transitions and default prevention', () => {
+    it('should toggle enter to true on dragenter and dragover, prevent default on dragover, and reset on dragleave', () => {
       const props = reactive<DropzoneProps>({})
       const events = new DropzoneEvents(props)
+      const preventDefault = vi.fn()
+      const dragOverEvent = { preventDefault } as unknown as DragEvent
 
       ;(events.binds.onDragenter as () => void)()
       expect(events.enter.value).toBe(true)
 
       ;(events.binds.onDragleave as () => void)()
       expect(events.enter.value).toBe(false)
+
+      ;(events.binds.onDragover as (event?: DragEvent) => void)(dragOverEvent)
+      expect(preventDefault).toHaveBeenCalledTimes(1)
+      expect(events.enter.value).toBe(true)
+
+      ;(events.binds.onDragleave as () => void)()
+      expect(events.enter.value).toBe(false)
     })
 
-    it('should reset enter to false on drop after dragenter', () => {
+    it('should prevent default on drop when interactive and reset enter to false', () => {
       const props = reactive<DropzoneProps>({})
       const events = new DropzoneEvents(props)
+      const preventDefault = vi.fn()
+      const dropEvent = { preventDefault } as unknown as DragEvent
 
       ;(events.binds.onDragenter as () => void)()
       expect(events.enter.value).toBe(true)
 
-      ;(events.binds.onDrop as () => void)()
+      ;(events.binds.onDrop as (event?: DragEvent) => void)(dropEvent)
+      expect(preventDefault).toHaveBeenCalledTimes(1)
       expect(events.enter.value).toBe(false)
     })
   })
 
   describe('Disabled and readonly guards', () => {
-    it('should ignore dragenter when disabled is true', () => {
+    it('should ignore dragenter and dragover and skip preventDefault when disabled is true', () => {
       const props = reactive<DropzoneProps>({ disabled: true })
       const events = new DropzoneEvents(props)
+      const preventDefault = vi.fn()
+      const dragEvent = { preventDefault } as unknown as DragEvent
 
       ;(events.binds.onDragenter as () => void)()
+      ;(events.binds.onDragover as (event?: DragEvent) => void)(dragEvent)
+      ;(events.binds.onDrop as (event?: DragEvent) => void)(dragEvent)
+
       expect(events.enter.value).toBe(false)
+      expect(preventDefault).not.toHaveBeenCalled()
     })
 
-    it('should ignore dragenter when readonly is true', () => {
+    it('should ignore dragenter and dragover and skip preventDefault when readonly is true', () => {
       const props = reactive<DropzoneProps>({ readonly: true })
       const events = new DropzoneEvents(props)
+      const preventDefault = vi.fn()
+      const dragEvent = { preventDefault } as unknown as DragEvent
 
       ;(events.binds.onDragenter as () => void)()
+      ;(events.binds.onDragover as (event?: DragEvent) => void)(dragEvent)
+      ;(events.binds.onDrop as (event?: DragEvent) => void)(dragEvent)
+
       expect(events.enter.value).toBe(false)
+      expect(preventDefault).not.toHaveBeenCalled()
     })
 
     it('should still reset active enter state on dragleave or drop if disabled changes dynamically', () => {

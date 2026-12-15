@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/Block` (`packages/constructor/src/constructors/Block`, `packages/demo/src/pages/components/DemoBlockPage.vue`)
 - **Целевой URL**: `http://localhost:3000/component-block`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление**: `2026-12-15`
 - **Всего тест-кейсов**: `14`
 
 ---

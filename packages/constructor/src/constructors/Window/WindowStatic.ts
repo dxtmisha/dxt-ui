@@ -84,11 +84,13 @@ export class WindowStatic extends DesignLifecycleAbstract {
    * Стартует событие слежения за статусами.
    */
   start(): void {
-    this.registerEventItem(
-      'resize',
-      () => new EventItem(window, ['resize'], this.listener),
-      true
-    )
+    if (isDomRuntime()) {
+      this.registerEventItem(
+        'resize',
+        () => new EventItem(window, ['resize'], this.listener),
+        true
+      )
+    }
   }
 
   /**

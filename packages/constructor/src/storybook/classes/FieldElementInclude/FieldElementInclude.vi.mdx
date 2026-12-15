@@ -8,10 +8,10 @@ Lớp `FieldElementInclude` trong `@dxtmisha/constructor` giải quyết và qu�
 
 ## Các tính năng chính
 
-- **Mở gói phần tử thống nhất (`get()`)** — trích xuất `HTMLInputElement` gốc từ phần tử DOM trực tiếp hoặc từ đối tượng bao chứa thuộc tính `input` hoặc `elementHtml` (tự động mở gói Vue `Ref` qua `unref`).
-- **Xóa giá trị an toàn trên lớp bao (`clear()`)** — kiểm tra `isFunction(element.clear)` trước khi gọi `clear()` trên thành phần bao (như `Mask`), bỏ qua an toàn với phần tử gốc hoặc thuộc tính không phải hàm.
-- **Tìm kiếm ưu tiên trong biểu mẫu và toàn cục (`findByName()`)** — chấp nhận `HTMLInputElement` trực tiếp, thuộc tính `name` hoặc bộ chọn CSS; ưu tiên tìm trong `<form>` cha trước khi tìm toàn cục trên `document` khi `isGlobal` là `true`.
-- **Chống ngoại lệ và đẳng cấu SSR** — bảo vệ mọi truy vấn DOM bằng `isDomRuntime()` và bắt an toàn lỗi `DOMException` khi bộ chọn CSS không hợp lệ.
+- **Mở gói phần tử thống nhất (`get()`)** — trích xuất `HTMLInputElement` gốc từ phần tử DOM trực tiếp hoặc từ đối tượng bao chứa thuộc tính `input` hoặc `elementHtml` (tự động mở gói Vue `Ref` qua `unref`, chuẩn hóa `null` thành `undefined` và kiểm tra đối tượng bằng `isObject`).
+- **Xóa giá trị an toàn trên lớp bao (`clear()`)** — kiểm tra `isObject(element)` và `isFunction(element.clear)` trước khi gọi `clear()` trên thành phần bao (như `Mask`), bỏ qua an toàn với phần tử gốc hoặc thuộc tính không phải hàm.
+- **Tìm kiếm ưu tiên trong biểu mẫu và toàn cục (`findByName()`)** — chấp nhận `HTMLInputElement` trực tiếp, thuộc tính `name` hoặc bộ chọn CSS; tự động thoát ký tự dấu ngoặc kép, dấu gạch chéo ngược và xuống dòng trong `[name="..."]` để tránh thoát khỏi bộ chọn CSS, và dự phòng tìm trên `document` khi `isGlobal` là `true`.
+- **Chống ngoại lệ và đẳng cấu SSR** — bảo vệ mọi truy vấn DOM bằng `isDomRuntime()` cùng `typeof Element !== 'undefined'`, thoát sớm với bộ chọn rỗng và bắt an toàn lỗi `DOMException` khi bộ chọn CSS không hợp lệ.
 
 ## Phương thức
 
@@ -37,7 +37,7 @@ const elementItem = new FieldElementInclude({ name: 'password' }, inputRef)
 
 ### Truy cập phần tử và hành động
 
-- `get(): HTMLInputElement | undefined` — Trả về `HTMLInputElement` gốc được mở gói từ `element.input`, `element.elementHtml` hoặc nút DOM trực tiếp, hoặc `undefined` khi chưa gắn kết.
+- `get(): HTMLInputElement | undefined` — Trả về `HTMLInputElement` gốc được mở gói từ `element.input`, `element.elementHtml` hoặc nút DOM trực tiếp, hoặc `undefined` khi chưa gắn kết (`null` được chuẩn hóa thành `undefined`).
 - `getElement(): Ref<FieldElementInput>` — Trả về Vue `Ref<FieldElementInput>` ban đầu.
 - `clear(): this` — Gọi `element.clear()` khi ref được bao cung cấp hàm `clear` và trả về `this` để gọi nối tiếp.
 
@@ -45,7 +45,7 @@ const elementItem = new FieldElementInclude({ name: 'password' }, inputRef)
 
 #### `findByName`
 
-Tìm `HTMLInputElement` đích bằng cách trả về trực tiếp `Element` được truyền vào, tìm `[name="..."]` trong `<form>` cha của phần tử hiện tại và tùy chọn tìm dự phòng bằng `document.querySelector` toàn cục.
+Tìm `HTMLInputElement` đích bằng cách trả về trực tiếp `Element` được truyền vào, tìm theo bộ chọn đã thoát ký tự `[name="..."]` trong `<form>` cha của phần tử hiện tại và tùy chọn tìm dự phòng bằng `document.querySelector` toàn cục.
 
 **Tham số:**
 - `nameSelectors?: string | HTMLInputElement` — Tên trường (`name`), bộ chọn CSS hoặc thực thể `HTMLInputElement` trực tiếp.

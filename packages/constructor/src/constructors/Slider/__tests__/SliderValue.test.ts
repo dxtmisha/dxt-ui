@@ -37,6 +37,17 @@ function createSliderValue(
 }
 
 describe('SliderValue', () => {
+  it('preserves numeric pairs and rejects incomplete or non-finite values', () => {
+    const range: [number, number] = [0, 50]
+    expect(SliderValue.toModelValue(range)).toBe(range)
+    expect(SliderValue.toModelValue(['0', '50'], range)).toBe(range)
+    expect(SliderValue.toModelValue(' -2.5 ')).toBe(-2.5)
+    expect(SliderValue.toModelValue(' ')).toBeUndefined()
+    expect(SliderValue.toModelValue('invalid')).toBeUndefined()
+    expect(SliderValue.toModelValue([10, ''])).toBeUndefined()
+    expect(SliderValue.toModelValue([Infinity, 20])).toBeUndefined()
+  })
+
   it('should return correct min and max for single value mode', () => {
     const { sliderValue } = createSliderValue(40, { multiple: false })
 

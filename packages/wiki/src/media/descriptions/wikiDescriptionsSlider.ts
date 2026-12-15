@@ -148,7 +148,9 @@ await expect(marks.length).toBe(5)
       play: `
 const canvas = within(canvasElement)
 await expect(canvas.getByTestId('slider-vmodel-value')).toHaveTextContent('40')
-await step('Update v-model to 75 and 0', async () => {
+await step('Update v-model to 25, 75 and 0', async () => {
+  await userEvent.click(canvas.getByRole('button', { name: 'Set 25' }))
+  await expect(canvas.getByTestId('slider-vmodel-value')).toHaveTextContent('25')
   await userEvent.click(canvas.getByRole('button', { name: 'Set 75' }))
   await expect(canvas.getByTestId('slider-vmodel-value')).toHaveTextContent('75')
   await userEvent.click(canvas.getByRole('button', { name: 'Clear' }))
@@ -180,6 +182,41 @@ await expect(sliders.length).toBe(2)
     // =========================================================================
     // TIER 2: TEST STORIES (Constructor props only)
     // =========================================================================
+    {
+      id: 'SliderTestNumericStrings',
+      name: {
+        en: 'Test: Numeric strings and range updates',
+        ru: 'Тест: Числовые строки и обновление диапазона'
+      },
+      setup: `
+      const single = ref<SliderExpose>()
+      const range = ref<SliderExpose>()
+      const bounds = ref<[string, string]>(['20', '70'])
+      const snapshot = ref('')
+      const readValues = (): void => {
+        snapshot.value = JSON.stringify([single.value?.getValue(), range.value?.getValue()])
+      }
+      return { single, range, bounds, snapshot, readValues }
+      `,
+      template: `<div class="wiki-storybook-flex-column">
+          <DesignComponent ref="single" model-value="0" value="40"/>
+          <DesignComponent ref="range" :value="bounds" multiple/>
+          <button class="wiki-storybook-button" @click="bounds = ['30', '50']">Update range</button>
+          <button class="wiki-storybook-button" @click="readValues">Read values</button>
+          <output data-testid="numeric-values">{{ snapshot }}</output>
+        </div>`,
+      play: `
+const canvas = within(canvasElement)
+const readButton = canvas.getByRole('button', { name: 'Read values' })
+await step('Read numeric values before and after updating string props', async () => {
+  await userEvent.click(readButton)
+  await expect(canvas.getByTestId('numeric-values')).toHaveTextContent('[0,[20,70]]')
+  await userEvent.click(canvas.getByRole('button', { name: 'Update range' }))
+  await userEvent.click(readButton)
+  await expect(canvas.getByTestId('numeric-values')).toHaveTextContent('[0,[30,50]]')
+})
+      `
+    },
     {
       id: 'SliderTestStatesSlotsExpose',
       name: {

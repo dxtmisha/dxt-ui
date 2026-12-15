@@ -6,8 +6,8 @@
 - **Исходный код:** [`D1InputSocial`](../../src/components/Ui/InputSocial)
 - **Демо / Целевой URL:** `http://localhost:3000/component-input-social`
 - **Материалы:** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T13:34:56Z`
-- **Окружение:** `Headless Chrome (puppeteer / CDP, Десктоп 1440x900, Планшет 768x1024, Мобильный 375x812 / 320x568)`
+- **Дата тестирования (UTC):** `2026-12-15T13:55:04Z`
+- **Окружение:** `Headless Chrome (CDP, Десктоп 1440x900, Планшет 768x1024, Мобильный 375x812 / 320x568), Firefox Headless (Gecko); Safari (WebKit / Xcode Simulator) недоступен в текущей среде`
 - **Покрытие тест-кейсами:** 6 / 6 (`100%`)
 - **Итог:** **6 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` замечание, `❌` провалено) — Все сценарии пройдены; переключение социальных сетей, частичные `socialIcons`, маска и цикл `v-if` работают стабильно без ошибок.
 
@@ -19,19 +19,19 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Рендер 19 вариантов соцсетей и состояний Field при 1440px | ✅ | Отрендерено `19` экземпляров (`zeroSizedCount: 0`, `docOverflow: false`); префиксы и иконки для Telegram, GitHub, YouTube, Instagram, VK, Discord выровнены ровно. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Рендер 19 вариантов соцсетей и состояний Field при 1440px | ✅ | Chrome и Firefox: отрендерено `19` экземпляров (`zeroSizedCount: 0`, `docOverflow: false`); префиксы и иконки для Telegram, GitHub, YouTube, Instagram, VK, Discord выровнены ровно. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
 
 ### 2.2 Интерактивность и управление состоянием (`INT`)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-INT-001` | Переключение `GitHub (Custom Icon)`, `None (Plain Input)` и `setValue('dev_account')` | ✅ | Префикс `https://github.com/` активируется (`githubText: true`), режим без маски сохраняет `plainInputs: 19`, метод `setValue` обновляет значение. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
+| `TC-INT-001` | Переключение `GitHub (Custom Icon)`, `None (Plain Input)` и `setValue('dev_account')` | ✅ | Chrome и Firefox: переключение режимов и `setValue('dev_account')` обновили состояние (`Expose state: value=dev_account, valid=true`). | ![TC-INT-001](./screenshots/TC-INT-001.png) |
 
 ### 2.3 Граничные и крайние сценарии (`BND`)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-BND-001` | Узкий контейнер 240px и переключение `v-if` | ✅ | `countAfterUnmount: 18`, `countAfterRemount: 19`; размонтирование очищает наблюдателей `MaskInclude` без ошибок. | ![TC-BND-001](./screenshots/TC-BND-001.png) |
+| `TC-BND-001` | Узкий контейнер 240px и переключение `v-if` | ✅ | Chrome и Firefox: `countAfterUnmount: 18`, `countAfterRemount: 19`; размонтирование очищает наблюдателей `MaskInclude` без ошибок. | ![TC-BND-001](./screenshots/TC-BND-001.png) |
 
 ### 2.4 Адаптивность (`RSP`)
 

@@ -9,7 +9,6 @@ import {
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
-import { EnabledInclude } from '../../classes/EnabledInclude'
 import { TextInclude } from '../../classes/TextInclude'
 
 import { DropzoneInclude } from '../Dropzone'
@@ -32,8 +31,6 @@ import type {
 export type InputFileDropzoneConstructors = {
   /** Dropzone controller constructor / Конструктор контроллера области сброса */
   dropzone: typeof DropzoneInclude
-  /** Enabled state controller constructor / Конструктор контроллера состояния активности */
-  enabled: typeof EnabledInclude
   /** Event handler constructor / Конструктор обработчика событий */
   eventItem: typeof InputFileDropzoneEvent
   /** File state manager constructor / Конструктор менеджера файлов */
@@ -78,15 +75,11 @@ export class InputFileDropzone extends DesignLogicAbstract<
         })
       ]
     },
-    enabled: {
-      item: EnabledInclude,
-      parameters: () => [this.props]
-    },
     eventItem: {
       item: InputFileDropzoneEvent,
       parameters: () => [
-        this.i('files'),
-        this.i('dropzone')
+        () => this.i('dropzone'),
+        () => this.i('files')
       ]
     },
     files: {

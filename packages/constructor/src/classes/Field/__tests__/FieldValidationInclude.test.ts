@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, expectTypeOf, it } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { createSSRApp, defineComponent, h, reactive, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
@@ -13,6 +13,10 @@ import type { FieldValueInclude } from '../FieldValueInclude'
 import type { FieldAllProps, FieldBasicExpose, FieldValidationItem } from '../../../types/fieldTypes'
 
 describe('FieldValidationInclude', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   const createValueMock = (initial: unknown, arrayValues?: unknown[]) => {
     const item = ref<unknown>(initial)
     const list = ref<unknown[]>(arrayValues ?? [initial])
@@ -242,6 +246,113 @@ describe('FieldValidationInclude', () => {
       expect(validation.isError()).toBe(true)
       expect(validation.message).not.toBe('')
       expect(validation.expose().isChanged()).toBe(false)
+    })
+
+    it('should validate native Event, HTMLTextAreaElement minLength, non-input targets, and non-object inputs in set()', () => {
+      const attributes = {
+        listForCheck: { type: 'text', minlength: '4' }
+      } as unknown as FieldAttributesInclude
+      const { instance: value } = createValueMock('abcd')
+      const validation = new FieldValidationInclude({}, () => attributes, () => value, undefined, undefined, undefined, ref(true))
+
+      // Native DOM Event dispatched on HTMLInputElement (widened Event signature without casts)
+      const shortInput = document.createElement('input')
+      shortInput.minLength = 4
+      shortInput.value = 'ab'
+      Object.defineProperty(shortInput, 'checkValidity', { value: () => false })
+      Object.defineProperty(shortInput, 'validationMessage', { value: 'Input too short' })
+
+      const inputEvent = new Event('input')
+      Object.defineProperty(inputEvent, 'target', { value: shortInput })
+      validation.set(inputEvent)
+      expect(validation.isError()).toBe(true)
+      expect(validation.message).toBe('Input too short')
+
+      // HTMLTextAreaElement with failing minLength
+      const shortTextarea = document.createElement('textarea')
+      shortTextarea.minLength = 4
+      shortTextarea.value = 'xy'
+      Object.defineProperty(shortTextarea, 'checkValidity', { value: () => false })
+      Object.defineProperty(shortTextarea, 'validationMessage', { value: 'Textarea too short' })
+
+      validation.set({ target: shortTextarea })
+      expect(validation.isError()).toBe(true)
+      expect(validation.message).toBe('Textarea too short')
+
+      // Non-input target (div) clears cached error
+      const divElement = document.createElement('div')
+      validation.set({ target: divElement })
+      expect(validation.isError()).toBe(false)
+      expect(validation.message).toBe('')
+
+      // Input with default minLength (-1) clears cached error
+      validation.set({
+        status: false,
+        validationMessage: 'Manual error',
+        value: 'abcd'
+      })
+      expect(validation.isError()).toBe(true)
+
+      const plainInput = document.createElement('input')
+      validation.set({ target: plainInput })
+      expect(validation.isError()).toBe(false)
+
+      // Non-object runtime fallback clears cached error safely
+      validation.set({
+        status: false,
+        validationMessage: 'Manual error 2',
+        value: 'abcd'
+      })
+      validation.set(null as unknown as Record<string, unknown>)
+      expect(validation.isError()).toBe(false)
+    })
+
+    it('should validate multi-value arrays, preserve numeric 0 as non-empty, and react to attribute changes', () => {
+      const checkAttrs = reactive<Record<string, unknown>>({ required: true, type: 'number', min: '0' })
+      const attributes = {
+        get listForCheck() {
+          return checkAttrs
+        }
+      } as unknown as FieldAttributesInclude
+      const { list, item, instance: value } = createValueMock(0, [0])
+
+      const validation = new FieldValidationInclude({}, () => attributes, () => value, undefined, undefined, undefined, ref(true))
+
+      // Numeric 0 in array is treated as a real value, not replaced by ['']
+      expect(validation.isError()).toBe(false)
+      expect(validation.checkValidity()).toBe(true)
+
+      // First invalid entry in a multi-value array triggers validation failure
+      list.value = [5, -1]
+      expect(validation.isError()).toBe(true)
+
+      list.value = [5, 2]
+      expect(validation.isError()).toBe(false)
+
+      // Reactive attribute change (min updated to 10) invalidates value 5
+      checkAttrs.min = '10'
+      item.value = 5
+      expect(validation.isError()).toBe(true)
+    })
+
+    it('should handle multilingual Unicode messages and isolate state across instances', () => {
+      const attributes = { listForCheck: { type: 'text' } } as unknown as FieldAttributesInclude
+      const { instance: valueA } = createValueMock('Học tiếng Việt 🚀')
+      const { instance: valueB } = createValueMock('Привет Мир')
+
+      const validationA = new FieldValidationInclude({}, () => attributes, () => valueA)
+      const validationB = new FieldValidationInclude({}, () => attributes, () => valueB)
+
+      validationA.set({
+        status: false,
+        validationMessage: 'Trường không hợp lệ — Ошибка ⚠️',
+        value: 'Học tiếng Việt 🚀'
+      })
+
+      expect(validationA.isError()).toBe(true)
+      expect(validationA.message).toBe('Trường không hợp lệ — Ошибка ⚠️')
+      expect(validationB.isError()).toBe(false)
+      expect(validationB.message).toBe('')
     })
   })
 

@@ -1,7 +1,9 @@
-- `getValue(): SliderValueType` — Returns current slider value.
+- `getValue(): SliderValueType | undefined` — Returns the current numeric value or range.
 - `setValue(value: SliderValueType): void` — Programmatically sets new slider value with automatic boundary bounds validation and handle position update.
 - `increase(): void` — Increases active thumb value by step or advances to next mark item.
 - `decrease(): void` — Decreases active thumb value by step or moves to previous mark item.
 
 > **SliderValueType:**
 > - `number | [number, number]` — numeric value (for single-thumb mode) or range pair `[min, max]` (for `multiple` mode).
+
+The slider uses `modelValue` first and falls back to `value` when it is missing. Numeric strings are converted to numbers, including both endpoints of a range. If the value is missing, blank, nonnumeric or infinite, `getValue()` returns `undefined`. An invalid endpoint invalidates the whole range.

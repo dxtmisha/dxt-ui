@@ -9,9 +9,11 @@ import type { ModelInclude } from '../../classes/ModelInclude'
 import type { CheckboxProps } from './props'
 
 /**
- * Class for managing the selected state of a checkbox.
+ * Class for managing bidirectional synchronization between a checkbox boolean value and a group `selected` / `modelSelected` value.
+ * Compares `props.modelSelected ?? props.selected` with `props.valueVariant` on initialization and mount, and emits model updates when checked.
  *
- * Класс для управления состоянием выбора флажка.
+ * Класс для управления двусторонней синхронизацией между булевым значением флажка и групповым значением `selected` / `modelSelected`.
+ * Сопоставляет `props.modelSelected ?? props.selected` с `props.valueVariant` при инициализации и монтировании и испускает обновления модели при выборе.
  */
 export class CheckboxSelected extends DesignLifecycleAbstract {
   /**
@@ -19,10 +21,12 @@ export class CheckboxSelected extends DesignLifecycleAbstract {
    *
    * Проверяет, включена ли синхронизация состояния выбора в свойствах.
    * @param props input data / входные данные
-   * @returns true if selected or valueVariant is defined / true, если задано selected или valueVariant
+   * @returns true if modelSelected, selected, or valueVariant is defined / true, если задано modelSelected, selected или valueVariant
    */
   static is(props?: Readonly<CheckboxProps>): boolean {
-    return props?.selected !== undefined || props?.valueVariant !== undefined
+    return props?.modelSelected !== undefined
+      || props?.selected !== undefined
+      || props?.valueVariant !== undefined
   }
 
   /**
@@ -59,7 +63,10 @@ export class CheckboxSelected extends DesignLifecycleAbstract {
     this.stopWatch()
     this.registerWatch(
       watch(
-        () => this.props.selected,
+        [
+          () => this.getSelectedProp(),
+          () => this.props.valueVariant
+        ],
         this.update
       ),
       watch(this.value().item, this.updateByValue),
@@ -70,11 +77,44 @@ export class CheckboxSelected extends DesignLifecycleAbstract {
   }
 
   /**
+   * Resolves the external selected value from `modelSelected` or `selected` props.
+   *
+   * Возвращает внешнее выбранное значение из свойств `modelSelected` или `selected`.
+   * @returns external selected value or undefined / внешнее выбранное значение или undefined
+   */
+  protected getSelectedProp(): string | undefined {
+    return this.props.modelSelected ?? this.props.selected
+  }
+
+  /**
+   * Updates the value state and the internal selected state based on the selected/modelSelected prop.
+   *
+   * Обновляет состояние значения и внутреннее состояние выбора на основе свойства selected/modelSelected.
+   */
+  protected readonly update = (): void => {
+    const selected = this.getSelectedProp()
+
+    if (selected === undefined) {
+      return
+    }
+
+    this.value().set(
+      this.props.valueVariant !== undefined
+      && selected === anyToString(this.props.valueVariant)
+    )
+    this.selected.value = selected
+  }
+
+  /**
    * Updates the selected state based on the field value.
    *
    * Обновляет состояние выбора на основе значения поля.
    */
   protected readonly updateByValue = (): void => {
+    if (this.props.valueVariant === undefined) {
+      return
+    }
+
     const valueVariant = anyToString(this.props.valueVariant)
 
     if (
@@ -83,22 +123,5 @@ export class CheckboxSelected extends DesignLifecycleAbstract {
     ) {
       this.selected.value = valueVariant
     }
-  }
-
-  /**
-   * Updates the value state and the internal selected state based on the selected prop.
-   *
-   * Обновляет состояние значения и внутреннее состояние выбора на основе свойства selected.
-   */
-  protected readonly update = (): void => {
-    if (this.props.selected === undefined) {
-      return
-    }
-
-    this.value().set(
-      this.props.valueVariant !== undefined
-      && this.props.selected === anyToString(this.props.valueVariant)
-    )
-    this.selected.value = this.props.selected
   }
 }

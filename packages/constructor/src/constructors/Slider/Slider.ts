@@ -154,7 +154,10 @@ export class Slider extends DesignLogicAbstract<
         'value',
         this.emits,
         undefined,
-        computed(() => this.props.modelValue ?? this.props.value),
+        computed<SliderValueType | undefined>(previous => SliderValue.toModelValue(
+          this.props.modelValue ?? this.props.value,
+          previous
+        )),
         () => this.props.readonly,
         () => this.props.multiple
       ]

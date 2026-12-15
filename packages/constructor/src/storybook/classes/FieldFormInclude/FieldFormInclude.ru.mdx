@@ -9,7 +9,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Ключевые особенности
 
 - **Ленивая активация (`static is()`)** — позволяет оркестраторам (`DesignLogicAbstract.constructorItems`) создавать `FieldFormInclude` только при непустом `props.name`.
-- **Отсутствие накладных расходов вне формы** — пропускает сборку `getElement()` и подписку `onScopeDispose`, если контекст родительской формы `Form` не предоставлен.
+- **Отсутствие накладных расходов вне формы** — защищает `inject()` проверкой `hasInjectionContext()` и пропускает сборку `getElement()` и подписку `onScopeDispose`, если контекст родительской формы `Form` не предоставлен (без предупреждений Vue как внутри, так и вне `setup()`).
 - **Идемпотентная очистка жизненного цикла** — автоматически удаляет регистрацию из родительской формы через `onScopeDispose` и `onUnmounted`, исключая повторные вызовы `unregister()`.
 - **SSR-безопасная уникальная идентификация** — задаёт `id` через `getElementId()` на базе `ServerStorage` / `useId()` для изолированного серверного рендеринга.
 
@@ -23,7 +23,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 #### `constructor`
 
-Получает контекст родительской формы `FormElementRegistration` (`FORM_NAME_ELEMENT`). При наличии контекста и `props.name` регистрирует дескриптор элемента и подписывает `onScopeDispose(this.unregister)`.
+Получает контекст родительской формы `FormElementRegistration` (`FORM_NAME_ELEMENT`) при наличии активного контекста внедрения (`hasInjectionContext()`, т. е. внутри `setup()` или `app.runWithContext()`). При наличии контекста и `props.name` регистрирует дескриптор элемента и подписывает `onScopeDispose(this.unregister)`.
 
 **Параметры:**
 - `props: Readonly<FieldAllProps>` — Входные свойства поля только для чтения (используется `props.name`).

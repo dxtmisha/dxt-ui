@@ -6,10 +6,10 @@
 - **Исходный код:** [`D1ButtonGroup`](../../src/components/Ui/ButtonGroup), [`ButtonGroup`](../../../constructor/src/constructors/ButtonGroup), [`DemoButtonGroupPage.vue`](../../../demo/src/pages/components/DemoButtonGroupPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-button-group`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T04:41:41Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-15T10:02:26Z`
+- **Окружение:** `Headless Chrome (Puppeteer / CDP: 1920×1080, 1440×900, 1024×768, 768×1024, 375×812, 320×568), Headless Firefox (Puppeteer: 6 вьюпортов), Mobile Safari (Xcode Simulator, iPhone 18 Pro)`
 - **Покрытие тест-кейсов:** `12 / 12` (`100%`)
-- **Итог:** **12 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все визуальные, интерактивные, граничные, адаптивные, A11y и runtime-сценарии `D1ButtonGroup` выполнены на 100% успешно без ошибок и горизонтального переполнения.
+- **Итог:** **12 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все визуальные, интерактивные, граничные, адаптивные (все 6 вьюпортов в Chrome и Firefox + Mobile Safari), A11y и runtime-сценарии `D1ButtonGroup` выполнены на 100% успешно без ошибок и горизонтального переполнения.
 
 ---
 
@@ -19,7 +19,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Ориентации (`horizontal` / `vertical`), `wrap`, `buttonAttrs`, состояния и слот `#default` | ✅ | На странице отрендерено `18` групп (`groups: 18`); горизонтальная/вертикальная ориентации, отступы, общие `buttonAttrs`, состояния элементов (`selected`, `disabled`, `readonly`, `loading`) и комбинация `list` + `#default` отображаются корректно. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Ориентации (`horizontal` / `vertical`), `wrap`, `buttonAttrs`, состояния и слот `#default` | ✅ | На странице отрендерено `18` групп (`groups: 18`); горизонтальная/вертикальная ориентации, отступы, общие `buttonAttrs`, состояния элементов и комбинация `list` + `#default` отображаются корректно в Chrome, Firefox и Mobile Safari (`TC-VIS-001-safari.png`). | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
 | `TC-VIS-002` | Состояние загрузки скелетона (`isSkeleton` внутри `D1Skeleton`) | ✅ | При активном скелетоне все дочерние кнопки группы внутри `D1Skeleton` корректно получают `.d1-skeleton__background`. | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
 
 ### 2.2 Интерактивность и управление состоянием (`INT`)
@@ -42,8 +42,8 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-RSP-001` | Планшетный (`768×1024`) и десктопный (`1440×900`) вьюпорты без переполнения | ✅ | Горизонтальное переполнение отсутствует: `1440×900` (`scrollWidth: 1440 === innerWidth: 1440`, `overflowX: false`) и `768×1024` (`scrollWidth: 768 === innerWidth: 768`, `overflowX: false`). | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
-| `TC-RSP-002` | Мобильные вьюпорты (`375×812` и `320×568`) с переносом кнопок | ✅ | На обоих узких разрешениях переполнение отсутствует: `375×812` (`scrollWidth: 375 === innerWidth: 375`, `overflowX: false`) и `320×568` (`scrollWidth: 320 === innerWidth: 320`, `overflowX: false`); группы с `wrap` переносятся корректно. | ![TC-RSP-002](./screenshots/TC-RSP-002.png) |
+| `TC-RSP-001` | Планшетный (`768×1024`) и десктопные (`1920×1080`, `1440×900`, `1024×768`) вьюпорты без переполнения | ✅ | В Chrome и Firefox на `1920×1080`, `1440×900`, `1024×768` и `768×1024` горизонтальное переполнение отсутствует (`overflowX: false`). | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
+| `TC-RSP-002` | Мобильные вьюпорты (`375×812` и `320×568`) с переносом кнопок | ✅ | В Chrome, Firefox и Mobile Safari переполнение отсутствует (`overflowX: false` на `375×812` и `320×568`); группы с `wrap` переносятся корректно. | ![TC-RSP-002](./screenshots/TC-RSP-002.png) |
 
 ### 2.5 Доступность (`A11Y`)
 

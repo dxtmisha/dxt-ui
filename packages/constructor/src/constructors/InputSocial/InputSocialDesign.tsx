@@ -146,7 +146,7 @@ export class InputSocialDesign<
    * @param input data for the input element / данные для элемента ввода
    * @returns array of VNodes / массив VNode
    */
-  protected readonly renderInput = (input: FieldControl): VNode[] => {
+  readonly renderInput = (input: FieldControl): VNode[] => {
     if (this.item.i('mask').is) {
       return this.renderMask(input)
     }
@@ -170,7 +170,7 @@ export class InputSocialDesign<
    * @param input data for the input element / данные для элемента ввода
    * @returns array of VNodes / массив VNode
    */
-  protected readonly renderMask = (input: FieldControl): VNode[] => {
+  readonly renderMask = (input: FieldControl): VNode[] => {
     const event = this.item.i('event')
 
     return this.item.i('mask').render(undefined, {

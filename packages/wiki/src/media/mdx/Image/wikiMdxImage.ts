@@ -19,6 +19,11 @@ import eventLoadRu from './event.load.ru.mdx'
 import exposeEn from './expose.en.mdx'
 import exposeRu from './expose.ru.mdx'
 
+/**
+ * Registers the Image guide, load event, and exposed methods for both locales.
+ *
+ * Регистрирует руководство по Image, событие загрузки и открытые методы для обоих языков.
+ */
 export const wikiMdxImage: StorybookComponentsMdxItem = {
   name: 'Image',
   descriptions: {

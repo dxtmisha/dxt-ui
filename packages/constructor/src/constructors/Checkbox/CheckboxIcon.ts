@@ -9,9 +9,13 @@ import type { ImagePropsBasic } from '../Image'
 import type { CheckboxProps } from './props'
 
 /**
- * Class for working with icons for checkbox.
+ * Class for resolving the active icon binding for a checkbox control.
+ * Returns the checked or indeterminate icon binding when the checkbox is checked and not loading,
+ * or an empty binding object otherwise.
  *
- * Класс для работы с иконками для checkbox.
+ * Класс для разрешения активной привязки иконки для элемента checkbox.
+ * Возвращает привязку отмеченной или неопределённой иконки, когда флажок отмечен и не находится в состоянии загрузки,
+ * либо пустой объект привязки в остальных случаях.
  */
 export class CheckboxIcon {
   /**

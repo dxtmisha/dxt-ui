@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, expectTypeOf, vi, beforeEach, afterEach } from 'vitest'
 import { ref } from 'vue'
+import * as functional from '@dxtmisha/functional'
 import { TooltipEvent } from '../TooltipEvent'
 import type { TooltipClassesData } from '../TooltipClassesData'
 import type { TooltipOpen } from '../TooltipOpen'
@@ -164,9 +165,52 @@ describe('TooltipEvent', () => {
       tooltipEvent.onMouseover({ target: document.createElement('div') } as unknown as MouseEvent)
       tooltipEvent.onMouseout({ relatedTarget: document.createElement('div') } as unknown as MouseEvent)
       tooltipEvent.onMouseoverTooltip()
+      mockStatus.open.value = true
+      tooltipEvent.onTransitionend({ propertyName: 'transform' } as TransitionEvent)
 
       expect(mockOpen.toggle).not.toHaveBeenCalled()
       expect(mockOpen.noHide).not.toHaveBeenCalled()
+      expect(mockStyle.setMove).not.toHaveBeenCalled()
+    })
+
+    it('should preserve exact void return types on all public handlers', () => {
+      expectTypeOf(tooltipEvent.onMounted).returns.toEqualTypeOf<void>()
+      expectTypeOf(tooltipEvent.onUnmounted).returns.toEqualTypeOf<void>()
+      expectTypeOf(tooltipEvent.onClick).returns.toEqualTypeOf<void>()
+      expectTypeOf(tooltipEvent.onMouseover).returns.toEqualTypeOf<void>()
+      expectTypeOf(tooltipEvent.onMouseoverTooltip).returns.toEqualTypeOf<void>()
+      expectTypeOf(tooltipEvent.onMouseout).returns.toEqualTypeOf<void>()
+      expectTypeOf(tooltipEvent.onTransitionend).returns.toEqualTypeOf<void>()
+    })
+
+    it('should safely no-op onClick and onMouseover when isDomRuntime() is false', () => {
+      const rafSpy = vi.fn()
+      vi.stubGlobal('requestAnimationFrame', rafSpy)
+      vi.spyOn(functional, 'isDomRuntime').mockReturnValue(false)
+
+      tooltipEvent.onClick()
+      tooltipEvent.onMouseover({ target: document.createElement('div') } as unknown as MouseEvent)
+
+      expect(rafSpy).not.toHaveBeenCalled()
+      expect(mockOpen.toggle).not.toHaveBeenCalled()
+    })
+
+    it('should not schedule debounce timer if unmounted while mouseover toggle is in flight', async () => {
+      let resolveToggle!: () => void
+      mockOpen.toggle.mockImplementation(() => new Promise<void>((resolve) => {
+        resolveToggle = resolve
+      }))
+
+      const control = document.createElement('div')
+      mockClasses.findControlByTarget.mockReturnValue(control)
+      const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout')
+
+      tooltipEvent.onMouseover({ target: control } as unknown as MouseEvent)
+      tooltipEvent.onUnmounted()
+      resolveToggle()
+      await Promise.resolve()
+
+      expect(setTimeoutSpy).not.toHaveBeenCalled()
     })
     it('should cancel pending deferred animation frames on unmount and per-channel replacement', () => {
       const queuedFrames = new Map<number, FrameRequestCallback>()

@@ -2,7 +2,8 @@ import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
   type ConstrStyles,
-  DesignConstructorAbstract
+  DesignConstructorAbstract,
+  isFunction
 } from '@dxtmisha/functional'
 
 import { Alert } from './Alert'
@@ -70,13 +71,63 @@ export class AlertDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
+   * Rendering of the body content in the body slot.
    *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties object / объект экспортируемых свойств
+   * Рендер тела, содержимый в слоте body.
+   * @returns list of virtual nodes / список виртуальных узлов
    */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
+  readonly renderBody = (): VNode[] => {
+    if (isFunction(this.slots?.body)) {
+      return [h(
+        'div',
+        this.getKeyClass('body'),
+        this.initSlot('body')
+      )]
+    }
+
+    return []
+  }
+
+  /**
+   * Description area rendering.
+   *
+   * Рендер зоны описания.
+   * @returns virtual context node / виртуальная нода контекста
+   */
+  readonly renderContext = (): VNode => {
+    return h(
+      'div',
+      this.getKeyClass('context'),
+      [
+        ...this.item.callInstance('label', item => item.render(), []),
+        ...this.item.callInstance('description', item => item.render(), []),
+        ...this.renderBody(),
+        ...this.item.callInstance('link', item => item.render(), []),
+        ...this.item.callInstance('actions', item => item.render(), [])
+      ]
+    )
+  }
+
+  /**
+   * Right side rendering for the button.
+   *
+   * Рендер правой стороны для кнопки.
+   * @returns list of virtual nodes / список виртуальных узлов
+   */
+  readonly renderTrailing = (): VNode[] => {
+    const children: VNode[] = [
+      ...this.item.callInstance('button', item => item.render(), [])
+    ]
+
+    if (isFunction(this.slots?.trailing)) {
+      this.initSlot('trailing', children)
+    }
+
+    if (children.length > 0) {
+      return [h('div', this.getKeyClass('trailing'), children)]
+    }
+
+    return []
   }
 
   /**
@@ -108,13 +159,13 @@ export class AlertDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns custom styles object / объект пользовательских стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed properties object / объект экспортируемых свойств
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {} as EXPOSE
   }
 
   /**
@@ -151,68 +202,12 @@ export class AlertDesign<
   }
 
   /**
-   * Description area rendering.
+   * Refinement of the received list of styles.
    *
-   * Рендер зоны описания.
-   * @returns virtual context node / виртуальная нода контекста
+   * Доработка полученного списка стилей.
+   * @returns custom styles object / объект пользовательских стилей
    */
-  readonly renderContext = (): VNode => {
-    return h(
-      'div',
-      this.getKeyClass('context'),
-      [
-        ...this.item.callInstance('label', item => item.render(), []),
-        ...this.item.callInstance('description', item => item.render(), []),
-        ...this.renderBody(),
-        ...this.item.callInstance('link', item => item.render(), []),
-        ...this.item.callInstance('actions', item => item.render(), [])
-      ]
-    )
-  }
-
-  /**
-   * Right side rendering for the button.
-   *
-   * Рендер правой стороны для кнопки.
-   * @returns list of virtual nodes / список виртуальных узлов
-   */
-  readonly renderTrailing = (): VNode[] => {
-    const children: VNode[] = [
-      ...this.item.callInstance('button', item => item.render(), [])
-    ]
-
-    if (
-      this.slots
-      && 'trailing' in this.slots
-    ) {
-      this.initSlot('trailing', children)
-    }
-
-    if (children.length > 0) {
-      return [h('div', this.getKeyClass('trailing'), children)]
-    }
-
-    return []
-  }
-
-  /**
-   * Rendering of the body content in the body slot.
-   *
-   * Рендер тела, содержимый в слоте body.
-   * @returns list of virtual nodes / список виртуальных узлов
-   */
-  readonly renderBody = (): VNode[] => {
-    if (
-      this.slots
-      && 'body' in this.slots
-    ) {
-      return [h(
-        'div',
-        this.getKeyClass('body'),
-        this.initSlot('body')
-      )]
-    }
-
-    return []
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

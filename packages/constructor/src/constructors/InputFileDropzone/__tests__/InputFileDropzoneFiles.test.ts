@@ -78,6 +78,21 @@ describe('InputFileDropzoneFiles', () => {
     expect(emits).not.toHaveBeenCalledWith('add', expect.anything())
   })
 
+  it('should treat maxFileSize = 0 as a valid threshold and reject non-empty files', () => {
+    const emits = vi.fn()
+    const props = { maxFileSize: 0 } as InputFileDropzoneProps
+    const filesManager = new InputFileDropzoneFiles(props, emits)
+
+    const emptyFile = createMockFile('empty.txt', 0)
+    const nonEmptyFile = createMockFile('non-empty.txt', 1)
+
+    const result = filesManager.setFiles([emptyFile, nonEmptyFile])
+
+    expect(result).toEqual([emptyFile])
+    expect(emits).toHaveBeenCalledWith('add', [emptyFile])
+    expect(emits).toHaveBeenCalledWith('reject', [nonEmptyFile])
+  })
+
   it('should not throw when emits callback is not provided', () => {
     const filesManager = new InputFileDropzoneFiles({} as InputFileDropzoneProps)
     const file = createMockFile('test.txt', 50)

@@ -173,25 +173,23 @@ await expect(component).toHaveTextContent('Default slot')
         </div>
       `,
       play: `
-await waitFor(() => {
-  const semantic = canvasElement.querySelector('[data-testid="block-semantic"]')
-  expect(semantic?.tagName).toBe('SECTION')
-  expect(semantic).toHaveAttribute('aria-labelledby', 'wiki-block-lbl-id')
-  expect(semantic).toHaveAttribute('aria-describedby', 'wiki-block-desc-id')
-  expect(semantic?.querySelector('#wiki-block-lbl-id')?.tagName).toBe('H2')
-  expect(semantic?.querySelector('#wiki-block-desc-id')).toHaveTextContent('Explicit description ID')
-  expect(semantic?.querySelector('.design-component__header')).toHaveClass('wiki-custom-block-header')
-  expect(semantic?.querySelector('[data-blk-icon="ok"]')).toBeInTheDocument()
+const semantic = canvasElement.querySelector('[data-testid="block-semantic"]')
+await expect(semantic?.tagName).toBe('SECTION')
+await expect(semantic).toHaveAttribute('aria-labelledby', 'wiki-block-lbl-id')
+await expect(semantic).toHaveAttribute('aria-describedby', 'wiki-block-desc-id')
+await expect(semantic?.querySelector('#wiki-block-lbl-id')?.tagName).toBe('H2')
+await expect(semantic?.querySelector('#wiki-block-desc-id')).toHaveTextContent('Explicit description ID')
+await expect(semantic?.querySelector('.design-component__header')).toHaveClass('wiki-custom-block-header')
+await expect(semantic?.querySelector('[data-blk-icon="ok"]')).toBeInTheDocument()
 
-  const minimal = canvasElement.querySelector('[data-testid="block-minimal"]')
-  expect(minimal).toHaveClass('wiki-custom-block')
-  expect(minimal?.querySelector('.design-component__body')).toBeNull()
-  expect(minimal).not.toHaveAttribute('aria-labelledby')
+const minimal = canvasElement.querySelector('[data-testid="block-minimal"]')
+await expect(minimal).toHaveClass('wiki-custom-block')
+await expect(minimal?.querySelector('.design-component__body')).toBeNull()
+await expect(minimal).not.toHaveAttribute('aria-labelledby')
 
-  const zeroBlock = canvasElement.querySelector('[data-testid="block-zero"]')
-  expect(zeroBlock?.querySelector('.design-component__headline')).toHaveTextContent('0')
-  expect(zeroBlock?.querySelector('.design-component__description')).toHaveTextContent('0')
-})
+const zeroBlock = canvasElement.querySelector('[data-testid="block-zero"]')
+await expect(zeroBlock?.querySelector('.design-component__headline')).toHaveTextContent('0')
+await expect(zeroBlock?.querySelector('.design-component__description')).toHaveTextContent('0')
       `
     },
     {

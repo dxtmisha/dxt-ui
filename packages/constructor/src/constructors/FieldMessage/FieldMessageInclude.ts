@@ -35,6 +35,44 @@ export class FieldMessageInclude<
     FieldMessageExpose,
     FieldMessageSlots
   > {
+  /**
+   * Checks whether the field message should be displayed based on properties and optional validation or counter flags.
+   *
+   * Проверяет, должно ли отображаться сообщение поля на основе свойств и опциональных параметров валидации или счётчика.
+   * @param props input properties / входные свойства
+   * @param validationMessage optional external validation message / опциональное внешнее сообщение валидации
+   * @param isCounter whether counter display is enabled / включено ли отображение счётчика
+   * @returns true if field message has content to display / true, если у сообщения поля есть содержимое для отображения
+   */
+  static is(
+    props?: FieldMessagePropsInclude,
+    validationMessage?: RefOrNormalOrFunction<string>,
+    isCounter?: RefOrNormalOrFunction<boolean | undefined>
+  ): boolean {
+    const attrs = props?.fieldMessageAttrs
+
+    if (
+      isFilled(props?.helperMessage, true)
+      || isFilled(props?.warningMessage, true)
+      || isFilled(props?.validationMessage, true)
+      || isFilled(executeFunctionRef(validationMessage), true)
+      || isFilled(attrs?.helperMessage, true)
+      || isFilled(attrs?.warningMessage, true)
+      || isFilled(attrs?.validationMessage, true)
+    ) {
+      return true
+    }
+
+    if (
+      executeFunctionRef(isCounter)
+      && FieldCounterInclude.is(props)
+    ) {
+      return true
+    }
+
+    return FieldCounterInclude.is(attrs)
+  }
+
   /** Default unique identifier for the helper message / Уникальный идентификатор по умолчанию для вспомогательного сообщения */
   readonly helperIdDefault: string = getElementId()
 
@@ -111,6 +149,23 @@ export class FieldMessageInclude<
     }
 
     return ids.join(' ')
+  }
+
+  /**
+   * Checks whether the field message has content to display.
+   *
+   * Проверяет, есть ли у сообщения поля содержимое для отображения.
+   * @returns true if the field message should be displayed / true, если сообщение поля должно отображаться
+   */
+  override get is(): boolean {
+    const binds = this.binds.value
+
+    return Boolean(
+      isFilled(binds.helperMessage, true)
+      || isFilled(binds.warningMessage, true)
+      || isFilled(binds.validationMessage, true)
+      || FieldCounterInclude.is(binds)
+    )
   }
 
   /**

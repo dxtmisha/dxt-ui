@@ -279,5 +279,98 @@ describe('SliderFieldEvent', () => {
       sliderEvent.onChange(changeEvent)
       expect(eventMock.onChange).toHaveBeenCalledTimes(1)
     })
+
+    it('should clamp single-mode out-of-range values on change and blur without mutating in-range values', () => {
+      let current = 150
+      const dynamicValueItem = {
+        get min() { return 0 },
+        get max() { return current },
+        set: vi.fn((next: number) => {
+          current = next
+        })
+      } as unknown as SliderFieldValue
+
+      const sliderEvent = new SliderFieldEvent(propsMock, () => eventMock, () => dynamicValueItem)
+      const input = document.createElement('input')
+      input.type = 'number'
+      input.value = '150'
+      input.dataset.type = 'max'
+
+      const changeEvent = new Event('change')
+      Object.defineProperty(changeEvent, 'target', { value: input })
+      sliderEvent.onChange(changeEvent)
+
+      expect(dynamicValueItem.set).toHaveBeenCalledWith(100)
+      expect(input.value).toBe('100')
+      expect(eventMock.onInput).toHaveBeenCalledWith(expect.any(InputEvent), { value: 100 })
+
+      // Blur when already normalized does not re-set or re-emit
+      vi.mocked(dynamicValueItem.set).mockClear()
+      vi.mocked(eventMock.onInput).mockClear()
+      const blurEvent = new FocusEvent('blur')
+      Object.defineProperty(blurEvent, 'target', { value: input })
+      sliderEvent.onBlur(blurEvent)
+      expect(dynamicValueItem.set).not.toHaveBeenCalled()
+      expect(eventMock.onInput).not.toHaveBeenCalled()
+      expect(input.value).toBe('')
+
+      // Low out-of-bounds clamped on blur even without prior change
+      current = -25
+      input.value = '-25'
+      const lowBlurEvent = new FocusEvent('blur')
+      Object.defineProperty(lowBlurEvent, 'target', { value: input })
+      sliderEvent.onBlur(lowBlurEvent)
+      expect(dynamicValueItem.set).toHaveBeenCalledWith(0)
+      expect(input.value).toBe('')
+    })
+
+    it('should enforce bounds and minimumDistance in multiple mode on change/blur and skip when max < min', () => {
+      propsMock.multiple = true
+      propsMock.minimumDistance = 5
+      let range: [number, number] = [95, 80]
+      const rangeValueItem = {
+        get min() { return range[0] },
+        get max() { return range[1] },
+        set: vi.fn((next: [number, number]) => {
+          range = next
+        })
+      } as unknown as SliderFieldValue
+
+      const sliderEvent = new SliderFieldEvent(propsMock, () => eventMock, () => rangeValueItem)
+
+      // Min input exceeding max clamps min to max - minimumDistance (75)
+      const minInput = document.createElement('input')
+      minInput.dataset.type = 'min'
+      minInput.value = '95'
+      const minChange = new Event('change')
+      Object.defineProperty(minChange, 'target', { value: minInput })
+      sliderEvent.onChange(minChange)
+      expect(rangeValueItem.set).toHaveBeenLastCalledWith([75, 80])
+      expect(minInput.value).toBe('75')
+
+      // Max input below min clamps max to min + minimumDistance (80)
+      range = [75, 40]
+      const maxInput = document.createElement('input')
+      maxInput.dataset.type = 'max'
+      maxInput.value = '40'
+      const maxChange = new Event('change')
+      Object.defineProperty(maxChange, 'target', { value: maxInput })
+      sliderEvent.onChange(maxChange)
+      expect(rangeValueItem.set).toHaveBeenLastCalledWith([75, 80])
+      expect(maxInput.value).toBe('80')
+
+      // Programmatic change without dataset.type swaps inverted bounds
+      range = [90, 20]
+      sliderEvent.onChange(new Event('change'))
+      expect(rangeValueItem.set).toHaveBeenLastCalledWith([20, 90])
+
+      // Misconfigured max < min safely no-ops
+      vi.mocked(rangeValueItem.set).mockClear()
+      propsMock.min = 100
+      propsMock.max = 50
+      range = [90, 20]
+      sliderEvent.onChange(new Event('change'))
+      expect(rangeValueItem.set).not.toHaveBeenCalled()
+    })
   })
 })

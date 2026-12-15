@@ -8,10 +8,10 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 ## Ключевые особенности
 
-- **Единое извлечение элемента (`get()`)** — возвращает базовый `HTMLInputElement` из прямого DOM-узла либо из обёртки компонента со свойством `input` или `elementHtml` (автоматически раскрывая Vue `Ref` через `unref`).
-- **Безопасная очистка обёртки (`clear()`)** — проверяет `isFunction(element.clear)` перед вызовом `clear()` на обёрнутом компоненте (например, `Mask`), безопасно ничего не делая для нативных элементов и не-функциональных свойств.
-- **Поиск в форме и глобально (`findByName()`)** — принимает готовый `HTMLInputElement`, атрибут `name` поля или CSS-селектор; сначала ищет в родительской `<form>`, а затем при `isGlobal === true` — глобально в `document`.
-- **Защита от исключений и SSR-изоморфность** — защищает DOM-запросы через `isDomRuntime()` и безопасно перехватывает `DOMException` при некорректных CSS-селекторах.
+- **Единое извлечение элемента (`get()`)** — возвращает базовый `HTMLInputElement` из прямого DOM-узла либо из обёртки компонента со свойством `input` или `elementHtml` (автоматически раскрывая Vue `Ref` через `unref`, нормализуя `null` в `undefined` и проверяя объекты через `isObject`).
+- **Безопасная очистка обёртки (`clear()`)** — проверяет `isObject(element)` и `isFunction(element.clear)` перед вызовом `clear()` на обёрнутом компоненте (например, `Mask`), безопасно ничего не делая для нативных элементов и не-функциональных свойств.
+- **Поиск в форме и глобально (`findByName()`)** — принимает готовый `HTMLInputElement`, атрибут `name` поля или CSS-селектор; экранирует кавычки, обратные слеши и переводы строк в `[name="..."]` для защиты от выхода за пределы CSS-селектора и при `isGlobal === true` выполняет резервный поиск в `document`.
+- **Защита от исключений и SSR-изоморфность** — защищает DOM-запросы через `isDomRuntime()` и `typeof Element !== 'undefined'`, отсекает пустые селекторы и безопасно перехватывает `DOMException` при некорректных CSS-селекторах.
 
 ## Методы
 
@@ -37,7 +37,7 @@ const elementItem = new FieldElementInclude({ name: 'password' }, inputRef)
 
 ### Доступ к элементу и действия
 
-- `get(): HTMLInputElement | undefined` — Возвращает извлечённый нативный `HTMLInputElement` из `element.input`, `element.elementHtml` или прямого DOM-узла, либо `undefined`, если элемент не смонтирован.
+- `get(): HTMLInputElement | undefined` — Возвращает извлечённый нативный `HTMLInputElement` из `element.input`, `element.elementHtml` или прямого DOM-узла, либо `undefined`, если элемент не смонтирован (`null` нормализуется в `undefined`).
 - `getElement(): Ref<FieldElementInput>` — Возвращает исходный Vue `Ref<FieldElementInput>`.
 - `clear(): this` — Вызывает `element.clear()`, если обёрнутый ref предоставляет функцию `clear`, и возвращает `this` для цепочки вызовов.
 
@@ -45,7 +45,7 @@ const elementItem = new FieldElementInclude({ name: 'password' }, inputRef)
 
 #### `findByName`
 
-Находит целевой `HTMLInputElement`: возвращает переданный `Element` напрямую, ищет `[name="..."]` внутри родительской `<form>` текущего элемента и при `isGlobal === true` выполняет резервный поиск через `document.querySelector`.
+Находит целевой `HTMLInputElement`: возвращает переданный `Element` напрямую, ищет по экранированному селектору `[name="..."]` внутри родительской `<form>` текущего элемента и при `isGlobal === true` выполняет резервный поиск через `document.querySelector`.
 
 **Параметры:**
 - `nameSelectors?: string | HTMLInputElement` — Имя поля (`name`), CSS-селектор или прямой экземпляр `HTMLInputElement`.

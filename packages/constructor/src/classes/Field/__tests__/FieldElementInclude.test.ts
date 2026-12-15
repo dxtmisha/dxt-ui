@@ -45,6 +45,9 @@ describe('FieldElementInclude', () => {
 
       const emptyRefWrapper = ref<FieldElementInput>({ input: ref<HTMLInputElement | undefined>(undefined) })
       expect(new FieldElementInclude({}, emptyRefWrapper).get()).toBeUndefined()
+
+      const nullRefWrapper = ref<FieldElementInput>({ input: ref<HTMLInputElement | null>(null) })
+      expect(new FieldElementInclude({}, nullRefWrapper).get()).toBeUndefined()
     })
 
     it('should return the element directly when an HTMLInputElement instance is passed to findByName', () => {
@@ -53,6 +56,21 @@ describe('FieldElementInclude', () => {
       const fieldElement = new FieldElementInclude({}, elementRef)
 
       expect(fieldElement.findByName(targetInput)).toBe(targetInput)
+    })
+
+    it('should prioritize parent form input over global input with the same name', () => {
+      const globalSameName = document.createElement('input')
+      globalSameName.name = 'shared-field'
+      document.body.prepend(globalSameName)
+
+      const formSameName = document.createElement('input')
+      formSameName.name = 'shared-field'
+      formElement.appendChild(formSameName)
+
+      const elementRef = ref<FieldElementInput>(inputElement)
+      const fieldElement = new FieldElementInclude({}, elementRef)
+
+      expect(fieldElement.findByName('shared-field')).toBe(formSameName)
     })
 
     it('should find element by name in parent form', () => {
@@ -64,6 +82,18 @@ describe('FieldElementInclude', () => {
       const fieldElement = new FieldElementInclude({}, elementRef)
 
       expect(fieldElement.findByName('second-input')).toBe(secondInput)
+    })
+
+    it('should fall back to global CSS selector lookup when input is in a form without matching name', () => {
+      const externalInput = document.createElement('input')
+      externalInput.id = 'external-target'
+      document.body.appendChild(externalInput)
+
+      const elementRef = ref<FieldElementInput>(inputElement)
+      const fieldElement = new FieldElementInclude({}, elementRef)
+
+      expect(fieldElement.findByName('#external-target')).toBe(externalInput)
+      expect(fieldElement.findByName('#external-target', false)).toBeUndefined()
     })
 
     it('should find element globally when form does not contain it and isGlobal is true', () => {
@@ -102,24 +132,41 @@ describe('FieldElementInclude', () => {
       expect(clearSpy).toHaveBeenCalledTimes(1)
       expect(result).toBe(fieldElement)
     })
+
+    it('should keep separate FieldElementInclude instances isolated', () => {
+      const otherInput = document.createElement('input')
+      const first = new FieldElementInclude({}, ref<FieldElementInput>(inputElement))
+      const second = new FieldElementInclude({}, ref<FieldElementInput>(otherInput))
+
+      expect(first.get()).toBe(inputElement)
+      expect(second.get()).toBe(otherInput)
+    })
   })
 
   describe('Empty, nullish, non-function guards, and immutability', () => {
-    it('should return undefined from get() when element ref is undefined or null', () => {
+    it('should return undefined from get() when element ref is undefined, null, or non-object primitive', () => {
       const undefinedRef = ref<FieldElementInput>(undefined)
       expect(new FieldElementInclude({}, undefinedRef).get()).toBeUndefined()
 
       const nullRef = ref<FieldElementInput>(null as unknown as FieldElementInput)
       expect(new FieldElementInclude({}, nullRef).get()).toBeUndefined()
+
+      const primitiveRef = ref<FieldElementInput>('not-an-element' as unknown as FieldElementInput)
+      const primitiveField = new FieldElementInclude({}, primitiveRef)
+      expect(primitiveField.get()).toBeUndefined()
+      expect(() => primitiveField.clear()).not.toThrow()
+      expect(primitiveField.clear()).toBe(primitiveField)
     })
 
-    it('should return undefined from findByName when selector is empty or omitted', () => {
+    it('should return undefined from findByName when selector is empty, omitted, or non-string non-element', () => {
       const elementRef = ref<FieldElementInput>(inputElement)
       const fieldElement = new FieldElementInclude({}, elementRef)
 
       expect(fieldElement.findByName('')).toBeUndefined()
       expect(fieldElement.findByName(undefined)).toBeUndefined()
       expect(fieldElement.findByName()).toBeUndefined()
+      expect(fieldElement.findByName(123 as unknown as string)).toBeUndefined()
+      expect(fieldElement.findByName({} as unknown as HTMLInputElement)).toBeUndefined()
     })
 
     it('should safely no-op on clear() when element is undefined, lacks clear, or has non-function clear property', () => {
@@ -143,7 +190,7 @@ describe('FieldElementInclude', () => {
     })
   })
 
-  describe('Metacharacters, invalid selectors, and SSR safety', () => {
+  describe('Metacharacters, CSS selector escaping, invalid selectors, and SSR safety', () => {
     it('should not throw DOMException when nameSelectors is an invalid CSS selector', () => {
       const detachedInput = document.createElement('input')
       const elementRef = ref<FieldElementInput>(detachedInput)
@@ -155,17 +202,30 @@ describe('FieldElementInclude', () => {
       expect(fieldElement.findByName('unclosed"quote')).toBeUndefined()
     })
 
-    it('should not throw when form querySelector fails on unescaped quotes in nameSelectors', () => {
+    it('should safely escape quotes, backslashes, and brackets in form name lookup and prevent CSS selector breakout', () => {
+      const quotedInput = document.createElement('input')
+      quotedInput.name = 'user"quoted'
+      const backslashInput = document.createElement('input')
+      backslashInput.name = 'group\\field'
+      const bracketInput = document.createElement('input')
+      bracketInput.name = 'items[0]'
+      const victimInput = document.createElement('input')
+      victimInput.id = 'victim'
+      victimInput.name = 'other-field'
+
+      formElement.append(quotedInput, backslashInput, bracketInput, victimInput)
+
       const elementRef = ref<FieldElementInput>(inputElement)
       const fieldElement = new FieldElementInclude({}, elementRef)
 
-      expect(() => fieldElement.findByName('bad"name', false)).not.toThrow()
+      expect(fieldElement.findByName('user"quoted', false)).toBe(quotedInput)
+      expect(fieldElement.findByName('group\\field', false)).toBe(backslashInput)
+      expect(fieldElement.findByName('items[0]', false)).toBe(bracketInput)
       expect(fieldElement.findByName('bad"name', false)).toBeUndefined()
+      expect(fieldElement.findByName('"], [id="victim', false)).toBeUndefined()
     })
 
-    it('should return undefined in non-DOM (SSR) runtime for both findByName and protected querySelector', async () => {
-      vi.spyOn(functional, 'isDomRuntime').mockReturnValue(false)
-
+    it('should return undefined for empty selector in protected querySelector and in non-DOM (SSR) runtime', async () => {
       class SubFieldElement extends FieldElementInclude {
         publicQuery(selector: string): HTMLInputElement | undefined {
           return this.querySelector(selector)
@@ -174,6 +234,10 @@ describe('FieldElementInclude', () => {
 
       const elementRef = ref<FieldElementInput>(inputElement)
       const fieldElement = new SubFieldElement({}, elementRef)
+
+      expect(fieldElement.publicQuery('')).toBeUndefined()
+
+      vi.spyOn(functional, 'isDomRuntime').mockReturnValue(false)
 
       expect(fieldElement.findByName('test-input')).toBeUndefined()
       expect(fieldElement.publicQuery('#any')).toBeUndefined()
@@ -209,11 +273,12 @@ describe('FieldElementInclude', () => {
       expect(fieldElement.get()).toBe(inputElement)
     })
 
-    it('should return undefined when elementHtml is undefined', () => {
-      const elementRef = ref<FieldElementInput>({ elementHtml: ref(undefined) })
-      const fieldElement = new FieldElementInclude({}, elementRef)
+    it('should return undefined when elementHtml is undefined or unmounted null ref', () => {
+      const undefinedRef = ref<FieldElementInput>({ elementHtml: ref(undefined) })
+      expect(new FieldElementInclude({}, undefinedRef).get()).toBeUndefined()
 
-      expect(fieldElement.get()).toBeUndefined()
+      const nullRef = ref<FieldElementInput>({ elementHtml: ref<HTMLInputElement | null>(null) })
+      expect(new FieldElementInclude({}, nullRef).get()).toBeUndefined()
     })
   })
 })

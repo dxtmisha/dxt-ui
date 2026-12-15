@@ -269,12 +269,13 @@ const toggleDynamicPayload = async (): Promise<void> => {
         <DemoValue label="Blocked Click Count" :value="blockedTriggerCount"/>
       </D1Group>
 
-      <D1Group label="Shapes, Inverse, Grid & Text Alignment">
+      <D1Group label="Shapes, Inverse, Blur, Grid & Text Alignment">
         <DemoFlex align="center">
           <D1Button label="Rounded Full" rounded-full/>
           <D1Button label="No Min Width" :has-label-min-width="false"/>
           <D1Button label="With Min Width" :has-label-min-width="true"/>
           <D1Button label="Inverse" primary inverse icon="invert_colors"/>
+          <D1Button label="Blur" secondary blur icon="blur_on"/>
           <D1Button label="Grid Layout" grid icon="star" icon-trailing="arrow_forward"/>
         </DemoFlex>
         <DemoFlex align="center">

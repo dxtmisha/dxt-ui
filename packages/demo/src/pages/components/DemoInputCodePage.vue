@@ -10,76 +10,119 @@ import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
 
-const codeVal1 = ref<string>('')
-const codeVal2 = ref<string>('123456')
-const codeVal3 = ref<string>('1234')
-const alphaCode = ref<string>('A1')
-const exposeRef = ref<InputCodeExpose>()
+const basicCode = ref<string>('')
+const basicModelEmitCount = ref<number>(0)
+const sixDigitCode = ref<string>('123456')
+const dynamicLength = ref<number>(6)
+const verifiedCode = ref<string>('1234')
+const alphanumericCode = ref<string>('A1')
+const exposeReference = ref<InputCodeExpose>()
 const exposeCode = ref<string>('')
 const exposeReadout = ref<string>('')
 const dynamicDisabled = ref<boolean>(false)
 const dynamicValidation = ref<boolean>(true)
+const formCode = ref<string>('')
+const formSubmitted = ref<string>('')
 const isMounted = ref<boolean>(true)
 
+const onBasicModelUpdate = (value: string): void => {
+  basicCode.value = value
+  basicModelEmitCount.value += 1
+}
+
 const callGetValue = (): void => {
-  exposeReadout.value = exposeRef.value?.getValue() ?? ''
+  exposeReadout.value = exposeReference.value?.getValue() ?? ''
 }
 
 const callSet = (value: string): void => {
-  exposeRef.value?.set(value)
-  exposeReadout.value = value
+  exposeReference.value?.set(value)
+  exposeReadout.value = exposeReference.value?.getValue() ?? ''
 }
 
 const callReset = (): void => {
-  exposeRef.value?.reset()
-  exposeReadout.value = exposeRef.value?.getValue() ?? ''
+  exposeReference.value?.reset()
+  exposeReadout.value = exposeReference.value?.getValue() ?? ''
 }
 
 const callFocus = (): void => {
-  exposeRef.value?.focus()
+  exposeReference.value?.focus()
+}
+
+const onFormSubmit = (event: Event): void => {
+  const formElement = event.currentTarget as HTMLFormElement | null
+  const formDataValue = formElement ? String(new FormData(formElement).get('form-otp') ?? '') : formCode.value
+  formSubmitted.value = formDataValue
+}
+
+const onFormReset = (): void => {
+  formCode.value = ''
+  formSubmitted.value = ''
 }
 </script>
 
 <template>
   <DemoLinkBlack />
-  <D1Page label="InputCode">
+  <D1Page label="InputCode" class="demo-input-code-page">
     <D1Section>
       <D1Block label="General Usage & Sizes">
         <D1Group label="Basic (4 Digits, v-model)">
+          <DemoFlex>
+            <D1Button label="Set 4291" size="sm" outline data-testid="ic-basic-set" @click="basicCode = '4291'" />
+            <D1Button label="Clear" size="sm" outline data-testid="ic-basic-clear" @click="basicCode = ''" />
+          </DemoFlex>
           <D1InputCode
-            v-model="codeVal1"
+            :model-value="basicCode"
             label="SMS Code"
             helper-message="Enter 4 digits received via SMS"
             placeholder="0"
             data-testid="ic-basic"
+            @update:model-value="onBasicModelUpdate"
           />
-          <DemoValue :value="codeVal1" data-testid="ic-basic-val" />
+          <DemoValue :value="basicCode" data-testid="ic-basic-val" />
+          <DemoValue label="Model Emits" :value="basicModelEmitCount" data-testid="ic-basic-emits" />
         </D1Group>
 
-        <D1Group label="6 Digits & Controlled Value">
+        <D1Group label="Custom & Dynamic Length (v-model:value)">
+          <DemoFlex>
+            <D1Button
+              label="Length 4"
+              size="sm"
+              :selected="dynamicLength === 4"
+              outline
+              data-testid="ic-len-4"
+              @click="dynamicLength = 4"
+            />
+            <D1Button
+              label="Length 6"
+              size="sm"
+              :selected="dynamicLength === 6"
+              outline
+              data-testid="ic-len-6"
+              @click="dynamicLength = 6"
+            />
+          </DemoFlex>
           <D1InputCode
-            v-model:value="codeVal2"
-            :length="6"
+            v-model:value="sixDigitCode"
+            :length="dynamicLength"
             label="6-Digit Security Code"
             placeholder="•"
             data-testid="ic-length-6"
           />
-          <DemoValue :value="codeVal2" />
+          <DemoValue :value="sixDigitCode" data-testid="ic-length-val" />
         </D1Group>
 
-        <D1Group label="Sizes (sm, md, lg)">
-          <DemoFlex>
-            <D1InputCode size="sm" label="Small (sm)" :length="4" placeholder="S" />
-            <D1InputCode size="md" label="Medium (md)" :length="4" placeholder="M" />
-            <D1InputCode size="lg" label="Large (lg)" :length="4" placeholder="L" />
-          </DemoFlex>
+        <D1Group label="Item Sizes & Styles (itemAttrs)">
+          <D1InputCode :item-attrs="{ size: 'sm' }" label="Small (sm)" :length="4" placeholder="S" />
+          <D1InputCode :item-attrs="{ size: 'md' }" label="Medium (md)" :length="4" placeholder="M" />
+          <D1InputCode :item-attrs="{ size: 'lg' }" label="Large (lg)" :length="4" placeholder="L" />
+          <D1InputCode :item-attrs="{ size: 'display' }" label="Display" :length="4" placeholder="D" />
         </D1Group>
       </D1Block>
 
       <D1Block label="Feedback, Validation & States">
         <D1Group label="Success & Loading">
           <D1InputCode
-            v-model="codeVal3"
+            v-model="verifiedCode"
             :success="true"
             label="Verified Code"
             helper-message="Code matched successfully"
@@ -91,6 +134,11 @@ const callFocus = (): void => {
             helper-message="Please wait while verifying"
             data-testid="ic-loading"
           />
+          <D1InputCode
+            :loading="true"
+            helper-message="Loading indicator without label text"
+            data-testid="ic-loading-only"
+          />
         </D1Group>
 
         <D1Group label="Validation, Warning & Force Show Message">
@@ -101,7 +149,7 @@ const callFocus = (): void => {
               @click="dynamicValidation = !dynamicValidation"
             />
             <D1Button
-              :label="dynamicDisabled ? 'Enable Disabled' : 'Set Disabled'"
+              :label="dynamicDisabled ? 'Enable Input' : 'Set Disabled'"
               outline
               data-testid="ic-toggle-disabled"
               @click="dynamicDisabled = !dynamicDisabled"
@@ -131,14 +179,14 @@ const callFocus = (): void => {
             data-testid="ic-hide"
           />
           <D1InputCode
-            v-model="alphaCode"
+            v-model="alphanumericCode"
             :match="/[a-zA-Z0-9]/"
             input-mode="text"
             autocomplete="off"
             label="Alphanumeric Coupon Code"
             data-testid="ic-alpha"
           />
-          <DemoValue :value="alphaCode" />
+          <DemoValue :value="alphanumericCode" />
           <D1Skeleton :active="true">
             <D1InputCode
               :is-skeleton="true"
@@ -150,7 +198,32 @@ const callFocus = (): void => {
         </D1Group>
       </D1Block>
 
-      <D1Block label="Expose API & Events">
+      <D1Block label="Slots & Accessibility">
+        <D1Group label="Custom #label Slot & ARIA IDs">
+          <D1InputCode
+            label-id="demo-ic-slot-only-label"
+            helper-id="demo-ic-slot-only-helper"
+            helper-message="Linked via aria-labelledby and aria-describedby"
+            data-testid="ic-slot-only"
+          >
+            <template #label>
+              <span>Custom <strong>Slotted</strong> Verification Code</span>
+            </template>
+          </D1InputCode>
+
+          <D1InputCode
+            label="Prefix: "
+            label-id="demo-ic-slot-combined-label"
+            data-testid="ic-slot-combined"
+          >
+            <template #label>
+              <span>Combined Label Slot</span>
+            </template>
+          </D1InputCode>
+        </D1Group>
+      </D1Block>
+
+      <D1Block label="Expose API, Events & Form">
         <D1Group label="Programmatic Control & Event Tracker">
           <DemoFlex>
             <D1Button label="Set 9876" data-testid="ic-btn-set" @click="callSet('9876')" />
@@ -159,21 +232,39 @@ const callFocus = (): void => {
             <D1Button label="Focus" outline data-testid="ic-btn-focus" @click="callFocus" />
           </DemoFlex>
           <D1InputCode
-            ref="exposeRef"
+            ref="exposeReference"
             v-model="exposeCode"
             label="Expose Controlled"
             name="expose-otp"
             data-testid="ic-expose"
             @input="(value) => { exposeReadout = value; onEvent('input', value) }"
           />
-          <DemoValue :value="exposeReadout" data-testid="ic-expose-readout" />
-          <DemoValue :value="eventName" data-testid="ic-event-log" />
+          <DemoValue label="Model" :value="exposeCode" data-testid="ic-expose-model" />
+          <DemoValue label="Readout" :value="exposeReadout" data-testid="ic-expose-readout" />
+          <DemoValue label="Event" :value="eventName" data-testid="ic-event-log" />
+        </D1Group>
+
+        <D1Group label="Form Submission (Native FormData)">
+          <form @submit.prevent="onFormSubmit">
+            <D1InputCode
+              v-model="formCode"
+              name="form-otp"
+              label="Form Verification Code"
+              helper-message="Submits a single aggregated form-otp value via hidden input"
+              data-testid="ic-form"
+            />
+            <DemoFlex>
+              <D1Button label="Submit Code" type="submit" data-testid="ic-form-submit" />
+              <D1Button label="Reset Form" outline type="button" data-testid="ic-form-reset" @click="onFormReset" />
+            </DemoFlex>
+          </form>
+          <DemoValue label="Submitted" :value="formSubmitted" data-testid="ic-form-submitted" />
         </D1Group>
       </D1Block>
 
-      <D1Block label="Layout, Narrow Container & Lifecycle">
+      <D1Block label="Boundary, Narrow Container & Lifecycle">
         <D1Group label="Narrow Container (max-width: 260px)">
-          <DemoBox style="max-width: 260px;" data-testid="ic-narrow-box">
+          <DemoBox class="demo-input-code-page__narrow" data-testid="ic-narrow-box">
             <D1InputCode
               :length="6"
               label="Compact 6-digit OTP"
@@ -181,6 +272,26 @@ const callFocus = (): void => {
               data-testid="ic-narrow"
             />
           </DemoBox>
+        </D1Group>
+
+        <D1Group label="Multilingual, RTL & XSS Escaping">
+          <D1InputCode
+            label="Mã xác thực / Код подтверждения 🔐"
+            helper-message="Tiếng Việt, Кириллица и Emoji"
+            data-testid="ic-i18n"
+          />
+          <DemoBox dir="rtl">
+            <D1InputCode
+              label="رمز التحقق"
+              helper-message="أدخل الرمز المكون من 4 أرقام"
+              data-testid="ic-rtl"
+            />
+          </DemoBox>
+          <D1InputCode
+            label="<img src=x onerror=alert(1)>"
+            helper-message="<script>alert(1)</script>"
+            data-testid="ic-xss"
+          />
         </D1Group>
 
         <D1Group label="Lifecycle Toggle (v-if Mount/Unmount)">
@@ -203,4 +314,10 @@ const callFocus = (): void => {
   </D1Page>
 </template>
 
-<style lang="scss"></style>
+<style lang="scss">
+.demo-input-code-page {
+  &__narrow {
+    max-width: 260px;
+  }
+}
+</style>

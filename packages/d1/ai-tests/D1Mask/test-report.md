@@ -6,8 +6,8 @@
 - **Исходный код:** [`D1Mask`](../../src/components/Ui/Mask) ([`Mask`](../../../constructor/src/constructors/Mask), [`DemoMaskPage.vue`](../../../demo/src/pages/components/DemoMaskPage.vue))
 - **Демо / Целевой URL:** `http://localhost:3000/component-mask`
 - **Материалы:** `None`
-- **Дата тестирования (UTC):** `2026-12-08T13:53:36Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
+- **Дата тестирования (UTC):** `2026-12-15T12:33:38Z`
+- **Окружение:** `Headless Chrome (CDP, Desktop 1920x1080 / 1440x900 / 1024x768, Tablet 768x1024, Mobile 375x812 / 320x568), Firefox Headless (Gecko), Mobile Safari (iPhone 18 Pro Simulator)`
 - **Покрытие тест-кейсов:** 19 / 19 (`100%`)
 - **Итог:** **19 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — `D1Mask` успешно проходит полный набор проверок: SSR (`200`), рендеринг, резиновые маски (`rubber`, `transitionChar`, `maxLength`, `defaultValue`), мульти-шаблоны и динамическая смена `mask`, `special` / `groupSave` / `match` (`RegExp` и `string`), все числовые и валютные режимы (`number`, `number-format`, `currency`, `fraction`, `currencyHide`, `language`), все 13 типов дат/времени с високосной валидацией, `pattern` (строка/объект/функция) и `check`, `fullOnly`, `disabled`/`readonly`, `<form>`, `expose`, `v-if` (`61 -> 60 -> 61`), `paste`, граничные случаи и адаптивность (`320px`–`1440px`) при `0` ошибках в консоли и `0` предупреждениях Vue.
 

@@ -6,10 +6,10 @@
 - **Исходный код:** [`D1Block`](../../src/components/Ui/Block), [`Block`](../../../constructor/src/constructors/Block), [`Header`](../../../constructor/src/constructors/Header), [`DemoBlockPage.vue`](../../../demo/src/pages/components/DemoBlockPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-block`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T05:02:47Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-15T09:25:21Z`
+- **Окружение:** `Headless Chrome (Puppeteer / CDP: 1920×1080, 1440×900, 1024×768, 768×1024, 375×812, 320×568), Headless Firefox (Puppeteer: 6 вьюпортов), Mobile Safari (Xcode Simulator, iPhone 18 Pro)`
 - **Покрытие тест-кейсов:** `14 / 14` (`100%`)
-- **Итог:** **14 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 14 тест-кейсов пройдены успешно: базовый рендеринг, слоты, каскадный `area`, жизненный цикл, перенос длинных неразрывных заголовков в узком контейнере (`278 === 278`) и на всех 4 вьюпортах (`1440×900`, `768×1024`, `375×812`, `320×568` с `overflowX: false`), ARIA (`regions: 1`, `labelledBy: 14`, `describedBy: 12`), SSR (`HTTP 200`) и `0` ошибок консоли/Vue/сети.
+- **Итог:** **14 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 14 тест-кейсов пройдены успешно в Chrome, Firefox и Mobile Safari: базовый рендеринг, слоты, каскадный `area`, жизненный цикл, перенос длинных неразрывных заголовков в узком контейнере (`278 === 278`) и на всех 6 вьюпортах (`1920×1080`, `1440×900`, `1024×768`, `768×1024`, `375×812`, `320×568` с `overflowX: false` в Chrome и Firefox), ARIA (`regions: 1`, `labelledBy: 25`, `describedBy: 13`), SSR (`HTTP 200`) и `0` ошибок консоли/Vue/сети.
 
 ---
 
@@ -19,7 +19,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Полная анатомия блока (`headline`, `header`, `description`, `default`) | ✅ | Все зоны `.d1-block__headline`, `.d1-block__header`, `.d1-block__description` и основной слот рендерятся корректно с системными отступами и типографикой. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Полная анатомия блока (`headline`, `header`, `description`, `default`) | ✅ | Все зоны `.d1-block__headline`, `.d1-block__header`, `.d1-block__description` и основной слот рендерятся корректно в Chrome, Firefox и Mobile Safari (`TC-VIS-001-safari.png`). | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
 | `TC-VIS-002` | Рендеринг слотового блока без пропсов (`#headline`, `#label`, `#caption`, `#trailing`, `#description`, `#default`) | ✅ | Все 6 слотов корректно отрисованы в `[data-testid="demo-block-slots"]`, кнопка `Edit` в `#trailing` реагирует на клик. | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
 | `TC-VIS-003` | Составная интеграция с `D1Badge`, `D1Bleed` и `D1Alert` | ✅ | Вложенные `D1Badge` в `#trailing` и `D1Alert` внутри `D1Bleed` отображаются корректно и без наложений. | ![TC-VIS-003](./screenshots/TC-VIS-003.png) |
 
@@ -44,14 +44,14 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-RSP-001` | Планшетный вьюпорт (`768×1024`) без переполнения | ✅ | На `768×1024` (`scrollWidth: 768 === innerWidth: 768`, `overflowX: false`) и `1440×900` (`scrollWidth: 1440 === innerWidth: 1440`, `overflowX: false`) горизонтальное переполнение отсутствует. | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
-| `TC-RSP-002` | Мобильный экран (`375×812` и `320×568`) без горизонтального переполнения | ✅ | Переполнение устранено на обоих мобильных разрешениях: `375×812` (`scrollWidth: 375 === innerWidth: 375`, `overflowX: false`) и `320×568` (`scrollWidth: 320 === innerWidth: 320`, `overflowX: false`). | ![TC-RSP-002](./screenshots/TC-RSP-002.png) |
+| `TC-RSP-001` | Планшетный вьюпорт (`768×1024`) и десктоп (`1920×1080`, `1440×900`, `1024×768`) без переполнения | ✅ | В Chrome и Firefox на `1920×1080`, `1440×900`, `1024×768` и `768×1024` горизонтальное переполнение отсутствует (`overflowX: false`). | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
+| `TC-RSP-002` | Мобильный экран (`375×812` и `320×568`) без горизонтального переполнения | ✅ | В Chrome, Firefox и Mobile Safari переполнение отсутствует (`overflowX: false` на `375×812` и `320×568`). | ![TC-RSP-002](./screenshots/TC-RSP-002.png) |
 
 ### 2.5 Доступность (`A11Y`)
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-A11Y-001` | Сквозная проверка `role="region"`, `aria-labelledby`, `aria-describedby`, `captionDecorative` и фокуса | ✅ | В DOM подтверждены `regions: 1`, `labelledBy: 14`, `describedBy: 12` (связь с реальными узлами и `headerAttrs.labelId`) и последовательный фокус `Tab`. | — |
+| `TC-A11Y-001` | Сквозная проверка `role="region"`, `aria-labelledby`, `aria-describedby`, `captionDecorative` и фокуса | ✅ | В DOM подтверждены `regions: 1`, `labelledBy: 25`, `describedBy: 13` (связь с реальными узлами и `headerAttrs.labelId`) и последовательный фокус `Tab`. | — |
 
 ### 2.6 Консоль и стабильность runtime (`LOG`)
 

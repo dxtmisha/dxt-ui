@@ -34,15 +34,17 @@ describe('ImageEvent', () => {
   })
 
   describe('Standard functional requirements (Happy path)', () => {
-    it('should not invoke data() or emits() in constructor before onMounted is called', () => {
+    it('should defer dependency access and load events until mount', () => {
       const emits = vi.fn()
       const dataGetter = vi.fn()
+      const responsiveGetter = vi.fn()
       const typeGetter = vi.fn()
 
-      const eventHelper = new ImageEvent(dataGetter, typeGetter, emits)
+      const eventHelper = new ImageEvent(dataGetter, responsiveGetter, typeGetter, emits)
 
       expect(eventHelper).toBeDefined()
       expect(dataGetter).not.toHaveBeenCalled()
+      expect(responsiveGetter).not.toHaveBeenCalled()
       expect(typeGetter).not.toHaveBeenCalled()
       expect(emits).not.toHaveBeenCalled()
     })
@@ -59,7 +61,7 @@ describe('ImageEvent', () => {
         image: imageRef
       } as unknown as ImageData
 
-      const eventHelper = new ImageEvent(() => dataMock, () => typeMock, emits)
+      const eventHelper = new ImageEvent(() => dataMock, () => undefined, () => typeMock, emits)
       eventHelper.onMounted()
 
       expect(emits).toHaveBeenCalledExactlyOnceWith('load', {
@@ -88,7 +90,7 @@ describe('ImageEvent', () => {
         image: imageRef
       } as unknown as ImageData
 
-      const helper = new ImageEvent(() => dataMock, () => typeMock, emits)
+      const helper = new ImageEvent(() => dataMock, () => undefined, () => typeMock, emits)
       helper.onMounted()
       expect(helper).toBeDefined()
       expect(emits).not.toHaveBeenCalled()
@@ -134,7 +136,7 @@ describe('ImageEvent', () => {
         image: imageRef
       } as unknown as ImageData
 
-      const eventHelper = new ImageEvent(() => dataMock, typeGetter, emits)
+      const eventHelper = new ImageEvent(() => dataMock, () => undefined, typeGetter, emits)
       eventHelper.onMounted()
       eventHelper.onLoad()
 
@@ -182,7 +184,7 @@ describe('ImageEvent', () => {
         image: imageRef
       } as unknown as ImageData
 
-      const eventHelper = new ImageEvent(() => dataMock, () => typeMock, undefined)
+      const eventHelper = new ImageEvent(() => dataMock, () => undefined, () => typeMock)
 
       expect(() => eventHelper.onMounted()).not.toThrow()
       expect(() => eventHelper.onLoad()).not.toThrow()

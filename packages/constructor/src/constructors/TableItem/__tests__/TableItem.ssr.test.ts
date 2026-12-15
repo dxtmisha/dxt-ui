@@ -168,7 +168,11 @@ describe('TableItem (SSR)', () => {
           tableItem: TableItemComponent
         })
         const include = new TableItemInclude(
-          { selected: true, stickyLeft: ['name'] },
+          {
+            selected: true,
+            stickyLeft: ['name'],
+            tableItemColumnAttrs: { price: { label: 'Pending' } }
+          },
           new DesignName('d1.tableRecord'),
           components,
           undefined,
@@ -181,7 +185,8 @@ describe('TableItem (SSR)', () => {
         return () => h('tr', [
           include.renderItem('r1__name', 'name', { name: 'Alice' }),
           include.renderItem('r1__custom', 'custom', { custom: 'VIP' }),
-          include.renderItem('r1__skip', 'skip', { skip: '*none' })
+          include.renderItem('r1__skip', 'skip', { skip: '*none' }),
+          include.renderItem('r1__price', 'price', {})
         ])
       }
     })
@@ -193,6 +198,7 @@ describe('TableItem (SSR)', () => {
     expect(html).toContain('<tr')
     expect(html).toContain('Alice')
     expect(html).toContain('Slot:VIP')
+    expect(html).toContain('Pending')
     expect(html).toContain('d1-tableItem__label')
     expect(html).toContain('d1-tableRecord--none')
   })

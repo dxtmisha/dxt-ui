@@ -6,8 +6,8 @@
 - **Исходный код:** [`D1Actions`](../../src/components/Ui/Actions), [`Actions`](../../../constructor/src/constructors/Actions), [`DemoActionsPage.vue`](../../../demo/src/pages/components/DemoActionsPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-actions`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T04:14:59Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-15T17:30:50Z`
+- **Окружение:** `Headless Chrome 159 (CDP, 1920×1080, 1440×900, 1024×768, 768×1024, 375×812, 320×568), Headless Firefox (Puppeteer Gecko), Mobile Safari (Xcode Simulator iPhone 18 Pro / iOS WebKit)`
 - **Покрытие тест-кейсов:** `17 / 17` (`100%`)
 - **Итог:** **17 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 10 режимов `flexible`, состояния блокировки (`disabled`/`readonly`/`loading`), скелетон, события с payload, A11y, граничные кейсы с усечением длинных меток (`ellipsis`) на мобильных вьюпортах и runtime-здоровье пройдены на 100% без ошибок и предупреждений (`consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`, `networkErrors: []`).
 
@@ -19,7 +19,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Базовый рендеринг списков (`list`, `list + listSecondary`, `listSecondary`) и спейсера | ✅ | На странице `50` экземпляров `.d1-actions`, в группе `Basic Lists` — `3` блока и `3` `.d1-actions__spacer`, на десктопе `scrollWidth: 1440 === 1440`; короткие кнопки выровнены чисто. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Базовый рендеринг списков (`list`, `list + listSecondary`, `listSecondary`) и спейсера (Chrome, Firefox, Mobile Safari) | ✅ | Chrome и Firefox: на странице `50` экземпляров `.d1-actions` (`zeroSized: 0`) и `50` `.d1-actions__spacer`; на десктопе `1425/1440`; Mobile Safari (`iPhone 18 Pro`) без дефектов. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) ![TC-VIS-001-firefox](./screenshots/TC-VIS-001-firefox.png) ![TC-VIS-001-safari](./screenshots/TC-VIS-001-safari.png) |
 | `TC-VIS-002` | Варианты выравнивания (`right`, `left`, `center`, `block`, `auto`, `none`) | ✅ | Классы `.d1-actions--align--{right,left,center,block,auto,none}` и направления (`block` -> `column-reverse`, остальные `row`) применены точно. | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
 | `TC-VIS-003` | Варианты отступов (`padding`, `paddingByIndent`) и `buttonAttrs` / `buttonSecondaryAttrs` | ✅ | При `:paddingByIndent="false"` отступы соответствуют токенам (`sm` `8/12px`, `md` `12/16px`, `lg` `16/20px`, `ySm` `8/0px`, `yMd` `12/0px`, `yLg` `16/0px`, `none` `0/0px`); при `paddingByIndent: true` приоритет у `8/16px`. | ![TC-VIS-003](./screenshots/TC-VIS-003.png) |
 | `TC-VIS-004` | Состояния кнопок, скелетон `D1Skeleton`, иконки и слоты (`#default`, `#secondary`) | ✅ | Присутствуют `disabledCount: 1`, `readonlyCount: 1`, `selectedCount: 1`, `focusCount: 1`, индикатор загрузки и активный `D1Skeleton` с двумя плейсхолдерами; текст и иконки центрированы без смещения. | ![TC-VIS-004](./screenshots/TC-VIS-004.png) |
@@ -60,7 +60,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-LOG-001` | Чистота консоли, Vue-предупреждений и сетевых запросов | ✅ | `consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`, `networkErrors: []`. | — |
+| `TC-LOG-001` | Чистота консоли, Vue-предупреждений и сетевых запросов (SSR + Chrome + Firefox) | ✅ | SSR `HTTP 200` (`d1-actions` и `d1-actions__spacer` в HTML); Chrome и Firefox: `consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`, `networkErrors: []`. | — |
 
 ---
 

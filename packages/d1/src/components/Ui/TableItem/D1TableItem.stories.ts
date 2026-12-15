@@ -211,7 +211,7 @@ export const TableItemTestStatesStickyAndTag: Story = {
           <tbody>
             <tr>
               <D1TableItem
-                label="Default"
+                :label="0"
                 index="default"
                 keyItem="key-default"
                 value="raw-default"
@@ -262,6 +262,7 @@ export const TableItemTestStatesStickyAndTag: Story = {
     // 0. Default cell
     await expect(tableCells[0].tagName).toBe('TD')
     await expect(tableCells[0]).toHaveAttribute('data-index', 'default')
+    await expect(tableCells[0]).toHaveTextContent(/^0$/)
     await expect(tableCells[0]).not.toHaveAttribute('aria-selected')
     await expect(tableCells[0]).not.toHaveAttribute('aria-disabled')
 

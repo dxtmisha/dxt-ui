@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, expectTypeOf, beforeEach, afterEach } from 'vitest'
 import { effectScope, reactive, ref, type EffectScope } from 'vue'
 import { DesignComponents, DesignName } from '@dxtmisha/functional'
 
 import { Tooltip } from '../Tooltip'
+import type { RoleType } from '../../../types/roleTypes'
 import type { TooltipProps } from '../props'
 import type { TooltipComponents, TooltipSlots } from '../types'
 
@@ -40,7 +41,7 @@ describe('Tooltip (unit)', () => {
     return { tooltip, props }
   }
 
-  it('should keep all subordinate helpers lazily uninstantiated upon construction', () => {
+  it('should keep all subordinate helpers lazily uninstantiated upon construction except teleport when not embedded', () => {
     const { tooltip } = createTooltip({ label: 'Hint' })
 
     expect(tooltip.hasInstance('arrow')).toBe(false)
@@ -52,7 +53,10 @@ describe('Tooltip (unit)', () => {
     expect(tooltip.hasInstance('position')).toBe(false)
     expect(tooltip.hasInstance('status')).toBe(false)
     expect(tooltip.hasInstance('style')).toBe(false)
-    expect(tooltip.hasInstance('teleport')).toBe(false)
+    expect(tooltip.hasInstance('teleport')).toBe(true)
+
+    const { tooltip: embeddedTooltip } = createTooltip({ label: 'Hint', embedded: true })
+    expect(embeddedTooltip.hasInstance('teleport')).toBe(false)
   })
 
   it('should resolve role as region when interactive and tooltip when non-interactive', () => {
@@ -127,5 +131,26 @@ describe('Tooltip (unit)', () => {
 
     expect(tooltip.isShow()).toBe(true)
     expect(tooltip.isArrow()).toBe(true)
+  })
+
+  it('should compute binds with id, event handlers, aria attributes, and preserve getter types', () => {
+    const { tooltip } = createTooltip({
+      label: 'Title',
+      labelId: 'tip-label',
+      interactive: false
+    })
+    const binds = tooltip.binds
+    const event = tooltip.i('event')
+
+    expect(binds.id).toBe(tooltip.i('classesData').getIdItem())
+    expect(binds.onMouseover).toBe(event.onMouseoverTooltip)
+    expect(binds.onMouseout).toBe(event.onMouseout)
+    expect(binds.onTransitionend).toBe(event.onTransitionend)
+    expect(binds.role).toBe('tooltip')
+    expect(binds['aria-labelledby']).toBe('tip-label')
+
+    expectTypeOf(tooltip.role).toEqualTypeOf<RoleType>()
+    expectTypeOf(tooltip.isShow()).toEqualTypeOf<boolean>()
+    expectTypeOf(tooltip.isArrow()).toEqualTypeOf<boolean>()
   })
 })

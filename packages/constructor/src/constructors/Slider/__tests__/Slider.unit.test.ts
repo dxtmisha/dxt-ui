@@ -67,6 +67,16 @@ describe('Slider (Orchestrator Unit)', () => {
     scope.stop()
   })
 
+  it('normalizes string ranges without instantiating the value helper', () => {
+    const scope = effectScope()
+    const props = reactive<SliderProps>({ multiple: true, modelValue: ['0', '12.5'] })
+    const slider = scope.run(() => new Slider(props, ref(), new DesignName('d1.slider')))
+
+    expect(slider?.i('model').get()).toEqual([0, 12.5])
+    expect(slider?.hasInstance('value')).toBe(false)
+    scope.stop()
+  })
+
   it('should enforce canCreate guards for thumbMin, ripple, and skeleton', () => {
     const scope = effectScope()
     const props = reactive<SliderProps>({

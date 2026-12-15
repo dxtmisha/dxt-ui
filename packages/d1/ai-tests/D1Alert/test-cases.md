@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/Alert`, `packages/constructor/src/constructors/Alert`, `packages/demo/src/pages/components/DemoAlertPage.vue`
 - **Целевой URL**: `http://localhost:3000/component-alert`
 - **Справочные материалы (`materials/`)**: `Отсутствуют`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление**: `2026-12-15`
 - **Всего тест-кейсов**: `14`
 
 ---

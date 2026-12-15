@@ -178,6 +178,10 @@ export class Checkbox extends DesignLogicAbstract<
     },
     message: {
       item: FieldMessageInclude,
+      canCreate: () => FieldMessageInclude.is(
+        this.props,
+        () => this.i('validation').message
+      ),
       parameters: () => [
         this.props,
         this.naming,
@@ -311,13 +315,13 @@ export class Checkbox extends DesignLogicAbstract<
   }
 
   /**
-   * Prevents native checkbox or radio toggling when the control is read-only.
+   * Prevents native checkbox or radio toggling when the control is disabled, read-only, or loading.
    *
-   * Предотвращает нативное переключение флажка или радиокнопки в режиме только для чтения.
+   * Предотвращает нативное переключение флажка или радиокнопки, когда элемент отключён, только для чтения или загружается.
    * @param event click event object / объект события клика
    */
   readonly onClick = (event: MouseEvent): void => {
-    if (this.props.readonly) {
+    if (!this.i('enabled').isEnabled) {
       event.preventDefault()
     }
   }
@@ -329,11 +333,15 @@ export class Checkbox extends DesignLogicAbstract<
    * @param event event object / объект события
    */
   readonly onInput = (event: Event): void => {
-    if (
-      this.props.readonly
-      && event.target instanceof HTMLInputElement
-    ) {
-      event.target.checked = Boolean(this.i('value').item.value)
+    if (!this.i('enabled').isEnabled) {
+      if (
+        typeof HTMLInputElement !== 'undefined'
+        && event.target instanceof HTMLInputElement
+      ) {
+        event.target.checked = Boolean(this.i('value').item.value)
+      }
+
+      return
     }
 
     this.i('event').onChecked(event)

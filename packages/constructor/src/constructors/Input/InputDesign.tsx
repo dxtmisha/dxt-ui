@@ -74,68 +74,6 @@ export class InputDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties / экспонируемые свойства
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      ...this.item.i('value').expose(),
-      ...this.item.i('validation').expose()
-    } as EXPOSE
-  }
-
-  /**
-   * Improvement of the obtained list of classes.
-   *
-   * Доработка полученного списка классов.
-   * @returns partial classes object / частичный объект классов
-   */
-  protected initClasses(): Partial<CLASSES> {
-    return {
-      main: {},
-      ...{
-        // :classes [!] System label / Системная метка
-        // :classes [!] System label / Системная метка
-      }
-    } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
-  }
-
-  /**
-   * A method for rendering.
-   *
-   * Метод для рендеринга.
-   * @returns array of VNodes / массив VNode
-   */
-  protected initRender(): VNode[] {
-    return this.item.i('field').render(
-      {
-        ...this.slots,
-        default: this.renderInput
-      },
-      mergeProps(
-        this.getAttrs(),
-        {
-          class: this.classes?.value.main,
-          style: this.styles?.value,
-          validationMessage: this.item.i('validation').message
-        }
-      ) as Partial<ConstrBind<FieldPropsBasic>>
-    )
-  }
-
-  /**
    * Rendering the input element.
    *
    * Рендер элемента ввода.
@@ -182,5 +120,67 @@ export class InputDesign<
       onInput: event.onInput,
       onChange: event.onChange
     })
+  }
+
+  /**
+   * Improvement of the obtained list of classes.
+   *
+   * Доработка полученного списка классов.
+   * @returns partial classes object / частичный объект классов
+   */
+  protected initClasses(): Partial<CLASSES> {
+    return {
+      main: {},
+      ...{
+        // :classes [!] System label / Системная метка
+        // :classes [!] System label / Системная метка
+      }
+    } as Partial<CLASSES>
+  }
+
+  /**
+   * Initialization of all the necessary properties for work.
+   *
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed properties / экспонируемые свойства
+   */
+  protected initExpose(): EXPOSE {
+    return {
+      ...this.item.i('value').expose(),
+      ...this.item.i('validation').expose()
+    } as EXPOSE
+  }
+
+  /**
+   * A method for rendering.
+   *
+   * Метод для рендеринга.
+   * @returns array of VNodes / массив VNode
+   */
+  protected initRender(): VNode[] {
+    return this.item.i('field').render(
+      {
+        ...this.slots,
+        default: this.renderInput
+      },
+      mergeProps(
+        this.getAttrs(),
+        {
+          class: this.classes?.value.main,
+          style: this.styles?.value,
+          validationMessage: this.item.i('validation').message
+        }
+      ) as Partial<ConstrBind<FieldPropsBasic>>
+    )
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns styles object / объект стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

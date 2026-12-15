@@ -116,9 +116,9 @@ export class Image extends DesignLogicAbstract<
       },
       parameters: () => [
         () => this.i('data'),
+        () => this.callInstance('responsive', item => item),
         () => this.i('type'),
-        this.emits,
-        () => this.callInstance('responsive', item => item)
+        this.emits
       ]
     },
     img: {
@@ -244,11 +244,13 @@ export class Image extends DesignLogicAbstract<
    * @returns loaded image data / данные загруженного изображения
    */
   get data(): ImageEventItem {
-    if (ImageResponsive.is(this.props, this.i('type').get())) {
-      return this.callInstance('responsive', item => item.selectedImage)
-    }
+    const getData = (): ImageEventItem => this.i('data').image.value
 
-    return this.i('data').image.value
+    return this.callInstance(
+      'responsive',
+      item => item.is() ? item.selectedImage : getData(),
+      getData
+    )
   }
 
   /**

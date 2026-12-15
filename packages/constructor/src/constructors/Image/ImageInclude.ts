@@ -1,6 +1,7 @@
 // ai-none
 
-import { type ConstrBind, type ConstrEmit, type DesignComponents, type DesignName, getBind } from '@dxtmisha/functional'
+import { mergeProps } from 'vue'
+import { type ConstrBind, type ConstrEmit, type DesignComponents, type DesignName, getBind, isNull } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
 import type { ComponentIncludeExtra, ComponentIncludeProps } from '../../types/componentInclude'
@@ -101,9 +102,8 @@ export class ImageInclude extends ComponentIncludeAbstract<
   protected override toBinds(): Partial<ConstrBind<ImageProps>> {
     const binds = super.toBinds()
 
-    return {
-      ...binds,
-      onLoad: binds.onLoad ?? this.onLoad
-    }
+    return isNull(binds.onLoad)
+      ? mergeProps(binds, { onLoad: this.onLoad })
+      : binds
   }
 }

@@ -1,7 +1,15 @@
 // ai-none
 
-import { mergeProps, shallowRef } from 'vue'
-import { isFunction, type ConstrBind, type ConstrEmit } from '@dxtmisha/functional'
+import { mergeProps, shallowRef, toRaw } from 'vue'
+import {
+  createFileList,
+  getObjectNoUndefined,
+  isFilled,
+  isFunction,
+  setElementValue,
+  type ConstrBind,
+  type ConstrEmit
+} from '@dxtmisha/functional'
 
 import type { DropzoneEvents } from './DropzoneEvents'
 import type { DropzoneFiles } from './DropzoneFiles'
@@ -9,9 +17,9 @@ import type { DropzoneProps } from './props'
 import type { DropzoneEmits } from './types'
 
 /**
- * Class for managing the native file input element, its bindings, and DOM interactions in Dropzone.
+ * Class for managing the native file input element, its bindings, file filtering, and DOM interactions in Dropzone.
  *
- * Класс для управления нативным элементом ввода файлов, его привязками и DOM-взаимодействиями в Dropzone.
+ * Класс для управления нативным элементом ввода файлов, его привязками, фильтрацией файлов и DOM-взаимодействиями в Dropzone.
  */
 export class DropzoneInput {
   /**
@@ -41,24 +49,60 @@ export class DropzoneInput {
    * @returns object with input binding attributes / объект с атрибутами привязки инпута
    */
   get binds(): ConstrBind {
+    const inputAttrs = this.props.inputAttrs
+      ? getObjectNoUndefined(this.props.inputAttrs)
+      : {}
+
     return mergeProps(
+      {
+        accept: this.props.accept,
+        multiple: this.props.multiple
+      },
+      inputAttrs,
       {
         ref: this.element,
         key: 'input',
-        accept: this.props.accept,
-        disabled: this.props.disabled || this.props.readonly,
-        multiple: this.props.multiple,
+        disabled: Boolean(
+          this.props.disabled
+          || this.props.readonly
+          || inputAttrs.disabled
+        ) || undefined,
         type: 'file'
       },
-      this.props.inputAttrs ?? {},
       this.events().binds,
       {
         onFocus: this.onFocus,
         onBlur: this.onBlur,
-        onClick: this.clear,
-        onChange: this.onChange
+        onClick: this.onClick,
+        onChange: this.onChange,
+        onDrop: this.onDrop
       }
     )
+  }
+
+  /**
+   * Synchronizes the native file input element with the provided FileList or clears it when undefined.
+   *
+   * Синхронизирует нативный элемент ввода файлов с переданным FileList или очищает его при undefined.
+   * @param files file list to assign / список файлов для установки
+   */
+  setFiles(files?: FileList): void {
+    if (!this.element.value) {
+      return
+    }
+
+    const rawFiles = files ? toRaw(files) : undefined
+
+    if (!rawFiles || rawFiles.length === 0) {
+      this.clear()
+      return
+    }
+
+    try {
+      setElementValue(this.element.value, rawFiles)
+    } catch {
+      // Ignore WebIDL TypeError when synthetic test FileList objects lack native browser brand slots
+    }
   }
 
   /**
@@ -88,13 +132,116 @@ export class DropzoneInput {
   }
 
   /**
+   * Checks whether a single file matches at least one HTML5 `accept` token (extension, wildcard MIME, or exact MIME).
+   *
+   * Проверяет, соответствует ли файл хотя бы одному HTML5-токену `accept` (расширение, групповой MIME или точный MIME).
+   * @param file file to validate / проверяемый файл
+   * @param acceptTokens normalized accept tokens / нормализованные токены accept
+   * @returns true if file matches accept criteria / true, если файл соответствует критериям accept
+   */
+  protected isAcceptedFile(
+    file: File,
+    acceptTokens: readonly string[]
+  ): boolean {
+    const fileName = (file.name ?? '').toLowerCase()
+    const fileMime = (file.type ?? '').toLowerCase().split(';')[0]?.trim() ?? ''
+    const length = acceptTokens.length
+
+    for (let index = 0; index < length; index++) {
+      const token = acceptTokens[index]
+
+      if (!token) {
+        continue
+      }
+
+      if (token.startsWith('.')) {
+        if (fileName.endsWith(token)) {
+          return true
+        }
+      } else if (token.endsWith('/*')) {
+        const baseMime = token.slice(0, -1)
+
+        if (fileMime.startsWith(baseMime)) {
+          return true
+        }
+      } else if (fileMime === token) {
+        return true
+      }
+    }
+
+    return false
+  }
+
+  /**
+   * Parses the `accept` property into normalized lowercase tokens.
+   *
+   * Разбирает свойство `accept` на нормализованные токены в нижнем регистре.
+   * @returns array of normalized accept tokens / массив нормализованных токенов accept
+   */
+  protected getAcceptTokens(): string[] {
+    if (!isFilled(this.props.accept)) {
+      return []
+    }
+
+    return this.props.accept
+      .split(',')
+      .map(token => token.trim().toLowerCase())
+      .filter(Boolean)
+  }
+
+  /**
+   * Filters and normalizes a FileList according to the `accept` and `multiple` properties.
+   *
+   * Фильтрует и нормализует FileList в соответствии со свойствами `accept` и `multiple`.
+   * @param files source file list / исходный список файлов
+   * @returns filtered FileList or undefined when no files match / отфильтрованный FileList или undefined, если подходящих файлов нет
+   */
+  protected filterFiles(files?: FileList | null): FileList | undefined {
+    if (!files || files.length === 0) {
+      return undefined
+    }
+
+    const multiple = Boolean(this.props.multiple)
+    const acceptTokens = this.getAcceptTokens()
+
+    if (
+      acceptTokens.length === 0
+      && (multiple || files.length <= 1)
+    ) {
+      return files
+    }
+
+    const sourceFiles = Array.from(files)
+    const matchedFiles = acceptTokens.length > 0
+      ? sourceFiles.filter(file => this.isAcceptedFile(file, acceptTokens))
+      : sourceFiles
+
+    if (matchedFiles.length === 0) {
+      return undefined
+    }
+
+    if (
+      matchedFiles.length === sourceFiles.length
+      && (multiple || matchedFiles.length <= 1)
+    ) {
+      return files
+    }
+
+    return createFileList(matchedFiles, multiple)
+  }
+
+  /**
    * File input blur event handler.
    *
    * Обработчик события потери фокуса инпута файлов.
    * @param event blur event / событие потери фокуса
    */
   protected readonly onBlur = (event: FocusEvent): void => {
-    if (!this.props.disabled && isFunction(this.emits)) {
+    if (
+      !this.props.disabled
+      && !this.props.readonly
+      && isFunction(this.emits)
+    ) {
       this.emits('blur', event)
     }
   }
@@ -106,21 +253,80 @@ export class DropzoneInput {
    * @param event input change event / событие изменения инпута
    */
   protected readonly onChange = (event: Event): void => {
-    const target = event.target as HTMLInputElement | null
+    if (
+      !this.props.disabled
+      && !this.props.readonly
+    ) {
+      const target = event.target as HTMLInputElement | null
+      const rawFiles = target?.files || undefined
 
-    this.files().set(target?.files || undefined, event)
+      if (!rawFiles || rawFiles.length === 0) {
+        this.files().set(undefined, event)
+        return
+      }
+
+      const resolvedFiles = this.filterFiles(rawFiles)
+
+      if (!resolvedFiles) {
+        this.clear()
+        return
+      }
+
+      if (resolvedFiles !== rawFiles) {
+        this.setFiles(resolvedFiles)
+      }
+
+      this.files().set(resolvedFiles, event)
+    }
   }
 
   /**
-   * Resets file input value on focus and emits focus event.
+   * Resets native file input value prior to opening the OS file picker so re-selecting the same file fires change.
    *
-   * Сбрасывает значение инпута при фокусе и эмитит событие focus.
+   * Сбрасывает значение нативного инпута перед открытием системного диалога, чтобы повторный выбор того же файла вызывал change.
+   */
+  protected readonly onClick = (): void => {
+    if (
+      !this.props.disabled
+      && !this.props.readonly
+    ) {
+      this.clear()
+    }
+  }
+
+  /**
+   * File input drop event handler extracting, filtering, and synchronizing dropped files from DataTransfer.
+   *
+   * Обработчик сброса файлов на инпут, извлекающий, фильтрующий и синхронизирующий сброшенные файлы из DataTransfer.
+   * @param event drag drop event / событие сброса файлов
+   */
+  protected readonly onDrop = (event?: DragEvent): void => {
+    if (
+      !this.props.disabled
+      && !this.props.readonly
+      && event?.dataTransfer?.files
+    ) {
+      const resolvedFiles = this.filterFiles(event.dataTransfer.files)
+
+      if (resolvedFiles) {
+        this.setFiles(resolvedFiles)
+        this.files().set(resolvedFiles, event)
+      }
+    }
+  }
+
+  /**
+   * File input focus event handler.
+   *
+   * Обработчик события фокуса инпута файлов.
    * @param event focus event / событие фокуса
    */
   protected readonly onFocus = (event: FocusEvent): void => {
-    this.clear()
-
-    if (!this.props.disabled && isFunction(this.emits)) {
+    if (
+      !this.props.disabled
+      && !this.props.readonly
+      && isFunction(this.emits)
+    ) {
       this.emits('focus', event)
     }
   }

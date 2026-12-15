@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, expectTypeOf, vi, beforeEach, afterEach } from 'vitest'
 import { effectScope, reactive, nextTick } from 'vue'
 
 import { TooltipOpen } from '../TooltipOpen'
@@ -9,7 +9,11 @@ import type { TooltipStyle } from '../TooltipStyle'
 import type { TooltipProps } from '../props'
 
 describe('TooltipOpen', () => {
-  let mockStyle: { setPreparation: ReturnType<typeof vi.fn>, setShow: ReturnType<typeof vi.fn>, resetShow: ReturnType<typeof vi.fn> }
+  let mockStyle: {
+    setPreparation: ReturnType<typeof vi.fn>
+    setShow: ReturnType<typeof vi.fn>
+    resetShow: ReturnType<typeof vi.fn>
+  }
   let status: TooltipStatus
   let mockPosition: { update: ReturnType<typeof vi.fn> }
   let mockEmits: ReturnType<typeof vi.fn<(event: 'tooltip', open: boolean) => void>>
@@ -27,7 +31,6 @@ describe('TooltipOpen', () => {
       setShow: vi.fn(),
       resetShow: vi.fn()
     }
-    status = new TooltipStatus({ label: 'test' } as Readonly<TooltipProps>)
     mockPosition = {
       update: vi.fn()
     }
@@ -40,8 +43,12 @@ describe('TooltipOpen', () => {
     vi.useRealTimers()
   })
 
-  function createTooltipOpen(initialProperties: Partial<TooltipProps> = {}) {
+  function createTooltipOpen(
+    initialProperties: Partial<TooltipProps> = {},
+    withEmits: boolean = true
+  ) {
     const props = reactive<TooltipProps>({
+      label: 'test',
       open: false,
       delay: 64,
       delayHide: 0,
@@ -49,288 +56,479 @@ describe('TooltipOpen', () => {
       ...initialProperties
     })
 
+    status = new TooltipStatus(props)
+
     const tooltipOpen = new TooltipOpen(
       props,
       () => mockPosition as unknown as TooltipPosition,
       () => status,
       () => mockStyle as unknown as TooltipStyle,
-      mockEmits
+      withEmits ? mockEmits : undefined
     )
 
     return { tooltipOpen, props }
   }
 
-  it('should detect auto-open via static is()', () => {
-    expect(TooltipOpen.is({ open: true })).toBe(true)
-    expect(TooltipOpen.is({ open: false })).toBe(false)
-    expect(TooltipOpen.is(undefined)).toBe(false)
-  })
+  describe('Standard functional requirements (Happy path & Usage scenarios)', () => {
+    it('should detect auto-open via static is()', () => {
+      expect(TooltipOpen.is({ open: true })).toBe(true)
+      expect(TooltipOpen.is({ open: false })).toBe(false)
+      expect(TooltipOpen.is({})).toBe(false)
+      expect(TooltipOpen.is(undefined)).toBe(false)
+    })
 
-  it('should toggle open correctly with delays, positioning, and emits', async () => {
-    const { tooltipOpen } = createTooltipOpen()
-    tooltipOpen.onMounted()
+    it('should preserve exact method return types', () => {
+      const { tooltipOpen } = createTooltipOpen()
 
-    expect(status.open.value).toBe(false)
+      expectTypeOf(TooltipOpen.is).returns.toEqualTypeOf<boolean>()
+      expectTypeOf(tooltipOpen.toggle).returns.toEqualTypeOf<Promise<void>>()
+      expectTypeOf(tooltipOpen.eventStart).returns.toEqualTypeOf<void>()
+      expectTypeOf(tooltipOpen.eventStop).returns.toEqualTypeOf<void>()
+      expectTypeOf(tooltipOpen.noHide).returns.toEqualTypeOf<void>()
+    })
 
-    await tooltipOpen.toggle(true)
-
-    expect(status.open.value).toBe(true)
-    expect(status.show.value).toBe(true)
-    expect(mockPosition.update).toHaveBeenCalled()
-    expect(status.preparation.value).toBe(true)
-
-    vi.advanceTimersByTime(64)
-
-    expect(mockStyle.setPreparation).toHaveBeenCalledWith(true)
-    expect(mockStyle.setShow).toHaveBeenCalledWith(true)
-    expect(mockEmits).toHaveBeenCalledWith('tooltip', true)
-
-    tooltipOpen.onUnmounted()
-  })
-
-  it('should use 48ms flash delay when flash is true', async () => {
-    const { tooltipOpen } = createTooltipOpen({ delay: 300 })
-    tooltipOpen.onMounted()
-
-    await tooltipOpen.toggle(true, true)
-    vi.advanceTimersByTime(48)
-
-    expect(mockStyle.setShow).toHaveBeenCalledWith(true)
-    expect(mockEmits).toHaveBeenCalledWith('tooltip', true)
-
-    tooltipOpen.onUnmounted()
-  })
-
-  it('should toggle close correctly with timing delay and cleanup', async () => {
-    const { tooltipOpen } = createTooltipOpen()
-    tooltipOpen.onMounted()
-
-    await tooltipOpen.toggle(true)
-    vi.advanceTimersByTime(64)
-    vi.clearAllMocks()
-
-    await tooltipOpen.toggle(false)
-
-    vi.advanceTimersByTime(384)
-    expect(status.open.value).toBe(false)
-    expect(mockStyle.resetShow).toHaveBeenCalled()
-
-    vi.advanceTimersByTime(128)
-    expect(status.show.value).toBe(false)
-    expect(status.preparation.value).toBe(false)
-    expect(mockEmits).toHaveBeenCalledWith('tooltip', false)
-
-    tooltipOpen.onUnmounted()
-  })
-
-  it('should auto-hide tooltip when delayHide property is positive', async () => {
-    const { tooltipOpen } = createTooltipOpen({ delayHide: 2000 })
-    tooltipOpen.onMounted()
-
-    await tooltipOpen.toggle(true)
-    vi.advanceTimersByTime(64)
-
-    const toggleSpy = vi.spyOn(tooltipOpen, 'toggle')
-    vi.advanceTimersByTime(2000)
-
-    expect(toggleSpy).toHaveBeenCalledWith(false)
-
-    tooltipOpen.onUnmounted()
-  })
-
-  it('should cancel closing if noHide() is called', async () => {
-    const { tooltipOpen } = createTooltipOpen()
-    tooltipOpen.onMounted()
-
-    await tooltipOpen.toggle(true)
-    vi.advanceTimersByTime(64)
-    vi.clearAllMocks()
-
-    await tooltipOpen.toggle(false)
-    vi.advanceTimersByTime(200)
-    tooltipOpen.noHide()
-    vi.advanceTimersByTime(500)
-
-    expect(status.open.value).toBe(true)
-
-    tooltipOpen.onUnmounted()
-  })
-
-  it('should cancel pending delayed close when toggle(true) is called before timeoutTo fires', async () => {
-    const { tooltipOpen } = createTooltipOpen()
-    tooltipOpen.onMounted()
-
-    await tooltipOpen.toggle(true)
-    vi.advanceTimersByTime(64)
-    vi.clearAllMocks()
-
-    await tooltipOpen.toggle(false)
-    vi.advanceTimersByTime(200)
-    await tooltipOpen.toggle(true)
-    vi.advanceTimersByTime(500)
-
-    expect(status.open.value).toBe(true)
-    expect(status.show.value).toBe(true)
-    expect(mockEmits).not.toHaveBeenCalledWith('tooltip', false)
-
-    tooltipOpen.onUnmounted()
-  })
-
-  it('should react to props.open changes when mounted and stop watching on unmount', async () => {
-    const scope = effectScope()
-    const { tooltipOpen, props } = createTooltipOpen({ open: false })
-
-    scope.run(() => {
+    it('should toggle open correctly with delays, positioning, and emits', async () => {
+      const { tooltipOpen } = createTooltipOpen()
       tooltipOpen.onMounted()
+
+      expect(status.open.value).toBe(false)
+
+      await tooltipOpen.toggle(true)
+
+      expect(status.open.value).toBe(true)
+      expect(status.show.value).toBe(true)
+      expect(mockPosition.update).toHaveBeenCalled()
+      expect(status.preparation.value).toBe(true)
+
+      vi.advanceTimersByTime(64)
+
+      expect(mockStyle.setPreparation).toHaveBeenCalledWith(true)
+      expect(mockStyle.setShow).toHaveBeenCalledWith(true)
+      expect(mockEmits).toHaveBeenCalledWith('tooltip', true)
+
+      tooltipOpen.onUnmounted()
     })
 
-    props.open = true
-    await nextTick()
-    await nextTick()
-    await nextTick()
-    vi.advanceTimersByTime(64)
+    it('should use 48ms flash delay when flash is true', async () => {
+      const { tooltipOpen } = createTooltipOpen({ delay: 300 })
+      tooltipOpen.onMounted()
 
-    expect(status.open.value).toBe(true)
-    expect(mockEmits).toHaveBeenCalledWith('tooltip', true)
+      await tooltipOpen.toggle(true, true)
+      vi.advanceTimersByTime(47)
+      expect(mockStyle.setShow).not.toHaveBeenCalled()
 
-    tooltipOpen.onUnmounted()
-    vi.clearAllMocks()
+      vi.advanceTimersByTime(1)
+      expect(mockStyle.setShow).toHaveBeenCalledWith(true)
+      expect(mockEmits).toHaveBeenCalledWith('tooltip', true)
 
-    props.open = false
-    await nextTick()
-    vi.advanceTimersByTime(1000)
-
-    expect(mockEmits).not.toHaveBeenCalled()
-    scope.stop()
-  })
-
-  it('should cancel pending timers and prevent emissions after onUnmounted', async () => {
-    const { tooltipOpen } = createTooltipOpen({ delay: 200, delayHide: 500 })
-    tooltipOpen.onMounted()
-
-    await tooltipOpen.toggle(true)
-    tooltipOpen.onUnmounted()
-
-    vi.advanceTimersByTime(2000)
-
-    expect(mockStyle.setShow).not.toHaveBeenCalled()
-    expect(mockEmits).not.toHaveBeenCalled()
-  })
-
-  it('should cancel deferred animation frames via stopAnimationFrame() on unmount', async () => {
-    const queuedFrames = new Map<number, FrameRequestCallback>()
-    let nextFrameId = 20
-
-    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-      const id = nextFrameId++
-      queuedFrames.set(id, callback)
-      return id
+      tooltipOpen.onUnmounted()
     })
-    const cancelFrameSpy = vi.fn((id: number) => {
-      queuedFrames.delete(id)
+
+    it('should toggle close correctly with timing delay and cleanup', async () => {
+      const { tooltipOpen } = createTooltipOpen()
+      tooltipOpen.onMounted()
+
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(64)
+      vi.clearAllMocks()
+
+      await tooltipOpen.toggle(false)
+
+      vi.advanceTimersByTime(384)
+      expect(status.open.value).toBe(false)
+      expect(mockStyle.resetShow).toHaveBeenCalled()
+
+      vi.advanceTimersByTime(128)
+      expect(status.show.value).toBe(false)
+      expect(status.preparation.value).toBe(false)
+      expect(mockEmits).toHaveBeenCalledWith('tooltip', false)
+
+      tooltipOpen.onUnmounted()
     })
-    vi.stubGlobal('cancelAnimationFrame', cancelFrameSpy)
 
-    const { tooltipOpen } = createTooltipOpen({ delay: 64 })
-    tooltipOpen.onMounted()
+    it('should close after 48ms flash delay when toggle(false, true) is called', async () => {
+      const { tooltipOpen } = createTooltipOpen()
+      tooltipOpen.onMounted()
 
-    await tooltipOpen.toggle(true)
-    expect(queuedFrames.size).toBe(1)
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(64)
+      vi.clearAllMocks()
 
-    tooltipOpen.onUnmounted()
-    expect(cancelFrameSpy).toHaveBeenCalledWith(20)
-    expect(queuedFrames.size).toBe(0)
+      await tooltipOpen.toggle(false, true)
+      vi.advanceTimersByTime(47)
+      expect(status.open.value).toBe(true)
+
+      vi.advanceTimersByTime(1)
+      expect(status.open.value).toBe(false)
+      expect(mockStyle.resetShow).toHaveBeenCalled()
+
+      vi.advanceTimersByTime(128)
+      expect(status.show.value).toBe(false)
+      expect(mockEmits).toHaveBeenCalledWith('tooltip', false)
+
+      tooltipOpen.onUnmounted()
+    })
+
+    it('should auto-hide tooltip when delayHide property is positive', async () => {
+      const { tooltipOpen } = createTooltipOpen({ delayHide: 2000 })
+      tooltipOpen.onMounted()
+
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(64)
+
+      const toggleSpy = vi.spyOn(tooltipOpen, 'toggle')
+      vi.advanceTimersByTime(2000)
+
+      expect(toggleSpy).toHaveBeenCalledWith(false)
+
+      tooltipOpen.onUnmounted()
+    })
+
+    it('should cancel closing if noHide() is called', async () => {
+      const { tooltipOpen } = createTooltipOpen()
+      tooltipOpen.onMounted()
+
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(64)
+      vi.clearAllMocks()
+
+      await tooltipOpen.toggle(false)
+      vi.advanceTimersByTime(200)
+      tooltipOpen.noHide()
+      vi.advanceTimersByTime(500)
+
+      expect(status.open.value).toBe(true)
+
+      tooltipOpen.onUnmounted()
+    })
+
+    it('should cancel pending delayed close when toggle(true) is called before timeoutTo fires', async () => {
+      const { tooltipOpen } = createTooltipOpen()
+      tooltipOpen.onMounted()
+
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(64)
+      vi.clearAllMocks()
+
+      await tooltipOpen.toggle(false)
+      vi.advanceTimersByTime(200)
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(500)
+
+      expect(status.open.value).toBe(true)
+      expect(status.show.value).toBe(true)
+      expect(mockEmits).not.toHaveBeenCalledWith('tooltip', false)
+
+      tooltipOpen.onUnmounted()
+    })
+
+    it('should auto-open immediately on mount when props.open is initially true', async () => {
+      const { tooltipOpen } = createTooltipOpen({ open: true })
+      tooltipOpen.onMounted()
+
+      await nextTick()
+      await nextTick()
+      vi.advanceTimersByTime(64)
+
+      expect(status.open.value).toBe(true)
+      expect(mockStyle.setShow).toHaveBeenCalledWith(true)
+      expect(mockEmits).toHaveBeenCalledWith('tooltip', true)
+
+      tooltipOpen.onUnmounted()
+    })
+
+    it('should react to props.open changes when mounted and stop watching on unmount', async () => {
+      const scope = effectScope()
+      const { tooltipOpen, props } = createTooltipOpen({ open: false })
+
+      scope.run(() => {
+        tooltipOpen.onMounted()
+      })
+
+      props.open = true
+      await nextTick()
+      await nextTick()
+      await nextTick()
+      vi.advanceTimersByTime(64)
+
+      expect(status.open.value).toBe(true)
+      expect(mockEmits).toHaveBeenCalledWith('tooltip', true)
+
+      tooltipOpen.onUnmounted()
+      vi.clearAllMocks()
+
+      props.open = false
+      await nextTick()
+      vi.advanceTimersByTime(1000)
+
+      expect(mockEmits).not.toHaveBeenCalled()
+      scope.stop()
+    })
   })
 
-  it('should manage scroll-sync and body mouseleave EventItems via DesignLifecycleAbstract', async () => {
-    const { tooltipOpen } = createTooltipOpen({ embedded: false })
-    tooltipOpen.onMounted()
+  describe('Boundary values, zero/falsy traps, and state transitions', () => {
+    it('should handle zero and negative delay/delayHide boundaries without auto-hiding', async () => {
+      const { tooltipOpen } = createTooltipOpen({ delay: 0, delayHide: 0 })
+      tooltipOpen.onMounted()
 
-    // Open tooltip so eventStart() activates managed EventItems
-    await tooltipOpen.toggle(true)
-    vi.advanceTimersByTime(64)
-    expect(status.open.value).toBe(true)
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(0)
 
-    // window scroll (handled via EventItem scroll-sync) closes tooltip immediately (flash = true -> 48ms)
-    window.dispatchEvent(new Event('scroll'))
-    vi.advanceTimersByTime(48)
-    expect(status.open.value).toBe(false)
-    vi.advanceTimersByTime(128)
+      expect(mockStyle.setShow).toHaveBeenCalledWith(true)
+      expect(mockEmits).toHaveBeenCalledWith('tooltip', true)
 
-    // Reopen and verify document.body mouseleave closes tooltip
-    await tooltipOpen.toggle(true)
-    vi.advanceTimersByTime(64)
-    expect(status.open.value).toBe(true)
+      vi.advanceTimersByTime(5000)
+      expect(status.open.value).toBe(true)
+      expect(mockEmits).not.toHaveBeenCalledWith('tooltip', false)
 
-    document.body.dispatchEvent(new MouseEvent('mouseleave'))
-    vi.advanceTimersByTime(48)
-    expect(status.open.value).toBe(false)
-    vi.advanceTimersByTime(128)
+      tooltipOpen.onUnmounted()
+    })
 
-    // After unmount, managed EventItems are stopped and cleared via stopAll()
-    await tooltipOpen.toggle(true)
-    vi.advanceTimersByTime(64)
-    const toggleSpy = vi.spyOn(tooltipOpen, 'toggle')
-    tooltipOpen.onUnmounted()
+    it('should handle undefined delay and negative delayHide safely', async () => {
+      const { tooltipOpen } = createTooltipOpen({ delay: undefined, delayHide: -100 }, false)
+      tooltipOpen.onMounted()
 
-    window.dispatchEvent(new Event('scroll'))
-    document.body.dispatchEvent(new MouseEvent('mouseleave'))
-    expect(toggleSpy).not.toHaveBeenCalled()
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(0)
+
+      expect(status.open.value).toBe(true)
+      expect(mockStyle.setShow).toHaveBeenCalledWith(true)
+
+      vi.advanceTimersByTime(5000)
+      expect(status.open.value).toBe(true)
+
+      tooltipOpen.onUnmounted()
+    })
+
+    it('should not open when status.isText() is false (disabled or empty label)', async () => {
+      const { tooltipOpen, props } = createTooltipOpen({ disabled: true })
+      tooltipOpen.onMounted()
+
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(100)
+      expect(status.open.value).toBe(false)
+      expect(mockEmits).not.toHaveBeenCalled()
+
+      props.disabled = false
+      props.label = ''
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(100)
+      expect(status.open.value).toBe(false)
+      expect(mockEmits).not.toHaveBeenCalled()
+
+      tooltipOpen.onUnmounted()
+    })
+
+    it('should still close and stop listeners when disabled becomes true while tooltip is open', async () => {
+      const { tooltipOpen, props } = createTooltipOpen({ disabled: false, embedded: false })
+      tooltipOpen.onMounted()
+
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(64)
+      expect(status.open.value).toBe(true)
+      vi.clearAllMocks()
+
+      // Become disabled while open
+      props.disabled = true
+
+      await tooltipOpen.toggle(false)
+      vi.advanceTimersByTime(384)
+      expect(status.open.value).toBe(false)
+      expect(mockStyle.resetShow).toHaveBeenCalled()
+
+      vi.advanceTimersByTime(128)
+      expect(status.show.value).toBe(false)
+      expect(status.preparation.value).toBe(false)
+      expect(mockEmits).toHaveBeenCalledWith('tooltip', false)
+
+      // Listeners must have been stopped on close
+      const toggleSpy = vi.spyOn(tooltipOpen, 'toggle')
+      window.dispatchEvent(new Event('scroll'))
+      document.body.dispatchEvent(new MouseEvent('mouseleave'))
+      expect(toggleSpy).not.toHaveBeenCalled()
+
+      tooltipOpen.onUnmounted()
+    })
+
+    it('should still close when label becomes empty while tooltip is open', async () => {
+      const { tooltipOpen, props } = createTooltipOpen({ label: 'Info' })
+      tooltipOpen.onMounted()
+
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(64)
+      vi.clearAllMocks()
+
+      props.label = ''
+
+      await tooltipOpen.toggle(false, true)
+      vi.advanceTimersByTime(48)
+      expect(status.open.value).toBe(false)
+
+      vi.advanceTimersByTime(128)
+      expect(status.show.value).toBe(false)
+      expect(status.preparation.value).toBe(false)
+      expect(mockEmits).toHaveBeenCalledWith('tooltip', false)
+
+      tooltipOpen.onUnmounted()
+    })
+
+    it('should cancel close cleanup and reopen cleanly when toggle(true) is called during cleanup phase', async () => {
+      const { tooltipOpen } = createTooltipOpen()
+      tooltipOpen.onMounted()
+
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(64)
+      vi.clearAllMocks()
+
+      // Start close and let 384ms expire so open becomes false and 128ms cleanup timer is active
+      await tooltipOpen.toggle(false)
+      vi.advanceTimersByTime(384)
+      expect(status.open.value).toBe(false)
+      expect(status.show.value).toBe(true)
+
+      // Reopen before 128ms cleanup finishes
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(200)
+
+      expect(status.open.value).toBe(true)
+      expect(status.show.value).toBe(true)
+      expect(status.preparation.value).toBe(true)
+      expect(mockEmits).not.toHaveBeenCalledWith('tooltip', false)
+      expect(mockEmits).toHaveBeenCalledWith('tooltip', true)
+
+      tooltipOpen.onUnmounted()
+    })
+
+    it('should abort stale open transition when toggle(false) interrupts mid-nextTick', async () => {
+      const { tooltipOpen } = createTooltipOpen()
+      tooltipOpen.onMounted()
+
+      // Start open (pauses at first await nextTick())
+      const openPromise = tooltipOpen.toggle(true)
+      expect(status.open.value).toBe(true)
+
+      // Immediately cancel with toggle(false) before nextTick resolves
+      await tooltipOpen.toggle(false, true)
+      await openPromise
+
+      expect(mockPosition.update).not.toHaveBeenCalled()
+      expect(mockStyle.setShow).not.toHaveBeenCalled()
+
+      vi.advanceTimersByTime(48 + 128)
+      expect(status.open.value).toBe(false)
+      expect(status.show.value).toBe(false)
+      expect(mockEmits).not.toHaveBeenCalledWith('tooltip', true)
+      expect(mockEmits).toHaveBeenCalledWith('tooltip', false)
+
+      tooltipOpen.onUnmounted()
+    })
   })
 
-  it('should skip starting scroll/body EventItems when embedded is true', async () => {
-    const { tooltipOpen } = createTooltipOpen({ embedded: true })
-    tooltipOpen.onMounted()
+  describe('Lifecycle, DOM events, SSR safety, and resource cleanup', () => {
+    it('should cancel pending timers and prevent emissions or subsequent toggles after onUnmounted', async () => {
+      const { tooltipOpen } = createTooltipOpen({ delay: 200, delayHide: 500 })
+      tooltipOpen.onMounted()
 
-    await tooltipOpen.toggle(true)
-    vi.advanceTimersByTime(64)
-    expect(status.open.value).toBe(true)
+      await tooltipOpen.toggle(true)
+      tooltipOpen.onUnmounted()
 
-    const toggleSpy = vi.spyOn(tooltipOpen, 'toggle')
-    window.dispatchEvent(new Event('scroll'))
-    document.body.dispatchEvent(new MouseEvent('mouseleave'))
-    expect(toggleSpy).not.toHaveBeenCalled()
+      vi.advanceTimersByTime(2000)
 
-    tooltipOpen.onUnmounted()
-  })
+      expect(mockStyle.setShow).not.toHaveBeenCalled()
+      expect(mockEmits).not.toHaveBeenCalled()
 
-  it('should handle zero delay and zero delayHide boundaries without auto-hiding', async () => {
-    const { tooltipOpen } = createTooltipOpen({ delay: 0, delayHide: 0 })
-    tooltipOpen.onMounted()
+      // Subsequent toggle after unmount is a no-op
+      await tooltipOpen.toggle(false, true)
+      vi.advanceTimersByTime(500)
+      expect(mockEmits).not.toHaveBeenCalled()
+    })
 
-    await tooltipOpen.toggle(true)
-    vi.advanceTimersByTime(0)
+    it('should cancel deferred animation frames via stopAnimationFrame() on unmount', async () => {
+      const queuedFrames = new Map<number, FrameRequestCallback>()
+      let nextFrameId = 20
 
-    expect(mockStyle.setShow).toHaveBeenCalledWith(true)
-    expect(mockEmits).toHaveBeenCalledWith('tooltip', true)
+      vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+        const id = nextFrameId++
+        queuedFrames.set(id, callback)
+        return id
+      })
+      const cancelFrameSpy = vi.fn((id: number) => {
+        queuedFrames.delete(id)
+      })
+      vi.stubGlobal('cancelAnimationFrame', cancelFrameSpy)
 
-    vi.advanceTimersByTime(5000)
-    expect(status.open.value).toBe(true)
-    expect(mockEmits).not.toHaveBeenCalledWith('tooltip', false)
+      const { tooltipOpen } = createTooltipOpen({ delay: 64 })
+      tooltipOpen.onMounted()
 
-    tooltipOpen.onUnmounted()
-  })
+      await tooltipOpen.toggle(true)
+      expect(queuedFrames.size).toBe(1)
 
-  it('should close after 48ms flash delay when toggle(false, true) is called', async () => {
-    const { tooltipOpen } = createTooltipOpen()
-    tooltipOpen.onMounted()
+      tooltipOpen.onUnmounted()
+      expect(cancelFrameSpy).toHaveBeenCalledWith(20)
+      expect(queuedFrames.size).toBe(0)
+    })
 
-    await tooltipOpen.toggle(true)
-    vi.advanceTimersByTime(64)
-    vi.clearAllMocks()
+    it('should manage scroll-sync and body mouseleave EventItems via DesignLifecycleAbstract', async () => {
+      const { tooltipOpen } = createTooltipOpen({ embedded: false })
+      tooltipOpen.onMounted()
 
-    await tooltipOpen.toggle(false, true)
-    vi.advanceTimersByTime(47)
-    expect(status.open.value).toBe(true)
+      // Open tooltip so eventStart() activates managed EventItems
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(64)
+      expect(status.open.value).toBe(true)
 
-    vi.advanceTimersByTime(1)
-    expect(status.open.value).toBe(false)
-    expect(mockStyle.resetShow).toHaveBeenCalled()
+      // window scroll (handled via EventItem scroll-sync) closes tooltip immediately (flash = true -> 48ms)
+      window.dispatchEvent(new Event('scroll'))
+      vi.advanceTimersByTime(48)
+      expect(status.open.value).toBe(false)
+      vi.advanceTimersByTime(128)
 
-    vi.advanceTimersByTime(128)
-    expect(status.show.value).toBe(false)
-    expect(mockEmits).toHaveBeenCalledWith('tooltip', false)
+      // Reopen and verify document.body mouseleave closes tooltip
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(64)
+      expect(status.open.value).toBe(true)
 
-    tooltipOpen.onUnmounted()
+      document.body.dispatchEvent(new MouseEvent('mouseleave'))
+      vi.advanceTimersByTime(48)
+      expect(status.open.value).toBe(false)
+      vi.advanceTimersByTime(128)
+
+      // After unmount, managed EventItems are stopped and cleared via stopAll()
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(64)
+      const toggleSpy = vi.spyOn(tooltipOpen, 'toggle')
+      tooltipOpen.onUnmounted()
+
+      window.dispatchEvent(new Event('scroll'))
+      document.body.dispatchEvent(new MouseEvent('mouseleave'))
+      expect(toggleSpy).not.toHaveBeenCalled()
+    })
+
+    it('should skip starting scroll/body EventItems when embedded is true', async () => {
+      const { tooltipOpen } = createTooltipOpen({ embedded: true })
+      tooltipOpen.onMounted()
+
+      await tooltipOpen.toggle(true)
+      vi.advanceTimersByTime(64)
+      expect(status.open.value).toBe(true)
+
+      const toggleSpy = vi.spyOn(tooltipOpen, 'toggle')
+      window.dispatchEvent(new Event('scroll'))
+      document.body.dispatchEvent(new MouseEvent('mouseleave'))
+      expect(toggleSpy).not.toHaveBeenCalled()
+
+      tooltipOpen.onUnmounted()
+    })
+
+    it('should safely ignore eventStart() in non-DOM runtime without throwing', () => {
+      const { tooltipOpen } = createTooltipOpen({ embedded: false })
+      tooltipOpen.onMounted()
+
+      vi.stubGlobal('window', undefined)
+      expect(() => tooltipOpen.eventStart()).not.toThrow()
+
+      vi.unstubAllGlobals()
+      tooltipOpen.onUnmounted()
+    })
   })
 })

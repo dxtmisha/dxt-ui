@@ -19,7 +19,7 @@ describe('InputFileDropzoneEvent', () => {
       }
     } as unknown as DropzoneInclude
 
-    const eventHandler = new InputFileDropzoneEvent(mockFiles, mockDropzone)
+    const eventHandler = new InputFileDropzoneEvent(() => mockDropzone, () => mockFiles)
 
     eventHandler.open()
 
@@ -35,7 +35,7 @@ describe('InputFileDropzoneEvent', () => {
       expose: {}
     } as unknown as DropzoneInclude
 
-    const eventHandler = new InputFileDropzoneEvent(mockFiles, mockDropzone)
+    const eventHandler = new InputFileDropzoneEvent(() => mockDropzone, () => mockFiles)
 
     expect(() => eventHandler.open()).not.toThrow()
   })
@@ -52,7 +52,7 @@ describe('InputFileDropzoneEvent', () => {
       }
     } as unknown as DropzoneInclude
 
-    const eventHandler = new InputFileDropzoneEvent(mockFiles, mockDropzone)
+    const eventHandler = new InputFileDropzoneEvent(() => mockDropzone, () => mockFiles)
 
     const mockFileList = [new File(['content'], 'test.txt')] as unknown as FileList
     const validationData = {

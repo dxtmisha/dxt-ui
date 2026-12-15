@@ -10,7 +10,7 @@ Lớp `FieldCodeInclude` trong `@dxtmisha/constructor` phân giải thông báo 
 
 - **Hỗ trợ chuỗi toàn cục và bản đồ cờ lỗi** — trả về trực tiếp chuỗi `validationCode` cho mọi trạng thái không hợp lệ, hoặc tra cứu thông báo tương ứng trong `FieldValidityCodeItem` (`valueMissing`, `typeMismatch`, `patternMismatch`, `tooShort`, `tooLong`, `rangeUnderflow`, `rangeOverflow`, `stepMismatch`, `badInput`, `customError`).
 - **Tương thích Web IDL `ValidityState`** — duyệt `state` bằng `for...in` kết hợp kiểm tra chặt `=== true` để đọc chính xác các getter khai báo trên prototype của `HTMLInputElement.validity` thực tế.
-- **Xử lý nhiều cờ đồng thời và an toàn prototype** — bỏ qua mục `undefined` trong bản đồ để khớp cờ hoạt động tiếp theo, kiểm tra khóa riêng bằng `hasKey` và bảo vệ trước giá trị runtime không phải đối tượng.
+- **Xử lý nhiều cờ đồng thời và an toàn prototype** — bỏ qua mục `undefined` trong bản đồ để khớp cờ hoạt động tiếp theo, kiểm tra khóa riêng bằng `hasKey` và bảo vệ trước giá trị runtime không phải đối tượng hoặc dạng mảng bằng `isObject`, `isObjectNotArray` và `isString`.
 - **Kiểu trạng thái một phần linh hoạt** — chấp nhận `Readonly<Partial<ValidityState>>`, hỗ trợ cả `HTMLInputElement.validity` gốc lẫn đối tượng kiểm thử nhẹ mà không cần ép kiểu.
 - **Đẳng cấu SSR** — không phụ thuộc DOM trình duyệt và thực thi nhất quán trong Node.js SSR.
 
@@ -65,7 +65,7 @@ const message = codeInclude.get(inputElement.validity)
 
 ## Kiến trúc tích hợp với lớp điều phối
 
-`FieldCodeInclude` được đăng ký trong các lớp điều phối trường (`Input`, `Textarea`, `Checkbox`, `Select`, `InputImage`, `InputPhone`, `SliderField`) qua `DesignLogicAbstract.constructorItems` và được sử dụng lười bởi `FieldValidationInclude` cùng `FieldInputCheckInclude`:
+`FieldCodeInclude` được đăng ký trong các lớp điều phối trường (`Input`, `Textarea`, `Checkbox`, `Select`, `InputImage`, `InputPhone`, `InputSearch`, `InputSocial`, `MenuButton`, `MenuChip`, `SliderField`) qua `DesignLogicAbstract.constructorItems` và được sử dụng lười bởi `FieldValidationInclude` cùng `FieldInputCheckInclude`:
 
 ```typescript
 import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'

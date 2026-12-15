@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { createSSRApp, defineComponent, h, reactive, ref, type VNode } from 'vue'
+import { createSSRApp, defineComponent, h, reactive, ref, shallowRef, type VNode } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { DesignName } from '@dxtmisha/functional'
 
@@ -88,10 +88,20 @@ describe('PrefixInclude', () => {
         skeleton
       )
       expect(includeDirectSkeleton.render()[0]?.props?.class).toBe('my-class__prefix d1-skeleton__text')
+
+      const skeletonRef = shallowRef<SkeletonInclude | undefined>(skeleton)
+      const includeRefSkeleton = new PrefixInclude(
+        { prefix: 'Pre', isSkeleton: true },
+        new DesignName('my.class'),
+        undefined,
+        skeletonRef
+      )
+      expect(includeRefSkeleton.render()[0]?.props?.class).toBe('my-class__prefix d1-skeleton__text')
     })
 
-    it('should react to Vue ref and getter function props', () => {
-      const propsRef = ref<PrefixProps>({ prefix: '' })
+    it('should react to Vue ref and getter function props without mutating input objects', () => {
+      const sourceProps: PrefixProps = { prefix: '' }
+      const propsRef = ref<PrefixProps>(sourceProps)
       const includeRef = new PrefixInclude(propsRef, new DesignName('my.class'))
 
       expect(includeRef.is).toBe(false)
@@ -101,6 +111,7 @@ describe('PrefixInclude', () => {
       expect(includeRef.is).toBe(true)
       expect(includeRef.describedby).toBe('ref-id')
       expect(includeRef.render()[0]?.children).toEqual(['+84'])
+      expect(sourceProps).toEqual({ prefix: '' })
 
       const state = reactive({ prefix: undefined as string | number | undefined })
       const includeGetter = new PrefixInclude(() => ({ prefix: state.prefix }), new DesignName('my.class'))
@@ -108,6 +119,22 @@ describe('PrefixInclude', () => {
       state.prefix = 0
       expect(includeGetter.is).toBe(true)
       expect(includeGetter.render()[0]?.children).toEqual([0])
+    })
+
+    it('should render prefix from slot only when prefix prop is omitted', () => {
+      const slotNode = h('span', 'VND')
+      const include = new PrefixInclude(
+        { prefixId: 'slot-only-id' },
+        new DesignName('my.class'),
+        { prefix: () => slotNode }
+      )
+
+      expect(include.is).toBe(true)
+      expect(include.describedby).toBe('slot-only-id')
+
+      const nodes = include.render()
+      expect(nodes).toHaveLength(1)
+      expect(nodes[0]?.children).toEqual([slotNode])
     })
   })
 

@@ -6,10 +6,10 @@
 - **Исходный код:** [`D1Breadcrumbs`](../../src/components/Ui/Breadcrumbs), [`Breadcrumbs`](../../../constructor/src/constructors/Breadcrumbs), [`DemoBreadcrumbsPage.vue`](../../../demo/src/pages/components/DemoBreadcrumbsPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-breadcrumbs`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T05:02:47Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-15T09:37:16Z`
+- **Окружение:** `Headless Chrome (Puppeteer / CDP: 1920×1080, 1440×900, 1024×768, 768×1024, 375×812, 320×568), Headless Firefox (Puppeteer: 6 вьюпортов), Mobile Safari (Xcode Simulator, iPhone 18 Pro)`
 - **Покрытие тест-кейсов:** `14 / 14` (`100%`)
-- **Итог:** **14 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — цепочка навигации, `@click`/`@click-lite`, `textBreadcrumb`, `itemAttrs`, `v-if`, граничные и адаптивные сценарии (`1440×900`, `768×1024`, `375×812`, `320×568`), SSR (`HTTP 200`), A11y и чистота консоли пройдены полностью без ошибок (`0` console/Vue/page/network errors) после CSS-исправлений в `Breadcrumbs/style.scss` и `BreadcrumbItem/style.scss`.
+- **Итог:** **14 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — цепочка навигации, `@click`/`@click-lite`, `textBreadcrumb`, `itemAttrs`, `v-if`, граничные и адаптивные сценарии на всех 6 вьюпортах (`1920×1080`, `1440×900`, `1024×768`, `768×1024`, `375×812`, `320×568` с `overflowX: false` в Chrome и Firefox) и в Mobile Safari, SSR (`HTTP 200`), A11y и чистота консоли пройдены полностью без ошибок (`0` console/Vue/page/network errors).
 
 ---
 
@@ -19,7 +19,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Базовая цепочка навигации, иконки и автоматический `readonly` последнего элемента | ✅ | Цепочка рендерится внутри `<nav class="d1-breadcrumbs">`, поддерживает `to` (объект/строка), `href`, строковые/объектные иконки и `:icon="null"`, а последний шаг автоматически становится `<span aria-current="page">`. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Базовая цепочка навигации, иконки и автоматический `readonly` последнего элемента | ✅ | Цепочка рендерится внутри `<nav class="d1-breadcrumbs">` в Chrome, Firefox и Mobile Safari (`TC-VIS-001-safari.png`), поддерживает `to` (объект/строка), `href`, строковые/объектные иконки и `:icon="null"`, а последний шаг автоматически становится `<span aria-current="page">`. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
 | `TC-VIS-002` | Состояние скелетона (`isSkeleton` внутри `D1Skeleton`) | ✅ | При активном `isSkeleton` все шаги цепочки отображают плейсхолдеры текста и иконок, а при выключении возвращают реальные подписи. | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
 
 ### 2.2 Интерактивность и управление состоянием (`INT`)
@@ -44,14 +44,14 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-RSP-001` | Планшетный вьюпорт (`768×1024`) без переполнения | ✅ | На `1440×900` (`scrollWidth: 1440 === 1440`, `overflowX: false`) и `768×1024` (`scrollWidth: 768 === 768`, `overflowX: false`) переполнение отсутствует. | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
-| `TC-RSP-002` | Мобильный экран (`375×812` и `320×568`) без горизонтального переполнения | ✅ | После CSS-исправлений в `Breadcrumbs/style.scss` и `BreadcrumbItem/style.scss` горизонтальное переполнение устранено на обоих мобильных вьюпортах: на `375×812` `scrollWidth: 375 === 375` (`overflowX: false`), на `320×568` `scrollWidth: 320 === 320` (`overflowX: false`). | ![TC-RSP-002](./screenshots/TC-RSP-002.png) |
+| `TC-RSP-001` | Планшетный вьюпорт (`768×1024`) и десктоп (`1920×1080`, `1440×900`, `1024×768`) без переполнения | ✅ | В Chrome и Firefox на `1920×1080`, `1440×900`, `1024×768` и `768×1024` горизонтальное переполнение отсутствует (`overflowX: false`). | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
+| `TC-RSP-002` | Мобильный экран (`375×812` и `320×568`) без горизонтального переполнения | ✅ | В Chrome, Firefox и Mobile Safari переполнение отсутствует (`overflowX: false` на `375×812` и `320×568`). | ![TC-RSP-002](./screenshots/TC-RSP-002.png) |
 
 ### 2.5 Доступность (`A11Y`)
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-A11Y-001` | Проверка WAI-ARIA ориентира `<nav>` и атрибутов шагов | ✅ | Цепочка рендерится как `<nav>` с реактивным `aria-label` (`"Dynamic Function Breadcrumb"`), последний элемент имеет `aria-current="page"`, заблокированные — `aria-disabled="true"`, action-шаги — `role="link"` + `tabindex="0"`. | — |
+| `TC-A11Y-001` | Проверка WAI-ARIA ориентира `<nav>` и атрибутов шагов | ✅ | Цепочка рендерится как `<nav>` (`navCount: 12`) с реактивным `aria-label` (`"Dynamic Function Breadcrumb"`), `aria-current="page"` (`11`), `aria-disabled="true"` (`2`) и `role="link"` (`12`). | — |
 
 ### 2.6 Консоль и стабильность runtime (`LOG`)
 

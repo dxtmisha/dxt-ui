@@ -193,8 +193,8 @@ export class WindowPosition {
    * Calculation of the position for window alignment.
    *
    * Вычисление места положения для выравнивания окна.
-   * @param rectTop high control coordinates/ высокие координаты контрола
-   * @param rectBottom lower control coordinates/ нижние координаты контрола
+   * @param rectTop high control coordinates / высокие координаты контрола
+   * @param rectBottom lower control coordinates / нижние координаты контрола
    * @returns calculated over height / вычисленная высота перекрытия
    */
   protected getOverHeight(

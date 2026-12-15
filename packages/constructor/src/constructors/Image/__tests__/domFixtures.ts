@@ -250,9 +250,9 @@ export function mountImageGraph(
     const responsive = new ImageResponsive(props, () => type, emits)
     const event = new ImageEvent(
       () => data,
+      () => responsive,
       () => type,
-      emits,
-      () => responsive
+      emits
     )
     const coordinator = new ImageCoordinator(props)
     const position = new ImagePosition(props, () => coordinator)

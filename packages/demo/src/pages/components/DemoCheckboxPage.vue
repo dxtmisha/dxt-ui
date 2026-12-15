@@ -277,6 +277,10 @@ const handleFormReset = (): void => {
           helper-message="Styled via fieldMessageAttrs"
           :field-message-attrs="{ hasHtmlCode: true }"
         />
+        <D1Checkbox
+          helper-message="Standalone message without label or description"
+          :input-attrs="{ 'aria-label': 'Checkbox with standalone message' }"
+        />
       </D1Group>
 
       <D1Group label="Layout & Container (All 5)">

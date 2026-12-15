@@ -23,8 +23,12 @@ import {
 
 /**
  * Design constructor class for the Checkbox component.
+ * Assembles the root label container, hidden fallback input, native checkbox input,
+ * visual check/progress/ripple indicator, and optional label/description/message block.
  *
  * Класс конструктора дизайна для компонента Checkbox.
+ * Собирает корневой контейнер label, скрытый fallback input, нативный input флажка,
+ * визуальный индикатор отметки/прогресса/волны и опциональный блок метки, описания и сообщения.
  */
 export class CheckboxDesign<
   COMP extends CheckboxComponents,
@@ -72,6 +76,138 @@ export class CheckboxDesign<
       this.slots,
       this.emits
     )
+  }
+
+  /**
+   * Rendering of the main body.
+   *
+   * Рендеринг главного body.
+   * @returns body VNode / VNode тела
+   */
+  readonly renderBody = (): VNode => {
+    const children: VNode[] = [
+      ...this.renderChecked(),
+      ...this.renderInfo()
+    ]
+
+    return h('span', {
+      class: this.classes?.value.body
+    }, children)
+  }
+
+  /**
+   * Rendering of the checkbox element.
+   *
+   * Рендеринг элемента checkbox.
+   * @returns array of VNodes / массив VNode
+   */
+  readonly renderChecked = (): VNode[] => {
+    return this.renderCheckedItem()
+  }
+
+  /**
+   * Rendering of the internal checkbox element.
+   *
+   * Рендеринг внутреннего элемента checkbox.
+   * @returns array of VNodes / массив VNode
+   */
+  readonly renderCheckedItem = (): VNode[] => {
+    return [
+      h(
+        'span',
+        {
+          class: this.classes?.value.item,
+          ...AriaStaticInclude.hidden()
+        },
+        [
+          ...this.item.callInstanceArray('progress', item => item.render()),
+          h(
+            'span',
+            {
+              class: [
+                this.classes?.value.icon,
+                this.item.callInstance(
+                  'skeleton',
+                  item => item.classesSkeleton.classBackground,
+                  () => Skeleton.getClassesListByDesign(this.naming.getDesign()).classBackground
+                )
+              ]
+            },
+            [
+              this.components?.renderOne(
+                'image',
+                this.item.i('icon').item
+              )
+            ]
+          ),
+          ...this.item.callInstanceArray('ripple', item => item.render())
+        ]
+      )
+    ]
+  }
+
+  /**
+   * Rendering of the informational text element.
+   *
+   * Рендеринг элемента информационного текста.
+   * @returns array of VNodes / массив VNode
+   */
+  readonly renderInfo = (): VNode[] => {
+    if (
+      this.item.callInstanceBoolean('label', item => item.is)
+      || this.item.callInstanceBoolean('description', item => item.is)
+      || this.item.callInstanceBoolean('message', item => item.is)
+    ) {
+      return [h(
+        'span',
+        this.getKeyClass('info'),
+        [
+          ...this.item.callInstanceArray('label', item => item.render()),
+          ...this.item.callInstanceArray('description', item => item.render()),
+          ...this.item.callInstanceArray('message', item => item.render())
+        ]
+      )]
+    }
+
+    return []
+  }
+
+  /**
+   * Rendering of the main input.
+   *
+   * Рендеринг главного input.
+   * @returns input VNode / VNode элемента ввода
+   */
+  readonly renderInput = (): VNode => {
+    return h('input', mergeProps(
+      this.item.i('attributes').listForCheckbox,
+      {
+        class: this.classes?.value.input,
+        type: this.item.type,
+        checked: Boolean(this.item.i('value').item.value),
+        onClick: this.item.onClick,
+        onInput: this.item.onInput,
+        onFocus: this.item.i('event').onFocus,
+        onBlur: this.item.i('event').onBlur,
+        ...AriaStaticInclude.readonly(Boolean(this.props.readonly)),
+        ...AriaStaticInclude.invalid(this.item.i('validation').isError()),
+        ...this.item.callInstance('progress', item => item.aria.value)
+      }
+    ))
+  }
+
+  /**
+   * Rendering of the hidden input.
+   *
+   * Рендеринг скрытого input.
+   * @returns hidden input VNode / VNode скрытого элемента ввода
+   */
+  readonly renderInputHidden = (): VNode => {
+    return h('input', {
+      name: this.props.name,
+      type: 'hidden',
+      value: this.props.valueVariantHide
+    })
   }
 
   /**
@@ -144,135 +280,5 @@ export class CheckboxDesign<
         this.renderBody()
       ]
     )
-  }
-
-  /**
-   * Rendering of the main body.
-   *
-   * Рендеринг главного body.
-   * @returns body VNode / VNode тела
-   */
-  readonly renderBody = (): VNode => {
-    const children: VNode[] = [
-      ...this.renderChecked(),
-      ...this.renderInfo()
-    ]
-
-    return h('span', {
-      class: this.classes?.value.body
-    }, children)
-  }
-
-  /**
-   * Rendering of the main input.
-   *
-   * Рендеринг главного input.
-   * @returns input VNode / VNode элемента ввода
-   */
-  readonly renderInput = (): VNode => {
-    return h('input', mergeProps(
-      this.item.i('attributes').listForCheckbox,
-      {
-        class: this.classes?.value.input,
-        type: this.item.type,
-        checked: Boolean(this.item.i('value').item.value),
-        onClick: this.item.onClick,
-        onInput: this.item.onInput,
-        onFocus: this.item.i('event').onFocus,
-        onBlur: this.item.i('event').onBlur,
-        ...AriaStaticInclude.readonly(Boolean(this.props.readonly)),
-        ...AriaStaticInclude.invalid(this.item.i('validation').isError())
-      }
-    ))
-  }
-
-  /**
-   * Rendering of the hidden input.
-   *
-   * Рендеринг скрытого input.
-   * @returns hidden input VNode / VNode скрытого элемента ввода
-   */
-  readonly renderInputHidden = (): VNode => {
-    return h('input', {
-      name: this.props.name,
-      type: 'hidden',
-      value: this.props.valueVariantHide
-    })
-  }
-
-  /**
-   * Rendering of the checkbox element.
-   *
-   * Рендеринг элемента checkbox.
-   * @returns array of VNodes / массив VNode
-   */
-  readonly renderChecked = (): VNode[] => {
-    return this.renderCheckedItem()
-  }
-
-  /**
-   * Rendering of the internal checkbox element.
-   *
-   * Рендеринг внутреннего элемента checkbox.
-   * @returns array of VNodes / массив VNode
-   */
-  readonly renderCheckedItem = (): VNode[] => {
-    return [
-      h(
-        'span',
-        {
-          class: this.classes?.value.item,
-          ...AriaStaticInclude.hidden()
-        },
-        [
-          ...this.item.callInstance('progress', item => item.render(), []),
-          h(
-            'span',
-            {
-              class: [
-                this.classes?.value.icon,
-                this.item.callInstance(
-                  'skeleton',
-                  item => item.classesSkeleton.classBackground,
-                  Skeleton.getClassesListByDesign(this.naming.getDesign()).classBackground
-                )
-              ]
-            },
-            [
-              this.components?.renderOne(
-                'image',
-                this.item.i('icon').item
-              )
-            ]
-          ),
-          ...this.item.callInstance('ripple', item => item.render(), [])
-        ]
-      )
-    ]
-  }
-
-  /**
-   * Rendering of the informational text element.
-   *
-   * Рендеринг элемента информационного текста.
-   * @returns array of VNodes / массив VNode
-   */
-  readonly renderInfo = (): VNode[] => {
-    if (
-      this.item.callInstance('label', item => item.is, false)
-      || this.item.callInstance('description', item => item.is, false)
-    ) {
-      return [h(
-        'span',
-        this.getKeyClass('info'),
-        [
-          ...this.item.callInstance('label', item => item.render(), []),
-          ...this.item.callInstance('description', item => item.render(), []),
-          ...this.item.i('message').render()
-        ]
-      )]
-    }
-
-    return []
   }
 }

@@ -2,12 +2,14 @@ import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
   type ConstrStyles,
-  DesignConstructorAbstract
+  DesignConstructorAbstract,
+  isFilled
 } from '@dxtmisha/functional'
 
 import { InputCode } from './InputCode'
 
 import {
+  defaultsInputCode,
   type InputCodeProps
 } from './props'
 import {
@@ -46,6 +48,8 @@ export class InputCodeDesign<
 
   /**
    * Constructor
+   *
+   * Конструктор
    * @param name base CSS class name / базовое имя CSS-класса
    * @param props component properties / свойства компонента
    * @param options optional setup properties / дополнительные параметры настройки
@@ -71,6 +75,73 @@ export class InputCodeDesign<
       this.slots,
       this.emits
     )
+  }
+
+  /**
+   * Renders the container of the input code fields.
+   *
+   * Выполняет рендеринг контейнера полей ввода кода.
+   * @returns rendered virtual node / отрендеренный виртуальный узел
+   */
+  readonly renderContext = (): VNode => {
+    return h(
+      'div',
+      this.getKeyClass('context'),
+      this.renderItems()
+    )
+  }
+
+  /**
+   * Renders the hidden input element for native HTML form submission.
+   *
+   * Выполняет рендеринг скрытого элемента input для нативной отправки HTML-формы.
+   * @returns array of rendered virtual nodes / массив отрендеренных виртуальных узлов
+   */
+  readonly renderInput = (): VNode[] => {
+    if (isFilled(this.props.name)) {
+      return [
+        h(
+          'input',
+          {
+            key: 'input',
+            type: 'hidden',
+            name: this.props.name,
+            value: this.item.value.value,
+            disabled: this.props.disabled
+          }
+        )
+      ]
+    }
+
+    return []
+  }
+
+  /**
+   * Renders the list of individual code input item nodes.
+   *
+   * Выполняет рендеринг списка отдельных узлов ввода кода.
+   * @returns array of rendered virtual nodes / массив отрендеренных виртуальных узлов
+   */
+  readonly renderItems = (): VNode[] => {
+    const children: VNode[] = []
+    const inputCodeItem = this.item.i('inputCodeItem')
+    const length = this.props.length ?? defaultsInputCode.length
+    const validation = this.item.isValidation()
+
+    inputCodeItem.reset()
+
+    for (let index = 0; index < length; index++) {
+      children.push(
+        ...inputCodeItem.renderItem(
+          index,
+          true,
+          this.props.success,
+          validation
+        )
+      )
+    }
+
+    return children
   }
 
   /**
@@ -118,65 +189,32 @@ export class InputCodeDesign<
    */
   protected initRender(): VNode {
     const children: VNode[] = [
-      ...(this.item.callInstance('fieldLabel', item => item.render()) ?? []),
+      ...this.item.callInstance(
+        'fieldLabel',
+        item => item.render(
+          this.slots,
+          undefined,
+          () => item.is || Boolean(this.slots?.label) || Boolean(this.props.loading)
+        ),
+        []
+      ),
       this.renderContext(),
-      ...(this.item.callInstance('fieldMessage', item => item.render()) ?? [])
+      ...this.item.callInstance('fieldMessage', item => item.render(), []),
+      ...this.renderInput()
     ]
 
     return h(
       'div',
       mergeProps(
         this.getAttrs(),
+        this.item.aria,
         {
           ref: this.element,
           class: this.classes?.value.main,
-          style: this.styles?.value,
-          ...this.item.aria
+          style: this.styles?.value
         }
       ),
       children
     )
-  }
-
-  /**
-   * Renders the container of the input code fields.
-   *
-   * Выполняет рендеринг контейнера полей ввода кода.
-   * @returns rendered virtual node / отрендеренный виртуальный узел
-   */
-  protected readonly renderContext = (): VNode => {
-    return h(
-      'div',
-      this.getKeyClass('context'),
-      this.renderItems()
-    )
-  }
-
-  /**
-   * Renders the list of individual code input item nodes.
-   *
-   * Выполняет рендеринг списка отдельных узлов ввода кода.
-   * @returns array of rendered virtual nodes / массив отрендеренных виртуальных узлов
-   */
-  protected readonly renderItems = (): VNode[] => {
-    const children: VNode[] = []
-    const inputCodeItem = this.item.i('inputCodeItem')
-    const length = this.props.length ?? 4
-    const validation = this.item.isValidation()
-
-    inputCodeItem.reset()
-
-    for (let index = 0; index < length; index++) {
-      children.push(
-        ...inputCodeItem.renderItem(
-          index,
-          true,
-          this.props.success,
-          validation
-        )
-      )
-    }
-
-    return children
   }
 }

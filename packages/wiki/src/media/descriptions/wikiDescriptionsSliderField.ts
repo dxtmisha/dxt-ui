@@ -8,31 +8,31 @@ import type { StorybookComponentsDescriptionItem } from '../../types/storybookTy
 export const wikiDescriptionsSliderField: StorybookComponentsDescriptionItem = {
   name: 'SliderField',
   description: {
-    en: 'Complete form slider input control combining Field wrapper, embedded Slider, optional numeric input textboxes, and min/max value labels',
-    ru: 'Полнофункциональный элемент управления слайдером в формах, объединяющий обертку Field, встроенный Slider, опциональные числовые поля ввода и метки минимального/максимального значений'
+    en: 'Complete form slider input control combining field labels, validation messages, embedded Slider, optional numeric input textboxes with commit clamping, and static value badges',
+    ru: 'Полнофункциональный элемент управления слайдером в формах, объединяющий метки поля, сообщения валидации, встроенный Slider, опциональные числовые поля ввода с нормализацией при подтверждении и бейджи значений'
   },
   possibilities: {
     en: [
-      'single value and dual-handle range slider selection mode',
-      'optional numeric input textboxes (showInput) for direct value editing',
-      'optional static min/max value badges (showValue)',
+      'single value and dual-handle range slider selection mode (multiple, minimumDistance)',
+      'optional numeric input textboxes (showInput) with automatic min/max/minimumDistance clamping on change and blur',
+      'optional static value badges (showValue) and inline label values (showValueInLabel, labelSeparator)',
       'customizable minimum, maximum, and step values',
       'marks and ticks display with custom labels and magnet snapping',
-      'leading and trailing label elements (labelLeading, labelTrailing)',
-      'integrated validation, counter, field messages, and status styles',
-      'horizontal and vertical layout orientation support',
-      'disabled, readonly, and loading skeleton states'
+      'leading and trailing labels, icons, and standalone #label / #leading / #trailing / #mark / #minLabel / #maxLabel slots',
+      'integrated validation, helper/warning/error messages, and exposed programmatic controls',
+      'horizontal and vertical layout orientation with RTL logical spacing support',
+      'WAI-ARIA group semantics (role="group", aria-labelledby, aria-describedby), disabled, readonly, and loading skeleton states'
     ],
     ru: [
-      'выбор одиночного значения и выбор диапазона слайдером с двумя ползунками',
-      'опциональные числовые поля ввода (showInput) для прямого редактирования значений',
-      'опциональное отображение меток минимального/максимального значений (showValue)',
+      'выбор одиночного значения и выбор диапазона с двумя ползунками (multiple, minimumDistance)',
+      'опциональные числовые поля ввода (showInput) с автоматическим ограничением по min/max/minimumDistance на change и blur',
+      'опциональные статические бейджи значений (showValue) и вывод значения в заголовке (showValueInLabel, labelSeparator)',
       'настраиваемые минимальные, максимальные значения и шаг',
-      'отображение делений и меток с подписями и притягиванием (магнит)',
-      'ведущие и замыкающие элементы меток (labelLeading, labelTrailing)',
-      'интегрированная валидация, счетчик, сообщения поля и стили статусов',
-      'поддержка горизонтальной и вертикальной ориентации',
-      'состояния отключения (disabled), только для чтения (readonly) и скелетона'
+      'отображение делений и меток с подписями и притягиванием (magnet)',
+      'ведущие и замыкающие метки, иконки и автономный слот #label, а также #leading / #trailing / #mark / #minLabel / #maxLabel',
+      'интегрированная валидация, подсказки/предупреждения/ошибки и программное управление через expose',
+      'горизонтальная и вертикальная ориентации с поддержкой логических отступов RTL',
+      'семантика WAI-ARIA группы (role="group", aria-labelledby, aria-describedby), состояния disabled, readonly и скелетона'
     ]
   },
   import: [
@@ -45,6 +45,7 @@ export const wikiDescriptionsSliderField: StorybookComponentsDescriptionItem = {
   play: `
 const field = canvasElement.querySelector('.design-component')
 await expect(field).toBeInTheDocument()
+await expect(field).toHaveAttribute('role', 'group')
 const thumb = canvasElement.querySelector('[role="slider"]')
 await expect(thumb).toBeInTheDocument()
   `,
@@ -71,6 +72,7 @@ await expect(thumb).toBeInTheDocument()
       play: `
 const fields = canvasElement.querySelectorAll('.design-component')
 await expect(fields.length).toBe(2)
+await expect(fields[0]).toHaveAttribute('role', 'group')
 await expect(fields[1]).toHaveClass('design-component--vertical')
       `
     },
@@ -85,6 +87,8 @@ await expect(fields[1]).toHaveClass('design-component--vertical')
           label="Range selection"
           multiple
           showInput
+          showValueInLabel
+          :minimumDistance="10"
           :value="[20, 80]"
         />
       `,
@@ -219,12 +223,20 @@ await expect(field).toBeInTheDocument()
       const checkExpose = () => {
         validResult.value = String(fieldReference.value?.checkValidity())
       }
-      return { fieldReference, controlledValue, validResult, checkExpose }
+      const setExpose = () => {
+        fieldReference.value?.setValue(25)
+      }
+      const clearExpose = () => {
+        fieldReference.value?.clear()
+      }
+      return { fieldReference, controlledValue, validResult, checkExpose, setExpose, clearExpose }
       `,
       template: `
         <div class="wiki-storybook-flex-column">
           <div class="wiki-storybook-flex">
             <button class="wiki-storybook-button" @click="checkExpose">Check Validity</button>
+            <button class="wiki-storybook-button" @click="setExpose">Set 25</button>
+            <button class="wiki-storybook-button" @click="clearExpose">Clear</button>
             <span data-testid="slider-field-valid">{{ validResult }}</span>
           </div>
           <DesignComponent
@@ -242,20 +254,115 @@ await expect(field).toBeInTheDocument()
           <DesignComponent :value="40" label="Disabled" showInput disabled/>
           <DesignComponent :value="60" label="Readonly" showInput readonly/>
           <DesignComponent :value="20" label="Error" validationMessage="Out of bounds"/>
+          <DesignComponent :value="50" :showValue="false">
+            <template #label>
+              <span data-testid="standalone-label-slot">Standalone Slot Label</span>
+            </template>
+            <template #leading>
+              <span data-testid="leading-slot">Low</span>
+            </template>
+            <template #trailing>
+              <span data-testid="trailing-slot">High</span>
+            </template>
+          </DesignComponent>
         </div>
       `,
       play: `
 const canvas = within(canvasElement)
 const fields = canvasElement.querySelectorAll('.design-component')
-await expect(fields.length).toBe(4)
+await expect(fields.length).toBe(5)
 await expect(fields[0]).toHaveTextContent('Gain: 0')
+await expect(fields[0]).toHaveAttribute('role', 'group')
+await expect(fields[0]).toHaveAttribute('aria-labelledby')
+await expect(fields[0]).toHaveAttribute('aria-describedby')
 await expect(fields[1].querySelector('input[type="number"]')).toBeDisabled()
 await expect(fields[2].querySelector('input[type="number"]')).toHaveAttribute('readonly')
 await expect(fields[3]).toHaveTextContent('Out of bounds')
+await expect(canvas.getByTestId('standalone-label-slot')).toHaveTextContent('Standalone Slot Label')
+await expect(canvas.getByTestId('leading-slot')).toHaveTextContent('Low')
+await expect(canvas.getByTestId('trailing-slot')).toHaveTextContent('High')
 
-await step('Call exposed checkValidity()', async () => {
+await step('Call exposed checkValidity(), setValue(), and clear()', async () => {
   await userEvent.click(canvas.getByRole('button', { name: 'Check Validity' }))
   await expect(canvas.getByTestId('slider-field-valid')).toHaveTextContent('true')
+  await userEvent.click(canvas.getByRole('button', { name: 'Set 25' }))
+  await expect(fields[0]).toHaveTextContent('Gain: 25')
+  await userEvent.click(canvas.getByRole('button', { name: 'Clear' }))
+})
+      `
+    },
+    {
+      id: 'SliderFieldTestInputClampingAndA11y',
+      name: {
+        en: 'Test: Numeric clamping on commit and unique inputAttrs IDs',
+        ru: 'Тест: Нормализация числового ввода и уникальность inputAttrs ID'
+      },
+      propsName: ['showInput', 'multiple', 'minimumDistance', 'inputAttrs', 'textMin', 'textMax'],
+      setup: `
+      const singleClampedValue = ref<number>(50)
+      const rangeClampedValue = ref<[number, number]>([20, 80])
+
+      return { singleClampedValue, rangeClampedValue }
+      `,
+      template: `
+        <div class="wiki-storybook-flex-column">
+          <span data-testid="single-clamped-value">{{ singleClampedValue }}</span>
+          <DesignComponent
+            v-model="singleClampedValue"
+            label="Single Clamped"
+            showInput
+            :min="0"
+            :max="100"
+            :inputAttrs="{ id: 'storybook-unique-input', 'data-testid': 'unique-numeric-input' }"
+          />
+          <span data-testid="range-clamped-value">{{ rangeClampedValue.join(',') }}</span>
+          <DesignComponent
+            v-model="rangeClampedValue"
+            label="Range Clamped"
+            multiple
+            showInput
+            textMin="Minimum"
+            textMax="Maximum"
+            :min="0"
+            :max="100"
+            :minimumDistance="10"
+          />
+          <DesignComponent
+            :value="40"
+            label="Hidden Input Attrs"
+            :showInput="false"
+            :inputAttrs="{ id: 'storybook-hidden-input' }"
+          />
+        </div>
+      `,
+      play: `
+const canvas = within(canvasElement)
+
+await step('Verify unique inputAttrs ID when showInput is true vs false', async () => {
+  const numericMatches = canvasElement.querySelectorAll('#storybook-unique-input')
+  await expect(numericMatches.length).toBe(1)
+  await expect(numericMatches[0]).toHaveAttribute('type', 'number')
+
+  const hiddenMatches = canvasElement.querySelectorAll('#storybook-hidden-input')
+  await expect(hiddenMatches.length).toBe(1)
+  await expect(hiddenMatches[0]).toHaveAttribute('type', 'hidden')
+})
+
+await step('Clamp out-of-range single numeric input on change and blur', async () => {
+  const numericInput = canvas.getByTestId('unique-numeric-input')
+  await fireEvent.focus(numericInput)
+  await fireEvent.input(numericInput, { target: { value: '500' } })
+  await fireEvent.change(numericInput)
+  await fireEvent.blur(numericInput)
+  await expect(canvas.getByTestId('single-clamped-value')).toHaveTextContent('100')
+})
+
+await step('Clamp inverted range minimum input with minimumDistance on change', async () => {
+  const minimumInput = canvas.getByLabelText('Range Clamped (Minimum)')
+  await fireEvent.focus(minimumInput)
+  await fireEvent.input(minimumInput, { target: { value: '95' } })
+  await fireEvent.change(minimumInput)
+  await expect(canvas.getByTestId('range-clamped-value')).toHaveTextContent('70,80')
 })
       `
     }
@@ -300,9 +407,9 @@ await step('Call exposed checkValidity()', async () => {
   ai: {
     description: `
 SliderField component for numeric input and range selection within forms.
-Combines Field component structure (labels, helper text, validation rules, status indicators, counter) with an embedded interactive Slider, optional numeric input boxes (showInput) and static min/max value displays (showValue).
-Supports single value or array range values (multiple), customizable boundaries (min, max, step), tick marks with labels, and magnet snapping.
-Offers horizontal and vertical orientations, disabled, readonly, and skeleton states. Emits input and change events and provides full v-model binding.
+Combines Field component structure (labels, helper text, validation rules, status indicators, counter) with an embedded interactive Slider, optional numeric input boxes (showInput) with automatic commit clamping, and static value displays (showValue).
+Supports single value or array range values (multiple), customizable boundaries (min, max, step, minimumDistance), tick marks with labels, magnet snapping, standalone #label slot, and WAI-ARIA group semantics (role="group", aria-labelledby, aria-describedby).
+Offers horizontal and vertical orientations, disabled, readonly, and skeleton states. Emits input, change, focus, blur, and v-model events.
     `
   }
 }

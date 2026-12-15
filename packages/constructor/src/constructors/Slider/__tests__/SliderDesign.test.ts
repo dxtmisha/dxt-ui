@@ -150,6 +150,13 @@ describe('SliderDesign (Design Layer Unit)', () => {
     expect(logicInstance.hasInstance('skeleton')).toBe(false)
   })
 
+  it('exposes normalized numbers and serializes the same range in the hidden input', () => {
+    const { container, exposed } = mountDesign({ multiple: true, value: ['02', '30.0'] })
+
+    expect(exposed.getValue()).toEqual([2, 30])
+    expect(container.querySelector('input')?.value).toBe('2,30')
+  })
+
   it('should render custom slots for minLabel, maxLabel, and mark items', async () => {
     const { container } = mountDesign(
       {

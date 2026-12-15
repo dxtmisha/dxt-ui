@@ -40,6 +40,8 @@ describe('FieldLabelInclude (isolated class)', () => {
       expect(FieldLabelInclude.is({ label: '' }, true)).toBe(true)
       expect(FieldLabelInclude.is({ label: 123 })).toBe(true)
       expect(FieldLabelInclude.is({ label: 0 })).toBe(true)
+      expect(FieldLabelInclude.is({}, false, { label: () => 'Slotted' })).toBe(true)
+      expect(FieldLabelInclude.is({}, false, {})).toBe(false)
 
       const props = reactive<FieldLabelPropsInclude>({})
       const isCounter = ref(false)
@@ -219,6 +221,51 @@ describe('FieldLabelInclude (isolated class)', () => {
       expect(first.labelId).not.toBe(first.counterId)
       expect(second.labelId).toBe(first.labelId)
       expect(second.counterId).toBe(first.counterId)
+      expect(include.labelId).toBe(first.labelId)
+      expect(include.counterId).toBe(first.counterId)
+    })
+
+    it('should resolve explicit labelId and counterId via public getters and render #label slot without label prop', async () => {
+      const props = reactive<FieldLabelPropsInclude>({
+        labelId: 'custom-label-getter',
+        counterId: 'custom-counter-getter'
+      })
+
+      const MockFieldLabel = defineComponent({
+        props: {
+          labelId: String
+        },
+        setup(componentProps, { slots }) {
+          return () => h('label', { class: 'mock-field-label' }, [
+            h('span', { id: componentProps.labelId, class: 'mock-label-span' }, slots.label?.())
+          ])
+        }
+      })
+
+      const include = new FieldLabelInclude(
+        props,
+        new DesignName('d1.field'),
+        new DesignComponents({ fieldLabel: MockFieldLabel })
+      )
+
+      expect(include.labelId).toBe('custom-label-getter')
+      expect(include.counterId).toBe('custom-counter-getter')
+
+      const Host = defineComponent({
+        setup() {
+          return () => h('div', include.render({ label: () => 'Slot Heading' }))
+        }
+      })
+
+      const container = document.createElement('div')
+      const app = createApp(Host)
+      app.mount(container)
+      mountedCleanups.push(() => app.unmount())
+      await nextTick()
+
+      const span = container.querySelector('.mock-label-span')
+      expect(span?.getAttribute('id')).toBe('custom-label-getter')
+      expect(span?.textContent).toBe('Slot Heading')
     })
 
     it('should preserve fieldLabelAttrs values when direct props are undefined', () => {

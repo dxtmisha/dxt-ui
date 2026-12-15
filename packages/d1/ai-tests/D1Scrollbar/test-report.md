@@ -6,10 +6,10 @@
 - **Исходный код:** [`D1Scrollbar`](../../src/components/Ui/Scrollbar) ([`Scrollbar`](../../../constructor/src/constructors/Scrollbar))
 - **Демо / Целевой URL:** `http://localhost:3000/component-scrollbar`
 - **Материалы:** `Нет`
-- **Дата тестирования (UTC):** `2026-12-09T03:31:32Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1920x1080 / 1440x900, Laptop 1024x768, Tablet 768x1024, Mobile 375x812 / 320x568)`
+- **Дата тестирования (UTC):** `2026-12-15T16:15:43Z`
+- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1920x1080 / 1440x900, Laptop 1024x768, Tablet 768x1024, Mobile 375x812 / 320x568); Firefox Headless (Gecko, Puppeteer, 1440x900 / 768x1024 / 375x812); Safari Mobile WebKit (Xcode iOS Simulator — iPhone 18 Pro)`
 - **Покрытие тест-кейсов:** 14 / 14 (`100%`)
-- **Итог:** **14 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — `D1Scrollbar` (`17` экземпляров на странице, `ssrStatus: 200`) прошёл все 14 тест-кейсов (режимы `visible`/`standard`, динамические разделители и `inverse`, пользовательские теги `<SECTION>`/`<ARTICLE>`, граничные события, адаптивность на 6 вьюпортах и клавиатурную прокрутку `ArrowDown`/`PageDown`) при `overflowX: false` и `0` ошибках консоли и Vue.
+- **Итог:** **14 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — `D1Scrollbar` (`17` экземпляров на странице, `ssrStatus: 200`) прошёл все 14 тест-кейсов в Chrome, Firefox и Mobile Safari (режимы `visible`/`standard`, динамические разделители и `inverse`, пользовательские теги `<SECTION>`/`<ARTICLE>`, граничные события, адаптивность на 6 вьюпортах и клавиатурную прокрутку `ArrowDown`/`PageDown`) при `overflowX: false` и `0` ошибках консоли и Vue.
 
 ---
 
@@ -19,7 +19,7 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Базовый рендеринг, `visible` и `standard` | ✅ | Отрендерены `17` экземпляров `.d1-scrollbar`; базовый блок имеет `clientHeight: 160`, `scrollHeight: 264`, `overflowY: auto`; при `visible` контент раскрыт полностью (`overflowY: visible`, `height: 288px`); `standard` присутствует в штатном режиме. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Базовый рендеринг, `visible` и `standard` | ✅ | Отрендерены `17` экземпляров `.d1-scrollbar` в Chrome и Firefox; базовый блок имеет `clientHeight: 160`, `scrollHeight: 264`, `overflowY: auto`; при `visible` контент раскрыт полностью (`overflowY: visible`, `height: 288px`); `standard` присутствует в штатном режиме; Mobile Safari (iPhone 18 Pro) рендерит без искажений. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) ![TC-VIS-001-safari](./screenshots/TC-VIS-001-safari.png) |
 | `TC-VIS-002` | Разделители границ (`dividerTop`, `dividerBottom`, `inverse`, `dividerHide`) | ✅ | В исходной верхней позиции `data-top="none"`, `data-bottom="bottom"`, `data-scrollbar-divider="divider"`; при `dividerHide` псевдоэлемент `::before` подавлен (`content: none`). | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
 | `TC-VIS-003` | Пользовательский тег контейнера (`tag`: `section`, `article`) | ✅ | Контейнеры в группе `Custom Container Tag (tag)` рендерятся как `<SECTION>` и `<ARTICLE>` с сохранением одинаковой геометрии и вертикальной прокрутки. | ![TC-VIS-003](./screenshots/TC-VIS-003.png) |
 
@@ -51,7 +51,7 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-A11Y-001` | Семантическая область прокрутки (`role="region"`, `aria-label`, `tabindex="0"`) и клавиатурная навигация | ✅ | Секция `<SECTION>` (`tabindex="0"`, `aria-label="Scrollable release notes"`) принимает фокус (`focused: true`) и прокручивается клавишами `ArrowDown` / `PageDown` (`scrollTop: 0 → 40`). | — |
+| `TC-A11Y-001` | Семантическая область прокрутки (`role="region"`, `aria-label`, `tabindex="0"`) и клавиатурная навигация | ✅ | Секция `<SECTION>` (`tabindex="0"`, `aria-label="Scrollable release notes"`) принимает фокус (`focused: true`) и прокручивается клавишами `ArrowDown` / `PageDown` (`scrollTop: 0 → 4`). | — |
 
 ### 2.6 Консоль и рантайм (`LOG`)
 

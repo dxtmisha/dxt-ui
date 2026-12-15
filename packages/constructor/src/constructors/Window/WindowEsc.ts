@@ -95,10 +95,10 @@ export class WindowEsc extends DesignLifecycleAbstract {
         ),
         true
       )
-    }
 
-    if (!activeEscStack.includes(this)) {
-      activeEscStack.push(this)
+      if (!activeEscStack.includes(this)) {
+        activeEscStack.push(this)
+      }
     }
 
     return this

@@ -6,8 +6,8 @@
 - **Исходный код:** [`D1Bullet`](../../src/components/Ui/Bullet), [`Bullet`](../../../constructor/src/constructors/Bullet), [`DemoBulletPage.vue`](../../../demo/src/pages/components/DemoBulletPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-bullet`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T05:02:47Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-14T12:58:00Z`
+- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568); Firefox Headless (Gecko, Puppeteer, 1440×900 / 375×812); Safari Mobile WebKit (Xcode iOS Simulator — iPhone 18 Pro, iOS 27.2)`
 - **Покрытие тест-кейсов:** `13 / 13` (`100%`)
 - **Итог:** **13 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — XSS-санитизация (`sanitizedOnerrorNull: true`, `xssVarUndefined: true`, `scriptsInBullet: 0`, `dangerousHref: false`), RTL, скелетон, `itemAttrs`, `v-if`, граничные и адаптивные сценарии (`1440×900`, `768×1024`, `375×812`, `320×568`), SSR (`HTTP 200`) и `0` ошибок runtime пройдены полностью успешно после CSS-исправлений в `Bullet/style.scss` и `BulletItem/style.scss`.
 

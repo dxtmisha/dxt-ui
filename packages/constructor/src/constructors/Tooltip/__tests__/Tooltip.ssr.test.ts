@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it } from 'vitest'
-import { createSSRApp, defineComponent, h } from 'vue'
+import { createSSRApp, defineComponent, h, provide } from 'vue'
 import { renderToString, type SSRContext } from '@vue/server-renderer'
 import { ServerStorage } from '@dxtmisha/functional'
 
@@ -15,7 +15,10 @@ import type { TooltipControl } from '../basicTypes'
  * @param props component properties / свойства компонента
  * @returns rendered HTML and SSR context / отрендеренный HTML и SSR-контекст
  */
-async function renderTooltip(props: TooltipProps): Promise<{ html: string, context: SSRContext }> {
+async function renderTooltip(
+  props: TooltipProps,
+  ssrTeleportTarget?: string
+): Promise<{ html: string, context: SSRContext }> {
   const storage: Record<string, unknown> = {}
 
   ServerStorage.reset()
@@ -34,6 +37,10 @@ async function renderTooltip(props: TooltipProps): Promise<{ html: string, conte
   })
   const Root = defineComponent({
     setup() {
+      if (ssrTeleportTarget) {
+        provide('__ui-teleport-ssr-body__', ssrTeleportTarget)
+      }
+
       return () => h(TooltipComponent, null, {
         control: (control: TooltipControl) => h('button', { ...control.binds, type: 'button' }, 'Info')
       })
@@ -104,6 +111,22 @@ describe('Tooltip (SSR integration)', () => {
     expect(html).toContain('teleport')
     expect(context.teleports?.body).toContain('Teleported SSR')
     expect(context.teleports?.body).toContain('role="tooltip"')
+  })
+
+  it('should capture injected SSR teleport target during setup', async () => {
+    const { html, context } = await renderTooltip(
+      {
+        label: 'Injected SSR Target',
+        inDom: true,
+        embedded: false,
+        interactive: false
+      },
+      '#ssr-teleports'
+    )
+
+    expect(html).toContain('teleport')
+    expect(context.teleports?.['#ssr-teleports']).toContain('Injected SSR Target')
+    expect(context.teleports?.body).toBeUndefined()
   })
 
   it('should produce deterministic markup across isolated server requests', async () => {

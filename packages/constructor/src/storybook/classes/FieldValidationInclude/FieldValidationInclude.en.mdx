@@ -56,7 +56,7 @@ const validation = new FieldValidationInclude(
 ### Validation Actions & Expose
 
 - `isError(): boolean` — Returns `true` when `!item.value.status`.
-- `set(validation: Record<string, any> | FieldValidationItem): this` — Applies a manual `FieldValidationItem`, evaluates a native `minLength` `HTMLInputElement`/`HTMLTextAreaElement` target (caching only errors), or clears the cached state.
+- `set(validation: Event | Record<string, unknown> | FieldValidationItem): this` — Applies a manual `FieldValidationItem`, evaluates a native `minLength` `HTMLInputElement`/`HTMLTextAreaElement` target (caching only errors), or clears the cached state.
 - `checkValidity(): boolean` — Returns `!isError()`.
 - `expose(): Pick<FieldBasicExpose, 'checkValidity' | 'getValidationMessage' | 'isChanged'>` — Returns the standard validation methods for component `defineExpose` and `FieldFormInclude`.
 

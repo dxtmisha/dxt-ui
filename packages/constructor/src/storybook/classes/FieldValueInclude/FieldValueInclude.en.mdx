@@ -50,10 +50,10 @@ const valueItem = new FieldValueInclude<string>(
 - `readonly item: Ref<Value | undefined>` — Current raw reactive value.
 - `readonly isFull: Ref<boolean>` — Whether the current value is complete (used by masks and partial phone inputs).
 - `readonly itemByFull: ComputedRef<Value | undefined>` — Current value (or `props.valueVariant` when `isValueVariant` is enabled) if `isFull` is `true`, otherwise `undefined`.
-- `get number(): number` — Numeric conversion of the current value, or `0` when empty.
-- `get string(): string` — String representation via `anyToString(item.value)`.
 - `get boolean(): boolean` — Filled state respecting `isZeroTrue`.
 - `get length(): number` — Length of string/array/collection via `getLength(item.value)`.
+- `get number(): number` — Numeric conversion of the current value, or `0` when empty.
+- `get string(): string` — String representation via `anyToString(item.value)`.
 
 ### State & Accessors
 
@@ -65,14 +65,14 @@ const valueItem = new FieldValueInclude<string>(
 ### Value Mutations & Actions
 
 - `set(value: unknown): this` — Updates `item.value` via `setValues()` (respecting `multiple` and `maxlength`) and forwards `setValue()` to wrapped element components.
-- `setByEvent(eventValue: unknown): this` — Applies value, `hasEdit`, and `isFull` from an event object, data payload, or primitive.
-- `setByTarget(target?: HTMLInputElement | null): this` — Sets `target.checked` for checkboxes or `target.value` for other inputs.
 - `setByChecked(event: Event): this` — Sets `input.checked` from `event.target`.
+- `setByEvent(eventValue: unknown): this` — Applies value, `hasEdit`, and `isFull` from an event object, data payload, or primitive.
 - `setByRadio(event: Event): this` — Sets `input.value` when checked or `''` when unchecked.
-- `setValueByRadio(value: unknown): this` — Sets boolean `value === props.valueVariant`.
+- `setByTarget(target?: FieldElementDom | HTMLSelectElement | null): this` — Sets `target.checked` for checkboxes or `target.value` for other input, textarea, and select elements.
 - `setFull(isFull: boolean): void` — Updates `isFull.value`.
 - `setHasEdit(hasEdit: boolean): void` — Updates `hasEdit.value`.
 - `setToOriginal(): this` — Resets `item.value` to `getOriginal()`.
+- `setValueByRadio(value: unknown): this` — Sets boolean `value === props.valueVariant`.
 - `clear(): this` — Resets `item.value` to `unref(original)`, calls `element?.()?.clear()`, and restores `hasEdit = false` and `isFull = true`.
 - `expose(): Pick<FieldBasicExpose<Value | undefined>, 'value' | 'getValue' | 'setValue' | 'clear'>` — Returns the standard field value expose interface.
 

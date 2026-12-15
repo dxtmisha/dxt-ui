@@ -1,4 +1,4 @@
-import { getCurrentScope, inject, onScopeDispose } from 'vue'
+import { getCurrentScope, hasInjectionContext, inject, onScopeDispose } from 'vue'
 import {
   DesignLifecycleAbstract,
   executeFunction,
@@ -61,7 +61,9 @@ export class FieldFormInclude extends DesignLifecycleAbstract {
   ) {
     super()
 
-    this.context = inject<FormElementRegistration | undefined>(FORM_NAME_ELEMENT, undefined)
+    this.context = hasInjectionContext()
+      ? inject<FormElementRegistration | undefined>(FORM_NAME_ELEMENT, undefined)
+      : undefined
 
     if (this.context) {
       const element = this.getElement()

@@ -4,7 +4,7 @@ import type {
   SliderEventDetail,
   SliderExpose,
   SliderMarkItem,
-  SliderValueType
+  SliderValueProp
 } from '@dxtmisha/constructor/Slider'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 
@@ -17,6 +17,11 @@ const { eventName, onEvent } = useDemoEvent()
 
 const basicValue = ref<number>(40)
 const modelByValue = ref<number>(25)
+const stringValue = ref('35')
+const stringRange = ref<[string, string]>(['20', '70'])
+const numericSnapshot = ref('Not read yet')
+const stringSlider = ref<SliderExpose>()
+const stringRangeSlider = ref<SliderExpose>()
 const rangeValue = ref<[number, number]>([20, 75])
 const decimalValue = ref<number>(0.3)
 const marksValue = ref<number>(50)
@@ -83,15 +88,22 @@ const recordMarks: Record<string, SliderMarkItem> = {
 }
 
 const customKeyMarks = [
-  { code: 0, title: 'Low' },
-  { code: 100, title: 'Medium' },
-  { code: 200, title: 'High' },
-  { code: 300, title: 'Max' }
+  { mark: 0, label: '0', code: 0, title: 'Low' },
+  { mark: 100, label: '100', code: 100, title: 'Medium' },
+  { mark: 200, label: '200', code: 200, title: 'High' },
+  { mark: 300, label: '300', code: 300, title: 'Max' }
 ]
 
-const trackSliderEvent = (name: string, payload: SliderEventDetail | SliderValueType): void => {
+const trackSliderEvent = (name: string, payload: SliderEventDetail | SliderValueProp): void => {
   onEvent(name, payload)
   eventDetail.value = `${name}: ${JSON.stringify(payload)}`
+}
+
+const readNumericValues = (): void => {
+  numericSnapshot.value = JSON.stringify({
+    single: stringSlider.value?.getValue(),
+    range: stringRangeSlider.value?.getValue()
+  })
 }
 
 const callIncrease = (): void => {
@@ -125,10 +137,10 @@ const onFormSubmit = (): void => {
 
 <template>
   <DemoLinkBlack/>
-  <D1Page label="Slider">
+  <D1Page class="demo-slider-page" label="Slider">
     <D1Section>
       <D1Group label="Basic Single Value, v-model & String Data Formats">
-        <DemoFlex align="center">
+        <DemoFlex class="demo-slider-page__controls" align="center">
           <D1Button label="Set 0" @click="basicValue = 0"/>
           <D1Button label="Set 50" @click="basicValue = 50"/>
           <D1Button label="Set 100" @click="basicValue = 100"/>
@@ -137,12 +149,21 @@ const onFormSubmit = (): void => {
         <DemoValue label="Basic Value (v-model)" :value="basicValue"/>
         <D1Slider v-model:value="modelByValue" min="0" max="100" step="5"/>
         <DemoValue label="v-model:value (string bounds)" :value="modelByValue"/>
-        <D1Slider value="35" min="0" max="100" step="5"/>
-        <D1Slider :value="['20', '70']" multiple min="0" max="100" step="5" minimum-distance="15"/>
+      </D1Group>
+
+      <D1Group label="Numeric strings">
+        <D1Slider ref="stringSlider" :model-value="stringValue" min="0" max="100" step="5"/>
+        <D1Slider ref="stringRangeSlider" :value="stringRange" multiple min="0" max="100" step="5" minimum-distance="15"/>
+        <DemoFlex>
+          <D1Button label="Set string values" @click="stringValue = '0'; stringRange = ['30', '50']"/>
+          <D1Button label="Reset strings" @click="stringValue = '35'; stringRange = ['20', '70']"/>
+          <D1Button label="Read numeric values" @click="readNumericValues"/>
+        </DemoFlex>
+        <DemoValue label="Numeric values" :value="numericSnapshot"/>
       </D1Group>
 
       <D1Group label="Multiple Range Mode & minimumDistance">
-        <DemoFlex align="center">
+        <DemoFlex class="demo-slider-page__controls" align="center">
           <D1Button label="Set [10, 90]" @click="rangeValue = [10, 90]"/>
           <D1Button label="Set [40, 60]" @click="rangeValue = [40, 60]"/>
         </DemoFlex>
@@ -220,7 +241,7 @@ const onFormSubmit = (): void => {
               <span>Max: {{ value }} ({{ item.label }})</span>
             </template>
             <template #mark="{ item }">
-              <strong>{{ item.label }}</strong>
+              <strong :class="{ 'demo-slider-page__mark-end': item.mark === 100 }">{{ item.label }}</strong>
             </template>
           </D1Slider>
         </DemoBox>
@@ -241,7 +262,7 @@ const onFormSubmit = (): void => {
       </D1Group>
 
       <D1Group label="Events & Programmatic Expose (getValue, setValue, increase, decrease)">
-        <DemoFlex align="center">
+        <DemoFlex class="demo-slider-page__controls" align="center">
           <D1Button label="Decrease" @click="callDecrease"/>
           <D1Button label="Increase" @click="callIncrease"/>
           <D1Button label="Set 0" @click="callSetValue(0)"/>
@@ -314,7 +335,18 @@ const onFormSubmit = (): void => {
 </template>
 
 <style lang="scss">
+@use '@dxtmisha/d1/ui-properties' as ui;
+
 .demo-slider-page {
+  &__controls {
+    @include ui.marginBottom(ui.v('?ref.spacing.8'));
+  }
+
+  &__mark-end {
+    position: absolute;
+    @include ui.right(0);
+  }
+
   &__stack {
     display: flex;
     flex-direction: column;

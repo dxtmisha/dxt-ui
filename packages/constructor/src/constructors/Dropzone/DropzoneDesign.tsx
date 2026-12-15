@@ -92,19 +92,6 @@ export class DropzoneDesign<
   ]
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns expose object / объект экспонирования
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      open: this.item.open,
-      clear: this.item.clear
-    } as EXPOSE
-  }
-
-  /**
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
@@ -122,13 +109,16 @@ export class DropzoneDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns list of styles / список стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns expose object / объект экспонирования
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {
+      open: this.item.open,
+      clear: this.item.clear
+    } as EXPOSE
   }
 
   /**
@@ -158,5 +148,15 @@ export class DropzoneDesign<
       ),
       children
     )
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns list of styles / список стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

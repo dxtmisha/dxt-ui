@@ -9,7 +9,7 @@ The `FieldFormInclude` class in `@dxtmisha/constructor` extends `DesignLifecycle
 ## Key Features
 
 - **Lazy Activation (`static is()`)** — allows orchestrators (`DesignLogicAbstract.constructorItems`) to instantiate `FieldFormInclude` only when `props.name` is non-empty.
-- **Zero-Cost Standalone Fallback** — skips `getElement()` assembly and `onScopeDispose` registration when no ancestor `Form` context is injected.
+- **Zero-Cost Standalone Fallback** — guards `inject()` with `hasInjectionContext()` and skips `getElement()` assembly and `onScopeDispose` registration when no ancestor `Form` context is injected (zero Vue warnings both inside and outside `setup()`).
 - **Idempotent Lifecycle Cleanup** — automatically unregisters from the parent `Form` via both `onScopeDispose` and `onUnmounted` while preventing duplicate `unregister()` calls.
 - **SSR-Safe Unique Identification** — assigns `id` via `getElementId()` backed by `ServerStorage` / `useId()` for isolated server rendering.
 
@@ -23,7 +23,7 @@ The `FieldFormInclude` class in `@dxtmisha/constructor` extends `DesignLifecycle
 
 #### `constructor`
 
-Injects the parent `FormElementRegistration` context (`FORM_NAME_ELEMENT`). When both context and `props.name` are present, registers the element descriptor and binds `onScopeDispose(this.unregister)`.
+Reads the parent `FormElementRegistration` context (`FORM_NAME_ELEMENT`) when `hasInjectionContext()` is active (component `setup()` or `app.runWithContext()`). When both context and `props.name` are present, registers the element descriptor and binds `onScopeDispose(this.unregister)`.
 
 **Parameters:**
 - `props: Readonly<FieldAllProps>` — Read-only field properties (uses `props.name`).

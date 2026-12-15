@@ -2,7 +2,7 @@ import type { Ref } from 'vue'
 import {
   type ConstrEmit,
   type ConstrItems,
-  type DesignComp,
+  type DesignComponents,
   DesignLogicAbstract,
   type DesignName,
   isNull
@@ -105,7 +105,7 @@ export class SliderField extends DesignLogicAbstract<
     },
     fieldLabel: {
       item: FieldLabelInclude,
-      canCreate: () => FieldLabelInclude.is(this.props) || Boolean(this.props.showValueInLabel),
+      canCreate: () => FieldLabelInclude.is(this.props, undefined, this.slots) || Boolean(this.props.showValueInLabel),
       parameters: () => [
         () => this.i('label').labelProps,
         this.naming,
@@ -114,6 +114,7 @@ export class SliderField extends DesignLogicAbstract<
     },
     fieldMessage: {
       item: FieldMessageInclude,
+      canCreate: () => FieldMessageInclude.is(this.props, () => this.i('validation').message),
       parameters: () => [
         this.props,
         this.naming,
@@ -208,7 +209,7 @@ export class SliderField extends DesignLogicAbstract<
     props: Readonly<SliderFieldProps>,
     element: Ref<HTMLDivElement | undefined>,
     naming: DesignName,
-    components?: DesignComp<SliderFieldComponents, SliderFieldProps>,
+    components?: DesignComponents<SliderFieldComponents, SliderFieldProps>,
     slots?: SliderFieldSlots,
     emits?: ConstrEmit<SliderFieldEmits>,
     constructors?: Partial<SliderFieldConstructors>
@@ -227,6 +228,29 @@ export class SliderField extends DesignLogicAbstract<
     this.i('event')
     this.i('validation')
     this.callInstance('form', item => item)
+  }
+
+  /**
+   * Returns accessibility ARIA attributes for the root slider field group.
+   *
+   * Возвращает атрибуты доступности ARIA для корневой группы поля слайдера.
+   * @returns ARIA attributes map / карта ARIA-атрибутов
+   */
+  get aria(): AriaList {
+    const hasLabel = FieldLabelInclude.is(this.props, undefined, this.slots)
+      || Boolean(this.props.showValueInLabel)
+
+    return {
+      ...AriaStaticInclude.role('group'),
+      ...AriaStaticInclude.labelledby(
+        hasLabel
+          ? this.callInstance('fieldLabel', item => item.labelId)
+          : undefined
+      ),
+      ...AriaStaticInclude.describedby(
+        this.callInstance('fieldMessage', item => item.id)
+      )
+    }
   }
 
   /**

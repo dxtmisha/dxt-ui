@@ -216,6 +216,20 @@ describe('ModelValueInclude', () => {
   })
 
   describe('Lifecycle cleanup, instance isolation, and SSR isomorphism', () => {
+    it('should cancel pending input and output updates when destroyed before the next tick', async () => {
+      const input = ref(0)
+      const emits = vi.fn()
+      const model = new ModelValueInclude<number>('value', emits, undefined, input)
+
+      model.set(10)
+      input.value = 20
+      model.destroy()
+      await nextTick()
+
+      expect(model.get()).toBe(10)
+      expect(emits).not.toHaveBeenCalled()
+    })
+
     it('should stop reacting to inputValue and stop emitting after effectScope disposal', async () => {
       const scope = effectScope()
       const emits = vi.fn()

@@ -1,6 +1,6 @@
 // ai-none
 
-import { mergeProps } from 'vue'
+import { mergeProps, type VNode } from 'vue'
 import {
   type ConstrBind,
   type DesignComponents,
@@ -39,19 +39,27 @@ export class FieldLabelInclude extends ComponentIncludeAbstract<
   FieldLabelSlotsInclude
 > {
   /**
-   * Checks whether the FieldLabel component should be displayed from properties.
+   * Checks whether the FieldLabel component should be displayed from properties or slots.
    *
-   * Проверяет, нужно ли отображать компонент FieldLabel на основе свойств.
+   * Проверяет, нужно ли отображать компонент FieldLabel на основе свойств или слотов.
    * @param props input properties / входные свойства
    * @param isCounter whether to display the counter / отображать ли счетчик
-   * @returns true if the label or counter should be displayed / true, если нужно отобразить метку или счетчик
+   * @param slots component slots / слоты компонента
+   * @returns true if the label, slot, or counter should be displayed / true, если нужно отобразить метку, слот или счетчик
    */
   static is(
     props?: FieldLabelPropsInclude,
-    isCounter?: boolean
+    isCounter?: boolean,
+    slots?: FieldLabelSlotsInclude
   ): boolean {
-    return isFilledOrNumber(props?.label) || Boolean(isCounter)
+    return isFilledOrNumber(props?.label) || Boolean(isCounter) || Boolean(slots?.label)
   }
+
+  /** Default unique identifier for the label / Уникальный идентификатор по умолчанию для метки */
+  readonly labelIdDefault: string = getElementId()
+
+  /** Default unique identifier for the counter / Уникальный идентификатор по умолчанию для счетчика */
+  readonly counterIdDefault: string = getElementId()
 
   /** Component name / Название компонента */
   protected readonly name = 'fieldLabel'
@@ -61,12 +69,6 @@ export class FieldLabelInclude extends ComponentIncludeAbstract<
 
   /** Lazily created field counter include / Лениво создаваемое подключение счетчика поля */
   protected fieldCounterItem?: FieldCounterInclude
-
-  /** Unique identifier for the label / Уникальный идентификатор для метки */
-  protected readonly labelId: string = getElementId()
-
-  /** Unique identifier for the counter / Уникальный идентификатор для счетчика */
-  protected readonly counterId: string = getElementId()
 
   /**
    * Constructor
@@ -119,6 +121,45 @@ export class FieldLabelInclude extends ComponentIncludeAbstract<
   }
 
   /**
+   * Returns the resolved label element identifier.
+   *
+   * Возвращает разрешённый идентификатор элемента метки.
+   * @returns unique label element ID / уникальный идентификатор элемента метки
+   */
+  get labelId(): string {
+    return this.binds.value.labelId ?? this.labelIdDefault
+  }
+
+  /**
+   * Returns the resolved counter element identifier.
+   *
+   * Возвращает разрешённый идентификатор элемента счётчика.
+   * @returns unique counter element ID / уникальный идентификатор элемента счётчика
+   */
+  get counterId(): string {
+    return this.binds.value.counterId ?? this.counterIdDefault
+  }
+
+  /**
+   * Renders the included FieldLabel component as a VNode array.
+   * Shows the component when the default `is` condition holds or a `#label` slot is provided.
+   *
+   * Рендерит включённый компонент FieldLabel в виде массива VNode.
+   * Отображает компонент, если выполняется условие `is` или передан слот `#label`.
+   * @param slotsChildren sub-component slots / слоты субкомпонента
+   * @param attrs additional override attributes / дополнительные переопределяющие атрибуты
+   * @param isShow function returning true if the component should be rendered / функция, возвращающая true, если компонент должен быть отрисован
+   * @param index unique rendering key / уникальный ключ рендеринга
+   * @returns array of VNodes / массив VNode
+   */
+  override readonly render = (
+    slotsChildren?: FieldLabelSlotsInclude,
+    attrs?: Partial<ConstrBind<FieldLabelPropsBasic>>,
+    isShow: () => boolean = () => this.is || Boolean(slotsChildren?.label),
+    index?: string
+  ): VNode[] => this.initRender(slotsChildren, attrs, isShow, index)
+
+  /**
    * Checks if the counter should be displayed.
    *
    * Проверяет, нужно ли отображать счетчик.
@@ -156,8 +197,8 @@ export class FieldLabelInclude extends ComponentIncludeAbstract<
         label: props.label,
         required: props.required,
 
-        labelId: props.labelId ?? superBinds.labelId ?? this.labelId,
-        counterId: props.counterId ?? superBinds.counterId ?? this.counterId
+        labelId: props.labelId ?? superBinds.labelId ?? this.labelIdDefault,
+        counterId: props.counterId ?? superBinds.counterId ?? this.counterIdDefault
       })
     )
 

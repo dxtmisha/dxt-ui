@@ -126,6 +126,18 @@ describe('TableItemInclude', () => {
   })
 
   describe('Non-destructive binding merge and event composition', () => {
+    it('should keep the column label when a row omits the cell value', () => {
+      const include = new TableItemInclude(
+        { tableItemColumnAttrs: { price: { label: 'Pending' } } },
+        naming,
+        createComponents()
+      )
+
+      expect(include.renderItem('row1__price', 'price', {})?.props?.label).toBe('Pending')
+      expect(include.renderItem('row2__price', 'price', { price: 0 })?.props?.label).toBe(0)
+      expect(include.renderItem('row3__price', 'price', { price: '' })?.props?.label).toBe('')
+    })
+
     it('should preserve tableItemColumnAttrs and tableItemAttrs when row-level flags are undefined', () => {
       const components = createComponents()
       const include = new TableItemInclude(

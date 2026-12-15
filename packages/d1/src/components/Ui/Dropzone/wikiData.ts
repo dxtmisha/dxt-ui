@@ -9,6 +9,7 @@ const propsNames: StorybookProps = [
   { name: 'description', type: 'string | number' },
   { name: 'descriptionId', type: 'string' },
   { name: 'disabled', type: 'boolean' },
+  { name: 'files', type: 'FileList' },
   { name: 'icon', type: 'IconValue<IconProps>' },
   { name: 'iconAttrs', type: 'ConstrBind<IconProps>' },
   { name: 'iconDir', type: 'boolean' },
@@ -21,8 +22,8 @@ const propsNames: StorybookProps = [
   { name: 'labelId', type: 'string' },
   { name: 'modelFiles', type: 'FileList' },
   { name: 'multiple', type: 'boolean' },
-  { name: 'onUpdate:files', type: '((value: FileList ) => void) | undefined' },
-  { name: 'onUpdate:modelFiles', type: '((value: FileList ) => void) | undefined' },
+  { name: 'onUpdate:files', type: '((value: FileList ) => void) | ((value: FileList | undefined) => void)[] | undefined' },
+  { name: 'onUpdate:modelFiles', type: '((value: FileList ) => void) | ((value: FileList | undefined) => void)[] | undefined' },
   { name: 'readonly', type: 'boolean' },
   { name: 'selected', type: 'boolean' },
   { name: 'textDropzone', type: 'TextValue' }

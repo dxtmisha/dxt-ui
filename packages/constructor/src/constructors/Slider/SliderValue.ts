@@ -8,7 +8,7 @@ import type { SliderFocus } from './SliderFocus'
 import type { SliderMarks } from './SliderMarks'
 import type { SliderMarksData } from './SliderMarksData'
 
-import { SliderFocusType, type SliderValueType } from './basicTypes'
+import { SliderFocusType, type SliderValueProp, type SliderValueType } from './basicTypes'
 import type { SliderProps } from './props'
 
 /**
@@ -17,6 +17,58 @@ import type { SliderProps } from './props'
  * Класс для вычисления минимального и максимального значения слайдера.
  */
 export class SliderValue {
+  /**
+   * Converts incoming values to finite numbers and reuses equal ranges to avoid repeated model events.
+   *
+   * Преобразует входные значения в конечные числа и сохраняет равные диапазоны, чтобы исключить повторные события модели.
+   * @param value incoming value or range / входное значение или диапазон
+   * @param previous previous normalized value / предыдущее нормализованное значение
+   * @returns numeric value or undefined for invalid input / числовое значение или undefined для некорректных данных
+   */
+  static toModelValue(value?: SliderValueProp, previous?: SliderValueType): SliderValueType | undefined {
+    if (!isArray(value)) {
+      return this.toNumericValue(value)
+    }
+
+    const minimum = this.toNumericValue(value[0])
+    const maximum = this.toNumericValue(value[1])
+
+    if (minimum === undefined || maximum === undefined) {
+      return undefined
+    }
+
+    if (isArray(previous) && previous[0] === minimum && previous[1] === maximum) {
+      return previous
+    }
+
+    return minimum === value[0] && maximum === value[1]
+      ? value as [number, number]
+      : [minimum, maximum]
+  }
+
+  /**
+   * Safely parses numeric or numeric-string value into a finite number.
+   *
+   * Безопасно преобразует числовое или строковое числовое значение в конечное число.
+   * @param value candidate value / проверяемое значение
+   * @returns finite number or undefined / конечное число или undefined
+   */
+  protected static toNumericValue(value: unknown): number | undefined {
+    if (typeof value === 'number') {
+      return Number.isFinite(value) ? value : undefined
+    }
+
+    if (
+      isString(value)
+      && value.trim() !== ''
+    ) {
+      const parsed = Number(value)
+      return Number.isFinite(parsed) ? parsed : undefined
+    }
+
+    return undefined
+  }
+
   /**
    * Constructor.
    *
@@ -48,7 +100,7 @@ export class SliderValue {
       this.props.multiple
       && isArray(currentValue)
     ) {
-      return this.toNumericValue(currentValue[0]) ?? this.marksData().minNumber
+      return SliderValue.toNumericValue(currentValue[0]) ?? this.marksData().minNumber
     }
 
     return this.marksData().minNumber
@@ -64,12 +116,12 @@ export class SliderValue {
     const currentValue = this.get()
 
     if (isArray(currentValue)) {
-      return this.toNumericValue(currentValue[1])
-        ?? this.toNumericValue(currentValue[0])
+      return SliderValue.toNumericValue(currentValue[1])
+        ?? SliderValue.toNumericValue(currentValue[0])
         ?? this.marksData().maxNumber
     }
 
-    const numericValue = this.toNumericValue(currentValue)
+    const numericValue = SliderValue.toNumericValue(currentValue)
 
     if (numericValue !== undefined) {
       return numericValue
@@ -109,8 +161,8 @@ export class SliderValue {
       this.props.multiple
       && isArray(targetValue)
     ) {
-      const rawMin = this.toNumericValue(targetValue[0])
-      const rawMax = this.toNumericValue(targetValue[1])
+      const rawMin = SliderValue.toNumericValue(targetValue[0])
+      const rawMax = SliderValue.toNumericValue(targetValue[1])
 
       if (
         rawMin !== undefined
@@ -142,28 +194,5 @@ export class SliderValue {
         this.model().set(checkedValue)
       }
     }
-  }
-
-  /**
-   * Safely parses numeric or numeric-string value into a finite number.
-   *
-   * Безопасно преобразует числовое или строковое числовое значение в конечное число.
-   * @param value candidate value / проверяемое значение
-   * @returns finite number or undefined / конечное число или undefined
-   */
-  protected toNumericValue(value: unknown): number | undefined {
-    if (typeof value === 'number') {
-      return Number.isFinite(value) ? value : undefined
-    }
-
-    if (
-      isString(value)
-      && value.trim() !== ''
-    ) {
-      const parsed = Number(value)
-      return Number.isFinite(parsed) ? parsed : undefined
-    }
-
-    return undefined
   }
 }

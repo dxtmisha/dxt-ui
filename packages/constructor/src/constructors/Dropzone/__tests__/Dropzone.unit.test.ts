@@ -89,6 +89,26 @@ describe('Dropzone (orchestrator unit)', () => {
       expect(instance.hasInstance('icon')).toBe(true)
       expect(instance.hasInstance('skeleton')).toBe(true)
     })
+
+    it('should pass disabled and noPointerEvents extra props to IconInclude so icon never blocks dropzone input', () => {
+      const { props, instance } = createDropzone({
+        icon: 'upload',
+        disabled: true
+      })
+
+      expect(instance.i('icon').iconBind).toMatchObject({
+        icon: 'upload',
+        disabled: true,
+        noPointerEvents: true
+      })
+
+      props.disabled = false
+      expect(instance.i('icon').iconBind).toMatchObject({
+        icon: 'upload',
+        disabled: false,
+        noPointerEvents: true
+      })
+    })
   })
 
   describe('Label resolution, ARIA, and bindings', () => {
@@ -191,13 +211,21 @@ describe('Dropzone (orchestrator unit)', () => {
     })
 
     it('should merge skeleton background classes when isSkeleton is true', () => {
-      const { instance } = createDropzone({ isSkeleton: true })
+      const { instance } = createDropzone({
+        description: 'Max 5MB',
+        isSkeleton: true
+      })
 
       expect(instance.classes).toMatchObject({
         'd1-dropzone--enter': false,
         'd1-skeleton__background': true
       })
       expect(instance.hasInstance('skeleton')).toBe(true)
+
+      const descriptionNodes = instance.i('description').render()
+      expect(descriptionNodes).toHaveLength(1)
+      expect(descriptionNodes[0]?.props?.class).toContain('d1-dropzone__description')
+      expect(descriptionNodes[0]?.props?.class).toContain('d1-skeleton__background')
     })
   })
 

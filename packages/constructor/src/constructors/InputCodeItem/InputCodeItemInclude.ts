@@ -86,8 +86,12 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
    *
    * Обновляет ячейки, сохраняя фокус при возврате текущего кода из модели.
    * @param value new code string / новая строка кода
+   * @param isFocus whether to move keyboard focus after updating / перемещать ли фокус после обновления
    */
-  readonly update = (value?: string | number | null): void => {
+  readonly update = (
+    value?: string | number | null,
+    isFocus: boolean = true
+  ): void => {
     const values = this.getValue(value)
     let changed = false
 
@@ -102,7 +106,10 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
 
     this.updateTabindex()
 
-    if (changed || value !== this.lastInput || values.length === 0) {
+    if (
+      isFocus
+      && (changed || value !== this.lastInput || values.length === 0)
+    ) {
       this.focus()
     }
 
@@ -302,13 +309,13 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
         disabled: props.disabled,
         hide: props.hide,
         isSkeleton: props.isSkeleton,
-        name: props.name,
         autocomplete: props.autocomplete,
         match: props.match,
         inputMode: props.inputMode,
         placeholder: props.placeholder
       }),
       {
+        name: '',
         ref: (item: unknown) => {
           if (isObject(item)) {
             this.items.value.push(item as Reactive<InputCodeItemExpose>)

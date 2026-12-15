@@ -165,4 +165,17 @@ describe('Dropzone (SSR)', () => {
     expect(secondHtml).toContain('Drop files here or click to upload')
     expect(secondHtml).not.toContain('Request A Dropzone')
   })
+
+  it('should accept files and modelFiles props in SSR without leaking invalid files attribute onto root label', async () => {
+    const mockSsrFiles = { length: 1 } as unknown as FileList
+    const html = await renderSsrDropzone({
+      files: mockSsrFiles,
+      modelFiles: mockSsrFiles,
+      label: 'SSR Model Files'
+    })
+
+    expect(html).toContain('SSR Model Files')
+    expect(html).not.toContain('files="[object')
+    expect(html).not.toContain('modelFiles=')
+  })
 })

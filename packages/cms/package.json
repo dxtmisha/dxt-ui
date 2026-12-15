@@ -53,5 +53,5 @@
     "*.css",
     "**/*.css"
   ],
-  "ui-priority": 500
+  "ui-priority": 550
 }

@@ -10,7 +10,7 @@ The `FieldCodeInclude` class in `@dxtmisha/constructor` resolves custom validati
 
 - **Global String & Per-Flag Map Support** — returns a string `validationCode` directly for any invalid state, or resolves the matching custom message from a `FieldValidityCodeItem` map (`valueMissing`, `typeMismatch`, `patternMismatch`, `tooShort`, `tooLong`, `rangeUnderflow`, `rangeOverflow`, `stepMismatch`, `badInput`, `customError`).
 - **Web IDL `ValidityState` Compatibility** — iterates `state` with `for...in` and strict `=== true` checks so prototype-defined getters on real `HTMLInputElement.validity` instances are read accurately.
-- **Multi-Flag Fallback & Prototype Safety** — skips `undefined` map entries so subsequent active flags still resolve, verifies own keys via `hasKey`, and guards against non-object runtime values.
+- **Multi-Flag Fallback & Prototype Safety** — skips `undefined` map entries so subsequent active flags still resolve, verifies own keys via `hasKey`, and guards against non-object/array runtime values via `isObject`, `isObjectNotArray`, and `isString`.
 - **Ergonomic Partial State Typing** — accepts `Readonly<Partial<ValidityState>>`, supporting both native `HTMLInputElement.validity` objects and lightweight test/mock validity states without casts.
 - **SSR Isomorphism** — contains zero browser DOM dependencies and executes deterministically in Node.js SSR.
 
@@ -65,7 +65,7 @@ const message = codeInclude.get(inputElement.validity)
 
 ## Orchestrator Integration Architecture
 
-`FieldCodeInclude` is registered across field orchestrators (`Input`, `Textarea`, `Checkbox`, `Select`, `InputImage`, `InputPhone`, `SliderField`) via `DesignLogicAbstract.constructorItems` and consumed lazily by `FieldValidationInclude` and `FieldInputCheckInclude`:
+`FieldCodeInclude` is registered across field orchestrators (`Input`, `Textarea`, `Checkbox`, `Select`, `InputImage`, `InputPhone`, `InputSearch`, `InputSocial`, `MenuButton`, `MenuChip`, `SliderField`) via `DesignLogicAbstract.constructorItems` and consumed lazily by `FieldValidationInclude` and `FieldInputCheckInclude`:
 
 ```typescript
 import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'

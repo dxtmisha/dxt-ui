@@ -74,6 +74,41 @@ describe('SliderField (Orchestrator Unit)', () => {
       props.iconTrailing = 'volume_up'
       expect(sliderField.callInstance('icon', item => item.isIconTrailing(), false)).toBe(true)
       expect(sliderField.hasInstance('icon')).toBe(true)
+
+      // fieldMessage remains lazy until a message or validation error is present
+      expect(sliderField.callInstance('fieldMessage', item => item.render(), [])).toEqual([])
+      expect(sliderField.hasInstance('fieldMessage')).toBe(false)
+
+      props.helperMessage = 'Range helper'
+      expect(sliderField.callInstance('fieldMessage', item => item.id)).toBeTruthy()
+      expect(sliderField.hasInstance('fieldMessage')).toBe(true)
+    })
+
+    scope.stop()
+  })
+
+  it('should unlock fieldLabel for standalone #label slot and expose group ARIA attributes lazily', () => {
+    const scope = effectScope()
+    const props = reactive<SliderFieldProps>({ min: 0, max: 100, value: 50 })
+    const element = ref<HTMLDivElement | undefined>(undefined)
+
+    scope.run(() => {
+      const plainField = new SliderField(props, element, naming)
+      expect(plainField.aria).toEqual({ role: 'group' })
+      expect(plainField.hasInstance('fieldLabel')).toBe(false)
+      expect(plainField.hasInstance('fieldMessage')).toBe(false)
+
+      const slottedField = new SliderField(
+        props,
+        element,
+        naming,
+        undefined,
+        { label: () => 'Slotted Label' }
+      )
+      expect(slottedField.aria.role).toBe('group')
+      expect(slottedField.aria['aria-labelledby']).toBeTruthy()
+      expect(slottedField.hasInstance('fieldLabel')).toBe(true)
+      expect(slottedField.aria['aria-describedby']).toBeUndefined()
     })
 
     scope.stop()

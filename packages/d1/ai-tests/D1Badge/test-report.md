@@ -6,8 +6,8 @@
 - **Исходный код:** [`D1Badge`](../../src/components/Ui/Badge), [`Badge`](../../../constructor/src/constructors/Badge), [`DemoBadgePage.vue`](../../../demo/src/pages/components/DemoBadgePage.vue)
 - **Целевой URL:** `http://localhost:3000/component-badge`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T04:41:41Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-15T08:55:13Z`
+- **Окружение:** `Headless Chrome 159 (CDP, 1920×1080, 1440×900, 1024×768, 768×1024, 375×812, 320×568), Headless Firefox (Puppeteer Gecko), Mobile Safari (Xcode Simulator iPhone 18 Pro / iOS WebKit)`
 - **Покрытие тест-кейсов:** `19 / 19` (`100%`)
 - **Итог:** **19 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 19 визуальных, интерактивных, граничных, адаптивных, A11y и runtime-сценариев `D1Badge` пройдены успешно; SSR-ответ `HTTP 200` (`hasComponent: true`), `0` горизонтальных переполнений на всех 4 вьюпортах и `0` ошибок консоли, Vue или сети.
 
@@ -19,7 +19,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Варианты оформления (`primary`, `secondary`, `outline`) и точечный режим (`dot`) | ✅ | На странице отрендерены `83` экземпляра `D1Badge` (включая `primary`, `secondary`, `outline` и `dot`); варианты отображаются с корректными дизайн-токенами, скруглениями и без обрезания. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Варианты оформления (`primary`, `secondary`, `outline`) и точечный режим (`dot`) (Chrome, Firefox, Mobile Safari) | ✅ | Chrome и Firefox: на странице отрендерены `83` экземпляра `D1Badge` (`hideAutoCount: 3`, `dotCount: 16`, `paletteCount: 30`); Mobile Safari (`iPhone 18 Pro`) без дефектов. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) ![TC-VIS-001-firefox](./screenshots/TC-VIS-001-firefox.png) ![TC-VIS-001-safari](./screenshots/TC-VIS-001-safari.png) |
 | `TC-VIS-002` | Размеры (`sm`, `md`, `lg`, `none`) и перекрытия (`overlap`: `rectangular`, `circular`, `static`) | ✅ | Шкала размеров (`sm`, `md`, `lg`, `none`) и режимы перекрытия (`rectangular`, `circular`, `static`) отрисованы корректно без наложений и переполнения (`1440 === 1440`). | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
 | `TC-VIS-003` | Позиционирование по вертикали и горизонтали (`vertical`, `horizontal`) — все 9 комбинаций | ✅ | Все 9 комбинаций (`top`/`center`/`bottom` × `right`/`center`/`left`) корректно размещены относительно обёртки `.demo-badge-page__wrapper`. | ![TC-VIS-003](./screenshots/TC-VIS-003.png) |
 | `TC-VIS-004` | Все 24 палитры (`palette`) и комбинации с `secondary` / `outline` | ✅ | Все 24 палитровые модификации и сочетания с `secondary`/`outline` отрендерены с читаемым контрастом и корректными цветами токенов. | ![TC-VIS-004](./screenshots/TC-VIS-004.png) |
@@ -49,7 +49,7 @@
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
 | `TC-RSP-001` | Отображение на планшете (`768×1024`) | ✅ | На `768×1024` горизонтальное переполнение отсутствует (`innerWidth: 768`, `scrollWidth: 768`, `overflowX: false`). | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
-| `TC-RSP-002` | Отображение на мобильном экране (`375×812` и `320×568`) | ✅ | Переполнение отсутствует на обоих мобильных разрешениях: `375×812` (`scrollWidth: 375`, `overflowX: false`) и `320×568` (`scrollWidth: 320`, `overflowX: false`). | ![TC-RSP-002](./screenshots/TC-RSP-002.png) |
+| `TC-RSP-002` | Отображение на мобильном экране (`375×812`, `320×568`) и расширенных вьюпортах (`1920×1080`, `1024×768`) | ✅ | Переполнение отсутствует на всех 6 разрешениях в Chrome и Firefox (`1905/1920`, `1425/1440`, `1009/1024`, `753/768`, `360/375`, `305/320`, `docOverflow: false`). | ![TC-RSP-002](./screenshots/TC-RSP-002.png) |
 
 ### 2.5 Доступность (`A11Y`)
 

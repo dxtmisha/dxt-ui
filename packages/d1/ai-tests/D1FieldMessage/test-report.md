@@ -4,12 +4,12 @@
 
 - **Компонент:** `D1FieldMessage` (`@dxtmisha/d1`)
 - **Исходный код:** [`D1FieldMessage`](../../src/components/Ui/FieldMessage/D1FieldMessage.vue), [`FieldMessage`](../../../constructor/src/constructors/FieldMessage/FieldMessage.ts)
-- **Демо / целевой URL:** `http://127.0.0.1:3000/component-field-message`
+- **Демо / целевой URL:** `http://localhost:3000/component-field-message`
 - **Материалы:** `Нет`
-- **Дата тестирования (UTC)** — `2026-12-10T14:53:43Z`
-- **Окружение** — Headless Chrome через CDP. Шесть размеров от 320×568 до 1920×1080.
-- **Покрытие тест-кейсов:** 12 / 12 (`100%`)
-- **Итог** — 12 из 12 сценариев пройдены. SSR-ответ содержит разметку компонента. Ошибок и предупреждений нет.
+- **Дата тестирования (UTC):** `2026-12-15T12:47:52Z`
+- **Окружение:** `Headless Chrome (CDP, 1920×1080, 1440×900, 1024×768, 768×1024, 375×812, 320×568), Firefox Headless (Gecko, 1440×900), Mobile Safari (iOS 27.2 Simulator iPhone 18 Pro)`
+- **Покрытие тест-кейсов:** `12 / 12` (`100%`)
+- **Итог:** **12 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 12 сценариев пройдены в Chrome, Firefox и iOS Safari; SSR вернул `HTTP 200` с разметкой компонента, ошибок консоли и предупреждений Vue нет.
 
 ---
 
@@ -27,7 +27,7 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-INT-001` | Интерактивное переключение пропсов и слотов в группе `Interactive Controls` | ✅ | Проверены десять кнопок. Счётчик меняется с `12` на `22`. За 35 кадров и 6 быстрых переключений Skeleton положение сообщения и размеры `1246×24` сохранились. | ![TC-INT-001](./screenshots/TC-INT-001.png) ![TC-INT-001-skeleton](./screenshots/TC-INT-001-skeleton.png) |
+| `TC-INT-001` | Интерактивное переключение пропсов и слотов в группе `Interactive Controls` | ✅ | Проверены переключения warning, validation, счётчика (`12 → 22 / 50`) и 6 быстрых переключений Skeleton за 21 кадр `requestAnimationFrame`: геометрия `1246×24` стабильна на каждом кадре. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
 | `TC-INT-002` | Проверка `disabled`, `forceShow` и режима `hasHtmlCode` | ✅ | При `disabled` без `forceShow` узла сообщения нет. Принудительный показ работает во всех трёх состояниях. Обычный текст экранируется, доверенные `strong`, `em` и `b` создают DOM-элементы. | ![TC-INT-002](./screenshots/TC-INT-002.png) |
 | `TC-INT-003` | Проверка именованных и scoped-слотов `#helper`, `#warning` и `#validation` | ✅ | Отобразились все три именованных слота. В scoped-слот передаются текущее сообщение, подсказка, предупреждение и ошибка. | ![TC-INT-003](./screenshots/TC-INT-003.png) |
 | `TC-INT-004` | Условное монтирование и размонтирование (`Lifecycle & Conditional Mount`) | ✅ | За цикл `v-if` количество узлов FieldMessage изменилось `1 → 0 → 1`. | — |
@@ -43,7 +43,7 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-RSP-001` | Адаптация на шести разрешениях от `320×568` до `1920×1080` | ✅ | Проверены шесть размеров. Значения `scrollWidth = innerWidth`: `1920=1920, 1440=1440, 1024=1024, 768=768, 375=375, 320=320`. Горизонтального переполнения FieldMessage нет. | ![TC-RSP-001](./screenshots/TC-RSP-001.png) ![TC-RSP-001-1920](./screenshots/TC-RSP-001-1920.png) ![TC-RSP-001-1440](./screenshots/TC-RSP-001-1440.png) ![TC-RSP-001-1024](./screenshots/TC-RSP-001-1024.png) ![TC-RSP-001-768](./screenshots/TC-RSP-001-768.png) ![TC-RSP-001-320](./screenshots/TC-RSP-001-320.png) |
+| `TC-RSP-001` | Адаптация на шести разрешениях от `320×568` до `1920×1080` | ✅ | Проверены 6 разрешений в Chrome (`overflow: false` на всех), Firefox Headless (`34` компонента, `12` `role="alert"`, `overflow: false`) и Mobile Safari (iOS Simulator `iPhone 18 Pro`). | ![TC-RSP-001](./screenshots/TC-RSP-001.png) ![TC-RSP-001-safari](./screenshots/TC-RSP-001-safari.png) |
 
 ### 2.5 Доступность (`A11Y`)
 

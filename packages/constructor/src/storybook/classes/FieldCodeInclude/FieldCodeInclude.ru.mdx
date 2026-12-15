@@ -10,7 +10,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 - **Глобальная строка и карта флагов** — возвращает строковый `validationCode` напрямую для любого невалидного состояния либо находит подходящее сообщение в карте `FieldValidityCodeItem` (`valueMissing`, `typeMismatch`, `patternMismatch`, `tooShort`, `tooLong`, `rangeUnderflow`, `rangeOverflow`, `stepMismatch`, `badInput`, `customError`).
 - **Совместимость с Web IDL `ValidityState`** — обходит `state` через `for...in` со строгой проверкой `=== true`, корректно считывая геттеры прототипа на реальных экземплярах `HTMLInputElement.validity`.
-- **Обработка нескольких флагов и защита прототипа** — пропускает `undefined`-записи карты для перехода к следующему активному флагу, проверяет собственные ключи через `hasKey` и защищён от не-объектных значений в рантайме.
+- **Обработка нескольких флагов и защита прототипа** — пропускает `undefined`-записи карты для перехода к следующему активному флагу, проверяет собственные ключи через `hasKey` и защищён от не-объектных и массивных значений в рантайме через `isObject`, `isObjectNotArray` и `isString`.
 - **Эргономичная типизация частичного состояния** — принимает `Readonly<Partial<ValidityState>>`, поддерживая как нативный `HTMLInputElement.validity`, так и облегчённые объекты состояния без приведений типов.
 - **SSR-изоморфность** — не обращается к браузерному DOM и детерминированно работает в Node.js SSR.
 
@@ -65,7 +65,7 @@ const message = codeInclude.get(inputElement.validity)
 
 ## Архитектура интеграции с оркестратором
 
-`FieldCodeInclude` регистрируется в оркестраторах полей (`Input`, `Textarea`, `Checkbox`, `Select`, `InputImage`, `InputPhone`, `SliderField`) через `DesignLogicAbstract.constructorItems` и лениво используется в `FieldValidationInclude` и `FieldInputCheckInclude`:
+`FieldCodeInclude` регистрируется в оркестраторах полей (`Input`, `Textarea`, `Checkbox`, `Select`, `InputImage`, `InputPhone`, `InputSearch`, `InputSocial`, `MenuButton`, `MenuChip`, `SliderField`) через `DesignLogicAbstract.constructorItems` и лениво используется в `FieldValidationInclude` и `FieldInputCheckInclude`:
 
 ```typescript
 import { type ConstrItems, DesignLogicAbstract } from '@dxtmisha/functional'

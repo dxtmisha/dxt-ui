@@ -8,10 +8,10 @@ The `FieldElementInclude` class in `@dxtmisha/constructor` resolves and manages 
 
 ## Key Features
 
-- **Unified Element Unwrapping (`get()`)** — extracts the underlying `HTMLInputElement` from a direct DOM element or from component wrapper exposes containing `input` or `elementHtml` (automatically unwrapping Vue `Ref` values via `unref`).
-- **Safe Wrapper Clearing (`clear()`)** — verifies `isFunction(element.clear)` before invoking `clear()` on wrapped components (such as `Mask`), safely no-oping on native elements or non-function properties.
-- **Form-First & Global Element Lookup (`findByName()`)** — accepts an existing `HTMLInputElement`, a form control `name`, or a CSS selector; prioritizes the parent `<form>` scope before falling back to `document` when `isGlobal` is `true`.
-- **Exception-Safe & SSR Isomorphic** — guards DOM queries with `isDomRuntime()` and catches invalid CSS selector `DOMException` errors gracefully without throwing.
+- **Unified Element Unwrapping (`get()`)** — extracts the underlying `HTMLInputElement` from a direct DOM element or from component wrapper exposes containing `input` or `elementHtml` (automatically unwrapping Vue `Ref` values via `unref`, normalizing `null` to `undefined`, and guarding non-object values via `isObject`).
+- **Safe Wrapper Clearing (`clear()`)** — verifies `isObject(element)` and `isFunction(element.clear)` before invoking `clear()` on wrapped components (such as `Mask`), safely no-oping on native elements or non-function properties.
+- **Form-First & Global Element Lookup (`findByName()`)** — accepts an existing `HTMLInputElement`, a form control `name`, or a CSS selector; safely escapes quotes, backslashes, and newlines in `[name="..."]` form lookups to prevent CSS selector breakout, and falls back to `document` when `isGlobal` is `true`.
+- **Exception-Safe & SSR Isomorphic** — guards DOM queries with `isDomRuntime()` and `typeof Element !== 'undefined'`, fast-exits empty selectors, and catches invalid CSS selector `DOMException` errors gracefully without throwing.
 
 ## Methods
 
@@ -37,7 +37,7 @@ const elementItem = new FieldElementInclude({ name: 'password' }, inputRef)
 
 ### Element Access & Actions
 
-- `get(): HTMLInputElement | undefined` — Returns the unwrapped native `HTMLInputElement` from `element.input`, `element.elementHtml`, or the direct DOM node, or `undefined` when unmounted.
+- `get(): HTMLInputElement | undefined` — Returns the unwrapped native `HTMLInputElement` from `element.input`, `element.elementHtml`, or the direct DOM node, or `undefined` when unmounted (`null` is normalized to `undefined`).
 - `getElement(): Ref<FieldElementInput>` — Returns the original Vue `Ref<FieldElementInput>`.
 - `clear(): this` — Calls `element.clear()` when the wrapped ref exposes a `clear` function and returns `this` for chaining.
 
@@ -45,7 +45,7 @@ const elementItem = new FieldElementInclude({ name: 'password' }, inputRef)
 
 #### `findByName`
 
-Finds a target `HTMLInputElement` by returning a passed `Element` directly, searching `[name="..."]` inside the current element's parent `<form>`, and optionally falling back to a global `document.querySelector` lookup.
+Finds a target `HTMLInputElement` by returning a passed `Element` directly, searching an escaped `[name="..."]` selector inside the current element's parent `<form>`, and optionally falling back to a global `document.querySelector` lookup.
 
 **Parameters:**
 - `nameSelectors?: string | HTMLInputElement` — Input `name`, CSS selector, or direct `HTMLInputElement` instance.

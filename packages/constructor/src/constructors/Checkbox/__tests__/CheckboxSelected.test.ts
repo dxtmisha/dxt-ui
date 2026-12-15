@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { effectScope, nextTick, reactive, ref } from 'vue'
 
 import { CheckboxSelected } from '../CheckboxSelected'
@@ -72,11 +72,15 @@ describe('CheckboxSelected', () => {
 
   describe('Static predicate', () => {
     it('should return true when selected or valueVariant is defined and false otherwise', () => {
+      expectTypeOf(CheckboxSelected.is({})).toEqualTypeOf<boolean>()
       expect(CheckboxSelected.is()).toBe(false)
       expect(CheckboxSelected.is({})).toBe(false)
       expect(CheckboxSelected.is({ selected: '' })).toBe(true)
+      expect(CheckboxSelected.is({ modelSelected: '' })).toBe(true)
+      expect(CheckboxSelected.is({ modelSelected: 'first' })).toBe(true)
       expect(CheckboxSelected.is({ valueVariant: '' })).toBe(true)
       expect(CheckboxSelected.is({ valueVariant: 0 })).toBe(true)
+      expect(CheckboxSelected.is({ valueVariant: false })).toBe(true)
       expect(CheckboxSelected.is({ selected: 'yes', valueVariant: 'yes' })).toBe(true)
     })
   })
@@ -172,14 +176,68 @@ describe('CheckboxSelected', () => {
       expect(mockValue.set).toHaveBeenLastCalledWith(true)
     })
 
-    it('should not match empty selected string when valueVariant is undefined', () => {
-      const { mockValue, stop } = createCheckboxSelected({
+    it('should not match empty selected string or emit empty string when valueVariant is undefined', async () => {
+      const valueItem = ref<boolean>(false)
+      const { mockValue, mockModel, mount, stop } = createCheckboxSelected({
         selected: '',
         valueVariant: undefined
-      })
+      }, valueItem)
       cleanups.push(stop)
 
       expect(mockValue.set).toHaveBeenCalledWith(false)
+
+      mount()
+      valueItem.value = true
+      await nextTick()
+
+      expect(mockModel.emit).not.toHaveBeenCalled()
+    })
+
+    it('should resynchronize checked state when valueVariant changes dynamically while selected is set', async () => {
+      const valueItem = ref<boolean>(false)
+      const { props, mockValue, mockModel, mount, stop } = createCheckboxSelected({
+        selected: 'option-b',
+        valueVariant: 'option-a'
+      }, valueItem)
+      cleanups.push(stop)
+
+      expect(mockValue.set).toHaveBeenLastCalledWith(false)
+
+      mount()
+      props.valueVariant = 'option-b'
+      await nextTick()
+
+      expect(mockValue.set).toHaveBeenLastCalledWith(true)
+      expect(mockModel.emit).not.toHaveBeenCalled()
+    })
+
+    it('should handle empty string valueVariant and multilingual Unicode values safely without model callback', async () => {
+      const valueItem = ref<boolean>(false)
+      const scope = effectScope()
+      const props = reactive<CheckboxProps>({
+        selected: 'Вариант-tiếng-Việt',
+        valueVariant: 'Вариант-tiếng-Việt'
+      })
+      const mockValue = {
+        item: valueItem,
+        set: vi.fn((value: boolean) => {
+          valueItem.value = value
+        })
+      } as unknown as FieldValueInclude<boolean>
+
+      let instance!: CheckboxSelected
+      scope.run(() => {
+        instance = new CheckboxSelected(props, () => mockValue)
+      })
+      cleanups.push(() => scope.stop())
+
+      expect(mockValue.set).toHaveBeenLastCalledWith(true)
+
+      scope.run(() => instance.onMounted())
+      props.valueVariant = ''
+      props.selected = ''
+      await nextTick()
+      expect(mockValue.set).toHaveBeenLastCalledWith(true)
     })
 
     it('should stop reacting after onUnmounted and avoid duplicate watchers on repeated onMounted', async () => {
@@ -205,6 +263,30 @@ describe('CheckboxSelected', () => {
 
       expect(mockModel.emit).toHaveBeenCalledTimes(1)
       expect(mockValue.set).toHaveBeenLastCalledWith(true)
+    })
+
+    it('should synchronize initial and reactive updates via modelSelected with priority over selected', async () => {
+      const { props, mockValue, mockModel, mount, stop } = createCheckboxSelected({
+        selected: 'other',
+        modelSelected: 'first',
+        valueVariant: 'first'
+      })
+      cleanups.push(stop)
+
+      expect(mockValue.set).toHaveBeenLastCalledWith(true)
+
+      mount()
+      props.modelSelected = 'second'
+      await nextTick()
+
+      expect(mockValue.set).toHaveBeenLastCalledWith(false)
+      expect(mockModel.emit).toHaveBeenCalledWith('second')
+
+      props.modelSelected = 'first'
+      await nextTick()
+
+      expect(mockValue.set).toHaveBeenLastCalledWith(true)
+      expect(mockModel.emit).toHaveBeenCalledWith('first')
     })
 
     it('should stop reacting after effectScope disposal', async () => {
