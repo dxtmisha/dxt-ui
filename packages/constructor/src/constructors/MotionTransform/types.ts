@@ -16,12 +16,12 @@ export type MotionTransformComponents = {}
  * Тип, описывающий доступные события.
  */
 export type MotionTransformEmits = ModelEmitsOpen & {
-  /** Event triggered on transformation completion/ Событие, вызываемое при завершении трансформации */
+  /** Event triggered on transformation completion / Событие, вызываемое при завершении трансформации */
   transform: [
     event: Event | undefined,
     options: MotionTransformEmitOptions
   ]
-  /** Lightweight transformation event/ Облегченное событие трансформации */
+  /** Lightweight transformation event / Облегченное событие трансформации */
   transformLite: [
     options: MotionTransformEmitOptions
   ]
@@ -34,24 +34,24 @@ export type MotionTransformEmits = ModelEmitsOpen & {
  */
 export interface MotionTransformExpose {
   /**
-   * Returns computed state indicating if component is shown or being prepared for display/
+   * Returns computed state indicating if component is shown or being prepared for display /
    * Возвращает вычисляемое состояние, указывающее отображается ли компонент или готовится к отображению
    */
   isShow(): boolean
 
-  /** Returns state of window visibility/ Возвращает состояние видимости окна */
+  /** Returns state of window visibility / Возвращает состояние видимости окна */
   getOpen(): boolean
 
-  /** Sets open state/ Устанавливает состояние открытия */
+  /** Sets open state / Устанавливает состояние открытия */
   setOpen(open: boolean): void
 
-  /** Transition to opening state/ Переход в состояние открытия */
+  /** Transition to opening state / Переход в состояние открытия */
   toOpen(): void
 
-  /** Transition to closing state/ Переход в состояние закрытия */
+  /** Transition to closing state / Переход в состояние закрытия */
   toClose(): void
 
-  /** Toggles open state/ Переключает состояние открытия */
+  /** Toggles open state / Переключает состояние открытия */
   toggle(): void
 }
 
@@ -61,9 +61,9 @@ export interface MotionTransformExpose {
  * Тип, описывающий доступные слоты.
  */
 export interface MotionTransformSlots {
-  /** Head slot for controls/ Слот шапки для элементов управления */
+  /** Head slot for controls / Слот шапки для элементов управления */
   head?(props: MotionTransformControlItem): any
-  /** Body slot for content/ Слот тела для содержимого */
+  /** Body slot for content / Слот тела для содержимого */
   body?(props: MotionTransformControlItem): any
 }
 
@@ -73,7 +73,7 @@ export interface MotionTransformSlots {
  * Тип, описывающий подклассы.
  */
 export type MotionTransformClasses = {
-  /** Main class/ Основной класс */
+  /** Main class / Основной класс */
   main: ConstrClass
   // :classes [!] System label / Системная метка
   context: string

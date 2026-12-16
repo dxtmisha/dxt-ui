@@ -233,6 +233,13 @@ export const CollageItemTestStatesSlotsAndEvents: Story = {
               :label="0"
               :description="0"
             />
+            <D1CollageItem
+              :image="image2"
+              selected
+              :icon-check="null"
+              collage-bar-position="static"
+              label="No Check Icon"
+            />
           </div>
         </div>
       
@@ -241,7 +248,7 @@ export const CollageItemTestStatesSlotsAndEvents: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const items = canvasElement.querySelectorAll('.d1-collageItem')
-    await expect(items.length).toBe(3)
+    await expect(items.length).toBe(4)
     await expect(items[0]).toHaveClass('d1-collageItem--focus')
     await expect(items[0]).toHaveClass('d1-collageItem--compact')
     await expect(items[0]).toHaveClass('d1-collageItem--selected')
@@ -249,6 +256,7 @@ export const CollageItemTestStatesSlotsAndEvents: Story = {
     await expect(items[0]).toHaveTextContent('TRAIL')
     await expect(items[1]).toHaveTextContent('CUSTOM BODY')
     await expect(items[2]).toHaveTextContent('0')
+    await expect(items[3].querySelector('.d1-collageItem__icon')).toBeNull()
     const body = items[0].querySelector('.d1-collageItem__body') as HTMLElement | null
     if (body) {
       await userEvent.click(body)

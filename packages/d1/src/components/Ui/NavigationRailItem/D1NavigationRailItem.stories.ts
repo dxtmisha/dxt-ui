@@ -478,22 +478,22 @@ export const NavigationRailItemTestTagsLinksAndAria: Story = {
     const overrideItem = canvasElement.querySelector<HTMLElement>('[data-testid="tag-override"]')
     const ariaCustomItem = canvasElement.querySelector<HTMLElement>('[data-testid="aria-custom"]')
 
-    expect(defaultItem?.tagName.toLowerCase()).toBe('div')
+    await expect(defaultItem?.tagName.toLowerCase()).toBe('div')
     await expect(defaultItem).toHaveAttribute('role', 'option')
     await expect(defaultItem).toHaveAttribute('tabindex', '-1')
     await expect(defaultItem).toHaveAttribute('aria-selected', 'false')
 
-    expect(buttonItem?.tagName.toLowerCase()).toBe('button')
+    await expect(buttonItem?.tagName.toLowerCase()).toBe('button')
     await expect(buttonItem).toHaveAttribute('data-value', 'btn-val')
     await expect(buttonItem).toHaveAttribute('data-parent', 'rail-group')
     await expect(buttonItem).toHaveAttribute('data-list-id', '7')
 
-    expect(hrefItem?.tagName.toLowerCase()).toBe('a')
+    await expect(hrefItem?.tagName.toLowerCase()).toBe('a')
     await expect(hrefItem).toHaveAttribute('href', '#rail-section')
 
-    expect(toItem?.tagName.toLowerCase()).toBe('a')
+    await expect(toItem?.tagName.toLowerCase()).toBe('a')
 
-    expect(overrideItem?.tagName.toLowerCase()).toBe('li')
+    await expect(overrideItem?.tagName.toLowerCase()).toBe('li')
     await expect(overrideItem).toHaveAttribute('href', '#ignored-tag')
 
     await expect(ariaCustomItem).toHaveAttribute('role', 'menuitem')

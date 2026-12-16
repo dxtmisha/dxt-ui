@@ -176,7 +176,7 @@ export class MotionTransformEvent extends DesignLifecycleAbstract {
       return
     }
 
-    const target = event.target as HTMLDivElement
+    const target = event.target as HTMLElement
     const state = this.state()
     const element = this.element()
 

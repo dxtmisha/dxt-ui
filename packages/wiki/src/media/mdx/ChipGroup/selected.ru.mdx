@@ -6,29 +6,37 @@ import { Source } from '@storybook/addon-docs/blocks';
 
 **Свойства:**
 
-- `selected` — идентификатор(ы) выбранного элемента (строка, число, массив строк/чисел или `undefined`)
+- `selected` — идентификатор выбранного элемента или массив идентификаторов. Идентификатор может быть строкой, числом или логическим значением. Значение `undefined` оставляет выбор незаданным.
 - `iconWhenSelected` — показывает иконки чипов только при выборе элемента (по умолчанию: иконки всегда видимы)
 
-Свойство `selected` определяет, какие чипы будут выделены. Принимает одно значение для единичного выбора или массив значений для множественного выбора. Значения сопоставляются с элементами списка по их индексу или значению, если список содержит простые типы данных.
+Для одиночного выбора передайте одно значение, для множественного — массив. В списке объектов ChipGroup использует поле, указанное в `keyValue`. По умолчанию это `value`. Для списков из простых подписей используйте позицию в массиве или ключ объекта.
+
+Модель выбора и события `click` и `clickLite` используют одно и то же значение чипа. Если заданы оба свойства `modelSelected` и `selected`, приоритет имеет `modelSelected`.
+
+По умолчанию ChipGroup доступен только для чтения. Установите `:readonly="false"`, чтобы пользователь мог менять выбор.
 
 <Source
     code={`
 <script setup>
 import { ref } from 'vue'
 
-const selected = ref(['option1'])
+const selectedLabel = ref(0)
+const selectedOption = ref('option1')
+const selectedIcon = ref('option1')
 </script>
 
 <template>
   <!-- Выбор из простого массива -->
   <ChipGroup
-    v-model:selected="selected"
+    v-model:selected="selectedLabel"
+    :readonly="false"
     :list="['Опция 1', 'Опция 2']"
   />
 
   <!-- Массив объектов с ключами -->
   <ChipGroup
-    v-model:selected="selected"
+    v-model:selected="selectedOption"
+    :readonly="false"
     :list="[
       { id: 'option1', name: 'Первая опция' },
       { id: 'option2', name: 'Вторая опция' }
@@ -39,7 +47,8 @@ const selected = ref(['option1'])
 
   <!-- Иконки только при выборе -->
   <ChipGroup
-    v-model:selected="selected"
+    v-model:selected="selectedIcon"
+    :readonly="false"
     :list="[
       { id: 'option1', name: 'Опция 1', icon: 'check' },
       { id: 'option2', name: 'Опция 2', icon: 'check' }

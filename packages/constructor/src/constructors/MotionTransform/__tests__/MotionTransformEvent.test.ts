@@ -23,7 +23,7 @@ describe('MotionTransformEvent', () => {
       set: vi.fn(),
       toggle: vi.fn(),
       reset: vi.fn()
-    } as any
+    } as unknown as MotionTransformState
 
     const elementMock = {
       getElement: () => mainElement,
@@ -32,7 +32,7 @@ describe('MotionTransformEvent', () => {
       isClose: vi.fn().mockReturnValue(false),
       isOutside: vi.fn().mockReturnValue(true),
       isIgnore: vi.fn().mockReturnValue(true)
-    } as any
+    } as unknown as MotionTransformElement
 
     const emits = vi.fn()
 
@@ -84,7 +84,7 @@ describe('MotionTransformEvent', () => {
     expect(stateMock.set).toHaveBeenCalledWith(false)
 
     // Unmount stops listener and avoids memory leak
-    stateMock.set.mockClear()
+    vi.mocked(stateMock.set).mockClear()
     eventHandler.onUnmounted()
     outsideElement.click()
     expect(stateMock.set).not.toHaveBeenCalled()
@@ -98,11 +98,11 @@ describe('MotionTransformEvent', () => {
     const stateMock = {
       open: ref(false),
       toggle: vi.fn()
-    } as any
+    } as unknown as MotionTransformState
 
     const elementMock = {
       isClick: vi.fn().mockReturnValue(true)
-    } as any
+    } as unknown as MotionTransformElement
 
     const eventHandler = new MotionTransformEvent(
       { clickOpen: false },
@@ -125,11 +125,11 @@ describe('MotionTransformEvent', () => {
     const stateMock = {
       open: ref(false),
       toggle: vi.fn()
-    } as any
+    } as unknown as MotionTransformState
 
     const elementMock = {
       isClick: vi.fn().mockReturnValue(true)
-    } as any
+    } as unknown as MotionTransformElement
 
     const eventHandler = new MotionTransformEvent(
       { clickOpen: true },
@@ -278,6 +278,67 @@ describe('MotionTransformEvent', () => {
 
     eventHandler.onUnmounted()
     mainElement.remove()
+    outsideElement.remove()
+  })
+
+  it('should support Space keydown, close triggers when autoClose is false, and ignore global-none clicks', () => {
+    const mainElement = document.createElement('div')
+    const trigger = document.createElement('button')
+    const outsideElement = document.createElement('button')
+    document.body.append(mainElement, trigger, outsideElement)
+
+    const stateMock = {
+      open: ref(true),
+      set: vi.fn(),
+      toggle: vi.fn(),
+      reset: vi.fn()
+    } as unknown as MotionTransformState
+
+    const elementMock = {
+      getElement: () => mainElement,
+      isClick: vi.fn().mockReturnValue(true),
+      isClickGlobal: vi.fn().mockReturnValue(true),
+      isClose: vi.fn().mockReturnValue(false),
+      isOutside: vi.fn().mockReturnValue(true),
+      isIgnore: vi.fn().mockReturnValue(true)
+    } as unknown as MotionTransformElement
+
+    const emits = vi.fn()
+    const eventHandler = new MotionTransformEvent(
+      { clickOpen: true, autoClose: false },
+      () => elementMock,
+      () => stateMock,
+      emits
+    )
+
+    eventHandler.onMounted()
+
+    // Space key triggers toggle on head
+    const spaceEvent = new KeyboardEvent('keydown', { key: ' ', code: 'Space', cancelable: true })
+    Object.defineProperty(spaceEvent, 'target', { value: mainElement })
+    eventHandler.onKeydown(spaceEvent)
+    expect(spaceEvent.defaultPrevented).toBe(true)
+    expect(stateMock.toggle).toHaveBeenCalledTimes(1)
+
+    // Outside click does NOT close when autoClose is false
+    outsideElement.click()
+    expect(stateMock.set).not.toHaveBeenCalled()
+
+    // Close trigger still closes even when autoClose is false
+    vi.mocked(elementMock.isClose).mockReturnValue(true)
+    trigger.click()
+    expect(stateMock.set).toHaveBeenCalledWith(false)
+    expect(emits).toHaveBeenCalledWith('transformLite', { type: 'body', open: false })
+
+    // Global-none click blocks closing
+    vi.mocked(stateMock.set).mockClear()
+    vi.mocked(elementMock.isClickGlobal).mockReturnValue(false)
+    trigger.click()
+    expect(stateMock.set).not.toHaveBeenCalled()
+
+    eventHandler.onUnmounted()
+    mainElement.remove()
+    trigger.remove()
     outsideElement.remove()
   })
 })

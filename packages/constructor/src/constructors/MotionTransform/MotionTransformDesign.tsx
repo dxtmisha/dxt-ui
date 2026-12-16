@@ -76,6 +76,51 @@ export class MotionTransformDesign<
   }
 
   /**
+   * Rendering the content.
+   *
+   * Рендеринг содержимого.
+   * @returns rendered body virtual node list / список виртуальных узлов тела
+   */
+  readonly renderBody = (): VNode[] => {
+    if (
+      this.props.inDom
+      || this.item.i('state').isShow()
+    ) {
+      return [
+        h(
+          this.props.tagBody ?? 'div',
+          {
+            class: this.classes?.value.body,
+            ...this.item.bindsBody
+          },
+          this.initSlot('body', undefined, this.item.slotData)
+        )
+      ]
+    }
+
+    return []
+  }
+
+  /**
+   * Rendering the title.
+   *
+   * Рендеринг заголовка.
+   * @returns rendered head virtual node list / список виртуальных узлов заголовка
+   */
+  readonly renderHead = (): VNode[] => {
+    return [
+      h(
+        'div',
+        {
+          class: this.classes?.value.head,
+          ...this.item.bindsHead
+        },
+        this.initSlot('head', undefined, this.item.slotData)
+      )
+    ]
+  }
+
+  /**
    * Rendering the main element.
    *
    * Рендеринг главного элемента.
@@ -104,51 +149,6 @@ export class MotionTransformDesign<
   }
 
   /**
-   * Rendering the title.
-   *
-   * Рендеринг заголовка.
-   * @returns rendered head virtual node list / список виртуальных узлов заголовка
-   */
-  readonly renderHead = (): VNode[] => {
-    return [
-      h(
-        'div',
-        {
-          class: this.classes?.value.head,
-          ...this.item.bindsHead
-        },
-        this.initSlot('head', undefined, this.item.slotData)
-      )
-    ]
-  }
-
-  /**
-   * Rendering the content.
-   *
-   * Рендеринг содержимого.
-   * @returns rendered body virtual node list / список виртуальных узлов тела
-   */
-  readonly renderBody = (): VNode[] => {
-    if (
-      this.props.inDom
-      || this.item.i('state').isShow()
-    ) {
-      return [
-        h(
-          this.props.tagBody ?? 'div',
-          {
-            class: this.classes?.value.body,
-            ...this.item.bindsBody
-          },
-          this.initSlot('body', undefined, this.item.slotData)
-        )
-      ]
-    }
-
-    return []
-  }
-
-  /**
    * Rendering the background.
    *
    * Рендеринг задника.
@@ -162,24 +162,6 @@ export class MotionTransformDesign<
     }
 
     return []
-  }
-
-  /**
-   * Initializes exposed interface for the transform component.
-   *
-   * Инициализирует экспортируемые свойства для компонента трансформации.
-   * @returns exposed object / экспортируемый объект
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      getOpen: () => this.item.i('state').open.value,
-      isShow: () => this.item.i('state').isShow(),
-
-      setOpen: (open: boolean) => this.item.i('go').to(open),
-      toOpen: () => this.item.i('go').open(),
-      toClose: () => this.item.i('go').close(),
-      toggle: () => this.item.i('go').toggle()
-    } as EXPOSE
   }
 
   /**
@@ -205,13 +187,21 @@ export class MotionTransformDesign<
   }
 
   /**
-   * Initializes styles for the transform component.
+   * Initializes exposed interface for the transform component.
    *
-   * Инициализирует стили для компонента трансформации.
-   * @returns styles object / объект стилей
+   * Инициализирует экспортируемые свойства для компонента трансформации.
+   * @returns exposed object / экспортируемый объект
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {
+      getOpen: () => this.item.i('state').open.value,
+      isShow: () => this.item.i('state').isShow(),
+
+      setOpen: (open: boolean) => this.item.i('go').to(open),
+      toOpen: () => this.item.i('go').open(),
+      toClose: () => this.item.i('go').close(),
+      toggle: () => this.item.i('go').toggle()
+    } as EXPOSE
   }
 
   /**
@@ -237,5 +227,15 @@ export class MotionTransformDesign<
         { disabled: !this.item.i('state').teleport.value }
       )
     )
+  }
+
+  /**
+   * Initializes styles for the transform component.
+   *
+   * Инициализирует стили для компонента трансформации.
+   * @returns styles object / объект стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

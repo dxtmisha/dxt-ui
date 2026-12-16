@@ -18,7 +18,6 @@ function mountPageAreaLogic(
   areaSource?: string,
   props: PageAreaProps = { ...defaultsPageArea }
 ) {
-  let instance!: PageArea
   let observedArea: string | undefined
   let observedComponent = ''
   const reactiveArea = areaSource !== undefined ? ref<string | undefined>(areaSource) : undefined
@@ -27,7 +26,7 @@ function mountPageAreaLogic(
     setup() {
       const element = ref<HTMLDivElement | undefined>(undefined)
       const naming = new DesignName('d1.pageArea')
-      instance = new PageArea(props, element, naming)
+      const instance = new PageArea(props, element, naming)
 
       return () => {
         observedArea = instance.area
@@ -52,7 +51,6 @@ function mountPageAreaLogic(
   cleanups.push(() => app.unmount())
 
   return {
-    getInstance: () => instance,
     getArea: () => observedArea,
     getComponentName: () => observedComponent,
     reactiveArea
@@ -82,6 +80,13 @@ describe('PageArea (isolated class)', () => {
       expect(mountPageAreaLogic('header').getComponentName()).toBe('group')
       expect(mountPageAreaLogic('').getComponentName()).toBe('group')
       expect(mountPageAreaLogic('custom-unknown').getComponentName()).toBe('group')
+    })
+
+    it('should resolve an inherited object property name as an unknown area', () => {
+      const { getArea, getComponentName } = mountPageAreaLogic('constructor')
+
+      expect(getArea()).toBe('constructor')
+      expect(getComponentName()).toBe('group')
     })
 
     it('should reflect reactive area changes dynamically', async () => {

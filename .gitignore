@@ -38,3 +38,6 @@ ai-types-temp
 **/ai-tests/**/screenshots/
 logs/types.log.json
 logs/ui-build.log.json
+ai-types.md
+ai-description.md
+ai-mcp-resources.json

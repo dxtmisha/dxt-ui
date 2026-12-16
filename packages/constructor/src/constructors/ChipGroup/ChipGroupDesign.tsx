@@ -81,11 +81,9 @@ export class ChipGroupDesign<
    */
   readonly renderList = (): VNode[] => {
     const children: VNode[] = []
-    const list = this.item.getList()
-    const length = list.length
 
-    for (let index = 0; index < length; index++) {
-      const node = this.renderItem(list[index] as ChipGroupItem)
+    for (const item of this.item.getList()) {
+      const node = this.renderItem(item)
 
       if (node) {
         children.push(node)
@@ -111,22 +109,12 @@ export class ChipGroupDesign<
           iconHide: this.props.iconWhenSelected ? !item.selected : undefined,
           onClick: this.item.onClick
         }),
-        getObjectNoUndefined((this.props.chipAttrs ?? {}) as Record<string, unknown>),
-        getObjectNoUndefined(item as Record<string, unknown>)
+        getObjectNoUndefined(this.props.chipAttrs ?? {}),
+        getObjectNoUndefined(item)
       ),
       undefined,
       String(item.index)
     )
-  }
-
-  /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties / экспортируемые свойства
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
   }
 
   /**
@@ -147,13 +135,13 @@ export class ChipGroupDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initializes the component's exposed properties.
    *
-   * Доработка полученного списка стилей.
-   * @returns style dictionary / словарь стилей
+   * Инициализирует экспортируемые свойства компонента.
+   * @returns exposed properties / экспортируемые свойства
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {} as EXPOSE
   }
 
   /**
@@ -179,5 +167,15 @@ export class ChipGroupDesign<
       ),
       children
     )
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns style dictionary / словарь стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

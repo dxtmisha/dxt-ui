@@ -7,4 +7,4 @@
 > - `className: string` — CSS-классы для видимой зоны ввода.
 > - `classHidden: string` — CSS-классы для скрытого нативного элемента ввода.
 > - `classForFocus: string` — CSS-классы, применяемые при фокусировке на поле.
-> - `binds: Record<string, any>` — свойства, привязанные к элементу ввода.
+> - `binds: FieldControl['binds']` — атрибуты поля ввода `id`, `class`, `disabled`, `readonly` и `data-input`, а также `aria-invalid` и `aria-describedby`, когда они применимы.

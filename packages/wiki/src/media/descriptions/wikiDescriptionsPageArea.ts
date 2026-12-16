@@ -8,8 +8,8 @@ import type { StorybookComponentsDescriptionItem } from '../../types/storybookTy
 export const wikiDescriptionsPageArea: StorybookComponentsDescriptionItem = {
   name: 'PageArea',
   description: {
-    en: 'A structural component that automatically selects and renders appropriate UI blocks (Page, Section, Block, or Group) based on the current nesting level or area context.',
-    ru: 'Структурный компонент, который автоматически выбирает и отрисовывает подходящие блоки интерфейса (Page, Section, Block или Group) в зависимости от текущего уровня вложенности или контекста области.'
+    en: 'Selects Page, Section, Block, or Group from the nearest parent layout area and forwards content and attributes to that component.',
+    ru: 'Выбирает Page, Section, Block или Group по ближайшей родительской области и передаёт выбранному компоненту содержимое и атрибуты.'
   },
   possibilities: {
     en: [
@@ -33,12 +33,7 @@ export const wikiDescriptionsPageArea: StorybookComponentsDescriptionItem = {
   render: `
       <DesignComponent v-bind="args">
         <p>
-          The PageArea component is a specialized container designed to structure the content within a specific page or layout region.
-          It provides consistent margins, alignment, and semantic grouping for nested components.
-        </p>
-        <p>
-          It acts as an orchestrator for various UI blocks, allowing developers to define a clear information hierarchy.
-          Whether it's a dashboard overview or a detailed data view, PageArea ensures the layout remains cohesive.
+          The PageArea component renders content at the level selected by its parent layout area.
         </p>
       </DesignComponent>
   `,
@@ -146,13 +141,56 @@ export const wikiDescriptionsPageArea: StorybookComponentsDescriptionItem = {
         await expect(canvasElement.querySelector('[data-testid="pa-level-3"]')).toHaveTextContent('Level Three')
 
         await userEvent.click(canvas.getByRole('button', { name: 'Toggle Root Area' }))
-        await waitFor(() => {
-          expect(canvasElement.querySelector('[data-testid="pa-mode"]')).toHaveTextContent('section')
-          expect(canvasElement.querySelector('[data-testid="pa-level-1"]')?.tagName).toBe('DIV')
+        await waitFor(async () => {
+          await expect(canvas.getByTestId('pa-mode')).toHaveTextContent('section')
+          await expect(canvas.getByTestId('pa-level-1').tagName).toBe('DIV')
         })
 
-        const zeroEl = canvasElement.querySelector('[data-testid="pa-zero"]')
-        await expect(zeroEl).toHaveTextContent('0')
+        const zeroElement = canvas.getByTestId('pa-zero')
+        await expect(zeroElement).toHaveTextContent('0')
+      `
+    },
+    {
+      id: 'PageAreaTestForwardedAttributes',
+      name: {
+        en: 'Test: Forwarded attributes and native listener',
+        ru: 'Тест: Передача атрибутов и нативного обработчика'
+      },
+      setup: `
+        const clickCount = ref(0)
+        const trackClick = (): void => {
+          clickCount.value++
+        }
+        return { clickCount, trackClick }
+      `,
+      template: `<DesignComponent
+          class="custom-area"
+          style="max-width: 320px"
+          data-testid="forwarded-area"
+          tag="article"
+          tag-header="h3"
+          label="Activity"
+          label-id="pa-activity-label"
+          description="Recent project changes"
+          description-id="pa-activity-description"
+          :header-attrs="{ 'data-testid': 'forwarded-header' }"
+          @click="trackClick"
+        >
+          <button type="button" class="wiki-storybook-button">Open activity</button>
+        </DesignComponent>
+        <output data-testid="area-click-count">{{ clickCount }}</output>`,
+      play: `
+        const canvas = within(canvasElement)
+        const area = canvas.getByTestId('forwarded-area')
+        await expect(area.tagName).toBe('ARTICLE')
+        await expect(area).toHaveClass('custom-area')
+        await expect(area).toHaveStyle({ maxWidth: '320px' })
+        await expect(area).toHaveAttribute('aria-labelledby', 'pa-activity-label')
+        await expect(area).toHaveAttribute('aria-describedby', 'pa-activity-description')
+        await expect(canvas.getByRole('heading', { level: 3, name: 'Activity' })).toBeInTheDocument()
+        await expect(canvas.getByTestId('forwarded-header')).toBeInTheDocument()
+        await userEvent.click(canvas.getByRole('button', { name: 'Open activity' }))
+        await expect(canvas.getByTestId('area-click-count')).toHaveTextContent(/^1$/)
       `
     }
   ],

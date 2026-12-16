@@ -1,63 +1,70 @@
-// md5:1467aa333f7bd53f88d09080237f1d82 true
+// md5:84192b20a4cccf2300c77a89ef3f4bf8 true
 import type { ConstrBind } from '@dxtmisha/functional';
-
+/** Options for MotionTransform events @keywords motion, transform, emit, options */
 export type MotionTransformEmitOptions = {
-  type: 'head' | 'body' | 'top' | 'script';
-  open: boolean;
+    /** Source area type */
+    type: 'head' | 'body' | 'top' | 'script';
+    /** Open state after transform */
+    open: boolean;
 };
-
+/** CSS class names for MotionTransform styling @keywords motion, transform, classes, css */
 export type MotionTransformClassList = {
-  show: string;
-  open: string;
-  window: string;
-  click: string;
-  none: string;
-  noneGlobal: string;
-  close: string;
+    show: string;
+    open: string;
+    window: string;
+    click: string;
+    /** Ignore element class */
+    none: string;
+    /** Global ignore class */
+    noneGlobal: string;
+    close: string;
 };
-
+/** CSS variable names for MotionTransform layout @keywords motion, transform, style, css-vars */
 export type MotionTransformStyle = {
-  contextWidth: string;
-  contextHeight: string;
-  headScale: string;
-  top: string;
-  left: string;
-  headWidth: string;
-  height: string;
-  scale: string;
-  headHeight: string;
-  bodyHeight: string;
+    contextWidth: string;
+    contextHeight: string;
+    headScale: string;
+    top: string;
+    left: string;
+    headWidth: string;
+    height: string;
+    scale: string;
+    headHeight: string;
+    bodyHeight: string;
 };
-
-/** Slot properties passed to head and body template slots. @keywords slot, control, props */
+/** Slot props passed to MotionTransform head and body slots @keywords motion, transform, slot, control */
 export type MotionTransformControlItem = {
-  isOpen: boolean;
-  isShow: boolean;
-  classes: MotionTransformClassList;
-  idControl: string;
-  idBody: string;
-  binds: AriaRoleControlPropsInclude;
+    isOpen: boolean;
+    /** Visible or preparing to show */
+    isShow: boolean;
+    classes: MotionTransformClassList;
+    idControl: string;
+    idBody: string;
+    /** ARIA and control binding attributes */
+    binds: AriaRoleControlPropsInclude;
 };
-
 export type MotionTransformComponentInclude = {
-  motionTransform?: object;
+    motionTransform?: object;
 };
-
+/** Event map for MotionTransform integration @keywords motion, transform, emits, events */
 export type MotionTransformEmitsInclude = {
-  transform: MotionTransformEmits['transform'];
-  transformLite: MotionTransformEmits['transformLite'];
+    transform: MotionTransformEmits['transform'];
+    transformLite: MotionTransformEmits['transformLite'];
 };
-
+/** Exposed API interface for MotionTransform integration @keywords motion, transform, expose */
 export interface MotionTransformExposeInclude extends MotionTransformExpose {
-  /** Returns the MotionTransform component instance. @keywords motion, transform, element, instance */
-  getMotionTransformElement(): ConstrBind<MotionTransformExpose> | undefined;
+    /** Returns the MotionTransform component instance @keywords get, motion, transform, element, instance */
+    getMotionTransformElement(): ConstrBind<MotionTransformExpose> | undefined;
 }
-
+/** Props for including and configuring MotionTransform @keywords motion, transform, props, include */
 export interface MotionTransformPropsInclude<MotionTransform extends MotionTransformProps = MotionTransformProps> {
-  open?: boolean;
-  clickOpen?: boolean;
-  autoClose?: boolean;
-  motionTransformAttrs?: ConstrBind<MotionTransform>;
+    open?: boolean;
+    /** Click on head opens component */
+    clickOpen?: boolean;
+    /** Auto close on outside click */
+    autoClose?: boolean;
+    /** Additional attributes passed to MotionTransform */
+    motionTransformAttrs?: ConstrBind<MotionTransform>;
 }
-
+/** CSS variable name for MotionTransform body type @keywords motion, transform, css-var */
 export declare const __MOTION_TRANSFORM_TYPE_BODY_NAME = "--sys-type-body";

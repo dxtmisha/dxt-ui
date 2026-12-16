@@ -36,12 +36,7 @@ export const PageArea: Story = {
     template: `
       <D1PageArea v-bind="args">
         <p>
-          The PageArea component is a specialized container designed to structure the content within a specific page or layout region.
-          It provides consistent margins, alignment, and semantic grouping for nested components.
-        </p>
-        <p>
-          It acts as an orchestrator for various UI blocks, allowing developers to define a clear information hierarchy.
-          Whether it's a dashboard overview or a detailed data view, PageArea ensures the layout remains cohesive.
+          The PageArea component renders content at the level selected by its parent layout area.
         </p>
       </D1PageArea>
     `
@@ -156,13 +151,57 @@ export const PageAreaTestCascadeAndBoundary: Story = {
     await expect(canvasElement.querySelector('[data-testid="pa-level-3"]')).toHaveTextContent('Level Three')
 
     await userEvent.click(canvas.getByRole('button', { name: 'Toggle Root Area' }))
-    await waitFor(() => {
-      expect(canvasElement.querySelector('[data-testid="pa-mode"]')).toHaveTextContent('section')
-      expect(canvasElement.querySelector('[data-testid="pa-level-1"]')?.tagName).toBe('DIV')
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('pa-mode')).toHaveTextContent('section')
+      await expect(canvas.getByTestId('pa-level-1').tagName).toBe('DIV')
     })
 
-    const zeroEl = canvasElement.querySelector('[data-testid="pa-zero"]')
-    await expect(zeroEl).toHaveTextContent('0')
+    const zeroElement = canvas.getByTestId('pa-zero')
+    await expect(zeroElement).toHaveTextContent('0')
+  }
+}
+export const PageAreaTestForwardedAttributes: Story = {
+  name: 'Тест: Передача атрибутов и нативного обработчика',
+  render: () => ({
+    components: { D1PageArea },
+    setup() {
+      const clickCount = ref(0)
+      const trackClick = (): void => {
+        clickCount.value++
+      }
+      return { clickCount, trackClick }
+    },
+    template: `
+        <D1PageArea
+          class="custom-area"
+          style="max-width: 320px"
+          data-testid="forwarded-area"
+          tag="article"
+          tag-header="h3"
+          label="Activity"
+          label-id="pa-activity-label"
+          description="Recent project changes"
+          description-id="pa-activity-description"
+          :header-attrs="{ 'data-testid': 'forwarded-header' }"
+          @click="trackClick"
+        >
+          <button type="button" class="wiki-storybook-button">Open activity</button>
+        </D1PageArea>
+        <output data-testid="area-click-count">{{ clickCount }}</output>
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const area = canvas.getByTestId('forwarded-area')
+    await expect(area.tagName).toBe('ARTICLE')
+    await expect(area).toHaveClass('custom-area')
+    await expect(area).toHaveStyle({ maxWidth: '320px' })
+    await expect(area).toHaveAttribute('aria-labelledby', 'pa-activity-label')
+    await expect(area).toHaveAttribute('aria-describedby', 'pa-activity-description')
+    await expect(canvas.getByRole('heading', { level: 3, name: 'Activity' })).toBeInTheDocument()
+    await expect(canvas.getByTestId('forwarded-header')).toBeInTheDocument()
+    await userEvent.click(canvas.getByRole('button', { name: 'Open activity' }))
+    await expect(canvas.getByTestId('area-click-count')).toHaveTextContent(/^1$/)
   }
 }
 // :story-items [!] System label / Системная метка

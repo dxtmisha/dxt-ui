@@ -6,29 +6,37 @@ Properties `selected` and `iconWhenSelected` are designed for managing chip sele
 
 **Properties:**
 
-- `selected` — identifier(s) of selected item (string, number, array of strings/numbers, or `undefined`)
+- `selected` — selected identifier or array of identifiers. Each identifier can be a string, number, or boolean. Use `undefined` to leave the selection unset.
 - `iconWhenSelected` — shows chip icons only when item is selected (default: icons always visible)
 
-The `selected` property determines which chips will be highlighted. Accepts a single value for single selection or an array of values for multiple selection. Values are matched with list items by their index or value if the list contains simple data types.
+Use one value for single selection and an array for multiple selection. For object items, ChipGroup uses the field configured by `keyValue`, which defaults to `value`. For simple label lists, use the array position or record key.
+
+The selection model and the `click` and `clickLite` events use the same chip value. If both `modelSelected` and `selected` are provided, `modelSelected` takes precedence.
+
+ChipGroup is read-only by default. Set `:readonly="false"` to let users change the selection.
 
 <Source
     code={`
 <script setup>
 import { ref } from 'vue'
 
-const selected = ref(['option1'])
+const selectedLabel = ref(0)
+const selectedOption = ref('option1')
+const selectedIcon = ref('option1')
 </script>
 
 <template>
   <!-- Simple array selection -->
   <ChipGroup
-    v-model:selected="selected"
+    v-model:selected="selectedLabel"
+    :readonly="false"
     :list="['Option 1', 'Option 2']"
   />
 
   <!-- Object array with keys -->
   <ChipGroup
-    v-model:selected="selected"
+    v-model:selected="selectedOption"
+    :readonly="false"
     :list="[
       { id: 'option1', name: 'First Option' },
       { id: 'option2', name: 'Second Option' }
@@ -39,7 +47,8 @@ const selected = ref(['option1'])
 
   <!-- Icons only when selected -->
   <ChipGroup
-    v-model:selected="selected"
+    v-model:selected="selectedIcon"
+    :readonly="false"
     :list="[
       { id: 'option1', name: 'Option 1', icon: 'check' },
       { id: 'option2', name: 'Option 2', icon: 'check' }

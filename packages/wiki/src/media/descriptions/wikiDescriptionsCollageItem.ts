@@ -242,13 +242,20 @@ for (const item of items) {
               :label="0"
               :description="0"
             />
+            <DesignComponent
+              :image="image2"
+              selected
+              :icon-check="null"
+              collage-bar-position="static"
+              label="No Check Icon"
+            />
           </div>
         </div>
       `,
       play: `
 const canvas = within(canvasElement)
 const items = canvasElement.querySelectorAll('.design-component')
-await expect(items.length).toBe(3)
+await expect(items.length).toBe(4)
 await expect(items[0]).toHaveClass('design-component--focus')
 await expect(items[0]).toHaveClass('design-component--compact')
 await expect(items[0]).toHaveClass('design-component--selected')
@@ -256,6 +263,7 @@ await expect(items[0].querySelector('.design-component__body')?.tagName).toBe('D
 await expect(items[0]).toHaveTextContent('TRAIL')
 await expect(items[1]).toHaveTextContent('CUSTOM BODY')
 await expect(items[2]).toHaveTextContent('0')
+await expect(items[3].querySelector('.design-component__icon')).toBeNull()
 const body = items[0].querySelector('.design-component__body') as HTMLElement | null
 if (body) {
   await userEvent.click(body)

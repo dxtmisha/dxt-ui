@@ -20,9 +20,6 @@ import type { InputImageProps } from './props'
  * Класс для управления файлами изображений, загрузкой, изменением размера и состоянием кадрирования в InputImage.
  */
 export class InputImageFiles {
-  /** Currently loaded or selected file object / Текущий загруженный или выбранный объект файла */
-  readonly file = ref<File | undefined>()
-
   /** Monotonic request identifier to prevent stale async resolution / Монотонный идентификатор запроса для защиты от устаревших асинхронных результатов */
   private activeFileRequest = 0
 
@@ -38,6 +35,9 @@ export class InputImageFiles {
     protected readonly value: () => FieldValueInclude<InputImageItem>
   ) {
   }
+
+  /** Currently loaded or selected file object / Текущий загруженный или выбранный объект файла */
+  readonly file = ref<File | undefined>()
 
   /**
    * Returns crop coordinates.

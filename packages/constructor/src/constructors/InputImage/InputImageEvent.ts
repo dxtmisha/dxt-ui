@@ -25,15 +25,6 @@ export class InputImageEvent {
   ) { }
 
   /**
-   * Triggers the file selection dialog.
-   *
-   * Открывает диалог выбора файла.
-   */
-  readonly open = (): void => {
-    this.dropzone().expose.open?.()
-  }
-
-  /**
    * Handles crop area resize event.
    *
    * Обрабатывает событие изменения размера области кадрирования.
@@ -57,5 +48,14 @@ export class InputImageEvent {
   ): Promise<void> => {
     await this.files().setFiles(data.value)
     this.event().onAndChange(event)
+  }
+
+  /**
+   * Triggers the file selection dialog.
+   *
+   * Открывает диалог выбора файла.
+   */
+  readonly open = (): void => {
+    this.dropzone().expose.open?.()
   }
 }

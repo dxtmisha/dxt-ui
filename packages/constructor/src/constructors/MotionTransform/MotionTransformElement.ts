@@ -189,7 +189,8 @@ export class MotionTransformElement {
       this.element.value
       && isDomRuntime()
       && getComputedStyle(this.element.value)
-        .getPropertyValue(__MOTION_TRANSFORM_TYPE_BODY_NAME) === '"--WINDOW--"'
+        .getPropertyValue(__MOTION_TRANSFORM_TYPE_BODY_NAME)
+        .trim() === '"--WINDOW--"'
     )
   }
 

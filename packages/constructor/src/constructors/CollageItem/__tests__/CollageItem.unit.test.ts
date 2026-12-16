@@ -70,7 +70,7 @@ describe('CollageItem (unit)', () => {
       scope.stop()
     })
 
-    it('should skip creating collageBar, image, and icon when canCreate evaluates to false', () => {
+    it('should skip creating collageBar, image, and icon when canCreate evaluates to false (including iconCheck: null)', () => {
       const { scope, item } = createCollageItem({
         iconCheck: ''
       })
@@ -84,6 +84,15 @@ describe('CollageItem (unit)', () => {
       expect(item.hasInstance('icon')).toBe(false)
 
       scope.stop()
+
+      const { scope: nullScope, item: nullItem } = createCollageItem({
+        iconCheck: null
+      })
+
+      expect(nullItem.callInstance('icon', instance => instance.renderIcon(), [])).toEqual([])
+      expect(nullItem.hasInstance('icon')).toBe(false)
+
+      nullScope.stop()
     })
 
     it('should lazily create collageBar when props or slots satisfy CollageBarInclude.is', () => {

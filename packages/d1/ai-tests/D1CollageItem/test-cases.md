@@ -2,9 +2,9 @@
 
 - **Сущность**: `D1CollageItem`
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/CollageItem` (`packages/constructor/src/constructors/CollageItem`, `packages/demo/src/pages/components/DemoCollageItemPage.vue`)
-- **Целевой URL**: `http://localhost:3000/component-collage-item`
+- **Целевой URL**: `http://127.0.0.1:3002/component-collage-item`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление**: `2026-12-16`
 - **Всего тест-кейсов**: `12`
 
 ---
@@ -29,7 +29,7 @@
 #### [TC-VIS-001] Bento-пресеты (`span`) и позиции панели (`collageBarPosition`)
 - **Приоритет**: `P0 (Critical)`
 - **Категория**: `Визуальное соответствие и токены`
-- **Предусловия**: Открыть `http://localhost:3000/component-collage-item`, вьюпорт `1440×900`, тема `Light`.
+- **Предусловия**: Открыть `http://127.0.0.1:3002/component-collage-item`, вьюпорт `1440×900`, тема `Light`.
 - **Шаги теста**:
   1. Найти секцию `Bento Spans & Bar Positions`.
   2. Проверить классы `--span--standard`, `--span--wide`, `--span--tall`, `--span--large`, `--span--banner`, `--span--huge`, а также позиции панели `static`, `top`, `bottom`.

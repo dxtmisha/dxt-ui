@@ -79,11 +79,11 @@ export class CollageItem extends DesignLogicAbstract<
     icon: {
       item: IconLiteInclude,
       canCreate: () => IconLiteInclude.is({
-        icon: this.props.iconCheck ?? 'check_circle'
+        icon: this.props.iconCheck === undefined ? 'check_circle' : this.props.iconCheck
       }),
       parameters: () => [
         () => ({
-          icon: this.props.iconCheck ?? 'check_circle'
+          icon: this.props.iconCheck === undefined ? 'check_circle' : this.props.iconCheck
         }),
         this.naming,
         this.components

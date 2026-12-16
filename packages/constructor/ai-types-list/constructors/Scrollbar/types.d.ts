@@ -1,36 +1,31 @@
-// md5:d8ba419dac096d8c9975b0ab0c48d831 true
+// md5:37053dedd9674b681234a893d3a4c44a true
+import type { VNode } from 'vue';
 import type { ConstrClass } from '@dxtmisha/functional';
-
 export type ScrollbarComponents = {};
-
-/** Scrollbar event emissions contract. @keywords scrollbar events emits */
+/** Scrollbar component emitted events @keywords scrollbar, emits, events, scroll, edge */
 export type ScrollbarEmits = {
-  /** Triggered on top boundary state change. @keywords scroll top edge */
-  top: [isTop: boolean];
-  /** Triggered when reaching the top position. @keywords scroll reach top */
-  reachTop: [];
-  /** Triggered when leaving the top position. @keywords scroll leave top */
-  leaveTop: [];
-  /** Triggered on bottom boundary state change. @keywords scroll bottom edge */
-  bottom: [isBottom: boolean];
-  /** Triggered when reaching the bottom position. @keywords scroll reach bottom */
-  reachBottom: [];
-  /** Triggered when leaving the bottom position. @keywords scroll leave bottom */
-  leaveBottom: [];
-  /** Triggered when reaching any boundary edge. @keywords scroll edge boundary */
-  edge: [isTop: boolean, isBottom: boolean, edge: ScrollbarEdgeType];
+    /** Emitted when reaching the top */
+    top: [isTop: boolean];
+    /** Emitted when precisely reaching the top position */
+    reachTop: [];
+    /** Emitted when leaving the top position */
+    leaveTop: [];
+    /** Emitted when reaching the bottom */
+    bottom: [isBottom: boolean];
+    /** Emitted when precisely reaching the bottom position */
+    reachBottom: [];
+    /** Emitted when leaving the bottom position */
+    leaveBottom: [];
+    /** Emitted when reaching any edge */
+    edge: [isTop: boolean, isBottom: boolean, edge: ScrollbarEdgeType];
 };
-
 export interface ScrollbarExpose {}
-
-/** Scrollbar slots definition. @keywords scrollbar slots */
+/** Scrollbar component slots @keywords scrollbar, slots */
 export interface ScrollbarSlots {
-  /** Slot for default scrollbar content. @keywords slot default */
-  default?(props: any): any;
+    /** Default scrollbar content slot */
+    default?(props?: Record<string, unknown>): VNode[];
 }
-
-/** Scrollbar class names structure. @keywords scrollbar classes */
 export type ScrollbarClasses = {
-  /** Root element classes. @keywords root classes */
-  main: ConstrClass;
+    /** Root element classes */
+    main: ConstrClass;
 };

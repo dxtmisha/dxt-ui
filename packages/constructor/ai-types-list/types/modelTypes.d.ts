@@ -1,79 +1,80 @@
-// md5:31a6c0b25a4e20934cf0f207edf124ec true
-/** Model update event signatures. @keywords v-model, emit, modelValue */
+// md5:9107455f2b586728475b43785c045798 true
+/** Event signatures for v-model value updates @keywords emits, v-model, value, update */
 export type ModelEmits<Value = string> = {
     'update:value': [value: Value];
     'update:modelValue': [value: Value];
 };
-/** Country model update event signatures. @keywords v-model, emit, country */
+/** Event signatures for v-model country updates @keywords emits, v-model, country, update */
 export type ModelEmitsCountry<Value = string> = {
     'update:country': [value: Value];
     'update:modelCountry': [value: Value];
 };
-/** Phone digits model update event signatures. @keywords v-model, emit, digits */
+/** Event signatures for v-model phone digits updates @keywords emits, v-model, digits, phone, update */
 export type ModelEmitsDigits<Value = string | undefined> = {
     'update:digits': [value: Value];
     'update:modelDigits': [value: Value];
 };
-/** E.164 phone format model update event signatures. @keywords v-model, emit, e164 */
+/** Event signatures for v-model E.164 phone number updates @keywords emits, v-model, e164, phone, update */
 export type ModelEmitsE164<Value = string | undefined> = {
     'update:e164': [value: Value];
     'update:modelE164': [value: Value];
 };
-/** Files model update event signatures. @keywords v-model, emit, files */
+/** Event signatures for v-model files updates @keywords emits, v-model, files, FileList, update */
 export type ModelEmitsFiles<Value = FileList | undefined> = {
     'update:files': [value: Value];
     'update:modelFiles': [value: Value];
 };
-/** Open state model update event signatures. @keywords v-model, emit, open */
+/** Event signatures for v-model open state updates @keywords emits, v-model, open, toggle, update */
 export type ModelEmitsOpen<Value = boolean> = {
     'update:open': [value: Value];
     'update:modelOpen': [value: Value];
 };
-/** Selected item model update event signatures. @keywords v-model, emit, selected */
+/** Event signatures for v-model selected value updates @keywords emits, v-model, selected, selection, update */
 export type ModelEmitsSelected<Value = string> = {
     'update:selected': [value: Value];
     'update:modelSelected': [value: Value];
 };
-/** Model value props for v-model binding. @keywords v-model, props, modelValue */
+/** Props for v-model value binding @keywords props, v-model, modelValue, value */
 export type ModelProps<Value = string> = {
     'modelValue'?: Value;
     'onUpdate:value'?: (value: Value) => void;
     'onUpdate:modelValue'?: (value: Value) => void;
 };
-/** Country props for v-model:country binding. @keywords v-model, props, country */
+/** Props for v-model country binding @keywords props, v-model, country, modelCountry */
 export type ModelPropsCountry<Value = string> = {
     'country'?: Value;
     'modelCountry'?: Value;
     'onUpdate:country'?: (value: Value) => void;
     'onUpdate:modelCountry'?: (value: Value) => void;
 };
-/** Phone digits props for v-model:digits binding. @keywords v-model, props, digits */
+/** Props for v-model:digits phone binding @keywords props, v-model, digits, modelDigits, phone */
 export type ModelPropsDigits<Value = string | undefined> = {
     'digits'?: Value;
     'modelDigits'?: Value;
     'onUpdate:digits'?: (value: Value) => void;
     'onUpdate:modelDigits'?: (value: Value) => void;
 };
-/** E.164 phone format props for v-model:e164 binding. @keywords v-model, props, e164 */
+/** Props for v-model:e164 phone binding @keywords props, v-model, e164, modelE164, phone */
 export type ModelPropsE164<Value = string | undefined> = {
     'e164'?: Value;
     'modelE164'?: Value;
     'onUpdate:e164'?: (value: Value) => void;
     'onUpdate:modelE164'?: (value: Value) => void;
 };
-/** File list props for v-model:files binding. @keywords v-model, props, files */
+/** Props for v-model files binding @keywords props, v-model, files, modelFiles, FileList */
 export type ModelPropsFiles<Value = FileList | undefined> = {
+    'files'?: Value;
     'modelFiles'?: Value;
-    'onUpdate:files'?: (value: Value) => void;
-    'onUpdate:modelFiles'?: (value: Value) => void;
+    'onUpdate:files'?: ((value: Value) => void) | (((value: Value) => void)[]);
+    'onUpdate:modelFiles'?: ((value: Value) => void) | (((value: Value) => void)[]);
 };
-/** Open state props for v-model:open binding. @keywords v-model, props, open */
+/** Props for v-model open state binding @keywords props, v-model, open, modelOpen */
 export type ModelPropsOpen<Value = boolean> = {
     'modelOpen'?: Value;
     'onUpdate:open'?: (value: Value) => void;
     'onUpdate:modelOpen'?: (value: Value) => void;
 };
-/** Selected item props for v-model:selected binding. @keywords v-model, props, selected */
+/** Props for v-model selected value binding @keywords props, v-model, selected, modelSelected */
 export type ModelPropsSelected<Value = string> = {
     'modelSelected'?: Value;
     'onUpdate:selected'?: (value: Value) => void;

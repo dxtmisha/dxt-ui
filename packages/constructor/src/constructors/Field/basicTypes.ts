@@ -24,9 +24,9 @@ export type FieldControl = {
   /** CSS classes applied when the field is focused / CSS-классы, применяемые при фокусировке на поле */
   classForFocus: string
 
-  /** Properties bound to the input element / Свойства, привязанные к элементу ввода */
+  /** Native input bindings, including validation and description attributes / Атрибуты нативного поля, включая состояние валидации и связь с описанием */
   binds:
-    AriaList
+    Pick<AriaList, 'aria-invalid' | 'aria-describedby'>
     & {
       /** Unique ID / Уникальный идентификатор */
       'id': string

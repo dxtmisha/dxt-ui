@@ -1,21 +1,23 @@
-// md5:172df663a2d0e4e3d22aed7b4cc36077 true
+// md5:86881eaa6d05c5a6ca5b4b0d60b486be true
 type CarouselItemPropsToken = {
     selected?: boolean;
     snap?: 'start' | 'center' | 'end' | 'none';
 };
-/** Base properties for carousel item component. @keywords carousel, item, slide, props */
+/** Base incoming properties for carousel item @keywords carousel, item, props */
 export type CarouselItemPropsBasic<Image extends ImagePropsBasic = ImagePropsBasic> = ImagePropsInclude<Image> & EventClickProps & SkeletonPropsInclude & AriaLabelPropsInclude & AriaRolePropsInclude & {
-    /** Current slide number or identifier for accessibility. */
+    /** Current slide number or identifier for accessibility */
     slide?: number | string;
-    /** Total slide count for accessibility. */
+    /** Total slides count for accessibility */
     total?: number | string;
-    /** HTML tag for the container. */
+    /** Hides unselected slides from assistive technology and disables interaction */
+    hideUnselected?: boolean;
+    /** Enables standard click and keyboard listeners */
+    click?: boolean;
+    /** Container HTML tag */
     tag?: string;
 };
-/** Properties for carousel item component. @keywords carousel, item, props */
 export type CarouselItemProps = CarouselItemPropsBasic & CarouselItemPropsToken;
-/** Default property values for carousel item. @keywords carousel, item, defaults */
+/** Default carousel item properties @keywords carousel, item, defaults */
 export declare const defaultsCarouselItem: {
     snap: string;
-    role: string;
 };

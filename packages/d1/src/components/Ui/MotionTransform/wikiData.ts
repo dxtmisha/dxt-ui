@@ -26,15 +26,15 @@ const propsNames: StorybookProps = [
 
 const slotsNames: StorybookSlots = [
   // :slotsList [!] System label / Системная метка
-  { name: 'body', description: `Body slot for content/ Слот тела для содержимого`, properties: [{ name: 'props', type: '(MotionTransformControlItem) | undefined' }] },
-  { name: 'head', description: `Head slot for controls/ Слот шапки для элементов управления`, properties: [{ name: 'props', type: '(MotionTransformControlItem) | undefined' }] }
+  { name: 'body', description: `Body slot for content / Слот тела для содержимого`, properties: [{ name: 'props', type: '(MotionTransformControlItem) | undefined' }] },
+  { name: 'head', description: `Head slot for controls / Слот шапки для элементов управления`, properties: [{ name: 'props', type: '(MotionTransformControlItem) | undefined' }] }
   // :slotsList [!] System label / Системная метка
 ]
 
 const eventsNames: StorybookSlots = [
   // :eventsList [!] System label / Системная метка
-  { name: 'transform', description: `Event triggered on transformation completion/ Событие, вызываемое при завершении трансформации`, properties: [{ name: 'event', type: 'Event | undefined' }, { name: 'options', type: 'MotionTransformEmitOptions' }] },
-  { name: 'transformLite', description: `Lightweight transformation event/ Облегченное событие трансформации`, properties: [{ name: 'options', type: 'MotionTransformEmitOptions' }] },
+  { name: 'transform', description: `Event triggered on transformation completion / Событие, вызываемое при завершении трансформации`, properties: [{ name: 'event', type: 'Event | undefined' }, { name: 'options', type: 'MotionTransformEmitOptions' }] },
+  { name: 'transformLite', description: `Lightweight transformation event / Облегченное событие трансформации`, properties: [{ name: 'options', type: 'MotionTransformEmitOptions' }] },
   { name: 'update:modelOpen', description: `Update model open event/ Событие обновления открытия модели`, properties: [{ name: 'value', type: 'boolean' }] },
   { name: 'update:open', description: `Update open event/ Событие обновления открытия`, properties: [{ name: 'value', type: 'boolean' }] }
   // :eventsList [!] System label / Системная метка

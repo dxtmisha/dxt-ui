@@ -1,43 +1,33 @@
 import { Source } from '@storybook/addon-docs/blocks';
 
-A specialized container component designed to organize and structure the main content area of a page. It provides a cohesive layout foundation for various UI blocks and sections.
+`PageArea` chooses the next structural component from the nearest layout area. It renders `Page` inside `container`, `Section` inside `page`, `Block` inside `section`, and `Group` inside `block`. It also renders `Group` when the parent area is absent or unrecognized.
 
-PageArea acts as an orchestrator for the page's primary information, ensuring consistent spacing, alignment, and semantic grouping of nested components. It automatically determines the appropriate component to render (Page, Section, Block, or Group) based on the current nesting level or area context.
+The selected component receives the layout props, root attributes, classes, styles, listeners, and slots. The `area` prop sets the context provided to descendants. The parent context determines which component renders the current instance.
 
-**Key Features:**
+**Key features**
 
-- Automatic component switching (Page -> Section -> Block -> Group) based on context
-- Semantic page structure organization
-- Integration with layout areas and context
-- Consistent margins and internal spacing
-- Support for nested UI blocks and groups
-- Flexible slot-based content management
+- **Reactive delegation** updates the rendered structural component when the parent area changes.
+- **Content slots** include `headline`, `label`, `caption`, `trailing`, `description`, and `default`.
+- **Semantic markup** can be adjusted with `tag` and `tagHeader`. Use `labelId` and `descriptionId` to link the rendered region to its visible label and description.
 
-**Typical Use Cases:**
+**Common use cases**
 
-- Main content wrapper for application pages
-- Dashboard layout orchestration
-- Detailed data view containers
-- Section grouping within large pages
-- Foundational structural unit for custom page layouts
+- Render sections returned by a page builder at several layout depths.
+- Reuse the same content template for a section, block, or group.
 
 <Source
     code={`
-<script setup>
-// PageArea example
-</script>
-
-<template>
-  <PageArea>
-    <!-- Your page content here -->
-    <Block headline="Welcome">
-      This content is organized within a PageArea.
-    </Block>
+<Container>
+  <PageArea label="Workspace">
+    <PageArea label="Recent activity">
+      <PageArea label="Today">
+        <p>Your changes appear here.</p>
+      </PageArea>
+    </PageArea>
   </PageArea>
-</template>
-  `}
+</Container>
+    `}
     language="html"
 />
 
-> PageArea is essential for maintaining a structured and consistent layout across different application views.
-
+> Use `PageArea` for content that follows its parent layout. Use an explicit structural component when the content requires a fixed semantic level.

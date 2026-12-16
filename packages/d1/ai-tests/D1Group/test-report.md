@@ -4,10 +4,10 @@
 
 - **Компонент:** `D1Group` (`@dxtmisha/d1`)
 - **Исходный код:** [`D1Group`](../../src/components/Ui/Group), [`Group`](../../../constructor/src/constructors/Group), [`Block`](../../../constructor/src/constructors/Block), [`DemoGroupPage.vue`](../../../demo/src/pages/components/DemoGroupPage.vue)
-- **Целевой URL:** `http://localhost:3000/component-group`
+- **Целевой URL:** `http://127.0.0.1:3002/component-group`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T09:23:39Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-16T03:07:19Z`
+- **Окружение:** `Headless Chrome (CDP/Puppeteer, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568), Firefox Headless (Gecko), Mobile Safari (iOS Simulator — iPhone 18 Pro)`
 - **Покрытие тест-кейсов:** `14 / 14` (`100%`)
 - **Итог:** **14 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 14 тест-кейсов пройдены успешно: теги по умолчанию (`DIV` и `H4`), все 6 слотов, полиморфное переключение `tag`/`tagHeader`, состояния иконки и `headerAttrs`, каскадный контекст `area` (`#header` / `#group` / `#compact`), `bodyOnlyHasBody: false`, нулевые/числовые значения, узкий контейнер (`258 === 258`), все 4 вьюпорта (`overflowX: false`), ARIA (`role="region"`, `aria-labelledby`, `aria-describedby`), SSR (`HTTP 200`) и `0` ошибок консоли/Vue/сети.
 
@@ -19,7 +19,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Полная анатомия группы (`headline`, `header`, `description`, `default`) и иерархия по умолчанию (`div` и `h4`) | ✅ | В `[data-testid="demo-group-full"]` подтверждены корневой тег `DIV` и заголовок `"Two-Factor Authentication"`, все зоны выровнены без наложений. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Полная анатомия группы (`headline`, `header`, `description`, `default`) и иерархия по умолчанию (`div` и `h4`) | ✅ | В `[data-testid="demo-group-full"]` подтверждены корневой тег `DIV` и заголовок `"Two-Factor Authentication"`, все зоны выровнены без наложений в Chrome, Firefox и Mobile Safari. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) ![TC-VIS-001-safari](./screenshots/TC-VIS-001-safari.png) |
 | `TC-VIS-002` | Рендеринг слотовой группы без пропсов (`#headline`, `#label`, `#caption`, `#trailing`, `#description`, `#default`) | ✅ | Все 6 слотов отображаются корректно, кнопка `Edit` в `#trailing` реагирует на клик без ошибок. | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
 | `TC-VIS-003` | Составная интеграция с `D1Badge`, `D1Bleed` и `D1Alert` | ✅ | Вложенные компоненты в `#trailing` и основном слоте отображаются согласованно без перекрытий. | ![TC-VIS-003](./screenshots/TC-VIS-003.png) |
 
@@ -38,14 +38,14 @@
 | :--- | :--- | :---: | :--- | :--- |
 | `TC-BND-001` | Отсутствие `.d1-group__body` при пустой/пробельной шапке и пустом `<D1Group/>` | ✅ | Подтверждены `bodyOnlyHasBody: false` и `wsHasBody: false`, пустой `<D1Group/>` не создаёт ошибок. | ![TC-BND-001](./screenshots/TC-BND-001.png) |
 | `TC-BND-002` | Поддержка числового `0`, отрицательных/дробных чисел и одиночных символов | ✅ | Нулевой блок отрендерил `"0000Numeric zero rendered across headline, label, caption, and description."`, все числовые/однобуквенные кейсы отображаются без потерь. | — |
-| `TC-BND-003` | Длинные неразрывные строки, Unicode, экранирование XSS и узкий контейнер `.demo-group-page__narrow` (`260px`) | ✅ | XSS экранирован (`badImgs: 0`, `hasEscapedPayloadText: true`), узкий контейнер `.demo-group-page__narrow` не переполняется (`scrollWidth: 258 === clientWidth: 258`, `overflowsBox: false`). | ![TC-BND-003](./screenshots/TC-BND-003.png) |
+| `TC-BND-003` | Длинные неразрывные строки, Unicode, экранирование XSS и узкий контейнер `.demo-group-page__narrow` (`260px`) | ✅ | XSS экранирован (`badImgs: 0`), узкий контейнер `.demo-group-page__narrow` не переполняется (`scrollWidth: 226 === clientWidth: 226`, `overflowsBox: false`). | ![TC-BND-003](./screenshots/TC-BND-003.png) |
 
 ### 2.4 Адаптивность и вьюпорты (`RSP`)
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-RSP-001` | Планшетный вьюпорт (`768×1024`) без переполнения | ✅ | `1440/1440` и `768/768`, `overflowX: false`. | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
-| `TC-RSP-002` | Мобильный экран (`375×812` и `320×568`) без горизонтального переполнения | ✅ | `375/375` и `320/320`, `overflowX: false`. | ![TC-RSP-002](./screenshots/TC-RSP-002.png) |
+| `TC-RSP-001` | Планшетный вьюпорт (`768×1024`) без переполнения | ✅ | `1440` (`scrollWidth: 1425`) и `768` (`scrollWidth: 753`), `overflowX: false` в Chrome и Firefox. | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
+| `TC-RSP-002` | Мобильный экран (`375×812` и `320×568`) без горизонтального переполнения | ✅ | `375` (`scrollWidth: 360`) и `320` (`scrollWidth: 305`), `overflowX: false` в Chrome и Firefox. | ![TC-RSP-002](./screenshots/TC-RSP-002.png) |
 
 ### 2.5 Доступность (`A11Y`)
 

@@ -31,7 +31,13 @@ const createSsrStub = (kind: string) => defineComponent({
 })
 
 describe('PageArea SSR', () => {
-  it('should render corresponding area component in Node SSR without errors', async () => {
+  it.each([
+    ['container', 'page'],
+    ['page', 'section'],
+    ['section', 'block'],
+    ['block', 'group'],
+    [undefined, 'group']
+  ])('should render the %s area as %s in Node SSR', async (area, component) => {
     const Child = defineComponent({
       setup() {
         const classes = computed<ConstrClasses>(() => ({ main: { 'd1-pageArea': true } }))
@@ -54,13 +60,13 @@ describe('PageArea SSR', () => {
 
     const App = defineComponent({
       setup() {
-        setAreaValue(ref('page'))
+        setAreaValue(ref(area))
         return () => h(Child, null, { default: () => h('span', 'SSR content') })
       }
     })
 
     const html = await renderToString(createSSRApp(App))
-    expect(html).toContain('data-ssr-kind="section"')
+    expect(html).toContain(`data-ssr-kind="${component}"`)
     expect(html).toContain('SSR Section')
     expect(html).toContain('SSR content')
   })

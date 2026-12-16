@@ -233,4 +233,27 @@ describe('MotionTransform (Unit)', () => {
 
     scope.stop()
   })
+
+  it('should reuse element.classes in slotData and update bindsHead aria-expanded reactively', () => {
+    const scope = effectScope()
+    const element = ref(document.createElement('div'))
+    const naming = new DesignName('test-motion')
+
+    const transform = scope.run(() => new InspectableMotionTransform(
+      { clickOpen: true },
+      element,
+      naming
+    ))!
+
+    expect(transform.slotData.classes).toBe(transform.i('element').classes)
+    expect(transform.bindsHead['aria-expanded']).toBe('false')
+    expect(transform.bindsBody['aria-labelledby']).toBeUndefined()
+    expect(transform.bindsBody['aria-describedby']).toBeUndefined()
+
+    transform.i('state').open.value = true
+    expect(transform.bindsHead['aria-expanded']).toBe('true')
+    expect(transform.slotData.isOpen).toBe(true)
+
+    scope.stop()
+  })
 })

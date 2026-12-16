@@ -71,96 +71,6 @@ export class ListItemDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns expose object / объект экспонирования
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      ...this.item.i('event').expose
-    } as EXPOSE
-  }
-
-  /**
-   * Improvement of the obtained list of classes.
-   *
-   * Доработка полученного списка классов.
-   * @returns list of classes / список классов
-   */
-  protected initClasses(): Partial<CLASSES> {
-    return {
-      main: this.item.classes,
-      ...{
-        // :classes [!] System label / Системная метка
-        body: this.naming.getSubClass('body'),
-        context: this.naming.getSubClass('context'),
-        label: this.naming.getSubClass('label'),
-        highlight: this.naming.getSubClass('highlight'),
-        prefix: this.naming.getSubClass('prefix'),
-        caption: this.naming.getSubClass('caption'),
-        description: this.naming.getSubClass('description'),
-        icon: this.naming.getSubClass('icon'),
-        trailing: this.naming.getSubClass('trailing'),
-        control: this.naming.getSubClass('control'),
-        badge: this.naming.getSubClass('badge')
-        // :classes [!] System label / Системная метка
-      }
-    } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns list of styles / список стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return this.item.styles
-  }
-
-  /**
-   * A method for rendering.
-   *
-   * Метод для рендеринга.
-   * @returns rendered VNode or undefined / отрендеренный VNode или undefined
-   */
-  protected initRender(): VNode | undefined {
-    if (!this.item.isRender()) {
-      return undefined
-    }
-
-    const children: VNode[] = []
-
-    if (this.item.callInstance('lazy', item => item.is(), true)) {
-      this.initSlot('leading', children)
-      children.push(...this.renderBody())
-      children.push(...this.renderTrailing())
-
-      children.push(
-        ...this.item.callInstance('icon', item => item.render(), []),
-        ...this.item.callInstance('progress', item => item.render(), []),
-        ...this.renderControl(),
-        ...this.item.callInstance('ripple', item => item.render(), [])
-      )
-    }
-
-    return h(
-      this.item.tag,
-      mergeProps(
-        this.getAttrs(),
-        this.item.binds,
-        {
-          ref: this.element,
-          class: this.classes?.value.main,
-          style: this.styles?.value
-        }
-      ),
-      children
-    )
-  }
-
-  /**
    * Method for rendering the main part of the component.
    *
    * Метод для рендеринга основной части компонента.
@@ -205,29 +115,6 @@ export class ListItemDesign<
         ]
       )
     ]
-  }
-
-  /**
-   * Method for rendering the trailing slot container.
-   *
-   * Метод для рендеринга контейнера замыкающего слота.
-   * @returns array of virtual nodes / массив виртуальных узлов
-   */
-  readonly renderTrailing = (): VNode[] => {
-    if (
-      this.slots
-      && 'trailing' in this.slots
-    ) {
-      return [
-        h(
-          'div',
-          this.getKeyClass('trailing'),
-          this.initSlot('trailing')
-        )
-      ]
-    }
-
-    return []
   }
 
   /**
@@ -286,5 +173,118 @@ export class ListItemDesign<
     }
 
     return []
+  }
+
+  /**
+   * Method for rendering the trailing slot container.
+   *
+   * Метод для рендеринга контейнера замыкающего слота.
+   * @returns array of virtual nodes / массив виртуальных узлов
+   */
+  readonly renderTrailing = (): VNode[] => {
+    if (
+      this.slots
+      && 'trailing' in this.slots
+    ) {
+      return [
+        h(
+          'div',
+          this.getKeyClass('trailing'),
+          this.initSlot('trailing')
+        )
+      ]
+    }
+
+    return []
+  }
+
+  /**
+   * Improvement of the obtained list of classes.
+   *
+   * Доработка полученного списка классов.
+   * @returns list of classes / список классов
+   */
+  protected initClasses(): Partial<CLASSES> {
+    return {
+      main: this.item.classes,
+      ...{
+        // :classes [!] System label / Системная метка
+        body: this.naming.getSubClass('body'),
+        context: this.naming.getSubClass('context'),
+        label: this.naming.getSubClass('label'),
+        highlight: this.naming.getSubClass('highlight'),
+        prefix: this.naming.getSubClass('prefix'),
+        caption: this.naming.getSubClass('caption'),
+        description: this.naming.getSubClass('description'),
+        icon: this.naming.getSubClass('icon'),
+        trailing: this.naming.getSubClass('trailing'),
+        control: this.naming.getSubClass('control'),
+        badge: this.naming.getSubClass('badge')
+        // :classes [!] System label / Системная метка
+      }
+    } as Partial<CLASSES>
+  }
+
+  /**
+   * Initialization of all the necessary properties for work.
+   *
+   * Инициализация всех необходимых свойств для работы.
+   * @returns expose object / объект экспонирования
+   */
+  protected initExpose(): EXPOSE {
+    return {
+      ...this.item.i('event').expose
+    } as EXPOSE
+  }
+
+  /**
+   * A method for rendering.
+   *
+   * Метод для рендеринга.
+   * @returns rendered VNode or undefined / отрендеренный VNode или undefined
+   */
+  protected initRender(): VNode | undefined {
+    if (!this.item.isRender()) {
+      return undefined
+    }
+
+    const children: VNode[] = []
+
+    if (this.item.callInstance('lazy', item => item.is(), true)) {
+      this.initSlot('leading', children)
+      children.push(...this.renderBody())
+      children.push(...this.renderTrailing())
+
+      children.push(
+        ...this.item.callInstance('icon', item => item.render(), []),
+        ...this.item.callInstance('progress', item => item.render(), []),
+        ...this.renderControl(),
+        ...this.item.callInstance('ripple', item => item.render(), [])
+      )
+    }
+
+    return h(
+      this.item.tag,
+      mergeProps(
+        this.getAttrs(),
+        this.item.binds,
+        {
+          ref: this.element,
+          class: this.classes?.value.main,
+          style: this.styles?.value
+        }
+      ),
+      children
+    )
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns list of styles / список стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return this.item.styles
   }
 }

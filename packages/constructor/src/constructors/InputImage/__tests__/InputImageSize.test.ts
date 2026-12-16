@@ -223,16 +223,22 @@ describe('InputImageSize', () => {
       expect(size.getFileSize()).toBeUndefined()
     })
 
-    it('prefers the File object size over the data URL payload', async () => {
+    it('prefers the File object size over the data URL payload and resets fileSize when src is cleared', async () => {
       mockCreateImage(1024, 768)
       const file = new File(['1234567890'], 'image.png', { type: 'image/png' })
-      const { files } = createFiles(`data:image/png;base64,${btoa('abc')}`, file)
+      const { files, state } = createFiles(`data:image/png;base64,${btoa('abc')}`, file)
       const size = createSize({}, files)
 
       await flush()
 
       expect(size.get()).toBe(1024)
       expect(size.getFileSize()).toBe(10)
+
+      state.src = undefined
+      await flush()
+
+      expect(size.get()).toBeUndefined()
+      expect(size.getFileSize()).toBeUndefined()
     })
 
     it('supports direct update() calls with readonly tuple and without arguments', async () => {

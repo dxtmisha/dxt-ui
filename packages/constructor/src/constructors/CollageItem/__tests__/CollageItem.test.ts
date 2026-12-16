@@ -368,4 +368,18 @@ describe('CollageItem (integration)', () => {
     expect(container.querySelector('[data-stub="collageBar"]')).toBeNull()
     expect(root().classList.contains('d1-collageItem--collageBarPosition--top')).toBe(false)
   })
+
+  it('should suppress check icon when iconCheck is null and restore default when undefined', async () => {
+    const { container, props } = await mountCollageItem({
+      iconCheck: null,
+      selected: true
+    })
+
+    expect(container.querySelector('[data-stub="icon"]')).toBeNull()
+
+    props.iconCheck = undefined
+    await nextTick()
+
+    expect(container.querySelector('[data-stub="icon"]')?.getAttribute('data-icon')).toBe('check_circle')
+  })
 })

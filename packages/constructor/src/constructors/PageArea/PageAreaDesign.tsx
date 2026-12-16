@@ -76,6 +76,7 @@ export class PageAreaDesign<
    * Initialization of all the necessary properties for work
    *
    * Инициализация всех необходимых свойств для работы.
+   * @returns additional exposed properties / дополнительные открытые свойства
    */
   protected initExpose(): EXPOSE {
     return {} as EXPOSE
@@ -85,6 +86,7 @@ export class PageAreaDesign<
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
+   * @returns class configuration / конфигурация классов
    */
   protected initClasses(): Partial<CLASSES> {
     return {
@@ -100,6 +102,7 @@ export class PageAreaDesign<
    * Refinement of the received list of styles.
    *
    * Доработка полученного списка стилей.
+   * @returns style configuration / конфигурация стилей
    */
   protected initStyles(): ConstrStyles {
     return {}
@@ -114,7 +117,10 @@ export class PageAreaDesign<
   protected initRender(): VNode | undefined {
     return this.components?.renderOne(
       this.item.componentName,
-      mergeProps(this.getAttrs(), this.props),
+      mergeProps(this.getAttrs(), this.props, {
+        class: this.classes?.value.main,
+        style: this.styles?.value
+      }),
       this.slots as RawSlots
     )
   }

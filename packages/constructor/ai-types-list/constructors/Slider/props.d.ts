@@ -1,47 +1,39 @@
-// md5:b3d72fe4826bedf4b3bf609a45881795 true
-import type { ListRecord, NumberOrString } from '@dxtmisha/functional';
-
+// md5:500b0055db1f9fe314432fbcae9bf649 true
+import type { ConstrBind, ListRecord, NumberOrString } from '@dxtmisha/functional';
 type SliderPropsToken = {
     selected?: boolean;
     disabled?: boolean;
     vertical?: boolean;
 };
-
-/** Base properties for the Slider component. @keywords slider, props, input, range */
-export type SliderPropsBasic = ModelProps<number | string | [
-    number | string,
-    number | string
-]> & FieldStepProps & EnabledProps & SkeletonPropsInclude & {
-    /** Input field name. */
+/** Base properties for the Slider component. @keywords slider, props, range, marks */
+export type SliderPropsBasic = ModelProps<number | string | [number | string, number | string]> & FieldStepProps & EnabledProps & SkeletonPropsInclude & {
+    /** Input field name */
     name?: string;
-    /** Current slider value or range tuple. */
+    /** Current value or range */
     value?: SliderValueProp;
-    /** List of marks or tick values. */
+    /** List of marks or tick values */
     marks?: ListRecord<SliderMarkItem> | number[];
-    /** Magnetize thumb position to nearest mark. */
+    /** Snap thumb position to the nearest mark */
     magnet?: boolean;
-    /** Property key for text label. */
+    /** Property key for the mark label */
     keyLabel?: string;
-    /** Property key for value. */
+    /** Property key for the mark value */
     keyValue?: string;
-    /** Required state indicator. */
+    /** Whether the field is required */
     required?: boolean;
-    /** Range selection mode with two thumbs. */
+    /** Range selection mode with two thumbs */
     multiple?: boolean;
-    /** Minimum required distance between thumbs in range mode. */
+    /** Minimum distance between thumbs in range mode */
     minimumDistance?: NumberOrString;
-    /** Vertical layout orientation. */
+    /** Vertical orientation */
     vertical?: boolean;
-    /** Show thumb value label element. */
+    /** Display thumb value label */
     showThumbLabel?: boolean;
-    /** Additional attributes for the input element. */
-    inputAttrs?: Partial<HTMLInputElement>;
+    /** Additional attributes for the input element */
+    inputAttrs?: ConstrBind<Partial<HTMLInputElement>>;
 };
-
-/** Combined incoming properties for the Slider component. @keywords slider, props */
 export type SliderProps = SliderPropsBasic & SliderPropsToken;
-
-/** Default property values for the Slider component. @keywords slider, defaults, configuration */
+/** Default property values for Slider. @keywords slider, defaults */
 export declare const defaultsSlider: {
     keyLabel: string;
     keyValue: string;

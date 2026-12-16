@@ -4,6 +4,7 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
     "types": [
       "vite/client",
+      "@dxtmisha/constructor",
       "@dxtmisha/d1/types.d.ts"
     ]
   },

@@ -4,10 +4,10 @@
 
 - **Компонент:** `D1ListItem` (`@dxtmisha/d1`)
 - **Исходный код:** [`D1ListItem`](../../src/components/Ui/ListItem) ([`ListItem`](../../../constructor/src/constructors/ListItem), [`DemoListItemPage.vue`](../../../demo/src/pages/components/DemoListItemPage.vue))
-- **Демо / Целевой URL:** `http://localhost:3000/component-list-item`
+- **Демо / Целевой URL:** `http://127.0.0.1:3002/component-list-item`
 - **Материалы:** `None`
-- **Дата тестирования (UTC):** `2026-11-25T08:22:37Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
+- **Дата тестирования (UTC):** `2026-12-16T04:51:57Z`
+- **Окружение:** `Headless Chrome 159 (CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568), Headless Firefox (Puppeteer), Mobile Safari (iOS Simulator iPhone 18 Pro)`
 - **Покрытие тест-кейсов:** 12 / 12 (`100%`)
 - **Итог:** **12 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — `D1ListItem` стабильно проходит SSR (`200`), корректно рендерит текстовые слои (включая `0` и все 8 слотов), состояния, 24 палитры, `highlight`/`filterMode`, ленивый рендеринг и жизненный цикл `v-if`, узкий контейнер `240px` и все разрешения `320px`–`1440px` (`overflowX: false`) при нуле ошибок и предупреждений.
 
@@ -19,7 +19,7 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Базовый рендеринг, текстовые слои, иконки и бейджи | ✅ | Текстовые слои (`.d1-listItem__body`, `__context`, `__prefix`, `__label`, `__caption`, `__suffix`, `__description`), ведущие/замыкающие иконки (`iconAlign`, `iconTop`, `iconTurn`, `iconDir`) и бейджи (`badgeDot`, `badgeAttrs`) отображаются без перекрытий. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Базовый рендеринг, текстовые слои, иконки и бейджи | ✅ | Отрендерено `128` компонентов (`zeroSizedCount: 0`, `hasAriaRole: true`) в Chrome, `128` в Firefox и корректный мобильный WebKit-рендер в iOS Safari; текстовые слои, ведущие/замыкающие иконки и бейджи отображаются без перекрытий. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) ![TC-VIS-001-safari](./screenshots/TC-VIS-001-safari.png) |
 | `TC-VIS-002` | Состояния, скелетон, размеры, все 24 палитры и кастомный `fill` | ✅ | Применяются модификаторы состояний (`--focus`, `--open`, `--selected`, `--selectedChild`, `--readonly`, `--disabled`), `.d1-listItem__loading`, `.d1-skeleton__textVariant`, размеры `sm`/`md`/`lg`, `dense + divider`, все 24 палитры (`red`–`white`) и `--d1-listItem-sys-fill`. | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
 | `TC-VIS-003` | Стили выбора (`none`, `checkbox`, `radio`, `checkmark`) и все позиции контрола (`controlPosition`) | ✅ | Элементы выбора внутри `.d1-listItem__control` (`none`, `checkbox`, `radio`, `checkmark`) рендерятся корректно и меняют порядок (`order`) в соответствии с `controlPosition` (`start`, `end`, `autoSm`–`auto2xl`). | ![TC-VIS-003](./screenshots/TC-VIS-003.png) |
 
@@ -43,7 +43,7 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-RSP-001` | Адаптация `D1ListItem` на десктопе, планшете и мобильных устройствах | ✅ | На всех 4 разрешениях горизонтальное переполнение отсутствует (`overflowX: false`, `offenders: []`): `1440` (`scrollWidth: 1440`), `768` (`scrollWidth: 768`), `375` (`scrollWidth: 375`), `320` (`scrollWidth: 320`); контрол `autoMd` корректно меняет порядок на брейкпоинте `768px`. | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
+| `TC-RSP-001` | Адаптация `D1ListItem` на десктопе, планшете и мобильных устройствах + Mobile Safari | ✅ | На всех 4 разрешениях горизонтальное переполнение отсутствует (`1425<=1440`, `753<=768`, `360<=375`, `305<=320`); в Mobile Safari (iPhone 18 Pro) композиция строк и состояний рендерится без обрезки и сдвига. | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
 
 ### 2.5 Доступность (`A11Y`)
 
@@ -64,3 +64,4 @@
 1. **Устойчивость к переполнению в узких и мобильных контейнерах:** В `.demo-list-item-page__narrow` (`scrollWidth: 240`, `clientWidth: 240`, `overflowsBox: false`) и на всех четырёх viewport (`1440`, `768`, `375`, `320`, `overflowX: false`, `offenders: []`) многострочный текст, неразрывная строка `"AAA..."` и бейдж `99+` переносятся и удерживаются внутри контейнера без горизонтального сдвига.
 2. **Ленивый рендеринг и чистота жизненного цикла `v-if`:** `D1ListItem` корректно откладывает рендер внеэкранных строк в режиме `lazy` и чисто проходит цикл размонтирования и повторного монтирования (`beforeLen: 52 -> unmountedLen: 51 -> remountedLen: 131`) без утечек наблюдателей и предупреждений Vue.
 3. **Безопасность рендеринга и чистота SSR/рантайма:** SSR возвращает `200`, XSS-строка `"<img src=x onerror=alert(1)>"` отображается строго как экранированный текст (`badImgs: 0`, `hasEscapedPayloadText: true`, `dialogs: []`), при этом во всех сценариях `consoleErrors`, `vueWarnings`, `pageErrors` и `networkErrors` равны `0`.
+4. **Повторная кроссбраузерная верификация (2026-12-16):** подтверждена полная работоспособность после приведения порядка членов классов `ListItemDesign.tsx`, `ListItemLazy.ts` и `ListItemLazyHeight.ts` в Headless Chrome (`128` элементов, `zeroSizedCount: 0`, `narrowRect: 240===240`, `expose` + `v-if` `128 -> 127 -> 128`, нулевой overflow на `1440/768/375/320`), Headless Firefox (`128` элементов, `0` ошибок) и Mobile Safari (iOS Simulator `iPhone 18 Pro`).

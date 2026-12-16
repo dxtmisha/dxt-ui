@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1Icon`](../../src/components/Ui/Icon) ([`Icon`](../../../constructor/src/constructors/Icon), [`DemoIconPage.vue`](../../../demo/src/pages/components/DemoIconPage.vue))
 - **Демо / целевой URL:** `http://127.0.0.1:3000/component-icon`
 - **Материалы:** `Нет`
-- **Дата тестирования (UTC)** — `2026-12-15T12:47:52Z`
+- **Дата тестирования (UTC)** — `2026-12-16T02:38:51Z`
 - **Окружение** — Chrome 159 через CDP (16 сценариев), Firefox 161 через Puppeteer (10 сценариев), Mobile Safari на iPhone 18 Pro Simulator (iOS 27.2).
 - **Покрытие тест-кейсов:** 16 / 16 (`100%`)
 - **Итог** — 16 из 16 сценариев пройдены. Проверены SSR, декодирование источников, анимации, адаптивность и клавиатурная навигация.

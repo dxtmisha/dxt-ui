@@ -93,5 +93,90 @@ describe('MotionTransformElement', () => {
     vi.stubGlobal('CSS', undefined)
 
     expect(item.idSelector).toBe('#server-id')
+    expect(item.isWindow()).toBe(false)
+  })
+
+  it('should resolve elementHead, elementBody, context element, and context rect', () => {
+    const main = document.createElement('div')
+    const head = document.createElement('div')
+    const body = document.createElement('div')
+    const context = document.createElement('div')
+    const naming = new DesignName('d1.motionTransform')
+
+    head.className = naming.getSubClass('head')
+    body.className = naming.getSubClass('body')
+    main.append(head, body)
+
+    const rectMock = { top: 10, left: 20, width: 300, height: 50 } as DOMRect
+    vi.spyOn(context, 'getBoundingClientRect').mockReturnValue(rectMock)
+
+    const item = new MotionTransformElement(
+      { section: true, animationShow: false },
+      ref(main),
+      naming,
+      ref(context)
+    )
+
+    expect(item.elementHead).toBe(head)
+    expect(item.elementBody).toBe(body)
+    expect(item.getElementContext()).toBe(context)
+    expect(item.rect).toBe(rectMock)
+    expect(item.isSection()).toBe(true)
+    expect(item.isAnimation()).toBe(false)
+  })
+
+  it('should evaluate click, global click, ignoreSelector, and window mode checks accurately', () => {
+    const main = document.createElement('div')
+    const naming = new DesignName('d1.motionTransform')
+    const item = new MotionTransformElement(
+      { ignoreSelector: '.ignored-zone' },
+      ref(main),
+      naming
+    )
+
+    const normalTarget = document.createElement('button')
+    const noneWrapper = document.createElement('div')
+    noneWrapper.className = item.classes.none
+    const noneChild = document.createElement('span')
+    const clickOverride = document.createElement('button')
+    clickOverride.className = item.classes.click
+    noneWrapper.append(noneChild, clickOverride)
+
+    const globalNone = document.createElement('div')
+    globalNone.className = item.classes.noneGlobal
+    const globalChild = document.createElement('span')
+    globalNone.appendChild(globalChild)
+
+    const ignoredZone = document.createElement('div')
+    ignoredZone.className = 'ignored-zone'
+    const ignoredChild = document.createElement('span')
+    ignoredZone.appendChild(ignoredChild)
+
+    expect(item.isClick(normalTarget)).toBe(true)
+    expect(item.isClick(noneChild)).toBe(false)
+    expect(item.isClick(clickOverride)).toBe(true)
+
+    expect(item.isClickGlobal(normalTarget)).toBe(true)
+    expect(item.isClickGlobal(globalChild)).toBe(false)
+
+    expect(item.isIgnore(ignoredChild)).toBe(false)
+    expect(item.isIgnore(normalTarget)).toBe(true)
+
+    // Window mode with trimmed custom property value
+    const originalGetComputedStyle = window.getComputedStyle.bind(window)
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((target) => {
+      const style = originalGetComputedStyle(target)
+      return {
+        ...style,
+        getPropertyValue: (property: string) => (
+          property === '--sys-type-body'
+            ? ' "--WINDOW--" '
+            : style.getPropertyValue(property)
+        )
+      } as CSSStyleDeclaration
+    })
+    expect(item.isWindow()).toBe(true)
+
+    expect(MotionTransformElement.getClassesListByDesign('d1')).toEqual(item.classes)
   })
 })

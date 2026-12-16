@@ -118,4 +118,30 @@ describe('MotionTransformInclude', () => {
     expect(emits).toHaveBeenCalledWith('transform', mockEvent, mockOptions)
     expect(emits).toHaveBeenCalledWith('transformLite', mockOptions)
   })
+
+  it('should forward explicit falsy open: false via getAttrs during render and override motionTransformAttrs.open', () => {
+    const renderMock = vi.fn().mockReturnValue([])
+    const componentsMock = {
+      render: renderMock
+    }
+
+    const include = new MotionTransformInclude(
+      {
+        open: false,
+        motionTransformAttrs: {
+          open: true,
+          clickOpen: true
+        }
+      },
+      new DesignName('base.class'),
+      componentsMock as never
+    )
+
+    include.render()
+
+    expect(renderMock).toHaveBeenCalledTimes(1)
+    const passedAttrs = renderMock.mock.calls[0]?.[1] as Record<string, unknown>
+    expect(passedAttrs.open).toBe(false)
+    expect(passedAttrs.clickOpen).toBe(true)
+  })
 })

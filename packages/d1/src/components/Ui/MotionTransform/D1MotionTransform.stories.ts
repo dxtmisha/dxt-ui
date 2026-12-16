@@ -620,7 +620,7 @@ export const MotionTransformTestExposeAndEvents: Story = {
             <button class="wiki-storybook-button test-btn-set-false" @click="motionTransformElement?.setOpen(false)">setOpenFalse</button>
             <button class="wiki-storybook-button test-btn-toggle" @click="motionTransformElement?.toggle()">toggle</button>
           </div>
-          <div class="test-events-output">{{ lastEventType }}|{{ lastEventOpen }}</div>
+          <div class="test-events-output">{{ lastEventType }}|{{ lastEventOpen }}|{{ motionTransformElement?.getOpen() }}|{{ motionTransformElement?.isShow() }}</div>
 
           <D1MotionTransform
             ref="motionTransformElement"
@@ -641,11 +641,13 @@ export const MotionTransformTestExposeAndEvents: Story = {
     await userEvent.click(canvasElement.querySelector<HTMLButtonElement>('.test-btn-to-open')!)
     await waitFor(async () => {
       await expect(root).toHaveAttribute('data-open', 'open')
+      await expect(output).toHaveTextContent('|true|true')
     })
 
     await userEvent.click(canvasElement.querySelector<HTMLButtonElement>('.test-btn-to-close')!)
     await waitFor(async () => {
       await expect(root).toHaveAttribute('data-open', 'none')
+      await expect(output).toHaveTextContent('|false|false')
     })
 
     await userEvent.click(canvasElement.querySelector<HTMLButtonElement>('.test-btn-set-true')!)
@@ -711,6 +713,61 @@ export const MotionTransformTestKeyboard: Story = {
     await waitFor(async () => {
       await expect(root).toHaveAttribute('data-open', 'none')
       await expect(head).toHaveAttribute('aria-expanded', 'false')
+    })
+
+    head!.focus()
+    await userEvent.keyboard(' ')
+    await waitFor(async () => {
+      await expect(root).toHaveAttribute('data-open', 'open')
+      await expect(head).toHaveAttribute('aria-expanded', 'true')
+    })
+
+    await userEvent.keyboard('{Escape}')
+    await waitFor(async () => {
+      await expect(root).toHaveAttribute('data-open', 'none')
+    })
+  }
+}
+export const MotionTransformTestModelOpen: Story = {
+  name: 'Тест: Привязка v-model:model-open',
+  render: () => ({
+    components: { D1MotionTransform },
+    setup() {
+      const modelOpen: Ref<boolean> = ref(false)
+
+      return {
+        modelOpen
+      }
+    },
+    template: `
+        
+        <div class="wiki-storybook-flex-column">
+          <div class="wiki-storybook-flex">
+            <button class="wiki-storybook-button test-btn-model-open" @click="modelOpen = !modelOpen">Toggle ({{ modelOpen }})</button>
+          </div>
+          <D1MotionTransform v-model:model-open="modelOpen">
+            <template #head><div class="wiki-storybook-item--padding">v-model:model-open target</div></template>
+            <template #body><div class="wiki-storybook-item--padding">Controlled by modelOpen</div></template>
+          </D1MotionTransform>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const toggleButton = canvasElement.querySelector<HTMLButtonElement>('.test-btn-model-open')
+    const root = canvasElement.querySelector<HTMLElement>('.d1-motionTransform')
+
+    await expect(root).toHaveAttribute('data-open', 'none')
+    await userEvent.click(toggleButton!)
+    await waitFor(async () => {
+      await expect(root).toHaveAttribute('data-open', 'open')
+      await expect(toggleButton).toHaveTextContent('Toggle (true)')
+    })
+
+    await userEvent.click(toggleButton!)
+    await waitFor(async () => {
+      await expect(root).toHaveAttribute('data-open', 'none')
+      await expect(toggleButton).toHaveTextContent('Toggle (false)')
     })
   }
 }

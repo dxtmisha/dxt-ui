@@ -1,42 +1,32 @@
-// md5:a7f3fefd873dd708dee1ca94b2c80266 true
+// md5:a097037eddfe161e3a6c8ba48834516f true
 import type { ConstrClass } from '@dxtmisha/functional';
-
 export type MotionTransformComponents = {};
-
 export type MotionTransformEmits = ModelEmitsOpen & {
-    /** Transformation completion event. @keywords transform, complete */
-    transform: [
-        event: Event | undefined,
-        options: MotionTransformEmitOptions
-    ];
-    /** Lightweight transformation event. @keywords transform, lite */
-    transformLite: [
-        options: MotionTransformEmitOptions
-    ];
+    /** Emitted when transformation completes @keywords transform, complete */
+    transform: [event: Event | undefined, options: MotionTransformEmitOptions];
+    /** Emitted for lightweight transformation updates @keywords transformLite, transform */
+    transformLite: [options: MotionTransformEmitOptions];
 };
-
 export interface MotionTransformExpose {
-    /** Checks if component is visible or preparing for display. @keywords isShow, visible */
+    /** Checks if component is shown or preparing to display @keywords show, visible, state */
     isShow(): boolean;
-    /** Returns current open state. @keywords getOpen, state */
+    /** Returns current open visibility state @keywords open, visibility, state */
     getOpen(): boolean;
-    /** Sets open state. @keywords setOpen */
+    /** Sets open visibility state @keywords open, set, visibility */
     setOpen(open: boolean): void;
-    /** Transitions to open state. @keywords toOpen, open */
+    /** Transitions component to open state @keywords open, transition, show */
     toOpen(): void;
-    /** Transitions to closed state. @keywords toClose, close */
+    /** Transitions component to closed state @keywords close, transition, hide */
     toClose(): void;
-    /** Toggles open state. @keywords toggle */
+    /** Toggles open visibility state @keywords toggle, open, close */
     toggle(): void;
 }
-
 export interface MotionTransformSlots {
-    /** Head slot for controls. @keywords slot, head */
+    /** Head slot for control elements @keywords slot, head, controls */
     head?(props: MotionTransformControlItem): any;
-    /** Body slot for main content. @keywords slot, body */
+    /** Body slot for main content @keywords slot, body, content */
     body?(props: MotionTransformControlItem): any;
 }
-
 export type MotionTransformClasses = {
     main: ConstrClass;
     context: string;

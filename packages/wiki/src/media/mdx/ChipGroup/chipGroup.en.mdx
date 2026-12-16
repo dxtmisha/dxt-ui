@@ -44,6 +44,8 @@ const handleClick = (event) => {
 <template>
   <ChipGroup
     v-model:selected="selected"
+    multiple
+    :readonly="false"
     :list="options"
     key-value="value"
     key-label="label"

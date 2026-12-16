@@ -54,16 +54,16 @@ export class MotionTransformState extends DesignLifecycleDelayAbstract {
       watch([() => this.element().getElement(), this.show], this.makeShow),
       watch([() => this.element().getElement(), this.open], this.makeOpen),
       watch([() => this.element().getElement(), this.teleport], this.makeTeleport),
-      watch(() => this.props.open, () => this.set(Boolean(this.props.open)))
+      watch(() => this.getOpenProp(), open => this.set(open))
     )
 
     this.makeShow()
     this.makeOpen()
     this.makeTeleport()
 
-    if (this.props.open) {
+    if (this.getOpenProp()) {
       this.startAnimationFrame(() => {
-        this.open.value = Boolean(this.props.open)
+        this.open.value = this.getOpenProp()
         this.calculations()
       })
     }
@@ -202,6 +202,16 @@ export class MotionTransformState extends DesignLifecycleDelayAbstract {
    */
   toggle(): void {
     this.set(!this.open.value)
+  }
+
+  /**
+   * Resolves the incoming open state across open and modelOpen props.
+   *
+   * Разрешает входное состояние открытия с учётом свойств open и modelOpen.
+   * @returns resolved open state / разрешённое состояние открытия
+   */
+  protected getOpenProp(): boolean {
+    return Boolean(this.props.open || this.props.modelOpen)
   }
 
   /**

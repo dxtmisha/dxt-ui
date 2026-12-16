@@ -89,6 +89,7 @@ const handleClickLiteEvent = (clickValue: EventClickValue): void => {
 }
 
 const handleUpdateSelected = (nextSelected: SelectedValue): void => {
+  selectedEvents.value = nextSelected
   trackEvent('update:selected', { selected: nextSelected })
 }
 
@@ -162,9 +163,9 @@ const toggleZeroInMultiple = (): void => {
         <DemoValue data-testid="demo-cg-multiple-output" label="Multiple Selected" :value="selectedMultiple"/>
       </D1Group>
 
-      <D1Group label="Readonly Guard & Interactive Toggle">
+      <D1Group label="Readonly Guard & Interactive Toggle" data-testid="demo-cg-readonly-controls">
         <D1ChipGroup
-          v-model:selected="selectedReadonly"
+          :selected="selectedReadonly"
           data-testid="demo-cg-readonly"
           :list="listBasic"
           readonly
@@ -187,6 +188,12 @@ const toggleZeroInMultiple = (): void => {
           />
         </DemoFlex>
         <DemoValue label="Interactive Readonly" :value="isInteractiveReadonly"/>
+      </D1Group>
+
+      <D1Group label="List Input Formats">
+        <D1ChipGroup :list="['First label', 'Second label']" :selected="0"/>
+        <D1ChipGroup :list="{ ready: 'Ready', waiting: 'Waiting' }" selected="ready"/>
+        <D1ChipGroup :list="{ toggle: { label: 'Off', value: false } }" :selected="false"/>
       </D1Group>
 
       <D1Group label="Icon When Selected">
@@ -258,7 +265,7 @@ const toggleZeroInMultiple = (): void => {
 
       <D1Group label="Events">
         <D1ChipGroup
-          v-model:selected="selectedEvents"
+          :selected="selectedEvents"
           data-testid="demo-cg-events"
           :list="listBasic"
           :readonly="false"
@@ -287,7 +294,7 @@ const toggleZeroInMultiple = (): void => {
         <D1ChipGroup/>
       </D1Group>
 
-      <D1Group label="Lifecycle & Conditional Mount">
+      <D1Group label="Lifecycle & Conditional Mount" data-testid="demo-cg-lifecycle-controls">
         <DemoFlex align="center">
           <D1Button
             label="Toggle Mount"

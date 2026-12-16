@@ -2,9 +2,9 @@
 
 - **Сущность**: `D1ChipGroup`
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/ChipGroup`, `packages/constructor/src/constructors/ChipGroup`, `packages/demo/src/pages/components/DemoChipGroupPage.vue`
-- **Целевой URL**: `http://localhost:3000/component-chip-group`
+- **Целевой URL**: `http://127.0.0.1:3002/component-chip-group`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
+- **Последняя проверка / обновление**: `2026-12-16`
 - **Всего тест-кейсов**: `14`
 
 ---
@@ -29,7 +29,7 @@
 #### [TC-VIS-001] Базовый рендеринг групп чипов, `chipAttrs`, переопределений элементов и слота `#default`
 - **Приоритет**: `P0 (Critical)`
 - **Категория**: `Визуальное соответствие и дизайн-система`
-- **Предусловия**: Открыть `http://localhost:3000/component-chip-group`, вьюпорт `1440×900`, светлая тема.
+- **Предусловия**: Открыть `http://127.0.0.1:3002/component-chip-group`, вьюпорт `1440×900`, светлая тема.
 - **Шаги**:
   1. Проверить рендеринг `.d1-chipGroup`, чипов `.d1-chipGroup__item`, общих `chipAttrs` (`palette="purple"`, `size="sm"`, `roundedFull`) и переопределений у отдельных элементов (`palette="green"`, `assistive: true`).
   2. Проверить рендер слота `[data-testid="demo-cg-slot-chip"]` и автономного `D1ChipGroup` со слотом без `list`.
@@ -79,14 +79,14 @@
 - **Ожидаемый результат**: В режиме `readonly` клик не изменяет модель и не эмитит `update:selected`.
 - **Тип доказательства**: `Console/Log`
 
-#### [TC-INT-004] Кастомные ключи (`keyLabel` & `keyValue`, включая `code: 0`)
+#### [TC-INT-004] Кастомные ключи и числовой ноль
 - **Приоритет**: `P1 (High)`
 - **Категория**: `Интерактивность и функциональный контракт`
 - **Предусловия**: Группа `Custom Keys (keyLabel & keyValue)` видима, выбрано `'2'`.
 - **Шаги**:
   1. Кликнуть по чипу `First Choice` (`code: '1'`), затем по `Third Choice` (`code: 0`).
-  2. Проверить `[data-testid="demo-cg-keys-output"]`.
-- **Ожидаемый результат**: Отображаются заголовки из `title`, а выбранное значение обновляется на `'1'` и `0`.
+  2. После каждого клика проверить `[data-testid="demo-cg-keys-output"]` и подсветку выбранного чипа.
+- **Ожидаемый результат**: Заголовки берутся из `title`. Модель получает `'1'` и `0`. Подсветка следует за выбором.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-004.png`)
 
 #### [TC-INT-005] Жизненный цикл и условный рендер (`v-if`)
@@ -167,7 +167,7 @@
 #### [TC-LOG-001] События (`click`, `clickLite`, `update:selected`, `update:modelSelected`) и чистота консоли
 - **Приоритет**: `P0 (Critical)`
 - **Категория**: `Консоль и рантайм`
-- **Предусловия**: Открыть `http://localhost:3000/component-chip-group`, очистить буфер консоли.
+- **Предусловия**: Открыть `http://127.0.0.1:3002/component-chip-group`, очистить буфер консоли.
 - **Шаги**:
   1. Кликнуть по элементам в `[data-testid="demo-cg-events"]` (`Option B`, `Zero`).
   2. Проверить `[data-testid="demo-cg-event-output"]`, `Event Payload` и собрать `consoleErrors`, `vueWarnings`, `pageErrors`.

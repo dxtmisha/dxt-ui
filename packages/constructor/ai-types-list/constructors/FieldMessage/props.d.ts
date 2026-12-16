@@ -1,11 +1,10 @@
-// md5:4a0facbba9a82358b951ad960d0b9932 true
+// md5:c05936bfaec3b883823c62adf1912f6d true
 export type FieldMessagePropsToken = {};
-
-/** Basic properties of the FieldMessage component. @keywords field message, props */
+/** Basic props for the FieldMessage component. @keywords FieldMessage, message, helper, warning, validation */
 export type FieldMessagePropsBasic<FieldCounter extends FieldCounterPropsBasic = FieldCounterPropsBasic> = FieldCounterPropsInclude<FieldCounter> & SkeletonPropsInclude & {
-    /** Force display the message. */
+    /** Whether to force show the message. */
     forceShow?: boolean;
-    /** Whether the message can contain HTML markup. */
+    /** Whether to render trusted message strings as HTML. */
     hasHtmlCode?: boolean;
     /** Whether the field is disabled. */
     disabled?: boolean;
@@ -15,15 +14,12 @@ export type FieldMessagePropsBasic<FieldCounter extends FieldCounterPropsBasic =
     warningMessage?: string;
     /** Validation message text. */
     validationMessage?: string;
-    /** Unique identifier for the helper message element. */
+    /** Unique ID for the helper message. */
     helperId?: string;
-    /** Unique identifier for the warning message element. */
+    /** Unique ID for the warning message. */
     warningId?: string;
-    /** Unique identifier for the validation message element. */
+    /** Unique ID for the validation message. */
     validationId?: string;
 };
-
 export type FieldMessageProps = FieldMessagePropsBasic & FieldMessagePropsToken;
-
-/** Default property values for FieldMessage. @keywords field message, defaults */
 export declare const defaultsFieldMessage: {};

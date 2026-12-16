@@ -6,7 +6,7 @@
 - **Исходный код:** [`D1Button`](../../src/components/Ui/Button), [`Button`](../../../constructor/src/constructors/Button), [`DemoButtonPage.vue`](../../../demo/src/pages/components/DemoButtonPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-button`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-12-15T17:29:34Z`
+- **Дата тестирования (UTC):** `2026-12-16T02:40:00Z`
 - **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1920×1080, 1440×900, 1024×768, Tablet 768×1024, Mobile 375×812 / 320×568); Firefox Headless (Gecko, Puppeteer, 1440×900 / 768×1024 / 375×812); Safari Mobile WebKit (Xcode iOS Simulator — iPhone 18 Pro)`
 - **Покрытие тест-кейсов:** `15 / 15` (`100%`)
 - **Итог:** **15 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все визуальные, интерактивные, граничные, адаптивные, A11y и runtime-сценарии `D1Button` (включая новый проп `blur` и обновлённые зависимости `Icon`/`Image`/`Progress`/`Skeleton`) выполнены на 100% успешно в Chrome, Firefox и Mobile Safari без ошибок консоли, предупреждений Vue и горизонтального переполнения.

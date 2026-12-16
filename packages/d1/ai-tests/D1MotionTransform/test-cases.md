@@ -4,8 +4,8 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/MotionTransform`, `packages/constructor/src/constructors/MotionTransform`, `packages/demo/src/pages/components/DemoMotionTransformPage.vue`
 - **Целевой URL**: `http://localhost:3000/component-motion-transform`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
-- **Всего тест-кейсов**: `18`
+- **Последняя проверка / обновление**: `2026-12-16`
+- **Всего тест-кейсов**: `19`
 
 ---
 
@@ -14,10 +14,10 @@
 | Категория | Код | Количество | Распределение приоритетов | Область фокуса |
 | :--- | :--- | :---: | :--- | :--- |
 | **Визуал и дизайн-система** | `VIS` | 4 | P0, P1 | Базовый рендеринг, `:open="true"`, `animationHeadPosition`, `section`, `adaptive`, `tagBody`, тёмная тема |
-| **Интерактивность и функциональность** | `INT` | 7 | P0, P1 | Клик по заголовку, `clickOpen`, `autoClose`, `ignoreSelector`, `ignore` (id/ref), слотовые классы (`classes.click`, `classes.none`, `classes.noneGlobal`, `classes.close`) и `binds`, `v-model:open` / `v-model:model-open`, `defineExpose`, события, жизненный цикл `v-if` |
-| **Границы и крайние случаи** | `BND` | 3 | P0, P1 | Быстрые повторные переключения (отмена `rAF`), первичное `:open="true"` и `in-dom`, пустое/нулевое значение (`""`/`0`), Unicode, XSS, неразрывная строка и узкий контейнер (`240px`) |
-| **Адаптивность и вьюпорты** | `RSP` | 2 | P1 | Desktop (`1440×900`), Tablet (`768×1024`), Mobile (`375×812`, `320×568`) и брейкпоинты `adaptive` |
-| **Доступность (A11y)** | `A11Y` | 1 | P1 | `tabindex="0"`, `role="button"`, `role="region"`, `aria-controls`, `aria-expanded`, `Enter`, `Escape`, `aria-labelledby`, `aria-describedby` |
+| **Интерактивность и функциональность** | `INT` | 8 | P0, P1 | Клик по заголовку, `clickOpen`, `autoClose`, `ignoreSelector`, `ignore` (id/ref), слотовые классы (`classes.click`, `classes.none`, `classes.noneGlobal`, `classes.close`) и `binds`, `v-model:open` / `v-model:model-open`, `defineExpose`, события, жизненный цикл `v-if`, покадровая непрерывность анимации (`rAF`) |
+| **Границы и крайние случаи** | `BND` | 3 | P0, P1 | Быстрые повторные переключения (отмена `rAF` и отсутствие телепорта координат), первичное `:open="true"` и `in-dom`, пустое/нулевое значение (`""`/`0`), Unicode, XSS, неразрывная строка и узкий контейнер (`240px`) |
+| **Адаптивность и вьюпорты** | `RSP` | 2 | P1 | Wide Desktop (`1920×1080`), Desktop (`1440×900`), Laptop (`1024×768`), Tablet (`768×1024`), Mobile (`375×812`, `320×568`), Xcode Simulator (Mobile Safari) и брейкпоинты `adaptive` |
+| **Доступность (A11y)** | `A11Y` | 1 | P1 | `tabindex="0"`, `role="button"`, `role="region"`, `aria-controls`, `aria-expanded`, `:focus-visible`, `Enter`, `Space`, `Escape`, возврат фокуса, `aria-labelledby`, `aria-describedby` |
 | **Консоль и рантайм** | `LOG` | 1 | P0 | Отслеживание событий (`update:open`, `update:modelOpen`, `transform`, `transformLite`) и отсутствие `console.error`, `pageerror`, `[Vue warn]` |
 
 ---
@@ -148,6 +148,17 @@
 - **Ожидаемый результат**: Таймеры, `requestAnimationFrame` и глобальный слушатель кликов корректно очищаются при размонтировании без ошибок в консоли.
 - **Тип доказательства**: `Console/Log`
 
+#### [TC-INT-008] Покадровая плавность анимации (`requestAnimationFrame`) и мобильный режим `teleport`
+- **Приоритет**: `P0 (Critical)`
+- **Категория**: `Interactive & Functional`
+- **Предусловия**: Группа `Animation Show (Instant vs Transition)` на десктопе (`1440×900`, плоскостной режим) и мобильном вьюпорте (`375×812`, оконный режим `--WINDOW--` с `teleport` и `scrim`).
+- **Шаги**:
+  1. Запустить покадровый сбор метрик через `requestAnimationFrame` (`rect.width`, `rect.height`, `dataset.open/show/teleport`, `--d1-motionTransform-sys-*` inline CSS-переменные) во время открытия и закрытия анимированного экземпляра.
+  2. На `375×812` открыть анимированный экземпляр (`adaptive="planeMd"`), проверить выставление `--sys-type-body: "--WINDOW--"`, `data-teleport="teleport"`, появление `.d1-motionTransform__scrim` в `document.body`, и плавный переход без обнуления ширины/высоты или скачков координат.
+  3. Дождаться завершения перехода (`550ms`) и проверить полную очистку временных inline-переменных (`--d1-motionTransform-sys-top/left/height/scale/head-*`) и `data-show="none"`.
+- **Ожидаемый результат**: На протяжении всех кадров нет схлопывания размеров и телепортаций координат; в мобильном режиме `teleport` и `scrim` активируются и корректно сворачиваются, после стабилизации все временные inline-стили очищены.
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-008.png`)
+
 ---
 
 ### 2.3 Границы и крайние случаи (`BND`)
@@ -188,40 +199,40 @@
 
 ### 2.4 Адаптивность и вьюпорты (`RSP`)
 
-#### [TC-RSP-001] Адаптивность на десктопе (`1440×900`) и планшете (`768×1024`)
+#### [TC-RSP-001] Адаптивность на десктопе (`1920×1080`, `1440×900`, `1024×768`) и планшете (`768×1024`)
 - **Приоритет**: `P1 (High)`
 - **Категория**: `Responsive & Viewport`
 - **Предусловия**: Страница `http://localhost:3000/component-motion-transform`.
 - **Шаги**:
-  1. Проверить вьюпорт `768×1024`: убедиться в отсутствии горизонтального скролла (`scrollWidth <= innerWidth`).
-  2. Проверить поведение `adaptive="planeLg"` (на `768px` работает как трансформируемая панель с кликом) и `adaptive="planeMd"` (на `768px` в статическом plane-режиме).
-- **Ожидаемый результат**: Отсутствие горизонтального переполнения, корректное поведение брейкпоинтов `planeMd` и `planeLg` на планшете.
+  1. Проверить вьюпорты `1920×1080`, `1440×900`, `1024×768` и `768×1024`: убедиться в отсутствии горизонтального скролла (`scrollWidth <= innerWidth`).
+  2. Проверить переключение CSS-переменной `--sys-type-body` для брейкпоинтов `planeAlways`, `planeSm` (`640px`), `planeMd` (`768px`), `planeLg` (`1024px`), `planeXl` (`1280px`) и `plane2xl` (`1536px`) на соответствующих разрешениях.
+- **Ожидаемый результат**: Отсутствие горизонтального переполнения на всех десктопных и планшетных разрешениях, точное срабатывание всех 6 брейкпоинтов `adaptive`.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-RSP-001.png`)
 
-#### [TC-RSP-002] Адаптивность на мобильных вьюпортах (`375×812` и `320×568`)
+#### [TC-RSP-002] Адаптивность на мобильных вьюпортах (`375×812`, `320×568`) и Xcode Simulator (Mobile Safari)
 - **Приоритет**: `P1 (High)`
 - **Категория**: `Responsive & Viewport`
 - **Предусловия**: Страница `http://localhost:3000/component-motion-transform`.
 - **Шаги**:
   1. Установить вьюпорт `375×812`, затем `320×568`.
-  2. Проверить отсутствие горизонтального скролла и обрезания текста/кнопок.
-  3. Открыть базовый `D1MotionTransform` кликом и проверить корректность геометрии в мобильном экране.
-- **Ожидаемый результат**: Макет адаптируется под `375px` и `320px` без горизонтального скролла, компонент корректно разворачивается.
-- **Тип доказательства**: `Screenshot` (`./screenshots/TC-RSP-002.png`)
+  2. Проверить отсутствие горизонтального скролла и обрезания текста/кнопок, а также переключение `planeSm`..`plane2xl` в оконный режим `--WINDOW--`.
+  3. Открыть базовый `D1MotionTransform` кликом и проверить корректность геометрии в мобильном экране, а также открыть страницу в Mobile Safari в Apple Xcode Simulator.
+- **Ожидаемый результат**: Макет адаптируется под `375px`, `320px` и реальный WebKit (iOS Simulator) без горизонтального скролла, компонент корректно разворачивается.
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-RSP-002.png`, `./screenshots/TC-RSP-002-safari.png`)
 
 ---
 
 ### 2.5 Доступность (`A11Y`)
 
-#### [TC-A11Y-001] Клавиатурное управление (`Tab`, `Enter`, `Escape`) и ARIA-атрибуты контроля и тела
+#### [TC-A11Y-001] Клавиатурное управление (`Tab`, `Enter`, `Space`, `Escape`), `:focus-visible` и ARIA-атрибуты
 - **Приоритет**: `P1 (High)`
 - **Категория**: `Accessibility (A11y)`
 - **Предусловия**: Группа `Accessibility (ARIA Attributes & Keyboard Navigation)`, вьюпорт `1440×900`.
 - **Шаги**:
   1. Проверить у `.d1-motionTransform__head` наличие `tabindex="0"`, `role="button"`, `aria-controls`, `aria-expanded="false"`.
-  2. Сфокусировать заголовок, нажать `Enter`, проверить `aria-expanded="true"` и наличие на `.d1-motionTransform__body` атрибутов `role="region"`, `aria-labelledby="demo-mt-aria-label"`, `aria-describedby="demo-mt-aria-desc"`.
-  3. Нажать `Escape` и проверить закрытие компонента и возврат `aria-expanded="false"`.
-- **Ожидаемый результат**: Открытие по `Enter` и закрытие по `Escape` работают корректно, ARIA-атрибуты заголовка и тела согласованы с DOM.
+  2. Сфокусировать заголовок клавиатурой (`Tab`), проверить стиль `:focus-visible`, нажать `Enter` и проверить `aria-expanded="true"` и наличие на `.d1-motionTransform__body` атрибутов `role="region"`, `aria-labelledby="demo-mt-aria-label"`, `aria-describedby="demo-mt-aria-desc"`.
+  3. Нажать `Escape`, проверить закрытие компонента, возврат `aria-expanded="false"` и сохранение/возврат фокуса на заголовке; затем проверить открытие клавишей `Space` и закрытие по `Escape`.
+- **Ожидаемый результат**: Открытие по `Enter` и `Space`, закрытие по `Escape` и возврат фокуса работают корректно, ARIA-атрибуты заголовка и тела согласованы с DOM.
 - **Тип доказательства**: `Console/Log`
 
 ---

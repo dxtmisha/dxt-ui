@@ -177,6 +177,11 @@ describe('CollageItemDesign in Node SSR', () => {
         excluded: ['<img', '<figcaption', 'data-icon']
       },
       {
+        props: { iconCheck: null, collageBarPosition: 'top' },
+        expected: ['<figure', 'data-collage-item="true"', 'd1-collageItem--collageBarPosition--top'],
+        excluded: ['data-icon']
+      },
+      {
         props: { tag: 'div', value: 0, label: 0 },
         expected: ['<div', 'data-value="0"', '>0<', '</div>']
       },

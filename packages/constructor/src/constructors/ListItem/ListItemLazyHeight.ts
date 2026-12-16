@@ -56,6 +56,15 @@ export class ListItemLazyHeight {
   }
 
   /**
+   * Clears the cached height value.
+   *
+   * Сбрасывает кэшированное значение высоты.
+   */
+  reset(): void {
+    this.cachedHeight.value = undefined
+  }
+
+  /**
    * Caches the measured element height from an observer entry when available.
    *
    * Кэширует измеренную высоту элемента из записи наблюдателя при её наличии.
@@ -75,14 +84,5 @@ export class ListItemLazyHeight {
     ) {
       this.cachedHeight.value = `${height}px`
     }
-  }
-
-  /**
-   * Clears the cached height value.
-   *
-   * Сбрасывает кэшированное значение высоты.
-   */
-  reset(): void {
-    this.cachedHeight.value = undefined
   }
 }

@@ -231,7 +231,7 @@ export class MotionTransform extends DesignLogicAbstract<
     return {
       isOpen,
       isShow: state.isShow(),
-      classes: MotionTransformElement.getClassesList(this.naming.getName()),
+      classes: element.classes,
       idControl: element.idControl,
       idBody: element.idBody,
       binds: AriaStaticInclude.control(

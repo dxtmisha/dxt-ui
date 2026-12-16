@@ -322,4 +322,39 @@ describe('MotionTransformState', () => {
     head.remove()
     otherButton.remove()
   })
+
+  it('should synchronize initial and reactive modelOpen prop changes', async () => {
+    vi.useFakeTimers()
+    const scope = effectScope()
+    const element = document.createElement('div')
+    const mockElement = createElementMock({ element })
+    const sizeMock = { update: vi.fn(), reset: vi.fn() } as unknown as MotionTransformSize
+    const tabIndexMock = { updateOldElement: vi.fn(), toggle: vi.fn() } as unknown as TabIndexInclude
+    const props = reactive<{ open?: boolean, modelOpen?: boolean, animationShow?: boolean }>({
+      modelOpen: true,
+      animationShow: false
+    })
+
+    const state = scope.run(() => new MotionTransformState(
+      props,
+      () => mockElement,
+      () => sizeMock,
+      () => tabIndexMock
+    ))!
+
+    state.onMounted()
+    vi.advanceTimersToNextFrame()
+    expect(state.isOpen()).toBe(true)
+
+    props.modelOpen = false
+    await nextTick()
+    expect(state.isOpen()).toBe(false)
+
+    props.modelOpen = true
+    await nextTick()
+    expect(state.isOpen()).toBe(true)
+
+    state.onUnmounted()
+    scope.stop()
+  })
 })

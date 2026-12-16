@@ -4,10 +4,10 @@
 
 - **Компонент:** `D1CollageItem` (`@dxtmisha/d1`)
 - **Исходный код:** [`D1CollageItem`](../../src/components/Ui/CollageItem), [`CollageItem`](../../../constructor/src/constructors/CollageItem), [`DemoCollageItemPage.vue`](../../../demo/src/pages/components/DemoCollageItemPage.vue)
-- **Целевой URL:** `http://localhost:3000/component-collage-item`
+- **Целевой URL:** `http://127.0.0.1:3002/component-collage-item`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T05:47:16Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-16T02:56:41Z`
+- **Окружение:** `Headless Chrome (CDP/Puppeteer, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568), Firefox Headless (Gecko), Mobile Safari (iOS Simulator — iPhone 18 Pro)`
 - **Покрытие тест-кейсов:** `12 / 12` (`100%`)
 - **Итог:** **12 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все визуальные, интерактивные, граничные, адаптивные, A11y и runtime-сценарии `D1CollageItem` пройдены успешно; SSR-ответ `HTTP 200`, горизонтальное переполнение отсутствует на всех 4 вьюпортах и в узком контейнере (`narrowBad: 0`), ошибки консоли, Vue, сети и диалогов равны `0`.
 
@@ -19,14 +19,14 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Bento-пресеты (`span`) и позиции панели (`collageBarPosition`) | ✅ | Все 6 пресетов (`Standard (1x1)`, `Wide (2x1)`, `Tall (1x2)`, `Large (2x2)`, `Banner (3x1)`, `Huge (3x2)`) и позиции панели `static`, `top`, `bottom` выстроены по Bento-сетке без искажений и наложений. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Bento-пресеты (`span`) и позиции панели (`collageBarPosition`) | ✅ | Все 6 пресетов (`Standard (1x1)`, `Wide (2x1)`, `Tall (1x2)`, `Large (2x2)`, `Banner (3x1)`, `Huge (3x2)`) и позиции панели `static`, `top`, `bottom` выстроены по Bento-сетке без искажений и наложений в Chrome, Firefox и Mobile Safari. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) ![TC-VIS-001-safari](./screenshots/TC-VIS-001-safari.png) |
 | `TC-VIS-002` | Управление отображением изображения (`size`, объектный `image`, `imageAttrs`, `coordinator`, `x`, `y`) | ✅ | Отрендерены все 6 режимов (`size: auto`, `size: contain`, `size: cover`, `image object + imageAttrs`, `coordinator`, `x / y offset`) с корректным кадрированием и позиционированием без деформации подписей. | ![TC-VIS-002](./screenshots/TC-VIS-002.png) |
 
 ### 2.2 Интерактивность и управление состоянием (`INT`)
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-INT-001` | Интерактивные состояния `selected`, `focus`, `compact`, `iconCheck`, `tag` и навигация (`href`, `to`) | ✅ | Все 7 карточек секции (`Selectable Card`, `Custom Check + Top Bar` со звездой, `Object iconCheck`, `Null iconCheck`, `Focused Link Card`, `Compact + div Tag`, `Router Navigation (to)`) отражают актуальные состояния (`isFocused: true`) и теги/ссылки. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
+| `TC-INT-001` | Интерактивные состояния `selected`, `focus`, `compact`, `iconCheck`, `tag` и навигация (`href`, `to`) | ✅ | Все 7 карточек секции (`Selectable Card`, `Custom Check + Top Bar` со звездой, `Object iconCheck`, `Null iconCheck` с `0` иконок в Chrome и Firefox после исправления `iconCheck: null`, `Focused Link Card`, `Compact + div Tag` с тегом `DIV`, `Router Navigation (to)`) отражают актуальные состояния (`beforeSel: true -> false`) и теги/ссылки. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
 | `TC-INT-002` | Слоты `#barTrailing` и `#barBody` | ✅ | В первой карточке отображаются `Custom Bar Title`, `Custom Bar Description` и `D1Badge` `HD` в `#barTrailing`; во второй слот `#barBody` рендерит `Custom Bar Body Slot`. | ![TC-INT-002](./screenshots/TC-INT-002.png) |
 | `TC-INT-003` | Программное API `expose` (`getValue`, `getDetail`, `getWidth`, `getHeight`, `elementHtml`) | ✅ | Блок `Expose & Load` вернул точные данные: `loads=1 (type=image, size=600x400) | value=collage-item-42, detail={"category":"bento","priority":1}, w=15, h=6, tag=figure`. | — |
 | `TC-INT-004` | Жизненный цикл монтирования и размонтирования (`v-if`) | ✅ | При размонтировании отображается `Mounted: false` и карточка удаляется из DOM; при повторном монтировании статус `Mounted: true` и `Lifecycle Mounted Item` полностью восстанавливается. | ![TC-INT-004](./screenshots/TC-INT-004.png) |
@@ -42,7 +42,7 @@
 
 | ID | Сценарий | Статус | Наблюдаемый результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-RSP-001` | Адаптивность на Desktop, Tablet и Mobile (`1440×900`, `768×1024`, `375×812`, `320×568`) | ✅ | Переполнение отсутствует на всех вьюпортах: `1440×900` (`scrollWidth: 1440`, `overflowX: false`), `768×1024` (`scrollWidth: 768`, `overflowX: false`), `375×812` (`scrollWidth: 375`, `overflowX: false`), `320×568` (`scrollWidth: 320`, `overflowX: false`). | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
+| `TC-RSP-001` | Адаптивность на Desktop, Tablet и Mobile (`1440×900`, `768×1024`, `375×812`, `320×568`) | ✅ | Переполнение отсутствует на всех вьюпортах в Chrome и Firefox: `1440×900` (`scrollWidth: 1425`, `overflowX: false`), `768×1024` (`scrollWidth: 753`, `overflowX: false`), `375×812` (`scrollWidth: 360`, `overflowX: false`), `320×568` (`scrollWidth: 305`, `overflowX: false`). | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
 
 ### 2.5 Доступность (`A11Y`)
 

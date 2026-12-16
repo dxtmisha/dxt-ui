@@ -12,6 +12,7 @@ The examples use the Image component registered by your design system. The `Imag
 - Flexible rendering with automatic choice between background and img tag
 - Adaptive scaling with aspect ratio preservation and srcset support
 - With `tagImg` and `picture` or `srcset`, `getData()` returns the source selected by the browser and its natural dimensions once loaded.
+- Read `getData()` again after a viewport or pixel-density change to get the current dimensions. The `load` event reports the dimensions at the time the browser finishes loading a candidate.
 - Display control via fill modes and coordinate cropping
 - Styling support with masks and color filling
 - Integration with Material Symbols and system flags

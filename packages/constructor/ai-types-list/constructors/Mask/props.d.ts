@@ -1,11 +1,12 @@
-// md5:0e12cbd7618ad2ff38dfedfadf64078c true
+// md5:7e8a0b4ec6bd8ab8d2c2af4e5bfac1da true
+import type { ConstrBind } from '@dxtmisha/functional';
 export type MaskPropsToken = {
     visible?: boolean;
     visiblePartly?: boolean;
     align?: 'center' | 'left' | 'right';
     dir?: 'ltr' | 'rtl';
 };
-/** Basic properties for Mask @keywords mask props formatting validation */
+/** Basic properties for Mask @keywords mask, props, input */
 export type MaskPropsBasic = {
     /** Field name */
     name?: string;
@@ -27,9 +28,9 @@ export type MaskPropsBasic = {
     match?: MaskMatchItem;
     /** Whether to save the group */
     groupSave?: boolean;
-    /** Validation pattern */
+    /** Pattern for validation */
     pattern?: FieldPatternItemOrFunction;
-    /** Additional check function */
+    /** Function for additional validation */
     check?: FieldPatternItemOrFunction;
     /** Fraction part settings */
     fraction?: MaskFractionItem;
@@ -37,13 +38,13 @@ export type MaskPropsBasic = {
     type?: MaskTypeItem;
     /** Representation view */
     view?: string;
-    /** Additional input element attributes */
-    inputAttrs?: Partial<HTMLInputElement>;
+    /** Additional attributes for the input element */
+    inputAttrs?: ConstrBind<Partial<HTMLInputElement>>;
     /** Representation language */
     language?: string;
 };
 export type MaskProps = MaskPropsBasic & MaskPropsToken;
-/** Default property values for Mask @keywords mask defaults */
+/** Default property values for Mask @keywords mask, defaults */
 export declare const defaultsMask: {
     visible: boolean;
     special: string;

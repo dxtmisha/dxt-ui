@@ -1,9 +1,9 @@
 import { mergeProps } from 'vue'
 import {
   type ConstrBind,
+  type ConstrEmit,
   type DesignComponents,
-  type DesignName,
-  type ConstrEmit
+  type DesignName
 } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
@@ -92,6 +92,21 @@ export class MotionTransformInclude extends ComponentIncludeAbstract<
   }
 
   /**
+   * Emits 'transform' event upward.
+   *
+   * Поднимает событие 'transform' наверх.
+   * @param event native event / нативное событие
+   * @param options payload / параметры события
+   */
+  protected readonly onTransform = (
+    event: Event | undefined,
+    options: MotionTransformEmitOptions
+  ): void => {
+    this.emits?.('transform', event, options)
+    this.emits?.('transformLite', options)
+  }
+
+  /**
    * Builds and resolves all HTML attributes and classes for binding.
    *
    * Создает и разрешает все HTML-атрибуты и классы для привязки.
@@ -121,20 +136,5 @@ export class MotionTransformInclude extends ComponentIncludeAbstract<
       ...super.toExpose(),
       getMotionTransformElement: () => this.element.value
     }
-  }
-
-  /**
-   * Emits 'transform' event upward.
-   *
-   * Поднимает событие 'transform' наверх.
-   * @param event native event / нативное событие
-   * @param options payload / параметры события
-   */
-  protected readonly onTransform = (
-    event: Event | undefined,
-    options: MotionTransformEmitOptions
-  ): void => {
-    this.emits?.('transform', event, options)
-    this.emits?.('transformLite', options)
   }
 }

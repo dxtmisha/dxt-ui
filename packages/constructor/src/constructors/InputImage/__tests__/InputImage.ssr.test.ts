@@ -1,11 +1,22 @@
 /** @vitest-environment node */
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { computed, createSSRApp, defineComponent, h } from 'vue'
 import { renderToString } from '@vue/server-renderer'
+import { ServerStorage } from '@dxtmisha/functional'
 
 import { InputImageDesign } from '../InputImageDesign'
 import type { InputImageProps } from '../props'
 import type { InputImageClasses, InputImageComponents, InputImageExpose } from '../types'
+
+beforeEach(() => {
+  ServerStorage.reset()
+  const request: Record<string, unknown> = {}
+  ServerStorage.init(() => request)
+})
+
+afterEach(() => {
+  ServerStorage.reset()
+})
 
 const SsrDropzone = defineComponent({
   props: {

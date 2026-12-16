@@ -54,11 +54,11 @@ const statusValue = computed<string>(() => {
             <span>Search something... (Click to expand)</span>
           </template>
           <template #body>
-            <D1Input label="Search query" prefix-icon="search" autofocus/>
+            <D1Input label="Search query" icon="search" autofocus/>
           </template>
         </D1MotionTransform>
 
-        <D1MotionTransform :open="true">
+        <D1MotionTransform :open="true" adaptive="planeAlways">
           <template #head>
             <span>Initially Open (:open="true")</span>
           </template>

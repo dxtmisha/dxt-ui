@@ -6,6 +6,7 @@ type PageAreaPropsToken = {
   // :type [!] System label / Системная метка
 }
 
+/** Layout properties forwarded to the selected component / Свойства макета, передаваемые выбранному компоненту */
 export type PageAreaPropsBasic = BlockProps
 
 /**

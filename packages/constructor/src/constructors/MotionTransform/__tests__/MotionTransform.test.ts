@@ -308,5 +308,13 @@ describe('MotionTransform (Integration)', () => {
     props.open = false
     await nextTick()
     expect(exposed.getOpen()).toBe(false)
+
+    props.modelOpen = true
+    await nextTick()
+    expect(exposed.getOpen()).toBe(true)
+
+    props.modelOpen = false
+    await nextTick()
+    expect(exposed.getOpen()).toBe(false)
   })
 })

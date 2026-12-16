@@ -63,32 +63,6 @@ export class ListItemLazy extends DesignLifecycleAbstract {
   }
 
   /**
-   * Mount lifecycle hook starting lazy visibility tracking on client.
-   *
-   * Хук монтирования, запускающий отслеживание видимости на клиенте.
-   */
-  override readonly onMounted = (): void => {
-    this.onUnmounted()
-    this.registerWatch(
-      watch(
-        () => [this.props.lazy, this.props.lazyMargin],
-        () => this.update(),
-        { immediate: true }
-      )
-    )
-  }
-
-  /**
-   * Cleanup lifecycle hook releasing lazy observer registration and watchers.
-   *
-   * Хук размонтирования, освобождающий регистрацию наблюдателя и активные наблюдатели.
-   */
-  override readonly onUnmounted = (): void => {
-    this.stopWatch()
-    this.reset()
-  }
-
-  /**
    * Returns CSS classes for lazy loading states.
    *
    * Возвращает CSS-классы для состояний ленивого рендеринга.
@@ -117,6 +91,46 @@ export class ListItemLazy extends DesignLifecycleAbstract {
     }
 
     return this.visible.value
+  }
+
+  /**
+   * Mount lifecycle hook starting lazy visibility tracking on client.
+   *
+   * Хук монтирования, запускающий отслеживание видимости на клиенте.
+   */
+  override readonly onMounted = (): void => {
+    this.onUnmounted()
+    this.registerWatch(
+      watch(
+        () => [this.props.lazy, this.props.lazyMargin],
+        () => this.update(),
+        { immediate: true }
+      )
+    )
+  }
+
+  /**
+   * Cleanup lifecycle hook releasing lazy observer registration and watchers.
+   *
+   * Хук размонтирования, освобождающий регистрацию наблюдателя и активные наблюдатели.
+   */
+  override readonly onUnmounted = (): void => {
+    this.stopWatch()
+    this.reset()
+  }
+
+  /**
+   * Stops active observer registration and status watcher.
+   *
+   * Останавливает активную регистрацию наблюдателя и наблюдатель статуса.
+   */
+  protected reset(): void {
+    this.stopStatusWatch?.()
+    this.stopStatusWatch = undefined
+
+    this.lazyHeight?.()?.reset()
+    this.lazyItem?.removeLazyItem()
+    this.lazyItem = undefined
   }
 
   /**
@@ -157,19 +171,5 @@ export class ListItemLazy extends DesignLifecycleAbstract {
       },
       { immediate: true }
     )
-  }
-
-  /**
-   * Stops active observer registration and status watcher.
-   *
-   * Останавливает активную регистрацию наблюдателя и наблюдатель статуса.
-   */
-  protected reset(): void {
-    this.stopStatusWatch?.()
-    this.stopStatusWatch = undefined
-
-    this.lazyHeight?.()?.reset()
-    this.lazyItem?.removeLazyItem()
-    this.lazyItem = undefined
   }
 }

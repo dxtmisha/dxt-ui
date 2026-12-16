@@ -52,7 +52,7 @@ export class PageArea extends DesignLogicAbstract<
   get componentName(): keyof PageAreaComponents {
     const currentArea = this.area
 
-    if (currentArea && currentArea in PAGE_AREA_COMPONENT_MAP) {
+    if (currentArea !== undefined && Object.hasOwn(PAGE_AREA_COMPONENT_MAP, currentArea)) {
       return PAGE_AREA_COMPONENT_MAP[currentArea] ?? 'group'
     }
 

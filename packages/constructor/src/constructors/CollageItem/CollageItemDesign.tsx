@@ -78,16 +78,33 @@ export class CollageItemDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
+   * Body area rendering.
    *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties object / объект экспортируемых свойств
+   * Рендеринг области тела.
+   * @returns list of virtual nodes / список виртуальных узлов
    */
-  protected initExpose(): EXPOSE {
-    return {
-      ...this.item.i('event').expose,
-      ...this.item.i('dimensions').expose
-    } as EXPOSE
+  readonly renderBody = (): VNode[] => {
+    const tag = this.item.tag
+    const children: VNode[] = [
+      ...this.item.callInstance('image', item => item.render(), []),
+      ...this.item.callInstance('icon', item => item.renderIcon(), [])
+    ]
+
+    return [
+      h(
+        tag,
+        mergeProps(
+          this.item.i('event').binds,
+          {
+            class: [
+              this.classes?.value.body,
+              tag === 'a' ? getClassTagAStatic(this.naming.getDesign()) : undefined
+            ]
+          }
+        ),
+        children
+      )
+    ]
   }
 
   /**
@@ -111,13 +128,16 @@ export class CollageItemDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns custom styles object / объект пользовательских стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed properties object / объект экспортируемых свойств
    */
-  protected initStyles(): ConstrStyles {
-    return this.item.styles
+  protected initExpose(): EXPOSE {
+    return {
+      ...this.item.i('event').expose,
+      ...this.item.i('dimensions').expose
+    } as EXPOSE
   }
 
   /**
@@ -155,32 +175,12 @@ export class CollageItemDesign<
   }
 
   /**
-   * Body area rendering.
+   * Refinement of the received list of styles.
    *
-   * Рендеринг области тела.
-   * @returns list of virtual nodes / список виртуальных узлов
+   * Доработка полученного списка стилей.
+   * @returns custom styles object / объект пользовательских стилей
    */
-  readonly renderBody = (): VNode[] => {
-    const tag = this.item.tag
-    const children: VNode[] = [
-      ...this.item.callInstance('image', item => item.render(), []),
-      ...this.item.callInstance('icon', item => item.renderIcon(), [])
-    ]
-
-    return [
-      h(
-        tag,
-        mergeProps(
-          this.item.i('event').binds,
-          {
-            class: [
-              this.classes?.value.body,
-              tag === 'a' ? getClassTagAStatic(this.naming.getDesign()) : undefined
-            ]
-          }
-        ),
-        children
-      )
-    ]
+  protected initStyles(): ConstrStyles {
+    return this.item.styles
   }
 }

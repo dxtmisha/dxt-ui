@@ -7,4 +7,4 @@
 > - `className: string` — CSS classes for the visible input area.
 > - `classHidden: string` — CSS classes for the hidden native input element.
 > - `classForFocus: string` — CSS classes applied when the field is focused.
-> - `binds: Record<string, any>` — properties bound to the input element.
+> - `binds: FieldControl['binds']` — input bindings for `id`, `class`, `disabled`, `readonly`, and `data-input`, plus `aria-invalid` and `aria-describedby` when applicable.

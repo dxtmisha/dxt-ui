@@ -211,6 +211,11 @@ export class InputImageSize extends DesignLifecycleAbstract {
    * @param file file object / объект файла
    */
   protected setFileSize(src?: string, file?: File): void {
+    if (!src) {
+      this.fileSize.value = undefined
+      return
+    }
+
     if (file) {
       this.fileSize.value = file.size
       return

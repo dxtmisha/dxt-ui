@@ -72,18 +72,34 @@ export class InputImageDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
+   * Rendering method for the main body content (crop and dropzone).
    *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns object of exported properties / объект экспортируемых свойств
+   * Метод рендеринга для основного содержимого (кадрирование и область загрузки).
+   * @returns array of virtual nodes / массив виртуальных нод
    */
-  protected initExpose(): EXPOSE {
-    return {
-      ...this.item.i('value').expose(),
-      ...this.item.i('validation').expose(),
-      open: this.item.i('eventItem').open,
-      clear: () => this.item.i('event').onClear()
-    } as EXPOSE
+  readonly renderBody = (): VNode[] => {
+    return [
+      h(
+        'div',
+        {
+          class: this.classes?.value.body
+        },
+        [
+          ...this.item.callInstance(
+            'imageCrop',
+            item => (
+              this.item.i('files').hasImage()
+                ? item.render(undefined, { class: this.classes?.value.crop })
+                : []
+            ),
+            []
+          ),
+          ...this.item.i('dropzone').render(undefined, {
+            class: this.classes?.value.dropzone
+          })
+        ]
+      )
+    ]
   }
 
   /**
@@ -107,13 +123,18 @@ export class InputImageDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns list of styles / список стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns object of exported properties / объект экспортируемых свойств
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {
+      ...this.item.i('value').expose(),
+      ...this.item.i('validation').expose(),
+      open: this.item.i('eventItem').open,
+      clear: () => this.item.i('event').onClear()
+    } as EXPOSE
   }
 
   /**
@@ -137,82 +158,29 @@ export class InputImageDesign<
       [
         ...this.item.i('label').render(this.slots),
         ...this.renderBody(),
-        ...this.renderActions(),
+        ...this.item.callInstance(
+          'actions',
+          item => (
+            this.item.i('files').hasImage()
+            && !this.props.disabled
+            && !this.props.readonly
+              ? item.render(undefined, { class: this.classes?.value.actions })
+              : []
+          ),
+          []
+        ),
         ...this.item.i('message').render()
       ]
     )
   }
 
   /**
-   * Rendering method for the action buttons.
+   * Refinement of the received list of styles.
    *
-   * Метод рендеринга для кнопок действий.
-   * @returns array of virtual nodes / массив виртуальных нод
+   * Доработка полученного списка стилей.
+   * @returns list of styles / список стилей
    */
-  protected readonly renderActions = (): VNode[] => {
-    if (
-      this.item.i('files').hasImage()
-      && !this.props.disabled
-      && !this.props.readonly
-    ) {
-      return this.item.callInstance(
-        'actions',
-        item => item.render(undefined, { class: this.classes?.value.actions }),
-        []
-      )
-    }
-
-    return []
-  }
-
-  /**
-   * Rendering method for the main body content (crop and dropzone).
-   *
-   * Метод рендеринга для основного содержимого (кадрирование и область загрузки).
-   * @returns array of virtual nodes / массив виртуальных нод
-   */
-  protected readonly renderBody = (): VNode[] => {
-    return [
-      h(
-        'div',
-        {
-          class: this.classes?.value.body
-        },
-        [
-          ...this.renderCrop(),
-          ...this.renderDropzone()
-        ]
-      )
-    ]
-  }
-
-  /**
-   * Rendering method for the image cropping component.
-   *
-   * Метод рендеринга для компонента кадрирования изображения.
-   * @returns array of virtual nodes / массив виртуальных нод
-   */
-  protected readonly renderCrop = (): VNode[] => {
-    if (this.item.i('files').hasImage()) {
-      return this.item.callInstance(
-        'imageCrop',
-        item => item.render(undefined, { class: this.classes?.value.crop }),
-        []
-      )
-    }
-
-    return []
-  }
-
-  /**
-   * Rendering method for the dropzone component.
-   *
-   * Метод рендеринга для компонента области загрузки.
-   * @returns array of virtual nodes / массив виртуальных нод
-   */
-  protected readonly renderDropzone = (): VNode[] => {
-    return this.item.i('dropzone').render(undefined, {
-      class: this.classes?.value.dropzone
-    })
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

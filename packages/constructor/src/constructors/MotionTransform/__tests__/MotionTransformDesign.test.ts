@@ -5,6 +5,7 @@ import type { ConstrClasses } from '@dxtmisha/functional'
 
 import { MotionTransform } from '../MotionTransform'
 import { MotionTransformDesign } from '../MotionTransformDesign'
+import type { MotionTransformControlItem } from '../basicTypes'
 import { defaultsMotionTransform, type MotionTransformPropsBasic } from '../props'
 import type {
   MotionTransformClasses,
@@ -266,7 +267,7 @@ describe('MotionTransformDesign', () => {
       document.body.appendChild(container)
       cleanups.push(() => container.remove())
 
-      let slotDataReceived: unknown
+      let slotDataReceived: MotionTransformControlItem | undefined
 
       const Component = defineComponent({
         setup() {
@@ -290,7 +291,7 @@ describe('MotionTransformDesign', () => {
       const Root = defineComponent({
         render() {
           return h(Component, null, {
-            head: (slotData: unknown) => {
+            head: (slotData: MotionTransformControlItem) => {
               slotDataReceived = slotData
               return h('div', { id: 'custom-head-content' }, 'Custom Header')
             },
@@ -314,9 +315,9 @@ describe('MotionTransformDesign', () => {
       expect(customBody?.textContent).toBe('Custom Body')
 
       expect(slotDataReceived).toBeDefined()
-      expect(typeof (slotDataReceived as any).isOpen).toBe('boolean')
-      expect(typeof (slotDataReceived as any).isShow).toBe('boolean')
-      expect((slotDataReceived as any).binds).toBeDefined()
+      expect(typeof slotDataReceived?.isOpen).toBe('boolean')
+      expect(typeof slotDataReceived?.isShow).toBe('boolean')
+      expect(slotDataReceived?.binds).toBeDefined()
     })
   })
 
@@ -482,8 +483,12 @@ describe('MotionTransformDesign', () => {
             MotionTransformPropsBasic
           >('d1.motionTransform', props)
 
-          classes = (design as any).initClasses()
-          styles = (design as any).initStyles()
+          const testableDesign = design as unknown as {
+            initClasses(): Partial<MotionTransformClasses>
+            initStyles(): Record<string, unknown>
+          }
+          classes = testableDesign.initClasses()
+          styles = testableDesign.initStyles()
 
           return design.render()
         }
@@ -578,7 +583,7 @@ describe('MotionTransformDesign', () => {
             MotionTransformClasses,
             MotionTransformPropsBasic
           >('d1.motionTransform', props, {
-            emits: emits as any,
+            emits: emits as never,
             classes: classesToken
           })
 
@@ -654,6 +659,52 @@ describe('MotionTransformDesign', () => {
 
       await nextTick()
       expect(injectedCreated).toBe(true)
+    })
+
+    it('should fall back to div tag when tagBody is omitted and render scrim when teleport is active', async () => {
+      const container = document.createElement('div')
+      document.body.appendChild(container)
+      cleanups.push(() => container.remove())
+
+      let designInstance!: MotionTransformDesign<
+        MotionTransformComponents,
+        MotionTransformExpose,
+        MotionTransformClasses,
+        MotionTransformPropsBasic
+      >
+
+      const Component = defineComponent({
+        setup() {
+          const props = reactive<MotionTransformPropsBasic>({
+            inDom: true,
+            tagBody: undefined
+          })
+
+          designInstance = new MotionTransformDesign<
+            MotionTransformComponents,
+            MotionTransformExpose,
+            MotionTransformClasses,
+            MotionTransformPropsBasic
+          >('d1.motionTransform', props)
+
+          return designInstance.render()
+        }
+      })
+
+      const app = createApp(Component)
+      app.mount(container)
+      cleanups.push(() => app.unmount())
+
+      await nextTick()
+
+      const bodyElement = container.querySelector('.d1-motionTransform__body')
+      expect(bodyElement?.tagName.toLowerCase()).toBe('div')
+
+      const item = (designInstance as unknown as { item: MotionTransform }).item
+      item.i('state').teleport.value = true
+      await nextTick()
+
+      expect(designInstance.renderScrim()).toHaveLength(1)
     })
   })
 })
