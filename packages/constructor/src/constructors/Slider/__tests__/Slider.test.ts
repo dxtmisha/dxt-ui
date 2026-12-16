@@ -123,7 +123,7 @@ describe('Slider (Full Component Integration)', () => {
     })
     await nextTick()
 
-    expect(logicInstance.hasInstance('event')).toBe(false)
+    expect(logicInstance.hasInstance('event')).toBe(true)
     expect(logicInstance.hasInstance('dragEvent')).toBe(false)
     expect(logicInstance.hasInstance('thumbMin')).toBe(false)
 

@@ -4,6 +4,8 @@ import { ref, shallowRef, watch } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 import { isFunction } from '@dxtmisha/functional-basic'
 
+import { setFormRecordValue } from '../../functions/setFormRecordValue'
+
 import type { FormElements } from './FormElements'
 import type { FormElementsNative } from './FormElementsNative'
 import type { FormPropsBasic } from './props'
@@ -151,7 +153,7 @@ export class FormError extends DesignLifecycleAbstract {
           || element.data?.validityMessage
           || ''
 
-        this.setErrorValue(errors, element.name, message)
+        setFormRecordValue(errors, element.name, message)
       }
     }
 
@@ -169,7 +171,7 @@ export class FormError extends DesignLifecycleAbstract {
 
     for (const [name, item] of Object.entries(this.native().get())) {
       if (item.status === false) {
-        this.setErrorValue(
+        setFormRecordValue(
           errors,
           name,
           item.validationMessage || item.validityMessage || ''
@@ -178,30 +180,5 @@ export class FormError extends DesignLifecycleAbstract {
     }
 
     return errors
-  }
-
-  /**
-   * Assigns an error message onto the errors map while guarding against `'__proto__'` prototype mutation.
-   *
-   * Записывает сообщение об ошибке в карту ошибок с защитой от мутации прототипа при ключе `'__proto__'`.
-   * @param errors target errors map / целевая карта ошибок
-   * @param name field name / имя поля
-   * @param message error message / сообщение об ошибке
-   */
-  protected setErrorValue(
-    errors: Record<string, string>,
-    name: string,
-    message: string
-  ): void {
-    if (name === '__proto__') {
-      Object.defineProperty(errors, name, {
-        value: message,
-        enumerable: true,
-        writable: true,
-        configurable: true
-      })
-    } else {
-      errors[name] = message
-    }
   }
 }

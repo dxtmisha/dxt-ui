@@ -4,6 +4,8 @@ import { shallowRef, watch, type Ref } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 import { inArray, isNull, setElementValue } from '@dxtmisha/functional-basic'
 
+import { setFormRecordValue } from '../../functions/setFormRecordValue'
+
 import type { FormElementsData, FormElementsValues } from './basicTypes'
 
 /** Input control types ignored during value collection and assignment / Типы элементов ввода, игнорируемые при сборе и присвоении значений */
@@ -83,7 +85,7 @@ export class FormElementsNative extends DesignLifecycleAbstract {
 
     for (const [name, item] of Object.entries(this.item.value)) {
       if (!isNull(item.value)) {
-        this.setRecordValue(values, name, item.value)
+        setFormRecordValue(values, name, item.value)
       }
     }
 
@@ -183,7 +185,7 @@ export class FormElementsNative extends DesignLifecycleAbstract {
     if (form?.elements) {
       for (const control of Array.from(form.elements)) {
         if (this.isInput(control)) {
-          this.setRecordValue(data, control.name, {
+          setFormRecordValue(data, control.name, {
             value: this.getElementValue(control),
             validationMessage: control.validationMessage,
             validity: control.validity,
@@ -193,7 +195,7 @@ export class FormElementsNative extends DesignLifecycleAbstract {
           this.isInvalidUncheckedRadio(control)
           && !Object.hasOwn(data, control.name)
         ) {
-          this.setRecordValue(data, control.name, {
+          setFormRecordValue(data, control.name, {
             value: undefined,
             validationMessage: control.validationMessage,
             validity: control.validity,
@@ -294,30 +296,5 @@ export class FormElementsNative extends DesignLifecycleAbstract {
     return input instanceof HTMLInputElement && input.type === 'checkbox'
       ? input.checked
       : input.value
-  }
-
-  /**
-   * Assigns a key-value pair onto a plain result object while guarding against `'__proto__'` prototype mutation.
-   *
-   * Записывает пару ключ-значение в результирующий объект с защитой от мутации прототипа при ключе `'__proto__'`.
-   * @param record target plain object / целевой объект
-   * @param name property name / имя свойства
-   * @param value value to assign / записываемое значение
-   */
-  protected setRecordValue<T extends Record<string, unknown>>(
-    record: T,
-    name: string,
-    value: T[string]
-  ): void {
-    if (name === '__proto__') {
-      Object.defineProperty(record, name, {
-        value,
-        enumerable: true,
-        writable: true,
-        configurable: true
-      })
-    } else {
-      (record as Record<string, unknown>)[name] = value
-    }
   }
 }

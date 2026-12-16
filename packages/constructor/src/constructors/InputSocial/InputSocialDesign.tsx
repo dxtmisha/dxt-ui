@@ -1,21 +1,15 @@
-import { h, mergeProps, type VNode } from 'vue'
-import {
-  type ConstrBind,
-  type ConstrOptions,
-  type ConstrStyles,
-  DesignConstructorAbstract
-} from '@dxtmisha/functional'
+import type { ConstrBind, ConstrOptions } from '@dxtmisha/functional'
 
-import { InputSocial } from './InputSocial'
+import { InputSocial, type InputSocialConstructors } from './InputSocial'
+import { InputDesignAbstract } from '../Input/InputDesignAbstract'
 
-import type { FieldControl, FieldPropsBasic } from '../Field'
+import type { FieldPropsBasic } from '../Field'
 import type { InputSocialPropsBasic } from './props'
 import type {
   InputSocialClasses,
   InputSocialComponents,
   InputSocialEmits,
-  InputSocialExpose,
-  InputSocialSlots
+  InputSocialExpose
 } from './types'
 
 /**
@@ -30,15 +24,7 @@ export class InputSocialDesign<
   EXPOSE extends InputSocialExpose,
   CLASSES extends InputSocialClasses,
   P extends InputSocialPropsBasic
-> extends DesignConstructorAbstract<
-    HTMLElement,
-    COMP,
-    InputSocialEmits,
-    EXPOSE,
-    InputSocialSlots,
-    CLASSES,
-    P
-  > {
+> extends InputDesignAbstract<COMP, InputSocialEmits, EXPOSE, CLASSES, P, InputSocialConstructors> {
   /** InputSocial logic instance / Экземпляр логики InputSocial */
   protected readonly item: InputSocial
 
@@ -103,88 +89,17 @@ export class InputSocialDesign<
   }
 
   /**
-   * Refines the received list of styles.
+   * Supplies the selected social network's field attributes.
    *
-   * Дорабатывает полученный список стилей.
-   * @returns map of inline styles / карта инлайн-стилей
+   * Возвращает атрибуты поля выбранной социальной сети.
+   * @returns social field attributes / атрибуты поля социальной сети
    */
-  protected initStyles(): ConstrStyles {
-    return {}
-  }
-
-  /**
-   * Renders the main field component with its inner structure.
-   *
-   * Рендерит основной компонент поля с его внутренней структурой.
-   * @returns array of rendered VNodes / массив отрендеренных VNode
-   */
-  protected initRender(): VNode[] {
-    return this.item.i('field').render(
-      {
-        ...this.slots,
-        default: this.renderInput
-      },
-      mergeProps(
-        this.getAttrs(),
-        {
-          class: this.classes?.value.main,
-          style: this.styles?.value,
-          validationMessage: this.item.i('validation').message,
-          icon: this.item.icon,
-          label: this.item.label,
-          prefix: this.item.prefix,
-          suffix: this.item.suffix
-        }
-      ) as Partial<ConstrBind<FieldPropsBasic>>
-    )
-  }
-
-  /**
-   * Rendering the input element.
-   *
-   * Рендер элемента ввода.
-   * @param input data for the input element / данные для элемента ввода
-   * @returns array of VNodes / массив VNode
-   */
-  readonly renderInput = (input: FieldControl): VNode[] => {
-    if (this.item.i('mask').is) {
-      return this.renderMask(input)
+  protected override getFieldExtra(): Partial<ConstrBind<FieldPropsBasic>> {
+    return {
+      icon: this.item.icon,
+      label: this.item.label,
+      prefix: this.item.prefix,
+      suffix: this.item.suffix
     }
-
-    return [h(
-      'input',
-      mergeProps(
-        this.item.binds,
-        input.binds,
-        {
-          ref: this.element
-        }
-      )
-    )]
-  }
-
-  /**
-   * Renders the mask element for the input.
-   *
-   * Рендерит элемент маски для ввода.
-   * @param input data for the input element / данные для элемента ввода
-   * @returns array of VNodes / массив VNode
-   */
-  readonly renderMask = (input: FieldControl): VNode[] => {
-    const event = this.item.i('event')
-
-    return this.item.i('mask').render(undefined, {
-      ref: this.element,
-      class: input.className,
-      align: this.props.align,
-      inputAttrs: mergeProps(
-        this.item.i('attributes').listForInput,
-        input.binds
-      ),
-      onFocus: event.onFocus,
-      onBlur: event.onBlur,
-      onInput: event.onInput,
-      onChange: event.onChange
-    })
   }
 }

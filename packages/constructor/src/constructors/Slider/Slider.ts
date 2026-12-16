@@ -1,6 +1,5 @@
 import { computed } from 'vue'
 import {
-  type ConstrBind,
   type ConstrClassObject,
   type ConstrItems,
   type ConstrStyles,
@@ -232,36 +231,6 @@ export class Slider extends DesignLogicAbstract<
   }
 
   /**
-   * Returns lazy event handlers for maximum thumb handle element.
-   *
-   * Возвращает ленивые обработчики событий для элемента максимального ползунка.
-   * @returns event bindings for maximum thumb / привязки событий для максимального ползунка
-   */
-  get eventsMax(): ConstrBind {
-    return {
-      onFocus: this.onFocusMax,
-      onKeydown: this.onKeydown,
-      onMousedown: this.onMousedownMax,
-      onTouchstart: this.onMousedownMax
-    }
-  }
-
-  /**
-   * Returns lazy event handlers for minimum thumb handle element.
-   *
-   * Возвращает ленивые обработчики событий для элемента минимального ползунка.
-   * @returns event bindings for minimum thumb / привязки событий для минимального ползунка
-   */
-  get eventsMin(): ConstrBind {
-    return {
-      onFocus: this.onFocusMin,
-      onKeydown: this.onKeydown,
-      onMousedown: this.onMousedownMin,
-      onTouchstart: this.onMousedownMin
-    }
-  }
-
-  /**
    * Computed CSS custom property styles.
    *
    * Вычисляемые стили пользовательских переменных CSS.
@@ -285,63 +254,5 @@ export class Slider extends DesignLogicAbstract<
    */
   get tabindex(): number {
     return this.i('enabled').isEnabled ? 0 : -1
-  }
-
-  /**
-   * Delegates focus event for maximum thumb handle to the lazy event manager.
-   *
-   * Делегирует событие фокуса максимального ползунка ленивому менеджеру событий.
-   */
-  readonly onFocusMax = (): void => {
-    this.i('event').onFocusMax()
-  }
-
-  /**
-   * Delegates focus event for minimum thumb handle to the lazy event manager.
-   *
-   * Делегирует событие фокуса минимального ползунка ленивому менеджеру событий.
-   */
-  readonly onFocusMin = (): void => {
-    this.i('event').onFocusMin()
-  }
-
-  /**
-   * Delegates keyboard navigation event to the lazy event manager.
-   *
-   * Делегирует событие клавиатурной навигации ленивому менеджеру событий.
-   * @param event keyboard event / событие клавиатуры
-   */
-  readonly onKeydown = (event: KeyboardEvent): void => {
-    this.i('event').onKeydown(event)
-  }
-
-  /**
-   * Delegates pointer start interaction on selection track to the lazy event manager.
-   *
-   * Делегирует начало взаимодействия указателем на дорожке выбора ленивому менеджеру событий.
-   * @param event mouse or touch event / событие мыши или касания
-   */
-  readonly onMousedown = (event: MouseEvent | TouchEvent): void => {
-    this.i('event').onMousedown(event)
-  }
-
-  /**
-   * Delegates pointer start interaction for maximum thumb handle to the lazy event manager.
-   *
-   * Делегирует начало взаимодействия указателем для максимального ползунка ленивому менеджеру событий.
-   * @param event mouse or touch event / событие мыши или касания
-   */
-  readonly onMousedownMax = (event: MouseEvent | TouchEvent): void => {
-    this.i('event').onMousedownMax(event)
-  }
-
-  /**
-   * Delegates pointer start interaction for minimum thumb handle to the lazy event manager.
-   *
-   * Делегирует начало взаимодействия указателем для минимального ползунка ленивому менеджеру событий.
-   * @param event mouse or touch event / событие мыши или касания
-   */
-  readonly onMousedownMin = (event: MouseEvent | TouchEvent): void => {
-    this.i('event').onMousedownMin(event)
   }
 }

@@ -2,6 +2,8 @@
 
 import { isFunction, isNull } from '@dxtmisha/functional-basic'
 
+import { setFormRecordValue } from '../../functions/setFormRecordValue'
+
 import type { FieldValidationItem } from '../../types/fieldTypes'
 import type { FormElements } from './FormElements'
 import type {
@@ -55,7 +57,7 @@ export class FormElementsValue {
           ? (hasPopulatedData ? element.data : { ...element.data, value })
           : { value }
 
-        this.setRecordValue(data, element.name, nextData)
+        setFormRecordValue(data, element.name, nextData)
       }
     }
 
@@ -98,7 +100,7 @@ export class FormElementsValue {
       const value = this.getElementValue(element)
 
       if (!isNull(value)) {
-        this.setRecordValue(values, element.name, value)
+        setFormRecordValue(values, element.name, value)
       }
     }
 
@@ -295,30 +297,5 @@ export class FormElementsValue {
     }
 
     return this
-  }
-
-  /**
-   * Assigns a key-value pair onto a plain result object while guarding against `'__proto__'` prototype mutation.
-   *
-   * Записывает пару ключ-значение в результирующий объект с защитой от мутации прототипа при ключе `'__proto__'`.
-   * @param record target plain object / целевой объект
-   * @param name property name / имя свойства
-   * @param value value to assign / записываемое значение
-   */
-  protected setRecordValue<T extends Record<string, unknown>>(
-    record: T,
-    name: string,
-    value: T[string]
-  ): void {
-    if (name === '__proto__') {
-      Object.defineProperty(record, name, {
-        value,
-        enumerable: true,
-        writable: true,
-        configurable: true
-      })
-    } else {
-      (record as Record<string, unknown>)[name] = value
-    }
   }
 }

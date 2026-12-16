@@ -45,7 +45,7 @@ describe('Slider (SSR)', () => {
     scope.stop()
   })
 
-  it('renders full SliderDesign to deterministic HTML string in SSR with lazy helpers unallocated', async () => {
+  it('renders full SliderDesign to deterministic HTML string in SSR without starting drag handling', async () => {
     expect(typeof window).toBe('undefined')
     expect(typeof document).toBe('undefined')
 
@@ -109,10 +109,10 @@ describe('Slider (SSR)', () => {
     expect(htmlFirst).toContain('d1-slider__thumbMax')
     expect(htmlFirst).not.toContain('d1-slider__thumbMin')
 
-    // Lazy interaction and optional helpers must remain unallocated in SSR
+    // Rendering resolves event bindings but keeps drag and focus helpers lazy
     expect(logicInstance.hasInstance('dragEvent')).toBe(false)
     expect(logicInstance.hasInstance('emit')).toBe(false)
-    expect(logicInstance.hasInstance('event')).toBe(false)
+    expect(logicInstance.hasInstance('event')).toBe(true)
     expect(logicInstance.hasInstance('focus')).toBe(false)
     expect(logicInstance.hasInstance('go')).toBe(false)
     expect(logicInstance.hasInstance('sliderElement')).toBe(false)

@@ -174,8 +174,8 @@ export class SliderDesign<
       h('div', {
         class: this.classes?.value.select,
         ...AriaStaticInclude.hidden(),
-        onMousedown: this.item.onMousedown,
-        onTouchstart: this.item.onMousedown
+        onMousedown: this.item.i('event').onMousedown,
+        onTouchstart: this.item.i('event').onMousedown
       })
     ]
   }
@@ -241,7 +241,7 @@ export class SliderDesign<
             tabindex: this.item.tabindex,
             ...thumbMin.aria,
             ...this.item.i('enabled').aria,
-            ...this.item.eventsMin
+            ...this.item.i('event').eventsMin
           },
           this.renderThumbContent(minLabelContent)
         )
@@ -279,7 +279,7 @@ export class SliderDesign<
           tabindex: this.item.tabindex,
           ...thumbMax.aria,
           ...this.item.i('enabled').aria,
-          ...this.item.eventsMax
+          ...this.item.i('event').eventsMax
         },
         this.renderThumbContent(maxLabelContent)
       )

@@ -117,7 +117,7 @@ describe('Slider (Orchestrator Unit)', () => {
     scope.stop()
   })
 
-  it('should delegate events lazily and clean up dragEvent via DesignLifecycleAbstract on unmount', () => {
+  it('should resolve the event manager on demand and clean up dragEvent via DesignLifecycleAbstract on unmount', () => {
     const props = reactive<SliderProps>({ min: 0, max: 100, value: 50 })
     const element = ref<HTMLDivElement | undefined>(undefined)
     const naming = new DesignName('d1.slider')
@@ -143,22 +143,23 @@ describe('Slider (Orchestrator Unit)', () => {
     const app = createApp(HostComponent)
     app.mount(container)
 
-    expect(slider.eventsMin).toHaveProperty('onFocus', slider.onFocusMin)
-    expect(slider.eventsMax).toHaveProperty('onFocus', slider.onFocusMax)
     expect(slider.hasInstance('event')).toBe(false)
+    const event = slider.i('event')
+    expect(event.eventsMin).toHaveProperty('onFocus', event.onFocusMin)
+    expect(event.eventsMax).toHaveProperty('onFocus', event.onFocusMax)
 
-    slider.onFocusMin()
+    event.onFocusMin()
     expect(slider.hasInstance('event')).toBe(true)
     expect(slider.i('focus').get()).toBe(SliderFocusType.min)
 
-    slider.onFocusMax()
+    event.onFocusMax()
     expect(slider.i('focus').get()).toBe(SliderFocusType.max)
 
-    slider.onKeydown({ key: 'ArrowRight', preventDefault: vi.fn() } as unknown as KeyboardEvent)
+    event.onKeydown({ key: 'ArrowRight', preventDefault: vi.fn() } as unknown as KeyboardEvent)
     expect(slider.i('model').get()).toBe(51)
     expect(emitsSpy).toHaveBeenCalledWith('changeLite', 51)
 
-    slider.onMousedownMax({
+    event.onMousedownMax({
       button: 0,
       preventDefault: vi.fn(),
       stopPropagation: vi.fn(),
