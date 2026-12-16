@@ -1,0 +1,35 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/2. Cơ sở dữ liệu & Truy vấn'/>
+
+# Cơ sở dữ liệu & Truy vấn
+
+`@dxtmisha/cms-api` sử dụng PostgreSQL với Drizzle ORM và đóng gói kết nối, trình tạo truy vấn cũng như thao tác thực thể vào các lớp và hàm tái sử dụng.
+
+## Quản lý kết nối (`CmsDbInstance` & `useCmsDb`)
+
+- `CmsDbInstance` quản lý vòng đời thực thể Drizzle `CmsDb` và chuỗi kết nối.
+- `useCmsDb` cung cấp quyền truy cập trực tiếp vào kết nối cơ sở dữ liệu hiện tại trong các trình xử lý máy chủ.
+
+```ts
+import { CmsDbInstance, useCmsDb } from '@dxtmisha/cms-api'
+
+const dbInstance = new CmsDbInstance(process.env.DATABASE_URL)
+const db = useCmsDb(dbInstance)
+```
+
+## Trình tạo truy vấn (`CmsDbQuery` & `CmsDbRelation`)
+
+- `CmsDbQuery` xây dựng các truy vấn SELECT, INSERT, UPDATE, DELETE an toàn kiểu với phân trang, sắp xếp, tìm kiếm và lọc trạng thái hệ thống.
+- `CmsDbRelation` xử lý các truy vấn bảng trung gian nhiều-nhiều (như vai trò của người dùng, quyền của vai trò).
+
+## Hệ thống lớp trừu tượng
+
+Các trình quản lý và thực thể được xây dựng trên các lớp cơ sở dạng mô-đun:
+- **Cơ sở & Thực thể**: `CmsDbAbstract`, `CmsDbItemAbstract`, `CmsDbCodeAbstract`, `CmsDbBasicInfoAbstract`, `CmsDbCreatedOriginAbstract`, `CmsDbSystemStatusAbstract`, `CmsDbTimestampAbstract`, `CmsDbValuesAbstract`, `CmsDbUserRoleAbstract`, `CmsDbUserPermissionAbstract`.
+- **Truy vấn danh sách**: `CmsDbListAbstract`, `CmsDbListCreatedOriginAbstract`, `CmsDbListLimitAbstract`, `CmsDbListOrderAbstract`, `CmsDbListSearchAbstract`, `CmsDbListSelectAbstract`, `CmsDbListSystemStatusAbstract`, `CmsDbListWhereAbstract`.
+
+## Tiện ích Schema & Truy vấn
+
+- **Cột dữ liệu**: `getCmsBaseColumns`, `getCmsBasicInfoColumns`, `getCmsIdColumn`, `getCmsCodeColumn`, `getCmsNameColumn`, `getCmsDescriptionColumn`, `getCmsMetadataColumn`, `getCmsSystemStatusColumn`, `getCmsCreatedOriginColumn`, `getCmsTimestampColumns`, `getCmsCreatedAtColumn`, `getCmsUpdatedAtColumn`.
+- **Tiện ích truy vấn**: `escapeCmsSearchPattern`, `toIds`, `toCodes`, `toColumnKey`, `toOrderBy`.

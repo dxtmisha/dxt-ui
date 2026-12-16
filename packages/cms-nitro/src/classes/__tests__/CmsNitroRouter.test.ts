@@ -1,19 +1,29 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import type { H3 } from 'nitro/h3'
 
+vi.mock('@dxtmisha/cms-api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@dxtmisha/cms-api')>()
+
+  return {
+    ...actual,
+    apiCmsAuthLogin: vi.fn(async () => ({ status: 'success', data: { user: { id: 1 }, session: { id: 10 } } })),
+    apiCmsAuthLogout: vi.fn(async () => ({ status: 'success', data: { revoked: true } })),
+    apiCmsAuthLogoutAll: vi.fn(async () => ({ status: 'success', data: { revokedCount: 2 } })),
+    apiCmsAuthMe: vi.fn(async () => ({ status: 'success', data: { user: { id: 1 }, session: { id: 10 } } })),
+    apiCmsAuthSessionList: vi.fn(async () => ({ status: 'success', data: [] })),
+    apiCmsAuthSessionRevoke: vi.fn(async () => ({ status: 'success', data: { revoked: true } }))
+  }
+})
+
 import { CmsNitroRouter } from '../CmsNitroRouter'
 
 describe('CmsNitroRouter', () => {
   afterEach(() => {
-    vi.useRealTimers()
     vi.restoreAllMocks()
   })
 
   describe('Standard functional requirements', () => {
-    it('exposes getters, initialization state, and idempotent init()', async () => {
-      vi.useFakeTimers()
-      vi.setSystemTime(new Date('2026-12-07T19:00:00.000Z'))
-
+    it('exposes getters, initialization state, and idempotent init() with auth routes', async () => {
       const instance = new CmsNitroRouter({ basePath: 'cms/' })
 
       expect(instance.isInitialized()).toBe(false)
@@ -28,31 +38,56 @@ describe('CmsNitroRouter', () => {
       expect(instance.init()).toBe(router)
       expectTypeOf(router).toEqualTypeOf<H3>()
 
-      const response = await router.request('/cms/test', { method: 'GET' })
-      expect(response.status).toBe(200)
-      await expect(response.json()).resolves.toEqual({
+      const meResponse = await router.request('/cms/auth/me', { method: 'GET' })
+      expect(meResponse.status).toBe(200)
+      await expect(meResponse.json()).resolves.toEqual({
         status: 'success',
-        data: {
-          message: 'CMS Nitro plugin API works!',
-          basePath: '/cms',
-          timestamp: '2026-12-07T19:00:00.000Z'
-        }
+        data: { user: { id: 1 }, session: { id: 10 } }
       })
 
-      const subAppResponse = await instance.getApp().request('/test', { method: 'GET' })
+      const loginResponse = await router.request('/cms/auth/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ identifier: 'admin', password: 'secret' })
+      })
+      expect(loginResponse.status).toBe(200)
+
+      const logoutResponse = await router.request('/cms/auth/logout', { method: 'POST' })
+      expect(logoutResponse.status).toBe(200)
+
+      const logoutAllResponse = await router.request('/cms/auth/logout-all', { method: 'POST' })
+      expect(logoutAllResponse.status).toBe(200)
+
+      const sessionsResponse = await router.request('/cms/auth/sessions', { method: 'GET' })
+      expect(sessionsResponse.status).toBe(200)
+
+      const revokePostResponse = await router.request('/cms/auth/sessions/revoke', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ sessionId: 10 })
+      })
+      expect(revokePostResponse.status).toBe(200)
+
+      const revokeDeleteResponse = await router.request('/cms/auth/sessions/10', { method: 'DELETE' })
+      expect(revokeDeleteResponse.status).toBe(200)
+
+      const subAppResponse = await instance.getApp().request('/auth/me', { method: 'GET' })
       expect(subAppResponse.status).toBe(200)
     })
   })
 
   describe('Boundary values, isolation, and route matching', () => {
-    it('handles nullish defaults and rejects unmatched methods or routes with 404', async () => {
+    it('handles nullish defaults and rejects unmatched methods or removed /test route with 404', async () => {
       const defaultRouter = new CmsNitroRouter({ basePath: null }).init()
 
-      const okResponse = await defaultRouter.request('/api/cms/test', { method: 'GET' })
+      const okResponse = await defaultRouter.request('/api/cms/auth/me', { method: 'GET' })
       expect(okResponse.status).toBe(200)
 
-      const postResponse = await defaultRouter.request('/api/cms/test', { method: 'POST' })
-      expect(postResponse.status).toBe(404)
+      const postMeResponse = await defaultRouter.request('/api/cms/auth/me', { method: 'POST' })
+      expect(postMeResponse.status).toBe(404)
+
+      const removedTestResponse = await defaultRouter.request('/api/cms/test', { method: 'GET' })
+      expect(removedTestResponse.status).toBe(404)
 
       const missingResponse = await defaultRouter.request('/api/cms/missing', { method: 'GET' })
       expect(missingResponse.status).toBe(404)
@@ -67,9 +102,9 @@ describe('CmsNitroRouter', () => {
 
       expect(options).toEqual(snapshot)
 
-      const firstResponse = await first.request('/v1/cms/test', { method: 'GET' })
-      const secondResponse = await second.request('/test', { method: 'GET' })
-      const crossMiss = await first.request('/test', { method: 'GET' })
+      const firstResponse = await first.request('/v1/cms/auth/me', { method: 'GET' })
+      const secondResponse = await second.request('/auth/me', { method: 'GET' })
+      const crossMiss = await first.request('/auth/me', { method: 'GET' })
 
       expect(firstResponse.status).toBe(200)
       expect(secondResponse.status).toBe(200)

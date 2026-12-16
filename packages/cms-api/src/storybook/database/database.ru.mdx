@@ -1,0 +1,35 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/2. База данных и запросы'/>
+
+# База данных и запросы
+
+`@dxtmisha/cms-api` работает с PostgreSQL через Drizzle ORM и инкапсулирует подключения, построение запросов и операции с сущностями в переиспользуемые классы и хелперы.
+
+## Управление подключением (`CmsDbInstance` и `useCmsDb`)
+
+- `CmsDbInstance` управляет жизненным циклом экземпляра Drizzle `CmsDb` и строкой подключения.
+- `useCmsDb` возвращает активный экземпляр базы данных для серверных обработчиков и сервисов.
+
+```ts
+import { CmsDbInstance, useCmsDb } from '@dxtmisha/cms-api'
+
+const dbInstance = new CmsDbInstance(process.env.DATABASE_URL)
+const db = useCmsDb(dbInstance)
+```
+
+## Построитель запросов (`CmsDbQuery` и `CmsDbRelation`)
+
+- `CmsDbQuery` формирует типизированные запросы SELECT, INSERT, UPDATE и DELETE с пагинацией, сортировкой, поиском и фильтрацией по системному статусу.
+- `CmsDbRelation` упрощает работу со связями «многие ко многим» (например, пользователь–роль и роль–право).
+
+## Иерархия абстрактных классов
+
+Менеджеры и сущности построены на модульных базовых классах:
+- **Базовые классы и элементы**: `CmsDbAbstract`, `CmsDbItemAbstract`, `CmsDbCodeAbstract`, `CmsDbBasicInfoAbstract`, `CmsDbCreatedOriginAbstract`, `CmsDbSystemStatusAbstract`, `CmsDbTimestampAbstract`, `CmsDbValuesAbstract`, `CmsDbUserRoleAbstract`, `CmsDbUserPermissionAbstract`.
+- **Списки и фильтрация**: `CmsDbListAbstract`, `CmsDbListCreatedOriginAbstract`, `CmsDbListLimitAbstract`, `CmsDbListOrderAbstract`, `CmsDbListSearchAbstract`, `CmsDbListSelectAbstract`, `CmsDbListSystemStatusAbstract`, `CmsDbListWhereAbstract`.
+
+## Схема и вспомогательные функции
+
+- **Колонки схемы**: `getCmsBaseColumns`, `getCmsBasicInfoColumns`, `getCmsIdColumn`, `getCmsCodeColumn`, `getCmsNameColumn`, `getCmsDescriptionColumn`, `getCmsMetadataColumn`, `getCmsSystemStatusColumn`, `getCmsCreatedOriginColumn`, `getCmsTimestampColumns`, `getCmsCreatedAtColumn`, `getCmsUpdatedAtColumn`.
+- **Хелперы запросов**: `escapeCmsSearchPattern`, `toIds`, `toCodes`, `toColumnKey`, `toOrderBy`.

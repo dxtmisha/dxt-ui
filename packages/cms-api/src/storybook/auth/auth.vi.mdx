@@ -1,0 +1,37 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/3. Xác thực & Phiên làm việc'/>
+
+# Xác thực & Phiên làm việc
+
+`@dxtmisha/cms-api` cung cấp hệ thống xác thực phiên phía máy chủ hoàn chỉnh cho Admin UI, độc lập với framework HTTP.
+
+## Kiến trúc
+
+- **`CmsAuth`**: Bộ điều phối chính mở rộng `CmsAuthSession` với bước xác minh thông tin đăng nhập và cấu hình toàn cục (`CmsAuth.init()`).
+- **`CmsAuthSession`**: Tạo phiên, gia hạn trượt (sliding expiration), xác định phiên, liệt kê thiết bị đang hoạt động và thu hồi phiên.
+- **`CmsAuthCredentials`**: Xác minh email/username + mật khẩu qua `CmsPassword` kèm cơ chế chống dò mật khẩu.
+- **`CmsAuthRateLimiter`**: Theo dõi số lần đăng nhập thất bại và khóa tạm thời qua `CmsStorage`.
+- **`CmsAuthToken`**: Tạo mã phiên 256-bit và chỉ lưu giá trị băm SHA-256 trong PostgreSQL.
+- **`CmsAuthCookie`**: Đọc, ghi và xóa cookie `HttpOnly; Secure; SameSite=Lax` thông qua `CookieStorage`.
+
+## Các hàm API dựng sẵn
+
+- `apiCmsAuthLogin` — xác thực thông tin đăng nhập, tạo phiên và ghi cookie phiên.
+- `apiCmsAuthMe` — xác định người dùng và phiên hiện tại từ cookie hoặc token truyền vào.
+- `apiCmsAuthLogout` — thu hồi phiên hiện tại và xóa cookie.
+- `apiCmsAuthLogoutAll` — thu hồi toàn bộ phiên đang hoạt động của người dùng (hỗ trợ `keepCurrent`).
+- `apiCmsAuthSessionList` — liệt kê các phiên đang hoạt động của người dùng (kèm cờ `isCurrent`).
+- `apiCmsAuthSessionRevoke` — thu hồi một phiên cụ thể thuộc quyền sở hữu của người dùng hiện tại.
+
+```ts
+import { apiCmsAuthLogin, apiCmsAuthMe, apiCmsAuthLogout } from '@dxtmisha/cms-api'
+
+const loginResponse = await apiCmsAuthLogin({
+  identifier: 'admin@example.com',
+  password: 'secret'
+})
+
+const meResponse = await apiCmsAuthMe()
+await apiCmsAuthLogout()
+```

@@ -1,0 +1,31 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/5. Файлы и хранилища'/>
+
+# Файлы и хранилища
+
+`@dxtmisha/cms-api` предоставляет единую архитектуру провайдеров (`CmsProviderAbstract`) для работы с файлами и key-value хранилищами.
+
+## Файловые провайдеры (`CmsFile`)
+
+`CmsFile` делегирует загрузку, чтение, получение URL и удаление файлов подключаемым адаптерам на базе `CmsFileAbstract`:
+- `CmsFileLocal` — локальная файловая система
+- `CmsFileAmazon` — хранилище Amazon S3
+- `CmsFileCloudflareR2` — хранилище Cloudflare R2
+- `CmsFileGoogle` — Google Cloud Storage
+
+```ts
+import { CmsFile, CmsFileLocal } from '@dxtmisha/cms-api'
+
+CmsFile.init(new CmsFileLocal({ baseDir: './uploads', publicUrl: '/uploads' }))
+```
+
+## Key-Value хранилища (`CmsStorage`)
+
+`CmsStorage` предоставляет единый асинхронный интерфейс (`get`, `set`, `remove`, `clear`), который используется в `CmsAuthRateLimiter`, `CmsVerification` и пользовательском коде:
+- `CmsStorageLocal` — локальное хранилище в памяти
+- `CmsStorageCloudflareKv` — адаптер для Cloudflare Workers KV
+
+## Коды подтверждения (`CmsVerification`)
+
+`CmsVerification` генерирует, сохраняет (через `CmsStorage`) и проверяет одноразовые коды подтверждения с ограничением времени жизни и числа попыток.

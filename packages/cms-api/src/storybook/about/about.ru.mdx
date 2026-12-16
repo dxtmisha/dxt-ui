@@ -1,0 +1,43 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/# О библиотеке'/>
+
+# [@dxtmisha/cms-api](https://github.com/dxtmisha/dxt-ui/tree/main/packages/cms-api)
+
+`@dxtmisha/cms-api` — это независимая от серверного фреймворка ядровая библиотека для DXT CMS, включающая работу с базой данных, аутентификацию, ролевую модель доступа (RBAC), провайдеры файлов и хранилищ, а также стандартизированные обработчики API.
+
+## Установка
+
+```bash
+npm i @dxtmisha/cms-api
+```
+
+## Зачем нужна эта библиотека?
+
+Серверная часть CMS требует единообразной работы с БД, безопасного управления сессиями, проверки прав доступа, загрузки файлов и предсказуемой обработки ошибок API. `@dxtmisha/cms-api` инкапсулирует всю серверную бизнес-логику независимо от HTTP-фреймворка (Nitro/H3, Express, Fastify, Hono и др.), оставляя маршруты тонкими и строго типизированными.
+
+## Основные возможности
+
+**Слой базы данных и запросов (PostgreSQL + Drizzle ORM)**
+- `CmsDbInstance`, `CmsDbQuery`, `CmsDbRelation` и `useCmsDb` для управления подключениями к БД, типизированных выборок, связей, пагинации, поиска, сортировки и фильтрации по системному статусу.
+- `initCms` и функции `seedCms*` для инициализации и наполнения базы источниками создания, правами, ролями и учётной записью администратора по умолчанию.
+
+**Аутентификация и сессии**
+- `CmsAuth`, `CmsAuthSession`, `CmsAuthCredentials`, `CmsAuthCookie`, `CmsAuthToken` и `CmsAuthRateLimiter` для проверки паролей, защиты от перебора (rate limiting), непрозрачных 256-битных токенов сессии (в БД хранятся как SHA-256 хэши), скользящего продления и работы с `HttpOnly` cookie через `CookieStorage`.
+- Готовые API-функции: `apiCmsAuthLogin`, `apiCmsAuthLogout`, `apiCmsAuthLogoutAll`, `apiCmsAuthMe`, `apiCmsAuthSessionList` и `apiCmsAuthSessionRevoke`.
+
+**Пользователи, роли, права и источники (RBAC)**
+- Классы сущностей и менеджеров (`CmsUserItem` / `CmsUserManager`, `CmsRoleItem` / `CmsRoleManager`, `CmsPermissionItem` / `CmsPermissionManager`, `CmsCreatedOriginItem` / `CmsCreatedOriginManager`, `CmsSessionItem` / `CmsSessionManager`).
+- CRUD-функции API для ролей, прав доступа и источников создания (`apiCmsRole*`, `apiCmsPermission*`, `apiCmsCreatedOrigin*`) на базе `executeCmsApi*`.
+
+**Файловые провайдеры и хранилища**
+- Единая файловая абстракция (`CmsFile`, `CmsFileAbstract`) с адаптерами `CmsFileLocal`, `CmsFileAmazon`, `CmsFileCloudflareR2` и `CmsFileGoogle`.
+- Абстракция key-value хранилища (`CmsStorage`, `CmsStorageAbstract`) с реализациями `CmsStorageLocal` и `CmsStorageCloudflareKv`.
+
+**Безопасность и единый формат ответов API**
+- `CmsPassword` и `CmsVerification` для хэширования паролей и кодов подтверждения.
+- `executeCmsApi`, `toApiErrorResponse` и `registerCmsErrorCauses` для стандартизированного формата `{ status: 'success', data }` и `{ status: 'error', code, message }`.
+
+## Git
+
+[https://github.com/dxtmisha/dxt-ui/tree/main/packages/cms-api](https://github.com/dxtmisha/dxt-ui/tree/main/packages/cms-api)

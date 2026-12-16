@@ -75,12 +75,15 @@ export abstract class CmsDbUserRoleAbstract<
   }
 
   /**
-   * Returns a plain object representation of the user record including optional `createdOriginData` and assigned `roles` with their permissions.
+   * Returns a plain object representation of the user record including optional `createdOriginData`, assigned `roles` codes, and `rolesData` with permissions.
    *
-   * Возвращает объект с данными записи пользователя, включая необязательный `createdOriginData` и назначенные роли `roles` с их правами доступа.
-   * @returns User record snapshot with optional `createdOriginData` and `roles`, or undefined / Копия записи пользователя с необязательным `createdOriginData` и `roles` или undefined
+   * Возвращает объект с данными записи пользователя, включая необязательный `createdOriginData`, коды назначенных ролей `roles` и полные данные ролей `rolesData` с правами доступа.
+   * @returns User record snapshot with optional `createdOriginData`, `roles`, and `rolesData`, or undefined / Копия записи пользователя с необязательным `createdOriginData`, `roles` и `rolesData` или undefined
    */
-  override async toJSON(): Promise<(CmsDbCreatedOriginJson<TData> & { roles: CmsRoleJson[] }) | undefined> {
+  override async toJSON(): Promise<(CmsDbCreatedOriginJson<TData> & {
+    roles: string[]
+    rolesData: CmsRoleJson[]
+  }) | undefined> {
     const data = await super.toJSON()
 
     if (!data) {
@@ -93,7 +96,8 @@ export abstract class CmsDbUserRoleAbstract<
 
     return {
       ...data,
-      roles: roleJsonList
+      roles: roleJsonList.map(roleJson => roleJson.code),
+      rolesData: roleJsonList
     }
   }
 }

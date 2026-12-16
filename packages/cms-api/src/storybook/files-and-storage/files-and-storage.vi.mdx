@@ -1,0 +1,31 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/5. Lưu trữ Tệp tin & Key-Value'/>
+
+# Lưu trữ Tệp tin & Key-Value
+
+`@dxtmisha/cms-api` cung cấp kiến trúc provider thống nhất (`CmsProviderAbstract`) cho cả lưu trữ tệp tin và bộ nhớ đệm key-value.
+
+## Lưu trữ Tệp tin (`CmsFile`)
+
+`CmsFile` ủy quyền tải lên, đọc, tạo URL và xóa tệp cho các bộ chuyển đổi kế thừa `CmsFileAbstract`:
+- `CmsFileLocal` — hệ thống tệp cục bộ
+- `CmsFileAmazon` — lưu trữ tương thích Amazon S3
+- `CmsFileCloudflareR2` — lưu trữ Cloudflare R2
+- `CmsFileGoogle` — Google Cloud Storage
+
+```ts
+import { CmsFile, CmsFileLocal } from '@dxtmisha/cms-api'
+
+CmsFile.init(new CmsFileLocal({ baseDir: './uploads', publicUrl: '/uploads' }))
+```
+
+## Lưu trữ Key-Value (`CmsStorage`)
+
+`CmsStorage` cung cấp giao diện bất đồng bộ thống nhất (`get`, `set`, `remove`, `clear`) được dùng bởi `CmsAuthRateLimiter`, `CmsVerification` và logic máy chủ tùy chỉnh:
+- `CmsStorageLocal` — lưu trữ cục bộ trong bộ nhớ
+- `CmsStorageCloudflareKv` — bộ chuyển đổi Cloudflare Workers KV
+
+## Mã xác minh (`CmsVerification`)
+
+`CmsVerification` tạo, lưu trữ (qua `CmsStorage`) và xác thực mã xác minh tạm thời kèm thời hạn và giới hạn số lần thử.

@@ -1,0 +1,35 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/2. Database & Queries'/>
+
+# Database & Queries
+
+`@dxtmisha/cms-api` uses PostgreSQL with Drizzle ORM and wraps connections, query construction, and entity operations into reusable classes and composables.
+
+## Connection Management (`CmsDbInstance` & `useCmsDb`)
+
+- `CmsDbInstance` manages the Drizzle `CmsDb` instance lifecycle and connection string resolution.
+- `useCmsDb` provides direct access to the active database instance in server handlers and services.
+
+```ts
+import { CmsDbInstance, useCmsDb } from '@dxtmisha/cms-api'
+
+const dbInstance = new CmsDbInstance(process.env.DATABASE_URL)
+const db = useCmsDb(dbInstance)
+```
+
+## Query Builder (`CmsDbQuery` & `CmsDbRelation`)
+
+- `CmsDbQuery` builds type-safe SELECT, INSERT, UPDATE, and DELETE queries with pagination, sorting, search filtering, and system-status handling.
+- `CmsDbRelation` handles many-to-many junction table queries (such as user–role and role–permission relations).
+
+## Abstract Repository Hierarchy
+
+Entity managers and items are built on modular abstract classes:
+- **Base & Item**: `CmsDbAbstract`, `CmsDbItemAbstract`, `CmsDbCodeAbstract`, `CmsDbBasicInfoAbstract`, `CmsDbCreatedOriginAbstract`, `CmsDbSystemStatusAbstract`, `CmsDbTimestampAbstract`, `CmsDbValuesAbstract`, `CmsDbUserRoleAbstract`, `CmsDbUserPermissionAbstract`.
+- **List Queries**: `CmsDbListAbstract`, `CmsDbListCreatedOriginAbstract`, `CmsDbListLimitAbstract`, `CmsDbListOrderAbstract`, `CmsDbListSearchAbstract`, `CmsDbListSelectAbstract`, `CmsDbListSystemStatusAbstract`, `CmsDbListWhereAbstract`.
+
+## Schema & Formatting Helpers
+
+- **Column builders**: `getCmsBaseColumns`, `getCmsBasicInfoColumns`, `getCmsIdColumn`, `getCmsCodeColumn`, `getCmsNameColumn`, `getCmsDescriptionColumn`, `getCmsMetadataColumn`, `getCmsSystemStatusColumn`, `getCmsCreatedOriginColumn`, `getCmsTimestampColumns`, `getCmsCreatedAtColumn`, `getCmsUpdatedAtColumn`.
+- **Query helpers**: `escapeCmsSearchPattern`, `toIds`, `toCodes`, `toColumnKey`, `toOrderBy`.

@@ -6,6 +6,18 @@ vi.mock('nitro/runtime-config', () => ({
   useRuntimeConfig: () => mockRuntimeConfig
 }))
 
+vi.mock('@dxtmisha/cms-api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@dxtmisha/cms-api')>()
+
+  return {
+    ...actual,
+    apiCmsAuthMe: vi.fn(async () => ({
+      status: 'success',
+      data: { user: { id: 1 }, session: { id: 10 } }
+    }))
+  }
+})
+
 import handler from '../handler'
 
 describe('handler', () => {
@@ -19,12 +31,13 @@ describe('handler', () => {
       cms: { basePath: '/api/cms' }
     }
 
-    const response = await handler.fetch('https://example.com/api/cms/test')
+    const response = await handler.fetch('https://example.com/api/cms/auth/me')
     expect(response.status).toBe(200)
     await expect(response.json()).resolves.toMatchObject({
       status: 'success',
       data: {
-        basePath: '/api/cms'
+        user: { id: 1 },
+        session: { id: 10 }
       }
     })
   })

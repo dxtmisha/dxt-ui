@@ -1,0 +1,29 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/4. Пользователи, роли и права'/>
+
+# Пользователи, роли и права
+
+`@dxtmisha/cms-api` организует ролевую модель доступа (RBAC) и управление сущностями через пары классов **Item** (запись) и **Manager** (менеджер таблицы).
+
+## Сущности и менеджеры
+
+- **Пользователи**: `CmsUserItem` / `CmsUserManager` — учётные записи, назначение ролей и публичная сериализация (без `passwordHash`).
+- **Роли**: `CmsRoleItem` / `CmsRoleManager` — роли и привязанные права доступа.
+- **Права доступа**: `CmsPermissionItem` / `CmsPermissionManager` — коды прав и их описания.
+- **Источники создания**: `CmsCreatedOriginItem` / `CmsCreatedOriginManager` — отслеживание источника создания (`system`, `admin` и т.д.).
+- **Сессии**: `CmsSessionItem` / `CmsSessionManager` — серверные записи сессий пользователей.
+
+## Готовые CRUD-функции API
+
+Функции для управления ролями, правами и источниками создания:
+- **Роли**: `apiCmsRoleList`, `apiCmsRoleGet`, `apiCmsRoleCreate`, `apiCmsRoleUpdate`, `apiCmsRoleDelete`
+- **Права доступа**: `apiCmsPermissionList`, `apiCmsPermissionGet`, `apiCmsPermissionCreate`, `apiCmsPermissionUpdate`, `apiCmsPermissionDelete`
+- **Источники создания**: `apiCmsCreatedOriginList`, `apiCmsCreatedOriginGet`, `apiCmsCreatedOriginCreate`, `apiCmsCreatedOriginUpdate`, `apiCmsCreatedOriginDelete`
+
+```ts
+import { apiCmsRoleList, apiCmsRoleCreate } from '@dxtmisha/cms-api'
+
+const roles = await apiCmsRoleList({ page: 1, limit: 20 })
+const created = await apiCmsRoleCreate({ code: 'editor', name: 'Editor' })
+```

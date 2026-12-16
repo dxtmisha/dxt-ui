@@ -1,0 +1,43 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/# Giới thiệu'/>
+
+# [@dxtmisha/cms-api](https://github.com/dxtmisha/dxt-ui/tree/main/packages/cms-api)
+
+`@dxtmisha/cms-api` là thư viện lõi phía máy chủ độc lập với framework dành cho DXT CMS, cung cấp lớp trừu tượng cơ sở dữ liệu, xác thực, phân quyền theo vai trò (RBAC), bộ lưu trữ tệp và key-value, cùng các trình xử lý API chuẩn hóa.
+
+## Cài đặt
+
+```bash
+npm i @dxtmisha/cms-api
+```
+
+## Tại sao cần thư viện này?
+
+Xây dựng backend cho CMS đòi hỏi thao tác cơ sở dữ liệu nhất quán, quản lý phiên an toàn, kiểm tra quyền hạn, tải lên tệp tin và xử lý lỗi API đồng bộ. `@dxtmisha/cms-api` đóng gói toàn bộ logic nghiệp vụ phía máy chủ độc lập với HTTP framework (Nitro/H3, Express, Fastify, Hono, v.v.), giúp các route handler gọn nhẹ và an toàn kiểu dữ liệu.
+
+## Các tính năng chính
+
+**Lớp Cơ sở dữ liệu & Truy vấn (PostgreSQL + Drizzle ORM)**
+- `CmsDbInstance`, `CmsDbQuery`, `CmsDbRelation` và `useCmsDb` để quản lý kết nối cơ sở dữ liệu, truy vấn định kiểu, liên kết bảng, phân trang, tìm kiếm, sắp xếp và lọc trạng thái hệ thống.
+- `initCms` và các hàm `seedCms*` để khởi tạo dữ liệu mặc định cho nguồn tạo, quyền hạn, vai trò và tài khoản quản trị viên.
+
+**Xác thực & Phiên làm việc**
+- `CmsAuth`, `CmsAuthSession`, `CmsAuthCredentials`, `CmsAuthCookie`, `CmsAuthToken` và `CmsAuthRateLimiter` hỗ trợ kiểm tra mật khẩu, giới hạn tốc độ chống dò mật khẩu, mã phiên 256-bit (lưu dưới dạng băm SHA-256), tự động gia hạn phiên và quản lý cookie `HttpOnly` qua `CookieStorage`.
+- Các hàm API dựng sẵn: `apiCmsAuthLogin`, `apiCmsAuthLogout`, `apiCmsAuthLogoutAll`, `apiCmsAuthMe`, `apiCmsAuthSessionList` và `apiCmsAuthSessionRevoke`.
+
+**Người dùng, Vai trò, Quyền hạn & Nguồn tạo (RBAC)**
+- Các lớp thực thể và trình quản lý (`CmsUserItem` / `CmsUserManager`, `CmsRoleItem` / `CmsRoleManager`, `CmsPermissionItem` / `CmsPermissionManager`, `CmsCreatedOriginItem` / `CmsCreatedOriginManager`, `CmsSessionItem` / `CmsSessionManager`).
+- Các hàm CRUD API cho vai trò, quyền hạn và nguồn tạo (`apiCmsRole*`, `apiCmsPermission*`, `apiCmsCreatedOrigin*`) xây dựng trên `executeCmsApi*`.
+
+**Lưu trữ Tệp tin & Key-Value**
+- Trừu tượng tệp tin thống nhất (`CmsFile`, `CmsFileAbstract`) với các bộ chuyển đổi `CmsFileLocal`, `CmsFileAmazon`, `CmsFileCloudflareR2` và `CmsFileGoogle`.
+- Trừu tượng lưu trữ key-value (`CmsStorage`, `CmsStorageAbstract`) với `CmsStorageLocal` và `CmsStorageCloudflareKv`.
+
+**Bảo mật & Định dạng phản hồi API chuẩn**
+- `CmsPassword` và `CmsVerification` để băm mật khẩu và mã xác minh.
+- `executeCmsApi`, `toApiErrorResponse` và `registerCmsErrorCauses` giúp trả về định dạng chuẩn `{ status: 'success', data }` và `{ status: 'error', code, message }`.
+
+## Git
+
+[https://github.com/dxtmisha/dxt-ui/tree/main/packages/cms-api](https://github.com/dxtmisha/dxt-ui/tree/main/packages/cms-api)

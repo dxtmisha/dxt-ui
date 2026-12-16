@@ -1,0 +1,37 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/3. Аутентификация и сессии'/>
+
+# Аутентификация и сессии
+
+`@dxtmisha/cms-api` включает полноценную серверную систему сессионной аутентификации для Admin UI, не привязанную к конкретному HTTP-фреймворку.
+
+## Архитектура
+
+- **`CmsAuth`**: Основной оркестратор, расширяющий `CmsAuthSession` проверкой учётных данных и глобальными настройками (`CmsAuth.init()`).
+- **`CmsAuthSession`**: Создание сессий, скользящее продление срока жизни, разрешение сессии, список активных устройств и отзыв.
+- **`CmsAuthCredentials`**: Проверка email/логина и пароля через `CmsPassword` с защитой от перебора.
+- **`CmsAuthRateLimiter`**: Учёт неудачных попыток входа и временных блокировок через `CmsStorage`.
+- **`CmsAuthToken`**: Генерация непрозрачных 256-битных токенов (в БД хранятся только их SHA-256 хэши).
+- **`CmsAuthCookie`**: Чтение, запись и очистка `HttpOnly; Secure; SameSite=Lax` cookie через `CookieStorage`.
+
+## Готовые API-функции
+
+- `apiCmsAuthLogin` — проверяет логин/пароль, создаёт сессию и устанавливает cookie.
+- `apiCmsAuthMe` — определяет текущего пользователя и активную сессию по cookie или явному токену.
+- `apiCmsAuthLogout` — отзывает текущую сессию и очищает cookie.
+- `apiCmsAuthLogoutAll` — отзывает все активные сессии пользователя (с опцией `keepCurrent`).
+- `apiCmsAuthSessionList` — возвращает список активных сессий пользователя (с флагом `isCurrent`).
+- `apiCmsAuthSessionRevoke` — отзывает конкретную сессию, принадлежащую текущему пользователю.
+
+```ts
+import { apiCmsAuthLogin, apiCmsAuthMe, apiCmsAuthLogout } from '@dxtmisha/cms-api'
+
+const loginResponse = await apiCmsAuthLogin({
+  identifier: 'admin@example.com',
+  password: 'secret'
+})
+
+const meResponse = await apiCmsAuthMe()
+await apiCmsAuthLogout()
+```

@@ -391,8 +391,8 @@ window.__apiResponseEmulator.resetActive()
 ### Constants & Types (`@dxtmisha/functional-basic`)
 - `API_RESPONSE_EMULATOR_DEFAULT`: `'default'` — default response key when no active override is set.
 - `API_RESPONSE_EMULATOR_WINDOW_KEY`: `'__apiResponseEmulator'` — default property name on `window`.
-- `ApiResponseEmulatorItem`: `{ id: string; description?: string; emulator: Omit<ApiResponseItem, 'response'>; responses: ApiResponseEmulatorResponses }`.
-- `ApiResponseEmulatorInfo`: `{ id: string; description?: string; path: string; method: ApiMethod; activeCode: string; codes: string[] }`.
+- `ApiResponseEmulatorItem`: `{ id: string; name?: string; description?: string; emulator: Omit<ApiResponseItem, 'response'>; responses: ApiResponseEmulatorResponses }`.
+- `ApiResponseEmulatorInfo`: `{ id: string; name?: string; description?: string; path: string; method: ApiMethod; activeCode: string; codes: string[] }`.
 - `ApiResponseEmulatorActiveMap`: `Record<string, string | undefined>`.
 - `ApiResponseEmulatorResponses`: `Record<string, ApiResponseItem['response']> & { default?: ApiResponseItem['response'] }`.
 - `ApiResponseEmulatorWindow`: interface of the object exposed at `window[key]`.

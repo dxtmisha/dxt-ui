@@ -1,4 +1,9 @@
-import type { CmsInitOptions, CmsSeedResult } from '@dxtmisha/cms-api'
+import type {
+  CmsAuthConfig,
+  CmsDbInstance,
+  CmsInitOptions,
+  CmsSeedResult
+} from '@dxtmisha/cms-api'
 import type { NitroModule } from 'nitro/types'
 import type { Plugin } from 'vite'
 
@@ -69,17 +74,21 @@ export interface CmsNitroVitePluginOptions extends CmsNitroRuntimeConfig {
 }
 
 /**
- * Response data payload returned inside `CmsApiResponse` by the CMS Nitro test API endpoint /
- * Данные ответа внутри `CmsApiResponse`, возвращаемые тестовой точкой API плагина CMS для Nitro
+ * Configuration options for CMS Nitro authentication route handlers /
+ * Опции конфигурации для обработчиков маршрутов аутентификации CMS Nitro
  */
-export interface CmsNitroTestData {
-  /** Human-readable status message / Сообщение о статусе работы */
-  message: string
-  /** Resolved base path prefix of CMS routes / Разрешённый базовый префикс маршрутов CMS */
-  basePath: string
-  /** ISO 8601 response generation timestamp / Временная метка формирования ответа в формате ISO 8601 */
-  timestamp: string
+export interface CmsNitroAuthHandlerOptions {
+  /** Optional `CmsAuth` configuration overrides / Необязательные настройки `CmsAuth` */
+  authConfig?: CmsAuthConfig
+  /** Optional CMS database instance manager / Необязательный менеджер экземпляра базы данных CMS */
+  databaseInstance?: CmsDbInstance
 }
+
+/**
+ * Configuration options for `CmsNitroRouter` /
+ * Опции конфигурации для `CmsNitroRouter`
+ */
+export interface CmsNitroRouterOptions extends CmsNitroRuntimeConfig, CmsNitroAuthHandlerOptions {}
 
 /**
  * Vite plugin instance extended with a Nitro module configuration hook /

@@ -212,18 +212,21 @@ describe('CmsDbUserRoleAbstract', () => {
       )
 
       const json = await entity.toJSON()
-      expectTypeOf(json).toEqualTypeOf<(CmsDbCreatedOriginJson<TestUserRoleRecord> & { roles: CmsRoleJson[] }) | undefined>()
+      expectTypeOf(json).toEqualTypeOf<(CmsDbCreatedOriginJson<TestUserRoleRecord> & { roles: string[], rolesData: CmsRoleJson[] }) | undefined>()
       expect(json).toEqual({
         ...record,
         createdOriginData: originRecord,
-        roles: [
+        roles: [adminRole.code, editorRole.code],
+        rolesData: [
           {
             ...adminRole,
-            permissions: [readPermission]
+            permissions: [readPermission.code],
+            permissionsData: [readPermission]
           },
           {
             ...editorRole,
-            permissions: []
+            permissions: [],
+            permissionsData: []
           }
         ]
       })
@@ -240,11 +243,11 @@ describe('CmsDbUserRoleAbstract', () => {
         'cms-role'
       )
 
-      // Mutating json.roles does not mutate cached roleItem snapshots
-      if (json?.roles[0]) {
-        json.roles[0].name = 'Mutated JSON Role'
+      // Mutating json.rolesData does not mutate cached roleItem snapshots
+      if (json?.rolesData[0]) {
+        json.rolesData[0].name = 'Mutated JSON Role'
       }
-      expect((await entity.toJSON())?.roles[0]?.name).toBe('Админ / Quản trị 🚀')
+      expect((await entity.toJSON())?.rolesData[0]?.name).toBe('Админ / Quản trị 🚀')
 
       // reload() and reset() clear role cache
       vi.spyOn(CmsDbQuery, 'findOne').mockResolvedValueOnce(record)

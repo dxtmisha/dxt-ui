@@ -1,0 +1,37 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/3. Authentication & Sessions'/>
+
+# Authentication & Sessions
+
+`@dxtmisha/cms-api` provides a complete server-side session authentication system designed for Admin UIs and framework-agnostic runtimes.
+
+## Architecture
+
+- **`CmsAuth`**: High-level orchestrator extending `CmsAuthSession` with credential verification and global configuration (`CmsAuth.init()`).
+- **`CmsAuthSession`**: Manages session creation, sliding expiration, lookup, active session listing, and revocation.
+- **`CmsAuthCredentials`**: Verifies email/username + password via `CmsPassword` and enforces brute-force protection.
+- **`CmsAuthRateLimiter`**: Tracks failed login attempts and temporary lockouts via `CmsStorage`.
+- **`CmsAuthToken`**: Generates 256-bit opaque session tokens and stores only their SHA-256 hashes in PostgreSQL.
+- **`CmsAuthCookie`**: Reads, writes, and clears `HttpOnly; Secure; SameSite=Lax` cookies through `CookieStorage`.
+
+## Ready-to-Use API Functions
+
+- `apiCmsAuthLogin` — authenticates user credentials, creates a session, and sets the session cookie.
+- `apiCmsAuthMe` — resolves the current user and session from cookie or explicit token.
+- `apiCmsAuthLogout` — revokes the current session and clears the cookie.
+- `apiCmsAuthLogoutAll` — revokes all active sessions for the user (with optional `keepCurrent`).
+- `apiCmsAuthSessionList` — lists active sessions for the current user (`isCurrent` marker).
+- `apiCmsAuthSessionRevoke` — revokes a specific session owned by the authenticated user.
+
+```ts
+import { apiCmsAuthLogin, apiCmsAuthMe, apiCmsAuthLogout } from '@dxtmisha/cms-api'
+
+const loginResponse = await apiCmsAuthLogin({
+  identifier: 'admin@example.com',
+  password: 'secret'
+})
+
+const meResponse = await apiCmsAuthMe()
+await apiCmsAuthLogout()
+```

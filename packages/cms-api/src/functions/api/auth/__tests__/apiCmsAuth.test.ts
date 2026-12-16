@@ -52,7 +52,8 @@ function makeSessionData(): CmsAuthSessionData {
       systemStatus: CmsSystemStatus.active,
       createdAt: now,
       updatedAt: now,
-      roles: []
+      roles: [],
+      rolesData: []
     },
     session
   }

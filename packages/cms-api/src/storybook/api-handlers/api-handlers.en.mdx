@@ -1,0 +1,35 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/6. API Handlers & Errors'/>
+
+# API Handlers & Errors
+
+All API endpoints in `@dxtmisha/cms-api` follow a unified response envelope and centralized error handling.
+
+## Standard Response Envelope (`executeCmsApi`)
+
+`executeCmsApi` wraps any synchronous or asynchronous operation and guarantees a predictable `CmsApiResponse<T>`:
+- **Success**: `{ status: 'success', data }`
+- **Error**: `{ status: 'error', code, message }` (converted via `toApiErrorResponse`)
+
+```ts
+import { executeCmsApi } from '@dxtmisha/cms-api'
+
+export async function getStatus() {
+  return await executeCmsApi(async () => ({ ok: true }))
+}
+```
+
+## Generic CRUD Executors
+
+Reusable executors in `functions/api/common/` eliminate boilerplate when building new endpoints:
+- `executeCmsApiList` — paginated, searchable, sortable list queries
+- `executeCmsApiListCreatedOrigin` — list queries scoped by `createdOriginId`
+- `executeCmsApiGet` / `executeCmsApiGetByCode` — single record lookup by `id` or `code`
+- `executeCmsApiCreate` — record creation
+- `executeCmsApiUpdate` — record update
+- `executeCmsApiDelete` — record deletion
+
+## Error Registration (`registerCmsErrorCauses`)
+
+`registerCmsErrorCauses()` registers all CMS error groups (`auth`, `db`, `file`, `password`, `permission`, `role`, `storage`, `user`, `verification`, `createdOrigin`) with `ErrorCenter`.

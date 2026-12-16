@@ -100,9 +100,12 @@ export class CmsRoleItem extends CmsDbBasicInfoAbstract<
       return undefined
     }
 
+    const permissionsData = await this.getPermissionData()
+
     return {
       ...data,
-      permissions: await this.getPermissionData()
+      permissions: permissionsData.map(permission => permission.code),
+      permissionsData
     }
   }
 }

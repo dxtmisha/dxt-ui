@@ -224,11 +224,13 @@ describe('CmsRoleManager', () => {
         {
           ...roleOne,
           createdOriginData: adminOrigin,
-          permissions: [readPermission]
+          permissions: [readPermission.code],
+          permissionsData: [readPermission]
         },
         {
           ...roleTwo,
-          permissions: []
+          permissions: [],
+          permissionsData: []
         }
       ]
       const json = await manager.toJSONByIds([2, 3])
@@ -262,7 +264,8 @@ describe('CmsRoleManager', () => {
       const expected: CmsRoleJson[] = [{
         ...unicodeRole,
         createdOriginData: adminOrigin,
-        permissions: [readPermission]
+        permissions: [readPermission.code],
+        permissionsData: [readPermission]
       }]
 
       const listJson = await manager.toJSON()
@@ -342,7 +345,8 @@ describe('CmsRoleManager', () => {
       expect(response).toEqual({
         items: [{
           ...roleOne,
-          permissions: []
+          permissions: [],
+          permissionsData: []
         }],
         meta: {
           limit: 10,

@@ -7,6 +7,18 @@ vi.mock('nitro/runtime-config', () => ({
   useRuntimeConfig: () => mockRuntimeConfig
 }))
 
+vi.mock('@dxtmisha/cms-api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@dxtmisha/cms-api')>()
+
+  return {
+    ...actual,
+    apiCmsAuthMe: vi.fn(async () => ({
+      status: 'success',
+      data: { user: { id: 1 }, session: { id: 10 } }
+    }))
+  }
+})
+
 import { CmsNitroRouter } from '../../classes/CmsNitroRouter'
 import { createCmsHandler } from '../createCmsHandler'
 
@@ -27,17 +39,15 @@ describe('createCmsHandler', () => {
       expectTypeOf(handler).toEqualTypeOf<EventHandlerWithFetch<EventHandlerRequest, unknown>>()
       expect(initSpy).not.toHaveBeenCalled()
 
-      const firstResponse = await handler.fetch('https://example.com/api/cms/test')
+      const firstResponse = await handler.fetch('https://example.com/api/cms/auth/me')
       expect(firstResponse.status).toBe(200)
       await expect(firstResponse.json()).resolves.toMatchObject({
         status: 'success',
-        data: {
-          basePath: '/api/cms'
-        }
+        data: { user: { id: 1 }, session: { id: 10 } }
       })
       expect(initSpy).toHaveBeenCalledTimes(1)
 
-      const secondResponse = await handler.fetch('https://example.com/api/cms/test')
+      const secondResponse = await handler.fetch('https://example.com/api/cms/auth/me')
       expect(secondResponse.status).toBe(200)
       expect(initSpy).toHaveBeenCalledTimes(1)
 
@@ -55,24 +65,12 @@ describe('createCmsHandler', () => {
         cms: { basePath: '/custom/cms' }
       }
 
-      const customResponse = await handler.fetch('https://example.com/custom/cms/test')
+      const customResponse = await handler.fetch('https://example.com/custom/cms/auth/me')
       expect(customResponse.status).toBe(200)
-      await expect(customResponse.json()).resolves.toMatchObject({
-        status: 'success',
-        data: {
-          basePath: '/custom/cms'
-        }
-      })
 
       mockRuntimeConfig = {}
-      const defaultResponse = await handler.fetch('https://example.com/api/cms/test')
+      const defaultResponse = await handler.fetch('https://example.com/api/cms/auth/me')
       expect(defaultResponse.status).toBe(200)
-      await expect(defaultResponse.json()).resolves.toMatchObject({
-        status: 'success',
-        data: {
-          basePath: '/api/cms'
-        }
-      })
     })
 
     it('handles root slash, nullish basePath, and method mismatch (404)', async () => {
@@ -81,25 +79,17 @@ describe('createCmsHandler', () => {
       mockRuntimeConfig = {
         cms: { basePath: '/' }
       }
-      const rootResponse = await handler.fetch('https://example.com/test')
+      const rootResponse = await handler.fetch('https://example.com/auth/me')
       expect(rootResponse.status).toBe(200)
-      await expect(rootResponse.json()).resolves.toMatchObject({
-        status: 'success',
-        data: { basePath: '/' }
-      })
 
-      const postResponse = await handler.fetch(new Request('https://example.com/test', { method: 'POST' }))
+      const postResponse = await handler.fetch(new Request('https://example.com/auth/me', { method: 'POST' }))
       expect(postResponse.status).toBe(404)
 
       mockRuntimeConfig = {
         cms: { basePath: null }
       }
-      const nullResponse = await handler.fetch('https://example.com/api/cms/test')
+      const nullResponse = await handler.fetch('https://example.com/api/cms/auth/me')
       expect(nullResponse.status).toBe(200)
-      await expect(nullResponse.json()).resolves.toMatchObject({
-        status: 'success',
-        data: { basePath: '/api/cms' }
-      })
     })
 
     it('keeps cached state isolated across separate handler instances', async () => {
@@ -107,14 +97,14 @@ describe('createCmsHandler', () => {
       const secondHandler = createCmsHandler()
 
       mockRuntimeConfig = { cms: { basePath: '/first' } }
-      const firstResponse = await firstHandler.fetch('https://example.com/first/test')
+      const firstResponse = await firstHandler.fetch('https://example.com/first/auth/me')
       expect(firstResponse.status).toBe(200)
 
       mockRuntimeConfig = { cms: { basePath: '/second' } }
-      const secondResponse = await secondHandler.fetch('https://example.com/second/test')
+      const secondResponse = await secondHandler.fetch('https://example.com/second/auth/me')
       expect(secondResponse.status).toBe(200)
 
-      const firstAfterChange = await firstHandler.fetch('https://example.com/second/test')
+      const firstAfterChange = await firstHandler.fetch('https://example.com/second/auth/me')
       expect(firstAfterChange.status).toBe(200)
     })
   })

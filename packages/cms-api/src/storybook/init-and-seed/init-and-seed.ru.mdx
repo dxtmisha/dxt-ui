@@ -1,0 +1,48 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/1. Инициализация и сидинг'/>
+
+# Инициализация и сидинг
+
+Перед обработкой запросов `@dxtmisha/cms-api` регистрирует причины ошибок, настраивает подключение к базе данных, хэширование паролей и создаёт базовые системные записи (источники создания, права, роли и учётную запись администратора).
+
+## Быстрый старт с `initCms`
+
+`initCms` — основная точка входа для инициализации серверной части CMS при запуске приложения:
+
+```ts
+import { initCms } from '@dxtmisha/cms-api'
+
+const seeded = await initCms({
+  connectionString: process.env.DATABASE_URL
+})
+```
+
+### Что выполняет `initCms`
+1. Регистрирует коды ошибок CMS через `registerCmsErrorCauses()`.
+2. Инициализирует подключение к PostgreSQL через `CmsDbInstance` (при передаче `connectionString` или параметров подключения).
+3. Применяет настройки `CmsAuth`, если передан `authConfig`.
+4. Идемпотентно заполняет базу данных через `seedCmsDatabase()`:
+   - `seedCmsCreatedOrigins()` — источники создания по умолчанию
+   - `seedCmsPermissions()` — базовые права доступа
+   - `seedCmsRoles()` — базовые роли и связи роль–право
+   - `seedCmsAdminUser()` — начальный администратор с назначенными ролями
+
+## Утилиты сидинга
+
+Для собственных скриптов миграции и настройки доступны отдельные функции:
+- `seedCmsByCode` — создание или обновление записей по уникальному `code`
+- `seedCmsRelationByCode` — связывание сущностей в промежуточных таблицах по `code`
+
+## Настройка хэширования паролей
+
+Через `CmsPassword.init(hashFn, verifyFn)` подключается алгоритм хэширования (например, `argon2`, `bcrypt` или `scrypt`):
+
+```ts
+import { CmsPassword } from '@dxtmisha/cms-api'
+
+CmsPassword.init(
+  async (password) => await hashPassword(password),
+  async (password, hash) => await verifyPassword(password, hash)
+)
+```

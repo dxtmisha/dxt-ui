@@ -1,8 +1,16 @@
 import { H3 } from 'nitro/h3'
 
 import { CmsNitroBasePathAbstract } from './abstract/CmsNitroBasePathAbstract'
-import { createCmsTestHandler } from '../functions/api/createCmsTestHandler'
-import type { CmsNitroRuntimeConfig } from '../types/cmsNitroTypes'
+import { createCmsAuthLoginHandler } from '../functions/api/auth/createCmsAuthLoginHandler'
+import { createCmsAuthLogoutAllHandler } from '../functions/api/auth/createCmsAuthLogoutAllHandler'
+import { createCmsAuthLogoutHandler } from '../functions/api/auth/createCmsAuthLogoutHandler'
+import { createCmsAuthMeHandler } from '../functions/api/auth/createCmsAuthMeHandler'
+import { createCmsAuthSessionListHandler } from '../functions/api/auth/createCmsAuthSessionListHandler'
+import { createCmsAuthSessionRevokeHandler } from '../functions/api/auth/createCmsAuthSessionRevokeHandler'
+import type {
+  CmsNitroAuthHandlerOptions,
+  CmsNitroRouterOptions
+} from '../types/cmsNitroTypes'
 
 /**
  * Builds and mounts the standalone H3 router containing all CMS API endpoints
@@ -21,16 +29,23 @@ export class CmsNitroRouter extends CmsNitroBasePathAbstract {
   /** Whether routes have already been registered and mounted / Флаг выполненной регистрации и монтирования маршрутов */
   protected initialized = false
 
+  /** Optional authentication handler configuration / Необязательная конфигурация обработчиков аутентификации */
+  protected readonly authOptions: CmsNitroAuthHandlerOptions
+
   /**
    * Initializes the CMS Nitro router builder.
    *
    * Инициализирует конструктор роутера CMS для Nitro.
    * @param options Router configuration / Конфигурация роутера
    */
-  constructor(options: CmsNitroRuntimeConfig = {}) {
+  constructor(options: CmsNitroRouterOptions = {}) {
     super(options)
     this.app = new H3()
     this.router = new H3()
+    this.authOptions = {
+      ...(options.authConfig !== undefined ? { authConfig: options.authConfig } : {}),
+      ...(options.databaseInstance !== undefined ? { databaseInstance: options.databaseInstance } : {})
+    }
   }
 
   /**
@@ -102,7 +117,13 @@ export class CmsNitroRouter extends CmsNitroBasePathAbstract {
    * @returns Current router builder instance / Текущий экземпляр конструктора роутера
    */
   protected registerRoutes(): this {
-    this.app.get('/test', createCmsTestHandler({ basePath: this.displayBasePath }))
+    this.app.post('/auth/login', createCmsAuthLoginHandler(this.authOptions))
+    this.app.post('/auth/logout', createCmsAuthLogoutHandler(this.authOptions))
+    this.app.post('/auth/logout-all', createCmsAuthLogoutAllHandler(this.authOptions))
+    this.app.get('/auth/me', createCmsAuthMeHandler(this.authOptions))
+    this.app.get('/auth/sessions', createCmsAuthSessionListHandler(this.authOptions))
+    this.app.post('/auth/sessions/revoke', createCmsAuthSessionRevokeHandler(this.authOptions))
+    this.app.delete('/auth/sessions/:sessionId', createCmsAuthSessionRevokeHandler(this.authOptions))
 
     return this
   }

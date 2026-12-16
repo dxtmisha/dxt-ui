@@ -1,0 +1,29 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/4. Users, Roles & Permissions'/>
+
+# Users, Roles & Permissions
+
+`@dxtmisha/cms-api` structures role-based access control (RBAC) and entity management into paired **Item** and **Manager** classes.
+
+## Entities & Managers
+
+- **Users**: `CmsUserItem` / `CmsUserManager` — user records, role assignments, and public JSON serialization (omitting `passwordHash`).
+- **Roles**: `CmsRoleItem` / `CmsRoleManager` — role definitions and permission assignments.
+- **Permissions**: `CmsPermissionItem` / `CmsPermissionManager` — granular permission codes and descriptions.
+- **Created Origins**: `CmsCreatedOriginItem` / `CmsCreatedOriginManager` — origin tracking (`system`, `admin`, etc.).
+- **Sessions**: `CmsSessionItem` / `CmsSessionManager` — server-side user session records.
+
+## CRUD API Endpoints
+
+Ready-to-use API functions for managing roles, permissions, and created origins:
+- **Roles**: `apiCmsRoleList`, `apiCmsRoleGet`, `apiCmsRoleCreate`, `apiCmsRoleUpdate`, `apiCmsRoleDelete`
+- **Permissions**: `apiCmsPermissionList`, `apiCmsPermissionGet`, `apiCmsPermissionCreate`, `apiCmsPermissionUpdate`, `apiCmsPermissionDelete`
+- **Created Origins**: `apiCmsCreatedOriginList`, `apiCmsCreatedOriginGet`, `apiCmsCreatedOriginCreate`, `apiCmsCreatedOriginUpdate`, `apiCmsCreatedOriginDelete`
+
+```ts
+import { apiCmsRoleList, apiCmsRoleCreate } from '@dxtmisha/cms-api'
+
+const roles = await apiCmsRoleList({ page: 1, limit: 20 })
+const created = await apiCmsRoleCreate({ code: 'editor', name: 'Editor' })
+```

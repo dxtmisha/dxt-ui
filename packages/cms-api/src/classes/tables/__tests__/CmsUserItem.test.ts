@@ -225,10 +225,12 @@ describe('CmsUserItem', () => {
       expect(json).toEqual({
         ...expectedPublic,
         createdOriginData: originRecord,
-        roles: [
+        roles: [adminRole.code],
+        rolesData: [
           {
             ...adminRole,
-            permissions: [readPermission]
+            permissions: [readPermission.code],
+            permissionsData: [readPermission]
           }
         ]
       })

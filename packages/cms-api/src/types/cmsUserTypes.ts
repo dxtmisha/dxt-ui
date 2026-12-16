@@ -21,6 +21,8 @@ export type CmsUserPublic = Omit<CmsUser, 'passwordHash'>
 
 /** JSON representation of a CMS user entity including optional created origin and assigned roles / JSON-представление пользователя CMS с необязательным источником создания и назначенными ролями */
 export type CmsUserJson = CmsDbCreatedOriginJson<CmsUserPublic> & {
+  /** Assigned CMS role codes / Коды назначенных ролей CMS */
+  roles: string[]
   /** Assigned CMS roles with their permissions / Назначенные роли CMS с их правами доступа */
-  roles: CmsRoleJson[]
+  rolesData: CmsRoleJson[]
 }

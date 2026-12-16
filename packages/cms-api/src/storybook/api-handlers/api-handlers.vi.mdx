@@ -1,0 +1,35 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/6. Trình xử lý API & Lỗi'/>
+
+# Trình xử lý API & Lỗi
+
+Tất cả các điểm cuối API trong `@dxtmisha/cms-api` đều tuân theo định dạng phản hồi thống nhất và cơ chế xử lý lỗi tập trung.
+
+## Định dạng phản hồi chuẩn (`executeCmsApi`)
+
+`executeCmsApi` bọc mọi tác vụ đồng bộ hoặc bất đồng bộ và đảm bảo trả về `CmsApiResponse<T>`:
+- **Thành công**: `{ status: 'success', data }`
+- **Lỗi**: `{ status: 'error', code, message }` (chuyển đổi qua `toApiErrorResponse`)
+
+```ts
+import { executeCmsApi } from '@dxtmisha/cms-api'
+
+export async function getStatus() {
+  return await executeCmsApi(async () => ({ ok: true }))
+}
+```
+
+## Bộ thực thi CRUD dùng chung
+
+Các hàm dùng chung trong `functions/api/common/` giúp giảm mã lặp khi tạo endpoint mới:
+- `executeCmsApiList` — truy vấn danh sách có phân trang, tìm kiếm và sắp xếp
+- `executeCmsApiListCreatedOrigin` — truy vấn danh sách lọc theo `createdOriginId`
+- `executeCmsApiGet` / `executeCmsApiGetByCode` — lấy một bản ghi theo `id` hoặc `code`
+- `executeCmsApiCreate` — tạo bản ghi
+- `executeCmsApiUpdate` — cập nhật bản ghi
+- `executeCmsApiDelete` — xóa bản ghi
+
+## Đăng ký mã lỗi (`registerCmsErrorCauses`)
+
+`registerCmsErrorCauses()` đăng ký toàn bộ nhóm lỗi CMS (`auth`, `db`, `file`, `password`, `permission`, `role`, `storage`, `user`, `verification`, `createdOrigin`) vào `ErrorCenter`.

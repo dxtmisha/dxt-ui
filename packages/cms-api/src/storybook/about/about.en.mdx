@@ -1,0 +1,43 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/# About the Library'/>
+
+# [@dxtmisha/cms-api](https://github.com/dxtmisha/dxt-ui/tree/main/packages/cms-api)
+
+`@dxtmisha/cms-api` is the framework-agnostic server-side core library for DXT CMS, providing database abstractions, authentication, role-based access control, file and key-value storage providers, and standardized API handlers.
+
+## Installation
+
+```bash
+npm i @dxtmisha/cms-api
+```
+
+## Why is this library needed?
+
+Building a CMS backend requires consistent database access, secure session management, permission checks, file uploads, and uniform API error handling. `@dxtmisha/cms-api` encapsulates all server-side business logic independently of the HTTP framework (Nitro/H3, Express, Fastify, Hono, etc.), keeping route handlers thin and type-safe.
+
+## Key Capabilities
+
+**Database & Query Layer (PostgreSQL + Drizzle ORM)**
+- `CmsDbInstance`, `CmsDbQuery`, `CmsDbRelation`, and `useCmsDb` for managing database connections, typed queries, joins, pagination, search, sorting, and system-status filtering.
+- `initCms` and `seedCms*` utilities for initializing tables and seeding default created origins, permissions, roles, and administrator users.
+
+**Authentication & Sessions**
+- `CmsAuth`, `CmsAuthSession`, `CmsAuthCredentials`, `CmsAuthCookie`, `CmsAuthToken`, and `CmsAuthRateLimiter` for password verification, brute-force rate limiting, opaque 256-bit session tokens (stored as SHA-256 hashes), sliding expiration, and `HttpOnly` cookie management via `CookieStorage`.
+- Ready-to-use API functions: `apiCmsAuthLogin`, `apiCmsAuthLogout`, `apiCmsAuthLogoutAll`, `apiCmsAuthMe`, `apiCmsAuthSessionList`, and `apiCmsAuthSessionRevoke`.
+
+**Users, Roles, Permissions & Origins (RBAC)**
+- Item and manager classes (`CmsUserItem` / `CmsUserManager`, `CmsRoleItem` / `CmsRoleManager`, `CmsPermissionItem` / `CmsPermissionManager`, `CmsCreatedOriginItem` / `CmsCreatedOriginManager`, `CmsSessionItem` / `CmsSessionManager`).
+- CRUD API helpers for roles, permissions, and created origins (`apiCmsRole*`, `apiCmsPermission*`, `apiCmsCreatedOrigin*`) built on `executeCmsApi*`.
+
+**File & Storage Providers**
+- Unified file abstraction (`CmsFile`, `CmsFileAbstract`) with adapters for `CmsFileLocal`, `CmsFileAmazon`, `CmsFileCloudflareR2`, and `CmsFileGoogle`.
+- Key-value storage abstraction (`CmsStorage`, `CmsStorageAbstract`) with `CmsStorageLocal` and `CmsStorageCloudflareKv`.
+
+**Security & Standardized API Envelope**
+- `CmsPassword` and `CmsVerification` for password hashing and verification codes.
+- `executeCmsApi`, `toApiErrorResponse`, and `registerCmsErrorCauses` for consistent `{ status: 'success', data }` and `{ status: 'error', code, message }` responses.
+
+## Git
+
+[https://github.com/dxtmisha/dxt-ui/tree/main/packages/cms-api](https://github.com/dxtmisha/dxt-ui/tree/main/packages/cms-api)

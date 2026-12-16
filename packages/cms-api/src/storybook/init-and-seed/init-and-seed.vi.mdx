@@ -1,0 +1,48 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/1. Khởi tạo & Seeding'/>
+
+# Khởi tạo & Seeding
+
+Trước khi xử lý các request, `@dxtmisha/cms-api` đăng ký mã lỗi, thiết lập kết nối cơ sở dữ liệu, cấu hình băm mật khẩu và khởi tạo các bản ghi mặc định (nguồn tạo, quyền hạn, vai trò và tài khoản quản trị viên).
+
+## Khởi động nhanh với `initCms`
+
+`initCms` là điểm khởi đầu chính để khởi tạo backend CMS khi máy chủ bắt đầu chạy:
+
+```ts
+import { initCms } from '@dxtmisha/cms-api'
+
+const seeded = await initCms({
+  connectionString: process.env.DATABASE_URL
+})
+```
+
+### Quy trình của `initCms`
+1. Đăng ký các mã lỗi CMS qua `registerCmsErrorCauses()`.
+2. Khởi tạo kết nối PostgreSQL qua `CmsDbInstance` (khi có `connectionString` hoặc cấu hình kết nối).
+3. Áp dụng cấu hình mặc định cho `CmsAuth` nếu truyền `authConfig`.
+4. Khởi tạo dữ liệu nền tảng qua `seedCmsDatabase()`:
+   - `seedCmsCreatedOrigins()` — các nguồn tạo mặc định
+   - `seedCmsPermissions()` — các quyền truy cập cơ bản
+   - `seedCmsRoles()` — các vai trò mặc định và liên kết vai trò–quyền
+   - `seedCmsAdminUser()` — tài khoản quản trị viên ban đầu
+
+## Các tiện ích Seeding
+
+Bạn cũng có thể gọi riêng từng hàm khi viết script tùy chỉnh:
+- `seedCmsByCode` — thêm hoặc cập nhật bản ghi theo mã `code`
+- `seedCmsRelationByCode` — liên kết các thực thể trong bảng trung gian theo `code`
+
+## Cấu hình băm mật khẩu
+
+Dùng `CmsPassword.init(hashFn, verifyFn)` để tích hợp thư viện băm mật khẩu (`argon2`, `bcrypt`, `scrypt`, v.v.):
+
+```ts
+import { CmsPassword } from '@dxtmisha/cms-api'
+
+CmsPassword.init(
+  async (password) => await hashPassword(password),
+  async (password, hash) => await verifyPassword(password, hash)
+)
+```

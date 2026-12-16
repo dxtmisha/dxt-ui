@@ -1,0 +1,29 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/4. Người dùng, Vai trò & Quyền hạn'/>
+
+# Người dùng, Vai trò & Quyền hạn
+
+`@dxtmisha/cms-api` tổ chức hệ thống phân quyền theo vai trò (RBAC) và quản lý thực thể theo cặp lớp **Item** và **Manager**.
+
+## Thực thể & Trình quản lý
+
+- **Người dùng**: `CmsUserItem` / `CmsUserManager` — hồ sơ người dùng, gán vai trò và tuần tự hóa JSON công khai (loại bỏ `passwordHash`).
+- **Vai trò**: `CmsRoleItem` / `CmsRoleManager` — định nghĩa vai trò và gán quyền hạn.
+- **Quyền hạn**: `CmsPermissionItem` / `CmsPermissionManager` — mã quyền chi tiết và mô tả.
+- **Nguồn tạo**: `CmsCreatedOriginItem` / `CmsCreatedOriginManager` — theo dõi nguồn tạo (`system`, `admin`, v.v.).
+- **Phiên**: `CmsSessionItem` / `CmsSessionManager` — bản ghi phiên người dùng phía máy chủ.
+
+## Các hàm CRUD API dựng sẵn
+
+Các hàm API quản lý vai trò, quyền hạn và nguồn tạo:
+- **Vai trò**: `apiCmsRoleList`, `apiCmsRoleGet`, `apiCmsRoleCreate`, `apiCmsRoleUpdate`, `apiCmsRoleDelete`
+- **Quyền hạn**: `apiCmsPermissionList`, `apiCmsPermissionGet`, `apiCmsPermissionCreate`, `apiCmsPermissionUpdate`, `apiCmsPermissionDelete`
+- **Nguồn tạo**: `apiCmsCreatedOriginList`, `apiCmsCreatedOriginGet`, `apiCmsCreatedOriginCreate`, `apiCmsCreatedOriginUpdate`, `apiCmsCreatedOriginDelete`
+
+```ts
+import { apiCmsRoleList, apiCmsRoleCreate } from '@dxtmisha/cms-api'
+
+const roles = await apiCmsRoleList({ page: 1, limit: 20 })
+const created = await apiCmsRoleCreate({ code: 'editor', name: 'Editor' })
+```

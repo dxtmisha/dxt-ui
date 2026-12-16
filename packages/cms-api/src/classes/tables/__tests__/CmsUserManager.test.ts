@@ -305,16 +305,19 @@ describe('CmsUserManager', () => {
         {
           ...userOne,
           createdOriginData: adminOrigin,
-          roles: [
+          roles: [adminRole.code],
+          rolesData: [
             {
               ...adminRole,
-              permissions: [readPermission]
+              permissions: [readPermission.code],
+              permissionsData: [readPermission]
             }
           ]
         },
         {
           ...userTwo,
-          roles: []
+          roles: [],
+          rolesData: []
         }
       ]
       const json = await manager.toJSONByIds([10, 11])
@@ -360,10 +363,12 @@ describe('CmsUserManager', () => {
       const expected: CmsUserJson[] = [{
         ...unicodeUser,
         createdOriginData: adminOrigin,
-        roles: [
+        roles: [adminRole.code],
+        rolesData: [
           {
             ...adminRole,
-            permissions: [readPermission]
+            permissions: [readPermission.code],
+            permissionsData: [readPermission]
           }
         ]
       }]
@@ -454,7 +459,8 @@ describe('CmsUserManager', () => {
       expect(response).toEqual({
         items: [{
           ...userOne,
-          roles: []
+          roles: [],
+          rolesData: []
         }],
         meta: {
           limit: 10,

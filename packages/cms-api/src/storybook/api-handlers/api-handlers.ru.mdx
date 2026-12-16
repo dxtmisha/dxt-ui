@@ -1,0 +1,35 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/6. Обработчики API и ошибки'/>
+
+# Обработчики API и ошибки
+
+Все точки API в `@dxtmisha/cms-api` возвращают единый формат ответа и используют централизованную обработку ошибок.
+
+## Стандартная обёртка ответа (`executeCmsApi`)
+
+`executeCmsApi` безопасно выполняет синхронную или асинхронную функцию и возвращает `CmsApiResponse<T>`:
+- **Успех**: `{ status: 'success', data }`
+- **Ошибка**: `{ status: 'error', code, message }` (преобразуется через `toApiErrorResponse`)
+
+```ts
+import { executeCmsApi } from '@dxtmisha/cms-api'
+
+export async function getStatus() {
+  return await executeCmsApi(async () => ({ ok: true }))
+}
+```
+
+## Общие CRUD-обработчики
+
+Готовые обёртки из `functions/api/common/` избавляют от дублирования при создании новых маршрутов:
+- `executeCmsApiList` — списки с пагинацией, поиском и сортировкой
+- `executeCmsApiListCreatedOrigin` — списки с фильтрацией по `createdOriginId`
+- `executeCmsApiGet` / `executeCmsApiGetByCode` — получение записи по `id` или `code`
+- `executeCmsApiCreate` — создание записи
+- `executeCmsApiUpdate` — обновление записи
+- `executeCmsApiDelete` — удаление записи
+
+## Регистрация ошибок (`registerCmsErrorCauses`)
+
+`registerCmsErrorCauses()` регистрирует в `ErrorCenter` все группы ошибок CMS (`auth`, `db`, `file`, `password`, `permission`, `role`, `storage`, `user`, `verification`, `createdOrigin`).

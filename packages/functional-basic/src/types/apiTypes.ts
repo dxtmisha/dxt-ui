@@ -322,6 +322,8 @@ export type ApiResponseEmulatorActiveMap = Record<string, string | undefined>
 export type ApiResponseEmulatorInfo = {
   /** Unique identifier of the emulator / Уникальный идентификатор эмулятора */
   id: string
+  /** Human-readable name of the emulator / Название эмулятора */
+  name?: string
   /** Human-readable description of the emulator / Описание эмулятора */
   description?: string
   /** Path string or serialized RegExp / Строка пути или сериализованный RegExp */
@@ -341,6 +343,8 @@ export type ApiResponseEmulatorInfo = {
 export type ApiResponseEmulatorItem = {
   /** Unique identifier of the emulator / Уникальный идентификатор эмулятора */
   id: string
+  /** Human-readable name of the emulator / Название эмулятора */
+  name?: string
   /** Human-readable description of the emulator / Описание эмулятора */
   description?: string
   /** Emulator request configuration without response / Конфигурация запроса эмулятора без ответа */

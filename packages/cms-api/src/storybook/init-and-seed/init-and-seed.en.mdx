@@ -1,0 +1,48 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/1. Initialization & Seeding'/>
+
+# Initialization & Seeding
+
+Before handling requests, `@dxtmisha/cms-api` initializes error causes, database connections, password hashing, and default system records (created origins, permissions, roles, and the initial administrator user).
+
+## Quick Start with `initCms`
+
+`initCms` is the main entry point for bootstrapping the CMS backend on server startup:
+
+```ts
+import { initCms } from '@dxtmisha/cms-api'
+
+const seeded = await initCms({
+  connectionString: process.env.DATABASE_URL
+})
+```
+
+### What `initCms` does
+1. Registers CMS error causes via `registerCmsErrorCauses()`.
+2. Initializes the PostgreSQL connection via `CmsDbInstance` (when `connectionString` or configuration is provided).
+3. Configures `CmsAuth` defaults when `authConfig` is passed.
+4. Seeds baseline records idempotently via `seedCmsDatabase()`:
+   - `seedCmsCreatedOrigins()` — default origins (`system`, `admin`, etc.)
+   - `seedCmsPermissions()` — baseline CMS permissions
+   - `seedCmsRoles()` — baseline roles and role-permission relations
+   - `seedCmsAdminUser()` — initial administrator account with assigned roles
+
+## Idempotent Seeding Utilities
+
+You can also invoke individual seeders when building custom setup scripts:
+- `seedCmsByCode` — inserts or updates records by unique `code`
+- `seedCmsRelationByCode` — links entities in junction tables by `code`
+
+## Password Hashing Configuration
+
+Use `CmsPassword.init(hashFn, verifyFn)` to plug in your runtime password hashing library (e.g., `argon2`, `bcrypt`, or `scrypt`):
+
+```ts
+import { CmsPassword } from '@dxtmisha/cms-api'
+
+CmsPassword.init(
+  async (password) => await hashPassword(password),
+  async (password, hash) => await verifyPassword(password, hash)
+)
+```

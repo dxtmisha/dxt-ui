@@ -135,19 +135,21 @@ describe('CmsRoleItem', () => {
       expect(json).toEqual({
         ...roleData,
         createdOriginData: originRecord,
-        permissions: [assignedPermission]
+        permissions: [assignedPermission.code],
+        permissionsData: [assignedPermission]
       })
       expect(await item.toJSONString()).toBe(JSON.stringify({
         ...roleData,
         createdOriginData: originRecord,
-        permissions: [assignedPermission]
+        permissions: [assignedPermission.code],
+        permissionsData: [assignedPermission]
       }))
 
-      // Mutating toJSON().permissions snapshot does not corrupt cached permission items
-      if (json?.permissions[0]) {
-        json.permissions[0].name = 'Mutated Permission'
+      // Mutating toJSON().permissionsData snapshot does not corrupt cached permission items
+      if (json?.permissionsData[0]) {
+        json.permissionsData[0].name = 'Mutated Permission'
       }
-      expect((await item.toJSON())?.permissions[0]?.name).toBe('View users')
+      expect((await item.toJSON())?.permissionsData[0]?.name).toBe('View users')
 
       if (item.hasId()) {
         expectTypeOf(item.getId()).toEqualTypeOf<number>()
@@ -483,7 +485,8 @@ describe('CmsRoleItem', () => {
       const json = await item.toJSON()
       expect(json).toEqual({
         ...roleRecord,
-        permissions: []
+        permissions: [],
+        permissionsData: []
       })
       expect(json && 'createdOriginData' in json).toBe(false)
       expect(findOneSpy).not.toHaveBeenCalled()

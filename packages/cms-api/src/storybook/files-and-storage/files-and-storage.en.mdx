@@ -1,0 +1,31 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/5. Files & Key-Value Storage'/>
+
+# Files & Key-Value Storage
+
+`@dxtmisha/cms-api` provides unified provider abstractions (`CmsProviderAbstract`) for both file storage and key-value caching/rate-limiting backends.
+
+## File Storage (`CmsFile`)
+
+`CmsFile` delegates file upload, retrieval, URL generation, and deletion to pluggable adapters extending `CmsFileAbstract`:
+- `CmsFileLocal` — local filesystem storage
+- `CmsFileAmazon` — Amazon S3 compatible storage
+- `CmsFileCloudflareR2` — Cloudflare R2 storage
+- `CmsFileGoogle` — Google Cloud Storage
+
+```ts
+import { CmsFile, CmsFileLocal } from '@dxtmisha/cms-api'
+
+CmsFile.init(new CmsFileLocal({ baseDir: './uploads', publicUrl: '/uploads' }))
+```
+
+## Key-Value Storage (`CmsStorage`)
+
+`CmsStorage` provides a unified async key-value interface (`get`, `set`, `remove`, `clear`) used by `CmsAuthRateLimiter`, `CmsVerification`, and custom server state:
+- `CmsStorageLocal` — in-memory / local storage adapter
+- `CmsStorageCloudflareKv` — Cloudflare Workers KV adapter
+
+## Verification Codes (`CmsVerification`)
+
+`CmsVerification` generates, stores (via `CmsStorage`), and validates temporary verification codes with expiration and attempt limits.

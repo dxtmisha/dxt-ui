@@ -92,10 +92,10 @@ export class ApiResponseEmulator {
 
   /**
    * Returns JSON-serializable summaries of all registered emulators,
-   * including their identifiers, descriptions, endpoints, active codes, and available response codes.
+   * including their identifiers, names, descriptions, endpoints, active codes, and available response codes.
    *
    * Возвращает JSON-сериализуемые сводки всех зарегистрированных эмуляторов,
-   * включая идентификаторы, описания, пути, активные коды и доступные коды ответов.
+   * включая идентификаторы, названия, описания, пути, активные коды и доступные коды ответов.
    * @returns list of emulator summaries / список сводок эмуляторов
    */
   static getInfoList(): ApiResponseEmulatorInfo[] {
@@ -471,6 +471,7 @@ export class ApiResponseEmulator {
   protected static toInfo(item: ApiResponseEmulatorStorageItem): ApiResponseEmulatorInfo {
     return {
       id: item.id,
+      ...(item.name !== undefined ? { name: item.name } : {}),
       ...(item.description !== undefined ? { description: item.description } : {}),
       path: item.emulator.path instanceof RegExp
         ? item.emulator.path.toString()
