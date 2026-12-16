@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `aiProviderEndpoint`
 
-Безопасная для браузера и SSR функция-обёртка провайдера для собственных **HTTP/SSE бэкенд-эндпоинтов** (например, `/api/chat`). Создаёт экземпляр `AiEndpoint` с `AiConfigOptions & AiEndpointOptions` и синхронно возвращает фабрику провайдера **Vercel AI SDK v4** (`AiProviderFactory`), позволяя хранить API-ключи и приватные системные промпты строго на сервере при сохранении полного API `Ai` и `AiChat` на клиенте.
+Безопасная для браузера и SSR функция-обёртка провайдера для собственных **HTTP/SSE бэкенд-эндпоинтов** (например, `/api/chat`). Создаёт экземпляр `AiEndpoint` с `AiConfigOptions & AiEndpointOptions` и синхронно возвращает фабрику провайдера **Vercel AI SDK v4** (`AiProviderFactory`), позволяя хранить API-ключи и приватные системные промпты строго на сервере при сохранении полного API `AiSingle` и `AiChat` на клиенте.
 
 ## Как это работает
 
@@ -32,7 +32,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 ## Примеры
 
 ```typescript
-import { Ai, AiProviders, aiProviderEndpoint } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderEndpoint } from '@dxtmisha/ai'
 
 // Прямое использование фабрики
 const factory = aiProviderEndpoint({
@@ -46,7 +46,7 @@ const model = factory('support-bot')
 // Регистрация в AiProviders для работы с Ai / AiChat
 AiProviders.add('endpoint', aiProviderEndpoint)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'endpoint',
   baseURL: '/api/chat',
   model: 'support-bot',

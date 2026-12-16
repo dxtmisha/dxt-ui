@@ -4,11 +4,11 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Sử dụng phía máy chủ & Proxy trình duyệt
 
-Không bao giờ đặt khóa API của LLM (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, v.v.) hoặc system prompt nội bộ trong gói mã trình duyệt. Hãy giữ khóa API hoàn toàn ở phía máy chủ và kết nối client trình duyệt (`Ai` / `AiChat`) thông qua `aiProviderEndpoint` (`AiEndpoint`).
+Không bao giờ đặt khóa API của LLM (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, v.v.) hoặc system prompt nội bộ trong gói mã trình duyệt. Hãy giữ khóa API hoàn toàn ở phía máy chủ và kết nối client trình duyệt (`AiSingle` / `AiChat`) thông qua `aiProviderEndpoint` (`AiEndpoint`).
 
 ## 1. Cô lập theo từng yêu cầu trên máy chủ
 
-Đăng ký các hàm bọc nhà cung cấp **một lần** khi khởi động máy chủ, sau đó tạo thực thể `Ai` hoặc `AiChat` mới **cho từng yêu cầu HTTP** để các người dùng đồng thời không dùng chung lịch sử, prompt hoặc tệp đính kèm:
+Đăng ký các hàm bọc nhà cung cấp **một lần** khi khởi động máy chủ, sau đó tạo thực thể `AiSingle` hoặc `AiChat` mới **cho từng yêu cầu HTTP** để các người dùng đồng thời không dùng chung lịch sử, prompt hoặc tệp đính kèm:
 
 ```typescript
 // server/plugins/ai.ts (chạy một lần khi khởi động)
@@ -26,13 +26,13 @@ Ví dụ dưới đây hoạt động với Nitro, H3 hoặc bất kỳ handler 
 
 ```typescript
 // server/api/chat.post.ts
-import { Ai } from '@dxtmisha/ai'
+import { AiSingle } from '@dxtmisha/ai'
 import type { AiEndpointRequestPayload } from '@dxtmisha/ai'
 
 export default async function handler(request: Request): Promise<Response> {
   const payload = await request.json() as AiEndpointRequestPayload
 
-  const ai = new Ai({
+  const ai = new AiSingle({
     provider: 'openai',
     key: process.env.OPENAI_API_KEY,
     model: payload.model && payload.model !== 'default' ? payload.model : 'gpt-4o-mini',
@@ -100,7 +100,7 @@ export default async function handler(request: Request): Promise<Response> {
 
 ## 3. Kết nối client trình duyệt (`aiProviderEndpoint`)
 
-Ở phía frontend, đăng ký `aiProviderEndpoint` và trỏ `Ai` hoặc `AiChat` tới `/api/chat`. Không có bất kỳ khóa API nào xuất hiện trên trình duyệt:
+Ở phía frontend, đăng ký `aiProviderEndpoint` và trỏ `AiSingle` hoặc `AiChat` tới `/api/chat`. Không có bất kỳ khóa API nào xuất hiện trên trình duyệt:
 
 ```typescript
 // client/chat.ts

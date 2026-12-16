@@ -2,20 +2,20 @@
 
 import { isObjectNotArray, isString } from '@dxtmisha/functional-basic'
 import { PropertiesConfig } from '@dxtmisha/config'
-import { Ai } from '../classes/Ai'
+import { AiSingle } from '../classes/AiSingle'
 import type { AiBaseConfigOptions } from '../types/aiTypes'
 
 /**
- * Initializes an `Ai` client instance from `design.config.json` via `PropertiesConfig` (`@dxtmisha/config`).
+ * Initializes an `AiSingle` client instance from `design.config.json` via `PropertiesConfig` (`@dxtmisha/config`).
  * Reads `aiType`, `aiKey`, `aiModel`, and `aiConfig` without registering providers in `AiProviders`
  * (callers register required providers beforehand via `AiProviders.add()`).
  *
- * Инициализирует экземпляр клиента `Ai` из конфигурации `design.config.json` через `PropertiesConfig` (`@dxtmisha/config`).
+ * Инициализирует экземпляр клиента `AiSingle` из конфигурации `design.config.json` через `PropertiesConfig` (`@dxtmisha/config`).
  * Считывает `aiType`, `aiKey`, `aiModel` и `aiConfig` без автоматической регистрации провайдеров в `AiProviders`
  * (необходимые провайдеры регистрируются вызывающим кодом через `AiProviders.add()`).
- * @returns initialized `Ai` client instance / инициализированный экземпляр клиента `Ai`
+ * @returns initialized `AiSingle` client instance / инициализированный экземпляр клиента `AiSingle`
  */
-export function createAiByConfig(): Ai {
+export function createAiByConfig(): AiSingle {
   const rawProvider = PropertiesConfig.getAiType()
   const rawKey = PropertiesConfig.getAiKey()
   const rawModel = PropertiesConfig.getAiModel()
@@ -32,5 +32,5 @@ export function createAiByConfig(): Ai {
     ...(isObjectNotArray(aiConfig) && Object.keys(aiConfig).length > 0 ? { options: aiConfig } : {})
   }
 
-  return new Ai(resolvedOptions)
+  return new AiSingle(resolvedOptions)
 }

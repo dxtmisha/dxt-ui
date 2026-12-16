@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 - Создаёт экземпляр `new AiCodexCLI(options?.options?.providerOptions)`.
 - Вызывает `.createFactory()`, который лениво проверяет доступность `node:child_process` и возвращает вызываемую фабрику `AiProviderFactory`, работающую поверх локального процесса `codex exec --json`.
-- Совместима с `AiProviders.add('codex-cli', aiProviderCodexCli)` и клиентами `Ai` / `AiChat`, а также напрямую с функциями Vercel AI SDK (`generateText`, `streamText`) и не требует установки дополнительных SDK-пакетов или API-ключа.
+- Совместима с `AiProviders.add('codex-cli', aiProviderCodexCli)` и клиентами `AiSingle` / `AiChat`, а также напрямую с функциями Vercel AI SDK (`generateText`, `streamText`) и не требует установки дополнительных SDK-пакетов или API-ключа.
 
 **Параметры:**
 - `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:
@@ -27,7 +27,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 ## Примеры
 
 ```typescript
-import { Ai, AiProviders, aiProviderCodexCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderCodexCli } from '@dxtmisha/ai'
 
 // Прямое использование с Vercel AI SDK
 const factory = await aiProviderCodexCli({
@@ -47,7 +47,7 @@ const model = factory('gpt-5-codex')
 // Регистрация в AiProviders и использование с клиентом Ai
 AiProviders.add('codex-cli', aiProviderCodexCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'codex-cli',
   model: 'gpt-5-codex',
   options: {

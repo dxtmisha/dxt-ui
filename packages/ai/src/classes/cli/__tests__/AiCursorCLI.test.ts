@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events'
 import { ErrorCenter } from '@dxtmisha/functional-basic'
 import { streamText } from 'ai'
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { Ai } from '../../Ai'
+import { AiSingle } from '../../AiSingle'
 import { AiProviders } from '../../Ai/AiProviders'
 import { AiCliGenerate } from '../AiCli/AiCliGenerate'
 import { AiCliProcess } from '../AiCli/AiCliProcess'
@@ -326,7 +326,7 @@ describe('AiCursorCLI', () => {
 
       AiProviders.add('cursor-cli', aiProviderCursorCli)
 
-      const ai = new Ai({
+      const ai = new AiSingle({
         provider: 'cursor-cli',
         model: 'gpt-5',
         logger: false

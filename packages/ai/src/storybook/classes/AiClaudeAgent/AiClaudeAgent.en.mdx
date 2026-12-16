@@ -59,11 +59,11 @@ Creates a Vercel AI SDK v4 compatible `LanguageModel` bound to the specified mod
 **Returns:** `AiCliLanguageModel` — Vercel AI SDK v4 `LanguageModel` instance supporting `doGenerate()` and `doStream()`.
 
 ```typescript
-import { Ai, AiProviders, aiProviderClaudeAgent } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderClaudeAgent } from '@dxtmisha/ai'
 
 AiProviders.add('claude-agent', aiProviderClaudeAgent)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'claude-agent',
   key: process.env.ANTHROPIC_API_KEY,
   model: 'claude-sonnet-4-5',

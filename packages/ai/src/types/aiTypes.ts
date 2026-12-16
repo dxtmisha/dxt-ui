@@ -137,8 +137,8 @@ export type AiSchemaOptions<TOutput = unknown> = {
 }
 
 /**
- * Schema argument accepted by structured generation methods (`Ai.generateObject` and `Ai.generateObjectResult`) /
- * Аргумент схемы для методов структурированной генерации (`Ai.generateObject` и `Ai.generateObjectResult`)
+ * Schema argument accepted by structured generation methods (`AiSingle.generateObject` and `AiSingle.generateObjectResult`) /
+ * Аргумент схемы для методов структурированной генерации (`AiSingle.generateObject` и `AiSingle.generateObjectResult`)
  */
 export type AiObjectSchema<TOutput = unknown> = AiSchemaInput<TOutput> | AiSchemaOptions<TOutput>
 
@@ -168,8 +168,8 @@ export type AiTotalUsage = {
 }
 
 /**
- * Typed streaming event emitted by `AiRunner.generateFullStream()`, `Ai.generateFullStream()`, and `AiChat.sendFullStream()` /
- * Типизированное событие потока из `AiRunner.generateFullStream()`, `Ai.generateFullStream()` и `AiChat.sendFullStream()`
+ * Typed streaming event emitted by `AiRunner.generateFullStream()`, `AiSingle.generateFullStream()`, and `AiChat.sendFullStream()` /
+ * Типизированное событие потока из `AiRunner.generateFullStream()`, `AiSingle.generateFullStream()` и `AiChat.sendFullStream()`
  */
 export type AiStreamEvent =
   | {
@@ -478,8 +478,8 @@ export type AiConfigOptions = {
 }
 
 /**
- * Configuration options for `AiBase` and `Ai` clients including optional initial tool settings /
- * Параметры конфигурации для клиентов `AiBase` и `Ai`, включая опциональные настройки инструментов
+ * Configuration options for `AiBase` and `AiSingle` clients including optional initial tool settings /
+ * Параметры конфигурации для клиентов `AiBase` и `AiSingle`, включая опциональные настройки инструментов
  */
 export type AiBaseConfigOptions = AiConfigOptions & {
   /** Initial registered tools available to the model / Начальный набор инструментов, доступных модели */
@@ -559,9 +559,9 @@ export type AiRunnerGenerateOptions<TOutput = undefined> = {
 }
 
 /**
- * Structured result returned by `AiRunner.generate()`, `Ai.generateResult()`, `Ai.generateObjectResult()`,
+ * Structured result returned by `AiRunner.generate()`, `AiSingle.generateResult()`, `AiSingle.generateObjectResult()`,
  * `AiChat.sendResult()`, `AiChat.regenerateResult()`, and `AiBase.getLastResult()` /
- * Структурированный результат методов `AiRunner.generate()`, `Ai.generateResult()`, `Ai.generateObjectResult()`,
+ * Структурированный результат методов `AiRunner.generate()`, `AiSingle.generateResult()`, `AiSingle.generateObjectResult()`,
  * `AiChat.sendResult()`, `AiChat.regenerateResult()` и `AiBase.getLastResult()`
  */
 export type AiGenerateResult<TOutput = undefined> = {

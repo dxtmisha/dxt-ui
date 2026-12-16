@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `aiProviderEndpoint`
 
-Hàm bọc nhà cung cấp an toàn cho trình duyệt và SSR dành cho các **endpoint backend HTTP/SSE** tùy chỉnh (như `/api/chat`). Khởi tạo `AiEndpoint` với `AiConfigOptions & AiEndpointOptions` và trả về đồng bộ factory nhà cung cấp chuẩn **Vercel AI SDK v4** (`AiProviderFactory`), giúp giữ khóa API của nhà cung cấp và system prompt nội bộ hoàn toàn trên máy chủ trong khi vẫn cung cấp đầy đủ API `Ai` và `AiChat` ở phía client.
+Hàm bọc nhà cung cấp an toàn cho trình duyệt và SSR dành cho các **endpoint backend HTTP/SSE** tùy chỉnh (như `/api/chat`). Khởi tạo `AiEndpoint` với `AiConfigOptions & AiEndpointOptions` và trả về đồng bộ factory nhà cung cấp chuẩn **Vercel AI SDK v4** (`AiProviderFactory`), giúp giữ khóa API của nhà cung cấp và system prompt nội bộ hoàn toàn trên máy chủ trong khi vẫn cung cấp đầy đủ API `AiSingle` và `AiChat` ở phía client.
 
 ## Cách thức hoạt động
 
@@ -32,7 +32,7 @@ Hàm bọc nhà cung cấp an toàn cho trình duyệt và SSR dành cho các **
 ## Ví dụ
 
 ```typescript
-import { Ai, AiProviders, aiProviderEndpoint } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderEndpoint } from '@dxtmisha/ai'
 
 // Sử dụng factory trực tiếp
 const factory = aiProviderEndpoint({
@@ -46,7 +46,7 @@ const model = factory('support-bot')
 // Đăng ký trong AiProviders để dùng cùng Ai / AiChat
 AiProviders.add('endpoint', aiProviderEndpoint)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'endpoint',
   baseURL: '/api/chat',
   model: 'support-bot',

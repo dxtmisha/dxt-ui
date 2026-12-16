@@ -4,11 +4,11 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Server-Side Usage & Browser Proxy
 
-Never expose LLM API keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, etc.) or private system prompts in browser bundles. Keep real provider credentials strictly on the server, and connect browser clients (`Ai` / `AiChat`) through `aiProviderEndpoint` (`AiEndpoint`).
+Never expose LLM API keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, etc.) or private system prompts in browser bundles. Keep real provider credentials strictly on the server, and connect browser clients (`AiSingle` / `AiChat`) through `aiProviderEndpoint` (`AiEndpoint`).
 
 ## 1. Per-Request Isolation on the Server
 
-Register stateless provider wrappers **once** during server startup, then create a fresh `Ai` or `AiChat` instance **per HTTP request** so concurrent users never share history, prompts, or attachments:
+Register stateless provider wrappers **once** during server startup, then create a fresh `AiSingle` or `AiChat` instance **per HTTP request** so concurrent users never share history, prompts, or attachments:
 
 ```typescript
 // server/plugins/ai.ts (runs once at startup)
@@ -26,13 +26,13 @@ The example below works with Nitro, H3, or any Web Fetch `Request`/`Response` se
 
 ```typescript
 // server/api/chat.post.ts
-import { Ai } from '@dxtmisha/ai'
+import { AiSingle } from '@dxtmisha/ai'
 import type { AiEndpointRequestPayload } from '@dxtmisha/ai'
 
 export default async function handler(request: Request): Promise<Response> {
   const payload = await request.json() as AiEndpointRequestPayload
 
-  const ai = new Ai({
+  const ai = new AiSingle({
     provider: 'openai',
     key: process.env.OPENAI_API_KEY,
     model: payload.model && payload.model !== 'default' ? payload.model : 'gpt-4o-mini',
@@ -100,7 +100,7 @@ export default async function handler(request: Request): Promise<Response> {
 
 ## 3. Connecting the Browser Client (`aiProviderEndpoint`)
 
-On the frontend, register `aiProviderEndpoint` and point `Ai` or `AiChat` at `/api/chat`. No API keys are present in client code:
+On the frontend, register `aiProviderEndpoint` and point `AiSingle` or `AiChat` at `/api/chat`. No API keys are present in client code:
 
 ```typescript
 // client/chat.ts

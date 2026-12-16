@@ -10,7 +10,7 @@ Hàm bọc khởi tạo lười cho nhà cung cấp **OpenAI Codex CLI (`codex`)
 
 - Khởi tạo đối tượng `new AiCodexCLI(options?.options?.providerOptions)`.
 - Gọi `.createFactory()` để kiểm tra lười tính sẵn sàng của `node:child_process` và trả về `AiProviderFactory` có thể gọi trực tiếp, hoạt động dựa trên tiến trình `codex exec --json` cục bộ.
-- Tương thích liền mạch với `AiProviders.add('codex-cli', aiProviderCodexCli)` và client `Ai` / `AiChat`, hoặc dùng trực tiếp với các hàm của Vercel AI SDK (`generateText`, `streamText`) mà không cần cài thêm gói SDK ngoài hay khóa API.
+- Tương thích liền mạch với `AiProviders.add('codex-cli', aiProviderCodexCli)` và client `AiSingle` / `AiChat`, hoặc dùng trực tiếp với các hàm của Vercel AI SDK (`generateText`, `streamText`) mà không cần cài thêm gói SDK ngoài hay khóa API.
 
 **Tham số:**
 - `options?: AiConfigOptions` — Tùy chọn cấu hình client:
@@ -27,7 +27,7 @@ Hàm bọc khởi tạo lười cho nhà cung cấp **OpenAI Codex CLI (`codex`)
 ## Ví dụ
 
 ```typescript
-import { Ai, AiProviders, aiProviderCodexCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderCodexCli } from '@dxtmisha/ai'
 
 // Sử dụng trực tiếp với Vercel AI SDK
 const factory = await aiProviderCodexCli({
@@ -47,7 +47,7 @@ const model = factory('gpt-5-codex')
 // Đăng ký với AiProviders và sử dụng cùng client Ai
 AiProviders.add('codex-cli', aiProviderCodexCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'codex-cli',
   model: 'gpt-5-codex',
   options: {

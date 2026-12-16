@@ -1,0 +1,3 @@
+// md5:8d2756ec28901ab479f93309e160fbd2 true
+/** Lazy Z.ai (GLM) Chat Completions provider factory via `@ai-sdk/openai`; defaults `baseURL` to `https://api.z.ai/api/paas/v4`, `name` to `'zai'`, and `apiKey` to `ZAI_API_KEY`/`ZHIPU_API_KEY`. @keywords zai, zhipu, glm, ai-provider, chat-completions, openai */
+export declare function aiProviderZai(options?: AiConfigOptions): Promise<AiProviderFactory>;

@@ -1,15 +1,9 @@
-Core Purpose: This library provides a template structure for creating modular, reusable, and type-safe component/utility packages within the design system.
+This package provides a unified AI client layer built on the Vercel AI SDK for executing single-request prompts, stateful multi-turn conversations, incremental streaming, tool calling, and schema-validated structured object generation. It includes lazy provider adapters for major cloud LLM APIs, agent SDKs, browser-safe HTTP/SSE proxy backends, and local coding CLIs, along with multimodal file attachments, automatic image compression, concurrency policies, and token usage tracking. Study "ai-types.md" when configuring AI clients and providers, managing conversation history and message editing, building custom streaming endpoints or CLI parsers, or integrating structured outputs and lifecycle callbacks.
 
-Key Expositions:
-- UI Components: Reusable components located under `src/components/`.
-- Composables: Stateful composition hooks under `src/composables/`.
-- Classes: Logical or utility class abstractions under `src/classes/`.
-- Functions: Pure helpers and utility functions under `src/functions/`.
-- Types: TypeScript declarations and interfaces under `src/types/`.
-
-Critical Development Rules:
-- **Do NOT modify `src/library.ts` directly**: This file is auto-generated and serves as the main entry point exporting all library entities. Manually editing it is strictly forbidden.
-- **Run the library generation script**: When creating, renaming, or deleting any new class, component, function, composable, or type, you MUST run the generation command to update the exports automatically:
-  ```bash
-  npm run library
-  ```
+Key Capabilities: Text Generation, Streaming Responses, Structured JSON Output, Tool Calling, Multi-turn Chat, Conversation History, Session Serialization, Message Editing, Response Regeneration, Concurrency Control, Request Cancellation, Image Compression, File Attachments, Token Usage Tracking, Provider Registry, SSE Backend Proxy, CLI Providers, NDJSON Parsing, Reasoning Events, Diagnostic Logging, Retry Timeouts
+## Mandatory Rules
+You MUST evaluate whether your task relates to any of the following topics (even if not working directly with this package). If related material is present, you are strictly obligated to read and study the corresponding file before proceeding:
+- 'node_modules/@dxtmisha/ai/ai-resources/chat.md': API guide for using AiChat to build stateful conversations with streaming, concurrency control, editing, callbacks, and persistence.
+- 'node_modules/@dxtmisha/ai/ai-resources/providers-and-setup.md': Rules for explicitly registering cloud and CLI AI providers and configuring @dxtmisha/ai clients across environments.
+- 'node_modules/@dxtmisha/ai/ai-resources/server-and-proxy.md': Security rules for SSR request isolation and protocol standards for proxying browser AI requests via AiEndpoint.
+- 'node_modules/@dxtmisha/ai/ai-resources/single-request.md': Usage rules for stateless AiSingle text generation, streaming, structured JSON output, multimodal attachments, and tool calling.

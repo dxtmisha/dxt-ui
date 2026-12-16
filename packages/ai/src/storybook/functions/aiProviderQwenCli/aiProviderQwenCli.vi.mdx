@@ -10,7 +10,7 @@ Hàm bọc khởi tạo lười cho nhà cung cấp **Qwen Code CLI (`qwen`)**. 
 
 - Khởi tạo đối tượng `new AiQwenCLI(options?.options?.providerOptions)`.
 - Gọi `.createFactory()` để kiểm tra lười khả năng truy cập `node:child_process` (`spawn`) và trả về `AiProviderFactory` có thể gọi trực tiếp, hoạt động dựa trên tiến trình `qwen` CLI cục bộ (`--output-format json` cho gọi thông thường và `--output-format stream-json --include-partial-messages` cho phát luồng NDJSON từng token).
-- Đăng ký trực tiếp với `AiProviders` (ví dụ: `AiProviders.add('qwen-cli', aiProviderQwenCli)`) để dùng với `Ai` / `AiChat` hoặc gọi độc lập cùng `generateText()` / `streamText()` mà không cần cài thêm gói SDK ngoài hay khóa API.
+- Đăng ký trực tiếp với `AiProviders` (ví dụ: `AiProviders.add('qwen-cli', aiProviderQwenCli)`) để dùng với `AiSingle` / `AiChat` hoặc gọi độc lập cùng `generateText()` / `streamText()` mà không cần cài thêm gói SDK ngoài hay khóa API.
 
 **Tham số:**
 - `options?: AiConfigOptions` — Tùy chọn cấu hình client:
@@ -27,7 +27,7 @@ Hàm bọc khởi tạo lười cho nhà cung cấp **Qwen Code CLI (`qwen`)**. 
 ## Ví dụ
 
 ```typescript
-import { Ai, AiProviders, aiProviderQwenCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderQwenCli } from '@dxtmisha/ai'
 
 // Khởi tạo trực tiếp factory nhà cung cấp
 const factory = await aiProviderQwenCli({
@@ -47,7 +47,7 @@ const model = factory('qwen3-coder-plus')
 // Đăng ký với AiProviders và sử dụng cùng client Ai
 AiProviders.add('qwen-cli', aiProviderQwenCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'qwen-cli',
   model: 'qwen3-coder-plus',
   options: {

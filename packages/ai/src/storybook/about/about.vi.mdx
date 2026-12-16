@@ -38,19 +38,19 @@ Làm việc trực tiếp với nhiều nhà cung cấp LLM thường lặp lạ
 
 ## Có gì bên trong?
 
-- **Yêu cầu đơn lẻ (`Ai`)** — tạo văn bản, phát luồng (streaming), đầu ra JSON theo lược đồ (`Output.object()`), gọi công cụ, ghép ngữ cảnh và tự động nén hình ảnh.
+- **Yêu cầu đơn lẻ (`AiSingle`)** — tạo văn bản, phát luồng (streaming), đầu ra JSON theo lược đồ (`Output.object()`), gọi công cụ, ghép ngữ cảnh và tự động nén hình ảnh.
 - **Trò chuyện nhiều lượt (`AiChat`)** — quản lý lịch sử hội thoại, giới hạn độ dài lịch sử, phát luồng từng lượt, hủy yêu cầu và chính sách đồng thời (`reject`, `queue`, `abort-previous`, `allow`).
 - **Bộ đăng ký nhà cung cấp nạp lười (`AiProviders`)** — chỉ đăng ký các nhà cung cấp cần thiết kèm bộ nhớ đệm LRU cho các client đã khởi tạo.
 - **Nhà cung cấp API đám mây** — OpenAI, Anthropic Claude, Google Gemini, DeepSeek, Groq, OpenRouter, Qwen (DashScope), xAI (Grok) và Z.ai (GLM) với biến môi trường khóa API tách biệt.
 - **Nhà cung cấp CLI & Agent cục bộ (Node.js)** — tích hợp công cụ CLI (`agy`, `claude`, `codex`, `copilot`, `agent`, `gemini`, `opencode`, `qwen`) và `@anthropic-ai/claude-agent-sdk` theo chuẩn `LanguageModel` v4 của Vercel AI SDK.
-- **Proxy an toàn cho trình duyệt (`AiEndpoint` / `aiProviderEndpoint`)** — chuyển tiếp yêu cầu của `Ai` và `AiChat` qua điểm cuối JSON/SSE `/api/chat` của riêng bạn để khóa API không bao giờ lộ ra trình duyệt.
-- **Điểm vào cấu hình (`@dxtmisha/ai/config`)** — điểm vào riêng cho Node xuất `createAiByConfig()` để khởi tạo `Ai` từ `design.config.json` mà không kéo `node:fs` vào gói trình duyệt.
+- **Proxy an toàn cho trình duyệt (`AiEndpoint` / `aiProviderEndpoint`)** — chuyển tiếp yêu cầu của `AiSingle` và `AiChat` qua điểm cuối JSON/SSE `/api/chat` của riêng bạn để khóa API không bao giờ lộ ra trình duyệt.
+- **Điểm vào cấu hình (`@dxtmisha/ai/config`)** — điểm vào riêng cho Node xuất `createAiByConfig()` để khởi tạo `AiSingle` từ `design.config.json` mà không kéo `node:fs` vào gói trình duyệt.
 
 ## Nguyên tắc
 
 - **Không phụ thuộc nhà cung cấp** — chuyển đổi giữa OpenAI, Claude, Gemini, API tương thích OpenAI, CLI cục bộ hoặc backend tùy chỉnh mà không cần sửa logic nghiệp vụ.
 - **TypeScript chặt chẽ** — định kiểu đầy đủ cho cấu hình, sự kiện luồng, đầu ra có cấu trúc, công cụ và token.
-- **An toàn cho SSR và trình duyệt** — các client cốt lõi (`Ai`, `AiChat`, `AiEndpoint`) hoạt động tốt trên trình duyệt, Edge và Node.js SSR mà không rò rỉ trạng thái giữa các yêu cầu.
+- **An toàn cho SSR và trình duyệt** — các client cốt lõi (`AiSingle`, `AiChat`, `AiEndpoint`) hoạt động tốt trên trình duyệt, Edge và Node.js SSR mà không rò rỉ trạng thái giữa các yêu cầu.
 - **Nạp lười SDK** — các gói SDK chỉ được nhập động khi thực sự được gọi.
 
 ## Git

@@ -4,7 +4,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Провайдеры и настройка
 
-`@dxtmisha/ai` не подключает и не регистрирует SDK провайдеров автоматически. Перед созданием экземпляров `Ai` или `AiChat` зарегистрируйте только нужные провайдеры в реестре `AiProviders`.
+`@dxtmisha/ai` не подключает и не регистрирует SDK провайдеров автоматически. Перед созданием экземпляров `AiSingle` или `AiChat` зарегистрируйте только нужные провайдеры в реестре `AiProviders`.
 
 ## Регистрация провайдеров
 
@@ -71,11 +71,11 @@ AiProviders.addList({
 Пример с CLI-провайдером:
 
 ```typescript
-import { Ai, AiProviders, aiProviderClaudeCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderClaudeCli } from '@dxtmisha/ai'
 
 AiProviders.add('claude-cli', aiProviderClaudeCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'claude-cli',
   model: 'claude-sonnet-4-5',
   options: {

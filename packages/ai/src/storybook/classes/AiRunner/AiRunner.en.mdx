@@ -8,7 +8,7 @@ The `AiRunner` class is the core **Generation & Streaming Execution Engine** in 
 
 ## Key Features
 
-- **Unified Execution Pipeline** — powers stateless (`Ai`) and multi-turn (`AiChat`) text, structured-schema, tool-calling, text-stream, and typed event-stream requests through a shared `executeStream()` lifecycle.
+- **Unified Execution Pipeline** — powers stateless (`AiSingle`) and multi-turn (`AiChat`) text, structured-schema, tool-calling, text-stream, and typed event-stream requests through a shared `executeStream()` lifecycle.
 - **Native Vercel AI SDK Retries & Timeouts** — forwards normalized `maxRetries` and `timeoutMs` (as `timeout`) directly to Vercel AI SDK `generateText()` and `streamText()`, preserving `config.options` overrides non-destructively.
 - **Linked Abort Signals & Timeout Distinction** — merges `config.options.abortSignal` and per-call `abortSignal` using `linkAbortSignals` with automatic listener cleanup in `finally`, cleanly distinguishing caller cancellation (`status: 'aborted'`) from SDK timeouts and provider errors (`status: 'error'`).
 - **Resilient Metadata & Defensive Snapshots** — collects stream metadata (`finishReason`, `usage`, `toolCalls`, `toolResults`, `responseMessages`) concurrently via `Promise.allSettled`, tracks cumulative totals in `getTotalUsage()`, and returns defensive shallow copies from `getLastResult()`.

@@ -9,7 +9,7 @@ The `AiAntigravityCLI` class extends `AiCli<AiAntigravityCliConfig, AiAntigravit
 ## Key Features
 
 - **Lazy Sub-Manager Architecture** — inherits `AiCli` lazy composition so prompt serialization, process management, output parsing, non-streaming generation, and NDJSON streaming managers are created only on demand.
-- **Vercel AI SDK v4 Compatibility** — produces `specificationVersion: 'v4'` `AiCliLanguageModel` instances and callable `AiProviderFactory` functions ready for `Ai`, `AiProviders`, `generateText()`, and `streamText()`.
+- **Vercel AI SDK v4 Compatibility** — produces `specificationVersion: 'v4'` `AiCliLanguageModel` instances and callable `AiProviderFactory` functions ready for `AiSingle`, `AiProviders`, `generateText()`, and `streamText()`.
 - **Direct HTTP(S) URL Forwarding** — declares `supportedUrls` (`/^https?:\/\//i`) so file and image URLs are serialized directly into the CLI prompt without redundant SDK network pre-downloads.
 - **Default CLI Model Fallback** — omitting or passing an empty/whitespace `modelId` automatically uses the user's configured default `agy` model (`modelId: 'default'`).
 
@@ -54,11 +54,11 @@ Creates a Vercel AI SDK v4 `LanguageModel` bound to the given model identifier (
 **Returns:** `AiCliLanguageModel` — Vercel AI SDK v4 `LanguageModel` object.
 
 ```typescript
-import { Ai, AiProviders, aiProviderAntigravity } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderAntigravity } from '@dxtmisha/ai'
 
 AiProviders.add('antigravity', aiProviderAntigravity)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'antigravity',
   model: 'gemini-4-hydrogen',
   options: {

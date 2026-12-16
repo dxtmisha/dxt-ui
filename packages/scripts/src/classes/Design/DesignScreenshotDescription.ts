@@ -234,17 +234,17 @@ export class DesignScreenshotDescription {
       return undefined
     }
 
-    ai.addImage(image)
+    ai.getImages().add(image)
 
-    ai.addPrompt('You are a world-class UI/UX design expert and design system architect.')
-    ai.addPrompt(`CRITICAL DIRECTIVE: Inspect the provided screenshot image for file "${fileName}" and identify all visible UI components and sections.`)
-    ai.addPrompt(
+    ai.getPrompt().add('You are a world-class UI/UX design expert and design system architect.')
+    ai.getPrompt().add(`CRITICAL DIRECTIVE: Inspect the provided screenshot image for file "${fileName}" and identify all visible UI components and sections.`)
+    ai.getPrompt().add(
       `TARGET FILE NAME: "${fileName}"\n\n`
       + `TASK INSTRUCTIONS & GOAL:\n`
       + `${aiScreenshotDescriptionPrompt}`
     )
 
-    const response = await ai.generate('go!')
+    const response = await ai.generate('go!', false)
 
     if (response) {
       try {

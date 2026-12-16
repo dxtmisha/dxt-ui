@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `aiProviderEndpoint`
 
-Browser-safe and SSR-safe provider wrapper for custom **HTTP/SSE backend endpoints** (such as `/api/chat`). Instantiates `AiEndpoint` with `AiConfigOptions & AiEndpointOptions` and synchronously returns its **Vercel AI SDK v4** provider factory (`AiProviderFactory`), allowing provider API keys and private system prompts to stay strictly on the server while exposing the full `Ai` and `AiChat` API on the client.
+Browser-safe and SSR-safe provider wrapper for custom **HTTP/SSE backend endpoints** (such as `/api/chat`). Instantiates `AiEndpoint` with `AiConfigOptions & AiEndpointOptions` and synchronously returns its **Vercel AI SDK v4** provider factory (`AiProviderFactory`), allowing provider API keys and private system prompts to stay strictly on the server while exposing the full `AiSingle` and `AiChat` API on the client.
 
 ## How it works
 
@@ -32,7 +32,7 @@ Browser-safe and SSR-safe provider wrapper for custom **HTTP/SSE backend endpoin
 ## Examples
 
 ```typescript
-import { Ai, AiProviders, aiProviderEndpoint } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderEndpoint } from '@dxtmisha/ai'
 
 // Direct factory usage
 const factory = aiProviderEndpoint({
@@ -46,7 +46,7 @@ const model = factory('support-bot')
 // Registering in AiProviders for use with Ai / AiChat
 AiProviders.add('endpoint', aiProviderEndpoint)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'endpoint',
   baseURL: '/api/chat',
   model: 'support-bot',

@@ -10,7 +10,7 @@ Lazy provider wrapper for **OpenCode CLI (`opencode`)**. Initializes `AiOpenCode
 
 - Instantiates `new AiOpenCodeCLI(options?.options?.providerOptions)`.
 - Calls `.createFactory()`, which lazily verifies `node:child_process` availability and returns a callable `AiProviderFactory` backed by the local `opencode run --format json` CLI process.
-- Works seamlessly with `AiProviders.add('opencode-cli', aiProviderOpenCodeCli)` and `Ai` / `AiChat` clients, or directly with Vercel AI SDK functions (`generateText`, `streamText`), without requiring an external SDK package or API key.
+- Works seamlessly with `AiProviders.add('opencode-cli', aiProviderOpenCodeCli)` and `AiSingle` / `AiChat` clients, or directly with Vercel AI SDK functions (`generateText`, `streamText`), without requiring an external SDK package or API key.
 
 **Parameters:**
 - `options?: AiConfigOptions` — Optional client configuration options:
@@ -27,7 +27,7 @@ Lazy provider wrapper for **OpenCode CLI (`opencode`)**. Initializes `AiOpenCode
 ## Examples
 
 ```typescript
-import { Ai, AiProviders, aiProviderOpenCodeCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderOpenCodeCli } from '@dxtmisha/ai'
 
 // Direct usage with Vercel AI SDK
 const factory = await aiProviderOpenCodeCli({
@@ -47,7 +47,7 @@ const model = factory('anthropic/claude-sonnet-4-5')
 // Registration with AiProviders and Ai client
 AiProviders.add('opencode-cli', aiProviderOpenCodeCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'opencode-cli',
   model: 'anthropic/claude-sonnet-4-5',
   options: {

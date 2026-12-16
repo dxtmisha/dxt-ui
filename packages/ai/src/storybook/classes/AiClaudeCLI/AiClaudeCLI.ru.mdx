@@ -9,7 +9,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Ключевые особенности
 
 - **Ленивая композиция подменеджеров** — наследует ленивую архитектуру `AiCli`, создавая сериализатор prompt, менеджер процессов, парсер, непотоковый и потоковый исполнители только при первом обращении.
-- **Совместимость с Vercel AI SDK v4** — создаёт объекты `AiCliLanguageModel` (`specificationVersion: 'v4'`) и фабрики `AiProviderFactory` для работы с `Ai`, `AiProviders`, `generateText()` и `streamText()`.
+- **Совместимость с Vercel AI SDK v4** — создаёт объекты `AiCliLanguageModel` (`specificationVersion: 'v4'`) и фабрики `AiProviderFactory` для работы с `AiSingle`, `AiProviders`, `generateText()` и `streamText()`.
 - **Потоковый NDJSON-вывод и метрики кэша токенов** — использует `AiClaudeCliConfig` (`--verbose --include-partial-messages`) и `AiClaudeCliParser` для разбора вложенных `stream_event` текстовых дельт и подсчёта метрик кэширования prompt Anthropic.
 - **Прямая передача HTTP(S) ссылок** — задаёт `supportedUrls` (`/^https?:\/\//i`), благодаря чему URL-вложения файлов и изображений передаются напрямую в prompt CLI без предварительного скачивания по сети внутри SDK.
 - **Поддержка модели CLI по умолчанию** — при вызове без `modelId` (или с `null`, пустой либо пробельной строкой) автоматически использует модель `claude`, настроенную по умолчанию (`modelId: 'default'`).
@@ -55,11 +55,11 @@ const model = factory('claude-sonnet-4-5')
 **Возвращает:** `AiCliLanguageModel` — экземпляр `LanguageModel` версии v4.
 
 ```typescript
-import { Ai, AiProviders, aiProviderClaudeCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderClaudeCli } from '@dxtmisha/ai'
 
 AiProviders.add('claude-cli', aiProviderClaudeCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'claude-cli',
   model: 'claude-sonnet-4-5',
   options: {

@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/chat.md",
+  "md5": "8e943231fb888e20a94b0bd9225311e9",
+  "name": "Multi-Turn Chat Client",
+  "description": "API guide for using AiChat to build stateful conversations with streaming, concurrency control, editing, callbacks, and persistence."
+}

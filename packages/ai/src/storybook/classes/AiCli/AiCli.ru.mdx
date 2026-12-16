@@ -9,7 +9,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Ключевые особенности
 
 - **Ленивая композиция подменеджеров** — создаёт `AiCliPrompt`, `AiCliProcess`, `TParser`, `AiCliGenerate` и `AiCliStream` только при первом обращении.
-- **Нативный контракт Vercel AI SDK v4** — формирует объекты `LanguageModel` (`specificationVersion: 'v4'`) и функции-фабрики `AiProviderFactory`, совместимые с `Ai`, `AiProviders`, `generateText()` и `streamText()`.
+- **Нативный контракт Vercel AI SDK v4** — формирует объекты `LanguageModel` (`specificationVersion: 'v4'`) и функции-фабрики `AiProviderFactory`, совместимые с `AiSingle`, `AiProviders`, `generateText()` и `streamText()`.
 - **Прямая передача HTTP(S) ссылок** — задаёт `supportedUrls: { '*/*': [/^https?:\/\//i] }`, передавая URL-вложения напрямую в сериализатор prompt без предварительного скачивания SDK.
 - **Расширение через шаблонный метод** — конкретные оркестраторы передают экземпляр `TConfig` в `super(config)` и реализуют `protected abstract createParser(): TParser`.
 

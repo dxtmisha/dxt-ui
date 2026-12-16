@@ -9,7 +9,7 @@ Lớp `AiCodexCLI` kế thừa `AiCli<AiCodexCliConfig, AiCodexCliParser>` để
 ## Các tính năng chính
 
 - **Kiến trúc trình quản lý con khởi tạo lười** — kế thừa cơ chế khởi tạo lười của `AiCli`, chỉ tạo bộ tuần tự hóa prompt, trình quản lý tiến trình, bộ phân tích đầu ra, bộ thực thi tạo văn bản và phát luồng khi cần.
-- **Tương thích Vercel AI SDK v4** — tạo thực thể `AiCliLanguageModel` (`specificationVersion: 'v4'`) và hàm nhà máy `AiProviderFactory` dùng trực tiếp với `Ai`, `AiProviders`, `generateText()` và `streamText()`.
+- **Tương thích Vercel AI SDK v4** — tạo thực thể `AiCliLanguageModel` (`specificationVersion: 'v4'`) và hàm nhà máy `AiProviderFactory` dùng trực tiếp với `AiSingle`, `AiProviders`, `generateText()` và `streamText()`.
 - **Sự kiện NDJSON của Codex & thống kê token bộ nhớ đệm** — sử dụng `AiCodexCliConfig` (`codex exec --json -- <prompt>`) và `AiCodexCliParser` để phân tích `thread.started`, `item.completed`, `turn.completed`, `turn.failed`, `error` và tính toán `cached_input_tokens`.
 - **Chuyển tiếp trực tiếp URL HTTP(S)** — khai báo `supportedUrls` (`/^https?:\/\//i`) để URL tệp và hình ảnh được đưa thẳng vào prompt CLI mà không bị SDK tải trước qua mạng.
 - **Dự phòng mô hình CLI mặc định** — khi bỏ trống hoặc truyền `null`, chuỗi rỗng hay chỉ chứa khoảng trắng cho `modelId`, lớp tự động dùng mô hình mặc định của `codex` (`modelId: 'default'`).
@@ -55,11 +55,11 @@ Tạo đối tượng `LanguageModel` chuẩn Vercel AI SDK v4 gắn với mã �
 **Trả về:** `AiCliLanguageModel` — đối tượng `LanguageModel` phiên bản v4.
 
 ```typescript
-import { Ai, AiProviders, aiProviderCodexCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderCodexCli } from '@dxtmisha/ai'
 
 AiProviders.add('codex-cli', aiProviderCodexCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'codex-cli',
   model: 'gpt-5-codex',
   options: {

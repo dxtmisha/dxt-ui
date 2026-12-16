@@ -38,19 +38,19 @@ Working directly with multiple LLM vendors often leads to repetitive boilerplate
 
 ## What's inside?
 
-- **Single-Request Client (`Ai`)** — stateless text generation, streaming, schema-validated JSON output (`Output.object()`), tool calling, prompt/context builders, and automatic image compression.
+- **Single-Request Client (`AiSingle`)** — stateless text generation, streaming, schema-validated JSON output (`Output.object()`), tool calling, prompt/context builders, and automatic image compression.
 - **Multi-Turn Chat (`AiChat`)** — conversation history management, rolling history trimming, streaming turns, abort support, and configurable concurrency policies (`reject`, `queue`, `abort-previous`, `allow`).
 - **Lazy Provider Registry (`AiProviders`)** — register only the providers you need with built-in LRU caching for initialized provider clients.
 - **Cloud API Wrappers** — OpenAI, Anthropic Claude, Google Gemini, DeepSeek, Groq, OpenRouter, Qwen (DashScope), xAI (Grok), and Z.ai (GLM) with isolated per-provider environment keys.
 - **Local CLI & Agent Providers (Node.js)** — integrate local CLI tools (`agy`, `claude`, `codex`, `copilot`, `agent`, `gemini`, `opencode`, `qwen`) and `@anthropic-ai/claude-agent-sdk` as standard Vercel AI SDK v4 `LanguageModel` providers.
-- **Browser-Safe Backend Proxy (`AiEndpoint` / `aiProviderEndpoint`)** — route `Ai` and `AiChat` calls through your own `/api/chat` JSON/SSE endpoint so API keys never reach browser bundles.
-- **Config Entry Point (`@dxtmisha/ai/config`)** — dedicated Node-only entry exporting `createAiByConfig()` to initialize `Ai` from `design.config.json` without pulling `node:fs` into browser bundles.
+- **Browser-Safe Backend Proxy (`AiEndpoint` / `aiProviderEndpoint`)** — route `AiSingle` and `AiChat` calls through your own `/api/chat` JSON/SSE endpoint so API keys never reach browser bundles.
+- **Config Entry Point (`@dxtmisha/ai/config`)** — dedicated Node-only entry exporting `createAiByConfig()` to initialize `AiSingle` from `design.config.json` without pulling `node:fs` into browser bundles.
 
 ## Principles
 
 - **Provider Agnostic** — switch between OpenAI, Claude, Gemini, OpenAI-compatible APIs, local CLIs, or a custom backend endpoint without changing business logic.
 - **Strict TypeScript** — full typing across configs, streaming events, structured outputs, tools, and usage metrics.
-- **SSR & Browser Safe** — core clients (`Ai`, `AiChat`, `AiEndpoint`) run cleanly in browsers, Edge, and Node.js SSR without cross-request state leaks.
+- **SSR & Browser Safe** — core clients (`AiSingle`, `AiChat`, `AiEndpoint`) run cleanly in browsers, Edge, and Node.js SSR without cross-request state leaks.
 - **Zero Eager SDK Overhead** — provider SDKs are imported dynamically only when invoked.
 
 ## Git

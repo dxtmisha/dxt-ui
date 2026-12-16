@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events'
 import { ErrorCenter } from '@dxtmisha/functional-basic'
 import { generateText, streamText } from 'ai'
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { Ai } from '../../../classes/Ai'
+import { AiSingle } from '../../../classes/AiSingle'
 import { AiProviders } from '../../../classes/Ai/AiProviders'
 import { aiProviderCodexCli } from '../aiProviderCodexCli'
 import type { AiConfigOptions, AiProviderFactory } from '../../../types/aiTypes'
@@ -204,7 +204,7 @@ describe('aiProviderCodexCli', () => {
 
       AiProviders.add('codex-cli', aiProviderCodexCli)
 
-      const ai = new Ai({
+      const ai = new AiSingle({
         provider: 'codex-cli',
         model: 'gpt-5-codex',
         logger: false,

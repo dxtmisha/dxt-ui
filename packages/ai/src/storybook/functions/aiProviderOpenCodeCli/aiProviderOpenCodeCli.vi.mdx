@@ -10,7 +10,7 @@ Hàm bọc khởi tạo lười cho nhà cung cấp **OpenCode CLI (`opencode`)*
 
 - Khởi tạo đối tượng `new AiOpenCodeCLI(options?.options?.providerOptions)`.
 - Gọi `.createFactory()` để kiểm tra lười tính sẵn sàng của `node:child_process` và trả về `AiProviderFactory` có thể gọi trực tiếp, hoạt động dựa trên tiến trình `opencode run --format json` cục bộ.
-- Tương thích liền mạch với `AiProviders.add('opencode-cli', aiProviderOpenCodeCli)` và client `Ai` / `AiChat`, hoặc dùng trực tiếp với các hàm của Vercel AI SDK (`generateText`, `streamText`) mà không cần cài thêm gói SDK ngoài hay khóa API.
+- Tương thích liền mạch với `AiProviders.add('opencode-cli', aiProviderOpenCodeCli)` và client `AiSingle` / `AiChat`, hoặc dùng trực tiếp với các hàm của Vercel AI SDK (`generateText`, `streamText`) mà không cần cài thêm gói SDK ngoài hay khóa API.
 
 **Tham số:**
 - `options?: AiConfigOptions` — Tùy chọn cấu hình client:
@@ -27,7 +27,7 @@ Hàm bọc khởi tạo lười cho nhà cung cấp **OpenCode CLI (`opencode`)*
 ## Ví dụ
 
 ```typescript
-import { Ai, AiProviders, aiProviderOpenCodeCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderOpenCodeCli } from '@dxtmisha/ai'
 
 // Sử dụng trực tiếp với Vercel AI SDK
 const factory = await aiProviderOpenCodeCli({
@@ -47,7 +47,7 @@ const model = factory('anthropic/claude-sonnet-4-5')
 // Đăng ký với AiProviders và sử dụng cùng client Ai
 AiProviders.add('opencode-cli', aiProviderOpenCodeCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'opencode-cli',
   model: 'anthropic/claude-sonnet-4-5',
   options: {

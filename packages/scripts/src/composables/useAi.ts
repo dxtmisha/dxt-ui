@@ -1,41 +1,42 @@
+import {
+  AiProviders,
+  aiProviderAntigravity,
+  aiProviderClaude,
+  aiProviderClaudeAgent,
+  aiProviderClaudeCli,
+  aiProviderGeminiCli,
+  aiProviderGoogle,
+  aiProviderOpenAi,
+  aiProviderZai
+} from '@dxtmisha/ai'
+import { createAiByConfig } from '@dxtmisha/ai/config'
 import { PropertiesConfig } from '@dxtmisha/config'
 
-import { AiAbstract } from '../classes/Ai/AiAbstract'
-import { AiAntigravityCli } from '../classes/Ai/AiAntigravityCli'
-import { AiClaude } from '../classes/Ai/AiClaude'
-import { AiClaudeAgent } from '../classes/Ai/AiClaudeAgent'
-import { AiClaudeCli } from '../classes/Ai/AiClaudeCli'
-import { AiGoogle } from '../classes/Ai/AiGoogle'
-import { AiGoogleCli } from '../classes/Ai/AiGoogleCli'
-import { AiOpenAi } from '../classes/Ai/AiOpenAi'
-import { AiZAi } from '../classes/Ai/AiZAi'
-
-/**
- * Registry of AI provider factory functions keyed by provider type identifier.
- *
- * Реестр фабричных функций AI-провайдеров, индексированный по идентификатору типа провайдера.
- */
-const AI_PROVIDER_REGISTRY = /* #__PURE__ */ new Map<string, () => AiAbstract>([
-  ['antigravity-cli', () => new AiAntigravityCli()],
-  ['claude', () => new AiClaude()],
-  ['claude-agent', () => new AiClaudeAgent()],
-  ['claude-cli', () => new AiClaudeCli()],
-  ['gemini', () => new AiGoogle()],
-  ['gemini-cli', () => new AiGoogleCli()],
-  ['openai', () => new AiOpenAi()],
-  ['zai', () => new AiZAi()]
-])
+AiProviders.addList({
+  'antigravity-cli': aiProviderAntigravity,
+  'claude': aiProviderClaude,
+  'claude-agent': aiProviderClaudeAgent,
+  'claude-cli': aiProviderClaudeCli,
+  'gemini': aiProviderGoogle,
+  'gemini-cli': aiProviderGeminiCli,
+  'openai': aiProviderOpenAi,
+  'zai': aiProviderZai
+})
 
 /**
  * Composable to resolve and instantiate the configured AI client provider.
- * Uses a registry-based lookup (Open-Closed Principle) to map provider type to its factory.
+ * Verifies the configured provider type is registered in `AiProviders` and initializes `AiSingle` via `createAiByConfig()`.
  *
  * Композабл для определения и инициализации настроенного провайдера клиента AI.
- * Использует реестр (принцип открытости-закрытости) для сопоставления типа провайдера с его фабрикой.
+ * Проверяет, что настроенный тип провайдера зарегистрирован в `AiProviders`, и инициализирует `AiSingle` через `createAiByConfig()`.
  * @returns initialized AI client instance or undefined if unrecognized / инициализированный экземпляр клиента AI или undefined, если тип не распознан
  */
-export function useAi(): AiAbstract | undefined {
+export function useAi(): ReturnType<typeof createAiByConfig> | undefined {
   const type = PropertiesConfig.getAiType()
 
-  return AI_PROVIDER_REGISTRY.get(type)?.()
+  if (!type || !AiProviders.has(type)) {
+    return undefined
+  }
+
+  return createAiByConfig()
 }

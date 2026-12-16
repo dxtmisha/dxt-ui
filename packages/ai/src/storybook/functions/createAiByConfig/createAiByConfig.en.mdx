@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `createAiByConfig`
 
-Synchronously initializes an `Ai` client instance using `design.config.json` settings loaded through `PropertiesConfig` (`@dxtmisha/config`). Exposed via the dedicated `@dxtmisha/ai/config` entry point so Node-only `@dxtmisha/config` (`node:fs`) is never bundled into the main `@dxtmisha/ai` entry.
+Synchronously initializes an `AiSingle` client instance using `design.config.json` settings loaded through `PropertiesConfig` (`@dxtmisha/config`). Exposed via the dedicated `@dxtmisha/ai/config` entry point so Node-only `@dxtmisha/config` (`node:fs`) is never bundled into the main `@dxtmisha/ai` entry.
 
 ## How it works
 
@@ -13,7 +13,7 @@ Synchronously initializes an `Ai` client instance using `design.config.json` set
 - Trims string fields (`aiType`, `aiKey`, `aiModel`), omits empty or non-string values, and forwards `aiConfig` to `options` only when it is a non-empty plain object.
 - Does **not** register providers in `AiProviders` automatically — register the required provider wrappers beforehand with `AiProviders.add(...)`.
 
-**Returns:** `Ai` — Configured `Ai` client instance.
+**Returns:** `AiSingle` — Configured `AiSingle` client instance.
 
 ## Examples
 

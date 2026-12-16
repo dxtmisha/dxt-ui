@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { ErrorCenter } from '@dxtmisha/functional-basic'
-import { Ai } from '../Ai'
+import { AiSingle } from '../AiSingle'
 import { AiProviders } from '../Ai/AiProviders'
 import { AiClaudeAgent } from '../AiClaudeAgent'
 import { aiProviderClaudeAgent } from '../../functions/providers/aiProviderClaudeAgent'
@@ -87,7 +87,7 @@ describe('AiClaudeAgent', () => {
 
       AiProviders.add('claude-agent', aiProviderClaudeAgent)
 
-      const ai = new Ai({
+      const ai = new AiSingle({
         provider: 'claude-agent',
         key: 'sk-ant-test',
         model: 'claude-sonnet-4-5',

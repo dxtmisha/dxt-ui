@@ -9,7 +9,7 @@ The `AiCli` class is the **abstract provider orchestrator** integrating CLI-base
 ## Key Features
 
 - **Lazy Sub-Manager Composition** — instantiates `AiCliPrompt`, `AiCliProcess`, `TParser`, `AiCliGenerate`, and `AiCliStream` strictly on first access.
-- **Native Vercel AI SDK v4 Contract** — produces `specificationVersion: 'v4'` `LanguageModel` instances and callable `AiProviderFactory` functions compatible with `Ai`, `AiProviders`, `generateText()`, and `streamText()`.
+- **Native Vercel AI SDK v4 Contract** — produces `specificationVersion: 'v4'` `LanguageModel` instances and callable `AiProviderFactory` functions compatible with `AiSingle`, `AiProviders`, `generateText()`, and `streamText()`.
 - **Direct HTTP(S) URL Forwarding** — declares `supportedUrls: { '*/*': [/^https?:\/\//i] }` so remote URLs pass directly into prompt serialization without SDK pre-downloading.
 - **Template Method Extension** — concrete CLI orchestrators only pass a `TConfig` instance to `super(config)` and implement `protected abstract createParser(): TParser`.
 

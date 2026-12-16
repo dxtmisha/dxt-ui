@@ -4,7 +4,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Providers & Setup
 
-`@dxtmisha/ai` does not bundle or register provider SDKs automatically. Before creating `Ai` or `AiChat` instances, register only the providers your application uses in `AiProviders`.
+`@dxtmisha/ai` does not bundle or register provider SDKs automatically. Before creating `AiSingle` or `AiChat` instances, register only the providers your application uses in `AiProviders`.
 
 ## Registering Providers
 
@@ -71,11 +71,11 @@ These providers spawn local CLI tools or wrap `@anthropic-ai/claude-agent-sdk` a
 Example with a CLI provider:
 
 ```typescript
-import { Ai, AiProviders, aiProviderClaudeCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderClaudeCli } from '@dxtmisha/ai'
 
 AiProviders.add('claude-cli', aiProviderClaudeCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'claude-cli',
   model: 'claude-sonnet-4-5',
   options: {

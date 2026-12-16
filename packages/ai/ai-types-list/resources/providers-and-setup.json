@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/providers-and-setup.md",
+  "md5": "9f3fa1b9096aedf482c8ac74f958ca94",
+  "name": "AI Providers and Setup",
+  "description": "Rules for explicitly registering cloud and CLI AI providers and configuring @dxtmisha/ai clients across environments."
+}

@@ -10,7 +10,7 @@ Hàm bọc khởi tạo lười cho nhà cung cấp **Cursor Agent CLI (`agent`)
 
 - Khởi tạo đối tượng `new AiCursorCLI(options?.options?.providerOptions)`.
 - Gọi `.createFactory()` để kiểm tra lười khả năng truy cập `node:child_process` (`spawn`) và trả về `AiProviderFactory` có thể gọi trực tiếp, hoạt động dựa trên tiến trình `agent` CLI cục bộ (`--output-format json` cho gọi thông thường và `--output-format stream-json --stream-partial-output` cho phát luồng NDJSON từng token).
-- Đăng ký trực tiếp với `AiProviders` (ví dụ: `AiProviders.add('cursor-cli', aiProviderCursorCli)`) để dùng với `Ai` / `AiChat` hoặc gọi độc lập cùng `generateText()` / `streamText()` mà không cần cài thêm gói SDK ngoài hay khóa API.
+- Đăng ký trực tiếp với `AiProviders` (ví dụ: `AiProviders.add('cursor-cli', aiProviderCursorCli)`) để dùng với `AiSingle` / `AiChat` hoặc gọi độc lập cùng `generateText()` / `streamText()` mà không cần cài thêm gói SDK ngoài hay khóa API.
 
 **Tham số:**
 - `options?: AiConfigOptions` — Tùy chọn cấu hình client:
@@ -27,7 +27,7 @@ Hàm bọc khởi tạo lười cho nhà cung cấp **Cursor Agent CLI (`agent`)
 ## Ví dụ
 
 ```typescript
-import { Ai, AiProviders, aiProviderCursorCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderCursorCli } from '@dxtmisha/ai'
 
 // Khởi tạo trực tiếp factory nhà cung cấp
 const factory = await aiProviderCursorCli({
@@ -47,7 +47,7 @@ const model = factory('gpt-5')
 // Đăng ký với AiProviders và sử dụng cùng client Ai
 AiProviders.add('cursor-cli', aiProviderCursorCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'cursor-cli',
   model: 'gpt-5',
   options: {

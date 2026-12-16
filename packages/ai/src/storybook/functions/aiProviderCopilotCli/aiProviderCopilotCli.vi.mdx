@@ -10,7 +10,7 @@ Hàm bọc khởi tạo lười cho nhà cung cấp **GitHub Copilot CLI (`copil
 
 - Khởi tạo đối tượng `new AiCopilotCLI(options?.options?.providerOptions)`.
 - Gọi `.createFactory()` để kiểm tra lười khả năng truy cập `node:child_process` (`spawn`) và trả về `AiProviderFactory` có thể gọi trực tiếp, hoạt động dựa trên tiến trình `copilot` CLI cục bộ (luồng sự kiện JSONL `--output-format json` cho cả gọi thông thường và phát luồng).
-- Đăng ký trực tiếp với `AiProviders` (ví dụ: `AiProviders.add('copilot-cli', aiProviderCopilotCli)`) để dùng với `Ai` / `AiChat` hoặc gọi độc lập cùng `generateText()` / `streamText()` mà không cần cài thêm gói SDK ngoài hay khóa API.
+- Đăng ký trực tiếp với `AiProviders` (ví dụ: `AiProviders.add('copilot-cli', aiProviderCopilotCli)`) để dùng với `AiSingle` / `AiChat` hoặc gọi độc lập cùng `generateText()` / `streamText()` mà không cần cài thêm gói SDK ngoài hay khóa API.
 
 **Tham số:**
 - `options?: AiConfigOptions` — Tùy chọn cấu hình client:
@@ -27,7 +27,7 @@ Hàm bọc khởi tạo lười cho nhà cung cấp **GitHub Copilot CLI (`copil
 ## Ví dụ
 
 ```typescript
-import { Ai, AiProviders, aiProviderCopilotCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderCopilotCli } from '@dxtmisha/ai'
 
 // Khởi tạo trực tiếp factory nhà cung cấp
 const factory = await aiProviderCopilotCli({
@@ -47,7 +47,7 @@ const model = factory('gpt-5')
 // Đăng ký với AiProviders và sử dụng cùng client Ai
 AiProviders.add('copilot-cli', aiProviderCopilotCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'copilot-cli',
   model: 'gpt-5',
   options: {

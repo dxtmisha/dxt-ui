@@ -23,7 +23,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 ## Примеры
 
 ```typescript
-import { Ai, AiProviders, aiProviderClaudeAgent } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderClaudeAgent } from '@dxtmisha/ai'
 
 // Прямое использование фабрики
 const factory = await aiProviderClaudeAgent({
@@ -44,7 +44,7 @@ const model = factory('claude-sonnet-4-5')
 // Регистрация в качестве ленивого провайдера в AiProviders
 AiProviders.add('claude-agent', aiProviderClaudeAgent)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'claude-agent',
   key: process.env.ANTHROPIC_API_KEY,
   model: 'claude-sonnet-4-5'

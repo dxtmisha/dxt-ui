@@ -9,7 +9,7 @@ The `AiOpenCodeCLI` class extends `AiCli<AiOpenCodeCliConfig, AiOpenCodeCliParse
 ## Key Features
 
 - **Lazy Sub-Manager Architecture** — inherits `AiCli` lazy composition so prompt serialization, process management, output parsing, non-streaming generation, and NDJSON streaming managers are created only on demand.
-- **Vercel AI SDK v4 Compatibility** — produces `specificationVersion: 'v4'` `AiCliLanguageModel` instances and callable `AiProviderFactory` functions ready for `Ai`, `AiProviders`, `generateText()`, and `streamText()`.
+- **Vercel AI SDK v4 Compatibility** — produces `specificationVersion: 'v4'` `AiCliLanguageModel` instances and callable `AiProviderFactory` functions ready for `AiSingle`, `AiProviders`, `generateText()`, and `streamText()`.
 - **OpenCode NDJSON Events & Token Metrics** — uses `AiOpenCodeCliConfig` (`opencode run --format json -- <prompt>`) and `AiOpenCodeCliParser` to parse `step_start`, `text`, `step_finish`, and `error` events along with cache read/write and reasoning token metrics.
 - **Direct HTTP(S) URL Forwarding** — declares `supportedUrls` (`/^https?:\/\//i`) so file and image URLs are serialized directly into the CLI prompt without redundant SDK network pre-downloads.
 - **Default CLI Model Fallback** — omitting or passing `null`, empty, or whitespace-only `modelId` automatically uses the configured default `opencode` model (`modelId: 'default'`).
@@ -55,11 +55,11 @@ Creates a Vercel AI SDK v4 `LanguageModel` bound to the given model identifier (
 **Returns:** `AiCliLanguageModel` — Vercel AI SDK v4 `LanguageModel` object.
 
 ```typescript
-import { Ai, AiProviders, aiProviderOpenCodeCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderOpenCodeCli } from '@dxtmisha/ai'
 
 AiProviders.add('opencode-cli', aiProviderOpenCodeCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'opencode-cli',
   model: 'openai/gpt-4o-mini',
   options: {

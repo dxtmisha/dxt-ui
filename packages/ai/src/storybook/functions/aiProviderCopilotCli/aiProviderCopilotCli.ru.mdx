@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 - Создаёт экземпляр `new AiCopilotCLI(options?.options?.providerOptions)`.
 - Вызывает `.createFactory()`, лениво проверяя доступность `node:child_process` (`spawn`) и возвращая вызываемую фабрику `AiProviderFactory`, работающую поверх локального процесса `copilot` CLI (поток событий JSONL `--output-format json` для непотоковых и потоковых вызовов).
-- Регистрируется в `AiProviders` (например, `AiProviders.add('copilot-cli', aiProviderCopilotCli)`) для работы с `Ai` / `AiChat` или вызывается напрямую с `generateText()` / `streamText()` без установки дополнительных SDK-пакетов и без API-ключа.
+- Регистрируется в `AiProviders` (например, `AiProviders.add('copilot-cli', aiProviderCopilotCli)`) для работы с `AiSingle` / `AiChat` или вызывается напрямую с `generateText()` / `streamText()` без установки дополнительных SDK-пакетов и без API-ключа.
 
 **Параметры:**
 - `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:
@@ -27,7 +27,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 ## Примеры
 
 ```typescript
-import { Ai, AiProviders, aiProviderCopilotCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderCopilotCli } from '@dxtmisha/ai'
 
 // Прямая инициализация фабрики провайдера
 const factory = await aiProviderCopilotCli({
@@ -47,7 +47,7 @@ const model = factory('gpt-5')
 // Регистрация в AiProviders и использование с клиентом Ai
 AiProviders.add('copilot-cli', aiProviderCopilotCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'copilot-cli',
   model: 'gpt-5',
   options: {

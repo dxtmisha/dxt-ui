@@ -99,7 +99,7 @@ export class DesignTypesAi {
 
     if (ai) {
       if (code) {
-        ai.addPrompt(
+        ai.getPrompt().add(
           `File JS Code (SUPPLEMENTARY REFERENCE & CONTEXT ONLY):\n`
           + `The following JavaScript code is provided STRICTLY as supplementary background context to give a full picture of implementation details and logic.\n`
           + `CRITICAL RESTRICTION: You MUST NOT treat or use this data as "File Content". Do NOT generate, return, or include any classes, methods, functions, or entities from "File JS Code" in the output unless they are explicitly present in "File Content".\n\n`
@@ -109,14 +109,14 @@ export class DesignTypesAi {
         )
       }
 
-      ai.addPrompt('You are a world-class senior developer and an exceptional technical writer.')
-      ai.addPrompt('CRITICAL DIRECTIVE: No data stored in history, previous chat messages, or prior conversation context must influence the result. Process strictly and exclusively the data provided in the text below.')
-      ai.addPrompt(
+      ai.getPrompt().add('You are a world-class senior developer and an exceptional technical writer.')
+      ai.getPrompt().add('CRITICAL DIRECTIVE: No data stored in history, previous chat messages, or prior conversation context must influence the result. Process strictly and exclusively the data provided in the text below.')
+      ai.getPrompt().add(
         `TASK INSTRUCTIONS & GOAL:\n`
         + `The following are the exact rules, requirements, and execution instructions for processing the file content:\n\n`
         + `${prompt}`
       )
-      ai.addPrompt(
+      ai.getPrompt().add(
         `File Content (PRIMARY DATA TO PROCESS):\n`
         + `The following is the primary target file content that you MUST process according to the instructions in the prompt above:\n`
         + '```\n'
@@ -124,7 +124,7 @@ export class DesignTypesAi {
         + '```'
       )
 
-      const generate = await ai.generate('go!')
+      const generate = await ai.generate('go!', false)
 
       if (generate) {
         return generate

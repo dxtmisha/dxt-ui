@@ -9,7 +9,7 @@ The `AiQwenCLI` class extends `AiCli<AiQwenCliConfig, AiQwenCliParser>` to integ
 ## Key Features
 
 - **Lazy Sub-Manager Architecture** — inherits `AiCli` lazy composition so prompt serialization, process management, output parsing, non-streaming generation, and NDJSON streaming managers are created only on demand.
-- **Vercel AI SDK v4 Compatibility** — produces `specificationVersion: 'v4'` `AiCliLanguageModel` instances and callable `AiProviderFactory` functions ready for `Ai`, `AiProviders`, `generateText()`, and `streamText()`.
+- **Vercel AI SDK v4 Compatibility** — produces `specificationVersion: 'v4'` `AiCliLanguageModel` instances and callable `AiProviderFactory` functions ready for `AiSingle`, `AiProviders`, `generateText()`, and `streamText()`.
 - **Token-Level NDJSON Streaming & Array Envelope Parsing** — uses `AiQwenCliConfig` (`--output-format stream-json --include-partial-messages`) and `AiQwenCliParser` to parse nested `stream_event` text deltas, resolve `result` envelopes from single JSON objects or event arrays, and aggregate prompt-cache token metrics.
 - **Direct HTTP(S) URL Forwarding** — declares `supportedUrls` (`/^https?:\/\//i`) so file and image URLs are serialized directly into the CLI prompt without redundant SDK network pre-downloads.
 - **Default CLI Model Fallback** — omitting or passing `null`, empty, or whitespace-only `modelId` automatically uses the configured default `qwen` model (`modelId: 'default'`).
@@ -55,11 +55,11 @@ Creates a Vercel AI SDK v4 `LanguageModel` bound to the given model identifier (
 **Returns:** `AiCliLanguageModel` — Vercel AI SDK v4 `LanguageModel` object.
 
 ```typescript
-import { Ai, AiProviders, aiProviderQwenCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderQwenCli } from '@dxtmisha/ai'
 
 AiProviders.add('qwen-cli', aiProviderQwenCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'qwen-cli',
   model: 'qwen3-coder-plus',
   options: {

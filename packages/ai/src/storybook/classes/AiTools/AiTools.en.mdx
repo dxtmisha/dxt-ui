@@ -4,7 +4,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # AiTools Class
 
-The `AiTools` class manages **Vercel AI SDK Tools (`ToolSet`)**, **`toolChoice`**, and **multi-step `stopWhen` conditions** for both stateless (`Ai`) and multi-turn (`AiChat`) clients. When tools are registered without an explicit `stopWhen`, `AiTools` automatically applies `stepCountIs(5)` so tool outputs are returned to the model to produce a final natural-language answer.
+The `AiTools` class manages **Vercel AI SDK Tools (`ToolSet`)**, **`toolChoice`**, and **multi-step `stopWhen` conditions** for both stateless (`AiSingle`) and multi-turn (`AiChat`) clients. When tools are registered without an explicit `stopWhen`, `AiTools` automatically applies `stepCountIs(5)` so tool outputs are returned to the model to produce a final natural-language answer.
 
 ## Key Features
 

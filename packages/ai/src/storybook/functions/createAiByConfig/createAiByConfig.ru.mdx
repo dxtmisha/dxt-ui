@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `createAiByConfig`
 
-Синхронно инициализирует экземпляр клиента `Ai` на основе настроек из `design.config.json`, загружаемых через `PropertiesConfig` (`@dxtmisha/config`). Экспортируется через отдельную точку входа `@dxtmisha/ai/config`, чтобы Node-зависимость `@dxtmisha/config` (`node:fs`) не попадала в основной бандл `@dxtmisha/ai`.
+Синхронно инициализирует экземпляр клиента `AiSingle` на основе настроек из `design.config.json`, загружаемых через `PropertiesConfig` (`@dxtmisha/config`). Экспортируется через отдельную точку входа `@dxtmisha/ai/config`, чтобы Node-зависимость `@dxtmisha/config` (`node:fs`) не попадала в основной бандл `@dxtmisha/ai`.
 
 ## Как это работает
 
@@ -13,7 +13,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 - Обрезает пробелы в строковых полях (`aiType`, `aiKey`, `aiModel`), пропускает пустые или нестроковые значения и передаёт `aiConfig` в `options` только если это непустой обычный объект.
 - **Не регистрирует** провайдеры в `AiProviders` автоматически — необходимые обёртки провайдеров нужно предварительно подключить через `AiProviders.add(...)`.
 
-**Возвращает:** `Ai` — Инициализированный экземпляр клиента `Ai`.
+**Возвращает:** `AiSingle` — Инициализированный экземпляр клиента `AiSingle`.
 
 ## Примеры
 

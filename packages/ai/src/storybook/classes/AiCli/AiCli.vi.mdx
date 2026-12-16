@@ -9,7 +9,7 @@ Lớp `AiCli` là **bộ điều phối nhà cung cấp trừu tượng** tích 
 ## Các tính năng chính
 
 - **Kết hợp trình quản lý con khởi tạo lười** — chỉ tạo `AiCliPrompt`, `AiCliProcess`, `TParser`, `AiCliGenerate` và `AiCliStream` khi được gọi lần đầu.
-- **Hợp đồng Vercel AI SDK v4 chuẩn** — tạo đối tượng `LanguageModel` (`specificationVersion: 'v4'`) và hàm nhà máy `AiProviderFactory` tương thích với `Ai`, `AiProviders`, `generateText()` và `streamText()`.
+- **Hợp đồng Vercel AI SDK v4 chuẩn** — tạo đối tượng `LanguageModel` (`specificationVersion: 'v4'`) và hàm nhà máy `AiProviderFactory` tương thích với `AiSingle`, `AiProviders`, `generateText()` và `streamText()`.
 - **Chuyển tiếp trực tiếp URL HTTP(S)** — khai báo `supportedUrls: { '*/*': [/^https?:\/\//i] }` để URL từ xa đi thẳng vào prompt mà không bị SDK tải trước.
 - **Mở rộng theo mẫu phương thức** — các lớp điều phối cụ thể chỉ cần truyền `TConfig` vào `super(config)` và triển khai `protected abstract createParser(): TParser`.
 

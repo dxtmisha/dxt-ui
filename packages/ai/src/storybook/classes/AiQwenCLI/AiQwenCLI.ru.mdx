@@ -9,7 +9,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Ключевые особенности
 
 - **Ленивая композиция подменеджеров** — наследует ленивую архитектуру `AiCli`, создавая сериализатор prompt, менеджер процессов, парсер, непотоковый и потоковый исполнители только при первом обращении.
-- **Совместимость с Vercel AI SDK v4** — создаёт объекты `AiCliLanguageModel` (`specificationVersion: 'v4'`) и фабрики `AiProviderFactory` для работы с `Ai`, `AiProviders`, `generateText()` и `streamText()`.
+- **Совместимость с Vercel AI SDK v4** — создаёт объекты `AiCliLanguageModel` (`specificationVersion: 'v4'`) и фабрики `AiProviderFactory` для работы с `AiSingle`, `AiProviders`, `generateText()` и `streamText()`.
 - **Потоковый NDJSON-вывод и разбор массивов событий** — использует `AiQwenCliConfig` (`--output-format stream-json --include-partial-messages`) и `AiQwenCliParser` для разбора вложенных `stream_event` текстовых дельт, извлечения конверта `result` из одиночного JSON-объекта или массива событий и подсчёта метрик кэширования токенов.
 - **Прямая передача HTTP(S) ссылок** — задаёт `supportedUrls` (`/^https?:\/\//i`), благодаря чему URL-вложения файлов и изображений передаются напрямую в prompt CLI без предварительного скачивания по сети внутри SDK.
 - **Поддержка модели CLI по умолчанию** — при вызове без `modelId` (или с `null`, пустой либо пробельной строкой) автоматически использует модель `qwen`, настроенную по умолчанию (`modelId: 'default'`).
@@ -55,11 +55,11 @@ const model = factory('qwen3-coder-plus')
 **Возвращает:** `AiCliLanguageModel` — экземпляр `LanguageModel` версии v4.
 
 ```typescript
-import { Ai, AiProviders, aiProviderQwenCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderQwenCli } from '@dxtmisha/ai'
 
 AiProviders.add('qwen-cli', aiProviderQwenCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'qwen-cli',
   model: 'qwen3-coder-plus',
   options: {

@@ -8,7 +8,7 @@ Lớp `AiRunner` là **Bộ thực thi tạo nội dung & phát luồng cốt l�
 
 ## Các tính năng chính
 
-- **Đường ống thực thi thống nhất** — vận hành tạo văn bản, JSON theo schema, gọi công cụ, luồng văn bản và luồng sự kiện định kiểu cho cả `Ai` và `AiChat` thông qua vòng đời `executeStream()` dùng chung.
+- **Đường ống thực thi thống nhất** — vận hành tạo văn bản, JSON theo schema, gọi công cụ, luồng văn bản và luồng sự kiện định kiểu cho cả `AiSingle` và `AiChat` thông qua vòng đời `executeStream()` dùng chung.
 - **Thử lại & giới hạn thời gian gốc của Vercel AI SDK** — chuyển tiếp `maxRetries` đã chuẩn hóa và `timeoutMs` (dưới dạng `timeout`) trực tiếp vào `generateText()` và `streamText()`, giữ nguyên các ghi đè hợp lệ trong `config.options`.
 - **Liên kết tín hiệu hủy & phân biệt với quá hạn** — hợp nhất `config.options.abortSignal` và `abortSignal` của lời gọi bằng `linkAbortSignals` kèm tự động dọn listener trong `finally`, phân biệt rõ hủy từ người gọi (`status: 'aborted'`) với lỗi quá hạn thời gian hoặc lỗi nhà cung cấp (`status: 'error'`).
 - **Thu thập siêu dữ liệu bền vững & bản chụp phòng thủ** — phân giải song song siêu dữ liệu luồng (`finishReason`, `usage`, `toolCalls`, `toolResults`, `responseMessages`) qua `Promise.allSettled`, tích lũy tổng token trong `getTotalUsage()` và trả về bản sao nông từ `getLastResult()`.

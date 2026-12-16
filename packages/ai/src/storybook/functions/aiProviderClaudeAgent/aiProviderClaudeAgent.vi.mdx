@@ -23,7 +23,7 @@ Hàm bọc khởi tạo lười cho nhà cung cấp **Claude Agent SDK** (`@anth
 ## Ví dụ
 
 ```typescript
-import { Ai, AiProviders, aiProviderClaudeAgent } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderClaudeAgent } from '@dxtmisha/ai'
 
 // Sử dụng factory trực tiếp
 const factory = await aiProviderClaudeAgent({
@@ -44,7 +44,7 @@ const model = factory('claude-sonnet-4-5')
 // Đăng ký làm nhà cung cấp nạp lười trong AiProviders
 AiProviders.add('claude-agent', aiProviderClaudeAgent)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'claude-agent',
   key: process.env.ANTHROPIC_API_KEY,
   model: 'claude-sonnet-4-5'

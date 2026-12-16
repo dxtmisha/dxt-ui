@@ -9,7 +9,7 @@ The `AiGeminiCLI` class extends `AiCli<AiGeminiCliConfig, AiGeminiCliParser>` to
 ## Key Features
 
 - **Lazy Sub-Manager Architecture** — inherits `AiCli` lazy composition so prompt serialization, process management, output parsing, non-streaming generation, and NDJSON streaming managers are created only on demand.
-- **Vercel AI SDK v4 Compatibility** — produces `specificationVersion: 'v4'` `AiCliLanguageModel` instances and callable `AiProviderFactory` functions ready for `Ai`, `AiProviders`, `generateText()`, and `streamText()`.
+- **Vercel AI SDK v4 Compatibility** — produces `specificationVersion: 'v4'` `AiCliLanguageModel` instances and callable `AiProviderFactory` functions ready for `AiSingle`, `AiProviders`, `generateText()`, and `streamText()`.
 - **NDJSON Streaming & Multi-Shape Token Usage** — uses `AiGeminiCliConfig` (`--output-format json` / `--output-format stream-json`) and `AiGeminiCliParser` to parse `init`, `message`, `error`, and `result` events while normalizing flat `stats`, `stats.tokens`, and `stats.models` token metrics (including cached and reasoning `thoughts` tokens).
 - **Direct HTTP(S) URL Forwarding** — declares `supportedUrls` (`/^https?:\/\//i`) so file and image URLs are serialized directly into the CLI prompt without redundant SDK network pre-downloads.
 - **Default CLI Model Fallback** — omitting or passing `null`, empty, or whitespace-only `modelId` automatically uses the configured default `gemini` model (`modelId: 'default'`).
@@ -55,11 +55,11 @@ Creates a Vercel AI SDK v4 `LanguageModel` bound to the given model identifier (
 **Returns:** `AiCliLanguageModel` — Vercel AI SDK v4 `LanguageModel` object.
 
 ```typescript
-import { Ai, AiProviders, aiProviderGeminiCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderGeminiCli } from '@dxtmisha/ai'
 
 AiProviders.add('gemini-cli', aiProviderGeminiCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'gemini-cli',
   model: 'gemini-2.5-pro',
   options: {

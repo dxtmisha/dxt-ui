@@ -9,7 +9,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Ключевые особенности
 
 - **Ленивая композиция подменеджеров** — наследует ленивую архитектуру `AiCli`, создавая сериализатор prompt, менеджер процессов, парсер, непотоковый и потоковый исполнители только при первом обращении.
-- **Совместимость с Vercel AI SDK v4** — создаёт объекты `AiCliLanguageModel` (`specificationVersion: 'v4'`) и фабрики `AiProviderFactory` для работы с `Ai`, `AiProviders`, `generateText()` и `streamText()`.
+- **Совместимость с Vercel AI SDK v4** — создаёт объекты `AiCliLanguageModel` (`specificationVersion: 'v4'`) и фабрики `AiProviderFactory` для работы с `AiSingle`, `AiProviders`, `generateText()` и `streamText()`.
 - **Единый поток JSONL-событий и метрики кэша** — использует `AiCopilotCliConfig` (`--output-format json`) и `AiCopilotCliParser` для разбора событий `session.start`, `assistant.message_delta`, `assistant.message`, `session.error` и `result` без дублирования потокового текста и с агрегацией входных, кэшированных и выходных токенов.
 - **Прямая передача HTTP(S) ссылок** — задаёт `supportedUrls` (`/^https?:\/\//i`), благодаря чему URL-вложения файлов и изображений передаются напрямую в prompt CLI без предварительного скачивания по сети внутри SDK.
 - **Поддержка модели CLI по умолчанию** — при вызове без `modelId` (или с `null`, пустой либо пробельной строкой) автоматически использует модель `copilot`, настроенную по умолчанию (`modelId: 'default'`).
@@ -55,11 +55,11 @@ const model = factory('gpt-5')
 **Возвращает:** `AiCliLanguageModel` — экземпляр `LanguageModel` версии v4.
 
 ```typescript
-import { Ai, AiProviders, aiProviderCopilotCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderCopilotCli } from '@dxtmisha/ai'
 
 AiProviders.add('copilot-cli', aiProviderCopilotCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'copilot-cli',
   model: 'gpt-5',
   options: {

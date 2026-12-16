@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 - Создаёт экземпляр `new AiQwenCLI(options?.options?.providerOptions)`.
 - Вызывает `.createFactory()`, лениво проверяя доступность `node:child_process` (`spawn`) и возвращая вызываемую фабрику `AiProviderFactory`, работающую поверх локального процесса `qwen` CLI (`--output-format json` для непотоковых вызовов и `--output-format stream-json --include-partial-messages` для потокового NDJSON-вывода).
-- Регистрируется в `AiProviders` (например, `AiProviders.add('qwen-cli', aiProviderQwenCli)`) для работы с `Ai` / `AiChat` или вызывается напрямую с `generateText()` / `streamText()` без установки дополнительных SDK-пакетов и без API-ключа.
+- Регистрируется в `AiProviders` (например, `AiProviders.add('qwen-cli', aiProviderQwenCli)`) для работы с `AiSingle` / `AiChat` или вызывается напрямую с `generateText()` / `streamText()` без установки дополнительных SDK-пакетов и без API-ключа.
 
 **Параметры:**
 - `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:
@@ -27,7 +27,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 ## Примеры
 
 ```typescript
-import { Ai, AiProviders, aiProviderQwenCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderQwenCli } from '@dxtmisha/ai'
 
 // Прямая инициализация фабрики провайдера
 const factory = await aiProviderQwenCli({
@@ -47,7 +47,7 @@ const model = factory('qwen3-coder-plus')
 // Регистрация в AiProviders и использование с клиентом Ai
 AiProviders.add('qwen-cli', aiProviderQwenCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'qwen-cli',
   model: 'qwen3-coder-plus',
   options: {

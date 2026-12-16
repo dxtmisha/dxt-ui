@@ -2,18 +2,18 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 <Meta title='@dxtmisha/vi/ai/2. Yêu cầu đơn lẻ (Ai)'/>
 
-# Yêu cầu đơn lẻ (`Ai`)
+# Yêu cầu đơn lẻ (`AiSingle`)
 
-Sử dụng lớp `Ai` cho các yêu cầu độc lập không lưu lịch sử hội thoại: tạo văn bản, phát luồng (streaming), xuất JSON có cấu trúc theo lược đồ, phân tích đa phương thức (hình ảnh/tệp) và gọi công cụ (tools).
+Sử dụng lớp `AiSingle` cho các yêu cầu độc lập không lưu lịch sử hội thoại: tạo văn bản, phát luồng (streaming), xuất JSON có cấu trúc theo lược đồ, phân tích đa phương thức (hình ảnh/tệp) và gọi công cụ (tools).
 
 ## Tạo văn bản cơ bản
 
 ```typescript
-import { Ai, AiProviders, aiProviderOpenAi } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderOpenAi } from '@dxtmisha/ai'
 
 AiProviders.add('openai', aiProviderOpenAi)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'openai',
   key: process.env.OPENAI_API_KEY,
   model: 'gpt-4o-mini',

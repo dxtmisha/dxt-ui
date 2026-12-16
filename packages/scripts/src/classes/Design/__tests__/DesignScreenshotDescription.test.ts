@@ -70,9 +70,15 @@ describe('DesignScreenshotDescription', () => {
     vi.spyOn(FileSystem, 'readDir').mockReturnValue(mockImages)
     vi.spyOn(FileSystem, 'getPathDir').mockReturnValue('./ai-screenshot')
 
+    const mockImagesManager = {
+      add: vi.fn()
+    }
+    const mockPromptManager = {
+      add: vi.fn()
+    }
     const mockAi = {
-      addImage: vi.fn(),
-      addPrompt: vi.fn(),
+      getImages: vi.fn().mockReturnValue(mockImagesManager),
+      getPrompt: vi.fn().mockReturnValue(mockPromptManager),
       generate: vi.fn().mockResolvedValue(mockAiResponse)
     }
 
@@ -87,7 +93,7 @@ describe('DesignScreenshotDescription', () => {
 
     await instance.make()
 
-    expect(mockAi.addImage).toHaveBeenCalled()
+    expect(mockImagesManager.add).toHaveBeenCalled()
     expect(mockAi.generate).toHaveBeenCalled()
     expect(writeSpy).toHaveBeenCalledWith(
       './ai-screenshot/screenshot.json',

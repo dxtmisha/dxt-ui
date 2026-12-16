@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events'
 import { ErrorCenter } from '@dxtmisha/functional-basic'
 import { streamText } from 'ai'
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { Ai } from '../../Ai'
+import { AiSingle } from '../../AiSingle'
 import { AiProviders } from '../../Ai/AiProviders'
 import { AiCliGenerate } from '../AiCli/AiCliGenerate'
 import { AiCliProcess } from '../AiCli/AiCliProcess'
@@ -318,7 +318,7 @@ describe('AiGeminiCLI', () => {
 
       AiProviders.add('gemini-cli', aiProviderGeminiCli)
 
-      const ai = new Ai({
+      const ai = new AiSingle({
         provider: 'gemini-cli',
         model: 'gemini-2.5-pro',
         logger: false

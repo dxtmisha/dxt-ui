@@ -4,11 +4,11 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Использование на сервере и браузерный прокси
 
-Никогда не храните API-ключи провайдеров (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY` и т.д.) и закрытые системные промпты в клиентском бандле. Выполняйте обращения к LLM на сервере, а браузерные клиенты (`Ai` / `AiChat`) подключайте через `aiProviderEndpoint` (`AiEndpoint`).
+Никогда не храните API-ключи провайдеров (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY` и т.д.) и закрытые системные промпты в клиентском бандле. Выполняйте обращения к LLM на сервере, а браузерные клиенты (`AiSingle` / `AiChat`) подключайте через `aiProviderEndpoint` (`AiEndpoint`).
 
 ## 1. Изоляция запросов на сервере
 
-Регистрируйте обёртки провайдеров **один раз** при старте сервера, а экземпляры `Ai` или `AiChat` создавайте **на каждый HTTP-запрос**, чтобы параллельные пользователи не делили общую историю, промпты или вложения:
+Регистрируйте обёртки провайдеров **один раз** при старте сервера, а экземпляры `AiSingle` или `AiChat` создавайте **на каждый HTTP-запрос**, чтобы параллельные пользователи не делили общую историю, промпты или вложения:
 
 ```typescript
 // server/plugins/ai.ts (выполняется один раз при старте)
@@ -26,13 +26,13 @@ AiProviders.addList({
 
 ```typescript
 // server/api/chat.post.ts
-import { Ai } from '@dxtmisha/ai'
+import { AiSingle } from '@dxtmisha/ai'
 import type { AiEndpointRequestPayload } from '@dxtmisha/ai'
 
 export default async function handler(request: Request): Promise<Response> {
   const payload = await request.json() as AiEndpointRequestPayload
 
-  const ai = new Ai({
+  const ai = new AiSingle({
     provider: 'openai',
     key: process.env.OPENAI_API_KEY,
     model: payload.model && payload.model !== 'default' ? payload.model : 'gpt-4o-mini',
@@ -100,7 +100,7 @@ export default async function handler(request: Request): Promise<Response> {
 
 ## 3. Подключение браузерного клиента (`aiProviderEndpoint`)
 
-На фронтенде зарегистрируйте `aiProviderEndpoint` и направьте `Ai` или `AiChat` на `/api/chat`. В клиентском коде нет никаких секретных ключей:
+На фронтенде зарегистрируйте `aiProviderEndpoint` и направьте `AiSingle` или `AiChat` на `/api/chat`. В клиентском коде нет никаких секретных ключей:
 
 ```typescript
 // client/chat.ts

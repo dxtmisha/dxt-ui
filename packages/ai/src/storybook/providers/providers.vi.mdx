@@ -4,7 +4,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 # Nhà cung cấp và cấu hình
 
-`@dxtmisha/ai` không tự động đóng gói hoặc đăng ký SDK của nhà cung cấp. Trước khi khởi tạo `Ai` hoặc `AiChat`, hãy đăng ký đúng các nhà cung cấp mà ứng dụng của bạn sử dụng vào `AiProviders`.
+`@dxtmisha/ai` không tự động đóng gói hoặc đăng ký SDK của nhà cung cấp. Trước khi khởi tạo `AiSingle` hoặc `AiChat`, hãy đăng ký đúng các nhà cung cấp mà ứng dụng của bạn sử dụng vào `AiProviders`.
 
 ## Đăng ký nhà cung cấp
 
@@ -71,11 +71,11 @@ Các nhà cung cấp này chạy tiến trình CLI cục bộ hoặc bọc `@ant
 Ví dụ với nhà cung cấp CLI:
 
 ```typescript
-import { Ai, AiProviders, aiProviderClaudeCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderClaudeCli } from '@dxtmisha/ai'
 
 AiProviders.add('claude-cli', aiProviderClaudeCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'claude-cli',
   model: 'claude-sonnet-4-5',
   options: {

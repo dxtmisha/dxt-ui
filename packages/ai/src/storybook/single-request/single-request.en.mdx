@@ -2,18 +2,18 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 <Meta title='@dxtmisha/en/ai/2. Single Request (Ai)'/>
 
-# Single Request (`Ai`)
+# Single Request (`AiSingle`)
 
-Use the `Ai` class for stateless, one-shot requests: text generation, streaming, structured JSON objects, multimodal analysis (images/files), and tool calling.
+Use the `AiSingle` class for stateless, one-shot requests: text generation, streaming, structured JSON objects, multimodal analysis (images/files), and tool calling.
 
 ## Basic Text Generation
 
 ```typescript
-import { Ai, AiProviders, aiProviderOpenAi } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderOpenAi } from '@dxtmisha/ai'
 
 AiProviders.add('openai', aiProviderOpenAi)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'openai',
   key: process.env.OPENAI_API_KEY,
   model: 'gpt-4o-mini',

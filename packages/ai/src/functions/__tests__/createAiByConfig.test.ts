@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { Ai } from '../../classes/Ai'
+import { AiSingle } from '../../classes/AiSingle'
 import { AiProviders } from '../../classes/Ai/AiProviders'
 import { createAiByConfig } from '../createAiByConfig'
 
@@ -34,9 +34,9 @@ describe('createAiByConfig', () => {
   describe('Standard functional requirements (PropertiesConfig resolution and types)', () => {
     it('initializes Ai synchronously from PropertiesConfig without registering providers in AiProviders', () => {
       const ai = createAiByConfig()
-      expectTypeOf(ai).toEqualTypeOf<Ai>()
+      expectTypeOf(ai).toEqualTypeOf<AiSingle>()
 
-      expect(ai).toBeInstanceOf(Ai)
+      expect(ai).toBeInstanceOf(AiSingle)
       expect(ai.getConfig().getProvider()).toBe('gemini')
       expect(ai.getConfig().getKey()).toBe('config-api-key')
       expect(ai.getConfig().getModel()).toBe('gemini-2.5-flash')

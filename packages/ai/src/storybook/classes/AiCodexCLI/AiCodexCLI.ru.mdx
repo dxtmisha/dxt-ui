@@ -9,7 +9,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 ## Ключевые особенности
 
 - **Ленивая композиция подменеджеров** — наследует ленивую архитектуру `AiCli`, создавая сериализатор prompt, менеджер процессов, парсер, непотоковый и потоковый исполнители только при первом обращении.
-- **Совместимость с Vercel AI SDK v4** — создаёт объекты `AiCliLanguageModel` (`specificationVersion: 'v4'`) и фабрики `AiProviderFactory` для работы с `Ai`, `AiProviders`, `generateText()` и `streamText()`.
+- **Совместимость с Vercel AI SDK v4** — создаёт объекты `AiCliLanguageModel` (`specificationVersion: 'v4'`) и фабрики `AiProviderFactory` для работы с `AiSingle`, `AiProviders`, `generateText()` и `streamText()`.
 - **NDJSON-события Codex и метрики кэша токенов** — использует `AiCodexCliConfig` (`codex exec --json -- <prompt>`) и `AiCodexCliParser` для разбора `thread.started`, `item.completed`, `turn.completed`, `turn.failed`, `error` и подсчёта `cached_input_tokens`.
 - **Прямая передача HTTP(S) ссылок** — задаёт `supportedUrls` (`/^https?:\/\//i`), благодаря чему URL-вложения файлов и изображений передаются напрямую в prompt CLI без предварительного скачивания по сети внутри SDK.
 - **Поддержка модели CLI по умолчанию** — при вызове без `modelId` (или с `null`, пустой либо пробельной строкой) автоматически использует модель `codex`, настроенную по умолчанию (`modelId: 'default'`).
@@ -55,11 +55,11 @@ const model = factory('gpt-5-codex')
 **Возвращает:** `AiCliLanguageModel` — экземпляр `LanguageModel` версии v4.
 
 ```typescript
-import { Ai, AiProviders, aiProviderCodexCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderCodexCli } from '@dxtmisha/ai'
 
 AiProviders.add('codex-cli', aiProviderCodexCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'codex-cli',
   model: 'gpt-5-codex',
   options: {

@@ -9,7 +9,7 @@ The `AiCodexCLI` class extends `AiCli<AiCodexCliConfig, AiCodexCliParser>` to in
 ## Key Features
 
 - **Lazy Sub-Manager Architecture** — inherits `AiCli` lazy composition so prompt serialization, process management, output parsing, non-streaming generation, and NDJSON streaming managers are created only on demand.
-- **Vercel AI SDK v4 Compatibility** — produces `specificationVersion: 'v4'` `AiCliLanguageModel` instances and callable `AiProviderFactory` functions ready for `Ai`, `AiProviders`, `generateText()`, and `streamText()`.
+- **Vercel AI SDK v4 Compatibility** — produces `specificationVersion: 'v4'` `AiCliLanguageModel` instances and callable `AiProviderFactory` functions ready for `AiSingle`, `AiProviders`, `generateText()`, and `streamText()`.
 - **Codex NDJSON Events & Cached Token Metrics** — uses `AiCodexCliConfig` (`codex exec --json -- <prompt>`) and `AiCodexCliParser` to parse `thread.started`, `item.completed`, `turn.completed`, `turn.failed`, and `error` events along with `cached_input_tokens` metrics.
 - **Direct HTTP(S) URL Forwarding** — declares `supportedUrls` (`/^https?:\/\//i`) so file and image URLs are serialized directly into the CLI prompt without redundant SDK network pre-downloads.
 - **Default CLI Model Fallback** — omitting or passing `null`, empty, or whitespace-only `modelId` automatically uses the configured default `codex` model (`modelId: 'default'`).
@@ -55,11 +55,11 @@ Creates a Vercel AI SDK v4 `LanguageModel` bound to the given model identifier (
 **Returns:** `AiCliLanguageModel` — Vercel AI SDK v4 `LanguageModel` object.
 
 ```typescript
-import { Ai, AiProviders, aiProviderCodexCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderCodexCli } from '@dxtmisha/ai'
 
 AiProviders.add('codex-cli', aiProviderCodexCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'codex-cli',
   model: 'gpt-5-codex',
   options: {

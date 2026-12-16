@@ -10,7 +10,7 @@ Lazy provider wrapper for **Claude Code CLI (`claude`)**. Initializes `AiClaudeC
 
 - Instantiates `new AiClaudeCLI(options?.options?.providerOptions)`.
 - Calls `.createFactory()`, lazily verifying `node:child_process` (`spawn`) availability and returning a callable `AiProviderFactory` backed by the local `claude` CLI process (`--output-format json` for non-streaming calls and `--output-format stream-json --verbose --include-partial-messages` for token-level NDJSON streaming).
-- Registers directly with `AiProviders` (e.g., `AiProviders.add('claude-cli', aiProviderClaudeCli)`) for use with `Ai` / `AiChat` or can be called standalone with `generateText()` / `streamText()`, without requiring an external SDK package or API key.
+- Registers directly with `AiProviders` (e.g., `AiProviders.add('claude-cli', aiProviderClaudeCli)`) for use with `AiSingle` / `AiChat` or can be called standalone with `generateText()` / `streamText()`, without requiring an external SDK package or API key.
 
 **Parameters:**
 - `options?: AiConfigOptions` — Optional client configuration options:
@@ -27,7 +27,7 @@ Lazy provider wrapper for **Claude Code CLI (`claude`)**. Initializes `AiClaudeC
 ## Examples
 
 ```typescript
-import { Ai, AiProviders, aiProviderClaudeCli } from '@dxtmisha/ai'
+import { AiSingle, AiProviders, aiProviderClaudeCli } from '@dxtmisha/ai'
 
 // Direct provider factory initialization
 const factory = await aiProviderClaudeCli({
@@ -47,7 +47,7 @@ const model = factory('claude-sonnet-4-5')
 // Registration with AiProviders and Ai client
 AiProviders.add('claude-cli', aiProviderClaudeCli)
 
-const ai = new Ai({
+const ai = new AiSingle({
   provider: 'claude-cli',
   model: 'claude-sonnet-4-5',
   options: {

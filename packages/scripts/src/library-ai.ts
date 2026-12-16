@@ -1,10 +1,2 @@
-// Classes
-export * from './classes/Ai/AiAbstract'
-export * from './classes/Ai/AiGoogleLite'
-export * from './classes/Ai/AiGoogle'
-export * from './classes/Ai/AiClaudeLite'
-export * from './classes/Ai/AiClaude'
-export * from './classes/Ai/AiOpenAiLite'
-export * from './classes/Ai/AiOpenAi'
-export * from './classes/Ai/AiZAiLite'
-export * from './classes/Ai/AiZAi'
+// Composables
+export * from './composables/useAi'
