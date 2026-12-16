@@ -196,7 +196,7 @@ describe('NavigationListDesign', () => {
     expect(exposed.getSelectedValues()).toEqual(['dashboard'])
   })
 
-  it('propagates disabled prop to root, groups, menus, and list items', async () => {
+  it.each([false, true])('propagates list disabled state and preserves item disabled=%s', async (disabled) => {
     ServerStorage.init(() => ({}))
     const host = document.createElement('div')
     document.body.appendChild(host)
@@ -208,12 +208,14 @@ describe('NavigationListDesign', () => {
         { value: 'dashboard', label: 'Dashboard' },
         {
           type: 'group',
+          disabled,
           index: 'grp-1',
           label: 'Team',
           value: [{ value: 'members', label: 'Members' }]
         },
         {
           type: 'menu',
+          disabled,
           index: 'mnu-1',
           label: 'More',
           value: [{ value: 'api', label: 'API' }]
@@ -251,7 +253,8 @@ describe('NavigationListDesign', () => {
     await nextTick()
     expect(root.getAttribute('aria-disabled')).toBeNull()
     expect(root.getAttribute('tabindex')).toBe('0')
-    expect(host.querySelector('.mock-nav-group')?.getAttribute('data-group-disabled')).toBe('false')
+    expect(host.querySelector('.mock-nav-group')?.getAttribute('data-group-disabled')).toBe(String(disabled))
+    expect(host.querySelector('.mock-nav-menu')?.getAttribute('data-menu-disabled')).toBe(String(disabled))
   })
 
   it('allows overriding ItemConstructor via constructor injection', () => {

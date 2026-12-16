@@ -5,7 +5,9 @@ import { WindowOpen } from '../WindowOpen'
 import type { WindowProps } from '../props'
 
 const frameState = vi.hoisted(() => ({
-  next: undefined as (() => boolean) | undefined
+  next: undefined as (() => boolean) | undefined,
+  callback: undefined as (() => void) | undefined,
+  immediate: true
 }))
 
 vi.mock('@dxtmisha/functional', async () => {
@@ -14,7 +16,10 @@ vi.mock('@dxtmisha/functional', async () => {
     ...actual,
     frame: (callback: () => void, next?: () => boolean) => {
       frameState.next = next
-      callback()
+      frameState.callback = callback
+      if (frameState.immediate) {
+        callback()
+      }
     }
   }
 })
@@ -124,6 +129,8 @@ describe('WindowOpen', () => {
 
   afterEach(() => {
     frameState.next = undefined
+    frameState.callback = undefined
+    frameState.immediate = true
     document.body.innerHTML = ''
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
@@ -417,5 +424,71 @@ describe('WindowOpen', () => {
     expect(mockHook.before).toHaveBeenCalledWith(true)
     expect(mockStatus.toDisplay).toHaveBeenCalled()
     expect(windowOpen.item.value).toBe(true)
+  })
+
+  it('should call updateType before position.update in watchPosition', async () => {
+    const callOrder: string[] = []
+
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      getPropertyValue: () => '--MENU--'
+    } as any)
+    mockStyles.updateType.mockImplementation(() => {
+      callOrder.push('updateType')
+    })
+    mockPosition.update.mockImplementation(() => {
+      callOrder.push('position.update')
+      return false
+    })
+
+    await windowOpen.setOpen(true)
+    await windowOpen.watchPosition()
+
+    expect(callOrder[0]).toBe('updateType')
+    expect(callOrder[1]).toBe('position.update')
+  })
+
+  it('should recalculate origin in watchCoordinates when position shifts before preparation, and lock it after preparation', async () => {
+    frameState.immediate = false
+
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      getPropertyValue: () => '--MENU--'
+    } as any)
+
+    const queuedFrames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      queuedFrames.push(callback)
+      return queuedFrames.length
+    })
+
+    await windowOpen.toggle()
+
+    // Flush frame 1: runs watchPosition() and schedules frame 2
+    queuedFrames.shift()?.(0)
+    await Promise.resolve()
+    await Promise.resolve()
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(frameState.callback).toBeDefined()
+    mockOrigin.update.mockClear()
+    mockStyles.update.mockClear()
+    mockPosition.update.mockReturnValue(true)
+
+    // Simulate layout shift on frame 2 before toPreparation()
+    frameState.callback?.()
+    expect(mockPosition.update).toHaveBeenCalled()
+    expect(mockOrigin.update).toHaveBeenCalledTimes(1)
+    expect(mockStyles.update).toHaveBeenCalledTimes(2)
+
+    // Flush frame 2 (sets originLocked = true and calls toPreparation)
+    queuedFrames.shift()?.(0)
+    await Promise.resolve()
+
+    expect(mockStatus.toPreparation).toHaveBeenCalled()
+    mockOrigin.update.mockClear()
+
+    // Simulate position shift after preparation — origin must NOT be recalculated with scaled rect
+    frameState.callback?.()
+    expect(mockOrigin.update).not.toHaveBeenCalled()
   })
 })

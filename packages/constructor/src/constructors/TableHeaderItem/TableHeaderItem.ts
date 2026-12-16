@@ -9,12 +9,9 @@ import {
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
-import { DescriptionInclude } from '../../classes/DescriptionInclude'
-import { LabelInclude } from '../../classes/LabelInclude'
 
 import { ChipInclude } from '../Chip'
-import { SkeletonInclude } from '../Skeleton'
-import { TableItem, type TableItemConstructors } from '../TableItem'
+import { TableItemAbstract, type TableItemConstructors } from '../TableItem'
 import { TooltipInclude } from '../Tooltip'
 import { TableHeaderItemSort } from './TableHeaderItemSort'
 
@@ -40,12 +37,12 @@ export type TableHeaderItemConstructors = TableItemConstructors & {
 
 /**
  * Class representing a table header cell constructor (TableHeaderItem).
- * Inherits table cell orchestration from TableItem and adds lazy coordination for sorting, chip controls, tooltips, and ARIA sort state.
+ * Inherits table cell orchestration from TableItemAbstract and adds lazy coordination for sorting, chip controls, tooltips, and ARIA sort state.
  *
  * Класс, представляющий конструктор ячейки шапки таблицы (TableHeaderItem).
- * Наследует оркестрацию ячейки таблицы от TableItem и добавляет ленивую координацию сортировки, чипа управления, подсказки и ARIA-состояния сортировки.
+ * Наследует оркестрацию ячейки таблицы от TableItemAbstract и добавляет ленивую координацию сортировки, чипа управления, подсказки и ARIA-состояния сортировки.
  */
-export class TableHeaderItem extends TableItem<
+export class TableHeaderItem extends TableItemAbstract<
   HTMLElement,
   TableHeaderItemComponents,
   TableHeaderItemEmits,
@@ -60,6 +57,7 @@ export class TableHeaderItem extends TableItem<
 
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<TableHeaderItemConstructors> = {
+    ...this.sharedItems,
     chip: {
       item: ChipInclude,
       canCreate: () => TableHeaderItemSort.is(this.props),
@@ -68,39 +66,6 @@ export class TableHeaderItem extends TableItem<
         this.naming,
         this.components,
         () => this.i('sort').chipExtra()
-      ]
-    },
-    description: {
-      item: DescriptionInclude,
-      canCreate: () => DescriptionInclude.is(this.props, this.slots),
-      parameters: () => [
-        this.props,
-        this.naming,
-        this.slots,
-        () => this.callInstance('skeleton', item => item)
-      ]
-    },
-    label: {
-      item: LabelInclude,
-      canCreate: () => LabelInclude.is(this.props, this.slots),
-      parameters: () => [
-        this.props,
-        this.naming,
-        undefined,
-        this.slots,
-        undefined,
-        undefined,
-        undefined,
-        () => this.callInstance('skeleton', item => item)
-      ]
-    },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classTextVariant']
       ]
     },
     sort: {

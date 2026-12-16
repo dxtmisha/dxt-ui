@@ -6,10 +6,10 @@
 - **Исходный код:** [`TabsNavigation`](../../../constructor/src/constructors/TabsNavigation), [`D1TabsNavigation`](../../src/components/Ui/TabsNavigation)
 - **URL демо:** `http://localhost:3000/component-tabs-navigation`
 - **Материалы:** Нет
-- **Дата тестирования (UTC):** `2026-12-06T14:56:38Z`
-- **Окружение:** `Headless Chrome (puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
+- **Дата тестирования (UTC):** `2026-12-16T15:29:11Z`
+- **Окружение:** `Headless Chrome (CDP, 1440x900, 768x1024, 375x812, 320x568), Firefox Headless (Gecko / Puppeteer); Safari (Xcode Simulator недоступен в окружении)`
 - **Покрытие тест-кейсов:** 6 / 6 (`100%`)
-- **Итог:** **6 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — `D1TabsNavigation` корректно рендерит 6 панелей (`34` вкладки), разделитель, горизонтальный скролл, слоты, `v-model:selected` и `ids()`, полностью соответствует WAI-ARIA и проходит все 4 вьюпорта без переполнения и ошибок.
+- **Итог:** **6 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — `D1TabsNavigation` корректно рендерит 11 панелей (`49` вкладок), разделитель, горизонтальный скролл, слоты `#leading`/`#trailing`, `v-model:selected` и `ids()`, плавно анимирует индикатор без коллапса размеров (`0` collapsed frames в Chrome и Firefox) и проходит все вьюпорты без переполнения и ошибок.
 
 ---
 
@@ -19,42 +19,42 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Панели вкладок, разделитель `divider`, горизонтальный скролл и слоты | ✅ | `total: 6`, `dividerCount: 5`, `tabItems: 34`; индикатор, разделитель и слоты `#leading`/`#trailing` отрендерены корректно. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Панели вкладок, разделитель `divider`, горизонтальный скролл и слоты | ✅ | `total: 11`, `dividerCount: 10`, `tabItems: 49`, `zeroSized: 0`, `customTagSpans: 5`; индикатор, разделитель и слоты `#leading`/`#trailing` отрендерены корректно в Chrome и Firefox. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
 
 ### 2.2 Интерактивность и управление состоянием (`INT`)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-INT-001` | `v-model:selected`, `expose` (`ids()`), горизонтальный скролл и `mount/unmount` | ✅ | `selectedReports: true`, `exposeIdsOk: true` (`"first"`, `"second"`), цикл `mount/unmount` без утечек таймеров/слушателей. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
+| `TC-INT-001` | `v-model:selected`, быстрое переключение (`rAF`), клавиатура, `expose` (`ids()`) и `mount/unmount` | ✅ | `selectedReports: true`, `collapsedFrames: 0` (`42` кадра Chrome / `84` кадра Firefox), `lingeringLeft: ""`, `lingeringWidth: ""`, `exposeIdsOk: true`, `keyboardNavOk: "security"`, цикл `mount/unmount` без утечек. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
 
 ### 2.3 Граничные случаи и крайние сценарии (`BND`)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-BND-001` | Числовой `0`, кавычки в `value`, Unicode, XSS и узкий контейнер | ✅ | `zeroOption: true`, `unicodeOk: true`, `xssInjected: false`; спецсимволы в `data-value` не вызывают `DOMException`. | ![TC-BND-001](./screenshots/TC-BND-001.png) |
+| `TC-BND-001` | Числовой `0`, кавычки в `value`, Unicode, XSS и узкий контейнер | ✅ | `zeroOption: true`, `unicodeOk: true`, `xssRenderedAsText: true`, `xssImgInjected: false`, `quotedOk: true`; спецсимволы в `data-value` не вызывают `DOMException`. | ![TC-BND-001](./screenshots/TC-BND-001.png) |
 
 ### 2.4 Адаптивность (`RSP`)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-RSP-001` | Адаптивность на `1440×900`, `768×1024`, `375×812`, `320×568` | ✅ | Нулевое переполнение на всех 4 вьюпортах (`1440/1440`, `768/768`, `375/375`, `320/320`, `overflowing: 0` для всех `6` панелей). | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
+| `TC-RSP-001` | Адаптивность на `1440×900`, `768×1024`, `375×812`, `320×568` | ✅ | Нулевое переполнение на всех 4 вьюпортах в Chrome и Firefox (`1440/1440`, `768/768`, `375/375`, `320/320`, `overflows: false`). | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
 
 ### 2.5 Доступность (`A11Y`)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-A11Y-001` | Роль `tablist` и `aria-orientation="horizontal"` | ✅ | `tablistCount: 6`, `horizontalOrientation: 6`. | — |
+| `TC-A11Y-001` | Роль `tablist` и `aria-orientation="horizontal"` | ✅ | `tablistCount: 11`, `horizontalOrientation: 11`, `disabledTabs: 4`. | — |
 
 ### 2.6 Логи и консоль (`LOG`)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-LOG-001` | Мониторинг ошибок консоли, Vue-предупреждений и сети | ✅ | `consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`, `networkErrors: []`. | — |
+| `TC-LOG-001` | Мониторинг ошибок консоли, Vue-предупреждений и сети | ✅ | Chrome и Firefox: `consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`, `networkErrors: []`. | — |
 
 ---
 
 ## 3. AI-аудит и рекомендации
 
-1. **Безопасность памяти и анимаций:** Исправление очистки CSS-переменных `--${itemClassName}-sys-left`/`--width` в `TabsNavigationIndicator.reset()` и отписка клавиатурного контроллера `TabsNavigationControl` в `onUnmounted` гарантируют отсутствие утечек при динамическом монтировании.
-2. **Ленивость и производительность:** `TabsNavigationSize` активируется строго при `divider: true`, а `TabsNavigationControl` — только при первом фокусе на вкладке.
-3. **Доступность и RTL:** Клавиатурная навигация поддерживает `ArrowLeft`/`ArrowRight`, `Home`/`End`, RTL-инверсию и IME-guard (`isComposing`).
+1. **Безопасность памяти и анимаций:** Проверка `requestAnimationFrame` при быстром переключении вкладок (`Overview -> Settings -> Reports` с интервалом `60ms`) подтвердила `0` коллапсированных кадров и полную очистку временных CSS-переменных `--d1-tabItem-sys-left`/`--d1-tabItem-sys-width` после завершения анимации.
+2. **Архитектурная консистентность (`TabsNavigationDesignAbstract`):** Выделение базового абстрактного рендерера `TabsNavigationDesignAbstract` не нарушило работу `D1TabsNavigation` и сохранило все привязки `HorizontalScroll`, слотов `#leading`/`#trailing`, `tag` и `itemAttrs`.
+3. **Доступность и кросс-браузерность:** Клавиатурная навигация (`ArrowRight` + `Enter`) и все WAI-ARIA атрибуты работают идентично в Blink (Chrome) и Gecko (Firefox).

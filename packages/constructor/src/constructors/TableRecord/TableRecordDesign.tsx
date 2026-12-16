@@ -5,7 +5,7 @@ import {
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
-import { TableRecord } from './TableRecord'
+import { TableRecord, TableRecordAbstract, type TableRecordConstructors } from './TableRecord'
 
 import type { TableRecordProps } from './props'
 import type {
@@ -25,7 +25,14 @@ export class TableRecordDesign<
   COMP extends TableRecordComponents,
   EXPOSE extends TableRecordExpose,
   CLASSES extends TableRecordClasses,
-  P extends TableRecordProps
+  P extends TableRecordProps,
+  ITEM extends TableRecordAbstract<
+    HTMLElement,
+    TableRecordComponents,
+    TableRecordSlots,
+    TableRecordProps,
+    TableRecordConstructors
+  > = TableRecord
 > extends DesignConstructorAbstract<
     HTMLDivElement,
     COMP,
@@ -36,7 +43,7 @@ export class TableRecordDesign<
     P
   > {
   /** TableRecord controller instance / Экземпляр контроллера записи таблицы (TableRecord) */
-  protected readonly item: TableRecord
+  protected readonly item: ITEM
 
   /**
    * Constructor for TableRecordDesign.
@@ -51,7 +58,7 @@ export class TableRecordDesign<
     name: string,
     props: Readonly<P>,
     options?: ConstrOptions<COMP, TableRecordEmits, P>,
-    ItemConstructor: typeof TableRecord | (new (...args: ConstructorParameters<typeof TableRecord>) => TableRecord) = TableRecord
+    ItemConstructor: (new (...args: ConstructorParameters<typeof TableRecord>) => ITEM) = TableRecord as unknown as (new (...args: ConstructorParameters<typeof TableRecord>) => ITEM)
   ) {
     super(
       name,
@@ -135,7 +142,7 @@ export class TableRecordDesign<
    */
   protected initRender(): VNode {
     return h(
-      'tr',
+      this.item.tag,
       mergeProps(
         this.getAttrs(),
         this.item.binds,
@@ -145,7 +152,7 @@ export class TableRecordDesign<
           style: this.styles?.value
         }
       ),
-      this.renderChildren()
+      this.item.isRender() ? this.renderChildren() : []
     )
   }
 }

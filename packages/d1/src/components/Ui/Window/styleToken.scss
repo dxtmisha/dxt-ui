@@ -338,7 +338,7 @@
         
         position: fixed;
         top: var(--d1-window-sys-inset-y);
-        @include ui.right(#{auto});
+        right: auto;
         bottom: auto;
         left: var(--d1-window-sys-inset-x);
         

@@ -23,7 +23,7 @@ import {
   TableHeaderItemSort,
   type TableHeaderItemConstructors
 } from '../../TableHeaderItem'
-import { TableItem } from '../../TableItem'
+import { TableItemAbstract } from '../../TableItem'
 import { TooltipInclude } from '../../Tooltip'
 import { TableFlexHeaderItem } from '../TableFlexHeaderItem'
 import type { TableFlexHeaderItemProps } from '../props'
@@ -45,7 +45,7 @@ describe('TableFlexHeaderItem (Logic Orchestrator)', () => {
   const naming = new DesignName('d1.tableFlexHeaderItem')
 
   describe('Inheritance, lazy instantiation, canCreate guards, and Dependency Injection', () => {
-    it('should extend TableHeaderItem and TableItem and keep all 6 helpers uninstantiated when empty', () => {
+    it('should extend TableHeaderItem and TableItemAbstract and keep all 6 helpers uninstantiated when empty', () => {
       const scope = effectScope()
       const element = ref<HTMLElement>()
       const props = reactive<TableFlexHeaderItemProps>({})
@@ -54,7 +54,7 @@ describe('TableFlexHeaderItem (Logic Orchestrator)', () => {
         const item = new InspectableTableFlexHeaderItem(props, element, naming)
 
         expect(item).toBeInstanceOf(TableHeaderItem)
-        expect(item).toBeInstanceOf(TableItem)
+        expect(item).toBeInstanceOf(TableItemAbstract)
         expect(item.tag).toBe('div')
         expect(item.ariaSort).toBeUndefined()
         expect(item.aria).toEqual({ role: 'columnheader' })

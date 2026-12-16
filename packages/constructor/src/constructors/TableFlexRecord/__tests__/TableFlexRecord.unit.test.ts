@@ -6,7 +6,7 @@ import { DesignComponents, DesignName } from '@dxtmisha/functional'
 
 import { TableHeaderItemInclude } from '../../TableHeaderItem'
 import { TableItemInclude } from '../../TableItem'
-import { TableRecord } from '../../TableRecord'
+import { TableRecordAbstract } from '../../TableRecord'
 import { TableFlexRecord, type TableFlexRecordConstructors } from '../TableFlexRecord'
 import { TableFlexRecordLazy } from '../TableFlexRecordLazy'
 import type { TableFlexRecordProps } from '../props'
@@ -48,7 +48,7 @@ describe('TableFlexRecord (Logic Orchestrator)', () => {
   })
 
   describe('Inheritance, lazy instantiation, canCreate guards, and Dependency Injection', () => {
-    it('should extend TableRecord and keep lazy, tableItem, and tableHeaderItem uninstantiated when disabled/unused', () => {
+    it('should extend TableRecordAbstract and keep lazy, tableItem, and tableHeaderItem uninstantiated when disabled/unused', () => {
       const scope = effectScope()
       const element = ref<HTMLElement>()
       const props = reactive<TableFlexRecordProps>({
@@ -60,7 +60,7 @@ describe('TableFlexRecord (Logic Orchestrator)', () => {
 
       scope.run(() => {
         const record = new InspectableTableFlexRecord(props, element, naming)
-        expect(record).toBeInstanceOf(TableRecord)
+        expect(record).toBeInstanceOf(TableRecordAbstract)
         expect(record.classes).toEqual({})
         expect(record.styles).toEqual({})
         expect(record.isRender()).toBe(true)
@@ -183,7 +183,7 @@ describe('TableFlexRecord (Logic Orchestrator)', () => {
       scope.stop()
     })
 
-    it('should inherit row key resolution, column rendering, and sort event forwarding from TableRecord', () => {
+    it('should inherit row key resolution, column rendering, and sort event forwarding from TableRecordAbstract', () => {
       const scope = effectScope()
       const element = ref<HTMLElement>()
       const emits = vi.fn()

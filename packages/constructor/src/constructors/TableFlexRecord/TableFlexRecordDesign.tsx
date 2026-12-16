@@ -1,8 +1,4 @@
-import { h, mergeProps, type VNode } from 'vue'
-import {
-  type ConstrOptions,
-  type ConstrStyles
-} from '@dxtmisha/functional'
+import type { ConstrOptions, ConstrStyles } from '@dxtmisha/functional'
 
 import { TableRecordDesign } from '../TableRecord'
 import { TableFlexRecord } from './TableFlexRecord'
@@ -29,7 +25,8 @@ export class TableFlexRecordDesign<
     COMP,
     EXPOSE,
     CLASSES,
-    P
+    P,
+    TableFlexRecord
   > {
   /** TableFlexRecord controller instance / Экземпляр контроллера записи флекс-таблицы (TableFlexRecord) */
   protected declare readonly item: TableFlexRecord
@@ -81,31 +78,5 @@ export class TableFlexRecordDesign<
    */
   protected override initStyles(): ConstrStyles {
     return this.item.styles
-  }
-
-  /**
-   * Main render function for the flex table record component.
-   *
-   * Основная функция рендеринга для компонента записи флекс-таблицы.
-   * @returns virtual node (VNode) / виртуальный узел (VNode)
-   */
-  protected override initRender(): VNode {
-    const children: VNode[] = this.item.isRender()
-      ? this.renderChildren()
-      : []
-
-    return h(
-      'div',
-      mergeProps(
-        this.getAttrs(),
-        this.item.binds,
-        {
-          ref: this.element,
-          class: this.classes?.value.main,
-          style: this.styles?.value
-        }
-      ),
-      children
-    )
   }
 }

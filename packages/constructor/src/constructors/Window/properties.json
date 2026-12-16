@@ -189,7 +189,10 @@
       "=sys-type-body": "'--MENU--'",
       "position": "fixed",
       "top": "{??sys.inset.y}",
-      "right": "auto",
+      "right": {
+        "value": "auto",
+        "_modification": false
+      },
       "bottom": "auto",
       "left": {
         "value": "{??sys.inset.x}",

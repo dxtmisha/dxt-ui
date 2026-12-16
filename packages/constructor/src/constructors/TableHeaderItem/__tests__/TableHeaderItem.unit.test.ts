@@ -8,7 +8,7 @@ import { DescriptionInclude } from '../../../classes/DescriptionInclude'
 import { LabelInclude } from '../../../classes/LabelInclude'
 import { ChipInclude } from '../../Chip'
 import { SkeletonInclude } from '../../Skeleton'
-import { TableItem } from '../../TableItem'
+import { TableItemAbstract } from '../../TableItem'
 import { TooltipInclude } from '../../Tooltip'
 import { TableHeaderItem } from '../TableHeaderItem'
 import { TableHeaderItemSort } from '../TableHeaderItemSort'
@@ -22,7 +22,7 @@ describe('TableHeaderItem (Logic Orchestrator)', () => {
   })
 
   describe('Inheritance, lazy instantiation, canCreate guards, and Dependency Injection', () => {
-    it('should inherit from TableItem and keep all 6 helpers uninstantiated when empty', () => {
+    it('should inherit from TableItemAbstract and keep all 6 helpers uninstantiated when empty', () => {
       const scope = effectScope()
       const element = ref<HTMLElement>()
       const props = reactive<TableHeaderItemProps>({})
@@ -30,7 +30,7 @@ describe('TableHeaderItem (Logic Orchestrator)', () => {
       scope.run(() => {
         const item = new TableHeaderItem(props, element, naming)
 
-        expect(item).toBeInstanceOf(TableItem)
+        expect(item).toBeInstanceOf(TableItemAbstract)
         expect(item.tag).toBe('th')
         expect(item.aria).toEqual({})
         expect(item.ariaSort).toBeUndefined()
@@ -192,7 +192,7 @@ describe('TableHeaderItem (Logic Orchestrator)', () => {
       scope.stop()
     })
 
-    it('should combine TableItem aria/binds with scope and aria-sort', () => {
+    it('should combine TableItemAbstract aria/binds with scope and aria-sort', () => {
       const scope = effectScope()
       const element = ref<HTMLElement>()
       const props = reactive<TableHeaderItemProps>({

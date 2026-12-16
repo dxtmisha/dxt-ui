@@ -183,7 +183,7 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
    * Вызов события для удаления всех значений.
    * @param event event object / объект события
    */
-  readonly onClear = (event?: MouseEvent): void => {
+  readonly onClear = (event?: MouseEvent | KeyboardEvent): void => {
     if (this.isEnabled()) {
       this.value().clear()
       this.onAndChange(event)

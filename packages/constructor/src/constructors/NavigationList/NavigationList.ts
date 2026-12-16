@@ -107,6 +107,17 @@ export class NavigationList extends List {
   }
 
   /**
+   * Resolves the disabled state of a group or menu.
+   *
+   * Определяет состояние блокировки группы или меню.
+   * @param item list item / элемент списка
+   * @returns disabled state / состояние блокировки
+   */
+  override getItemDisabled(item: ListDataItem): boolean {
+    return Boolean(this.props.disabled || item.disabled)
+  }
+
+  /**
    * Gets binding properties for a group item, propagating list disabled state.
    *
    * Получает привязочные свойства для группового элемента с учетом отключения всего списка.

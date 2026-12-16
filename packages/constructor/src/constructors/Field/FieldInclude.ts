@@ -132,7 +132,7 @@ export class FieldInclude extends ComponentIncludeAbstract<
    * @returns true if a scoreboard action was handled / true, если действие scoreboard было обработано
    */
   protected handleAction(
-    event: MouseEvent,
+    event: MouseEvent | KeyboardEvent,
     options?: EventClickValue
   ): boolean {
     const type = options?.type
@@ -206,7 +206,7 @@ export class FieldInclude extends ComponentIncludeAbstract<
 
     if (
       isEnter(event)
-      && this.handleAction(event as unknown as MouseEvent, options)
+      && this.handleAction(event, options)
     ) {
       event.preventDefault()
     }

@@ -239,6 +239,17 @@ export class List extends DesignLogicAbstract<
   }
 
   /**
+   * Resolves the disabled state of a group or menu.
+   *
+   * Определяет состояние блокировки группы или меню.
+   * @param item list item / элемент списка
+   * @returns disabled state / состояние блокировки
+   */
+  getItemDisabled(item: ListDataItem): ListDataItem['disabled'] {
+    return item.disabled
+  }
+
+  /**
    * Gets binding properties for a group item in the list.
    *
    * Получает привязочные свойства для группового элемента в списке.

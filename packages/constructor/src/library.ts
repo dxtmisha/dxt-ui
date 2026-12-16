@@ -61,6 +61,7 @@ export * from './functions/escapeAttributeValue'
 export * from './functions/getAreaValue'
 export * from './functions/getClassTagAStatic'
 export * from './functions/setAreaValue'
+export * from './functions/setFormRecordValue'
 
 // Types
 export * from './types/areaTypes'

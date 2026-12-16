@@ -26,13 +26,13 @@ export type TableItemConstructors = {
 }
 
 /**
- * Class representing a table cell constructor (TableItem).
+ * Shared logic for a table cell constructor (TableItem).
  * Provides lazy coordination for label, description, skeleton, HTML bindings, and ARIA attributes.
  *
- * Класс, представляющий конструктор ячейки таблицы (TableItem).
+ * Общая логика конструктора ячейки таблицы (TableItem).
  * Обеспечивает ленивую координацию метки, описания, скелетона, HTML-привязок и ARIA-атрибутов.
  */
-export class TableItem<
+export abstract class TableItemAbstract<
   E extends HTMLElement = HTMLElement,
   COMP extends TableItemComponents = TableItemComponents,
   EMITS extends TableItemEmits = TableItemEmits,
@@ -48,7 +48,7 @@ export class TableItem<
     CONSTRUCTORS
   > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
-  protected override readonly constructorItems: ConstrItems<CONSTRUCTORS> = {
+  protected readonly sharedItems = {
     description: {
       item: DescriptionInclude,
       canCreate: () => DescriptionInclude.is(this.props, this.slots),
@@ -56,7 +56,7 @@ export class TableItem<
         this.props,
         this.naming,
         this.slots,
-        () => this.callInstance('skeleton', item => item)
+        () => this.callInstance('skeleton', item => item as SkeletonInclude)
       ]
     },
     label: {
@@ -70,7 +70,7 @@ export class TableItem<
         undefined,
         undefined,
         undefined,
-        () => this.callInstance('skeleton', item => item)
+        () => this.callInstance('skeleton', item => item as SkeletonInclude)
       ]
     },
     skeleton: {
@@ -82,7 +82,7 @@ export class TableItem<
         ['classTextVariant']
       ]
     }
-  } as unknown as ConstrItems<CONSTRUCTORS>
+  } satisfies ConstrItems<TableItemConstructors>
 
   /**
    * Computed ARIA attributes for the table cell.
@@ -121,4 +121,16 @@ export class TableItem<
   get tag(): string {
     return this.props.tag || 'td'
   }
+}
+
+/**
+ * Class representing a table cell constructor (TableItem).
+ * Provides lazy coordination for label, description, skeleton, HTML bindings, and ARIA attributes.
+ *
+ * Класс, представляющий конструктор ячейки таблицы (TableItem).
+ * Обеспечивает ленивую координацию метки, описания, скелетона, HTML-привязок и ARIA-атрибутов.
+ */
+export class TableItem extends TableItemAbstract {
+  /** Complete dependency map / Полная карта зависимостей */
+  protected override readonly constructorItems: ConstrItems<TableItemConstructors> = this.sharedItems
 }

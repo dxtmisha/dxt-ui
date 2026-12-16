@@ -365,3 +365,5 @@ src/constructors/NavigationRailItem/NavigationRailItemDesign.tsx
 src/functions/getAreaValue.ts
 src/constructors/PageArea/PageArea.ts
 src/constructors/PageArea/PageAreaDesign.tsx
+src/constructors/Placeholder/Placeholder.ts
+src/constructors/Placeholder/PlaceholderDesign.tsx

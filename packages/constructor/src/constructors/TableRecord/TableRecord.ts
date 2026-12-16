@@ -1,7 +1,6 @@
 import { type VNode } from 'vue'
 import {
   type ConstrBind,
-  type ConstrEmit,
   type ConstrItems,
   DesignLogicAbstract,
   isObjectNotArray,
@@ -27,29 +26,28 @@ export type TableRecordConstructors = {
 }
 
 /**
- * Class representing a table record constructor (TableRecord).
+ * Shared logic for a table record constructor (TableRecord).
  * Provides lazy coordination for rendering table items, header items, row bindings, and ARIA attributes.
  *
- * Класс, представляющий конструктор записи таблицы (TableRecord).
+ * Общая логика конструктора записи таблицы (TableRecord).
  * Обеспечивает ленивую координацию рендеринга ячеек таблицы, ячеек шапки, привязок строки и ARIA-атрибутов.
  */
-export class TableRecord<
+export abstract class TableRecordAbstract<
   E extends HTMLElement = HTMLElement,
   COMP extends TableRecordComponents = TableRecordComponents,
-  EMITS extends TableRecordEmits = TableRecordEmits,
   SLOTS extends TableRecordSlots = TableRecordSlots,
   P extends TableRecordProps = TableRecordProps,
   CONSTRUCTORS extends TableRecordConstructors & Record<string, new (...parameters: never[]) => unknown> = TableRecordConstructors
 > extends DesignLogicAbstract<
     E,
     COMP,
-    EMITS,
+    TableRecordEmits,
     SLOTS,
     P,
     CONSTRUCTORS
   > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
-  protected override readonly constructorItems: ConstrItems<CONSTRUCTORS> = {
+  protected readonly sharedItems = {
     tableHeaderItem: {
       item: TableHeaderItemInclude,
       canCreate: () => Boolean(this.components?.is('tableHeaderItem')),
@@ -57,7 +55,7 @@ export class TableRecord<
         this.props,
         this.naming,
         this.components,
-        { onSort: (item: SortColumnItem) => (this.emits as ConstrEmit<TableRecordEmits> | undefined)?.('sort', item) },
+        { onSort: (item: SortColumnItem) => this.emits?.('sort', item) },
         this.slots
       ]
     },
@@ -72,7 +70,7 @@ export class TableRecord<
         this.slots
       ]
     }
-  } as unknown as ConstrItems<CONSTRUCTORS>
+  } satisfies ConstrItems<TableRecordConstructors>
 
   /**
    * Computed ARIA attributes for the table record row.
@@ -136,6 +134,26 @@ export class TableRecord<
     }
 
     return undefined
+  }
+
+  /**
+   * Returns the row element tag.
+   *
+   * Возвращает тег элемента строки.
+   * @returns row tag / тег строки
+   */
+  get tag(): string {
+    return 'tr'
+  }
+
+  /**
+   * Determines whether to render the row cells.
+   *
+   * Определяет, нужно ли отрисовать ячейки строки.
+   * @returns true for ordinary table rows / true для обычных строк таблицы
+   */
+  isRender(): boolean {
+    return true
   }
 
   /**
@@ -215,4 +233,16 @@ export class TableRecord<
 
     return undefined
   }
+}
+
+/**
+ * Class representing a table record constructor (TableRecord).
+ * Provides lazy coordination for rendering table items, header items, row bindings, and ARIA attributes.
+ *
+ * Класс, представляющий конструктор записи таблицы (TableRecord).
+ * Обеспечивает ленивую координацию рендеринга ячеек таблицы, ячеек шапки, привязок строки и ARIA-атрибутов.
+ */
+export class TableRecord extends TableRecordAbstract {
+  /** Complete dependency map / Полная карта зависимостей */
+  protected override readonly constructorItems: ConstrItems<TableRecordConstructors> = this.sharedItems
 }

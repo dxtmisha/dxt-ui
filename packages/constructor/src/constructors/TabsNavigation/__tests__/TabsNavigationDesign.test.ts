@@ -15,6 +15,7 @@ import type { ConstrClasses } from '@dxtmisha/functional'
 
 import type { HorizontalScrollControlItem } from '../../HorizontalScroll'
 import { defaultsTabsNavigation, type TabsNavigationProps } from '../props'
+import type { SegmentControlItemComponentInclude } from '../../SegmentControlItem'
 import { TabsNavigationDesign } from '../TabsNavigationDesign'
 import type {
   TabsNavigationClasses,
@@ -254,7 +255,7 @@ describe('TabsNavigationDesign', () => {
       EXPOSE extends TabsNavigationExpose,
       CLASSES extends TabsNavigationClasses,
       P extends TabsNavigationProps
-    > extends TabsNavigationDesign<COMP, EXPOSE, CLASSES, P> {
+    > extends TabsNavigationDesign<COMP & SegmentControlItemComponentInclude, EXPOSE, CLASSES, P> {
       protected override readonly itemComponent = 'segmentControlItem'
     }
 

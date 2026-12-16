@@ -37,7 +37,7 @@ export class SegmentControlDesign<
     P
   > {
   /** Sub-component key used for rendering individual segment items / Ключ субкомпонента для рендеринга отдельных элементов сегментов */
-  protected override readonly itemComponent: string = 'segmentControlItem'
+  protected override readonly itemComponent: keyof COMP & string = 'segmentControlItem'
 
   /**
    * Constructor for initializing the segment control design renderer.

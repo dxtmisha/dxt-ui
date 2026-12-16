@@ -1,30 +1,55 @@
-# План визуального тестирования `D1SegmentControl`
+# Спецификация тест-кейсов: D1SegmentControl
 
-**URL демо-страницы:** `http://localhost:3000/component-segment-control`  
-**Целевой компонент:** `D1SegmentControl` (`@dxtmisha/constructor/SegmentControl`)
+- **Сущность**: `D1SegmentControl`
+- **Путь к исходному коду**: `packages/constructor/src/constructors/SegmentControl`, `packages/d1/src/components/Ui/SegmentControl`, `packages/demo/src/pages/components/DemoSegmentControlPage.vue`
+- **Целевой URL**: `http://localhost:3000/component-segment-control`
+- **Справочные материалы**: Нет
+- **Последняя проверка / обновление**: `2026-12-16`
+- **Всего тест-кейсов**: `6`
 
 ---
 
-## Категория 1. Визуальный рендеринг (`VIS`)
-- **TC-VIS-01**: Первичный рендер страницы без поломок вёрстки; базовые группы (`Basic Usage`, `With Icons`, `With Badges`, `Disabled & Loading Items`, `Divider & Custom Keys`, `Horizontal Scroll`, `Slots`, `Events & Expose`, `Boundary`) отображаются корректно.
-- **TC-VIS-02**: Проверка дефолтных настроек `horizontalScrollAlign: 'block'` (`d1-horizontalScroll--align--block`) и `horizontalScrollBleed: false` (отсутствует `d1-horizontalScroll--bleed`) на базовом `D1SegmentControl`, а также явного `horizontalScrollAlign="left"` и `divider`.
-- **TC-VIS-03**: Отображение состояния загрузки (`loading: true` с `D1Progress`) и отключённого сегмента (`disabled: true`) внутри `D1SegmentControl`.
+## 1. Обзор матрицы покрытия
 
-## Категория 2. Интерактивность и события (`INT`)
-- **TC-INT-01**: Клик по сегментам и кнопкам управления `v-model:selected` синхронно обновляет выбранный сегмент (`aria-selected="true"`) и `DemoValue`.
-- **TC-INT-02**: Клик по отключённому (`disabled: true`) и загружающемуся (`loading: true`) сегменту не меняет выбранное значение.
-- **TC-INT-03**: События `@click` (`useDemoEvent`) и программный вызов `expose().ids()` возвращают корректные данные и карту DOM ID.
-- **TC-INT-04**: Переключение `Toggle Mount` корректно размонтирует и повторно монтирует `D1SegmentControl` без ошибок.
+| Категория | Код | Кол-во | Приоритеты | Область фокуса |
+| :--- | :--- | :--- | :--- | :--- |
+| **Визуал и токены** | `VIS` | 1 | P0 | Базовый рендер 9 групп, `horizontalScrollAlign: 'block'`/`'left'`, `horizontalScrollBleed: false`, `divider`, `disabled`/`loading` |
+| **Интерактивность и функциональность** | `INT` | 1 | P0 | Клики и `v-model:selected`, быстрое переключение (`rAF`), блокировка `disabled`/`loading`, `@click`, `expose().ids()`, `mount/unmount` |
+| **Границы и крайние случаи** | `BND` | 1 | P1 | Числовое значение `0`, кавычки в `data-value`, Unicode, XSS-экранирование, слоты `#leading`/`#trailing`, `tag="span"` |
+| **Адаптивность и вьюпорты** | `RSP` | 1 | P1 | Desktop (`1920×1080`, `1440×900`), Tablet (`768×1024`), Mobile (`375×812`) |
+| **Доступность (A11Y)** | `A11Y` | 1 | P1 | `role="tablist"`, `aria-orientation="horizontal"`, `tabindex="0"`, `aria-disabled`, клавиши `End`/`Enter` |
+| **Консоль и рантайм** | `LOG` | 1 | P0 | События `@click`, `0` ошибок консоли, Vue-предупреждений и сетевых сбоев |
 
-## Категория 3. Граничные значения и безопасность (`BND`)
-- **TC-BND-01**: Кастомные ключи `key-value="id"` и `key-label="title"` корректно работают с числовым значением `0` (`0 (Zero Value)`).
-- **TC-BND-02**: XSS-строка `<img src=x onerror=alert(1)>`, кавычки `quoted "val"` и многоязычный Unicode (`Привет · Học tiếng Việt · 🚀`) экранируются как текст без выполнения скриптов и без падений `querySelector`.
+---
 
-## Категория 4. Адаптивность (`RSP`)
-- **TC-RSP-01**: Проверка вёрстки без горизонтального переполнения страницы (`scrollWidth <= clientWidth`) на разрешениях `1920x1080`, `1440x900`, `768x1024` и `375x812`.
+## 2. Детальные тест-кейсы
 
-## Категория 5. Доступность (`A11Y`)
-- **TC-A11Y-01**: Контейнер имеет `role="tablist"`, `aria-orientation="horizontal"`, `tabindex="0"`, `aria-label`; сегменты имеют `role="tab"`, `aria-selected`, `aria-disabled` для `disabled`/`loading`; навигация с клавиатуры (`ArrowRight`, `Home`, `End`, `Enter`) корректно работает и пропускает `disabled`.
+### 2.1 Визуал и дизайн-система (`VIS`)
+#### [TC-VIS-01] Рендеринг 9 групп `D1SegmentControl`, дефолтных настроек скролла, `divider`, `disabled` и `loading`
+- **Приоритет**: `P0 (Critical)`
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-VIS-01.png`)
 
-## Категория 6. Консоль и сетевые ошибки (`LOG`)
-- **TC-LOG-01**: Ноль ошибок JS (`pageerror`), ноль `console.error`, ноль Vue-предупреждений (включая отсутствие `Invalid prop: type check failed for prop "horizontalScrollAlign"` / `"align"`), ноль `4xx/5xx` ответов сети.
+### 2.2 Интерактивность и функциональность (`INT`)
+#### [TC-INT-01] Переключение сегментов (`rAF`), блокировка `disabled`/`loading`, `@click`, `ids()` и `mount/unmount`
+- **Приоритет**: `P0 (Critical)`
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-01.png`)
+
+### 2.3 Границы и крайние случаи (`BND`)
+#### [TC-BND-01] Числовой `0`, кастомные ключи, слоты, `tag="span"`, Unicode, XSS и узкий контейнер
+- **Приоритет**: `P1 (High)`
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-BND-01.png`)
+
+### 2.4 Адаптивность и вьюпорты (`RSP`)
+#### [TC-RSP-01] Проверка адаптивности на `1920×1080`, `1440×900`, `768×1024`, `375×812`
+- **Приоритет**: `P1 (High)`
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-RSP-01.png`)
+
+### 2.5 Доступность (`A11Y`)
+#### [TC-A11Y-01] Роли WAI-ARIA, `aria-disabled` для `disabled`/`loading` и клавиатурная навигация (`End` + `Enter`)
+- **Приоритет**: `P1 (High)`
+- **Тип доказательства**: `Console/Log`
+
+### 2.6 Консоль и рантайм (`LOG`)
+#### [TC-LOG-01] Мониторинг ошибок консоли, Vue-предупреждений и сетевых сбоев
+- **Приоритет**: `P0 (Critical)`
+- **Тип доказательства**: `Console/Log`

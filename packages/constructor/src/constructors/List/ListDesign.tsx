@@ -397,7 +397,7 @@ export class ListDesign<
       {
         open: this.item.isOpenGroup(item),
         divider: this.props.divider,
-        disabled: item.disabled
+        disabled: this.item.getItemDisabled(item)
       },
       {
         head: (props: ListGroupSlotsPropsInclude) => this.renderItemGroup(item, props),
@@ -420,7 +420,7 @@ export class ListDesign<
       {
         divider: this.props.divider,
         axis: first ? (this.props.axis === 'x' ? 'y' : 'x') : 'x',
-        disabled: item.disabled
+        disabled: this.item.getItemDisabled(item)
       },
       {
         head: (props: WindowControlItem) => this.renderItemMenu(item, props),

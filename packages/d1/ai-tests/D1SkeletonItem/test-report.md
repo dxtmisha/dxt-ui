@@ -1,60 +1,60 @@
-# Отчёт о визуальном и функциональном тестировании: D1SkeletonItem
+# Отчет о визуальном и функциональном тестировании: D1SkeletonItem
 
-## 1. Сводка тестирования
+## 1. Краткое резюме
 
 - **Компонент:** `D1SkeletonItem` (`@dxtmisha/d1`)
-- **Исходный код:** [`SkeletonItem`](../../../constructor/src/constructors/SkeletonItem), [`D1SkeletonItem`](../../src/components/Ui/SkeletonItem)
-- **URL демо:** `http://localhost:3000/component-skeleton-item`
+- **Исходный код:** [`SkeletonItem`](../../../constructor/src/constructors/SkeletonItem/SkeletonItem.ts), [`D1SkeletonItem`](../../src/components/Ui/SkeletonItem/D1SkeletonItem.vue)
+- **Демо / Целевой URL:** `http://localhost:3000/component-skeleton-item`
 - **Материалы:** Нет
-- **Дата тестирования (UTC):** `2026-12-12T08:08:27Z`
-- **Окружение:** `Headless Chrome (puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
-- **Покрытие тест-кейсов:** 6 / 6 (`100%`)
-- **Итог:** **6 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — `D1SkeletonItem` корректно рендерит все 6 токенов скелетона, объектные и функциональные Vue-компоненты, безопасно экранирует XSS, сохраняет нулевой `Hydration mismatch` при SSR-гидрации и проходит все 4 вьюпорта без переполнения и ошибок.
+- **Дата тестирования (UTC):** `2026-12-16T17:17:30Z`
+- **Окружение:** `Headless Chrome (CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568), Firefox Headless (Puppeteer Gecko), Mobile Safari (Xcode Simulator iPhone 18 Pro)`
+- **Покрытие тест-кейсами:** 6 / 6 (`100%`)
+- **Итог:** **6 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — все 6 токенов, полиморфные теги, реактивные переключения, XSS-экранирование, адаптивность и ARIA-атрибуты работают корректно во всех браузерах без ошибок консоли и гидрации.
 
 ---
 
-## 2. Базовая матрица результатов
+## 2. Базовая матрица
 
 ### 2.1 Визуальный рендеринг (`VIS`)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Все 6 токенов скелетона, HTML-теги, объектный и функциональный `tag`-компонент | ✅ | Подтверждены все 6 токенов (`text: 19`, `textVariant: 2`, `background: 3`, `backgroundVariant: 1`, `border: 3`, `borderVariant: 1`), `hasArticleFunctional: true`, `hasSectionObject: true`. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Рендеринг всех 6 токенов скелетона (`text`, `textVariant`, `background`, `backgroundVariant`, `border`, `borderVariant`) и полиморфных тегов | ✅ | Присутствуют все 6 классов токенов (`hasText: true`, `hasTextVariant: true`, `hasBg: true`, `hasBgVariant: true`, `hasBorder: true`, `hasBorderVariant: true`, всего `29` элементов) и теги `h4`, `span`, `p`, `button.d1-button`, `section`, `article` в Chrome и Firefox. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
 
 ### 2.2 Интерактивность и управление состоянием (`INT`)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-INT-001` | Переключение `active`, форматов `length`/`label`, `itemAttrs.onClick` и `mount/unmount` | ✅ | `labelZeroText: "0"`, `stringLengthText: "Custom placeholder words"`, `clickRecorded: true`; переключение `active` и `mount/unmount` отработали чисто. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
+| `TC-INT-001` | Переключение `active`, форматов `length`/`label`, `itemAttrs.onClick` и `mount/unmount` | ✅ | `.d1-skeleton--active` снимается и возвращается (`inactiveOk: true`, `reactivatedOk: true`); `Length = 4` -> `4` слова, `Range [2, 6]` -> `5` (Chrome) / `3` (Firefox), `String Length` -> `"Custom placeholder words"`, `Label = 0` -> `"0"`, `Label = 'Static'` -> `"Static Override"`; `itemAttrs Click Count: 1`; `Toggle Mount` -> `Mounted: false` и восстановление. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
 
 ### 2.3 Граничные случаи и крайние сценарии (`BND`)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-BND-001` | Экранирование XSS (`label` и `length`), `label: 0`, пустой `length: 0` и Unicode | ✅ | `xssImgInjected: false`, `xssTextPresent: true`, `unicodePresent: true` (`Привет · Học tiếng Việt · 你好 · 🚀`). | ![TC-BND-001](./screenshots/TC-BND-001.png) |
+| `TC-BND-001` | Экранирование XSS в `label` и `length`, числовой `0`, пустые значения, Unicode и узкий контейнер | ✅ | XSS-строки `<img src=x onerror=alert(1)>` и `<script>alert(2)</script>` выведены как безопасный текст (`injectedScriptCount: 2`), Unicode (`Привет · Học tiếng Việt · 你好 · 🚀`) отображён корректно, узкий контейнер `240px` без переполнения (`narrowScrollWidth: 238`). | ![TC-BND-001](./screenshots/TC-BND-001.png) |
 
 ### 2.4 Адаптивность (`RSP`)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-RSP-001` | Адаптивность на `1440×900`, `768×1024`, `375×812`, `320×568` | ✅ | Нулевое переполнение на всех 4 вьюпортах (`1440/1440`, `768/768`, `375/375`, `320/320`, `overflowing: 0` для всех `29` элементов). | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
+| `TC-RSP-001` | Проверка адаптивности на `1440×900`, `768×1024`, `375×812`, `320×568` и iOS Safari | ✅ | Горизонтальное переполнение отсутствует на всех 4 вьюпортах в Chrome и Firefox (`1440/1440`, `768/768`, `375/375`, `320/320`) и в Mobile Safari на Xcode Simulator (`iPhone 18 Pro`). | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
 
 ### 2.5 Доступность (`A11Y`)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-A11Y-001` | `aria-hidden="true"` для декоративных `#`, приоритет `aria-label` и `role="status"` | ✅ | `decorativeAriaHidden: "true"`, `labelledAriaLabel: "Accessible loading heading"`, `labelledAriaHidden: null`, `customRole: "status"`. | — |
+| `TC-A11Y-001` | Проверка `aria-hidden="true"` для декоративных `#`, приоритет `aria-label` и `role="status"` | ✅ | `[data-testid="decorative-a11y"]` имеет `aria-hidden="true"`, `[data-testid="labelled-a11y"]` сохраняет `aria-label="Accessible loading heading"` (`aria-hidden: null`), `[data-custom="skeleton-attr"]` получает `role="status"`. | — |
 
 ### 2.6 Логи и консоль (`LOG`)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-LOG-001` | Проверка отсутствия ошибок консоли, SSR hydration warnings и сетевых сбоев | ✅ | `consoleErrors: []`, `vueWarnings: []` (0 предупреждений гидрации), `pageErrors: []`, `networkErrors: []`. | — |
+| `TC-LOG-001` | Мониторинг ошибок консоли, предупреждений гидрации SSR/Vue и сети | ✅ | `consoleErrors: []`, `pageErrors: []`, `failedRequests: []` в Chrome и Firefox. | — |
 
 ---
 
 ## 3. AI-аудит и рекомендации
 
-1. **Безопасность и SSR-гидрация:** Переход с `innerHTML` на текстовый дочерний узел и стабилизированный через `lengthKey` детерминированный `computed` полностью устранили XSS-вектор, рассинхронизацию SSR-гидрации и мерцание при ре-рендерах.
-2. **Полиморфизм и A11y:** Поддержка функциональных и объектных Vue-компонентов в `tag` с ленивым слотом и автоматическое `aria-hidden="true"` для декоративных заглушек `#` обеспечивают чистоту DOM и доступность из коробки.
-3. **Производительность:** Минимальный вес DOM, нулевые дочерние конструкторы и отсутствие побочных эффектов гарантируют высокий CLS/INP.
+1. **Производительность и детерминированный SSR:** `SkeletonItem` мемоизирует `lengthKey` и использует детерминированную генерацию (`initDeterministicLabel`) до `isMounted`, что полностью исключает расхождения гидрации (CLS / hydration warnings) при рендеринге в Node.js и браузере.
+2. **Семантика и доступность (A11y):** Автоматическое добавление `aria-hidden="true"` для декоративных автогенерируемых заглушек (`#`) с корректным отключением при наличии внешнего `aria-label` / `aria-labelledby` соответствует стандартам WAI-ARIA.
+3. **Изоляция демо-стенда и чистота сети:** Все 29 элементов на демо-странице адаптируются к узким контейнерам (`240px`, `320px`) без горизонтального скролла; сетевых и консольных ошибок нет.

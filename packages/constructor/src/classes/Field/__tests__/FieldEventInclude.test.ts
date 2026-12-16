@@ -264,6 +264,17 @@ describe('FieldEventInclude', () => {
       expect(emitsCalls.map(entry => entry.event)).toEqual(['change', 'changeLite'])
     })
 
+    it('preserves the original keyboard event when clearing the field', () => {
+      const eventInclude = createInstance()
+      const event = new KeyboardEvent('keydown', { key: 'Enter' })
+
+      eventInclude.onClear(event)
+
+      expect(clearSpy).toHaveBeenCalledTimes(1)
+      expect(emitsCalls.find(entry => entry.event === 'input')?.args[0]).toBe(event)
+      expect(emitsCalls.find(entry => entry.event === 'change')?.args[0]).toBe(event)
+    })
+
     it('should handle onSelect, onChecked, onRadio, and onClear by delegating to FieldValueInclude and emitting input + change', () => {
       const eventInclude = createInstance()
 

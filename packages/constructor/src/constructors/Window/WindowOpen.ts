@@ -48,6 +48,12 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
   /** Unmounted flag to prevent post-unmount transitions / Флаг размонтирования для предотвращения переходов после размонтирования */
   protected unmounted: boolean = false
 
+  /** Locks origin recalculation once scale preparation starts / Блокирует пересчёт origin после начала подготовки анимации */
+  protected originLocked: boolean = false
+
+  /** Resolver for currently awaited animation frame / Резолвер текущего ожидаемого кадра анимации */
+  protected frameResolve?: (active: boolean) => void
+
   /**
    * Constructor.
    *
@@ -167,6 +173,7 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
    * @returns this instance / текущий экземпляр класса
    */
   reset(): this {
+    this.originLocked = false
     this.coordinates().reset()
     this.origin().reset()
 
@@ -314,70 +321,11 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
 
         await this.setOpen(toOpen)
 
-        if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
+        if (!this.isSequenceActive(sequence)) {
           return
         }
 
-        this.startAnimationFrame(async () => {
-          if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
-            return
-          }
-
-          this.status().update()
-          await this.hook().preparation()
-          if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
-            return
-          }
-
-          await this.watchPosition()
-          if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
-            return
-          }
-
-          this.styles().updateType(true)
-
-          this.startAnimationFrame(async () => {
-            if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
-              return
-            }
-
-            this.position().updateScroll()
-            this.status().toPreparation()
-
-            this.startAnimationFrame(async () => {
-              if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
-                return
-              }
-
-              if (this.flash().isClose()) {
-                this.status().toFlash()
-              } else {
-                this.status().toOpen()
-              }
-
-              this.startAnimationFrame(() => {
-                if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
-                  return
-                }
-
-                this.hook().opening()
-                this.resetClicks()
-
-                if (!this.props.embedded) {
-                  this.tabIndex().goTo()
-                  this.openEnd.value = true
-                }
-              })
-
-              this.emit().on(this.item.value)
-
-              if (sequence === this.frameSequence && this.isMounted.value && !this.unmounted) {
-                this.clearTimer()
-                this.timer = setInterval(() => this.checkInDom(), INTERVAL_CHECK_DOM)
-              }
-            })
-          })
-        })
+        void this.runOpenSequence(sequence)
       } else {
         this.client().reset()
 
@@ -387,14 +335,7 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
         ) {
           this.toClose()
         } else {
-          this.startAnimationFrame(() => {
-            if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
-              return
-            }
-
-            this.status().toHide()
-            this.resetClicks()
-          })
+          void this.runCloseSequence(sequence)
         }
       }
     }
@@ -416,6 +357,7 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
       && !this.unmounted
     ) {
       this.isMenu.value = this.checkMenuType(element)
+      this.styles().updateType(this.isMenu.value)
 
       this.position().update()
       this.position().updateBody()
@@ -428,6 +370,19 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
     } else {
       this.reset()
     }
+  }
+
+  /**
+   * Checks whether the async transition sequence is still active and mounted.
+   *
+   * Проверяет, активна ли ещё асинхронная последовательность перехода и смонтирован ли компонент.
+   * @param sequence frame sequence token / токен последовательности кадров
+   * @returns true if sequence is active / true, если последовательность активна
+   */
+  protected isSequenceActive(sequence: number): boolean {
+    return sequence === this.frameSequence
+      && this.isMounted.value
+      && !this.unmounted
   }
 
   /**
@@ -456,6 +411,8 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
    */
   protected clearAsync(): void {
     this.frameSequence++
+    this.frameResolve?.(false)
+    this.frameResolve = undefined
     this.clearTimer()
     this.stopTimeout(TIMEOUT_CLOSE_NAME)
     this.stopAnimationFrame()
@@ -474,6 +431,79 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
   }
 
   /**
+   * Executes the frame-delayed closing transition sequence.
+   *
+   * Выполняет последовательность перехода закрытия с задержкой на кадр.
+   * @param sequence frame sequence token / токен последовательности кадров
+   */
+  protected async runCloseSequence(sequence: number): Promise<void> {
+    if (!(await this.waitAnimationFrame(sequence))) {
+      return
+    }
+
+    this.status().toHide()
+    this.resetClicks()
+  }
+
+  /**
+   * Executes the multi-frame opening transition sequence.
+   *
+   * Выполняет многокадровую последовательность перехода открытия.
+   * @param sequence frame sequence token / токен последовательности кадров
+   */
+  protected async runOpenSequence(sequence: number): Promise<void> {
+    if (!(await this.waitAnimationFrame(sequence))) {
+      return
+    }
+
+    this.status().update()
+    await this.hook().preparation()
+    if (!this.isSequenceActive(sequence)) {
+      return
+    }
+
+    await this.watchPosition()
+    if (!(await this.waitAnimationFrame(sequence))) {
+      return
+    }
+
+    this.position().updateScroll()
+    this.originLocked = true
+    this.status().toPreparation()
+
+    if (!(await this.waitAnimationFrame(sequence))) {
+      return
+    }
+
+    if (this.flash().isClose()) {
+      this.status().toFlash()
+    } else {
+      this.status().toOpen()
+    }
+
+    this.emit().on(this.item.value)
+
+    if (!this.isSequenceActive(sequence)) {
+      return
+    }
+
+    this.clearTimer()
+    this.timer = setInterval(() => this.checkInDom(), INTERVAL_CHECK_DOM)
+
+    if (!(await this.waitAnimationFrame(sequence))) {
+      return
+    }
+
+    this.hook().opening()
+    this.resetClicks()
+
+    if (!this.props.embedded) {
+      this.tabIndex().goTo()
+      this.openEnd.value = true
+    }
+  }
+
+  /**
    * Transition to the closing state.
    *
    * Переход в состояние закрытия.
@@ -482,17 +512,17 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
     const sequence = this.frameSequence
 
     this.startTimeout(async () => {
-      if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
+      if (!this.isSequenceActive(sequence)) {
         return
       }
 
       await this.setOpen(false)
-      if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
+      if (!this.isSequenceActive(sequence)) {
         return
       }
 
       await this.hook().closing()
-      if (sequence !== this.frameSequence || !this.isMounted.value || this.unmounted) {
+      if (!this.isSequenceActive(sequence)) {
         return
       }
 
@@ -504,6 +534,23 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
     }, DELAY_CLOSE, TIMEOUT_CLOSE_NAME)
 
     this.status().toClose()
+  }
+
+  /**
+   * Waits for the next animation frame if the current sequence is still active.
+   *
+   * Ожидает следующий кадр анимации, если текущая последовательность ещё активна.
+   * @param sequence frame sequence token / токен последовательности кадров
+   * @returns true if execution can continue / true, если выполнение можно продолжать
+   */
+  protected waitAnimationFrame(sequence: number): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.frameResolve = resolve
+      this.startAnimationFrame(() => {
+        this.frameResolve = undefined
+        resolve(this.isSequenceActive(sequence))
+      })
+    })
   }
 
   /**
@@ -523,17 +570,19 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
           const isMenu = this.checkMenuType(element)
 
           this.isMenu.value = isMenu
+          this.styles().updateType(isMenu)
 
           if (isMenu && this.position().update()) {
             this.styles().update()
-          }
 
-          this.styles().updateType(isMenu)
+            if (!this.originLocked) {
+              this.origin().update()
+              this.styles().update()
+            }
+          }
         }
       },
-      () => sequence === this.frameSequence
-        && this.isMounted.value
-        && !this.unmounted
+      () => this.isSequenceActive(sequence)
         && this.item.value
         && !this.status().isHide()
     )
