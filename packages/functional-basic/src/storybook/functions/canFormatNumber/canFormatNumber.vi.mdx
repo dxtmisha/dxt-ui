@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional-basic/Functions/Kiểu & Kiểm tra/canFormatNumber - Kiểm tra trước khi định dạng số'/>
+
+# `canFormatNumber`
+
+Chấp nhận **số hữu hạn** và kiểm tra chuỗi bằng `isFilled(value.trim(), true)`. Chuỗi có thể chứa văn bản.
+
+**Tham số**
+
+- `value: NumberOrString` — Số hoặc chuỗi cần hiển thị.
+- `formatting?: boolean` — Chỉ `false` mới tắt định dạng.
+
+**Trả về** `boolean`
+
+## Ví dụ
+
+```typescript
+import { canFormatNumber } from '@dxtmisha/functional-basic'
+
+canFormatNumber(0) // true
+canFormatNumber(' 0 ') // true
+canFormatNumber('abc') // true
+canFormatNumber('   ') // false
+canFormatNumber(Infinity) // false
+canFormatNumber(42, false) // false
+```

@@ -4,9 +4,8 @@ import { mergeProps, type Ref } from 'vue'
 import type { ConstrBind } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
+import { MENU_EXPOSE_ITEMS, type MenuExposeInclude, type MenuPropsInclude } from './basicTypes'
 
-import type { ComponentIncludeExposeItem } from '../../types/componentInclude'
-import type { MenuExposeInclude, MenuPropsInclude } from './basicTypes'
 import type { MenuExpose, MenuSlots } from './types'
 import type { MenuProps } from './props'
 
@@ -30,25 +29,7 @@ export class MenuInclude<
     Partial<ConstrBind<MenuProps>>
   > {
   /** List of methods to expose from the sub-component / Список методов для экспорта из субкомпонента */
-  protected override readonly exposeItems: ComponentIncludeExposeItem[] | undefined = [
-    { name: 'getId' },
-    { name: 'getOpen', type: 'boolean' },
-    { name: 'getControl' },
-
-    { name: 'setOpen' },
-    { name: 'toOpen' },
-    { name: 'toClose' },
-    { name: 'toggle' },
-
-    { name: 'isSelected', type: 'boolean' },
-    { name: 'getSelectedList' },
-    { name: 'getSelectedNames' },
-    { name: 'getSelectedValues' },
-
-    { name: 'loading' },
-    { name: 'previous' },
-    { name: 'next' }
-  ]
+  protected override readonly exposeItems = MENU_EXPOSE_ITEMS
 
   /** Sub-component name / Название субкомпонента */
   protected override readonly name = 'menu'

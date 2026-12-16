@@ -62,3 +62,14 @@
 1. **Реактивное форматирование и граничные пробы:** `D1FormattedNumber` мгновенно переключает режимы (`"-1,234.56 kg"`, `unit=kilogram`, `formatting=true`) и предсказуемо обрабатывает пустые/неопределённые пробы (`empty: ""`, `whitespace: "   "`, `undefinedProbe: ""`) без выброса исключений.
 2. **Адаптивность и перенос в узких контейнерах:** В узком ограничителе `.demo-formatted-number-page__narrow` зафиксировано `scrollWidth: 238 === clientWidth: 238` (`overflowsBox: false`), а на всех 4 вьюпортах (`1440`, `768`, `375`, `320`) `scrollWidth === innerWidth` с `offenders: []`.
 3. **SSR, защита от XSS и чистота рантайма:** Серверный рендер возвращает `HTTP 200` (`hasComponent: true`), жизненный цикл `v-if` восстанавливает DOM (`63 -> 55 -> 63`), XSS-строка полностью экранирована (`badImgs: 0`, `hasEscapedPayloadText: true`), консоль и сеть полностью чисты (`consoleErrors: []`, `vueWarnings: []`, `pageErrors: []`, `networkErrors: []`).
+
+## Проверка после переноса canFormatNumber · 2026-12-16 13:52 UTC
+
+Собраны functional-basic → constructor → d1. В Chrome и Firefox подтверждена загрузка `d1/dist/library/D1FormattedNumber.js`, `functional-basic/dist/library.js`, `constructor/dist/formattedNumber.js`. Общий набор обоих форматтеров прошёл 63/63 с импортами из собранного constructor и 63/63 с обычными импортами.
+
+| Сценарий | Результат | Снимок |
+|---|---|---|
+| Chrome и Firefox, ширины 320, 375, 768, 1024, 1440 и 1920 px | 46 элементов span. Горизонтального переполнения страницы нет. | ![Chrome](./screenshots/built-chrome1440.png) |
+| Ноль, отключение и включение форматирования | `$0.00` → `0`, затем `-1234.56` → `-$1,234.56`. | ![Firefox](./screenshots/built-firefox375.png) |
+| Смена локали и единицы, очистка и повторный монтаж | В Chrome получены `-1.234,56 $` и `-1.234,56 kg`. После очистки строка пустая. Число элементов при перемонтировании 46 → 45 → 46. Ошибок и предупреждений консоли в обоих браузерах нет. | — |
+| Mobile Safari, симулятор iPhone | Визуально проверен начальный экран. | ![iOS](./screenshots/built-ios.png) |

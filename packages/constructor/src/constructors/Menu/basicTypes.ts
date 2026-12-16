@@ -1,5 +1,6 @@
 import type { Ref } from 'vue'
 import type { ConstrBind, NumberOrStringOrBoolean } from '@dxtmisha/functional'
+import type { ComponentIncludeExposeItem } from '../../types/componentInclude'
 import type { WindowControlItem } from '../Window'
 
 import type { ListSlotsInclude } from '../List'
@@ -29,6 +30,27 @@ export type MenuComponentInclude = {
   /** Menu component configuration/ Конфигурация компонента меню */
   menu?: object
 }
+
+/** Methods exposed by all menu variants / Методы, предоставляемые всеми вариантами меню */
+export const MENU_EXPOSE_ITEMS: readonly ComponentIncludeExposeItem[] = [
+  { name: 'getId' },
+  { name: 'getOpen', type: 'boolean' },
+  { name: 'getControl' },
+
+  { name: 'setOpen' },
+  { name: 'toOpen' },
+  { name: 'toClose' },
+  { name: 'toggle' },
+
+  { name: 'isSelected', type: 'boolean' },
+  { name: 'getSelectedList' },
+  { name: 'getSelectedNames' },
+  { name: 'getSelectedValues' },
+
+  { name: 'loading' },
+  { name: 'previous' },
+  { name: 'next' }
+]
 
 /** Type for menu expose functionality/ Тип для функциональности экспорта меню */
 export interface MenuExposeInclude extends MenuExpose {

@@ -4,11 +4,9 @@ import {
   GeoIntl,
   GeoRef,
   isFilled,
-  isNull,
-  isNumber,
-  isString,
-  type NumberOrString
+  isNull
 } from '@dxtmisha/functional'
+import { canFormatNumber } from '@dxtmisha/functional-basic'
 
 import type { FormattedNumberProps } from './props'
 import type { FormattedNumberComponents, FormattedNumberEmits, FormattedNumberSlots } from './types'
@@ -43,10 +41,11 @@ export class FormattedNumber extends DesignLogicAbstract<
   get item(): string {
     const value = this.props.value
 
-    if (
-      this.isFormatting()
-      && this.isFormattable(value)
-    ) {
+    if (isNull(value)) {
+      return ''
+    }
+
+    if (canFormatNumber(value, this.props.formatting)) {
       const intl = this.getIntl()
 
       if (isFilled(this.props.currency)) {
@@ -60,38 +59,7 @@ export class FormattedNumber extends DesignLogicAbstract<
       return intl.number(value)
     }
 
-    if (isNull(value)) {
-      return ''
-    }
-
     return value.toString()
-  }
-
-  /**
-   * Checks whether the input value can be formatted as a numeric value.
-   * Preserves valid zero values (`0`, `-0`, `'0'`, `' 0 '`) while excluding empty strings and non-finite numbers.
-   *
-   * Проверяет, можно ли отформатировать входное значение как числовое.
-   * Сохраняет корректные нулевые значения (`0`, `-0`, `'0'`, `' 0 '`), исключая пустые строки и неконечные числа.
-   * @param value input value to check / входное значение для проверки
-   * @returns true if the value is formattable / true, если значение можно отформатировать
-   */
-  protected isFormattable(value?: NumberOrString): value is NumberOrString {
-    if (isString(value)) {
-      return isFilled(value.trim(), true)
-    }
-
-    return isNumber(value)
-  }
-
-  /**
-   * Checks whether value formatting is enabled (defaults to `true` when omitted).
-   *
-   * Проверяет, включено ли форматирование значения (по умолчанию `true`, если не указано).
-   * @returns true if formatting is enabled / true, если форматирование включено
-   */
-  protected isFormatting(): boolean {
-    return this.props.formatting !== false
   }
 
   /**

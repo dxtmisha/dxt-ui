@@ -50,7 +50,7 @@ export abstract class ComponentIncludeAbstract<
   /** Reference to the sub-component element / Ссылка на элемент субкомпонента */
   protected readonly element = shallowRef<ConstrBind<ComponentExpose> | undefined>()
   /** List of methods to expose from the sub-component / Список методов для экспорта из субкомпонента */
-  protected readonly exposeItems: ComponentIncludeExposeItem[] | undefined
+  protected readonly exposeItems: readonly ComponentIncludeExposeItem[] | undefined
 
   /** Determines whether to initialize the element reference during binding / Определяет, нужно ли инициализировать ссылку на элемент при привязке */
   protected readonly hasInitElement: boolean = true

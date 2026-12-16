@@ -1,0 +1,27 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional-basic/Functions/Типы и проверки/canFormatNumber - Проверка перед форматированием числа'/>
+
+# `canFormatNumber`
+
+Принимает **конечные числа** и проверяет строки через `isFilled(value.trim(), true)`. Строка может содержать произвольный текст.
+
+**Параметры**
+
+- `value: NumberOrString` — Число или строка для отображения.
+- `formatting?: boolean` — Только `false` отключает форматирование.
+
+**Возвращает** `boolean`
+
+## Примеры
+
+```typescript
+import { canFormatNumber } from '@dxtmisha/functional-basic'
+
+canFormatNumber(0) // true
+canFormatNumber(' 0 ') // true
+canFormatNumber('abc') // true
+canFormatNumber('   ') // false
+canFormatNumber(Infinity) // false
+canFormatNumber(42, false) // false
+```
