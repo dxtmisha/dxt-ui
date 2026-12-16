@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { DescriptionSlots } from '../../types/descriptionTypes'
 import type { FieldValueEmits } from '../../types/fieldTypes'
@@ -26,7 +26,7 @@ export type DropzoneEmits = FieldValueEmits<FileList | undefined> & ModelEmitsFi
  *
  * Тип, описывающий доступные свойства.
  */
-export interface DropzoneExpose {
+export interface DropzoneExpose extends ConstrExpose<HTMLLabelElement, object> {
   /** Open file picker dialog / Открыть диалог выбора файлов */
   open: () => void
   /** Clear selected files / Очистить выбранные файлы */

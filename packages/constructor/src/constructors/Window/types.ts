@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ButtonComponentInclude } from '../Button'
 import type { ImageComponentInclude, ImageEmitsInclude } from '../Image'
@@ -36,7 +36,7 @@ export type WindowEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface WindowExpose {
+export interface WindowExpose extends ConstrExpose<HTMLDivElement, object> {
   /** Unique identifier of the window/ Уникальный идентификатор окна */
   getId(): string | undefined
 

@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { DraggableWrapperControl, DraggableWrapperEventParameters } from './basicTypes'
 
 /** Interface for describing which components need to be connected for work / Интерфейс для описания, какие компоненты надо подключить для работы */
@@ -14,7 +14,7 @@ export type DraggableWrapperEmits = {
 }
 
 /** Type describing available properties / Тип, описывающий доступные свойства */
-export interface DraggableWrapperExpose {
+export interface DraggableWrapperExpose extends ConstrExpose<HTMLDivElement, object> {
   /**
    * Helper method to calculate the reordered array after a drop.
    *

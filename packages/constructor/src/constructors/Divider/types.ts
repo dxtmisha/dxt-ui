@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 /**
  * Interface for describing which components need to be connected for work.
@@ -19,7 +19,7 @@ export type DividerEmits = {}
  *
  * Тип, описывающий доступные свойства.
  */
-export interface DividerExpose {
+export interface DividerExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

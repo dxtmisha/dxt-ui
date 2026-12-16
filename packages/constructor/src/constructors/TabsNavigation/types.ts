@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass, ConstrItem, ListSelectedList } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrItem, ListSelectedList, ConstrExpose } from '@dxtmisha/functional'
 
 import type { HorizontalScrollComponentInclude } from '../HorizontalScroll'
 import type { TabItemComponentInclude } from '../TabItem'
@@ -31,7 +31,7 @@ export type TabsNavigationEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface TabsNavigationExpose {
+export interface TabsNavigationExpose extends ConstrExpose<HTMLDivElement, object> {
   /** Map of item values to their unique DOM identifiers / Карта значений элементов и их уникальных DOM-идентификаторов */
   ids(): TabsNavigationIdsList
 }

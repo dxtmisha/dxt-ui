@@ -25,7 +25,7 @@ type CarouselPaginationPropsToken = {
  */
 export type CarouselPaginationPropsBasic<
   CarouselPaginationItem extends CarouselPaginationItemPropsBasic = CarouselPaginationItemPropsBasic
-> = ModelPropsSelected<number | string>
+> = ModelPropsSelected<number | string, number>
   & TextPaginationPropsInclude
   & TextSlidePropsInclude
   & ControlProps

@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ModelEmitsOpen } from '../../types/modelTypes'
 import type { MotionTransformControlItem, MotionTransformEmitOptions } from './basicTypes'
@@ -32,7 +32,7 @@ export type MotionTransformEmits = ModelEmitsOpen & {
  *
  * Тип, описывающий доступные свойства.
  */
-export interface MotionTransformExpose {
+export interface MotionTransformExpose extends ConstrExpose<HTMLDivElement, object> {
   /**
    * Returns computed state indicating if component is shown or being prepared for display /
    * Возвращает вычисляемое состояние, указывающее отображается ли компонент или готовится к отображению

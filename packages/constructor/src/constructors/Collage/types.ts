@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass, ListSelectedList } from '@dxtmisha/functional'
+import type { ConstrClass, ListSelectedList, ConstrExpose } from '@dxtmisha/functional'
 import type { EventClickEmits, EventClickExpose } from '../../types/eventClickTypes'
 
 import type { ModelEmitsSelected } from '../../types/modelTypes'
@@ -25,7 +25,7 @@ export type CollageEmits = EventClickEmits & ModelEmitsSelected<ListSelectedList
  *
  * Тип, описывающий доступные свойства.
  */
-export interface CollageExpose extends EventClickExpose {
+export interface CollageExpose extends EventClickExpose, ConstrExpose<HTMLElement, object> {
   /** Recalculates and updates the layout / Пересчитывает и обновляет макет */
   update(): void
 }

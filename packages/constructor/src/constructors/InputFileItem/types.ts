@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { ButtonComponentInclude } from '../Button'
 import type { CropAreaCoordinator } from '../CropArea'
 import type { DialogComponentInclude } from '../Dialog'
@@ -42,7 +42,7 @@ export type InputFileItemEmits = {
  *
  * Тип, описывающий доступные свойства.
  */
-export interface InputFileItemExpose {
+export interface InputFileItemExpose extends ConstrExpose<HTMLDivElement, object> {
   /** File instance / Экземпляр файла */
   getFile: () => File | undefined
   /** Current status / Текущий статус */

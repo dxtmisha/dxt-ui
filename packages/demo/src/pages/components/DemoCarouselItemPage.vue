@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
-import type { CarouselItemExpose, EventClickValue } from '@dxtmisha/constructor/CarouselItem'
+import type { EventClickValue } from '@dxtmisha/constructor'
+import type { CarouselItemExpose } from '@dxtmisha/constructor/CarouselItem'
 import type { ImageEventData } from '@dxtmisha/constructor/Image'
 import type { CarouselItemProps } from '@dxtmisha/d1/D1CarouselItem'
 import { useDemoEvent } from '../../composables/useDemoEvent'

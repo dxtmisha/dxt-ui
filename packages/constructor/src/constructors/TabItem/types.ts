@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { IconComponentInclude } from '../Icon'
 import type { BadgeComponentInclude } from '../Badge'
 import type { ProgressComponentInclude } from '../Progress'
@@ -30,7 +30,7 @@ export type TabItemEmits = EventClickEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface TabItemExpose extends EventClickExpose {
+export interface TabItemExpose extends EventClickExpose, ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

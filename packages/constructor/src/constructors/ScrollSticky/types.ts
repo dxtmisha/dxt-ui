@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ScrollStickyBindItem } from './basicTypes'
 
@@ -22,7 +22,7 @@ export type ScrollStickyEmits = {}
  *
  * Тип, описывающий доступные свойства.
  */
-export interface ScrollStickyExpose {
+export interface ScrollStickyExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

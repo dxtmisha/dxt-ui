@@ -6,7 +6,7 @@ import type { SkeletonPropsInclude } from '../Skeleton'
 
 import type { ModelProps } from '../../types/modelTypes'
 
-import type { SliderMarkItem, SliderValueProp } from './basicTypes'
+import type { SliderMarkItem, SliderValueProp, SliderValueType } from './basicTypes'
 
 /** Slider design token properties interface / Интерфейс токенов дизайна свойств слайдера */
 type SliderPropsToken = {
@@ -22,7 +22,7 @@ type SliderPropsToken = {
  *
  * Базовый интерфейс свойств для компонента Slider.
  */
-export type SliderPropsBasic = ModelProps<number | string | [number | string, number | string]>
+export type SliderPropsBasic = ModelProps<SliderValueProp, SliderValueType>
   & FieldStepProps
   & EnabledProps
   & SkeletonPropsInclude

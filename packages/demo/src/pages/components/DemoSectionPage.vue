@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import type { HeaderProps } from '@dxtmisha/d1'
+import type { HeaderProps } from '@dxtmisha/d1/D1Header'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'

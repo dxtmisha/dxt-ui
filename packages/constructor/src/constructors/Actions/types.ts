@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ButtonComponentInclude } from '../Button'
 import type { EventClickEmits } from '../../types/eventClickTypes'
@@ -22,7 +22,7 @@ export type ActionsEmits = EventClickEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface ActionsExpose {
+export interface ActionsExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { DescriptionSlots } from '../../types/descriptionTypes'
 import type { HeaderComponentInclude, HeaderSlotsInclude } from '../Header'
@@ -20,7 +20,7 @@ export type BlockEmits = {}
  * Type describing available properties /
  * Тип, описывающий доступные свойства
  */
-export interface BlockExpose {
+export interface BlockExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

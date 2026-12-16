@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { CollageBarComponentInclude, CollageBarSlotsInclude } from '../CollageBar'
 import type { ImageComponentInclude, ImageEventData } from '../Image'
@@ -30,7 +30,7 @@ export type CollageItemEmits = EventClickEmits & {
  *
  * Тип, описывающий доступные свойства.
  */
-export interface CollageItemExpose extends EventClickExpose {
+export interface CollageItemExpose extends EventClickExpose, ConstrExpose<HTMLElement, object> {
   /** Gets computed height factor / Получает вычисленный коэффициент высоты */
   getHeight?(): number | undefined
 

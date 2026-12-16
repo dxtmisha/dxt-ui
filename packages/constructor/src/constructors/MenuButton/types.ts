@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ButtonComponentInclude } from '../Button'
 import type {
@@ -30,7 +30,7 @@ export type MenuButtonEmits = FieldBasicEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface MenuButtonExpose extends FieldBasicExpose, MenuExposeInclude {
+export interface MenuButtonExpose extends FieldBasicExpose, MenuExposeInclude, ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { SnackbarItemComponentInclude } from '../SnackbarItem'
 
@@ -28,7 +28,7 @@ export type SnackbarEmits = {
  *
  * Тип, описывающий доступные свойства.
  */
-export interface SnackbarExpose {
+export interface SnackbarExpose extends ConstrExpose<HTMLDivElement, object> {
   /** Reactive state indicating if there are notifications / Реактивное состояние, указывающее на наличие уведомлений */
   isItem(): boolean
   /** Adds a new notification / Добавляет новое уведомление */

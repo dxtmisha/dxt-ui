@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import type { EventClickValue, ListSelectedList } from '@dxtmisha/constructor'
+import type { ListSelectedList } from '@dxtmisha/functional'
+import type { EventClickValue } from '@dxtmisha/constructor'
 import type { MenuExpose } from '@dxtmisha/constructor/Menu'
 import type { WindowEmitOptions } from '@dxtmisha/constructor/Window'
 import type { ListItemProps } from '@dxtmisha/d1/D1ListItem'

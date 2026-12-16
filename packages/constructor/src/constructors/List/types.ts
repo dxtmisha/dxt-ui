@@ -1,4 +1,4 @@
-import type { ConstrClass, ListDataItem, ListList, ListNames } from '@dxtmisha/functional'
+import type { ConstrClass, ListDataItem, ListList, ListNames, ConstrExpose } from '@dxtmisha/functional'
 import type { EventClickEmits } from '../../types/eventClickTypes'
 
 import type { ListItemComponentInclude } from '../ListItem'
@@ -34,7 +34,7 @@ export type ListEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface ListExpose {
+export interface ListExpose extends ConstrExpose<HTMLDivElement, object> {
   /** Whether at least one item is selected / Выбран ли хотя бы один элемент */
   isSelected(): boolean
   /** List of selected elements / Список выбранных элементов */

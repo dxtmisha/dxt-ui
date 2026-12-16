@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { TableHeaderItemComponentInclude, TableHeaderItemEmits } from '../TableHeaderItem'
 import type { TableItemComponentInclude } from '../TableItem'
@@ -24,7 +24,7 @@ export type TableRecordEmits = TableHeaderItemEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface TableRecordExpose {
+export interface TableRecordExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

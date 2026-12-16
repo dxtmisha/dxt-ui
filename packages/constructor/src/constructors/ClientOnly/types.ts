@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 /**
  * Interface for describing which components need to be connected for work /
@@ -17,7 +17,7 @@ export type ClientOnlyEmits = {}
  * Type describing available properties /
  * Тип, описывающий доступные свойства
  */
-export interface ClientOnlyExpose {
+export interface ClientOnlyExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

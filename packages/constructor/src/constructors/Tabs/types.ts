@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { TabsNavigationComponentInclude, TabsNavigationEmits } from '../TabsNavigation'
 import type { MotionAxisComponentInclude, MotionAxisEmitsInclude, MotionAxisSlots } from '../MotionAxis'
 
@@ -27,7 +27,7 @@ export type TabsEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface TabsExpose extends EventClickExpose {
+export interface TabsExpose extends EventClickExpose, ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { EventClickEmits } from '../../types/eventClickTypes'
 import type { ModelEmits } from '../../types/modelTypes'
@@ -26,7 +26,7 @@ export type ClockPeriodEmits = ModelEmits<ClockPeriodType> & EventClickEmits
  *
  * Тип, описывающий доступные свойства и методы экспорта.
  */
-export interface ClockPeriodExpose {
+export interface ClockPeriodExpose extends ConstrExpose<HTMLDivElement, object> {
   /** Get current selected period value / Получить текущее выбранное значение периода */
   get(): ClockPeriodType | undefined
   /** Set new period value / Установить новое значение периода */

@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type {
   CarouselPaginationItemComponentInclude,
@@ -37,7 +37,7 @@ export type CarouselPaginationEmits = CarouselPaginationItemEmitsInclude
  *
  * Тип, описывающий доступные свойства.
  */
-export interface CarouselPaginationExpose {
+export interface CarouselPaginationExpose extends ConstrExpose<HTMLDivElement, object> {
   /** Current active slide / Текущий активный слайд */
   getSelected(): number
   /** Total item count / Общее количество элементов */

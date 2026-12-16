@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { EventClickExpose } from '../../types/eventClickTypes'
 import type {
@@ -26,7 +26,7 @@ export type CarouselPaginationItemEmits = CarouselPaginationItemEmitsInclude
  *
  * Тип, описывающий доступные свойства.
  */
-export interface CarouselPaginationItemExpose extends EventClickExpose {
+export interface CarouselPaginationItemExpose extends EventClickExpose, ConstrExpose<HTMLButtonElement, object> {
   /** Checks whether the item is currently selected / Проверяет, выбран ли текущий элемент */
   isSelected(): boolean
 }

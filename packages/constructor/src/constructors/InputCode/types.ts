@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ModelEmits } from '../../types/modelTypes'
 
@@ -33,7 +33,7 @@ export type InputCodeEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface InputCodeExpose {
+export interface InputCodeExpose extends ConstrExpose<HTMLDivElement, object> {
   /**
    * Returns the current value.
    *

@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { DescriptionSlots } from '../../types/descriptionTypes'
 
@@ -23,7 +23,7 @@ export type TextDescriptionEmits = {
  *
  * Тип, описывающий доступные свойства.
  */
-export interface TextDescriptionExpose {
+export interface TextDescriptionExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

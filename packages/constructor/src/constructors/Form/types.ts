@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ModelEmits } from '../../types/modelTypes'
 import type { FormElementsData, FormElementsValues } from './basicTypes'
@@ -57,7 +57,7 @@ export type FormEmits = ModelEmits<FormElementsValues> & {
  *
  * Тип, описывающий доступные свойства.
  */
-export interface FormExpose {
+export interface FormExpose extends ConstrExpose<HTMLFormElement, object> {
   /** Checks whether the form satisfies validation constraints / Проверяет, удовлетворяет ли форма ограничениям валидации */
   checkValidity(): boolean
 

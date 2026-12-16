@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { EventClickEmits } from '../../types/eventClickTypes'
 
@@ -36,7 +36,7 @@ export type AccordionEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface AccordionExpose extends MotionTransformExposeInclude {
+export interface AccordionExpose extends MotionTransformExposeInclude, ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

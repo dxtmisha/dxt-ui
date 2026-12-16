@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 /**
  * Interface for describing which components need to be connected for work.
@@ -23,7 +23,7 @@ export type InputFileEmits = {
  *
  * Тип, описывающий доступные свойства.
  */
-export interface InputFileExpose {
+export interface InputFileExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

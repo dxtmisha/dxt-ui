@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import type { SurfaceProps } from '@dxtmisha/d1'
+import type { SurfaceProps } from '@dxtmisha/d1/D1Surface'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'

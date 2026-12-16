@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ButtonComponentInclude } from '../Button'
 import type { MenuCountryComponentInclude, MenuCountryEmits } from '../MenuCountry'
@@ -24,7 +24,7 @@ export type InputPhoneDialCodeEmits = MenuCountryEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface InputPhoneDialCodeExpose {
+export interface InputPhoneDialCodeExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

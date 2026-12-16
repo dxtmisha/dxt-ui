@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { IconComponentInclude } from '../Icon'
 import type { EventClickEmits, EventClickExpose } from '../../types/eventClickTypes'
@@ -23,7 +23,7 @@ export type BreadcrumbItemEmits = EventClickEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface BreadcrumbItemExpose extends EventClickExpose {
+export interface BreadcrumbItemExpose extends EventClickExpose, ConstrExpose<HTMLAnchorElement, object> {
 }
 
 /**

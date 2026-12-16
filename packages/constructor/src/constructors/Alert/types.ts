@@ -1,4 +1,4 @@
-import { type ConstrClass } from '@dxtmisha/functional'
+import { type ConstrClass, type ConstrExpose } from '@dxtmisha/functional'
 
 import type { IconComponentInclude } from '../Icon'
 import type { ButtonComponentInclude } from '../Button'
@@ -36,7 +36,7 @@ export type AlertEmits = AlertLinkEmitsInclude
  *
  * Тип, описывающий доступные свойства.
  */
-export interface AlertExpose {
+export interface AlertExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

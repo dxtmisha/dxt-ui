@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { CaptionSlots } from '../../types/captionTypes'
 
@@ -24,7 +24,7 @@ export type TableEmits = TableRecordEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export type TableExpose = {}
+export type TableExpose = ConstrExpose<HTMLElement, object>
 
 /**
  * Type describing available slots.

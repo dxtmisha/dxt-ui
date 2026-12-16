@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { EventClickEmits, EventClickExpose } from '../../types/eventClickTypes'
 import type { LabelSlots } from '../../types/labelTypes'
@@ -23,7 +23,7 @@ export type AlertLinkEmits = EventClickEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface AlertLinkExpose extends EventClickExpose {
+export interface AlertLinkExpose extends EventClickExpose, ConstrExpose<HTMLAnchorElement, object> {
 }
 
 /**

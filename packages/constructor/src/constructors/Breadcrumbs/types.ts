@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { BreadcrumbItemComponentInclude, BreadcrumbItemEmitsInclude } from '../BreadcrumbItem'
 
@@ -18,7 +18,7 @@ export type BreadcrumbsEmits = BreadcrumbItemEmitsInclude
  * Type describing available properties /
  * Тип, описывающий доступные свойства
  */
-export interface BreadcrumbsExpose {
+export interface BreadcrumbsExpose extends ConstrExpose<HTMLElement, object> {
 }
 
 /**

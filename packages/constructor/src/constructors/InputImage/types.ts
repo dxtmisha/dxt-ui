@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ActionsComponentInclude } from '../Actions'
 import type { DropzoneComponentInclude } from '../Dropzone'
@@ -32,7 +32,7 @@ export type InputImageEmits = FieldBasicEmits<FieldFileValue>
  *
  * Тип, описывающий доступные свойства для экспорта.
  */
-export interface InputImageExpose extends FieldBasicExpose<FieldFileValue> {
+export interface InputImageExpose extends FieldBasicExpose<FieldFileValue>, ConstrExpose<HTMLDivElement, object> {
   /** Opens the file selection dialog / Открывает диалог выбора файла */
   open: () => void
   /** Clears the image and crop / Очищает изображение и кадрирование */

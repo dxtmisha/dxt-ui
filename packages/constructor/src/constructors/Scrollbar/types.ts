@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { ScrollbarEdgeType } from './basicTypes'
 
 /**
@@ -36,7 +36,7 @@ export type ScrollbarEmits = {
  *
  * Тип, описывающий доступные свойства.
  */
-export interface ScrollbarExpose {
+export interface ScrollbarExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

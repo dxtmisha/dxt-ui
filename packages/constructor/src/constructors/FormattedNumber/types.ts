@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 /**
  * Interface for describing which components need to be connected for work.
@@ -19,7 +19,7 @@ export type FormattedNumberEmits = {}
  *
  * Тип, описывающий доступные свойства.
  */
-export interface FormattedNumberExpose {
+export interface FormattedNumberExpose extends ConstrExpose<HTMLSpanElement, object> {
 }
 
 /**

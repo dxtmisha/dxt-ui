@@ -44,7 +44,7 @@ export type PaginationPropsBasic<
   & TextPreviousPropsInclude
   & TextRowsPerPagePropsInclude
   & AreaPropsInclude
-  & ModelProps<number | string>
+  & ModelProps<number | string, number>
   & {
     /** Current page / Текущая страница */
     'value'?: number | string
@@ -106,9 +106,9 @@ export type PaginationPropsBasic<
     /** Model rows prop / Свойство количества строк модели */
     'modelRows'?: number | string
     /** Update rows handler / Обработчик обновления строк */
-    'onUpdate:rows'?: (value: number | string) => void
+    'onUpdate:rows'?: (value: number) => void
     /** Update model rows handler / Обработчик обновления количества строк модели */
-    'onUpdate:modelRows'?: (value: number | string) => void
+    'onUpdate:modelRows'?: (value: number) => void
   }
 
 /**

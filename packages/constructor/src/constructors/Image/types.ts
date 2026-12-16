@@ -1,4 +1,4 @@
-import { type ConstrClass } from '@dxtmisha/functional'
+import { type ConstrClass, type ConstrExpose } from '@dxtmisha/functional'
 
 import type { ImageEventData, ImageEventItem, ImageTypeItem } from './basicTypes'
 
@@ -24,12 +24,12 @@ export type ImageEmits = {
  *
  * Тип, описывающий доступные свойства.
  */
-export type ImageExpose = {
+export type ImageExpose = ConstrExpose<HTMLDivElement, {
   /** Current image type / Текущий тип изображения */
   getType: () => ImageTypeItem
   /** Data for the current source, including the loaded responsive candidate / Данные текущего источника, включая загруженный адаптивный вариант */
   getData: () => ImageEventItem
-}
+}>
 
 /**
  * Type describing available slots.

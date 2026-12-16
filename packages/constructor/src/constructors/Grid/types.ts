@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 /**
  * Interface for describing which components need to be connected for work.
@@ -22,7 +22,7 @@ export type GridEmits = {
  *
  * Тип, описывающий доступные свойства.
  */
-export interface GridExpose {
+export interface GridExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

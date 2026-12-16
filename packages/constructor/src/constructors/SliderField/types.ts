@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { FieldLabelComponentInclude, FieldLabelSlotsInclude } from '../FieldLabel'
 import type { FieldMessageComponentInclude } from '../FieldMessage'
@@ -30,7 +30,7 @@ export type SliderFieldEmits = FieldBasicEmits<SliderValueType>
  *
  * Тип, описывающий доступные свойства.
  */
-export interface SliderFieldExpose extends FieldBasicExpose<SliderValueType> {
+export interface SliderFieldExpose extends FieldBasicExpose<SliderValueType>, ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

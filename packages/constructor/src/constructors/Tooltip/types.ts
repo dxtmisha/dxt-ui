@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { LabelSlots } from '../../types/labelTypes'
 import type { DescriptionSlots } from '../../types/descriptionTypes'
@@ -29,7 +29,7 @@ export type TooltipEmits = {
  *
  * Тип, описывающий доступные свойства.
  */
-export interface TooltipExpose {
+export interface TooltipExpose extends ConstrExpose<HTMLDivElement, object> {
   /** Toggles the tooltip open state/ Переключает состояние открытости тултипа */
   toggle(open: boolean, flash?: boolean): Promise<void>
 }

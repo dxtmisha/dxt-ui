@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { BlockSlots } from '../Block'
 
 /**
@@ -25,7 +25,7 @@ export type PageAreaEmits = {}
  *
  * Тип, описывающий доступные свойства.
  */
-export interface PageAreaExpose {}
+export interface PageAreaExpose extends ConstrExpose<HTMLDivElement, object> {}
 
 /**
  * Type describing available slots.

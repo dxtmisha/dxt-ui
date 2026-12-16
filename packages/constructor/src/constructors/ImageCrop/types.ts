@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { CropAreaComponentInclude, CropAreaCoordinator, CropAreaEmitsInclude } from '../CropArea'
 import type { ImageComponentInclude, ImageEmitsInclude } from '../Image'
@@ -30,7 +30,7 @@ export type ImageCropEmits = CropAreaEmitsInclude
  *
  * Тип, описывающий доступные свойства.
  */
-export interface ImageCropExpose {
+export interface ImageCropExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

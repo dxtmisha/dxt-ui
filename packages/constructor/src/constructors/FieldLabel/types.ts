@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { LabelAlternativeSlots } from '../../types/labelTypes'
 import { type FieldCounterComponentInclude } from '../FieldCounter'
 import { type ProgressComponentInclude } from '../Progress'
@@ -24,7 +24,7 @@ export type FieldLabelEmits = {}
  *
  * Тип, описывающий доступные свойства.
  */
-export interface FieldLabelExpose {
+export interface FieldLabelExpose extends ConstrExpose<HTMLLabelElement, object> {
 }
 
 /**

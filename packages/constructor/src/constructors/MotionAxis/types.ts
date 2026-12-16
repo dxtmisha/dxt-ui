@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ModelEmitsSelected } from '../../types/modelTypes'
 import type { MotionAxisEmitOptions, MotionAxisSelectedValue } from './basicTypes'
@@ -31,7 +31,7 @@ export type MotionAxisEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface MotionAxisExpose {
+export interface MotionAxisExpose extends ConstrExpose<HTMLDivElement, object> {
   /** Goes back to the previous element / Возвращается к предыдущему элементу */
   back(): void
 

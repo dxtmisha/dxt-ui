@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ModelEmits } from '../../types/modelTypes'
 import type { CropAreaCoordinator, CropAreaEmitsInclude } from './basicTypes'
@@ -24,7 +24,7 @@ export type CropAreaEmits = ModelEmits<CropAreaCoordinator>
  *
  * Тип, описывающий доступные свойства.
  */
-export interface CropAreaExpose {
+export interface CropAreaExpose extends ConstrExpose<HTMLDivElement, object> {
   /** Get current coordinator array [top, right, bottom, left] / Получить текущий массив координат [сверху, справа, снизу, слева] */
   get: () => CropAreaCoordinator
   /** Sets coordinator values / Устанавливает значения координат */

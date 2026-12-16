@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { RippleComponentInclude } from '../Ripple'
 
@@ -40,7 +40,7 @@ export type SliderEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface SliderExpose {
+export interface SliderExpose extends ConstrExpose<HTMLDivElement, object> {
   /** Gets current slider value / Возвращает текущее значение слайдера */
   getValue: () => SliderValueType | undefined
   /** Sets slider value programmatically / Устанавливает значение слайдера программно */

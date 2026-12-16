@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { LabelSlots } from '../../types/labelTypes'
 import type { EventClickEmits, EventClickExpose } from '../../types/eventClickTypes'
 
@@ -24,7 +24,7 @@ export type AvatarEmits = ImageEmitsInclude & EventClickEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface AvatarExpose extends EventClickExpose {
+export interface AvatarExpose extends EventClickExpose, ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

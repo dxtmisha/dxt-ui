@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { SortColumnItem, SortDir } from '@dxtmisha/functional'
-import type { TableFlexItemProps } from '@dxtmisha/d1'
+import type { TableFlexItemProps } from '@dxtmisha/d1/D1TableFlexItem'
 
 import { useDemoEvent } from '../../composables/useDemoEvent'
 

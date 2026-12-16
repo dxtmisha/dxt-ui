@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { IconComponentInclude } from '../Icon'
 import type { BadgeComponentInclude } from '../Badge'
@@ -39,7 +39,7 @@ export type ListItemEmits = EventClickEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface ListItemExpose extends EventClickExpose {
+export interface ListItemExpose extends EventClickExpose, ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

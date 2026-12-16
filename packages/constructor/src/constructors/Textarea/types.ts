@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { FieldComponentInclude, FieldSlotsInclude } from '../Field'
 import type { TextareaAutosizeComponentInclude } from '../TextareaAutosize'
@@ -26,7 +26,7 @@ export type TextareaEmits = FieldBasicEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface TextareaExpose extends FieldBasicExpose {
+export interface TextareaExpose extends FieldBasicExpose, ConstrExpose<HTMLElement, object> {
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { MenuComponentInclude, MenuExposeInclude, MenuSlotInclude } from '../Menu'
 import type { FieldComponentInclude, FieldSlotsInclude } from '../Field'
 import type { SelectValueComponentInclude } from '../SelectValue'
@@ -27,7 +27,7 @@ export type SelectEmits = FieldBasicEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface SelectExpose extends FieldBasicExpose, MenuExposeInclude {
+export interface SelectExpose extends FieldBasicExpose, MenuExposeInclude, ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

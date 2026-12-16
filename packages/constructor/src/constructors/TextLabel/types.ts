@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { LabelSlots } from '../../types/labelTypes'
 
@@ -23,7 +23,7 @@ export type TextLabelEmits = {
  *
  * Тип, описывающий доступные свойства.
  */
-export interface TextLabelExpose {
+export interface TextLabelExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

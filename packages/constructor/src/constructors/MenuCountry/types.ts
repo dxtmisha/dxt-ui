@@ -1,4 +1,4 @@
-import type { ConstrClass, NumberOrStringOrBoolean } from '@dxtmisha/functional'
+import type { ConstrClass, NumberOrStringOrBoolean, ConstrExpose } from '@dxtmisha/functional'
 
 import type { EventClickEmits } from '../../types/eventClickTypes'
 import type {
@@ -35,7 +35,7 @@ export type MenuCountryEmits = ModelEmitsSelected
  *
  * Тип, описывающий доступные свойства.
  */
-export interface MenuCountryExpose extends MenuExposeInclude {
+export interface MenuCountryExpose extends MenuExposeInclude, ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ButtonComponentInclude } from '../Button'
 import type { EventClickEmits } from '../../types/eventClickTypes'
@@ -20,7 +20,7 @@ export type ButtonGroupEmits = EventClickEmits
  * Type describing available properties /
  * Тип, описывающий доступные свойства
  */
-export interface ButtonGroupExpose {
+export interface ButtonGroupExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

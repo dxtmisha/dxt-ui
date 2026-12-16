@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { FieldValidationItem } from '../../types/fieldTypes'
 
 /**
@@ -49,7 +49,7 @@ export type MaskEmits = {
  *
  * Тип, описывающий доступные свойства.
  */
-export interface MaskExpose {
+export interface MaskExpose extends ConstrExpose<HTMLInputElement, object> {
   /** Returns the raw, unformatted value/ Возвращает неотформатированное («базовое») значение */
   getValueBasic(): string
   /** Returns the current formatted value/ Возвращает текущее отформатированное значение */

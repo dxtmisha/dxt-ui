@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { TooltipComponentInclude, TooltipSlotsInclude } from '../Tooltip'
 import type { LabelSlots } from '../../types/labelTypes'
 import type { IconComponentInclude } from '../Icon'
@@ -23,7 +23,7 @@ export type AnchorEmits = {}
  *
  * Тип, описывающий доступные свойства.
  */
-export interface AnchorExpose {
+export interface AnchorExpose extends ConstrExpose<HTMLAnchorElement, object> {
   /** Navigates to the specified target/ Переходит к указанной цели */
   go(): void
 }

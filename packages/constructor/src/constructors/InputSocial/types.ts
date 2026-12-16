@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { MaskComponentInclude } from '../Mask'
 import type { FieldComponentInclude, FieldSlotsInclude } from '../Field'
 
@@ -13,7 +13,7 @@ export type InputSocialComponents
 export type InputSocialEmits = FieldBasicEmits
 
 /** Exposed properties and methods / Экспонируемые свойства и методы */
-export interface InputSocialExpose extends FieldBasicExpose {
+export interface InputSocialExpose extends FieldBasicExpose, ConstrExpose<HTMLElement, object> {
 }
 
 /** Available slots for InputSocial / Доступные слоты для InputSocial */

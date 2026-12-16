@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { ChipComponentInclude } from '../Chip'
 
 import type { EventClickEmits } from '../../types/eventClickTypes'
@@ -22,7 +22,7 @@ export type SelectValueEmits = EventClickEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface SelectValueExpose {
+export interface SelectValueExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

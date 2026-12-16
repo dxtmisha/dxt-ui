@@ -1,4 +1,4 @@
-import type { ConstrClass, ImageCoordinator } from '@dxtmisha/functional'
+import type { ConstrClass, ImageCoordinator, ConstrExpose } from '@dxtmisha/functional'
 
 /**
  * Interface for describing which components need to be connected for work.
@@ -19,7 +19,7 @@ export type RippleEmits = {}
  *
  * Тип, описывающий доступные свойства и методы для defineExpose.
  */
-export interface RippleExpose {
+export interface RippleExpose extends ConstrExpose<HTMLSpanElement, object> {
   /** Adding a ripple element at coordinates or at the center / Добавление элемента волны по координатам или по центру */
   add(coordinator?: Readonly<ImageCoordinator>): void
   /** Adding a ripple element at the center / Добавление элемента волны по центру */

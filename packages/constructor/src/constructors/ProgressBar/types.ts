@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 /**
  * Interface for describing which components need to be connected for work.
@@ -21,7 +21,7 @@ export type ProgressBarEmits = {
  *
  * Тип, описывающий доступные свойства.
  */
-export interface ProgressBarExpose {
+export interface ProgressBarExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { CarouselItemSlotDefault } from './basicTypes'
 import type { EventClickEmits, EventClickExpose } from '../../types/eventClickTypes'
@@ -24,7 +24,7 @@ export type CarouselItemEmits = ImageEmitsInclude & EventClickEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface CarouselItemExpose extends EventClickExpose {
+export interface CarouselItemExpose extends EventClickExpose, ConstrExpose<HTMLDivElement, object> {
   /** Checks if the slide is currently selected / Проверяет, выбран ли текущий слайд */
   isSelected(): boolean
   /** Returns the current slide / Возвращает текущий слайд */

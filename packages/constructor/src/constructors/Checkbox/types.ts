@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ImageComponentInclude } from '../Image'
 import type { FieldMessageComponentInclude } from '../FieldMessage'
@@ -33,7 +33,7 @@ export type CheckboxEmits = FieldBasicEmits<boolean>
  *
  * Тип, описывающий доступные свойства.
  */
-export interface CheckboxExpose extends FieldBasicExpose<boolean> {
+export interface CheckboxExpose extends FieldBasicExpose<boolean>, ConstrExpose<HTMLLabelElement, object> {
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { LabelAlternativeSlots } from '../../types/labelTypes'
 
@@ -33,7 +33,7 @@ export type InputFileDropzoneEmits = {
  *
  * Тип, описывающий доступные свойства для экспорта.
  */
-export interface InputFileDropzoneExpose {
+export interface InputFileDropzoneExpose extends ConstrExpose<HTMLDivElement, object> {
   /** Open file picker dialog / Открыть диалог выбора файла */
   open: () => void
 }

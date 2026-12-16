@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { CellComponentInclude, CellSlotsInclude } from '../Cell'
 
@@ -22,7 +22,7 @@ export type SurfaceEmits = {}
  *
  * Тип, описывающий доступные свойства.
  */
-export interface SurfaceExpose {
+export interface SurfaceExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

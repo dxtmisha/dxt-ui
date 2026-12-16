@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { InputCodeItemPropsBasic } from './props'
 
 /**
@@ -29,7 +29,7 @@ export type InputCodeItemEmits = {
  *
  * Тип, описывающий доступные свойства.
  */
-export interface InputCodeItemExpose {
+export interface InputCodeItemExpose extends ConstrExpose<HTMLDivElement, object> {
   /** Item index / Индекс элемента */
   index: InputCodeItemPropsBasic['index']
   /** Current cell value / Текущее значение ячейки */

@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { HorizontalScrollControlItem } from './basicTypes'
 
 /**
@@ -23,7 +23,7 @@ export type HorizontalScrollEmits = {
  *
  * Тип, описывающий доступные свойства.
  */
-export interface HorizontalScrollExpose {
+export interface HorizontalScrollExpose extends ConstrExpose<HTMLDivElement, object> {
   /** Returns the main HTML element / Возвращает главный HTML-элемент */
   getElement(): HTMLDivElement | undefined
   /** Scrolls the area to the currently selected element / Прокручивает область до текущего выбранного элемента */

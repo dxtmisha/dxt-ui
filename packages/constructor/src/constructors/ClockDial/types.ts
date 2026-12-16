@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ModelEmits } from '../../types/modelTypes'
 import type {
@@ -35,7 +35,7 @@ export type ClockDialEmits = ModelEmits<number> & {
  *
  * Тип, описывающий доступные свойства и методы экспорта.
  */
-export interface ClockDialExpose {
+export interface ClockDialExpose extends ConstrExpose<HTMLDivElement, object> {
   /** Get current selected value / Получить текущее выбранное значение */
   getValue(): number | undefined
   /** Set new value / Установить новое значение */

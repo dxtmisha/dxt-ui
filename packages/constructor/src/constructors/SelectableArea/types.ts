@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { ModelEmitsSelected } from '../../types/modelTypes'
 import type { SelectableAreaControl, SelectableAreaEventParameters } from './basicTypes'
 
@@ -15,7 +15,7 @@ export type SelectableAreaEmits = ModelEmitsSelected<string[]>
   }
 
 /** Type describing available properties / Тип, описывающий доступные свойства */
-export interface SelectableAreaExpose {
+export interface SelectableAreaExpose extends ConstrExpose<HTMLDivElement, object> {
   /** Resets the selection / Сбрасывает выбор */
   reset: () => void
   /** Selects items programmatically / Выбирает элементы программно */

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import type { BulletItemProps } from '@dxtmisha/d1'
+import type { BulletItemProps } from '@dxtmisha/d1/D1BulletItem'
 import type { NumberOrString } from '@dxtmisha/functional'
 
 import DemoBox from '../../components/DemoBox.vue'

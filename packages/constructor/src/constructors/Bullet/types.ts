@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { BulletItemComponentInclude } from '../BulletItem'
 
@@ -19,7 +19,7 @@ export type BulletEmits = {}
  * Type describing available properties /
  * Тип, описывающий доступные свойства
  */
-export interface BulletExpose {
+export interface BulletExpose extends ConstrExpose<HTMLUListElement, object> {
 }
 
 /**

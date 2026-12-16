@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import type { ProgressBarProps } from '@dxtmisha/d1'
+import type { ProgressBarProps } from '@dxtmisha/d1/D1ProgressBar'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'

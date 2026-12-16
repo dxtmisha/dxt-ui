@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass, ConstrItem } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrItem, ConstrExpose } from '@dxtmisha/functional'
 
 /**
  * Interface for describing which components need to be connected for work.
@@ -22,7 +22,7 @@ export type ComponentOutletEmits = {}
  */
 export interface ComponentOutletExpose<
   ElementType = Element
-> {
+> extends ConstrExpose<Element, object> {
   /** Returns the resolved component instance or DOM element / Возвращает экземпляр разрешённого компонента или DOM-элемент */
   getElement<T = ElementType>(): T | undefined
 }

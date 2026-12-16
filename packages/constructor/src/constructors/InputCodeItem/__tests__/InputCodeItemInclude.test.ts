@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { h, reactive, toRaw } from 'vue'
+import { h, type Reactive, reactive, toRaw } from 'vue'
 import { type DesignComponents, DesignName } from '@dxtmisha/functional'
 import { InputCodeItemInclude } from '../InputCodeItemInclude'
 import type { InputCodeItemComponentInclude, InputCodeItemPropsInclude } from '../basicTypes'
@@ -9,7 +9,7 @@ import type { InputCodeItemExpose } from '../types'
 const createMockItem = (
   index: number | string | undefined,
   initialValue: string = ''
-): InputCodeItemExpose & {
+): Reactive<InputCodeItemExpose> & {
   setTabindex: ReturnType<typeof vi.fn>
   set: ReturnType<typeof vi.fn>
   focusInput: ReturnType<typeof vi.fn>

@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type {
   WindowComponentInclude,
   WindowControlItem,
@@ -27,7 +27,7 @@ export type ListMenuEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface ListMenuExpose extends WindowExposeInclude {
+export interface ListMenuExpose extends WindowExposeInclude, ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

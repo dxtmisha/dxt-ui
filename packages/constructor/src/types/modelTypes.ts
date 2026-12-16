@@ -79,97 +79,97 @@ export type ModelEmitsSelected<Value = string> = {
  * Props for model value used with v-model/
  * Свойства для значения модели, используемого с v-model
  */
-export type ModelProps<Value = string> = {
+export type ModelProps<Value = string, EmitsValue = Value> = {
   /** Model value prop/ Свойство значения модели */
   'modelValue'?: Value
   /** Update value handler/ Обработчик обновления значения */
-  'onUpdate:value'?: (value: Value) => void
+  'onUpdate:value'?: (value: EmitsValue) => void
   /** Update model value handler/ Обработчик обновления значения модели */
-  'onUpdate:modelValue'?: (value: Value) => void
+  'onUpdate:modelValue'?: (value: EmitsValue) => void
 }
 
 /**
  * Props for model country used with v-model/
  * Свойства для страны модели, используемой с v-model
  */
-export type ModelPropsCountry<Value = string> = {
+export type ModelPropsCountry<Value = string, EmitsValue = Value> = {
   /** Country prop/ Свойство страны */
   'country'?: Value
   /** Model country prop/ Свойство страны модели */
   'modelCountry'?: Value
   /** Update country handler/ Обработчик обновления страны */
-  'onUpdate:country'?: (value: Value) => void
+  'onUpdate:country'?: (value: EmitsValue) => void
   /** Update model country handler/ Обработчик обновления страны модели */
-  'onUpdate:modelCountry'?: (value: Value) => void
+  'onUpdate:modelCountry'?: (value: EmitsValue) => void
 }
 
 /**
  * Props for model digits used with v-model:digits/
  * Свойства для цифр номера модели, используемых с v-model:digits
  */
-export type ModelPropsDigits<Value = string | undefined> = {
+export type ModelPropsDigits<Value = string | undefined, EmitsValue = Value> = {
   /** Digits prop/ Свойство цифр номера */
   'digits'?: Value
   /** Model digits prop/ Свойство цифр номера модели */
   'modelDigits'?: Value
   /** Update digits handler/ Обработчик обновления цифр номера */
-  'onUpdate:digits'?: (value: Value) => void
+  'onUpdate:digits'?: (value: EmitsValue) => void
   /** Update model digits handler/ Обработчик обновления цифр номера модели */
-  'onUpdate:modelDigits'?: (value: Value) => void
+  'onUpdate:modelDigits'?: (value: EmitsValue) => void
 }
 
 /**
  * Props for model E.164 used with v-model:e164/
  * Свойства для номера E.164 модели, используемого с v-model:e164
  */
-export type ModelPropsE164<Value = string | undefined> = {
+export type ModelPropsE164<Value = string | undefined, EmitsValue = Value> = {
   /** E.164 prop/ Свойство номера E.164 */
   'e164'?: Value
   /** Model E.164 prop/ Свойство номера E.164 модели */
   'modelE164'?: Value
   /** Update E.164 handler/ Обработчик обновления номера E.164 */
-  'onUpdate:e164'?: (value: Value) => void
+  'onUpdate:e164'?: (value: EmitsValue) => void
   /** Update model E.164 handler/ Обработчик обновления номера E.164 модели */
-  'onUpdate:modelE164'?: (value: Value) => void
+  'onUpdate:modelE164'?: (value: EmitsValue) => void
 }
 
 /**
  * Props for model files used with v-model/
  * Свойства для файлов модели, используемых с v-model
  */
-export type ModelPropsFiles<Value = FileList | undefined> = {
+export type ModelPropsFiles<Value = FileList | undefined, EmitsValue = Value> = {
   /** Files prop/ Свойство файлов */
   'files'?: Value
   /** Model files prop/ Свойство файлов модели */
   'modelFiles'?: Value
   /** Update files handler/ Обработчик обновления файлов */
-  'onUpdate:files'?: ((value: Value) => void) | (((value: Value) => void)[])
+  'onUpdate:files'?: ((value: EmitsValue) => void) | (((value: EmitsValue) => void)[])
   /** Update model files handler/ Обработчик обновления файлов модели */
-  'onUpdate:modelFiles'?: ((value: Value) => void) | (((value: Value) => void)[])
+  'onUpdate:modelFiles'?: ((value: EmitsValue) => void) | (((value: EmitsValue) => void)[])
 }
 
 /**
  * Props for model open used with v-model/
  * Свойства для значения открытия модели, используемого с v-model
  */
-export type ModelPropsOpen<Value = boolean> = {
+export type ModelPropsOpen<Value = boolean, EmitsValue = Value> = {
   /** Model value prop/ Свойство значения модели */
   'modelOpen'?: Value
   /** Update value handler/ Обработчик обновления значения */
-  'onUpdate:open'?: (value: Value) => void
+  'onUpdate:open'?: (value: EmitsValue) => void
   /** Update model value handler/ Обработчик обновления значения модели */
-  'onUpdate:modelOpen'?: (value: Value) => void
+  'onUpdate:modelOpen'?: (value: EmitsValue) => void
 }
 
 /**
  * Props for model selected used with v-model/
  * Свойства для выбранного значения модели, используемого с v-model
  */
-export type ModelPropsSelected<Value = string> = {
+export type ModelPropsSelected<Value = string, EmitsValue = Value> = {
   /** Model value prop/ Свойство значения модели */
   'modelSelected'?: Value
   /** Update value handler/ Обработчик обновления значения */
-  'onUpdate:selected'?: (value: Value) => void
+  'onUpdate:selected'?: (value: EmitsValue) => void
   /** Update model value handler/ Обработчик обновления значения модели */
-  'onUpdate:modelSelected'?: (value: Value) => void
+  'onUpdate:modelSelected'?: (value: EmitsValue) => void
 }

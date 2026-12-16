@@ -32,9 +32,9 @@ export type EventClickEmits = {
  */
 export interface EventClickExpose {
   /** Returns the click event value/ Возвращает значение события клика */
-  getValue?: () => EventClickValue['value'] | undefined
+  getValue: () => EventClickValue['value'] | undefined
   /** Returns the click event detail/ Возвращает детали события клика */
-  getDetail?: () => EventClickValue['detail'] | undefined
+  getDetail: () => EventClickValue['detail'] | undefined
 }
 
 /**

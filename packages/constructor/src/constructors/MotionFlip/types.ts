@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { MotionFlipCallback } from './basicTypes'
 
 /**
@@ -22,7 +22,7 @@ export type MotionFlipEmits = {
  *
  * Интерфейс, описывающий публичные методы для MotionFlip.
  */
-export interface MotionFlipExpose {
+export interface MotionFlipExpose extends ConstrExpose<HTMLDivElement, object> {
   /**
    * Stops active FLIP animation and clears state.
    *

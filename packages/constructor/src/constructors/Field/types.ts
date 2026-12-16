@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { CaptionSlots } from '../../types/captionTypes'
 import type { PrefixSlots } from '../../types/prefixTypes'
@@ -35,7 +35,7 @@ export type FieldEmits = EventClickEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface FieldExpose {
+export interface FieldExpose extends ConstrExpose<HTMLLabelElement, object> {
 }
 
 /**

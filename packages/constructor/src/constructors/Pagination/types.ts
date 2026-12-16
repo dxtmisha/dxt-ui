@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { EventClickEmits, EventClickValue } from '../../types/eventClickTypes'
 import type { ModelEmits } from '../../types/modelTypes'
@@ -54,7 +54,7 @@ export type PaginationEmits = EventClickEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface PaginationExpose {
+export interface PaginationExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

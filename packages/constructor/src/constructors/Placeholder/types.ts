@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ActionsComponentInclude, ActionsEmitsInclude } from '../Actions'
 import type { ImageComponentInclude, ImageEmitsInclude } from '../Image'
@@ -26,7 +26,7 @@ export type PlaceholderEmits = ImageEmitsInclude & ActionsEmitsInclude
  *
  * Тип, описывающий доступные свойства.
  */
-export interface PlaceholderExpose {
+export interface PlaceholderExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

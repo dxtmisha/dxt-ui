@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass, ListSelectedList } from '@dxtmisha/functional'
+import type { ConstrClass, ListSelectedList, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ChipComponentInclude } from '../Chip'
 import type { EventClickEmits } from '../../types/eventClickTypes'
@@ -24,7 +24,7 @@ export type ChipGroupEmits = EventClickEmits & ModelEmitsSelected<ListSelectedLi
  *
  * Тип, описывающий доступные свойства.
  */
-export interface ChipGroupExpose {
+export interface ChipGroupExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { FieldCounterComponentInclude } from '../FieldCounter'
 import type { FieldMessageSlot } from './basicTypes'
 
@@ -21,7 +21,7 @@ export type FieldMessageEmits = {}
  *
  * Тип, описывающий доступные свойства.
  */
-export interface FieldMessageExpose {
+export interface FieldMessageExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

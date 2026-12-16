@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { LabelSlots } from '../../types/labelTypes'
 import type { DescriptionSlots } from '../../types/descriptionTypes'
 
@@ -21,7 +21,7 @@ export type TableItemEmits = {}
  *
  * Тип, описывающий доступные свойства.
  */
-export interface TableItemExpose {
+export interface TableItemExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

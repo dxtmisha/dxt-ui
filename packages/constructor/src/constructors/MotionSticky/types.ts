@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 /**
  * Interface for describing which components need to be connected for work.
@@ -22,7 +22,7 @@ export type MotionStickyEmits = {
  *
  * Тип, описывающий доступные свойства.
  */
-export interface MotionStickyExpose {}
+export interface MotionStickyExpose extends ConstrExpose<HTMLDivElement, object> {}
 
 /**
  * Type describing available slots.

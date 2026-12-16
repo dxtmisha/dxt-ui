@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { FieldComponentInclude, FieldSlotsInclude } from '../Field'
 import type { InputPhoneDialCodeComponentInclude } from '../InputPhoneDialCode'
@@ -33,7 +33,7 @@ export type InputPhoneEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface InputPhoneExpose extends FieldBasicExpose {
+export interface InputPhoneExpose extends FieldBasicExpose, ConstrExpose<HTMLElement, object> {
   /** Returns current phone metadata context / Возвращает текущий контекст метаданных телефона */
   getDetail: () => InputPhoneDetail
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { BreadcrumbItemProps, EventClickValue } from '@dxtmisha/constructor'
+import type { EventClickValue } from '@dxtmisha/constructor'
+import type { BreadcrumbItemProps } from '@dxtmisha/constructor/BreadcrumbItem'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'

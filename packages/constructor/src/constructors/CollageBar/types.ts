@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { LabelSlots } from '../../types/labelTypes'
 import type { DescriptionSlots } from '../../types/descriptionTypes'
@@ -25,7 +25,7 @@ export type CollageBarEmits = EventClickEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface CollageBarExpose extends EventClickExpose { }
+export interface CollageBarExpose extends EventClickExpose, ConstrExpose<HTMLElement, object> { }
 
 /**
  * Type describing available slots.

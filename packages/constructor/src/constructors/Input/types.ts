@@ -1,4 +1,4 @@
-import type { ConstrClass, NumberOrString } from '@dxtmisha/functional'
+import type { ConstrClass, NumberOrString, ConstrExpose } from '@dxtmisha/functional'
 import type { MaskComponentInclude } from '../Mask'
 import type { FieldComponentInclude, FieldSlotsInclude } from '../Field'
 
@@ -25,7 +25,7 @@ export type InputEmits = FieldBasicEmits<NumberOrString>
  *
  * Тип, описывающий доступные свойства.
  */
-export interface InputExpose extends FieldBasicExpose {
+export interface InputExpose extends FieldBasicExpose, ConstrExpose<HTMLElement, object> {
 }
 
 /**

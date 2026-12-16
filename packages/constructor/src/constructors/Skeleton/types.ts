@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { SkeletonClassesList } from './basicTypes'
 
 /** Interface for describing which components need to be connected for work / Интерфейс для описания, какие компоненты надо подключить для работы */
@@ -9,7 +9,7 @@ export type SkeletonComponents = {}
 export type SkeletonEmits = {}
 
 /** Type describing available properties / Тип, описывающий доступные свойства */
-export interface SkeletonExpose {
+export interface SkeletonExpose extends ConstrExpose<HTMLDivElement, object> {
   /**
    * Whether the skeleton is currently active / Активен ли скелет в данный момент
    * @returns active status / статус активности

@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ChipComponentInclude } from '../Chip'
 import type {
@@ -30,7 +30,7 @@ export type MenuChipEmits = FieldBasicEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface MenuChipExpose extends FieldBasicExpose, MenuExposeInclude {
+export interface MenuChipExpose extends FieldBasicExpose, MenuExposeInclude, ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

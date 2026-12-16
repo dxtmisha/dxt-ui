@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import type { FieldMasks, FieldValidationItem, MaskExpose } from '@dxtmisha/constructor'
+import type { FieldMasks, FieldValidationItem } from '@dxtmisha/constructor'
+import type { MaskExpose } from '@dxtmisha/constructor/Mask'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'

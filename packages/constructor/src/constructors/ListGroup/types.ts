@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { MotionTransformComponentInclude } from '../MotionTransform'
 import type { ListGroupSlotsPropsInclude } from './basicTypes'
@@ -23,7 +23,7 @@ export type ListGroupEmits = {}
  *
  * Тип, описывающий доступные свойства.
  */
-export interface ListGroupExpose {
+export interface ListGroupExpose extends ConstrExpose<HTMLDivElement, object> {
   /** Whether the group is currently open/ Открыта ли группа в данный момент */
   getOpen(): boolean
 }

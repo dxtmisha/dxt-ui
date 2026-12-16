@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { IconComponentInclude } from '../Icon'
 
@@ -22,7 +22,7 @@ export type HeaderEmits = {}
  * Type describing available properties /
  * Тип, описывающий доступные свойства
  */
-export interface HeaderExpose {
+export interface HeaderExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { EventClickEmits, EventClickExpose } from '../../types/eventClickTypes'
 
@@ -24,7 +24,7 @@ export type IconEmits = ImageEmitsInclude & EventClickEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface IconExpose extends EventClickExpose {
+export interface IconExpose extends EventClickExpose, ConstrExpose<HTMLElement, object> {
   /** Whether the icon is currently active / Активна ли иконка в данный момент */
   isActive(): boolean
 }

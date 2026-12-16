@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 /**
  * Interface for describing which components need to be connected for work.
@@ -19,7 +19,7 @@ export type ArrowEmits = {}
  *
  * Тип, описывающий доступные свойства.
  */
-export interface ArrowExpose {
+export interface ArrowExpose extends ConstrExpose<HTMLDivElement, object> {
   /** Updates the arrow's position / Обновляет позицию стрелки */
   update: () => void
 }

@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { IconComponentInclude } from '../Icon'
 import type { LabelNumberSlots } from '../../types/labelTypes'
@@ -22,7 +22,7 @@ export type BadgeEmits = {}
  *
  * Тип, описывающий доступные свойства.
  */
-export interface BadgeExpose {
+export interface BadgeExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

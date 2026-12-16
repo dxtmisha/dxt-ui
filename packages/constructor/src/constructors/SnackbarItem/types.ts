@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { DescriptionSlots } from '../../types/descriptionTypes'
 import type { EventClickEmits } from '../../types/eventClickTypes'
@@ -36,7 +36,7 @@ export type SnackbarItemEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface SnackbarItemExpose {
+export interface SnackbarItemExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

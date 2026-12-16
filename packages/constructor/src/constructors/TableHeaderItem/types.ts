@@ -1,4 +1,4 @@
-import type { ConstrClass, SortColumnItem } from '@dxtmisha/functional'
+import type { ConstrClass, SortColumnItem, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ChipComponentInclude } from '../Chip'
 import type { IconComponentInclude } from '../Icon'
@@ -29,7 +29,7 @@ export type TableHeaderItemEmits = {
  *
  * Тип, описывающий доступные свойства.
  */
-export interface TableHeaderItemExpose {
+export interface TableHeaderItemExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { IconComponentInclude } from '../Icon'
 import type { BadgeComponentInclude } from '../Badge'
@@ -31,7 +31,7 @@ export type NavigationRailItemEmits = EventClickEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface NavigationRailItemExpose extends EventClickExpose {
+export interface NavigationRailItemExpose extends EventClickExpose, ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

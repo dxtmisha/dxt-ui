@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 /**
  * Interface for describing which components need to be connected for work.
@@ -20,7 +20,7 @@ export type ContainerEmits = {}
  *
  * Тип, описывающий доступные свойства.
  */
-export interface ContainerExpose {
+export interface ContainerExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

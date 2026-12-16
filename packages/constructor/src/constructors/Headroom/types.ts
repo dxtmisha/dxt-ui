@@ -1,5 +1,5 @@
 import type { VNode } from 'vue'
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { HeadroomEmitsInclude, HeadroomExposeInclude } from '../../types/headroomTypes'
 
 /**
@@ -22,7 +22,7 @@ export type HeadroomEmits = HeadroomEmitsInclude
  *
  * Тип, описывающий доступные свойства.
  */
-export type HeadroomExpose = HeadroomExposeInclude
+export type HeadroomExpose = ConstrExpose<HTMLDivElement, HeadroomExposeInclude>
 
 /**
  * Type describing available slots.

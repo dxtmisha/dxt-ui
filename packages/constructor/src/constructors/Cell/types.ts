@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { IconComponentInclude } from '../Icon'
 import type { ProgressComponentInclude } from '../Progress'
@@ -33,7 +33,7 @@ export type CellEmits = EventClickEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface CellExpose extends EventClickExpose {
+export interface CellExpose extends EventClickExpose, ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

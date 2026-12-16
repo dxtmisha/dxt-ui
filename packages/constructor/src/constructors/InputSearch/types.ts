@@ -1,4 +1,4 @@
-import type { ConstrClass } from '@dxtmisha/functional'
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { FieldComponentInclude, FieldSlotsInclude } from '../Field'
 import type { FieldBasicEmits, FieldBasicExpose } from '../../types/fieldTypes'
 
@@ -21,7 +21,7 @@ export type InputSearchEmits = FieldBasicEmits<string>
  *
  * Тип, описывающий доступные свойства.
  */
-export interface InputSearchExpose extends FieldBasicExpose<string> {
+export interface InputSearchExpose extends FieldBasicExpose<string>, ConstrExpose<HTMLElement, object> {
 }
 
 /**
