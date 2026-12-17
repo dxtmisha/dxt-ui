@@ -81,6 +81,22 @@ describe('TableRecordInclude', () => {
   })
 
   describe('Record rendering (renderRecord)', () => {
+    it('tracks selected row keys across array edits, scalar selection and removal', () => {
+      const props = reactive<TableRecordPropsInclude>({ selected: ['01'] })
+      const include = new TableRecordInclude(props, naming, createComponents())
+      const selected = (): unknown => include.renderRecord('1', ['name'])?.props?.selected
+
+      expect(selected()).toBe(true)
+      props.selected = ['2']
+      expect(selected()).toBe(false)
+      props.selected.push('1')
+      expect(selected()).toBe(true)
+      props.selected = '2'
+      expect(selected()).toBe(false)
+      props.selected = undefined
+      expect(selected()).toBeUndefined()
+    })
+
     it('should return undefined when components registry is missing', () => {
       const include = new TableRecordInclude({}, naming)
       expect(include.renderRecord('row-0', ['name'], { name: 'Alice' })).toBeUndefined()

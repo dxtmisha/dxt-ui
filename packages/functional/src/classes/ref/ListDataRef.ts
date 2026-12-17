@@ -5,10 +5,10 @@ import {
   getExp,
   isNull,
   isObject,
-  isObjectNotArray,
-  isSelected
+  isObjectNotArray
 } from '@dxtmisha/functional-basic'
 
+import { ListSelectedRef } from './ListSelectedRef'
 import { getRef } from '../../functions/ref/getRef'
 
 import type { RefOrNormal, RefType } from '../../types/refTypes'
@@ -29,6 +29,9 @@ import type {
  * Реактивная модель списка: нормализация, вложенные группы, выбор, фокус и поиск. Предоставляет вычисляемые верхнеуровневые и плоские представления, не рисуя UI и не изменяя входное выделение.
  */
 export class ListDataRef {
+  /** Lazy selection index / Ленивый индекс выбранных значений */
+  private selectionInstance?: ListSelectedRef
+
   /** Cached sublists without inherited properties / Кэш подсписков без унаследованных свойств */
   protected subList: Record<string, ListDataRef | undefined> = Object.create(null)
 
@@ -104,12 +107,12 @@ export class ListDataRef {
   readonly fullData = computed<ListDataFull>(() => {
     const focus = this.getFocus()
     const highlight = this.getHighlight()
-    const selected = this.getSelected()
+    const hasSelection = !isNull(this.getSelected())
 
     return forEach(
       this.data.value,
       (item) => {
-        const isSelectedItem = isSelected(item.index, selected)
+        const isSelectedItem = hasSelection && this.selection.has(item.index)
 
         return {
           ...item,
@@ -187,7 +190,7 @@ export class ListDataRef {
     const selected = this.getSelected()
 
     return !isNull(selected)
-      && this.mapItems.value.findIndex(item => isSelected(item.index, selected)) !== -1
+      && this.mapItems.value.findIndex(item => this.selection.has(item.index)) !== -1
   })
 
   /** True when a positive minimum is reached by current-group selections. / Истина при достижении положительного минимума выбранными элементами текущей группы. */
@@ -220,7 +223,7 @@ export class ListDataRef {
       !isNull(selected)
       && this.isSelected.value
     ) {
-      return this.mapItems.value.filter(item => isSelected(item.index, selected))
+      return this.mapItems.value.filter(item => this.selection.has(item.index))
     }
 
     return []
@@ -234,7 +237,7 @@ export class ListDataRef {
       !isNull(selected)
       && this.isSelected.value
     ) {
-      return this.data.value.filter(item => isSelected(item.index, selected))
+      return this.data.value.filter(item => this.selection.has(item.index))
     }
 
     return []
@@ -588,6 +591,16 @@ export class ListDataRef {
     }
 
     return this.subList[item.index] as ListDataRef
+  }
+
+  /**
+   * Creates the shared selection index on first access.
+   *
+   * Создаёт общий индекс выбранных значений при первом обращении.
+   * @returns selection index / индекс выбранных значений
+   */
+  protected get selection(): ListSelectedRef {
+    return this.selectionInstance ??= new ListSelectedRef(() => this.getSelected())
   }
 
   /**

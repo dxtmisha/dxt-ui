@@ -1,0 +1,34 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional/Classes/ListSelectedRef - Selection lookup'/>
+
+# ListSelectedRef Class
+
+Create one instance per selection source and reuse it for every row.
+
+`constructor(selected: RefOrNormalOrFunction<ListSelectedList | undefined>)`
+
+## Key features
+
+- Arrays are indexed lazily. Replace the source or mutate a reactive array to update the index.
+- Single values use `isSelected` directly. Numeric strings match numbers, while booleans remain distinct.
+
+## Methods
+
+### `has(value: ListSelectedItem): boolean`
+
+Checks whether an identifier is selected.
+
+- `value` — Row identifier.
+- `boolean` — `true` for a match.
+
+```ts
+import { ref } from 'vue'
+import { ListSelectedRef } from '@dxtmisha/functional'
+
+const selected = ref(['01'])
+const selection = new ListSelectedRef(selected)
+selection.has(1) // true
+selected.value = ['2']
+selection.has(1) // false
+```

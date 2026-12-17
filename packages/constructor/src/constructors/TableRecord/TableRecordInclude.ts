@@ -10,8 +10,8 @@ import {
   getObjectNoUndefined,
   isArray,
   isObjectNotArray,
-  isSelected,
-  isString
+  isString,
+  ListSelectedRef
 } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
@@ -46,6 +46,9 @@ export class TableRecordInclude extends ComponentIncludeAbstract<
 
   /** Property name for attributes / Имя свойства для атрибутов */
   protected readonly propsAttrsName = 'tableRecordAttrs'
+
+  /** Lazy row selection index / Ленивый индекс выбранных строк */
+  private selectionInstance?: ListSelectedRef
 
   /**
    * Constructor for TableRecordInclude.
@@ -163,7 +166,7 @@ export class TableRecordInclude extends ComponentIncludeAbstract<
           this.getAttrs(),
           rowAttrs ?? {},
           getObjectNoUndefined({
-            selected: props.selected !== undefined ? isSelected(index, props.selected) : undefined,
+            selected: props.selected !== undefined ? this.selection.has(index) : undefined,
             disabled,
             item,
             columns,
@@ -180,6 +183,16 @@ export class TableRecordInclude extends ComponentIncludeAbstract<
     }
 
     return undefined
+  }
+
+  /**
+   * Creates the shared row selection index on first access.
+   *
+   * Создаёт общий индекс выбранных строк при первом обращении.
+   * @returns row selection index / индекс выбранных строк
+   */
+  protected get selection(): ListSelectedRef {
+    return this.selectionInstance ??= new ListSelectedRef(() => this.getProps().selected)
   }
 
   /**

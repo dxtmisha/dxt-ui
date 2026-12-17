@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { ListGo } from '../ListGo'
 import type { ListFocus } from '../ListFocus'
 import type { ListDataRef } from '@dxtmisha/functional'
@@ -55,7 +55,16 @@ describe('ListGo', () => {
       } as unknown as ListDataRef
 
       const emits = vi.fn()
-      const go = new ListGo({ selected: 'b' }, ref(container), () => mockData, () => mockFocus, emits)
+      const props = reactive({ selected: ['b'] })
+      const go = new ListGo(props, ref(container), () => mockData, () => mockFocus, emits)
+
+      go.preparation(props.selected)
+      expect(mockFocus.toElementSelected).toHaveBeenLastCalledWith('b')
+      props.selected.push('a')
+      go.preparation(props.selected)
+      expect(mockFocus.toElementSelected).toHaveBeenLastCalledWith('a')
+      go.preparation(['b', 'a'])
+      expect(mockFocus.toElementSelected).toHaveBeenLastCalledWith('a')
 
       go.preparation('b')
       expect(mockFocus.toElementSelected).toHaveBeenCalledWith('b')
