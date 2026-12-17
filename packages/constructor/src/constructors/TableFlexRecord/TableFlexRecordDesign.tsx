@@ -25,8 +25,7 @@ export class TableFlexRecordDesign<
     COMP,
     EXPOSE,
     CLASSES,
-    P,
-    TableFlexRecord
+    P
   > {
   /** TableFlexRecord controller instance / Экземпляр контроллера записи флекс-таблицы (TableFlexRecord) */
   protected declare readonly item: TableFlexRecord

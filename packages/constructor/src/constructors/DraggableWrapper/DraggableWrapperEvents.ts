@@ -51,8 +51,8 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
   /** Pointer coordinates recorded on mousedown / Координаты указателя, зафиксированные при mousedown */
   protected startClient?: ImageCoordinator
 
-  /** Pending timer clearing the post-drag synthetic click suppressor / Таймер снятия подавления синтетического клика после перетаскивания */
-  protected clickSuppressTimer?: ReturnType<typeof setTimeout>
+  /** Drag source awaiting a trailing click / Источник перетаскивания, ожидающий завершающий клик */
+  protected pendingClickItem?: HTMLElement
 
   /** Fallback timer finishing return state if transitionend is skipped / Резервный таймер завершения возврата, если transitionend был пропущен */
   protected returnFallbackTimer?: ReturnType<typeof setTimeout>
@@ -97,6 +97,8 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
    */
   get binds(): ConstrBind {
     return {
+      onPointerdownCapture: this.resetPendingClick,
+      onClickCapture: this.onClickCapture,
       onMousedown: this.onMousedown,
       onTouchstart: this.onMousedown,
       onTransitionend: this.onTransitionend
@@ -134,6 +136,8 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
   readonly onMousedown = (
     event: MouseEvent | TouchEvent
   ): void => {
+    this.resetPendingClick()
+
     if (
       this.props.disabled
       || (event instanceof MouseEvent && event.button !== 0)
@@ -158,7 +162,6 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
     }
 
     this.cancelMoveFrame()
-    this.clearClickSuppress()
     this.clearReturnFallback()
     this.position().finalize?.()
 
@@ -206,7 +209,7 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
    */
   override readonly onUnmounted = (): void => {
     this.cancelMoveFrame()
-    this.clearClickSuppress()
+    this.resetPendingClick()
     this.clearReturnFallback()
     this.hasDragged = false
     this.startClient = undefined
@@ -294,22 +297,9 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
     this.pendingClient = undefined
   }
 
-  /**
-   * Removes any active post-drag click suppressor listener and timer.
-   *
-   * Удаляет активный слушатель и таймер подавления клика после перетаскивания.
-   */
-  protected clearClickSuppress(): void {
-    if (this.clickSuppressTimer === undefined) {
-      return
-    }
-
-    clearTimeout(this.clickSuppressTimer)
-    this.clickSuppressTimer = undefined
-
-    if (isDomRuntime()) {
-      window.removeEventListener('click', this.onSuppressClick, true)
-    }
+  /** Clear the previous gesture before a new press / Сбрасывает предыдущий жест перед новым нажатием */
+  readonly resetPendingClick = (): void => {
+    this.pendingClickItem = undefined
   }
 
   /**
@@ -373,7 +363,7 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
       this.isEnd(event)
       || this.isNoButtons(event)
     ) {
-      this.stop()
+      this.stop(event.type === 'mouseup' || event.type === 'touchend')
       return
     }
 
@@ -411,32 +401,25 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
   }
 
   /**
-   * Suppresses the trailing synthetic click event emitted immediately after a drag gesture.
+   * Suppresses a pointer click on the dragged item or the common ancestor of the press and release targets.
    *
-   * Подавляет синтетическое событие click, возникающее сразу после завершения перетаскивания.
+   * Подавляет клик по перетаскиваемому элементу или общему предку целей нажатия и отпускания.
    * @param event click event / событие клика
    */
-  protected readonly onSuppressClick = (event: MouseEvent): void => {
-    event.stopPropagation()
-    event.preventDefault()
-    this.clearClickSuppress()
-  }
+  readonly onClickCapture = (event: MouseEvent): void => {
+    const item = this.pendingClickItem
+    const target = event.target
 
-  /**
-   * Schedules a one-shot capture-phase click suppressor for the current browser event turn.
-   *
-   * Планирует одноразовое подавление события click в фазе захвата на текущий цикл событий браузера.
-   */
-  protected scheduleClickSuppress(): void {
-    if (!isDomRuntime()) {
-      return
+    if (
+      item
+      && event.detail > 0
+      && target instanceof Node
+      && (item.contains(target) || target.contains(item))
+    ) {
+      this.resetPendingClick()
+      event.stopPropagation()
+      event.preventDefault()
     }
-
-    this.clearClickSuppress()
-    window.addEventListener('click', this.onSuppressClick, true)
-    this.clickSuppressTimer = setTimeout(() => {
-      this.clearClickSuppress()
-    }, 0)
   }
 
   /**
@@ -500,8 +483,9 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
    * Stops the drag process and cleans up event listeners.
    *
    * Останавливает процесс перетаскивания и очищает слушатели событий.
+   * @param released pointer released normally / указатель отпущен без отмены жеста
    */
-  protected stop(): void {
+  protected stop(released = false): void {
     this.flushPendingMove()
 
     const shouldSuppressClick = this.hasDragged || Boolean(this.item().getGo?.().is())
@@ -511,8 +495,8 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
     if (this.delay().stop()) {
       this.hasActiveDrag = false
     } else {
-      if (shouldSuppressClick) {
-        this.scheduleClickSuppress()
+      if (released && shouldSuppressClick) {
+        this.pendingClickItem = this.item().getFocus().get()
       }
 
       this.position().stop()

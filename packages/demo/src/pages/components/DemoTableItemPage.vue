@@ -203,7 +203,7 @@ const boundaryUnbroken = 'SuperLongUnbrokenIdentifierWithoutAnySpaces_0123456789
               </D1TableItem>
               <D1TableItem label="Label + Context Slot" index="context-only">
                 <template #context>
-                  <D1Badge label="New" inline/>
+                  <D1Badge label="New" overlap="static"/>
                 </template>
               </D1TableItem>
             </tr>

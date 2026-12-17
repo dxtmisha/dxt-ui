@@ -1,6 +1,5 @@
 import {
   type ConstrBind,
-  type ConstrConstructors,
   type ConstrItems,
   DesignLogicAbstract
 } from '@dxtmisha/functional'
@@ -38,7 +37,7 @@ export abstract class TableItemAbstract<
   EMITS extends TableItemEmits = TableItemEmits,
   SLOTS extends TableItemSlots = TableItemSlots,
   P extends TableItemProps = TableItemProps,
-  CONSTRUCTORS extends TableItemConstructors & ConstrConstructors<CONSTRUCTORS> = TableItemConstructors
+  CONSTRUCTORS extends TableItemConstructors & Record<string, new (...parameters: never[]) => unknown> = TableItemConstructors
 > extends DesignLogicAbstract<
     E,
     COMP,
@@ -56,7 +55,7 @@ export abstract class TableItemAbstract<
         this.props,
         this.naming,
         this.slots,
-        () => this.callInstance('skeleton', item => item as SkeletonInclude)
+        () => this.callInstance('skeleton', item => item)
       ]
     },
     label: {
@@ -70,7 +69,7 @@ export abstract class TableItemAbstract<
         undefined,
         undefined,
         undefined,
-        () => this.callInstance('skeleton', item => item as SkeletonInclude)
+        () => this.callInstance('skeleton', item => item)
       ]
     },
     skeleton: {

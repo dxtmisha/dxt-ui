@@ -46,7 +46,7 @@ const setSortPreset = (column?: string, direction?: SortDir): void => {
 
 <template>
   <DemoLinkBlack/>
-  <D1Page label="TableHeaderItem">
+  <D1Page class="demo-table-header-item-page" label="TableHeaderItem">
     <D1Section>
       <D1Group label="Basic Usage & Header Scopes (scope)">
         <table class="demo-table-header-item-page__table" aria-label="Header scopes table">
@@ -328,7 +328,7 @@ const setSortPreset = (column?: string, direction?: SortDir): void => {
                   <span>Slotted tooltip body text</span>
                 </template>
                 <template #context>
-                  <D1Badge label="Beta" inline/>
+                  <D1Badge label="Beta" overlap="static"/>
                 </template>
               </D1TableHeaderItem>
             </tr>
@@ -378,6 +378,10 @@ const setSortPreset = (column?: string, direction?: SortDir): void => {
 
 <style lang="scss">
 .demo-table-header-item-page {
+  .d1-group {
+    overflow-x: auto;
+  }
+
   &__table {
     width: 100%;
     border-spacing: 0;

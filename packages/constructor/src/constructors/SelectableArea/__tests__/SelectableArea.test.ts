@@ -924,7 +924,7 @@ describe('SelectableArea (integration)', () => {
         window.dispatchEvent(new MouseEvent('mouseup', { buttons: 0 }))
 
         // Trailing synthetic click right after drag must be suppressed (preserving multi-selection)
-        sourceElement.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+        sourceElement.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
 
         if (finishMode === 'transition') {
           sourceElement.dispatchEvent(new TransitionEvent('transitionend', {

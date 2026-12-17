@@ -156,9 +156,9 @@ export const PageAreaTestCascadeAndBoundary: Story = {
     await expect(canvasElement.querySelector('[data-testid="pa-level-3"]')).toHaveTextContent('Level Three')
 
     await userEvent.click(canvas.getByRole('button', { name: 'Toggle Root Area' }))
-    await waitFor(async () => {
-      await expect(canvasElement.querySelector('[data-testid="pa-mode"]')).toHaveTextContent('section')
-      await expect(canvasElement.querySelector('[data-testid="pa-level-1"]')?.tagName).toBe('DIV')
+    await waitFor(() => {
+      expect(canvasElement.querySelector('[data-testid="pa-mode"]')).toHaveTextContent('section')
+      expect(canvasElement.querySelector('[data-testid="pa-level-1"]')?.tagName).toBe('DIV')
     })
 
     const zeroEl = canvasElement.querySelector('[data-testid="pa-zero"]')

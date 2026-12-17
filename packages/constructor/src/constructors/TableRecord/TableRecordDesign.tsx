@@ -5,7 +5,7 @@ import {
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
-import { TableRecord, TableRecordAbstract, type TableRecordConstructors } from './TableRecord'
+import { TableRecord, type TableRecordAbstract } from './TableRecord'
 
 import type { TableRecordProps } from './props'
 import type {
@@ -25,14 +25,7 @@ export class TableRecordDesign<
   COMP extends TableRecordComponents,
   EXPOSE extends TableRecordExpose,
   CLASSES extends TableRecordClasses,
-  P extends TableRecordProps,
-  ITEM extends TableRecordAbstract<
-    HTMLElement,
-    TableRecordComponents,
-    TableRecordSlots,
-    TableRecordProps,
-    TableRecordConstructors
-  > = TableRecord
+  P extends TableRecordProps
 > extends DesignConstructorAbstract<
     HTMLDivElement,
     COMP,
@@ -43,7 +36,7 @@ export class TableRecordDesign<
     P
   > {
   /** TableRecord controller instance / Экземпляр контроллера записи таблицы (TableRecord) */
-  protected readonly item: ITEM
+  protected readonly item: TableRecordAbstract
 
   /**
    * Constructor for TableRecordDesign.
@@ -58,7 +51,7 @@ export class TableRecordDesign<
     name: string,
     props: Readonly<P>,
     options?: ConstrOptions<COMP, TableRecordEmits, P>,
-    ItemConstructor: (new (...args: ConstructorParameters<typeof TableRecord>) => ITEM) = TableRecord as unknown as (new (...args: ConstructorParameters<typeof TableRecord>) => ITEM)
+    ItemConstructor: new (...args: ConstructorParameters<typeof TableRecord>) => TableRecordAbstract = TableRecord
   ) {
     super(
       name,

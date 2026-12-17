@@ -321,36 +321,55 @@ describe('DraggableWrapperEvents', () => {
       removeEventListenerSpy.mockRestore()
     })
 
-    it('should suppress the trailing synthetic click after a real drag while allowing subsequent normal clicks', () => {
-      vi.useFakeTimers()
-      const targetItem = document.createElement('div')
-      document.body.appendChild(targetItem)
-      const clickHandler = vi.fn()
-      targetItem.addEventListener('click', clickHandler)
+    it.each(['mouseup', 'touchend', 'blur', 'contextmenu', 'touchcancel'])(
+      'should limit click suppression to the released drag after %s',
+      (endType) => {
+        vi.useFakeTimers()
+        const wrapper = document.createElement('div')
+        const item = document.createElement('button')
+        const sibling = document.createElement('button')
+        const outside = document.createElement('button')
+        wrapper.append(item, sibling)
+        document.body.append(wrapper, outside)
+        const { events } = createMockDeps({ clickItem: item })
+        wrapper.addEventListener('click', events.onClickCapture, true)
+        wrapper.addEventListener('pointerdown', events.resetPendingClick, true)
 
-      const { events } = createMockDeps({
-        clickItem: targetItem,
-        hasActive: true
-      })
+        const drag = (): void => {
+          events.onMousedown(new MouseEvent('mousedown', { button: 0 }))
+          window.dispatchEvent(new MouseEvent('mousemove', { buttons: 1, clientX: 50 }))
+          window.dispatchEvent(new Event(endType))
+        }
+        const click = (target: HTMLElement, detail = 1): boolean => target.dispatchEvent(
+          new MouseEvent('click', { bubbles: true, cancelable: true, detail })
+        )
+        const cancelled = endType !== 'mouseup' && endType !== 'touchend'
 
-      // 1. Real drag (mousedown -> mousemove -> mouseup) suppresses the immediate synthetic click
-      events.onMousedown(new MouseEvent('mousedown', { cancelable: true, button: 0 }))
-      window.dispatchEvent(new MouseEvent('mousemove', { buttons: 1, clientX: 50, clientY: 50 }))
-      window.dispatchEvent(new MouseEvent('mouseup', { buttons: 0 }))
+        try {
+          drag()
+          expect(click(outside)).toBe(true)
+          expect(click(sibling)).toBe(true)
+          expect(click(item, 0)).toBe(true)
+          expect(click(item)).toBe(cancelled)
+          expect(click(item)).toBe(true)
 
-      targetItem.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
-      expect(clickHandler).not.toHaveBeenCalled()
+          drag()
+          expect(click(wrapper)).toBe(cancelled)
 
-      // 2. Subsequent normal click (no drag movement) propagates normally
-      events.onMousedown(new MouseEvent('mousedown', { cancelable: true, button: 0 }))
-      window.dispatchEvent(new MouseEvent('mouseup', { buttons: 0 }))
-      targetItem.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
-      expect(clickHandler).toHaveBeenCalledTimes(1)
+          drag()
+          sibling.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+          expect(click(wrapper)).toBe(true)
 
-      vi.advanceTimersByTime(16)
-      targetItem.remove()
-      vi.useRealTimers()
-    })
+          events.onMousedown(new MouseEvent('mousedown', { button: 0 }))
+          window.dispatchEvent(new MouseEvent('mouseup'))
+          expect(click(item)).toBe(true)
+        } finally {
+          events.onUnmounted()
+          wrapper.remove()
+          outside.remove()
+        }
+      }
+    )
 
     it('should complete return cleanup via 350ms fallback timer when transitionend never fires', () => {
       vi.useFakeTimers()

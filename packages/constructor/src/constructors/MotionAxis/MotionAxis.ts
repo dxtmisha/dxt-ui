@@ -1,4 +1,4 @@
-import { getCurrentInstance, onUpdated, type Ref, ref, watch, type WatchStopHandle } from 'vue'
+import { getCurrentInstance, onUpdated, type Ref, shallowReactive, watch, type WatchStopHandle } from 'vue'
 import {
   type ConstrClassObject,
   type ConstrEmit,
@@ -58,6 +58,11 @@ export class MotionAxis extends DesignLogicAbstract<
   MotionAxisProps,
   MotionAxisConstructors
 > {
+  /** Track lazy dependencies by key without proxying their instances / Отслеживаем ленивые зависимости по ключу без проксирования экземпляров */
+  protected override readonly instances = shallowReactive<{
+    [K in keyof MotionAxisConstructors]?: ConstrInstance<MotionAxisConstructors, K>
+  }>({})
+
   /** Active selected prop watcher stop handle / Функция остановки активного наблюдателя свойства selected */
   protected watchStop?: WatchStopHandle
 
@@ -167,9 +172,6 @@ export class MotionAxis extends DesignLogicAbstract<
     }
   }
 
-  /** Reactive version incremented whenever a lazy dependency is instantiated / Реактивная версия, увеличиваемая при создании ленивой зависимости */
-  protected readonly instanceVersion = ref(0)
-
   /**
    * Returns a list of available CSS classes based on the motion configuration without eagerly instantiating helpers.
    *
@@ -177,13 +179,11 @@ export class MotionAxis extends DesignLogicAbstract<
    * @returns map of class names to boolean activation / карта имён классов и булевых значений активации
    */
   get classes(): ConstrClassObject {
-    void this.instanceVersion.value
-
-    const go = this.hasInstance('go') ? this.i('go') : undefined
+    const go = this.instances.go
     const axis = go ? go.axis.value : this.props.axis
     const direction = go ? go.direction.value : this.props.direction
-    const element = Boolean(this.props.animationHeight) && this.hasInstance('element')
-      ? this.i('element')
+    const element = this.props.animationHeight
+      ? this.instances.element
       : undefined
 
     return {
@@ -228,13 +228,7 @@ export class MotionAxis extends DesignLogicAbstract<
    * @returns true if slide is active / true если слайд активен
    */
   isSlideActive(key: string): boolean {
-    void this.instanceVersion.value
-
-    if (this.hasInstance('status')) {
-      return this.i('status').isActive(key)
-    }
-
-    return this.getPropsSelected() === key
+    return this.instances.status?.isActive(key) ?? (this.getPropsSelected() === key)
   }
 
   /**
@@ -245,10 +239,7 @@ export class MotionAxis extends DesignLogicAbstract<
    * @returns true if slide is in preparation / true если слайд готовится
    */
   isSlidePreparation(key: string): boolean {
-    void this.instanceVersion.value
-
-    return this.hasInstance('status')
-      && this.i('status').isPreparation(key)
+    return this.instances.status?.isPreparation(key) ?? false
   }
 
   /**
@@ -259,33 +250,7 @@ export class MotionAxis extends DesignLogicAbstract<
    * @returns true if slide is previous / true если слайд предыдущий
    */
   isSlidePrevious(key: string): boolean {
-    void this.instanceVersion.value
-
-    return this.hasInstance('previous')
-      && this.i('previous').is(key)
-  }
-
-  /**
-   * Returns a cached dependency or creates it lazily and notifies reactive readers on first creation.
-   *
-   * Возвращает кэшированную зависимость или создаёт её лениво и уведомляет реактивных подписчиков при первом создании.
-   * @param name string key of a dependency constructor / строковый ключ конструктора зависимости
-   * @returns cached or newly created dependency instance / кэшированный либо созданный экземпляр зависимости
-   */
-  override getInstance<K extends keyof MotionAxisConstructors & string>(
-    name: K
-  ): ConstrInstance<MotionAxisConstructors, K> {
-    const hadInstance = this.hasInstance(name)
-    const instance = super.getInstance(name)
-
-    if (
-      !hadInstance
-      && this.hasInstance(name)
-    ) {
-      this.instanceVersion.value++
-    }
-
-    return instance
+    return this.instances.previous?.is(key) ?? false
   }
 
   /**
