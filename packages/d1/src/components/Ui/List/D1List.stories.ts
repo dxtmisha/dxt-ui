@@ -369,9 +369,9 @@ export const ListTestSearchAndKeys: Story = {
     await expect(recordList?.querySelector('[data-value="c1"]')).toHaveAttribute('role', 'menuitem')
 
     await userEvent.type(searchInput!, 'zzz')
-    await waitFor(() => {
-      expect(searchList).toHaveClass('d1-list--searchActive')
-      expect(searchList?.querySelector('.d1-list__none')).toHaveTextContent('Empty search')
+    await waitFor(async () => {
+      await expect(searchList).toHaveClass('d1-list--searchActive')
+      await expect(searchList?.querySelector('.d1-list__none')).toHaveTextContent('Empty search')
     })
   }
 }

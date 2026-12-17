@@ -328,12 +328,54 @@ describe('ActionSheet (integration)', () => {
 
     await Promise.resolve()
     await Promise.resolve()
+    await Promise.resolve()
 
     touchElement!.dispatchEvent(new Event('touchend', { bubbles: true }))
+    await Promise.resolve()
     await Promise.resolve()
     await Promise.resolve()
     await nextTick()
 
     expect(emitted.some(entry => entry.name === 'window' && (entry.payload[0] as { open: boolean }).open === false)).toBe(true)
+
+    // Toggling touchClose to false during the 400ms reset window immediately clears --sys-touch-move-y
+    const rootWindow = container.querySelector<HTMLElement>('[data-touch="touch"]')
+    expect(rootWindow?.style.getPropertyValue('--sys-touch-move-y')).toBe('110px')
+    props.touchClose = false
+    await nextTick()
+    expect(container.querySelector('.d1-actionSheet__touch')).toBeNull()
+    expect(rootWindow?.style.getPropertyValue('--sys-touch-move-y')).toBe('')
+  })
+
+  it('should handle barsHide, actionsHide, windowAttrs forwarding, and non-back bars clicks', async () => {
+    const { container, props, emitted, exposedApi } = mountActionSheet({
+      open: true,
+      barsLabel: 'Options',
+      barsHide: false,
+      actionsHide: false,
+      actionsList: [{ label: 'Primary', value: 'primary' }],
+      actionsSecondary: [{ label: 'Secondary', value: 'secondary' }],
+      disabled: true,
+      autoClose: true,
+      disableFocusReturn: true
+    })
+
+    expect(container.querySelector('[data-bars-mock="true"]')).not.toBeNull()
+    expect(container.querySelector('[data-actions-mock="true"]')).not.toBeNull()
+    expect(exposedApi.getId()).toBe('action-sheet-window-1')
+    expect(exposedApi.getControl()).toEqual({ open: true })
+
+    await exposedApi.toOpen()
+    expect(exposedApi.getOpen()).toBe(true)
+    await exposedApi.toggle()
+    await nextTick()
+
+    props.barsHide = true
+    props.actionsHide = true
+    await nextTick()
+
+    expect(container.querySelector('[data-bars-mock="true"]')).toBeNull()
+    expect(container.querySelector('[data-actions-mock="true"]')).toBeNull()
+    expect(emitted.some(entry => entry.name === 'update:open')).toBe(true)
   })
 })

@@ -38,7 +38,7 @@ export class MenuChip extends MenuTriggerAbstract<
    */
   protected override createConstructorItems(): ConstrItems<MenuChipConstructors> {
     return {
-      ...this.getSharedItems(),
+      ...this.getSharedItems(this.emits),
       chip: {
         item: ChipInclude,
         parameters: () => [

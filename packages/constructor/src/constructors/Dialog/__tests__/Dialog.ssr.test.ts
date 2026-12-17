@@ -270,4 +270,55 @@ describe('Dialog SSR (Server-Side Rendering)', () => {
     expect(html).toContain('Tiếng Việt — Привет 🚀')
     expect(html).toContain('<button>OK</button>')
   })
+
+  it('should isolate Dialog labels, descriptions, and states across concurrent SSR requests', async () => {
+    const renderForRequest = async (label: string, description: string, success: boolean) => {
+      const Host = defineComponent({
+        setup() {
+          const props = reactive<DialogProps>({
+            ...(defaultsDialog as DialogProps),
+            open: true,
+            label,
+            description,
+            success,
+            iconSuccess: 'check'
+          })
+          const classes = computed<ConstrClasses>(() => ({ main: { 'd1-dialog': true } }))
+          const styles = computed<ConstrStyles>(() => ({}))
+
+          const design = new DialogDesign(
+            'd1.dialog',
+            props,
+            {
+              classes,
+              styles,
+              components: {
+                window: WindowSsrMock,
+                bars: BarsSsrMock,
+                actions: ActionsSsrMock,
+                icon: IconSsrMock
+              } as DialogComponents
+            }
+          )
+
+          return design.render()
+        }
+      })
+
+      return renderToString(createSSRApp(Host))
+    }
+
+    const [htmlA, htmlB] = await Promise.all([
+      renderForRequest('Tenant A Dialog', 'Tenant A Description', true),
+      renderForRequest('Tenant B Dialog', 'Tenant B Description', false)
+    ])
+
+    expect(htmlA).toContain('Tenant A Dialog')
+    expect(htmlA).toContain('data-ssr-icon="check"')
+    expect(htmlA).not.toContain('Tenant B Dialog')
+
+    expect(htmlB).toContain('Tenant B Dialog')
+    expect(htmlB).not.toContain('Tenant A Dialog')
+    expect(htmlB).not.toContain('data-ssr-icon="check"')
+  })
 })

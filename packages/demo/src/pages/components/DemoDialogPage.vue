@@ -76,6 +76,7 @@ const openModelOpen = ref<boolean>(false)
 const openEvents = ref<boolean>(false)
 const openEventsModelOpen = ref<boolean>(false)
 const eventPayload = ref<unknown>('No payload yet')
+const eventHistory = ref<string[]>([])
 
 const openA11yIds = ref<boolean>(false)
 const openBoundaryZero = ref<boolean>(false)
@@ -137,8 +138,16 @@ const callExposeSetOpen = async (value: boolean): Promise<void> => {
   refreshExposeSummary()
 }
 
+const callExposeRapidToggle = async (): Promise<void> => {
+  await dialogExposeRef.value?.toOpen()
+  await dialogExposeRef.value?.toClose()
+  await dialogExposeRef.value?.toOpen()
+  refreshExposeSummary()
+}
+
 const logEventWithPayload = (name: string, payload?: unknown): void => {
   eventPayload.value = payload ?? 'void'
+  eventHistory.value = [...eventHistory.value.slice(-29), name]
   onEvent(name, payload)
 }
 
@@ -427,7 +436,7 @@ const handleWindowEvent = (options: WindowEmitOptions): void => {
           >
             <template #control="{ binds, open }">
               <D1Button
-                :label="open ? 'All Slots Open' : 'Open All Slots Dialog'"
+                :label="open.value ? 'All Slots Open' : 'Open All Slots Dialog'"
                 secondary
                 v-bind="binds"
               />
@@ -445,7 +454,7 @@ const handleWindowEvent = (options: WindowEmitOptions): void => {
               <div>Custom #header slot content</div>
             </template>
             <template #default="{ classesWindow, open }">
-              <div>Custom #default body content (open: {{ open }}).</div>
+              <div>Custom #default body content (open: {{ open.value }}).</div>
               <D1Button
                 label="Close via classesWindow.close"
                 size="sm"
@@ -505,6 +514,7 @@ const handleWindowEvent = (options: WindowEmitOptions): void => {
           <D1Button label="toggle()" size="sm" secondary @click="callExposeToggle"/>
           <D1Button label="setOpen(true)" size="sm" @click="callExposeSetOpen(true)"/>
           <D1Button label="setOpen(false)" size="sm" outline @click="callExposeSetOpen(false)"/>
+          <D1Button label="Rapid Open / Close" size="sm" outline @click="callExposeRapidToggle"/>
           <D1Button label="Read Expose State" size="sm" outline @click="refreshExposeSummary"/>
         </DemoFlex>
         <D1Dialog
@@ -522,23 +532,23 @@ const handleWindowEvent = (options: WindowEmitOptions): void => {
       <D1Group label="Events Tracking (ok, close, update:open, update:modelOpen, window, bars, actions)">
         <DemoFlex>
           <D1Dialog
-            v-model:open="openEvents"
-            v-model:model-open="openEventsModelOpen"
+            :open="openEvents"
+            :model-open="openEventsModelOpen"
             label="Events Demo"
             description="Interact with bars, actions, or dialog buttons to inspect event names and payloads."
             button-ok="Confirm (ok)"
             button-close="Cancel (close)"
             bars-label="Dialog Bars Header"
             bars-description="Bars subtitle"
-            :actions-list="actionsList"
+            :actions-secondary="actionsList"
             :bars-hide="false"
             :bars-back-hide="false"
             :bars-list="barsList"
             close-button
             @ok="logEventWithPayload('ok')"
             @close="logEventWithPayload('close')"
-            @update:open="logEventWithPayload('update:open', $event)"
-            @update:model-open="logEventWithPayload('update:modelOpen', $event)"
+            @update:open="(value) => { openEvents = value; logEventWithPayload('update:open', value) }"
+            @update:model-open="(value) => { openEventsModelOpen = value; logEventWithPayload('update:modelOpen', value) }"
             @window="handleWindowEvent"
             @actions="logEventWithPayload('actions', $event)"
             @actions-lite="logEventWithPayload('actionsLite', $event)"
@@ -552,6 +562,7 @@ const handleWindowEvent = (options: WindowEmitOptions): void => {
           </D1Dialog>
         </DemoFlex>
         <DemoValue label="Last Event" :value="eventName"/>
+        <DemoValue label="History" :value="eventHistory.join(', ') || 'none'"/>
         <DemoValue label="Event Payload" :value="eventPayload"/>
         <DemoFlex>
           <DemoValue :value="openEvents" label="v-model:open"/>

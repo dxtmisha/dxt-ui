@@ -396,6 +396,25 @@ describe('DropzoneInput', () => {
       expect(setSpy).toHaveBeenCalledWith(undefined, nullTargetEvent)
     })
 
+    it('stops checking files at the first match and reuses a single accepted FileList', () => {
+      const props = { accept: '.pdf', multiple: false }
+      const files = new DropzoneFiles()
+      const set = vi.spyOn(files, 'set')
+      const input = new DropzoneInput(props, () => new DropzoneEvents(props), () => files)
+      const accepted = new File([], 'first.pdf')
+      const remaining = new File([], 'second.pdf')
+      const readName = vi.spyOn(remaining, 'name', 'get')
+      const selection = buildFileList([new File([], 'skip.txt'), accepted, remaining])
+
+      invokeHandlers(input.binds.onChange, { target: { files: selection } })
+      expect(set.mock.calls[0]?.[0]?.item(0)).toBe(accepted)
+      expect(readName).not.toHaveBeenCalled()
+
+      const single = buildFileList([accepted])
+      invokeHandlers(input.binds.onChange, { target: { files: single } })
+      expect(set.mock.calls[1]?.[0]).toBe(single)
+    })
+
     it('should extract, filter by accept (extension, wildcard MIME, exact MIME), and slice by multiple on drop and change', () => {
       const props = reactive<DropzoneProps>({
         accept: '.pdf, image/*, text/plain',

@@ -211,23 +211,29 @@ export class DropzoneInput {
       return files
     }
 
-    const sourceFiles = Array.from(files)
-    const matchedFiles = acceptTokens.length > 0
-      ? sourceFiles.filter(file => this.isAcceptedFile(file, acceptTokens))
-      : sourceFiles
+    if (!multiple) {
+      for (let index = 0; index < files.length; index++) {
+        const file = files[index]
+
+        if (file && (acceptTokens.length === 0 || this.isAcceptedFile(file, acceptTokens))) {
+          return files.length === 1 ? files : createFileList(file, false)
+        }
+      }
+
+      return undefined
+    }
+
+    const matchedFiles = Array.from(files).filter(file => this.isAcceptedFile(file, acceptTokens))
 
     if (matchedFiles.length === 0) {
       return undefined
     }
 
-    if (
-      matchedFiles.length === sourceFiles.length
-      && (multiple || matchedFiles.length <= 1)
-    ) {
+    if (matchedFiles.length === files.length) {
       return files
     }
 
-    return createFileList(matchedFiles, multiple)
+    return createFileList(matchedFiles, true)
   }
 
   /**

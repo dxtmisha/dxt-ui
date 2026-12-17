@@ -142,6 +142,104 @@ export abstract class SelectAbstract<
   }
 
   /**
+   * Builds the field and menu dependencies.
+   *
+   * Собирает зависимости поля и меню.
+   * @param emits field event emitter / функция отправки событий поля
+   * @returns shared dependency map / общая карта зависимостей
+   */
+  protected getSharedItems(emits?: ConstrEmit<FieldBasicEmits>): {
+    [K in keyof SelectAbstractConstructors]: {
+      [Property in keyof ConstrItems<SelectAbstractConstructors>[K]]: ConstrItems<SelectAbstractConstructors>[K][Property]
+    }
+  } {
+    return {
+      attributes: {
+        item: FieldAttributesInclude,
+        parameters: () => [this.props]
+      },
+      change: {
+        item: FieldChangeInclude,
+        parameters: () => [this.props]
+      },
+      code: {
+        item: FieldCodeInclude,
+        parameters: () => [this.props]
+      },
+      elementItem: {
+        item: FieldElementInclude,
+        parameters: () => [
+          this.props,
+          this.element
+        ]
+      },
+      event: {
+        item: FieldEventInclude,
+        parameters: () => [
+          this.props,
+          () => this.i('change'),
+          () => this.i('value'),
+          () => this.i('validation'),
+          emits,
+          () => this.callInstance('form', item => item)
+        ]
+      },
+      form: {
+        item: FieldFormInclude,
+        canCreate: () => FieldFormInclude.is(this.props),
+        parameters: () => [
+          this.props,
+          () => this.i('value'),
+          () => this.i('validation')
+        ]
+      },
+      menu: {
+        item: MenuInclude,
+        parameters: () => [
+          this.props,
+          this.naming,
+          this.components,
+          () => this.getMenuExtra()
+        ]
+      },
+      validation: {
+        item: FieldValidationInclude,
+        parameters: () => [
+          this.props,
+          () => this.i('attributes'),
+          () => this.i('value'),
+          () => this.i('change'),
+          () => this.i('code'),
+          undefined,
+          this.isMounted
+        ]
+      },
+      value: {
+        item: FieldValueInclude<ListSelectedList>,
+        parameters: () => [
+          this.props,
+          () => this.i('elementItem'),
+          undefined,
+          true,
+          false,
+          true
+        ]
+      }
+    }
+  }
+
+  /**
+   * Initializes field events, validation and optional form registration.
+   *
+   * Инициализирует события поля, валидацию и регистрацию в форме при её наличии.
+   */
+  protected initializeField(): void {
+    this.i('event')
+    this.i('validation')
+    this.callInstance('form', item => item)
+  }
+
+  /**
    * Computes the trailing icon value for the trigger control.
    *
    * Вычисляет значение замыкающей иконки для элемента управления.

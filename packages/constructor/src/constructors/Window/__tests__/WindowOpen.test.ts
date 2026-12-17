@@ -5,6 +5,7 @@ import { WindowOpen } from '../WindowOpen'
 import type { WindowProps } from '../props'
 
 const frameState = vi.hoisted(() => ({
+  useRealFrame: false,
   next: undefined as (() => boolean) | undefined,
   callback: undefined as (() => void) | undefined,
   immediate: true
@@ -14,7 +15,10 @@ vi.mock('@dxtmisha/functional', async () => {
   const actual = await vi.importActual('@dxtmisha/functional') as any
   return {
     ...actual,
-    frame: (callback: () => void, next?: () => boolean) => {
+    frame: (callback: () => void, next?: () => boolean, end?: () => void) => {
+      if (frameState.useRealFrame) {
+        return actual.frame(callback, next, end)
+      }
       frameState.next = next
       frameState.callback = callback
       if (frameState.immediate) {
@@ -128,6 +132,7 @@ describe('WindowOpen', () => {
   })
 
   afterEach(() => {
+    frameState.useRealFrame = false
     frameState.next = undefined
     frameState.callback = undefined
     frameState.immediate = true
@@ -297,6 +302,45 @@ describe('WindowOpen', () => {
     expect(windowOpen.isMenu.value).toBe(true)
   })
 
+  it('keeps one coordinate loop across repeated context menu moves and reopening', async () => {
+    frameState.useRealFrame = true
+    mockProps.adaptive = 'menu'
+    const queue: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => queue.push(callback))
+    const readStyle = vi.spyOn(window, 'getComputedStyle')
+
+    await windowOpen.setOpen(true)
+    await windowOpen.watchPosition()
+    for (let repeat = 0; repeat < 5; repeat++) {
+      await windowOpen.reset().watchPosition()
+    }
+
+    expect(mockPosition.update).toHaveBeenCalledTimes(6)
+    expect(queue).toHaveLength(1)
+    readStyle.mockClear()
+    mockPosition.update.mockClear()
+    queue.shift()?.(16)
+    expect(readStyle).toHaveBeenCalledOnce()
+    expect(mockPosition.update).toHaveBeenCalledOnce()
+    expect(queue).toHaveLength(1)
+
+    const stale = queue.shift()
+    mockFlash.isOpen.mockReturnValue(true)
+    await windowOpen.close()
+    await vi.runAllTimersAsync()
+    expect(windowOpen.item.value).toBe(false)
+    await windowOpen.setOpen(true)
+    await windowOpen.watchPosition()
+    stale?.(32)
+    expect(queue).toHaveLength(1)
+    await windowOpen.watchPosition()
+    expect(queue).toHaveLength(1)
+
+    await windowOpen.close()
+    queue.shift()?.(48)
+    expect(queue).toHaveLength(0)
+  })
+
   it('should stop the coordinates frame loop on unmount even when the mounted flag stays true', async () => {
     await windowOpen.setOpen(true)
     await windowOpen.watchPosition()
@@ -422,6 +466,31 @@ describe('WindowOpen', () => {
     }
 
     expect(mockHook.before).toHaveBeenCalledWith(true)
+    expect(mockStatus.toDisplay).toHaveBeenCalled()
+    expect(windowOpen.item.value).toBe(true)
+  })
+
+  it('should allow reopening via set(true) while toClose timeout is still pending after closing during display/preparation', async () => {
+    await windowOpen.setOpen(true)
+    mockStatus.isOpen.mockReturnValue(false)
+    mockFlash.isOpen.mockReturnValue(false)
+
+    // Enter toClose() where status becomes close while item.value remains true for 48ms
+    await windowOpen.close()
+    expect(mockStatus.toClose).toHaveBeenCalledTimes(1)
+
+    // Immediately reopen before 48ms timeout completes (isHide() is false here)
+    mockStatus.isHide.mockReturnValue(false)
+    await windowOpen.open()
+    for (let index = 0; index < 10; index++) {
+      await Promise.resolve()
+    }
+
+    // Even after 48ms elapses, the stale toClose timer must be canceled and the window must stay open
+    vi.advanceTimersByTime(60)
+    await Promise.resolve()
+
+    expect(mockHook.before).toHaveBeenLastCalledWith(true)
     expect(mockStatus.toDisplay).toHaveBeenCalled()
     expect(windowOpen.item.value).toBe(true)
   })

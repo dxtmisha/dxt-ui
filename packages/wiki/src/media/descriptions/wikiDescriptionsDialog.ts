@@ -350,6 +350,55 @@ await step('Verify buttonOk=null and buttonClose=null omit default action button
   })
 })
       `
+    },
+    {
+      id: 'DialogTestAriaAndEdgeCases',
+      name: {
+        en: 'Test: ARIA IDs, Bars/Actions options, texts, and numeric 0',
+        ru: 'Тест: ARIA ID, опции Bars/Actions, тексты и числовой 0'
+      },
+      propsName: ['labelId', 'descriptionId', 'textOk', 'textClose', 'barsHide', 'barsLabel', 'barsBackHide', 'actionsHide', 'iconSuccess', 'iconError', 'iconAttrs'],
+      template: `
+        <div class="wiki-storybook-flex">
+          <DesignComponent
+            labelId="custom-dialog-title-id"
+            descriptionId="custom-dialog-desc-id"
+            :label="0"
+            description="ARIA linkage and numeric 0 boundary"
+            textOk="Accept"
+            textClose="Decline"
+            :barsHide="false"
+            barsLabel="Dialog Header"
+            :barsBackHide="true"
+            :actionsHide="false"
+          >
+            <template #control="{ binds }">
+              <button type="button" class="wiki-storybook-button" data-testid="dialog-aria-trigger" v-bind="binds">ARIA &amp; Text Dialog</button>
+            </template>
+          </DesignComponent>
+        </div>
+      `,
+      play: `
+const canvas = within(canvasElement)
+
+await step('Open ARIA Dialog and verify labelId, descriptionId, numeric 0, and custom button texts', async () => {
+  await userEvent.click(canvas.getByTestId('dialog-aria-trigger'))
+  await waitFor(async () => {
+    const openDialog = document.querySelector<HTMLElement>('.design-component[data-status="open"], .design-component[data-status="flash"]')
+    await expect(openDialog).toBeInTheDocument()
+    await expect(openDialog).toHaveAttribute('aria-labelledby', 'custom-dialog-title-id')
+    await expect(openDialog).toHaveAttribute('aria-describedby', 'custom-dialog-desc-id')
+    await expect(document.getElementById('custom-dialog-title-id')).toHaveTextContent('0')
+    await expect(document.getElementById('custom-dialog-desc-id')).toHaveTextContent('ARIA linkage and numeric 0 boundary')
+    await expect(openDialog).toHaveTextContent('Accept')
+    await expect(openDialog).toHaveTextContent('Decline')
+  })
+  await userEvent.keyboard('{Escape}')
+  await waitFor(async () => {
+    await expect(document.querySelector('.design-component[data-status="open"], .design-component[data-status="flash"]')).toBeNull()
+  })
+})
+      `
     }
   ],
   documentation: {

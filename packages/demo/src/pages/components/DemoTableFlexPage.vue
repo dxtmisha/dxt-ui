@@ -93,7 +93,7 @@ const activeSearchColumns = computed<string[] | undefined>(() => (
 ))
 const currentPage = ref<number>(1)
 const rowsPerPage = ref<number>(4)
-const paginatedList = generateRecords(12)
+const paginatedList = generateRecords(28)
 
 const isLazy = ref<boolean>(true)
 const lazyDefaultHeight = ref<string | number>(64)
@@ -169,7 +169,7 @@ const applyRowsPerPage = (rows: number): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="TableFlex">
-    <D1Section>
+    <D1Section class="demo-table-flex-page">
       <D1Group label="Basic Usage (role='table', columns, header, list, column slot)">
         <D1TableFlex
           :columns="dataTableColumns"

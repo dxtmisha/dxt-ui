@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/Table`, `packages/constructor/src/constructors/Table`
 - **Целевой URL**: `http://localhost:3000/component-table`
 - **Справочные материалы**: Нет
-- **Дата последней проверки**: `2026-11-26`
+- **Дата последней проверки**: `2026-12-17`
 - **Всего тест-кейсов**: `6`
 
 ---

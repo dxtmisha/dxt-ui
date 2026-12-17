@@ -60,4 +60,42 @@ describe('SelectValue (SSR)', () => {
     expect(html).toContain('One')
     expect(html).toContain('Two')
   })
+
+  it('renders valid SSR HTML for placeholder and single numeric zero value', async () => {
+    const createSsrComponent = (propsData: SelectValueProps) => defineComponent({
+      setup() {
+        const design = new SelectValueDesign<
+          SelectValueComponents,
+          SelectValueExpose,
+          SelectValueClasses,
+          SelectValueProps
+        >(
+          'd1.selectValue',
+          propsData,
+          {
+            classes: computed(() => ({
+              main: { 'd1-selectValue': true },
+              item: 'd1-selectValue__item',
+              trailing: 'd1-selectValue__trailing'
+            }))
+          } as never
+        )
+
+        return design.render()
+      }
+    })
+
+    const placeholderHtml = await renderToString(
+      createSSRApp({ render: () => h(createSsrComponent({ placeholder: 'Select option' })) })
+    )
+    expect(placeholderHtml).toContain('d1-selectValue--placeholder')
+    expect(placeholderHtml).toContain('Select option')
+
+    const zeroHtml = await renderToString(
+      createSSRApp({
+        render: () => h(createSsrComponent({ value: [{ label: 0 as unknown as string, value: 0, index: '0', type: 'item' }] }))
+      })
+    )
+    expect(zeroHtml).toContain('0')
+  })
 })

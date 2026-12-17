@@ -1,4 +1,4 @@
-import type { Ref } from 'vue'
+import { onScopeDispose, type Ref } from 'vue'
 import type { ConstrBind, ConstrEmit, DesignComp, DesignName } from '@dxtmisha/functional'
 
 import { TouchEventInclude } from '../../classes/TouchEventInclude'
@@ -77,6 +77,15 @@ export class ActionSheet extends ModalAbstract {
 
     this.props = props
     this.touchEventConstructor = touchEvent
+
+    if (this.scope?.active) {
+      this.scope.run(() => {
+        onScopeDispose(() => {
+          this.touchEventInstance?.destroy()
+          this.touchEventInstance = undefined
+        })
+      })
+    }
   }
 
   /**
@@ -87,6 +96,7 @@ export class ActionSheet extends ModalAbstract {
    */
   get touchBinds(): ConstrBind {
     if (!this.props.touchClose) {
+      this.touchEventInstance?.destroy()
       return {}
     }
 

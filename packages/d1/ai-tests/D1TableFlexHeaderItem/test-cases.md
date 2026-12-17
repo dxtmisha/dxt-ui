@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/TableFlexHeaderItem`, `packages/constructor/src/constructors/TableFlexHeaderItem`
 - **Целевой URL**: `http://localhost:3000/component-table-flex-header-item`
 - **Справочные материалы**: Нет
-- **Дата последней проверки**: `2026-11-26`
+- **Дата последней проверки**: `2026-12-17`
 - **Всего тест-кейсов**: `6`
 
 ---

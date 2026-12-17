@@ -6,8 +6,8 @@
 - **Исходный код:** [`TableFlexHeaderItem`](../../src/components/Ui/TableFlexHeaderItem)
 - **Демо / Целевой URL:** `http://localhost:3000/component-table-flex-header-item`
 - **Материалы:** Нет
-- **Дата тестирования (UTC):** `2026-11-26T12:10:01Z`
-- **Среда:** `Headless Chrome (Puppeteer / CDP 127.0.0.1:9222, 1440x900, 768x1024, 375x812)`
+- **Дата тестирования (UTC):** `2026-12-17T12:06:48Z`
+- **Среда:** `Headless Chrome (CDP/Puppeteer, 1440x900, 768x1024, 375x812), Firefox Headless (Gecko via Puppeteer, 1440x900 / 375x812), Safari (Недоступно в текущей среде: CoreSimulatorService недоступен)`
 - **Покрытие тест-кейсами:** 6 / 6 (`100%`)
 - **Сводка:** **6 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все визуальные, интерактивные, граничные, адаптивные, A11y и runtime-проверки пройдены без ошибок и предупреждений Vue.
 
@@ -19,13 +19,13 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Базовый рендер 43 flex-заголовков D1TableFlexHeaderItem: сортировка, tooltip, data-colspan и скелетон | ✅ | Отрендерено групп: `9`, экземпляров компонента: `43`, видимых с нулевыми размерами: `0`. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Базовый рендер 43 flex-заголовков D1TableFlexHeaderItem: сортировка, tooltip, data-colspan и скелетон | ✅ | Отрендерено групп: `9`, экземпляров компонента: `43` (Chrome и Firefox), видимых с нулевыми размерами: `0`. | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
 
 ### 2.2 Интерактивность и управление состоянием (`INT`)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-INT-001` | Клик по чипу сортировки (aria-sort), tooltip, отсутствие утечки scope/colspan на div и mount/unmount | ✅ | Подтверждены переходы состояния и жизненный цикл: `{"dom":{"roleColHeaderCount":42,"invalidScopeAttr":0,"invalidColspanAttr":0},"afterClick":{"ariaSortCount":1},"mountToggleWorked":true}`. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
+| `TC-INT-001` | Клик по чипу сортировки (aria-sort), tooltip, отсутствие утечки scope/colspan на div и mount/unmount | ✅ | Подтверждены переходы состояния и жизненный цикл: `{"dom":{"roleColHeaderCount":41,"roleRowHeaderCount":2,"invalidScopeAttr":0,"invalidColspanAttr":0},"afterClick":{"ariaSortCount":1},"mountToggleWorked":true}`. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
 
 ### 2.3 Граничные случаи (`BND`)
 
@@ -37,13 +37,13 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-RSP-001` | Проверка адаптивности на ключевых разрешениях | ✅ | Размеры страницы без переполнения (1440x900: 1440/1440; 768x1024: 768/768; 375x812: 375/375). | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
+| `TC-RSP-001` | Проверка адаптивности на ключевых разрешениях | ✅ | Размеры страницы без переполнения в Chrome (`1440/1440`, `768/768`, `375/375`) и Firefox (`375/375`). | ![TC-RSP-001](./screenshots/TC-RSP-001.png) |
 
 ### 2.5 Доступность (`A11Y`)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-A11Y-001` | ARIA-роль role="columnheader", aria-sort, invalidScopeAttr: 0 и invalidColspanAttr: 0 | ✅ | Проверена семантика и ARIA-атрибуты в живом DOM: `{"dom":{"roleColHeaderCount":42,"invalidScopeAttr":0,"invalidColspanAttr":0},"afterClick":{"ariaSortCount":1},"mountToggleWorked":true}`. | — |
+| `TC-A11Y-001` | ARIA-роль role="columnheader", aria-sort, invalidScopeAttr: 0 и invalidColspanAttr: 0 | ✅ | Проверена семантика и ARIA-атрибуты в живом DOM: `{"roleColHeaderCount":41,"roleRowHeaderCount":2,"invalidScopeAttr":0,"invalidColspanAttr":0,"ariaSortCount":1}`. | — |
 
 ### 2.6 Логи и консоль (`LOG`)
 

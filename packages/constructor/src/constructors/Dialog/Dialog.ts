@@ -119,8 +119,11 @@ export class Dialog extends ModalAbstract {
       () => ({
         adaptive: 'modal',
         ...(this.props.image !== undefined ? { image: this.props.image } : {}),
+        ...(this.props.imageAttrs !== undefined ? { imageAttrs: this.props.imageAttrs } : {}),
         ...(this.props.imagePosition !== undefined ? { imagePosition: this.props.imagePosition } : {}),
-        ...(this.props.closeButton !== undefined ? { closeButton: this.props.closeButton } : {})
+        ...(this.props.closeButton !== undefined ? { closeButton: this.props.closeButton } : {}),
+        ...(this.props.labelId ? { ariaLabelledby: this.props.labelId } : {}),
+        ...(this.props.descriptionId ? { ariaDescribedby: this.props.descriptionId } : {})
       }),
       undefined,
       () => this.extraActions

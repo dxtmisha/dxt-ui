@@ -45,8 +45,14 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
   /** Sequence counter to cancel stale async transitions / Счётчик последовательности для отмены устаревших асинхронных переходов */
   protected frameSequence: number = 0
 
+  /** Opening sequence with an active coordinate loop / Номер открытия с активным отслеживанием координат */
+  protected coordinatesSequence?: number
+
   /** Identifies the latest request while a before hook is pending / Номер последнего запроса во время ожидания хука before */
   protected requestSequence: number = 0
+
+  /** Identifies whether a delayed toClose completion is pending / Флаг активного таймера отложенного закрытия toClose */
+  protected closing: boolean = false
 
   /** Unmounted flag to prevent post-unmount transitions / Флаг размонтирования для предотвращения переходов после размонтирования */
   protected unmounted: boolean = false
@@ -139,14 +145,15 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
    */
   readonly set = async (open?: boolean): Promise<void> => {
     const targetOpen = Boolean(open)
+    const isClosing = this.status().isHide() || this.closing
 
-    if (targetOpen && this.status().isHide()) {
+    if (targetOpen && isClosing) {
       this.item.value = false
     }
 
     if (
       this.item.value !== targetOpen
-      && !(!targetOpen && this.status().isHide())
+      && !(!targetOpen && isClosing)
     ) {
       await this.toggle()
     } else {
@@ -420,7 +427,9 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
    * Отменяет ожидающие кадры анимации, таймеры и интервал проверки DOM.
    */
   protected clearAsync(): void {
+    this.closing = false
     this.frameSequence++
+    this.coordinatesSequence = undefined
     this.frameResolve?.(false)
     this.frameResolve = undefined
     this.clearTimer()
@@ -520,12 +529,14 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
    */
   protected toClose(): void {
     const sequence = this.frameSequence
+    this.closing = true
 
     this.startTimeout(async () => {
       if (!this.isSequenceActive(sequence)) {
         return
       }
 
+      this.closing = false
       await this.setOpen(false)
       if (!this.isSequenceActive(sequence)) {
         return
@@ -572,6 +583,12 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
   protected watchCoordinates(): this {
     const sequence = this.frameSequence
 
+    if (this.coordinatesSequence === sequence) {
+      return this
+    }
+
+    this.coordinatesSequence = sequence
+
     frame(
       () => {
         const element = this.element().getMain()
@@ -594,7 +611,12 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
       },
       () => this.isSequenceActive(sequence)
         && this.item.value
-        && !this.status().isHide()
+        && !this.status().isHide(),
+      () => {
+        if (this.coordinatesSequence === sequence) {
+          this.coordinatesSequence = undefined
+        }
+      }
     )
 
     return this

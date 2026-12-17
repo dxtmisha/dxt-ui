@@ -113,6 +113,7 @@ export class ActionSheetDesign<
     props: WindowControlItem
   ): VNode[] => {
     const children: VNode[] = this.renderTitle(props)
+    const touchBinds = this.item.touchBinds
 
     if (this.props.touchClose) {
       return [h(
@@ -120,7 +121,7 @@ export class ActionSheetDesign<
         {
           key: 'touch',
           class: this.classes?.value.touch,
-          ...this.item.touchBinds
+          ...touchBinds
         },
         [
           h('div', {

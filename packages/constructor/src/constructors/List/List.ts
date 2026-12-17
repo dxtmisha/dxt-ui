@@ -389,6 +389,10 @@ export class List extends DesignLogicAbstract<
 
   /** Mount lifecycle hook registering search highlight watcher and preparing selected item / Хук монтирования для наблюдателя поиска и подготовки выбранного элемента */
   protected override readonly onMounted = async (): Promise<void> => {
+    this.isDestroyed = false
+    this.stopSearchWatch?.()
+    this.stopLiteWatch?.()
+
     this.stopSearchWatch = watch(
       () => (this.props.control ? this.i('search').item.value : undefined),
       () => {
