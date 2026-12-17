@@ -167,6 +167,7 @@ export class ListGroupDesign<
         'head',
         undefined,
         {
+          ...item,
           open: this.item.isOpen(),
           ...item.binds
         }

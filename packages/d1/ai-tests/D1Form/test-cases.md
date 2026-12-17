@@ -4,8 +4,8 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/Form` (`packages/constructor/src/constructors/Form`)
 - **Целевой URL**: `http://localhost:3000/component-form`
 - **Справочные материалы**: `Нет`
-- **Последняя проверка / обновление**: `2026-11-25`
-- **Всего тест-кейсов**: `13`
+- **Последняя проверка / обновление**: `2026-12-17`
+- **Всего тест-кейсов**: `15`
 
 ---
 
@@ -14,7 +14,7 @@
 | Категория | Код | Количество | Приоритеты | Область фокуса |
 | :--- | :--- | :---: | :--- | :--- |
 | **Визуал и токены** | `VIS` | 2 | P0, P1 | Полная кастомная форма со слотами (`header`/`default`/`footer`) и нативный режим (`native=true`) |
-| **Интерактивность и функциональность** | `INT` | 5 | P0, P1 | Методы `defineExpose` (`checkValidity`, `set`, `getValues`, `setValues`, `setValuesAll`, `reset`, `submit`), нативная форма, однонаправленный проп `:value` (`@update:value`), валидация invalid -> valid -> reset, жизненный цикл `v-if` |
+| **Интерактивность и функциональность** | `INT` | 7 | P0, P1 | Методы `defineExpose` (`checkValidity`, `set`, `getValues`, `setValues`, `setValuesAll`, `reset`, `submit`), нативная форма, однонаправленный проп `:value` (`@update:value`), валидация invalid -> valid -> reset, жизненный цикл `v-if`, однопроходный сбор `data`+`values` и однопроходное обновление ошибок при вводе |
 | **Границы и крайние случаи** | `BND` | 2 | P1 | Проброс HTML-атрибутов (`action`, `method`, `enctype`, `target`, `autocomplete`, `novalidate`), пустая форма, `""`/`"   "`/`0`/Unicode/XSS и узкий контейнер (`240px`) |
 | **Адаптивность и вьюпорты** | `RSP` | 1 | P1 | Desktop (`1440×900`), Tablet (`768×1024`), Mobile (`375×812`, `320×568`) |
 | **Доступность (A11Y)** | `A11Y` | 1 | P0 | Семантический тег `<form>`, `aria-label`, `<fieldset>`/`<legend>`, наличие `novalidate`, слоты `#header`/`#footer`, отправка по `Enter` |
@@ -96,6 +96,28 @@
   1. Нажать `Toggle Mount` (размонтировать форму) и повторно нажать `Toggle Mount` (смонтировать).
 - **Ожидаемый результат**: Форма чисто размонтируется (`onUnmounted`) и повторно монтируется (`onMounted`) без предупреждений и ошибок.
 - **Тип доказательства**: `Console/Log`
+
+#### [TC-INT-006] Однопроходный сбор `data` и `values` при пользовательском вводе (`FormElementsValue.getDataAndValues`)
+- **Приоритет**: `P0 (Critical)`
+- **Категория**: `Interactive & Functional`
+- **Предусловия**: Открыта основная кастомная форма (`native=false`), видна панель `Events & Form State`.
+- **Шаги**:
+  1. Ввести новое значение (например, `single_pass_user`) в поле `Username` и отследить события `input`, `inputLite`, `inputValues`, `update:modelValue`.
+  2. Изменить состояние `Switch` (`Newsletter`) и нажать `Get Values`.
+  3. Сравнить `fieldsCount` и `username` в `Event Payload` с данными в `Current Form Values (v-model)` и `getValues() Snapshot`.
+- **Ожидаемый результат**: Все события (`input`, `inputLite`, `inputValues`, `change`, `changeLite`, `changeValues`, `update:modelValue`) получают согласованные `data` и `values` за один проход без рассинхронизации.
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-006.png`)
+
+#### [TC-INT-007] Однопроходное обновление ошибок при вводе и очистке обязательного поля (`FormError.update`)
+- **Приоритет**: `P0 (Critical)`
+- **Категория**: `Interactive & Functional`
+- **Предусловия**: Открыта группа `Validation & Invalid State Flow`, поле `Required Invitation Code` пустое.
+- **Шаги**:
+  1. Нажать `Check Validation` — убедиться в `valid=false`.
+  2. Ввести вручную текст `CODE-100` в поле `Required Invitation Code` и нажать `Check Validation` — убедиться в `valid=true`.
+  3. Очистить поле `Required Invitation Code` и снова нажать `Check Validation` — убедиться в возврате `valid=false`.
+- **Ожидаемый результат**: `FormError.update()` корректно пересчитывает `error` и `errors` за один проход при каждом изменении поля (`invalid -> valid -> invalid`).
+- **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-007.png`)
 
 ### 2.3 Граничные значения и краевые случаи (`BND`)
 

@@ -6,8 +6,8 @@
 - **Исходный код:** [`D1Accordion`](../../src/components/Ui/Accordion), [`Accordion`](../../../constructor/src/constructors/Accordion), [`DemoAccordionPage.vue`](../../../demo/src/pages/components/DemoAccordionPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-accordion`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T04:14:59Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-17T09:29:38Z`
+- **Окружение:** `Headless Chrome (Puppeteer / CDP 127.0.0.1:9222, Desktop 1440×900, Tablet 768×1024, Mobile 375×812), Headless Firefox (Puppeteer WebDriver BiDi); Xcode Simulator / safaridriver недоступен в текущей среде`
 - **Покрытие тест-кейсов:** `20 / 20` (`100%`)
 - **Итог:** **20 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все визуальные, интерактивные, граничные, адаптивные, A11y и runtime-сценарии `D1Accordion` пройдены успешно без ошибок, предупреждений и горизонтального переполнения после добавления `min-width: 0; max-width: 100%; overflow-wrap: anywhere;` в `Cell/style.scss`.
 

@@ -41,7 +41,18 @@ export class FormElementsValue {
    * @returns object with name to validation data mapping / объект сопоставления имени и данных валидации
    */
   getData(): FormElementsData {
+    return this.getDataAndValues().data
+  }
+
+  /**
+   * Returns both validation data and values of registered form elements in a single pass.
+   *
+   * Возвращает данные валидации и значения зарегистрированных элементов формы за один проход.
+   * @returns object containing form elements data and values / объект с данными валидации и значениями элементов формы
+   */
+  getDataAndValues(): { data: FormElementsData, values: FormElementsValues } {
     const data: FormElementsData = {}
+    const values: FormElementsValues = {}
 
     for (const element of this.elements().get().value) {
       const value = this.getElementValue(element)
@@ -59,9 +70,16 @@ export class FormElementsValue {
 
         setFormRecordValue(data, element.name, nextData)
       }
+
+      if (!isNull(value)) {
+        setFormRecordValue(values, element.name, value)
+      }
     }
 
-    return data
+    return {
+      data,
+      values
+    }
   }
 
   /**
@@ -94,17 +112,7 @@ export class FormElementsValue {
    * @returns object with name to value mapping / объект сопоставления имени и значения
    */
   getValues(): FormElementsValues {
-    const values: FormElementsValues = {}
-
-    for (const element of this.elements().get().value) {
-      const value = this.getElementValue(element)
-
-      if (!isNull(value)) {
-        setFormRecordValue(values, element.name, value)
-      }
-    }
-
-    return values
+    return this.getDataAndValues().values
   }
 
   /**

@@ -6,8 +6,8 @@
 - **Исходный код:** [`ListGroup`](packages/d1/src/components/Ui/ListGroup) ([`constructor`](packages/constructor/src/constructors/ListGroup), [`demo`](packages/demo/src/pages/components/DemoListGroupPage.vue))
 - **Демо / целевой URL:** `http://localhost:3000/component-list-group`
 - **Материалы:** `None`
-- **Дата тестирования (UTC):** `2026-11-25T07:53:35Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
+- **Дата тестирования (UTC):** `2026-12-17T09:55:17Z`
+- **Окружение:** `Headless Chrome (Puppeteer, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568), Headless Firefox (Puppeteer WebDriver BiDi); Xcode Simulator / safaridriver недоступен в текущей среде`
 - **Покрытие тест-кейсов:** 10 / 10 (`100%`)
 - **Итог:** **10 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — `D1ListGroup` полностью прошёл все проверки (SSR `HTTP 200`, раскрытие/сворачивание, разделители `divider`, `disabled`, scoped-слоты, вложенность, узкий контейнер `240px`, адаптивность `1440×900`–`320×568`, `v-if` цикл и чистота консоли).
 

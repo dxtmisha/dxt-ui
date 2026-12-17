@@ -6,8 +6,8 @@
 - **Исходный код:** [`D1Bars`](../../src/components/Ui/Bars), [`Bars`](../../../constructor/src/constructors/Bars), [`DemoBarsPage.vue`](../../../demo/src/pages/components/DemoBarsPage.vue)
 - **Целевой URL:** `http://localhost:3000/component-bars`
 - **Материалы (`materials/`):** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T04:41:41Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-17T09:29:38Z`
+- **Окружение:** `Headless Chrome (Puppeteer / CDP 127.0.0.1:9222, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568), Headless Firefox (Puppeteer WebDriver BiDi); Xcode Simulator / safaridriver недоступен в текущей среде`
 - **Покрытие тест-кейсов:** `14 / 14` (`100%`)
 - **Итог:** **14 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все 14 сценариев `D1Bars` пройдены успешно: SSR-ответ `HTTP 200` (`hasComponent: true`), корректная синхронизация `v-model:action` и `v-model:modelAction`, блокировка событий на `disabled` и `loading` кнопках, `0` горизонтальных переполнений на всех 4 вьюпортах и `0` ошибок консоли, Vue или сети.
 

@@ -336,8 +336,8 @@ const getCloseText = (): string => 'Dismiss action bar'
         </DemoFlex>
         <DemoBox>
           <D1Bars
-            v-model:action="isEventAction"
-            v-model:model-action="isEventModelAction"
+            :action="isEventAction"
+            :model-action="isEventModelAction"
             label="Event Tracker"
             description="Interact with the back button or action buttons to track all emitted events"
             action-label="Action Mode Events"
@@ -350,8 +350,8 @@ const getCloseText = (): string => 'Dismiss action bar'
             ]"
             @click="(event, value) => recordEvent('click', event, value)"
             @click-lite="(value) => recordEvent('clickLite', value)"
-            @update:action="(value) => recordEvent('update:action', value)"
-            @update:model-action="(value) => recordEvent('update:modelAction', value)"
+            @update:action="(value) => { isEventAction = value; recordEvent('update:action', value) }"
+            @update:model-action="(value) => { isEventModelAction = value; recordEvent('update:modelAction', value) }"
           />
         </DemoBox>
         <DemoValue :value="eventName"/>

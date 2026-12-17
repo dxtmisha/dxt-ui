@@ -209,5 +209,37 @@ describe('FormEvent', () => {
         formEvent.onSubmit(new SubmitEvent('submit'))
       }).not.toThrow()
     })
+
+    it('should invoke element getValue only once per element during onInput and onChange', () => {
+      const elements = new FormElements()
+      const elementsValue = new FormElementsValue(() => elements)
+      const native = new FormElementsNative(ref(undefined))
+      const formValue = new FormValue({ native: false }, () => elementsValue, () => native)
+      const emits = vi.fn()
+      const model = new ModelInclude<FormElementsValues>('value', emits)
+      const formEvent = new FormEvent(() => model, () => formValue, emits)
+      const getValue = vi.fn(() => 'val')
+
+      for (let index = 0; index < 100; index++) {
+        elements.register({
+          id: `field-${index}`,
+          name: `field-${index}`,
+          value: ref('val'),
+          getValue,
+          setValue: vi.fn(),
+          clear: vi.fn(),
+          isChanged: () => false,
+          checkValidity: () => true,
+          getValidationMessage: () => ''
+        })
+      }
+
+      formEvent.onInput(new InputEvent('input'))
+      expect(getValue).toHaveBeenCalledTimes(100)
+
+      getValue.mockClear()
+      formEvent.onChange(new Event('change'))
+      expect(getValue).toHaveBeenCalledTimes(100)
+    })
   })
 })
