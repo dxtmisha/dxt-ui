@@ -231,7 +231,6 @@ export class Window extends DesignLogicAbstract<
     },
     persistent: {
       item: WindowPersistent,
-      conditions: () => WindowPersistent.is(this.props),
       canCreate: () => WindowPersistent.is(this.props),
       parameters: () => [
         this.props,

@@ -134,6 +134,8 @@ describe('Window (orchestrator unit)', () => {
       windowItem.triggerMounted()
       await nextTick()
 
+      expect(windowItem.instantiatedItems.persistent).toBeUndefined()
+      expect(windowItem.callInstance('persistent', item => item)).toBeDefined()
       expect(windowItem.instantiatedItems.persistent).toBeDefined()
       expect(windowItem.instantiatedItems.staticMode).toBeDefined()
       expect(windowItem.instantiatedItems.image).toBeUndefined()
@@ -461,6 +463,8 @@ describe('Window (orchestrator unit)', () => {
       await nextTick()
 
       expect(persistentItem.hasInstance('esc')).toBe(false)
+      expect(persistentItem.hasInstance('persistent')).toBe(false)
+      expect(persistentItem.callInstance('persistent', item => item)).toBeDefined()
       expect(persistentItem.hasInstance('persistent')).toBe(true)
 
       persistentItem.triggerUnmounted()

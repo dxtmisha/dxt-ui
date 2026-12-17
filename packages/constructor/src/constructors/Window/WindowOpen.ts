@@ -45,6 +45,9 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
   /** Sequence counter to cancel stale async transitions / Счётчик последовательности для отмены устаревших асинхронных переходов */
   protected frameSequence: number = 0
 
+  /** Identifies the latest request while a before hook is pending / Номер последнего запроса во время ожидания хука before */
+  protected requestSequence: number = 0
+
   /** Unmounted flag to prevent post-unmount transitions / Флаг размонтирования для предотвращения переходов после размонтирования */
   protected unmounted: boolean = false
 
@@ -128,9 +131,9 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
   }
 
   /**
-   * Changes the current state.
+   * Requests visibility and invalidates any superseded hook decision.
    *
-   * Изменяет текущее состояние.
+   * Запрашивает видимость окна и отменяет устаревшее решение хука.
    * @param open the value of the current state / значение текущего состояния
    * @returns promise that resolves when the state is toggled / промис, который разрешается при переключении состояния
    */
@@ -146,6 +149,8 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
       && !(!targetOpen && this.status().isHide())
     ) {
       await this.toggle()
+    } else {
+      this.requestSequence++
     }
   }
 
@@ -237,7 +242,7 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
     if (this.status().isHide()) {
       this.toClose()
     } else if (!this.status().isOpen()) {
-      this.hook().closing().then()
+      void this.hook().closing()
     }
   }
 
@@ -252,7 +257,7 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
     this.registerWatch(watch(() => this.props.open, () => this.set(this.props.open)))
 
     if (this.props.open) {
-      this.set(this.props.open)
+      void this.set(this.props.open)
     }
   }
 
@@ -302,13 +307,18 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
 
     const toOpen = !this.item.value
     const beforeSequence = this.frameSequence
+    const requestSequence = ++this.requestSequence
 
     if (toOpen) {
       this.tabIndex().updateOldElement()
     }
 
     if (await this.hook().before(toOpen)) {
-      if (beforeSequence !== this.frameSequence || this.unmounted) {
+      if (
+        requestSequence !== this.requestSequence
+        || beforeSequence !== this.frameSequence
+        || this.unmounted
+      ) {
         return
       }
 
@@ -494,7 +504,7 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
       return
     }
 
-    this.hook().opening()
+    void this.hook().opening()
     this.resetClicks()
 
     if (!this.props.embedded) {

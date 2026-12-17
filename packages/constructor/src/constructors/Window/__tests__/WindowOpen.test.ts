@@ -491,4 +491,74 @@ describe('WindowOpen', () => {
     frameState.callback?.()
     expect(mockOrigin.update).not.toHaveBeenCalled()
   })
+
+  it('should ignore a late beforeOpening approval after set(false) cancels the request', async () => {
+    let resolveBefore!: (allowed: boolean) => void
+    mockHook.before.mockImplementation(() => new Promise<boolean>((resolve) => {
+      resolveBefore = resolve
+    }))
+
+    const openPromise = windowOpen.set(true)
+    expect(mockHook.before).toHaveBeenCalledWith(true)
+
+    await windowOpen.set(false)
+    resolveBefore(true)
+    await openPromise
+
+    vi.advanceTimersByTime(1000)
+
+    expect(windowOpen.item.value).toBe(false)
+    expect(mockStatus.toDisplay).not.toHaveBeenCalled()
+    expect(mockEmit.on).not.toHaveBeenCalled()
+  })
+
+  it('should ignore a late beforeClosing approval after set(true) keeps the window open', async () => {
+    await windowOpen.setOpen(true)
+
+    let resolveBefore!: (allowed: boolean) => void
+    mockHook.before.mockImplementation(() => new Promise<boolean>((resolve) => {
+      resolveBefore = resolve
+    }))
+
+    const closePromise = windowOpen.set(false)
+    expect(mockHook.before).toHaveBeenCalledWith(false)
+
+    await windowOpen.set(true)
+    resolveBefore(true)
+    await closePromise
+
+    vi.advanceTimersByTime(1000)
+
+    expect(windowOpen.item.value).toBe(true)
+    expect(mockStatus.toHide).not.toHaveBeenCalled()
+    expect(mockStatus.toClose).not.toHaveBeenCalled()
+    expect(mockEmit.on).not.toHaveBeenCalled()
+  })
+
+  it('should ignore an earlier pending beforeOpening approval when a newer open request supersedes it', async () => {
+    const resolvers: Array<(allowed: boolean) => void> = []
+    mockHook.before.mockImplementation(() => new Promise<boolean>((resolve) => {
+      resolvers.push(resolve)
+    }))
+
+    const firstOpen = windowOpen.open()
+    const secondOpen = windowOpen.open()
+    expect(resolvers).toHaveLength(2)
+
+    // Resolving the first (superseded) request must not open the window
+    resolvers[0]!(true)
+    await firstOpen
+    expect(windowOpen.item.value).toBe(false)
+    expect(mockStatus.toDisplay).not.toHaveBeenCalled()
+
+    // Resolving the latest request opens the window once
+    resolvers[1]!(true)
+    await secondOpen
+    for (let index = 0; index < 10; index++) {
+      await Promise.resolve()
+    }
+
+    expect(windowOpen.item.value).toBe(true)
+    expect(mockStatus.toDisplay).toHaveBeenCalledTimes(1)
+  })
 })

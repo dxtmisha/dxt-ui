@@ -307,12 +307,10 @@ src/constructors/Window/WindowPersistent.ts
 src/constructors/Window/WindowStatic.ts
 src/constructors/Window/WindowStatus.ts
 src/constructors/Window/WindowStyles.ts
-src/constructors/Window/WindowOpen.ts
 src/constructors/Window/WindowHidden.ts
 src/constructors/Window/WindowVerification.ts
 src/constructors/Window/WindowEvent.ts
 src/constructors/Window/WindowInclude.ts
-src/constructors/Window/Window.ts
 src/constructors/Window/WindowDesign.tsx
 
 src/constructors/Actions/ActionsInclude.ts
@@ -367,3 +365,5 @@ src/constructors/PageArea/PageArea.ts
 src/constructors/PageArea/PageAreaDesign.tsx
 src/constructors/Placeholder/Placeholder.ts
 src/constructors/Placeholder/PlaceholderDesign.tsx
+src/constructors/Window/WindowOpen.ts
+src/constructors/Window/Window.ts

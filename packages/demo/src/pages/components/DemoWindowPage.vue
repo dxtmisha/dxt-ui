@@ -82,9 +82,16 @@ const isWindowHidden = ref<boolean>(false)
 const isStaticMode = ref<boolean>(false)
 const isOpenAllowed = ref<boolean>(true)
 const isCloseAllowed = ref<boolean>(true)
+const isAsyncHookOpen = ref<boolean>(false)
+const asyncHookStatus = ref<string>('Idle')
+const isDelayedHookOpen = ref<boolean>(false)
+const delayedHookLog = ref<string>('Idle (prep: 0, open: 0, close: 0)')
+const showCornerTriggers = ref<boolean>(false)
 const isLifecycleMounted = ref<boolean>(true)
 const hookHistory = ref<string>('Idle')
 const windowReference = ref<WindowExpose | null>(null)
+let pendingAsyncResolver: ((allowed: boolean) => void) | null = null
+let delayedHookCounts = { preparation: 0, opening: 0, closing: 0 }
 
 const xssPayload = '<img src=x onerror=alert(1)>'
 const longUnbrokenText = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
@@ -171,6 +178,69 @@ const onBeforeClosing = (): boolean => {
 const onClosing = (): boolean => {
   hookHistory.value = 'closing -> closed'
   return true
+}
+
+const onAsyncBeforeOpening = (): Promise<boolean> => {
+  asyncHookStatus.value = 'beforeOpening pending'
+  return new Promise<boolean>((resolve) => {
+    pendingAsyncResolver = (allowed: boolean) => {
+      asyncHookStatus.value = `beforeOpening resolved (${allowed})`
+      resolve(allowed)
+    }
+  })
+}
+
+const onAsyncBeforeClosing = (): Promise<boolean> => {
+  asyncHookStatus.value = 'beforeClosing pending'
+  return new Promise<boolean>((resolve) => {
+    pendingAsyncResolver = (allowed: boolean) => {
+      asyncHookStatus.value = `beforeClosing resolved (${allowed})`
+      resolve(allowed)
+    }
+  })
+}
+
+const resolveAsyncHook = (allowed: boolean): void => {
+  const resolver = pendingAsyncResolver
+  pendingAsyncResolver = null
+  resolver?.(allowed)
+}
+
+const updateDelayedHookLog = (stage: string): void => {
+  delayedHookLog.value = `${stage} (prep: ${delayedHookCounts.preparation}, open: ${delayedHookCounts.opening}, close: ${delayedHookCounts.closing})`
+}
+
+const onDelayedPreparation = (): Promise<void> => {
+  delayedHookCounts.preparation++
+  updateDelayedHookLog('preparation')
+  return new Promise(resolve => setTimeout(resolve, 60))
+}
+
+const onDelayedBeforeOpening = (): Promise<boolean> => {
+  updateDelayedHookLog('beforeOpening')
+  return new Promise(resolve => setTimeout(() => resolve(true), 40))
+}
+
+const onDelayedOpening = (): boolean => {
+  delayedHookCounts.opening++
+  updateDelayedHookLog('opening')
+  return true
+}
+
+const onDelayedBeforeClosing = (): Promise<boolean> => {
+  updateDelayedHookLog('beforeClosing')
+  return new Promise(resolve => setTimeout(() => resolve(true), 40))
+}
+
+const onDelayedClosing = (): boolean => {
+  delayedHookCounts.closing++
+  updateDelayedHookLog('closing')
+  return true
+}
+
+const resetDelayedHookCounts = (): void => {
+  delayedHookCounts = { preparation: 0, opening: 0, closing: 0 }
+  delayedHookLog.value = 'Idle (prep: 0, open: 0, close: 0)'
 }
 
 const exposeStatus = computed<string>(() => {
@@ -576,6 +646,96 @@ const exposeStatus = computed<string>(() => {
             </div>
           </D1Window>
         </DemoFlex>
+      </D1Group>
+
+      <D1Group label="Menu Viewport Positioning (Corners & Edges)">
+        <DemoFlex align="center">
+          <D1Button
+            :label="showCornerTriggers ? 'Hide Corner Triggers' : 'Show Corner Triggers'"
+            primary
+            @click="showCornerTriggers = !showCornerTriggers"
+          />
+          <DemoValue label="Corner Triggers" :value="showCornerTriggers"/>
+        </DemoFlex>
+        <div v-if="showCornerTriggers" class="demo-window-page__corners">
+          <div class="demo-window-page__corner demo-window-page__corner--top-left">
+            <D1Window adaptive="menu" axis="y" :indent="8">
+              <template #control="{ binds }">
+                <D1Button label="Corner Top-Left (Y)" secondary v-bind="binds"/>
+              </template>
+              <div class="demo-window-page__content" data-testid="corner-menu-top-left">
+                <p>Top-left corner menu anchored below control.</p>
+              </div>
+            </D1Window>
+          </div>
+
+          <div class="demo-window-page__corner demo-window-page__corner--top-right">
+            <D1Window adaptive="menu" axis="y" :indent="8">
+              <template #control="{ binds }">
+                <D1Button label="Corner Top-Right (Y)" secondary v-bind="binds"/>
+              </template>
+              <div class="demo-window-page__content" data-testid="corner-menu-top-right">
+                <p>Top-right corner menu flips left to stay inside viewport bounds.</p>
+              </div>
+            </D1Window>
+            <D1Window adaptive="menu" axis="x" :indent="8">
+              <template #control="{ binds }">
+                <D1Button label="Corner Top-Right (X)" secondary v-bind="binds"/>
+              </template>
+              <div class="demo-window-page__content" data-testid="corner-menu-top-right-x">
+                <p>Horizontal axis menu flips to the left of right-edge trigger.</p>
+              </div>
+            </D1Window>
+          </div>
+
+          <div class="demo-window-page__corner demo-window-page__corner--bottom-left">
+            <D1Window adaptive="menu" axis="y" :indent="8">
+              <template #control="{ binds }">
+                <D1Button label="Corner Bottom-Left (Y)" secondary v-bind="binds"/>
+              </template>
+              <div class="demo-window-page__content" data-testid="corner-menu-bottom-left">
+                <p>Bottom-left corner menu flips upward above control.</p>
+              </div>
+            </D1Window>
+          </div>
+
+          <div class="demo-window-page__corner demo-window-page__corner--bottom-right">
+            <D1Window adaptive="menu" axis="y" :indent="8">
+              <template #control="{ binds }">
+                <D1Button label="Corner Bottom-Right (Y)" secondary v-bind="binds"/>
+              </template>
+              <div class="demo-window-page__content" data-testid="corner-menu-bottom-right">
+                <p>Bottom-right corner menu flips upward and inward from both edges.</p>
+              </div>
+            </D1Window>
+          </div>
+        </div>
+      </D1Group>
+
+      <D1Group label="Menu Scroll Tracking (Page & Scrollable Container)">
+        <DemoFlex>
+          <D1Window adaptive="menu" axis="y" :indent="8">
+            <template #control="{ binds }">
+              <D1Button label="Open Page-Scroll Menu" primary v-bind="binds"/>
+            </template>
+            <div class="demo-window-page__content" data-testid="page-scroll-menu">
+              <p>Tracks trigger position smoothly as the page scrolls.</p>
+            </div>
+          </D1Window>
+        </DemoFlex>
+
+        <DemoBox class="demo-window-page__scroll-box" data-testid="inner-scroll-container">
+          <div class="demo-window-page__scroll-spacer">Scrollable Container Top Area</div>
+          <D1Window adaptive="menu" axis="y" :indent="8">
+            <template #control="{ binds }">
+              <D1Button label="Open Container-Scroll Menu" secondary v-bind="binds"/>
+            </template>
+            <div class="demo-window-page__content" data-testid="container-scroll-menu">
+              <p>Follows the anchor element when scrolling the parent container.</p>
+            </div>
+          </D1Window>
+          <div class="demo-window-page__scroll-spacer">Scrollable Container Bottom Area</div>
+        </DemoBox>
       </D1Group>
 
       <D1Group label="Viewport Alignments (All 13)">
@@ -1036,6 +1196,74 @@ const exposeStatus = computed<string>(() => {
           </D1Window>
         </DemoFlex>
         <DemoValue label="Last Hook" :value="hookHistory"/>
+        <DemoFlex>
+          <D1Button
+            :label="`Toggle Async Hook Open (${isAsyncHookOpen})`"
+            secondary
+            @click="isAsyncHookOpen = !isAsyncHookOpen"
+          />
+          <D1Button
+            label="Approve Pending Hook"
+            primary
+            @click="resolveAsyncHook(true)"
+          />
+          <D1Button
+            label="Reject Pending Hook"
+            outline
+            @click="resolveAsyncHook(false)"
+          />
+          <D1Window
+            v-model:open="isAsyncHookOpen"
+            :before-opening="onAsyncBeforeOpening"
+            :before-closing="onAsyncBeforeClosing"
+          >
+            <template #title>
+              <h3 class="demo-window-page__title">Async Guarded Window</h3>
+            </template>
+            <div class="demo-window-page__content">
+              <p>Uses Promise-based beforeOpening and beforeClosing hooks to verify async approval and cancellation.</p>
+            </div>
+            <template #footer="{ classesWindow }">
+              <div class="demo-window-page__footer">
+                <D1Button label="Close" primary :class="classesWindow.close"/>
+              </div>
+            </template>
+          </D1Window>
+        </DemoFlex>
+        <DemoValue label="Async Hook State" :value="asyncHookStatus"/>
+        <DemoFlex>
+          <D1Button
+            :label="`Toggle Delayed Hooks Window (${isDelayedHookOpen})`"
+            secondary
+            @click="isDelayedHookOpen = !isDelayedHookOpen"
+          />
+          <D1Button
+            label="Reset Delayed Hook Log"
+            outline
+            @click="resetDelayedHookCounts"
+          />
+          <D1Window
+            v-model:open="isDelayedHookOpen"
+            :preparation="onDelayedPreparation"
+            :before-opening="onDelayedBeforeOpening"
+            :opening="onDelayedOpening"
+            :before-closing="onDelayedBeforeClosing"
+            :closing="onDelayedClosing"
+          >
+            <template #title>
+              <h3 class="demo-window-page__title">Delayed Async Hooks Window</h3>
+            </template>
+            <div class="demo-window-page__content" data-testid="delayed-hooks-window">
+              <p>Uses async beforeOpening, preparation, opening, beforeClosing, and closing hooks for rapid toggle resilience testing.</p>
+            </div>
+            <template #footer="{ classesWindow }">
+              <div class="demo-window-page__footer">
+                <D1Button label="Close Delayed" primary :class="classesWindow.close"/>
+              </div>
+            </template>
+          </D1Window>
+        </DemoFlex>
+        <DemoValue label="Delayed Hook Log" :value="delayedHookLog"/>
       </D1Group>
 
       <D1Group label="Programmatic Control (v-model:open)">
@@ -1221,6 +1449,50 @@ const exposeStatus = computed<string>(() => {
 
   &__unbroken {
     overflow-wrap: anywhere;
+  }
+
+  &__corners {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+  }
+
+  &__corner {
+    pointer-events: auto;
+    position: fixed;
+    display: flex;
+    gap: ui.v('?sys.spacing.xs');
+
+    &--top-left {
+      top: ui.v('?sys.spacing.md');
+      left: ui.v('?sys.spacing.md');
+    }
+
+    &--top-right {
+      top: ui.v('?sys.spacing.md');
+      right: ui.v('?sys.spacing.md');
+    }
+
+    &--bottom-left {
+      bottom: ui.v('?sys.spacing.md');
+      left: ui.v('?sys.spacing.md');
+    }
+
+    &--bottom-right {
+      bottom: ui.v('?sys.spacing.md');
+      right: ui.v('?sys.spacing.md');
+    }
+  }
+
+  &__scroll-box {
+    height: 220px;
+    overflow-y: auto;
+  }
+
+  &__scroll-spacer {
+    padding: ui.v('?sys.spacing.xl') 0;
+    min-height: 180px;
   }
 }
 </style>

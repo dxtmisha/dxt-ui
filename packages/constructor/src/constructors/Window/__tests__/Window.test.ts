@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApp, defineComponent, h, nextTick, reactive, type Ref } from 'vue'
+import { computed, createApp, defineComponent, h, nextTick, reactive, type Ref } from 'vue'
 
 import { WindowDesign } from '../WindowDesign'
 import { defaultsWindow, type WindowPropsBasic } from '../props'
@@ -73,7 +73,8 @@ function mountWindow(initialProps: WindowPropsBasic = {}) {
         WindowClasses,
         WindowPropsBasic
       >('d1.window', props, {
-        emits: emits as never
+        emits: emits as never,
+        classes: computed(() => ({ main: { 'd1-window': true } }))
       })
 
       exposed = design.expose() as WindowExpose & { elementHtml: Ref<HTMLDivElement | undefined> }
@@ -165,6 +166,35 @@ async function finishClosing(): Promise<void> {
 }
 
 describe('Window (integration)', () => {
+  it.each([true, false])('ignores a late hook approval after open returns to %s', async (initialOpen) => {
+    let approve!: (allowed: boolean) => void
+    const decision = new Promise<boolean>((resolve) => {
+      approve = resolve
+    })
+    const before = vi.fn(() => decision)
+    const { props, exposed, emits } = mountWindow({ open: initialOpen })
+    await flush()
+    emits.mockClear()
+
+    if (initialOpen) {
+      props.beforeClosing = before
+    } else {
+      props.beforeOpening = before
+    }
+
+    props.open = !initialOpen
+    await nextTick()
+    expect(before).toHaveBeenCalledOnce()
+    props.open = initialOpen
+    await nextTick()
+    approve(true)
+    await finishClosing()
+
+    expect(exposed.getOpen()).toBe(initialOpen)
+    expect(getWindowEvents(emits)).toEqual([])
+    expect(emits).not.toHaveBeenCalledWith('update:open', !initialOpen)
+  })
+
   describe('Closed state and control slot', () => {
     it('should render only the control with ARIA attributes while the window is closed', async () => {
       mountWindow()
@@ -309,6 +339,30 @@ describe('Window (integration)', () => {
       document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }))
       await flush()
 
+      expect(exposed.getOpen()).toBe(true)
+    })
+
+    it('should lazily trigger persistent animation on backdrop click and clear it on animationend', async () => {
+      const { exposed } = mountWindow({ persistent: true })
+      await flush()
+
+      getControl().click()
+      await flush()
+
+      const main = getMain()!
+      expect(exposed.getOpen()).toBe(true)
+
+      main.click()
+      await nextTick()
+
+      expect(exposed.getOpen()).toBe(true)
+      expect(main.classList.contains('d1-window--persistent')).toBe(true)
+
+      main.dispatchEvent(new Event('animationend'))
+      await nextTick()
+      await flush()
+
+      expect(main.classList.contains('d1-window--persistent')).toBe(false)
       expect(exposed.getOpen()).toBe(true)
     })
 
