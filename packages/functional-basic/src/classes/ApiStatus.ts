@@ -1,5 +1,3 @@
-// ai-none
-
 import { hasKey } from '../functions/hasKey'
 import { isObjectNotArray } from '../functions/isObjectNotArray'
 import type { ApiStatusItem, ApiStatusType } from '../types/apiTypes'

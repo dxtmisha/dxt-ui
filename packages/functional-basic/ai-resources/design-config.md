@@ -1,3 +1,8 @@
+---
+name: design-config
+description: Configuration schema, inheritance rules, and PropertiesConfig script accessors for design.config.json in DXT UI packages. Use when working on build/generation scripts via PropertiesConfig or configuring dxt-types TypeScript declaration scanning, AI resource generation, wiki output, or monorepo package settings.
+---
+
 # `design.config.json` Configuration Guide
 
 Configuration specification for DXT UI packages and monorepo root.

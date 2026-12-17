@@ -1,5 +1,3 @@
-// ai-none
-
 import { getObjectNull } from '../functions/getObjectNull'
 import { isDomRuntime } from '../functions/isDomRuntime'
 import { ErrorCenter } from './ErrorCenter'

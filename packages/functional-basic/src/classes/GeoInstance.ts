@@ -1,5 +1,3 @@
-// ai-none
-
 import { toGeoItem } from '../functions/toGeoItem'
 import { toGeoItemFull } from '../functions/toGeoItemFull'
 import { toGeoStandard } from '../functions/toGeoStandard'

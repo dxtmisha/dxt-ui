@@ -1,5 +1,3 @@
-// ai-none
-
 import { executeFunction } from '../functions/executeFunction'
 import { executePromise } from '../functions/executePromise'
 import { inArray } from '../functions/inArray'

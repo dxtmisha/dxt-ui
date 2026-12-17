@@ -1,6 +1,6 @@
 ---
 name: changelog
-description: Analyze git change history and generate or update CHANGELOG.md following the Keep a Changelog standard.
+description: Analyze git commit and diff history to generate or update CHANGELOG.md following the Keep a Changelog standard. Use when asked to create, update, or summarize a package or project changelog or release notes from git commits.
 ---
 
 Study the project context attached to this message. Your task is to analyze the latest changes in the codebase and, based on them, update or create a CHANGELOG.md file from scratch.
@@ -17,7 +17,6 @@ Study the project context attached to this message. Your task is to analyze the 
 3. **Detailing**:
    - If a component was added, specify its name and primary purpose.
    - If props or styles have changed, briefly describe what exactly was affected.
-   - Pay attention to new icons in `src/media/icons/` or tokens in `src/media/tokens/`.
 4. **Formatting**:
    - Use Markdown.
    - Maintain reverse chronological order (newest changes at the top).
@@ -26,10 +25,10 @@ Study the project context attached to this message. Your task is to analyze the 
 ### Example Structure:
 ## [0.0.x] - YYYY-MM-DD
 ### Added
-- `C3Example` component: functional description.
-- Tokens: `ot-new-color` for the new color scheme.
+- `D1Example` component: functional description.
+- Tokens: `d1-new-color` for the new color scheme.
 ### Fixed
-- Fixed `C3Button` display issue on mobile versions.
+- Fixed `D1Button` display issue on mobile versions.
 
 If CHANGELOG.md already exists, carefully add the new block at the top or update the current version if the changes belong to it.
 

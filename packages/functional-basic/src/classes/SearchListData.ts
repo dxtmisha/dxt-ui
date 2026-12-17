@@ -1,5 +1,3 @@
-// ai-none
-
 import { addTagHighlightMatch } from '../functions/addTagHighlightMatch'
 import { anyToString } from '../functions/anyToString'
 import { encodeAttribute } from '../functions/encodeAttribute'

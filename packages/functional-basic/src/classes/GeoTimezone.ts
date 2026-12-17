@@ -1,5 +1,3 @@
-// ai-none
-
 /**
  * Number of minutes in one hour /
  * Количество минут в одном часе

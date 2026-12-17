@@ -1,17 +1,22 @@
-# Skeleton Usage & Architecture Guide (`@dxtmisha/constructor`)
+---
+name: skeleton
+description: Always use <Skeleton :active> by default for all UI loading states (unless the developer explicitly requests otherwise). Zero-duplication Skeleton loading pattern for Vue templates using <Skeleton :active> (delay, delayHide, invisible, v-slot), *-skeleton__* CSS classes, is-skeleton prop, and <SkeletonItem> in @dxtmisha/constructor and derivative UI libraries. Use whenever implementing any loading state, async placeholder, or skeleton UI instead of spinners, text loaders, or v-if / v-else duplication.
+---
 
-Comprehensive developer and AI guide on **how to use the Skeleton loading system in UI templates** and how it is implemented under the hood in `@dxtmisha/constructor` and design libraries (e.g. `@dxtmisha/d1`, `@coralclub/c3`).
+# Skeleton Usage & Architecture (`@dxtmisha/constructor`)
+
+Guide for implementing non-destructive Skeleton loading states in Vue templates using `@dxtmisha/constructor` and derivative UI libraries (e.g. `@dxtmisha/d1`).
+
+> **Default Loading Rule:** ALWAYS use `<Skeleton>` for any loading state (pages, sections, lists, cards, forms, or async data) instead of spinners, blank screens, or `"Loading..."` text, **unless the developer explicitly specifies otherwise**.
 
 ---
 
-## 1. Core Philosophy: Zero-Duplication Skeleton
+## 1. Core Pattern: Zero-Duplication Markup
 
-In `dxt-ui` and derivative design systems, Skeleton loading is **non-destructive**. 
+Skeleton loading is **non-destructive**: never duplicate templates with `v-if="isLoading"` and `v-else` placeholder boxes.
 
-### 🚫 The Anti-Pattern (NEVER DO THIS)
-Do NOT duplicate templates using `v-if="isLoading"` and `v-else` with custom gray placeholder boxes:
 ```vue
-<!-- ❌ WRONG: Duplicated markup, fragile sizing, hardcoded loader styles -->
+<!-- WRONG: Duplicated markup, fragile sizing, hardcoded loader styles -->
 <div v-if="isLoading" class="card-skeleton">
   <div class="skeleton-avatar" style="width: 48px; height: 48px; background: #eee;" />
   <div class="skeleton-title" style="width: 140px; height: 20px; background: #eee;" />
@@ -24,84 +29,111 @@ Do NOT duplicate templates using `v-if="isLoading"` and `v-else` with custom gra
 </div>
 ```
 
-### ✅ The Design System Pattern (ALWAYS DO THIS)
-Wrap the **SAME REAL MARKUP** in `<D1Skeleton :active="isLoading">` (or `<C3Skeleton :active="isLoading">`). Add skeleton classes (`*-skeleton__text`, `*-skeleton__background`) to HTML tags and the `is-skeleton` prop to UI components:
+Instead, wrap the **real markup** in `<D1Skeleton :active="isLoading">`, apply skeleton classes (via `v-slot` or `<design>-skeleton__*`) to HTML elements, and pass `is-skeleton` to design system components:
 
 ```vue
-<!-- ✅ RIGHT: Single markup tree, perfect layout match, zero duplication -->
-<D1Skeleton :active="isLoading">
+<!-- RIGHT: Single markup tree, exact layout match, zero duplication -->
+<D1Skeleton :active="isLoading" v-slot="{ classText, classTextVariant, classBackground }">
   <div class="card">
-    <div class="card__avatar d1-skeleton__background">
+    <div class="card__avatar" :class="classBackground">
       <img :src="avatar" />
     </div>
-    <h3 class="card__title d1-skeleton__text">{{ title }}</h3>
-    <p class="card__text d1-skeleton__textVariant">{{ description }}</p>
+    <h3 class="card__title" :class="classText">{{ title }}</h3>
+    <p class="card__text" :class="classTextVariant">{{ description }}</p>
     <D1Button is-skeleton primary label="Submit" />
   </div>
 </D1Skeleton>
 ```
 
-- **When `isLoading === false`**: The classes (`__text`, `__background`, etc.) and `is-skeleton` are completely transparent and inactive. The real content, real typography, and real styles render normally.
-- **When `isLoading === true`**: The root `<D1Skeleton>` activates pulsing animation (`&--active`). Elements with skeleton classes automatically become pulsing placeholders. All icons/SVGs and default text become transparent.
+- **When `isLoading === false`**: Skeleton classes and `is-skeleton` remain inactive; real content, typography, and styles render normally.
+- **When active**: `--active` tracks loading; `--invisible` (when `invisible` is `true`, the default) immediately hides real content/media, disables pointer events, and sets `inert` + `aria-busy="true"`; `--visible` activates the pulsing animation, renders `*-skeleton__*` placeholders, and propagates loading state to nested `<Skeleton>` and `SkeletonInclude` components (respecting `delay` and `delayHide`).
 
 ---
 
-## 2. Skeleton Classes on HTML Elements
+## 2. `<Skeleton>` Props, Scoped Slot & Accessibility
 
-When building templates inside `<D1Skeleton>` / `<C3Skeleton>`, apply these classes directly to HTML tags:
+### Props & Expose
 
-```scss
-// Class naming convention: <designPrefix>-skeleton__<type>
-// Examples for d1: d1-skeleton__text, d1-skeleton__background
-// Examples for c3: c3-skeleton__text, c3-skeleton__background
-```
+- `active?: boolean` — Activates skeleton loading mode.
+- `delay?: number | string` (default: `0`) — Delay in ms before switching to `--visible` (prevents flicker on fast loads).
+- `delayHide?: number | string` (default: `0`) — Delay in ms before hiding `--visible` after `active` becomes `false`.
+- `invisible?: boolean` (default: `true`) — Immediately hides real content and sets `inert` + `aria-busy="true"` while active; set to `false` if content should remain visible/interactive until `delay` elapses.
+- **Expose**: `isActive(): boolean`.
 
-| Class Name | Target HTML Elements | What It Does / Visual Effect |
-|---|---|---|
-| `*-skeleton__text` | `<h1>`–`<h6>`, `<p>`, `<span>`, `<label>`, `<a>`, `<div class="font--*">` | **Text Skeleton Bar:** Uses `line-through` text-decoration with font-relative thickness (`0.64 * font-size`) and `text-decoration-skip: spaces`. Renders a thick pulsing bar over every word using `--sys-color`. Preserves word spaces and multi-line wrapping. |
-| `*-skeleton__textVariant` | `<p>`, `<span>`, subtitles, hints, secondary labels | **Variant Text Bar:** Same text masking as `__text`, but uses the secondary/variant color token (`--sys-backgroundColor`). |
-| `*-skeleton__background` | `<div>`, `<figure>`, `<section>`, avatars, badges, image wrappers | **Background Block:** Fills the element's background with `--sys-backgroundColor` as a solid rectangular or rounded pulsing block. |
-| `*-skeleton__backgroundAfter` | Elements with `::after` pseudo-elements | Applies skeleton background to the `::after` pseudo-element. |
-| `*-skeleton__backgroundBefore` | Elements with `::before` pseudo-elements | Applies skeleton background to the `::before` pseudo-element. |
-| `*-skeleton__backgroundVariant` | Accent cards, badges, highlighted blocks | Fills the element's background with `--sys-color`. |
-| `*-skeleton__border` | Bordered containers, outlined boxes | Replaces border color with `--sys-borderColor`. |
-| `*-skeleton__borderVariant` | Outlined elements | Replaces border color with `--sys-color`. |
-| `*-skeleton__none` | Decorative icons, arrows, badges, extra controls | **Hides Element:** Makes element completely transparent (`opacity: 0`, `color: transparent`, `background: transparent`) so it does not interfere during loading, while keeping layout space. |
+### Scoped Slot (`SkeletonClassesList`)
+
+The `default` slot provides all design-prefixed skeleton class names so templates do not need to hardcode `<design>-skeleton__*`:
+
+- `classText`, `classTextVariant`
+- `classBackground`, `classBackgroundAfter`, `classBackgroundBefore`, `classBackgroundVariant`
+- `classBorder`, `classBorderVariant`
+- `classNone`
+
+### Nesting & Accessibility
+
+- **Nested `<Skeleton>`**: Automatically inherits parent visibility via `provide`/`inject` (`parentVisible || props.active`).
+- **Media & Scrollbars**: Inside active skeletons, `svg`, `img`, `video`, `canvas`, `iframe`, `picture`, `object`, and `embed` are hidden automatically, and scrollbars are suppressed.
+- **User Preferences**: `prefers-reduced-motion: reduce` disables pulse animation; `forced-colors: active` applies `forced-color-adjust: none`.
 
 ---
 
-## 3. UI Library Components Inside `<Skeleton>`
+## 3. Skeleton Classes on HTML Elements
 
-Components from the design system (`Button`, `Input`, `Field`, `Select`, `Table`, `Tabs`, `ProgressBar`, `Slider`, etc.) have built-in `SkeletonInclude` support.
+Class naming convention: `<designPrefix>-skeleton__<type>` (e.g. `d1-skeleton__text`), or bind directly from `v-slot`.
 
-### How to use on components:
-Pass `is-skeleton` (or `:is-skeleton="true"` / `:is-skeleton="isUserLoading"`):
+| Class Name | Target HTML Elements | Visual Behavior |
+| :--- | :--- | :--- |
+| `*-skeleton__text` | `<h1>`–`<h6>`, `<p>`, `<span>`, `<label>`, `<a>`, `<div class="font--*">` | **Text bar**: Uses `line-through` text-decoration (`0.64em` thickness, `text-decoration-skip: spaces`) with `Skeleton` primary text token. Preserves word spaces and line wrapping. |
+| `*-skeleton__textVariant` | `<p>`, `<span>`, subtitles, hints, secondary labels | **Variant text bar**: Same text masking as `__text`, using `Skeleton` background/secondary token. |
+| `*-skeleton__background` | `<div>`, `<figure>`, `<section>`, avatars, badges, image wrappers | **Background block**: Fills background with `Skeleton` background token as a solid rectangular or rounded pulsing block. |
+| `*-skeleton__backgroundAfter` | Elements with `::after` pseudo-elements | Applies skeleton background to `::after`. |
+| `*-skeleton__backgroundBefore` | Elements with `::before` pseudo-elements | Applies skeleton background to `::before`. |
+| `*-skeleton__backgroundVariant` | Accent cards, badges, highlighted blocks | Fills background with `Skeleton` primary color token. |
+| `*-skeleton__border` | Bordered containers, outlined boxes | Replaces border color with `Skeleton` border token. |
+| `*-skeleton__borderVariant` | Outlined elements | Replaces border color with `Skeleton` primary color token. |
+| `*-skeleton__none` | Decorative icons, arrows, badges, extra controls | **Hides element**: Sets `color`, `background`, `border-color` to `transparent` and `text-decoration-thickness: 0` while preserving layout space. |
+
+---
+
+## 4. Library Components Inside `<Skeleton>`
+
+Components with `SkeletonInclude` support accept `is-skeleton` (or `:is-skeleton="isUserLoading"`), including root controls (`Button`, `Input`, `Field`, `Select`, `Checkbox`, `Chip`, `Avatar`, `Icon`, `Dropzone`, `ProgressBar`, `Slider`, `Bars`, `Cell`, etc.) and item-level components (`ListItem`, `TabItem`, `TableItem`, `TableHeaderItem`, `TableFlexItem`, `NavigationItem`, `NavigationRailItem`, `CarouselItem`, `BreadcrumbItem`, `BulletItem`, etc.):
 
 ```vue
 <D1Skeleton :active="isLoading">
-  <!-- Inputs turn into skeleton input fields -->
   <D1Input
     v-model="email"
     label="Email Address"
     is-skeleton
-    :disabled="isLoading"
   />
 
-  <!-- Buttons turn into skeleton button shapes -->
   <D1Button
     primary
     label="Save Changes"
     is-skeleton
-    :disabled="isLoading"
   />
 </D1Skeleton>
 ```
 
-> **Note:** Even if `is-skeleton` is always present on a component (e.g. `<D1Button is-skeleton />`), it will only show the skeleton pulse when its parent `<D1Skeleton :active="true">` is active!
+> **Note:** Even when `is-skeleton` is permanently set on a component, the skeleton pulse only activates while its parent `<Skeleton>` enters the `visible` state. With `invisible: true` (default), `inert` already blocks clicks and focus, so `:disabled="isLoading"` is optional.
 
 ---
 
-## 4. Comprehensive Practical Examples
+## 5. Custom Placeholders with `<SkeletonItem>`
+
+Use `<SkeletonItem>` for standalone wireframe blocks or randomized placeholder text before data arrives:
+
+- **Boolean style props**: `text`, `textVariant`, `background`, `backgroundVariant`, `border`, `borderVariant` (`none`, `backgroundAfter`, `backgroundBefore` are not on `SkeletonItem`).
+- **Behavior props**:
+  - `tag?: string | Component` (default: `'div'`) — HTML tag name or Vue component.
+  - `label?: string | number` — Static text instead of generated placeholder words (or pass content via the `default` slot).
+  - `length?: string | number | readonly [number, number]` (default: `3`) — Word count, `[min, max]` range for random words, or template string.
+  - `itemAttrs?: ConstrBind` — Extra attributes forwarded to the root element.
+- **SSR & A11y**: Renders deterministic `#` placeholder words before mount/during SSR (preventing hydration mismatch) and automatically adds `aria-hidden="true"` to decorative generated placeholders unless `aria-label` or `aria-labelledby` is provided.
+
+---
+
+## 6. Practical Examples
 
 ### Example 1: Auth / Login Form
 
@@ -117,23 +149,20 @@ const password = ref('')
 
 <template>
   <div class="auth-card">
-    <D1Skeleton :active="isLoading" class="auth-card__skeleton">
-      <!-- Section Title with Text Skeleton -->
-      <h2 class="auth-card__title d1-skeleton__text">
+    <D1Skeleton :active="isLoading" class="auth-card__skeleton" v-slot="{ classText, classTextVariant }">
+      <h2 class="auth-card__title" :class="classText">
         Welcome Back
       </h2>
-      <p class="auth-card__subtitle d1-skeleton__textVariant">
+      <p class="auth-card__subtitle" :class="classTextVariant">
         Please enter your credentials to continue
       </p>
 
-      <!-- Form with skeleton-enabled inputs -->
       <form class="auth-card__form" @submit.prevent>
         <D1Input
           v-model="login"
           label="Login / ID"
           placeholder="Enter ID"
           is-skeleton
-          :disabled="isLoading"
         />
 
         <D1Input
@@ -142,27 +171,22 @@ const password = ref('')
           label="Password"
           placeholder="Enter password"
           is-skeleton
-          :disabled="isLoading"
         />
 
-        <!-- Secondary action link with text skeleton -->
-        <a href="#forgot" class="auth-card__forgot d1-skeleton__text">
+        <a href="#forgot" class="auth-card__forgot" :class="classText">
           Forgot Password?
         </a>
 
-        <!-- Submit Button with skeleton shape -->
         <D1Button
           primary
           label="Sign In"
           adaptive="block"
           is-skeleton
-          :disabled="isLoading"
         />
       </form>
 
-      <!-- Secondary Registration Section -->
       <div class="auth-card__register">
-        <span class="d1-skeleton__text">Don't have an account?</span>
+        <span :class="classText">Don't have an account?</span>
         <D1Button
           outlined
           label="Register"
@@ -174,7 +198,7 @@ const password = ref('')
 </template>
 
 <style lang="scss">
-@use "@dxtmisha/styles" as ui;
+@use "@dxtmisha/d1/ui-properties" as ui;
 
 .auth-card {
   width: 100%;
@@ -183,25 +207,23 @@ const password = ref('')
 
   &__skeleton {
     @include ui.flexStretchY;
-    gap: 16px;
+    gap: ui.v('?sys.spacing.md');
   }
 
   &__form {
     @include ui.flexStretchY;
-    gap: 12px;
+    gap: ui.v('?sys.spacing.sm');
   }
 
   &__register {
     @include ui.flexY;
     align-items: center;
-    gap: 8px;
+    gap: ui.v('?sys.spacing.xs');
     text-align: center;
   }
 }
 </style>
 ```
-
----
 
 ### Example 2: User Profile Card (Avatar + Details + Actions)
 
@@ -218,24 +240,20 @@ defineProps<{
 <template>
   <D1Skeleton :active="isLoading">
     <div class="profile-card">
-      <!-- Avatar: uses d1-skeleton__background for circular pulse placeholder -->
       <div class="profile-card__avatar d1-skeleton__background">
         <img v-if="user.avatarUrl" :src="user.avatarUrl" alt="Avatar" />
       </div>
 
       <div class="profile-card__info">
-        <!-- Name: uses d1-skeleton__text -->
         <h4 class="profile-card__name d1-skeleton__text">
           {{ user.name || 'Full User Name' }}
         </h4>
 
-        <!-- Email: uses d1-skeleton__textVariant -->
         <p class="profile-card__email d1-skeleton__textVariant">
           {{ user.email || 'user.email@example.com' }}
         </p>
       </div>
 
-      <!-- Action buttons -->
       <div class="profile-card__actions">
         <D1Button is-skeleton label="Edit Profile" size="sm" />
         <D1Button is-skeleton outlined label="Settings" size="sm" />
@@ -245,18 +263,16 @@ defineProps<{
 </template>
 
 <style lang="scss">
-@use "@dxtmisha/styles" as ui;
+@use "@dxtmisha/d1/ui-properties" as ui;
 
 .profile-card {
   @include ui.flexX;
   align-items: center;
-  gap: 16px;
-  padding: 16px;
+  gap: ui.v('?sys.spacing.md');
+  padding: ui.v('?sys.spacing.md');
 
   &__avatar {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
+    @include ui.circle(56px);
     overflow: hidden;
     flex-shrink: 0;
 
@@ -269,23 +285,19 @@ defineProps<{
 
   &__info {
     @include ui.flexStretchY;
-    gap: 4px;
+    gap: ui.v('?sys.spacing.x');
     flex: 1;
   }
 
   &__actions {
     @include ui.flexX;
-    gap: 8px;
+    gap: ui.v('?sys.spacing.xs');
   }
 }
 </style>
 ```
 
----
-
-### Example 3: Dedicated Custom Mock Layouts with `<D1SkeletonItem>`
-
-When you need placeholder blocks with variable randomized text lengths before data is fetched:
+### Example 3: Custom Placeholder Layouts with `<D1SkeletonItem>`
 
 ```vue
 <script setup lang="ts">
@@ -297,14 +309,10 @@ defineProps<{ loading: boolean }>()
 <template>
   <D1Skeleton :active="loading">
     <div class="feed-item">
-      <!-- Avatar block -->
       <D1SkeletonItem background class="feed-item__avatar" />
 
       <div class="feed-item__body">
-        <!-- Generates random 2 to 4 words for Title -->
         <D1SkeletonItem tag="h4" text :length="[2, 4]" />
-
-        <!-- Generates random 10 to 18 words for Paragraph -->
         <D1SkeletonItem tag="p" textVariant :length="[10, 18]" />
       </div>
     </div>
@@ -314,15 +322,16 @@ defineProps<{ loading: boolean }>()
 
 ---
 
-## 5. Summary Cheat Sheet for AI Developers
+## 7. Quick Reference
 
 | Scenario | Recommended Approach |
-|---|---|
-| Entire Page / Section Loading | Wrap the section root in `<D1Skeleton :active="isLoading">`. |
-| Normal Headings, Paragraphs, Links | Add `d1-skeleton__text` to `<h1>`–`<h6>`, `<p>`, `<a>`, `<span>`. |
-| Secondary / Muted / Hint Text | Add `d1-skeleton__textVariant`. |
-| Avatars, Image Boxes, Badges, Spacers | Add `d1-skeleton__background` (and set `border-radius: 50%` if circular). |
-| Decorative Icons, Action Menus to hide | Add `d1-skeleton__none` to hide them cleanly during loading. |
-| Design System Components (`Button`, `Input`) | Add `is-skeleton` prop directly on the component. |
-| Custom dynamic wireframe text lines | Use `<D1SkeletonItem text :length="[min, max]" />`. |
-| Duplicating template with `v-if` / `v-else` | **FORBIDDEN.** Keep single markup and let classes handle states. |
+| :--- | :--- |
+| Entire page or section loading | Wrap section root in `<D1Skeleton :active="isLoading">` (add `:delay` to avoid fast-load flicker). |
+| Prefix-free class binding | Destructure `v-slot="{ classText, classTextVariant, classBackground, ... }"`. |
+| Headings, paragraphs, links | Add `*-skeleton__text` (or `classText`) to `<h1>`–`<h6>`, `<p>`, `<a>`, `<span>`. |
+| Secondary, muted, or hint text | Add `*-skeleton__textVariant` (or `classTextVariant`). |
+| Avatars, image boxes, badges | Add `*-skeleton__background` (or `classBackground`). |
+| Decorative icons or controls to hide | Add `*-skeleton__none` (or `classNone`) to hide cleanly while preserving layout. |
+| Design system components | Pass `is-skeleton` on supported controls or item components (`Button`, `Input`, `ListItem`, `TableItem`, etc.). |
+| Dynamic wireframe text lines | Use `<D1SkeletonItem text :length="[min, max]" />`. |
+| Duplicating template with `v-if` / `v-else` | **Forbidden.** Keep a single markup tree. |

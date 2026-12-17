@@ -1,5 +1,3 @@
-// ai-none
-
 import { geo } from '@dxtmisha/media'
 
 import { copyObject } from '../functions/copyObject'

@@ -1,3 +1,8 @@
+---
+name: error-center
+description: Mandatory replacement for console.error, console.warn, console.log, and raw throw new Error—route, handle, and throw structured errors via ErrorCenter, ErrorCenterThrow, and ErrorCenterError in @dxtmisha/functional-basic. Use whenever writing try/catch blocks, reporting or throwing errors, or registering group toast handlers and Sentry/telemetry callbacks.
+---
+
 # Centralized Error Handling Guide (`ErrorCenter`)
 
 Mandatory instructions for AI coding assistants on error management in `@dxtmisha/functional-basic`.
@@ -13,7 +18,7 @@ Mandatory instructions for AI coding assistants on error management in `@dxtmish
 
 ## 2. Core Architecture
 
-`ErrorCenter` is a static facade (bridge) that delegates all operations to `ErrorCenterInstance`.
+`ErrorCenter` is a static facade delegating to a request-isolated `ErrorCenterInstance` (via `ServerStorage`). For throwing structured errors after reporting, use `ErrorCenterThrow` / `ErrorCenterError`.
 
 ```typescript
 import { ErrorCenter, type ErrorCenterInstance } from '@dxtmisha/functional-basic';
@@ -52,25 +57,14 @@ export class MyService {
 
 ---
 
-## 4. Triggering Errors (`ErrorCenter.on`)
+## 4. Reporting vs Throwing (`ErrorCenter.on` & `ErrorCenterThrow`)
 
-Use `ErrorCenter.on(...)` whenever handling exceptions or error conditions:
+Use `ErrorCenter.on(...)` when logging/handling without throwing, and `ErrorCenterThrow.on(...)` / `ErrorCenterThrow.handle(...)` when you must both report and throw an `ErrorCenterError`:
 
 ```typescript
-import { ErrorCenter } from '@dxtmisha/functional-basic';
+import { ErrorCenter, ErrorCenterError, ErrorCenterThrow } from '@dxtmisha/functional-basic';
 
-// Try/Catch handling
-try {
-  JSON.parse(invalidJsonString);
-} catch (error) {
-  ErrorCenter.on({
-    group: 'transformation',
-    code: 'error',
-    details: error
-  });
-}
-
-// Custom domain error with payload
+// 1. Report without throwing
 if (!isUserAuthorized) {
   ErrorCenter.on({
     group: 'auth',
@@ -79,7 +73,38 @@ if (!isUserAuthorized) {
     details: { userId: '123' }
   });
 }
+
+// 2. Report and throw ErrorCenterError (return type: `never`)
+function parseConfig(raw: string): Config {
+  try {
+    return JSON.parse(raw);
+  } catch (error) {
+    // Re-throws existing ErrorCenterError without double-reporting;
+    // otherwise attaches `error` as `options.cause`, dispatches to ErrorCenter, and throws ErrorCenterError
+    ErrorCenterThrow.handle(
+      { group: 'transformation', code: 'error', details: error },
+      error
+    );
+  }
+}
+
+// 3. Inspect caught ErrorCenterError
+try {
+  parseConfig('{invalid');
+} catch (error) {
+  if (error instanceof ErrorCenterError) {
+    error.getGroup();   // 'transformation'
+    error.getCode();    // 'error'
+    error.getMessage(); // Merged message from stored cause (or code fallback)
+    error.getDetails(); // Raw details payload
+    error.getLabel();   // Optional label
+    error.getCauseItem();
+  }
+}
 ```
+
+- For custom DI instances, pass `new ErrorCenterThrowInstance(customErrorCenter)`.
+- **Cause Merging (`priority`)**: Stored causes (`add` / `addList` prepend with `unshift`, default `priority: 500`) merge with incoming `cause` via `assign()`. Higher `priority` wins; on equal priority, incoming non-`undefined` fields override stored ones.
 
 ---
 
@@ -148,3 +173,8 @@ Control automatic console logging (supports boolean or filter callback):
 ErrorCenter.setIsConsole(false); // Disable console logging completely
 ErrorCenter.setIsConsole((cause) => cause.group !== 'analytics'); // Conditional filter
 ```
+
+### 6.5 Subscriber Isolation & Cleanup
+- A group's specific handlers take precedence over the `undefined` fallback handler (the fallback runs only when no handler is registered for `cause.group`).
+- Errors thrown inside a subscriber are isolated (`subscriberFailed` is logged to console without redispatching).
+- Unregister listeners with `removeHandler(group?, handler?)`, `removeCallback(callback)`, `remove(code, group?)`, or `reset()`.

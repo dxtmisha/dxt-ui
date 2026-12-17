@@ -1,6 +1,13 @@
+---
+name: chat
+description: Build stateful multi-turn AI conversations with streaming, concurrency policies, message editing/regeneration, headless lifecycle callbacks, and JSON session persistence using AiChat in @dxtmisha/ai. Use when implementing chat UIs, multi-turn LLM history, or abortable/queued chat turns.
+---
+
 # Multi-Turn Chat Client (`AiChat`)
 
-Guidance for AI coding assistants on using `AiChat` for stateful multi-turn conversations, streaming, concurrency control, message editing/regeneration, lifecycle callbacks, and session persistence.
+Practical guide for stateful multi-turn conversations, streaming, concurrency control, message editing/regeneration, lifecycle callbacks, and session persistence using `AiChat` in `@dxtmisha/ai`.
+
+> Use `AiChat` for stateful multi-turn conversations (use `AiSingle` for stateless one-shot requests). Per-turn images, files, and contents are **automatically cleared** after each `send*()` call.
 
 ---
 
@@ -34,10 +41,10 @@ const second = await chat.send('What is my name?') // Remembers "Alex"
 
 ## 2. Sending Turns & Streaming
 
-- `send(contents?, abortSignal?)`: Returns `Promise<string>`.
-- `sendResult(contents?, exitOnError?, abortSignal?)`: Returns `Promise<AiGenerateResult>`.
-- `sendObject<TOutput>(schema, contents?, exitOnError?, abortSignal?)`: Returns `Promise<TOutput | undefined>`.
-- `sendObjectResult<TOutput>(schema, contents?, exitOnError?, abortSignal?)`: Returns `Promise<AiGenerateResult<TOutput>>`.
+- `send(contents?, exitOnError = false, abortSignal?)`: Returns `Promise<string>`.
+- `sendResult(contents?, exitOnError = false, abortSignal?)`: Returns `Promise<AiGenerateResult>`.
+- `sendObject<TOutput>(schema, contents?, exitOnError = false, abortSignal?)`: Returns `Promise<TOutput | undefined>`.
+- `sendObjectResult<TOutput>(schema, contents?, exitOnError = false, abortSignal?)`: Returns `Promise<AiGenerateResult<TOutput>>`.
 - `sendStream(contents?, abortSignal?)`: Async generator yielding text chunks (`string`).
 - `sendFullStream(contents?, abortSignal?)`: Async generator yielding `AiStreamEvent` (`'text'`, `'reasoning'`, `'tool-call'`, `'tool-result'`, `'finish'`, `'error'`).
 
@@ -51,8 +58,9 @@ for await (const event of chat.sendFullStream('Refactor this helper.')) {
 }
 ```
 
-### Per-Turn Attachments
-Images, files, and contents added via `chat.getImages()`, `chat.getFiles()`, and `chat.getContents()` before a `send*()` call are attached to that user turn and **automatically cleared** afterward so they are not re-sent on subsequent turns.
+### Per-Turn Attachments & Atomic History
+- **Attachments**: Images, files, and contents added via `chat.getImages()`, `chat.getFiles()`, and `chat.getContents()` before a `send*()` call are attached to that user turn and **automatically cleared on commit** so they are not re-sent on subsequent turns.
+- **Atomic Updates**: Failed or aborted `send*()`, `regenerate*()`, and `editMessage*()` turns leave `AiMessages` untouched (except partial streamed text when `commitPartialOnAbort: true`). Unlike `AiSingle.generate()`, `AiChat.send()` defaults `exitOnError` to `false`.
 
 ---
 
@@ -73,8 +81,8 @@ Use `chat.abort(reason?)` to cancel the active turn (and any queued turns). Set 
 
 ## 4. Regenerating & Editing Messages
 
-- `regenerate(abortSignal?)` / `regenerateResult(...)` / `regenerateStream(...)` / `regenerateFullStream(...)`: Removes the last assistant response and re-runs the last user turn.
-- `editMessage(index, newContent, abortSignal?)` / `editMessageResult(...)` / `editMessageStream(...)`: Truncates history after `index`, updates the user message at `index`, and generates a fresh assistant response.
+- `regenerate(exitOnError = false, abortSignal?)` / `regenerateResult(...)` / `regenerateStream(abortSignal?)` / `regenerateFullStream(abortSignal?)`: Removes the last assistant response and re-runs the last user turn atomically on success.
+- `editMessage(index, newContent, exitOnError = false, abortSignal?)` / `editMessageResult(...)` / `editMessageStream(...)` / `editMessageFullStream(...)`: Truncates history after `index`, updates the user message at `index`, and generates a fresh assistant response atomically on success.
 
 ---
 
@@ -93,7 +101,7 @@ chat.setCallbacks({
 })
 ```
 
-Inspect state directly via `chat.getStatus()`, `chat.isGenerating()`, and `chat.getMessages()`.
+Inspect state directly via `chat.getStatus()`, `chat.isGenerating()`, and `chat.getMessages()` (supports `getEntries()` with `id`, `createdAt`, `usage`, `model`, plus `getLastUserIndex()`).
 
 ---
 

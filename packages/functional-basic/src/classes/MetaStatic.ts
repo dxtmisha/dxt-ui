@@ -1,5 +1,3 @@
-// ai-none
-
 import { Meta } from './Meta'
 import type { MetaOg } from './MetaOg'
 import type { MetaTwitter } from './MetaTwitter'

@@ -1,6 +1,13 @@
+---
+name: server-and-proxy
+description: Securely isolate server-side LLM requests per HTTP request, abort upstream streams on disconnect, and proxy browser AI requests over HTTP JSON/SSE using aiProviderEndpoint and AiEndpoint in @dxtmisha/ai. Use when building backend AI proxy endpoints or connecting browser AiChat/AiSingle clients without exposing API keys.
+---
+
 # Server-Side Usage & Browser Proxy (`AiEndpoint`)
 
-Guidance for AI coding assistants on keeping API keys secure on the server, isolating SSR/HTTP requests, and connecting browser clients via `aiProviderEndpoint` / `AiEndpoint`.
+Practical guide for keeping API keys secure on the server, isolating concurrent SSR/HTTP AI requests, and connecting browser clients via `aiProviderEndpoint` / `AiEndpoint` in `@dxtmisha/ai`.
+
+> **Security & SSR Isolation**: Never expose real provider API keys or private system prompts in browser bundles (use `aiProviderEndpoint` on the client). Register providers once at server startup, instantiate a fresh `AiSingle` / `AiChat` **per HTTP request**, always pass `exitOnError: false`, and forward `request.signal` to cancel aborted streams.
 
 ---
 

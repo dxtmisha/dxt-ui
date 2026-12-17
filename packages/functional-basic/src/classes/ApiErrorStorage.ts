@@ -1,5 +1,3 @@
-// ai-none
-
 import { isNumber } from '../functions/isNumber'
 import { isObjectNotArray } from '../functions/isObjectNotArray'
 import { isString } from '../functions/isString'

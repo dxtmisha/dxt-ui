@@ -1,5 +1,3 @@
-// ai-none
-
 import { applyTemplate } from '../functions/applyTemplate'
 import { forEach } from '../functions/forEach'
 import { isApiSuccess } from '../functions/isApiSuccess'
@@ -216,8 +214,7 @@ export class TranslateInstance {
         let batch = this.batches.find(item =>
           item.location === location
           && item.language === language
-          && item.path === path
-        )
+          && item.path === path)
 
         if (!batch) {
           batch = { location, language, path, codes: [], resolves: [] }

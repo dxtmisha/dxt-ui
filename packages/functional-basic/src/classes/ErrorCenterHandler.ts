@@ -1,5 +1,3 @@
-// ai-none
-
 import { executeFunction } from '../functions/executeFunction'
 import { isDomRuntime } from '../functions/isDomRuntime'
 import type {

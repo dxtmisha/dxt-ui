@@ -1,5 +1,3 @@
-// ai-none
-
 import type { ApiFetch, ApiPreparationEnd } from '../types/apiTypes'
 
 /** Default maximum number of retry polling attempts / Лимит попыток опроса по умолчанию */

@@ -1,5 +1,3 @@
-// ai-none
-
 import { executeFunction } from '../functions/executeFunction'
 import { forEach } from '../functions/forEach'
 import { isFunction } from '../functions/isFunction'

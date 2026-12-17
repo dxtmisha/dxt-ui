@@ -1,6 +1,13 @@
+---
+name: providers-and-setup
+description: Register cloud LLM and Node.js CLI/agent providers explicitly in AiProviders, configure AiSingle/AiChat options, and initialize clients from design.config.json via createAiByConfig (@dxtmisha/ai/config) in @dxtmisha/ai. Use when setting up AI providers (OpenAI, Claude, Gemini, DeepSeek, Groq, OpenRouter, Qwen, Z.ai, CLIs) or configuring retries, timeouts, image compression, and loggers.
+---
+
 # Providers & Setup (`@dxtmisha/ai`)
 
-Guidance for AI coding assistants on registering providers, configuring clients, and initializing `@dxtmisha/ai` across Node.js, SSR, and browser environments.
+Practical guide for explicitly registering AI providers, configuring `AiSingle` / `AiChat` options, and initializing `@dxtmisha/ai` across Node.js, SSR, and browser environments.
+
+> **Mandatory Explicit Registration**: `@dxtmisha/ai` does **not** bundle or auto-register provider SDKs. Register only the required provider wrappers in `AiProviders` before calling `AiSingle` or `AiChat` generation methods. Never import CLI/agent providers or `@dxtmisha/ai/config` in browser bundles.
 
 ---
 
@@ -28,7 +35,7 @@ AiProviders.addList({
 })
 ```
 
-- Provider SDKs (`@ai-sdk/openai`, `@ai-sdk/anthropic`, etc.) are dynamically imported only when first invoked and cached per configuration.
+- Provider SDKs (`@ai-sdk/openai`, `@ai-sdk/anthropic`, etc.) are dynamically imported only when first invoked and cached in an LRU cache (max `128` entries) keyed by `{ id, provider, key, baseURL, headers, options.providerOptions }`.
 - Other `AiProviders` helpers: `has(name)`, `get(name)`, `getAll()`, `getNames()`, `remove(name)`, `reset()`.
 
 ---
@@ -88,12 +95,15 @@ const ai = new AiSingle({
 })
 ```
 
+- **Claude Agent SDK (`aiProviderClaudeAgent`)**: `options.providerOptions.claudeAgent` also supports `cwd`, `permissionMode`, `allowDangerouslySkipPermissions`, `maxTurns`, `allowedTools`, `disallowedTools`, and `env` (automatically blocks `__proto__`, `constructor`, `prototype`).
+
 ---
 
 ## 4. Client Configuration (`AiConfigOptions` & `AiBaseConfigOptions`)
 
 Both `AiSingle` and `AiChat` accept `AiBaseConfigOptions`:
 
+- `id?: string` — optional cache key discriminator in `AiProviders` to isolate separate client instances with otherwise identical settings.
 - `provider?: string` — name registered in `AiProviders`.
 - `key?: string` — API key (overrides env fallback).
 - `model?: string` — model identifier (e.g. `'gpt-4o-mini'`, `'claude-sonnet-4-5'`).

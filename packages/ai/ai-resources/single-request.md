@@ -1,14 +1,19 @@
+---
+name: single-request
+description: Execute stateless one-shot LLM text generation, streaming, structured JSON schema output (Zod/Standard Schema/JSONSchema7), multimodal attachments, tool calling, and AbortSignal cancellation using AiSingle in @dxtmisha/ai. Use when running single-turn AI prompts, extracting typed JSON objects, or calling tools without conversation history.
+---
+
 # Single-Request Client (`AiSingle`)
 
-Guidance for AI coding assistants on using the stateless `AiSingle` class for one-shot text generation, streaming, structured JSON output, multimodal attachments, and tool calling.
+Practical guide for stateless one-shot text generation, streaming, structured JSON output, multimodal attachments, and tool calling using `AiSingle` in `@dxtmisha/ai`.
+
+> **CRITICAL (`exitOnError`)**: `ai.generate(contents, exitOnError = true)` defaults `exitOnError` to `true`, terminating the Node.js process on unrecoverable errors. In **web apps, servers, and libraries**, always pass `false` as the 2nd argument or use `ai.generateResult()` instead.
 
 ---
 
-## 1. Basic Usage & `exitOnError` Rule
+## 1. Basic Usage
 
-Use `AiSingle` for stateless, single-turn requests.
-
-> **CRITICAL**: `ai.generate(contents, exitOnError = true)` defaults `exitOnError` to `true`, which terminates the Node.js process on unrecoverable errors (intended for CLI scripts). In **web apps, servers, and libraries**, always pass `false` as the second argument or use `ai.generateResult()` instead.
+Use `AiSingle` for stateless, single-turn requests:
 
 ```typescript
 import { AiSingle, AiProviders, aiProviderOpenAi } from '@dxtmisha/ai'
@@ -126,6 +131,9 @@ const reply = await ai.generate('Compare the screenshot against the spec.', fals
 // Clear accumulated prompt, contents, images, and files before reusing the instance
 ai.reset()
 ```
+
+- **Manual Reset Required**: Unlike `AiChat`, `AiSingle` does **not** automatically clear `prompt`, `contents`, `images`, or `files` after `generate*()` — call `ai.reset()` (or `getImages().reset()`, etc.) before reusing the instance.
+- **Image Compression & URL Validation**: When `compress` is enabled (default `1280px` max side), `AiImages` compresses via browser `resizeImage` before requests and gracefully falls back to the original image in SSR/Node. Invalid file/image URLs are reported to `ErrorCenter` (`group: 'ai-files'`, `code: 'invalidUrl'`) rather than throwing.
 
 ### Tool Calling (`getTools`)
 ```typescript
