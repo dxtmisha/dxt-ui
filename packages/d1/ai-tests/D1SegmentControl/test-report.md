@@ -6,7 +6,7 @@
 - **Исходный код:** [`SegmentControl`](../../../constructor/src/constructors/SegmentControl), [`D1SegmentControl`](../../src/components/Ui/SegmentControl)
 - **URL демо:** `http://localhost:3000/component-segment-control`
 - **Материалы:** Нет
-- **Дата тестирования (UTC):** `2026-12-16T15:29:11Z`
+- **Дата тестирования (UTC):** `2026-12-17T14:34:10Z`
 - **Окружение:** `Headless Chrome (CDP, 1920x1080, 1440x900, 768x1024, 375x812), Firefox Headless (Gecko / Puppeteer); Safari (Xcode Simulator недоступен в окружении)`
 - **Покрытие тест-кейсов:** 6 / 6 (`100%`)
 - **Итог:** **6 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — `D1SegmentControl` корректно отображает все 9 демонстрационных групп, дефолтный `horizontalScrollAlign: 'block'`, `loading` (`D1Progress`), `disabled`, слоты `#leading`/`#trailing`, клавиатурную навигацию и плавный переход индикатора (`0` collapsed frames в Chrome и Firefox) без ошибок и переполнения.
@@ -25,7 +25,7 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-INT-01` | Переключение сегментов (`rAF`), блокировка `disabled`/`loading`, `@click`, `ids()` и `mount/unmount` | ✅ | `secondSelected: "true"`, `collapsedFrames: 0` (`34` кадра Chrome / `69` кадров Firefox), `lingeringLeft: ""`, `activeStillFirst: "true"`, `disabledStillUnselected: "false"`, `loadingStillUnselected: "false"`, `hasEventPayloadGamma: true`, `hasExposeIdsOutput: true`, цикл `mount/unmount` корректен. | ![TC-INT-01](./screenshots/TC-INT-01.png) |
+| `TC-INT-01` | Переключение сегментов (`rAF`), блокировка `disabled`/`loading`, `@click`, `ids()` и `mount/unmount` | ✅ | `secondSelected: "true"`, `collapsedFrames: 0` (`34` кадра Chrome / `70` кадров Firefox), `lingeringLeft: ""`, `activeStillFirst: "true"`, `disabledStillUnselected: "false"`, `loadingStillUnselected: "false"`, `hasEventPayloadGamma: true`, `hasExposeIdsOutput: true`, цикл `mount/unmount` корректен (`9 -> 8 -> 9`). | ![TC-INT-01](./screenshots/TC-INT-01.png) |
 
 ### 2.3 Граничные случаи и крайние сценарии (`BND`)
 

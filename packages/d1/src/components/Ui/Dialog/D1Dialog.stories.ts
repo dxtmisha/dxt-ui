@@ -339,4 +339,53 @@ export const DialogTestButtonsEventsAndImage: Story = {
     })
   }
 }
+export const DialogTestAriaAndEdgeCases: Story = {
+  name: 'Тест: ARIA ID, опции Bars/Actions, тексты и числовой 0',
+  render: () => ({
+    components: { D1Dialog },
+    template: `
+        
+        <div class="wiki-storybook-flex">
+          <D1Dialog
+            labelId="custom-dialog-title-id"
+            descriptionId="custom-dialog-desc-id"
+            :label="0"
+            description="ARIA linkage and numeric 0 boundary"
+            textOk="Accept"
+            textClose="Decline"
+            :barsHide="false"
+            barsLabel="Dialog Header"
+            :barsBackHide="true"
+            :actionsHide="false"
+          >
+            <template #control="{ binds }">
+              <button type="button" class="wiki-storybook-button" data-testid="dialog-aria-trigger" v-bind="binds">ARIA &amp; Text Dialog</button>
+            </template>
+          </D1Dialog>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement)
+
+    await step('Open ARIA Dialog and verify labelId, descriptionId, numeric 0, and custom button texts', async () => {
+      await userEvent.click(canvas.getByTestId('dialog-aria-trigger'))
+      await waitFor(async () => {
+        const openDialog = document.querySelector<HTMLElement>('.d1-dialog[data-status="open"], .d1-dialog[data-status="flash"]')
+        await expect(openDialog).toBeInTheDocument()
+        await expect(openDialog).toHaveAttribute('aria-labelledby', 'custom-dialog-title-id')
+        await expect(openDialog).toHaveAttribute('aria-describedby', 'custom-dialog-desc-id')
+        await expect(document.getElementById('custom-dialog-title-id')).toHaveTextContent('0')
+        await expect(document.getElementById('custom-dialog-desc-id')).toHaveTextContent('ARIA linkage and numeric 0 boundary')
+        await expect(openDialog).toHaveTextContent('Accept')
+        await expect(openDialog).toHaveTextContent('Decline')
+      })
+      await userEvent.keyboard('{Escape}')
+      await waitFor(async () => {
+        await expect(document.querySelector('.d1-dialog[data-status="open"], .d1-dialog[data-status="flash"]')).toBeNull()
+      })
+    })
+  }
+}
 // :story-items [!] System label / Системная метка

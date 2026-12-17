@@ -9,9 +9,11 @@ import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
 const lastPayload = ref<string>('none')
+const eventHistory = ref<string[]>([])
 
 const recordEvent = (name: string, ...args: unknown[]): void => {
   onEvent(name, ...args)
+  eventHistory.value = [...eventHistory.value.slice(-11), name]
   try {
     const serialized = args.map((item) => {
       if (typeof item === 'object' && item !== null && 'open' in item && 'id' in item) {
@@ -42,6 +44,8 @@ const openWidthLg = ref(false)
 const openWidthAuto = ref(false)
 
 const openNoTouch = ref(false)
+const dynamicTouchClose = ref(true)
+const openDynamicTouch = ref(false)
 const openPersistent = ref(false)
 const openHideClose = ref(false)
 const openAutoClose = ref(false)
@@ -90,6 +94,13 @@ const onExposeClose = async (): Promise<void> => {
 
 const onExposeToggle = async (): Promise<void> => {
   await exposeSheetRef.value?.toggle()
+  syncExposeStatus()
+}
+
+const onExposeRapidToggle = async (): Promise<void> => {
+  await exposeSheetRef.value?.toOpen()
+  await exposeSheetRef.value?.toClose()
+  await exposeSheetRef.value?.toOpen()
   syncExposeStatus()
 }
 
@@ -152,7 +163,7 @@ const exposeSummary = computed(() => {
 <template>
   <DemoLinkBlack />
   <D1Page label="ActionSheet">
-    <D1Section>
+    <D1Section class="demo-action-sheet-page">
       <D1Group label="Basic Usage & Slots">
         <DemoFlex>
           <D1ActionSheet v-model:open="openBasic">
@@ -189,22 +200,22 @@ const exposeSummary = computed(() => {
               />
             </template>
             <template #title="{ open }">
-              <h3 class="demo-action-sheet-page__title">Title Slot Heading (open: {{ open }})</h3>
+              <h3 class="demo-action-sheet-page__title">Title Slot Heading (open: {{ open.value }})</h3>
             </template>
             <template #header="{ open }">
               <div class="demo-action-sheet-page__content">
-                <strong>Sticky Header Slot Banner (open: {{ open }})</strong>
+                <strong>Sticky Header Slot Banner (open: {{ open.value }})</strong>
               </div>
             </template>
             <template #default="{ open }">
               <div class="demo-action-sheet-page__content">
-                <p>Default body slot content combined with dedicated <code>#title</code>, <code>#header</code>, and <code>#footer</code> slots (open: {{ open }}).</p>
+                <p>Default body slot content combined with dedicated <code>#title</code>, <code>#header</code>, and <code>#footer</code> slots (open: {{ open.value }}).</p>
               </div>
             </template>
             <template #footer="{ classesWindow, open }">
               <div class="demo-action-sheet-page__footer">
                 <D1Button
-                  :label="`Close All Slots (${open ? 'open' : 'closed'})`"
+                  :label="`Close All Slots (${open.value ? 'open' : 'closed'})`"
                   primary
                   :class="classesWindow.close"
                 />
@@ -393,6 +404,45 @@ const exposeSummary = computed(() => {
             </template>
             <div class="demo-action-sheet-page__content">
               <p>With <code>:touchClose="false"</code>, the touch swipe wrapper and drag handle are omitted and the close button remains visible on mobile.</p>
+            </div>
+            <template #footer="{ classesWindow }">
+              <div class="demo-action-sheet-page__footer">
+                <D1Button
+                  label="Close"
+                  primary
+                  :class="classesWindow.close"
+                />
+              </div>
+            </template>
+          </D1ActionSheet>
+
+          <D1Button
+            :label="`touchClose: ${dynamicTouchClose}`"
+            size="sm"
+            outline
+            @click="dynamicTouchClose = !dynamicTouchClose"
+          />
+
+          <D1ActionSheet v-model:open="openDynamicTouch" :touchClose="dynamicTouchClose">
+            <template #control="{ binds }">
+              <D1Button
+                label="Dynamic Touch Close"
+                secondary
+                v-bind="binds"
+              />
+            </template>
+            <template #title>
+              <h3 class="demo-action-sheet-page__title">Dynamic Touch Close Toggle</h3>
+            </template>
+            <div class="demo-action-sheet-page__content">
+              <p>Current <code>touchClose</code>: <strong>{{ dynamicTouchClose }}</strong>. Toggling updates touch wrapper registration and clears swipe CSS variables.</p>
+              <div class="demo-action-sheet-page__footer">
+                <D1Button
+                  :label="`Switch touchClose to ${!dynamicTouchClose}`"
+                  outline
+                  @click="dynamicTouchClose = !dynamicTouchClose"
+                />
+              </div>
             </div>
             <template #footer="{ classesWindow }">
               <div class="demo-action-sheet-page__footer">
@@ -746,14 +796,14 @@ const exposeSummary = computed(() => {
       <D1Group label="Events">
         <DemoFlex>
           <D1ActionSheet
-            v-model:open="openEvents"
-            v-model:modelOpen="openEventsModelOpen"
+            :open="openEvents"
+            :model-open="openEventsModelOpen"
             barsLabel="All Events Logger"
             :actionsList="actionsList"
             :barsList="barsList"
             :barsBackHide="false"
-            @update:open="(value) => recordEvent('update:open', value)"
-            @update:model-open="(value) => recordEvent('update:modelOpen', value)"
+            @update:open="(value) => { openEvents = value; recordEvent('update:open', value) }"
+            @update:model-open="(value) => { openEventsModelOpen = value; recordEvent('update:modelOpen', value) }"
             @window="(options) => recordEvent('window', options)"
             @actions="(event, value) => recordEvent('actions', value ?? event)"
             @actionsLite="(value) => recordEvent('actionsLite', value)"
@@ -784,6 +834,7 @@ const exposeSummary = computed(() => {
           </D1ActionSheet>
         </DemoFlex>
         <DemoValue :value="eventName" />
+        <DemoValue label="History" :value="eventHistory.join(', ') || 'none'" />
         <DemoValue label="Payload" :value="lastPayload" />
         <DemoValue :value="`open: ${openEvents}, modelOpen: ${openEventsModelOpen}`" />
       </D1Group>
@@ -795,6 +846,7 @@ const exposeSummary = computed(() => {
           <D1Button label="Close (toClose)" primary @click="onExposeClose" />
           <D1Button label="Close (setOpen false)" primary @click="onExposeSetOpen(false)" />
           <D1Button label="Toggle (toggle)" primary @click="onExposeToggle" />
+          <D1Button label="Rapid Open / Close" outline @click="onExposeRapidToggle" />
         </DemoFlex>
         <D1ActionSheet
           ref="exposeSheetRef"

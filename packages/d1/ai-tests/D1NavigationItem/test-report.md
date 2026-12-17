@@ -6,8 +6,8 @@
 - **Исходный код:** [`NavigationItem`](../../src/components/Ui/NavigationItem/D1NavigationItem.vue)
 - **URL демо-стенда:** `http://localhost:3000/component-navigation-item`
 - **Материалы:** `Нет`
-- **Дата тестирования (UTC):** `2026-11-25T23:39:00Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-17T10:03:34Z`
+- **Окружение:** `Headless Chrome (Puppeteer, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568), Headless Firefox (Puppeteer WebDriver BiDi); Xcode Simulator / safaridriver недоступен в текущей среде`
 - **Покрытие тест-кейсами:** 6 / 6 (`100%`)
 - **Итог:** **6 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провал) — все размеры, палитры, состояния, слоты, граничные значения, адаптивность и доступность работают корректно.
 

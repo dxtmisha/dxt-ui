@@ -79,10 +79,15 @@ export class FormError extends DesignLifecycleAbstract {
    * @returns current instance / текущий экземпляр
    */
   readonly update = (): this => {
-    this.error.value = this.isError()
-    this.errors.value = this.props.native
-      ? this.getErrorsNative()
-      : this.getErrorsElements()
+    if (this.props.native) {
+      this.error.value = this.isError()
+      this.errors.value = this.getErrorsNative()
+    } else {
+      const { error, errors } = this.getErrorsElements()
+
+      this.error.value = error
+      this.errors.value = errors
+    }
 
     return this
   }
@@ -135,12 +140,13 @@ export class FormError extends DesignLifecycleAbstract {
   }
 
   /**
-   * Returns map of errors collected from custom child elements.
+   * Returns overall error flag and map of errors collected from custom child elements in a single pass.
    *
-   * Возвращает карту ошибок, собранных из кастомных дочерних элементов.
-   * @returns record of field errors / объект ошибок полей
+   * Возвращает общий флаг ошибки и карту ошибок, собранных из кастомных дочерних элементов за один проход.
+   * @returns object with error flag and field errors record / объект с флагом ошибки и объектом ошибок полей
    */
-  protected getErrorsElements(): Record<string, string> {
+  protected getErrorsElements(): { error: boolean, errors: Record<string, string> } {
+    let error = false
     const errors: Record<string, string> = {}
 
     for (const element of this.elements().item.value) {
@@ -148,6 +154,8 @@ export class FormError extends DesignLifecycleAbstract {
         || element.data?.status === false
 
       if (isInvalid) {
+        error = true
+
         const message = element.getValidationMessage?.()
           || element.data?.validationMessage
           || element.data?.validityMessage
@@ -157,7 +165,10 @@ export class FormError extends DesignLifecycleAbstract {
       }
     }
 
-    return errors
+    return {
+      error,
+      errors
+    }
   }
 
   /**

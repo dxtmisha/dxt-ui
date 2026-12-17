@@ -92,6 +92,25 @@ export class FormValue extends DesignLifecycleAbstract {
   }
 
   /**
+   * Returns both validation data and values of form elements in a single pass.
+   *
+   * Возвращает данные валидации и значения элементов формы за один проход.
+   * @returns object containing form elements data and values / объект с данными валидации и значениями элементов формы
+   */
+  getDataAndValues(): { data: FormElementsData, values: FormElementsValues } {
+    if (this.props.native) {
+      const native = this.native()
+
+      return {
+        data: native.get(),
+        values: native.getValues()
+      }
+    }
+
+    return this.elements().getDataAndValues()
+  }
+
+  /**
    * Returns the value of an element by name.
    *
    * Возвращает значение элемента по имени.

@@ -6,8 +6,8 @@
 - **Исходный код:** [`D1Modal`](../../src/components/Ui/Modal) ([`Modal`](../../../constructor/src/constructors/Modal), [`DemoModalPage.vue`](../../../demo/src/pages/components/DemoModalPage.vue))
 - **Демо / Целевой URL:** `http://localhost:3000/component-modal`
 - **Материалы:** `Отсутствуют`
-- **Дата тестирования (UTC):** `2026-11-25T08:22:37Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568)`
+- **Дата тестирования (UTC):** `2026-12-17T13:20:53Z`
+- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440×900, Tablet 768×1024, Mobile 375×812 / 320×568), Firefox Headless (Gecko via Puppeteer, 1440×900 / 320×568), Safari (Недоступно в текущей среде: CoreSimulatorService недоступен)`
 - **Покрытие тест-кейсов:** `14 / 14` (`100%`)
 - **Итог:** **14 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — компонент `D1Modal` корректно рендерит слоты, размеры ширины, `D1Bars`/`D1Actions`, адаптивные изображения, режимы закрытия, `v-model` и `defineExpose`, безопасно экранирует XSS и переносит неразрывный текст без ошибок в консоли, Vue-предупреждений и сетевых сбоев.
 

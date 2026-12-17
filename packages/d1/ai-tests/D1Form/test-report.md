@@ -6,10 +6,10 @@
 - **Исходный код:** [`D1Form`](../../src/components/Ui/Form/D1Form.vue), [`Form`](../../../constructor/src/constructors/Form/Form.ts)
 - **Демо / целевой URL:** `http://localhost:3000/component-form`
 - **Материалы:** `Нет`
-- **Дата тестирования (UTC):** `2026-12-07T14:38:07Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
-- **Покрытие тест-кейсов:** 13 / 13 (`100%`)
-- **Итог:** **13 ✅, 0 ⚠️, 0 ❌** (100% ✅, 0 ⚠️, 0 ❌; `✅` пройдено, `⚠️` предупреждение, `❌` сбой) — `D1Form` прошёл SSR-проверку (`HTTP 200`), все визуальные сценарии кастомного и нативного (`native=true`) режимов, экспонированные методы, управляемый `:value`, поток валидации, граничные пробы (`238px`), адаптивность (`1440px`–`320px`), A11y и рантайм-контроль с нулевым числом ошибок.
+- **Дата тестирования (UTC):** `2026-12-17T08:13:00Z`
+- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568), Headless Firefox (Puppeteer / WebDriver BiDi)`
+- **Покрытие тест-кейсов:** 15 / 15 (`100%`)
+- **Итог:** **15 ✅, 0 ⚠️, 0 ❌** (100% ✅, 0 ⚠️, 0 ❌; `✅` пройдено, `⚠️` предупреждение, `❌` сбой) — `D1Form` прошёл SSR-проверку (`HTTP 200`), все визуальные сценарии кастомного и нативного (`native=true`) режимов, экспонированные методы, однопроходный сбор `data`+`values` и однопроходное обновление ошибок, управляемый `:value`, поток валидации, граничные пробы (`238px`), адаптивность (`1440px`–`320px`), A11y, проверку в Firefox (8 форм, 0 ошибок) и рантайм-контроль с нулевым числом ошибок.
 
 ---
 
@@ -31,6 +31,8 @@
 | `TC-INT-003` | Управляемый проп `:value` и событие `@update:value` | ✅ | После применения `:value` проп и `getValues()` синхронно отражают `{"coupon":"WELCOME50","region":"eu"}`. | — |
 | `TC-INT-004` | Поток валидации (`invalid` -> `valid` -> `reset`) | ✅ | Подтверждён полный цикл валидации `requiredCode`: `valid=false | values={}` -> `valid=true | values={"requiredCode":"VALID-2026"}` -> `valid=false | values={"requiredCode":""}`. | ![TC-INT-004](./screenshots/TC-INT-004.png) |
 | `TC-INT-005` | Условное монтирование и очистка наблюдателей (`Lifecycle & Conditional Mount`) | ✅ | Цикл `v-if` прошёл симметрично: количество форм `8 -> 7 -> 8` без ошибок и утечек. | — |
+| `TC-INT-006` | Однопроходный сбор `data` и `values` при пользовательском вводе (`FormElementsValue.getDataAndValues`) | ✅ | После ввода `single_pass_user` в `Username` и вызова `Get Values` значения в `Event Payload` (`{"username":"single_pass_user","email":"john.doe@example.com"}`), `getValues() Snapshot` и `Current Form Values (v-model)` полностью совпадают. | ![TC-INT-006](./screenshots/TC-INT-006.png) |
+| `TC-INT-007` | Однопроходное обновление ошибок при вводе и очистке обязательного поля (`FormError.update`) | ✅ | Подтверждён полный цикл при пользовательском вводе в `Required Invitation Code`: `valid=false | values={}` -> `valid=true | values={"requiredCode":"CODE-100"}` -> `valid=false | values={"requiredCode":""}`. | ![TC-INT-007](./screenshots/TC-INT-007.png) |
 
 ### 2.3 Граничные случаи и краевые сценарии (`BND`)
 

@@ -216,22 +216,24 @@ export class ListControl extends DesignLifecycleAbstract {
       event.start()
 
       if (this.props.control) {
-        nextTick().then(() => {
-          if (
-            !this.getEventItem('keydown')?.isActive()
-            || !isDomRuntime()
-          ) {
-            return
-          }
-
-          this.startAnimationFrame(() => {
-            const element = this.element.value?.querySelector<HTMLInputElement>('[data-menu-control="1"]')
-
-            if (element) {
-              element.focus()
+        nextTick()
+          .then(() => {
+            if (
+              !this.getEventItem('keydown')?.isActive()
+              || !isDomRuntime()
+            ) {
+              return
             }
+
+            this.startAnimationFrame(() => {
+              const element = this.element.value?.querySelector<HTMLInputElement>('[data-menu-control="1"]')
+
+              if (element) {
+                element.focus()
+              }
+            })
           })
-        })
+          .catch(() => {})
       }
     }
   }

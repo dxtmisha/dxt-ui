@@ -16,6 +16,7 @@ export * from './classes/ref/GeoIntlRef'
 export * from './classes/ref/GeoRef'
 export * from './classes/ref/GeoUnitRef'
 export * from './classes/ref/ListDataRef'
+export * from './classes/ref/ListSelectedRef'
 export * from './classes/ref/RouterItemRef'
 export * from './classes/ref/ScrollbarWidthRef'
 

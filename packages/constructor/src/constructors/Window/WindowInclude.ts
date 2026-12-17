@@ -147,8 +147,8 @@ export class WindowInclude<
         opening: this.getOpening,
         closing: this.getClosing,
 
-        ...(this.ariaLabelledby !== undefined ? { ariaLabelledby: this.ariaLabelledby } : {}),
-        ...(this.ariaDescribedby !== undefined ? { ariaDescribedby: this.ariaDescribedby } : {}),
+        ...(binds.ariaLabelledby === undefined && this.ariaLabelledby !== undefined ? { ariaLabelledby: this.ariaLabelledby } : {}),
+        ...(binds.ariaDescribedby === undefined && this.ariaDescribedby !== undefined ? { ariaDescribedby: this.ariaDescribedby } : {}),
 
         onWindow: this.onWindow
       }

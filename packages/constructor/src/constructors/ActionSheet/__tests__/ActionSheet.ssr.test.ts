@@ -242,4 +242,46 @@ describe('ActionSheet SSR (Server-Side Rendering)', () => {
     expect(html).toContain('>0</h2>')
     expect(html).toContain('>0</button>')
   })
+
+  it('should isolate SSR state across requests and respect barsHide and actionsHide', async () => {
+    const createRequestApp = (label: string, hide: boolean) => createSSRApp(defineComponent({
+      setup() {
+        const props = reactive<ActionSheetProps>({
+          open: true,
+          touchClose: true,
+          barsLabel: label,
+          barsHide: hide,
+          actionsHide: hide,
+          actionsList: [{ label: 'Save', value: 'save' }]
+        })
+        const classes = computed<ConstrClasses>(() => ({ main: { 'd1-actionSheet': true } }))
+        const styles = computed<ConstrStyles>(() => ({}))
+
+        const design = new ActionSheetDesign(
+          'd1.actionSheet',
+          props,
+          {
+            classes,
+            styles,
+            components: {
+              window: WindowSsrMock,
+              bars: BarsSsrMock,
+              actions: ActionsSsrMock
+            } as ActionSheetComponents
+          }
+        )
+
+        return design.render()
+      }
+    }))
+
+    const firstHtml = await renderToString(createRequestApp('Request A', false))
+    const secondHtml = await renderToString(createRequestApp('Request B', true))
+
+    expect(firstHtml).toContain('Request A')
+    expect(firstHtml).toContain('Save')
+    expect(secondHtml).not.toContain('Request B')
+    expect(secondHtml).not.toContain('Save')
+    expect(secondHtml).not.toContain('Request A')
+  })
 })

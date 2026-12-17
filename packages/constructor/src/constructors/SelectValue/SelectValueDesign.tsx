@@ -136,7 +136,7 @@ export class SelectValueDesign<
    * Рендеринг данных.
    * @returns array of VNodes or strings / массив VNode или строк
    */
-  protected readonly renderData = (): (VNode | string)[] => {
+  readonly renderData = (): (VNode | string)[] => {
     if (this.item.isPlaceholder()) {
       return [String(this.props.placeholder)]
     }
@@ -163,7 +163,7 @@ export class SelectValueDesign<
    * Рендеринг списка.
    * @returns array of VNodes or strings / массив VNode или строк
    */
-  protected readonly renderList = (): (VNode | string)[] => {
+  readonly renderList = (): (VNode | string)[] => {
     const children: (VNode | string)[] = []
 
     this.props.value?.forEach((item) => {
@@ -186,7 +186,7 @@ export class SelectValueDesign<
    * @param item selected element / выбранный элемент
    * @returns chip VNode or undefined / VNode чипа или undefined
    */
-  protected readonly renderItem = (item: ChipGroupItem): VNode | undefined => {
+  readonly renderItem = (item: ChipGroupItem): VNode | undefined => {
     return this.components?.renderOne(
       'chip',
       mergeProps(

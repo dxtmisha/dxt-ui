@@ -105,11 +105,6 @@ export class FormEvent {
    * @returns object containing form elements data and values / объект, содержащий данные и значения элементов формы
    */
   protected getData(): { data: FormElementsData, values: FormElementsValues } {
-    const formValue = this.value()
-
-    return {
-      data: formValue.getData(),
-      values: formValue.get()
-    }
+    return this.value().getDataAndValues()
   }
 }

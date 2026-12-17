@@ -387,9 +387,9 @@ await expect(recordList).toHaveAttribute('tabindex', '-1')
 await expect(recordList?.querySelector('[data-value="c1"]')).toHaveAttribute('role', 'menuitem')
 
 await userEvent.type(searchInput!, 'zzz')
-await waitFor(() => {
-  expect(searchList).toHaveClass('design-component--searchActive')
-  expect(searchList?.querySelector('.design-component__none')).toHaveTextContent('Empty search')
+await waitFor(async () => {
+  await expect(searchList).toHaveClass('design-component--searchActive')
+  await expect(searchList?.querySelector('.design-component__none')).toHaveTextContent('Empty search')
 })
       `
     },

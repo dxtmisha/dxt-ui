@@ -162,4 +162,86 @@ describe('ActionSheetDesign (unit)', () => {
     expect(container.querySelector('.d1-actionSheet__tab')).toBeNull()
     expect(container.querySelector('.d1-actionSheet__title')?.textContent).toBe('Sheet Title')
   })
+
+  it('should clear active touch CSS custom properties when touchClose dynamically switches from true to false', async () => {
+    const windowStub = defineComponent({
+      name: 'WindowStub',
+      inheritAttrs: false,
+      setup(_props, { attrs, slots }) {
+        return () => h('div', attrs, slots.title?.({}))
+      }
+    })
+
+    const props = reactive<ActionSheetProps>({ touchClose: true })
+    const { container } = mountDesignHost(props, {
+      components: { window: windowStub },
+      slots: {
+        title: () => [h('h3', 'Swipe Title')]
+      }
+    })
+
+    const rootElement = container.querySelector<HTMLElement>('[data-touch="touch"]')!
+    const touchElement = container.querySelector<HTMLElement>('.d1-actionSheet__touch')!
+
+    const startEvent = new Event('touchstart', { bubbles: true })
+    Object.defineProperty(startEvent, 'targetTouches', { value: [{ clientX: 10, clientY: 20 }] })
+    touchElement.dispatchEvent(startEvent)
+
+    const moveEvent = new Event('touchmove', { bubbles: true })
+    Object.defineProperty(moveEvent, 'targetTouches', { value: [{ clientX: 10, clientY: 130 }] })
+    touchElement.dispatchEvent(moveEvent)
+    await Promise.resolve()
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(rootElement.style.getPropertyValue('--sys-touch-move-y')).toBe('110px')
+
+    props.touchClose = false
+    await nextTick()
+
+    expect(container.querySelector('.d1-actionSheet__touch')).toBeNull()
+    expect(rootElement.style.getPropertyValue('--sys-touch-move-y')).toBe('')
+  })
+
+  it('should expose Window control API and pass control, default, and footer slots cleanly', () => {
+    const windowStub = defineComponent({
+      name: 'WindowStubExpose',
+      inheritAttrs: false,
+      setup(_props, { attrs, slots, expose }) {
+        expose({
+          getId: () => 'sheet-id-1',
+          getOpen: () => true,
+          getControl: () => ({ open: true }),
+          setOpen: async () => true,
+          toOpen: async () => true,
+          toClose: async () => true,
+          toggle: async () => true
+        })
+
+        return () => h('div', attrs, [
+          slots.control?.({ open: true }),
+          slots.default?.({ open: true }),
+          slots.footer?.({ open: true })
+        ])
+      }
+    })
+
+    const { container, design } = mountDesignHost({}, {
+      components: { window: windowStub },
+      slots: {
+        control: () => h('button', 'Trigger'),
+        header: () => h('div', 'Header'),
+        default: () => h('p', 'Body'),
+        footer: () => h('div', 'Footer')
+      }
+    })
+
+    const exposed = design.expose()
+    expect(exposed.getId()).toBe('sheet-id-1')
+    expect(exposed.getOpen()).toBe(true)
+    expect(container.querySelector('button')?.textContent).toBe('Trigger')
+    expect(container.querySelector('.d1-actionSheet__header')?.textContent).toBe('Header')
+    expect(container.querySelector('.d1-actionSheet__body')?.textContent).toBe('Body')
+    expect(container.querySelector('.d1-actionSheet__footer')?.textContent).toBe('Footer')
+  })
 })

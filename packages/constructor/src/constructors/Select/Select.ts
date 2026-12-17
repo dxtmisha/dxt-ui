@@ -1,17 +1,7 @@
 import type { Ref } from 'vue'
-import type { ConstrEmit, ConstrItems, DesignComp, DesignName, ListSelectedList } from '@dxtmisha/functional'
-
-import { FieldAttributesInclude } from '../../classes/Field/FieldAttributesInclude'
-import { FieldChangeInclude } from '../../classes/Field/FieldChangeInclude'
-import { FieldCodeInclude } from '../../classes/Field/FieldCodeInclude'
-import { FieldElementInclude } from '../../classes/Field/FieldElementInclude'
-import { FieldEventInclude } from '../../classes/Field/FieldEventInclude'
-import { FieldFormInclude } from '../../classes/Field/FieldFormInclude'
-import { FieldValidationInclude } from '../../classes/Field/FieldValidationInclude'
-import { FieldValueInclude } from '../../classes/Field/FieldValueInclude'
+import type { ConstrEmit, ConstrItems, DesignComp, DesignName } from '@dxtmisha/functional'
 
 import { FieldInclude } from '../Field'
-import { MenuInclude } from '../Menu'
 
 import { SelectAbstract, type SelectAbstractConstructors } from './SelectAbstract'
 import { SelectInput } from './SelectInput'
@@ -48,36 +38,7 @@ export class Select extends SelectAbstract<
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<SelectConstructors> = {
-    attributes: {
-      item: FieldAttributesInclude,
-      parameters: () => [this.props]
-    },
-    change: {
-      item: FieldChangeInclude,
-      parameters: () => [this.props]
-    },
-    code: {
-      item: FieldCodeInclude,
-      parameters: () => [this.props]
-    },
-    elementItem: {
-      item: FieldElementInclude,
-      parameters: () => [
-        this.props,
-        this.element
-      ]
-    },
-    event: {
-      item: FieldEventInclude,
-      parameters: () => [
-        this.props,
-        () => this.i('change'),
-        () => this.i('value'),
-        () => this.i('validation'),
-        this.emits,
-        () => this.callInstance('form', item => item)
-      ]
-    },
+    ...this.getSharedItems(this.emits),
     field: {
       item: FieldInclude,
       parameters: () => [
@@ -99,53 +60,12 @@ export class Select extends SelectAbstract<
         () => this.i('menu').getElement()?.previous()
       ]
     },
-    form: {
-      item: FieldFormInclude,
-      canCreate: () => FieldFormInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        () => this.i('value'),
-        () => this.i('validation')
-      ]
-    },
     input: {
       item: SelectInput,
       parameters: () => [
         this.props,
         () => this.i('attributes'),
         () => this.i('event')
-      ]
-    },
-    menu: {
-      item: MenuInclude,
-      parameters: () => [
-        this.props,
-        this.naming,
-        this.components,
-        () => this.getMenuExtra()
-      ]
-    },
-    validation: {
-      item: FieldValidationInclude,
-      parameters: () => [
-        this.props,
-        () => this.i('attributes'),
-        () => this.i('value'),
-        () => this.i('change'),
-        () => this.i('code'),
-        undefined,
-        this.isMounted
-      ]
-    },
-    value: {
-      item: FieldValueInclude<ListSelectedList>,
-      parameters: () => [
-        this.props,
-        () => this.i('elementItem'),
-        undefined,
-        true,
-        false,
-        true
       ]
     }
   }
@@ -181,9 +101,7 @@ export class Select extends SelectAbstract<
       constructors
     )
 
-    this.i('event')
-    this.i('validation')
-    this.callInstance('form', item => item)
+    this.initializeField()
   }
 
   /**

@@ -168,6 +168,10 @@
     "./UiDummy": {
       "types": "./dist/library/UiDummy.d.ts",
       "default": "./dist/library/UiDummy.js"
+    },
+    "./UiSelectValue": {
+      "types": "./dist/library/UiSelectValue.d.ts",
+      "default": "./dist/library/UiSelectValue.js"
     }
   },
   "workspaces": [

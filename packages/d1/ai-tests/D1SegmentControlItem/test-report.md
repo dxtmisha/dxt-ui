@@ -6,10 +6,10 @@
 - **Исходный код:** [`SegmentControlItem`](../../../constructor/src/constructors/SegmentControlItem), [`D1SegmentControlItem`](../../src/components/Ui/SegmentControlItem)
 - **URL демо:** `http://localhost:3000/component-segment-control-item`
 - **Материалы:** Нет
-- **Дата тестирования (UTC):** `2026-11-26T09:47:36Z`
-- **Окружение:** `Headless Chrome (puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
-- **Покрытие тест-кейсов:** 6 / 6 (`100%`)
-- **Итог:** **6 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — `D1SegmentControlItem` корректно рендерит все 77 экземпляров (палитры, состояния, иконки, бейджи, адаптивные/контейнерные режимы, ссылки и слоты), наследует `role="tab"` от `TabItem`, экранирует XSS и не вызывает переполнения или ошибок консоли.
+- **Дата тестирования (UTC):** `2026-12-17T10:33:48Z`
+- **Окружение:** `Headless Chrome (Puppeteer, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568), Headless Firefox (Puppeteer WebDriver BiDi); Xcode Simulator / safaridriver недоступен в текущей среде`
+- **Покрытие тест-кейсов:** 7 / 7 (`100%`)
+- **Итог:** **7 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — исправлен контраст текста/иконки в `selected`-состоянии (`properties.json`: `onPrimary` для цветных/тёмных палитр и `ref.palette.slate.950` для `&.d1-palette--white`), все 77 экземпляров корректно рендерятся в Chrome и Firefox без ошибок консоли.
 
 ---
 
@@ -19,7 +19,8 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-VIS-001` | Базовый рендеринг, состояния, 24 палитры, иконки, бейджи и адаптивные режимы | ✅ | Отрендерено `77` экземпляров `.d1-segmentControlItem` (`zeroSized: 0`, `selectedCount: 28`, `anchorCount: 2`). | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-VIS-001` | Базовый рендеринг, состояния, 24 палитры, иконки, бейджи и адаптивные режимы | ✅ | Отрендерено `77` экземпляров `.d1-segmentControlItem` (`zeroSized: 0`, `selectedCount: 28`, `anchorCount: 2`), шрифты загружены (`document.fonts.ready`). | ![TC-VIS-001](./screenshots/TC-VIS-001.png) |
+| `TC-PALETTES-001` | Контрастность `selected`-состояния по всем 24 палитрам | ✅ | Для `selected` цвет текста/иконок на всех цветных палитрах и `black` — `rgba(248, 250, 252, 0.92)` (`onPrimary`), а на `white` — `rgba(2, 6, 23, 0.92)` (`slate-950`); все 24 палитры чётко читаются. | ![TC-PALETTES-001](./screenshots/TC-PALETTES-001.png) |
 
 ### 2.2 Интерактивность и управление состоянием (`INT`)
 

@@ -1,0 +1,34 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional/Classes/ListSelectedRef - Tra cứu lựa chọn'/>
+
+# Lớp ListSelectedRef
+
+Tạo một đối tượng cho mỗi nguồn lựa chọn và dùng lại cho mọi hàng.
+
+`constructor(selected: RefOrNormalOrFunction<ListSelectedList | undefined>)`
+
+## Tính năng chính
+
+- Chỉ mục mảng được tạo khi tra cứu lần đầu. Thay giá trị của ref hoặc sửa mảng phản ứng để cập nhật chỉ mục.
+- Giá trị đơn dùng trực tiếp `isSelected`. Chuỗi số khớp với số tương ứng, còn giá trị logic được so sánh riêng.
+
+## Phương thức
+
+### `has(value: ListSelectedItem): boolean`
+
+Kiểm tra xem phần tử có mã đã cho có được chọn hay không.
+
+- `value` — Mã hàng.
+- `boolean` — `true` khi khớp.
+
+```ts
+import { ref } from 'vue'
+import { ListSelectedRef } from '@dxtmisha/functional'
+
+const selected = ref(['01'])
+const selection = new ListSelectedRef(selected)
+selection.has(1) // true
+selected.value = ['2']
+selection.has(1) // false
+```

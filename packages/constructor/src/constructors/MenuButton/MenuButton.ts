@@ -38,7 +38,7 @@ export class MenuButton extends MenuTriggerAbstract<
    */
   protected override createConstructorItems(): ConstrItems<MenuButtonConstructors> {
     return {
-      ...this.getSharedItems(),
+      ...this.getSharedItems(this.emits),
       button: {
         item: ButtonInclude,
         parameters: () => [

@@ -6,8 +6,8 @@
 - **Исходный код:** [`TableHeaderItem`](../../src/components/Ui/TableHeaderItem)
 - **Демо / Целевой URL:** `http://localhost:3000/component-table-header-item`
 - **Материалы:** Нет
-- **Дата тестирования (UTC):** `2026-12-06T11:00:00Z`
-- **Среда:** `Headless Chrome (Puppeteer / CDP 127.0.0.1:9222, 1440x900, 768x1024, 375x812)`
+- **Дата тестирования (UTC):** `2026-12-17T08:30:42Z`
+- **Среда:** `Headless Chrome (Puppeteer / CDP 127.0.0.1:9222, 1440x900, 768x1024, 375x812), Headless Firefox (Puppeteer WebDriver BiDi); Xcode Simulator / safaridriver недоступен в текущей среде`
 - **Покрытие тест-кейсами:** 6 / 6 (`100%`)
 - **Сводка:** **6 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — все визуальные, интерактивные, граничные, адаптивные, A11y и runtime-проверки пройдены без ошибок и предупреждений Vue.
 

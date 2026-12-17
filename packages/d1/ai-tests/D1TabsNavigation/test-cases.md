@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/constructor/src/constructors/TabsNavigation`, `packages/d1/src/components/Ui/TabsNavigation`, `packages/demo/src/pages/components/DemoTabsNavigationPage.vue`
 - **Целевой URL**: `http://localhost:3000/component-tabs-navigation`
 - **Справочные материалы**: Нет
-- **Последняя проверка / обновление**: `2026-11-26`
+- **Последняя проверка / обновление**: `2026-12-17`
 - **Всего тест-кейсов**: `6`
 
 ---

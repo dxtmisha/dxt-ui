@@ -221,5 +221,32 @@ describe('FormError', () => {
 
       formError.stopWatch()
     })
+
+    it('should invoke checkValidity only once per element during update() in custom mode', () => {
+      const props: FormPropsBasic = { native: false }
+      const elements = new FormElements()
+      const formError = new FormError(props, () => elements, () => new FormElementsNative(ref(undefined)))
+      const checkValidity = vi.fn(() => true)
+
+      for (let index = 0; index < 100; index++) {
+        elements.register({
+          id: `field-${index}`,
+          name: `field-${index}`,
+          value: ref(''),
+          getValue: () => '',
+          setValue: vi.fn(),
+          clear: vi.fn(),
+          isChanged: () => false,
+          checkValidity,
+          getValidationMessage: () => ''
+        })
+      }
+
+      formError.update()
+
+      expect(checkValidity).toHaveBeenCalledTimes(100)
+      expect(formError.get()).toBe(false)
+      expect(formError.getErrors()).toEqual({})
+    })
   })
 })

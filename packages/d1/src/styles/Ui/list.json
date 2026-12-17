@@ -11013,6 +11013,27 @@
           }
         }
       },
+      "segmentControl": {
+        "name": "d1-segmentControl",
+        "type": "component",
+        "value": {
+          "borderWidth": {
+            "name": "--d1-segmentControl-borderWidth",
+            "type": "var",
+            "value": "{sys.spacing.outline}"
+          },
+          "borderColor": {
+            "name": "--d1-segmentControl-borderColor",
+            "type": "var",
+            "value": "{sys.palette.outline}"
+          },
+          "borderOpacity": {
+            "name": "--d1-segmentControl-borderOpacity",
+            "type": "var",
+            "value": "{sys.opacity.outline}"
+          }
+        }
+      },
       "segmentControlItem": {
         "name": "d1-segmentControlItem",
         "type": "component",

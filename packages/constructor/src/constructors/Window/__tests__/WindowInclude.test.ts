@@ -124,6 +124,45 @@ describe('WindowInclude', () => {
     expect(includeWithWindowAttrs.binds.value.disableFocusReturn).toBe(true)
     expect(includeWithWindowAttrs.binds.value.ariaLabelledby).toBe('attrs-title-id')
     expect(includeWithWindowAttrs.binds.value.ariaDescribedby).toBe('attrs-desc-id')
+
+    const includeWithDefaultsOverridden = new WindowInclude(
+      {
+        windowAttrs: {
+          ariaLabelledby: 'attrs-title-id',
+          ariaDescribedby: 'attrs-desc-id'
+        }
+      } as WindowPropsInclude,
+      new DesignName('d1.dialog'),
+      undefined,
+      () => ({
+        ariaLabelledby: 'extra-title-id',
+        ariaDescribedby: 'extra-desc-id'
+      }),
+      undefined,
+      undefined,
+      'default-title-id',
+      'default-desc-id'
+    )
+
+    expect(includeWithDefaultsOverridden.binds.value.ariaLabelledby).toBe('attrs-title-id')
+    expect(includeWithDefaultsOverridden.binds.value.ariaDescribedby).toBe('attrs-desc-id')
+
+    const includeWithExtraOverDefaults = new WindowInclude(
+      {} as WindowPropsInclude,
+      new DesignName('d1.dialog'),
+      undefined,
+      () => ({
+        ariaLabelledby: 'extra-title-id',
+        ariaDescribedby: 'extra-desc-id'
+      }),
+      undefined,
+      undefined,
+      'default-title-id',
+      'default-desc-id'
+    )
+
+    expect(includeWithExtraOverDefaults.binds.value.ariaLabelledby).toBe('extra-title-id')
+    expect(includeWithExtraOverDefaults.binds.value.ariaDescribedby).toBe('extra-desc-id')
   })
 
   it('should forward disableFocusReturn from top-level props when true or false and override windowAttrs', () => {

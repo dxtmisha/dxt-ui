@@ -6,8 +6,8 @@
 - **Исходный код:** [`D1ListMenu`](../../src/components/Ui/ListMenu) ([`ListMenu`](../../../constructor/src/constructors/ListMenu), [`DemoListMenuPage.vue`](../../../demo/src/pages/components/DemoListMenuPage.vue))
 - **Демо / Целевой URL:** `http://localhost:3000/component-list-menu`
 - **Материалы:** `None`
-- **Дата тестирования (UTC):** `2026-11-25T08:22:37Z`
-- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568)`
+- **Дата тестирования (UTC):** `2026-12-17T12:46:50Z`
+- **Окружение:** `Headless Chrome (Puppeteer / CDP, Desktop 1440x900, Tablet 768x1024, Mobile 375x812 / 320x568), Firefox Headless (Gecko via Puppeteer, 1440x900 / 320x568), Safari (Недоступно в текущей среде: CoreSimulatorService недоступен)`
 - **Покрытие тест-кейсов:** 10 / 10 (`100%`)
 - **Итог:** **10 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` ошибка) — `D1ListMenu` корректно проходит SSR (`200`), рендерит слоты `#head`/`#list`, поддерживает вложенные подменю, управление через `expose` и жизненный цикл `v-if` (`93 -> 55 -> 93`), удерживает длинный текст в контейнере `240px` (`overflowsBox: false`) и адаптируется на `320px`–`1440px` при `0` ошибках.
 

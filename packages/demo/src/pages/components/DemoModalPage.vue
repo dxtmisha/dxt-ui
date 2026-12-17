@@ -944,14 +944,14 @@ const statusValue = computed<string>(() => {
       <D1Group label="Events">
         <DemoFlex>
           <D1Modal
-            v-model:open="openEvents"
-            v-model:model-open="openEventsModelOpen"
+            :open="openEvents"
+            :model-open="openEventsModelOpen"
             bars-label="All Events Logger"
             :actions-list="actionsList"
             :bars-list="barsList"
             :bars-back-hide="false"
-            @update:open="(value) => trackEvent('update:open', value)"
-            @update:model-open="(value) => trackEvent('update:modelOpen', value)"
+            @update:open="(value) => { openEvents = value; trackEvent('update:open', value) }"
+            @update:model-open="(value) => { openEventsModelOpen = value; trackEvent('update:modelOpen', value) }"
             @window="(options) => trackEvent('window', { id: options.id, open: options.open })"
             @actions="(_event, options) => trackEvent('actions', options)"
             @actions-lite="(options) => trackEvent('actionsLite', options)"

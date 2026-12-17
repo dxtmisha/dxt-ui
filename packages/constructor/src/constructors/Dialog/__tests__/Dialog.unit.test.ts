@@ -27,6 +27,7 @@ describe('Dialog (unit)', () => {
     const props = reactive<DialogProps>({
       windowAttrs: {
         image: '/fallback.png',
+        imageAttrs: { alt: 'Fallback alt' },
         imagePosition: 'left',
         closeButton: true,
         persistent: true
@@ -43,6 +44,7 @@ describe('Dialog (unit)', () => {
     const windowBinds = dialog!.i('window').binds.value as Record<string, unknown>
     expect(windowBinds.adaptive).toBe('modal')
     expect(windowBinds.image).toBe('/fallback.png')
+    expect(windowBinds.imageAttrs).toEqual({ alt: 'Fallback alt' })
     expect(windowBinds.imagePosition).toBe('left')
     expect(windowBinds.closeButton).toBe(true)
     expect(windowBinds.persistent).toBe(true)
@@ -50,11 +52,13 @@ describe('Dialog (unit)', () => {
     // Removing conflicting windowAttrs allows direct Dialog props to flow reactively
     props.windowAttrs = { persistent: true }
     props.image = '/override.png'
+    props.imageAttrs = { alt: 'Override alt' }
     props.imagePosition = 'top'
     props.closeButton = false
 
     const updatedBinds = dialog!.i('window').binds.value as Record<string, unknown>
     expect(updatedBinds.image).toBe('/override.png')
+    expect(updatedBinds.imageAttrs).toEqual({ alt: 'Override alt' })
     expect(updatedBinds.imagePosition).toBe('top')
     expect(updatedBinds.closeButton).toBe(false)
     expect(updatedBinds.persistent).toBe(true)
@@ -365,11 +369,14 @@ describe('Dialog (unit)', () => {
     expect(dialog!.renderLabel()[0]?.props?.id).not.toBe(dialog!.labelId)
     expect(dialog!.renderDescription()[0]?.props?.id).not.toBe(dialog!.descriptionId)
 
-    // Explicit labelId / descriptionId props take priority
+    // Explicit labelId / descriptionId props take priority and sync with Window ARIA attributes
     props.labelId = 'custom-label-id'
     props.descriptionId = 'custom-description-id'
     expect(dialog!.renderLabel()[0]?.props?.id).toBe('custom-label-id')
     expect(dialog!.renderDescription()[0]?.props?.id).toBe('custom-description-id')
+    const customAriaBinds = dialog!.i('window').binds.value as Record<string, unknown>
+    expect(customAriaBinds.ariaLabelledby).toBe('custom-label-id')
+    expect(customAriaBinds.ariaDescribedby).toBe('custom-description-id')
 
     scope.stop()
   })

@@ -11,6 +11,10 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
+    --d1-segmentControl-borderWidth: var(--d1-sys-spacing-outline);
+    --d1-segmentControl-borderColor: var(--d1-sys-palette-outline);
+    --d1-segmentControl-borderOpacity: var(--d1-sys-opacity-outline);
+    
     gap: var(--d1-sys-spacing-x);
     
     @include ui.paddingX(#{var(--d1-sys-spacing-x)});

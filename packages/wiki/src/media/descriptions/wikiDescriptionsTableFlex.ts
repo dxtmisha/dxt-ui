@@ -130,10 +130,10 @@ export const wikiDescriptionsTableFlex: StorybookComponentsDescriptionItem = {
         await expect(headerCells?.length).toBe(9)
         await expect(headerCells?.[4]).toHaveAttribute('data-colspan', '3')
 
-        await waitFor(() => {
+        await waitFor(async () => {
           const dataRows = tableElement?.querySelectorAll<HTMLElement>('.design-component__items [role="row"]')
-          expect(dataRows?.length).toBe(24)
-          expect(dataRows?.[0].querySelectorAll('[role="cell"]').length).toBe(9)
+          await expect(dataRows?.length).toBe(24)
+          await expect(dataRows?.[0].querySelectorAll('[role="cell"]').length).toBe(9)
         })
       `
     },
@@ -277,7 +277,7 @@ export const wikiDescriptionsTableFlex: StorybookComponentsDescriptionItem = {
         // Initial sort="age" + sortDir="desc" syncs aria-sort and DOM order
         await expect(ageHeader).toHaveAttribute('aria-sort', 'descending')
         await expect(nameHeader).not.toHaveAttribute('aria-sort')
-        expect(getFirstRowName()).toBe('Charlie Brown')
+        await expect(getFirstRowName()).toBe('Charlie Brown')
 
         // 3-click cycle on Name column: asc -> desc -> reset
         await step('First click on Name sorts ascending', async () => {
@@ -285,14 +285,14 @@ export const wikiDescriptionsTableFlex: StorybookComponentsDescriptionItem = {
           await expect(canvas.getByTestId('flex-table-sort-status')).toHaveTextContent('name:asc')
           await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending')
           await expect(ageHeader).not.toHaveAttribute('aria-sort')
-          expect(getFirstRowName()).toBe('Alice Smith')
+          await expect(getFirstRowName()).toBe('Alice Smith')
         })
 
         await step('Second click on Name sorts descending', async () => {
           await userEvent.click(nameSortButton!)
           await expect(canvas.getByTestId('flex-table-sort-status')).toHaveTextContent('name:desc')
           await expect(nameHeader).toHaveAttribute('aria-sort', 'descending')
-          expect(getFirstRowName()).toBe('Edward Norton')
+          await expect(getFirstRowName()).toBe('Edward Norton')
         })
 
         await step('Third click on Name resets sorting to source order', async () => {
@@ -300,7 +300,7 @@ export const wikiDescriptionsTableFlex: StorybookComponentsDescriptionItem = {
           await expect(canvas.getByTestId('flex-table-sort-status')).toHaveTextContent('none:none')
           await expect(nameHeader).not.toHaveAttribute('aria-sort')
           await expect(ageHeader).not.toHaveAttribute('aria-sort')
-          expect(getFirstRowName()).toBe('Alice Smith')
+          await expect(getFirstRowName()).toBe('Alice Smith')
         })
       `
     },
@@ -370,21 +370,21 @@ export const wikiDescriptionsTableFlex: StorybookComponentsDescriptionItem = {
         const getVisibleRowCount = () => canvasElement.querySelectorAll('.design-component__items [role="row"]').length
 
         // Initial query "an" matches subset of records (Manager, Analyst, Diana, Hannah, Ian)
-        expect(getVisibleRowCount()).toBeLessThan(12)
-        expect(getVisibleRowCount()).toBeGreaterThan(0)
+        await expect(getVisibleRowCount()).toBeLessThan(12)
+        await expect(getVisibleRowCount()).toBeGreaterThan(0)
 
         await step('Filter by Developer role', async () => {
           await userEvent.clear(searchInput)
           await userEvent.type(searchInput, 'Developer')
-          await waitFor(() => {
-            expect(getVisibleRowCount()).toBe(2)
+          await waitFor(async () => {
+            await expect(getVisibleRowCount()).toBe(2)
           })
         })
 
         await step('Clear search restores all 12 rows', async () => {
           await userEvent.clear(searchInput)
-          await waitFor(() => {
-            expect(getVisibleRowCount()).toBe(12)
+          await waitFor(async () => {
+            await expect(getVisibleRowCount()).toBe(12)
           })
         })
       `
@@ -467,9 +467,9 @@ export const wikiDescriptionsTableFlex: StorybookComponentsDescriptionItem = {
 
         const footCells = footContainer?.querySelectorAll<HTMLElement>('[role="columnheader"]')
         await expect(footCells?.length).toBe(3)
-        footCells?.forEach((footCell) => {
-          expect(footCell).not.toHaveAttribute('scope')
-        })
+        for (const footCell of footCells ?? []) {
+          await expect(footCell).not.toHaveAttribute('scope')
+        }
       `
     },
     {
@@ -525,40 +525,40 @@ export const wikiDescriptionsTableFlex: StorybookComponentsDescriptionItem = {
         ).map(row => row.querySelectorAll<HTMLElement>('[role="cell"]')[1]?.textContent?.trim())
 
         // Verify header & footer rows are NOT lazy while data rows ARE lazy with 52px minHeight token
-        await waitFor(() => {
+        await waitFor(async () => {
           const headerRow = canvasElement.querySelector<HTMLElement>('.design-component__header [role="row"]')
           const footRow = canvasElement.querySelector<HTMLElement>('.design-component__foot [role="row"]')
           const dataRows = canvasElement.querySelectorAll<HTMLElement>('.design-component__items [role="row"]')
 
-          expect(headerRow?.className).not.toContain('--lazy')
-          expect(footRow?.className).not.toContain('--lazy')
-          expect(dataRows.length).toBe(2)
-          expect(dataRows[0].className).toContain('--lazy')
-          expect(dataRows[0].getAttribute('style')).toContain('-sys-minHeight: 52px')
-          expect(getRenderedTitles()).toEqual(['Alpha', 'Beta'])
+          await expect(headerRow?.className).not.toContain('--lazy')
+          await expect(footRow?.className).not.toContain('--lazy')
+          await expect(dataRows.length).toBe(2)
+          await expect(dataRows[0].className).toContain('--lazy')
+          await expect(dataRows[0].getAttribute('style')).toContain('-sys-minHeight: 52px')
+          await expect(getRenderedTitles()).toEqual(['Alpha', 'Beta'])
         })
 
         await step('Navigate to page 2', async () => {
           await userEvent.click(canvas.getByRole('button', { name: 'Page 2' }))
-          await waitFor(() => {
-            expect(canvas.getByTestId('flex-table-page-indicator')).toHaveTextContent('Page 2')
-            expect(getRenderedTitles()).toEqual(['Gamma', 'Delta'])
+          await waitFor(async () => {
+            await expect(canvas.getByTestId('flex-table-page-indicator')).toHaveTextContent('Page 2')
+            await expect(getRenderedTitles()).toEqual(['Gamma', 'Delta'])
           })
         })
 
         await step('Navigate to page 3 (last partial page)', async () => {
           await userEvent.click(canvas.getByRole('button', { name: 'Page 3' }))
-          await waitFor(() => {
-            expect(getRenderedTitles()).toEqual(['Epsilon'])
+          await waitFor(async () => {
+            await expect(getRenderedTitles()).toEqual(['Epsilon'])
           })
         })
 
         await step('Disable lazy dynamically removes lazy class and minHeight token', async () => {
           await userEvent.click(canvas.getByRole('button', { name: 'Toggle Lazy' }))
-          await waitFor(() => {
+          await waitFor(async () => {
             const dataRow = canvasElement.querySelector<HTMLElement>('.design-component__items [role="row"]')
-            expect(dataRow?.className).not.toContain('--lazy')
-            expect(dataRow?.getAttribute('style') ?? '').not.toContain('-sys-minHeight')
+            await expect(dataRow?.className).not.toContain('--lazy')
+            await expect(dataRow?.getAttribute('style') ?? '').not.toContain('-sys-minHeight')
           })
         })
       `
@@ -642,9 +642,9 @@ export const wikiDescriptionsTableFlex: StorybookComponentsDescriptionItem = {
         await expect(rows[0]).toHaveAttribute('data-record-shared', 'yes')
 
         const firstRowCells = rows[0].querySelectorAll<HTMLElement>('[role="cell"]')
-        expect(firstRowCells[0].className).toContain('--stickyLeft')
-        expect(firstRowCells[0].className).toContain('--stickyTop')
-        expect(firstRowCells[0].className).toContain('--dividerX')
+        await expect(firstRowCells[0].className).toContain('--stickyLeft')
+        await expect(firstRowCells[0].className).toContain('--stickyTop')
+        await expect(firstRowCells[0].className).toContain('--dividerX')
 
         await expect(rows[1]).toHaveAttribute('data-key', 't-2')
         await expect(rows[1]).toHaveAttribute('aria-disabled', 'true')

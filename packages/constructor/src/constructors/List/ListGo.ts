@@ -4,8 +4,11 @@ import type { Ref } from 'vue'
 import {
   type ConstrEmit,
   DesignLifecycleAbstract,
+  isArray,
   isSelected,
-  type ListDataRef
+  type ListDataRef,
+  type ListSelectedItem,
+  ListSelectedRef
 } from '@dxtmisha/functional'
 
 import type { ListFocus } from './ListFocus'
@@ -21,6 +24,9 @@ import type { ListEmits } from './types'
 export class ListGo extends DesignLifecycleAbstract {
   /** Current item index in the map / Текущий индекс элемента в карте */
   protected index: number = -1
+
+  /** Lazy index for the selected prop / Ленивый индекс для свойства selected */
+  private selectionInstance?: ListSelectedRef
 
   /**
    * Constructor.
@@ -86,7 +92,15 @@ export class ListGo extends DesignLifecycleAbstract {
    */
   preparation(value: unknown): void {
     const map = this.data().map.value
-    const index = map.findIndex(item => isSelected(item.index, value))
+    let index: number
+    if (map.length > 0 && isArray<ListSelectedItem>(value)) {
+      const selection = value === this.props.selected
+        ? (this.selectionInstance ??= new ListSelectedRef(() => this.props.selected))
+        : new ListSelectedRef(value)
+      index = map.findIndex(item => selection.has(item.index))
+    } else {
+      index = map.findIndex(item => isSelected(item.index, value))
+    }
 
     this.reset()
 

@@ -109,4 +109,17 @@ describe('SelectValueDesign', () => {
     expect(chips[0]?.textContent).toBe('Alpha')
     expect(chips[1]?.textContent).toBe('Beta')
   })
+
+  it('falls back to item.value when label is missing and renders empty when no value or placeholder', async () => {
+    const valueFallbackView = mountDesign({
+      value: [{ value: 'fallback-val', index: 'fb', type: 'item' }]
+    })
+    await nextTick()
+    expect(valueFallbackView.container.textContent).toBe('fallback-val')
+
+    const emptyView = mountDesign({ value: [] })
+    await nextTick()
+    expect(emptyView.container.textContent).toBe('')
+    expect(emptyView.container.firstElementChild?.classList.contains('d1-selectValue--placeholder')).toBe(false)
+  })
 })

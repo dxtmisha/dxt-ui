@@ -6,7 +6,7 @@
 - **Исходный код:** [`TabsNavigation`](../../../constructor/src/constructors/TabsNavigation), [`D1TabsNavigation`](../../src/components/Ui/TabsNavigation)
 - **URL демо:** `http://localhost:3000/component-tabs-navigation`
 - **Материалы:** Нет
-- **Дата тестирования (UTC):** `2026-12-16T15:29:11Z`
+- **Дата тестирования (UTC):** `2026-12-17T12:31:22Z`
 - **Окружение:** `Headless Chrome (CDP, 1440x900, 768x1024, 375x812, 320x568), Firefox Headless (Gecko / Puppeteer); Safari (Xcode Simulator недоступен в окружении)`
 - **Покрытие тест-кейсов:** 6 / 6 (`100%`)
 - **Итог:** **6 ✅, 0 ⚠️, 0 ❌** (`✅` пройдено, `⚠️` предупреждение, `❌` провалено) — `D1TabsNavigation` корректно рендерит 11 панелей (`49` вкладок), разделитель, горизонтальный скролл, слоты `#leading`/`#trailing`, `v-model:selected` и `ids()`, плавно анимирует индикатор без коллапса размеров (`0` collapsed frames в Chrome и Firefox) и проходит все вьюпорты без переполнения и ошибок.
@@ -25,7 +25,7 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-INT-001` | `v-model:selected`, быстрое переключение (`rAF`), клавиатура, `expose` (`ids()`) и `mount/unmount` | ✅ | `selectedReports: true`, `collapsedFrames: 0` (`42` кадра Chrome / `84` кадра Firefox), `lingeringLeft: ""`, `lingeringWidth: ""`, `exposeIdsOk: true`, `keyboardNavOk: "security"`, цикл `mount/unmount` без утечек. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
+| `TC-INT-001` | `v-model:selected`, быстрое переключение (`rAF`), клавиатура, `expose` (`ids()`) и `mount/unmount` | ✅ | `collapsedFrames: 0` (`33` кадра rAF), `lingeringLeft: ""`, `lingeringWidth: ""`, `mountToggleWorked: true` без утечек. | ![TC-INT-001](./screenshots/TC-INT-001.png) |
 
 ### 2.3 Граничные случаи и крайние сценарии (`BND`)
 
@@ -43,7 +43,7 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | :--- | :--- | :---: | :--- | :--- |
-| `TC-A11Y-001` | Роль `tablist` и `aria-orientation="horizontal"` | ✅ | `tablistCount: 11`, `horizontalOrientation: 11`, `disabledTabs: 4`. | — |
+| `TC-A11Y-001` | Роль `tablist` и `aria-orientation="horizontal"` | ✅ | `tablistCount: 11`, `horizontalOrientation: 11`. | — |
 
 ### 2.6 Логи и консоль (`LOG`)
 
