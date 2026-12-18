@@ -49,7 +49,10 @@ export class ListGroup extends DesignLogicAbstract<
    * @returns ARIA attributes object / объект ARIA-атрибутов
    */
   get aria(): AriaList {
-    return AriaStaticInclude.role('group')
+    return {
+      ...AriaStaticInclude.role('group'),
+      ...AriaStaticInclude.disabled(Boolean(this.props.disabled))
+    }
   }
 
   /**
@@ -76,6 +79,7 @@ export class ListGroup extends DesignLogicAbstract<
       autoClose: false,
       section: true,
       adaptive: 'planeAlways',
+      clickOpen: !this.props.disabled,
       open: this.isOpen(),
       onTransformLite: this.i('open').onOpen
     }

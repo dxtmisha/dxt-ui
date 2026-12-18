@@ -143,6 +143,7 @@ export class ListDesign<
       mergeProps(
         this.getAttrs(),
         AriaStaticInclude.role(this.props.role),
+        AriaStaticInclude.disabled(Boolean(this.props.disabled)),
         this.props.ariaMultiselectable !== undefined
           ? AriaStaticInclude.multiselectable(this.props.ariaMultiselectable)
           : {},
@@ -150,9 +151,13 @@ export class ListDesign<
           ref: this.element,
           class: this.classes?.value.main,
           style: this.styles?.value,
-          tabindex: this.props.control ? undefined : this.props.tabindex,
+          tabindex: this.props.disabled || this.props.control ? undefined : this.props.tabindex,
           onFocus: () => this.item.i('control').onFocus(),
-          onBlur: () => this.item.i('control').onBlur()
+          onBlur: () => {
+            if (this.item.hasInstance('control')) {
+              this.item.i('control').onBlur()
+            }
+          }
         }
       ),
       [
@@ -257,6 +262,7 @@ export class ListDesign<
               },
               this.props.inputSearchAttrs ?? {},
               {
+                ...(this.props.disabled ? { disabled: true } : {}),
                 inputAttrs: mergeProps(
                   {
                     'data-menu-control': '1'
@@ -360,6 +366,8 @@ export class ListDesign<
    * Генерирует HTML-код по названию слота или значению поля `label`.
    * @param item selected element / выбранный элемент
    * @returns HTML virtual node / виртуальный узел HTML
+   * @warning When no matching named slot exists, `item.label` is rendered via raw `innerHTML` without automatic sanitization. Ensure untrusted input is sanitized beforehand. /
+   * При отсутствии подходящего именованного слота значение `item.label` рендерится напрямую через `innerHTML` без автоматической санитизации. Предварительно проверяйте и очищайте недоверенные данные.
    */
   readonly renderHtml = (item: ListDataItem): VNode => {
     const props = {
@@ -395,6 +403,7 @@ export class ListDesign<
     return this.components?.renderOne(
       'listGroup',
       {
+        key: item.index,
         open: this.item.isOpenGroup(item),
         divider: this.props.divider,
         disabled: this.item.getItemDisabled(item)
@@ -418,6 +427,7 @@ export class ListDesign<
     return this.components?.renderOne(
       'listMenu',
       {
+        key: item.index,
         divider: this.props.divider,
         axis: first ? (this.props.axis === 'x' ? 'y' : 'x') : 'x',
         disabled: this.item.getItemDisabled(item)

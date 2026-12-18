@@ -42,10 +42,18 @@ const MockMotionTransform = defineComponent({
     autoClose: Boolean,
     section: Boolean,
     adaptive: String,
+    clickOpen: {
+      type: Boolean,
+      default: true
+    },
     onTransformLite: Function
   },
   setup(props, { slots }) {
     const triggerToggle = () => {
+      if (!props.clickOpen) {
+        return
+      }
+
       const nextOpen = !props.open
       const options: MotionTransformEmitOptions = {
         type: 'head',
@@ -247,5 +255,27 @@ describe('ListGroup (Integration)', () => {
     expect(second.expose.getOpen()).toBe(false)
     expect(first.host.querySelector('.d1-listGroup')?.getAttribute('data-open')).toBe('open')
     expect(second.host.querySelector('.d1-listGroup')?.getAttribute('data-open')).toBe('close')
+  })
+
+  it('should prevent click toggle and expose aria-disabled when disabled=true', async () => {
+    const { host, expose } = await mountListGroup(
+      { open: false, disabled: true },
+      {
+        head: slotProps => h('span', { class: 'disabled-head' }, String(slotProps.open)),
+        list: () => h('div', 'Disabled list')
+      }
+    )
+
+    const root = host.querySelector('.d1-listGroup') as HTMLElement
+    const toggleButton = host.querySelector('.mock-motion-transform-toggle') as HTMLButtonElement
+
+    expect(root.getAttribute('aria-disabled')).toBe('true')
+    expect(root.getAttribute('data-open')).toBe('close')
+
+    toggleButton.click()
+    await nextTick()
+
+    expect(root.getAttribute('data-open')).toBe('close')
+    expect(expose.getOpen()).toBe(false)
   })
 })

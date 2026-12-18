@@ -9,38 +9,45 @@
     z-index: 20;
   }
 
-  &>*[data-item]~&__none {
-    span {
-      display: none;
-    }
+  &>*[data-item]~&__none,
+  &>*:has(*[data-item])~&__none {
+    display: none;
   }
 
-  &--axis {
-    &--x {
-      display: flex;
-      align-items: stretch;
-      max-width: 100%;
-      overflow-x: auto;
+  & > button {
+    width: 100%;
+  }
 
-      @include ui.subclass('space') {
-        width: var(--sys-height);
-        height: auto;
-      }
+  @include ui.state('axis--x') {
+    display: flex;
+    align-items: stretch;
+    max-width: 100%;
+    overflow-x: auto;
 
-      @include ui.subclass('line') {
-        @include ui.marginY(0);
+    & > * {
+      flex-shrink: 0;
+      width: auto;
+    }
 
-        width: var(--sys-height);
-        height: 100%;
-      }
+    @include ui.subclass('space') {
+      width: var(--sys-height);
+      height: auto;
+    }
 
-      @include ui.subclass('subtitle') {
-        display: none;
-      }
+    @include ui.subclass('line') {
+      @include ui.marginY(0);
 
-      @include ui.subclass('group') {
-        display: none;
-      }
+      align-self: stretch;
+      width: var(--sys-height);
+      height: auto;
+    }
+
+    @include ui.subclass('subtitle') {
+      display: none;
+    }
+
+    @include ui.subclass('group') {
+      display: none;
     }
   }
 

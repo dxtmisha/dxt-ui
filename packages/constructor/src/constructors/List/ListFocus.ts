@@ -401,7 +401,7 @@ export class ListFocus extends DesignLifecycleDelayAbstract {
       if (element) {
         element.focus()
       } else {
-        (document.activeElement as HTMLElement)?.blur()
+        (document.activeElement as HTMLElement | null)?.blur?.()
         this.startTimeout(() => {
           this.toFocus(max - 1)
         }, LIST_FOCUS_RETRY_DELAY_MS)

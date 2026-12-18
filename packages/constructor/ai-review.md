@@ -395,7 +395,6 @@ src/constructors/Collage/CollageVariant.ts
 src/constructors/Collage/Collage.ts
 src/constructors/Collage/CollageDesign.tsx
 src/constructors/ListGroup/ListGroupOpen.ts
-src/constructors/ListGroup/ListGroup.ts
 src/constructors/ListGroup/ListGroupDesign.tsx
 src/constructors/NavigationItem/NavigationItem.ts
 src/constructors/NavigationItem/NavigationItemDesign.tsx
@@ -456,12 +455,13 @@ src/constructors/Window/WindowOpen.ts
 src/constructors/ActionSheet/ActionSheet.ts
 src/constructors/ActionSheet/ActionSheetDesign.tsx
 
+src/constructors/TableFlex/TableFlex.ts
+src/constructors/TableFlex/TableFlexDesign.tsx
+
+src/constructors/ListGroup/ListGroup.ts
 src/constructors/List/ListSearch.ts
 src/constructors/List/ListFocus.ts
 src/constructors/List/ListGo.ts
 src/constructors/List/ListControl.ts
 src/constructors/List/List.ts
 src/constructors/List/ListDesign.tsx
-
-src/constructors/TableFlex/TableFlex.ts
-src/constructors/TableFlex/TableFlexDesign.tsx
