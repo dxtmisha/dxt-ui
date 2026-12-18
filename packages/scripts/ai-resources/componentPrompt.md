@@ -1,3 +1,8 @@
+---
+name: componentPrompt
+description: Master template and formatting rules for generating Vue 3 component documentation — `[ComponentName].mdx` (StorybookMain header, documentation body sections, `<Source />` examples) and `[ComponentName].stories.ts` (Storybook meta, argTypes, stories) — including `.wiki-storybook-*` layout helpers, general generation rules, and full Menu examples. Use when creating or updating MDX documentation and Storybook stories for any component.
+---
+
 # Component Documentation AI Prompt
 
 You are a professional technical writer and frontend developer. Your task is to create comprehensive documentation and Storybook stories for a Vue 3 component in MDX and TypeScript formats.

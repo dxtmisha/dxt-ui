@@ -1,6 +1,6 @@
 ---
 name: constructor-architecture
-description: Architecture and scaffolding rules for component constructors in @dxtmisha/constructor — covering `npm run constructor` (`dxt-constructor`), file contracts, `DesignLogicAbstract` orchestrators, `DesignConstructorAbstract` design classes, reusable `src/classes/` primitives, constructor inheritance, structural SCSS, and test requirements.
+description: Architecture and scaffolding rules for component constructors in @dxtmisha/constructor — covering `npm run constructor` (`dxt-constructor`), file contracts, `DesignLogicAbstract` orchestrators, `DesignConstructorAbstract` design classes, reusable `src/classes/` primitives, constructor inheritance, structural SCSS, and test requirements. Use when creating, extending, or editing a component constructor, a DesignLogic orchestrator, or a reusable `src/classes/` primitive.
 ---
 
 # Constructor Architecture & Scaffolding Guide
@@ -9,7 +9,7 @@ This guide defines the architecture, code generation workflow (`npm run construc
 
 For related topics, see:
 - `properties-json.md` — token definitions, modifiers (`state`), subclasses, and CSS variables in `properties.json`
-- `constructor-components.md` — consuming constructors in UI design libraries (`@dxtmisha/d1`, etc.)
+- `constructor-components.md` — consuming constructors in derivative UI design libraries
 - `component-implementation.md` — UI library Vue SFC and `*Design` integration rules
 - `styling-and-colors.md` — SCSS variables, palettes, and `ui.v(...)` / `ui.n(...)` conventions
 - `text-include-and-i18n.md` — `TextInclude`, global text registries, and localization
@@ -17,15 +17,15 @@ For related topics, see:
 
 ---
 
-## 1. Role of `@dxtmisha/constructor` vs UI Packages (`@dxtmisha/d1`)
+## 1. Role of `@dxtmisha/constructor` vs Derivative UI Packages
 
 Component architecture is split into two distinct layers:
 
 1. **Constructor Layer (`packages/constructor/src/constructors/<Name>/`)**:
    - Owns design-agnostic Vue logic (`<Name>.ts`), DOM/render orchestration (`<Name>Design.tsx`), ARIA/keyboard handling, state coordination, prop/type contracts (`props.ts`, `types.ts`, `basicTypes.ts`), inclusion adapters (`<Name>Include.ts`), structural SCSS mixins (`style.scss`), and unit/integration/SSR tests (`__tests__/`).
    - Never hardcodes design-system colors, typography scales, or spacing pixel tokens unless strictly structural.
-2. **Design System Layer (e.g., `packages/d1/src/components/Ui/<Name>/`)**:
-   - Supplies concrete design tokens and subclasses (`properties.json`), generated token styles (`styleToken.scss`), UI library component maps (`components`), `defaults` (merging constructor `defaults*`), and Vue wrapper components (`D1<Name>.vue`) instantiating `<Name>Design`.
+2. **Design System Layer (e.g., `packages/<design>/src/components/Ui/<Name>/`)**:
+   - Supplies concrete design tokens and subclasses (`properties.json`), generated token styles (`styleToken.scss`), UI library component maps (`components`), `defaults` (merging constructor `defaults*`), and Vue wrapper components (`<Prefix><Name>.vue`) instantiating `<Name>Design`.
 
 ---
 

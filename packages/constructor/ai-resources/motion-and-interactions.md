@@ -1,6 +1,6 @@
 ---
 name: motion-and-interactions
-description: Example-driven guide for motion transitions (MotionAxis, MotionFlip, MotionSticky, MotionTransform cross-ref), interactive drag/selection wrappers (DraggableWrapper, SelectableArea), and dynamic/SSR environment helpers (ComponentOutlet, ComponentStorage, ClientOnly, Dummy) in Vue 3 UI libraries built on @dxtmisha/constructor. Use when animating multi-pane transitions, FLIP layout changes, sticky states, drag-and-drop sorting, marquee selection, or SSR client-only wrappers.
+description: Example-driven guide for motion transitions (MotionAxis, MotionFlip, MotionSticky, MotionTransform is described in overlays-and-lists), interactive drag/selection wrappers (DraggableWrapper, SelectableArea), and dynamic/SSR environment helpers (ComponentOutlet, ComponentStorage, ClientOnly, Dummy) in Vue 3 UI libraries built on @dxtmisha/constructor. Use when animating multi-pane transitions, FLIP layout changes, sticky states, drag-and-drop sorting, marquee selection, or SSR client-only wrappers.
 ---
 
 # Motion, Drag, Selection & Environment Wrappers

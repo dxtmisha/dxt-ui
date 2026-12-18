@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/mixins-content-dir.md",
+  "md5": "51d6c43247cec76b3c3d8bded0b40408",
+  "name": "Content Visibility & Direction (RTL/LTR) Mixins (`@dxtmisha/styles`)",
+  "description": "Optimize off-screen CSS rendering via contentVisibility (with @supports display fallback) and build RTL/LTR direction-aware layouts via initDir, dirToRtl, isDir, dirLeft, dirRight, dirLeftAuto, dirRightAuto, dirFlexLeft, dirFlexRight, dirToLeft, dirToRight, and dirOrder (instead of hardcoded left/right values or manual RTL overrides). Use when implementing content-visibility optimization, RTL support, or direction-dependent offsets, text alignment, and flex/grid ordering in CSS/SCSS."
+}

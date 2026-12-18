@@ -1,3 +1,8 @@
+---
+name: componentMaterials
+description: Workflow for implementing or modifying a component from design materials (`materials/` folder with specs, screenshots, and mockups): required analysis, component file layout (`[ComponentName].vue`, `types.ts`, `index.ts`, `subcomponents/`, `wiki/`), and strict implementation rules (no new dependencies, root `ai-prompt.md` compliance, no invented APIs). Use when building or changing a component based on files in its `materials/` directory.
+---
+
 # AI Prompt: Component Implementation & Development (Materials)
 
 ## 1. Analysis & Materials

@@ -1,6 +1,6 @@
 ---
 name: styling-and-colors
-description: Mandatory UI color, palette, and opacity rules for SCSS, Vue <style lang="scss">, and properties.json in any UI library built on @dxtmisha/constructor. Use when styling constructor-based UI components with paletteBackground, paletteColor, paletteBorder, backgroundColor, color, *Opacity mixins, or {sys.palette.*} / {sys.opacity.*} tokens instead of hardcoded HEX/RGB values.
+description: Mandatory UI color, palette, and opacity rules for SCSS, Vue <style lang="scss">, and properties.json in any UI library built on @dxtmisha/constructor. Use when styling constructor-based UI components with paletteBackground, paletteColor, paletteBorder, backgroundColor, color, *Opacity mixins, or design tokens for palette and opacity instead of hardcoded HEX/RGB values.
 ---
 
 # UI Color, Palette & Opacity Styling Guide
@@ -13,7 +13,7 @@ System color, palette, and decoupled opacity rules for SCSS, Vue `<style lang="s
 
 ## 1. Palette vs Static Color Tokens
 
-- **Dynamic Palettes (`palette*`)**: A palette mixin or `properties.json` key (e.g. `paletteBackground`) routes the color through CSS variables bound to a base density weight (such as `basic600` / `dark200`). When a parent container changes theme (e.g. `<div class="d1-palette d1-palette--yellow">`) or dark mode (`<design>-dark`), the component recolors automatically while preserving contrast, with zero CSS overrides.
+- **Dynamic Palettes (`palette*`)**: A palette mixin or `properties.json` key (e.g. `paletteBackground`) routes the color through CSS variables bound to a base density weight (such as `basic600` / `dark200`). When a parent container changes theme (e.g. `<div class="<design>-palette <design>-palette--yellow">`) or dark mode (`<design>-dark`), the component recolors automatically while preserving contrast, with zero CSS overrides.
 - **When to use Palettes**: Use for primary visual elements (backgrounds, accent text, borders, icons) that should adapt when the container palette or component `palette` prop changes.
 - **When NOT to use Palettes**: Do not use palettes for elements that must keep a fixed semantic role regardless of container palette (e.g. `onPrimary` text on top of a primary button should use a static color token such as `{sys.palette.onPrimary}` to guarantee contrast).
 
@@ -25,7 +25,7 @@ These rules apply strictly to all `.scss` files and all `<style lang="scss">` bl
 
 ### Required Imports
 
-- **In UI libraries / app components** (e.g. `@dxtmisha/d1`): `@use '@dxtmisha/<design>/ui-properties' as ui;` (provides mixins plus `ui.v('?sys.*')` and registered `$designsPalette` mappings).
+- **In UI libraries / app components**: `@use '@<scope>/<design>/ui-properties' as ui;` (provides mixins plus `ui.v('?sys.*')` and registered `$designsPalette` mappings).
 - **Inside `@dxtmisha/constructor` styles**: `@use '@dxtmisha/styles/properties' as ui;` (supports `ui.v('??...')` component tokens and `ui.v('?...')` system tokens).
 - **Standalone style utilities**: `@use '@dxtmisha/styles' as ui;`.
 
@@ -36,12 +36,12 @@ These rules apply strictly to all `.scss` files and all `<style lang="scss">` bl
 Use when the element must adapt to the parent container's palette:
 
 ```scss
-@use '@dxtmisha/d1/ui-properties' as ui;
+@use '@scope/acme-ui/ui-properties' as ui;
 
 .my-card {
   @include ui.paletteBackground(ui.v('?sys.palette.primary'));
-  @include ui.paletteColor(#{var(--d1-sys-palette-onPrimary)});
-  @include ui.paletteBorder(#{var(--d1-sys-palette-outline)});
+  @include ui.paletteColor(#{var(--acme-sys-palette-onPrimary)});
+  @include ui.paletteBorder(#{var(--acme-sys-palette-outline)});
 }
 ```
 
@@ -57,7 +57,7 @@ Use when the element must adapt to the parent container's palette:
 Colors are stored as RGB channel triples, while opacity is decoupled into a separate `--sys-*-opacity` channel. Pass opacity as the second argument (`$opacity`) or via `*Opacity(...)`:
 
 ```scss
-@use '@dxtmisha/d1/ui-properties' as ui;
+@use '@scope/acme-ui/ui-properties' as ui;
 
 .my-surface {
   @include ui.backgroundColor(ui.v('?sys.palette.surface'), ui.v('?sys.opacity.primary.high'));
@@ -139,6 +139,6 @@ Always use opacity tokens for states (`hover`, `focus`, `active`, `disabled`) in
 1. **No direct CSS color properties**: Do not write `color:`, `background-color:`, `border-color:`, or `outline-color:` directly in SCSS or Vue styles (except `transparent` or `inherit`; use `backgroundColor(transparent)` when mixing with system styles).
 2. **No CSS color shorthands**: Never use `background:`, `border:`, or `outline:` shorthands with color values — they overwrite `--sys-*` variables, gradients, and decoupled opacity. Declare `-style`, `-width`, and the color mixin separately.
 3. **Do not confuse `palette*` and static tokens**: Use `palette*` mixins/keys only when the element should adapt to parent palette changes; otherwise use static mixins/keys.
-4. **No manual theme or dark-mode CSS overrides**: Never write `.d1-palette--red .btn { ... }` or `.d1-dark .btn { ... }`. System tokens and `palette*` mixins handle both palettes and dark mode automatically.
+4. **No manual theme or dark-mode CSS overrides**: Never write `.<design>-palette--red .btn { ... }` or `.<design>-dark .btn { ... }`. System tokens and `palette*` mixins handle both palettes and dark mode automatically.
 5. **Do not merge RGB and opacity**: Always control opacity via `*Opacity(...)` mixins, the second `$opacity` mixin argument, or `*-opacity: "{sys.opacity.*}"` in `properties.json`.
 6. **No hardcoded density weights**: Never hardcode numeric shade weights (e.g. `600`). Always use semantic token names (`primary`, `surface`, `error`, etc.).

@@ -1,6 +1,6 @@
 ---
 name: component-implementation
-description: Mandatory architecture, layout, Vue 3 <script setup lang="ts"> standards, design system reuse, BEM styling, RTL/LTR logical CSS, reactivity, SSR safety, state handling, i18n, and accessibility obligations for building ANY Vue 3 component or UI view. Use whenever designing, creating, laying out, or refactoring Vue components.
+description: Mandatory architecture, layout, Vue 3 <script setup lang="ts"> standards, design system reuse, BEM styling, RTL/LTR logical CSS, reactivity, SSR safety, state handling, i18n, accessibility obligations, and the generated component file structure (`npm run component` / `npm run library`) for building ANY Vue 3 component or UI view. Use whenever designing, creating, scaffolding, laying out, or refactoring Vue components.
 ---
 
 # Vue Component Implementation & Layout Standards
@@ -24,6 +24,25 @@ Core engineering, UI layout, styling, SSR, i18n, and accessibility rules for imp
 
 ## 2. Vue 3 Component Standards (`<script setup lang="ts">`)
 
+### Component Creation & File Structure (Library vs Application)
+
+- **Library Package (`src/library.ts` exists)**:
+  - A package is a component library if `src/library.ts` is present.
+  - **Scaffolding**: Create an empty folder `src/components/<ComponentName>/` (multi-word PascalCase) and run `npm run component` (executes `dxt-component` from `package.json`) to generate the component structure. After adding, renaming, or deleting components, run `npm run library` to regenerate `src/library.ts` exports (never edit `src/library.ts` manually).
+  - **Generated Structure** (`src/components/<ComponentName>/`):
+    - `<ComponentName>.vue` — Vue 3 SFC (`<script setup lang="ts">`) with `defineOptions({ name: '<ComponentName>' })`, `withDefaults(defineProps<...>(), ...)`, `defineEmits`, `defineSlots`, `<template>`, and `<style lang="scss">`.
+    - `index.ts` — Entry point re-exporting `./types` and exporting the typed component (`export const <ComponentName>: DefineSetupFnComponent<...> = item`).
+    - `types.ts` — Component contracts (`<ComponentName>Emits`, `<ComponentName>Slots`, `<ComponentName>Props`) and `<ComponentName>Defaults`.
+    - `materials/prompt.md` — Must describe what the component is, its purpose, and behavior; also place any relevant reference materials (e.g., extracted from mockups/specs when available) into `materials/`.
+    - `subcomponents/.gitignore` — Directory for component-local subcomponents. Whenever a component can be decomposed into smaller parts following industry best practices, you MUST split its logic and UI into focused plain `.vue` files inside `subcomponents/`.
+    - `wiki/<ComponentName>.mdx` — Storybook MDX documentation (must be populated with component documentation, not left as boilerplate).
+    - `wiki/<ComponentName>.stories.ts` — Storybook Vue 3 stories (must be populated with component stories/examples, not left as boilerplate).
+    - `wiki/prompt.md` — AI prompt instructions for component Wiki documentation.
+- **Application / Non-Library Project (no `src/library.ts`)**:
+  - Create the component as a single `.vue` file (`<ComponentName>.vue`).
+
+### Implementation & Code Standards
+
 - **Script Setup & Strict TypeScript**: Always use `<script setup lang="ts">` (no Options API). Never use `any` (prefer generics or `unknown`). Define explicit types/interfaces for `defineProps<{...}>()`, `defineEmits<{...}>()`, `defineSlots<{...}>()`, and `defineExpose(...)` (constructor-backed library wrappers also use `defineRender(render)` without `<template>`; see `constructor-components.md`).
 - **Naming & BEM Class Convention**:
   - Component file names and `defineOptions({ name: '...' })` must be **multi-word PascalCase** matching their folder structure (or `<Prefix><Name>` with `inheritAttrs: false` for `*Design` wrapper components).
@@ -36,7 +55,11 @@ Core engineering, UI layout, styling, SSR, i18n, and accessibility rules for imp
   - Never place `v-if` and `v-for` on the same element (wrap with `<template v-if>` or filter via `computed`).
 - **Atomicity & Separation of Concerns**:
   - Keep Vue components minimal and single-purpose; split large templates or mixed responsibilities into focused sub-components.
-  - Extract reusable reactive state, API calls, and complex domain logic into external composables (`executeUseLocal`, `executeUseGlobal`, `executeUseProvide` from `@dxtmisha/functional`, or dedicated service modules) rather than calling `useApi*` directly inside components.
+  - **Logic Extraction to Composables (Applies to All Components)**:
+    - Extract processing/business logic, reusable reactive state, and API calls outside the component into composables (hooks) placed in the project's designated composables directory (e.g., `src/composables/`), using `executeUseLocal`, `executeUseGlobal`, or `executeUseProvide` from `@dxtmisha/functional` for shared state/API orchestration rather than calling `useApi*` directly inside components.
+    - If the logic is complex, split it into multiple focused composables instead of one monolithic hook.
+    - If the logic is very simple or strictly specific to that single component only, do **NOT** extract it into a separate composable.
+    - All extracted composables must be implemented in full compliance with all project rules defined in the project instructions.
 - **Code Hygiene & Memory Safety**:
   - Clean up any manually added DOM/window listeners, timers, or observers on unmount (prefer reactive `EventRef`, `useLazyRef`, or `useLazyItemByMarginRef` from `@dxtmisha/functional` which auto-dispose on scope cleanup, or explicitly stop `EventItem` / observers via `onUnmounted` or `DesignLifecycleAbstract`).
   - Never use cryptic abbreviations in identifiers (`el`, `val`, `idx`, `temp`, `res`) — write descriptive names (`buttonElement`, `currentValue`, `itemIndex`).

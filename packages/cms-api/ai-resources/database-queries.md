@@ -1,39 +1,131 @@
-# CMS Database, Schema & Query Rules
+---
+name: database-queries
+description: Bootstrap PostgreSQL/Drizzle via initCms and useCmsDb, define tables with getCms*Columns, query with CmsDbQuery and *Item/*Manager repositories, and run idempotent seeders in @dxtmisha/cms-api. Use when adding schemas, repositories, database queries, or seeders.
+---
 
-Guidelines for working with PostgreSQL, Drizzle ORM schemas, repository classes, and database seeding in `@dxtmisha/cms-api`.
+# CMS Database, Schemas & Queries (`initCms`, `useCmsDb`, `CmsDbQuery`)
+
+Practical guide for bootstrapping PostgreSQL/Drizzle, defining schemas, querying repositories, and writing idempotent seeders in `@dxtmisha/cms-api`.
+
+> Never instantiate `drizzle(...)` or `postgres(...)` directly inside endpoint handlers — always use `CmsDbInstance`, `useCmsDb()`, or `initCms()`.
 
 ---
 
-## 1. Connection & Lifecycle (`CmsDbInstance` / `useCmsDb`)
+## 1. Bootstrap & Connection Lifecycle (`initCms` & `useCmsDb`)
 
-- **NEVER** instantiate `drizzle(...)` or `postgres(...)` directly inside endpoint handlers.
-- Always obtain the database client through `CmsDbInstance` or `useCmsDb(databaseInstance)`.
-- Bootstrap the database and default records on server startup via `initCms(options)`.
+Call `initCms()` once on server startup to configure infrastructure and seed default records idempotently:
 
----
+```typescript
+import { initCms, useCmsDb } from '@dxtmisha/cms-api'
 
-## 2. Schema Conventions (`src/media/schema/`)
+// 1. Bootstrap infrastructure + run idempotent database seeding
+const seedResult = await initCms({
+  connectionString: process.env.DATABASE_URL
+})
 
-All PostgreSQL tables must use the standard column builders from `src/functions/schema/`:
-- `getCmsBaseColumns()` — adds `id`, `systemStatus`, `createdAt`, `updatedAt`.
-- `getCmsBasicInfoColumns()` — adds `name`, `description`.
-- `getCmsCodeColumn()` — adds unique `code` identifier.
-- `getCmsMetadataColumn<T>()` — adds typed JSONB `metadata` column.
-- `getCmsCreatedOriginColumn()` — adds `createdOriginId` foreign key.
+// 2. Access the shared CmsDbInstance or Drizzle client
+const { cmsDbInstance, getCmsDb, closeCmsDb } = useCmsDb()
+const db = getCmsDb()
 
----
-
-## 3. Repository & Query Layer (`CmsDbQuery` / `CmsDbAbstract`)
-
-- Use `CmsDbQuery` and `CmsDbRelation` for querying, pagination, sorting (`toOrderBy`), search (`escapeCmsSearchPattern`), and junction-table relations.
-- Extend the abstract hierarchy instead of duplicating SQL logic:
-  - **Item operations**: `CmsDbItemAbstract`, `CmsDbCodeAbstract`, `CmsDbBasicInfoAbstract`, `CmsDbCreatedOriginAbstract`, `CmsDbSystemStatusAbstract`, `CmsDbTimestampAbstract`, `CmsDbValuesAbstract`.
-  - **List operations**: `CmsDbListAbstract`, `CmsDbListLimitAbstract`, `CmsDbListOrderAbstract`, `CmsDbListSearchAbstract`, `CmsDbListSelectAbstract`, `CmsDbListSystemStatusAbstract`, `CmsDbListWhereAbstract`, `CmsDbListCreatedOriginAbstract`.
-- Use `*Item` and `*Manager` classes (`CmsUserManager`, `CmsRoleManager`, `CmsPermissionManager`, `CmsCreatedOriginManager`, `CmsSessionManager`) for entity CRUD.
+// 3. Close pool cleanly on server shutdown
+await closeCmsDb()
+```
 
 ---
 
-## 4. Idempotent Seeding (`src/functions/seed/`)
+## 2. Schema Conventions (`getCms*Columns`)
 
-- All seeders (`seedCmsDatabase`, `seedCmsCreatedOrigins`, `seedCmsPermissions`, `seedCmsRoles`, `seedCmsAdminUser`) must remain idempotent.
-- Use `seedCmsByCode` and `seedCmsRelationByCode` when adding new default system records.
+Build all PostgreSQL tables using the standard column helpers so `id`, `systemStatus`, timestamps, `code`, and `createdOrigin` stay consistent:
+
+```typescript
+import { pgTable } from 'drizzle-orm/pg-core'
+import {
+  getCmsBaseColumns,
+  getCmsBasicInfoColumns,
+  getCmsCodeColumn,
+  getCmsCreatedOriginColumn,
+  getCmsMetadataColumn
+} from '@dxtmisha/cms-api'
+
+export interface ArticleMetadata {
+  featured?: boolean
+}
+
+export const articles = pgTable('articles', {
+  ...getCmsBaseColumns(), // id, systemStatus, createdAt, updatedAt
+  ...getCmsBasicInfoColumns(), // name, description
+  ...getCmsCodeColumn(), // unique code
+  ...getCmsCreatedOriginColumn(), // createdOrigin FK -> created_origins.code
+  ...getCmsMetadataColumn<ArticleMetadata>() // typed JSONB metadata
+})
+```
+
+---
+
+## 3. Repository & Query Layer (`CmsDbQuery`, `*Item`, `*Manager`)
+
+Use `*Item` and `*Manager` classes for entity CRUD, or extend `CmsDbItemAbstract` / `CmsDbList*Abstract` and `CmsDbQuery` for custom tables:
+
+```typescript
+import { eq } from 'drizzle-orm'
+import {
+  CmsDbQuery,
+  CmsRoleItem,
+  CmsRoleManager,
+  escapeCmsSearchPattern,
+  useCmsDb
+} from '@dxtmisha/cms-api'
+
+// 1. Use built-in Item / Manager classes
+const roleItem = new CmsRoleItem()
+await roleItem.loadByCode('admin')
+const roleJson = await roleItem.toJSON()
+
+const roleManager = new CmsRoleManager()
+const page = await roleManager
+  .setSearch('admin')
+  .setPage(1, 20)
+  .toJSONList()
+
+// 2. Use CmsDbQuery for safe low-level checks
+const db = useCmsDb().getCmsDb()
+const exists = await CmsDbQuery.has(db, articles, eq(articles.code, 'welcome'))
+const safePattern = escapeCmsSearchPattern('100%_off') // Escapes %, _, \
+```
+
+- **Abstract hierarchy**: Extend `CmsDbItemAbstract` (`CmsDbCodeAbstract`, `CmsDbBasicInfoAbstract`, `CmsDbCreatedOriginAbstract`, `CmsDbSystemStatusAbstract`, `CmsDbTimestampAbstract`, `CmsDbValuesAbstract`) and `CmsDbListAbstract` (`CmsDbListLimitAbstract`, `CmsDbListOrderAbstract`, `CmsDbListSearchAbstract`, `CmsDbListSelectAbstract`, `CmsDbListSystemStatusAbstract`, `CmsDbListWhereAbstract`, `CmsDbListCreatedOriginAbstract`) instead of duplicating SQL.
+
+---
+
+## 4. Idempotent Seeding (`seedCmsByCode` & `seedCmsRelationByCode`)
+
+Keep all seeders idempotent so `seedCmsDatabase()` can run safely on every startup:
+
+```typescript
+import {
+  seedCmsByCode,
+  seedCmsRelationByCode,
+  useCmsDb
+} from '@dxtmisha/cms-api'
+
+const db = useCmsDb().getCmsDb()
+
+// 1. Insert default records idempotently by unique code and fetch persisted rows
+const persistedRoles = await seedCmsByCode(db, rolesTable, [
+  { code: 'editor', name: 'Editor', description: 'Can edit content' }
+])
+
+// 2. Link source IDs to target records by code through a junction table
+const editorRole = persistedRoles.find(role => role.code === 'editor')
+if (editorRole) {
+  await seedCmsRelationByCode(db, {
+    relationTable: rolePermissionsTable,
+    sourceColumn: rolePermissionsTable.roleId,
+    targetColumn: rolePermissionsTable.permissionId,
+    targetTable: permissionsTable,
+    links: [
+      { sourceId: editorRole.id, targetCodes: ['articles:read', 'articles:write'] }
+    ]
+  })
+}
+```

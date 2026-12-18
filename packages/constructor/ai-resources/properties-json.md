@@ -1,6 +1,6 @@
 ---
 name: properties-json
-description: Rules and syntax for authoring properties.json in both abstract constructors (@dxtmisha/constructor) and inheriting UI library components (using "main": "{d.<name>}"). Covers prefixes (#, ~, :, ::, $, &, &&, @@, --, =, group|), link|* inheritance, _type/_default/_prop/_category/_style/_var flags, calc() token expressions, CSS variable generation, and regenerating code via npm run ui / npm run constructor. Use whenever creating or editing any component properties.json file.
+description: Rules and syntax for authoring properties.json in both abstract constructors (@dxtmisha/constructor) and inheriting UI library components (using "main": "{d.<name>}"). Covers prefixes (#, ~, :, ::, $, &, &&, @@, --, =, group|), link|* inheritance, mixin|*, _type/_default/_prop/_category/_style/_var flags, calc() token expressions, CSS variable generation, and regenerating code via npm run ui / npm run constructor. Use whenever creating or editing any component properties.json file.
 ---
 
 # Authoring Component `properties.json` (`@dxtmisha/constructor` & UI Libraries)
@@ -62,7 +62,7 @@ When `_type` is omitted, the compiler resolves keys via prefix symbols (`SYMBOLS
   - `??` -> `<design>.<component>.` (or `<design>-<component>` before space, `_`, or `-`, e.g. `".??__icon"` -> `".<design>-<component>__icon"`, `"&.??--warning"` -> `"&.<design>-<component>--warning"`). Always use `??` inside constructors so paths stay design-agnostic (`"{??height}"`, `"{??adaptive.iconAlways}"`).
 - **Math Expressions (`calc()`):** Any expression containing `+`, `*`, `/`, or standalone `-` (not adjacent to identifier/hyphen characters like `--sys-height`) without `calc` and without `_fullValue: true` is automatically wrapped in `calc(...)` (e.g. `"{sys.opacity.surface.high} + {sys.opacity.hover}"`, `"var(--sys-height) * {sys.spacing.adaptive.md}"`). Write `calc(...)` explicitly when parentheses are needed (`"calc((var(--sys-height) - {?icon-_width}) / 2)"`). Properties matching `aspect` (e.g. `aspect-ratio: "1/1"`) automatically receive `_fullValue: true` so ratios are not wrapped in `calc()`.
 - **Exact Names vs Disabling `calc()` (`=` / `_fullName` / `_fullValue`):**
-  - **Prefix a KEY with `=`** (or set `"_fullName": true`): preserves the exact name without parent component prefixing or camelCase conversion (e.g. `"=sys-type-body": "'--MENU--'"` -> `--sys-type-body: '--MENU--'`, `"=?icon-factor": "1.2"` -> `--d1-icon-factor: 1.2`); its value still resolves `{...}` tokens normally.
+  - **Prefix a KEY with `=`** (or set `"_fullName": true`): preserves the exact name without parent component prefixing or camelCase conversion (e.g. `"=sys-type-body": "'--MENU--'"` -> `--sys-type-body: '--MENU--'`, `"=?icon-factor": "1.2"` -> `--<design>-icon-factor: 1.2`); its value still resolves `{...}` tokens normally.
   - **Prefix a VALUE with `=`** or set `"_fullValue": true`: disables automatic `calc(...)` wrapping (and strips `{}` around nested `{...{...}}` sub-references in `PropertiesToSub`). Token references `{...}` and `?`/`??` placeholders are **still resolved** (there is no unit conversion step in the compiler).
 
 ---

@@ -192,6 +192,48 @@ export class DesignTypesPrompts extends DesignTypesPromptsAbstract {
   }
 
   /**
+   * Extracts prompt metadata (name and description) from YAML frontmatter if description is defined.
+   *
+   * Извлекает метаданные промпта (название и описание) из YAML frontmatter, если поле description задано.
+   * @param content prompt file content / содержимое файла промпта
+   * @param path prompt file path / путь к файлу промпта
+   * @returns metadata object or undefined if frontmatter description is missing / объект метаданных или undefined, если description во frontmatter отсутствует
+   */
+  protected getMetadataByContent(
+    content: string,
+    path: string
+  ): DesignTypesPromptData | undefined {
+    const frontmatterMatch = content.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
+    if (!frontmatterMatch?.[1]) {
+      return undefined
+    }
+
+    const frontmatter = frontmatterMatch[1]
+    const descriptionMatch = frontmatter.match(/^description:\s*(.+)$/m)
+    const rawDescription = descriptionMatch?.[1]?.trim().replace(/^(['"])(.*)\1$/, '$2').trim()
+
+    if (!isFilled(rawDescription)) {
+      return undefined
+    }
+
+    const nameMatch = frontmatter.match(/^name:\s*(.+)$/m)
+    const frontmatterName = nameMatch?.[1]?.trim().replace(/^(['"])(.*)\1$/, '$2').trim()
+    const body = content.slice(frontmatterMatch[0].length)
+    const headingMatch = body.match(/^#\s+(.+)$/m)
+    const headingName = headingMatch?.[1]?.trim()
+    const fallbackName = path.split('/').pop()?.replace(/\.[^/.]+$/, '') ?? path
+
+    const name = (isFilled(headingName) ? headingName : undefined)
+      ?? (isFilled(frontmatterName) ? frontmatterName : undefined)
+      ?? fallbackName
+
+    return {
+      name,
+      description: rawDescription
+    }
+  }
+
+  /**
    * Formats a prompt rule entry line for a file and description.
    *
    * Форматирует строку элемента правила промпта для файла и описания.
@@ -276,7 +318,8 @@ export class DesignTypesPrompts extends DesignTypesPromptsAbstract {
 
     console.log(`-- processing prompt metadata for ${item.path}...`)
 
-    const data = await this.toAiPromptData(item.content)
+    const data = this.getMetadataByContent(item.content, item.path)
+      ?? await this.toAiPromptData(item.content)
 
     if (
       data

@@ -1,6 +1,6 @@
 ---
 name: constructor-components
-description: Scaffold UI components via npm run ui (dxt-ui), connect child prop types via PropsBasic generics in props.ts, and wire Design classes (DesignConstructorAbstract, ConstrOptions, defineOptions inheritAttrs: false, components, compMod, emits, classes, styles, defineRender, defineExpose, defineSlots) inside <Prefix><Name>.vue for any UI library built on @dxtmisha/constructor. Use when creating, scaffolding, or integrating Vue UI components with Design classes, PropsBasic, or dxt-ui.
+description: Scaffold UI components via the design-system script `npm run ui`, connect child prop types via PropsBasic generics in props.ts, and wire Design classes (DesignConstructorAbstract, ConstrOptions, defineOptions inheritAttrs: false, components, compMod, emits, classes, styles, defineRender, defineExpose, defineSlots) inside <Prefix><Name>.vue for any UI library built on @dxtmisha/constructor. Use when creating, scaffolding, or integrating Vue UI components with Design classes or PropsBasic.
 ---
 
 # Component Scaffolding & Child Wiring (`dxt-ui`, `@dxtmisha/constructor`)

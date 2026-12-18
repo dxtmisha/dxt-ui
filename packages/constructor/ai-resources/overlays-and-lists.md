@@ -1,6 +1,6 @@
 ---
 name: overlays-and-lists
-description: Architecture and usage guide for overlays (`Window`, `Modal`, `Dialog`, `ActionSheet`, `Tooltip`, `Snackbar`, `MotionTransform`, `TeleportInclude`) and list/menu components (`List`, `ListItem`, `ListGroup`, `ListMenu`, `Menu`, `MenuButton`, `MenuChip`, `MenuCountry`, `MenuLanguage`, `ListDataRef`) across `@dxtmisha/constructor` and any consuming UI library.
+description: Architecture and usage guide for overlays (`Window`, `Modal`, `Dialog`, `ActionSheet`, `Tooltip`, `Snackbar`, `MotionTransform`, `TeleportInclude`) and list/menu components (`List`, `ListItem`, `ListGroup`, `ListMenu`, `Menu`, `MenuButton`, `MenuChip`, `MenuCountry`, `MenuLanguage`, `ListDataRef`) across `@dxtmisha/constructor` and any consuming UI library. Use when building modals, dialogs, action sheets, tooltips, snackbars, popup menus, lists, selectable or lazy-rendered item lists, or teleported content.
 ---
 
 # Overlays, Menus & Lists Architecture Guide

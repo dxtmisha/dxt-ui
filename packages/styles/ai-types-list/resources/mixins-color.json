@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/mixins-color.md",
+  "md5": "da13f898fbcfabfa5a62968f93370f16",
+  "name": "Color, Palette & Opacity Mixins (`@dxtmisha/styles`)",
+  "description": "Style text, backgrounds, gradients, borders, focus rings, SVG stroke/fill, and dynamic palettes with decoupled opacity via color, colorOpacity, paletteColor, backgroundColor, backgroundOpacity, paletteBackground, backgroundSize, gradient, borderColor, paletteBorder, outlineColor, stroke, fill, *AsColor, and palette mixins (instead of raw hex/rgb/rgba or background/border/outline CSS shorthands). Use whenever writing CSS/SCSS colors, surfaces, theme palettes, borders, dividers, or focus outlines."
+}

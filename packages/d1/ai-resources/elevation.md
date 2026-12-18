@@ -1,52 +1,23 @@
-# SCSS Elevation, Shadow & Blur Guide (`@dxtmisha/d1`)
+---
+name: elevation
+description: Reference @dxtmisha/d1 elevation, shadow, backdrop-blur, and z-index tokens (--d1-sys-shadow-*, --d1-sys-blur-*, --d1-sys-index-*) and ready-made .d1-elevation--0..5 utility classes. Use when styling box-shadow depth, glassmorphism backdrop-filter, or stacking layers instead of hardcoded shadow/blur/z-index values.
+---
 
-Guidelines for applying depth, elevation levels, box shadows, and backdrop-filter blur in SCSS.
+# Elevation, Shadows, Blur & Utility Classes (`@dxtmisha/d1`)
+
+D1-specific shadow levels, backdrop-filter blur tokens, z-index layers, and elevation utility classes.
+
+> **Related `@dxtmisha/styles` Mixins**:
+> Surface background/opacity mixins (`ui.backgroundColor`, `ui.backgroundOpacity`) and guarded hover states (`ui.hover`) live in `@dxtmisha/styles/ai-resources/mixins-color.md` and `@dxtmisha/styles/ai-resources/mixins-selector.md`.
 
 ---
 
-## 1. Core Principles
-
-- **Use System Shadow Tokens**: Never hardcode manual `box-shadow` values; use standard tokens (`var(--d1-sys-shadow-*)`) to ensure proper light/dark mode elevation rendering.
-- **Glassmorphism & Depth**: Combine background surface opacity with `backdrop-filter: var(--d1-sys-blur-*)` and subtle shadows for modern layered UI surfaces.
-- **Interactive Depth Shifts**: Increase shadow elevation level on `:hover` or `:active` states for tactile responsiveness.
-
----
-
-## 2. Imports
+## 1. D1 Imports & Token Pairing
 
 ```scss
-@use "@dxtmisha/styles" as ui;
-```
+@use '@dxtmisha/d1/ui-properties' as ui;
 
----
-
-## 3. Shadow & Blur Tokens Catalog
-
-### 3.1 Elevation Shadows (`sys.shadow.*`)
-- `{sys.shadow.none}` — No shadow (`0`)
-- `{sys.shadow.xs}` — Subtle surface lift (`0px 1px 2px`) for chips, badges
-- `{sys.shadow.sm}` — Low elevation (`0px 1px 3px`) for cards, buttons
-- `{sys.shadow.md}` — Medium elevation (`0px 4px 6px`) for dropdowns, popovers, tooltips
-- `{sys.shadow.lg}` — High elevation (`0px 10px 15px`) for dialogs, modals, floating action bars
-- `{sys.shadow.xl}` — Deep elevation (`0px 20px 25px`) for drawers, navigation sheets
-- `{sys.shadow.2xl}` — Extreme floating elevation (`0px 25px 50px`) for notifications, snackbars
-
-### 3.2 Backdrop Blur Filters (`sys.blur.*`)
-- `{sys.blur.none}` — No blur (`blur(0)`)
-- `{sys.blur.xs}` — Minimal blur (`blur(0.8px)`)
-- `{sys.blur.sm}` — Soft glass blur (`blur(2.4px)`)
-- `{sys.blur.md}` — Medium frosted glass blur (`blur(4.8px)`)
-- `{sys.blur.lg}` — Heavy frosted glass blur (`blur(6.4px)`)
-- `{sys.blur.xl}` — Deep background blur (`blur(8px)`)
-
----
-
-## 4. Usage Examples
-
-### 4.1 Card Elevation with Interactive Lift
-```scss
-@use "@dxtmisha/styles" as ui;
-
+// 1. Card elevation with interactive hover lift
 .my-card {
   @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
   @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-high)});
@@ -58,24 +29,16 @@ Guidelines for applying depth, elevation levels, box shadows, and backdrop-filte
     box-shadow: var(--d1-sys-shadow-md);
   }
 }
-```
 
-### 4.2 Frosted Glass Modal Surface
-```scss
-@use "@dxtmisha/styles" as ui;
-
+// 2. Frosted glass modal & floating popover
 .my-modal {
   @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
   @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-high)});
   backdrop-filter: var(--d1-sys-blur-md);
   box-shadow: var(--d1-sys-shadow-lg);
   border-radius: var(--d1-sys-rounded-xl);
+  z-index: var(--d1-sys-index-lg);
 }
-```
-
-### 4.3 Floating Tooltip & Popover
-```scss
-@use "@dxtmisha/styles" as ui;
 
 .my-tooltip {
   @include ui.backgroundColor(#{var(--d1-sys-palette-scrim)});
@@ -84,5 +47,23 @@ Guidelines for applying depth, elevation levels, box shadows, and backdrop-filte
   backdrop-filter: var(--d1-sys-blur-md);
   box-shadow: var(--d1-sys-shadow-md);
   border-radius: var(--d1-sys-rounded-md);
+  z-index: var(--d1-sys-index-xl);
 }
 ```
+
+---
+
+## 2. Ready-Made Utility Classes (`@dxtmisha/d1`)
+
+- **`.d1-elevation--0`**: flat base (`z-index: --d1-sys-index-none`, `background: --d1-sys-background-0`, `box-shadow: --d1-sys-shadow-none`).
+- **`.d1-elevation--1` / `--2`**: raised cards/surfaces (`z-index: --d1-sys-index-lg`, `background: --d1-sys-background-1` / `2`, `border-radius: --d1-sys-rounded-lg`, `box-shadow: --d1-sys-shadow-lg`).
+- **`.d1-elevation--3` / `--4`**: high overlays (`z-index: --d1-sys-index-xl`, `background: --d1-sys-background-3` / `4`, `border-radius: --d1-sys-rounded-xl`, `box-shadow: --d1-sys-shadow-xl`).
+- **`.d1-elevation--5`**: top-level floating layers (`z-index: --d1-sys-index-2xl`, `background: --d1-sys-background-5`, `border-radius: --d1-sys-rounded-2xl`, `box-shadow: --d1-sys-shadow-2xl`).
+
+---
+
+## 3. D1 System Shadow, Blur & Z-Index Tokens
+
+- **Elevation shadows (`--d1-sys-shadow-*`)**: `none` (`0`), `xs` (chips/badges), `sm` (cards/buttons), `md` (dropdowns/tooltips), `lg` (dialogs/modals), `xl` (drawers/sheets), `2xl` (notifications/snackbars).
+- **Backdrop blur (`--d1-sys-blur-*`)**: `none` (`blur(0)`), `x` (`blur(.4px)`), `xs` (`blur(.8px)`), `sm` (`blur(2.4px)`), `md` (`blur(4.8px)`), `lg` (`blur(6.4px)`), `xl` (`blur(8px)`).
+- **Z-index layers (`--d1-sys-index-*`)**: `none` (`0`), `xs` (`200`), `sm` (`300`), `md` (`500`), `lg` (`700`), `xl` (`800`), `2xl` (`900`).

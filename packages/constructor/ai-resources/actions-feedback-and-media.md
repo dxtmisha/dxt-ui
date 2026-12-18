@@ -1,6 +1,6 @@
 ---
 name: actions-feedback-and-media
-description: Example-driven guide for action controls (Button, ButtonGroup, Chip, ChipGroup, Actions, Ripple), feedback and content primitives (Alert, AlertLink, Badge, Avatar, Cell, Header, Anchor, Progress, ProgressBar, Bullet, BulletItem, Placeholder, TextLabel, TextDescription), and media/time primitives (Icon, Image, ImageCrop, CropArea, ClockDial, ClockPeriod) in Vue 3 UI libraries built on @dxtmisha/constructor. Use when wiring buttons, chip selectors, alerts, progress indicators, avatars, images, or image croppers.
+description: Example-driven guide for action controls (Button, ButtonGroup, Chip, ChipGroup, Actions, Ripple), feedback primitives (Alert, AlertLink, Badge, Progress, ProgressBar, Placeholder), content primitives (Avatar, Cell, Header, Anchor, Bullet, BulletItem, TextLabel, TextDescription), and media/time primitives (Icon, Image, ImageCrop, CropArea, ClockDial, ClockPeriod) in Vue 3 UI libraries built on @dxtmisha/constructor. Use when wiring buttons, chip selectors, alerts, progress indicators, avatars, images, or image croppers.
 ---
 
 # Actions, Feedback, Content & Media Primitives

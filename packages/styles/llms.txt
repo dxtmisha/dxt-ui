@@ -8,8 +8,14 @@ Provides the visual source of truth for all `@dxtmisha` packages, decoupling col
 
 - [src/styles/index.scss](src/styles/index.scss): Main entry point importing all SCSS mixins and utilities.
 - [src/styles/properties/index.scss](src/styles/properties/index.scss): Dynamic CSS custom properties generator engine.
-- [colors-layout.md](ai-resources/colors-layout.md): Guidelines for color mixins (`backgroundColor`, `paletteBackgroundColor`), borders, and spacing.
-- [media-typography.md](ai-resources/media-typography.md): Responsive media mixins (`mediaMinWidth`), typography styles (`font`), and BEM naming rules.
+- [mixins-color.md](ai-resources/mixins-color.md): Tokenized colors, decoupled opacities, dynamic palettes (`paletteBackground`, `paletteColor`, `paletteBorder`), gradients, borders, and focus outlines.
+- [mixins-content-dir.md](ai-resources/mixins-content-dir.md): `content-visibility` optimization and RTL/LTR direction mixins and functions.
+- [mixins-dimensions-spacing.md](ai-resources/mixins-dimensions-spacing.md): Sizing, `dvw`/`dvh`, aspect ratios, RTL-aware margin/padding, transforms, and scrollbar hiding.
+- [mixins-flex.md](ai-resources/mixins-flex.md): Flexbox container presets and shrinkable text-wrapping flex items.
+- [mixins-font.md](ai-resources/mixins-font.md): Typography sizing, RTL alignment, truncation, multi-line clamping, and paragraph spacing.
+- [mixins-media.md](ai-resources/mixins-media.md): Responsive `@media` breakpoints, `@container` queries, reduced motion, and forced colors.
+- [mixins-position.md](ai-resources/mixins-position.md): Logical RTL-aware insets, edge anchoring, and absolute/`::after` overlays.
+- [mixins-selector.md](ai-resources/mixins-selector.md): Enabled-guarded interactive states (`hover`, `active`, `focus`) and `disabled`/`readonly` selectors.
 
 ## Optional & AI Resources
 

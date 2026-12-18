@@ -1,11 +1,21 @@
-Foundational SCSS framework, mixins, and design tokens engine for DXT UI.
+### SCSS Architecture & Styling Standards (`@dxtmisha/styles`)
 
-Key capabilities:
-- **Colors & Palettes**: Decoupled opacity (`backgroundOpacity`, `colorOpacity`), dynamic palette variables (`paletteBackgroundColor`, `paletteColor`).
-- **Responsive & Layout**: Breakpoints & media query mixins (`mediaMinWidth`, `containerMinWidth`), flexbox, and spacing tokens (`padding`, `margin`, `radius`).
-- **Typography**: Preset mixins (`@include font(...)`).
-- **Imports**: `@import '@dxtmisha/styles'` (all mixins and utilities) or `@import '@dxtmisha/styles/properties'` (tokens and CSS variables only).
+Foundational SCSS mixin library and dynamic CSS custom properties engine (`--sys-*`) for DXT UI.
 
-## Mandatory Rules & References
-- **Full Mixins Reference**: See `ai-resources/mixins.md` for the complete list of all available mixins and utilities.
-- **Zero Inventions**: **STRICTLY FORBIDDEN to invent custom mixins, custom utility classes, or raw media queries**. ALWAYS reuse existing mixins from `@dxtmisha/styles`.
+> **Base Styling Layer**: `@dxtmisha/styles` defines core SCSS primitives. Design-system packages (such as `@dxtmisha/d1`) extend and override its tokens and breakpoints with higher priority.
+
+---
+
+#### 1. Entry Points (`@use`)
+
+- **Full Mixins & Utilities**: `@use '@dxtmisha/styles' as ui;`
+- **Properties Engine Only**: `@use '@dxtmisha/styles/properties' as ui;`
+- **Design-System Properties**: `@use '@dxtmisha/<design>/ui-properties' as ui;` (required for `ui.v('?...')` token resolution and registered breakpoints).
+
+---
+
+#### 2. Mandatory Global Rules
+
+- **Zero Inventions**: **STRICTLY FORBIDDEN** to invent custom SCSS mixins, ad-hoc utility classes, or raw `@media` / `@container` queries with hardcoded pixel breakpoints.
+- **No Raw Colors or Shorthands**: Never hardcode `#hex`, `rgb()`, `rgba()`, or use `background:`, `border:`, or `outline:` CSS shorthands with color variables.
+- **RTL & State Safety**: Never write physical `left`/`right` spacing or unguarded `:hover`/`:active`/`:focus` selectors when `@dxtmisha/styles` mixins apply.

@@ -1,6 +1,6 @@
 ---
 name: figma-layout
-description: Mandatory workflow and rules for implementing UI layouts from Figma exports (__style.json and __preview.svg) in any UI library built on @dxtmisha/constructor. Use when converting Figma layout files into Vue templates and styles using design system tokens, components, typography classes, icons, and extracted SVG/image assets.
+description: Mandatory workflow and rules for implementing UI layouts from Figma exports (__style.json and __preview.svg) in any UI library built on @dxtmisha/constructor. Use when converting Figma layout files into Vue templates and styles using design system tokens, components, typography classes, icons, and extracted SVG/image assets, and verifying the result against the exported preview or a screenshot.
 ---
 
 # Implementing Layouts from Figma Exports (`__style.json` + `__preview.svg`)
