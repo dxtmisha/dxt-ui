@@ -103,6 +103,20 @@ describe('List (SSR)', () => {
         list: [
           { value: '2', label: 'Second' }
         ]
+      },
+      {
+        ...defaultsList,
+        axis: 'y',
+        disabled: true,
+        role: 'menu',
+        roleItem: 'menuitem',
+        tabindex: '0',
+        list: [
+          { type: 'space', value: 'sp' },
+          { type: 'line', value: 'ln' },
+          { type: 'html', value: 'raw', label: '<span class="ssr-raw-html">Raw</span>' },
+          { value: '3', label: 'Third' }
+        ]
       }
     ]
 
@@ -127,9 +141,15 @@ describe('List (SSR)', () => {
       })
 
       const html = await renderToString(createSSRApp({ render: () => h(TestComponent) }))
-      expect(html).toContain('role="listbox"')
+      expect(html).toContain(variant.role === 'menu' ? 'role="menu"' : 'role="listbox"')
       expect(html).toContain('ssr-list-item')
       expect(html).toContain('data-list-id="2"')
+
+      if (variant.disabled) {
+        expect(html).toContain('aria-disabled="true"')
+        expect(html).not.toContain('tabindex="0"')
+        expect(html).toContain('ssr-raw-html')
+      }
 
       if (variant.showSearch) {
         expect(html).toContain('ssr-search-input')

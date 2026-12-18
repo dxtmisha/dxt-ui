@@ -8,6 +8,8 @@ export type ListGroupPropsToken = {
 
 /** Basic properties for ListGroup / Базовые свойства для ListGroup */
 export type ListGroupPropsBasic = {
+  /** Whether the group is disabled / Отключена ли группа */
+  disabled?: boolean
   /** Whether to show a divider/ Показывать ли разделитель */
   divider?: boolean
 }

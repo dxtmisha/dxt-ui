@@ -420,4 +420,177 @@ describe('List (Integration)', () => {
     await nextTick()
     expect(host.querySelector('[data-value="RU"]')?.className).toContain('d1-listItem--focus')
   })
+
+  it('blocks item clicks, keyboard control, and search input when List disabled=true', async () => {
+    ServerStorage.init(() => ({}))
+    const onClick = vi.fn()
+    const onClose = vi.fn()
+    const MockItem = defineComponent({
+      name: 'MockDisabledItem',
+      props: ['label', 'value', 'disabled', 'role'],
+      emits: ['click'],
+      setup(props, { attrs, emit }) {
+        return () => h('button', {
+          ...attrs,
+          'type': 'button',
+          'class': 'mock-disabled-item',
+          'data-value': props.value,
+          'data-disabled': String(Boolean(props.disabled)),
+          'aria-disabled': props.disabled ? 'true' : undefined,
+          'onClick': (event: MouseEvent) => emit('click', event, { value: props.value, type: 'item' })
+        }, String(props.label))
+      }
+    })
+    const MockSearchInput = defineComponent({
+      name: 'MockDisabledSearchInput',
+      props: ['disabled', 'inputAttrs'],
+      setup(props) {
+        return () => h('input', {
+          ...(props.inputAttrs as Record<string, unknown>),
+          disabled: Boolean(props.disabled),
+          class: 'mock-disabled-search'
+        })
+      }
+    })
+
+    const Host = defineComponent({
+      setup() {
+        const design = new ListDesign<ListComponents, ListExpose, ListClasses, ListPropsBasic>(
+          'd1.list',
+          {
+            disabled: true,
+            control: true,
+            showSearch: true,
+            tabindex: '0',
+            list: [
+              { value: 'play', label: 'Play' },
+              { value: 'pause', label: 'Pause' }
+            ]
+          },
+          {
+            components: {
+              listItem: MockItem,
+              input: MockSearchInput
+            },
+            emits: (type: string, ...args: unknown[]) => {
+              if (type === 'click') {
+                onClick(...args)
+              } else if (type === 'close') {
+                onClose()
+              }
+            }
+          }
+        )
+        return design.render()
+      }
+    })
+
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const application = createApp(Host)
+    applications.push(application)
+    application.mount(host)
+    await nextTick()
+
+    const root = host.firstElementChild as HTMLElement
+    expect(root.getAttribute('aria-disabled')).toBe('true')
+    expect(root.getAttribute('tabindex')).toBeNull()
+
+    const playButton = host.querySelector('.mock-disabled-item[data-value="play"]') as HTMLButtonElement
+    expect(playButton.getAttribute('data-disabled')).toBe('true')
+    playButton.click()
+    await nextTick()
+    expect(onClick).not.toHaveBeenCalled()
+
+    const searchInput = host.querySelector('.mock-disabled-search') as HTMLInputElement
+    expect(searchInput.disabled).toBe(true)
+
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await nextTick()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('propagates roleItem into group/menu management items and emits close on Escape with empty list', async () => {
+    ServerStorage.init(() => ({}))
+    const onClose = vi.fn()
+    const MockRoleItem = defineComponent({
+      name: 'MockRoleItem',
+      props: ['label', 'value', 'role'],
+      setup(props) {
+        return () => h('div', {
+          'class': 'mock-role-item',
+          'data-role': props.role
+        }, String(props.label ?? props.value))
+      }
+    })
+    const MockGroup = defineComponent({
+      name: 'MockRoleGroup',
+      props: ['open', 'disabled'],
+      setup(_, { slots }) {
+        return () => h('div', { class: 'mock-role-group' }, [
+          slots.head?.({ open: false, class: 'group-head', onClick: vi.fn() }),
+          slots.list?.()
+        ])
+      }
+    })
+    const MockMenu = defineComponent({
+      name: 'MockRoleMenu',
+      props: ['axis', 'disabled'],
+      setup(_, { slots }) {
+        return () => h('div', { class: 'mock-role-menu' }, [
+          slots.head?.({ open: { value: false }, binds: { class: 'menu-head', onClick: vi.fn() } }),
+          slots.list?.()
+        ])
+      }
+    })
+
+    const props = shallowReactive<ListPropsBasic>({
+      control: true,
+      role: 'menu',
+      roleItem: 'menuitem',
+      list: [
+        { type: 'group', index: 'g1', label: 'Workspace Group', value: [{ value: 'g-item', label: 'Group Item' }] },
+        { type: 'menu', index: 'm1', label: 'More Menu', value: [{ value: 'm-item', label: 'Menu Item' }] }
+      ]
+    })
+
+    const Host = defineComponent({
+      setup() {
+        const design = new ListDesign<ListComponents, ListExpose, ListClasses, ListPropsBasic>(
+          'd1.list',
+          shallowReadonly(props),
+          {
+            components: {
+              listItem: MockRoleItem,
+              listGroup: MockGroup,
+              listMenu: MockMenu
+            },
+            emits: (type: string) => {
+              if (type === 'close') {
+                onClose()
+              }
+            }
+          }
+        )
+        return design.render()
+      }
+    })
+
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const application = createApp(Host)
+    applications.push(application)
+    application.mount(host)
+    await nextTick()
+
+    const renderedRoles = Array.from(host.querySelectorAll('.mock-role-item'))
+      .map(element => element.getAttribute('data-role'))
+    expect(renderedRoles.every(role => role === 'menuitem')).toBe(true)
+
+    props.list = []
+    await nextTick()
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await nextTick()
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
 })

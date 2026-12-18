@@ -18,6 +18,7 @@ import {
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
+import { EnabledInclude } from '../../classes/EnabledInclude'
 import { EventClickInclude } from '../../classes/EventClickInclude'
 import { TextInclude } from '../../classes/TextInclude'
 
@@ -39,6 +40,8 @@ export type ListConstructors = {
   control: typeof ListControl
   /** List data constructor / Конструктор данных списка */
   data: typeof ListDataRef
+  /** Enabled status constructor / Конструктор статуса активности */
+  enabled: typeof EnabledInclude
   /** Event click constructor / Конструктор события клика */
   event: typeof EventClickInclude
   /** Focus constructor / Конструктор фокусировки */
@@ -109,11 +112,16 @@ export class List extends DesignLogicAbstract<
         toRef(this.props, 'max')
       ]
     },
+    enabled: {
+      item: EnabledInclude,
+      canCreate: () => Boolean(this.props.disabled),
+      parameters: () => [this.props]
+    },
     event: {
       item: EventClickInclude,
       parameters: () => [
         undefined,
-        undefined,
+        () => this.callInstance('enabled', item => item),
         this.emits
       ]
     },
@@ -231,8 +239,9 @@ export class List extends DesignLogicAbstract<
       this.itemBinds.value,
       item,
       {
-        'key': item.value,
+        'key': item.index ?? item.value,
         ...(this.props.roleItem !== undefined ? { role: this.props.roleItem } : {}),
+        ...(this.props.disabled ? { disabled: true } : {}),
         'data-item': true
       }
     ) as ConstrBind<ListDataItem>
@@ -246,7 +255,7 @@ export class List extends DesignLogicAbstract<
    * @returns disabled state / состояние блокировки
    */
   getItemDisabled(item: ListDataItem): ListDataItem['disabled'] {
-    return item.disabled
+    return this.props.disabled || item.disabled
   }
 
   /**
@@ -264,8 +273,11 @@ export class List extends DesignLogicAbstract<
       this.props.itemGroupAttrs ?? {},
       item,
       {
-        key: item.value,
-        class: this.naming.getSubClass('group')
+        'key': item.index ?? item.value,
+        'class': this.naming.getSubClass('group'),
+        ...(this.props.roleItem !== undefined ? { role: this.props.roleItem } : {}),
+        ...(this.props.disabled ? { disabled: true } : {}),
+        'data-item': true
       }
     ) as ConstrBind<ListDataItem>
   }
@@ -285,8 +297,11 @@ export class List extends DesignLogicAbstract<
       this.props.itemMenuAttrs ?? {},
       item,
       {
-        key: item.value,
-        class: this.naming.getSubClass('menu')
+        'key': item.index ?? item.value,
+        'class': this.naming.getSubClass('menu'),
+        ...(this.props.roleItem !== undefined ? { role: this.props.roleItem } : {}),
+        ...(this.props.disabled ? { disabled: true } : {}),
+        'data-item': true
       }
     ) as ConstrBind<ListDataItem>
   }
@@ -330,10 +345,12 @@ export class List extends DesignLogicAbstract<
     open: boolean
   ): ConstrBind<ListDataItem> {
     return this.getItemManagement(
-      {
-        ...item,
-        filterMode: false
-      },
+      mergeProps(
+        item,
+        {
+          filterMode: false
+        }
+      ) as ConstrBind<ListDataItem>,
       open,
       this.props.iconArrowRight
     )
@@ -375,12 +392,14 @@ export class List extends DesignLogicAbstract<
           this.naming.getSubClass('management'),
           this.i('windowClasses').get().static
         ],
-        'focus': item?.index === this.i('focus').focus.value,
+        'focus': item?.index !== undefined && item.index === this.i('focus').focus.value,
         'selectedChild': this.isOpenGroup(item),
         open,
         'iconTurn': open,
-        'iconTrailing': icon,
+        ...(icon !== undefined ? { iconTrailing: icon } : {}),
         'iconTrailingTurnOnly': true,
+        ...(this.props.roleItem !== undefined ? { role: this.props.roleItem } : {}),
+        ...(this.props.disabled ? { disabled: true } : {}),
         'data-status': open ? 'open' : 'close',
         'selectionStyle': 'none'
       }

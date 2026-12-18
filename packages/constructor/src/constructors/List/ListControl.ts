@@ -32,7 +32,7 @@ export class ListControl extends DesignLifecycleAbstract {
    * @returns true if control mode is enabled / true, если режим управления включён
    */
   static is(props?: Readonly<ListProps>): boolean {
-    return Boolean(props?.control)
+    return Boolean(props?.control && !props?.disabled)
   }
 
   /** Reference to the input element / Ссылка на элемент ввода */
@@ -65,7 +65,7 @@ export class ListControl extends DesignLifecycleAbstract {
    * @returns true if control mode is active / true, если режим управления активен
    */
   readonly isActive = computed<boolean>(() => {
-    return Boolean(this.props.control)
+    return Boolean(this.props.control && !this.props.disabled)
   })
 
   /** Mount lifecycle hook registering active-state watcher and starting listeners / Хук монтирования, регистрирующий наблюдатель и запускающий слушатели */
@@ -101,7 +101,7 @@ export class ListControl extends DesignLifecycleAbstract {
    * Обработчик события фокуса.
    */
   readonly onFocus = (): void => {
-    if (!this.props.control) {
+    if (!this.props.control && !this.props.disabled) {
       this.start()
     }
   }
@@ -124,7 +124,9 @@ export class ListControl extends DesignLifecycleAbstract {
    * @param data field validation data / данные валидации поля
    */
   readonly onInput = (data: FieldValidationItem): void => {
-    this.search?.().set(data.value)
+    if (!this.props.disabled) {
+      this.search?.().set(data.value)
+    }
   }
 
   /**
@@ -226,7 +228,15 @@ export class ListControl extends DesignLifecycleAbstract {
             }
 
             this.startAnimationFrame(() => {
-              const element = this.element.value?.querySelector<HTMLInputElement>('[data-menu-control="1"]')
+              const inputRefValue = this.inputElement.value as
+                | HTMLElement
+                | { elementHtml?: HTMLElement }
+                | undefined
+              const element = (isInput(inputRefValue) ? inputRefValue : undefined)
+                ?? (inputRefValue && 'elementHtml' in inputRefValue
+                  ? inputRefValue.elementHtml?.querySelector<HTMLInputElement>('[data-menu-control="1"]')
+                  : undefined)
+                ?? this.element.value?.querySelector<HTMLInputElement>('[data-menu-control="1"]')
 
               if (element) {
                 element.focus()
@@ -279,9 +289,24 @@ export class ListControl extends DesignLifecycleAbstract {
    */
   protected readonly on = (event: KeyboardEvent): void => {
     if (
-      event.isComposing
-      || !this.data().getLength()
+      this.props.disabled
+      || event.isComposing
     ) {
+      return
+    }
+
+    const key = getKey(event)
+
+    if (!this.data().getLength()) {
+      if (
+        key === 'Escape'
+        || key === 'Esc'
+        || key === 27
+      ) {
+        event.preventDefault()
+        this.go().close()
+      }
+
       return
     }
 
@@ -292,8 +317,6 @@ export class ListControl extends DesignLifecycleAbstract {
       || this.isControlKey(event)
       || !isKeypress
     ) {
-      const key = getKey(event)
-
       switch (key) {
         case 'Backspace':
         case 8:

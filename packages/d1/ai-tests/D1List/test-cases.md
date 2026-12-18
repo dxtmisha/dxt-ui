@@ -4,7 +4,7 @@
 - **Путь к исходному коду**: `packages/d1/src/components/Ui/List` (`packages/constructor/src/constructors/List`, `packages/demo/src/pages/components/DemoListPage.vue`)
 - **Целевой URL**: `http://localhost:3000/component-list`
 - **Справочные материалы**: `None`
-- **Последняя проверка / обновление**: `2026-12-17`
+- **Последняя проверка / обновление**: `2026-12-18`
 - **Всего тест-кейсов**: `12`
 
 ---
@@ -33,7 +33,7 @@
 - **Шаги теста**:
   1. Проверить секции `Basic & Selection (Single & Multiple)`, `Selection Styles, Dividers & Tags` и `Axis Layout (y & x)`.
   2. Проверить наличие модификаторов `.d1-list--axis--y`, `.d1-list--axis--x`, `.d1-list--divider`, а также рендеринг всех `selectionStyle` (`none`, `checkmark`, `checkbox`, `radio`) и тегов (`div`, `button`, `a`, `span`).
-  3. Проверить размеры и отсутствие наложения или обрезания элементов списка.
+  3. В `axis="x"` убедиться, что разделители `.d1-list__space` и `.d1-list__line` имеют ненулевую ширину/высоту, а дочерние пункты не сжимаются посимвольно (`flex-shrink: 0`) и при необходимости прокручиваются горизонтально.
 - **Ожидаемый результат**: Все списки и их пункты отображаются чётко, в горизонтальном режиме (`axis="x"`) элементы выстроены в строку, разделители, теги и индикаторы выбора отрисованы без артефактов.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-VIS-001.png`)
 
@@ -55,9 +55,9 @@
 - **Предусловия**: Секции `Basic & Selection (Single & Multiple)`, `Record List & Custom Keys`, `Item Types, Groups, Menus & HTML Slot`.
 - **Шаги теста**:
   1. Нажать кнопки `Select Edit`, `Focus Play`, `Clear Single`, затем кликнуть по пункту `Delete` в первом списке и проверить обновление `DemoValue`.
-  2. Кликнуть по пункту `Delete` во втором списке (`max=2`, `selected=['play', 'edit']`) и убедиться, что ограничение `max=2` сохраняется, затем нажать `Clear Multiple`.
+  2. Проверить строковый массив (`Plain Option A..C`), а также кликнуть по пункту `Delete` во втором списке (`max=2`, `selected=['play', 'edit']`) и убедиться, что ограничение `max=2` сохраняется, затем нажать `Clear Multiple`.
   3. Кликнуть по `Custom Key Three` в списке с `key-label="title"` / `key-value="code"` и проверить обновление `selectedCustomKey` на `key-3`.
-  4. Кликнуть по `Workspace Group` и `More Menu` и убедиться в раскрытии вложенных пунктов (и блокировке `Disabled Group` / `Disabled Menu`).
+  4. Кликнуть по `Workspace Group` и `More Menu` и убедиться в раскрытии вложенных пунктов, а при клике по `Disabled Group` (`aria-disabled="true"`) / `Disabled Menu` группы остаются закрытыми (`data-open="close"`).
 - **Ожидаемый результат**: Выбор, фокус, `max=2`, кастомные ключи и раскрытие групп/меню работают синхронно.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-001.png`)
 
@@ -67,8 +67,9 @@
 - **Предусловия**: Секция `Search, Filter Mode & Highlight`.
 - **Шаги теста**:
   1. Нажать кнопки `Highlight 'exam'`, `Highlight 'exp'` и `Clear Highlight` во втором списке, проверяя обновление подсветки (`highlightLengthStart=3`).
-  2. Ввести `"ex"` в поле поиска первого списка (`input[data-menu-control="1"]`).
-  3. Проверить появление классов `.d1-list--searchActive` / `.d1-list--highlightActive` и подсветку совпадений.
+  2. Ввести `"ex"` в поле поиска первого списка (`input[data-menu-control="1"]`) и убедиться, что контейнер `.d1-list__none` полностью скрыт (`display: none`, высота `0px`).
+  3. В поиске по `structuredItems` (`Filter groups and menus...`) ввести `"proj"` и проверить фильтрацию внутри `Workspace Group` и полное скрытие `.d1-list__none` при совпадениях внутри группы.
+  4. Проверить появление классов `.d1-list--searchActive` / `.d1-list--highlightActive` и подсветку совпадений.
 - **Ожидаемый результат**: Совпадающие пункты подсвечиваются динамически, несовпадающие скрываются в `filter-mode`.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-002.png`)
 
@@ -89,7 +90,7 @@
 - **Предусловия**: Секции `Lazy Rendering & Custom Roles` и `Lifecycle & Conditional Mount`, viewport `1440×900`.
 - **Шаги теста**:
   1. Прокрутить страницу к секции `Lazy Rendering & Custom Roles` и дождаться активации `IntersectionObserver` для 12 элементов `lazy`.
-  2. Проверить наличие `role="menu"`, `role="menuitem"`, а также атрибутов `data-demo-item="true"`, `data-demo-group="true"`, `data-demo-menu="true"`, `data-demo-mgmt="true"`.
+  2. Проверить наличие `role="menu"`, `role="menuitem"` как на обычных элементах, так и на управляющих элементах `Workspace Group` / `More Menu`, а также атрибутов `data-demo-item="true"`, `data-demo-group="true"`, `data-demo-menu="true"`, `data-demo-mgmt="true"`.
   3. В секции `Lifecycle & Conditional Mount` дважды нажать `Toggle Mount`, проверяя чистое размонтирование и повторное монтирование `D1List`.
 - **Ожидаемый результат**: Ленивые элементы списка активируются при прокрутке, кастомные роли и `item*Attrs` применяются корректно, `v-if` переключение не вызывает ошибок.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-INT-004.png`)
@@ -103,7 +104,7 @@
 - **Шаги теста**:
   1. Ввести в поле поиска несуществующую строку `"zzzzzz"` и проверить `.d1-list__none` с текстом `No matching items`.
   2. Проверить пустые списки `:list="[]"` (`Empty list fallback` при `filter-mode`) и `:list="undefined"`.
-  3. Попытаться кликнуть по `Settings` (`disabled: true`) и по списку `disabled` (проверить `Blocked Click Count === 0`).
+  3. Попытаться кликнуть по `Settings` (`disabled: true`), а также по пунктам, группам, меню и полю поиска в списках с `disabled` (проверить `Blocked Click Count === 0` и `aria-disabled="true"`).
 - **Ожидаемый результат**: Отображаются fallback-сообщения, а `disabled`-элементы и списки полностью блокируют клики.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-BND-001.png`)
 
@@ -125,7 +126,7 @@
 - **Предусловия**: Страница `http://localhost:3000/component-list`.
 - **Шаги теста**:
   1. Последовательно изменить размер viewport: `1920×1080`, `1440×900`, `1024×768`, `768×1024`, `375×812`, `320×568`.
-  2. На каждом разрешении проверить ширину каждого экземпляра `.d1-list` и отсутствие выхода контента за пределы собственного контейнера.
+  2. На каждом разрешении проверить ширину каждого экземпляра `.d1-list`, отсутствие выхода контента за пределы контейнера и сохранение горизонтального скролла `axis="x"` на узких мобильных экранах (`375×812`, `320×568`) без посимвольного разрыва слов.
 - **Ожидаемый результат**: Элементы `D1List` корректно помещаются в выделенный контейнер на десктопе, планшете и мобильных экранах.
 - **Тип доказательства**: `Screenshot` (`./screenshots/TC-RSP-001.png`)
 
@@ -146,8 +147,8 @@
 - **Категория**: `Доступность (A11y)`
 - **Предусловия**: Секция `Accessibility & Keyboard Control`.
 - **Шаги теста**:
-  1. Нажать кнопку `Enable Keyboard Control` (`control=true`).
-  2. Последовательно нажимать `ArrowDown`, `End`, `Home`, `ArrowUp`, затем `Enter` для выбора пункта `Edit` (`keyboardSelected`) и `Escape` для закрытия (`@close`).
+  1. Нажать кнопку `Enable Keyboard Control` (`control=true`), а также проверить сценарий `Show Control Search` (фокусировка поля поиска) и `Use Empty List` (`list: []`).
+  2. Последовательно нажимать `ArrowDown`, `End`, `Home`, `ArrowUp`, затем `Enter` для выбора пункта (`keyboardSelected`) и `Escape` (в том числе при `list: []`) для закрытия (`@close`).
 - **Ожидаемый результат**: Фокус перемещается по активным элементам списка, `Enter` выбирает элемент, `Escape` испускает событие `@close` и сбрасывает `control`.
 - **Тип доказательства**: `Console/Log` (Скриншот не требуется)
 

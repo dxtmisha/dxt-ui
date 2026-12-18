@@ -200,4 +200,64 @@ describe('ListDesign', () => {
 
     expect(host.querySelector('.d1-list__html .safe-fallback')?.textContent).toBe('Fallback')
   })
+
+  it('sets aria-disabled, omits tabindex when disabled or control=true, and keeps default tabindex otherwise', () => {
+    ServerStorage.init(() => ({}))
+    const Host = defineComponent({
+      setup() {
+        const disabledDesign = new ListDesign<ListComponents, ListExpose, ListClasses, ListPropsBasic>(
+          'd1.list',
+          {
+            ...defaultsList,
+            axis: 'y',
+            disabled: true,
+            showSearch: true,
+            tabindex: '0',
+            list: [{ value: 'a', label: 'Alpha' }]
+          },
+          {
+            components: {
+              listItem: MockListItem,
+              input: MockInput
+            }
+          }
+        )
+        const enabledDesign = new ListDesign<ListComponents, ListExpose, ListClasses, ListPropsBasic>(
+          'd1.list',
+          {
+            ...defaultsList,
+            axis: 'y',
+            tabindex: '0',
+            list: [{ value: 'b', label: 'Beta' }]
+          },
+          {
+            components: {
+              listItem: MockListItem
+            }
+          }
+        )
+        return () => h('div', [
+          disabledDesign.render()(),
+          enabledDesign.render()()
+        ])
+      }
+    })
+
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const application = createApp(Host)
+    applications.push(application)
+    application.mount(host)
+
+    const container = host.firstElementChild as HTMLElement
+    const disabledRoot = container.children[0] as HTMLElement
+    const enabledRoot = container.children[1] as HTMLElement
+
+    expect(disabledRoot.getAttribute('aria-disabled')).toBe('true')
+    expect(disabledRoot.getAttribute('tabindex')).toBeNull()
+    expect(enabledRoot.getAttribute('aria-disabled')).toBeNull()
+    expect(enabledRoot.getAttribute('tabindex')).toBe('0')
+
+    enabledRoot.dispatchEvent(new FocusEvent('blur'))
+  })
 })

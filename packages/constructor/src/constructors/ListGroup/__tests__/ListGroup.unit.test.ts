@@ -128,5 +128,29 @@ describe('ListGroup (Logic Orchestrator)', () => {
 
       scope.stop()
     })
+
+    it('should set aria-disabled and block transformBinds.clickOpen when disabled=true', () => {
+      const scope = effectScope()
+      const element = ref<HTMLDivElement>()
+      const props = reactive<ListGroupProps>({
+        disabled: true
+      })
+
+      scope.run(() => {
+        const group = new ListGroup(props, element, naming)
+
+        expect(group.aria).toEqual({
+          'role': 'group',
+          'aria-disabled': 'true'
+        })
+        expect(group.transformBinds.clickOpen).toBe(false)
+
+        props.disabled = false
+        expect(group.aria).toEqual({ role: 'group' })
+        expect(group.transformBinds.clickOpen).toBe(true)
+      })
+
+      scope.stop()
+    })
   })
 })

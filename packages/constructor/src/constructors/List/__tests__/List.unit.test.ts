@@ -58,6 +58,7 @@ describe('List (Unit)', () => {
       expect(list.hasInstance('search')).toBe(false)
       expect(list.hasInstance('go')).toBe(false)
       expect(list.hasInstance('control')).toBe(false)
+      expect(list.hasInstance('enabled')).toBe(false)
       expect(list.hasInstance('text')).toBe(false)
       expect(list.hasInstance('windowClasses')).toBe(false)
 
@@ -208,6 +209,57 @@ describe('List (Unit)', () => {
       expect(mgmtGroup.selectedChild).toBe(true)
       expect(mgmtGroup['aria-haspopup']).toBe('listbox')
       expect(mgmtGroup.selectionStyle).toBe('none')
+
+      unmount()
+    })
+
+    it('propagates disabled, roleItem, keys, and group disabled resolution across all item builders', () => {
+      ServerStorage.init(() => ({}))
+      const onClickEmit = vi.fn()
+      const { list, unmount } = createListInScope({
+        disabled: true,
+        roleItem: 'menuitem',
+        list: [
+          { value: 'plain', label: 'Plain' },
+          { index: 'grp-1', type: 'group', label: 'Group', value: [{ value: 'sub', label: 'Sub' }] },
+          { index: 'menu-1', type: 'menu', label: 'Menu', value: [{ value: 'sub-m', label: 'Sub M' }] }
+        ]
+      })
+
+      expect(list.hasInstance('enabled')).toBe(false)
+      expect(list.getItemDisabled({ value: 'a', label: 'A', type: 'item', index: 'a', disabled: false })).toBe(true)
+
+      const itemBinds = list.getItem({ index: 'plain', type: 'item', value: 'plain', label: 'Plain' })
+      ;(itemBinds.onClick as (event: MouseEvent, options?: Record<string, unknown>) => void)(
+        new MouseEvent('click'),
+        { value: 'plain', onClick: onClickEmit }
+      )
+      expect(list.hasInstance('enabled')).toBe(true)
+      expect(onClickEmit).not.toHaveBeenCalled()
+      expect(itemBinds.role).toBe('menuitem')
+      expect(itemBinds.disabled).toBe(true)
+      expect(itemBinds.key).toBe('plain')
+      expect(itemBinds['data-item']).toBe(true)
+
+      const groupBinds = list.getItemGroup({ index: 'grp-1', type: 'group', value: 'grp-1', label: 'Group' })
+      expect(groupBinds.role).toBe('menuitem')
+      expect(groupBinds.disabled).toBe(true)
+      expect(groupBinds.key).toBe('grp-1')
+      expect(groupBinds['data-item']).toBe(true)
+
+      const menuBinds = list.getItemMenu({ index: 'menu-1', type: 'menu', value: 'menu-1', label: 'Menu' })
+      expect(menuBinds.role).toBe('menuitem')
+      expect(menuBinds.disabled).toBe(true)
+      expect(menuBinds.key).toBe('menu-1')
+      expect(menuBinds['data-item']).toBe(true)
+
+      const managementMenuBinds = list.getItemManagementFormMenu(
+        { index: 'menu-1', type: 'menu', value: 'menu-1', label: 'Menu' },
+        false
+      )
+      expect(managementMenuBinds.role).toBe('menuitem')
+      expect(managementMenuBinds.disabled).toBe(true)
+      expect(managementMenuBinds.iconTrailing).toBeUndefined()
 
       unmount()
     })

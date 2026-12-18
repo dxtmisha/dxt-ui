@@ -59,6 +59,12 @@ const onSelectCustomKey = (clickValue: EventClickValue): void => {
   }
 }
 
+const stringItems = ref<string[]>([
+  'Plain Option A',
+  'Plain Option B',
+  'Plain Option C'
+])
+
 // 3. Hierarchical & Special Item Types
 const structuredItems = ref([
   { type: 'subtitle', value: 'subtitle-main', label: 'Primary Section' },
@@ -170,6 +176,8 @@ const exposeSummary = ref<string>('Not checked')
 const { eventName, onEvent } = useDemoEvent()
 const eventPayload = ref<string>('No events triggered yet')
 const isKeyboardControlActive = ref<boolean>(false)
+const isKeyboardEmpty = ref<boolean>(false)
+const isKeyboardSearch = ref<boolean>(false)
 const keyboardSelected = ref<string>('play')
 const keyboardCloseCount = ref<number>(0)
 
@@ -299,6 +307,12 @@ const isLifecycleMounted = ref<boolean>(true)
               @click-lite="onSelectCustomKey"
             />
           </DemoBox>
+          <DemoBox>
+            <D1List
+              :list="stringItems"
+              selected="Plain Option B"
+            />
+          </DemoBox>
         </DemoFlex>
         <DemoValue label="selectedCustomKey" :value="selectedCustomKey"/>
       </D1Group>
@@ -395,6 +409,19 @@ const isLifecycleMounted = ref<boolean>(true)
             </DemoFlex>
             <DemoValue label="highlight" :value="dynamicHighlight"/>
           </DemoBox>
+          <DemoBox>
+            <D1List
+              :list="structuredItems"
+              show-search
+              filter-mode
+              icon-arrow-down="keyboard_arrow_down"
+              icon-arrow-right="keyboard_arrow_right"
+              icon-search="search"
+              text-not-found="No matching structured items"
+              :input-search-attrs="{ placeholder: 'Filter groups and menus...' }"
+              selected="overview"
+            />
+          </DemoBox>
         </DemoFlex>
       </D1Group>
 
@@ -429,11 +456,24 @@ const isLifecycleMounted = ref<boolean>(true)
             <D1List
               :list="basicItems"
               disabled
+              show-search
+              :input-search-attrs="{ placeholder: 'Disabled search...' }"
               selected="delete"
               @click="handleBlockedTrigger"
               @click-lite="handleBlockedTrigger"
             />
             <DemoValue label="Blocked Click Count" :value="blockedTriggerCount"/>
+          </DemoBox>
+          <DemoBox>
+            <D1List
+              :list="structuredItems"
+              disabled
+              icon-arrow-down="keyboard_arrow_down"
+              icon-arrow-right="keyboard_arrow_right"
+              selected="overview"
+              @click="handleBlockedTrigger"
+              @click-lite="handleBlockedTrigger"
+            />
           </DemoBox>
         </DemoFlex>
       </D1Group>
@@ -493,15 +533,30 @@ const isLifecycleMounted = ref<boolean>(true)
             outline
             @click="isKeyboardControlActive = !isKeyboardControlActive"
           />
+          <D1Button
+            :label="isKeyboardSearch ? 'Hide Control Search' : 'Show Control Search'"
+            size="sm"
+            outline
+            @click="isKeyboardSearch = !isKeyboardSearch"
+          />
+          <D1Button
+            :label="isKeyboardEmpty ? 'Restore Keyboard Items' : 'Use Empty List'"
+            size="sm"
+            outline
+            @click="isKeyboardEmpty = !isKeyboardEmpty"
+          />
         </DemoFlex>
         <DemoValue label="control" :value="isKeyboardControlActive"/>
         <DemoValue label="keyboardSelected" :value="keyboardSelected"/>
         <DemoValue label="closeCount" :value="keyboardCloseCount"/>
         <DemoBox>
           <D1List
-            :list="basicItems"
+            :list="isKeyboardEmpty ? [] : basicItems"
             :selected="keyboardSelected"
             :control="isKeyboardControlActive"
+            :show-search="isKeyboardSearch"
+            :filter-mode="isKeyboardSearch"
+            text-not-found="No keyboard matches"
             role="listbox"
             role-item="option"
             :tabindex="0"

@@ -309,7 +309,9 @@ export const ListTestStatesAndSelection: Story = {
     await expect(axisList).toHaveClass('d1-list--divider')
     await expect(axisList).toHaveAttribute('aria-multiselectable', 'true')
     await expect(axisList?.querySelectorAll('[aria-selected="true"]').length).toBe(2)
-    await expect(disabledList).toBeInTheDocument()
+    await expect(disabledList).toHaveAttribute('aria-disabled', 'true')
+    await expect(disabledList).not.toHaveAttribute('tabindex')
+    await expect(disabledList?.querySelector('[data-value="y"]')).toHaveAttribute('aria-disabled', 'true')
   }
 }
 export const ListTestSearchAndKeys: Story = {
@@ -349,10 +351,21 @@ export const ListTestSearchAndKeys: Story = {
               :item-group-attrs="{ 'data-group-custom': '1' }"
               :item-menu-attrs="{ 'data-menu-custom': '1' }"
               :item-management-attrs="{ 'data-mgmt-custom': '1' }"
-              :list="[
-                {title: 'First Title', code: 'c1'},
-                {title: 'Second Title', code: 'c2'}
-              ]"
+              :list="{
+                first: { title: 'First Title', code: 'c1' },
+                grp: { type: 'group', index: 'g1', title: 'Menu Group', value: [{ title: 'Nested Title', code: 'c2' }] }
+              }"
+            />
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--padding">
+            <div class="wiki-storybook-item__label">control + empty list Escape</div>
+            <D1List
+              data-testid="list-control-empty"
+              control
+              filter-mode
+              text-not-found="Empty list"
+              :list="[]"
+              @close="() => args.onClose?.()"
             />
           </div>
         </div>
@@ -363,10 +376,13 @@ export const ListTestSearchAndKeys: Story = {
     const searchList = canvasElement.querySelector('[data-testid="list-search-filter"]')
     const searchInput = canvasElement.querySelector('[data-testid="list-search-input"]')
     const recordList = canvasElement.querySelector('[data-testid="list-record-keys"]')
+    const controlEmptyList = canvasElement.querySelector('[data-testid="list-control-empty"]')
 
     await expect(recordList).toHaveAttribute('role', 'menu')
     await expect(recordList).toHaveAttribute('tabindex', '-1')
     await expect(recordList?.querySelector('[data-value="c1"]')).toHaveAttribute('role', 'menuitem')
+    await expect(recordList?.querySelector('[data-mgmt-custom="1"]')).toHaveAttribute('role', 'menuitem')
+    await expect(controlEmptyList?.querySelector('.d1-list__none')).toHaveTextContent('Empty list')
 
     await userEvent.type(searchInput!, 'zzz')
     await waitFor(async () => {
