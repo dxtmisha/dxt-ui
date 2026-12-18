@@ -12,7 +12,7 @@ Practical guide for custom scroll containers, horizontal scroll strips, sticky s
 > - Confirm each component exists in your active UI library before importing or rendering it.
 > - **Design-system-specific props**: each concrete UI library component adds its own props (variants, sizes, palettes, rounding, tokens) on top of `@dxtmisha/constructor` — **always study that component's props in the active library's `ai-types.md` / `props.ts`**.
 
-Related guides: `ui-page-layout-grids-and-galleries.md`, `ui-data-tables-sort-filter-and-pagination.md`, `ui-tabs-accordions-navigation-and-pagination.md`, `ui-motion-drag-selection-and-environment-wrappers.md`.
+Related guides: `@dxtmisha/constructor:ui-page-layout-grids-and-galleries.md`, `@dxtmisha/constructor:ui-data-tables-sort-filter-and-pagination.md`, `@dxtmisha/constructor:ui-tabs-accordions-navigation-and-pagination.md`, `@dxtmisha/constructor:ui-motion-drag-selection-and-environment-wrappers.md`.
 
 ---
 

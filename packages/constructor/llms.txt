@@ -24,12 +24,12 @@
 
 - [ai-types.md](ai-types.md): Comprehensive TypeScript reference with all constructor signatures and `@keywords`.
 - [ai-developer.md](ai-developer.md): Architectural developer guidelines and constructor implementation rules.
-- [ai-resources/browser-visual-and-functional-testing.md](ai-resources/browser-visual-and-functional-testing.md): Visual and functional browser testing.
-- [ai-resources/component-properties-json-and-design-tokens.md](ai-resources/component-properties-json-and-design-tokens.md): Authoring Component `properties.json` (`@dxtmisha/constructor` & UI Libraries).
 - [ai-resources/constructor-architecture-and-scaffolding.md](ai-resources/constructor-architecture-and-scaffolding.md): Constructor Architecture & Scaffolding Guide.
+- [ai-resources/constructor-component-properties-json-and-design-tokens.md](ai-resources/constructor-component-properties-json-and-design-tokens.md): Authoring Component `properties.json` (`@dxtmisha/constructor` & UI Libraries).
+- [ai-resources/constructor-component-scaffolding-and-child-wiring.md](ai-resources/constructor-component-scaffolding-and-child-wiring.md): Component Scaffolding & Child Wiring (`dxt-ui`, `@dxtmisha/constructor`).
 - [ai-resources/constructor-component-visual-testing.md](ai-resources/constructor-component-visual-testing.md): Visual testing of constructor-based components.
-- [ai-resources/create-component-demo-test-page.md](ai-resources/create-component-demo-test-page.md): Create a comprehensive component demonstration page.
-- [ai-resources/figma-export-to-vue-layout.md](ai-resources/figma-export-to-vue-layout.md): Implementing Layouts from Figma Exports (`__style.json` + `__preview.svg`).
+- [ai-resources/constructor-figma-export-to-vue-layout.md](ai-resources/constructor-figma-export-to-vue-layout.md): Implementing Layouts from Figma Exports (`__style.json` + `__preview.svg`).
+- [ai-resources/constructor-vite-vue-ssr-design-system-setup.md](ai-resources/constructor-vite-vue-ssr-design-system-setup.md): Vite Plugin, App Setup, Media & Project Configuration Guide.
 - [ai-resources/ui-actions-feedback-content-and-media.md](ai-resources/ui-actions-feedback-content-and-media.md): Actions, Feedback, Content & Media Primitives.
 - [ai-resources/ui-data-tables-sort-filter-and-pagination.md](ai-resources/ui-data-tables-sort-filter-and-pagination.md): Data Tables (`Table` & `TableFlex`).
 - [ai-resources/ui-forms-inputs-validation-and-masks.md](ai-resources/ui-forms-inputs-validation-and-masks.md): Forms, Fields, Validation & Input Masks.
@@ -38,12 +38,6 @@
 - [ai-resources/ui-page-layout-grids-and-galleries.md](ai-resources/ui-page-layout-grids-and-galleries.md): Layout Containers, Grids & Galleries.
 - [ai-resources/ui-scrollbar-sticky-and-headroom-controllers.md](ai-resources/ui-scrollbar-sticky-and-headroom-controllers.md): Scroll, Sticky & Headroom Controllers.
 - [ai-resources/ui-scss-color-palette-and-opacity.md](ai-resources/ui-scss-color-palette-and-opacity.md): UI Color, Palette & Opacity Styling Guide.
-- [ai-resources/ui-skeleton-loading-states.md](ai-resources/ui-skeleton-loading-states.md): Skeleton Usage & Architecture (`@dxtmisha/constructor`).
 - [ai-resources/ui-tabs-accordions-navigation-and-pagination.md](ai-resources/ui-tabs-accordions-navigation-and-pagination.md): Navigation, Tabs, Accordions & Pagination.
 - [ai-resources/ui-text-localization-and-templates.md](ai-resources/ui-text-localization-and-templates.md): `TextInclude`, Text Registries & Templates Guide.
-- [ai-resources/vite-vue-ssr-design-system-setup.md](ai-resources/vite-vue-ssr-design-system-setup.md): Vite Plugin, App Setup, Media & Project Configuration Guide.
-- [ai-resources/vitest-unit-component-and-ssr-testing.md](ai-resources/vitest-unit-component-and-ssr-testing.md): Write and verify Vitest tests.
-- [ai-resources/vue-component-implementation-standards.md](ai-resources/vue-component-implementation-standards.md): Vue Component Implementation & Layout Standards.
-- [ai-resources/vue-component-scaffolding-and-child-wiring.md](ai-resources/vue-component-scaffolding-and-child-wiring.md): Component Scaffolding & Child Wiring (`dxt-ui`, `@dxtmisha/constructor`).
-- [ai-resources/web-ui-accessibility-wcag-and-aria.md](ai-resources/web-ui-accessibility-wcag-and-aria.md): Web & UI Component Accessibility Guide (WCAG 2.2 AA, EU EAA, US ADA).
 - [README.md](README.md): Full package documentation and usage guides.

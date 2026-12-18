@@ -12,7 +12,7 @@ Practical guide for composing page landmarks, semantic area hierarchies, 12-colu
 > - Confirm each component exists in your active UI library before importing or rendering it.
 > - **Design-system-specific props**: each concrete UI library component adds its own props (variants, sizes, palettes, rounding, tokens) on top of `@dxtmisha/constructor` — **always study that component's props in the active library's `ai-types.md` / `props.ts`**.
 
-Related guides: `ui-data-tables-sort-filter-and-pagination.md`, `ui-scrollbar-sticky-and-headroom-controllers.md`, `ui-skeleton-loading-states.md`, `web-ui-accessibility-wcag-and-aria.md`.
+Related guides: `@dxtmisha/constructor:ui-data-tables-sort-filter-and-pagination.md`, `@dxtmisha/constructor:ui-scrollbar-sticky-and-headroom-controllers.md`, `@dxtmisha/functional:ui-skeleton-loading-states.md`, `@dxtmisha/functional:a11y-web-ui-accessibility-wcag-and-aria.md`.
 
 ---
 

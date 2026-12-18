@@ -2,5 +2,5 @@
   "path": "ai-resources/constructor-component-visual-testing.md",
   "md5": "5223cb176e24efd09b70544a4eff8452",
   "name": "Visual testing of constructor-based components",
-  "description": "Resolve a UI component built directly or indirectly on @dxtmisha/constructor (packages/constructor), locate its demonstration, and execute browser-visual-and-functional-testing.md according to the project's rules. Use browser-visual-and-functional-testing.md for general UI or page testing and vitest-unit-component-and-ssr-testing.md for unit tests."
+  "description": "Resolve a UI component built directly or indirectly on @dxtmisha/constructor (packages/constructor), locate its demonstration, and execute `@dxtmisha/functional:test-browser-visual-and-functional-testing.md` according to the project's rules. Use `@dxtmisha/functional:test-browser-visual-and-functional-testing.md` for general UI or page testing and `@dxtmisha/functional:test-vitest-unit-component-and-ssr-testing.md` for unit tests."
 }

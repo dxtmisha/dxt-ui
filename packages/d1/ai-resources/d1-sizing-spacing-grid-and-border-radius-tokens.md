@@ -1,6 +1,6 @@
 ---
 name: d1-sizing-spacing-grid-and-border-radius-tokens
-description: Reference @dxtmisha/d1 sizing, spacing, grid, and border-radius tokens (--d1-sys-spacing-size-*, --d1-sys-spacing-*, --d1-sys-spacing-block-*, --d1-sys-spacing-grid-*, --d1-sys-spacing-adaptive-*, --d1-sys-rounded-*, --d1-sys-rounded-adaptive-*, --d1-layout-*, --d1-grid-*, --d1-ref-screen-*, --d1-ref-spacing-*), --sys-width/--sys-height pairing, and ready-made padding/margin/layout/grid utility classes. General dimension & spacing mixins live in @dxtmisha/styles/ai-resources/scss-sizing-spacing-scrollbar-and-transform-mixins.md.
+description: Reference @dxtmisha/d1 sizing, spacing, grid, and border-radius tokens (--d1-sys-spacing-size-*, --d1-sys-spacing-*, --d1-sys-spacing-block-*, --d1-sys-spacing-grid-*, --d1-sys-spacing-adaptive-*, --d1-sys-rounded-*, --d1-sys-rounded-adaptive-*, --d1-layout-*, --d1-grid-*, --d1-ref-screen-*, --d1-ref-spacing-*), --sys-width/--sys-height pairing, and ready-made padding/margin/layout/grid utility classes. General dimension & spacing mixins live in `@dxtmisha/styles:scss-sizing-spacing-scrollbar-and-transform-mixins.md`.
 ---
 
 # Sizes, Spacing, Rounding & Utility Classes (`@dxtmisha/d1`)
@@ -8,7 +8,7 @@ description: Reference @dxtmisha/d1 sizing, spacing, grid, and border-radius tok
 D1-specific component size scales, spacing tokens, corner radii, responsive layout dimensions, and utility classes.
 
 > **Core Dimension & Spacing Mixins (`@dxtmisha/styles`)**:
-> All general SCSS sizing and spacing mixins — `width`, `height`, `widthDevice`, `heightDevice`, `maxWidthDevice`, `maxHeightDevice`, `widthBasis`, `heightBasis`, `aspectRatio`, `squared`, `circle`, `fluid`, `padding*`, and `margin*` — are defined in `@dxtmisha/styles/ai-resources/scss-sizing-spacing-scrollbar-and-transform-mixins.md`.
+> All general SCSS sizing and spacing mixins — `width`, `height`, `widthDevice`, `heightDevice`, `maxWidthDevice`, `maxHeightDevice`, `widthBasis`, `heightBasis`, `aspectRatio`, `squared`, `circle`, `fluid`, `padding*`, and `margin*` — are defined in `@dxtmisha/styles:scss-sizing-spacing-scrollbar-and-transform-mixins.md`.
 
 ---
 

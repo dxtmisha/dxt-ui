@@ -12,7 +12,7 @@ Practical guide for using ready-made form controls, validation props, input mask
 > - **Not every design system includes all components listed below** — always check your active UI library's exports (`ai-types.md` / `package.json`) to confirm a component exists before using it.
 > - **Design-system-specific props**: each concrete UI library component adds its own props (variants, sizes, palettes, rounding, tokens) on top of `@dxtmisha/constructor` — **always study that component's props in the active library's `ai-types.md` / `props.ts`**.
 
-Related guides: `vue-component-scaffolding-and-child-wiring.md`, `vite-vue-ssr-design-system-setup.md`, `web-ui-accessibility-wcag-and-aria.md`.
+Related guides: `@dxtmisha/constructor:constructor-component-scaffolding-and-child-wiring.md`, `@dxtmisha/constructor:constructor-vite-vue-ssr-design-system-setup.md`, `@dxtmisha/functional:a11y-web-ui-accessibility-wcag-and-aria.md`.
 
 ---
 

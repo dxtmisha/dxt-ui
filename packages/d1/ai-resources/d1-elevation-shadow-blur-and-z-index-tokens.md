@@ -8,7 +8,7 @@ description: Reference @dxtmisha/d1 elevation, shadow, backdrop-blur, and z-inde
 D1-specific shadow levels, backdrop-filter blur tokens, z-index layers, and elevation utility classes.
 
 > **Related `@dxtmisha/styles` Mixins**:
-> Surface background/opacity mixins (`ui.backgroundColor`, `ui.backgroundOpacity`) and guarded hover states (`ui.hover`) live in `@dxtmisha/styles/ai-resources/scss-color-palette-opacity-and-border-mixins.md` and `@dxtmisha/styles/ai-resources/scss-interactive-state-and-accessible-selector-mixins.md`.
+> Surface background/opacity mixins (`ui.backgroundColor`, `ui.backgroundOpacity`) and guarded hover states (`ui.hover`) live in `@dxtmisha/styles:scss-color-palette-opacity-and-border-mixins.md` and `@dxtmisha/styles:scss-interactive-state-and-accessible-selector-mixins.md`.
 
 ---
 

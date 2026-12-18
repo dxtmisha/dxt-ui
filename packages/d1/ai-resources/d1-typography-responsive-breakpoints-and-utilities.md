@@ -1,6 +1,6 @@
 ---
 name: d1-typography-responsive-breakpoints-and-utilities
-description: Reference @dxtmisha/d1 typography tokens (--d1-sys-font-*, --d1-sys-lineHeight-*, --d1-sys-letterSpacing-*), ready-made .d1-font--* utility classes, BEM class naming, and registered D1 responsive breakpoints (sm, md, lg, xl, 2xl). General font & media mixins live in @dxtmisha/styles/ai-resources/scss-typography-text-overflow-and-wrapping-mixins.md and @dxtmisha/styles/ai-resources/scss-responsive-media-container-and-accessibility-mixins.md.
+description: Reference @dxtmisha/d1 typography tokens (--d1-sys-font-*, --d1-sys-lineHeight-*, --d1-sys-letterSpacing-*), ready-made .d1-font--* utility classes, BEM class naming, and registered D1 responsive breakpoints (sm, md, lg, xl, 2xl). General font & media mixins live in `@dxtmisha/styles:scss-typography-text-overflow-and-wrapping-mixins.md` and `@dxtmisha/styles:scss-responsive-media-container-and-accessibility-mixins.md`.
 ---
 
 # Typography, Responsive Breakpoints & Utility Classes (`@dxtmisha/d1`)
@@ -8,7 +8,7 @@ description: Reference @dxtmisha/d1 typography tokens (--d1-sys-font-*, --d1-sys
 D1-specific typography tokens, `.d1-font--*` utility classes, BEM naming, and registered responsive breakpoints.
 
 > **Core Font & Media Mixins (`@dxtmisha/styles`)**:
-> All general SCSS typography mixins (`fontSize`, `lineHeight`, `textAlign`, `truncate`, `clamp`, `wrapAnywhere`, `textSelectNone`) and media/container query mixins (`mediaMinWidth`, `mediaMaxWidth`, `mediaMinMaxWidth`, `containerMinWidth`) are defined in `@dxtmisha/styles/ai-resources/scss-typography-text-overflow-and-wrapping-mixins.md` and `@dxtmisha/styles/ai-resources/scss-responsive-media-container-and-accessibility-mixins.md`.
+> All general SCSS typography mixins (`fontSize`, `lineHeight`, `textAlign`, `truncate`, `clamp`, `wrapAnywhere`, `textSelectNone`) and media/container query mixins (`mediaMinWidth`, `mediaMaxWidth`, `mediaMinMaxWidth`, `containerMinWidth`) are defined in `@dxtmisha/styles:scss-typography-text-overflow-and-wrapping-mixins.md` and `@dxtmisha/styles:scss-responsive-media-container-and-accessibility-mixins.md`.
 
 ---
 

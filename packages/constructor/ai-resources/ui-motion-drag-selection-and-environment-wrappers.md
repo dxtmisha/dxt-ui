@@ -1,6 +1,6 @@
 ---
 name: ui-motion-drag-selection-and-environment-wrappers
-description: Example-driven guide for motion transitions (MotionAxis, MotionFlip, MotionSticky, MotionTransform is described in ui-overlays-menus-and-list-architecture.md), interactive drag/selection wrappers (DraggableWrapper, SelectableArea), and dynamic/SSR environment helpers (ComponentOutlet, ComponentStorage, ClientOnly, Dummy) in Vue 3 UI libraries built on @dxtmisha/constructor. Use when animating multi-pane transitions, FLIP layout changes, sticky states, drag-and-drop sorting, marquee selection, or SSR client-only wrappers.
+description: Example-driven guide for motion transitions (MotionAxis, MotionFlip, MotionSticky, MotionTransform is described in `@dxtmisha/constructor:ui-overlays-menus-and-list-architecture.md`), interactive drag/selection wrappers (DraggableWrapper, SelectableArea), and dynamic/SSR environment helpers (ComponentOutlet, ComponentStorage, ClientOnly, Dummy) in Vue 3 UI libraries built on @dxtmisha/constructor. Use when animating multi-pane transitions, FLIP layout changes, sticky states, drag-and-drop sorting, marquee selection, or SSR client-only wrappers.
 ---
 
 # Motion, Drag, Selection & Environment Wrappers
@@ -12,7 +12,7 @@ Practical guide for axis/FLIP/sticky transitions, drag-and-drop reordering, marq
 > - Confirm each component exists in your active UI library before importing or rendering it.
 > - **Design-system-specific props**: each concrete UI library component adds its own props (variants, sizes, palettes, rounding, tokens) on top of `@dxtmisha/constructor` — **always study that component's props in the active library's `ai-types.md` / `props.ts`**.
 
-Related guides: `ui-overlays-menus-and-list-architecture.md` (`MotionTransform`), `ui-tabs-accordions-navigation-and-pagination.md`, `ui-scrollbar-sticky-and-headroom-controllers.md`.
+Related guides: `@dxtmisha/constructor:ui-overlays-menus-and-list-architecture.md` (`MotionTransform`), `@dxtmisha/constructor:ui-tabs-accordions-navigation-and-pagination.md`, `@dxtmisha/constructor:ui-scrollbar-sticky-and-headroom-controllers.md`.
 
 ---
 
@@ -65,7 +65,7 @@ async function shuffleItems() {
 | `MotionAxis` | `selected` / `v-model:selected` (`string \| number`), `axis` (`'x'` default \| `'y'` \| `'z'`), `direction` (`'auto'` default \| `'next'` \| `'back'`), `animation-height`, `in-dom`, `in-dom-slide` | Dynamic named slots `#[slideKey]`; emits `update:selected`, `update:modelSelected`, `motion-axis`, `start`, `end`; `MotionAxisExpose`: `next()`, `back()`, `to(sel)`, `top(sel)`, `right(sel)`, `bottom(sel)`, `left(sel)`, `up(sel)`, `down(sel)` |
 | `MotionFlip` | `auto` (`true` default), `disabled` | Slot `#default`; `MotionFlipExpose`: `update(callback: () => Promise<void> \| void)`, `stop()` |
 | `MotionSticky` | `element-scroll` (`string \| HTMLElement \| Window`, defaults to `window`), `class-activity` (`string` toggled on sticky state), `tag` (`'div'`) | Emits `sticky(status: boolean)`; `#default` |
-| `MotionTransform` | Morphing head/body collapse transition (used by `Accordion`) | Documented in `ui-overlays-menus-and-list-architecture.md` |
+| `MotionTransform` | Morphing head/body collapse transition (used by `Accordion`) | Documented in `@dxtmisha/constructor:ui-overlays-menus-and-list-architecture.md` |
 
 ---
 

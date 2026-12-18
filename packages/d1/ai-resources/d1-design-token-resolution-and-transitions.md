@@ -39,11 +39,11 @@ Token resolution rules (`ui.v(...)`), `sys.*` vs `ref.*` priority, transition/sh
 
 ## 2. Where to Find System Tokens (`--d1-sys-*`, `--d1-layout-*`, `--d1-grid-*`)
 
-- **Colors, palettes, backgrounds, opacity**: `@dxtmisha/d1/ai-resources/d1-color-tokens-palettes-and-dark-mode.md`
-- **Sizes, spacing, rounding, layout & grid**: `@dxtmisha/d1/ai-resources/d1-sizing-spacing-grid-and-border-radius-tokens.md`
-- **Typography & breakpoints**: `@dxtmisha/d1/ai-resources/d1-typography-responsive-breakpoints-and-utilities.md`
-- **Elevation, shadows, blur & z-index**: `@dxtmisha/d1/ai-resources/d1-elevation-shadow-blur-and-z-index-tokens.md`
-- **Entry points, root classes (`.d1-main`, `.d1-dark`, `.d1-palette--*`) & fonts**: `@dxtmisha/d1/ai-resources/d1-vite-vue-app-setup-themes-and-fonts.md`
+- **Colors, palettes, backgrounds, opacity**: `@dxtmisha/d1:d1-color-tokens-palettes-and-dark-mode.md`
+- **Sizes, spacing, rounding, layout & grid**: `@dxtmisha/d1:d1-sizing-spacing-grid-and-border-radius-tokens.md`
+- **Typography & breakpoints**: `@dxtmisha/d1:d1-typography-responsive-breakpoints-and-utilities.md`
+- **Elevation, shadows, blur & z-index**: `@dxtmisha/d1:d1-elevation-shadow-blur-and-z-index-tokens.md`
+- **Entry points, root classes (`.d1-main`, `.d1-dark`, `.d1-palette--*`) & fonts**: `@dxtmisha/d1:d1-vite-vue-app-setup-themes-and-fonts.md`
 
 ---
 

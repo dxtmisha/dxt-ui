@@ -21,8 +21,14 @@ Extends `@dxtmisha/functional-basic` with Composition API primitives, reactive A
 ## Optional & AI Resources
 
 - [ai-types.md](ai-types.md): Public TypeScript declarations and signatures.
-- [ai-resources/js-ts-architecture-security-and-quality-code-review.md](ai-resources/js-ts-architecture-security-and-quality-code-review.md): Architectural & Quality Code Review.
+- [ai-resources/a11y-web-ui-accessibility-wcag-and-aria.md](ai-resources/a11y-web-ui-accessibility-wcag-and-aria.md): Web & UI Component Accessibility Guide (WCAG 2.2 AA, EU EAA, US ADA).
+- [ai-resources/demo-create-component-test-page.md](ai-resources/demo-create-component-test-page.md): Create a comprehensive component demonstration page.
+- [ai-resources/test-browser-visual-and-functional-testing.md](ai-resources/test-browser-visual-and-functional-testing.md): Visual and functional browser testing.
+- [ai-resources/test-vitest-unit-component-and-ssr-testing.md](ai-resources/test-vitest-unit-component-and-ssr-testing.md): Write and verify Vitest tests.
+- [ai-resources/ui-skeleton-loading-states.md](ai-resources/ui-skeleton-loading-states.md): Skeleton Usage & Architecture (`@dxtmisha/constructor`).
 - [ai-resources/vue-async-computed-values-and-effect-scopes.md](ai-resources/vue-async-computed-values-and-effect-scopes.md): Async Computed Helpers & Effect Scope (`computedAsync`, `computedEternity`, `computedByLanguage`, `EffectScopeGlobal`, `useScope`).
+- [ai-resources/vue-component-implementation-standards.md](ai-resources/vue-component-implementation-standards.md): Vue Component Implementation & Layout Standards.
+- [ai-resources/vue-component-development-cycle.md](ai-resources/vue-component-development-cycle.md): Complete Vue Component Development Cycle (materials, implementation, review, tests, visual testing, documentation, finalization).
 - [ai-resources/vue-composable-singletons-and-ssr-scope-management.md](ai-resources/vue-composable-singletons-and-ssr-scope-management.md): Managed Singletons & Scope Strategies (`executeUse*`).
 - [ai-resources/vue-dynamic-component-registry-and-design-overrides.md](ai-resources/vue-dynamic-component-registry-and-design-overrides.md): Dynamic Component & Design Registry (`ComponentStorage`, `ComponentStorageInstance`).
 - [ai-resources/vue-lazy-viewport-visibility-tracking.md](ai-resources/vue-lazy-viewport-visibility-tracking.md): Lazy Viewport Tracking (`useLazyItemByMarginRef`, `useLazyRef`).

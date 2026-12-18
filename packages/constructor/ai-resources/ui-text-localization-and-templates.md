@@ -8,10 +8,10 @@ description: Architecture and usage guide for UI text localization, global text 
 This guide defines how component-level texts, global `TextInclude` overrides, and bracketed templates work across `@dxtmisha/constructor` and consuming UI libraries.
 
 For related topics, see:
-- `constructor-architecture-and-scaffolding.md` — `DesignLogicAbstract` orchestrators and constructor standards
-- `vite-vue-ssr-design-system-setup.md` — configuring `dxtFunctionalPlugin` and SSR `ServerStorage`
-- `ui-overlays-menus-and-list-architecture.md` — `MenuLanguage` and `MenuCountry` locale selection controls
-- `ui-forms-inputs-validation-and-masks.md` — localized validation overrides (`validationCode`, `textEntriesMatch`, `textInvalidPhone`) and `FieldCounter`
+- `@dxtmisha/constructor:constructor-architecture-and-scaffolding.md` — `DesignLogicAbstract` orchestrators and constructor standards
+- `@dxtmisha/constructor:constructor-vite-vue-ssr-design-system-setup.md` — configuring `dxtFunctionalPlugin` and SSR `ServerStorage`
+- `@dxtmisha/constructor:ui-overlays-menus-and-list-architecture.md` — `MenuLanguage` and `MenuCountry` locale selection controls
+- `@dxtmisha/constructor:ui-forms-inputs-validation-and-masks.md` — localized validation overrides (`validationCode`, `textEntriesMatch`, `textInvalidPhone`) and `FieldCounter`
 
 ---
 

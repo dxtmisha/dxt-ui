@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/api-mock-responses-for-testing-and-demos.md",
+  "md5": "c090a31620d2519e5b1f9803e3049f1f",
+  "name": "Working with API Response Emulators (`ApiResponseEmulator`)",
+  "description": "Register, design, and control deterministic mocked API responses using ApiResponseEmulator in @dxtmisha/functional-basic. Use when building test, Storybook, or demo page API fixtures, covering empty/error/pagination/volume scenarios, or switching active mocks via window.__apiResponseEmulator during browser visual testing."
+}

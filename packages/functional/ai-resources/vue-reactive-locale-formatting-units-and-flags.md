@@ -7,7 +7,7 @@ description: Manage reactive Vue locale/country/language state (GeoRef), reactiv
 
 Practical guide for reactive Vue 3 locale state and locale-aware formatting in `@dxtmisha/functional`.
 
-> **Use ONLY When Reactivity Is Needed**: If reactive updates are unnecessary, use the non-reactive classes from `@dxtmisha/functional-basic` (`Geo`, `GeoIntl`, `GeoUnit`, `GeoFlag`). For reactive batch formatting of arrays/objects, see `useFormattersRef` in `vue-reactive-list-search-and-batch-formatting.md`.
+> **Use ONLY When Reactivity Is Needed**: If reactive updates are unnecessary, use the non-reactive classes from `@dxtmisha/functional-basic` (`Geo`, `GeoIntl`, `GeoUnit`, `GeoFlag`). For reactive batch formatting of arrays/objects, see `useFormattersRef` in `@dxtmisha/functional:vue-reactive-list-search-and-batch-formatting.md`.
 >
 > **Never Call Inside an Existing Reactive Scope**: Every method on `GeoIntlRef`, `GeoUnitRef`, and `GeoFlagRef` allocates a **new `computed()` (`ComputedRef`) on every call**. Never invoke them inside `computed(() => ...)`, `watch(...)`, or `.map()` loops inside reactive getters — inside an already-reactive context, track `GeoRef.getLocation().value` and call non-reactive `GeoIntl` / `GeoUnit` / `GeoFlag` directly.
 

@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/config-design-json-and-generation-settings.md",
+  "md5": "792a4cd203ec32c942466d7a5a2c4c61",
+  "name": "`design.config.json` Configuration Guide",
+  "description": "Configuration schema, inheritance rules, and PropertiesConfig script accessors for design.config.json in DXT UI packages. Use when working on build/generation scripts via PropertiesConfig or configuring dxt-types TypeScript declaration scanning, AI resource generation, wiki output, or monorepo package settings."
+}

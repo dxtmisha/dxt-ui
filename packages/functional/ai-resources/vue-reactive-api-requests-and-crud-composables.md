@@ -7,7 +7,7 @@ description: Execute reactive Vue 3 REST API requests, SSR onServerPrefetch load
 
 Practical guide for reactive Vue 3 API requests, SSR server loading, imperative mutations, and CRUD/list orchestration in `@dxtmisha/functional`.
 
-> **Never call `useApi*` directly inside Vue `<script setup>` components** — wrap them in `executeUseLocal`, `executeUseGlobal`, or `executeUseProvide` inside external service files (see `vue-composable-singletons-and-ssr-scope-management.md`) and import the resulting hook. Use `*AsyncRef` (`useApiAsyncRef`, `useApiManagementAsyncRef`) **ONLY** when data must be loaded on the server during SSR (`onServerPrefetch`).
+> **Never call `useApi*` directly inside Vue `<script setup>` components** — wrap them in `executeUseLocal`, `executeUseGlobal`, or `executeUseProvide` inside external service files (see `@dxtmisha/functional:vue-composable-singletons-and-ssr-scope-management.md`) and import the resulting hook. Use `*AsyncRef` (`useApiAsyncRef`, `useApiManagementAsyncRef`) **ONLY** when data must be loaded on the server during SSR (`onServerPrefetch`).
 
 ---
 

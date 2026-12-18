@@ -8,7 +8,7 @@ description: Reference @dxtmisha/d1 color tokens (--d1-sys-palette-*, --d1-sys-b
 D1-specific color tokens, dynamic palette/dark-mode scopes, and utility classes.
 
 > **Core Color & Mixin Rules (`@dxtmisha/styles`)**:
-> All general SCSS color rules — decoupled opacity (`colorOpacity`, `backgroundOpacity`, `borderOpacity`, `outlineOpacity`), dynamic palette mixins (`paletteColor`, `paletteBackground`, `paletteBorder`, `paletteStroke`, `paletteFill`), SVG `stroke`/`fill`, `gradient` overlays, `*AsColor`, `borderByFilter`, and focus-ring rules — are defined in `@dxtmisha/styles/ai-resources/scss-color-palette-opacity-and-border-mixins.md`.
+> All general SCSS color rules — decoupled opacity (`colorOpacity`, `backgroundOpacity`, `borderOpacity`, `outlineOpacity`), dynamic palette mixins (`paletteColor`, `paletteBackground`, `paletteBorder`, `paletteStroke`, `paletteFill`), SVG `stroke`/`fill`, `gradient` overlays, `*AsColor`, `borderByFilter`, and focus-ring rules — are defined in `@dxtmisha/styles:scss-color-palette-opacity-and-border-mixins.md`.
 
 ---
 

@@ -8,7 +8,7 @@ description: Configure Vite plugin (uiD1VitePlugin), Vue app initialization (d1M
 D1-specific Vite plugin, Vue app initialization, CSS/SCSS entry points, root/scope utility classes, and font/icon requirements.
 
 > **Full Plugin & App Setup Guide (`@dxtmisha/constructor`)**:
-> All `PluginOptions`, `dxtFunctionalPlugin` options, CSS/SCSS transform behavior, and SSR setup details live in `@dxtmisha/constructor/ai-resources/vite-vue-ssr-design-system-setup.md`. For `@dxtmisha/d1`, substitute:
+> All `PluginOptions`, `dxtFunctionalPlugin` options, CSS/SCSS transform behavior, and SSR setup details live in `@dxtmisha/constructor:constructor-vite-vue-ssr-design-system-setup.md`. For `@dxtmisha/d1`, substitute:
 > - Vite plugin: `uiD1VitePlugin` from `@dxtmisha/d1/plugin`
 > - Media icons loader: `d1MakeIcons` from `@dxtmisha/d1/media`
 > - Global CSS / SCSS properties: `@dxtmisha/d1/style.css` and `@dxtmisha/d1/ui-properties`

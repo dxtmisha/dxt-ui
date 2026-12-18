@@ -177,21 +177,21 @@ Concise index of all `@dxtmisha/d1` components grouped by role. Import from `@dx
 All `D1*` components are built on `@dxtmisha/constructor`. For detailed examples, props patterns, validation, slots, and cross-cutting rules, read the corresponding guide in `@dxtmisha/constructor/ai-resources/`:
 
 ### Component Usage & Pattern Guides
-- **Layout, Grids & Collages** (`Page`, `Section`, `Block`, `Group`, `PageArea`, `Area`, `Container`, `Grid`, `GridItem`, `Surface`, `Bleed`, `Divider`, `Collage*`): `@dxtmisha/constructor/ai-resources/ui-page-layout-grids-and-galleries.md`
-- **Actions, Feedback & Media** (`Button*`, `Chip*`, `Actions`, `Ripple`, `Alert*`, `Badge`, `Avatar`, `Cell`, `Header`, `Anchor`, `Progress*`, `Bullet*`, `Placeholder`, `TextLabel`, `TextDescription`, `Icon`, `Image*`, `CropArea`, `Clock*`): `@dxtmisha/constructor/ai-resources/ui-actions-feedback-content-and-media.md`
-- **Forms, Validation & Masks** (`Form`, `Field*`, `Input*`, `Textarea*`, `Select*`, `Checkbox`, `Switch`, `Radio`, `Slider*`, `Dropzone`, `Mask`, `validationCode`, `match`, `v-model`): `@dxtmisha/constructor/ai-resources/ui-forms-inputs-validation-and-masks.md`
-- **Navigation, Tabs, Accordions & Pagination** (`Tabs*`, `TabItem`, `SegmentControl*`, `Accordion`, `Breadcrumbs*`, `Navigation*`, `Pagination`, `Carousel*`): `@dxtmisha/constructor/ai-resources/ui-tabs-accordions-navigation-and-pagination.md`
-- **Overlays, Menus & Lists** (`Window`, `Modal`, `Dialog`, `ActionSheet`, `Tooltip`, `Snackbar*`, `MotionTransform`, `List*`, `Menu*`): `@dxtmisha/constructor/ai-resources/ui-overlays-menus-and-list-architecture.md`
-- **Data Tables** (`Table*`, `TableFlex*` — sorting, filtering, pagination, sticky headers/columns, lazy rows): `@dxtmisha/constructor/ai-resources/ui-data-tables-sort-filter-and-pagination.md`
-- **Scroll & Sticky Controllers** (`Scrollbar`, `HorizontalScroll`, `ScrollSticky`, `Headroom`): `@dxtmisha/constructor/ai-resources/ui-scrollbar-sticky-and-headroom-controllers.md`
-- **Motion, Drag, Selection & SSR Helpers** (`MotionAxis`, `MotionFlip`, `MotionSticky`, `DraggableWrapper`, `SelectableArea`, `ComponentOutlet`, `ClientOnly`, `Dummy`): `@dxtmisha/constructor/ai-resources/ui-motion-drag-selection-and-environment-wrappers.md`
-- **Skeleton Loading States** (`Skeleton`, `SkeletonItem`, `is-skeleton`, zero-duplication pattern): `@dxtmisha/constructor/ai-resources/ui-skeleton-loading-states.md`
+- **Layout, Grids & Collages** (`Page`, `Section`, `Block`, `Group`, `PageArea`, `Area`, `Container`, `Grid`, `GridItem`, `Surface`, `Bleed`, `Divider`, `Collage*`): `@dxtmisha/constructor:ui-page-layout-grids-and-galleries.md`
+- **Actions, Feedback & Media** (`Button*`, `Chip*`, `Actions`, `Ripple`, `Alert*`, `Badge`, `Avatar`, `Cell`, `Header`, `Anchor`, `Progress*`, `Bullet*`, `Placeholder`, `TextLabel`, `TextDescription`, `Icon`, `Image*`, `CropArea`, `Clock*`): `@dxtmisha/constructor:ui-actions-feedback-content-and-media.md`
+- **Forms, Validation & Masks** (`Form`, `Field*`, `Input*`, `Textarea*`, `Select*`, `Checkbox`, `Switch`, `Radio`, `Slider*`, `Dropzone`, `Mask`, `validationCode`, `match`, `v-model`): `@dxtmisha/constructor:ui-forms-inputs-validation-and-masks.md`
+- **Navigation, Tabs, Accordions & Pagination** (`Tabs*`, `TabItem`, `SegmentControl*`, `Accordion`, `Breadcrumbs*`, `Navigation*`, `Pagination`, `Carousel*`): `@dxtmisha/constructor:ui-tabs-accordions-navigation-and-pagination.md`
+- **Overlays, Menus & Lists** (`Window`, `Modal`, `Dialog`, `ActionSheet`, `Tooltip`, `Snackbar*`, `MotionTransform`, `List*`, `Menu*`): `@dxtmisha/constructor:ui-overlays-menus-and-list-architecture.md`
+- **Data Tables** (`Table*`, `TableFlex*` — sorting, filtering, pagination, sticky headers/columns, lazy rows): `@dxtmisha/constructor:ui-data-tables-sort-filter-and-pagination.md`
+- **Scroll & Sticky Controllers** (`Scrollbar`, `HorizontalScroll`, `ScrollSticky`, `Headroom`): `@dxtmisha/constructor:ui-scrollbar-sticky-and-headroom-controllers.md`
+- **Motion, Drag, Selection & SSR Helpers** (`MotionAxis`, `MotionFlip`, `MotionSticky`, `DraggableWrapper`, `SelectableArea`, `ComponentOutlet`, `ClientOnly`, `Dummy`): `@dxtmisha/constructor:ui-motion-drag-selection-and-environment-wrappers.md`
+- **Skeleton Loading States** (`Skeleton`, `SkeletonItem`, `is-skeleton`, zero-duplication pattern): `@dxtmisha/functional:ui-skeleton-loading-states.md`
 
 ### Cross-Cutting App, A11y & Authoring Guides
-- **Vue Component Implementation & Layout Standards**: `@dxtmisha/constructor/ai-resources/vue-component-implementation-standards.md`
-- **Accessibility (WCAG 2.2 AA, WAI-ARIA, keyboard/focus)**: `@dxtmisha/constructor/ai-resources/web-ui-accessibility-wcag-and-aria.md`
-- **UI Text Localization & Templates (`TextInclude`, i18n)**: `@dxtmisha/constructor/ai-resources/ui-text-localization-and-templates.md`
-- **Vite Plugin, App Setup & Media (`@dxtmisha/d1/plugin`, icons, flags)**: `@dxtmisha/constructor/ai-resources/vite-vue-ssr-design-system-setup.md`
-- **Figma Layout Conversion (`__style.json`, `__preview.svg`)**: `@dxtmisha/constructor/ai-resources/figma-export-to-vue-layout.md`
-- **UI Color, Palette & Opacity Rules**: `@dxtmisha/constructor/ai-resources/ui-scss-color-palette-and-opacity.md`
-- **Component Scaffolding & `properties.json` Authoring** *(when extending `@dxtmisha/d1` itself)*: `@dxtmisha/constructor/ai-resources/vue-component-scaffolding-and-child-wiring.md`, `@dxtmisha/constructor/ai-resources/constructor-architecture-and-scaffolding.md`, `@dxtmisha/constructor/ai-resources/component-properties-json-and-design-tokens.md`
+- **Vue Component Implementation & Layout Standards**: `@dxtmisha/functional:vue-component-implementation-standards.md`
+- **Accessibility (WCAG 2.2 AA, WAI-ARIA, keyboard/focus)**: `@dxtmisha/functional:a11y-web-ui-accessibility-wcag-and-aria.md`
+- **UI Text Localization & Templates (`TextInclude`, i18n)**: `@dxtmisha/constructor:ui-text-localization-and-templates.md`
+- **Vite Plugin, App Setup & Media (`@dxtmisha/d1/plugin`, icons, flags)**: `@dxtmisha/constructor:constructor-vite-vue-ssr-design-system-setup.md`
+- **Figma Layout Conversion (`__style.json`, `__preview.svg`)**: `@dxtmisha/constructor:constructor-figma-export-to-vue-layout.md`
+- **UI Color, Palette & Opacity Rules**: `@dxtmisha/constructor:ui-scss-color-palette-and-opacity.md`
+- **Component Scaffolding & `properties.json` Authoring** *(when extending `@dxtmisha/d1` itself)*: `@dxtmisha/constructor:constructor-component-scaffolding-and-child-wiring.md`, `@dxtmisha/constructor:constructor-architecture-and-scaffolding.md`, `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md`

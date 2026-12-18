@@ -12,7 +12,7 @@ Practical guide for rendering structured tabular data with sorting, search, pagi
 > - Confirm each component exists in your active UI library before importing or rendering it.
 > - **Design-system-specific props**: each concrete UI library component adds its own props (variants, sizes, palettes, rounding, tokens) on top of `@dxtmisha/constructor` — **always study that component's props in the active library's `ai-types.md` / `props.ts`**.
 
-Related guides: `ui-page-layout-grids-and-galleries.md`, `ui-tabs-accordions-navigation-and-pagination.md`, `ui-scrollbar-sticky-and-headroom-controllers.md`, `ui-skeleton-loading-states.md`.
+Related guides: `@dxtmisha/constructor:ui-page-layout-grids-and-galleries.md`, `@dxtmisha/constructor:ui-tabs-accordions-navigation-and-pagination.md`, `@dxtmisha/constructor:ui-scrollbar-sticky-and-headroom-controllers.md`, `@dxtmisha/functional:ui-skeleton-loading-states.md`.
 
 ---
 

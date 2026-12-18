@@ -12,7 +12,7 @@ Practical guide for buttons, chip groups, action bars, alerts, badges, avatars, 
 > - Confirm each component exists in your active UI library before importing or rendering it.
 > - **Design-system-specific props**: each concrete UI library component adds its own props (variants, sizes, palettes, rounding, tokens) on top of `@dxtmisha/constructor` — **always study that component's props in the active library's `ai-types.md` / `props.ts`**.
 
-Related guides: `ui-forms-inputs-validation-and-masks.md` (`Dropzone`, `InputImage`), `ui-overlays-menus-and-list-architecture.md` (`Snackbar`, `Tooltip`), `ui-skeleton-loading-states.md`, `web-ui-accessibility-wcag-and-aria.md`.
+Related guides: `@dxtmisha/constructor:ui-forms-inputs-validation-and-masks.md` (`Dropzone`, `InputImage`), `@dxtmisha/constructor:ui-overlays-menus-and-list-architecture.md` (`Snackbar`, `Tooltip`), `@dxtmisha/functional:ui-skeleton-loading-states.md`, `@dxtmisha/functional:a11y-web-ui-accessibility-wcag-and-aria.md`.
 
 ---
 

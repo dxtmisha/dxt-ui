@@ -8,12 +8,12 @@ description: Architecture and scaffolding rules for component constructors in @d
 This guide defines the architecture, code generation workflow (`npm run constructor`), file contracts, `DesignLogicAbstract` orchestration, lifecycle rules, and testing standards for component constructors built on `@dxtmisha/constructor` and `@dxtmisha/functional`.
 
 For related topics, see:
-- [component-properties-json-and-design-tokens.md](./component-properties-json-and-design-tokens.md) — token definitions, modifiers (`state`), subclasses, and CSS variables in `properties.json`
-- [vue-component-scaffolding-and-child-wiring.md](./vue-component-scaffolding-and-child-wiring.md) — consuming constructors in derivative UI design libraries
-- [vue-component-implementation-standards.md](./vue-component-implementation-standards.md) — UI library Vue SFC and `*Design` integration rules
-- [ui-scss-color-palette-and-opacity.md](./ui-scss-color-palette-and-opacity.md) — SCSS variables, palettes, and `ui.v(...)` / `ui.n(...)` conventions
-- [ui-text-localization-and-templates.md](./ui-text-localization-and-templates.md) — `TextInclude`, global text registries, and localization
-- [web-ui-accessibility-wcag-and-aria.md](./web-ui-accessibility-wcag-and-aria.md) and [ui-skeleton-loading-states.md](./ui-skeleton-loading-states.md) — ARIA patterns and skeleton loading standards
+- `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md` — token definitions, modifiers (`state`), subclasses, and CSS variables in `properties.json`
+- `@dxtmisha/constructor:constructor-component-scaffolding-and-child-wiring.md` — consuming constructors in derivative UI design libraries
+- `@dxtmisha/functional:vue-component-implementation-standards.md` — UI library Vue SFC and `*Design` integration rules
+- `@dxtmisha/constructor:ui-scss-color-palette-and-opacity.md` — SCSS variables, palettes, and `ui.v(...)` / `ui.n(...)` conventions
+- `@dxtmisha/constructor:ui-text-localization-and-templates.md` — `TextInclude`, global text registries, and localization
+- `@dxtmisha/functional:a11y-web-ui-accessibility-wcag-and-aria.md` and `@dxtmisha/functional:ui-skeleton-loading-states.md` — ARIA patterns and skeleton loading standards
 
 ---
 
@@ -85,7 +85,7 @@ When executed, `dxt-constructor` clears `PropertiesCache`, runs `DesignConstruct
      - `// :default [!] System label / Системная метка` (`props.ts`)
      - `// :classes [!] System label / Системная метка` (`types.ts`, `<Name>Design.tsx`)
 3. **Never Add Token/CSS Modifier Props Manually to `props.ts`**:
-   - Root CSS states, modifiers, and subclasses belong in `properties.json` (see [component-properties-json-and-design-tokens.md](./component-properties-json-and-design-tokens.md)), which feeds `<Name>PropsToken` and `<Name>Classes`. Behavioral props, callbacks, DOM/router props, and sub-component `*Attrs` belong in `<Name>PropsBasic`.
+   - Root CSS states, modifiers, and subclasses belong in `properties.json` (see `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md`), which feeds `<Name>PropsToken` and `<Name>Classes`. Behavioral props, callbacks, DOM/router props, and sub-component `*Attrs` belong in `<Name>PropsBasic`.
 4. **Update `index.ts` for Optional Files**:
    - The generated `index.ts` re-exports `./<Name>`, `./<Name>Design`, `./props`, `./types`, and `./basicTypes`. If you add `<Name>Include.ts`, manually export `export * from './<Name>Include'` in `index.ts`.
 5. **Related Package Scripts & Safety Rule**:
@@ -651,7 +651,7 @@ When a constructor specializes an existing one (for example `Chip` extending `Bu
 ## 8. Structural Styles (`style.scss`)
 
 - Always start with `@use "@dxtmisha/styles/properties" as ui;` and wrap structural CSS in `@mixin mixin<Name> { ... }` (auto-forwarded into `src/library/style.scss` by `npm run constructor`).
-- Keep constructor mixins structural (display, flex/grid layout, positioning, alignment). Use `ui.v('??...')` / `ui.v('?...')` CSS custom properties and `ui.n(...)` BEM helpers per [ui-scss-color-palette-and-opacity.md](./ui-scss-color-palette-and-opacity.md).
+- Keep constructor mixins structural (display, flex/grid layout, positioning, alignment). Use `ui.v('??...')` / `ui.v('?...')` CSS custom properties and `ui.n(...)` BEM helpers per `@dxtmisha/constructor:ui-scss-color-palette-and-opacity.md`.
 - Declare variant modifiers, states, and component classes in `properties.json` rather than hand-toggling token class names in JSX/TypeScript.
 
 ---

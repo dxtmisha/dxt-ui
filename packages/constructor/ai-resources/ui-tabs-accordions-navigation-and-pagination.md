@@ -12,7 +12,7 @@ Practical guide for tabs, segmented controls, accordions, breadcrumbs, side navi
 > - Confirm each component exists in your active UI library before importing or rendering it.
 > - **Design-system-specific props**: each concrete UI library component adds its own props (variants, sizes, palettes, rounding, tokens) on top of `@dxtmisha/constructor` — **always study that component's props in the active library's `ai-types.md` / `props.ts`**.
 
-Related guides: `ui-scrollbar-sticky-and-headroom-controllers.md`, `ui-motion-drag-selection-and-environment-wrappers.md`, `ui-overlays-menus-and-list-architecture.md`, `web-ui-accessibility-wcag-and-aria.md`.
+Related guides: `@dxtmisha/constructor:ui-scrollbar-sticky-and-headroom-controllers.md`, `@dxtmisha/constructor:ui-motion-drag-selection-and-environment-wrappers.md`, `@dxtmisha/constructor:ui-overlays-menus-and-list-architecture.md`, `@dxtmisha/functional:a11y-web-ui-accessibility-wcag-and-aria.md`.
 
 ---
 

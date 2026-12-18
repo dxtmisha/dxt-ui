@@ -8,10 +8,10 @@ description: Architecture and usage guide for overlays (`Window`, `Modal`, `Dial
 This guide covers overlay surfaces, teleportation, focus navigation, notification queues, menus, and structured lists in `@dxtmisha/constructor`, along with how to select and wire their concrete UI-library counterparts.
 
 For related topics, see:
-- `constructor-architecture-and-scaffolding.md` — constructor layer architecture and `DesignLogicAbstract`
-- `vue-component-scaffolding-and-child-wiring.md` — wrapping constructors into UI-library `.vue` components
-- `vite-vue-ssr-design-system-setup.md` — Vite component auto-imports, SSR `Teleport` setup, and `design.config.json`
-- `web-ui-accessibility-wcag-and-aria.md` — ARIA dialog/listbox/menu patterns and keyboard focus management
+- `@dxtmisha/constructor:constructor-architecture-and-scaffolding.md` — constructor layer architecture and `DesignLogicAbstract`
+- `@dxtmisha/constructor:constructor-component-scaffolding-and-child-wiring.md` — wrapping constructors into UI-library `.vue` components
+- `@dxtmisha/constructor:constructor-vite-vue-ssr-design-system-setup.md` — Vite component auto-imports, SSR `Teleport` setup, and `design.config.json`
+- `@dxtmisha/functional:a11y-web-ui-accessibility-wcag-and-aria.md` — ARIA dialog/listbox/menu patterns and keyboard focus management
 
 ---
 
