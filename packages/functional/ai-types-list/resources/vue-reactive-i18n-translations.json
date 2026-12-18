@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/vue-reactive-i18n-translations.md",
+  "md5": "5242bbabaf49c9e7fb9cf6e7d8602d97",
+  "name": "Reactive Translations (`useTranslateRef`, `t`)",
+  "description": "Always prefer useTranslateRef (or its shorthand t) for reactive i18n translations in Vue 3 applications in @dxtmisha/functional instead of calling Translate.getSync or Translate.get directly. Use when binding translated UI labels, static tuple keys (with as const), reactive template replacements via applyTemplate, or language-switching text in Vue components."
+}

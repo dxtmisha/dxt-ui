@@ -10,4 +10,4 @@ Ready-to-use Vue 3 design-system library providing final UI components, design t
 
 - **Use Final `D1*` Components**: Import from `@dxtmisha/d1` (or `@dxtmisha/d1/D1<Name>`) across pages, forms, lists, tables, and overlays.
 - **Zero Reinvention**: Never recreate buttons, inputs, modals, tables, skeletons, or grids from raw HTML/CSS when a `D1*` component exists.
-- **Catalog & Contracts**: Check `ai-resources/components.md` for available components and `ai-types.md` for exact props, slots, and events.
+- **Catalog & Contracts**: Check `ai-resources/d1-vue-ui-component-catalog-and-usage.md` for available components and `ai-types.md` for exact props, slots, and events.

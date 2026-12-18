@@ -1,6 +1,0 @@
-{
-  "path": "ai-resources/storage-state.md",
-  "md5": "f355dff94cdacbd3f47fba274b112b7f",
-  "name": "Reactive Browser Storage Composables",
-  "description": "Composables for persistent, SSR-safe reactive browser storage, cross-tab synchronization, and URL hash state management."
-}

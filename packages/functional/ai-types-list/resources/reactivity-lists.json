@@ -1,6 +1,0 @@
-{
-  "path": "ai-resources/reactivity-lists.md",
-  "md5": "d64b0e14009e9d69c23167fe3e566be8",
-  "name": "Reactivity and DOM Utilities",
-  "description": "Utilities and composables for asynchronous reactivity, list management, search filtering, and DOM event handling."
-}

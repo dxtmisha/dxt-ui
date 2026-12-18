@@ -1,6 +1,0 @@
-{
-  "path": "ai-resources/error-center.md",
-  "md5": "e3d4bda56f61b790ab47ed937a85f778",
-  "name": "ErrorCenter Handling Guide",
-  "description": "Standards and APIs for centralized error handling, routing exceptions via ErrorCenter without direct console logging."
-}

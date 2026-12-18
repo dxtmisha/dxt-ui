@@ -17,6 +17,11 @@
 ## Optional & AI Resources
 
 - [ai-types.md](ai-types.md): Complete public TypeScript types and component prop definitions.
-- [ai-resources/styling-tokens.md](ai-resources/styling-tokens.md): SCSS token guidelines, palette mixins, and CSS custom properties.
-- [ai-resources/responsive-typography.md](ai-resources/responsive-typography.md): Responsive media mixins, typography styles, and BEM standards.
+- [ai-resources/d1-color-tokens-palettes-and-dark-mode.md](ai-resources/d1-color-tokens-palettes-and-dark-mode.md): Colors, Palettes & Utility Classes (`@dxtmisha/d1`).
+- [ai-resources/d1-design-token-resolution-and-transitions.md](ai-resources/d1-design-token-resolution-and-transitions.md): Design Tokens Guide (`@dxtmisha/d1`).
+- [ai-resources/d1-elevation-shadow-blur-and-z-index-tokens.md](ai-resources/d1-elevation-shadow-blur-and-z-index-tokens.md): Elevation, Shadows, Blur & Utility Classes (`@dxtmisha/d1`).
+- [ai-resources/d1-sizing-spacing-grid-and-border-radius-tokens.md](ai-resources/d1-sizing-spacing-grid-and-border-radius-tokens.md): Sizes, Spacing, Rounding & Utility Classes (`@dxtmisha/d1`).
+- [ai-resources/d1-typography-responsive-breakpoints-and-utilities.md](ai-resources/d1-typography-responsive-breakpoints-and-utilities.md): Typography, Responsive Breakpoints & Utility Classes (`@dxtmisha/d1`).
+- [ai-resources/d1-vite-vue-app-setup-themes-and-fonts.md](ai-resources/d1-vite-vue-app-setup-themes-and-fonts.md): App Setup, Global Styles, Scope Classes & Fonts (`@dxtmisha/d1`).
+- [ai-resources/d1-vue-ui-component-catalog-and-usage.md](ai-resources/d1-vue-ui-component-catalog-and-usage.md): Components Catalog (`@dxtmisha/d1`).
 - [README.md](README.md): Full component documentation, installation, and setup guide.

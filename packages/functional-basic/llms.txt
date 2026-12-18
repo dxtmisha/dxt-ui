@@ -12,7 +12,7 @@ Core library providing a robust HTTP client with SSR hydration, multi-layer clie
 - [Cache / CacheItem / CacheStatic](src/classes/Cache.ts): In-memory and asynchronous computation cache with dependency keys, concurrent promise deduplication, and stale-revision guards.
 - [Geo / GeoInstance / GeoLocation / GeoList / GeoTimezone](src/classes/Geo.ts): BCP-47 locale resolution, ISO 3166-1 country/language metadata, and timezone offset formatting.
 - [GeoIntl / Formatters / Datetime / GeoPhone / GeoUnit / GeoFlag](src/classes/GeoIntl.ts): Native `Intl`-based formatting for numbers, currencies, file sizes, dates, relative time, pluralization, phone masks (`getByPhone`, `getByPhoneFull`, `toMask`), measurement unit conversion, and country flags.
-- [Translate / TranslateInstance / TranslateFile](src/classes/Translate.ts): Asynchronous locale-isolated translation loader with request batching and fallback resolution.
+- [Translate / TranslateInstance / TranslateFile](src/classes/Translate.ts): Shared translation dictionary with asynchronous locale loading, request batching, and fallback resolution.
 - [Meta / MetaManager / MetaOg / MetaTwitter / MetaStatic](src/classes/Meta.ts): Isomorphic SEO manager synchronizing `<title>`, standard meta tags, Open Graph (`og:*`), and Twitter Cards (`twitter:*`).
 - [Query / Hash / UrlItem / UrlInstanceAbstract](src/classes/Query.ts): URL query parameter and hash state management with history preservation and change listeners.
 - [SearchList / SearchListMatcher / SearchListData / SearchListOptions](src/classes/SearchList.ts): Multi-column search filtering engine with regex escaping and XSS-safe HTML match highlighting (`addTagHighlightMatch`, `getArrayHighlightMatch`).
@@ -22,10 +22,28 @@ Core library providing a robust HTTP client with SSR hydration, multi-layer clie
 ## Optional & AI Resources
 
 - [ai-types.md](ai-types.md): Complete public TypeScript declarations, JSDoc descriptions, and `@keywords` search tags.
-- [ai-description.md](ai-description.md): Package overview, capabilities, and mandatory AI rules.
-- [ai-resources/api-reference.md](ai-resources/api-reference.md): HTTP client, caching, storage, localization, and core utility usage patterns.
-- [ai-resources/error-center.md](ai-resources/error-center.md): Centralized error handling standards and `ErrorCenter` API guide.
-- [ai-resources/design-config.md](ai-resources/design-config.md): Configuration schema for design systems, TypeScript declaration scanning, and AI generation.
+- [ai-resources/http-api-requests-interceptors-and-response-handling.md](ai-resources/http-api-requests-interceptors-and-response-handling.md): HTTP client requests and response formats.
+- [ai-resources/mock-api-responses-for-testing-and-demos.md](ai-resources/mock-api-responses-for-testing-and-demos.md): API response emulation and mock configuration.
+- [ai-resources/centralized-error-handling-and-reporting.md](ai-resources/centralized-error-handling-and-reporting.md): Centralized error handling standards and `ErrorCenter` API guide.
+- [ai-resources/browser-storage-and-url-query-hash-state.md](ai-resources/browser-storage-and-url-query-hash-state.md): Browser storage, URL query parameters, and hash state.
+- [ai-resources/ssr-request-isolation-and-state-hydration.md](ai-resources/ssr-request-isolation-and-state-hydration.md): Request-isolated server storage and SSR hydration.
+- [ai-resources/browser-and-ssr-cookies-and-consent.md](ai-resources/browser-and-ssr-cookies-and-consent.md): Cookie storage and consent blocking.
+- [ai-resources/browser-cross-tab-and-window-messaging.md](ai-resources/browser-cross-tab-and-window-messaging.md): Cross-tab messaging.
+- [ai-resources/value-validation-collections-and-object-merging.md](ai-resources/value-validation-collections-and-object-merging.md): Validation, collection operations, and object merging.
+- [ai-resources/date-time-formatting-and-calendar-arithmetic.md](ai-resources/date-time-formatting-and-calendar-arithmetic.md): Date handling and calendar calculations.
+- [ai-resources/batch-locale-aware-data-formatting.md](ai-resources/batch-locale-aware-data-formatting.md): Batch data formatting.
+- [ai-resources/geo-locale-units-phone-and-value-formatting.md](ai-resources/geo-locale-units-phone-and-value-formatting.md): Localization, units, phone numbers, and country flags.
+- [ai-resources/i18n-translation-dictionaries-and-localization.md](ai-resources/i18n-translation-dictionaries-and-localization.md): Translation and localization.
+- [ai-resources/browser-and-ssr-seo-metadata.md](ai-resources/browser-and-ssr-seo-metadata.md): SEO metadata management.
+- [ai-resources/dom-element-updates-and-ssr-hydration.md](ai-resources/dom-element-updates-and-ssr-hydration.md): DOM operations and SSR hydration helpers.
+- [ai-resources/string-templates-parsing-and-query-serialization.md](ai-resources/string-templates-parsing-and-query-serialization.md): Template processing, parsing, and serialization.
+- [ai-resources/design-config-json-and-generation-settings.md](ai-resources/design-config-json-and-generation-settings.md): Configuration schema for design systems, TypeScript declaration scanning, and AI generation.
+- [ai-resources/generate-changelog-from-git-history.md](ai-resources/generate-changelog-from-git-history.md): Changelog and release note generation from Git history.
+- [ai-resources/git-quality-checks-review-commit-and-push.md](ai-resources/git-quality-checks-review-commit-and-push.md): Automated checks, code review, commit, and push workflow.
+- [ai-resources/generate-jsdoc-in-project-language.md](ai-resources/generate-jsdoc-in-project-language.md): JSDoc generation and documentation language conventions.
+- [ai-resources/update-js-ts-package-metadata-and-release-records.md](ai-resources/update-js-ts-package-metadata-and-release-records.md): Package versions, metadata, dependencies, declarations, changelogs, and AI documentation updates.
+- [ai-resources/publish-existing-js-ts-packages-to-npm.md](ai-resources/publish-existing-js-ts-packages-to-npm.md): Audit, dependency ordering, preparation, and npm publication of new versions of existing packages.
+- [ai-resources/update-js-ts-project-dependencies.md](ai-resources/update-js-ts-project-dependencies.md): Compatible dependency updates, installation, workspace synchronization, and verification with TypeScript version preservation.
 - [README.md](README.md): Full package documentation and code examples.
 - [CHANGELOG.md](CHANGELOG.md): Release history and changelog following Keep a Changelog.
 - [package.json](package.json): Package metadata, dependencies, and export maps.

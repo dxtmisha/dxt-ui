@@ -1,6 +1,0 @@
-{
-  "path": "ai-resources/mixins-media.md",
-  "md5": "89e73033fa59b668152a03265fd54b15",
-  "name": "Media & Container Query Mixins (`@dxtmisha/styles`)",
-  "description": "Write responsive viewport @media breakpoints, @container queries, reduced-motion overrides, and Windows High Contrast rules via media, mediaMinWidth, mediaMaxWidth, mediaMinMaxWidth, containerMinWidth, containerMaxWidth, containerMinMaxWidth, mediaPrefersReducedMotion, and mediaForcedColors (instead of raw @media or @container queries with hardcoded pixel breakpoints). Use whenever building responsive layouts, adaptive components, reduced-motion fallbacks, or forced-colors styles in CSS/SCSS."
-}

@@ -1,6 +1,0 @@
-{
-  "path": "ai-resources/api-reference.md",
-  "md5": "56c735bffa6a1209c37911f51f7c197e",
-  "name": "API Management and Reactive Singletons",
-  "description": "Standards and patterns for scope-isolated singletons, SSR safety, and reactive REST API management."
-}

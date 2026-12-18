@@ -14,7 +14,7 @@ Whenever you **add**, **modify**, **rename**, or **delete** an entity (class, me
 ## Execution Protocol
 
 ### 1. Inline Bilingual JSDoc / TSDoc
-Follow [`ai-prompts/jdoc.md`](./jdoc.md) strictly:
+Follow [`packages/functional-basic/ai-resources/generate-jsdoc-in-project-language.md`](../packages/functional-basic/ai-resources/generate-jsdoc-in-project-language.md) strictly:
 - **Added entities/members**: Document every exported class, function, composable, method, interface, type, enum, and property using the mandatory bilingual standard (English on top, Russian on bottom; `@param` and `@returns` separated by ` / `; compact `/** EN / RU */` for types/properties).
 - **Modified entities/members**: Update JSDoc descriptions, `@param`, and `@returns` whenever parameters, optionality (`?`), default values, return types, or behavior change.
 - **Removed entities/members**: Ensure no stale JSDoc references remain.

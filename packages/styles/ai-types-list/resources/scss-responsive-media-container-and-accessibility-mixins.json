@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/scss-responsive-media-container-and-accessibility-mixins.md",
+  "md5": "4e3f6048f0d9e567437dd83218072b61",
+  "name": "Media & Container Query Mixins (`@dxtmisha/styles`)",
+  "description": "Write responsive viewport @media breakpoints, @container queries, reduced-motion overrides, and Windows High Contrast rules via media, mediaMinWidth, mediaMaxWidth, mediaMinMaxWidth, containerMinWidth, containerMaxWidth, containerMinMaxWidth, mediaPrefersReducedMotion, and mediaForcedColors (instead of raw @media or @container queries with hardcoded pixel breakpoints). Use whenever building responsive layouts, adaptive components, reduced-motion fallbacks, or forced-colors styles in CSS/SCSS."
+}

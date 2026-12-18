@@ -1,6 +1,0 @@
-{
-  "path": "ai-resources/constructor.md",
-  "md5": "313e63db13581e912d6fc793e894c9c6",
-  "name": "Constructor Architecture Guide",
-  "description": "Architectural conventions, lifecycle rules, and standards for building component constructors and logic orchestrators in dxt-ui"
-}

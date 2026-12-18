@@ -509,7 +509,7 @@ See [`Button.ts`](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructo
 4. **No Abbreviations**:
    - Strictly prohibit `el`, `val`, `temp`, `dx`, `idx`, etc. Use full descriptive identifiers (`element`, `value`, `deltaX`, `index`).
 5. **Bilingual JSDoc Documentation**:
-   - All classes, methods, constructors, and types must include complete bilingual JSDoc comments (`English / Russian`) matching [`jdoc.md`](./jdoc.md).
+   - All classes, methods, constructors, and types must include complete bilingual JSDoc comments (`English / Russian`) matching [`generate-jsdoc-in-project-language.md`](../packages/functional-basic/ai-resources/generate-jsdoc-in-project-language.md).
 6. **Strict Types & Zero `any`**:
    - Use generics and exact interfaces. Avoid `any`.
    - When writing unit tests with `reactive<PropsInclude>`, avoid passing reactive objects with recursive constructor types into test constructors to prevent `TS2589` infinite type instantiation.

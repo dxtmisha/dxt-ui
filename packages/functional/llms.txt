@@ -21,10 +21,21 @@ Extends `@dxtmisha/functional-basic` with Composition API primitives, reactive A
 ## Optional & AI Resources
 
 - [ai-types.md](ai-types.md): Public TypeScript declarations and signatures.
-- [ai-resources/api-reference.md](ai-resources/api-reference.md): API management and singleton factory guidelines.
-- [ai-resources/storage-state.md](ai-resources/storage-state.md): Reactive storage and cross-tab state management patterns.
-- [ai-resources/localization-seo.md](ai-resources/localization-seo.md): Internationalization and SEO meta handling.
-- [ai-resources/reactivity-lists.md](ai-resources/reactivity-lists.md): Asynchronous reactivity helpers, list state models, search filtering, and DOM observer utilities.
+- [ai-resources/js-ts-architecture-security-and-quality-code-review.md](ai-resources/js-ts-architecture-security-and-quality-code-review.md): Architectural & Quality Code Review.
+- [ai-resources/vue-async-computed-values-and-effect-scopes.md](ai-resources/vue-async-computed-values-and-effect-scopes.md): Async Computed Helpers & Effect Scope (`computedAsync`, `computedEternity`, `computedByLanguage`, `EffectScopeGlobal`, `useScope`).
+- [ai-resources/vue-composable-singletons-and-ssr-scope-management.md](ai-resources/vue-composable-singletons-and-ssr-scope-management.md): Managed Singletons & Scope Strategies (`executeUse*`).
+- [ai-resources/vue-dynamic-component-registry-and-design-overrides.md](ai-resources/vue-dynamic-component-registry-and-design-overrides.md): Dynamic Component & Design Registry (`ComponentStorage`, `ComponentStorageInstance`).
+- [ai-resources/vue-lazy-viewport-visibility-tracking.md](ai-resources/vue-lazy-viewport-visibility-tracking.md): Lazy Viewport Tracking (`useLazyItemByMarginRef`, `useLazyRef`).
+- [ai-resources/vue-reactive-api-requests-and-crud-composables.md](ai-resources/vue-reactive-api-requests-and-crud-composables.md): Reactive API Composables (`useApi*`).
+- [ai-resources/vue-reactive-browser-storage-and-url-state.md](ai-resources/vue-reactive-browser-storage-and-url-state.md): Reactive Storage & URL State (`useStorageRef`, `useSessionRef`, `useHashRef`, `useQueryRef`).
+- [ai-resources/vue-reactive-cookies-and-ssr-synchronization.md](ai-resources/vue-reactive-cookies-and-ssr-synchronization.md): Reactive Cookies (`useCookieRef`).
+- [ai-resources/vue-reactive-cross-tab-state-synchronization.md](ai-resources/vue-reactive-cross-tab-state-synchronization.md): Reactive Cross-Tab State (`useBroadcastValueRef`).
+- [ai-resources/vue-reactive-dates-formatting-and-calendar-math.md](ai-resources/vue-reactive-dates-formatting-and-calendar-math.md): Reactive Dates & Calendar Math (`DatetimeRef`).
+- [ai-resources/vue-reactive-i18n-translations.md](ai-resources/vue-reactive-i18n-translations.md): Reactive Translations (`useTranslateRef`, `t`).
+- [ai-resources/vue-reactive-list-search-and-batch-formatting.md](ai-resources/vue-reactive-list-search-and-batch-formatting.md): Reactive Search & Batch Formatting (`useSearchRef`, `useSearchValueRef`, `useFormattersRef`).
+- [ai-resources/vue-reactive-list-selection-and-keyboard-navigation.md](ai-resources/vue-reactive-list-selection-and-keyboard-navigation.md): Reactive List Model (`ListDataRef`).
+- [ai-resources/vue-reactive-locale-formatting-units-and-flags.md](ai-resources/vue-reactive-locale-formatting-units-and-flags.md): Reactive Geo, Formatting, Units & Flags (`GeoRef`, `GeoIntlRef`, `GeoUnitRef`, `GeoFlagRef`).
+- [ai-resources/vue-reactive-seo-metadata-and-ssr.md](ai-resources/vue-reactive-seo-metadata-and-ssr.md): Reactive SEO Metadata (`useMeta`).
 - [README.md](README.md): Full documentation, architectural principles, and difference from `functional-basic`.
 - [CHANGELOG.md](CHANGELOG.md): Project changelog and release history.
 - [package.json](package.json): Package metadata, dependencies, and export maps.
