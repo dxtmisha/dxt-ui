@@ -1,27 +1,23 @@
-// md5:9a2a20284428fe725888b1acdf9745db true
+// md5:bdd8c787ba8a4ba8818f338cc44db168 true
 import type { VNode } from 'vue';
-import type { ConstrClass } from '@dxtmisha/functional';
-
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type ScrollStickyComponents = {};
-
 export type ScrollStickyEmits = {};
-
-export interface ScrollStickyExpose {}
-
+export interface ScrollStickyExpose extends ConstrExpose<HTMLDivElement, object> {}
+/** Available slots for ScrollSticky @keywords scrollSticky, slots */
 export interface ScrollStickySlots {
-  /** Default content slot with resize callback. @keywords default, slot, content */
-  default?(props: {
-    /** Recalculates scroll width. @keywords resize, recalculate, scroll */
-    onResize(): void;
-  }): VNode[];
-  /** Context element replacement slot. @keywords context, slot, replacement */
-  context?(props: ScrollStickyBindItem): VNode[];
-  /** Scroll element replacement slot. @keywords scroll, slot, replacement */
-  scroll?(props: ScrollStickyBindItem): VNode[];
+    /** Default ScrollSticky content slot @keywords slot, default */
+    default?(props: {
+        /** Recalculates scroll width @keywords resize, scrollWidth */
+        onResize(): void;
+    }): VNode[];
+    /** Slot for context element replacement @keywords slot, context */
+    context?(props: ScrollStickyBindItem): VNode[];
+    /** Slot for scroll element replacement @keywords slot, scroll */
+    scroll?(props: ScrollStickyBindItem): VNode[];
 }
-
 export type ScrollStickyClasses = {
-  main: ConstrClass;
-  context: string;
-  scroll: string;
+    main: ConstrClass;
+    context: string;
+    scroll: string;
 };

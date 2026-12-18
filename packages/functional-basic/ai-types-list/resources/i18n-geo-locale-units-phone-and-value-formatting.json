@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/i18n-geo-locale-units-phone-and-value-formatting.md",
+  "md5": "c22a18acac719818233f0d351b1bb365",
+  "name": "Working with Geo, Formatting, Units, Phones & Flags (`Geo*`)",
+  "description": "Manage SSR-safe locale, country, and timezone state (Geo), format numbers, currency, percentages, file sizes (KB/MB), relative time ('2 hours ago'), dates, plurals, and person names (GeoIntl, instead of raw Intl.*), convert metric/imperial units (GeoUnit), parse or mask E.164 phone numbers (GeoPhone), and build country/language flag lists (GeoFlag) in @dxtmisha/functional-basic. Use for locale state, value formatting, units, phones, or country selectors."
+}

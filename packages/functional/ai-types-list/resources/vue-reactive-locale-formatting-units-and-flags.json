@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/vue-reactive-locale-formatting-units-and-flags.md",
-  "md5": "c25e023385fda959deef4275ecaea6a0",
+  "md5": "25f368ebc3a474b44afa4bcfb34b668f",
   "name": "Reactive Geo, Formatting, Units & Flags (`GeoRef`, `GeoIntlRef`, `GeoUnitRef`, `GeoFlagRef`)",
   "description": "Manage reactive Vue locale/country/language state (GeoRef), reactive Intl formatting for numbers, currency, percentages, file sizes, relative time, dates, and plurals (useGeoIntlRef, GeoIntlRef), reactive metric/imperial unit conversion (useGeoUnitRef, GeoUnitRef), and reactive country/language flag lists (GeoFlagRef) in @dxtmisha/functional (instead of raw Intl.* in Vue). Use ONLY when reactive ComputedRef updates on locale/input changes are required; never call inside existing computed() or watch() scopes."
 }

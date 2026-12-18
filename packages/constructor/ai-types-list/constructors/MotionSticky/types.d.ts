@@ -1,21 +1,16 @@
-// md5:05c8ef8f14025a8493f2f399d190548e true
-import type { ConstrClass } from '@dxtmisha/functional';
-
+// md5:7118e10afd9a6caf1943a10f464af5c9 true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type MotionStickyComponents = {};
-
-/** Available events emitted by the MotionSticky component. @keywords motion sticky events emits */
 export type MotionStickyEmits = {
+    /** Event triggered when sticky status changes */
     sticky: [status: boolean];
 };
-
-export interface MotionStickyExpose {}
-
-/** Available slot definitions for the MotionSticky component. @keywords motion sticky slots */
+export interface MotionStickyExpose extends ConstrExpose<HTMLDivElement, object> {}
 export interface MotionStickySlots {
+    /** Slot for default content */
     default?(props: any): any;
 }
-
-/** Subclass CSS class mappings for the MotionSticky component. @keywords motion sticky classes */
 export type MotionStickyClasses = {
+    /** Main component class */
     main: ConstrClass;
 };

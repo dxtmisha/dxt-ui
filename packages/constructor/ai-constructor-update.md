@@ -1,6 +1,6 @@
 # Constructor Update Completion Registry
 
-An entry tracks a component's progress and completion through the cycle in [constructor-update.md](../../ai-prompts/constructor-update.md). Each stage column records the UTC completion timestamp (`YYYY-MM-DDTHH:mm:ssZ`) when that stage finishes, updated progressively after each stage (or `Skipped (<YYYY-MM-DDTHH:mm:ssZ>)` for `Visual testing` when existing cases apply), with `-` for stages not yet completed.
+An entry tracks a component's progress and completion through the cycle in [constructor-component-development-cycle.md](../../ai-prompts/constructor-component-development-cycle.md). Each stage column records the UTC completion timestamp (`YYYY-MM-DDTHH:mm:ssZ`) when that stage finishes, updated progressively after each stage (or `Skipped (<YYYY-MM-DDTHH:mm:ssZ>)` for `Visual testing` when existing cases apply), with `-` for stages not yet completed.
 
 A component is considered **completed** only when `Date (ISO 8601, UTC)` and **all** stage columns are filled. Before starting work, check this registry and entry freshness: skip a completed component only when it and its dependencies are confirmed unchanged since `Date (ISO 8601, UTC)`. If any changes occurred since `Date (ISO 8601, UTC)`, re-run the entire cycle from scratch. Incomplete entries (where `Date (ISO 8601, UTC)` or any stage column is `-` or missing) are never skipped as completed.
 

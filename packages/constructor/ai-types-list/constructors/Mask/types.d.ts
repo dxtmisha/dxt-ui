@@ -1,47 +1,45 @@
-// md5:3b8b0d717dc6d6ffe021a68f9a748e82 true
-import type { ConstrClass } from '@dxtmisha/functional';
+// md5:3b09582faf264d53e736c37c2839c081 true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type MaskComponents = {};
-/** Available mask component events @keywords mask, events, emits */
+/** Available mask component events. @keywords mask, emits, events */
 export type MaskEmits = {
-    /** Event triggered on focus */
+    /** Triggered on focus. */
     focus: [event: FocusEvent];
-    /** Event triggered on blur */
+    /** Triggered on blur. */
     blur: [event: FocusEvent];
-    /** Event triggered on key down */
+    /** Triggered on key down. */
     keydown: [event: KeyboardEvent];
-    /** Event triggered on key up */
+    /** Triggered on key up. */
     keyup: [event: KeyboardEvent];
-    /** Event triggered before input */
+    /** Triggered before input. */
     beforeinput: [event: InputEvent];
-    /** Event triggered on input */
+    /** Triggered on input with validation item. */
     input: [event: InputEvent, value: FieldValidationItem];
-    /** Event triggered on simplified input */
+    /** Triggered on simplified input. */
     inputLite: [value: FieldValidationItem];
-    /** Event triggered on change */
+    /** Triggered on change with validation item. */
     change: [event: InputEvent, value: FieldValidationItem];
-    /** Event triggered on simplified change */
+    /** Triggered on simplified change. */
     changeLite: [value: FieldValidationItem];
-    /** Event triggered on paste */
+    /** Triggered on paste. */
     paste: [event: ClipboardEvent];
-    /** Event triggered on reset */
+    /** Triggered on reset. */
     reset: [event: Event];
 };
-/** Exposed mask component methods @keywords mask, expose, api */
-export interface MaskExpose {
-    /** Returns raw unformatted value @keywords mask, value, raw */
+/** Exposed mask component methods and properties. @keywords mask, expose, api */
+export interface MaskExpose extends ConstrExpose<HTMLInputElement, object> {
+    /** Returns the raw unformatted value. @keywords mask, value, raw, basic */
     getValueBasic(): string;
-    /** Returns current formatted value @keywords mask, value, formatted */
+    /** Returns the current formatted value. @keywords mask, value, formatted */
     getValue(): string;
-    /** Sets new value @keywords mask, value, set */
+    /** Sets a new value. @keywords mask, setValue, update */
     setValue(value: string): boolean;
-    /** Clears current value @keywords mask, clear, reset */
+    /** Clears the current value. @keywords mask, clear, reset */
     clear(): boolean;
 }
 export interface MaskSlots {
 }
-/** Mask component CSS class names @keywords mask, classes, styles */
 export type MaskClasses = {
-    /** Root element class */
     main: ConstrClass;
     input: string;
     character: string;

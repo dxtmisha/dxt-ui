@@ -1,1 +1,3 @@
-// md5:d41d8cd98f00b204e9800998ecf8427e true
+// md5:5e3926d5d0bbb9f90571376162907e0e true
+/** Manages data stored in URL query parameters. @keywords url, query, parameters, searchParams */
+export declare class QueryInstance extends UrlInstanceAbstract {}

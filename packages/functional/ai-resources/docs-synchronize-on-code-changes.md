@@ -1,6 +1,6 @@
 ---
 name: docs-synchronize-on-code-changes
-description: Mandatory workflow to keep JSDoc and any existing documentation (MDX, Storybook, wiki, README) synchronized whenever a class, function, composable, type, or component is added, modified, renamed, or deleted. Use when changing code entities.
+description: Mandatory workflow to keep JSDoc and any existing documentation (MDX, Storybook, wiki, README) synchronized whenever a class, function, composable, type, or component is added, modified, renamed, or deleted. Use when changing code entities. Applies after any change to a code entity, together with the task that made the change.
 ---
 
 # Task: Synchronizing Documentation on Code Changes

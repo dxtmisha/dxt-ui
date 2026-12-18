@@ -1,40 +1,42 @@
-// md5:d56a8f438b84e5fc439babc36ae33238 true
+// md5:b4f1f531958964ac28825df3670bdc17 true
 import type { Ref } from 'vue';
 import type { ConstrBind, NumberOrStringOrBoolean } from '@dxtmisha/functional';
-/** Basic menu control state and navigation methods @keywords menu, control, navigation */
+/** Basic menu control with loading state and item navigation @keywords menu, control, navigation */
 export type MenuControlBasic = ListSlotsInclude & {
     /** Current loading state */
     loading: Ref<boolean>;
-    /** Switch to the previous menu item @keywords menu, previous, prev */
+    /** Switches to the previous item @keywords menu, previous, navigation */
     previous(): NumberOrStringOrBoolean | undefined;
-    /** Switch to the next menu item @keywords menu, next */
+    /** Switches to the next item @keywords menu, next, navigation */
     next(): NumberOrStringOrBoolean | undefined;
 };
 export type MenuControlItem = MenuControlBasic & WindowControlItem;
 export type MenuComponentInclude = {
     menu?: object;
 };
-/** Menu expose functionality contract @keywords menu, expose, element */
+/** Methods exposed by all menu variants @keywords menu, expose, items */
+export declare const MENU_EXPOSE_ITEMS: readonly ComponentIncludeExposeItem[];
+/** Menu expose interface with menu element reference @keywords menu, expose, ref */
 export interface MenuExposeInclude extends MenuExpose {
-    /** Get reference to the menu element @keywords menu, element, ref */
+    /** Reference to the menu element @keywords menu, element, ref */
     getMenuElement(): Ref<ConstrBind<MenuExpose> | undefined>;
 }
 export type MenuSlotInclude = {
-    /** Render window title slot @keywords slot, title */
+    /** Title slot for window header @keywords menu, slot, title */
     title?(props: MenuControlItem): any;
-    /** Render window footer slot @keywords slot, footer */
+    /** Footer slot for window bottom @keywords menu, slot, footer */
     footer?(props: MenuControlItem): any;
-    /** Render top context slot @keywords slot, context, top */
+    /** Context slot for top area @keywords menu, slot, context */
     contextTop?(props: MenuControlItem): any;
-    /** Render bottom context slot @keywords slot, context, bottom */
+    /** Context slot for bottom area @keywords menu, slot, context */
     contextBottom?(props: MenuControlItem): any;
 };
-/** Menu integration properties @keywords menu, props, options */
+/** Props for including a menu component @keywords menu, props, include */
 export type MenuPropsInclude<Menu extends MenuPropsBasic = MenuPropsBasic> = {
     /** Whether the menu is disabled */
     disabled?: boolean;
-    /** Disable returning focus to the control element on close */
+    /** Disables returning focus to the control element on close */
     disableFocusReturn?: boolean;
-    /** Additional attributes for the Menu component */
+    /** Additional attributes for the menu component */
     menuAttrs?: ConstrBind<Menu>;
 };

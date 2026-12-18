@@ -1,89 +1,89 @@
-// md5:ef61584720c6439b3e6bbd6d86f9d969 true
-/** Reactive list model for normalization, nested groups, selection, focus, and search matching. @keywords reactive, list, normalization, selection, focus, search */
+// md5:24c7afeef3ec649c735e20e2d0e8dbaa true
+/** Reactive list model for normalization, nested groups, selection, focus, and search matching without UI rendering or input mutation. @keywords list model, normalization, groups, selection, focus, search */
 export declare class ListDataRef {
-    /** Initializes ListDataRef with configuration and reactive refs. @keywords constructor, init, list_config */
+    /** Initializes the list model with reactive data, selection limits, focus, search, and field-key options (defaults: highlightLengthStart=2, keyValue='value', keyLabel='label', min=0, max=9_999_999). @keywords constructor, init, list config */
     constructor(list: RefOrNormal<ListListInput | undefined>, focus?: RefType<ListSelectedItem | undefined> | undefined, highlight?: RefType<string | undefined> | undefined, highlightLengthStart?: RefType<number | undefined> | undefined, filterMode?: RefType<boolean | undefined> | undefined, selected?: RefType<ListSelectedList | undefined> | undefined, keyValue?: RefType<string | undefined> | undefined, keyLabel?: RefType<string | undefined> | undefined, lite?: RefType<number | undefined> | undefined, min?: RefOrNormal<number | string | undefined>, max?: RefOrNormal<number | string | undefined>, parent?: string | undefined);
-    /** Normalized entries at the current list level. @keywords data, normalized, current_level */
+    /** Normalized entries at the current level. @keywords data, normalized list */
     readonly data: import("vue").ComputedRef<ListList>;
-    /** Reduced entries when exceeding the lite threshold; otherwise full normalized data. @keywords lite, threshold, performance */
+    /** Simplified entries when lite threshold is exceeded, otherwise full normalized data. @keywords lite, simplified list */
     readonly liteData: import("vue").ComputedRef<ListList>;
-    /** Current-level entries enriched with focus, highlight, filterMode, selection, and disabled state. @keywords full_data, enriched, state */
+    /** Current-level entries enriched with focus, highlight, filterMode, selected, and explicit-priority disabled flags. @keywords full data, enriched items */
     readonly fullData: import("vue").ComputedRef<ListDataFull>;
-    /** Flattened item, group, and menu entries retaining group headers. @keywords map, flattened, groups */
+    /** Flattened item, group, and menu entries retaining group headers. @keywords map, flattened list */
     readonly map: import("vue").ComputedRef<ListList>;
-    /** Leaf item entries extracted from the flattened map. @keywords leaves, leaf_items, map */
+    /** Leaf item entries from the flattened map. @keywords leaf items, mapItems */
     readonly mapItems: import("vue").ComputedRef<ListList>;
-    /** Item, group, and menu entries from the flattened map. @keywords items, map, entries */
+    /** Item, group, and menu entries from the flattened map. @keywords items, groups, menu */
     readonly items: import("vue").ComputedRef<ListList>;
-    /** Index of the first matching map entry, or -1 if none match or query is below threshold. @keywords highlight, search_match, first_item */
+    /** First matching map index checking label, index, or search, or -1 if unmatched or below length threshold. @keywords highlight, search match, index */
     readonly highlightFirstItem: import("vue").ComputedRef<number>;
-    /** Checks whether at least one leaf entry matches the current selection. @keywords is_selected, selection_state */
+    /** Whether at least one leaf matches the selected input. @keywords selected, selection state */
     readonly isSelected: import("vue").ComputedRef<boolean>;
-    /** Checks if current group selections meet or exceed the minimum threshold. @keywords min_selection, selection_limit */
+    /** True when current-group selections reach a positive minimum. @keywords min selection, validation */
     readonly isSelectedMin: import("vue").ComputedRef<boolean>;
-    /** Checks if current group selections have reached the maximum threshold. @keywords max_selection, selection_limit */
+    /** True when current-group selections reach a positive maximum (falsy max uses default limit). @keywords max selection, validation */
     readonly isSelectedMax: import("vue").ComputedRef<boolean>;
-    /** Selected leaf entries across the entire flattened map. @keywords selected_list, flattened, leaves */
+    /** Selected leaves across the flattened map. @keywords selected items, leaves */
     readonly selectedList: import("vue").ComputedRef<ListList>;
-    /** Selected entries present at the current level. @keywords selected, group, current_level */
+    /** Selected entries at the current level. @keywords group selection, selected */
     readonly selectedListInGroup: import("vue").ComputedRef<ListList>;
-    /** Labels of selected leaf entries. @keywords selected_names, labels */
+    /** Labels of selected leaves. @keywords selected labels, names */
     readonly selectedNames: import("vue").ComputedRef<ListNames>;
-    /** Values of selected leaf entries, preserving falsy and zero values. @keywords selected_values, values */
+    /** Values of selected leaves, preserving zero and false. @keywords selected values */
     readonly selectedValues: import("vue").ComputedRef<any[]>;
-    /** Checks whether current-level item count exceeds the nonzero lite threshold. @keywords is_lite, threshold */
+    /** Checks whether current-level length exceeds a nonzero lite threshold. @keywords lite, threshold */
     isLite(): boolean;
-    /** Checks whether the focused index exists in the flattened map. @keywords is_focus, focus_state */
+    /** Checks whether the focused index exists in the flattened map. @keywords focus, check */
     isFocus(): boolean;
-    /** Checks whether the search query matched any entry in the map. @keywords is_highlight, search_match */
+    /** Reports whether search matched any entry in the map. @keywords highlight, search match */
     isHighlight(): boolean;
-    /** Checks whether the query is below minimum length or has at least one match. @keywords is_highlight_active, search_status */
+    /** True when query is below minimum length or at least one match exists. @keywords highlight active, search */
     isHighlightActive(): boolean;
-    /** Returns the item count at the current level. @keywords get_length, count, current_level */
+    /** Returns the current-level entry count. @keywords length, count */
     getLength(): number;
-    /** Returns the total entry count in the flattened map, including groups and menus. @keywords length_map, flattened_count */
+    /** Returns the flattened map count including group and menu entries. @keywords map length, count */
     getLengthByMap(): number;
-    /** Returns the count of item, group, and menu entries from the flattened map. @keywords length_items, items_count */
+    /** Returns the item, group, and menu count from the flattened map. @keywords items length, count */
     getLengthByItems(): number;
-    /** Returns the current focus value. @keywords get_focus, focus_value */
+    /** Returns the supplied focus value. @keywords focus, getFocus */
     getFocus(): ListSelectedItem | undefined;
-    /** Finds the focused entry at the current level only. @keywords get_focus_item, current_level */
+    /** Finds the focused entry at the current level only. @keywords focus item, current level */
     getFocusItem(): ListDataItem | undefined;
-    /** Returns the active search text. @keywords get_highlight, search_query */
+    /** Returns the search query text. @keywords highlight, search text */
     getHighlight(): string | undefined;
-    /** Returns the minimum search length threshold (default 2). @keywords highlight_threshold, min_length */
+    /** Returns the minimum search-length threshold, defaulting to 2. @keywords highlight length, threshold */
     getHighlightLengthStart(): number;
-    /** Returns the raw selection value or list provided to the model. @keywords get_selected, selection_ref */
+    /** Returns the supplied selection identifier or array. @keywords selected, getSelected */
     getSelected(): ListSelectedList | undefined;
-    /** Navigates by a signed step relative to the first selected leaf index. @keywords get_selected_by_step, step_navigation */
+    /** Steps from the first selected leaf (or returns first leaf if none; undefined if empty). @keywords selection navigation, step */
     getSelectedByStep(step: number): ListSelectedItem | undefined;
-    /** Returns the next leaf index relative to selection, with boundary wrapping. @keywords get_selected_next, next */
+    /** Returns the next selected-relative leaf index with boundary wrapping. @keywords next selection, wrap */
     getSelectedNext(): ListSelectedItem | undefined;
-    /** Returns the previous leaf index relative to selection, with boundary wrapping. @keywords get_selected_prev, prev */
+    /** Returns the previous selected-relative leaf index with boundary wrapping. @keywords previous selection, wrap */
     getSelectedPrev(): ListSelectedItem | undefined;
-    /** Navigates across leaf entries by a signed step with boundary wrapping. @keywords get_item_by_step, leaf_navigation */
+    /** Steps in leaf-only map; out-of-range positive returns first, negative returns last, zero keeps known item. @keywords item navigation, step */
     getItemByStep(item: ListDataItem, step: number): ListDataItem | undefined;
-    /** Returns the next leaf entry after the specified item, wrapping to the first. @keywords get_item_next, next_leaf */
+    /** Returns the next leaf after an item, wrapping to the first. @keywords next item, wrap */
     getItemNext(item: ListDataItem): ListDataItem | undefined;
-    /** Returns the previous leaf entry before the specified item, wrapping to the last. @keywords get_item_prev, prev_leaf */
+    /** Returns the previous leaf before an item, wrapping to the last. @keywords previous item, wrap */
     getItemPrev(item: ListDataItem): ListDataItem | undefined;
-    /** Resolves an index in the map and navigates leaf entries by a signed step. @keywords get_index_by_step, step_lookup */
+    /** Looks up an index in the map and steps through leaves; returns undefined if unknown. @keywords index navigation, step */
     getIndexByStep(index: string, step: number): ListDataItem | undefined;
-    /** Resolves an index and returns the subsequent leaf entry. @keywords get_index_next, next_by_index */
+    /** Resolves an index and returns its next leaf. @keywords next index, leaf */
     getIndexNext(index: string): ListDataItem | undefined;
-    /** Resolves an index and returns the preceding leaf entry. @keywords get_index_prev, prev_by_index */
+    /** Resolves an index and returns its previous leaf. @keywords previous index, leaf */
     getIndexPrev(index: string): ListDataItem | undefined;
-    /** Finds an entry in the flattened map by its index, returning key position and item. @keywords get_item_by_index, map_lookup */
+    /** Looks up an entry by index in the flattened map and returns its map key and item. @keywords find item, index, map */
     getItemByIndex(index?: string): {
         key: number;
         item: ListDataItem;
     } | undefined;
-    /** Returns the entry at the specified flattened-map position. @keywords get_item_by_key, position_lookup */
+    /** Returns the entry at a flattened-map position, or undefined. @keywords get item, map key */
     getItemByKey(key: number): ListDataItem | undefined;
-    /** Returns the first entry matching the specified parent index. @keywords get_first_item_by_parent, parent_lookup */
+    /** Returns the first item, group, or menu entry matching the parent index. @keywords first item, parent */
     getFirstItemByParent(parent: string | undefined): ListDataItem | undefined;
-    /** Returns the last entry matching the specified parent index. @keywords get_last_item_by_parent, parent_lookup */
+    /** Returns the last item, group, or menu entry matching the parent index. @keywords last item, parent */
     getLastItemByParent(parent: string | undefined): ListDataItem | undefined;
-    /** Returns a cached child ListDataRef model for a group item. @keywords get_sub_list, child_model, nested_list */
+    /** Returns a cached child ListDataRef sharing state refs and limits, recreated if group source identity changes. @keywords sublist, nested group, child model */
     getSubList(item: ListDataItem): ListDataRef;
 }

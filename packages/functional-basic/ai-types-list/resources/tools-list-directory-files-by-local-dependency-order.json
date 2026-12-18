@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/tools-list-directory-files-by-local-dependency-order.md",
+  "md5": "3bf85e4835cc94f962902312500a8719",
+  "name": "Task: Create a Minimal Dependency-Ordered File List",
+  "description": "Build a minimal temporary Markdown file that lists all files of a target directory ordered from zero local dependencies to the maximum, with clickable links. Use when asked to show the file dependency order, reading order, or build order of a directory, module, or component."
+}

@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/a11y-web-ui-accessibility-wcag-and-aria.md",
+  "md5": "020fb0b89a6605e8ee590ec565547d20",
+  "name": "Web & UI Component Accessibility Guide (WCAG 2.2 AA, EU EAA, US ADA)",
+  "description": "Mandatory web accessibility (A11y) rules for EU (European Accessibility Act / EN 301 549), US (ADA Title II/III, Section 508), WCAG 2.2 Level AA, WAI-ARIA attributes, keyboard navigation, focus management, color contrast, touch targets, forms, and media across ANY UI component, layout, or web application. Use when creating, modifying, or reviewing any UI components, interactive controls, forms, overlays, navigation, or accessibility compliance."
+}

@@ -1,6 +1,6 @@
 ---
 name: generate-component-wiki-descriptions-and-test-stories
-description: Guidelines for generating and updating bilingual component descriptions, MDX documentation, Storybook stories, and automated test stories in packages/wiki (wikiDescriptions[Component].ts, wikiMdx[Component].ts, events, slots, and Storybook integration). Use when asked to document, create, or update the wiki page, stories, or play tests of a constructor component.
+description: Guidelines for generating and updating bilingual component descriptions, MDX documentation, Storybook stories, and automated test stories in packages/wiki (wikiDescriptions[Component].ts, wikiMdx[Component].ts, events, slots, and Storybook integration). Use when asked to document, create, or update the wiki page, stories, or play tests of a constructor component in packages/wiki. For the `wiki/` folder inside a component directory use `@dxtmisha/scripts:componentWiki.md`.
 ---
 
 # Task: Component Wiki Descriptions, MDX Documentation & Test Stories (`packages/wiki`)

@@ -1,21 +1,18 @@
-// md5:915143965820ba9cda448a42030e70aa true
+// md5:54fb1fbbe5a2113e57878c13d0910911 true
 import type { VNode } from 'vue';
-import type { ConstrClass } from '@dxtmisha/functional';
-import type { SkeletonClassesList } from './basicTypes';
-
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type SkeletonComponents = {};
 export type SkeletonEmits = {};
-
-export interface SkeletonExpose {
-  /** Checks whether the skeleton loading state is currently active. @keywords skeleton, active, state, loading */
-  isActive(): boolean;
+/** Exposed properties and methods for the skeleton component @keywords skeleton, expose */
+export interface SkeletonExpose extends ConstrExpose<HTMLDivElement, object> {
+    /** Checks whether the skeleton is currently active @keywords skeleton, active, status */
+    isActive(): boolean;
 }
-
+/** Available slots for the skeleton component @keywords skeleton, slots */
 export interface SkeletonSlots {
-  /** Renders the default skeleton content. @keywords slot, default, content */
-  default?(props: SkeletonClassesList): VNode[];
+    /** Slot for default skeleton content @keywords skeleton, slot, default */
+    default?(props: SkeletonClassesList): VNode[];
 }
-
 export type SkeletonClasses = {
-  main: ConstrClass;
+    main: ConstrClass;
 };

@@ -1,25 +1,25 @@
-// md5:500b0055db1f9fe314432fbcae9bf649 true
+// md5:c14ba2ccb0095f468df59b9572ca4d2d true
 import type { ConstrBind, ListRecord, NumberOrString } from '@dxtmisha/functional';
 type SliderPropsToken = {
     selected?: boolean;
     disabled?: boolean;
     vertical?: boolean;
 };
-/** Base properties for the Slider component. @keywords slider, props, range, marks */
-export type SliderPropsBasic = ModelProps<number | string | [number | string, number | string]> & FieldStepProps & EnabledProps & SkeletonPropsInclude & {
+/** Slider component properties. @keywords slider, props, range, marks */
+export type SliderPropsBasic = ModelProps<SliderValueProp, SliderValueType> & FieldStepProps & EnabledProps & SkeletonPropsInclude & {
     /** Input field name */
     name?: string;
     /** Current value or range */
     value?: SliderValueProp;
     /** List of marks or tick values */
     marks?: ListRecord<SliderMarkItem> | number[];
-    /** Snap thumb position to the nearest mark */
+    /** Snap thumb to nearest mark */
     magnet?: boolean;
-    /** Property key for the mark label */
+    /** Property key for label text */
     keyLabel?: string;
-    /** Property key for the mark value */
+    /** Property key for mark value */
     keyValue?: string;
-    /** Whether the field is required */
+    /** Required input state */
     required?: boolean;
     /** Range selection mode with two thumbs */
     multiple?: boolean;
@@ -27,9 +27,9 @@ export type SliderPropsBasic = ModelProps<number | string | [number | string, nu
     minimumDistance?: NumberOrString;
     /** Vertical orientation */
     vertical?: boolean;
-    /** Display thumb value label */
+    /** Show value label on thumb */
     showThumbLabel?: boolean;
-    /** Additional attributes for the input element */
+    /** Additional attributes for input element */
     inputAttrs?: ConstrBind<Partial<HTMLInputElement>>;
 };
 export type SliderProps = SliderPropsBasic & SliderPropsToken;

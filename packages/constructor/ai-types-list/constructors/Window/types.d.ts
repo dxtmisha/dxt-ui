@@ -1,41 +1,37 @@
-// md5:77f799f11b5c279fdd4f260dd4ff5915 true
-import type { ConstrClass } from '@dxtmisha/functional';
-
+// md5:ad05a4399baa9894be053b58d86f20da true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type WindowComponents = ScrollbarComponentInclude & ButtonComponentInclude & ImageComponentInclude;
-
 export type WindowEmits = ScrollbarEmitsInclude & ImageEmitsInclude & ModelEmitsOpen & {
-    /** Window state change event. @keywords window, state, emit */
+    /** Window event triggered on state change @keywords window, emit, state */
     window: [options: WindowEmitOptions];
 };
-
-export interface WindowExpose {
-    /** Returns the unique identifier of the window. @keywords id, window */
+/** Window component exposed API @keywords window, expose, api */
+export interface WindowExpose extends ConstrExpose<HTMLDivElement, object> {
+    /** Unique identifier of the window @keywords id, window, get */
     getId(): string | undefined;
-    /** Returns the reactive open state of the window. @keywords open, visibility, state */
+    /** Reactive state of window visibility @keywords open, visibility, state */
     getOpen(): boolean;
-    /** Returns the control item data for window management. @keywords control, trigger */
+    /** Control item data for window management @keywords control, item, window */
     getControl(): WindowControlItem | undefined;
-    /** Sets the window open state. @keywords open, state */
+    /** Sets window open state @keywords open, set, state */
     setOpen(open: boolean): Promise<void>;
-    /** Opens the window. @keywords open, show */
+    /** Transitions window to opening state @keywords open, show, window */
     toOpen(): Promise<void>;
-    /** Closes the window. @keywords close, hide */
+    /** Transitions window to closing state @keywords close, hide, window */
     toClose(): Promise<void>;
-    /** Toggles window visibility state. @keywords toggle, visibility */
+    /** Toggles window visibility @keywords toggle, open, close */
     toggle(): Promise<void>;
 }
-
 export interface WindowSlots {
-    /** Slot for window control trigger element. @keywords slot, control */
+    /** Control slot for window management @keywords slot, control */
     control?(props: WindowControlItem): any;
-    /** Slot for window title/header. @keywords slot, title, header */
+    /** Title slot for window header @keywords slot, title, header */
     title?(props: WindowControlItem): any;
-    /** Slot for window footer. @keywords slot, footer */
+    /** Footer slot for window bottom @keywords slot, footer */
     footer?(props: WindowControlItem): any;
-    /** Default slot for main content. @keywords slot, default, content */
+    /** Default slot for main content @keywords slot, default, content */
     default?(props: WindowControlItem): any;
 }
-
 export type WindowClasses = {
     main: ConstrClass;
     body: string;

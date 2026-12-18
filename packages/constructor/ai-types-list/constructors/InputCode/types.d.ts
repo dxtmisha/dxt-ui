@@ -1,18 +1,19 @@
-// md5:6e89109e5139520d46e2e6b75beb1f88 true
-import type { ConstrClass } from '@dxtmisha/functional';
+// md5:98c6b08734d455102212b8e2c9f1a3e5 true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type InputCodeComponents = InputCodeItemComponentInclude & FieldLabelComponentInclude & FieldMessageComponentInclude;
 export type InputCodeEmits = ModelEmits & {
-    /** Event triggered on value change @keywords input, change, value */
+    /** Emitted when the input code value changes @keywords input change value */
     input: [value: string];
 };
-export interface InputCodeExpose {
-    /** Returns the current input value @keywords getValue, value, read */
+/** Exposed methods and DOM references for InputCode @keywords expose methods ref */
+export interface InputCodeExpose extends ConstrExpose<HTMLDivElement, object> {
+    /** Returns the current input code value @keywords getValue read */
     getValue(): string;
-    /** Sets a new input value @keywords set, value, update */
+    /** Sets a new input code value @keywords set update value */
     set(value: string | number): void;
-    /** Resets the input value @keywords reset, clear */
+    /** Resets the input code value @keywords reset clear */
     reset(): void;
-    /** Sets focus to the input @keywords focus, active */
+    /** Sets focus on the input code element @keywords focus */
     focus(): void;
 }
 export interface InputCodeSlots extends FieldLabelSlotsInclude {}

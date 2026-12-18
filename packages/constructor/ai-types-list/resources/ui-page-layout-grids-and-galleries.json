@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/ui-page-layout-grids-and-galleries.md",
+  "md5": "5d963d245f27770edea8e2b9da95b32c",
+  "name": "Layout Containers, Grids & Galleries",
+  "description": "Example-driven guide for page layout hierarchy (Page, Section, Block, Group, PageArea, Area, AreaInclude), structural containers and 12-column grids (Container, Grid, GridItem, Surface, Bleed, Divider), and responsive photo galleries (Collage, CollageItem, CollageBar) in Vue 3 UI libraries built on @dxtmisha/constructor. Use when structuring pages, nesting semantic sections, building 12-column grids, or rendering image collages."
+}

@@ -1,6 +1,6 @@
 ---
 name: test-browser-visual-and-functional-testing
-description: Execute specification-driven visual, functional, responsive, accessibility, and cross-browser tests for web applications and UI components, including frame-by-frame animation checks, screenshot comparisons, and reproducible test reports.
+description: Execute specification-driven visual, functional, responsive, accessibility, and cross-browser tests for web applications and UI components, including frame-by-frame animation checks, screenshot comparisons, and reproducible test reports. Use when asked to test a UI in the browser: visual, responsive, accessibility, cross-browser, screenshot, or animation checks. For unit, component, or SSR tests use `@dxtmisha/functional:test-vitest-unit-component-and-ssr-testing.md`.
 ---
 
 # Visual and functional browser testing

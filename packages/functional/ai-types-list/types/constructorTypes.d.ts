@@ -1,28 +1,22 @@
-// md5:5479a18d5bb32efd000c33be956515a8 true
+// md5:718ce5790191cb23be499937e3d4d3a0 true
 import type { Ref, PropType, ComputedRef } from 'vue';
 import type { Undefined } from '@dxtmisha/functional-basic';
-import type { RefOrNormal, RefType } from './refTypes';
-
-/** Named constructor registry type. @keywords constructor, dependency */
+/** Optional constructor map keyed by dependency name @keywords constructors, dependency */
 export type ConstrConstructors<T extends object> = Partial<Record<keyof T & string, new (...parameters: never[]) => unknown>>;
-/** Constructor parameters for a named dependency key. @keywords parameters, dependency */
 export type ConstrParameters<T extends ConstrConstructors<T>, K extends keyof T & string> = ConstructorParameters<NonNullable<T[K]>>;
-/** Instance type of a constructor for a named dependency key. @keywords instance, dependency */
 export type ConstrInstance<T extends ConstrConstructors<T>, K extends keyof T & string> = InstanceType<NonNullable<T[K]>>;
-/** Constructor function signature for a named dependency key. @keywords constructor, instantiate */
 export type ConstrConstructor<T extends ConstrConstructors<T>, K extends keyof T & string> = new (...parameters: ConstrParameters<T, K>) => ConstrInstance<T, K>;
-/** Dependency configuration item for lazy constructor instantiation. @keywords dependency, injection, lazy */
+/** Configuration for a lazy-instantiated named dependency @keywords lazy, dependency, factory */
 export type ConstrItemsItem<T extends ConstrConstructors<T>, K extends keyof T & string> = {
-    /** Constructor class or element */
     item?: T[K];
-    /** Condition for lazy instantiation */
+    /** Lazy instantiation condition */
     conditions?: () => boolean;
-    /** Condition determining whether an instance can be created */
+    /** Guard controlling whether the instance can be created */
     canCreate?: boolean | (() => boolean);
-    /** Constructor parameters factory */
+    /** Factory returning constructor arguments */
     parameters?: () => ConstrParameters<T, K>;
 };
-/** Registry mapping dependency keys to constructor item configurations. @keywords dependencies, registry */
+/** Map of constructor configurations keyed by dependency name @keywords dependencies, constructors */
 export type ConstrItems<T extends ConstrConstructors<T>> = {
     [K in keyof T & string]-?: ConstrItemsItem<T, K>;
 };
@@ -31,92 +25,72 @@ export type ConstrValue<T = any> = {
     value?: T;
 };
 export type ConstrComponent = Record<string, any>;
-/** Component modifier mapping prop definitions to reactive or normal values. @keywords component, modifier, reactive */
+/** Component prop modifications supporting reactive refs or plain values @keywords props, reactive, ref */
 export type ConstrComponentMod<P extends ConstrItem> = ConstrItem | {
     [K in keyof P]?: RefOrNormal<P[K]>;
 };
-/** Exposed component interface augmented with a root HTML element ref. @keywords expose, elementHtml, vue */
+/** Component exposed API extended with root HTML element ref @keywords expose, elementHtml */
 export type ConstrExpose<E extends Element, EXPOSE extends ConstrItem> = EXPOSE & {
-    /** Root HTML element reference */
     elementHtml?: ComputedRef<E | undefined>;
 };
-/** Converts a union type into an intersection type. @keywords union, intersection, utility */
+/** Converts a union type into an intersection type @keywords union, intersection */
 export type UnionToIntersection<U> = (U extends unknown ? (value: U) => void : never) extends (value: infer I) => void ? I : never;
 export type ConstrEmitItem<T extends ConstrItem> = T[keyof T];
-/** Component emit handlers contract derived from an event definition map. @keywords emit, events, vue */
+/** Typed Vue emit function signature intersected from an event map @keywords emit, events */
 export type ConstrEmit<T extends ConstrItem = ConstrItem> = UnionToIntersection<ConstrEmitItem<{
     [K in keyof T]: (event: K, ...args: T[K]) => void;
 }>>;
 export type ConstrClassObject = Record<string, boolean | undefined>;
-/** CSS class definition supporting string literals, nested arrays, and condition objects. @keywords class, css, styling */
-export type ConstrClass = string | (string | ConstrClass | Undefined)[] | ConstrClassObject;
+export type ConstrClassValue = string | ConstrClassObject | Undefined;
+/** CSS class definition supporting strings, objects, and up to 2 nested array levels @keywords class, css */
+export type ConstrClass = string | ConstrClassObject | (ConstrClassValue | ConstrClassValue[])[];
 export type ConstrClassList = Record<string, ConstrClass>;
-/** Component class map with a required main class property. @keywords classes, styling */
+/** Component class map with a required main class @keywords classes, main */
 export type ConstrClasses = {
-    /** Main component class */
     main: ConstrClass;
 } & ConstrClassList;
 export type ConstrStylesItem = string | number | null | Undefined;
-/** CSS style definition supporting style objects and arrays of styles. @keywords styles, css */
-export type ConstrStyles = Record<string, ConstrStylesItem> | ConstrStyles[];
-/** Component configuration options for sub-components, modifiers, emits, classes, and styles. @keywords options, configuration, vue */
+export type ConstrStylesObject = Record<string, ConstrStylesItem>;
+/** CSS style definition supporting objects and up to 2 nested array levels @keywords style, css */
+export type ConstrStyles = ConstrStylesObject | (ConstrStylesObject | ConstrStylesObject[])[];
+/** Component constructor options for subcomponents, emits, classes, and styles @keywords options, component */
 export type ConstrOptions<COMP extends ConstrComponent, EMITS extends ConstrItem, P extends ConstrItem> = {
-    /** Optional components configuration */
     components?: COMP;
-    /** Optional component modifications */
     compMod?: ConstrComponentMod<P>;
-    /** Optional emit handlers */
     emits?: ConstrEmit<EMITS>;
-    /** Optional reactive classes */
     classes?: RefType<ConstrClasses>;
-    /** Optional reactive styles */
     styles?: RefType<ConstrStyles>;
 };
-/** Component setup state containing root element, reactive classes, styles, and setup properties. @keywords setup, component, lifecycle */
+/** Component setup context containing element ref, reactive classes, and styles @keywords setup, component */
 export type ConstrSetup<E extends Element, CLASSES extends ConstrClasses, SETUP extends ConstrItem> = {
-    /** Component name */
     name: string;
-    /** Reactive element reference */
     element: Ref<E | undefined>;
-    /** Reactive classes */
     classes: RefType<CLASSES>;
-    /** Reactive styles */
     styles: RefType<ConstrStyles>;
 } & SETUP;
-/** Constructor registration settings and translation dictionary. @keywords registration, translate */
 export type ConstrRegistration = {
-    /** Optional flag for registration */
     flag?: boolean;
-    /** Optional translation map */
     translate?: Record<string, string>;
 };
-/** Dynamic component binding attributes including key, class, and style. @keywords binding, attrs, vue */
+/** Component attribute binding type with key, class, and style support @keywords bind, attrs, props */
 export type ConstrBind<T = ConstrItem> = T & Record<string, any> & {
-    /** Optional key */
     key?: string;
-    /** Optional CSS classes */
     class?: ConstrClass;
-    /** Optional styles */
     style?: ConstrStyles;
 };
-/** Vue prop definition descriptor with validator and default value. @keywords prop, options, vue */
+/** Vue prop option configuration @keywords prop, options */
 export type ConstrPropItemOptions<T = any> = {
-    /** Vue prop type */
     type?: PropType<T>;
-    /** Required flag */
     required?: boolean;
-    /** Default value */
     default?: any;
-    /** Custom validator function */
+    /** Custom prop validator @keywords validator */
     validator?(value: any, props: any): boolean;
 };
-/** Prop item configuration as an options descriptor or PropType directly. @keywords prop, prop-item, vue */
 export type ConstrPropItem<T = any> = ConstrPropItemOptions<T> | PropType<T>;
-/** Record mapping component property keys to their Vue prop configurations. @keywords props, prop-definitions, vue */
+/** Mapped Vue component prop definitions @keywords props, vue */
 export type ConstrProps<P = Record<string, any>> = {
     [K in keyof P]: ConstrPropItem<P[K]>;
 };
 export type ConstrHrefProps = {
-    /** Hyperlink reference */
     href?: string;
 };

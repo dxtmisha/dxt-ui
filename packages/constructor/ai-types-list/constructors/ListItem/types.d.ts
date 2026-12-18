@@ -1,27 +1,21 @@
-// md5:57ce6703bc025f46fcee093a98b36393 true
-import type { ConstrClass } from '@dxtmisha/functional';
-
-/** Configuration interface for connected components in list item. @keywords components, setup */
+// md5:988175b031e136224ab5274b78086da4 true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
+/** Connected child components configuration for a list item @keywords list, item, components */
 export type ListItemComponents = IconComponentInclude & BadgeComponentInclude & ProgressComponentInclude & RippleComponentInclude & {
     checkbox?: object;
     radio?: object;
 };
-
 export type ListItemEmits = EventClickEmits;
-
-export interface ListItemExpose extends EventClickExpose {}
-
-/** Available slot definitions for list item. @keywords slots, template */
+export interface ListItemExpose extends EventClickExpose, ConstrExpose<HTMLDivElement, object> {}
+/** Available slots for a list item @keywords list, item, slots */
 export interface ListItemSlots extends LabelHighlightSlots, DescriptionSlots, PrefixSlots, CaptionSlots, SuffixSlots {
-    /** Slot for the leading element. @keywords leading, slot */
+    /** Slot for the leading element @keywords leading, slot */
     leading?(props: any): any;
-    /** Slot for the trailing element. @keywords trailing, slot */
+    /** Slot for the trailing element @keywords trailing, slot */
     trailing?(props: any): any;
-    /** Slot for the list item body content. @keywords body, slot */
+    /** Slot for the list item body @keywords body, slot */
     body?(props: any): any;
 }
-
-/** CSS class names mapping for list item sub-elements. @keywords classes, styles */
 export type ListItemClasses = {
     main: ConstrClass;
     body: string;

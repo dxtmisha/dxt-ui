@@ -1,23 +1,20 @@
-// md5:22b94134a8dbd1bb4b29741477f40483 true
+// md5:1dab2a91acce0394c9617b865a6a0dc1 true
 import type { VNode } from 'vue';
-import type { ConstrClass } from '@dxtmisha/functional';
-import type { EventClickEmits, EventClickExpose } from '../../types/eventClickTypes';
-import type { ImageComponentInclude, ImageEmitsInclude } from '../Image';
-
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type IconComponents = ImageComponentInclude;
 export type IconEmits = ImageEmitsInclude & EventClickEmits;
-
-export interface IconExpose extends EventClickExpose {
-    /** Checks whether the icon is currently active. @keywords active, state, status */
+/** Exposed icon component properties and methods @keywords icon, expose */
+export interface IconExpose extends EventClickExpose, ConstrExpose<HTMLElement, object> {
+    /** Checks whether the icon is currently active @keywords icon, active, state */
     isActive(): boolean;
 }
-
+/** Available icon component slots @keywords icon, slots */
 export interface IconSlots {
-    /** Slot for custom icon content. @keywords slot, content, default */
+    /** Slot for custom icon content @keywords icon, slot, default */
     default?(props: unknown): VNode[];
 }
-
 export type IconClasses = {
+    /** Root element classes */
     main: ConstrClass;
     icon: string;
     iconActive: string;

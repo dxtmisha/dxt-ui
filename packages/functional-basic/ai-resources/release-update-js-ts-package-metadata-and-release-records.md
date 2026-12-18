@@ -1,6 +1,6 @@
 ---
 name: release-update-js-ts-package-metadata-and-release-records
-description: Audit and update package metadata, release versions, changelogs, llms.txt documentation, generated declarations, and dependency constraints in JavaScript and TypeScript projects, including standalone packages and workspaces.
+description: Audit and update package metadata, release versions, changelogs, llms.txt documentation, generated declarations, and dependency constraints in JavaScript and TypeScript projects, including standalone packages and workspaces. Use when asked to prepare a release: bump versions, update package metadata, changelogs, llms.txt, or synchronize local dependency versions. Does not publish to npm.
 ---
 
 # Update JavaScript and TypeScript package metadata

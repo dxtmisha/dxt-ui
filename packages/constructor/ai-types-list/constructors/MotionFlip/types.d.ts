@@ -1,25 +1,19 @@
-// md5:9084c5ef07913e0b42bcfde0aebb5b01 true
-import type { ConstrClass } from '@dxtmisha/functional';
-
+// md5:dc6922dc3498cd806cf8f529bb7e951f true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type MotionFlipComponents = {};
-
 export type MotionFlipEmits = {};
-
-/** Exposed methods for MotionFlip. @keywords motion, flip, expose, methods */
-export interface MotionFlipExpose {
-    /** Stops active FLIP animation and clears state. @keywords stop, cancel, flip, reset */
+/** Exposed methods for MotionFlip component @keywords motion, flip, expose */
+export interface MotionFlipExpose extends ConstrExpose<HTMLDivElement, object> {
+    /** Stops active FLIP animation and clears state @keywords stop, flip, animation */
     stop: () => void;
-    /** Triggers FLIP update animation sequence. @param callback Function performing DOM updates. @keywords update, flip, animate, transition */
+    /** Executes FLIP animation update around a DOM update callback @keywords update, flip, animation */
     update: (callback: MotionFlipCallback) => Promise<void>;
 }
-
 export interface MotionFlipSlots {
-    /** Default slot for content elements. */
+    /** Default slot for content elements @keywords slot, default, content */
     default?(props: any): any;
 }
-
 export type MotionFlipClasses = {
-    /** Main container class. */
     main: ConstrClass;
     item: string;
 };

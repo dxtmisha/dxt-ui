@@ -1,36 +1,30 @@
-// md5:75e6c80c35072ea8fe1921d056bb6dba true
-import type { ConstrClass } from '@dxtmisha/functional';
-
-/** Required subcomponent dependencies for Field. @keywords field components */
+// md5:81d28f8673c3cda5407f0e9d1a7f1bb1 true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type FieldComponents = IconComponentInclude & FieldLabelComponentInclude & FieldMessageComponentInclude & ProgressComponentInclude;
-
 export type FieldEmits = EventClickEmits;
-
-export interface FieldExpose {}
-
-/** Template slot definitions for Field. @keywords field slots */
+export interface FieldExpose extends ConstrExpose<HTMLLabelElement, object> {}
+/** Available slots for the Field component. @keywords field, slots */
 export interface FieldSlots extends CaptionSlots, PrefixSlots, SuffixSlots, FieldLabelSlotsInclude {
-  /** Renders content preceding the input area. @keywords leading slot */
-  leading?(props: FieldControl): any;
-  /** Renders content following the input area. @keywords trailing slot */
-  trailing?(props: FieldControl): any;
-  /** Main slot for custom input elements. @keywords default slot */
-  default?(props: FieldControl): any;
+    /** Slot for displaying content before the input area. @keywords slot, leading */
+    leading?(props: FieldControl): any;
+    /** Slot for displaying content after the input area. @keywords slot, trailing */
+    trailing?(props: FieldControl): any;
+    /** Default slot for the input element. @keywords slot, default */
+    default?(props: FieldControl): any;
 }
-
-/** Class mapping for Field component elements. @keywords field classes */
+/** CSS class names map for Field component elements. @keywords field, classes, styles */
 export type FieldClasses = {
-  main: ConstrClass;
-  body: string;
-  bodyInput: string;
-  bodyTitle: string;
-  bodyTitleLabel: string;
-  bodyTitleLabelText: string;
-  bodyScoreboard: string;
-  bodyScoreboardLeft: string;
-  bodyScoreboardRight: string;
-  bodyScoreboardSpace: string;
-  bodyScoreboardInput: string;
-  bodyBorder: string;
-  required: string;
+    main: ConstrClass;
+    body: string;
+    bodyInput: string;
+    bodyTitle: string;
+    bodyTitleLabel: string;
+    bodyTitleLabelText: string;
+    bodyScoreboard: string;
+    bodyScoreboardLeft: string;
+    bodyScoreboardRight: string;
+    bodyScoreboardSpace: string;
+    bodyScoreboardInput: string;
+    bodyBorder: string;
+    required: string;
 };

@@ -1,44 +1,34 @@
-// md5:96d3ee4f33c546f561524d93eb80b836 true
-import type { ConstrClass } from '@dxtmisha/functional';
-
-/** Component dependencies for InputFileItem. @keywords components, dependencies */
+// md5:635898af2c47fb4b2d8f1e08db2ea880 true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type InputFileItemComponents = ButtonComponentInclude & DialogComponentInclude & IconComponentInclude & ImageComponentInclude & ImageCropComponentInclude & ProgressComponentInclude;
-
-/** Event definitions for InputFileItem. @keywords events, emits */
 export type InputFileItemEmits = {
-    /** Emitted when cropping the file. @keywords crop */
+    /** Crop event @keywords crop, image */
     crop: [file?: FieldFileValue];
-    /** Emitted when deleting the file. @keywords delete */
+    /** Delete event @keywords delete, remove */
     delete: [file?: FieldFileValue];
-    /** Emitted when retrying the file operation. @keywords retry */
+    /** Retry event @keywords retry, upload */
     retry: [file?: FieldFileValue];
 };
-
-/** Exposed methods and state for InputFileItem. @keywords expose, api */
-export interface InputFileItemExpose {
-    /** Returns the underlying File instance. @keywords file, instance */
+export interface InputFileItemExpose extends ConstrExpose<HTMLDivElement, object> {
+    /** Returns the attached file instance @keywords file, getter */
     getFile: () => File | undefined;
-    /** Returns current file item status. @keywords status */
+    /** Returns the current file item status @keywords status, getter */
     getStatus: () => InputFileItemStatusType;
-    /** Returns crop area coordinates. @keywords crop, coordinates */
+    /** Returns the current crop area coordinates @keywords crop, coordinates, getter */
     getCrop: () => CropAreaCoordinator | undefined;
-    /** Triggers the file deletion action. @keywords delete, remove */
+    /** Triggers the file item delete action @keywords delete, remove */
     delete: () => void;
-    /** Triggers the file retry action. @keywords retry, reload */
+    /** Triggers the file item retry action @keywords retry, upload */
     retry: () => void;
 }
-
-/** Slot definitions for InputFileItem. @keywords slots */
 export interface InputFileItemSlots {
-    /** Default content slot. @keywords default, slot */
+    /** Default content slot @keywords slot, default */
     default?(props: any): any;
-    /** Thumbnail preview slot. @keywords thumbnail, preview */
+    /** File thumbnail slot @keywords slot, thumbnail, preview */
     thumbnail?(props: any): any;
-    /** Action buttons slot. @keywords actions, controls */
+    /** Item action buttons slot @keywords slot, actions */
     actions?(props: any): any;
 }
-
-/** CSS class name mapping for InputFileItem elements. @keywords classes, styles */
 export type InputFileItemClasses = {
     main: ConstrClass;
     thumbnail: string;

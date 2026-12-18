@@ -1,6 +1,6 @@
 ---
 name: d1-color-tokens-palettes-and-dark-mode
-description: Reference @dxtmisha/d1 color tokens (--d1-sys-palette-*, --d1-sys-background-*, --d1-sys-opacity-*), dark mode (.d1-dark), dynamic palettes (.d1-palette--*), and ready-made utility classes. General color & SCSS mixin rules live in @dxtmisha/styles.
+description: Reference @dxtmisha/d1 color tokens (--d1-sys-palette-*, --d1-sys-background-*, --d1-sys-opacity-*), dark mode (.d1-dark), dynamic palettes (.d1-palette--*), and ready-made utility classes. General color & SCSS mixin rules live in @dxtmisha/styles. Use when choosing or applying colors, palettes, opacity, or dark mode with D1 tokens and utility classes in components of @dxtmisha/d1.
 ---
 
 # Colors, Palettes & Utility Classes (`@dxtmisha/d1`)

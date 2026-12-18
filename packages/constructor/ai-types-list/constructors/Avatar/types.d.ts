@@ -1,11 +1,10 @@
-// md5:867f3bad7d03b9952292836da1280f9d true
-import type { ConstrClass } from '@dxtmisha/functional';
-
+// md5:d4407a48a7cda310619195aa6ad29bbb true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type AvatarComponents = ImageComponentInclude & BadgeComponentInclude;
 export type AvatarEmits = ImageEmitsInclude & EventClickEmits;
-export interface AvatarExpose extends EventClickExpose {}
+export interface AvatarExpose extends EventClickExpose, ConstrExpose<HTMLDivElement, object> {}
 export interface AvatarSlots extends LabelSlots {}
 export type AvatarClasses = {
-  main: ConstrClass;
-  label: string;
+    main: ConstrClass;
+    label: string;
 };

@@ -1,15 +1,3 @@
-Core Purpose: This library provides a template structure for creating modular, reusable, and type-safe component/utility packages within the design system.
+This package provides the Nitro and H3 server integration for the CMS, including a Vite plugin, Nitro runtime plugins, an H3 API router, authentication route handlers, CSRF protection, and database initialization utilities. It handles per-request cookie and server storage isolation for authentication flows alongside runtime configuration for base paths and PostgreSQL connections. An AI assistant should study "ai-types.md" when mounting CMS API routes in a Vite or Nitro application, configuring CSRF validation and server startup seeding, or building and customizing CMS authentication endpoints.
 
-Key Expositions:
-- UI Components: Reusable components located under `src/components/`.
-- Composables: Stateful composition hooks under `src/composables/`.
-- Classes: Logical or utility class abstractions under `src/classes/`.
-- Functions: Pure helpers and utility functions under `src/functions/`.
-- Types: TypeScript declarations and interfaces under `src/types/`.
-
-Critical Development Rules:
-- **Do NOT modify `src/library.ts` directly**: This file is auto-generated and serves as the main entry point exporting all library entities. Manually editing it is strictly forbidden.
-- **Run the library generation script**: When creating, renaming, or deleting any new class, component, function, composable, or type, you MUST run the generation command to update the exports automatically:
-  ```bash
-  npm run library
-  ```
+Key Capabilities: Nitro Integration, H3 Routing, Vite Plugin, Runtime Plugin, CSRF Protection, Authentication Handlers, Session Management, Cookie Context, Database Initialization, Database Seeding, Runtime Configuration, Base Path Normalization

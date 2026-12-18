@@ -1,6 +1,6 @@
 ---
 name: demo-create-component-test-page
-description: Create or update standalone demonstration and test pages for UI components in any web project. Cover the complete supported public contract, provide interactive controls and observable results, and integrate the page into the project's demo navigation.
+description: Create or update standalone demonstration and test pages for UI components in any web project. Cover the complete supported public contract, provide interactive controls and observable results, and integrate the page into the project's demo navigation. Use when asked to create, update, or complete the demo or test page of a component.
 ---
 
 # Create a comprehensive component demonstration page

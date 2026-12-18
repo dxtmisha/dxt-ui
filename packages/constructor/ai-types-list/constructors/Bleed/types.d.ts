@@ -1,14 +1,13 @@
-// md5:1646dcc58539e95c372dcabc491c50e1 true
+// md5:a33439132d6576e9cdd04862ad676ecb true
 import type { VNode } from 'vue';
-import type { ConstrClass } from '@dxtmisha/functional';
-
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type BleedComponents = {};
 export type BleedEmits = {};
-export interface BleedExpose {}
+export interface BleedExpose extends ConstrExpose<HTMLDivElement, object> {}
 export interface BleedSlots {
-  /** Default content slot @keywords slot, content */
-  default?(props?: Record<string, unknown>): VNode[];
+    /** Default bleed content slot @keywords slot, default, bleed */
+    default?(props?: Record<string, unknown>): VNode[];
 }
 export type BleedClasses = {
-  main: ConstrClass;
+    main: ConstrClass;
 };

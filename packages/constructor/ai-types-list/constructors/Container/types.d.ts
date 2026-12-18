@@ -1,14 +1,13 @@
-// md5:adc42bc53120e05b9353d5cee83b3e41 true
+// md5:42ceef2202f11a06837bd3cd0b27e299 true
 import type { VNode } from 'vue';
-import type { ConstrClass } from '@dxtmisha/functional';
-
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type ContainerComponents = {};
 export type ContainerEmits = {};
-export interface ContainerExpose {}
+export interface ContainerExpose extends ConstrExpose<HTMLDivElement, object> {}
 export interface ContainerSlots {
-  /** Default slot content. @keywords default, slot */
-  default?(props?: Record<string, unknown>): VNode[];
+    /** Default slot @keywords slot, default */
+    default?(props?: Record<string, unknown>): VNode[];
 }
 export type ContainerClasses = {
-  main: ConstrClass;
+    main: ConstrClass;
 };

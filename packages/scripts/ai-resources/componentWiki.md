@@ -1,6 +1,6 @@
 ---
 name: componentWiki
-description: Workflow for writing component documentation and Storybook files in a component `wiki/` folder: where to find component sources, where to save `.mdx` and `*.stories.ts`, `meta.title` conventions, mandatory `argTypes` coverage, `args` rules, `Test` stories with `play` functions, subcomponent stories, and exclusion of test stories from `.mdx`. Use when generating or editing wiki documentation, Storybook stories, or automated Storybook tests for a component.
+description: Workflow for writing component documentation and Storybook files in a component `wiki/` folder: where to find component sources, where to save `.mdx` and `*.stories.ts`, `meta.title` conventions, mandatory `argTypes` coverage, `args` rules, `Test` stories with `play` functions, subcomponent stories, and exclusion of test stories from `.mdx`. Use when generating or editing wiki documentation, Storybook stories, or automated Storybook tests for a component in its own `wiki/` folder (not the constructor wiki in packages/wiki).
 ---
 
 # AI Prompt: Component Documentation & Development

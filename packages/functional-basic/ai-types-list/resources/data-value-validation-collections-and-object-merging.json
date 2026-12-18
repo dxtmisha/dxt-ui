@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/data-value-validation-collections-and-object-merging.md",
+  "md5": "202dbf7fc64312d709e5c8af430c606e",
+  "name": "Working with Validation, Collections & Merging (`isFilled`, `setValues`, `sortList`, `replaceRecursive`, `copyObject`)",
+  "description": "Check value emptiness (including 0 and '0' rules), toggle single/multi-select values, sort multi-column object lists, and deep-merge or clone objects using isFilled, isFilledOrNumber, setValues, sortList, replaceRecursive, and copyObject in @dxtmisha/functional-basic. Use instead of manual emptiness checks, array toggle logic, Array.sort, Object.assign, or structuredClone."
+}

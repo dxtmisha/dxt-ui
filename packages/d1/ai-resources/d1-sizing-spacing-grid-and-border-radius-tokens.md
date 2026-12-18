@@ -1,6 +1,6 @@
 ---
 name: d1-sizing-spacing-grid-and-border-radius-tokens
-description: Reference @dxtmisha/d1 sizing, spacing, grid, and border-radius tokens (--d1-sys-spacing-size-*, --d1-sys-spacing-*, --d1-sys-spacing-block-*, --d1-sys-spacing-grid-*, --d1-sys-spacing-adaptive-*, --d1-sys-rounded-*, --d1-sys-rounded-adaptive-*, --d1-layout-*, --d1-grid-*, --d1-ref-screen-*, --d1-ref-spacing-*), --sys-width/--sys-height pairing, and ready-made padding/margin/layout/grid utility classes. General dimension & spacing mixins live in `@dxtmisha/styles:scss-sizing-spacing-scrollbar-and-transform-mixins.md`.
+description: Reference @dxtmisha/d1 sizing, spacing, grid, and border-radius tokens (--d1-sys-spacing-size-*, --d1-sys-spacing-*, --d1-sys-spacing-block-*, --d1-sys-spacing-grid-*, --d1-sys-spacing-adaptive-*, --d1-sys-rounded-*, --d1-sys-rounded-adaptive-*, --d1-layout-*, --d1-grid-*, --d1-ref-screen-*, --d1-ref-spacing-*), --sys-width/--sys-height pairing, and ready-made padding/margin/layout/grid utility classes. General dimension & spacing mixins live in `@dxtmisha/styles:scss-sizing-spacing-scrollbar-and-transform-mixins.md`. Use when setting sizes, paddings, margins, gaps, grids, or border radius with D1 tokens and utility classes.
 ---
 
 # Sizes, Spacing, Rounding & Utility Classes (`@dxtmisha/d1`)

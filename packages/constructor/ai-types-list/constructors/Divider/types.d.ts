@@ -1,9 +1,8 @@
-// md5:6ec427633d52773f3d71257069b0fc47 true
-import type { ConstrClass } from '@dxtmisha/functional';
-
+// md5:c62be2b7fd9c5e036b67cedd678ddc31 true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type DividerComponents = {};
 export type DividerEmits = {};
-export interface DividerExpose {}
+export interface DividerExpose extends ConstrExpose<HTMLDivElement, object> {}
 export interface DividerSlots {}
 export type DividerClasses = {
     main: ConstrClass;

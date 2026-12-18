@@ -1,6 +1,6 @@
 ---
 name: d1-typography-responsive-breakpoints-and-utilities
-description: Reference @dxtmisha/d1 typography tokens (--d1-sys-font-*, --d1-sys-lineHeight-*, --d1-sys-letterSpacing-*), ready-made .d1-font--* utility classes, BEM class naming, and registered D1 responsive breakpoints (sm, md, lg, xl, 2xl). General font & media mixins live in `@dxtmisha/styles:scss-typography-text-overflow-and-wrapping-mixins.md` and `@dxtmisha/styles:scss-responsive-media-container-and-accessibility-mixins.md`.
+description: Reference @dxtmisha/d1 typography tokens (--d1-sys-font-*, --d1-sys-lineHeight-*, --d1-sys-letterSpacing-*), ready-made .d1-font--* utility classes, BEM class naming, and registered D1 responsive breakpoints (sm, md, lg, xl, 2xl). General font & media mixins live in `@dxtmisha/styles:scss-typography-text-overflow-and-wrapping-mixins.md` and `@dxtmisha/styles:scss-responsive-media-container-and-accessibility-mixins.md`. Use when applying D1 fonts, line heights, typography utility classes, or responsive breakpoints.
 ---
 
 # Typography, Responsive Breakpoints & Utility Classes (`@dxtmisha/d1`)

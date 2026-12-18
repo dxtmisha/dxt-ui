@@ -1,32 +1,40 @@
-// md5:e71cc047acb3b3e3d4c0019c351afc92 true
-import type { ConstrClass } from '@dxtmisha/functional';
+// md5:d4d8dce75f62a0cac7734eb623729d99 true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type MotionAxisComponents = {};
+/** Available events for motion axis @keywords emits, events, motionAxis, animation */
 export type MotionAxisEmits = ModelEmitsSelected<MotionAxisSelectedValue> & {
-    /** Axis motion event. @keywords motion, axis */
-    motionAxis: [options: MotionAxisEmitOptions];
-    /** Animation start event. @keywords start, animation */
-    start: [selected: MotionAxisSelectedValue];
-    /** Animation end event. @keywords end, animation */
-    end: [selected: MotionAxisSelectedValue];
+    /** Triggered on axis motion @keywords motionAxis, event, axis */
+    motionAxis: [
+        options: MotionAxisEmitOptions
+    ];
+    /** Triggered when animation starts @keywords start, animation, event */
+    start: [
+        selected: MotionAxisSelectedValue
+    ];
+    /** Triggered when animation ends @keywords end, animation, event */
+    end: [
+        selected: MotionAxisSelectedValue
+    ];
 };
-export interface MotionAxisExpose {
-    /** Navigates to the previous element. @keywords back, prev, navigation */
+/** Exposed navigation and control methods @keywords expose, navigation, controls, motionAxis */
+export interface MotionAxisExpose extends ConstrExpose<HTMLDivElement, object> {
+    /** Navigates to the previous element @keywords back, previous, navigation */
     back(): void;
-    /** Navigates to the next element. @keywords next, forward, navigation */
+    /** Navigates to the next element @keywords next, navigation */
     next(): void;
-    /** Navigates to the specified element. @keywords to, target, navigate */
+    /** Navigates to the specified element @keywords to, select, navigation */
     to(selected: MotionAxisSelectedValue): void;
-    /** Navigates to the top element. @keywords top, vertical, navigation */
+    /** Navigates to the top element @keywords top, direction, navigation */
     top(selected: MotionAxisSelectedValue): void;
-    /** Navigates to the right element. @keywords right, horizontal, navigation */
+    /** Navigates to the right element @keywords right, direction, navigation */
     right(selected: MotionAxisSelectedValue): void;
-    /** Navigates to the bottom element. @keywords bottom, vertical, navigation */
+    /** Navigates to the bottom element @keywords bottom, direction, navigation */
     bottom(selected: MotionAxisSelectedValue): void;
-    /** Navigates to the left element. @keywords left, horizontal, navigation */
+    /** Navigates to the left element @keywords left, direction, navigation */
     left(selected: MotionAxisSelectedValue): void;
-    /** Navigates down to the specified element. @keywords down, vertical, navigation */
+    /** Moves down to the specified element @keywords down, direction, navigation */
     down(selected: MotionAxisSelectedValue): void;
-    /** Navigates up to the specified element. @keywords up, vertical, navigation */
+    /** Moves up to the specified element @keywords up, direction, navigation */
     up(selected: MotionAxisSelectedValue): void;
 }
 export type MotionAxisSlots = {

@@ -1,25 +1,9 @@
 ---
 name: vue-component-development-cycle
-description: Complete development cycle for a Vue 3 component — gathering materials (optional), implementation from them, code review, tests, visual testing, documentation, and finalization. Two modes - full cycle (7 steps) for every component of a UI library, and a simplified cycle (steps 1-3, plus one visual test of the whole project) for components inside an application project. Use when the developer points at a component file or folder and gives a short general command such as "implement", "full check", "finish", "do everything", or "full cycle" (no specific aspect named), or when creating, changing, or finishing any Vue component.
+description: Complete development cycle for a Vue 3 component - materials (optional), implementation, code review, tests, visual testing, documentation, and finalization; Library mode runs all 7 steps for every component of a UI library, Project mode runs steps 1-3 per component plus one visual test of the whole project. Use when the developer points at a Vue component (a file, folder, path, route, or demo) and gives a short general command with no specific aspect, such as "implement", "build", "create", "update", "redo", "full check", "check everything", "finish", "finalize", "do everything", or "full cycle". For specific implementation rules without the full process use `@dxtmisha/functional:vue-component-implementation-standards.md`. Do not ask which steps to run; an existing component starts at step 3. Do not use it when the developer names a single aspect ("only review", "only tests", "only docs", "only visual test"); use that aspect's skill instead.
 ---
 
 # Vue Component Development Cycle
-
-## Activation
-
-Start this workflow when the developer points at a component (an attached or mentioned file, folder, or component name — a `.vue` file, a component folder, its `materials/` folder, a route, or a demo page) and adds a **short, general command with no specific aspect**. The developer is not expected to describe the process: a bare file plus one short word is enough. Any wording with the same meaning counts; typical examples:
-
-- Implementation: "implement", "implement it", "build", "create", "make it", "do it", "develop", "code it".
-- Check or finish: "full check", "check it", "check everything", "verify", "finish", "finalize", "complete", "bring it to the end", "do everything", "full cycle", "all steps".
-- Update: "update", "redo", "refresh", "bring it up to date".
-- Only a component reference and no instruction at all, when the context shows the component needs work.
-- The workflow name: `vue-component-development-cycle`.
-
-If the command is general like these, do **not** ask what the developer means or which steps to run. Take the whole workflow below and start immediately.
-
-Treat such a request as a request for this **entire** workflow, not for one step. A short command such as "implement" or "full check" is **not** a single-aspect request. Only when the developer names a single aspect explicitly ("only the code review", "only tests", "only documentation", "only the visual test") do **not** start the whole cycle: use the matching skill from the table in the corresponding step instead.
-
-On activation: (1) determine the target component(s) from the mentioned file or folder; (2) choose the mode (Library or Project) — infer it from where the component lives (a UI library package or an application project); ask only if it cannot be determined; (3) check whether the component is already implemented (see below): an existing component starts at step 3 (so "implement" on an existing component means review, tests, visual testing, documentation, and finalization), a missing or empty one starts at step 1 or 2; (4) follow the steps in order.
 
 Ordered workflow for taking a Vue 3 component from materials to a verified, documented result. Each step names the skill that holds its detailed rules — read that skill completely before performing the step.
 

@@ -1,25 +1,19 @@
-// md5:49ac089d93188612f3e2bdec290e510e true
-import type { ConstrClass } from '@dxtmisha/functional';
-
+// md5:129aeff3738e288f871045b7262fd4b0 true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type InputFileDropzoneComponents = DropzoneComponentInclude & FieldLabelComponentInclude & FieldMessageComponentInclude;
-
 export type InputFileDropzoneEmits = {
-    /** Triggered when files are added. @keywords add, files, upload */
+    /** Triggered when files are added @keywords file, dropzone, add */
     add: [files: File[]];
-    /** Triggered when files are rejected due to exceeding maximum size. @keywords reject, maxFileSize, validation */
+    /** Triggered when files are rejected due to exceeding maxFileSize @keywords file, dropzone, reject, maxFileSize */
     reject: [files: File[]];
 };
-
-export interface InputFileDropzoneExpose {
-    /** Opens the native file picker dialog. @keywords open, file picker, dialog */
+export interface InputFileDropzoneExpose extends ConstrExpose<HTMLDivElement, object> {
+    /** Open file picker dialog @keywords file, picker, open */
     open: () => void;
 }
-
 export interface InputFileDropzoneSlots extends LabelAlternativeSlots {
-    /** Default slot for custom content rendering. @keywords default, slot */
     default?: (props: any) => any;
 }
-
 export type InputFileDropzoneClasses = {
     main: ConstrClass;
     body: string;

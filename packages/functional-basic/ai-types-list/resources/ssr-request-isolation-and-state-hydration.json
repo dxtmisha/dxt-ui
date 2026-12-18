@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/ssr-request-isolation-and-state-hydration.md",
+  "md5": "6f9a31aae2be67fda79e07139b526916",
+  "name": "Request-Isolated SSR Storage & Hydration (`ServerStorage`)",
+  "description": "Isolate per-request SSR singletons and state (via AsyncLocalStorage or server request context) and hydrate JSON state to the browser using ServerStorage in @dxtmisha/functional-basic (instead of module-level global variables in SSR). Use when wiring SSR request context, creating request-scoped singletons/services, or transferring SSR state to the client."
+}

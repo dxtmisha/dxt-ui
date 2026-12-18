@@ -1,19 +1,19 @@
-// md5:ea95ae0fc3ad4ee4a2e48f867aea1298 true
-import type { ConstrClass } from '@dxtmisha/functional';
+// md5:9aa75281c18e3a3f0c595b06c02fc619 true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type NavigationRailItemComponents = IconComponentInclude & BadgeComponentInclude & ProgressComponentInclude & RippleComponentInclude;
 export type NavigationRailItemEmits = EventClickEmits;
-export interface NavigationRailItemExpose extends EventClickExpose {}
+export interface NavigationRailItemExpose extends EventClickExpose, ConstrExpose<HTMLDivElement, object> {}
 export interface NavigationRailItemSlots extends LabelSlots {
-  /** Leading element slot. @keywords leading, icon, slot */
-  leading?(props: any): any;
-  /** Main body content slot. @keywords body, content, slot */
-  body?(props: any): any;
+    /** Slot for the leading element */
+    leading?(props: any): any;
+    /** Slot for the list item body */
+    body?(props: any): any;
 }
 export type NavigationRailItemClasses = {
-  /** Main component class. @keywords main, class */
-  main: ConstrClass;
-  label: string;
-  context: string;
-  contextLine: string;
-  badge: string;
+    /** Main component class */
+    main: ConstrClass;
+    label: string;
+    context: string;
+    contextLine: string;
+    badge: string;
 };

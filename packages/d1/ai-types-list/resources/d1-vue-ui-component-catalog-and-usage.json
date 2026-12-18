@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/d1-vue-ui-component-catalog-and-usage.md",
-  "md5": "b8a1d776a20d8c561e30b4744a2beb61",
+  "md5": "877f0e711b036213091c49b406e83f87",
   "name": "Components Catalog (`@dxtmisha/d1`)",
   "description": "Catalog and concise purpose of all 126 @dxtmisha/d1 Vue 3 UI components (D1Page, D1Grid, D1Block, D1Cell, D1Button, D1Input, D1Select, D1Table, D1Modal, D1Tabs, D1Menu, D1Skeleton, etc.), plus links to detailed usage, props, validation, skeleton, A11y, and setup guides in @dxtmisha/constructor/ai-resources/. Use when choosing existing design-system components or looking up component usage patterns."
 }

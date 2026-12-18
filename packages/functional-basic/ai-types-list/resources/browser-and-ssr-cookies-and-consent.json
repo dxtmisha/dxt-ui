@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/browser-and-ssr-cookies-and-consent.md",
+  "md5": "636dcb803c0ce0d13d9519c02dcc096f",
+  "name": "Working with Cookies & Consent Blocking (`Cookie*`)",
+  "description": "Read, write, remove, SSR-integrate, and consent-block cookies using Cookie, CookieStorage, and CookieBlock in @dxtmisha/functional-basic (instead of document.cookie or manual Set-Cookie headers). Use when managing cookies across browser and SSR request/response headers or implementing GDPR/analytics cookie consent blocking."
+}

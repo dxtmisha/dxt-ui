@@ -1,22 +1,19 @@
-// md5:62d75c880dbb028621d970a7769c1429 true
+// md5:134c1b33da6373f58a38934d77386dc8 true
 import type { VNode } from 'vue';
-import type { ConstrClass } from '@dxtmisha/functional';
-
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type HorizontalScrollComponents = {};
 export type HorizontalScrollEmits = {};
-
-export interface HorizontalScrollExpose {
-    /** Returns the main root HTML element. @keywords root element, container, dom */
+/** Exposed API for HorizontalScroll. @keywords expose, scroll */
+export interface HorizontalScrollExpose extends ConstrExpose<HTMLDivElement, object> {
+    /** Returns the main HTML element. @keywords element, dom, root */
     getElement(): HTMLDivElement | undefined;
-    /** Scrolls the viewport to the currently selected item. @keywords scroll, navigate, active item */
+    /** Scrolls the area to the currently selected element. @keywords scroll, selected */
     toSelected(): void;
 }
-
 export interface HorizontalScrollSlots {
-    /** Default horizontal scroll content slot. @keywords content slot, default template */
+    /** Slot for default horizontal scroll content. @keywords slot, default, content */
     default?(props: HorizontalScrollControlItem): VNode[];
 }
-
 export type HorizontalScrollClasses = {
     main: ConstrClass;
 };

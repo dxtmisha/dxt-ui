@@ -1,17 +1,18 @@
-// md5:38f7e4cbf63ea5a06c979b23b8834821 true
-import type { Component } from 'vue';
+// md5:11ae4209ddd4f18a9cb543184d3f8cc2 true
+import type { Component, VNode } from 'vue';
 import { type ItemList } from '@dxtmisha/functional-basic';
-import type { ComponentStorageData, ComponentStorageList, ComponentStorageReturn } from '../types/componentStorageTypes';
-/** Stores and resolves Vue components with default properties. @keywords vue component storage registry resolve */
+/** Stores and resolves Vue components with default props merged via toBind. @keywords component storage, registry, vue, default props, toBind */
 export declare class ComponentStorageInstance {
-    /** Initializes storage with an optional component list. @keywords constructor init component storage */
+    /** Initializes the component storage with an optional list of components. @keywords init, constructor, component list */
     constructor(list?: ComponentStorageList);
-    /** Retrieves registered component by name, merging default properties with passed props. @keywords get resolve component props bind */
+    /** Retrieves a component by name and merges its default props with the provided props. @keywords get, resolve, component, merge props */
     get<C extends Component = Component, P extends ItemList = ItemList>(name: string, props?: P): ComponentStorageReturn<C, P> | undefined;
-    /** Checks whether a component is registered by name. @keywords has check exists component */
+    /** Checks whether a component with the given name is registered. @keywords has, exists, check component */
     has(name: string): boolean;
-    /** Registers a Vue component with optional default props. @keywords add register component props */
+    /** Registers a Vue component with optional default props. @keywords add, register, component, default props */
     add<C extends Component = Component, P extends ItemList = ItemList>(name: string, component: C, props?: P): this;
-    /** Registers multiple Vue components with default props. @keywords addList register batch components */
+    /** Registers multiple Vue components and their default props from a list. @keywords addList, batch register, components */
     addList(list: ComponentStorageList): this;
+    /** Returns a render function for a registered component with merged props, children, and optional key index. @keywords render, VNode, slots, children, vue */
+    render<C extends Component = Component, P extends ItemList = ItemList>(name: string, props?: P, children?: RawChildren | RawSlots, index?: string): () => VNode | undefined;
 }

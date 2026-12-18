@@ -1,21 +1,13 @@
-// md5:18323511727218d9fc750a44314b50e0 true
+// md5:dc33bf4b2d16072c9625b09f5cbf4a08 true
 import type { VNode } from 'vue';
-import type { ConstrClass } from '@dxtmisha/functional';
-
-/** Components required for image crop functionality. @keywords image crop components */
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type ImageCropComponents = ImageComponentInclude & CropAreaComponentInclude & ProgressComponentInclude;
-
-/** Event emitters supported by the image crop component. @keywords image crop emits events */
 export type ImageCropEmits = CropAreaEmitsInclude & ImageEmitsInclude & ModelEmits<CropAreaCoordinator>;
-
-export interface ImageCropExpose {}
-
+export interface ImageCropExpose extends ConstrExpose<HTMLDivElement, object> {
+}
 export interface ImageCropSlots {
-    /** Default slot for rendering inner content. @keywords slot default */
     default?: (props?: Record<string, unknown>) => VNode[];
 }
-
-/** CSS class configuration for the image crop component elements. @keywords image crop classes styles */
 export type ImageCropClasses = {
     main: ConstrClass;
     body: string;

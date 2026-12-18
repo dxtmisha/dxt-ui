@@ -1,39 +1,66 @@
-// md5:3e6d76e4d4bb163307e87486d5bad0e0 true
+// md5:0505b6f8a2059318665b6e467ce8e21e true
 import type { VNode } from 'vue';
-import type { ConstrClass } from '@dxtmisha/functional';
-
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type PaginationComponents = ButtonComponentInclude & MenuComponentInclude;
-
-/** Pagination component events. @keywords pagination, emits, events */
+/** Pagination component emitted events @keywords pagination, emits, events */
 export type PaginationEmits = EventClickEmits & ModelEmits<number> & {
-  'update:rows': [value: number];
-  'update:modelRows': [value: number];
-  'more': [event: MouseEvent, options?: EventClickValue];
-  'moreLite': [options?: EventClickValue];
-  'morePrev': [event: MouseEvent, options?: EventClickValue];
-  'morePrevLite': [options?: EventClickValue];
-  'rows': [event: MouseEvent, options?: EventClickValue];
-  'rowsLite': [options?: EventClickValue];
+    /** Rows per page update event @keywords rows, update */
+    'update:rows': [
+        value: number
+    ];
+    /** Model rows per page update event @keywords modelRows, update */
+    'update:modelRows': [
+        value: number
+    ];
+    /** Show more button click event @keywords more, click */
+    'more': [
+        event: MouseEvent,
+        options?: EventClickValue
+    ];
+    /** Lightweight show more event @keywords moreLite */
+    'moreLite': [
+        options?: EventClickValue
+    ];
+    /** Show previous button click event @keywords morePrev, click */
+    'morePrev': [
+        event: MouseEvent,
+        options?: EventClickValue
+    ];
+    /** Lightweight show previous event @keywords morePrevLite */
+    'morePrevLite': [
+        options?: EventClickValue
+    ];
+    /** Rows per page selection event @keywords rows, click */
+    'rows': [
+        event: MouseEvent,
+        options?: EventClickValue
+    ];
+    /** Lightweight rows selection event @keywords rowsLite */
+    'rowsLite': [
+        options?: EventClickValue
+    ];
 };
-
-export interface PaginationExpose {}
-
-/** Available pagination template slots. @keywords pagination, slots */
-export interface PaginationSlots {
-  leading?(props?: Record<string, unknown>): VNode[];
-  info?(props?: Record<string, unknown>): VNode[];
-  trailing?(props?: Record<string, unknown>): VNode[];
+export interface PaginationExpose extends ConstrExpose<HTMLDivElement, object> {
 }
-
+/** Pagination component slots @keywords pagination, slots */
+export interface PaginationSlots {
+    /** Slot at the start of the component @keywords slot, leading */
+    leading?(props?: Record<string, unknown>): VNode[];
+    /** Slot in the middle before the spacer @keywords slot, info */
+    info?(props?: Record<string, unknown>): VNode[];
+    /** Slot at the end of the component @keywords slot, trailing */
+    trailing?(props?: Record<string, unknown>): VNode[];
+}
 export type PaginationClasses = {
-  main: ConstrClass;
-  button: string;
-  navigation: string;
-  more: string;
-  morePrev: string;
-  info: string;
-  menuRows: string;
-  menuRowsLabel: string;
-  ellipsis: string;
-  spacer: string;
+    /** Main root element class */
+    main: ConstrClass;
+    button: string;
+    navigation: string;
+    more: string;
+    morePrev: string;
+    info: string;
+    menuRows: string;
+    menuRowsLabel: string;
+    ellipsis: string;
+    spacer: string;
 };

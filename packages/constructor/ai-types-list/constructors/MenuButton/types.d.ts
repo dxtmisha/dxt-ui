@@ -1,16 +1,15 @@
-// md5:3403ceb8d18475f03a6f4012e4339c88 true
-import type { ConstrClass } from '@dxtmisha/functional';
-
+// md5:1191bf299f0bc1d6868306d3bb386643 true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type MenuButtonComponents = MenuComponentInclude & ButtonComponentInclude;
 export type MenuButtonEmits = FieldBasicEmits;
-export interface MenuButtonExpose extends FieldBasicExpose, MenuExposeInclude {}
+export interface MenuButtonExpose extends FieldBasicExpose, MenuExposeInclude, ConstrExpose<HTMLDivElement, object> {}
 export interface MenuButtonSlots extends MenuSlotInclude {
-  /** Custom trigger button content slot. @keywords trigger, slot */
-  default?(props: MenuControlItem): any;
+    /** Custom trigger button content slot @keywords slot, trigger, button, content */
+    default?(props: MenuControlItem): any;
 }
 export type MenuButtonClasses = {
-  main: ConstrClass;
-  label: string;
-  separator: string;
-  selected: string;
+    main: ConstrClass;
+    label: string;
+    separator: string;
+    selected: string;
 };

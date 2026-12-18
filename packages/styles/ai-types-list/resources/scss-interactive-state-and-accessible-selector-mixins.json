@@ -1,6 +1,0 @@
-{
-  "path": "ai-resources/scss-interactive-state-and-accessible-selector-mixins.md",
-  "md5": "e77669ad2d49ba78178512b101f26bad",
-  "name": "Interactive Selectors & States Mixins (`@dxtmisha/styles`)",
-  "description": "Style interactive element states (:hover, :active, :focus, :focus-within, :focus-visible) guarded against :disabled, --disabled, --readonly, and --loading, plus disabled/readonly states via hover, active, focus, enabled, enabledSelector, selector, disabled, and readonly (instead of raw :hover, :active, :focus, or :disabled CSS selectors). Use whenever writing interactive hover/focus/active transitions, nested child hover effects, or disabled/readonly styles in CSS/SCSS."
-}

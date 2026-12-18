@@ -1,6 +1,6 @@
 ---
 name: constructor-component-visual-testing
-description: Resolve a UI component built directly or indirectly on @dxtmisha/constructor (packages/constructor), locate its demonstration, and execute `@dxtmisha/functional:test-browser-visual-and-functional-testing.md` according to the project's rules. Use `@dxtmisha/functional:test-browser-visual-and-functional-testing.md` for general UI or page testing and `@dxtmisha/functional:test-vitest-unit-component-and-ssr-testing.md` for unit tests.
+description: Resolve a UI component built directly or indirectly on @dxtmisha/constructor (packages/constructor), locate its demonstration, and execute `@dxtmisha/functional:test-browser-visual-and-functional-testing.md` according to the project's rules. Use `@dxtmisha/functional:test-browser-visual-and-functional-testing.md` for general UI or page testing and `@dxtmisha/functional:test-vitest-unit-component-and-ssr-testing.md` for unit tests. Use when the developer asks to visually test, check in the browser, or verify a component built on @dxtmisha/constructor (constructor, d1, or another library built on it).
 ---
 
 # Visual testing of constructor-based components

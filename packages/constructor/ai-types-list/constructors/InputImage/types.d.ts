@@ -1,23 +1,16 @@
-// md5:fefe2dfcb57ace983a7ce6cb190d84ad true
-import type { ConstrClass } from '@dxtmisha/functional';
-
-/** Components required for InputImage functionality. @keywords components, dependencies */
+// md5:a5619bdf18a8dd3d783d2e036c6a26c4 true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type InputImageComponents = ActionsComponentInclude & DropzoneComponentInclude & FieldLabelComponentInclude & FieldMessageComponentInclude & ImageCropComponentInclude;
-
 export type InputImageEmits = FieldBasicEmits<FieldFileValue>;
-
-/** Exposed methods and properties for InputImage. @keywords expose, api, ref */
-export interface InputImageExpose extends FieldBasicExpose<FieldFileValue> {
-    /** Opens the file selection dialog. @keywords open, file picker, dialog */
+/** Exposed methods and properties for InputImage @keywords expose, open, clear */
+export interface InputImageExpose extends FieldBasicExpose<FieldFileValue>, ConstrExpose<HTMLDivElement, object> {
+    /** Opens the file selection dialog @keywords open, file */
     open: () => void;
-    /** Clears the image and crop selection. @keywords clear, reset, remove */
+    /** Clears the image and crop @keywords clear, reset */
     clear: () => void;
 }
-
 export interface InputImageSlots extends LabelAlternativeSlots {
 }
-
-/** CSS class names for component elements. @keywords classes, styling */
 export type InputImageClasses = {
     main: ConstrClass;
     body: string;

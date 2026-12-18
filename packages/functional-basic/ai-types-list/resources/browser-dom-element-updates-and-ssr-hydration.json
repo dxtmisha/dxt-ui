@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/browser-dom-element-updates-and-ssr-hydration.md",
+  "md5": "83d24d379b015df9edc3d8b83563fad9",
+  "name": "Working with DOM & SSR Hydration Helpers (`setElementItem`, `getElementSafeScript`, `getHydrationData`)",
+  "description": "Set DOM element inline styles, HTML attributes, or DOM properties dynamically via setElementItem, and serialize or parse custom XSS-safe <script type=\"application/json\"> SSR hydration tags via getElementSafeScript and getHydrationData in @dxtmisha/functional-basic. Use when updating arbitrary DOM element properties/attributes or embedding custom JSON hydration scripts in SSR HTML."
+}

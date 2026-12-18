@@ -1,6 +1,6 @@
 ---
 name: code-review-js-ts-architecture-security-and-quality
-description: Conduct an evidence-based JS/TS code review covering architecture, runtime bugs, OWASP security, SSR, memory leaks, performance, and project conventions, with safe P2 auto-fixes, artifact reporting, and automated test/linter finalization. Use when asked to review, audit, or check files, components, classes, functions, hooks/composables, directories, or diffs/PRs for code quality, bugs, security, or architecture.
+description: Conduct an evidence-based JS/TS code review covering architecture, runtime bugs, OWASP security, SSR, memory leaks, performance, and project conventions, with safe P2 auto-fixes, artifact reporting, and automated test/linter finalization. Use when asked to review, audit, or check files, components, classes, functions, hooks/composables, directories, or diffs/PRs for code quality, bugs, security, or architecture. For a full cycle (review, tests, documentation) of an entity use `@dxtmisha/functional-basic:code-review-test-and-document-code-entity.md`.
 ---
 
 # Architectural & Quality Code Review

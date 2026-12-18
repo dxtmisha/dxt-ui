@@ -1,18 +1,22 @@
-// md5:6f410e1dcdafaa195dfea7d841df1593 true
-import { type ConstrClass } from '@dxtmisha/functional';
+// md5:0a0fcd68a5f657c9babc9bb60d009f31 true
+import { type ConstrClass, type ConstrExpose } from '@dxtmisha/functional';
 export type ImageComponents = {};
+/** Image component events @keywords image, events, emits, load */
 export type ImageEmits = {
-    /** Emitted when the image source loads, including browser-selected responsive candidates @keywords load event image source responsive */
-    load: [image: ImageEventData];
+    /** Emitted when the image source loads, including selected responsive candidates @keywords load, image, responsive */
+    load: [
+        image: ImageEventData
+    ];
 };
-export type ImageExpose = {
-    /** Returns the current image type @keywords getType image type */
+/** Exposed image component properties and methods @keywords image, expose, type, data */
+export type ImageExpose = ConstrExpose<HTMLDivElement, {
+    /** Current image type @keywords image, type, getter */
     getType: () => ImageTypeItem;
-    /** Returns data for the current source, including the loaded responsive candidate @keywords getData image source responsive */
+    /** Current source data, including the loaded responsive candidate @keywords image, data, source, getter */
     getData: () => ImageEventItem;
-};
-export interface ImageSlots {}
+}>;
+export interface ImageSlots {
+}
 export type ImageClasses = {
-    /** Root element classes */
     main: ConstrClass;
 };

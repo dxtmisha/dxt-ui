@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/release-update-js-ts-package-metadata-and-release-records.md",
+  "md5": "bb5a38dc23f5830d60b5fca6537872e1",
+  "name": "Update JavaScript and TypeScript package metadata",
+  "description": "Audit and update package metadata, release versions, changelogs, llms.txt documentation, generated declarations, and dependency constraints in JavaScript and TypeScript projects, including standalone packages and workspaces. Use when asked to prepare a release: bump versions, update package metadata, changelogs, llms.txt, or synchronize local dependency versions. Does not publish to npm."
+}

@@ -1,20 +1,17 @@
-// md5:6a98253e95f6790bf39b220558d27c36 true
-import type { ConstrClass } from '@dxtmisha/functional';
-
+// md5:0c5cf7142542a9a4ddc7278ddd59e291 true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type ClockPeriodComponents = {};
 export type ClockPeriodEmits = ModelEmits<ClockPeriodType> & EventClickEmits;
-
-export interface ClockPeriodExpose {
-    /** Gets the currently selected period value. @keywords period, get, value */
+/** Exposed properties and methods for clock period control. @keywords expose, clock, period */
+export interface ClockPeriodExpose extends ConstrExpose<HTMLDivElement, object> {
+    /** Get current selected period value. @keywords get, period, value */
     get(): ClockPeriodType | undefined;
-    /** Sets a new period value. @keywords period, set, value */
+    /** Set new period value. @keywords set, period, value */
     set(value?: ClockPeriodType): void;
-    /** Sets the period value corresponding to a given hour. @keywords period, set, hour */
+    /** Set period value by hour. @keywords set, period, hour */
     setByHour(hour?: number): void;
 }
-
 export interface ClockPeriodSlots {}
-
 export type ClockPeriodClasses = {
     main: ConstrClass;
     item: string;

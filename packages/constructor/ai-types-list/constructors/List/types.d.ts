@@ -1,29 +1,31 @@
-// md5:e82cef3893a65922b7275f1e4ae86ae2 true
-import type { ConstrClass, ListDataItem, ListList, ListNames } from '@dxtmisha/functional';
+// md5:616c710426ffafb52dbdee430fa261a4 true
+import type { ConstrClass, ListDataItem, ListList, ListNames, ConstrExpose } from '@dxtmisha/functional';
 export type ListComponents = ListItemComponentInclude & ListGroupComponentInclude & ListMenuComponentInclude & InputComponentInclude;
 export type ListEmits = EventClickEmits & {
-  close: [];
+    /** Event triggered when the list closes @keywords close, event, emit */
+    close: [];
 };
-export interface ListExpose {
-  /** Checks if at least one item is selected. @keywords selected, check, state */
-  isSelected(): boolean;
-  /** Retrieves the list of selected elements. @keywords selected, list, items */
-  getSelectedList(): ListList;
-  /** Retrieves the names of selected elements. @keywords selected, names, labels */
-  getSelectedNames(): ListNames;
-  /** Retrieves the values of selected elements. @keywords selected, values, data */
-  getSelectedValues(): ListDataItem['value'][];
+/** Exposed methods for controlling and inspecting list selection state @keywords list, expose, selection */
+export interface ListExpose extends ConstrExpose<HTMLDivElement, object> {
+    /** Checks if at least one list item is selected @keywords selected, check, state */
+    isSelected(): boolean;
+    /** Returns the list of currently selected item objects @keywords selected, list, items */
+    getSelectedList(): ListList;
+    /** Returns the names of currently selected items @keywords selected, names */
+    getSelectedNames(): ListNames;
+    /** Returns the values of currently selected items @keywords selected, values */
+    getSelectedValues(): ListDataItem['value'][];
 }
 export type ListSlots = Record<string, (props: any) => any>;
 export type ListClasses = {
-  main: ConstrClass;
-  space: string;
-  line: string;
-  subtitle: string;
-  html: string;
-  management: string;
-  group: string;
-  menu: string;
-  filterInput: string;
-  none: string;
+    main: ConstrClass;
+    space: string;
+    line: string;
+    subtitle: string;
+    html: string;
+    management: string;
+    group: string;
+    menu: string;
+    filterInput: string;
+    none: string;
 };

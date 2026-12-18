@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/code-review-test-and-document-code-entity.md",
+  "md5": "29ee3692614cd755d0989071270e4ae8",
+  "name": "Task: Review, Test, and Document a Code Entity",
+  "description": "Run a complete cycle for a TypeScript class, function, composable, or a folder of them - code review, unit tests, documentation, and final verification. Use when asked for a full check, update, or review of an entity. Use when asked for a full check of a class, function, composable, or a folder of them (review, tests, and documentation together). For a review only, use `@dxtmisha/functional-basic:code-review-js-ts-architecture-security-and-quality.md`."
+}

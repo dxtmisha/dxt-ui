@@ -1,15 +1,13 @@
-// md5:55432cbd8f380ef9c1102b9e4a31c4f8 true
+// md5:996b43d1680ff23fc9dbc98b8160dc88 true
 import type { VNode } from 'vue';
-import type { ConstrClass } from '@dxtmisha/functional';
-
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type ClientOnlyComponents = {};
 export type ClientOnlyEmits = {};
-export interface ClientOnlyExpose {}
+export interface ClientOnlyExpose extends ConstrExpose<HTMLDivElement, object> {}
 export interface ClientOnlySlots {
-  /** Default slot rendered on the client side. @keywords default, slot, client */
-  default?(props?: Record<string, unknown>): VNode[];
+    /** Default slot rendered on the client side @keywords slot client-only */
+    default?(props?: Record<string, unknown>): VNode[];
 }
 export type ClientOnlyClasses = {
-  /** Root element class. @keywords main, root, class */
-  main: ConstrClass;
+    main: ConstrClass;
 };

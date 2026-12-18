@@ -1,9 +1,8 @@
-// md5:188dd7487752725ece8daadcbf017c59 true
-import type { ConstrClass } from '@dxtmisha/functional';
-
+// md5:388833fd0089e1382131110935720abb true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type ProgressComponents = {};
 export type ProgressEmits = {};
-export interface ProgressExpose {}
+export interface ProgressExpose extends ConstrExpose<HTMLDivElement, object> {}
 export interface ProgressSlots {}
 export type ProgressClasses = {
     main: ConstrClass;

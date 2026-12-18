@@ -1,21 +1,18 @@
-// md5:1e623a1c6742c0afc7b287ba3d117c79 true
-import type { ConstrClass } from '@dxtmisha/functional';
-
+// md5:6b62466042cfe64a6fbc49dfc125dfe2 true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type CropAreaComponents = {};
-
 export type CropAreaEmits = ModelEmits<CropAreaCoordinator> & CropAreaEmitsInclude;
-
-export interface CropAreaExpose {
-    /** Returns current coordinator array [top, right, bottom, left] @keywords get, coordinator, coordinates */
+/** Exposed crop area API @keywords crop, area, coordinator, expose */
+export interface CropAreaExpose extends ConstrExpose<HTMLDivElement, object> {
+    /** Get current coordinator array [top, right, bottom, left] @keywords get, coordinator */
     get: () => CropAreaCoordinator;
-    /** Sets coordinator values @keywords set, coordinator, coordinates */
+    /** Set coordinator values @keywords set, coordinator */
     set: (coordinator: CropAreaCoordinator) => void;
-    /** Resets coordinator values to defaults @keywords reset, coordinator, defaults */
+    /** Reset coordinator values to defaults @keywords reset, coordinator */
     reset: () => void;
 }
-
-export interface CropAreaSlots {}
-
+export interface CropAreaSlots {
+}
 export type CropAreaClasses = {
     main: ConstrClass;
     left: string;

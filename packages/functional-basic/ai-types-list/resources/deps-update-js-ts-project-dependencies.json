@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/deps-update-js-ts-project-dependencies.md",
+  "md5": "d889b74401152986718abeeae3d0c8d8",
+  "name": "Update JavaScript and TypeScript dependencies",
+  "description": "Update external JavaScript and TypeScript dependencies to the latest compatible stable releases, preserve the TypeScript compiler version, synchronize local packages, install dependencies, and verify the resulting manifests and lockfiles. Use when asked to update, upgrade, or bump the dependencies (package.json) of a project or monorepo. Does not publish or change package versions."
+}

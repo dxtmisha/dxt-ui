@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/i18n-translation-dictionaries-and-localization.md",
+  "md5": "1e3d9b3f324e391d781e215b6070ca56",
+  "name": "Working with Translations & Localization (`Translate`)",
+  "description": "Configure, register, batch-load, and read localized i18n translation strings and lazy locale JSON files using Translate, TranslateInstance, and TranslateFile in @dxtmisha/functional-basic. Use when translating UI text keys, interpolating localized message templates, preloading translation batches, or registering static and async locale dictionaries."
+}

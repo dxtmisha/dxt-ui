@@ -1,12 +1,11 @@
-// md5:9c31b54341ec70514f83c53b0f554483 true
-import type { ConstrClass } from '@dxtmisha/functional';
-
+// md5:97323e3e4468207103c809751d15a291 true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type InputPhoneDialCodeComponents = ButtonComponentInclude & MenuCountryComponentInclude;
 export type InputPhoneDialCodeEmits = MenuCountryEmits;
-export interface InputPhoneDialCodeExpose {}
+export interface InputPhoneDialCodeExpose extends ConstrExpose<HTMLDivElement, object> {}
 export interface InputPhoneDialCodeSlots {}
 export type InputPhoneDialCodeClasses = {
-  main: ConstrClass;
-  button: string;
-  menuCountry: string;
+    main: ConstrClass;
+    button: string;
+    menuCountry: string;
 };

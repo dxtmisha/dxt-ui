@@ -1,6 +1,6 @@
 ---
 name: docs-generate-jsdoc-in-project-language
-description: Guidelines and standards for generating comprehensive JSDoc comments for classes, methods, and types in the language established by the project.
+description: Guidelines and standards for generating comprehensive JSDoc comments for classes, methods, and types in the language established by the project. Use when writing, adding, or updating JSDoc/TSDoc comments for classes, methods, functions, and types.
 ---
 
 # Task: JSDoc Generation

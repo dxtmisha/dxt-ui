@@ -1,6 +1,6 @@
 ---
 name: test-vitest-unit-component-and-ssr-testing
-description: Create, review, and run Vitest suites for JavaScript and TypeScript functions, classes, hooks, composables, stores, services, components, and SSR. Verify public contracts, failure modes, isolation, accessibility, and regressions.
+description: Create, review, and run Vitest suites for JavaScript and TypeScript functions, classes, hooks, composables, stores, services, components, and SSR. Verify public contracts, failure modes, isolation, accessibility, and regressions. Use when asked to write, fix, review, or run unit, component, or SSR tests with Vitest. For browser or visual testing use `@dxtmisha/functional:test-browser-visual-and-functional-testing.md`.
 ---
 
 # Write and verify Vitest tests

@@ -1,45 +1,43 @@
-// md5:009a7b1fc6f6ae2a866d95fcfbd52d54 true
-import type { ConstrClass } from '@dxtmisha/functional';
-
+// md5:d353564438a907b3c6c4898101f43eec true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type ClockDialComponents = {};
-
+/** Available clock dial events @keywords clock, dial, emits, events */
 export type ClockDialEmits = ModelEmits<number> & {
-    /** Triggered on selection change. @keywords event, input */
+    /** Selection change input event @keywords input, select, change */
     input: [
         event: ClockDialEventItem,
         value: number
     ];
-    /** Simplified input event with value only. @keywords event, input, lite */
+    /** Simplified selection change input event @keywords input, lite, value */
     inputLite: [
         value: number
     ];
-    /** Triggered when interaction ends. @keywords event, change */
+    /** Interaction end change event @keywords change, commit, complete */
     change: [
         event: ClockDialEventItem,
         value: number
     ];
-    /** Simplified change event with value only. @keywords event, change, lite */
+    /** Simplified interaction end change event @keywords change, lite, value */
     changeLite: [
         value: number
     ];
 };
-
-export interface ClockDialExpose {
-    /** Gets current selected value. @keywords value, getter, clock */
+/** Exposed clock dial API @keywords clock, dial, expose, api */
+export interface ClockDialExpose extends ConstrExpose<HTMLDivElement, object> {
+    /** Gets current selected value @keywords get, value, selected */
     getValue(): number | undefined;
-    /** Sets new value. @keywords value, setter, clock */
+    /** Sets current value @keywords set, value, update */
     setValue(value?: number): void;
-    /** Selects mark item by client coordinates. @keywords select, coordinates, mark */
+    /** Selects mark item by client coordinates @keywords select, coordinates, point */
     selectByCoordinates(clientX: number, clientY: number): ClockDialMarkItem | null;
 }
-
+/** Available clock dial slots @keywords clock, dial, slots */
 export interface ClockDialSlots {
-    /** Default center dial slot. @keywords slot, default, dial */
+    /** Default center dial slot @keywords slot, default, center */
     default?(props: any): any;
-    /** Custom clock item slot. @keywords slot, item, mark */
+    /** Custom clock mark item slot @keywords slot, item, mark */
     item?(props: ClockDialMarkSlot): any;
 }
-
 export type ClockDialClasses = {
     main: ConstrClass;
     list: string;

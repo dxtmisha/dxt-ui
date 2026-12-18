@@ -1,6 +1,0 @@
-{
-  "path": "ai-resources/single-request.md",
-  "md5": "56849d5ac3a8dd35cce2db02e0eb175e",
-  "name": "AiSingle Client Usage Guide",
-  "description": "Usage rules for stateless AiSingle text generation, streaming, structured JSON output, multimodal attachments, and tool calling."
-}

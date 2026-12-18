@@ -1,28 +1,31 @@
-// md5:8bc1456ad0850e8aa687582d9d6304cb true
+// md5:3a5749b5af3fdbdea392cabf08a86380 true
 import type { RouteLocationRaw } from 'vue-router';
-
+/** Click event payload containing event type, value, and details @keywords click event value payload */
 export type EventClickValue = {
-  type: string;
-  value: any;
-  detail: Record<string, any> | undefined;
+    type: string;
+    value: any;
+    detail: Record<string, any> | undefined;
 };
-
+/** Emitted events for click handling @keywords click emits event */
 export type EventClickEmits = {
-  click: [event: MouseEvent, value: EventClickValue];
-  clickLite: [value: EventClickValue];
+    /** Full click event with MouseEvent @keywords click mouse event */
+    click: [event: MouseEvent, value: EventClickValue];
+    /** Lightweight click event without MouseEvent @keywords click lite event */
+    clickLite: [value: EventClickValue];
 };
-
+/** Exposed methods for accessing click event data @keywords click expose methods */
 export interface EventClickExpose {
-  /** Returns the click event value. @keywords click, value, getter */
-  getValue?: () => EventClickValue['value'] | undefined;
-  /** Returns the click event details. @keywords click, detail, getter */
-  getDetail?: () => EventClickValue['detail'] | undefined;
+    /** Returns the click event value @keywords getValue click value */
+    getValue: () => EventClickValue['value'] | undefined;
+    /** Returns the click event details @keywords getDetail click detail */
+    getDetail: () => EventClickValue['detail'] | undefined;
 }
-
+/** Props for configuring click event and navigation behavior @keywords click props navigation */
 export type EventClickProps = {
-  to?: string | RouteLocationRaw;
-  href?: string;
-  value?: EventClickValue['value'];
-  detail?: EventClickValue['detail'];
-  index?: number | string;
+    /** Navigation target route @keywords route navigation to */
+    to?: string | RouteLocationRaw;
+    href?: string;
+    value?: EventClickValue['value'];
+    detail?: EventClickValue['detail'];
+    index?: number | string;
 };

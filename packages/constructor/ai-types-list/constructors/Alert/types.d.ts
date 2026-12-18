@@ -1,38 +1,29 @@
-// md5:190c2e25646b45963594a2722f6e94b0 true
-import { type ConstrClass } from '@dxtmisha/functional';
-
-/** Components required for alert functionality. @keywords alert, components */
+// md5:702b1ce91a66eb7c76cb779eb9ad2e37 true
+import { type ConstrClass, type ConstrExpose } from '@dxtmisha/functional';
 export type AlertComponents = IconComponentInclude & ButtonComponentInclude & ActionsComponentInclude & AlertLinkComponentInclude;
-
-/** Alert event emissions. @keywords alert, emits, events */
 export type AlertEmits = AlertLinkEmitsInclude & ActionsEmitsInclude & EventClickEmits & {
-  /** Triggered after close transition finishes. @keywords close, transition */
-  close: [];
+    /** Emitted after the alert finishes its close transition. @keywords close, transition */
+    close: [];
 };
-
-export interface AlertExpose {}
-
-/** Available alert template slots. @keywords alert, slots */
+export interface AlertExpose extends ConstrExpose<HTMLDivElement, object> {}
 export interface AlertSlots extends LabelSlots, DescriptionSlots {
-  /** Trailing content slot. @keywords trailing, slot */
-  trailing?(props: any): any;
-  /** Body content slot. @keywords body, slot */
-  body?(props: any): any;
+    /** Trailing content slot. @keywords trailing, slot */
+    trailing?(props: any): any;
+    /** Body content slot. @keywords body, slot */
+    body?(props: any): any;
 }
-
-/** CSS class names for alert sub-elements. @keywords alert, classes, styling */
 export type AlertClasses = {
-  main: ConstrClass;
-  icon: string;
-  trailing: string;
-  context: string;
-  label: string;
-  description: string;
-  body: string;
-  button: string;
-  buttons: string;
-  buttonClose: string;
-  links: string;
-  linksItem: string;
-  actions: string;
+    main: ConstrClass;
+    icon: string;
+    trailing: string;
+    context: string;
+    label: string;
+    description: string;
+    body: string;
+    button: string;
+    buttons: string;
+    buttonClose: string;
+    links: string;
+    linksItem: string;
+    actions: string;
 };

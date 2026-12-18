@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/browser-storage-and-url-query-hash-state.md",
+  "md5": "8471b13c04ad088ddc42d70387ee8add",
+  "name": "Browser Storage, URL Query & Hash State (`DataStorage`, `Query`, `Hash`)",
+  "description": "Persist prefixed/TTL browser data in localStorage or sessionStorage (DataStorage) and read, update, or watch live URL ?query (Query) and #hash (Hash) parameters in @dxtmisha/functional-basic (instead of raw localStorage, sessionStorage, URLSearchParams, location.search, or location.hash). Use for browser storage caching or syncing UI filters, tabs, and pagination with the URL."
+}

@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/vue-reactive-api-requests-and-crud-composables.md",
-  "md5": "cbd747359ed374832c2a23cf1354193f",
+  "md5": "b25db5780ecc7fcf404f00f637634bff",
   "name": "Reactive API Composables (`useApi*`)",
   "description": "Execute reactive Vue 3 REST API requests, SSR onServerPrefetch loading (*AsyncRef only for SSR), imperative send() mutations, and CRUD/list orchestration (prefer useApiManagementRef for lists) using useApiRef, useApiAsyncRef, useApiRequest, useApiGet, useApiPost, useApiPut, useApiDelete, useApiManagementRef, useApiManagementAsyncRef, and setApiRefGlobalWatchSource in @dxtmisha/functional (instead of raw fetch or calling Api.* directly in Vue). Use for Vue API fetching, mutations, skeleton/search lists, or @effect/schema contract and errorContract validation."
 }

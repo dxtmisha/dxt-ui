@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/release-generate-changelog-from-git-history.md",
+  "md5": "8023177cad915ffbd235d5b3da57b03a",
+  "name": "release-generate-changelog-from-git-history",
+  "description": "Analyze git commit and diff history to generate or update CHANGELOG.md following the Keep a Changelog standard. Use when asked to create, update, or summarize a package or project changelog or release notes from git commits."
+}

@@ -1,11 +1,10 @@
-// md5:9c3f570e597409b44dac9d5f742059b4 true
-import type { ConstrClass } from '@dxtmisha/functional';
-
+// md5:86e91733f0a73eda44550174bbe93a5b true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type TextareaComponents = FieldComponentInclude & TextareaAutosizeComponentInclude;
 export type TextareaEmits = FieldBasicEmits;
-export interface TextareaExpose extends FieldBasicExpose {}
+export interface TextareaExpose extends FieldBasicExpose, ConstrExpose<HTMLElement, object> {}
 export interface TextareaSlots extends FieldSlotsInclude {}
 export type TextareaClasses = {
-    /** Root element class. */
-    main: ConstrClass;
+  /** Root element class */
+  main: ConstrClass;
 };

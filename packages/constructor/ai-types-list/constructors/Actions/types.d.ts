@@ -1,21 +1,19 @@
-// md5:a94aeceb4fe461bc712b97f912448747 true
-import type { ConstrClass } from '@dxtmisha/functional';
-
+// md5:2006f2a95892aa113287db02e57d1060 true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type ActionsComponents = ButtonComponentInclude;
 export type ActionsEmits = EventClickEmits;
-export interface ActionsExpose {}
-
+export interface ActionsExpose extends ConstrExpose<HTMLDivElement, object> {}
+/** Available slots for the Actions component @keywords actions, slots */
 export interface ActionsSlots {
-  /** Slot for the main list of actions. @keywords default, slot, actions */
-  default?(props: any): any;
-  /** Slot for the secondary list of actions. @keywords secondary, slot, actions */
-  secondary?(props: any): any;
+    /** Main actions list slot @keywords default, actions */
+    default?(props: any): any;
+    /** Secondary actions list slot @keywords secondary, actions */
+    secondary?(props: any): any;
 }
-
 export type ActionsClasses = {
-  main: ConstrClass;
-  item: string;
-  list: string;
-  secondary: string;
-  spacer: string;
+    main: ConstrClass;
+    item: string;
+    list: string;
+    secondary: string;
+    spacer: string;
 };

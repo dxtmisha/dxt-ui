@@ -1,17 +1,15 @@
-// md5:6dc155d34b6242e0d6413d4300e7b072 true
+// md5:1688e96c56270d9a4577c573d35d8ec1 true
 import type { VNode } from 'vue';
-import type { ConstrClass, ListSelectedList } from '@dxtmisha/functional';
-
+import type { ConstrClass, ListSelectedList, ConstrExpose } from '@dxtmisha/functional';
 export type ChipGroupComponents = ChipComponentInclude;
 export type ChipGroupEmits = EventClickEmits & ModelEmitsSelected<ListSelectedList>;
-export interface ChipGroupExpose {}
-
+export interface ChipGroupExpose extends ConstrExpose<HTMLDivElement, object> {}
 export interface ChipGroupSlots {
-  /** Slot for displaying a custom list of chips. @keywords slot, default, chips */
-  default?(props?: Record<string, unknown>): VNode[];
+    /** Custom chip list slot */
+    default?(props?: Record<string, unknown>): VNode[];
 }
-
 export type ChipGroupClasses = {
-  main: ConstrClass;
-  item: string;
+    /** Root element class */
+    main: ConstrClass;
+    item: string;
 };

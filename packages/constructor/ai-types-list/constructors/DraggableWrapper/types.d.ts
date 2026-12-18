@@ -1,20 +1,26 @@
-// md5:e9c7009c805767bee24511dce0d9e1cc true
-import type { ConstrClass } from '@dxtmisha/functional';
+// md5:2ec01d65175be0a8f8c0b8f85fa3331a true
+import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type DraggableWrapperComponents = {};
+/** Emitted events for drag-and-drop and sorting completion @keywords events, emit, drag, drop, sort */
 export type DraggableWrapperEmits = {
-  drop: [parameters: DraggableWrapperEventParameters];
-  position: [parameters: DraggableWrapperEventParameters];
+    /** Emitted when dragging completes on a drop target element */
+    drop: [parameters: DraggableWrapperEventParameters];
+    /** Emitted when dragging completes on a sorting position */
+    position: [parameters: DraggableWrapperEventParameters];
 };
-export interface DraggableWrapperExpose {
-  /** Helper method to calculate the reordered array after a drop. @keywords draggable, reorder, drop, array */
-  toNewPosition<T extends { value?: unknown }>(values: readonly T[], parameters: DraggableWrapperEventParameters): T[];
+/** Exposed component properties and array reordering utility @keywords expose, reorder */
+export interface DraggableWrapperExpose extends ConstrExpose<HTMLDivElement, object> {
+    /** Calculates a reordered array after a drop event @keywords reorder, sort, drop, array */
+    toNewPosition<T extends {
+        value?: unknown;
+    }>(values: readonly T[], parameters: DraggableWrapperEventParameters): T[];
 }
 export interface DraggableWrapperSlots {
-  /** Default slot containing the draggable children. @keywords slot, default, draggable */
-  default?(props: DraggableWrapperControl): any;
+    /** Default slot receiving draggable wrapper controls @keywords slot, default, control */
+    default?(props: DraggableWrapperControl): any;
 }
 export type DraggableWrapperClasses = {
-  main: ConstrClass;
-  item: string;
-  square: string;
+    main: ConstrClass;
+    item: string;
+    square: string;
 };
