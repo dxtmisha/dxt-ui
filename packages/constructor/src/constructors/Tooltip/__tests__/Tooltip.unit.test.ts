@@ -122,14 +122,14 @@ describe('Tooltip (unit)', () => {
   it('should evaluate isShow() and isArrow() lazily', () => {
     const { tooltip } = createTooltip({ label: 'Hint', arrowShow: true })
 
-    expect(tooltip.isShow()).toBe(false)
+    expect(tooltip.i('status').isShow()).toBe(false)
     expect(tooltip.isArrow()).toBe(false)
     expect(tooltip.hasInstance('arrow')).toBe(false)
 
     tooltip.i('status').setOpen(true)
     tooltip.i('status').setPreparation(true)
 
-    expect(tooltip.isShow()).toBe(true)
+    expect(tooltip.i('status').isShow()).toBe(true)
     expect(tooltip.isArrow()).toBe(true)
   })
 
@@ -150,7 +150,7 @@ describe('Tooltip (unit)', () => {
     expect(binds['aria-labelledby']).toBe('tip-label')
 
     expectTypeOf(tooltip.role).toEqualTypeOf<RoleType>()
-    expectTypeOf(tooltip.isShow()).toEqualTypeOf<boolean>()
+    expectTypeOf(tooltip.i('status').isShow()).toEqualTypeOf<boolean>()
     expectTypeOf(tooltip.isArrow()).toEqualTypeOf<boolean>()
   })
 })

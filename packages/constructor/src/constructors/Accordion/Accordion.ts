@@ -8,8 +8,6 @@ import {
   DesignLogicAbstract
 } from '@dxtmisha/functional'
 
-import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
-import { DescriptionInclude } from '../../classes/DescriptionInclude'
 import { EventClickInclude } from '../../classes/EventClickInclude'
 import { ModelInclude } from '../../classes/ModelInclude'
 import {
@@ -74,7 +72,8 @@ export class Accordion extends DesignLogicAbstract<
       item: AccordionHead,
       parameters: () => [
         this.props,
-        () => this.i('event')
+        () => this.i('event'),
+        this.slots
       ]
     },
     model: {
@@ -99,23 +98,7 @@ export class Accordion extends DesignLogicAbstract<
         this.naming,
         this.components,
         this.onEmitsTransform,
-        () => {
-          const head = this.i('head')
-          const hasDescription = DescriptionInclude.is(this.props, this.slots)
-            || Boolean(this.props.cellAttrs?.description)
-
-          return {
-            'adaptive': 'planeAlways',
-            'inDom': true,
-            'open': this.getOpenProp(),
-            'section': true,
-
-            ...AriaStaticInclude.labelledby(head.getLabelId()),
-            ...AriaStaticInclude.describedby(hasDescription ? head.getDescriptionId() : undefined),
-
-            'data-divider': this.props.divider ? 'divider' : undefined
-          }
-        }
+        () => this.i('head').getBindsSection(this.getOpenProp())
       ]
     }
   }

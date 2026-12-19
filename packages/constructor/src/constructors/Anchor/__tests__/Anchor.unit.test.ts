@@ -159,7 +159,7 @@ describe('Anchor (unit)', () => {
         { to: CustomTo }
       )
 
-      anchor.go()
+      anchor.i('to').go()
 
       expect(customGo).toHaveBeenCalledTimes(1)
       expect(anchor.hasInstance('to')).toBe(true)

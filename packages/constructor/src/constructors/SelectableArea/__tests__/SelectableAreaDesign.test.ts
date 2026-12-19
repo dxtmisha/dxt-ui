@@ -5,6 +5,7 @@ import { renderToString } from 'vue/server-renderer'
 import { type ConstrClasses, type ConstrExpose, type ConstrStyles, ServerStorage } from '@dxtmisha/functional'
 
 import { SelectableArea } from '../SelectableArea'
+import { SelectableAreaItem } from '../SelectableAreaItem'
 import { SelectableAreaDesign } from '../SelectableAreaDesign'
 import type { SelectableAreaControl } from '../basicTypes'
 import type { SelectableAreaPropsBasic } from '../props'
@@ -71,10 +72,25 @@ describe('SelectableAreaDesign', () => {
     const resetSpy = vi.fn()
     const setSelectedSpy = vi.fn()
 
+    class CustomSelectableAreaItem extends SelectableAreaItem {
+      override readonly reset = resetSpy
+    }
+
     /** Custom SelectableArea logic subclass for DI verification / Пользовательский подкласс SelectableArea для проверки DI */
     class CustomSelectableArea extends SelectableArea {
-      override readonly reset = resetSpy
       override readonly setSelected = setSelectedSpy
+
+      constructor(...parameters: ConstructorParameters<typeof SelectableArea>) {
+        super(
+          parameters[0],
+          parameters[1],
+          parameters[2],
+          parameters[3],
+          parameters[4],
+          parameters[5],
+          { item: CustomSelectableAreaItem }
+        )
+      }
     }
 
     const props = reactive<SelectableAreaPropsBasic>({ tag: 'article' })

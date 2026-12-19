@@ -31,7 +31,7 @@ describe('ListGroup (SSR)', () => {
         'data-open': 'open',
         'data-divider': 'divider'
       })
-      expect(group.isOpen()).toBe(true)
+      expect(group.i('open').is()).toBe(true)
     })
 
     scope.stop()

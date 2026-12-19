@@ -27,7 +27,7 @@ describe('ListMenu (SSR)', () => {
     scope.run(() => {
       const menu = new ListMenu(props, element, naming)
 
-      expect(menu.isOpen()).toBe(true)
+      expect(menu.i('open').is()).toBe(true)
       expect(menu.binds).toEqual({
         open: true,
         inert: false,

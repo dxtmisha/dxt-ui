@@ -191,7 +191,7 @@ export class AnchorDesign<
    */
   protected initExpose(): EXPOSE {
     return {
-      go: this.item.go
+      go: () => this.item.i('to').go()
     } as EXPOSE
   }
 

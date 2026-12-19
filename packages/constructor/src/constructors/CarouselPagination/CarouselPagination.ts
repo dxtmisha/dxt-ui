@@ -171,7 +171,7 @@ export class CarouselPagination extends DesignLogicAbstract<
    */
   get classes(): ConstrClassObject {
     return {
-      [this.naming.getStatusClass('hide')]: this.isHide()
+      [this.naming.getStatusClass('hide')]: this.i('items').isHide()
     }
   }
 
@@ -195,16 +195,6 @@ export class CarouselPagination extends DesignLogicAbstract<
    */
   get tag(): string {
     return this.props.tag || 'div'
-  }
-
-  /**
-   * Checks whether the pagination should be hidden (e.g. when `hideIfOne` is true and count <= 1).
-   *
-   * Проверяет, должна ли пагинация быть скрыта (например, при `hideIfOne: true` и количестве слайдов <= 1).
-   * @returns true if pagination should be hidden / true, если пагинация должна быть скрыта
-   */
-  isHide(): boolean {
-    return this.i('items').isHide()
   }
 
   /**

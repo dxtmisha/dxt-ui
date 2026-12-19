@@ -188,13 +188,4 @@ export class SelectableArea extends DesignLogicAbstract<
   readonly setSelected = (value: string | readonly string[]): void => {
     this.i('item').set(value)
   }
-
-  /**
-   * Resets the current selection.
-   *
-   * Сбрасывает текущий выбор.
-   */
-  readonly reset = (): void => {
-    this.i('item').reset()
-  }
 }

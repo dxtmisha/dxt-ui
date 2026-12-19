@@ -1,6 +1,6 @@
-- `default(props: { onResize(): void }): VNode[]` — Основной слот для размещения главного содержимого с поддержкой синхронизации прокрутки и колбэком `onResize` для ручного пересчёта ширины.
-- `context(props: ScrollStickyBindItem): VNode[]` — Слот для кастомной замены обёртки целевого контейнера.
-- `scroll(props: ScrollStickyBindItem): VNode[]` — Слот для кастомной замены элемента липкой полосы прокрутки (не рендерится при `visible: false`).
+- `default(props: { onResize(): void }): any` — Основной слот для размещения главного содержимого с поддержкой синхронизации прокрутки и колбэком `onResize` для ручного пересчёта ширины.
+- `context(props: ScrollStickyBindItem): any` — Слот для кастомной замены обёртки целевого контейнера.
+- `scroll(props: ScrollStickyBindItem): any` — Слот для кастомной замены элемента липкой полосы прокрутки (не рендерится при `visible: false`).
 
 > **ScrollStickyBindItem:**
 > - `ref: Ref<HTMLElement | undefined>` — реактивная ссылка на привязанный элемент.

@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { HeadroomEmitsInclude, HeadroomExposeInclude } from '../../types/headroomTypes'
 
@@ -31,7 +30,7 @@ export type HeadroomExpose = ConstrExpose<HTMLDivElement, HeadroomExposeInclude>
  */
 export interface HeadroomSlots {
   /** Default slot for headroom content / Основной слот для содержимого headroom */
-  default?(props?: Record<string, unknown>): VNode[]
+  default?(props?: Record<string, unknown>): any
 }
 
 /**

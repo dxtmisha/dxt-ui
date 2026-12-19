@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrItem, ConstrExpose } from '@dxtmisha/functional'
 
 /**
@@ -34,9 +33,9 @@ export interface ComponentOutletExpose<
  */
 export interface ComponentOutletSlots {
   /** Default slot forwarded to the resolved component / Слот по умолчанию, передаваемый в разрешённый компонент */
-  default?(props: ConstrItem): VNode[]
+  default?(props: ConstrItem): any
   /** Named slots forwarded to the resolved component / Именованные слоты, передаваемые в разрешённый компонент */
-  [key: string]: ((props: ConstrItem) => VNode[]) | undefined
+  [key: string]: ((props: ConstrItem) => any) | undefined
 }
 
 /**

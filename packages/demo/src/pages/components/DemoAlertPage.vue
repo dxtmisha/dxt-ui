@@ -343,6 +343,10 @@ const onRestoreDismissible = (): void => {
             label="Skeleton Loading Alert"
             description="Displays skeleton placeholder blocks while active."
             icon="info"
+            button="Undo"
+            close-button
+            :actions-list="[{ label: 'Accept' }]"
+            is-skeleton
           />
         </D1Skeleton>
         <D1Alert

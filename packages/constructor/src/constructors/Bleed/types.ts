@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 /**
@@ -30,7 +29,7 @@ export interface BleedExpose extends ConstrExpose<HTMLDivElement, object> {
  */
 export interface BleedSlots {
   /** Slot for default bleed content / Слот для основного содержимого Bleed */
-  default?(props?: Record<string, unknown>): VNode[]
+  default?(props?: Record<string, unknown>): any
 }
 
 /**

@@ -85,7 +85,7 @@ export class BreadcrumbItemDesign<
 
     if (
       this.components
-      && !this.item.isReadonly()
+      && !this.item.i('enabled').isReadonly
       && iconArrow
     ) {
       return this.components.render(

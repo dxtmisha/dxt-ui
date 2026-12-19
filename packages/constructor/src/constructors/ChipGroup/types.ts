@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ListSelectedList, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ChipComponentInclude } from '../Chip'
@@ -34,7 +33,7 @@ export interface ChipGroupExpose extends ConstrExpose<HTMLDivElement, object> {
  */
 export interface ChipGroupSlots {
   /** Slot for displaying a custom list of chips / Слот для отображения пользовательского списка чипов */
-  default?(props?: Record<string, unknown>): VNode[]
+  default?(props?: Record<string, unknown>): any
 }
 
 /**

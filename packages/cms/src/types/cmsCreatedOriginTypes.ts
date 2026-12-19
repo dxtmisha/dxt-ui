@@ -8,9 +8,9 @@ export interface CmsCreatedOrigin {
   /** System status / Системный статус */
   systemStatus: string
   /** Creation timestamp / Дата создания */
-  createdAt: string | Date
+  createdAt: string
   /** Last update timestamp / Дата последнего обновления */
-  updatedAt: string | Date
+  updatedAt: string
   /** Unique origin code / Уникальный код источника */
   code: string
   /** Display name or translation key / Название или ключ перевода */

@@ -55,3 +55,29 @@ ComponentStorage.addList(cmsComponentList)
 
 const renderButton = ComponentStorage.render('button', { label: 'Save' })
 ```
+
+---
+
+#### 3. Composable Naming Rules (`useCms<Entity>`)
+
+- **Mandatory Entity Prefix**: Every property and method returned by a CMS composable (`useCms<Entity>`) **MUST** include the entity name as a prefix or qualifier:
+  - State / values: `<entity><Field>` (e.g., `user`, `userSession`, `userRoles`, `userPermissions`, `userLoading`, `userErrorItem`)
+  - Boolean flags: `is<Entity><State>` (e.g., `isUserAuthenticated`)
+  - Predicates & actions: `<verb><Entity>[<Target>]` (e.g., `hasUserRole`, `hasUserPermission`, `initUser`, `resetUser`)
+- **No Unprefixed Generic Names**: Never return bare names such as `loading`, `errorItem`, `session`, `roles`, `init`, or `reset` — this avoids collisions when destructuring multiple composables in the same scope.
+
+```typescript
+const {
+  user,
+  userSession,
+  isUserAuthenticated,
+  userRoles,
+  userPermissions,
+  userLoading,
+  userErrorItem,
+  hasUserRole,
+  hasUserPermission,
+  initUser,
+  resetUser
+} = useCmsUser()
+```

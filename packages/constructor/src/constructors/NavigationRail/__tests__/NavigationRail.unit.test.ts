@@ -225,7 +225,7 @@ describe('NavigationRail (Unit)', () => {
 
       const [menuItem] = rail.list
       expect(rail.isOpenGroup(menuItem!)).toBe(true)
-      expect(rail.getList(menuItem!)).toHaveLength(1)
+      expect(rail.i('data').getSubList(menuItem!).fullData.value).toHaveLength(1)
 
       const itemBinds = rail.getItem({
         index: 'home',

@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { EventClickEmits, EventClickExpose } from '../../types/eventClickTypes'
@@ -36,7 +35,7 @@ export interface IconExpose extends EventClickExpose, ConstrExpose<HTMLElement, 
  */
 export interface IconSlots {
   /** Slot for custom icon content / Слот для пользовательского контента иконки */
-  default?(props: unknown): VNode[]
+  default?(props: unknown): any
 }
 
 /**

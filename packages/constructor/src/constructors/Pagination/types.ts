@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { EventClickEmits, EventClickValue } from '../../types/eventClickTypes'
@@ -64,11 +63,11 @@ export interface PaginationExpose extends ConstrExpose<HTMLDivElement, object> {
  */
 export interface PaginationSlots {
   /** Slot at the very beginning of the component / Слот в самом начале компонента */
-  leading?(props?: Record<string, unknown>): VNode[]
+  leading?(props?: Record<string, unknown>): any
   /** Slot in the middle before the spacer / Слот в середине перед разделителем (spacer) */
-  info?(props?: Record<string, unknown>): VNode[]
+  info?(props?: Record<string, unknown>): any
   /** Slot at the very end of the component / Слот в самом конце компонента */
-  trailing?(props?: Record<string, unknown>): VNode[]
+  trailing?(props?: Record<string, unknown>): any
 }
 
 /**

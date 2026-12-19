@@ -82,7 +82,7 @@ export class ChipGroupDesign<
   readonly renderList = (): VNode[] => {
     const children: VNode[] = []
 
-    for (const item of this.item.getList()) {
+    for (const item of this.item.i('data').fullData.value) {
       const node = this.renderItem(item)
 
       if (node) {

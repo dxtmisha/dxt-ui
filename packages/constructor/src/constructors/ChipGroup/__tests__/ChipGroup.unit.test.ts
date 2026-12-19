@@ -48,7 +48,7 @@ describe('ChipGroup (unit)', () => {
     expect(instance.hasInstance('event')).toBe(false)
     expect(instance.hasInstance('model')).toBe(false)
 
-    const items = instance.getList()
+    const items = instance.i('data').fullData.value
     expect(items).toHaveLength(1)
     expect(instance.hasInstance('data')).toBe(true)
     expect(instance.hasInstance('model')).toBe(true)
@@ -64,13 +64,13 @@ describe('ChipGroup (unit)', () => {
       selected: 0
     })
 
-    expect(instance.getList()[0]?.selected).toBe(true)
-    expect(instance.getList()[1]?.selected).toBe(false)
+    expect(instance.i('data').fullData.value[0]?.selected).toBe(true)
+    expect(instance.i('data').fullData.value[1]?.selected).toBe(false)
 
     props.modelSelected = 1
     await nextTick()
-    expect(instance.getList()[0]?.selected).toBe(false)
-    expect(instance.getList()[1]?.selected).toBe(true)
+    expect(instance.i('data').fullData.value[0]?.selected).toBe(false)
+    expect(instance.i('data').fullData.value[1]?.selected).toBe(true)
   })
 
   it('should support custom keyLabel and keyValue mappings', () => {
@@ -84,7 +84,7 @@ describe('ChipGroup (unit)', () => {
       selected: 'k2'
     })
 
-    const items = instance.getList()
+    const items = instance.i('data').fullData.value
     expect(items[0]?.label).toBe('First')
     expect(items[0]?.value).toBe('k1')
     expect(items[0]?.selected).toBe(false)
@@ -139,6 +139,6 @@ describe('ChipGroup (unit)', () => {
 
   it('should handle empty or undefined list safely', () => {
     const { instance } = createChipGroup({})
-    expect(instance.getList()).toEqual([])
+    expect(instance.i('data').fullData.value).toEqual([])
   })
 })

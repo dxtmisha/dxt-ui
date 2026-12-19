@@ -117,7 +117,7 @@ export class SelectableAreaDesign<
    */
   protected initExpose(): EXPOSE {
     return {
-      reset: this.item.reset,
+      reset: () => this.item.i('item').reset(),
       setSelected: this.item.setSelected
     } as EXPOSE
   }

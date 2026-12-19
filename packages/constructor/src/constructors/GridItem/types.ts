@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 /**
@@ -32,7 +31,7 @@ export interface GridItemExpose extends ConstrExpose<HTMLDivElement, object> {
  */
 export interface GridItemSlots {
   /** Slot for default grid item content / Слот для основного содержимого элемента сетки */
-  default?(props?: Record<string, unknown>): VNode[]
+  default?(props?: Record<string, unknown>): any
 }
 
 /**

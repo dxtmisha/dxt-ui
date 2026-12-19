@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ListSelectedList, ConstrExpose } from '@dxtmisha/functional'
 import type { EventClickEmits, EventClickExpose } from '../../types/eventClickTypes'
 
@@ -37,7 +36,7 @@ export interface CollageExpose extends EventClickExpose, ConstrExpose<HTMLElemen
  */
 export interface CollageSlots {
   /** Default slot for custom content / Слот по умолчанию для пользовательского содержимого */
-  default?(props?: Record<string, unknown>): VNode[]
+  default?(props?: Record<string, unknown>): any
 }
 
 /**

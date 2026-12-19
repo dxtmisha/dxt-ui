@@ -32,7 +32,7 @@ describe('ListMenu (Logic Orchestrator)', () => {
         expect(menu.instantiatedItems.open).toBeUndefined()
         expect(menu.instantiatedItems.window).toBeUndefined()
 
-        expect(menu.isOpen()).toBe(false)
+        expect(menu.i('open').is()).toBe(false)
         expect(menu.hasInstance('open')).toBe(true)
         expect(menu.hasInstance('window')).toBe(false)
 
@@ -96,7 +96,7 @@ describe('ListMenu (Logic Orchestrator)', () => {
 
         expect(menu.i('open')).toBeInstanceOf(CustomListGroupOpen)
         expect(menu.i('window')).toBeInstanceOf(CustomWindowInclude)
-        expect(menu.isOpen()).toBe(true)
+        expect(menu.i('open').is()).toBe(true)
         expect(menu.binds.open).toBe(true)
       })
 
@@ -119,7 +119,7 @@ describe('ListMenu (Logic Orchestrator)', () => {
       scope.run(() => {
         const menu = new ListMenu(props, element, naming)
 
-        expect(menu.isOpen()).toBe(false)
+        expect(menu.i('open').is()).toBe(false)
         expect(menu.binds).toEqual({
           open: false,
           inert: false,
@@ -143,7 +143,7 @@ describe('ListMenu (Logic Orchestrator)', () => {
         props.autoClose = false
         props.disableFocusReturn = true
 
-        expect(menu.isOpen()).toBe(true)
+        expect(menu.i('open').is()).toBe(true)
         expect(menu.binds.open).toBe(true)
         expect(menu.i('window').binds.value).toMatchObject({
           axis: 'y',
@@ -153,7 +153,7 @@ describe('ListMenu (Logic Orchestrator)', () => {
         })
 
         props.open = false
-        expect(menu.isOpen()).toBe(false)
+        expect(menu.i('open').is()).toBe(false)
         expect(menu.binds.open).toBe(false)
       })
 
@@ -193,15 +193,15 @@ describe('ListMenu (Logic Orchestrator)', () => {
           }
         }
 
-        expect(menu.isOpen()).toBe(false)
+        expect(menu.i('open').is()).toBe(false)
 
         triggerWindow(true)
-        expect(menu.isOpen()).toBe(true)
+        expect(menu.i('open').is()).toBe(true)
         expect(menu.binds.open).toBe(true)
         expect(emits).toHaveBeenCalledWith('window', expect.objectContaining({ id: 'menu-1', open: true }))
 
         triggerWindow(false)
-        expect(menu.isOpen()).toBe(false)
+        expect(menu.i('open').is()).toBe(false)
         expect(menu.binds.open).toBe(false)
         expect(emits).toHaveBeenCalledWith('window', expect.objectContaining({ id: 'menu-1', open: false }))
       })

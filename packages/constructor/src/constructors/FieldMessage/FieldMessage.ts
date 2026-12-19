@@ -75,8 +75,8 @@ export class FieldMessage extends DesignLogicAbstract<
    */
   get classes(): ConstrClassObject {
     return {
-      [this.naming.getStatusClass('validation')]: this.isValidation(),
-      [this.naming.getStatusClass('warning')]: this.isWarning()
+      [this.naming.getStatusClass('validation')]: this.i('message').isValidation(),
+      [this.naming.getStatusClass('warning')]: this.i('message').isWarning()
     }
   }
 
@@ -128,36 +128,6 @@ export class FieldMessage extends DesignLogicAbstract<
       this.i('message').is()
       || this.callInstance('fieldCounter', item => item.is, false)
     )
-  }
-
-  /**
-   * Checks if there is a helper message.
-   *
-   * Проверяет, есть ли вспомогательное сообщение.
-   * @returns boolean value / логическое значение
-   */
-  isHelper(): boolean {
-    return this.i('message').isHelper()
-  }
-
-  /**
-   * Checks if there is a warning message.
-   *
-   * Проверяет, есть ли предупреждающее сообщение.
-   * @returns boolean value / логическое значение
-   */
-  isWarning(): boolean {
-    return this.i('message').isWarning()
-  }
-
-  /**
-   * Checks if there is a validation message.
-   *
-   * Проверяет, есть ли сообщение о валидации.
-   * @returns boolean value / логическое значение
-   */
-  isValidation(): boolean {
-    return this.i('message').isValidation()
   }
 
   /**

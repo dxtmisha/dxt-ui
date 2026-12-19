@@ -74,12 +74,12 @@ export class Bars extends DesignLogicAbstract<
     description: {
       item: DescriptionInclude,
       canCreate: () => DescriptionInclude.is(
-        { description: this.isAction() ? this.props.actionDescription : this.props.description },
+        { description: this.i('action').action.value ? this.props.actionDescription : this.props.description },
         this.slots
       ),
       parameters: () => [
         () => ({
-          description: this.isAction() ? this.props.actionDescription : this.props.description,
+          description: this.i('action').action.value ? this.props.actionDescription : this.props.description,
           descriptionId: this.props.descriptionId,
           isSkeleton: this.props.isSkeleton
         }),
@@ -99,12 +99,12 @@ export class Bars extends DesignLogicAbstract<
     label: {
       item: LabelInclude,
       canCreate: () => LabelInclude.is(
-        { label: this.isAction() ? this.props.actionLabel : this.props.label },
+        { label: this.i('action').action.value ? this.props.actionLabel : this.props.label },
         this.slots
       ),
       parameters: () => [
         () => ({
-          label: this.isAction() ? this.props.actionLabel : this.props.label,
+          label: this.i('action').action.value ? this.props.actionLabel : this.props.label,
           labelId: this.props.labelId,
           isSkeleton: this.props.isSkeleton
         }),
@@ -232,7 +232,7 @@ export class Bars extends DesignLogicAbstract<
    * @returns aria-live value / значение aria-live
    */
   get ariaLive(): 'polite' | 'off' | undefined {
-    if (this.isActionPossible()) {
+    if (this.i('action').isPossible()) {
       return 'polite'
     }
 
@@ -246,7 +246,7 @@ export class Bars extends DesignLogicAbstract<
    * @returns button label / название кнопки
    */
   get backLabel(): string | number | undefined {
-    return this.isAction() ? undefined : this.backBinds.value?.label
+    return this.i('action').action.value ? undefined : this.backBinds.value?.label
   }
 
   /**
@@ -257,28 +257,8 @@ export class Bars extends DesignLogicAbstract<
    */
   get classes(): ConstrClassObject {
     return {
-      [this.naming.getStatusClass('action')]: this.isAction()
+      [this.naming.getStatusClass('action')]: this.i('action').action.value
     }
-  }
-
-  /**
-   * Checks if action mode is currently active.
-   *
-   * Проверяет, активен ли в данный момент режим действий.
-   * @returns true if action mode is active / true, если режим действий активен
-   */
-  isAction(): boolean {
-    return this.i('action').action.value
-  }
-
-  /**
-   * Checks if action mode is possible.
-   *
-   * Проверяет, возможен ли режим действий.
-   * @returns true if action mode is possible / true, если режим действий возможен
-   */
-  isActionPossible(): boolean {
-    return this.i('action').isPossible()
   }
 
   /**

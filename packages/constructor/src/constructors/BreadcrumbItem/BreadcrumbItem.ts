@@ -108,7 +108,7 @@ export class BreadcrumbItem extends DesignLogicAbstract<
    * @returns ARIA attributes object / объект ARIA-атрибутов
    */
   get aria(): AriaList {
-    if (this.isReadonly()) {
+    if (this.i('enabled').isReadonly) {
       return AriaStaticInclude.current('page')
     }
 
@@ -135,7 +135,7 @@ export class BreadcrumbItem extends DesignLogicAbstract<
    * @returns element bindings / привязки элемента
    */
   get binds(): ConstrBind {
-    if (this.isReadonly()) {
+    if (this.i('enabled').isReadonly) {
       return {
         ...this.aria
       }
@@ -187,16 +187,6 @@ export class BreadcrumbItem extends DesignLogicAbstract<
    * @returns HTML tag name / имя HTML-тега
    */
   get tag(): string {
-    return this.isReadonly() ? 'span' : 'a'
-  }
-
-  /**
-   * Checks whether the breadcrumb item is in readonly (current-page) state.
-   *
-   * Проверяет, находится ли элемент хлебных крошек в состоянии только для чтения (текущая страница).
-   * @returns true if readonly / true, если только для чтения
-   */
-  isReadonly(): boolean {
-    return this.i('enabled').isReadonly
+    return this.i('enabled').isReadonly ? 'span' : 'a'
   }
 }

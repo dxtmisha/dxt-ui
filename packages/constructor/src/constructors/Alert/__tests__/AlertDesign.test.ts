@@ -162,4 +162,66 @@ describe('AlertDesign', () => {
     root.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'opacity' }))
     expect(externalTransition).toHaveBeenCalledTimes(1)
   })
+
+  it('should render skeleton classes on label and description only when isSkeleton is set and pass it to buttons', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    cleanups.push(() => container.remove())
+
+    const props: AlertProps = reactive({
+      role: 'alert',
+      label: 'Skeleton Title',
+      description: 'Skeleton Text',
+      button: 'Undo',
+      isSkeleton: false
+    })
+    const buttonProps: Array<Record<string, any>> = []
+    const ButtonStub = defineComponent({
+      inheritAttrs: false,
+      setup(_, { attrs }) {
+        return () => {
+          buttonProps.push({ ...attrs })
+          return h('button', { class: 'stub-button' })
+        }
+      }
+    })
+
+    const Component = defineComponent({
+      setup() {
+        const classesToken = computed<ConstrClasses>(() => ({
+          main: { 'd1-alert': true }
+        }))
+        const design = new AlertDesign<
+          AlertComponents,
+          AlertExpose,
+          AlertClasses,
+          AlertProps
+        >('d1.alert', props, {
+          classes: classesToken,
+          components: { button: ButtonStub } as any
+        })
+
+        return design.render()
+      }
+    })
+
+    const app = createApp(Component)
+    app.mount(container)
+    cleanups.push(() => app.unmount())
+    await nextTick()
+
+    const label = (): string => container.querySelector('.d1-alert__label')?.className ?? ''
+    const description = (): string => container.querySelector('.d1-alert__description')?.className ?? ''
+
+    expect(label()).not.toContain('skeleton')
+    expect(description()).not.toContain('skeleton')
+    expect(buttonProps.every(item => !item.isSkeleton)).toBe(true)
+
+    props.isSkeleton = true
+    await nextTick()
+
+    expect(label()).toContain('skeleton')
+    expect(description()).toContain('skeleton')
+    expect(buttonProps.some(item => item.isSkeleton === true || item['is-skeleton'] === true)).toBe(true)
+  })
 })

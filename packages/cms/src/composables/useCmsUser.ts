@@ -5,6 +5,8 @@ import {
 } from '@dxtmisha/functional'
 
 import { CmsApiPath } from '../classes/CmsApiPath'
+import { CmsRoleList } from '../classes/CmsRoleList'
+import { CmsSessionItem } from '../classes/CmsSessionItem'
 import type {
   CmsAuthSessionData,
   UseCmsUserReturn
@@ -12,25 +14,64 @@ import type {
 
 /**
  * Scope-isolated reactive composable for resolving the current authenticated CMS user (`GET /auth/me`).
+ * Exposes the user record, wrapped session (`CmsSessionItem`), roles (`CmsRoleList`),
+ * aggregated permissions (`CmsPermissionList`), role/permission check helpers, request state, and lifecycle methods.
  *
  * Изолированный по области видимости реактивный composable для получения текущего аутентифицированного пользователя CMS (`GET /auth/me`).
+ * Предоставляет запись пользователя, обёртку сессии (`CmsSessionItem`), список ролей (`CmsRoleList`),
+ * объединённый список прав (`CmsPermissionList`), функции проверки ролей и прав, состояние запроса и методы управления.
+ * @returns Reactive CMS user state and helper methods / Реактивное состояние пользователя CMS и вспомогательные методы
  */
 export const useCmsUser = /* #__PURE__ */ executeUseLocal((): UseCmsUserReturn => {
+  /** Reactive API request for the current session / Реактивный API-запрос текущей сессии */
   const meRequest = useApiRef<CmsAuthSessionData>(
-    CmsApiPath.getUrl('/auth/me')
+    CmsApiPath.getUrl('auth:me')
   )
 
+  /** Current authenticated user record / Текущая запись аутентифицированного пользователя */
   const user = computed(() => meRequest.data.value?.user)
-  const session = computed(() => meRequest.data.value?.session)
-  const isAuthenticated = computed(() => Boolean(meRequest.data.value?.user && meRequest.data.value?.session))
+  /** Wrapped active session item / Обёртка текущей активной сессии */
+  const userSession = computed(() => new CmsSessionItem(meRequest.data.value?.session))
+  /** Whether both user and session data are present / Признак наличия данных пользователя и сессии */
+  const isUserAuthenticated = computed(() => Boolean(meRequest.data.value?.user && userSession.value.hasData()))
+  /** Wrapped role list for the current user / Обёрнутый список ролей текущего пользователя */
+  const userRoles = computed(() => new CmsRoleList(meRequest.data.value?.user?.rolesData))
+  /** Aggregated wrapped permission list from the user's roles / Объединённый список прав доступа из ролей пользователя */
+  const userPermissions = computed(() => userRoles.value.getPermissions())
+
+  /**
+   * Checks whether the current user has the specified role code.
+   *
+   * Проверяет, назначена ли текущему пользователю указанная роль.
+   * @param code Role code to check / Код роли для проверки
+   * @returns True if the role is assigned to the user / True, если роль назначена пользователю
+   */
+  const hasUserRole = (code: string): boolean => {
+    return Boolean(user.value?.roles.includes(code))
+  }
+
+  /**
+   * Checks whether the current user has the specified permission code via assigned roles.
+   *
+   * Проверяет, есть ли у текущего пользователя указанное право доступа через назначенные роли.
+   * @param code Permission code to check / Код права доступа для проверки
+   * @returns True if the permission is granted by any assigned role / True, если право предоставляется хотя бы одной ролью
+   */
+  const hasUserPermission = (code: string): boolean => {
+    return userRoles.value.hasPermission(code)
+  }
 
   return {
     user,
-    session,
-    isAuthenticated,
-    loading: meRequest.loading,
-    errorItem: meRequest.errorItem,
-    init: meRequest.init,
-    reset: meRequest.reset
+    userSession,
+    isUserAuthenticated,
+    userRoles,
+    userPermissions,
+    userLoading: meRequest.loading,
+    userErrorItem: meRequest.errorItem,
+    hasUserRole,
+    hasUserPermission,
+    initUser: meRequest.init,
+    resetUser: meRequest.reset
   }
 })

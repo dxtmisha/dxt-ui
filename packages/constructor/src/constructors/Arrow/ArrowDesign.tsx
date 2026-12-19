@@ -177,7 +177,7 @@ export class ArrowDesign<
    */
   protected initExpose(): EXPOSE {
     return {
-      update: this.item.update
+      update: () => this.item.i('position').update()
     } as EXPOSE
   }
 

@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 /**
@@ -28,7 +27,7 @@ export interface AreaExpose extends ConstrExpose<HTMLDivElement, object> {
  *
  * Тип, описывающий доступные слоты.
  */
-export type AreaSlots = Record<string, (props?: Record<string, unknown>) => VNode[]>
+export type AreaSlots = Record<string, (props?: Record<string, unknown>) => any>
 
 /**
  * Type describing subclasses.

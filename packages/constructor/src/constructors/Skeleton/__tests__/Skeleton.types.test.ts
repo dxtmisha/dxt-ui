@@ -1,7 +1,7 @@
 // @vitest-environment node
 import './testWarnings'
 import { describe, expectTypeOf, it } from 'vitest'
-import type { Ref, VNode } from 'vue'
+import type { Ref } from 'vue'
 import type { ConstrBind, ConstrClass, ConstrClassObject } from '@dxtmisha/functional'
 
 import type { Skeleton, SkeletonConstructors } from '../Skeleton'
@@ -71,8 +71,7 @@ describe('Skeleton (contracts checked by TypeScript)', () => {
       expectTypeOf<SkeletonClasses['main']>().toEqualTypeOf<ConstrClass>()
 
       expectTypeOf<Parameters<NonNullable<SkeletonSlots['default']>>>().toEqualTypeOf<[props: SkeletonClassesList]>()
-      expectTypeOf<ReturnType<NonNullable<SkeletonSlots['default']>>>().not.toBeAny()
-      expectTypeOf<ReturnType<NonNullable<SkeletonSlots['default']>>>().toEqualTypeOf<VNode[]>()
+      expectTypeOf<ReturnType<NonNullable<SkeletonSlots['default']>>>().toBeAny()
       expectTypeOf<ConstructorParameters<typeof SkeletonInclude>[0]>().toEqualTypeOf<Readonly<SkeletonPropsInclude>>()
       expectTypeOf<SkeletonComponents>().toBeObject()
       expectTypeOf<SkeletonEmits>().toBeObject()

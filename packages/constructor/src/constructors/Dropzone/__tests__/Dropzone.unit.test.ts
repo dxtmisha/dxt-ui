@@ -256,7 +256,7 @@ describe('Dropzone (orchestrator unit)', () => {
         }
       )
 
-      instance.open()
+      instance.i('input').open()
       expect(openSpy).toHaveBeenCalledTimes(1)
       expect(instance.hasInstance('files')).toBe(false)
 

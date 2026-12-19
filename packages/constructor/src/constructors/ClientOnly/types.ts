@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 /**
@@ -26,7 +25,7 @@ export interface ClientOnlyExpose extends ConstrExpose<HTMLDivElement, object> {
  */
 export interface ClientOnlySlots {
   /** Default slot rendered on the client side / Слот по умолчанию, рендерящийся на стороне клиента */
-  default?(props?: Record<string, unknown>): VNode[]
+  default?(props?: Record<string, unknown>): any
 }
 
 /**

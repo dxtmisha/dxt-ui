@@ -32,7 +32,7 @@ describe('ListGroup (Logic Orchestrator)', () => {
         expect(group.aria).toEqual({ role: 'group' })
         expect(group.hasInstance('open')).toBe(false)
 
-        expect(group.isOpen()).toBe(false)
+        expect(group.i('open').is()).toBe(false)
         expect(group.hasInstance('open')).toBe(true)
       })
 
@@ -60,7 +60,7 @@ describe('ListGroup (Logic Orchestrator)', () => {
         )
 
         expect(group.i('open')).toBeInstanceOf(CustomListGroupOpen)
-        expect(group.isOpen()).toBe(true)
+        expect(group.i('open').is()).toBe(true)
         expect(group.binds['data-open']).toBe('open')
       })
 
@@ -96,12 +96,12 @@ describe('ListGroup (Logic Orchestrator)', () => {
         expect(group.binds['data-divider']).toBe('divider')
 
         group.transformBinds.onTransformLite?.({ type: 'head', open: true })
-        expect(group.isOpen()).toBe(true)
+        expect(group.i('open').is()).toBe(true)
         expect(group.binds['data-open']).toBe('open')
         expect(group.transformBinds.open).toBe(true)
 
         group.transformBinds.onTransformLite?.({ type: 'head', open: false })
-        expect(group.isOpen()).toBe(false)
+        expect(group.i('open').is()).toBe(false)
         expect(group.binds['data-open']).toBe('close')
       })
 
@@ -116,13 +116,13 @@ describe('ListGroup (Logic Orchestrator)', () => {
       scope.run(() => {
         const group = new ListGroup(props, element, naming)
 
-        expect(group.isOpen()).toBe(false)
+        expect(group.i('open').is()).toBe(false)
         props.open = true
-        expect(group.isOpen()).toBe(true)
+        expect(group.i('open').is()).toBe(true)
         expect(group.binds['data-open']).toBe('open')
 
         props.open = false
-        expect(group.isOpen()).toBe(false)
+        expect(group.i('open').is()).toBe(false)
         expect(group.binds['data-open']).toBe('close')
       })
 

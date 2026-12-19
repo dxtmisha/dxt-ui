@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { CarouselItemSlotDefault } from './basicTypes'
@@ -38,7 +37,7 @@ export interface CarouselItemExpose extends EventClickExpose, ConstrExpose<HTMLD
  */
 export interface CarouselItemSlots {
   /** Default slot for slide content / Слот по умолчанию для содержимого слайда */
-  default?(props: CarouselItemSlotDefault): VNode[]
+  default?(props: CarouselItemSlotDefault): any
 }
 
 /**

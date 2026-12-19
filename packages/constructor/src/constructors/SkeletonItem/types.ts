@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 /**
@@ -30,7 +29,7 @@ export interface SkeletonItemExpose extends ConstrExpose<HTMLDivElement, object>
  */
 export interface SkeletonItemSlots {
   /** Default slot for the skeleton item / Слот по умолчанию для элемента скелетона */
-  default?(props?: Record<string, unknown>): VNode[]
+  default?(props?: Record<string, unknown>): any
 }
 
 /**

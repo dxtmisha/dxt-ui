@@ -32,6 +32,25 @@ export class ActionsInclude extends ComponentIncludeAbstract<
   ActionsExpose,
   ActionsSlots
 > {
+  /**
+   * Checks whether actions are present in props and not hidden.
+   *
+   * Проверяет наличие действий в свойствах и что они не скрыты.
+   * @param props actions properties / свойства действий
+   * @returns true if actions should be created / true, если действия должны быть созданы
+   */
+  static is(props?: ActionsPropsInclude): boolean {
+    return Boolean(
+      !props?.actionsHide
+      && (
+        isFilled(props?.actionsList)
+        || isFilled(props?.actionsSecondary)
+        || isFilled(props?.actionsAttrs?.list)
+        || isFilled(props?.actionsAttrs?.listSecondary)
+      )
+    )
+  }
+
   /** Component name / Имя компонента */
   protected override readonly name = 'actions'
   /** Property name for attributes / Имя свойства для атрибутов */

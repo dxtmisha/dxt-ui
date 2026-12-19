@@ -118,7 +118,7 @@ export class TooltipDesign<
    * @returns array of VNodes / массив VNode
    */
   readonly renderTooltip = (): VNode[] => {
-    if (this.item.isShow()) {
+    if (this.item.i('status').isShow()) {
       const children: VNode[] = [
         ...this.item.callInstance('label', item => item.render(), []),
         ...this.item.callInstance('description', item => item.render(), []),

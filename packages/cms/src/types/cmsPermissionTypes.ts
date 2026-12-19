@@ -8,9 +8,9 @@ export interface CmsPermission {
   /** System status / Системный статус */
   systemStatus: string
   /** Creation timestamp / Дата создания */
-  createdAt: string | Date
+  createdAt: string
   /** Last update timestamp / Дата последнего обновления */
-  updatedAt: string | Date
+  updatedAt: string
   /** Unique permission code / Уникальный код права доступа */
   code: string
   /** Display name or translation key / Название или ключ перевода */

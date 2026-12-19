@@ -28,8 +28,8 @@ describe('Bars (SSR)', () => {
     scope.run(() => {
       const bars = new Bars(props, element, naming)
 
-      expect(bars.isAction()).toBe(false)
-      expect(bars.isActionPossible()).toBe(true)
+      expect(bars.i('action').action.value).toBe(false)
+      expect(bars.i('action').isPossible()).toBe(true)
       expect(bars.aria).toEqual({ 'aria-live': 'polite' })
       expect(bars.barsBinds.value?.[0]?.value).toBe('save')
     })

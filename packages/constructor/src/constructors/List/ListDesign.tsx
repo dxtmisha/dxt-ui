@@ -410,7 +410,7 @@ export class ListDesign<
       },
       {
         head: (props: ListGroupSlotsPropsInclude) => this.renderItemGroup(item, props),
-        list: () => this.renderDataByItem('group', this.item.getList(item))
+        list: () => this.renderDataByItem('group', this.item.i('data').getSubList(item).fullData.value)
       }
     )
   }
@@ -434,7 +434,7 @@ export class ListDesign<
       },
       {
         head: (props: WindowControlItem) => this.renderItemMenu(item, props),
-        list: () => this.renderDataByItem('menu', this.item.getList(item))
+        list: () => this.renderDataByItem('menu', this.item.i('data').getSubList(item).fullData.value)
       }
     )
   }

@@ -229,15 +229,6 @@ export class Dropzone extends DesignLogicAbstract<
   }
 
   /**
-   * Opens the native file selection dialog.
-   *
-   * Открывает нативный диалог выбора файлов.
-   */
-  readonly open = (): void => {
-    this.i('input').open()
-  }
-
-  /**
    * Resolves the effective label text with fallback to localized dropzone text when no custom label or default slot is provided.
    *
    * Разрешает итоговый текст метки с резервным локализованным текстом dropzone, если не переданы пользовательская метка или слот по умолчанию.

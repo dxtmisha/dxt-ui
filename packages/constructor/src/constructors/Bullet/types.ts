@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { BulletItemComponentInclude } from '../BulletItem'
@@ -28,7 +27,7 @@ export interface BulletExpose extends ConstrExpose<HTMLUListElement, object> {
  */
 export interface BulletSlots {
   /** Default slot for custom bullet items / Слот по умолчанию для произвольных элементов списка */
-  default?(props?: Record<string, unknown>): VNode[]
+  default?(props?: Record<string, unknown>): any
 }
 
 /**

@@ -68,15 +68,7 @@ export class SnackbarItem extends DesignLogicAbstract<
   protected override readonly constructorItems: ConstrItems<SnackbarItemConstructors> = {
     actions: {
       item: ActionsInclude,
-      canCreate: () => Boolean(
-        !this.props.actionsHide
-        && (
-          isFilled(this.props.actionsList)
-          || isFilled(this.props.actionsSecondary)
-          || isFilled(this.props.actionsAttrs?.list)
-          || isFilled(this.props.actionsAttrs?.listSecondary)
-        )
-      ),
+      canCreate: () => ActionsInclude.is(this.props),
       parameters: () => [
         this.props,
         this.naming,

@@ -204,7 +204,7 @@ export class CarouselPaginationDesign<
    * @returns rendered virtual node or undefined / отрендеренный виртуальный узел или undefined
    */
   protected initRender(): VNode | undefined {
-    if (this.item.isHide()) {
+    if (this.item.i('items').isHide()) {
       return undefined
     }
 

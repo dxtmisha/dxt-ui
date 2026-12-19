@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ScrollStickyBindItem } from './basicTypes'
@@ -38,17 +37,17 @@ export interface ScrollStickySlots {
      * Пересчитывает ширину прокрутки.
      */
     onResize(): void
-  }): VNode[]
+  }): any
 
   /**
    * Slot for context element replacement / Слот для замены элемента контекста
    */
-  context?(props: ScrollStickyBindItem): VNode[]
+  context?(props: ScrollStickyBindItem): any
 
   /**
    * Slot for scroll element replacement / Слот для замены элемента прокрутки
    */
-  scroll?(props: ScrollStickyBindItem): VNode[]
+  scroll?(props: ScrollStickyBindItem): any
 }
 
 /**

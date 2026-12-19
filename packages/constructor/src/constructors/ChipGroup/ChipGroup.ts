@@ -3,7 +3,6 @@ import {
   type ConstrItems,
   DesignLogicAbstract,
   ListDataRef,
-  type ListList,
   type ListSelectedList
 } from '@dxtmisha/functional'
 
@@ -73,16 +72,6 @@ export class ChipGroup extends DesignLogicAbstract<
         () => this.props.multiple
       ]
     }
-  }
-
-  /**
-   * Returns normalized list of chip items with computed selection states.
-   *
-   * Возвращает нормализованный список элементов чипов с вычисленными состояниями выбора.
-   * @returns list of chip items / список элементов чипов
-   */
-  getList(): ListList {
-    return this.i('data').fullData.value
   }
 
   /**

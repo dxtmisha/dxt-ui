@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type {
@@ -57,21 +56,21 @@ export interface CarouselPaginationExpose extends ConstrExpose<HTMLDivElement, o
  */
 export interface CarouselPaginationSlots {
   /** Slot for custom content inside each CarouselPaginationItem / Слот для пользовательского содержимого внутри каждого CarouselPaginationItem */
-  item?(props: CarouselPaginationItemSlotDefault): VNode[]
+  item?(props: CarouselPaginationItemSlotDefault): any
   /** Slot for custom rendering of fraction text / Слот для кастомного рендеринга дроби */
   fraction?(props: {
     binds: CarouselPaginationFractionBinds
     active: number
     total: number
     text: string
-  }): VNode[]
+  }): any
   /** Slot for custom rendering of progress bar / Слот для кастомного рендеринга полосы прогресса */
   progress?(props: {
     binds: CarouselPaginationProgressBinds
     active: number
     total: number
     percent: number
-  }): VNode[]
+  }): any
 }
 
 /**

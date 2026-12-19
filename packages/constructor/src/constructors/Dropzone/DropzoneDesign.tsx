@@ -116,7 +116,7 @@ export class DropzoneDesign<
    */
   protected initExpose(): EXPOSE {
     return {
-      open: this.item.open,
+      open: () => this.item.i('input').open(),
       clear: this.item.clear
     } as EXPOSE
   }

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 
 import D1Alert from './D1Alert.vue'
+import D1Skeleton from '../Skeleton/D1Skeleton.vue'
 import { AlertWikiStorybook } from './wiki'
 
 // :story-import [!] System label / Системная метка
@@ -373,6 +374,42 @@ export const AlertTestActionsAndLinksConfig: Story = {
     await expect(alerts[0].querySelector('.d1-alert__actions')).toBeNull()
     await expect(alerts[1].querySelector('.d1-alert__actions')).toBeInTheDocument()
     await expect(alerts[1].querySelectorAll('.d1-alert__links a').length).toBe(2)
+  }
+}
+export const AlertSkeleton: Story = {
+  name: 'Состояние загрузки со скелетоном',
+  render: () => ({
+    components: { D1Alert, D1Skeleton },
+    template: `
+        
+        <D1Skeleton :active="true">
+          <div class="wiki-storybook-flex-column">
+            <D1Alert
+              :isSkeleton="true"
+              icon="info"
+              label="Deployment in progress"
+              description="The new version is being rolled out to all regions"
+              button="Undo"
+              close-button
+            />
+            <D1Alert
+              :isSkeleton="true"
+              label="Backup completed"
+              description="Snapshot is ready for download"
+              :actions-list="[{ label: 'Download' }]"
+              :actions-secondary="[{ label: 'Later' }]"
+            />
+          </div>
+        </D1Skeleton>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const alerts = canvasElement.querySelectorAll<HTMLElement>('.d1-alert')
+    await expect(alerts.length).toBe(2)
+    await expect(canvasElement.querySelector('.d1-skeleton--active')).toBeInTheDocument()
+    await expect(alerts[0].querySelector('.d1-alert__label')?.className).toContain('skeleton')
+    await expect(alerts[0].querySelector('.d1-alert__description')?.className).toContain('skeleton')
   }
 }
 // :story-items [!] System label / Системная метка

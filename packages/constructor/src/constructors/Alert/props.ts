@@ -4,6 +4,7 @@ import type { ActionsPropsBasic, ActionsPropsInclude } from '../Actions'
 import type { AlertLinkPropsBasic, AlertLinkPropsInclude } from '../AlertLink'
 import type { ButtonPropsBasic } from '../Button'
 import type { IconPropsBasic, IconTrailingPropsInclude } from '../Icon'
+import type { SkeletonPropsInclude } from '../Skeleton'
 
 import type { AriaLivePropsInclude, AriaRolePropsInclude } from '../../types/ariaTypes'
 import type { DescriptionProps } from '../../types/descriptionTypes'
@@ -31,6 +32,7 @@ export type AlertPropsBasic<
   & AriaRolePropsInclude
   & AriaLivePropsInclude
   & TextClosePropsInclude
+  & SkeletonPropsInclude
   & {
     // Value
     /** Trailing button value / Значение для кнопки */

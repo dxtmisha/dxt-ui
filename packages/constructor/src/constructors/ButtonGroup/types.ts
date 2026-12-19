@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ButtonComponentInclude } from '../Button'
@@ -29,7 +28,7 @@ export interface ButtonGroupExpose extends ConstrExpose<HTMLDivElement, object> 
  */
 export interface ButtonGroupSlots {
   /** Default slot for custom button elements / Слот по умолчанию для пользовательских кнопок */
-  default?(props?: Record<string, unknown>): VNode[]
+  default?(props?: Record<string, unknown>): any
 }
 
 /**

@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { DescriptionSlots } from '../../types/descriptionTypes'
@@ -29,10 +28,10 @@ export interface BlockExpose extends ConstrExpose<HTMLDivElement, object> {
  */
 export interface BlockSlots extends HeaderSlotsInclude, DescriptionSlots {
   /** Slot for headline / Слот для заголовка */
-  headline?(props?: Record<string, unknown>): VNode[]
+  headline?(props?: Record<string, unknown>): any
 
   /** Default slot / Слот по умолчанию */
-  default?(props?: Record<string, unknown>): VNode[]
+  default?(props?: Record<string, unknown>): any
 }
 
 /**

@@ -209,13 +209,4 @@ export class Arrow extends DesignLogicAbstract<
 
     return styles
   }
-
-  /**
-   * Updates the position of the arrow.
-   *
-   * Обновляет позицию стрелки.
-   */
-  readonly update = (): void => {
-    this.i('position').update()
-  }
 }

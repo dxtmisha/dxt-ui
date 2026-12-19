@@ -1,1 +1,10 @@
 CmsComponentOutlet
+CmsApiPath
+CmsCodeItemAbstract
+CmsCodeListAbstract
+CmsSessionItem
+CmsCreatedOriginItem
+CmsPermissionItem
+CmsPermissionList
+CmsRoleItem
+CmsRoleList

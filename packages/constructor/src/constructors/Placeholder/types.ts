@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ActionsComponentInclude, ActionsEmitsInclude } from '../Actions'
@@ -36,7 +35,7 @@ export interface PlaceholderExpose extends ConstrExpose<HTMLDivElement, object> 
  */
 export interface PlaceholderSlots extends LabelSlots, DescriptionSlots {
   /** Context slot inserted between description and actions / Слот контекста между описанием и действиями */
-  context?(props?: Record<string, unknown>): VNode[]
+  context?(props?: Record<string, unknown>): any
 }
 
 /**

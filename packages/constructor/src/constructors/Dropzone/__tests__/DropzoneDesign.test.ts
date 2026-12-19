@@ -4,6 +4,7 @@ import { computed, createApp, defineComponent, h, reactive } from 'vue'
 import type { ConstrClasses, ConstrEmit } from '@dxtmisha/functional'
 
 import { Dropzone } from '../Dropzone'
+import { DropzoneInput } from '../DropzoneInput'
 import { DropzoneDesign } from '../DropzoneDesign'
 import type { DropzoneProps } from '../props'
 import type {
@@ -190,9 +191,24 @@ describe('DropzoneDesign (isolated design class)', () => {
       const openSpy = vi.fn()
       const clearSpy = vi.fn()
 
-      class CustomDropzone extends Dropzone {
+      class CustomInput extends DropzoneInput {
         override readonly open = openSpy
+      }
+
+      class CustomDropzone extends Dropzone {
         override readonly clear = clearSpy
+
+        constructor(...parameters: ConstructorParameters<typeof Dropzone>) {
+          super(
+            parameters[0],
+            parameters[1],
+            parameters[2],
+            parameters[3],
+            parameters[4],
+            parameters[5],
+            { input: CustomInput }
+          )
+        }
       }
 
       const { exposed } = mountDesign({}, {}, {}, CustomDropzone)

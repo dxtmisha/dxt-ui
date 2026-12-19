@@ -136,4 +136,55 @@ describe('AccordionHead', () => {
       expect(emitSpy).toHaveBeenCalledWith('click', keyEvent, expect.any(Object))
     })
   })
+
+  describe('getBindsSection', () => {
+    const eventGetter = () => new EventClickInclude()
+
+    it('should return static section bindings with label ARIA reference and open flag', () => {
+      const head = new AccordionHead({}, eventGetter)
+      const binds = head.getBindsSection(true)
+
+      expect(binds).toMatchObject({
+        'adaptive': 'planeAlways',
+        'inDom': true,
+        'open': true,
+        'section': true,
+        'aria-labelledby': head.getLabelId()
+      })
+      expect(binds['aria-describedby']).toBeUndefined()
+      expect(binds['data-divider']).toBeUndefined()
+    })
+
+    it('should keep open undefined when the open state is not controlled', () => {
+      const head = new AccordionHead({}, eventGetter)
+
+      expect(head.getBindsSection().open).toBeUndefined()
+    })
+
+    it('should reference description ID when description comes from props, cellAttrs or slots', () => {
+      const fromProps = new AccordionHead({ description: 'Text' }, eventGetter)
+      const fromCellAttrs = new AccordionHead({ cellAttrs: { description: 'Text' } }, eventGetter)
+      const fromSlots = new AccordionHead({}, eventGetter, { description: () => 'Text' })
+
+      for (const head of [fromProps, fromCellAttrs, fromSlots]) {
+        expect(head.getBindsSection()['aria-describedby']).toBe(head.getDescriptionId())
+      }
+    })
+
+    it('should prefer explicit labelId and descriptionId props', () => {
+      const head = new AccordionHead(
+        { labelId: 'custom-label', descriptionId: 'custom-description', description: 'Text' },
+        eventGetter
+      )
+      const binds = head.getBindsSection()
+
+      expect(binds['aria-labelledby']).toBe('custom-label')
+      expect(binds['aria-describedby']).toBe('custom-description')
+    })
+
+    it('should set data-divider only when the divider prop is enabled', () => {
+      expect(new AccordionHead({ divider: true }, eventGetter).getBindsSection()['data-divider']).toBe('divider')
+      expect(new AccordionHead({ divider: false }, eventGetter).getBindsSection()['data-divider']).toBeUndefined()
+    })
+  })
 })

@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { CellComponentInclude, CellSlotsInclude } from '../Cell'
@@ -32,7 +31,7 @@ export interface SurfaceExpose extends ConstrExpose<HTMLDivElement, object> {
  */
 export interface SurfaceSlots extends CellSlotsInclude {
   /** Main content slot of the surface panel / Основной слот содержимого панели */
-  default?(props?: Record<string, unknown>): VNode[]
+  default?(props?: Record<string, unknown>): any
 }
 
 /**

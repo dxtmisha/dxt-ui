@@ -108,7 +108,7 @@ describe('Arrow (Unit)', () => {
       expect(arrow.direction).toBe(ArrowDirection.TOP)
       expect(arrow.instantiatedItems.position).toBeUndefined()
 
-      arrow.update()
+      arrow.i('position').update()
       expect(arrow.instantiatedItems.position).toBeDefined()
 
       scope.stop()
@@ -149,7 +149,7 @@ describe('Arrow (Unit)', () => {
       const naming = new DesignName('d1.arrow')
 
       const arrow = scope.run(() => new InspectableArrow(props, element, naming))!
-      arrow.update()
+      arrow.i('position').update()
 
       vi.spyOn(arrow.i('element'), 'width', 'get').mockReturnValue(20)
       vi.spyOn(arrow.i('element'), 'height', 'get').mockReturnValue(10)
@@ -157,15 +157,15 @@ describe('Arrow (Unit)', () => {
       expect(arrow.points).toBe('0, 0 10, 10 20, 0')
 
       props.position = 'left'
-      arrow.update()
+      arrow.i('position').update()
       expect(arrow.points).toBe('10, 0 0, 10 10, 20')
 
       props.position = 'right'
-      arrow.update()
+      arrow.i('position').update()
       expect(arrow.points).toBe('0, 0 10, 10 0, 20')
 
       props.position = 'top'
-      arrow.update()
+      arrow.i('position').update()
       expect(arrow.points).toBe('0, 10 10, 0 20, 10')
 
       scope.stop()
@@ -192,7 +192,7 @@ describe('Arrow (Unit)', () => {
       const naming = new DesignName('d1.arrow')
 
       const arrow = scope.run(() => new InspectableArrow(props, element, naming))!
-      arrow.update()
+      arrow.i('position').update()
 
       expect(arrow.classes).toEqual({
         'd1-arrow--direction--bottom': true
@@ -262,21 +262,6 @@ describe('Arrow (Unit)', () => {
       const styles = arrow.styles as Record<string, string | undefined>
       expect(styles['--d1-arrow-sys-shift']).toBeUndefined()
       expect(arrow.instantiatedItems.elementTarget).toBeUndefined()
-
-      scope.stop()
-    })
-
-    it('should delegate update() to position.update()', () => {
-      const scope = effectScope()
-      const props = reactive<ArrowProps>({})
-      const element = ref<HTMLDivElement>()
-      const naming = new DesignName('d1.arrow')
-
-      const arrow = scope.run(() => new InspectableArrow(props, element, naming))!
-      const spyUpdate = vi.spyOn(arrow.i('position'), 'update')
-
-      arrow.update()
-      expect(spyUpdate).toHaveBeenCalledTimes(1)
 
       scope.stop()
     })

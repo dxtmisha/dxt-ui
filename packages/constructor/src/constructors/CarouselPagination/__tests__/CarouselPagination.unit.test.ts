@@ -158,7 +158,7 @@ describe('CarouselPagination (orchestrator unit)', () => {
         hideIfOne: true
       })
 
-      expect(instance.isHide()).toBe(false)
+      expect(instance.i('items').isHide()).toBe(false)
       expect(instance.classes).toEqual({
         'test-pagination--hide': false
       })
@@ -168,7 +168,7 @@ describe('CarouselPagination (orchestrator unit)', () => {
       expect(instance.tag).toBe('div')
 
       props.count = 1
-      expect(instance.isHide()).toBe(true)
+      expect(instance.i('items').isHide()).toBe(true)
       expect(instance.classes).toEqual({
         'test-pagination--hide': true
       })

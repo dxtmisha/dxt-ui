@@ -199,15 +199,6 @@ export class Anchor extends DesignLogicAbstract<
   }
 
   /**
-   * Scrolls to the anchor element.
-   *
-   * Прокручивает страницу к элементу якоря.
-   */
-  readonly go = (): void => {
-    this.i('to').go()
-  }
-
-  /**
    * Go if focus on anchor matches current location hash.
    *
    * Перейти, если текущий хэш адреса совпадает с якорем.

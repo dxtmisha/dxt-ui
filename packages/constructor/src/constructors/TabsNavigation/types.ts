@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrItem, ListSelectedList, ConstrExpose } from '@dxtmisha/functional'
 
 import type { HorizontalScrollComponentInclude } from '../HorizontalScroll'
@@ -43,10 +42,10 @@ export interface TabsNavigationExpose extends ConstrExpose<HTMLDivElement, objec
  */
 export interface TabsNavigationSlots {
   /** Slot for content before the tabs / Слот для содержимого перед вкладками */
-  leading?(props: ConstrItem): VNode[]
+  leading?(props: ConstrItem): any
 
   /** Slot for content after the tabs / Слот для содержимого после вкладок */
-  trailing?(props: ConstrItem): VNode[]
+  trailing?(props: ConstrItem): any
 }
 
 /**

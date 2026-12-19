@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { IconComponentInclude } from '../Icon'
@@ -31,7 +30,7 @@ export interface HeaderExpose extends ConstrExpose<HTMLDivElement, object> {
  */
 export interface HeaderSlots extends LabelSlots, CaptionSlots {
   /** Slot for trailing content / Слот для правого контента */
-  trailing?(props?: Record<string, unknown>): VNode[]
+  trailing?(props?: Record<string, unknown>): any
 }
 
 /**

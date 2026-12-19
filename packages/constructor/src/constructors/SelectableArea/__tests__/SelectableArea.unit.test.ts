@@ -167,7 +167,7 @@ describe('SelectableArea (unit)', () => {
       await nextTick()
       expect(orchestrator.i('item').get()).toEqual(['item-3'])
 
-      orchestrator.reset()
+      orchestrator.i('item').reset()
       await nextTick()
       expect(orchestrator.i('item').get()).toEqual([])
       expect(emits).toHaveBeenCalledWith('update:selected', [])

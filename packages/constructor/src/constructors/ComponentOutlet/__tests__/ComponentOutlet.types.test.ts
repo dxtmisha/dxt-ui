@@ -1,7 +1,6 @@
 // @vitest-environment node
 import './testWarnings'
 import { describe, expectTypeOf, it } from 'vitest'
-import type { VNode } from 'vue'
 import type {
   ComponentStorageReturn,
   ConstrBind,
@@ -64,8 +63,8 @@ describe('ComponentOutlet (contracts checked by TypeScript)', () => {
         expectTypeOf(expose.getElement<HTMLAnchorElement>()).toEqualTypeOf<HTMLAnchorElement | undefined>()
       }).toBeFunction()
 
-      expectTypeOf<ComponentOutletSlots['default']>().toEqualTypeOf<((props: ConstrItem) => VNode[]) | undefined>()
-      expectTypeOf<ComponentOutletSlots['header']>().toEqualTypeOf<((props: ConstrItem) => VNode[]) | undefined>()
+      expectTypeOf<ComponentOutletSlots['default']>().toEqualTypeOf<((props: ConstrItem) => any) | undefined>()
+      expectTypeOf<ComponentOutletSlots['header']>().toEqualTypeOf<((props: ConstrItem) => any) | undefined>()
 
       expectTypeOf<ComponentOutletClasses['main']>().toEqualTypeOf<ConstrClass>()
       expectTypeOf<ComponentOutletComponents>().toBeObject()

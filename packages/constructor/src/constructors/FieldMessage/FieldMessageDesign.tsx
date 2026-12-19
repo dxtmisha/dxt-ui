@@ -83,7 +83,7 @@ export class FieldMessageDesign<
    * @returns array of virtual nodes / массив виртуальных нод
    */
   readonly renderInfo = (): VNode[] => {
-    if (this.item.isHelper()) {
+    if (this.item.i('message').isHelper()) {
       return [
         this.renderMessageItem(
           'message',
@@ -109,7 +109,7 @@ export class FieldMessageDesign<
    * @returns array of virtual nodes / массив виртуальных нод
    */
   readonly renderWarning = (): VNode[] => {
-    if (this.item.isWarning()) {
+    if (this.item.i('message').isWarning()) {
       return [
         this.renderMessageItem(
           'warning',
@@ -132,7 +132,7 @@ export class FieldMessageDesign<
    * @returns array of virtual nodes / массив виртуальных нод
    */
   readonly renderError = (): VNode[] => {
-    if (this.item.isValidation()) {
+    if (this.item.i('message').isValidation()) {
       return [
         this.renderMessageItem(
           'error',

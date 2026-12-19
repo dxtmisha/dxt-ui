@@ -280,19 +280,6 @@ export class NavigationRail extends DesignLogicAbstract<
   }
 
   /**
-   * Returns a sublist for a group item.
-   *
-   * Возвращает подсписок для группового элемента.
-   * @param item list item data / данные элемента списка
-   * @returns sublist items / элементы подсписка
-   */
-  getList(
-    item: ConstrBind<ListDataItem>
-  ): ListList {
-    return this.i('data').getSubList(item).fullData.value
-  }
-
-  /**
    * Internal method to create management item binding properties.
    *
    * Внутренний метод для создания привязочных свойств элемента управления.

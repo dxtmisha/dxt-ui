@@ -69,20 +69,10 @@ export class ListMenu extends DesignLogicAbstract<
    */
   get binds(): ConstrBind<WindowProps> {
     return {
-      open: this.isOpen(),
+      open: this.i('open').is(),
       inert: false,
       autoTabIndex: false,
       closeOnEsc: false
     }
-  }
-
-  /**
-   * Checks whether the menu is currently open.
-   *
-   * Проверяет, открыто ли меню в данный момент.
-   * @returns true if the menu is open / true, если меню открыто
-   */
-  isOpen(): boolean {
-    return this.i('open').is()
   }
 }

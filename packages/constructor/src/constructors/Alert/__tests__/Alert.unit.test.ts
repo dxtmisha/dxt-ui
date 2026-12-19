@@ -106,6 +106,7 @@ describe('Alert (Unit)', () => {
       expect(alert.hasInstance('icon')).toBe(false)
       expect(alert.hasInstance('label')).toBe(false)
       expect(alert.hasInstance('link')).toBe(false)
+      expect(alert.hasInstance('skeleton')).toBe(false)
       expect(alert.hasInstance('text')).toBe(false)
     })
 
@@ -158,6 +159,58 @@ describe('Alert (Unit)', () => {
       expect(alert.callInstance('icon', item => item.hasAtLeastOneIcon(), false)).toBe(true)
       expect(alert.callInstance('button', item => item.is, false)).toBe(true)
       expect(alert.callInstance('buttonClose', item => item.is, false)).toBe(true)
+    })
+  })
+
+  describe('Skeleton', () => {
+    it('should not create skeleton without isSkeleton and create it lazily with it', async () => {
+      const { alert, props } = createMountedAlert({ label: 'Title', description: 'Text' })
+
+      expect(alert.callInstance('skeleton', item => item, undefined)).toBeUndefined()
+      expect(alert.hasInstance('skeleton')).toBe(false)
+
+      props.isSkeleton = true
+      await nextTick()
+
+      expect(alert.callInstance('skeleton', item => item.classes, {})).toBeTruthy()
+      expect(alert.hasInstance('skeleton')).toBe(true)
+    })
+
+    it('should pass skeleton classes to label and description only when isSkeleton is set', async () => {
+      const { alert, props } = createMountedAlert({ label: 'Title', description: 'Text' })
+      const classesOf = (name: 'label' | 'description'): string => JSON.stringify(
+        alert.callInstance(name, item => item.render(), []).map(node => node.props?.class)
+      )
+
+      expect(classesOf('label')).not.toContain('skeleton')
+      expect(classesOf('description')).not.toContain('skeleton')
+
+      props.isSkeleton = true
+      await nextTick()
+
+      expect(classesOf('label')).toContain('skeleton')
+      expect(classesOf('description')).toContain('skeleton')
+    })
+
+    it('should forward isSkeleton to the trailing button, close button and actions buttons', async () => {
+      const { alert, props } = createMountedAlert({
+        button: 'Undo',
+        closeButton: true,
+        actionsList: [{ label: 'Accept' }],
+        actionsSecondary: [{ label: 'Later' }]
+      })
+
+      expect(alert.i('button').binds.value.isSkeleton).toBeUndefined()
+      expect(alert.i('buttonClose').binds.value.isSkeleton).toBeUndefined()
+      expect(alert.i('actions').binds.value.buttonAttrs).toBeUndefined()
+
+      props.isSkeleton = true
+      await nextTick()
+
+      expect(alert.i('button').binds.value.isSkeleton).toBe(true)
+      expect(alert.i('buttonClose').binds.value.isSkeleton).toBe(true)
+      expect(alert.i('actions').binds.value.buttonAttrs).toEqual({ isSkeleton: true })
+      expect(alert.i('actions').binds.value.buttonSecondaryAttrs).toEqual({ isSkeleton: true })
     })
   })
 

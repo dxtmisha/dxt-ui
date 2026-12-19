@@ -15,6 +15,27 @@ afterEach(() => {
 describe('ActionsInclude (Embedding Helper)', () => {
   const naming = new DesignName('d1.modal')
 
+  describe('Static is()', () => {
+    it('should return false for undefined, empty props and empty lists', () => {
+      expect(ActionsInclude.is()).toBe(false)
+      expect(ActionsInclude.is({})).toBe(false)
+      expect(ActionsInclude.is({ actionsList: [], actionsSecondary: [] })).toBe(false)
+      expect(ActionsInclude.is({ actionsAttrs: { list: [], listSecondary: [] } })).toBe(false)
+    })
+
+    it('should return true when actions are in actionsList, actionsSecondary or actionsAttrs', () => {
+      expect(ActionsInclude.is({ actionsList: [{ label: 'OK' }] })).toBe(true)
+      expect(ActionsInclude.is({ actionsSecondary: [{ label: 'Cancel' }] })).toBe(true)
+      expect(ActionsInclude.is({ actionsAttrs: { list: [{ label: 'OK' }] } })).toBe(true)
+      expect(ActionsInclude.is({ actionsAttrs: { listSecondary: [{ label: 'Cancel' }] } })).toBe(true)
+    })
+
+    it('should return false when actionsHide is enabled even if actions are present', () => {
+      expect(ActionsInclude.is({ actionsHide: true, actionsList: [{ label: 'OK' }] })).toBe(false)
+      expect(ActionsInclude.is({ actionsHide: true, actionsAttrs: { list: [{ label: 'OK' }] } })).toBe(false)
+    })
+  })
+
   describe('Visibility logic (is getter)', () => {
     it('should return false when props are undefined, empty, or contain empty arrays', () => {
       const includeUndefined = new ActionsInclude(undefined, naming)

@@ -153,9 +153,9 @@ describe('ChipGroupDesign (unit)', () => {
   it('should render default slot alongside list items and support DI ItemConstructor', () => {
     const customSpy = vi.fn()
     class CustomChipGroup extends ChipGroup {
-      override getList() {
+      constructor(...parameters: ConstructorParameters<typeof ChipGroup>) {
+        super(...parameters)
         customSpy()
-        return super.getList()
       }
     }
 

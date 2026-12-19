@@ -1,9 +1,12 @@
 import { mergeProps, type Ref, shallowRef } from 'vue'
 import { type ConstrBind, getElementId, getObjectNoUndefined } from '@dxtmisha/functional'
 
+import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
+import { DescriptionInclude } from '../../classes/DescriptionInclude'
 import type { EventClickInclude } from '../../classes/EventClickInclude'
 import type { CellExpose } from '../Cell'
 import type { AccordionProps } from './props'
+import type { AccordionSlots } from './types'
 
 /**
  * Class representing the header element logic of the Accordion component.
@@ -28,10 +31,12 @@ export class AccordionHead {
    * Конструктор для инициализации свойств AccordionHead и привязок событий.
    * @param props component properties / свойства компонента
    * @param event event click instance getter / геттер экземпляра события клика
+   * @param slots component slots / слоты компонента
    */
   constructor(
     protected readonly props: Readonly<AccordionProps>,
-    protected readonly event: () => EventClickInclude
+    protected readonly event: () => EventClickInclude,
+    protected readonly slots?: AccordionSlots
   ) {}
 
   /**
@@ -63,6 +68,30 @@ export class AccordionHead {
         onKeydown: event.onKeydown
       }
     )
+  }
+
+  /**
+   * Returns bindings for the motion transform section (state and ARIA attributes).
+   *
+   * Возвращает привязки для секции motion transform (состояние и ARIA-атрибуты).
+   * @param open resolved open flag / разрешённый флаг открытия
+   * @returns bindings object / объект привязок
+   */
+  getBindsSection(open?: boolean): ConstrBind {
+    const hasDescription = DescriptionInclude.is(this.props, this.slots)
+      || Boolean(this.props.cellAttrs?.description)
+
+    return {
+      'adaptive': 'planeAlways',
+      'inDom': true,
+      'open': open,
+      'section': true,
+
+      ...AriaStaticInclude.labelledby(this.getLabelId()),
+      ...AriaStaticInclude.describedby(hasDescription ? this.getDescriptionId() : undefined),
+
+      'data-divider': this.props.divider ? 'divider' : undefined
+    }
   }
 
   /**

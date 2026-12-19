@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { ScrollbarEdgeType } from './basicTypes'
 
@@ -46,7 +45,7 @@ export interface ScrollbarExpose extends ConstrExpose<HTMLDivElement, object> {
  */
 export interface ScrollbarSlots {
   /** Slot for default scrollbar content / Слот для основного содержимого скроллбара */
-  default?(props?: Record<string, unknown>): VNode[]
+  default?(props?: Record<string, unknown>): any
 }
 
 /**

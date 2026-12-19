@@ -13,6 +13,7 @@ import { ActionsInclude } from '../Actions'
 import { AlertLinkInclude } from '../AlertLink'
 import { ButtonInclude } from '../Button'
 import { IconTrailingInclude } from '../Icon'
+import { SkeletonInclude } from '../Skeleton'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { DescriptionInclude } from '../../classes/DescriptionInclude'
@@ -49,6 +50,8 @@ export type AlertConstructors = {
   label: typeof LabelInclude
   /** Link manager constructor / Конструктор менеджера ссылок */
   link: typeof AlertLinkInclude
+  /** Skeleton manager constructor / Конструктор менеджера скелетона */
+  skeleton: typeof SkeletonInclude
   /** Text manager constructor / Конструктор менеджера текста */
   text: typeof TextInclude
 }
@@ -70,20 +73,12 @@ export class Alert extends DesignLogicAbstract<
   protected override readonly constructorItems: ConstrItems<AlertConstructors> = {
     actions: {
       item: ActionsInclude,
-      canCreate: () => Boolean(
-        !this.props.actionsHide
-        && (
-          isFilled(this.props.actionsList)
-          || isFilled(this.props.actionsSecondary)
-          || isFilled(this.props.actionsAttrs?.list)
-          || isFilled(this.props.actionsAttrs?.listSecondary)
-        )
-      ),
+      canCreate: () => ActionsInclude.is(this.props),
       parameters: () => [
         this.props,
         this.naming,
         this.components,
-        undefined,
+        () => this.getSkeletonActionsBinds(),
         undefined,
         this.emits
       ]
@@ -110,6 +105,7 @@ export class Alert extends DesignLogicAbstract<
             if (isFilled(bind)) {
               return mergeProps(
                 { onClick: this.i('event').onClick },
+                this.getSkeletonButtonBinds(),
                 bind
               )
             }
@@ -131,6 +127,7 @@ export class Alert extends DesignLogicAbstract<
             ? {
                 icon: this.props.iconClose,
                 class: this.naming.getSubClass('buttonClose'),
+                ...this.getSkeletonButtonBinds(),
                 onClick: this.i('alertEvent').onClose,
                 ...AriaStaticInclude.label(this.i('text').close)
               }
@@ -145,7 +142,8 @@ export class Alert extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         this.naming,
-        this.slots
+        this.slots,
+        () => this.callInstance('skeleton', item => item)
       ]
     },
     event: {
@@ -179,7 +177,11 @@ export class Alert extends DesignLogicAbstract<
         this.props,
         this.naming,
         undefined,
-        this.slots
+        this.slots,
+        undefined,
+        undefined,
+        undefined,
+        () => this.callInstance('skeleton', item => item)
       ]
     },
     link: {
@@ -190,6 +192,15 @@ export class Alert extends DesignLogicAbstract<
         this.naming,
         this.components,
         this.emits
+      ]
+    },
+    skeleton: {
+      item: SkeletonInclude,
+      canCreate: () => SkeletonInclude.is(this.props),
+      parameters: () => [
+        this.props,
+        this.naming,
+        ['classTextVariant']
       ]
     },
     text: {
@@ -236,6 +247,31 @@ export class Alert extends DesignLogicAbstract<
    */
   get classes(): ConstrClassObject {
     return this.callInstance('hide', item => item.classes, {})
+  }
+
+  /**
+   * Returns the skeleton flag for a single nested button (trailing and close).
+   *
+   * Возвращает флаг скелетона для одиночной вложенной кнопки (правая и закрытия).
+   * @returns skeleton bindings / привязки скелетона
+   */
+  protected getSkeletonButtonBinds(): ConstrBind {
+    return this.props.isSkeleton ? { isSkeleton: true } : {}
+  }
+
+  /**
+   * Returns the skeleton flag for the buttons of the actions block.
+   *
+   * Возвращает флаг скелетона для кнопок блока действий.
+   * @returns skeleton bindings / привязки скелетона
+   */
+  protected getSkeletonActionsBinds(): ConstrBind {
+    return this.props.isSkeleton
+      ? {
+          buttonAttrs: { isSkeleton: true },
+          buttonSecondaryAttrs: { isSkeleton: true }
+        }
+      : {}
   }
 
   /**

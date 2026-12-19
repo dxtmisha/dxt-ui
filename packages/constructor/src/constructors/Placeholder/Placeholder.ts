@@ -1,8 +1,7 @@
 import {
   type ConstrBind,
   type ConstrItems,
-  DesignLogicAbstract,
-  isFilled
+  DesignLogicAbstract
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -47,15 +46,7 @@ export class Placeholder extends DesignLogicAbstract<
   protected override readonly constructorItems: ConstrItems<PlaceholderConstructors> = {
     actions: {
       item: ActionsInclude,
-      canCreate: () => Boolean(
-        !this.props.actionsHide
-        && (
-          isFilled(this.props.actionsList)
-          || isFilled(this.props.actionsSecondary)
-          || isFilled(this.props.actionsAttrs?.list)
-          || isFilled(this.props.actionsAttrs?.listSecondary)
-        )
-      ),
+      canCreate: () => ActionsInclude.is(this.props),
       parameters: () => [
         this.props,
         this.naming,

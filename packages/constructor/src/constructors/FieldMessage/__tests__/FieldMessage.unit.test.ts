@@ -151,9 +151,9 @@ describe('FieldMessage (unit)', () => {
         'd1-fieldMessage--validation': false,
         'd1-fieldMessage--warning': false
       })
-      expect(instance.isHelper()).toBe(true)
-      expect(instance.isWarning()).toBe(false)
-      expect(instance.isValidation()).toBe(false)
+      expect(instance.i('message').isHelper()).toBe(true)
+      expect(instance.i('message').isWarning()).toBe(false)
+      expect(instance.i('message').isValidation()).toBe(false)
       expect(instance.slotHelperData).toEqual({
         message: 'Helper text',
         helperMessage: 'Helper text',
@@ -172,7 +172,7 @@ describe('FieldMessage (unit)', () => {
         'd1-fieldMessage--validation': false,
         'd1-fieldMessage--warning': true
       })
-      expect(instance.isWarning()).toBe(true)
+      expect(instance.i('message').isWarning()).toBe(true)
       expect(instance.slotWarningData).toEqual({
         message: 'Warn text',
         helperMessage: 'Helper text',
@@ -185,8 +185,8 @@ describe('FieldMessage (unit)', () => {
         'd1-fieldMessage--validation': true,
         'd1-fieldMessage--warning': true
       })
-      expect(instance.isWarning()).toBe(true)
-      expect(instance.isValidation()).toBe(true)
+      expect(instance.i('message').isWarning()).toBe(true)
+      expect(instance.i('message').isValidation()).toBe(true)
       expect(instance.slotValidationData).toEqual({
         message: 'Error text',
         helperMessage: 'Helper text',
@@ -237,7 +237,7 @@ describe('FieldMessage (unit)', () => {
       )
       cleanups.push(stop)
 
-      expect(instance.isHelper()).toBe(true)
+      expect(instance.i('message').isHelper()).toBe(true)
       expect(instance.callInstance('skeleton', item => item.classes, {})).toEqual({
         'custom-skeleton': true
       })

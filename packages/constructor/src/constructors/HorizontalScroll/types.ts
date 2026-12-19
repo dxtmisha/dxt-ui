@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { HorizontalScrollControlItem } from './basicTypes'
 
@@ -37,7 +36,7 @@ export interface HorizontalScrollExpose extends ConstrExpose<HTMLDivElement, obj
  */
 export interface HorizontalScrollSlots {
   /** Slot for default horizontal scroll content / Слот для основного содержимого горизонтальной прокрутки */
-  default?(props: HorizontalScrollControlItem): VNode[]
+  default?(props: HorizontalScrollControlItem): any
 }
 
 /**

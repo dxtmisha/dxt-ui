@@ -1,6 +1,6 @@
-- `default(props: { onResize(): void }): VNode[]` — Main slot for placing the primary content that triggers horizontal scroll synchronization and receives the `onResize` recalculation helper.
-- `context(props: ScrollStickyBindItem): VNode[]` — Slot for custom target container element replacement.
-- `scroll(props: ScrollStickyBindItem): VNode[]` — Slot for custom sticky scrollbar element replacement (not rendered when `visible` is `false`).
+- `default(props: { onResize(): void }): any` — Main slot for placing the primary content that triggers horizontal scroll synchronization and receives the `onResize` recalculation helper.
+- `context(props: ScrollStickyBindItem): any` — Slot for custom target container element replacement.
+- `scroll(props: ScrollStickyBindItem): any` — Slot for custom sticky scrollbar element replacement (not rendered when `visible` is `false`).
 
 > **ScrollStickyBindItem:**
 > - `ref: Ref<HTMLElement | undefined>` — reactive reference to the bound element.

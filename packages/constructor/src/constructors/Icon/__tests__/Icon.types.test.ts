@@ -74,7 +74,7 @@ describe('Icon (contracts checked by TypeScript)', () => {
 
       expectTypeOf<IconSlots>().toBeObject()
       expectTypeOf<Parameters<NonNullable<IconSlots['default']>>[0]>().toBeUnknown()
-      expectTypeOf<ReturnType<NonNullable<IconSlots['default']>>>().not.toBeAny()
+      expectTypeOf<ReturnType<NonNullable<IconSlots['default']>>>().toBeAny()
       expectTypeOf<IconClasses['main']>().not.toBeAny()
       expectTypeOf<IconComponents>().toBeObject()
       expectTypeOf<IconConstructors>().toHaveProperty('enabled')

@@ -8,17 +8,17 @@ export interface CmsSession {
   /** System status / Системный статус */
   systemStatus: string
   /** Session creation timestamp / Дата создания сессии */
-  createdAt: string | Date
+  createdAt: string
   /** Session last update timestamp / Дата последнего обновления сессии */
-  updatedAt: string | Date
+  updatedAt: string
   /** Owner user identifier / Идентификатор пользователя-владельца */
   userId: number
   /** Session expiration timestamp / Дата истечения срока действия сессии */
-  expiresAt: string | Date
+  expiresAt: string
   /** Last activity timestamp / Дата последней активности */
-  lastUsedAt: string | Date | null
+  lastUsedAt: string | null
   /** Explicit revocation timestamp / Дата отзыва сессии */
-  revokedAt: string | Date | null
+  revokedAt: string | null
   /** Client IP address / IP-адрес клиента */
   ipAddress: string | null
   /** Client User-Agent string / User-Agent клиента */
@@ -28,10 +28,10 @@ export interface CmsSession {
 }
 
 /**
- * Session item enriched with current-session marker for active session lists /
- * Элемент списка активных сессий с флагом текущей сессии
+ * Session record enriched with current-session marker for active session lists /
+ * Запись списка активных сессий с флагом текущей сессии
  */
-export interface CmsSessionItem extends CmsSession {
+export interface CmsSessionCurrent extends CmsSession {
   /** Whether this session belongs to the caller's active session / Признак того, что эта сессия является текущей сессией пользователя */
   isCurrent: boolean
 }

@@ -378,9 +378,6 @@ src/constructors/TableHeaderItem/TableHeaderItemSort.ts
 src/constructors/TableHeaderItem/TableHeaderItemInclude.ts
 src/constructors/TableHeaderItem/TableHeaderItem.ts
 src/constructors/TableHeaderItem/TableHeaderItemDesign.tsx
-src/constructors/Accordion/AccordionHead.ts
-src/constructors/Accordion/Accordion.ts
-src/constructors/Accordion/AccordionDesign.tsx
 src/constructors/Bars/BarsAction.ts
 src/constructors/Bars/BarsInclude.ts
 src/constructors/Bars/Bars.ts
@@ -465,3 +462,6 @@ src/constructors/List/ListGo.ts
 src/constructors/List/ListControl.ts
 src/constructors/List/List.ts
 src/constructors/List/ListDesign.tsx
+src/constructors/Accordion/AccordionHead.ts
+src/constructors/Accordion/Accordion.ts
+src/constructors/Accordion/AccordionDesign.tsx

@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { ModelEmitsSelected } from '../../types/modelTypes'
 import type { SelectableAreaControl, SelectableAreaEventParameters } from './basicTypes'
@@ -25,7 +24,7 @@ export interface SelectableAreaExpose extends ConstrExpose<HTMLDivElement, objec
 /** Type describing available slots / Тип, описывающий доступные слоты */
 export interface SelectableAreaSlots {
   /** Default slot containing the selectable children / Дефолтный слот, содержащий выделяемые дочерние элементы */
-  default?(props: SelectableAreaControl): VNode[]
+  default?(props: SelectableAreaControl): any
 }
 
 /** Type describing subclasses / Тип, описывающий подклассы */

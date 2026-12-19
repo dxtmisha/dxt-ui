@@ -293,14 +293,4 @@ export class Tooltip extends DesignLogicAbstract<
   isArrow(): boolean {
     return Boolean(this.props.arrowShow) && this.i('status').isArrow()
   }
-
-  /**
-   * Checks whether the tooltip element should be rendered.
-   *
-   * Проверяет, должен ли рендериться элемент тултипа.
-   * @returns true if tooltip should be rendered / true, если тултип должен рендериться
-   */
-  isShow(): boolean {
-    return this.i('status').isShow()
-  }
 }

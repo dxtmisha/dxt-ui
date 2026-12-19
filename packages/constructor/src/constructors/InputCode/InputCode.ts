@@ -247,7 +247,7 @@ export class InputCode extends DesignLogicAbstract<
     this.stopWatchLength?.()
     this.stopWatchLength = watch(
       () => this.props.length,
-      () => this.syncLength(),
+      () => this.i('inputCodeItem').update(this.value.value, false),
       { flush: 'post' }
     )
   }
@@ -263,14 +263,5 @@ export class InputCode extends DesignLogicAbstract<
 
     this.stopWatchLength?.()
     this.stopWatchLength = undefined
-  }
-
-  /**
-   * Re-synchronizes child cell values and tabindex after code length changes.
-   *
-   * Повторно синхронизирует значения ячеек и tabindex после изменения длины кода.
-   */
-  protected readonly syncLength = (): void => {
-    this.i('inputCodeItem').update(this.value.value, false)
   }
 }

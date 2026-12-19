@@ -80,7 +80,7 @@ export class ListGroupDesign<
    */
   protected initExpose(): EXPOSE {
     return {
-      getOpen: () => this.item.isOpen()
+      getOpen: () => this.item.i('open').is()
     } as EXPOSE
   }
 
@@ -168,7 +168,7 @@ export class ListGroupDesign<
         undefined,
         {
           ...item,
-          open: this.item.isOpen(),
+          open: this.item.i('open').is(),
           ...item.binds
         }
       )

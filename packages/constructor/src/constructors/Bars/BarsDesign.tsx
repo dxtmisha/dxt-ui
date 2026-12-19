@@ -150,11 +150,11 @@ export class BarsDesign<
     if (
       (
         this.props.backHide
-        && !this.item.isAction()
+        && !this.item.i('action').action.value
       )
       || (
         this.props.backActionHide
-        && this.item.isAction()
+        && this.item.i('action').action.value
       )
     ) {
       return []
@@ -169,7 +169,7 @@ export class BarsDesign<
         this.item.backBinds.value ?? {},
         {
           label: this.item.backLabel,
-          selected: this.item.isAction()
+          selected: this.item.i('action').action.value
         }
       )
     )
@@ -205,7 +205,7 @@ export class BarsDesign<
   readonly renderBars = (): VNode[] => {
     const children: VNode[] = []
 
-    if (this.item.isAction()) {
+    if (this.item.i('action').action.value) {
       return children
     }
 
@@ -224,7 +224,7 @@ export class BarsDesign<
   readonly renderActionBars = (): VNode[] => {
     const children: VNode[] = []
 
-    if (this.item.isAction()) {
+    if (this.item.i('action').action.value) {
       children.push(...this.renderList(this.item.actionBarsBinds.value))
       this.initSlot('actionBars', children)
     }

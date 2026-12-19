@@ -162,7 +162,7 @@ describe('List (Unit)', () => {
       const [groupItem] = list.list
 
       expect(list.isOpenGroup(groupItem!)).toBe(true)
-      expect(list.getList(groupItem!)).toHaveLength(1)
+      expect(list.i('data').getSubList(groupItem!).fullData.value).toHaveLength(1)
 
       const standardItem = list.getItem({
         index: 'c1',

@@ -52,7 +52,7 @@ describe('BreadcrumbItem (isolated class)', () => {
       const instance = createBreadcrumbItem(props)
 
       expect(instance.tag).toBe('a')
-      expect(instance.isReadonly()).toBe(false)
+      expect(instance.i('enabled').isReadonly).toBe(false)
       expect(instance.aria).toEqual({})
       expect(instance.binds).toMatchObject({
         'href': '/products',
@@ -80,7 +80,7 @@ describe('BreadcrumbItem (isolated class)', () => {
       props.disabled = false
       props.readonly = true
       expect(instance.tag).toBe('span')
-      expect(instance.isReadonly()).toBe(true)
+      expect(instance.i('enabled').isReadonly).toBe(true)
       expect(instance.aria).toEqual({
         'aria-current': 'page'
       })
@@ -151,7 +151,7 @@ describe('BreadcrumbItem (isolated class)', () => {
         { enabled: CustomEnabledInclude }
       )
 
-      expect(instance.isReadonly()).toBe(true)
+      expect(instance.i('enabled').isReadonly).toBe(true)
       expect(enabledSpy).toHaveBeenCalledWith(true)
       expect(instance.i('enabled')).toBeInstanceOf(CustomEnabledInclude)
     })

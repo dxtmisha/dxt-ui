@@ -260,12 +260,12 @@ describe('ListMenu (Integration)', () => {
     const control = host.querySelector('.mock-window-control') as HTMLElement
 
     expect(root.getAttribute('data-open')).toBe('false')
-    expect(logic.isOpen()).toBe(false)
+    expect(logic.i('open').is()).toBe(false)
 
     control.click()
     await nextTick()
 
-    expect(logic.isOpen()).toBe(true)
+    expect(logic.i('open').is()).toBe(true)
     expect(root.getAttribute('data-open')).toBe('true')
     expect(host.querySelector('.head-state')?.textContent).toBe('true')
     expect(expose.getOpen()).toBe(true)
@@ -276,7 +276,7 @@ describe('ListMenu (Integration)', () => {
     control.click()
     await nextTick()
 
-    expect(logic.isOpen()).toBe(false)
+    expect(logic.i('open').is()).toBe(false)
     expect(root.getAttribute('data-open')).toBe('false')
     expect(host.querySelector('.head-state')?.textContent).toBe('false')
     expect(expose.getOpen()).toBe(false)
@@ -287,7 +287,7 @@ describe('ListMenu (Integration)', () => {
     props.disabled = true
     await nextTick()
 
-    expect(logic.isOpen()).toBe(true)
+    expect(logic.i('open').is()).toBe(true)
     expect(root.getAttribute('data-open')).toBe('true')
     expect(root.getAttribute('data-axis')).toBe('y')
     expect(root.getAttribute('data-disabled')).toBe('true')
@@ -316,12 +316,12 @@ describe('ListMenu (Integration)', () => {
 
     expose.toOpen()
     await nextTick()
-    expect(logic.isOpen()).toBe(true)
+    expect(logic.i('open').is()).toBe(true)
     expect(root.getAttribute('data-open')).toBe('true')
 
     expose.toClose()
     await nextTick()
-    expect(logic.isOpen()).toBe(false)
+    expect(logic.i('open').is()).toBe(false)
     expect(root.getAttribute('data-open')).toBe('false')
   })
 })

@@ -63,7 +63,7 @@ export class ListGroup extends DesignLogicAbstract<
    */
   get binds(): ConstrBind {
     return {
-      'data-open': this.isOpen() ? 'open' : 'close',
+      'data-open': this.i('open').is() ? 'open' : 'close',
       'data-divider': this.props.divider ? 'divider' : undefined
     }
   }
@@ -80,18 +80,8 @@ export class ListGroup extends DesignLogicAbstract<
       section: true,
       adaptive: 'planeAlways',
       clickOpen: !this.props.disabled,
-      open: this.isOpen(),
+      open: this.i('open').is(),
       onTransformLite: this.i('open').onOpen
     }
-  }
-
-  /**
-   * Checks whether the group is currently open.
-   *
-   * Проверяет, открыта ли группа в данный момент.
-   * @returns true if the group is open / true, если группа открыта
-   */
-  isOpen(): boolean {
-    return this.i('open').is()
   }
 }

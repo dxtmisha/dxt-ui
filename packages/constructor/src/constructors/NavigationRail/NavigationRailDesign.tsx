@@ -278,7 +278,7 @@ export class NavigationRailDesign<
       },
       {
         head: (props: WindowControlItem) => this.renderItemMenu(item, props, inMenu),
-        list: () => this.renderDataByItem('menu', this.item.getList(item), true)
+        list: () => this.renderDataByItem('menu', this.item.i('data').getSubList(item).fullData.value, true)
       }
     )
   }

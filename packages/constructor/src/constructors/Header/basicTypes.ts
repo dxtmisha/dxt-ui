@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrBind } from '@dxtmisha/functional'
 
 import type { CaptionProps, CaptionSlots } from '../../types/captionTypes'
@@ -40,5 +39,5 @@ export type HeaderPropsInclude<
  */
 export interface HeaderSlotsInclude extends LabelAlternativeSlots, CaptionSlots {
   /** Slot for trailing content / Слот для правого контента */
-  trailing?(props?: Record<string, unknown>): VNode[]
+  trailing?(props?: Record<string, unknown>): any
 }

@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { EventClickExpose } from '../../types/eventClickTypes'
@@ -38,7 +37,7 @@ export interface CarouselPaginationItemExpose extends EventClickExpose, ConstrEx
  */
 export interface CarouselPaginationItemSlots {
   /** Default slot for custom pagination item content / Слот по умолчанию для пользовательского содержимого элемента пагинации */
-  default?(props: CarouselPaginationItemSlotDefault): VNode[]
+  default?(props: CarouselPaginationItemSlotDefault): any
 }
 
 /**

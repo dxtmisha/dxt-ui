@@ -27,8 +27,8 @@ describe('Bars (Logic Orchestrator)', () => {
       scope.run(() => {
         const bars = new Bars(props, element, naming)
 
-        expect(bars.isAction()).toBe(false)
-        expect(bars.isActionPossible()).toBe(false)
+        expect(bars.i('action').action.value).toBe(false)
+        expect(bars.i('action').isPossible()).toBe(false)
       })
 
       scope.stop()
@@ -252,7 +252,7 @@ describe('Bars (Logic Orchestrator)', () => {
         )
 
         expect(bars.i('action')).toBeInstanceOf(CustomAction)
-        expect(bars.isActionPossible()).toBe(true)
+        expect(bars.i('action').isPossible()).toBe(true)
       })
 
       scope.stop()
@@ -295,17 +295,17 @@ describe('Bars (Logic Orchestrator)', () => {
           emitFn
         )
 
-        expect(bars.isAction()).toBe(true)
+        expect(bars.i('action').action.value).toBe(true)
 
         const clickEvent = new MouseEvent('click')
         bars.backBinds.value?.onClick?.(clickEvent, { value: 'other', type: 'custom' })
-        expect(bars.isAction()).toBe(true)
+        expect(bars.i('action').action.value).toBe(true)
         expect(emitFn).toHaveBeenCalledWith('click', clickEvent, { value: 'other', type: 'custom' })
 
         bars.backBinds.value?.onClick?.(clickEvent, { value: 'back', type: 'back' })
         await nextTick()
 
-        expect(bars.isAction()).toBe(false)
+        expect(bars.i('action').action.value).toBe(false)
         expect(emitFn).toHaveBeenCalledWith('click', clickEvent, { value: 'back', type: 'back' })
         expect(emitFn).toHaveBeenCalledWith('update:action', false)
         expect(emitFn).toHaveBeenCalledWith('update:modelAction', false)
@@ -362,7 +362,7 @@ describe('Bars (Logic Orchestrator)', () => {
         backHandlers.forEach(handler => handler(backEvent, { value: 'back', type: 'back' }))
         await nextTick()
 
-        expect(bars.isAction()).toBe(false)
+        expect(bars.i('action').action.value).toBe(false)
         expect(sharedClick).toHaveBeenCalledTimes(1)
         expect(backExternalClick).toHaveBeenCalledTimes(1)
         const clickEmitsAfterBack = emitFn.mock.calls.filter(call => call[0] === 'click')

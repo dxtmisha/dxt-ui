@@ -80,3 +80,9 @@ export function resolveLabel(
   return isString(value) && isFilled(value) ? value : fallback
 }
 ```
+
+---
+
+#### 5. Skills Reporting
+
+- **Always List Used Skills**: Always include a brief section at the end of the response listing which skills (`ai-resources/*.md` or other skills) were read and used during the task.

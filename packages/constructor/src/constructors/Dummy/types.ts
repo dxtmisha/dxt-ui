@@ -1,4 +1,3 @@
-import type { VNode } from 'vue'
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 /**
@@ -30,7 +29,7 @@ export interface DummyExpose extends ConstrExpose<HTMLDivElement, object> {
  */
 export interface DummySlots {
   /** Default slot for the component / Слот по умолчанию для компонента */
-  default?(props?: Record<string, unknown>): VNode[]
+  default?(props?: Record<string, unknown>): any
 }
 
 /**
