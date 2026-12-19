@@ -1,0 +1,29 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{i as t,r as n,t as r}from"./jsx-runtime-B6aeNsAZ.js";import{f as i,s as a}from"./blocks-CmC3vHw6.js";function o(e){let n={code:`code`,h1:`h1`,h2:`h2`,h3:`h3`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...t(),...e.components};return c.jsxs(c.Fragment,{children:[c.jsx(a,{title:`@dxtmisha/vi/scripts/Classes/StylesToClass - Trình tạo CSS Class`}),`
+`,c.jsx(n.h1,{id:`lớp-stylestoclass`,children:`Lớp StylesToClass`}),`
+`,c.jsxs(n.p,{children:[`Lớp `,c.jsx(n.code,{children:`StylesToClass`}),` được sử dụng để tạo các quy tắc CSS tiêu chuẩn (selector và nội dung của chúng) từ các thuộc tính thiết kế. Nó đảm bảo rằng các khối chỉ được tạo nếu chúng chứa các quy tắc lồng nhau.`]}),`
+`,c.jsx(n.h2,{id:`các-tính-năng-chính`,children:`Các tính năng chính`}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Tạo có chọn lọc`}),` — Chỉ tạo đầu ra nếu hàm gọi `,c.jsx(n.code,{children:`content()`}),` trả về một mảng không trống.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Phân giải Selector`}),` — Sử dụng tên thuộc tính thiết kế làm CSS selector.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Tự động bao bọc khối`}),` — Bao bọc chính xác các thuộc tính bên trong dấu ngoặc nhọn CSS tiêu chuẩn `,c.jsx(n.code,{children:`{}`}),`.`]}),`
+`]}),`
+`,c.jsx(n.h2,{id:`khởi-tạo`,children:`Khởi tạo`}),`
+`,c.jsxs(n.p,{children:[`Khởi tạo trình chuyển đổi `,c.jsx(n.code,{children:`StylesToClass`}),` với thuộc tính bắt buộc và một hàm gọi nội dung cho các quy tắc style lồng nhau.`]}),`
+`,c.jsx(n.p,{children:c.jsx(n.strong,{children:`Tham số:`})}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`property: PropertyItemsItem`}),` — nhánh hiện tại của cây thuộc tính đang được xử lý.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`space: string`}),` — chuỗi thụt lề (ví dụ: `,c.jsx(n.code,{children:`"  "`}),` hoặc `,c.jsx(n.code,{children:`"\\t"`}),`).`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`content?: () => string[]`}),` — một hàm có thể gọi trả về một mảng các chuỗi đại diện cho các style nội bộ.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`first?: boolean`}),` — cho biết đây có phải là phần tử đầu tiên trong cấp độ hiện tại hay không (tùy chọn, mặc định: `,c.jsx(n.code,{children:`true`}),`).`]}),`
+`]}),`
+`,c.jsx(n.pre,{children:c.jsx(n.code,{className:`language-typescript`,children:`import { StylesToClass } from '@dxtmisha/scripts'
+
+// Sử dụng trong logic chuyển đổi
+const converter = new StylesToClass(property, '  ', contentCallable)
+const result = converter.make()
+`})}),`
+`,c.jsx(n.h2,{id:`các-phương-thức`,children:`Các phương thức`}),`
+`,c.jsx(n.h3,{id:`điều-khiển`,children:`Điều khiển`}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`make(): string[]`}),` — Điểm bắt đầu chính. Điều phối việc chuyển đổi và thêm thụt lề cần thiết vào mỗi dòng.`]}),`
+`]})]})}function s(e={}){let{wrapper:n}={...t(),...e.components};return n?c.jsx(n,{...e,children:c.jsx(o,{...e})}):o(e)}var c;function l(){return(l=e((()=>{c=r(),n(),i()})))()}l();export{s as default};

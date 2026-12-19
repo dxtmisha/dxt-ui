@@ -1,0 +1,20 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{i as t,r as n,t as r}from"./jsx-runtime-B6aeNsAZ.js";import{f as i,s as a}from"./blocks-CmC3vHw6.js";function o(e){let n={code:`code`,h1:`h1`,h2:`h2`,h3:`h3`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...t(),...e.components};return c.jsxs(c.Fragment,{children:[c.jsx(a,{title:`@dxtmisha/vi/scripts/Classes/PropertiesToStyle - Bộ chuyển đổi nhóm kiểu tùy chỉnh`}),`
+`,c.jsx(n.h1,{id:`lớp-propertiestostyle`,children:`Lớp PropertiesToStyle`}),`
+`,c.jsxs(n.p,{children:[`Lớp `,c.jsx(n.code,{children:`PropertiesToStyle`}),` xử lý các token thiết kế hỗ trợ các giá trị tùy chỉnh bổ sung, bao bọc chúng thành các nút cấu trúc kiểu dành riêng. Lớp này kế thừa từ `,c.jsx(n.code,{children:`PropertiesToAbstract`}),`.`]}),`
+`,c.jsx(n.h2,{id:`các-tính-năng-chính`,children:`Các tính năng chính`}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Tổng hợp bộ chọn tùy chỉnh`}),` — Tạo các ghi đè trạng thái tùy chỉnh dưới một khóa `,c.jsx(n.code,{children:`custom`}),` thống nhất bên trong các bản đồ giá trị thuộc tính.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Chuyển đổi thuộc tính động`}),` — Viết lại các thuộc tính có chỉ thị `,c.jsx(n.code,{children:`style`}),` để hoạt động như các trạng thái biến.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Lưu bộ đệm`}),` — Lưu các thuộc tính ghi đè tùy chỉnh đã xử lý vào tập tin bộ nhớ đệm `,c.jsx(n.code,{children:`016-style`}),`.`]}),`
+`]}),`
+`,c.jsx(n.h2,{id:`khởi-tạo`,children:`Khởi tạo`}),`
+`,c.jsx(n.pre,{children:c.jsx(n.code,{className:`language-typescript`,children:`import { PropertiesToStyle, PropertiesItems } from '@dxtmisha/scripts'
+
+const transformer = new PropertiesToStyle(items)
+transformer.to()
+`})}),`
+`,c.jsx(n.h2,{id:`phương-thức`,children:`Phương thức`}),`
+`,c.jsx(n.h3,{id:`vòng-đời`,children:`Vòng đời`}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`init(): void`}),` — Ghi đè phương thức vòng đời trừu tượng để duyệt qua các thuộc tính, kiểm tra các nhãn `,c.jsx(n.code,{children:`style`}),` và tiêm các bản ghi kiểu `,c.jsx(n.code,{children:`custom`}),`.`]}),`
+`]})]})}function s(e={}){let{wrapper:n}={...t(),...e.components};return n?c.jsx(n,{...e,children:c.jsx(o,{...e})}):o(e)}var c;function l(){return(l=e((()=>{c=r(),n(),i()})))()}l();export{s as default};

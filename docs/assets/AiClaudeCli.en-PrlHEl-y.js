@@ -1,0 +1,19 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{i as t,r as n,t as r}from"./jsx-runtime-B6aeNsAZ.js";import{f as i,s as a}from"./blocks-CmC3vHw6.js";function o(e){let n={code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...t(),...e.components};return c.jsxs(c.Fragment,{children:[c.jsx(a,{title:`@dxtmisha/en/scripts/Classes/AiClaudeCli - Claude CLI Service Class`}),`
+`,c.jsx(n.h1,{id:`aiclaudecli-class`,children:`AiClaudeCli Class`}),`
+`,c.jsxs(n.p,{children:[`The `,c.jsx(n.code,{children:`AiClaudeCli`}),` class is a concrete implementation of `,c.jsx(n.code,{children:`AiClaudeCliLite`}),` that integrates with the project's environment settings. It automatically loads credentials using `,c.jsx(n.code,{children:`getConfigAi()`}),` to invoke Claude through the shell terminal.`]}),`
+`,c.jsx(n.h2,{id:`key-features`,children:`Key Features`}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Automated Configuration`}),` — loads API keys and models automatically from the project environment using `,c.jsx(n.code,{children:`getConfigAi()`}),`.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Shell-based Generation`}),` — inherits the CLI runner mechanics of `,c.jsx(n.code,{children:`AiClaudeCliLite`}),` to execute terminal commands.`]}),`
+`]}),`
+`,c.jsx(n.h2,{id:`initialization`,children:`Initialization`}),`
+`,c.jsxs(n.p,{children:[`The `,c.jsx(n.code,{children:`AiClaudeCli`}),` class can be instantiated directly without constructor arguments since it automatically retrieves credentials from the environment.`]}),`
+`,c.jsx(n.pre,{children:c.jsx(n.code,{className:`language-typescript`,children:`import { AiClaudeCli } from '@dxtmisha/scripts'
+
+const ai = new AiClaudeCli()
+
+// Generate text through system CLI
+const response = await ai.generate('Write a quick sort algorithm in TypeScript.')
+`})}),`
+`,c.jsx(n.h2,{id:`methods`,children:`Methods`}),`
+`,c.jsxs(n.p,{children:[`This class does not define additional public methods. It inherits all configuration and execution methods from `,c.jsx(n.code,{children:`AiClaudeCliLite`}),` and `,c.jsx(n.code,{children:`AiAbstract`}),`.`]})]})}function s(e={}){let{wrapper:n}={...t(),...e.components};return n?c.jsx(n,{...e,children:c.jsx(o,{...e})}):o(e)}var c;function l(){return(l=e((()=>{c=r(),n(),i()})))()}l();export{s as default};

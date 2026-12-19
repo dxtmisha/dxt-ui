@@ -1,0 +1,111 @@
+import{n as e,r as t}from"./rolldown-runtime-Dxh6kD9_.js";import{Rn as n,mn as r,vr as i,yr as a}from"./iframe-DVSrIVEG.js";import{t as o}from"./wikiDescriptions-xZGY570R-CU-Frt0e.js";import{d as s,f as c,n as l,o as u,s as d,t as f}from"./wiki-DjMatuzr.js";import{n as p,t as m}from"./D1Skeleton-F1XB6x8C.js";import{i as h,n as g,r as _,t as v}from"./D1SegmentControlItem-BNIuLj5G.js";var y,b,x,S;function C(){return(C=e((()=>{f(),h(),y=[{name:`adaptive`,type:`string`,option:[`iconAlways`,`auto`,`iconSm`,`iconMd`,`iconLg`,`iconXl`,`icon2xl`,`fullSm`,`fullMd`,`fullLg`,`fullXl`,`full2xl`]},{name:`badge`,type:`string | number | ConstrBind<BadgeProps>`},{name:`badgeAttrs`,type:`ConstrBind<BadgeProps>`},{name:`badgeDot`,type:`boolean`},{name:`container`,type:`string`,option:[`iconSm`,`iconMd`,`iconLg`,`iconXl`,`icon2xl`,`fullSm`,`fullMd`,`fullLg`,`fullXl`,`full2xl`]},{name:`detail`,type:`Record<string, any>`},{name:`disabled`,type:`boolean`},{name:`focus`,type:`boolean`},{name:`href`,type:`string`},{name:`icon`,type:`IconValue<IconProps>`},{name:`iconAttrs`,type:`ConstrBind<IconProps>`},{name:`iconDir`,type:`boolean`},{name:`iconHide`,type:`boolean`},{name:`iconPalette`,type:`boolean`},{name:`iconTurn`,type:`boolean`},{name:`index`,type:`string | number`},{name:`isSkeleton`,type:`boolean`},{name:`label`,type:`NumberOrString`},{name:`labelId`,type:`string`},{name:`loading`,type:`boolean | ConstrBind<ProgressProps>`},{name:`open`,type:`boolean`},{name:`palette`,type:`string`,option:[`red`,`orange`,`amber`,`yellow`,`lime`,`green`,`emerald`,`teal`,`cyan`,`sky`,`blue`,`indigo`,`violet`,`purple`,`fuchsia`,`pink`,`rose`,`slate`,`gray`,`zinc`,`neutral`,`stone`,`black`,`white`]},{name:`readonly`,type:`boolean`},{name:`role`,type:`string`},{name:`selected`,type:`boolean`},{name:`tag`,type:`string`,option:[`button`,`a`,`span`,`li`,`div`]},{name:`to`,type:`string | RouteLocationAsRelativeGeneric | RouteLocationAsPathGeneric`},{name:`value`,type:`EventClickValue['value']`}],b=[{name:`default`,description:`Default slot content/ Содержимое слота по умолчанию`,properties:[{name:`props`,type:`(any) | undefined`}]}],x=[{name:`click`,description:`Full click event with MouseEvent/ Полное событие клика с MouseEvent`,properties:[{name:`event`,type:`MouseEvent`},{name:`value`,type:`EventClickValue`}]},{name:`clickLite`,description:`Lightweight click event/ Упрощённое событие клика`,properties:[{name:`value`,type:`EventClickValue`}]}],S={component:`SegmentControlItem`,props:y,slots:b,events:x,defaults:_,wikiDesign:l}})))()}var w;function T(){return(T=e((()=>{c(),u(),C(),w=new s(S.component,S.props,S.defaults,S.wikiDesign,d,o)})))()}var E=t({SegmentControlItem:()=>M,SegmentControlItemSkeleton:()=>N,SegmentControlItemTestStatesAndEvents:()=>P,__namedExportsOrder:()=>F,default:()=>j}),D,O,k,A,j,M,N,P,F;function I(){return(I=e((()=>{i(),g(),T(),p(),r(),a(),{expect:D,within:O,userEvent:k,waitFor:A}=__STORYBOOK_MODULE_TEST__,j={title:`Ui/SegmentControlItem`,component:v,parameters:{design:`d1`,docs:{description:{component:w.getDescription()}}},argTypes:w.getWiki(),args:w.getValues()},M={render:e=>({components:{D1SegmentControlItem:v},setup:()=>({args:e}),template:`
+      <div class="wiki-storybook-flex">
+      <D1SegmentControlItem v-bind="args"/>
+      <D1SegmentControlItem v-bind="args"/>
+      <D1SegmentControlItem v-bind="args"/>
+    </div>
+    `}),play:async({canvasElement:e})=>{let t=e.querySelectorAll(`.d1-segmentControlItem`);await D(t.length).toBe(3),await D(t[0]).toHaveAttribute(`role`,`tab`)}},N={name:`Скелетон`,render:()=>({components:{D1SegmentControlItem:v,D1Skeleton:m},template:`
+        
+        <D1Skeleton :active="true">
+          <D1SegmentControlItem isSkeleton>Segment control item</D1SegmentControlItem>
+        </D1Skeleton>
+      
+    `}),play:async({canvasElement:e})=>{await A(()=>{let t=e.querySelector(`.d1-segmentControlItem`);D(t).toBeInTheDocument(),D(t).toHaveTextContent(`Segment control item`)})}},P={name:`Тест: Состояния, ссылки, ARIA-атрибуты и события клика`,render:()=>({components:{D1SegmentControlItem:v},setup(){let e=n(``);return{clickedSegmentValue:e,onSegmentClick:(t,n)=>{e.value=String(n.value??``)}}},template:`
+        
+        <div class="wiki-storybook-flex-column">
+          <div class="wiki-storybook-card" data-testid="segment-item-clicked">{{ clickedSegmentValue }}</div>
+          <div class="wiki-storybook-flex">
+            <D1SegmentControlItem label="Selected" value="seg-selected" selected @click="onSegmentClick"/>
+            <D1SegmentControlItem label="Disabled" value="seg-disabled" disabled selected @click="onSegmentClick"/>
+            <D1SegmentControlItem label="Readonly" value="seg-readonly" readonly focus open @click="onSegmentClick"/>
+            <D1SegmentControlItem label="Link" href="#segment-link"/>
+            <D1SegmentControlItem :label="0" tag="span" role="menuitem"/>
+          </div>
+        </div>
+      
+    `}),play:async({canvasElement:e,step:t})=>{let n=O(e),r=e.querySelectorAll(`.d1-segmentControlItem`);await D(r.length).toBe(5),await D(r[0]).toHaveClass(`d1-segmentControlItem--selected`),await D(r[0]).toHaveAttribute(`aria-selected`,`true`),await D(r[1]).toHaveClass(`d1-segmentControlItem--disabled`),await D(r[1]).toHaveAttribute(`aria-disabled`,`true`),await D(r[2]).toHaveClass(`d1-segmentControlItem--readonly`),await D(r[3].tagName).toBe(`A`),await D(r[4].tagName).toBe(`SPAN`),await D(r[4]).toHaveTextContent(`0`),await t(`Click active segment item and verify blocked disabled item`,async()=>{await k.click(r[0]),await D(n.getByTestId(`segment-item-clicked`)).toHaveTextContent(`seg-selected`),await k.click(r[1]),await D(n.getByTestId(`segment-item-clicked`)).toHaveTextContent(`seg-selected`)})}},F=[`SegmentControlItem`,`SegmentControlItemSkeleton`,`SegmentControlItemTestStatesAndEvents`],M.parameters={...M.parameters,docs:{...M.parameters?.docs,source:{originalSource:`{
+  // :story-main [!] System label / Системная метка
+  render: (args: any) => ({
+    components: { D1SegmentControlItem },
+    setup: () => ({ args }),
+    template: \`
+      <div class="wiki-storybook-flex">
+      <D1SegmentControlItem v-bind="args"/>
+      <D1SegmentControlItem v-bind="args"/>
+      <D1SegmentControlItem v-bind="args"/>
+    </div>
+    \`
+  }),
+  play: async ({ canvasElement }) => {
+    const items = canvasElement.querySelectorAll('.d1-segmentControlItem')
+    await expect(items.length).toBe(3)
+    await expect(items[0]).toHaveAttribute('role', 'tab')
+  }
+  // :story-main [!] System label / Системная метка
+}`,...M.parameters?.docs?.source}}},N.parameters={...N.parameters,docs:{...N.parameters?.docs,source:{originalSource:`{
+  name: 'Скелетон',
+  render: () => ({
+    components: { D1SegmentControlItem, D1Skeleton },
+    template: \`
+        
+        <D1Skeleton :active="true">
+          <D1SegmentControlItem isSkeleton>Segment control item</D1SegmentControlItem>
+        </D1Skeleton>
+      
+    \`
+  }),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      const item = canvasElement.querySelector('.d1-segmentControlItem')
+      expect(item).toBeInTheDocument()
+      expect(item).toHaveTextContent('Segment control item')
+    })
+  }
+}`,...N.parameters?.docs?.source}}},P.parameters={...P.parameters,docs:{...P.parameters?.docs,source:{originalSource:`{
+  name: 'Тест: Состояния, ссылки, ARIA-атрибуты и события клика',
+  render: () => ({
+    components: { D1SegmentControlItem },
+    setup() {
+      const clickedSegmentValue = ref('')
+      const onSegmentClick = (_event: MouseEvent, payload: EventClickValue) => {
+        clickedSegmentValue.value = String(payload.value ?? '')
+      }
+      return { clickedSegmentValue, onSegmentClick }
+    },
+    template: \`
+        
+        <div class="wiki-storybook-flex-column">
+          <div class="wiki-storybook-card" data-testid="segment-item-clicked">{{ clickedSegmentValue }}</div>
+          <div class="wiki-storybook-flex">
+            <D1SegmentControlItem label="Selected" value="seg-selected" selected @click="onSegmentClick"/>
+            <D1SegmentControlItem label="Disabled" value="seg-disabled" disabled selected @click="onSegmentClick"/>
+            <D1SegmentControlItem label="Readonly" value="seg-readonly" readonly focus open @click="onSegmentClick"/>
+            <D1SegmentControlItem label="Link" href="#segment-link"/>
+            <D1SegmentControlItem :label="0" tag="span" role="menuitem"/>
+          </div>
+        </div>
+      
+    \`
+  }),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement)
+    const items = canvasElement.querySelectorAll('.d1-segmentControlItem')
+    await expect(items.length).toBe(5)
+
+    await expect(items[0]).toHaveClass('d1-segmentControlItem--selected')
+    await expect(items[0]).toHaveAttribute('aria-selected', 'true')
+    await expect(items[1]).toHaveClass('d1-segmentControlItem--disabled')
+    await expect(items[1]).toHaveAttribute('aria-disabled', 'true')
+    await expect(items[2]).toHaveClass('d1-segmentControlItem--readonly')
+    await expect(items[3].tagName).toBe('A')
+    await expect(items[4].tagName).toBe('SPAN')
+    await expect(items[4]).toHaveTextContent('0')
+
+    await step('Click active segment item and verify blocked disabled item', async () => {
+      await userEvent.click(items[0])
+      await expect(canvas.getByTestId('segment-item-clicked')).toHaveTextContent('seg-selected')
+      await userEvent.click(items[1])
+      await expect(canvas.getByTestId('segment-item-clicked')).toHaveTextContent('seg-selected')
+    })
+  }
+}`,...P.parameters?.docs?.source}}}})))()}export{w as a,I as i,M as n,T as o,N as r,E as t};

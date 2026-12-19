@@ -1,0 +1,28 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{i as t,r as n,t as r}from"./jsx-runtime-B6aeNsAZ.js";import{f as i,s as a}from"./blocks-CmC3vHw6.js";function o(e){let n={code:`code`,h1:`h1`,h2:`h2`,h3:`h3`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...t(),...e.components};return c.jsxs(c.Fragment,{children:[c.jsx(a,{title:`@dxtmisha/vi/scripts/Classes/StylesToRoot - Trình tạo khối At-Root`}),`
+`,c.jsx(n.h1,{id:`lớp-stylestoroot`,children:`Lớp StylesToRoot`}),`
+`,c.jsxs(n.p,{children:[`Lớp `,c.jsx(n.code,{children:`StylesToRoot`}),` được sử dụng để bao bọc một khối các quy tắc lồng nhau bên trong một chỉ thị CSS `,c.jsx(n.code,{children:`@at-root`}),`. Điều này hữu ích cho việc đưa các quy tắc ra khỏi phạm vi hiện tại của chúng vào gốc của bảng kiểu.`]}),`
+`,c.jsx(n.h2,{id:`các-tính-năng-chính`,children:`Các tính năng chính`}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Bao bọc At-Root`}),` — Tự động bao bọc nội dung được tạo bên trong một khối `,c.jsx(n.code,{children:`@at-root`}),`.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Bao gồm Selector động`}),` — Thêm tên thuộc tính (đóng vai trò là phần mở rộng của selector) vào chỉ thị `,c.jsx(n.code,{children:`@at-root`}),`.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Quản lý thụt lề`}),` — Xử lý thụt lề khối tiêu chuẩn và các dòng trống dẫn đầu.`]}),`
+`]}),`
+`,c.jsx(n.h2,{id:`khởi-tạo`,children:`Khởi tạo`}),`
+`,c.jsxs(n.p,{children:[`Khởi tạo trình chuyển đổi `,c.jsx(n.code,{children:`StylesToRoot`}),` với thuộc tính bắt buộc và hàm gọi nội dung.`]}),`
+`,c.jsx(n.p,{children:c.jsx(n.strong,{children:`Tham số:`})}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`property: PropertyItemsItem`}),` — nhánh hiện tại của cây thuộc tính đang được xử lý.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`space: string`}),` — chuỗi thụt lề.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`content?: () => string[]`}),` — một hàm có thể gọi trả về một mảng các chuỗi đại diện cho các quy tắc style nội bộ.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`first?: boolean`}),` — cho biết đây có phải là phần tử đầu tiên hay không (tùy chọn).`]}),`
+`]}),`
+`,c.jsx(n.pre,{children:c.jsx(n.code,{className:`language-typescript`,children:`import { StylesToRoot } from '@dxtmisha/scripts'
+
+const converter = new StylesToRoot(property, '  ', contentCallable)
+const result = converter.make()
+`})}),`
+`,c.jsx(n.h2,{id:`các-phương-thức`,children:`Các phương thức`}),`
+`,c.jsx(n.h3,{id:`điều-khiển`,children:`Điều khiển`}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`make(): string[]`}),` — Điểm bắt đầu chính. Điều phối quá trình bao bọc nội dung trong cấu trúc `,c.jsx(n.code,{children:`@at-root`}),`.`]}),`
+`]})]})}function s(e={}){let{wrapper:n}={...t(),...e.components};return n?c.jsx(n,{...e,children:c.jsx(o,{...e})}):o(e)}var c;function l(){return(l=e((()=>{c=r(),n(),i()})))()}l();export{s as default};

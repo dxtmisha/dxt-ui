@@ -1,0 +1,30 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{i as t,r as n,t as r}from"./jsx-runtime-B6aeNsAZ.js";import{f as i,s as a}from"./blocks-CmC3vHw6.js";function o(e){let n={code:`code`,h1:`h1`,h2:`h2`,h3:`h3`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...t(),...e.components};return c.jsxs(c.Fragment,{children:[c.jsx(a,{title:`@dxtmisha/en/scripts/Classes/StylesToVar - CSS Variable Converter`}),`
+`,c.jsx(n.h1,{id:`stylestovar-class`,children:`StylesToVar Class`}),`
+`,c.jsxs(n.p,{children:[`The `,c.jsx(n.code,{children:`StylesToVar`}),` class is used to convert design properties into CSS variables. It can handle individual variables or process all nested variables within a branch.`]}),`
+`,c.jsx(n.h2,{id:`key-features`,children:`Key Features`}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Batch Variable Processing`}),` — Can iterate through a branch and generate CSS variable declarations for all sub-properties marked as variables.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Individual Variable Generation`}),` — Can also be used to generate a single variable for the current property.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Color-to-RGB Transformation`}),` — Automatically converts color values into RGB format (wrapped in `,c.jsx(n.code,{children:`ui.toColorRbg`}),`) for better compatibility with opacity management.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Opacity Support`}),` — Generates additional `,c.jsx(n.code,{children:`-opacity`}),` variables if the property has opacity data.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Value Normalization`}),` — Ensures values are correctly escaped and defaults to `,c.jsx(n.code,{children:`unset`}),` if the value is missing.`]}),`
+`]}),`
+`,c.jsx(n.h2,{id:`initialization`,children:`Initialization`}),`
+`,c.jsxs(n.p,{children:[`Initialize the `,c.jsx(n.code,{children:`StylesToVar`}),` converter with the required property branch.`]}),`
+`,c.jsx(n.p,{children:c.jsx(n.strong,{children:`Parameters:`})}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`property: PropertyItemsItem`}),` — the current branch of the property tree being processed.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`space: string`}),` — the indentation string.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`content?: () => string[]`}),` — not typically used for variable blocks.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`first?: boolean`}),` — indicates if this is the first element (optional).`]}),`
+`]}),`
+`,c.jsx(n.pre,{children:c.jsx(n.code,{className:`language-typescript`,children:`import { StylesToVar } from '@dxtmisha/scripts'
+
+const converter = new StylesToVar(property, '  ')
+const result = converter.make()
+`})}),`
+`,c.jsx(n.h2,{id:`methods`,children:`Methods`}),`
+`,c.jsx(n.h3,{id:`control`,children:`Control`}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`make(): string[]`}),` — The main entry point. Orchestrates the generation of one or multiple CSS variables based on the property structure.`]}),`
+`]})]})}function s(e={}){let{wrapper:n}={...t(),...e.components};return n?c.jsx(n,{...e,children:c.jsx(o,{...e})}):o(e)}var c;function l(){return(l=e((()=>{c=r(),n(),i()})))()}l();export{s as default};

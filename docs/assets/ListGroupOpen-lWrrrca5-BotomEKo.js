@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{Rn as t,mn as n}from"./iframe-DVSrIVEG.js";var r;function i(){return(i=e((()=>{n(),r=class{props;constructor(e){this.props=e}open=t(!1);is=()=>this.open.value||!!this.props.open;onOpen=({open:e})=>{this.open.value!==e&&(this.open.value=e)}}})))()}export{r as n,i as t};

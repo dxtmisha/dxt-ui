@@ -1,0 +1,21 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{i as t,r as n,t as r}from"./jsx-runtime-B6aeNsAZ.js";import{f as i,s as a}from"./blocks-CmC3vHw6.js";function o(e){let n={code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,strong:`strong`,ul:`ul`,...t(),...e.components};return c.jsxs(c.Fragment,{children:[c.jsx(a,{title:`@dxtmisha/ru/cms-api/Classes/CmsDbListLimitAbstract - Пагинация и лимиты (Abstract)`}),`
+`,c.jsx(n.h1,{id:`класс-cmsdblistlimitabstract`,children:`Класс CmsDbListLimitAbstract`}),`
+`,c.jsxs(n.p,{children:[`Класс `,c.jsx(n.code,{children:`CmsDbListLimitAbstract`}),` — это `,c.jsx(n.strong,{children:`абстрактный базовый класс`}),`, расширяющий `,c.jsx(n.code,{children:`CmsDbListSelectAbstract<TTable>`}),` в `,c.jsx(n.code,{children:`@dxtmisha/cms-api`}),`. Он добавляет управление лимитом (`,c.jsx(n.code,{children:`limit`}),` через `,c.jsx(n.code,{children:`toLimit()`}),`) и смещением (`,c.jsx(n.code,{children:`offset`}),` через `,c.jsx(n.code,{children:`toOffset()`}),`) для постраничной выборки.`]}),`
+`,c.jsx(n.h2,{id:`методы`,children:`Методы`}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`getLimit(): number`}),` — возвращает текущий ограниченный лимит выборки (по умолчанию `,c.jsx(n.code,{children:`20`}),`).`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`getOffset(): number`}),` — возвращает текущее неотрицательное смещение выборки (по умолчанию `,c.jsx(n.code,{children:`0`}),`).`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`getPage(): number`}),` — возвращает текущий номер страницы (начиная с `,c.jsx(n.code,{children:`1`}),`), вычисленный из `,c.jsx(n.code,{children:`offset`}),` и `,c.jsx(n.code,{children:`limit`}),`.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`setLimit(limit?: number): this`}),` — ограничивает и обновляет лимит выборки (`,c.jsx(n.code,{children:`1..200`}),`, по умолчанию `,c.jsx(n.code,{children:`20`}),` при некорректных значениях или `,c.jsx(n.code,{children:`undefined`}),`).`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`setOffset(offset?: number): this`}),` — нормализует и обновляет смещение (`,c.jsx(n.code,{children:`>= 0`}),`, по умолчанию `,c.jsx(n.code,{children:`0`}),` при некорректных значениях или `,c.jsx(n.code,{children:`undefined`}),`).`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`setPage(page?: number, limit?: number): this`}),` — задаёт пагинацию по номеру страницы с `,c.jsx(n.code,{children:`1`}),` (и опциональному `,c.jsx(n.code,{children:`limit`}),`), вычисляя `,c.jsx(n.code,{children:`(page - 1) * limit`}),`.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`nextPage(step?: number): this`}),` — переключает пагинацию вперёд на `,c.jsx(n.code,{children:`step`}),` страниц (по умолчанию `,c.jsx(n.code,{children:`1`}),`).`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`prevPage(step?: number): this`}),` — переключает пагинацию назад на `,c.jsx(n.code,{children:`step`}),` страниц (по умолчанию `,c.jsx(n.code,{children:`1`}),`) с ограничением не ниже `,c.jsx(n.code,{children:`1`}),`.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`reset(): this`}),` — сбрасывает `,c.jsx(n.code,{children:`limit`}),` к `,c.jsx(n.code,{children:`20`}),`, `,c.jsx(n.code,{children:`offset`}),` к `,c.jsx(n.code,{children:`0`}),` и очищает проекцию колонок через `,c.jsx(n.code,{children:`super.reset()`}),`.`]}),`
+`]}),`
+`,c.jsx(n.h2,{id:`иерархия-наследования`,children:`Иерархия наследования`}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`CmsDbAbstract<TTable>`}),` -> `,c.jsx(n.code,{children:`CmsDbListSelectAbstract<TTable>`}),` — базовая привязка таблицы и проекция колонок (`,c.jsx(n.code,{children:`select`}),`).`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`CmsDbListLimitAbstract<TTable>`}),` — добавляет пагинацию `,c.jsx(n.code,{children:`limit`}),` и `,c.jsx(n.code,{children:`offset`}),`.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`CmsDbListOrderAbstract<TTable>`}),` — расширяет `,c.jsx(n.code,{children:`CmsDbListLimitAbstract`}),` сортировкой SQL `,c.jsx(n.code,{children:`ORDER BY`}),`.`]}),`
+`]})]})}function s(e={}){let{wrapper:n}={...t(),...e.components};return n?c.jsx(n,{...e,children:c.jsx(o,{...e})}):o(e)}var c;function l(){return(l=e((()=>{c=r(),n(),i()})))()}l();export{s as default};

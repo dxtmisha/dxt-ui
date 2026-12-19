@@ -1,0 +1,3 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{i as t,r as n,t as r}from"./jsx-runtime-B6aeNsAZ.js";import{f as i,s as a}from"./blocks-CmC3vHw6.js";import{r as o,t as s}from"./storybook--bqZZ173.js";import{n as c,r as l,t as u}from"./CmsAuthorizationForm.stories-CWnQgPrE.js";function d(e){let n={p:`p`,...t(),...e.components};return p.jsxs(p.Fragment,{children:[p.jsx(a,{of:u}),`
+`,p.jsx(s,{name:`CmsAuthorizationForm`,description:`[description]`,story:c}),`
+`,p.jsx(n.p,{children:`[doc]`})]})}function f(e={}){let{wrapper:n}={...t(),...e.components};return n?p.jsx(n,{...e,children:p.jsx(d,{...e})}):d(e)}var p;function m(){return(m=e((()=>{p=r(),n(),i(),o(),l()})))()}m();export{f as default};

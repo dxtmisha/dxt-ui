@@ -1,0 +1,17 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{i as t,r as n,t as r}from"./jsx-runtime-B6aeNsAZ.js";import{c as i,f as a,s as o}from"./blocks-CmC3vHw6.js";function s(e){let n={code:`code`,h1:`h1`,h2:`h2`,p:`p`,strong:`strong`,...t(),...e.components};return l.jsxs(l.Fragment,{children:[l.jsx(o,{title:`@dxtmisha/en/figma-code/Functions/setupClientStorage - Setup client storage handlers`}),`
+`,l.jsx(n.h1,{id:`setupclientstorage`,children:l.jsx(n.code,{children:`setupClientStorage`})}),`
+`,l.jsx(n.p,{children:`A utility for setting up request handlers for Figma's client storage. it connects UI requests (GET/SET) with the actual read and write operations on the plugin side.`}),`
+`,l.jsxs(n.p,{children:[l.jsx(n.strong,{children:`Parameters:`}),`
+None.`]}),`
+`,l.jsxs(n.p,{children:[l.jsx(n.strong,{children:`Returns:`}),`
+`,l.jsx(n.code,{children:`void`})]}),`
+`,l.jsx(n.h2,{id:`examples`,children:`Examples`}),`
+`,l.jsx(i,{language:`typescript`,code:`
+import { setupClientStorage } from '@dxtmisha/figma-code'
+
+// Initialization in the main part of the plugin (typically code.ts)
+setupClientStorage()
+
+// Now the UI can use fetchClientStorage and sendClientStorage 
+// to interact with Figma's clientStorage.
+`})]})}function c(e={}){let{wrapper:n}={...t(),...e.components};return n?l.jsx(n,{...e,children:l.jsx(s,{...e})}):s(e)}var l;function u(){return(u=e((()=>{l=r(),n(),a()})))()}u();export{c as default};

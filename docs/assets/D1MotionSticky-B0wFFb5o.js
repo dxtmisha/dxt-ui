@@ -1,0 +1,8 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{i as t,r as n,t as r}from"./jsx-runtime-B6aeNsAZ.js";import{f as i,n as a,s as o}from"./blocks-CmC3vHw6.js";import{n as s,r as c,t as l}from"./storybook--bqZZ173.js";import{a as u,i as d,n as f,o as p,r as m,t as h}from"./D1MotionSticky.stories-Bpgobh1X.js";function g(e){let n={h2:`h2`,...t(),...e.components};return v.jsxs(v.Fragment,{children:[v.jsx(o,{of:h}),`
+`,v.jsx(l,{name:u.getName(),description:u.getDescription(),story:f}),`
+`,v.jsx(s,{componentName:`MotionSticky`,type:`motionSticky`}),`
+`,v.jsx(n.h2,{id:`events`,children:`Events`}),`
+`,v.jsx(s,{componentName:`MotionSticky`,type:`event.sticky`}),`
+`,v.jsx(a,{of:m}),`
+`,v.jsx(n.h2,{id:`slots`,children:`Slots`}),`
+`,v.jsx(s,{componentName:`Slot`,type:`default`})]})}function _(e={}){let{wrapper:n}={...t(),...e.components};return n?v.jsx(n,{...e,children:v.jsx(g,{...e})}):g(e)}var v;function y(){return(y=e((()=>{v=r(),n(),i(),c(),d(),p()})))()}y();export{_ as default};

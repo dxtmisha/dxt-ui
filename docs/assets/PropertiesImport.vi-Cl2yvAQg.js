@@ -1,0 +1,52 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{i as t,r as n,t as r}from"./jsx-runtime-B6aeNsAZ.js";import{f as i,s as a}from"./blocks-CmC3vHw6.js";function o(e){let n={code:`code`,em:`em`,h1:`h1`,h2:`h2`,h3:`h3`,li:`li`,ol:`ol`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...t(),...e.components};return c.jsxs(c.Fragment,{children:[c.jsx(a,{title:`@dxtmisha/vi/scripts/Classes/PropertiesImport - Bộ phân giải Token bên ngoài`}),`
+`,c.jsx(n.h1,{id:`lớp-propertiesimport`,children:`Lớp PropertiesImport`}),`
+`,c.jsxs(n.p,{children:[`Lớp `,c.jsx(n.code,{children:`PropertiesImport`}),` là một trình quản lý chuyên biệt để phân giải và tích hợp các tham chiếu tệp bên ngoài trong các cụm token thiết kế. Nó cho phép các nhà phát triển mô-đun hóa các định nghĩa thuộc tính trên nhiều tệp hoặc thư mục, cung cấp các cơ chế mạnh mẽ để liên kết sâu (deep-linking) vào các cấu trúc dữ liệu cụ thể và hợp nhất đệ quy các tập hợp token độc lập vào một cấu hình thống nhất duy nhất.`]}),`
+`,c.jsx(n.h2,{id:`các-tính-năng-chính`,children:`Các tính năng chính`}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Phân giải mô-đun`}),` — Bao gồm các tệp `,c.jsx(n.code,{children:`.json`}),` bên ngoài hoặc toàn bộ thư mục vào cây thuộc tính một cách minh bạch.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Liên kết sâu (Deep-linking)`}),` — Hỗ trợ các định danh phân đoạn (ví dụ: `,c.jsx(n.code,{children:`#path.to.node`}),`) để chỉ nhập các tập hợp con cụ thể của một tệp bên ngoài.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Nhập thư mục đệ quy`}),` — Tự động ánh xạ cấu trúc thư mục tới các không gian tên thuộc tính khi một thư mục được tham chiếu.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Phân giải nhận biết ngữ cảnh`}),` — Theo dõi cấp độ thư mục hiện tại để phân giải chính xác các đường dẫn tệp tương đối trong quá trình duyệt sâu.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Hợp nhất chuẩn hóa`}),` — Đảm bảo rằng dữ liệu đã nhập được truyền qua `,c.jsx(n.code,{children:`PropertiesStandard`}),` trước khi được hợp nhất vào cây cha.`]}),`
+`]}),`
+`,c.jsx(n.h2,{id:`khởi-tạo`,children:`Khởi tạo`}),`
+`,c.jsxs(n.p,{children:[`Để khởi tạo đối tượng, hãy gọi hàm khởi tạo `,c.jsx(n.code,{children:`PropertiesImport(properties, root)`}),`.`]}),`
+`,c.jsx(n.p,{children:c.jsx(n.strong,{children:`Tham số:`})}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`properties: PropertyList`}),` — danh sách thuộc tính ban đầu (cây token) cần xử lý.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`root: string[]`}),` — các phân đoạn đường dẫn cơ sở để phân giải các tham chiếu tệp tương đối.`]}),`
+`]}),`
+`,c.jsx(n.pre,{children:c.jsx(n.code,{className:`language-typescript`,children:`import { PropertiesImport } from '@dxtmisha/scripts'
+
+// 1. Chuẩn bị dữ liệu thô và ngữ cảnh đường dẫn
+const initialProperties = { 
+  button: { type: 'file', value: 'components/button.json' } 
+}
+const rootPath = ['src', 'tokens']
+
+// 2. Tạo thực thể importer
+const importer = new PropertiesImport(initialProperties, rootPath)
+
+// 3. Kích hoạt việc phân giải các tham chiếu bên ngoài
+const resolvedData = importer.to()
+`})}),`
+`,c.jsx(n.h2,{id:`các-phương-thức`,children:`Các phương thức`}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`to(properties, root): PropertyList`}),` — phân giải và hợp nhất tất cả các tham chiếu tệp bên ngoài trong cụm thuộc tính.`]}),`
+`]}),`
+`,c.jsx(n.h2,{id:`các-thao-tác-operations`,children:`Các thao tác (Operations)`}),`
+`,c.jsx(n.h3,{id:`luồng-phân-giải-bên-ngoài-the-external-resolution-flow`,children:`Luồng phân giải bên ngoài (The External Resolution Flow)`}),`
+`,c.jsxs(n.p,{children:[c.jsx(n.code,{children:`PropertiesImport`}),` quản lý một quy trình phân giải nhiều giai đoạn:`]}),`
+`,c.jsxs(n.ol,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Phát hiện`}),`: Khi duyệt cây, nó nhắm mục tiêu cụ thể vào các mục có `,c.jsx(n.code,{children:`value`}),` là một chuỗi và siêu dữ liệu loại khớp với `,c.jsx(n.code,{children:`PropertyType.file`}),`.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Phân tích cú pháp liên kết`}),`: Nó tách chuỗi tham chiếu (ví dụ: `,c.jsx(n.code,{children:`theme/colors.json#primary`}),`) thành `,c.jsx(n.code,{children:`path`}),` tệp vật lý và một phân đoạn `,c.jsx(n.code,{children:`link`}),` nội bộ tùy chọn.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Thực thi IO`}),`:`,`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Tệp đơn`}),`: Đọc tệp mục tiêu thông qua `,c.jsx(n.code,{children:`PropertiesCache`}),`.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Thư mục`}),`: Ánh xạ tất cả các tệp `,c.jsx(n.code,{children:`.json`}),` trong thư mục tới các thuộc tính con được đặt tên theo tên tệp.`]}),`
+`]}),`
+`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Trích xuất sâu`}),`: Nếu có định danh phân đoạn (`,c.jsx(n.code,{children:`#`}),`), nó sẽ điều hướng qua đối tượng đã đọc để chỉ trả về đường dẫn phụ được yêu cầu.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Chuẩn hóa & Đệ quy`}),`: Dữ liệu được trích xuất được truyền cho `,c.jsx(n.code,{children:`PropertiesStandard`}),` để chuẩn hóa và sau đó được truyền đệ quy trở lại `,c.jsx(n.code,{children:`to()`}),` để phân giải bất kỳ lượt nhập `,c.jsx(n.em,{children:`lồng nhau`}),` nào bên trong tệp vừa được bao gồm.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.strong,{children:`Hợp nhất`}),`: Dữ liệu cuối cùng được hợp nhất đệ quy vào cấu trúc cha bằng `,c.jsx(n.code,{children:`replaceRecursive`}),`.`]}),`
+`]})]})}function s(e={}){let{wrapper:n}={...t(),...e.components};return n?c.jsx(n,{...e,children:c.jsx(o,{...e})}):o(e)}var c;function l(){return(l=e((()=>{c=r(),n(),i()})))()}l();export{s as default};

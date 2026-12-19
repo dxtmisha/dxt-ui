@@ -1,0 +1,21 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{i as t,r as n,t as r}from"./jsx-runtime-B6aeNsAZ.js";import{f as i,s as a}from"./blocks-CmC3vHw6.js";function o(e){let n={code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,strong:`strong`,ul:`ul`,...t(),...e.components};return c.jsxs(c.Fragment,{children:[c.jsx(a,{title:`@dxtmisha/vi/cms-api/Classes/CmsDbListLimitAbstract - Phân trang và giới hạn (Abstract)`}),`
+`,c.jsx(n.h1,{id:`lớp-cmsdblistlimitabstract`,children:`Lớp CmsDbListLimitAbstract`}),`
+`,c.jsxs(n.p,{children:[`Lớp `,c.jsx(n.code,{children:`CmsDbListLimitAbstract`}),` là `,c.jsx(n.strong,{children:`Lớp trừu tượng cơ sở`}),` kế thừa `,c.jsx(n.code,{children:`CmsDbListSelectAbstract<TTable>`}),` trong `,c.jsx(n.code,{children:`@dxtmisha/cms-api`}),`. Lớp bổ sung quản lý giới hạn (`,c.jsx(n.code,{children:`limit`}),` qua `,c.jsx(n.code,{children:`toLimit()`}),`) và độ lệch (`,c.jsx(n.code,{children:`offset`}),` qua `,c.jsx(n.code,{children:`toOffset()`}),`) cho truy vấn phân trang.`]}),`
+`,c.jsx(n.h2,{id:`các-phương-thức`,children:`Các phương thức`}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`getLimit(): number`}),` — Trả về giới hạn phân trang hiện tại đã được chuẩn hóa (mặc định `,c.jsx(n.code,{children:`20`}),`).`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`getOffset(): number`}),` — Trả về độ lệch phân trang hiện tại không âm (mặc định `,c.jsx(n.code,{children:`0`}),`).`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`getPage(): number`}),` — Trả về số trang hiện tại tính từ `,c.jsx(n.code,{children:`1`}),` dựa trên `,c.jsx(n.code,{children:`offset`}),` và `,c.jsx(n.code,{children:`limit`}),` (mặc định `,c.jsx(n.code,{children:`1`}),`).`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`setLimit(limit?: number): this`}),` — Giới hạn và cập nhật `,c.jsx(n.code,{children:`limit`}),` (`,c.jsx(n.code,{children:`1..200`}),`, mặc định `,c.jsx(n.code,{children:`20`}),` khi không hợp lệ hoặc `,c.jsx(n.code,{children:`undefined`}),`).`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`setOffset(offset?: number): this`}),` — Chuẩn hóa và cập nhật `,c.jsx(n.code,{children:`offset`}),` (`,c.jsx(n.code,{children:`>= 0`}),`, mặc định `,c.jsx(n.code,{children:`0`}),` khi không hợp lệ hoặc `,c.jsx(n.code,{children:`undefined`}),`).`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`setPage(page?: number, limit?: number): this`}),` — Thiết lập phân trang theo số trang từ `,c.jsx(n.code,{children:`1`}),` (và `,c.jsx(n.code,{children:`limit`}),` tùy chọn), tự động tính `,c.jsx(n.code,{children:`(page - 1) * limit`}),`.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`nextPage(step?: number): this`}),` — Chuyển tới `,c.jsx(n.code,{children:`step`}),` trang tiếp theo (mặc định `,c.jsx(n.code,{children:`1`}),`).`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`prevPage(step?: number): this`}),` — Quay lại `,c.jsx(n.code,{children:`step`}),` trang trước đó (mặc định `,c.jsx(n.code,{children:`1`}),`), giới hạn không nhỏ hơn trang `,c.jsx(n.code,{children:`1`}),`.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`reset(): this`}),` — Đặt lại `,c.jsx(n.code,{children:`limit`}),` về `,c.jsx(n.code,{children:`20`}),`, `,c.jsx(n.code,{children:`offset`}),` về `,c.jsx(n.code,{children:`0`}),` và xóa lựa chọn cột qua `,c.jsx(n.code,{children:`super.reset()`}),`.`]}),`
+`]}),`
+`,c.jsx(n.h2,{id:`hệ-thống-phân-cấp-kế-thừa`,children:`Hệ thống phân cấp kế thừa`}),`
+`,c.jsxs(n.ul,{children:[`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`CmsDbAbstract<TTable>`}),` -> `,c.jsx(n.code,{children:`CmsDbListSelectAbstract<TTable>`}),` — Gắn bảng cơ sở và chọn cột (`,c.jsx(n.code,{children:`select`}),`).`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`CmsDbListLimitAbstract<TTable>`}),` — Bổ sung phân trang `,c.jsx(n.code,{children:`limit`}),` và `,c.jsx(n.code,{children:`offset`}),`.`]}),`
+`,c.jsxs(n.li,{children:[c.jsx(n.code,{children:`CmsDbListOrderAbstract<TTable>`}),` — Kế thừa `,c.jsx(n.code,{children:`CmsDbListLimitAbstract`}),` với sắp xếp SQL `,c.jsx(n.code,{children:`ORDER BY`}),`.`]}),`
+`]})]})}function s(e={}){let{wrapper:n}={...t(),...e.components};return n?c.jsx(n,{...e,children:c.jsx(o,{...e})}):o(e)}var c;function l(){return(l=e((()=>{c=r(),n(),i()})))()}l();export{s as default};
