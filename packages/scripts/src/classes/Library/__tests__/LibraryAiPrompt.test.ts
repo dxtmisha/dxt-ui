@@ -328,11 +328,11 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
       vi.spyOn(PropertiesConfig, 'getPromptExclude').mockReturnValue([])
       vi.spyOn(PropertiesConfig, 'isPromptPackageOnly').mockReturnValue(true)
       vi.spyOn(FileSystem, 'is').mockImplementation((path: FileSystemPath) => {
-        const pathString = Array.isArray(path) ? path.join('/') : path
+        const pathString = typeof path === 'string' ? path : path.join('/')
         return pathString === 'package.json' || pathString.endsWith('ai-types.md')
       })
       vi.spyOn(FileSystem, 'isDir').mockImplementation((path: FileSystemPath) => {
-        const pathString = Array.isArray(path) ? path.join('/') : path
+        const pathString = typeof path === 'string' ? path : path.join('/')
         return !pathString.endsWith('.md') && !pathString.endsWith('.json')
       })
       vi.spyOn(FileSystem, 'readDir').mockImplementation((path: FileSystemPath) => {
@@ -387,11 +387,11 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
 
       vi.spyOn(PropertiesConfig, 'getPromptInclude').mockReturnValue(['@dxtmisha/styles'])
       vi.spyOn(FileSystem, 'is').mockImplementation((path: FileSystemPath) => {
-        const pathString = Array.isArray(path) ? path.join('/') : path
+        const pathString = typeof path === 'string' ? path : path.join('/')
         return pathString === 'package.json' || pathString.endsWith('ai-types.md')
       })
       vi.spyOn(FileSystem, 'isDir').mockImplementation((path: FileSystemPath) => {
-        const pathString = Array.isArray(path) ? path.join('/') : path
+        const pathString = typeof path === 'string' ? path : path.join('/')
         return !pathString.endsWith('.md') && !pathString.endsWith('.json')
       })
       vi.spyOn(FileSystem, 'readDir').mockImplementation((path: FileSystemPath) => {

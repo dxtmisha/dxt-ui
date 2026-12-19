@@ -30,12 +30,6 @@ class TestPackageInitItem extends PackageInitItem {
   }
 }
 
-class TestPackageInit extends PackageInit {
-  public testGetDirs() {
-    return this.getDirs()
-  }
-}
-
 describe('PackageInit and PackageInitItem', () => {
   afterEach(() => {
     vi.restoreAllMocks()

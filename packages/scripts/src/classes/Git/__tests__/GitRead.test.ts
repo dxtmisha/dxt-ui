@@ -43,7 +43,8 @@ describe('GitRead', () => {
   })
 
   it('filters git files by directory prefix with filterByDirectory()', () => {
-    vi.spyOn(GitRead as any, 'exec').mockImplementation((cmd: string) => {
+    vi.spyOn(GitRead as any, 'exec').mockImplementation((...args: unknown[]) => {
+      const cmd = String(args[0])
       if (cmd.includes('rev-parse')) return 'packages/scripts/'
       return ''
     })
@@ -73,7 +74,8 @@ describe('GitRead', () => {
   })
 
   it('retrieves and parses porcelain list with getListPorcelain()', () => {
-    vi.spyOn(GitRead as any, 'exec').mockImplementation((cmd: string) => {
+    vi.spyOn(GitRead as any, 'exec').mockImplementation((...args: unknown[]) => {
+      const cmd = String(args[0])
       if (cmd.includes('rev-parse')) return ''
       if (cmd.includes('status')) return 'M  packages/scripts/src/file.ts'
       return ''

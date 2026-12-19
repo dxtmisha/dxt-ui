@@ -1,27 +1,11 @@
 ## Preparation for Work
 **🔴 STOP! DO NOT PROCEED UNTIL YOU DO THIS 🔴**
 At the beginning of a conversation session or before starting work on code/plans, you MUST read the `ai-prompt.md` file located in the project root COMPLETELY in full, from the first line to the very last line, without skipping any sections or reading only partially.
-**Strict Pre-Work Checklist (NO EXCEPTIONS, EVEN FOR "SIMPLE" TASKS)** — complete in this exact order BEFORE any command, search, or edit:
-1. Read `ai-prompt.md` COMPLETELY to the very last line. Reading only the first chunk is a violation.
-2. Read `ai-memory.md` in full.
-3. Match the task against the `Mandatory Rules` lists and the `Skills` section in `ai-prompt.md` (ALL skills are listed ONLY in `ai-prompt.md`) and read the relevant skill/`ai-resources/*.md` file(s) afresh.
-4. Only then run commands, search, or modify code.
+**Strict Pre-Work Checklist (NO EXCEPTIONS, EVEN FOR "SIMPLE" TASKS)** — BEFORE any command, search, or edit:
+1. Read `ai-prompt.md` COMPLETELY to the very last line (project skills listed under its `Mandatory Rules` and `Skills` sections take higher priority, without ruling out other skills or data sources available to the AI). If the file exceeds limits or output is truncated (**truncated output guard**), keep reading the remaining chunks until the very end; reading only the first chunk is a violation. After reading it in full once in the session, you do NOT need to re-read it on every step — re-read it only after context compaction, or when you need to refresh context or verify rules.
+2. STRICTLY follow all rules and the mandatory checklist inside `ai-prompt.md` (section `0. Mandatory Deep Study`): do not rely on memory from previous sessions or training data, and re-read relevant skills/`ai-resources/*.md` afresh for each task.
+3. Only then run commands, search, or modify code.
 Deciding on your own that a task is "too simple" or "unrelated" to skip any of these steps is STRICTLY FORBIDDEN.
-
-Once `ai-prompt.md` has been read during the current session, you do NOT need to re-read it on every single turn, unless you need to refresh your context or verify specific guidelines.
-If `ai-prompt.md` exceeds reading limits, read all chunks/pages until you have covered every single line of the file.
-**Truncated Output Guard**: A file-reading tool may limit its output by line count or size per call. If the result is truncated or partial, you MUST keep reading the following parts of the file until the very end. Until the file is read to the very end, do NOT start any work, run commands, or edit code.
-This is your absolute priority. You must strictly adhere to all rules specified in `ai-prompt.md`.
-
-The `ai-prompt.md` file contains:
-- Current system instructions and global project context.
-- The complete list of ALL skills (`Mandatory Rules` lists of `ai-resources/*.md` and the `Skills` section) — skills are located in `ai-prompt.md`; there is no other source.
-- SCSS coding standards and mandatory mixins.
-- Class naming conventions (BEM) and component structure rules.
-- Color palette and theme management guidelines.
-- Responsive design and media query requirements.
-
-Studying this file COMPLETELY in full is critical to ensuring consistency with the design system and project architecture. All of its guidelines must be followed strictly without exception.
 
 ## Action Protocol After Reading ai-prompt.md (Routing & Search Guard)
 

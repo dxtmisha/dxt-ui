@@ -5,11 +5,11 @@ import { PropertyKey } from '../../../types/propertyTypes'
 describe('PropertiesStandard DTCG Tokens ($value, $type, $description)', () => {
   it('standardizes flat tokens with $value and $type', () => {
     const raw = {
-      '0': {
+      0: {
         $value: '#fffaf9',
         $type: 'color'
       },
-      '20': {
+      20: {
         $value: '#fff6f5',
         $type: 'color'
       }
@@ -20,22 +20,22 @@ describe('PropertiesStandard DTCG Tokens ($value, $type, $description)', () => {
     expect(result['0']).toBeDefined()
     expect(result['0'].value).toBe('#fffaf9')
     expect(result['0'].type).toBe('color')
-    expect(result['0'].$value).toBeUndefined()
-    expect(result['0'].$type).toBeUndefined()
+    expect((result['0'] as Record<string, unknown>).$value).toBeUndefined()
+    expect((result['0'] as Record<string, unknown>).$type).toBeUndefined()
     expect(result['0'][PropertyKey.index]).toBe('0')
 
     expect(result['20']).toBeDefined()
     expect(result['20'].value).toBe('#fff6f5')
     expect(result['20'].type).toBe('color')
-    expect(result['20'].$value).toBeUndefined()
-    expect(result['20'].$type).toBeUndefined()
+    expect((result['20'] as Record<string, unknown>).$value).toBeUndefined()
+    expect((result['20'] as Record<string, unknown>).$type).toBeUndefined()
   })
 
   it('standardizes nested tokens with $value and $type', () => {
     const raw = {
       palette: {
         red: {
-          '500': {
+          500: {
             $value: '#ef4444',
             $type: 'color',
             $description: 'Main red shade'
@@ -91,7 +91,7 @@ describe('PropertiesStandard DTCG Tokens ($value, $type, $description)', () => {
 
     expect(result.spacing).toBeDefined()
     expect(result.spacing.type).toBe('dimension')
-    expect(result.spacing.$type).toBeUndefined()
+    expect((result.spacing as Record<string, unknown>).$type).toBeUndefined()
 
     const xs = (result.spacing.value as any)?.xs
     expect(xs).toBeDefined()

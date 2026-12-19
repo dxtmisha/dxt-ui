@@ -35,8 +35,6 @@ describe('Styles', () => {
       }
     }
 
-    const mockItems = new PropertiesItems(mockPropertyData as any)
-
     vi.spyOn(Properties.prototype as any, 'read').mockReturnValue(mockPropertyData)
     vi.spyOn(PropertiesItems.prototype, 'getDesigns').mockReturnValue(['dxt', 'c2'])
 
@@ -44,7 +42,7 @@ describe('Styles', () => {
     vi.spyOn(FileSystem, 'write').mockImplementation((path, name, content, ext) => {
       writtenFiles.push({ path, name, ext, content })
     })
-    vi.spyOn(FileSystem, 'is').mockImplementation((path) => {
+    vi.spyOn(FileSystem, 'is').mockImplementation((_path) => {
       // Return false specifically for main.scss so it generates
       return false
     })
@@ -84,10 +82,10 @@ describe('Styles', () => {
     vi.spyOn(PropertiesItems.prototype, 'getDesigns').mockReturnValue(['dxt'])
 
     const writtenFiles: { name: string }[] = []
-    vi.spyOn(FileSystem, 'write').mockImplementation((path, name) => {
+    vi.spyOn(FileSystem, 'write').mockImplementation((_path, name) => {
       writtenFiles.push({ name })
     })
-    vi.spyOn(FileSystem, 'is').mockImplementation((path) => {
+    vi.spyOn(FileSystem, 'is').mockImplementation((_path) => {
       // Simulate that main.scss exists
       return true
     })

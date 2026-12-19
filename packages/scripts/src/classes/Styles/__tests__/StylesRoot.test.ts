@@ -14,7 +14,7 @@ describe('StylesRoot', () => {
       },
       'component.button': {
         [PropertyKey.name]: '--btn-color',
-        [PropertyKey.category]: PropertyCategory.component,
+        [PropertyKey.category]: PropertyCategory.class,
         [PropertyKey.variable]: PropertyType.var,
         [PropertyKey.css]: '#ffffff'
       }

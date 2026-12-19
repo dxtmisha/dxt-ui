@@ -51,7 +51,7 @@ describe('Properties Main Structures (Separator, Wrap, Values, Types)', () => {
   describe('PropertiesTypes', () => {
     it('checks property types and names', () => {
       expect(PropertiesTypes.isInType(PropertyType.var, [PropertyType.var])).toBe(true)
-      expect(PropertiesTypes.isInType(PropertyType.var, [PropertyType.color])).toBe(false)
+      expect(PropertiesTypes.isInType(PropertyType.var, [PropertyType.property])).toBe(false)
       expect(PropertiesTypes.isTypeInName(':active')).toBe(true)
       expect(PropertiesTypes.isTypeInName('~hover')).toBe(true)
       expect(PropertiesTypes.isTypeInName('normalColor')).toBe(false)

@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.1] - 2026-12-19
+
+### Changed
+- **AI Prompt Templates**: Updated `src/media/templates/prompts/aiCodeGlobalPrompt.{en,ru}.md` (clarified Step 2 `ai-memory.md` scope for direct package work, added Step 3 mandatory Skill Check, and renumbered Mockup & UI Layout Guard to Step 4) and streamlined the pre-work checklist in `src/media/templates/prompts/aiPromptAgents.{en,ru}.md` (integrated the truncated output guard and skill priority rules).
+- **Documentation**: Reordered and synchronized `ai-resources/` entries and descriptions in `llms.txt`.
+- **Dependencies**: Updated `@dxtmisha/ai` and `@dxtmisha/config` (`>=0.1.1`).
+
 ## [2.0.0] - 2026-12-19
 
 ### Added

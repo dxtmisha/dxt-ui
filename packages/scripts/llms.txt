@@ -31,9 +31,9 @@ Provides automated Vue component scaffolding, Figma layout synchronization, libr
 
 ## Optional & AI Resources
 
-- [ai-resources/componentPrompt.md](ai-resources/componentPrompt.md): Rules and schema for prompt generation and AGENTS.md synchronization.
-- [ai-resources/componentMaterials.md](ai-resources/componentMaterials.md): Standards for analyzing component mockups and specifications.
-- [ai-resources/componentWiki.md](ai-resources/componentWiki.md): Guidelines for component documentation and wiki generation.
+- [ai-resources/componentMaterials.md](ai-resources/componentMaterials.md): Implementing or modifying a component from its `materials/` folder (specs, screenshots, mockups), with component layout (`[ComponentName].vue`, `types.ts`, `index.ts`, `subcomponents/`, `wiki/`).
+- [ai-resources/componentPrompt.md](ai-resources/componentPrompt.md): Template and rules for component docs, `[ComponentName].mdx` (`StorybookMain`, `<Source />`) and `[ComponentName].stories.ts` (`meta`, `argTypes`), with `.wiki-storybook-*` helpers.
+- [ai-resources/componentWiki.md](ai-resources/componentWiki.md): Writing docs in a component's own `wiki/` folder, `.mdx` and `*.stories.ts`, `meta.title`, `argTypes` coverage, Test stories with play functions.
 - [README.md](README.md): Command documentation and programmatic usage guide.
 - [CHANGELOG.md](CHANGELOG.md): Version history and feature updates.
 - [package.json](package.json): Package metadata, dependencies, binaries, and export maps.
