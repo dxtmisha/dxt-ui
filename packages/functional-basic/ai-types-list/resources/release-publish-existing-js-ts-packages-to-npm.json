@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/release-publish-existing-js-ts-packages-to-npm.md",
-  "md5": "ee799db9e11c4406bc49fc6a6fa37330",
+  "md5": "b02f673e2353137b2a23c6c124e02690",
   "name": "Audit and publish JavaScript and TypeScript packages to npm",
   "description": "Publish existing JS/TS packages to npm via the publish-to-npm script or standard publish command, with dependency order and publication checks. Use when asked to publish or release a package to npm. For versions and metadata use `@dxtmisha/functional-basic:release-update-js-ts-package-metadata-and-release-records.md`."
 }

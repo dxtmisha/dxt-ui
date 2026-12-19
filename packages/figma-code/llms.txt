@@ -19,7 +19,6 @@ Provides object-oriented wrappers around native Figma node APIs, persistent stor
 - [FigmaClientStorage](src/classes/FigmaClientStorage.ts): Plugin-level persistent storage wrapper around `figma.clientStorage`.
 
 ### Text Processing & Setup Handlers
-- [FigmaAiText](src/classes/FigmaAiText.ts): Text analysis and extraction module for AI-driven localization, character counting, and codegen workflows.
 - [getFigmaFrameById / getFigmaItemById / getFigmaItemByIdOrRoot](src/functions/getFigmaItemById.ts): Node lookup helpers returning typed wrappers or falling back to `figma.root`.
 - [setupClientStorage / setupStorage / setupFrameSelection / setupFrameStyles](src/functions/setupStorage.ts): Standard IPC request listeners registering backend responders for UI queries.
 

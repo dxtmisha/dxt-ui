@@ -1,15 +1,10 @@
-Core Purpose: This library provides a template structure for creating modular, reusable, and type-safe component/utility packages within the design system.
+This package contains the server-side CMS core: database schema and ORM abstractions, authentication and session handling, user/role/permission management, media and file storage providers, and ready-made API handlers. Study it when integrating a CMS backend, implementing access control, configuring storage providers, or extending API endpoints.
 
-Key Expositions:
-- UI Components: Reusable components located under `src/components/`.
-- Composables: Stateful composition hooks under `src/composables/`.
-- Classes: Logical or utility class abstractions under `src/classes/`.
-- Functions: Pure helpers and utility functions under `src/functions/`.
-- Types: TypeScript declarations and interfaces under `src/types/`.
-
-Critical Development Rules:
-- **Do NOT modify `src/library.ts` directly**: This file is auto-generated and serves as the main entry point exporting all library entities. Manually editing it is strictly forbidden.
-- **Run the library generation script**: When creating, renaming, or deleting any new class, component, function, composable, or type, you MUST run the generation command to update the exports automatically:
-  ```bash
-  npm run library
-  ```
+Key Capabilities: Authentication, Session Management, User Management, Role Management, Permission Checking, Access Control, Database Schema, Query Building, Soft Delete, Record Timestamps, Rate Limiting, Password Hashing, Media Storage, File Storage Providers, Local Storage, Cloud Storage, API Handlers, Request Validation, Search Filtering, Pagination, Data Seeding, Localization, Error Handling
+## Mandatory Rules
+You MUST evaluate whether your task relates to any of the following topics (even if not working directly with this package). If related material is present, you are strictly obligated to read and study the corresponding file before proceeding:
+- 'node_modules/@dxtmisha/cms-api/ai-resources/cms-api-crud-handlers-and-error-handling.md': CMS API handlers via executeCmsApi, generic CRUD executors (executeCmsApiList, executeCmsApiGet, executeCmsApiCreate, executeCmsApiUpdate, executeCmsApiDelete) and registerCmsErrorCauses. Use when creating or extending framework-agnostic CMS API endpoints.
+- 'node_modules/@dxtmisha/cms-api/ai-resources/cms-authentication-sessions-and-password-security.md': CMS authentication with CmsAuth, CmsAuthSession, CmsPassword and apiCmsAuth* helpers (HttpOnly session cookies, password hashing, login rate limiting). Use when implementing login, logout, session inspection, or server-side auth middleware.
+- 'node_modules/@dxtmisha/cms-api/ai-resources/cms-file-providers-key-value-storage-and-validation.md': CMS file storage (CmsFile, CmsFileLocal, CmsFileAmazon, CmsFileCloudflareR2), key-value storage (CmsStorage, CmsStorageLocal, CmsStorageCloudflareKv) and CmsVerification. Use when uploading files, caching KV data with TTL, or validating CMS inputs.
+- 'node_modules/@dxtmisha/cms-api/ai-resources/cms-i18n-translation-keys-dictionaries-and-pluralization.md': CMS translation keys (cms-<domain>-<entity>), square-bracket placeholders ([key], [tag]...[/tag]) and GeoIntl.plural in cms-api dictionaries. Use when adding or updating localized CMS messages, error texts, permissions, or role labels across all locales.
+- 'node_modules/@dxtmisha/cms-api/ai-resources/cms-postgresql-drizzle-schemas-and-database-queries.md': CMS PostgreSQL/Drizzle layer with initCms, useCmsDb, getCms*Columns, CmsDbQuery, *Item/*Manager repositories and seedCmsByCode seeders. Use when adding schemas, repositories, database queries, or seeders.

@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/cms-file-providers-key-value-storage-and-validation.md",
+  "md5": "47ced9f30eb4cd97471f95750ebfcb12",
+  "name": "CMS Files, Key-Value Storage & Verification (`CmsFile`, `CmsStorage`, `CmsVerification`)",
+  "description": "CMS file storage (CmsFile, CmsFileLocal, CmsFileAmazon, CmsFileCloudflareR2), key-value storage (CmsStorage, CmsStorageLocal, CmsStorageCloudflareKv) and CmsVerification. Use when uploading files, caching KV data with TTL, or validating CMS inputs."
+}

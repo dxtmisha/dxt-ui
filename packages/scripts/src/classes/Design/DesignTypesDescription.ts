@@ -5,7 +5,7 @@ import { DesignTypesAi } from './DesignTypesAi'
 import type { DesignTypesMakeAbstract } from './DesignTypesMakeAbstract'
 import type { DesignTypesPromptsAbstract } from './DesignTypesPromptsAbstract'
 
-import { UI_FILE_AI_DESCRIPTION } from '../../config'
+import { UI_DIR_AI_TYPES_LIST, UI_FILE_AI_DESCRIPTION } from '../../config'
 
 import aiDescriptionGenerationPrompt from '../../media/templates/prompts/aiDescriptionGeneration.en.md?raw'
 
@@ -43,6 +43,16 @@ export class DesignTypesDescription {
   }
 
   /**
+   * Checks if the cached AI description file exists in ai-types-list.
+   *
+   * Проверяет, существует ли кэшированный файл описания ИИ в ai-types-list.
+   * @returns true if cached description file exists / true, если кэшированный файл описания существует
+   */
+  isCache(): boolean {
+    return FileSystem.is([UI_DIR_AI_TYPES_LIST, UI_FILE_AI_DESCRIPTION])
+  }
+
+  /**
    * Returns the generated full description content.
    *
    * Возвращает сгенерированный полный контент описания.
@@ -68,6 +78,26 @@ export class DesignTypesDescription {
 
     this.fullDescription = fullDescription
     this.saveDescription(fullDescription)
+    this.saveDescriptionCache(fullDescription)
+
+    return this
+  }
+
+  /**
+   * Restores and saves the AI description file from the ai-types-list cache without calling AI.
+   *
+   * Восстанавливает и сохраняет файл описания ИИ из кэша ai-types-list без вызова ИИ.
+   * @returns current instance / текущий экземпляр
+   */
+  makeSave(): this {
+    const cache = FileSystem.readFileOnly([UI_DIR_AI_TYPES_LIST, UI_FILE_AI_DESCRIPTION])
+
+    if (isFilled(cache)) {
+      this.fullDescription = cache
+      this.saveDescription(cache)
+    } else {
+      console.warn('DesignTypesDescription: cached ai-description.md not found in ai-types-list, skipping.')
+    }
 
     return this
   }
@@ -81,6 +111,19 @@ export class DesignTypesDescription {
   protected saveDescription(content: string): void {
     FileSystem.writeByPath(
       UI_FILE_AI_DESCRIPTION,
+      content
+    )
+  }
+
+  /**
+   * Saves the AI-generated project description to the ai-types-list cache directory.
+   *
+   * Сохраняет сгенерированное ИИ описание проекта в директорию кэша ai-types-list.
+   * @param content content to save / контент для сохранения
+   */
+  protected saveDescriptionCache(content: string): void {
+    FileSystem.writeByPath(
+      [UI_DIR_AI_TYPES_LIST, UI_FILE_AI_DESCRIPTION],
       content
     )
   }

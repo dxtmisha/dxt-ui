@@ -2,7 +2,6 @@
 - FigmaPluginMessenger
 - FigmaStorageData
 - FigmaItem
-- FigmaAiText
 - FigmaClientStorage
 - getFigmaItemById
 - FigmaFrame

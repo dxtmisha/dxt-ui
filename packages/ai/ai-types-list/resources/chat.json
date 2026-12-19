@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/chat.md",
+  "md5": "2921edbf82e58797475cab4801ff62c6",
+  "name": "Multi-Turn Chat Client (`AiChat`)",
+  "description": "Stateful multi-turn conversations with AiChat in @dxtmisha/ai, covering streaming, concurrency policies, message editing/regeneration, AiChatCallbacks and JSON session persistence. Use when implementing chat UIs, multi-turn LLM history, or abortable/queued chat turns."
+}

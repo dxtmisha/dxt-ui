@@ -21,8 +21,6 @@ For **bidirectional messaging** — `FigmaPluginMessenger` simplifies communicat
 
 For **selection and navigation** — utilities like `FigmaFramesSelected` and `FigmaTopLevelFrames` allow developers to easily track and manipulate user selections or find specific elements within the document without manual recursion.
 
-For **content processing** — specialized modules like `FigmaAiText` facilitate text analysis and manipulation, which is essential for building AI-driven translation or design-to-code tools.
-
 ## Installation
 
 ```bash

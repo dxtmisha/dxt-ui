@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/cms-i18n-translation-keys-dictionaries-and-pluralization.md",
+  "md5": "edb34c7366bec5bf50a71e218281eff9",
+  "name": "CMS Translation Keys, Texts & Dictionaries (`Translate`, `GeoIntl.plural`)",
+  "description": "CMS translation keys (cms-<domain>-<entity>), square-bracket placeholders ([key], [tag]...[/tag]) and GeoIntl.plural in cms-api dictionaries. Use when adding or updating localized CMS messages, error texts, permissions, or role labels across all locales."
+}

@@ -118,7 +118,9 @@ export class DesignTypes {
 
     this.makeTypes.makeSave()
 
-    if (!this.description.is()) {
+    if (this.description.isCache()) {
+      this.description.makeSave()
+    } else {
       const aiType = PropertiesConfig.getAiType()
       const hasModel = Boolean(PropertiesConfig.getAiModel())
       const hasAuth = Boolean(PropertiesConfig.getAiKey())

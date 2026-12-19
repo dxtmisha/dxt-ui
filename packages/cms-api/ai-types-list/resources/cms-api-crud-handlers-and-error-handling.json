@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/cms-api-crud-handlers-and-error-handling.md",
+  "md5": "539453656c497e6af47144bd6ed14599",
+  "name": "CMS API Handlers & Error Handling (`executeCmsApi`)",
+  "description": "CMS API handlers via executeCmsApi, generic CRUD executors (executeCmsApiList, executeCmsApiGet, executeCmsApiCreate, executeCmsApiUpdate, executeCmsApiDelete) and registerCmsErrorCauses. Use when creating or extending framework-agnostic CMS API endpoints."
+}

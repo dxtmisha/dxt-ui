@@ -1,15 +1,3 @@
-Core Purpose: This library provides a template structure for creating modular, reusable, and type-safe component/utility packages within the design system.
+This package provides Node.js utilities for local file system work and project configuration handling: reading, writing, copying, renaming, removing, and scanning files and directories, resolving paths relative to a configurable root, and handling gzip compression plus file metadata and timestamps. It also loads layered JSON configuration (design.config.json) with separate local override files, inherited parent configurations, upward directory search, and typed accessors for options such as project name, output directory, separators, tokens, and AI generation settings. Study ai-types.md when you need to automate build artifact generation, traverse and collect source files recursively, normalize cross-platform paths, or read project settings and limits before running AI-driven type generation tasks.
 
-Key Expositions:
-- UI Components: Reusable components located under `src/components/`.
-- Composables: Stateful composition hooks under `src/composables/`.
-- Classes: Logical or utility class abstractions under `src/classes/`.
-- Functions: Pure helpers and utility functions under `src/functions/`.
-- Types: TypeScript declarations and interfaces under `src/types/`.
-
-Critical Development Rules:
-- **Do NOT modify `src/library.ts` directly**: This file is auto-generated and serves as the main entry point exporting all library entities. Manually editing it is strictly forbidden.
-- **Run the library generation script**: When creating, renaming, or deleting any new class, component, function, composable, or type, you MUST run the generation command to update the exports automatically:
-  ```bash
-  npm run library
-  ```
+Key Capabilities: File System Operations, Recursive Directory Scanning, Configuration Loading, Local Config Overrides, Config Inheritance, Gzip Compression, Path Normalization, Directory Creation, File Copying, File Metadata Timestamps, Upward Config Search, Root Path Resolution

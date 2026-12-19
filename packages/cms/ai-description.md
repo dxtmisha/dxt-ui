@@ -1,15 +1,2 @@
-Core Purpose: This library provides a template structure for creating modular, reusable, and type-safe component/utility packages within the design system.
-
-Key Expositions:
-- UI Components: Reusable components located under `src/components/`.
-- Composables: Stateful composition hooks under `src/composables/`.
-- Classes: Logical or utility class abstractions under `src/classes/`.
-- Functions: Pure helpers and utility functions under `src/functions/`.
-- Types: TypeScript declarations and interfaces under `src/types/`.
-
-Critical Development Rules:
-- **Do NOT modify `src/library.ts` directly**: This file is auto-generated and serves as the main entry point exporting all library entities. Manually editing it is strictly forbidden.
-- **Run the library generation script**: When creating, renaming, or deleting any new class, component, function, composable, or type, you MUST run the generation command to update the exports automatically:
-  ```bash
-  npm run library
-  ```
+This package contains CMS integration components and utilities for dynamically rendering CMS-provided components, handling authorization forms, configuring API paths, and tracking user session/status state. It is intended for frontend features that connect to CMS APIs and render CMS-driven UI. An AI assistant should study ai-types.md to integrate these CMS capabilities correctly, configure endpoints, and implement authentication and user-state flows.
+Key Capabilities: Dynamic CMS Rendering, Authorization Forms, User Session State, API Path Configuration, User Status Tracking, CMS API Integration

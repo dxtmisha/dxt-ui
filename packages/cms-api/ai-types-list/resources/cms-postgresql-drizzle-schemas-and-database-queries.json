@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/cms-postgresql-drizzle-schemas-and-database-queries.md",
+  "md5": "ede64a4ab6d416f30dd75ccef955882a",
+  "name": "CMS Database, Schemas & Queries (`initCms`, `useCmsDb`, `CmsDbQuery`)",
+  "description": "CMS PostgreSQL/Drizzle layer with initCms, useCmsDb, getCms*Columns, CmsDbQuery, *Item/*Manager repositories and seedCmsByCode seeders. Use when adding schemas, repositories, database queries, or seeders."
+}

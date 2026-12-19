@@ -59,6 +59,12 @@ Tài liệu tham khảo nhanh các thông số cấu hình và danh sách các n
   - **Mô hình**: `grok-4.5`, `grok-2`
   - **Yêu cầu**: Khóa xAI API trong `aiKey`.
 
+- **`deepseek` (DeepSeek API)**:
+  - **Provider**: `aiProviderDeepSeek`
+  - **SDKs**: `@ai-sdk/openai`, `ai`
+  - **Mô hình**: `deepseek-chat`, `deepseek-reasoner`
+  - **Yêu cầu**: Khóa DeepSeek API trong `aiKey` (hoặc biến môi trường `DEEPSEEK_API_KEY`). Mặc định `baseURL` là `https://api.deepseek.com`.
+
 ## Ví dụ cấu hình (design.config.json)
 
 ```json

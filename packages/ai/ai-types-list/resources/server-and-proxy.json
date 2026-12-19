@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/server-and-proxy.md",
+  "md5": "c7ebc2be74b54b0d53a2c6d0ddd17ac0",
+  "name": "Server-Side Usage & Browser Proxy (`AiEndpoint`)",
+  "description": "Server-side LLM request isolation and proxying browser AI requests over HTTP JSON/SSE via aiProviderEndpoint and AiEndpoint in @dxtmisha/ai. Use when building backend AI proxy endpoints or connecting browser AiChat/AiSingle clients without exposing API keys."
+}

@@ -11,7 +11,7 @@ The `DesignTypesDescription` class generates, processes, and persists the packag
 - **Automated API Analysis** — Analyzes compiled TypeScript declarations and JavaScript code to synthesize high-density package overviews.
 - **Rules and Prompts Integration** — Blends technical summaries with specialized prompt directives managed by `DesignTypesPrompts`.
 - **Dense Output Format** — Enforces a strict structure: concise purpose statement, explicit triggers for examining `ai-types.md`, and comma-separated capabilities (1–3 words per item).
-- **Artifact Persistence** — Writes the generated description to `ai-description.md` at the package root.
+- **Artifact Persistence** — Writes the generated description to `ai-description.md` at the package root and caches a copy in `ai-types-list/ai-description.md`.
 
 ## Initialization
 
@@ -39,11 +39,17 @@ const desc = new DesignTypesDescription(ai, makeTypes, prompts)
 ### `is(): boolean`
 Checks if the `ai-description.md` file exists in the current project.
 
+### `isCache(): boolean`
+Checks if the cached `ai-description.md` file exists in `ai-types-list`.
+
 ### `getFullDescription(): string`
 Returns the generated full description string.
 
 ### `make(): Promise<this>`
-Executes the AI description generation pipeline and writes `ai-description.md`.
+Executes the AI description generation pipeline, writes `ai-description.md`, and caches it in `ai-types-list/ai-description.md`.
+
+### `makeSave(): this`
+Restores `ai-description.md` from `ai-types-list/ai-description.md` without calling AI.
 
 ## Example
 

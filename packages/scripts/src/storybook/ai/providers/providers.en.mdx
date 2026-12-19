@@ -59,6 +59,12 @@ Quick configuration reference of supported AI providers and models for `design.c
   - **Models**: `grok-4.5`, `grok-2`
   - **Requires**: xAI API key in `aiKey`.
 
+- **`deepseek` (DeepSeek API)**:
+  - **Provider**: `aiProviderDeepSeek`
+  - **SDKs**: `@ai-sdk/openai`, `ai`
+  - **Models**: `deepseek-chat`, `deepseek-reasoner`
+  - **Requires**: DeepSeek API key in `aiKey` (or `DEEPSEEK_API_KEY` env variable). Defaults `baseURL` to `https://api.deepseek.com`.
+
 ## Configuration Example (design.config.json)
 
 ```json

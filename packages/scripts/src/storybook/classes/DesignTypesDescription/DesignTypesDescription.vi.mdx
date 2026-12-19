@@ -11,7 +11,7 @@ Lớp `DesignTypesDescription` chịu trách nhiệm tự động tạo, định
 - **Phân tích API tự động** — Phân tích các tệp khai báo kiểu TypeScript và mã JavaScript để tạo bản tóm tắt gói có độ chính xác cao.
 - **Tích hợp prompt và quy tắc** — Kết hợp mô tả kỹ thuật với danh sách các prompt chuyên biệt được quản lý bởi `DesignTypesPrompts`.
 - **Định dạng đầu ra súc tích** — Tạo cấu trúc nghiêm ngặt: mục đích cốt lõi, điều kiện kích hoạt đọc `ai-types.md` và danh sách các khả năng chính (1–3 từ mỗi mục).
-- **Lưu trữ tệp cấu hình** — Ghi kết quả vào tệp `ai-description.md` ở thư mục gốc của gói.
+- **Lưu trữ tệp cấu hình** — Ghi kết quả vào tệp `ai-description.md` ở thư mục gốc của gói và lưu bản sao vào bộ nhớ đệm `ai-types-list/ai-description.md`.
 
 ## Khởi tạo
 
@@ -39,11 +39,17 @@ const desc = new DesignTypesDescription(ai, makeTypes, prompts)
 ### `is(): boolean`
 Kiểm tra xem tệp `ai-description.md` có tồn tại trong dự án hay không.
 
+### `isCache(): boolean`
+Kiểm tra xem tệp `ai-description.md` đã được lưu trong bộ nhớ đệm `ai-types-list` hay chưa.
+
 ### `getFullDescription(): string`
 Trả về chuỗi nội dung mô tả đầy đủ đã được tạo.
 
 ### `make(): Promise<this>`
-Thực thi quy trình tạo mô tả qua AI và lưu tệp `ai-description.md`.
+Thực thi quy trình tạo mô tả qua AI, lưu tệp `ai-description.md` và cập nhật bộ nhớ đệm trong `ai-types-list/ai-description.md`.
+
+### `makeSave(): this`
+Khôi phục `ai-description.md` từ bộ nhớ đệm `ai-types-list/ai-description.md` mà không cần gọi AI.
 
 ## Ví dụ sử dụng
 

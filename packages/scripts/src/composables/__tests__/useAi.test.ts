@@ -13,6 +13,7 @@ describe('useAi', () => {
     'claude',
     'claude-agent',
     'claude-cli',
+    'deepseek',
     'gemini',
     'gemini-cli',
     'openai',

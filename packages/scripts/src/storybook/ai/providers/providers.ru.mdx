@@ -59,6 +59,12 @@ import { Meta } from '@storybook/addon-docs/blocks'
   - **Модели**: `grok-4.5`, `grok-2`
   - **Требуется**: API-ключ xAI в `aiKey`.
 
+- **`deepseek` (DeepSeek API)**:
+  - **Провайдер**: `aiProviderDeepSeek`
+  - **Пакеты**: `@ai-sdk/openai`, `ai`
+  - **Модели**: `deepseek-chat`, `deepseek-reasoner`
+  - **Требуется**: API-ключ DeepSeek в `aiKey` (или переменная окружения `DEEPSEEK_API_KEY`). По умолчанию `baseURL` — `https://api.deepseek.com`.
+
 ## Пример настройки в design.config.json
 
 ```json
