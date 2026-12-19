@@ -1,6 +1,6 @@
 ---
 name: a11y-web-ui-accessibility-wcag-and-aria
-description: Mandatory web accessibility (A11y) rules for EU (European Accessibility Act / EN 301 549), US (ADA Title II/III, Section 508), WCAG 2.2 Level AA, WAI-ARIA attributes, keyboard navigation, focus management, color contrast, touch targets, forms, and media across ANY UI component, layout, or web application. Use when creating, modifying, or reviewing any UI components, interactive controls, forms, overlays, navigation, or accessibility compliance.
+description: Mandatory web accessibility rules (WCAG 2.2 AA, WAI-ARIA, EU EAA, US ADA/Section 508) covering keyboard navigation, focus management, color contrast, touch targets, and forms. Use when creating, modifying, or reviewing any UI component, form, overlay, or navigation.
 ---
 
 # Web & UI Component Accessibility Guide (WCAG 2.2 AA, EU EAA, US ADA)

@@ -1,6 +1,6 @@
 ---
 name: cms-api-crud-handlers-and-error-handling
-description: Wrap CMS API handlers in executeCmsApi, reuse generic CRUD executors (executeCmsApiList, executeCmsApiListCreatedOrigin, executeCmsApiGet, executeCmsApiGetByCode, executeCmsApiCreate, executeCmsApiUpdate, executeCmsApiDelete), and register ErrorCenter causes in @dxtmisha/cms-api. Use when creating or extending framework-agnostic CMS API endpoints.
+description: CMS API handlers via executeCmsApi, generic CRUD executors (executeCmsApiList, executeCmsApiGet, executeCmsApiCreate, executeCmsApiUpdate, executeCmsApiDelete) and registerCmsErrorCauses. Use when creating or extending framework-agnostic CMS API endpoints.
 ---
 
 # CMS API Handlers & Error Handling (`executeCmsApi`)

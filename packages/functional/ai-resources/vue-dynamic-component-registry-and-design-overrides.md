@@ -1,6 +1,6 @@
 ---
 name: vue-dynamic-component-registry-and-design-overrides
-description: Register, swap, override default props (via toBind), and lazily render Vue components by logical name using ComponentStorage and ComponentStorageInstance in @dxtmisha/functional. Use when substituting UI component implementations, switching design/theme components globally, or creating dynamic VNode render factories without modifying consumer templates.
+description: Register, swap, and lazily render Vue components by logical name with `ComponentStorage` and `ComponentStorageInstance`, overriding default props via toBind. Use when substituting UI component implementations, switching design/theme components, or building dynamic VNode render factories.
 ---
 
 # Dynamic Component & Design Registry (`ComponentStorage`, `ComponentStorageInstance`)

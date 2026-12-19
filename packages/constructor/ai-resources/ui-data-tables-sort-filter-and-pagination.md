@@ -1,6 +1,6 @@
 ---
 name: ui-data-tables-sort-filter-and-pagination
-description: Example-driven guide for data tables (Table, TableFlex, TableRecord, TableHeaderItem, TableItem, TableFlexRecord, TableFlexHeaderItem, TableFlexItem) with client-side sorting, search filtering, pagination, sticky headers/columns, sticky bottom scrollbar, lazy row rendering, and custom cell slots in Vue 3 UI libraries built on @dxtmisha/constructor. Use when rendering tabular data, sortable columns, or wide tables.
+description: Data tables `Table` and `TableFlex` with sorting, search filtering, pagination, sticky headers/columns, lazy rows, and custom cell slots (`TableRecord`, `TableHeaderItem`) in UI libraries on @dxtmisha/constructor. Use when rendering tabular data, sortable columns, or wide tables.
 ---
 
 # Data Tables (`Table` & `TableFlex`)

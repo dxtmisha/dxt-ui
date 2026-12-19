@@ -1,6 +1,6 @@
 ---
 name: vue-reactive-list-selection-and-keyboard-navigation
-description: Normalize nested arrays/records/groups, compute fullData/liteData/mapItems views, track single/multi-selection min-max limits, focus, search highlighting, and wrap-around keyboard leaf navigation using the read-only ListDataRef model in @dxtmisha/functional. Use when building select dropdowns, menus, comboboxes, option groups, or multi-level selectable lists in Vue 3.
+description: Read-only `ListDataRef` list model for nested groups, `fullData`/`liteData`/`mapItems` views, selection limits, focus, search highlighting, and keyboard navigation. Use when building select dropdowns, menus, comboboxes, option groups, or multi-level selectable lists in Vue 3.
 ---
 
 # Reactive List Model (`ListDataRef`)

@@ -1,6 +1,6 @@
 ---
 name: constructor-component-development-cycle
-description: Complete development cycle for one constructor in packages/constructor (src/constructors/<Component>) - implementation, architecture audit, code review, tests, rebuild of constructor, demo, visual testing, wiki, and final report. Use when the developer points at a specific constructor (a file, folder, path, link, or demo of it) and gives a short general command with no specific aspect, such as "implement", "build", "create", "update", "redo", "full check", "check everything", "finish", "finalize", "do everything", or "full cycle". Do not ask which steps to run. Do not use it when the developer names a single aspect ("only review", "only tests", "only wiki", "only visual test"), or when the target is not a constructor.
+description: Full development cycle for one constructor in packages/constructor (src/constructors/<Component>), covering implementation, audit, review, tests, demo, visual testing, wiki. Use when the developer names a constructor and says "implement", "full cycle", "update", "do everything" or "finalize" without a single aspect.
 ---
 
 # Constructor Development Cycle

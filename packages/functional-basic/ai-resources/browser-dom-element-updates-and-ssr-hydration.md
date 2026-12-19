@@ -1,6 +1,6 @@
 ---
 name: browser-dom-element-updates-and-ssr-hydration
-description: Set DOM element inline styles, HTML attributes, or DOM properties dynamically via setElementItem, and serialize or parse custom XSS-safe <script type="application/json"> SSR hydration tags via getElementSafeScript and getHydrationData in @dxtmisha/functional-basic. Use when updating arbitrary DOM element properties/attributes or embedding custom JSON hydration scripts in SSR HTML.
+description: DOM element updates via setElementItem and XSS-safe JSON SSR hydration scripts via getElementSafeScript and getHydrationData. Use when setting element styles, attributes, or properties dynamically, or embedding and reading JSON hydration scripts in SSR HTML.
 ---
 
 # Working with DOM & SSR Hydration Helpers (`setElementItem`, `getElementSafeScript`, `getHydrationData`)

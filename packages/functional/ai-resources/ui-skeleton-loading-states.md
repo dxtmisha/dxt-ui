@@ -1,6 +1,6 @@
 ---
 name: ui-skeleton-loading-states
-description: Zero-duplication Skeleton loading pattern (default for all UI loading states) for Vue templates using <Skeleton :active> (delay, delayHide, invisible, v-slot), *-skeleton__* CSS classes, is-skeleton prop, and <SkeletonItem> in @dxtmisha/constructor and derivative UI libraries. Use whenever implementing any loading state, async placeholder, or skeleton UI instead of spinners, text loaders, or v-if / v-else duplication.
+description: Zero-duplication Skeleton loading pattern with `<Skeleton :active>`, `<SkeletonItem>`, the is-skeleton prop, and *-skeleton__* classes in @dxtmisha/constructor and derived UI libraries. Use when implementing any loading state, async placeholder, or skeleton UI.
 ---
 
 # Skeleton Usage & Architecture (`@dxtmisha/constructor`)

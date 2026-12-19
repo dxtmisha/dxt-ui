@@ -1,6 +1,6 @@
 ---
 name: d1-vite-vue-app-setup-themes-and-fonts
-description: Configure Vite plugin (uiD1VitePlugin), Vue app initialization (d1MakeIcons, dxtFunctionalPlugin), global styles (@dxtmisha/d1/style.css, @dxtmisha/d1/ui-properties), root/scope classes (.d1-main, .d1-system, .d1-layout, .d1-grid, .d1-dark, .d1-palette--*), and Roboto / Material icon fonts in @dxtmisha/d1 applications. Use when setting up a D1 app, Vite config, dark mode, theme scopes, or page layout containers.
+description: Setting up an @dxtmisha/d1 app with uiD1VitePlugin, d1MakeIcons, dxtFunctionalPlugin, @dxtmisha/d1/style.css, scope classes (.d1-main, .d1-layout, .d1-dark, .d1-palette--*) and Roboto/Material fonts. Use when setting up a D1 app, Vite config, dark mode, theme scopes, or page layout containers.
 ---
 
 # App Setup, Global Styles, Scope Classes & Fonts (`@dxtmisha/d1`)

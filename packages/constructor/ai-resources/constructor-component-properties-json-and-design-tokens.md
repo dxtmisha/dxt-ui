@@ -1,6 +1,6 @@
 ---
 name: constructor-component-properties-json-and-design-tokens
-description: Rules and syntax for authoring properties.json in both abstract constructors (@dxtmisha/constructor) and inheriting UI library components (using "main": "{d.<name>}"). Covers prefixes (#, ~, :, ::, $, &, &&, @@, --, =, group|), link|* inheritance, mixin|*, _type/_default/_prop/_category/_style/_var flags, calc() token expressions, CSS variable generation, and regenerating code via npm run ui / npm run constructor. Use whenever creating or editing any component properties.json file.
+description: Authoring properties.json for abstract constructors and inheriting UI components (`main` with `{d.<name>}`, key prefixes, `link|*`, `mixin|*`, `_type`/`_default`/`_prop` flags, calc() tokens). Use whenever creating or editing a component properties.json or regenerating code via `npm run ui` / `npm run constructor`.
 ---
 
 # Authoring Component `properties.json` (`@dxtmisha/constructor` & UI Libraries)

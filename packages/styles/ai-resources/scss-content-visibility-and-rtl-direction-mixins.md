@@ -1,6 +1,6 @@
 ---
 name: scss-content-visibility-and-rtl-direction-mixins
-description: Optimize off-screen CSS rendering via contentVisibility (with @supports display fallback) and build RTL/LTR direction-aware layouts via initDir, dirToRtl, isDir, dirLeft, dirRight, dirLeftAuto, dirRightAuto, dirFlexLeft, dirFlexRight, dirToLeft, dirToRight, and dirOrder (instead of hardcoded left/right values or manual RTL overrides). Use when implementing content-visibility optimization, RTL support, or direction-dependent offsets, text alignment, and flex/grid ordering in CSS/SCSS.
+description: SCSS contentVisibility mixin and RTL/LTR direction helpers initDir, dirToRtl, isDir, dirLeft, dirRight, dirFlexLeft, dirOrder. Use when implementing content-visibility optimization, RTL support, or direction-dependent offsets, alignment, and ordering in CSS/SCSS.
 ---
 
 # Content Visibility & Direction (RTL/LTR) Mixins (`@dxtmisha/styles`)

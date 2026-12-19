@@ -1,6 +1,6 @@
 ---
 name: browser-storage-and-url-query-hash-state
-description: Persist prefixed/TTL browser data in localStorage or sessionStorage (DataStorage) and read, update, or watch live URL ?query (Query) and #hash (Hash) parameters in @dxtmisha/functional-basic (instead of raw localStorage, sessionStorage, URLSearchParams, location.search, or location.hash). Use for browser storage caching or syncing UI filters, tabs, and pagination with the URL.
+description: Prefixed/TTL localStorage and sessionStorage via DataStorage, plus live URL query and hash state via Query and Hash. Use when caching browser data or syncing UI filters, tabs, and pagination with the URL.
 ---
 
 # Browser Storage, URL Query & Hash State (`DataStorage`, `Query`, `Hash`)

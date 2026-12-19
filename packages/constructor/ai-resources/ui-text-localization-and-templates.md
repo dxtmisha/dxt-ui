@@ -1,6 +1,6 @@
 ---
 name: ui-text-localization-and-templates
-description: Architecture and usage guide for UI text localization, global text registries, and template placeholders (`TextInclude`, `TextIncludeInstance`, `TextIndex`, `applyTemplate`) in `@dxtmisha/constructor` and consuming UI libraries. Use when customizing or translating default component texts, aria-label strings, placeholders and messages, registering global text entries, or formatting text with placeholders.
+description: UI text localization with `TextInclude`, `TextIncludeInstance`, `TextIndex`, and `applyTemplate` placeholders. Use when customizing or translating default component texts, aria-label strings, placeholders and messages, registering global text entries, or formatting text with placeholders.
 ---
 
 # `TextInclude`, Text Registries & Templates Guide

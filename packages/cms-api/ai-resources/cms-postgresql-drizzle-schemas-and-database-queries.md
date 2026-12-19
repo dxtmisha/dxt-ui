@@ -1,6 +1,6 @@
 ---
 name: cms-postgresql-drizzle-schemas-and-database-queries
-description: Bootstrap PostgreSQL/Drizzle via initCms and useCmsDb, define tables with getCms*Columns, query with CmsDbQuery and *Item/*Manager repositories, and run idempotent seeders in @dxtmisha/cms-api. Use when adding schemas, repositories, database queries, or seeders.
+description: CMS PostgreSQL/Drizzle layer with initCms, useCmsDb, getCms*Columns, CmsDbQuery, *Item/*Manager repositories and seedCmsByCode seeders. Use when adding schemas, repositories, database queries, or seeders.
 ---
 
 # CMS Database, Schemas & Queries (`initCms`, `useCmsDb`, `CmsDbQuery`)

@@ -1,6 +1,6 @@
 ---
 name: data-value-validation-collections-and-object-merging
-description: Check value emptiness (including 0 and '0' rules), toggle single/multi-select values, sort multi-column object lists, and deep-merge or clone objects using isFilled, isFilledOrNumber, setValues, sortList, replaceRecursive, and copyObject in @dxtmisha/functional-basic. Use instead of manual emptiness checks, array toggle logic, Array.sort, Object.assign, or structuredClone.
+description: Value and collection helpers isFilled, isFilledOrNumber, setValues, sortList, replaceRecursive, and copyObject. Use when checking emptiness, toggling single/multi-select values, sorting object lists, or deep-merging and cloning objects.
 ---
 
 # Working with Validation, Collections & Merging (`isFilled`, `setValues`, `sortList`, `replaceRecursive`, `copyObject`)

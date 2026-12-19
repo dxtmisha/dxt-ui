@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/docs-synchronize-on-code-changes.md",
-  "md5": "512e14b1c29ffca9a63575a910df4980",
+  "md5": "f6146422a22c6e6903f2f790b72af45d",
   "name": "Task: Synchronizing Documentation on Code Changes",
-  "description": "Mandatory workflow to keep JSDoc and any existing documentation (MDX, Storybook, wiki, README) synchronized whenever a class, function, composable, type, or component is added, modified, renamed, or deleted. Use when changing code entities. Applies after any change to a code entity, together with the task that made the change."
+  "description": "Keeping JSDoc and existing documentation (MDX, Storybook, wiki, README) in sync with code. Use when a class, function, composable, type, or component is added, modified, renamed, or deleted, together with the task that made the change."
 }

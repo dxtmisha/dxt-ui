@@ -1,6 +1,6 @@
 ---
 name: scss-flexbox-layout-and-alignment-mixins
-description: Build flexbox and inline-flex containers, alignment presets, and shrinkable text-safe flex items via flex, flexInline, flexX, flexY, flexStretchX, flexStretchY, flexCenter, flexBetween, flexInlineX/Y/Center/Between, flexPosition, justifyContent, flexDynamic, and flexDynamicText (instead of repeating display: flex, align-items, justify-content, and flex: 1 rules). Use whenever laying out rows, columns, toolbars, centered blocks, or shrinking flex children with long text in CSS/SCSS.
+description: SCSS flexbox mixins flex, flexInline, flexX, flexY, flexCenter, flexBetween, flexPosition, flexDynamic, flexDynamicText. Use whenever laying out rows, columns, toolbars, centered blocks, or shrinking flex children with long text in CSS/SCSS.
 ---
 
 # Flexbox Layout Mixins (`@dxtmisha/styles`)

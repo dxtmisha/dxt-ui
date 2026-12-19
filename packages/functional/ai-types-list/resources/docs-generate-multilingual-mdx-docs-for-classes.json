@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/docs-generate-multilingual-mdx-docs-for-classes.md",
-  "md5": "e10553b07fb9dde0c9ea6887b9f7aed3",
+  "md5": "4a1a334a31a14a7b8f658c2115150943",
   "name": "Task: MDX Documentation Generation for Classes",
-  "description": "Guidelines for generating industrial-grade multilingual MDX documentation for TypeScript classes with Storybook Meta tags. Use when asked to document, create, or update docs for a class."
+  "description": "Multilingual MDX documentation for TypeScript classes with Storybook Meta tags. Use when asked to document, create, or update docs for a class."
 }

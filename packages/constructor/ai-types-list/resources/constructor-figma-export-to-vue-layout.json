@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/constructor-figma-export-to-vue-layout.md",
-  "md5": "8ed155153691f3d16bda15dd8d40994d",
+  "md5": "d3f3bc403a1617dfe5e7dcb011d4278c",
   "name": "Implementing Layouts from Figma Exports (`__style.json` + `__preview.svg`)",
-  "description": "Mandatory workflow and rules for implementing UI layouts from Figma exports (__style.json and __preview.svg) in any UI library built on @dxtmisha/constructor. Use when converting Figma layout files into Vue templates and styles using design system tokens, components, typography classes, icons, and extracted SVG/image assets, and verifying the result against the exported preview or a screenshot."
+  "description": "Implementing UI layouts from Figma exports (`__style.json`, `__preview.svg`) with design system tokens, library components, typography classes, icons, and extracted assets. Use when converting Figma layout files into Vue templates and styles, or verifying the result against the preview or a screenshot."
 }

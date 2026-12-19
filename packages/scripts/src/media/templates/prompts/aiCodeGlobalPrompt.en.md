@@ -93,3 +93,15 @@ Strictly follow these rules for flawless code:
 - **Frontmatter**: Exactly two keys — `name` and `description`. `description` is a single line: what the skill covers (with exact entity names) + `Use when ...` with concrete triggers.
 - **Content**: Imperative, verifiable rules, minimal complete examples, no filler, no history, relative paths only. Every API, command, and path MUST be verified in `ai-types.md` or the source code — inventing them is STRICTLY FORBIDDEN.
 - **Size**: Target 50–300 lines; split independent workflows into separate skills.
+
+
+#### 15. Working with Skills (`ai-resources/*.md`, `ai-prompts/*.md`)
+- **Priority Project Skills**: ALL project skills are listed in `ai-prompt.md` (the `Mandatory Rules` lists of packages and the `Skills` section). Find the path to the required skill there. These skills take PRIORITY: when they overlap with the agent's/IDE's own built-in skills (`.agents/skills/`, `.gemini/`, `SKILL.md`, plugins, etc.), always apply the skill from `ai-prompt.md`. The agent's built-in skills are not forbidden and may be used additionally, as long as they do not contradict the project skills.
+- **Match Before Acting**: Upon receiving any task or subtask, match it against the descriptions (`Use when ...`) of ALL skills in `ai-prompt.md` and select every relevant one. Deciding on your own that a task is "too simple" to need a skill is STRICTLY FORBIDDEN.
+- **Read Fully & Afresh**: Read each selected skill COMPLETELY, from the first line to the last (if the reading tool truncates the output by line count or size, keep reading the following parts until you reach the end of the file), every time you start a task on its topic, switch back to it, or after context compaction. Relying on memory is STRICTLY FORBIDDEN.
+- **Read Only Relevant Skills**: Do NOT read skills unrelated to the current task.
+- **Order**: Complete the checklist first (`ai-prompt.md` → `ai-memory.md` → relevant skills), then run commands, search, or modify code. The first tool call after that must be reading the relevant skill (or `ai-types.md`), not a search or an edit.
+- **Follow Step by Step**: Execute the skill's steps in the stated order and apply its rules strictly. A skill's rules take precedence over your own assumptions; do not skip, merge, or reinterpret steps.
+- **Linked Skills**: When a skill references another skill in the `` `@dxtmisha/[package]:[file].md` `` notation, resolve it to `packages/[package]/ai-resources/[file].md` (installed: `node_modules/@dxtmisha/[package]/ai-resources/[file].md`) and read it fully before the step that needs it.
+- **Conflicts & Gaps**: If skills conflict, the rules of the more specific (higher-level) package and `## High-Priority Directives` in `ai-prompt.md` win. If no skill covers the task, follow the other rules in this file and do not invent a skill.
+- **Report Usage**: In the final report, briefly list the skills that were studied and applied.

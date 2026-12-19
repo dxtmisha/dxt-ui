@@ -1,6 +1,6 @@
 ---
 name: scss-interactive-state-and-accessible-selector-mixins
-description: Style interactive element states (:hover, :active, :focus, :focus-within, :focus-visible) guarded against :disabled, --disabled, --readonly, and --loading, plus disabled/readonly states via hover, active, focus, enabled, enabledSelector, selector, disabled, and readonly (instead of raw :hover, :active, :focus, or :disabled CSS selectors). Use whenever writing interactive hover/focus/active transitions, nested child hover effects, or disabled/readonly styles in CSS/SCSS.
+description: SCSS interactive state mixins hover, active, focus, enabled, enabledSelector, selector, disabled, readonly guarded against disabled, readonly and loading states. Use whenever writing hover/focus/active transitions, nested child hover effects, or disabled/readonly styles in CSS/SCSS.
 ---
 
 # Interactive Selectors & States Mixins (`@dxtmisha/styles`)

@@ -1,6 +1,6 @@
 ---
 name: d1-elevation-shadow-blur-and-z-index-tokens
-description: Reference @dxtmisha/d1 elevation, shadow, backdrop-blur, and z-index tokens (--d1-sys-shadow-*, --d1-sys-blur-*, --d1-sys-index-*) and ready-made .d1-elevation--0..5 utility classes. Use when styling box-shadow depth, glassmorphism backdrop-filter, or stacking layers instead of hardcoded shadow/blur/z-index values.
+description: @dxtmisha/d1 elevation, shadow, blur and z-index tokens (--d1-sys-shadow-*, --d1-sys-blur-*, --d1-sys-index-*) and .d1-elevation--0..5 utility classes. Use when styling box-shadow depth, glassmorphism backdrop-filter, or stacking layers.
 ---
 
 # Elevation, Shadows, Blur & Utility Classes (`@dxtmisha/d1`)

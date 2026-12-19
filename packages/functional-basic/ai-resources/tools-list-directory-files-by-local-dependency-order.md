@@ -1,6 +1,6 @@
 ---
 name: tools-list-directory-files-by-local-dependency-order
-description: Build a minimal temporary Markdown file that lists all files of a target directory ordered from zero local dependencies to the maximum, with clickable links. Use when asked to show the file dependency order, reading order, or build order of a directory, module, or component.
+description: Build a temporary Markdown file listing all files of a directory ordered from zero local dependencies to the maximum, with clickable links. Use when asked to show the file dependency order, reading order, or build order of a directory, module, or component.
 ---
 
 # Task: Create a Minimal Dependency-Ordered File List

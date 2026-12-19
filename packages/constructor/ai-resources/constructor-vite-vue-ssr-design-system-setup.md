@@ -1,6 +1,6 @@
 ---
 name: constructor-vite-vue-ssr-design-system-setup
-description: Setup guide for integrating any design-system library built on @dxtmisha/constructor into Vite, Vue, and SSR/Nitro applications — covering the Vite Plugin (`@dxtmisha/constructor/plugin`), `dxtFunctionalPlugin`, media/icons (`Icons`, `dxt-flags`), `design.config.json` options, library and package scaffolding scripts (`dxt-package`), style cleanup, `@dxtmisha/configuration` presets, and `@dxtmisha/nitro-basic` bootstrap. Use when configuring vite.config, app entry points (client/server), SSR, icon and flag assets, or bootstrapping a new design-system package.
+description: Setting up design-system libraries on @dxtmisha/constructor in Vite, Vue, and SSR/Nitro apps — `@dxtmisha/constructor/plugin`, `dxtFunctionalPlugin`, `Icons`, `dxt-flags`, `design.config.json`, `dxt-package`. Use when configuring vite.config, client/server entry points, SSR, icon and flag assets, or bootstrapping a new design-system package.
 ---
 
 # Vite Plugin, App Setup, Media & Project Configuration Guide

@@ -1,6 +1,6 @@
 ---
 name: cms-i18n-translation-keys-dictionaries-and-pluralization
-description: Author, organize, and format cms-* translation keys, square-bracket placeholders ([key], [tag]...[/tag]), and pluralized strings (GeoIntl.plural) in @dxtmisha/cms-api dictionaries. Use when adding or updating localized CMS messages, error texts, permissions, or role labels across all 16 locales.
+description: CMS translation keys (cms-<domain>-<entity>), square-bracket placeholders ([key], [tag]...[/tag]) and GeoIntl.plural in cms-api dictionaries. Use when adding or updating localized CMS messages, error texts, permissions, or role labels across all locales.
 ---
 
 # CMS Translation Keys, Texts & Dictionaries (`Translate`, `GeoIntl.plural`)

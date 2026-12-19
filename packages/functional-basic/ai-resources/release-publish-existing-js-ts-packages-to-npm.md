@@ -1,6 +1,6 @@
 ---
 name: release-publish-existing-js-ts-packages-to-npm
-description: Audit and publish new versions of existing JavaScript and TypeScript packages to npm using the publish-to-npm script when available or the standard publication command. Resolve dependencies, prepare packages, and verify publication. Use when asked to publish or release a package to npm. Preparing versions and metadata is a separate step.
+description: Publish existing JS/TS packages to npm via the publish-to-npm script or standard publish command, with dependency order and publication checks. Use when asked to publish or release a package to npm. For versions and metadata use `@dxtmisha/functional-basic:release-update-js-ts-package-metadata-and-release-records.md`.
 ---
 
 # Audit and publish JavaScript and TypeScript packages to npm

@@ -1,6 +1,6 @@
 ---
 name: data-string-templates-parsing-and-query-serialization
-description: Interpolate string placeholders and wrapper tags (applyTemplate), serialize nested objects/arrays into sorted URL query strings (getRequestString), auto-cast string primitives and JSON (transformation), and parse compact or partial date/time strings into Date (toDate) in @dxtmisha/functional-basic. Use when formatting text macros, building query strings from objects, parsing stringified booleans/numbers/JSON, or normalizing raw date strings.
+description: String templates and parsing helpers applyTemplate, getRequestString, transformation, and toDate. Use when formatting text placeholders, building query strings from objects, parsing stringified booleans/numbers/JSON, or normalizing raw date strings.
 ---
 
 # Working with Templates, Parsing & Serialization (`applyTemplate`, `transformation`, `getRequestString`, `toDate`)

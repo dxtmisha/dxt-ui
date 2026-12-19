@@ -1,6 +1,6 @@
 ---
 name: vue-reactive-cross-tab-state-synchronization
-description: Synchronize a reactive Vue Ref across browser tabs and windows on the same origin using useBroadcastValueRef in @dxtmisha/functional (instead of raw BroadcastChannel or BroadcastMessage in Vue). Use when sharing reactive state (auth status, logout events, theme) across tabs with automatic echo-loop prevention and SSR safety.
+description: Cross-tab and cross-window reactive Ref synchronization on the same origin with `useBroadcastValueRef`, with echo-loop prevention and SSR safety. Use when sharing state such as auth status, logout events, or theme across tabs.
 ---
 
 # Reactive Cross-Tab State (`useBroadcastValueRef`)

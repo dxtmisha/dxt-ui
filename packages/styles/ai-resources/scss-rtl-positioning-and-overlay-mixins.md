@@ -1,6 +1,6 @@
 ---
 name: scss-rtl-positioning-and-overlay-mixins
-description: Position elements, full-bleed overlays, anchored bars, and ::after pseudo-element layers with RTL-aware horizontal insets via inset, horizon, vertically, top, bottom, left, right, absolute, absoluteTop, absoluteBottom, and absoluteAfter (instead of raw position: absolute with top/right/bottom/left: 0 or physical left/right offsets). Use whenever anchoring badges, sticky/absolute bars, backdrops, or ::after state/border overlays in CSS/SCSS.
+description: SCSS positioning mixins inset, horizon, vertically, top, bottom, left, right, absolute, absoluteTop, absoluteBottom, absoluteAfter with RTL-aware insets. Use whenever anchoring badges, sticky/absolute bars, backdrops, or ::after state/border overlays in CSS/SCSS.
 ---
 
 # Positioning & Overlay Mixins (`@dxtmisha/styles`)

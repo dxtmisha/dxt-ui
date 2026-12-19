@@ -1,6 +1,6 @@
 ---
 name: ssr-request-isolation-and-state-hydration
-description: Isolate per-request SSR singletons and state (via AsyncLocalStorage or server request context) and hydrate JSON state to the browser using ServerStorage in @dxtmisha/functional-basic (instead of module-level global variables in SSR). Use when wiring SSR request context, creating request-scoped singletons/services, or transferring SSR state to the client.
+description: Request-isolated SSR singletons and state via ServerStorage (ServerStorage.init, AsyncLocalStorage) with JSON state hydration to the browser. Use when wiring SSR request context, creating request-scoped singletons or services, or transferring SSR state to the client.
 ---
 
 # Request-Isolated SSR Storage & Hydration (`ServerStorage`)

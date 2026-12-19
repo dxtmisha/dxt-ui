@@ -1,6 +1,6 @@
 ---
 name: d1-vue-ui-component-catalog-and-usage
-description: Catalog and concise purpose of all 126 @dxtmisha/d1 Vue 3 UI components (D1Page, D1Grid, D1Block, D1Cell, D1Button, D1Input, D1Select, D1Table, D1Modal, D1Tabs, D1Menu, D1Skeleton, etc.), plus links to detailed usage, props, validation, skeleton, A11y, and setup guides in @dxtmisha/constructor/ai-resources/. Use when choosing existing design-system components or looking up component usage patterns.
+description: Catalog of all 126 @dxtmisha/d1 Vue 3 components (D1Page, D1Grid, D1Block, D1Cell, D1Button, D1Input, D1Table, D1Modal, etc.) with links to usage, props, validation and A11y guides. Use when choosing an existing design-system component or looking up component usage.
 ---
 
 # Components Catalog (`@dxtmisha/d1`)

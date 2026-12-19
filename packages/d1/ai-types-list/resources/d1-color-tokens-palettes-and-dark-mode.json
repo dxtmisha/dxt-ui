@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/d1-color-tokens-palettes-and-dark-mode.md",
-  "md5": "6602f49c749ecae6a700cecadb174d4a",
+  "md5": "6b2a53aed3f47b20dd5e3604483903c0",
   "name": "Colors, Palettes & Utility Classes (`@dxtmisha/d1`)",
-  "description": "Reference @dxtmisha/d1 color tokens (--d1-sys-palette-*, --d1-sys-background-*, --d1-sys-opacity-*), dark mode (.d1-dark), dynamic palettes (.d1-palette--*), and ready-made utility classes. General color & SCSS mixin rules live in @dxtmisha/styles. Use when choosing or applying colors, palettes, opacity, or dark mode with D1 tokens and utility classes in components of @dxtmisha/d1."
+  "description": "@dxtmisha/d1 color tokens (--d1-sys-palette-*, --d1-sys-background-*, --d1-sys-opacity-*), dark mode (.d1-dark), dynamic palettes (.d1-palette--*) and color utility classes. Use when choosing or applying colors, palettes, opacity, or dark mode with D1 tokens."
 }

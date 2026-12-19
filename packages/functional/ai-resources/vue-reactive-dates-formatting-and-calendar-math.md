@@ -1,6 +1,6 @@
 ---
 name: vue-reactive-dates-formatting-and-calendar-math
-description: Manage reactive dates, 1-based calendar math, localized date/time formatting, and ISO standard() output in Vue 3 using DatetimeRef in @dxtmisha/functional (only when reactive ComputedRef updates on date/locale changes are needed; otherwise use non-reactive Datetime from @dxtmisha/functional-basic). Use when building reactive datepickers, time pickers, or calendar grids, or checking DatetimeRef computed allocation and type/code rules.
+description: Reactive dates in Vue 3 with `DatetimeRef`, covering 1-based calendar math, localized formatting, and ISO `standard()` output. Use when building reactive datepickers, time pickers, or calendar grids. For non-reactive dates use `Datetime` from @dxtmisha/functional-basic.
 ---
 
 # Reactive Dates & Calendar Math (`DatetimeRef`)

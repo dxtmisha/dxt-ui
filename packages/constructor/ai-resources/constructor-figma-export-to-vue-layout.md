@@ -1,6 +1,6 @@
 ---
 name: constructor-figma-export-to-vue-layout
-description: Mandatory workflow and rules for implementing UI layouts from Figma exports (__style.json and __preview.svg) in any UI library built on @dxtmisha/constructor. Use when converting Figma layout files into Vue templates and styles using design system tokens, components, typography classes, icons, and extracted SVG/image assets, and verifying the result against the exported preview or a screenshot.
+description: Implementing UI layouts from Figma exports (`__style.json`, `__preview.svg`) with design system tokens, library components, typography classes, icons, and extracted assets. Use when converting Figma layout files into Vue templates and styles, or verifying the result against the preview or a screenshot.
 ---
 
 # Implementing Layouts from Figma Exports (`__style.json` + `__preview.svg`)
@@ -12,7 +12,7 @@ Rules for working with Figma layout exports (`<dir>/<id>__style.json` and `<dir>
 > **BLOCKING REQUIREMENT — Inspect BOTH Files and Visually Preview First:**
 > - You MUST read `__style.json` **and** visually inspect `__preview.svg` as a rendered image before writing any code (block order, proportions, spacing, icons, logos, photos).
 > - **Coding blindly is forbidden**: never implement from `__style.json` alone without viewing the visual preview, and never implement from `__preview.svg` alone without reading tokens and component types from `__style.json`.
-> - Visual inspection means viewing the actual rendered picture (open `file://.../__preview.svg` via Chrome DevTools `navigate_page` + `take_screenshot`, or convert to PNG and open with an image viewer) — not merely reading SVG source text. If visual inspection fails, **stop and report to the user**.
+> - Visual inspection means viewing the actual rendered picture (open `file://.../__preview.svg` in a browser and take a screenshot with the available browser tooling, or convert it to PNG and open it with an image viewer) — not merely reading SVG source text. If visual inspection fails, **stop and report to the user**.
 > - Before writing layout code, briefly summarize the observed screen structure, key blocks, and graphics.
 
 ---
@@ -146,7 +146,7 @@ Token rules:
 
 ## 7. Visual Verification & Checklist
 
-Verify the finished page screenshot (taken at the frame's target viewport width, e.g. `375px` via Chrome DevTools) side-by-side against `__preview.svg`:
+Verify the finished page screenshot (taken at the frame's target viewport width, e.g. `375px`, using the available browser tooling) side-by-side against `__preview.svg`:
 
 1. **Both files inspected**: `__preview.svg` visually viewed + layout described, and `__style.json` read completely before coding.
 2. **Valid design tokens only**: Exported tokens mapped with target `<design>` prefix without `var(..., fallback)` fallbacks and verified against existing library tokens.

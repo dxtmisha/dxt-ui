@@ -1,6 +1,6 @@
 ---
 name: docs-generate-multilingual-mdx-docs-for-composables
-description: Guidelines for generating industrial-grade multilingual MDX documentation for Vue/TypeScript composables (use* functions) with Storybook Meta tags. Use when asked to document, create, or update docs for a composable.
+description: Multilingual MDX documentation for Vue/TypeScript composables (use* functions) with Storybook Meta tags. Use when asked to document, create, or update docs for a composable.
 ---
 
 # Task: MDX Documentation Generation for Composables

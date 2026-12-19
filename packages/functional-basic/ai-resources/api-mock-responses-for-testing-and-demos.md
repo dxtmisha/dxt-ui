@@ -1,6 +1,6 @@
 ---
 name: api-mock-responses-for-testing-and-demos
-description: Register, design, and control deterministic mocked API responses using ApiResponseEmulator in @dxtmisha/functional-basic. Use when building test, Storybook, or demo page API fixtures, covering empty/error/pagination/volume scenarios, or switching active mocks via window.__apiResponseEmulator during browser visual testing.
+description: Deterministic mocked API responses with ApiResponseEmulator and window.__apiResponseEmulator. Use when building test, Storybook, or demo page API fixtures (empty, error, pagination, volume scenarios) or switching active mocks during browser visual testing.
 ---
 
 # Working with API Response Emulators (`ApiResponseEmulator`)

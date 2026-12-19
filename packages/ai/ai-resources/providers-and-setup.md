@@ -1,6 +1,6 @@
 ---
 name: providers-and-setup
-description: Register cloud LLM and Node.js CLI/agent providers explicitly in AiProviders, configure AiSingle/AiChat options, and initialize clients from design.config.json via createAiByConfig (@dxtmisha/ai/config) in @dxtmisha/ai. Use when setting up AI providers (OpenAI, Claude, Gemini, DeepSeek, Groq, OpenRouter, Qwen, Z.ai, CLIs) or configuring retries, timeouts, image compression, and loggers.
+description: Registering cloud and CLI providers in AiProviders, configuring AiSingle/AiChat options and createAiByConfig (@dxtmisha/ai/config). Use when setting up AI providers (OpenAI, Claude, Gemini, CLIs) or configuring retries, timeouts, image compression, and loggers.
 ---
 
 # Providers & Setup (`@dxtmisha/ai`)

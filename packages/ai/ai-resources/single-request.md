@@ -1,6 +1,6 @@
 ---
 name: single-request
-description: Execute stateless one-shot LLM text generation, streaming, structured JSON schema output (Zod/Standard Schema/JSONSchema7), multimodal attachments, tool calling, and AbortSignal cancellation using AiSingle in @dxtmisha/ai. Use when running single-turn AI prompts, extracting typed JSON objects, or calling tools without conversation history.
+description: Stateless one-shot AiSingle in @dxtmisha/ai with generateResult, generateStream, generateObject (Zod/JSON schema), attachments, getTools tool calling and AbortSignal. Use when running single-turn AI prompts, extracting typed JSON objects, or calling tools without conversation history.
 ---
 
 # Single-Request Client (`AiSingle`)

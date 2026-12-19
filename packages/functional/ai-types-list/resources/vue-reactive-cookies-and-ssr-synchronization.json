@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/vue-reactive-cookies-and-ssr-synchronization.md",
-  "md5": "64efc2a844db652e851a48dd3d07f85b",
+  "md5": "0b6b28116736b6388ba9abb872897f44",
   "name": "Reactive Cookies (`useCookieRef`)",
-  "description": "Read, write, and sync reactive Vue Ref cookies across components, browser tabs, and SSR requests using useCookieRef in @dxtmisha/functional (instead of document.cookie or raw Cookie/CookieStorage in Vue). Use when binding cookie state (including nested objects/arrays) to Vue refs with synchronous SSR writes, cross-tab sync, and CookieBlock consent support."
+  "description": "Reactive cookies in Vue 3 with `useCookieRef`, synced across components, browser tabs, and SSR requests, with CookieBlock consent support. Use when binding cookie state, including nested objects or arrays, to Vue refs."
 }

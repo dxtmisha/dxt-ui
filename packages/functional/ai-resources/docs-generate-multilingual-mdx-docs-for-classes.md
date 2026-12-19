@@ -1,6 +1,6 @@
 ---
 name: docs-generate-multilingual-mdx-docs-for-classes
-description: Guidelines for generating industrial-grade multilingual MDX documentation for TypeScript classes with Storybook Meta tags. Use when asked to document, create, or update docs for a class.
+description: Multilingual MDX documentation for TypeScript classes with Storybook Meta tags. Use when asked to document, create, or update docs for a class.
 ---
 
 # Task: MDX Documentation Generation for Classes

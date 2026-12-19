@@ -1,6 +1,6 @@
 ---
 name: d1-design-token-resolution-and-transitions
-description: Resolve @dxtmisha/d1 design tokens via ui.v('?...') and CSS variables, enforce sys-first vs ref-fallback priority rules, and inspect transition (--d-sys-transition*), shade (--d1-sys-shade-*), and all reference (--d1-ref-*, --d-ref-*) tokens. Use when resolving token paths, choosing fallback ref.* scales, or applying transitions.
+description: Resolving @dxtmisha/d1 design tokens via ui.v('?...') with sys-first, ref-fallback priority, plus transition (--d-sys-transition*), shade (--d1-sys-shade-*) and reference (--d1-ref-*) tokens. Use when resolving token paths, choosing fallback ref scales, or applying transitions.
 ---
 
 # Design Tokens Guide (`@dxtmisha/d1`)

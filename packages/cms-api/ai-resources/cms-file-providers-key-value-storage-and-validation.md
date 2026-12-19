@@ -1,6 +1,6 @@
 ---
 name: cms-file-providers-key-value-storage-and-validation
-description: Configure and use file storage providers (CmsFile with CmsFileLocal, CmsFileAmazon, CmsFileCloudflareR2, CmsFileGoogle), key-value storage (CmsStorage with CmsStorageLocal, CmsStorageCloudflareKv), and input/domain validation (CmsVerification) in @dxtmisha/cms-api. Use when uploading files, caching KV data with TTL, or validating CMS inputs.
+description: CMS file storage (CmsFile, CmsFileLocal, CmsFileAmazon, CmsFileCloudflareR2), key-value storage (CmsStorage, CmsStorageLocal, CmsStorageCloudflareKv) and CmsVerification. Use when uploading files, caching KV data with TTL, or validating CMS inputs.
 ---
 
 # CMS Files, Key-Value Storage & Verification (`CmsFile`, `CmsStorage`, `CmsVerification`)

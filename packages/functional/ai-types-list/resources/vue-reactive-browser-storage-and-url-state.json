@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/vue-reactive-browser-storage-and-url-state.md",
-  "md5": "470dee102bf22df368979c27df8f4df6",
+  "md5": "858af126d58275d5e2ac5bf561044654",
   "name": "Reactive Storage & URL State (`useStorageRef`, `useSessionRef`, `useHashRef`, `useQueryRef`)",
-  "description": "Persist and sync reactive browser and URL state in Vue 3 using useStorageRef (localStorage with TTL & cross-tab sync), useSessionRef (sessionStorage), useQueryRef (URL ?query ShallowRef), and useHashRef (URL #hash ShallowRef) in @dxtmisha/functional (instead of raw localStorage, sessionStorage, URLSearchParams, location.search, or location.hash). Use when binding persistent preferences, session state, or UI filters, tabs, and pagination to Vue refs."
+  "description": "Reactive browser and URL state in Vue 3 with `useStorageRef` (localStorage with TTL), `useSessionRef`, `useQueryRef` (URL ?query), and `useHashRef` (URL #hash). Use when binding persistent preferences, session state, or filters, tabs, and pagination to Vue refs."
 }

@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/vue-component-development-cycle.md",
-  "md5": "ca577e0d7ba340b9e99edaf868b430c2",
+  "md5": "4aaee8e2d8ffbb618555947c47f75d6c",
   "name": "Vue Component Development Cycle",
-  "description": "Complete development cycle for a Vue 3 component - materials (optional), implementation, code review, tests, visual testing, documentation, and finalization; Library mode runs all 7 steps for every component of a UI library, Project mode runs steps 1-3 per component plus one visual test of the whole project. Use when the developer points at a Vue component (a file, folder, path, route, or demo) and gives a short general command with no specific aspect, such as \"implement\", \"build\", \"create\", \"update\", \"redo\", \"full check\", \"check everything\", \"finish\", \"finalize\", \"do everything\", or \"full cycle\". For specific implementation rules without the full process use `@dxtmisha/functional:vue-component-implementation-standards.md`. Do not ask which steps to run; an existing component starts at step 3. Do not use it when the developer names a single aspect (\"only review\", \"only tests\", \"only docs\", \"only visual test\"); use that aspect's skill instead."
+  "description": "Full Vue 3 component cycle (materials, implementation, code review, tests, visual testing, docs, finalization) in Library or Project mode. Use when the developer names a component with a general command such as \"implement\", \"full cycle\", \"full check\", or \"finalize\". For rules only use `@dxtmisha/functional:vue-component-implementation-standards.md`."
 }

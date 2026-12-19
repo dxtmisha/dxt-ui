@@ -1,6 +1,6 @@
 ---
 name: api-http-requests-interceptors-and-response-handling
-description: Configure, send, intercept, cache, and hydrate HTTP requests using Api, ApiInstance, ApiCache, and ApiError in @dxtmisha/functional-basic (instead of raw fetch), and structure backend/client JSON response envelopes, toData unwrapping, error payloads, and isApiSuccess() checks. Use when making HTTP/FormData calls, setting auth/refresh interceptors, caching public endpoints, or defining backend API response and error formats.
+description: HTTP requests and response handling via Api, ApiInstance, ApiCache, ApiError, toData unwrapping, and isApiSuccess(). Use when making HTTP or FormData calls, setting auth/refresh interceptors, caching public endpoints, or defining backend response and error formats.
 ---
 
 # Working with API Requests & Response Formats (`Api`)

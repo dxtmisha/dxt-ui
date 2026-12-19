@@ -1,6 +1,6 @@
 ---
 name: ui-motion-drag-selection-and-environment-wrappers
-description: Example-driven guide for motion transitions (MotionAxis, MotionFlip, MotionSticky, MotionTransform is described in `@dxtmisha/constructor:ui-overlays-menus-and-list-architecture.md`), interactive drag/selection wrappers (DraggableWrapper, SelectableArea), and dynamic/SSR environment helpers (ComponentOutlet, ComponentStorage, ClientOnly, Dummy) in Vue 3 UI libraries built on @dxtmisha/constructor. Use when animating multi-pane transitions, FLIP layout changes, sticky states, drag-and-drop sorting, marquee selection, or SSR client-only wrappers.
+description: Motion transitions (`MotionAxis`, `MotionFlip`, `MotionSticky`), `DraggableWrapper`, `SelectableArea`, and SSR/dynamic wrappers (`ComponentOutlet`, `ClientOnly`, `Dummy`). Use when animating transitions, drag-and-drop sorting, marquee selection, or client-only rendering. For MotionTransform use `@dxtmisha/constructor:ui-overlays-menus-and-list-architecture.md`.
 ---
 
 # Motion, Drag, Selection & Environment Wrappers

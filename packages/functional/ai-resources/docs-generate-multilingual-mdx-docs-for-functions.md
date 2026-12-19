@@ -1,6 +1,6 @@
 ---
 name: docs-generate-multilingual-mdx-docs-for-functions
-description: Guidelines for generating industrial-grade multilingual MDX documentation for TypeScript/JavaScript functions and utilities with Storybook Meta tags. Use when asked to document, create, or update docs for a function or helper.
+description: Multilingual MDX documentation for TypeScript/JavaScript functions and utilities with Storybook Meta tags. Use when asked to document, create, or update docs for a function or helper.
 ---
 
 # Task: MDX Documentation Generation for Functions

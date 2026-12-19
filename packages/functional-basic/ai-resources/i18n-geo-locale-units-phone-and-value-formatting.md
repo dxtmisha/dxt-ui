@@ -1,6 +1,6 @@
 ---
 name: i18n-geo-locale-units-phone-and-value-formatting
-description: Manage SSR-safe locale, country, and timezone state (Geo), format numbers, currency, percentages, file sizes (KB/MB), relative time ('2 hours ago'), dates, plurals, and person names (GeoIntl, instead of raw Intl.*), convert metric/imperial units (GeoUnit), parse or mask E.164 phone numbers (GeoPhone), and build country/language flag lists (GeoFlag) in @dxtmisha/functional-basic. Use for locale state, value formatting, units, phones, or country selectors.
+description: Locale, country, and timezone state (Geo), value formatting (GeoIntl), unit conversion (GeoUnit), E.164 phone parsing (GeoPhone), and flag lists (GeoFlag). Use when handling locale state, formatting numbers, currency, dates, or relative time, converting units, parsing phones, or building country selectors.
 ---
 
 # Working with Geo, Formatting, Units, Phones & Flags (`Geo*`)

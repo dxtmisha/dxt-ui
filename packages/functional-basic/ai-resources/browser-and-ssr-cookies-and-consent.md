@@ -1,6 +1,6 @@
 ---
 name: browser-and-ssr-cookies-and-consent
-description: Read, write, remove, SSR-integrate, and consent-block cookies using Cookie, CookieStorage, and CookieBlock in @dxtmisha/functional-basic (instead of document.cookie or manual Set-Cookie headers). Use when managing cookies across browser and SSR request/response headers or implementing GDPR/analytics cookie consent blocking.
+description: Cookies and consent blocking with Cookie, CookieStorage (CookieStorage.init for SSR), and CookieBlock. Use when reading, writing, or removing cookies across browser and SSR headers, or implementing GDPR/analytics cookie consent blocking.
 ---
 
 # Working with Cookies & Consent Blocking (`Cookie*`)

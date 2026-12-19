@@ -1,6 +1,6 @@
 ---
 name: vue-composable-singletons-and-ssr-scope-management
-description: Create scope-managed Vue 3 service singletons and choose between executeUseProvide (component subtree), executeUseLocal (SSR per-request via ServerStorage), executeUseGlobal (process-wide), and executeUseGlobalInit in @dxtmisha/functional (instead of module-level singletons or manual provide/inject). Use when extracting reusable composables or API services, choosing scoping modes, enforcing the plain-object container and wrapper export pattern, preventing SPA/SSR memory leaks, or calling destroyExecute().
+description: Scope-managed service singletons with `executeUseProvide`, `executeUseLocal`, `executeUseGlobal`, `executeUseGlobalInit`, and `destroyExecute()`. Use when extracting reusable composables or API services, choosing a scoping mode, or preventing SPA/SSR memory leaks.
 ---
 
 # Managed Singletons & Scope Strategies (`executeUse*`)

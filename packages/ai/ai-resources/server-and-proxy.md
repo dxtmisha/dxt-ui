@@ -1,6 +1,6 @@
 ---
 name: server-and-proxy
-description: Securely isolate server-side LLM requests per HTTP request, abort upstream streams on disconnect, and proxy browser AI requests over HTTP JSON/SSE using aiProviderEndpoint and AiEndpoint in @dxtmisha/ai. Use when building backend AI proxy endpoints or connecting browser AiChat/AiSingle clients without exposing API keys.
+description: Server-side LLM request isolation and proxying browser AI requests over HTTP JSON/SSE via aiProviderEndpoint and AiEndpoint in @dxtmisha/ai. Use when building backend AI proxy endpoints or connecting browser AiChat/AiSingle clients without exposing API keys.
 ---
 
 # Server-Side Usage & Browser Proxy (`AiEndpoint`)

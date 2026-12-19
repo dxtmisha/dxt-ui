@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/docs-write-ai-resources-skills.md",
+  "md5": "f882bc7b6976d75d2bfe1997154eadcc",
+  "name": "Task: Write an `ai-resources` Skill",
+  "description": "Standards for writing, structuring, and naming skill files in `ai-resources/*.md` (frontmatter, file naming, description, body structure, examples, and verification). Use when creating, editing, splitting, or reviewing an `ai-resources` skill file."
+}

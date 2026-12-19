@@ -1,6 +1,6 @@
 ---
 name: scss-typography-text-overflow-and-wrapping-mixins
-description: Style font sizes, line heights, RTL-aware text alignment, text case, single-line ellipsis truncation, multi-line clamping, long-word wrapping, paragraph spacing, and selection lock via fontSize, lineHeight, textAlign, textCase, textOverflow, truncate, clamp, wrapAnywhere, textSelectNone, paragraphSpacing, and initParagraphSpacing (instead of raw font-size, line-height, text-align: left/right, or manual -webkit-line-clamp blocks). Use whenever styling text, headings, truncated labels, clamped descriptions, or article paragraphs in CSS/SCSS.
+description: SCSS text mixins fontSize, lineHeight, textAlign, textCase, textOverflow, truncate, clamp, wrapAnywhere, textSelectNone, paragraphSpacing. Use whenever styling text, headings, truncated labels, clamped descriptions, or article paragraphs in CSS/SCSS.
 ---
 
 # Typography & Text Mixins (`@dxtmisha/styles`)

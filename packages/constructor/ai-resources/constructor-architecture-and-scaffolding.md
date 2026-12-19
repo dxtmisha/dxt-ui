@@ -1,6 +1,6 @@
 ---
 name: constructor-architecture-and-scaffolding
-description: Architecture and scaffolding rules for component constructors in @dxtmisha/constructor — covering `npm run constructor` (`dxt-constructor`), file contracts, `DesignLogicAbstract` orchestrators, `DesignLifecycleAbstract` helpers, `DesignConstructorAbstract` design classes, reusable `src/classes/` primitives, constructor inheritance, structural SCSS, and test requirements. Use when creating, extending, or editing a component constructor, a DesignLogic orchestrator, or a reusable `src/classes/` primitive. For wiring a UI-library wrapper component on top of a constructor use `@dxtmisha/constructor:constructor-component-scaffolding-and-child-wiring.md`.
+description: Architecture of component constructors in @dxtmisha/constructor — `npm run constructor` (`dxt-constructor`), `DesignLogicAbstract`, `DesignConstructorAbstract`. Use when creating, extending, or editing a constructor or DesignLogic orchestrator. For UI-library wrappers use `@dxtmisha/constructor:constructor-component-scaffolding-and-child-wiring.md`.
 ---
 
 # Constructor Architecture & Scaffolding Guide

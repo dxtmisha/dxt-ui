@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/demo-create-component-test-page.md",
-  "md5": "09f5786cc599f61f8ff7bc1e5833b559",
+  "md5": "d68559c9da7c4f883fc8bd9ee7cae6e3",
   "name": "Create a comprehensive component demonstration page",
-  "description": "Create or update standalone demonstration and test pages for UI components in any web project. Cover the complete supported public contract, provide interactive controls and observable results, and integrate the page into the project's demo navigation. Use when asked to create, update, or complete the demo or test page of a component."
+  "description": "Standalone demo and test pages for UI components that cover the full public contract, with interactive controls, observable results, and demo navigation. Use when asked to create, update, or complete the demo or test page of a component."
 }

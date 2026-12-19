@@ -1,6 +1,6 @@
 ---
 name: data-batch-locale-aware-formatting
-description: Batch-format data objects and arrays by appending locale-aware *Format display properties using Formatters and FormattersType in @dxtmisha/functional-basic (instead of manual array.map with GeoIntl). Use when preparing table rows, cards, or API view models with formatted currency, dates, numbers, plurals, units, or person full names.
+description: Batch locale-aware formatting of objects and arrays into *Format display properties via Formatters and FormattersType. Use when preparing table rows, cards, or API view models with formatted currency, dates, numbers, plurals, units, or person names.
 ---
 
 # Batch Data Formatting (`Formatters`)

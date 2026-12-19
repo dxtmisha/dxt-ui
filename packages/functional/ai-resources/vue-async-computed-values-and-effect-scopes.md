@@ -1,6 +1,6 @@
 ---
 name: vue-async-computed-values-and-effect-scopes
-description: Create lazy async computed refs (computedAsync), persistent DOM-cached async refs (computedEternity), locale-reactive computed refs (computedByLanguage), detached SSR-isolated effect scopes (EffectScopeGlobal), and safe scope-bound sync/async runners (useScope) in @dxtmisha/functional (instead of manual async watchEffect/ref boilerplate or raw effectScope(true)). Use when resolving promises reactively in Vue 3, deriving locale-dependent values, running effects across component unmounts without SSR leaks, or guarding async runs against stale/stopped EffectScopes.
+description: Async and scope helpers `computedAsync`, `computedEternity`, `computedByLanguage`, `EffectScopeGlobal`, and `useScope`. Use when resolving promises reactively in Vue 3, deriving locale-dependent values, or running effects safely across unmounts and SSR.
 ---
 
 # Async Computed Helpers & Effect Scope (`computedAsync`, `computedEternity`, `computedByLanguage`, `EffectScopeGlobal`, `useScope`)

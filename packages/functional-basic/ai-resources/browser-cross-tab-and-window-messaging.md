@@ -1,6 +1,6 @@
 ---
 name: browser-cross-tab-and-window-messaging
-description: Send and receive cross-tab and cross-window messages on the same origin using BroadcastMessage in @dxtmisha/functional-basic (instead of raw BroadcastChannel). Use when synchronizing auth, logout, or state events across browser tabs safely across SSR and DOM runtimes.
+description: Same-origin cross-tab and cross-window messaging with BroadcastMessage. Use when synchronizing auth, logout, or state events across browser tabs in SSR and DOM runtimes.
 ---
 
 # Cross-Tab Messaging (`BroadcastMessage`)

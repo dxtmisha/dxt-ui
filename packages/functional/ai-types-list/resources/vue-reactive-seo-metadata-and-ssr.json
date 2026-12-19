@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/vue-reactive-seo-metadata-and-ssr.md",
-  "md5": "43d31f4cdc3efc020b450ccc5d0ac4a1",
+  "md5": "f94605a9a4c90d31448b0ee5f0b9c543",
   "name": "Reactive SEO Metadata (`useMeta`)",
-  "description": "Manage reactive HTML document <title>, meta tags, canonical links, robots, Open Graph, and Twitter Card metadata across browser and SSR runtimes using useMeta in @dxtmisha/functional (instead of document.title or raw MetaStatic in Vue). Use when updating SEO tags in Vue 3 or rendering SSR <head> meta HTML via getHtmlMeta() (must update via set* methods, never direct ref mutation)."
+  "description": "Reactive document title and SEO meta (canonical, robots, Open Graph, Twitter Card) in browser and SSR with `useMeta` and `getHtmlMeta()`. Use when updating SEO tags in Vue 3 or rendering SSR head meta HTML."
 }

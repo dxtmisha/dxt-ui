@@ -1,6 +1,6 @@
 ---
 name: release-generate-changelog-from-git-history
-description: Analyze git commit and diff history to generate or update CHANGELOG.md following the Keep a Changelog standard. Use when asked to create, update, or summarize a package or project changelog or release notes from git commits.
+description: Generate or update CHANGELOG.md from git commit and diff history in the Keep a Changelog format. Use when asked to create, update, or summarize a package or project changelog or release notes from git commits.
 ---
 
 Study the project context attached to this message. Your task is to analyze the latest changes in the codebase and, based on them, update or create a CHANGELOG.md file from scratch.

@@ -1,6 +1,6 @@
 ---
 name: ui-tabs-accordions-navigation-and-pagination
-description: Example-driven guide for tabs (Tabs, TabsNavigation, TabItem, SegmentControl, SegmentControlItem), expandable accordions (Accordion), breadcrumbs (Breadcrumbs, BreadcrumbItem), side rails (NavigationRail, NavigationRailItem, NavigationItem, NavigationList), full pagination (Pagination), and carousel indicators (CarouselPagination, CarouselPaginationItem, CarouselItem) in Vue 3 UI libraries built on @dxtmisha/constructor. Use when building navigation bars, tabs, accordions, breadcrumbs, pagination, or carousels.
+description: Navigation components — Tabs, SegmentControl, Accordion, Breadcrumbs, NavigationRail, Pagination, CarouselPagination in UI libraries on @dxtmisha/constructor. Use when building navigation bars, tabs, accordions, breadcrumbs, pagination, or carousels.
 ---
 
 # Navigation, Tabs, Accordions & Pagination

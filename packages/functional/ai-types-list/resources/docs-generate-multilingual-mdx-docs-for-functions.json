@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/docs-generate-multilingual-mdx-docs-for-functions.md",
-  "md5": "409a022875b9b09aa76b97d4910aab16",
+  "md5": "620c20bbd819274aec72683ae8e70fca",
   "name": "Task: MDX Documentation Generation for Functions",
-  "description": "Guidelines for generating industrial-grade multilingual MDX documentation for TypeScript/JavaScript functions and utilities with Storybook Meta tags. Use when asked to document, create, or update docs for a function or helper."
+  "description": "Multilingual MDX documentation for TypeScript/JavaScript functions and utilities with Storybook Meta tags. Use when asked to document, create, or update docs for a function or helper."
 }

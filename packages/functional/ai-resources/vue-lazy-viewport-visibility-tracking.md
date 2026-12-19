@@ -1,6 +1,6 @@
 ---
 name: vue-lazy-viewport-visibility-tracking
-description: Track element viewport visibility lazily in Vue 3 using useLazyItemByMarginRef (pooled by rootMargin) and useLazyRef (custom IntersectionObserver controller) in @dxtmisha/functional (instead of manual IntersectionObserver setup). Use when implementing lazy rendering, infinite scroll triggers, or deferred image/content loading.
+description: Lazy viewport visibility tracking in Vue 3 with `useLazyItemByMarginRef` (pooled by rootMargin) and `useLazyRef` (custom IntersectionObserver controller). Use when implementing lazy rendering, infinite scroll triggers, or deferred image/content loading.
 ---
 
 # Lazy Viewport Tracking (`useLazyItemByMarginRef`, `useLazyRef`)

@@ -1,6 +1,6 @@
 ---
 name: vue-component-implementation-standards
-description: Mandatory architecture, layout, Vue 3 <script setup lang="ts"> standards, design system reuse, BEM styling, RTL/LTR logical CSS, reactivity, SSR safety, state handling, i18n, accessibility obligations, and the generated component file structure (`npm run component` / `npm run library`) for building ANY Vue 3 component or UI view. Use whenever designing, creating, scaffolding, laying out, or refactoring Vue components. For the whole process (implementation, review, tests, visual testing, documentation) use `@dxtmisha/functional:vue-component-development-cycle.md`.
+description: Mandatory standards for any Vue 3 component or UI view (`<script setup lang="ts">`, BEM, RTL/LTR CSS, SSR safety, i18n, accessibility, `npm run component`/`npm run library`). Use when designing, creating, laying out, or refactoring components. For the whole process use `@dxtmisha/functional:vue-component-development-cycle.md`.
 ---
 
 # Vue Component Implementation & Layout Standards

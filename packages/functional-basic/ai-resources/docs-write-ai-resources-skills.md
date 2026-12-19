@@ -29,7 +29,11 @@ description: <what it does>. Use when <trigger conditions>.
   2. Sentence 2 — `Use when ...` with concrete trigger situations and user phrasing.
 - Mention exact entity names (classes, functions, commands) the agent can match against the task.
 - If a neighbouring skill is easy to confuse with this one, add a pointer: ``For X use `<package>:<other-skill>.md` ``.
-- Do not use generic filler ("helpful guide", "best practices") and do not exceed ~600 characters.
+- Do not use generic filler ("helpful guide", "best practices").
+- **Length**: target 150–300 characters, hard limit 350 (exception: a pointer to a confusable neighbouring skill may extend it to 400). The description is repeated in the generated `ai-prompt.md` for every skill, so every word must help the agent decide whether the task matches.
+- **Compact form**: `<Topic: 3–6 exact entity names>. Use when <2–3 concrete triggers>.` State the topic once; do not list every method, property, or token, and do not repeat the file name or package name.
+- **Must keep** (so the agent never skips a relevant skill): exact entity names (classes, functions, commands, components) that appear in tasks, concrete triggers or user phrasing, and the pointer to a confusable neighbouring skill.
+- **Must drop**: long entity enumerations, implementation details, "instead of ..." explanations, repeated synonyms.
 
 ## 3. Body Structure
 - Start with a single H1: `# Task: <Title>` for procedural skills or `# <Title>` for reference skills.

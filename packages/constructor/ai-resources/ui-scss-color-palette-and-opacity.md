@@ -1,6 +1,6 @@
 ---
 name: ui-scss-color-palette-and-opacity
-description: Mandatory UI color, palette, and opacity rules for SCSS, Vue <style lang="scss">, and properties.json in any UI library built on @dxtmisha/constructor. Use when styling constructor-based UI components with paletteBackground, paletteColor, paletteBorder, backgroundColor, color, *Opacity mixins, or design tokens for palette and opacity instead of hardcoded HEX/RGB values.
+description: Color, palette, and opacity rules for SCSS, Vue style blocks, and properties.json — `paletteBackground`, `paletteColor`, `paletteBorder`, `backgroundColor`, `color`, `*Opacity` mixins. Use when styling constructor-based UI components with palette or opacity tokens rather than hardcoded HEX/RGB.
 ---
 
 # UI Color, Palette & Opacity Styling Guide

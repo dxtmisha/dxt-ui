@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/d1-design-token-resolution-and-transitions.md",
-  "md5": "de72031bb21cfa0f4e96d0fd0c893560",
+  "md5": "1d15afd80195ddb859bbefa2ea88aae7",
   "name": "Design Tokens Guide (`@dxtmisha/d1`)",
-  "description": "Resolve @dxtmisha/d1 design tokens via ui.v('?...') and CSS variables, enforce sys-first vs ref-fallback priority rules, and inspect transition (--d-sys-transition*), shade (--d1-sys-shade-*), and all reference (--d1-ref-*, --d-ref-*) tokens. Use when resolving token paths, choosing fallback ref.* scales, or applying transitions."
+  "description": "Resolving @dxtmisha/d1 design tokens via ui.v('?...') with sys-first, ref-fallback priority, plus transition (--d-sys-transition*), shade (--d1-sys-shade-*) and reference (--d1-ref-*) tokens. Use when resolving token paths, choosing fallback ref scales, or applying transitions."
 }

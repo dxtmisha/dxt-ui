@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/error-centralized-handling-and-reporting.md",
-  "md5": "90606068d407fe3fae71dfc7e1b41767",
+  "md5": "a13462f04fe38818354161b2a4fefac6",
   "name": "Centralized Error Handling Guide (`ErrorCenter`)",
-  "description": "Mandatory replacement for console.error, console.warn, console.log, and raw throw new Error—route, handle, and throw structured errors via ErrorCenter, ErrorCenterThrow, and ErrorCenterError in @dxtmisha/functional-basic. Use whenever writing try/catch blocks, reporting or throwing errors, or registering group toast handlers and Sentry/telemetry callbacks."
+  "description": "Mandatory error handling and reporting via ErrorCenter, ErrorCenterThrow, and ErrorCenterError, with no direct console logging or raw throw. Use when writing try/catch blocks, reporting or throwing errors, or registering group toast handlers and Sentry/telemetry callbacks."
 }

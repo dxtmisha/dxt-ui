@@ -1,6 +1,6 @@
 ---
 name: scss-sizing-spacing-scrollbar-and-transform-mixins
-description: Set element widths, heights, dynamic viewport units (dvw/dvh), aspect ratios, squares/circles, RTL-aware margin/padding, CSS transforms, and hidden scrollbars via width, height, widthDevice, heightDevice, widthBasis, heightBasis, aspectRatio, squared, circle, fluid, margin*, padding*, translateX/Y, scale, rotate, transformInit, and scrollbarHide (instead of raw physical margin-left/padding-right, manual aspect-ratio boxes, or scrollbar CSS hacks). Use whenever sizing blocks, adding spacing, transforming elements, or hiding scrollbars in CSS/SCSS layout.
+description: SCSS mixins width, height, widthDevice, aspectRatio, squared, circle, margin*, padding*, translateX/Y, scale, rotate, scrollbarHide for dimensions, RTL-aware spacing, transforms and hidden scrollbars. Use whenever sizing blocks, adding spacing, transforming elements, or hiding scrollbars in CSS/SCSS.
 ---
 
 # Dimensions, Spacing, Scrollbar & Transform Mixins (`@dxtmisha/styles`)

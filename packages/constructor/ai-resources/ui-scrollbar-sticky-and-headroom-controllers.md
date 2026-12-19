@@ -1,6 +1,6 @@
 ---
 name: ui-scrollbar-sticky-and-headroom-controllers
-description: Example-driven guide for scroll and sticky controllers (Scrollbar, HorizontalScroll, ScrollToXInclude, ScrollSticky, StickyInclude, Headroom) in Vue 3 UI libraries built on @dxtmisha/constructor. Use when adding custom scrollbars with edge dividers, wheel-assisted horizontal scrollers, sticky bottom scrollbars, or scroll-aware hiding headers.
+description: Scroll and sticky controllers (`Scrollbar`, `HorizontalScroll`, `ScrollSticky`, `StickyInclude`, `Headroom`) in UI libraries on @dxtmisha/constructor. Use when adding custom scrollbars, wheel-assisted horizontal scrollers, sticky bottom scrollbars, or scroll-aware hiding headers.
 ---
 
 # Scroll, Sticky & Headroom Controllers

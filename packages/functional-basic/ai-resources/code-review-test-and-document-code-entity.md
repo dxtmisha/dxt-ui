@@ -1,6 +1,6 @@
 ---
 name: code-review-test-and-document-code-entity
-description: Run a complete cycle for a TypeScript class, function, composable, or a folder of them - code review, unit tests, documentation, and final verification. Use when asked for a full check, update, or review of an entity. Use when asked for a full check of a class, function, composable, or a folder of them (review, tests, and documentation together). For a review only, use `@dxtmisha/functional-basic:code-review-js-ts-architecture-security-and-quality.md`.
+description: Full cycle for a TypeScript class, function, composable, or folder of them - code review, unit tests, documentation, and final verification. Use when asked for a full check, update, or review of an entity. For a review only use `@dxtmisha/functional-basic:code-review-js-ts-architecture-security-and-quality.md`.
 ---
 
 # Task: Review, Test, and Document a Code Entity

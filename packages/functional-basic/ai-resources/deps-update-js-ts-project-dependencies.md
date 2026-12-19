@@ -1,6 +1,6 @@
 ---
 name: deps-update-js-ts-project-dependencies
-description: Update external JavaScript and TypeScript dependencies to the latest compatible stable releases, preserve the TypeScript compiler version, synchronize local packages, install dependencies, and verify the resulting manifests and lockfiles. Use when asked to update, upgrade, or bump the dependencies (package.json) of a project or monorepo. Does not publish or change package versions.
+description: Update external JS/TS dependencies in package.json to the latest compatible stable releases, keeping the TypeScript compiler version and syncing local packages and lockfiles. Use when asked to update, upgrade, or bump dependencies of a project or monorepo. Does not publish.
 ---
 
 # Update JavaScript and TypeScript dependencies

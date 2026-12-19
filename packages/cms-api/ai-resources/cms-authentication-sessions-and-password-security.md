@@ -1,6 +1,6 @@
 ---
 name: cms-authentication-sessions-and-password-security
-description: Authenticate users, manage HttpOnly session cookies, configure password hashing (CmsPassword), and guard login attempts with rate limiting using CmsAuth, CmsAuthSession, and apiCmsAuth* helpers in @dxtmisha/cms-api. Use when implementing login, logout, session inspection, or server-side auth middleware.
+description: CMS authentication with CmsAuth, CmsAuthSession, CmsPassword and apiCmsAuth* helpers (HttpOnly session cookies, password hashing, login rate limiting). Use when implementing login, logout, session inspection, or server-side auth middleware.
 ---
 
 # CMS Authentication, Sessions & Security (`CmsAuth`, `CmsPassword`)

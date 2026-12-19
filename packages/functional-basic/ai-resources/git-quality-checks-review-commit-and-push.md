@@ -1,6 +1,6 @@
 ---
 name: git-quality-checks-review-commit-and-push
-description: Run ESLint fix if ESLint is installed, check all TypeScript errors if TypeScript is installed, run existing unit tests in affected projects, build affected packages and verify no build errors, and review code against all applicable project rules; halt and report warnings, errors, test failures, or rule violations to the developer, otherwise immediately commit and push. Use when asked to commit and push (or to run the pre-push checks: lint, types, tests, build, review). Do not use for a plain code review without commit and push.
+description: Pre-push quality gate and commit workflow with ESLint fix, TypeScript check, unit tests, build, and rule review, then a Conventional Commits commit and push if clean. Use when asked to commit and push or run pre-push checks (lint, types, tests, build, review). Not for a plain review.
 ---
 
 # Task: Strict Code Review, ESLint Fix, TypeScript Verification, Unit Tests, Project Build, and Git Commit/Push

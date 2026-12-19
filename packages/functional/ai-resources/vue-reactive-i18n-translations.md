@@ -1,6 +1,6 @@
 ---
 name: vue-reactive-i18n-translations
-description: Always prefer useTranslateRef (or its shorthand t) for reactive i18n translations in Vue 3 applications in @dxtmisha/functional instead of calling Translate.getSync or Translate.get directly. Use when binding translated UI labels, static tuple keys (with as const), reactive template replacements via applyTemplate, or language-switching text in Vue components.
+description: Reactive i18n translations in Vue 3 with `useTranslateRef` and its shorthand `t`, including `as const` tuple keys and `applyTemplate` replacements. Use when binding translated UI labels or language-switching text in Vue components.
 ---
 
 # Reactive Translations (`useTranslateRef`, `t`)

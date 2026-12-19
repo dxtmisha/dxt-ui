@@ -1,6 +1,6 @@
 ---
 name: config-design-json-and-generation-settings
-description: Configuration schema, inheritance rules, and PropertiesConfig script accessors for design.config.json in DXT UI packages. Use when working on build/generation scripts via PropertiesConfig or configuring dxt-types TypeScript declaration scanning, AI resource generation, wiki output, or monorepo package settings.
+description: design.config.json schema, inheritance, and PropertiesConfig script accessors in DXT UI packages. Use when working on build/generation scripts via PropertiesConfig or configuring dxt-types declaration scanning, AI resource generation, wiki output, or monorepo package settings.
 ---
 
 # `design.config.json` Configuration Guide

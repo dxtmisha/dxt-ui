@@ -1,6 +1,6 @@
 ---
 name: scss-color-palette-opacity-and-border-mixins
-description: Style text, backgrounds, gradients, borders, focus rings, SVG stroke/fill, and dynamic palettes with decoupled opacity via color, colorOpacity, paletteColor, backgroundColor, backgroundOpacity, paletteBackground, backgroundSize, gradient, borderColor, paletteBorder, outlineColor, stroke, fill, *AsColor, and palette mixins (instead of raw hex/rgb/rgba or background/border/outline CSS shorthands). Use whenever writing CSS/SCSS colors, surfaces, theme palettes, borders, dividers, or focus outlines.
+description: SCSS color mixins color, backgroundColor, paletteColor, paletteBackground, paletteBorder, borderColor, outlineColor, gradient, stroke, fill with decoupled opacity. Use whenever writing CSS/SCSS colors, surfaces, theme palettes, borders, dividers, or focus outlines.
 ---
 
 # Color, Palette & Opacity Mixins (`@dxtmisha/styles`)

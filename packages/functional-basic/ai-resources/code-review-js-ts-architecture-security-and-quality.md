@@ -1,6 +1,6 @@
 ---
 name: code-review-js-ts-architecture-security-and-quality
-description: Conduct an evidence-based JS/TS code review covering architecture, runtime bugs, OWASP security, SSR, memory leaks, performance, and project conventions, with safe P2 auto-fixes, artifact reporting, and automated test/linter finalization. Use when asked to review, audit, or check files, components, classes, functions, hooks/composables, directories, or diffs/PRs for code quality, bugs, security, or architecture. For a full cycle (review, tests, documentation) of an entity use `@dxtmisha/functional-basic:code-review-test-and-document-code-entity.md`.
+description: Evidence-based JS/TS code review of architecture, runtime bugs, OWASP security, SSR, memory leaks, and performance, with safe P2 auto-fixes and a report. Use when asked to review, audit, or check files, classes, composables, directories, or diffs/PRs. For a full cycle use `@dxtmisha/functional-basic:code-review-test-and-document-code-entity.md`.
 ---
 
 # Architectural & Quality Code Review
@@ -36,7 +36,7 @@ Execute these steps in strict order:
 
 - **Parallel Execution (Zero-Contention)**:
   - Batch independent I/O (reading source, tests, Storybook docs; writing artifacts/docs) and verification commands in parallel.
-  - Independent entities or leaf/sibling waves may be delegated to parallel worker subagents/chats (`invoke_subagent`), **provided that every parallel worker/chat is explicitly given all review rules, project conventions, and context**, strictly following four rules:
+  - Independent entities or leaf/sibling waves may be delegated to parallel workers (separate subagents, sessions, or chats, if your AI tool supports them), **provided that every parallel worker/chat is explicitly given all review rules, project conventions, and context**, strictly following four rules:
     1. *Dependency Order*: Never finalize a parent before all of its intra-package dependencies pass (or run independent entities in parallel).
     2. *File isolation*: Workers edit only their entity's isolated files (`<Entity>.*`, test, Storybook doc, `code_review_<Entity>.md`) — never shared files (`ai-review.md`, barrels, shared type files, `package.json`).
     3. *Centralized verification*: Workers never run project-wide `tsc`/`vue-tsc`/`build`. After the wave completes, the Orchestrator runs one consolidated verification pass (linter, typecheck, tests), updates `<ai-review-path>`, and increments counters.
@@ -109,7 +109,7 @@ Every finding MUST pass a two-step gate:
 
 ## 4. Artifact Structure (`code_review_<target>.md`)
 
-- **Language & Location**: Write the entire report strictly in the developer's prompt/chat language (keep code, types, identifiers, and paths untranslated). Save `code_review_<target>.md` to your AI environment's designated artifact/temp directory outside the repository (e.g., `<appDataDir>/brain/<conversation-id>/code_review_<target>.md` in Antigravity, or the active AI tool's artifact/scratch folder) — **never** pollute the repository workspace with `./code-review.md`.
+- **Language & Location**: Write the entire report strictly in the developer's prompt/chat language (keep code, types, identifiers, and paths untranslated). Save `code_review_<target>.md` to the active AI tool's designated artifact/scratch/temp directory outside the repository; if the tool has none, use the system temp directory — **never** pollute the repository workspace with `./code-review.md`.
 - **Scoring Rubric (Base = `100`, Grades: `A` 90–100, `B` 80–89, `C` 70–79, `D` 60–69, `F` <60)**:
 
 | Severity | Deduction | Grade Cap & Gate |

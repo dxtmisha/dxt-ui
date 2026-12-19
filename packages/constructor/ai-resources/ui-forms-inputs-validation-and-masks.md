@@ -1,6 +1,6 @@
 ---
 name: ui-forms-inputs-validation-and-masks
-description: Example-driven guide for using form and input UI components (Form, Input, InputPhone, InputCode, InputSearch, InputSocial, Textarea, Select, Checkbox, Switch, Radio, Slider, SliderField, InputImage, InputFileDropzone, Dropzone, Mask, Field, FieldLabel, FieldMessage, FieldCounter), Form expose (FormExpose), configuring HTML5/cross-field validation (validationCode, match), input masks, and v-model bindings in Vue 3 UI libraries built on @dxtmisha/constructor. Use when building forms, wiring inputs, configuring masks, or validating user input.
+description: Form and input components (Form, Input, InputPhone, InputCode, Select, Checkbox, Slider, InputFileDropzone, Mask), `FormExpose`, validation (`validationCode`, `match`), masks, and v-model in UI libraries on @dxtmisha/constructor. Use when building forms, wiring inputs, configuring masks, or validating user input.
 ---
 
 # Forms, Fields, Validation & Input Masks

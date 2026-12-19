@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/data-date-time-formatting-and-calendar-arithmetic.md",
-  "md5": "5f940dd4964dddf680485aceb2004797",
+  "md5": "b1131c75e917ab08417409df554de9a3",
   "name": "Working with Dates & Calendar Math (`Datetime`)",
-  "description": "Manipulate, shift, clone, watch, and format dates with 1-based month math and build calendar grids using Datetime in @dxtmisha/functional-basic (instead of manual Date mutation). Use when performing day/week/month arithmetic, building datepickers or month grids, formatting ISO standard() or localized date/time strings, or reading timezone offsets."
+  "description": "Date arithmetic, cloning, watching, calendar grids, and ISO or localized formatting via Datetime with 1-based months. Use when doing day/week/month math, building datepickers or month grids, formatting standard() or locale dates, or reading timezone offsets."
 }

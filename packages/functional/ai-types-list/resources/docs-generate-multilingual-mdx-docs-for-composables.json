@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/docs-generate-multilingual-mdx-docs-for-composables.md",
-  "md5": "2e8b6db763ac87df2ede41e88ef50e11",
+  "md5": "6b1a33284871002737e5eb13b2124681",
   "name": "Task: MDX Documentation Generation for Composables",
-  "description": "Guidelines for generating industrial-grade multilingual MDX documentation for Vue/TypeScript composables (use* functions) with Storybook Meta tags. Use when asked to document, create, or update docs for a composable."
+  "description": "Multilingual MDX documentation for Vue/TypeScript composables (use* functions) with Storybook Meta tags. Use when asked to document, create, or update docs for a composable."
 }

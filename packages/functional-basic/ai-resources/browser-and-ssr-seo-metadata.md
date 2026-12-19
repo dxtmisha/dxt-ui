@@ -1,6 +1,6 @@
 ---
 name: browser-and-ssr-seo-metadata
-description: Manage page <title> (document.title), standard HTML meta tags, robots, canonical links, Open Graph, and Twitter Card metadata across DOM and SSR using MetaStatic, Meta, MetaOg, MetaTwitter, and MetaRobots in @dxtmisha/functional-basic. Use when updating page titles or SEO social tags on the client or rendering SSR <head> HTML.
+description: Page title, meta tags, robots, canonical, Open Graph, and Twitter Card metadata via MetaStatic, Meta, MetaOg, MetaTwitter, and MetaRobots. Use when updating page titles or SEO social tags on the client or rendering SSR head HTML.
 ---
 
 # Working with SEO Meta Tags (`MetaStatic`, `Meta`, `MetaOg`, `MetaTwitter`)

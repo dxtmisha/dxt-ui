@@ -1,6 +1,6 @@
 ---
 name: vue-reactive-list-search-and-batch-formatting
-description: Filter and highlight reactive lists with debounced input using useSearchRef and useSearchValueRef, and batch-format reactive arrays or objects into locale-reactive *Format display fields (currency, dates, numbers, plurals, units, names) using useFormattersRef in @dxtmisha/functional (instead of manual filter/map pipelines). Use for local client-side list search or reactive table/card formatting in Vue 3 (for API-fetched lists, prefer useApiManagementRef).
+description: Debounced reactive list search with `useSearchRef` and `useSearchValueRef`, and locale-reactive batch formatting of arrays or objects with `useFormattersRef`. Use when searching a list on the client or formatting reactive table/card data. For API lists use `useApiManagementRef`.
 ---
 
 # Reactive Search & Batch Formatting (`useSearchRef`, `useSearchValueRef`, `useFormattersRef`)

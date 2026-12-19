@@ -50,7 +50,7 @@
   "dependencies": {
     "@dxtmisha/functional-basic": ">=2.5.0",
     "drizzle-orm": "^0.45.4",
-    "postgres": "^4.2.0"
+    "postgres": "^4.3.0"
   },
   "sideEffects": [
     "*.css",

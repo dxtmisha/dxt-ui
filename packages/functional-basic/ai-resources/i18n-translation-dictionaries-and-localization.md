@@ -1,6 +1,6 @@
 ---
 name: i18n-translation-dictionaries-and-localization
-description: Configure, register, batch-load, and read localized i18n translation strings and lazy locale JSON files using Translate, TranslateInstance, and TranslateFile in @dxtmisha/functional-basic. Use when translating UI text keys, interpolating localized message templates, preloading translation batches, or registering static and async locale dictionaries.
+description: Localized translation strings and lazy locale JSON via Translate, TranslateInstance, and TranslateFile (Translate.setConfig). Use when translating UI text keys, interpolating message templates, preloading translation batches, or registering static and async dictionaries.
 ---
 
 # Working with Translations & Localization (`Translate`)

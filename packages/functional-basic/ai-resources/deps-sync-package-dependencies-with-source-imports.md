@@ -1,6 +1,6 @@
 ---
 name: deps-sync-package-dependencies-with-source-imports
-description: Audit and synchronize the dependencies declared in package.json files (single package or monorepo) with the modules actually imported in the source code. Use when asked to check, fix, or clean up missing or unused package dependencies.
+description: Audit and synchronize dependencies declared in package.json (single package or monorepo) with modules actually imported in source code. Use when asked to check, fix, or clean up missing or unused package dependencies.
 ---
 
 # Task: Checking and Synchronizing Package Dependencies

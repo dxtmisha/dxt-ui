@@ -1,6 +1,6 @@
 ---
 name: error-centralized-handling-and-reporting
-description: Mandatory replacement for console.error, console.warn, console.log, and raw throw new Error—route, handle, and throw structured errors via ErrorCenter, ErrorCenterThrow, and ErrorCenterError in @dxtmisha/functional-basic. Use whenever writing try/catch blocks, reporting or throwing errors, or registering group toast handlers and Sentry/telemetry callbacks.
+description: Mandatory error handling and reporting via ErrorCenter, ErrorCenterThrow, and ErrorCenterError, with no direct console logging or raw throw. Use when writing try/catch blocks, reporting or throwing errors, or registering group toast handlers and Sentry/telemetry callbacks.
 ---
 
 # Centralized Error Handling Guide (`ErrorCenter`)
