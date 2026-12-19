@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.0] - 2026-12-19
+
+### Added
+- **Layout Mixins & Tests**: Added new layout utilities in `dimension.scss`, `flex.scss`, and `font.scss`, along with `src/styles/__tests__/layout.test.ts`.
+
+### Changed
+- **Color & AI Resources**: Updated `color.scss` and reorganized `ai-resources/` SCSS skill guides.
+- **Types**: Regenerated AI prompt metadata (`ai-types-list/`).
+
 ## [1.1.0] - 2026-11-30
 
 ### Added

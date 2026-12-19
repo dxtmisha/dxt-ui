@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.6.0] - 2026-12-19
+
+### Added
+- **`canFormatNumber`**: Added and exported `canFormatNumber` (`src/functions/canFormatNumber.ts`) along with trilingual (`en`, `ru`, `vi`) Storybook MDX documentation.
+
+### Changed
+- **API & Translation Improvements**: Updated `ApiResponseEmulator`, `TranslateInstance`, and `apiTypes.ts`; reorganized and updated `ai-resources/` skills and `llms.txt`.
+- **Types**: Regenerated `src/library.ts`, build artifacts, and AI type definitions (`ai-types-list/`).
+
 ## [2.5.0] - 2026-12-08
 
 ### Added

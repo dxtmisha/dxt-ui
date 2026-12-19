@@ -1,7 +1,7 @@
 {
   "name": "@dxtmisha/constructor",
   "private": false,
-  "version": "2.4.0",
+  "version": "2.5.0",
   "type": "module",
   "description": "Class-based Vue 3 component constructors, state logic engines, and ARIA accessibility controllers for DXT UI design system",
   "keywords": [
@@ -610,10 +610,10 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "@dxtmisha/functional": ">=2.7.1",
-    "@dxtmisha/functional-basic": ">=2.5.0",
+    "@dxtmisha/functional": ">=2.8.0",
+    "@dxtmisha/functional-basic": ">=2.6.0",
     "@dxtmisha/media": ">=1.2.0",
-    "@dxtmisha/styles": ">=1.1.0",
+    "@dxtmisha/styles": ">=1.2.0",
     "magic-string": ">=1.4.5",
     "rollup": ">=4.70.0",
     "vue": ">=3.5.47",

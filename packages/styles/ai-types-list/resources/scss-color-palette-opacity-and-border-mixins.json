@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/scss-color-palette-opacity-and-border-mixins.md",
+  "md5": "f87aeec1ecd0cca7e86daae111c6b861",
+  "name": "Color, Palette & Opacity Mixins (`@dxtmisha/styles`)",
+  "description": "SCSS color mixins color, backgroundColor, paletteColor, paletteBackground, paletteBorder, borderColor, outlineColor, gradient, stroke, fill with decoupled opacity. Use whenever writing CSS/SCSS colors, surfaces, theme palettes, borders, dividers, or focus outlines."
+}

@@ -1,7 +1,7 @@
 {
   "name": "@dxtmisha/figma",
   "private": false,
-  "version": "0.1.5",
+  "version": "0.1.6",
   "type": "module",
   "description": "Core communication middleware for Figma plugins, providing a structured bidirectional messaging bridge between the plugin logic and UI layer.",
   "keywords": [
@@ -61,7 +61,7 @@
     "./ai-screenshot/*": "./ai-screenshot/*"
   },
   "dependencies": {
-    "@dxtmisha/functional-basic": ">=2.5.0",
+    "@dxtmisha/functional-basic": ">=2.6.0",
     "@figma/plugin-typings": ">=1.143.0"
   },
   "devDependencies": {},

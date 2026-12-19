@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/scss-sizing-spacing-scrollbar-and-transform-mixins.md",
+  "md5": "7f3e5518b2c778f915ecbade976a9f61",
+  "name": "Dimensions, Spacing, Scrollbar & Transform Mixins (`@dxtmisha/styles`)",
+  "description": "SCSS mixins width, height, widthDevice, aspectRatio, squared, circle, margin*, padding*, translateX/Y, scale, rotate, scrollbarHide for dimensions, RTL-aware spacing, transforms and hidden scrollbars. Use whenever sizing blocks, adding spacing, transforming elements, or hiding scrollbars in CSS/SCSS."
+}

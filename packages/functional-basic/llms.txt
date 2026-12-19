@@ -39,6 +39,7 @@ Core library providing a robust HTTP client with SSR hydration, multi-layer clie
 - [ai-resources/deps-sync-package-dependencies-with-source-imports.md](ai-resources/deps-sync-package-dependencies-with-source-imports.md): Synchronize `package.json` dependencies with actual source imports (missing and unused packages).
 - [ai-resources/deps-update-js-ts-project-dependencies.md](ai-resources/deps-update-js-ts-project-dependencies.md): Compatible dependency updates, installation, workspace synchronization, and verification with TypeScript version preservation.
 - [ai-resources/docs-generate-jsdoc-in-project-language.md](ai-resources/docs-generate-jsdoc-in-project-language.md): JSDoc generation and documentation language conventions.
+- [ai-resources/docs-write-ai-resources-skills.md](ai-resources/docs-write-ai-resources-skills.md): Standards for writing, structuring, and naming skill files in `ai-resources/*.md`.
 - [ai-resources/error-centralized-handling-and-reporting.md](ai-resources/error-centralized-handling-and-reporting.md): Centralized error handling standards and `ErrorCenter` API guide.
 - [ai-resources/git-quality-checks-review-commit-and-push.md](ai-resources/git-quality-checks-review-commit-and-push.md): Automated checks, code review, commit, and push workflow.
 - [ai-resources/i18n-geo-locale-units-phone-and-value-formatting.md](ai-resources/i18n-geo-locale-units-phone-and-value-formatting.md): Localization, units, phone numbers, and country flags.

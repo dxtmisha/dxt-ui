@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/scss-rtl-positioning-and-overlay-mixins.md",
+  "md5": "b6ed685754ea471f3fac3c453c996790",
+  "name": "Positioning & Overlay Mixins (`@dxtmisha/styles`)",
+  "description": "SCSS positioning mixins inset, horizon, vertically, top, bottom, left, right, absolute, absoluteTop, absoluteBottom, absoluteAfter with RTL-aware insets. Use whenever anchoring badges, sticky/absolute bars, backdrops, or ::after state/border overlays in CSS/SCSS."
+}

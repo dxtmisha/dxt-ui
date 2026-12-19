@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.5.0] - 2026-12-19
+
+### Added
+- **`Surface` & `CellInclude`**: Added `Surface` component (`src/constructors/Surface/`), `CellInclude`, and `PluginClean` with unit tests and documentation.
+
+### Changed
+- **Constructor Audits & Updates**: Updated `ActionSheet`, `Dialog`, `Dropzone`, `Checkbox`, `Field`, `Image`, `InputCodeItem`, `List`, `ListGroup`, `Progress`, `ProgressBar`, `SelectableArea`, `Skeleton`, `Slider`, `TableFlex`, `TableItem`, `Tooltip`, `Window`, and other constructors along with `ai-resources/` skills.
+- **Types & AI Definitions**: Regenerated library exports, constructor definitions, build output, and AI type definitions (`ai-types-list/`).
+- **Dependencies**: Updated `@dxtmisha/functional` (`>=2.8.0`), `@dxtmisha/functional-basic` (`>=2.6.0`), and `@dxtmisha/styles` (`>=1.2.0`).
+
 ## [2.4.0] - 2026-12-08
 
 ### Added

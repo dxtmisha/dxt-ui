@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.0] - 2026-12-19
+
+### Added
+- **AI Description Caching & DeepSeek Support**: Added `ai-description.md` caching for `dxt-types-save`, DeepSeek provider support, and `PropertiesConstructor` (`src/classes/Properties/PropertiesConstructor.ts`).
+
+### Changed
+- **AI & Config Migration**: Migrated `useAi` to `@dxtmisha/ai` and updated `ai-resources/` and `llms.txt` documentation.
+- **Dependencies**: Updated `@dxtmisha/functional-basic` (`>=2.6.0`) and peer `@dxtmisha/wiki` (`>=1.7.0`).
+
+### Removed
+- **Legacy AI & Properties Classes**: Removed `AiAbstract`, provider classes (`AiClaude`, `AiGoogle`, `AiOpenAi`, `AiZAi`, `AiAntigravityCli`, etc.), `PropertiesConfig`, `PropertiesFile`, and `toPathStandardSep` (moved to `@dxtmisha/ai` and `@dxtmisha/config`).
+
 ## [1.9.1] - 2026-12-08
 
 ### Changed

@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.0] - 2026-12-19
+
+### Changed
+- **Documentation & Types**: Updated `llms.txt` and regenerated AI type definitions (`ai-types-list/`).
+- **Dependencies**: Updated `@dxtmisha/figma` (`>=0.1.6`) and `@dxtmisha/functional-basic` (`>=2.6.0`).
+
+### Removed
+- **Legacy AI Text Extraction**: Removed `FigmaAiText` (`src/classes/FigmaAiText.ts`), its unit tests, and `src/media/prompt/text.ru.ts`.
+
 ## [0.1.5] - 2026-11-10
 
 ### Changed

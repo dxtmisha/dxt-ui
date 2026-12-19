@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/scss-typography-text-overflow-and-wrapping-mixins.md",
+  "md5": "faf99b7f9a8494e9f2059e4d75d9e156",
+  "name": "Typography & Text Mixins (`@dxtmisha/styles`)",
+  "description": "SCSS text mixins fontSize, lineHeight, textAlign, textCase, textOverflow, truncate, clamp, wrapAnywhere, textSelectNone, paragraphSpacing. Use whenever styling text, headings, truncated labels, clamped descriptions, or article paragraphs in CSS/SCSS."
+}

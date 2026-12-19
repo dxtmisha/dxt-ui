@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.7.0] - 2026-12-19
+
+### Added
+- **`Surface` Wiki & MDX Documentation**: Added wiki descriptions and MDX documentation for `Surface`.
+
+### Changed
+- **Component Descriptions & Stories**: Updated `WikiStorybook*` helpers and synchronized descriptions, props, and MDX documentation across audited components.
+- **Dependencies**: Updated `@dxtmisha/functional-basic` (`>=2.6.0`) and `@dxtmisha/styles` (`>=1.2.0`).
+
 ## [1.6.1] - 2026-12-08
 
 ### Changed

@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/scss-flexbox-layout-and-alignment-mixins.md",
+  "md5": "5c2f0d5616d25bf3bfc940bcd4cb2818",
+  "name": "Flexbox Layout Mixins (`@dxtmisha/styles`)",
+  "description": "SCSS flexbox mixins flex, flexInline, flexX, flexY, flexCenter, flexBetween, flexPosition, flexDynamic, flexDynamicText. Use whenever laying out rows, columns, toolbars, centered blocks, or shrinking flex children with long text in CSS/SCSS."
+}

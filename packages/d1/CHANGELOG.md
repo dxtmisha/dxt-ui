@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.122.0] - 2026-12-19
+
+### Added
+- **`D1Surface` Component**: Added `D1Surface` UI component (`src/components/Ui/Surface/`), AI wiki view, Storybook stories, MDX documentation, and `./D1Surface` export.
+
+### Changed
+- **Component Synchronization & Tokens**: Synchronized generated components, design tokens (`SegmentControl`, `SegmentControlItem`, `TableItem`, `Window`), Storybook stories/MDX docs, and `ai-resources/` guides.
+- **Types & AI Definitions**: Regenerated UI build output, library exports, and AI type definitions (`ai-types-list/`).
+- **Dependencies**: Updated `@dxtmisha/constructor` (`>=2.5.0`), `@dxtmisha/functional` (`>=2.8.0`), `@dxtmisha/functional-basic` (`>=2.6.0`), and `@dxtmisha/styles` (`>=1.2.0`).
+
 ## [0.121.0] - 2026-12-08
 
 ### Added

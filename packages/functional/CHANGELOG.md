@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.8.0] - 2026-12-19
+
+### Added
+- **`ComponentStorage.render`**: Added `render` support in `ComponentStorage` and `ComponentStorageInstance` with unit tests (`ComponentStorage.test.ts`, `ComponentStorageInstance.test.ts`).
+- **`ListSelectedRef`**: Added `ListSelectedRef` (`src/classes/ref/ListSelectedRef.ts`) for lazy selected-value indexing with unit tests and trilingual (`en`, `ru`, `vi`) Storybook MDX documentation.
+
+### Changed
+- **List & Loading Refinements**: Updated `ListDataRef` to index selected values lazily, refined `useLoadingRef` and `constructorTypes.ts`, and synchronized `ai-resources/` skills and `llms.txt`.
+- **Types**: Regenerated `src/library.ts`, build artifacts, and AI type definitions (`ai-types-list/`).
+- **Dependencies**: Updated `@dxtmisha/functional-basic` (`>=2.6.0`).
+
 ## [2.7.1] - 2026-12-08
 
 ### Changed

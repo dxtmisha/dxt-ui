@@ -23,8 +23,8 @@ Provides automated Vue component scaffolding, Figma layout synchronization, libr
 
 ## Programmatic Entry Points
 
-- `.` ([src/library.ts](src/library.ts)): Full suite of classes including `DesignTypes`, `LibraryAiPrompt`, `ComponentCreator`, `PackageFile`, `PropertiesFile`, and `PropertiesConfig`.
-- `./ai` ([src/library-ai.ts](src/library-ai.ts)): AI providers (`AiGoogle`, `AiGoogleLite`, `AiClaude`, `AiOpenAi`, `AiZAi`, `AiAntigravityCli`) and composable `useAi`.
+- `.` ([src/library.ts](src/library.ts)): Full suite of classes including `DesignTypes`, `LibraryAiPrompt`, `ComponentCreator`, `PackageFile`, and `PropertiesConstructor`.
+- `./ai` ([src/library-ai.ts](src/library-ai.ts)): AI generation composable `useAi` backed by `@dxtmisha/ai`.
 - `./figma` ([src/library-figma.ts](src/library-figma.ts)): Figma API orchestration (`DesignFigma`, `DesignFigmaTokens`, `DesignFigmaClasses`).
 - `./ui` ([src/library-ui.ts](src/library-ui.ts)): UI constructors and component scaffolding (`ComponentCreator`, `DesignConstructors`, `DesignFlags`, `DesignUi`, `DesignWikiStorm`, `PackageInit`).
 - `./config` ([src/config.ts](src/config.ts)): Ecosystem constants, regex patterns, and default file paths.

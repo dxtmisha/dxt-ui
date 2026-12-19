@@ -2,7 +2,7 @@
 
 > Structured TypeScript abstraction layer for Figma Plugin main thread (backend) development.
 
-Provides object-oriented wrappers around native Figma node APIs, persistent storage management with memory caching and expiration aging, text extraction for AI localization, and bidirectional messaging dispatch with UI iframes.
+Provides object-oriented wrappers around native Figma node APIs, persistent storage management with memory caching and expiration aging, and bidirectional messaging dispatch with UI iframes.
 
 ## Key Classes & Utilities
 
@@ -18,7 +18,7 @@ Provides object-oriented wrappers around native Figma node APIs, persistent stor
 - [FigmaStorageData](src/classes/FigmaStorageData.ts): In-memory data container managing cached values, age timestamps, and serialization.
 - [FigmaClientStorage](src/classes/FigmaClientStorage.ts): Plugin-level persistent storage wrapper around `figma.clientStorage`.
 
-### Text Processing & Setup Handlers
+### Node Lookup & Setup Handlers
 - [getFigmaFrameById / getFigmaItemById / getFigmaItemByIdOrRoot](src/functions/getFigmaItemById.ts): Node lookup helpers returning typed wrappers or falling back to `figma.root`.
 - [setupClientStorage / setupStorage / setupFrameSelection / setupFrameStyles](src/functions/setupStorage.ts): Standard IPC request listeners registering backend responders for UI queries.
 

@@ -1,7 +1,7 @@
 {
   "name": "@dxtmisha/figma-style",
   "private": false,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "description": "Figma Dev Mode plugin for exporting computed styles, child node CSS, JSON specs, and SVG previews into ZIP.",
   "scripts": {
@@ -32,13 +32,13 @@
     "./types/**/*.d.ts": "./dist/**/*.d.ts"
   },
   "dependencies": {
-    "@dxtmisha/d1": ">=0.121.0",
-    "@dxtmisha/figma": ">=0.1.5",
-    "@dxtmisha/figma-code": ">=0.1.5",
-    "@dxtmisha/figma-ref": ">=0.1.4",
-    "@dxtmisha/functional": ">=2.7.1",
-    "@dxtmisha/functional-basic": ">=2.5.0",
-    "@dxtmisha/zip": ">=0.1.10",
+    "@dxtmisha/d1": ">=0.122.0",
+    "@dxtmisha/figma": ">=0.1.6",
+    "@dxtmisha/figma-code": ">=0.2.0",
+    "@dxtmisha/figma-ref": ">=0.1.5",
+    "@dxtmisha/functional": ">=2.8.0",
+    "@dxtmisha/functional-basic": ">=2.6.0",
+    "@dxtmisha/zip": ">=0.1.11",
     "vue": ">=3.5.47"
   },
   "devDependencies": {},

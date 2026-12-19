@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/scss-content-visibility-and-rtl-direction-mixins.md",
+  "md5": "7708fb16df01b615a04f396c2dc72902",
+  "name": "Content Visibility & Direction (RTL/LTR) Mixins (`@dxtmisha/styles`)",
+  "description": "SCSS contentVisibility mixin and RTL/LTR direction helpers initDir, dirToRtl, isDir, dirLeft, dirRight, dirFlexLeft, dirOrder. Use when implementing content-visibility optimization, RTL support, or direction-dependent offsets, alignment, and ordering in CSS/SCSS."
+}

@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.5] - 2026-12-19
+
+### Changed
+- **Dependencies**: Updated `@dxtmisha/figma` (`>=0.1.6`), `@dxtmisha/functional` (`>=2.8.0`), and `@dxtmisha/functional-basic` (`>=2.6.0`).
+
 ## [0.1.4] - 2026-11-10
 
 ### Added
