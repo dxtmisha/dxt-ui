@@ -1,6 +1,6 @@
 ---
-name: server-and-proxy
-description: Server-side LLM request isolation and proxying browser AI requests over HTTP JSON/SSE via aiProviderEndpoint and AiEndpoint in @dxtmisha/ai. Use when building backend AI proxy endpoints or connecting browser AiChat/AiSingle clients without exposing API keys.
+name: ai-server-isolation-and-browser-sse-proxy
+description: Server-side LLM request isolation and browser HTTP JSON/SSE proxying via aiProviderEndpoint and AiEndpoint. Use when building backend AI proxy endpoints or connecting browser AiChat/AiSingle clients without exposing API keys.
 ---
 
 # Server-Side Usage & Browser Proxy (`AiEndpoint`)

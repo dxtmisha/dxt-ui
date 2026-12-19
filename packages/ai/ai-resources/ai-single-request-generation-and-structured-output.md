@@ -1,6 +1,6 @@
 ---
-name: single-request
-description: Stateless one-shot AiSingle in @dxtmisha/ai with generateResult, generateStream, generateObject (Zod/JSON schema), attachments, getTools tool calling and AbortSignal. Use when running single-turn AI prompts, extracting typed JSON objects, or calling tools without conversation history.
+name: ai-single-request-generation-and-structured-output
+description: Stateless one-shot AiSingle generation with generateResult, generateStream, generateObject, attachments, getTools, and AbortSignal. Use when running single-turn prompts, extracting typed JSON, or calling tools. For multi-turn chat use @dxtmisha/ai:ai-multi-turn-chat-streaming-and-session-persistence.md.
 ---
 
 # Single-Request Client (`AiSingle`)

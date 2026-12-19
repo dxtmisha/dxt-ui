@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/ai-multi-turn-chat-streaming-and-session-persistence.md",
+  "md5": "93aaa1b463ee13e4c44d4f3757211455",
+  "name": "Multi-Turn Chat Client (`AiChat`)",
+  "description": "Stateful multi-turn conversations with AiChat, streaming, concurrency policies, message editing, AiChatCallbacks, and JSON session persistence. Use when building chat UIs, multi-turn LLM history, or abortable/queued chat turns. For stateless prompts use @dxtmisha/ai:ai-single-request-generation-and-structured-output.md."
+}

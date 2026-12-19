@@ -1,9 +1,32 @@
 {
   "name": "@dxtmisha/config",
-  "private": true,
-  "version": "0.0.0",
+  "private": false,
+  "version": "0.1.0",
   "type": "module",
-  "description": "[description]",
+  "description": "Node.js utilities for local file system operations, gzip compression, path resolution, and layered design.config.json configuration management for DXT UI.",
+  "keywords": [
+    "config",
+    "configuration",
+    "design-config",
+    "filesystem",
+    "fs",
+    "gzip",
+    "paths",
+    "typescript",
+    "dxt",
+    "dxt-ui"
+  ],
+  "author": "dxtmisha@gmail.com",
+  "license": "MIT",
+  "homepage": "https://github.com/dxtmisha/dxt-ui/tree/main/packages/config",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dxtmisha/dxt-ui.git",
+    "directory": "packages/config"
+  },
+  "bugs": {
+    "url": "https://github.com/dxtmisha/dxt-ui/issues"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
@@ -40,16 +63,15 @@
     "./ai-types.md": "./ai-types.md",
     "./ai-description.md": "./ai-description.md",
     "./ai-resources/*": "./ai-resources/*",
-    "./ai-screenshot/*": "./ai-screenshot/*",
-    "./style.css": "./dist/style.css"
+    "./ai-screenshot/*": "./ai-screenshot/*"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   },
   "dependencies": {
     "@dxtmisha/functional-basic": ">=2.6.0"
   },
   "devDependencies": {},
-  "sideEffects": [
-    "*.css",
-    "**/*.css"
-  ],
+  "sideEffects": false,
   "ui-priority": 150
 }

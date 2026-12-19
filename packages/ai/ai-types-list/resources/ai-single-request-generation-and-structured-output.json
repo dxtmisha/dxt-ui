@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/ai-single-request-generation-and-structured-output.md",
+  "md5": "2769215f426d3635775c0dcdc415381a",
+  "name": "Single-Request Client (`AiSingle`)",
+  "description": "Stateless one-shot AiSingle generation with generateResult, generateStream, generateObject, attachments, getTools, and AbortSignal. Use when running single-turn prompts, extracting typed JSON, or calling tools. For multi-turn chat use @dxtmisha/ai:ai-multi-turn-chat-streaming-and-session-persistence.md."
+}

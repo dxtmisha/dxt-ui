@@ -1,6 +1,0 @@
-{
-  "path": "ai-resources/single-request.md",
-  "md5": "ccb11df68d4653f0f190f30a9d919278",
-  "name": "Single-Request Client (`AiSingle`)",
-  "description": "Stateless one-shot AiSingle in @dxtmisha/ai with generateResult, generateStream, generateObject (Zod/JSON schema), attachments, getTools tool calling and AbortSignal. Use when running single-turn AI prompts, extracting typed JSON objects, or calling tools without conversation history."
-}

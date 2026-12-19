@@ -1,0 +1,2 @@
+// md5:431a4833e7838532e273eb46e56e5dfb true
+/** Converts forward slashes in a path to the current OS's standard path separators. @keywords path separator normalize slashes OS toPathStandardSep */export declare function toPathStandardSep(path: string): string;

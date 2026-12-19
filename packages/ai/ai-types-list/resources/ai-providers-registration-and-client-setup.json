@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/ai-providers-registration-and-client-setup.md",
+  "md5": "5c01be25f69d132b189ce861df344e40",
+  "name": "Providers & Setup (`@dxtmisha/ai`)",
+  "description": "Register cloud and CLI providers in AiProviders and configure AiSingle, AiChat, and createAiByConfig options. Use when setting up AI providers (OpenAI, Claude, Gemini, DeepSeek, CLIs) or configuring retries, timeouts, image compression, and loggers."
+}

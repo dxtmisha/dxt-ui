@@ -1,6 +1,6 @@
 ---
-name: providers-and-setup
-description: Registering cloud and CLI providers in AiProviders, configuring AiSingle/AiChat options and createAiByConfig (@dxtmisha/ai/config). Use when setting up AI providers (OpenAI, Claude, Gemini, CLIs) or configuring retries, timeouts, image compression, and loggers.
+name: ai-providers-registration-and-client-setup
+description: Register cloud and CLI providers in AiProviders and configure AiSingle, AiChat, and createAiByConfig options. Use when setting up AI providers (OpenAI, Claude, Gemini, DeepSeek, CLIs) or configuring retries, timeouts, image compression, and loggers.
 ---
 
 # Providers & Setup (`@dxtmisha/ai`)

@@ -98,8 +98,8 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "@dxtmisha/ai": ">=0.0.0",
-    "@dxtmisha/config": ">=0.0.0",
+    "@dxtmisha/ai": ">=0.1.0",
+    "@dxtmisha/config": ">=0.1.0",
     "@dxtmisha/functional-basic": ">=2.6.0",
     "@dxtmisha/media": ">=1.2.0",
     "sass": ">=1.108.2",

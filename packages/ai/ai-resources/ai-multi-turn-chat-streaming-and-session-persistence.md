@@ -1,6 +1,6 @@
 ---
-name: chat
-description: Stateful multi-turn conversations with AiChat in @dxtmisha/ai, covering streaming, concurrency policies, message editing/regeneration, AiChatCallbacks and JSON session persistence. Use when implementing chat UIs, multi-turn LLM history, or abortable/queued chat turns.
+name: ai-multi-turn-chat-streaming-and-session-persistence
+description: Stateful multi-turn conversations with AiChat, streaming, concurrency policies, message editing, AiChatCallbacks, and JSON session persistence. Use when building chat UIs, multi-turn LLM history, or abortable/queued chat turns. For stateless prompts use @dxtmisha/ai:ai-single-request-generation-and-structured-output.md.
 ---
 
 # Multi-Turn Chat Client (`AiChat`)
