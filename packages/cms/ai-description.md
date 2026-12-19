@@ -1,2 +1,1 @@
-This package contains CMS integration components and utilities for dynamically rendering CMS-provided components, handling authorization forms, configuring API paths, and tracking user session/status state. It is intended for frontend features that connect to CMS APIs and render CMS-driven UI. An AI assistant should study ai-types.md to integrate these CMS capabilities correctly, configure endpoints, and implement authentication and user-state flows.
-Key Capabilities: Dynamic CMS Rendering, Authorization Forms, User Session State, API Path Configuration, User Status Tracking, CMS API Integration
+

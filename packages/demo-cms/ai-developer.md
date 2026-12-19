@@ -1,4 +1,4 @@
-# AI Guide: @dxtmisha/cms-demo
+# AI Guide: @dxtmisha/demo-cms
 
 ## Overview
 This package is a demonstration project showcasing the CMS system (`@dxtmisha/cms` and `@dxtmisha/cms-api`).

@@ -1,9 +1,9 @@
-# @dxtmisha/cms-demo
+# @dxtmisha/demo-cms
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen)](https://nodejs.org/)
 
-`@dxtmisha/cms-demo` is a local development and demonstration application for testing `@dxtmisha/cms-api`. It runs on Vite, Vue 3, and [Nitro](https://nitro.unjs.io) with Server-Side Rendering (SSR), backed by a containerized PostgreSQL database and Drizzle ORM.
+`@dxtmisha/demo-cms` is a local development and demonstration application for testing `@dxtmisha/cms-api`. It runs on Vite, Vue 3, and [Nitro](https://nitro.unjs.io) with Server-Side Rendering (SSR), backed by a containerized PostgreSQL database and Drizzle ORM.
 
 ## What does it include?
 
@@ -16,22 +16,22 @@
 ## Prerequisites & Setup
 
 1. Ensure **Docker** (OrbStack or Docker Desktop) is running on your machine.
-2. Start the PostgreSQL container from `packages/cms-demo`:
+2. Start the PostgreSQL container from `packages/demo-cms`:
    ```bash
    docker compose up -d
    ```
 3. Push the database schema to PostgreSQL:
    ```bash
-   npm run db:push -w @dxtmisha/cms-demo
+   npm run db:push -w @dxtmisha/demo-cms
    ```
 4. Start the development server:
    ```bash
-   npm run dev -w @dxtmisha/cms-demo
+   npm run dev -w @dxtmisha/demo-cms
    ```
 
 ## Available Scripts
 
-You can run these scripts directly inside `packages/cms-demo` (`npm run <script>`) or from the monorepo root (`npm run <script> -w @dxtmisha/cms-demo`):
+You can run these scripts directly inside `packages/demo-cms` (`npm run <script>`) or from the monorepo root (`npm run <script> -w @dxtmisha/demo-cms`):
 
 ### Application & Build
 
@@ -54,7 +54,7 @@ You can run these scripts directly inside `packages/cms-demo` (`npm run <script>
 
 ## Docker Commands
 
-Run inside `packages/cms-demo`:
+Run inside `packages/demo-cms`:
 
 ```bash
 # Start PostgreSQL in the background

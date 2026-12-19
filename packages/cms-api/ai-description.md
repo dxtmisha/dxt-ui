@@ -1,6 +1,4 @@
-This package contains the server-side CMS core: database schema and ORM abstractions, authentication and session handling, user/role/permission management, media and file storage providers, and ready-made API handlers. Study it when integrating a CMS backend, implementing access control, configuring storage providers, or extending API endpoints.
 
-Key Capabilities: Authentication, Session Management, User Management, Role Management, Permission Checking, Access Control, Database Schema, Query Building, Soft Delete, Record Timestamps, Rate Limiting, Password Hashing, Media Storage, File Storage Providers, Local Storage, Cloud Storage, API Handlers, Request Validation, Search Filtering, Pagination, Data Seeding, Localization, Error Handling
 ## Mandatory Rules
 You MUST evaluate whether your task relates to any of the following topics (even if not working directly with this package). If related material is present, you are strictly obligated to read and study the corresponding file before proceeding:
 - 'node_modules/@dxtmisha/cms-api/ai-resources/cms-api-crud-handlers-and-error-handling.md': CMS API handlers via executeCmsApi, generic CRUD executors (executeCmsApiList, executeCmsApiGet, executeCmsApiCreate, executeCmsApiUpdate, executeCmsApiDelete) and registerCmsErrorCauses. Use when creating or extending framework-agnostic CMS API endpoints.

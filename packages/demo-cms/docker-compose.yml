@@ -27,8 +27,8 @@ services:
       - '5173:5173'
     volumes:
       - ../..:/app
-      - cms_demo_root_node_modules:/app/node_modules
-      - cms_demo_pkg_node_modules:/app/packages/cms-demo/node_modules
+      - demo_cms_root_node_modules:/app/node_modules
+      - demo_cms_pkg_node_modules:/app/packages/demo-cms/node_modules
     depends_on:
       postgres:
         condition: service_healthy
@@ -37,11 +37,11 @@ services:
       if [ ! -f /app/node_modules/.package-lock.json ]; then
         npm install;
       fi &&
-      npm --workspace=@dxtmisha/cms-demo run db:push &&
-      npm --workspace=@dxtmisha/cms-demo run dev -- --host 0.0.0.0 --port 5173
+      npm --workspace=@dxtmisha/demo-cms run db:push &&
+      npm --workspace=@dxtmisha/demo-cms run dev -- --host 0.0.0.0 --port 5173
       "
 
 volumes:
   pgdata:
-  cms_demo_root_node_modules:
-  cms_demo_pkg_node_modules:
+  demo_cms_root_node_modules:
+  demo_cms_pkg_node_modules:
