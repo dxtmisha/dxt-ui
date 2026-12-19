@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.1] - 2026-12-19
+
+### Changed
+- **Documentation**: Added full `README.md` with provider setup, quick start examples, and package principles.
+- **Dependencies**: Updated peer dependency `@dxtmisha/config` (`>=0.1.1`).
+
 ## [0.1.0] - 2026-12-19
 
 ### Added

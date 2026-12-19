@@ -1,7 +1,7 @@
 {
   "name": "@dxtmisha/config",
   "private": false,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Node.js utilities for local file system operations, gzip compression, path resolution, and layered design.config.json configuration management for DXT UI.",
   "keywords": [
