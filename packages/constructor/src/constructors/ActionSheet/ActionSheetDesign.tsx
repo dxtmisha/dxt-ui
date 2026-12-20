@@ -1,6 +1,7 @@
 import { h, mergeProps, type VNode } from 'vue'
 
 import { ActionSheet } from './ActionSheet'
+import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { ModalDesignAbstract } from '../Modal'
 
 import type { WindowControlItem } from '../Window'
@@ -94,9 +95,9 @@ export class ActionSheetDesign<
       mergeProps(
         this.getAttrs(),
         {
-          'class': this.classes?.value.main,
-          'style': this.styles?.value,
-          'data-touch': 'touch'
+          class: this.classes?.value.main,
+          style: this.styles?.value,
+          ...(this.props.touchClose ? { 'data-touch': 'touch' } : {})
         }
       )
     )
@@ -125,9 +126,9 @@ export class ActionSheetDesign<
         },
         [
           h('div', {
-            'key': 'tab',
-            'class': this.classes?.value.tab,
-            'aria-hidden': 'true'
+            key: 'tab',
+            class: this.classes?.value.tab,
+            ...AriaStaticInclude.hidden()
           }),
           ...children
         ]

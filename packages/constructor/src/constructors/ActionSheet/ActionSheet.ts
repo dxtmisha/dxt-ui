@@ -81,8 +81,7 @@ export class ActionSheet extends ModalAbstract {
     if (this.scope?.active) {
       this.scope.run(() => {
         onScopeDispose(() => {
-          this.touchEventInstance?.destroy()
-          this.touchEventInstance = undefined
+          this.destroyTouchEvent()
         })
       })
     }
@@ -96,7 +95,7 @@ export class ActionSheet extends ModalAbstract {
    */
   get touchBinds(): ConstrBind {
     if (!this.props.touchClose) {
-      this.touchEventInstance?.destroy()
+      this.destroyTouchEvent()
       return {}
     }
 
@@ -121,5 +120,15 @@ export class ActionSheet extends ModalAbstract {
     }
 
     return this.touchEventInstance.onTouch
+  }
+
+  /**
+   * Destroys the touch event manager instance and clears its reference.
+   *
+   * Уничтожает экземпляр менеджера событий касания и очищает ссылку на него.
+   */
+  protected destroyTouchEvent(): void {
+    this.touchEventInstance?.destroy()
+    this.touchEventInstance = undefined
   }
 }

@@ -6,6 +6,10 @@
 
   top: var(--sys-touch-move-y, 0);
 
+  &__body {
+    overflow-wrap: anywhere;
+  }
+
   &__footer {
     justify-content: center;
   }

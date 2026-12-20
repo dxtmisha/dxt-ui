@@ -128,7 +128,7 @@ const actionsSecondary = [
 ]
 
 const barsList = [
-  { icon: 'help', value: 'help' }
+  { icon: 'help', value: 'help', ariaLabel: 'Help' }
 ]
 
 const numericZeroActions = [
