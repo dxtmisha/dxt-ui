@@ -13,7 +13,7 @@ import type { IconPropsBasic, IconValue } from '../Icon'
 import type { ListItemLazyPropsInclude, ListItemPropsBasic } from '../ListItem'
 import type { InputPropsBasic } from '../Input'
 
-export type ListPropsToken = {
+type ListPropsToken = {
   // :type [!] System label / Системная метка
   axis?: 'x' | 'y'
   divider?: boolean

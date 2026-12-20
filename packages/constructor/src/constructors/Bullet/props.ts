@@ -2,7 +2,7 @@ import type { BulletItemPropsBasic, BulletItemPropsInclude } from '../BulletItem
 import type { SkeletonPropsInclude } from '../Skeleton'
 
 /** Token properties generated from properties.json / Токен-свойства, сгенерированные из properties.json */
-export type BulletPropsToken = {
+type BulletPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

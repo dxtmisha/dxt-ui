@@ -1,7 +1,7 @@
 import type { WindowPropsBasic, WindowPropsInclude } from '../Window'
 
 /** Token properties for ListMenu / Токен-свойства для ListMenu */
-export type ListMenuPropsToken = {
+type ListMenuPropsToken = {
   // :type [!] System label / Системная метка
   open?: boolean
   axis?: 'x' | 'y'

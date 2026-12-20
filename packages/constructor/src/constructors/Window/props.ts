@@ -8,7 +8,7 @@ import type { IconPropsBasic, IconValue } from '../Icon'
 import type { AriaHaspopupPropsInclude, AriaRoleByPropsInclude } from '../../types/ariaTypes'
 import type { ModelPropsOpen } from '../../types/modelTypes'
 
-export type WindowPropsToken = {
+type WindowPropsToken = {
   // :type [!] System label / Системная метка
   width?: string | 'auto' | 'max' | 'custom'
   height?: string | 'auto' | 'max' | 'custom'

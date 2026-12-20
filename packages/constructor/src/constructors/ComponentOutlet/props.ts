@@ -1,7 +1,7 @@
 import type { ConstrItem } from '@dxtmisha/functional'
 
 /** ComponentOutlet design token properties / Свойства дизайн-токенов ComponentOutlet */
-export type ComponentOutletPropsToken = {
+type ComponentOutletPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

@@ -1,6 +1,6 @@
 {
-  "primary": "{ref.shade.600}",
-  "primaryVariant": "{ref.shade.800}",
+  "primary": "{ref.shade.800}",
+  "primaryVariant": "{ref.shade.900}",
   "surface": "{ref.shade.50}",
   "onPrimary": "{ref.shade.50}",
   "onSurface": "{ref.shade.950}",

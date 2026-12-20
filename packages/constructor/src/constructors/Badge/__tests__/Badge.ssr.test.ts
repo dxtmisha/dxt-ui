@@ -20,7 +20,7 @@ describe('Badge (SSR)', () => {
     ServerStorage.init(() => storage)
 
     const scope = effectScope()
-    const element = ref<HTMLDivElement>()
+    const element = ref<HTMLSpanElement>()
     const props = reactive<BadgeProps>({
       label: 5,
       ariaLabel: '5 items'
@@ -31,7 +31,7 @@ describe('Badge (SSR)', () => {
 
       expect(badge.autoHide).toBe(false)
       expect(badge.aria).toEqual({ 'aria-hidden': 'true' })
-      expect(badge.binds).toEqual({ 'aria-label': '5 items' })
+      expect(badge.binds).toEqual({ 'role': 'img', 'aria-label': '5 items' })
       expect(badge.classes).toEqual({ 'd1-badge--hideAuto': false })
     })
 
@@ -52,7 +52,8 @@ describe('Badge (SSR)', () => {
       { label: 0, labelMax: 99 },
       { label: 120, labelMax: 99, ariaLabel: '99 plus notifications' },
       { icon: 'mail' },
-      { dot: true }
+      { dot: true },
+      { label: 5, isSkeleton: true }
     ]
 
     for (const props of variants) {
@@ -85,19 +86,26 @@ describe('Badge (SSR)', () => {
         expect(html).not.toContain('d1-badge__label')
         expect(html).not.toContain('ssr-icon')
         expect(html).not.toContain('d1-badge--hideAuto')
+        expect(html).not.toContain('aria-hidden="true"')
       } else if (props.label === undefined && !props.icon) {
         expect(html).toContain('d1-badge--hideAuto')
+        expect(html).toContain('aria-hidden="true"')
       } else {
         expect(html).not.toContain('d1-badge--hideAuto')
       }
 
       if (props.ariaLabel) {
+        expect(html).toContain('role="img"')
         expect(html).toContain(`aria-label="${props.ariaLabel}"`)
         expect(html).toContain('aria-hidden="true"')
       }
 
       if (props.icon && !props.dot) {
         expect(html).toContain(`data-icon="${props.icon}"`)
+      }
+
+      if (props.isSkeleton) {
+        expect(html).toContain('d1-skeleton__background')
       }
     }
   })

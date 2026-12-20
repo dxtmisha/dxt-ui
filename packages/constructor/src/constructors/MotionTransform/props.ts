@@ -6,7 +6,7 @@ import type { ModelPropsOpen } from '../../types/modelTypes'
  *
  * Тип, описывающий свойства токенов для MotionTransform.
  */
-export type MotionTransformPropsToken = {
+type MotionTransformPropsToken = {
   // :type [!] System label / Системная метка
   section?: boolean
   animationHeadPosition?: 'top' | 'toBottom'

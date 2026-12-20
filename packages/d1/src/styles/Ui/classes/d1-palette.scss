@@ -1,6 +1,22 @@
 @use "@dxtmisha/styles" as ui;
 
 .d1-palette {
+  &--white {
+    --d1-sys-palette-onPrimary: var(--d1-ref-palette-slate-950);
+    --d1-palette-basic50: var(--d1-ref-palette-white-50);
+    --d1-palette-basic100: var(--d1-ref-palette-white-100);
+    --d1-palette-basic200: var(--d1-ref-palette-white-200);
+    --d1-palette-basic300: var(--d1-ref-palette-white-300);
+    --d1-palette-basic400: var(--d1-ref-palette-white-400);
+    --d1-palette-basic500: var(--d1-ref-palette-white-500);
+    --d1-palette-basic600: var(--d1-ref-palette-white-600);
+    --d1-palette-basic700: var(--d1-ref-palette-white-700);
+    --d1-palette-basic800: var(--d1-ref-palette-white-800);
+    --d1-palette-basic900: var(--d1-ref-palette-white-900);
+    --d1-palette-basic950: var(--d1-ref-palette-white-950);
+    --sys-palette: var(--d1-ref-palette-white-500);
+  }
+  
   &--red {
     --d1-palette-basic50: var(--d1-ref-palette-red-50);
     --d1-palette-basic100: var(--d1-ref-palette-red-100);
@@ -344,20 +360,5 @@
     --d1-palette-basic900: var(--d1-ref-palette-black-900);
     --d1-palette-basic950: var(--d1-ref-palette-black-950);
     --sys-palette: var(--d1-ref-palette-black-500);
-  }
-  
-  &--white {
-    --d1-palette-basic50: var(--d1-ref-palette-white-50);
-    --d1-palette-basic100: var(--d1-ref-palette-white-100);
-    --d1-palette-basic200: var(--d1-ref-palette-white-200);
-    --d1-palette-basic300: var(--d1-ref-palette-white-300);
-    --d1-palette-basic400: var(--d1-ref-palette-white-400);
-    --d1-palette-basic500: var(--d1-ref-palette-white-500);
-    --d1-palette-basic600: var(--d1-ref-palette-white-600);
-    --d1-palette-basic700: var(--d1-ref-palette-white-700);
-    --d1-palette-basic800: var(--d1-ref-palette-white-800);
-    --d1-palette-basic900: var(--d1-ref-palette-white-900);
-    --d1-palette-basic950: var(--d1-ref-palette-white-950);
-    --sys-palette: var(--d1-ref-palette-white-500);
   }
 }

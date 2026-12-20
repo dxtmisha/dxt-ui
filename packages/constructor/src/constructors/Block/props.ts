@@ -6,7 +6,7 @@ import type { DescriptionProps } from '../../types/descriptionTypes'
 import type { HeaderPropsBasic, HeaderPropsInclude } from '../Header'
 
 /** Token properties generated from properties.json / Токен-свойства, сгенерированные из properties.json */
-export type BlockPropsToken = {
+type BlockPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

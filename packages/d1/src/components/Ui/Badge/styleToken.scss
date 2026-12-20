@@ -42,8 +42,6 @@
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
       
-      backdrop-filter: var(--d1-sys-blur-md);
-      
       &.d1-badge--selected {
         @include ui.paletteBackground(#{var(--d1-sys-palette-primaryVariant)});
       }
@@ -56,8 +54,6 @@
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
       
-      backdrop-filter: var(--d1-sys-blur-sm);
-      
       &.d1-badge--selected {
         @include ui.color(#{var(--d1-sys-palette-primaryVariant)});
         
@@ -68,6 +64,9 @@
     &--outline {
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)}); @include ui.color('init');
       @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
       
       &::after {
         content: ' ';
@@ -112,6 +111,10 @@
         @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
         letter-spacing: var(--d1-sys-letterSpacing-md);
       }
+    }
+    
+    &--blur {
+      backdrop-filter: var(--d1-sys-blur-md);
     }
   }
   // :style [!] System label / Системная метка

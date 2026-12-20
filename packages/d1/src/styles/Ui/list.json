@@ -3224,27 +3224,27 @@
               "primary": {
                 "name": "--d1-sys-palette-primary",
                 "type": "var",
-                "value": "{ref.palette.blue.600}"
+                "value": "{ref.palette.blue.800}"
               },
               "primaryVariant": {
                 "name": "--d1-sys-palette-primaryVariant",
                 "type": "var",
-                "value": "{ref.palette.blue.800}"
+                "value": "{ref.palette.blue.900}"
               },
               "warning": {
                 "name": "--d1-sys-palette-warning",
                 "type": "var",
-                "value": "{ref.palette.yellow.600}"
+                "value": "{ref.palette.yellow.800}"
               },
               "success": {
                 "name": "--d1-sys-palette-success",
                 "type": "var",
-                "value": "{ref.palette.green.600}"
+                "value": "{ref.palette.green.800}"
               },
               "error": {
                 "name": "--d1-sys-palette-error",
                 "type": "var",
-                "value": "{ref.palette.red.600}"
+                "value": "{ref.palette.red.800}"
               },
               "surface": {
                 "name": "--d1-sys-palette-surface",
@@ -3387,12 +3387,12 @@
               "primary": {
                 "name": "--d1-sys-shade-primary",
                 "type": "var",
-                "value": "{ref.shade.600}"
+                "value": "{ref.shade.800}"
               },
               "primaryVariant": {
                 "name": "--d1-sys-shade-primaryVariant",
                 "type": "var",
-                "value": "{ref.shade.800}"
+                "value": "{ref.shade.900}"
               },
               "surface": {
                 "name": "--d1-sys-shade-surface",
@@ -3970,6 +3970,77 @@
             "name": "& .d1-palette",
             "type": "class",
             "value": {
+              "black": {
+                "name": "&--black",
+                "type": "state",
+                "value": {
+                  "d1SysPaletteOnPrimary": {
+                    "name": "--d1-sys-palette-onPrimary",
+                    "type": "var",
+                    "value": "{ref.palette.slate.50}"
+                  },
+                  "dark-50": {
+                    "name": "--d1-palette-dark50",
+                    "type": "var",
+                    "value": "{d1.ref.palette.black.50}"
+                  },
+                  "dark-100": {
+                    "name": "--d1-palette-dark100",
+                    "type": "var",
+                    "value": "{d1.ref.palette.black.100}"
+                  },
+                  "dark-200": {
+                    "name": "--d1-palette-dark200",
+                    "type": "var",
+                    "value": "{d1.ref.palette.black.200}"
+                  },
+                  "dark-300": {
+                    "name": "--d1-palette-dark300",
+                    "type": "var",
+                    "value": "{d1.ref.palette.black.300}"
+                  },
+                  "dark-400": {
+                    "name": "--d1-palette-dark400",
+                    "type": "var",
+                    "value": "{d1.ref.palette.black.400}"
+                  },
+                  "dark-500": {
+                    "name": "--d1-palette-dark500",
+                    "type": "var",
+                    "value": "{d1.ref.palette.black.500}"
+                  },
+                  "dark-600": {
+                    "name": "--d1-palette-dark600",
+                    "type": "var",
+                    "value": "{d1.ref.palette.black.600}"
+                  },
+                  "dark-700": {
+                    "name": "--d1-palette-dark700",
+                    "type": "var",
+                    "value": "{d1.ref.palette.black.700}"
+                  },
+                  "dark-800": {
+                    "name": "--d1-palette-dark800",
+                    "type": "var",
+                    "value": "{d1.ref.palette.black.800}"
+                  },
+                  "dark-900": {
+                    "name": "--d1-palette-dark900",
+                    "type": "var",
+                    "value": "{d1.ref.palette.black.900}"
+                  },
+                  "dark-950": {
+                    "name": "--d1-palette-dark950",
+                    "type": "var",
+                    "value": "{d1.ref.palette.black.950}"
+                  },
+                  "sys-palette": {
+                    "name": "--sys-palette",
+                    "type": "var",
+                    "value": "{d1.ref.palette.black.200}"
+                  }
+                }
+              },
               "red": {
                 "name": "&--red",
                 "type": "state",
@@ -5422,72 +5493,6 @@
                   }
                 }
               },
-              "black": {
-                "name": "&--black",
-                "type": "state",
-                "value": {
-                  "dark-50": {
-                    "name": "--d1-palette-dark50",
-                    "type": "var",
-                    "value": "{d1.ref.palette.black.50}"
-                  },
-                  "dark-100": {
-                    "name": "--d1-palette-dark100",
-                    "type": "var",
-                    "value": "{d1.ref.palette.black.100}"
-                  },
-                  "dark-200": {
-                    "name": "--d1-palette-dark200",
-                    "type": "var",
-                    "value": "{d1.ref.palette.black.200}"
-                  },
-                  "dark-300": {
-                    "name": "--d1-palette-dark300",
-                    "type": "var",
-                    "value": "{d1.ref.palette.black.300}"
-                  },
-                  "dark-400": {
-                    "name": "--d1-palette-dark400",
-                    "type": "var",
-                    "value": "{d1.ref.palette.black.400}"
-                  },
-                  "dark-500": {
-                    "name": "--d1-palette-dark500",
-                    "type": "var",
-                    "value": "{d1.ref.palette.black.500}"
-                  },
-                  "dark-600": {
-                    "name": "--d1-palette-dark600",
-                    "type": "var",
-                    "value": "{d1.ref.palette.black.600}"
-                  },
-                  "dark-700": {
-                    "name": "--d1-palette-dark700",
-                    "type": "var",
-                    "value": "{d1.ref.palette.black.700}"
-                  },
-                  "dark-800": {
-                    "name": "--d1-palette-dark800",
-                    "type": "var",
-                    "value": "{d1.ref.palette.black.800}"
-                  },
-                  "dark-900": {
-                    "name": "--d1-palette-dark900",
-                    "type": "var",
-                    "value": "{d1.ref.palette.black.900}"
-                  },
-                  "dark-950": {
-                    "name": "--d1-palette-dark950",
-                    "type": "var",
-                    "value": "{d1.ref.palette.black.950}"
-                  },
-                  "sys-palette": {
-                    "name": "--sys-palette",
-                    "type": "var",
-                    "value": "{d1.ref.palette.black.200}"
-                  }
-                }
-              },
               "white": {
                 "name": "&--white",
                 "type": "state",
@@ -5889,6 +5894,77 @@
         "name": "d1-palette",
         "type": "component",
         "value": {
+          "white": {
+            "name": "&--white",
+            "type": "state",
+            "value": {
+              "d1SysPaletteOnPrimary": {
+                "name": "--d1-sys-palette-onPrimary",
+                "type": "var",
+                "value": "{ref.palette.slate.950}"
+              },
+              "basic-50": {
+                "name": "--d1-palette-basic50",
+                "type": "var",
+                "value": "{d1.ref.palette.white.50}"
+              },
+              "basic-100": {
+                "name": "--d1-palette-basic100",
+                "type": "var",
+                "value": "{d1.ref.palette.white.100}"
+              },
+              "basic-200": {
+                "name": "--d1-palette-basic200",
+                "type": "var",
+                "value": "{d1.ref.palette.white.200}"
+              },
+              "basic-300": {
+                "name": "--d1-palette-basic300",
+                "type": "var",
+                "value": "{d1.ref.palette.white.300}"
+              },
+              "basic-400": {
+                "name": "--d1-palette-basic400",
+                "type": "var",
+                "value": "{d1.ref.palette.white.400}"
+              },
+              "basic-500": {
+                "name": "--d1-palette-basic500",
+                "type": "var",
+                "value": "{d1.ref.palette.white.500}"
+              },
+              "basic-600": {
+                "name": "--d1-palette-basic600",
+                "type": "var",
+                "value": "{d1.ref.palette.white.600}"
+              },
+              "basic-700": {
+                "name": "--d1-palette-basic700",
+                "type": "var",
+                "value": "{d1.ref.palette.white.700}"
+              },
+              "basic-800": {
+                "name": "--d1-palette-basic800",
+                "type": "var",
+                "value": "{d1.ref.palette.white.800}"
+              },
+              "basic-900": {
+                "name": "--d1-palette-basic900",
+                "type": "var",
+                "value": "{d1.ref.palette.white.900}"
+              },
+              "basic-950": {
+                "name": "--d1-palette-basic950",
+                "type": "var",
+                "value": "{d1.ref.palette.white.950}"
+              },
+              "sys-palette": {
+                "name": "--sys-palette",
+                "type": "var",
+                "value": "{d1.ref.palette.white.500}"
+              }
+            }
+          },
           "red": {
             "name": "&--red",
             "type": "state",
@@ -7404,72 +7480,6 @@
                 "name": "--sys-palette",
                 "type": "var",
                 "value": "{d1.ref.palette.black.500}"
-              }
-            }
-          },
-          "white": {
-            "name": "&--white",
-            "type": "state",
-            "value": {
-              "basic-50": {
-                "name": "--d1-palette-basic50",
-                "type": "var",
-                "value": "{d1.ref.palette.white.50}"
-              },
-              "basic-100": {
-                "name": "--d1-palette-basic100",
-                "type": "var",
-                "value": "{d1.ref.palette.white.100}"
-              },
-              "basic-200": {
-                "name": "--d1-palette-basic200",
-                "type": "var",
-                "value": "{d1.ref.palette.white.200}"
-              },
-              "basic-300": {
-                "name": "--d1-palette-basic300",
-                "type": "var",
-                "value": "{d1.ref.palette.white.300}"
-              },
-              "basic-400": {
-                "name": "--d1-palette-basic400",
-                "type": "var",
-                "value": "{d1.ref.palette.white.400}"
-              },
-              "basic-500": {
-                "name": "--d1-palette-basic500",
-                "type": "var",
-                "value": "{d1.ref.palette.white.500}"
-              },
-              "basic-600": {
-                "name": "--d1-palette-basic600",
-                "type": "var",
-                "value": "{d1.ref.palette.white.600}"
-              },
-              "basic-700": {
-                "name": "--d1-palette-basic700",
-                "type": "var",
-                "value": "{d1.ref.palette.white.700}"
-              },
-              "basic-800": {
-                "name": "--d1-palette-basic800",
-                "type": "var",
-                "value": "{d1.ref.palette.white.800}"
-              },
-              "basic-900": {
-                "name": "--d1-palette-basic900",
-                "type": "var",
-                "value": "{d1.ref.palette.white.900}"
-              },
-              "basic-950": {
-                "name": "--d1-palette-basic950",
-                "type": "var",
-                "value": "{d1.ref.palette.white.950}"
-              },
-              "sys-palette": {
-                "name": "--sys-palette",
-                "type": "var",
-                "value": "{d1.ref.palette.white.500}"
               }
             }
           }

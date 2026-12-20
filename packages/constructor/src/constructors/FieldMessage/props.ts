@@ -6,7 +6,7 @@ import type { SkeletonPropsInclude } from '../Skeleton'
  *
  * Тип, описывающий свойства токенов для FieldMessage.
  */
-export type FieldMessagePropsToken = {
+type FieldMessagePropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

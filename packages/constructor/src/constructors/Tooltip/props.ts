@@ -8,7 +8,7 @@ import type { ArrowProps, ArrowPropsInclude } from '../Arrow'
  *
  * Токен-свойства компонента.
  */
-export type TooltipPropsToken = {
+type TooltipPropsToken = {
   // :type [!] System label / Системная метка
   interactive?: boolean
   embedded?: boolean

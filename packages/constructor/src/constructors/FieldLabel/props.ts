@@ -3,7 +3,7 @@ import type { ProgressPropsBasic, ProgressPropsInclude } from '../Progress'
 import type { FieldCounterPropsBasic, FieldCounterPropsInclude } from '../FieldCounter'
 import type { SkeletonPropsInclude } from '../Skeleton'
 
-export type FieldLabelPropsToken = {
+type FieldLabelPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

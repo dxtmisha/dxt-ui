@@ -5,7 +5,7 @@ import type { ChipPropsBasic, ChipPropsInclude } from '../Chip'
 
 import type { EnabledProps } from '../../types/enabledTypes'
 
-export type SelectValuePropsToken = {
+type SelectValuePropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

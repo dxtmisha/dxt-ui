@@ -10,7 +10,7 @@ import type { RoleType } from '../../types/roleTypes'
  *
  * Токен-свойства компонента.
  */
-export type IconPropsToken = {
+type IconPropsToken = {
   // :type [!] System label / Системная метка
   turn?: boolean
   disabled?: boolean

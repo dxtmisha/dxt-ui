@@ -18,7 +18,7 @@ import type { EventClickProps } from '../../types/eventClickTypes'
 
 import type { ListItemLazyPropsInclude } from './basicTypes'
 
-export type ListItemPropsToken = {
+type ListItemPropsToken = {
   // :type [!] System label / Системная метка
   focus?: boolean
   open?: boolean

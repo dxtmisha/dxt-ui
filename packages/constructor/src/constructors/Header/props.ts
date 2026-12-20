@@ -4,7 +4,7 @@ import type { LabelProps } from '../../types/labelTypes'
 import type { IconPropsBasic, IconPropsInclude } from '../Icon'
 
 /** Token properties generated from properties.json / Токен-свойства, сгенерированные из properties.json */
-export type HeaderPropsToken = {
+type HeaderPropsToken = {
   // :type [!] System label / Системная метка
   tag?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
   // :type [!] System label / Системная метка

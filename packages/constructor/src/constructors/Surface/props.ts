@@ -2,7 +2,7 @@ import type { CellPropsBasic, CellPropsInclude } from '../Cell'
 import type { IconPropsBasic } from '../Icon'
 
 /** Surface design token properties / Свойства дизайн-токенов Surface */
-export type SurfacePropsToken = {
+type SurfacePropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

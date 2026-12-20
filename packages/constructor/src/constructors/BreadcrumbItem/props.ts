@@ -6,7 +6,7 @@ import type { EventClickProps } from '../../types/eventClickTypes'
 import type { LabelProps } from '../../types/labelTypes'
 
 /** Token properties generated from properties.json / Токен-свойства, сгенерированные из properties.json */
-export type BreadcrumbItemPropsToken = {
+type BreadcrumbItemPropsToken = {
   // :type [!] System label / Системная метка
   disabled?: boolean
   readonly?: boolean

@@ -10,7 +10,7 @@ import type { AnchorScrollProps } from './basicTypes'
  *
  * Токен-свойства компонента.
  */
-export type AnchorPropsToken = {
+type AnchorPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

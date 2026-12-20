@@ -22,7 +22,7 @@ export type BadgeEmits = {}
  *
  * Тип, описывающий доступные свойства.
  */
-export interface BadgeExpose extends ConstrExpose<HTMLDivElement, object> {
+export interface BadgeExpose extends ConstrExpose<HTMLSpanElement, object> {
 }
 
 /**

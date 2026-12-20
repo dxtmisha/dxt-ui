@@ -12,7 +12,7 @@ import type {
 } from '../../types/fieldTypes'
 import type { TextSearchPropsInclude } from '../../types/textTypes'
 
-export type InputSearchPropsToken = {
+type InputSearchPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

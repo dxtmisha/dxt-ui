@@ -119,6 +119,12 @@
     },
     "_category": "class"
   },
+  "palette": {
+    "value": {
+      "file|palette": "tokens/palette.json"
+    },
+    "_category": "class"
+  },
   "dark": {
     "value": {
       "file|dark": "tokens/dark.json"

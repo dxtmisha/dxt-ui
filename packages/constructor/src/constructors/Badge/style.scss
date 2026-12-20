@@ -5,7 +5,7 @@
   @include button.mixinButton;
 
   & {
-    @include ui.initByCustom('_shift', ui.v('??shift', var(--sys-height, 0)) / 2);
+    @include ui.initByCustom('_shift', calc(#{ui.v('??shift', var(--sys-height, 0))} / 2));
     @include ui.initByCustom('_shiftOverlap', 0px);
 
     position: absolute;
@@ -22,9 +22,14 @@
 
     @include ui.scale(1);
 
+    @include ui.mediaPrefersReducedMotion {
+      transition: none;
+    }
+
     &--hide,
     &--hideAuto {
       opacity: 0;
+      pointer-events: none;
 
       mask-image: radial-gradient(circle at center, transparent 10%, white 20%);
       mask-size: 1000%;

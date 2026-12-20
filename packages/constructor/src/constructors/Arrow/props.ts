@@ -1,5 +1,5 @@
 /** Arrow position and direction tokens / Токены позиционирования и направления стрелки */
-export type ArrowPropsToken = {
+type ArrowPropsToken = {
   // :type [!] System label / Системная метка
   position?: 'auto' | 'top' | 'bottom' | 'left' | 'right'
   // :type [!] System label / Системная метка

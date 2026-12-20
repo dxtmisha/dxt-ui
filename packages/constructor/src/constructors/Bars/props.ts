@@ -13,7 +13,7 @@ import type { TextClosePropsInclude } from '../../types/textTypes'
  *
  * Токен-свойства для Bars.
  */
-export type BarsPropsToken = {
+type BarsPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

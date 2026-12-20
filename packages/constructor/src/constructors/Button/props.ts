@@ -14,7 +14,7 @@ import type { AriaLabelPropsInclude } from '../../types/ariaTypes'
  *
  * Тип, описывающий свойства токенов для Button.
  */
-export type ButtonPropsToken = {
+type ButtonPropsToken = {
   // :type [!] System label / Системная метка
   focus?: boolean
   disabled?: boolean

@@ -11,7 +11,7 @@ const propsNames: StorybookProps = [
 
 const slotsNames: StorybookSlots = [
   // :slotsList [!] System label / Системная метка
-  { name: 'default', description: `Slot for default bleed content / Слот для основного содержимого Bleed`, properties: [{ name: 'props', type: '((props?: Record<string, unknown> | undefined) => VNode<RendererNode, RendererElement, { [key: string]: any; }>[]) | undefined' }] }
+  { name: 'default', description: `Slot for default bleed content / Слот для основного содержимого Bleed`, properties: [{ name: 'props', type: '((props?: Record<string, unknown> | undefined) => any) | undefined' }] }
   // :slotsList [!] System label / Системная метка
 ]
 

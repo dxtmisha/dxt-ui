@@ -6,7 +6,7 @@ import type { ImagePropsBasic, ImagePropsInclude } from '../Image'
 import type { ModelPropsOpen } from '../../types/modelTypes'
 
 /** Token properties for Modal component / Токен-свойства компонента Modal */
-export type ModalPropsToken = {
+type ModalPropsToken = {
   // :type [!] System label / Системная метка
   imagePosition?: 'top' | 'left'
   // :type [!] System label / Системная метка

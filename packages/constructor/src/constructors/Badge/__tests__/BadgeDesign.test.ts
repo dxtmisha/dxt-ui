@@ -31,7 +31,7 @@ describe('BadgeDesign', () => {
     document.body.appendChild(host)
     cleanups.push(() => host.remove())
 
-    let elementHtmlRef!: Ref<HTMLDivElement | undefined>
+    let elementHtmlRef!: Ref<HTMLSpanElement | undefined>
     const externalClick = vi.fn()
 
     const TestComponent = defineComponent({
@@ -56,7 +56,7 @@ describe('BadgeDesign', () => {
           } as unknown as ConstructorParameters<typeof BadgeDesign>[2]
         )
 
-        const expose = design.expose() as BadgeExpose & { elementHtml: Ref<HTMLDivElement | undefined> }
+        const expose = design.expose() as BadgeExpose & { elementHtml: Ref<HTMLSpanElement | undefined> }
         elementHtmlRef = expose.elementHtml
 
         return design.render()
@@ -83,6 +83,7 @@ describe('BadgeDesign', () => {
     expect(rootElement.classList.contains('custom-badge')).toBe(true)
     expect(rootElement.style.marginLeft).toBe('4px')
     expect(rootElement.dataset.testid).toBe('badge-root')
+    expect(rootElement.getAttribute('role')).toBe('img')
     expect(rootElement.getAttribute('aria-label')).toBe('New item')
     expect(rootElement.querySelector('.d1-badge__label')?.textContent).toBe('New')
     expect(rootElement.querySelector('.d1-badge__label')?.getAttribute('aria-hidden')).toBe('true')
@@ -144,6 +145,41 @@ describe('BadgeDesign', () => {
     await nextTick()
     expect(rootElement.querySelector('.d1-badge__label')?.textContent).toBe('99')
     expect(rootElement.querySelector('.mock-icon')?.getAttribute('data-icon')).toBe('star')
+  })
+
+  it('should allow explicit caller role to override default role="img"', async () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    cleanups.push(() => host.remove())
+
+    const TestComponent = defineComponent({
+      inheritAttrs: false,
+      setup() {
+        const design = new BadgeDesign<BadgeComponents, BadgeExpose, BadgeClasses, BadgeProps>(
+          'd1.badge',
+          reactive<BadgeProps>({ label: '4', ariaLabel: '4 unread' }),
+          {
+            classes: computed(() => ({
+              main: { 'd1-badge': true }
+            }))
+          } as unknown as ConstructorParameters<typeof BadgeDesign>[2]
+        )
+        return design.render()
+      }
+    })
+
+    const app = createApp({
+      render: () => h(TestComponent, { 'role': 'status', 'aria-live': 'polite' })
+    })
+    app.mount(host)
+    cleanups.push(() => app.unmount())
+
+    await nextTick()
+
+    const rootElement = host.firstElementChild as HTMLSpanElement
+    expect(rootElement.getAttribute('role')).toBe('status')
+    expect(rootElement.getAttribute('aria-live')).toBe('polite')
+    expect(rootElement.getAttribute('aria-label')).toBe('4 unread')
   })
 
   it('should render safely when icon component is omitted', async () => {

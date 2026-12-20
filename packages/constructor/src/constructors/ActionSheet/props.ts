@@ -5,7 +5,7 @@ import type { ActionsPropsBasic, ActionsPropsInclude } from '../Actions'
 import type { ModelPropsOpen } from '../../types/modelTypes'
 
 /** Token properties for ActionSheet component / Токен-свойства компонента ActionSheet */
-export type ActionSheetPropsToken = {
+type ActionSheetPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

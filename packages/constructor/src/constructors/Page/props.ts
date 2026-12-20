@@ -3,7 +3,7 @@ import type { HeaderPropsBasic } from '../Header'
 import type { IconPropsBasic } from '../Icon'
 
 /** Token properties generated from properties.json / Токен-свойства, сгенерированные из properties.json */
-export type PagePropsToken = {
+type PagePropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

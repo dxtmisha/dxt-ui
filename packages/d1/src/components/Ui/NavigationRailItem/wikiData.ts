@@ -26,7 +26,7 @@ const propsNames: StorybookProps = [
   { name: 'listId', type: 'number' },
   { name: 'loading', type: 'boolean | ConstrBind<ProgressProps>' },
   { name: 'open', type: 'boolean' },
-  { name: 'palette', type: 'string', option: ['red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black', 'white'] },
+  { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'parent', type: 'string' },
   { name: 'readonly', type: 'boolean' },
   { name: 'role', type: 'string' },

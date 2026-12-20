@@ -11,7 +11,7 @@ import type { ButtonPropsBasic } from '../Button'
  * Token properties for Actions component /
  * Токен-свойства компонента Actions
  */
-export type ActionsPropsToken = {
+type ActionsPropsToken = {
   // :type [!] System label / Системная метка
   align?: 'none' | 'center' | 'left' | 'right' | 'block' | 'auto'
   flexible?: boolean

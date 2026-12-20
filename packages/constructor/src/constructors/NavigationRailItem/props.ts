@@ -12,7 +12,7 @@ import type { EventClickProps } from '../../types/eventClickTypes'
  * Type describing token properties for NavigationRailItem /
  * Тип, описывающий свойства токенов для NavigationRailItem
  */
-export type NavigationRailItemPropsToken = {
+type NavigationRailItemPropsToken = {
   // :type [!] System label / Системная метка
   focus?: boolean
   open?: boolean

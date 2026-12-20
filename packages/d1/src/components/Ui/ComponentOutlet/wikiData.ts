@@ -12,7 +12,7 @@ const propsNames: StorybookProps = [
 
 const slotsNames: StorybookSlots = [
   // :slotsList [!] System label / Системная метка
-  { name: 'default', description: `Default slot forwarded to the resolved component / Слот по умолчанию, передаваемый в разрешённый компонент`, properties: [{ name: 'props', type: '((props: ConstrItem) => VNode<RendererNode, RendererElement, { [key: string]: any; }>[]) | undefined' }] }
+  { name: 'default', description: `Default slot forwarded to the resolved component / Слот по умолчанию, передаваемый в разрешённый компонент`, properties: [{ name: 'props', type: '(ConstrItem) | undefined' }] }
   // :slotsList [!] System label / Системная метка
 ]
 

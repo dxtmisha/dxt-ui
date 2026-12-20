@@ -1,0 +1,5 @@
+{
+  "~white": {
+    "=d1-sys-palette-onPrimary": "{ref.palette.slate.950}"
+  }
+}

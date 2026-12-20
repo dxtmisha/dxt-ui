@@ -15,7 +15,7 @@ import type { AriaRolePropsInclude } from '../../types/ariaTypes'
  *
  * Токен-свойства для Cell.
  */
-export type CellPropsToken = {
+type CellPropsToken = {
   // :type [!] System label / Системная метка
   focus?: boolean
   selected?: boolean

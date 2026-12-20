@@ -10,7 +10,7 @@
   "transition-function": "{d.sys.transitionFunction.standard}",
   "#label": {},
   "#icon": {},
-  "selected": {},
+  "~selected": {},
   "~hide": {
     "transition-duration": "{d.sys.transitionDuration.lg.close}"
   },

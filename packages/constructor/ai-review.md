@@ -465,3 +465,6 @@ src/constructors/List/ListDesign.tsx
 src/constructors/Accordion/AccordionHead.ts
 src/constructors/Accordion/Accordion.ts
 src/constructors/Accordion/AccordionDesign.tsx
+src/classes/LabelNumberInclude.ts
+src/constructors/Badge/Badge.ts
+src/constructors/Badge/BadgeDesign.tsx

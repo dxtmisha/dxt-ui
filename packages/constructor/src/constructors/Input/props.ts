@@ -20,7 +20,7 @@ import type {
  *
  * Тип, описывающий свойства токенов для Input.
  */
-export type InputPropsToken = {
+type InputPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

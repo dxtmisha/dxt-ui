@@ -5,7 +5,7 @@ import type { ChipGroupData } from './basicTypes'
 import type { ModelPropsSelected } from '../../types/modelTypes'
 
 /** Token-generated properties / Свойства, сгенерированные из токенов */
-export type ChipGroupPropsToken = {
+type ChipGroupPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

@@ -4,7 +4,7 @@ import type {
 } from '../../types/textTypes'
 
 /** Generated counter token properties / Сгенерированные свойства токенов счётчика */
-export type FieldCounterPropsToken = {
+type FieldCounterPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

@@ -12,6 +12,8 @@ const isHidden = ref<boolean>(false)
 const isSelected = ref<boolean>(false)
 const isIconTurned = ref<boolean>(false)
 const isIconHidden = ref<boolean>(false)
+const isBlur = ref<boolean>(true)
+const isSkeleton = ref<boolean>(true)
 const lifecycleMounted = ref<boolean>(true)
 
 const palettes: readonly NonNullable<BadgeProps['palette']>[] = [
@@ -71,7 +73,7 @@ const toggleIconHide = (): void => {
   <D1Page label="Badge">
     <D1Section>
       <D1Group label="Types">
-        <DemoFlex>
+        <DemoFlex class="demo-badge-page__types">
           <div class="demo-badge-page__wrapper">
             <D1Icon icon="mail" size="lg"/>
             <D1Badge label="8" primary/>
@@ -182,7 +184,6 @@ const toggleIconHide = (): void => {
             <D1Icon icon="notifications" size="lg"/>
             <D1Badge label="999+" size="lg"/>
           </div>
-          <D1Badge label="None" overlap="static" size="none"/>
         </DemoFlex>
       </D1Group>
 
@@ -248,15 +249,32 @@ const toggleIconHide = (): void => {
         <DemoFlex>
           <D1Badge
             v-for="palette in palettes"
-            :key="palette"
+            :key="`primary-${palette}`"
             :label="palette"
             :palette="palette"
+            primary
             overlap="static"
           />
         </DemoFlex>
         <DemoFlex>
-          <D1Badge label="Blue Secondary" palette="blue" secondary overlap="static"/>
-          <D1Badge label="Green Outline" palette="green" outline overlap="static"/>
+          <D1Badge
+            v-for="palette in palettes"
+            :key="`secondary-${palette}`"
+            :label="palette"
+            :palette="palette"
+            secondary
+            overlap="static"
+          />
+        </DemoFlex>
+        <DemoFlex>
+          <D1Badge
+            v-for="palette in palettes"
+            :key="`outline-${palette}`"
+            :label="palette"
+            :palette="palette"
+            outline
+            overlap="static"
+          />
         </DemoFlex>
       </D1Group>
 
@@ -310,6 +328,53 @@ const toggleIconHide = (): void => {
         </DemoBox>
       </D1Group>
 
+      <D1Group label="Blur">
+        <DemoFlex class="demo-badge-page__types">
+          <div class="demo-badge-page__wrapper">
+            <D1Icon icon="mail" size="lg"/>
+            <D1Badge label="8" primary :blur="isBlur"/>
+          </div>
+          <div class="demo-badge-page__wrapper">
+            <D1Icon icon="notifications" size="lg"/>
+            <D1Badge label="new" secondary :blur="isBlur"/>
+          </div>
+          <div class="demo-badge-page__wrapper">
+            <D1Icon icon="shopping_cart" size="lg"/>
+            <D1Badge label="2" outline :blur="isBlur"/>
+          </div>
+        </DemoFlex>
+        <DemoFlex align="center">
+          <D1Button
+            :label="isBlur ? 'Disable Blur' : 'Enable Blur'"
+            size="sm"
+            outline
+            @click="isBlur = !isBlur"
+          />
+          <DemoValue label="Blur" :value="isBlur"/>
+        </DemoFlex>
+      </D1Group>
+
+      <D1Group label="Skeleton">
+        <D1Skeleton :active="isSkeleton">
+          <DemoFlex align="center">
+            <D1Badge overlap="static" label="8" primary is-skeleton/>
+            <D1Badge overlap="static" label="New" secondary is-skeleton/>
+            <D1Badge overlap="static" label="2" outline is-skeleton/>
+            <D1Badge overlap="static" icon="verified" label="Pro" is-skeleton/>
+            <D1Badge dot overlap="static" is-skeleton aria-label="Loading status dot"/>
+          </DemoFlex>
+        </D1Skeleton>
+        <DemoFlex align="center">
+          <D1Button
+            :label="isSkeleton ? 'Disable Skeleton' : 'Enable Skeleton'"
+            size="sm"
+            outline
+            @click="isSkeleton = !isSkeleton"
+          />
+          <DemoValue label="Skeleton" :value="isSkeleton"/>
+        </DemoFlex>
+      </D1Group>
+
       <D1Group label="SSR & Lifecycle">
         <DemoFlex align="center">
           <D1Button
@@ -357,6 +422,10 @@ const toggleIconHide = (): void => {
     &--circular {
       border-radius: 50%;
     }
+  }
+
+  &__types {
+    column-gap: var(--d1-ref-spacing-8);
   }
 
   &__narrow-box {

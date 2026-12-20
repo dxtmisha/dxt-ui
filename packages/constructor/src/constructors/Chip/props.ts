@@ -7,7 +7,7 @@ import type { ProgressPropsBasic } from '../Progress'
  *
  * Тип, описывающий свойства токенов для Chip.
  */
-export type ChipPropsToken = {
+type ChipPropsToken = {
   // :type [!] System label / Системная метка
   focus?: boolean
   disabled?: boolean

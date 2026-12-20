@@ -3,7 +3,7 @@ import type { TextLoadingPropsInclude } from '../../types/textTypes'
 import type { ClientOnlyPropsInclude } from '../../types/clientOnlyTypes'
 
 /** Token properties for Progress / Свойства токенов для Progress */
-export type ProgressPropsToken = {
+type ProgressPropsToken = {
   // :type [!] System label / Системная метка
   point?: boolean
   linear?: boolean

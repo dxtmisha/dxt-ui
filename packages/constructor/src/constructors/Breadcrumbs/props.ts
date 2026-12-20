@@ -4,7 +4,7 @@ import type { SkeletonPropsInclude } from '../Skeleton'
 import type { TextBreadcrumbPropsInclude } from '../../types/textTypes'
 
 /** Token properties generated from properties.json / Токен-свойства, сгенерированные из properties.json */
-export type BreadcrumbsPropsToken = {
+type BreadcrumbsPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

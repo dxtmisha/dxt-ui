@@ -11,7 +11,7 @@ import type { ProgressPropsBasic } from '../Progress'
 import type { FieldInputSocialProps } from '../../types/fieldTypes'
 
 /** Tokens for InputSocial properties / Токены для свойств InputSocial */
-export type InputSocialPropsToken = {
+type InputSocialPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

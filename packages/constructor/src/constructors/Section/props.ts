@@ -3,7 +3,7 @@ import type { BlockPropsBasic } from '../Block'
 import type { HeaderPropsBasic } from '../Header'
 
 /** Token-generated properties for Section / Свойства из дизайн-токенов для Section */
-export type SectionPropsToken = {
+type SectionPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

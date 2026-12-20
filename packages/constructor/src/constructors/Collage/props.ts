@@ -8,7 +8,7 @@ import type { ModelPropsSelected } from '../../types/modelTypes'
  *
  * Свойства, генерируемые из токенов.
  */
-export type CollagePropsToken = {
+type CollagePropsToken = {
   // :type [!] System label / Системная метка
   columns?: '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12'
   variant?: 'standard' | 'quilted' | 'woven' | 'masonryHorizontal' | 'masonryVertical'

@@ -23,7 +23,7 @@ const propsNames: StorybookProps = [
   { name: 'imageCropAttrs', type: 'ConstrBind<ImageCropProps>' },
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'loading', type: 'boolean | ConstrBind<ProgressProps>' },
-  { name: 'palette', type: 'string', option: ['red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black', 'white'] },
+  { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'readonly', type: 'boolean' },
   { name: 'selected', type: 'boolean' },
   { name: 'status', type: 'string', option: ['uploading', 'uploaded', 'error', 'idle'] },

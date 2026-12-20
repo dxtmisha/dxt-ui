@@ -6,6 +6,7 @@ import { defaults } from './props'
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'ariaLabel', type: 'string' },
+  { name: 'blur', type: 'boolean' },
   { name: 'dot', type: 'boolean' },
   { name: 'formatting', type: 'boolean' },
   { name: 'hide', type: 'boolean' },
@@ -16,17 +17,18 @@ const propsNames: StorybookProps = [
   { name: 'iconHide', type: 'boolean' },
   { name: 'iconPalette', type: 'boolean' },
   { name: 'iconTurn', type: 'boolean' },
+  { name: 'isSkeleton', type: 'boolean' },
   { name: 'label', type: 'NumberOrString' },
   { name: 'labelId', type: 'string' },
   { name: 'labelMax', type: 'NumberOrString' },
   { name: 'language', type: 'string' },
   { name: 'outline', type: 'boolean' },
   { name: 'overlap', type: 'string', option: ['rectangular', 'circular', 'static'] },
-  { name: 'palette', type: 'string', option: ['red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black', 'white'] },
+  { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'primary', type: 'boolean' },
   { name: 'secondary', type: 'boolean' },
   { name: 'selected', type: 'boolean' },
-  { name: 'size', type: 'string', option: ['sm', 'md', 'lg', 'none'] },
+  { name: 'size', type: 'string', option: ['sm', 'md', 'lg'] },
   { name: 'vertical', type: 'string', option: ['top', 'center', 'bottom'] }
   // :propsList [!] System label / Системная метка
 ]

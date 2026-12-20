@@ -9,7 +9,7 @@ import type {
 } from './basicTypes'
 
 /** Token properties for Mask / Токен-свойства для Mask */
-export type MaskPropsToken = {
+type MaskPropsToken = {
   // :type [!] System label / Системная метка
   visible?: boolean
   visiblePartly?: boolean

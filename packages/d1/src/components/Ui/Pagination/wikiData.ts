@@ -56,9 +56,9 @@ const propsNames: StorybookProps = [
 
 const slotsNames: StorybookSlots = [
   // :slotsList [!] System label / Системная метка
-  { name: 'info', description: `Slot in the middle before the spacer / Слот в середине перед разделителем (spacer)`, properties: [{ name: 'props', type: '((props?: Record<string, unknown> | undefined) => VNode<RendererNode, RendererElement, { [key: string]: any; }>[]) | undefined' }] },
-  { name: 'leading', description: `Slot at the very beginning of the component / Слот в самом начале компонента`, properties: [{ name: 'props', type: '((props?: Record<string, unknown> | undefined) => VNode<RendererNode, RendererElement, { [key: string]: any; }>[]) | undefined' }] },
-  { name: 'trailing', description: `Slot at the very end of the component / Слот в самом конце компонента`, properties: [{ name: 'props', type: '((props?: Record<string, unknown> | undefined) => VNode<RendererNode, RendererElement, { [key: string]: any; }>[]) | undefined' }] }
+  { name: 'info', description: `Slot in the middle before the spacer / Слот в середине перед разделителем (spacer)`, properties: [{ name: 'props', type: '((props?: Record<string, unknown> | undefined) => any) | undefined' }] },
+  { name: 'leading', description: `Slot at the very beginning of the component / Слот в самом начале компонента`, properties: [{ name: 'props', type: '((props?: Record<string, unknown> | undefined) => any) | undefined' }] },
+  { name: 'trailing', description: `Slot at the very end of the component / Слот в самом конце компонента`, properties: [{ name: 'props', type: '((props?: Record<string, unknown> | undefined) => any) | undefined' }] }
   // :slotsList [!] System label / Системная метка
 ]
 

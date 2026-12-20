@@ -8,7 +8,7 @@ import type { SkeletonPropsInclude } from '../Skeleton'
 import type { EnabledProps } from '../../types/enabledTypes'
 import type { TextDropzonePropsInclude } from '../../types/textTypes'
 
-export type InputFileDropzonePropsToken = {
+type InputFileDropzonePropsToken = {
   // :type [!] System label / Системная метка
   disabled?: boolean
   readonly?: boolean

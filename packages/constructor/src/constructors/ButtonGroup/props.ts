@@ -12,7 +12,7 @@ import type { SkeletonPropsInclude } from '../Skeleton'
  * Token properties for ButtonGroup component /
  * Токен-свойства компонента ButtonGroup
  */
-export type ButtonGroupPropsToken = {
+type ButtonGroupPropsToken = {
   // :type [!] System label / Системная метка
   orientation?: 'horizontal' | 'vertical'
   wrap?: boolean

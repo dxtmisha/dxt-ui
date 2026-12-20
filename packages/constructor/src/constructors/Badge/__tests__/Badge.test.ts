@@ -11,7 +11,7 @@ import {
 } from 'vue'
 import { type ConstrClasses, GeoRef } from '@dxtmisha/functional'
 
-import { Badge, type BadgeConstructors } from '../Badge'
+import { Badge } from '../Badge'
 import { BadgeDesign } from '../BadgeDesign'
 import type { BadgeProps } from '../props'
 import type {
@@ -27,12 +27,6 @@ afterEach(() => {
   mountedCleanups.splice(0).reverse().forEach(unmount => unmount())
   vi.restoreAllMocks()
 })
-
-class InspectableBadge extends Badge {
-  get instantiatedItems(): Partial<Record<keyof BadgeConstructors, unknown>> {
-    return this.instances
-  }
-}
 
 const MockIcon = defineComponent({
   name: 'MockIcon',
@@ -59,7 +53,7 @@ async function mountBadge(
   mountedCleanups.push(() => host.remove())
 
   const props = reactive<BadgeProps>(initialProps)
-  let logicInstance!: InspectableBadge
+  let logicInstance!: Badge
 
   class TestBadgeDesign extends BadgeDesign<
     BadgeComponents,
@@ -67,8 +61,8 @@ async function mountBadge(
     BadgeClasses,
     BadgeProps
   > {
-    get logic(): InspectableBadge {
-      return this.item as InspectableBadge
+    get logic(): Badge {
+      return this.item
     }
   }
 
@@ -93,8 +87,7 @@ async function mountBadge(
           components: {
             icon: MockIcon
           }
-        } as unknown as ConstructorParameters<typeof BadgeDesign>[2],
-        InspectableBadge as unknown as typeof Badge
+        } as unknown as ConstructorParameters<typeof BadgeDesign>[2]
       )
 
       logicInstance = design.logic
@@ -178,6 +171,7 @@ describe('Badge (Integration)', () => {
     )
 
     const root = host.querySelector('.d1-badge') as HTMLElement
+    expect(root.getAttribute('role')).toBe('img')
     expect(root.getAttribute('aria-label')).toBe('5 unread notifications')
     expect(root.classList.contains('d1-badge--hideAuto')).toBe(false)
     expect(root.classList.contains('d1-badge--selected')).toBe(true)
@@ -202,6 +196,26 @@ describe('Badge (Integration)', () => {
     expect(root.classList.contains('d1-badge--hideAuto')).toBe(false)
     expect(root.querySelector('.d1-badge__label')).toBeNull()
     expect(root.querySelector('.mock-icon')).toBeNull()
+
+    props.hide = true
+    await nextTick()
+    expect(root.classList.contains('d1-badge--hide')).toBe(true)
+    expect(root.getAttribute('aria-hidden')).toBe('true')
+    expect(root.getAttribute('role')).toBeNull()
+    expect(root.getAttribute('aria-label')).toBeNull()
+  })
+
+  it('should apply skeleton class lazily when isSkeleton is enabled', async () => {
+    const { host, props, logic } = await mountBadge({ label: '7' })
+    const root = host.querySelector('.d1-badge') as HTMLElement
+
+    expect(root.classList.contains('d1-skeleton__background')).toBe(false)
+    expect(logic.hasInstance('skeleton')).toBe(false)
+
+    props.isSkeleton = true
+    await nextTick()
+    expect(root.classList.contains('d1-skeleton__background')).toBe(true)
+    expect(logic.hasInstance('skeleton')).toBe(true)
   })
 
   it('should compose external click handlers via mergeProps without overwriting', async () => {

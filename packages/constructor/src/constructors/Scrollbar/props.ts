@@ -3,7 +3,7 @@
  *
  * Тип, описывающий токен-свойства для скроллбара.
  */
-export type ScrollbarPropsToken = {
+type ScrollbarPropsToken = {
   // :type [!] System label / Системная метка
   visible?: boolean
   divider?: boolean

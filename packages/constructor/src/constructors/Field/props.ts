@@ -12,7 +12,7 @@ import type { FieldCounterPropsBasic } from '../FieldCounter'
 import type { FieldMessagePropsBasic, FieldMessagePropsInclude } from '../FieldMessage'
 import type { SkeletonPropsInclude } from '../Skeleton'
 
-export type FieldPropsToken = {
+type FieldPropsToken = {
   // :type [!] System label / Системная метка
   focus?: boolean
   disabled?: boolean

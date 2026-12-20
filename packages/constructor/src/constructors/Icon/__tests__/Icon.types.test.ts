@@ -16,7 +16,7 @@ import type {
   IconTrailingPropsInclude,
   IconValue
 } from '../basicTypes'
-import type { IconProps, IconPropsBasic, IconPropsToken } from '../props'
+import type { IconProps, IconPropsBasic } from '../props'
 import type { IconClasses, IconComponents, IconEmits, IconExpose, IconSlots } from '../types'
 import type { ImageEventData, ImagePropsBasic, ImageValue } from '../../Image'
 import type { EventClickValue } from '../../../types/eventClickTypes'
@@ -38,7 +38,7 @@ describe('Icon (contracts checked by TypeScript)', () => {
     })
 
     it('should constrain animationType to supported token literals and role to RoleType', () => {
-      expectTypeOf<IconPropsToken['animationType']>().toEqualTypeOf<'type1' | 'type2' | undefined>()
+      expectTypeOf<IconProps['animationType']>().toEqualTypeOf<'type1' | 'type2' | undefined>()
       expectTypeOf<{ animationType: 'type1' }>().toExtend<IconProps>()
       expectTypeOf<{ animationType: 'type2' }>().toExtend<IconProps>()
       expectTypeOf<{ animationType: 'type3' }>().not.toExtend<IconProps>()

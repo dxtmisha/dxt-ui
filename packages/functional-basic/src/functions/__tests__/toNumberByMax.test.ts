@@ -66,6 +66,10 @@ describe('toNumberByMax', () => {
       expect(toNumberByMax(150, null)).toBe(150)
       expect(toNumberByMax('', 100)).toBe(0)
       expect(toNumberByMax('abc', 100)).toBe(0)
+      expect(toNumberByMax(150, 'abc')).toBe(150)
+      expect(toNumberByMax(150, '   ')).toBe(150)
+      expect(toNumberByMax(150, Number.NaN)).toBe(150)
+      expect(toNumberByMax(150, Number.POSITIVE_INFINITY)).toBe(150)
     })
   })
 

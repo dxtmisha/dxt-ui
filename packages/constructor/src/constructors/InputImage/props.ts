@@ -17,7 +17,7 @@ import type { InputImageCounterType, InputImageItem } from './basicTypes'
 
 export type { InputImageCounterType }
 
-export type InputImagePropsToken = {
+type InputImagePropsToken = {
   // :type [!] System label / Системная метка
   disabled?: boolean
   readonly?: boolean

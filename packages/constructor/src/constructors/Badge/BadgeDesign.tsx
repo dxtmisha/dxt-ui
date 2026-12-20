@@ -31,7 +31,7 @@ export class BadgeDesign<
   CLASSES extends BadgeClasses,
   P extends BadgePropsBasic
 > extends DesignConstructorAbstract<
-    HTMLDivElement,
+    HTMLSpanElement,
     COMP,
     BadgeEmits,
     EXPOSE,
@@ -122,16 +122,16 @@ export class BadgeDesign<
 
     if (!this.props.dot) {
       children.push(
-        ...this.item.callInstance('label', item => item.render(undefined, this.item.aria), []),
-        ...this.item.callInstance('icon', item => item.renderIcon(), [])
+        ...this.item.callInstanceArray('label', item => item.render(undefined, this.item.aria)),
+        ...this.item.callInstanceArray('icon', item => item.renderIcon())
       )
     }
 
     return h(
       'span',
       mergeProps(
-        this.getAttrs(),
         this.item.binds,
+        this.getAttrs(),
         {
           ref: this.element,
           class: this.classes?.value.main,

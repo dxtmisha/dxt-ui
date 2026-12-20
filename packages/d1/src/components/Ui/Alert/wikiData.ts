@@ -31,7 +31,7 @@ const propsNames: StorybookProps = [
   { name: 'labelId', type: 'string' },
   { name: 'links', type: 'ConstrBind<AlertLinkProps>[]' },
   { name: 'linksAttrs', type: 'ConstrBind<AlertLinkProps>' },
-  { name: 'palette', type: 'string', option: ['red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black', 'white'] },
+  { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'primary', type: 'boolean' },
   { name: 'role', type: 'string' },
   { name: 'secondary', type: 'boolean' },

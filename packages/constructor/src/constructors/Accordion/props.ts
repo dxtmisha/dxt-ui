@@ -14,7 +14,7 @@ import type { ModelPropsOpen } from '../../types/modelTypes'
  *
  * Токен-свойства для Accordion.
  */
-export type AccordionPropsToken = {
+type AccordionPropsToken = {
   // :type [!] System label / Системная метка
   divider?: boolean
   // :type [!] System label / Системная метка

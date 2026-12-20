@@ -14,7 +14,7 @@ import type { WindowPropsBasic, WindowPropsInclude } from '../Window'
 import type { ModelPropsSelected } from '../../types/modelTypes'
 import type { RoleType } from '../../types/roleTypes'
 
-export type MenuPropsToken = {
+type MenuPropsToken = {
   // :type [!] System label / Системная метка
   hideList?: boolean
   barsAdaptive?: 'showAlways'

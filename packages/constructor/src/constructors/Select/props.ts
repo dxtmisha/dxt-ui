@@ -8,7 +8,7 @@ import type { MenuPropsBasic, MenuPropsInclude } from '../Menu'
 
 import type { FieldSelectProps } from '../../types/fieldTypes'
 
-export type SelectPropsToken = {
+type SelectPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

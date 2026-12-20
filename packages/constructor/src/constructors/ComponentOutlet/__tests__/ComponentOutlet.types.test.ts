@@ -12,8 +12,7 @@ import type { ComponentOutlet, ComponentOutletConstructors } from '../ComponentO
 import type { ComponentOutletDesign } from '../ComponentOutletDesign'
 import type {
   ComponentOutletProps,
-  ComponentOutletPropsBasic,
-  ComponentOutletPropsToken
+  ComponentOutletPropsBasic
 } from '../props'
 import type {
   ComponentOutletClasses,
@@ -37,7 +36,7 @@ describe('ComponentOutlet (contracts checked by TypeScript)', () => {
       expectTypeOf<{ name: boolean }>().not.toExtend<ComponentOutletProps>()
       expectTypeOf<{ props: string }>().not.toExtend<ComponentOutletProps>()
       expectTypeOf<ComponentOutletPropsBasic>().toExtend<ComponentOutletProps>()
-      expectTypeOf<ComponentOutletPropsToken>().toBeObject()
+      expectTypeOf<ComponentOutletProps>().toBeObject()
     })
 
     it('should strictly type ComponentOutlet getters and methods', () => {

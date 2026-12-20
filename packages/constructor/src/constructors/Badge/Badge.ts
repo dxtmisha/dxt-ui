@@ -9,6 +9,7 @@ import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { LabelNumberInclude } from '../../classes/LabelNumberInclude'
 
 import { IconInclude } from '../Icon'
+import { SkeletonInclude } from '../Skeleton'
 
 import type { AriaList } from '../../types/ariaTypes'
 import type { BadgeProps } from './props'
@@ -20,6 +21,8 @@ export type BadgeConstructors = {
   icon: typeof IconInclude
   /** Label constructor / Конструктор метки */
   label: typeof LabelNumberInclude
+  /** Skeleton constructor / Конструктор скелетона */
+  skeleton: typeof SkeletonInclude
 }
 
 /**
@@ -28,7 +31,7 @@ export type BadgeConstructors = {
  * Класс Badge реализует конструктор бейджа с поддержкой иконок и авто-скрытия.
  */
 export class Badge extends DesignLogicAbstract<
-  HTMLDivElement,
+  HTMLSpanElement,
   BadgeComponents,
   BadgeEmits,
   BadgeSlots,
@@ -55,19 +58,31 @@ export class Badge extends DesignLogicAbstract<
         undefined,
         this.slots
       ]
+    },
+    skeleton: {
+      item: SkeletonInclude,
+      canCreate: () => SkeletonInclude.is(this.props),
+      parameters: () => [
+        this.props,
+        this.naming,
+        ['classBackground']
+      ]
     }
   }
 
   /**
    * Returns ARIA attributes for the inner label element.
-   * Hides the visible label from screen readers when an accessible `ariaLabel` is provided.
+   * Hides the visible label from screen readers when an accessible `ariaLabel` is provided on a visible badge.
    *
    * Возвращает ARIA-атрибуты для внутреннего элемента метки.
-   * Скрывает видимую метку от скринридеров при наличии доступного `ariaLabel`.
+   * Скрывает видимую метку от скринридеров при наличии доступного `ariaLabel` на видимом бейдже.
    * @returns list of ARIA properties / список свойств ARIA
    */
   get aria(): AriaList {
-    if (this.props.ariaLabel) {
+    if (
+      !(this.props.hide || this.autoHide)
+      && this.props.ariaLabel?.trim()
+    ) {
       return AriaStaticInclude.hidden()
     }
 
@@ -82,29 +97,53 @@ export class Badge extends DesignLogicAbstract<
    */
   get autoHide(): boolean {
     return !this.props.dot
-      && !this.callInstance('icon', item => item.isIcon(), false)
-      && !this.callInstance('label', item => item.is, false)
+      && !this.callInstanceBoolean('icon', item => item.isIcon())
+      && !this.callInstanceBoolean('label', item => item.is)
   }
 
   /**
    * Returns attributes for the main badge element.
+   * Marks hidden badges with `aria-hidden="true"` and assigns a default `role="img"` when `ariaLabel` is provided
+   * so `aria-label` is valid on the root `<span>` (callers may override `role` via element attributes).
    *
    * Возвращает атрибуты для главного элемента бейджа.
+   * Помечает скрытые бейджи через `aria-hidden="true"` и задаёт `role="img"` по умолчанию при наличии `ariaLabel`,
+   * чтобы атрибут `aria-label` был валиден на корневом `<span>` (вызывающий код может переопределить `role`).
    * @returns main element properties / свойства главного элемента
    */
   get binds(): ConstrBind {
-    return AriaStaticInclude.label(this.props.ariaLabel)
+    if (this.props.hide || this.autoHide) {
+      return AriaStaticInclude.hidden()
+    }
+
+    const ariaLabel = this.props.ariaLabel?.trim()
+
+    if (ariaLabel) {
+      return {
+        ...AriaStaticInclude.role('img'),
+        ...AriaStaticInclude.label(ariaLabel)
+      }
+    }
+
+    return {}
   }
 
   /**
-   * Classes for controlling badge visibility.
+   * Classes for controlling badge visibility and skeleton state.
    *
-   * Классы для управления видимостью бейджа.
+   * Классы для управления видимостью бейджа и состоянием скелетона.
    * @returns classes values / значения классов
    */
   get classes(): ConstrClassObject {
-    return {
+    const classes: ConstrClassObject = {
       [this.naming.getStatusClass('hideAuto')]: this.autoHide
     }
+    const skeletonClasses = this.callInstance('skeleton', item => item.classes)
+
+    if (skeletonClasses) {
+      Object.assign(classes, skeletonClasses)
+    }
+
+    return classes
   }
 }

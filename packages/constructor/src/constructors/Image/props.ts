@@ -1,7 +1,7 @@
 import type { ImageAttrs, ImageCoordinatorItem, ImagePicture, ImageUint8ArrayType } from './basicTypes'
 
 /** Image design token properties / Свойства дизайн-токенов изображения */
-export type ImagePropsToken = {
+type ImagePropsToken = {
   // :type [!] System label / Системная метка
   turn?: boolean
   disabled?: boolean

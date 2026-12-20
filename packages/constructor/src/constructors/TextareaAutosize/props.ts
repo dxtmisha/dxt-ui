@@ -1,7 +1,7 @@
 import type { ConstrBind } from '@dxtmisha/functional'
 
 /** Token-based properties for TextareaAutosize / Токен-свойства для TextareaAutosize */
-export type TextareaAutosizePropsToken = {
+type TextareaAutosizePropsToken = {
   // :type [!] System label / Системная метка
   autosize?: boolean
   // :type [!] System label / Системная метка

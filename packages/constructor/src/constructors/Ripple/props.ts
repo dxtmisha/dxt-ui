@@ -1,5 +1,5 @@
 /** Ripple properties controlled by design tokens / Свойства Ripple, управляемые токенами дизайна */
-export type RipplePropsToken = {
+type RipplePropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

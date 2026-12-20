@@ -12,7 +12,7 @@ import type { DescriptionProps } from '../../types/descriptionTypes'
 import type { TextClosePropsInclude, TextOkPropsInclude } from '../../types/textTypes'
 
 /** Token properties for Dialog component / Токен-свойства компонента Dialog */
-export type DialogPropsToken = {
+type DialogPropsToken = {
   // :type [!] System label / Системная метка
   success?: boolean
   error?: boolean

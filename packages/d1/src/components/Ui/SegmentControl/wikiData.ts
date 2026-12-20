@@ -23,8 +23,8 @@ const propsNames: StorybookProps = [
 
 const slotsNames: StorybookSlots = [
   // :slotsList [!] System label / Системная метка
-  { name: 'leading', description: `Slot for content before the tabs / Слот для содержимого перед вкладками`, properties: [{ name: 'props', type: '((props: ConstrItem) => VNode<RendererNode, RendererElement, { [key: string]: any; }>[]) | undefined' }] },
-  { name: 'trailing', description: `Slot for content after the tabs / Слот для содержимого после вкладок`, properties: [{ name: 'props', type: '((props: ConstrItem) => VNode<RendererNode, RendererElement, { [key: string]: any; }>[]) | undefined' }] }
+  { name: 'leading', description: `Slot for content before the tabs / Слот для содержимого перед вкладками`, properties: [{ name: 'props', type: '(ConstrItem) | undefined' }] },
+  { name: 'trailing', description: `Slot for content after the tabs / Слот для содержимого после вкладок`, properties: [{ name: 'props', type: '(ConstrItem) | undefined' }] }
   // :slotsList [!] System label / Системная метка
 ]
 

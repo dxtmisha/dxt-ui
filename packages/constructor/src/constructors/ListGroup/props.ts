@@ -1,5 +1,5 @@
 /** Token properties for ListGroup / Токен-свойства для ListGroup */
-export type ListGroupPropsToken = {
+type ListGroupPropsToken = {
   // :type [!] System label / Системная метка
   open?: boolean
   divider?: boolean

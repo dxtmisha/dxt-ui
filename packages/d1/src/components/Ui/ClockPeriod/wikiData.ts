@@ -10,7 +10,7 @@ const propsNames: StorybookProps = [
   { name: 'onUpdate:modelValue', type: '((value: ClockPeriodType) => void)' },
   { name: 'onUpdate:value', type: '((value: ClockPeriodType) => void)' },
   { name: 'orientation', type: 'string', option: ['vertical', 'horizontal'] },
-  { name: 'palette', type: 'string', option: ['red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black', 'white'] },
+  { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'readonly', type: 'boolean' },
   { name: 'textAm', type: 'TextValue' },
   { name: 'textPm', type: 'TextValue' },

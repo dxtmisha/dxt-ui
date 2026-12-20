@@ -4,7 +4,7 @@ import type { EventClickProps } from '../../types/eventClickTypes'
 import type { TextSlidePropsInclude } from '../../types/textTypes'
 
 /** CarouselPaginationItem design token properties / Свойства дизайн-токенов CarouselPaginationItem */
-export type CarouselPaginationItemPropsToken = {
+type CarouselPaginationItemPropsToken = {
   // :type [!] System label / Системная метка
   type?: 'bullet' | 'dot' | 'line'
   vertical?: boolean

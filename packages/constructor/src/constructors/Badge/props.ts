@@ -1,8 +1,9 @@
 import type { IconPropsBasic, IconPropsInclude } from '../Icon'
+import type { SkeletonPropsInclude } from '../Skeleton'
 import type { LabelNumberProps } from '../../types/labelTypes'
 import type { AriaLabelPropsInclude } from '../../types/ariaTypes'
 
-export /**
+/**
  * Type describing token properties for Badge.
  *
  * Тип, описывающий свойства токенов для Badge.
@@ -28,6 +29,7 @@ export type BadgePropsBasic<
 > = IconPropsInclude<Icon>
   & LabelNumberProps
   & AriaLabelPropsInclude
+  & SkeletonPropsInclude
   & {
     /** Whether to show as a dot/ Отображать как точку */
     dot?: boolean

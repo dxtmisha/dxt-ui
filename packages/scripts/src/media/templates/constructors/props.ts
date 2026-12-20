@@ -1,5 +1,5 @@
 /** Constructors design token properties / Свойства дизайн-токенов Constructors */
-export type ConstructorsPropsToken = {
+type ConstructorsPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

@@ -1,5 +1,5 @@
 /** Skeleton design token properties / Свойства дизайн-токенов Skeleton */
-export type SkeletonPropsToken = {
+type SkeletonPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }

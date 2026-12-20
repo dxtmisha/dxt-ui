@@ -10,7 +10,7 @@ const propsNames: StorybookProps = [
   { name: 'disabled', type: 'boolean' },
   { name: 'href', type: 'string' },
   { name: 'index', type: 'string | number' },
-  { name: 'palette', type: 'string', option: ['red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black', 'white'] },
+  { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'readonly', type: 'boolean' },
   { name: 'scale', type: 'string', option: ['none', 'xs', 'sm', 'md'] },
   { name: 'selected', type: 'boolean' },
@@ -24,7 +24,7 @@ const propsNames: StorybookProps = [
 
 const slotsNames: StorybookSlots = [
   // :slotsList [!] System label / Системная метка
-  { name: 'default', description: `Default slot for custom pagination item content / Слот по умолчанию для пользовательского содержимого элемента пагинации`, properties: [{ name: 'props', type: '((props: CarouselPaginationItemSlotDefault) => VNode<RendererNode, RendererElement, { [key: string]: any; }>[]) | undefined' }] }
+  { name: 'default', description: `Default slot for custom pagination item content / Слот по умолчанию для пользовательского содержимого элемента пагинации`, properties: [{ name: 'props', type: '(CarouselPaginationItemSlotDefault) | undefined' }] }
   // :slotsList [!] System label / Системная метка
 ]
 

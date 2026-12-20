@@ -9,7 +9,7 @@ import type { SkeletonDesign } from '../SkeletonDesign'
 import type { SkeletonInclude } from '../SkeletonInclude'
 import type { SkeletonVisible } from '../SkeletonVisible'
 import type { SkeletonClassesList, SkeletonPropsInclude } from '../basicTypes'
-import type { defaultsSkeleton, SkeletonProps, SkeletonPropsBasic, SkeletonPropsToken } from '../props'
+import type { defaultsSkeleton, SkeletonProps, SkeletonPropsBasic } from '../props'
 import type {
   SkeletonClasses,
   SkeletonComponents,
@@ -21,8 +21,8 @@ import type { AriaList } from '../../../types/ariaTypes'
 
 describe('Skeleton (contracts checked by TypeScript)', () => {
   describe('Standard functional requirements (Happy path)', () => {
-    it('should strictly type SkeletonProps, SkeletonPropsBasic, SkeletonPropsToken, and defaultsSkeleton without any', () => {
-      expectTypeOf<SkeletonPropsToken>().not.toBeAny()
+    it('should strictly type SkeletonProps, SkeletonPropsBasic, and defaultsSkeleton without any', () => {
+      expectTypeOf<SkeletonProps>().not.toBeAny()
       expectTypeOf<SkeletonPropsBasic['active']>().not.toBeAny()
       expectTypeOf<SkeletonPropsBasic['active']>().toEqualTypeOf<boolean | undefined>()
 

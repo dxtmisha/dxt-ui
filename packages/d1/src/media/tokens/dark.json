@@ -4,5 +4,14 @@
       "file|main": "dark/sys"
     },
     "_type": "var"
+  },
+  "palette": {
+    "value": {
+      "~black": {
+        "=d1-sys-palette-onPrimary": "{ref.palette.slate.50}"
+      }
+    },
+    "_type": "class",
+    "_category": "colors"
   }
 }

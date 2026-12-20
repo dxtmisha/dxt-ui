@@ -1,6 +1,10 @@
 import type { NumberOrString } from '../types/basicTypes'
 import { GeoIntl } from '../classes/GeoIntl'
+import { isString } from './isString'
 import { toNumber } from './toNumber'
+
+/** Detects whether a string contains at least one digit / Проверяет, содержит ли строка хотя бы одну цифру */
+const REGEXP_DIGIT = /\d/
 
 /**
  * Formats a numeric value using GeoIntl if formatting is enabled.
@@ -37,8 +41,11 @@ export function toNumberByMax(
 ): string | number {
   const numericValue = toNumber(value)
   const numericMax = toNumber(max)
+  const hasMax = typeof max === 'number'
+    ? Number.isFinite(max)
+    : isString(max) && REGEXP_DIGIT.test(max)
 
-  if (Boolean(max || max === 0) && numericMax < numericValue) {
+  if (hasMax && numericMax < numericValue) {
     return `${getFormatting(numericMax, formatting, language)}+`
   }
 
