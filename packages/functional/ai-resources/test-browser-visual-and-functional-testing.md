@@ -62,7 +62,7 @@ Apply the selected language consistently to headings, labels, scenarios, observa
 
 ## 2. Create or update the test specification
 
-Use the project's existing artifact location or the path passed by the calling workflow. When no convention exists, keep evidence together under the owning project's `ai-tests/<target-name>/` directory.
+Use the path passed by the calling workflow when there is one. Resolve the artifact location in this order: (1) the location the developer requested; (2) the location stated explicitly in the project's rules; (3) the project's `ai-tests/` directory when it exists, with all artifacts of this skill under `ai-tests/<target-name>/`; otherwise (4) the temporary or scratch storage designated by the running AI agent, outside the repository (the operating system's temp directory if the agent designates none). Never add artifacts to the repository workspace in any other way.
 
 ```text
 ai-tests/<target-name>/
@@ -325,6 +325,7 @@ Keep active failures current. When a previously failing case passes after a fix,
 - Re-run failed cases after authorized fixes and execute relevant regression checks. Preserve a reproducible failure when its source defect remains unresolved.
 - Keep the test specification and report aligned with actual behavior, evidence, and tested revision. Verify that local artifact links resolve.
 - Report verified defects, successful checks, partial coverage, unavailable tools or environments, and remaining work explicitly. Claim full completion only when the required browser matrix and applicable scenarios have been executed and verified.
+- If `test-report.md` does not exist yet, create it in the artifact location from section 2. End the final response with a clickable link to `test-report.md` (`[test-report.md](file:///...)`, or a path relative to the working directory when the file is inside it), so the developer can open it directly.
 
 Reference guidance:
 
