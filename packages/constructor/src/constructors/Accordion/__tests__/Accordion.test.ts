@@ -74,7 +74,7 @@ const MotionTransformMock = defineComponent({
     'ariaLabelledby': String,
     'autoClose': Boolean,
     'class': [String, Array, Object],
-    'clickOpen': Boolean,
+    'clickOpen': { type: Boolean, default: true },
     'dataDivider': [Boolean, String],
     'inDom': Boolean,
     'modelOpen': Boolean,
@@ -94,13 +94,23 @@ const MotionTransformMock = defineComponent({
         'data-divider': props.dataDivider ? String(props.dataDivider) : undefined
       },
       [
-        slots.head?.({
-          isOpen: props.open,
-          binds: {
+        h(
+          'div',
+          {
+            'class': 'd1-motionTransform__head',
             'id': 'mock-head-id',
-            'aria-expanded': props.open ? 'true' : 'false'
-          }
-        }),
+            'role': props.clickOpen === false ? undefined : 'button',
+            'tabindex': props.clickOpen === false ? undefined : 0,
+            'aria-expanded': props.clickOpen === false ? undefined : (props.open ? 'true' : 'false')
+          },
+          slots.head?.({
+            isOpen: props.open,
+            binds: {
+              'id': 'mock-head-id',
+              'aria-expanded': props.open ? 'true' : 'false'
+            }
+          })
+        ),
         props.inDom || props.open
           ? slots.body?.({
               isOpen: props.open,
@@ -227,7 +237,7 @@ describe('Accordion (Unified Component)', () => {
             components: defaultComponents
           })
 
-          classes = (design as any).initClasses()
+          classes = (design as unknown as { initClasses: () => Partial<AccordionClasses> }).initClasses()
           return () => null
         }
       })
@@ -247,16 +257,20 @@ describe('Accordion (Unified Component)', () => {
   })
 
   describe('Properties, Open State & Reactivity', () => {
-    it('should initialize closed by default (open: false) and update open attribute', async () => {
+    it('should initialize closed by default (open: false) and keep single trigger id and aria-expanded on outer head', async () => {
       const { container } = mountAccordion({
         open: false,
         label: 'Closed Accordion'
       })
       await nextTick()
 
-      const head = container.querySelector('.d1-accordion__head')
-      expect(head?.getAttribute('aria-expanded')).toBe('false')
-      expect(head?.getAttribute('data-icon-turn')).toBeNull()
+      const outerHead = container.querySelector('.d1-motionTransform__head')
+      const innerHead = container.querySelector('.d1-accordion__head')
+      expect(outerHead?.getAttribute('aria-expanded')).toBe('false')
+      expect(innerHead?.getAttribute('id')).toBeNull()
+      expect(innerHead?.getAttribute('aria-expanded')).toBeNull()
+      expect(container.querySelectorAll('#mock-head-id')).toHaveLength(1)
+      expect(innerHead?.getAttribute('data-icon-turn')).toBeNull()
     })
 
     it('should initialize open when open: true is passed in props', async () => {
@@ -266,9 +280,11 @@ describe('Accordion (Unified Component)', () => {
       })
       await nextTick()
 
-      const head = container.querySelector('.d1-accordion__head')
-      expect(head?.getAttribute('aria-expanded')).toBe('true')
-      expect(head?.getAttribute('data-icon-turn')).toBe('true')
+      const outerHead = container.querySelector('.d1-motionTransform__head')
+      const innerHead = container.querySelector('.d1-accordion__head')
+      expect(outerHead?.getAttribute('aria-expanded')).toBe('true')
+      expect(innerHead?.getAttribute('aria-expanded')).toBeNull()
+      expect(innerHead?.getAttribute('data-icon-turn')).toBe('true')
     })
 
     it('should reactively synchronize open state when props.open changes', async () => {
@@ -278,20 +294,20 @@ describe('Accordion (Unified Component)', () => {
       })
       await nextTick()
 
-      let head = container.querySelector('.d1-accordion__head')
-      expect(head?.getAttribute('aria-expanded')).toBe('false')
+      let outerHead = container.querySelector('.d1-motionTransform__head')
+      expect(outerHead?.getAttribute('aria-expanded')).toBe('false')
 
       props.open = true
       await nextTick()
 
-      head = container.querySelector('.d1-accordion__head')
-      expect(head?.getAttribute('aria-expanded')).toBe('true')
+      outerHead = container.querySelector('.d1-motionTransform__head')
+      expect(outerHead?.getAttribute('aria-expanded')).toBe('true')
 
       props.open = false
       await nextTick()
 
-      head = container.querySelector('.d1-accordion__head')
-      expect(head?.getAttribute('aria-expanded')).toBe('false')
+      outerHead = container.querySelector('.d1-motionTransform__head')
+      expect(outerHead?.getAttribute('aria-expanded')).toBe('false')
     })
 
     it('should apply divider attribute when divider prop is set to true and omit when false', async () => {

@@ -76,13 +76,23 @@ const MotionTransformMock = defineComponent({
         'data-divider': props.dataDivider ? String(props.dataDivider) : undefined
       },
       [
-        slots.head?.({
-          isOpen: props.open,
-          binds: {
+        h(
+          'div',
+          {
+            'class': 'd1-motionTransform__head',
             'id': 'ssr-head-id',
+            'role': 'button',
+            'tabindex': 0,
             'aria-expanded': props.open ? 'true' : 'false'
-          }
-        }),
+          },
+          slots.head?.({
+            isOpen: props.open,
+            binds: {
+              'id': 'ssr-head-id',
+              'aria-expanded': props.open ? 'true' : 'false'
+            }
+          })
+        ),
         props.inDom || props.open
           ? slots.body?.({
               isOpen: props.open,

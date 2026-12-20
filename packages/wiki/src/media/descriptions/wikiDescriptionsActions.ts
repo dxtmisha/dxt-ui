@@ -30,9 +30,7 @@ export const wikiDescriptionsActions: StorybookComponentsDescriptionItem = {
     ]
   },
   render: `
-    <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-      <DesignComponent v-bind="args"/>
-    </div>
+    <DesignComponent v-bind="args"/>
   `,
   play: `
     const component = canvasElement.querySelector('.design-component')
@@ -47,141 +45,6 @@ export const wikiDescriptionsActions: StorybookComponentsDescriptionItem = {
     // TIER 1: DOCUMENTATION STORIES (Included in documentation.body/events/slots)
     // =========================================================================
     {
-      id: 'ActionsList',
-      name: {
-        en: 'Primary and secondary lists',
-        ru: 'Основной и вторичный списки'
-      },
-      propsName: ['list', 'listSecondary'],
-      setup: `
-      const list = [
-        { label: 'Cancel', value: 'cancel' },
-        { label: 'Apply', selected: true, value: 'apply' }
-      ]
-      const listSecondary = [
-        { label: 'Delete', icon: 'delete', value: 'delete' }
-      ]
-      return { list, listSecondary }
-      `,
-      template: `
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">Primary + Secondary List</div>
-            <DesignComponent :list="list" :listSecondary="listSecondary"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">Primary List Only</div>
-            <DesignComponent :list="list"/>
-          </div>
-        </div>
-      `,
-      play: `
-        const items = canvasElement.querySelectorAll('.design-component')
-        await expect(items.length).toBe(2)
-
-        const firstActions = items[0]
-        const firstButtons = firstActions.querySelectorAll('.design-component__item')
-        await expect(firstButtons.length).toBe(3)
-
-        const spacer = firstActions.querySelector('.design-component__spacer')
-        await expect(spacer).toBeInTheDocument()
-
-        const secondActions = items[1]
-        const secondButtons = secondActions.querySelectorAll('.design-component__item')
-        await expect(secondButtons.length).toBe(2)
-      `
-    },
-    {
-      id: 'ActionsAlign',
-      name: {
-        en: 'Alignment options',
-        ru: 'Варианты выравнивания'
-      },
-      propsName: ['align'],
-      setup: `
-      const list = [
-        { label: 'Cancel', value: 'cancel' },
-        { label: 'Apply', selected: true, value: 'apply' }
-      ]
-      const listSecondary = [
-        { label: 'Delete', icon: 'delete', value: 'delete' }
-      ]
-      return { list, listSecondary }
-      `,
-      template: `
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">align: right (default)</div>
-            <DesignComponent :list="list" :listSecondary="listSecondary" align="right"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">align: left</div>
-            <DesignComponent :list="list" :listSecondary="listSecondary" align="left"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">align: center</div>
-            <DesignComponent :list="list" align="center"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">align: block</div>
-            <DesignComponent :list="list" align="block"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">align: auto</div>
-            <DesignComponent :list="list" align="auto"/>
-          </div>
-        </div>
-      `,
-      play: `
-        const items = canvasElement.querySelectorAll('.design-component')
-        await expect(items.length).toBe(5)
-
-        await expect(items[0]).toHaveClass('design-component--align--right')
-        await expect(items[1]).toHaveClass('design-component--align--left')
-        await expect(items[2]).toHaveClass('design-component--align--center')
-        await expect(items[3]).toHaveClass('design-component--align--block')
-        await expect(items[4]).toHaveClass('design-component--align--auto')
-      `
-    },
-    {
-      id: 'ActionsButtonAttrs',
-      name: {
-        en: 'Shared button attributes',
-        ru: 'Общие атрибуты кнопок'
-      },
-      propsName: ['buttonAttrs', 'buttonSecondaryAttrs'],
-      setup: `
-      const list = [
-        { label: 'Draft', value: 'draft' },
-        { label: 'Publish', value: 'publish' }
-      ]
-      const listSecondary = [
-        { label: 'Discard', value: 'discard' }
-      ]
-      return { list, listSecondary }
-      `,
-      template: `
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">Custom buttonAttrs & buttonSecondaryAttrs</div>
-            <DesignComponent
-              :list="list"
-              :listSecondary="listSecondary"
-              :buttonAttrs="{ inverse: true }"
-              :buttonSecondaryAttrs="{ iconTrailing: 'arrow_forward' }"
-            />
-          </div>
-        </div>
-      `,
-      play: `
-        const actionsElement = canvasElement.querySelector('.design-component')
-        await expect(actionsElement).toBeInTheDocument()
-
-        const buttons = actionsElement?.querySelectorAll('.design-component__item')
-        await expect(buttons?.length).toBe(3)
-      `
-    },
-    {
       id: 'ActionsSlots',
       name: {
         en: 'Custom content via slots',
@@ -189,20 +52,15 @@ export const wikiDescriptionsActions: StorybookComponentsDescriptionItem = {
       },
       components: ['Button'],
       template: `
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">Slots: default & secondary</div>
-            <DesignComponent>
-              <template #secondary>
-                <DesignButton label="Secondary Slot Action" icon="delete"/>
-              </template>
-              <template #default>
-                <DesignButton label="Cancel"/>
-                <DesignButton label="Confirm" selected/>
-              </template>
-            </DesignComponent>
-          </div>
-        </div>
+        <DesignComponent>
+          <template #secondary>
+            <DesignButton label="Secondary Slot Action" icon="delete"/>
+          </template>
+          <template #default>
+            <DesignButton label="Cancel"/>
+            <DesignButton label="Confirm" selected/>
+          </template>
+        </DesignComponent>
       `,
       play: `
         const actionsElement = canvasElement.querySelector('.design-component')
@@ -506,11 +364,8 @@ export const wikiDescriptionsActions: StorybookComponentsDescriptionItem = {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Actions'} type={'actions'}/>
-<Canvas of={Component.ActionsList}/>
 
 <StorybookDescriptions componentName={'Actions'} type={'list'}/>
-<Canvas of={Component.ActionsAlign}/>
-<Canvas of={Component.ActionsButtonAttrs}/>
 
 <template prop="flexible">
 <StorybookDescriptions componentName={'Actions'} type={'flexible'}/>

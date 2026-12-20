@@ -202,7 +202,6 @@ describe('MotionTransformState', () => {
     state.set(true, false)
     state.set(false, true)
     vi.advanceTimersToNextFrame()
-    vi.advanceTimersToNextFrame()
 
     // Early transitionend invokes reset()
     state.reset()
@@ -280,8 +279,7 @@ describe('MotionTransformState', () => {
     state.onMounted()
     state.toggle()
     expect(state.show.value).toBe(true)
-
-    vi.advanceTimersToNextFrame()
+    expect(element.dataset.show).toBe('show')
     expect(state.teleport.value).toBe(true)
     expect(element.style.getPropertyValue('--sys-top')).toBe('10px')
     expect(context.style.getPropertyValue('--sys-context-width')).toBe('200px')

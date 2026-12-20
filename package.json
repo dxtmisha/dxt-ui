@@ -172,6 +172,10 @@
     "./UiSelectValue": {
       "types": "./dist/library/UiSelectValue.d.ts",
       "default": "./dist/library/UiSelectValue.js"
+    },
+    "./UiActions": {
+      "types": "./dist/library/UiActions.d.ts",
+      "default": "./dist/library/UiActions.js"
     }
   },
   "workspaces": [

@@ -11,14 +11,18 @@ import DemoValue from '../../components/DemoValue.vue'
 /** Composable for tracking events / Composable для отслеживания событий */
 const { eventName, onEvent } = useDemoEvent()
 const eventPayload = ref<string>('none')
+const eventHistory = ref<string[]>([])
 
 const recordEvent = (name: string, ...args: unknown[]): void => {
   onEvent(name, ...args)
+  let serialized: string
   try {
-    eventPayload.value = args.length > 0 ? JSON.stringify(args) : 'no payload'
+    serialized = args.length > 0 ? JSON.stringify(args) : 'no payload'
   } catch {
-    eventPayload.value = name
+    serialized = name
   }
+  eventPayload.value = serialized
+  eventHistory.value = [`${name}: ${serialized}`, ...eventHistory.value].slice(0, 8)
 }
 
 /** Reactive value for manual v-model control / Реактивное значение для ручного управления v-model */
@@ -95,6 +99,33 @@ const dynamicStateSummary = computed<string>(
           :divider="false"
         >
           <span>This accordion has the divider hidden, ideal for minimal card layouts.</span>
+        </D1Accordion>
+      </D1Group>
+
+      <D1Group label="Groups (Auto-Close by Group)">
+        <D1Accordion
+          label="Group A — Item 1"
+          description="Opening Item 2 in Group A closes this panel."
+          group="group-a"
+          :autoClose="false"
+        >
+          <span>Panel 1 in Group A.</span>
+        </D1Accordion>
+        <D1Accordion
+          label="Group A — Item 2"
+          description="Opening Item 1 in Group A closes this panel."
+          group="group-a"
+          :autoClose="false"
+        >
+          <span>Panel 2 in Group A.</span>
+        </D1Accordion>
+        <D1Accordion
+          label="Group B — Item 1"
+          description="Independent from Group A."
+          group="group-b"
+          :autoClose="false"
+        >
+          <span>Panel 1 in Group B stays open when switching items in Group A.</span>
         </D1Accordion>
       </D1Group>
 
@@ -219,8 +250,8 @@ const dynamicStateSummary = computed<string>(
 
         <D1Accordion
           label="Leading Object Icon with Palette"
-          description="Icon configured as an object with error palette."
-          :icon="{ icon: 'favorite', palette: 'error' }"
+          description="Icon configured as an object with red palette class."
+          :icon="{ icon: 'favorite', class: 'd1-palette--red d1-color--palette d1-color--primary' }"
         >
           <span>Leading icon can be customized with dynamic colors and palettes.</span>
         </D1Accordion>
@@ -235,8 +266,8 @@ const dynamicStateSummary = computed<string>(
 
         <D1Accordion
           label="Object Trailing Arrow Indicator"
-          description="Trailing icon configured as an object with primary palette."
-          :iconArrowDown="{ icon: 'expand_circle_down', palette: 'primary' }"
+          description="Trailing icon configured as an object with blue palette class."
+          :iconArrowDown="{ icon: 'expand_circle_down', class: 'd1-palette--blue d1-color--palette d1-color--primary' }"
         >
           <span>Both string and object configurations are supported for iconArrowDown.</span>
         </D1Accordion>
@@ -313,6 +344,7 @@ const dynamicStateSummary = computed<string>(
         </DemoFlex>
         <D1Accordion
           ref="accordionRef"
+          :autoClose="false"
           label="Programmatically Controlled Accordion"
           description="Exposes toOpen, toClose, toggle, setOpen, getOpen, isShow, and getMotionTransformElement."
         >
@@ -365,49 +397,49 @@ const dynamicStateSummary = computed<string>(
 
       <D1Group label="Header Styling & Metadata via cellAttrs">
         <D1Accordion
-          label="Primary Palette Header"
-          description="Header cell styled with primary color palette and caption via cellAttrs."
-          :cellAttrs="{ palette: 'primary', caption: 'Primary Caption' }"
+          label="Blue Palette Header"
+          description="Header cell styled with blue palette utility classes and caption via cellAttrs."
+          :cellAttrs="{ class: 'd1-palette--blue d1-color--palette d1-color--primary', caption: 'Primary Caption' }"
         >
           <span>The cellAttrs prop allows forwarding any D1Cell properties to the header.</span>
         </D1Accordion>
 
         <D1Accordion
-          label="Secondary Palette Header"
-          description="Header cell styled with secondary color palette."
-          :cellAttrs="{ palette: 'secondary' }"
+          label="Slate Palette Header"
+          description="Header cell styled with slate palette utility classes."
+          :cellAttrs="{ class: 'd1-palette--slate d1-color--palette d1-color--primary' }"
         >
-          <span>Secondary color accent applied to the header cell.</span>
+          <span>Slate color accent applied to the header cell.</span>
         </D1Accordion>
 
         <D1Accordion
-          label="Tertiary Palette Header"
-          description="Header cell styled with tertiary color palette."
-          :cellAttrs="{ palette: 'tertiary' }"
+          label="Indigo Palette Header"
+          description="Header cell styled with indigo palette utility classes."
+          :cellAttrs="{ class: 'd1-palette--indigo d1-color--palette d1-color--primary' }"
         >
-          <span>Tertiary color accent applied to the header cell.</span>
+          <span>Indigo color accent applied to the header cell.</span>
         </D1Accordion>
 
         <D1Accordion
           label="Semantic Green Palette Header"
-          description="Header cell styled with green palette."
-          :cellAttrs="{ palette: 'green', caption: 'Success' }"
+          description="Header cell styled with green palette utility classes."
+          :cellAttrs="{ class: 'd1-palette--green d1-color--palette d1-color--primary', caption: 'Success' }"
         >
           <span>Semantic green accent applied to the header cell.</span>
         </D1Accordion>
 
         <D1Accordion
           label="Semantic Amber Palette Header"
-          description="Header cell styled with amber palette."
-          :cellAttrs="{ palette: 'amber', caption: 'Warning' }"
+          description="Header cell styled with amber palette utility classes."
+          :cellAttrs="{ class: 'd1-palette--amber d1-color--palette d1-color--primary', caption: 'Warning' }"
         >
           <span>Semantic amber accent applied to the header cell.</span>
         </D1Accordion>
 
         <D1Accordion
           label="Semantic Red Palette Header"
-          description="Header cell styled with red palette."
-          :cellAttrs="{ palette: 'red', caption: 'Error' }"
+          description="Header cell styled with red palette utility classes."
+          :cellAttrs="{ class: 'd1-palette--red d1-color--palette d1-color--primary', caption: 'Error' }"
         >
           <span>Semantic red accent applied to the header cell.</span>
         </D1Accordion>
@@ -552,6 +584,7 @@ const dynamicStateSummary = computed<string>(
         </D1Accordion>
         <DemoValue :value="eventName"/>
         <DemoValue label="Payload" :value="eventPayload"/>
+        <DemoValue label="History" :value="eventHistory.join(' | ') || 'empty'"/>
       </D1Group>
     </D1Section>
   </D1Page>

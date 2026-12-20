@@ -115,9 +115,13 @@ export class MotionTransformEvent extends DesignLifecycleAbstract {
    * @param event keyboard event object / объект события клавиатуры
    */
   readonly onKeydown = (event: KeyboardEvent): void => {
+    const isActivateKey = isEnter(event)
+      || event.key === ' '
+      || event.code === 'Space'
+
     if (
       !event.isComposing
-      && isEnter(event)
+      && isActivateKey
       && event.target instanceof Element
       && this.isTrigger(event.target as HTMLElement)
     ) {

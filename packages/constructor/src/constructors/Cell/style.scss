@@ -31,7 +31,9 @@
 
   &__caption {
     align-self: center;
-    @include ui.flexDynamicText;
+    flex-shrink: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
   }
 
   &__description {
@@ -50,6 +52,10 @@
     margin-inline-start: auto;
 
     order: 8;
+  }
+
+  &:not(:has(&__context)):not(:has(&__contextTrailing)) > &__trailing {
+    margin-inline-start: auto;
   }
 
   &__body {

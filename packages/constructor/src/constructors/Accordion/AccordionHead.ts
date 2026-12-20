@@ -1,8 +1,7 @@
 import { mergeProps, type Ref, shallowRef } from 'vue'
-import { type ConstrBind, getElementId, getObjectNoUndefined } from '@dxtmisha/functional'
+import { type ConstrBind, getElementId, getObjectNoUndefined, isFilledOrNumber, isFunction } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
-import { DescriptionInclude } from '../../classes/DescriptionInclude'
 import type { EventClickInclude } from '../../classes/EventClickInclude'
 import type { CellExpose } from '../Cell'
 import type { AccordionProps } from './props'
@@ -59,7 +58,7 @@ export class AccordionHead {
       {
         ref: this.element,
 
-        dynamic: true,
+        dynamic: false,
 
         descriptionId: this.getDescriptionId(),
         labelId: this.getLabelId(),
@@ -78,8 +77,12 @@ export class AccordionHead {
    * @returns bindings object / объект привязок
    */
   getBindsSection(open?: boolean): ConstrBind {
-    const hasDescription = DescriptionInclude.is(this.props, this.slots)
-      || Boolean(this.props.cellAttrs?.description)
+    const hasLabel = isFilledOrNumber(this.props.label)
+      || isFilledOrNumber(this.props.cellAttrs?.label)
+      || isFunction(this.slots?.label)
+    const hasDescription = isFilledOrNumber(this.props.description)
+      || isFilledOrNumber(this.props.cellAttrs?.description)
+      || isFunction(this.slots?.description)
 
     return {
       'adaptive': 'planeAlways',
@@ -87,7 +90,7 @@ export class AccordionHead {
       'open': open,
       'section': true,
 
-      ...AriaStaticInclude.labelledby(this.getLabelId()),
+      ...AriaStaticInclude.labelledby(hasLabel ? this.getLabelId() : undefined),
       ...AriaStaticInclude.describedby(hasDescription ? this.getDescriptionId() : undefined),
 
       'data-divider': this.props.divider ? 'divider' : undefined

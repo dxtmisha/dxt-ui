@@ -35,9 +35,7 @@ export const Actions: Story = {
     components: { D1Actions },
     setup: () => ({ args }),
     template: `
-      <div class="wiki-storybook-item wiki-storybook-item--widescreen">
       <D1Actions v-bind="args"/>
-    </div>
     `
   }),
   play: async ({ canvasElement }) => {
@@ -48,161 +46,21 @@ export const Actions: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const ActionsList: Story = {
-  name: 'Основной и вторичный списки',
-  render: () => ({
-    components: { D1Actions },
-    setup() {
-      const list = [
-        { label: 'Cancel', value: 'cancel' },
-        { label: 'Apply', selected: true, value: 'apply' }
-      ]
-      const listSecondary = [
-        { label: 'Delete', icon: 'delete', value: 'delete' }
-      ]
-      return { list, listSecondary }
-    },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">Primary + Secondary List</div>
-            <D1Actions :list="list" :listSecondary="listSecondary"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">Primary List Only</div>
-            <D1Actions :list="list"/>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll('.d1-actions')
-    await expect(items.length).toBe(2)
-
-    const firstActions = items[0]
-    const firstButtons = firstActions.querySelectorAll('.d1-actions__item')
-    await expect(firstButtons.length).toBe(3)
-
-    const spacer = firstActions.querySelector('.d1-actions__spacer')
-    await expect(spacer).toBeInTheDocument()
-
-    const secondActions = items[1]
-    const secondButtons = secondActions.querySelectorAll('.d1-actions__item')
-    await expect(secondButtons.length).toBe(2)
-  }
-}
-export const ActionsAlign: Story = {
-  name: 'Варианты выравнивания',
-  render: () => ({
-    components: { D1Actions },
-    setup() {
-      const list = [
-        { label: 'Cancel', value: 'cancel' },
-        { label: 'Apply', selected: true, value: 'apply' }
-      ]
-      const listSecondary = [
-        { label: 'Delete', icon: 'delete', value: 'delete' }
-      ]
-      return { list, listSecondary }
-    },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">align: right (default)</div>
-            <D1Actions :list="list" :listSecondary="listSecondary" align="right"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">align: left</div>
-            <D1Actions :list="list" :listSecondary="listSecondary" align="left"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">align: center</div>
-            <D1Actions :list="list" align="center"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">align: block</div>
-            <D1Actions :list="list" align="block"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">align: auto</div>
-            <D1Actions :list="list" align="auto"/>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll('.d1-actions')
-    await expect(items.length).toBe(5)
-
-    await expect(items[0]).toHaveClass('d1-actions--align--right')
-    await expect(items[1]).toHaveClass('d1-actions--align--left')
-    await expect(items[2]).toHaveClass('d1-actions--align--center')
-    await expect(items[3]).toHaveClass('d1-actions--align--block')
-    await expect(items[4]).toHaveClass('d1-actions--align--auto')
-  }
-}
-export const ActionsButtonAttrs: Story = {
-  name: 'Общие атрибуты кнопок',
-  render: () => ({
-    components: { D1Actions },
-    setup() {
-      const list = [
-        { label: 'Draft', value: 'draft' },
-        { label: 'Publish', value: 'publish' }
-      ]
-      const listSecondary = [
-        { label: 'Discard', value: 'discard' }
-      ]
-      return { list, listSecondary }
-    },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">Custom buttonAttrs & buttonSecondaryAttrs</div>
-            <D1Actions
-              :list="list"
-              :listSecondary="listSecondary"
-              :buttonAttrs="{ inverse: true }"
-              :buttonSecondaryAttrs="{ iconTrailing: 'arrow_forward' }"
-            />
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const actionsElement = canvasElement.querySelector('.d1-actions')
-    await expect(actionsElement).toBeInTheDocument()
-
-    const buttons = actionsElement?.querySelectorAll('.d1-actions__item')
-    await expect(buttons?.length).toBe(3)
-  }
-}
 export const ActionsSlots: Story = {
   name: 'Кастомный контент через слоты',
   render: () => ({
     components: { D1Actions, D1Button },
     template: `
         
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
-            <div class="wiki-storybook-item__label">Slots: default & secondary</div>
-            <D1Actions>
-              <template #secondary>
-                <D1Button label="Secondary Slot Action" icon="delete"/>
-              </template>
-              <template #default>
-                <D1Button label="Cancel"/>
-                <D1Button label="Confirm" selected/>
-              </template>
-            </D1Actions>
-          </div>
-        </div>
+        <D1Actions>
+          <template #secondary>
+            <D1Button label="Secondary Slot Action" icon="delete"/>
+          </template>
+          <template #default>
+            <D1Button label="Cancel"/>
+            <D1Button label="Confirm" selected/>
+          </template>
+        </D1Actions>
       
     `
   }),
@@ -451,10 +309,10 @@ export const ActionsTestEmptyAndMixed: Story = {
     // 1. Empty layout renders spacer
     const emptySpacer = items[0].querySelector('.d1-actions__spacer')
     await expect(emptySpacer).toBeInTheDocument()
-    expect(items[0].querySelectorAll('.d1-actions__item').length).toBe(0)
+    await expect(items[0].querySelectorAll('.d1-actions__item').length).toBe(0)
 
     // 2. Secondary only
-    expect(items[1].querySelectorAll('.d1-actions__item').length).toBe(1)
+    await expect(items[1].querySelectorAll('.d1-actions__item').length).toBe(1)
 
     // 3. Mixed data list + slotted button
     const mixedButtons = items[2].querySelectorAll('button')

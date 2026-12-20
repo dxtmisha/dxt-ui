@@ -135,16 +135,19 @@ export class MotionTransformState extends DesignLifecycleDelayAbstract {
         animation
         && this.element().isAnimation()
       ) {
+        const element = this.element().getElement()
+
+        if (element) {
+          element.dataset.show = 'show'
+        }
+
         this.show.value = true
+        this.calculations()
+        this.make()
 
         this.startAnimationFrame(() => {
-          this.calculations()
-          this.make()
-
-          this.startAnimationFrame(() => {
-            this.targetOpen = undefined
-            this.open.value = open
-          })
+          this.targetOpen = undefined
+          this.open.value = open
         })
       } else {
         this.targetOpen = undefined

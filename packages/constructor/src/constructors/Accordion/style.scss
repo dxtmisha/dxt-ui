@@ -3,7 +3,9 @@
 @mixin mixinAccordion {
   @at-root {
     &--divider + &--divider,
-    [data-divider="divider"] + &[data-divider="divider"] {
+    [data-divider="divider"] + &[data-divider="divider"],
+    :has(> &--divider) + :has(> &--divider) > &--divider,
+    :has(> [data-divider="divider"]) + :has(> [data-divider="divider"]) > &[data-divider="divider"] {
       border-top-style: solid;
       border-top-width: ui.v('??borderWidth');
       @include ui.borderColor(ui.v('??borderColor'), ui.v('??borderOpacity'));

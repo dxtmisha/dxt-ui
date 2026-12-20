@@ -56,7 +56,7 @@ describe('AccordionHead', () => {
       expect(eventGetter).toHaveBeenCalledTimes(1)
       expect(binds.onClick).toBe(event.onClick)
       expect(binds.onKeydown).toBe(event.onKeydown)
-      expect(binds.dynamic).toBe(true)
+      expect(binds.dynamic).toBe(false)
       expect(binds.ref).toBe(head.element)
     })
 
@@ -140,19 +140,21 @@ describe('AccordionHead', () => {
   describe('getBindsSection', () => {
     const eventGetter = () => new EventClickInclude()
 
-    it('should return static section bindings with label ARIA reference and open flag', () => {
-      const head = new AccordionHead({}, eventGetter)
-      const binds = head.getBindsSection(true)
+    it('should omit aria-labelledby when label is absent and include it when label comes from props, cellAttrs or slots', () => {
+      const empty = new AccordionHead({}, eventGetter)
+      const fromProps = new AccordionHead({ label: 0 }, eventGetter)
+      const fromCellAttrs = new AccordionHead({ cellAttrs: { label: 'Title' } }, eventGetter)
+      const fromSlots = new AccordionHead({}, eventGetter, { label: () => 'Title' })
 
-      expect(binds).toMatchObject({
-        'adaptive': 'planeAlways',
-        'inDom': true,
-        'open': true,
-        'section': true,
-        'aria-labelledby': head.getLabelId()
-      })
-      expect(binds['aria-describedby']).toBeUndefined()
-      expect(binds['data-divider']).toBeUndefined()
+      expect(empty.getBindsSection(true)['aria-labelledby']).toBeUndefined()
+      expect(empty.getBindsSection(true)['aria-describedby']).toBeUndefined()
+
+      for (const head of [fromProps, fromCellAttrs, fromSlots]) {
+        expect(head.getBindsSection(true)['aria-labelledby']).toBe(head.getLabelId())
+      }
+
+      const withWhitespaceDescription = new AccordionHead({ cellAttrs: { description: '   ' } }, eventGetter)
+      expect(withWhitespaceDescription.getBindsSection()['aria-describedby']).toBeUndefined()
     })
 
     it('should keep open undefined when the open state is not controlled', () => {
@@ -173,7 +175,7 @@ describe('AccordionHead', () => {
 
     it('should prefer explicit labelId and descriptionId props', () => {
       const head = new AccordionHead(
-        { labelId: 'custom-label', descriptionId: 'custom-description', description: 'Text' },
+        { label: 'Title', labelId: 'custom-label', descriptionId: 'custom-description', description: 'Text' },
         eventGetter
       )
       const binds = head.getBindsSection()

@@ -1,13 +1,13 @@
 ---
 name: code-review-js-ts-architecture-security-and-quality
-description: Evidence-based JS/TS code review of architecture, runtime bugs, OWASP security, SSR, memory leaks, and performance, with safe P2 auto-fixes and a report. Use when asked to review, audit, or check files, classes, composables, directories, or diffs/PRs. For a full cycle use `@dxtmisha/functional-basic:code-review-test-and-document-code-entity.md`.
+description: Evidence-based JS/TS code review of architecture, runtime bugs, OWASP security, SSR, memory leaks, and performance, with P2 and non-behavioral P1 bug auto-fixes and a report. Use when asked to review, audit, or check files, classes, composables, directories, or diffs/PRs. For a full cycle use `@dxtmisha/functional-basic:code-review-test-and-document-code-entity.md`.
 ---
 
 # Architectural & Quality Code Review
 
 Deep, evidence-based review protocol for JS/TS files, UI components, classes, functions, and hooks/composables.
 
-> **Core Invariants**: Exhaustively trace real execution scenarios (`init -> update -> toggle -> reset -> destroy`) to catch wrong results, broken behavior, and crashes. Ground every finding in practical usage (zero speculative "what-if" nitpicks). Apply safe `P2` fixes immediately; freeze only on verified `P0`/`P1` blockers with a deterministic call trace.
+> **Core Invariants**: Exhaustively trace real execution scenarios (`init -> update -> toggle -> reset -> destroy`) to catch wrong results, broken behavior, and crashes. Ground every finding in practical usage (zero speculative "what-if" nitpicks). Apply `P2` fixes (including meaningful light optimizations) immediately, and fix `P1` bugs in-place when the fix does not change any intended logic, behavior, or public contract; freeze only on `P0` blockers or `P1` findings that change intended logic, architecture, or public API, with a deterministic call trace.
 
 ---
 
@@ -44,21 +44,24 @@ Execute these steps in strict order:
 
 ---
 
-## 2. In-Place Auto-Fixes (`P2`) vs Prohibited Changes (`P0`/`P1`)
+## 2. In-Place Auto-Fixes (`P2` & Non-Behavioral `P1` Bugs) vs Prohibited Changes (`P0` / Behavioral `P1`)
 
-### Safe In-Place Auto-Fixes (`P2` — Apply Immediately & Log in Artifact Section 2)
-1. **Typos**: Spelling/grammar fixes in comments, messages, string constants, or local variable names.
-2. **JSDoc/TSDoc**: Add missing documentation matching the project's format conventions.
-3. **Non-Breaking Typing Ergonomics**:
-   - Widen overly narrow input parameters when runtime checks already safely coerce broader inputs (eliminating caller casts).
-   - Widen read-only array params from `T[]` to `readonly T[]`; ensure exported signatures expose referenced types in barrels to prevent `TS4023`.
-   - Fix lost generic return-type inference from `defaultValue` using conditional unwrapping (`[D] extends [undefined] ? (T | undefined) : unknown extends T ? (D extends () => infer R ? R : D) : T`).
-   - Prefer clean unified generic signatures over redundant overloads where polymorphism infers cleanly.
-4. **Dead Code & Boundary Hygiene**: Remove duplicate boolean sub-conditions, unreachable branches, unused local imports/helpers, and redundant optional chaining; fix falsy `0`/`''`/`false` truthiness traps (`!== undefined`); unwrap `key in object` / `Object.hasOwn` guards that block default fallbacks; prevent `{ ...base, key: optional }` from overwriting with `undefined`; complete missing union/interface branches in `switch` and lookup maps.
-5. **Micro-Optimizations, Deduplication & Ordering**: Extract duplicated internal logic into a shared helper function or private method when it does not alter behavior, public API, or architecture; cache `.length` in indexed loops, add empty-collection early exits, hoist loop invariants, extract magic numbers into documented constants, unify check styles inside loops, add bundler annotations (e.g. `/* #__PURE__ */`) and reorder class members **when required by the project's conventions**.
+### Safe In-Place Auto-Fixes (`P2` & Non-Behavioral `P1` Bugs — Apply Immediately & Log in Artifact Section 2)
+- **`P2` (Always Fix In-Place)**:
+  1. **Typos**: Spelling/grammar fixes in comments, messages, string constants, or local variable names.
+  2. **JSDoc/TSDoc**: Add missing documentation matching the project's format conventions.
+  3. **Non-Breaking Typing Ergonomics**:
+     - Widen overly narrow input parameters when runtime checks already safely coerce broader inputs (eliminating caller casts).
+     - Widen read-only array params from `T[]` to `readonly T[]`; ensure exported signatures expose referenced types in barrels to prevent `TS4023`.
+     - Fix lost generic return-type inference from `defaultValue` using conditional unwrapping (`[D] extends [undefined] ? (T | undefined) : unknown extends T ? (D extends () => infer R ? R : D) : T`).
+     - Prefer clean unified generic signatures over redundant overloads where polymorphism infers cleanly.
+  4. **Dead Code & Boundary Hygiene**: Remove duplicate boolean sub-conditions, unreachable branches, unused local imports/helpers, and redundant optional chaining; fix falsy `0`/`''`/`false` truthiness traps (`!== undefined`); unwrap `key in object` / `Object.hasOwn` guards that block default fallbacks; prevent `{ ...base, key: optional }` from overwriting with `undefined`; complete missing union/interface branches in `switch` and lookup maps.
+  5. **Light Optimizations, Deduplication & Ordering**: Apply safe, meaningful light optimizations in-place when they clearly improve readability, maintainability, or performance without altering behavior, public API, or architecture — e.g., extracting genuinely duplicated logic into a shared helper function or private method, caching `.length` in indexed loops, adding empty-collection early exits, hoisting loop invariants, extracting magic numbers into documented constants, unifying check styles inside loops, adding bundler annotations (e.g. `/* #__PURE__ */`), and reordering class members **when required by the project's conventions**. **No pointless refactoring**: never create single-use wrappers, trivial one-line helpers, or speculative abstractions that obscure code or add indirection without real benefit.
+- **`P1` Bugs Without Logic Change (Fix In-Place)**:
+  - If a `P1` finding is an objective bug and fixing it does **not** change any intended logic, behavior, architecture, or public API contract, fix it immediately in-place and log it in Artifact Section 2 (verify with relevant checks/tests).
 
-### Prohibited Without Explicit Developer Approval (`P0`/`P1`)
-- Large architectural refactors, component/class rewrites, behavior changes, deletions, or **breaking public API changes** (narrowing params, removing/reordering args, renaming exports/props). Document these under **Section 3** of the artifact.
+### Prohibited Without Explicit Developer Approval (`P0` / Behavioral `P1`)
+- `P0` blockers, large architectural refactors, component/class rewrites, deletions, **behavior/logic changes**, or **breaking public API changes** (narrowing params, removing/reordering args, renaming exports/props). Document these under **Section 3** of the artifact.
 
 ---
 
@@ -119,13 +122,13 @@ Every finding MUST pass a two-step gate:
 | Severity | Deduction | Grade Cap & Gate |
 |---|---|---|
 | `P0` (Critical / Blocker) | `-25` to `-40` | Caps at `D`/`F`; freezes finalization |
-| `P1` (Major / Breaking) | `-10` to `-15` | Caps at `C`; freezes finalization |
+| `P1` (Major / Breaking) | `-10` to `-15` initial (`+0` if fixed in-place) | Auto-fixed in-place if a bug with no intended logic/API/architecture change; otherwise caps at `C` and freezes finalization |
 | `P2` (Minor / Auto-Fixed) | `-2` to `-5` initial (`+0` post-fix) | Auto-fixed in-place; Fast Track allowed |
 | `P3` (Nit) | `0` to `-2` | Optional suggestion; Fast Track allowed |
 
 - **Required Sections (Include ONLY These 3 by Default)**:
   1. **Executive Summary & Quality Score**: Grade and score (show `initial -> post-fix` if `P2` fixes were applied) + Category Ratings table (`Architecture & Modularity`, `Dependencies & Usages`, `Modernity vs Legacy`, `Component / Class / Hook Design`, `Security`, `Accessibility & ARIA`, `SSR & Isomorphism`, `Memory Safety`, `Bugs & Edge Cases`, `Unit Tests`, `Project Rules`; use `N/A` where irrelevant).
-  2. **Applied Immediate Fixes (`P2`)**: For each fix list `file:lines`, category, rationale, `diff`, and test result — or state *"No automated fixes required (code is originally clean)"*.
+  2. **Applied Immediate Fixes (`P2` & Non-Behavioral `P1`)**: For each fix list `file:lines`, severity, category, rationale, `diff`, and test result — or state *"No automated fixes required (code is originally clean)"*.
   3. **Detailed Findings & Bugs (`P0`–`P3`)**: File, lines, explanation, and why it matters. **Mandatory for `P0`/`P1`**: deterministic reproduction trace (`Concrete Input / State -> Exact File:Line Path -> Broken Output/Exception vs Expected Contract`), plus concise Before/After diffs when frozen (leave workspace test files untouched until confirmed).
 - **Optional Sections (Omit Unless Explicitly Requested)**:
   - *Deep Dive Architecture*
@@ -137,8 +140,8 @@ Every finding MUST pass a two-step gate:
 ## 5. Post-Review Finalization Protocol
 
 ### Freeze Gate
-- **Fast Track (`0` `P0` and `0` `P1`)**: Do **not** pause for confirmation — immediately run Steps 1–5 in the same turn and advance to the next batch item (respecting freshness & per-run caps).
-- **Frozen (`P0` or `P1` present)**: Freeze Steps 1–4 and halt batch progression until the developer confirms (`«готово»` / `«готова»`, `«код-ревью готово»` / `«код ревью готово»`, `«закончили код-ревью»` / `«закончили»`, `«review complete»` / `«ready»`).
+- **Fast Track (`0` unresolved `P0` and `0` unresolved `P1`)**: Do **not** pause for confirmation — immediately run Steps 1–5 in the same turn and advance to the next batch item (respecting freshness & per-run caps).
+- **Frozen (unresolved `P0`, or `P1` changing intended logic/API/architecture)**: Freeze Steps 1–4 and halt batch progression until the developer confirms (`«готово»` / `«готова»`, `«код-ревью готово»` / `«код ревью готово»`, `«закончили код-ревью»` / `«закончили»`, `«review complete»` / `«ready»`).
 
 ### Finalization Steps
 1. **Update Registry (`<ai-review-path>`)**: Create if missing; remove any duplicate entry for the entity and append it at the end of `packages/<pkg>/ai-review.md` or `./ai-review.md`.
@@ -153,6 +156,6 @@ Every finding MUST pass a two-step gate:
 
 1. **Check Registry & Git**: Verify `packages/<pkg>/ai-review.md` or `./ai-review.md` — stop/skip if unchanged since last review.
 2. **Resolve Dependencies**: Traverse intra-project runtime imports bottom-up from leaf dependencies (respecting `8`/`12`/`24` caps unless overridden by the developer).
-3. **Audit & Apply `P2` Fixes**: Trace real scenarios, filter out hypothetical nitpicks, check architecture/security/SSR/memory/performance/project rules, and apply safe `P2` fixes in-place.
+3. **Audit & Apply Safe Fixes**: Trace real scenarios, filter out hypothetical nitpicks, check architecture/security/SSR/memory/performance/project rules, and apply `P2` fixes (including meaningful light optimizations, avoiding pointless abstractions) and non-behavioral `P1` bug fixes in-place.
 4. **Write Artifact**: Save `code_review_<target>.md` in the AI tool's artifact directory (never inside the repo).
-5. **Finalize or Freeze**: If `0` `P0`/`P1`, update `ai-review.md`, run tests/Storybook/linter/typecheck, and report in chat; if `P0`/`P1` exist, freeze finalization and report blockers with reproduction traces.
+5. **Finalize or Freeze**: If `0` unresolved `P0`/`P1`, update `ai-review.md`, run tests/Storybook/linter/typecheck, and report in chat; if `P0` or behavior-/API-/architecture-changing `P1` findings remain, freeze finalization and report blockers with reproduction traces.

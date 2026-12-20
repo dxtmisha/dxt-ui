@@ -71,11 +71,12 @@ function createMountedAccordion(
 
 describe('Accordion (Unit)', () => {
   describe('Initialization, model sync, and lazy dependencies', () => {
-    it('should initialize model eagerly and keep event, head, and motionTransform lazy', () => {
+    it('should initialize model and open eagerly and keep event, head, and motionTransform lazy', () => {
       const { accordion } = createMountedAccordion({ open: true })
 
-      expect(accordion.open.value).toBe(true)
+      expect(accordion.i('open').open.value).toBe(true)
       expect(accordion.instantiatedItems.model).toBeDefined()
+      expect(accordion.instantiatedItems.open).toBeDefined()
       expect(accordion.instantiatedItems.event).toBeUndefined()
       expect(accordion.instantiatedItems.head).toBeUndefined()
       expect(accordion.instantiatedItems.motionTransform).toBeUndefined()
@@ -84,12 +85,12 @@ describe('Accordion (Unit)', () => {
     it('should initialize open from modelOpen when open is undefined or false', async () => {
       const { accordion, props } = createMountedAccordion({ open: false, modelOpen: true })
 
-      expect(accordion.open.value).toBe(true)
+      expect(accordion.i('open').open.value).toBe(true)
 
       props.modelOpen = false
       await nextTick()
 
-      expect(accordion.open.value).toBe(false)
+      expect(accordion.i('open').open.value).toBe(false)
     })
 
     it('should disable clickOpen in motionTransform when cellAttrs.disabled is true', () => {
@@ -101,22 +102,22 @@ describe('Accordion (Unit)', () => {
       expect(accordion.i('motionTransform').binds.value.clickOpen).toBe(false)
     })
 
-    it('should synchronize open state when props.open changes and via update()', async () => {
+    it('should synchronize open state when props.open changes and via AccordionOpen.update()', async () => {
       const { accordion, props, emitSpy } = createMountedAccordion({ open: false })
 
-      expect(accordion.open.value).toBe(false)
+      expect(accordion.i('open').open.value).toBe(false)
 
       props.open = true
       await nextTick()
 
-      expect(accordion.open.value).toBe(true)
+      expect(accordion.i('open').open.value).toBe(true)
       expect(emitSpy).toHaveBeenCalledWith('update:open', true)
       expect(emitSpy).toHaveBeenCalledWith('update:modelOpen', true)
 
       props.open = false
       await nextTick()
 
-      expect(accordion.open.value).toBe(false)
+      expect(accordion.i('open').open.value).toBe(false)
       expect(emitSpy).toHaveBeenCalledWith('update:open', false)
       expect(emitSpy).toHaveBeenCalledWith('update:modelOpen', false)
     })
@@ -133,7 +134,7 @@ describe('Accordion (Unit)', () => {
 
       const cellBinds = accordion.bindsCell
       expect(cellBinds.label).toBe('Header Title')
-      expect(cellBinds.dynamic).toBe(true)
+      expect(cellBinds.dynamic).toBe(false)
     })
   })
 
@@ -180,24 +181,24 @@ describe('Accordion (Unit)', () => {
     })
   })
 
-  describe('onEmitsTransform event forwarding and open synchronization', () => {
-    it('should update open and forward transform, transformLite, update:open, and update:modelOpen events', () => {
+  describe('MotionTransform event listeners and open synchronization', () => {
+    it('should sync open and emit transform and transformLite from onTransform without duplicating model emits', async () => {
       const { accordion, emitSpy } = createMountedAccordion({ open: false })
       const nativeEvent = new MouseEvent('click')
+      const extra = accordion.getMotionTransformExtra()
+      const onTransform = extra.onTransform as (event: Event | undefined, options: { type: string, open: boolean }) => void
 
-      accordion.onEmitsTransform('transform', nativeEvent, { type: 'head', open: true })
-      expect(accordion.open.value).toBe(true)
+      expect(extra.onTransformLite).toBeUndefined()
+      expect(extra['onUpdate:open']).toBeUndefined()
+
+      onTransform(nativeEvent, { type: 'head', open: true })
+      await nextTick()
+
+      expect(accordion.i('open').open.value).toBe(true)
       expect(emitSpy).toHaveBeenCalledWith('transform', nativeEvent, { type: 'head', open: true })
-
-      accordion.onEmitsTransform('transformLite', { type: 'body', open: false })
-      expect(accordion.open.value).toBe(false)
-      expect(emitSpy).toHaveBeenCalledWith('transformLite', { type: 'body', open: false })
-
-      accordion.onEmitsTransform('update:open', true)
-      expect(emitSpy).toHaveBeenCalledWith('update:open', true)
-
-      accordion.onEmitsTransform('update:modelOpen', false)
-      expect(emitSpy).toHaveBeenCalledWith('update:modelOpen', false)
+      expect(emitSpy).toHaveBeenCalledWith('transformLite', { type: 'head', open: true })
+      expect(emitSpy.mock.calls.filter(([name]) => name === 'update:open')).toHaveLength(1)
+      expect(emitSpy.mock.calls.filter(([name]) => name === 'update:modelOpen')).toHaveLength(1)
     })
 
     it('should support constructor injection overrides', () => {
@@ -215,7 +216,7 @@ describe('Accordion (Unit)', () => {
 
     it('should stop the open watcher on unmount without reacting to subsequent prop mutations', async () => {
       const { accordion, props } = createMountedAccordion({ open: false })
-      expect(accordion.open.value).toBe(false)
+      expect(accordion.i('open').open.value).toBe(false)
 
       // Trigger unmount via cleanup
       const unmount = cleanups.pop()
@@ -224,7 +225,7 @@ describe('Accordion (Unit)', () => {
       props.open = true
       await nextTick()
 
-      expect(accordion.open.value).toBe(false)
+      expect(accordion.i('open').open.value).toBe(false)
     })
   })
 })

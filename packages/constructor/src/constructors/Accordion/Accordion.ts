@@ -1,4 +1,4 @@
-import { ref, watch, type Ref } from 'vue'
+import type { Ref } from 'vue'
 import {
   type ConstrBind,
   type ConstrEmit,
@@ -11,10 +11,12 @@ import {
 import { EventClickInclude } from '../../classes/EventClickInclude'
 import { ModelInclude } from '../../classes/ModelInclude'
 import {
-  type MotionTransformEmits,
+  type MotionTransformEmitOptions,
   MotionTransformInclude
 } from '../MotionTransform'
+import { AccordionGroup } from './AccordionGroup'
 import { AccordionHead } from './AccordionHead'
+import { AccordionOpen } from './AccordionOpen'
 
 import type { AccordionProps } from './props'
 import type {
@@ -27,12 +29,16 @@ import type {
 export type AccordionConstructors = {
   /** Event click constructor / Конструктор события клика */
   event: typeof EventClickInclude
+  /** Group manager constructor / Конструктор менеджера групп */
+  group: typeof AccordionGroup
   /** Header cell constructor / Конструктор ячейки заголовка */
   head: typeof AccordionHead
   /** Model synchronization constructor / Конструктор синхронизации модели */
   model: typeof ModelInclude<boolean>
   /** Motion transform manager constructor / Конструктор менеджера анимации переходов */
   motionTransform: typeof MotionTransformInclude
+  /** Open state manager constructor / Конструктор менеджера состояния открытия */
+  open: typeof AccordionOpen
 }
 
 /**
@@ -52,12 +58,6 @@ export class Accordion extends DesignLogicAbstract<
   AccordionProps,
   AccordionConstructors
 > {
-  /** Open state reference / Ссылка на состояние открытия */
-  readonly open: Ref<boolean> = ref<boolean>(Boolean(this.getOpenProp()))
-
-  /** Cleanup function for open prop watcher / Функция очистки наблюдателя свойства open */
-  protected watchStop?: () => void
-
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<AccordionConstructors> = {
     event: {
@@ -66,6 +66,15 @@ export class Accordion extends DesignLogicAbstract<
         undefined,
         undefined,
         this.emits
+      ]
+    },
+    group: {
+      item: AccordionGroup,
+      conditions: () => AccordionGroup.is(this.props),
+      canCreate: () => AccordionGroup.is(this.props),
+      parameters: () => [
+        this.props,
+        () => this.i('open')
       ]
     },
     head: {
@@ -81,14 +90,14 @@ export class Accordion extends DesignLogicAbstract<
       parameters: () => [
         'open',
         this.emits,
-        this.open
+        this.i('open').open
       ]
     },
     motionTransform: {
       item: MotionTransformInclude,
       parameters: () => [
         () => ({
-          open: this.getOpenProp(),
+          open: this.i('open').getProp() ?? (AccordionGroup.is(this.props) ? this.i('open').open.value : undefined),
           clickOpen: this.props.cellAttrs?.disabled
             ? false
             : this.props.clickOpen,
@@ -97,8 +106,17 @@ export class Accordion extends DesignLogicAbstract<
         }),
         this.naming,
         this.components,
-        this.onEmitsTransform,
-        () => this.i('head').getBindsSection(this.getOpenProp())
+        undefined,
+        () => ({
+          ...this.i('head').getBindsSection(this.i('open').getProp()),
+          onTransform: this.onTransform
+        })
+      ]
+    },
+    open: {
+      item: AccordionOpen,
+      parameters: () => [
+        this.props
       ]
     }
   }
@@ -158,94 +176,18 @@ export class Accordion extends DesignLogicAbstract<
   }
 
   /**
-   * Updates the open state based on props.
+   * Handles MotionTransform `transform` event, syncs open state, and emits transform events.
    *
-   * Обновляет состояние открытия на основе свойств.
+   * Обрабатывает событие `transform` у MotionTransform, синхронизирует состояние открытия и вызывает события трансформации.
+   * @param event native event / нативное событие
+   * @param options transform emit options / параметры события трансформации
    */
-  readonly update = (): void => {
-    this.open.value = Boolean(this.getOpenProp())
-  }
-
-  /**
-   * Dispatches MotionTransform events and synchronizes the open state.
-   *
-   * Диспетчеризирует события MotionTransform и синхронизирует состояние открытия.
-   * @param type event name / название события
-   * @param args event arguments / аргументы события
-   */
-  readonly onEmitsTransform: ConstrEmit<MotionTransformEmits> = (
-    type: keyof MotionTransformEmits,
-    ...args: unknown[]
+  protected readonly onTransform = (
+    event: Event | undefined,
+    options: MotionTransformEmitOptions
   ): void => {
-    if (type === 'transform') {
-      const [event, options] = args as MotionTransformEmits['transform']
-
-      if (typeof options?.open === 'boolean') {
-        this.open.value = options.open
-      }
-
-      this.emits?.('transform', event, options)
-    } else if (type === 'transformLite') {
-      const [options] = args as MotionTransformEmits['transformLite']
-
-      if (typeof options?.open === 'boolean') {
-        this.open.value = options.open
-      }
-
-      this.emits?.('transformLite', options)
-    } else if (type === 'update:open') {
-      const [value] = args as MotionTransformEmits['update:open']
-      this.emits?.('update:open', value)
-    } else if (type === 'update:modelOpen') {
-      const [value] = args as MotionTransformEmits['update:modelOpen']
-      this.emits?.('update:modelOpen', value)
-    }
-  }
-
-  /**
-   * Setup lifecycle listeners and watchers on mount.
-   *
-   * Настройка слушателей жизненного цикла и наблюдателей при монтировании.
-   */
-  protected override readonly onMounted = (): void => {
-    this.resetWatch()
-    this.watchStop = watch(() => this.getOpenProp(), this.update)
-    this.update()
-  }
-
-  /**
-   * Cleanup lifecycle watchers on unmount.
-   *
-   * Очистка наблюдателей жизненного цикла при размонтировании.
-   */
-  protected override readonly onUnmounted = (): void => {
-    this.resetWatch()
-  }
-
-  /**
-   * Resolves the incoming open state across open and modelOpen props.
-   *
-   * Разрешает входное состояние открытия с учётом свойств open и modelOpen.
-   * @returns resolved open flag or undefined / разрешённый флаг открытия или undefined
-   */
-  protected getOpenProp(): boolean | undefined {
-    if (
-      this.props.open === undefined
-      && this.props.modelOpen === undefined
-    ) {
-      return undefined
-    }
-
-    return Boolean(this.props.open || this.props.modelOpen)
-  }
-
-  /**
-   * Stops and resets the active open prop watcher.
-   *
-   * Останавливает и сбрасывает активный наблюдатель свойства open.
-   */
-  protected resetWatch(): void {
-    this.watchStop?.()
-    this.watchStop = undefined
+    this.i('open').sync(options?.open)
+    this.emits?.('transform', event, options)
+    this.emits?.('transformLite', options)
   }
 }

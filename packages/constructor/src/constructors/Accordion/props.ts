@@ -41,6 +41,9 @@ export type AccordionPropsBasic<
 
     /** Additional attributes for the header cell component / Дополнительные атрибуты для компонента ячейки заголовка */
     cellAttrs?: ConstrBind<Cell>
+
+    /** Group identifier for mutually exclusive auto-closing / Идентификатор группы для взаимоисключающего автозакрытия */
+    group?: string
   }
 
 /**

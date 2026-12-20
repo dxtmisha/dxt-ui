@@ -153,13 +153,12 @@ export class AccordionDesign<
    * @returns virtual node or undefined / виртуальный узел или undefined
    */
   readonly renderHead = (
-    { isOpen, binds }: MotionTransformControlItem
+    { isOpen }: MotionTransformControlItem
   ): VNode | undefined => {
     return this.components?.renderOne(
       'cell',
       mergeProps(
         this.item.bindsCell,
-        binds,
         {
           iconTurn: isOpen,
           class: this.classes?.value.head

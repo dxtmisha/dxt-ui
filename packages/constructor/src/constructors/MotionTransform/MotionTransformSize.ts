@@ -72,12 +72,26 @@ export class MotionTransformSize {
       this.contextHeight = `${rect.height}px`
 
       if (elementHead) {
+        const targetElement = element.getElement()
+        let borderHeight = 0
+
+        if (targetElement) {
+          const computedStyle = window.getComputedStyle(targetElement)
+
+          if (computedStyle.boxSizing === 'border-box') {
+            borderHeight = (parseFloat(computedStyle.borderTopWidth) || 0)
+              + (parseFloat(computedStyle.borderBottomWidth) || 0)
+          }
+        }
+
+        const headHeight = elementHead.offsetHeight ?? 0
+
         this.headWidth = `${rect.width}px`
-        this.headHeight = `${elementHead.offsetHeight ?? '0'}px`
+        this.headHeight = `${headHeight + borderHeight}px`
         this.headScale = headScale.toString()
 
         if (elementBody) {
-          this.bodyHeight = `${elementBody.offsetHeight + (element.isSection() ? elementHead.offsetHeight : 0)}px`
+          this.bodyHeight = `${elementBody.offsetHeight + (element.isSection() ? headHeight : 0) + borderHeight}px`
         }
       }
     }

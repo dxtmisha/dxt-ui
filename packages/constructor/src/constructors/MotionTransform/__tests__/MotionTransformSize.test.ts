@@ -23,6 +23,7 @@ describe('MotionTransformSize', () => {
         rect: { top: 20, left: 10, width: 100, height: 100 } as DOMRect,
         elementHead: head,
         elementBody: body,
+        getElement: () => undefined,
         isSection: () => false
       } as unknown as MotionTransformElement
 
@@ -67,6 +68,7 @@ describe('MotionTransformSize', () => {
         rect: { top: 0, left: 0, width: 200, height: 40 } as DOMRect,
         elementHead: head,
         elementBody: body,
+        getElement: () => undefined,
         isSection: () => true
       } as unknown as MotionTransformElement
 
@@ -74,6 +76,36 @@ describe('MotionTransformSize', () => {
       size.update()
 
       expect(size.bodyHeight).toBe('160px')
+    })
+
+    it('should include vertical border widths in headHeight and bodyHeight for border-box elements', () => {
+      const root = document.createElement('div')
+      const head = document.createElement('div')
+      const body = document.createElement('div')
+      Object.defineProperty(head, 'offsetHeight', { value: 104 })
+      Object.defineProperty(body, 'offsetHeight', { value: 40 })
+
+      vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1000)
+      vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(800)
+      vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+        boxSizing: 'border-box',
+        borderTopWidth: '1px',
+        borderBottomWidth: '2px'
+      } as CSSStyleDeclaration)
+
+      const elementMock = {
+        rect: { top: 0, left: 0, width: 973, height: 105 } as DOMRect,
+        elementHead: head,
+        elementBody: body,
+        getElement: () => root,
+        isSection: () => true
+      } as unknown as MotionTransformElement
+
+      const size = new MotionTransformSize(() => elementMock)
+      size.update()
+
+      expect(size.headHeight).toBe('107px')
+      expect(size.bodyHeight).toBe('147px')
     })
   })
 
