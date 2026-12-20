@@ -12,6 +12,7 @@ import { ArrowElementTarget } from './ArrowElementTarget'
 import { ArrowEvent } from './ArrowEvent'
 import { ArrowParent } from './ArrowParent'
 import { ArrowPosition } from './ArrowPosition'
+import { ArrowTheme } from './ArrowTheme'
 
 import type { AriaList } from '../../types/ariaTypes'
 import { ArrowDirection } from './basicTypes'
@@ -34,6 +35,8 @@ export type ArrowConstructors = {
   parent: typeof ArrowParent
   /** Arrow position constructor / Конструктор позиции стрелки */
   position: typeof ArrowPosition
+  /** Theme change tracking constructor / Конструктор отслеживания смены темы */
+  theme: typeof ArrowTheme
 }
 
 /**
@@ -91,6 +94,13 @@ export class Arrow extends DesignLogicAbstract<
         this.props,
         () => this.i('element'),
         () => this.i('elementTarget'),
+        () => this.i('parent')
+      ]
+    },
+    theme: {
+      item: ArrowTheme,
+      conditions: () => true,
+      parameters: () => [
         () => this.i('parent')
       ]
     }

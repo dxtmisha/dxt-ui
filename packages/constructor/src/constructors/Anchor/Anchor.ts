@@ -254,7 +254,10 @@ export class Anchor extends DesignLogicAbstract<
    * Отменяет ожидающий кадр анимации начального фокуса при размонтировании.
    */
   protected override readonly onUnmounted = (): void => {
-    if (this.frameId !== undefined && typeof cancelAnimationFrame !== 'undefined') {
+    if (
+      this.frameId !== undefined
+      && typeof cancelAnimationFrame !== 'undefined'
+    ) {
       cancelAnimationFrame(this.frameId)
       this.frameId = undefined
     }

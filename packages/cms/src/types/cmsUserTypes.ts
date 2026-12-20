@@ -4,6 +4,7 @@ import type { UseApiRef } from '@dxtmisha/functional'
 import type { CmsPermissionList } from '../classes/CmsPermissionList'
 import type { CmsRoleList } from '../classes/CmsRoleList'
 import type { CmsSessionItem } from '../classes/CmsSessionItem'
+import type { CmsUserItem } from '../classes/CmsUserItem'
 import type { CmsCreatedOriginRelation } from './cmsCreatedOriginTypes'
 import type { CmsRolesRelation } from './cmsRoleTypes'
 import type { CmsSession } from './cmsSessionTypes'
@@ -78,6 +79,8 @@ export interface CmsAuthSessionData {
 export interface UseCmsUserReturn {
   /** Current authenticated user / Текущий аутентифицированный пользователь */
   user: ComputedRef<CmsUser | undefined>
+  /** Current authenticated user item wrapper / Обёртка текущего аутентифицированного пользователя */
+  userItem: ComputedRef<CmsUserItem>
   /** Current active session item wrapper / Обёртка текущей активной сессии */
   userSession: ComputedRef<CmsSessionItem>
   /** Whether the user is currently authenticated / Признак активной аутентификации пользователя */

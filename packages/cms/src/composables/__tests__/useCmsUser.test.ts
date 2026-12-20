@@ -63,6 +63,7 @@ describe('useCmsUser', () => {
 
     expect(mockUseApiRef).toHaveBeenCalledWith('/api/cms/auth/me')
     expect(cmsUser.user.value).toBeUndefined()
+    expect(cmsUser.userItem.value.hasData()).toBe(false)
     expect(cmsUser.userSession.value.hasData()).toBe(false)
     expect(cmsUser.isUserAuthenticated.value).toBe(false)
     expect(cmsUser.userRoles.value.hasData()).toBe(false)
@@ -109,6 +110,8 @@ describe('useCmsUser', () => {
 
     ;(mockData.value as { value: unknown }).value = payload
     expect(cmsUser.user.value).toEqual(payload.user)
+    expect(cmsUser.userItem.value.getData()).toEqual(payload.user)
+    expect(cmsUser.userItem.value.getId()).toBe(1)
     expect(cmsUser.userSession.value.getData()).toEqual(payload.session)
     expect(cmsUser.userSession.value.getId()).toBe(10)
     expect(cmsUser.isUserAuthenticated.value).toBe(true)

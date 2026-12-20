@@ -7,6 +7,7 @@ import {
 import { CmsApiPath } from '../classes/CmsApiPath'
 import { CmsRoleList } from '../classes/CmsRoleList'
 import { CmsSessionItem } from '../classes/CmsSessionItem'
+import { CmsUserItem } from '../classes/CmsUserItem'
 import type {
   CmsAuthSessionData,
   UseCmsUserReturn
@@ -30,6 +31,8 @@ export const useCmsUser = /* #__PURE__ */ executeUseLocal((): UseCmsUserReturn =
 
   /** Current authenticated user record / Текущая запись аутентифицированного пользователя */
   const user = computed(() => meRequest.data.value?.user)
+  /** Wrapped current authenticated user item / Обёртка текущего аутентифицированного пользователя */
+  const userItem = computed(() => new CmsUserItem(meRequest.data.value?.user))
   /** Wrapped active session item / Обёртка текущей активной сессии */
   const userSession = computed(() => new CmsSessionItem(meRequest.data.value?.session))
   /** Whether both user and session data are present / Признак наличия данных пользователя и сессии */
@@ -63,6 +66,7 @@ export const useCmsUser = /* #__PURE__ */ executeUseLocal((): UseCmsUserReturn =
 
   return {
     user,
+    userItem,
     userSession,
     isUserAuthenticated,
     userRoles,

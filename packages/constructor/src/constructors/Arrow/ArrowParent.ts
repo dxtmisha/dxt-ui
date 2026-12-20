@@ -1,6 +1,6 @@
 // ai-none
 
-import { ref, type Ref, shallowRef, watch } from 'vue'
+import { ref, type Ref, shallowRef, triggerRef, watch } from 'vue'
 import {
   type DesignName,
   DesignLifecycleAbstract,
@@ -113,15 +113,48 @@ export class ArrowParent extends DesignLifecycleAbstract {
   }
 
   /**
+   * Updates the styles of the parent element from its computed styles.
+   *
+   * Обновляет стили родительского элемента по его вычисленным стилям.
+   */
+  readonly update = (): void => {
+    this.startAnimationFrame(() => {
+      const nextParent = this.element.value?.parentElement ?? undefined
+
+      if (this.currentParent && this.currentParent !== nextParent) {
+        this.unset()
+      }
+
+      if (nextParent) {
+        delete nextParent.dataset.arrow
+
+        this.currentParent = nextParent
+        this.styles.value = getComputedStyle(nextParent)
+        triggerRef(this.styles)
+        this.borderColorParent.value = this.styles.value.borderColor
+
+        nextParent.classList.add(this.naming.getSubClass('parent'))
+        nextParent.style.setProperty(this.naming.getStyle('height'), String(this.elementItem().height))
+
+        if (this.isBorder()) {
+          nextParent.dataset.arrow = 'border'
+        } else {
+          delete nextParent.dataset.arrow
+        }
+      }
+    })
+  }
+
+  /**
    * Hook executed when component mounts.
    *
    * Хук, выполняемый при монтировании компонента.
    */
   override readonly onMounted = (): void => {
     this.stopWatch()
-    this.make()
+    this.update()
     this.registerWatch(
-      watch(this.element, this.make)
+      watch(this.element, this.update)
     )
   }
 
@@ -143,38 +176,6 @@ export class ArrowParent extends DesignLifecycleAbstract {
    */
   protected getElementParentForUnset(): HTMLElement | undefined {
     return this.currentParent ?? this.element.value?.parentElement ?? undefined
-  }
-
-  /**
-   * Method for creating styles for the parent element.
-   *
-   * Метод для создания стилей для родительского элемента.
-   */
-  protected readonly make = (): void => {
-    this.startAnimationFrame(() => {
-      const nextParent = this.element.value?.parentElement ?? undefined
-
-      if (this.currentParent && this.currentParent !== nextParent) {
-        this.unset()
-      }
-
-      if (nextParent) {
-        delete nextParent.dataset.arrow
-
-        this.currentParent = nextParent
-        this.styles.value = getComputedStyle(nextParent)
-        this.borderColorParent.value = this.styles.value.borderColor
-
-        nextParent.classList.add(this.naming.getSubClass('parent'))
-        nextParent.style.setProperty(this.naming.getStyle('height'), String(this.elementItem().height))
-
-        if (this.isBorder()) {
-          nextParent.dataset.arrow = 'border'
-        } else {
-          delete nextParent.dataset.arrow
-        }
-      }
-    })
   }
 
   /**

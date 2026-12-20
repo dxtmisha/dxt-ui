@@ -10,6 +10,7 @@ export * from './classes/CmsPermissionList'
 export * from './classes/CmsRoleItem'
 export * from './classes/CmsRoleList'
 export * from './classes/CmsSessionItem'
+export * from './classes/CmsUserItem'
 
 // Composables
 export * from './composables/useCmsUser'
