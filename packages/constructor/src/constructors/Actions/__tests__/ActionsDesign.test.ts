@@ -123,7 +123,43 @@ describe('ActionsDesign (Full Component DOM)', () => {
     expect(designClasses.spacer).toBe('d1-actions__spacer')
 
     const spacer = host.querySelector('.d1-actions__spacer')
-    expect(spacer).not.toBeNull()
+    expect(spacer).toBeNull()
+  })
+
+  it('should reverse button DOM order when align is block', async () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    cleanups.push(() => host.remove())
+
+    const TestComponent = defineComponent({
+      setup() {
+        const design = new ActionsDesign(
+          'd1.actions',
+          {
+            align: 'block',
+            list: [
+              { label: 'Cancel' },
+              { label: 'Apply' }
+            ]
+          },
+          {
+            components: {
+              button: ButtonMock
+            } as ActionsComponents
+          }
+        )
+
+        return design.render()
+      }
+    })
+
+    const app = createApp(TestComponent)
+    app.mount(host)
+    cleanups.push(() => app.unmount())
+    await nextTick()
+
+    const labels = Array.from(host.querySelectorAll('button')).map(button => button.textContent)
+    expect(labels).toEqual(['Apply', 'Cancel'])
   })
 
   it('should render primary list buttons with merged buttonAttrs and handle clicks', async () => {

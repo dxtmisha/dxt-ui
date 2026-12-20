@@ -28,8 +28,8 @@ const classesToken = computed<ConstrClasses>(() => ({
   main: {
     // :classes-values [!] System label / Системная метка
     'd1-bars': true,
-    [`d1-bars--padding--${props.padding}`]: inArray(propsValues.padding, props.padding),
-    'd1-bars--paddingByIndent': props.paddingByIndent
+    'd1-bars--paddingByIndent': props.paddingByIndent,
+    [`d1-bars--padding--${props.padding}`]: inArray(propsValues.padding, props.padding)
     // :classes-values [!] System label / Системная метка
   }
 }))

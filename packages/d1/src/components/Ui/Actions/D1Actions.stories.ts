@@ -309,10 +309,10 @@ export const ActionsTestEmptyAndMixed: Story = {
     // 1. Empty layout renders spacer
     const emptySpacer = items[0].querySelector('.d1-actions__spacer')
     await expect(emptySpacer).toBeInTheDocument()
-    await expect(items[0].querySelectorAll('.d1-actions__item').length).toBe(0)
+    expect(items[0].querySelectorAll('.d1-actions__item').length).toBe(0)
 
     // 2. Secondary only
-    await expect(items[1].querySelectorAll('.d1-actions__item').length).toBe(1)
+    expect(items[1].querySelectorAll('.d1-actions__item').length).toBe(1)
 
     // 3. Mixed data list + slotted button
     const mixedButtons = items[2].querySelectorAll('button')

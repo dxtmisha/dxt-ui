@@ -33,9 +33,9 @@ export type ActionsPropsInclude<
 
   // Value
   /** List of action buttons / Список кнопок действий */
-  actionsList?: ConstrBind<Actions['list']>
+  actionsList?: Actions['list']
   /** List of secondary action buttons / Список вторичных кнопок действий */
-  actionsSecondary?: ConstrBind<Actions['listSecondary']>
+  actionsSecondary?: Actions['listSecondary']
 
   // Style
   /** Additional attributes for Actions component / Дополнительные атрибуты для компонента Actions */

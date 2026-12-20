@@ -24,12 +24,12 @@
     },
     "_prop": false
   },
-  "~padding": {
-    "link|padding": "{?cell.padding}"
-  },
   "~paddingByIndent": {
     "paddingX": "{layout.paddingX}",
     "paddingY": "{layout.paddingY}",
     "_default": true
+  },
+  "~padding": {
+    "link|padding": "{?cell.padding}"
   }
 }

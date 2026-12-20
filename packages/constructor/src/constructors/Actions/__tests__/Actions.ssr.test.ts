@@ -150,7 +150,7 @@ describe('Actions SSR (Server-Side Rendering)', () => {
     const app = createSSRApp(TestComponent)
     const html = await renderToString(app)
 
-    expect(html).toContain('d1-actions__spacer')
+    expect(html).not.toContain('d1-actions__spacer')
     expect(html).not.toContain('d1-actions__list')
     expect(html).not.toContain('d1-actions__secondary')
   })

@@ -20,8 +20,8 @@ type PropsToken = {
   divider?: boolean
   dividerLabel?: 'always' | 'none' | 'adaptiveSm' | 'adaptiveMd' | 'adaptiveLg' | 'adaptiveXl' | 'adaptive2xl' | 'containerSm' | 'containerMd' | 'containerLg' | 'containerXl' | 'container2xl'
   iconTop?: boolean
-  padding?: 'sm' | 'md' | 'lg' | 'ySm' | 'yMd' | 'yLg' | 'none'
   paddingByIndent?: boolean
+  padding?: 'sm' | 'md' | 'lg' | 'ySm' | 'yMd' | 'yLg' | 'none'
   // :type [!] System label / Системная метка
 }
 
@@ -38,7 +38,6 @@ export const defaults: Record<never, never> = {
   ...{
     // :default [!] System label / Системная метка
     divider: true,
-    padding: 'none',
     paddingByIndent: true
     // :default [!] System label / Системная метка
   }

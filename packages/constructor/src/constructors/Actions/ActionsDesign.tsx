@@ -204,7 +204,14 @@ export class ActionsDesign<
    * @returns array of separator virtual nodes / массив виртуальных узлов разделителя
    */
   readonly renderSpacer = (): VNode[] => {
-    return [h('div', this.getKeyClass('spacer'))]
+    if (
+      this.item.isList()
+      || this.item.isSecondary()
+    ) {
+      return [h('div', this.getKeyClass('spacer'))]
+    }
+
+    return []
   }
 
   /**
@@ -228,7 +235,9 @@ export class ActionsDesign<
     const children: VNode[] = []
 
     if (list) {
-      list.forEach((item, key) => {
+      const items = this.item.isBlock() ? [...list].reverse() : list
+
+      items.forEach((item, key) => {
         this.components?.renderAdd(
           children,
           'button',

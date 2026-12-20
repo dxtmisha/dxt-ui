@@ -115,6 +115,16 @@ export class Actions extends DesignLogicAbstract<
   }
 
   /**
+   * Checks if the list should be rendered in block alignment order.
+   *
+   * Проверяет, должен ли список отображаться в блочном порядке выравнивания.
+   * @returns true if alignment is block / true, если выравнивание block
+   */
+  isBlock(): boolean {
+    return this.props.align === 'block'
+  }
+
+  /**
    * Checks if the list should be rendered in left alignment order.
    *
    * Проверяет, должен ли список отображаться в порядке выравнивания по левому краю.

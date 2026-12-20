@@ -53,6 +53,11 @@
       }
     }
     
+    &--paddingByIndent {
+      @include ui.paddingX(#{var(--d1-layout-paddingX)});
+      @include ui.paddingY(#{var(--d1-layout-paddingY)});
+    }
+    
     &--padding {
       &--sm {
         @include ui.paddingX(#{var(--d1-sys-spacing-sm)});
@@ -80,11 +85,6 @@
       &--yLg {
         @include ui.paddingY(#{var(--d1-sys-spacing-md)});
       }
-    }
-    
-    &--paddingByIndent {
-      @include ui.paddingX(#{var(--d1-layout-paddingX)});
-      @include ui.paddingY(#{var(--d1-layout-paddingY)});
     }
   }
   // :style [!] System label / Системная метка

@@ -51,6 +51,11 @@
       "color-opacity": "{sys.opacity.surface.disabled}"
     }
   },
+  "~paddingByIndent": {
+    "paddingX": "{layout.paddingX}",
+    "paddingY": "{layout.paddingY}",
+    "_default": true
+  },
   "~padding": {
     "sm": {
       "paddingX": "{sys.spacing.sm}",
@@ -73,12 +78,6 @@
     "yLg": {
       "paddingY": "{sys.spacing.md}"
     },
-    "none": {},
-    "_default": "none"
-  },
-  "~paddingByIndent": {
-    "paddingX": "{layout.paddingX}",
-    "paddingY": "{layout.paddingY}",
-    "_default": true
+    "none": {}
   }
 }

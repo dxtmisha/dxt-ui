@@ -1,12 +1,12 @@
 {
   "main": "{d.actions}",
   "gap": "{sys.spacing.xs}",
-  "~padding": {
-    "link|padding": "{?cell.padding}"
-  },
   "~paddingByIndent": {
     "paddingX": "{layout.paddingX}",
     "paddingY": "{layout.paddingY}",
     "_default": true
+  },
+  "~padding": {
+    "link|padding": "{?cell.padding}"
   }
 }

@@ -14,8 +14,8 @@ type PropsToken = {
   align?: 'none' | 'center' | 'left' | 'right' | 'block' | 'auto'
   flexible?: 'adaptiveSm' | 'adaptiveMd' | 'adaptiveLg' | 'adaptiveXl' | 'adaptive2xl' | 'containerSm' | 'containerMd' | 'containerLg' | 'containerXl' | 'container2xl'
   wrap?: boolean
-  padding?: 'sm' | 'md' | 'lg' | 'ySm' | 'yMd' | 'yLg' | 'none'
   paddingByIndent?: boolean
+  padding?: 'sm' | 'md' | 'lg' | 'ySm' | 'yMd' | 'yLg' | 'none'
   // :type [!] System label / Системная метка
 }
 

@@ -57,6 +57,7 @@ export type ActionsProps = ActionsPropsBasic & ActionsPropsToken
  */
 export const defaultsActions = {
   area: 'actions',
+  role: 'group',
   ...{
     // :default [!] System label / Системная метка
     align: 'right'
