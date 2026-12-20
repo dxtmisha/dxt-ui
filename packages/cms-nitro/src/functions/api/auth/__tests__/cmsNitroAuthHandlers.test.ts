@@ -118,8 +118,6 @@ describe('CMS Nitro Auth Handlers', () => {
     expect(response.status).toBe(200)
     expect(mockApiCmsAuthLogin).toHaveBeenCalledWith(
       {
-        identifier: '',
-        password: '',
         ipAddress: null,
         userAgent: null
       },

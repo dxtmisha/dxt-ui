@@ -12,10 +12,8 @@ import {
   type CmsApiResponse
 } from '@dxtmisha/cms-api'
 
-import {
-  executeCmsNitroAuth,
-  readCmsNitroAuthBody
-} from './executeCmsNitroAuth'
+import { executeCmsNitroAuth } from '../../common/executeCmsNitroAuth'
+import { readCmsNitroBody } from '../../common/readCmsNitroBody'
 import type { CmsNitroAuthHandlerOptions } from '../../../types/cmsNitroTypes'
 
 /**
@@ -31,21 +29,21 @@ export function createCmsAuthSessionRevokeHandler(
   options: CmsNitroAuthHandlerOptions = {}
 ): EventHandlerWithFetch<EventHandlerRequest, Promise<CmsApiResponse<ApiCmsAuthSessionRevokeData>>> {
   return defineHandler(async (event: H3Event) => {
-    const body = await readCmsNitroAuthBody<ApiCmsAuthSessionRevokeOptions>(event)
+    const body = await readCmsNitroBody<ApiCmsAuthSessionRevokeOptions>(event)
     const routeSessionId = getRouterParam(event, 'sessionId')
-    const sessionId = routeSessionId !== undefined
-      ? Number(routeSessionId)
-      : Number(body.sessionId)
-
-    const revokeOptions: ApiCmsAuthSessionRevokeOptions = {
-      sessionId,
-      ...(body.token !== undefined ? { token: body.token } : {}),
-      ...(body.skipTouch !== undefined ? { skipTouch: body.skipTouch } : {})
-    }
 
     return await executeCmsNitroAuth(
       event,
-      () => apiCmsAuthSessionRevoke(revokeOptions, options.authConfig, options.databaseInstance)
+      () => apiCmsAuthSessionRevoke(
+        {
+          ...body,
+          sessionId: routeSessionId !== undefined
+            ? Number(routeSessionId)
+            : Number(body.sessionId)
+        },
+        options.authConfig,
+        options.databaseInstance
+      )
     )
   })
 }

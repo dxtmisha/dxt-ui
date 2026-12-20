@@ -74,14 +74,21 @@ export interface CmsNitroVitePluginOptions extends CmsNitroRuntimeConfig {
 }
 
 /**
+ * Base configuration options for CMS Nitro route handlers /
+ * Базовые опции конфигурации для обработчиков маршрутов CMS Nitro
+ */
+export interface CmsNitroHandlerOptions {
+  /** Optional CMS database instance manager / Необязательный менеджер экземпляра базы данных CMS */
+  databaseInstance?: CmsDbInstance
+}
+
+/**
  * Configuration options for CMS Nitro authentication route handlers /
  * Опции конфигурации для обработчиков маршрутов аутентификации CMS Nitro
  */
-export interface CmsNitroAuthHandlerOptions {
+export interface CmsNitroAuthHandlerOptions extends CmsNitroHandlerOptions {
   /** Optional `CmsAuth` configuration overrides / Необязательные настройки `CmsAuth` */
   authConfig?: CmsAuthConfig
-  /** Optional CMS database instance manager / Необязательный менеджер экземпляра базы данных CMS */
-  databaseInstance?: CmsDbInstance
 }
 
 /**

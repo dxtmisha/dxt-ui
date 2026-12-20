@@ -13,10 +13,8 @@ import {
   type CmsAuthSessionData
 } from '@dxtmisha/cms-api'
 
-import {
-  executeCmsNitroAuth,
-  readCmsNitroAuthBody
-} from './executeCmsNitroAuth'
+import { executeCmsNitroAuth } from '../../common/executeCmsNitroAuth'
+import { readCmsNitroBody } from '../../common/readCmsNitroBody'
 import type { CmsNitroAuthHandlerOptions } from '../../../types/cmsNitroTypes'
 
 /**
@@ -32,14 +30,12 @@ export function createCmsAuthLoginHandler(
   options: CmsNitroAuthHandlerOptions = {}
 ): EventHandlerWithFetch<EventHandlerRequest, Promise<CmsApiResponse<CmsAuthSessionData>>> {
   return defineHandler(async (event: H3Event) => {
-    const body = await readCmsNitroAuthBody<CmsAuthLoginOptions>(event)
-    const loginOptions: CmsAuthLoginOptions = {
-      identifier: typeof body.identifier === 'string' ? body.identifier : '',
-      password: typeof body.password === 'string' ? body.password : '',
+    const body = await readCmsNitroBody<CmsAuthLoginOptions>(event)
+    const loginOptions = {
+      ...body,
       ipAddress: body.ipAddress ?? getRequestIP(event, { xForwardedFor: true }) ?? null,
-      userAgent: body.userAgent ?? getRequestHeader(event, 'user-agent') ?? null,
-      ...(body.metadata !== undefined ? { metadata: body.metadata } : {})
-    }
+      userAgent: body.userAgent ?? getRequestHeader(event, 'user-agent') ?? null
+    } as CmsAuthLoginOptions
 
     return await executeCmsNitroAuth(
       event,

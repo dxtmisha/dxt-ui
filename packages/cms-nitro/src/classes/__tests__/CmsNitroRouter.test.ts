@@ -11,7 +11,22 @@ vi.mock('@dxtmisha/cms-api', async (importOriginal) => {
     apiCmsAuthLogoutAll: vi.fn(async () => ({ status: 'success', data: { revokedCount: 2 } })),
     apiCmsAuthMe: vi.fn(async () => ({ status: 'success', data: { user: { id: 1 }, session: { id: 10 } } })),
     apiCmsAuthSessionList: vi.fn(async () => ({ status: 'success', data: [] })),
-    apiCmsAuthSessionRevoke: vi.fn(async () => ({ status: 'success', data: { revoked: true } }))
+    apiCmsAuthSessionRevoke: vi.fn(async () => ({ status: 'success', data: { revoked: true } })),
+    apiCmsCreatedOriginCreate: vi.fn(async () => ({ status: 'success', data: { id: 1 } })),
+    apiCmsCreatedOriginDelete: vi.fn(async () => ({ status: 'success', data: undefined })),
+    apiCmsCreatedOriginGet: vi.fn(async () => ({ status: 'success', data: { id: 1 } })),
+    apiCmsCreatedOriginList: vi.fn(async () => ({ status: 'success', data: { items: [], total: 0 } })),
+    apiCmsCreatedOriginUpdate: vi.fn(async () => ({ status: 'success', data: { id: 1 } })),
+    apiCmsPermissionCreate: vi.fn(async () => ({ status: 'success', data: { id: 1 } })),
+    apiCmsPermissionDelete: vi.fn(async () => ({ status: 'success', data: undefined })),
+    apiCmsPermissionGet: vi.fn(async () => ({ status: 'success', data: { id: 1 } })),
+    apiCmsPermissionList: vi.fn(async () => ({ status: 'success', data: { items: [], total: 0 } })),
+    apiCmsPermissionUpdate: vi.fn(async () => ({ status: 'success', data: { id: 1 } })),
+    apiCmsRoleCreate: vi.fn(async () => ({ status: 'success', data: { id: 1 } })),
+    apiCmsRoleDelete: vi.fn(async () => ({ status: 'success', data: undefined })),
+    apiCmsRoleGet: vi.fn(async () => ({ status: 'success', data: { id: 1 } })),
+    apiCmsRoleList: vi.fn(async () => ({ status: 'success', data: { items: [], total: 0 } })),
+    apiCmsRoleUpdate: vi.fn(async () => ({ status: 'success', data: { id: 1 } }))
   }
 })
 
@@ -73,6 +88,27 @@ describe('CmsNitroRouter', () => {
 
       const subAppResponse = await instance.getApp().request('/auth/me', { method: 'GET' })
       expect(subAppResponse.status).toBe(200)
+
+      for (const resource of ['created-origins', 'permissions', 'roles']) {
+        expect((await router.request(`/cms/${resource}`, { method: 'GET' })).status).toBe(200)
+        expect((await router.request(`/cms/${resource}/1`, { method: 'GET' })).status).toBe(200)
+        expect((await router.request(`/cms/${resource}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ code: 'test', name: 'Test' })
+        })).status).toBe(200)
+        expect((await router.request(`/cms/${resource}/1`, {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ name: 'Updated' })
+        })).status).toBe(200)
+        expect((await router.request(`/cms/${resource}/1`, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ name: 'Patched' })
+        })).status).toBe(200)
+        expect((await router.request(`/cms/${resource}/1`, { method: 'DELETE' })).status).toBe(200)
+      }
     })
   })
 

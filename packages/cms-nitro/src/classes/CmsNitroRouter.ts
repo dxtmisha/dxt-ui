@@ -7,6 +7,21 @@ import { createCmsAuthLogoutHandler } from '../functions/api/auth/createCmsAuthL
 import { createCmsAuthMeHandler } from '../functions/api/auth/createCmsAuthMeHandler'
 import { createCmsAuthSessionListHandler } from '../functions/api/auth/createCmsAuthSessionListHandler'
 import { createCmsAuthSessionRevokeHandler } from '../functions/api/auth/createCmsAuthSessionRevokeHandler'
+import { createCmsCreatedOriginCreateHandler } from '../functions/api/createdOrigin/createCmsCreatedOriginCreateHandler'
+import { createCmsCreatedOriginDeleteHandler } from '../functions/api/createdOrigin/createCmsCreatedOriginDeleteHandler'
+import { createCmsCreatedOriginGetHandler } from '../functions/api/createdOrigin/createCmsCreatedOriginGetHandler'
+import { createCmsCreatedOriginListHandler } from '../functions/api/createdOrigin/createCmsCreatedOriginListHandler'
+import { createCmsCreatedOriginUpdateHandler } from '../functions/api/createdOrigin/createCmsCreatedOriginUpdateHandler'
+import { createCmsPermissionCreateHandler } from '../functions/api/permission/createCmsPermissionCreateHandler'
+import { createCmsPermissionDeleteHandler } from '../functions/api/permission/createCmsPermissionDeleteHandler'
+import { createCmsPermissionGetHandler } from '../functions/api/permission/createCmsPermissionGetHandler'
+import { createCmsPermissionListHandler } from '../functions/api/permission/createCmsPermissionListHandler'
+import { createCmsPermissionUpdateHandler } from '../functions/api/permission/createCmsPermissionUpdateHandler'
+import { createCmsRoleCreateHandler } from '../functions/api/role/createCmsRoleCreateHandler'
+import { createCmsRoleDeleteHandler } from '../functions/api/role/createCmsRoleDeleteHandler'
+import { createCmsRoleGetHandler } from '../functions/api/role/createCmsRoleGetHandler'
+import { createCmsRoleListHandler } from '../functions/api/role/createCmsRoleListHandler'
+import { createCmsRoleUpdateHandler } from '../functions/api/role/createCmsRoleUpdateHandler'
 import type {
   CmsNitroAuthHandlerOptions,
   CmsNitroRouterOptions
@@ -124,6 +139,27 @@ export class CmsNitroRouter extends CmsNitroBasePathAbstract {
     this.app.get('/auth/sessions', createCmsAuthSessionListHandler(this.authOptions))
     this.app.post('/auth/sessions/revoke', createCmsAuthSessionRevokeHandler(this.authOptions))
     this.app.delete('/auth/sessions/:sessionId', createCmsAuthSessionRevokeHandler(this.authOptions))
+
+    this.app.get('/created-origins', createCmsCreatedOriginListHandler(this.authOptions))
+    this.app.get('/created-origins/:id', createCmsCreatedOriginGetHandler(this.authOptions))
+    this.app.post('/created-origins', createCmsCreatedOriginCreateHandler(this.authOptions))
+    this.app.put('/created-origins/:id', createCmsCreatedOriginUpdateHandler(this.authOptions))
+    this.app.patch('/created-origins/:id', createCmsCreatedOriginUpdateHandler(this.authOptions))
+    this.app.delete('/created-origins/:id', createCmsCreatedOriginDeleteHandler(this.authOptions))
+
+    this.app.get('/permissions', createCmsPermissionListHandler(this.authOptions))
+    this.app.get('/permissions/:id', createCmsPermissionGetHandler(this.authOptions))
+    this.app.post('/permissions', createCmsPermissionCreateHandler(this.authOptions))
+    this.app.put('/permissions/:id', createCmsPermissionUpdateHandler(this.authOptions))
+    this.app.patch('/permissions/:id', createCmsPermissionUpdateHandler(this.authOptions))
+    this.app.delete('/permissions/:id', createCmsPermissionDeleteHandler(this.authOptions))
+
+    this.app.get('/roles', createCmsRoleListHandler(this.authOptions))
+    this.app.get('/roles/:id', createCmsRoleGetHandler(this.authOptions))
+    this.app.post('/roles', createCmsRoleCreateHandler(this.authOptions))
+    this.app.put('/roles/:id', createCmsRoleUpdateHandler(this.authOptions))
+    this.app.patch('/roles/:id', createCmsRoleUpdateHandler(this.authOptions))
+    this.app.delete('/roles/:id', createCmsRoleDeleteHandler(this.authOptions))
 
     return this
   }

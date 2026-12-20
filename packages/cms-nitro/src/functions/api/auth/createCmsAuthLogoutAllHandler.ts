@@ -11,10 +11,8 @@ import {
   type CmsApiResponse
 } from '@dxtmisha/cms-api'
 
-import {
-  executeCmsNitroAuth,
-  readCmsNitroAuthBody
-} from './executeCmsNitroAuth'
+import { executeCmsNitroAuth } from '../../common/executeCmsNitroAuth'
+import { readCmsNitroBody } from '../../common/readCmsNitroBody'
 import type { CmsNitroAuthHandlerOptions } from '../../../types/cmsNitroTypes'
 
 /**
@@ -30,16 +28,11 @@ export function createCmsAuthLogoutAllHandler(
   options: CmsNitroAuthHandlerOptions = {}
 ): EventHandlerWithFetch<EventHandlerRequest, Promise<CmsApiResponse<ApiCmsAuthLogoutAllData>>> {
   return defineHandler(async (event: H3Event) => {
-    const body = await readCmsNitroAuthBody<ApiCmsAuthLogoutAllOptions>(event)
-    const logoutAllOptions: ApiCmsAuthLogoutAllOptions = {
-      ...(body.keepCurrent !== undefined ? { keepCurrent: body.keepCurrent } : {}),
-      ...(body.token !== undefined ? { token: body.token } : {}),
-      ...(body.skipTouch !== undefined ? { skipTouch: body.skipTouch } : {})
-    }
+    const body = await readCmsNitroBody<ApiCmsAuthLogoutAllOptions>(event)
 
     return await executeCmsNitroAuth(
       event,
-      () => apiCmsAuthLogoutAll(logoutAllOptions, options.authConfig, options.databaseInstance)
+      () => apiCmsAuthLogoutAll(body, options.authConfig, options.databaseInstance)
     )
   })
 }

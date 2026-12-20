@@ -12,7 +12,7 @@ import {
   type CmsAuthSessionData
 } from '@dxtmisha/cms-api'
 
-import { executeCmsNitroAuth } from './executeCmsNitroAuth'
+import { executeCmsNitroAuth } from '../../common/executeCmsNitroAuth'
 import type { CmsNitroAuthHandlerOptions } from '../../../types/cmsNitroTypes'
 
 /**
