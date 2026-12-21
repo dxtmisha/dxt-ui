@@ -1,18 +1,14 @@
-import {
-  defineHandler,
-  getQuery,
-  type EventHandlerRequest,
-  type EventHandlerWithFetch,
-  type H3Event
+import type {
+  EventHandlerRequest,
+  EventHandlerWithFetch
 } from 'nitro/h3'
 import {
   apiCmsAuthMe,
   type CmsApiResponse,
-  type CmsAuthResolveOptions,
   type CmsAuthSessionData
 } from '@dxtmisha/cms-api'
 
-import { executeCmsNitroAuth } from '../../common/executeCmsNitroAuth'
+import { createCmsNitroAuthResolveHandler } from '../common/createCmsNitroAuthResolveHandler'
 import type { CmsNitroAuthHandlerOptions } from '../../../types/cmsNitroTypes'
 
 /**
@@ -27,15 +23,5 @@ import type { CmsNitroAuthHandlerOptions } from '../../../types/cmsNitroTypes'
 export function createCmsAuthMeHandler(
   options: CmsNitroAuthHandlerOptions = {}
 ): EventHandlerWithFetch<EventHandlerRequest, Promise<CmsApiResponse<CmsAuthSessionData>>> {
-  return defineHandler(async (event: H3Event) => {
-    const query = getQuery(event)
-    const resolveOptions: CmsAuthResolveOptions = {
-      ...(query.skipTouch === 'true' ? { skipTouch: true } : {})
-    }
-
-    return await executeCmsNitroAuth(
-      event,
-      () => apiCmsAuthMe(resolveOptions, options.authConfig, options.databaseInstance)
-    )
-  })
+  return createCmsNitroAuthResolveHandler(apiCmsAuthMe, options)
 }

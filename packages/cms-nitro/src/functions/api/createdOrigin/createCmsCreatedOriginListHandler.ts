@@ -9,7 +9,7 @@ import {
   type CmsCreatedOrigin
 } from '@dxtmisha/cms-api'
 
-import { createCmsNitroListHandler } from '../../common/createCmsNitroListHandler'
+import { createCmsNitroListHandler } from '../common/createCmsNitroListHandler'
 import type { CmsNitroHandlerOptions } from '../../../types/cmsNitroTypes'
 
 /**

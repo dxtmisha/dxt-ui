@@ -6,7 +6,8 @@ import { CmsDbQuery } from '../../../../classes/CmsDbQuery'
 import { CMS_ROLE_ERROR_GROUP } from '../../../../media/errors/cmsRoleErrorCauseList'
 import { roles } from '../../../../media/schema/roles'
 import { registerCmsErrorCauses } from '../../../registerCmsErrorCauses'
-import { apiCmsRoleCreate, type ApiCmsRoleCreateOptions } from '../apiCmsRoleCreate'
+import { apiCmsRoleCreate } from '../apiCmsRoleCreate'
+import type { CmsNewRole } from '../../../../types/cmsDbTypes'
 import type { CmsApiResponse } from '../../../../types/cmsApiTypes'
 import {
   type CmsDb,
@@ -131,7 +132,7 @@ describe('apiCmsRoleCreate', () => {
     })
 
     const omittedCodeResult = await apiCmsRoleCreate(
-      {} as ApiCmsRoleCreateOptions,
+      {} as CmsNewRole,
       dbInstance
     )
     expect(omittedCodeResult).toEqual({

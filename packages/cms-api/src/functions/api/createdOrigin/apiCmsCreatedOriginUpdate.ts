@@ -1,28 +1,16 @@
 import type { CmsDbInstance } from '../../../classes/CmsDbInstance'
 import { CmsCreatedOriginItem } from '../../../classes/tables/CmsCreatedOriginItem'
-import { executeCmsApiUpdate } from '../common/executeCmsApiUpdate'
+import { executeCmsApiPermission } from '../common/executeCmsApiPermission'
+import { getCmsAdminPermissions } from '../common/getCmsAdminPermissions'
+import {
+  executeCmsApiUpdate,
+  type ExecuteCmsApiUpdateOptions
+} from '../common/executeCmsApiUpdate'
 import type { CmsApiResponse } from '../../../types/cmsApiTypes'
 import type {
   CmsCreatedOrigin,
-  CmsSystemStatus
+  CmsNewCreatedOrigin
 } from '../../../types/cmsDbTypes'
-
-/**
- * Request payload for updating an existing CMS created origin record /
- * Входные данные для обновления существующей записи источника создания CMS
- */
-export interface ApiCmsCreatedOriginUpdateOptions {
-  /** Created origin record identifier / Идентификатор записи источника создания */
-  id: number
-  /** Unique created origin code / Уникальный код источника создания */
-  code?: string
-  /** Display name or translation key / Отображаемое название или ключ перевода */
-  name?: string
-  /** Optional description / Необязательное описание */
-  description?: string | null
-  /** System record status / Системный статус записи */
-  systemStatus?: CmsSystemStatus
-}
 
 /**
  * Loads an existing CMS created origin record by `id`, delegates validation (`invalidId`, `notFound`, system origin protection) and partial updates to `CmsCreatedOriginItem`, and wraps the updated record in a standard `executeCmsApi` response.
@@ -33,12 +21,16 @@ export interface ApiCmsCreatedOriginUpdateOptions {
  * @returns Wrapped API response with the updated created origin record / Обёрнутый ответ API с обновлённой записью источника создания
  */
 export async function apiCmsCreatedOriginUpdate(
-  options: ApiCmsCreatedOriginUpdateOptions,
+  options: ExecuteCmsApiUpdateOptions & Partial<CmsNewCreatedOrigin>,
   databaseInstance?: CmsDbInstance
 ): Promise<CmsApiResponse<CmsCreatedOrigin>> {
-  return executeCmsApiUpdate(
-    database => new CmsCreatedOriginItem(undefined, database),
-    options,
+  return executeCmsApiPermission(
+    getCmsAdminPermissions(),
+    () => executeCmsApiUpdate(
+      database => new CmsCreatedOriginItem(undefined, database),
+      options,
+      databaseInstance
+    ),
     databaseInstance
   )
 }

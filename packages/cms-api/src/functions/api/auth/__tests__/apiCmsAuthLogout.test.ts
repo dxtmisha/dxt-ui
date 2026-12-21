@@ -78,7 +78,7 @@ describe('apiCmsAuthLogout', () => {
       return this
     })
 
-    const response = await apiCmsAuthLogout(undefined, undefined, databaseInstance)
+    const response = await apiCmsAuthLogout(undefined, databaseInstance)
 
     expectTypeOf(response).toEqualTypeOf<CmsApiResponse<ApiCmsAuthLogoutData>>()
     expect(response).toEqual({
@@ -91,7 +91,8 @@ describe('apiCmsAuthLogout', () => {
   })
 
   it('clears cookie and returns { revoked: false } when no token or already revoked', async () => {
-    const emptyResponse = await apiCmsAuthLogout({}, { cookieName: 'custom_sid' }, databaseInstance)
+    CmsAuth.init({ cookieName: 'custom_sid' })
+    const emptyResponse = await apiCmsAuthLogout({}, databaseInstance)
     expect(emptyResponse).toEqual({
       status: 'success',
       data: { revoked: false }
@@ -100,7 +101,7 @@ describe('apiCmsAuthLogout', () => {
     expect(writtenCookies[0]?.cookie).toContain('Max-Age=-1')
 
     vi.spyOn(CmsDbQuery, 'findOne').mockResolvedValueOnce(makeSession({ revokedAt: new Date() }))
-    const alreadyRevoked = await apiCmsAuthLogout({ token: 'raw-token' }, undefined, databaseInstance)
+    const alreadyRevoked = await apiCmsAuthLogout({ token: 'raw-token' }, databaseInstance)
     expect(alreadyRevoked).toEqual({
       status: 'success',
       data: { revoked: false }
@@ -112,7 +113,7 @@ describe('apiCmsAuthLogout', () => {
     vi.stubGlobal('document', undefined)
     vi.spyOn(CmsDbQuery, 'findOne').mockRejectedValueOnce(new Error('DB connection lost'))
 
-    const response = await apiCmsAuthLogout({ token: 'valid-token' }, undefined, databaseInstance)
+    const response = await apiCmsAuthLogout({ token: 'valid-token' }, databaseInstance)
     expect(response.status).toBe('error')
   })
 })

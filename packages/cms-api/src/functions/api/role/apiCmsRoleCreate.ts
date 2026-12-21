@@ -1,26 +1,11 @@
 import type { CmsDbInstance } from '../../../classes/CmsDbInstance'
 import { CmsRoleItem } from '../../../classes/tables/CmsRoleItem'
 import { executeCmsApiCreate } from '../common/executeCmsApiCreate'
+import { executeCmsApiPermission } from '../common/executeCmsApiPermission'
+import { getCmsAdminPermissions } from '../common/getCmsAdminPermissions'
 import type { CmsApiResponse } from '../../../types/cmsApiTypes'
-import type { CmsSystemStatus } from '../../../types/cmsDbTypes'
+import type { CmsNewRole } from '../../../types/cmsDbTypes'
 import type { CmsRoleJson } from '../../../types/cmsRoleTypes'
-
-/**
- * Request payload for creating a new CMS role record /
- * Входные данные для создания новой записи роли CMS
- */
-export interface ApiCmsRoleCreateOptions {
-  /** Unique role code / Уникальный код роли */
-  code: string
-  /** Display name or translation key / Отображаемое название или ключ перевода */
-  name: string
-  /** Optional description / Необязательное описание */
-  description?: string | null
-  /** Optional system status (defaults to `active`) / Необязательный системный статус (по умолчанию `active`) */
-  systemStatus?: CmsSystemStatus
-  /** Optional creation origin code / Необязательный код источника создания */
-  createdOrigin?: string | null
-}
 
 /**
  * Validates input data, creates a new CMS role record via `CmsRoleItem`, and wraps the created record in a standard `executeCmsApi` response.
@@ -31,12 +16,16 @@ export interface ApiCmsRoleCreateOptions {
  * @returns Wrapped API response with the created role record / Обёрнутый ответ API с созданной записью роли
  */
 export async function apiCmsRoleCreate(
-  options: ApiCmsRoleCreateOptions,
+  options: CmsNewRole,
   databaseInstance?: CmsDbInstance
 ): Promise<CmsApiResponse<CmsRoleJson>> {
-  return executeCmsApiCreate(
-    database => new CmsRoleItem(undefined, database),
-    options,
+  return executeCmsApiPermission(
+    getCmsAdminPermissions(),
+    () => executeCmsApiCreate(
+      database => new CmsRoleItem(undefined, database),
+      options,
+      databaseInstance
+    ),
     databaseInstance
   )
 }

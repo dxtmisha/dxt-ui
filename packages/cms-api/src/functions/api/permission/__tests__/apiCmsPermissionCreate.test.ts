@@ -6,7 +6,8 @@ import { CmsDbQuery } from '../../../../classes/CmsDbQuery'
 import { CMS_PERMISSION_ERROR_GROUP } from '../../../../media/errors/cmsPermissionErrorCauseList'
 import { permissions } from '../../../../media/schema/permissions'
 import { registerCmsErrorCauses } from '../../../registerCmsErrorCauses'
-import { apiCmsPermissionCreate, type ApiCmsPermissionCreateOptions } from '../apiCmsPermissionCreate'
+import { apiCmsPermissionCreate } from '../apiCmsPermissionCreate'
+import type { CmsNewPermission } from '../../../../types/cmsDbTypes'
 import type { CmsApiResponse } from '../../../../types/cmsApiTypes'
 import {
   type CmsDb,
@@ -118,7 +119,7 @@ describe('apiCmsPermissionCreate', () => {
     })
 
     const omittedCodeResult = await apiCmsPermissionCreate(
-      {} as ApiCmsPermissionCreateOptions,
+      {} as CmsNewPermission,
       dbInstance
     )
     expect(omittedCodeResult).toEqual({

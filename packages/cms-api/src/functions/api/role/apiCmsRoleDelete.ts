@@ -1,16 +1,12 @@
 import type { CmsDbInstance } from '../../../classes/CmsDbInstance'
 import { CmsRoleItem } from '../../../classes/tables/CmsRoleItem'
-import { executeCmsApiDelete } from '../common/executeCmsApiDelete'
+import {
+  executeCmsApiDelete,
+  type ExecuteCmsApiDeleteOptions
+} from '../common/executeCmsApiDelete'
+import { executeCmsApiPermission } from '../common/executeCmsApiPermission'
+import { getCmsAdminPermissions } from '../common/getCmsAdminPermissions'
 import type { CmsApiResponse } from '../../../types/cmsApiTypes'
-
-/**
- * Request options for soft-deleting a CMS role record /
- * Параметры запроса для мягкого удаления записи роли CMS
- */
-export interface ApiCmsRoleDeleteOptions {
-  /** Role record identifier / Идентификатор записи роли */
-  id: number
-}
 
 /**
  * Loads a CMS role record by `id`, delegates validation (`invalidId`, `notFound`, system origin protection) and soft-deletion to `CmsRoleItem`, and wraps the empty success response in `executeCmsApi`.
@@ -21,12 +17,16 @@ export interface ApiCmsRoleDeleteOptions {
  * @returns Wrapped empty success API response or error response / Обёрнутый пустой успешный ответ API или ответ с ошибкой
  */
 export async function apiCmsRoleDelete(
-  options: ApiCmsRoleDeleteOptions,
+  options: ExecuteCmsApiDeleteOptions,
   databaseInstance?: CmsDbInstance
 ): Promise<CmsApiResponse<void>> {
-  return executeCmsApiDelete(
-    database => new CmsRoleItem(undefined, database),
-    options,
+  return executeCmsApiPermission(
+    getCmsAdminPermissions(),
+    () => executeCmsApiDelete(
+      database => new CmsRoleItem(undefined, database),
+      options,
+      databaseInstance
+    ),
     databaseInstance
   )
 }

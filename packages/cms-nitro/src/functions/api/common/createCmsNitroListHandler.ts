@@ -10,7 +10,7 @@ import type {
   CmsDbInstance
 } from '@dxtmisha/cms-api'
 
-import type { CmsNitroHandlerOptions } from '../../types/cmsNitroTypes'
+import type { CmsNitroHandlerOptions } from '../../../types/cmsNitroTypes'
 
 /**
  * Creates a Nitro / H3 list handler that reads the query string parameters and delegates directly to `callback`.

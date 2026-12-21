@@ -111,7 +111,7 @@ describe('apiCmsAuthLogoutAll', () => {
     const touchSpy = vi.spyOn(CmsSessionItem.prototype, 'touch')
     const revokeByUserSpy = vi.spyOn(CmsSessionManager.prototype, 'revokeByUserId').mockResolvedValueOnce(3)
 
-    const response = await apiCmsAuthLogoutAll({ keepCurrent: true }, undefined, databaseInstance)
+    const response = await apiCmsAuthLogoutAll({ keepCurrent: true }, databaseInstance)
 
     expectTypeOf(response).toEqualTypeOf<CmsApiResponse<ApiCmsAuthLogoutAllData>>()
     expect(response).toEqual({
@@ -137,7 +137,7 @@ describe('apiCmsAuthLogoutAll', () => {
     } as never)
     const revokeByUserSpy = vi.spyOn(CmsSessionManager.prototype, 'revokeByUserId').mockResolvedValueOnce(4)
 
-    const response = await apiCmsAuthLogoutAll({ keepCurrent: false }, undefined, databaseInstance)
+    const response = await apiCmsAuthLogoutAll({ keepCurrent: false }, databaseInstance)
 
     expect(response).toEqual({
       status: 'success',
@@ -149,7 +149,7 @@ describe('apiCmsAuthLogoutAll', () => {
   })
 
   it('returns unauthorized envelope when caller is not authenticated', async () => {
-    const response = await apiCmsAuthLogoutAll(undefined, undefined, databaseInstance)
+    const response = await apiCmsAuthLogoutAll(undefined, databaseInstance)
     expect(response).toMatchObject({ status: 'error', code: 'unauthorized' })
   })
 })

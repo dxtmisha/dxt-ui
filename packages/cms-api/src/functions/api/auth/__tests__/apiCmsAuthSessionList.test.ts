@@ -107,7 +107,7 @@ describe('apiCmsAuthSessionList', () => {
       makeSession(56)
     ])
 
-    const response = await apiCmsAuthSessionList(undefined, undefined, databaseInstance)
+    const response = await apiCmsAuthSessionList(undefined, databaseInstance)
 
     expectTypeOf(response).toEqualTypeOf<CmsApiResponse<CmsSessionPublicItem[]>>()
     expect(response.status).toBe('success')
@@ -124,7 +124,7 @@ describe('apiCmsAuthSessionList', () => {
 
   it('returns unauthorized envelope when caller has no active session', async () => {
     const findSpy = vi.spyOn(CmsDbQuery, 'find')
-    const response = await apiCmsAuthSessionList(undefined, undefined, databaseInstance)
+    const response = await apiCmsAuthSessionList(undefined, databaseInstance)
 
     expect(response).toMatchObject({ status: 'error', code: 'unauthorized' })
     expect(findSpy).not.toHaveBeenCalled()

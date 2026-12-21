@@ -10,7 +10,7 @@ import type {
 } from '@dxtmisha/cms-api'
 
 import { readCmsNitroBody } from './readCmsNitroBody'
-import type { CmsNitroHandlerOptions } from '../../types/cmsNitroTypes'
+import type { CmsNitroHandlerOptions } from '../../../types/cmsNitroTypes'
 
 /**
  * Creates a Nitro / H3 route handler that reads the JSON request body and delegates directly to `callback`.

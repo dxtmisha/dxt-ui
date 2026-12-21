@@ -1,6 +1,5 @@
 import {
   defineHandler,
-  getRequestHeader,
   getRequestIP,
   type EventHandlerRequest,
   type EventHandlerWithFetch,
@@ -13,8 +12,7 @@ import {
   type CmsAuthSessionData
 } from '@dxtmisha/cms-api'
 
-import { executeCmsNitroAuth } from '../../common/executeCmsNitroAuth'
-import { readCmsNitroBody } from '../../common/readCmsNitroBody'
+import { readCmsNitroBody } from '../common/readCmsNitroBody'
 import type { CmsNitroAuthHandlerOptions } from '../../../types/cmsNitroTypes'
 
 /**
@@ -34,12 +32,9 @@ export function createCmsAuthLoginHandler(
     const loginOptions = {
       ...body,
       ipAddress: body.ipAddress ?? getRequestIP(event, { xForwardedFor: true }) ?? null,
-      userAgent: body.userAgent ?? getRequestHeader(event, 'user-agent') ?? null
+      userAgent: body.userAgent ?? event.req.headers.get('user-agent') ?? null
     } as CmsAuthLoginOptions
 
-    return await executeCmsNitroAuth(
-      event,
-      () => apiCmsAuthLogin(loginOptions, options.authConfig, options.databaseInstance)
-    )
+    return await apiCmsAuthLogin(loginOptions, options.databaseInstance)
   })
 }

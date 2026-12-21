@@ -1,20 +1,14 @@
 import type { CmsDbInstance } from '../../../classes/CmsDbInstance'
 import { CmsCreatedOriginItem } from '../../../classes/tables/CmsCreatedOriginItem'
 import { CMS_CREATED_ORIGIN_ERROR_GROUP } from '../../../media/errors/cmsCreatedOriginErrorCauseList'
-import { executeCmsApiGetByCode } from '../common/executeCmsApiGetByCode'
+import {
+  executeCmsApiGetByCode,
+  type ExecuteCmsApiGetByCodeOptions
+} from '../common/executeCmsApiGetByCode'
+import { executeCmsApiPermission } from '../common/executeCmsApiPermission'
+import { getCmsAdminPermissions } from '../common/getCmsAdminPermissions'
 import type { CmsApiResponse } from '../../../types/cmsApiTypes'
 import type { CmsCreatedOrigin } from '../../../types/cmsDbTypes'
-
-/**
- * Request options for fetching a single CMS created origin by ID or unique code /
- * Параметры запроса одной записи источника создания CMS по ID или уникальному коду
- */
-export interface ApiCmsCreatedOriginGetOptions {
-  /** Created origin record identifier / Идентификатор записи источника создания */
-  id?: number
-  /** Unique created origin code / Уникальный код источника создания */
-  code?: string
-}
 
 /**
  * Fetches a single CMS created origin record by `id` or `code` via `CmsCreatedOriginItem` and wraps the result in a standard `executeCmsApi` response.
@@ -27,13 +21,17 @@ export interface ApiCmsCreatedOriginGetOptions {
  * @returns Wrapped API response with the found created origin record / Обёрнутый ответ API с найденной записью источника создания
  */
 export async function apiCmsCreatedOriginGet(
-  options: ApiCmsCreatedOriginGetOptions,
+  options: ExecuteCmsApiGetByCodeOptions,
   databaseInstance?: CmsDbInstance
 ): Promise<CmsApiResponse<CmsCreatedOrigin>> {
-  return executeCmsApiGetByCode(
-    database => new CmsCreatedOriginItem(undefined, database),
-    options,
-    CMS_CREATED_ORIGIN_ERROR_GROUP,
+  return executeCmsApiPermission(
+    getCmsAdminPermissions(),
+    () => executeCmsApiGetByCode(
+      database => new CmsCreatedOriginItem(undefined, database),
+      options,
+      CMS_CREATED_ORIGIN_ERROR_GROUP,
+      databaseInstance
+    ),
     databaseInstance
   )
 }

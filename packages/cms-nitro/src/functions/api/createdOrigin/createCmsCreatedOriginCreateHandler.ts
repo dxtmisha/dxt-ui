@@ -8,7 +8,7 @@ import {
   type CmsCreatedOrigin
 } from '@dxtmisha/cms-api'
 
-import { createCmsNitroBodyHandler } from '../../common/createCmsNitroBodyHandler'
+import { createCmsNitroBodyHandler } from '../common/createCmsNitroBodyHandler'
 import type { CmsNitroHandlerOptions } from '../../../types/cmsNitroTypes'
 
 /**

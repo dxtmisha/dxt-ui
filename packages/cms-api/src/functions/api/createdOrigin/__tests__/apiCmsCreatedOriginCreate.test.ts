@@ -6,7 +6,8 @@ import { CmsDbQuery } from '../../../../classes/CmsDbQuery'
 import { CMS_CREATED_ORIGIN_ERROR_GROUP } from '../../../../media/errors/cmsCreatedOriginErrorCauseList'
 import { createdOrigins } from '../../../../media/schema/createdOrigins'
 import { registerCmsErrorCauses } from '../../../registerCmsErrorCauses'
-import { apiCmsCreatedOriginCreate, type ApiCmsCreatedOriginCreateOptions } from '../apiCmsCreatedOriginCreate'
+import { apiCmsCreatedOriginCreate } from '../apiCmsCreatedOriginCreate'
+import type { CmsNewCreatedOrigin } from '../../../../types/cmsDbTypes'
 import type { CmsApiResponse } from '../../../../types/cmsApiTypes'
 import {
   type CmsCreatedOrigin,
@@ -116,7 +117,7 @@ describe('apiCmsCreatedOriginCreate', () => {
     })
 
     const omittedCodeResult = await apiCmsCreatedOriginCreate(
-      {} as ApiCmsCreatedOriginCreateOptions,
+      {} as CmsNewCreatedOrigin,
       dbInstance
     )
     expect(omittedCodeResult).toEqual({
@@ -126,7 +127,7 @@ describe('apiCmsCreatedOriginCreate', () => {
     })
 
     const omittedNameResult = await apiCmsCreatedOriginCreate(
-      { code: 'valid-code' } as ApiCmsCreatedOriginCreateOptions,
+      { code: 'valid-code' } as CmsNewCreatedOrigin,
       dbInstance
     )
     expect(omittedNameResult).toEqual({

@@ -2,10 +2,7 @@ import { CmsAuth } from '../../../classes/auth/CmsAuth'
 import type { CmsDbInstance } from '../../../classes/CmsDbInstance'
 import { executeCmsApi } from '../../executeCmsApi'
 import type { CmsApiResponse } from '../../../types/cmsApiTypes'
-import type {
-  CmsAuthConfig,
-  CmsAuthResolveOptions
-} from '../../../types/cmsAuthTypes'
+import type { CmsAuthResolveOptions } from '../../../types/cmsAuthTypes'
 
 /** Input options for revoking a specific session owned by the authenticated user / Входные параметры для отзыва конкретной сессии текущего пользователя */
 export interface ApiCmsAuthSessionRevokeOptions extends CmsAuthResolveOptions {
@@ -26,17 +23,15 @@ export interface ApiCmsAuthSessionRevokeData {
  * Аутентифицирует пользователя и отзывает указанную сессию, принадлежащую этому пользователю.
  * Автоматически очищает cookie сессии через `CookieStorage`, если пользователь отозвал собственную текущую сессию.
  * @param options Session resolution inputs and `sessionId` / Источники сессии и `sessionId`
- * @param authConfig Optional `CmsAuth` configuration overrides / Необязательные настройки `CmsAuth`
  * @param databaseInstance Optional CMS database instance manager / Необязательный менеджер экземпляра базы данных CMS
  * @returns Standard CMS API response with revocation status / Стандартный ответ CMS API со статусом отзыва
  */
 export async function apiCmsAuthSessionRevoke(
   options: ApiCmsAuthSessionRevokeOptions,
-  authConfig?: CmsAuthConfig,
   databaseInstance?: CmsDbInstance
 ): Promise<CmsApiResponse<ApiCmsAuthSessionRevokeData>> {
   return await executeCmsApi<ApiCmsAuthSessionRevokeData>(async () => {
-    const auth = new CmsAuth(authConfig, databaseInstance)
+    const auth = new CmsAuth(undefined, databaseInstance)
     const authenticated = await auth.authenticate({
       ...options,
       skipTouch: true

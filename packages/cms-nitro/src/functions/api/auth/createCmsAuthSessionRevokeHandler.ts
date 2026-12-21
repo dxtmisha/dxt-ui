@@ -12,8 +12,7 @@ import {
   type CmsApiResponse
 } from '@dxtmisha/cms-api'
 
-import { executeCmsNitroAuth } from '../../common/executeCmsNitroAuth'
-import { readCmsNitroBody } from '../../common/readCmsNitroBody'
+import { readCmsNitroBody } from '../common/readCmsNitroBody'
 import type { CmsNitroAuthHandlerOptions } from '../../../types/cmsNitroTypes'
 
 /**
@@ -32,18 +31,14 @@ export function createCmsAuthSessionRevokeHandler(
     const body = await readCmsNitroBody<ApiCmsAuthSessionRevokeOptions>(event)
     const routeSessionId = getRouterParam(event, 'sessionId')
 
-    return await executeCmsNitroAuth(
-      event,
-      () => apiCmsAuthSessionRevoke(
-        {
-          ...body,
-          sessionId: routeSessionId !== undefined
-            ? Number(routeSessionId)
-            : Number(body.sessionId)
-        },
-        options.authConfig,
-        options.databaseInstance
-      )
+    return await apiCmsAuthSessionRevoke(
+      {
+        ...body,
+        sessionId: routeSessionId !== undefined
+          ? Number(routeSessionId)
+          : Number(body.sessionId)
+      },
+      options.databaseInstance
     )
   })
 }

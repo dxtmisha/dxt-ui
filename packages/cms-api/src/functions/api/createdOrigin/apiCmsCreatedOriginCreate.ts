@@ -1,26 +1,13 @@
 import type { CmsDbInstance } from '../../../classes/CmsDbInstance'
 import { CmsCreatedOriginItem } from '../../../classes/tables/CmsCreatedOriginItem'
 import { executeCmsApiCreate } from '../common/executeCmsApiCreate'
+import { executeCmsApiPermission } from '../common/executeCmsApiPermission'
+import { getCmsAdminPermissions } from '../common/getCmsAdminPermissions'
 import type { CmsApiResponse } from '../../../types/cmsApiTypes'
 import type {
   CmsCreatedOrigin,
-  CmsSystemStatus
+  CmsNewCreatedOrigin
 } from '../../../types/cmsDbTypes'
-
-/**
- * Request payload for creating a new CMS created origin record /
- * Входные данные для создания новой записи источника создания CMS
- */
-export interface ApiCmsCreatedOriginCreateOptions {
-  /** Unique created origin code / Уникальный код источника создания */
-  code: string
-  /** Display name or translation key / Отображаемое название или ключ перевода */
-  name: string
-  /** Optional description / Необязательное описание */
-  description?: string | null
-  /** Optional system status (defaults to `active`) / Необязательный системный статус (по умолчанию `active`) */
-  systemStatus?: CmsSystemStatus
-}
 
 /**
  * Validates input data, creates a new CMS created origin record via `CmsCreatedOriginItem`, and wraps the created record in a standard `executeCmsApi` response.
@@ -31,12 +18,16 @@ export interface ApiCmsCreatedOriginCreateOptions {
  * @returns Wrapped API response with the created origin record / Обёрнутый ответ API с созданной записью источника создания
  */
 export async function apiCmsCreatedOriginCreate(
-  options: ApiCmsCreatedOriginCreateOptions,
+  options: CmsNewCreatedOrigin,
   databaseInstance?: CmsDbInstance
 ): Promise<CmsApiResponse<CmsCreatedOrigin>> {
-  return executeCmsApiCreate(
-    database => new CmsCreatedOriginItem(undefined, database),
-    options,
+  return executeCmsApiPermission(
+    getCmsAdminPermissions(),
+    () => executeCmsApiCreate(
+      database => new CmsCreatedOriginItem(undefined, database),
+      options,
+      databaseInstance
+    ),
     databaseInstance
   )
 }

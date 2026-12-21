@@ -1,16 +1,12 @@
 import type { CmsDbInstance } from '../../../classes/CmsDbInstance'
 import { CmsPermissionItem } from '../../../classes/tables/CmsPermissionItem'
-import { executeCmsApiDelete } from '../common/executeCmsApiDelete'
+import {
+  executeCmsApiDelete,
+  type ExecuteCmsApiDeleteOptions
+} from '../common/executeCmsApiDelete'
+import { executeCmsApiPermission } from '../common/executeCmsApiPermission'
+import { getCmsAdminPermissions } from '../common/getCmsAdminPermissions'
 import type { CmsApiResponse } from '../../../types/cmsApiTypes'
-
-/**
- * Request options for soft-deleting a CMS permission record /
- * Параметры запроса для мягкого удаления записи права доступа CMS
- */
-export interface ApiCmsPermissionDeleteOptions {
-  /** Permission record identifier / Идентификатор записи права доступа */
-  id: number
-}
 
 /**
  * Loads a CMS permission record by `id`, delegates validation (`invalidId`, `notFound`, system origin protection) and soft-deletion to `CmsPermissionItem`, and wraps the empty success response in `executeCmsApi`.
@@ -21,12 +17,16 @@ export interface ApiCmsPermissionDeleteOptions {
  * @returns Wrapped empty success API response or error response / Обёрнутый пустой успешный ответ API или ответ с ошибкой
  */
 export async function apiCmsPermissionDelete(
-  options: ApiCmsPermissionDeleteOptions,
+  options: ExecuteCmsApiDeleteOptions,
   databaseInstance?: CmsDbInstance
 ): Promise<CmsApiResponse<void>> {
-  return executeCmsApiDelete(
-    database => new CmsPermissionItem(undefined, database),
-    options,
+  return executeCmsApiPermission(
+    getCmsAdminPermissions(),
+    () => executeCmsApiDelete(
+      database => new CmsPermissionItem(undefined, database),
+      options,
+      databaseInstance
+    ),
     databaseInstance
   )
 }

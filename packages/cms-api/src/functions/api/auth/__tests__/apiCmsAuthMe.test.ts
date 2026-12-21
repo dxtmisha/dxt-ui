@@ -114,7 +114,7 @@ describe('apiCmsAuthMe', () => {
       roles: []
     } as never)
 
-    const response = await apiCmsAuthMe(undefined, undefined, databaseInstance)
+    const response = await apiCmsAuthMe(undefined, databaseInstance)
 
     expectTypeOf(response).toEqualTypeOf<CmsApiResponse<CmsAuthSessionData>>()
     expect(response.status).toBe('success')
@@ -144,7 +144,6 @@ describe('apiCmsAuthMe', () => {
 
     const response = await apiCmsAuthMe(
       { token: rawToken, skipTouch: true },
-      undefined,
       databaseInstance
     )
 
@@ -157,14 +156,14 @@ describe('apiCmsAuthMe', () => {
     vi.stubGlobal('window', undefined)
     vi.stubGlobal('document', undefined)
 
-    const missingResponse = await apiCmsAuthMe(undefined, undefined, databaseInstance)
+    const missingResponse = await apiCmsAuthMe(undefined, databaseInstance)
     expect(missingResponse).toMatchObject({ status: 'error', code: 'unauthorized' })
 
     vi.spyOn(CmsDbQuery, 'findOne')
       .mockResolvedValueOnce(makeSession())
       .mockResolvedValueOnce(makeUser({ status: CmsUserStatus.blocked }))
 
-    const blockedResponse = await apiCmsAuthMe({ token: 'some-token' }, undefined, databaseInstance)
+    const blockedResponse = await apiCmsAuthMe({ token: 'some-token' }, databaseInstance)
     expect(blockedResponse).toMatchObject({ status: 'error', code: 'unauthorized' })
   })
 })

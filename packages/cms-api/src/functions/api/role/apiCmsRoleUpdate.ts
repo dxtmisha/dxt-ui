@@ -1,28 +1,14 @@
 import type { CmsDbInstance } from '../../../classes/CmsDbInstance'
 import { CmsRoleItem } from '../../../classes/tables/CmsRoleItem'
-import { executeCmsApiUpdate } from '../common/executeCmsApiUpdate'
+import { executeCmsApiPermission } from '../common/executeCmsApiPermission'
+import { getCmsAdminPermissions } from '../common/getCmsAdminPermissions'
+import {
+  executeCmsApiUpdate,
+  type ExecuteCmsApiUpdateOptions
+} from '../common/executeCmsApiUpdate'
 import type { CmsApiResponse } from '../../../types/cmsApiTypes'
-import type { CmsSystemStatus } from '../../../types/cmsDbTypes'
+import type { CmsNewRole } from '../../../types/cmsDbTypes'
 import type { CmsRoleJson } from '../../../types/cmsRoleTypes'
-
-/**
- * Request payload for updating an existing CMS role record /
- * Входные данные для обновления существующей записи роли CMS
- */
-export interface ApiCmsRoleUpdateOptions {
-  /** Role record identifier / Идентификатор записи роли */
-  id: number
-  /** Unique role code / Уникальный код роли */
-  code?: string
-  /** Display name or translation key / Отображаемое название или ключ перевода */
-  name?: string
-  /** Optional description / Необязательное описание */
-  description?: string | null
-  /** System record status / Системный статус записи */
-  systemStatus?: CmsSystemStatus
-  /** Creation origin code / Код источника создания */
-  createdOrigin?: string | null
-}
 
 /**
  * Loads an existing CMS role record by `id`, delegates validation (`invalidId`, `notFound`, system origin protection) and partial updates to `CmsRoleItem`, and wraps the updated record in a standard `executeCmsApi` response.
@@ -33,12 +19,16 @@ export interface ApiCmsRoleUpdateOptions {
  * @returns Wrapped API response with the updated role record / Обёрнутый ответ API с обновлённой записью роли
  */
 export async function apiCmsRoleUpdate(
-  options: ApiCmsRoleUpdateOptions,
+  options: ExecuteCmsApiUpdateOptions & Partial<CmsNewRole>,
   databaseInstance?: CmsDbInstance
 ): Promise<CmsApiResponse<CmsRoleJson>> {
-  return executeCmsApiUpdate(
-    database => new CmsRoleItem(undefined, database),
-    options,
+  return executeCmsApiPermission(
+    getCmsAdminPermissions(),
+    () => executeCmsApiUpdate(
+      database => new CmsRoleItem(undefined, database),
+      options,
+      databaseInstance
+    ),
     databaseInstance
   )
 }

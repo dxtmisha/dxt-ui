@@ -116,7 +116,6 @@ describe('apiCmsAuthSessionRevoke', () => {
 
     const response = await apiCmsAuthSessionRevoke(
       { sessionId: 56 },
-      undefined,
       databaseInstance
     )
 
@@ -149,7 +148,6 @@ describe('apiCmsAuthSessionRevoke', () => {
 
     const response = await apiCmsAuthSessionRevoke(
       { sessionId: 55 },
-      undefined,
       databaseInstance
     )
 
@@ -165,7 +163,6 @@ describe('apiCmsAuthSessionRevoke', () => {
     // 1. Unauthenticated
     const unauthorizedResponse = await apiCmsAuthSessionRevoke(
       { sessionId: 55 },
-      undefined,
       databaseInstance
     )
     expect(unauthorizedResponse).toMatchObject({ status: 'error', code: 'unauthorized' })
@@ -181,7 +178,7 @@ describe('apiCmsAuthSessionRevoke', () => {
     vi.spyOn(CmsDbQuery, 'findOne')
       .mockResolvedValueOnce(makeSession({ id: 55, userId: 10 }))
       .mockResolvedValueOnce(userRecord)
-    expect(await apiCmsAuthSessionRevoke({ token: rawToken, sessionId: 0 }, undefined, databaseInstance))
+    expect(await apiCmsAuthSessionRevoke({ token: rawToken, sessionId: 0 }, databaseInstance))
       .toMatchObject({ status: 'error', code: 'invalidId' })
 
     // 3. Not found
@@ -189,7 +186,7 @@ describe('apiCmsAuthSessionRevoke', () => {
       .mockResolvedValueOnce(makeSession({ id: 55, userId: 10 }))
       .mockResolvedValueOnce(userRecord)
       .mockResolvedValueOnce(null)
-    expect(await apiCmsAuthSessionRevoke({ token: rawToken, sessionId: 999 }, undefined, databaseInstance))
+    expect(await apiCmsAuthSessionRevoke({ token: rawToken, sessionId: 999 }, databaseInstance))
       .toMatchObject({ status: 'error', code: 'notFound' })
 
     // 4. Cross-user IDOR attempt -> forbidden
@@ -197,7 +194,7 @@ describe('apiCmsAuthSessionRevoke', () => {
       .mockResolvedValueOnce(makeSession({ id: 55, userId: 10 }))
       .mockResolvedValueOnce(userRecord)
       .mockResolvedValueOnce(makeSession({ id: 99, userId: 999 }))
-    expect(await apiCmsAuthSessionRevoke({ token: rawToken, sessionId: 99 }, undefined, databaseInstance))
+    expect(await apiCmsAuthSessionRevoke({ token: rawToken, sessionId: 99 }, databaseInstance))
       .toMatchObject({ status: 'error', code: 'forbidden' })
   })
 })

@@ -1,23 +1,17 @@
 import type { CmsDbInstance } from '../../../classes/CmsDbInstance'
 import { CmsPermissionItem } from '../../../classes/tables/CmsPermissionItem'
 import { CMS_PERMISSION_ERROR_GROUP } from '../../../media/errors/cmsPermissionErrorCauseList'
-import { executeCmsApiGetByCode } from '../common/executeCmsApiGetByCode'
+import {
+  executeCmsApiGetByCode,
+  type ExecuteCmsApiGetByCodeOptions
+} from '../common/executeCmsApiGetByCode'
+import { executeCmsApiPermission } from '../common/executeCmsApiPermission'
+import { getCmsAdminPermissions } from '../common/getCmsAdminPermissions'
 import type { CmsApiResponse } from '../../../types/cmsApiTypes'
 import type {
   CmsDbCreatedOriginJson,
   CmsPermission
 } from '../../../types/cmsDbTypes'
-
-/**
- * Request options for fetching a single CMS permission by ID or unique code /
- * Параметры запроса одной записи права доступа CMS по ID или уникальному коду
- */
-export interface ApiCmsPermissionGetOptions {
-  /** Permission record identifier / Идентификатор записи права доступа */
-  id?: number
-  /** Unique permission code / Уникальный код права доступа */
-  code?: string
-}
 
 /**
  * Fetches a single CMS permission record by `id` or `code` via `CmsPermissionItem` and wraps the result in a standard `executeCmsApi` response.
@@ -30,13 +24,17 @@ export interface ApiCmsPermissionGetOptions {
  * @returns Wrapped API response with the found permission record / Обёрнутый ответ API с найденной записью права доступа
  */
 export async function apiCmsPermissionGet(
-  options: ApiCmsPermissionGetOptions,
+  options: ExecuteCmsApiGetByCodeOptions,
   databaseInstance?: CmsDbInstance
 ): Promise<CmsApiResponse<CmsDbCreatedOriginJson<CmsPermission>>> {
-  return executeCmsApiGetByCode(
-    database => new CmsPermissionItem(undefined, database),
-    options,
-    CMS_PERMISSION_ERROR_GROUP,
+  return executeCmsApiPermission(
+    getCmsAdminPermissions(),
+    () => executeCmsApiGetByCode(
+      database => new CmsPermissionItem(undefined, database),
+      options,
+      CMS_PERMISSION_ERROR_GROUP,
+      databaseInstance
+    ),
     databaseInstance
   )
 }

@@ -116,6 +116,8 @@ describe('apiCmsAuthLogin', () => {
     }))
     vi.spyOn(CmsUserItem.prototype, 'getRoleItems').mockResolvedValue([])
 
+    CmsAuth.init({ cookieName: 'custom_sid' })
+
     const response = await apiCmsAuthLogin(
       {
         identifier: 'ADMIN@EXAMPLE.COM',
@@ -123,7 +125,6 @@ describe('apiCmsAuthLogin', () => {
         ipAddress: '203.0.113.10',
         userAgent: 'Vitest/1.0'
       },
-      { cookieName: 'custom_sid' },
       databaseInstance
     )
 
@@ -144,27 +145,24 @@ describe('apiCmsAuthLogin', () => {
 
   it('converts invalidCredentials, accountInactive, and rateLimited into standard error envelopes', async () => {
     vi.spyOn(CmsDbQuery, 'findOne').mockResolvedValue(makeUser({ status: CmsUserStatus.blocked }))
-    const authConfig = {
+    CmsAuth.init({
       rateLimitOptions: { maxAttempts: 2, windowMs: 60_000, lockoutMs: 60_000 }
-    }
+    })
 
     const wrongPass = await apiCmsAuthLogin(
       { identifier: 'admin@example.com', password: 'Wrong' },
-      authConfig,
       databaseInstance
     )
     expect(wrongPass).toMatchObject({ status: 'error', code: 'invalidCredentials' })
 
     const blockedAccount = await apiCmsAuthLogin(
       { identifier: 'admin@example.com', password: 'StrongPass123!' },
-      authConfig,
       databaseInstance
     )
     expect(blockedAccount).toMatchObject({ status: 'error', code: 'accountInactive' })
 
     const lockedOut = await apiCmsAuthLogin(
       { identifier: 'admin@example.com', password: 'StrongPass123!' },
-      authConfig,
       databaseInstance
     )
     expect(lockedOut).toMatchObject({ status: 'error', code: 'rateLimited' })
@@ -176,7 +174,6 @@ describe('apiCmsAuthLogin', () => {
 
     const response = await apiCmsAuthLogin(
       { identifier: '', password: '' },
-      undefined,
       databaseInstance
     )
 
