@@ -95,7 +95,7 @@ export class BarsInclude<
   /**
    * Handles click events from Bars and emits related events /
    * Обрабатывает клики по панелям и испускает связанные события
-   * @param event native mouse event / native событие мыши
+   * @param event native mouse event / нативное событие мыши
    * @param value payload with { type, value, detail } / данные события с { type, value, detail }
    */
   readonly onClick = (event: MouseEvent, value: EventClickValue): void => {

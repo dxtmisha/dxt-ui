@@ -1,7 +1,7 @@
 // ai-none
 
 import { ref, watch } from 'vue'
-import { DesignLifecycleAbstract, isFilledOrNumber } from '@dxtmisha/functional'
+import { DesignLifecycleAbstract, isFilled, isFilledOrNumber } from '@dxtmisha/functional'
 
 import type { BarsProps } from './props'
 
@@ -54,7 +54,7 @@ export class BarsAction extends DesignLifecycleAbstract {
       || props?.modelAction
       || isFilledOrNumber(props?.actionLabel)
       || isFilledOrNumber(props?.actionDescription)
-      || props?.actionBars
+      || isFilled(props?.actionBars)
     )
   }
 
@@ -68,7 +68,7 @@ export class BarsAction extends DesignLifecycleAbstract {
     return Boolean(
       isFilledOrNumber(this.props.actionLabel)
       || isFilledOrNumber(this.props.actionDescription)
-      || this.props.actionBars
+      || isFilled(this.props.actionBars)
     )
   }
 

@@ -8,9 +8,9 @@
   - [code_review_LabelNumberInclude.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/code_review_LabelNumberInclude.md) (`A — 96/100`, Fast Track)
   - [code_review_Badge.ts.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/code_review_Badge.ts.md) (`A — 97/100`, Fast Track)
   - [code_review_BadgeDesign.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/code_review_BadgeDesign.md) (`A — 97/100`, Fast Track)
-  - `BadgeInclude.ts`: пропущен при индивидуальном ревью согласно §1.1 (в `packages/constructor/ai-review.md`, коммит `927a75cfe`).
+  - [code_review_BadgeInclude.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/code_review_BadgeInclude.md) (`A — 100/100`, Fast Track)
 - **Отчёт визуального тестирования:** [test-report.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Badge/test-report.md)
-- **Статус:** **`@dxtmisha/constructor/Badge` — PASS (`A — 96/100`, добавлен в `packages/constructor/ai-review.md`)**; открытым остаётся только глобальный контраст палитр `@dxtmisha/d1` (требует согласования перед изменением глобальных токенов всех 126 компонентов) и пересборка `dist/` для живой браузерной перепроверки.
+- **Статус:** **`@dxtmisha/constructor/Badge` — PASS (`A — 98/100`, актуализировано 2026-12-21)**; `vitest`: **5/5 файлов, 23/23 тестов**, `eslint`: **0 ошибок**, `vue-tsc` (`constructor`): **0 ошибок**.
 
 ---
 

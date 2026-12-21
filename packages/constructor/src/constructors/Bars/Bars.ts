@@ -277,9 +277,7 @@ export class Bars extends DesignLogicAbstract<
     isAction: boolean = false,
     onClick: (event: MouseEvent, options?: EventClickValue) => void = this.i('event').onClick
   ): BarsProps['buttonAttrs'] {
-    const icon = item && 'icon' in item
-      ? item.icon
-      : this.props.buttonAttrs?.icon
+    const icon = item?.icon ?? this.props.buttonAttrs?.icon
 
     return mergeProps(
       {

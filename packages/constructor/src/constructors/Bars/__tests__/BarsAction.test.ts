@@ -83,7 +83,10 @@ describe('BarsAction', () => {
       const { barsAction: barsActionWithDescription } = createBarsAction({ actionDescription: 'Test Description' })
       expect(barsActionWithDescription.isPossible()).toBe(true)
 
-      const { barsAction: barsActionWithBars } = createBarsAction({ actionBars: [] })
+      const { barsAction: barsActionWithEmptyBars } = createBarsAction({ actionBars: [] })
+      expect(barsActionWithEmptyBars.isPossible()).toBe(false)
+
+      const { barsAction: barsActionWithBars } = createBarsAction({ actionBars: [{ value: 'edit' }] })
       expect(barsActionWithBars.isPossible()).toBe(true)
 
       const { barsAction: barsActionZeroLabel } = createBarsAction({ actionLabel: 0 })
@@ -102,7 +105,8 @@ describe('BarsAction', () => {
       expect(BarsAction.is({ actionLabel: 0 })).toBe(true)
       expect(BarsAction.is({ actionDescription: 'Test Description' })).toBe(true)
       expect(BarsAction.is({ actionDescription: 0 })).toBe(true)
-      expect(BarsAction.is({ actionBars: [] })).toBe(true)
+      expect(BarsAction.is({ actionBars: [] })).toBe(false)
+      expect(BarsAction.is({ actionBars: [{ value: 'edit' }] })).toBe(true)
     })
   })
 

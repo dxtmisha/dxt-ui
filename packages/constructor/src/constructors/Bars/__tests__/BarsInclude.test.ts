@@ -11,6 +11,7 @@ import {
 import { DesignComponents, DesignName } from '@dxtmisha/functional'
 
 import { BarsInclude } from '../BarsInclude'
+import type { EventClickValue } from '../../../types/eventClickTypes'
 import type { BarsPropsInclude } from '../basicTypes'
 
 const mountedCleanups: Array<() => void> = []
@@ -104,19 +105,19 @@ describe('BarsInclude (isolated class)', () => {
       const externalOnClick = vi.fn()
       const emits = vi.fn()
       const props: BarsPropsInclude = reactive({
-        barsAttrs: { onClick: externalOnClick } as any
+        barsAttrs: { onClick: externalOnClick }
       })
       const naming = new DesignName('d1.dialog')
       const include = new BarsInclude(props, naming, undefined, undefined, undefined, emits)
 
       const mouseEvent = new MouseEvent('click')
-      const onClick = include.binds.value.onClick as unknown as Array<(event: MouseEvent, value: any) => void>
+      const onClick = include.binds.value.onClick as unknown as Array<(event: MouseEvent, value: EventClickValue) => void>
 
       expect(Array.isArray(onClick)).toBe(true)
-      onClick.forEach(handler => handler(mouseEvent, { value: 'back', type: 'back' }))
+      onClick.forEach(handler => handler(mouseEvent, { value: 'back', type: 'back', detail: undefined }))
 
       expect(externalOnClick).toHaveBeenCalledTimes(1)
-      expect(emits).toHaveBeenCalledWith('barsBack', { value: 'back', type: 'back' })
+      expect(emits).toHaveBeenCalledWith('barsBack', { value: 'back', type: 'back', detail: undefined })
     })
   })
 
