@@ -20,11 +20,22 @@ export class AnchorIcon {
    * @returns true if icon is configured and not hidden / true, если иконка задана и не скрыта
    */
   static is(props?: Readonly<AnchorProps>): boolean {
-    if (props?.hide) {
-      return false
+    return Boolean(AnchorIcon.resolveIcon(props))
+  }
+
+  /**
+   * Resolves the active icon value from anchor properties.
+   *
+   * Определяет активное значение иконки из свойств якоря.
+   * @param props input properties / входные свойства
+   * @returns resolved icon value or undefined / разрешённое значение иконки или undefined
+   */
+  protected static resolveIcon(props?: Readonly<AnchorProps>): IconValue | undefined {
+    if (!props || props.hide) {
+      return undefined
     }
 
-    return Boolean(props?.isCopy ? props.iconTag : props?.iconLink)
+    return props.isCopy ? props.iconTag : props.iconLink
   }
 
   /**
@@ -68,15 +79,7 @@ export class AnchorIcon {
    * @returns icon value or undefined / значение иконки или undefined
    */
   get icon(): IconValue | undefined {
-    if (this.props.hide) {
-      return undefined
-    }
-
-    if (this.props.isCopy) {
-      return this.props.iconTag
-    }
-
-    return this.props.iconLink
+    return AnchorIcon.resolveIcon(this.props)
   }
 
   /**

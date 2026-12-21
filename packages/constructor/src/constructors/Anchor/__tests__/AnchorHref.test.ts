@@ -30,9 +30,14 @@ describe('AnchorHref', () => {
       expect(anchorEmpty.is()).toBe(false)
     })
 
-    it('should return full link in DOM runtime and empty string when name is absent', () => {
+    it('should return full link in DOM runtime including search query and empty string when name is absent', () => {
+      const originalHref = window.location.href
+      window.history.replaceState({}, '', '/docs?tab=2')
+
       const anchor = new AnchorHref({ name: 'target' })
-      expect(anchor.getLink()).toBe(`${window.location.origin}${window.location.pathname}#target`)
+      expect(anchor.getLink()).toBe(`${window.location.origin}/docs?tab=2#target`)
+
+      window.history.replaceState({}, '', originalHref)
 
       const anchorEmpty = new AnchorHref({})
       expect(anchorEmpty.getLink()).toBe('')

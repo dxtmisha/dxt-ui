@@ -80,7 +80,7 @@ export class AnchorHref {
     }
 
     if (isDomRuntime()) {
-      return `${location.origin}${location.pathname}${href}`
+      return `${location.origin}${location.pathname}${location.search}${href}`
     }
 
     return href

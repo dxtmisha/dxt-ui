@@ -154,7 +154,7 @@ describe('Anchor (integration)', () => {
     const link = container.querySelector('a.d1-anchor') as HTMLAnchorElement | null
     expect(link).not.toBeNull()
     expect(link?.getAttribute('href')).toBe('#section-intro')
-    expect(link?.getAttribute('aria-current')).toBe('page')
+    expect(link?.getAttribute('aria-current')).toBeNull()
     expect(link?.querySelector('.mock-icon')?.getAttribute('data-icon')).toBe('link')
     expect(link?.textContent).toContain('Introduction')
 
@@ -232,7 +232,7 @@ describe('Anchor (integration)', () => {
     const link = container.querySelector('a') as HTMLAnchorElement | null
     expect(link).not.toBeNull()
     expect(link?.getAttribute('aria-hidden')).toBe('true')
-    expect(link?.getAttribute('name')).toBe('hidden-target')
+    expect(link?.getAttribute('id')).toBe('hidden-target')
 
     exposed.go()
 

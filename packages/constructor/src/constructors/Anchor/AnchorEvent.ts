@@ -92,7 +92,11 @@ export class AnchorEvent extends DesignLifecycleDelayAbstract {
     if (
       this.props.isCopy
       && !event.isComposing
-      && (event.key === 'Enter' || event.key === ' ')
+      && (
+        event.key === 'Enter'
+        || event.key === ' '
+        || event.code === 'Space'
+      )
     ) {
       this.onClick(event)
     }

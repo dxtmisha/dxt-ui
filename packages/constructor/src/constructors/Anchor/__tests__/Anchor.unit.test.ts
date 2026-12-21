@@ -119,15 +119,22 @@ describe('Anchor (unit)', () => {
 
     it('should compute aria and binds for navigation mode vs copy mode without instantiating event', () => {
       const { anchor: nav } = createAnchor({ name: 'intro', label: 'Intro', isCopy: false })
-      expect(nav.aria).toEqual({ 'aria-current': 'page' })
+      expect(nav.aria).toEqual({})
+      expect(nav.binds.id).toBe('intro')
       expect(nav.binds.href).toBe('#intro')
-      expect(nav.binds.tabindex).toBe(0)
+      expect(nav.binds.tabindex).toBeUndefined()
       expect(nav.binds.onKeydown).toBeUndefined()
       expect(nav.hasInstance('event')).toBe(false)
 
+      window.history.replaceState({}, '', '#intro')
+      expect(nav.aria).toEqual({})
+      window.history.replaceState({}, '', window.location.pathname)
+
       const { anchor: copy } = createAnchor({ name: 'intro', label: 'Intro', isCopy: true })
       expect(copy.aria).toEqual({ role: 'button' })
+      expect(copy.binds.id).toBe('intro')
       expect(copy.binds.href).toBeUndefined()
+      expect(copy.binds.tabindex).toBe(0)
       expect(typeof copy.binds.onKeydown).toBe('function')
       expect(copy.hasInstance('event')).toBe(false)
     })
@@ -137,7 +144,7 @@ describe('Anchor (unit)', () => {
       const hideBinds = anchor.bindsHide
 
       expect(hideBinds.key).toBe('main-hide')
-      expect(hideBinds.name).toBe('silent')
+      expect(hideBinds.id).toBe('silent')
       expect(hideBinds['aria-hidden']).toBe('true')
       expect(hideBinds.ref).toBeDefined()
     })

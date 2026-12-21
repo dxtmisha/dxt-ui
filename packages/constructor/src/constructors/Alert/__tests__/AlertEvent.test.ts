@@ -77,4 +77,42 @@ describe('AlertEvent', () => {
     expect(() => event.onTransition(transitionEvent)).not.toThrow()
     expect(mockHide.destroy.value).toBe(true)
   })
+
+  it('should complete close via fallback timer when transitionend does not fire', () => {
+    vi.useFakeTimers()
+    const event = new AlertEvent(hideGetter, emitsCallback)
+
+    event.onClose()
+    expect(mockHide.isHide).toBe(true)
+    expect(mockHide.destroy.value).toBe(false)
+    expect(emitsSpy).not.toHaveBeenCalled()
+
+    vi.advanceTimersByTime(350)
+    expect(mockHide.destroy.value).toBe(true)
+    expect(emitsSpy).toHaveBeenCalledTimes(1)
+    expect(emitsSpy).toHaveBeenCalledWith('close')
+
+    vi.useRealTimers()
+  })
+
+  it('should cancel pending fallback timer on early transitionend or stopAll', () => {
+    vi.useFakeTimers()
+    const event = new AlertEvent(hideGetter, emitsCallback)
+
+    event.onClose()
+    event.stopAll()
+    vi.advanceTimersByTime(500)
+    expect(mockHide.destroy.value).toBe(false)
+    expect(emitsSpy).not.toHaveBeenCalled()
+
+    event.onClose()
+    event.onTransition(new TransitionEvent('transitionend', { propertyName: 'opacity' }))
+    expect(mockHide.destroy.value).toBe(true)
+    expect(emitsSpy).toHaveBeenCalledTimes(1)
+
+    vi.advanceTimersByTime(500)
+    expect(emitsSpy).toHaveBeenCalledTimes(1)
+
+    vi.useRealTimers()
+  })
 })

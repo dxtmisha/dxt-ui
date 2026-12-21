@@ -57,7 +57,6 @@ const onTrackClick = (name: string, ...args: unknown[]) => {
             <D1AlertLink :label="0" />
             <D1AlertLink :label="-3.14" />
             <D1AlertLink label="Custom Label ID" labelId="demo-alert-link-custom-id" />
-            <D1AlertLink />
           </DemoFlex>
         </DemoBox>
         <DemoBox>

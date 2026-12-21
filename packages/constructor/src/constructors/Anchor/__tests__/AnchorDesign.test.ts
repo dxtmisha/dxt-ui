@@ -117,7 +117,7 @@ describe('AnchorDesign', () => {
 
     const link = container.querySelector('a')
     expect(link).not.toBeNull()
-    expect(link?.getAttribute('name')).toBe('hidden-sec')
+    expect(link?.getAttribute('id')).toBe('hidden-sec')
     expect(link?.getAttribute('aria-hidden')).toBe('true')
     expect(link?.getAttribute('data-testid')).toBe('hidden-anchor')
     expect(link?.textContent).toBe('')
@@ -190,7 +190,7 @@ describe('AnchorDesign', () => {
     props.hide = false
     await nextTick()
     expect(container.querySelector('a')?.getAttribute('href')).toBe('#mode-switch')
-    expect(container.querySelector('a')?.getAttribute('aria-current')).toBe('page')
+    expect(container.querySelector('a')?.getAttribute('aria-current')).toBeNull()
 
     props.isCopy = true
     await nextTick()

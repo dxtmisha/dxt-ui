@@ -223,13 +223,21 @@ const onRestoreDismissible = (): void => {
           close-button
         />
         <D1Alert
-          v-for="palette in palettes"
+          v-for="palette in palettes.filter(item => item !== 'white')"
           :key="palette"
           :label="`Palette: ${palette}`"
           :description="`Alert styled with ${palette} palette.`"
           :palette="palette"
           icon="palette"
         />
+        <div class="d1-dark demo-alert-page__dark-box">
+          <D1Alert
+            label="Palette: white"
+            description="Alert styled with white palette on a dark surface."
+            palette="white"
+            icon="palette"
+          />
+        </div>
       </D1Group>
 
       <D1Group label="Alignment (itemCenter)">
@@ -460,6 +468,12 @@ const onRestoreDismissible = (): void => {
 
   &__narrow-box {
     max-width: 280px;
+  }
+
+  &__dark-box {
+    padding: 16px;
+    border-radius: 12px;
+    background-color: var(--d1-sys-palette-surface);
   }
 }
 </style>

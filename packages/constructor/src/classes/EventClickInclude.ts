@@ -142,13 +142,18 @@ export class EventClickInclude {
     options?: EventClickValue
   ): void => {
     if (
-      this.isDisabled()
+      event.isComposing
+      || this.isDisabled()
       || this.isTargetHref(event)
     ) {
       return
     }
 
-    if (isEnter(event)) {
+    if (
+      isEnter(event)
+      || event.key === ' '
+      || event.code === 'Space'
+    ) {
       this.onClick(event as unknown as MouseEvent, options)
       event.preventDefault()
     }

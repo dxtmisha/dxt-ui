@@ -71,7 +71,7 @@ describe('Anchor (SSR integration)', () => {
     expect(typeof location).toBe('undefined')
   })
 
-  it('should render navigation anchor with href, name, tabindex, and aria-current', async () => {
+  it('should render navigation anchor with href and id without redundant tabindex or aria-current', async () => {
     const html = await renderAnchor({
       name: 'ssr-section',
       label: 'SSR Section'
@@ -79,8 +79,9 @@ describe('Anchor (SSR integration)', () => {
 
     expect(html).toContain('<a')
     expect(html).toContain('href="#ssr-section"')
-    expect(html).toContain('name="ssr-section"')
-    expect(html).toContain('aria-current="page"')
+    expect(html).toContain('id="ssr-section"')
+    expect(html).not.toContain('aria-current="page"')
+    expect(html).not.toContain('tabindex=')
     expect(html).toContain('SSR Section')
   })
 
@@ -113,7 +114,7 @@ describe('Anchor (SSR integration)', () => {
       hide: true
     })
 
-    expect(html).toContain('name="ssr-hidden"')
+    expect(html).toContain('id="ssr-hidden"')
     expect(html).toContain('aria-hidden="true"')
   })
 

@@ -1,7 +1,8 @@
 import {
   type ConstrBind,
   type ConstrItems,
-  DesignLogicAbstract
+  DesignLogicAbstract,
+  isDomRuntime
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -125,7 +126,7 @@ export class Anchor extends DesignLogicAbstract<
       return AriaStaticInclude.role('button')
     }
 
-    return AriaStaticInclude.current('page')
+    return {}
   }
 
   /**
@@ -138,15 +139,15 @@ export class Anchor extends DesignLogicAbstract<
     const properties: ConstrBind = {
       ref: this.element,
       key: 'main',
-      name: this.props.name,
+      id: this.props.name,
       onClick: this.onClick,
-      tabindex: 0,
       ...this.aria
     }
 
     if (this.props.isCopy) {
       return {
         ...properties,
+        tabindex: 0,
         onKeydown: this.onKeydown
       }
     }
@@ -167,7 +168,7 @@ export class Anchor extends DesignLogicAbstract<
     return {
       ref: this.element,
       key: 'main-hide',
-      name: this.props.name,
+      id: this.props.name,
       ...AriaStaticInclude.hidden()
     }
   }
@@ -199,6 +200,20 @@ export class Anchor extends DesignLogicAbstract<
   }
 
   /**
+   * Checks whether the current URL hash matches this anchor's href in DOM runtime.
+   *
+   * Проверяет, совпадает ли текущий хэш URL с href данного якоря в DOM-среде.
+   * @returns true if hash matches / true, если хэш совпадает
+   */
+  protected isHashMatch(): boolean {
+    return Boolean(
+      isDomRuntime()
+      && location.hash
+      && location.hash === this.callInstance('href', item => item.get())
+    )
+  }
+
+  /**
    * Go if focus on anchor matches current location hash.
    *
    * Перейти, если текущий хэш адреса совпадает с якорем.
@@ -206,10 +221,7 @@ export class Anchor extends DesignLogicAbstract<
   protected readonly goIsFocus = (): void => {
     this.frameId = undefined
 
-    if (
-      location.hash
-      && location.hash === this.callInstance('href', item => item.get())
-    ) {
+    if (this.isHashMatch()) {
       this.i('to').go()
     }
   }
@@ -240,10 +252,7 @@ export class Anchor extends DesignLogicAbstract<
    * Переходит к якорю при монтировании, если хэш URL совпадает.
    */
   protected override readonly onMounted = (): void => {
-    if (
-      location.hash
-      && location.hash === this.callInstance('href', item => item.get())
-    ) {
+    if (this.isHashMatch()) {
       this.frameId = requestAnimationFrame(this.goIsFocus)
     }
   }
