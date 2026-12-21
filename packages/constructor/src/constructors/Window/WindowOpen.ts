@@ -16,7 +16,6 @@ import type { WindowPosition } from './WindowPosition'
 import type { WindowStatus } from './WindowStatus'
 import type { WindowStyles } from './WindowStyles'
 
-import { __WINDOW_TYPE_BODY_NAME } from './basicTypes'
 import type { WindowProps } from './props'
 
 /** Timeout identifier for delayed closing / Идентификатор таймера для отложенного закрытия */
@@ -148,14 +147,15 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
     const isClosing = this.status().isHide() || this.closing
 
     if (targetOpen && isClosing) {
-      this.item.value = false
+      await this.runToggle(true)
+      return
     }
 
     if (
       this.item.value !== targetOpen
       && !(!targetOpen && isClosing)
     ) {
-      await this.toggle()
+      await this.runToggle(targetOpen)
     } else {
       this.requestSequence++
     }
@@ -244,8 +244,13 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
    * Close handler on animation end.
    *
    * Обработчик закрытия по окончании анимации.
+   * @param event transition end event / событие окончания CSS-перехода
    */
-  closeForEvent(): void {
+  closeForEvent(event?: Event): void {
+    if (event && event.target !== this.element().getMain()) {
+      return
+    }
+
     if (this.status().isHide()) {
       this.toClose()
     } else if (!this.status().isOpen()) {
@@ -307,12 +312,19 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
    * Переключает состояние, то есть открывает или закрывает окно, в зависимости от значения item.
    * @returns promise that resolves when toggle is complete / промис, который разрешается по завершении переключения
    */
-  readonly toggle = async (): Promise<void> => {
+  readonly toggle = async (): Promise<void> => this.runToggle(!this.item.value)
+
+  /**
+   * Executes an open or close transition without prematurely mutating item state before hooks resolve.
+   *
+   * Выполняет переход открытия или закрытия без преждевременного изменения item до завершения хуков.
+   * @param toOpen target open state / целевое состояние открытия
+   */
+  protected async runToggle(toOpen: boolean): Promise<void> {
     if (this.clicks > 1 || this.unmounted) {
       return
     }
 
-    const toOpen = !this.item.value
     const beforeSequence = this.frameSequence
     const requestSequence = ++this.requestSequence
 
@@ -410,11 +422,7 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
    * @returns true if menu mode is active / true, если активен режим меню
    */
   protected checkMenuType(element: HTMLElement): boolean {
-    const typeBody = isDomRuntime()
-      ? getComputedStyle(element)
-          .getPropertyValue(__WINDOW_TYPE_BODY_NAME)
-          .trim()
-      : ''
+    const typeBody = this.element().getTypeBody(element)
 
     return typeBody
       ? typeBody.includes('--MENU--')

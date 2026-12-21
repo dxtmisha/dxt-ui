@@ -1,12 +1,8 @@
 // ai-none
 
-import { isDomRuntime } from '@dxtmisha/functional'
-
 import type { WindowClient } from './WindowClient'
 import type { WindowElement } from './WindowElement'
 import type { WindowPosition } from './WindowPosition'
-
-import { __WINDOW_TYPE_BODY_NAME } from './basicTypes'
 
 /**
  * Class for defining the initial position for the animation.
@@ -61,18 +57,14 @@ export class WindowOrigin {
    * @returns this instance / текущий экземпляр
    */
   update(): this {
-    const element = this.element().getMain()
-
     this.client().update()
 
     if (!this.client().is()) {
       this.x = 0
       this.y = 0
     } else if (
-      isDomRuntime()
-      && element
-      && getComputedStyle(element)
-        .getPropertyValue(__WINDOW_TYPE_BODY_NAME)
+      this.element()
+        .getTypeBody()
         .includes('--MENU--')
     ) {
       const rect = this.element().getBodyRect()

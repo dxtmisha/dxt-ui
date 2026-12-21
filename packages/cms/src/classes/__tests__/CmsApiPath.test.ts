@@ -27,7 +27,7 @@ describe('CmsApiPath', () => {
     expect(CmsApiPath.reset()).toBe(CmsApiPath)
     expect(CmsApiPath.getBasePath()).toBe(DEFAULT_CMS_BASE_PATH)
     expect(CmsApiPath.getUrl('auth:me')).toBe('/api/cms/auth/me')
-    expect(CmsApiPath.getPath('auth:login')).toBe('auth:login')
+    expect(CmsApiPath.getPath('auth:login')).toBe('/auth/login')
   })
 
   it('normalizes boundary slashes and preserves absolute HTTP(S) URLs', () => {

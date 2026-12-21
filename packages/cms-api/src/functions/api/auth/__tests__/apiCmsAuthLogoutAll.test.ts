@@ -69,6 +69,8 @@ describe('apiCmsAuthLogoutAll', () => {
   let writtenCookies: Array<{ key: string, cookie: string }>
 
   beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-06T10:00:00.000Z'))
     ErrorCenter.setIsConsole(false)
     registerCmsErrorCauses()
     CmsAuth.reset()
@@ -89,6 +91,7 @@ describe('apiCmsAuthLogoutAll', () => {
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     CmsAuth.reset()
     CookieStorage.reset()
     ErrorCenter.reset()

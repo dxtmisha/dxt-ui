@@ -168,7 +168,7 @@ export class WindowClassesData {
    * @returns control element or undefined / элемент управления или undefined
    */
   findControl(): HTMLElement | undefined {
-    return domQuerySelector<HTMLElement>(`.${this.list.control}.${this.id}`)
+    return domQuerySelector<HTMLElement>(this.getSelectorControl())
   }
 
   /**

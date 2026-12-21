@@ -9,7 +9,6 @@ import type { WindowClassesData } from './WindowClassesData'
 import type { WindowElement } from './WindowElement'
 import type { WindowOpen } from './WindowOpen'
 
-import { __WINDOW_TYPE_BODY_NAME } from './basicTypes'
 import type { WindowProps } from './props'
 
 /** Delay in milliseconds before verifying child window status / Задержка в миллисекундах перед проверкой статуса дочернего окна */
@@ -277,15 +276,10 @@ export class WindowVerification extends DesignLifecycleDelayAbstract {
    * @returns true if the element is a menu / true, если элемент является меню
    */
   protected isMenu(element: HTMLElement | undefined = this.element().getMain()): boolean {
-    if (element && isDomRuntime()) {
-      const style = getComputedStyle(element)
-      const value = style.getPropertyValue(__WINDOW_TYPE_BODY_NAME)
+    const value = this.element().getTypeBody(element)
 
-      return value.includes('--MENU--')
-        || value.includes('--MENU-WINDOW--')
-    }
-
-    return false
+    return value.includes('--MENU--')
+      || value.includes('--MENU-WINDOW--')
   }
 
   /**
@@ -308,7 +302,7 @@ export class WindowVerification extends DesignLifecycleDelayAbstract {
     const body = this.classes().findBody()
 
     return !body?.querySelector(`.${this.classes().list.blockChildren}`)
-      && !body?.querySelector('[data-window-open="open"]')
+      && !body?.querySelector('[data-status="open"], [data-status="flash"]')
   }
 
   /**

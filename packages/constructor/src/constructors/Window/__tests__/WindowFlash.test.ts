@@ -21,7 +21,9 @@ describe('WindowFlash', () => {
   })
 
   afterEach(() => {
+    WindowFlash.resetSwitch()
     document.body.innerHTML = ''
+    vi.useRealTimers()
     vi.restoreAllMocks()
   })
 
@@ -33,30 +35,69 @@ describe('WindowFlash', () => {
     expect(windowFlash.is()).toBe(true)
   })
 
-  it('should return isOpen() true if flash is true or control is true', () => {
+  it('should return isOpen() true only for flash prop or another window control, and false for own control', () => {
     const windowFlash = new WindowFlash(mockProps as WindowProps, () => mockClasses)
     expect(windowFlash.isOpen()).toBe(false)
 
-    // Set control to true by mapping target
-    const targetElement = document.createElement('button')
-    targetElement.className = 'd1-window__control'
-    targetElement.dataset.window = 'window-123'
-    document.body.appendChild(targetElement)
+    // Own control (class contains this window id) -> animate close (false)
+    const ownControl = document.createElement('button')
+    ownControl.className = 'd1-window__control window-123'
+    document.body.appendChild(ownControl)
 
-    windowFlash.setControl(targetElement)
+    windowFlash.setControl(ownControl)
+    expect(windowFlash.isOpen()).toBe(false)
+
+    // Own control via dataset.window -> also animate close (false)
+    const ownDatasetControl = document.createElement('button')
+    ownDatasetControl.className = 'd1-window__control'
+    ownDatasetControl.dataset.window = 'window-123'
+    document.body.appendChild(ownDatasetControl)
+
+    windowFlash.setControl(ownDatasetControl)
+    expect(windowFlash.isOpen()).toBe(false)
+
+    // Another window's control -> instant close (true)
+    const otherControl = document.createElement('button')
+    otherControl.className = 'd1-window__control window-456'
+    document.body.appendChild(otherControl)
+
+    windowFlash.setControl(otherControl)
     expect(windowFlash.isOpen()).toBe(true)
+
+    // Reset clears control flag so subsequent Escape/toClose animates normally
+    windowFlash.setControl()
+    expect(windowFlash.isOpen()).toBe(false)
   })
 
-  it('should return isClose() true if flash is true or query selector matches status hide', () => {
-    const windowFlash = new WindowFlash(mockProps as WindowProps, () => mockClasses)
-    expect(windowFlash.isClose()).toBe(false)
+  it('should return isClose() true for flash prop, hide status, or shortly after switching from another window control', () => {
+    vi.useFakeTimers()
+    const windowFlashA = new WindowFlash(mockProps as WindowProps, () => mockClasses)
+    const windowFlashB = new WindowFlash(mockProps as WindowProps, () => ({
+      ...mockClasses,
+      getId: vi.fn().mockReturnValue('window-456')
+    }))
 
-    // Create a hidden status element in body
+    expect(windowFlashB.isClose()).toBe(false)
+
+    // Clicking window B's control while window A is open records switch timestamp
+    const otherControl = document.createElement('button')
+    otherControl.className = 'd1-window__control window-456'
+    document.body.appendChild(otherControl)
+
+    windowFlashA.setControl(otherControl)
+    expect(windowFlashA.isOpen()).toBe(true)
+    expect(windowFlashB.isClose()).toBe(true)
+
+    // After switch window expires, normal opening animation resumes
+    vi.advanceTimersByTime(250)
+    expect(windowFlashB.isClose()).toBe(false)
+
+    // Hidden status element in body also disables opening animation
     const hiddenElement = document.createElement('div')
     hiddenElement.className = 'd1-window'
     hiddenElement.dataset.status = 'hide'
     document.body.appendChild(hiddenElement)
 
-    expect(windowFlash.isClose()).toBe(true)
+    expect(windowFlashB.isClose()).toBe(true)
   })
 })

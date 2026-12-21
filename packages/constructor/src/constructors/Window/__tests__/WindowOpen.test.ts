@@ -71,7 +71,12 @@ describe('WindowOpen', () => {
     }
     mockElement = {
       getMain: vi.fn().mockReturnValue(mainElement),
-      isMain: vi.fn().mockReturnValue(true)
+      isMain: vi.fn().mockReturnValue(true),
+      getTypeBody: vi.fn((element: HTMLElement | undefined = mockElement.getMain()) => (
+        element
+          ? window.getComputedStyle(element).getPropertyValue('--sys-type-body').trim()
+          : ''
+      ))
     }
     mockTabIndex = {
       updateOldElement: vi.fn(),
@@ -426,6 +431,28 @@ describe('WindowOpen', () => {
     expect(mockHook.closing).toHaveBeenCalled()
   })
 
+  it('should ignore bubbling transitionend events whose target is not the main window element', () => {
+    const childElement = document.createElement('button')
+    mainElement.appendChild(childElement)
+    const bubblingEvent = new Event('transitionend', { bubbles: true })
+    Object.defineProperty(bubblingEvent, 'target', { value: childElement })
+
+    mockStatus.isHide.mockReturnValue(true)
+    windowOpen.closeForEvent(bubblingEvent)
+    expect(mockStatus.toClose).not.toHaveBeenCalled()
+
+    mockStatus.isHide.mockReturnValue(false)
+    mockStatus.isOpen.mockReturnValue(false)
+    windowOpen.closeForEvent(bubblingEvent)
+    expect(mockHook.closing).not.toHaveBeenCalled()
+
+    const selfEvent = new Event('transitionend')
+    Object.defineProperty(selfEvent, 'target', { value: mainElement })
+    mockStatus.isHide.mockReturnValue(true)
+    windowOpen.closeForEvent(selfEvent)
+    expect(mockStatus.toClose).toHaveBeenCalledTimes(1)
+  })
+
   it('should save previously focused element when opening via toggle() and not when closing', async () => {
     windowOpen.onMounted()
 
@@ -468,6 +495,26 @@ describe('WindowOpen', () => {
     expect(mockHook.before).toHaveBeenCalledWith(true)
     expect(mockStatus.toDisplay).toHaveBeenCalled()
     expect(windowOpen.item.value).toBe(true)
+  })
+
+  it('should keep item.value true during hide when set(true) reopen is rejected by beforeOpening', async () => {
+    await windowOpen.setOpen(true)
+    mockStatus.isHide.mockReturnValue(true)
+
+    let resolveBefore!: (allowed: boolean) => void
+    mockHook.before.mockImplementation(() => new Promise<boolean>((resolve) => {
+      resolveBefore = resolve
+    }))
+
+    const reopenPromise = windowOpen.open()
+    // DOM must stay mounted while beforeOpening is pending so transitionend can still complete
+    expect(windowOpen.item.value).toBe(true)
+
+    resolveBefore(false)
+    await reopenPromise
+
+    expect(windowOpen.item.value).toBe(true)
+    expect(mockStatus.toDisplay).not.toHaveBeenCalled()
   })
 
   it('should allow reopening via set(true) while toClose timeout is still pending after closing during display/preparation', async () => {

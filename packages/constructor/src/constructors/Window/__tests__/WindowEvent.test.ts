@@ -114,8 +114,9 @@ describe('WindowEvent', () => {
   })
 
   it('should trigger close on transitionend', () => {
-    windowEvent.onTransition()
-    expect(mockOpen.closeForEvent).toHaveBeenCalled()
+    const transitionEvent = new Event('transitionend')
+    windowEvent.onTransition(transitionEvent)
+    expect(mockOpen.closeForEvent).toHaveBeenCalledWith(transitionEvent)
   })
 
   it('should start and stop global listeners based on open toggle', () => {
@@ -170,5 +171,40 @@ describe('WindowEvent', () => {
     expect(mockVerification.update).not.toHaveBeenCalled()
 
     target.remove()
+  })
+
+  it('should verify newly focused activeElement on next animation frame when Tab is pressed while open', async () => {
+    const queuedFrames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      queuedFrames.push(callback)
+      return queuedFrames.length
+    })
+
+    const controlButton = document.createElement('button')
+    const menuItemButton = document.createElement('button')
+    document.body.appendChild(controlButton)
+    document.body.appendChild(menuItemButton)
+
+    mockOpen.item.value = true
+    controlButton.focus()
+
+    await windowEvent.onKeydown({
+      key: 'Tab',
+      target: controlButton
+    } as unknown as KeyboardEvent)
+
+    // Verification must NOT run synchronously with departing controlButton
+    expect(mockVerification.update).not.toHaveBeenCalled()
+
+    // Focus moves into the menu before rAF runs
+    menuItemButton.focus()
+    queuedFrames.shift()?.(16)
+    await Promise.resolve()
+
+    expect(mockVerification.update).toHaveBeenCalledWith(menuItemButton)
+
+    controlButton.remove()
+    menuItemButton.remove()
+    vi.unstubAllGlobals()
   })
 })

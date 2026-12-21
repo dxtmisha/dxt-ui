@@ -81,10 +81,14 @@ describe('WindowEsc', () => {
   })
 
   it('should ignore Escape during IME composition and close only the top-most nested window', async () => {
-    const outerCallback = vi.fn()
-    const innerCallback = vi.fn()
     const outerOpen = ref(false)
     const innerOpen = ref(false)
+    const outerCallback = vi.fn(() => {
+      outerOpen.value = false
+    })
+    const innerCallback = vi.fn(() => {
+      innerOpen.value = false
+    })
 
     const outerEsc = new WindowEsc(outerOpen, outerCallback, true)
     const innerEsc = new WindowEsc(innerOpen, innerCallback, true)
@@ -105,12 +109,61 @@ describe('WindowEsc', () => {
     // First real Escape closes only inner window
     const escape1 = new KeyboardEvent('keydown', { key: 'Escape' })
     document.body.dispatchEvent(escape1)
+    await nextTick()
     expect(innerCallback).toHaveBeenCalledTimes(1)
     expect(outerCallback).not.toHaveBeenCalled()
 
     // Second Escape closes outer window
     const escape2 = new KeyboardEvent('keydown', { key: 'Escape' })
     document.body.dispatchEvent(escape2)
+    await nextTick()
+    expect(outerCallback).toHaveBeenCalledTimes(1)
+
+    outerEsc.onUnmounted()
+    innerEsc.onUnmounted()
+  })
+
+  it('should keep listener active and preserve LIFO stack when closing callback does not close the window', async () => {
+    const outerOpen = ref(false)
+    const innerOpen = ref(false)
+    let allowInnerClose = false
+
+    const outerCallback = vi.fn(() => {
+      outerOpen.value = false
+    })
+    const innerCallback = vi.fn(() => {
+      if (allowInnerClose) {
+        innerOpen.value = false
+      }
+    })
+
+    const outerEsc = new WindowEsc(outerOpen, outerCallback, true)
+    const innerEsc = new WindowEsc(innerOpen, innerCallback, true)
+    outerEsc.onMounted()
+    innerEsc.onMounted()
+
+    outerOpen.value = true
+    await nextTick()
+    innerOpen.value = true
+    await nextTick()
+
+    // Rejected close keeps inner at the top of activeEscStack
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    expect(innerCallback).toHaveBeenCalledTimes(1)
+    expect(outerCallback).not.toHaveBeenCalled()
+
+    // Next Escape still targets inner (does not leak to outer) and closes it once allowed
+    allowInnerClose = true
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    expect(innerCallback).toHaveBeenCalledTimes(2)
+    expect(innerOpen.value).toBe(false)
+    expect(outerCallback).not.toHaveBeenCalled()
+
+    // Following Escape now closes outer
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
     expect(outerCallback).toHaveBeenCalledTimes(1)
 
     outerEsc.onUnmounted()

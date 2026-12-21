@@ -1,0 +1,138 @@
+import { ref, useTemplateRef, type Ref, type TemplateRef } from 'vue'
+import { isApiSuccess, type ApiData } from '@dxtmisha/functional'
+
+import { useCmsAuth } from './useCmsAuth'
+import type { CmsUserSession } from '../types/cmsUserTypes'
+
+/** Minimal form ref contract returned by the registered form component / Минимальный контракт ссылки на компонент формы */
+export interface CmsAuthFormInstance {
+  /** Validates all registered form fields / Проверяет валидность всех полей формы */
+  checkValidity?: () => boolean
+}
+
+/** Minimal focusable input ref contract / Минимальный контракт ссылки на фокусируемое поле */
+export interface CmsAuthFormFieldInstance {
+  /** Focuses the underlying input element / Устанавливает фокус на поле ввода */
+  focus?: () => void
+  /** Root element of a wrapped Vue component / Корневой DOM-элемент компонента */
+  $el?: Element | null
+}
+
+/** Return contract for `useCmsAuthForm` / Возвращаемый контракт `useCmsAuthForm` */
+export interface UseCmsAuthFormReturn {
+  /** Template ref to the form component instance / Ссылка на экземпляр компонента формы */
+  authFormElement: TemplateRef<CmsAuthFormInstance>
+  /** Template ref to the identifier input / Ссылка на поле ввода идентификатора */
+  authFormIdentifierElement: TemplateRef<CmsAuthFormFieldInstance>
+  /** Template ref to the password input / Ссылка на поле ввода пароля */
+  authFormPasswordElement: TemplateRef<CmsAuthFormFieldInstance>
+  /** Email or username input value / Значение поля email или логина */
+  authFormIdentifier: Ref<string>
+  /** Password input value / Значение поля пароля */
+  authFormPassword: Ref<string>
+  /** Whether the last login attempt failed / Флаг ошибки последней попытки входа */
+  authFormError: Ref<boolean>
+  /** Whether login submission is currently in progress / Выполняется ли сейчас отправка входа */
+  authFormLoading: Ref<boolean>
+  /** Validates and submits the authorization form / Проверяет валидность и отправляет форму авторизации */
+  submitAuthForm(event?: SubmitEvent): Promise<ApiData<CmsUserSession> | undefined>
+}
+
+/**
+ * Moves focus to the target field component or its inner `<input>` element.
+ *
+ * Переводит фокус на переданное поле или вложенный элемент `<input>`.
+ * @param field Field component instance or element / Экземпляр компонента поля или DOM-элемент
+ */
+function focusField(field: CmsAuthFormFieldInstance | null | undefined): void {
+  if (field?.focus) {
+    field.focus()
+    return
+  }
+
+  if (field?.$el instanceof HTMLInputElement) {
+    field.$el.focus()
+    return
+  }
+
+  field?.$el?.querySelector<HTMLInputElement>('input')?.focus()
+}
+
+/**
+ * Encapsulates reactive state, validation, error state, and submit logic for `CmsAuthorizationForm`.
+ *
+ * Инкапсулирует реактивное состояние, валидацию, состояние ошибки и отправку для `CmsAuthorizationForm`.
+ * @returns Reactive form state, template ref, and submit handler / Реактивное состояние формы, ссылка на форму и обработчик отправки
+ */
+export function useCmsAuthForm(): UseCmsAuthFormReturn {
+  const { authLoginLoading, loginAuth } = useCmsAuth()
+
+  /** Template ref to the form component instance / Ссылка на экземпляр компонента формы */
+  const authFormElement = useTemplateRef<CmsAuthFormInstance>('formElement')
+  /** Template ref to the identifier input / Ссылка на поле ввода идентификатора */
+  const authFormIdentifierElement = useTemplateRef<CmsAuthFormFieldInstance>('identifierElement')
+  /** Template ref to the password input / Ссылка на поле ввода пароля */
+  const authFormPasswordElement = useTemplateRef<CmsAuthFormFieldInstance>('passwordElement')
+  /** Current email or username input value / Текущее значение поля email или логина */
+  const authFormIdentifier = ref('')
+  /** Current password input value / Текущее значение поля пароля */
+  const authFormPassword = ref('')
+  /** Whether the last login attempt failed / Флаг ошибки последней попытки входа */
+  const authFormError = ref(false)
+
+  /**
+   * Validates the form and submits credentials via `useCmsAuth().loginAuth`.
+   *
+   * Проверяет валидность формы и отправляет учётные данные через `useCmsAuth().loginAuth`.
+   * @param event Optional native submit event / Необязательное событие отправки формы
+   * @returns API response payload or undefined when submission is skipped / Ответ API или undefined, если отправка пропущена
+   */
+  const submitAuthForm = async (event?: SubmitEvent): Promise<ApiData<CmsUserSession> | undefined> => {
+    event?.preventDefault()
+
+    if (authLoginLoading.value) {
+      return undefined
+    }
+
+    if (authFormElement.value?.checkValidity?.() === false) {
+      return undefined
+    }
+
+    const normalizedIdentifier = authFormIdentifier.value.trim()
+    if (!normalizedIdentifier) {
+      focusField(authFormIdentifierElement.value)
+      return undefined
+    }
+
+    if (!authFormPassword.value) {
+      focusField(authFormPasswordElement.value)
+      return undefined
+    }
+
+    authFormError.value = false
+
+    const response = await loginAuth({
+      identifier: normalizedIdentifier,
+      password: authFormPassword.value
+    })
+
+    if (response && isApiSuccess(response) && response.data) {
+      authFormPassword.value = ''
+      return response
+    }
+
+    authFormError.value = true
+    return response
+  }
+
+  return {
+    authFormElement,
+    authFormIdentifierElement,
+    authFormPasswordElement,
+    authFormIdentifier,
+    authFormPassword,
+    authFormError,
+    authFormLoading: authLoginLoading,
+    submitAuthForm
+  }
+}

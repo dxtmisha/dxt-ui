@@ -195,6 +195,7 @@ describe('Window (orchestrator unit)', () => {
       const scope = effectScope()
       const props: WindowPropsBasic = reactive({
         role: 'dialog',
+        ariaLabel: 'Settings dialog',
         ariaLabelledby: 'title-id'
       }) as any
       const element = ref<HTMLDivElement>()
@@ -206,8 +207,12 @@ describe('Window (orchestrator unit)', () => {
       expect(binds.key).toBe('main')
       expect(binds['data-window']).toBeDefined()
       expect(binds.role).toBe('dialog')
+      expect(binds['aria-label']).toBe('Settings dialog')
       expect(binds['aria-labelledby']).toBe('title-id')
       expect(binds['aria-modal']).toBe('true')
+
+      props.staticMode = true
+      expect(windowItem.binds['aria-label']).toBeUndefined()
 
       scope.stop()
     })
@@ -337,6 +342,72 @@ describe('Window (orchestrator unit)', () => {
       expect(binds['aria-modal']).toBeUndefined()
       expect(binds['aria-labelledby']).toBeUndefined()
 
+      scope.stop()
+    })
+
+    it('should omit aria-modal for menu roles, --MENU-- mode, and inert=false while keeping labelledby/describedby', () => {
+      const scope = effectScope()
+      const props: WindowPropsBasic = reactive({
+        role: 'dialog',
+        inert: true,
+        ariaLabelledby: 'title-id',
+        ariaDescribedby: 'description-id'
+      }) as any
+      const element = ref<HTMLDivElement>()
+      const naming = new DesignName('d1.window')
+
+      const windowItem = scope.run(() => new InspectableWindow(props, element, naming))!
+
+      expect(windowItem.binds['aria-modal']).toBe('true')
+      expect(windowItem.binds['aria-labelledby']).toBe('title-id')
+      expect(windowItem.binds['aria-describedby']).toBe('description-id')
+
+      props.inert = false
+      expect(windowItem.binds['aria-modal']).toBeUndefined()
+      expect(windowItem.binds['aria-labelledby']).toBe('title-id')
+      expect(windowItem.binds['aria-describedby']).toBe('description-id')
+
+      props.inert = true
+      props.role = 'menu'
+      expect(windowItem.binds.role).toBe('menu')
+      expect(windowItem.binds['aria-modal']).toBeUndefined()
+
+      props.role = 'dialog'
+      windowItem.i('open').isMenu.value = true
+      expect(windowItem.binds['aria-modal']).toBeUndefined()
+
+      scope.stop()
+    })
+
+    it('should keep modal ARIA on mounted autoStatic window when computed staticMode is false', async () => {
+      const scope = effectScope()
+      const props: WindowPropsBasic = reactive({
+        staticMode: true,
+        role: 'dialog',
+        ariaLabelledby: 'title-id'
+      }) as any
+      const element = ref<HTMLDivElement>(document.createElement('div'))
+      const naming = new DesignName('d1.window')
+
+      const windowItem = scope.run(() => new InspectableWindow(props, element, naming))!
+      // Before mount, props.staticMode keeps SSR/initial markup free of modal ARIA
+      expect(windowItem.binds.role).toBeUndefined()
+      expect(windowItem.binds['aria-modal']).toBeUndefined()
+
+      // After mount, reactive staticMode.item.value decides
+      windowItem.triggerMounted()
+      await nextTick()
+      expect(windowItem.i('staticMode').item.value).toBe(false)
+      expect(windowItem.binds.role).toBe('dialog')
+      expect(windowItem.binds['aria-modal']).toBe('true')
+      expect(windowItem.binds['aria-labelledby']).toBe('title-id')
+
+      // Once computed CSS activates --STATIC--, modal ARIA is omitted
+      windowItem.i('staticMode').item.value = true
+      expect(windowItem.binds.role).toBeUndefined()
+      expect(windowItem.binds['aria-modal']).toBeUndefined()
+
+      windowItem.triggerUnmounted()
       scope.stop()
     })
 

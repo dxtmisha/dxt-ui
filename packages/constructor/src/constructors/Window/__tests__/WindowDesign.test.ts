@@ -291,4 +291,57 @@ describe('WindowDesign', () => {
     expect(contextNodes).toHaveLength(1)
     expect(contextNodes[0]?.type).toBe(mockScrollbar)
   })
+
+  it('should route aria-label, aria-labelledby, and aria-describedby fallthrough attrs to main element instead of body', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    cleanups.push(() => container.remove())
+
+    let designInstance!: WindowDesign<WindowComponents, WindowExpose, WindowClasses, WindowPropsBasic>
+
+    const InnerComponent = defineComponent({
+      inheritAttrs: false,
+      setup() {
+        const props: WindowPropsBasic = reactive({ open: true })
+        designInstance = new WindowDesign<
+          WindowComponents,
+          WindowExpose,
+          WindowClasses,
+          WindowPropsBasic
+        >('d1.window', props)
+
+        return designInstance.render()
+      }
+    })
+
+    const Root = defineComponent({
+      setup() {
+        return () => h(InnerComponent, {
+          'aria-label': 'Settings dialog',
+          'aria-labelledby': 'settings-title',
+          'aria-describedby': 'settings-desc',
+          'data-custom': 'body-attr'
+        })
+      }
+    })
+
+    const app = createApp(Root)
+    app.mount(container)
+    cleanups.push(() => app.unmount())
+
+    await nextTick()
+
+    const mainNode = designInstance.renderMain()
+    const bodyNode = designInstance.renderBody()
+
+    expect(mainNode.props?.['aria-label']).toBe('Settings dialog')
+    expect(mainNode.props?.['aria-labelledby']).toBe('settings-title')
+    expect(mainNode.props?.['aria-describedby']).toBe('settings-desc')
+    expect(mainNode.props?.['data-custom']).toBeUndefined()
+
+    expect(bodyNode.props?.['aria-label']).toBeUndefined()
+    expect(bodyNode.props?.['aria-labelledby']).toBeUndefined()
+    expect(bodyNode.props?.['aria-describedby']).toBeUndefined()
+    expect(bodyNode.props?.['data-custom']).toBe('body-attr')
+  })
 })

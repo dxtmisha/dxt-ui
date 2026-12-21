@@ -5,7 +5,6 @@ import { DesignLifecycleAbstract, EventItem, isDomRuntime, setRef } from '@dxtmi
 
 import type { WindowElement } from './WindowElement'
 
-import { __WINDOW_TYPE_BODY_NAME } from './basicTypes'
 import type { WindowProps } from './props'
 
 /**
@@ -111,15 +110,9 @@ export class WindowStatic extends DesignLifecycleAbstract {
    * @returns true if static window is active / true, если статичное окно активно
    */
   protected isStatic(): boolean {
-    const element = this.element().getMain()
-
-    return Boolean(
-      isDomRuntime()
-      && element
-      && getComputedStyle(element)
-        .getPropertyValue(__WINDOW_TYPE_BODY_NAME)
-        .includes('--STATIC--')
-    )
+    return this.element()
+      .getTypeBody()
+      .includes('--STATIC--')
   }
 
   /**

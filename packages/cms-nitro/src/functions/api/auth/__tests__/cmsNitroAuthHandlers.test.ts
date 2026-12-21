@@ -54,19 +54,10 @@ describe('CMS Nitro Auth Handlers', () => {
     vi.restoreAllMocks()
   })
 
-  it('createCmsAuthLoginHandler forwards credentials, request metadata, and writes Set-Cookie via CookieStorage', async () => {
-    mockApiCmsAuthLogin.mockImplementation(async () => {
-      CookieStorage.set('cms_session', 'opaque-token-123', {
-        httpOnly: true,
-        secure: true,
-        sameSite: 'lax',
-        path: '/'
-      })
-
-      return {
-        status: 'success',
-        data: { user: { id: 1 }, session: { id: 10 } }
-      }
+  it('createCmsAuthLoginHandler forwards credentials and request metadata to apiCmsAuthLogin', async () => {
+    mockApiCmsAuthLogin.mockResolvedValue({
+      status: 'success',
+      data: { user: { id: 1 }, session: { id: 10 } }
     })
 
     const handler = createCmsAuthLoginHandler({ authConfig, databaseInstance })
@@ -89,7 +80,6 @@ describe('CMS Nitro Auth Handlers', () => {
       status: 'success',
       data: { user: { id: 1 }, session: { id: 10 } }
     })
-    expect(response.headers.get('set-cookie')).toContain('cms_session=opaque-token-123')
     expect(mockApiCmsAuthLogin).toHaveBeenCalledWith(
       {
         identifier: 'admin@example.com',
@@ -98,7 +88,6 @@ describe('CMS Nitro Auth Handlers', () => {
         userAgent: 'VitestBrowser/1.0',
         metadata: { source: 'web' }
       },
-      authConfig,
       databaseInstance
     )
   })
@@ -121,22 +110,14 @@ describe('CMS Nitro Auth Handlers', () => {
         ipAddress: null,
         userAgent: null
       },
-      undefined,
       undefined
     )
   })
 
-  it('createCmsAuthLogoutHandler reads request cookie, clears Set-Cookie, and supports empty body', async () => {
-    let observedCookie: unknown
-
-    mockApiCmsAuthLogout.mockImplementation(async () => {
-      observedCookie = CookieStorage.get('cms_session')
-      CookieStorage.remove('cms_session', { path: '/' })
-
-      return {
-        status: 'success',
-        data: { revoked: true }
-      }
+  it('createCmsAuthLogoutHandler supports empty body and forwards databaseInstance', async () => {
+    mockApiCmsAuthLogout.mockResolvedValue({
+      status: 'success',
+      data: { revoked: true }
     })
 
     const handler = createCmsAuthLogoutHandler({ authConfig, databaseInstance })
@@ -148,9 +129,11 @@ describe('CMS Nitro Auth Handlers', () => {
     }))
 
     expect(response.status).toBe(200)
-    expect(observedCookie).toBe('active-token')
-    expect(response.headers.get('set-cookie')).toContain('cms_session=')
-    expect(mockApiCmsAuthLogout).toHaveBeenCalledWith({}, authConfig, databaseInstance)
+    await expect(response.json()).resolves.toEqual({
+      status: 'success',
+      data: { revoked: true }
+    })
+    expect(mockApiCmsAuthLogout).toHaveBeenCalledWith({}, databaseInstance)
   })
 
   it('createCmsAuthLogoutAllHandler forwards keepCurrent and resolve options', async () => {
@@ -173,39 +156,26 @@ describe('CMS Nitro Auth Handlers', () => {
     })
     expect(mockApiCmsAuthLogoutAll).toHaveBeenCalledWith(
       { keepCurrent: true, skipTouch: true },
-      authConfig,
       undefined
     )
   })
 
-  it('createCmsAuthMeHandler forwards skipTouch query parameter and isolates concurrent requests', async () => {
-    mockApiCmsAuthMe.mockImplementation(async () => {
-      const token = CookieStorage.get<string>('cms_session')
-      await new Promise(resolve => setTimeout(resolve, token === 'token-a' ? 20 : 5))
-      CookieStorage.set('cms_session', `refreshed-${token}`, { path: '/' })
-
-      return {
-        status: 'success',
-        data: { token }
-      }
-    })
+  it('createCmsAuthMeHandler forwards skipTouch query parameter', async () => {
+    mockApiCmsAuthMe.mockImplementation(async (options: { skipTouch?: boolean }) => ({
+      status: 'success',
+      data: { skipTouch: Boolean(options.skipTouch) }
+    }))
 
     const handler = createCmsAuthMeHandler({ authConfig })
     const [responseA, responseB] = await Promise.all([
-      handler.fetch(new Request('https://example.com/api/cms/auth/me?skipTouch=true', {
-        headers: { cookie: 'cms_session=token-a' }
-      })),
-      handler.fetch(new Request('https://example.com/api/cms/auth/me', {
-        headers: { cookie: 'cms_session=token-b' }
-      }))
+      handler.fetch(new Request('https://example.com/api/cms/auth/me?skipTouch=true')),
+      handler.fetch(new Request('https://example.com/api/cms/auth/me'))
     ])
 
-    await expect(responseA.json()).resolves.toEqual({ status: 'success', data: { token: 'token-a' } })
-    await expect(responseB.json()).resolves.toEqual({ status: 'success', data: { token: 'token-b' } })
-    expect(responseA.headers.get('set-cookie')).toContain('cms_session=refreshed-token-a')
-    expect(responseB.headers.get('set-cookie')).toContain('cms_session=refreshed-token-b')
-    expect(mockApiCmsAuthMe).toHaveBeenNthCalledWith(1, { skipTouch: true }, authConfig, undefined)
-    expect(mockApiCmsAuthMe).toHaveBeenNthCalledWith(2, {}, authConfig, undefined)
+    await expect(responseA.json()).resolves.toEqual({ status: 'success', data: { skipTouch: true } })
+    await expect(responseB.json()).resolves.toEqual({ status: 'success', data: { skipTouch: false } })
+    expect(mockApiCmsAuthMe).toHaveBeenNthCalledWith(1, { skipTouch: true }, undefined)
+    expect(mockApiCmsAuthMe).toHaveBeenNthCalledWith(2, {}, undefined)
   })
 
   it('createCmsAuthSessionListHandler forwards skipTouch query parameter', async () => {
@@ -222,7 +192,7 @@ describe('CMS Nitro Auth Handlers', () => {
       status: 'success',
       data: [{ id: 10, isCurrent: true }]
     })
-    expect(mockApiCmsAuthSessionList).toHaveBeenCalledWith({ skipTouch: true }, authConfig, databaseInstance)
+    expect(mockApiCmsAuthSessionList).toHaveBeenCalledWith({ skipTouch: true }, databaseInstance)
   })
 
   it('createCmsAuthSessionRevokeHandler supports both body sessionId and route param sessionId', async () => {
@@ -242,7 +212,6 @@ describe('CMS Nitro Auth Handlers', () => {
     expect(mockApiCmsAuthSessionRevoke).toHaveBeenNthCalledWith(
       1,
       { sessionId: 42, skipTouch: true },
-      authConfig,
       databaseInstance
     )
 
@@ -254,7 +223,6 @@ describe('CMS Nitro Auth Handlers', () => {
     expect(mockApiCmsAuthSessionRevoke).toHaveBeenNthCalledWith(
       2,
       { sessionId: 99 },
-      authConfig,
       databaseInstance
     )
   })

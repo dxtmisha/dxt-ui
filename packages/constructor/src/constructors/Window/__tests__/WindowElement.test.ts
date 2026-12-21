@@ -55,5 +55,27 @@ describe('WindowElement', () => {
 
     expect(windowElement.getControlRect()).toBeUndefined()
     expect(windowElement.getBodyRect()).toBeUndefined()
+    expect(windowElement.getTypeBody()).toBe('')
+  })
+
+  it('should read trimmed --sys-type-body value for main or explicit element', () => {
+    const mainElement = document.createElement('div')
+    const explicitElement = document.createElement('div')
+    const mockClasses = {} as unknown as WindowClassesData
+
+    vi.spyOn(window, 'getComputedStyle').mockImplementation(target => ({
+      getPropertyValue: (property: string) => {
+        if (property !== '--sys-type-body') {
+          return ''
+        }
+
+        return target === explicitElement ? '  --MENU--  ' : '  --STATIC--  '
+      }
+    }) as CSSStyleDeclaration)
+
+    const windowElement = new WindowElement(ref(mainElement), () => mockClasses)
+
+    expect(windowElement.getTypeBody()).toBe('--STATIC--')
+    expect(windowElement.getTypeBody(explicitElement)).toBe('--MENU--')
   })
 })

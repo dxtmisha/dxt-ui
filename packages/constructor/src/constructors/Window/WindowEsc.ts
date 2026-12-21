@@ -161,9 +161,8 @@ export class WindowEsc extends DesignLifecycleAbstract {
         this.on()
       } else {
         this.open.value = false
+        this.stop()
       }
-
-      this.stop()
     }
   }
 }

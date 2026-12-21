@@ -281,7 +281,7 @@ export class WindowCoordinates {
   ): string {
     const height = this.element().getBody()?.offsetHeight ?? 0
     const half = height / 2
-    const max = this.innerHeight - (this.padding * 2) - height
+    const max = Math.max(0, this.innerHeight - (this.padding * 2) - height)
     const position = top - half - this.padding
 
     if (

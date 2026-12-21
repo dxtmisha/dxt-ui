@@ -357,15 +357,24 @@ export class Window extends DesignLogicAbstract<
       'onTransitionend': this.i('event').onTransition
     }
 
-    if (WindowStatic.is(this.props)) {
+    const isStaticMode = this.isRender()
+      ? this.callInstance('staticMode', item => item.item.value, false)
+      : WindowStatic.is(this.props)
+
+    if (isStaticMode) {
       return props
     }
+
+    const isModal = this.props.inert !== false
+      && !this.isMenu()
+      && !this.i('open').isMenu.value
 
     return {
       ...props,
       ...AriaStaticInclude.role(this.props.role),
+      ...AriaStaticInclude.label(this.props.ariaLabel),
       ...AriaStaticInclude.modal(
-        true,
+        isModal,
         this.props.ariaLabelledby,
         this.props.ariaDescribedby
       )

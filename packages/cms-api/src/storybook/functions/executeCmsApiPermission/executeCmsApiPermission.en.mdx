@@ -1,0 +1,56 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/executeCmsApiPermission - API Permission Guard'/>
+
+# `executeCmsApiPermission`
+
+Authenticates the current caller via `CmsAuth.authenticate()`, evaluates the required permission(s) against the authenticated user, and executes `callback(authResult)` only when access is granted. Uses global `CmsAuth.init()` defaults (no per-call `authConfig` override).
+
+- When authentication fails, returns `{ status: 'error', code: 'unauthorized', message }`.
+- When permission verification fails, throws `cms-auth:forbidden` and returns `{ status: 'error', code: 'forbidden', message }`.
+- When access is granted, calls `callback(authResult)` and returns its `CmsApiResponse<TResult>` directly without double-wrapping.
+
+**Parameters:**
+- `permission: CmsPermissionRequirement` — Access rule checked against the authenticated user:
+  - `string` — single required permission code (`user.hasPermission`).
+  - `readonly string[]` — list of allowed permission codes; at least one must match (`user.hasAnyPermission`).
+  - `(user: CmsUserItem, authResult: CmsAuthAuthenticateResult) => boolean | Promise<boolean>` — custom sync or async predicate.
+- `callback: (authResult: CmsAuthAuthenticateResult) => Promise<CmsApiResponse<TResult>>` — API operation executed after authorization succeeds.
+- `databaseInstance?: CmsDbInstance` — Optional CMS database instance manager.
+
+### Generic Constraints
+- `TResult` — Data payload type returned inside `CmsApiResponse<TResult>` by `callback`.
+
+**Returns:** `Promise<CmsApiResponse<TResult>>` — Response returned by `callback` when authorized, or a standardized error response (`unauthorized` / `forbidden`).
+
+## Examples
+
+```typescript
+import {
+  CmsRoleManager,
+  executeCmsApiListCreatedOrigin,
+  executeCmsApiPermission,
+  getCmsAdminPermissions
+} from '@dxtmisha/cms-api'
+
+// 1. Admin permission list
+const rolesResponse = await executeCmsApiPermission(
+  getCmsAdminPermissions(),
+  () => executeCmsApiListCreatedOrigin(database => new CmsRoleManager(database))
+)
+
+// 2. Single permission code
+const singleResponse = await executeCmsApiPermission(
+  'content:read',
+  async authResult => ({
+    status: 'success',
+    data: { userId: authResult.data.user.id }
+  })
+)
+
+// 3. Custom async predicate
+const customResponse = await executeCmsApiPermission(
+  async user => await user.hasRole('editor'),
+  async () => ({ status: 'success', data: true })
+)
+```

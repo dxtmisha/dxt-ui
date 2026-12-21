@@ -84,7 +84,7 @@ export class WindowDesign<
     return h(
       'div',
       mergeProps(
-        this.getAttrs(),
+        this.getSplitAttrs().bodyAttrs,
         {
           key: 'body',
           class: this.classes?.value.body
@@ -194,6 +194,7 @@ export class WindowDesign<
     return h(
       'div',
       mergeProps(
+        this.getSplitAttrs().mainAttrs,
         this.item.binds,
         {
           ref: this.element,
@@ -203,6 +204,28 @@ export class WindowDesign<
       ),
       this.renderBody()
     )
+  }
+
+  /**
+   * Splits fallthrough attributes so ARIA naming attributes attach to the dialog element instead of the inner body wrapper.
+   *
+   * Разделяет внешние атрибуты, чтобы ARIA-атрибуты именования попадали на элемент диалога, а не на внутреннюю обёртку тела.
+   * @returns separated main and body attribute objects / разделённые объекты атрибутов для main и body
+   */
+  protected getSplitAttrs(): { mainAttrs: Record<string, unknown>, bodyAttrs: Record<string, unknown> } {
+    const attrs = this.getAttrs() ?? {}
+    const mainAttrs: Record<string, unknown> = {}
+    const bodyAttrs: Record<string, unknown> = {}
+
+    for (const [key, value] of Object.entries(attrs)) {
+      if (key === 'aria-label' || key === 'aria-labelledby' || key === 'aria-describedby') {
+        mainAttrs[key] = value
+      } else {
+        bodyAttrs[key] = value
+      }
+    }
+
+    return { mainAttrs, bodyAttrs }
   }
 
   /**

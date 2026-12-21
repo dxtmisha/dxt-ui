@@ -21,7 +21,12 @@ describe('WindowOrigin', () => {
       getBodyRect: vi.fn().mockReturnValue({
         left: 20,
         top: 40
-      } as DOMRect)
+      } as DOMRect),
+      getTypeBody: vi.fn((element: HTMLElement | undefined = mockElement.getMain()) => (
+        element
+          ? window.getComputedStyle(element).getPropertyValue('--sys-type-body').trim()
+          : ''
+      ))
     }
     mockPosition = {
       getX: vi.fn().mockReturnValue(10),

@@ -142,11 +142,19 @@ export class WindowHidden extends DesignLifecycleAbstract {
    * Скрывает элементы вне окна, добавляя атрибуты aria-hidden и inert.
    */
   protected toHidden(): void {
+    if (!isDomRuntime()) {
+      return
+    }
+
+    const activeElement = document.activeElement
+
     if (
       this.hidden
       || !this.props.autoTabIndex
-      || !isDomRuntime()
-      || isInput(document.activeElement)
+      || (
+        isInput(activeElement)
+        && !activeElement.closest(`.${this.classes().getId()}`)
+      )
     ) {
       return
     }

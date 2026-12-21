@@ -1,0 +1,56 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/executeCmsApiPermission - Проверка прав доступа API'/>
+
+# `executeCmsApiPermission`
+
+Аутентифицирует текущего пользователя через `CmsAuth.authenticate()`, проверяет требуемые права доступа относительно него и выполняет `callback(authResult)` только при наличии доступа. Использует глобальную конфигурацию из `CmsAuth.init()` (без локального переопределения `authConfig`).
+
+- При отсутствии или невалидности сессии возвращает `{ status: 'error', code: 'unauthorized', message }`.
+- При недостатке прав выбрасывает `cms-auth:forbidden` и возвращает `{ status: 'error', code: 'forbidden', message }`.
+- При успешной проверке вызывает `callback(authResult)` и возвращает его `CmsApiResponse<TResult>` напрямую без двойного оборачивания.
+
+**Параметры:**
+- `permission: CmsPermissionRequirement` — правило проверки прав доступа:
+  - `string` — один обязательный код права (`user.hasPermission`).
+  - `readonly string[]` — список допустимых кодов прав; достаточно любого совпадения (`user.hasAnyPermission`).
+  - `(user: CmsUserItem, authResult: CmsAuthAuthenticateResult) => boolean | Promise<boolean>` — пользовательская синхронная или асинхронная функция проверки.
+- `callback: (authResult: CmsAuthAuthenticateResult) => Promise<CmsApiResponse<TResult>>` — операция API, выполняемая после успешной проверки прав.
+- `databaseInstance?: CmsDbInstance` — необязательный менеджер экземпляра базы данных CMS.
+
+### Ограничения типов
+- `TResult` — тип данных внутри `CmsApiResponse<TResult>`, возвращаемого `callback`.
+
+**Возвращает:** `Promise<CmsApiResponse<TResult>>` — результат выполнения `callback` или стандартный ответ с ошибкой (`unauthorized` / `forbidden`).
+
+## Примеры
+
+```typescript
+import {
+  CmsRoleManager,
+  executeCmsApiListCreatedOrigin,
+  executeCmsApiPermission,
+  getCmsAdminPermissions
+} from '@dxtmisha/cms-api'
+
+// 1. Список прав администратора
+const rolesResponse = await executeCmsApiPermission(
+  getCmsAdminPermissions(),
+  () => executeCmsApiListCreatedOrigin(database => new CmsRoleManager(database))
+)
+
+// 2. Один код права доступа
+const singleResponse = await executeCmsApiPermission(
+  'content:read',
+  async authResult => ({
+    status: 'success',
+    data: { userId: authResult.data.user.id }
+  })
+)
+
+// 3. Пользовательская асинхронная проверка
+const customResponse = await executeCmsApiPermission(
+  async user => await user.hasRole('editor'),
+  async () => ({ status: 'success', data: true })
+)
+```

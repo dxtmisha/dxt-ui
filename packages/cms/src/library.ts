@@ -1,3 +1,4 @@
+import './media/translate/translate'
 import _CmsComponentOutlet from './components/CmsComponentOutlet.vue'
 
 // Classes
@@ -13,12 +14,15 @@ export * from './classes/CmsSessionItem'
 export * from './classes/CmsUserItem'
 
 // Composables
+export * from './composables/useCmsAuth'
+export * from './composables/useCmsAuthForm'
 export * from './composables/useCmsUser'
 
 // Functions
 
 // Types
 export * from './types/cmsApiPathTypes'
+export * from './types/cmsAuthTypes'
 export * from './types/cmsCodeItemTypes'
 export * from './types/cmsComponentOutletTypes'
 export * from './types/cmsCreatedOriginTypes'

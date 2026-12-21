@@ -32,7 +32,12 @@ describe('WindowStatic', () => {
   beforeEach(() => {
     mainElement = document.createElement('div')
     mockElement = {
-      getMain: vi.fn().mockReturnValue(mainElement)
+      getMain: vi.fn().mockReturnValue(mainElement),
+      getTypeBody: vi.fn((element: HTMLElement | undefined = mockElement.getMain()) => (
+        element
+          ? window.getComputedStyle(element).getPropertyValue('--sys-type-body').trim()
+          : ''
+      ))
     }
 
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => callback(0))

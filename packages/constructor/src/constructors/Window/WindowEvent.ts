@@ -138,7 +138,14 @@ export class WindowEvent extends DesignLifecycleAbstract {
       this.isTab(event as KeyboardEvent)
       && this.open().item.value
     ) {
-      await this.onGlobal(event)
+      this.startAnimationFrame(() => {
+        if (
+          this.open().item.value
+          && document.activeElement instanceof HTMLElement
+        ) {
+          void this.verification().update(document.activeElement)
+        }
+      })
     }
   }
 
@@ -146,8 +153,9 @@ export class WindowEvent extends DesignLifecycleAbstract {
    * Event of animation end when closing the window.
    *
    * Событие окончания анимации при закрытии окна.
+   * @param event transition end event / событие окончания CSS-перехода
    */
-  readonly onTransition = (): void => this.open().closeForEvent()
+  readonly onTransition = (event?: Event): void => this.open().closeForEvent(event)
 
   /**
    * Starts listening to global events.
@@ -263,7 +271,11 @@ export class WindowEvent extends DesignLifecycleAbstract {
     ) {
       if (this.open().item.value) {
         this.flash().setControl(event?.target as HTMLElement)
-        await this.verification().update(event?.target as HTMLElement)
+        try {
+          await this.verification().update(event?.target as HTMLElement)
+        } finally {
+          this.flash().setControl()
+        }
       } else {
         this.stopEventItem('global')
       }

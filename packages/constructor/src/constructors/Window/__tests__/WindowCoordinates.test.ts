@@ -142,4 +142,21 @@ describe('WindowCoordinates', () => {
     // max = innerHeight - padding*2 - height = 768 - 24 - 200 = 544
     expect(coordinates.getLocation()).toBe('544px')
   })
+
+  it('should clamp location max to 0px when modalDynamic body is taller than viewport', () => {
+    const tallBodyElement = document.createElement('div')
+    Object.defineProperties(tallBodyElement, {
+      offsetHeight: { value: 900 }
+    })
+    mockElement.getBody.mockReturnValue(tallBodyElement)
+    mockElement.getControlRect.mockReturnValue({
+      top: 600,
+      height: 40
+    } as DOMRect)
+
+    const coordinates = new WindowCoordinates(() => mockClasses, () => mockElement)
+    coordinates.update()
+
+    expect(coordinates.getLocation()).toBe('0px')
+  })
 })

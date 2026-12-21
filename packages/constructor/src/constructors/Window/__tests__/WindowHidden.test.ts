@@ -236,4 +236,42 @@ describe('WindowHidden', () => {
 
     hidden.onUnmounted()
   })
+
+  it('should still set inert on siblings when activeElement is an input inside the modal window, and skip when input is outside', async () => {
+    const innerInput = document.createElement('input')
+    windowElement.appendChild(innerInput)
+    innerInput.focus()
+
+    const hidden = new WindowHidden(
+      mockProps as WindowProps,
+      () => mockClasses,
+      () => mockOpen,
+      () => mockStatic,
+      () => mockTeleport
+    )
+    hidden.onMounted()
+
+    mockOpen.openEnd.value = true
+    await nextTick()
+
+    expect(siblingElement.hasAttribute('inert')).toBe(true)
+    expect(siblingElement.getAttribute('aria-hidden')).toBe('true')
+
+    mockOpen.openEnd.value = false
+    await nextTick()
+    expect(siblingElement.hasAttribute('inert')).toBe(false)
+
+    // External input focused outside the window keeps existing early-return guard
+    const externalInput = document.createElement('input')
+    siblingElement.appendChild(externalInput)
+    externalInput.focus()
+
+    mockOpen.openEnd.value = true
+    await nextTick()
+
+    expect(siblingElement.hasAttribute('inert')).toBe(false)
+    expect(siblingElement.getAttribute('aria-hidden')).toBeNull()
+
+    hidden.onUnmounted()
+  })
 })

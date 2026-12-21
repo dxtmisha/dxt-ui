@@ -1,0 +1,7 @@
+export default {
+  'cms-auth-title': 'Anmelden',
+  'cms-auth-identifier': 'E-Mail oder Benutzername',
+  'cms-auth-password': 'Passwort',
+  'cms-auth-submit': 'Anmelden',
+  'cms-auth-error': 'Ungültige E-Mail, Benutzername oder Passwort'
+}

@@ -5,7 +5,11 @@ import type { ScrollbarPropsBasic, ScrollbarPropsInclude } from '../Scrollbar'
 import type { TextClosePropsInclude } from '../../types/textTypes'
 import type { IconPropsBasic, IconValue } from '../Icon'
 
-import type { AriaHaspopupPropsInclude, AriaRoleByPropsInclude } from '../../types/ariaTypes'
+import type {
+  AriaHaspopupPropsInclude,
+  AriaLabelPropsInclude,
+  AriaRoleByPropsInclude
+} from '../../types/ariaTypes'
 import type { ModelPropsOpen } from '../../types/modelTypes'
 
 type WindowPropsToken = {
@@ -35,6 +39,7 @@ export type WindowPropsBasic<
   & ImagePropsInclude<Image>
   & AriaRoleByPropsInclude
   & AriaHaspopupPropsInclude
+  & AriaLabelPropsInclude
   & TextClosePropsInclude
   & ModelPropsOpen
   & {

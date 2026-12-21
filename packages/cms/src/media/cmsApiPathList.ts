@@ -5,5 +5,8 @@ import type { CmsApiPathList } from '../types/cmsApiPathTypes'
  * Карта кодов конечных точек CMS API и их относительных путей по умолчанию
  */
 export const cmsApiPathList: CmsApiPathList = {
+  'auth:login': '/auth/login',
+  'auth:logout': '/auth/logout',
+  'auth:logoutAll': '/auth/logout-all',
   'auth:me': '/auth/me'
 }

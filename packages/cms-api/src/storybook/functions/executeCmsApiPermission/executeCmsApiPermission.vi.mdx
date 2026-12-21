@@ -1,0 +1,56 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/executeCmsApiPermission - Kiểm tra quyền truy cập API'/>
+
+# `executeCmsApiPermission`
+
+Xác thực người dùng hiện tại qua `CmsAuth.authenticate()`, kiểm tra quyền truy cập yêu cầu đối với người dùng đã xác thực và chỉ thực thi `callback(authResult)` khi được cấp quyền. Sử dụng cấu hình toàn cục từ `CmsAuth.init()` (không ghi đè `authConfig` cục bộ).
+
+- Khi xác thực thất bại, trả về `{ status: 'error', code: 'unauthorized', message }`.
+- Khi thiếu quyền, ném lỗi `cms-auth:forbidden` và trả về `{ status: 'error', code: 'forbidden', message }`.
+- Khi được phép truy cập, gọi `callback(authResult)` và trả về trực tiếp `CmsApiResponse<TResult>` mà không bọc hai lần.
+
+**Tham số:**
+- `permission: CmsPermissionRequirement` — quy tắc kiểm tra quyền truy cập:
+  - `string` — một mã quyền bắt buộc (`user.hasPermission`).
+  - `readonly string[]` — danh sách mã quyền hợp lệ; chỉ cần khớp ít nhất một mã (`user.hasAnyPermission`).
+  - `(user: CmsUserItem, authResult: CmsAuthAuthenticateResult) => boolean | Promise<boolean>` — hàm kiểm tra đồng bộ hoặc bất đồng bộ tùy chỉnh.
+- `callback: (authResult: CmsAuthAuthenticateResult) => Promise<CmsApiResponse<TResult>>` — thao tác API được thực thi sau khi xác thực quyền thành công.
+- `databaseInstance?: CmsDbInstance` — trình quản lý kết nối cơ sở dữ liệu CMS tùy chọn.
+
+### Ràng buộc kiểu generic
+- `TResult` — kiểu dữ liệu bên trong `CmsApiResponse<TResult>` do `callback` trả về.
+
+**Trả về:** `Promise<CmsApiResponse<TResult>>` — kết quả từ `callback` khi được phép, hoặc phản hồi lỗi chuẩn (`unauthorized` / `forbidden`).
+
+## Ví dụ
+
+```typescript
+import {
+  CmsRoleManager,
+  executeCmsApiListCreatedOrigin,
+  executeCmsApiPermission,
+  getCmsAdminPermissions
+} from '@dxtmisha/cms-api'
+
+// 1. Danh sách quyền quản trị viên
+const rolesResponse = await executeCmsApiPermission(
+  getCmsAdminPermissions(),
+  () => executeCmsApiListCreatedOrigin(database => new CmsRoleManager(database))
+)
+
+// 2. Một mã quyền duy nhất
+const singleResponse = await executeCmsApiPermission(
+  'content:read',
+  async authResult => ({
+    status: 'success',
+    data: { userId: authResult.data.user.id }
+  })
+)
+
+// 3. Hàm kiểm tra bất đồng bộ tùy chỉnh
+const customResponse = await executeCmsApiPermission(
+  async user => await user.hasRole('editor'),
+  async () => ({ status: 'success', data: true })
+)
+```

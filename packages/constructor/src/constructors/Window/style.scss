@@ -126,6 +126,16 @@
     }
   }
 
+  &--width {
+    &--auto,
+    &--max,
+    &--custom {
+      @include ui.subclass('body') {
+        width: ui.v('??width', auto);
+      }
+    }
+  }
+
   &--hide {
     opacity: 0 !important;
     pointer-events: none !important;
@@ -231,15 +241,26 @@
   @include ui.contentVisibility(visible);
 }
 
-@include ui.mediaPrefersReducedMotion {
+  @include ui.mediaPrefersReducedMotion {
 
-  &,
-  &__body,
-  &__background {
-    transition-delay: 0.1ms !important;
-    transition-duration: 0.1ms !important;
+    &,
+    &__body {
+      animation-delay: 0.1ms !important;
+      animation-duration: 0.1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-delay: 0.1ms !important;
+      transition-duration: 0.1ms !important;
+    }
   }
-}
+
+  @include ui.mediaForcedColors {
+    &:not(#{ui.c('??-staticMode')}) {
+      @include ui.subclass('body') {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+    }
+  }
 
 @at-root {
   body[data-scroll="scroll"] {
@@ -250,7 +271,7 @@
     &:has(>[data-window-teleport]>#{ui.c('??-overscroll')}:not([data-window-menu="menu"])[data-status="open"]),
     &:has(>[data-window-teleport]>#{ui.c('??-overscroll')}:not([data-window-menu="menu"])[data-status="hide"]) {
       overflow-y: hidden;
-      padding-right: var(--sys-scrollbar-offset);
+      @include ui.paddingRight(var(--sys-scrollbar-offset, 0px));
     }
   }
 }

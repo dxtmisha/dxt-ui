@@ -1,4 +1,4 @@
 # AI Package Memory: @dxtmisha/cms
 
-## UI Components & Outlet
-- All UI components in `@dxtmisha/cms` MUST be used exclusively through `ComponentStorage` (resolved by name via `ComponentStorage.render(...)` / `ComponentStorage.get(...)` from `src/media/components/cmsComponentList.ts`). Direct usage of UI library components (such as `@dxtmisha/d1`) inside CMS views/components is forbidden; register them in `src/media/components/` instead.
+## Vue SFC Types
+- Do NOT declare `interface` or `type` definitions inside `.vue` files in `@dxtmisha/cms`; place them in the component's `types.ts` (or in `src/types/*Types.ts`) and import them as `import type`.

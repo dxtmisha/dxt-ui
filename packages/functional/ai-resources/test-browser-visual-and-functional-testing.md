@@ -28,6 +28,7 @@ Apply the selected language consistently to headings, labels, scenarios, observa
 ### Verify tooling and readiness
 
 - Identify the installed browser automation system, such as Playwright, Puppeteer, WebDriver, Vitest Browser Mode, browser development tools, or the project's existing test runner. Reuse tools that can operate the target environment and collect the required evidence.
+- For baseline interactive and visual checks, **prefer the built-in browser tool or integrated browser preview provided by the active AI agent/environment** when available (before setting up external headless runners or opening separate standalone browser windows), so the developer can observe the test directly. Use external browser automation (for example, Playwright, Puppeteer, or WebDriver) for cross-browser matrix coverage, automated regression suites, or capabilities the built-in browser does not support.
 - Verify that the application is reachable and renders the requested feature. Start the applicable development or preview server using the project's existing command when needed and authorized. Record the application revision, environment, and meaningful configuration or fixture settings.
 - Establish the supported browser and device matrix from project requirements. Use the following coverage by default when the project does not specify one.
 

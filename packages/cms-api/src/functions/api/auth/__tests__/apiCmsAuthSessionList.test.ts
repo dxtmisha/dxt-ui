@@ -67,6 +67,8 @@ describe('apiCmsAuthSessionList', () => {
   let incomingCookieHeader: string
 
   beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-06T10:00:00.000Z'))
     ErrorCenter.setIsConsole(false)
     registerCmsErrorCauses()
     CmsAuth.reset()
@@ -83,6 +85,7 @@ describe('apiCmsAuthSessionList', () => {
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     CmsAuth.reset()
     CookieStorage.reset()
     ErrorCenter.reset()

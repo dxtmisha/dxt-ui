@@ -288,25 +288,6 @@ src/constructors/Button/ButtonInclude.ts
 src/constructors/Button/Button.ts
 
 src/classes/TabIndexInclude.ts
-src/constructors/Window/WindowClassesData.ts
-src/constructors/Window/WindowClassesInclude.ts
-src/constructors/Window/WindowElement.ts
-src/constructors/Window/WindowClient.ts
-src/constructors/Window/WindowCoordinates.ts
-src/constructors/Window/WindowEmit.ts
-src/constructors/Window/WindowEsc.ts
-src/constructors/Window/WindowFlash.ts
-src/constructors/Window/WindowHook.ts
-src/constructors/Window/WindowPosition.ts
-src/constructors/Window/WindowOrigin.ts
-src/constructors/Window/WindowPersistent.ts
-src/constructors/Window/WindowStatic.ts
-src/constructors/Window/WindowStatus.ts
-src/constructors/Window/WindowStyles.ts
-src/constructors/Window/WindowHidden.ts
-src/constructors/Window/WindowVerification.ts
-src/constructors/Window/WindowEvent.ts
-src/constructors/Window/WindowDesign.tsx
 
 src/constructors/Actions/ActionsInclude.ts
 src/constructors/Actions/Actions.ts
@@ -360,7 +341,6 @@ src/constructors/PageArea/PageArea.ts
 src/constructors/PageArea/PageAreaDesign.tsx
 src/constructors/Placeholder/Placeholder.ts
 src/constructors/Placeholder/PlaceholderDesign.tsx
-src/constructors/Window/Window.ts
 src/constructors/TableItem/TableItem.ts
 src/constructors/Form/FormElements.ts
 src/constructors/Form/FormElementsNative.ts
@@ -444,8 +424,6 @@ src/constructors/Dialog/Dialog.ts
 src/constructors/Dialog/DialogDesign.tsx
 
 src/classes/TouchEventInclude.ts
-src/constructors/Window/WindowInclude.ts
-src/constructors/Window/WindowOpen.ts
 src/constructors/ActionSheet/ActionSheet.ts
 src/constructors/ActionSheet/ActionSheetDesign.tsx
 
@@ -469,3 +447,25 @@ src/constructors/Input/InputPassword.ts
 src/constructors/Input/InputDesignAbstract.tsx
 src/constructors/Input/Input.ts
 src/constructors/Input/InputDesign.tsx
+src/constructors/Window/WindowClassesData.ts
+src/constructors/Window/WindowClassesInclude.ts
+src/constructors/Window/WindowClient.ts
+src/constructors/Window/WindowCoordinates.ts
+src/constructors/Window/WindowElement.ts
+src/constructors/Window/WindowEmit.ts
+src/constructors/Window/WindowEsc.ts
+src/constructors/Window/WindowEvent.ts
+src/constructors/Window/WindowFlash.ts
+src/constructors/Window/WindowHidden.ts
+src/constructors/Window/WindowHook.ts
+src/constructors/Window/WindowInclude.ts
+src/constructors/Window/WindowOpen.ts
+src/constructors/Window/WindowOrigin.ts
+src/constructors/Window/WindowPersistent.ts
+src/constructors/Window/WindowPosition.ts
+src/constructors/Window/WindowStatic.ts
+src/constructors/Window/WindowStatus.ts
+src/constructors/Window/WindowStyles.ts
+src/constructors/Window/WindowVerification.ts
+src/constructors/Window/Window.ts
+src/constructors/Window/WindowDesign.tsx

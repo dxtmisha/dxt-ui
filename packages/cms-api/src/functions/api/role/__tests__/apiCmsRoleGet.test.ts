@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { ErrorCenter, isApiSuccess } from '@dxtmisha/functional-basic'
 
+import { CmsAuth } from '../../../../classes/auth/CmsAuth'
 import { CmsDbInstance } from '../../../../classes/CmsDbInstance'
 import { CmsDbQuery } from '../../../../classes/CmsDbQuery'
 import { CMS_ROLE_ERROR_GROUP } from '../../../../media/errors/cmsRoleErrorCauseList'
@@ -8,6 +9,7 @@ import { roles } from '../../../../media/schema/roles'
 import { registerCmsErrorCauses } from '../../../registerCmsErrorCauses'
 import { apiCmsRoleGet } from '../apiCmsRoleGet'
 import type { CmsApiResponse } from '../../../../types/cmsApiTypes'
+import type { CmsAuthAuthenticateResult } from '../../../../types/cmsAuthTypes'
 import {
   type CmsDb,
   type CmsPermission,
@@ -67,6 +69,12 @@ describe('apiCmsRoleGet', () => {
     mockDb = createRoleSelectMock()
     dbInstance = new CmsDbInstance()
     vi.spyOn(dbInstance, 'get').mockReturnValue(mockDb)
+    vi.spyOn(CmsAuth.prototype, 'authenticate').mockResolvedValue({
+      user: {
+        hasPermission: vi.fn().mockResolvedValue(true),
+        hasAnyPermission: vi.fn().mockResolvedValue(true)
+      }
+    } as unknown as CmsAuthAuthenticateResult)
   })
 
   afterEach(() => {
@@ -90,7 +98,8 @@ describe('apiCmsRoleGet', () => {
       status: 'success',
       data: {
         ...record,
-        permissions: [permission]
+        permissions: [permission.code],
+        permissionsData: [permission]
       }
     })
     expect(findOneSpy).toHaveBeenCalledWith(
@@ -112,7 +121,8 @@ describe('apiCmsRoleGet', () => {
       status: 'success',
       data: {
         ...record,
-        permissions: []
+        permissions: [],
+        permissionsData: []
       }
     })
   })

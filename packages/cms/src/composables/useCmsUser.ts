@@ -1,17 +1,50 @@
-import { computed } from 'vue'
+import { computed, type ComputedRef, type Ref } from 'vue'
 import {
   executeUseLocal,
   useApiRef
 } from '@dxtmisha/functional'
 
 import { CmsApiPath } from '../classes/CmsApiPath'
+import type { CmsPermissionList } from '../classes/CmsPermissionList'
 import { CmsRoleList } from '../classes/CmsRoleList'
 import { CmsSessionItem } from '../classes/CmsSessionItem'
 import { CmsUserItem } from '../classes/CmsUserItem'
 import type {
-  CmsAuthSessionData,
-  UseCmsUserReturn
+  CmsApiErrorItem,
+  CmsUser,
+  CmsUserSession
 } from '../types/cmsUserTypes'
+
+/**
+ * Reactive CMS current-user state returned by `useCmsUser` /
+ * Реактивное состояние текущего пользователя CMS, возвращаемое `useCmsUser`
+ */
+export interface UseCmsUserReturn {
+  /** Current authenticated user / Текущий аутентифицированный пользователь */
+  user: ComputedRef<CmsUser | undefined>
+  /** Current authenticated user item wrapper / Обёртка текущего аутентифицированного пользователя */
+  userItem: ComputedRef<CmsUserItem>
+  /** Current active session item wrapper / Обёртка текущей активной сессии */
+  userSession: ComputedRef<CmsSessionItem>
+  /** Whether the user is currently authenticated / Признак активной аутентификации пользователя */
+  isUserAuthenticated: ComputedRef<boolean>
+  /** Wrapped role list for the authenticated user / Обёрнутый список ролей аутентифицированного пользователя */
+  userRoles: ComputedRef<CmsRoleList>
+  /** Aggregated wrapped permission list from the user's roles / Объединённый список прав доступа из ролей пользователя */
+  userPermissions: ComputedRef<CmsPermissionList>
+  /** Whether the `auth/me` request is in progress / Выполняется ли в данный момент запрос `auth/me` */
+  userLoading: Ref<boolean>
+  /** Last standard API error item if any / Последний стандартный объект ошибки API */
+  userErrorItem: ComputedRef<CmsApiErrorItem>
+  /** Checks whether the user has the specified role code / Проверяет, есть ли у пользователя указанная роль */
+  hasUserRole(code: string): boolean
+  /** Checks whether the user has the specified permission code / Проверяет, есть ли у пользователя указанное право доступа */
+  hasUserPermission(code: string): boolean
+  /** Initializes and executes the `auth/me` request / Инициализирует и выполняет запрос `auth/me` */
+  initUser(): void
+  /** Resets and re-fetches the `auth/me` request / Сбрасывает и повторно запрашивает `auth/me` */
+  resetUser(): Promise<void>
+}
 
 /**
  * Scope-isolated reactive composable for resolving the current authenticated CMS user (`GET /auth/me`).
@@ -25,7 +58,7 @@ import type {
  */
 export const useCmsUser = /* #__PURE__ */ executeUseLocal((): UseCmsUserReturn => {
   /** Reactive API request for the current session / Реактивный API-запрос текущей сессии */
-  const meRequest = useApiRef<CmsAuthSessionData>(
+  const meRequest = useApiRef<CmsUserSession>(
     CmsApiPath.getUrl('auth:me')
   )
 

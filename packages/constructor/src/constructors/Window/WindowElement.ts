@@ -1,8 +1,10 @@
 // ai-none
 
 import type { Ref } from 'vue'
+import { isDomRuntime } from '@dxtmisha/functional'
 
 import type { WindowClassesData } from './WindowClassesData'
+import { __WINDOW_TYPE_BODY_NAME } from './basicTypes'
 
 /**
  * A class for working with elements.
@@ -101,5 +103,22 @@ export class WindowElement {
    */
   getBodyContext(): HTMLDivElement | undefined {
     return this.classes().findBodyContext()
+  }
+
+  /**
+   * Returns the computed `--sys-type-body` CSS variable value for the given element.
+   *
+   * Возвращает вычисленное значение CSS-переменной `--sys-type-body` для указанного элемента.
+   * @param element target element (defaults to the main window element) / целевой элемент (по умолчанию главный элемент окна)
+   * @returns trimmed CSS variable value or empty string / обрезанное значение CSS-переменной или пустая строка
+   */
+  getTypeBody(element: HTMLElement | undefined = this.getMain()): string {
+    if (element && isDomRuntime()) {
+      return getComputedStyle(element)
+        .getPropertyValue(__WINDOW_TYPE_BODY_NAME)
+        .trim()
+    }
+
+    return ''
   }
 }

@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Functions/getCmsAdminPermissions - Коды прав администратора API'/>
+
+# `getCmsAdminPermissions`
+
+Возвращает неизменяемый список кодов прав доступа, дающих полный административный доступ к API (`['admin:all', 'admin:super']`). Предназначена для передачи в `executeCmsApiPermission()` в административных эндпоинтах (`roles`, `permissions`, `created-origins`).
+
+**Возвращает:** `readonly string[]` — кортеж только для чтения `['admin:all', 'admin:super']`.
+
+## Примеры
+
+```typescript
+import {
+  CmsRoleItem,
+  executeCmsApiDelete,
+  executeCmsApiPermission,
+  getCmsAdminPermissions
+} from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiPermission(
+  getCmsAdminPermissions(),
+  () => executeCmsApiDelete(database => new CmsRoleItem(undefined, database), { id: 5 })
+)
+```

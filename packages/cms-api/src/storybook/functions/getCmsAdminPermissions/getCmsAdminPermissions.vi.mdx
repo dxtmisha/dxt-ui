@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/getCmsAdminPermissions - Danh sách mã quyền quản trị API'/>
+
+# `getCmsAdminPermissions`
+
+Trả về danh sách bất biến các mã quyền cấp quyền truy cập quản trị đầy đủ vào API (`['admin:all', 'admin:super']`). Dùng để truyền trực tiếp vào `executeCmsApiPermission()` tại các endpoint quản trị như `roles`, `permissions` và `created-origins`.
+
+**Trả về:** `readonly string[]` — danh sách chỉ đọc `['admin:all', 'admin:super']`.
+
+## Ví dụ
+
+```typescript
+import {
+  CmsRoleItem,
+  executeCmsApiDelete,
+  executeCmsApiPermission,
+  getCmsAdminPermissions
+} from '@dxtmisha/cms-api'
+
+const result = await executeCmsApiPermission(
+  getCmsAdminPermissions(),
+  () => executeCmsApiDelete(database => new CmsRoleItem(undefined, database), { id: 5 })
+)
+```

@@ -2,6 +2,7 @@ import { desc } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { ErrorCenter, isApiSuccess } from '@dxtmisha/functional-basic'
 
+import { CmsAuth } from '../../../../classes/auth/CmsAuth'
 import { CmsDbInstance } from '../../../../classes/CmsDbInstance'
 import { CmsDbQuery } from '../../../../classes/CmsDbQuery'
 import { CMS_PERMISSION_ERROR_GROUP } from '../../../../media/errors/cmsPermissionErrorCauseList'
@@ -9,6 +10,7 @@ import { permissions } from '../../../../media/schema/permissions'
 import { registerCmsErrorCauses } from '../../../registerCmsErrorCauses'
 import { apiCmsPermissionList } from '../apiCmsPermissionList'
 import type { CmsApiListResponse, CmsApiResponse } from '../../../../types/cmsApiTypes'
+import type { CmsAuthAuthenticateResult } from '../../../../types/cmsAuthTypes'
 import {
   type CmsDb,
   type CmsDbCreatedOriginJson,
@@ -42,6 +44,12 @@ describe('apiCmsPermissionList', () => {
     mockDb = {} as CmsDb
     dbInstance = new CmsDbInstance()
     vi.spyOn(dbInstance, 'get').mockReturnValue(mockDb)
+    vi.spyOn(CmsAuth.prototype, 'authenticate').mockResolvedValue({
+      user: {
+        hasPermission: vi.fn().mockResolvedValue(true),
+        hasAnyPermission: vi.fn().mockResolvedValue(true)
+      }
+    } as unknown as CmsAuthAuthenticateResult)
   })
 
   afterEach(() => {

@@ -49,7 +49,12 @@ describe('WindowVerification', () => {
       getId: vi.fn().mockReturnValue('window-123')
     }
     mockElement = {
-      getMain: vi.fn().mockReturnValue(document.createElement('div'))
+      getMain: vi.fn().mockReturnValue(document.createElement('div')),
+      getTypeBody: vi.fn((element: HTMLElement | undefined = mockElement.getMain()) => (
+        element
+          ? window.getComputedStyle(element).getPropertyValue('--sys-type-body').trim()
+          : ''
+      ))
     }
     mockStatic = {
       item: ref(false)
@@ -293,6 +298,18 @@ describe('WindowVerification', () => {
     mockClasses.findBody.mockReturnValue(bodyElement)
     mockOpen.toggle.mockClear()
 
+    await verification.update(mainElement)
+    expect(mockOpen.toggle).not.toHaveBeenCalled()
+
+    // Blocked when body contains an open embedded child window ([data-status="open"] or "flash")
+    const openChild = document.createElement('div')
+    openChild.dataset.status = 'open'
+    bodyElement.innerHTML = ''
+    bodyElement.appendChild(openChild)
+    await verification.update(mainElement)
+    expect(mockOpen.toggle).not.toHaveBeenCalled()
+
+    openChild.dataset.status = 'flash'
     await verification.update(mainElement)
     expect(mockOpen.toggle).not.toHaveBeenCalled()
   })

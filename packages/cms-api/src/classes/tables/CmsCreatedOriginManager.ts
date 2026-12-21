@@ -33,13 +33,6 @@ export class CmsCreatedOriginManager extends CmsDbListSystemStatusAbstract<
   }
 
   /**
-   * Wraps a plain created origin record into a CmsCreatedOriginItem instance.
-   *
-   * Оборачивает запись источника создания в экземпляр CmsCreatedOriginItem.
-   * @param originRecord Created origin database record / Запись источника создания из базы данных
-   * @returns Wrapped CmsCreatedOriginItem instance / Экземпляр CmsCreatedOriginItem
-   */
-  /**
    * Returns searchable text columns for the created origins table.
    *
    * Возвращает текстовые колонки для поиска по таблице источников создания.
@@ -48,6 +41,13 @@ export class CmsCreatedOriginManager extends CmsDbListSystemStatusAbstract<
     return [createdOrigins.code, createdOrigins.name, createdOrigins.description]
   }
 
+  /**
+   * Wraps a plain created origin record into a CmsCreatedOriginItem instance.
+   *
+   * Оборачивает запись источника создания в экземпляр CmsCreatedOriginItem.
+   * @param originRecord Created origin database record / Запись источника создания из базы данных
+   * @returns Wrapped CmsCreatedOriginItem instance / Экземпляр CmsCreatedOriginItem
+   */
   protected wrapItem(originRecord: CmsCreatedOrigin): CmsCreatedOriginItem {
     return new CmsCreatedOriginItem(originRecord, this.databaseInstance)
   }

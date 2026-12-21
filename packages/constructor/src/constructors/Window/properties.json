@@ -206,7 +206,7 @@
       "background-opacity": "0",
       "transform-preparation": "scale(.8)",
       "transform-origin": "{??origin.x} {??origin.y}",
-      "body": {
+      "#body": {
         "top": "auto",
         "max-width": "100dvw - ({??padding} * 2)",
         "max-height": "100dvh - ({??padding} * 6)"
@@ -229,7 +229,7 @@
     "~modal": {},
     "~modalDynamic": {
       "align-items": "flex-start",
-      "body": {
+      "#body": {
         "position": "relative",
         "top": "{??sys.location}"
       }
