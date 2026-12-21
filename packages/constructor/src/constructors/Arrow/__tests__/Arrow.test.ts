@@ -207,7 +207,7 @@ describe('Arrow (Integration)', () => {
       expect(borderElement).not.toBeNull()
       expect(parentElement.classList.contains('d1-arrow__parent')).toBe(true)
       expect(parentElement.dataset.arrow).toBe('border')
-      expect(parentElement.style.getPropertyValue('--d1-arrow-sys-height')).toBe('6')
+      expect(parentElement.style.getPropertyValue('--d1-arrow-sys-height')).toBe('6px')
       expect(rootElement?.style.getPropertyValue('--d1-arrow-sys-borderWidth')).toBe('2px')
       expect(rootElement?.style.getPropertyValue('--d1-arrow-sys-borderColor')).toBe('rgb(10, 20, 30)')
       expect(rootElement?.style.getPropertyValue('--d1-arrow-sys-borderRadius')).toBe('6px')

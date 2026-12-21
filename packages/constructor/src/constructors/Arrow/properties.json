@@ -5,12 +5,10 @@
   "arrowHeight": {
     "_type": "var"
   },
-  "#mask": {},
   "#arrow": {},
   "#arrowLine": {},
   "#arrowArea": {},
   "#border": {},
-  "#borderHidden": {},
   "~position": {
     "~auto": {},
     "~top": {},

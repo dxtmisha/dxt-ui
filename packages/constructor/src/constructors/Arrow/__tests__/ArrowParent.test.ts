@@ -54,7 +54,7 @@ describe('ArrowParent', () => {
     expect(parent.isBorder()).toBe(true)
 
     expect(parentElement.classList.contains('my-arrow__parent')).toBe(true)
-    expect(parentElement.style.getPropertyValue('--my-arrow-sys-height')).toBe('16')
+    expect(parentElement.style.getPropertyValue('--my-arrow-sys-height')).toBe('16px')
     expect(parentElement.dataset.arrow).toBe('border')
 
     parent.onUnmounted()
@@ -119,7 +119,7 @@ describe('ArrowParent', () => {
     mountedParent.onMounted()
     await new Promise(resolve => requestAnimationFrame(resolve))
 
-    expect(parentElement.style.getPropertyValue('--my-arrow-sys-height')).toBe('0')
+    expect(parentElement.style.getPropertyValue('--my-arrow-sys-height')).toBe('0px')
 
     mountedParent.onUnmounted()
     scope.stop()
@@ -256,7 +256,7 @@ describe('ArrowParent', () => {
     const parent = scope.run(() => new ArrowParent(ref(element), new DesignName('my.arrow'), () => mockElementItem))!
 
     parentElement.classList.add('my-arrow__parent')
-    parentElement.style.setProperty('--my-arrow-sys-height', '16')
+    parentElement.style.setProperty('--my-arrow-sys-height', '16px')
     parentElement.dataset.arrow = 'border'
 
     parent.onMounted()
@@ -369,5 +369,72 @@ describe('ArrowParent', () => {
     expect(() => parent.onUnmounted()).not.toThrow()
     expect(rafSpy).not.toHaveBeenCalled()
     expect(cancelSpy).not.toHaveBeenCalled()
+  })
+
+  it('should expose per-side border widths and detect asymmetric borders', async () => {
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((targetElement: Element) => {
+      if (targetElement === parentElement) {
+        return {
+          backgroundColor: 'rgb(255, 255, 255)',
+          borderWidth: '2px 0px 4px 1px',
+          borderTopWidth: '2px',
+          borderRightWidth: '0px',
+          borderBottomWidth: '4px',
+          borderLeftWidth: '1px',
+          borderColor: 'rgb(30, 41, 59)',
+          borderRadius: '8px'
+        } as CSSStyleDeclaration
+      }
+
+      return {} as CSSStyleDeclaration
+    })
+
+    const scope = effectScope()
+    const parent = scope.run(() => new ArrowParent(ref(element), new DesignName('my.arrow'), () => mockElementItem))!
+    parent.onMounted()
+
+    await new Promise(resolve => requestAnimationFrame(resolve))
+
+    expect(parent.borderWidth).toBe('2px 0px 4px 1px')
+    expect(parent.borderTopWidth).toBe('2px')
+    expect(parent.borderRightWidth).toBe('0px')
+    expect(parent.borderBottomWidth).toBe('4px')
+    expect(parent.borderLeftWidth).toBe('1px')
+    expect(parent.isBorder()).toBe(true)
+    expect(parentElement.dataset.arrow).toBe('border')
+
+    parent.onUnmounted()
+    scope.stop()
+  })
+
+  it('should treat all-zero per-side border widths as no border even with multi-value shorthand', async () => {
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((targetElement: Element) => {
+      if (targetElement === parentElement) {
+        return {
+          backgroundColor: 'rgb(255, 255, 255)',
+          borderWidth: '0px 0px 0px 0px',
+          borderTopWidth: '0px',
+          borderRightWidth: '0px',
+          borderBottomWidth: '0px',
+          borderLeftWidth: '0px',
+          borderColor: 'rgb(30, 41, 59)',
+          borderRadius: '8px'
+        } as CSSStyleDeclaration
+      }
+
+      return {} as CSSStyleDeclaration
+    })
+
+    const scope = effectScope()
+    const parent = scope.run(() => new ArrowParent(ref(element), new DesignName('my.arrow'), () => mockElementItem))!
+    parent.onMounted()
+
+    await new Promise(resolve => requestAnimationFrame(resolve))
+
+    expect(parent.isBorder()).toBe(false)
+    expect(parentElement.dataset.arrow).toBeUndefined()
+
+    parent.onUnmounted()
+    scope.stop()
   })
 })

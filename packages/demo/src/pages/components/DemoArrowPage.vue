@@ -19,9 +19,11 @@ const interactiveTargetReference = ref<HTMLElement>()
 const interactiveArrowReference = ref<ArrowExpose>()
 const dynamicTargetArrowReference = ref<ArrowExpose>()
 const scaledArrowReference = ref<ArrowExpose>()
+const nestedScrollContainerReference = ref<HTMLElement>()
 
 const targetLeft = ref<number>(16)
 const targetTop = ref<number>(16)
+const nestedScrollLeft = ref<number>(0)
 const updateCallCount = ref<number>(0)
 const activeDynamicTargetSelector = ref<string>('#demo-arrow-switch-target-first')
 const isArrowMounted = ref<boolean>(true)
@@ -102,13 +104,22 @@ const onToggleParentScaled = (): void => {
 const onUpdateScaledArrow = (): void => {
   scaledArrowReference.value?.update()
 }
+
+const onNestedScroll = (event: Event): void => {
+  const container = event.currentTarget as HTMLElement | null
+  nestedScrollLeft.value = Math.round(container?.scrollLeft ?? 0)
+}
+
+const onScrollNestedContainer = (left: number): void => {
+  nestedScrollContainerReference.value?.scrollTo({ left })
+}
 </script>
 
 <template>
   <DemoLinkBlack/>
   <D1Page label="Arrow">
     <D1Section>
-      <D1Group label="Static Positions">
+      <D1Group tag-header="h2" label="Static Positions">
         <DemoBox>
           <DemoFlex align="center" justify="around">
             <div class="demo-arrow-page__slot">
@@ -139,7 +150,7 @@ const onUpdateScaledArrow = (): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group label="Sizes">
+      <D1Group tag-header="h2" label="Sizes">
         <DemoBox>
           <DemoFlex align="center" justify="around">
             <div class="demo-arrow-page__slot">
@@ -164,7 +175,7 @@ const onUpdateScaledArrow = (): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group label="Parent Surface, Border & Radius Inheritance">
+      <D1Group tag-header="h2" label="Parent Surface, Border & Radius Inheritance">
         <DemoBox>
           <DemoFlex align="center" justify="around">
             <div class="demo-arrow-page__slot">
@@ -189,7 +200,7 @@ const onUpdateScaledArrow = (): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group label="Auto Position by Element Target Formats">
+      <D1Group tag-header="h2" label="Auto Position by Element Target Formats">
         <DemoBox>
           <DemoFlex align="center" justify="around">
             <div class="demo-arrow-page__auto-pair">
@@ -260,7 +271,7 @@ const onUpdateScaledArrow = (): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group label="Interactive Target & Exposed update()">
+      <D1Group tag-header="h2" label="Interactive Target & Exposed update()">
         <DemoBox>
           <DemoFlex direction="column">
             <DemoFlex align="center">
@@ -344,7 +355,57 @@ const onUpdateScaledArrow = (): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group label="Dynamic Position Switching">
+      <D1Group tag-header="h2" label="Nested Scroll Container (capture: true)">
+        <DemoBox>
+          <DemoFlex direction="column">
+            <DemoFlex align="center">
+              <D1Button
+                label="Scroll Left (0px)"
+                size="sm"
+                @click="onScrollNestedContainer(0)"
+              />
+              <D1Button
+                label="Scroll Center (150px)"
+                size="sm"
+                @click="onScrollNestedContainer(150)"
+              />
+              <D1Button
+                label="Scroll Right (300px)"
+                size="sm"
+                @click="onScrollNestedContainer(300)"
+              />
+              <DemoValue label="scrollLeft" :value="`${nestedScrollLeft}px`"/>
+            </DemoFlex>
+
+            <div class="demo-arrow-page__nested-scroll-wrapper">
+              <div class="demo-arrow-page__card demo-arrow-page__card--bordered demo-arrow-page__nested-scroll-card">
+                Tracks nested scroll automatically
+                <D1Arrow
+                  element-target="#demo-arrow-nested-scroll-target"
+                  position="auto"
+                />
+              </div>
+
+              <div
+                ref="nestedScrollContainerReference"
+                class="demo-arrow-page__nested-scroll"
+                @scroll="onNestedScroll"
+              >
+                <div class="demo-arrow-page__nested-scroll-track">
+                  <div
+                    id="demo-arrow-nested-scroll-target"
+                    class="demo-arrow-page__target demo-arrow-page__nested-scroll-target"
+                  >
+                    Scrollable Target
+                  </div>
+                </div>
+              </div>
+            </div>
+          </DemoFlex>
+        </DemoBox>
+      </D1Group>
+
+      <D1Group tag-header="h2" label="Dynamic Position Switching">
         <DemoBox>
           <DemoFlex direction="column">
             <DemoFlex align="center">
@@ -377,7 +438,7 @@ const onUpdateScaledArrow = (): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group label="Accessibility (A11y)">
+      <D1Group tag-header="h2" label="Accessibility (A11y)">
         <DemoBox>
           <DemoFlex align="center">
             <div class="demo-arrow-page__slot">
@@ -394,7 +455,7 @@ const onUpdateScaledArrow = (): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group label="Boundary & Edge Cases">
+      <D1Group tag-header="h2" label="Boundary & Edge Cases">
         <DemoBox>
           <DemoFlex align="center" justify="around">
             <div class="demo-arrow-page__slot">
@@ -447,7 +508,7 @@ const onUpdateScaledArrow = (): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group label="Scaled Parent (transform: scale(0.4))">
+      <D1Group tag-header="h2" label="Scaled Parent (transform: scale(0.4))">
         <DemoBox>
           <DemoFlex direction="column">
             <DemoFlex align="center">
@@ -487,7 +548,7 @@ const onUpdateScaledArrow = (): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group label="SSR & Lifecycle (Mount / Unmount)">
+      <D1Group tag-header="h2" label="SSR & Lifecycle (Mount / Unmount)">
         <DemoFlex>
           <D1Button
             :label="isArrowMounted ? 'Unmount Arrow' : 'Mount Arrow'"
@@ -627,6 +688,41 @@ const onUpdateScaledArrow = (): void => {
     border-width: ui.v('?sys.spacing.outline');
     @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.surface.disabled'));
     cursor: crosshair;
+  }
+
+  &__nested-scroll-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    width: 100%;
+    max-width: 420px;
+  }
+
+  &__nested-scroll-card {
+    width: 100%;
+  }
+
+  &__nested-scroll {
+    width: 100%;
+    overflow-x: auto;
+    padding: 12px 0;
+    border-radius: ui.v('?sys.rounded.lg');
+    border-style: dashed;
+    border-width: ui.v('?sys.spacing.outline');
+    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.surface.disabled'));
+  }
+
+  &__nested-scroll-track {
+    position: relative;
+    width: 720px;
+    height: 40px;
+  }
+
+  &__nested-scroll-target {
+    position: absolute;
+    left: 280px;
+    top: 4px;
   }
 }
 </style>

@@ -93,6 +93,46 @@ export class ArrowParent extends DesignLifecycleAbstract {
   }
 
   /**
+   * Top border width of the parent element.
+   *
+   * Верхняя ширина границы родительского элемента.
+   * @returns parent top border width / верхняя ширина границы родительского элемента
+   */
+  get borderTopWidth(): string {
+    return this.getBorderSideWidth(this.styles.value?.borderTopWidth)
+  }
+
+  /**
+   * Right border width of the parent element.
+   *
+   * Правая ширина границы родительского элемента.
+   * @returns parent right border width / правая ширина границы родительского элемента
+   */
+  get borderRightWidth(): string {
+    return this.getBorderSideWidth(this.styles.value?.borderRightWidth)
+  }
+
+  /**
+   * Bottom border width of the parent element.
+   *
+   * Нижняя ширина границы родительского элемента.
+   * @returns parent bottom border width / нижняя ширина границы родительского элемента
+   */
+  get borderBottomWidth(): string {
+    return this.getBorderSideWidth(this.styles.value?.borderBottomWidth)
+  }
+
+  /**
+   * Left border width of the parent element.
+   *
+   * Левая ширина границы родительского элемента.
+   * @returns parent left border width / левая ширина границы родительского элемента
+   */
+  get borderLeftWidth(): string {
+    return this.getBorderSideWidth(this.styles.value?.borderLeftWidth)
+  }
+
+  /**
    * Parent element.
    *
    * Родительский элемент.
@@ -109,6 +149,20 @@ export class ArrowParent extends DesignLifecycleAbstract {
    * @returns border presence status / статус наличия границы
    */
   isBorder(): boolean {
+    if (
+      this.styles.value?.borderTopWidth
+      || this.styles.value?.borderRightWidth
+      || this.styles.value?.borderBottomWidth
+      || this.styles.value?.borderLeftWidth
+    ) {
+      return (
+        toNumber(this.borderTopWidth) > 0
+        || toNumber(this.borderRightWidth) > 0
+        || toNumber(this.borderBottomWidth) > 0
+        || toNumber(this.borderLeftWidth) > 0
+      )
+    }
+
     return this.borderWidth !== '0px'
   }
 
@@ -134,12 +188,10 @@ export class ArrowParent extends DesignLifecycleAbstract {
         this.borderColorParent.value = this.styles.value.borderColor
 
         nextParent.classList.add(this.naming.getSubClass('parent'))
-        nextParent.style.setProperty(this.naming.getStyle('height'), String(this.elementItem().height))
+        nextParent.style.setProperty(this.naming.getStyle('height'), `${this.elementItem().height}px`)
 
         if (this.isBorder()) {
           nextParent.dataset.arrow = 'border'
-        } else {
-          delete nextParent.dataset.arrow
         }
       }
     })
@@ -166,6 +218,27 @@ export class ArrowParent extends DesignLifecycleAbstract {
   override readonly onUnmounted = (): void => {
     this.stopAll()
     this.unset()
+  }
+
+  /**
+   * Resolves a single side border width, falling back to scalar shorthand borderWidth when absent.
+   *
+   * Возвращает ширину отдельной стороны границы с резервом к скалярному borderWidth при отсутствии.
+   * @param sideWidth computed side border width / вычисленная ширина стороны границы
+   * @returns CSS length string / строка CSS-размера
+   */
+  protected getBorderSideWidth(sideWidth?: string): string {
+    if (sideWidth) {
+      return sideWidth
+    }
+
+    const width = this.borderWidth
+
+    if (!width.includes(' ')) {
+      return width
+    }
+
+    return '0px'
   }
 
   /**

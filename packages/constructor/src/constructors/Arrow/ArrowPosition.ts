@@ -4,7 +4,8 @@ import { ref, watch } from 'vue'
 import {
   DesignLifecycleAbstract,
   EventRef,
-  isFilled
+  isFilled,
+  toNumber
 } from '@dxtmisha/functional'
 
 import { ArrowElementTarget } from './ArrowElementTarget'
@@ -84,10 +85,7 @@ export class ArrowPosition extends DesignLifecycleAbstract {
     this.border.value = this.initBorder(elementItemRect, elementTargetRect)
     this.direction.value = this.initDirection(elementItemRect, elementTargetRect)
     this.shift.value = this.initShift(elementItemRect)
-
-    this.startAnimationFrame(() => {
-      this.clipPath.value = this.initClipPath()
-    })
+    this.clipPath.value = this.initClipPath(elementItemRect)
   }
 
   /**
@@ -102,9 +100,9 @@ export class ArrowPosition extends DesignLifecycleAbstract {
     this.registerWatch(
       watch(() => this.props.position, this.update),
       watch(
-        () => this.parent()?.borderWidth,
+        () => this.parent().borderWidth,
         () => {
-          if (this.parent()?.isBorder?.()) {
+          if (this.parent().isBorder()) {
             this.update()
           }
         }
@@ -167,57 +165,64 @@ export class ArrowPosition extends DesignLifecycleAbstract {
   }
 
   /**
-   * Initializes the clip path for the arrow.
+   * Initializes the clip path for the arrow analytically from the element rectangle and resolved position.
    *
-   * Инициализирует область обрезки для стрелки.
+   * Вычисляет область обрезки для стрелки аналитически по прямоугольнику элемента и текущей позиции.
+   * @param elementItemRect bounding rect of the arrow element / ограничивающий прямоугольник элемента стрелки
    * @returns CSS clip-path path string or undefined / строка пути CSS clip-path или undefined
    */
-  protected initClipPath(): string | undefined {
-    const rect = this.elementItem().getRectBorder()
-    const rectArrow = this.elementItem().getRectArrowLine()
-
-    if (rect && rectArrow) {
-      const rectangleShow = `M0,0 L0,${rect.height} L${rect.width},${rect.height} L${rect.width},0 Z`
-      let startX: number
-      let startY: number
-      let endX: number
-      let endY: number
-
-      switch (this.direction.value) {
-        case ArrowDirection.TOP:
-          startX = rectArrow.left - rect.left
-          startY = 0
-          endX = startX + rectArrow.width
-          endY = rectArrow.height
-          break
-        case ArrowDirection.BOTTOM:
-          startX = rectArrow.left - rect.left
-          startY = rect.height - rectArrow.height
-          endX = startX + rectArrow.width
-          endY = rect.height
-          break
-        case ArrowDirection.LEFT:
-          startX = 0
-          startY = rectArrow.top - rect.top
-          endX = rectArrow.width
-          endY = startY + rectArrow.height
-          break
-        case ArrowDirection.RIGHT:
-          startX = rect.width - rectArrow.width
-          startY = rectArrow.top - rect.top
-          endX = rect.width
-          endY = startY + rectArrow.height
-          break
-        default:
-          return undefined
-      }
-
-      const rectangleHide = `M${startX},${startY} L${endX},${startY} L${endX},${endY} L${startX},${endY} Z`
-
-      return `path('${rectangleShow} ${rectangleHide}')`
+  protected initClipPath(
+    elementItemRect: DOMRect | undefined = this.elementItem().getRect()
+  ): string | undefined {
+    if (!elementItemRect) {
+      return undefined
     }
 
-    return undefined
+    const rectWidth = elementItemRect.width
+    const rectHeight = elementItemRect.height
+    const arrowWidth = this.elementItem().width
+    const arrowHeight = this.elementItem().height
+    const shiftValue = ArrowElementTarget.isAuto(this.props) && this.shift.value !== undefined
+      ? toNumber(this.shift.value)
+      : undefined
+    const rectangleShow = `M0,0 L0,${rectHeight} L${rectWidth},${rectHeight} L${rectWidth},0 Z`
+    let startX: number
+    let startY: number
+    let endX: number
+    let endY: number
+
+    switch (this.direction.value) {
+      case ArrowDirection.TOP:
+        startX = (shiftValue ?? (rectWidth / 2)) - (arrowWidth / 2)
+        startY = 0
+        endX = startX + arrowWidth
+        endY = arrowHeight
+        break
+      case ArrowDirection.BOTTOM:
+        startX = (shiftValue ?? (rectWidth / 2)) - (arrowWidth / 2)
+        startY = rectHeight - arrowHeight
+        endX = startX + arrowWidth
+        endY = rectHeight
+        break
+      case ArrowDirection.LEFT:
+        startX = 0
+        startY = (shiftValue ?? (rectHeight / 2)) - (arrowWidth / 2)
+        endX = arrowHeight
+        endY = startY + arrowWidth
+        break
+      case ArrowDirection.RIGHT:
+        startX = rectWidth - arrowHeight
+        startY = (shiftValue ?? (rectHeight / 2)) - (arrowWidth / 2)
+        endX = rectWidth
+        endY = startY + arrowWidth
+        break
+      default:
+        return undefined
+    }
+
+    const rectangleHide = `M${startX},${startY} L${endX},${startY} L${endX},${endY} L${startX},${endY} Z`
+
+    return `path('${rectangleShow} ${rectangleHide}')`
   }
 
   /**
@@ -294,14 +299,16 @@ export class ArrowPosition extends DesignLifecycleAbstract {
     const border = this.border.value
 
     if (border && elementItemRect) {
+      const axisSize = this.isX() ? elementItemRect.width : elementItemRect.height
       const min = this.getMinValue()
-      let size: number
 
-      if (this.isX()) {
-        size = Math.min(elementItemRect.width - min, (border.left - elementItemRect.left) + ((border.right - border.left) / 2))
-      } else {
-        size = Math.min(elementItemRect.height - min, (border.top - elementItemRect.top) + ((border.bottom - border.top) / 2))
+      if (axisSize <= min * 2) {
+        return `${axisSize / 2}px`
       }
+
+      const size = this.isX()
+        ? Math.min(axisSize - min, (border.left - elementItemRect.left) + ((border.right - border.left) / 2))
+        : Math.min(axisSize - min, (border.top - elementItemRect.top) + ((border.bottom - border.top) / 2))
 
       return `${Math.max(min, size)}px`
     }

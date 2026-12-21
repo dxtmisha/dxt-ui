@@ -13,6 +13,7 @@ import type { ArrowProps } from '../props'
 describe('ArrowPosition', () => {
   let mockElementItem: {
     width: number
+    height: number
     getRect: () => DOMRect
     getRectBorder: () => DOMRect
     getRectArrowLine: () => DOMRect
@@ -27,6 +28,7 @@ describe('ArrowPosition', () => {
   beforeEach(() => {
     mockElementItem = {
       width: 10,
+      height: 10,
       getRect: () => ({ top: 100, bottom: 120, left: 100, right: 200, width: 100, height: 20 } as DOMRect),
       getRectBorder: () => ({ left: 100, top: 100, width: 100, height: 20 } as DOMRect),
       getRectArrowLine: () => ({ left: 140, width: 20, height: 10, top: 100 } as DOMRect)
@@ -123,6 +125,25 @@ describe('ArrowPosition', () => {
     expect(position.shift.value).toBe('13px')
   })
 
+  it('should center shift at axisSize / 2 when element is narrower than 2 * min', () => {
+    mockElementItem.getRect = () => ({ top: 100, bottom: 120, left: 100, right: 130, width: 30, height: 20 } as DOMRect)
+    mockElementTarget.getRect = () => ({ top: 80, bottom: 100, left: 100, right: 130, width: 30, height: 20 } as DOMRect)
+    mockParent.borderRadiusNumber = 16
+    mockElementItem.width = 12
+
+    const position = new ArrowPosition(
+      { position: 'auto' },
+      () => mockElementItem as unknown as ArrowElement,
+      () => mockElementTarget as unknown as ArrowElementTarget,
+      () => mockParent as unknown as ArrowParent
+    )
+
+    position.update()
+
+    // min = 16 + 6 = 22, width = 30 <= 44 -> centered at 15px
+    expect(position.shift.value).toBe('15px')
+  })
+
   it('should calculate clip path correctly across all 4 directions', async () => {
     for (const dir of ['top', 'bottom', 'left', 'right'] as const) {
       const position = new ArrowPosition(
@@ -195,9 +216,9 @@ describe('ArrowPosition', () => {
     scope.stop()
   })
 
-  it('should cancel pending animation frame on onUnmounted', () => {
+  it('should compute clipPath synchronously without scheduling a second animation frame', () => {
     const scope = effectScope()
-    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame')
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame')
     const position = scope.run(() => new ArrowPosition(
       { position: 'top' },
       () => mockElementItem as unknown as ArrowElement,
@@ -205,46 +226,19 @@ describe('ArrowPosition', () => {
       () => mockParent as unknown as ArrowParent
     ))!
 
-    position.onMounted()
-    position.onUnmounted()
-
-    expect(cancelSpy).toHaveBeenCalled()
-    scope.stop()
-  })
-
-  it('should coalesce repeated update() animation frames via startAnimationFrame', () => {
-    let nextId = 0
-    const pending = new Map<number, FrameRequestCallback>()
-    const cancelSpy = vi.fn((id: number) => {
-      pending.delete(id)
-    })
-
-    vi.stubGlobal('requestAnimationFrame', vi.fn((callback: FrameRequestCallback) => {
-      const id = ++nextId
-      pending.set(id, callback)
-      return id
-    }))
-    vi.stubGlobal('cancelAnimationFrame', cancelSpy)
-
-    const position = new ArrowPosition(
-      { position: 'top' },
-      () => mockElementItem as unknown as ArrowElement,
-      () => mockElementTarget as unknown as ArrowElementTarget,
-      () => mockParent as unknown as ArrowParent
-    )
-
     expect(position).toBeInstanceOf(DesignLifecycleAbstract)
 
-    position.update()
-    position.update()
-    position.update()
+    position.onMounted()
+    expect(position.direction.value).toBe(ArrowDirection.TOP)
+    expect(position.clipPath.value).toBe('path(\'M0,0 L0,20 L100,20 L100,0 Z M45,0 L55,0 L55,10 L45,10 Z\')')
+    expect(rafSpy).not.toHaveBeenCalled()
 
-    expect(cancelSpy).toHaveBeenCalledTimes(2)
-    expect(pending.size).toBe(1)
+    position.update()
+    position.update()
+    expect(rafSpy).not.toHaveBeenCalled()
 
-    Array.from(pending.values()).forEach(callback => callback(16))
-    pending.clear()
-    expect(position.clipPath.value).toContain('path(')
+    position.onUnmounted()
+    scope.stop()
   })
 
   it('should register resize event item and reactive watchers on mount and clean up via stopAll on unmount', async () => {

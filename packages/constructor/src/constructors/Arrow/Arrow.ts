@@ -197,6 +197,10 @@ export class Arrow extends DesignLogicAbstract<
     const styles: ConstrStyles = {
       [this.naming.getStyle('background')]: parent.background,
       [this.naming.getStyle('borderWidth')]: parent.borderWidth,
+      [this.naming.getStyle('borderWidthTop')]: parent.borderTopWidth,
+      [this.naming.getStyle('borderWidthRight')]: parent.borderRightWidth,
+      [this.naming.getStyle('borderWidthBottom')]: parent.borderBottomWidth,
+      [this.naming.getStyle('borderWidthLeft')]: parent.borderLeftWidth,
       [this.naming.getStyle('borderColor')]: parent.borderColor,
       [this.naming.getStyle('borderRadius')]: parent.borderRadius
     }

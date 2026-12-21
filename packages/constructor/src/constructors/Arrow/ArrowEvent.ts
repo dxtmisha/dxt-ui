@@ -106,7 +106,7 @@ export class ArrowEvent extends DesignLifecycleAbstract {
       )
       .registerEventItem(
         'body',
-        () => new EventItem(window, ['scroll', 'resize'], this.update)
+        () => new EventItem(window, ['scroll', 'resize'], this.update, { passive: true, capture: true })
       )
   }
 

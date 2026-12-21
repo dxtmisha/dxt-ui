@@ -211,6 +211,10 @@ describe('Arrow (Unit)', () => {
 
       vi.spyOn(arrow.i('parent'), 'background', 'get').mockReturnValue('rgb(255, 0, 0)')
       vi.spyOn(arrow.i('parent'), 'borderWidth', 'get').mockReturnValue('1px')
+      vi.spyOn(arrow.i('parent'), 'borderTopWidth', 'get').mockReturnValue('2px')
+      vi.spyOn(arrow.i('parent'), 'borderRightWidth', 'get').mockReturnValue('0px')
+      vi.spyOn(arrow.i('parent'), 'borderBottomWidth', 'get').mockReturnValue('4px')
+      vi.spyOn(arrow.i('parent'), 'borderLeftWidth', 'get').mockReturnValue('1px')
       vi.spyOn(arrow.i('parent'), 'borderColor', 'get').mockReturnValue('rgb(0, 255, 0)')
       vi.spyOn(arrow.i('parent'), 'borderRadius', 'get').mockReturnValue('4px')
       vi.spyOn(arrow.i('parent'), 'isBorder').mockReturnValue(true)
@@ -222,6 +226,10 @@ describe('Arrow (Unit)', () => {
       const styles = arrow.styles as Record<string, string | undefined>
       expect(styles['--d1-arrow-sys-background']).toBe('rgb(255, 0, 0)')
       expect(styles['--d1-arrow-sys-borderWidth']).toBe('1px')
+      expect(styles['--d1-arrow-sys-borderWidthTop']).toBe('2px')
+      expect(styles['--d1-arrow-sys-borderWidthRight']).toBe('0px')
+      expect(styles['--d1-arrow-sys-borderWidthBottom']).toBe('4px')
+      expect(styles['--d1-arrow-sys-borderWidthLeft']).toBe('1px')
       expect(styles['--d1-arrow-sys-borderColor']).toBe('rgb(0, 255, 0)')
       expect(styles['--d1-arrow-sys-borderRadius']).toBe('4px')
       expect(styles['--d1-arrow-sys-clipPath']).toBe('path("M0,0 Z")')

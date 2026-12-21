@@ -40,11 +40,9 @@ export interface ArrowSlots {
 export type ArrowClasses = {
   main: ConstrClass
   // :classes [!] System label / Системная метка
-  mask: string
   arrow: string
   arrowLine: string
   arrowArea: string
   border: string
-  borderHidden: string
   // :classes [!] System label / Системная метка
 }

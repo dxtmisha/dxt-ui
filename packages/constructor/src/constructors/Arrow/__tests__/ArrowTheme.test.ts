@@ -299,4 +299,33 @@ describe('ArrowTheme', () => {
     expect(mockParent.update).toHaveBeenCalledTimes(1)
     expect(mediaListeners.size).toBe(1)
   })
+
+  it('should detect borderColor-only changes when data-arrow="border" hides the parent border', async () => {
+    let borderColor = 'rgb(30, 41, 59)'
+    parentElement.dataset.arrow = 'border'
+
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((target: Element) => {
+      const targetElement = target as HTMLElement
+
+      return {
+        backgroundColor,
+        borderColor: targetElement.dataset.arrow === 'border'
+          ? 'rgba(0, 0, 0, 0)'
+          : borderColor,
+        borderWidth: '2px',
+        borderRadius: '8px'
+      } as CSSStyleDeclaration
+    })
+
+    const theme = createTheme()
+    theme.onMounted()
+    expect(parentElement.dataset.arrow).toBe('border')
+
+    borderColor = 'rgb(226, 232, 240)'
+    ancestorElement.classList.add('d1-dark')
+    await flushMutations()
+
+    expect(mockParent.update).toHaveBeenCalledTimes(1)
+    expect(parentElement.dataset.arrow).toBe('border')
+  })
 })

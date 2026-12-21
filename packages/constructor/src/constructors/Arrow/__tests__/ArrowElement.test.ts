@@ -284,7 +284,11 @@ describe('ArrowElement', () => {
 
       const rawRect = { left: 10, top: 20, right: 110, bottom: 70, width: 100, height: 50 } as DOMRect
 
-      for (const transform of ['none', 'matrix(1, 0, 0, 1, 15, 25)']) {
+      for (const transform of [
+        'none',
+        'matrix(1, 0, 0, 1, 15, 25)',
+        'matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 15, 25, 0, 1)'
+      ]) {
         vi.spyOn(window, 'getComputedStyle').mockReturnValue({
           transform,
           scale: 'none',
@@ -314,6 +318,21 @@ describe('ArrowElement', () => {
 
       expect(arrow.width).toBe(0)
       expect(arrow.height).toBe(0)
+      expect(arrow.getRect()).toBe(rawRect)
+      expect(getComputedStyleSpy).not.toHaveBeenCalled()
+    })
+
+    it('should skip getComputedStyle in getRectUnscaled when parentElement exists and isDomRuntime returns false', () => {
+      const parentElement = document.createElement('div')
+      parentElement.appendChild(element)
+
+      vi.spyOn(functional, 'isDomRuntime').mockReturnValue(false)
+      const getComputedStyleSpy = vi.spyOn(window, 'getComputedStyle')
+      const rawRect = { left: 0, top: 0, right: 20, bottom: 10, width: 20, height: 10 } as DOMRect
+      vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(rawRect)
+
+      const arrow = new ArrowElement(ref(element), new DesignName('my.arrow'))
+
       expect(arrow.getRect()).toBe(rawRect)
       expect(getComputedStyleSpy).not.toHaveBeenCalled()
     })

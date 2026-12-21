@@ -6,22 +6,32 @@
 
   @include ui.initByCustom('sys.background', transparent);
   @include ui.initByCustom('sys.borderWidth', 0px);
+  @include ui.initByCustom('sys.borderWidthTop', ui.v('??sys.borderWidth'));
+  @include ui.initByCustom('sys.borderWidthRight', ui.v('??sys.borderWidth'));
+  @include ui.initByCustom('sys.borderWidthBottom', ui.v('??sys.borderWidth'));
+  @include ui.initByCustom('sys.borderWidthLeft', ui.v('??sys.borderWidth'));
   @include ui.initByCustom('sys.borderColor', transparent);
   @include ui.initByCustom('sys.borderRadius', 0px);
   @include ui.initByCustom('sys.clipPath', unset);
 
-  @include ui.initByCustom('sys.press', calc((#{ui.v('??arrowHeight')} * 2) + (#{ui.v('??sys.borderWidth')} * 2)));
-  @include ui.initByCustom('sys.main.increase', calc(100% + (#{ui.v('??sys.borderWidth')} * 2)));
+  @include ui.initByCustom('sys.arrow.borderWidth', ui.v('??sys.borderWidthTop'));
+  @include ui.initByCustom('sys.press', calc((#{ui.v('??arrowHeight')} * 2) + (#{ui.v('??sys.arrow.borderWidth')} * 2)));
+  @include ui.initByCustom('sys.main.increaseX', calc(100% + #{ui.v('??sys.borderWidthLeft')} + #{ui.v('??sys.borderWidthRight')}));
+  @include ui.initByCustom('sys.main.increaseY', calc(100% + #{ui.v('??sys.borderWidthTop')} + #{ui.v('??sys.borderWidthBottom')}));
   @include ui.initByCustom('sys.area.increase', calc(100% + (#{ui.v('??arrowHeight')} * 2)));
   @include ui.initByCustom('sys.arrow.translateX', 0px);
   @include ui.initByCustom('sys.arrow.translateY', 0px);
   @include ui.initByCustom('sys.arrow.translateShift', 50%);
 
-  @include ui.absolute(calc(#{ui.v('??sys.borderWidth')} * -1));
+  position: absolute;
+  top: calc(#{ui.v('??sys.borderWidthTop')} * -1);
+  right: calc(#{ui.v('??sys.borderWidthRight')} * -1);
+  bottom: calc(#{ui.v('??sys.borderWidthBottom')} * -1);
+  left: calc(#{ui.v('??sys.borderWidthLeft')} * -1);
   z-index: 8;
 
-  width: ui.v('??sys.main.increase');
-  height: ui.v('??sys.main.increase');
+  width: ui.v('??sys.main.increaseX');
+  height: ui.v('??sys.main.increaseY');
 
   border-style: inherit;
   border-radius: inherit;
@@ -48,7 +58,7 @@
   &__arrowLine {
     fill: none;
     stroke: ui.v('??sys.borderColor');
-    stroke-width: ui.v('??sys.borderWidth');
+    stroke-width: ui.v('??sys.arrow.borderWidth');
     stroke-linejoin: round;
     stroke-linecap: round;
   }
@@ -63,7 +73,8 @@
   &__border {
     @include ui.absolute;
 
-    border-width: ui.v('??sys.borderWidth');
+    border-style: inherit;
+    border-width: ui.v('??sys.borderWidthTop') ui.v('??sys.borderWidthRight') ui.v('??sys.borderWidthBottom') ui.v('??sys.borderWidthLeft');
     border-color: ui.v('??sys.borderColor');
     border-radius: inherit;
 
@@ -72,21 +83,25 @@
 
   &--direction {
     &--top {
+      @include ui.initByCustom('sys.arrow.borderWidth', ui.v('??sys.borderWidthTop'));
       @include ui.initByCustom('sys.arrow.translateX', calc(ui.v('??sys.arrow.translateShift') - #{ui.v('??arrowWidth')} / 2));
       @include ui.initByCustom('sys.arrow.translateY', 0px);
     }
 
     &--bottom {
+      @include ui.initByCustom('sys.arrow.borderWidth', ui.v('??sys.borderWidthBottom'));
       @include ui.initByCustom('sys.arrow.translateX', calc(ui.v('??sys.arrow.translateShift') - #{ui.v('??arrowWidth')} / 2));
       @include ui.initByCustom('sys.arrow.translateY', calc(100% - #{ui.v('??arrowHeight')}));
     }
 
     &--left {
+      @include ui.initByCustom('sys.arrow.borderWidth', ui.v('??sys.borderWidthLeft'));
       @include ui.initByCustom('sys.arrow.translateX', 0px);
       @include ui.initByCustom('sys.arrow.translateY', calc(ui.v('??sys.arrow.translateShift') - #{ui.v('??arrowWidth')} / 2));
     }
 
     &--right {
+      @include ui.initByCustom('sys.arrow.borderWidth', ui.v('??sys.borderWidthRight'));
       @include ui.initByCustom('sys.arrow.translateX', calc(100% - #{ui.v('??arrowHeight')}));
       @include ui.initByCustom('sys.arrow.translateY', calc(ui.v('??sys.arrow.translateShift') - #{ui.v('??arrowWidth')} / 2));
     }
@@ -100,7 +115,7 @@
 
   &--position {
     &--auto {
-      @include ui.initByCustom('sys.arrow.translateShift', #{calc(#{ui.v('??sys.shift')} + #{ui.v('??arrowHeight')})});
+      @include ui.initByCustom('sys.arrow.translateShift', #{calc(#{ui.v('??sys.shift', 50%)} + #{ui.v('??arrowHeight')})});
     }
   }
 }

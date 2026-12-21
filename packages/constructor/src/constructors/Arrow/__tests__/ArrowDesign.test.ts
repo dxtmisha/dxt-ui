@@ -76,12 +76,10 @@ describe('ArrowDesign', () => {
 
     expect(typeof exposed.update).toBe('function')
     expect(exposed.elementHtml.value).toBeInstanceOf(HTMLDivElement)
-    expect(designClasses.mask).toBe('d1-arrow__mask')
     expect(designClasses.arrow).toBe('d1-arrow__arrow')
     expect(designClasses.arrowLine).toBe('d1-arrow__arrowLine')
     expect(designClasses.arrowArea).toBe('d1-arrow__arrowArea')
     expect(designClasses.border).toBe('d1-arrow__border')
-    expect(designClasses.borderHidden).toBe('d1-arrow__borderHidden')
   })
 
   it('should expose public renderArrow and renderBorder helpers and omit render before mount', () => {

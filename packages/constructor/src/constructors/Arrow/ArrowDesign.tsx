@@ -192,12 +192,10 @@ export class ArrowDesign<
       main: this.item.classes,
       ...{
         // :classes [!] System label / Системная метка
-        mask: this.naming.getSubClass('mask'),
         arrow: this.naming.getSubClass('arrow'),
         arrowLine: this.naming.getSubClass('arrowLine'),
         arrowArea: this.naming.getSubClass('arrowArea'),
-        border: this.naming.getSubClass('border'),
-        borderHidden: this.naming.getSubClass('borderHidden')
+        border: this.naming.getSubClass('border')
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>

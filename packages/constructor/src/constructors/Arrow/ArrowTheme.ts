@@ -73,14 +73,26 @@ export class ArrowTheme extends DesignLifecycleAbstract {
     const elementParent = this.parent().elementParent
 
     if (elementParent) {
-      const styles = getComputedStyle(elementParent)
+      const hadArrowBorder = elementParent.dataset.arrow === 'border'
 
-      return [
-        styles.backgroundColor,
-        styles.borderColor,
-        styles.borderWidth,
-        styles.borderRadius
-      ].join('|')
+      if (hadArrowBorder) {
+        delete elementParent.dataset.arrow
+      }
+
+      try {
+        const styles = getComputedStyle(elementParent)
+
+        return [
+          styles.backgroundColor,
+          styles.borderColor,
+          styles.borderWidth,
+          styles.borderRadius
+        ].join('|')
+      } finally {
+        if (hadArrowBorder) {
+          elementParent.dataset.arrow = 'border'
+        }
+      }
     }
 
     return undefined

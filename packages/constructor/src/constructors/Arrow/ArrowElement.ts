@@ -130,7 +130,7 @@ export class ArrowElement {
 
     const parent = this.element.value?.parentElement
 
-    if (!parent) {
+    if (!parent || !isDomRuntime()) {
       return targetElement.getBoundingClientRect()
     }
 
@@ -139,6 +139,7 @@ export class ArrowElement {
       computedStyle.transform
       && computedStyle.transform !== 'none'
       && !computedStyle.transform.startsWith('matrix(1, 0, 0, 1,')
+      && !computedStyle.transform.startsWith('matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0,')
     )
     const hasScale = Boolean(
       computedStyle.scale

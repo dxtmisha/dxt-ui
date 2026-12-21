@@ -137,13 +137,15 @@ describe('ArrowEvent', () => {
         () => mockPosition as unknown as ArrowPosition
       ))!
 
+      const expectedOptions = { passive: true, capture: true }
+
       event.onMounted()
       flushAnimationFrames()
 
       expect(mockElementTarget.update).toHaveBeenCalledTimes(1)
       expect(mockPosition.update).toHaveBeenCalledTimes(1)
-      expect(addListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), undefined)
-      expect(addListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function), undefined)
+      expect(addListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), expectedOptions)
+      expect(addListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function), expectedOptions)
 
       // Switch to static position -> listeners stop and elementTarget.update() is skipped
       mockPosition.update.mockClear()
@@ -155,8 +157,8 @@ describe('ArrowEvent', () => {
 
       expect(mockPosition.update).toHaveBeenCalledTimes(1)
       expect(mockElementTarget.update).not.toHaveBeenCalled()
-      expect(removeListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), undefined)
-      expect(removeListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function), undefined)
+      expect(removeListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), expectedOptions)
+      expect(removeListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function), expectedOptions)
 
       // Switch back to auto -> cached listeners restart cleanly
       props.position = 'auto'
@@ -164,8 +166,8 @@ describe('ArrowEvent', () => {
       flushAnimationFrames()
 
       expect(mockElementTarget.update).toHaveBeenCalledTimes(1)
-      expect(addListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), undefined)
-      expect(addListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function), undefined)
+      expect(addListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), expectedOptions)
+      expect(addListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function), expectedOptions)
 
       // Losing resolved target while position remains auto stops listeners
       removeListenerSpy.mockClear()
@@ -174,7 +176,7 @@ describe('ArrowEvent', () => {
       await nextTick()
       flushAnimationFrames()
 
-      expect(removeListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), undefined)
+      expect(removeListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), expectedOptions)
 
       event.onUnmounted()
       scope.stop()
@@ -247,11 +249,49 @@ describe('ArrowEvent', () => {
       event.onUnmounted()
       expect(cancelFrameSpy).toHaveBeenCalledTimes(1)
       expect(pendingFrames.size).toBe(0)
-      expect(removeListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), undefined)
-      expect(removeListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function), undefined)
+      expect(removeListenerSpy).toHaveBeenCalledWith('scroll', expect.any(Function), { passive: true, capture: true })
+      expect(removeListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function), { passive: true, capture: true })
 
       scope.stop()
       targetDom.remove()
+      arrowDom.remove()
+    })
+
+    it('updates position when a non-bubbling scroll event fires inside a nested scroll container', () => {
+      const scope: EffectScope = effectScope()
+      const scrollContainer = document.createElement('div')
+      const targetDom = document.createElement('div')
+      const arrowDom = document.createElement('div')
+      scrollContainer.appendChild(targetDom)
+      document.body.append(scrollContainer, arrowDom)
+
+      mockElementTarget.is.mockReturnValue(true)
+      mockElementTarget.element.value = targetDom
+
+      const elementRef = ref<HTMLElement | undefined>(arrowDom)
+      const props = reactive<ArrowProps>({ position: 'auto', elementTarget: targetDom })
+
+      const event = scope.run(() => new ArrowEvent(
+        props,
+        elementRef,
+        () => mockElementTarget as unknown as ArrowElementTarget,
+        () => mockPosition as unknown as ArrowPosition
+      ))!
+
+      event.onMounted()
+      flushAnimationFrames()
+      mockElementTarget.update.mockClear()
+      mockPosition.update.mockClear()
+
+      scrollContainer.dispatchEvent(new Event('scroll', { bubbles: false }))
+      flushAnimationFrames()
+
+      expect(mockElementTarget.update).toHaveBeenCalledTimes(1)
+      expect(mockPosition.update).toHaveBeenCalledTimes(1)
+
+      event.onUnmounted()
+      scope.stop()
+      scrollContainer.remove()
       arrowDom.remove()
     })
   })
